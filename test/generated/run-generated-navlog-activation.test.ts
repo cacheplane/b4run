@@ -203,7 +203,7 @@ const TEACH_REPLY = "Remembered: N738ZU is a 172N, cruise 2400 RPM, 50 gallons u
 // the runtime route registers and every CopilotKit hook resolves.
 const COPILOTKIT_RUN_PATH = "/api/copilotkit/agent/default/run"
 // Where `CopilotChat` restores a thread: the runtime route's runner
-// (`createB4AgentRunner`) replays it from B4.run's storage (`GET /threads/:id/events`) as AG-UI events.
+// (`createB4AgentRunner`) replays it from B4.run's storage (`GET /threads/:uuid with the native selector`) as AG-UI events.
 const COPILOTKIT_CONNECT_PATH = "/api/copilotkit/agent/default/connect"
 // The allowlisted read the generated app itself treats as "the B4.run server
 // answered" (`lib/use-server-status.ts`'s SERVER_PROBE_PATH). A 2xx means the route's whole

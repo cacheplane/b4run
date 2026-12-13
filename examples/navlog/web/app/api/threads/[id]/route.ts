@@ -1,3 +1,4 @@
+import { nativeThreadUUID } from "@b4run/ag-ui/view"
 import { guardRequest } from "../../../lib/guarded-request"
 import { upstreamHeaders } from "../../../lib/proxy-guard"
 
@@ -24,17 +25,25 @@ export async function GET(
   if (guarded.rejection !== undefined) return guarded.rejection
   const { id } = await context.params
   const noStore = { "cache-control": "no-store" }
+  let alias: string
   try {
-    const upstream = await fetch(
-      `${SERVER_URL.replace(/\/+$/, "")}/threads/${encodeURIComponent(id)}`,
-      {
-        headers: upstreamHeaders({
+    alias = await nativeThreadUUID(id)
+  } catch {
+    return guarded.finish(new Response(null, { status: 400, headers: noStore }))
+  }
+  try {
+    const upstream = await fetch(`${SERVER_URL.replace(/\/+$/, "")}/threads/${alias}`, {
+      headers: {
+        ...upstreamHeaders({
           internalToken: guarded.config.internalToken,
           visitorId: guarded.visitorId,
         }),
-        signal: request.signal,
+        "B4-Native-Thread-Id": encodeURIComponent(id),
       },
-    )
+      redirect: "error",
+      cache: "no-store",
+      signal: request.signal,
+    })
     // Only the verdict crosses: open it, or it is not yours. Anything else
     // (a server error) is passed on as a status, so the sidebar keeps the row.
     await upstream.body?.cancel()
