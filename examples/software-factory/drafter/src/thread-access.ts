@@ -3,7 +3,8 @@ import { defineThreadAccess, deny, permit, type ThreadAccessRequest } from "@b4r
 /**
  * This worker answers the factory's controller and nobody else. Every thread endpoint (create,
  * read, state, run, resume, cancel, delete, the workspace read and the source upload) requires
- * the controller principal `src/auth.ts` resolves from the worker token; anything else is 403.
+ * the controller principal `src/auth.ts` resolves from the worker token. The policy denies
+ * other callers with 403. Standard Thread routes conceal that denial with a public 404.
  *
  * Staged workspaces (`sandbox.stagedWorkspaces`): an upload the controller makes is stamped
  * `{ principal: "controller" }`, and a create naming a workspace is admitted only when that

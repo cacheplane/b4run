@@ -191,6 +191,7 @@ describe("Agent Protocol over Node HTTP", () => {
     expect(joined).toMatchObject({ run: { status: "success", run_id: runId } })
     const observer = await subscription
     expect(observer.status).toBe(200)
+    expect(observer.headers.get("cache-control")).toBe("no-store, no-transform")
     const reader = observer.body!.pipeThrough(new TextDecoderStream()).getReader()
     let received = ""
     try {

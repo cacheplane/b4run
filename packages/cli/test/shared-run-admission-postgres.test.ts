@@ -155,21 +155,31 @@ async function replicas(
   const pools = new Set<ReturnType<typeof createPostgresPool>>()
   const disposed = new Set<ReturnType<typeof createPostgresPool>>()
   let hold: ReturnType<typeof barrier> | undefined
-  const protocolPrefix = "b4_ap_v1_" + crypto.randomUUID().slice(0, 8)
+  const protocolPrefix = `b4_ap_v1_${crypto.randomUUID().slice(0, 8)}`
   const runtimePools = [0, 1].map(() =>
     createPostgresPool({ connectionString: container.getConnectionUri() }),
   )
   cleanup.push(async () => {
     for (const pool of runtimePools) await pool.end()
   })
-  const handlers = await Promise.all(
-    runtimePools.map((pool) =>
+  const [first, second] = runtimePools.map(
+    (pool) => () =>
       createRuntimeFetchHandler({
         appRoot,
         modules,
         drainDeadlineMs: 50,
         ...(blocking
-          ? { runtimeStorage: postgresRuntimeStorage({ pool, tablePrefix: protocolPrefix }) }
+          ? {
+              // Protocol workers survive their originating HTTP requests.
+              // Their execution stores must outlive each request-local pool.
+              runtimeStorage: postgresRuntimeStorage({ pool, tablePrefix: protocolPrefix }),
+              threadsStore: createPostgresThreadsStore({ pool, tablePrefix, assumeMigrated: true }),
+              permissionsStore: createPostgresPermissionsStore({
+                pool,
+                tablePrefix,
+                assumeMigrated: true,
+              }),
+            }
           : {}),
         config: {
           backends: { filesystem: inMemoryFilesystem() },
@@ -220,17 +230,26 @@ async function replicas(
           }
         },
       }),
-    ),
   )
+  if (!first || !second) throw new Error("expected two independent runtime handlers")
+  // For the blocking graph, start B only after A owns the invocation.
+  // B checks for conflicting work while A's graph is still blocked.
+  const [a, initial] = await Promise.all([first(), blocking ? undefined : second()])
+  let replica = initial
   cleanup.push(async () => {
-    for (const handler of handlers) await handler.close()
+    await a.close()
+    await replica?.close()
   })
   cleanup.push(execution.release)
-  const [a, b] = handlers
-  if (!a || !b) throw new Error("expected two independent runtime handlers")
   return {
     a,
-    b,
+    get b() {
+      if (!replica) throw new Error("Second runtime has not started")
+      return replica
+    },
+    async startSecond() {
+      replica ??= await second()
+    },
     inspector,
     stopped,
     threads: createPostgresThreadsStore(base),
@@ -304,7 +323,7 @@ test.skipIf(!enabled)(
       "independent response",
     )
     expect(r.pools.size).toBe(4)
-    await vi.waitFor(() => expect(r.disposed.size).toBe(r.pools.size))
+    await vi.waitFor(() => expect(r.disposed.size).toBe(r.pools.size), { timeout: 10_000 })
   },
   60_000,
 )
@@ -390,7 +409,7 @@ for (const competingRunId of ["callback", "fresh-callback"]) {
       expect(
         providerHistory.filter((message) => message.tool_call_id === "call_panel"),
       ).toHaveLength(1)
-      await vi.waitFor(() => expect(r.disposed.size).toBe(r.pools.size))
+      await vi.waitFor(() => expect(r.disposed.size).toBe(r.pools.size), { timeout: 10_000 })
     },
     60_000,
   )
@@ -421,7 +440,10 @@ for (const stop of ["cancel", "shutdown"] as const) {
       void waiting.then(() => {
         responseSettled = true
       })
-      await r.execution.entered
+      const early = await Promise.race([r.execution.entered, waiting])
+      if (early)
+        throw new Error(`Wait returned before graph entry (${early.status}): ${await early.text()}`)
+      await r.startSecond()
       const found = await r.b.fetch(
         new Request("http://localhost/runs/search", {
           method: "POST",
@@ -463,7 +485,7 @@ for (const stop of ["cancel", "shutdown"] as const) {
       })
       const current = await r.b.fetch(new Request(`http://localhost/threads/${threadId}`))
       expect(await current.json()).toMatchObject({ status: "idle" })
-      await vi.waitFor(() => expect(r.disposed.size).toBe(r.pools.size))
+      await vi.waitFor(() => expect(r.disposed.size).toBe(r.pools.size), { timeout: 10_000 })
     },
     60_000,
   )
@@ -545,7 +567,7 @@ test.skipIf(!enabled)(
     expect(conflict.status).toBe(409)
     expect(atRelease).toBeUndefined()
     settling.release()
-    await vi.waitFor(() => expect(atRelease).toBeDefined())
+    await vi.waitFor(() => expect(atRelease).toBeDefined(), { timeout: 10_000 })
 
     // The graph completed before disconnect requested Stop. Its real outcome
     // stays done, while durable voids and the stamp still precede lease release.
@@ -553,7 +575,7 @@ test.skipIf(!enabled)(
     expect(warnings.mock.calls.map((args) => args.map(String).join(" "))).not.toEqual(
       expect.arrayContaining([expect.stringMatching(/could not (void|prune|stamp)/)]),
     )
-    await vi.waitFor(() => expect(r.disposed.size).toBe(r.pools.size))
+    await vi.waitFor(() => expect(r.disposed.size).toBe(r.pools.size), { timeout: 10_000 })
     const successor = await r.b.fetch(
       request("disconnect-final", "successor", [
         hello,

@@ -109,7 +109,7 @@ afterAll(async () => {
   await builder?.close(threads)
 })
 
-it("answers no thread endpoint without the worker token, and 403 with a wrong one", async () => {
+it("refuses every thread endpoint with a missing or incorrect worker token", async () => {
   // A thread the controller made (with the token), probed by everyone else. No turn runs, so
   // no sandbox is acquired for it.
   const threadId = await builder.handOff(handoffs["wo-alpha"] as CapturedBuilderHandoff)
@@ -119,13 +119,14 @@ it("answers no thread endpoint without the worker token, and 403 with a wrong on
 
 it("admits a create naming a workspace only when the controller uploaded that source", async () => {
   // A digest never uploaded: the policy refuses it before the framework looks for it, and no
-  // thread row is written.
+  // thread row is written. The protocol conceals the policy's reason from the caller.
+  // worker-token.test.ts checks the underlying decision and uploader stamp.
   await expect(
     builder.client.createThread(
       { factoryWorkOrderId: "wo-alpha", factoryBuilder: handoffs["wo-alpha"]?.handoff },
       { sourceDigest: "f".repeat(64), environmentLinks: [] },
     ),
-  ).rejects.toMatchObject({ status: 403, code: "workspace_not_uploaded_by_controller" })
+  ).rejects.toMatchObject({ status: 404, code: "not_found" })
   // The controller's upload is stamped as its own and named: admitted.
   const alpha = handoffs["wo-alpha"] as CapturedBuilderHandoff
   expect(await builder.client.uploadSource(alpha.workspace.source)).toBe("held")

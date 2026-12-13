@@ -142,16 +142,15 @@ describe("factory up with the real controller, builder and drafter", () => {
     for (const port of [controller, builder, drafter])
       expect((await fetch(`http://127.0.0.1:${port}/readyz`)).status).toBe(200)
     // A worker answers only the token holder, and nobody printed the token or the key.
-    for (const port of [builder, drafter])
-      expect(
-        (
-          await fetch(`http://127.0.0.1:${port}/threads`, {
-            method: "POST",
-            headers: { "content-type": "application/json" },
-            body: "{}",
-          })
-        ).status,
-      ).toBe(403)
+    for (const port of [builder, drafter]) {
+      const denied = await fetch(`http://127.0.0.1:${port}/threads`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: "{}",
+      })
+      expect(denied.status).toBe(404)
+      expect(await denied.json()).toMatchObject({ code: "not_found" })
+    }
     // No failure message may echo a secret (Trap 5): assert on booleans.
     expect(output.includes(KEY)).toBe(false)
     expect(output.includes(TOKEN)).toBe(false)

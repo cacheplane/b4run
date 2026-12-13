@@ -173,7 +173,8 @@ it("reads the builder's own workspace and turns those bytes into a verdict, a bu
       body: "{}",
     },
   )
-  expect(bare.status).toBe(403)
+  expect(bare.status).toBe(404)
+  expect(await bare.json()).toMatchObject({ code: "not_found" })
   await expect(
     reader().read(
       { threadId, taskId: "cli-flags", sourceDigest: "f".repeat(64) },

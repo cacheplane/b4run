@@ -69,14 +69,15 @@ export class B4HttpAgent extends HttpAgent {
     const match = /^(.*)\/agui\/([^/?#]+)$/.exec(this.url)
     if (!match?.[2]) throw new Error("Expected an AG-UI route URL")
     const id = decodeURIComponent(match[2])
-    const response = await this.fetch(`${match[1]}/agents/${match[2]}`, {
+    const agentUrl = `${match[1]}/agents/${match[2]}`
+    const response = await this.fetch(agentUrl, {
       headers: { ...withoutHeader(this.headers, "accept"), Accept: "application/json" },
       method: "GET",
       signal: AbortSignal.timeout(CAPABILITIES_TIMEOUT_MS),
     })
     if (!response.ok) {
       await response.body?.cancel()
-      throw new Error(`B4.run capabilities request failed: ${response.status} ${this.url}`)
+      throw new Error(`B4.run capabilities request failed: ${response.status} ${agentUrl}`)
     }
     // The schema's inferred output spells optionals as `T | undefined`; the
     // generated `AgentCapabilities` spells them as absent-or-present. Same

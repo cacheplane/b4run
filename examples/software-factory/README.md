@@ -69,9 +69,9 @@ resolver, so its `check` and `build` run everywhere and refusal happens per thre
 
 Each worker's thread-access policy stamps every upload as the controller's and admits a create
 naming a workspace only when the controller uploaded that source (`requestedWorkspace.uploadedBy`),
-so nothing but the controller can choose what a thread runs on; a create naming a source it
-never uploaded, or one the worker has since reclaimed, is refused with 403
-`workspace_not_uploaded_by_controller`. A worker busy with another upload or with several
+so only the controller can choose what a thread runs on. If a source was never uploaded or
+the worker has reclaimed it, the policy denies creation with `workspace_not_uploaded_by_controller`.
+The public API returns 404 `not_found`. A worker busy with another upload or with several
 creates answers 429, and the controller's client waits and sends the same request again, a
 bounded number of times.
 
@@ -276,8 +276,8 @@ an attempt. A thread whose handoff digest the journal does not hold is never rea
   exercised against real Docker in that lane rather than merely passed: the git baseline is
   excluded (while `.gitignore` survives) and the `node_modules` environment link is validated
   against its exact target instead of walked into.
-- **Authorization, and which workspace.** The worker token is the boundary: the worker's
-  thread-access policy refuses the read without it (403, proven in the end-to-end lanes). The
+- **Authorization, and which workspace.** The worker returns 404 on workspace reads without
+  the worker token. Both end-to-end tests exercise this denial against a real workspace. The
   handed digest is the check that the answer is about the workspace the controller handed that
   thread: a retry of the same task shares a digest, so the thread id in the path and its echo
   in the answer are the rest.
@@ -307,14 +307,14 @@ by reading the registry with `show`. To stop a dispatch, the controller reads th
 Run ID from the Thread and posts to `/runs/{run_id}/cancel`. The workflow observes
 its cooperative stop signal and finishes cleanup before releasing its claim. The app
 runs reconciliation through a workflow route.
-nothing walks the registry after a restart unless an operator or a supervisor asks it to.
+Nothing walks the registry after a restart unless an operator or a supervisor asks it to.
 
-**Who may talk to a worker.** Each worker's `src/thread-access.ts` admits a request only with
-`authorization: Bearer <FACTORY_WORKER_TOKEN>`, so only the controller can create, run, read or
-delete a worker's threads; any other caller gets 403 from every thread endpoint. The policy
-compares in constant time, and nothing logs or echoes the token. `/healthz` and `/readyz` stay
-open (they disclose nothing), and so do the memory-candidate endpoints, which are not thread
-endpoints; neither worker keeps memory. A worker started without the variable, or with one
+**Who may talk to a worker.** Each worker's `src/auth.ts` checks
+`authorization: Bearer <FACTORY_WORKER_TOKEN>` in constant time. Only the controller can create,
+run, read or delete a worker's threads. The policy in `src/thread-access.ts` denies other
+callers with 403. Standard Thread routes return 404 on denial to conceal resource existence.
+Nothing logs or echoes the token. `/healthz` and `/readyz` stay open, as do the memory-candidate
+endpoints. Neither worker keeps memory. A worker started without the variable, or with one
 shorter than 32 characters, refuses to boot instead of serving open endpoints.
 
 **The token is a bearer credential: never send it over an untrusted network in the clear.**

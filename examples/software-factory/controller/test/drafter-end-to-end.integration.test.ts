@@ -341,7 +341,8 @@ it("runs a real drafter turn against the wide capture, reads only draft/, and pr
       body: JSON.stringify({ root: "draft" }),
     },
   )
-  expect(bare.status).toBe(403)
+  expect(bare.status).toBe(404)
+  expect(await bare.json()).toMatchObject({ code: "not_found" })
 
   // The oracle was proved in the target's image over the drafted check alone.
   const evidence = factory.evidence(id)

@@ -50,7 +50,9 @@ describe("B4HttpAgent.getCapabilities", () => {
     const { fetch } = recordingFetch(() => Response.json({ error: "nope" }, { status: 404 }))
     const agent = new B4HttpAgent({ fetch, url: URL })
 
-    await expect(agent.getCapabilities()).rejects.toThrow(/404/)
+    await expect(agent.getCapabilities()).rejects.toThrow(
+      "B4.run capabilities request failed: 404 http://localhost:3001/agents/%2Fchat%23agent",
+    )
   })
 
   it("gives up on a server that never answers", async () => {

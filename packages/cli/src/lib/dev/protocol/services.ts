@@ -12,6 +12,8 @@ export interface ProtocolServices extends AdmissionServiceOptions {
   readonly execution: ExecutionHost
   readonly permissions: PermissionService
   readonly inputs: ReturnType<typeof createInputService>
+  /** False on a resource host lacking boot-owned execution stores. */
+  readonly executionAvailable?: boolean
   readonly backgroundRuns: boolean
   readonly continueAfterDisconnect: boolean
   readonly historyKey?: CryptoKey

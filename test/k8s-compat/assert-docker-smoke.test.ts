@@ -170,6 +170,7 @@ interface FakeOptions {
   sandboxReadonlyRootfs: boolean
   unexpectedSandboxName: string
   deleteRemovesSandbox: boolean
+  deleteAfterListing?: boolean
   runWaitMarker: string
   sandboxInspectMarker: string
   identityInspectMarker: string
@@ -760,6 +761,7 @@ const docker = () => {
       return displayedId
     })
     if (output.length > 0) process.stdout.write(output.join("\n") + "\n")
+    if (current.tearingDown) delete current.containers[sandboxName(current)]
     after(current, key)
     return
   }
@@ -776,6 +778,7 @@ const docker = () => {
       matchesNameFilter(name, expression),
     )
     if (names.length > 0) process.stdout.write(names.join("\n") + "\n")
+    if (current.tearingDown) delete current.volumes[sandboxVolume(current)]
     if (
       current.options.replaceVolumeAfterAppRemovalList &&
       !current.containers["b4-smoke-app"] &&
@@ -935,7 +938,10 @@ const curl = () => {
   }
 
   if (method === "DELETE") {
-    if (state.options.deleteRemovesSandbox) {
+    if (state.options.deleteAfterListing) {
+      state.tearingDown = true
+      save(state)
+    } else if (state.options.deleteRemovesSandbox) {
       delete state.containers[sandboxName(state)]
       delete state.volumes[sandboxVolume(state)]
       save(state)
@@ -2221,6 +2227,23 @@ describe("Docker smoke ownership", () => {
       expect(attemptedThreadDelete(result)).toBe(true)
       expect(destructiveTargets(result)).not.toContain(SANDBOX_ID)
       expect(destructiveTargets(result)).not.toContain(SANDBOX_VOLUME)
+      expectForeignObjectsPreserved(result)
+    },
+    TEST_TIMEOUT_MS,
+  )
+
+  test(
+    "confirms provider teardown between listing and inspection after DELETE",
+    async () => {
+      const result = await runSmoke({
+        configure: (state) => {
+          state.options.deleteAfterListing = true
+        },
+      })
+      expect(result.code, result.stderr).toBe(0)
+      expect(attemptedThreadDelete(result)).toBe(true)
+      expect(result.state.containers[SANDBOX_NAME]).toBeUndefined()
+      expect(result.state.volumes[SANDBOX_VOLUME]).toBeUndefined()
       expectForeignObjectsPreserved(result)
     },
     TEST_TIMEOUT_MS,

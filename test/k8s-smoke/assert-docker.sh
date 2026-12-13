@@ -1576,7 +1576,7 @@ extract_tool_content() {
     | map(select(((.kwargs.name? // .name?) == "runBash")))
     | (.[0] // {})
     | (.kwargs.content? // .content? // "")
-    | (try fromjson catch .)
+    | . as $content | (try fromjson catch $content)
     | (if type == "object" then (.stdout // "") else . end)
   '
 }
@@ -1613,6 +1613,18 @@ assert_expected_sandbox_set() {
   fi
 }
 
+confirm_sandbox_container_gone() {
+  if list_exact_container_ids "$SBX_NAME" && [ -z "$LIST_RESULT" ]; then
+    SBX_ID=""
+    SBX_THREAD_LABEL=""
+    SBX_IDENTITY_LABEL=""
+    return 0
+  fi
+  echo "CLEANUP OWNERSHIP ERROR: cannot confirm sandbox absence after failed label inspection" >&2
+  invalidate_sandbox_claims
+  return 1
+}
+
 poll_exact_sandbox_names() {
   if [ -n "$SBX_ID" ]; then
     if list_exact_container_ids "$SBX_NAME"; then
@@ -1628,24 +1640,26 @@ poll_exact_sandbox_names() {
         invalidate_sandbox_claims
         return 1
       fi
+      # DELETE commits before provider teardown. The exact object can
+      # disappear between listing and inspection. Only a fresh successful
+      # absence check can discharge that claim after a failed inspect.
       if read_sandbox_thread_label "$SBX_ID"; then
-        POLL_THREAD=$READ_RESULT
+        if [ "$READ_RESULT" != "$SBX_THREAD_LABEL" ]; then
+          echo "CLEANUP OWNERSHIP ERROR: sandbox labels changed after Agent Protocol DELETE" >&2
+          invalidate_sandbox_claims
+          return 1
+        fi
+        if read_sandbox_identity_label "$SBX_ID"; then
+          if [ "$READ_RESULT" != "$SBX_IDENTITY_LABEL" ]; then
+            echo "CLEANUP OWNERSHIP ERROR: sandbox labels changed after Agent Protocol DELETE" >&2
+            invalidate_sandbox_claims
+            return 1
+          fi
+        else
+          confirm_sandbox_container_gone || return 1
+        fi
       else
-        echo "CLEANUP OWNERSHIP ERROR: sandbox labels changed after Agent Protocol DELETE" >&2
-        invalidate_sandbox_claims
-        return 1
-      fi
-      if read_sandbox_identity_label "$SBX_ID"; then
-        POLL_IDENTITY=$READ_RESULT
-      else
-        echo "CLEANUP OWNERSHIP ERROR: sandbox labels changed after Agent Protocol DELETE" >&2
-        invalidate_sandbox_claims
-        return 1
-      fi
-      if [ "$POLL_THREAD" != "$SBX_THREAD_LABEL" ] || [ "$POLL_IDENTITY" != "$SBX_IDENTITY_LABEL" ]; then
-        echo "CLEANUP OWNERSHIP ERROR: sandbox labels changed after Agent Protocol DELETE" >&2
-        invalidate_sandbox_claims
-        return 1
+        confirm_sandbox_container_gone || return 1
       fi
     else
       SBX_ID=""
@@ -1670,6 +1684,9 @@ poll_exact_sandbox_names() {
       fi
       if read_volume_fingerprint "$SBX_VOLUME_NAME"; then
         POLL_FINGERPRINT=$READ_RESULT
+      elif list_exact_volume_names "$SBX_VOLUME_NAME" && [ -z "$LIST_RESULT" ]; then
+        SBX_VOLUME_FINGERPRINT=""
+        return 0
       else
         echo "CLEANUP OWNERSHIP ERROR: sandbox volume fingerprint read failed after Agent Protocol DELETE" >&2
         reject_sandbox_claims

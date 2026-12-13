@@ -149,7 +149,7 @@ afterAll(async () => {
   }
 })
 
-it("answers no thread endpoint without the worker token, and 403 with a wrong one", async () => {
+it("refuses every thread endpoint with a missing or incorrect worker token", async () => {
   // Created with the token, as the controller does; no turn runs, so no sandbox is acquired.
   const threadId = await handOff("wo-alpha")
   await expectOnlyTheTokenAdmitted(server.url, threadId, "/intake#agent")

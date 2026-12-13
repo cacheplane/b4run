@@ -453,6 +453,18 @@ export function createExecutionHost(options: ExecutionHostOptions): ExecutionHos
     entry.hardReason ??= reason
     if (!entry.controller.signal.aborted) entry.controller.abort(new Error(reason))
   }
+  // Candidate discovery is a hint. A competing owner can finish and
+  // release between the scan and the locked claim. Roll back the stale
+  // claim, including its fence increment, without reporting an owner loss.
+  class ReleasedCandidate extends Error {}
+  async function claimCandidate(...args: Parameters<typeof backend.claim>) {
+    try {
+      return await backend.claim(...args)
+    } catch (error) {
+      if (error instanceof ReleasedCandidate) return undefined
+      throw error
+    }
+  }
   async function dispatch() {
     await observeControls()
     for (const threadId of await backend.listCandidates()) {
@@ -467,11 +479,13 @@ export function createExecutionHost(options: ExecutionHostOptions): ExecutionHos
           preparationError = error
         }
       }
-      const lease = await backend.claim(threadId, ownerId, async (tx) => {
+      const lease = await claimCandidate(threadId, ownerId, async (tx) => {
         const thread = await tx.thread.get()
         if (!thread?.currentRunId) return
         const run = await tx.runs.get(thread.currentRunId)
         if (!run) return
+        if (run.metadata.phase === "settled" && run.unwoundAt !== undefined)
+          throw new ReleasedCandidate()
         const execution = { ownerId, fence: tx.scope.fence }
         if (run.metadata.startedAt !== undefined || run.metadata.phase !== "accepted") {
           if (!run.execution) throw new ProtocolError("storage_unavailable")
@@ -1057,7 +1071,9 @@ export function createExecutionHost(options: ExecutionHostOptions): ExecutionHos
             try {
               await stopLive(runId, "server_shutdown")
             } catch (error) {
-              save(error)
+              // A released lease is already fenced while its local promise
+              // can still be finishing post-release cleanup below.
+              if (!staleOwnership(error)) save(error)
             } finally {
               // A durable control failure cannot leave this process's actual
               // provider promise running or skip another owned execution.

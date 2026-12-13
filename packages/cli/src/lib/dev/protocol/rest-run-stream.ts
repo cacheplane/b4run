@@ -39,8 +39,16 @@ export async function waitForRun(service: ProtocolRunService, request: Request, 
     : request.signal
   while (true) {
     if (service.shutdown?.aborted) throw new ProtocolError("storage_unavailable")
-    const row = await withRun(service, request, runId, "run.wait", ({ row }) => row)
-    if (row.metadata.phase === "settled") return result(row)
+    request.signal.throwIfAborted()
+    const settled = await withRun(service, request, runId, "run.wait", async ({ row, live }) => {
+      if (row.metadata.phase !== "settled") return
+      // The terminal fact can commit before this invocation releases its
+      // execution fence. Wait for its required writes, never a successor.
+      if (live?.thread.currentRunId === runId && !row.unwoundAt && (await live.tx.executionOwner()))
+        return
+      return result(row)
+    })
+    if (settled) return settled
     if (!signal.aborted) await nextPoll(signal)
   }
 }

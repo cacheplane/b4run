@@ -156,10 +156,12 @@ describe("b4 dev runtime server", () => {
       "b4.config.ts": "export default {};\n",
       "package.json": '{"type":"module"}\n',
       "src/app/support/[tenant]/index.ts": `
-        export const graph = async (_input: unknown, context?: { signal?: AbortSignal }) => {
+        import {writeFile} from "node:fs/promises"
+        export const graph = async (input: {started:string}, context?: { signal?: AbortSignal }) => {
+          await writeFile(input.started,"started")
           await new Promise((resolve, reject) => {
             const signal = context?.signal
-            if (!signal) {
+            if (!signal || signal.aborted) {
               reject(new Error("Missing shutdown signal"))
               return
             }
@@ -175,12 +177,15 @@ describe("b4 dev runtime server", () => {
       `,
     })
 
-    const server = await startRuntimeServer({ appRoot })
+    const started = join(appRoot, "started")
+    // Trigger the real hard-abort path without waiting for the default 30s grace period.
+    const options = { appRoot, drainDeadlineMs: 100 }
+    const server = await startRuntimeServer(options)
     servers.push(server)
 
     const responsePromise = fetch(new URL("/runs/wait", server.url), {
       body: JSON.stringify({
-        input: {},
+        input: { started },
         on_completion: "keep",
         agent_id: "/support/[tenant]#graph",
       }),
@@ -190,7 +195,7 @@ describe("b4 dev runtime server", () => {
       method: "POST",
     })
 
-    await new Promise((resolve) => setTimeout(resolve, 25))
+    await waitForPath(started)
     const closePromise = server.close()
 
     const response = await responsePromise

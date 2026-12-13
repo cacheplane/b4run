@@ -65,8 +65,106 @@ describe("per-request stores", () => {
     expect(check).toHaveBeenCalledWith(id)
     expect((await standard()).status).toBe(404)
     expect(await read(id)).toBeDefined()
-    expect((await handler.fetch(new Request("http://x/threads/" + id))).status).toBe(404)
+    expect((await handler.fetch(new Request(`http://x/threads/${id}`))).status).toBe(404)
   })
+  it.each(["both", "threads", "permissions"])(
+    "keeps discovery but rejects durable execution when %s stores are only request-scoped",
+    async (missing) => {
+      const appRoot = await chatFixtureApp()
+      const modules = await buildStaticModulesForFixture(appRoot)
+      const threadsStore = memoryThreadsStore().store
+      const handler = await createRuntimeFetchHandler({
+        appRoot,
+        modules,
+        config: {},
+        runtimeStorage: sqliteRuntimeStorage(appRoot),
+        ...(missing === "permissions" ? { threadsStore } : {}),
+        ...(missing === "threads" ? { permissionsStore: fakePermissionsStore() } : {}),
+        requestStores: () => ({
+          threadsStore,
+          permissionsStore: fakePermissionsStore(),
+          checkpointer: new MemorySaver(),
+        }),
+      })
+      cleanup.push(handler.close)
+      const post = (path: string, body: unknown) =>
+        handler.fetch(
+          new Request(`http://localhost${path}`, {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify(body),
+          }),
+        )
+      const agents = await post("/agents/search", {})
+      expect(agents.status).toBe(200)
+      const [agent] = (await agents.json()) as Array<{ capabilities: Record<string, unknown> }>
+      expect(agent?.capabilities).toHaveProperty(["run.b4.agui"])
+      expect(agent?.capabilities).not.toHaveProperty(["run.b4.protocol"])
+      const thread_id = crypto.randomUUID()
+      for (const path of ["/runs", "/runs/wait", "/runs/stream"]) {
+        const result = await post(path, {
+          thread_id,
+          agent_id: "/chat#agent",
+          if_not_exists: "create",
+          input: {},
+        })
+        expect(result.status).toBe(422)
+        expect(await result.json()).toMatchObject({ code: "not_supported" })
+      }
+      const command = await post(`/threads/${thread_id}/commands`, {
+        type: "command",
+        id: 1,
+        method: "run.start",
+        params: { assistantId: "/chat#agent", input: {} },
+      })
+      expect(await command.json()).toMatchObject({ type: "error", id: 1, error: "not_supported" })
+      expect(await (await post("/runs/search", {})).json()).toEqual([])
+      expect(await (await post("/threads/search", {})).json()).toEqual([])
+    },
+  )
+  it("executes with boot-owned lazy providers while request stores are supplied", async () => {
+    const appRoot = await chatFixtureApp()
+    const route = join(appRoot, "src/app/test")
+    await mkdir(route, { recursive: true })
+    await writeFile(join(route, "index.ts"), "export const workflow = async () => ({ok:true})")
+    const modules = await buildStaticModulesForFixture(appRoot)
+    const permissionsStore = vi.fn(async () => fakePermissionsStore())
+    const memoryStore = vi.fn(async () => fakeMemoryStore())
+    const threadsStore = memoryThreadsStore().store
+    const handler = await createRuntimeFetchHandler({
+      appRoot,
+      modules,
+      config: { backends: { filesystem: inMemoryFilesystem() } },
+      runtimeStorage: sqliteRuntimeStorage(appRoot),
+      threadsStore,
+      permissionsStore,
+      memoryStore,
+      requestStores: () => ({
+        threadsStore,
+        permissionsStore: fakePermissionsStore(),
+        memoryStore: fakeMemoryStore(),
+        checkpointer: new MemorySaver(),
+      }),
+    })
+    cleanup.push(handler.close)
+    expect(permissionsStore).not.toHaveBeenCalled()
+    expect(memoryStore).not.toHaveBeenCalled()
+    const result = await handler.fetch(
+      new Request("http://localhost/runs/wait", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          agent_id: "/test#workflow",
+          thread_id: crypto.randomUUID(),
+          if_not_exists: "create",
+          input: {},
+        }),
+      }),
+    )
+    expect(await result.json()).toMatchObject({ run: { status: "success" }, values: { ok: true } })
+    expect(permissionsStore).toHaveBeenCalled()
+    expect(memoryStore).not.toHaveBeenCalled()
+  }, 30000)
   it("builds and disposes stores once per request, never reusing them", async () => {
     const appRoot = await chatFixtureApp()
     const modules = await buildStaticModulesForFixture(appRoot)

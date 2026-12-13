@@ -1106,7 +1106,7 @@ export async function createRuntimeFetchHandler(
       ...(threadAccess ? { policy: threadAccess } : {}),
       ...(threadsStore ? { threadsStore } : {}),
       ...(permissionsStore ? { permissionsStore } : {}),
-      memoryStore: getMemoryStore,
+      ...(options.memoryStore || fallbacks ? { memoryStore: getMemoryStore } : {}),
       ...(sandboxManager ? { sandboxManager } : {}),
       apAttachMaxViewers,
       apSseHeartbeatIntervalMs,
@@ -1212,7 +1212,8 @@ export async function createRuntimeFetchHandler(
           : /^\/(?:agents|runs|threads)(?:\/|$)/.test(new URL(request.url).pathname)
             ? await protocol.fetch(request)
             : Response.json(createRequestErrorBody("Not found"), { status: 404 })
-        if (!matched) response.headers.set("Cache-Control", "no-store")
+        if (!matched && !response.headers.has("cache-control"))
+          response.headers.set("Cache-Control", "no-store")
         const body = response.body
         if (body && isStreamingBody(response.headers.get("content-type"))) {
           // The Response exists but its event-stream body is still streaming. Hold the

@@ -7,7 +7,7 @@ import { defineAuth } from "@b4run/sdk"
  * A request carrying exactly `authorization: Bearer <FACTORY_WORKER_TOKEN>` (the secret the
  * operator gives the controller and each worker) resolves to the principal
  * `{ id: "controller" }`; anything else is anonymous. `src/thread-access.ts` admits only the
- * controller to a thread endpoint and answers everyone else 403. `/healthz`, `/readyz` and the
+ * controller to a thread endpoint and denies everyone else. `/healthz`, `/readyz` and the
  * memory endpoints are not thread endpoints and stay open: this app keeps no memory.
  *
  * The token is read when B4.run loads this module at boot, so a worker started without one

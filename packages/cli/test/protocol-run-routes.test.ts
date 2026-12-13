@@ -1,15 +1,21 @@
 import { createServer } from "node:http"
 import type { Run } from "@b4run/sdk/agent-protocol"
 import { emptyCheckpoint } from "@langchain/langgraph-checkpoint"
-import { afterEach, expect, it } from "vitest"
+import { afterEach, expect, it, vi } from "vitest"
 import { setRequestPrincipal } from "../src/lib/dev/auth.ts"
 import { toWebRequest, writeNodeResponse } from "../src/lib/dev/node-web-adapter.ts"
 import { protocolErrorResponse } from "../src/lib/dev/protocol/errors.ts"
+import { waitForRun } from "../src/lib/dev/protocol/rest-run-stream.ts"
 import { handleRunRoutes, type ProtocolRunService } from "../src/lib/dev/protocol/routes-runs.ts"
 import { openSubscription } from "../src/lib/dev/protocol/subscriptions.ts"
 import { createRuntimeCheckpointSaver } from "../src/lib/runtime/checkpoint-saver.ts"
-import { createExecutionHost, type ExecutionHostOptions } from "../src/lib/runtime/executor.ts"
+import {
+  createExecutionHost,
+  type ExecutionHostOptions,
+  settleExecution,
+} from "../src/lib/runtime/executor.ts"
 import { createPermissionService, parkPermissions } from "../src/lib/runtime/permissions.ts"
+import { runtimeStorageRegistration } from "../src/lib/runtime/storage-host.ts"
 import { createProtocolThreadService } from "../src/lib/runtime/thread-resources.ts"
 import { body, fixture, threadId, token } from "./fixtures/protocol-admission.ts"
 
@@ -377,6 +383,59 @@ it("rejects invalid and unsupported cancellation before exact interruption", asy
   })
   expect(s.count()).toBe(0)
 })
+
+it("stops polling a disconnected passive wait without stopping its Run", async () => {
+  const s = await setup()
+  const accepted = await s.call("/runs", keep())
+  const run = (await accepted.json()) as Run
+  const client = new AbortController()
+  const request = new Request("http://local/runs/" + run.run_id + "/wait", {
+    signal: client.signal,
+  })
+  setRequestPrincipal(request, { id: "alice" })
+  const waiting = waitForRun(s.service, request, run.run_id)
+  client.abort()
+  await expect(waiting).rejects.toMatchObject({ name: "AbortError" })
+  await s.execution.tick()
+  await s.execution.idle()
+  expect(await (await s.call("/runs/" + run.run_id)).json()).toMatchObject({ status: "success" })
+})
+
+it("wait observes the release of the settled segment before admitting its successor", async () => {
+  const terminal = deferred(),
+    unwind = deferred()
+  const s = await setup(async ({ run, store }) => {
+    await store.transaction((tx) =>
+      settleExecution(tx, run.run.run_id, { status: "success", reason: "completed" }),
+    )
+    terminal.resolve()
+    await unwind.promise
+    return {}
+  })
+  close.push(async () => unwind.resolve())
+  const accepted = await s.call("/runs", keep())
+  const run = (await accepted.json()) as Run
+  await s.execution.tick()
+  await terminal.promise
+  const lookup = vi.spyOn(runtimeStorageRegistration(s.f.storage), "findRun")
+  let returned = false
+  const waiting = s.call(`/runs/${run.run_id}/wait`).then((response) => {
+    returned = true
+    return response
+  })
+  try {
+    await vi.waitFor(() => expect(returned || lookup.mock.calls.length > 1).toBe(true), {
+      timeout: 5000,
+    })
+    expect(returned).toBe(false)
+  } finally {
+    lookup.mockRestore()
+    unwind.resolve()
+  }
+  expect(await (await waiting).json()).toMatchObject({ run: { status: "success" } })
+  const successor = await s.call("/runs", { thread_id: threadId, input: { messages: [] } })
+  expect(successor.status).toBe(200)
+}, 20000)
 
 it("wait settles at a permission park and input resumes exactly once", async () => {
   const s = await setup(async ({ store, run }) => {

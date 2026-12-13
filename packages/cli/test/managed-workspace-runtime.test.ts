@@ -824,6 +824,10 @@ it("offloads an oversized tool result into the sandbox workspace and reads it ba
     const { messages } = (await response.json()) as {
       messages: { role: string; content: unknown }[]
     }
+    expect(messages.filter((message) => message.role === "tool")).toMatchObject([
+      { name: "dump" },
+      { name: "readFile" },
+    ])
     const toolMessages = messages
       .filter((message) => message.role === "tool")
       .map(({ content }) => (typeof content === "string" ? content : JSON.stringify(content)))

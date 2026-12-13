@@ -161,6 +161,17 @@ async function start(options: ProtocolBoot) {
           }),
         },
   )
+  // A request's stores may be disposed before a background worker starts.
+  // Only boot-owned instances and factories can serve durable execution.
+  // A resource-only replica must not claim another replica's queued work.
+  const executionAvailable = Boolean(
+    options.boot?.bootFallbacks ||
+      ((options.threadsStore ?? options.config?.threadsStore) &&
+        (options.permissionsStore ?? options.config?.permissions?.store) &&
+        (options.memoryStore ||
+          options.config?.memory?.store ||
+          !options.boot?.staticModules?.routes.some((route) => route.memory))),
+  )
   const cleanup: Array<() => void | Promise<void>> = [() => storage.close()]
   try {
     const authority: AdmissionServiceOptions = {
@@ -172,7 +183,7 @@ async function start(options: ProtocolBoot) {
       },
       deploymentId: storage.installationId,
       ...(options.policy ? { policy: options.policy } : {}),
-      catalog: (request) => discovery(options, request, storage),
+      catalog: (request) => discovery(options, request, executionAvailable ? storage : undefined),
       authorizeAgent: async (request, id) => authorizeProtocolAgent({ ...options, request }, id),
       supportsStateTransfer: async (agentId) =>
         options.registry.lookup(agentId)?.mode !== "agent" ||
@@ -279,6 +290,7 @@ async function start(options: ProtocolBoot) {
       // Wake the local owner after commit. The regular poll covers missed
       // notifications, restarts and submissions made on a different replica.
       wakeExecution: () => {
+        if (!executionAvailable) return
         void execution.tick().catch(() => console.warn("[b4] Execution wake-up failed"))
       },
       execution,
@@ -286,8 +298,9 @@ async function start(options: ProtocolBoot) {
       permissions,
       inputs,
       ...(historyKey ? { historyKey } : {}),
-      backgroundRuns: true,
-      continueAfterDisconnect: true,
+      executionAvailable,
+      backgroundRuns: executionAvailable,
+      continueAfterDisconnect: executionAvailable,
     }
     const teardown =
       options.sandboxManager && backend.teardown
@@ -320,7 +333,7 @@ async function start(options: ProtocolBoot) {
         await tx.deleteThread(crypto.randomUUID(), Boolean(teardown))
       },
     })
-    await execution.start()
+    if (executionAvailable) await execution.start()
     teardown?.start()
     return { services, threads, teardown }
   } catch (error) {

@@ -19,6 +19,7 @@ export type ProtocolRunService = Pick<
   | "policy"
   | "deploymentId"
   | "authorizeAgent"
+  | "executionAvailable"
   | "backgroundRuns"
   | "continueAfterDisconnect"
   | "apSseHeartbeatIntervalMs"
@@ -103,6 +104,7 @@ export async function handleRunRoutes(
     requireNoQuery(url)
     const body = protocolRecord(await readProtocolBody(request))
     if (
+      service.executionAvailable === false ||
       (path === "/runs" && !service.backgroundRuns) ||
       (body.on_disconnect === "continue" && !service.continueAfterDisconnect)
     )
