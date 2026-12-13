@@ -58,6 +58,8 @@ export interface RuntimeRunRecord {
   readonly deleted?: true
   /** Trusted execution context. Never part of the public Run or its config. */
   readonly principal?: { readonly id: string }
+  /** Selected route middleware context, private and JSON-durable for dispatch. */
+  readonly middlewareContext?: Readonly<Record<string, unknown>>
 
   readonly run: Run
   readonly metadata: RunMetadataV1

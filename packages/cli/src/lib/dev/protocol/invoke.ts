@@ -8,7 +8,10 @@ import {
 } from "../../runtime/checkpoint-saver.js"
 import {
   bindProtocolAgentExecution,
+  getPreparedRouteModules,
+  invokeProtocolCompiledAgent,
   materializeResolvedRouteGraph,
+  protocolCompiledAgent,
   streamResolvedRoute,
 } from "../../runtime/execute-route-core.js"
 import type { ExecutionHostOptions } from "../../runtime/executor.js"
@@ -23,6 +26,21 @@ import { normalizeProtocolOutput } from "./input.js"
 import { mergePublicMessages, parsePublicMessages, toPublicMessage } from "./messages.js"
 import type { ProtocolBoot } from "./routes.js"
 import type { ProtocolServices } from "./services.js"
+
+export async function resolvedProtocolGraph(options: ProtocolBoot, agentId: string) {
+  const route = options.registry.lookup(agentId)
+  if (route?.mode !== "agent") throw new ProtocolError("not_supported")
+  const prepared = await getPreparedRouteModules(
+    {
+      appRoot: options.appRoot,
+      routeFile: route.routeFile,
+      routeId: route.routeId,
+    },
+    options.boot?.bootFallbacks,
+  )
+  if (prepared.module.kind !== "agent") throw new ProtocolError("not_supported")
+  return protocolCompiledAgent(prepared.module.entry)
+}
 
 type Invocation = Parameters<ExecutionHostOptions["invoke"]>[0]
 type NativeGraph = {
@@ -60,6 +78,50 @@ export async function invokeProtocolRoute(
   if (!route) throw new ProtocolError("not_found")
   const threadId = await store.transaction(async (tx) => tx.scope.threadId),
     runId = run.run_id
+  const invocationConfig = {
+    ...(run.config?.tags ? { tags: run.config.tags } : {}),
+    ...(run.config?.recursion_limit !== undefined
+      ? { recursionLimit: run.config.recursion_limit }
+      : {}),
+  }
+  const compiled =
+    route.mode === "agent" && (await resolvedProtocolGraph(options, route.assistantId))
+  if (compiled) {
+    if (row.metadata.previousRunId) throw new ProtocolError("not_supported")
+    const checkpointer = createRuntimeCheckpointSaver({
+      store,
+      runId,
+      namespace: [],
+      publicStateFields: compiled.outputChannels,
+    })
+    await invokeProtocolCompiledAgent(compiled, {
+      store,
+      runId,
+      agentId: route.assistantId,
+      checkpointer,
+      signal,
+      stopSignal,
+      invocationConfig,
+      input: run.input,
+    })
+    // Read only the committed, owner-bound public projection. Never send the
+    // graph's internal channels or native serialization to the caller.
+    return store.transaction(async (tx) => {
+      const thread = await tx.thread.get()
+      const head = thread?.headCheckpointId && (await tx.checkpoints.get(thread.headCheckpointId))
+      if (
+        !head ||
+        head.ownerRunId !== runId ||
+        head.masked ||
+        head.projection?.agentId !== route.assistantId
+      )
+        throw new ProtocolError("storage_unavailable")
+      return {
+        values: head.state.values,
+        ...(head.state.messages ? { messages: parsePublicMessages(head.state.messages) } : {}),
+      }
+    })
+  }
   const boundary = createActiveInputBoundary({
     store,
     runId,
@@ -86,17 +148,12 @@ export async function invokeProtocolRoute(
     checkpointer,
     activeInput: boundary.activeInput,
     ...(row.principal ? { principal: row.principal } : {}),
+    ...(row.middlewareContext ? { middlewareContext: row.middlewareContext } : {}),
     ...(options.registry.manifest ? { routeManifest: options.registry.manifest } : {}),
     ...(options.threadsStore ? { threadsStore: options.threadsStore } : {}),
     ...(options.permissionsStore ? { permissionsStore: options.permissionsStore } : {}),
     ...(options.memoryStore ? { memoryStore: options.memoryStore } : {}),
     ...(options.sandboxManager ? { sandboxManager: options.sandboxManager } : {}),
-  }
-  const invocationConfig = {
-    ...(run.config?.tags ? { tags: run.config.tags } : {}),
-    ...(run.config?.recursion_limit !== undefined
-      ? { recursionLimit: run.config.recursion_limit }
-      : {}),
   }
   let output: unknown
   if (route.mode !== "agent") {

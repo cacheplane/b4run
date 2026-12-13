@@ -19,10 +19,11 @@ import {
   AgentCatalogError,
   type AgentCatalogOptions,
   authorizeProtocolAgent,
+  authorizeProtocolExecution,
   createAgentCatalog,
 } from "./catalog.js"
 import { ProtocolError, protocolErrorResponse } from "./errors.js"
-import { invokeProtocolRoute } from "./invoke.js"
+import { invokeProtocolRoute, resolvedProtocolGraph } from "./invoke.js"
 import { mergePublicMessages } from "./messages.js"
 import { readNativeSnapshot } from "./native-snapshot.js"
 import { handleAgentRoutes } from "./routes-agents.js"
@@ -57,6 +58,8 @@ export type ProtocolBoot = Pick<
     readonly profile?: "node-sqlite" | "node-postgres" | "host-reduced"
   }
 
+const inbox = { entries: 128, bytes: 1048576, textBytes: 65536 }
+
 const chatSchema = {
   type: "object",
   properties: {
@@ -81,16 +84,17 @@ function discovery(options: ProtocolBoot, request: Request, storage?: ProtocolSe
   return createAgentCatalog({
     ...options,
     request,
-    limits: { requestBytes: 1048576, pendingPrompts: 64, viewer: { bytes: 4194304, events: 1024 } },
+    limits: {
+      requestBytes: 1048576,
+      pendingPrompts: 64,
+      inbox,
+      viewer: { bytes: 4194304, events: 1024 },
+    },
     ...(backend
       ? {
-          routeSchemas: new Map(
-            options.registry.entries
-              .filter((r) => r.mode === "agent")
-              .map((r) => [r.assistantId, { input_schema: chatSchema, output_schema: chatSchema }]),
-          ),
-          capabilities: (route) => ({
-            "ap.io.messages": route.mode === "agent",
+          messageSchema: { input_schema: chatSchema, output_schema: chatSchema },
+          capabilities: (route, descriptor) => ({
+            "ap.io.messages": descriptor,
             "ap.io.streaming": true,
             "run.b4.protocol": {
               v: 1,
@@ -112,22 +116,26 @@ function discovery(options: ProtocolBoot, request: Request, storage?: ProtocolSe
               resultSecondsAfterTemporaryCleanup: 604800,
               receiptSecondsAfterSettlement: 604800,
             },
-            "run.b4.permissions": {
-              v: 1,
-              completeSet: true,
-              decisions: ["once", "always", "deny"],
-              grants,
-              allowAlways: Boolean(options.permissionsStore),
-              responseSchema,
-            },
+            ...(descriptor
+              ? {
+                  "run.b4.permissions": {
+                    v: 1,
+                    completeSet: true,
+                    decisions: ["once", "always", "deny"],
+                    grants,
+                    allowAlways: Boolean(options.permissionsStore),
+                    responseSchema,
+                  },
+                }
+              : {}),
             "run.b4.controls": {
               v: 1,
-              injection: route.mode === "agent",
+              injection: descriptor,
               systemInjection: false,
               rollback: Boolean(backend.rollback),
-              stateEdit: true,
-              copy: !!backend.supportsCopy,
-              fork: route.mode === "agent" && !!backend.supportsCopy,
+              stateEdit: descriptor,
+              copy: !!backend.supportsCopy && (route.mode !== "agent" || descriptor),
+              fork: descriptor && !!backend.supportsCopy,
               forkNamespaces: "root",
               resume: { update: false, goto: false, config: false },
             },
@@ -156,25 +164,50 @@ async function start(options: ProtocolBoot) {
     const authority: AdmissionServiceOptions = {
       storage,
       ...(options.isInspecting ? { isInspecting: options.isInspecting } : {}),
-      ensureAvailable: async (id) => {
-        if (await options.threadsStore?.getThread(id)) throw new ProtocolError("not_found")
+      ensureAvailable: async (id, request) => {
+        const native = options.nativeStores?.(request).threadsStore ?? options.threadsStore
+        if (await native?.getThread(id)) throw new ProtocolError("not_found")
       },
       deploymentId: storage.installationId,
       ...(options.policy ? { policy: options.policy } : {}),
       catalog: (request) => discovery(options, request, storage),
       authorizeAgent: async (request, id) => authorizeProtocolAgent({ ...options, request }, id),
-      resolveAgent: async (route) => ({
-        boundary: {
-          adapter: {
-            parseInput: (input) => input,
-            ...(route.mode === "agent" ? { messages: { reduce: mergePublicMessages } } : {}),
+      supportsStateTransfer: async (agentId) =>
+        options.registry.lookup(agentId)?.mode !== "agent" ||
+        !(await resolvedProtocolGraph(options, agentId)),
+      resolveAgent: async (route) => {
+        const compiled =
+          route.mode === "agent" && (await resolvedProtocolGraph(options, route.assistantId))
+        return {
+          boundary: {
+            adapter: {
+              parseInput: (input) => {
+                // A null LangGraph input would implicitly continue pending work.
+                if (
+                  compiled &&
+                  (typeof input !== "object" ||
+                    input === null ||
+                    Array.isArray(input) ||
+                    Object.keys(input).some(
+                      (key) => key.startsWith("__") || key.startsWith("_b4") || key === "lg_name",
+                    ))
+                )
+                  throw new ProtocolError("invalid_argument")
+                return input
+              },
+              ...(route.mode === "agent" && !compiled
+                ? { messages: { reduce: mergePublicMessages } }
+                : {}),
+            },
           },
-        },
-      }),
+        }
+      },
     }
     const { failpoint: _failpoint, ...base } = authority
     const permissions = createPermissionService({
       ...base,
+      authorizeExecution: (request, agentId) =>
+        authorizeProtocolExecution({ ...options, request }, agentId),
       grants: options.approvalGrants?.mode ?? "off",
       resolvePermissions: async ({ thread }) => {
         const base =
@@ -188,9 +221,10 @@ async function start(options: ProtocolBoot) {
     const admission = createAdmissionService(authority)
     const inputs = createInputService({
       ...authority,
+      limits: inbox,
       resolveTarget: async ({ run, namespaceBinding }) => {
         const agentId = namespaceBinding?.agentId ?? run.run.agent_id
-        if (!agentId || options.registry.lookup(agentId)?.mode !== "agent")
+        if (!agentId || (await resolvedProtocolGraph(options, agentId)))
           throw new ProtocolError("not_supported")
         return {
           agentId,
@@ -313,6 +347,22 @@ export function createProtocolRoutes(options: ProtocolBoot) {
       )
       await manager.sweepStagedThreads(
         async (key) => threads.has(key) || Boolean(await options.threadsStore?.getThread(key)),
+      )
+    },
+    // Serialize native UUID creation with standard Thread admission. The
+    // standard transaction repeats the native-store check under this same lock.
+    async createNative(
+      id: string,
+      create: () => Promise<Response | undefined>,
+    ): Promise<Response | undefined> {
+      if (!options.factory || !/^[0-9a-f-]{36}$/i.test(id)) return create()
+      const { services } = await open()
+      const store = await runtimeStorageRegistration(services.storage).openThread(id, true)
+      if (!store) throw new ProtocolError("storage_unavailable")
+      return store.transaction(async (tx) =>
+        (await tx.thread.get())
+          ? Response.json({ message: "Thread not found" }, { status: 404 })
+          : create(),
       )
     },
     async owns(id: string) {

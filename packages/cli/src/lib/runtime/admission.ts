@@ -29,6 +29,7 @@ import { parseProtocolRequest } from "../dev/protocol/validate.js"
 import type { RuntimeRegistryEntry } from "../dev/runtime-registry-core.js"
 import { createThreadAccessContext } from "../dev/thread-access.js"
 import { makeProtocolThreadGate } from "../dev/thread-gate.js"
+import { appendLifecycle } from "./lifecycle.js"
 import {
   type AdmissionResult,
   authorizeCurrentOperation,
@@ -77,12 +78,13 @@ export function isAdmissionService(value: AdmissionService): boolean {
 
 export interface AdmissionServiceOptions {
   readonly isInspecting?: (threadId: string) => boolean
-  readonly ensureAvailable?: (threadId: string) => Promise<void>
+  readonly ensureAvailable?: (threadId: string, request: Request) => Promise<void>
   readonly storage: RuntimeStorageHost
   readonly deploymentId: string
   readonly policy?: ThreadAccessPolicy
   readonly catalog: (request: Request) => Promise<AgentCatalog>
   readonly authorizeAgent: (request: Request, originalAgentId: string) => Promise<void>
+  readonly supportsStateTransfer?: (agentId: string) => Promise<boolean>
   readonly resolveAgent: (route: RuntimeRegistryEntry) => Promise<{
     readonly boundary: ProtocolBoundaryOptions
     readonly config?: ProtocolConfigPolicy
@@ -399,7 +401,7 @@ export function createAdmissionService(options: AdmissionServiceOptions): Admiss
     try {
       if (!runtimeAdmissionOpen(options.storage)) throw new ProtocolError("storage_unavailable")
       const current = await backend.readThread(threadId)
-      if (!current) await options.ensureAvailable?.(threadId)
+      if (!current) await options.ensureAvailable?.(threadId, request)
       const decision = await gate({
         action: current ? "update" : "create",
         operation: "run.create",
@@ -449,6 +451,7 @@ export function createAdmissionService(options: AdmissionServiceOptions): Admiss
       if (normalized.webhook !== undefined) throw new ProtocolError("not_supported")
       const catalog = await options.catalog(request)
       const route = catalog.select(normalized.agent_id)
+      const middlewareContext = catalog.middlewareContext?.(route.assistantId)
       if (fork && route.mode !== "agent")
         throw new ProtocolError("not_supported", { feature: "fork" })
       const resolvedAgent = await options.resolveAgent(route)
@@ -506,6 +509,7 @@ export function createAdmissionService(options: AdmissionServiceOptions): Admiss
         throw new ProtocolError("not_supported")
       const accept = async (tx: RuntimeTransaction): Promise<AdmissionResult> => {
         const row = await tx.thread.get()
+        if (!row) await options.ensureAvailable?.(threadId, request)
         const recheck = await gate({
           action: row ? "update" : "create",
           operation: "run.create",
@@ -620,6 +624,7 @@ export function createAdmissionService(options: AdmissionServiceOptions): Admiss
         await tx.runs.put({
           run,
           ...(principal ? { principal } : {}),
+          ...(middlewareContext ? { middlewareContext } : {}),
           metadata: correlation,
           namespace: [],
           preRunCheckpointId: row?.headCheckpointId ?? null,
@@ -738,6 +743,7 @@ export function createAdmissionService(options: AdmissionServiceOptions): Admiss
             },
           })
         }
+        await appendLifecycle(tx, run, [], "started", timestamp)
         const receipt: ReceiptV1 = {
           submissionId: token,
           submissionKind: "b4",

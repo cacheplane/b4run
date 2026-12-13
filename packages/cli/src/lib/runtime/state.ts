@@ -14,7 +14,7 @@ import type {
 import { ProtocolError } from "../dev/protocol/errors.js"
 import { mergePublicMessages, parsePublicMessages } from "../dev/protocol/messages.js"
 import { invalid } from "../dev/protocol/metadata.js"
-import { canonical } from "./operation-ledger.js"
+import { canonical, hash } from "./operation-ledger.js"
 
 export async function authorizeInheritedAgents(
   row: RuntimeRetainedSubject,
@@ -150,12 +150,12 @@ export async function appendPublicCheckpoint(
       },
     },
   })
-  await tx.journal.append({
+  const committed = await tx.journal.append({
     ownerRunId,
     namespace,
     event: { type: "event", method: "values", params: { namespace, timestamp, data } },
   })
-  return fact
+  return { checkpointSeq: fact.seq, throughSeq: committed.seq }
 }
 
 export async function appendState(
@@ -177,12 +177,13 @@ export async function appendState(
             activity: projection.activity.map((item) => ({
               ...item,
               originSeq: item.originSeq ?? item.sourceSeq,
-              sourceSeq: fact.seq,
+              sourceSeq: fact.checkpointSeq,
             })),
           },
         }
       : checkpoint,
   )
+  return fact.throughSeq
 }
 
 function editMessages(current: readonly B4Message[], incoming: readonly B4Message[]) {
@@ -263,7 +264,7 @@ export async function patchState(
   requireSafeMessages(messages)
   const id = crypto.randomUUID()
   const checkpoint = publicRevision(id, base, { values, messages }, { agentId })
-  await appendState(tx, checkpoint, "update", row.revision + 1)
+  const through = await appendState(tx, checkpoint, "update", row.revision + 1)
   await tx.thread.put({
     ...row,
     headCheckpointId: id,
@@ -277,6 +278,24 @@ export async function patchState(
       values,
       messages,
       metadata: { ...row.thread.metadata, ...body.metadata },
+    },
+  })
+  // State edits change the active lineage without deleting any historical Run.
+  const revision = hash([tx.scope.generation, row.revision + 1, id, through + 1])
+  await tx.journal.append({
+    ownerRunId: null,
+    namespace: [],
+    event: {
+      type: "event",
+      method: "custom",
+      params: {
+        namespace: [],
+        timestamp: Date.now(),
+        data: {
+          name: "b4.history",
+          payload: { v: 1, reason: "state_edit", revision, removedRunIds: [] },
+        },
+      },
     },
   })
 }

@@ -1,3 +1,6 @@
+import { asciiJsonV1, type RecoveryJsonValue } from "@b4run/sdk/internal/runtime-schema"
+import { controlSchemas } from "./capability-schemas.js"
+import { ProtocolError } from "./errors.js"
 import { protocolMiddlewareBody } from "./http.js"
 /** Standard Agent resources over the runtime registry. This is a discovery
  * projection only: authorization never changes execution's registry. */
@@ -29,7 +32,11 @@ export type ResolvedAgentSchema = Pick<
 
 export interface AgentCatalogOptions extends Omit<AgUiCapabilitiesRequestOptions, "routeKey"> {
   /** Effective ceilings owned by the resolved host. There are no catalog defaults. */
-  readonly capabilities?: (route: RuntimeRegistryEntry) => B4Agent["capabilities"]
+  readonly capabilities?: (
+    route: RuntimeRegistryEntry,
+    descriptor: boolean,
+  ) => B4Agent["capabilities"]
+  readonly messageSchema?: ResolvedAgentSchema
   readonly limits: AgentLimitsV1
   /** Already resolved adapter schema documents, keyed by exact canonical ID. */
   readonly routeSchemas?: ReadonlyMap<string, ResolvedAgentSchema>
@@ -53,13 +60,29 @@ export interface AgentCatalog {
   schema(agentId: string): Promise<AgentSchema>
   /** Omitted REST selection only. ASP's assistantId remains required. */
   select(agentId?: string): RuntimeRegistryEntry
+  /** Private execution data from this exact authorization pass. */
+  middlewareContext?(agentId: string): Readonly<Record<string, unknown>> | undefined
 }
 
 type AgentAuthorizationOptions = Pick<AgentCatalogOptions, "request" | "registry" | "middleware">
+// Snapshot each result before middleware for another Agent can mutate it.
+// Discovery and receipt reads need no execution payload. Unsupported context
+// rejects only a fresh execution of the selected Agent.
+type Contexts = Map<string, string | null>
+function selectedContext(
+  contexts: Contexts,
+  agentId: string,
+): Readonly<Record<string, unknown>> | undefined {
+  const encoded = contexts.get(agentId)
+  if (encoded === null) throw new ProtocolError("not_supported")
+  return encoded === undefined ? undefined : JSON.parse(encoded)
+}
+
 /** The shared route authorization pass. Exact receipts select the original
  * Agent without reading mutable default selection, descriptions or schemas. */
 async function authorizedProtocolAgents(
   options: AgentAuthorizationOptions,
+  contexts?: Contexts,
 ): Promise<RuntimeRegistryEntry[]> {
   const entries: RuntimeRegistryEntry[] = []
   const url = new URL(options.request.url)
@@ -76,7 +99,21 @@ async function authorizedProtocolAgents(
       routeId: route.routeId,
       url: `${url.pathname}${url.search}`,
     })
-    if (decision.action !== "reject") entries.push(route)
+    if (decision.action === "reject") continue
+    entries.push(route)
+    if (contexts && decision.context !== undefined) {
+      try {
+        if (
+          !decision.context ||
+          typeof decision.context !== "object" ||
+          Array.isArray(decision.context)
+        )
+          throw new Error("Invalid middleware context")
+        contexts.set(route.assistantId, asciiJsonV1(decision.context as RecoveryJsonValue))
+      } catch {
+        contexts.set(route.assistantId, null)
+      }
+    }
   }
   return entries
 }
@@ -89,13 +126,25 @@ export async function authorizeProtocolAgent(
     throw new AgentCatalogError("not_found", 404, "Agent not found")
 }
 
+export async function authorizeProtocolExecution(
+  options: AgentAuthorizationOptions,
+  agentId: string,
+) {
+  const contexts: Contexts = new Map()
+  const entries = await authorizedProtocolAgents(options, contexts)
+  if (!entries.some((entry) => entry.assistantId === agentId))
+    throw new AgentCatalogError("not_found", 404, "Agent not found")
+  return selectedContext(contexts, agentId)
+}
+
 export async function createAgentCatalog(options: AgentCatalogOptions): Promise<AgentCatalog> {
   validateLimits(options.limits)
   const defaultId = checkAgentProtocolDefault(
     options.config ?? options.boot?.config,
     options.registry.entries,
   )
-  const entries = await authorizedProtocolAgents(options)
+  const contexts: Contexts = new Map()
+  const entries = await authorizedProtocolAgents(options, contexts)
   const ids = new Set(entries.map((entry) => entry.assistantId))
   const routeIds = new Set(entries.map((entry) => entry.routeId))
   // Native subagent preflights scan a descriptor index. Limit that incidental
@@ -167,25 +216,27 @@ export async function createAgentCatalog(options: AgentCatalogOptions): Promise<
         route,
         options.resolved ?? {},
       )
+      const descriptor = route.mode === "agent" && isB4Agent(prepared?.module.entry)
+      const capabilities: B4Agent["capabilities"] = {
+        ...options.capabilities?.(route, descriptor),
+        // Its native declaration is kept whole, including unknown omissions.
+        "run.b4.agui": {
+          v: 1,
+          path: `/agui/${encodeURIComponent(route.assistantId)}`,
+          capabilities: native,
+        },
+      }
       return {
         agent_id: route.assistantId,
         name: route.routeId,
         ...(description !== undefined ? { description } : {}),
-        capabilities: {
-          ...options.capabilities?.(route),
-          // Its native declaration is kept whole, including unknown omissions.
-          "run.b4.agui": {
-            v: 1,
-            path: `/agui/${encodeURIComponent(route.assistantId)}`,
-            capabilities: native,
-          },
-        },
+        capabilities,
         metadata: {
           b4: {
             v: 1,
             kind: route.mode,
             isDefault: route.assistantId === defaultId,
-            schemas: {},
+            schemas: controlSchemas(capabilities),
             limits: options.limits,
           },
         },
@@ -199,16 +250,20 @@ export async function createAgentCatalog(options: AgentCatalogOptions): Promise<
   }
   return {
     select,
+    middlewareContext: (agentId) => selectedContext(contexts, agentId),
     get: async (id) => describe(select(id)),
     schema: async (id) => {
       const route = select(id)
       // Import errors are real route errors even for a route with no schema API.
-      await describe(route)
+      const agent = await describe(route)
+      const messageSchema =
+        agent.capabilities["ap.io.messages"] === true ? options.messageSchema : undefined
       return {
-        ...(options.routeSchemas?.get(route.assistantId) ?? {
-          input_schema: {},
-          output_schema: {},
-        }),
+        ...(options.routeSchemas?.get(route.assistantId) ??
+          messageSchema ?? {
+            input_schema: {},
+            output_schema: {},
+          }),
         agent_id: route.assistantId,
       }
     },

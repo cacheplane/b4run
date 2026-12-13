@@ -1035,11 +1035,15 @@ it.each(["stop", "resume"] as const)(
       expect(stopped.runs.find((r) => r.run.run_id === successor)?.metadata.reason).toBe(
         "completed",
       )
-    expect(
-      (await (await f.store(accepted.threadId)).transaction((tx) => tx.journal.read(0))).filter(
-        (r) => r.event.method === "lifecycle",
-      ),
-    ).toHaveLength(0)
+    // The parked predecessor has exactly one terminal lifecycle event.
+    // Neither retiring it nor admitting a successor emits a second one.
+    const facts = await (await f.store(accepted.threadId)).transaction((tx) => tx.journal.read(0))
+    const statuses = (id: string) =>
+      facts.flatMap(({ ownerRunId, event }) =>
+        ownerRunId === id && event.method === "lifecycle" ? [event.params.data.event] : [],
+      )
+    expect(statuses(accepted.runId)).toEqual(["started", "running", "interrupted"])
+    if (successor) expect(statuses(successor)).toEqual(["started", "running", "completed"])
   },
   budget,
 )

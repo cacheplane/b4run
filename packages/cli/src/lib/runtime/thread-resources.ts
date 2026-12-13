@@ -44,6 +44,7 @@ export type ProtocolThreadOptions = Pick<
   AdmissionServiceOptions,
   "storage" | "deploymentId" | "policy" | "authorizeAgent"
 > & {
+  readonly supportsStateTransfer?: AdmissionServiceOptions["supportsStateTransfer"]
   readonly isInspecting?: AdmissionServiceOptions["isInspecting"]
   readonly ensureAvailable?: AdmissionServiceOptions["ensureAvailable"]
   readonly sandboxManager?: SandboxManager
@@ -203,7 +204,7 @@ export async function copyProtocolThread<T>(
     })
   await authorize(source)
   if (!source) absent()
-  await options.ensureAvailable?.(destinationId)
+  await options.ensureAvailable?.(destinationId, request)
   if (fork && fork.generation !== source.generation) throw new ProtocolError("stale_generation")
   const store = await backend.openThread(id, false, source.generation)
   if (!store) absent()
@@ -226,6 +227,14 @@ export async function copyProtocolThread<T>(
       const head = fork?.checkpointId ?? current.headCheckpointId
       const agentId = head ? checkpointAgentId(cut, head, []) : undefined
       const chain = head ? ancestry(cut, head) : []
+      if (options.supportsStateTransfer) {
+        const agents = new Set(
+          chain.map((cp) => checkpointAgentId(cut, cp.state.checkpoint.checkpoint_id, [])),
+        )
+        for (const agent of agents)
+          if (!(await options.supportsStateTransfer(agent)))
+            throw new ProtocolError("not_supported", { feature: fork ? "fork" : "copy" })
+      }
       if (chain[0] && hasProtectedTask(chain[0]))
         throw new ProtocolError("not_supported", { feature: fork ? "fork" : "copy" })
       const facts = await activities(tx, cut.throughSeq, chain, cut.checkpoints)
@@ -352,7 +361,7 @@ export function createProtocolThreadService(options: ProtocolThreadOptions): Pro
         )
       }
       checkOpen()
-      await options.ensureAvailable?.(id)
+      await options.ensureAvailable?.(id, request)
       const staged = body.workspace === undefined ? undefined : stagedWorkspaceField(body.workspace)
       if (staged && !staged.ok) throw new ProtocolError("invalid_request")
       const reference = staged?.reference
@@ -400,6 +409,7 @@ export function createProtocolThreadService(options: ProtocolThreadOptions): Pro
               absent()
             return duplicate(tx, await authorizedCut(options, request, tx))
           }
+          await options.ensureAvailable?.(id, request)
           checkOpen()
           const now = new Date().toISOString()
           const principal = requestPrincipal(request)
@@ -525,6 +535,8 @@ export function createProtocolThreadService(options: ProtocolThreadOptions): Pro
             if (!agentId || !options.stateFields)
               throw new ProtocolError("not_supported", { feature: "stateEdit" })
             await options.authorizeAgent(request, agentId)
+            if (options.supportsStateTransfer && !(await options.supportsStateTransfer(agentId)))
+              throw new ProtocolError("not_supported", { feature: "stateEdit" })
             await patchState(tx, cut, body, agentId, await options.stateFields(agentId))
             return projectThread(tx, await authorizedCut(options, request, tx), options)
           }

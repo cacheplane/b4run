@@ -47,7 +47,7 @@ export async function activities(
   throughSeq: number,
   chain: readonly RuntimeCheckpointRecord[],
   all: readonly RuntimeCheckpointRecord[],
-  live?: { runId: string | null; recoveredMessages: B4Message[] },
+  options: { runId?: string | null; recoveredMessages?: B4Message[]; frozen?: boolean } = {},
 ): Promise<Activity[]> {
   // Walk only the selected lineage. A single Run can commit many checkpoints.
   // An ancestor of an abandoned branch must stop at its own checkpoint and
@@ -74,7 +74,7 @@ export async function activities(
   const answers = new Map<string, B4Message[]>()
   function apply(record: RuntimeJournalRecord) {
     const { event, namespace, ownerRunId: runId, seq: sourceSeq } = record
-    if (runId && !heads.has(runId) && runId !== live?.runId) return
+    if (runId && !heads.has(runId) && runId !== options.runId) return
     if (runId && sourceSeq > (cutoffs.get(runId) ?? throughSeq)) return
     if (event.method === "checkpoints" && !namespace.length) {
       const id = event.params.data.id
@@ -242,16 +242,35 @@ export async function activities(
       })
     }
   }
-  let seq = 0
-  while (seq < throughSeq) {
-    const records = await tx.journal.read(seq, Math.min(64, throughSeq - seq))
-    if (!records.length) throw new ProtocolError("history_expired")
-    for (const record of records) {
-      if (record.seq !== ++seq) throw new ProtocolError("history_expired")
-      if (record.seq > throughSeq) break
-      apply(record)
+  async function scan(visit: (record: RuntimeJournalRecord) => void) {
+    let seq = 0
+    while (seq < throughSeq) {
+      const records = await tx.journal.read(seq, Math.min(64, throughSeq - seq))
+      if (!records.length) throw new ProtocolError("history_expired")
+      for (const record of records) {
+        if (record.seq !== ++seq) throw new ProtocolError("history_expired")
+        if (record.seq > throughSeq) break
+        visit(record)
+      }
     }
   }
+  // A frozen cursor can predate the next checkpoint of the same active Run.
+  // Only a child already committed at the cursor's watermark closes a branch.
+  if (options.frozen && stopAt.size) {
+    const closed = new Set<string>()
+    await scan(({ ownerRunId, namespace, event }) => {
+      if (
+        ownerRunId &&
+        !namespace.length &&
+        event.method === "checkpoints" &&
+        stopAt.has(ownerRunId) &&
+        stopAt.get(ownerRunId) === event.params.data.parentId
+      )
+        closed.add(ownerRunId)
+    })
+    for (const owner of stopAt.keys()) if (!closed.has(owner)) stopAt.delete(owner)
+  }
+  await scan(apply)
   for (const runId of stopAt.keys())
     if (!cutoffs.has(runId)) throw new ProtocolError("history_expired")
   // LangChain's stream identity is the model invocation ID. Its checkpoint
@@ -279,7 +298,7 @@ export async function activities(
         continue
       }
     }
-    live?.recoveredMessages.push({ id: draft.id, role: draft.role, content })
+    options.recoveredMessages?.push({ id: draft.id, role: draft.role, content })
   }
   return [...latest.values()]
     .filter((item) => !item.runId || !removed.has(item.runId))

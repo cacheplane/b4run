@@ -99,6 +99,10 @@ import { assertNoReservedKey } from "./thread-metadata.js"
 import { readTerminalError, stampTurnEnd, turnEndFor } from "./turn-end-stamp.js"
 
 export interface AgUiFetchRequestOptions {
+  readonly createNative?: (
+    id: string,
+    create: () => Promise<Response | undefined>,
+  ) => Promise<Response | undefined>
   readonly ownsProtocolThread?: (threadId: string) => Promise<boolean>
   readonly appRoot: string
   /**
@@ -1093,23 +1097,28 @@ export async function handleAgUiFetchRequest(options: AgUiFetchRequestOptions): 
       })
       const settled = isThenable(recheck) ? await recheck : recheck
       if (!settled.ok) return settled.response
-    } else if (createGate) {
-      // No row under this id: a staged workspace recorded for it is stale (see the run
-      // endpoints), and a new thread must not inherit it.
-      sandboxManager?.forgetStagedWorkspace(threadId)
-      const created = await createGatedThreadForRun({
-        gate: createGate,
-        operation: "run.agui",
-        resuming,
-        stamp: createStamp,
-        store: threadsStore,
-        threadId,
-      })
-      if (!created.ok) return created.response
     } else if (!existingThread) {
-      // Hook-less: unchanged, but for forgetting a stale staged workspace.
-      sandboxManager?.forgetStagedWorkspace(threadId)
-      await threadsStore.createThread({ thread_id: threadId })
+      const create = async () => {
+        sandboxManager?.forgetStagedWorkspace(threadId)
+        if (createGate) {
+          const created = await createGatedThreadForRun({
+            gate: createGate,
+            operation: "run.agui",
+            resuming,
+            stamp: createStamp,
+            store: threadsStore,
+            threadId,
+          })
+          if (!created.ok) return created.response
+        } else {
+          await threadsStore.createThread({ thread_id: threadId })
+        }
+        return undefined
+      }
+      const denied = await (options.createNative
+        ? options.createNative(threadId, create)
+        : create())
+      if (denied) return denied
     }
 
     signal.throwIfAborted()

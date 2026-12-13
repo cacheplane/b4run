@@ -42,6 +42,7 @@ import {
   verifyRuntimeNativePermission,
 } from "./checkpoint-saver.js"
 import { retireActiveInputs } from "./inputs.js"
+import { appendLifecycle } from "./lifecycle.js"
 import {
   type AdmissionResult,
   authorizeCurrentOperation,
@@ -73,6 +74,10 @@ import { runtimeAdmissionOpen, runtimeStorageRegistration } from "./storage-host
 
 export interface PermissionServiceOptions
   extends Pick<AdmissionServiceOptions, "storage" | "deploymentId" | "policy" | "authorizeAgent"> {
+  readonly authorizeExecution?: (
+    request: Request,
+    agentId: string,
+  ) => Promise<Readonly<Record<string, unknown>> | undefined>
   readonly grants?: "off" | "optional" | "required"
   readonly resolvePermissions?: (context: {
     readonly thread: RuntimeThreadRecord
@@ -271,6 +276,7 @@ export async function parkPermissions(
     revision: thread.revision + 1,
     thread: { ...thread.thread, updated_at: timestamp, status: "interrupted" },
   })
+  await appendLifecycle(tx, run, row.namespace, "interrupted", timestamp)
   await tx.journal.append({
     ownerRunId: runId,
     namespace: row.namespace,
@@ -754,7 +760,10 @@ export function createPermissionService(options: PermissionServiceOptions): Perm
         if (!runtimeAdmissionOpen(options.storage)) throw new ProtocolError("storage_unavailable")
         if (!previous) throw new ProtocolError("not_found", { resource: "input" })
         if (!previous.run.agent_id) throw new ProtocolError("not_found")
-        await options.authorizeAgent(request, previous.run.agent_id)
+        const principal = requestPrincipal(request)
+        const middlewareContext = await options.authorizeExecution?.(request, previous.run.agent_id)
+        if (!options.authorizeExecution)
+          await options.authorizeAgent(request, previous.run.agent_id)
         const priorAuthority = runAuthorityFacts(
           previous,
           await tx.receipts.list(),
@@ -895,6 +904,8 @@ export function createPermissionService(options: PermissionServiceOptions): Perm
           run,
           metadata,
           namespace: previous.namespace,
+          ...(principal ? { principal } : {}),
+          ...(middlewareContext ? { middlewareContext } : {}),
           preRunCheckpointId: thread.headCheckpointId,
           result: null,
         })
@@ -1040,6 +1051,7 @@ export function createPermissionService(options: PermissionServiceOptions): Perm
             },
           },
         })
+        await appendLifecycle(tx, run, previous.namespace, "started", timestamp)
         const receipt = {
           submissionId: token,
           submissionKind: "b4" as const,

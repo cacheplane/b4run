@@ -73,6 +73,10 @@ function checkRecord(row: RuntimeJournalRecord, generation: string) {
     throw new ProtocolError("storage_unavailable")
 }
 
+// Each fact may itself be large. Read one at a time and cap work done
+// under the Thread lock. A fresh snapshot can always hydrate the live head.
+const maxHydrationLookback = 64
+
 /** Full values facts are replacements. Never mix a later Thread projection
  * into a historical join. Without a retained baseline the peer must resync. */
 async function hydration(
@@ -105,7 +109,8 @@ async function hydration(
     }
   }
   if (!throughSeq && oldestSeq <= 1) return event
-  for (let seq = throughSeq; seq > 0 && seq >= oldestSeq; seq--) {
+  const floor = Math.max(1, oldestSeq, throughSeq - maxHydrationLookback + 1)
+  for (let seq = throughSeq; seq >= floor; seq--) {
     signal.throwIfAborted()
     const [record] = await tx.journal.read(seq - 1, 1)
     if (!record || record.seq !== seq) resync(snapshot, oldestSeq)
@@ -133,10 +138,13 @@ export async function openSubscription(
   threadId: string,
   filter: B4EventStreamRequest,
   signal: AbortSignal,
+  reserveViewer?: () => void,
 ) {
   const read = createProtocolThreadReader(options)
   const initial = await read(request, threadId, "thread.stream", async (tx, snapshot) => {
     signal.throwIfAborted()
+    // Authorize the Thread before exposing its capacity. Reserve before replay work.
+    reserveViewer?.()
     const generation = snapshot.scope.generation
     const cursor = filter.since ?? snapshot.throughSeq
     const oldestSeq = (await tx.journal.read(0, 1))[0]?.seq ?? snapshot.throughSeq

@@ -22,6 +22,22 @@ function answering(status: number, body: unknown, seen: Request[] = []): typeof 
 }
 
 describe("readThreadWorkspace", () => {
+  it("preserves a protocol refusal before provider inspection", async () => {
+    await expect(
+      readThreadWorkspace(
+        "http://localhost",
+        crypto.randomUUID(),
+        {},
+        {
+          fetch: answering(409, { code: "thread_busy", message: "Thread is busy" }),
+        },
+      ),
+    ).rejects.toMatchObject({
+      status: 409,
+      code: "thread_busy",
+      message: expect.stringContaining("Thread is busy"),
+    })
+  })
   it("posts the options with the caller's headers and returns the verified read", async () => {
     const seen: Request[] = []
     const read = await readThreadWorkspace(

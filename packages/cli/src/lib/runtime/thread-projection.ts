@@ -353,7 +353,9 @@ export async function projectThreadHistory(
   }
   const chain = ancestry(cut, selected.head)
   const identity = anchor(cut, selected, chain)
-  const activity = await activities(tx, selected.throughSeq, chain, cut.checkpoints)
+  const activity = await activities(tx, selected.throughSeq, chain, cut.checkpoints, {
+    frozen: selected.throughSeq < cut.throughSeq,
+  })
   const owners = new Set<string>()
   const states = chain.flatMap((cp) => {
     const attach = cp.ownerRunId && !owners.has(cp.ownerRunId)

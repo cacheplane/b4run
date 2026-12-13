@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs"
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises"
 import { join } from "node:path"
 import type { B4Thread } from "@b4run/sdk/agent-protocol"
@@ -5,8 +6,22 @@ import type { CallbackManagerForLLMRun } from "@langchain/core/callbacks/manager
 import { BaseChatModel } from "@langchain/core/language_models/chat_models"
 import { AIMessage, AIMessageChunk, type BaseMessage } from "@langchain/core/messages"
 import { ChatGenerationChunk, type ChatResult } from "@langchain/core/outputs"
+import { Ajv2020 } from "ajv/dist/2020.js"
+import { fullFormats } from "ajv-formats/dist/formats.js"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { startRuntimeServer } from "../src/lib/dev/runtime-server.ts"
+
+const contract = new Ajv2020({ strict: false, formats: fullFormats })
+contract.addSchema({
+  ...JSON.parse(
+    readFileSync(new URL("../../sdk/dist/agent-protocol.schema.json", import.meta.url), "utf8"),
+  ),
+  $id: "urn:b4:cli:http",
+})
+function conforms(definition: string, body: unknown) {
+  const validate = contract.compile({ $ref: "urn:b4:cli:http#/$defs/" + definition })
+  expect(validate(body), definition + " " + JSON.stringify(validate.errors)).toBe(true)
+}
 
 const cleanup: Array<() => Promise<void>> = []
 afterEach(async () => {
@@ -21,6 +36,7 @@ async function boot() {
   for (const [name, source] of Object.entries({
     chat: 'import {agent} from "@b4run/sdk"; export default agent({model:"gpt-5-mini",systemPrompt:"Local chat."})',
     echo: "export const workflow=async (input)=>input",
+    config: "export const workflow=async (_,ctx)=>({tags:ctx.tags,limit:ctx.recursionLimit})",
   })) {
     const dir = join(appRoot, "src/app", name)
     await mkdir(dir, { recursive: true })
@@ -40,6 +56,21 @@ async function boot() {
 }
 
 describe("Agent Protocol over Node HTTP", () => {
+  it("forwards the validated Run configuration to a workflow", async () => {
+    const send = await boot()
+    const response = await send("/runs/wait", {
+      agent_id: "/config#workflow",
+      thread_id: crypto.randomUUID(),
+      if_not_exists: "create",
+      input: {},
+      config: { tags: ["example"], recursion_limit: 9 },
+    })
+    expect(await response.json()).toMatchObject({
+      run: { status: "success" },
+      values: { tags: ["example"], limit: 9 },
+    })
+    expect(response.headers.get("cache-control")).toBe("no-store")
+  })
   it("retires the previous dialect and revokes deleted generations", async () => {
     const send = await boot()
     const thread_id = crypto.randomUUID(),
@@ -113,6 +144,7 @@ describe("Agent Protocol over Node HTTP", () => {
     const selected = "/chat#agent",
       agentPath = "/agents/" + encodeURIComponent(selected)
     const agent = await (await send(agentPath)).json()
+    conforms("B4Agent", agent)
     expect(agent).toMatchObject({
       agent_id: selected,
       capabilities: {
@@ -124,11 +156,13 @@ describe("Agent Protocol over Node HTTP", () => {
       },
     })
     const schema = await (await send(agentPath + "/schemas")).json()
+    conforms("AgentSchema", schema)
     for (const key of ["input_schema", "output_schema"])
       expect(schema).toMatchObject({ [key]: { properties: { messages: { type: "array" } } } })
     const thread_id = crypto.randomUUID(),
       path = "/threads/" + thread_id
     const created = (await (await send("/threads", { thread_id })).json()) as B4Thread
+    conforms("B4Thread", created)
     const { generation, throughSeq } = created.metadata.b4
     expect(calls).toBe(0)
     const subscription = send(path + "/stream", {
@@ -153,6 +187,7 @@ describe("Agent Protocol over Node HTTP", () => {
     expect(response).toMatchObject({ type: "success", meta: { b4: { receipt: { submissionId } } } })
     const runId = response.result.runId
     const joined = await (await send("/runs/" + runId + "/wait")).json()
+    conforms("B4RunWaitResponse", joined)
     expect(joined).toMatchObject({ run: { status: "success", run_id: runId } })
     const observer = await subscription
     expect(observer.status).toBe(200)
@@ -170,7 +205,9 @@ describe("Agent Protocol over Node HTTP", () => {
     expect(received).toContain(runId)
     expect(received).toContain("text-delta")
     expect(received).toContain("done")
-    expect(await (await send("/runs/" + runId)).json()).toMatchObject({
+    const run = await (await send("/runs/" + runId)).json()
+    conforms("B4Run", run)
+    expect(run).toMatchObject({
       run_id: runId,
       status: "success",
     })
@@ -191,6 +228,10 @@ describe("Agent Protocol over Node HTTP", () => {
       { run_id: runId, metadata: { b4: { lookup: { state: "accepted", receipt: { runId } } } } },
     ])
     const image = (await (await send(path)).json()) as B4Thread
+    conforms("B4Thread", image)
+    const history = (await (await send(path + "/history")).json()) as unknown[]
+    expect(history.length).toBeGreaterThan(0)
+    for (const state of history) conforms("B4ThreadState", state)
     expect(image.metadata.b4.generation).toBe(generation)
     expect(image.metadata.b4.throughSeq).toBeGreaterThan(throughSeq)
     expect((await send("/runs/" + runId, undefined, "DELETE")).status).toBe(204)

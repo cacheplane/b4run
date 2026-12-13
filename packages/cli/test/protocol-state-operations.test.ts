@@ -39,6 +39,7 @@ async function setup({
   }
   const service = createProtocolThreadService(options)
   const registration = runtimeStorageRegistration(f.storage)
+  let frozen: B4Thread | undefined
   let invocations = 0
   const host = createExecutionHost({
     storage: f.storage,
@@ -119,6 +120,7 @@ async function setup({
               })
           }
         })
+      if (earlier && toolCount > 256) frozen = (await service.get(request, threadId)) as B4Thread
       const saved = await saver.put(
         parent,
         checkpoint,
@@ -166,6 +168,7 @@ async function setup({
     service,
     request,
     registration,
+    frozen,
     initial,
     get,
     count: () => invocations,
@@ -219,7 +222,37 @@ it("pins same-Run activity at the selected ancestor across history, copy and sta
   expect(edited.messages?.map((m) => m.id)).toEqual(["user-1"])
   expect(edited.metadata.b4.activity.map((a) => a.id)).toEqual(["user-1"])
   expect(edited.metadata.b4.run).toBeNull()
+  const facts = await (await f.store(threadId)).transaction((tx) =>
+    tx.journal.read(cut.throughSeq, 10),
+  )
+  expect(facts.at(-1)?.event).toMatchObject({
+    method: "custom",
+    params: {
+      data: {
+        name: "b4.history",
+        payload: {
+          v: 1,
+          reason: "state_edit",
+          revision: edited.metadata.b4.revision,
+          removedRunIds: [],
+        },
+      },
+    },
+  })
 })
+
+it("keeps the active cursor frozen when the same Run later commits a child checkpoint", async () => {
+  const { frozen, service, request } = await setup({ earlier: true, toolCount: 257 })
+  const cursor = frozen?.metadata.b4.history.nextBefore
+  if (!cursor) throw new Error("Expected an active history page")
+  const [page] = (await service.history(request, threadId, {
+    before: cursor,
+    limit: 1,
+  })) as readonly B4ThreadState[]
+  expect(page?.metadata.b4.throughSeq).toEqual(frozen?.metadata.b4.throughSeq)
+  expect(page?.metadata.b4.activity).toHaveLength(256)
+  expect(page?.metadata.b4.activity.at(-1)?.id).toBe("item-254")
+}, 30_000)
 
 it("blocks state edits while workspace inspection owns the Thread and allows annotations", async () => {
   const { options, request } = await setup()

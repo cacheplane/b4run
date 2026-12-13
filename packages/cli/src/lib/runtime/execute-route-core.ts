@@ -846,6 +846,117 @@ export async function executeResolvedRoute(
   })
 }
 
+/** A raw StateGraph can be installed in the app's own LangGraph package,
+ * so instanceof against the CLI's copy is not a reliable discriminator. Only
+ * support an unbound compiled root with declared output channels. */
+export function protocolCompiledAgent(entry: unknown) {
+  if (isB4Agent(entry)) return undefined
+  const graph = entry as {
+    lg_is_pregel?: unknown
+    builder?: { compile?: unknown }
+    invoke?: unknown
+    getState?: unknown
+    updateState?: unknown
+    inputChannels?: unknown
+    outputChannels?: unknown
+    channels?: Record<string, unknown>
+    config?: { configurable?: unknown }
+    checkpointer?: unknown
+    interruptBefore?: unknown
+    interruptAfter?: unknown
+  }
+  if (
+    graph?.lg_is_pregel !== true ||
+    typeof graph.builder?.compile !== "function" ||
+    typeof graph.invoke !== "function" ||
+    typeof graph.getState !== "function" ||
+    typeof graph.updateState !== "function" ||
+    graph.inputChannels !== "__start__" ||
+    !Array.isArray(graph.outputChannels) ||
+    !graph.channels ||
+    graph.outputChannels.some(
+      (key) =>
+        typeof key !== "string" ||
+        key.startsWith("_") ||
+        ["b4", "constructor", "prototype"].includes(key) ||
+        !Object.hasOwn(graph.channels ?? {}, key),
+    ) ||
+    (Object.hasOwn(graph.channels, "messages") && !graph.outputChannels.includes("messages")) ||
+    graph.checkpointer !== undefined ||
+    graph.config?.configurable !== undefined ||
+    graph.interruptBefore !== undefined ||
+    graph.interruptAfter !== undefined
+  )
+    throw new ProtocolError("not_supported")
+  return { graph, outputChannels: graph.outputChannels as readonly string[] }
+}
+
+/** The application graph is shared. Pass coordinates to this one invocation,
+ * never mutate its saver, default config, or the native AG-UI execution path. */
+export async function invokeProtocolCompiledAgent(
+  compiled: NonNullable<ReturnType<typeof protocolCompiledAgent>>,
+  options: {
+    store: RuntimeStore
+    runId: string
+    agentId: string
+    checkpointer: BaseCheckpointSaver
+    signal: AbortSignal
+    stopSignal: AbortSignal
+    invocationConfig: { tags?: readonly string[]; recursionLimit?: number }
+    input: unknown
+  },
+): Promise<void> {
+  const owner = runtimeCheckpointOwner(options.checkpointer)
+  if (
+    !owner ||
+    owner.store !== options.store ||
+    owner.runId !== options.runId ||
+    owner.namespace.length
+  )
+    throw new ProtocolError("not_supported")
+  const { threadId, middleware, principal } = await options.store.transaction(async (tx) => {
+    const thread = await tx.thread.get()
+    const run = await tx.runs.get(options.runId)
+    if (
+      !run ||
+      !thread ||
+      run.execution?.ownerId !== (await tx.executionOwner()) ||
+      run.execution?.fence !== tx.scope.fence ||
+      run.metadata.phase !== "running" ||
+      run.run.agent_id !== options.agentId ||
+      thread.currentRunId !== options.runId ||
+      run.preRunCheckpointId !== thread.headCheckpointId
+    )
+      throw new ProtocolError("stale_generation")
+    if (thread.headCheckpointId) {
+      const head = await tx.checkpoints.get(thread.headCheckpointId)
+      if (!head?.ownerRunId || head.projection?.agentId !== options.agentId || head.masked)
+        throw new ProtocolError("not_supported")
+    }
+    return {
+      threadId: tx.scope.threadId,
+      middleware: run.middlewareContext,
+      principal: run.principal,
+    }
+  })
+  const invocation = {
+    ...options.invocationConfig,
+    ...(middleware ? { middleware } : {}),
+    ...(principal ? { principal } : {}),
+    signal: options.signal,
+    stopSignal: options.stopSignal,
+    durability: "sync",
+    configurable: {
+      thread_id: threadId,
+      checkpoint_ns: "",
+      __pregel_checkpointer: options.checkpointer,
+    },
+  }
+  const result = await graphAdapter.execute(compiled.graph, options.input, invocation)
+  if (result && typeof result === "object" && "__interrupt__" in result)
+    throw new ProtocolError("not_supported")
+}
+
 export type MaterializeResolvedRouteGraphOptions = Omit<BootResolvedInstances, "checkpointer"> & {
   readonly appRoot: string
   readonly checkpointer?: BaseCheckpointSaver

@@ -1,5 +1,6 @@
 import type { RuntimeStore } from "@b4run/sdk/agent-protocol"
 import { afterEach, beforeEach, expect, it } from "vitest"
+import { createExecutionHost } from "../src/lib/runtime/executor.ts"
 import { createSseFrameParser } from "../src/lib/threads/sse-frames.ts"
 import { threadId } from "./fixtures/protocol-admission.ts"
 import { protocolTransport } from "./fixtures/protocol-transport.ts"
@@ -151,4 +152,92 @@ it.each([
 ])("rejects malformed stream filters before joining: %j", async (bad) => {
   const response = await t.post("stream", { channels: ["tools"], ...bad })
   expect(response.status).toBe(422)
+})
+
+it.each(["completed", "failed"] as const)(
+  "replays only the committed standard lifecycle for a %s Run",
+  async (terminal) => {
+    const host = createExecutionHost({
+      ...t.f.authority,
+      async invoke() {
+        if (terminal === "failed") throw new Error("private error")
+        return {}
+      },
+    })
+    try {
+      await host.tick()
+      await host.idle()
+      store = await t.f.store(threadId)
+      const snapshot = await store.snapshot()
+      const runId = snapshot.thread?.currentRunId
+      const events = (await store.transaction((tx) => tx.journal.read(0))).filter(
+        (row) => row.event.method === "lifecycle",
+      )
+      expect(events.map((row) => row.event.params.data)).toEqual(
+        ["started", "running", terminal].map((event) => ({ event, graphName: "/chat#agent" })),
+      )
+      const response = await t.post("stream", {
+        channels: ["lifecycle"],
+        since: 0,
+        b4: { v: 1, generation: snapshot.scope.generation },
+      })
+      const { reader, next } = frames(response)
+      try {
+        for (const row of events) {
+          expect(row.event.b4).toEqual({
+            v: 1,
+            generation: snapshot.scope.generation,
+            runId,
+            turnId: runId,
+          })
+          expect(await next()).toEqual({ event: "message", id: row.eventId, data: row.event })
+        }
+      } finally {
+        await reader.cancel()
+      }
+    } finally {
+      await host.close()
+    }
+  },
+)
+
+it("requires resync instead of scanning an unbounded journal under the Thread lock", async () => {
+  await append([], "old baseline")
+  await store.transaction(async (tx) => {
+    for (let index = 0; index < 65; index++)
+      await tx.journal.append({
+        ownerRunId: null,
+        namespace: ["child"],
+        event: {
+          type: "event",
+          method: "values",
+          params: { namespace: ["child"], timestamp: index, data: { index } },
+        },
+      })
+  })
+  const { throughSeq: since } = await store.snapshot()
+  await append([], "live baseline")
+  const response = await t.post("stream", { channels: ["values"], since })
+  try {
+    expect(response.status).toBe(409)
+    expect(await response.json()).toMatchObject({ code: "resync_required" })
+  } finally {
+    if (!response.bodyUsed) await response.body?.cancel()
+  }
+})
+
+it("authorizes before reserving capacity and releases a failed hydration", async () => {
+  Object.assign(t.stream, { apAttachMaxViewers: 1 })
+  const open = (since?: number) =>
+    t.post("stream", { channels: ["values"], ...(since !== undefined ? { since } : {}) })
+  expect((await open(Number.MAX_SAFE_INTEGER)).status).toBe(409)
+  const accepted = await open()
+  try {
+    expect(accepted.status).toBe(200)
+    expect((await open(Number.MAX_SAFE_INTEGER)).status).toBe(429)
+    t.f.deny()
+    expect((await open()).status).toBe(404)
+  } finally {
+    await accepted.body?.cancel()
+  }
 })

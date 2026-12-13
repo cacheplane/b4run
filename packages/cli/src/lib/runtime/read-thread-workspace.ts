@@ -224,7 +224,15 @@ export async function readThreadWorkspace(
     let code: string | undefined
     let details: Record<string, unknown> = {}
     try {
-      const parsed = JSON.parse(text) as { error?: { message?: unknown; details?: unknown } }
+      const parsed = JSON.parse(text) as {
+        code?: unknown
+        message?: unknown
+        error?: { message?: unknown; details?: unknown }
+      }
+      if (typeof parsed.code === "string" && typeof parsed.message === "string") {
+        code = parsed.code
+        message = parsed.message
+      }
       if (typeof parsed.error?.message === "string") message = parsed.error.message
       if (isPlain(parsed.error?.details)) {
         details = parsed.error.details

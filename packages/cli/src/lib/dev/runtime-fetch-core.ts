@@ -1118,6 +1118,7 @@ export async function createRuntimeFetchHandler(
     const routes = buildRouteTable({
       protocolWorkspace: protocol.workspace,
       ownsProtocolThread: protocol.owns,
+      createNative: protocol.createNative,
       probeReadiness,
       appRoot: options.appRoot,
       approvalGrants,
@@ -1491,6 +1492,7 @@ function trackStreamSettled(
  */
 export function buildRouteTable(ctx: {
   readonly protocolWorkspace?: (request: Request, id: string) => Promise<string>
+  readonly createNative?: ReturnType<typeof createProtocolRoutes>["createNative"]
   readonly ownsProtocolThread?: (threadId: string) => Promise<boolean>
   readonly appRoot: string
   /** Boot-resolved approval-grant mode, store and TTL. See approval-grants.ts. */
@@ -1612,6 +1614,7 @@ export function buildRouteTable(ctx: {
     {
       handle: async (request, params) =>
         handleAgUiFetchRequest({
+          ...(ctx.createNative ? { createNative: ctx.createNative } : {}),
           ...(ctx.ownsProtocolThread ? { ownsProtocolThread: ctx.ownsProtocolThread } : {}),
           appRoot,
           approvalGrants,

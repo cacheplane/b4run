@@ -36,6 +36,37 @@ afterEach(async () => {
  * dispose after the response settles.
  */
 describe("per-request stores", () => {
+  it("serializes native and standard creation of the same UUID against the request store", async () => {
+    const appRoot = await chatFixtureApp()
+    const { store } = memoryThreadsStore()
+    const handler = await createNodeRuntimeFetchHandler({
+      appRoot,
+      runtimeStorage: sqliteRuntimeStorage(appRoot),
+      requestStores: () => ({ threadsStore: store }),
+    })
+    cleanup.push(() => handler.close())
+    const id = crypto.randomUUID()
+    const native = () => store.createThread({ thread_id: id })
+    const standard = () =>
+      handler.fetch(
+        new Request("http://x/threads", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ thread_id: id }),
+        }),
+      )
+    const read = store.getThread.bind(store)
+    const check = vi.spyOn(store, "getThread").mockImplementationOnce(async (key) => {
+      const previous = await read(key)
+      await native()
+      return previous
+    })
+    expect((await standard()).status).toBe(404)
+    expect(check).toHaveBeenCalledWith(id)
+    expect((await standard()).status).toBe(404)
+    expect(await read(id)).toBeDefined()
+    expect((await handler.fetch(new Request("http://x/threads/" + id))).status).toBe(404)
+  })
   it("builds and disposes stores once per request, never reusing them", async () => {
     const appRoot = await chatFixtureApp()
     const modules = await buildStaticModulesForFixture(appRoot)

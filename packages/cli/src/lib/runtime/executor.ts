@@ -20,6 +20,7 @@ import {
   isAdmissionService,
 } from "./admission.js"
 import { retireActiveInputs } from "./inputs.js"
+import { appendLifecycle } from "./lifecycle.js"
 import {
   type AdmissionResult,
   admissionBinding,
@@ -244,6 +245,17 @@ export async function settleExecution(
             : "idle",
       },
     })
+  await appendLifecycle(
+    tx,
+    run,
+    row.namespace,
+    outcome.status === "success"
+      ? "completed"
+      : outcome.status === "interrupted"
+        ? "interrupted"
+        : "failed",
+    timestamp,
+  )
   await appendRunEvent(tx, { ...row, run, metadata }, timestamp)
 }
 export interface ExecutionHostOptions {
@@ -559,16 +571,18 @@ export function createExecutionHost(options: ExecutionHostOptions): ExecutionHos
             entry.status === "accepted",
         )
         if (dispatches.length !== 1) throw new Error("Accepted Run has no unique durable dispatch")
+        const startedAt = clock.now()
         selected = {
           ...run,
           execution,
           metadata: {
             ...run.metadata,
             phase: "running",
-            startedAt: clock.now(),
+            startedAt,
           },
         }
         await tx.runs.put(selected)
+        await appendLifecycle(tx, selected.run, selected.namespace, "running", startedAt)
         for (const entry of dispatches) await tx.inbox.put({ ...entry, status: "applied" })
       })
       if (!lease) continue

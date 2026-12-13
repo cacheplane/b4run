@@ -52,14 +52,15 @@ export async function handleStreamRoutes(
     { once: true },
   )
   try {
-    const subscription = await openSubscription(service, request, threadId, filter, signal)
-    signal.throwIfAborted()
-    const count = active.get(threadId) ?? 0
     const { bytes, events } = service.viewer ?? { bytes: 4 * 1024 * 1024, events: 1024 }
-    if (count >= (service.apAttachMaxViewers ?? 16) || events < 1 || bytes < 1)
-      throw new ProtocolError("capacity_exceeded")
-    active.set(threadId, count + 1)
-    reserved = true
+    const subscription = await openSubscription(service, request, threadId, filter, signal, () => {
+      const count = active.get(threadId) ?? 0
+      if (count >= (service.apAttachMaxViewers ?? 16) || events < 1 || bytes < 1)
+        throw new ProtocolError("capacity_exceeded")
+      active.set(threadId, count + 1)
+      reserved = true
+    })
+    signal.throwIfAborted()
     return subscriptionResponse({
       controller,
       subscription,
