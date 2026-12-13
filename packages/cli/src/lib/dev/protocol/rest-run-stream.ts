@@ -1,0 +1,285 @@
+import type {
+  AspMessagesData,
+  RuntimeJournalRecord,
+  RuntimeRunRecord,
+  RunWaitResponse,
+} from "@b4run/sdk/agent-protocol"
+import type { AdmissionResult } from "../../runtime/admission.js"
+import { ProtocolError, protocolRestError } from "./errors.js"
+import { fromAspMessageRole, toPublicMessage } from "./messages.js"
+import type { ProtocolRunService } from "./routes-runs.js"
+import { publicRun, withRun } from "./run-access.js"
+
+const encoder = new TextEncoder()
+const pageSize = 32
+const maxFrameBytes = 4 * 1024 * 1024
+
+function nextPoll(signal: AbortSignal, interval = 100) {
+  signal.throwIfAborted()
+  return new Promise<void>((resolve) => {
+    const timer = setTimeout(finish, interval)
+    function finish() {
+      clearTimeout(timer)
+      signal.removeEventListener("abort", finish)
+      resolve()
+    }
+    signal.addEventListener("abort", finish, { once: true })
+  })
+}
+
+function result(row: RuntimeRunRecord): RunWaitResponse {
+  if (!row.result) throw new ProtocolError("result_expired")
+  return { ...row.result, run: publicRun(row) }
+}
+
+export async function waitForRun(service: ProtocolRunService, request: Request, runId: string) {
+  const signal = service.shutdown
+    ? AbortSignal.any([request.signal, service.shutdown])
+    : request.signal
+  while (true) {
+    if (service.shutdown?.aborted) throw new ProtocolError("storage_unavailable")
+    const row = await withRun(service, request, runId, "run.wait", ({ row }) => row)
+    if (row.metadata.phase === "settled") return result(row)
+    if (!signal.aborted) await nextPoll(signal)
+  }
+}
+
+function frame(event: string, data: unknown, id?: string): Uint8Array {
+  if (id !== undefined && /[\r\n\0]/.test(id)) throw new ProtocolError("storage_unavailable")
+  const bytes = encoder.encode(
+    `${id ? `id: ${id}\n` : ""}event: ${event}\ndata: ${JSON.stringify(data)}\n\n`,
+  )
+  if (bytes.length > maxFrameBytes) throw new ProtocolError("capacity_exceeded")
+  return bytes
+}
+
+interface OpenMessage {
+  id: string
+  role: string
+  content: Record<string, unknown>[]
+  size: number
+}
+
+/** Accumulate pinned ASP block events by namespace and node. Every public
+ * replacement carries the complete current message and its stable ID. */
+function messageProjection() {
+  const open = new Map<string, OpenMessage>()
+  let bytes = 0
+  return (key: string, data: AspMessagesData, eventId: string) => {
+    if (data.event === "message-start") {
+      if (open.has(key) || open.size >= 1024) throw new ProtocolError("capacity_exceeded")
+      open.set(key, { id: data.id, role: fromAspMessageRole(data.role), content: [], size: 0 })
+    }
+    const message = open.get(key)
+    if (!message) throw new ProtocolError("resync_required")
+    if (data.event === "error" || data.event === "message-finish") {
+      bytes -= message.size
+      open.delete(key)
+      return
+    }
+    if (data.event === "content-block-start" || data.event === "content-block-finish") {
+      if (data.index > message.content.length) throw new ProtocolError("resync_required")
+      message.content[data.index] = { ...data.content }
+    } else if (data.event === "content-block-delta") {
+      const block = message.content[data.index]
+      if (!block) throw new ProtocolError("resync_required")
+      const delta = data.delta
+      switch (delta.type) {
+        case "text-delta":
+          block.text = (block.text ?? "") + delta.text
+          break
+        case "reasoning-delta":
+          block.reasoning = (block.reasoning ?? "") + delta.reasoning
+          break
+        case "tool-call-delta":
+          block.args = (block.args ?? "") + delta.args
+          break
+        case "data-delta":
+          block.base64 = (block.base64 ?? "") + delta.data
+          break
+        case "block-delta":
+          message.content[data.index] = { ...block, ...delta.fields }
+          break
+      }
+    }
+    const { id, role, content } = message
+    const next = frame("messages", { id, role, content }, eventId)
+    bytes += next.length - message.size
+    message.size = next.length
+    if (bytes > maxFrameBytes) throw new ProtocolError("capacity_exceeded")
+    return next
+  }
+}
+
+function project(
+  record: RuntimeJournalRecord,
+  modes: ReadonlySet<string>,
+  messages: ReturnType<typeof messageProjection>,
+) {
+  const { event, eventId, namespace } = record
+  if (event.method === "messages" && modes.has("messages"))
+    return messages(JSON.stringify([namespace, event.params.node]), event.params.data, eventId)
+  if (event.method === "values" && modes.has("values"))
+    return frame("values", event.params.data, eventId)
+  if (event.method === "updates" && modes.has("updates")) {
+    const { node, values } = event.params.data
+    return frame("updates", { namespace, node, values }, eventId)
+  }
+  if (event.method === "tools" && modes.has("custom")) {
+    const tool = event.params.data
+    if (tool.event === "tool-finished" && typeof tool.toolName === "string")
+      return frame(
+        "custom",
+        {
+          namespace,
+          name: "tool_result",
+          payload: { id: tool.toolCallId, name: tool.toolName, output: tool.output },
+        },
+        eventId,
+      )
+  }
+  if (event.method !== "custom") return
+  const { name, payload } = event.params.data
+  if (name === "b4.activity" && modes.has("messages")) {
+    if (
+      payload &&
+      typeof payload === "object" &&
+      "type" in payload &&
+      payload.type === "message" &&
+      "payload" in payload
+    )
+      return frame("messages", toPublicMessage(payload.payload), eventId)
+  }
+  if (modes.has("custom") && !name?.startsWith("b4."))
+    return frame("custom", { namespace, name, payload }, eventId)
+}
+
+/** GET captures H and the Run in one authorized cut. POST tails from the
+ * owning admission instead. The journal, never a process-local subscriber
+ * map, bridges the gap between that first cut and subsequent reads. */
+export async function restRunStream(
+  service: ProtocolRunService,
+  request: Request,
+  runId: string,
+  creation?: AdmissionResult,
+): Promise<Response> {
+  const cancelled = new AbortController()
+  const signal = AbortSignal.any([
+    request.signal,
+    cancelled.signal,
+    ...(service.shutdown ? [service.shutdown] : []),
+  ])
+  const owner = creation
+    ? await service.execution.bindRestCreation(
+        creation,
+        AbortSignal.any([request.signal, cancelled.signal]),
+      )
+    : undefined
+  // An HTTP disconnect can happen before the initial read or between pulls.
+  // Ensure asynchronous control failure never becomes an unhandled rejection.
+  void owner?.closed.catch(() => {})
+  const read = (after?: number) =>
+    withRun(service, request, runId, "run.stream", async ({ row, live }) => {
+      if (!live) return { row, events: [], through: 0 }
+      const through = (await live.tx.snapshot()).throughSeq
+      const events = after === undefined ? [] : await live.tx.journal.read(after, pageSize)
+      return { row, events, through }
+    })
+  let first: Awaited<ReturnType<typeof read>>
+  try {
+    first = await read(creation ? 0 : undefined)
+  } catch (error) {
+    cancelled.abort()
+    throw error
+  }
+  async function* frames() {
+    const run = publicRun(first.row)
+    const modes = new Set<string>(
+      typeof run.stream_mode === "string" ? [run.stream_mode] : (run.stream_mode ?? ["values"]),
+    )
+    yield frame("metadata", { run })
+    const messages = messageProjection()
+    // A mid-message join needs the earlier blocks for the next complete
+    // replacement. Reduce them privately without replaying any earlier frame.
+    const warm = !creation && modes.has("messages") && first.row.metadata.phase !== "settled"
+    let after = creation || warm ? 0 : first.through
+    let cut = warm ? await read(0) : first
+    let lastSent = Date.now()
+    const heartbeat = service.apSseHeartbeatIntervalMs ?? 15_000
+    let valuesSeen = false
+    while (!signal.aborted) {
+      for (const entry of cut.events) {
+        after = entry.seq
+        if (entry.ownerRunId !== runId) continue
+        if (!creation && entry.seq <= first.through) {
+          if (entry.event.method === "messages") project(entry, modes, messages)
+          continue
+        }
+        const bytes = project(entry, modes, messages)
+        if (!bytes) continue
+        if (entry.event.method === "values") valuesSeen = true
+        yield bytes
+        lastSent = Date.now()
+      }
+      if (after >= cut.through) {
+        if (cut.row.metadata.phase === "settled") {
+          const end = result(cut.row)
+          // Non-streaming adapters may only commit their final state. A
+          // settled GET still emits only metadata and end.
+          if (
+            !valuesSeen &&
+            modes.has("values") &&
+            end.values &&
+            (creation || first.row.metadata.phase !== "settled")
+          )
+            yield frame("values", end.values)
+          yield frame("end", end)
+          return
+        }
+        if (Date.now() - lastSent >= heartbeat) {
+          yield encoder.encode(": ping\n\n")
+          lastSent = Date.now()
+        }
+        await nextPoll(signal, Math.min(heartbeat, 100))
+      } else if (!cut.events.length) throw new ProtocolError("resync_required")
+      signal.throwIfAborted()
+      cut = await read(after)
+    }
+  }
+  const iterator = frames()
+  // Pull one frame at a time. Slow readers cannot accumulate a second
+  // unbounded in-memory queue or block the execution owner.
+  const body = new ReadableStream<Uint8Array>({
+    async pull(controller) {
+      try {
+        const next = await iterator.next()
+        if (cancelled.signal.aborted) return
+        if (next.done || signal.aborted) {
+          owner?.dispose()
+          controller.close()
+        } else controller.enqueue(next.value)
+      } catch (error) {
+        if (signal.aborted) {
+          owner?.dispose()
+          if (!cancelled.signal.aborted) controller.close()
+          return
+        }
+        cancelled.abort()
+        controller.enqueue(frame("error", protocolRestError(error)))
+        controller.close()
+      }
+    },
+    async cancel() {
+      cancelled.abort()
+      await iterator.return(undefined)
+      await owner?.closed
+    },
+  })
+  return new Response(body, {
+    headers: {
+      "content-type": "text/event-stream; charset=utf-8",
+      "cache-control": "no-cache, no-transform",
+      "x-accel-buffering": "no",
+    },
+  })
+}

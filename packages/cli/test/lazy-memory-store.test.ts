@@ -186,14 +186,15 @@ describe("createRuntimeFetchHandler — lazy memory store", () => {
     // Capability path: the agent's `remember` tool call writes a candidate
     // through the memory context's store.
     const runResponse = await handler.fetch(
-      new Request("http://localhost/threads/th-lazy-memory-1/runs/wait", {
+      new Request("http://localhost/runs/wait", {
         body: JSON.stringify({
           input: {
             messages: [
               { role: "user", content: "Remember that acme escalates billing above 500." },
             ],
           },
-          route: "/chat#agent",
+          agent_id: "/chat#agent",
+          on_completion: "keep",
         }),
         headers: { "content-type": "application/json" },
         method: "POST",

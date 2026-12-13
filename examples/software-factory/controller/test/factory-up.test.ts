@@ -1095,7 +1095,7 @@ describe("up", () => {
       {
         fetch: (async (input: string | URL | Request, init?: RequestInit) =>
           String(input).includes("/runs/wait")
-            ? new Response('{"error":{"message":"Invalid factory configuration"}}', {
+            ? new Response('{"code":"execution_error","message":"Invalid factory configuration"}', {
                 status: 500,
               })
             : fetch(input, init)) as typeof fetch,

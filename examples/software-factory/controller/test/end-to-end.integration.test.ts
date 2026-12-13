@@ -1,3 +1,4 @@
+import {workspaceKey} from "./worker-token-probe.ts"
 import { existsSync } from "node:fs"
 import { mkdir, mkdtemp, readdir, readFile, rm } from "node:fs/promises"
 import { tmpdir } from "node:os"
@@ -127,7 +128,7 @@ it("reads the builder's own workspace and turns those bytes into a verdict, a bu
   expect(staged?.sourceDigest).toMatch(/^[0-9a-f]{64}$/)
   const installation = openWorkspaceInstallationReader(served.appRoot)
   try {
-    expect(installation.associations.get(threadId)?.intent.sourceDigest).toBe(staged?.sourceDigest)
+    expect(installation.associations.get(await workspaceKey(served.url,threadId))?.intent.sourceDigest).toBe(staged?.sourceDigest)
   } finally {
     installation.close()
   }

@@ -1,0 +1,289 @@
+import type { B4Thread, B4ThreadState } from "@b4run/sdk/agent-protocol"
+import { HumanMessage } from "@langchain/core/messages"
+import { emptyCheckpoint } from "@langchain/langgraph-checkpoint"
+import { afterEach, expect, it } from "vitest"
+import { createRuntimeCheckpointSaver } from "../src/lib/runtime/checkpoint-saver.ts"
+import { createExecutionHost } from "../src/lib/runtime/executor.ts"
+import { runtimeStorageRegistration } from "../src/lib/runtime/storage-host.ts"
+import {
+  copyProtocolThread,
+  createProtocolThreadService,
+} from "../src/lib/runtime/thread-resources.ts"
+import { body, fixture, threadId } from "./fixtures/protocol-admission.ts"
+
+const cleanup: (() => Promise<void>)[] = []
+afterEach(async () => {
+  for (const close of cleanup.splice(0).reverse()) await close()
+})
+
+async function setup({ toolCount = 0, protectedTask = false } = {}) {
+  const f = await fixture()
+  cleanup.push(() => f.close())
+  const request = f.request()
+  const historyKey = await crypto.subtle.generateKey({ name: "HMAC", hash: "SHA-256" }, false, [
+    "sign",
+    "verify",
+  ])
+  const options = {
+    ...f.authority,
+    historyKey,
+    stateFields: async () => [
+      { name: "tags", reducer: "append" as const, default: [] },
+      { name: "detail", reducer: "replace" as const, default: {} },
+    ],
+  }
+  const service = createProtocolThreadService(options)
+  const registration = runtimeStorageRegistration(f.storage)
+  let invocations = 0
+  const host = createExecutionHost({
+    storage: f.storage,
+    async invoke({ store, run }) {
+      invocations++
+      const saver = createRuntimeCheckpointSaver({
+        store,
+        runId: run.run.run_id,
+        namespace: [],
+        publicStateFields: ["tags", "detail"],
+      })
+      const config = { configurable: { thread_id: run.run.thread_id, checkpoint_ns: "" } }
+      if (invocations > 1) {
+        const previous = await saver.getTuple(config)
+        return {
+          values: {
+            id: previous?.checkpoint.id,
+            tags: previous?.checkpoint.channel_values.tags,
+            writes: previous?.pendingWrites,
+          },
+        }
+      }
+      const checkpoint = emptyCheckpoint()
+      checkpoint.channel_values = {
+        tags: ["original"],
+        detail: { before: 1 },
+        _private: "never exposed",
+        messages: [new HumanMessage({ id: "user-1", content: "hello" })],
+      }
+      if (toolCount)
+        await store.transaction(async (tx) => {
+          for (let i = 0; i < toolCount; i++) {
+            const toolCallId = `item-${i}`
+            for (const data of [
+              { event: "tool-started", toolCallId, toolName: "read", input: { file: i } },
+              { event: "tool-finished", toolCallId, output: { index: i } },
+            ] as const)
+              await tx.journal.append({
+                namespace: [],
+                ownerRunId: run.run.run_id,
+                event: {
+                  type: "event",
+                  method: "tools",
+                  params: { namespace: [], timestamp: Date.now(), data },
+                },
+              })
+          }
+        })
+      const saved = await saver.put(
+        config,
+        checkpoint,
+        { source: "loop", step: 0, parents: {} },
+        {},
+      )
+      if (protectedTask)
+        await saver.putWrites(
+          saved,
+          [["__interrupt__", { id: "unresolved", value: { interruptId: "pending" } }]],
+          "task",
+        )
+
+      return {}
+    },
+  })
+  cleanup.push(() => host.close())
+  await f.admit(body({ thread_id: threadId, if_not_exists: "create" }))
+  await host.tick()
+  await host.idle()
+  const get = async (id = threadId) => (await service.get(request, id)) as B4Thread
+  const initial = await get()
+  expect(initial.status).toBe("idle")
+  expect(initial.values).toEqual({ tags: ["original"], detail: { before: 1 } })
+  return {
+    f,
+    host,
+    options,
+    service,
+    request,
+    registration,
+    initial,
+    get,
+    count: () => invocations,
+  }
+}
+
+it("merges declared reducers and stable message IDs, pins authorized history, and never invokes on PATCH", async () => {
+  const { service, request, initial, count } = await setup()
+  const next = (await service.patch(request, threadId, {
+    values: { tags: ["second"], detail: { after: 2 } },
+    messages: [
+      { id: "user-1", role: "user", content: "replaced" },
+      { id: "new", role: "user", content: "new" },
+    ],
+    metadata: { title: "changed" },
+  })) as B4Thread
+  expect(next.values).toEqual({ tags: ["original", "second"], detail: { after: 2 } })
+  expect(next.messages?.map((message) => message.content)).toEqual(["replaced", "new"])
+  expect(next.metadata.b4.checkpoint?.parent_checkpoint_id).toBe(
+    initial.metadata.b4.checkpoint?.checkpoint_id,
+  )
+  const page = (await service.history(request, threadId, { limit: 1 })) as readonly B4ThreadState[]
+  const history = page[0]?.metadata.b4.history
+  if (!history?.nextBefore) throw new Error("Expected signed history cursor")
+  expect(history.anchor).toEqual(next.metadata.b4.history.anchor)
+  await service.patch(request, threadId, { values: { tags: ["newer"] } })
+  const older = (await service.history(request, threadId, {
+    before: history.nextBefore,
+  })) as readonly B4ThreadState[]
+  expect(older).toHaveLength(1)
+  expect(older[0]?.metadata.b4.history).toEqual({
+    anchor: history.anchor,
+    nextBefore: null,
+    complete: true,
+  })
+  expect(older[0]?.values).toEqual(initial.values)
+  await expect(
+    service.history(request, threadId, { before: history.nextBefore + "0" }),
+  ).rejects.toMatchObject({ code: "history_changed" })
+  await expect(
+    service.patch(request, threadId, { values: { _private: "bad" } }),
+  ).rejects.toMatchObject({ code: "invalid_argument" })
+  expect(count()).toBe(1)
+}, 30_000)
+
+it("copies a coherent ancestry without Runs or authority, then hydrates a fresh native invocation", async () => {
+  const { f, service, request, get, host, count } = await setup()
+  await service.patch(request, threadId, { values: { tags: ["copied"] } })
+  const original = await get()
+  const copy = (await service.copy(request, threadId)) as B4Thread
+  expect(copy.thread_id).not.toBe(threadId)
+  expect(copy.values).toEqual(original.values)
+  expect(copy.metadata.b4.run).toBeNull()
+  expect(copy.metadata.b4.generation).not.toEqual(original.metadata.b4.generation)
+  const store = await f.store(copy.thread_id)
+  const cut = await store.snapshot()
+  for (const rows of [cut.runs, cut.grants, cut.pending, cut.receipts, cut.inbox])
+    expect(rows).toHaveLength(0)
+  const history = (await service.history(request, copy.thread_id, {})) as readonly B4ThreadState[]
+  expect(history).toHaveLength(2)
+  expect(history[0]?.metadata.b4.lineage.sourceCheckpointId).toEqual(
+    original.metadata.b4.checkpoint?.checkpoint_id,
+  )
+  expect(history[0]?.checkpoint.checkpoint_id).not.toEqual(
+    original.metadata.b4.checkpoint?.checkpoint_id,
+  )
+  expect(JSON.stringify(history)).not.toContain("_private")
+  expect(count()).toBe(1)
+  const admission = await f.admit(
+    body({
+      thread_id: copy.thread_id,
+      input: { messages: [{ id: "user-2", role: "user", content: "another message" }] },
+      metadata: { b4: { v: 1, submissionId: crypto.randomUUID() } },
+    }),
+  )
+  await host.tick()
+  await host.idle()
+  const after = await (await f.store(copy.thread_id)).snapshot()
+  expect(after.runs.find((r) => r.run.run_id === admission.runId)?.result?.values).toEqual({
+    id: copy.metadata.b4.checkpoint?.checkpoint_id,
+    tags: ["original", "copied"],
+    writes: [],
+  })
+  f.removeOriginalAgent()
+  await expect(get(copy.thread_id)).rejects.toMatchObject({ code: "not_found" })
+}, 30_000)
+
+it("rolls back a failed destination admission and never overwrites the winner", async () => {
+  const { f, options, request, registration, count } = await setup()
+  const cut = await (await f.store(threadId)).snapshot()
+  if (!cut.thread?.headCheckpointId) throw new Error("Missing checkpoint")
+  const destinationThreadId = crypto.randomUUID()
+  const fork = {
+    destinationThreadId,
+    checkpointId: cut.thread.headCheckpointId,
+    namespace: [],
+    revision: cut.revision,
+    generation: cut.scope.generation,
+  }
+  await expect(
+    copyProtocolThread(options, request, threadId, fork, async () => {
+      throw new Error("failed admission")
+    }),
+  ).rejects.toThrow("failed admission")
+  expect(await registration.openThread(destinationThreadId, false)).toBeUndefined()
+  const service = createProtocolThreadService(options)
+  await service.create(request, { thread_id: destinationThreadId, metadata: { winner: true } })
+  await expect(
+    copyProtocolThread(options, request, threadId, fork, async () => {}),
+  ).rejects.toMatchObject({ code: "thread_exists" })
+  expect((await registration.readThread(destinationThreadId))?.thread.metadata.winner).toBe(true)
+  expect(count()).toBe(1)
+}, 30_000)
+
+it("keeps recent activity bounded and follows the frozen cursor across real checkpoint fragments", async () => {
+  const { service, request, initial } = await setup({ toolCount: 270 })
+  const recovery = initial.metadata.b4
+  expect(recovery.activity).toHaveLength(256)
+  expect(recovery.history.complete).toBe(false)
+  let cursor = recovery.history.nextBefore
+  expect(cursor).toMatch(/^b4h1\./)
+  const ids: string[] = []
+  for (let i = 0; i < 2; i++) {
+    if (!cursor) throw new Error("Expected next history page")
+    const [page] = (await service.history(request, threadId, {
+      before: cursor,
+      limit: 1,
+    })) as readonly B4ThreadState[]
+    if (!page) throw new Error("Expected history fragment")
+    const meta = page.metadata.b4
+    expect(page.checkpoint.checkpoint_id).toBe(recovery.checkpoint?.checkpoint_id)
+    expect(meta.lineage.fragmentIndex).toBe(i)
+    expect(meta.throughSeq).toEqual(recovery.throughSeq)
+    expect(meta.history.anchor).toBe(recovery.history.anchor)
+    expect(meta.activity.length).toBeLessThanOrEqual(256)
+    ids.push(...meta.activity.filter((item) => item.type === "tool").map((item) => item.id))
+    cursor = meta.history.nextBefore
+  }
+  expect(cursor).toBeNull()
+  expect(ids).toEqual(Array.from({ length: 270 }, (_, i) => `item-${i}`))
+  const copy = (await service.copy(request, threadId)) as B4Thread
+  expect(copy.metadata.b4.activity).toHaveLength(256)
+  for (const item of copy.metadata.b4.activity) {
+    expect(item.state).toBe("historical")
+    expect(item.runId).toBeUndefined()
+    expect(item.sourceSeq).toBeLessThanOrEqual(copy.metadata.b4.throughSeq)
+  }
+}, 30_000)
+
+it("rejects a selected native task that cannot be safely re-parked before exposing the destination", async () => {
+  const { f, service, request, registration, options } = await setup({ protectedTask: true })
+  const cut = await f.snapshot(threadId)
+  const checkpointId = cut.thread?.headCheckpointId
+  if (!checkpointId) throw new Error("Expected native checkpoint")
+  const destinationThreadId = crypto.randomUUID()
+  const fork = {
+    checkpointId,
+    destinationThreadId,
+    revision: cut.revision,
+    generation: cut.scope.generation,
+    namespace: [],
+  }
+  let admitted = false
+  await expect(
+    copyProtocolThread(options, request, threadId, fork, async () => {
+      admitted = true
+    }),
+  ).rejects.toMatchObject({ code: "not_supported" })
+  expect(admitted).toBe(false)
+  expect(await registration.readThread(destinationThreadId)).toBeUndefined()
+  await expect(
+    service.patch(request, threadId, { values: { tags: ["hidden"] } }),
+  ).rejects.toMatchObject({ code: "not_supported" })
+}, 30_000)

@@ -297,14 +297,16 @@ an attempt. A thread whose handoff digest the journal does not hold is never rea
   and the independent oracle reads the build output.
 
 **What the port rests on.** The controller is a b4 app, so it inherits the runtime's rules
-rather than inventing its own. There is one run at a time per thread, and **a work order's id
-is its controller thread id**: that is what serialises two commands on the same work order
-(the second is refused with `run_in_flight`) while commands on different work orders run
+for Thread ownership. The controller derives a stable UUID from each work order ID.
+The runtime admits one Run per Thread and returns `thread_busy` for a second command.
+The CLI reports this as `run_in_flight`. Commands on different work orders run
 concurrently. A `workflow` route holds its HTTP request open until it returns, so `dispatch`
 *awaits* — it creates the builder thread, observes the turn, verifies, and answers only when
 the work order has stopped moving; a client that disconnects does not stop it, and reconnects
-by reading the registry with `show`. Cancelling a live dispatch is the runtime's own cancel,
-which aborts that route's signal. And the app has no boot hook, so reconcile is a route:
+by reading the registry with `show`. To stop a dispatch, the controller reads the active
+Run ID from the Thread and posts to `/runs/{run_id}/cancel`. The workflow observes
+its cooperative stop signal and finishes cleanup before releasing its claim. The app
+runs reconciliation through a workflow route.
 nothing walks the registry after a restart unless an operator or a supervisor asks it to.
 
 **Who may talk to a worker.** Each worker's `src/thread-access.ts` admits a request only with
@@ -932,7 +934,7 @@ same exit codes. `approve` re-verifies with the row still `awaiting_approval` at
 (about 20 minutes on the `cli` target), so it is followed by its journal instead: the
 `approve_started` line says the request arrived, `approve_refused` ends it as a refusal, and it
 exits 0 only when the row reads `exported`. A repeated `approve` (or `review --approve`) while
-the first still runs is refused `run_in_flight` by the runtime; the CLI then follows the one
+the first still runs receives `thread_busy` from the runtime. The CLI then follows the one
 running from the registry and answers from the row, the same way. `FACTORY_STATE_DIR` must be
 set for that fallback.
 

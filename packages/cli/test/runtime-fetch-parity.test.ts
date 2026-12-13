@@ -249,11 +249,13 @@ async function fixtureApp(): Promise<string> {
   return appRoot
 }
 
-function streamRequest(threadId: string, probeFile?: string): Request {
-  return new Request(`http://localhost/threads/${threadId}/runs/stream`, {
+function streamRequest(_threadId: string, probeFile?: string): Request {
+  return new Request(`http://localhost/runs/stream`, {
     body: JSON.stringify({
       input: probeFile ? { probeFile } : {},
-      route: "/noop#graph",
+      agent_id: "/noop#graph",
+      on_disconnect: "continue",
+      on_completion: "keep",
     }),
     headers: { "content-type": "application/json" },
     method: "POST",
@@ -261,9 +263,7 @@ function streamRequest(threadId: string, probeFile?: string): Request {
 }
 
 describe("runtime fetch handler parity", () => {
-  // Not merely legacy parity: continuing on disconnect is the documented
-  // decision for the durable AP surface. Explicit stop is POST /threads/:id/cancel.
-  // See docs/superpowers/specs/2026-08-06-ap-run-cancellation.md
+  // Explicit continuation lets a detached caller rejoin the same Run.
   it("AP stream: client disconnect does not abort the run (deliberate)", async () => {
     const appRoot = await fixtureApp()
     const handler = await createRuntimeFetchHandler({ appRoot })
@@ -272,7 +272,7 @@ describe("runtime fetch handler parity", () => {
     const probeFile = join(appRoot, "probe-disconnect.json")
     const response = await handler.fetch(streamRequest("t-disconnect", probeFile))
     expect(response.status).toBe(200)
-    expect(response.headers.get("content-type")).toBe("text/event-stream")
+    expect(response.headers.get("content-type")).toContain("text/event-stream")
 
     // Simulate the client disconnecting without reading anything.
     await response.body?.cancel()

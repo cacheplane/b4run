@@ -437,7 +437,7 @@ import { stripReservedThreadMetadata } from "../dev/thread-metadata.js"
 import { type ResolvedAgentsMdConfig, resolveAgentsMdConfig } from "./agents-md-config.js"
 import { createB4Context } from "./b4-context.js"
 import { checkToolNameUniqueness } from "./check-tool-name-uniqueness.js"
-import { routeCheckpointer } from "./checkpoint-route-provenance.js"
+import { routeCheckpointer, routeNativeAgent } from "./checkpoint-route-provenance.js"
 import { buildMemoryContext } from "./memory-context.js"
 import { pureDirname, pureJoin } from "./pure-path.js"
 import {
@@ -1070,7 +1070,9 @@ export async function* streamResolvedRoute(
       for await (const chunk of streamAgent({
         checkpointer,
         ...(options.activeInput ? { activeInput: options.activeInput } : {}),
-        entry: normalized.entry,
+        entry: runtimeCheckpointOwner(checkpointer)
+          ? normalized.entry
+          : routeNativeAgent(normalized.entry, `${options.routeId}#agent`),
         input: agentInput,
         ...(options.middlewareContext ? { middlewareContext: options.middlewareContext } : {}),
         ...(options.principal ? { principal: options.principal } : {}),
@@ -1790,16 +1792,35 @@ async function prepareRouteExecutionForInvocation(
     configThreadsStore ??
     requireFallbacks(fallbacks, "threadsStore").defaultThreadsStore(options.appRoot)
 
+  // Boot-resolved instances win when provided (no per-request sqlite open);
+  // otherwise fall back to config, then to the default sqlite stores.
+  const resolvedCheckpointer: BaseCheckpointSaver | undefined =
+    options.checkpointer === false
+      ? undefined
+      : (options.checkpointer ??
+        configCheckpointer ??
+        requireFallbacks(fallbacks, "checkpointer").defaultCheckpointer(options.appRoot))
+
   if (options.sandboxManager && sandboxKey) {
     const handle = await options.sandboxManager.getForThread(
       sandboxKey,
       options.signal ?? new AbortController().signal,
       {
+        ...(runtimeCheckpointOwner(resolvedCheckpointer) && options.threadId
+          ? { publicThreadId: options.threadId }
+          : {}),
         // Loaded only when the thread has no workspace record yet. The key is
         // the SANDBOX key, so a subagent resolves through its parent's thread.
         // The store read takes no signal today; the manager re-checks the
         // admission signal after the resolver returns.
         metadata: async () => {
+          const owner = runtimeCheckpointOwner(resolvedCheckpointer)
+          if (owner) {
+            const row = await owner.store.transaction((tx) => tx.thread.get())
+            if (!row || "protocol-" + row.generation !== sandboxKey)
+              throw new ProtocolError("stale_generation")
+            return stripReservedThreadMetadata(row.thread.metadata) ?? {}
+          }
           const thread = await threadsStore.getThread(sandboxKey)
           return stripReservedThreadMetadata(thread?.metadata) ?? {}
         },
@@ -1824,17 +1845,10 @@ async function prepareRouteExecutionForInvocation(
 
   let summarization: ResolvedSummarizationConfig | undefined
 
-  // Boot-resolved instances win when provided (no per-request sqlite open);
-  // otherwise fall back to config, then to the default sqlite stores.
-  const resolvedCheckpointer: BaseCheckpointSaver | undefined =
-    options.checkpointer === false
-      ? undefined
-      : (options.checkpointer ??
-        configCheckpointer ??
-        requireFallbacks(fallbacks, "checkpointer").defaultCheckpointer(options.appRoot))
-
   const checkpointer =
-    normalized.kind === "agent" && resolvedCheckpointer
+    normalized.kind === "agent" &&
+    resolvedCheckpointer &&
+    !runtimeCheckpointOwner(resolvedCheckpointer)
       ? routeCheckpointer(resolvedCheckpointer, `${options.routeId}#${normalized.kind}`)
       : resolvedCheckpointer
 

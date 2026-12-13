@@ -2,10 +2,12 @@ import { setTimeout as sleep } from "node:timers/promises"
 import type { SourceBundle, StagedWorkspaceReference } from "@b4run/workspace"
 import { parseSse } from "./sse.js"
 import {
-  CancelResponseSchema,
+  CurrentThreadSchema,
+  CustomFrameSchema,
   ErrorBodySchema,
   type InterruptFrame,
-  PendingInterruptsSchema,
+  InterruptFrameSchema,
+  RunFrameSchema,
   StagedSourceResponseSchema,
   type StreamFrame,
   ThreadSchema,
@@ -79,10 +81,16 @@ async function toError(response: Response): Promise<WorkerHttpError> {
   let message = text
   let code: string | undefined
   try {
-    const body = ErrorBodySchema.parse(JSON.parse(text))
-    message = body.error.message
-    const detailCode = body.error.details?.code
-    code = typeof detailCode === "string" ? detailCode : undefined
+    const parsed = JSON.parse(text)
+    if (typeof parsed?.code === "string" && typeof parsed?.message === "string") {
+      code = parsed.code
+      message = parsed.message
+    } else {
+      const body = ErrorBodySchema.parse(parsed)
+      message = body.error.message
+      const detailCode = body.error.details?.code
+      code = typeof detailCode === "string" ? detailCode : undefined
+    }
   } catch {
     // Non-JSON error body: keep the raw text.
   }
@@ -183,15 +191,88 @@ export function createHttpWorkerClient(
     }
   }
 
-  async function streamRequest(
-    url: string,
-    init: RequestInit,
-  ): Promise<AsyncIterable<StreamFrame>> {
+  async function current(threadId: string, signal?: AbortSignal) {
+    const response = await send(threadPath(threadId), {
+      method: "GET",
+      ...(signal ? { signal } : {}),
+    })
+    if (response.status === 404) return null
+    if (!response.ok) throw await toError(response)
+    return CurrentThreadSchema.parse(await response.json()).metadata.b4
+  }
+  async function pending(threadId: string, runId?: string) {
+    const snapshot = await current(threadId)
+    if (!snapshot) throw new WorkerHttpError(404, "not_found", "Thread not found")
+    if (runId && snapshot.run?.runId !== runId)
+      throw new WorkerHttpError(409, "interrupt_mismatch", "Run changed")
+    return snapshot.pending.map(({ data }) =>
+      InterruptFrameSchema.parse({
+        ...data.payload.request,
+        type: "permission-request",
+        interruptId: data.interruptId,
+      }),
+    )
+  }
+  /** Convert public Run events into the controller's small domain event set.
+   * A disconnected observation without an end remains lost and is reconciled. */
+  async function* observe(
+    threadId: string,
+    body: ReadableStream<Uint8Array>,
+    joining?: string,
+  ): AsyncGenerator<StreamFrame> {
+    let runId: string | undefined
+    for await (const frame of parseSse(body)) {
+      if (frame.event === "metadata") {
+        const { run } = RunFrameSchema.parse(frame.data)
+        if (runId || (joining && joining !== run.run_id)) throw new Error("Unexpected Run metadata")
+        runId = run.run_id
+        yield { event: "state", data: { live: run.status === "pending" } }
+      } else if (frame.event === "custom") {
+        const custom = CustomFrameSchema.safeParse(frame.data)
+        if (custom.success && ["usage", "tool_result"].includes(custom.data.name))
+          yield { event: custom.data.name, data: custom.data.payload }
+      } else if (frame.event === "error") throw new Error("Worker observation failed")
+      else if (frame.event === "end") {
+        const { run, values } = RunFrameSchema.parse(frame.data)
+        if (!runId || runId !== run.run_id) throw new Error("Unexpected Run outcome")
+        const waiting = run.metadata.b4.continuation === "waiting"
+        if (waiting)
+          for (const interrupt of await pending(threadId, runId))
+            yield { event: "interrupt", data: interrupt }
+        const output =
+          waiting || run.status === "success"
+            ? (values ?? {})
+            : run.status === "interrupted"
+              ? { cancelled: true }
+              : { error: "Worker execution failed" }
+        yield { event: "done", data: { output } }
+        return
+      }
+    }
+  }
+  async function streamRequest(threadId: string, url: string, init: RequestInit, joining?: string) {
     const response = await jsonRequest(url, init)
     if (!response.body) throw new WorkerHttpError(response.status, undefined, "Stream had no body")
-    return parseSse(response.body)
+    return observe(threadId, response.body, joining)
   }
-
+  function submit(
+    threadId: string,
+    route: string,
+    fields: Record<string, unknown>,
+    signal?: AbortSignal,
+  ) {
+    return streamRequest(threadId, `${base}/runs/stream`, {
+      method: "POST",
+      body: JSON.stringify({
+        thread_id: threadId,
+        agent_id: route,
+        stream_mode: "custom",
+        on_disconnect: "continue",
+        ...fields,
+      }),
+      ...(signal ? { signal } : {}),
+    })
+  }
   return {
     async uploadSource(bundle, signal) {
       const response = await busyRetried(
@@ -216,48 +297,75 @@ export function createHttpWorkerClient(
       return ThreadSchema.parse(await response.json()).thread_id
     },
     startRun(threadId, route, content, signal) {
-      return streamRequest(threadPath(threadId, "/runs/stream"), {
-        method: "POST",
-        body: JSON.stringify({ route, input: { messages: [{ role: "user", content }] } }),
-        ...(signal ? { signal } : {}),
-      })
+      return submit(threadId, route, { messages: [{ role: "user", content }] }, signal)
     },
-    reattach(threadId, signal) {
-      return streamRequest(threadPath(threadId, "/runs/stream"), {
-        method: "GET",
-        ...(signal ? { signal } : {}),
-      })
+    async reattach(threadId, signal) {
+      const run = (await current(threadId, signal))?.run
+      if (run?.status !== "pending")
+        return (async function* () {
+          yield { event: "state", data: { live: false } }
+        })()
+      return streamRequest(
+        threadId,
+        `${base}/runs/${run.runId}/stream`,
+        { method: "GET", ...(signal ? { signal } : {}) },
+        run.runId,
+      )
     },
-    async pendingInterrupts(threadId) {
-      const response = await jsonRequest(threadPath(threadId, "/pending_interrupts"), {
-        method: "GET",
+    pendingInterrupts: pending,
+    async resume(threadId, route, resolutions, signal) {
+      const snapshot = await current(threadId, signal)
+      const mismatch = () =>
+        new WorkerHttpError(409, "interrupt_mismatch", "Pending approval changed")
+      const first = snapshot?.pending[0]
+      if (
+        !first ||
+        !snapshot ||
+        snapshot.run?.agentId !== route ||
+        snapshot.pending.length !== resolutions.length ||
+        new Set(resolutions.map((r) => r.interruptId)).size !== resolutions.length
+      )
+        throw mismatch()
+      const responses = snapshot.pending.map(({ runId, namespace, data }) => {
+        const decision = resolutions.find((item) => item.interruptId === data.interruptId)?.payload
+        if (
+          !decision ||
+          runId !== first.runId ||
+          runId !== snapshot.run?.runId ||
+          data.b4.pausedGeneration !== first.data.b4.pausedGeneration
+        )
+          throw mismatch()
+        return {
+          namespace,
+          interruptId: data.interruptId,
+          response: { decision, ...(data.b4.grant ? { grant: data.b4.grant } : {}) },
+        }
       })
-      return PendingInterruptsSchema.parse(await response.json()).interrupts
-    },
-    resume(threadId, route, resolutions, signal) {
-      return streamRequest(threadPath(threadId, "/resume"), {
-        method: "POST",
-        body: JSON.stringify({
-          resume: resolutions.map((r) => ({
-            interruptId: r.interruptId,
-            status: "resolved",
-            payload: r.payload,
-          })),
-          route,
-        }),
-        ...(signal ? { signal } : {}),
-      })
+      return submit(
+        threadId,
+        route,
+        {
+          input: responses.length === 1 ? responses[0]?.response : { responses },
+          metadata: {
+            b4: {
+              v: 1,
+              submissionId: crypto.randomUUID(),
+              expected: { runId: first.runId, pausedGeneration: first.data.b4.pausedGeneration },
+            },
+          },
+        },
+        signal,
+      )
     },
     async cancel(threadId) {
-      const response = await send(threadPath(threadId, "/cancel"), { method: "POST" })
-      if (response.ok) {
-        CancelResponseSchema.parse(await response.json())
-        return "interrupted"
-      }
-      const error = await toError(response)
-      if (error.status === 404) return "thread_not_found"
-      if (error.status === 409 && error.code === "no_run_in_flight") return "no_run_in_flight"
-      throw error
+      const snapshot = await current(threadId)
+      if (!snapshot) return "thread_not_found"
+      const run = snapshot.run
+      if (run?.status !== "pending") return "no_run_in_flight"
+      const response = await send(`${base}/runs/${run.runId}/cancel`, { method: "POST" })
+      if (response.status === 204) return "interrupted"
+      if (response.status === 404) return "no_run_in_flight"
+      throw await toError(response)
     },
     async deleteThread(threadId) {
       const response = await send(threadPath(threadId), { method: "DELETE" })

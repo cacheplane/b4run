@@ -50,6 +50,9 @@ export interface RequestStores {
 }
 
 export interface StartRuntimeServerOptions {
+  /** Boot-owned durable protocol provider. Request-local legacy stores cannot substitute for it. */
+  readonly runtimeStorage?: import("@b4run/sdk/agent-protocol").RuntimeStorageFactory
+  readonly protocolProfile?: "node-sqlite" | "node-postgres" | "host-reduced"
   readonly appRoot: string
   readonly host?: string
   readonly port?: number

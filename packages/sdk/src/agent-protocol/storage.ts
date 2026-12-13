@@ -1,4 +1,11 @@
-import type { Namespace, PendingInput, ReceiptV1, RecoveryV1, RunMetadataV1 } from "./metadata.js"
+import type {
+  Activity,
+  Namespace,
+  PendingInput,
+  ReceiptV1,
+  RecoveryV1,
+  RunMetadataV1,
+} from "./metadata.js"
 import type { AspEvent, Run, RunWaitResponse, Thread, ThreadState } from "./types.js"
 
 /** Persistence contracts, not wire schemas or backend certification. Runtime
@@ -47,10 +54,20 @@ export interface RuntimeThreadRecord {
 }
 
 export interface RuntimeRunRecord {
+  /** Result removed. Only checkpoint ownership and access evidence survive. */
+  readonly deleted?: true
+  /** Trusted execution context. Never part of the public Run or its config. */
+  readonly principal?: { readonly id: string }
+
   readonly run: Run
   readonly metadata: RunMetadataV1
   readonly namespace: Namespace
   readonly preRunCheckpointId: string | null
+  /** Private state at admission, before any Run-owned message or checkpoint. */
+  readonly preRunState?: Pick<Thread, "status" | "values" | "messages"> & {
+    readonly currentRunId: string | null
+    readonly cleanupIntent?: NonNullable<RuntimeThreadRecord["cleanupIntent"]>
+  }
   readonly result: RunWaitResponse | null
   /** Private execution identity; never projected as caller metadata. */
   readonly execution?: { readonly ownerId: string; readonly fence: number }
@@ -69,6 +86,17 @@ export interface RuntimeRunRecord {
 
 export interface RuntimeCheckpointRecord {
   readonly state: ThreadState
+  /** Protected descriptive facts. Copies retain display lineage without
+   * treating a source Run as an executable destination resource. */
+  readonly projection?: {
+    readonly agentId: string
+    readonly sourceThreadId?: string
+    readonly sourceCheckpointId?: string
+    readonly originRunId?: string
+    /** A readable historical checkpoint that cannot safely resume. */
+    readonly unresolvedTask?: true
+    readonly activity?: readonly Activity[]
+  }
   readonly namespace: Namespace
   /** Canonical owner; null for non-executing state revisions. */
   readonly ownerRunId: string | null
@@ -389,6 +417,7 @@ export interface RuntimeNamespaceRecord extends RuntimeNamespaceBinding {
   readonly runId: string
 }
 export interface RuntimeStorageRegistrationOptions {
+  readonly supportsCopy?: true
   readonly installationId: string
   close(): void | Promise<void>
   readThread(threadId: string): Promise<RuntimeThreadRecord | undefined>
@@ -417,6 +446,10 @@ export interface RuntimeStorageRegistrationOptions {
   ): Promise<RuntimeStore | undefined>
   /** Optional trusted boot capability. Absence must fail execution readiness. */
   readonly execution?: RuntimeExecutionStorage
+  /** Native coordinated cleanup, discovered again after an owner restart. */
+  readonly rollback?: {
+    pending(): Promise<readonly { threadId: string; generation: string; jobId: string }[]>
+  }
   readonly temporary?: RuntimeTemporaryStorage
 }
 
@@ -577,7 +610,8 @@ export interface RuntimeTransaction {
   readonly journal: {
     /** Assign seq under the same Thread lock; materialize before commit. */
     append(input: RuntimeJournalAppendInput): Promise<RuntimeJournalRecord>
-    read(afterSeq: number): Promise<readonly RuntimeJournalRecord[]>
+    /** Ascending sequence strictly after the supplied cursor, bounded before decoding. */
+    read(afterSeq: number, limit?: number): Promise<readonly RuntimeJournalRecord[]>
   }
   readonly inbox: RuntimeRecords<RuntimeInboxRecord>
   readonly maintenance: RuntimeRecords<RuntimeMaintenanceRecord>
@@ -604,6 +638,12 @@ export interface RuntimeStore {
   /** Await the entire callback, including async rejection, before COMMIT. Reject
    * on any error and roll back every enlisted mutation before resolving. */
   transaction<T>(callback: (tx: RuntimeTransaction) => Promise<T>): Promise<T>
+  /** For a pre-authorized new destination only. Both scopes share one commit
+   * and fence validation. A collision or rejected callback exposes no copy. */
+  copyThread?<T>(
+    destinationThreadId: string,
+    callback: (source: RuntimeTransaction, destination: RuntimeTransaction) => Promise<T>,
+  ): Promise<T>
   snapshot(): Promise<RuntimeSnapshot>
   /** Hold exclusion against copy/edit/delete/cleanup until callback settlement,
    * including the invocation and its required writes. Always release on success or rejection. */

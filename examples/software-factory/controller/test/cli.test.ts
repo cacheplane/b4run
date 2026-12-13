@@ -1734,7 +1734,7 @@ esac
 
     // --reject on an export is deny; the deny route takes no note, so the note is echoed.
     // The fake builder names its second thread itself; the repair is scripted under it.
-    served?.workspace.set("fake-thread-1", {
+    served?.workspace.set("5cd0b329-c378-40b0-9986-000000000001", {
       "src/cli.ts": "export const fixed = true\n",
       "test/cli.test.ts": "spec\n",
       "TASK.md": "task\n",

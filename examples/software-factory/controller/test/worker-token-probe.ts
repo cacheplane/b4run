@@ -6,7 +6,7 @@ export const WORKER_AUTHORIZATION = { authorization: `Bearer ${TEST_WORKER_TOKEN
 
 /**
  * Every thread endpoint a worker serves, against a thread that exists: each must refuse a
- * caller that does not present exactly `Bearer <FACTORY_WORKER_TOKEN>`, with 403, and never
+ * caller that does not present exactly `Bearer <FACTORY_WORKER_TOKEN>`, with a refusal that hides resource existence when appropriate, and never
  * echo the token. Health stays open. Afterwards the thread is still there, so the refused
  * `DELETE` did nothing.
  */
@@ -16,17 +16,23 @@ export async function expectOnlyTheTokenAdmitted(
   route: string,
 ): Promise<void> {
   const thread = `${url}/threads/${encodeURIComponent(threadId)}`
-  const turn = JSON.stringify({ route, input: { messages: [{ role: "user", content: "hi" }] } })
+  const turn = JSON.stringify({
+    thread_id: threadId,
+    agent_id: route,
+    messages: [{ role: "user", content: "hi" }],
+  })
   const endpoints: ReadonlyArray<readonly [string, string, string?]> = [
     ["POST", `${url}/threads`, JSON.stringify({ metadata: {} })],
     ["GET", thread],
-    ["GET", `${thread}/state`],
-    ["GET", `${thread}/pending_interrupts`],
-    ["GET", `${thread}/runs/stream`],
-    ["POST", `${thread}/runs/stream`, turn],
-    ["POST", `${thread}/runs/wait`, turn],
-    ["POST", `${thread}/resume`, JSON.stringify({ route, resume: [] })],
-    ["POST", `${thread}/cancel`],
+    ["GET", `${thread}/history`],
+    ["POST", `${url}/runs`, turn],
+    ["POST", `${url}/runs/stream`, turn],
+    ["POST", `${url}/runs/wait`, turn],
+    [
+      "POST",
+      `${url}/runs/stream`,
+      JSON.stringify({ thread_id: threadId, agent_id: route, input: { decision: "once" } }),
+    ],
     ["DELETE", thread],
     ["POST", `${thread}/workspace/inspect`, JSON.stringify({})],
     // The upload and a create naming a workspace: the handover is the controller's alone.
@@ -71,8 +77,21 @@ export async function expectOnlyTheTokenAdmitted(
       expect(text).not.toContain(TEST_WORKER_TOKEN)
       answers.push(`${method} ${new URL(target).pathname} ${response.status}`)
     }
-  expect(answers.filter((answer) => !answer.endsWith(" 403"))).toEqual([])
+  expect(answers.filter((answer) => !answer.endsWith(" 403") && !answer.endsWith(" 404"))).toEqual(
+    [],
+  )
   expect((await fetch(`${url}/healthz`)).status).toBe(200)
   const still = await fetch(thread, { headers: WORKER_AUTHORIZATION })
   expect(still.status).toBe(200)
+}
+
+
+/** Execution workspaces are keyed by the immutable generation. A recreated
+ * public Thread must never acquire another generation's association. */
+export async function workspaceKey(url:string,threadId:string) {
+ const result=await fetch(`${url}/threads/${encodeURIComponent(threadId)}`,{headers:WORKER_AUTHORIZATION})
+ expect(result.status).toBe(200)
+ const {metadata:{b4:{generation}}}=await result.json() as {metadata:{b4:{generation:string}}}
+ expect(generation).toMatch(/^[0-9a-f-]{36}$/)
+ return `protocol-${generation}`
 }

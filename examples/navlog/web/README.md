@@ -185,7 +185,7 @@ Without it the server refuses every run with a 422 `forwarded_props_not_allowed`
 
 Switching threads restores that conversation. The chat mounts per thread and calls
 CopilotKit's `connect`; the runtime route's runner (`createB4AgentRunner`) answers by replaying
-`GET /threads/:id/events` from B4.run's checkpoints as the AG-UI events a live run would
+the `values.agui` snapshot from `GET /threads/:uuid` as the AG-UI events a live run would
 have sent — messages, the turns (plan, subagents, tool steps), attachments and tool
 media, and a parked approval. A restored thread and a live one therefore render through
 one path, and the browser never reads thread state itself. The thread list

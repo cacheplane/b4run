@@ -6,20 +6,8 @@ import { afterEach, describe, expect, it } from "vitest"
 import { createRuntimeFetchHandler } from "../src/lib/dev/runtime-fetch-handler.js"
 import { normalizeServerResult } from "../src/lib/runtime/normalize-server-result.js"
 
-// ---------------------------------------------------------------------------
-// What `POST /threads/:id/runs/wait` puts on the wire for a route's output.
-//
-// The response body IS the route's return value, and that value is whatever
-// the route function returned — `unknown`, `undefined` included. A route that
-// returns nothing used to reach `Response.json(undefined)`, which throws, so
-// the endpoint answered 500 while `runs/stream` answered fine for the same
-// run (issue #714).
-//
-// The fix sends JSON `null` rather than restoring the pre-#373 empty body:
-// `normalizeServerResult` — B4's own client for this endpoint — requires a 200
-// body to parse, and `JSON.parse("")` throws, so an empty body would trade the
-// 500 for a "malformed JSON payload" transport error.
-// ---------------------------------------------------------------------------
+// A missing route return has an explicit null output in RunWaitResponse.
+// Both the wait endpoint and the terminal REST stream frame preserve it.
 
 const cleanup: Array<() => Promise<void> | void> = []
 
@@ -49,9 +37,9 @@ async function fixtureApp(routes: Record<string, string>): Promise<string> {
  * when a failing assertion leaves an SSE body unconsumed — a failure here
  * should report in milliseconds, not stall the suite.
  */
-function waitRequest(threadId: string, route: string): Request {
-  return new Request(`http://localhost/threads/${threadId}/runs/wait`, {
-    body: JSON.stringify({ input: {}, route }),
+function waitRequest(route: string): Request {
+  return new Request("http://localhost/runs/wait", {
+    body: JSON.stringify({ input: {}, agent_id: route }),
     headers: { "content-type": "application/json" },
     method: "POST",
   })
@@ -65,11 +53,14 @@ describe("runs/wait output serialization", () => {
     const handler = await createRuntimeFetchHandler({ appRoot, drainDeadlineMs: 250 })
     cleanup.push(() => handler.close())
 
-    const response = await handler.fetch(waitRequest("th-silent", "/silent#workflow"))
+    const response = await handler.fetch(waitRequest("/silent#workflow"))
 
     expect(response.status).toBe(200)
     // Valid JSON, so the client below can parse it — an empty body could not be.
-    expect(await response.text()).toBe("null")
+    expect(await response.json()).toMatchObject({
+      run: { status: "success" },
+      values: { output: null },
+    })
   })
 
   it("leaves that response a success for B4's own runs/wait client", async () => {
@@ -79,7 +70,7 @@ describe("runs/wait output serialization", () => {
     const handler = await createRuntimeFetchHandler({ appRoot, drainDeadlineMs: 250 })
     cleanup.push(() => handler.close())
 
-    const response = await handler.fetch(waitRequest("th-silent-client", "/silent#workflow"))
+    const response = await handler.fetch(waitRequest("/silent#workflow"))
     const result = normalizeServerResult({
       appRoot,
       mode: "workflow",
@@ -106,33 +97,26 @@ describe("runs/wait output serialization", () => {
     cleanup.push(() => handler.close())
 
     const streamed = await handler.fetch(
-      new Request("http://localhost/threads/th-silent-stream/runs/stream", {
-        body: JSON.stringify({ input: {}, route: "/silent#workflow" }),
+      new Request("http://localhost/runs/stream", {
+        body: JSON.stringify({ input: {}, agent_id: "/silent#workflow" }),
         headers: { "content-type": "application/json" },
         method: "POST",
       }),
     )
-    const waited = await handler.fetch(waitRequest("th-silent-parity", "/silent#workflow"))
+    const waited = await handler.fetch(waitRequest("/silent#workflow"))
 
     expect(streamed.status).toBe(200)
     expect(waited.status).toBe(200)
 
-    // Assert the parsed terminal frame, not just that "done" appears in the
-    // text: a route that THROWS also streams a done frame (carrying
-    // `output.error`), so a substring check would pass for a failed run and
-    // prove nothing about agreement.
     const frames = (await streamed.text())
       .split("\n")
       .filter((line) => line.startsWith("data: "))
       .map((line) => JSON.parse(line.slice(6)) as Record<string, unknown>)
     const done = frames.at(-1) ?? {}
 
-    expect(done).not.toHaveProperty("error")
-    // Both call it a success with no output. They spell it differently — the
-    // stream drops the key that `JSON.stringify` cannot represent, the body
-    // says `null` — but neither reports a failure any more.
-    expect(done.output ?? null).toBeNull()
-    expect(await waited.text()).toBe("null")
+    const expected = { run: { status: "success" }, values: { output: null } }
+    expect(done).toMatchObject(expected)
+    expect(await waited.json()).toMatchObject(expected)
   })
 
   it("does not flatten falsy outputs into null", async () => {
@@ -149,9 +133,12 @@ describe("runs/wait output serialization", () => {
       ["/no#workflow", "false"],
       ["/empty#workflow", '""'],
     ] as const) {
-      const response = await handler.fetch(waitRequest(`th-${expected}`, route))
+      const response = await handler.fetch(waitRequest(route))
       expect(`${route}:${response.status}`).toBe(`${route}:200`)
-      expect(`${route}:${await response.text()}`).toBe(`${route}:${expected}`)
+      expect(await response.json()).toMatchObject({
+        run: { status: "success" },
+        values: { output: JSON.parse(expected) },
+      })
     }
   })
 
@@ -174,12 +161,15 @@ describe("runs/wait output serialization", () => {
     cleanup.push(() => handler.close())
 
     for (const route of ["/circular#workflow", "/bigint#workflow"]) {
-      const response = await handler.fetch(waitRequest(`th-${route.slice(1, 4)}`, route))
+      const response = await handler.fetch(waitRequest(route))
       const body = (await response.json()) as {
-        error: { kind: string; message: string; details?: Record<string, unknown> }
+        run: { status: string }
+        error: { code: string; message: string; details?: Record<string, unknown> }
       }
-      expect(`${route}:${response.status}`).toBe(`${route}:500`)
-      expect(body.error.kind).toBe("execution_error")
+      expect(`${route}:${response.status}`).toBe(`${route}:200`)
+      expect(body.run.status).toBe("error")
+      expect(body.error.code).toBe("execution_error")
+      expect(body.error.message).toContain(route)
       // Actionable: says the output is at fault and which route produced it,
       // rather than the catch-all the outer handler used to emit.
       expect(`${route}:${body.error.message}`).not.toContain("Unexpected runtime server failure")
@@ -194,9 +184,12 @@ describe("runs/wait output serialization", () => {
     const handler = await createRuntimeFetchHandler({ appRoot, drainDeadlineMs: 250 })
     cleanup.push(() => handler.close())
 
-    const response = await handler.fetch(waitRequest("th-echo", "/echo#workflow"))
+    const response = await handler.fetch(waitRequest("/echo#workflow"))
 
     expect(response.status).toBe(200)
-    expect(await response.json()).toEqual({ n: 1, ok: true })
+    expect(await response.json()).toMatchObject({
+      run: { status: "success" },
+      values: { n: 1, ok: true },
+    })
   })
 })

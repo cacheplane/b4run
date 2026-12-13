@@ -1,3 +1,5 @@
+import {builderThreadSandbox} from "../../server/src/builder-handoff.ts"
+import {workspaceKey} from "./worker-token-probe.ts"
 import { execFileSync } from "node:child_process"
 import { mkdtemp, readFile, rm } from "node:fs/promises"
 import { tmpdir } from "node:os"
@@ -169,7 +171,7 @@ it("drives the real builder to write the repaired source and nothing else", asyn
   // byte for byte: the association records the staged source's digest.
   const installation = openWorkspaceInstallationReader(builder.appRoot)
   try {
-    const record = installation.associations.get(threadId)
+    const record = installation.associations.get(await workspaceKey(builder.url,threadId))
     // Asserted on its own: a thread with no record at all would otherwise fail as an
     // undefined digest, which reads like a capture mismatch and is not one.
     expect(record).toBeDefined()
@@ -205,8 +207,8 @@ it("serves a second work order's own workspace from the same builder process", a
   const installation = openWorkspaceInstallationReader(builder.appRoot)
   try {
     expect(digests["wo-alpha"]).not.toBe(digests["wo-beta"])
-    expect(installation.associations.get(alpha)?.intent.sourceDigest).toBe(digests["wo-alpha"])
-    expect(installation.associations.get(beta)?.intent.sourceDigest).toBe(digests["wo-beta"])
+    expect(installation.associations.get(await workspaceKey(builder.url,alpha))?.intent.sourceDigest).toBe(digests["wo-alpha"])
+    expect(installation.associations.get(await workspaceKey(builder.url,beta))?.intent.sourceDigest).toBe(digests["wo-beta"])
   } finally {
     installation.close()
   }
@@ -250,11 +252,14 @@ it("refuses, at admission and by name, a thread with no staged workspace, anothe
     const threadId = await create()
     threads.push(threadId)
     const turn = await builder.runTurn(threadId, LIST)
-    expect([workOrderId, turn.status >= 400]).toEqual([workOrderId, true])
-    expect(turn.text).toContain(reason)
+    expect(turn.status).toBe(200)
+    expect(JSON.parse(turn.text)).toMatchObject({run:{status:"error"}})
+    expect(turn.text).not.toContain(reason)
+    const original=workOrderId==="wo-foreign-image"?handoffs["wo-foreign-image"]:alpha
+    await expect(builderThreadSandbox({metadata:{factoryWorkOrderId:workOrderId,factoryBuilder:{...original?.handoff,workOrderId}},...(workOrderId==="wo-none"?{}:{staged:workOrderId==="wo-mismatch"?beta.workspace:original?.workspace})})).rejects.toThrow(reason)
     const installation = openWorkspaceInstallationReader(builder.appRoot)
     try {
-      expect(installation.associations.get(threadId)).toBeUndefined()
+      expect(installation.associations.get(await workspaceKey(builder.url,threadId))).toBeUndefined()
     } finally {
       installation.close()
     }
@@ -351,7 +356,7 @@ it("serves a cli-flags thread and devkit threads at two pins from one process", 
     const operations: Record<string, string> = {}
     try {
       for (const [workOrderId, want] of Object.entries(expected)) {
-        const record = installation.associations.get(threadOf[workOrderId] as string)
+        const record = installation.associations.get(await workspaceKey(builder.url,threadOf[workOrderId] as string))
         expect([workOrderId, record?.intent.environment.identity]).toEqual([
           workOrderId,
           want.localId,
@@ -394,7 +399,14 @@ it("serves a cli-flags thread and devkit threads at two pins from one process", 
           script().user(LIST).callsTool("listDir", { path: "." }).replies("Listed.").build(),
         )
         const turn = await builder.runTurn(threadId, LIST)
-        return turn.status === 200 ? true : turn.text
+        if(turn.status!==200)return turn.text
+        const result=JSON.parse(turn.text)
+        if(result.run.status==="success")return true
+        expect(result.run.status).toBe("error")
+        // The wire hides resolver diagnostics. Exercise the same handoff
+        // through the worker resolver to verify the exact refusal locally.
+        await builderThreadSandbox({metadata:{factoryWorkOrderId:workOrderId,factoryBuilder},staged:devkit.workspace})
+        return turn.text
       } catch (error) {
         return error instanceof Error ? error.message : String(error)
       }
@@ -413,7 +425,7 @@ it("serves a cli-flags thread and devkit threads at two pins from one process", 
       const record = openWorkspaceInstallationReader(builder.appRoot)
       let operation: string
       try {
-        operation = record.associations.get(threads.at(-1) as string)?.intent.operationId as string
+        operation = record.associations.get(await workspaceKey(builder.url,threads.at(-1) as string))?.intent.operationId as string
       } finally {
         record.close()
       }

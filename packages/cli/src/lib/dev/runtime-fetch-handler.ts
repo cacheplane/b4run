@@ -9,6 +9,7 @@
  * fallbacks, and inject their stores instead.
  */
 
+import { sqliteRuntimeStorage } from "@b4run/sqlite-storage"
 import { nodeBootFallbacks, toPosixAppRoot } from "../runtime/execute-route.js"
 import {
   createRuntimeFetchHandler as createRuntimeFetchHandlerCore,
@@ -22,6 +23,12 @@ export async function createRuntimeFetchHandler(
 ): Promise<RuntimeFetchHandler> {
   return await createRuntimeFetchHandlerCore({
     ...options,
+    ...(!options.runtimeStorage && !options.requestStores
+      ? {
+          runtimeStorage: sqliteRuntimeStorage(toPosixAppRoot(options.appRoot)),
+          protocolProfile: "node-sqlite" as const,
+        }
+      : {}),
     // Normalized here, before anything downstream keys a cache or derives the
     // workspace root from it: core's path jail assumes a POSIX-normalized
     // absolute root, and this is the node lane's single conversion point.

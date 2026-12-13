@@ -167,145 +167,103 @@ function recordingThreadsStore(onCreate: (threadId: string) => void): ThreadsSto
   }
 }
 
-describe("POST /threads/:id/runs/stream", () => {
-  it("denies an unauthorized run without creating the row or taking a run slot", async () => {
-    const seen: ThreadAccessRequest["operation"][] = []
-    const created: string[] = []
-    const threadsStore = recordingThreadsStore((id) => created.push(id))
-    const { handler } = await setup({
-      threadAccess: {
-        // The row does not exist, so this run's own create is the decision
-        // being asked for — `update` would be asking about a thread that is
-        // not there. Both other handlers throw rather than record: a denial
-        // that arrived on the wrong axis is not the denial this test claims.
-        create: (request) => {
-          seen.push(request.operation)
-          return { decision: "deny" }
-        },
-        fallback: () => {
-          throw new Error("fallback should not be reached for run.stream")
-        },
-        update: () => {
-          throw new Error("a missing row is a create, not an update, for run.stream")
-        },
+for (const path of ["/runs/stream", "/runs/wait"]) {
+  function run(threadId: string, actor: string) {
+    return post(
+      path,
+      {
+        input: {},
+        agent_id: HELLO_ROUTE,
+        thread_id: threadId,
+        if_not_exists: "create",
       },
-      threadsStore,
-    })
-
-    const response = await handler.fetch(
-      post("/threads/t-victim/runs/stream", { input: {}, route: HELLO_ROUTE }),
+      { "x-actor": actor },
     )
+  }
 
-    expect(response.status).toBe(403)
-    expect(seen).toEqual(["run.stream"])
-    expect(created).toEqual([])
-    expect(await threadsStore.getThread("t-victim")).toBeUndefined()
-  })
+  describe(`POST ${path}`, () => {
+    it("awaits authorization before creating a row or taking ownership", async () => {
+      const gate = heldDenyOwnerOnlyPolicy()
+      const { handler } = await setup({ threadAccess: gate.policy })
+      const id = crypto.randomUUID()
+      const attacker = handler.fetch(run(id, "attacker"))
+      try {
+        await gate.denyEntered
+        const before = await handler.fetch(
+          new Request(`http://localhost/threads/${id}`, { headers: { "x-actor": "owner" } }),
+        )
+        expect(before.status).toBe(404)
+        const accepted = await handler.fetch(run(id, "owner"))
+        expect(accepted.status).toBe(200)
+        await drain(accepted)
+      } finally {
+        gate.releaseDeny()
+      }
+      const denied = await attacker
+      expect(denied.status).toBe(404)
+      expect(await denied.json()).toMatchObject({ code: "not_found" })
+    }, 10_000)
 
-  it("allows an authorized run", async () => {
-    const { handler } = await setup({ threadAccess: { fallback: () => ({ decision: "allow" }) } })
-    const response = await handler.fetch(
-      post("/threads/t-mine/runs/stream", { input: {}, route: HELLO_ROUTE }),
-    )
-    expect(response.status).toBe(200)
-    await drain(response)
-  })
+    it("leaves a denied id available and never returns a Run to the intruder", async () => {
+      const gate = heldDenyOwnerOnlyPolicy()
+      gate.releaseDeny()
+      const { handler } = await setup({ threadAccess: gate.policy })
+      const id = crypto.randomUUID()
+      const before = await handler.fetch(run(id, "attacker"))
+      expect(before.status).toBe(404)
+      const owner = await handler.fetch(run(id, "owner"))
+      expect(owner.status).toBe(200)
+      await drain(owner)
+      const after = await handler.fetch(run(id, "attacker"))
+      expect(after.status).toBe(404)
+      expect(await after.text()).toEqual(await before.text())
+    }, 10_000)
 
-  it("does not take the run slot on a denied request: a second, authorized run on the same thread still succeeds", async () => {
-    // If the denied request had reached `runRegistry.begin` before the gate
-    // rejected it, the slot would still be held (nothing ever releases a slot
-    // it never legitimately finished with), and this second call would 409
-    // with run_in_flight instead of completing normally.
-    let calls = 0
-    const threadAccess: ThreadAccessPolicy = {
-      fallback: () => {
-        calls += 1
-        return calls === 1 ? { decision: "deny" } : { decision: "allow" }
-      },
-    }
-    const { handler } = await setup({ threadAccess })
-
-    const denied = await handler.fetch(
-      post("/threads/t-retry/runs/stream", { input: {}, route: HELLO_ROUTE }),
-    )
-    expect(denied.status).toBe(403)
-
-    const allowed = await handler.fetch(
-      post("/threads/t-retry/runs/stream", { input: {}, route: HELLO_ROUTE }),
-    )
-    expect(allowed.status).toBe(200)
-    await drain(allowed)
-  })
-})
-
-describe("POST /threads/:id/runs/wait", () => {
-  it("denies an unauthorized run without creating the row or taking a run slot", async () => {
-    const seen: ThreadAccessRequest["operation"][] = []
-    const created: string[] = []
-    const threadsStore = recordingThreadsStore((id) => created.push(id))
-    const { handler } = await setup({
-      threadAccess: {
-        // The row does not exist, so this run's own create is the decision
-        // being asked for — `update` would be asking about a thread that is
-        // not there. Both other handlers throw rather than record: a denial
-        // that arrived on the wrong axis is not the denial this test claims.
-        create: (request) => {
-          seen.push(request.operation)
-          return { decision: "deny" }
+    it("stamps an implicit create and rechecks it for every later turn", async () => {
+      const seen: ThreadAccessRequest[] = []
+      const policy = stampingOwnerPolicy("deny")
+      const { handler } = await setup({
+        threadAccess: {
+          fallback: (request) => {
+            seen.push(request)
+            return (policy[request.action] ?? policy.fallback)(request)
+          },
         },
-        fallback: () => {
-          throw new Error("fallback should not be reached for run.wait")
-        },
-        update: () => {
-          throw new Error("a missing row is a create, not an update, for run.wait")
-        },
-      },
-      threadsStore,
-    })
+      })
+      const id = crypto.randomUUID()
+      const first = await handler.fetch(run(id, "alice"))
+      expect(first.status).toBe(200)
+      await drain(first)
+      expect(seen[0]).toMatchObject({ operation: "run.create", action: "create", threadId: id })
+      expect(seen).toContainEqual(
+        expect.objectContaining({
+          operation: "run.create",
+          action: "update",
+          thread: expect.objectContaining({ access: { ownerId: "alice" } }),
+        }),
+      )
+      expect((await handler.fetch(run(id, "bob"))).status).toBe(404)
+      const second = await handler.fetch(run(id, "alice"))
+      expect(second.status).toBe(200)
+      await drain(second)
+    }, 10_000)
 
-    const response = await handler.fetch(
-      post("/threads/t-victim/runs/wait", { input: {}, route: HELLO_ROUTE }),
-    )
-
-    expect(response.status).toBe(403)
-    expect(seen).toEqual(["run.wait"])
-    expect(created).toEqual([])
-    expect(await threadsStore.getThread("t-victim")).toBeUndefined()
+    it("does not manufacture metadata for a hookless or unstamped implicit create", async () => {
+      for (const threadAccess of [
+        undefined,
+        { fallback: () => ({ decision: "allow" as const }) },
+      ]) {
+        const { handler } = await setup(threadAccess ? { threadAccess } : {})
+        const id = crypto.randomUUID()
+        const accepted = await handler.fetch(run(id, "owner"))
+        expect(accepted.status).toBe(200)
+        await drain(accepted)
+        const list = await handler.fetch(post("/threads/search", {}))
+        expect(await list.json()).toMatchObject([{ thread_id: id, metadata: {} }])
+      }
+    }, 10_000)
   })
-
-  it("allows an authorized run", async () => {
-    const { handler } = await setup({ threadAccess: { fallback: () => ({ decision: "allow" }) } })
-    const response = await handler.fetch(
-      post("/threads/t-mine/runs/wait", { input: {}, route: HELLO_ROUTE }),
-    )
-    expect(response.status).toBe(200)
-  })
-
-  it("does not take the run slot on a denied request: a second, authorized run on the same thread still succeeds", async () => {
-    // If the denied request had reached `runRegistry.begin` before the gate
-    // rejected it, the slot would still be held (nothing ever releases a slot
-    // it never legitimately finished with), and this second call would 409
-    // with run_in_flight instead of completing normally.
-    let calls = 0
-    const threadAccess: ThreadAccessPolicy = {
-      fallback: () => {
-        calls += 1
-        return calls === 1 ? { decision: "deny" } : { decision: "allow" }
-      },
-    }
-    const { handler } = await setup({ threadAccess })
-
-    const denied = await handler.fetch(
-      post("/threads/t-retry/runs/wait", { input: {}, route: HELLO_ROUTE }),
-    )
-    expect(denied.status).toBe(403)
-
-    const allowed = await handler.fetch(
-      post("/threads/t-retry/runs/wait", { input: {}, route: HELLO_ROUTE }),
-    )
-    expect(allowed.status).not.toBe(409)
-  })
-})
+}
 
 describe("POST /agui/:routeId", () => {
   it("denies an unauthorized run without creating the row or taking a run slot", async () => {
@@ -441,14 +399,7 @@ describe("POST /agui/:routeId", () => {
 })
 
 // ---------------------------------------------------------------------------
-// The implicit create
-//
-// All three endpoints below create the thread row when it is missing, on an id
-// the CLIENT picked. Until this PR that create passed no metadata, so the row
-// carried no access stamp and `thread.access === undefined` stopped meaning
-// "created before the policy existed".
-// ---------------------------------------------------------------------------
-
+// AG-UI creates implicitly with a client-supplied id.
 interface RunEndpoint {
   readonly name: string
   readonly operation: ThreadOperation
@@ -457,20 +408,7 @@ interface RunEndpoint {
 
 let runSeq = 0
 
-/** The three endpoints that perform an implicit create, driven identically. */
 const RUN_ENDPOINTS: readonly RunEndpoint[] = [
-  {
-    name: "POST /threads/:id/runs/stream",
-    operation: "run.stream",
-    request: (threadId, headers) =>
-      post(`/threads/${threadId}/runs/stream`, { input: {}, route: HELLO_ROUTE }, headers),
-  },
-  {
-    name: "POST /threads/:id/runs/wait",
-    operation: "run.wait",
-    request: (threadId, headers) =>
-      post(`/threads/${threadId}/runs/wait`, { input: {}, route: HELLO_ROUTE }, headers),
-  },
   {
     name: "POST /agui/:routeId",
     operation: "run.agui",

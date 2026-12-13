@@ -154,7 +154,7 @@ describe("middleware lifecycle — runtime wiring", () => {
 describe("middleware reject with no body", () => {
   /** The three endpoints an app gates: AG-UI, and both AP run endpoints. */
   function gatedRequests(threadId: string): Array<{ label: string; request: Request }> {
-    const apBody = JSON.stringify({ input: {}, route: "/chat#agent" })
+    const apBody = JSON.stringify({ input: {}, agent_id: "/chat#agent" })
     const apInit = {
       body: apBody,
       headers: { "content-type": "application/json" },
@@ -164,16 +164,16 @@ describe("middleware reject with no body", () => {
       { label: "AG-UI", request: aguiRequest(threadId) },
       {
         label: "AP runs/stream",
-        request: new Request(`http://localhost/threads/${threadId}/runs/stream`, apInit),
+        request: new Request("http://localhost/runs/stream", apInit),
       },
       {
         label: "AP runs/wait",
-        request: new Request(`http://localhost/threads/${threadId}/runs/wait`, apInit),
+        request: new Request("http://localhost/runs/wait", apInit),
       },
     ]
   }
 
-  it("answers the requested status, not a 500, on every gated endpoint", async () => {
+  it("preserves native status and conceals denied standard agents", async () => {
     const appRoot = await fixtureApp()
     const handler = await createRuntimeFetchHandler({
       appRoot,
@@ -184,7 +184,13 @@ describe("middleware reject with no body", () => {
     let index = 0
     for (const { label, request } of gatedRequests("th-no-body")) {
       const response = await handler.fetch(request)
-      expect(`${label}:${response.status}`).toBe(`${label}:401`)
+      if (label !== "AG-UI") {
+        expect(response.status).toBe(404)
+        expect(await response.json()).toMatchObject({ code: "not_found" })
+        index++
+        continue
+      }
+      expect(response.status).toBe(401)
       // Empty payload under the JSON content-type, matching `reject(401, body)`
       // minus the body — never an "Unexpected runtime server failure" page.
       expect(await response.text()).toBe("")
@@ -194,7 +200,7 @@ describe("middleware reject with no body", () => {
     expect(index).toBe(3)
   })
 
-  it("still carries a body when the middleware supplies one", async () => {
+  it("sends a custom body only on native responses", async () => {
     const appRoot = await fixtureApp()
     const handler = await createRuntimeFetchHandler({
       appRoot,
@@ -204,7 +210,12 @@ describe("middleware reject with no body", () => {
 
     for (const { label, request } of gatedRequests("th-with-body")) {
       const response = await handler.fetch(request)
-      expect(`${label}:${response.status}`).toBe(`${label}:403`)
+      if (label !== "AG-UI") {
+        expect(response.status).toBe(404)
+        expect(await response.json()).toEqual({ code: "not_found", message: "Resource not found" })
+        continue
+      }
+      expect(response.status).toBe(403)
       expect(await response.json()).toEqual({ error: "nope" })
     }
   })

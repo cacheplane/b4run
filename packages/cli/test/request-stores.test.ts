@@ -2,7 +2,7 @@ import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
 import { agUiContentType } from "@b4run/ag-ui/sse"
-import type { ThreadsStore } from "@b4run/sqlite-storage"
+import { sqliteRuntimeStorage, type ThreadsStore } from "@b4run/sqlite-storage"
 import { MemorySaver } from "@langchain/langgraph"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { createRuntimeFetchHandler, isStreamingBody } from "../src/lib/dev/runtime-fetch-core.js"
@@ -238,12 +238,28 @@ describe("per-request stores", () => {
       config: {},
       modules,
       // Deliberately incomplete: a checkpointer but no threadsStore.
-      requestStores: async () => ({ checkpointer: new MemorySaver() }),
+      requestStores: async () => ({
+        checkpointer: new MemorySaver(),
+        memoryStore: fakeMemoryStore(),
+        permissionsStore: fakePermissionsStore(),
+      }),
     })
     cleanup.push(() => handler.close())
 
     const response = await handler.fetch(
-      new Request("http://localhost/threads", { method: "POST" }),
+      new Request("http://localhost/agui/%2Fchat%23agent", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          context: [],
+          forwardedProps: {},
+          messages: [],
+          state: {},
+          tools: [],
+          runId: "test",
+          threadId: "test",
+        }),
+      }),
     )
     expect(response.status).toBe(500)
     const body = (await response.json()) as {
@@ -257,7 +273,21 @@ describe("per-request stores", () => {
 
     // Logged once per store, not once per request — a busy edge host must not
     // be flooded with the same line.
-    const second = await handler.fetch(new Request("http://localhost/threads", { method: "POST" }))
+    const second = await handler.fetch(
+      new Request("http://localhost/agui/%2Fchat%23agent", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          context: [],
+          forwardedProps: {},
+          messages: [],
+          state: {},
+          tools: [],
+          runId: "test",
+          threadId: "test",
+        }),
+      }),
+    )
     expect(second.status).toBe(500)
     expect(errors.filter((line) => line.includes("threadsStore"))).toHaveLength(1)
   }, 120_000)
@@ -461,6 +491,7 @@ async function setupBlockingApp() {
     appRoot,
     drainDeadlineMs: 250,
     requestStores: probe.requestStores,
+    runtimeStorage: sqliteRuntimeStorage(appRoot),
   })
   cleanup.push(() => handler.close())
 
@@ -480,8 +511,8 @@ describe("per-request stores outlive the response when the run does", () => {
     // Its stores and run ownership must remain live through that boundary.
     const { disposals, handler, releaseFile, releaseRoute, startedFile, useAfterDispose } =
       await setupBlockingApp()
-    const threadId = "t-stopped-wait"
-    const waitPath = `/threads/${threadId}/runs/wait`
+    const threadId = crypto.randomUUID()
+    const waitPath = "/runs/wait"
     cleanup.push(releaseRoute)
     let responseSettled = false
 
@@ -489,7 +520,9 @@ describe("per-request stores outlive the response when the run does", () => {
       new Request(`http://localhost${waitPath}`, {
         body: JSON.stringify({
           input: { releaseFile, startedFile },
-          route: "/blocking#graph",
+          agent_id: "/blocking#graph",
+          thread_id: threadId,
+          if_not_exists: "create",
         }),
         headers: { "content-type": "application/json" },
         method: "POST",
@@ -500,18 +533,25 @@ describe("per-request stores outlive the response when the run does", () => {
     })
     await waitForFile(startedFile, { what: "started probe" })
 
+    const thread = await handler.fetch(new Request(`http://localhost/threads/${threadId}`))
+    const {
+      metadata: {
+        b4: { run },
+      },
+    } = (await thread.json()) as { metadata: { b4: { run: { runId: string } } } }
+    const cancelPath = `/runs/${run.runId}/cancel`
     const cancelResponse = await handler.fetch(
-      new Request(`http://localhost/threads/${threadId}/cancel`, { method: "POST" }),
+      new Request(`http://localhost${cancelPath}`, { method: "POST" }),
     )
-    expect(cancelResponse.status).toBe(200)
+    expect(cancelResponse.status).toBe(204)
 
     expect(responseSettled).toBe(false)
     expect(disposals).not.toContain(waitPath)
     // The cancel request, which started no run, disposed normally.
-    expect(disposals).toContain(`/threads/${threadId}/cancel`)
+    expect(disposals).toContain(cancelPath)
     const conflict = await handler.fetch(
-      new Request(`http://localhost/threads/${threadId}/runs/stream`, {
-        body: JSON.stringify({ route: "/blocking#graph", input: {} }),
+      new Request("http://localhost/runs/stream", {
+        body: JSON.stringify({ thread_id: threadId, agent_id: "/blocking#graph", input: {} }),
         headers: { "content-type": "application/json" },
         method: "POST",
       }),
@@ -521,9 +561,9 @@ describe("per-request stores outlive the response when the run does", () => {
 
     await releaseRoute()
     const waitResponse = await waitPromise
-    expect(waitResponse.status).toBe(409)
+    expect(waitResponse.status).toBe(200)
     expect(await waitResponse.json()).toMatchObject({
-      error: { details: { code: "run_cancelled" } },
+      run: { run_id: run.runId, status: "interrupted" },
     })
     await waitUntil(() => disposals.includes(waitPath), "the stopped run's stores to dispose")
 

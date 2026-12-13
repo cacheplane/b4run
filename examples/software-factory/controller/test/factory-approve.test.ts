@@ -116,7 +116,10 @@ async function awaiting(
   return row as WorkOrderRow & { bundleDigest: string; candidateDigest: string }
 }
 
-const resumes = () => fake.requests.filter((r) => r.path.endsWith("/resume"))
+const resumes = () =>
+  fake.requests.filter(
+    (r) => r.path === "/runs/stream" && !!(r.body as { metadata?: unknown })?.metadata,
+  )
 
 describe("approve", () => {
   it("exports exactly the approved bytes, named by the bundle digest", async () => {
@@ -654,7 +657,7 @@ describe("deny", () => {
     await factory.waitFor(id, (r) => r.state === "blocked")
     expect((await factory.deny(id)).state).toBe("denied")
     expect(resumes()).toHaveLength(1)
-    expect(resumes()[0]?.body).toMatchObject({ resume: [{ payload: "deny" }] })
+    expect(resumes()[0]?.body).toMatchObject({ input: { decision: "deny" } })
   })
 
   it("refuses deny on a blocked work order with nothing pending", async () => {

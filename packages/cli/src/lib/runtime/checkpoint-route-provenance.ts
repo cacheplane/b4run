@@ -73,3 +73,25 @@ export function routeCheckpointer(
   routes.set(routeKey, wrapped)
   return wrapped
 }
+
+/** An application can supply a precompiled StateGraph with its own saver.
+ * Bind ownership to its original storage for this invocation. LangGraph's
+ * per-call checkpointer takes precedence over the compiled default, including
+ * when the application loaded its own copy of LangGraph. */
+export function routeNativeAgent(entry: unknown, routeKey: string): unknown {
+  const graph = entry as {
+    lg_is_pregel?: boolean
+    checkpointer?: boolean | BaseCheckpointSaver
+    withConfig?(config: unknown): unknown
+  }
+  if (
+    graph?.lg_is_pregel !== true ||
+    typeof graph.withConfig !== "function" ||
+    !graph.checkpointer ||
+    typeof graph.checkpointer !== "object"
+  )
+    return entry
+  return graph.withConfig({
+    configurable: { __pregel_checkpointer: routeCheckpointer(graph.checkpointer, routeKey) },
+  })
+}

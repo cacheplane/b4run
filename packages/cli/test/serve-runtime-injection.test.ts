@@ -1,7 +1,7 @@
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
-import type { Thread, ThreadsStore } from "@b4run/sqlite-storage"
+import { sqliteRuntimeStorage, type Thread, type ThreadsStore } from "@b4run/sqlite-storage"
 import { afterEach, describe, expect, it, vi } from "vitest"
 
 import { serveRuntime } from "../src/lib/dev/serve-runtime.js"
@@ -86,18 +86,53 @@ describe("serveRuntime — injected-store pass-through", () => {
     })
     cleanup.push(() => server.close())
 
-    const response = await fetch(`${server.url}/threads/th-serve-injected/runs/wait`, {
-      body: JSON.stringify({ input: {}, route: "/probe#workflow" }),
-      headers: { "content-type": "application/json" },
+    const response = await fetch(`${server.url}/agui/${encodeURIComponent("/probe#workflow")}`, {
+      body: JSON.stringify({
+        context: [],
+        forwardedProps: {},
+        messages: [],
+        state: {},
+        tools: [],
+        runId: "first",
+        threadId: "th-serve-injected",
+      }),
+      headers: { "content-type": "application/json", accept: "text/event-stream" },
       method: "POST",
     })
     expect(response.status).toBe(200)
-    expect(await response.json()).toEqual({ ok: true })
+    expect(await response.text()).toContain("RUN_FINISHED")
 
     // The injected instances made it through the pass-through spread: the
-    // thread the AP handler created lives in the in-memory store, and the
+    // thread the AG-UI handler created lives in the in-memory store, and the
     // injected middleware ran on the request.
     expect(threads.has("th-serve-injected")).toBe(true)
     expect(middleware).toHaveBeenCalled()
   }, 30_000)
 })
+
+it("uses the supplied coordinated backend across server restarts at different app roots", async () => {
+  const backend = await fixtureApp()
+  const open = async () =>
+    serveRuntime({
+      appRoot: await fixtureApp(),
+      runtimeStorage: sqliteRuntimeStorage(backend),
+      port: 0,
+      installSignalHandlers: false,
+    })
+  const first = await open()
+  cleanup.push(() => first.close())
+  const created = await fetch(`${first.url}/threads`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: "{}",
+  })
+  expect(created.status).toBe(200)
+  const { thread_id } = (await created.json()) as { thread_id: string }
+  await first.close()
+  const second = await open()
+  cleanup.push(() => second.close())
+  expect(await (await fetch(`${second.url}/threads/${thread_id}`)).json()).toMatchObject({
+    thread_id,
+    status: "idle",
+  })
+}, 20000)

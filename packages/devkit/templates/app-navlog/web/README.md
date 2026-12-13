@@ -224,7 +224,7 @@ Anything else — an unlisted path, or a listed path with the wrong method — i
 rejected with **403** and never forwarded. Running, resuming, and cancelling a
 thread are deliberately absent: those go through CopilotKit's own runtime route.
 Thread history is absent too: the runtime route's runner (`createB4AgentRunner`) replays
-`GET /threads/:id/events` from B4.run's storage server to server when the chat
+the `values.agui` snapshot from `GET /threads/:uuid` from B4.run's storage server to server when the chat
 connects.
 
 The allowlist bounds **which** routes are reachable, not **who** may reach them.

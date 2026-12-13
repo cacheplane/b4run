@@ -6,7 +6,7 @@ import { __clearB4ConfigCacheForTests } from "@b4run/core"
 import { discoverRoutes } from "@b4run/core/node"
 import { __resetMaterializedAgentsForTests } from "@b4run/langchain"
 import { matchPermission, type PermissionsStore } from "@b4run/permissions"
-import { createThreadsStore, sqliteCheckpointer } from "@b4run/sqlite-storage"
+import { createThreadsStore, sqliteCheckpointer, sqliteRuntimeStorage } from "@b4run/sqlite-storage"
 import { afterEach, beforeEach, describe, expect, it } from "vitest"
 
 import { type AimockFixture, createAimock } from "../../testing/dist/index.js"
@@ -149,15 +149,20 @@ function interactivePermissionsStore(): PermissionsStore {
 
 /** Fresh sqlite-backed stores per request, over one shared pair of database
  * files — the deployed-worker shape, as `static-edge-equivalence.test.ts` uses. */
-async function requestStoresFor(): Promise<(request: Request) => RequestStores> {
+async function requestStoresFor() {
   const dbDir = await realpath(await mkdtemp(join(tmpdir(), "b4-edge-marker-stores-")))
   cleanup.push(() => rm(dbDir, { force: true, maxRetries: 5, recursive: true, retryDelay: 100 }))
-  return () => ({
-    checkpointer: sqliteCheckpointer({ path: join(dbDir, "checkpoints.sqlite") }),
-    dispose: async () => {},
-    permissionsStore: interactivePermissionsStore(),
+  return {
+    runtimeStorage: sqliteRuntimeStorage(dbDir),
     threadsStore: createThreadsStore({ path: join(dbDir, "threads.sqlite") }),
-  })
+    permissionsStore: interactivePermissionsStore(),
+    requestStores: (): RequestStores => ({
+      checkpointer: sqliteCheckpointer({ path: join(dbDir, "checkpoints.sqlite") }),
+      dispose: async () => {},
+      permissionsStore: interactivePermissionsStore(),
+      threadsStore: createThreadsStore({ path: join(dbDir, "threads.sqlite") }),
+    }),
+  }
 }
 
 interface Observed {
@@ -189,34 +194,30 @@ async function drive(handler: Handler, aimock: PromptSource): Promise<Observed> 
       }),
     )
   const created = (await (await post("/threads", {})).json()) as { thread_id: string }
-  const turn = await post(`/threads/${encodeURIComponent(created.thread_id)}/runs/wait`, {
+  const turn = await post("/runs/wait", {
+    thread_id: created.thread_id,
     input: { messages: [{ content: "use the skill", role: "user" }] },
-    route: "/chat#agent",
+    agent_id: "/chat#agent",
   })
   expect(turn.status).toBe(200)
-  // Messages come back in LangChain's serialized form: the tool result is a
-  // `ToolMessage` whose name and content sit under `kwargs`.
   const turnBody = (await turn.json()) as {
-    messages?: { id?: unknown; kwargs?: { name?: string; content?: unknown } }[]
-    todos?: unknown
+    messages?: { role: string; name?: string; content?: unknown }[]
+    values?: { todos?: unknown }
   }
-  const toolMessage = turnBody.messages?.find(
-    (m) => Array.isArray(m.id) && m.id.includes("ToolMessage") && m.kwargs?.name === "readSkill",
-  )
-
+  const toolMessage = turnBody.messages?.find((m) => m.role === "tool" && m.name === "readSkill")
   // The seeded todos surface in two places: on the run response and on the
   // checkpointed state a client would read back. Both are observed, so a
   // divergence between them fails rather than being papered over.
   const stateResponse = await handler.fetch(
-    new Request(`http://localhost/threads/${encodeURIComponent(created.thread_id)}/state`),
+    new Request(`http://localhost/threads/${encodeURIComponent(created.thread_id)}`),
   )
   expect(stateResponse.status).toBe(200)
   const state = (await stateResponse.json()) as { values?: Record<string, unknown> }
 
   return {
-    readSkillResult: String(toolMessage?.kwargs?.content ?? ""),
+    readSkillResult: String(toolMessage?.content ?? ""),
     systemPrompt: aimock.systemPromptAt(before),
-    todosFromBody: turnBody.todos,
+    todosFromBody: turnBody.values?.todos,
     todosFromState: state.values?.todos,
   }
 }
@@ -279,7 +280,7 @@ describe("bundled marker files — node vs edge", () => {
       appRoot: namespace,
       config: {},
       modules: edgeModules,
-      requestStores: await requestStoresFor(),
+      ...(await requestStoresFor()),
     })
     let edgeRun: Observed
     try {
@@ -327,7 +328,7 @@ describe("bundled marker files — node vs edge", () => {
       appRoot: edgeAppNamespace(appRoot),
       config: {},
       modules: edgeModules,
-      requestStores: await requestStoresFor(),
+      ...(await requestStoresFor()),
     })
     try {
       // Two separate threads, same handler — the second must not be degraded.

@@ -1890,7 +1890,9 @@ if TID=$(printf '%s' "$THREAD_JSON" | jq -r '.thread_id // empty'); then :; else
   fail "could not parse POST /threads response"
 fi
 [ -n "$TID" ] || fail "no thread_id in POST /threads response: $THREAD_JSON"
-RESOURCE_ID=$(node --input-type=module -e 'import { createHash } from "node:crypto"; process.stdout.write(createHash("sha256").update(JSON.stringify(["b4-sandbox-scope-v1", "sandbox-smoke", process.argv[1]])).digest("hex").slice(0, 40))' "$TID")
+GENERATION=$(printf '%s' "$THREAD_JSON" | jq -r '.metadata.b4.generation // empty')
+[ -n "$GENERATION" ] || fail "missing thread generation"
+RESOURCE_ID=$(node --input-type=module -e 'import { createHash } from "node:crypto"; process.stdout.write(createHash("sha256").update(JSON.stringify(["b4-sandbox-scope-v1", "sandbox-smoke", process.argv[1]])).digest("hex").slice(0, 40))' "protocol-$GENERATION")
 SBX_NAME="${SBX_PREFIX}${RESOURCE_ID}"
 SBX_VOLUME_NAME="${SBX_VOL_PREFIX}${RESOURCE_ID}"
 echo "==> thread_id=$TID (sandbox=${SBX_NAME}, volume=${SBX_VOLUME_NAME})"
@@ -1906,12 +1908,12 @@ RUN_STARTED=1
 SBX_ADOPTION_STATE="pending"
 if run_bounded_capture_for "$SMOKE_RUN_TIMEOUT_SECONDS" \
     curl -fsS --max-time "$SMOKE_RUN_CURL_MAX_TIME_SECONDS" \
-    -X POST "${BASE}/threads/${TID}/runs/wait" \
+    -X POST "${BASE}/runs/wait" \
     -H 'content-type: application/json' \
-    -d "{\"route\":\"${ROUTE}\",\"input\":{\"messages\":[{\"role\":\"user\",\"content\":\"identify the sandbox\"}]}}"; then
+    -d "{\"thread_id\":\"${TID}\",\"agent_id\":\"${ROUTE}\",\"input\":{\"messages\":[{\"role\":\"user\",\"content\":\"identify the sandbox\"}]}}"; then
   RUN_JSON=$RUN_BOUNDED_OUTPUT
 else
-  fail "POST /threads/${TID}/runs/wait request failed"
+  fail "POST /runs/wait request failed"
 fi
 
 adopt_sandbox_claims || fail "sandbox ownership could not be adopted after runs/wait"
@@ -1922,11 +1924,11 @@ if CONTENT=$(extract_tool_content "$RUN_JSON"); then :; else
   fail "could not parse runBash tool-result content"
 fi
 if [ -z "$CONTENT" ] || [ "$CONTENT" = "null" ]; then
-  echo "==> runs/wait carried no runBash tool message; falling back to GET /state" >&2
-  if run_bounded_capture curl -fsS "${BASE}/threads/${TID}/state"; then
+  echo "==> runs/wait carried no runBash tool message; falling back to GET Thread" >&2
+  if run_bounded_capture curl -fsS "${BASE}/threads/${TID}"; then
     STATE_JSON=$RUN_BOUNDED_OUTPUT
   else
-    fail "GET /threads/${TID}/state failed"
+    fail "GET /threads/${TID} failed"
   fi
   if CONTENT=$(extract_tool_content "$STATE_JSON"); then :; else
     fail "could not parse runBash tool-result content from state"

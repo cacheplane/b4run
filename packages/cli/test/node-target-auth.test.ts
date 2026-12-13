@@ -163,8 +163,8 @@ async function startBuiltServer(
 }
 
 async function runWait(origin: string, authorization?: string): Promise<Response> {
-  return await fetch(`${origin}/threads/t-1/runs/wait`, {
-    body: JSON.stringify({ input: {}, route: "/hello#graph" }),
+  return await fetch(`${origin}/runs/wait`, {
+    body: JSON.stringify({ input: {}, agent_id: "/hello#graph" }),
     headers: {
       "content-type": "application/json",
       ...(authorization ? { authorization } : {}),

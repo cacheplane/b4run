@@ -7,7 +7,7 @@
  * required. That is a posture, not a limitation: the browser never learns
  * B4.run's address, and the server needs no cross-origin configuration. An OPEN proxy in a template
  * every B4.run developer copies is a liability — this app would happily forward
- * `POST /threads/:id/resume` or the whole agent surface — so the allowlist is
+ * `POST /threads/:uuid/commands` or the whole agent surface — so the allowlist is
  * the point of the route, not an optimization over it.
  *
  * The decision lives here, as a pure function, rather than inside the route
@@ -29,7 +29,7 @@ const ALLOWED: readonly AllowedRoute[] = [
   { method: "POST", shape: ["memory", "candidates", null, "approve"] },
   { method: "POST", shape: ["memory", "candidates", null, "reject"] },
   // Thread history is NOT proxied: the CopilotKit route's runner
-  // (`createB4AgentRunner`) reads /threads/:id/events server-to-server on
+  // (`createB4AgentRunner`) reads GET /threads/:uuid server-to-server on
   // `connect`.
 ]
 

@@ -2,9 +2,9 @@ import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 
-import { afterEach, beforeEach, describe, expect, test } from "vitest"
+import { afterEach, describe, expect, test } from "vitest"
 
-import { startRuntimeServer } from "../src/lib/dev/runtime-server.js"
+import { startRuntimeServer } from "../src/lib/dev/runtime-server.ts"
 
 const tempDirs: string[] = []
 const servers: Array<{ close: () => Promise<void> }> = []
@@ -16,16 +16,12 @@ interface ConcurrentResumeGate {
   readonly wait: Promise<void>
 }
 
-beforeEach(() => {
-  // No in-memory pending state to reset — resume is now state-based.
-})
-
 afterEach(async () => {
   await Promise.all(tempDirs.splice(0).map((dir) => rm(dir, { force: true, recursive: true })))
   await Promise.all(servers.splice(0).map((server) => server.close()))
 })
 
-describe("POST /threads/:thread_id/resume", () => {
+describe("native AG-UI approval resume", () => {
   const pendingOne = [
     [
       "33a12321-3ec2-56a7-b4d7-0337886c4386",
@@ -54,7 +50,6 @@ describe("POST /threads/:thread_id/resume", () => {
     const server = await startRuntimeServer({ appRoot })
     servers.push(server)
     const threadId = "thread-multi"
-    await seedRoute(server.url, threadId)
 
     const response = await postResume(server.url, threadId, {
       resume: [
@@ -65,9 +60,10 @@ describe("POST /threads/:thread_id/resume", () => {
     })
 
     expect(response.status).toBe(200)
+    expect(await response.text()).toContain("RUN_FINISHED")
   })
 
-  test("allows only one cross-transport resume to consume a pending snapshot", async () => {
+  test("allows only one native resume to consume a pending snapshot while its holder is running", async () => {
     const appRoot = await createConcurrentResumeFixtureApp(pendingOne)
     const server = await startRuntimeServer({ appRoot })
     servers.push(server)
@@ -208,7 +204,6 @@ describe("POST /threads/:thread_id/resume", () => {
     const server = await startRuntimeServer({ appRoot })
     servers.push(server)
     const threadId = `thread-inexact-${tempDirs.length}`
-    await seedRoute(server.url, threadId)
 
     const response = await postResume(server.url, threadId, {
       resume,
@@ -216,73 +211,6 @@ describe("POST /threads/:thread_id/resume", () => {
     })
 
     expect(response.status).toBe(409)
-  })
-
-  test.each([
-    ["missing resume", { route: "/noop#graph" }],
-    ["missing route", { resume: [resolvedOnce] }],
-    ["empty route", { resume: [resolvedOnce], route: "" }],
-    ["non-string route", { resume: [resolvedOnce], route: 42 }],
-    ["non-array resume", { resume: null, route: "/noop#graph" }],
-    ["non-object entry", { resume: ["perm-1"], route: "/noop#graph" }],
-    ["missing interruptId", { resume: [{ status: "cancelled" }], route: "/noop#graph" }],
-    [
-      "unsupported status",
-      { resume: [{ interruptId: "perm-1", status: "pending" }], route: "/noop#graph" },
-    ],
-    [
-      "resolved entry without a decision payload",
-      { resume: [{ interruptId: "perm-1", status: "resolved" }], route: "/noop#graph" },
-    ],
-    ["unknown top-level field", { resume: [resolvedOnce], route: "/noop#graph", unexpected: true }],
-    [
-      "legacy fields mixed into a canonical body",
-      {
-        resume: [resolvedOnce],
-        route: "/noop#graph",
-        interrupt_id: "perm-1",
-        decision: "once",
-      },
-    ],
-    [
-      "unknown resolved-entry field",
-      {
-        resume: [{ ...resolvedOnce, decision: "once" }],
-        route: "/noop#graph",
-      },
-    ],
-    [
-      "payload on a cancelled entry",
-      {
-        resume: [{ interruptId: "perm-1", status: "cancelled", payload: "deny" }],
-        route: "/noop#graph",
-      },
-    ],
-  ])("returns 400 for a malformed envelope: %s", async (_name, body) => {
-    const appRoot = await createCheckpointFixtureApp(pendingOne)
-    const server = await startRuntimeServer({ appRoot })
-    servers.push(server)
-    const threadId = `thread-malformed-body-${tempDirs.length}`
-    await seedRoute(server.url, threadId)
-
-    const response = await postResume(server.url, threadId, body)
-
-    expect(response.status).toBe(400)
-  })
-
-  test("rejects the removed scalar interrupt_id and decision body", async () => {
-    const appRoot = await createCheckpointFixtureApp(pendingOne)
-    const server = await startRuntimeServer({ appRoot })
-    servers.push(server)
-    const threadId = "thread-legacy"
-    await seedRoute(server.url, threadId)
-
-    const response = await postResume(server.url, threadId, {
-      interrupt_id: "perm-1",
-      decision: "once",
-    })
-
-    expect(response.status).toBe(400)
   })
 
   test.each([
@@ -327,8 +255,6 @@ describe("POST /threads/:thread_id/resume", () => {
     servers.push(server)
     const threadId = `thread-malformed-${tempDirs.length}`
 
-    await seedRoute(server.url, threadId)
-
     const response = await postResume(server.url, threadId, {
       resume: [{ interruptId: "perm-1", status: "cancelled" }],
       route: "/noop#graph",
@@ -343,50 +269,70 @@ describe("POST /threads/:thread_id/resume", () => {
     })
   })
 
-  test("returns 404 when no checkpoint exists for the thread", async () => {
-    const appRoot = await createFixtureApp({
-      "b4.config.ts": "export default {};\n",
-      "package.json": '{"type":"module"}\n',
-      "src/app/noop/index.ts": "export const graph = async () => ({ ok: true });\n",
-    })
+  test("isolates missing native checkpoint from a current protocol Thread", async () => {
+    const appRoot = await createCheckpointFixtureApp([])
     const server = await startRuntimeServer({ appRoot })
     servers.push(server)
-
-    // No prior run on this thread — no checkpoint.
-    const response = await postResume(server.url, "no-such-thread", {
-      resume: [{ interruptId: "perm-x", status: "cancelled" }],
-      route: "/noop#graph",
+    const threadId = crypto.randomUUID()
+    const response = await postAgUiResume(server.url, threadId, [resolvedOnce])
+    expect(response.status).toBe(409)
+    expect(await response.json()).toMatchObject({ error: { details: { code: "stale_interrupt" } } })
+    const missing = await sendAnswers(server.url, threadId, {
+      namespace: [],
+      interruptId: "perm-1",
+      response: { decision: "deny" },
     })
-
-    expect(response.status).toBe(404)
-    const body = (await response.json()) as { error?: { message?: string } }
-    expect(body.error?.message).toMatch(/thread not found/i)
+    expect(missing).toMatchObject({ type: "error", id: 4, error: "no_such_interrupt" })
   })
 })
 
-async function seedRoute(serverUrl: string, threadId: string): Promise<void> {
-  const flags = globalThis as { __b4ResumeSeeding?: boolean }
-  flags.__b4ResumeSeeding = true
-  try {
-    const response = await fetch(new URL(`/threads/${threadId}/runs/wait`, serverUrl), {
-      body: JSON.stringify({ input: {}, route: "/noop#graph" }),
-      headers: { "content-type": "application/json" },
-      method: "POST",
-    })
-    expect(response.status).toBe(200)
-  } finally {
-    flags.__b4ResumeSeeding = false
-  }
-}
-
-async function postResume(serverUrl: string, threadId: string, body: unknown): Promise<Response> {
-  return fetch(new URL(`/threads/${threadId}/resume`, serverUrl), {
-    body: JSON.stringify(body),
-    headers: { "content-type": "application/json" },
+async function sendAnswers(url: string, threadId: string, params: unknown) {
+  const response = await fetch(new URL(`/threads/${threadId}/commands`, url), {
     method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ method: "input.respond", id: 4, params }),
   })
+  expect(response.status).toBe(200)
+  return response.json()
 }
 
+test("rejects malformed input.respond envelopes before looking up any checkpoint", async () => {
+  const server = await startRuntimeServer({ appRoot: await createCheckpointFixtureApp([]) })
+  servers.push(server)
+  const one = { namespace: [], interruptId: "perm-1", response: { decision: "once" } }
+  const threadId = crypto.randomUUID()
+  for (const invalid of [
+    {},
+    { interrupt_id: "perm-1", decision: "once" },
+    { resume: [one], route: "/noop#graph" },
+    { responses: null },
+    { responses: [] },
+    { responses: ["perm-1"] },
+    { namespace: [], response: one.response },
+    { ...one, namespace: "child" },
+    { interruptId: one.interruptId, response: one.response },
+    { namespace: [], interruptId: one.interruptId },
+    { ...one, status: "cancelled" },
+    { ...one, grant: "outside-response" },
+    { ...one, responses: [one] },
+    { responses: [{ ...one, metadata: {} }] },
+    { responses: [{ ...one, unexpected: true }] },
+    { responses: [one], checkpointId: crypto.randomUUID() },
+  ]) {
+    expect(await sendAnswers(server.url, threadId, invalid)).toMatchObject({
+      type: "error",
+      id: 4,
+      error: "invalid_argument",
+    })
+  }
+})
+async function postResume(
+  serverUrl: string,
+  threadId: string,
+  body: { route: string; resume: readonly unknown[] },
+) {
+  return postAgUiResume(serverUrl, threadId, body.resume)
+}
 async function postAgUiResume(
   serverUrl: string,
   threadId: string,
@@ -399,7 +345,7 @@ async function postAgUiResume(
       forwardedProps: {},
       messages: [],
       resume,
-      runId: "concurrent-resume-run",
+      runId: crypto.randomUUID(),
       state: {},
       threadId,
       tools: [],
@@ -431,10 +377,10 @@ async function createCheckpointFixtureApp(pendingWrites: readonly unknown[]) {
       export default {
         checkpointer: {
           getTuple: async () => {
-            // Reads while seedRoute runs are not the resume endpoint's: the
-            // run endpoints read pending state for a parked client call.
-            if (!globalThis.__b4ResumeSeeding) reads += 1;
-            if (reads > 1) throw new Error("resume endpoint read checkpoint more than once");
+            reads += 1;
+            // One decision under the resume claim, then a client park
+            // race check under the native run slot before execution.
+            if (reads > 2) throw new Error("unexpected additional checkpoint read");
             return { pendingWrites: ${JSON.stringify(pendingWrites)} };
           },
         },
@@ -481,7 +427,7 @@ test("resume middleware can reject a decision using the parsed body", async () =
   const server = await startRuntimeServer({
     appRoot,
     middleware: (request) => {
-      if (!request.url.endsWith("/resume")) return { action: "continue" }
+      if (!request.url.startsWith("/agui/")) return { action: "continue" }
       receivedBody = request.body
       return { action: "reject", status: 403, body: { error: "Decision not allowed" } }
     },
@@ -492,12 +438,10 @@ test("resume middleware can reject a decision using the parsed body", async () =
     resume: [{ interruptId: "perm-1", status: "resolved", payload: "always" }],
   }
 
-  await seedRoute(server.url, "body-resume")
-
   const response = await postResume(server.url, "body-resume", body)
 
   expect(response.status).toBe(403)
-  expect(receivedBody).toEqual(body)
+  expect(receivedBody).toMatchObject({ threadId: "body-resume", resume: body.resume })
 })
 
 for (const endpoint of ["stream", "wait"]) {
@@ -516,23 +460,25 @@ for (const endpoint of ["stream", "wait"]) {
       },
     })
     servers.push(server)
-    const body = { route: "/noop#graph", input: { selectedId: "record-1" } }
+    const body = {
+      agent_id: "/noop#graph",
+      thread_id: crypto.randomUUID(),
+      if_not_exists: "create",
+      input: { selectedId: "record-1" },
+    }
 
-    const response = await fetch(
-      new URL(`/threads/body-${endpoint}/runs/${endpoint}`, server.url),
-      {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify(body),
-      },
-    )
+    const response = await fetch(new URL(`/runs/${endpoint}`, server.url), {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(body),
+    })
 
-    expect(response.status).toBe(403)
+    expect(response.status).toBe(404)
     expect(receivedBody).toEqual(body)
   })
 }
 
-test("GET pending interrupts omits the middleware body", async () => {
+test("GET Thread recovery omits the middleware body", async () => {
   const appRoot = await createCheckpointFixtureApp([])
   let hasBody: boolean | undefined
   const server = await startRuntimeServer({
@@ -543,9 +489,20 @@ test("GET pending interrupts omits the middleware body", async () => {
     },
   })
   servers.push(server)
-  await seedRoute(server.url, "get-body")
+  const thread_id = crypto.randomUUID()
+  const started = await fetch(new URL("/runs/wait", server.url), {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({
+      agent_id: "/noop#graph",
+      thread_id,
+      if_not_exists: "create",
+      input: {},
+    }),
+  })
+  expect(started.status).toBe(200)
 
-  const response = await fetch(new URL("/threads/get-body/pending_interrupts", server.url))
+  const response = await fetch(new URL(`/threads/${thread_id}`, server.url))
 
   expect(response.status).toBe(200)
   expect(hasBody).toBe(false)
@@ -567,10 +524,15 @@ test("AP middleware cannot mutate nested execution input through the body snapsh
   })
   servers.push(server)
 
-  const response = await fetch(new URL("/threads/body-alias/runs/wait", server.url), {
+  const response = await fetch(new URL("/runs/wait", server.url), {
     method: "POST",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify({ route: "/echo#workflow", input: { nested: { value: "original" } } }),
+    body: JSON.stringify({
+      agent_id: "/echo#workflow",
+      thread_id: crypto.randomUUID(),
+      if_not_exists: "create",
+      input: { nested: { value: "original" } },
+    }),
   })
   const result = await response.text()
 

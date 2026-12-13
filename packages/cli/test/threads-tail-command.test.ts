@@ -141,8 +141,8 @@ async function postRunStream(
   input: unknown = {},
   extraHeaders: Record<string, string> = {},
 ): Promise<Response> {
-  return await fetch(`${baseUrl}/threads/${threadId}/runs/stream`, {
-    body: JSON.stringify({ input, route }),
+  return await fetch(`${baseUrl}/runs/stream`, {
+    body: JSON.stringify({ input, thread_id: threadId, agent_id: route, if_not_exists: "create" }),
     headers: { "content-type": "application/json", ...extraHeaders },
     method: "POST",
   })
@@ -167,7 +167,7 @@ describe("b4 threads tail — integration against a real bound server", () => {
   it("renders the committed transcript for a thread with no live turn (durable path) and resolves", async () => {
     const appRoot = await fixtureApp()
     const server = await createServer(appRoot)
-    const threadId = "t-durable"
+    const threadId = crypto.randomUUID()
 
     await drain(await postRunStream(server.url, threadId, "/echo#graph"))
 
@@ -179,7 +179,7 @@ describe("b4 threads tail — integration against a real bound server", () => {
     expect(output.some((line) => line.includes("live: false"))).toBe(true)
   })
 
-  it("tails a live turn: snapshot shows live:true, then a live tool_result and terminal done follow release", async () => {
+  it("tails a live turn: snapshot shows live:true, then a live tool_result and settled outcome follow release", async () => {
     const appRoot = await fixtureApp({
       "src/app/chat/index.ts": CHAT_ROUTE,
       "src/app/chat/tools/slowPing.ts": SLOW_PING_TOOL,
@@ -196,11 +196,13 @@ describe("b4 threads tail — integration against a real bound server", () => {
         .build(),
     )
     const server = await createServer(appRoot)
-    const threadId = "t-live"
+    const threadId = crypto.randomUUID()
 
     // Warm-up turn to completion: creates the thread row AND establishes
     // the checkpoint that becomes the blocking turn's anchor.
-    await drain(await postChatRun(server.url, threadId, "hi"))
+    expect(await (await postChatRun(server.url, threadId, "hi")).text()).toContain(
+      '"status":"success"',
+    )
 
     const runPromise = postChatRun(server.url, threadId, "run it")
     await waitForFile(startedFile)
@@ -219,10 +221,8 @@ describe("b4 threads tail — integration against a real bound server", () => {
 
     await tailPromise
     const finalOutput = lines()
-    expect(
-      finalOutput.some((line) => line.includes("[tool_result]") && line.includes("slowPing")),
-    ).toBe(true)
-    expect(finalOutput.some((line) => line.includes("[done]"))).toBe(true)
+    expect(finalOutput).toContainEqual(expect.stringMatching(/\[tool_result\] slowPing .*pong/))
+    expect(finalOutput.some((line) => line.includes("[outcome] success"))).toBe(true)
 
     await drain(await runPromise)
   }, 60_000)
@@ -232,34 +232,7 @@ describe("b4 threads tail — integration against a real bound server", () => {
     const server = await createServer(appRoot)
     const { io } = collectIo()
 
-    let caught: unknown
-    try {
-      await runThreadsCommand("tail", ["nope"], { url: server.url }, io)
-    } catch (error) {
-      caught = error
-    }
-
-    expect(caught).toBeInstanceOf(CliError)
-    expect((caught as CliError).exitCode).toBe(2)
-    expect((caught as CliError).message).toContain("nope")
-  })
-
-  it("explains that a thread which has never run cannot be tailed (409)", async () => {
-    const appRoot = await fixtureApp()
-    const server = await createServer(appRoot)
-    const { io } = collectIo()
-
-    // A bare row with no route identity: created, never run. The server answers
-    // 409 `thread_route_unknown`, whose code lives at `error.details.code` —
-    // reading it off the top level silently misses it and degrades this to the
-    // generic transport error.
-    const created = await fetch(new URL("/threads", server.url), {
-      body: JSON.stringify({}),
-      headers: { "content-type": "application/json" },
-      method: "POST",
-    })
-    const { thread_id: threadId } = (await created.json()) as { thread_id: string }
-
+    const threadId = crypto.randomUUID()
     let caught: unknown
     try {
       await runThreadsCommand("tail", [threadId], { url: server.url }, io)
@@ -269,18 +242,26 @@ describe("b4 threads tail — integration against a real bound server", () => {
 
     expect(caught).toBeInstanceOf(CliError)
     expect((caught as CliError).exitCode).toBe(2)
-    // The FRIENDLY message, not the generic fallback: this phrase exists only
-    // in the client's own 409 branch, so it fails if the code lookup misses.
-    expect((caught as CliError).message).toContain(
-      "Cannot safely identify the route or checkpoint history",
-    )
-    expect((caught as CliError).message).not.toContain('{"error"')
+    expect((caught as CliError).message).toContain(threadId)
+  })
+
+  it("renders a never-run Thread at H=0 without submitting a Run", async () => {
+    const server = await createServer(await fixtureApp())
+    const { io, lines } = collectIo()
+    const created = await fetch(new URL("/threads", server.url), {
+      body: "{}",
+      headers: { "content-type": "application/json" },
+      method: "POST",
+    })
+    const { thread_id } = (await created.json()) as { thread_id: string }
+    await runThreadsCommand("tail", [thread_id], { url: server.url }, io)
+    expect(lines()).toContain("-- status: idle live: false through: 0 --")
   })
 
   it("is gated by middleware: fails without --header, succeeds with it", async () => {
     const appRoot = await fixtureApp({ "src/middleware.ts": ECHO_MIDDLEWARE })
     const server = await createServer(appRoot)
-    const threadId = "t-gated"
+    const threadId = crypto.randomUUID()
 
     // Seed the thread with an allowed run.
     const seeded = await postRunStream(server.url, threadId, "/echo#graph", {}, { "x-allow": "1" })

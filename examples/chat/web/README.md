@@ -39,7 +39,7 @@ browser
   `@b4run/ag-ui/copilotkit-runtime`, served through `createCopilotRuntimeHandler` from
   `@copilotkit/runtime/v2` with `basePath: "/api/copilotkit"` and shared `GET`/`POST`
   exports. The runner answers the sidebar's `connect` by replaying
-  `GET /threads/:id/events` from the B4.run server, so a reload restores the
+  the `values.agui` snapshot that `GET /threads/:uuid` returns from the B4.run server, so a reload restores the
   conversation, its activity and a parked approval. No LLM credentials live here; the
   B4.run server holds `OPENAI_API_KEY`.
 - `app/page.tsx` — `CopilotKit` (`runtimeUrl="/api/copilotkit"`,

@@ -1,3 +1,4 @@
+import { protocolMiddlewareBody } from "./http.js"
 /** Standard Agent resources over the runtime registry. This is a discovery
  * projection only: authorization never changes execution's registry. */
 
@@ -28,6 +29,7 @@ export type ResolvedAgentSchema = Pick<
 
 export interface AgentCatalogOptions extends Omit<AgUiCapabilitiesRequestOptions, "routeKey"> {
   /** Effective ceilings owned by the resolved host. There are no catalog defaults. */
+  readonly capabilities?: (route: RuntimeRegistryEntry) => B4Agent["capabilities"]
   readonly limits: AgentLimitsV1
   /** Already resolved adapter schema documents, keyed by exact canonical ID. */
   readonly routeSchemas?: ReadonlyMap<string, ResolvedAgentSchema>
@@ -65,6 +67,7 @@ async function authorizedProtocolAgents(
   // pagination. A denied default stays denied; it never becomes a fallback.
   for (const route of options.registry.entries.filter(isPublicRunnableRoute)) {
     const decision = await runMiddleware(options.middleware, {
+      ...protocolMiddlewareBody(options.request),
       assistantId: route.assistantId,
       headers: headersToRecord(options.request.headers),
       principal: requestPrincipal(options.request),
@@ -169,7 +172,7 @@ export async function createAgentCatalog(options: AgentCatalogOptions): Promise<
         name: route.routeId,
         ...(description !== undefined ? { description } : {}),
         capabilities: {
-          // The existing AG-UI binding is the one active transport in this host.
+          ...options.capabilities?.(route),
           // Its native declaration is kept whole, including unknown omissions.
           "run.b4.agui": {
             v: 1,

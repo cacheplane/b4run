@@ -32,7 +32,7 @@ export interface ThreadAccessCheckSpec {
   /**
    * Whether this request continues a parked turn — see
    * `ThreadAccessRequest.resuming`. Defaults to `false`, the value every
-   * endpoint but `POST /threads/:id/resume` and a resume-carrying
+   * endpoint but `input.respond` and a resume-carrying
    * `POST /agui/:routeId` reports.
    */
   readonly resuming?: boolean
@@ -51,12 +51,32 @@ const DEFAULT_OPERATION: Readonly<Record<ThreadAction, ThreadOperation>> = {
   create: "thread.create",
   delete: "thread.delete",
   read: "thread.get",
-  update: "thread.cancel",
+  update: "thread.patch",
 }
 
-function defaultMethod(action: ThreadAction): string {
+function defaultMethod(action: ThreadAction, operation: ThreadOperation): string {
+  if (operation === "workspace.source.put") return "PUT"
+  if (
+    [
+      "run.create",
+      "run.agui",
+      "run.cancel",
+      "run.rollback",
+      "run.search",
+      "run.receipt",
+      "thread.search",
+      "thread.stream",
+      "thread.workspace",
+      "thread.copy.source",
+      "thread.copy.destination",
+    ].includes(operation) ||
+    operation.startsWith("input.") ||
+    operation.startsWith("state.")
+  )
+    return "POST"
   if (action === "read") return "GET"
   if (action === "delete") return "DELETE"
+  if (action === "update") return "PATCH"
   return "POST"
 }
 
@@ -76,12 +96,12 @@ export function createThreadAccessHarness(options: {
       const operation = spec.operation ?? DEFAULT_OPERATION[spec.action]
       const request: ThreadAccessRequest = {
         action: spec.action,
-        method: spec.method ?? defaultMethod(spec.action),
+        method: spec.method ?? defaultMethod(spec.action, operation),
         operation,
         principal: spec.principal,
         requestedMetadata: spec.requestedMetadata,
         requestedWorkspace: spec.requestedWorkspace,
-        resuming: spec.resuming ?? false,
+        resuming: spec.resuming ?? operation === "input.respond",
         thread: spec.thread,
         threadId: spec.threadId,
         url: spec.url ?? (spec.threadId ? `/threads/${spec.threadId}` : "/threads"),

@@ -4,6 +4,7 @@ const publicRoles = new Set(["user", "assistant", "system", "tool"])
 const constructorRoles: Readonly<Record<string, B4Message["role"]>> = {
   HumanMessage: "user",
   AIMessage: "assistant",
+  AIMessageChunk: "assistant",
   SystemMessage: "system",
   ToolMessage: "tool",
 }
@@ -128,7 +129,9 @@ function unescapeNativeData(value: unknown): unknown {
     return value.__lc_escaped__
   }
   return Object.fromEntries(
-    Object.entries(value).map(([key, item]) => [key, unescapeNativeData(item)]),
+    Object.entries(value)
+      .filter(([, item]) => item !== undefined)
+      .map(([key, item]) => [key, unescapeNativeData(item)]),
   )
 }
 

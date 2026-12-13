@@ -90,6 +90,7 @@ export {
   stepLabel,
 } from "./labels.js"
 export { isSubagentMessage } from "./messages.js"
+export { nativeThreadUUID } from "./native-thread.js"
 export { blocksToParts } from "./parts.js"
 export {
   type InterruptDecision,

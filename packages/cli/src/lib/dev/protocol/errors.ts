@@ -16,6 +16,8 @@ const failures = {
   workspace_response_too_large: [422, "invalid_argument", "Workspace response too large"],
   invalid_request: [400, "invalid_argument", "Invalid request"],
   digest_mismatch: [400, "invalid_argument", "Source digest mismatch"],
+  workspace_source_not_held: [422, "invalid_argument", "Workspace source not held"],
+  workspace_invalid: [422, "invalid_argument", "Invalid workspace"],
   workspace_source_invalid: [422, "invalid_argument", "Invalid workspace source"],
   staged_quota_exceeded: [507, "unknown_error", "Staging quota exceeded"],
   workspace_uploader_invalid: [422, "invalid_argument", "Invalid workspace uploader"],
@@ -26,6 +28,7 @@ const failures = {
   permission_denied: [403, "permission_denied", "Permission denied"],
   not_found: [404, "no_such_run", "Resource not found"],
   thread_exists: [409, "invalid_argument", "Thread already exists"],
+  rollback_conflict: [409, "invalid_argument", "Run has dependent state"],
   thread_busy: [409, "invalid_argument", "Thread is busy"],
   stale_generation: [409, "invalid_argument", "Generation changed"],
   incomplete_responses: [422, "invalid_argument", "Incomplete or duplicate responses"],
@@ -58,6 +61,11 @@ export interface ProtocolErrorOptions {
   readonly executionLost?: true
   readonly resource?: "thread" | "run" | "checkpoint" | "input" | "namespace"
   readonly retryAfter?: number
+  readonly replay?: {
+    readonly generation: string
+    readonly oldestSeq: number
+    readonly latestSeq: number
+  }
   /** A trusted capability name, never a request value or protected target. */
   readonly feature?:
     | "rollback"
@@ -99,6 +107,15 @@ export class ProtocolError extends Error {
         : {}),
       ...(options.resource !== undefined ? { resource: options.resource } : {}),
       ...(options.retryAfter !== undefined ? { retryAfter: options.retryAfter } : {}),
+      ...(code === "resync_required" && options.replay
+        ? {
+            replay: {
+              generation: options.replay.generation,
+              oldestSeq: options.replay.oldestSeq,
+              latestSeq: options.replay.latestSeq,
+            },
+          }
+        : {}),
       ...(options.feature !== undefined && publicFeatures.has(options.feature)
         ? { feature: options.feature }
         : {}),
@@ -118,7 +135,7 @@ export function protocolRestError(error: unknown): B4ErrorResponse {
   return {
     code: failure.code,
     message: failures[failure.code][2],
-    ...(failure.options.feature || failure.options.executionLost
+    ...(failure.options.feature || failure.options.executionLost || failure.options.replay
       ? { metadata: { b4: diagnostic(failure) } }
       : {}),
   }
@@ -127,6 +144,7 @@ function diagnostic(failure: ProtocolError) {
   return {
     v: 1 as const,
     code: failure.code,
+    ...failure.options.replay,
     ...(failure.options.feature ? { feature: failure.options.feature } : {}),
     ...(failure.options.executionLost
       ? { reason: "execution_lost" as const, effectsUncertain: true as const }

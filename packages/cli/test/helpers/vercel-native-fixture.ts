@@ -17,6 +17,7 @@ import { StringDecoder } from "node:string_decoder"
 import { fileURLToPath } from "node:url"
 import { MIMEType, stripVTControlCharacters } from "node:util"
 
+import { nativeThreadUUID } from "@b4run/ag-ui/view"
 import { RECOMMENDED_VERCEL_CONFIG } from "../../src/lib/build/targets/vercel-config.js"
 import { validateVercelOutput } from "../../src/lib/build/targets/vercel-output.js"
 
@@ -130,17 +131,22 @@ export function createNativeReleaseAuthorization(): NativeReleaseAuthorization {
 }
 
 export function nativeAgentRunBody(
-  route: "/state#agent" | "/stream#agent",
+  route: "/state#agent" | "/stream#agent" | "/release#graph",
   content: string,
-): {
-  readonly input: {
-    readonly messages: readonly [{ readonly content: string; readonly role: "user" }]
-  }
-  readonly route: "/state#agent" | "/stream#agent"
-} {
+  threadId: string,
+) {
   if (route === "/state#agent") assertLogMarker(content)
   else assertBarrierId(content)
-  return { input: { messages: [{ content, role: "user" }] }, route }
+  assertThreadId(threadId)
+  return {
+    threadId,
+    runId: content,
+    messages: [{ id: content, role: "user", content }],
+    tools: [],
+    state: {},
+    context: [],
+    forwardedProps: {},
+  }
 }
 
 export function renderNativeRouteFiles(
@@ -219,7 +225,7 @@ export function renderNativeRouteFiles(
   ].join("\n")
 
   const state = [
-    'import { HumanMessage, type BaseMessage } from "@langchain/core/messages"',
+    'import { AIMessage, HumanMessage, type BaseMessage } from "@langchain/core/messages"',
     'import { Annotation, END, START, StateGraph } from "@langchain/langgraph"',
     'import { B4PostgresSaver } from "@b4run/postgres-storage"',
     'import { pool } from "../../lib/database.js"',
@@ -241,14 +247,15 @@ export function renderNativeRouteFiles(
     "",
     "const checkpointer = new B4PostgresSaver({ pool })",
     "",
-    "function record(state: typeof State.State): { readonly markers: string[]; readonly visits: 1 } {",
+    "function record(state: typeof State.State) {",
     "  const latest = state.messages.at(-1)",
     '  if (!(latest instanceof HumanMessage) || typeof latest.content !== "string") {',
     '    throw new Error("state route requires one latest HumanMessage with string content")',
     "  }",
     "  const marker = latest.content",
     '  if (/^log-vcl-[a-f0-9]{32}$/.test(marker)) console.info("b4-vercel-fixture-log", marker)',
-    "  return { markers: [marker], visits: 1 }",
+    "  const snapshot = {markers:[...state.markers,marker],visits:state.visits+1}",
+    "  return { markers: [marker], visits: 1, messages:[new AIMessage({id:marker,content:JSON.stringify(snapshot)})] }",
     "}",
     "",
     "export const agent = new StateGraph(State)",
@@ -354,16 +361,10 @@ export function renderNativeRouteFiles(
     "const BARRIER_GRAMMAR = /^b-vcl-[a-f0-9]{32}$/",
     "",
     "export async function graph(input: unknown) {",
-    "  if (",
-    '    typeof input !== "object" ||',
-    "    input === null ||",
-    '    !("barrierId" in input) ||',
-    '    typeof input.barrierId !== "string" ||',
-    "    !BARRIER_GRAMMAR.test(input.barrierId)",
-    "  ) {",
+    "  const barrierId = (input as {messages?:{content?:unknown}[]})?.messages?.at(-1)?.content",
+    '  if(typeof barrierId!=="string" || !BARRIER_GRAMMAR.test(barrierId)){',
     '    throw new Error("release route requires a canonical barrier identifier")',
     "  }",
-    "  const barrierId = input.barrierId",
     "  const result = await pool.query<{ readonly barrier_id: string }>(",
     '    "UPDATE public.b4_vercel_test_barriers SET released = true WHERE barrier_id = $1 AND released = false RETURNING barrier_id",',
     "    [barrierId],",
@@ -4313,11 +4314,7 @@ export function createNativeSseFrameReader(reader: NativeSseByteReader): NativeS
       }
     }
     if (!meaningful) return undefined
-    if (event !== "chunk" && event !== "done") {
-      throw new Error(
-        "native public SSE event must be chunk or done; internal events are forbidden",
-      )
-    }
+    if (event !== undefined) throw new Error("native AG-UI SSE must use data frames")
     if (dataLines.length === 0) throw new Error("native public SSE frame is missing data")
     let data: unknown
     try {
@@ -4326,7 +4323,22 @@ export function createNativeSseFrameReader(reader: NativeSseByteReader): NativeS
       throw new Error("native public SSE frame data must be valid JSON")
     }
     if (!Number.isSafeInteger(frameIndex)) throw new Error("native public SSE frame index overflow")
-    const frame: NativeSseFrame = { data, event, index: frameIndex }
+    if (!data || typeof data !== "object" || !("type" in data))
+      throw new Error("native AG-UI SSE event is missing its type")
+    const record = data as Record<string, unknown>
+    // Keep the evidence structure stable across transports. Only public
+    // message deltas and a successful terminal result count as evidence.
+    if (["RUN_STARTED", "TEXT_MESSAGE_START", "TEXT_MESSAGE_END"].includes(String(record.type)))
+      return
+    let frame: NativeSseFrame
+    if (record.type === "TEXT_MESSAGE_CONTENT" && typeof record.delta === "string") {
+      frame = { event: "chunk", data: record.delta, index: frameIndex }
+    } else if (
+      record.type === "RUN_FINISHED" &&
+      (record.outcome as { type?: unknown })?.type === "success"
+    ) {
+      frame = { event: "done", data: { output: record.result }, index: frameIndex }
+    } else throw new Error("native public SSE event is unsupported or incomplete")
     frameIndex += 1
     return frame
   }
@@ -4917,6 +4929,18 @@ function assertDistinctNativeBlackBoxIds(ids: NativeBlackBoxIds): void {
   }
 }
 
+function readRestoredState(thread: Record<string, unknown>): unknown {
+  const { events, truncated } = recordAt(
+    recordAt(thread.values, "Thread values").agui,
+    "AG-UI history",
+  )
+  if (!Array.isArray(events) || truncated !== false)
+    throw new Error("Missing or truncated native AG-UI snapshot")
+  const text = events.filter((item) => item?.type === "TEXT_MESSAGE_CONTENT").at(-1)?.delta
+  if (typeof text !== "string") throw new Error("Missing persisted fixture message")
+  return JSON.parse(text)
+}
+
 function assertNativeStateOutput(
   value: unknown,
   expectedVisits: number,
@@ -5068,7 +5092,10 @@ export async function runNativeVercelBlackBox(options: {
     body?: unknown,
     headers = new Headers(),
   ): Promise<Response> => {
-    if (method === "POST") headers.set("content-type", "application/json")
+    if (method === "POST") {
+      headers.set("content-type", "application/json")
+      headers.set("accept", "text/event-stream")
+    }
     const url = new URL(path, canonicalOrigin).toString()
     assertReleaseSafe(`${label} HTTP request`, { body, method, url })
     const response = await bounded(`${label} HTTP request`, () =>
@@ -5107,6 +5134,50 @@ export async function runNativeVercelBlackBox(options: {
     } catch (error) {
       await cancelResponseBodyAfterFailure(label, response)
       throw error
+    }
+  }
+  // Provider requests have a bounded execution lifetime. Exercise native
+  // AG-UI through EOF and verify the actual persisted public recovery view.
+  const readResult = async (label: string, response: Response): Promise<unknown> => {
+    if (
+      new MIMEType(response.headers.get("content-type") ?? "").essence !== "text/event-stream" ||
+      !response.body
+    ) {
+      await cancelResponseBodyAfterFailure(label, response)
+      throw new Error(`native Vercel black-box ${label} must return text/event-stream`)
+    }
+    const reader = response.body.getReader()
+    const decoder = new TextDecoder("utf-8", { fatal: true })
+    let raw = "",
+      bytes = 0
+    const frames = createNativeSseFrameReader({
+      read: async () => {
+        const part = await reader.read()
+        if (part.done) raw += decoder.decode()
+        else {
+          bytes += part.value.length
+          if (bytes > 1048576) throw new Error("native AG-UI SSE evidence exceeds one megabyte")
+          raw += decoder.decode(part.value, { stream: true })
+        }
+        assertReleaseSafe(`${label} response`, raw)
+        return part
+      },
+    })
+    try {
+      return await bounded(`${label} AG-UI body read`, async () => {
+        let frame = await frames.nextMeaningfulFrame()
+        while (frame?.event === "chunk") frame = await frames.nextMeaningfulFrame()
+        if (frame?.event !== "done" || (await frames.nextMeaningfulFrame()) !== null)
+          throw new Error("Invalid AG-UI terminal result")
+        return recordAt(frame.data, "AG-UI result").output
+      })
+    } catch (error) {
+      try {
+        await bounded(`${label} cancellation`, () => reader.cancel())
+      } catch {}
+      throw error
+    } finally {
+      reader.releaseLock()
     }
   }
   const readJson = async (label: string, response: Response): Promise<unknown> => {
@@ -5173,26 +5244,31 @@ export async function runNativeVercelBlackBox(options: {
   }
 
   await persistThread(options.ids.unknownThreadId)
-  const unknownPath = `/threads/${options.ids.unknownThreadId}/runs/wait`
+  const unknownPath = "/agui/%2Funknown%23agent"
   const unknown = await send("unknown route", "POST", unknownPath, {
-    input: {},
-    route: "/unknown#agent",
+    threadId: options.ids.unknownThreadId,
+    runId: "unknown",
+    messages: [],
+    state: {},
+    tools: [],
+    context: [],
+    forwardedProps: {},
   })
   await requireStatus(unknown, 404, "unknown route")
   await cancelResponseBody("unknown route", unknown)
   await persistDispatch("unknown")
 
   await persistThread(options.ids.stateThreadId)
-  const stateRunPath = `/threads/${options.ids.stateThreadId}/runs/wait`
+  const stateRunPath = "/agui/%2Fstate%23agent"
   const firstStateResponse = await send(
     "first state run",
     "POST",
     stateRunPath,
-    nativeAgentRunBody("/state#agent", options.ids.stateMarkers[0]),
+    nativeAgentRunBody("/state#agent", options.ids.stateMarkers[0], options.ids.stateThreadId),
   )
   await requireStatus(firstStateResponse, 200, "first state run")
   assertNativeStateOutput(
-    await readJson("first state run", firstStateResponse),
+    await readResult("first state run", firstStateResponse),
     1,
     [options.ids.stateMarkers[0]],
     "native Vercel black-box first state run",
@@ -5201,11 +5277,11 @@ export async function runNativeVercelBlackBox(options: {
     "second state run",
     "POST",
     stateRunPath,
-    nativeAgentRunBody("/state#agent", options.ids.stateMarkers[1]),
+    nativeAgentRunBody("/state#agent", options.ids.stateMarkers[1], options.ids.stateThreadId),
   )
   await requireStatus(secondStateResponse, 200, "second state run")
   assertNativeStateOutput(
-    await readJson("second state run", secondStateResponse),
+    await readResult("second state run", secondStateResponse),
     2,
     options.ids.stateMarkers,
     "native Vercel black-box second state run",
@@ -5213,7 +5289,9 @@ export async function runNativeVercelBlackBox(options: {
   const generatedStateResponse = await send(
     "generated state read",
     "GET",
-    `/threads/${options.ids.stateThreadId}/state`,
+    `/threads/${await nativeThreadUUID(options.ids.stateThreadId)}`,
+    undefined,
+    new Headers({ "B4-Native-Thread-Id": encodeURIComponent(options.ids.stateThreadId) }),
   )
   await requireStatus(generatedStateResponse, 200, "generated state read")
   const generatedState = recordAt(
@@ -5221,7 +5299,7 @@ export async function runNativeVercelBlackBox(options: {
     "native Vercel black-box generated state",
   )
   assertNativeStateOutput(
-    generatedState.values,
+    readRestoredState(generatedState),
     2,
     options.ids.stateMarkers,
     "native Vercel black-box generated state.values",
@@ -5270,11 +5348,12 @@ export async function runNativeVercelBlackBox(options: {
   }
 
   await persistThread(options.ids.releaseThreadId)
-  const releasePath = `/threads/${options.ids.releaseThreadId}/runs/wait`
-  const releaseBody = {
-    input: { barrierId: options.ids.targetBarrierId },
-    route: "/release#graph",
-  }
+  const releasePath = "/agui/%2Frelease%23graph"
+  const releaseBody = nativeAgentRunBody(
+    "/release#graph",
+    options.ids.targetBarrierId,
+    options.ids.releaseThreadId,
+  )
   const missingRelease = await send("missing-header release", "POST", releasePath, releaseBody)
   await requireStatus(missingRelease, 401, "missing-header release")
   await cancelResponseBody("missing-header release", missingRelease)
@@ -5299,12 +5378,12 @@ export async function runNativeVercelBlackBox(options: {
   }
 
   await persistThread(options.ids.streamThreadId)
-  const streamPath = `/threads/${options.ids.streamThreadId}/runs/stream`
+  const streamPath = "/agui/%2Fstream%23agent"
   const streamResponse = await send(
     "causal stream",
     "POST",
     streamPath,
-    nativeAgentRunBody("/stream#agent", options.ids.targetBarrierId),
+    nativeAgentRunBody("/stream#agent", options.ids.targetBarrierId, options.ids.streamThreadId),
     new Headers({ accept: "text/event-stream" }),
   )
   await requireStatus(streamResponse, 200, "causal stream")
@@ -5415,7 +5494,7 @@ export async function runNativeVercelBlackBox(options: {
     )
     await requireStatus(authorizedRelease, 200, "authorized release")
     const releaseOutput = recordAt(
-      await readJson("authorized release", authorizedRelease),
+      await readResult("authorized release", authorizedRelease),
       "native Vercel black-box authorized release",
     )
     exactKeys(releaseOutput, "native Vercel black-box authorized release", [
@@ -5515,12 +5594,12 @@ export async function runNativeVercelBlackBox(options: {
   const laterResponse = await send(
     "later marker request",
     "POST",
-    `/threads/${options.ids.laterThreadId}/runs/wait`,
-    nativeAgentRunBody("/state#agent", options.ids.logMarker),
+    "/agui/%2Fstate%23agent",
+    nativeAgentRunBody("/state#agent", options.ids.logMarker, options.ids.laterThreadId),
   )
   await requireStatus(laterResponse, 200, "later marker request")
   assertNativeStateOutput(
-    await readJson("later marker request", laterResponse),
+    await readResult("later marker request", laterResponse),
     1,
     [options.ids.logMarker],
     "native Vercel black-box later marker request",

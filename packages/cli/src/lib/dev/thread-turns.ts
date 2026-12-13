@@ -1,7 +1,7 @@
 import type { ThreadStateForTurns } from "@b4run/ag-ui/view"
 import { canListNamespaces } from "@b4run/core"
 import type { BaseCheckpointSaver, CheckpointTuple } from "@langchain/langgraph-checkpoint"
-import { grantOf, readPendingInterrupts, withoutClientToolParks } from "./pending-interrupts.js"
+import { grantOf, parsePendingInterrupts, withoutClientToolParks } from "./pending-interrupts.js"
 
 /**
  * Decoded checkpoints `loadThreadStateForTurns` reads across every namespace
@@ -12,7 +12,7 @@ import { grantOf, readPendingInterrupts, withoutClientToolParks } from "./pendin
 export const TURNS_CHECKPOINT_CAP = 2000
 
 /**
- * The envelope shape `/state` clients already read: `JSON.stringify` calls
+ * The persisted message envelope uses LangChain serialization. `JSON.stringify` calls
  * each LangChain message's `toJSON`, which yields `{ lc, type, id, kwargs }`;
  * `turnsFromState` reads exactly that and never a class instance.
  */
@@ -23,6 +23,7 @@ async function history(
   threadId: string,
   ns: string,
   budget: { left: number },
+  observe?: (tuple: CheckpointTuple) => void,
 ): Promise<ThreadStateForTurns["root"]> {
   const tuples: CheckpointTuple[] = []
   if (budget.left > 0) {
@@ -30,6 +31,7 @@ async function history(
       { configurable: { thread_id: threadId, checkpoint_ns: ns } },
       { limit: budget.left },
     )) {
+      observe?.(tuple)
       budget.left -= 1
       tuples.push(tuple)
       if (budget.left <= 0) break
@@ -52,7 +54,7 @@ async function history(
  * Everything `turnsFromState` needs for one thread, read in one pass: the root
  * and child histories (oldest first, decoded once by the checkpointer's own
  * deserializer and serialized to plain JSON), the parked interrupts off the
- * head in the shape `/pending_interrupts` serves, and the thread status.
+ * head, and the thread status.
  * `truncated` when the cap stopped decoding before the stores were exhausted.
  *
  * A checkpointer without `listNamespaces` (LangGraph's `MemorySaver`) yields
@@ -63,9 +65,10 @@ export async function loadThreadStateForTurns(
   checkpointer: BaseCheckpointSaver,
   threadId: string,
   status: ThreadStateForTurns["status"],
+  observe?: (tuple: CheckpointTuple) => void,
 ): Promise<{ state: ThreadStateForTurns; truncated: boolean }> {
   const budget = { left: TURNS_CHECKPOINT_CAP }
-  const root = await history(checkpointer, threadId, "", budget)
+  const root = await history(checkpointer, threadId, "", budget, observe)
   const children: Record<string, ThreadStateForTurns["root"]> = {}
   let truncated = false
   if (canListNamespaces(checkpointer)) {
@@ -75,10 +78,14 @@ export async function loadThreadStateForTurns(
         truncated = true
         break
       }
-      children[ns] = await history(checkpointer, threadId, ns, budget)
+      children[ns] = await history(checkpointer, threadId, ns, budget, observe)
     }
   }
-  const pendingSnapshot = await readPendingInterrupts(checkpointer, threadId)
+  const head = await checkpointer.getTuple({
+    configurable: { thread_id: threadId, checkpoint_ns: "" },
+  })
+  if (head) observe?.(head)
+  const pendingSnapshot = head ? parsePendingInterrupts(head) : null
   const snapshot = pendingSnapshot ? withoutClientToolParks(pendingSnapshot) : null
   const pendingInterrupts = (snapshot?.interrupts ?? []).map(({ interruptId, value }) => {
     const grant = grantOf(value)

@@ -66,14 +66,7 @@ describe("http worker client", () => {
         ]),
       )
     expect(fake.requests.map((logged) => logged.path)).toEqual(
-      expect.arrayContaining([
-        "/threads",
-        `/threads/${threadId}`,
-        `/threads/${threadId}/cancel`,
-        `/threads/${threadId}/runs/stream`,
-        `/threads/${threadId}/pending_interrupts`,
-        `/threads/${threadId}/resume`,
-      ]),
+      expect.arrayContaining(["/threads", `/threads/${threadId}`, "/runs/stream"]),
     )
     for (const logged of fake.requests)
       expect(logged.authorization).toBe(`Bearer ${TEST_WORKER_TOKEN}`)
@@ -101,7 +94,7 @@ describe("http worker client", () => {
       { factoryWorkOrderId: "wo-1" },
       { sourceDigest: bundle.digest, environmentLinks: [], baseline: "git" },
     )
-    expect(threadId).toMatch(/^fake-thread-/)
+    expect(threadId).toMatch(/^[0-9a-f-]{36}$/)
     const upload = fake.requests.find((r) => r.method === "PUT")
     expect(upload?.path).toBe(`/workspace/sources/${bundle.digest}`)
     expect(upload?.authorization).toBe(`Bearer ${TEST_WORKER_TOKEN}`)
@@ -151,7 +144,7 @@ describe("http worker client", () => {
       { factoryWorkOrderId: "wo-1" },
       { sourceDigest: bundle.digest, environmentLinks: [] },
     )
-    expect(threadId).toMatch(/^fake-thread-/)
+    expect(threadId).toMatch(/^[0-9a-f-]{36}$/)
     expect(fake.requests.filter((r) => r.method === "PUT")).toHaveLength(3)
     expect(fake.requests.filter((r) => r.method === "POST")).toHaveLength(2)
 
@@ -240,7 +233,7 @@ describe("http worker client", () => {
 
   it("creates a thread with metadata and reads it back", async () => {
     const threadId = await client.createThread({ factoryWorkOrderId: "wo-1" })
-    expect(threadId).toMatch(/^fake-thread-/)
+    expect(threadId).toMatch(/^[0-9a-f-]{36}$/)
     expect(await client.getThread(threadId)).toEqual({ threadId, status: "idle" })
     expect(await client.getThread("nope")).toBeNull()
     expect(fake.requests[0]?.body).toEqual({ metadata: { factoryWorkOrderId: "wo-1" } })
@@ -250,10 +243,17 @@ describe("http worker client", () => {
     const threadId = await client.createThread({})
     expect(await client.cancel(threadId)).toBe("no_run_in_flight")
     const turn = await drain(await client.startRun(threadId, "/fix#agent", "go"))
-    expect(turn.map((f) => f.event)).toEqual(["tool_result", "tool_result", "interrupt", "done"])
-    expect(fake.requests.at(-1)?.body).toEqual({
-      route: "/fix#agent",
-      input: { messages: [{ role: "user", content: "go" }] },
+    expect(turn.map((f) => f.event)).toEqual([
+      "state",
+      "tool_result",
+      "tool_result",
+      "interrupt",
+      "done",
+    ])
+    expect(fake.requests.find((r) => r.path === "/runs/stream")?.body).toMatchObject({
+      thread_id: threadId,
+      agent_id: "/fix#agent",
+      messages: [{ role: "user", content: "go" }],
     })
     const pending = await client.pendingInterrupts(threadId)
     expect(pending).toHaveLength(1)
@@ -266,9 +266,13 @@ describe("http worker client", () => {
       ]),
     )
     expect(resumed.at(-1)?.event).toBe("done")
-    expect(fake.requests.at(-1)?.body).toEqual({
-      resume: [{ interruptId: gate.interruptId, status: "resolved", payload: "once" }],
-      route: "/fix#agent",
+    expect(fake.requests.at(-1)?.body).toMatchObject({
+      thread_id: threadId,
+      input: { decision: "once" },
+      agent_id: "/fix#agent",
+      metadata: {
+        b4: { expected: { runId: expect.any(String), pausedGeneration: expect.any(String) } },
+      },
     })
     expect(await client.pendingInterrupts(threadId)).toEqual([])
     expect(await client.cancel("nope")).toBe("thread_not_found")

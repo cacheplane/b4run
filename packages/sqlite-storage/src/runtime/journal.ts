@@ -106,15 +106,16 @@ export function makeJournal(access: Access): RuntimeTransaction["journal"] {
         throw error
       }
     },
-    async read(afterSeq) {
+    async read(afterSeq, limit = Number.MAX_SAFE_INTEGER) {
       access.check()
       if (!Number.isSafeInteger(afterSeq) || afterSeq < 0)
         throw new Error("Invalid journal watermark")
+      if (!Number.isSafeInteger(limit) || limit <= 0) throw new Error("Invalid journal page size")
       return db
         .prepare(
-          "SELECT payload FROM journal WHERE thread_id=? AND generation=? AND seq>? ORDER BY seq",
+          "SELECT payload FROM journal WHERE thread_id=? AND generation=? AND seq>? ORDER BY seq LIMIT ?",
         )
-        .all(scope.threadId, scope.generation, afterSeq)
+        .all(scope.threadId, scope.generation, afterSeq, limit)
         .map((row) => JSON.parse(String(row.payload)) as RuntimeJournalRecord)
     },
   }

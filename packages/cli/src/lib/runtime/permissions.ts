@@ -11,6 +11,7 @@ import {
 import { createApprovalGrant } from "@b4run/sdk"
 import type {
   AspInputRespondParams,
+  B4RunStream,
   PermissionPayloadV1,
   PermissionResponseV1,
   RuntimeOperationContext,
@@ -67,6 +68,7 @@ import {
   permissionAddress as key,
   permissionResponse as response,
 } from "./pending-interrupts.js"
+import { authorizeInheritedAgents } from "./state.js"
 import { runtimeAdmissionOpen, runtimeStorageRegistration } from "./storage-host.js"
 
 export interface PermissionServiceOptions
@@ -355,7 +357,17 @@ function compareCanonical(a: unknown, b: unknown): number {
     right = canonical(b)
   return left < right ? -1 : left > right ? 1 : 0
 }
-function identity(params: AspInputRespondParams, threadId: string, runId: string) {
+type RestContinuation = Pick<
+  B4RunStream,
+  "agent_id" | "stream_mode" | "on_disconnect" | "if_not_exists" | "on_completion"
+>
+
+function identity(
+  params: AspInputRespondParams,
+  threadId: string,
+  runId: string,
+  rest?: RestContinuation,
+) {
   const {
     responses: _responses,
     namespace: _namespace,
@@ -365,6 +377,7 @@ function identity(params: AspInputRespondParams, threadId: string, runId: string
   } = params as Record<string, unknown>
   return operationPayload({
     ...controls,
+    ...(rest ? { rest } : {}),
     thread_id: threadId,
     run_id: runId,
     responses: [...entries(params)].sort((a, b) =>
@@ -481,6 +494,14 @@ export interface PermissionService {
     runId: string,
     body: unknown,
   ): Promise<AdmissionResult>
+  respondRest(
+    request: Request,
+    threadId: string,
+    runId: string,
+    body: unknown,
+    controls: RestContinuation,
+    owningStream: boolean,
+  ): Promise<AdmissionResult>
   respondNativeCreation(
     request: Request,
     threadId: string,
@@ -514,6 +535,7 @@ export function createPermissionService(options: PermissionServiceOptions): Perm
     runId: string,
     body: unknown,
     bindingKind: NonNullable<RuntimeOperationContext["binding"]>["kind"],
+    rest?: RestContinuation,
   ): Promise<AdmissionResult> {
     canonicalProtocolId(threadId)
     canonicalProtocolId(runId)
@@ -590,13 +612,16 @@ export function createPermissionService(options: PermissionServiceOptions): Perm
         validateRetainedOperationCut(minimal, facts, ownerKey)
         return rememberAdmissionBinding(
           replayOperationFacts(facts.scope, facts.receipt, facts.run, ownerKey, () =>
-            identity(params, threadId, runId),
+            identity(params, threadId, runId, rest),
           ),
           options.storage,
           facts.scope.generation,
           facts.receipt.operation?.binding,
         )
       }
+      const origin = candidate.thread ?? candidate.retainedSubject
+      if (origin)
+        await authorizeInheritedAgents(origin, (id) => options.authorizeAgent(request, id))
       if (candidate.retainedSubject) return replayRetained(candidate)
       if (candidate.agentId) await options.authorizeAgent(request, candidate.agentId)
       for (const agent of operationRunAgents(candidate.operationAuthority))
@@ -656,7 +681,7 @@ export function createPermissionService(options: PermissionServiceOptions): Perm
         await authorizeCurrentOperation(tx, receipt, (id) => options.authorizeAgent(request, id))
         return rememberAdmissionBinding(
           await replayOperationReceipt(tx, receipt, ownerKey, () =>
-            identity(params, threadId, runId),
+            identity(params, threadId, runId, rest),
           ),
           options.storage,
           tx.scope.generation,
@@ -684,6 +709,7 @@ export function createPermissionService(options: PermissionServiceOptions): Perm
         ...subject(current),
       })
       if (!decision.ok || !current) throw new ProtocolError("not_found", { resource: "input" })
+      await authorizeInheritedAgents(current, (id) => options.authorizeAgent(request, id))
       exactRunPermissionAgents(threadId, runId, candidate.authority)
       const store = await backend.openThread(threadId, false, candidate.scope.generation)
       if (!store) throw new ProtocolError("not_found", { resource: "input" })
@@ -705,6 +731,7 @@ export function createPermissionService(options: PermissionServiceOptions): Perm
           ...subject(thread),
         })
         if (!access.ok || !thread) throw new ProtocolError("not_found", { resource: "input" })
+        await authorizeInheritedAgents(thread, (id) => options.authorizeAgent(request, id))
         const existing = await tx.receipts.get(receiptId)
         if (existing) {
           const agentId = existing.operation?.resolved.agent_id
@@ -716,7 +743,7 @@ export function createPermissionService(options: PermissionServiceOptions): Perm
           await authorizeCurrentOperation(tx, existing, (id) => options.authorizeAgent(request, id))
           return rememberAdmissionBinding(
             await replayOperationReceipt(tx, existing, ownerKey, () =>
-              identity(params, threadId, runId),
+              identity(params, threadId, runId, rest),
             ),
             options.storage,
             tx.scope.generation,
@@ -737,7 +764,11 @@ export function createPermissionService(options: PermissionServiceOptions): Perm
         for (const agent of knownRunPermissionAgents(priorAuthority))
           await options.authorizeAgent(request, agent)
         const priorAgents = exactRunPermissionAgents(threadId, runId, priorAuthority)
-        if (await tx.executionOwner()) throw new ProtocolError("thread_busy")
+        if (
+          (await tx.executionOwner()) ||
+          (await tx.maintenance.list()).some((job) => job.status !== "complete")
+        )
+          throw new ProtocolError("thread_busy")
         const expected = envelope.expected
         if (
           thread.currentRunId !== runId ||
@@ -837,8 +868,24 @@ export function createPermissionService(options: PermissionServiceOptions): Perm
           acceptedAt: timestamp,
           effectsUncertain: false,
         }
+        // A continuation retains the protected Agent and cleanup intent. The
+        // new HTTP binding independently owns stream options and annotations.
+        if (
+          rest &&
+          ((rest.agent_id !== undefined && rest.agent_id !== previous.run.agent_id) ||
+            (rest.on_completion && rest.on_completion !== previous.run.on_completion))
+        )
+          throw new ProtocolError("approval_changed")
         const run = {
           ...previous.run,
+          ...(rest
+            ? {
+                ...rest,
+                metadata: Object.fromEntries(
+                  Object.entries(params.metadata ?? {}).filter(([name]) => name !== "b4"),
+                ),
+              }
+            : {}),
           run_id: continuationRunId,
           created_at: timestamp,
           updated_at: timestamp,
@@ -1007,14 +1054,14 @@ export function createPermissionService(options: PermissionServiceOptions): Perm
           fingerprint: hash([
             ownerKey,
             "input.respond",
-            canonical(identity(params, threadId, runId)),
+            canonical(identity(params, threadId, runId, rest)),
             tx.scope.generation,
           ]),
           receipt,
           state: "accepted",
           operation: {
             ...(permissionBindings ? { permissionBindings } : {}),
-            binding: { kind: bindingKind, onDisconnect: previous.run.on_disconnect ?? "cancel" },
+            binding: { kind: bindingKind, onDisconnect: run.on_disconnect ?? "cancel" },
             scopeKey: ownerKey,
             method: "input.respond",
             operationThreadId: threadId,
@@ -1030,7 +1077,7 @@ export function createPermissionService(options: PermissionServiceOptions): Perm
           { runId: continuationRunId, threadId, responseMeta: { b4: { v: 1, receipt } } },
           options.storage,
           tx.scope.generation,
-          { kind: bindingKind, onDisconnect: previous.run.on_disconnect ?? "cancel" },
+          { kind: bindingKind, onDisconnect: run.on_disconnect ?? "cancel" },
         )
       })
     } catch (error) {
@@ -1194,6 +1241,15 @@ export function createPermissionService(options: PermissionServiceOptions): Perm
     },
     respond: (request, threadId, runId, body) =>
       respond(request, threadId, runId, body, "background"),
+    respondRest: (request, threadId, runId, body, controls, owningStream) =>
+      respond(
+        request,
+        threadId,
+        runId,
+        body,
+        owningStream ? "rest_creation" : "background",
+        controls,
+      ),
     respondNativeCreation: (request, threadId, runId, body) =>
       respond(request, threadId, runId, body, "native_creation"),
   }

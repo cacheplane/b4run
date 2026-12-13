@@ -56,9 +56,9 @@ beforeAll(async () => {
       headers: request.headers,
       body: Buffer.concat(chunks).toString("utf8"),
     })
-    const replay = /^\/threads\/([^/]+)\/events$/.exec(request.url ?? "")
+    const replay = /^\/threads\/([0-9a-f-]{36})$/.exec(request.url ?? "")
     if (request.method === "GET" && replay !== null) {
-      if (replay[1] === "t-404") {
+      if (request.headers["b4-native-thread-id"] === "t-404") {
         response.writeHead(404, { "content-type": "application/json" })
         response.end(JSON.stringify({ error: "not_found" }))
         return
@@ -66,12 +66,17 @@ beforeAll(async () => {
       response.writeHead(200, { "content-type": "application/json" })
       response.end(
         JSON.stringify({
-          events: [
-            { type: "RUN_STARTED", threadId: "t-1", runId: "r-0", input: { messages: [] } },
-            { type: "RUN_FINISHED", threadId: "t-1", runId: "r-0" },
-          ],
-          warnings: [],
-          truncated: false,
+          thread_id: replay[1],
+          values: {
+            agui: {
+              events: [
+                { type: "RUN_STARTED", threadId: "t-1", runId: "r-0", input: { messages: [] } },
+                { type: "RUN_FINISHED", threadId: "t-1", runId: "r-0" },
+              ],
+              warnings: [],
+              truncated: false,
+            },
+          },
         }),
       )
       return
@@ -171,9 +176,12 @@ describe("copilotkit proxy route", () => {
     const body = await response.text()
 
     expect(response.status).toBe(200)
-    expect(seen.map((entry) => `${entry.method} ${entry.url}`)).toEqual(["GET /threads/t-1/events"])
+    expect(seen.map((entry) => `${entry.method} ${entry.url}`)).toEqual([
+      "GET /threads/46e9bc34-76c9-8ea2-8fb1-7adac6cd9cda",
+    ])
     expect(seen[0]?.headers["x-b4-visitor"]).toBe("v-returning01")
     expect(seen[0]?.headers["x-internal-token"]).toBe("server-secret")
+    expect(seen[0]?.headers["b4-native-thread-id"]).toBe("t-1")
     expect(body).toContain("RUN_STARTED")
   })
 
@@ -184,7 +192,9 @@ describe("copilotkit proxy route", () => {
     const body = await response.text()
 
     expect(response.status).toBe(200)
-    expect(seen.map((entry) => entry.url)).toEqual(["/threads/t-404/events"])
+    expect(seen.map((entry) => entry.url)).toEqual([
+      "/threads/ac1d741b-b14b-865c-af68-5b442cf18b2c",
+    ])
     expect(body).not.toContain("RUN_STARTED")
   })
 
@@ -194,6 +204,7 @@ describe("copilotkit proxy route", () => {
       cookie: "__Host-b4_visitor=v-returning01",
       "x-b4-visitor": "v-attacker",
       "x-internal-token": "attacker-token",
+      "b4-native-thread-id": "t-404",
     }
     const connect = await route.POST(connectRequest("t-1", attack))
     await connect.text()
@@ -201,6 +212,7 @@ describe("copilotkit proxy route", () => {
     await run.text()
 
     expect(seen.length).toBeGreaterThanOrEqual(2)
+    expect(seen[0]?.headers["b4-native-thread-id"]).toBe("t-1")
     for (const entry of seen) {
       expect(entry.headers["x-b4-visitor"]).toBe("v-returning01")
       expect(entry.headers["x-internal-token"]).toBe("server-secret")

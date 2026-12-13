@@ -1,3 +1,4 @@
+import {workspaceKey} from "./worker-token-probe.ts"
 import { createHash } from "node:crypto"
 import { existsSync } from "node:fs"
 import { mkdir, mkdtemp, rm } from "node:fs/promises"
@@ -315,7 +316,7 @@ it("runs a real drafter turn against the wide capture, reads only draft/, and pr
   expect(staged.sourceDigest).toMatch(/^[a-f0-9]{64}$/)
   const store = openWorkspaceInstallationReader(drafterRoot)
   try {
-    expect(store.associations.get(threadId)?.intent.sourceDigest).toBe(staged.sourceDigest)
+    expect(store.associations.get(await workspaceKey(drafter.url,threadId))?.intent.sourceDigest).toBe(staged.sourceDigest)
   } finally {
     store.close()
   }

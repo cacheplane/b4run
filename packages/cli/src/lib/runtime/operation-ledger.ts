@@ -147,7 +147,7 @@ export function replayOperationFacts(
     throw new ProtocolError("submission_conflict")
   }
   if (fingerprint !== record.fingerprint) throw new ProtocolError("submission_conflict")
-  if (!run) throw new ProtocolError("submission_target_gone")
+  if (!run || run.deleted) throw new ProtocolError("submission_target_gone")
   if (record.state !== "accepted") throw new ProtocolError("receipt_expired")
   return {
     runId: record.receipt.runId,
@@ -333,6 +333,17 @@ export function runAuthorityFacts(
     sources,
   )
 }
+/** A fork may also be an indexed alias on an existing Run. Only a fork
+ * admission records whether it continues the selected checkpoint. */
+function isCreator(row: RuntimeReceiptRecord): boolean {
+  const operation = row.operation
+  return (
+    operation?.method === "run.create" ||
+    operation?.method === "input.respond" ||
+    (operation?.method === "state.fork" && typeof operation.resolved.forkContinuation === "boolean")
+  )
+}
+
 /** Canonical creator skeletons remain genuine after Run-payload removal. */
 export function receiptRunAuthorityFacts(
   runId: string,
@@ -342,11 +353,7 @@ export function receiptRunAuthorityFacts(
 ): RuntimeRunAuthorityFacts {
   const creators = new Map(
     receipts
-      .filter(
-        (row) =>
-          row.receipt.runId === runId &&
-          ["run.create", "input.respond"].includes(row.operation?.method ?? ""),
-      )
+      .filter((row) => row.receipt.runId === runId && isCreator(row))
       .map((row) => {
         const facts = {
           method: row.operation?.method,
@@ -383,11 +390,7 @@ function authorityFor(
       reference: (() => {
         const references = new Map(
           receipts
-            .filter(
-              (row) =>
-                row.receipt.runId === runId &&
-                ["run.create", "input.respond"].includes(row.operation?.method ?? ""),
-            )
+            .filter((row) => row.receipt.runId === runId && isCreator(row))
             .map((row) => [
               canonical(row.operation?.protectedSource ?? null),
               row.operation?.protectedSource ?? null,
@@ -537,7 +540,7 @@ export function operationAuthorityFacts(
   }
 }
 function operationChildren(facts: RuntimeOperationAuthorityFacts): readonly string[] {
-  if (facts?.method === "run.create") return []
+  if (facts?.method === "run.create" || facts?.method === "state.fork") return []
   if (facts?.method === "input.inject") return injectionChildren(facts)
   if (facts?.method !== "input.respond") throw new ProtocolError("storage_unavailable")
   return authorityChildren(facts.permissionAgents, false)
@@ -617,11 +620,12 @@ export function validateOperationAuthority(
     canonicalProtocolId(facts.turnId)
     canonicalProtocolId(facts.operationThreadId)
     canonicalProtocolId(facts.targetRunId)
-    if (facts.operationThreadId !== threadId) throw new Error("Cross-thread operation")
+    if ((facts.operationThreadId !== threadId) !== (facts.method === "state.fork"))
+      throw new Error("Cross-thread operation")
     if (!facts.runAuthority || facts.runAuthority.turnId !== facts.turnId)
       throw new Error("Missing canonical Run authority")
     exactRunPermissionAgents(threadId, facts.runId, facts.runAuthority)
-    if (facts.method === "run.create") {
+    if (facts.method === "run.create" || facts.method === "state.fork") {
       if (
         facts.runId !== facts.turnId ||
         facts.targetRunId !== facts.runId ||

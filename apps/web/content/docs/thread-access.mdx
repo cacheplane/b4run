@@ -1,10 +1,8 @@
 # Thread Access
 
-`src/thread-access.ts` answers one question: **may this caller create, read, mutate, or destroy this thread?**
+`src/thread-access.ts` decides who can create, read, update or delete a Thread. Start with a policy before serving multiple users. Knowing a Thread ID should never be enough to access someone else's data.
 
-[Middleware](/docs/middleware) answers a different question ("may this caller run this route") keyed on a different thing. A thread has no owning route. Every endpoint that starts a turn overwrites the thread's `route` metadata, so any caller allowed to run any route on a thread can move it onto a route of their choosing. So thread authorization is keyed on the thread object, and lives in its own file with its own failure policy.
-
-Without a policy file, every thread endpoint is open to anyone who can name a thread id. Ids are neither secret nor collision-proof (`t-` plus four random bytes).
+[Middleware](/docs/middleware) controls which Agents a caller can use. A single Thread can contain work from several Agents. Reading its history requires permission for the Thread and for the Agents that contributed to it.
 
 ## The common case: `ownedThreads`
 
@@ -48,10 +46,7 @@ export default defineThreadAccess({
     const user = req.principal
     return user ? permit({ ownerId: user.id, org: user.org }) : deny()
   },
-  // Also handles the post-create `update` recheck: the row just stamped has
-  // `ownerId === user.id`, so `owned` permits it; a row the store handed back on
-  // an id collision carries someone else's, so `owned` denies and the caller
-  // never receives a thread they do not own.
+  // Recheck the actual row, including ownership if another caller won a race.
   fallback: owned,
 })
 ```
@@ -68,37 +63,28 @@ The `basic` template of `create-b4-app` scaffolds this file, and the `src/auth.t
 
 | Field | Notes |
 |---|---|
-| `action` | `"create"`, `"read"`, `"update"` or `"delete"`: which handler was selected. |
-| `operation` | The specific endpoint, e.g. `"thread.state"`, for policies that need finer grain than `action`. |
-| `threadId` | `undefined` only on `POST /threads`, whose id is server-generated. |
-| `thread` | The stored row, or `undefined` when no row exists. |
-| `principal` | The caller, as `src/auth.ts` resolved it for this request. `undefined` when the app has no auth file or the request is anonymous. There is no `headers` field: identity comes from the one resolver. |
-| `method`, `url` | The originating request's method, and its path plus query. |
-| `requestedMetadata` | Client-supplied metadata on a create, already stripped of B4.run's reserved key. `undefined` everywhere else. |
+| `action` | The selected handler, one of `create`, `read`, `update` or `delete`. |
+| `operation` | The specific operation, such as `thread.history` or `run.create`. |
+| `threadId` | The requested or allocated ID. A workspace source upload has no Thread ID. |
+| `thread` | The stored subject. Absent on the first create check and if the lookup found no row. |
+| `principal` | The caller resolved once by `src/auth.ts`, or `undefined` for an anonymous request. |
+| `method`, `url` | The incoming HTTP method and request path with query string. |
+| `context`, `provenance` | Host-provided authorization scope and protected source lineage when available. |
+| `requestedMetadata` | Public metadata submitted on creation or PATCH. Rechecks after creation use the stored subject. |
 | `requestedWorkspace` | The workspace the request stages or chooses: `{ sourceDigest }` on `workspace.source.put`, the whole reference `{ sourceDigest, environmentLinks?, baseline? }` plus `uploadedBy` on a `thread.create` that names one. `undefined` everywhere else, including the create's recheck. |
 | `resuming` | `true` when this request carries a resume credential or a client tool result, and may continue a parked turn. Always a boolean. See below. |
 
-### `resuming`: which requests continue a parked turn
+### Requests that continue a parked turn
 
-`resuming` is `true` when the request answers a parked human-approval prompt — it carries an `interruptId`/`resumeKey` credential and continues an already-interrupted run instead of starting a fresh one — or when an AG-UI request ends in a `role: "tool"` message, which is how a client answers a parked [client-provided tool](/docs/ag-ui) call. It's `false` on every other request and never absent, so a policy writes `if (req.resuming)` and never `?? false`.
-
-The trailing tool message counts on every AG-UI route, whether or not the route takes client tools, and whether or not a call is actually parked: the policy runs before B4.run reads the thread, so `resuming` describes the request, not the thread. It can therefore be `true` on a request that turns out to resume nothing — the safe direction for a rule that holds resumes to a higher bar.
-
-**Both doors resume.** Two different endpoints continue a parked turn, and only one of them says so in its `operation`:
+Use `req.resuming` for rules that require a second approver, stronger authentication or extra logging. The flag records the caller's attempt to continue work. It can be true even if the credential is stale or the requested tool call no longer exists.
 
 | Request | `operation` | `resuming` |
 |---|---|---|
-| `POST /threads/:thread_id/resume` | `run.resume` | always `true` |
-| `POST /agui/{routeId}` carrying a `resume` array | `run.agui` | `true` |
-| `POST /agui/{routeId}` whose last message has `role: "tool"` | `run.agui` | `true` |
-| `POST /agui/{routeId}` with neither | `run.agui` | `false` |
-| everything else | any | `false` |
-
-The middle rows are why this field exists. An AG-UI resume reports `run.agui`, just like an ordinary AG-UI turn. Only the request body tells them apart, and a policy never sees it. So **a policy that holds resumes to a higher bar (step-up auth, a second approver, extra logging) must check `req.resuming`, not `req.operation`.** Keying that rule on `operation === "run.resume"` leaves every CopilotKit-driven resume ungoverned.
-
-`operation` is endpoint identity ("which door did this come through"). `resuming` is request shape ("what is in the body"). Neither replaces the other.
-
-An endpoint that gates more than once for a single request (the gate before its side effects, the mid-flight recheck, the implicit create's recheck) reports the **same** `resuming` at every one of them.
+| A response to a pending input, including `input.respond` on `POST /threads/{thread_id}/commands` | `input.respond` | `true` |
+| `POST /agui/{routeId}` carrying a nonempty `resume` array | `run.agui` | `true` |
+| `POST /agui/{routeId}` with a final `role: "tool"` message | `run.agui` | `true` |
+| Ordinary AG-UI turn | `run.agui` | `false` |
+| Ordinary standard Run creation | `run.create` | `false` |
 
 ```ts
 import { defineThreadAccess, deny, permit } from "@b4run/sdk"
@@ -107,8 +93,7 @@ export default defineThreadAccess({
   // ...
   update: (req) => {
     if (!owns(req)) return deny()
-    // Resuming a parked approval is the moment the agent gets to act, so it
-    // costs a fresh step-up on BOTH doors, which `operation` alone cannot see.
+    // Require a fresh approval check for every continuation.
     if (req.resuming && !hasStepUp(req.principal)) return deny({ status: 403 })
     return permit()
   },
@@ -116,9 +101,9 @@ export default defineThreadAccess({
 })
 ```
 
-`thread.metadata` is client-supplied and untrusted. Anyone who can create a thread can write anything into it. **Authorize against `thread.access`**, which is the stamp your own `create` decision returned. B4.run stores it under a reserved key (`b4:access`) that it strips from client input on every create path, so a client can't forge one, and it's lifted out of `metadata` before your policy sees the row.
+Clients can write public metadata. **Authorize against `thread.access`**, the stamp returned by your policy's `create` decision. Standard Thread creation and PATCH reject the reserved keys `b4:access` and `b4`. The runtime removes the stamp from metadata before passing the subject to the policy.
 
-`thread.access` is `undefined` for a thread created before you adopted a policy. B4.run leaves that case to you. The two sane answers are admin-only (the `owned` example above) or a one-time backfill (below).
+A Thread can lack a stamp if it predates the policy or the create handler returned `permit()` without a stamp. Decide explicitly how to handle that case.
 
 A policy never parses a header. Who the caller is comes from `src/auth.ts`, resolved once per request before any gate, so the policy and middleware can't disagree about it. See [Authentication](/docs/access-control#authentication) for how to compare headers there.
 
@@ -150,44 +135,19 @@ export default defineThreadAccess({
 
 ## Denials
 
-`deny()` produces **404 for a `read`, 403 for everything else**.
+Standard REST endpoints conceal Thread denials with HTTP 404 and the same response as a missing resource. This applies to reads and mutations, including creation and deletion. Supplying `status` or `body` to `deny()` does not change this response.
 
-| Endpoint | Default deny |
-|---|---|
-| `POST /threads` | 403 `thread_access_denied` |
-| `GET /threads/:thread_id` | 404, the same body a genuine miss returns |
-| `GET /threads/:thread_id/state` | 404, the same body a missing checkpoint returns |
-| `DELETE /threads/:thread_id` | 403 `thread_access_denied` |
-| `POST /threads/:thread_id/cancel` | 403 `thread_access_denied` |
-| `GET /threads/:thread_id/pending_interrupts` | 404 `thread_not_found`, the same body a genuine miss returns |
-| `GET /threads/:thread_id/turns` | 404 `thread_not_found`, the same body a genuine miss returns |
-| `GET /threads/:thread_id/events` | 404 `thread_not_found`, the same body a genuine miss returns |
-| `POST /threads/:thread_id/runs/stream` | 403 `thread_access_denied` |
-| `POST /threads/:thread_id/runs/wait` | 403 `thread_access_denied` |
-| `POST /threads/:thread_id/resume` | 403 `thread_access_denied` |
-| `POST /agui/:routeId` | 403 `thread_access_denied` |
+```json
+{"code":"not_found","message":"Resource not found"}
+```
 
-The read default is 404 so a denial looks the same as a miss. That stops anyone enumerating thread ids. The 403s sit on endpoints where the caller has already named a specific thread and asked to change it.
+Search filters inaccessible rows before applying the requested offset and limit. Commands use their protocol error envelope. The native AG-UI endpoint still supports `deny({ status, body })`. Native write denials default to HTTP 403 and read denials to HTTP 404.
 
-`deny({ status, body })` overrides both. `status` accepts only `403` or `404` (a policy can't mint a 200, a 500 or a redirect). Anything else falls back to the per-action default.
-
-<Callout type="warn">
-**A `read` handler that returns 403 tells the caller the thread exists.** `deny({ status: 403 })` on a read is legal, and it reopens the enumeration channel the 404 default closes: `GET /threads/<guessed>` becomes an existence oracle over a 32-bit id space. B4.run allows it, because an app that authenticates every caller may want honest diagnostics. Make it a deliberate choice, not something you get by copying the `update` branch.
-</Callout>
-
-<Callout type="warn">
-**Your `delete` handler must deny when `thread` is `undefined`.** `DELETE /threads/:thread_id` returns 204 today even for a thread that never existed, so a 403 would mean "this exists and isn't yours". DELETE keeps that hidden. B4.run keeps it that way by invoking the policy with `thread: undefined` instead of short-circuiting, so an ownership policy denies both cases identically. A policy that allows deleting unknown threads puts the oracle back.
-</Callout>
-
-The policy runs on **every** gated request, including when the row is missing. On `/state` that matters for a second reason: the checkpointer is a separate store from the threads store, so a transcript can exist for a thread whose row is gone, and skipping the gate would serve it ungated.
+Deny a missing subject outside creation. For example, an ownership check must reject an absent row before checking admin privileges. This avoids revealing whether another user's Thread exists.
 
 ## Failure modes
 
-A policy that **throws** becomes a 500 and the endpoint's real work never runs. That's fail-closed and honest. A 403 would hide a broken policy behind what looks like a working one.
-
-A policy that returns something that is neither a well-formed allow nor a well-formed deny (a missing `return` on one branch, a copy-pasted `{ action: "continue" }`) **denies at the per-action default** and logs a warning naming the operation, the thread id and the value. The per-action default is deliberate. Forcing 403 on a read would make a broken policy answer differently from a working one and hand back the enumeration oracle.
-
-B4.run puts no timeout on a policy call, so a policy that **hangs** on a slow identity provider turns into stuck requests. Put your own timeout around any network call in a policy and fail closed on it.
+If your handler throws, the request fails with HTTP 500. A malformed decision, such as a missing return value, denies access and logs a warning. Bound any network calls your handler makes and fail closed if they time out.
 
 ## Load failures
 
@@ -223,49 +183,28 @@ An app with no policy file builds for every target exactly as before. See [Deplo
 
 ## Adopting a policy on an existing app
 
-Threads created before the policy have `access === undefined`. Either handle that branch (admin-only is the usual answer) or backfill.
-
-Backfill is an **operator script** that constructs the threads store directly. Every in-runtime path to the reserved key is shut on purpose. There is no HTTP endpoint for metadata updates, and the runtime asserts that none of its own metadata patches carry the key.
-
-```ts title="scripts/backfill-thread-access.ts"
-import { THREAD_ACCESS_METADATA_KEY } from "@b4run/sdk"
-import { createThreadsStore } from "@b4run/sqlite-storage"
-
-const store = createThreadsStore({ path: ".b4/threads.sqlite" })
-for (const thread of await store.listThreads()) {
-  if (thread.metadata[THREAD_ACCESS_METADATA_KEY] !== undefined) continue
-  await store.updateMetadata(thread.thread_id, {
-    [THREAD_ACCESS_METADATA_KEY]: { ownerId: "operator-assigned-owner" },
-  })
-}
-```
-
-Like `b4 inspect` and `b4 memory`, this assumes a local operator with filesystem or database access. We document it, but we don't defend against it.
+Check for Threads with no `access` stamp. Restrict them to administrators until you have verified their owners. For an operator backfill, use a migration appropriate to your storage backend and verify each mapping from a trusted source. PATCH can update public annotations but cannot set or change ownership.
 
 ## Identifiers, never secrets
 
-`GET /threads/:thread_id` returns the raw thread, reserved key included. That's deliberate. Hiding it would break round-tripping and make the stamp undebuggable, and that endpoint is gated by the very policy the stamp feeds. Put identifiers in a stamp. Leave out anything whose disclosure to a caller your `read` policy admits would matter.
+Use a stable user or organization ID in a stamp. Standard Thread responses omit the reserved stamp. Keep credentials in your secret store.
 
 ## The run endpoints and middleware
 
-The run endpoints (`POST /threads/:thread_id/runs/stream`, `/runs/wait`, `/resume` and `POST /agui/{routeId}`) plus `GET /threads/:thread_id/pending_interrupts`, `GET /threads/:thread_id/turns` and `GET /threads/:thread_id/events` are on this policy **as well as** [route middleware](/docs/middleware). The two compose as AND. Middleware answers "may this caller run this route", the policy answers "may this caller touch this thread", and a request needs both. Keep middleware doing its per-caller work.
+A standard Run starts through `POST /runs`, `POST /runs/wait`, `POST /runs/stream` or a `run.start` command. Admission authorizes the selected Agent and checks the Thread under `run.create`. Starting a Run on an existing Thread requires `update`. Fetching results and observing the stream require `read` through `run.wait` and `run.stream`.
 
-A `run.*` operation on a thread that exists arrives under `action: "update"`, because starting a turn mutates the thread. Three of these endpoints (`/runs/stream`, `/runs/wait`, `POST /agui/{routeId}`) also **create** the thread when the id names no row. B4.run asks about that under `action: "create"`, then again as the `update` recheck that follows every create (the same two steps `POST /threads` uses). `/resume` is the exception. It needs an already-parked thread, creates nothing and is only ever an `update`.
+When creating a Thread, the runtime asks for `create`, writes the returned stamp and checks the actual stored subject under `update`. A denial on that recheck rolls back the creation. A duplicate `POST /threads` requires read permission before reporting a conflict or returning an existing Thread for `if_exists: "do_nothing"`.
 
-The stamp your `create` handler returns is written into the row, just as it is on `POST /threads`. So a thread born on a run endpoint has an owner from its first turn, and `access === undefined` keeps its one meaning: **created before you adopted a policy**.
+| Operation | Authorization |
+|---|---|
+| Thread GET, history, search and stream | Read the Thread and authorize contributing Agents. |
+| Thread PATCH | Update the Thread, including any state or message changes. |
+| Thread copy and `state.fork` | Read the source and authorize creation and ownership of the destination separately. |
+| Run cancellation | Update the Thread for interruption. Rollback requires delete permission. |
+| Run or Thread deletion | Delete permission on the Thread. |
 
-<Callout type="warn" title="On a client-chosen id, ownership is first come, first served">
-`POST /threads` mints the id itself. The run endpoints take the one the caller sent. This matters most for `POST /agui/{routeId}`, because CopilotKit picks its `threadId` in the browser and never calls `POST /threads`. Whoever names an unused id gets stamped as its owner, which also means anyone your `create` handler admits can claim an id **before** the user who meant to use it, and hold it against them.
+### Choosing IDs
 
-If that matters, mint ids with `POST /threads` and hand the returned `thread_id` to the client. Those ids are server-generated, so nobody can call them first.
+Call `POST /threads` with `{}` to mint a standard UUID. A caller-supplied UUID can be claimed by the first authorized caller to use it. When specifying a new `thread_id` on a Run request, set `if_not_exists: "create"` to allow creation.
 
-The recheck makes the race safe. Two callers can both find the row absent, and a store that upserts hands the loser the winner's row. B4.run re-authorizes the row that actually came back, under `update`, before the run proceeds. It never compares stamps, because a `permit()` with no stamp leaves both sides `undefined` and the comparison would pass.
-</Callout>
-
-`GET /threads/:thread_id/pending_interrupts`, `GET /threads/:thread_id/turns` and `GET /threads/:thread_id/events` compose both checks as AND: the route that parked the interrupts must admit the caller *and* this policy must permit the read. The response doesn't say which one refused. A thread-access deny returns the handler's own `404 thread_not_found`, the same bytes a genuine miss returns. A route-identity refusal returns whatever your middleware returns. B4.run logs neither, so log the denial inside your own policy if you need to tell them apart.
-
-<Callout type="warn" title="On /resume, a thread-access deny replaces a middleware 401">
-`POST /threads/:thread_id/resume`, `GET /threads/:thread_id/pending_interrupts`, `GET /threads/:thread_id/turns` and `GET /threads/:thread_id/events` are the endpoints whose thread-access gate runs **before** middleware, so on them a caller middleware would have refused with a `401` receives this policy's deny instead: a `403` on `/resume`, a `404` on `/pending_interrupts`, `/turns` and `/events`.
-
-We had no choice about that ordering. Middleware needs the route key, and on both endpoints the route key is read from the thread's own metadata. Resolving it means reading a thread the caller isn't yet authorized to read. On `/resume`, gating later also let a denied caller take the thread's resume claim (a denial of service against a parked turn, with no credential needed) and read the `400`/`409` codes as an oracle on a guessed `interruptId`/`resumeKey`. Both checks still apply on both endpoints. Only the order differs.
-</Callout>
+Give AG-UI clients a separate, fresh `threadId`, such as `crypto.randomUUID()`. Their first turn uses `POST /agui/{routeId}` and can create a native Thread with the owner's stamp. Later turns must pass the policy against that subject. Reusing a standard Thread ID for a native turn, or a native ID to create a standard Thread, can return HTTP 404.

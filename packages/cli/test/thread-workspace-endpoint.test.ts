@@ -19,6 +19,7 @@ import { headerAuth } from "./helpers/header-auth.ts"
 import { managedProviderFixture } from "./support/managed-provider.ts"
 
 const TOKEN = "Bearer endpoint-test-token"
+const workspaceKeys = new Map<string, string>()
 const roots: string[] = []
 const handlers: RuntimeFetchHandler[] = []
 afterEach(async () => {
@@ -81,10 +82,12 @@ async function fixture(
     path: string,
     body?: unknown,
     authorization: string | null = TOKEN,
+    signal?: AbortSignal,
   ) =>
     handler.fetch(
       new Request(`http://localhost${path}`, {
         method,
+        ...(signal ? { signal } : {}),
         headers: {
           "content-type": "application/json",
           ...(authorization === null ? {} : { authorization }),
@@ -94,11 +97,16 @@ async function fixture(
           : { body: typeof body === "string" ? body : JSON.stringify(body) }),
       }),
     )
-  const createThread = async () =>
-    ((await (await call("POST", "/threads", { metadata: {} })).json()) as { thread_id: string })
-      .thread_id
+  const createThread = async () => {
+    const thread = (await (await call("POST", "/threads", {})).json()) as {
+      thread_id: string
+      metadata: { b4: { generation: string } }
+    }
+    workspaceKeys.set(thread.thread_id, "protocol-" + thread.metadata.b4.generation)
+    return thread.thread_id
+  }
   const run = (threadId: string, route: string, input = {}) =>
-    call("POST", `/threads/${threadId}/runs/wait`, { route, input })
+    call("POST", "/runs/wait", { thread_id: threadId, agent_id: route, input })
   const inspect = (threadId: string, body: unknown = {}, authorization: string | null = TOKEN) =>
     call("POST", `/threads/${threadId}/workspace/inspect`, body, authorization)
   return { appRoot, physical, handler, call, createThread, run, inspect }
@@ -122,14 +130,14 @@ it("answers what the local reader reads, on an idle thread, with the recorded di
     {
       appRoot: f.appRoot,
       provider: f.physical.provider,
-      threadId,
+      threadId: workspaceKeys.get(threadId)!,
       signal: new AbortController().signal,
     },
     (reader) => inspectWorkspace(reader, {}),
   )
   expect(body.inspection).toEqual(JSON.parse(JSON.stringify(local)))
   const installation = openWorkspaceInstallationReader(f.appRoot)
-  const intent = installation.associations.get(threadId)?.intent
+  const intent = installation.associations.get(workspaceKeys.get(threadId)!)?.intent
   installation.close()
   expect(body).toMatchObject({
     threadId,
@@ -155,7 +163,7 @@ it("holds the run slot: 409 while a run is in flight, and a run cannot start dur
   await started
   const busy = await f.inspect(threadId)
   expect(busy.status).toBe(409)
-  expect(await busy.json()).toMatchObject({ error: { details: { code: "run_in_flight" } } })
+  expect(await busy.json()).toMatchObject({ code: "thread_busy" })
   release()
   expect((await running).status).toBe(200)
   expect((await f.inspect(threadId)).status).toBe(200)
@@ -186,7 +194,7 @@ it("a run and a delete are refused while a read holds the slot, and a cancel abo
   await readerOpened
   const run = await f.run(threadId, "/edit#workflow", { path: "b.txt", text: "b" })
   expect(run.status).toBe(409)
-  expect(await run.json()).toMatchObject({ error: { details: { code: "run_in_flight" } } })
+  expect(await run.json()).toMatchObject({ code: "thread_busy" })
   const deleted = await f.call("DELETE", `/threads/${threadId}`)
   expect(deleted.status).toBe(409)
   proceed()
@@ -194,7 +202,7 @@ it("a run and a delete are refused while a read holds the slot, and a cancel abo
   // The slot is released with the read: the next run goes through.
   expect((await f.run(threadId, "/edit#workflow", { path: "b.txt", text: "b" })).status).toBe(200)
 
-  // A cancel through the registry aborts the read's signal.
+  // A client disconnect aborts the read's signal.
   let proceedAgain!: () => void
   const gateAgain = new Promise<void>((resolve) => {
     proceedAgain = resolve
@@ -210,14 +218,21 @@ it("a run and a delete are refused while a read holds the slot, and a cancel abo
     input.signal.throwIfAborted()
     return open(input)
   }
-  const cancelled = f.inspect(threadId)
+  const abort = new AbortController()
+  const cancelled = f.call(
+    "POST",
+    `/threads/${threadId}/workspace/inspect`,
+    {},
+    TOKEN,
+    abort.signal,
+  )
   await readerOpenedAgain
-  expect((await f.call("POST", `/threads/${threadId}/cancel`, {})).status).toBeLessThan(300)
+  abort.abort()
   expect(readSignal?.aborted).toBe(true)
   proceedAgain()
   const aborted = await cancelled
-  expect(aborted.status).toBe(409)
-  expect(await aborted.json()).toMatchObject({ error: { details: { code: "read_cancelled" } } })
+  expect(aborted.status).toBe(499)
+  expect(await aborted.json()).toMatchObject({ error: { details: { code: "request_aborted" } } })
 })
 
 it("abandons a read the provider never answers at the deadline, and frees the slot", async () => {
@@ -258,8 +273,8 @@ it("403 without the token, and without a policy's allow the thread is not disclo
   const f = await fixture()
   const threadId = await f.createThread()
   await f.run(threadId, "/edit#workflow", { path: "a.txt", text: "a" })
-  expect((await f.inspect(threadId, {}, null)).status).toBe(403)
-  expect((await f.inspect(threadId, {}, "Bearer wrong")).status).toBe(403)
+  expect((await f.inspect(threadId, {}, null)).status).toBe(404)
+  expect((await f.inspect(threadId, {}, "Bearer wrong")).status).toBe(404)
   const defaultDeny = await fixture({ policy: { fallback: () => ({ decision: "deny" }) } })
   expect((await defaultDeny.inspect("any-thread", {}, null)).status).toBe(404)
 })
@@ -316,7 +331,7 @@ it("is not served unless the app opts in, and never tells an unauthorized caller
   const threadId = await off.createThread()
   const response = await off.inspect(threadId)
   expect(response.status).toBe(404)
-  expect(await response.json()).toMatchObject({ error: { message: "Not found" } })
+  expect(await response.json()).toMatchObject({ code: "not_found" })
   // Unauthorized: the gate's answer, on or off alike, and the body is never read.
   const on = await fixture()
   const onThread = await on.createThread()
@@ -325,7 +340,7 @@ it("is not served unless the app opts in, and never tells an unauthorized caller
     [on, onThread],
   ] as const) {
     const denied = await f.inspect(id, "x".repeat(200 * 1024), null)
-    expect(denied.status).toBe(403)
+    expect(denied.status).toBe(404)
     // A streamed body the reader never pulls: the gate answered without reading it.
     let pulls = 0
     const body = new ReadableStream<Uint8Array>(
@@ -344,7 +359,7 @@ it("is not served unless the app opts in, and never tells an unauthorized caller
         duplex: "half",
       } as RequestInit),
     )
-    expect(streamed.status).toBe(403)
+    expect(streamed.status).toBe(404)
     expect(pulls).toBe(0)
   }
 })
@@ -405,7 +420,7 @@ it("names a thread that has not run, and a thread that does not exist", async ()
   })
   const missing = await f.inspect("no-such-thread")
   expect(missing.status).toBe(404)
-  expect(await missing.json()).toMatchObject({ error: { details: { code: "thread_not_found" } } })
+  expect(await missing.json()).toMatchObject({ code: "not_found" })
 })
 
 it("filters ignorePrefixes, and refuses unknown options, limits over the caps and oversized bodies", async () => {
@@ -426,7 +441,8 @@ it("round-trips through readThreadWorkspace", async () => {
   const threadId = await f.createThread()
   await f.run(threadId, "/edit#workflow", { path: "draft/task.json", text: "{}" })
   const installation = openWorkspaceInstallationReader(f.appRoot)
-  const sourceDigest = installation.associations.get(threadId)?.intent.sourceDigest as string
+  const sourceDigest = installation.associations.get(workspaceKeys.get(threadId)!)?.intent
+    .sourceDigest as string
   installation.close()
   const read = await readThreadWorkspace(
     "http://localhost",

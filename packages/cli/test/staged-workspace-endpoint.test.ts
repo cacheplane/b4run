@@ -3,11 +3,11 @@ import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { DatabaseSync } from "node:sqlite"
 import { seedB4Config } from "@b4run/core"
-import {
-  createThreadsStore,
-  openWorkspaceInstallationReader,
-  type ThreadsStore,
-} from "@b4run/sqlite-storage"
+import type {
+  RuntimeStorageFactory,
+  RuntimeStorageRegistrationOptions,
+} from "@b4run/sdk/agent-protocol"
+import { openWorkspaceInstallationReader, sqliteRuntimeStorage } from "@b4run/sqlite-storage"
 import { createSourceBundle } from "@b4run/workspace/node"
 import { afterEach, expect, it, vi } from "vitest"
 import { threadSandboxArtifact } from "../src/lib/build/workspace-artifact.ts"
@@ -112,24 +112,48 @@ async function fixture(
         : { decision: "deny" as const, status: 403 as const }
     },
   }
-  // A threads store the test can reach: to fail a delete, or to remove a row behind the
-  // runtime's back.
-  const store = createThreadsStore({ path: join(appRoot, "threads-under-test.sqlite") })
+  // Exercise the same generation-fenced SQLite transaction as the HTTP routes.
+  let backend: RuntimeStorageRegistrationOptions
   let failNextDelete = false
-  const threadsStore = new Proxy(store, {
-    get(target, key) {
-      if (key === "deleteThread")
-        return async (id: string) => {
-          if (failNextDelete) {
-            failNextDelete = false
-            throw new Error("the threads store is unavailable")
+  const runtimeStorage: RuntimeStorageFactory = (register) =>
+    sqliteRuntimeStorage(appRoot)((registration) => {
+      backend = registration
+      return register({
+        ...registration,
+        async openThread(...args) {
+          const binding = await registration.openThread(...args)
+          if (!binding || !failNextDelete) return binding
+          return {
+            ...binding,
+            transaction: (callback) =>
+              binding.transaction((tx) =>
+                callback({
+                  ...tx,
+                  async deleteThread() {
+                    failNextDelete = false
+                    throw new Error("delete unavailable")
+                  },
+                }),
+              ),
           }
-          return target.deleteThread(id)
-        }
-      const value = Reflect.get(target, key)
-      return typeof value === "function" ? value.bind(target) : value
+        },
+      })
+    })
+  const store = {
+    async getThread(id: string) {
+      return (await backend.readThread(id))?.thread
     },
-  }) as ThreadsStore
+    async key(id: string) {
+      const row = await backend.readThread(id)
+      if (!row) throw new Error("missing Thread")
+      return "protocol-" + row.generation
+    },
+    async deleteThread(id: string) {
+      const binding = await backend.openThread(id, false)
+      if (!binding) throw new Error("missing Thread")
+      await binding.transaction((tx) => tx.deleteThread(crypto.randomUUID()))
+    },
+  }
   const boot = async () => {
     // To race a reclaim against a create, a test hands the runtime a manager whose next
     // attach finds the source gone, exactly as a reclaim between the check and the attach would.
@@ -149,7 +173,7 @@ async function fixture(
       appRoot,
       config: config as never,
       threadAccess: (options.policy ?? threadAccess) as never,
-      threadsStore,
+      runtimeStorage,
       ...(sandboxManager ? { sandboxManager } : {}),
     })
     handlers.push(handler)
@@ -195,8 +219,10 @@ async function fixture(
     create: (workspace: unknown, authorization: string | null = TOKEN) =>
       call("POST", "/threads", { metadata: { purpose: "test" }, workspace }, authorization),
     read: (threadId: string) =>
-      call("POST", `/threads/${threadId}/runs/wait`, {
-        route: "/read#workflow",
+      call("POST", "/runs/wait", {
+        thread_id: threadId,
+        if_not_exists: "create",
+        agent_id: "/read#workflow",
         input: { path: "main.txt" },
       }),
   }
@@ -242,7 +268,9 @@ for (const mode of ["thread", "workspace"] as const)
     expect(JSON.stringify(await run.json())).toContain("staged bytes")
     expect(f.resolved).toEqual([{ threadId, digest: bundle.digest }])
     const installation = openWorkspaceInstallationReader(f.appRoot)
-    expect(installation.associations.get(threadId)?.intent.sourceDigest).toBe(bundle.digest)
+    expect(installation.associations.get(await f.store.key(threadId))?.intent.sourceDigest).toBe(
+      bundle.digest,
+    )
     installation.close()
     await f.restart()
     expect((await f.read(threadId)).status).toBe(200)
@@ -254,7 +282,7 @@ it("refuses a create naming a digest it does not hold, before any thread row", a
   const response = await f.create({ sourceDigest: "a".repeat(64) })
   expect(response.status).toBe(422)
   expect(await response.json()).toMatchObject({
-    error: { details: { code: "workspace_source_not_held" } },
+    code: "workspace_source_not_held",
   })
   expect(rowsCreated(f.decisions)).toBe(0)
 })
@@ -287,12 +315,12 @@ it("refuses a body whose digest differs from the path, a forged digest, and a ma
     expect(storedPayload(f.appRoot, digest)).toBeUndefined()
 })
 
-it("403 without the token, for the upload and for the create, before anything is kept", async () => {
+it("denies requests without the token, for the upload and for the create, before anything is kept", async () => {
   const f = await fixture()
   const bundle = source("x")
   expect((await f.upload(bundle, bundle.digest, null)).status).toBe(403)
   expect(storedPayload(f.appRoot, bundle.digest)).toBeUndefined()
-  expect((await f.create({ sourceDigest: bundle.digest }, null)).status).toBe(403)
+  expect((await f.create({ sourceDigest: bundle.digest }, null)).status).toBe(404)
   expect(rowsCreated(f.decisions)).toBe(0)
   expect((await f.create({ sourceDigest: bundle.digest })).status).toBe(422)
 })
@@ -334,9 +362,9 @@ it("shows the policy the workspace an upload stages and the whole reference a cr
 it("refuses a workspace the app does not accept instead of ignoring it, and hides the option from the unauthorized", async () => {
   const off = await fixture({ stagedWorkspaces: false })
   const response = await off.create({ sourceDigest: "a".repeat(64) })
-  expect(response.status).toBe(400)
+  expect(response.status).toBe(422)
   expect(await response.json()).toMatchObject({
-    error: { details: { code: "workspace_not_accepted" } },
+    code: "not_supported",
   })
   expect((await off.upload(source("x"))).status).toBe(404)
   expect(rowsCreated(off.decisions)).toBe(0)
@@ -346,14 +374,14 @@ it("refuses a workspace the app does not accept instead of ignoring it, and hide
   const big = source("x".repeat(200 * 1024))
   for (const f of [off, on]) {
     expect((await f.upload(big, undefined, null)).status).toBe(403)
-    expect((await f.create({ sourceDigest: "a".repeat(64) }, null)).status).toBe(403)
+    expect((await f.create({ sourceDigest: "a".repeat(64) }, null)).status).toBe(404)
   }
-  // A malformed field is a 400 whether the option is on or off.
-  for (const f of [off, on]) expect((await f.create({ sourceDigest: "not-hex" })).status).toBe(400)
-  // And an app without the option keeps reading create bodies unbounded, as before.
+  // A malformed field is a 422 whether the option is on or off.
+  for (const f of [off, on]) expect((await f.create({ sourceDigest: "not-hex" })).status).toBe(422)
+  // All standard creates have the same size limit.
   expect(
     (await off.call("POST", "/threads", { metadata: { pad: "x".repeat(2 * 1024 * 1024) } })).status,
-  ).toBe(200)
+  ).toBe(413)
 })
 
 it("takes one upload at a time and caps what is staged", async () => {
@@ -378,9 +406,9 @@ it("deletes the thread row when its source is reclaimed between the check and th
   const bundle = source("x")
   await f.upload(bundle)
   const response = await f.create({ sourceDigest: bundle.digest })
-  expect(response.status).toBe(409)
+  expect(response.status).toBe(422)
   expect(await response.json()).toMatchObject({
-    error: { details: { code: "workspace_source_not_held" } },
+    code: "workspace_source_not_held",
   })
   expect(f.written).toHaveLength(1)
   expect(await f.store.getThread(f.written[0] as string)).toBeUndefined()
@@ -450,7 +478,7 @@ it("refuses a definition the held source cannot make: a link over a file", async
     environmentLinks: [{ path: "main.txt", target: "/x" }],
   })
   expect(response.status).toBe(422)
-  expect(await response.json()).toMatchObject({ error: { details: { code: "workspace_invalid" } } })
+  expect(await response.json()).toMatchObject({ code: "workspace_invalid" })
   expect(rowsCreated(f.decisions)).toBe(0)
 })
 
@@ -537,14 +565,14 @@ it("refuses a create naming a source an admission stored for another thread", as
   ).thread_id
   expect((await f.read(a)).status).toBe(200)
   const installation = openWorkspaceInstallationReader(f.appRoot)
-  const digest = installation.associations.get(a)?.intent.sourceDigest
+  const digest = installation.associations.get(await f.store.key(a))?.intent.sourceDigest
   installation.close()
   expect(digest).toBe(secret.digest)
   // Its digest is public (inspection answers it); naming it must not hand B A's files.
   const response = await f.create({ sourceDigest: secret.digest })
   expect(response.status).toBe(422)
   expect(await response.json()).toMatchObject({
-    error: { details: { code: "workspace_source_not_held" } },
+    code: "workspace_source_not_held",
   })
   expect(rowsCreated(f.decisions)).toBe(1)
 })
@@ -582,7 +610,7 @@ it("binds an upload to its uploader, so a policy can refuse another principal's 
     metadata: {},
     workspace: { sourceDigest: bundle.digest },
   })
-  expect(stolen.status).toBe(403)
+  expect(stolen.status).toBe(404)
   const own = await call("u-1", "POST", "/threads", {
     metadata: {},
     workspace: { sourceDigest: bundle.digest },
@@ -625,35 +653,38 @@ it("limits the creates naming a workspace that run at once", async () => {
   expect(first.r.status).toBe(429)
   expect(first.r.headers.get("retry-after")).toBe("1")
   expect(await first.r.json()).toMatchObject({
-    error: { details: { code: "workspace_create_in_flight" } },
+    code: "capacity_exceeded",
   })
   const plain = f.call("POST", "/threads", { metadata: {} })
-  await expect.poll(() => blocked).toBe(5)
-  release()
+  // SQLite serializes the rechecks under the write lock. A plain create
+  // waits for that transaction but does not consume a staging slot.
+  try {
+    await expect.poll(() => blocked).toBe(1)
+  } finally {
+    release()
+  }
   expect((await plain).status).toBe(200)
   const rest = await Promise.all(creates)
   expect(rest.map((r) => r.status).sort()).toEqual([200, 200, 200, 200, 429])
+  expect(blocked).toBe(5)
   // The slots are free again.
   expect((await f.create({ sourceDigest: bundle.digest })).status).toBe(200)
 })
 
-it("answers an oversized create the gate's refusal first, so the option stays hidden", async () => {
-  const f = await fixture()
-  const big = {
-    metadata: { pad: "x".repeat(1024 * 1024) },
-    workspace: { sourceDigest: "a".repeat(64) },
+it("applies the protocol byte limit before parsing a create, regardless of workspace support", async () => {
+  for (const stagedWorkspaces of [true, false]) {
+    const f = await fixture({ stagedWorkspaces })
+    const big = {
+      metadata: { pad: "x".repeat(1024 * 1024) },
+      workspace: { sourceDigest: "a".repeat(64) },
+    }
+    for (const token of [TOKEN, null]) {
+      const response = await f.call("POST", "/threads", big, token)
+      expect(response.status).toBe(413)
+      expect(await response.json()).toMatchObject({ code: "body_too_large" })
+    }
+    expect(rowsCreated(f.decisions)).toBe(0)
   }
-  expect((await f.call("POST", "/threads", big, null)).status).toBe(403)
-  const off = await fixture({ stagedWorkspaces: false })
-  expect((await off.call("POST", "/threads", big, null)).status).toBe(403)
-  // Authorized: the limit answers, and the policy saw a plain create (nothing read yet).
-  expect((await f.call("POST", "/threads", big)).status).toBe(413)
-  expect(f.decisions.filter((d) => d.operation === "thread.create").at(-1)).toEqual({
-    action: "create",
-    operation: "thread.create",
-    requestedWorkspace: undefined,
-  })
-  expect(rowsCreated(f.decisions)).toBe(0)
 })
 
 it("abandons an upload whose body stalls past the deadline, and frees the slot", async () => {
@@ -689,23 +720,25 @@ for (const route of ["runs/wait", "runs/stream"] as const)
       (await (await f.create({ sourceDigest: bundle.digest })).json()) as { thread_id: string }
     ).thread_id
     await f.store.deleteThread(threadId)
-    const response = await f.call("POST", `/threads/${threadId}/${route}`, {
-      route: "/read#workflow",
+    const response = await f.call("POST", `/${route}`, {
+      thread_id: threadId,
+      if_not_exists: "create",
+      agent_id: "/read#workflow",
       input: { path: "main.txt" },
     })
     await response.text()
     expect(f.resolved).toEqual([{ threadId, digest: undefined }])
   })
 
-it("keeps a row whose attach finds a staged workspace already there: it may be another create's", async () => {
+it("rolls back a competing attach without detaching the original workspace", async () => {
   const f = await fixture({ attachRefusedOnce: true, attachRefusal: "already_staged" })
   const bundle = source("x")
   await f.upload(bundle)
   const response = await f.create({ sourceDigest: bundle.digest })
   expect(response.status).toBe(409)
-  expect(await response.json()).toMatchObject({ error: { details: { code: "already_staged" } } })
+  expect(await response.json()).toMatchObject({ code: "workspace_conflict" })
   expect(f.written).toHaveLength(1)
-  expect(await f.store.getThread(f.written[0] as string)).toBeDefined()
+  expect(await f.store.getThread(f.written[0] as string)).toBeUndefined()
 })
 
 it("refuses, before reading the body, an upload whose policy stamp cannot be kept as its uploader", async () => {

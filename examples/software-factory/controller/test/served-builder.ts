@@ -97,11 +97,12 @@ export async function serveBuilder(): Promise<ServedBuilder> {
       )
     },
     async runTurn(threadId, content) {
-      const response = await fetch(`${url}/threads/${encodeURIComponent(threadId)}/runs/wait`, {
+      const response = await fetch(`${url}/runs/wait`, {
         method: "POST",
         headers: { "content-type": "application/json", ...WORKER_AUTHORIZATION },
         body: JSON.stringify({
-          route: "/build#agent",
+          thread_id: threadId,
+          agent_id: "/build#agent",
           input: { messages: [{ role: "user", content }] },
         }),
       })

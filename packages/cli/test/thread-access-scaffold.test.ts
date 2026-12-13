@@ -1,5 +1,4 @@
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises"
-import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
 import { afterEach, describe, expect, it } from "vitest"
@@ -42,7 +41,10 @@ const templateSource = (name: string): Promise<string> =>
 type Handler = Awaited<ReturnType<typeof createRuntimeFetchHandler>>
 
 async function setup(): Promise<Handler> {
-  const appRoot = await mkdtemp(join(tmpdir(), "b4-thread-access-scaffold-"))
+  // The template imports @b4run/sdk. Use the same dependency tree as the CLI.
+  const appRoot = await mkdtemp(
+    fileURLToPath(new URL("../.thread-access-scaffold-", import.meta.url)),
+  )
   cleanup.push(() => rm(appRoot, { force: true, recursive: true }))
   const files: Record<string, string> = {
     "b4.config.ts": "export default {}\n",
@@ -84,7 +86,11 @@ function post(path: string, payload?: unknown, headers: Record<string, string> =
 }
 
 function runStream(threadId: string, headers: Record<string, string>): Request {
-  return post(`/threads/${threadId}/runs/stream`, { input: {}, route: ROUTE_KEY }, headers)
+  return post(
+    "/runs/stream",
+    { thread_id: threadId, input: {}, agent_id: ROUTE_KEY, if_not_exists: "create" },
+    headers,
+  )
 }
 
 /** The body CopilotKit posts: the thread id is chosen in the browser. */
@@ -129,11 +135,11 @@ describe("the scaffolded thread-access policy, driven end to end", () => {
     await drain(mine)
 
     const theirs = await handler.fetch(runStream(threadId, BOB))
-    expect(theirs.status).toBe(403)
+    expect(theirs.status).toBe(404)
     await drain(theirs)
 
     const anon = await handler.fetch(runStream(threadId, ANONYMOUS))
-    expect(anon.status).toBe(403)
+    expect(anon.status).toBe(404)
     await drain(anon)
 
     expect(
@@ -150,36 +156,25 @@ describe("the scaffolded thread-access policy, driven end to end", () => {
           new Request(`http://localhost/threads/${threadId}`, { headers: BOB, method: "DELETE" }),
         )
       ).status,
-    ).toBe(403)
+    ).toBe(404)
   }, 30_000)
 
-  it("runs AG-UI turns on a thread the caller minted, and keeps running them", async () => {
+  it("keeps an Agent Protocol UUID reserved even when an AG-UI client presents it", async () => {
     const handler = await setup()
-    // The recipe the scaffold documents for a client that picks its own thread
-    // id: mint the id through POST /threads, which is the ONLY path that stamps
-    // an owner, then hand that id to the AG-UI client as its `threadId`.
-    const threadId = await mintThread(handler, ALICE)
-
-    const first = await handler.fetch(aguiTurn(threadId, ALICE))
-    expect(first.status).toBe(200)
-    await drain(first)
-
-    // The second turn, deliberately. A thread whose row exists but carries no
-    // stamp is admin-only under this policy, so a recipe that authorizes turn
-    // one and denies turn two would pass a one-turn test and brick a real
-    // conversation.
-    const second = await handler.fetch(aguiTurn(threadId, ALICE))
-    expect(second.status).toBe(200)
-    await drain(second)
-
-    const intruder = await handler.fetch(aguiTurn(threadId, BOB))
-    expect(intruder.status).toBe(403)
-    await drain(intruder)
+    const id = await mintThread(handler, ALICE)
+    for (const headers of [ALICE, BOB]) {
+      const collision = await handler.fetch(aguiTurn(id, headers))
+      expect(collision.status).toBe(404)
+      await drain(collision)
+    }
+    const mine = await handler.fetch(runStream(id, ALICE))
+    expect(mine.status).toBe(200)
+    await drain(mine)
   }, 30_000)
 
   it("serves a run on a client-chosen id, and gives that id to the caller who named it first", async () => {
     const handler = await setup()
-    const threadId = "t-client-chosen"
+    const threadId = crypto.randomUUID()
 
     // The flow CopilotKit actually drives: an id picked in the browser, never
     // minted through POST /threads. The run endpoint creates the row, and B4.run
@@ -201,14 +196,14 @@ describe("the scaffolded thread-access policy, driven end to end", () => {
     expect(other.status).toBe(403)
     await drain(other)
     const streamed = await handler.fetch(runStream(threadId, BOB))
-    expect(streamed.status).toBe(403)
+    expect(streamed.status).toBe(404)
     await drain(streamed)
 
-    // The thread is alice's on every axis, not just the run endpoints.
+    // A native AG-UI turn does not mint a standard Thread, even for its owner.
     expect(
       (await handler.fetch(new Request(`http://localhost/threads/${threadId}`, { headers: ALICE })))
         .status,
-    ).toBe(200)
+    ).toBe(404)
     expect(
       (await handler.fetch(new Request(`http://localhost/threads/${threadId}`, { headers: BOB })))
         .status,
@@ -217,7 +212,7 @@ describe("the scaffolded thread-access policy, driven end to end", () => {
 
   it("denies an unauthenticated run on a client-chosen id, and creates no row for it", async () => {
     const handler = await setup()
-    const threadId = "t-anonymous-chosen"
+    const threadId = crypto.randomUUID()
 
     // The scaffold is deny-by-default and `principalOf` is the only thing that
     // opens it — on the implicit create as much as anywhere else.
@@ -226,7 +221,7 @@ describe("the scaffolded thread-access policy, driven end to end", () => {
     await drain(anonymous)
 
     const streamed = await handler.fetch(runStream(threadId, ANONYMOUS))
-    expect(streamed.status).toBe(403)
+    expect(streamed.status).toBe(404)
     await drain(streamed)
 
     // A denied caller must not be able to squat an id the way an allowed one
@@ -251,7 +246,7 @@ describe("the scaffolded thread-access policy, driven end to end", () => {
       new Request(`http://localhost/threads/${owned}`, { headers: BOB }),
     )
     const neverExisted = await handler.fetch(
-      new Request("http://localhost/threads/t-never-existed", { headers: BOB }),
+      new Request(`http://localhost/threads/${crypto.randomUUID()}`, { headers: BOB }),
     )
     expect(notYours.status).toBe(neverExisted.status)
     expect(await notYours.text()).toBe(await neverExisted.text())
@@ -261,10 +256,13 @@ describe("the scaffolded thread-access policy, driven end to end", () => {
       new Request(`http://localhost/threads/${owned}`, { headers: BOB, method: "DELETE" }),
     )
     const deleteNeverExisted = await handler.fetch(
-      new Request("http://localhost/threads/t-never-existed", { headers: BOB, method: "DELETE" }),
+      new Request(`http://localhost/threads/${crypto.randomUUID()}`, {
+        headers: BOB,
+        method: "DELETE",
+      }),
     )
     expect(deleteNotYours.status).toBe(deleteNeverExisted.status)
     expect(await deleteNotYours.text()).toBe(await deleteNeverExisted.text())
-    expect(deleteNotYours.status).toBe(403)
+    expect(deleteNotYours.status).toBe(404)
   }, 30_000)
 })

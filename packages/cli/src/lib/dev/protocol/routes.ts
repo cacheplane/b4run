@@ -1,0 +1,364 @@
+import { createPlanningMarker, staticMarkerFs } from "@b4run/core"
+import { agentBackendAdapter } from "@b4run/langchain/internal/runtime"
+import { createThreadPermissionsStore } from "@b4run/permissions"
+import type { RuntimeStorageFactory, RuntimeTransaction } from "@b4run/sdk/agent-protocol"
+import { type AdmissionServiceOptions, createAdmissionService } from "../../runtime/admission.js"
+import type {
+  BootResolvedInstances,
+  PrepareRouteExecutionOptions,
+} from "../../runtime/execute-route-core.js"
+import { getPreparedRouteModules } from "../../runtime/execute-route-core.js"
+import { createExecutionHost } from "../../runtime/executor.js"
+import { createInputService } from "../../runtime/inputs.js"
+import { createPermissionService } from "../../runtime/permissions.js"
+import { pureDirname } from "../../runtime/pure-path.js"
+import { createRuntimeStorageHost, runtimeStorageRegistration } from "../../runtime/storage-host.js"
+import { createProtocolThreadReader } from "../../runtime/thread-resources.js"
+import {
+  AgentCatalogError,
+  type AgentCatalogOptions,
+  authorizeProtocolAgent,
+  createAgentCatalog,
+} from "./catalog.js"
+import { ProtocolError, protocolErrorResponse } from "./errors.js"
+import { invokeProtocolRoute } from "./invoke.js"
+import { mergePublicMessages } from "./messages.js"
+import { readNativeSnapshot } from "./native-snapshot.js"
+import { handleAgentRoutes } from "./routes-agents.js"
+import { handleCommandRoutes } from "./routes-commands.js"
+import { handleRunRoutes } from "./routes-runs.js"
+import { handleStreamRoutes } from "./routes-stream.js"
+import { createProtocolThreadService, handleThreadRoutes } from "./routes-threads.js"
+import type { ProtocolServices } from "./services.js"
+
+export type ProtocolBoot = Pick<
+  AgentCatalogOptions,
+  | "appRoot"
+  | "registry"
+  | "resolved"
+  | "clientTools"
+  | "middleware"
+  | "approvalGrants"
+  | "config"
+  | "boot"
+> &
+  Pick<BootResolvedInstances, "memoryStore" | "permissionsStore" | "threadsStore"> &
+  Pick<PrepareRouteExecutionOptions, "sandboxManager"> &
+  Pick<
+    ProtocolServices,
+    "policy" | "shutdown" | "apAttachMaxViewers" | "apSseHeartbeatIntervalMs"
+  > & {
+    readonly isInspecting?: (id: string) => boolean
+    readonly nativeStores?: (
+      request: Request,
+    ) => Required<Pick<BootResolvedInstances, "threadsStore" | "checkpointer">>
+    readonly factory?: RuntimeStorageFactory
+    readonly profile?: "node-sqlite" | "node-postgres" | "host-reduced"
+  }
+
+const chatSchema = {
+  type: "object",
+  properties: {
+    messages: {
+      type: "array",
+      items: {
+        type: "object",
+        properties: { id: { type: "string" }, role: { type: "string" }, content: {} },
+      },
+    },
+  },
+}
+const responseSchema = {
+  type: "object",
+  additionalProperties: false,
+  properties: { decision: { enum: ["once", "always", "deny"] }, grant: { type: "string" } },
+  required: ["decision"],
+}
+function discovery(options: ProtocolBoot, request: Request, storage?: ProtocolServices["storage"]) {
+  const backend = storage && runtimeStorageRegistration(storage)
+  const grants = options.approvalGrants?.mode ?? "off"
+  return createAgentCatalog({
+    ...options,
+    request,
+    limits: { requestBytes: 1048576, pendingPrompts: 64, viewer: { bytes: 4194304, events: 1024 } },
+    ...(backend
+      ? {
+          routeSchemas: new Map(
+            options.registry.entries
+              .filter((r) => r.mode === "agent")
+              .map((r) => [r.assistantId, { input_schema: chatSchema, output_schema: chatSchema }]),
+          ),
+          capabilities: (route) => ({
+            "ap.io.messages": route.mode === "agent",
+            "ap.io.streaming": true,
+            "run.b4.protocol": {
+              v: 1,
+              openapi: "0.1.6",
+              cddl: "0.0.20",
+              profile: options.profile ?? "host-reduced",
+              transports: { commands: true, sse: true, websocket: false },
+              backgroundRuns: true,
+              continueAfterDisconnect: true,
+              webhooks: false,
+            },
+            "run.b4.recovery": {
+              v: 1,
+              threadMetadata: "b4",
+              historyMetadata: "b4",
+              eventEnvelope: "b4",
+              replaySeconds: 86400,
+              replayBytes: 67108864,
+              resultSecondsAfterTemporaryCleanup: 604800,
+              receiptSecondsAfterSettlement: 604800,
+            },
+            "run.b4.permissions": {
+              v: 1,
+              completeSet: true,
+              decisions: ["once", "always", "deny"],
+              grants,
+              allowAlways: Boolean(options.permissionsStore),
+              responseSchema,
+            },
+            "run.b4.controls": {
+              v: 1,
+              injection: route.mode === "agent",
+              systemInjection: false,
+              rollback: Boolean(backend.rollback),
+              stateEdit: true,
+              copy: !!backend.supportsCopy,
+              fork: route.mode === "agent" && !!backend.supportsCopy,
+              forkNamespaces: "root",
+              resume: { update: false, goto: false, config: false },
+            },
+          }),
+        }
+      : {}),
+  })
+}
+
+async function start(options: ProtocolBoot) {
+  if (!options.factory) throw new ProtocolError("storage_unavailable")
+  const storage = await createRuntimeStorageHost(
+    options.factory,
+    options.sandboxManager
+      ? {}
+      : {
+          prepareTemporaryCleanup: async ({ installationId, threadId, generation }) => ({
+            kind: "none",
+            installationId,
+            threadId,
+            generation,
+          }),
+        },
+  )
+  try {
+    const authority: AdmissionServiceOptions = {
+      storage,
+      ...(options.isInspecting ? { isInspecting: options.isInspecting } : {}),
+      ensureAvailable: async (id) => {
+        if (await options.threadsStore?.getThread(id)) throw new ProtocolError("not_found")
+      },
+      deploymentId: storage.installationId,
+      ...(options.policy ? { policy: options.policy } : {}),
+      catalog: (request) => discovery(options, request, storage),
+      authorizeAgent: async (request, id) => authorizeProtocolAgent({ ...options, request }, id),
+      resolveAgent: async (route) => ({
+        boundary: {
+          adapter: {
+            parseInput: (input) => input,
+            ...(route.mode === "agent" ? { messages: { reduce: mergePublicMessages } } : {}),
+          },
+        },
+      }),
+    }
+    const { failpoint: _failpoint, ...base } = authority
+    const permissions = createPermissionService({
+      ...base,
+      grants: options.approvalGrants?.mode ?? "off",
+      resolvePermissions: async ({ thread }) => {
+        const base =
+          typeof options.permissionsStore === "function"
+            ? await options.permissionsStore()
+            : options.permissionsStore
+        const scoped = options.sandboxManager?.threadPermissions("protocol-" + thread.generation)
+        return base && scoped ? createThreadPermissionsStore({ base, ...scoped }) : base
+      },
+    })
+    const admission = createAdmissionService(authority)
+    const inputs = createInputService({
+      ...authority,
+      resolveTarget: async ({ run, namespaceBinding }) => {
+        const agentId = namespaceBinding?.agentId ?? run.run.agent_id
+        if (!agentId || options.registry.lookup(agentId)?.mode !== "agent")
+          throw new ProtocolError("not_supported")
+        return {
+          agentId,
+          adapter: agentBackendAdapter,
+          namespaceGeneration: namespaceBinding?.namespaceGeneration ?? run.run.run_id,
+          systemInjection: false,
+        }
+      },
+    })
+    const historyKey = await crypto.subtle.generateKey({ name: "HMAC", hash: "SHA-256" }, false, [
+      "sign",
+      "verify",
+    ])
+    const stateFields = async (agentId: string) => {
+      const route = options.registry.lookup(agentId)
+      if (!route) throw new ProtocolError("not_found")
+      if (route.mode !== "agent") return []
+      const bundled = options.boot?.staticModules?.routes.find(
+        (entry) => entry.assistantId === agentId,
+      )
+      const prepared =
+        bundled ??
+        (await getPreparedRouteModules(
+          { appRoot: options.appRoot, routeId: route.routeId, routeFile: route.routeFile },
+          options.boot?.bootFallbacks,
+        ))
+      const fields = prepared.stateFields ?? []
+      // Capability fields participate in the same public checkpoint as
+      // state.ts. Use the identical marker and seed as route execution.
+      const routeManifest = options.registry.manifest
+      const markerFs =
+        options.boot?.bootFallbacks?.markerFs ??
+        (bundled?.markerFiles ? staticMarkerFs(bundled.markerFiles) : undefined)
+      if (!routeManifest || !markerFs) return fields
+      const marker = createPlanningMarker()
+      const context = { appRoot: options.appRoot, routeManifest, markerFs, descriptor: undefined }
+      const routeDir = pureDirname(route.routeFile)
+      if (!(await marker.detect(routeDir, context))) return fields
+      const plan = await marker.load(routeDir, context)
+      return [...fields, ...(plan.stateFields ?? [])]
+    }
+    const execution = createExecutionHost({
+      ...authority,
+      admission,
+      permissions,
+      invoke: (context) => invokeProtocolRoute(options, context, permissions, stateFields),
+    })
+    const services: ProtocolServices = {
+      ...options,
+      ...authority,
+      stateFields,
+      execution,
+      admission,
+      permissions,
+      inputs,
+      historyKey,
+      backgroundRuns: true,
+      continueAfterDisconnect: true,
+    }
+    const threads = createProtocolThreadService({
+      ...services,
+      deleteThread: async (tx: RuntimeTransaction) => {
+        await tx.deleteThread(crypto.randomUUID())
+      },
+    })
+    await execution.start()
+    return { services, threads }
+  } catch (error) {
+    await storage.close()
+    throw error
+  }
+}
+
+export function createProtocolRoutes(options: ProtocolBoot) {
+  let ready: ReturnType<typeof start> | undefined
+  const open = () =>
+    (ready ??= start(options).catch((error) => {
+      ready = undefined
+      throw error
+    }))
+  return {
+    async workspace(request: Request, id: string) {
+      const { services } = await open()
+      return createProtocolThreadReader(services)(
+        request,
+        id,
+        "thread.workspace",
+        async (tx, cut) => {
+          if (cut.thread.thread.status === "busy" || (await tx.executionOwner()))
+            throw new ProtocolError("thread_busy")
+          return "protocol-" + tx.scope.generation
+        },
+      )
+    },
+    async recoverWorkspaces() {
+      const manager = options.sandboxManager
+      if (!manager?.managed || !options.factory) return
+      const { services } = await open()
+      const backend = runtimeStorageRegistration(services.storage)
+      const threads = new Map(
+        (await backend.listThreads()).map((row) => ["protocol-" + row.generation, row]),
+      )
+      await manager.reconcileDeletions(async (key) => {
+        const row = threads.get(key)
+        if (row) {
+          const store = await backend.openThread(row.thread.thread_id, false, row.generation)
+          if (!store) throw new ProtocolError("storage_unavailable")
+          await store.transaction((tx) => tx.deleteThread(crypto.randomUUID()))
+          threads.delete(key)
+        } else if (!key.startsWith("protocol-")) {
+          await options.resolved?.checkpointer?.deleteThread?.(key)
+          await options.threadsStore?.deleteThread(key)
+        }
+      })
+      await manager.sweepStagedThreads(
+        async (key) => threads.has(key) || Boolean(await options.threadsStore?.getThread(key)),
+      )
+    },
+    async owns(id: string) {
+      if (!options.factory || !/^[0-9a-f-]{36}$/i.test(id)) return false
+      const { services } = await open()
+      return Boolean(await runtimeStorageRegistration(services.storage).readThread(id))
+    },
+    async fetch(request: Request): Promise<Response> {
+      try {
+        const url = new URL(request.url)
+        if (
+          !/^\/(?:agents|threads|runs)(?:\/|$)/.test(url.pathname) ||
+          /^\/threads\/[^/]+\/(?:runs|cancel|resume|turns|events|pending_interrupts|state)(?:\/|$)/.test(
+            url.pathname,
+          )
+        )
+          throw new ProtocolError("not_found")
+        if (url.pathname.startsWith("/agents/")) {
+          const result = await handleAgentRoutes(request, url, async () =>
+            options.factory
+              ? (await open()).services.catalog(request)
+              : discovery(options, request),
+          )
+          if (result) {
+            result.headers.set("Cache-Control", "no-store")
+            return result
+          }
+          throw new ProtocolError("not_found")
+        }
+        if (request.method === "GET" && request.headers.has("B4-Native-Thread-Id")) {
+          return await readNativeSnapshot(options, request, url)
+        }
+        const { threads, services } = await open()
+        const result =
+          (await handleThreadRoutes(request, url, threads)) ??
+          (await handleRunRoutes(request, url, services)) ??
+          (await handleCommandRoutes(request, url, services)) ??
+          (await handleStreamRoutes(request, url, services))
+        if (!result) throw new ProtocolError("not_found")
+        return result
+      } catch (error) {
+        return protocolErrorResponse(
+          error instanceof AgentCatalogError ? new ProtocolError(error.code) : error,
+        )
+      }
+    },
+    async close(drainMs: number) {
+      const active = await ready?.catch(() => undefined)
+      if (!active) return
+      active.services.admission.close()
+      await active.services.execution.close({ drainMs })
+      await active.services.storage.close()
+      ready = undefined
+    },
+  }
+}

@@ -1,0 +1,186 @@
+import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises"
+import { join } from "node:path"
+import type { B4Thread } from "@b4run/sdk/agent-protocol"
+import type { CallbackManagerForLLMRun } from "@langchain/core/callbacks/manager"
+import { BaseChatModel } from "@langchain/core/language_models/chat_models"
+import { AIMessage, AIMessageChunk, type BaseMessage } from "@langchain/core/messages"
+import { ChatGenerationChunk, type ChatResult } from "@langchain/core/outputs"
+import { afterEach, describe, expect, it, vi } from "vitest"
+import { startRuntimeServer } from "../src/lib/dev/runtime-server.ts"
+
+const cleanup: Array<() => Promise<void>> = []
+afterEach(async () => {
+  vi.doUnmock("@langchain/openai")
+  for (const close of cleanup.splice(0).reverse()) await close()
+})
+async function boot() {
+  const appRoot = await mkdtemp(join(import.meta.dirname, "../.protocol-http-"))
+  cleanup.push(() => rm(appRoot, { force: true, recursive: true, maxRetries: 5 }))
+  await writeFile(join(appRoot, "package.json"), '{"type":"module"}')
+  await writeFile(join(appRoot, "b4.config.ts"), "export default {}")
+  for (const [name, source] of Object.entries({
+    chat: 'import {agent} from "@b4run/sdk"; export default agent({model:"gpt-5-mini",systemPrompt:"Local chat."})',
+    echo: "export const workflow=async (input)=>input",
+  })) {
+    const dir = join(appRoot, "src/app", name)
+    await mkdir(dir, { recursive: true })
+    await writeFile(join(dir, "index.ts"), source)
+  }
+  const server = await startRuntimeServer({ appRoot, port: 0, host: "127.0.0.1" })
+  cleanup.push(server.close)
+  const send = (path: string, body?: unknown, method = body === undefined ? "GET" : "POST") =>
+    fetch(server.url + path, {
+      method,
+      signal: AbortSignal.timeout(10000),
+      ...(body === undefined
+        ? {}
+        : { headers: { "content-type": "application/json" }, body: JSON.stringify(body) }),
+    })
+  return send
+}
+
+describe("Agent Protocol over Node HTTP", () => {
+  it("retires the previous dialect and revokes deleted generations", async () => {
+    const send = await boot()
+    const thread_id = crypto.randomUUID(),
+      path = "/threads/" + thread_id
+    for (const suffix of [
+      "/events",
+      "/turns",
+      "/pending_interrupts",
+      "/state",
+      "/runs/stream",
+      "/resume",
+      "/runs/wait",
+      "/cancel",
+    ]) {
+      const response = await send(
+        path + suffix,
+        suffix.includes("runs") || suffix === "/resume" || suffix === "/cancel" ? {} : undefined,
+      )
+      expect(response.status).toBe(404)
+      expect(response.headers.get("content-type")).toContain("json")
+    }
+    expect((await send("/agui/%2Fecho%23workflow")).status).toBe(404)
+    const created = (await (await send("/threads", { thread_id })).json()) as B4Thread
+    expect(created).toMatchObject({ thread_id })
+    const result = (await (
+      await send("/runs/wait", { thread_id, agent_id: "/echo#workflow", input: { answer: 42 } })
+    ).json()) as { run: { run_id: string } }
+    expect(result).toMatchObject({ run: { status: "success" }, values: { answer: 42 } })
+    expect((await send(path, undefined, "DELETE")).ok).toBe(true)
+    expect((await send(path)).status).toBe(404)
+    expect((await send("/runs/" + result.run.run_id)).status).toBe(404)
+    const next = (await (await send("/threads", { thread_id })).json()) as B4Thread
+    expect(next.metadata.b4.generation).not.toBe(created.metadata.b4.generation)
+  }, 20000)
+
+  it("supports b4app main discovery, generation-bound command, replay and Run reconciliation", async () => {
+    let calls = 0
+    class ControlledModel extends BaseChatModel {
+      constructor(_options: Record<string, unknown>) {
+        super({})
+      }
+      _llmType() {
+        return "canonical-native-scope"
+      }
+      bindTools() {
+        return this
+      }
+      async _generate(): Promise<ChatResult> {
+        calls++
+        return { generations: [{ text: "done", message: new AIMessage("done") }] }
+      }
+      async *_streamResponseChunks(
+        _messages: BaseMessage[],
+        _options: this["ParsedCallOptions"],
+        runManager?: CallbackManagerForLLMRun,
+      ) {
+        calls++
+        const chunk = new ChatGenerationChunk({
+          text: "done",
+          message: new AIMessageChunk({ content: "done" }),
+        })
+        yield chunk
+        await runManager?.handleLLMNewToken("done", undefined, undefined, undefined, undefined, {
+          chunk,
+        })
+      }
+    }
+    vi.doMock("@langchain/openai", () => ({ ChatOpenAI: ControlledModel }))
+
+    const send = await boot()
+    const selected = "/chat#agent",
+      agentPath = "/agents/" + encodeURIComponent(selected)
+    const agent = await (await send(agentPath)).json()
+    expect(agent).toMatchObject({
+      agent_id: selected,
+      capabilities: {
+        "ap.io.messages": true,
+        "ap.io.streaming": true,
+        "run.b4.protocol": { transports: { sse: true, commands: true } },
+        "run.b4.recovery": { v: 1 },
+        "run.b4.permissions": { completeSet: true, responseSchema: { type: "object" } },
+      },
+    })
+    const schema = await (await send(agentPath + "/schemas")).json()
+    for (const key of ["input_schema", "output_schema"])
+      expect(schema).toMatchObject({ [key]: { properties: { messages: { type: "array" } } } })
+    const thread_id = crypto.randomUUID(),
+      path = "/threads/" + thread_id
+    const created = (await (await send("/threads", { thread_id })).json()) as B4Thread
+    const { generation, throughSeq } = created.metadata.b4
+    expect(calls).toBe(0)
+    const subscription = send(path + "/stream", {
+      channels: ["messages", "lifecycle"],
+      namespaces: [[]],
+      since: throughSeq,
+      b4: { v: 1, generation },
+    })
+    const submissionId = crypto.randomUUID()
+    const command = {
+      id: 1,
+      method: "run.start",
+      params: {
+        assistantId: selected,
+        input: { messages: [{ id: crypto.randomUUID(), role: "user", content: "hi" }] },
+        metadata: { b4: { v: 1, submissionId, expected: { generation } } },
+      },
+    }
+    const response = (await (await send(path + "/commands", command)).json()) as {
+      result: { runId: string }
+    }
+    expect(response).toMatchObject({ type: "success", meta: { b4: { receipt: { submissionId } } } })
+    const runId = response.result.runId
+    const joined = await (await send("/runs/" + runId + "/wait")).json()
+    expect(joined).toMatchObject({ run: { status: "success", run_id: runId } })
+    const observer = await subscription
+    expect(observer.status).toBe(200)
+    const reader = observer.body!.pipeThrough(new TextDecoderStream()).getReader()
+    let received = ""
+    try {
+      while (!received.includes("text-delta")) {
+        const { done, value } = await reader.read()
+        if (done) break
+        received += value
+      }
+    } finally {
+      await reader.cancel()
+    }
+    expect(received).toContain(runId)
+    expect(received).toContain("text-delta")
+    expect(received).toContain("done")
+    expect(await (await send("/runs/" + runId)).json()).toMatchObject({
+      run_id: runId,
+      status: "success",
+    })
+    expect(await (await send(path + "/commands", command)).json()).toMatchObject({
+      result: { runId },
+      meta: { b4: { receipt: { replayed: true } } },
+    })
+    const image = (await (await send(path)).json()) as B4Thread
+    expect(image.metadata.b4.generation).toBe(generation)
+    expect(image.metadata.b4.throughSeq).toBeGreaterThan(throughSeq)
+    expect(calls).toBe(1)
+  }, 25000)
+})

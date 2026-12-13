@@ -10,6 +10,8 @@ import { startRuntimeServer } from "./runtime-server.js"
 
 export interface ServeRuntimeOptions {
   readonly appRoot: string
+  /** Coordinated backend for standard protocol operations. */
+  readonly runtimeStorage?: import("@b4run/sdk/agent-protocol").RuntimeStorageFactory
   readonly host?: string
   readonly port?: number
   readonly installSignalHandlers?: boolean
@@ -120,6 +122,7 @@ export async function serveRuntime(opts: ServeRuntimeOptions): Promise<ServeRunt
     ...(opts.config ? { config: opts.config } : {}),
     ...(opts.memoryStore ? { memoryStore: opts.memoryStore } : {}),
     ...(opts.middleware ? { middleware: opts.middleware } : {}),
+    ...(opts.runtimeStorage ? { runtimeStorage: opts.runtimeStorage } : {}),
     ...(opts.modules ? { modules: opts.modules } : {}),
     ...(opts.permissionsStore ? { permissionsStore: opts.permissionsStore } : {}),
     permissionsMode: "boot",

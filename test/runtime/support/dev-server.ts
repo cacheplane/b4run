@@ -78,11 +78,12 @@ export async function invokeRunsWait(
   baseUrl: string,
   invocation: RunsWaitInvocation,
 ): Promise<Response> {
-  const threadId = `t-test-${randomUUID().slice(0, 8)}`
-  return await fetch(new URL(`/threads/${encodeURIComponent(threadId)}/runs/wait`, baseUrl), {
+  return await fetch(new URL("/runs/wait", baseUrl), {
     body: JSON.stringify({
       input: invocation.input,
-      route: invocation.assistantId,
+      agent_id: invocation.assistantId,
+      thread_id: randomUUID(),
+      if_not_exists: "create",
     }),
     headers: {
       "content-type": "application/json",
@@ -98,8 +99,7 @@ export async function postRunsWait(
     readonly headers?: Readonly<Record<string, string>>
   },
 ): Promise<Response> {
-  const threadId = `t-test-${randomUUID().slice(0, 8)}`
-  return await fetch(new URL(`/threads/${encodeURIComponent(threadId)}/runs/wait`, baseUrl), {
+  return await fetch(new URL("/runs/wait", baseUrl), {
     body: options.body,
     headers: {
       "content-type": "application/json",

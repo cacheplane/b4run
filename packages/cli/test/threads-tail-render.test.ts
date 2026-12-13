@@ -1,122 +1,107 @@
-import { describe, expect, it } from "vitest"
-import { parseStateFrame } from "../src/lib/threads/attach-state.js"
-import { renderFrame, renderSnapshot } from "../src/lib/threads/tail-render.js"
+import { expect, it } from "vitest"
+import { renderFrame, renderSnapshot } from "../src/lib/threads/tail-render.ts"
 
 const base = {
-  anchor: null,
-  input: null,
-  interrupts: [],
-  live: false,
-  resume: false,
-  run_started_at: null,
   status: "idle",
-  turn: null,
-  values: null,
+  generation: "g",
+  throughSeq: 1,
+  live: false,
+  messages: [],
+  activity: [],
+  pending: [],
+  complete: true,
+  run: null,
 }
 
-describe("renderSnapshot", () => {
-  it("renders a media part as a placeholder, never its base64", () => {
-    const data = "A".repeat(4096)
-    const lines = renderSnapshot(
-      parseStateFrame({
-        ...base,
-        values: {
-          messages: [
-            {
-              role: "user",
-              content: [
-                { type: "text", text: "look" },
-                { type: "image", source: { type: "data", value: data, mimeType: "image/png" } },
-                { type: "image", data, mimeType: "image/jpeg" },
-              ],
-            },
-          ],
-        },
-      }),
-    )
-    const text = lines.join("\n")
-    expect(text).toContain('"text":"look"')
-    expect(text).toContain("[image image/png]")
-    expect(text).toContain("[image image/jpeg]")
-    expect(text).not.toContain("AAAAAAAA")
-  })
-
-  it("renders committed messages, then applies input when this is not a resume", () => {
-    const lines = renderSnapshot(
-      parseStateFrame({
-        ...base,
-        live: true,
-        status: "busy",
-        anchor: "cp-1",
-        run_started_at: "T0",
-        input: { messages: [{ role: "user", content: "run it" }] },
-        values: {
-          messages: [
-            { role: "user", content: "hi" },
-            { role: "assistant", content: "hi there" },
-          ],
-        },
-        turn: [
-          { type: "chunk", data: "wor" },
-          { type: "chunk", data: "king" },
+it("renders media placeholders without base64 data", () => {
+  const data = "A".repeat(4096)
+  const lines = renderSnapshot({
+    ...base,
+    messages: [
+      {
+        role: "user",
+        content: [
+          { type: "text", text: "look" },
+          { type: "image", source: { type: "data", value: data, mimeType: "image/png" } },
+          { type: "image", data, mimeType: "image/jpeg" },
+          { type: "audio", base64: data },
         ],
-      }),
-    )
-    const text = lines.join("\n")
-    expect(text).toContain("hi there")
-    expect(text).toContain("run it") // applied: resume is false
-    expect(text).toContain("working") // turn[] rendered through renderFrame
-  })
-
-  it("does NOT apply input to the transcript during a resume turn", () => {
-    const lines = renderSnapshot(
-      parseStateFrame({
-        ...base,
-        live: true,
-        resume: true,
-        status: "busy",
-        anchor: "cp-1",
-        run_started_at: "T0",
-        input: { resume: [{ interruptId: "i1", status: "resolved" }] },
-        values: { messages: [{ role: "user", content: "hi" }] },
-      }),
-    )
-    const text = lines.join("\n")
-    expect(text).toContain("hi")
-    expect(text).not.toContain('"resolved"') // echoed for correlation only, never applied
-  })
-
-  it("warns when the digest was truncated", () => {
-    const lines = renderSnapshot(
-      parseStateFrame({ ...base, live: true, turn: null, turn_truncated: true }),
-    )
-    expect(lines.join("\n")).toMatch(/truncat/i)
-  })
-
-  it("lists parked interrupts on the durable path", () => {
-    const lines = renderSnapshot(
-      parseStateFrame({
-        ...base,
-        status: "interrupted",
-        interrupts: [{ interruptId: "i1", resumeKey: "r1", value: { tool: "deployProd" } }],
-      }),
-    )
-    expect(lines.join("\n")).toContain("i1")
-  })
+      },
+    ],
+  }).join("\n")
+  expect(lines).toContain('"text":"look"')
+  expect(lines).toContain("[image image/png]")
+  expect(lines).toContain("[image image/jpeg]")
+  expect(lines).toContain("[audio]")
+  expect(lines).not.toContain("AAAAAAAA")
 })
 
-describe("renderFrame", () => {
-  it("renders each frame kind", () => {
-    expect(renderFrame({ event: "chunk", data: "tok" }).join("")).toContain("tok")
-    expect(
-      renderFrame({ event: "tool_call", data: { name: "ping", input: {} } }).join(""),
-    ).toContain("ping")
-    expect(renderFrame({ event: "done", data: { output: null } }).join("")).toMatch(/done/i)
-  })
+it("prints committed messages once, without echoing grant tokens or resume input", () => {
+  const output = renderSnapshot({
+    ...base,
+    live: true,
+    status: "busy",
+    run: { previousRunId: "r1", input: "private approval" },
+    messages: [
+      { role: "assistant", content: "hello" },
+      { role: "user", content: "do it" },
+    ],
+    activity: [
+      { type: "message", payload: { messageId: "m" } },
+      { type: "plan", payload: { title: "work" } },
+      { type: "subagent", payload: { name: "child" } },
+    ],
+    pending: [
+      { data: { interruptId: "i1", payload: { tool: "effect" }, b4: { grant: "private grant" } } },
+    ],
+    complete: false,
+  }).join("\n")
+  expect(output).toContain("assistant: hello\nuser: do it")
+  expect(output).toContain("[plan]")
+  expect(output).toContain("[subagent]")
+  expect(output).toContain("[interrupt] i1")
+  expect(output).toContain("older activity")
+  expect(output).not.toContain("private")
+  expect(output).not.toContain("messageId")
+})
 
-  it("renders nothing for a streamed argument fragment so the tail is not flooded", () => {
-    expect(
-      renderFrame({ event: "tool_call_args", data: { id: "c1", name: "ping", delta: '{"a":' } }),
-    ).toEqual([])
-  })
+it("preserves text, reasoning, tools, and uncertain outcomes", () => {
+  expect(
+    renderFrame("messages", {
+      event: "content-block-delta",
+      delta: { type: "text-delta", text: "tok" },
+    }),
+  ).toEqual(["tok"])
+  expect(
+    renderFrame("messages", {
+      event: "content-block-delta",
+      delta: { type: "reasoning-delta", reasoning: "think" },
+    }),
+  ).toEqual(["[reasoning] think"])
+  expect(renderFrame("tools", { event: "tool-started", toolName: "ping", input: {} })).toEqual([
+    "[tool_call] ping {}",
+  ])
+  expect(
+    renderFrame("tools", { event: "tool-finished", toolName: "ping", output: "pong" }),
+  ).toEqual(["[tool_result] ping pong"])
+  expect(
+    renderFrame("custom", {
+      name: "b4.run",
+      payload: {
+        phase: "settled",
+        status: "error",
+        reason: "execution_lost",
+        effectsUncertain: true,
+      },
+    }),
+  ).toEqual(["[outcome] error execution_lost (effects uncertain)"])
+})
+
+it("does not flood the display with argument fragments", () => {
+  expect(
+    renderFrame("messages", {
+      event: "content-block-delta",
+      delta: { type: "tool-call-delta", args: "{" },
+    }),
+  ).toEqual([])
 })

@@ -91,16 +91,20 @@ function fakePermissionsStore(): PermissionsStore {
 
 async function runsWait(
   handler: Awaited<ReturnType<typeof createRuntimeFetchHandler>>,
-  threadId: string,
 ): Promise<{ status: number; body: Record<string, unknown> }> {
   const response = await handler.fetch(
-    new Request(`http://localhost/threads/${threadId}/runs/wait`, {
-      body: JSON.stringify({ input: {}, route: "/probe#workflow" }),
+    new Request("http://localhost/runs/wait", {
+      body: JSON.stringify({ input: {}, agent_id: "/probe#workflow" }),
       headers: { "content-type": "application/json" },
       method: "POST",
     }),
   )
-  return { body: (await response.json()) as Record<string, unknown>, status: response.status }
+  const result = (await response.json()) as {
+    run: { status: string }
+    values: Record<string, unknown>
+  }
+  expect(result).toMatchObject({ run: { status: "success" } })
+  return { body: result.values, status: response.status }
 }
 
 async function writeAllowAllReads(appRoot: string): Promise<void> {
@@ -172,11 +176,11 @@ describe("createRuntimeFetchHandler — no per-request sqlite opens", () => {
     const threadsOpensAtBoot = vi.mocked(createThreadsStore).mock.calls.length
     const checkpointerOpensAtBoot = vi.mocked(sqliteCheckpointer).mock.calls.length
 
-    const first = await runsWait(handler, "th-boot-1")
+    const first = await runsWait(handler)
     expect(first.status).toBe(200)
     expect(first.body).toEqual({ ok: true })
 
-    const second = await runsWait(handler, "th-boot-2")
+    const second = await runsWait(handler)
     expect(second.status).toBe(200)
     expect(second.body).toEqual({ ok: true })
 
@@ -195,13 +199,13 @@ describe("createRuntimeFetchHandler — permissions mode", () => {
     const handler = await createRuntimeFetchHandler({ appRoot })
     cleanup.push(() => handler.close())
 
-    const before = await runsWait(handler, "th-perm-fresh-1")
+    const before = await runsWait(handler)
     expect(before.status).toBe(200)
     expect(before.body.allowed).toBe(false)
 
     await writeAllowAllReads(appRoot)
 
-    const after = await runsWait(handler, "th-perm-fresh-2")
+    const after = await runsWait(handler)
     expect(after.status).toBe(200)
     expect(after.body).toEqual({ allowed: true, content: "top-secret" })
   }, 30_000)
@@ -211,13 +215,13 @@ describe("createRuntimeFetchHandler — permissions mode", () => {
     const handler = await createRuntimeFetchHandler({ appRoot, permissionsMode: "boot" })
     cleanup.push(() => handler.close())
 
-    const before = await runsWait(handler, "th-perm-boot-1")
+    const before = await runsWait(handler)
     expect(before.status).toBe(200)
     expect(before.body.allowed).toBe(false)
 
     await writeAllowAllReads(appRoot)
 
-    const after = await runsWait(handler, "th-perm-boot-2")
+    const after = await runsWait(handler)
     expect(after.status).toBe(200)
     expect(after.body.allowed).toBe(false)
   }, 30_000)

@@ -139,7 +139,7 @@ describe("controller routes", () => {
 
     const second = await served.run(id, "/work-orders/cancel#workflow", { id })
     expect(second.status).toBe(409) // run_in_flight from the runtime
-    expect(second.body).toMatchObject({ error: { details: { code: "run_in_flight" } } })
+    expect(second.body).toMatchObject({ code: "thread_busy" })
 
     // Hold this invocation's actual domain-cancel cleanup after its worker RPC
     // returns. The work-order row may be cancelled while the request still owns
@@ -165,19 +165,19 @@ describe("controller routes", () => {
       responseSettled = true
     })
     try {
-      expect(await served.cancel(id)).toBe(200)
+      expect(await served.cancel(id)).toBe(204)
       await cancelEntered
       expect(responseSettled).toBe(false)
       const duringCleanup = await served.run(id, "/work-orders/cancel#workflow", { id })
       expect(duringCleanup.status).toBe(409)
-      expect(duringCleanup.body).toMatchObject({ error: { details: { code: "run_in_flight" } } })
+      expect(duringCleanup.body).toMatchObject({ code: "thread_busy" })
     } finally {
       release()
       cancellation.mockRestore()
     }
     const result = await inflight
-    expect(result.status).toBe(409) // run_cancelled: the caller re-reads the row
-    expect(result.body).toMatchObject({ error: { details: { code: "run_cancelled" } } })
+    expect(result.status).toBe(200)
+    expect(result.body).toMatchObject({ run: { status: "interrupted" } })
 
     // The route observes Stop after its cancellation work settles. The domain
     // row remains the operator's source for the confirmed work-order outcome.

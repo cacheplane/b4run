@@ -2,6 +2,7 @@ import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
 import { B4_TURN_METADATA_KEY, readPersistedTurnEnd, type ThreadAccessPolicy } from "@b4run/sdk"
+import type { RecoveryV1 } from "@b4run/sdk/agent-protocol"
 import type { RunnableConfig } from "@langchain/core/runnables"
 import { MemorySaver } from "@langchain/langgraph"
 import {
@@ -15,8 +16,10 @@ import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest"
 import { type B4PostgresSaver, postgresCheckpointer } from "../../postgres-storage/dist/node.js"
 import { createAimock } from "../../testing/dist/aimock-runner.js"
 import { script } from "../../testing/dist/fixture-builder.js"
+import { readPendingInterrupts } from "../src/lib/dev/pending-interrupts.ts"
 import { createRuntimeFetchHandler } from "../src/lib/dev/runtime-fetch-handler.js"
 import { terminalStatus } from "../src/lib/dev/terminal-status.js"
+import { memoryThreadsStore } from "./helpers/fetch-entry-fixture.ts"
 import { headerAuth } from "./helpers/header-auth.ts"
 import { atomicWriteLines, waitForFile } from "./helpers/probe-file.js"
 
@@ -158,10 +161,12 @@ async function withAimock(fixtures: ReturnType<ReturnType<typeof script>["build"
  * which is the hook-less app. */
 async function createHandler(
   appRoot: string,
-  checkpointer?: BaseCheckpointSaver,
+  checkpointer: BaseCheckpointSaver = new MemorySaver(),
   threadAccess?: ThreadAccessPolicy,
 ) {
+  const { store: threadsStore } = memoryThreadsStore()
   const handler = await createRuntimeFetchHandler({
+    threadsStore,
     auth: headerAuth("x-actor"),
     appRoot,
     apSseHeartbeatIntervalMs: 60_000,
@@ -170,7 +175,7 @@ async function createHandler(
     ...(threadAccess ? { threadAccess } : {}),
   })
   cleanup.push(() => handler.close())
-  return handler
+  return { ...handler, checkpointer, threadsStore }
 }
 
 type Handler = Awaited<ReturnType<typeof createHandler>>
@@ -179,52 +184,6 @@ type Handler = Awaited<ReturnType<typeof createHandler>>
 // Requests, readers, assertions
 // ---------------------------------------------------------------------------
 
-function runStreamRequest(
-  threadId: string,
-  route: string,
-  input: unknown = {},
-  headers: Record<string, string> = {},
-): Request {
-  return new Request(`http://localhost/threads/${threadId}/runs/stream`, {
-    body: JSON.stringify({ input, route }),
-    headers: { "content-type": "application/json", ...headers },
-    method: "POST",
-  })
-}
-
-function parkRunRequest(
-  threadId: string,
-  message: string,
-  headers: Record<string, string> = {},
-): Request {
-  return new Request(`http://localhost/threads/${threadId}/runs/stream`, {
-    body: JSON.stringify({
-      input: { messages: [{ content: message, role: "user" }] },
-      route: "/park#agent",
-    }),
-    headers: { "content-type": "application/json", ...headers },
-    method: "POST",
-  })
-}
-
-/** Same turn as parkRunRequest, but on the blocking (non-streaming) endpoint —
- * the one spec §4 leaves out of the parked-STATUS work. */
-function parkWaitRequest(
-  threadId: string,
-  message: string,
-  headers: Record<string, string> = {},
-): Request {
-  return new Request(`http://localhost/threads/${threadId}/runs/wait`, {
-    body: JSON.stringify({
-      input: { messages: [{ content: message, role: "user" }] },
-      route: "/park#agent",
-    }),
-    headers: { "content-type": "application/json", ...headers },
-    method: "POST",
-  })
-}
-
-/** The same park, driven through the endpoint the CopilotKit UIs actually use. */
 function aguiParkRequest(
   threadId: string,
   message: string,
@@ -243,18 +202,6 @@ function aguiParkRequest(
     headers: { "content-type": "application/json", ...headers },
     method: "POST",
   })
-}
-
-function pendingInterruptsRequest(threadId: string, headers: Record<string, string> = {}): Request {
-  return new Request(`http://localhost/threads/${threadId}/pending_interrupts`, { headers })
-}
-
-interface PendingInterruptsBody {
-  readonly interrupts: ReadonlyArray<{
-    readonly interruptId: string
-    readonly resumeKey: string | null
-    readonly value?: Record<string, unknown>
-  }>
 }
 
 interface ErrorBody {
@@ -304,39 +251,36 @@ async function readHeadTurnEnd(checkpointer: BaseCheckpointSaver, threadId: stri
   )
 }
 
-async function waitForParkedWrite(
-  checkpointer: BaseCheckpointSaver,
-  threadId: string,
-  timeoutMs = 15_000,
-): Promise<void> {
-  await waitFor(async () => {
-    const tuple = await checkpointer.getTuple({
-      configurable: { checkpoint_ns: "", thread_id: threadId },
-    })
-    const channels = tuple?.pendingWrites?.map(([, channel]) => channel) ?? []
-    expect(channels).toContain("__interrupt__")
-  }, timeoutMs)
+async function readPendingInterruptsBody(handler: Handler, threadId: string) {
+  const snapshot = await readPendingInterrupts(handler.checkpointer, threadId)
+  return { interrupts: snapshot?.interrupts ?? [] }
 }
-
-async function readPendingInterruptsBody(
-  handler: Handler,
+async function threadStatus(handler: Handler, threadId: string) {
+  return (await handler.threadsStore.getThread(threadId))?.status
+}
+function runStreamRequest(threadId: string, route: string, _input?: unknown) {
+  return new Request(`http://localhost/agui/${encodeURIComponent(route)}`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({
+      threadId,
+      runId: crypto.randomUUID(),
+      messages: [{ id: "m2", role: "user", content: "another turn" }],
+      tools: [],
+      state: {},
+      context: [],
+      forwardedProps: {},
+    }),
+  })
+}
+const parkRunRequest = aguiParkRequest
+function resumeRequest(
   threadId: string,
+  interruptId: string,
   headers: Record<string, string> = {},
-): Promise<PendingInterruptsBody> {
-  const response = await handler.fetch(pendingInterruptsRequest(threadId, headers))
-  expect(response.status).toBe(200)
-  return (await response.json()) as PendingInterruptsBody
+) {
+  return aguiResumeRequest(threadId, "/park#agent", interruptId, headers)
 }
-
-// ---------------------------------------------------------------------------
-// A checkpointer that reports one unaddressable pending write: the outer id is
-// not a 32-hex resume key, so the parse yields the interrupt AND sets
-// `malformed`. The seeding route is a plain graph, which never checkpoints, so
-// the base tuple here is genuinely absent — the write is grafted onto an empty
-// checkpoint rather than onto a real one. That is enough for this endpoint,
-// which reads only `pendingWrites`.
-// ---------------------------------------------------------------------------
-
 const MALFORMED_THREAD_ID = "t-malformed"
 
 const MALFORMED_WRITE: CheckpointPendingWrite = [
@@ -385,103 +329,26 @@ class BreakAfterParkSaver extends MemorySaver {
   }
 }
 
-describe("GET /threads/:thread_id/pending_interrupts", () => {
-  it("returns 404 thread_not_found for a thread that does not exist", async () => {
-    const handler = await createHandler(await fixtureApp())
-
-    const response = await handler.fetch(pendingInterruptsRequest("t-missing"))
-
-    expect(response.status).toBe(404)
-    const body = (await response.json()) as ErrorBody
-    expect(body.error.details?.code).toBe("thread_not_found")
+it("reports malformed native pending writes without exposing them as standard approvals", async () => {
+  const saver = new MalformedPendingWritesSaver()
+  saver.armed = true
+  expect(await readPendingInterrupts(saver, MALFORMED_THREAD_ID)).toMatchObject({
+    malformed: true,
+    interrupts: [{ interruptId: "perm-malformed", resumeKey: null }],
   })
-
-  it("returns an empty list for a thread that ran without parking", async () => {
-    const handler = await createHandler(await fixtureApp())
-    const threadId = "t-no-interrupts"
-    await drain(await handler.fetch(runStreamRequest(threadId, "/echo#graph")))
-
-    const response = await handler.fetch(pendingInterruptsRequest(threadId))
-
-    expect(response.status).toBe(200)
-    // Pinned on the success path specifically: this is where a cache would be
-    // tempting and where a stale answer would be wrong.
-    expect(response.headers.get("cache-control")).toBe("no-store")
-    expect(await response.json()).toEqual({ interrupts: [] })
-  }, 30_000)
-
-  it("returns the parked interrupt with the payload that renders its prompt", async () => {
-    await withAimock(
-      script().user("deploy to staging").callsTool("deployProd", { env: "staging" }).build(),
-    )
-    const saver = new MemorySaver()
-    const handler = await createHandler(await fixtureApp(), saver)
-    const threadId = "t-parked-payload"
-
-    const text = await readSseText(
-      await handler.fetch(parkRunRequest(threadId, "deploy to staging")),
-    )
-    expect(text).toContain("event: interrupt")
-    // A parked turn has not ended: the head checkpoint carries no `b4:turn`,
-    // so a thread restored from storage shows the prompt, not a finished turn.
-    expect(await readHeadTurnEnd(saver, threadId)).toBeUndefined()
-
-    const body = await readPendingInterruptsBody(handler, threadId)
-
-    expect(body.interrupts).toHaveLength(1)
-    const [parked] = body.interrupts
-    expect(parked?.interruptId).toMatch(/^perm-/)
-    expect(parked?.resumeKey).toMatch(/^[0-9a-f]{32}$/)
-    // The whole point of the endpoint: everything a reloaded UI needs to put
-    // the permission prompt back on screen, with no live stream.
-    expect(parked?.value).toMatchObject({
-      detail: { toolName: "deployProd" },
-      interruptId: parked?.interruptId,
-      kind: "tool",
-      type: "permission-request",
-    })
-  }, 60_000)
-
-  it("lists a malformed pending write and never surfaces the malformed flag", async () => {
-    const saver = new MalformedPendingWritesSaver()
-    const handler = await createHandler(await fixtureApp(), saver)
-    await drain(await handler.fetch(runStreamRequest(MALFORMED_THREAD_ID, "/echo#graph")))
-    saver.armed = true
-
-    const response = await handler.fetch(pendingInterruptsRequest(MALFORMED_THREAD_ID))
-
-    expect(response.status).toBe(200)
-    // Reported, not withheld: this endpoint says what is parked. POST /resume
-    // is the surface that refuses to act on writes it cannot address safely
-    // (malformed_checkpoint), and `malformed` is not part of this contract.
-    expect(await response.json()).toEqual({
-      interrupts: [
-        {
-          interruptId: "perm-malformed",
-          resumeKey: null,
-          value: { interruptId: "perm-malformed" },
-        },
-      ],
-    })
-  }, 30_000)
 })
-
-/** Rejects unless `x-allow` is present, echoing what it observed so a test can
- * pin the middleware inputs a body-less GET produces. */
-const ECHO_MIDDLEWARE = [
-  'import { allow, defineMiddleware, reject } from "@b4run/sdk"',
-  "export default defineMiddleware((req) =>",
-  '  req.headers["x-allow"] ? allow() : reject(403, { method: req.method, routeId: req.routeId }),',
-  ")",
-  "",
-].join("\n")
-
-/** Route-SCOPED policy: `/park` is admin-only, every other route is open to
- * everyone. This is the shape that makes a last-run-route gate exploitable —
- * the unprivileged caller is genuinely allowed to run `/echo`, so nothing stops
- * them from moving the thread's recorded route onto it. The blanket
- * ECHO_MIDDLEWARE above cannot express that, which is why one route per thread
- * was enough for every other gating test here. */
+it("retains the pending native write if the saver throws immediately after persisting it", async () => {
+  await withAimock(
+    script().user("deploy to staging").callsTool("deployProd", { env: "staging" }).build(),
+  )
+  const saver = new BreakAfterParkSaver()
+  const handler = await createHandler(await fixtureApp(), saver)
+  const threadId = "native-failed-park"
+  const text = await (await handler.fetch(aguiParkRequest(threadId, "deploy to staging"))).text()
+  expect(text).toContain("RUN_ERROR")
+  const { interrupts } = await readPendingInterruptsBody(handler, threadId)
+  expect(interrupts[0]?.interruptId).toMatch(/^perm-/)
+}, 30000)
 const ADMIN_PARK_MIDDLEWARE = [
   'import { allow, defineMiddleware, reject } from "@b4run/sdk"',
   "export default defineMiddleware((req) =>",
@@ -492,569 +359,219 @@ const ADMIN_PARK_MIDDLEWARE = [
   "",
 ].join("\n")
 
-/**
- * The ROUTE-IDENTITY axis of this endpoint's gating: which route's middleware
- * authorizes the read, and the parking route being pinned as that identity so a
- * run on a weaker route cannot repoint it.
- *
- * It is one of two axes, not the whole gate. Thread access is the other, and
- * they compose as AND — see the `pending_interrupts thread access` block below
- * for that half and for why one axis was not enough. Every case here installs
- * no policy, which is the hook-less app: route identity is then the only thing
- * refusing, so these assertions stay about it alone.
- */
-describe("GET /threads/:thread_id/pending_interrupts — gating", () => {
-  it("refuses a thread that has never run with 409 thread_route_unknown", async () => {
-    const handler = await createHandler(await fixtureApp())
-    const created = await handler.fetch(new Request("http://localhost/threads", { method: "POST" }))
-    const { thread_id: threadId } = (await created.json()) as { thread_id: string }
-
-    const response = await handler.fetch(pendingInterruptsRequest(threadId))
-
-    // Fail closed: with no route there is no identity for route-scoped
-    // middleware to gate on, and interrupt payloads must never fall through.
-    expect(response.status).toBe(409)
-    const body = (await response.json()) as ErrorBody
-    expect(body.error.details?.code).toBe("thread_route_unknown")
+const owner = { "x-actor": "owner", "x-admin": "1" }
+const ownerOnly: ThreadAccessPolicy = {
+  fallback: (req) => (req.principal?.id === "owner" ? { decision: "allow" } : { decision: "deny" }),
+}
+function standard(
+  path: string,
+  body?: unknown,
+  headers: Record<string, string> = owner,
+  method = body === undefined ? "GET" : "POST",
+) {
+  return new Request(`http://localhost${path}`, {
+    method,
+    headers: { "content-type": "application/json", ...headers },
+    ...(body === undefined ? {} : { body: JSON.stringify(body) }),
   })
-
-  it("gates on middleware, which observes method GET and the thread's route", async () => {
-    const handler = await createHandler(await fixtureApp({ "src/middleware.ts": ECHO_MIDDLEWARE }))
-    const threadId = "t-gated"
-
-    // Prove the fixture middleware RAN before reading anything into a 200. An
-    // unloadable fixture now fails the boot rather than silently yielding no
-    // middleware, but a handler that never calls runMiddleware would still serve
-    // 200s here and make this GET look gated when it is not.
-    // This pair is also the "identical to the POST stream" gating assertion.
-    const streamRejected = await handler.fetch(runStreamRequest(threadId, "/echo#graph"))
-    expect(streamRejected.status).toBe(403)
-    expect(await streamRejected.json()).toEqual({ method: "POST", routeId: "/echo" })
-
-    // The rejected POST never reached the threads store, so this allowed run is
-    // what creates the thread and records its route.
-    const seeded = await handler.fetch(
-      runStreamRequest(threadId, "/echo#graph", {}, { "x-allow": "1" }),
-    )
-    expect(seeded.status).toBe(200)
-    await drain(seeded)
-
-    const rejected = await handler.fetch(pendingInterruptsRequest(threadId))
-    expect(rejected.status).toBe(403)
-    // B4.run's first AP endpoint where middleware sees a method other than POST.
-    expect(await rejected.json()).toEqual({ method: "GET", routeId: "/echo" })
-
-    const allowed = await handler.fetch(pendingInterruptsRequest(threadId, { "x-allow": "1" }))
-    expect(allowed.status).toBe(200)
-    expect(await allowed.json()).toEqual({ interrupts: [] })
-  }, 30_000)
-
-  it("gates on the route persisted in thread metadata when nothing ran in-process", async () => {
-    const handler = await createHandler(await fixtureApp({ "src/middleware.ts": ECHO_MIDDLEWARE }))
-
-    // Pins the restart path: the in-memory threadRouteMap is populated by a run
-    // in THIS process, so it is empty for a thread created with metadata and
-    // never run. Only the durable `thread.metadata.route` arm can supply the
-    // identity here — the arm a server restart leaves as the sole survivor.
-    const created = await handler.fetch(
-      new Request("http://localhost/threads", {
-        body: JSON.stringify({ metadata: { route: "/echo#graph" } }),
-        headers: { "content-type": "application/json" },
-        method: "POST",
-      }),
-    )
-    expect(created.status).toBe(200)
-    const { thread_id: threadId } = (await created.json()) as { thread_id: string }
-
-    const rejected = await handler.fetch(pendingInterruptsRequest(threadId))
-
-    // A 409 here would mean the metadata arm never ran; a 200 would mean the
-    // gate was skipped entirely.
-    expect(rejected.status).toBe(403)
-    expect(await rejected.json()).toEqual({ method: "GET", routeId: "/echo" })
-
-    const allowed = await handler.fetch(pendingInterruptsRequest(threadId, { "x-allow": "1" }))
-    expect(allowed.status).toBe(200)
-    expect(await allowed.json()).toEqual({ interrupts: [] })
-  }, 30_000)
-
-  it("refuses with 409 thread_route_unknown when the recorded route is gone, without echoing it", async () => {
+}
+async function recover(handler: Handler, id: string) {
+  const response = await handler.fetch(standard("/threads/" + id))
+  expect(response.status).toBe(200)
+  return (await response.json()) as { status: string; metadata: { b4: RecoveryV1 } }
+}
+function submit(thread_id: string, extra: Record<string, unknown> = {}) {
+  return {
+    thread_id,
+    agent_id: "/park#agent",
+    if_not_exists: "create",
+    messages: [{ role: "user", content: "deploy to staging" }],
+    ...extra,
+  }
+}
+describe("Thread recovery for pending approvals", () => {
+  it("reports missing Threads, empty pending lists and closed turns without a park", async () => {
     const handler = await createHandler(await fixtureApp())
-
-    // A recorded route the registry cannot resolve. Reachable in the field
-    // whenever a route file is renamed or deleted while a thread that ran it
-    // still exists; reachable here because POST /threads takes client-supplied
-    // metadata, the same seam the persisted-route test above uses.
-    const created = await handler.fetch(
-      new Request("http://localhost/threads", {
-        body: JSON.stringify({ metadata: { route: "/retired-route#agent" } }),
-        headers: { "content-type": "application/json" },
-        method: "POST",
-      }),
-    )
+    const thread_id = crypto.randomUUID()
+    expect((await handler.fetch(standard(`/threads/${thread_id}`))).status).toBe(404)
+    const created = await handler.fetch(standard("/threads", { thread_id }))
     expect(created.status).toBe(200)
-    const { thread_id: threadId } = (await created.json()) as { thread_id: string }
-
-    const response = await handler.fetch(pendingInterruptsRequest(threadId))
-
-    expect(response.status).toBe(409)
-    const body = (await response.json()) as ErrorBody
-    // Same code as the never-ran arm: both mean "no usable route identity".
-    expect(body.error.details?.code).toBe("thread_route_unknown")
-    // Route middleware has NOT run at this point — it cannot, since resolving
-    // the identity it gates on is what just failed — so on a hook-less app like
-    // this one the caller is entirely ungated here. The server-derived key must
-    // therefore not come back: it would tell anyone who can name a thread id
-    // which route it ran. (With a policy installed, thread access has already
-    // allowed this caller by now; that is a second axis, not a substitute, and
-    // an app with no policy is exactly the case this has to hold for.)
-    // The sibling `Unknown route: ...` sites may echo because there the key came
-    // from the caller's own request body.
-    expect(body.error.message).not.toContain("/retired-route")
-    expect(JSON.stringify(body)).not.toContain("retired-route")
-  })
-
-  it("keeps gating on the route that PARKED after a weaker route runs on the thread", async () => {
-    await withAimock(
-      script().user("deploy to staging").callsTool("deployProd", { env: "staging" }).build(),
-    )
-    const saver = new MemorySaver()
-    const handler = await createHandler(
-      await fixtureApp({ "src/middleware.ts": ADMIN_PARK_MIDDLEWARE }),
-      saver,
-    )
-    const threadId = "t-route-swap"
-
-    // An admin parks a permission prompt on the protected route.
-    const parkedRun = await handler.fetch(
-      parkRunRequest(threadId, "deploy to staging", { "x-admin": "1" }),
-    )
-    expect(parkedRun.status).toBe(200)
-    expect(await readSseText(parkedRun)).toContain("event: interrupt")
-
-    // The unprivileged caller is refused, as they must be.
-    const beforeSwap = await handler.fetch(pendingInterruptsRequest(threadId))
-    expect(beforeSwap.status).toBe(403)
-    expect(await beforeSwap.json()).toEqual({ routeId: "/park" })
-
-    // Now they run a route the policy DOES allow them, on the same thread. The
-    // run itself is legitimate; `/echo` is a plain graph that never touches the
-    // checkpointer, so the parked `__interrupt__` write survives it untouched.
-    const swap = await handler.fetch(runStreamRequest(threadId, "/echo#graph"))
-    expect(swap.status).toBe(200)
-    await drain(swap)
-
-    // ...and the weaker turn did not stamp its own end onto the parked head:
-    // a graph route has no checkpointer, so the only head it could reach is
-    // the admin's parked one, and a parked turn has not ended.
-    expect(await readHeadTurnEnd(saver, threadId)).toBeUndefined()
-
-    // Gating identity must still be the PARKING route. Resolving it from the
-    // last run instead hands this caller the interruptId/resumeKey pair that
-    // POST /resume needs to answer someone else's permission prompt.
-    const afterSwap = await handler.fetch(pendingInterruptsRequest(threadId))
-    expect(afterSwap.status).toBe(403)
-    expect(await afterSwap.json()).toEqual({ routeId: "/park" })
-
-    // ...and the admin still gets the prompt back.
-    const allowed = await handler.fetch(pendingInterruptsRequest(threadId, { "x-admin": "1" }))
-    expect(allowed.status).toBe(200)
-    expect(((await allowed.json()) as PendingInterruptsBody).interrupts).toHaveLength(1)
-  }, 60_000)
-
-  it("keeps gating on the parking route when the park happened on /runs/wait", async () => {
-    await withAimock(
-      script().user("deploy to staging").callsTool("deployProd", { env: "staging" }).build(),
-    )
-    const handler = await createHandler(
-      await fixtureApp({ "src/middleware.ts": ADMIN_PARK_MIDDLEWARE }),
-    )
-    const threadId = "t-route-swap-wait"
-
-    // /runs/wait is excluded from the parked-STATUS work by spec §4, but it can
-    // still park — and a park it does not record is a park this gate cannot see.
-    const parkedRun = await handler.fetch(
-      parkWaitRequest(threadId, "deploy to staging", { "x-admin": "1" }),
-    )
-    expect(parkedRun.status).toBe(200)
-
-    const beforeSwap = await handler.fetch(pendingInterruptsRequest(threadId))
-    expect(beforeSwap.status).toBe(403)
-
-    const swap = await handler.fetch(runStreamRequest(threadId, "/echo#graph"))
-    expect(swap.status).toBe(200)
-    await drain(swap)
-
-    const afterSwap = await handler.fetch(pendingInterruptsRequest(threadId))
-    expect(afterSwap.status).toBe(403)
-    expect(await afterSwap.json()).toEqual({ routeId: "/park" })
-
-    const allowed = await handler.fetch(pendingInterruptsRequest(threadId, { "x-admin": "1" }))
-    expect(allowed.status).toBe(200)
-    expect(((await allowed.json()) as PendingInterruptsBody).interrupts).toHaveLength(1)
-  }, 60_000)
-
-  it("keeps gating on the parking route when the park happened over AG-UI", async () => {
-    await withAimock(
-      script().user("deploy to staging").callsTool("deployProd", { env: "staging" }).build(),
-    )
-    const handler = await createHandler(
-      await fixtureApp({ "src/middleware.ts": ADMIN_PARK_MIDDLEWARE }),
-    )
-    const threadId = "t-route-swap-agui"
-
-    // /agui is where most parks are actually born — it is what the CopilotKit
-    // chat and research UIs drive — so a park it fails to record is the common
-    // case, not a corner one.
-    const parkedRun = await handler.fetch(
-      aguiParkRequest(threadId, "deploy to staging", { "x-admin": "1" }),
-    )
-    expect(parkedRun.status).toBe(200)
-    await drain(parkedRun)
-
-    const beforeSwap = await handler.fetch(pendingInterruptsRequest(threadId))
-    expect(beforeSwap.status).toBe(403)
-
-    const swap = await handler.fetch(runStreamRequest(threadId, "/echo#graph"))
-    expect(swap.status).toBe(200)
-    await drain(swap)
-
-    const afterSwap = await handler.fetch(pendingInterruptsRequest(threadId))
-    expect(afterSwap.status).toBe(403)
-    expect(await afterSwap.json()).toEqual({ routeId: "/park" })
-
-    const allowed = await handler.fetch(pendingInterruptsRequest(threadId, { "x-admin": "1" }))
-    expect(allowed.status).toBe(200)
-    expect(((await allowed.json()) as PendingInterruptsBody).interrupts).toHaveLength(1)
-  }, 60_000)
-
-  it("keeps gating when a weaker AGENT route fails before its graph runs", async () => {
-    await withAimock(
-      script().user("deploy to staging").callsTool("deployProd", { env: "staging" }).build(),
-    )
-    const handler = await createHandler(
-      await fixtureApp({
-        "src/app/broken/index.ts": BROKEN_AGENT_ROUTE,
-        "src/middleware.ts": ADMIN_PARK_MIDDLEWARE,
-      }),
-    )
-    const threadId = "t-route-swap-broken-agent"
-
-    await drain(
-      await handler.fetch(parkRunRequest(threadId, "deploy to staging", { "x-admin": "1" })),
-    )
-    expect((await handler.fetch(pendingInterruptsRequest(threadId))).status).toBe(403)
-
-    // Direct cover for settleParkedRoute's `pending.size > 0` guard, which every
-    // other case here reaches only to skip: `/echo` short-circuits on !canPark
-    // before the read, so deleting the guard leaves them all passing. An AGENT
-    // route gets past that short-circuit, and one that dies at model resolution
-    // never runs its graph — so the admin's interrupt is still the checkpoint's
-    // latest pending write when this turn asks to retire the gate.
-    const swap = await handler.fetch(runStreamRequest(threadId, "/broken#agent", {}))
-    expect(swap.status).toBe(200)
-    // Pins the premise rather than assuming it: the turn has to have FAILED, and
-    // failed early. A route that merely completed would prove nothing here.
-    expect(await readSseText(swap)).toContain("error")
-
-    const afterSwap = await handler.fetch(pendingInterruptsRequest(threadId))
-    expect(afterSwap.status).toBe(403)
-    expect(await afterSwap.json()).toEqual({ routeId: "/park" })
-
-    const allowed = await handler.fetch(pendingInterruptsRequest(threadId, { "x-admin": "1" }))
-    expect(allowed.status).toBe(200)
-    expect(((await allowed.json()) as PendingInterruptsBody).interrupts).toHaveLength(1)
-  }, 60_000)
-
-  it("keeps gating when a parked /runs/wait turn is cancelled mid-flight", async () => {
-    const appRoot = await fixtureApp({
-      "src/app/park/tools/slowPing.ts": SLOW_PING_TOOL,
-      "src/middleware.ts": ADMIN_PARK_MIDDLEWARE,
+    expect(await recover(handler, thread_id)).toMatchObject({
+      status: "idle",
+      metadata: { b4: { pending: [], run: null } },
     })
-    const startedFile = join(appRoot, "slow-started.json")
-    const releaseFile = join(appRoot, "slow-release.json")
-    // One assistant turn, two tool calls: the approve-gated one parks, the
-    // ordinary one keeps the superstep from ending. Built as a literal because
-    // script().callsTool emits one call per turn.
-    await withAimock([
-      {
-        match: { hasToolResult: false, turnIndex: 0, userMessage: "deploy to staging" },
-        response: {
-          toolCalls: [
-            { arguments: { env: "staging" }, id: "call_deployProd_0_0", name: "deployProd" },
-            { arguments: { releaseFile, startedFile }, id: "call_slowPing_0_0", name: "slowPing" },
-          ],
+    const ran = await handler.fetch(
+      standard("/runs/wait", { thread_id, agent_id: "/echo#graph", input: {} }),
+    )
+    expect(await ran.json()).toMatchObject({ run: { status: "success" } })
+    expect(await recover(handler, thread_id)).toMatchObject({
+      status: "idle",
+      metadata: { b4: { pending: [], turn: { state: "completed" } } },
+    })
+    for (const retired of ["pending_interrupts", "resume"])
+      expect((await handler.fetch(standard(`/threads/${thread_id}/${retired}`))).status).toBe(404)
+    expect(
+      (await handler.fetch(standard(`/threads/${thread_id}`, undefined, owner, "DELETE"))).status,
+    ).toBe(204)
+    expect((await handler.fetch(standard(`/threads/${thread_id}`))).status).toBe(404)
+  }, 30000)
+  it.each(["wait", "stream"])(
+    "recovers a %s pause after restart and requires both gates before an exact resume",
+    async (binding) => {
+      await withAimock(
+        script()
+          .user("deploy to staging")
+          .callsTool("deployProd", { env: "staging" })
+          .replies("Deployed.")
+          .build(),
+      )
+      const app = await fixtureApp({
+        "src/middleware.ts": ADMIN_PARK_MIDDLEWARE,
+        "b4.config.ts": 'export default { approvals: { grants: "optional" } }\n',
+      })
+      const id = crypto.randomUUID()
+      const first = await createHandler(app, undefined, ownerOnly)
+      const opening = await first.fetch(standard("/runs/" + binding, submit(id)))
+      expect(opening.status).toBe(200)
+      const result = await opening.text()
+      expect(result).toContain('"status":"interrupted"')
+      if (binding === "stream") expect(result).toContain("event: end")
+      const before = await recover(first, id)
+      expect(before).toMatchObject({
+        status: "interrupted",
+        metadata: {
+          b4: {
+            turn: { state: "waiting" },
+            run: { continuation: "waiting", agentId: "/park#agent" },
+          },
+        },
+      })
+      const pause = before.metadata.b4.pending[0]
+      if (!pause) throw new Error("Missing parked approval")
+      expect(pause.data).toMatchObject({
+        interruptId: expect.stringMatching(/^perm-/),
+        payload: {
+          type: "b4.permission",
+          request: { kind: "tool", detail: { toolName: "deployProd" } },
+        },
+        b4: { status: "waiting", grant: expect.any(String) },
+      })
+      await first.close()
+      const handler = await createHandler(app, undefined, ownerOnly)
+      const path = "/threads/" + id
+      const expected = { runId: pause.runId, pausedGeneration: pause.data.b4.pausedGeneration }
+      const resume = {
+        thread_id: id,
+        input: { decision: "once", grant: pause.data.b4.grant },
+        metadata: { b4: { v: 1, submissionId: crypto.randomUUID(), expected } },
+      }
+      for (const headers of [{ "x-admin": "1" }, { "x-actor": "owner" }]) {
+        const denied = await handler.fetch(standard(path, undefined, headers))
+        const miss = await handler.fetch(
+          standard("/threads/" + crypto.randomUUID(), undefined, headers),
+        )
+        expect(denied.status).toBe(404)
+        expect(await denied.text()).toBe(await miss.text())
+        for (const endpoint of ["/history", "/pending_interrupts"])
+          expect((await handler.fetch(standard(path + endpoint, undefined, headers))).status).toBe(
+            404,
+          )
+        const refused = await handler.fetch(standard("/runs/wait", resume, headers))
+        expect(refused.status).toBe(404)
+        expect(await refused.text()).not.toContain("deployProd")
+      }
+      const weaker = await handler.fetch(
+        standard("/runs/wait", { ...resume, agent_id: "/echo#graph" }),
+      )
+      expect(weaker.ok).toBe(false)
+      expect((await recover(handler, id)).metadata.b4.pending).toEqual(before.metadata.b4.pending)
+      const history = await handler.fetch(standard(path + "/history"))
+      expect(history.status).toBe(200)
+      expect(((await history.json()) as unknown[]).length).toBeGreaterThan(0)
+      const approved = await handler.fetch(standard("/runs/wait", resume))
+      expect(await approved.json()).toMatchObject({
+        run: {
+          status: "success",
+          metadata: { b4: { previousRunId: pause.runId, turnId: pause.turnId } },
+        },
+      })
+      expect(await recover(handler, id)).toMatchObject({
+        status: "idle",
+        metadata: { b4: { pending: [], turn: { turnId: pause.turnId, state: "completed" } } },
+      })
+    },
+    90000,
+  )
+  it("one approval authorizes one call and cannot answer the next prompt", async () => {
+    await withAimock(
+      script()
+        .user("deploy to staging")
+        .callsTool("deployProd", { env: "staging" })
+        .callsTool("deployProd", { env: "prod" })
+        .build(),
+    )
+    const handler = await createHandler(await fixtureApp())
+    const thread_id = crypto.randomUUID()
+    await drain(await handler.fetch(standard("/runs/wait", submit(thread_id))))
+    const first = (await recover(handler, thread_id)).metadata.b4.pending[0]
+    if (!first) throw new Error("Missing original prompt")
+    const body = {
+      thread_id,
+      input: { decision: "once" },
+      metadata: {
+        b4: {
+          v: 1,
+          expected: { runId: first.runId, pausedGeneration: first.data.b4.pausedGeneration },
         },
       },
-    ])
-    const saver = new MemorySaver()
-    const handler = await createHandler(appRoot, saver)
-    const threadId = "t-wait-cancel-park"
+    }
+    const answer = await handler.fetch(standard("/runs/wait", body))
+    expect(await answer.json()).toMatchObject({ run: { status: "interrupted" } })
+    const second = (await recover(handler, thread_id)).metadata.b4.pending[0]
+    if (!second) throw new Error("Missing second prompt")
+    expect(second.data.interruptId).not.toBe(first.data.interruptId)
+    expect(second.runId).not.toBe(first.runId)
+    expect(second.turnId).toBe(first.turnId)
+    expect((await handler.fetch(standard("/runs/wait", body))).status).toBe(409)
+    expect((await recover(handler, thread_id)).metadata.b4.pending).toEqual([second])
+  }, 60000)
+  it("keeps ownership during cancellation, then distinguishes a stop from a permission pause", async () => {
+    const root = await fixtureApp()
+    const handler = await createHandler(root)
+    const startedFile = join(root, "started"),
+      releaseFile = join(root, "release")
     cleanup.push(() => writeFile(releaseFile, "release"))
-    let responseSettled = false
-
-    // Deliberately not awaited: the whole point is to act while it is in flight.
-    const waitPromise = handler.fetch(
-      parkWaitRequest(threadId, "deploy to staging", { "x-admin": "1" }),
-    )
-
-    void waitPromise.then(() => {
-      responseSettled = true
-    })
-    // Both preconditions, proven rather than slept for: the ordinary tool is
-    // running, and the permission interrupt is already DURABLE in the
-    // checkpoint. The second is the attacker's oracle — everything the endpoint
-    // would hand over already exists at this instant.
-    await waitForFile(startedFile, { what: "started probe" })
-    await waitForParkedWrite(saver, threadId)
-
-    // Both of these are ungated today, which is what makes the window
-    // reachable without credentials. Gating them is tracked separately; this
-    // test only pins that reaching it wins the attacker nothing.
-    expect((await handler.fetch(cancelRequest(threadId))).status).toBe(200)
-    expect(responseSettled).toBe(false)
-    const conflict = await handler.fetch(runStreamRequest(threadId, "/echo#graph"))
-    expect(conflict.status).toBe(409)
-    expect(await readHeadTurnEnd(saver, threadId)).toBeUndefined()
-
-    // Finish the active superstep. Its durable permission park wins over the
-    // Stop request; neither requesting Stop nor settling it grants approval.
-    await writeFile(releaseFile, "release")
-    const waitResponse = await waitPromise
-    expect(waitResponse.status).toBe(200)
-    await waitResponse.json()
-    expect(await readHeadTurnEnd(saver, threadId)).toBeUndefined()
-
-    const swap = await handler.fetch(runStreamRequest(threadId, "/echo#graph"))
-    expect(swap.status).toBe(200)
-    await drain(swap)
-
-    // The parking route keeps owning authorization after another route runs.
-    await waitFor(async () => {
-      const refused = await handler.fetch(pendingInterruptsRequest(threadId))
-      expect(refused.status).toBe(403)
-      expect(await refused.json()).toEqual({ routeId: "/park" })
-    })
-
-    const allowed = await handler.fetch(pendingInterruptsRequest(threadId, { "x-admin": "1" }))
-    expect(allowed.status).toBe(200)
-    expect(((await allowed.json()) as PendingInterruptsBody).interrupts).toHaveLength(1)
-  }, 60_000)
-
-  it("keeps gating when a parked /runs/wait turn then fails", async () => {
-    await withAimock(
-      script().user("deploy to staging").callsTool("deployProd", { env: "staging" }).build(),
-    )
-    const saver = new BreakAfterParkSaver()
-    const handler = await createHandler(
-      await fixtureApp({ "src/middleware.ts": ADMIN_PARK_MIDDLEWARE }),
-      saver,
-    )
-    const threadId = "t-wait-failed-park"
-
-    // Covers /runs/wait's THIRD exit arm. A turn that parked and then failed is
-    // still parked: the interrupt write is durable, so the arm that reports the
-    // failure has to record the gate exactly like the arm that reports output.
-    const failed = await handler.fetch(
-      parkWaitRequest(threadId, "deploy to staging", { "x-admin": "1" }),
-    )
-    expect(failed.status).toBe(500)
-    await waitForParkedWrite(saver, threadId)
-
-    const swap = await handler.fetch(runStreamRequest(threadId, "/echo#graph"))
-    expect(swap.status).toBe(200)
-    await drain(swap)
-
-    const afterSwap = await handler.fetch(pendingInterruptsRequest(threadId))
-    expect(afterSwap.status).toBe(403)
-    expect(await afterSwap.json()).toEqual({ routeId: "/park" })
-  }, 60_000)
-
-  it("refuses to delete a thread mid-turn, so the park stays recordable", async () => {
-    const appRoot = await fixtureApp({
-      "src/app/park/tools/slowPing.ts": SLOW_PING_TOOL,
-      "src/middleware.ts": ADMIN_PARK_MIDDLEWARE,
-    })
-    const startedFile = join(appRoot, "delete-race-started.json")
-    const releaseFile = join(appRoot, "delete-race-release.json")
-    // The ungated tool runs FIRST, so there is a long stretch where the thread
-    // is busy and nothing is parked yet — the window the delete has to land in.
-    await withAimock(
-      script()
-        .user("deploy to staging")
-        .callsTool("slowPing", { releaseFile, startedFile })
-        .callsTool("deployProd", { env: "staging" })
-        .build(),
-    )
-    const handler = await createHandler(appRoot)
-    const threadId = "t-delete-midturn"
-
-    const streamPromise = handler.fetch(
-      parkRunRequest(threadId, "deploy to staging", { "x-admin": "1" }),
+    const thread_id = crypto.randomUUID()
+    const run = handler.fetch(
+      standard("/runs/wait", {
+        thread_id,
+        if_not_exists: "create",
+        agent_id: "/blocking#graph",
+        input: { startedFile, releaseFile },
+      }),
     )
     await waitForFile(startedFile, { what: "started probe" })
-
-    // Every settle path ends in updateMetadata, which is a documented NO-OP for
-    // a missing row — not an error. So deleting the row here used to let the
-    // turn park durably while its gate write silently wrote nothing, and the
-    // attacker then recreated the row with a route of their own.
-    const deleted = await handler.fetch(deleteThreadRequest(threadId))
-    expect(deleted.status).toBe(409)
-    const deleteBody = (await deleted.json()) as ErrorBody
-    expect(deleteBody.error.details?.code).toBe("run_in_flight")
-
+    const current = await recover(handler, thread_id)
+    expect(current.status).toBe("busy")
+    expect(
+      (await handler.fetch(standard("/threads/" + thread_id, undefined, owner, "DELETE"))).status,
+    ).toBe(409)
+    expect(
+      (
+        await handler.fetch(
+          standard(`/runs/${current.metadata.b4.run?.runId}/cancel`, undefined, owner, "POST"),
+        )
+      ).status,
+    ).toBe(204)
+    expect((await recover(handler, thread_id)).status).toBe("busy")
     await writeFile(releaseFile, "release")
-    const streamText = await readSseText(await streamPromise)
-    expect(streamText).toContain("event: interrupt")
-
-    const swap = await handler.fetch(runStreamRequest(threadId, "/echo#graph"))
-    expect(swap.status).toBe(200)
-    await drain(swap)
-
-    const afterSwap = await handler.fetch(pendingInterruptsRequest(threadId))
-    expect(afterSwap.status).toBe(403)
-    expect(await afterSwap.json()).toEqual({ routeId: "/park" })
-  }, 60_000)
-
-  it("deletes a thread once its turn has finished", async () => {
-    const handler = await createHandler(await fixtureApp())
-    const threadId = "t-delete-idle"
-    await drain(await handler.fetch(runStreamRequest(threadId, "/echo#graph")))
-
-    // The refusal above is scoped to an IN-FLIGHT run, not to threads in
-    // general: a settled thread still deletes, and its row and its payload go
-    // together. Without this the 409 could be over-broad and nothing would say.
-    expect((await handler.fetch(deleteThreadRequest(threadId))).status).toBe(204)
-    expect((await handler.fetch(pendingInterruptsRequest(threadId))).status).toBe(404)
-  }, 30_000)
-
-  it("stops gating on the parking route once the parked prompt is answered", async () => {
-    await withAimock(
-      script()
-        .user("deploy to staging")
-        .callsTool("deployProd", { env: "staging" })
-        .replies("Deployed.")
-        .build(),
-    )
-    const handler = await createHandler(
-      await fixtureApp({ "src/middleware.ts": ADMIN_PARK_MIDDLEWARE }),
-    )
-    const threadId = "t-route-swap-cleared"
-
-    await drain(
-      await handler.fetch(parkRunRequest(threadId, "deploy to staging", { "x-admin": "1" })),
-    )
-    const parked = await handler.fetch(pendingInterruptsRequest(threadId, { "x-admin": "1" }))
-    expect(parked.status).toBe(200)
-    const interruptId = ((await parked.json()) as PendingInterruptsBody).interrupts[0]?.interruptId
-    expect(interruptId).toBeTruthy()
-
-    // The resume answers the prompt and completes, so nothing is parked anymore.
-    await drain(await handler.fetch(resumeRequest(threadId, interruptId ?? "", { "x-admin": "1" })))
-
-    // The pin has to be retired, not merely stop mattering: /park is still the
-    // LAST-RUN route here, so it would answer 403 either way. Moving the thread
-    // onto /echo is what makes the two designs disagree — a pin that survives an
-    // answered prompt gates an empty list on a route nobody is parked under, and
-    // would keep doing so for every future turn on this thread.
-    await drain(await handler.fetch(runStreamRequest(threadId, "/echo#graph")))
-
-    const after = await handler.fetch(pendingInterruptsRequest(threadId))
-    expect(after.status).toBe(200)
-    expect(await after.json()).toEqual({ interrupts: [] })
-  }, 60_000)
+    expect(await (await run).json()).toMatchObject({ run: { status: "interrupted" } })
+    expect(await recover(handler, thread_id)).toMatchObject({
+      status: "idle",
+      metadata: { b4: { turn: { state: "stopped" }, pending: [] } },
+    })
+  }, 30000)
 })
-
-function deleteThreadRequest(threadId: string): Request {
-  return new Request(`http://localhost/threads/${threadId}`, { method: "DELETE" })
-}
-
-function cancelRequest(threadId: string): Request {
-  return new Request(`http://localhost/threads/${threadId}/cancel`, { method: "POST" })
-}
-
-async function threadStatus(handler: Handler, threadId: string): Promise<string> {
-  const response = await handler.fetch(new Request(`http://localhost/threads/${threadId}`))
-  expect(response.status).toBe(200)
-  return ((await response.json()) as { status: string }).status
-}
-
-// ---------------------------------------------------------------------------
-// "interrupted" is deliberately overloaded: cancelled OR parked. The
-// discriminator is pending_interrupts — non-empty means the agent is waiting
-// on a human. Both halves are asserted here so the overload cannot silently
-// lose one of its meanings.
-// ---------------------------------------------------------------------------
-
-describe("thread status after a parked or cancelled turn", () => {
-  it("marks a parked thread interrupted, with a non-empty pending_interrupts", async () => {
-    await withAimock(
-      script().user("deploy to staging").callsTool("deployProd", { env: "staging" }).build(),
-    )
-    const handler = await createHandler(await fixtureApp())
-    const threadId = "t-parked-status"
-
-    await drain(await handler.fetch(parkRunRequest(threadId, "deploy to staging")))
-
-    expect(await threadStatus(handler, threadId)).toBe("interrupted")
-    const body = await readPendingInterruptsBody(handler, threadId)
-    expect(body.interrupts).toHaveLength(1)
-  }, 60_000)
-
-  it("marks a cancelled thread interrupted, with an empty pending_interrupts", async () => {
-    const appRoot = await fixtureApp()
-    const handler = await createHandler(appRoot)
-    const threadId = "t-cancelled-status"
-    const startedFile = join(appRoot, "cancelled-started.json")
-    const releaseFile = join(appRoot, "cancelled-release.json")
-    cleanup.push(() => writeFile(releaseFile, "release"))
-
-    const runResponse = await handler.fetch(
-      runStreamRequest(threadId, "/blocking#graph", { releaseFile, startedFile }),
-    )
-    await waitForFile(startedFile, { what: "started probe" })
-    const terminal = readSseText(runResponse)
-    let responseSettled = false
-    void terminal.then(() => {
-      responseSettled = true
-    })
-    expect((await handler.fetch(cancelRequest(threadId))).status).toBe(200)
-    expect(responseSettled).toBe(false)
-    expect(await threadStatus(handler, threadId)).toBe("busy")
-    expect((await handler.fetch(runStreamRequest(threadId, "/echo#graph"))).status).toBe(409)
-    await writeFile(releaseFile, "release")
-    expect(await terminal).toContain('"cancelled":true')
-
-    expect(await threadStatus(handler, threadId)).toBe("interrupted")
-    const body = await readPendingInterruptsBody(handler, threadId)
-    expect(body.interrupts).toEqual([])
-  }, 30_000)
-
-  it("still reports idle after a turn that completes without parking", async () => {
-    const handler = await createHandler(await fixtureApp())
-    const threadId = "t-completed-status"
-
-    await drain(await handler.fetch(runStreamRequest(threadId, "/echo#graph")))
-
-    expect(await threadStatus(handler, threadId)).toBe("idle")
-  }, 30_000)
-})
-
-function resumeRequest(
-  threadId: string,
-  interruptId: string,
-  headers: Record<string, string> = {},
-): Request {
-  return new Request(`http://localhost/threads/${threadId}/resume`, {
-    body: JSON.stringify({
-      resume: [{ interruptId, payload: "once", status: "resolved" }],
-      route: "/park#agent",
-    }),
-    headers: { "content-type": "application/json", ...headers },
-    method: "POST",
-  })
-}
-
 describe("turn end stamp on the head checkpoint", () => {
   it("stamps a turn that failed after its first checkpoint as failed, with the error", async () => {
     // The fixture never matches this message, so the model call 404s AFTER
@@ -1068,7 +585,7 @@ describe("turn end stamp on the head checkpoint", () => {
       await handler.fetch(parkRunRequest(threadId, "deploy to staging")),
     )
     // Pins the premise: the turn FAILED, and the failure reached the terminal.
-    expect(text).toContain('"error"')
+    expect(text).toContain("RUN_ERROR")
     expect(text).toContain("No fixture matched")
 
     const turnEnd = await readHeadTurnEnd(saver, threadId)
@@ -1105,7 +622,7 @@ describe("turn end stamp on the head checkpoint", () => {
     // be written over how THAT turn ended.
     const broken = await handler.fetch(runStreamRequest(threadId, "/broken#agent"))
     expect(broken.status).toBe(200)
-    expect(await readSseText(broken)).toContain("error")
+    expect(await readSseText(broken)).toContain("RUN_ERROR")
 
     expect(await readHeadTurnEnd(saver, threadId)).toEqual(completed)
   }, 60_000)
@@ -1131,20 +648,23 @@ describe("turn end stamp on the head checkpoint", () => {
     const threadId = "t-cancelled-turn"
     cleanup.push(() => writeFile(releaseFile, "release"))
 
-    const streamPromise = handler.fetch(parkRunRequest(threadId, "ping slowly"))
+    const stop = new AbortController()
+    const streamPromise = handler.fetch(
+      new Request(parkRunRequest(threadId, "ping slowly"), { signal: stop.signal }),
+    )
     await waitForFile(startedFile, { what: "started probe" })
     const terminal = readSseText(await streamPromise)
     let responseSettled = false
     void terminal.then(() => {
       responseSettled = true
     })
-    expect((await handler.fetch(cancelRequest(threadId))).status).toBe(200)
+    stop.abort()
     expect(responseSettled).toBe(false)
     expect(await readHeadTurnEnd(saver, threadId)).toBeUndefined()
     expect((await handler.fetch(runStreamRequest(threadId, "/echo#graph"))).status).toBe(409)
     await writeFile(releaseFile, "release")
     const text = await terminal
-    expect(text).toContain('"cancelled":true')
+    expect(text).toContain('"type":"cancelled"')
 
     // The terminal and stamp both wait for the active tool to settle.
     await waitFor(async () => {
@@ -1174,7 +694,7 @@ describe("thread status after a resumed turn", () => {
     expect(interruptId).not.toBe("")
 
     const resumeText = await readSseText(await handler.fetch(resumeRequest(threadId, interruptId)))
-    expect(resumeText).toContain("event: interrupt")
+    expect(resumeText).toContain("RUN_FINISHED")
 
     expect(await threadStatus(handler, threadId)).toBe("interrupted")
     const second = await readPendingInterruptsBody(handler, threadId)
@@ -1222,310 +742,6 @@ describe("thread status after a resumed turn", () => {
 })
 
 // ---------------------------------------------------------------------------
-// POST /threads/:thread_id/resume, gated on thread access.
-//
-// These live here rather than in thread-access-run-endpoints.test.ts because
-// both need a REAL parked turn — a genuine interruptId/resumeKey pair written
-// by a genuine HITL interrupt — and this file is where that is already driven.
-// ---------------------------------------------------------------------------
-
-const OWNER: Record<string, string> = { "x-actor": "owner" }
-
-/** Allows the thread's owner and denies everyone else, on every action. */
-function ownerOnlyPolicy(): ThreadAccessPolicy {
-  return {
-    fallback: (request) =>
-      request.principal?.id === "owner" ? { decision: "allow" } : { decision: "deny" },
-  }
-}
-
-interface RecordingPolicy {
-  readonly policy: ThreadAccessPolicy
-  /** Every operation the policy was asked about, in order. */
-  readonly operations: string[]
-}
-
-/**
- * `ownerOnlyPolicy`, except a denied READ answers 403 rather than the 404
- * default — the override `ThreadAccessDeny.status` exists for, and the shape
- * that makes the gate's ordering observable.
- *
- * Under the 404 default a handler that short-circuits its own miss BEFORE the
- * gate is indistinguishable from one that does not: both answer 404. Override
- * the deny to 403 and the two separate — a pre-gate 404 for a missing thread
- * against a 403 for one that exists is exactly the enumeration oracle the
- * shared response exists to close. It also records what it was asked, because a
- * policy that audits denials must SEE the denial: never being invoked at all is
- * its own failure, distinct from the status the caller receives.
- */
-function forbiddenReadOwnerOnlyPolicy(): RecordingPolicy {
-  const operations: string[] = []
-  return {
-    operations,
-    policy: {
-      fallback: (request) => {
-        operations.push(request.operation)
-        if (request.principal?.id === "owner") return { decision: "allow" }
-        return request.action === "read" ? { decision: "deny", status: 403 } : { decision: "deny" }
-      },
-    },
-  }
-}
-
-interface HeldDenyPolicy {
-  readonly policy: ThreadAccessPolicy
-  /** Resolves once a denied caller is inside the policy and cannot advance. */
-  readonly denyEntered: Promise<void>
-  readonly releaseDeny: () => void
-}
-
-/**
- * `ownerOnlyPolicy`, except the DENY is held open until the test releases it —
- * an async policy is the normal case (a real one looks the caller up), and
- * holding it is what pins a denied caller mid-flight, so the test can ask what
- * it has already taken. A gate placed anywhere after `tryClaim` is holding the
- * victim's resume claim across this await.
- */
-function heldDenyOwnerOnlyPolicy(): HeldDenyPolicy {
-  let markEntered: () => void = () => undefined
-  const denyEntered = new Promise<void>((resolve) => {
-    markEntered = () => resolve()
-  })
-  let release: () => void = () => undefined
-  const held = new Promise<void>((resolve) => {
-    release = () => resolve()
-  })
-  return {
-    denyEntered,
-    policy: {
-      fallback: async (request) => {
-        if (request.principal?.id === "owner") return { decision: "allow" }
-        markEntered()
-        await held
-        return { decision: "deny" }
-      },
-    },
-    releaseDeny: () => release(),
-  }
-}
-
-/** Allows every action for every caller. The point of it is to be uninteresting:
- * it proves that installing a policy does not switch the route-identity check
- * off. */
-function allowEverythingPolicy(): ThreadAccessPolicy {
-  return { fallback: () => ({ decision: "allow" }) }
-}
-
-/**
- * Rejects with 401 unless `x-allow` is present. 401 SPECIFICALLY, and not the
- * 403 the sibling fixtures use: the thread-access gate answers 404 for a denied
- * read and 403 for everything else, and never 401 — so a 401 out of this
- * endpoint can only have come from route middleware. That is what makes the
- * composition assertion below unambiguous rather than a coincidence of codes.
- */
-const UNAUTHENTICATED_MIDDLEWARE = [
-  'import { allow, defineMiddleware, reject } from "@b4run/sdk"',
-  "export default defineMiddleware((req) =>",
-  '  req.headers["x-allow"] ? allow() : reject(401, { code: "unauthenticated" }),',
-  ")",
-  "",
-].join("\n")
-
-const ALLOW: Record<string, string> = { "x-allow": "1" }
-
-// ---------------------------------------------------------------------------
-// GET /threads/:thread_id/pending_interrupts, gated on thread access.
-//
-// Option A: this endpoint gates on route identity AND thread access, composed
-// as AND. Route identity alone is not enough, because the common middleware
-// shape AUTHENTICATES rather than authorizes per user — a shared API key, or
-// any-valid-user. Under that shape every caller satisfies the parking route's
-// middleware, so a low-privilege one could read another user's parked
-// `interruptId`/`resumeKey` pair: the credential POST /resume takes, and the
-// thing /resume itself is now gated on (see the block below). The weaker gate
-// must not be the one guarding the more sensitive thing.
-// ---------------------------------------------------------------------------
-
-describe("GET /threads/:thread_id/pending_interrupts thread access", () => {
-  it("denies a read the policy rejects, in the same bytes as a genuine miss", async () => {
-    await withAimock(
-      script().user("deploy to staging").callsTool("deployProd", { env: "staging" }).build(),
-    )
-    // No middleware fixture, deliberately: this app AUTHENTICATES nobody, so
-    // route identity admits every caller and thread access is the only thing
-    // that can refuse. That is the shape the disclosure lives in.
-    const handler = await createHandler(await fixtureApp(), undefined, ownerOnlyPolicy())
-    const threadId = "t-victim"
-
-    const parkText = await readSseText(
-      await handler.fetch(parkRunRequest(threadId, "deploy to staging", OWNER)),
-    )
-    expect(parkText).toContain("event: interrupt")
-    // Pins the premise rather than assuming it: there is a real credential
-    // parked on this thread for a denied caller to walk off with.
-    const parked = (await readPendingInterruptsBody(handler, threadId, OWNER)).interrupts[0]
-    expect(parked?.resumeKey).toMatch(/^[0-9a-f]{32}$/)
-
-    const denied = await handler.fetch(pendingInterruptsRequest(threadId))
-    const missing = await handler.fetch(pendingInterruptsRequest("t-never-existed"))
-
-    // A denied read must be indistinguishable from a thread that never existed,
-    // or the 404/403 split becomes an enumeration oracle for thread ids.
-    // Asserted before the status below, as in the /resume oracle test: the
-    // indistinguishability IS the property.
-    expect(denied.status).toBe(missing.status)
-    expect(await denied.text()).toBe(await missing.text())
-    expect(missing.status).toBe(404)
-  }, 60_000)
-
-  it("invokes the policy for a missing thread, so a 403-overriding app keeps no oracle", async () => {
-    const gate = forbiddenReadOwnerOnlyPolicy()
-    const handler = await createHandler(await fixtureApp(), undefined, gate.policy)
-    const threadId = "t-403-existing"
-
-    // Seeds a real row for the id below to differ from. `/echo` is a plain
-    // graph, so this needs no model at all — the property under test is the
-    // gate's ORDER, not anything about a parked turn.
-    const seeded = await handler.fetch(runStreamRequest(threadId, "/echo#graph", {}, OWNER))
-    expect(seeded.status).toBe(200)
-    await drain(seeded)
-
-    gate.operations.length = 0
-    const existing = await handler.fetch(pendingInterruptsRequest(threadId))
-    const askedAboutExisting = [...gate.operations]
-    gate.operations.length = 0
-    const missing = await handler.fetch(pendingInterruptsRequest("t-403-never-existed"))
-    const askedAboutMissing = [...gate.operations]
-
-    // The oracle assertion, ahead of the status: what matters is that the two
-    // answers are the SAME, whatever the app chose them to be.
-    expect(existing.status).toBe(missing.status)
-    expect(await existing.text()).toBe(await missing.text())
-    expect(existing.status).toBe(403)
-
-    // And the audit assertion. A policy that logs denials is blind on any
-    // endpoint that answers before asking it, however the status came out.
-    expect(askedAboutExisting).toContain("thread.pending_interrupts")
-    expect(askedAboutMissing).toContain("thread.pending_interrupts")
-  }, 30_000)
-
-  it("still enforces the parking route's middleware — the checks compose as AND", async () => {
-    const handler = await createHandler(
-      await fixtureApp({ "src/middleware.ts": UNAUTHENTICATED_MIDDLEWARE }),
-      undefined,
-      allowEverythingPolicy(),
-    )
-    const threadId = "t-and-composed"
-
-    // Seeds the thread and its route identity, so the GET below reaches
-    // middleware rather than short-circuiting on 409 thread_route_unknown.
-    const seeded = await handler.fetch(runStreamRequest(threadId, "/echo#graph", {}, ALLOW))
-    expect(seeded.status).toBe(200)
-    await drain(seeded)
-
-    // A policy that allows everything must NOT make the route-identity check
-    // vanish.
-    const response = await handler.fetch(pendingInterruptsRequest(threadId))
-    expect(response.status).toBe(401)
-
-    // The other half of the AND, so the 401 above cannot be a fixture that
-    // refuses everything: the same caller with credentials gets served.
-    const allowed = await handler.fetch(pendingInterruptsRequest(threadId, ALLOW))
-    expect(allowed.status).toBe(200)
-    expect(await allowed.json()).toEqual({ interrupts: [] })
-  }, 30_000)
-})
-
-describe("POST /threads/:thread_id/resume thread access", () => {
-  it("denies before taking the resume claim, so a legitimate resume is not DoSed", async () => {
-    await withAimock(
-      script()
-        .user("deploy to staging")
-        .callsTool("deployProd", { env: "staging" })
-        .replies("Deployed.")
-        .build(),
-    )
-    const gate = heldDenyOwnerOnlyPolicy()
-    const handler = await createHandler(await fixtureApp(), undefined, gate.policy)
-    const threadId = "t-resume-claim"
-
-    const parkText = await readSseText(
-      await handler.fetch(parkRunRequest(threadId, "deploy to staging", OWNER)),
-    )
-    expect(parkText).toContain("event: interrupt")
-    const parkedId = (await readPendingInterruptsBody(handler, threadId, OWNER)).interrupts[0]
-      ?.interruptId
-    expect(parkedId).toBeTruthy()
-
-    // Fired and deliberately not awaited: this caller is now pinned inside the
-    // policy and cannot advance, so whatever it has already taken it is still
-    // holding while the owner's resume below runs to completion. That is the
-    // whole design — the claim is released in a `finally`, so a denied caller
-    // that has already returned can never be caught holding anything.
-    const attacker = handler.fetch(resumeRequest(threadId, "perm-guessed"))
-    await Promise.race([
-      gate.denyEntered,
-      // A gate placed after `runMiddleware` never reaches the policy for this
-      // caller at all — `resolvePendingResume` rejects the wrong guess first.
-      // Fall through rather than hang; the 403 at the bottom catches it.
-      new Promise((resolve) => setTimeout(resolve, 2_000)),
-    ])
-
-    const allowed = await handler.fetch(resumeRequest(threadId, parkedId ?? "", OWNER))
-    // The claim assertion. 409 resume_in_progress here means the denied caller
-    // still parked in the policy above had already taken the victim's claim.
-    expect(allowed.status).not.toBe(409)
-    expect(allowed.status).toBe(200)
-    await drain(allowed)
-
-    gate.releaseDeny()
-    expect((await attacker).status).toBe(403)
-  }, 60_000)
-
-  it("does not leak whether a guessed interruptId is valid", async () => {
-    await withAimock(
-      script()
-        .user("deploy to staging")
-        .callsTool("deployProd", { env: "staging" })
-        .replies("Deployed.")
-        .build(),
-    )
-    const handler = await createHandler(await fixtureApp(), undefined, ownerOnlyPolicy())
-    const threadId = "t-resume-oracle"
-
-    const parkText = await readSseText(
-      await handler.fetch(parkRunRequest(threadId, "deploy to staging", OWNER)),
-    )
-    expect(parkText).toContain("event: interrupt")
-    const parkedId = (await readPendingInterruptsBody(handler, threadId, OWNER)).interrupts[0]
-      ?.interruptId
-    expect(parkedId).toBeTruthy()
-
-    // Both denied, so the 400/409 codes `resolvePendingResume` derives from the
-    // victim's parked interrupts must be unreachable: a wrong guess and the
-    // real credential have to be indistinguishable, byte for byte.
-    const wrong = await handler.fetch(resumeRequest(threadId, "perm-guessed"))
-    const right = await handler.fetch(resumeRequest(threadId, parkedId ?? ""))
-
-    // Asserted BEFORE the 403 below on purpose: the indistinguishability IS the
-    // property, and asserting the status first would fail this test on the deny
-    // code without ever showing that the two answers differ.
-    expect(right.status).toBe(wrong.status)
-    expect(await right.text()).toBe(await wrong.text())
-    expect(wrong.status).toBe(403)
-  }, 60_000)
-})
-
-// ---------------------------------------------------------------------------
-// Direct cover for the decision rule the handlers share. The parked-and-failed
-// combination genuinely happens — the success-path status write sits inside the
-// same try, so a write that rejects lands in the catch with the interrupt
-// already seen — but it cannot be DRIVEN from here: reaching it needs a
-// ThreadsStore that fails on demand, and createRuntimeFetchHandler exposes no
-// seam to inject one. These cases are therefore the only coverage that
-// combination gets — they pin the rule, not the wiring that feeds it.
-// ---------------------------------------------------------------------------
-
 describe("terminalStatus", () => {
   it("reports idle for a turn that neither parked nor was cancelled", () => {
     expect(terminalStatus({ cancelled: false, sawInterrupt: false })).toBe("idle")
@@ -1728,8 +944,7 @@ describe("AG-UI approval resume route binding", () => {
     )
     expect(parked.status).toBe(200)
     await drain(parked)
-    const [pending] = (await readPendingInterruptsBody(handler, threadId, { "x-admin": "1" }))
-      .interrupts
+    const [pending] = (await readPendingInterruptsBody(handler, threadId)).interrupts
     expect(pending?.interruptId).toMatch(/^perm-/)
 
     // A caller /park's middleware would refuse, answering /park's approval
@@ -1744,7 +959,7 @@ describe("AG-UI approval resume route binding", () => {
     expect(JSON.stringify(body)).not.toContain("/park")
 
     // Nothing ran: the approval is still pending for the parking route.
-    const stillPending = await readPendingInterruptsBody(handler, threadId, { "x-admin": "1" })
+    const stillPending = await readPendingInterruptsBody(handler, threadId)
     expect(stillPending.interrupts.map((entry) => entry.interruptId)).toEqual([
       pending?.interruptId,
     ])
@@ -1759,7 +974,7 @@ describe("AG-UI approval resume route binding", () => {
     expect(await readSseText(sameRoute)).toContain("deployed to staging")
   }, 60_000)
 
-  /** Admin parks on /park, then a /broken agent run repoints metadata.route while the park survives. */
+  /** Simulate a native store with a mismatched display route after a park. */
   async function parkThenRepoint(threadId: string) {
     await withAimock(
       script()
@@ -1779,14 +994,17 @@ describe("AG-UI approval resume route binding", () => {
     )
     expect(parked.status).toBe(200)
     await drain(parked)
-    const [pending] = (await readPendingInterruptsBody(handler, threadId, { "x-admin": "1" }))
-      .interrupts
-    // An agent route that dies before its graph runs repoints metadata.route
-    // to itself while the admin's park survives (pinned by the gating test above).
-    const swap = await handler.fetch(runStreamRequest(threadId, "/broken#agent", {}))
-    expect(swap.status).toBe(200)
-    expect(await readSseText(swap)).toContain("error")
-    const survived = await readPendingInterruptsBody(handler, threadId, { "x-admin": "1" })
+    const [pending] = (await readPendingInterruptsBody(handler, threadId)).interrupts
+    // Native admission rejects the second turn. An external store can
+    // still carry stale display metadata, which must not confer authority.
+    const swap = await handler.fetch(runStreamRequest(threadId, "/broken#agent"))
+    expect(swap.status).toBe(409)
+    await handler.threadsStore.updateMetadata(threadId, { route: "/broken#agent" })
+    expect((await handler.threadsStore.getThread(threadId))?.metadata).toMatchObject({
+      route: "/broken#agent",
+      parked_route: "/park#agent",
+    })
+    const survived = await readPendingInterruptsBody(handler, threadId)
     expect(survived.interrupts.map((entry) => entry.interruptId)).toEqual([pending?.interruptId])
     return { handler, interruptId: pending?.interruptId as string }
   }
@@ -1802,11 +1020,11 @@ describe("AG-UI approval resume route binding", () => {
     expect(((await viaRepointed.json()) as ErrorBody).error.details?.code).toBe(
       "resume_route_mismatch",
     )
-    const stillPending = await readPendingInterruptsBody(handler, threadId, { "x-admin": "1" })
+    const stillPending = await readPendingInterruptsBody(handler, threadId)
     expect(stillPending.interrupts.map((entry) => entry.interruptId)).toEqual([interruptId])
   }, 60_000)
 
-  it("resolves /threads/:id/resume to parked_route, so the parking route's middleware still decides", async () => {
+  it("checks middleware on native approval after another route fails", async () => {
     const threadId = "t-ap-resume-repoint"
     const { handler, interruptId } = await parkThenRepoint(threadId)
 
@@ -1814,7 +1032,7 @@ describe("AG-UI approval resume route binding", () => {
     // middleware admits anyone. With it, /park's middleware refuses a non-admin.
     const nonAdmin = await handler.fetch(resumeRequest(threadId, interruptId))
     expect(nonAdmin.status).toBe(403)
-    const stillPending = await readPendingInterruptsBody(handler, threadId, { "x-admin": "1" })
+    const stillPending = await readPendingInterruptsBody(handler, threadId)
     expect(stillPending.interrupts.map((entry) => entry.interruptId)).toEqual([interruptId])
 
     const admin = await handler.fetch(resumeRequest(threadId, interruptId, { "x-admin": "1" }))

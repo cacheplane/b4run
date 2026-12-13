@@ -16,6 +16,7 @@ import { tmpdir } from "node:os"
 import { delimiter, dirname, join } from "node:path"
 import { PassThrough } from "node:stream"
 import { fileURLToPath, pathToFileURL } from "node:url"
+import { nativeThreadUUID } from "@b4run/ag-ui/view"
 
 import { discoverRoutes } from "@b4run/core/node"
 import { transform } from "esbuild"
@@ -4267,6 +4268,23 @@ describe("authenticated cleanup", () => {
   })
 })
 
+function nativeResult(result: unknown) {
+  return `data: ${JSON.stringify({ type: "RUN_FINISHED", outcome: { type: "success" }, result })}\n\n`
+}
+function nativeDelta(delta: string) {
+  return `data: ${JSON.stringify({ type: "TEXT_MESSAGE_CONTENT", messageId: "chunk", delta })}\n\n`
+}
+function nativeSnapshot(state: unknown) {
+  return {
+    values: {
+      agui: {
+        truncated: false,
+        events: [{ type: "TEXT_MESSAGE_CONTENT", delta: JSON.stringify(state) }],
+      },
+    },
+  }
+}
+
 describe("causal SSE", () => {
   const encoder = new TextEncoder()
 
@@ -4283,18 +4301,16 @@ describe("causal SSE", () => {
   test("frames CRLF and split UTF-8, ignores heartbeats, joins data lines, and parses JSON", async () => {
     const source = [
       ": heartbeat\r\n\r\n",
-      "event: chunk\r\n",
-      "data: {\r\n",
-      'data:   "text": "café"\r\n',
-      "data: }\r\n\r\n",
-      "event: done\n",
-      'data: {"output":{"ok":true}}\n\n',
+      'data: {"type":"RUN_STARTED"}\r\n\r\n',
+      'data: {"type":"TEXT_MESSAGE_CONTENT",\r\n',
+      'data:   "delta": "café"}\r\n\r\n',
+      nativeResult({ ok: true }),
     ].join("")
     const bytes = encoder.encode(source)
     const chunks = Array.from(bytes, (byte) => Uint8Array.of(byte))
     const frames = createNativeSseFrameReader(readerFor(chunks))
     await expect(frames.nextMeaningfulFrame()).resolves.toEqual({
-      data: { text: "café" },
+      data: "café",
       event: "chunk",
       index: 0,
     })
@@ -4321,7 +4337,7 @@ describe("causal SSE", () => {
       expect(pendingReads).toHaveLength(1)
       pendingReads.shift()?.({
         done: false,
-        value: encoder.encode(': ping\r\n\r\nevent: chunk\r\ndata: "after'),
+        value: encoder.encode(': ping\r\n\r\ndata: {"type":"TEXT_MESSAGE_CONTENT","delta":"after'),
       })
       for (let index = 0; index < 4; index += 1) await Promise.resolve()
       expect(pendingReads).toHaveLength(1)
@@ -4333,7 +4349,7 @@ describe("causal SSE", () => {
       await vi.advanceTimersByTimeAsync(1_000)
       await expect(race).resolves.toBe("timeout")
 
-      pendingReads.shift()?.({ done: false, value: encoder.encode('-release"\r\n\r\n') })
+      pendingReads.shift()?.({ done: false, value: encoder.encode('-release"}\r\n\r\n') })
       await expect(pendingFrame).resolves.toEqual({
         data: "after-release",
         event: "chunk",
@@ -4496,7 +4512,8 @@ describe("causal SSE", () => {
   test("rejects incomplete EOF, malformed JSON, and raw internal events", async () => {
     for (const source of [
       'event: chunk\ndata: "incomplete',
-      "event: chunk\ndata: not-json\n\n",
+      "data: not-json\n\n",
+      'data: {"type":"RUN_ERROR"}\n\n',
       'event: on_chain_end\ndata: {"output":true}\n\n',
       'data: "missing-event"\n\n',
       'event: chunk\nevent: done\ndata: "duplicate"\n\n',
@@ -4570,6 +4587,8 @@ describe("causal SSE", () => {
     }
     const jsonResponse = (path: string, status: number, body: unknown): Response =>
       response(path, status, JSON.stringify(body))
+    const completed = (path: string, status: number, body: unknown) =>
+      response(path, status, nativeResult(body), { "content-type": "text/event-stream" })
     const statusOnlyResponse = (path: string, status: number, body: unknown): Response =>
       response(
         path,
@@ -4669,31 +4688,37 @@ describe("causal SSE", () => {
         events.push(`http:${request.method}:${path}`)
         nowMs += 25
         const body = request.body as Record<string, unknown> | undefined
-        if (path === `/threads/${ids.unknownThreadId}/runs/wait`) {
-          expect(body).toEqual({ input: {}, route: "/unknown#agent" })
+        if (path === `/agui/%2Funknown%23agent`) {
+          expect(body).toMatchObject({ threadId: ids.unknownThreadId, messages: [] })
           return statusOnlyResponse(path, 404, { error: "unknown route" })
         }
-        if (path === `/threads/${ids.stateThreadId}/runs/wait`) {
+        if (path === "/agui/%2Fstate%23agent" && body?.threadId === ids.stateThreadId) {
           stateTurn += 1
           expect(body).toEqual(
-            nativeAgentRunBody("/state#agent", ids.stateMarkers[stateTurn - 1] as string),
+            nativeAgentRunBody(
+              "/state#agent",
+              ids.stateMarkers[stateTurn - 1] as string,
+              ids.stateThreadId,
+            ),
           )
-          return jsonResponse(path, 200, {
+          return completed(path, 200, {
             visits: stateTurn,
             markers: ids.stateMarkers.slice(0, stateTurn),
           })
         }
-        if (path === `/threads/${ids.stateThreadId}/state`) {
+        if (path === `/threads/${await nativeThreadUUID(ids.stateThreadId)}`) {
           expect(request.method).toBe("GET")
-          return jsonResponse(path, 200, {
-            values: { visits: 2, markers: [...ids.stateMarkers] },
-          })
+          expect(request.headers.get("B4-Native-Thread-Id")).toBe(ids.stateThreadId)
+          return jsonResponse(
+            path,
+            200,
+            nativeSnapshot({ visits: 2, markers: [...ids.stateMarkers] }),
+          )
         }
-        if (path === `/threads/${ids.releaseThreadId}/runs/wait`) {
-          expect(body).toEqual({
-            input: { barrierId: ids.targetBarrierId },
-            route: "/release#graph",
-          })
+        if (path === `/agui/%2Frelease%23graph`) {
+          expect(body).toEqual(
+            nativeAgentRunBody("/release#graph", ids.targetBarrierId, ids.releaseThreadId),
+          )
           const releaseHeader = request.headers.get("x-b4-vercel-release")
           if (releaseHeader === null || releaseHeader === "incorrect-release-credential") {
             return statusOnlyResponse(path, 401, { error: "unauthorized" })
@@ -4702,29 +4727,29 @@ describe("causal SSE", () => {
           targetReleased = true
           streamController?.enqueue(
             encoder.encode(
-              `: ping\r\n\r\nevent: chunk\r\ndata: "after-release"\r\n\r\nevent: done\r\ndata: {"output":{"barrierId":"${ids.targetBarrierId}","released":true}}\r\n\r\n`,
+              `${nativeDelta("after-release")}${nativeResult({ barrierId: ids.targetBarrierId, released: true })}`,
             ),
           )
           streamController?.close()
-          return jsonResponse(path, 200, { barrierId: ids.targetBarrierId, released: true })
+          return completed(path, 200, { barrierId: ids.targetBarrierId, released: true })
         }
-        if (path === `/threads/${ids.streamThreadId}/runs/stream`) {
-          expect(body).toEqual(nativeAgentRunBody("/stream#agent", ids.targetBarrierId))
+        if (path === `/agui/%2Fstream%23agent`) {
+          expect(body).toEqual(
+            nativeAgentRunBody("/stream#agent", ids.targetBarrierId, ids.streamThreadId),
+          )
           const stream = new ReadableStream<Uint8Array>({
             start(controller) {
               streamController = controller
-              controller.enqueue(
-                encoder.encode(': ping\r\n\r\nevent: chunk\r\ndata: "before-release"\r\n\r\n'),
-              )
+              controller.enqueue(encoder.encode(nativeDelta("before-release")))
             },
           })
           return response(path, 200, stream, {
             "content-type": "text/event-stream; charset=utf-8",
           })
         }
-        if (path === `/threads/${ids.laterThreadId}/runs/wait`) {
-          expect(body).toEqual(nativeAgentRunBody("/state#agent", ids.logMarker))
-          return jsonResponse(path, 200, { visits: 1, markers: [ids.logMarker] })
+        if (path === `/agui/%2Fstate%23agent`) {
+          expect(body).toEqual(nativeAgentRunBody("/state#agent", ids.logMarker, ids.laterThreadId))
+          return completed(path, 200, { visits: 1, markers: [ids.logMarker] })
         }
         throw new Error(`unexpected native black-box path ${path}`)
       },
@@ -4785,10 +4810,10 @@ describe("causal SSE", () => {
         eof: true,
       }),
     )
-    expect(events.filter((event) => event.startsWith("cancel:/threads/"))).toEqual([
-      `cancel:/threads/${ids.unknownThreadId}/runs/wait`,
-      `cancel:/threads/${ids.releaseThreadId}/runs/wait`,
-      `cancel:/threads/${ids.releaseThreadId}/runs/wait`,
+    expect(events.filter((event) => event.startsWith("cancel:/agui/"))).toEqual([
+      `cancel:/agui/%2Funknown%23agent`,
+      `cancel:/agui/%2Frelease%23graph`,
+      `cancel:/agui/%2Frelease%23graph`,
     ])
     expect(functionalStages).toEqual([
       { evidence: result.state, stage: "state" },
@@ -4806,18 +4831,16 @@ describe("causal SSE", () => {
         .every(({ headers }) => headers.get("content-type") === "application/json"),
     ).toBe(true)
     expect(
-      requests
-        .find(({ url }) => url.endsWith(`/threads/${ids.streamThreadId}/runs/stream`))
-        ?.headers.get("accept"),
+      requests.find(({ url }) => url.endsWith(`/agui/%2Fstream%23agent`))?.headers.get("accept"),
     ).toBe("text/event-stream")
     expect(
       requests
-        .filter(({ url }) => !url.endsWith(`/threads/${ids.releaseThreadId}/runs/wait`))
+        .filter(({ url }) => !url.endsWith(`/agui/%2Frelease%23graph`))
         .every(({ headers }) => headers.get("x-b4-vercel-release") === null),
     ).toBe(true)
     expect(
       requests
-        .filter(({ url }) => url.endsWith(`/threads/${ids.releaseThreadId}/runs/wait`))
+        .filter(({ url }) => url.endsWith(`/agui/%2Frelease%23graph`))
         .map(({ headers }) => headers.get("x-b4-vercel-release")),
     ).toEqual([null, "incorrect-release-credential", expectedReleaseCredential])
     expect(
@@ -4828,16 +4851,16 @@ describe("causal SSE", () => {
       deadlineCalls.every(({ timeoutMs }) => Number.isFinite(timeoutMs) && timeoutMs > 0),
     ).toBe(true)
     expect(events.indexOf(`persist-thread:${ids.unknownThreadId}`)).toBeLessThan(
-      events.indexOf(`http:POST:/threads/${ids.unknownThreadId}/runs/wait`),
+      events.indexOf(`http:POST:/agui/%2Funknown%23agent`),
     )
     expect(events.indexOf(`persist-thread:${ids.stateThreadId}`)).toBeLessThan(
-      events.indexOf(`http:POST:/threads/${ids.stateThreadId}/runs/wait`),
+      events.indexOf(`http:POST:/agui/%2Fstate%23agent`),
     )
     expect(events.indexOf(`persist-thread:${ids.releaseThreadId}`)).toBeLessThan(
-      events.indexOf(`http:POST:/threads/${ids.releaseThreadId}/runs/wait`),
+      events.indexOf(`http:POST:/agui/%2Frelease%23graph`),
     )
     expect(events.indexOf(`persist-thread:${ids.streamThreadId}`)).toBeLessThan(
-      events.indexOf(`http:POST:/threads/${ids.streamThreadId}/runs/stream`),
+      events.indexOf(`http:POST:/agui/%2Fstream%23agent`),
     )
     expect(events.indexOf(`persist-barrier:target:${ids.targetBarrierId}`)).toBeLessThan(
       events.indexOf("sql:CREATE TABLE IF NOT EXISTS public.b4_vercel_test_barriers ("),
@@ -4855,16 +4878,16 @@ describe("causal SSE", () => {
       events.indexOf(`persist-thread:${ids.laterThreadId}`),
     )
     expect(events.findIndex((entry) => entry.startsWith("logs:"))).toBeGreaterThan(
-      events.indexOf(`http:POST:/threads/${ids.laterThreadId}/runs/wait`),
+      events.lastIndexOf(`http:POST:/agui/%2Fstate%23agent`),
     )
     expect(events.filter((entry) => entry === "sleep:1000")).toHaveLength(1)
     expect(events.filter((entry) => entry === "sleep:1")).toHaveLength(2)
-    expect(events.indexOf(`http:POST:/threads/${ids.releaseThreadId}/runs/wait`)).toBeLessThan(
+    expect(events.indexOf(`http:POST:/agui/%2Frelease%23graph`)).toBeLessThan(
       events.indexOf("sleep:1000"),
     )
-    expect(
-      events.lastIndexOf(`http:POST:/threads/${ids.releaseThreadId}/runs/wait`),
-    ).toBeGreaterThan(events.indexOf("sleep:1000"))
+    expect(events.lastIndexOf(`http:POST:/agui/%2Frelease%23graph`)).toBeGreaterThan(
+      events.indexOf("sleep:1000"),
+    )
     expect(new Set(databaseRequests.map(({ sql }) => sql))).toEqual(
       new Set([
         [
@@ -5032,6 +5055,16 @@ describe("causal SSE", () => {
         trackCancellation,
       )
 
+    const makeResult = (path: string, status: number, body: unknown, trackCancellation = false) =>
+      makeResponse(
+        path,
+        status,
+        nativeResult(body),
+        { "content-type": "text/event-stream" },
+        undefined,
+        undefined,
+        trackCancellation,
+      )
     const operation = runNativeVercelBlackBox({
       canonicalOrigin,
       clock: {
@@ -5178,7 +5211,7 @@ describe("causal SSE", () => {
       },
       projectId,
       releaseAuthorization,
-      request: (request) => {
+      request: async (request) => {
         if (
           fault === "transport secret" &&
           request.headers.get("x-b4-vercel-release") === expectedReleaseCredential
@@ -5188,7 +5221,7 @@ describe("causal SSE", () => {
         requestCount += 1
         const path = new URL(request.url).pathname
         const body = request.body as Record<string, unknown> | undefined
-        if (path === `/threads/${validIds.unknownThreadId}/runs/wait`) {
+        if (path === `/agui/%2Funknown%23agent`) {
           return makeJson(
             path,
             fault === "unknown status" ? 200 : 404,
@@ -5196,7 +5229,7 @@ describe("causal SSE", () => {
             fault === "unknown status",
           )
         }
-        if (path === `/threads/${validIds.stateThreadId}/runs/wait`) {
+        if (path === "/agui/%2Fstate%23agent" && body?.threadId === validIds.stateThreadId) {
           stateTurn += 1
           const markers = validIds.stateMarkers.slice(0, stateTurn)
           if (fault === "state JSON" && stateTurn === 1) {
@@ -5205,7 +5238,7 @@ describe("causal SSE", () => {
           return makeResponse(
             path,
             fault === "state status" && stateTurn === 1 ? 201 : 200,
-            JSON.stringify({
+            nativeResult({
               visits: fault === "state turn" && stateTurn === 1 ? 2 : stateTurn,
               markers:
                 fault === "state marker" && stateTurn === 1 ? [validIds.stateMarkers[1]] : markers,
@@ -5214,7 +5247,7 @@ describe("causal SSE", () => {
                 : {}),
             }),
             {
-              "content-type": "application/json",
+              "content-type": "text/event-stream",
               ...(fault === "response header secret" && stateTurn === 1
                 ? { "x-echo": expectedReleaseCredential }
                 : {}),
@@ -5227,15 +5260,17 @@ describe("causal SSE", () => {
                 fault === "response header secret"),
           )
         }
-        if (path === `/threads/${validIds.stateThreadId}/state`) {
-          return makeJson(path, 200, {
-            values: {
+        if (path === `/threads/${await nativeThreadUUID(validIds.stateThreadId)}`) {
+          return makeJson(
+            path,
+            200,
+            nativeSnapshot({
               visits: fault === "state GET" ? 1 : 2,
               markers: [...validIds.stateMarkers],
-            },
-          })
+            }),
+          )
         }
-        if (path === `/threads/${validIds.releaseThreadId}/runs/wait`) {
+        if (path === `/agui/%2Frelease%23graph`) {
           const releaseHeader = request.headers.get("x-b4-vercel-release")
           if (releaseHeader === null || releaseHeader === "incorrect-release-credential") {
             return makeJson(
@@ -5251,12 +5286,12 @@ describe("causal SSE", () => {
           targetReleased = true
           streamController?.enqueue(
             encoder.encode(
-              `event: chunk\ndata: "after-release"\n\nevent: done\ndata: {"output":{"barrierId":"${validIds.targetBarrierId}","released":true}}\n\n`,
+              `${nativeDelta("after-release")}${nativeResult({ barrierId: validIds.targetBarrierId, released: true })}`,
             ),
           )
           if (fault !== "release dispatch persistence") streamController?.close()
           if (fault === "authorized JSON") return makeResponse(path, 200, "{not-json")
-          return makeJson(
+          return makeResult(
             path,
             200,
             fault === "authorized response"
@@ -5264,7 +5299,7 @@ describe("causal SSE", () => {
               : { barrierId: validIds.targetBarrierId, released: true },
           )
         }
-        if (path === `/threads/${validIds.streamThreadId}/runs/stream`) {
+        if (path === `/agui/%2Fstream%23agent`) {
           if (fault === "stream body") {
             return makeResponse(path, 200, null, { "content-type": "text/event-stream" })
           }
@@ -5283,14 +5318,14 @@ describe("causal SSE", () => {
                   encoder.encode(`${expectedReleaseCredential.slice(splitAt)}\n\n`),
                 )
               }
-              controller.enqueue(encoder.encode('event: chunk\ndata: "before-release"\n\n'))
+              controller.enqueue(encoder.encode(nativeDelta("before-release")))
               if (fault === "early post-release frame") {
-                controller.enqueue(encoder.encode('event: chunk\ndata: "after-release"\n\n'))
+                controller.enqueue(encoder.encode(nativeDelta("after-release")))
               }
               if (fault === "early done frame") {
                 controller.enqueue(
                   encoder.encode(
-                    `event: done\ndata: {"output":{"barrierId":"${validIds.targetBarrierId}","released":true}}\n\n`,
+                    `${nativeResult({ barrierId: validIds.targetBarrierId, released: true })}`,
                   ),
                 )
               }
@@ -5338,9 +5373,9 @@ describe("causal SSE", () => {
             fault === "stream redirect",
           )
         }
-        if (path === `/threads/${validIds.laterThreadId}/runs/wait`) {
+        if (path === `/agui/%2Fstate%23agent`) {
           if (fault === "later JSON") return makeResponse(path, 200, "{not-json")
-          return makeJson(
+          return makeResult(
             path,
             fault === "later request" ? 500 : 200,
             fault === "later request"
@@ -5434,7 +5469,7 @@ describe("causal SSE", () => {
     if (fault === "release dispatch persistence") {
       expect(streamReaderAcquisitions).toBe(1)
       expect(streamMaxReadsInFlight).toBe(1)
-      expect(cancelledResponsePaths).toContain(`/threads/${validIds.streamThreadId}/runs/stream`)
+      expect(cancelledResponsePaths).toContain(`/agui/%2Fstream%23agent`)
     }
     if (fault === "quiet clock") expect(quietSleepCalls).toBe(9)
   })
@@ -9474,7 +9509,7 @@ describe("native orchestration and evidence closure", () => {
         method: "POST",
         redirect: "manual",
         timeoutMs: 250,
-        url: "https://b4-source-abc.vercel.app/threads/t-vcl-test/runs/wait",
+        url: "https://b4-source-abc.vercel.app/agui/%2Fstate%23agent",
       }),
     ).resolves.toBeInstanceOf(Response)
     expect(fetchCalls).toHaveLength(2)
@@ -9601,7 +9636,7 @@ describe("native orchestration and evidence closure", () => {
       method: "GET",
       redirect: "manual",
       timeoutMs: 25,
-      url: "https://b4-source-abc.vercel.app/threads/t-vcl-test/state",
+      url: "https://b4-source-abc.vercel.app/threads/00000000-0000-4000-8000-000000000001",
     })
     await expect(blackBoxResponse.json()).rejects.toThrow()
 
@@ -9618,7 +9653,7 @@ describe("native orchestration and evidence closure", () => {
       method: "GET",
       redirect: "manual",
       timeoutMs: 25,
-      url: "https://b4-source-abc.vercel.app/threads/t-vcl-test/state",
+      url: "https://b4-source-abc.vercel.app/threads/00000000-0000-4000-8000-000000000001",
     })
     await expect(validJsonResponse.json()).rejects.toThrow(/deadline|abort|body|stream/)
     const stalledSseResponse = await validThenStalled.blackBoxRequest({
@@ -9626,7 +9661,7 @@ describe("native orchestration and evidence closure", () => {
       method: "GET",
       redirect: "manual",
       timeoutMs: 25,
-      url: "https://b4-source-abc.vercel.app/threads/t-vcl-test/runs/stream",
+      url: "https://b4-source-abc.vercel.app/agui/%2Fstream%23agent",
     })
     const stalledSseReader = stalledSseResponse.body?.getReader()
     await expect(stalledSseReader?.read()).resolves.toMatchObject({ done: false })
@@ -10146,20 +10181,23 @@ describe("model-free native fixture", () => {
   test("keeps the random release credential private and emits exact agent run bodies", () => {
     const authorization = createNativeReleaseAuthorization()
     expect(authorization.digestSha256).toMatch(/^[a-f0-9]{64}$/)
-    expect(nativeAgentRunBody("/state#agent", `log-vcl-${"a".repeat(32)}`)).toEqual({
-      input: {
-        messages: [{ content: `log-vcl-${"a".repeat(32)}`, role: "user" }],
-      },
-      route: "/state#agent",
-    })
-    expect(nativeAgentRunBody("/stream#agent", `b-vcl-${"b".repeat(32)}`)).toEqual({
-      input: {
-        messages: [{ content: `b-vcl-${"b".repeat(32)}`, role: "user" }],
-      },
-      route: "/stream#agent",
-    })
-    expect(() => nativeAgentRunBody("/state#agent", "unsafe marker")).toThrow(/log marker/)
-    expect(() => nativeAgentRunBody("/stream#agent", "unsafe barrier")).toThrow(/barrier/)
+    const id = `t-vcl-${"a".repeat(32)}`
+    for (const [route, content] of [
+      ["/state#agent", `log-vcl-${"a".repeat(32)}`],
+      ["/stream#agent", `b-vcl-${"b".repeat(32)}`],
+    ] as const) {
+      expect(nativeAgentRunBody(route, content, id)).toEqual({
+        threadId: id,
+        runId: content,
+        messages: [{ role: "user", content, id: content }],
+        context: [],
+        forwardedProps: {},
+        state: {},
+        tools: [],
+      })
+    }
+    expect(() => nativeAgentRunBody("/state#agent", "unsafe marker", id)).toThrow(/log marker/)
+    expect(() => nativeAgentRunBody("/stream#agent", "unsafe barrier", id)).toThrow(/barrier/)
 
     const privateHeaders = new Headers()
     authorization.apply(privateHeaders)

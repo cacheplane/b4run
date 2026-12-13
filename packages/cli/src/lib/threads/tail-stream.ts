@@ -1,45 +1,33 @@
-/**
- * Drives the Agent Protocol attach stream's body to completion, rendering
- * (or, in `json` mode, echoing) each frame and classifying how the stream
- * ended so the caller can map that onto a CLI exit code.
- */
-import { parseStateFrame, projectTurnChunk } from "./attach-state.js"
+import { isRecord } from "./attach-state.js"
 import { createSseFrameParser, type SseFrame } from "./sse-frames.js"
-import { renderFrame, renderSnapshot } from "./tail-render.js"
-
-export type AttachOutcome = "done" | "detached" | "truncated"
+import { renderFrame } from "./tail-render.js"
 
 export interface ConsumeAttachStreamResult {
-  readonly outcome: AttachOutcome
+  readonly outcome: "done" | "detached" | "truncated"
   readonly reason?: string
   readonly retryMs?: number
 }
 
 export interface ConsumeAttachStreamOptions {
   readonly body: ReadableStream<Uint8Array>
-  /** Write raw output text; the consumer supplies line separators. */
   readonly write: (text: string) => void
   readonly json?: boolean
+  readonly generation: string
+  readonly throughSeq: number
+  readonly runId: string
 }
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value)
-}
-
-function readDetachReason(payload: unknown): string {
-  if (isRecord(payload) && typeof payload.reason === "string") return payload.reason
-  return "unknown"
-}
-
-/** Consume the attach stream's body until it ends, `done`, or `detached`. */
+/** The connection outlives a Run. Stop this observer at the exact selected
+ * segment's durable outcome. Filtered sequence gaps and repeated delivery are
+ * legal. EOF, an ASP error or a generation change cannot imply success. */
 export async function consumeAttachStream(
   options: ConsumeAttachStreamOptions,
 ): Promise<ConsumeAttachStreamResult> {
-  const { body, write, json = false } = options
+  const { body, write, generation, runId, json = false } = options
   const reader = body.getReader()
-  const decoder = new TextDecoder()
+  const decoder = new TextDecoder("utf-8", { fatal: true })
   const parser = createSseFrameParser()
-
+  let through = options.throughSeq
   let textOpen = false
   const endText = () => {
     if (textOpen) write("\n")
@@ -49,78 +37,78 @@ export async function consumeAttachStream(
     endText()
     write(`${text}\n`)
   }
-  const token = (text: string) => {
-    write(text)
-    textOpen = true
-  }
-
   let retryMs: number | undefined
-  let outcome: AttachOutcome | undefined
-  let reason: string | undefined
-
-  const handleFrame = (frame: SseFrame): void => {
+  let outcome: ConsumeAttachStreamResult | undefined
+  function handle(frame: SseFrame) {
     if (frame.retry !== undefined) retryMs = frame.retry
-    // Honor a trailing retry hint already received in this chunk, but never
-    // render more events or replace the outcome after the terminal frame.
-    if (outcome !== undefined) return
-
-    if (json) {
-      line(JSON.stringify(frame))
-    } else if (frame.malformed) {
-      line(`[malformed ${frame.event}] ${frame.raw ?? ""}`)
-    } else if (frame.event === "state") {
-      const state = parseStateFrame(frame.data)
-      const lines = renderSnapshot(state)
-      const lastChunk = state.turn?.at(-1)
-      const continues =
-        state.live &&
-        !state.truncated &&
-        state.interrupts.length === 0 &&
-        lastChunk !== undefined &&
-        projectTurnChunk(lastChunk).event === "chunk"
-      for (let index = 0; index < lines.length; index += 1) {
-        const text = lines[index] ?? ""
-        if (continues && index === lines.length - 1) token(text)
-        else line(text)
+    if (outcome || (frame.data === undefined && !frame.malformed)) return
+    const event = frame.data
+    if (isRecord(event) && event.type === "error") {
+      const diagnostic =
+        isRecord(event.meta) && isRecord(event.meta.b4) ? event.meta.b4.code : undefined
+      outcome = {
+        outcome: "detached",
+        reason: typeof diagnostic === "string" ? diagnostic : "stream_error",
       }
-    } else if (frame.data !== undefined || frame.raw !== undefined) {
-      for (const text of renderFrame(frame)) {
-        if (frame.event === "chunk") token(text)
-        else line(text)
+      return
+    }
+    if (
+      frame.event !== "message" ||
+      !isRecord(event) ||
+      event.type !== "event" ||
+      typeof event.method !== "string" ||
+      !isRecord(event.params) ||
+      !isRecord(event.b4) ||
+      event.b4.generation !== generation ||
+      event.b4.v !== 1 ||
+      typeof event.seq !== "number" ||
+      !Number.isSafeInteger(event.seq) ||
+      event.seq <= 0 ||
+      event.eventId !== `b4e1.${generation}.${event.seq}` ||
+      frame.id !== event.eventId
+    ) {
+      outcome = { outcome: "detached", reason: "resync_required" }
+      return
+    }
+    if (event.seq <= through) return
+    through = event.seq
+    if (event.b4.runId !== runId) return
+    const data = event.params.data
+    if (json) line(JSON.stringify(frame))
+    else {
+      const token =
+        event.method === "messages" &&
+        isRecord(data) &&
+        isRecord(data.delta) &&
+        data.delta.type === "text-delta"
+      for (const text of renderFrame(event.method, data)) {
+        if (token) {
+          write(text)
+          textOpen = true
+        } else line(text)
       }
     }
-
-    if (frame.event === "detached") {
-      outcome = "detached"
-      reason = readDetachReason(frame.data)
-    } else if (frame.event === "done") {
-      outcome = "done"
-    }
+    if (
+      event.method === "custom" &&
+      isRecord(data) &&
+      data.name === "b4.run" &&
+      isRecord(data.payload) &&
+      data.payload.runId === runId &&
+      data.payload.phase === "settled"
+    )
+      outcome = { outcome: "done" }
   }
-
   try {
-    for (;;) {
+    while (!outcome) {
       const { done, value } = await reader.read()
       if (done) break
-      const frames = parser.push(decoder.decode(value, { stream: true }))
-      for (const frame of frames) handleFrame(frame)
-      if (outcome !== undefined) break
+      for (const frame of parser.push(decoder.decode(value, { stream: true }))) handle(frame)
     }
   } finally {
-    // Also release the transport if the output sink fails. Cleanup cannot
-    // replace a terminal outcome or the original read/write error.
     await reader.cancel().catch(() => {})
     reader.releaseLock()
     endText()
   }
-
-  if (outcome === "detached") {
-    return retryMs === undefined
-      ? { outcome: "detached", reason: reason ?? "unknown" }
-      : { outcome: "detached", reason: reason ?? "unknown", retryMs }
-  }
-  if (outcome === "done") {
-    return retryMs === undefined ? { outcome: "done" } : { outcome: "done", retryMs }
-  }
-  return retryMs === undefined ? { outcome: "truncated" } : { outcome: "truncated", retryMs }
+  const result = outcome ?? { outcome: "truncated" as const }
+  return retryMs === undefined ? result : { ...result, retryMs }
 }

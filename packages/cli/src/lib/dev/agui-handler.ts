@@ -76,6 +76,7 @@ import { toWebRequest, writeNodeResponse } from "./node-web-adapter.js"
 import { readParkedRoute, settleParkedRoute } from "./parked-route.js"
 import {
   isClientToolPark,
+  isPermissionDecision,
   type PendingInterrupt,
   type PendingInterruptSnapshot,
   type PendingResumeClaims,
@@ -98,6 +99,7 @@ import { assertNoReservedKey } from "./thread-metadata.js"
 import { readTerminalError, stampTurnEnd, turnEndFor } from "./turn-end-stamp.js"
 
 export interface AgUiFetchRequestOptions {
+  readonly ownsProtocolThread?: (threadId: string) => Promise<boolean>
   readonly appRoot: string
   /**
    * Boot-resolved approval-grant mode, store and TTL.
@@ -661,6 +663,23 @@ export async function handleAgUiFetchRequest(options: AgUiFetchRequestOptions): 
       }
     }
 
+    // Workspace keys belong to the storage layer and cannot be client-selected.
+    if (options.sandboxManager && /^protocol-[0-9a-f-]{36}$/i.test(input.threadId))
+      return Response.json(createRequestErrorBody("Invalid thread id"), { status: 400 })
+    if (await options.ownsProtocolThread?.(input.threadId))
+      return Response.json(createRequestErrorBody("Thread not found"), { status: 404 })
+    if (
+      b4Input.resume?.some(
+        (entry) => entry.status === "resolved" && !isPermissionDecision(entry.payload),
+      )
+    ) {
+      return Response.json(
+        createRequestErrorBody("Resolved resume entries require a once, always, or deny payload", {
+          code: "invalid_resume_payload",
+        }),
+        { status: 400 },
+      )
+    }
     const sharedConflict = await claimRequestRun(request, input.threadId)
     if (sharedConflict) return sharedConflict
 

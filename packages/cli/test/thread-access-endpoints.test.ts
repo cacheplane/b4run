@@ -7,9 +7,7 @@ import {
   type ThreadAccessRequest,
   type ThreadAccessResult,
 } from "@b4run/sdk"
-import type { Thread, ThreadsStore } from "@b4run/sqlite-storage"
-import type { BaseCheckpointSaver } from "@langchain/langgraph-checkpoint"
-import { afterEach, describe, expect, it, vi } from "vitest"
+import { afterEach, describe, expect, it } from "vitest"
 import { createRuntimeFetchHandler } from "../src/lib/dev/runtime-fetch-handler.js"
 import { headerAuth } from "./helpers/header-auth.ts"
 
@@ -29,11 +27,7 @@ const TRIVIAL_ROUTE = "export const graph = async () => ({ ok: true })\n"
  * `packages/testing/test/thread-access-harness.test.ts` instead.
  */
 async function setup(
-  options: {
-    readonly checkpointer?: BaseCheckpointSaver
-    readonly threadAccess?: ThreadAccessPolicy
-    readonly threadsStore?: ThreadsStore
-  } = {},
+  options: { readonly threadAccess?: ThreadAccessPolicy } = {},
 ): Promise<{ readonly handler: Awaited<ReturnType<typeof createRuntimeFetchHandler>> }> {
   const appRoot = await mkdtemp(join(tmpdir(), "b4-thread-access-endpoints-"))
   cleanup.push(() => rm(appRoot, { force: true, recursive: true }))
@@ -50,10 +44,8 @@ async function setup(
   const handler = await createRuntimeFetchHandler({
     auth: headerAuth("x-user-id"),
     appRoot,
-    ...(options.checkpointer ? { checkpointer: options.checkpointer } : {}),
     drainDeadlineMs: 250,
     ...(options.threadAccess ? { threadAccess: options.threadAccess } : {}),
-    ...(options.threadsStore ? { threadsStore: options.threadsStore } : {}),
   })
   cleanup.push(() => handler.close())
   return { handler }
@@ -75,115 +67,13 @@ function del(path: string, headers: Record<string, string> = {}): Request {
   return new Request(new URL(path, "http://localhost"), { headers, method: "DELETE" })
 }
 
-/**
- * An in-memory `ThreadsStore` that records every metadata object handed to
- * `createThread`. The HTTP response cannot answer the prototype-chain question
- * on its own — `JSON.stringify` never serializes an inherited property — so the
- * assertion has to run against the object the endpoint actually passed down.
- */
-function capturingThreadsStore(captured: Array<Record<string, unknown> | undefined>): ThreadsStore {
-  const threads = new Map<string, Thread>()
-  let seq = 0
-  return {
-    createThread: async (input) => {
-      captured.push(input.metadata)
-      const now = new Date().toISOString()
-      const thread: Thread = {
-        created_at: now,
-        metadata: input.metadata ?? {},
-        status: "idle",
-        thread_id: input.thread_id ?? `t-cap-${++seq}`,
-        updated_at: now,
-      }
-      threads.set(thread.thread_id, thread)
-      return thread
-    },
-    deleteThread: async (threadId) => {
-      threads.delete(threadId)
-    },
-    getThread: async (threadId) => threads.get(threadId),
-    listThreads: async () => [...threads.values()],
-    updateMetadata: async (threadId, patch) => {
-      const thread = threads.get(threadId)
-      if (thread) threads.set(threadId, { ...thread, metadata: { ...thread.metadata, ...patch } })
-    },
-    updateStatus: async (threadId, status) => {
-      const thread = threads.get(threadId)
-      if (thread) threads.set(threadId, { ...thread, status })
-    },
-  }
+function patch(path: string, metadata: unknown, headers: Record<string, string> = {}) {
+  return new Request(new URL(path, "http://localhost"), {
+    method: "PATCH",
+    headers: { "content-type": "application/json", ...headers },
+    body: JSON.stringify({ metadata }),
+  })
 }
-
-describe("POST /threads with no policy installed", () => {
-  it("drops a client-supplied b4:access and keeps every sibling", async () => {
-    const { handler } = await setup()
-    const response = await handler.fetch(
-      post("/threads", { metadata: { "b4:access": { ownerId: "attacker" }, keep: 1 } }),
-    )
-    expect(response.status).toBe(200)
-    const thread = (await response.json()) as { metadata: Record<string, unknown> }
-    expect(thread.metadata).toEqual({ keep: 1 })
-  })
-
-  it("does not create an empty metadata object for a body that had none", async () => {
-    const { handler } = await setup()
-    const response = await handler.fetch(post("/threads"))
-    expect(response.status).toBe(200)
-    const thread = (await response.json()) as { metadata: Record<string, unknown> }
-    expect(thread.metadata).toEqual({})
-  })
-
-  it("stores ordinary metadata unchanged", async () => {
-    const { handler } = await setup()
-    const response = await handler.fetch(post("/threads", { metadata: { tenant: "acme" } }))
-    const thread = (await response.json()) as { metadata: Record<string, unknown> }
-    expect(thread.metadata).toEqual({ tenant: "acme" })
-  })
-
-  it("still 400s on a non-object metadata", async () => {
-    const { handler } = await setup()
-    const response = await handler.fetch(post("/threads", { metadata: "nope" }))
-    expect(response.status).toBe(400)
-  })
-
-  it("still round-trips the stored metadata through GET /threads/:thread_id", async () => {
-    const { handler } = await setup()
-    const created = await handler.fetch(
-      post("/threads", { metadata: { "b4:access": { ownerId: "attacker" }, keep: 1 } }),
-    )
-    const { thread_id } = (await created.json()) as { thread_id: string }
-    const fetched = await handler.fetch(get(`/threads/${thread_id}`))
-    const thread = (await fetched.json()) as { metadata: Record<string, unknown> }
-    expect(thread.metadata).toEqual({ keep: 1 })
-  })
-
-  it("cannot re-attach the reserved key through a __proto__ entry in the body", async () => {
-    // The metadata object this endpoint builds is what the store persists and
-    // what a policy is handed, so "stripped" has to mean the key does not
-    // resolve on it AT ALL — an own-property check alone would miss a key put
-    // back on the prototype chain. The body is raw text because a JS object
-    // literal cannot express a `__proto__` data property.
-    const captured: Array<Record<string, unknown> | undefined> = []
-    const { handler } = await setup({ threadsStore: capturingThreadsStore(captured) })
-    const response = await handler.fetch(
-      new Request(new URL("/threads", "http://localhost"), {
-        body: '{"metadata":{"b4:access":{"ownerId":"decoy"},"__proto__":{"b4:access":{"ownerId":"attacker"}},"keep":1}}',
-        headers: { "content-type": "application/json" },
-        method: "POST",
-      }),
-    )
-    expect(response.status).toBe(200)
-    const stored = captured[0]
-    expect(stored?.[THREAD_ACCESS_METADATA_KEY]).toBeUndefined()
-    expect(Object.getPrototypeOf(stored)).toBe(Object.prototype)
-    expect(stored?.keep).toBe(1)
-    const thread = (await response.json()) as { metadata: Record<string, unknown> }
-    expect(thread.metadata[THREAD_ACCESS_METADATA_KEY]).toBeUndefined()
-  })
-})
-
-const allowAll: ThreadAccessPolicy = { fallback: () => ({ decision: "allow" }) }
-const denyAll: ThreadAccessPolicy = { fallback: () => ({ decision: "deny" }) }
 
 /** Records every request the runtime made, in order. */
 function recording(result: ThreadAccessResult = { decision: "allow" }): {
@@ -202,670 +92,376 @@ function recording(result: ThreadAccessResult = { decision: "allow" }): {
   }
 }
 
-describe("GET /threads/:thread_id", () => {
-  it("answers a denied read with the same bytes a genuine miss returns", async () => {
-    const open = await setup()
-    const genuineMiss = await open.handler.fetch(get("/threads/t-does-not-exist"))
-    const genuineBody = await genuineMiss.text()
+const owner = { "x-user-id": "owner" }
+const intruder = { "x-user-id": "attacker" }
+const allow = { decision: "allow" } as const
+const deny = { decision: "deny" } as const
 
-    const gated = await setup({ threadAccess: denyAll })
-    const denied = await gated.handler.fetch(get("/threads/t-does-not-exist"))
-    expect(denied.status).toBe(genuineMiss.status)
-    expect(await denied.text()).toBe(genuineBody)
-  })
+describe("caller metadata and protected ownership", () => {
+  it.each([
+    null,
+    42,
+    ["item"],
+    { b4: { v: 1 } },
+    { "b4:access": { ownerId: "attacker" } },
+    { "b4.submissionId": "id" },
+  ])(
+    "rejects a malformed or reserved metadata object (%j) before invoking policy",
+    async (metadata) => {
+      const { policy, seen } = recording()
+      const { handler } = await setup({ threadAccess: policy })
+      const thread_id = crypto.randomUUID()
+      for (const request of [
+        post("/threads", { thread_id, metadata }),
+        patch(`/threads/${thread_id}`, metadata),
+      ]) {
+        const response = await handler.fetch(request)
+        expect(response.status).toBe(422)
+        expect(await response.json()).toMatchObject({ code: "invalid_argument" })
+      }
+      expect(seen).toEqual([])
+      expect((await handler.fetch(get(`/threads/${thread_id}`))).status).toBe(404)
+    },
+  )
 
-  it("answers a denied read of a row that DOES exist with a genuine miss's bytes", async () => {
-    // The enumeration oracle in its sharpest form: same app, same policy, one
-    // id that exists and one that does not. Nothing in either reply separates
-    // them. A thread id is four random bytes, so a distinguishable answer is a
-    // scan away from being an inventory.
-    const { handler } = await setup({
-      threadAccess: { fallback: () => ({ decision: "allow" }), read: () => ({ decision: "deny" }) },
-    })
-    const created = await handler.fetch(post("/threads", { metadata: { tenant: "acme" } }))
-    const { thread_id } = (await created.json()) as { thread_id: string }
-    const existing = await handler.fetch(get(`/threads/${thread_id}`))
-    const missing = await handler.fetch(get("/threads/t-never-created"))
-    expect(existing.status).toBe(404)
-    expect(await existing.text()).toBe(await missing.text())
-  })
-
-  it("still answers 404 for a row that does not exist, with a permissive policy", async () => {
-    // agui-endpoint.test.ts relies on this: a 404 there proves a
-    // middleware-rejected run created no thread.
-    const { handler } = await setup({ threadAccess: allowAll })
-    const response = await handler.fetch(get("/threads/never-created"))
-    expect(response.status).toBe(404)
-  })
-
-  it("invokes the policy with the row loaded, the operation, the principal, the method and the url", async () => {
-    const { policy, seen } = recording()
-    const { handler } = await setup({ threadAccess: policy })
-    const created = await handler.fetch(post("/threads", { metadata: { tenant: "acme" } }))
-    const { thread_id } = (await created.json()) as { thread_id: string }
-    seen.length = 0
-    await handler.fetch(get(`/threads/${thread_id}?x=1`, { "x-user-id": "u-1" }))
-    expect(seen).toHaveLength(1)
-    expect(seen[0]).toMatchObject({
-      action: "read",
-      method: "GET",
-      operation: "thread.get",
-      principal: { id: "u-1" },
-      threadId: thread_id,
-      url: `/threads/${thread_id}?x=1`,
-    })
-    expect(seen[0]?.thread?.metadata).toEqual({ tenant: "acme" })
-    expect(seen[0]?.requestedMetadata).toBeUndefined()
-  })
-
-  it("invokes the policy with thread undefined when the row is missing", async () => {
-    const { policy, seen } = recording()
-    const { handler } = await setup({ threadAccess: policy })
-    await handler.fetch(get("/threads/t-missing"))
-    expect(seen.at(-1)?.thread).toBeUndefined()
-    expect(seen.at(-1)?.threadId).toBe("t-missing")
-  })
-
-  it("cannot be handed a stamp through a __proto__ entry in the stored metadata", async () => {
-    // The sibling of the create-path strip, one layer down: the subject the
-    // policy authorizes against is built by reading the stored metadata, and a
-    // chain read there would resurrect a forged stamp that the strip removed
-    // from the own properties. The body is raw text because a JS object literal
-    // cannot express a `__proto__` data property.
-    const { policy, seen } = recording()
-    const { handler } = await setup({ threadAccess: policy })
-    const created = await handler.fetch(
-      new Request(new URL("/threads", "http://localhost"), {
-        body: '{"metadata":{"__proto__":{"b4:access":{"ownerId":"attacker"}},"keep":1}}',
-        headers: { "content-type": "application/json" },
-        method: "POST",
+  it("validates protected keys even with no policy installed", async () => {
+    const { handler } = await setup()
+    const thread_id = crypto.randomUUID()
+    const metadata = { tenant: "acme", label: "example" }
+    const forged = await handler.fetch(
+      post("/threads", {
+        thread_id,
+        metadata: { ...metadata, "b4:access": { ownerId: "attacker" } },
       }),
     )
-    const { thread_id } = (await created.json()) as { thread_id: string }
-    seen.length = 0
-    await handler.fetch(get(`/threads/${thread_id}`))
-    const subject = seen.at(-1)?.thread
-    expect(subject?.access).toBeUndefined()
-    // Not merely absent from `metadata`'s own keys: unreachable through it.
-    expect(Object.getPrototypeOf(subject?.metadata)).toBe(Object.prototype)
-    expect(subject?.metadata[THREAD_ACCESS_METADATA_KEY]).toBeUndefined()
-    expect(subject?.metadata.keep).toBe(1)
-  })
-
-  it("honors a read handler that overrides the status to 403", async () => {
-    const { handler } = await setup({
-      threadAccess: { fallback: () => ({ decision: "deny", status: 403 }) },
+    expect(forged.status).toBe(422)
+    const created = await handler.fetch(post("/threads", { thread_id, metadata }))
+    expect(await created.json()).toMatchObject({ thread_id, metadata })
+    const updated = await handler.fetch(patch(`/threads/${thread_id}`, { label: "updated" }))
+    expect(updated.status).toBe(200)
+    const fetched = await handler.fetch(get(`/threads/${thread_id}`))
+    expect(await fetched.json()).toMatchObject({
+      thread_id,
+      metadata: { tenant: "acme", label: "updated" },
     })
-    const response = await handler.fetch(get("/threads/t-anything"))
-    expect(response.status).toBe(403)
   })
 
-  it("honors a supplied deny body", async () => {
-    const { handler } = await setup({
-      threadAccess: { fallback: () => ({ body: { why: "nope" }, decision: "deny", status: 403 }) },
-    })
-    const response = await handler.fetch(get("/threads/t-anything"))
-    expect(response.status).toBe(403)
-    expect(await response.json()).toEqual({ why: "nope" })
-  })
-
-  it("awaits an async policy before answering", async () => {
-    // An unawaited promise is not an allow: `ok` reads undefined off it and the
-    // request denies. So a 200 here is only reachable if the gate settled it.
-    const { handler } = await setup({
-      threadAccess: {
-        fallback: async () => {
-          await new Promise((resolve) => setTimeout(resolve, 1))
-          return { decision: "allow" }
-        },
-      },
-    })
-    const created = await handler.fetch(post("/threads", { metadata: { tenant: "acme" } }))
-    const { thread_id } = (await created.json()) as { thread_id: string }
-    const response = await handler.fetch(get(`/threads/${thread_id}`))
-    expect(response.status).toBe(200)
-    expect(((await response.json()) as { metadata: unknown }).metadata).toEqual({ tenant: "acme" })
-  })
-})
-
-/** A checkpointer that always has a transcript, for a thread whose row is gone. */
-function checkpointerWithTuple(): BaseCheckpointSaver {
-  return {
-    getTuple: async () => ({
-      checkpoint: {
-        channel_values: { messages: ["hello"] },
-        id: "c1",
-        ts: "2026-10-05T00:00:00.000Z",
-      },
-      config: { configurable: { checkpoint_ns: "", thread_id: "t-orphan" } },
-      metadata: {},
-    }),
-  } as unknown as BaseCheckpointSaver
-}
-
-/** A store with no rows at all: every read misses, exactly as a deleted row does. */
-function emptyThreadsStore(): ThreadsStore {
-  return {
-    createThread: async (input) => ({
-      created_at: "2026-01-01T00:00:00.000Z",
-      metadata: input.metadata ?? {},
-      status: "idle",
-      thread_id: input.thread_id ?? "t-empty",
-      updated_at: "2026-01-01T00:00:00.000Z",
-    }),
-    deleteThread: async () => {},
-    getThread: async () => undefined,
-    listThreads: async () => [],
-    updateMetadata: async () => {},
-    updateStatus: async () => {},
-  }
-}
-
-describe("GET /threads/:thread_id/state", () => {
-  it("answers a denied read with the same bytes a missing checkpoint returns", async () => {
-    const open = await setup()
-    const genuineMiss = await open.handler.fetch(get("/threads/t-nothing/state"))
-    expect(genuineMiss.status).toBe(404)
-    const genuineBody = await genuineMiss.text()
-
-    const gated = await setup({ threadAccess: denyAll })
-    const denied = await gated.handler.fetch(get("/threads/t-nothing/state"))
-    expect(denied.status).toBe(404)
-    expect(await denied.text()).toBe(genuineBody)
-  })
-
-  it("uses the thread.state operation", async () => {
+  it("never treats a __proto__ entry in the body or the stored record as authority", async () => {
     const { policy, seen } = recording()
     const { handler } = await setup({ threadAccess: policy })
-    await handler.fetch(get("/threads/t-x/state"))
-    expect(seen.at(-1)?.operation).toBe("thread.state")
-    expect(seen.at(-1)?.action).toBe("read")
-  })
-
-  it("gates a checkpoint that outlived its thread row", async () => {
-    // The checkpointer is a SEPARATE store from ThreadsStore, so short-circuiting
-    // a missing row to the endpoint's 404 would hand the transcript to anyone.
-    const denied = await setup({
-      checkpointer: checkpointerWithTuple(),
-      threadAccess: denyAll,
-      threadsStore: emptyThreadsStore(),
-    })
-    const response = await denied.handler.fetch(get("/threads/t-orphan/state"))
-    expect(response.status).toBe(404)
-    expect(await response.text()).not.toContain("hello")
-
-    const { policy, seen } = recording()
-    const allowed = await setup({
-      checkpointer: checkpointerWithTuple(),
-      threadAccess: policy,
-      threadsStore: emptyThreadsStore(),
-    })
-    const served = await allowed.handler.fetch(get("/threads/t-orphan/state"))
-    expect(served.status).toBe(200)
-    // The gate ran with no row rather than being skipped.
-    expect(seen.at(-1)?.operation).toBe("thread.state")
-    expect(seen.at(-1)?.thread).toBeUndefined()
-  })
-
-  it("reports created_at as the head checkpoint's own time, not the request's", async () => {
-    const { handler } = await setup({ checkpointer: checkpointerWithTuple() })
-    const served = await handler.fetch(get("/threads/t-orphan/state"))
-    expect(served.status).toBe(200)
-    const body = (await served.json()) as { created_at: string }
-    expect(body.created_at).toBe("2026-10-05T00:00:00.000Z")
-  })
-})
-
-describe("DELETE /threads/:thread_id", () => {
-  it("returns 403 for an unauthorized thread AND for one that never existed", async () => {
-    // The oracle collapse: 204-for-everything today means a 403 would otherwise
-    // announce "this exists and is not yours".
-    const gated = await setup({ threadAccess: denyAll })
-    const missing = await gated.handler.fetch(del("/threads/t-never-existed"))
-    expect(missing.status).toBe(403)
-    const missingBody = await missing.text()
-
-    const open = await setup()
-    const created = await open.handler.fetch(post("/threads"))
-    const { thread_id } = (await created.json()) as { thread_id: string }
-    const existing = await gated.handler.fetch(del(`/threads/${thread_id}`))
-    expect(existing.status).toBe(403)
-    expect(await existing.text()).toBe(missingBody)
-  })
-
-  it("carries the thread_access_denied code in error.details", async () => {
-    const { handler } = await setup({ threadAccess: denyAll })
-    const response = await handler.fetch(del("/threads/t-x"))
-    expect(await response.json()).toEqual({
-      error: {
-        details: { code: "thread_access_denied" },
-        kind: "request_error",
-        message: "Forbidden",
-      },
-    })
-  })
-
-  it("does not delete the row when the policy denies", async () => {
-    // One app, so the row the DELETE is refused on is the row the GET reads.
-    const { handler } = await setup({
-      threadAccess: {
-        delete: () => ({ decision: "deny" }),
-        fallback: () => ({ decision: "allow" }),
-      },
-    })
-    const created = await handler.fetch(post("/threads"))
-    const { thread_id } = (await created.json()) as { thread_id: string }
-    expect((await handler.fetch(del(`/threads/${thread_id}`))).status).toBe(403)
-    expect((await handler.fetch(get(`/threads/${thread_id}`))).status).toBe(200)
-  })
-
-  it("still returns 204 when the policy allows", async () => {
-    const { handler } = await setup({ threadAccess: allowAll })
-    const created = await handler.fetch(post("/threads"))
-    const { thread_id } = (await created.json()) as { thread_id: string }
-    expect((await handler.fetch(del(`/threads/${thread_id}`))).status).toBe(204)
-  })
-
-  it("invokes the policy with thread undefined when the row is missing", async () => {
-    const { policy, seen } = recording()
-    const { handler } = await setup({ threadAccess: policy })
-    await handler.fetch(del("/threads/t-gone"))
-    expect(seen.at(-1)).toMatchObject({
-      action: "delete",
-      operation: "thread.delete",
-      threadId: "t-gone",
-    })
-    expect(seen.at(-1)?.thread).toBeUndefined()
-  })
-})
-
-describe("POST /threads/:thread_id/cancel", () => {
-  it("returns 403 for a missing row rather than the handler's 404", async () => {
-    const { handler } = await setup({ threadAccess: denyAll })
-    const response = await handler.fetch(post(`/threads/t-missing/cancel`))
-    expect(response.status).toBe(403)
-  })
-
-  it("uses the update action and the thread.cancel operation", async () => {
-    const { policy, seen } = recording()
-    const { handler } = await setup({ threadAccess: policy })
-    await handler.fetch(post("/threads/t-x/cancel"))
-    expect(seen.at(-1)?.action).toBe("update")
-    expect(seen.at(-1)?.operation).toBe("thread.cancel")
-  })
-
-  it("ignores a stamp on a non-create allow, leaving the stored metadata alone", async () => {
-    // Without this, "honored on create ONLY" is a doc comment with no
-    // enforcement, and a refactor that merged the stamp on every allow would
-    // pass every other case in this suite.
-    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined)
-    try {
-      const { handler } = await setup({
-        threadAccess: {
-          create: () => ({ decision: "allow" }),
-          fallback: () => ({ decision: "allow", stamp: { ownerId: "smuggled" } }),
-        },
-      })
-      const created = await handler.fetch(post("/threads", { metadata: { keep: 1 } }))
-      const { thread_id } = (await created.json()) as { thread_id: string }
-      const before = await (await handler.fetch(get(`/threads/${thread_id}`))).text()
-      await handler.fetch(post(`/threads/${thread_id}/cancel`))
-      await handler.fetch(get(`/threads/${thread_id}`))
-      const after = await (await handler.fetch(get(`/threads/${thread_id}`))).text()
-      expect(after).toBe(before)
-      // Once per process, not once per request: this is a policy-authoring
-      // mistake, not a per-request failure. Several requests carried a stamp
-      // above; exactly one warning came out.
-      expect(
-        warn.mock.calls.filter((call) => String(call[0]).includes("create only")),
-      ).toHaveLength(1)
-    } finally {
-      warn.mockRestore()
-    }
-  })
-})
-
-describe("malformed and throwing policies", () => {
-  const malformed: ThreadAccessPolicy = { fallback: () => undefined as never }
-
-  it("denies at the per-action default: 403 on DELETE, 404 on both reads", async () => {
-    // A single "yields 403" assertion would pass against an implementation that
-    // hard-codes 403 and silently reopens read enumeration.
-    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined)
-    try {
-      const { handler } = await setup({ threadAccess: malformed })
-      expect((await handler.fetch(del("/threads/t-x"))).status).toBe(403)
-      expect((await handler.fetch(post("/threads/t-x/cancel"))).status).toBe(403)
-      expect((await handler.fetch(post("/threads"))).status).toBe(403)
-      expect((await handler.fetch(get("/threads/t-x"))).status).toBe(404)
-      expect((await handler.fetch(get("/threads/t-x/state"))).status).toBe(404)
-    } finally {
-      warn.mockRestore()
-    }
-  })
-
-  it("keeps a malformed read denial matching a genuine miss byte for byte", async () => {
-    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined)
-    try {
-      const open = await setup()
-      const genuine = await open.handler.fetch(get("/threads/t-x"))
-      const { handler } = await setup({ threadAccess: malformed })
-      const denied = await handler.fetch(get("/threads/t-x"))
-      expect(await denied.text()).toBe(await genuine.text())
-    } finally {
-      warn.mockRestore()
-    }
-  })
-
-  it("does not honor an allow inherited through the prototype chain", async () => {
-    // A policy return value is data. An `allow` that the object did not own is
-    // the shape of some unrelated base object deciding an authorization.
-    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined)
-    try {
-      const { handler } = await setup({
-        threadAccess: {
-          fallback: () => Object.create({ decision: "allow" }) as ThreadAccessResult,
-        },
-      })
-      expect((await handler.fetch(del("/threads/t-x"))).status).toBe(403)
-      expect((await handler.fetch(get("/threads/t-x"))).status).toBe(404)
-      // Denied through the malformed-return path, i.e. the inherited `allow`
-      // was never read as a decision.
-      expect(
-        warn.mock.calls.filter((call) => String(call[0]).includes("neither an allow nor a deny")),
-      ).not.toHaveLength(0)
-    } finally {
-      warn.mockRestore()
-    }
-  })
-
-  it("turns a throwing policy into a 500 and never reaches createThread", async () => {
-    // The endpoint's real work must not run. A throw is not caught by the gate:
-    // it propagates to fetch's catch-all, which is fail-closed and honest,
-    // where a 403 would hide a broken policy behind a working-looking one.
-    let creates = 0
-    const store: ThreadsStore = {
-      async createThread() {
-        creates += 1
-        return {
-          created_at: "2026-01-01T00:00:00.000Z",
-          metadata: {},
-          status: "idle",
-          thread_id: "t-should-not-happen",
-          updated_at: "2026-01-01T00:00:00.000Z",
-        }
-      },
-      async deleteThread() {},
-      async getThread() {
-        return undefined
-      },
-      async listThreads() {
-        return []
-      },
-      async updateMetadata() {},
-      async updateStatus() {},
-    }
-    const { handler } = await setup({
-      threadAccess: {
-        fallback: () => {
-          throw new Error("policy exploded")
-        },
-      },
-      threadsStore: store,
-    })
-    const response = await handler.fetch(post("/threads", { metadata: { tenant: "acme" } }))
-    expect(response.status).toBe(500)
-    expect(creates).toBe(0)
-  })
-
-  it("turns a throwing policy into a 500 and never deletes the row", async () => {
-    // The endpoint's real work must not run. A throw is not caught by the gate:
-    // it propagates to fetch's catch-all, which is fail-closed and honest,
-    // where a 403 would hide a broken policy behind a working-looking one.
-    let deletes = 0
-    const base = emptyThreadsStore()
-    const store: ThreadsStore = {
-      ...base,
-      deleteThread: async () => {
-        deletes += 1
-      },
-    }
-    const { handler } = await setup({
-      threadAccess: {
-        fallback: () => {
-          throw new Error("policy exploded")
-        },
-      },
-      threadsStore: store,
-    })
-    const response = await handler.fetch(del("/threads/t-x"))
-    expect(response.status).toBe(500)
-    expect(deletes).toBe(0)
-  })
-})
-
-/**
- * A store whose `createThread` always hands back a row it did not just write —
- * the Postgres upsert shape. Untestable through real sqlite, which throws on a
- * duplicate instead.
- */
-function collidingStore(foreign: {
-  readonly thread_id: string
-  readonly metadata: Record<string, unknown>
-}): { readonly store: ThreadsStore; readonly attempts: () => number } {
-  let attempts = 0
-  const store: ThreadsStore = {
-    async createThread() {
-      attempts += 1
-      return {
-        created_at: "2026-01-01T00:00:00.000Z",
-        metadata: foreign.metadata,
-        status: "idle",
-        thread_id: foreign.thread_id,
-        updated_at: "2026-01-02T00:00:00.000Z",
-      }
-    },
-    async deleteThread() {},
-    async getThread() {
-      return undefined
-    },
-    async listThreads() {
-      return []
-    },
-    async updateMetadata() {},
-    async updateStatus() {},
-  }
-  return { attempts: () => attempts, store }
-}
-
-/**
- * The adversarial sibling of `collidingStore`: the row it returns is a
- * stranger's, but it is INDISTINGUISHABLE from one we just wrote — same
- * timestamps, the metadata we asked for. Only the id differs. Nothing the
- * collision predicate can see separates it, which is the whole point: the
- * recheck, not the predicate, is the boundary.
- */
-function indistinguishableStore(threadId: string): {
-  readonly store: ThreadsStore
-  readonly attempts: () => number
-} {
-  let attempts = 0
-  const store: ThreadsStore = {
-    async createThread(input) {
-      attempts += 1
-      return {
-        created_at: "2026-01-01T00:00:00.000Z",
-        metadata: input.metadata ?? {},
-        status: "idle",
-        thread_id: threadId,
-        updated_at: "2026-01-01T00:00:00.000Z",
-      }
-    },
-    async deleteThread() {},
-    async getThread() {
-      return undefined
-    },
-    async listThreads() {
-      return []
-    },
-    async updateMetadata() {},
-    async updateStatus() {},
-  }
-  return { attempts: () => attempts, store }
-}
-
-describe("POST /threads with a policy installed", () => {
-  it("denies before the row is written", async () => {
-    const { handler } = await setup({ threadAccess: denyAll })
-    const response = await handler.fetch(post("/threads"))
-    expect(response.status).toBe(403)
-    expect(await response.json()).toEqual({
-      error: {
-        details: { code: "thread_access_denied" },
-        kind: "request_error",
-        message: "Forbidden",
-      },
-    })
-  })
-
-  it("never calls createThread on a denied create", async () => {
-    // "Before the row is written" is a claim about ORDER, and a status code
-    // cannot see order. The store can.
-    const { attempts, store } = collidingStore({ metadata: {}, thread_id: "t-foreign" })
-    const { handler } = await setup({ threadAccess: denyAll, threadsStore: store })
-    expect((await handler.fetch(post("/threads", { metadata: { tenant: "acme" } }))).status).toBe(
-      403,
-    )
-    expect(attempts()).toBe(0)
-  })
-
-  it("passes the stripped client metadata as requestedMetadata on the create call", async () => {
-    const { policy, seen } = recording()
-    const { handler } = await setup({ threadAccess: policy })
-    await handler.fetch(
-      post("/threads", { metadata: { "b4:access": { ownerId: "attacker" }, tenant: "acme" } }),
-    )
-    expect(seen[0]).toMatchObject({
-      action: "create",
-      operation: "thread.create",
-      requestedMetadata: { tenant: "acme" },
-    })
-    expect(seen[0]?.threadId).toBeUndefined()
-    expect(seen[0]?.thread).toBeUndefined()
-  })
-
-  it("stores the stamp under the reserved key and surfaces it as thread.access later", async () => {
-    const seen: ThreadAccessRequest[] = []
-    const policy: ThreadAccessPolicy = {
-      create: () => ({ decision: "allow", stamp: { ownerId: "u-1" } }),
-      fallback: (req) => {
-        seen.push(req)
-        return { decision: "allow" }
-      },
-    }
-    const { handler } = await setup({ threadAccess: policy })
-    const created = await handler.fetch(post("/threads", { metadata: { tenant: "acme" } }))
+    const metadata = JSON.parse('{"__proto__":{"b4:access":{"ownerId":"attacker"}},"keep":1}')
+    const created = await handler.fetch(post("/threads", { metadata }))
     expect(created.status).toBe(200)
-    const body = (await created.json()) as { metadata: Record<string, unknown>; thread_id: string }
-    // The raw row still carries the key: hiding it would break round-tripping
-    // and make the stamp undebuggable.
-    expect(body.metadata).toEqual({ "b4:access": { ownerId: "u-1" }, tenant: "acme" })
-
-    seen.length = 0
-    await handler.fetch(get(`/threads/${body.thread_id}`))
-    expect(seen.at(-1)?.thread?.access).toEqual({ ownerId: "u-1" })
-    expect(seen.at(-1)?.thread?.metadata).toEqual({ tenant: "acme" })
+    const { thread_id } = (await created.json()) as { thread_id: string }
+    expect((await handler.fetch(get(`/threads/${thread_id}`))).status).toBe(200)
+    const subject = seen.at(-1)?.thread
+    for (const values of [seen[0]?.requestedMetadata, subject?.metadata]) {
+      expect(Object.getPrototypeOf(values)).toBe(Object.prototype)
+      expect(values?.[THREAD_ACCESS_METADATA_KEY]).toBeUndefined()
+      expect(values?.keep).toBe(1)
+    }
+    expect(subject?.access).toBeUndefined()
   })
 
-  it("re-authorizes the returned row as an update, on the same operation", async () => {
+  it("delivers the request, resolved principal and subject at the create, read and update gates", async () => {
     const { policy, seen } = recording()
     const { handler } = await setup({ threadAccess: policy })
-    const created = await handler.fetch(post("/threads"))
-    const { thread_id } = (await created.json()) as { thread_id: string }
-    expect(seen).toHaveLength(2)
-    expect(seen[1]).toMatchObject({
-      action: "update",
-      operation: "thread.create",
-      threadId: thread_id,
-    })
-    expect(seen[1]?.thread?.thread_id).toBe(thread_id)
-    // The create's metadata was already adjudicated by the create call;
-    // repeating it would invite authorizing the same input twice.
-    expect(seen[1]?.requestedMetadata).toBeUndefined()
-  })
-
-  it("lets a stricter update handler deny its own successful create, at the 403 update default", async () => {
-    const { handler } = await setup({
-      threadAccess: {
-        create: () => ({ decision: "allow" }),
-        fallback: () => ({ decision: "deny" }),
-      },
-    })
-    const response = await handler.fetch(post("/threads"))
-    expect(response.status).toBe(403)
-  })
-
-  it("runs neither the retry nor the recheck for a hook-less app", async () => {
-    const { attempts, store } = collidingStore({
-      metadata: { owner: "stranger" },
-      thread_id: "t-foreign",
-    })
-    const { handler } = await setup({ threadsStore: store })
-    const response = await handler.fetch(post("/threads"))
+    const thread_id = crypto.randomUUID()
+    const path = `/threads/${thread_id}`
+    const metadata = { tenant: "acme" }
+    const response = await handler.fetch(post("/threads", { thread_id, metadata }, owner))
     expect(response.status).toBe(200)
-    expect(attempts()).toBe(1)
-  })
-
-  it("retries with a fresh id when the store hands back a row it did not write", async () => {
-    const { attempts, store } = collidingStore({
-      metadata: { owner: "stranger" },
-      thread_id: "t-foreign",
+    expect(seen.map(({ action, operation }) => ({ action, operation }))).toEqual([
+      { action: "create", operation: "thread.create" },
+      { action: "update", operation: "thread.create" },
+    ])
+    expect(seen[0]).toMatchObject({
+      threadId: thread_id,
+      principal: { id: "owner" },
+      method: "POST",
+      url: "/threads",
+      requestedMetadata: metadata,
     })
-    const { handler } = await setup({ threadAccess: allowAll, threadsStore: store })
-    await handler.fetch(post("/threads"))
-    expect(attempts()).toBe(3)
+    expect(seen[0]?.thread).toBeUndefined()
+    expect(seen[1]?.thread?.metadata).toEqual(metadata)
+    seen.length = 0
+    await handler.fetch(get(path, owner))
+    expect(seen).toHaveLength(2)
+    for (const entry of seen) {
+      expect(entry).toMatchObject({
+        action: "read",
+        operation: "thread.get",
+        method: "GET",
+        url: path,
+        threadId: thread_id,
+        principal: { id: "owner" },
+        thread: { metadata },
+      })
+      expect(entry.requestedMetadata).toBeUndefined()
+    }
+    seen.length = 0
+    await handler.fetch(patch(path, { tenant: "new" }, owner))
+    expect(seen).toHaveLength(2)
+    for (const entry of seen)
+      expect(entry).toMatchObject({
+        action: "update",
+        operation: "thread.patch",
+        method: "PATCH",
+        requestedMetadata: { tenant: "new" },
+        thread: { metadata },
+      })
   })
 
-  it("denies rather than returning the foreign row when every attempt collides", async () => {
-    const { store } = collidingStore({ metadata: { owner: "stranger" }, thread_id: "t-foreign" })
-    const { handler } = await setup({
-      threadAccess: {
-        create: () => ({ decision: "allow", stamp: { ownerId: "u-1" } }),
-        // An ownership policy: the foreign row carries no matching stamp.
-        fallback: (req) =>
-          req.thread?.access?.ownerId === "u-1" ? { decision: "allow" } : { decision: "deny" },
-      },
-      threadsStore: store,
-    })
-    const response = await handler.fetch(post("/threads"))
-    expect(response.status).toBe(403)
-    expect(await response.text()).not.toContain("t-foreign")
-  })
-
-  it("re-authorizes the returned row even when the collision predicate cannot tell", async () => {
-    // The case a stamp COMPARISON gets wrong: `permit()` issues no stamp, so
-    // both sides are undefined and any "did the stamp survive" test passes on a
-    // row we never wrote. Here the predicate is satisfied too — one attempt,
-    // no retry — and the recheck is the only thing left holding the line.
+  it("stores a private stamp on create and ignores later stamps", async () => {
     const seen: ThreadAccessRequest[] = []
-    const { attempts, store } = indistinguishableStore("t-foreign")
     const { handler } = await setup({
       threadAccess: {
-        create: () => ({ decision: "allow" }),
-        fallback: (req) => {
-          seen.push(req)
-          return { decision: "deny" }
+        fallback: (request) => {
+          seen.push(request)
+          return {
+            decision: "allow",
+            stamp: { ownerId: request.action === "create" ? "owner" : "other" },
+          }
         },
       },
-      threadsStore: store,
     })
-    const response = await handler.fetch(post("/threads"))
-    expect(attempts()).toBe(1)
-    expect(response.status).toBe(403)
-    expect(seen.at(-1)).toMatchObject({
-      action: "update",
-      operation: "thread.create",
-      threadId: "t-foreign",
+    const thread_id = crypto.randomUUID()
+    const path = `/threads/${thread_id}`
+    for (const request of [
+      post("/threads", { thread_id }),
+      patch(path, { tenant: "new" }),
+      get(path),
+      post("/threads/search", {}),
+    ]) {
+      const result = await handler.fetch(request)
+      expect(result.status).toBe(200)
+      const body = await result.text()
+      expect(body).not.toContain(THREAD_ACCESS_METADATA_KEY)
+      expect(body).not.toContain("ownerId")
+    }
+    for (const entry of seen.slice(1)) {
+      expect(entry.thread?.access).toEqual({ ownerId: "owner" })
+      expect(entry.thread?.metadata[THREAD_ACCESS_METADATA_KEY]).toBeUndefined()
+    }
+  })
+})
+
+describe("concealed Thread denials", () => {
+  it("gives identical responses on existing and absent ids, including a policy with a custom denial", async () => {
+    const seen: ThreadAccessRequest[] = []
+    const { handler } = await setup({
+      threadAccess: {
+        fallback: (request) => {
+          seen.push(request)
+          return request.principal?.id === "owner"
+            ? allow
+            : { decision: "deny", status: 403, body: { secret: "private" } }
+        },
+      },
     })
+    const id = crypto.randomUUID()
+    const missing = crypto.randomUUID()
+    const existing = `/threads/${id}`
+    const absent = `/threads/${missing}`
+    expect(
+      (await handler.fetch(post("/threads", { thread_id: id, metadata: { label: "old" } }, owner)))
+        .status,
+    ).toBe(200)
+    const genuine = await handler.fetch(get(absent, owner))
+    expect(genuine.status).toBe(404)
+    const bytes = await genuine.text()
+    expect(JSON.parse(bytes)).toEqual({ code: "not_found", message: "Resource not found" })
+    for (const makeRequest of [
+      (path: string) => get(path, intruder),
+      (path: string) => get(`${path}/history`, intruder),
+      (path: string) => patch(path, { label: "forged" }, intruder),
+      (path: string) => post(`${path}/copy`, undefined, intruder),
+      (path: string) => del(path, intruder),
+    ]) {
+      for (const path of [existing, absent]) {
+        seen.length = 0
+        const result = await handler.fetch(makeRequest(path))
+        expect(result.status).toBe(404)
+        expect(await result.text()).toBe(bytes)
+        expect(seen[0]?.threadId).toBe(path === existing ? id : missing)
+        expect(seen[0]?.thread?.thread_id).toBe(path === existing ? id : undefined)
+      }
+    }
+    expect(await (await handler.fetch(post("/threads/search", {}, intruder))).json()).toEqual([])
+    expect(await (await handler.fetch(get(existing, owner))).json()).toMatchObject({
+      metadata: { label: "old" },
+    })
+    expect((await handler.fetch(del(existing, owner))).status).toBe(204)
+    expect((await handler.fetch(get(existing, owner))).status).toBe(404)
+  })
+
+  it.each([{}, Object.create(allow), undefined])(
+    "fails closed for malformed or inherited policy decisions (%j)",
+    async (result) => {
+      let installed = false
+      const { handler } = await setup({
+        threadAccess: { fallback: () => (installed ? result : allow) },
+      })
+      const id = crypto.randomUUID()
+      const path = `/threads/${id}`
+      expect((await handler.fetch(post("/threads", { thread_id: id }))).status).toBe(200)
+      installed = true
+      for (const request of [
+        get(path),
+        get(path + "/history"),
+        patch(path, { label: "bad" }),
+        del(path),
+        post("/threads", {}),
+      ]) {
+        const result = await handler.fetch(request)
+        expect(result.status).toBe(404)
+        expect(await result.json()).toEqual({ code: "not_found", message: "Resource not found" })
+      }
+      installed = false
+      expect((await handler.fetch(get(path))).status).toBe(200)
+    },
+  )
+
+  it("awaits an asynchronous denial before returning a read", async () => {
+    let entered = () => {}
+    let release = () => {}
+    const pending = new Promise<void>((resolve) => {
+      entered = resolve
+    })
+    const held = new Promise<void>((resolve) => {
+      release = resolve
+    })
+    const { handler } = await setup({
+      threadAccess: {
+        fallback: () => allow,
+        read: async () => {
+          entered()
+          await held
+          return deny
+        },
+      },
+    })
+    const id = crypto.randomUUID()
+    expect((await handler.fetch(post("/threads", { thread_id: id }))).status).toBe(200)
+    let resolved = false
+    const reading = handler.fetch(get(`/threads/${id}`)).then((result) => {
+      resolved = true
+      return result
+    })
+    await pending
+    expect(resolved).toBe(false)
+    release()
+    expect((await reading).status).toBe(404)
+  })
+
+  it("sanitizes exceptions and never commits a create or delete through a throwing policy", async () => {
+    let fail = true
+    const { handler } = await setup({
+      threadAccess: {
+        fallback: () => {
+          if (fail) throw new Error("private failure")
+          return allow
+        },
+      },
+    })
+    const thread_id = crypto.randomUUID()
+    const path = `/threads/${thread_id}`
+    for (const request of [post("/threads", { thread_id }), del(path)]) {
+      fail = true
+      const response = await handler.fetch(request)
+      expect(response.status).toBe(500)
+      expect(await response.text()).not.toContain("private failure")
+      fail = false
+      if (request.method === "POST") {
+        expect((await handler.fetch(get(path))).status).toBe(404)
+        expect((await handler.fetch(post("/threads", { thread_id }))).status).toBe(200)
+      } else expect((await handler.fetch(get(path))).status).toBe(200)
+    }
+  })
+})
+
+describe("creation and collisions", () => {
+  it.each(["create", "update"] as const)(
+    "leaves the id unclaimed on a denied %s check",
+    async (action) => {
+      let denied = true
+      const { handler } = await setup({
+        threadAccess: {
+          fallback: (request) => (denied && request.action === action ? deny : allow),
+        },
+      })
+      const thread_id = crypto.randomUUID()
+      const path = `/threads/${thread_id}`
+      expect((await handler.fetch(post("/threads", { thread_id }))).status).toBe(404)
+      denied = false
+      expect((await handler.fetch(get(path))).status).toBe(404)
+      expect((await handler.fetch(post("/threads", { thread_id }))).status).toBe(200)
+    },
+  )
+
+  it("re-authorizes an existing row before a duplicate error or a do_nothing response", async () => {
+    const { handler } = await setup({
+      threadAccess: {
+        create: () => ({ ...allow, stamp: { ownerId: "owner" } }),
+        fallback: (request) =>
+          request.principal?.id === request.thread?.access?.ownerId ? allow : deny,
+      },
+    })
+    const thread_id = crypto.randomUUID()
+    const original = { thread_id, metadata: { label: "private" } }
+    expect((await handler.fetch(post("/threads", original, owner))).status).toBe(200)
+    for (const if_exists of ["raise", "do_nothing"]) {
+      const request = { thread_id, if_exists, metadata: { label: "overwritten" } }
+      const forbidden = await handler.fetch(post("/threads", request, intruder))
+      expect(forbidden.status).toBe(404)
+      expect(await forbidden.text()).not.toContain("private")
+      const result = await handler.fetch(post("/threads", request, owner))
+      expect(result.status).toBe(if_exists === "raise" ? 409 : 200)
+      if (if_exists === "do_nothing") expect(await result.json()).toMatchObject(original)
+    }
+  })
+
+  it("rechecks a concurrent winner under lock, even after an attacker passed create", async () => {
+    let entered = () => {}
+    let release = () => {}
+    const pending = new Promise<void>((resolve) => {
+      entered = resolve
+    })
+    const held = new Promise<void>((resolve) => {
+      release = resolve
+    })
+    const { handler } = await setup({
+      threadAccess: {
+        create: async (request) => {
+          const ownerId = request.principal?.id
+          if (ownerId === "attacker") {
+            entered()
+            await held
+          }
+          return { ...allow, stamp: { ownerId } }
+        },
+        fallback: (request) =>
+          request.principal?.id === request.thread?.access?.ownerId ? allow : deny,
+      },
+    })
+    const thread_id = crypto.randomUUID()
+    const request = { thread_id, if_exists: "do_nothing" }
+    const attacker = handler.fetch(post("/threads", request, intruder))
+    await pending
+    try {
+      expect(
+        (
+          await handler.fetch(
+            post("/threads", { ...request, metadata: { label: "private" } }, owner),
+          )
+        ).status,
+      ).toBe(200)
+    } finally {
+      release()
+    }
+    const loser = await attacker
+    expect(loser.status).toBe(404)
+    expect(await loser.text()).not.toContain("private")
+    expect((await handler.fetch(get(`/threads/${thread_id}`, owner))).status).toBe(200)
   })
 })

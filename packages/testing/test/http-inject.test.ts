@@ -21,11 +21,22 @@ it("creates a thread + runs/wait over the in-process AP pipeline (no port)", asy
 
     const run = await ap.inject({
       method: "POST",
-      url: `/threads/${threadId}/runs/wait`,
-      payload: { route: "/chat#agent", input: { messages: [{ role: "user", content: "hello" }] } },
+      url: "/runs/wait",
+      payload: {
+        agent_id: "/chat#agent",
+        thread_id: threadId,
+        messages: [{ role: "user", content: "hello" }],
+      },
     })
     expect(run.statusCode, run.body).toBe(200)
-    expect(run.body).toContain("hi there")
+    const answer = JSON.parse(run.body)
+    expect(answer).toMatchObject({
+      run: { thread_id: threadId, status: "success", agent_id: "/chat#agent" },
+    })
+    expect(JSON.stringify(answer.messages)).toContain("hi there")
+    const repeated = await ap.inject({ method: "GET", url: `/runs/${answer.run.run_id}/wait` })
+    expect(JSON.parse(repeated.body)).toEqual(answer)
+    expect(mock.getRequests()).toHaveLength(1)
   } finally {
     await ap.close()
     await mock.close()
