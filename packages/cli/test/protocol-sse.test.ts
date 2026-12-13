@@ -1,5 +1,6 @@
 import type { RuntimeStore } from "@b4run/sdk/agent-protocol"
 import { afterEach, beforeEach, expect, it } from "vitest"
+import { drainProtocolStreams } from "../src/lib/dev/protocol/routes-stream.ts"
 import { createExecutionHost } from "../src/lib/runtime/executor.ts"
 import { createSseFrameParser } from "../src/lib/threads/sse-frames.ts"
 import { threadId } from "./fixtures/protocol-admission.ts"
@@ -83,6 +84,42 @@ it("hydrates exactly at H, replays >H then tails a concurrent append without ren
   } finally {
     await reader.cancel()
   }
+})
+
+it("waits for an in-flight reader transaction after cancellation and before shutdown", async () => {
+  const response = await t.post("stream", { channels: ["values"] })
+  const { reader, next } = frames(response)
+  await next()
+  let entered!: () => void
+  const started = new Promise<void>((done) => {
+    entered = done
+  })
+  let release!: () => void
+  const blocked = new Promise<void>((done) => {
+    release = done
+  })
+  const authorize = t.stream.authorizeAgent
+  Object.assign(t.stream, {
+    async authorizeAgent(request: Request, id: string) {
+      await authorize(request, id)
+      entered()
+      await blocked
+    },
+  })
+  const pull = reader.read()
+  await started
+  const settled: string[] = []
+  const cancelled = reader.cancel().then(() => settled.push("cancelled"))
+  const drained = drainProtocolStreams(t.stream.storage).then(() => settled.push("drained"))
+  try {
+    await new Promise<void>((done) => setImmediate(done))
+    expect(settled).toEqual([])
+  } finally {
+    release()
+    await Promise.all([cancelled, drained])
+  }
+  expect((await pull).done).toBe(true)
+  expect((await t.post("stream", { channels: ["values"] })).status).toBe(503)
 })
 
 it("uses namespace components and depth below the matching prefix, with legal sequence gaps", async () => {

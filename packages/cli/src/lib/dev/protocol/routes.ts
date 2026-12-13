@@ -12,6 +12,7 @@ import { createExecutionHost } from "../../runtime/executor.js"
 import { createInputService } from "../../runtime/inputs.js"
 import { createPermissionService } from "../../runtime/permissions.js"
 import { pureDirname } from "../../runtime/pure-path.js"
+import { runShutdownSteps } from "../../runtime/shutdown.js"
 import { createRuntimeStorageHost, runtimeStorageRegistration } from "../../runtime/storage-host.js"
 import { createTeardownWorker } from "../../runtime/teardown.js"
 import { createProtocolThreadReader } from "../../runtime/thread-resources.js"
@@ -29,7 +30,7 @@ import { readNativeSnapshot } from "./native-snapshot.js"
 import { handleAgentRoutes } from "./routes-agents.js"
 import { handleCommandRoutes } from "./routes-commands.js"
 import { handleRunRoutes } from "./routes-runs.js"
-import { handleStreamRoutes } from "./routes-stream.js"
+import { drainProtocolStreams, handleStreamRoutes } from "./routes-stream.js"
 import { createProtocolThreadService, handleThreadRoutes } from "./routes-threads.js"
 import type { ProtocolServices } from "./services.js"
 
@@ -160,6 +161,7 @@ async function start(options: ProtocolBoot) {
           }),
         },
   )
+  const cleanup: Array<() => void | Promise<void>> = [() => storage.close()]
   try {
     const authority: AdmissionServiceOptions = {
       storage,
@@ -214,7 +216,7 @@ async function start(options: ProtocolBoot) {
           typeof options.permissionsStore === "function"
             ? await options.permissionsStore()
             : options.permissionsStore
-        const scoped = options.sandboxManager?.threadPermissions("protocol-" + thread.generation)
+        const scoped = options.sandboxManager?.threadPermissions(`protocol-${thread.generation}`)
         return base && scoped ? createThreadPermissionsStore({ base, ...scoped }) : base
       },
     })
@@ -291,6 +293,25 @@ async function start(options: ProtocolBoot) {
       options.sandboxManager && backend.teardown
         ? createTeardownWorker(backend.teardown, options.sandboxManager)
         : undefined
+    if (teardown) cleanup.unshift(() => teardown.close())
+    cleanup.unshift(() => execution.close({ drainMs: 0 }))
+    // Reconcile workspace state before a recovered Run can acquire a sandbox.
+    const manager = options.sandboxManager
+    if (manager?.managed) {
+      const threads = new Map(
+        (await backend.listThreads()).map((row) => [`protocol-${row.generation}`, row]),
+      )
+      await manager.reconcileDeletions(
+        async (key) => {
+          await options.resolved?.checkpointer?.deleteThread?.(key)
+          await options.threadsStore?.deleteThread(key)
+        },
+        (key) => !/^protocol-[0-9a-f-]{36}$/i.test(key),
+      )
+      await manager.sweepStagedThreads(
+        async (key) => threads.has(key) || Boolean(await options.threadsStore?.getThread(key)),
+      )
+    }
     const threads = createProtocolThreadService({
       ...(teardown ? { onDeleted: teardown.wake } : {}),
       ...services,
@@ -303,18 +324,31 @@ async function start(options: ProtocolBoot) {
     teardown?.start()
     return { services, threads, teardown }
   } catch (error) {
-    await storage.close()
+    try {
+      await runShutdownSteps(...cleanup)
+    } catch (cleanupError) {
+      throw new AggregateError([error, cleanupError], "Protocol startup and cleanup failed")
+    }
     throw error
   }
 }
 
 export function createProtocolRoutes(options: ProtocolBoot) {
   let ready: ReturnType<typeof start> | undefined
-  const open = () =>
-    (ready ??= start(options).catch((error) => {
+  let closed = false
+  let pendingStorage: ProtocolServices["storage"] | undefined
+  const closeStorage = async () => {
+    await pendingStorage?.close()
+    pendingStorage = undefined
+  }
+  const open = () => {
+    if (closed) throw new ProtocolError("storage_unavailable")
+    ready ??= start(options).catch((error) => {
       ready = undefined
       throw error
-    }))
+    })
+    return ready
+  }
   return {
     async workspace(request: Request, id: string) {
       const { services } = await open()
@@ -325,29 +359,13 @@ export function createProtocolRoutes(options: ProtocolBoot) {
         async (tx, cut) => {
           if (cut.thread.thread.status === "busy" || (await tx.executionOwner()))
             throw new ProtocolError("thread_busy")
-          return "protocol-" + tx.scope.generation
+          return `protocol-${tx.scope.generation}`
         },
       )
     },
-    async recoverWorkspaces() {
-      const manager = options.sandboxManager
-      if (!manager || !options.factory) return
-      const { services } = await open()
-      if (!manager.managed) return
-      const backend = runtimeStorageRegistration(services.storage)
-      const threads = new Map(
-        (await backend.listThreads()).map((row) => ["protocol-" + row.generation, row]),
-      )
-      await manager.reconcileDeletions(
-        async (key) => {
-          await options.resolved?.checkpointer?.deleteThread?.(key)
-          await options.threadsStore?.deleteThread(key)
-        },
-        (key) => !/^protocol-[0-9a-f-]{36}$/i.test(key),
-      )
-      await manager.sweepStagedThreads(
-        async (key) => threads.has(key) || Boolean(await options.threadsStore?.getThread(key)),
-      )
+    async start(deferEmptyStorage: boolean) {
+      if (!options.factory || (deferEmptyStorage && !options.sandboxManager?.managed)) return
+      await open()
     },
     // Serialize native UUID creation with standard Thread admission. The
     // standard transaction repeats the native-store check under this same lock.
@@ -410,13 +428,20 @@ export function createProtocolRoutes(options: ProtocolBoot) {
       }
     },
     async close(drainMs: number) {
+      closed = true
       const active = await ready?.catch(() => undefined)
-      if (!active) return
-      active.services.admission.close()
-      await active.services.execution.close({ drainMs })
-      await active.teardown?.close()
-      await active.services.storage.close()
       ready = undefined
+      // Execution.close reports historical worker failures even when every
+      // worker has stopped. Retry only a still-open provider on later calls.
+      if (!active) return closeStorage()
+      pendingStorage = active.services.storage
+      await runShutdownSteps(
+        () => active.services.admission.close(),
+        () => active.services.execution.close({ drainMs }),
+        () => active.teardown?.close(),
+        () => drainProtocolStreams(active.services.storage),
+        closeStorage,
+      )
     },
   }
 }

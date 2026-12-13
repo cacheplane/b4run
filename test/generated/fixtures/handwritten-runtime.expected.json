@@ -27,7 +27,8 @@
     "input": {
       "tenant": "handwritten-tenant"
     },
-    "route": "/hello/[tenant]#graph"
+    "agent_id": "/hello/[tenant]#graph",
+    "metadata": { "b4": { "v": 1, "submissionId": "<submission-id>" } }
   },
   "testStdout": "PASS handwritten in-process scenario\nPASS handwritten server scenario\nSummary: 2 passed, 0 failed"
 }

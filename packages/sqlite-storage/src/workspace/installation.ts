@@ -120,6 +120,34 @@ function installationPaths(appRoot: string) {
 /** Absorb the owner's short write transactions instead of failing on SQLITE_BUSY. */
 const READER_BUSY_TIMEOUT_MS = 2000
 
+/** Only the local runtime can resolve a logical protocol UUID from disk.
+ * A deleted generation must stop resolving before physical teardown ends. */
+function publishedRuntimeKey(appRoot: string, threadId: string): string | undefined {
+  if (!/^[0-9a-f-]{36}$/i.test(threadId)) return undefined
+  let directory = realpathSync(appRoot)
+  for (const part of [".b4", "agent-protocol", "v1"]) {
+    directory = join(directory, part)
+    if (!inspect(directory, true)) return undefined
+  }
+  const path = join(directory, "runtime.sqlite")
+  if (!databaseExists(path)) return undefined
+  const db = new DatabaseSync(path, { readOnly: true })
+  try {
+    db.exec(`PRAGMA busy_timeout=${READER_BUSY_TIMEOUT_MS}`)
+    const row = db
+      .prepare(
+        "SELECT s.generation FROM scopes s JOIN threads t USING(thread_id,generation) WHERE s.thread_id=? AND s.deleted=0",
+      )
+      .get(threadId)
+    if (!row) return undefined
+    const generation = String(row.generation)
+    if (!UUID.test(generation)) throw new Error("Invalid runtime workspace generation")
+    return "protocol-" + generation
+  } finally {
+    db.close()
+  }
+}
+
 export function openWorkspaceInstallationReader(appRoot: string): WorkspaceInstallationReader {
   inspect(realpathSync(appRoot), true)
   const { directory, admissionPath, statePath } = installationPaths(appRoot)
@@ -166,7 +194,10 @@ export function openWorkspaceInstallationReader(appRoot: string): WorkspaceInsta
         },
         get(threadId) {
           requireOpen()
-          return associations.get(threadId)
+          const native = associations.get(threadId)
+          if (native) return native
+          const key = publishedRuntimeKey(appRoot, threadId)
+          return key ? associations.get(key) : undefined
         },
       },
       close,

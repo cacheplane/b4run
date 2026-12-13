@@ -923,14 +923,14 @@ const curl = () => {
       )
     }
     const content = JSON.stringify({ stdout: "1000\n" + name + "\n", stderr: "", exitCode: 0 })
-    process.stdout.write(JSON.stringify({ messages: [{ type: "tool", name: "runBash", content }] }))
+    process.stdout.write(JSON.stringify({ messages: [{ role: "tool", name: "runBash", content }] }))
     return
   }
 
-  if (url.endsWith("/threads/"+state.options.threadId)) {
+  if (method === "GET" && url.endsWith("/threads/"+state.options.threadId)) {
     const name = sandboxName(state)
     const content = JSON.stringify({ stdout: "1000\n" + name + "\n", stderr: "", exitCode: 0 })
-    process.stdout.write(JSON.stringify({ values: { messages: [{ type: "tool", name: "runBash", content }] } }))
+    process.stdout.write(JSON.stringify({ values: { messages: [{ role: "tool", name: "runBash", content }] } }))
     return
   }
 

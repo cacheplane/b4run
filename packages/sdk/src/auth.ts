@@ -66,9 +66,9 @@ export interface AuthDefinition<P extends B4PrincipalShape = B4PrincipalShape> {
    * - A throw, or a return that is none of these, fails the request with a
    *   500. It is never downgraded to anonymous.
    *
-   * The principal is never persisted: it is not written to checkpoints, thread
-   * metadata or run config, and a resumed run uses the resumer's principal. Keep
-   * secrets out of it anyway.
+   * Standard Agent Protocol Runs retain the principal privately for durable
+   * execution. A resumed Run uses the resumer's principal. Return only the
+   * JSON identity fields needed for authorization and execution. Omit secrets.
    */
   readonly authenticate: (req: AuthRequest) => Promise<AuthResult<P>> | AuthResult<P>
   /**

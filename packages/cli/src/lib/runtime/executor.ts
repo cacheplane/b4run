@@ -778,10 +778,11 @@ export function createExecutionHost(options: ExecutionHostOptions): ExecutionHos
     async start() {
       if (closed) throw new Error("Execution host is closed")
       if (poll !== undefined) return
+      await host.tick()
+      if (closed || poll !== undefined) return
       poll = clock.setInterval(() => {
         void host.tick().catch(report)
       }, EXECUTION_POLL_MS)
-      await host.tick()
     },
     tick() {
       if (closed) return Promise.reject(new Error("Execution host is closed"))

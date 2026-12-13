@@ -25,6 +25,7 @@ import {
 } from "../runtime/execute-route-core.js"
 import { pureJoin } from "../runtime/pure-path.js"
 import type { SandboxManager } from "../runtime/sandbox-manager.js"
+import { runShutdownSteps } from "../runtime/shutdown.js"
 import type { B4StaticModules } from "../runtime/static-modules-core.js"
 import {
   NO_WORKSPACE_PROTOCOL,
@@ -422,6 +423,8 @@ export async function createRuntimeFetchHandler(
   options: StartRuntimeServerOptions & {
     /** Internal/test hook: override the close() drain deadline (default 30s). */
     readonly drainDeadlineMs?: number
+    /** Internal Node hint for an absent default SQLite installation. */
+    readonly deferEmptyProtocolStorage?: boolean
     /** Internal/test hook: override AP SSE heartbeat interval (default 15s). */
     readonly apSseHeartbeatIntervalMs?: number
     /** Serialized-bytes cap for a live turn's shared digest (default 2 MiB). */
@@ -1109,12 +1112,6 @@ export async function createRuntimeFetchHandler(
       apSseHeartbeatIntervalMs,
       shutdown: shutdownController.signal,
     })
-    try {
-      await protocol.recoverWorkspaces()
-    } catch (error) {
-      await protocol.close(0)
-      throw error
-    }
     const routes = buildRouteTable({
       protocolWorkspace: protocol.workspace,
       ownsProtocolThread: protocol.owns,
@@ -1383,10 +1380,14 @@ export async function createRuntimeFetchHandler(
 
       // Release sandboxes only after in-flight requests have drained, so tools
       // executing against a sandbox are never yanked mid-request.
-      await protocol.close(drainDeadlineMs)
-      if (sandboxManager) await sandboxManager.releaseAll()
-      await disposeMiddleware()
-      await disposeAuth()
+      // Keep close() retryable if a provider remains live after a failure.
+      // Each stage is idempotent and can release resources independently.
+      await runShutdownSteps(
+        () => protocol.close(drainDeadlineMs),
+        () => sandboxManager?.releaseAll(),
+        disposeMiddleware,
+        disposeAuth,
+      )
       state.closed = true
     }
     const close = (): Promise<void> => {
@@ -1417,6 +1418,9 @@ export async function createRuntimeFetchHandler(
       return applyCorsHeaders(corsPolicy, request, await serveRoutes(request))
     }
 
+    // A provider may already have work from a prior process or another
+    // replica. Start recovery only after the rest of boot has succeeded.
+    await protocol.start(options.deferEmptyProtocolStorage ?? false)
     return { close, fetch, shutdownController, state }
   } catch (error) {
     if (sandboxReaper) clearInterval(sandboxReaper)

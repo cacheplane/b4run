@@ -4,18 +4,11 @@ import { access, appendFile, mkdir, writeFile } from "node:fs/promises"
 import { createServer } from "node:net"
 import { dirname, join } from "node:path"
 
-import type { RuntimeExecutionMode } from "../../../packages/cli/src/lib/runtime/result.ts"
-
 const DEFAULT_READY_TIMEOUT_MS = 30_000
 
 export interface RunsWaitInvocation {
-  readonly assistantId: string
+  readonly agentId: string
   readonly input: unknown
-  // Every mode the runtime can report, not just the two graph-ish ones: the
-  // agent overlays invoke this with "agent".
-  readonly mode: RuntimeExecutionMode
-  readonly routeId: string
-  readonly routePath: string
 }
 
 export async function allocatePort(): Promise<number> {
@@ -81,7 +74,7 @@ export async function invokeRunsWait(
   return await fetch(new URL("/runs/wait", baseUrl), {
     body: JSON.stringify({
       input: invocation.input,
-      agent_id: invocation.assistantId,
+      agent_id: invocation.agentId,
       thread_id: randomUUID(),
       if_not_exists: "create",
     }),

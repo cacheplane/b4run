@@ -55,6 +55,7 @@ extract_tool_content() {
     (.messages // .values.messages // [])
     | map(select(
         ( ((.id? // []) | if type=="array" then (.[-1] // "") else . end) == "ToolMessage" )
+        or (.role? == "tool")
         or (.type? == "tool")
       ))
     | map(select(((.kwargs.name? // .name?) == "runBash")))

@@ -48,6 +48,7 @@ export function subscriptionResponse(options: {
       ? new TextEncoder().encode(": ping\n\n")
       : undefined
   let cancelled = false
+  let reading: Promise<AspEvent | undefined> | undefined
   let timer: ReturnType<typeof setTimeout> | undefined
   function armDeadline() {
     timer = setTimeout(() => controller.abort(new ProtocolError("capacity_exceeded")), stallMs)
@@ -79,7 +80,9 @@ export function subscriptionResponse(options: {
           first = undefined
           const heartbeat = Date.now() + heartbeatMs
           while (!frame && !signal.aborted) {
-            const event = await next()
+            reading = next()
+            const event = await reading
+            reading = undefined
             if (signal.aborted) return
             if (event) frame = encode(event, bytes)
             else if (Date.now() >= heartbeat) frame = new TextEncoder().encode(": ping\n\n")
@@ -95,9 +98,11 @@ export function subscriptionResponse(options: {
             )
         }
       },
-      cancel() {
+      async cancel() {
         cancelled = true
         controller.abort()
+        // Closing the stream does not itself await an outstanding pull.
+        if (reading) await Promise.allSettled([reading])
       },
     },
     { highWaterMark: 0 },

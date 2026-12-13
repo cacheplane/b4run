@@ -15,9 +15,32 @@ export interface ProtocolStreamService extends ProtocolThreadOptions {
   readonly observerStallMs?: number
 }
 
-// Only local viewer capacity lives here. All data and cursors come from the
-// coordinated installation and can be recovered on a different replica.
-const viewers = new WeakMap<RuntimeStorageHost, Map<string, number>>()
+// This registry owns local observers and pending reads only. Event data and
+// cursors are recovered from the installation, including on another replica.
+interface Observers {
+  closing: boolean
+  readonly viewers: Map<string, number>
+  readonly controllers: Set<AbortController>
+  readonly reads: Set<Promise<unknown>>
+}
+const observers = new WeakMap<RuntimeStorageHost, Observers>()
+function observersFor(storage: RuntimeStorageHost): Observers {
+  let state = observers.get(storage)
+  if (!state) {
+    state = { closing: false, viewers: new Map(), controllers: new Set(), reads: new Set() }
+    observers.set(storage, state)
+  }
+  return state
+}
+
+/** Abort prevents another pull, but cannot interrupt a transaction which has
+ * already checked out a connection. Wait for those reads to release it. */
+export async function drainProtocolStreams(storage: RuntimeStorageHost): Promise<void> {
+  const state = observersFor(storage)
+  state.closing = true
+  for (const controller of state.controllers) controller.abort()
+  await Promise.allSettled(state.reads)
+}
 
 export async function handleStreamRoutes(
   request: Request,
@@ -32,16 +55,33 @@ export async function handleStreamRoutes(
   const controller = new AbortController()
   const { signal } = controller
   const stop = () => controller.abort()
-  if (request.signal.aborted || service.shutdown?.aborted)
+  const state = observersFor(service.storage)
+  if (state.closing || request.signal.aborted || service.shutdown?.aborted)
     throw new ProtocolError("storage_unavailable")
+  state.controllers.add(controller)
+  // Register before calling into middleware or storage, even if that call
+  // synchronously initiates shutdown. Reads settle independently of the viewer.
+  async function track<T>(operation: () => Promise<T>): Promise<T> {
+    signal.throwIfAborted()
+    const read = Promise.resolve().then(() => {
+      signal.throwIfAborted()
+      return operation()
+    })
+    state.reads.add(read)
+    try {
+      return await read
+    } finally {
+      state.reads.delete(read)
+    }
+  }
   request.signal.addEventListener("abort", stop, { once: true })
   service.shutdown?.addEventListener("abort", stop, { once: true })
-  const active = viewers.get(service.storage) ?? new Map<string, number>()
-  viewers.set(service.storage, active)
+  const active = state.viewers
   let reserved = false
   signal.addEventListener(
     "abort",
     () => {
+      state.controllers.delete(controller)
       request.signal.removeEventListener("abort", stop)
       service.shutdown?.removeEventListener("abort", stop)
       if (!reserved) return
@@ -53,17 +93,19 @@ export async function handleStreamRoutes(
   )
   try {
     const { bytes, events } = service.viewer ?? { bytes: 4 * 1024 * 1024, events: 1024 }
-    const subscription = await openSubscription(service, request, threadId, filter, signal, () => {
-      const count = active.get(threadId) ?? 0
-      if (count >= (service.apAttachMaxViewers ?? 16) || events < 1 || bytes < 1)
-        throw new ProtocolError("capacity_exceeded")
-      active.set(threadId, count + 1)
-      reserved = true
-    })
+    const subscription = await track(() =>
+      openSubscription(service, request, threadId, filter, signal, () => {
+        const count = active.get(threadId) ?? 0
+        if (count >= (service.apAttachMaxViewers ?? 16) || events < 1 || bytes < 1)
+          throw new ProtocolError("capacity_exceeded")
+        active.set(threadId, count + 1)
+        reserved = true
+      }),
+    )
     signal.throwIfAborted()
     return subscriptionResponse({
       controller,
-      subscription,
+      subscription: { ...subscription, next: () => track(subscription.next) },
       bytes,
       heartbeatMs: service.apSseHeartbeatIntervalMs ?? 15_000,
       stallMs: service.observerStallMs ?? 30_000,

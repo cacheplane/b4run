@@ -21,17 +21,15 @@ export interface FakeAgentServer {
   readonly url: string
 }
 
-const AP_RUNS_WAIT_PATTERN = /^\/threads\/[^/?#]+\/runs\/wait(?:\?.*)?$/
-
 export async function startFakeAgentServer(
   handler: (request: FakeAgentServerRequest) => Promise<FakeAgentServerResponse>,
 ): Promise<FakeAgentServer> {
   const requests: FakeAgentServerRequest[] = []
   const server = createServer(async (request: IncomingMessage, response: ServerResponse) => {
-    if (request.method !== "POST" || !AP_RUNS_WAIT_PATTERN.test(request.url ?? "")) {
+    if (request.method !== "POST" || request.url !== "/runs/wait") {
       response.statusCode = 404
       response.setHeader("content-type", "application/json")
-      response.end(JSON.stringify({ error: "not found" }))
+      response.end(JSON.stringify({ code: "not_found", message: "Not found" }))
       return
     }
 

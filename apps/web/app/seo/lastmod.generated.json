@@ -42,9 +42,9 @@
       "recordDigest": "b2d15ec4cedfd449fa2032c068128f6acb6e5aa95ddc48f6034c508df95974cd"
     },
     "/docs/access-control": {
-      "lastModified": "2026-10-08T20:51:05.000Z",
-      "sourceDigest": "1b50abb8b631ddae99a274b808db0fb2968083b41aeaa2cdd6f00a90911dea1a",
-      "recordDigest": "aaab53e084bcba60beb45610704c3e157dd0123639386e3f2b21e4e286360753"
+      "lastModified": "2026-12-13T23:28:32.468Z",
+      "sourceDigest": "9ead91cfbe18f6b0a5b164778749dc6a5bd2d4f81be18d5bd17cb7afb6da3827",
+      "recordDigest": "e4f64c0fd10dd41eae34119a32314f500b11f01549c397ee535119801d166b0c"
     },
     "/docs/ag-ui": {
       "lastModified": "2026-12-13T23:12:10.039Z",
@@ -322,9 +322,9 @@
       "recordDigest": "0d79f3b9695ee203e5a4afe6922b87b8cd4f8a3900b0ae6253a03f5d66980bcb"
     },
     "/docs/middleware": {
-      "lastModified": "2026-12-13T23:12:10.039Z",
-      "sourceDigest": "45166c9bb7a4cd0ae9e73a40030c192fe279e9d88e4619688a18806cb8550b96",
-      "recordDigest": "d08217ba37e750dee0f300236e754a9456c4dd2b102b65914dcfd1cb86c8064f"
+      "lastModified": "2026-12-13T23:28:32.468Z",
+      "sourceDigest": "3f40a9de71c41d1c267de41b7d957e53845c01906919ad65ec7eaaf8a0e0ded1",
+      "recordDigest": "82416a10054dfb82d94e27c47bf3e0da4e2f1a13c93f40d9ada5bcdf57625d12"
     },
     "/docs/migrating-from-langgraph": {
       "lastModified": "2026-09-23T17:27:43.000Z",

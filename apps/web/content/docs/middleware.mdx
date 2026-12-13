@@ -1,6 +1,6 @@
 # Middleware
 
-Middleware is one global handler that authorizes access to Agents. It also supplies request context for AG-UI tools. With the object form, an optional [`after` hook](#validating-the-final-assistant-message) can also check or replace an AG-UI run's final assistant message before the client sees it.
+Middleware is one global handler that authorizes access to Agents. It also supplies request context for tools. With the object form, an optional [`after` hook](#validating-the-final-assistant-message) can also check or replace an AG-UI run's final assistant message before the client sees it.
 
 ## File location
 
@@ -92,7 +92,7 @@ return reject(403)  // body omitted
 
 ### `allow(context?)`
 
-Lets the request proceed. On AG-UI, the optional `context` flows to tools as `ctx.middleware`. Standard Agent Protocol checks use the authorization decision only. See [Context flow to tools](#context-flow-to-tools) below.
+Lets the request proceed. The optional `context` flows to tools as `ctx.middleware`. For a standard Agent Protocol Run, the worker receives a private JSON snapshot of the selected Agent's approved context. Resuming takes a fresh snapshot. Use JSON values such as tenant IDs and feature flags. Keep secrets, database handles and functions out of durable context. See [Context flow to tools](#context-flow-to-tools) below.
 
 ```ts
 return allow()

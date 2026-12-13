@@ -136,13 +136,9 @@ export async function serveRuntime(opts: ServeRuntimeOptions): Promise<ServeRunt
     return server
   }
 
-  let closed = false
-
   const close = async (): Promise<void> => {
-    if (closed) {
-      return
-    }
-    closed = true
+    // The server coordinates concurrent closes and allows retrying a
+    // failed provider release. Deregistration itself is idempotent.
     process.off("SIGTERM", onSignal)
     process.off("SIGINT", onSignal)
     await server.close()

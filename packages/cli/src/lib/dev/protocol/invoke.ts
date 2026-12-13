@@ -86,8 +86,8 @@ export async function invokeProtocolRoute(
   }
   const compiled =
     route.mode === "agent" && (await resolvedProtocolGraph(options, route.assistantId))
-  if (compiled) {
-    if (row.metadata.previousRunId) throw new ProtocolError("not_supported")
+  if (compiled && row.metadata.previousRunId) throw new ProtocolError("not_supported")
+  if (compiled && compiled.kind === "compiled") {
     const checkpointer = createRuntimeCheckpointSaver({
       store,
       runId,
@@ -156,7 +156,7 @@ export async function invokeProtocolRoute(
     ...(options.sandboxManager ? { sandboxManager: options.sandboxManager } : {}),
   }
   let output: unknown
-  if (route.mode !== "agent") {
+  if (route.mode !== "agent" || compiled) {
     for await (const chunk of streamResolvedRoute({
       ...prepared,
       invocationConfig,

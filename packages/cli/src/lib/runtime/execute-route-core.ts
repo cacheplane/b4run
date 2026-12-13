@@ -851,6 +851,17 @@ export async function executeResolvedRoute(
  * support an unbound compiled root with declared output channels. */
 export function protocolCompiledAgent(entry: unknown) {
   if (isB4Agent(entry)) return undefined
+  // An authored plain invoke function uses the existing agent adapter for
+  // route params and user-message conversion. It owns no checkpoint or tools
+  // beyond those supplied by normal route preparation.
+  if (
+    entry &&
+    typeof entry === "object" &&
+    (Object.getPrototypeOf(entry) === Object.prototype || Object.getPrototypeOf(entry) === null) &&
+    Reflect.ownKeys(entry).length === 1 &&
+    typeof Object.getOwnPropertyDescriptor(entry, "invoke")?.value === "function"
+  )
+    return { kind: "stateless" as const }
   const graph = entry as {
     lg_is_pregel?: unknown
     builder?: { compile?: unknown }
@@ -888,13 +899,17 @@ export function protocolCompiledAgent(entry: unknown) {
     graph.interruptAfter !== undefined
   )
     throw new ProtocolError("not_supported")
-  return { graph, outputChannels: graph.outputChannels as readonly string[] }
+  return {
+    kind: "compiled" as const,
+    graph,
+    outputChannels: graph.outputChannels as readonly string[],
+  }
 }
 
 /** The application graph is shared. Pass coordinates to this one invocation,
  * never mutate its saver, default config, or the native AG-UI execution path. */
 export async function invokeProtocolCompiledAgent(
-  compiled: NonNullable<ReturnType<typeof protocolCompiledAgent>>,
+  compiled: Extract<ReturnType<typeof protocolCompiledAgent>, { kind: "compiled" }>,
   options: {
     store: RuntimeStore
     runId: string
@@ -1198,6 +1213,9 @@ export async function* streamResolvedRoute(
           ? normalized.entry
           : routeNativeAgent(normalized.entry, `${options.routeId}#agent`),
         input: agentInput,
+        // A protocol Run owns one invocation, even if a raw invoke() throws
+        // an error the legacy adapter would normally retry.
+        ...(runtimeCheckpointOwner(checkpointer) ? { retry: { maxAttempts: 1 } } : {}),
         ...(options.middlewareContext ? { middlewareContext: options.middlewareContext } : {}),
         ...(options.principal ? { principal: options.principal } : {}),
         routeParamNames,

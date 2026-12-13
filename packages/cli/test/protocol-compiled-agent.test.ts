@@ -29,6 +29,17 @@ async function fixture() {
   await writeFile(join(appRoot, "b4.config.ts"), "export default {}")
   for (const [name, source] of Object.entries({
     echo: graph,
+    "hello/[tenant]": `
+      export const agent = {
+        async invoke(input, config) {
+          return {
+            name: input.messages.at(-1).content,
+            tenant: config.configurable.tenant,
+            ownsSaver: "__pregel_checkpointer" in config.configurable,
+          }
+        }
+      }
+    `,
     own: graph.replace(".compile()", ".compile({ checkpointer: new MemorySaver() })"),
     chat: 'import {agent} from "@b4run/sdk"; export default agent({model:"gpt-5-mini",systemPrompt:"Hello."})',
   })) {
@@ -66,6 +77,18 @@ async function fixture() {
       }),
   }
 }
+
+it("runs a plain agent with the authored message and route parameters, without saver access", async () => {
+  const { send } = await fixture()
+  const result = await send("/runs/wait", {
+    agent_id: "/hello/[tenant]#agent",
+    input: { name: "Ada", tenant: "example" },
+  })
+  expect(await result.json()).toMatchObject({
+    run: { status: "success" },
+    values: { name: "Ada", tenant: "example", ownsSaver: false },
+  })
+}, 30000)
 
 it("publishes controls and schemas only for the materialized descriptor", async () => {
   const { send } = await fixture()

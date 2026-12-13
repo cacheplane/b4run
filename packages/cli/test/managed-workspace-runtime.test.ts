@@ -6,6 +6,7 @@ import { pathToFileURL } from "node:url"
 import { seedB4Config } from "@b4run/core"
 import { THREAD_ACCESS_METADATA_KEY } from "@b4run/sdk"
 import { openWorkspaceInstallation, openWorkspaceInstallationReader } from "@b4run/sqlite-storage"
+import { inspectWorkspace } from "@b4run/workspace"
 import { afterEach, expect, it } from "vitest"
 import { createAimock } from "../../testing/dist/aimock-runner.js"
 import { script } from "../../testing/dist/fixture-builder.js"
@@ -14,6 +15,7 @@ import {
   createRuntimeFetchHandler,
   type RuntimeFetchHandler,
 } from "../src/lib/dev/runtime-fetch-handler.ts"
+import { withManagedWorkspaceReader } from "../src/lib/runtime/managed-workspace-reader.ts"
 import { loadStaticModules } from "../src/lib/runtime/static-modules.ts"
 import { managedProviderFixture } from "./support/managed-provider.ts"
 
@@ -83,6 +85,26 @@ async function run(handler: RuntimeFetchHandler, id: string, input = {}) {
     body: (body.values ?? body) as Record<string, unknown>,
   }
 }
+it("resolves the live protocol generation for a co-located workspace reader", async () => {
+  const { boot, appRoot, provider } = await fixture()
+  const handler = await boot()
+  const threadId = crypto.randomUUID()
+  const signal = new AbortController().signal
+  const read = () =>
+    withManagedWorkspaceReader({ appRoot, provider, threadId, signal }, (reader) =>
+      inspectWorkspace(reader, { signal }),
+    )
+  await run(handler, threadId, { edit: "original generation" })
+  expect((await read()).files["main.txt"]).toBe("original generation")
+  expect(
+    (await handler.fetch(new Request("http://localhost/threads/" + threadId, { method: "DELETE" })))
+      .status,
+  ).toBe(204)
+  await expect(read()).rejects.toThrow("No managed workspace")
+  await run(handler, threadId)
+  expect((await read()).files["main.txt"]).toBe("initial")
+})
+
 it("uses normal runtime tools with persisted provenance across restart and isolates threads", async () => {
   const { boot } = await fixture()
   const first = await boot()

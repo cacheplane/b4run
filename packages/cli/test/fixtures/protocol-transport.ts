@@ -5,6 +5,7 @@ import { toWebRequest, writeNodeResponse } from "../../src/lib/dev/node-web-adap
 import { protocolErrorResponse } from "../../src/lib/dev/protocol/errors.ts"
 import { handleCommandRoutes } from "../../src/lib/dev/protocol/routes-commands.ts"
 import {
+  drainProtocolStreams,
   handleStreamRoutes,
   type ProtocolStreamService,
 } from "../../src/lib/dev/protocol/routes-stream.ts"
@@ -102,6 +103,7 @@ export async function protocolTransport(
         server.closeAllConnections()
         await new Promise<void>((resolve) => server.close(() => resolve()))
       }
+      await drainProtocolStreams(stream.storage)
       await f.close()
     },
   }
