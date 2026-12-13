@@ -13,6 +13,7 @@ import { createInputService } from "../../runtime/inputs.js"
 import { createPermissionService } from "../../runtime/permissions.js"
 import { pureDirname } from "../../runtime/pure-path.js"
 import { createRuntimeStorageHost, runtimeStorageRegistration } from "../../runtime/storage-host.js"
+import { createTeardownWorker } from "../../runtime/teardown.js"
 import { createProtocolThreadReader } from "../../runtime/thread-resources.js"
 import {
   AgentCatalogError,
@@ -199,10 +200,8 @@ async function start(options: ProtocolBoot) {
         }
       },
     })
-    const historyKey = await crypto.subtle.generateKey({ name: "HMAC", hash: "SHA-256" }, false, [
-      "sign",
-      "verify",
-    ])
+    const backend = runtimeStorageRegistration(storage)
+    const historyKey = await backend.historySigningKey?.()
     const stateFields = async (agentId: string) => {
       const route = options.registry.lookup(agentId)
       if (!route) throw new ProtocolError("not_found")
@@ -241,22 +240,34 @@ async function start(options: ProtocolBoot) {
       ...options,
       ...authority,
       stateFields,
+      // Wake the local owner after commit. The regular poll covers missed
+      // notifications, restarts and submissions made on a different replica.
+      wakeExecution: () => {
+        void execution.tick().catch(() => console.warn("[b4] Execution wake-up failed"))
+      },
       execution,
       admission,
       permissions,
       inputs,
-      historyKey,
+      ...(historyKey ? { historyKey } : {}),
       backgroundRuns: true,
       continueAfterDisconnect: true,
     }
+    const teardown =
+      options.sandboxManager && backend.teardown
+        ? createTeardownWorker(backend.teardown, options.sandboxManager)
+        : undefined
     const threads = createProtocolThreadService({
+      ...(teardown ? { onDeleted: teardown.wake } : {}),
       ...services,
       deleteThread: async (tx: RuntimeTransaction) => {
-        await tx.deleteThread(crypto.randomUUID())
+        if (options.sandboxManager && !teardown) throw new ProtocolError("not_supported")
+        await tx.deleteThread(crypto.randomUUID(), Boolean(teardown))
       },
     })
     await execution.start()
-    return { services, threads }
+    teardown?.start()
+    return { services, threads, teardown }
   } catch (error) {
     await storage.close()
     throw error
@@ -286,24 +297,20 @@ export function createProtocolRoutes(options: ProtocolBoot) {
     },
     async recoverWorkspaces() {
       const manager = options.sandboxManager
-      if (!manager?.managed || !options.factory) return
+      if (!manager || !options.factory) return
       const { services } = await open()
+      if (!manager.managed) return
       const backend = runtimeStorageRegistration(services.storage)
       const threads = new Map(
         (await backend.listThreads()).map((row) => ["protocol-" + row.generation, row]),
       )
-      await manager.reconcileDeletions(async (key) => {
-        const row = threads.get(key)
-        if (row) {
-          const store = await backend.openThread(row.thread.thread_id, false, row.generation)
-          if (!store) throw new ProtocolError("storage_unavailable")
-          await store.transaction((tx) => tx.deleteThread(crypto.randomUUID()))
-          threads.delete(key)
-        } else if (!key.startsWith("protocol-")) {
+      await manager.reconcileDeletions(
+        async (key) => {
           await options.resolved?.checkpointer?.deleteThread?.(key)
           await options.threadsStore?.deleteThread(key)
-        }
-      })
+        },
+        (key) => !/^protocol-[0-9a-f-]{36}$/i.test(key),
+      )
       await manager.sweepStagedThreads(
         async (key) => threads.has(key) || Boolean(await options.threadsStore?.getThread(key)),
       )
@@ -357,6 +364,7 @@ export function createProtocolRoutes(options: ProtocolBoot) {
       if (!active) return
       active.services.admission.close()
       await active.services.execution.close({ drainMs })
+      await active.teardown?.close()
       await active.services.storage.close()
       ready = undefined
     },

@@ -1,4 +1,3 @@
-import {workspaceKey} from "./worker-token-probe.ts"
 import { existsSync } from "node:fs"
 import { mkdir, mkdtemp, readdir, readFile, rm } from "node:fs/promises"
 import { tmpdir } from "node:os"
@@ -20,6 +19,7 @@ import { fakeWorkerMap } from "./fake-worker-map.ts"
 import { applyReference } from "./reference-repair.ts"
 import { type ServedBuilder, serveBuilder, toolCallsSeen, toolResults } from "./served-builder.ts"
 import { TEST_WORKER_TOKEN } from "./worker-token-fixture.ts"
+import { workspaceKey } from "./worker-token-probe.ts"
 
 /**
  * The join: bytes the BUILDER'S OWN TOOLS wrote into its managed workspace during a real
@@ -128,7 +128,9 @@ it("reads the builder's own workspace and turns those bytes into a verdict, a bu
   expect(staged?.sourceDigest).toMatch(/^[0-9a-f]{64}$/)
   const installation = openWorkspaceInstallationReader(served.appRoot)
   try {
-    expect(installation.associations.get(await workspaceKey(served.url,threadId))?.intent.sourceDigest).toBe(staged?.sourceDigest)
+    expect(
+      installation.associations.get(await workspaceKey(served.url, threadId))?.intent.sourceDigest,
+    ).toBe(staged?.sourceDigest)
   } finally {
     installation.close()
   }

@@ -816,6 +816,10 @@ export async function executeResolvedRoute(
     readonly input: unknown
     /** Trusted adapter boundary for standard protocol callers; absent for native callers. */
     readonly protocol?: ProtocolBoundaryOptions
+    readonly invocationConfig?: {
+      readonly tags?: readonly string[]
+      readonly recursionLimit?: number
+    }
     readonly isSubagent?: boolean
     readonly middlewareContext?: Readonly<Record<string, unknown>>
     /** Who started the run — see `B4ToolContext.principal`. */
@@ -928,6 +932,10 @@ export async function* streamResolvedRoute(
     readonly input: unknown
     /** Trusted adapter boundary for standard protocol callers; absent for native callers. */
     readonly protocol?: ProtocolBoundaryOptions
+    readonly invocationConfig?: {
+      readonly tags?: readonly string[]
+      readonly recursionLimit?: number
+    }
     readonly isSubagent?: boolean
     readonly middlewareContext?: Readonly<Record<string, unknown>>
     /** Who started the run — see `B4ToolContext.principal`. */
@@ -1030,7 +1038,12 @@ export async function* streamResolvedRoute(
         ...(options.signal ? { signal: options.signal } : {}),
         ...(options.stopSignal ? { stopSignal: options.stopSignal } : {}),
       })
-      const { output } = await invokeEntry(normalized.kind, normalized.entry, routeInput, context)
+      const { output } = await invokeEntry(
+        normalized.kind,
+        normalized.entry,
+        routeInput,
+        options.invocationConfig ? { ...context, ...options.invocationConfig } : context,
+      )
       yield {
         type: "done",
         output: options.protocol
@@ -2493,6 +2506,10 @@ export async function executeRouteAtResolvedPath(
     readonly input: unknown
     /** Trusted adapter boundary for standard protocol callers; absent for native callers. */
     readonly protocol?: ProtocolBoundaryOptions
+    readonly invocationConfig?: {
+      readonly tags?: readonly string[]
+      readonly recursionLimit?: number
+    }
     readonly isSubagent?: boolean
     readonly middlewareContext?: Readonly<Record<string, unknown>>
     /** Who started the run — see `B4ToolContext.principal`. */

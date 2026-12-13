@@ -1,6 +1,7 @@
 import type {
   Activity,
   B4Message,
+  RuntimeCheckpointRecord,
   RuntimeJournalRecord,
   RuntimeTransaction,
 } from "@b4run/sdk/agent-protocol"
@@ -28,6 +29,13 @@ function updateBlock(block: Block, delta: Block): Block {
   return block
 }
 
+function plainText(content: B4Message["content"]): string | undefined {
+  if (typeof content === "string") return content
+  if (content.every((block) => block.type === "text" && typeof block.text === "string"))
+    return content.map((block) => block.text).join("")
+  return undefined
+}
+
 function unavailable(): never {
   throw new ProtocolError("storage_unavailable")
 }
@@ -37,18 +45,61 @@ function unavailable(): never {
 export async function activities(
   tx: RuntimeTransaction,
   throughSeq: number,
-  recoveredMessages?: B4Message[],
+  chain: readonly RuntimeCheckpointRecord[],
+  all: readonly RuntimeCheckpointRecord[],
+  live?: { runId: string | null; recoveredMessages: B4Message[] },
 ): Promise<Activity[]> {
+  // Walk only the selected lineage. A single Run can commit many checkpoints.
+  // An ancestor of an abandoned branch must stop at its own checkpoint and
+  // values pair, before later facts change a draft or settle an open tool.
+  const selected = new Set(chain.map((cp) => cp.state.checkpoint.checkpoint_id))
+  const heads = new Map<string, string>()
+  for (const cp of chain) {
+    if (cp.ownerRunId && !heads.has(cp.ownerRunId))
+      heads.set(cp.ownerRunId, cp.state.checkpoint.checkpoint_id)
+  }
+  const stopAt = new Map<string, string>()
+  for (const cp of all) {
+    if (!cp.ownerRunId || cp.namespace.length || cp.masked || !cp.parentCheckpointId) continue
+    if (cp.parentCheckpointId === heads.get(cp.ownerRunId))
+      stopAt.set(cp.ownerRunId, cp.parentCheckpointId)
+  }
+  const cutoffs = new Map<string, number>()
+  let includeValues = false
   const latest = new Map<string, Activity>()
   const messages = new Map<string, MessageDraft>()
   const writing = new Map<string, MessageDraft>()
   const removed = new Set<string>()
+  const checkpointIds = new Set<string>()
+  const answers = new Map<string, B4Message[]>()
   function apply(record: RuntimeJournalRecord) {
     const { event, namespace, ownerRunId: runId, seq: sourceSeq } = record
+    if (runId && !heads.has(runId) && runId !== live?.runId) return
+    if (runId && sourceSeq > (cutoffs.get(runId) ?? throughSeq)) return
+    if (event.method === "checkpoints" && !namespace.length) {
+      const id = event.params.data.id
+      includeValues = selected.has(id)
+      if (runId && stopAt.get(runId) === id) cutoffs.set(runId, sourceSeq + 1)
+      return
+    }
     if (event.method === "custom" && event.params.data.name === "b4.history") {
       const payload = event.params.data.payload as { removedRunIds?: unknown }
       if (Array.isArray(payload?.removedRunIds))
         for (const id of payload.removedRunIds) removed.add(id)
+      return
+    }
+    if (event.method === "values" && !namespace.length && includeValues) {
+      const data = event.params.data as { messages?: readonly B4Message[] } | null
+      if (Array.isArray(data?.messages)) {
+        for (const message of data.messages) {
+          if (!message.id || checkpointIds.has(message.id)) continue
+          checkpointIds.add(message.id)
+          if (!runId || message.role !== "assistant") continue
+          const turn = answers.get(runId) ?? []
+          turn.push(message)
+          answers.set(runId, turn)
+        }
+      }
       return
     }
     if (!runId) return
@@ -201,14 +252,35 @@ export async function activities(
       apply(record)
     }
   }
-  if (recoveredMessages)
-    for (const draft of messages.values()) {
-      if (draft.namespace.length || removed.has(draft.runId)) continue
-      const content = [...draft.blocks.entries()]
-        .sort(([a], [b]) => a - b)
-        .map(([, block]) => block)
-      recoveredMessages.push({ id: draft.id, role: draft.role, content })
+  for (const runId of stopAt.keys())
+    if (!cutoffs.has(runId)) throw new ProtocolError("history_expired")
+  // LangChain's stream identity is the model invocation ID. Its checkpoint
+  // can carry a different provider ID. Match only new answers of that Run,
+  // one-to-one in emission order. Keep the activity ID stable across recovery.
+  const draftIds = new Set([...messages.values()].map((message) => message.id))
+  for (const [address, draft] of messages) {
+    if (draft.namespace.length || removed.has(draft.runId)) continue
+    const content = [...draft.blocks.entries()].sort(([a], [b]) => a - b).map(([, block]) => block)
+    if (checkpointIds.has(draft.id)) continue
+    const activity = latest.get(address)
+    if (activity?.state === "completed" && draft.role === "assistant") {
+      const text = plainText(content)
+      const match = text
+        ? answers
+            .get(draft.runId)
+            ?.find(
+              (message) =>
+                message.id && !draftIds.has(message.id) && plainText(message.content) === text,
+            )
+        : undefined
+      if (match?.id) {
+        draftIds.add(match.id)
+        latest.set(address, { ...activity, payload: { messageId: match.id } })
+        continue
+      }
     }
+    live?.recoveredMessages.push({ id: draft.id, role: draft.role, content })
+  }
   return [...latest.values()]
     .filter((item) => !item.runId || !removed.has(item.runId))
     .sort((a, b) => a.sourceSeq - b.sourceSeq)

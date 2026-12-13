@@ -52,6 +52,7 @@ export type ProtocolThreadOptions = Pick<
   readonly stateFields?: (
     agentId: string,
   ) => Promise<readonly import("@b4run/core").ResolvedStateField[]>
+  readonly onDeleted?: () => void
   readonly deleteThread?: (tx: RuntimeTransaction, snapshot: RuntimeSnapshot) => Promise<void>
 }
 
@@ -227,7 +228,7 @@ export async function copyProtocolThread<T>(
       const chain = head ? ancestry(cut, head) : []
       if (chain[0] && hasProtectedTask(chain[0]))
         throw new ProtocolError("not_supported", { feature: fork ? "fork" : "copy" })
-      const facts = await activities(tx, cut.throughSeq)
+      const facts = await activities(tx, cut.throughSeq, chain, cut.checkpoints)
       const attached = new Set<string>()
       const records = chain.map((cp) => {
         const origin = cp.ownerRunId ?? cp.projection?.originRunId
@@ -514,6 +515,7 @@ export function createProtocolThreadService(options: ProtocolThreadOptions): Pro
             throw new ProtocolError("thread_busy")
           if (body.values !== undefined || body.messages !== undefined) {
             checkOpen()
+            if (options.isInspecting?.(id)) throw new ProtocolError("thread_busy")
             await checkIdle(tx, cut)
             const base = body.checkpoint?.checkpoint_id ?? cut.thread.headCheckpointId
             const agentId = base
@@ -551,7 +553,6 @@ export function createProtocolThreadService(options: ProtocolThreadOptions): Pro
         projectThread(destination, await authorizedCut(options, request, destination), options),
       ),
     async delete(request, id) {
-      let retired: string | undefined
       await withThread(
         options,
         request,
@@ -562,13 +563,10 @@ export function createProtocolThreadService(options: ProtocolThreadOptions): Pro
           checkOpen()
           if (options.isInspecting?.(id)) throw new ProtocolError("thread_busy")
           if (!options.deleteThread) throw new ProtocolError("not_supported")
-          retired = "protocol-" + tx.scope.generation
-          manager?.forgetStagedWorkspace(retired)
-          if (manager) await manager.destroyThread(retired)
           await options.deleteThread(tx, cut)
         },
       )
-      if (retired) manager?.completeDelete(retired)
+      options.onDeleted?.()
     },
   }
 }

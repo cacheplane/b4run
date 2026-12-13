@@ -1,4 +1,3 @@
-import {workspaceKey} from "./worker-token-probe.ts"
 import { createHash } from "node:crypto"
 import { existsSync } from "node:fs"
 import { mkdir, mkdtemp, rm } from "node:fs/promises"
@@ -21,6 +20,7 @@ import { ORACLE_DRAFT } from "./intake-fixtures.ts"
 import { isolatedDrafter } from "./isolated-drafter.ts"
 import { shippedPin } from "./temp-repo.ts"
 import { TEST_WORKER_TOKEN } from "./worker-token-fixture.ts"
+import { workspaceKey } from "./worker-token-probe.ts"
 
 /**
  * The intake half of the factory, for real: one drafter turn in the DRAFTER'S OWN PROCESS
@@ -316,7 +316,9 @@ it("runs a real drafter turn against the wide capture, reads only draft/, and pr
   expect(staged.sourceDigest).toMatch(/^[a-f0-9]{64}$/)
   const store = openWorkspaceInstallationReader(drafterRoot)
   try {
-    expect(store.associations.get(await workspaceKey(drafter.url,threadId))?.intent.sourceDigest).toBe(staged.sourceDigest)
+    expect(
+      store.associations.get(await workspaceKey(drafter.url, threadId))?.intent.sourceDigest,
+    ).toBe(staged.sourceDigest)
   } finally {
     store.close()
   }

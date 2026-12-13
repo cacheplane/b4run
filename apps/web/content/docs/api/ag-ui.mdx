@@ -118,24 +118,25 @@ The adapter only translates protocol data, so it neither authenticates a caller 
 
 | Export | Responsibility |
 |---|---|
-| `B4HttpAgent` | An `@ag-ui/client` `HttpAgent` whose `getCapabilities()` reads the route's [capabilities](/docs/ag-ui#capabilities) from `GET` on the same URL. With a `responseSchema`, every run's `forwardedProps` carries `responseSchema` (see [Response schema](/docs/ag-ui#response-schema)); `clone()` keeps it. |
+| `B4HttpAgent` | An `@ag-ui/client` `HttpAgent` whose `getCapabilities()` reads the route's [capabilities](/docs/ag-ui#capabilities) from `GET /agents/:agent_id`. The client validates the native path and uses `capabilities["run.b4.agui"].capabilities`. With a `responseSchema`, every run's `forwardedProps` carries `responseSchema` (see [Response schema](/docs/ag-ui#response-schema)); `clone()` keeps it. |
 | `B4HttpAgentConfig` | `HttpAgentConfig` plus an optional `responseSchema`, the JSON Schema the route's final assistant message must match. |
 | `forwardIdentity` | `forwardIdentity({ headers, resolve, fetch? })` returns a `fetch` for a server-side client that talks to B4.run on a browser's behalf: on every call it strips the declared `headers` from whatever the call carried, then sets the values `resolve()` returns for the current request (none when it returns `undefined`). Pass it to both `B4HttpAgent` and `createB4AgentRunner`. See [Restoring a conversation after a reload](/docs/ag-ui#restoring-a-conversation-after-a-reload). |
 | `ForwardIdentityOptions` | `headers`, the names the wrapper owns and always strips; `resolve`, the current caller's values (each key one of `headers`, or it throws); and an optional `fetch` to wrap. |
 
 ### `@b4run/ag-ui/view`
 
-The framework-free half of the client: pure reducers and selectors over AG-UI events, with no React and no CopilotKit. `./react` builds on it; so can any other framework. The runtime uses the same entry to serve `GET /threads/:thread_id/turns`, so a restored thread folds into the same `TurnsView` a live stream builds. It also holds the activity kit's framework-free rules (wording, durations, the open/closed rule, the clocks, the glyphs), so every kit words, times and draws a turn the same way.
+The framework-free half of the client: pure reducers and selectors over AG-UI events, with no React and no CopilotKit. `./react` builds on it; so can any other framework. The runtime uses this entry to rebuild AG-UI events from checkpoints. Apply the same reducers to a native snapshot and live events. It also holds the activity kit's framework-free rules (wording, durations, the open/closed rule, the clocks, the glyphs), so every kit words, times and draws a turn the same way.
 
 | Export | Responsibility |
 |---|---|
 | `reduceTurns` | Fold one AG-UI event into the turns of a thread: steps in order, nested subagent turns, the plan, reasoning, prose, and approvals attached to the calls they gate. Pure given `now`; an event that changes nothing returns the same state. |
 | `EMPTY_TURNS` | The initial turns state. |
 | `turnsFromState` | Rebuild a thread's turns from its checkpoint history and parked interrupts: the AG-UI events the stream would have carried are synthesised and folded through `reduceTurns`, so a restored view matches a live one. Never throws; ignored or missing stamps are named in `warnings`. |
-| `eventsFromState` | The thread as the AG-UI events its live runs would have carried, synthesised from the same input as `turnsFromState`: each turn's `RUN_STARTED` carries the user message (as content parts when it had media), a tool result that kept parts replays them as live sends them, a parked turn ends with `RUN_FINISHED { outcome: interrupt }`. What `GET /threads/:id/events` serves. Never throws. |
+| `eventsFromState` | The thread as the AG-UI events its live runs would have carried, synthesised from the same input as `turnsFromState`: each turn's `RUN_STARTED` carries the user message (as content parts when it had media), a tool result that kept parts replays them as live sends them, a parked turn ends with `RUN_FINISHED { outcome: interrupt }`. The runner reads these events from `values.agui.events` on the native Thread snapshot. |
+| `nativeThreadUUID` | Return a promise for a native thread's canonical UUID address. A lowercase UUID passes through unchanged. Other IDs map to UUIDv8 using SHA-256. Send the original ID in `B4-Native-Thread-Id` using `encodeURIComponent` (4096 encoded bytes maximum). |
 | `blocksToParts` | A checkpointed message's LangChain content blocks mapped back to AG-UI content parts (text, image, audio, video, document; the legacy `image_url` block too), the reverse of what the runtime hands the model. `eventsFromState` uses it so a restored user attachment replays as parts. Never throws. |
 | `EventsFromStateResult` | What `eventsFromState` returns: `events` (each with `timestamp`) and `warnings`. |
-| `ThreadStateForTurns` | What `GET /threads/:id/turns` assembles: thread id and status, the root namespace's history, child namespaces, and parked interrupts. |
+| `ThreadStateForTurns` | The input to `turnsFromState` and `eventsFromState`. It includes thread ID and status, root history, child namespaces and parked interrupts. |
 | `CheckpointForTurns` | One decoded checkpoint: id, timestamp, metadata, and `values.messages`/`values.todos` as serialized LangChain envelopes. |
 | `PendingInterruptForTurns` | A parked interrupt as `/pending_interrupts` returns it, with its grant. |
 | `TurnsFromStateResult` | The rebuilt `TurnsView` plus warnings. |
@@ -355,7 +356,7 @@ The server half of the CopilotKit connector, for the CopilotKit runtime route in
 
 | Export | Responsibility |
 |---|---|
-| `createB4AgentRunner` | `createB4AgentRunner(Base, options)` builds a CopilotKit runtime runner (`new CopilotRuntime({ agents, runner })`) from `Base`, CopilotKit's `InMemoryAgentRunner` class: an instance of a subclass that overrides only `connect`, so runs, `stop`, `isRunning` and the local-thread endpoints are the base runner's; `connect` replays `GET /threads/:id/events` from the B4 server, and while a run is live in this process it continues with that run's events, so a reload or a new instance restores the chat, its activity and a parked approval. |
+| `createB4AgentRunner` | `createB4AgentRunner(Base, options)` builds a CopilotKit runtime runner (`new CopilotRuntime({ agents, runner })`) from `Base`, CopilotKit's `InMemoryAgentRunner` class: an instance of a subclass that overrides only `connect`, so runs, `stop`, `isRunning` and the local-thread endpoints are the base runner's; `connect` replays `values.agui.events` from an authorized `GET /threads/:thread_id` native snapshot, and while a run is live in this process it continues with that run's events, so a reload or a new instance restores the chat, its activity and a parked approval. |
 | `forwardIdentity` | The same helper as on `./client`, re-exported so a runtime route can import it beside `createB4AgentRunner`. |
 | `ForwardIdentityOptions` | The same type as on `./client`. |
 | `B4AgentRunnerBase` | The shape `createB4AgentRunner` extends: a class whose instances have `connect` (returning an observable of events) and `isRunning`. CopilotKit's `InMemoryAgentRunner` fits it; the returned runner has the base class's type. |

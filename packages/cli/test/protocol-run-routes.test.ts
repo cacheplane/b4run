@@ -1,12 +1,16 @@
 import { createServer } from "node:http"
 import type { Run } from "@b4run/sdk/agent-protocol"
+import { emptyCheckpoint } from "@langchain/langgraph-checkpoint"
 import { afterEach, expect, it } from "vitest"
 import { setRequestPrincipal } from "../src/lib/dev/auth.ts"
 import { toWebRequest, writeNodeResponse } from "../src/lib/dev/node-web-adapter.ts"
 import { protocolErrorResponse } from "../src/lib/dev/protocol/errors.ts"
 import { handleRunRoutes, type ProtocolRunService } from "../src/lib/dev/protocol/routes-runs.ts"
+import { openSubscription } from "../src/lib/dev/protocol/subscriptions.ts"
+import { createRuntimeCheckpointSaver } from "../src/lib/runtime/checkpoint-saver.ts"
 import { createExecutionHost, type ExecutionHostOptions } from "../src/lib/runtime/executor.ts"
 import { createPermissionService, parkPermissions } from "../src/lib/runtime/permissions.ts"
+import { createProtocolThreadService } from "../src/lib/runtime/thread-resources.ts"
 import { body, fixture, threadId, token } from "./fixtures/protocol-admission.ts"
 
 const close: (() => Promise<void>)[] = []
@@ -15,7 +19,9 @@ afterEach(async () => {
 })
 
 async function setup(
-  invoke: ExecutionHostOptions["invoke"] = async () => ({ values: { output: 42 } }),
+  invoke: ExecutionHostOptions["invoke"] = async () => ({
+    values: { output: 42 },
+  }),
 ) {
   const f = await fixture()
   close.push(() => f.close())
@@ -79,7 +85,9 @@ async function setup(
 }
 
 const keep = () => body({ thread_id: threadId, if_not_exists: "create" })
-const lookup = { metadata: { "b4.submissionId": token, "b4.submissionKind": "b4" } }
+const lookup = {
+  metadata: { "b4.submissionId": token, "b4.submissionKind": "b4" },
+}
 
 it("returns durable acceptance and exact lookup without replaying a Run", async () => {
   const s = await setup()
@@ -100,7 +108,9 @@ it("returns durable acceptance and exact lookup without replaying a Run", async 
   expect(await (await s.call("/runs/search", lookup)).json()).toMatchObject([
     {
       run_id: run.run_id,
-      metadata: { b4: { lookup: { state: "accepted", receipt: { runId: run.run_id } } } },
+      metadata: {
+        b4: { lookup: { state: "accepted", receipt: { runId: run.run_id } } },
+      },
     },
   ])
   expect((await s.call(id, undefined, "DELETE")).status).toBe(409)
@@ -140,7 +150,10 @@ it("validates the full request before accepting or dispatching", async () => {
     })
   }
   expect((await s.call("/runs", body({ thread_id: threadId }))).status).toBe(404)
-  Object.assign(s.service, { backgroundRuns: false, continueAfterDisconnect: false })
+  Object.assign(s.service, {
+    backgroundRuns: false,
+    continueAfterDisconnect: false,
+  })
   expect((await s.call("/runs", body())).status).toBe(422)
   expect((await s.call("/runs/stream", body({ on_disconnect: "continue" }))).status).toBe(422)
   expect((await s.call("/threads/" + threadId + "/runs/wait", {})).status).toBe(404)
@@ -152,7 +165,9 @@ it("validates the full request before accepting or dispatching", async () => {
 it("supports tokenless temporary Runs and rechecks retained result authority", async () => {
   const s = await setup()
   await s.execution.start()
-  const result = (await (await s.call("/runs/wait", { input: 0 })).json()) as { run: Run }
+  const result = (await (await s.call("/runs/wait", { input: 0 })).json()) as {
+    run: Run
+  }
   expect(result).toMatchObject({
     values: { output: 42 },
     run: { on_completion: "delete", status: "success" },
@@ -166,46 +181,183 @@ it("supports tokenless temporary Runs and rechecks retained result authority", a
   expect(s.count()).toBe(1)
 }, 20_000)
 
-it("frames selected committed modes and refuses ownership on stream retry", async () => {
-  const s = await setup(async ({ store, run }) => {
-    await store.transaction(async (tx) => {
-      for (const event of [
-        {
-          type: "event",
-          method: "updates",
-          params: { namespace: [], timestamp: 1, data: { node: "step", values: { count: 1 } } },
-        },
-        {
-          type: "event",
-          method: "custom",
-          params: { namespace: [], timestamp: 2, data: { name: "news", payload: "雪" } },
-        },
-      ] as const)
-        await tx.journal.append({ namespace: [], ownerRunId: run.run.run_id, event })
+it.each([
+  { label: "default", requested: undefined, expected: ["values", "values", "values"] },
+  { label: "updates", requested: "updates", expected: ["updates", "updates"] },
+  {
+    label: "both",
+    requested: ["updates", "values"],
+    expected: ["updates", "values", "updates", "values", "values"],
+  },
+])(
+  "publishes $label modes from committed public checkpoints only",
+  async ({ requested, expected }) => {
+    const s = await setup(async ({ store, run }) => {
+      const saver = createRuntimeCheckpointSaver({
+        store,
+        runId: run.run.run_id,
+        namespace: [],
+        publicStateFields: ["count", "fixed", "_private"],
+      })
+      let config: Parameters<typeof saver.put>[0] = {
+        configurable: { thread_id: run.run.thread_id, checkpoint_ns: "" },
+      }
+      for (const [step, count] of [1, 2, 2].entries()) {
+        const cp = emptyCheckpoint()
+        cp.channel_values = {
+          count,
+          fixed: { label: "stable" },
+          _private: "internal",
+          hidden: "secret",
+        }
+        config = await saver.put(config, cp, { source: "loop", step, parents: {} }, {})
+      }
+      return { values: { count: 2, fixed: { label: "stable" } } }
     })
-    return { values: { count: 1 } }
-  })
-  const value = { ...keep(), stream_mode: ["messages", "updates", "custom", "values"] }
-  const response = await s.call("/runs/stream", value)
-  const retry = await s.call("/runs/stream", value)
-  expect(retry.status).toBe(409)
-  expect(await retry.json()).toMatchObject({ metadata: { b4: { receipt: { replayed: true } } } })
+    const response = await s.call("/runs/stream", {
+      ...keep(),
+      ...(requested ? { stream_mode: requested } : {}),
+    })
+    await s.execution.tick()
+    await s.execution.idle()
+    const text = await response.text()
+    expect(text).not.toMatch(/_private|internal|hidden|secret/)
+    const frames = text
+      .trim()
+      .split("\n\n")
+      .map((frame) => {
+        const [mode, data] = frame.split("event: ")[1]?.split("\ndata: ") ?? []
+        return { mode, data: JSON.parse(data ?? "null") }
+      })
+    expect(frames.map((f) => f.mode)).toEqual(["metadata", ...expected, "end"])
+    if (requested)
+      expect(frames.filter((f) => f.mode === "updates").map((f) => f.data)).toEqual([
+        { namespace: [], values: { count: 1, fixed: { label: "stable" } } },
+        { namespace: [], values: { count: 2 } },
+      ])
+  },
+)
+
+it("deletes an independent retained result and keeps the submission spent", async () => {
+  const s = await setup()
+  const run = (await (await s.call("/runs", body())).json()) as Run
   await s.execution.tick()
   await s.execution.idle()
-  const events = await response.text()
-  expect(events.match(/^event: .+$/gm)).toEqual([
-    "event: metadata",
-    "event: messages",
-    "event: updates",
-    "event: custom",
-    "event: values",
-    "event: end",
-  ])
-  expect(events).toContain('"content":"hello"')
-  expect(events).toContain('"payload":"雪"')
-  expect(events).toContain("id: ")
+  const id = `/runs/${run.run_id}`
+  expect((await s.call(id)).status).toBe(200)
+  s.f.removeAgent("/chat#agent")
+  expect((await s.call(id, undefined, "DELETE")).status).toBe(404)
+  s.f.restoreAgent("/chat#agent")
+  expect((await s.call(id, undefined, "DELETE")).status).toBe(204)
+  for (const suffix of ["", "/wait", "/stream"])
+    expect((await s.call(id + suffix)).status).toBe(404)
+  expect((await s.call(id, undefined, "DELETE")).status).toBe(404)
+  expect(await (await s.call("/runs/search", {})).json()).toEqual([])
+  for (const response of [await s.call("/runs/search", lookup), await s.call("/runs", body())]) {
+    expect(response.status).toBe(409)
+    expect(await response.json()).toMatchObject({ code: "submission_target_gone" })
+  }
   expect(s.count()).toBe(1)
 })
+
+it("rechecks inherited Agent authority in ordinary retained Run searches", async () => {
+  const s = await setup()
+  const run = (await (await s.call("/runs", body())).json()) as Run
+  if (!run.thread_id) throw new Error("Missing Thread")
+  await (await s.f.store(run.thread_id)).transaction(async (tx) => {
+    const row = await tx.thread.get()
+    if (!row) throw new Error("Missing Thread")
+    await tx.thread.put({
+      ...row,
+      protectedMetadata: { ...row.protectedMetadata, inheritedAgents: ["/other#agent"] },
+    })
+  })
+  await s.execution.tick()
+  await s.execution.idle()
+  expect(await (await s.call("/runs/search", {})).json()).toHaveLength(1)
+  s.f.removeAgent("/other#agent")
+  expect(await (await s.call("/runs/search", {})).json()).toEqual([])
+  expect(await (await s.call("/runs/search", lookup)).json()).toEqual([])
+})
+
+it.each(["temporary", "kept"])(
+  "frames selected committed modes after %s Thread settlement and refuses ownership on stream retry",
+  async (kind) => {
+    const s = await setup(async ({ store, run }) => {
+      await store.transaction(async (tx) => {
+        for (const event of [
+          {
+            type: "event",
+            method: "updates",
+            params: {
+              namespace: [],
+              timestamp: 1,
+              data: { node: "step", values: { count: 1 } },
+            },
+          },
+          {
+            type: "event",
+            method: "custom",
+            params: {
+              namespace: [],
+              timestamp: 2,
+              data: { name: "news", payload: "雪" },
+            },
+          },
+          {
+            type: "event",
+            method: "tools",
+            params: {
+              namespace: [],
+              timestamp: 3,
+              data: {
+                event: "tool-finished",
+                toolCallId: "call",
+                toolName: "readFile",
+                output: "hello",
+              },
+            },
+          },
+        ] as const)
+          await tx.journal.append({
+            namespace: [],
+            ownerRunId: run.run.run_id,
+            event,
+          })
+      })
+      return { values: { count: 1 } }
+    })
+    const value = {
+      ...(kind === "temporary" ? body() : keep()),
+      stream_mode: ["messages", "updates", "custom", "values"],
+    }
+    const response = await s.call("/runs/stream", value)
+    const retry = await s.call("/runs/stream", value)
+    expect(retry.status).toBe(409)
+    expect(await retry.json()).toMatchObject({
+      metadata: { b4: { receipt: { replayed: true } } },
+    })
+    await s.execution.tick()
+    await s.execution.idle()
+    const events = await response.text()
+    expect(events.match(/^event: .+$/gm)).toEqual([
+      "event: metadata",
+      "event: messages",
+      "event: updates",
+      "event: custom",
+      "event: custom",
+      "event: values",
+      "event: end",
+    ])
+    expect(events).toContain('"content":"hello"')
+    expect(events).toContain('"payload":"雪"')
+    expect(events).toContain(
+      '"name":"tool_result","payload":{"id":"call","name":"readFile","output":"hello"}',
+    )
+    expect(events).toContain("id: ")
+    expect(s.count()).toBe(1)
+  },
+)
 
 it("rejects invalid and unsupported cancellation before exact interruption", async () => {
   const s = await setup()
@@ -234,7 +386,10 @@ it("wait settles at a permission park and input resumes exactly once", async () 
           {
             interruptId: "approval",
             namespace: [],
-            request: { kind: "tool", detail: { toolName: "example", suggestedPattern: "example" } },
+            request: {
+              kind: "tool",
+              detail: { toolName: "example", suggestedPattern: "example" },
+            },
             protectedProposal: { id: "approval" },
           },
         ]),
@@ -242,7 +397,9 @@ it("wait settles at a permission park and input resumes exactly once", async () 
     return { values: { completed: true } }
   })
   await s.execution.start()
-  const initial = (await (await s.call("/runs/wait", keep())).json()) as { run: Run }
+  const initial = (await (await s.call("/runs/wait", keep())).json()) as {
+    run: Run
+  }
   expect(initial.run.status).toBe("interrupted")
   await s.execution.idle()
   expect(await (await s.call("/runs/wait", keep())).json()).toEqual(initial)
@@ -253,7 +410,10 @@ it("wait settles at a permission park and input resumes exactly once", async () 
   }
   const result = await (await s.call("/runs/wait", resume)).json()
   expect(result).toMatchObject({
-    run: { status: "success", metadata: { b4: { previousRunId: initial.run.run_id } } },
+    run: {
+      status: "success",
+      metadata: { b4: { previousRunId: initial.run.run_id } },
+    },
   })
   expect(await (await s.call("/runs/wait", resume)).json()).toEqual(result)
   expect(s.count()).toBe(2)
@@ -269,7 +429,10 @@ it("a resumed stream owns a fresh control and drains before accepting a successo
           {
             interruptId: "approval",
             namespace: [],
-            request: { kind: "tool", detail: { toolName: "example", suggestedPattern: "example" } },
+            request: {
+              kind: "tool",
+              detail: { toolName: "example", suggestedPattern: "example" },
+            },
             protectedProposal: { id: "approval" },
           },
         ]),
@@ -284,7 +447,9 @@ it("a resumed stream owns a fresh control and drains before accepting a successo
   close.push(async () => held.resolve())
   Object.assign(s.service, { apSseHeartbeatIntervalMs: 10 })
   await s.execution.start()
-  const initial = (await (await s.call("/runs/wait", keep())).json()) as { run: Run }
+  const initial = (await (await s.call("/runs/wait", keep())).json()) as {
+    run: Run
+  }
   expect(initial.run.status).toBe("interrupted")
   await s.execution.idle()
   expect(await (await s.call("/runs/wait", keep())).json()).toEqual(initial)
@@ -360,11 +525,15 @@ it.each(["cancel", "continue"] as const)(
       const passive = await fetch(url + "/stream")
       expect(passive.status).toBe(200)
       await passive.body?.cancel()
-      expect(await (await fetch(url)).json()).toMatchObject({ status: "pending" })
+      expect(await (await fetch(url)).json()).toMatchObject({
+        status: "pending",
+      })
       await owned.body?.cancel()
       if (on_disconnect === "continue") finish.resolve()
       await expect
-        .poll(async () => ((await (await fetch(url)).json()) as Run).status, { timeout: 5000 })
+        .poll(async () => ((await (await fetch(url)).json()) as Run).status, {
+          timeout: 5000,
+        })
         .toBe(on_disconnect === "cancel" ? "interrupted" : "success")
       expect(s.count()).toBe(1)
     } finally {
@@ -407,7 +576,11 @@ it("joins midway through a message with future replacements only", async () => {
     })
   await append(
     { event: "message-start", id: "answer", role: "ai" },
-    { event: "content-block-start", index: 0, content: { type: "text", text: "A" } },
+    {
+      event: "content-block-start",
+      index: 0,
+      content: { type: "text", text: "A" },
+    },
   )
   const joined = await s.call(`/runs/${run.run_id}/stream`)
   await append({
@@ -436,4 +609,109 @@ it("uses safe SSE error framing if observation authority is withdrawn", async ()
   expect(text.match(/^event: .+$/gm)).toEqual(["event: metadata", "event: error"])
   expect(text).toContain('"code":"not_found"')
   expect((await s.f.snapshot(threadId)).inbox.every((item) => item.kind !== "control")).toBe(true)
+})
+
+it("does not restore a dangling pointer after an earlier checkpoint-free Run is deleted", async () => {
+  const s = await setup()
+  const first = (await (await s.call("/runs", keep())).json()) as Run
+  await s.execution.tick()
+  await s.execution.idle()
+  const next = (await (await s.call("/runs", { thread_id: threadId })).json()) as Run
+  await s.execution.tick()
+  await s.execution.idle()
+  expect((await s.call(`/runs/${first.run_id}`, undefined, "DELETE")).status).toBe(204)
+  expect(
+    (await s.call(`/runs/${next.run_id}/cancel?action=rollback&wait=true`, undefined, "POST"))
+      .status,
+  ).toBe(204)
+  expect((await s.f.snapshot(threadId)).thread?.currentRunId).toBeNull()
+  expect((await s.call("/runs", { thread_id: threadId })).status).toBe(200)
+})
+
+it.each(["delete", "rollback"])(
+  "reauthorizes immutable journal contributors after %s",
+  async (operation) => {
+    const s = await setup(async ({ store, run }) => {
+      await store.transaction(async (tx) => {
+        await tx.journal.append({
+          namespace: [],
+          ownerRunId: run.run.run_id,
+          event: {
+            type: "event",
+            method: "custom",
+            params: {
+              namespace: [],
+              timestamp: Date.now(),
+              data: { name: "progress", payload: { message: "private" } },
+            },
+          },
+        })
+      })
+      return {}
+    })
+    const threads = createProtocolThreadService(s.f.authority)
+    await threads.create(s.f.request(), { thread_id: threadId })
+    const run = (await (await s.call("/runs", keep())).json()) as Run
+    await s.execution.tick()
+    await s.execution.idle()
+    const subscribe = () =>
+      openSubscription(
+        s.f.authority,
+        s.f.request(),
+        threadId,
+        { since: 0, channels: ["custom:progress"] },
+        new AbortController().signal,
+      )
+    const joined = await subscribe()
+    const response =
+      operation === "delete"
+        ? await s.call(`/runs/${run.run_id}`, undefined, "DELETE")
+        : await s.call(`/runs/${run.run_id}/cancel?action=rollback&wait=true`, undefined, "POST")
+    expect(response.status).toBe(204)
+    expect((await s.f.snapshot(threadId)).runs).toHaveLength(0)
+    expect((await (await subscribe()).next())?.method).toBe("custom")
+    s.f.removeOriginalAgent()
+    await expect(joined.next()).rejects.toMatchObject({ code: "not_found" })
+    await expect(subscribe()).rejects.toMatchObject({ code: "not_found" })
+    await expect(threads.get(s.f.request(), threadId)).rejects.toMatchObject({
+      code: "not_found",
+    })
+  },
+)
+
+it("keeps deleted predecessors private after automatic Thread cleanup", async () => {
+  const checkpoint = crypto.randomUUID()
+  const s = await setup(async ({ store, run }) => {
+    await store.transaction(async (tx) => {
+      if ((await tx.checkpoints.list()).length) return
+      await tx.checkpoints.put({
+        ownerRunId: run.run.run_id,
+        namespace: [],
+        lineage: [],
+        masked: false,
+        state: { checkpoint: { checkpoint_id: checkpoint }, values: {} },
+        parentCheckpointId: null,
+        payload: null,
+      })
+    })
+    return {}
+  })
+  const original = (await (await s.call("/runs", keep())).json()) as Run
+  await s.execution.tick()
+  await s.execution.idle()
+  const id = `/runs/${original.run_id}`
+  expect((await s.call(id, undefined, "DELETE")).status).toBe(204)
+  expect((await s.f.snapshot(threadId)).runs[0]?.deleted).toBe(true)
+  const second = (await (
+    await s.call("/runs", { thread_id: threadId, on_completion: "delete" })
+  ).json()) as Run
+  await s.execution.tick()
+  await s.execution.idle()
+  expect((await s.call(`/runs/${second.run_id}`)).status).toBe(200)
+  expect((await s.call(id)).status).toBe(404)
+  expect((await s.call(id + "/cancel", undefined, "POST")).status).toBe(404)
+  expect(await (await s.call("/runs/search", {})).json()).toMatchObject([{ run_id: second.run_id }])
+  expect(await (await s.call("/runs/search", lookup)).json()).toMatchObject({
+    code: "submission_target_gone",
+  })
 })

@@ -1268,11 +1268,22 @@ describe("docs links and in-page anchors", () => {
       "client-disconnect",
     ]
     const devServer = renderedPageIds("dev-server.mdx", "/docs/dev-server")
-    const agentProtocol = pages.get("dev-server/agent-protocol.mdx")
+    const agentProtocol = renderedPageIds(
+      "dev-server/agent-protocol.mdx",
+      "/docs/dev-server/agent-protocol",
+    )
     for (const anchor of agentProtocolAnchors) {
       expect(devServer).toContain(anchor)
-      expect(agentProtocol?.ids).toContain(anchor)
+      expect(agentProtocol).toContain(anchor)
     }
+    const currentProtocol = pages.get("dev-server/agent-protocol.mdx")
+    for (const id of [
+      "resource-reference",
+      "send-a-message",
+      "reconnect-and-reconcile",
+      "approve-a-tool",
+    ])
+      expect(currentProtocol?.ids).toContain(id)
 
     const agentHarness = renderedPageIds("testing-agents.mdx", "/docs/testing-agents")
     const fixtureGuide = pages.get("testing-agents/fixtures.mdx")

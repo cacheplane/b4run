@@ -29,7 +29,7 @@ export async function readNativeSnapshot(
   } catch {
     throw new ProtocolError("invalid_request")
   }
-  if (url.pathname !== "/threads/" + alias) throw new ProtocolError("not_found")
+  if (url.pathname !== `/threads/${alias}`) throw new ProtocolError("not_found")
   requireNoQuery(url)
   await requireEmptyBody(request)
   const stores = options.nativeStores?.(request)
@@ -49,12 +49,20 @@ export async function readNativeSnapshot(
   // owner stamps attached by the saver to these exact root and child records.
   const contributors = new Set([route])
   if (typeof thread.metadata.route === "string") contributors.add(thread.metadata.route)
-  const { state, truncated } = await loadThreadStateForTurns(saver, id, thread.status, (tuple) => {
-    request.signal.throwIfAborted()
-    const owners = checkpointRoutes(tuple)
-    if (!owners) throw new ProtocolError("not_found")
-    for (const owner of owners) contributors.add(owner)
-  })
+  let headId: string | undefined
+  const { state, truncated } = await loadThreadStateForTurns(
+    saver,
+    id,
+    thread.status,
+    (tuple, isHead) => {
+      if (isHead) headId = tuple.checkpoint.id
+      request.signal.throwIfAborted()
+      const owners = checkpointRoutes(tuple)
+      if (!owners) throw new ProtocolError("not_found")
+      for (const owner of owners) contributors.add(owner)
+    },
+  )
+  if (headId !== state.root.at(-1)?.id) throw new ProtocolError("thread_busy")
   for (const owner of contributors) await authorizeProtocolAgent({ ...options, request }, owner)
   const { events, warnings } = eventsFromState(state)
   const current = await threads?.getThread(id)

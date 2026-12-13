@@ -296,7 +296,23 @@ export interface RuntimeTemporaryCleanupPlan {
 export interface RuntimeTemporaryStorage {
   candidates(): Promise<readonly Omit<RuntimeTemporaryCleanupPlan, "provider">[]>
   finalize(plan: RuntimeTemporaryCleanupPlan): Promise<boolean>
+  /** Bounded replay of an independent Run after temporary Thread cleanup.
+   * Returns undefined if the exact Run no longer exists. */
+  readJournal?(target: {
+    readonly threadId: string
+    readonly generation: string
+    readonly runId: string
+    readonly afterSeq: number
+    readonly limit: number
+  }): Promise<readonly RuntimeJournalRecord[] | undefined>
   readRun(runId: string): Promise<RuntimeRetainedRun | undefined>
+  /** Atomically remove one immutable retained Run/result without retiring
+   * its original subject, contributor authority or spent submission token. */
+  deleteRun?(target: {
+    readonly threadId: string
+    readonly generation: string
+    readonly runId: string
+  }): Promise<boolean>
   listRuns(): Promise<readonly RuntimeRetainedRun[]>
   /** One immutable committed cut, only after current original-subject authority. */
   readOperation(query: {
@@ -416,8 +432,24 @@ export interface RuntimeNamespaceRecord extends RuntimeNamespaceBinding {
   readonly aliasId: string
   readonly runId: string
 }
+/** A durable teardown obligation for an already revoked generation.
+ * CAS compares the exact serialized maintenance record, including its lease. */
+export interface RuntimeTeardown {
+  due(now: number): Promise<readonly { generation: string; jobId: string; token: string }[]>
+  replace(
+    generation: string,
+    jobId: string,
+    token: string,
+    next: RuntimeMaintenanceRecord,
+  ): Promise<boolean>
+}
+
 export interface RuntimeStorageRegistrationOptions {
+  readonly teardown?: RuntimeTeardown
   readonly supportsCopy?: true
+  /** Installation-bound, non-exportable HMAC-SHA256 key for authenticated
+   * history paging. A backend without this hook cannot issue frozen cursors. */
+  historySigningKey?(): Promise<CryptoKey>
   readonly installationId: string
   close(): void | Promise<void>
   readThread(threadId: string): Promise<RuntimeThreadRecord | undefined>
@@ -622,7 +654,7 @@ export interface RuntimeTransaction {
   copy(plan: RuntimeCopyPlan): Promise<void>
   /** Logical generation revocation, resource cascade and durable teardown intent
    * commit together. Retain private spent-token facts; independent copies survive. */
-  deleteThread(maintenanceJobId: string): Promise<void>
+  deleteThread(maintenanceJobId: string, providerCleanup?: boolean): Promise<void>
   /** Remove only explicitly Run-owned writes, restore the recorded head, retire
    * authority and invalidate projection/history. Reject descendant conflicts;
    * never infer ownership from timestamps or undo another transaction domain. */

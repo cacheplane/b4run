@@ -6,6 +6,7 @@ import type {
   RuntimeThreadRecord,
   RuntimeTransaction,
 } from "@b4run/sdk/agent-protocol"
+import { retainJournalAuthority } from "../../runtime/journal-authority.js"
 import {
   exactRunPermissionAgents,
   knownRunPermissionAgents,
@@ -36,7 +37,10 @@ export function publicRun(row: RuntimeRunRecord): Run {
 
 interface RunAccess {
   readonly row: RuntimeRunRecord
-  readonly live?: { readonly tx: RuntimeTransaction; readonly thread: RuntimeThreadRecord }
+  readonly live?: {
+    readonly tx: RuntimeTransaction
+    readonly thread: RuntimeThreadRecord
+  }
 }
 
 /** Discovery contains authority facts only. Recheck those facts on the actual
@@ -90,6 +94,7 @@ export async function withRun<T>(
       const retained = await backend.temporary?.readRun(runId)
       if (
         !retained ||
+        retained.record.deleted ||
         retained.scope.threadId !== threadId ||
         retained.scope.generation !== generation ||
         retained.record.metadata.generation !== generation ||
@@ -149,12 +154,25 @@ export async function withRun<T>(
 
 export async function deleteRun(service: ProtocolRunService, request: Request, runId: string) {
   await withRun(service, request, runId, "run.delete", async ({ row, live }) => {
-    if (!live) throw new ProtocolError("not_supported")
-    const { thread, tx } = live
     if (
       row.metadata.phase !== "settled" ||
       row.metadata.continuation === "waiting" ||
-      !row.unwoundAt ||
+      !row.unwoundAt
+    )
+      throw new ProtocolError("thread_busy")
+    if (!live) {
+      const temporary = runtimeStorageRegistration(service.storage).temporary
+      if (!temporary?.deleteRun) throw new ProtocolError("not_supported")
+      const threadId = row.run.thread_id
+      if (
+        !threadId ||
+        !(await temporary.deleteRun({ threadId, generation: row.metadata.generation, runId }))
+      )
+        throw new ProtocolError("not_found")
+      return
+    }
+    const { thread, tx } = live
+    if (
       (await tx.executionOwner()) ||
       (await tx.maintenance.list()).some((job) => job.status !== "complete") ||
       (await tx.inbox.list()).some((entry) => entry.runId === runId && entry.status === "accepted")
@@ -165,6 +183,7 @@ export async function deleteRun(service: ProtocolRunService, request: Request, r
       throw new ProtocolError("thread_busy")
     await tx.thread.put({
       ...thread,
+      protectedMetadata: await retainJournalAuthority(tx, thread, row),
       currentRunId: current && !thread.headCheckpointId ? null : thread.currentRunId,
       revision: thread.revision + 1,
     })

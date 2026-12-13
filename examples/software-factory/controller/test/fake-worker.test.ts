@@ -102,9 +102,7 @@ describe("fake worker", () => {
       },
     })
     expect(badResume.status).toBe(409)
-    expect(
-      ((await badResume.json()) as { error: { details: { code: string } } }).error.details.code,
-    ).toBe("interrupt_mismatch")
+    expect(await badResume.json()).toMatchObject({ code: "stale_generation" })
   })
 
   it("cancels a hanging run in band", async () => {

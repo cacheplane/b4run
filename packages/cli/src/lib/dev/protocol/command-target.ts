@@ -16,7 +16,7 @@ import { parseProtocolRequest } from "./validate.js"
  * head. This private hint never authorizes a read, acceptance or replay. The
  * owning mutation service rechecks authority and fingerprints under its lock. */
 export async function commandTarget(
-  service: Pick<ProtocolServices, "storage" | "deploymentId">,
+  service: Pick<ProtocolServices, "storage" | "deploymentId" | "admission">,
   request: Request,
   threadId: string,
   metadata: RequestMetadataV1 | undefined,
@@ -32,8 +32,26 @@ export async function commandTarget(
     ...(targetRunId ? { targetRunId } : {}),
     method,
   })
-  if (candidates.length > 1) throw new ProtocolError("submission_ambiguous")
-  const original = candidates[0]?.operationAuthority
+  let selected = candidates[0]
+  if (candidates.length > 1) {
+    // Never disclose ambiguity through private storage hints. The shared
+    // receipt query filters inaccessible operations before checking uniqueness.
+    const [visible] = await service.admission.searchRuns(request, {
+      metadata: {
+        "b4.submissionId": metadata.submissionId,
+        "b4.submissionKind": "b4",
+        "b4.operationThreadId": threadId,
+        ...(targetRunId ? { "b4.targetRunId": targetRunId } : {}),
+      },
+      limit: 1,
+      offset: 0,
+    })
+    if (!visible) throw new ProtocolError("not_found", { resource: "thread" })
+    const matches = candidates.filter((c) => c.operationAuthority?.runId === visible.run_id)
+    if (matches.length !== 1) throw new ProtocolError("submission_ambiguous")
+    selected = matches[0]
+  }
+  const original = selected?.operationAuthority
   if (!original) return
   return canonicalProtocolId(method === "run.create" ? original.runId : original.targetRunId)
 }

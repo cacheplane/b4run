@@ -33,22 +33,31 @@ export function subscriptionResponse(options: {
   heartbeatMs: number
   stallMs: number
 }): Response {
-  const { subscription, controller, bytes } = options
+  const {
+    subscription: { baseline, next },
+    controller,
+    bytes,
+    stallMs,
+    heartbeatMs,
+  } = options
   const { signal } = controller
-  let first = subscription.baseline && encode(subscription.baseline, bytes)
+  // Flush response headers on idle joins, even with no values subscription.
+  let first = baseline
+    ? encode(baseline, bytes)
+    : bytes >= 8
+      ? new TextEncoder().encode(": ping\n\n")
+      : undefined
   let cancelled = false
   let timer: ReturnType<typeof setTimeout> | undefined
   function armDeadline() {
-    timer = setTimeout(
-      () => controller.abort(new ProtocolError("capacity_exceeded")),
-      options.stallMs,
-    )
+    timer = setTimeout(() => controller.abort(new ProtocolError("capacity_exceeded")), stallMs)
   }
   const stream = new ReadableStream<Uint8Array>(
     {
       start(output) {
         const stop = () => {
           clearTimeout(timer)
+          first = undefined
           if (cancelled) return
           if (signal.reason instanceof ProtocolError) {
             try {
@@ -68,9 +77,9 @@ export function subscriptionResponse(options: {
         try {
           let frame = first
           first = undefined
-          const heartbeat = Date.now() + options.heartbeatMs
+          const heartbeat = Date.now() + heartbeatMs
           while (!frame && !signal.aborted) {
-            const event = await subscription.next()
+            const event = await next()
             if (signal.aborted) return
             if (event) frame = encode(event, bytes)
             else if (Date.now() >= heartbeat) frame = new TextEncoder().encode(": ping\n\n")

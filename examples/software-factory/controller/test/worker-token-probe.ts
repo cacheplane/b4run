@@ -85,13 +85,18 @@ export async function expectOnlyTheTokenAdmitted(
   expect(still.status).toBe(200)
 }
 
-
 /** Execution workspaces are keyed by the immutable generation. A recreated
  * public Thread must never acquire another generation's association. */
-export async function workspaceKey(url:string,threadId:string) {
- const result=await fetch(`${url}/threads/${encodeURIComponent(threadId)}`,{headers:WORKER_AUTHORIZATION})
- expect(result.status).toBe(200)
- const {metadata:{b4:{generation}}}=await result.json() as {metadata:{b4:{generation:string}}}
- expect(generation).toMatch(/^[0-9a-f-]{36}$/)
- return `protocol-${generation}`
+export async function workspaceKey(url: string, threadId: string) {
+  const result = await fetch(`${url}/threads/${encodeURIComponent(threadId)}`, {
+    headers: WORKER_AUTHORIZATION,
+  })
+  expect(result.status).toBe(200)
+  const {
+    metadata: {
+      b4: { generation },
+    },
+  } = (await result.json()) as { metadata: { b4: { generation: string } } }
+  expect(generation).toMatch(/^[0-9a-f-]{36}$/)
+  return `protocol-${generation}`
 }

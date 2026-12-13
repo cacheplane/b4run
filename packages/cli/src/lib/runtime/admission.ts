@@ -1207,7 +1207,7 @@ export function createAdmissionService(options: AdmissionServiceOptions): Admiss
           const row = retained.record,
             id = retained.scope.threadId
           if (query.thread_id && query.thread_id !== id) continue
-          if (!row.run.agent_id || !backend.findRun) continue
+          if (row.deleted || !row.run.agent_id || !backend.findRun) continue
           const candidate = await backend.findRun(row.run.run_id)
           if (
             candidate?.location !== "retained" ||
@@ -1236,6 +1236,12 @@ export function createAdmissionService(options: AdmissionServiceOptions): Admiss
               })
             ).ok
           try {
+            await authorizeInheritedAgents(candidate.subject, (id) =>
+              options.authorizeAgent(request, id),
+            )
+            await authorizeInheritedAgents(retained.subject, (id) =>
+              options.authorizeAgent(request, id),
+            )
             await options.authorizeAgent(request, row.run.agent_id)
             let agents: readonly string[]
             try {

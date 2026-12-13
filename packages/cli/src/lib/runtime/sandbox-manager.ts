@@ -190,8 +190,11 @@ export class SandboxManager {
   threadPermissions(threadId: string) {
     return this.#managed?.threadPermissions(threadId)
   }
-  async reconcileDeletions(cleanup: (threadId: string) => Promise<void>): Promise<void> {
-    await this.#managed?.reconcileDeletions(cleanup)
+  async reconcileDeletions(
+    cleanup: (threadId: string) => Promise<void>,
+    include: (id: string) => boolean = () => true,
+  ): Promise<void> {
+    await this.#managed?.reconcileDeletions(cleanup, include)
   }
   completeDelete(threadId: string): void {
     this.#managed?.completeDelete(threadId)

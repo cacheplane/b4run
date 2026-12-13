@@ -92,9 +92,19 @@ export async function invokeProtocolRoute(
     ...(options.memoryStore ? { memoryStore: options.memoryStore } : {}),
     ...(options.sandboxManager ? { sandboxManager: options.sandboxManager } : {}),
   }
+  const invocationConfig = {
+    ...(run.config?.tags ? { tags: run.config.tags } : {}),
+    ...(run.config?.recursion_limit !== undefined
+      ? { recursionLimit: run.config.recursion_limit }
+      : {}),
+  }
   let output: unknown
   if (route.mode !== "agent") {
-    for await (const chunk of streamResolvedRoute({ ...prepared, input: run.input }))
+    for await (const chunk of streamResolvedRoute({
+      ...prepared,
+      invocationConfig,
+      input: run.input,
+    }))
       if (chunk.type === "done" && "output" in chunk) output = chunk.output
       else if (chunk.type === "error") throw new Error("Protocol route failed")
     return normalizeProtocolOutput(output)
@@ -105,8 +115,7 @@ export async function invokeProtocolRoute(
     : undefined
   const minter = permissions.createNativeParkMinter(store, checkpointer, runId)
   const config = {
-    ...(run.config?.tags ? { tags: run.config.tags } : {}),
-    ...(run.config?.recursion_limit ? { recursionLimit: run.config.recursion_limit } : {}),
+    ...invocationConfig,
     configurable: {
       ...run.config?.configurable,
       thread_id: threadId,
@@ -142,6 +151,16 @@ export async function invokeProtocolRoute(
     })
   let interrupted = false,
     text = ""
+  let messageId: string | undefined
+  const finishMessage = async () => {
+    if (text)
+      await publish(
+        { event: "content-block-finish", index: 0, content: { type: "text", text } },
+        { event: "message-finish" },
+      )
+    text = ""
+    messageId = undefined
+  }
   for await (const value of agentBackendAdapter.stream(
     entry,
     continuation?.input ?? (fork ? { messages: [] } : run.input),
@@ -149,6 +168,8 @@ export async function invokeProtocolRoute(
   )) {
     const chunk = value as { type: string; data: unknown; messageId?: string }
     if (chunk.type === "token" && typeof chunk.data === "string" && chunk.data) {
+      if (text && chunk.messageId !== messageId) await finishMessage()
+      messageId = chunk.messageId
       if (!text)
         await publish(
           { event: "message-start", id: chunk.messageId ?? crypto.randomUUID(), role: "ai" },
@@ -160,7 +181,8 @@ export async function invokeProtocolRoute(
         index: 0,
         delta: { type: "text-delta", text: chunk.data },
       })
-    } else if (chunk.type === "done") output = chunk.data
+    } else if (chunk.type === "message_end") await finishMessage()
+    else if (chunk.type === "done") output = chunk.data
     else if (chunk.type === "interrupt") interrupted = true
     else if (chunk.type === "usage") {
       await store.transaction(async (tx) => {
@@ -179,6 +201,7 @@ export async function invokeProtocolRoute(
         })
       })
     } else if (chunk.type === "tool_call" || chunk.type === "tool_result") {
+      await finishMessage()
       const tool = chunk.data as { id?: string; name: string; input?: unknown; output?: unknown }
       const toolCallId = tool.id ?? tool.name
       const data =
@@ -208,14 +231,17 @@ export async function invokeProtocolRoute(
       })
     }
   }
-  if (text)
-    await publish(
-      { event: "content-block-finish", index: 0, content: { type: "text", text } },
-      { event: "message-finish" },
-    )
+  await finishMessage()
   if (interrupted) {
     const state = await (entry as NativeGraph).getState(config)
     const proposals: PermissionProposal[] = []
+    const permissionsStore =
+      typeof options.permissionsStore === "function"
+        ? await options.permissionsStore()
+        : options.permissionsStore
+    const scoped = options.sandboxManager?.threadPermissions(prepared.sandboxThreadId)
+    const ttlMs = options.approvalGrants?.mode === "off" ? undefined : options.approvalGrants?.ttlMs
+    const expiresAt = ttlMs === undefined ? undefined : new Date(Date.now() + ttlMs).toISOString()
     for (const task of state.tasks)
       for (const interrupt of task.interrupts) {
         const { interruptId, grant: _grant, ...request } = interrupt.value
@@ -230,6 +256,10 @@ export async function invokeProtocolRoute(
           namespace: [],
           interruptId,
           request,
+          ...(expiresAt ? { expiresAt } : {}),
+          allowAlways: Boolean(
+            scoped ? scoped.grants.rememberedRules : permissionsStore?.rememberedRules,
+          ),
           protectedProposal: runtimeNativeProtectedProposal(checkpointer, nativeBinding),
           nativeBinding,
         })

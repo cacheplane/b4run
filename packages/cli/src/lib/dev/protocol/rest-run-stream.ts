@@ -5,6 +5,7 @@ import type {
   RunWaitResponse,
 } from "@b4run/sdk/agent-protocol"
 import type { AdmissionResult } from "../../runtime/admission.js"
+import { runtimeStorageRegistration } from "../../runtime/storage-host.js"
 import { ProtocolError, protocolRestError } from "./errors.js"
 import { fromAspMessageRole, toPublicMessage } from "./messages.js"
 import type { ProtocolRunService } from "./routes-runs.js"
@@ -180,10 +181,29 @@ export async function restRunStream(
   void owner?.closed.catch(() => {})
   const read = (after?: number) =>
     withRun(service, request, runId, "run.stream", async ({ row, live }) => {
-      if (!live) return { row, events: [], through: 0 }
+      if (!live) {
+        if (after === undefined) return { row, events: [], through: 0, more: false }
+        const temporary = runtimeStorageRegistration(service.storage).temporary
+        if (!temporary?.readJournal || !row.run.thread_id)
+          throw new ProtocolError("resync_required")
+        const events = await temporary.readJournal({
+          threadId: row.run.thread_id,
+          generation: row.metadata.generation,
+          runId,
+          afterSeq: after,
+          limit: pageSize,
+        })
+        if (!events) throw new ProtocolError("not_found")
+        return {
+          row,
+          events,
+          through: events.at(-1)?.seq ?? after,
+          more: events.length === pageSize,
+        }
+      }
       const through = (await live.tx.snapshot()).throughSeq
       const events = after === undefined ? [] : await live.tx.journal.read(after, pageSize)
-      return { row, events, through }
+      return { row, events, through, more: false }
     })
   let first: Awaited<ReturnType<typeof read>>
   try {
@@ -221,7 +241,7 @@ export async function restRunStream(
         yield bytes
         lastSent = Date.now()
       }
-      if (after >= cut.through) {
+      if (!cut.more && after >= cut.through) {
         if (cut.row.metadata.phase === "settled") {
           const end = result(cut.row)
           // Non-streaming adapters may only commit their final state. A

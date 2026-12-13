@@ -428,7 +428,7 @@ it("forgets a deleted thread's staged workspace first: a thread reusing the id g
   expect(f.resolved).toEqual([{ threadId, digest: undefined }])
 })
 
-it("fails closed when the delete fails after forgetting: the surviving thread has no staged workspace", async () => {
+it("keeps the staged workspace when logical deletion fails", async () => {
   const f = await fixture()
   const bundle = source("x")
   await f.upload(bundle)
@@ -439,7 +439,7 @@ it("fails closed when the delete fails after forgetting: the surviving thread ha
   expect((await f.call("DELETE", `/threads/${threadId}`)).status).toBe(500)
   expect(await f.store.getThread(threadId)).toBeDefined()
   await f.read(threadId)
-  expect(f.resolved).toEqual([{ threadId, digest: undefined }])
+  expect(f.resolved).toEqual([{ threadId, digest: bundle.digest }])
 })
 
 it("sweeps at boot the staged workspace of a thread whose row is gone", async () => {

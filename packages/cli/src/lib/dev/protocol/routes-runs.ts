@@ -11,6 +11,7 @@ import { parseProtocolRequest } from "./validate.js"
 
 export type ProtocolRunService = Pick<
   ProtocolServices,
+  | "wakeExecution"
   | "admission"
   | "execution"
   | "permissions"
@@ -51,15 +52,16 @@ async function admit(
   const original = await commandTarget(service, request, threadId, envelope, "input.respond")
   const target = original ?? (current?.pausedGeneration ? current.currentRunId : undefined)
   if (!target) return create()
-  const run = parseProtocolRequest("run", body)
-  if (run.webhook !== undefined) throw new ProtocolError("not_supported")
-  if (run.messages !== undefined || !Object.hasOwn(body, "input")) invalid()
-  if (run.config !== undefined) throw new ProtocolError("approval_changed")
+  // Check the exact parked Run before returning any pause-specific validation failure.
   const pending = await withRun(service, request, target, "input.respond", async ({ live }) => {
     if (!live) throw new ProtocolError("receipt_expired")
     if (live.tx.scope.threadId !== threadId) throw new ProtocolError("not_found")
     return (await live.tx.pending.list()).filter((entry) => entry.ownerRunId === target)
   })
+  const run = parseProtocolRequest("run", body)
+  if (run.webhook !== undefined) throw new ProtocolError("not_supported")
+  if (run.messages !== undefined || !Object.hasOwn(body, "input")) invalid()
+  if (run.config !== undefined) throw new ProtocolError("approval_changed")
   return service.permissions.respondRest(
     request,
     threadId,
@@ -122,7 +124,10 @@ export async function handleRunRoutes(
         )
       return restRunStream(service, request, runId, accepted)
     }
-    if (path === "/runs/wait") return Response.json(await waitForRun(service, request, runId))
+    if (path === "/runs/wait") {
+      if (!accepted.responseMeta.b4.receipt.replayed) service.wakeExecution?.()
+      return Response.json(await waitForRun(service, request, runId))
+    }
     return Response.json(
       await withRun(service, request, runId, "run.get", ({ row }) => publicRun(row)),
     )

@@ -181,12 +181,15 @@ it("resumes interrupted physical deletion and metadata cleanup at startup", asyn
   const deletion = await first.fetch(
     new Request("http://localhost/threads/" + protocolId("one"), { method: "DELETE" }),
   )
-  expect(deletion.status).toBe(500)
+  expect(deletion.status).toBe(204)
+  expect(
+    (await first.fetch(new Request("http://localhost/threads/" + protocolId("one")))).status,
+  ).toBe(404)
   await first.close()
   expect(records.size).toBe(1)
   workspaces.destroy = destroy
   const restarted = await boot()
-  expect(records.size).toBe(0)
+  await expect.poll(() => records.size, { timeout: 4000 }).toBe(0)
   expect(
     (await restarted.fetch(new Request("http://localhost/threads/" + protocolId("one")))).status,
   ).toBe(404)

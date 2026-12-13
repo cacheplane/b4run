@@ -7,6 +7,7 @@ import type {
   RuntimeStorageFactory,
   RuntimeThreadRecord,
 } from "@b4run/sdk/agent-protocol"
+import { deriveHistorySigningKey } from "@b4run/sdk/internal/runtime-schema"
 import { bindRuntimeStore, createRuntimeBinding } from "./binding.js"
 import { installationContext, openRuntimeInstallation } from "./index.js"
 import { assertRuntimeQueueEntry, makeRuntimeStore, runtimeBindingTurn } from "./transaction.js"
@@ -108,6 +109,41 @@ export function sqliteRuntimeStorage(
     try {
       return register({
         supportsCopy: true,
+        teardown: {
+          due: async (now) =>
+            read((db) =>
+              db
+                .prepare(
+                  "SELECT generation,id,payload FROM maintenance JOIN scopes USING(thread_id,generation) WHERE deleted=1 AND status='pending' AND json_extract(payload,'$.kind')='provider_teardown' AND json_extract(payload,'$.payload.nextAttempt')<=? ORDER BY json_extract(payload,'$.payload.nextAttempt'),id LIMIT 32",
+                )
+                .all(now)
+                .map((row) => ({
+                  generation: String(row.generation),
+                  jobId: String(row.id),
+                  token: String(row.payload),
+                })),
+            ),
+          replace: (generation, jobId, token, next) =>
+            runtimeBindingTurn(
+              installation,
+              "teardown:" + generation,
+              () =>
+                installationContext(installation)
+                  .db.prepare(
+                    "UPDATE maintenance SET status=?, payload=? WHERE generation=? AND id=? AND status='pending' AND payload=? AND json_extract(payload,'$.kind')='provider_teardown'",
+                  )
+                  .run(next.status, JSON.stringify(next), generation, jobId, token).changes === 1,
+            ),
+        },
+        historySigningKey: () =>
+          read((db) => {
+            const row = db
+              .prepare(
+                "SELECT key_hex FROM runtime_recovery_keys WHERE singleton=1 AND key_version=1",
+              )
+              .get()
+            return deriveHistorySigningKey(installation.installationId, row?.key_hex)
+          }),
         installationId: installation.installationId,
         close: () => installation.close(),
         rollback: {
@@ -212,6 +248,29 @@ export function sqliteRuntimeStorage(
               throw error
             }
           },
+          async readJournal({ threadId, generation, runId, afterSeq, limit }) {
+            return read((db) => {
+              if (
+                !Number.isSafeInteger(afterSeq) ||
+                afterSeq < 0 ||
+                !Number.isSafeInteger(limit) ||
+                limit < 1
+              )
+                throw new RangeError("Invalid journal range")
+              const rows = db
+                .prepare(
+                  `SELECT j.payload FROM retained_runs r LEFT JOIN journal j
+                   ON j.thread_id=r.thread_id AND j.generation=r.generation AND j.owner_run_id=r.id AND j.seq>?
+                   WHERE r.id=? AND r.thread_id=? AND r.generation=? ORDER BY j.seq LIMIT ?`,
+                )
+                .all(afterSeq, runId, threadId, generation, limit)
+              return rows.length
+                ? rows.flatMap((row) =>
+                    row.payload === null ? [] : [JSON.parse(String(row.payload))],
+                  )
+                : undefined
+            })
+          },
           async readRun(id) {
             return read((db) => {
               const row = db
@@ -222,6 +281,28 @@ export function sqliteRuntimeStorage(
               return row ? retainedRun(row) : undefined
             })
           },
+          deleteRun: ({ threadId, generation, runId }) =>
+            runtimeBindingTurn(installation, `retained:${generation}`, () => {
+              const db = installationContext(installation).db
+              db.exec("BEGIN IMMEDIATE")
+              try {
+                const deleted =
+                  db
+                    .prepare(
+                      "DELETE FROM retained_runs WHERE id=? AND thread_id=? AND generation=?",
+                    )
+                    .run(runId, threadId, generation).changes === 1
+                if (deleted)
+                  db.prepare(
+                    "DELETE FROM journal WHERE owner_run_id=? AND thread_id=? AND generation=?",
+                  ).run(runId, threadId, generation)
+                db.exec("COMMIT")
+                return deleted
+              } catch (error) {
+                db.exec("ROLLBACK")
+                throw error
+              }
+            }),
           async listRuns() {
             return read((db) =>
               db

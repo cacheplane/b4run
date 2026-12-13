@@ -76,6 +76,15 @@ async function acceptStop(
   const existing = (await tx.inbox.list()).find(
     (entry) => entry.kind === "control" && entry.runId === runId,
   )
+  // An earlier active Stop can lose to a durable permission park. An exact
+  // Stop submitted after the park must close that continuation, even when
+  // the original control already has an acknowledgement.
+  const retiring =
+    thread.currentRunId === runId &&
+    (reason === "user_stop" || reason === "client_disconnect") &&
+    run.metadata.continuation === "waiting" &&
+    thread.pausedGeneration !== null
+  if (retiring) await retirePermissionPause(tx, runId, timestamp)
   if (existing) return existing.entryId
   const entryId = crypto.randomUUID()
   let status: RuntimeInboxRecord["status"] = "accepted"
@@ -97,14 +106,7 @@ async function acceptStop(
     const retired = await tx.runs.get(runId)
     if (retired) await tx.runs.put({ ...retired, unwoundAt: timestamp })
     status = "applied"
-  } else if (
-    (reason === "user_stop" || reason === "client_disconnect") &&
-    run.metadata.continuation === "waiting" &&
-    thread.pausedGeneration
-  ) {
-    await retirePermissionPause(tx, runId, timestamp)
-    if (run.unwoundAt || !run.metadata.startedAt) status = "applied"
-  }
+  } else if (retiring && (run.unwoundAt || !run.metadata.startedAt)) status = "applied"
   await tx.inbox.put({
     entryId,
     kind: "control",
@@ -869,6 +871,7 @@ export function createExecutionHost(options: ExecutionHostOptions): ExecutionHos
         const retained = await registration.temporary?.readRun(runId)
         if (
           !retained ||
+          retained.record.deleted ||
           retained.scope.threadId !== threadId ||
           retained.scope.generation !== candidate.scope.generation ||
           retained.subject?.thread?.thread_id !== threadId ||

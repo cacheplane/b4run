@@ -239,14 +239,16 @@ export async function projectThread(
   const selection = { revision: rev, head: head ?? "", throughSeq, offset: 0 }
   const chain = head ? ancestry(cut, head) : []
   const first = chain[0]
-  if (first && !options.historyKey) return result
   const recoveredMessages: B4Message[] = []
   const allActivity = [
     ...chain
       .slice()
       .reverse()
       .flatMap((cp) => cp.projection?.activity ?? []),
-    ...(await activities(tx, throughSeq, recoveredMessages)),
+    ...(await activities(tx, throughSeq, chain, cut.checkpoints, {
+      runId: row.currentRunId,
+      recoveredMessages,
+    })),
   ]
   let remaining = 1048576 - 2
   let count = 0
@@ -351,7 +353,7 @@ export async function projectThreadHistory(
   }
   const chain = ancestry(cut, selected.head)
   const identity = anchor(cut, selected, chain)
-  const activity = await activities(tx, selected.throughSeq)
+  const activity = await activities(tx, selected.throughSeq, chain, cut.checkpoints)
   const owners = new Set<string>()
   const states = chain.flatMap((cp) => {
     const attach = cp.ownerRunId && !owners.has(cp.ownerRunId)

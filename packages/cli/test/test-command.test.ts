@@ -1014,8 +1014,8 @@ export const workflow = async (_input: unknown, context: RuntimeContext) => {
     })
     const server = await startFakeAgentServer(async () => ({
       body: {
-        source: "server",
-        tenant: "server-tenant",
+        run: { status: "success" },
+        values: { source: "server", tenant: "server-tenant" },
       },
       statusCode: 200,
     }))
@@ -1459,7 +1459,7 @@ async function startFakeAgentServer(
   }>,
 ): Promise<{ readonly close: () => Promise<void>; readonly url: string }> {
   const server = createServer(async (request: IncomingMessage, response: ServerResponse) => {
-    if (request.method !== "POST" || !/^\/threads\/[^/]+\/runs\/wait$/.test(request.url ?? "")) {
+    if (request.method !== "POST" || request.url !== "/runs/wait") {
       response.statusCode = 404
       response.setHeader("content-type", "application/json")
       response.end(JSON.stringify({ error: "not found" }))

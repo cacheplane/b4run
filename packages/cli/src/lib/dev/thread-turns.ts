@@ -23,7 +23,7 @@ async function history(
   threadId: string,
   ns: string,
   budget: { left: number },
-  observe?: (tuple: CheckpointTuple) => void,
+  observe?: (tuple: CheckpointTuple, isHead: boolean) => void,
 ): Promise<ThreadStateForTurns["root"]> {
   const tuples: CheckpointTuple[] = []
   if (budget.left > 0) {
@@ -31,7 +31,7 @@ async function history(
       { configurable: { thread_id: threadId, checkpoint_ns: ns } },
       { limit: budget.left },
     )) {
-      observe?.(tuple)
+      observe?.(tuple, false)
       budget.left -= 1
       tuples.push(tuple)
       if (budget.left <= 0) break
@@ -65,7 +65,7 @@ export async function loadThreadStateForTurns(
   checkpointer: BaseCheckpointSaver,
   threadId: string,
   status: ThreadStateForTurns["status"],
-  observe?: (tuple: CheckpointTuple) => void,
+  observe?: (tuple: CheckpointTuple, isHead: boolean) => void,
 ): Promise<{ state: ThreadStateForTurns; truncated: boolean }> {
   const budget = { left: TURNS_CHECKPOINT_CAP }
   const root = await history(checkpointer, threadId, "", budget, observe)
@@ -84,7 +84,7 @@ export async function loadThreadStateForTurns(
   const head = await checkpointer.getTuple({
     configurable: { thread_id: threadId, checkpoint_ns: "" },
   })
-  if (head) observe?.(head)
+  if (head) observe?.(head, true)
   const pendingSnapshot = head ? parsePendingInterrupts(head) : null
   const snapshot = pendingSnapshot ? withoutClientToolParks(pendingSnapshot) : null
   const pendingInterrupts = (snapshot?.interrupts ?? []).map(({ interruptId, value }) => {

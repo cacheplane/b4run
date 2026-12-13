@@ -56,8 +56,8 @@ export interface WorkerClient {
   getThread(threadId: string): Promise<{ threadId: string; status: string } | null>
   /**
    * `DELETE /threads/:id`: the thread, its workspace and its staged reference. Idempotent: the
-   * worker answers 204 for a thread it no longer has (404 is read the same way). A thread
-   * with a turn in flight is refused (409 `run_in_flight`), as any other error is thrown.
+   * worker answers 204 for successful deletion or 404 if already absent. A thread
+   * with a turn in flight is refused (409 `thread_busy`).
    */
   deleteThread(threadId: string): Promise<"deleted" | "not_found">
 }

@@ -59,9 +59,9 @@ export const checklist: readonly ChecklistItem[] = [
     chore: "Stream tokens and tool calls to a web client as they happen.",
     handledBy: "Every route streams over Agent Protocol and AG-UI.",
     file: null,
-    code: "POST /threads/:thread_id/runs/stream\nPOST /agui/{routeId}",
+    code: "POST /runs/stream\nPOST /agui/{routeId}",
     origin: "apps/web/content/docs/dev-server/agent-protocol.mdx",
-    docsHref: "/docs/dev-server/agent-protocol#streaming-over-sse",
+    docsHref: "/docs/dev-server/agent-protocol#resource-reference",
     docsLabel: "Agent Protocol",
   },
   {

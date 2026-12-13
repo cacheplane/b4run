@@ -1211,7 +1211,10 @@ export async function createRuntimeFetchHandler(
         }
         const response = matched
           ? await dispatch(routes, request, matched)
-          : await protocol.fetch(request)
+          : /^\/(?:agents|runs|threads)(?:\/|$)/.test(new URL(request.url).pathname)
+            ? await protocol.fetch(request)
+            : Response.json(createRequestErrorBody("Not found"), { status: 404 })
+        if (!matched) response.headers.set("Cache-Control", "no-store")
         const body = response.body
         if (body && isStreamingBody(response.headers.get("content-type"))) {
           // The Response exists but its event-stream body is still streaming. Hold the

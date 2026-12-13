@@ -6,6 +6,7 @@ import type {
   RuntimeTransaction,
 } from "@b4run/sdk/agent-protocol"
 import { ProtocolError } from "../dev/protocol/errors.js"
+import { retainJournalAuthority } from "./journal-authority.js"
 import { hash } from "./operation-ledger.js"
 import { staleOwnership } from "./ownership.js"
 import { retirePermissionPause } from "./permissions.js"
@@ -75,7 +76,10 @@ export async function prepareRollback(
     kind: "rollback",
     runId: row.run.run_id,
     status: "pending",
-    payload: { generation: tx.scope.generation, preRunCheckpointId: row.preRunCheckpointId },
+    payload: {
+      generation: tx.scope.generation,
+      preRunCheckpointId: row.preRunCheckpointId,
+    },
   })
   return jobId
 }
@@ -128,6 +132,7 @@ export async function finishRollback(
       const now = new Date().toISOString()
       const revision = thread.revision + 1
       for (const cp of checkpoints) await cleanWrites(tx, cp, job.runId)
+      const protectedMetadata = await retainJournalAuthority(tx, thread, row)
       await tx.rollback({
         maintenanceJobId: job.jobId,
         runId: job.runId,
@@ -139,6 +144,7 @@ export async function finishRollback(
       const { cleanupIntent, currentRunId, ...previous } = row.preRunState
       await tx.thread.put({
         ...record,
+        protectedMetadata,
         revision,
         headCheckpointId: row.preRunCheckpointId,
         pausedGeneration: null,

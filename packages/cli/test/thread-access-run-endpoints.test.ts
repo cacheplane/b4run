@@ -380,7 +380,7 @@ describe("POST /agui/:routeId", () => {
           threadId,
           runId: "owner-run",
           messages: [],
-          resume: [{ interruptId: "guessed-2", status: "resolved" }],
+          resume: [{ interruptId: "guessed-2", status: "resolved", payload: "once" }],
         },
         { "x-actor": "owner" },
       ),

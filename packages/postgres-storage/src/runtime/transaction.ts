@@ -346,7 +346,7 @@ function makeTransaction(access: Access, revoke?: (jobId: string) => void): Runt
       )
     },
     rollback: (plan) => rollbackRun(access, tx, plan),
-    async deleteThread(jobId) {
+    async deleteThread(jobId, providerCleanup = false) {
       access.check()
       if (
         !revoke ||
@@ -357,14 +357,15 @@ function makeTransaction(access: Access, revoke?: (jobId: string) => void): Runt
         (await tx.runs.list()).some((row) => row.metadata.phase !== "settled" || !row.unwoundAt)
       )
         throw diagnostic("unsupported_operation", "Deletion requires a settled, unowned thread")
-      // No external handles are registered on this path. The caller preflights
-      // provider ownership. Record the completed local obligation atomically.
+      // Generation revocation and the provider obligation commit together.
       await tx.maintenance.put({
         jobId,
-        kind: "delete_thread",
+        kind: providerCleanup ? "provider_teardown" : "delete_thread",
         runId: null,
-        status: "complete",
-        payload: { generation: scope.generation },
+        status: providerCleanup ? "pending" : "complete",
+        payload: providerCleanup
+          ? { createdAt: Date.now(), attempts: 0, nextAttempt: 0 }
+          : { generation: scope.generation },
       })
       revoke(jobId)
     },
@@ -828,7 +829,8 @@ export function makeRuntimeStore(
             JSON.stringify(subject),
             retainedAt,
           ])
-          for (const row of await tx.runs.list())
+          for (const row of await tx.runs.list()) {
+            if (row.deleted) continue
             await client.query(`INSERT INTO ${name("retained_runs")} VALUES ($1,$2,$3,$4,$5,$6)`, [
               row.run.run_id,
               scope.threadId,
@@ -837,6 +839,15 @@ export function makeRuntimeStore(
               retainedAt,
               retainedUntil,
             ])
+          }
+          // Keep only facts owned by retained Runs. A creation stream may
+          // still be draining its committed events after Thread finalization.
+          await client.query(
+            `DELETE FROM ${name("journal")} j WHERE j.thread_id=$1 AND j.generation=$2
+               AND NOT EXISTS (SELECT 1 FROM ${name("retained_runs")} r WHERE r.id=j.owner_run_id
+                 AND r.thread_id=j.thread_id AND r.generation=j.generation)`,
+            [scope.threadId, scope.generation],
+          )
           await tx.maintenance.put({
             jobId: `temporary:${plan.cleanupIntentId}`,
             kind: "provider_teardown",
@@ -854,7 +865,6 @@ export function makeRuntimeStore(
             "native_checkpoints",
             "checkpoint_writes",
             "projections",
-            "journal",
             "checkpoint_lineage",
             "grants",
             "pending",

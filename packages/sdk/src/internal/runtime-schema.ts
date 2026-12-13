@@ -1,3 +1,4 @@
+export { deriveHistorySigningKey } from "./runtime-history-key.js"
 export type {
   RecoveryEntityKind,
   RecoveryIdentityTuple,

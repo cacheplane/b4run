@@ -36,6 +36,7 @@ it("exports the framework-free view surface", () => {
     "isSafeHref",
     "isSubagentLive",
     "isSubagentMessage",
+    "nativeThreadUUID",
     "nestedSummaryLine",
     "noFlashRemaining",
     "observeDisclosure",

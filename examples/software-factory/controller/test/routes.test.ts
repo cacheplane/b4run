@@ -138,7 +138,7 @@ describe("controller routes", () => {
     ).toMatch(/^(dispatched|running)$/)
 
     const second = await served.run(id, "/work-orders/cancel#workflow", { id })
-    expect(second.status).toBe(409) // run_in_flight from the runtime
+    expect(second.status).toBe(409) // thread_busy from the runtime
     expect(second.body).toMatchObject({ code: "thread_busy" })
 
     // Hold this invocation's actual domain-cancel cleanup after its worker RPC

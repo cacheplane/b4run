@@ -38,7 +38,7 @@ import { ProtocolError } from "../dev/protocol/errors.js"
 import { toPublicMessage } from "../dev/protocol/messages.js"
 import { injectionPayload } from "./inputs.js"
 import { canonical, hash } from "./operation-ledger.js"
-import { isPublicRevision } from "./state.js"
+import { appendPublicCheckpoint, isPublicRevision } from "./state.js"
 
 type Encoded = readonly [string, readonly number[]]
 interface NativePayload {
@@ -1157,45 +1157,18 @@ class RuntimeCheckpointSaver extends BaseCheckpointSaver {
           revision: thread.revision + 1,
         })
       }
-      if (projected) {
-        const namespace = this.options.namespace
-        const timestamp = Date.now()
-        const ownerRunId = this.enlisted ? null : this.options.runId
-        await tx.journal.append({
-          namespace,
-          ownerRunId,
-          event: {
-            type: "event",
-            method: "checkpoints",
-            params: {
-              namespace,
-              timestamp,
-              data: {
-                id: checkpoint.id,
-                source: metadata.source,
-                step: metadata.step,
-                ...(parentId ? { parentId } : {}),
-              },
-            },
+      if (projected)
+        await appendPublicCheckpoint(
+          tx,
+          {
+            namespace: this.options.namespace,
+            ownerRunId: this.enlisted ? null : this.options.runId,
+            parentCheckpointId: parentId ?? null,
+            state: { checkpoint: { checkpoint_id: checkpoint.id }, ...projected },
           },
-        })
-        await tx.journal.append({
-          namespace,
-          ownerRunId,
-          event: {
-            type: "event",
-            method: "values",
-            params: {
-              namespace,
-              timestamp,
-              data: {
-                ...projected.values,
-                ...(projected.messages ? { messages: projected.messages } : {}),
-              },
-            },
-          },
-        })
-      }
+          metadata.source,
+          metadata.step,
+        )
       await tx.thread.put({
         ...thread,
         ...(projected && !this.options.namespace.length

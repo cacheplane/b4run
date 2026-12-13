@@ -1,6 +1,7 @@
 import type { ResolvedStateField } from "@b4run/core"
 import type {
   Activity,
+  AspCheckpointSource,
   B4Message,
   B4ThreadPatch,
   RuntimeCheckpointRecord,
@@ -93,31 +94,77 @@ export function hasProtectedTask(checkpoint: RuntimeCheckpointRecord): boolean {
   return !!payload?.writes?.some((write) => write.channel === "__interrupt__")
 }
 
+/** Compute changed top-level channels from the committed public projections.
+ * Never inspect native checkpoint payloads, task writes or private channels. */
+export async function appendPublicCheckpoint(
+  tx: RuntimeTransaction,
+  checkpoint: Pick<
+    RuntimeCheckpointRecord,
+    "state" | "parentCheckpointId" | "namespace" | "ownerRunId"
+  >,
+  source: AspCheckpointSource,
+  step: number,
+) {
+  const timestamp = Date.now()
+  const { parentCheckpointId: parentId, namespace, ownerRunId, state } = checkpoint
+  const parent = parentId ? await tx.checkpoints.get(parentId) : undefined
+  const data = { ...state.values, ...(state.messages ? { messages: state.messages } : {}) }
+  const previous: Record<string, unknown> =
+    parent && canonical(parent.namespace) === canonical(namespace)
+      ? {
+          ...parent.state.values,
+          ...(parent.state.messages ? { messages: parent.state.messages } : {}),
+        }
+      : {}
+  const values = Object.fromEntries(
+    Object.entries(data).filter(
+      ([key, value]) =>
+        !Object.hasOwn(previous, key) || canonical(previous[key]) !== canonical(value),
+    ),
+  )
+  if (Object.keys(values).length)
+    await tx.journal.append({
+      ownerRunId,
+      namespace,
+      event: {
+        type: "event",
+        method: "updates",
+        params: { namespace, timestamp, data: { values } },
+      },
+    })
+  const fact = await tx.journal.append({
+    ownerRunId,
+    namespace,
+    event: {
+      type: "event",
+      method: "checkpoints",
+      params: {
+        namespace,
+        timestamp,
+        data: {
+          id: state.checkpoint.checkpoint_id,
+          step,
+          source,
+          ...(parentId ? { parentId } : {}),
+        },
+      },
+    },
+  })
+  await tx.journal.append({
+    ownerRunId,
+    namespace,
+    event: { type: "event", method: "values", params: { namespace, timestamp, data } },
+  })
+  return fact
+}
+
 export async function appendState(
   tx: RuntimeTransaction,
   checkpoint: RuntimeCheckpointRecord,
   source: "fork" | "update",
   step: number,
 ) {
-  const timestamp = Date.now()
-  const id = checkpoint.state.checkpoint.checkpoint_id
-  const {
-    parentCheckpointId,
-    state: { values, messages },
-  } = checkpoint
-  const fact = await tx.journal.append({
-    ownerRunId: null,
-    namespace: [],
-    event: {
-      type: "event",
-      method: "checkpoints",
-      params: {
-        namespace: [],
-        timestamp,
-        data: { id, step, source, ...(parentCheckpointId ? { parentId: parentCheckpointId } : {}) },
-      },
-    },
-  })
+  const fact = await appendPublicCheckpoint(tx, checkpoint, source, step)
   const projection = checkpoint.projection
   // The destination journal allocates its own sequence. Preserve the origin
   // as lineage, while making every activity addressable at this commit.
@@ -136,19 +183,6 @@ export async function appendState(
         }
       : checkpoint,
   )
-  await tx.journal.append({
-    ownerRunId: null,
-    namespace: [],
-    event: {
-      type: "event",
-      method: "values",
-      params: {
-        namespace: [],
-        timestamp,
-        data: { ...values, ...(messages ? { messages } : {}) },
-      },
-    },
-  })
 }
 
 function editMessages(current: readonly B4Message[], incoming: readonly B4Message[]) {
@@ -233,11 +267,13 @@ export async function patchState(
   await tx.thread.put({
     ...row,
     headCheckpointId: id,
+    ...(base !== row.headCheckpointId ? { currentRunId: null } : {}),
     revision: row.revision + 1,
     protectedMetadata: { ...row.protectedMetadata, stateHead: id },
     thread: {
       ...row.thread,
       updated_at: new Date().toISOString(),
+      ...(base !== row.headCheckpointId ? { status: "idle" as const } : {}),
       values,
       messages,
       metadata: { ...row.thread.metadata, ...body.metadata },

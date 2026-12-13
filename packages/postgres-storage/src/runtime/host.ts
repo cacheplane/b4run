@@ -7,6 +7,7 @@ import type {
   RuntimeStorageFactory,
   RuntimeThreadRecord,
 } from "@b4run/sdk/agent-protocol"
+import { deriveHistorySigningKey } from "@b4run/sdk/internal/runtime-schema"
 import { withTransaction } from "../internal/tx.js"
 import type { PostgresRuntimeOptions } from "../options.js"
 import { installationContext } from "./index.js"
@@ -91,6 +92,39 @@ export function postgresRuntimeStorage(options: PostgresRuntimeOptions): Runtime
     try {
       return register({
         supportsCopy: true,
+        teardown: {
+          due: (now) =>
+            active(async () => {
+              const rows = await context.pool.query<{
+                generation: string
+                id: string
+                payload: string
+              }>(
+                `SELECT generation,id,payload FROM ${name("maintenance")} JOIN ${name("scopes")} USING(thread_id,generation) WHERE deleted=1 AND status='pending' AND payload::jsonb->>'kind'='provider_teardown' AND (payload::jsonb#>>'{payload,nextAttempt}')::bigint<=$1 ORDER BY (payload::jsonb#>>'{payload,nextAttempt}')::bigint,id LIMIT 32`,
+                [now],
+              )
+              return rows.rows.map((row) => ({
+                generation: row.generation,
+                jobId: row.id,
+                token: row.payload,
+              }))
+            }),
+          replace: (generation, jobId, token, next) =>
+            active(async () => {
+              const rows = await context.pool.query(
+                `UPDATE ${name("maintenance")} SET status=$1, payload=$2 WHERE generation=$3 AND id=$4 AND status='pending' AND payload=$5 AND payload::jsonb->>'kind'='provider_teardown' RETURNING id`,
+                [next.status, JSON.stringify(next), generation, jobId, token],
+              )
+              return rows.rows.length === 1
+            }),
+        },
+        historySigningKey: () =>
+          active(async () => {
+            const result = await context.pool.query<{ key_hex: string }>(
+              `SELECT key_hex FROM ${name("runtime_recovery_keys")} WHERE singleton=1 AND key_version=1`,
+            )
+            return deriveHistorySigningKey(installation.installationId, result.rows[0]?.key_hex)
+          }),
         installationId: installation.installationId,
         close: () => installation.close(),
         rollback: {
@@ -202,6 +236,25 @@ export function postgresRuntimeStorage(options: PostgresRuntimeOptions): Runtime
                 throw error
               }
             }),
+          readJournal: ({ threadId, generation, runId, afterSeq, limit }) =>
+            active(async () => {
+              if (
+                !Number.isSafeInteger(afterSeq) ||
+                afterSeq < 0 ||
+                !Number.isSafeInteger(limit) ||
+                limit < 1
+              )
+                throw new RangeError("Invalid journal range")
+              const { rows } = await context.pool.query<{ payload: string | null }>(
+                `SELECT j.payload FROM ${name("retained_runs")} r LEFT JOIN ${name("journal")} j
+                   ON j.thread_id=r.thread_id AND j.generation=r.generation AND j.owner_run_id=r.id AND j.seq>$4
+                   WHERE r.id=$1 AND r.thread_id=$2 AND r.generation=$3 ORDER BY j.seq LIMIT $5`,
+                [runId, threadId, generation, afterSeq, limit],
+              )
+              return rows.length
+                ? rows.flatMap((row) => (row.payload === null ? [] : [JSON.parse(row.payload)]))
+                : undefined
+            }),
           readRun: (id) =>
             active(async () => {
               const rows = await context.pool.query<Parameters<typeof retainedRun>[0]>(
@@ -210,6 +263,18 @@ export function postgresRuntimeStorage(options: PostgresRuntimeOptions): Runtime
               )
               return rows.rows[0] ? retainedRun(rows.rows[0]) : undefined
             }),
+          deleteRun: ({ threadId, generation, runId }) =>
+            active(async () => {
+              const result = await context.pool.query(
+                `WITH removed AS (
+                  DELETE FROM ${name("retained_runs")} WHERE id=$1 AND thread_id=$2 AND generation=$3 RETURNING id
+                ), cleaned AS (
+                  DELETE FROM ${name("journal")} WHERE owner_run_id IN (SELECT id FROM removed) AND thread_id=$2 AND generation=$3
+                ) SELECT id FROM removed`,
+                [runId, threadId, generation],
+              )
+              return result.rows.length === 1
+            }, threadId),
           listRuns: () =>
             active(async () => {
               const rows = await context.pool.query<Parameters<typeof retainedRun>[0]>(

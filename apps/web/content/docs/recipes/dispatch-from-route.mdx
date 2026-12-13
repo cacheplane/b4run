@@ -68,11 +68,11 @@ export async function workflow(state: OrchestratorState, _ctx: RuntimeContext) {
   const { thread_id } = (await threadRes.json()) as { thread_id: string }
 
   // Run the remote route and wait for the result.
-  const res = await fetch(`${baseUrl}/threads/${thread_id}/runs/wait`, {
+  const res = await fetch(`${baseUrl}/runs/wait`, {
     method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify({
-      route: "/research#agent",
+      thread_id, agent_id: "/research#agent",
       input: { messages: [{ role: "user", content: state.job }] },
     }),
   })
@@ -81,12 +81,12 @@ export async function workflow(state: OrchestratorState, _ctx: RuntimeContext) {
     throw new Error(`dispatch failed: ${res.status}`)
   }
 
-  // `null` when the remote route returned nothing, so narrow before reading a
-  // property. `?.` guards the property, not the object it hangs off.
   const remoteState = (await res.json()) as {
+    readonly run: { status: string }
     readonly messages?: readonly { readonly content?: unknown }[]
-  } | null
-  const lastMessage = remoteState?.messages?.at(-1)
+  }
+  if (remoteState.run.status !== "success") throw new Error("Remote Run did not succeed")
+  const lastMessage = remoteState.messages?.at(-1)
   const summary = typeof lastMessage?.content === "string" ? lastMessage.content : ""
   return { ...state, summary }
 }
@@ -95,10 +95,10 @@ export async function workflow(state: OrchestratorState, _ctx: RuntimeContext) {
 ### Notes on cross-service dispatch
 
 - **The dev port changes.** `b4 dev` picks a random port unless you pass `--port <n>`, so pass `B4_RUNTIME_URL` through the environment, or fix the port with `b4 dev --port 3001`.
-- **AP body shape.** The request body is `{ route, input }`, where `route` is the `assistant_id` string (for example `"/research#agent"`) and `input` is the route's state payload.
+- **Run body.** Use `{ thread_id, agent_id, input }`. Check the settled Run status before reading messages.
 - **Forward headers when needed.** Middleware runs on every `runs/wait` and `runs/stream` call, so if the target route's middleware expects auth headers, pass them on the inner `fetch`.
-- **Cancellation stays local.** Cancelling or shutting down the parent leaves the remote Agent Protocol run going. Dropping the wait request only disconnects a viewer. To pass cancellation along, keep the remote thread id and call `POST /threads/:thread_id/cancel` when the caller's own `ctx.signal` aborts.
-- **Use `/threads/:id/runs/stream` for long-running children.** It takes the same body and returns SSE. See [Stream Output](/docs/recipes/stream-output).
+- **Cancel by Run ID.** Use `POST /runs/:run_id/cancel` for the remote Run. Stopping the parent alone does not stop the child.
+- **Observe long-running children.** Create a background Run with `POST /runs`, then follow `GET /runs/:run_id/stream`.
 
 The forwarded `ctx.signal` carries hard aborts. Ordinary parent Stop uses the
 separate optional `ctx.stopSignal` and may wait for this awaited remote

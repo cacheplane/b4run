@@ -178,9 +178,30 @@ describe("Agent Protocol over Node HTTP", () => {
       result: { runId },
       meta: { b4: { receipt: { replayed: true } } },
     })
+    const lookup = {
+      metadata: {
+        "b4.submissionId": submissionId,
+        "b4.submissionKind": "b4",
+        "b4.operationThreadId": thread_id,
+      },
+      limit: 1,
+      offset: 0,
+    }
+    expect(await (await send("/runs/search", lookup)).json()).toMatchObject([
+      { run_id: runId, metadata: { b4: { lookup: { state: "accepted", receipt: { runId } } } } },
+    ])
     const image = (await (await send(path)).json()) as B4Thread
     expect(image.metadata.b4.generation).toBe(generation)
     expect(image.metadata.b4.throughSeq).toBeGreaterThan(throughSeq)
+    expect((await send("/runs/" + runId, undefined, "DELETE")).status).toBe(204)
+    expect((await send("/runs/" + runId)).status).toBe(404)
+    expect(await (await send("/runs/search", lookup)).json()).toMatchObject({
+      code: "submission_target_gone",
+    })
+    expect((await send(path)).status).toBe(200)
+    expect((await send(path, undefined, "DELETE")).status).toBe(204)
+    expect((await send("/threads", { thread_id })).status).toBe(200)
+    expect(await (await send(path + "/commands", command)).json()).toMatchObject({ type: "error" })
     expect(calls).toBe(1)
   }, 25000)
 })

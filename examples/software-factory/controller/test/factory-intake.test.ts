@@ -118,7 +118,7 @@ async function bootWorker(options: Omit<FakeWorkerOptions, "outboxDir"> = {}) {
   // Two processes, as deployed: the run behaviour a test scripts is the DRAFTER's turn.
   fake = await createFakeWorker({ outboxDir: join(dir, "unused"), run: "edits_only", ...options })
   // Its first thread is named apart from the drafter's: each fake numbers its own threads,
-  // and a test that compares the two ids must not be fooled by two `fake-thread-1`s.
+  // and a test that compares the two ids must not be fooled by two identical initial UUIDs.
   builder = await createFakeWorker({
     outboxDir: join(dir, "unused"),
     run: "edits_only",

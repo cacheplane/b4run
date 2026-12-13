@@ -1,5 +1,3 @@
-import {stagedDrafterWorkspace} from "../../drafter/src/drafter-handoff.ts"
-import {workspaceKey} from "./worker-token-probe.ts"
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
@@ -9,12 +7,17 @@ import { type Aimock, createAimock, script } from "@b4run/testing"
 import type { CapturedWorkspaceDefinition } from "@b4run/workspace"
 import { captureWorkspaceDefinition } from "@b4run/workspace/node"
 import { afterAll, beforeAll, expect, it } from "vitest"
+import { stagedDrafterWorkspace } from "../../drafter/src/drafter-handoff.ts"
 import { stagedReferenceOf } from "../src/lib/builder-handoff.ts"
 import { type CapturedDrafterHandoff, DrafterHandoffSchema } from "../src/lib/drafter-handoff.ts"
 import { createHttpWorkerClient, type WorkerClient } from "../src/lib/worker/client.ts"
 import { isolatedDrafter } from "./isolated-drafter.ts"
 import { TEST_WORKER_TOKEN } from "./worker-token-fixture.ts"
-import { expectOnlyTheTokenAdmitted, WORKER_AUTHORIZATION } from "./worker-token-probe.ts"
+import {
+  expectOnlyTheTokenAdmitted,
+  WORKER_AUTHORIZATION,
+  workspaceKey,
+} from "./worker-token-probe.ts"
 
 /**
  * The drafter's resolver, served: one drafter process, two work orders, two threads, and
@@ -164,8 +167,12 @@ it("serves each work order's own capture to its own thread", async () => {
   // the source staged for ITS work order.
   const store = openWorkspaceInstallationReader(root)
   try {
-    expect(store.associations.get(await workspaceKey(server.url,alpha))?.intent.sourceDigest).toBe(digests["wo-alpha"])
-    expect(store.associations.get(await workspaceKey(server.url,beta))?.intent.sourceDigest).toBe(digests["wo-beta"])
+    expect(store.associations.get(await workspaceKey(server.url, alpha))?.intent.sourceDigest).toBe(
+      digests["wo-alpha"],
+    )
+    expect(store.associations.get(await workspaceKey(server.url, beta))?.intent.sourceDigest).toBe(
+      digests["wo-beta"],
+    )
   } finally {
     store.close()
   }
@@ -187,12 +194,17 @@ it("rejects a thread with no staged workspace or another one", async () => {
     const orphan = await handOff("wo-alpha", workspace)
     const result = await runTurn(orphan)
     expect(result.status).toBe(200)
-    expect(JSON.parse(result.text)).toMatchObject({run:{status:"error"}})
+    expect(JSON.parse(result.text)).toMatchObject({ run: { status: "error" } })
     expect(result.text).not.toContain(reason)
-    expect(()=>stagedDrafterWorkspace(workspace??undefined,(captured["wo-alpha"] as CapturedDrafterHandoff).handoff)).toThrow(reason)
+    expect(() =>
+      stagedDrafterWorkspace(
+        workspace ?? undefined,
+        (captured["wo-alpha"] as CapturedDrafterHandoff).handoff,
+      ),
+    ).toThrow(reason)
     const store = openWorkspaceInstallationReader(root)
     try {
-      expect(store.associations.get(await workspaceKey(server.url,orphan))).toBeUndefined()
+      expect(store.associations.get(await workspaceKey(server.url, orphan))).toBeUndefined()
     } finally {
       store.close()
     }

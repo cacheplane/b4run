@@ -191,23 +191,20 @@ describe("http worker client", () => {
     const threadId = await client.createThread({})
     expect(await client.deleteThread(threadId)).toBe("deleted")
     expect(await client.getThread(threadId)).toBeNull()
-    // The runtime answers 204 again for a thread it no longer has.
-    expect(await client.deleteThread(threadId)).toBe("deleted")
+    // An absent Thread is a successful cleanup outcome.
+    expect(await client.deleteThread(threadId)).toBe("not_found")
     const answering = (status: number) =>
       createHttpWorkerClient("http://worker", {
         token: TEST_WORKER_TOKEN,
         fetch: (async () =>
           status === 409
-            ? Response.json(
-                { error: { message: "busy", details: { code: "run_in_flight" } } },
-                { status },
-              )
+            ? Response.json({ message: "busy", code: "thread_busy" }, { status })
             : new Response(null, { status })) as typeof fetch,
       })
     expect(await answering(404).deleteThread("t")).toBe("not_found")
     await expect(answering(409).deleteThread("t")).rejects.toMatchObject({
       status: 409,
-      code: "run_in_flight",
+      code: "thread_busy",
     })
     const deletes = fake.requests.filter((r) => r.method === "DELETE")
     expect(deletes.map((r) => r.authorization)).toEqual([

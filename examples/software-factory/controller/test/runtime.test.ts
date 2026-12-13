@@ -85,7 +85,10 @@ describe("controller runtime", () => {
     expect(await factory.dispatch(id)).toMatchObject({ ok: true, state: "dispatched" })
     await fake.waitForRunStart(factory.show(id)?.workerThreadId as string)
     const run = fake.requests.find((r) => r.method === "POST" && r.path.endsWith("/runs/stream"))
-    expect(run?.body).toMatchObject({ route: "/fix#agent" })
+    expect(run?.body).toMatchObject({
+      agent_id: "/fix#agent",
+      thread_id: factory.show(id)?.workerThreadId,
+    })
     // The runtime's client carries the configured token on every request it made.
     expect(fake.requests.length).toBeGreaterThan(0)
     for (const logged of fake.requests)

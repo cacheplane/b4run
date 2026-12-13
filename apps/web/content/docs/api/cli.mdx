@@ -204,6 +204,7 @@ export declare function serveRuntime(opts: ServeRuntimeOptions): Promise<ServeRu
 ```ts api-contract="@b4run/cli#.:ServeRuntimeOptions"
 export interface ServeRuntimeOptions {
   readonly appRoot: string
+  readonly runtimeStorage?: import("@b4run/sdk/agent-protocol").RuntimeStorageFactory
   readonly host?: string
   readonly port?: number
   readonly installSignalHandlers?: boolean
@@ -223,6 +224,7 @@ export interface ServeRuntimeOptions {
 | Field | Type | Required | Description |
 |---|---|---|---|
 | `readonly appRoot` | `string` | yes | Select the B4.run application root. |
+| `readonly runtimeStorage` | `import("@b4run/sdk/agent-protocol").RuntimeStorageFactory` | no | Register a coordinated runtime storage provider for durable Agent Protocol operations. |
 | `readonly host` | `string` | no | Override the listen host. |
 | `readonly port` | `number` | no | Override the listen port. |
 | `readonly installSignalHandlers` | `boolean` | no | Opt into SIGTERM and SIGINT shutdown handlers. |

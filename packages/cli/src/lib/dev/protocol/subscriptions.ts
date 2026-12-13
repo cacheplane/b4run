@@ -143,14 +143,17 @@ export async function openSubscription(
     if (
       (filter.b4 && filter.b4.generation !== generation) ||
       cursor > snapshot.throughSeq ||
-      cursor + 1 < oldestSeq
+      (cursor === 0 ? oldestSeq > 1 : cursor < oldestSeq)
     )
+      resync(snapshot, oldestSeq)
+    if (cursor > 0 && (await tx.journal.read(cursor - 1, 1))[0]?.seq !== cursor)
       resync(snapshot, oldestSeq)
     if (cursor < snapshot.throughSeq && (await tx.journal.read(cursor, 1))[0]?.seq !== cursor + 1)
       resync(snapshot, oldestSeq)
     const baseline = await hydration(tx, snapshot, cursor, oldestSeq, filter, signal)
     return { generation, cursor, baseline }
   })
+  const { generation } = initial
   let cursor = initial.cursor
   return {
     baseline: initial.baseline,
@@ -158,7 +161,7 @@ export async function openSubscription(
       for (;;) {
         signal.throwIfAborted()
         const page = await read(request, threadId, "thread.stream", async (tx, snapshot) => {
-          if (snapshot.scope.generation !== initial.generation || cursor > snapshot.throughSeq)
+          if (snapshot.scope.generation !== generation || cursor > snapshot.throughSeq)
             resync(snapshot, (await tx.journal.read(0, 1))[0]?.seq ?? snapshot.throughSeq)
           // Bound transaction duration even when a filter excludes a long history.
           // Read one fact at a time to avoid buffering unbounded model outputs.
@@ -167,7 +170,7 @@ export async function openSubscription(
             const [row] = await tx.journal.read(cursor, 1)
             if (!row || row.seq !== cursor + 1)
               resync(snapshot, (await tx.journal.read(0, 1))[0]?.seq ?? snapshot.throughSeq)
-            checkRecord(row, initial.generation)
+            checkRecord(row, generation)
             cursor = row.seq
             if (matchesStream(filter, row.event)) return { event: row.event }
           }

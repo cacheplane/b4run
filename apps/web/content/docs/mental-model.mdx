@@ -54,7 +54,7 @@ You need all four, since each covers something the others don't. They all sit be
 A typical request through B4.run looks like this:
 
 ```text
-POST /threads/<id>/runs/wait  { "route": "/navlog#agent", "input": { "messages": [...] } }
+POST /runs/wait  { "thread_id": "<id>", "agent_id": "/navlog#agent", "input": { "messages": [...] } }
         │
         ▼
    thread lookup   →   .b4/threads.sqlite (created on POST /threads)

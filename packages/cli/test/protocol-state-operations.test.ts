@@ -1,5 +1,5 @@
 import type { B4Thread, B4ThreadState } from "@b4run/sdk/agent-protocol"
-import { HumanMessage } from "@langchain/core/messages"
+import { AIMessage, HumanMessage } from "@langchain/core/messages"
 import { emptyCheckpoint } from "@langchain/langgraph-checkpoint"
 import { afterEach, expect, it } from "vitest"
 import { createRuntimeCheckpointSaver } from "../src/lib/runtime/checkpoint-saver.ts"
@@ -16,7 +16,12 @@ afterEach(async () => {
   for (const close of cleanup.splice(0).reverse()) await close()
 })
 
-async function setup({ toolCount = 0, protectedTask = false } = {}) {
+async function setup({
+  toolCount = 0,
+  protectedTask = false,
+  streamed = false,
+  earlier = false,
+} = {}) {
   const f = await fixture()
   cleanup.push(() => f.close())
   const request = f.request()
@@ -61,8 +66,40 @@ async function setup({ toolCount = 0, protectedTask = false } = {}) {
         tags: ["original"],
         detail: { before: 1 },
         _private: "never exposed",
-        messages: [new HumanMessage({ id: "user-1", content: "hello" })],
+        messages: [
+          new HumanMessage({ id: "user-1", content: "hello" }),
+          ...(streamed
+            ? [
+                new AIMessage({ id: "native-1", content: "same" }),
+                new AIMessage({ id: "native-2", content: "same" }),
+              ]
+            : []),
+        ],
       }
+      const first = emptyCheckpoint()
+      first.channel_values = { messages: [new HumanMessage({ id: "user-1", content: "hello" })] }
+      const parent = earlier
+        ? await saver.put(config, first, { source: "input", step: -1, parents: {} }, {})
+        : config
+      if (streamed)
+        await store.transaction(async (tx) => {
+          for (const id of ["stream-1", "stream-2"]) {
+            for (const data of [
+              { event: "message-start", id, role: "ai" },
+              { event: "content-block-start", index: 0, content: { type: "text", text: "same" } },
+              { event: "message-finish" },
+            ] as const)
+              await tx.journal.append({
+                namespace: [],
+                ownerRunId: run.run.run_id,
+                event: {
+                  type: "event",
+                  method: "messages",
+                  params: { namespace: [], timestamp: Date.now(), data },
+                },
+              })
+          }
+        })
       if (toolCount)
         await store.transaction(async (tx) => {
           for (let i = 0; i < toolCount; i++) {
@@ -83,11 +120,27 @@ async function setup({ toolCount = 0, protectedTask = false } = {}) {
           }
         })
       const saved = await saver.put(
-        config,
+        parent,
         checkpoint,
         { source: "loop", step: 0, parents: {} },
         {},
       )
+      if (earlier)
+        await store.transaction(async (tx) => {
+          await tx.journal.append({
+            namespace: [],
+            ownerRunId: run.run.run_id,
+            event: {
+              type: "event",
+              method: "messages",
+              params: {
+                namespace: [],
+                timestamp: Date.now(),
+                data: { event: "message-start", id: "late-draft", role: "ai" },
+              },
+            },
+          })
+        })
       if (protectedTask)
         await saver.putWrites(
           saved,
@@ -118,6 +171,66 @@ async function setup({ toolCount = 0, protectedTask = false } = {}) {
     count: () => invocations,
   }
 }
+
+it("links each completed model draft to its checkpoint message without merging repeated answers", async () => {
+  const { initial } = await setup({ streamed: true })
+  expect(initial.messages?.map((message) => message.id)).toEqual(["user-1", "native-1", "native-2"])
+  expect(
+    initial.metadata.b4.activity
+      .filter((item) => item.type === "message")
+      .map((item) => item.payload),
+  ).toEqual([{ messageId: "user-1" }, { messageId: "native-1" }, { messageId: "native-2" }])
+})
+
+it("pins same-Run activity at the selected ancestor across history, copy and state edits", async () => {
+  const { initial, request, service, options, f, get } = await setup({
+    earlier: true,
+    streamed: true,
+    toolCount: 1,
+  })
+  const checkpointId = initial.metadata.b4.checkpoint?.parent_checkpoint_id
+  if (!checkpointId) throw new Error("Missing parent")
+  expect(initial.messages?.some((message) => message.id === "late-draft")).toBe(true)
+  const [history] = (await service.history(request, threadId, {
+    before: checkpointId,
+  })) as readonly B4ThreadState[]
+  expect(history?.metadata.b4.activity.map((a) => a.id)).toEqual(["user-1"])
+  const cut = await f.snapshot(threadId)
+  const destinationThreadId = crypto.randomUUID()
+  await copyProtocolThread(
+    options,
+    request,
+    threadId,
+    {
+      destinationThreadId,
+      checkpointId,
+      revision: cut.revision,
+      generation: cut.scope.generation,
+      namespace: [],
+    },
+    async () => {},
+  )
+  const copied = await get(destinationThreadId)
+  expect(copied.metadata.b4.activity.map((a) => a.id)).toEqual(["user-1"])
+  const edited = (await service.patch(request, threadId, {
+    checkpoint: { checkpoint_id: checkpointId },
+    values: { tags: ["selected"] },
+  })) as B4Thread
+  expect(edited.messages?.map((m) => m.id)).toEqual(["user-1"])
+  expect(edited.metadata.b4.activity.map((a) => a.id)).toEqual(["user-1"])
+  expect(edited.metadata.b4.run).toBeNull()
+})
+
+it("blocks state edits while workspace inspection owns the Thread and allows annotations", async () => {
+  const { options, request } = await setup()
+  const service = createProtocolThreadService({ ...options, isInspecting: () => true })
+  await expect(
+    service.patch(request, threadId, { values: { tags: ["blocked"] } }),
+  ).rejects.toMatchObject({ code: "thread_busy" })
+  await expect(
+    service.patch(request, threadId, { metadata: { title: "allowed" } }),
+  ).resolves.toMatchObject({ metadata: { title: "allowed" } })
+})
 
 it("merges declared reducers and stable message IDs, pins authorized history, and never invokes on PATCH", async () => {
   const { service, request, initial, count } = await setup()
@@ -150,7 +263,7 @@ it("merges declared reducers and stable message IDs, pins authorized history, an
   })
   expect(older[0]?.values).toEqual(initial.values)
   await expect(
-    service.history(request, threadId, { before: history.nextBefore + "0" }),
+    service.history(request, threadId, { before: `${history.nextBefore}0` }),
   ).rejects.toMatchObject({ code: "history_changed" })
   await expect(
     service.patch(request, threadId, { values: { _private: "bad" } }),

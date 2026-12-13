@@ -106,7 +106,7 @@ const CANDIDATE = {
 }
 
 function errorBody(message: string, code?: string) {
-  return JSON.stringify({ error: { message, ...(code ? { details: { code } } : {}) } })
+  return JSON.stringify({ message, ...(code ? { code } : {}) })
 }
 
 function json(res: ServerResponse, status: number, body: string) {
@@ -450,11 +450,12 @@ export async function createFakeWorker(options: FakeWorkerOptions): Promise<Fake
       )
     }
 
-    // As the runtime answers: 204 whether or not the thread was there, 409 while a turn runs.
+    // Thread deletion requires an existing, idle Thread.
     if (req.method === "DELETE" && parts[0] === "threads" && parts[1] && parts.length === 2) {
       const doomed = threads.get(parts[1])
-      if (doomed?.runActive || doomed?.resumeActive)
-        return json(res, 409, errorBody("Run in flight", "run_in_flight"))
+      if (!doomed) return json(res, 404, errorBody("Not found", "not_found"))
+      if (doomed.runActive || doomed.resumeActive)
+        return json(res, 409, errorBody("Thread is busy", "thread_busy"))
       threads.delete(parts[1])
       res.writeHead(204)
       return res.end()
@@ -521,7 +522,7 @@ export async function createFakeWorker(options: FakeWorkerOptions): Promise<Fake
         request.agent_id !== thread.agentId ||
         !request.input?.decision
       )
-        return json(res, 409, errorBody("Changed input", "interrupt_mismatch"))
+        return json(res, 409, errorBody("Changed input", "stale_generation"))
       thread.runId = crypto.randomUUID()
       await streamResume(thread, new Sse(res, thread), request.input.decision)
       return
@@ -529,7 +530,7 @@ export async function createFakeWorker(options: FakeWorkerOptions): Promise<Fake
     if (opening) {
       if (!request.agent_id) return json(res, 422, errorBody("No agent", "invalid_argument"))
       if (thread.runActive || thread.resumeActive || thread.pending)
-        return json(res, 409, errorBody("Run in flight", "run_in_flight"))
+        return json(res, 409, errorBody("Thread is busy", "thread_busy"))
       thread.runId = crypto.randomUUID()
       thread.agentId = request.agent_id
       thread.runActive = true

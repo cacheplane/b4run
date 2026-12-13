@@ -935,10 +935,13 @@ export class ManagedWorkspaceManager {
       this.#retired.delete(threadId)
     })
   }
-  async reconcileDeletions(cleanup: (threadId: string) => Promise<void>): Promise<void> {
+  async reconcileDeletions(
+    cleanup: (threadId: string) => Promise<void>,
+    include: (id: string) => boolean = () => true,
+  ): Promise<void> {
     this.#assertOpen()
     for (const record of this.#options.installation.associations.list()) {
-      if (record.state !== "deleting") continue
+      if (record.state !== "deleting" || !include(record.intent.threadId)) continue
       await this.destroyThread(record.intent.threadId)
       await cleanup(record.intent.threadId)
       this.completeDelete(record.intent.threadId)

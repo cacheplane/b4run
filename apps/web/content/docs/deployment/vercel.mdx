@@ -169,7 +169,7 @@ Streaming needs no extra configuration. Agent Protocol `runs/stream` and AG-UI r
 
 Without that flag, Vercel's Node launcher buffers the whole body. A deployed UI then shows nothing until the run finishes, and then everything at once. If you see that, check that the flag survived whatever produced the tree. A function you declare under `build.vercel.functions` has to ask for it. The native lane verifies that a prebuilt deployment delivers events incrementally, with the periodic `: ping` keepalive comments the runtime emits between them.
 
-Disconnecting a streaming client only detaches that viewer. The run continues, and the generated stores dispose their pool only after it settles. Use `POST /threads/:thread_id/cancel` to stop work, as described in [Client disconnect](/docs/dev-server/agent-protocol#client-disconnect).
+Per-request stores support native AG-UI. Durable Agent Protocol operations return 503 without a compatible runtime provider. See [Client disconnect](/docs/dev-server/agent-protocol#reconnect-and-reconcile).
 
 ## Compose with a frontend
 
