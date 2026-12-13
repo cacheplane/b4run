@@ -81,11 +81,9 @@ const tempDirs: TrackedTempDir[] = []
 
 /**
  * Add the direct deps the agent-protocol overlays import but the base template
- * does not declare: the echo route imports @b4run/sqlite-storage and
- * @langchain/langgraph directly, and the workspace/permissions capabilities need
- * their packages. @b4run/* resolve from the registry at `latest`; the
- * @langchain/langgraph pin is load-bearing (the overlay compiles a StateGraph
- * against this major) so it is preserved verbatim.
+ * does not declare. The echo route compiles a StateGraph with the app's own
+ * LangGraph install. Pin the minimum peer supported by @b4run/langgraph so
+ * the packaged adapter can use RunControl for cooperative stops.
  */
 async function addAgentProtocolDependencies(appRoot: string): Promise<void> {
   const packageJsonPath = join(appRoot, "package.json")
@@ -97,7 +95,7 @@ async function addAgentProtocolDependencies(appRoot: string): Promise<void> {
     "@b4run/permissions": "latest",
     "@b4run/sqlite-storage": "latest",
     "@b4run/workspace": "latest",
-    "@langchain/langgraph": "1.3.0",
+    "@langchain/langgraph": "1.4.17",
   }
   await writeFile(packageJsonPath, `${JSON.stringify(pkg, null, 2)}\n`, "utf8")
 }
