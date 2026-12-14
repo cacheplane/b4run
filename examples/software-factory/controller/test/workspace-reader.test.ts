@@ -61,7 +61,9 @@ describe("the HTTP thread workspace reader", () => {
     }
   const refusal = (status: number, code: string, extra: Record<string, unknown> = {}) =>
     scripted(status, {
-      error: { kind: "request_error", message: code, details: { code, ...extra } },
+      code,
+      message: code,
+      metadata: extra,
     })
   const options = (root?: string): WorkspaceReadOptions => ({
     excludeRootDirectories: [],
@@ -192,6 +194,25 @@ describe("the HTTP thread workspace reader", () => {
     await expect(
       rootless.read(target("t-1"), AbortSignal.timeout(1_000)),
     ).rejects.not.toBeInstanceOf(WorkspaceRootMissingError)
+  })
+
+  it("does not interpret a retired error envelope as evidence that a workspace root is absent", async () => {
+    const reader = createHttpThreadWorkspaceReader(
+      {
+        url: "http://drafter:4200",
+        token: "tok",
+        fetch: scripted(422, {
+          error: {
+            message: "absent",
+            details: { code: "workspace_root_missing", root: "draft", kind: "absent" },
+          },
+        }),
+      },
+      () => options("draft"),
+    )
+    const error = await reader.read(target("t-1"), AbortSignal.timeout(1_000)).catch((e) => e)
+    expect(error).not.toBeInstanceOf(WorkspaceRootMissingError)
+    expect(workspaceReadFailure(error)).toEqual({ status: 422 })
   })
 
   it("journals a bare 404 with a hint that the worker may not serve the read", async () => {

@@ -38,6 +38,7 @@ export async function GET(
           internalToken: guarded.config.internalToken,
           visitorId: guarded.visitorId,
         }),
+        "B4-Native-Agent-Id": encodeURIComponent("/navlog#agent"),
         "B4-Native-Thread-Id": encodeURIComponent(id),
       },
       redirect: "error",

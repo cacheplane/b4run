@@ -41,16 +41,23 @@ describe("createB4AgentRunner(...).connect", () => {
     )
   })
 
-  it("keeps native slash-delimited thread IDs out of the path", async () => {
+  it("scopes a native slash-delimited ID to the server-configured Agent", async () => {
     const fetch = jsonFetch(200, {
       thread_id: slash,
       status: "idle",
       values: { agui: { events: [], warnings: [], truncated: false } },
     })
     await lastValueFrom(
-      createB4AgentRunner(InMemoryAgentRunner, { url: "http://b4.test", fetch })
+      createB4AgentRunner(InMemoryAgentRunner, {
+        url: "http://b4.test",
+        fetch,
+        agentId: "/chat#agent",
+      })
         .connect({ threadId: "a/b" })
         .pipe(toArray()),
+    )
+    expect(new Headers(fetch.mock.calls[0]?.[1]?.headers).get("b4-native-agent-id")).toBe(
+      "%2Fchat%23agent",
     )
     expect(new Headers(fetch.mock.calls[0]?.[1]?.headers).get("b4-native-thread-id")).toBe("a%2Fb")
     expect(String(fetch.mock.calls[0]?.[0])).toBe(
@@ -539,5 +546,49 @@ describe("createB4AgentRunner", () => {
     live.complete()
     expect(done).toBe(true)
     expect(seen).toEqual(EVENTS)
+  })
+})
+
+it("follows only the caller's canonical Thread for a shared native name", async () => {
+  const threadId = "8845b2ef-c491-4b45-97ca-7a9086241f61"
+  const generation = "2155e41a-571e-430f-8e67-ea65e21b5094"
+  const snapshot = (done: boolean) =>
+    Response.json({
+      thread_id: id,
+      metadata: {
+        b4: {
+          v: 1,
+          generation,
+          throughSeq: done ? 6 : 5,
+          run: { phase: done ? "settled" : "running" },
+        },
+      },
+      values: {
+        agui: {
+          canonicalThreadId: threadId,
+          events: done ? EVENTS : EVENTS.slice(0, 1),
+          truncated: false,
+          warnings: [],
+        },
+      },
+    })
+  const fetch = vi
+    .fn<typeof globalThis.fetch>()
+    .mockResolvedValueOnce(snapshot(false))
+    .mockResolvedValueOnce(
+      new Response("id: b4e1." + generation + '.6\nevent: message\ndata: {"type":"event"}\n\n', {
+        headers: { "content-type": "text/event-stream" },
+      }),
+    )
+    .mockResolvedValueOnce(snapshot(true))
+  const runner = createB4AgentRunner(InMemoryAgentRunner, { url: "http://b4.test", fetch })
+  vi.spyOn(runner, "isRunning").mockResolvedValue(true)
+  const other = vi.spyOn(InMemoryAgentRunner.prototype, "connect")
+  expect(await lastValueFrom(runner.connect({ threadId: "t-1" }).pipe(toArray()))).toEqual(EVENTS)
+  expect(other).not.toHaveBeenCalled()
+  expect(fetch.mock.calls[1]?.[0]).toBe("http://b4.test/threads/" + threadId + "/stream")
+  expect(JSON.parse(String(fetch.mock.calls[1]?.[1]?.body))).toMatchObject({
+    since: 5,
+    b4: { generation },
   })
 })

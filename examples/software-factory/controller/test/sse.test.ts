@@ -51,6 +51,10 @@ describe("parseSse", () => {
     ])
   })
 
+  it("does not turn EOF in an unfinished terminal block into success", async () => {
+    expect(await collect(streamOf('event: end\ndata: {"run":{"status":"success"}}\n'))).toEqual([])
+  })
+
   it("cancels the source stream when the consumer stops early", async () => {
     let cancelled = false
     const encoder = new TextEncoder()

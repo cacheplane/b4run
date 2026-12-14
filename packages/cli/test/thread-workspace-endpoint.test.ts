@@ -20,11 +20,17 @@ import { managedProviderFixture } from "./support/managed-provider.ts"
 
 const TOKEN = "Bearer endpoint-test-token"
 const workspaceKeys = new Map<string, string>()
+function workspaceKey(threadId: string) {
+  const key = workspaceKeys.get(threadId)
+  if (!key) throw new Error("Missing workspace key for fixture Thread")
+  return key
+}
 const roots: string[] = []
 const handlers: RuntimeFetchHandler[] = []
 afterEach(async () => {
   for (const handler of handlers.splice(0)) await handler.close()
   for (const root of roots.splice(0)) await rm(root, { recursive: true, force: true })
+  workspaceKeys.clear()
   delete (globalThis as { __b4Hold?: unknown }).__b4Hold
   delete (globalThis as { __b4Started?: unknown }).__b4Started
 })
@@ -102,7 +108,7 @@ async function fixture(
       thread_id: string
       metadata: { b4: { generation: string } }
     }
-    workspaceKeys.set(thread.thread_id, "protocol-" + thread.metadata.b4.generation)
+    workspaceKeys.set(thread.thread_id, `protocol-${thread.metadata.b4.generation}`)
     return thread.thread_id
   }
   const run = (threadId: string, route: string, input = {}) =>
@@ -130,14 +136,14 @@ it("answers what the local reader reads, on an idle thread, with the recorded di
     {
       appRoot: f.appRoot,
       provider: f.physical.provider,
-      threadId: workspaceKeys.get(threadId)!,
+      threadId: workspaceKey(threadId),
       signal: new AbortController().signal,
     },
     (reader) => inspectWorkspace(reader, {}),
   )
   expect(body.inspection).toEqual(JSON.parse(JSON.stringify(local)))
   const installation = openWorkspaceInstallationReader(f.appRoot)
-  const intent = installation.associations.get(workspaceKeys.get(threadId)!)?.intent
+  const intent = installation.associations.get(workspaceKey(threadId))?.intent
   installation.close()
   expect(body).toMatchObject({
     threadId,
@@ -146,7 +152,7 @@ it("answers what the local reader reads, on an idle thread, with the recorded di
   })
 })
 
-it("holds the run slot: 409 while a run is in flight, and a run cannot start during a read", async () => {
+it("refuses inspection of a running Thread", async () => {
   const f = await fixture()
   const threadId = await f.createThread()
   let release!: () => void
@@ -169,10 +175,13 @@ it("holds the run slot: 409 while a run is in flight, and a run cannot start dur
   expect((await f.inspect(threadId)).status).toBe(200)
 })
 
-it("a run and a delete are refused while a read holds the slot, and a cancel aborts the read", async () => {
+it("a separate inspection lease blocks Run and delete through provider unwind", async () => {
   const f = await fixture()
   const threadId = await f.createThread()
-  await f.run(threadId, "/edit#workflow", { path: "a.txt", text: "a" })
+  const finished = await f.run(threadId, "/edit#workflow", { path: "a.txt", text: "a" })
+  const {
+    run: { run_id },
+  } = (await finished.json()) as { run: { run_id: string } }
   const open = f.physical.workspaces.openWorkspaceReader?.bind(f.physical.workspaces)
   if (!open) throw new Error("the fixture reads")
   let opened!: () => void
@@ -192,6 +201,11 @@ it("a run and a delete are refused while a read holds the slot, and a cancel abo
   }
   const reading = f.inspect(threadId)
   await readerOpened
+  // A cancel for an old Run must never signal the inspection or a future Run.
+  expect((await f.call("POST", `/runs/${run_id}/cancel`)).status).toBe(204)
+  expect(readSignal?.aborted).toBe(false)
+  const history = await f.call("POST", "/runs/search", { thread_id: threadId })
+  expect(await history.json()).toMatchObject([{ run_id }])
   const run = await f.run(threadId, "/edit#workflow", { path: "b.txt", text: "b" })
   expect(run.status).toBe(409)
   expect(await run.json()).toMatchObject({ code: "thread_busy" })
@@ -199,7 +213,7 @@ it("a run and a delete are refused while a read holds the slot, and a cancel abo
   expect(deleted.status).toBe(409)
   proceed()
   expect((await reading).status).toBe(200)
-  // The slot is released with the read: the next run goes through.
+  // The provider finished, so the next Run can acquire the workspace.
   expect((await f.run(threadId, "/edit#workflow", { path: "b.txt", text: "b" })).status).toBe(200)
 
   // A client disconnect aborts the read's signal.
@@ -229,22 +243,41 @@ it("a run and a delete are refused while a read holds the slot, and a cancel abo
   await readerOpenedAgain
   abort.abort()
   expect(readSignal?.aborted).toBe(true)
-  proceedAgain()
   const aborted = await cancelled
   expect(aborted.status).toBe(499)
-  expect(await aborted.json()).toMatchObject({ error: { details: { code: "request_aborted" } } })
+  try {
+    expect((await f.inspect(threadId)).status).toBe(409)
+  } finally {
+    proceedAgain()
+  }
+  expect(await aborted.json()).toMatchObject({ code: "request_aborted" })
 })
 
-it("abandons a read the provider never answers at the deadline, and frees the slot", async () => {
+it("returns a deadline response and holds the lease through late provider unwind", async () => {
   const f = await fixture({ timeoutMs: 1_000 })
   const threadId = await f.createThread()
   await f.run(threadId, "/edit#workflow", { path: "a.txt", text: "a" })
-  f.physical.workspaces.openWorkspaceReader = () => new Promise<never>(() => {})
+  let finishRead!: (reason: unknown) => void
+  const unwind = new Promise<never>((_, reject) => {
+    finishRead = reject
+  })
+  let signal: AbortSignal | undefined
+  f.physical.workspaces.openWorkspaceReader = (input) => {
+    signal = input.signal
+    return unwind
+  }
   const response = await f.inspect(threadId)
   expect(response.status).toBe(504)
   expect(await response.json()).toMatchObject({
-    error: { details: { code: "workspace_read_timeout" } },
+    code: "workspace_read_timeout",
   })
+  try {
+    expect(signal?.aborted).toBe(true)
+    expect((await f.run(threadId, "/edit#workflow")).status).toBe(409)
+    expect((await f.call("DELETE", `/threads/${threadId}`)).status).toBe(409)
+  } finally {
+    finishRead(signal?.reason)
+  }
   expect((await f.run(threadId, "/edit#workflow", { path: "b.txt", text: "b" })).status).toBe(200)
 })
 
@@ -256,16 +289,21 @@ it("answers a read cut short by shutdown with a named code", async () => {
   const readerOpened = new Promise<void>((resolve) => {
     opened = resolve
   })
+  let finishRead!: (reason: unknown) => void
+  const unwind = new Promise<never>((_, reject) => {
+    finishRead = reject
+  })
   f.physical.workspaces.openWorkspaceReader = () => {
     opened()
-    return new Promise<never>(() => {})
+    return unwind
   }
   const reading = f.inspect(threadId)
   await readerOpened
   const closing = f.handler.close()
   const response = await reading
   expect(response.status).toBe(503)
-  expect(await response.json()).toMatchObject({ error: { details: { code: "shutting_down" } } })
+  expect(await response.json()).toMatchObject({ code: "shutting_down" })
+  finishRead(new Error("shutdown"))
   await closing
 })
 
@@ -289,7 +327,8 @@ it("refuses a root with `..` by name, and names an absent root", async () => {
   const absent = await f.inspect(threadId, { root: "draft" })
   expect(absent.status).toBe(422)
   expect(await absent.json()).toMatchObject({
-    error: { details: { code: "workspace_root_missing", root: "draft", kind: "absent" } },
+    code: "workspace_root_missing",
+    metadata: { root: "draft", kind: "absent" },
   })
 })
 
@@ -318,11 +357,12 @@ it("refuses a root that is a symlink by name, and never reads through it", async
   }
   const response = await f.inspect(threadId, { root: "draft" })
   expect(response.status).toBe(422)
-  const body = (await response.json()) as { error: { message: string } }
+  const body = (await response.json()) as { message: string }
   expect(body).toMatchObject({
-    error: { details: { code: "workspace_root_missing", root: "draft", kind: "not_directory" } },
+    code: "workspace_root_missing",
+    metadata: { root: "draft", kind: "not_directory" },
   })
-  expect(body.error.message).toContain('"draft" is a symlink')
+  expect(body.message).toContain('"draft" is a symlink')
   expect(touched.filter((path) => path.startsWith("/workspace/draft/"))).toEqual([])
 })
 
@@ -406,17 +446,17 @@ it("answers 409 workspace_changed when the workspace changes under the read", as
   }
   const response = await f.inspect(threadId)
   expect(response.status).toBe(409)
-  const body = (await response.json()) as { error: { message: string } }
-  expect(body).toMatchObject({ error: { details: { code: "workspace_changed" } } })
+  const body = (await response.json()) as { message: string }
+  expect(body).toMatchObject({ code: "workspace_changed" })
   // The worker's absolute paths stay inside the worker.
-  expect(body.error.message).not.toContain("/workspace")
+  expect(body.message).not.toContain("/workspace")
 })
 
 it("names a thread that has not run, and a thread that does not exist", async () => {
   const f = await fixture()
   const threadId = await f.createThread()
   expect(await (await f.inspect(threadId)).json()).toMatchObject({
-    error: { details: { code: "workspace_not_found" } },
+    code: "workspace_not_found",
   })
   const missing = await f.inspect("no-such-thread")
   expect(missing.status).toBe(404)
@@ -441,7 +481,7 @@ it("round-trips through readThreadWorkspace", async () => {
   const threadId = await f.createThread()
   await f.run(threadId, "/edit#workflow", { path: "draft/task.json", text: "{}" })
   const installation = openWorkspaceInstallationReader(f.appRoot)
-  const sourceDigest = installation.associations.get(workspaceKeys.get(threadId)!)?.intent
+  const sourceDigest = installation.associations.get(workspaceKey(threadId))?.intent
     .sourceDigest as string
   installation.close()
   const read = await readThreadWorkspace(

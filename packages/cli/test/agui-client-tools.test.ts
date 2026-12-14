@@ -31,8 +31,9 @@ import {
   validateClientToolStore,
 } from "../src/lib/dev/client-tool-runtime.ts"
 import { readPendingInterrupts } from "../src/lib/dev/pending-interrupts.ts"
-import { createRuntimeFetchHandler } from "../src/lib/dev/runtime-fetch-handler.ts"
+import { createRuntimeFetchHandler as createCoordinatedHandler } from "../src/lib/dev/runtime-fetch-handler.ts"
 import { nodeBootFallbacks, resolveClientToolCallStore } from "../src/lib/runtime/execute-route.ts"
+import { createStandaloneNativeHandler as createRuntimeFetchHandler } from "./helpers/standalone-native.ts"
 
 /**
  * Client-provided tools over `POST /agui/:routeId`, end to end
@@ -86,11 +87,27 @@ const OPEN_PANEL = {
   parameters: { type: "object", properties: { id: { type: "number" } } },
 }
 
-type ToolCallSpec = { id: string; name: string; arguments: Record<string, unknown> }
+type ToolCallSpec = {
+  id: string
+  name: string
+  arguments: Record<string, unknown>
+}
 
-const CALL_A: ToolCallSpec = { id: "call_a", name: "client_openPanel", arguments: { id: 7 } }
-const CALL_B: ToolCallSpec = { id: "call_b", name: "client_openPanel", arguments: { id: 8 } }
-const DEPLOY_CALL: ToolCallSpec = { id: "call_deploy", name: "deployProd", arguments: { env: "p" } }
+const CALL_A: ToolCallSpec = {
+  id: "call_a",
+  name: "client_openPanel",
+  arguments: { id: 7 },
+}
+const CALL_B: ToolCallSpec = {
+  id: "call_b",
+  name: "client_openPanel",
+  arguments: { id: 8 },
+}
+const DEPLOY_CALL: ToolCallSpec = {
+  id: "call_deploy",
+  name: "deployProd",
+  arguments: { env: "p" },
+}
 
 interface AppOptions {
   /** Inject a store through `server.agui.clientToolStore` (else the node sqlite default). */
@@ -100,7 +117,14 @@ interface AppOptions {
 
 async function fixtureApp(options: AppOptions = {}): Promise<string> {
   const appRoot = await mkdtemp(join(tmpdir(), "b4-agui-client-tools-"))
-  cleanup.push(() => rm(appRoot, { force: true, maxRetries: 5, recursive: true, retryDelay: 100 }))
+  cleanup.push(() =>
+    rm(appRoot, {
+      force: true,
+      maxRetries: 5,
+      recursive: true,
+      retryDelay: 100,
+    }),
+  )
   if (options.store) (globalThis as Record<string, unknown>)[STORE_KEY] = options.store
   const config =
     options.config ??
@@ -149,8 +173,14 @@ async function withModel(fixtures: unknown[]) {
 function toolTurnFixtures(toolCalls: readonly ToolCallSpec[]): unknown[] {
   return [
     { match: { userMessage: "again" }, response: { content: "Again." } },
-    { match: { userMessage: "hello", hasToolResult: true }, response: { content: "Opened." } },
-    { match: { userMessage: "hello" }, response: { toolCalls: [...toolCalls] } },
+    {
+      match: { userMessage: "hello", hasToolResult: true },
+      response: { content: "Opened." },
+    },
+    {
+      match: { userMessage: "hello" },
+      response: { toolCalls: [...toolCalls] },
+    },
   ]
 }
 
@@ -334,8 +364,157 @@ async function parkedRun(
     ((await readPendingInterrupts(checkpointer, threadId))?.interrupts ?? []).map(
       (park) => park.interruptId,
     )
-  return { aimock, appRoot, checkpointer, first, handler, pending, store, threadId }
+  return {
+    aimock,
+    appRoot,
+    checkpointer,
+    first,
+    handler,
+    pending,
+    store,
+    threadId,
+  }
 }
+
+test("coordinated partial answers survive restart without dispatch, replacement or duplicate execution", async () => {
+  const aimock = await withModel(toolTurnFixtures([CALL_A, CALL_B]))
+  const appRoot = await fixtureApp()
+  const threadId = crypto.randomUUID()
+  const firstHost = await createCoordinatedHandler({ appRoot })
+  const history = [USER_HELLO, assistantCalls(["call_a", "call_b"])]
+  const partialRequest = (answer = "accepted A") =>
+    aguiRequest(threadId, "partial-a", [...history, toolResult("m3", "call_a", answer)], {
+      accept: "application/vnd.ag-ui.event+proto",
+    })
+  try {
+    const first = await run(firstHost, aguiRequest(threadId, "start", [USER_HELLO]))
+    expect(finished(first.events)?.outcome).toEqual({
+      type: "success",
+      pendingToolCallIds: ["call_a", "call_b"],
+    })
+    const partial = await run(firstHost, partialRequest())
+    expect(partial.status, partial.text).toBe(200)
+    expect(partial.events.map((event) => event.type)).toEqual(["RUN_STARTED", "RUN_FINISHED"])
+    expect(finished(partial.events)?.outcome).toEqual({
+      type: "success",
+      pendingToolCallIds: ["call_b"],
+    })
+    expect(aimock.getRequests()).toHaveLength(1)
+  } finally {
+    await firstHost.close()
+  }
+  const next = await createCoordinatedHandler({ appRoot })
+  cleanup.push(() => next.close())
+  const duplicate = await run(next, partialRequest())
+  expect(duplicate.status).toBe(409)
+  const correlation = JSON.parse(duplicate.text)
+  expect(correlation).toMatchObject({
+    code: "submission_already_accepted",
+    metadata: {
+      b4: {
+        threadId,
+        receipt: { submissionKind: "agui", submissionId: "partial-a", replayed: true },
+      },
+    },
+  })
+  const settled = await next.fetch(
+    new Request("http://localhost/runs/" + correlation.metadata.b4.runId),
+  )
+  expect(await settled.json()).toMatchObject({
+    status: "success",
+    metadata: { b4: { phase: "settled" } },
+  })
+  const conflict = await run(next, partialRequest("forged A"))
+  expect(conflict.status).toBe(409)
+  expect(JSON.parse(conflict.text)).toMatchObject({ code: "submission_conflict" })
+  const retry = await run(
+    next,
+    aguiRequest(threadId, "another-id", [...history, toolResult("m3", "call_a", "forged A")]),
+  )
+  expect(finished(retry.events)?.outcome).toEqual({
+    type: "success",
+    pendingToolCallIds: ["call_b"],
+  })
+  expect(aimock.getRequests()).toHaveLength(1)
+  const complete = await run(
+    next,
+    aguiRequest(threadId, "complete-b", [...history, toolResult("m4", "call_b", "accepted B")]),
+  )
+  expect(complete.text).toContain("Opened")
+  expect(requestSequence(aimock.getRequests().at(-1))).toEqual(
+    expect.arrayContaining(["tool:call_a=accepted A", "tool:call_b=accepted B"]),
+  )
+  expect(aimock.getRequests()).toHaveLength(2)
+  const late = await run(
+    next,
+    aguiRequest(threadId, "late-b", [...history, toolResult("m4", "call_b", "late")]),
+  )
+  expect(finished(late.events)?.outcome).toEqual({ type: "success" })
+  expect(aimock.getRequests()).toHaveLength(2)
+}, 60000)
+
+test("coordinated expired client calls abandon without trusting late results", async () => {
+  const aimock = await withModel(toolTurnFixtures([CALL_A]))
+  const appRoot = await fixtureApp({
+    config: 'export default {server:{agui:{clientTools:["/park"],clientToolTtlMs:1}}}',
+  })
+  const handler = await createCoordinatedHandler({ appRoot })
+  cleanup.push(() => handler.close())
+  const threadId = crypto.randomUUID()
+  const first = await run(handler, aguiRequest(threadId, "start", [USER_HELLO]))
+  expect(finished(first.events)?.outcome).toEqual({
+    type: "success",
+    pendingToolCallIds: ["call_a"],
+  })
+  await new Promise((resolve) => setTimeout(resolve, 10))
+  const result = await run(
+    handler,
+    aguiRequest(threadId, "late", [
+      USER_HELLO,
+      assistantCalls(["call_a"]),
+      toolResult("m3", "call_a", "late answer"),
+    ]),
+  )
+  expect(result.text).toContain("Opened")
+  expect(requestSequence(aimock.getRequests().at(-1))).toContain(
+    "tool:call_a=" + ABANDONED_CLIENT_TOOL_RESULT,
+  )
+  expect(JSON.stringify(aimock.getRequests().at(-1)?.body)).not.toContain("late answer")
+}, 60000)
+
+test("a coordinated client tool can be answered across a host restart", async () => {
+  const aimock = await withModel(toolTurnFixtures([CALL_A]))
+  const appRoot = await fixtureApp()
+  const threadId = crypto.randomUUID()
+  const firstHost = await createCoordinatedHandler({ appRoot })
+  try {
+    const first = await run(firstHost, aguiRequest(threadId, "run-1", [USER_HELLO]))
+    expect(first.events, first.text).toContainEqual(
+      expect.objectContaining({
+        type: "TOOL_CALL_START",
+        toolCallName: "openPanel",
+      }),
+    )
+    expect(finished(first.events)?.outcome).toEqual({
+      type: "success",
+      pendingToolCallIds: ["call_a"],
+    })
+  } finally {
+    await firstHost.close()
+  }
+  const next = await createCoordinatedHandler({ appRoot })
+  cleanup.push(() => next.close())
+  const second = await run(
+    next,
+    aguiRequest(threadId, "run-2", [
+      USER_HELLO,
+      assistantCalls(["call_a"]),
+      toolResult("m3", "call_a", "yes"),
+    ]),
+  )
+  expect(second.text).toContain("Opened")
+  expect(requestSequence(aimock.getRequests().at(-1))).toContain("tool:call_a=yes")
+})
 
 const USER_AGAIN: AguiMessage = { id: "m9", role: "user", content: "again" }
 
@@ -376,7 +555,9 @@ test("client tool calls park and resume through fresh request-owned stores", asy
   const first = await run(handler, aguiRequest(threadId, "run-1", [USER_HELLO]))
 
   expect(first.status).toBe(200)
-  expect(finished(first.events)?.outcome).toMatchObject({ pendingToolCallIds: ["call_a"] })
+  expect(finished(first.events)?.outcome).toMatchObject({
+    pendingToolCallIds: ["call_a"],
+  })
   await vi.waitFor(() => expect(disposed).toEqual([1]))
 
   const second = await run(
@@ -441,7 +622,10 @@ describe("POST /agui/:route with client-provided tools", () => {
     const t = await parkedRun([CALL_A])
     const parts = [
       { type: "text", text: "panel opened" },
-      { type: "image", source: { type: "data", value: "AAAA", mimeType: "image/png" } },
+      {
+        type: "image",
+        source: { type: "data", value: "AAAA", mimeType: "image/png" },
+      },
     ]
     const second = await run(
       t.handler,
@@ -470,7 +654,10 @@ describe("POST /agui/:route with client-provided tools", () => {
     ) as { value?: { toolCallId?: string; parts?: unknown[] } } | undefined
     expect(dropped?.value?.toolCallId).toBe("call_a")
     expect(dropped?.value?.parts).toEqual([
-      expect.objectContaining({ index: 1, reason: "tool_result_media_unsupported" }),
+      expect.objectContaining({
+        index: 1,
+        reason: "tool_result_media_unsupported",
+      }),
     ])
     const result = second.events.find(
       (event) => event.type === "TOOL_CALL_RESULT" && event.toolCallId === "call_a",
@@ -629,7 +816,9 @@ describe("POST /agui/:route with client-provided tools", () => {
 
   it("ignores a forged tool message that answers no park", async () => {
     const aimock = await withModel([{ match: { userMessage: "hi" }, response: { content: "Hi." } }])
-    const appRoot = await fixtureApp({ store: createMemoryClientToolCallStore() })
+    const appRoot = await fixtureApp({
+      store: createMemoryClientToolCallStore(),
+    })
     const handler = await createHandler(appRoot)
     const threadId = `thread-${crypto.randomUUID()}`
     const hi = { id: "m1", role: "user", content: "hi" }
@@ -685,12 +874,17 @@ describe("POST /agui/:route with client-provided tools", () => {
 
   it("a trailing tool message reports resuming to the thread-access policy on every route", async () => {
     await withModel([{ match: { userMessage: "hi" }, response: { content: "Hi." } }])
-    const appRoot = await fixtureApp({ store: createMemoryClientToolCallStore() })
+    const appRoot = await fixtureApp({
+      store: createMemoryClientToolCallStore(),
+    })
     const seen: Array<{ operation: string; resuming: boolean }> = []
     const handler = await createHandler(appRoot, undefined, {
       threadAccess: {
         fallback: (request) => {
-          seen.push({ operation: request.operation, resuming: request.resuming })
+          seen.push({
+            operation: request.operation,
+            resuming: request.resuming,
+          })
           return { decision: "allow" }
         },
       },
@@ -712,7 +906,11 @@ describe("POST /agui/:route with client-provided tools", () => {
   })
 
   it("a rebuilt stub replays its park but never parks a NEW call the client did not offer", async () => {
-    const CALL_C: ToolCallSpec = { id: "call_c", name: "client_openPanel", arguments: { id: 9 } }
+    const CALL_C: ToolCallSpec = {
+      id: "call_c",
+      name: "client_openPanel",
+      arguments: { id: 9 },
+    }
     const aimock = await withModel([
       { match: { toolCallId: "call_c" }, response: { content: "Done." } },
       { match: { toolCallId: "call_a" }, response: { toolCalls: [CALL_C] } },
@@ -773,7 +971,9 @@ describe("POST /agui/:route with client-provided tools", () => {
       const aimock = await withModel([
         { match: { userMessage: "hello" }, response: { content: "Hi." } },
       ])
-      const appRoot = await fixtureApp({ store: createMemoryClientToolCallStore() })
+      const appRoot = await fixtureApp({
+        store: createMemoryClientToolCallStore(),
+      })
       const saver = new MemorySaver()
       const parkedTuple = {
         config: { configurable: { thread_id: "t-race", checkpoint_ns: "" } },
@@ -871,7 +1071,11 @@ describe("POST /agui/:route with client-provided tools", () => {
       { type: "text", text: "0123456789" },
       {
         type: "image",
-        source: { type: "data", value: "A".repeat(100_000), mimeType: "image/png" },
+        source: {
+          type: "data",
+          value: "A".repeat(100_000),
+          mimeType: "image/png",
+        },
       },
     ]
     const response = await run(
@@ -1231,7 +1435,9 @@ describe("a client park is bound to its route on the record, not on parked_route
   it("a stale parked_route naming another opted-in route does not let that route answer", async () => {
     const threads = await threadsStoreWithParkedRoute()
     const t = await parkedRun([CALL_A], { threadsStore: threads.store })
-    await threads.inner.updateMetadata(t.threadId, { parked_route: "/mixed#agent" })
+    await threads.inner.updateMetadata(t.threadId, {
+      parked_route: "/mixed#agent",
+    })
     const before = t.aimock.getRequests().length
     const answered = [
       USER_HELLO,
@@ -1267,12 +1473,21 @@ describe("a client park is bound to its route on the record, not on parked_route
 describe("a permission park and a client park in one model turn", () => {
   const mixedFixtures = [
     { match: { userMessage: "again" }, response: { content: "Again." } },
-    { match: { userMessage: "hello", hasToolResult: true }, response: { content: "Opened." } },
-    { match: { userMessage: "hello" }, response: { toolCalls: [DEPLOY_CALL, CALL_A] } },
+    {
+      match: { userMessage: "hello", hasToolResult: true },
+      response: { content: "Opened." },
+    },
+    {
+      match: { userMessage: "hello" },
+      response: { toolCalls: [DEPLOY_CALL, CALL_A] },
+    },
   ]
 
   async function mixedRun() {
-    const t = await parkedRun([], { route: "/mixed#agent", fixtures: mixedFixtures })
+    const t = await parkedRun([], {
+      route: "/mixed#agent",
+      fixtures: mixedFixtures,
+    })
     expect(t.first.status).toBe(200)
     const pending = await t.pending()
     expect(pending).toHaveLength(2)
@@ -1288,8 +1503,16 @@ describe("a permission park and a client park in one model turn", () => {
       role: "assistant",
       content: "",
       toolCalls: [
-        { id: "call_deploy", type: "function", function: { name: "deployProd", arguments: "{}" } },
-        { id: "call_a", type: "function", function: { name: "openPanel", arguments: "{}" } },
+        {
+          id: "call_deploy",
+          type: "function",
+          function: { name: "deployProd", arguments: "{}" },
+        },
+        {
+          id: "call_a",
+          type: "function",
+          function: { name: "openPanel", arguments: "{}" },
+        },
       ],
     },
   ]
@@ -1299,7 +1522,9 @@ describe("a permission park and a client park in one model turn", () => {
     const before = t.aimock.getRequests().length
     const response = await run(
       t.handler,
-      aguiRequest(t.threadId, "run-2", [...history, USER_AGAIN], { route: "/mixed#agent" }),
+      aguiRequest(t.threadId, "run-2", [...history, USER_AGAIN], {
+        route: "/mixed#agent",
+      }),
     )
     expect(response.status).toBe(409)
     expect(response.json().code).toBe("resume_required")
@@ -1323,7 +1548,9 @@ describe("a permission park and a client park in one model turn", () => {
     expect(first.status).toBe(409)
     expect(first.json().code).toBe("resume_required")
     expect(t.aimock.getRequests()).toHaveLength(before)
-    expect(await t.store.get(t.threadId, "call_a")).toMatchObject({ result: "panel opened" })
+    expect(await t.store.get(t.threadId, "call_a")).toMatchObject({
+      result: "panel opened",
+    })
     expect(await t.pending()).toHaveLength(2)
 
     const second = await run(
@@ -1438,7 +1665,10 @@ describe("the handler maps a failed close to a fixed error", () => {
             if (state.mode === "drop") {
               const [config, checkpoint] = args
               return {
-                configurable: { ...config.configurable, checkpoint_id: checkpoint.id },
+                configurable: {
+                  ...config.configurable,
+                  checkpoint_id: checkpoint.id,
+                },
               }
             }
             return target.put(...args)
@@ -1450,7 +1680,11 @@ describe("the handler maps a failed close to a fixed error", () => {
     return { checkpointer, state }
   }
 
-  const secretMessage: AguiMessage = { id: "m9", role: "user", content: "again SECRET-USER" }
+  const secretMessage: AguiMessage = {
+    id: "m9",
+    role: "user",
+    content: "again SECRET-USER",
+  }
 
   it("a write that does not land: 500 client_tool_close_incomplete, no turn, nothing voided", async () => {
     const fault = faultySaver()
@@ -1648,7 +1882,12 @@ describe("settling an AG-UI turn", () => {
       consumedBy: null,
       voidedAt: null,
     })
-    await withModel([{ match: { userMessage: "hello" }, response: { toolCalls: [DEPLOY_CALL] } }])
+    await withModel([
+      {
+        match: { userMessage: "hello" },
+        response: { toolCalls: [DEPLOY_CALL] },
+      },
+    ])
     const appRoot = await fixtureApp({
       store,
       config: `export default { approvals: { grants: "optional", grantStore: globalThis.__b4AguiGrantStore }, server: { agui: { clientTools: ["/park"], clientToolStore: globalThis.${STORE_KEY} } } }\n`,
@@ -1656,7 +1895,10 @@ describe("settling an AG-UI turn", () => {
     const handler = await createHandler(appRoot)
     const parked = await run(
       handler,
-      aguiRequest(t0, "run-1", [USER_HELLO], { route: "/mixed#agent", tools: [] }),
+      aguiRequest(t0, "run-1", [USER_HELLO], {
+        route: "/mixed#agent",
+        tools: [],
+      }),
     )
     expect(parked.status).toBe(200)
     expect(parked.text).toContain("perm-")
@@ -1672,9 +1914,15 @@ describe("settling an AG-UI turn", () => {
 describe("the recorder never parks a NEW call on an old record", () => {
   it("a provider id reused after its round trip is refused, not parked on the answered record", async () => {
     const aimock = await withModel([
-      { match: { userMessage: "again", hasToolResult: true }, response: { content: "Retried." } },
+      {
+        match: { userMessage: "again", hasToolResult: true },
+        response: { content: "Retried." },
+      },
       { match: { userMessage: "again" }, response: { toolCalls: [CALL_A] } },
-      { match: { userMessage: "hello", hasToolResult: true }, response: { content: "Opened." } },
+      {
+        match: { userMessage: "hello", hasToolResult: true },
+        response: { content: "Opened." },
+      },
       { match: { userMessage: "hello" }, response: { toolCalls: [CALL_A] } },
     ])
     const store = createMemoryClientToolCallStore()
@@ -1932,7 +2180,9 @@ describe("client tool boot settings and request bounds", () => {
 
   it("an AG-UI body over the ceiling is refused with 413 before it is parsed", async () => {
     await withModel([])
-    const appRoot = await fixtureApp({ store: createMemoryClientToolCallStore() })
+    const appRoot = await fixtureApp({
+      store: createMemoryClientToolCallStore(),
+    })
     const handler = await createHandler(appRoot)
     const response = await handler.fetch(
       new Request(`http://localhost/agui/${encodeURIComponent("/park#agent")}`, {
@@ -1942,7 +2192,9 @@ describe("client tool boot settings and request bounds", () => {
       }),
     )
     expect(response.status).toBe(413)
-    const body = (await response.json()) as { error?: { details?: { code?: string } } }
+    const body = (await response.json()) as {
+      error?: { details?: { code?: string } }
+    }
     expect(body.error?.details?.code).toBe("payload_too_large")
   })
 })
@@ -1951,8 +2203,14 @@ describe("the tool-call record covers every tool call on a run with a store", ()
   it("a server tool call on an app with a store is recorded as a settled server row", async () => {
     const store = createMemoryClientToolCallStore()
     await withModel([
-      { match: { userMessage: "hello", hasToolResult: true }, response: { content: "Done." } },
-      { match: { userMessage: "hello" }, response: { toolCalls: [DEPLOY_CALL] } },
+      {
+        match: { userMessage: "hello", hasToolResult: true },
+        response: { content: "Done." },
+      },
+      {
+        match: { userMessage: "hello" },
+        response: { toolCalls: [DEPLOY_CALL] },
+      },
     ])
     const appRoot = await fixtureApp({
       store,
@@ -1962,7 +2220,10 @@ describe("the tool-call record covers every tool call on a run with a store", ()
     const threadId = `thread-${crypto.randomUUID()}`
     const first = await run(
       handler,
-      aguiRequest(threadId, "run-1", [USER_HELLO], { route: "/plain#agent", tools: [] }),
+      aguiRequest(threadId, "run-1", [USER_HELLO], {
+        route: "/plain#agent",
+        tools: [],
+      }),
     )
     expect(first.status).toBe(200)
     expect(finished(first.events)?.outcome).toEqual({ type: "success" })
@@ -1980,15 +2241,24 @@ describe("the tool-call record covers every tool call on a run with a store", ()
 
   it("an app with no store records nothing and runs unchanged", async () => {
     await withModel([
-      { match: { userMessage: "hello", hasToolResult: true }, response: { content: "Done." } },
-      { match: { userMessage: "hello" }, response: { toolCalls: [DEPLOY_CALL] } },
+      {
+        match: { userMessage: "hello", hasToolResult: true },
+        response: { content: "Done." },
+      },
+      {
+        match: { userMessage: "hello" },
+        response: { toolCalls: [DEPLOY_CALL] },
+      },
     ])
     const appRoot = await fixtureApp({ config: "export default {}\n" })
     const handler = await createHandler(appRoot)
     const threadId = `thread-${crypto.randomUUID()}`
     const first = await run(
       handler,
-      aguiRequest(threadId, "run-1", [USER_HELLO], { route: "/plain#agent", tools: [] }),
+      aguiRequest(threadId, "run-1", [USER_HELLO], {
+        route: "/plain#agent",
+        tools: [],
+      }),
     )
     expect(first.status).toBe(200)
     expect(await resolveClientToolCallStore(appRoot)).toBeUndefined()
@@ -2060,13 +2330,21 @@ describe("the tool-call record covers every tool call on a run with a store", ()
 
   it("a leftover default store file still resolves a store but records no server calls, and boot says so", async () => {
     await withModel([
-      { match: { userMessage: "hello", hasToolResult: true }, response: { content: "Done." } },
-      { match: { userMessage: "hello" }, response: { toolCalls: [DEPLOY_CALL] } },
+      {
+        match: { userMessage: "hello", hasToolResult: true },
+        response: { content: "Done." },
+      },
+      {
+        match: { userMessage: "hello" },
+        response: { toolCalls: [DEPLOY_CALL] },
+      },
     ])
     // No opt-in and no configured store, but the default file exists.
     const appRoot = await fixtureApp({ config: "export default {}\n" })
     await mkdir(join(appRoot, ".b4"), { recursive: true })
-    createClientToolCallStore({ path: join(appRoot, ".b4/client-tool-calls.sqlite") })
+    createClientToolCallStore({
+      path: join(appRoot, ".b4/client-tool-calls.sqlite"),
+    })
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {})
     try {
       const handler = await createHandler(appRoot)
@@ -2077,7 +2355,10 @@ describe("the tool-call record covers every tool call on a run with a store", ()
       const threadId = `thread-${crypto.randomUUID()}`
       const first = await run(
         handler,
-        aguiRequest(threadId, "run-1", [USER_HELLO], { route: "/plain#agent", tools: [] }),
+        aguiRequest(threadId, "run-1", [USER_HELLO], {
+          route: "/plain#agent",
+          tools: [],
+        }),
       )
       expect(first.status).toBe(200)
       const store = await resolveClientToolCallStore(appRoot)
@@ -2091,8 +2372,14 @@ describe("the tool-call record covers every tool call on a run with a store", ()
   it("a configured store with no route opted in records server calls", async () => {
     const store = createMemoryClientToolCallStore()
     await withModel([
-      { match: { userMessage: "hello", hasToolResult: true }, response: { content: "Done." } },
-      { match: { userMessage: "hello" }, response: { toolCalls: [DEPLOY_CALL] } },
+      {
+        match: { userMessage: "hello", hasToolResult: true },
+        response: { content: "Done." },
+      },
+      {
+        match: { userMessage: "hello" },
+        response: { toolCalls: [DEPLOY_CALL] },
+      },
     ])
     const appRoot = await fixtureApp({
       store,
@@ -2102,7 +2389,10 @@ describe("the tool-call record covers every tool call on a run with a store", ()
     const threadId = `thread-${crypto.randomUUID()}`
     const first = await run(
       handler,
-      aguiRequest(threadId, "run-1", [USER_HELLO], { route: "/plain#agent", tools: [] }),
+      aguiRequest(threadId, "run-1", [USER_HELLO], {
+        route: "/plain#agent",
+        tools: [],
+      }),
     )
     expect(first.status).toBe(200)
     expect((await store.listForThread(threadId)).map((r) => [r.kind, r.toolName])).toEqual([
@@ -2114,10 +2404,16 @@ describe("the tool-call record covers every tool call on a run with a store", ()
     expect(resolveRecordsServerCalls(undefined)).toBe(false)
     expect(resolveRecordsServerCalls({})).toBe(false)
     expect(resolveRecordsServerCalls({ server: { agui: { clientTools: [] } } })).toBe(false)
-    expect(resolveRecordsServerCalls({ server: { agui: { clientTools: ["/park"] } } })).toBe(true)
     expect(
       resolveRecordsServerCalls({
-        server: { agui: { clientToolStore: createMemoryClientToolCallStore() } },
+        server: { agui: { clientTools: ["/park"] } },
+      }),
+    ).toBe(true)
+    expect(
+      resolveRecordsServerCalls({
+        server: {
+          agui: { clientToolStore: createMemoryClientToolCallStore() },
+        },
       }),
     ).toBe(true)
   })
@@ -2125,7 +2421,10 @@ describe("the tool-call record covers every tool call on a run with a store", ()
   it("a subagent's calls name the child route and the task that launched them; the task row names the run's route", async () => {
     const store = createMemoryClientToolCallStore()
     await withModel([
-      { match: { userMessage: "hello", hasToolResult: true }, response: { content: "Done." } },
+      {
+        match: { userMessage: "hello", hasToolResult: true },
+        response: { content: "Done." },
+      },
       {
         match: { userMessage: "hello" },
         response: {
@@ -2144,7 +2443,9 @@ describe("the tool-call record covers every tool call on a run with a store", ()
       },
       {
         match: { userMessage: "read note 7" },
-        response: { toolCalls: [{ id: "call_read_1", name: "readNote", arguments: { id: "7" } }] },
+        response: {
+          toolCalls: [{ id: "call_read_1", name: "readNote", arguments: { id: "7" } }],
+        },
       },
     ])
     const appRoot = await fixtureApp({
@@ -2155,7 +2456,10 @@ describe("the tool-call record covers every tool call on a run with a store", ()
     const threadId = `thread-${crypto.randomUUID()}`
     const first = await run(
       handler,
-      aguiRequest(threadId, "run-1", [USER_HELLO], { route: "/plain#agent", tools: [] }),
+      aguiRequest(threadId, "run-1", [USER_HELLO], {
+        route: "/plain#agent",
+        tools: [],
+      }),
     )
     expect(first.status).toBe(200)
     const rows = new Map((await store.listForThread(threadId)).map((r) => [r.toolCallId, r]))
@@ -2180,7 +2484,10 @@ describe("the tool-call record covers every tool call on a run with a store", ()
   it("a client park on a thread with subagent rows still resumes on its route", async () => {
     const store = createMemoryClientToolCallStore()
     await withModel([
-      { match: { userMessage: "hello", hasToolResult: true }, response: { content: "Opened." } },
+      {
+        match: { userMessage: "hello", hasToolResult: true },
+        response: { content: "Opened." },
+      },
       {
         match: { userMessage: "hello" },
         response: {
@@ -2200,7 +2507,9 @@ describe("the tool-call record covers every tool call on a run with a store", ()
       },
       {
         match: { userMessage: "read note 7" },
-        response: { toolCalls: [{ id: "call_read_1", name: "readNote", arguments: { id: "7" } }] },
+        response: {
+          toolCalls: [{ id: "call_read_1", name: "readNote", arguments: { id: "7" } }],
+        },
       },
     ])
     const appRoot = await fixtureApp({
@@ -2211,7 +2520,10 @@ describe("the tool-call record covers every tool call on a run with a store", ()
     const threadId = `thread-${crypto.randomUUID()}`
     const first = await run(
       handler,
-      aguiRequest(threadId, "run-1", [USER_HELLO], { route: "/plain#agent", tools: [OPEN_PANEL] }),
+      aguiRequest(threadId, "run-1", [USER_HELLO], {
+        route: "/plain#agent",
+        tools: [OPEN_PANEL],
+      }),
     )
     expect(first.status).toBe(200)
     expect(finished(first.events)?.outcome).toEqual({
@@ -2279,7 +2591,10 @@ describe("the record readers stay within what the request owns", () => {
     const store: ClientToolCallStore = {
       ...inner,
       answer: (options) =>
-        inner.answer({ ...options, at: new Date(Date.now() - 300_000).toISOString() }),
+        inner.answer({
+          ...options,
+          at: new Date(Date.now() - 300_000).toISOString(),
+        }),
     }
     const t = await parkedRun([CALL_A, CALL_B], {
       store,
@@ -2319,7 +2634,11 @@ describe("the record readers stay within what the request owns", () => {
   })
 
   it("a resumed turn that parks a new call reports only that call, not a stray from another run", async () => {
-    const CALL_C: ToolCallSpec = { id: "call_c", name: "client_openPanel", arguments: { id: 9 } }
+    const CALL_C: ToolCallSpec = {
+      id: "call_c",
+      name: "client_openPanel",
+      arguments: { id: 9 },
+    }
     const t = await parkedRun([CALL_A], {
       fixtures: [
         { match: { toolCallId: "call_c" }, response: { content: "Done." } },

@@ -109,9 +109,9 @@ Choose those stores in [Persistence and Tenancy](/docs/persistence), and coordin
 
 ## Health and shutdown
 
-`GET /healthz` returns a process-level success response. Treat it as **liveness**, not dependency readiness. The handler never queries the model, database or sandbox provider. In an embedded fetch/Hono assembly with `requestStores`, stores are built before route dispatch, so even a health request can fail before the handler runs. That still isn't a complete dependency check.
+`GET /healthz` checks process liveness without building request stores. `GET /readyz` checks required stores, including coordinated runtime storage when configured. It returns `503` on failure or timeout. Neither check invokes a model.
 
-The generated `.b4/build/server.mjs` does not currently install signal handlers. `serveRuntime()` handles signals only when a caller opts in with `installSignalHandlers: true`. A larger host can handle signals itself and call `await runtime.close()` in its shutdown path. Plan rollout grace periods and request draining around this.
+The generated `.b4/build/server.mjs` enables ordered shutdown on SIGINT and SIGTERM. When embedding `serveRuntime()`, pass `installSignalHandlers: true` or call `await runtime.close()` from your host's shutdown handler. Allow time for active requests and owned executions to drain.
 
 ## Production checklist
 

@@ -1005,6 +1005,7 @@ export const API_REQUIRED_CONTRACT_KEYS = [
   "@b4run/ag-ui#./sse:agUiContentType",
   "@b4run/ag-ui#./sse:encodeAgUiEvent",
   "@b4run/ag-ui#./client:B4HttpAgent",
+  "@b4run/ag-ui#./client:B4SubmissionAcceptedError",
   "@b4run/ag-ui#.:B4_PLAN_ACTIVITY_TYPE",
   "@b4run/ag-ui#.:B4RunInput",
   "@b4run/ag-ui#.:B4PlanActivityContent",

@@ -135,6 +135,17 @@ export function sqliteRuntimeStorage(
                   .run(next.status, JSON.stringify(next), generation, jobId, token).changes === 1,
             ),
         },
+        engine: "sqlite",
+        async probeInstallation() {
+          read((db) => {
+            const row = db
+              .prepare(
+                "SELECT 1 FROM runtime_installation WHERE singleton=1 AND version=2 AND installation_id=?",
+              )
+              .get(installation.installationId)
+            if (!row) throw new Error("Runtime installation unavailable")
+          })
+        },
         historySigningKey: () =>
           read((db) => {
             const row = db

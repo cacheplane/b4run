@@ -115,6 +115,25 @@ it("does not infer completion from EOF or ASP errors", async () => {
     reason: "capacity_exceeded",
   })
 })
+it("reports cancellation, and refuses an unknown terminal status", async () => {
+  const write = vi.fn()
+  const end = (status: string) =>
+    frame(2, "custom", {
+      name: "b4.run",
+      payload: { runId, phase: "settled", status, reason: "user_stop" },
+    })
+  expect(
+    await consumeAttachStream({ ...selection, body: feed(end("interrupted")), write }),
+  ).toEqual({ outcome: "done" })
+  expect(write).toHaveBeenCalledWith("[outcome] interrupted user_stop\n")
+  write.mockClear()
+  expect(await consumeAttachStream({ ...selection, body: feed(end("unknown")), write })).toEqual({
+    outcome: "detached",
+    reason: "resync_required",
+  })
+  expect(write).not.toHaveBeenCalled()
+})
+
 it("emits raw message frames with durable IDs in JSON mode", async () => {
   const write = vi.fn()
   await consumeAttachStream({ ...selection, body: feed(settled(4)), json: true, write })

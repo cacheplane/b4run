@@ -19,6 +19,7 @@ import { authorizeInheritedAgents } from "../../runtime/state.js"
 import { runtimeStorageRegistration } from "../../runtime/storage-host.js"
 import { makeProtocolThreadGate } from "../thread-gate.js"
 import { ProtocolError } from "./errors.js"
+import { assertRequestGeneration } from "./request-generation.js"
 import type { ProtocolRunService } from "./routes-runs.js"
 
 type RunOperation =
@@ -61,6 +62,7 @@ export async function withRun<T>(
     request.signal.throwIfAborted()
     const candidate = await backend.findRun(runId)
     if (!candidate) throw new ProtocolError("not_found")
+    assertRequestGeneration(request, candidate.scope)
     const { threadId, generation } = candidate.scope
     const authorize = async (
       value: RuntimeRetainedSubject,

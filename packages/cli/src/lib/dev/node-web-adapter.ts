@@ -1,4 +1,5 @@
-import type { IncomingMessage, ServerResponse } from "node:http"
+import { type IncomingMessage, type ServerResponse, STATUS_CODES } from "node:http"
+import type { Duplex } from "node:stream"
 
 /**
  * The request body as a web stream the adapter owns. Nothing touches the socket
@@ -66,13 +67,17 @@ function drainableBody(req: IncomingMessage): ReadableStream<Uint8Array> {
  * signal keys off that. Without `res` (e.g. a bare injected request), the
  * request's `close` event is the only disconnect signal available.
  */
-export function toWebRequest(req: IncomingMessage, res?: ServerResponse): Request {
+export function toWebRequest(
+  req: IncomingMessage,
+  res?: ServerResponse,
+  upgradeSignal?: AbortSignal,
+): Request {
   const controller = new AbortController()
   if (res) {
     res.on("close", () => {
       if (!res.writableEnded) controller.abort()
     })
-  } else {
+  } else if (!upgradeSignal) {
     req.on("close", () => controller.abort())
   }
 
@@ -107,7 +112,7 @@ export function toWebRequest(req: IncomingMessage, res?: ServerResponse): Reques
   return new Request(url, {
     method,
     headers,
-    signal: controller.signal,
+    signal: upgradeSignal ?? controller.signal,
     ...(hasBody ? { body: drainableBody(req), duplex: "half" } : {}),
   } as RequestInit & { duplex?: "half" })
 }
@@ -203,4 +208,19 @@ export async function writeNodeResponse(res: ServerResponse, response: Response)
     res.off("error", onDisconnect)
     reader.releaseLock()
   }
+}
+
+/** Fail a handshake with an ordinary HTTP error before giving the socket to ws. */
+export async function writeUpgradeResponse(socket: Duplex, response: Response) {
+  const body = Buffer.from(await response.arrayBuffer())
+  const lines = [
+    `HTTP/1.1 ${response.status} ${STATUS_CODES[response.status]}`,
+    "Connection: close",
+    "Cache-Control: no-store",
+    "Content-Type: application/json",
+    `Content-Length: ${body.byteLength}`,
+  ]
+  if (response.status === 429) lines.push("Retry-After: 1")
+  socket.write(`${lines.join("\r\n")}\r\n\r\n`)
+  socket.end(body)
 }

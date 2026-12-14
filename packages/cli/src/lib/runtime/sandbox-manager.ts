@@ -69,15 +69,16 @@ export class SandboxManager {
     threadId: string,
     request: ThreadWorkspaceInspectRequest,
     signal: AbortSignal,
+    track?: (work: Promise<unknown>) => void,
   ): Promise<ThreadWorkspaceInspectOutcome> {
     if (!this.#managed || !this.#protocol.read)
       throw new Error("Workspace reads are not served by this app (sandbox.workspaceRead)")
-    return this.#managed.inspectThread(
-      threadId,
-      request,
-      signal,
-      this.#protocol.readTimeoutMs !== undefined ? { timeoutMs: this.#protocol.readTimeoutMs } : {},
-    )
+    return this.#managed.inspectThread(threadId, request, signal, {
+      ...(this.#protocol.readTimeoutMs !== undefined
+        ? { timeoutMs: this.#protocol.readTimeoutMs }
+        : {}),
+      ...(track ? { track } : {}),
+    })
   }
 
   #stagedManager(): ManagedWorkspaceManager {

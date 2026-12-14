@@ -552,6 +552,52 @@ function deferred() {
   return { resolve, promise }
 }
 
+it("a reduced execution owner observes another host's exact cancellation without a queue scan", async () => {
+  const entered = deferred()
+  const finish = deferred()
+  const s = await setup(async ({ stopSignal }) => {
+    entered.resolve()
+    await Promise.race([
+      finish.promise,
+      new Promise<void>((resolve) =>
+        stopSignal.addEventListener("abort", () => resolve(), { once: true }),
+      ),
+    ])
+    stopSignal.throwIfAborted()
+    return { values: {} }
+  })
+  const peer = createExecutionHost({
+    ...s.f.authority,
+    async invoke() {
+      throw new Error("The control host must not run work")
+    },
+  })
+  close.push(
+    () => peer.close(),
+    async () => finish.resolve(),
+  )
+  const accepted = await s.service.admission.admit(s.f.request(), keep())
+  await s.execution.tick(accepted)
+  await entered.promise
+  await peer.cancel(s.f.request(), threadId, accepted.runId, { wait: false })
+  try {
+    await vi.waitFor(
+      async () => {
+        const response = await s.call("/runs/" + accepted.runId)
+        expect(await response.json()).toMatchObject({
+          status: "interrupted",
+          metadata: { b4: { reason: "user_stop" } },
+        })
+      },
+      { timeout: 4000 },
+    )
+  } finally {
+    finish.resolve()
+  }
+  await s.execution.idle()
+  expect(s.count()).toBe(1)
+}, 10_000)
+
 it.each(["cancel", "continue"] as const)(
   "Node HTTP passive join and owning disconnect (%s)",
   async (on_disconnect) => {

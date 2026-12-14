@@ -19,6 +19,7 @@ export const RUNTIME_ROUTE_SEGMENTS = [
   "agents",
   "runs",
   "threads",
+  "store",
   "memory",
   "workspace",
 ] as const

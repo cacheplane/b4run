@@ -22,6 +22,16 @@ describe("proxy allowlist", () => {
     expect(resolveProxyTarget("GET", ["threads", "t1", "events"], BASE)).toBeNull()
   })
 
+  test("never proxies generic Store or Run access, even for a demo owner", () => {
+    for (const method of ["GET", "PUT", "POST", "DELETE"]) {
+      expect(resolveProxyTarget(method, ["store", "items"], BASE)).toBeNull()
+      expect(resolveProxyTarget(method, ["store", "items", "search"], BASE)).toBeNull()
+      expect(resolveProxyTarget(method, ["store", "namespaces"], BASE)).toBeNull()
+      expect(resolveProxyTarget(method, ["runs"], BASE)).toBeNull()
+      expect(resolveProxyTarget(method, ["runs", "stream"], BASE)).toBeNull()
+    }
+  })
+
   test("rejects the wrong method on an allowed path", () => {
     expect(resolveProxyTarget("POST", ["memory", "candidates"], BASE)).toBeNull()
     expect(resolveProxyTarget("DELETE", ["memory", "candidates"], BASE)).toBeNull()

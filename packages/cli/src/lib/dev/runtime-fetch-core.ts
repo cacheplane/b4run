@@ -30,6 +30,7 @@ import type { B4StaticModules } from "../runtime/static-modules-core.js"
 import {
   NO_WORKSPACE_PROTOCOL,
   openedWorkspaceProtocol,
+  WorkspaceInspectionLeases,
   workspaceProtocolPolicyMessage,
 } from "../runtime/workspace-protocol.js"
 import { checkAgentProtocolDefault } from "../verify/check-runtime.js"
@@ -41,7 +42,6 @@ import {
 } from "./approval-grants.js"
 import { authBootLine, bindAuth, requestPrincipal, setRequestPrincipal } from "./auth.js"
 import {
-  payloadTooLarge,
   RequestBodyTimeoutError,
   RequestBodyTooLargeError,
   readBoundedText,
@@ -68,8 +68,15 @@ import { createPendingResumeClaims, type PendingResumeClaims } from "./pending-i
 import { ProtocolError, protocolErrorResponse } from "./protocol/errors.js"
 import { createProtocolRoutes } from "./protocol/routes.js"
 import {
+  awaitReady,
+  boundReadiness,
+  READINESS_PROBE_THREAD_ID,
+  type ReadinessReport,
+  readinessResponse,
+  runReadinessChecks,
+} from "./readiness.js"
+import {
   bindRequestRunAdmission,
-  claimRequestRun,
   forgetRequestRunAdmission,
   releaseRequestRun,
   requestRunAdmission,
@@ -92,6 +99,7 @@ import {
   parseThreadWorkspaceRequest,
   threadWorkspaceResponse,
   uploaderStampProblem,
+  workspaceErrorBody,
 } from "./thread-workspace-http.js"
 
 // ---------------------------------------------------------------------------
@@ -289,68 +297,6 @@ export interface RouteMatcher {
 }
 
 /**
- * One store's readiness verdict. `error` is the redacted failure message —
- * see `redactCredentials` — and `code` the registry code when the error
- * carried one (a store the edge factory omitted reports `B4_E5301`).
- */
-export type ReadinessCheck =
-  | { readonly status: "ok" }
-  | { readonly status: "failed"; readonly error: string; readonly code?: string }
-
-export interface ReadinessReport {
-  readonly status: "ready" | "not_ready"
-  readonly checks: Record<string, ReadinessCheck>
-}
-
-/** Longest failure message `/readyz` will echo back; a driver stack is not a probe result. */
-const READINESS_ERROR_MAX_CHARS = 500
-
-/**
- * Strip the userinfo out of every URL in a message: a driver that fails to
- * connect frequently quotes the connection string it was given, and a probe
- * body is served to whoever asked. `postgres://app:s3cret@db/b4` becomes
- * `postgres://***@db/b4` — the host stays, because "which database" is the
- * useful half.
- */
-export function redactCredentials(message: string): string {
-  return message.replace(/([a-z][a-z0-9+.-]*:\/\/)[^\s/@]+@/gi, "$1***@")
-}
-
-/**
- * Rendered through `formatErrorChain`, for the same reason the catch-all uses
- * it: the Postgres drivers reject with a DOM `ErrorEvent`, which is not an
- * `Error` and whose `String()` is `[object ErrorEvent]` — so the one failure
- * `/readyz` exists to name would arrive with no name at all. The chain also
- * carries the root cause's own code, which a single message would drop.
- *
- * Then redacted, and that order matters: the chain is built from driver
- * messages, and a driver that could not connect frequently quotes the whole
- * connection string back. The catch-all only logs its chain to stderr; this one
- * goes into a response body, so it is redacted before it is served.
- */
-function describeReadinessFailure(error: unknown): Extract<ReadinessCheck, { status: "failed" }> {
-  const message = redactCredentials(formatErrorChain(error)).slice(0, READINESS_ERROR_MAX_CHARS)
-  // `b4ErrorCodeOf`, not the chain's own `code`: this field is the registry
-  // code an operator can look up, and the registry is what validates it.
-  const code = b4ErrorCodeOf(error)
-  return { error: message, status: "failed", ...(code ? { code } : {}) }
-}
-
-/**
- * Thread id no thread will ever carry, so each store probe is a real query
- * against the real schema that reads nothing back. Stores that migrate lazily
- * (the Postgres trio) run their migration on the way, which is what makes a
- * fresh database report ready only once its schema exists.
- */
-const READINESS_PROBE_THREAD_ID = "b4-readyz-probe"
-
-/** A store that can migrate exposes `ready()`; the probe awaits it when present. */
-async function awaitReady(store: unknown): Promise<void> {
-  const ready = (store as { ready?: unknown }).ready
-  if (typeof ready === "function") await (ready as () => Promise<void>).call(store)
-}
-
-/**
  * What one request keeps alive: the stores built for it, and the two lifetimes
  * that must BOTH end before those stores may be disposed — the response body,
  * and any run slot the request's route work still holds.
@@ -390,6 +336,12 @@ interface RequestLifetime {
 // ---------------------------------------------------------------------------
 
 export interface RuntimeFetchHandler {
+  /** Internal Node upgrade binding. Ordinary Fetch handlers never advertise an upgrade. */
+  readonly websocket?: {
+    readonly resolve: import("./auth.js").BoundAuth["resolve"]
+    readonly cors: import("./cors.js").CorsPolicy | undefined
+    readonly services: ReturnType<typeof createProtocolRoutes>["services"]
+  }
   readonly fetch: (request: Request) => Promise<Response>
   readonly close: () => Promise<void>
   readonly state: {
@@ -413,6 +365,9 @@ export interface RuntimeFetchHandler {
 }
 
 /** How long close() waits for in-flight requests before proceeding anyway. */
+// Bound simultaneous body decoding across handlers sharing this process.
+let uploadInFlight = false
+
 const CLOSE_DRAIN_DEADLINE_MS = 30_000
 const AP_SSE_HEARTBEAT_INTERVAL_MS = 15_000
 const _AP_SSE_HEARTBEAT = new TextEncoder().encode(": ping\n\n")
@@ -423,6 +378,8 @@ export async function createRuntimeFetchHandler(
   options: StartRuntimeServerOptions & {
     /** Internal/test hook: override the close() drain deadline (default 30s). */
     readonly drainDeadlineMs?: number
+    /** Set by the Node adapter, never inferred from the storage provider. */
+    readonly nodeLifetime?: boolean
     /** Internal Node hint for an absent default SQLite installation. */
     readonly deferEmptyProtocolStorage?: boolean
     /** Internal/test hook: override AP SSE heartbeat interval (default 15s). */
@@ -818,6 +775,7 @@ export async function createRuntimeFetchHandler(
     // it: a run whose HTTP response has already been sent can still be executing
     // (a cancelled stream, or an abandoned wait), and that work must finish before
     // sandboxes are released.
+    const inspections = new WorkspaceInspectionLeases()
     const runRegistry = createRunRegistry()
     const resumeClaims = createPendingResumeClaims()
 
@@ -1022,35 +980,17 @@ export async function createRuntimeFetchHandler(
       }
     }
 
-    /**
-     * `/readyz`'s body: one verdict per durable store this request resolves,
-     * each a real query against the real schema (see `READINESS_PROBE_THREAD_ID`).
-     *
-     * Every failure is reported, none raised — a probe that 500s on the first
-     * bad store cannot name the second. The memory store is deliberately not
-     * probed: it is lazily resolved and optional, and probing it would build it
-     * for an app that never configured memory.
-     *
-     * Logged to stderr once per distinct cause, the way the catch-all logs a
-     * misconfiguration: the operator gets the reason, and a probe firing every
-     * few seconds does not flood the log with it.
-     */
     const probeReadiness = async (request: Request): Promise<ReadinessReport> => {
-      const checks: Record<string, ReadinessCheck> = {}
       const lifetime = perRequest.get(request)
-      const record = (name: string, error: unknown): void => {
-        const check = describeReadinessFailure(error)
-        checks[name] = check
-        const line = `readiness check ${name} failed — ${check.error}`
-        if (!loggedFailures.has(line)) {
-          loggedFailures.add(line)
-          console.error(`B4.run runtime not ready — ${line}`)
-        }
-      }
-      if (lifetime && "storesError" in lifetime) {
-        record("requestStores", lifetime.storesError)
-        return { checks, status: "not_ready" }
-      }
+      if (lifetime && "storesError" in lifetime)
+        return runReadinessChecks(
+          {
+            requestStores: async () => {
+              throw lifetime.storesError
+            },
+          },
+          loggedFailures,
+        )
       const probes: Record<string, () => Promise<void>> = {
         checkpointer: async () => {
           const checkpointer = getCheckpointer(request)
@@ -1071,28 +1011,55 @@ export async function createRuntimeFetchHandler(
           await store.getThread(READINESS_PROBE_THREAD_ID)
         },
       }
-      for (const [name, probe] of Object.entries(probes)) {
-        try {
-          await probe()
-          checks[name] = { status: "ok" }
-        } catch (error) {
-          record(name, error)
+      if (options.runtimeStorage) probes.coordinator = protocol.ready
+      if (recordsServerCalls)
+        probes.clientToolStore = async () => {
+          const store = requireStore(getClientTools(request).store, "clientToolStore")
+          await awaitReady(store)
+          await store.listForThread(READINESS_PROBE_THREAD_ID)
         }
-      }
-      const ready = Object.values(checks).every((check) => check.status === "ok")
-      return { checks, status: ready ? "ready" : "not_ready" }
+      if (approvalGrants.mode !== "off")
+        probes.grantStore = async () => {
+          const store = requireStore(approvalGrants.store, "grantStore")
+          await awaitReady(store)
+          await store.listForThread(READINESS_PROBE_THREAD_ID)
+        }
+      // A memory extension is optional until an app configures it. Probe a
+      // point lookup only. Search would invoke embedding providers.
+      if (
+        options.memoryStore ||
+        bootConfig?.memory?.store ||
+        options.modules?.routes.some((route) => route.memory)
+      )
+        probes.memoryStore = async () => {
+          const store =
+            lifetime?.stores.memoryStore ??
+            (options.memoryStore ? await getMemoryStore() : bootConfig?.memory?.store) ??
+            (await getMemoryStoreFor(request))
+          await awaitReady(store)
+          await store.get(READINESS_PROBE_THREAD_ID)
+        }
+      return runReadinessChecks(probes, loggedFailures)
     }
 
     const apSseHeartbeatIntervalMs =
       options.apSseHeartbeatIntervalMs ?? AP_SSE_HEARTBEAT_INTERVAL_MS
     const apAttachMaxViewers = options.apAttachMaxViewers ?? AP_ATTACH_MAX_VIEWERS
     const corsPolicy = resolveCorsPolicy(bootConfig?.server?.cors)
+    const nodeLifetime =
+      options.nodeLifetime === true &&
+      !options.requestStores &&
+      options.protocolProfile !== "host-reduced"
+    const websocket = Boolean(nodeLifetime && options.websocket && options.runtimeStorage)
     const protocol = createProtocolRoutes({
+      nodeLifetime,
+      websocket,
+      ...(middlewareAfter ? { middlewareAfter } : {}),
       nativeStores: (request) => ({
         threadsStore: getThreadsStore(request),
         checkpointer: getCheckpointer(request),
       }),
-      isInspecting: (id) => runRegistry.has(id),
+      isInspecting: (id) => inspections.has(id),
       appRoot: options.appRoot,
       registry,
       middleware,
@@ -1102,7 +1069,6 @@ export async function createRuntimeFetchHandler(
       ...(bootConfig ? { config: bootConfig } : {}),
       boot: { ...boot, ...(options.modules ? { staticModules: options.modules } : {}) },
       ...(options.runtimeStorage ? { factory: options.runtimeStorage } : {}),
-      ...(options.protocolProfile ? { profile: options.protocolProfile } : {}),
       ...(threadAccess ? { policy: threadAccess } : {}),
       ...(threadsStore ? { threadsStore } : {}),
       ...(permissionsStore ? { permissionsStore } : {}),
@@ -1113,7 +1079,9 @@ export async function createRuntimeFetchHandler(
       shutdown: shutdownController.signal,
     })
     const routes = buildRouteTable({
+      inspections,
       protocolWorkspace: protocol.workspace,
+      ...(options.runtimeStorage ? { protocol: protocol.services } : {}),
       ownsProtocolThread: protocol.owns,
       createNative: protocol.createNative,
       probeReadiness,
@@ -1154,16 +1122,25 @@ export async function createRuntimeFetchHandler(
       let transferredToStream = false
       let lifetime: RequestLifetime | undefined
       try {
-        // Before anything else, including store construction: this app asks for a
-        // feature this runtime cannot serve, so every request fails identically
-        // until the deployment changes. Inside the try so it travels the same
-        // catch-all — logged once, coded, with a docs URL.
-        if (capabilityError) throw capabilityError
         // Matched BEFORE the stores are built, because the two probes are the
         // only routes that decide for themselves what to do with the factory —
         // see `RouteMatcher.probe`.
         const matched = matchRoute(routes, request)
         const probe = matched?.route.probe
+        if (capabilityError && probe !== "liveness") {
+          if (probe === "readiness")
+            return readinessResponse(
+              await runReadinessChecks(
+                {
+                  runtime: async () => {
+                    throw capabilityError
+                  },
+                },
+                loggedFailures,
+              ),
+            )
+          throw capabilityError
+        }
         // Inside the try on purpose: a factory that throws (a pool that cannot
         // connect) must become a 500 through the handler below, not leak the
         // in-flight slot and wedge close()'s drain.
@@ -1179,9 +1156,8 @@ export async function createRuntimeFetchHandler(
             try {
               stores = await options.requestStores(request)
             } catch (error) {
-              // `/readyz` answers 503 naming the factory, not a bare 500: the
-              // factory's message is what says WHICH binding is missing.
-              storesError = error
+              // Preserve even a rejection with no reason as a failed factory check.
+              storesError = error ?? new Error("Request store setup failed")
             }
           } else {
             stores = await options.requestStores(request)
@@ -1361,13 +1337,18 @@ export async function createRuntimeFetchHandler(
         const startedAt = Date.now()
         const check = () => {
           const activeRuns = runRegistry.activeCount()
-          if (state.activeRequests === 0 && activeRuns === 0 && pendingDisposals.size === 0) {
+          if (
+            state.activeRequests === 0 &&
+            activeRuns === 0 &&
+            inspections.size === 0 &&
+            pendingDisposals.size === 0
+          ) {
             resolve()
             return
           }
           if (Date.now() - startedAt >= drainDeadlineMs) {
             console.warn(
-              `close(): ${state.activeRequests} request(s), ` +
+              `close(): ${state.activeRequests} request(s), ${inspections.size} inspection(s), ` +
                 `${pendingDisposals.size} store disposal(s) and ${activeRuns} run(s) still ` +
                 `active after ${Math.round(drainDeadlineMs / 1000)}s — proceeding with shutdown`,
             )
@@ -1416,13 +1397,32 @@ export async function createRuntimeFetchHandler(
       // preflight, and the request proceeds normally.
       const preflight = corsPreflightResponse(corsPolicy, request)
       if (preflight !== undefined) return preflight
-      return applyCorsHeaders(corsPolicy, request, await serveRoutes(request))
+      const serving = serveRoutes(request)
+      const response =
+        request.method === "GET" && new URL(request.url).pathname === "/readyz"
+          ? await boundReadiness(serving)
+          : await serving
+      return applyCorsHeaders(corsPolicy, request, response)
     }
 
     // A provider may already have work from a prior process or another
     // replica. Start recovery only after the rest of boot has succeeded.
     await protocol.start(options.deferEmptyProtocolStorage ?? false)
-    return { close, fetch, shutdownController, state }
+    return {
+      close,
+      fetch,
+      shutdownController,
+      state,
+      ...(websocket
+        ? {
+            websocket: {
+              resolve: boundAuth.resolve,
+              cors: corsPolicy,
+              services: protocol.services,
+            },
+          }
+        : {}),
+    }
   } catch (error) {
     if (sandboxReaper) clearInterval(sandboxReaper)
     // `setup` is lazy, so nothing it opens can be open yet; this is for a
@@ -1496,7 +1496,9 @@ function trackStreamSettled(
  * only `createRuntimeFetchHandler`.
  */
 export function buildRouteTable(ctx: {
+  readonly inspections?: WorkspaceInspectionLeases
   readonly protocolWorkspace?: (request: Request, id: string) => Promise<string>
+  readonly protocol?: ReturnType<typeof createProtocolRoutes>["services"]
   readonly createNative?: ReturnType<typeof createProtocolRoutes>["createNative"]
   readonly ownsProtocolThread?: (threadId: string) => Promise<boolean>
   readonly appRoot: string
@@ -1576,11 +1578,7 @@ export function buildRouteTable(ctx: {
     staticModules,
   } = ctx
 
-  // One workspace upload at a time per process (`PUT /workspace/sources/:digest`): a
-  // source costs several times its size in memory while it is decoded, parsed, verified
-  // and stored (D3), so a second concurrent upload is told to retry rather than doubling
-  // that peak.
-  let uploadInFlight = false
+  const inspections = ctx.inspections ?? new WorkspaceInspectionLeases()
   return [
     // ------------------------------------------------------------------
     // GET /healthz — liveness: the process serves HTTP. Touches no store.
@@ -1598,15 +1596,11 @@ export function buildRouteTable(ctx: {
     // ------------------------------------------------------------------
     // GET /readyz — readiness: every durable store answers a real query.
     // 200 `{ status: "ready", checks }` or 503 `{ status: "not_ready", checks }`,
-    // each failing check named, with credentials redacted from its message.
+    // each failing check named, with no provider messages on the wire.
     // ------------------------------------------------------------------
     {
       handle: async (request) => {
-        const report = await probeReadiness(request)
-        return Response.json(report, {
-          headers: { "cache-control": "no-store" },
-          status: report.status === "ready" ? 200 : 503,
-        })
+        return readinessResponse(await probeReadiness(request))
       },
       method: "GET",
       pattern: /^\/readyz(?:\?.*)?$/,
@@ -1619,6 +1613,7 @@ export function buildRouteTable(ctx: {
     {
       handle: async (request, params) =>
         handleAgUiFetchRequest({
+          ...(ctx.protocol ? { protocol: ctx.protocol } : {}),
           ...(ctx.createNative ? { createNative: ctx.createNative } : {}),
           ...(ctx.ownsProtocolThread ? { ownsProtocolThread: ctx.ownsProtocolThread } : {}),
           appRoot,
@@ -1719,40 +1714,36 @@ export function buildRouteTable(ctx: {
           if (raw.trim()) {
             const parsed = parseJson(raw)
             if (!parsed.ok)
-              return Response.json(createRequestErrorBody("Malformed request body"), {
-                status: 400,
-              })
+              return Response.json(
+                workspaceErrorBody("Malformed request body", { code: "malformed_json" }),
+                {
+                  status: 400,
+                },
+              )
             body = parsed.value
           }
         } catch (error) {
-          if (error instanceof RequestBodyTooLargeError) return payloadTooLarge(error)
+          if (error instanceof RequestBodyTooLargeError)
+            return Response.json(
+              workspaceErrorBody(error.message, {
+                code: "payload_too_large",
+                maxBytes: error.maxBytes,
+              }),
+              { status: 413 },
+            )
           throw error
         }
         // Every option, `root` included, is refused here before a reader is started.
         const parsed = parseThreadWorkspaceRequest(body)
         if (!parsed.ok)
-          return Response.json(
-            createRequestErrorBody(parsed.message, { code: "invalid_request" }),
-            {
-              status: 400,
-            },
-          )
-        // The read holds the thread's one run slot for its whole duration (D9): a run
-        // started meanwhile is the ordinary 409, a DELETE is refused, a cancel aborts the
-        // read, and shutdown drains it. After the gate, so a 409 never tells an
-        // unauthorized caller the thread is busy.
-        const sharedConflict = await claimRequestRun(request, threadId)
-        if (sharedConflict) return sharedConflict
-        const slot = getRunRegistry(request).begin(threadId, getShutdownSignal(request))
-        if (!slot)
-          return Response.json(
-            createRequestErrorBody(`A run is already in flight for thread "${threadId}"`, {
-              code: "run_in_flight",
-            }),
-            { status: 409 },
-          )
+          return Response.json(workspaceErrorBody(parsed.message, { code: "invalid_request" }), {
+            status: 400,
+          })
+        const lease = inspections.acquire(threadId)
+        if (!lease) return protocolErrorResponse(new ProtocolError("thread_busy"))
+        const shutdown = getShutdownSignal(request)
         try {
-          // Recheck under the generation lock after acquiring the inspection slot.
+          // Recheck under the generation lock after acquiring the inspection lease.
           try {
             if ((await ctx.protocolWorkspace(request, threadId)) !== workspaceKey)
               throw new ProtocolError("stale_generation")
@@ -1762,31 +1753,24 @@ export function buildRouteTable(ctx: {
           const outcome = await sandboxManager.inspectThread(
             workspaceKey,
             parsed.request,
-            AbortSignal.any([slot.signal, slot.stopSignal, request.signal]),
+            AbortSignal.any([shutdown, request.signal]),
+            lease.track,
           )
           return threadWorkspaceResponse(threadId, parsed.request, outcome)
-        } catch (error) {
-          // A cancel, a shutdown and a departed client are answers, not server failures.
-          if (slot.cancelled)
+        } catch {
+          if (shutdown.aborted)
             return Response.json(
-              createRequestErrorBody(`The workspace read of thread "${threadId}" was cancelled`, {
-                code: "read_cancelled",
-              }),
-              { status: 409 },
-            )
-          if (slot.signal.aborted)
-            return Response.json(
-              createRequestErrorBody("The server is shutting down", { code: "shutting_down" }),
+              workspaceErrorBody("The server is shutting down", { code: "shutting_down" }),
               { status: 503 },
             )
           if (request.signal.aborted)
             return Response.json(
-              createRequestErrorBody("The client closed the request", { code: "request_aborted" }),
+              workspaceErrorBody("The client closed the request", { code: "request_aborted" }),
               { status: 499 },
             )
-          throw error
+          return protocolErrorResponse(new ProtocolError("workspace_unavailable"))
         } finally {
-          slot.release()
+          lease.release()
         }
       },
       method: "POST",
@@ -1807,7 +1791,7 @@ export function buildRouteTable(ctx: {
         const digest = params.digest ?? ""
         if (!/^[0-9a-f]{64}$/.test(digest))
           return Response.json(
-            createRequestErrorBody("The source digest must be 64 lowercase hex characters", {
+            workspaceErrorBody("The source digest must be 64 lowercase hex characters", {
               code: "invalid_request",
             }),
             { status: 400 },
@@ -1819,21 +1803,26 @@ export function buildRouteTable(ctx: {
           requestedWorkspace: Object.freeze({ sourceDigest: digest }),
         })
         const settled = isThenable(g) ? await g : g
-        if (!settled.ok) return settled.response
+        if (!settled.ok)
+          return protocolErrorResponse(
+            new ProtocolError(settled.response.status === 404 ? "not_found" : "permission_denied"),
+          )
         const staged = sandboxManager?.workspaceProtocol.staged
         if (!sandboxManager || !staged)
-          return Response.json(createRequestErrorBody("Not found"), { status: 404 })
+          return Response.json(workspaceErrorBody("Not found", { code: "not_found" }), {
+            status: 404,
+          })
         // The policy's stamp becomes the upload's uploader; one that cannot be kept is
         // refused now, from the policy's answer alone, before any of the body is read.
         const stampProblem = settled.stamp ? uploaderStampProblem(settled.stamp) : undefined
         if (stampProblem)
           return Response.json(
-            createRequestErrorBody(stampProblem, { code: "workspace_uploader_invalid" }),
+            workspaceErrorBody(stampProblem, { code: "workspace_uploader_invalid" }),
             { status: 422 },
           )
         if (uploadInFlight)
           return Response.json(
-            createRequestErrorBody("Another workspace upload is in progress; retry shortly", {
+            workspaceErrorBody("Another workspace upload is in progress; retry shortly", {
               code: "upload_in_flight",
             }),
             { status: 429, headers: { "retry-after": "1" } },
@@ -1848,10 +1837,17 @@ export function buildRouteTable(ctx: {
               deadlineMs: staged.uploadTimeoutMs,
             })
           } catch (error) {
-            if (error instanceof RequestBodyTooLargeError) return payloadTooLarge(error)
+            if (error instanceof RequestBodyTooLargeError)
+              return Response.json(
+                workspaceErrorBody(error.message, {
+                  code: "payload_too_large",
+                  maxBytes: error.maxBytes,
+                }),
+                { status: 413 },
+              )
             if (error instanceof RequestBodyTimeoutError)
               return Response.json(
-                createRequestErrorBody(error.message, {
+                workspaceErrorBody(error.message, {
                   code: "upload_timeout",
                   deadlineMs: error.deadlineMs,
                 }),
@@ -1861,12 +1857,15 @@ export function buildRouteTable(ctx: {
           }
           const parsed = parseJson(raw)
           if (!parsed.ok)
-            return Response.json(createRequestErrorBody("Malformed request body"), { status: 400 })
+            return Response.json(
+              workspaceErrorBody("Malformed request body", { code: "malformed_json" }),
+              { status: 400 },
+            )
           // The stamp the policy returned for this upload is its uploader: kept with the
           // upload and handed to the create that names it (`uploadedBy`), never a thread's.
           const outcome = sandboxManager.stageSource(parsed.value, digest, settled.stamp)
           if (!outcome.ok)
-            return Response.json(createRequestErrorBody(outcome.message, { code: outcome.code }), {
+            return Response.json(workspaceErrorBody(outcome.message, { code: outcome.code }), {
               status:
                 outcome.code === "digest_mismatch"
                   ? 400

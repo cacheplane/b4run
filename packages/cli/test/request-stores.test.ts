@@ -97,7 +97,9 @@ describe("per-request stores", () => {
         )
       const agents = await post("/agents/search", {})
       expect(agents.status).toBe(200)
-      const [agent] = (await agents.json()) as Array<{ capabilities: Record<string, unknown> }>
+      const [agent] = (await agents.json()) as Array<{
+        capabilities: Record<string, unknown>
+      }>
       expect(agent?.capabilities).toHaveProperty(["run.b4.agui"])
       expect(agent?.capabilities).not.toHaveProperty(["run.b4.protocol"])
       const thread_id = crypto.randomUUID()
@@ -117,7 +119,11 @@ describe("per-request stores", () => {
         method: "run.start",
         params: { assistantId: "/chat#agent", input: {} },
       })
-      expect(await command.json()).toMatchObject({ type: "error", id: 1, error: "not_supported" })
+      expect(await command.json()).toMatchObject({
+        type: "error",
+        id: 1,
+        error: "not_supported",
+      })
       expect(await (await post("/runs/search", {})).json()).toEqual([])
       expect(await (await post("/threads/search", {})).json()).toEqual([])
     },
@@ -161,7 +167,10 @@ describe("per-request stores", () => {
         }),
       }),
     )
-    expect(await result.json()).toMatchObject({ run: { status: "success" }, values: { ok: true } })
+    expect(await result.json()).toMatchObject({
+      run: { status: "success" },
+      values: { ok: true },
+    })
     expect(permissionsStore).toHaveBeenCalled()
     expect(memoryStore).not.toHaveBeenCalled()
   }, 30000)
@@ -245,7 +254,10 @@ describe("per-request stores", () => {
           threadId: "th-per-request",
           tools: [],
         }),
-        headers: { accept: "text/event-stream", "content-type": "application/json" },
+        headers: {
+          accept: "text/event-stream",
+          "content-type": "application/json",
+        },
         method: "POST",
       }),
     )
@@ -392,7 +404,12 @@ describe("per-request stores", () => {
     )
     expect(response.status).toBe(500)
     const body = (await response.json()) as {
-      error: { message: string; code?: string; details?: { store?: string }; docsUrl?: string }
+      error: {
+        message: string
+        code?: string
+        details?: { store?: string }
+        docsUrl?: string
+      }
     }
     expect(body.error.message).toContain("threadsStore")
     expect(body.error.details?.store).toBe("threadsStore")
@@ -592,7 +609,7 @@ function storeProbe() {
   return { disposals, requestStores, useAfterDispose }
 }
 
-async function setupBlockingApp() {
+async function setupBlockingApp(coordinated = true) {
   const appRoot = await mkdtemp(join(tmpdir(), "b4-request-store-lifetime-"))
   cleanup.push(() => rm(appRoot, { force: true, recursive: true }))
 
@@ -620,7 +637,7 @@ async function setupBlockingApp() {
     appRoot,
     drainDeadlineMs: 250,
     requestStores: probe.requestStores,
-    runtimeStorage: sqliteRuntimeStorage(appRoot),
+    ...(coordinated ? { runtimeStorage: sqliteRuntimeStorage(appRoot) } : {}),
   })
   cleanup.push(() => handler.close())
 
@@ -667,7 +684,9 @@ describe("per-request stores outlive the response when the run does", () => {
       metadata: {
         b4: { run },
       },
-    } = (await thread.json()) as { metadata: { b4: { run: { runId: string } } } }
+    } = (await thread.json()) as {
+      metadata: { b4: { run: { runId: string } } }
+    }
     const cancelPath = `/runs/${run.runId}/cancel`
     const cancelResponse = await handler.fetch(
       new Request(`http://localhost${cancelPath}`, { method: "POST" }),
@@ -680,7 +699,11 @@ describe("per-request stores outlive the response when the run does", () => {
     expect(disposals).toContain(cancelPath)
     const conflict = await handler.fetch(
       new Request("http://localhost/runs/stream", {
-        body: JSON.stringify({ thread_id: threadId, agent_id: "/blocking#graph", input: {} }),
+        body: JSON.stringify({
+          thread_id: threadId,
+          agent_id: "/blocking#graph",
+          input: {},
+        }),
         headers: { "content-type": "application/json" },
         method: "POST",
       }),
@@ -700,52 +723,63 @@ describe("per-request stores outlive the response when the run does", () => {
     expect(useAfterDispose).toEqual([])
   }, 60_000)
 
-  it("holds an aborted AG-UI turn's stores until the route unwinds", async () => {
-    // A viewer disconnect settles its body and requests cooperative Stop.
-    // This opaque route may finish naturally after its held work, and final
-    // runtime writes must still use live request stores.
-    const { disposals, handler, literalStartedFile, releaseRoute, useAfterDispose } =
-      await setupBlockingApp()
-    const threadId = "t-aborted-agui"
-    cleanup.push(releaseRoute)
-    const aguiPath = `/agui/${encodeURIComponent("/literal#graph")}`
+  it.each([false, true])(
+    "an aborted AG-UI turn keeps its execution stores live (coordinated=%s)",
+    async (coordinated) => {
+      // A viewer disconnect settles its body and requests cooperative Stop.
+      // This opaque route may finish naturally after its held work, and final
+      // runtime writes must still use live request stores.
+      const { disposals, handler, literalStartedFile, releaseRoute, useAfterDispose } =
+        await setupBlockingApp(coordinated)
+      const threadId = "t-aborted-agui"
+      cleanup.push(releaseRoute)
+      const aguiPath = `/agui/${encodeURIComponent("/literal#graph")}`
 
-    const response = await handler.fetch(
-      new Request(`http://localhost${aguiPath}`, {
-        body: JSON.stringify({
-          context: [],
-          forwardedProps: {},
-          messages: [{ id: "1", role: "user", content: "hello" }],
-          runId: `agui-${threadId}`,
-          state: {},
-          threadId,
-          tools: [],
+      const response = await handler.fetch(
+        new Request(`http://localhost${aguiPath}`, {
+          body: JSON.stringify({
+            context: [],
+            forwardedProps: {},
+            messages: [{ id: "1", role: "user", content: "hello" }],
+            runId: `agui-${threadId}`,
+            state: {},
+            threadId,
+            tools: [],
+          }),
+          headers: {
+            accept: "text/event-stream",
+            "content-type": "application/json",
+          },
+          method: "POST",
         }),
-        headers: { accept: "text/event-stream", "content-type": "application/json" },
-        method: "POST",
-      }),
-    )
-    expect(response.status).toBe(200)
-    await waitForFile(literalStartedFile)
+      )
+      expect(response.status).toBe(200)
+      await waitForFile(literalStartedFile)
 
-    // The client disconnects mid-stream.
-    await response.body?.cancel()
-    await tick()
+      // The client disconnects mid-stream.
+      await response.body?.cancel()
+      await tick()
 
-    // The body has settled and the run is unwinding — the route ignores its
-    // signal, so it is still executing against these stores.
-    expect(disposals).not.toContain(decodeURIComponent(aguiPath))
-    expect(disposals).not.toContain(aguiPath)
+      // The body has settled and the run is unwinding — the route ignores its
+      // signal, so it is still executing against these stores.
+      // A coordinated executor uses only boot-owned stores. Standalone
+      // execution still owns the request stores until the invocation unwinds.
+      if (!coordinated) {
+        expect(disposals).not.toContain(decodeURIComponent(aguiPath))
+        expect(disposals).not.toContain(aguiPath)
+      }
 
-    await releaseRoute()
-    await waitUntil(
-      () => disposals.some((path) => path.startsWith("/agui/")),
-      "the aborted turn's stores to dispose",
-    )
+      await releaseRoute()
+      await waitUntil(
+        () => disposals.some((path) => path.startsWith("/agui/")),
+        "the aborted turn's stores to dispose",
+      )
 
-    expect(disposals.filter((path) => path.startsWith("/agui/"))).toHaveLength(1)
-    // The handler's cleanup wrote the thread back to "idle" while unwinding;
-    // that write must have landed on a live store.
-    expect(useAfterDispose).toEqual([])
-  }, 60_000)
+      expect(disposals.filter((path) => path.startsWith("/agui/"))).toHaveLength(1)
+      // The handler's cleanup wrote the thread back to "idle" while unwinding;
+      // that write must have landed on a live store.
+      expect(useAfterDispose).toEqual([])
+    },
+    60_000,
+  )
 })

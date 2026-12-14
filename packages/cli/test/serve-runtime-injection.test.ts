@@ -72,9 +72,11 @@ function memoryThreadsStore(): {
 // ---------------------------------------------------------------------------
 
 describe("serveRuntime — injected-store pass-through", () => {
-  it("a turn over real HTTP lands the thread in the injected in-memory store", async () => {
+  it("a real HTTP turn uses injected dependencies and one coordinated Thread", async () => {
     const appRoot = await fixtureApp()
     const { store: threadsStore, threads } = memoryThreadsStore()
+    const getThread = vi.spyOn(threadsStore, "getThread")
+    const threadId = crypto.randomUUID()
     const middleware = vi.fn(() => ({ action: "continue" as const }))
 
     const server = await serveRuntime({
@@ -94,7 +96,7 @@ describe("serveRuntime — injected-store pass-through", () => {
         state: {},
         tools: [],
         runId: "first",
-        threadId: "th-serve-injected",
+        threadId,
       }),
       headers: { "content-type": "application/json", accept: "text/event-stream" },
       method: "POST",
@@ -102,10 +104,13 @@ describe("serveRuntime — injected-store pass-through", () => {
     expect(response.status).toBe(200)
     expect(await response.text()).toContain("RUN_FINISHED")
 
-    // The injected instances made it through the pass-through spread: the
-    // thread the AG-UI handler created lives in the in-memory store, and the
-    // injected middleware ran on the request.
-    expect(threads.has("th-serve-injected")).toBe(true)
+    // The injected store is consulted for existing native identities. The
+    // coordinated backend owns the one new Thread, visible over standard HTTP.
+    expect(getThread).toHaveBeenCalledWith(threadId)
+    expect(threads.has(threadId)).toBe(false)
+    const resource = await fetch(`${server.url}/threads/${threadId}`)
+    expect(resource.status).toBe(200)
+    expect(await resource.json()).toMatchObject({ thread_id: threadId, status: "idle" })
     expect(middleware).toHaveBeenCalled()
   }, 30_000)
 })

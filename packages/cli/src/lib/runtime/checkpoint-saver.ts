@@ -1,3 +1,4 @@
+import { isClientToolCallEnvelope } from "@b4run/core"
 import type { PermissionContinuationRequest } from "@b4run/core/internal/permission-continuation"
 import {
   type ApprovalGrantMinter,
@@ -37,6 +38,7 @@ import {
 import { ProtocolError } from "../dev/protocol/errors.js"
 import { toPublicMessage } from "../dev/protocol/messages.js"
 import { injectionPayload } from "./inputs.js"
+import type { ClientContinuation } from "./native-client-tools.js"
 import { canonical, hash } from "./operation-ledger.js"
 import { appendPublicCheckpoint, isPublicRevision } from "./state.js"
 
@@ -151,6 +153,18 @@ export async function bindRuntimePermissionContinuation(options: {
     throw new ProtocolError("not_supported")
   return owned.bindContinuation(options.proposalHash)
 }
+export async function bindRuntimeClientContinuation(
+  saver: BaseCheckpointSaver,
+  store: RuntimeStore,
+  runId: string,
+  client: ClientContinuation,
+) {
+  const owned = savers.get(saver)
+  if (!owned || !owned.belongsTo(store) || owned.owner().runId !== runId)
+    throw new ProtocolError("not_supported")
+  await owned.bindClientContinuation(client)
+}
+
 /** Administrative proof only, inside the already authorized rebind TX. */
 export async function bindRuntimeStoppedContinuation(options: {
   readonly store: RuntimeStore
@@ -1119,12 +1133,18 @@ class RuntimeCheckpointSaver extends BaseCheckpointSaver {
                 .map((key) => [key, checkpoint.channel_values[key]]),
             ),
             ...(Array.isArray(checkpoint.channel_values.messages)
-              ? { messages: checkpoint.channel_values.messages.map(toPublicMessage) }
+              ? {
+                  messages: checkpoint.channel_values.messages.map(toPublicMessage),
+                }
               : {}),
           }
         : undefined
       await tx.checkpoints.put({
-        state: { checkpoint: { checkpoint_id: checkpoint.id }, values: {}, ...projected },
+        state: {
+          checkpoint: { checkpoint_id: checkpoint.id },
+          values: {},
+          ...projected,
+        },
         ...(agentId && projected ? { projection: { agentId } } : {}),
         namespace: this.options.namespace,
         ownerRunId: this.enlisted ? null : this.options.runId,
@@ -1164,7 +1184,10 @@ class RuntimeCheckpointSaver extends BaseCheckpointSaver {
             namespace: this.options.namespace,
             ownerRunId: this.enlisted ? null : this.options.runId,
             parentCheckpointId: parentId ?? null,
-            state: { checkpoint: { checkpoint_id: checkpoint.id }, ...projected },
+            state: {
+              checkpoint: { checkpoint_id: checkpoint.id },
+              ...projected,
+            },
           },
           metadata.source,
           metadata.step,
@@ -1353,6 +1376,77 @@ class RuntimeCheckpointSaver extends BaseCheckpointSaver {
       }
     }
     if (!matched) throw new ProtocolError("approval_changed")
+  }
+
+  // A client answer permits writes only to a matching committed client-tool
+  // task. Permission tasks retain their own independent grant proof.
+  async bindClientContinuation(client: ClientContinuation) {
+    const prior = this.continuation
+    const { checkpointId: head, sourceRunId, parks, resume } = client
+    const tasks = new Map(prior?.tasks)
+    const resumes = new Map(prior?.resumes)
+    const lineage = new Map(prior?.lineage)
+    const assert = async (tx: RuntimeTransaction) => {
+      await prior?.assert(tx)
+      const run = await tx.runs.get(this.options.runId)
+      const thread = await tx.thread.get()
+      const source = await tx.checkpoints.get(head)
+      const receipt = (await tx.receipts.list()).find(
+        (r) =>
+          r.receipt.runId === this.options.runId &&
+          r.operation?.binding?.kind === "native_creation",
+      )
+      const native = receipt?.operation?.resolved.native as
+        | { clientContinuation?: ClientContinuation }
+        | undefined
+      if (
+        !run ||
+        !thread ||
+        thread.currentRunId !== this.options.runId ||
+        run.metadata.phase !== "running" ||
+        run.execution?.fence !== tx.scope.fence ||
+        run.execution.ownerId !== (await tx.executionOwner()) ||
+        run.preRunCheckpointId !== head ||
+        !source ||
+        source.namespace.length ||
+        source.ownerRunId !== sourceRunId ||
+        source.masked ||
+        !native?.clientContinuation ||
+        canonical(native.clientContinuation) !== canonical(client)
+      )
+        throw new ProtocolError("approval_changed")
+      for (const park of parks) {
+        const envelope = park.value
+        if (!isClientToolCallEnvelope(envelope) || !Object.hasOwn(resume, park.resumeKey))
+          throw new ProtocolError("approval_changed")
+        let matched = false
+        for (const write of this.payload(source).writes) {
+          if (
+            write.kind !== "execution" ||
+            write.ownerRunId !== sourceRunId ||
+            write.taskId !== park.taskId ||
+            write.channel !== "__interrupt__"
+          )
+            continue
+          for (const value of await this.nativeInterrupts(write.value)) {
+            if (value.id === park.resumeKey && canonical(value.value) === canonical(envelope))
+              matched = true
+          }
+        }
+        if (!matched) throw new ProtocolError("approval_changed")
+      }
+    }
+    await this.transaction(assert)
+    tasks.set(head, new Set([...(tasks.get(head) ?? []), ...parks.map((p) => p.taskId)]))
+    resumes.set(head, new Map([...(resumes.get(head) ?? []), ...Object.entries(resume)]))
+    lineage.set(head, new Set([...(lineage.get(head) ?? []), sourceRunId]))
+    this.continuation = {
+      tasks,
+      resumes,
+      lineage,
+      markers: prior?.markers ?? new Map(),
+      assert,
+    }
   }
 
   async bindContinuation(

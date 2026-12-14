@@ -52,6 +52,7 @@ const failures = {
   precondition_failed: [412, "invalid_argument", "Precondition failed"],
   body_too_large: [413, "invalid_argument", "Request body too large"],
   durable_capacity_exceeded: [507, "unknown_error", "Durable capacity exceeded"],
+  no_such_subscription: [404, "no_such_subscription", "Subscription not found"],
   unknown_command: [422, "unknown_command", "Unknown command"],
   internal_error: [500, "unknown_error", "Internal server error"],
 } as const satisfies Record<string, readonly [number, AspErrorCode, string]>

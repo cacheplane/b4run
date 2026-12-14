@@ -9,10 +9,16 @@ import { script } from "../../testing/dist/fixture-builder.js"
 // The real adapter by default; one test substitutes a stream to put a
 // subagent's drop through the CLI's chunk switch without a subagent fixture.
 const langchainMocks = vi.hoisted(() => ({ streamAgent: vi.fn() }))
-vi.mock("@b4run/langchain", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@b4run/langchain")>()
-  langchainMocks.streamAgent.mockImplementation(actual.streamAgent)
-  return { ...actual, streamAgent: langchainMocks.streamAgent }
+vi.mock("@b4run/langchain/internal/runtime", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@b4run/langchain/internal/runtime")>()
+  langchainMocks.streamAgent.mockImplementation(actual.agentBackendAdapter.stream)
+  return {
+    ...actual,
+    agentBackendAdapter: {
+      ...actual.agentBackendAdapter,
+      stream: langchainMocks.streamAgent,
+    },
+  }
 })
 
 import { createRuntimeFetchHandler } from "../src/lib/dev/runtime-fetch-handler.js"
@@ -32,7 +38,14 @@ const AGENT_ROUTE =
 
 async function fixtureApp(prefix: string, routes: Record<string, string>): Promise<string> {
   const appRoot = await mkdtemp(join(tmpdir(), prefix))
-  cleanup.push(() => rm(appRoot, { force: true, maxRetries: 5, recursive: true, retryDelay: 100 }))
+  cleanup.push(() =>
+    rm(appRoot, {
+      force: true,
+      maxRetries: 5,
+      recursive: true,
+      retryDelay: 100,
+    }),
+  )
   const files: Record<string, string> = {
     "b4.config.ts": "export default {}\n",
     "package.json": '{ "name": "agui-parts-fixture", "type": "module" }\n',
@@ -84,7 +97,10 @@ function captureDropWarnings(): string[] {
 function runRequest(routeKey: string, threadId: string, content: unknown): Request {
   return new Request(`http://localhost/agui/${encodeURIComponent(routeKey)}`, {
     method: "POST",
-    headers: { "content-type": "application/json", accept: "text/event-stream" },
+    headers: {
+      "content-type": "application/json",
+      accept: "text/event-stream",
+    },
     body: JSON.stringify({
       threadId,
       runId: `${threadId}-run`,
@@ -99,13 +115,21 @@ function runRequest(routeKey: string, threadId: string, content: unknown): Reque
 
 const parts = [
   { type: "text", text: "see" },
-  { type: "image", source: { type: "data", value: "AAAA", mimeType: "image/png" } },
+  {
+    type: "image",
+    source: { type: "data", value: "AAAA", mimeType: "image/png" },
+  },
 ]
 
 describe("content parts through the AG-UI handler", () => {
   it("reaches the route as parts, not as text or [object Object]", async () => {
-    const appRoot = await fixtureApp("b4-agui-parts-", { "src/app/echo/index.ts": ECHO_ROUTE })
-    const handler = await createRuntimeFetchHandler({ appRoot, drainDeadlineMs: 250 })
+    const appRoot = await fixtureApp("b4-agui-parts-", {
+      "src/app/echo/index.ts": ECHO_ROUTE,
+    })
+    const handler = await createRuntimeFetchHandler({
+      appRoot,
+      drainDeadlineMs: 250,
+    })
     cleanup.push(() => handler.close())
 
     const response = await handler.fetch(runRequest("/echo#graph", "t-1", parts))
@@ -118,7 +142,9 @@ describe("content parts through the AG-UI handler", () => {
 
   it("after-middleware sees the parts the client sent", async () => {
     const seen: MiddlewareAfterRun["messages"][number]["content"][] = []
-    const appRoot = await fixtureApp("b4-agui-parts-mw-", { "src/app/echo/index.ts": ECHO_ROUTE })
+    const appRoot = await fixtureApp("b4-agui-parts-mw-", {
+      "src/app/echo/index.ts": ECHO_ROUTE,
+    })
     const handler = await createRuntimeFetchHandler({
       appRoot,
       drainDeadlineMs: 250,
@@ -145,13 +171,19 @@ describe("content parts through the AG-UI handler", () => {
     const appRoot = await fixtureApp("b4-agui-parts-drop-", {
       "src/app/chat/index.ts": AGENT_ROUTE,
     })
-    const handler = await createRuntimeFetchHandler({ appRoot, drainDeadlineMs: 250 })
+    const handler = await createRuntimeFetchHandler({
+      appRoot,
+      drainDeadlineMs: 250,
+    })
     cleanup.push(() => handler.close())
 
     const response = await handler.fetch(
       runRequest("/chat#agent", "t-3", [
         ...parts,
-        { type: "audio", source: { type: "data", value: "AAAA", mimeType: "audio/wav" } },
+        {
+          type: "audio",
+          source: { type: "data", value: "AAAA", mimeType: "audio/wav" },
+        },
       ]),
     )
     expect(response.status).toBe(200)
@@ -179,7 +211,12 @@ describe("content parts through the AG-UI handler", () => {
           model: "gpt-5-mini",
           toolCallId: "child-call-1",
           parts: [
-            { index: 0, type: "video", source: "data", reason: "tool_result_media_unsupported" },
+            {
+              index: 0,
+              type: "video",
+              source: "data",
+              reason: "tool_result_media_unsupported",
+            },
           ],
           call_id: "task-1",
           subagent: "researcher",
@@ -189,8 +226,13 @@ describe("content parts through the AG-UI handler", () => {
       }
       yield { type: "done", data: {} }
     })
-    const appRoot = await fixtureApp("b4-agui-parts-sub-", { "src/app/chat/index.ts": AGENT_ROUTE })
-    const handler = await createRuntimeFetchHandler({ appRoot, drainDeadlineMs: 250 })
+    const appRoot = await fixtureApp("b4-agui-parts-sub-", {
+      "src/app/chat/index.ts": AGENT_ROUTE,
+    })
+    const handler = await createRuntimeFetchHandler({
+      appRoot,
+      drainDeadlineMs: 250,
+    })
     cleanup.push(() => handler.close())
 
     const response = await handler.fetch(runRequest("/chat#agent", "t-4", "hi"))

@@ -266,8 +266,11 @@ export async function rebindStoppedCheckpoint(
           effectsUncertain: !!(
             run.ownershipLoss?.effectsUncertain ||
             run.metadata.effectsUncertain ||
-            (runHead.payload as { reboundFrom?: { effectsUncertain?: boolean } } | null)
-              ?.reboundFrom?.effectsUncertain ||
+            (
+              runHead.payload as {
+                reboundFrom?: { effectsUncertain?: boolean }
+              } | null
+            )?.reboundFrom?.effectsUncertain ||
             (await tx.runs.get(origin.checkpointOwnerRunId))?.metadata.effectsUncertain
           ),
         },
@@ -973,6 +976,7 @@ export async function invokeProtocolCompiledAgent(
 }
 
 export type MaterializeResolvedRouteGraphOptions = Omit<BootResolvedInstances, "checkpointer"> & {
+  readonly responseFormat?: JsonSchemaResponseFormat
   readonly appRoot: string
   readonly checkpointer?: BaseCheckpointSaver
   readonly middlewareContext?: Readonly<Record<string, unknown>>
@@ -1017,6 +1021,7 @@ export async function materializeResolvedRouteGraph(
     options.middlewareContext,
     options.principal,
     options.activeInput,
+    options.responseFormat,
   )
 }
 
@@ -1395,7 +1400,10 @@ function responseFormatSupport(
   normalized: Pick<NormalizedRouteModule, "entry" | "kind">,
 ): RouteResponseFormatUnsupported | undefined {
   if (normalized.kind !== "agent" || !isB4Agent(normalized.entry)) {
-    return { ok: false, message: nonAgentResponseFormatMessage(routeId, normalized.kind) }
+    return {
+      ok: false,
+      message: nonAgentResponseFormatMessage(routeId, normalized.kind),
+    }
   }
   const descriptor = normalized.entry
   let provider: ReturnType<typeof resolveProvider>
@@ -1405,7 +1413,10 @@ function responseFormatSupport(
       ...(descriptor.provider !== undefined ? { provider: descriptor.provider } : {}),
     })
   } catch (error) {
-    return { ok: false, message: error instanceof Error ? error.message : String(error) }
+    return {
+      ok: false,
+      message: error instanceof Error ? error.message : String(error),
+    }
   }
   if (!supportsJsonSchemaResponseFormat(provider)) {
     return { ok: false, message: unsupportedResponseFormatMessage(provider) }
@@ -1422,7 +1433,10 @@ function clientToolsSupport(
   normalized: Pick<NormalizedRouteModule, "entry" | "kind">,
 ): PreparedRouteError | undefined {
   if (normalized.kind !== "agent") {
-    return { ok: false, message: nonAgentClientToolsMessage(routeId, normalized.kind) }
+    return {
+      ok: false,
+      message: nonAgentClientToolsMessage(routeId, normalized.kind),
+    }
   }
   if (!isB4Agent(normalized.entry)) {
     return {
@@ -1447,7 +1461,11 @@ export async function checkRouteClientToolsSupport(options: {
   readonly routeId: string
 }): Promise<{ readonly ok: true } | PreparedRouteError> {
   const prepared = await getPreparedRouteModules(
-    { appRoot: options.appRoot, routeFile: options.routeFile, routeId: options.routeId },
+    {
+      appRoot: options.appRoot,
+      routeFile: options.routeFile,
+      routeId: options.routeId,
+    },
     options.bootFallbacks,
   )
   return clientToolsSupport(options.routeId, prepared.module) ?? { ok: true }
@@ -1478,7 +1496,11 @@ export async function checkRouteResponseFormatSupport(options: {
   readonly routeId: string
 }): Promise<{ readonly ok: true } | RouteResponseFormatUnsupported> {
   const prepared = await getPreparedRouteModules(
-    { appRoot: options.appRoot, routeFile: options.routeFile, routeId: options.routeId },
+    {
+      appRoot: options.appRoot,
+      routeFile: options.routeFile,
+      routeId: options.routeId,
+    },
     options.bootFallbacks,
   )
   return responseFormatSupport(options.routeId, prepared.module) ?? { ok: true }
@@ -1499,12 +1521,19 @@ export async function checkRouteReasoningSupport(options: {
   readonly routeId: string
 }): Promise<{ readonly ok: true; readonly streams: boolean } | PreparedRouteError> {
   const prepared = await getPreparedRouteModules(
-    { appRoot: options.appRoot, routeFile: options.routeFile, routeId: options.routeId },
+    {
+      appRoot: options.appRoot,
+      routeFile: options.routeFile,
+      routeId: options.routeId,
+    },
     options.bootFallbacks,
   )
   const normalized = prepared.module
   if (normalized.kind !== "agent" || !isB4Agent(normalized.entry)) {
-    return { ok: false, message: nonAgentReasoningMessage(options.routeId, normalized.kind) }
+    return {
+      ok: false,
+      message: nonAgentReasoningMessage(options.routeId, normalized.kind),
+    }
   }
   const descriptor = normalized.entry
   try {
@@ -1512,9 +1541,15 @@ export async function checkRouteReasoningSupport(options: {
       model: descriptor.model,
       ...(descriptor.provider !== undefined ? { provider: descriptor.provider } : {}),
     })
-    return { ok: true, streams: resolveReasoningConfig(provider, descriptor.reasoning).streams }
+    return {
+      ok: true,
+      streams: resolveReasoningConfig(provider, descriptor.reasoning).streams,
+    }
   } catch (error) {
-    return { ok: false, message: error instanceof Error ? error.message : String(error) }
+    return {
+      ok: false,
+      message: error instanceof Error ? error.message : String(error),
+    }
   }
 }
 
@@ -1541,7 +1576,11 @@ export async function checkRouteModalitySupport(options: {
   readonly routeId: string
 }): Promise<RouteModalitySupport> {
   const prepared = await getPreparedRouteModules(
-    { appRoot: options.appRoot, routeFile: options.routeFile, routeId: options.routeId },
+    {
+      appRoot: options.appRoot,
+      routeFile: options.routeFile,
+      routeId: options.routeId,
+    },
     options.bootFallbacks,
   )
   const normalized = prepared.module
@@ -1559,7 +1598,10 @@ export async function checkRouteModalitySupport(options: {
       ...(descriptor.provider !== undefined ? { provider: descriptor.provider } : {}),
     })
   } catch (error) {
-    return { ok: false, message: error instanceof Error ? error.message : String(error) }
+    return {
+      ok: false,
+      message: error instanceof Error ? error.message : String(error),
+    }
   }
   let profiled: Awaited<ReturnType<typeof readModelProfile>>
   try {
@@ -1569,7 +1611,10 @@ export async function checkRouteModalitySupport(options: {
       ...(options.importer !== undefined ? { importer: options.importer } : {}),
     })
   } catch (error) {
-    return { ok: false, message: error instanceof Error ? error.message : String(error) }
+    return {
+      ok: false,
+      message: error instanceof Error ? error.message : String(error),
+    }
   }
   if (!profiled) {
     return {
@@ -1658,7 +1703,11 @@ export async function checkRouteSubagents(options: {
   { readonly ok: true; readonly subagents: readonly RouteSubagentInfo[] } | PreparedRouteError
 > {
   const prepared = await getPreparedRouteModules(
-    { appRoot: options.appRoot, routeFile: options.routeFile, routeId: options.routeId },
+    {
+      appRoot: options.appRoot,
+      routeFile: options.routeFile,
+      routeId: options.routeId,
+    },
     options.bootFallbacks,
   )
   const normalized = prepared.module
@@ -2087,7 +2136,11 @@ async function prepareRouteExecutionForInvocation(
         throw new Error("Initial source does not expose directory listing")
       },
     }
-    const initialFs = createWorkspaceFs({ ...workspaceFsOptions, backend: initialBackend, signal })
+    const initialFs = createWorkspaceFs({
+      ...workspaceFsOptions,
+      backend: initialBackend,
+      signal,
+    })
     return Object.freeze({
       id: admittedWorkspace.ready.reference.operationId,
       sourceDigest: admittedWorkspace.ready.provenance.sourceDigest,
@@ -3116,6 +3169,7 @@ async function materializePreparedAgentGraph(
   middlewareContext?: Readonly<Record<string, unknown>>,
   principal?: B4Principal,
   activeInput?: BackendActiveInput,
+  responseFormat?: JsonSchemaResponseFormat,
 ): Promise<unknown> {
   if (prepared.normalized.kind !== "agent" || !isB4Agent(prepared.normalized.entry)) {
     throw new Error(
@@ -3123,6 +3177,7 @@ async function materializePreparedAgentGraph(
     )
   }
   return materializeAgentGraph({
+    ...(responseFormat ? { responseFormat } : {}),
     ...(activeInput ? { activeInput } : {}),
     ...(prepared.bypassCache ? { bypassCache: true } : {}),
     ...(prepared.checkpointer ? { checkpointer: prepared.checkpointer } : {}),
@@ -3167,7 +3222,10 @@ export function bindProtocolChildGraph(
       try {
         const result = await graph.invoke(input, {
           ...invocation,
-          configurable: { ...invocation.configurable, __pregel_checkpointer: saver },
+          configurable: {
+            ...invocation.configurable,
+            __pregel_checkpointer: saver,
+          },
         })
         if (typeof result === "object" && result !== null && "__interrupt__" in result)
           reason = "namespace_parked"

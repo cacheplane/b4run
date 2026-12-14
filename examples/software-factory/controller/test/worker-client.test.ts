@@ -72,6 +72,34 @@ describe("http worker client", () => {
       expect(logged.authorization).toBe(`Bearer ${TEST_WORKER_TOKEN}`)
   })
 
+  it("never retries a legacy refusal or a mismatched Thread", async () => {
+    const calls: string[] = []
+    const worker = createHttpWorkerClient("http://worker", {
+      token: TEST_WORKER_TOKEN,
+      fetch: (async (url) => {
+        calls.push(String(url))
+        return calls.length === 1
+          ? Response.json(
+              { error: { message: "busy", details: { code: "workspace_create_in_flight" } } },
+              { status: 429 },
+            )
+          : Response.json({
+              thread_id: "foreign",
+              status: "busy",
+              metadata: {
+                b4: {
+                  run: { runId: crypto.randomUUID(), agentId: "/fix#agent", status: "pending" },
+                  pending: [],
+                },
+              },
+            })
+      }) as typeof fetch,
+    })
+    await expect(worker.createThread({})).rejects.toMatchObject({ status: 429, code: undefined })
+    await expect(worker.cancel("selected")).rejects.toThrow("Unexpected Thread")
+    expect(calls).toEqual(["http://worker/threads", "http://worker/threads/selected"])
+  })
+
   it("never puts the token in an error it raises", async () => {
     const failing = createHttpWorkerClient("http://worker", {
       token: TEST_WORKER_TOKEN,
@@ -294,7 +322,10 @@ describe("http worker client", () => {
       const framesPromise = drain(await hangClient.startRun(threadId, "/fix#agent", "go"))
       await hangFake.waitForRunStart(threadId)
       expect(await hangClient.cancel(threadId)).toBe("interrupted")
-      await framesPromise
+      expect(await framesPromise).toContainEqual({
+        event: "done",
+        data: { output: { cancelled: true } },
+      })
     } finally {
       await hangFake.close()
       rmSync(hangDir, { recursive: true, force: true })
@@ -319,7 +350,10 @@ describe("http worker client", () => {
       for (let next = await iterator.next(); !next.done; next = await iterator.next())
         rest.push(next.value)
       expect(rest.at(-1)).toMatchObject({ event: "done" })
-      await framesPromise
+      expect(await framesPromise).toContainEqual({
+        event: "done",
+        data: { output: { cancelled: true } },
+      })
     } finally {
       await hangFake.close()
       rmSync(hangDir, { recursive: true, force: true })

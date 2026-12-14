@@ -19,7 +19,7 @@ import {
   voidSupersededGrants,
 } from "../src/lib/dev/approval-grants.ts"
 import { MAX_CLIENT_TOOL_TTL_MS } from "../src/lib/dev/client-tool-runtime.ts"
-import { createRuntimeFetchHandler } from "../src/lib/dev/runtime-fetch-handler.ts"
+import { createStandaloneNativeHandler } from "./helpers/standalone-native.ts"
 
 describe("approval grant retention settings", () => {
   it("grantRetentionMs defaults to 7 days, and a mistyped value fails the boot", () => {
@@ -280,7 +280,7 @@ async function withParkingModel(): Promise<void> {
 }
 
 async function createHandler(appRoot: string) {
-  const handler = await createRuntimeFetchHandler({
+  const handler = await createStandaloneNativeHandler({
     appRoot,
     apSseHeartbeatIntervalMs: 60_000,
     drainDeadlineMs: 250,

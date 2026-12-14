@@ -121,7 +121,7 @@ const TIMED_OUT: unique symbol = Symbol("timed out")
  * Settle `work` within `timeoutMs`, or as soon as `signal` aborts, whichever comes
  * first, even when the provider behind it never answers (open, reads and close all
  * count). At either, `reading` is aborted so a provider that honours its signal
- * stops; one that does not is abandoned, and its late result or failure dropped.
+ * stops. Late work retains the workspace and the admission lease until it settles.
  */
 async function withReadDeadline<T>(
   work: Promise<T>,
@@ -622,7 +622,10 @@ export class ManagedWorkspaceManager {
     threadId: string,
     request: ThreadWorkspaceInspectRequest,
     signal: AbortSignal,
-    options: { readonly timeoutMs?: number } = {},
+    options: {
+      readonly timeoutMs?: number
+      readonly track?: (work: Promise<unknown>) => void
+    } = {},
   ): Promise<ThreadWorkspaceInspectOutcome> {
     this.#assertOpen()
     const { installation, provider, policy } = this.#options
@@ -657,8 +660,8 @@ export class ManagedWorkspaceManager {
         "unsupported",
         `Managed workspace provider "${provider.name}" cannot read a workspace`,
       )
-    let release: (() => void) | undefined
     try {
+      signal.throwIfAborted()
       const ready = verifyReadyWorkspace(record.ready, record.intent)
       const expiresAt = ready.provenance.retention.expiresAt
       if (expiresAt && Date.parse(expiresAt) <= this.#now())
@@ -667,29 +670,31 @@ export class ManagedWorkspaceManager {
           code: "workspace_expired",
           message: `Thread ${threadId}'s workspace passed its retention deadline`,
         }
-      release = this.retain(threadId)
+      const release = this.retain(threadId)
       const runAsNonRoot = policy.security?.runAsNonRoot
       // The read's own signal: the caller's, or the deadline's.
       const reading = new AbortController()
+      const work = scopedWorkspaceReader(
+        () =>
+          open.call(provider, {
+            workspace: ready,
+            signal: reading.signal,
+            ...(runAsNonRoot === undefined ? {} : { runAsNonRoot }),
+          }),
+        (reader) =>
+          inspectWorkspace(reader, {
+            signal: reading.signal,
+            maxEntries: request.maxEntries,
+            maxFileBytes: request.maxFileBytes,
+            maxTotalBytes: request.maxTotalBytes,
+            excludeRootDirectories: request.excludeRootDirectories,
+            expectedRootSymlinks: request.expectedRootSymlinks,
+            ...(request.root !== undefined ? { root: request.root } : {}),
+          }),
+      ).finally(release)
+      options.track?.(work)
       const inspection = await withReadDeadline(
-        scopedWorkspaceReader(
-          () =>
-            open.call(provider, {
-              workspace: ready,
-              signal: reading.signal,
-              ...(runAsNonRoot === undefined ? {} : { runAsNonRoot }),
-            }),
-          (reader) =>
-            inspectWorkspace(reader, {
-              signal: reading.signal,
-              maxEntries: request.maxEntries,
-              maxFileBytes: request.maxFileBytes,
-              maxTotalBytes: request.maxTotalBytes,
-              excludeRootDirectories: request.excludeRootDirectories,
-              expectedRootSymlinks: request.expectedRootSymlinks,
-              ...(request.root !== undefined ? { root: request.root } : {}),
-            }),
-        ),
+        work,
         reading,
         signal,
         options.timeoutMs ?? WORKSPACE_READ_TIMEOUT_DEFAULT_MS,
@@ -710,8 +715,6 @@ export class ManagedWorkspaceManager {
       const refusal = signal.aborted ? undefined : inspectFailure(error)
       if (refusal) return refusal
       throw error
-    } finally {
-      release?.()
     }
   }
   /** The verified definition a thread was created with, or undefined. A missing source is lost, never skipped. */

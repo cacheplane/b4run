@@ -4,8 +4,8 @@ import { dirname, join } from "node:path"
 import type { ThreadAccessPolicy } from "@b4run/sdk"
 import type { CreateThreadInput, Thread, ThreadsStore } from "@b4run/sqlite-storage"
 import { afterEach, describe, expect, it } from "vitest"
-import { createRuntimeFetchHandler } from "../src/lib/dev/runtime-fetch-handler.js"
 import { headerAuth } from "./helpers/header-auth.ts"
+import { createStandaloneNativeHandler } from "./helpers/standalone-native.ts"
 
 const cleanup: Array<() => Promise<void> | void> = []
 
@@ -19,7 +19,7 @@ const HELLO_ROUTE = "/hello#graph"
 async function setup(options: {
   readonly threadAccess: ThreadAccessPolicy
   readonly threadsStore: ThreadsStore
-}): Promise<{ readonly handler: Awaited<ReturnType<typeof createRuntimeFetchHandler>> }> {
+}): Promise<{ readonly handler: Awaited<ReturnType<typeof createStandaloneNativeHandler>> }> {
   const appRoot = await mkdtemp(join(tmpdir(), "b4-thread-access-agui-slot-"))
   cleanup.push(() => rm(appRoot, { force: true, recursive: true }))
   const files: Record<string, string> = {
@@ -32,7 +32,7 @@ async function setup(options: {
     await mkdir(dirname(filePath), { recursive: true })
     await writeFile(filePath, source, "utf8")
   }
-  const handler = await createRuntimeFetchHandler({
+  const handler = await createStandaloneNativeHandler({
     auth: headerAuth("x-caller"),
     appRoot,
     drainDeadlineMs: 250,

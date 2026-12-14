@@ -16,6 +16,7 @@ import { requestPrincipal } from "../dev/auth.js"
 import { ProtocolError } from "../dev/protocol/errors.js"
 import { mergePublicMessages, parsePublicMessages } from "../dev/protocol/messages.js"
 import { canonicalProtocolId, parseRequestMetadata } from "../dev/protocol/metadata.js"
+import { assertRequestGeneration } from "../dev/protocol/request-generation.js"
 import { parseProtocolRequest } from "../dev/protocol/validate.js"
 import { createThreadAccessContext } from "../dev/thread-access.js"
 import { makeProtocolThreadGate } from "../dev/thread-gate.js"
@@ -364,6 +365,7 @@ export function createInputService(options: InputServiceOptions) {
       })
       const minimal = candidates.find((row) => row.receiptId === receiptId)
       if (!minimal) return undefined
+      assertRequestGeneration(request, minimal.scope)
       const checkRetained = (
         value: NonNullable<typeof minimal.retainedSubject>,
         agentId = minimal.agentId,
@@ -525,6 +527,7 @@ export function createInputService(options: InputServiceOptions) {
     const store = await backend.openThread(threadId, false, candidate.scope.generation)
     if (!store) throw new ProtocolError("submission_target_gone")
     async function authorize(tx: RuntimeTransaction) {
+      assertRequestGeneration(request, tx.scope)
       const thread = await tx.thread.get(),
         run = await tx.runs.get(runId)
       if (

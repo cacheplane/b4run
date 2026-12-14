@@ -10,10 +10,14 @@ export function protocolMiddlewareBody(request: Request): { body?: unknown } {
   return envelopes.has(request) ? { body: structuredClone(envelopes.get(request)) } : {}
 }
 
+export function bindProtocolBody(request: Request, body: unknown) {
+  envelopes.set(request, structuredClone(body))
+}
+
 export async function readProtocolBody(request: Request): Promise<unknown> {
   try {
     const body = parseProtocolJson(await readBoundedText(request, 1024 * 1024, { fatal: true }))
-    envelopes.set(request, structuredClone(body))
+    bindProtocolBody(request, body)
     return body
   } catch (error) {
     if (error instanceof ProtocolError) throw error

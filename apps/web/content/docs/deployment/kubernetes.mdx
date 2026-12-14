@@ -59,9 +59,9 @@ helm upgrade b4-app oci://ghcr.io/cacheplane/charts/b4-app \
 
 ## Health probes
 
-The chart sends startup, readiness and liveness HTTP probes to `healthPath`, which defaults to `/healthz`. B4.run's response there is process **liveness**, not dependency readiness. It touches no store and never queries the model, Postgres or the sandbox provider.
+Startup and liveness use `healthPath`, which defaults to `/healthz`. Readiness uses `/readyz` by default. When you customize `healthPath`, set `readinessPath` explicitly to keep readiness separate. With no override, an existing custom path applies to all three probes.
 
-The runtime also serves `GET /readyz`. It probes the durable stores (threads, checkpointer, permissions) and answers `503` naming each failing dependency. The chart uses one path for all three probes. So point `healthPath` at `/readyz` only if you want every probe, liveness included, to fail when the database is unreachable. Neither endpoint checks the model or sandbox provider, so add your own check if rollout safety needs one.
+Readiness checks configured storage and reports `503` for a failed dependency. A database outage can take a pod out of service while liveness stays healthy. Neither probe invokes a model. The default termination grace period is 75 seconds. Allow enough time for your app to drain and release its stores.
 
 Some stores are built while the Node runtime starts up, so a store failure at boot can stop the listener from starting at all. You'll see that as a startup failure, before `/healthz` ever answers.
 

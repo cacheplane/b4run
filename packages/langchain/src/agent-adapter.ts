@@ -152,7 +152,11 @@ export function bindMaterializedAgentRuntime(
 }
 function invocationConfig(entry: unknown, signal: AbortSignal): Record<string, unknown> {
   const binding = entry && typeof entry === "object" ? builtInGraphs.get(entry) : undefined
-  return { ...copyInvocationConfig(binding?.config ?? {}), signal, durability: "sync" }
+  return {
+    ...copyInvocationConfig(binding?.config ?? {}),
+    signal,
+    durability: "sync",
+  }
 }
 /** Declared controls belong to graphs compiled here, never inferred from an
  * arbitrary runnable exposing similarly named methods. */
@@ -289,6 +293,24 @@ interface MaterializedModality {
  * keeps the modality recorded when it was first built.
  */
 const materializedModality = new WeakMap<AgentLike, MaterializedModality>()
+
+/** Coordinated AG-UI already has an invocation-local materialization. Convert
+ * its native user parts with that exact graph's model profile, once. */
+export function prepareNativeAgentInput(entry: unknown, input: unknown) {
+  assertAgentLike(entry)
+  if (
+    !isRecord(input) ||
+    !Array.isArray(input.messages) ||
+    !input.messages.some((m) => Array.isArray(m?.content))
+  )
+    return { input }
+  const modality = materializedModality.get(entry) ?? RAW_RUNNABLE_MODALITY
+  const { messages, dropped } = extractMessages(input, modality)
+  return {
+    input: { ...input, messages },
+    ...(dropped.length ? { warning: droppedPartsChunk(modality, dropped) } : {}),
+  }
+}
 
 /** A raw runnable owns its own model: B4 cannot read it, so assume the conservative default. */
 const RAW_RUNNABLE_MODALITY: MaterializedModality = {
@@ -446,7 +468,10 @@ async function materializeAgent(
   builtInGraphs.set(compiled, {
     invocationLocal: !!opts.activeInput,
     ...(checkpointer
-      ? { checkpointer, drainWrites: () => trackCheckpointWrites(checkpointer).settled() }
+      ? {
+          checkpointer,
+          drainWrites: () => trackCheckpointWrites(checkpointer).settled(),
+        }
       : {}),
   })
   registerCooperativeGraph(compiled)
@@ -571,7 +596,10 @@ interface ToolProjectionState {
    * Executions that threw (a non-interrupt `on_tool_error`), awaiting the
    * error ToolMessage LangGraph's ToolNode hands the model. FIFO by tool name.
    */
-  readonly pendingToolErrors: Array<{ readonly name: string; readonly input: unknown }>
+  readonly pendingToolErrors: Array<{
+    readonly name: string
+    readonly input: unknown
+  }>
   /**
    * Argument fragments in flight, keyed by model run id and then by the
    * provider's fragment index. Streamed for display only: the announce at
@@ -631,7 +659,10 @@ function wrapChild(child: SubagentContext | undefined, chunk: AgentStreamChunk):
         data: chunk.data,
         ...(chunk.messageId !== undefined ? { messageId: chunk.messageId } : {}),
       }
-  return { type: `subagent.${chunk.type}`, data: { ...payload, ...childIdentity(child) } }
+  return {
+    type: `subagent.${chunk.type}`,
+    data: { ...payload, ...childIdentity(child) },
+  }
 }
 
 interface ArgumentStreamState {
@@ -1123,7 +1154,11 @@ function classifyStreamEvent(
         // Registered like text so this invocation's `on_chat_model_end` emits
         // `message_end`, which is what closes the AG-UI reasoning span.
         tools.textModelRunIds.add(event.run_id)
-        chunks.push({ type: "reasoning", data: reasoning, messageId: event.run_id })
+        chunks.push({
+          type: "reasoning",
+          data: reasoning,
+          messageId: event.run_id,
+        })
       }
       if (content.length > 0) {
         tools.textModelRunIds.add(event.run_id)
@@ -1293,7 +1328,10 @@ function classifyStreamEvent(
         child,
         chunks: [
           child
-            ? { type: `subagent.${payload.event}`, data: childData(child, payload.data) }
+            ? {
+                type: `subagent.${payload.event}`,
+                data: childData(child, payload.data),
+              }
             : { type: payload.event, data: payload.data },
         ],
         finalOutput: undefined,
@@ -1427,7 +1465,11 @@ function extractInterruptsFromError(error: unknown): readonly RawInterruptEntry[
   if (!error) return undefined
 
   if (typeof error === "object") {
-    const e = error as { name?: unknown; interrupts?: unknown; message?: unknown }
+    const e = error as {
+      name?: unknown
+      interrupts?: unknown
+      message?: unknown
+    }
     if (e.name === "GraphInterrupt" && Array.isArray(e.interrupts) && e.interrupts.length > 0) {
       return e.interrupts as readonly RawInterruptEntry[]
     }
@@ -1909,7 +1951,9 @@ async function* streamFromRunnable(
     let finalOutput: unknown
     let capturedInterrupts: readonly RawInterruptEntry[] = []
     const emittedInterruptIds = new Set<string>()
-    const subagentToolRuns: SubagentToolRunContexts = { contextsByToolRunId: new Map() }
+    const subagentToolRuns: SubagentToolRunContexts = {
+      contextsByToolRunId: new Map(),
+    }
     const owners: OwnerToolStates = {
       checkpointedToolCalls: priorCalls,
       root: newToolProjectionState(),
@@ -2061,7 +2105,10 @@ function extractMessages(
   }
 
   // Legacy flat-object format: {key: value, ...}
-  return { messages: [new HumanMessage(formatAgentMessage(input))], dropped: [] }
+  return {
+    messages: [new HumanMessage(formatAgentMessage(input))],
+    dropped: [],
+  }
 }
 
 /**
@@ -2109,7 +2156,10 @@ function droppedPartsChunk(
   modality: MaterializedModality,
   dropped: readonly DroppedPart[],
 ): AgentStreamChunk {
-  return { type: "content_parts_dropped", data: droppedPartsData(modality, dropped) }
+  return {
+    type: "content_parts_dropped",
+    data: droppedPartsData(modality, dropped),
+  }
 }
 
 function formatAgentMessage(input: Record<string, unknown>): string {

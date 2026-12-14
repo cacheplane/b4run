@@ -9,9 +9,10 @@ import { type BaseCheckpointSaver, emptyCheckpoint } from "@langchain/langgraph-
 import { afterEach, describe, expect, it } from "vitest"
 import { createAimock } from "../../testing/dist/aimock-runner.js"
 import { script } from "../../testing/dist/fixture-builder.js"
-import { createRuntimeFetchHandler } from "../src/lib/dev/runtime-fetch-handler.js"
+import { createRuntimeFetchHandler } from "../src/lib/dev/runtime-fetch-handler.ts"
 import { loadThreadStateForTurns, TURNS_CHECKPOINT_CAP } from "../src/lib/dev/thread-turns.js"
 import { memoryThreadsStore } from "./helpers/fetch-entry-fixture.ts"
+import { createStandaloneNativeHandler } from "./helpers/standalone-native.ts"
 
 const cleanup: Array<() => Promise<void> | void> = []
 
@@ -105,12 +106,13 @@ async function withAimock(fixtures: ReturnType<ReturnType<typeof script>["build"
 }
 
 async function createHandler(
+  boot: typeof createRuntimeFetchHandler,
   appRoot: string,
   checkpointer: BaseCheckpointSaver = new MemorySaver(),
   threadAccess?: ThreadAccessPolicy,
 ) {
   const { store: threadsStore } = memoryThreadsStore()
-  const handler = await createRuntimeFetchHandler({
+  const handler = await boot({
     appRoot,
     threadsStore,
     apSseHeartbeatIntervalMs: 60_000,
@@ -217,7 +219,7 @@ describe("Standard Thread recovery", () => {
       }),
     })
   it("hides denied records and rejects the retired turns endpoint", async () => {
-    const handler = await createHandler(await fixtureApp(), undefined, {
+    const handler = await createHandler(createRuntimeFetchHandler, await fixtureApp(), undefined, {
       fallback: (req) =>
         req.operation === "thread.get" ? { decision: "deny", status: 404 } : { decision: "allow" },
     })
@@ -237,6 +239,7 @@ describe("Standard Thread recovery", () => {
    export default defineMiddleware(req=>req.headers["x-allow"]==="1"?allow():reject(403,{method:req.method}))`
     const seen: string[] = []
     const handler = await createHandler(
+      createRuntimeFetchHandler,
       await fixtureApp({ "src/middleware.ts": middleware }),
       undefined,
       {
@@ -258,7 +261,7 @@ describe("Standard Thread recovery", () => {
     })
   }, 30000)
   it("reports an empty transcript before the first Run", async () => {
-    const handler = await createHandler(await fixtureApp())
+    const handler = await createHandler(createRuntimeFetchHandler, await fixtureApp())
     const created = await handler.fetch(
       new Request("http://localhost/threads", {
         method: "POST",
@@ -282,7 +285,7 @@ describe("Native checkpoint turns projection", () => {
         .replies("Found it.")
         .build(),
     )
-    const handler = await createHandler(await fixtureApp())
+    const handler = await createHandler(createStandaloneNativeHandler, await fixtureApp())
     await drain(await handler.fetch(agentRunRequest("t-done", "/search#agent", "search")))
 
     const body = await readTurns(handler, "t-done")
@@ -324,7 +327,7 @@ describe("Native checkpoint turns projection", () => {
         .replies("Deployed.")
         .build(),
     )
-    const handler = await createHandler(await fixtureApp())
+    const handler = await createHandler(createStandaloneNativeHandler, await fixtureApp())
     const text = await readSseText(await handler.fetch(parkRunRequest("t-park", "deploy")))
     expect(text).toContain("RUN_FINISHED")
 
@@ -370,6 +373,7 @@ describe("Native checkpoint turns projection", () => {
   it("carries the minted grant on the awaiting step when the app discloses grants", async () => {
     await withAimock(script().user("deploy").callsTool("deployProd", { env: "staging" }).build())
     const handler = await createHandler(
+      createStandaloneNativeHandler,
       await fixtureApp({
         "b4.config.ts": 'export default { approvals: { grants: "optional" } }\n',
       }),
@@ -389,7 +393,7 @@ describe("Native checkpoint turns projection", () => {
 
   it("caps decoding and reports truncated", async () => {
     const saver = new MemorySaver()
-    const handler = await createHandler(await fixtureApp(), saver)
+    const handler = await createHandler(createStandaloneNativeHandler, await fixtureApp(), saver)
     // The route is recorded on the row, as a server restart leaves it.
     const threadId = (
       await handler.threadsStore.createThread({ metadata: { route: "/echo#graph" } })

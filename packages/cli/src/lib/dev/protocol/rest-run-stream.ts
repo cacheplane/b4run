@@ -215,6 +215,7 @@ export async function restRunStream(
     })
   let first: Awaited<ReturnType<typeof read>>
   try {
+    if (creation && !service.backgroundRuns) await service.wakeExecution?.(creation)
     first = await read(creation ? 0 : undefined)
   } catch (error) {
     cancelled.abort()

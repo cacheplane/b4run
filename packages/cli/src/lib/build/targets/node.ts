@@ -51,7 +51,8 @@ const { readFile, stat } = await import("node:fs/promises")
 if ((await stat(workspaceUrl)).size > 100 * 1024 * 1024) throw new Error("Workspace artifact exceeds size limit")
 const modules = { ...loadedModules, workspace: JSON.parse(await readFile(workspaceUrl, "utf8")) }
 
-await serveRuntime({ appRoot, modules${threadAccessExpected ? ", threadAccessExpected: true" : ""}${authExpected ? ", authExpected: true" : ""} })
+// This process owns the server. Drain requests and executors on SIGTERM or SIGINT.
+await serveRuntime({ appRoot, modules, installSignalHandlers: true${threadAccessExpected ? ", threadAccessExpected: true" : ""}${authExpected ? ", authExpected: true" : ""} })
 `
 
 /**

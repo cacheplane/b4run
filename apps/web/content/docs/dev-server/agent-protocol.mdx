@@ -91,6 +91,29 @@ sequence gaps. On `resync_required`, reload the Thread and resume from its
 fresh cursor. Closing an observer detaches that viewer. The creation stream
 uses its own `on_disconnect` policy, which defaults to `cancel`.
 
+## Follow a Thread over WebSocket
+
+Check `capabilities["run.b4.protocol"].transports.websocket`. When true,
+open a WebSocket at `/threads/:thread_id/stream` using the same origin
+and authenticated session. The server checks access before upgrading the
+`GET` request. Frame authorization uses `POST /threads/:thread_id/commands`,
+including its middleware rules. Every delivery rechecks access. If a TLS
+proxy changes the origin seen by Node, configure the allowed browser origin
+explicitly with credentials. Send one JSON command per text frame.
+
+```json
+{"id":1,"method":"subscription.subscribe","params":{"channels":["messages","lifecycle"]}}
+```
+
+Keep the returned `subscriptionId` and the last applied event ID. Remove an
+unsubscribed ID from your saved list. To reconnect, open a fresh socket and
+send `subscription.reconnect` with `params.runId`, `params.subscriptions`
+(the remaining IDs) and `params.lastEventId` if you received an event.
+A replica sharing the same installation can restore the filters for up to
+24 hours, subject to journal retention and current access. On
+`restored: false` reload the Thread and subscribe again. Closing the socket
+detaches the observer. A slow consumer can be disconnected with code `1013`.
+
 ## Approve a tool
 
 Read the current prompt set, display each proposed action, and collect an
@@ -112,7 +135,14 @@ The Node default uses coordinated SQLite storage with one execution owner.
 Hosts without a compatible runtime storage provider return `503` for
 durable operations. Per-request legacy stores alone cannot provide this
 coordination. Check capabilities before depending on optional operations.
-Native AG-UI uses its own execution path. See [AG-UI](/docs/ag-ui).
+A reduced host with coordinated storage and execution dependencies can run
+request-bound wait and stream operations. Background starts, continuation
+after disconnect, rollback, and WebSocket upgrades require additional host
+support. Check `run.b4.protocol` and `run.b4.controls` on the Agent.
+
+`GET /healthz` checks process liveness. `GET /readyz` checks the configured
+stores and coordinator and responds with `503` when a required check fails.
+Neither endpoint runs a model.
 
 Managed apps can opt in to `PUT /workspace/sources/:digest` and
 `POST /threads/:thread_id/workspace/inspect`. Inspect an idle Thread using
@@ -144,10 +174,12 @@ See [Production Topology](/docs/production-topology),
 [Persistence and Tenancy](/docs/persistence), and
 [Security Architecture](/docs/security-architecture).
 
-## AG-UI is a different client surface
+## Native AG-UI
 
 AG-UI uses `POST /agui/{routeId}` with an encoded assistant id and an AG-UI
-`RunAgentInput`, and turns B4.run chunks into AG-UI events. A viewer disconnect requests cooperative Stop. See [AG-UI and Web Clients](/docs/ag-ui) for that
+`RunAgentInput`, and turns B4.run chunks into AG-UI events. On a coordinated host it shares admission,
+permissions, execution and Thread recovery with Agent Protocol. Disconnecting
+the original native POST requests a cooperative stop. See [AG-UI and Web Clients](/docs/ag-ui) for that
 endpoint and lifecycle.
 
 ## Related

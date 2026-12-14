@@ -208,9 +208,14 @@ describe("edge runtime capability guards", () => {
       sandbox: { provider: {} as never },
     })
 
-    const response = await handler.fetch(new Request("http://localhost/healthz"))
-    // Health checks fail too, deliberately: a rollout that goes green while
-    // silently ignoring the sandbox block is the failure this exists to stop.
+    const response = await handler.fetch(new Request("http://localhost/agents/search"))
+    // A deployment gap blocks readiness, but the process still serves HTTP.
+    expect((await handler.fetch(new Request("http://localhost/healthz"))).status).toBe(200)
+    const readiness = await handler.fetch(new Request("http://localhost/readyz"))
+    expect(readiness.status).toBe(503)
+    expect(await readiness.json()).toMatchObject({
+      checks: { runtime: { status: "not_ready", code: "B4_E1005" } },
+    })
     expect(response.status).toBe(500)
     const body = (await response.json()) as {
       error: { message: string; code?: string; docsUrl?: string }
@@ -222,7 +227,7 @@ describe("edge runtime capability guards", () => {
     expect(errors.join("\n")).toContain("sandbox")
 
     // Deduped like every other deployment misconfiguration.
-    await handler.fetch(new Request("http://localhost/healthz"))
+    await handler.fetch(new Request("http://localhost/agents/search"))
     expect(
       errors.filter((line) => line.includes("B4_E1005") || line.includes("sandbox")),
     ).toHaveLength(1)
@@ -237,7 +242,7 @@ describe("edge runtime capability guards", () => {
       toolOutput: { offloadThresholdChars: 1_000 },
     })
 
-    const response = await handler.fetch(new Request("http://localhost/healthz"))
+    const response = await handler.fetch(new Request("http://localhost/agents/search"))
     expect(response.status).toBe(500)
     const body = (await response.json()) as { error: { message: string; code?: string } }
     expect(body.error.code).toBe("B4_E1005")
@@ -259,7 +264,7 @@ describe("edge runtime capability guards", () => {
     }
     const handler = await edgeHandler(appRoot, modules, {})
 
-    const response = await handler.fetch(new Request("http://localhost/healthz"))
+    const response = await handler.fetch(new Request("http://localhost/agents/search"))
     expect(response.status).toBe(500)
     const body = (await response.json()) as { error: { message: string; code?: string } }
     expect(body.error.code).toBe("B4_E1005")

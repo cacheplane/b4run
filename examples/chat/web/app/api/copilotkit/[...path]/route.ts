@@ -10,7 +10,8 @@ export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
 
 const b4Url = process.env.B4_SERVER_URL ?? "http://127.0.0.1:3001"
-const agUiUrl = `${b4Url}/agui/${encodeURIComponent("/chat#agent")}`
+const agentId = "/chat#agent"
+const agUiUrl = `${b4Url}/agui/${encodeURIComponent(agentId)}`
 
 const handler = createCopilotRuntimeHandler({
   runtime: new CopilotRuntime({
@@ -19,7 +20,7 @@ const handler = createCopilotRuntimeHandler({
     // server, so a reload (or a restarted Next process) brings the chat back. This local
     // example has no callers to tell apart, so the replay uses the default `fetch`; an app
     // with users passes a `fetch` that carries the current caller (see the navlog example).
-    runner: createB4AgentRunner(InMemoryAgentRunner, { url: b4Url }),
+    runner: createB4AgentRunner(InMemoryAgentRunner, { url: b4Url, agentId }),
   }),
   basePath: "/api/copilotkit",
 })

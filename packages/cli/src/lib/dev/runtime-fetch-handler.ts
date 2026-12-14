@@ -26,6 +26,7 @@ export async function createRuntimeFetchHandler(
   const appRoot = toPosixAppRoot(options.appRoot)
   return await createRuntimeFetchHandlerCore({
     ...options,
+    nodeLifetime: true,
     ...(!options.runtimeStorage && !options.requestStores
       ? {
           runtimeStorage: sqliteRuntimeStorage(appRoot),
@@ -35,7 +36,6 @@ export async function createRuntimeFetchHandler(
             join(appRoot, ".b4", "agent-protocol", "v1", "runtime.sqlite"),
             { throwIfNoEntry: false },
           ),
-          protocolProfile: "node-sqlite" as const,
         }
       : {}),
     // Normalized here, before anything downstream keys a cache or derives the

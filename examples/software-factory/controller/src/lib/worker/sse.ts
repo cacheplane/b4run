@@ -40,7 +40,7 @@ function normalizeTail(buffer: string): string {
 /** Consume a `text/event-stream` body frame by frame. Ends when the body ends. */
 export async function* parseSse(body: ReadableStream<Uint8Array>): AsyncGenerator<StreamFrame> {
   const reader = body.getReader()
-  const decoder = new TextDecoder()
+  const decoder = new TextDecoder("utf-8", { fatal: true })
   let buffer = ""
   let streamEnded = false
   try {
@@ -60,8 +60,13 @@ export async function* parseSse(body: ReadableStream<Uint8Array>): AsyncGenerato
         boundary = buffer.indexOf("\n\n")
       }
     }
-    const tail = parseBlock(buffer.replace(/\r\n/g, "\n").replace(/\r/g, "\n"))
-    if (tail) yield tail
+    // EOF never terminates an SSE event. A final lone CR can complete
+    // a blank line, but a partial block must not settle a Run.
+    decoder.decode()
+    if (buffer.endsWith("\n\r")) {
+      const frame = parseBlock(buffer.slice(0, -2))
+      if (frame) yield frame
+    }
   } finally {
     if (!streamEnded) {
       try {

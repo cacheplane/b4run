@@ -1,15 +1,14 @@
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
-
 import { type B4AgentStreamChunk, toAguiEvents } from "@b4run/ag-ui"
 import { createThreadsStore } from "@b4run/sqlite-storage"
 import { afterEach, describe, expect, test } from "vitest"
-
 import { __normalizeB4StreamForTests, __tapLiveTurnForTests } from "../src/lib/dev/agui-handler.ts"
 import { withoutClientToolParks } from "../src/lib/dev/pending-interrupts.ts"
-import { startRuntimeServer } from "../src/lib/dev/runtime-server.ts"
+import { createRuntimeFetchHandler } from "../src/lib/dev/runtime-fetch-handler.ts"
 import type { StreamChunk } from "../src/lib/runtime/stream-types.ts"
+import { createStandaloneNativeHandler } from "./helpers/standalone-native.ts"
 
 /**
  * Model A client tools: a client tool call parks server-side with LangGraph
@@ -27,7 +26,11 @@ const clientPark = {
   input: { panel: "settings" },
 }
 
-const permissionPark = { interruptId: "perm-1", type: "permission-request", kind: "bash" }
+const permissionPark = {
+  interruptId: "perm-1",
+  type: "permission-request",
+  kind: "bash",
+}
 
 async function* from<T>(items: readonly T[]): AsyncGenerator<T> {
   for (const item of items) yield item
@@ -50,36 +53,68 @@ describe("normalizeB4Stream: client tool parks and names", () => {
   test("drops the client park and un-prefixes a registered client tool", async () => {
     const out = await normalize(
       [
-        { type: "tool_call_args", data: { id: "call_1", name: "client_openPanel", delta: "{}" } },
-        { type: "tool_call", id: "call_1", name: "client_openPanel", input: clientPark.input },
+        {
+          type: "tool_call_args",
+          data: { id: "call_1", name: "client_openPanel", delta: "{}" },
+        },
+        {
+          type: "tool_call",
+          id: "call_1",
+          name: "client_openPanel",
+          input: clientPark.input,
+        },
         { type: "interrupt", data: clientPark },
         { type: "done", output: null },
       ],
       new Set(["openPanel"]),
     )
     expect(out).toEqual([
-      { type: "tool_call_args", data: { id: "call_1", name: "openPanel", delta: "{}" } },
-      { type: "tool_call", data: { id: "call_1", name: "openPanel", input: clientPark.input } },
+      {
+        type: "tool_call_args",
+        data: { id: "call_1", name: "openPanel", delta: "{}" },
+      },
+      {
+        type: "tool_call",
+        data: { id: "call_1", name: "openPanel", input: clientPark.input },
+      },
       { type: "done", data: null },
     ])
   })
 
   test("un-prefixes tool_result for a registered client tool", async () => {
     const out = await normalize(
-      [{ type: "tool_result", id: "call_1", name: "client_openPanel", output: "ok" }],
+      [
+        {
+          type: "tool_result",
+          id: "call_1",
+          name: "client_openPanel",
+          output: "ok",
+        },
+      ],
       new Set(["openPanel"]),
     )
     expect(out).toEqual([
-      { type: "tool_result", data: { id: "call_1", name: "openPanel", output: "ok" } },
+      {
+        type: "tool_result",
+        data: { id: "call_1", name: "openPanel", output: "ok" },
+      },
     ])
   })
 
   test("a client_-prefixed name outside this run's client tools keeps its name", async () => {
     const out = await normalize(
       [
-        { type: "tool_call_args", data: { id: "call_2", name: "client_other", delta: "" } },
+        {
+          type: "tool_call_args",
+          data: { id: "call_2", name: "client_other", delta: "" },
+        },
         { type: "tool_call", id: "call_2", name: "client_other", input: {} },
-        { type: "tool_result", id: "call_2", name: "client_other", output: "x" },
+        {
+          type: "tool_result",
+          id: "call_2",
+          name: "client_other",
+          output: "x",
+        },
       ],
       new Set(["openPanel"]),
     )
@@ -95,7 +130,10 @@ describe("normalizeB4Stream: client tool parks and names", () => {
       { type: "tool_call", id: "call_1", name: "client_openPanel", input: {} },
     ])
     expect(out).toEqual([
-      { type: "tool_call", data: { id: "call_1", name: "client_openPanel", input: {} } },
+      {
+        type: "tool_call",
+        data: { id: "call_1", name: "client_openPanel", input: {} },
+      },
     ])
   })
 
@@ -120,7 +158,12 @@ describe("client tool park through toAguiEvents", () => {
       toAguiEvents(
         __normalizeB4StreamForTests(
           from<StreamChunk>([
-            { type: "tool_call", id: "call_1", name: "client_openPanel", input: clientPark.input },
+            {
+              type: "tool_call",
+              id: "call_1",
+              name: "client_openPanel",
+              input: clientPark.input,
+            },
             { type: "interrupt", data: clientPark },
             { type: "done", output: null },
           ]),
@@ -136,7 +179,10 @@ describe("client tool park through toAguiEvents", () => {
     expect(start?.toolCallName).toBe("openPanel")
     const last = events.at(-1) as { type: string; outcome?: unknown }
     expect(last.type).toBe("RUN_FINISHED")
-    expect(last.outcome).toEqual({ type: "success", pendingToolCallIds: ["call_1"] })
+    expect(last.outcome).toEqual({
+      type: "success",
+      pendingToolCallIds: ["call_1"],
+    })
   })
 
   test("a streamed client tool call opens under the client's name too", async () => {
@@ -146,9 +192,18 @@ describe("client tool park through toAguiEvents", () => {
           from<StreamChunk>([
             {
               type: "tool_call_args",
-              data: { id: "call_1", name: "client_openPanel", delta: '{"panel":' },
+              data: {
+                id: "call_1",
+                name: "client_openPanel",
+                delta: '{"panel":',
+              },
             },
-            { type: "tool_call", id: "call_1", name: "client_openPanel", input: clientPark.input },
+            {
+              type: "tool_call",
+              id: "call_1",
+              name: "client_openPanel",
+              input: clientPark.input,
+            },
             { type: "interrupt", data: clientPark },
             { type: "done", output: null },
           ]),
@@ -164,7 +219,10 @@ describe("client tool park through toAguiEvents", () => {
     expect(starts.map((start) => start.toolCallName)).toEqual(["openPanel"])
     const last = events.at(-1) as { type: string; outcome?: unknown }
     expect(last.type).toBe("RUN_FINISHED")
-    expect(last.outcome).toEqual({ type: "success", pendingToolCallIds: ["call_1"] })
+    expect(last.outcome).toEqual({
+      type: "success",
+      pendingToolCallIds: ["call_1"],
+    })
   })
 })
 
@@ -198,12 +256,17 @@ describe("only permission prompts can appear in the native Thread snapshot", () 
         mixed ? [permissionWrite, clientWrite] : [clientWrite],
       )
       const threadId = crypto.randomUUID()
-      await threads.createThread({ thread_id: threadId, metadata: { route: "/noop#graph" } })
+      await threads.createThread({
+        thread_id: threadId,
+        metadata: { route: "/noop#graph" },
+      })
       await threads.updateStatus(threadId, "interrupted")
       for (let i = 0; i < 2; i++) {
-        const snapshot = await fetch(new URL(`/threads/${threadId}`, url), {
-          headers: { "B4-Native-Thread-Id": threadId },
-        })
+        const snapshot = await url.fetch(
+          new Request(`http://localhost/threads/${threadId}`, {
+            headers: { "B4-Native-Thread-Id": threadId },
+          }),
+        )
         expect(snapshot.status).toBe(200)
         const events = JSON.parse(await snapshot.text()).values.agui.events
         expect(JSON.stringify(events)).not.toContain("client-call_1")
@@ -230,25 +293,45 @@ describe("only permission prompts can appear in the native Thread snapshot", () 
 describe("Agent Protocol observers cannot consume a native client park", () => {
   for (const endpoint of ["stream", "wait"])
     test.each([false, true])(`isolates POST /runs/${endpoint} (mixed = %s)`, async (mixed) => {
-      const { url, threads } = await startFixture(
+      const { url, threads, appRoot } = await startFixture(
         mixed ? [permissionWrite, clientWrite] : [clientWrite],
       )
       const threadId = crypto.randomUUID()
-      await threads.createThread({ thread_id: threadId, metadata: { route: "/noop#graph" } })
+      await threads.createThread({
+        thread_id: threadId,
+        metadata: { route: "/noop#graph" },
+      })
       await threads.updateStatus(threadId, "interrupted")
+      const protocol = await createRuntimeFetchHandler({
+        appRoot,
+        threadsStore: threads,
+      })
+      servers.push(protocol)
       for (let i = 0; i < 2; i++) {
-        const response = await fetch(new URL(`/runs/${endpoint}`, url), {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({ thread_id: threadId, agent_id: "/noop#graph", input: {} }),
-        })
+        const response = await protocol.fetch(
+          new Request(`http://localhost/runs/${endpoint}`, {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({
+              thread_id: threadId,
+              agent_id: "/noop#graph",
+              input: {},
+            }),
+          }),
+        )
         expect(response.status).toBe(404)
         expect(await response.json()).toMatchObject({ code: "not_found" })
       }
       const refused = await postAgui(url, {
         threadId,
         messages: [],
-        resume: [{ interruptId: "client-call_1", status: "resolved", payload: "once" }],
+        resume: [
+          {
+            interruptId: "client-call_1",
+            status: "resolved",
+            payload: "once",
+          },
+        ],
       })
       expect(refused.status).toBe(409)
       expect(await codeOf(refused)).toBe("client_tool_pending")
@@ -279,7 +362,9 @@ describe("the AG-UI path never answers a client park from a route without client
 
   test("client park only: a new user message abandons, and fails closed with no store", async () => {
     const { url } = await startFixture([clientWrite])
-    const response = await postAgui(url, { threadId: "thread-agui-client-only" })
+    const response = await postAgui(url, {
+      threadId: "thread-agui-client-only",
+    })
     expect(response.status).toBe(503)
     expect(await codeOf(response)).toBe("client_tool_store_unavailable")
   })
@@ -306,12 +391,23 @@ describe("the live-turn tap publishes the client's view", () => {
     const published: StreamChunk[] = []
     const producer = { publish: (chunk: StreamChunk) => published.push(chunk) }
     const raw: StreamChunk[] = [
-      { type: "tool_call_args", data: { id: "call_1", name: "client_openPanel", delta: "{}" } },
+      {
+        type: "tool_call_args",
+        data: { id: "call_1", name: "client_openPanel", delta: "{}" },
+      },
       { type: "tool_call", id: "call_1", name: "client_openPanel", input: {} },
-      { type: "tool_result", id: "call_0", name: "client_openPanel", output: "ok" },
+      {
+        type: "tool_result",
+        id: "call_0",
+        name: "client_openPanel",
+        output: "ok",
+      },
       { type: "tool_call", id: "call_2", name: "client_other", input: {} },
       { type: "interrupt", data: clientPark },
-      { type: "interrupt", data: { type: "client-tool-call", interruptId: "client-x" } },
+      {
+        type: "interrupt",
+        data: { type: "client-tool-call", interruptId: "client-x" },
+      },
       { type: "interrupt", data: permissionPark },
       { type: "done", output: null },
     ]
@@ -327,7 +423,10 @@ describe("the live-turn tap publishes the client's view", () => {
       ),
     )
     expect(published).toEqual([
-      { type: "tool_call_args", data: { id: "call_1", name: "openPanel", delta: "{}" } },
+      {
+        type: "tool_call_args",
+        data: { id: "call_1", name: "openPanel", delta: "{}" },
+      },
       { type: "tool_call", id: "call_1", name: "openPanel", input: {} },
       { type: "tool_result", id: "call_0", name: "openPanel", output: "ok" },
       { type: "tool_call", id: "call_2", name: "client_other", input: {} },
@@ -361,7 +460,10 @@ describe("withoutClientToolParks", () => {
     const result = withoutClientToolParks({
       interrupts: [
         entry("perm-1", permissionPark),
-        entry("client-broken", { type: "client-tool-call", interruptId: "client-broken" }),
+        entry("client-broken", {
+          type: "client-tool-call",
+          interruptId: "client-broken",
+        }),
       ],
       malformed: false,
     })
@@ -375,26 +477,33 @@ describe("withoutClientToolParks", () => {
 })
 
 async function postAgui(
-  serverUrl: string,
+  serverUrl: Awaited<ReturnType<typeof createStandaloneNativeHandler>>,
   body: { threadId: string; resume?: unknown[]; messages?: unknown[] },
 ): Promise<Response> {
-  return fetch(new URL(`/agui/${encodeURIComponent("/noop#graph")}`, serverUrl), {
-    body: JSON.stringify({
-      context: [],
-      forwardedProps: {},
-      messages: [{ content: "hi", id: "m-1", role: "user" }],
-      runId: "run-1",
-      state: {},
-      tools: [],
-      ...body,
+  return serverUrl.fetch(
+    new Request(`http://localhost/agui/${encodeURIComponent("/noop#graph")}`, {
+      body: JSON.stringify({
+        context: [],
+        forwardedProps: {},
+        messages: [{ content: "hi", id: "m-1", role: "user" }],
+        runId: "run-1",
+        state: {},
+        tools: [],
+        ...body,
+      }),
+      headers: {
+        accept: "text/event-stream",
+        "content-type": "application/json",
+      },
+      method: "POST",
     }),
-    headers: { accept: "text/event-stream", "content-type": "application/json" },
-    method: "POST",
-  })
+  )
 }
 
 async function codeOf(response: Response): Promise<unknown> {
-  const body = (await response.json()) as { error?: { details?: { code?: unknown } } }
+  const body = (await response.json()) as {
+    error?: { details?: { code?: unknown } }
+  }
   return body.error?.details?.code
 }
 
@@ -414,7 +523,9 @@ async function startFixture(writes: readonly unknown[]) {
       ts: new Date().toISOString(),
       id: "cp-1",
     },
-    metadata: { "b4:checkpoint-routes": { checkpointId: "cp-1", routes: ["/noop#graph"] } },
+    metadata: {
+      "b4:checkpoint-routes": { checkpointId: "cp-1", routes: ["/noop#graph"] },
+    },
     pendingWrites: writes,
   }
   const appRoot = await createFixtureApp({
@@ -433,9 +544,12 @@ async function startFixture(writes: readonly unknown[]) {
     `,
   })
   const threads = createThreadsStore({ path: join(appRoot, "threads.sqlite") })
-  const server = await startRuntimeServer({ appRoot, threadsStore: threads })
+  const server = await createStandaloneNativeHandler({
+    appRoot,
+    threadsStore: threads,
+  })
   servers.push(server)
-  return { url: server.url, threads }
+  return { url: server, threads, appRoot }
 }
 
 async function createFixtureApp(files: Record<string, string>): Promise<string> {

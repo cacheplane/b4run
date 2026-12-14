@@ -37,9 +37,9 @@ import { MemorySaver } from "@langchain/langgraph"
 import { afterEach, describe, expect, it, test } from "vitest"
 import { createAimock } from "../../testing/dist/aimock-runner.js"
 import { script } from "../../testing/dist/fixture-builder.js"
-import { createRuntimeFetchHandler } from "../src/lib/dev/runtime-fetch-handler.js"
 import { loadThreadStateForTurns } from "../src/lib/dev/thread-turns.ts"
 import { memoryThreadsStore } from "./helpers/fetch-entry-fixture.ts"
+import { createStandaloneNativeHandler } from "./helpers/standalone-native.ts"
 
 const cleanup: Array<() => Promise<void> | void> = []
 
@@ -146,7 +146,7 @@ async function withAimock(fixtures: ReturnType<ReturnType<typeof script>["build"
 async function createHandler(appRoot: string) {
   const checkpointer = new MemorySaver()
   const { store: threadsStore } = memoryThreadsStore()
-  const handler = await createRuntimeFetchHandler({
+  const handler = await createStandaloneNativeHandler({
     appRoot,
     checkpointer,
     threadsStore,

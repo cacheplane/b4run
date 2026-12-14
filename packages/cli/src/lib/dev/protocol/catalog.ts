@@ -80,25 +80,46 @@ function selectedContext(
 
 /** The shared route authorization pass. Exact receipts select the original
  * Agent without reading mutable default selection, descriptions or schemas. */
+// Native POST has already run the selected route's middleware with the
+// complete RunAgentInput and route params. Reuse that exact decision for
+// this Request only. Every other contributing Agent needs its own check.
+const nativeAuthorizations = new WeakMap<
+  Request,
+  { agentId: string; context: Readonly<Record<string, unknown>> | undefined }
+>()
+export function bindNativeAuthorization(
+  request: Request,
+  agentId: string,
+  context: Readonly<Record<string, unknown>> | undefined,
+) {
+  nativeAuthorizations.set(request, { agentId, context })
+}
+
 async function authorizedProtocolAgents(
   options: AgentAuthorizationOptions,
   contexts?: Contexts,
+  selected?: string,
 ): Promise<RuntimeRegistryEntry[]> {
   const entries: RuntimeRegistryEntry[] = []
   const url = new URL(options.request.url)
   // Complete the authorization pass before any protected description import or
   // pagination. A denied default stays denied; it never becomes a fallback.
   for (const route of options.registry.entries.filter(isPublicRunnableRoute)) {
-    const decision = await runMiddleware(options.middleware, {
-      ...protocolMiddlewareBody(options.request),
-      assistantId: route.assistantId,
-      headers: headersToRecord(options.request.headers),
-      principal: requestPrincipal(options.request),
-      method: options.request.method,
-      params: {},
-      routeId: route.routeId,
-      url: `${url.pathname}${url.search}`,
-    })
+    const native = nativeAuthorizations.get(options.request)
+    if (native && route.assistantId !== (selected ?? native.agentId)) continue
+    const decision =
+      native?.agentId === route.assistantId
+        ? { action: "allow" as const, context: native.context }
+        : await runMiddleware(options.middleware, {
+            ...protocolMiddlewareBody(options.request),
+            assistantId: route.assistantId,
+            headers: headersToRecord(options.request.headers),
+            principal: requestPrincipal(options.request),
+            method: options.request.method,
+            params: {},
+            routeId: route.routeId,
+            url: `${url.pathname}${url.search}`,
+          })
     if (decision.action === "reject") continue
     entries.push(route)
     if (contexts && decision.context !== undefined) {
@@ -121,7 +142,7 @@ export async function authorizeProtocolAgent(
   options: AgentAuthorizationOptions,
   agentId: string,
 ): Promise<void> {
-  const entries = await authorizedProtocolAgents(options)
+  const entries = await authorizedProtocolAgents(options, undefined, agentId)
   if (!entries.some((entry) => entry.assistantId === agentId))
     throw new AgentCatalogError("not_found", 404, "Agent not found")
 }
@@ -131,7 +152,7 @@ export async function authorizeProtocolExecution(
   agentId: string,
 ) {
   const contexts: Contexts = new Map()
-  const entries = await authorizedProtocolAgents(options, contexts)
+  const entries = await authorizedProtocolAgents(options, contexts, agentId)
   if (!entries.some((entry) => entry.assistantId === agentId))
     throw new AgentCatalogError("not_found", 404, "Agent not found")
   return selectedContext(contexts, agentId)
@@ -201,7 +222,11 @@ export async function createAgentCatalog(options: AgentCatalogOptions): Promise<
       const prepared =
         boot?.bootFallbacks !== undefined || boot?.staticModules !== undefined
           ? await getPreparedRouteModules(
-              { appRoot: options.appRoot, routeFile: route.routeFile, routeId: route.routeId },
+              {
+                appRoot: options.appRoot,
+                routeFile: route.routeFile,
+                routeId: route.routeId,
+              },
               boot.bootFallbacks,
             )
           : undefined

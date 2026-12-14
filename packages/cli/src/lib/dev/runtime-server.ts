@@ -18,6 +18,7 @@ import type { RuntimeBootFallbacks } from "../runtime/execute-route-core.js"
 import type { SandboxManager } from "../runtime/sandbox-manager.js"
 import type { B4StaticModules } from "../runtime/static-modules-core.js"
 import { toWebRequest, writeNodeResponse } from "./node-web-adapter.js"
+import { createNodeUpgrade } from "./protocol/node-upgrade.js"
 import { createRuntimeFetchHandler } from "./runtime-fetch-handler.js"
 
 export interface RuntimeServer {
@@ -50,6 +51,8 @@ export interface RequestStores {
 }
 
 export interface StartRuntimeServerOptions {
+  /** Enable when the host attaches the listener's upgrade callback to its HTTP server. */
+  readonly websocket?: boolean
   /** Boot-owned durable protocol provider. Request-local legacy stores cannot substitute for it. */
   readonly runtimeStorage?: import("@b4run/sdk/agent-protocol").RuntimeStorageFactory
   readonly protocolProfile?: "node-sqlite" | "node-postgres" | "host-reduced"
@@ -170,6 +173,7 @@ export interface StartRuntimeServerOptions {
 // ---------------------------------------------------------------------------
 
 export interface RuntimeRequestListener {
+  readonly upgrade: ReturnType<typeof createNodeUpgrade>
   readonly listener: (req: IncomingMessage, res: ServerResponse) => void
   readonly close: () => Promise<void>
   readonly state: {
@@ -210,6 +214,7 @@ export async function createRuntimeRequestListener(
 
   return {
     close: core.close,
+    upgrade: createNodeUpgrade(core),
     listener,
     shutdownController: core.shutdownController,
     state: core.state,
@@ -223,9 +228,15 @@ export async function createRuntimeRequestListener(
 export async function startRuntimeServer(
   options: StartRuntimeServerOptions,
 ): Promise<RuntimeServer> {
-  const { close: listenerClose, listener, state } = await createRuntimeRequestListener(options)
+  const {
+    close: listenerClose,
+    listener,
+    state,
+    upgrade,
+  } = await createRuntimeRequestListener({ ...options, websocket: options.websocket ?? true })
 
   const server = createServer(listener)
+  server.on("upgrade", upgrade)
 
   try {
     await listen(server, options.host, options.port)

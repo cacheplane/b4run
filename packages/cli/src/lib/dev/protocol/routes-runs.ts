@@ -105,6 +105,7 @@ export async function handleRunRoutes(
     const body = protocolRecord(await readProtocolBody(request))
     if (
       service.executionAvailable === false ||
+      body.webhook !== undefined ||
       (path === "/runs" && !service.backgroundRuns) ||
       (body.on_disconnect === "continue" && !service.continueAfterDisconnect)
     )
@@ -127,7 +128,7 @@ export async function handleRunRoutes(
       return restRunStream(service, request, runId, accepted)
     }
     if (path === "/runs/wait") {
-      if (!accepted.responseMeta.b4.receipt.replayed) service.wakeExecution?.()
+      if (!accepted.responseMeta.b4.receipt.replayed) await service.wakeExecution?.(accepted)
       return Response.json(await waitForRun(service, request, runId))
     }
     return Response.json(
@@ -142,6 +143,10 @@ export async function handleRunRoutes(
     await requireEmptyBody(request)
     const runId = canonicalProtocolId(match[1])
     const query = cancelQuery(url)
+    // Even a waiting caller can disconnect after the durable job commits.
+    // Reduced hosts have no independent worker to finish that maintenance.
+    if (!service.backgroundRuns && query.action === "rollback")
+      throw new ProtocolError("not_supported", { feature: "rollback" })
     const candidate = await runtimeStorageRegistration(service.storage).findRun?.(runId)
     if (!candidate) throw new ProtocolError("not_found")
     await service.execution.cancel(request, candidate.scope.threadId, runId, query)

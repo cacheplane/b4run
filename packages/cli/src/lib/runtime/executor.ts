@@ -25,6 +25,7 @@ import {
   type AdmissionResult,
   admissionBinding,
   exactRunPermissionAgents,
+  foregroundAdmission,
   knownRunPermissionAgents,
   runAuthorityFacts,
   subject,
@@ -279,7 +280,7 @@ export interface ExecutionHostOptions {
 export interface ExecutionHost {
   readonly ownerId: string
   start(): Promise<void>
-  tick(): Promise<void>
+  tick(foreground?: AdmissionResult): Promise<void>
   idle(): Promise<void>
   cancel(request: Request, threadId: string, runId: string, query: unknown): Promise<void>
   bindRestCreation(
@@ -372,31 +373,32 @@ export function createExecutionHost(options: ExecutionHostOptions): ExecutionHos
     return work
   }
   async function observeControls() {
-    for (const [key, entry] of live) {
-      let control: RuntimeInboxRecord | undefined
-      try {
-        control = await entry.lease.store.transaction(async (tx) =>
-          (await tx.inbox.list()).find(
-            (row) =>
-              row.kind === "control" &&
-              row.runId === key &&
-              row.status === "accepted" &&
-              stopPayload(row).generation === tx.scope.generation,
-          ),
-        )
-      } catch (error) {
-        if (!staleOwnership(error)) throw error
-        entry.controller.abort(error)
-        continue
-      }
-      if (control && !stopped.has(key)) {
-        stopped.set(key, stopPayload(control).reason)
-        const reason = stopPayload(control).reason
-        if (reason === "server_shutdown" || reason === "deadline") {
-          entry.hardReason = reason
-          entry.controller.abort(new Error(reason))
-        } else entry.stopController.abort(new CooperativeStopError(reason))
-      }
+    for (const [key, entry] of live) await observeControl(key, entry)
+  }
+  async function observeControl(key: string, entry: LiveExecution) {
+    let control: RuntimeInboxRecord | undefined
+    try {
+      control = await entry.lease.store.transaction(async (tx) =>
+        (await tx.inbox.list()).find(
+          (row) =>
+            row.kind === "control" &&
+            row.runId === key &&
+            row.status === "accepted" &&
+            stopPayload(row).generation === tx.scope.generation,
+        ),
+      )
+    } catch (error) {
+      if (!staleOwnership(error)) throw error
+      entry.controller.abort(error)
+      return
+    }
+    if (control && !stopped.has(key)) {
+      stopped.set(key, stopPayload(control).reason)
+      const reason = stopPayload(control).reason
+      if (reason === "server_shutdown" || reason === "deadline") {
+        entry.hardReason = reason
+        entry.controller.abort(new Error(reason))
+      } else entry.stopController.abort(new CooperativeStopError(reason))
     }
   }
   async function bindCreation(
@@ -465,9 +467,10 @@ export function createExecutionHost(options: ExecutionHostOptions): ExecutionHos
       throw error
     }
   }
-  async function dispatch() {
-    await observeControls()
-    for (const threadId of await backend.listCandidates()) {
+  const foreground = new Set<Promise<void>>()
+  async function dispatch(target?: ReturnType<typeof foregroundAdmission>) {
+    if (!target) await observeControls()
+    for (const threadId of target ? [target.threadId] : await backend.listCandidates()) {
       if (closed) return
       let selected: RuntimeRunRecord | undefined
       let retiredBeforeStart: { runId: string; generation: string } | undefined
@@ -481,9 +484,15 @@ export function createExecutionHost(options: ExecutionHostOptions): ExecutionHos
       }
       const lease = await claimCandidate(threadId, ownerId, async (tx) => {
         const thread = await tx.thread.get()
+        if (
+          target &&
+          (thread?.currentRunId !== target.runId || tx.scope.generation !== target.generation)
+        )
+          throw new ReleasedCandidate()
         if (!thread?.currentRunId) return
         const run = await tx.runs.get(thread.currentRunId)
         if (!run) return
+        if (target && run.metadata.phase !== "accepted") throw new ReleasedCandidate()
         if (run.metadata.phase === "settled" && run.unwoundAt !== undefined)
           throw new ReleasedCandidate()
         const execution = { ownerId, fence: tx.scope.fence }
@@ -650,6 +659,20 @@ export function createExecutionHost(options: ExecutionHostOptions): ExecutionHos
             heartbeating = undefined
           })
       }, EXECUTION_HEARTBEAT_MS)
+      // A reduced host has no queue poller. For this lease only, honor
+      // durable Stop requests accepted by another replica during invocation.
+      let checking: Promise<void> | undefined
+      const controls = target
+        ? clock.setInterval(() => {
+            const entry = live.get(key)
+            if (!entry || checking || stopped.has(key)) return
+            checking = observeControl(key, entry)
+              .catch(report)
+              .finally(() => {
+                checking = undefined
+              })
+          }, EXECUTION_POLL_MS)
+        : undefined
       const deadline =
         options.deadlineMs === undefined
           ? undefined
@@ -740,7 +763,8 @@ export function createExecutionHost(options: ExecutionHostOptions): ExecutionHos
           } finally {
             clock.clearInterval(heartbeat)
             if (deadline !== undefined) clock.clearInterval(deadline)
-            await heartbeating
+            if (controls !== undefined) clock.clearInterval(controls)
+            await Promise.all([heartbeating, checking])
             try {
               await lease.release(async (tx) => {
                 const row = await tx.runs.get(key)
@@ -780,6 +804,7 @@ export function createExecutionHost(options: ExecutionHostOptions): ExecutionHos
         })
       live.set(key, { lease, controller, stopController, work })
     }
+    if (target) return
     for (const job of (await registration.rollback?.pending()) ?? [])
       await finishRollback(registration, job).catch(report)
     for (const plan of (await registration.temporary?.candidates()) ?? [])
@@ -798,14 +823,20 @@ export function createExecutionHost(options: ExecutionHostOptions): ExecutionHos
         void host.tick().catch(report)
       }, EXECUTION_POLL_MS)
     },
-    tick() {
+    tick(accepted) {
       if (closed) return Promise.reject(new Error("Execution host is closed"))
+      if (accepted) {
+        const work = dispatch(foregroundAdmission(accepted, options.storage))
+        foreground.add(work)
+        return work.finally(() => foreground.delete(work))
+      }
       ticking ??= dispatch().finally(() => {
         ticking = undefined
       })
       return ticking
     },
     async idle() {
+      await Promise.all(foreground)
       await ticking
       await Promise.all([...live.values()].map((entry) => entry.work))
       await Promise.all([...finalizing.values()])
@@ -1050,6 +1081,8 @@ export function createExecutionHost(options: ExecutionHostOptions): ExecutionHos
         } catch (error) {
           save(error)
         }
+        for (const result of await Promise.allSettled(foreground))
+          if (result.status === "rejected") save(result.reason)
         if (drainMs > 0 && live.size) {
           let timer: unknown
           try {

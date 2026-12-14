@@ -114,10 +114,23 @@ describe("ManagedWorkspaceManager.inspectThread", () => {
 })
 
 describe("ManagedWorkspaceManager.inspectThread deadline", () => {
-  const never = () => new Promise<never>(() => {})
+  function wedged() {
+    let finishRead!: (reason: unknown) => void
+    const unwind = new Promise<never>((_, reject) => {
+      finishRead = reject
+    })
+    return {
+      never: () => unwind,
+      finish: async () => {
+        finishRead(new Error("provider unwound"))
+        await new Promise((resolve) => setTimeout(resolve, 0))
+      },
+    }
+  }
   it("answers workspace_read_timeout when the provider's open never settles", async () => {
     const { manager, physical } = await managerWith()
     await manager.getForThread("t-1", new AbortController().signal)
+    const { never, finish } = wedged()
     physical.workspaces.openWorkspaceReader = never
     const started = Date.now()
     const outcome = await manager.inspectThread("t-1", request, new AbortController().signal, {
@@ -125,6 +138,8 @@ describe("ManagedWorkspaceManager.inspectThread deadline", () => {
     })
     expect(outcome).toMatchObject({ ok: false, code: "workspace_read_timeout" })
     expect(Date.now() - started).toBeLessThan(2000)
+    await expect(manager.releaseAll()).rejects.toThrow(/active/)
+    await finish()
   })
 
   it("bounds the reader's close too", async () => {
@@ -132,6 +147,7 @@ describe("ManagedWorkspaceManager.inspectThread deadline", () => {
     await manager.getForThread("t-1", new AbortController().signal)
     const open = physical.workspaces.openWorkspaceReader?.bind(physical.workspaces)
     if (!open) throw new Error("the fixture reads")
+    const { never, finish } = wedged()
     physical.workspaces.openWorkspaceReader = async (input) => ({
       ...(await open(input)),
       close: never,
@@ -139,16 +155,21 @@ describe("ManagedWorkspaceManager.inspectThread deadline", () => {
     expect(
       await manager.inspectThread("t-1", request, new AbortController().signal, { timeoutMs: 50 }),
     ).toMatchObject({ ok: false, code: "workspace_read_timeout" })
+    await expect(manager.releaseAll()).rejects.toThrow(/active/)
+    await finish()
   })
 
   it("settles at once when the caller's signal aborts, even over a wedged provider", async () => {
     const { manager, physical } = await managerWith()
     await manager.getForThread("t-1", new AbortController().signal)
+    const { never, finish } = wedged()
     physical.workspaces.openWorkspaceReader = never
     const controller = new AbortController()
     const reading = manager.inspectThread("t-1", request, controller.signal, { timeoutMs: 60_000 })
     controller.abort(new Error("shutting down"))
     await expect(reading).rejects.toThrow("shutting down")
+    await expect(manager.releaseAll()).rejects.toThrow(/active/)
+    await finish()
   })
 })
 

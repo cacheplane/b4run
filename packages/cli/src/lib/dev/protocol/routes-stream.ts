@@ -42,6 +42,35 @@ export async function drainProtocolStreams(storage: RuntimeStorageHost): Promise
   await Promise.allSettled(state.reads)
 }
 
+/** One shared budget for SSE viewers and upgraded sockets. Call only after
+ * the Thread has been authorized, so saturation cannot reveal its existence. */
+export function reserveViewer(
+  service: ProtocolStreamService,
+  threadId: string,
+  signal: AbortSignal,
+) {
+  signal.throwIfAborted()
+  const state = observersFor(service.storage)
+  if (state.closing) throw new ProtocolError("storage_unavailable")
+  const active = state.viewers
+  const count = active.get(threadId) ?? 0
+  if (
+    count >= (service.apAttachMaxViewers ?? 16) ||
+    (service.viewer && (service.viewer.events < 1 || service.viewer.bytes < 1))
+  )
+    throw new ProtocolError("capacity_exceeded")
+  active.set(threadId, count + 1)
+  signal.addEventListener(
+    "abort",
+    () => {
+      const remaining = (active.get(threadId) ?? 1) - 1
+      if (remaining) active.set(threadId, remaining)
+      else active.delete(threadId)
+    },
+    { once: true },
+  )
+}
+
 export async function handleStreamRoutes(
   request: Request,
   url: URL,
@@ -76,31 +105,21 @@ export async function handleStreamRoutes(
   }
   request.signal.addEventListener("abort", stop, { once: true })
   service.shutdown?.addEventListener("abort", stop, { once: true })
-  const active = state.viewers
-  let reserved = false
   signal.addEventListener(
     "abort",
     () => {
       state.controllers.delete(controller)
       request.signal.removeEventListener("abort", stop)
       service.shutdown?.removeEventListener("abort", stop)
-      if (!reserved) return
-      const remaining = (active.get(threadId) ?? 1) - 1
-      if (remaining) active.set(threadId, remaining)
-      else active.delete(threadId)
     },
     { once: true },
   )
   try {
-    const { bytes, events } = service.viewer ?? { bytes: 4 * 1024 * 1024, events: 1024 }
+    const bytes = service.viewer?.bytes ?? 4 * 1024 * 1024
     const subscription = await track(() =>
-      openSubscription(service, request, threadId, filter, signal, () => {
-        const count = active.get(threadId) ?? 0
-        if (count >= (service.apAttachMaxViewers ?? 16) || events < 1 || bytes < 1)
-          throw new ProtocolError("capacity_exceeded")
-        active.set(threadId, count + 1)
-        reserved = true
-      }),
+      openSubscription(service, request, threadId, filter, signal, () =>
+        reserveViewer(service, threadId, signal),
+      ),
     )
     signal.throwIfAborted()
     return subscriptionResponse({

@@ -788,6 +788,9 @@ importers:
       tsx:
         specifier: ^4.23.5
         version: 4.23.10
+      ws:
+        specifier: 8.21.0
+        version: 8.21.0
     devDependencies:
       '@ag-ui/proto':
         specifier: 1.0.2
@@ -822,6 +825,9 @@ importers:
       '@types/pg':
         specifier: ^8.20.4
         version: 8.20.4
+      '@types/ws':
+        specifier: 8.18.1
+        version: 8.18.1
       hono:
         specifier: ^4.13.11
         version: 4.13.13

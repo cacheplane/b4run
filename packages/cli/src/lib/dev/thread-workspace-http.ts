@@ -2,8 +2,8 @@ import type {
   ThreadWorkspaceInspectFailure,
   ThreadWorkspaceInspectOutcome,
   ThreadWorkspaceInspectRequest,
+  WorkspaceProtocolSettings,
 } from "../runtime/workspace-protocol.js"
-import { createRequestErrorBody } from "./server-errors.js"
 
 /** The inspect request body's own ceiling: it names options, never content. */
 export const INSPECT_BODY_MAX_BYTES = 64 * 1024
@@ -26,6 +26,48 @@ export const INSPECT_DEFAULTS = Object.freeze({
   maxFileBytes: 2 * 1024 * 1024,
   maxTotalBytes: 16 * 1024 * 1024,
 })
+
+export function workspaceDiscovery(settings?: WorkspaceProtocolSettings) {
+  const staged = settings?.staged
+  return {
+    capabilities:
+      settings?.read || staged
+        ? {
+            "run.b4.workspace": { v: 1 as const, inspect: settings.read, staging: Boolean(staged) },
+          }
+        : {},
+    limits: {
+      ...(settings?.read
+        ? {
+            inspection: {
+              requestBytes: INSPECT_BODY_MAX_BYTES,
+              responseBytes: INSPECT_RESPONSE_MAX_BYTES,
+              defaults: INSPECT_DEFAULTS,
+              caps: INSPECT_CAPS,
+            },
+          }
+        : {}),
+      ...(staged
+        ? {
+            staging: {
+              uploadBytes: staged.maxUploadBytes,
+              quotaBytes: staged.maxStagedBytes,
+              deadlineMs: staged.uploadTimeoutMs,
+            },
+          }
+        : {}),
+    },
+  }
+}
+
+/** Retain domain-specific statuses, codes and public details on the REST wire. */
+export function workspaceErrorBody(
+  message: string,
+  { code, ...metadata }: { code: string; [key: string]: unknown },
+) {
+  return { code, message, ...(Object.keys(metadata).length ? { metadata } : {}) }
+}
+
 const KEYS = new Set([
   "root",
   "excludeRootDirectories",
@@ -172,7 +214,7 @@ export function threadWorkspaceResponse(
 ): Response {
   if (!outcome.ok)
     return Response.json(
-      createRequestErrorBody(outcome.message, {
+      workspaceErrorBody(outcome.message, {
         code: outcome.code,
         ...(outcome.root !== undefined ? { root: outcome.root } : {}),
         ...(outcome.kind !== undefined ? { kind: outcome.kind } : {}),
@@ -200,7 +242,7 @@ export function threadWorkspaceResponse(
   // encoding it, so an over-cap answer is never encoded or sent.
   if (utf8Length(serialized) > INSPECT_RESPONSE_MAX_BYTES)
     return Response.json(
-      createRequestErrorBody(
+      workspaceErrorBody(
         `The workspace inventory serializes to more than ${INSPECT_RESPONSE_MAX_BYTES} bytes; read a narrower root or lower the limits`,
         { code: "workspace_response_too_large", maxBytes: INSPECT_RESPONSE_MAX_BYTES },
       ),

@@ -137,6 +137,9 @@ export async function dispatchCommand(
   request: Request,
   threadId: string,
   value: unknown,
+  subscriptions?: (
+    command: Extract<B4Command, { method: `subscription.${string}` }>,
+  ) => Promise<AspCommandResponse>,
 ): Promise<AspCommandResponse | AspErrorResponse> {
   let id: number | null = null
   try {
@@ -153,6 +156,13 @@ export async function dispatchCommand(
       body,
       config === undefined ? {} : { config: { allowedKeys: Object.keys(protocolRecord(config)) } },
     )
+    if (
+      subscriptions &&
+      (command.method === "subscription.subscribe" ||
+        command.method === "subscription.unsubscribe" ||
+        command.method === "subscription.reconnect")
+    )
+      return await subscriptions(command)
     return await dispatch(service, request, threadId, command)
   } catch (error) {
     return protocolAspError(error, id)

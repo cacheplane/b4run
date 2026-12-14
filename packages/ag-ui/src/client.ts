@@ -36,6 +36,37 @@ export class B4HttpAgent extends HttpAgent {
 
   constructor(config: B4HttpAgentConfig) {
     super(config)
+    const send = this.fetch
+    this.fetch = async (url, init) => {
+      const response = await send(url, init)
+      if (response.status !== 409 || init.method !== "POST" || typeof init.body !== "string")
+        return response
+      const body: unknown = await response
+        .clone()
+        .json()
+        .catch(() => null)
+      if (
+        !isRecord(body) ||
+        body.code !== "submission_already_accepted" ||
+        !isRecord(body.metadata)
+      )
+        return response
+      const b4 = body.metadata.b4
+      if (!isRecord(b4) || b4.v !== 1 || !isRecord(b4.receipt)) return response
+      const { threadId, runId, receipt } = b4
+      if (
+        !canonicalId(threadId) ||
+        !canonicalId(runId) ||
+        receipt.submissionKind !== "agui" ||
+        receipt.runId !== runId ||
+        receipt.replayed !== true ||
+        typeof receipt.submissionId !== "string" ||
+        receipt.submissionId !== JSON.parse(init.body).runId
+      )
+        return response
+      await response.body?.cancel()
+      throw new B4SubmissionAcceptedError(threadId, runId, receipt)
+    }
     this.responseSchema = config.responseSchema
   }
 
@@ -102,6 +133,23 @@ export interface B4HttpAgentConfig extends HttpAgentConfig {
    * the provider's structured output. Tool-calling turns are unaffected.
    */
   readonly responseSchema?: Readonly<Record<string, unknown>>
+}
+
+/** A previous POST was accepted. Reconcile these identifiers on the same server. */
+export class B4SubmissionAcceptedError extends Error {
+  readonly code = "submission_already_accepted"
+  readonly status = 409
+  constructor(
+    readonly threadId: string,
+    readonly runId: string,
+    readonly receipt: Readonly<Record<string, unknown>>,
+  ) {
+    super("Submission already accepted. Check the existing Run before retrying.")
+  }
+}
+
+function canonicalId(value: unknown): value is string {
+  return typeof value === "string" && /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/.test(value)
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {

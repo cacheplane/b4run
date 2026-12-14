@@ -21,6 +21,7 @@ afterEach(async () => {
   await Promise.all(servers.splice(0).map((server) => server.close()))
 })
 
+// Injected checkpoint snapshots belong to standalone, request-scoped installations.
 describe("native AG-UI approval resume", () => {
   const pendingOne = [
     [
@@ -47,7 +48,7 @@ describe("native AG-UI approval resume", () => {
 
   test("accepts the canonical multi-entry resume envelope", async () => {
     const appRoot = await createCheckpointFixtureApp(pendingTwo)
-    const server = await startRuntimeServer({ appRoot })
+    const server = await startRuntimeServer({ appRoot, requestStores: () => ({}) })
     servers.push(server)
     const threadId = "thread-multi"
 
@@ -65,7 +66,7 @@ describe("native AG-UI approval resume", () => {
 
   test("allows only one native resume to consume a pending snapshot while its holder is running", async () => {
     const appRoot = await createConcurrentResumeFixtureApp(pendingOne)
-    const server = await startRuntimeServer({ appRoot })
+    const server = await startRuntimeServer({ appRoot, requestStores: () => ({}) })
     servers.push(server)
     const threadId = "thread-concurrent-resume"
     let markStarted: (() => void) | undefined
@@ -121,7 +122,7 @@ describe("native AG-UI approval resume", () => {
       "package.json": '{"type":"module"}\n',
       "src/app/noop/index.ts": "export const graph = async () => ({ ok: true });\n",
     })
-    const server = await startRuntimeServer({ appRoot })
+    const server = await startRuntimeServer({ appRoot, requestStores: () => ({}) })
     servers.push(server)
 
     const response = await postResume(server.url, "thread-invalid-payload", {
@@ -138,7 +139,7 @@ describe("native AG-UI approval resume", () => {
       "package.json": '{"type":"module"}\n',
       "src/app/noop/index.ts": "export const graph = async () => ({ ok: true });\n",
     })
-    const server = await startRuntimeServer({ appRoot })
+    const server = await startRuntimeServer({ appRoot, requestStores: () => ({}) })
     servers.push(server)
 
     const response = await postResume(server.url, "thread-missing-checkpoint", {
@@ -151,7 +152,7 @@ describe("native AG-UI approval resume", () => {
 
   test("rejects an invalid resolved payload before a checkpoint ID mismatch", async () => {
     const appRoot = await createCheckpointFixtureApp(pendingOne)
-    const server = await startRuntimeServer({ appRoot })
+    const server = await startRuntimeServer({ appRoot, requestStores: () => ({}) })
     servers.push(server)
 
     const response = await postResume(server.url, "thread-mismatched-checkpoint", {
@@ -201,7 +202,7 @@ describe("native AG-UI approval resume", () => {
     },
   ])("returns 409 for an inexact resume set: $name", async ({ pendingWrites, resume }) => {
     const appRoot = await createCheckpointFixtureApp(pendingWrites)
-    const server = await startRuntimeServer({ appRoot })
+    const server = await startRuntimeServer({ appRoot, requestStores: () => ({}) })
     servers.push(server)
     const threadId = `thread-inexact-${tempDirs.length}`
 
@@ -251,7 +252,7 @@ describe("native AG-UI approval resume", () => {
     },
   ])("returns structured 409 for $name", async ({ pendingWrites }) => {
     const appRoot = await createCheckpointFixtureApp(pendingWrites)
-    const server = await startRuntimeServer({ appRoot })
+    const server = await startRuntimeServer({ appRoot, requestStores: () => ({}) })
     servers.push(server)
     const threadId = `thread-malformed-${tempDirs.length}`
 

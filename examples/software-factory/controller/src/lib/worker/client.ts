@@ -77,23 +77,11 @@ export class WorkerHttpError extends Error {
 }
 
 async function toError(response: Response): Promise<WorkerHttpError> {
-  const text = await response.text()
-  let message = text
-  let code: string | undefined
-  try {
-    const parsed = JSON.parse(text)
-    if (typeof parsed?.code === "string" && typeof parsed?.message === "string") {
-      code = parsed.code
-      message = parsed.message
-    } else {
-      const body = ErrorBodySchema.parse(parsed)
-      message = body.error.message
-      const detailCode = body.error.details?.code
-      code = typeof detailCode === "string" ? detailCode : undefined
-    }
-  } catch {
-    // Non-JSON error body: keep the raw text.
-  }
+  // Retry only a standard, unambiguous pre-admission refusal. A legacy or
+  // malformed error is final and its untrusted response body stays private.
+  const parsed = ErrorBodySchema.safeParse(await response.json().catch(() => undefined))
+  const code = parsed.data?.code
+  const message = parsed.data?.message ?? "Unrecognized worker response"
   const retryAfter = Number(response.headers.get("retry-after") ?? Number.NaN)
   return new WorkerHttpError(
     response.status,
@@ -198,7 +186,9 @@ export function createHttpWorkerClient(
     })
     if (response.status === 404) return null
     if (!response.ok) throw await toError(response)
-    return CurrentThreadSchema.parse(await response.json()).metadata.b4
+    const thread = CurrentThreadSchema.parse(await response.json())
+    if (thread.thread_id !== threadId) throw new Error("Unexpected Thread")
+    return thread.metadata.b4
   }
   async function pending(threadId: string, runId?: string) {
     const snapshot = await current(threadId)
@@ -224,7 +214,8 @@ export function createHttpWorkerClient(
     for await (const frame of parseSse(body)) {
       if (frame.event === "metadata") {
         const { run } = RunFrameSchema.parse(frame.data)
-        if (runId || (joining && joining !== run.run_id)) throw new Error("Unexpected Run metadata")
+        if (runId || run.thread_id !== threadId || (joining && joining !== run.run_id))
+          throw new Error("Unexpected Run metadata")
         runId = run.run_id
         yield { event: "state", data: { live: run.status === "pending" } }
       } else if (frame.event === "custom") {
@@ -234,11 +225,20 @@ export function createHttpWorkerClient(
       } else if (frame.event === "error") throw new Error("Worker observation failed")
       else if (frame.event === "end") {
         const { run, values } = RunFrameSchema.parse(frame.data)
-        if (!runId || runId !== run.run_id) throw new Error("Unexpected Run outcome")
+        if (
+          !runId ||
+          runId !== run.run_id ||
+          run.thread_id !== threadId ||
+          run.status === "pending"
+        )
+          throw new Error("Unexpected Run outcome")
         const waiting = run.metadata.b4.continuation === "waiting"
-        if (waiting)
-          for (const interrupt of await pending(threadId, runId))
-            yield { event: "interrupt", data: interrupt }
+        if (waiting) {
+          if (run.status !== "interrupted") throw new Error("Unexpected Run continuation")
+          const prompts = await pending(threadId, runId)
+          if (!prompts.length) throw new Error("Missing Run prompts")
+          for (const interrupt of prompts) yield { event: "interrupt", data: interrupt }
+        }
         const output =
           waiting || run.status === "success"
             ? (values ?? {})
@@ -378,6 +378,7 @@ export function createHttpWorkerClient(
       if (response.status === 404) return null
       if (!response.ok) throw await toError(response)
       const thread = ThreadSchema.parse(await response.json())
+      if (thread.thread_id !== threadId) throw new Error("Unexpected Thread")
       return { threadId: thread.thread_id, status: thread.status }
     },
   }
