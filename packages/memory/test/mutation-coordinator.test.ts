@@ -100,7 +100,8 @@ it("serializes independent writer processes on the same database", async () => {
         promisify(execFile)(process.execPath, [
           "--input-type=module",
           "-e",
-          "import {sqliteMemoryStore,approveWithReconcile} from '@b4run/memory'; await approveWithReconcile(sqliteMemoryStore({path:process.argv[1]}),process.argv[2],JSON.parse(process.argv[3]))",
+          "const {sqliteMemoryStore,approveWithReconcile} = await import(process.argv[1]); await approveWithReconcile(sqliteMemoryStore({path:process.argv[2]}),process.argv[3],JSON.parse(process.argv[4]))",
+          new URL("../dist/index.js", import.meta.url).href,
           path,
           id,
           JSON.stringify({ ...policy, now }),
