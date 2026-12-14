@@ -1,5 +1,6 @@
 ---
 "@b4run/cli": patch
+"@b4run/langchain": patch
 "@b4run/ag-ui": patch
 "@b4run/sdk": patch
 "@b4run/devkit": patch

@@ -1227,11 +1227,8 @@ export async function handleAgUiFetchRequest(options: AgUiFetchRequestOptions): 
       )
     }
 
-    // The last-run route, and therefore NOT the identity
-    // GET /threads/:id/pending_interrupts gates on — any run the caller is
-    // allowed to start overwrites it. See PARKED_ROUTE_KEY. This endpoint is the
-    // one the CopilotKit UIs drive, so it is where most parks are born; a park
-    // it failed to record would be a park that endpoint could not protect.
+    // Any new run can overwrite the last-run route. Native replay authorizes
+    // a parked prompt against the route captured at the park (PARKED_ROUTE_KEY).
     const routePatch = { route: routeKey }
     // See the same guard in runtime-fetch-core.ts: the metadata merge is
     // shallow, so nothing the runtime writes may carry the access stamp's key.

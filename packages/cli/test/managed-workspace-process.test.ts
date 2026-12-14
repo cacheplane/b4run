@@ -15,6 +15,7 @@ it.skipIf(process.env.B4_TEST_DOCKER !== "1")(
     const appRoot = await mkdtemp(join(tmpdir(), "b4-runtime-kill-")),
       scope = `runtime-${randomUUID()}`,
       image = managedTestImage()
+    const threadId = "aa1299e2-d421-48a9-a2bd-98cfe4d7f505"
     const children: ChildProcess[] = []
     async function boot() {
       const child = fork(
@@ -54,7 +55,7 @@ it.skipIf(process.env.B4_TEST_DOCKER !== "1")(
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
-          thread_id: "aa1299e2-d421-48a9-a2bd-98cfe4d7f505",
+          thread_id: threadId,
           if_not_exists: "create",
           agent_id: "/inspect#workflow",
           input,
@@ -84,7 +85,9 @@ it.skipIf(process.env.B4_TEST_DOCKER !== "1")(
       await kill(first.child)
       const second = await boot()
       expect(await run(second.url)).toEqual(edited)
-      expect((await fetch(`${second.url}/threads/one`, { method: "DELETE" })).status).toBe(204)
+      expect((await fetch(`${second.url}/threads/${threadId}`, { method: "DELETE" })).status).toBe(
+        204,
+      )
       await kill(second.child)
     } finally {
       for (const child of children) await kill(child)

@@ -21,7 +21,7 @@ export interface AuthRequest {
    */
   readonly headers: Readonly<Record<string, string>>
   readonly method: string
-  /** Path + query, e.g. `"/threads/t-1/runs/stream"`. */
+  /** Path + query, e.g. `"/runs/stream"`. */
   readonly url: string
 }
 

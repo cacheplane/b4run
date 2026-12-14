@@ -87,9 +87,9 @@
       "recordDigest": "dbb7faef05ca95b75d75830af8a5e7711b3c3608b6c14d8a760c87293355c55a"
     },
     "/docs/api/langchain": {
-      "lastModified": "2026-11-08T17:44:42.000Z",
-      "sourceDigest": "e52d6b175abf2a089043368c9027282e11296debe6eea6aabe78914148dd5932",
-      "recordDigest": "51203f7caf6c7bba32a8593268d46b488255272fb584929fec0143577a7b94da"
+      "lastModified": "2026-12-14T00:26:46.792Z",
+      "sourceDigest": "4d0f4fcb1f78355e2abf63d4ec66ca46db2bcc4cbd922b38f454cbe4128de7c7",
+      "recordDigest": "668033f01183764a21a0d2c9ffbd8a2f0454cc2abf26039c106df07d8c6b2a4f"
     },
     "/docs/api/langgraph": {
       "lastModified": "2026-12-13T23:12:10.039Z",
@@ -357,9 +357,9 @@
       "recordDigest": "fdff3b1afbab4c062227485f76a0ed51f8750ec42b9a1fc885808f01d89acc43"
     },
     "/docs/reasoning-effort": {
-      "lastModified": "2026-10-03T04:20:30.000Z",
-      "sourceDigest": "4308929584f306471ac58cfa237255a4f19fc9848103dfa2b7e28028be0e8fe2",
-      "recordDigest": "ffa76b45f64f06b72cfce8e1abe77efc43330a3ebf495887425bb536aee01ac1"
+      "lastModified": "2026-12-14T00:26:46.792Z",
+      "sourceDigest": "6282653442cea0137172439a0bcc46853c24bfc2215d171ddd483c2eaa6ebbcd",
+      "recordDigest": "13d0e888aafc9e86918b55e1092d1660feece74364892f7ff00c2b10e8b8fbfe"
     },
     "/docs/recipes": {
       "lastModified": "2026-10-15T21:27:49.000Z",

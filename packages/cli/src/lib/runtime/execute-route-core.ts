@@ -1022,7 +1022,7 @@ export async function materializeResolvedRouteGraph(
 
 /**
  * Invoke a resolved route with a stable thread ID, returning the final
- * execution result. Used by the AP `POST /threads/:id/runs/wait` endpoint.
+ * execution result. Used by the AP `POST /runs/wait` endpoint.
  * Behaves identically to `executeResolvedRoute` but forwards `threadId` to
  * the agent-adapter so LangGraph parks state in the checkpointer.
  */
@@ -1306,7 +1306,7 @@ export async function* streamResolvedRoute(
             // child's identity fields. The chunk also passes through
             // unchanged, so the AG-UI adapter can announce it on the stream.
             // The pointer names the assistant id, which is what
-            // `GET /agui/:routeId` looks routes up by. A malformed report (no
+            // `GET /agents/:agent_id` looks routes up by. A malformed report (no
             // parts list) passes through silently, as in `executeAgentTurn`.
             const report = pickDroppedPartsReport(chunk.data)
             if (report) {
@@ -1488,7 +1488,7 @@ export async function checkRouteResponseFormatSupport(options: {
  * Whether the route's model will stream reasoning text: an `agent()`
  * descriptor whose `reasoning` asks for it (OpenAI `summary`, Anthropic
  * `budgetTokens`), resolved by the same function the chat-model factory
- * applies — so `GET /agui/:routeId` claims exactly what the model is told. A
+ * applies — so `GET /agents/:agent_id` claims exactly what the model is told. A
  * config the factory would reject reports `ok: false` with its message; the
  * run itself surfaces the error. Pure — reads only the normalized module.
  */
@@ -1590,7 +1590,7 @@ export function nonAgentReasoningMessage(routeId: string, kind: string): string 
  * `prepareRouteExecution` resolves them for the `task` tool: explicit
  * registrations through the descriptor route index, convention routes under
  * `subagents/`, each with its model-facing description. One function so
- * `GET /agui/:routeId`'s `multiAgent` claim and the tool that honours it can
+ * `GET /agents/:agent_id`'s `multiAgent` claim and the tool that honours it can
  * never disagree.
  */
 async function resolveRouteSubagentRegistry(options: {
@@ -1634,14 +1634,14 @@ async function resolveRouteSubagentRegistry(options: {
   })
 }
 
-/** A subagent as `GET /agui/:routeId` advertises it (AG-UI `SubagentInfo`). */
+/** A subagent as `GET /agents/:agent_id` advertises it (AG-UI `SubagentInfo`). */
 export interface RouteSubagentInfo {
   readonly name: string
   readonly description: string
 }
 
 /**
- * The subagents a route can dispatch, for `GET /agui/:routeId`'s `multiAgent`
+ * The subagents a route can dispatch, for `GET /agents/:agent_id`'s `multiAgent`
  * section: the dispatchable members of the same registry the `task` tool is
  * built from (a registration the delegation policy denies outright is not
  * advertised). A chain/graph/workflow route or a raw runnable declares none;
