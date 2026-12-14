@@ -236,7 +236,8 @@
         "$TURBO_ROOT$/scripts/release/smoke/published-surface.mjs",
         "$TURBO_ROOT$/test/agent-protocol/runtime-storage-contract.ts",
         "$TURBO_ROOT$/test/agent-protocol/runtime-protected-source-contract.ts",
-        "$TURBO_ROOT$/test/agent-protocol/runtime-pending-identities.ts"
+        "$TURBO_ROOT$/test/agent-protocol/runtime-pending-identities.ts",
+        "$TURBO_ROOT$/test/agent-protocol/store-contract.ts"
       ]
     },
     "@b4run/postgres-storage#typecheck": {
@@ -245,7 +246,8 @@
         "$TURBO_DEFAULT$",
         "$TURBO_ROOT$/test/agent-protocol/runtime-storage-contract.ts",
         "$TURBO_ROOT$/test/agent-protocol/runtime-protected-source-contract.ts",
-        "$TURBO_ROOT$/test/agent-protocol/runtime-pending-identities.ts"
+        "$TURBO_ROOT$/test/agent-protocol/runtime-pending-identities.ts",
+        "$TURBO_ROOT$/test/agent-protocol/store-contract.ts"
       ]
     },
     "@b4run/sdk#test": {
@@ -282,7 +284,8 @@
         "$TURBO_ROOT$/test/fixtures/workspace-installation-worker.ts",
         "$TURBO_ROOT$/test/agent-protocol/runtime-storage-contract.ts",
         "$TURBO_ROOT$/test/agent-protocol/runtime-protected-source-contract.ts",
-        "$TURBO_ROOT$/test/agent-protocol/runtime-pending-identities.ts"
+        "$TURBO_ROOT$/test/agent-protocol/runtime-pending-identities.ts",
+        "$TURBO_ROOT$/test/agent-protocol/store-contract.ts"
       ]
     },
     "@b4run/sdk#typecheck": {
@@ -305,7 +308,8 @@
         "$TURBO_DEFAULT$",
         "$TURBO_ROOT$/test/agent-protocol/runtime-storage-contract.ts",
         "$TURBO_ROOT$/test/agent-protocol/runtime-protected-source-contract.ts",
-        "$TURBO_ROOT$/test/agent-protocol/runtime-pending-identities.ts"
+        "$TURBO_ROOT$/test/agent-protocol/runtime-pending-identities.ts",
+        "$TURBO_ROOT$/test/agent-protocol/store-contract.ts"
       ]
     }
   }
