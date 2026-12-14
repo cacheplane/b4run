@@ -8,6 +8,7 @@
 export interface SseFrame {
   /** The `event:` name, or SSE's default `"message"` when the block omits one. */
   readonly event: string
+  readonly id?: string
   /** Parsed `data:` payload. Absent on a bare `retry:` block. */
   readonly data?: unknown
   /** Present on a block carrying `retry:`. */
@@ -44,6 +45,7 @@ export function createSseFrameParser(): SseFrameParser {
         const block = buffer.slice(0, end)
         buffer = buffer.slice(end + 2)
 
+        let id: string | undefined
         let event: string | undefined
         let retry: number | undefined
         const dataLines: string[] = []
@@ -56,19 +58,23 @@ export function createSseFrameParser(): SseFrameParser {
           const rawValue = colon === -1 ? "" : line.slice(colon + 1)
           const value = rawValue.startsWith(" ") ? rawValue.slice(1) : rawValue
           if (field === "event") event = value
+          else if (field === "id" && !value.includes("\0")) id = value
           else if (field === "data") dataLines.push(value)
           else if (field === "retry" && /^\d+$/.test(value)) {
             const delay = Number(value)
             if (Number.isFinite(delay)) retry = delay
           }
-          // `id:` and unknown fields are ignored: this wire carries no ids, and
-          // reconnect is a fresh snapshot rather than a cursor resume.
         }
         if (dataLines.length === 0 && retry === undefined) continue
 
         const name = event || "message"
+        const identity = id === undefined ? {} : { id }
         if (dataLines.length === 0) {
-          frames.push(retry === undefined ? { event: name } : { event: name, retry })
+          frames.push(
+            retry === undefined
+              ? { ...identity, event: name }
+              : { ...identity, event: name, retry },
+          )
           continue
         }
         // SSE folds data lines with actual newlines before interpreting JSON.
@@ -78,11 +84,12 @@ export function createSseFrameParser(): SseFrameParser {
           const parsed: unknown = JSON.parse(raw)
           frames.push(
             retry === undefined
-              ? { event: name, data: parsed }
-              : { event: name, data: parsed, retry },
+              ? { ...identity, event: name, data: parsed }
+              : { ...identity, event: name, data: parsed, retry },
           )
         } catch {
           frames.push({
+            ...identity,
             event: name,
             malformed: true,
             raw,

@@ -7,6 +7,7 @@ import type {
   RuntimeStorageFactory,
   RuntimeThreadRecord,
 } from "@b4run/sdk/agent-protocol"
+import { deriveHistorySigningKey } from "@b4run/sdk/internal/runtime-schema"
 import { withTransaction } from "../internal/tx.js"
 import type { PostgresRuntimeOptions } from "../options.js"
 import { installationContext } from "./index.js"
@@ -29,7 +30,11 @@ export function postgresRuntimeStorage(options: PostgresRuntimeOptions): Runtime
     const namespaceBindings = `COALESCE((SELECT jsonb_agg(n.payload::jsonb) FROM ${name("aliases")} n WHERE n.run_id=r.id AND n.thread_id=r.thread_id AND n.generation=r.generation AND n.id LIKE 'namespace:%'),'[]'::jsonb) AS namespace_bindings`
     const nativeNamespaceProofs = `COALESCE((SELECT jsonb_agg(jsonb_build_object('v',(n.payload::jsonb)->'v','kind',(n.payload::jsonb)->>'kind','runId',n.run_id,'namespace',n.namespace::jsonb,'agentId',(n.payload::jsonb)->>'agentId','namespaceGeneration',(n.payload::jsonb)->>'namespaceGeneration','parentCheckpointId',(n.payload::jsonb)->>'parentCheckpointId','source',(n.payload::jsonb)->'source')) FROM ${name("aliases")} n WHERE n.run_id=r.id AND n.thread_id=r.thread_id AND n.generation=r.generation AND n.id LIKE 'namespace:%'),'[]'::jsonb)`
     const protectedSourceRecords = `COALESCE((SELECT jsonb_agg(p.payload::jsonb) FROM ${name("aliases")} p WHERE p.run_id=r.id AND p.thread_id=r.thread_id AND p.generation=r.generation AND p.id LIKE 'source:%'),'[]'::jsonb)`
-    const protectedSourceReference = `(SELECT (c.payload::jsonb)->'operation'->'protectedSource' FROM ${name("receipts")} c WHERE c.owner_run_id=r.id AND c.thread_id=r.thread_id AND c.generation=r.generation AND (c.payload::jsonb)->'operation'->>'method' IN ('run.create','input.respond') LIMIT 1)`
+    // A fork alias can point to an already-created Run. Only an admission
+    // receipt carrying the resolved continuation flag identifies its creator.
+    const creator = (alias: "c" | "c2") =>
+      `((${alias}.payload::jsonb)->'operation'->>'method' IN ('run.create','input.respond') OR ((${alias}.payload::jsonb)->'operation'->>'method'='state.fork' AND jsonb_typeof((${alias}.payload::jsonb)->'operation'->'resolved'->'forkContinuation')='boolean'))`
+    const protectedSourceReference = `(SELECT (c.payload::jsonb)->'operation'->'protectedSource' FROM ${name("receipts")} c WHERE c.owner_run_id=r.id AND c.thread_id=r.thread_id AND c.generation=r.generation AND ${creator("c")} LIMIT 1)`
     const protectedSourceFacts = `jsonb_build_object('reference',${protectedSourceReference},'records',${protectedSourceRecords})`
     const operationSourceRecords = protectedSourceRecords.replace(
       "p.run_id=r.id",
@@ -39,7 +44,7 @@ export function postgresRuntimeStorage(options: PostgresRuntimeOptions): Runtime
       "n.run_id=r.id",
       "n.run_id=(r.payload::jsonb)->'receipt'->>'runId'",
     )
-    const canonicalRunAuthority = `(SELECT json_build_object('turnId',(c.payload::jsonb)->'receipt'->>'turnId','previousRunId',CASE WHEN (c.payload::jsonb)->'operation'->>'method'='input.respond' THEN (c.payload::jsonb)->'operation'->>'targetRunId' ELSE NULL END,'protectedSource',jsonb_build_object('reference',(c.payload::jsonb)->'operation'->'protectedSource','records',${operationSourceRecords}),'nativeNamespaces',${operationNamespaceProofs},'permissionResponses',COALESCE((SELECT jsonb_agg(jsonb_build_object('runId',(a.payload::jsonb)->'receipt'->>'runId','turnId',(a.payload::jsonb)->'receipt'->>'turnId','operationThreadId',(a.payload::jsonb)->'operation'->>'operationThreadId','targetRunId',(a.payload::jsonb)->'operation'->>'targetRunId','permissionAgents',(a.payload::jsonb)->'operation'->'resolved'->'permissionAgents')) FROM ${name("receipts")} a WHERE a.owner_run_id=(r.payload::jsonb)->'receipt'->>'runId' AND a.thread_id=r.thread_id AND a.generation=r.generation AND (a.payload::jsonb)->'operation'->>'method'='input.respond'),'[]'::jsonb),'inputInjections',COALESCE((SELECT jsonb_agg(DISTINCT jsonb_build_object('runId',(a.payload::jsonb)->'receipt'->>'runId','turnId',(a.payload::jsonb)->'receipt'->>'turnId','operationThreadId',(a.payload::jsonb)->'operation'->>'operationThreadId','targetRunId',(a.payload::jsonb)->'operation'->>'targetRunId','permissionAgents',(a.payload::jsonb)->'operation'->'resolved'->'permissionAgents','namespace',(a.payload::jsonb)->'operation'->'resolved'->'namespace','namespaceGeneration',(a.payload::jsonb)->'operation'->'resolved'->'namespaceGeneration','injectionAgent',(a.payload::jsonb)->'operation'->'resolved'->'injectionAgent')) FROM ${name("receipts")} a WHERE a.owner_run_id=(r.payload::jsonb)->'receipt'->>'runId' AND a.thread_id=r.thread_id AND a.generation=r.generation AND (a.payload::jsonb)->'operation'->>'method'='input.inject'),'[]'::jsonb)) FROM ${name("receipts")} c WHERE c.owner_run_id=(r.payload::jsonb)->'receipt'->>'runId' AND c.thread_id=r.thread_id AND c.generation=r.generation AND (c.payload::jsonb)->'operation'->>'method' IN ('run.create','input.respond') AND (SELECT COUNT(DISTINCT jsonb_build_object('method',(c2.payload::jsonb)->'operation'->>'method','turnId',(c2.payload::jsonb)->'receipt'->>'turnId','threadId',(c2.payload::jsonb)->'operation'->>'operationThreadId','targetRunId',(c2.payload::jsonb)->'operation'->>'targetRunId')) FROM ${name("receipts")} c2 WHERE c2.owner_run_id=(r.payload::jsonb)->'receipt'->>'runId' AND c2.thread_id=r.thread_id AND c2.generation=r.generation AND (c2.payload::jsonb)->'operation'->>'method' IN ('run.create','input.respond'))=1 LIMIT 1)`
+    const canonicalRunAuthority = `(SELECT json_build_object('turnId',(c.payload::jsonb)->'receipt'->>'turnId','previousRunId',CASE WHEN (c.payload::jsonb)->'operation'->>'method'='input.respond' THEN (c.payload::jsonb)->'operation'->>'targetRunId' ELSE NULL END,'protectedSource',jsonb_build_object('reference',(c.payload::jsonb)->'operation'->'protectedSource','records',${operationSourceRecords}),'nativeNamespaces',${operationNamespaceProofs},'permissionResponses',COALESCE((SELECT jsonb_agg(jsonb_build_object('runId',(a.payload::jsonb)->'receipt'->>'runId','turnId',(a.payload::jsonb)->'receipt'->>'turnId','operationThreadId',(a.payload::jsonb)->'operation'->>'operationThreadId','targetRunId',(a.payload::jsonb)->'operation'->>'targetRunId','permissionAgents',(a.payload::jsonb)->'operation'->'resolved'->'permissionAgents')) FROM ${name("receipts")} a WHERE a.owner_run_id=(r.payload::jsonb)->'receipt'->>'runId' AND a.thread_id=r.thread_id AND a.generation=r.generation AND (a.payload::jsonb)->'operation'->>'method'='input.respond'),'[]'::jsonb),'inputInjections',COALESCE((SELECT jsonb_agg(DISTINCT jsonb_build_object('runId',(a.payload::jsonb)->'receipt'->>'runId','turnId',(a.payload::jsonb)->'receipt'->>'turnId','operationThreadId',(a.payload::jsonb)->'operation'->>'operationThreadId','targetRunId',(a.payload::jsonb)->'operation'->>'targetRunId','permissionAgents',(a.payload::jsonb)->'operation'->'resolved'->'permissionAgents','namespace',(a.payload::jsonb)->'operation'->'resolved'->'namespace','namespaceGeneration',(a.payload::jsonb)->'operation'->'resolved'->'namespaceGeneration','injectionAgent',(a.payload::jsonb)->'operation'->'resolved'->'injectionAgent')) FROM ${name("receipts")} a WHERE a.owner_run_id=(r.payload::jsonb)->'receipt'->>'runId' AND a.thread_id=r.thread_id AND a.generation=r.generation AND (a.payload::jsonb)->'operation'->>'method'='input.inject'),'[]'::jsonb)) FROM ${name("receipts")} c WHERE c.owner_run_id=(r.payload::jsonb)->'receipt'->>'runId' AND c.thread_id=r.thread_id AND c.generation=r.generation AND ${creator("c")} AND (SELECT COUNT(DISTINCT jsonb_build_object('method',(c2.payload::jsonb)->'operation'->>'method','turnId',(c2.payload::jsonb)->'receipt'->>'turnId','threadId',(c2.payload::jsonb)->'operation'->>'operationThreadId','targetRunId',(c2.payload::jsonb)->'operation'->>'targetRunId')) FROM ${name("receipts")} c2 WHERE c2.owner_run_id=(r.payload::jsonb)->'receipt'->>'runId' AND c2.thread_id=r.thread_id AND c2.generation=r.generation AND ${creator("c2")})=1 LIMIT 1)`
     const active = async <T>(callback: () => Promise<T>, bindingThreadId?: string): Promise<T> => {
       assertRuntimeHostEntry(installation, bindingThreadId)
       context.pending++
@@ -60,10 +65,14 @@ export function postgresRuntimeStorage(options: PostgresRuntimeOptions): Runtime
       const { thread_id, created_at, updated_at, status, metadata } = row.thread
       return {
         thread: { thread_id, created_at, updated_at, status, metadata },
-        protectedMetadata:
-          row.protectedMetadata.provenance === undefined
+        protectedMetadata: {
+          ...(row.protectedMetadata.provenance === undefined
             ? {}
-            : { provenance: row.protectedMetadata.provenance },
+            : { provenance: row.protectedMetadata.provenance }),
+          ...(row.protectedMetadata.inheritedAgents === undefined
+            ? {}
+            : { inheritedAgents: row.protectedMetadata.inheritedAgents }),
+        },
       }
     }
     const retainedRun = (row: {
@@ -82,8 +91,59 @@ export function postgresRuntimeStorage(options: PostgresRuntimeOptions): Runtime
     })
     try {
       return register({
+        supportsCopy: true,
+        teardown: {
+          due: (now) =>
+            active(async () => {
+              const rows = await context.pool.query<{
+                generation: string
+                id: string
+                payload: string
+              }>(
+                `SELECT generation,id,payload FROM ${name("maintenance")} JOIN ${name("scopes")} USING(thread_id,generation) WHERE deleted=1 AND status='pending' AND payload::jsonb->>'kind'='provider_teardown' AND (payload::jsonb#>>'{payload,nextAttempt}')::bigint<=$1 ORDER BY (payload::jsonb#>>'{payload,nextAttempt}')::bigint,id LIMIT 32`,
+                [now],
+              )
+              return rows.rows.map((row) => ({
+                generation: row.generation,
+                jobId: row.id,
+                token: row.payload,
+              }))
+            }),
+          replace: (generation, jobId, token, next) =>
+            active(async () => {
+              const rows = await context.pool.query(
+                `UPDATE ${name("maintenance")} SET status=$1, payload=$2 WHERE generation=$3 AND id=$4 AND status='pending' AND payload=$5 AND payload::jsonb->>'kind'='provider_teardown' RETURNING id`,
+                [next.status, JSON.stringify(next), generation, jobId, token],
+              )
+              return rows.rows.length === 1
+            }),
+        },
+        historySigningKey: () =>
+          active(async () => {
+            const result = await context.pool.query<{ key_hex: string }>(
+              `SELECT key_hex FROM ${name("runtime_recovery_keys")} WHERE singleton=1 AND key_version=1`,
+            )
+            return deriveHistorySigningKey(installation.installationId, result.rows[0]?.key_hex)
+          }),
         installationId: installation.installationId,
         close: () => installation.close(),
+        rollback: {
+          pending: () =>
+            active(async () => {
+              const result = await context.pool.query<{
+                thread_id: string
+                generation: string
+                id: string
+              }>(
+                `SELECT thread_id,generation,id FROM ${name("maintenance")} WHERE status='pending' AND payload::jsonb->>'kind'='rollback'`,
+              )
+              return result.rows.map(({ thread_id, generation, id }) => ({
+                threadId: thread_id,
+                generation,
+                jobId: id,
+              }))
+            }),
+        },
         findRun: (id) =>
           active(async () => {
             const rows = await context.pool.query<{
@@ -176,6 +236,25 @@ export function postgresRuntimeStorage(options: PostgresRuntimeOptions): Runtime
                 throw error
               }
             }),
+          readJournal: ({ threadId, generation, runId, afterSeq, limit }) =>
+            active(async () => {
+              if (
+                !Number.isSafeInteger(afterSeq) ||
+                afterSeq < 0 ||
+                !Number.isSafeInteger(limit) ||
+                limit < 1
+              )
+                throw new RangeError("Invalid journal range")
+              const { rows } = await context.pool.query<{ payload: string | null }>(
+                `SELECT j.payload FROM ${name("retained_runs")} r LEFT JOIN ${name("journal")} j
+                   ON j.thread_id=r.thread_id AND j.generation=r.generation AND j.owner_run_id=r.id AND j.seq>$4
+                   WHERE r.id=$1 AND r.thread_id=$2 AND r.generation=$3 ORDER BY j.seq LIMIT $5`,
+                [runId, threadId, generation, afterSeq, limit],
+              )
+              return rows.length
+                ? rows.flatMap((row) => (row.payload === null ? [] : [JSON.parse(row.payload)]))
+                : undefined
+            }),
           readRun: (id) =>
             active(async () => {
               const rows = await context.pool.query<Parameters<typeof retainedRun>[0]>(
@@ -184,6 +263,18 @@ export function postgresRuntimeStorage(options: PostgresRuntimeOptions): Runtime
               )
               return rows.rows[0] ? retainedRun(rows.rows[0]) : undefined
             }),
+          deleteRun: ({ threadId, generation, runId }) =>
+            active(async () => {
+              const result = await context.pool.query(
+                `WITH removed AS (
+                  DELETE FROM ${name("retained_runs")} WHERE id=$1 AND thread_id=$2 AND generation=$3 RETURNING id
+                ), cleaned AS (
+                  DELETE FROM ${name("journal")} WHERE owner_run_id IN (SELECT id FROM removed) AND thread_id=$2 AND generation=$3
+                ) SELECT id FROM removed`,
+                [runId, threadId, generation],
+              )
+              return result.rows.length === 1
+            }, threadId),
           listRuns: () =>
             active(async () => {
               const rows = await context.pool.query<Parameters<typeof retainedRun>[0]>(

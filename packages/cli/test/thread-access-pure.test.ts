@@ -183,12 +183,12 @@ describe("normalizeThreadAccessResult", () => {
         { action: "continue" },
         { decision: "allowed" },
       ]) {
-        expect(normalizeThreadAccessResult(value, "thread.state", "t-1")).toEqual({
+        expect(normalizeThreadAccessResult(value, "thread.history", "t-1")).toEqual({
           decision: "deny",
         })
       }
       expect(warn).toHaveBeenCalledTimes(7)
-      expect(warn.mock.calls[0]?.[0]).toContain("thread.state")
+      expect(warn.mock.calls[0]?.[0]).toContain("thread.history")
       expect(warn.mock.calls[0]?.[0]).toContain("t-1")
     } finally {
       warn.mockRestore()

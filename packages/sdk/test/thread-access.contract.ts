@@ -56,16 +56,9 @@ type _Operation = Expect<
     | "agent.getTree"
     | "thread.create"
     | "thread.get"
-    | "thread.state"
     | "thread.delete"
-    | "thread.cancel"
-    | "thread.pending_interrupts"
-    | "thread.turns"
-    | "thread.events"
     | "run.stream"
     | "run.wait"
-    | "run.resume"
-    | "thread.attach"
     | "run.agui"
     | "thread.workspace"
     | "workspace.source.put"
@@ -107,12 +100,12 @@ void subject
 
 const request: ThreadAccessRequest = {
   action: "read",
-  operation: "thread.state",
+  operation: "thread.history",
   threadId: "t-1",
   thread: subject,
   principal: { id: "u-1" },
   method: "GET",
-  url: "/threads/t-1/state",
+  url: "/threads/t-1/history",
   requestedMetadata: undefined,
   requestedWorkspace: undefined,
   resuming: false,

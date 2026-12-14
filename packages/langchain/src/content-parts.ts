@@ -275,7 +275,7 @@ export function formatDroppedPartsWarning(report: DroppedPartsReport): string {
   const source = report.toolCallId !== undefined ? ` in tool result ${report.toolCallId}` : ""
   const pointer =
     report.routeId !== undefined
-      ? ` GET /agui/${encodeURIComponent(report.routeId)} lists what this route accepts.`
+      ? ` GET /agents/${encodeURIComponent(report.routeId)} lists what this route accepts.`
       : ""
   return `B4: dropped ${report.parts.length} content part(s) the model cannot use (${model})${route}${source}: ${list}.${pointer}`
 }

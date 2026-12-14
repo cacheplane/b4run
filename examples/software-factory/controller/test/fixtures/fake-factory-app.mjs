@@ -78,10 +78,10 @@ const server = createServer((request, response) => {
     response.end('{"status":"ready"}')
     return
   }
-  if (request.method === "POST" && request.url === "/threads/controller/runs/wait") {
+  if (request.method === "POST" && request.url === "/runs/wait") {
     report({ reconciled: true })
     response.writeHead(200, { "content-type": "application/json" })
-    response.end('{"ok":true,"message":"Reconciled"}')
+    response.end('{"run":{"status":"success"},"values":{"ok":true,"message":"Reconciled"}}')
     return
   }
   response.writeHead(404)

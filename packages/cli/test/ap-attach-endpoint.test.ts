@@ -1,11 +1,16 @@
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
-import { createThreadsStore, sqliteCheckpointer } from "@b4run/sqlite-storage"
-import { afterEach, describe, expect, it } from "vitest"
+import { nativeThreadUUID } from "@b4run/ag-ui/view"
+import type { AspEvent, RecoveryV1 } from "@b4run/sdk/agent-protocol"
+import { sqliteCheckpointer } from "@b4run/sqlite-storage"
+import { AIMessage, type BaseMessage } from "@langchain/core/messages"
+import { Annotation, END, START, StateGraph } from "@langchain/langgraph"
+import { afterEach, expect, it } from "vitest"
 import { createAimock } from "../../testing/dist/aimock-runner.js"
 import { script } from "../../testing/dist/fixture-builder.js"
-import { createRuntimeFetchHandler } from "../src/lib/dev/runtime-fetch-handler.js"
+import { createRuntimeFetchHandler } from "../src/lib/dev/runtime-fetch-handler.ts"
+import { createSseFrameParser } from "../src/lib/threads/sse-frames.ts"
 import { headerAuth } from "./helpers/header-auth.ts"
 
 const cleanup: Array<() => Promise<void> | void> = []
@@ -150,551 +155,261 @@ async function createHandler(
 
 type Handler = Awaited<ReturnType<typeof createHandler>>
 
-function runStreamRequest(threadId: string, route: string, input: unknown = {}): Request {
-  return new Request(`http://localhost/threads/${threadId}/runs/stream`, {
-    body: JSON.stringify({ input, route }),
-    headers: { "content-type": "application/json" },
-    method: "POST",
-  })
-}
-
-function attachRequest(threadId: string): Request {
-  return new Request(`http://localhost/threads/${threadId}/runs/stream`)
-}
-
-function chatRunRequest(threadId: string, message: string): Request {
-  return new Request(`http://localhost/threads/${threadId}/runs/stream`, {
-    body: JSON.stringify({
-      input: { messages: [{ content: message, role: "user" }] },
-      route: "/chat#agent",
-    }),
-    headers: { "content-type": "application/json" },
-    method: "POST",
-  })
-}
-
-function chatAguiRequest(threadId: string, message: string): Request {
-  return new Request(`http://localhost/agui/${encodeURIComponent("/chat#agent")}`, {
+function chatAguiRequest(threadId: string, message: string, agent = "/chat#agent"): Request {
+  return new Request(`http://localhost/agui/${encodeURIComponent(agent)}`, {
     body: JSON.stringify({
       context: [],
       forwardedProps: {},
-      messages: [{ id: "m1", role: "user", content: message }],
-      runId: `run-${threadId}`,
+      messages: [{ id: crypto.randomUUID(), role: "user", content: message }],
+      runId: crypto.randomUUID(),
       state: {},
       threadId,
       tools: [],
     }),
-    headers: { "content-type": "application/json" },
+    headers: { accept: "text/event-stream", "content-type": "application/json" },
     method: "POST",
   })
 }
 
-function parkRunRequest(threadId: string, message: string): Request {
-  return new Request(`http://localhost/threads/${threadId}/runs/stream`, {
-    body: JSON.stringify({
-      input: { messages: [{ content: message, role: "user" }] },
-      route: "/park#agent",
-    }),
-    headers: { "content-type": "application/json" },
+function post(path: string, body: unknown) {
+  return new Request(`http://localhost${path}`, {
     method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(body),
   })
 }
 
-function resumeRequest(threadId: string, interruptId: string): Request {
-  return new Request(`http://localhost/threads/${threadId}/resume`, {
-    body: JSON.stringify({
-      resume: [{ interruptId, payload: "once", status: "resolved" }],
-      route: "/park#agent",
-    }),
-    headers: { "content-type": "application/json" },
-    method: "POST",
-  })
-}
-
-interface PendingInterruptsBody {
-  readonly interrupts: ReadonlyArray<{
-    readonly interruptId: string
-    readonly resumeKey: string | null
-  }>
-}
-
-async function readPendingInterruptId(handler: Handler, threadId: string): Promise<string> {
-  const res = await handler.fetch(
-    new Request(`http://localhost/threads/${threadId}/pending_interrupts`),
+async function run(handler: Handler, thread_id: string, agent_id: string, message?: string) {
+  const input = message ? { messages: [{ role: "user", content: message }] } : {}
+  const response = await handler.fetch(
+    post("/runs/wait", { thread_id, agent_id, input, if_not_exists: "create" }),
   )
-  expect(res.status).toBe(200)
-  const body = (await res.json()) as PendingInterruptsBody
-  const interruptId = body.interrupts[0]?.interruptId ?? ""
-  expect(interruptId).not.toBe("")
-  return interruptId
-}
-
-async function drain(response: Response): Promise<void> {
-  const reader = response.body?.getReader()
-  if (!reader) return
-  for (;;) {
-    const { done } = await reader.read()
-    if (done) return
-  }
-}
-
-interface SseEvent {
-  readonly event: string
-  readonly data: unknown
-  readonly retry: number | undefined
-}
-
-/**
- * Incremental SSE reader: parses events out of a response body as they
- * arrive, rather than buffering to completion — required to observe a
- * mid-stream `state` frame from a live attach while the primary turn behind
- * it is still blocked.
- */
-function createSseReader(response: Response) {
-  const maybeReader = response.body?.getReader()
-  if (!maybeReader) throw new Error("expected a response body")
-  const reader: ReadableStreamDefaultReader<Uint8Array> = maybeReader
-  const decoder = new TextDecoder()
-  let buffer = ""
-  let streamDone = false
-
-  async function nextEvent(): Promise<SseEvent | null> {
-    for (;;) {
-      const blockEnd = buffer.indexOf("\n\n")
-      if (blockEnd !== -1) {
-        const block = buffer.slice(0, blockEnd)
-        buffer = buffer.slice(blockEnd + 2)
-        if (!block.trim()) continue
-        let event = "message"
-        let dataLine: string | undefined
-        let retry: number | undefined
-        for (const line of block.split("\n")) {
-          if (line.startsWith("event: ")) event = line.slice("event: ".length)
-          else if (line.startsWith("data: ")) dataLine = line.slice("data: ".length)
-          else if (line.startsWith("retry: ")) retry = Number(line.slice("retry: ".length))
-        }
-        if (dataLine === undefined && retry === undefined) continue
-        return { data: dataLine !== undefined ? JSON.parse(dataLine) : undefined, event, retry }
-      }
-      if (streamDone) return null
-      const { done, value } = await reader.read()
-      if (done) {
-        streamDone = true
-        continue
-      }
-      buffer += decoder.decode(value, { stream: true })
-    }
-  }
-
-  async function until(predicate: (event: SseEvent) => boolean): Promise<SseEvent> {
-    for (;;) {
-      const event = await nextEvent()
-      if (event === null) throw new Error("SSE stream ended before a matching event arrived")
-      if (predicate(event)) return event
-    }
-  }
-
-  return { nextEvent, until }
-}
-
-/** Parse an SSE response body to completion into discrete events. Handles the
- * `retry:` line the durable-path terminator carries. */
-async function readSse(response: Response): Promise<SseEvent[]> {
-  const reader = response.body?.getReader()
-  if (!reader) return []
-  const decoder = new TextDecoder()
-  let text = ""
-  for (;;) {
-    const { done, value } = await reader.read()
-    if (done) break
-    text += decoder.decode(value, { stream: true })
-  }
-  const events: SseEvent[] = []
-  for (const block of text.split("\n\n")) {
-    if (!block.trim()) continue
-    let event = "message"
-    let dataLine: string | undefined
-    let retry: number | undefined
-    for (const line of block.split("\n")) {
-      if (line.startsWith("event: ")) event = line.slice("event: ".length)
-      else if (line.startsWith("data: ")) dataLine = line.slice("data: ".length)
-      else if (line.startsWith("retry: ")) retry = Number(line.slice("retry: ".length))
-    }
-    if (dataLine === undefined && retry === undefined) continue
-    events.push({ data: dataLine !== undefined ? JSON.parse(dataLine) : undefined, event, retry })
-  }
-  return events
-}
-
-interface ErrorBody {
-  readonly error: { readonly message: string; readonly details?: { readonly code?: string } }
-}
-
-async function threadStatus(handler: Handler, threadId: string): Promise<string> {
-  const response = await handler.fetch(new Request(`http://localhost/threads/${threadId}`))
   expect(response.status).toBe(200)
-  return ((await response.json()) as { status: string }).status
+  return JSON.parse(await response.text()).run
 }
 
-describe("GET /threads/:thread_id/runs/stream — attach endpoint (durable path)", () => {
-  it("serves the durable path for a thread that exists but has no live turn", async () => {
-    const handler = await createHandler(await fixtureApp())
-    const threadId = "t-durable"
-    await drain(await handler.fetch(runStreamRequest(threadId, "/echo#graph")))
-    expect(await threadStatus(handler, threadId)).toBe("idle")
+async function thread(handler: Handler, id: string): Promise<RecoveryV1> {
+  const response = await handler.fetch(new Request(`http://localhost/threads/${id}`))
+  expect(response.status).toBe(200)
+  return JSON.parse(await response.text()).metadata.b4
+}
 
-    const res = await handler.fetch(attachRequest(threadId))
+function attach(id: string) {
+  return post(`/threads/${id}/stream`, { channels: ["values", "tools", "custom:b4.run"] })
+}
 
-    expect(res.status).toBe(200)
-    expect(res.headers.get("content-type")).toBe("text/event-stream")
-    const events = await readSse(res)
-    const state = events.find((e) => e.event === "state")
-    expect(state).toBeDefined()
-    const stateData = state?.data as Record<string, unknown>
-    expect(stateData.live).toBe(false)
-    expect(stateData.anchor).toBeNull()
-    expect(stateData.turn).toBeNull()
-    expect(stateData.resume).toBe(false)
-    expect(stateData.input).toBeNull()
-    expect(stateData.run_started_at).toBeNull()
-    expect(stateData.status).toBe("idle")
-    expect(stateData.interrupts).toEqual([])
-
-    const done = events.find((e) => e.event === "done")
-    expect(done?.data).toEqual({ output: null })
-    // A client may stop at done, so the retry hint must arrive first.
-    expect(events.indexOf(done as SseEvent)).toBe(events.length - 1)
-
-    // retry hint: present, an integer, within [1500, 2500] — never the exact
-    // value, since it is jittered with Math.random().
-    const retryEvent = events.find((e) => e.retry !== undefined)
-    expect(retryEvent?.retry).toBeDefined()
-    const retryMs = retryEvent?.retry as number
-    expect(Number.isInteger(retryMs)).toBe(true)
-    expect(retryMs).toBeGreaterThanOrEqual(1500)
-    expect(retryMs).toBeLessThanOrEqual(2500)
-  })
-
-  it("404s an unknown thread with thread_not_found", async () => {
-    const handler = await createHandler(await fixtureApp())
-
-    const res = await handler.fetch(attachRequest("nope"))
-
-    expect(res.status).toBe(404)
-    const body = (await res.json()) as ErrorBody
-    expect(body.error.details?.code).toBe("thread_not_found")
-  })
-
-  it("409s a thread that has never run with thread_route_unknown", async () => {
-    const handler = await createHandler(await fixtureApp())
-    const created = await handler.fetch(new Request("http://localhost/threads", { method: "POST" }))
-    const { thread_id: threadId } = (await created.json()) as { thread_id: string }
-
-    const res = await handler.fetch(attachRequest(threadId))
-
-    expect(res.status).toBe(409)
-    const body = (await res.json()) as ErrorBody
-    expect(body.error.details?.code).toBe("thread_route_unknown")
-  })
-})
-
-describe("GET /threads/:thread_id/runs/stream — attach endpoint (live path)", () => {
-  it("tails a live turn: attach mid-run sees a live state frame with anchor and values, then the tail through done", async () => {
-    const appRoot = await fixtureApp({
-      "src/app/chat/index.ts": CHAT_ROUTE,
-      "src/app/chat/tools/slowPing.ts": SLOW_PING_TOOL,
-    })
-    const startedFile = join(appRoot, "started.json")
-    const releaseFile = join(appRoot, "release.json")
-    await withAimock(
-      script()
-        .user("hi")
-        .replies("hi there")
-        .user("run it")
-        .callsTool("slowPing", { startedFile, releaseFile })
-        .replies("done")
-        .build(),
-    )
-    const handler = await createHandler(appRoot)
-    const threadId = "t-live-attach"
-
-    // Warm-up turn: establishes the checkpoint that becomes THIS turn's
-    // anchor. hub.open reads the anchor before the second turn's own route
-    // stream begins executing, so a fresh thread's first-ever run would
-    // legitimately have a null anchor — this warm-up is what gives it a
-    // real one.
-    await drain(await handler.fetch(chatRunRequest(threadId, "hi")))
-
-    const runPromise = handler.fetch(chatRunRequest(threadId, "run it"))
-    await waitForFile(startedFile)
-
-    const attach = await handler.fetch(attachRequest(threadId))
-    expect(attach.status).toBe(200)
-    const events = createSseReader(attach)
-    const state = await events.until((e) => e.event === "state")
-    const stateData = state.data as Record<string, unknown>
-    expect(stateData.live).toBe(true)
-    expect(stateData.anchor).not.toBeNull()
-    expect(stateData.resume).toBe(false)
-    expect(stateData.interrupts).toEqual([])
-
-    // Strong content assertion, not just non-null: the anchor is the
-    // checkpoint from the WARM-UP turn (2 messages: "hi" / "hi there"), not
-    // the LATEST one — by the time we attach, the second turn has already
-    // committed its own "run it" message and tool call, so reading the
-    // latest checkpoint instead of the anchor would see more than these two
-    // messages, or different content, and this assertion would catch it.
-    const values = stateData.values as {
-      readonly messages?: ReadonlyArray<{ readonly kwargs?: { readonly content?: string } }>
+async function observe(handler: Handler, id: string) {
+  const response = await handler.fetch(attach(id))
+  expect(response.status).toBe(200)
+  expect(response.headers.get("content-type")).toMatch(/^text\/event-stream/)
+  const reader = response.body?.getReader()
+  if (!reader) throw new Error("empty stream")
+  cleanup.push(() => reader.cancel())
+  const parser = createSseFrameParser()
+  const decoder = new TextDecoder()
+  const next = async (): Promise<AspEvent | null> => {
+    for (;;) {
+      const { done, value } = await reader.read()
+      if (done) return null
+      const events = parser.push(decoder.decode(value, { stream: true }))
+      if (!events.length) continue
+      expect(events).toHaveLength(1)
+      const frame = events[0]
+      const event = frame?.data as AspEvent
+      expect(frame?.event).toBe("message")
+      expect(event.type).toBe("event")
+      expect(frame?.id).toEqual(event.eventId)
+      return event
     }
-    expect(values.messages).toHaveLength(2)
-    expect(values.messages?.[0]?.kwargs?.content).toBe("hi")
-    expect(values.messages?.[1]?.kwargs?.content).toBe("hi there")
-
-    await writeFile(releaseFile, "release")
-
-    // A live intermediate frame, not just the terminal: slowPing resolves
-    // once released and its result is published via liveTurn.publish before
-    // the turn's own "done" — proving publish() actually reaches this
-    // subscriber's queue, not just close()'s terminal fan-out.
-    const toolResult = await events.until((e) => e.event === "tool_result")
-    const toolResultData = toolResult.data as Record<string, unknown>
-    expect(toolResultData.name).toBe("slowPing")
-    const toolOutput = toolResultData.output as { readonly kwargs?: { readonly content?: string } }
-    expect(toolOutput.kwargs?.content).toBe(JSON.stringify("pong"))
-
-    const done = await events.until((e) => e.event === "done")
-    expect(done).toBeDefined()
-
-    await drain(await runPromise)
-  }, 60_000)
-})
-
-describe("POST /threads/:thread_id/resume — attach endpoint (live path)", () => {
-  it("attach during a resume turn reports resume:true and empty interrupts", async () => {
-    const appRoot = await fixtureApp({
-      "src/app/park/index.ts": PARK_ROUTE,
-      "src/app/park/tools/deployProd.ts": BLOCKING_DEPLOY_TOOL,
-    })
-    const startedFile = join(appRoot, "resume-started.json")
-    const releaseFile = join(appRoot, "resume-release.json")
-    await withAimock(
-      script()
-        .user("deploy to staging")
-        .callsTool("deployProd", { env: "staging", startedFile, releaseFile })
-        .replies("Deployed.")
-        .build(),
-    )
-    const handler = await createHandler(appRoot)
-    const threadId = "t-resume-attach"
-
-    await drain(await handler.fetch(parkRunRequest(threadId, "deploy to staging")))
-    const interruptId = await readPendingInterruptId(handler, threadId)
-
-    const resumePromise = handler.fetch(resumeRequest(threadId, interruptId))
-    await waitForFile(startedFile)
-
-    const attach = await handler.fetch(attachRequest(threadId))
-    expect(attach.status).toBe(200)
-    const events = createSseReader(attach)
-    const state = await events.until((e) => e.event === "state")
-    const stateData = state.data as Record<string, unknown>
-    expect(stateData.live).toBe(true)
-    expect(stateData.resume).toBe(true)
-    expect(stateData.interrupts).toEqual([])
-    // The parked checkpoint IS this turn's anchor.
-    expect(stateData.anchor).not.toBeNull()
-
-    await writeFile(releaseFile, "release")
-
-    const done = await events.until((e) => e.event === "done")
-    expect(done).toBeDefined()
-
-    await drain(await resumePromise)
-  }, 60_000)
-})
-
-describe("GET /threads/:thread_id/runs/stream — attach during an AG-UI turn", () => {
-  it("tails AP-vocabulary frames while an AG-UI turn is live", async () => {
-    const appRoot = await fixtureApp({
-      "src/app/chat/index.ts": CHAT_ROUTE,
-      "src/app/chat/tools/slowPing.ts": SLOW_PING_TOOL,
-    })
-    const startedFile = join(appRoot, "agui-started.json")
-    const releaseFile = join(appRoot, "agui-release.json")
-    await withAimock(
-      script()
-        .user("run it")
-        .callsTool("slowPing", { startedFile, releaseFile })
-        .replies("done")
-        .build(),
-    )
-    const handler = await createHandler(appRoot)
-    const threadId = "t-agui-attach"
-
-    const runPromise = handler.fetch(chatAguiRequest(threadId, "run it"))
-    await waitForFile(startedFile)
-
-    const attach = await handler.fetch(attachRequest(threadId))
-    expect(attach.status).toBe(200)
-    const events = createSseReader(attach)
-    const state = await events.until((e) => e.event === "state")
-    const stateData = state.data as Record<string, unknown>
-    expect(stateData.live).toBe(true)
-    // AP vocabulary, not AG-UI's own encoding — the hub stores raw
-    // StreamChunks published before AG-UI translation.
-    expect(stateData.interrupts).toEqual([])
-
-    await writeFile(releaseFile, "release")
-
-    const done = await events.until((e) => e.event === "done")
-    expect(done?.data).toBeDefined()
-
-    await drain(await runPromise)
-  }, 60_000)
-})
-
-describe("handler.close() — live-turn shutdown", () => {
-  // Note: on this HTTP path, the primary producer's own abort-driven
-  // `finally` also calls `liveTurn.close()` independently, so this test
-  // alone does not isolate `liveTurnHub.closeAll()` — closeAll() itself
-  // (fanning a terminal to a subscriber whose entry has no active producer
-  // loop, which is hard to construct over HTTP) is unit-tested directly in
-  // live-turn-hub.test.ts ("closeAll fans a terminal frame to every entry's
-  // subscribers"). This test instead asserts the observable end-to-end
-  // behavior: whichever path fires it, a hanging attach viewer sees a
-  // terminal frame when the server shuts down.
-  it("fans a terminal frame to a hanging attach viewer on shutdown", async () => {
-    const appRoot = await fixtureApp({
-      "src/app/chat/index.ts": CHAT_ROUTE,
-      "src/app/chat/tools/slowPing.ts": SLOW_PING_TOOL,
-    })
-    const startedFile = join(appRoot, "shutdown-started.json")
-    const releaseFile = join(appRoot, "shutdown-release.json")
-    await withAimock(
-      script()
-        .user("run it")
-        .callsTool("slowPing", { startedFile, releaseFile })
-        .replies("done")
-        .build(),
-    )
-    const handler = await createHandler(appRoot)
-    const threadId = "t-shutdown-attach"
-
-    const runPromise = handler.fetch(chatRunRequest(threadId, "run it")).catch(() => undefined)
-    await waitForFile(startedFile)
-
-    const attach = await handler.fetch(attachRequest(threadId))
-    expect(attach.status).toBe(200)
-    const events = createSseReader(attach)
-    const state = await events.until((e) => e.event === "state")
-    expect((state.data as Record<string, unknown>).live).toBe(true)
-
-    await handler.close()
-
-    const done = await events.until((e) => e.event === "done")
-    expect(done).toBeDefined()
-
-    await writeFile(releaseFile, "release").catch(() => undefined)
-    await runPromise
-  }, 60_000)
-})
-
-function deferred() {
-  let resolve!: () => void
-  const promise = new Promise<void>((r) => {
-    resolve = r
-  })
-  return { promise, resolve }
+  }
+  const snapshot = await next()
+  expect(snapshot).toMatchObject({ method: "values", b4: { delivery: "snapshot", v: 1 } })
+  expect(snapshot).not.toHaveProperty("seq")
+  expect(snapshot).not.toHaveProperty("eventId")
+  async function completion(runId: string) {
+    const collected: AspEvent[] = []
+    for (;;) {
+      const item = await next()
+      if (!item) throw new Error("stream ended before Run settled")
+      expect(item.b4).toMatchObject({ runId })
+      collected.push(item)
+      if (item.method === "custom" && item.params.data.name === "b4.run") {
+        const data = item.params.data.payload as { phase: string }
+        if (data.phase === "settled") {
+          expect(data).toMatchObject({ runId, status: "success" })
+          return collected
+        }
+      }
+    }
+  }
+  return { snapshot, next, completion }
 }
 
-describe("attach checkpoint provenance across routes", () => {
-  it.each(["ap", "agui"])(
-    "keeps the actual anchor owner when a %s thread gate pauses before an admin turn",
-    async (wire) => {
-      const appRoot = await fixtureApp({
-        "src/app/admin/index.ts": CHAT_ROUTE,
-        "src/app/public/index.ts": SLOW_PING_TOOL.replace(
-          "export default async function slowPing",
-          "export async function graph",
-        ),
-      })
-      const entered = deferred()
-      const releaseGate = deferred()
-      const startedFile = join(appRoot, "public-started")
-      const releaseFile = join(appRoot, "public-release")
-      await writeFile(
-        join(appRoot, "src/app/public/index.ts"),
-        SLOW_PING_TOOL.replace(
-          "export default async function slowPing",
-          "export async function graph",
-        )
-          .replaceAll("input.startedFile", JSON.stringify(startedFile))
-          .replaceAll("input.releaseFile", JSON.stringify(releaseFile)),
-      )
-      const threadsStore = createThreadsStore({ path: join(appRoot, "threads.sqlite") })
-      await threadsStore.createThread({ thread_id: "race", metadata: { route: "/public#graph" } })
-      await withAimock(script().user("private question").replies("private answer").build())
-      const handler = await createHandler(appRoot, {
-        threadsStore,
-        threadAccess: {
-          fallback: () => ({ decision: "allow" }),
-          update: async (r) => {
-            if (r.principal?.id === "yes") {
-              entered.resolve()
-              await releaseGate.promise
-            }
-            return { decision: "allow" }
-          },
-        },
-        middleware: (r) =>
-          r.method === "GET" && r.routeId === "/admin"
-            ? { action: "reject", status: 403, body: "denied" }
-            : { action: "continue" },
-      })
-      const publicRequest =
-        wire === "ap"
-          ? runStreamRequest("race", "/public#graph", { startedFile, releaseFile })
-          : new Request(`http://localhost/agui/${encodeURIComponent("/public#graph")}`, {
-              method: "POST",
-              headers: { "content-type": "application/json" },
-              body: JSON.stringify({
-                threadId: "race",
-                runId: "public-run",
-                messages: [],
-                tools: [],
-                context: [],
-                // `state` alone: the runtime rejects a non-empty client
-                // `forwardedProps` on a route that did not opt in, and this
-                // one only ever needed the same two paths `state` carries.
-                state: { startedFile, releaseFile },
-                forwardedProps: {},
-              }),
-            })
-      publicRequest.headers.set("x-pause", "yes")
-      const publicRun = handler.fetch(publicRequest)
-      await entered.promise
-      await drain(
-        await handler.fetch(
-          runStreamRequest("race", "/admin#agent", {
-            messages: [{ role: "user", content: "private question" }],
-          }),
-        ),
-      )
-      releaseGate.resolve()
-      const primary = await publicRun
-      await waitForFile(startedFile)
-      try {
-        const attached = await handler.fetch(attachRequest("race"))
-        expect(attached.status).toBe(403)
-      } finally {
-        await writeFile(releaseFile, "release")
-        await drain(primary)
-      }
-    },
-  )
+it("hydrates a durable Thread and keeps observing after a settled Run until shutdown", async () => {
+  const handler = await createHandler(await fixtureApp())
+  const id = crypto.randomUUID()
+  const settled = await run(handler, id, "/echo#graph")
+  expect(settled.status).toBe("success")
+  const { generation, throughSeq, run: latest, pending } = await thread(handler, id)
+  expect(latest).toMatchObject({ runId: settled.run_id, phase: "settled" })
+  expect(pending).toEqual([])
+  const events = await observe(handler, id)
+  expect(events.snapshot?.b4).toMatchObject({ generation, throughSeq })
+  const next = await run(handler, id, "/echo#graph")
+  const collected = await events.completion(next.run_id)
+  expect(collected[0]?.seq).toBeGreaterThan(throughSeq)
+  const waiting = events.next()
+  await handler.close()
+  expect(await waiting).toBeNull()
+})
 
-  it("retains ancestor authorization when a public agent inherits admin channel state", async () => {
+it("conceals missing threads and permits a never-run Thread at H=0", async () => {
+  const handler = await createHandler(await fixtureApp())
+  const missing = await handler.fetch(attach(crypto.randomUUID()))
+  expect(missing.status).toBe(404)
+  expect(await missing.json()).toMatchObject({ code: "not_found" })
+  const created = await handler.fetch(post("/threads", {}))
+  const { thread_id } = JSON.parse(await created.text())
+  const { snapshot } = await observe(handler, thread_id)
+  expect(snapshot?.b4).toMatchObject({ throughSeq: 0 })
+  expect((await thread(handler, thread_id)).run).toBeNull()
+})
+
+it("hydrates the committed messages at H mid-tool, then delivers the live result before settlement", async () => {
+  const appRoot = await fixtureApp({
+    "src/app/chat/index.ts": CHAT_ROUTE,
+    "src/app/chat/tools/slowPing.ts": SLOW_PING_TOOL,
+  })
+  const startedFile = join(appRoot, "started")
+  const releaseFile = join(appRoot, "release")
+  await withAimock(
+    script()
+      .user("hi")
+      .replies("hi there")
+      .user("run it")
+      .callsTool("slowPing", { startedFile, releaseFile })
+      .replies("done")
+      .build(),
+  )
+  const handler = await createHandler(appRoot)
+  const id = crypto.randomUUID()
+  expect((await run(handler, id, "/chat#agent", "hi")).status).toBe("success")
+  const running = run(handler, id, "/chat#agent", "run it")
+  try {
+    await waitForFile(startedFile)
+    const cut = await thread(handler, id)
+    expect(cut.run?.phase).toBe("running")
+    const events = await observe(handler, id)
+    expect(events.snapshot?.b4).toMatchObject({
+      throughSeq: cut.throughSeq,
+      generation: cut.generation,
+    })
+    expect(events.snapshot?.params.data).toMatchObject({
+      messages: expect.arrayContaining([
+        expect.objectContaining({ role: "user", content: "hi" }),
+        expect.objectContaining({ role: "assistant", content: "hi there" }),
+        expect.objectContaining({ role: "user", content: "run it" }),
+      ]),
+    })
+    await writeFile(releaseFile, "release")
+    const collected = await events.completion(String(cut.run?.runId))
+    const finished = collected.find(
+      (item) => item.method === "tools" && item.params.data.event === "tool-finished",
+    )
+    expect(finished?.params.data).toMatchObject({ toolName: "slowPing" })
+    expect(JSON.stringify(finished?.params.data)).toContain("pong")
+    expect(finished?.seq).toBeGreaterThan(cut.throughSeq)
+    expect((await running).status).toBe("success")
+  } finally {
+    await writeFile(releaseFile, "release")
+    await running
+  }
+}, 60000)
+
+it("reattaches to the approved successor while the real tool is running", async () => {
+  const appRoot = await fixtureApp({
+    "src/app/park/index.ts": PARK_ROUTE,
+    "src/app/park/tools/deployProd.ts": BLOCKING_DEPLOY_TOOL,
+  })
+  const startedFile = join(appRoot, "started")
+  const releaseFile = join(appRoot, "release")
+  await withAimock(
+    script()
+      .user("deploy to staging")
+      .callsTool("deployProd", { env: "staging", startedFile, releaseFile })
+      .replies("Deployed.")
+      .build(),
+  )
+  const handler = await createHandler(appRoot)
+  const id = crypto.randomUUID()
+  const first = await run(handler, id, "/park#agent", "deploy to staging")
+  expect(first.status).toBe("interrupted")
+  const before = await thread(handler, id)
+  expect(before.pending).toHaveLength(1)
+  const responses = before.pending.map(({ namespace, data }) => ({
+    namespace,
+    interruptId: data.interruptId,
+    response: { decision: "once", grant: data.b4.grant },
+  }))
+  const response = await handler.fetch(
+    post(`/threads/${id}/commands`, { id: 1, method: "input.respond", params: { responses } }),
+  )
+  expect(response.status).toBe(200)
+  const accepted = JSON.parse(await response.text())
+  expect(accepted).toMatchObject({ type: "success", id: 1 })
+  try {
+    await waitForFile(startedFile)
+    const current = await thread(handler, id)
+    expect(current.run).toMatchObject({
+      runId: accepted.result.runId,
+      previousRunId: first.run_id,
+      phase: "running",
+    })
+    expect(current.pending).toEqual([])
+    const events = await observe(handler, id)
+    expect(events.snapshot?.b4).toMatchObject({
+      throughSeq: current.throughSeq,
+      generation: before.generation,
+    })
+    await writeFile(releaseFile, "release")
+    const tail = await events.completion(accepted.result.runId)
+    expect(JSON.stringify(tail)).toContain("deployed to staging")
+  } finally {
+    await writeFile(releaseFile, "release")
+  }
+}, 60000)
+
+it("isolates an active native AG-UI producer from Protocol observer authority", async () => {
+  const appRoot = await fixtureApp({
+    "src/app/chat/index.ts": CHAT_ROUTE,
+    "src/app/chat/tools/slowPing.ts": SLOW_PING_TOOL,
+  })
+  const startedFile = join(appRoot, "started")
+  const releaseFile = join(appRoot, "release")
+  await withAimock(
+    script()
+      .user("run it")
+      .callsTool("slowPing", { startedFile, releaseFile })
+      .replies("done")
+      .build(),
+  )
+  const handler = await createHandler(appRoot)
+  const id = crypto.randomUUID()
+  const running = handler.fetch(chatAguiRequest(id, "run it")).then((r) => r.text())
+  try {
+    await waitForFile(startedFile)
+    const response = await handler.fetch(attach(id))
+    expect(response.status).toBe(404)
+    expect(await response.text()).not.toContain("run it")
+  } finally {
+    await writeFile(releaseFile, "release")
+  }
+  expect(await running).toContain("RUN_FINISHED")
+}, 60000)
+
+it.each(["/public#agent", "/echo#graph"])(
+  "rechecks admin checkpoint authority after a %s run and restart",
+  async (route) => {
     const appRoot = await fixtureApp({
       "src/app/admin/index.ts": CHAT_ROUTE,
       "src/app/public/index.ts": CHAT_ROUTE,
@@ -707,52 +422,143 @@ describe("attach checkpoint provenance across routes", () => {
         .replies("public answer")
         .build(),
     )
-    const handler = await createHandler(appRoot, {
-      middleware: (r) =>
-        r.method === "GET" && r.routeId === "/admin"
-          ? { action: "reject", status: 403, body: "denied" }
-          : { action: "continue" },
-    })
-    for (const [route, content] of [
-      ["/admin#agent", "private question"],
-      ["/public#agent", "public question"],
-    ]) {
-      await drain(
-        await handler.fetch(
-          runStreamRequest("inherited-owner", route!, { messages: [{ role: "user", content }] }),
-        ),
-      )
-    }
-    expect((await handler.fetch(attachRequest("inherited-owner"))).status).toBe(403)
-  })
-
-  it("retains admin checkpoint authorization after a public graph run and restart", async () => {
-    const appRoot = await fixtureApp({ "src/app/admin/index.ts": CHAT_ROUTE })
-    await withAimock(script().user("private question").replies("private answer").build())
-    const checkpointer = sqliteCheckpointer({ path: join(appRoot, "checkpoint.sqlite") })
-    const threadsStore = createThreadsStore({ path: join(appRoot, "threads.sqlite") })
     const options = {
-      checkpointer,
-      threadsStore,
       middleware: (r: import("@b4run/sdk").MiddlewareRequest) =>
-        r.method === "GET" && r.routeId === "/admin"
+        r.url.endsWith("/stream") && r.routeId === "/admin"
           ? { action: "reject" as const, status: 403, body: "denied" }
           : { action: "continue" as const },
     }
     const handler = await createHandler(appRoot, options)
-    await drain(
-      await handler.fetch(
-        runStreamRequest("durable-owner", "/admin#agent", {
-          messages: [{ role: "user", content: "private question" }],
-        }),
-      ),
-    )
-    await drain(await handler.fetch(runStreamRequest("durable-owner", "/echo#graph")))
-    expect((await threadsStore.getThread("durable-owner"))?.metadata.route).toBe("/echo#graph")
+    const id = crypto.randomUUID()
+    expect((await run(handler, id, "/admin#agent", "private question")).status).toBe("success")
+    expect(
+      (await run(handler, id, route, route === "/public#agent" ? "public question" : undefined))
+        .status,
+    ).toBe("success")
+    expect((await thread(handler, id)).run?.agentId).toBe(route)
+    expect((await handler.fetch(attach(id))).status).toBe(404)
     await handler.close()
     const restarted = await createHandler(appRoot, options)
-    const response = await restarted.fetch(attachRequest("durable-owner"))
-    expect(response.status).toBe(403)
+    expect((await thread(restarted, id)).run?.agentId).toBe(route)
+    const response = await restarted.fetch(attach(id))
+    expect(response.status).toBe(404)
     expect(await response.text()).not.toContain("private answer")
+  },
+  60000,
+)
+
+it("checks the actual producer if a private route commits while stream authorization waits", async () => {
+  const appRoot = await fixtureApp({ "src/app/admin/index.ts": CHAT_ROUTE })
+  await withAimock(script().user("private question").replies("private answer").build())
+  let entered!: () => void
+  const gateEntered = new Promise<void>((resolve) => {
+    entered = resolve
   })
-})
+  let release!: () => void
+  const gateReleased = new Promise<void>((resolve) => {
+    release = resolve
+  })
+  const handler = await createHandler(appRoot, {
+    threadAccess: {
+      fallback: () => ({ decision: "allow" }),
+      read: async (r) => {
+        if (r.principal?.id === "viewer") {
+          entered()
+          await gateReleased
+        }
+        return { decision: "allow" }
+      },
+    },
+    middleware: (r) =>
+      r.routeId === "/admin" && r.principal?.id === "viewer"
+        ? { action: "reject", status: 403, body: "denied" }
+        : { action: "continue" },
+  })
+  const id = crypto.randomUUID()
+  expect((await run(handler, id, "/echo#graph")).status).toBe("success")
+  const request = attach(id)
+  request.headers.set("x-pause", "viewer")
+  const attaching = handler.fetch(request)
+  await gateEntered
+  try {
+    expect((await run(handler, id, "/admin#agent", "private question")).status).toBe("success")
+  } finally {
+    release()
+  }
+  const response = await attaching
+  expect(response.status).toBe(404)
+  expect(await response.text()).not.toContain("private answer")
+}, 60000)
+
+it("stamps a precompiled native graph without mutating its saver and protects prior route history", async () => {
+  const appRoot = await fixtureApp({
+    "src/app/admin/index.ts": "export const agent=globalThis.__nativeReplayGraph",
+  })
+  const checkpointer = sqliteCheckpointer({ path: join(appRoot, "checkpoints.sqlite") })
+  const state = Annotation.Root({
+    messages: Annotation<BaseMessage[]>({
+      reducer: (current, update) => [...current, ...update],
+      default: () => [],
+    }),
+    visits: Annotation<number>({
+      reducer: (current, update) => current + update,
+      default: () => 0,
+    }),
+  })
+  const graph = new StateGraph(state)
+    .addNode("record", ({ visits }) => ({
+      visits: 1,
+      messages: [new AIMessage({ id: crypto.randomUUID(), content: "private " + (visits + 1) })],
+    }))
+    .addEdge(START, "record")
+    .addEdge("record", END)
+    .compile({ checkpointer })
+  const globals = globalThis as { __nativeReplayGraph?: unknown }
+  globals.__nativeReplayGraph = graph
+  cleanup.push(() => {
+    delete globals.__nativeReplayGraph
+  })
+  const handler = await createHandler(appRoot, {
+    checkpointer,
+    middleware: (req) =>
+      req.routeId === "/admin" && req.principal?.id === "viewer"
+        ? { action: "reject", status: 403, body: "denied" }
+        : { action: "continue" },
+  })
+  const original = "flight/🧭"
+  const read = async (id: string, viewer = false) => {
+    const uuid = await nativeThreadUUID(id)
+    return handler.fetch(
+      new Request(`http://localhost/threads/${uuid}`, {
+        headers: {
+          "B4-Native-Thread-Id": encodeURIComponent(id),
+          ...(viewer ? { "x-pause": "viewer" } : {}),
+        },
+      }),
+    )
+  }
+  const turn = async (id: string, agent: string) => {
+    const result = await handler.fetch(chatAguiRequest(id, "hello", agent))
+    expect(result.status).toBe(200)
+    expect(await result.text()).toContain("RUN_FINISHED")
+  }
+  await turn(original, "/admin#agent")
+  await turn(original, "/admin#agent")
+  expect(graph.checkpointer).toBe(checkpointer)
+  const replay = await read(original)
+  expect(replay.status).toBe(200)
+  const events = JSON.parse(await replay.text()).values.agui.events
+  expect(events).toContainEqual(
+    expect.objectContaining({ type: "TEXT_MESSAGE_CONTENT", delta: "private 2" }),
+  )
+  await turn(original, "/echo#graph")
+  const denied = await read(original, true)
+  expect(denied.status).toBe(404)
+  expect(await denied.text()).not.toContain("private")
+  const blank = crypto.randomUUID()
+  await turn(blank, "/echo#graph")
+  expect(await (await read(blank)).json()).toMatchObject({
+    thread_id: blank,
+    values: { agui: { events: [] } },
+  })
+}, 60000)

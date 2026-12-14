@@ -206,10 +206,10 @@ async function startAimock(): Promise<{
 interface ConversationTranscript {
   /** POST /threads response body. */
   readonly createThread: unknown
-  /** POST /threads/:id/runs/wait bodies for turns 1 and 2. */
+  /** POST /runs/wait bodies for turns 1 and 2. */
   readonly turn1: unknown
   readonly turn2: unknown
-  /** GET /threads/:id/state body. */
+  /** GET /threads/:id body. */
   readonly state: unknown
   /** Parsed AG-UI SSE event payloads, in stream order. */
   readonly aguiEvents: readonly unknown[]
@@ -246,24 +246,26 @@ async function driveConversation(
   if (typeof threadId !== "string") throw new Error("expected POST /threads to return thread_id")
 
   // 2. Turn 1: tool call + state update.
-  const turn1Response = await postJson(`/threads/${encodeURIComponent(threadId)}/runs/wait`, {
+  const turn1Response = await postJson("/runs/wait", {
+    thread_id: threadId,
     input: { messages: [{ content: "add apples", role: "user" }] },
-    route: "/chat#agent",
+    agent_id: "/chat#agent",
   })
   expect(turn1Response.status).toBe(200)
   const turn1 = await turn1Response.json()
 
   // 3. Turn 2: second tool call, reducers accumulate over turn 1's state.
-  const turn2Response = await postJson(`/threads/${encodeURIComponent(threadId)}/runs/wait`, {
+  const turn2Response = await postJson("/runs/wait", {
+    thread_id: threadId,
     input: { messages: [{ content: "add pears", role: "user" }] },
-    route: "/chat#agent",
+    agent_id: "/chat#agent",
   })
   expect(turn2Response.status).toBe(200)
   const turn2 = await turn2Response.json()
 
   // 4. Final checkpoint state.
   const stateResponse = await handler.fetch(
-    new Request(`http://localhost/threads/${encodeURIComponent(threadId)}/state`),
+    new Request(`http://localhost/threads/${encodeURIComponent(threadId)}`),
   )
   expect(stateResponse.status).toBe(200)
   const state = await stateResponse.json()
@@ -360,7 +362,18 @@ function parseSseEvents(text: string): unknown[] {
 // ---------------------------------------------------------------------------
 
 const ID_KEYS = new Set([
+  "generation",
+  "turnId",
+  "runId",
+  "eventId",
+  "revision",
+  "submissionId",
+  "cursor",
+  "headCheckpointId",
   "checkpoint_id",
+  "parent_checkpoint_id",
+  "anchor",
+  "currentRunId",
   "checkpointId",
   "id",
   "message_id",
@@ -377,7 +390,16 @@ const ID_KEYS = new Set([
   "toolCallId",
 ])
 
-const TIMESTAMP_KEYS = new Set(["created", "created_at", "timestamp", "ts", "updated_at"])
+const TIMESTAMP_KEYS = new Set([
+  "acceptedAt",
+  "settledAt",
+  "startedAt",
+  "created",
+  "created_at",
+  "timestamp",
+  "ts",
+  "updated_at",
+])
 
 /**
  * Objects whose clock fields are scrubbed, and ONLY those fields: the tool

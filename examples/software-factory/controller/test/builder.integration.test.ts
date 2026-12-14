@@ -6,6 +6,7 @@ import { openWorkspaceInstallationReader } from "@b4run/sqlite-storage"
 import { script } from "@b4run/testing"
 import { createSourceBundle } from "@b4run/workspace/node"
 import { afterAll, beforeAll, expect, it } from "vitest"
+import { builderThreadSandbox } from "../../server/src/builder-handoff.ts"
 import {
   BuilderHandoffSchema,
   type CapturedBuilderHandoff,
@@ -19,7 +20,7 @@ import { imageTag } from "../src/lib/targets/images.ts"
 import { SECOND_PIN } from "./devkit-second-pin.ts"
 import { ensureLaneImage } from "./lane-images.ts"
 import { type ServedBuilder, serveBuilder, toolCallsSeen, toolResults } from "./served-builder.ts"
-import { expectOnlyTheTokenAdmitted } from "./worker-token-probe.ts"
+import { expectOnlyTheTokenAdmitted, workspaceKey } from "./worker-token-probe.ts"
 
 /**
  * Layer 2: the real builder app, real typegen, real tool wiring, scripted model output, and
@@ -108,7 +109,7 @@ afterAll(async () => {
   await builder?.close(threads)
 })
 
-it("answers no thread endpoint without the worker token, and 403 with a wrong one", async () => {
+it("refuses every thread endpoint with a missing or incorrect worker token", async () => {
   // A thread the controller made (with the token), probed by everyone else. No turn runs, so
   // no sandbox is acquired for it.
   const threadId = await builder.handOff(handoffs["wo-alpha"] as CapturedBuilderHandoff)
@@ -118,13 +119,14 @@ it("answers no thread endpoint without the worker token, and 403 with a wrong on
 
 it("admits a create naming a workspace only when the controller uploaded that source", async () => {
   // A digest never uploaded: the policy refuses it before the framework looks for it, and no
-  // thread row is written.
+  // thread row is written. The protocol conceals the policy's reason from the caller.
+  // worker-token.test.ts checks the underlying decision and uploader stamp.
   await expect(
     builder.client.createThread(
       { factoryWorkOrderId: "wo-alpha", factoryBuilder: handoffs["wo-alpha"]?.handoff },
       { sourceDigest: "f".repeat(64), environmentLinks: [] },
     ),
-  ).rejects.toMatchObject({ status: 403, code: "workspace_not_uploaded_by_controller" })
+  ).rejects.toMatchObject({ status: 404, code: "not_found" })
   // The controller's upload is stamped as its own and named: admitted.
   const alpha = handoffs["wo-alpha"] as CapturedBuilderHandoff
   expect(await builder.client.uploadSource(alpha.workspace.source)).toBe("held")
@@ -169,7 +171,7 @@ it("drives the real builder to write the repaired source and nothing else", asyn
   // byte for byte: the association records the staged source's digest.
   const installation = openWorkspaceInstallationReader(builder.appRoot)
   try {
-    const record = installation.associations.get(threadId)
+    const record = installation.associations.get(await workspaceKey(builder.url, threadId))
     // Asserted on its own: a thread with no record at all would otherwise fail as an
     // undefined digest, which reads like a capture mismatch and is not one.
     expect(record).toBeDefined()
@@ -205,8 +207,12 @@ it("serves a second work order's own workspace from the same builder process", a
   const installation = openWorkspaceInstallationReader(builder.appRoot)
   try {
     expect(digests["wo-alpha"]).not.toBe(digests["wo-beta"])
-    expect(installation.associations.get(alpha)?.intent.sourceDigest).toBe(digests["wo-alpha"])
-    expect(installation.associations.get(beta)?.intent.sourceDigest).toBe(digests["wo-beta"])
+    expect(
+      installation.associations.get(await workspaceKey(builder.url, alpha))?.intent.sourceDigest,
+    ).toBe(digests["wo-alpha"])
+    expect(
+      installation.associations.get(await workspaceKey(builder.url, beta))?.intent.sourceDigest,
+    ).toBe(digests["wo-beta"])
   } finally {
     installation.close()
   }
@@ -250,11 +256,26 @@ it("refuses, at admission and by name, a thread with no staged workspace, anothe
     const threadId = await create()
     threads.push(threadId)
     const turn = await builder.runTurn(threadId, LIST)
-    expect([workOrderId, turn.status >= 400]).toEqual([workOrderId, true])
-    expect(turn.text).toContain(reason)
+    expect(turn.status).toBe(200)
+    expect(JSON.parse(turn.text)).toMatchObject({ run: { status: "error" } })
+    expect(turn.text).not.toContain(reason)
+    const original = workOrderId === "wo-foreign-image" ? handoffs["wo-foreign-image"] : alpha
+    await expect(
+      builderThreadSandbox({
+        metadata: {
+          factoryWorkOrderId: workOrderId,
+          factoryBuilder: { ...original?.handoff, workOrderId },
+        },
+        ...(workOrderId === "wo-none"
+          ? {}
+          : { staged: workOrderId === "wo-mismatch" ? beta.workspace : original?.workspace }),
+      }),
+    ).rejects.toThrow(reason)
     const installation = openWorkspaceInstallationReader(builder.appRoot)
     try {
-      expect(installation.associations.get(threadId)).toBeUndefined()
+      expect(
+        installation.associations.get(await workspaceKey(builder.url, threadId)),
+      ).toBeUndefined()
     } finally {
       installation.close()
     }
@@ -351,7 +372,9 @@ it("serves a cli-flags thread and devkit threads at two pins from one process", 
     const operations: Record<string, string> = {}
     try {
       for (const [workOrderId, want] of Object.entries(expected)) {
-        const record = installation.associations.get(threadOf[workOrderId] as string)
+        const record = installation.associations.get(
+          await workspaceKey(builder.url, threadOf[workOrderId] as string),
+        )
         expect([workOrderId, record?.intent.environment.identity]).toEqual([
           workOrderId,
           want.localId,
@@ -394,7 +417,17 @@ it("serves a cli-flags thread and devkit threads at two pins from one process", 
           script().user(LIST).callsTool("listDir", { path: "." }).replies("Listed.").build(),
         )
         const turn = await builder.runTurn(threadId, LIST)
-        return turn.status === 200 ? true : turn.text
+        if (turn.status !== 200) return turn.text
+        const result = JSON.parse(turn.text)
+        if (result.run.status === "success") return true
+        expect(result.run.status).toBe("error")
+        // The wire hides resolver diagnostics. Exercise the same handoff
+        // through the worker resolver to verify the exact refusal locally.
+        await builderThreadSandbox({
+          metadata: { factoryWorkOrderId: workOrderId, factoryBuilder },
+          staged: devkit.workspace,
+        })
+        return turn.text
       } catch (error) {
         return error instanceof Error ? error.message : String(error)
       }
@@ -413,7 +446,9 @@ it("serves a cli-flags thread and devkit threads at two pins from one process", 
       const record = openWorkspaceInstallationReader(builder.appRoot)
       let operation: string
       try {
-        operation = record.associations.get(threads.at(-1) as string)?.intent.operationId as string
+        operation = record.associations.get(
+          await workspaceKey(builder.url, threads.at(-1) as string),
+        )?.intent.operationId as string
       } finally {
         record.close()
       }

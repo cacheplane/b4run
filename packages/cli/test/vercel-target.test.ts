@@ -432,29 +432,22 @@ const post = (path, body, headers = {}) => handler.fetch(new Request(\`http://lo
   method: "POST",
 }))
 
-const createResponse = await post("/threads", {})
-if (createResponse.status !== 200) {
-  throw new Error(\`POST /threads failed with \${createResponse.status}: \${await createResponse.text()}\`)
-}
-const createdThread = await createResponse.json()
-if (typeof createdThread.thread_id !== "string") {
-  throw new Error("expected POST /threads to return thread_id")
-}
-
-const threadId = createdThread.thread_id
-const streamResponse = await post(
-  \`/threads/\${encodeURIComponent(threadId)}/runs/stream\`,
-  { input: {}, route: "/probe#workflow" },
-  { accept: "text/event-stream" },
-)
+const createResponse = await post("/agents/search", {})
+if(createResponse.status!==200 || !(await createResponse.json()).some(a=>a.agent_id==="/probe#workflow"))
+  throw new Error("Expected the bundled workflow to be discoverable")
+const threadId=crypto.randomUUID()
+const streamResponse=await post("/agui/"+encodeURIComponent("/probe#workflow"),{
+  threadId,runId:crypto.randomUUID(),messages:[{id:"m1",role:"user",content:"probe"}],
+  tools:[],context:[],state:{},forwardedProps:{},
+},{accept:"text/event-stream"})
 if (streamResponse.status !== 200) {
-  throw new Error(\`POST /runs/stream failed with \${streamResponse.status}: \${await streamResponse.text()}\`)
+  throw new Error(\`POST /agui failed with \${streamResponse.status}: \${await streamResponse.text()}\`)
 }
 if (!streamResponse.headers.get("content-type")?.startsWith("text/event-stream")) {
   throw new Error(\`expected an SSE response, received \${streamResponse.headers.get("content-type")}\`)
 }
 const reader = streamResponse.body?.getReader()
-if (!reader) throw new Error("expected /runs/stream to expose a ReadableStream")
+if (!reader) throw new Error("expected /agui to expose a ReadableStream")
 
 const decoder = new TextDecoder()
 let chunks = 0
@@ -463,14 +456,14 @@ let sse = ""
 const streamDeadline = Date.now() + 60_000
 const readWithTimeout = async () => {
   const remaining = streamDeadline - Date.now()
-  if (remaining <= 0) throw new Error("timed out waiting for /runs/stream EOF")
+  if (remaining <= 0) throw new Error("timed out waiting for AG-UI EOF")
   let timer
   try {
     return await Promise.race([
       reader.read(),
       new Promise((_, reject) => {
         timer = setTimeout(
-          () => reject(new Error("timed out reading /runs/stream")),
+          () => reject(new Error("timed out reading AG-UI")),
           Math.min(30_000, remaining),
         )
       }),
@@ -492,14 +485,15 @@ for (;;) {
 if (chunks === 0) throw new Error("expected at least one streamed body chunk")
 if (!sawEof) throw new Error("expected terminal EOF from the stream reader")
 
-const meaningfulSse = sse.replaceAll(": ping\\n\\n", "")
-const expectedSse = 'event: done\\ndata: {"output":{"message":"deterministic"}}\\n\\n'
-if (meaningfulSse !== expectedSse) {
-  throw new Error(\`expected deterministic terminal SSE, received: \${sse}\`)
+const frames=sse.split(/\\r?\\n/).filter(line=>line.startsWith("data:")).map(line=>JSON.parse(line.slice(5)))
+const terminal=frames.at(-1)
+if(frames[0]?.type!=="RUN_STARTED" || terminal?.type!=="RUN_FINISHED" ||
+   terminal.outcome?.type!=="success" || terminal.result?.message!=="deterministic"){
+  throw new Error("The emitted AG-UI response did not report the expected workflow result")
 }
 
 const subsequentResponse = await handler.fetch(
-  new Request(\`http://localhost/threads/\${encodeURIComponent(threadId)}\`),
+  new Request("http://localhost/threads/"+threadId,{headers:{"B4-Native-Thread-Id":threadId}}),
 )
 if (subsequentResponse.status !== 200) {
   throw new Error(
@@ -510,7 +504,7 @@ const persistedThread = await subsequentResponse.json()
 if (
   persistedThread.thread_id !== threadId ||
   persistedThread.status !== "idle" ||
-  persistedThread.metadata?.route !== "/probe#workflow"
+  !Array.isArray(persistedThread.values?.agui?.events)
 ) {
   throw new Error(\`expected the streamed thread to remain idle and readable: \${JSON.stringify(persistedThread)}\`)
 }

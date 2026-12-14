@@ -19,6 +19,7 @@ import {
   runtimeStoppedSourceWitness,
   stoppedSourceMatchesRun,
 } from "@b4run/sdk/internal/runtime-identity"
+import { type BaseMessageLike, coerceMessageLikeToMessage } from "@langchain/core/messages"
 import type { RunnableConfig } from "@langchain/core/runnables"
 import { getConfig } from "@langchain/langgraph"
 import {
@@ -29,12 +30,15 @@ import {
   type CheckpointMetadata,
   type CheckpointPendingWrite,
   type CheckpointTuple,
+  emptyCheckpoint,
   type PendingWrite,
   WRITES_IDX_MAP,
 } from "@langchain/langgraph-checkpoint"
 import { ProtocolError } from "../dev/protocol/errors.js"
+import { toPublicMessage } from "../dev/protocol/messages.js"
 import { injectionPayload } from "./inputs.js"
 import { canonical, hash } from "./operation-ledger.js"
+import { appendPublicCheckpoint, isPublicRevision } from "./state.js"
 
 type Encoded = readonly [string, readonly number[]]
 interface NativePayload {
@@ -87,6 +91,8 @@ export interface RuntimeCheckpointSaverOptions {
   /** Only trusted runtime boundary code installs this commit hook. */
   readonly commitInputs?: (tx: RuntimeTransaction, ids: unknown) => Promise<void>
   readonly activeInput?: BackendActiveInput
+  /** Declared public channels only. Never project private graph internals. */
+  readonly publicStateFields?: readonly string[]
   readonly failpoint?: (point: "afterCheckpoint" | "afterWrites") => void | Promise<void>
 }
 const savers = new WeakMap<BaseCheckpointSaver, RuntimeCheckpointSaver>()
@@ -190,6 +196,16 @@ export async function runtimeNativePermissionBinding(
   const owned = savers.get(saver)
   if (!owned) throw new ProtocolError("not_supported")
   return owned.nativeBinding(checkpointId, taskId, interruptId)
+}
+/** Retrieve only the trusted observation paired with this native task.
+ * parkPermissions revalidates both the observation and checkpoint under lock. */
+export function runtimeNativeProtectedProposal(
+  saver: BaseCheckpointSaver,
+  binding: NativeBinding,
+): unknown {
+  const owned = savers.get(saver)
+  if (!owned) throw new ProtocolError("not_supported")
+  return owned.protectedProposal(binding)
 }
 export function runtimeNativeParkGrant(
   saver: BaseCheckpointSaver | undefined,
@@ -918,6 +934,39 @@ class RuntimeCheckpointSaver extends BaseCheckpointSaver {
     row: RuntimeCheckpointRecord,
   ): Promise<CheckpointTuple | undefined> {
     const payload = this.payload(row)
+    if (isPublicRevision(row)) {
+      const agent = (await tx.runs.get(this.options.runId))?.run.agent_id
+      if (
+        !agent ||
+        row.projection?.agentId !== agent ||
+        !this.options.publicStateFields ||
+        Object.keys(row.state.values).some((key) => !this.options.publicStateFields?.includes(key))
+      )
+        throw new ProtocolError("not_supported")
+      // Rehydrate only the declared state. No source writes, tasks, tool
+      // approvals, namespace queues or execution tokens cross this boundary.
+      const values = {
+        ...row.state.values,
+        messages: (row.state.messages ?? []).map((message) =>
+          coerceMessageLikeToMessage(message as BaseMessageLike),
+        ),
+      }
+      return {
+        config: this.config(tx.scope.threadId, row.state.checkpoint.checkpoint_id),
+        checkpoint: {
+          ...emptyCheckpoint(),
+          id: row.state.checkpoint.checkpoint_id,
+          channel_values: values,
+          channel_versions: Object.fromEntries(Object.keys(values).map((key) => [key, 1])),
+        },
+        metadata: {
+          source: row.projection.sourceThreadId ? "fork" : "update",
+          step: 0,
+          parents: {},
+        },
+        pendingWrites: [],
+      }
+    }
     if (!payload.checkpoint) return undefined
     const checkpoint = (await this.decode(payload.checkpoint)) as Checkpoint
     if (checkpoint.id !== row.state.checkpoint.checkpoint_id)
@@ -1054,8 +1103,29 @@ class RuntimeCheckpointSaver extends BaseCheckpointSaver {
         writes: existing ? this.payload(existing).writes : [],
         ...(this.options.binding ? { binding: this.options.binding } : {}),
       }
+      const agentId =
+        this.options.binding?.agentId ?? (await tx.runs.get(this.options.runId))?.run.agent_id
+      const fields = this.options.publicStateFields
+      const projected = fields
+        ? {
+            values: Object.fromEntries(
+              fields
+                .filter(
+                  (key) =>
+                    !key.startsWith("_") &&
+                    key !== "messages" &&
+                    Object.hasOwn(checkpoint.channel_values, key),
+                )
+                .map((key) => [key, checkpoint.channel_values[key]]),
+            ),
+            ...(Array.isArray(checkpoint.channel_values.messages)
+              ? { messages: checkpoint.channel_values.messages.map(toPublicMessage) }
+              : {}),
+          }
+        : undefined
       await tx.checkpoints.put({
-        state: { checkpoint: { checkpoint_id: checkpoint.id }, values: {} },
+        state: { checkpoint: { checkpoint_id: checkpoint.id }, values: {}, ...projected },
+        ...(agentId && projected ? { projection: { agentId } } : {}),
         namespace: this.options.namespace,
         ownerRunId: this.enlisted ? null : this.options.runId,
         parentCheckpointId: parentId ?? null,
@@ -1087,8 +1157,23 @@ class RuntimeCheckpointSaver extends BaseCheckpointSaver {
           revision: thread.revision + 1,
         })
       }
+      if (projected)
+        await appendPublicCheckpoint(
+          tx,
+          {
+            namespace: this.options.namespace,
+            ownerRunId: this.enlisted ? null : this.options.runId,
+            parentCheckpointId: parentId ?? null,
+            state: { checkpoint: { checkpoint_id: checkpoint.id }, ...projected },
+          },
+          metadata.source,
+          metadata.step,
+        )
       await tx.thread.put({
         ...thread,
+        ...(projected && !this.options.namespace.length
+          ? { thread: { ...thread.thread, ...projected } }
+          : {}),
         ...(this.options.namespace.length ? {} : { headCheckpointId: checkpoint.id }),
         revision: thread.revision + 1,
       })
@@ -1186,6 +1271,13 @@ class RuntimeCheckpointSaver extends BaseCheckpointSaver {
       })
       await this.options.failpoint?.("afterWrites")
     })
+  }
+  protectedProposal(binding: NativeBinding): unknown {
+    const observed = this.observations.get(
+      hash([binding.checkpointId, binding.taskId, binding.interruptIndex]),
+    )
+    if (!observed) throw new ProtocolError("approval_changed")
+    return structuredClone(observed.request.protectedProposal)
   }
   async verifyPermission(
     tx: RuntimeTransaction,

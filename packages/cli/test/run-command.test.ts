@@ -767,7 +767,7 @@ export const graph = async () => ({ ok: true })
     expect(payload.executionSource).toBe("server")
   })
 
-  test("sends a mode-qualified assistant_id to /runs/wait", async () => {
+  test("sends a mode-qualified agent_id to /runs/wait", async () => {
     const appRoot = await createFixtureApp({
       "package.json": '{"type":"module"}\n',
       "b4.config.ts": "export default {};\n",
@@ -794,7 +794,8 @@ export const graph = async () => ({ ok: true })
       input: {
         tenant: "assistant-id",
       },
-      route: "/support/[tenant]#workflow",
+      agent_id: "/support/[tenant]#workflow",
+      metadata: { b4: { v: 1, submissionId: expect.any(String) } },
     })
   })
 
@@ -814,7 +815,7 @@ export const graph = async () => ({ ok: true })
         },
         statusCode: 200,
       }
-    }, /^\/api\/threads\/[^/]+\/runs\/wait$/)
+    }, /^\/api\/runs\/wait$/)
 
     const result = await invoke(
       [
@@ -832,7 +833,7 @@ export const graph = async () => ({ ok: true })
 
     expect(result.exitCode).toBe(0)
     expect(result.stderr).toBe("")
-    expect(receivedRequestPath).toMatch(/^\/api\/threads\/[^/]+\/runs\/wait$/)
+    expect(receivedRequestPath).toMatch(/^\/api\/runs\/wait$/)
     const payload = JSON.parse(result.stdout) as Record<string, unknown>
 
     expectTiming(payload)
@@ -969,10 +970,8 @@ export const graph = async () => ({ ok: true })
     })
     const server = await startFakeAgentServer(async () => ({
       body: {
-        error: {
-          kind: "request_error",
-          message: "Request metadata does not match the registered route",
-        },
+        code: "invalid_argument",
+        message: "Request metadata does not match the registered route",
       },
       statusCode: 400,
     }))
@@ -1087,7 +1086,7 @@ async function startFakeAgentServer(
     readonly rawBody?: string
     readonly statusCode: number
   }>,
-  requestPath: string | RegExp = /^\/threads\/[^/]+\/runs\/wait$/,
+  requestPath: string | RegExp = /^\/runs\/wait$/,
 ): Promise<{ readonly close: () => Promise<void>; readonly url: string }> {
   const matches = (url: string) =>
     typeof requestPath === "string" ? url === requestPath : requestPath.test(url)
@@ -1105,7 +1104,14 @@ async function startFakeAgentServer(
 
     response.statusCode = result.statusCode
     response.setHeader("content-type", "application/json")
-    response.end(result.rawBody ?? JSON.stringify(result.body))
+    response.end(
+      result.rawBody ??
+        JSON.stringify(
+          result.statusCode === 200
+            ? { run: { status: "success" }, values: result.body }
+            : result.body,
+        ),
+    )
   })
 
   await new Promise<void>((resolve, reject) => {
@@ -1144,7 +1150,7 @@ async function startFakeAgentServer(
 }
 
 async function startHangingAgentServer(
-  requestPath: string | RegExp = /^\/threads\/[^/]+\/runs\/wait$/,
+  requestPath: string | RegExp = /^\/runs\/wait$/,
 ): Promise<{ readonly close: () => Promise<void>; readonly url: string }> {
   const matches = (url: string) =>
     typeof requestPath === "string" ? url === requestPath : requestPath.test(url)

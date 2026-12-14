@@ -99,10 +99,12 @@ describe("the checklist shows real code", () => {
 
   it("streams on the endpoints the runtime serves", () => {
     const runtime = read("packages/cli/src/lib/dev/runtime-fetch-core.ts")
-    expect(runtime).toContain(
-      String.raw`method: "POST",
-      pattern: /^\/threads\/(?<thread_id>[^/?#]+)\/runs\/stream(?:\?.*)?$/,`,
+    const runs = read("packages/cli/src/lib/dev/protocol/routes-runs.ts")
+    expect(runs).toContain(
+      'request.method === "POST" && ["/runs", "/runs/wait", "/runs/stream"].includes(path)',
     )
+    expect(runs).toContain('const stream = path === "/runs/stream"')
+    expect(itemOf("streaming").code).toBe("POST /runs/stream\nPOST /agui/{routeId}")
     expect(runtime).toContain(
       String.raw`method: "POST",
       pattern: /^\/agui\/(?<routeId>[^/?#]+)(?:\?.*)?$/,`,

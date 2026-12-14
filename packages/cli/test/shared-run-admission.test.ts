@@ -112,17 +112,18 @@ test("thread authorization rejects before shared ownership is claimed", async ()
   }
 }, 60_000)
 
-test("DELETE cannot remove checkpoints owned by a run on another replica", async () => {
+test("a request-local native store cannot grant coordinated Thread deletion", async () => {
   const admission = blockedAdmission()
   const { handler, threadsStore } = await fixture(admission)
   await threadsStore.createThread({ thread_id: "shared-thread" })
   try {
     const response = await handler.fetch(
-      new Request("http://localhost/threads/shared-thread", { method: "DELETE" }),
+      new Request(`http://localhost/threads/${crypto.randomUUID()}`, { method: "DELETE" }),
     )
 
-    expect(response.status).toBe(409)
-    expect(admission.tryAcquire).toHaveBeenCalledWith("shared-thread")
+    expect(response.status).toBe(503)
+    expect(await response.json()).toMatchObject({ code: "storage_unavailable" })
+    expect(admission.tryAcquire).not.toHaveBeenCalled()
     expect(await threadsStore.getThread("shared-thread")).toBeDefined()
   } finally {
     await dispose(handler)
@@ -186,24 +187,27 @@ test("successful terminal frames wait for asynchronous shared release", async ()
 }, 60_000)
 
 for (const endpoint of ["stream", "wait"] as const) {
-  test(`Agent Protocol ${endpoint} refuses shared contention before creating the thread`, async () => {
+  test(`Agent Protocol ${endpoint} rejects a host with only request-local storage before creating a thread`, async () => {
     const admission = blockedAdmission()
     const { handler, threadsStore } = await fixture(admission)
     try {
       const response = await handler.fetch(
-        new Request(`http://localhost/threads/shared-thread/runs/${endpoint}`, {
+        new Request(`http://localhost/runs/${endpoint}`, {
           method: "POST",
           headers: { "content-type": "application/json" },
           body: JSON.stringify({
-            route: "/chat#agent",
+            agent_id: "/chat#agent",
+            thread_id: crypto.randomUUID(),
+            if_not_exists: "create",
             input: { messages: [{ role: "user", content: "hello" }] },
           }),
         }),
       )
       if (response.status === 200) await response.body?.cancel()
 
-      expect(response.status).toBe(409)
-      expect(admission.tryAcquire).toHaveBeenCalledWith("shared-thread")
+      expect(response.status).toBe(503)
+      expect(await response.json()).toMatchObject({ code: "storage_unavailable" })
+      expect(admission.tryAcquire).not.toHaveBeenCalled()
       expect(await threadsStore.getThread("shared-thread")).toBeUndefined()
     } finally {
       await dispose(handler)
@@ -211,24 +215,26 @@ for (const endpoint of ["stream", "wait"] as const) {
   }, 60_000)
 }
 
-test("Agent Protocol resume takes shared ownership before inspecting parked state", async () => {
+test("a native-only store cannot resume a protected coordinated Run", async () => {
   const admission = blockedAdmission()
   const { handler, threadsStore } = await fixture(admission)
   await threadsStore.createThread({ thread_id: "shared-thread" })
   try {
     const response = await handler.fetch(
-      new Request("http://localhost/threads/shared-thread/resume", {
+      new Request("http://localhost/runs/stream", {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
-          route: "/chat#agent",
-          resume: [{ interruptId: "park", status: "resolved", payload: "once" }],
+          agent_id: "/chat#agent",
+          thread_id: crypto.randomUUID(),
+          input: { decision: "once" },
         }),
       }),
     )
 
-    expect(response.status).toBe(409)
-    expect(admission.tryAcquire).toHaveBeenCalledWith("shared-thread")
+    expect(response.status).toBe(503)
+    expect(await response.json()).toMatchObject({ code: "storage_unavailable" })
+    expect(admission.tryAcquire).not.toHaveBeenCalled()
   } finally {
     await dispose(handler)
   }

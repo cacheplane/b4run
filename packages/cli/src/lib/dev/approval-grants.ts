@@ -104,7 +104,7 @@ export function validateInterruptGrantStore(value: unknown): InterruptGrantStore
 /**
  * Whether this runtime refuses EVERY approval resume for want of a store:
  * grants are required and nothing durable is wired. The resume gate below
- * refuses on exactly this condition, and `GET /agui/:routeId` reads it so it
+ * refuses on exactly this condition, and `GET /agents/:agent_id` reads it so it
  * never advertises approvals that cannot be answered.
  */
 export function grantsRefuseEveryResume(

@@ -18,7 +18,7 @@ const agUiUrl = `${b4Url}/agui/${encodeURIComponent("/navlog#agent")}`
 
 /**
  * Every upstream call (the run, `/info`'s capabilities read, and the runner's
- * replay of `/threads/:id/events`) carries THIS request's visitor id and, when
+ * replay of `GET /threads/:uuid`) carries THIS request's visitor id and, when
  * deployed, the internal token. The id travels by context rather than
  * constructor because the agent and runner are shared across requests.
  * `forwardIdentity` strips both headers from whatever the call carried first:

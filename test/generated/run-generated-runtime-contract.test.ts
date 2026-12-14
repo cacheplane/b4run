@@ -117,7 +117,7 @@ function expectGeneratedRuntimeScenario(result: unknown, expected: unknown): voi
     devServerHealth: {
       status: "ready",
     },
-    serverRequestUrl: expect.stringMatching(/^\/threads\/[^/]+\/runs\/wait$/),
+    serverRequestUrl: "/runs/wait",
   })
   expect(stripGeneratedRuntimeProof(result)).toEqual(expected)
 }

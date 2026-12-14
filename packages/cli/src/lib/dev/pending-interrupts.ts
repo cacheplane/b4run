@@ -120,7 +120,7 @@ export function parsePendingInterrupts(tuple: CheckpointTuple): PendingInterrupt
         continue
       }
       const hasInnerValue = Object.hasOwn(value, "value")
-      // Kept verbatim for GET /threads/:id/pending_interrupts: this is the
+      // Keep the original payload for native replay. This is the
       // permission prompt a reconnecting client re-renders.
       const payload = value.value
       const innerValue = isRecord(payload) ? payload : undefined
@@ -308,7 +308,7 @@ function asIdentifier(value: unknown): string | undefined {
   return typeof value === "string" && value.length > 0 ? value : undefined
 }
 
-function isPermissionDecision(value: unknown): value is PermissionDecision {
+export function isPermissionDecision(value: unknown): value is PermissionDecision {
   return value === "once" || value === "always" || value === "deny"
 }
 

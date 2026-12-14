@@ -491,6 +491,9 @@ it("persists explicit owners and immutable ordered journal facts with inbox and 
     expect(await tx.maintenance.get("maintenance")).toEqual(maintenance)
     const facts = await tx.journal.read(0)
     expect(facts.map((fact) => fact.seq)).toEqual([1, 2])
+    expect(await tx.journal.read(0, 1)).toEqual(facts.slice(0, 1))
+    expect(await tx.journal.read(1, 1)).toEqual([second])
+    await expect(tx.journal.read(0, 0)).rejects.toThrow("Invalid journal page size")
     expect(facts.map((fact) => fact.eventId)).toEqual(
       [1, 2].map((seq) => `b4e1.${data.scope.generation}.${seq}`),
     )

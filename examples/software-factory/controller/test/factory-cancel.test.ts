@@ -78,7 +78,10 @@ afterEach(async () => {
 })
 
 const cancels = () => fake.requests.filter((r) => r.path.endsWith("/cancel"))
-const resumes = () => fake.requests.filter((r) => r.path.endsWith("/resume"))
+const resumes = () =>
+  fake.requests.filter(
+    (r) => r.path === "/runs/stream" && !!(r.body as { metadata?: unknown })?.metadata,
+  )
 
 /** Drive a work order through the verifying phase to the frozen bundle. */
 async function awaiting(): Promise<WorkOrderRow & { bundleDigest: string }> {
@@ -352,7 +355,11 @@ describe("cancel", () => {
     })
     try {
       expect(revived.show(id)?.state).toBe("cancelled")
-      expect(replacement.requests.filter((r) => r.path.endsWith("/resume"))).toHaveLength(0)
+      expect(
+        replacement.requests.filter(
+          (r) => r.path === "/runs/stream" && !!(r.body as { metadata?: unknown })?.metadata,
+        ),
+      ).toHaveLength(0)
       expect(replacement.requests.filter((r) => r.path.endsWith("/cancel"))).toHaveLength(0)
     } finally {
       await revived.close()

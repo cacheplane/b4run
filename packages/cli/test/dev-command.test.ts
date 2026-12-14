@@ -45,10 +45,11 @@ describe("b4 dev runtime server", () => {
     const server = await startRuntimeServer({ appRoot })
     servers.push(server)
 
-    const graphResponse = await fetch(new URL("/threads/thread-test-graph/runs/wait", server.url), {
+    const graphResponse = await fetch(new URL("/runs/wait", server.url), {
       body: JSON.stringify({
         input: { tenant: "graph" },
-        route: "/support/[tenant]#graph",
+        on_completion: "keep",
+        agent_id: "/support/[tenant]#graph",
       }),
       headers: {
         "content-type": "application/json",
@@ -57,7 +58,9 @@ describe("b4 dev runtime server", () => {
     })
 
     expect(graphResponse.status).toBe(200)
-    expect(await graphResponse.json()).toMatchObject({ mode: "graph", tenant: "graph" })
+    expect(
+      ((await graphResponse.json()) as { values: Record<string, unknown> }).values,
+    ).toMatchObject({ mode: "graph", tenant: "graph" })
   })
 
   test("rejects unknown route as not found", async () => {
@@ -70,10 +73,11 @@ describe("b4 dev runtime server", () => {
     const server = await startRuntimeServer({ appRoot })
     servers.push(server)
 
-    const response = await fetch(new URL("/threads/t1/runs/wait", server.url), {
+    const response = await fetch(new URL("/runs/wait", server.url), {
       body: JSON.stringify({
         input: {},
-        route: "/support/[tenant]#workflow",
+        on_completion: "keep",
+        agent_id: "/support/[tenant]#workflow",
       }),
       headers: {
         "content-type": "application/json",
@@ -82,11 +86,7 @@ describe("b4 dev runtime server", () => {
     })
 
     expect(response.status).toBe(404)
-    expect(await response.json()).toMatchObject({
-      error: {
-        kind: "request_error",
-      },
-    })
+    expect(await response.json()).toMatchObject({ code: "not_found" })
   })
 
   test("rejects malformed request bodies and unknown assistant ids", async () => {
@@ -99,7 +99,7 @@ describe("b4 dev runtime server", () => {
     const server = await startRuntimeServer({ appRoot })
     servers.push(server)
 
-    const malformedResponse = await fetch(new URL("/threads/t1/runs/wait", server.url), {
+    const malformedResponse = await fetch(new URL("/runs/wait", server.url), {
       body: "{not-json",
       headers: {
         "content-type": "application/json",
@@ -107,10 +107,11 @@ describe("b4 dev runtime server", () => {
       method: "POST",
     })
 
-    const unknownAssistantResponse = await fetch(new URL("/threads/t1/runs/wait", server.url), {
+    const unknownAssistantResponse = await fetch(new URL("/runs/wait", server.url), {
       body: JSON.stringify({
         input: { tenant: "graph" },
-        route: "/support/[tenant]#workflow",
+        on_completion: "keep",
+        agent_id: "/support/[tenant]#workflow",
       }),
       headers: {
         "content-type": "application/json",
@@ -132,10 +133,11 @@ describe("b4 dev runtime server", () => {
     const server = await startRuntimeServer({ appRoot })
     servers.push(server)
 
-    const response = await fetch(new URL("/threads/t1/runs/wait", server.url), {
+    const response = await fetch(new URL("/runs/wait", server.url), {
       body: JSON.stringify({
         input: { tenant: "graph" },
-        route: "/support/[tenant]#graph",
+        on_completion: "keep",
+        agent_id: "/support/[tenant]#graph",
       }),
       headers: {
         "content-type": "application/json",
@@ -143,11 +145,9 @@ describe("b4 dev runtime server", () => {
       method: "POST",
     })
 
-    expect(response.status).toBe(500)
+    expect(response.status).toBe(200)
     expect(await response.json()).toMatchObject({
-      error: {
-        kind: "execution_error",
-      },
+      run: { status: "error", metadata: { b4: { reason: "execution_error" } } },
     })
   })
 
@@ -156,10 +156,12 @@ describe("b4 dev runtime server", () => {
       "b4.config.ts": "export default {};\n",
       "package.json": '{"type":"module"}\n',
       "src/app/support/[tenant]/index.ts": `
-        export const graph = async (_input: unknown, context?: { signal?: AbortSignal }) => {
+        import {writeFile} from "node:fs/promises"
+        export const graph = async (input: {started:string}, context?: { signal?: AbortSignal }) => {
+          await writeFile(input.started,"started")
           await new Promise((resolve, reject) => {
             const signal = context?.signal
-            if (!signal) {
+            if (!signal || signal.aborted) {
               reject(new Error("Missing shutdown signal"))
               return
             }
@@ -175,13 +177,17 @@ describe("b4 dev runtime server", () => {
       `,
     })
 
-    const server = await startRuntimeServer({ appRoot })
+    const started = join(appRoot, "started")
+    // Trigger the real hard-abort path without waiting for the default 30s grace period.
+    const options = { appRoot, drainDeadlineMs: 100 }
+    const server = await startRuntimeServer(options)
     servers.push(server)
 
-    const responsePromise = fetch(new URL("/threads/t1/runs/wait", server.url), {
+    const responsePromise = fetch(new URL("/runs/wait", server.url), {
       body: JSON.stringify({
-        input: {},
-        route: "/support/[tenant]#graph",
+        input: { started },
+        on_completion: "keep",
+        agent_id: "/support/[tenant]#graph",
       }),
       headers: {
         "content-type": "application/json",
@@ -189,18 +195,14 @@ describe("b4 dev runtime server", () => {
       method: "POST",
     })
 
-    await new Promise((resolve) => setTimeout(resolve, 25))
+    await waitForPath(started)
     const closePromise = server.close()
 
     const response = await responsePromise
     await closePromise
 
     expect(response.status).toBe(503)
-    expect(await response.json()).toMatchObject({
-      error: {
-        kind: "request_error",
-      },
-    })
+    expect(await response.json()).toMatchObject({ code: "storage_unavailable" })
   })
 })
 
@@ -284,7 +286,7 @@ describe("b4 dev lifecycle", () => {
 
     expect(dev.stdout).toContain(`http://127.0.0.1:${new URL(url).port}`)
     expect(response.status).toBe(200)
-    expect(await response.json()).toMatchObject({
+    expect(((await response.json()) as { values: Record<string, unknown> }).values).toMatchObject({
       greeting: "Hello, cwd!",
       tenant: "cwd",
     })
@@ -317,7 +319,9 @@ describe("b4 dev lifecycle", () => {
       routePath: "src/app/support/[tenant]/index.ts",
     })
 
-    expect(await initialResponse.json()).toMatchObject({ version: "v1" })
+    expect(
+      ((await initialResponse.json()) as { values: Record<string, unknown> }).values,
+    ).toMatchObject({ version: "v1" })
 
     await writeFile(routePath, `export const graph = async () => ({ version: "v2" });\n`, "utf8")
 
@@ -333,7 +337,9 @@ describe("b4 dev lifecycle", () => {
 
     expect(new URL(restartedUrl).port).toBe(String(port))
     expect(countOccurrences(dev.stdout, "Restarting B4.run dev server")).toBeGreaterThanOrEqual(1)
-    expect(await updatedResponse.json()).toMatchObject({ version: "v2" })
+    expect(
+      ((await updatedResponse.json()) as { values: Record<string, unknown> }).values,
+    ).toMatchObject({ version: "v2" })
   })
 
   test("serializes a watched edit that arrives during initial child startup", {
@@ -378,7 +384,9 @@ describe("b4 dev lifecycle", () => {
       })
 
       expect(response.status).toBe(200)
-      expect(await response.json()).toMatchObject({ version: "v2" })
+      expect(((await response.json()) as { values: Record<string, unknown> }).values).toMatchObject(
+        { version: "v2" },
+      )
       await delay(500)
       expect(dev.exited).toBe(false)
       expect(dev.stdout).toContain("Restarting B4.run dev server")
@@ -429,7 +437,9 @@ describe("b4 dev lifecycle", () => {
       routePath: "src/app/support/[tenant]/index.ts",
     })
 
-    expect(await response.json()).toMatchObject({ version: "v4" })
+    expect(((await response.json()) as { values: Record<string, unknown> }).values).toMatchObject({
+      version: "v4",
+    })
     expect(countOccurrences(dev.stdout, "Restarting B4.run dev server")).toBeLessThanOrEqual(2)
   })
 
@@ -486,11 +496,7 @@ describe("b4 dev lifecycle", () => {
 
     const response = await responsePromise
     expect(response.status).toBe(503)
-    expect(await response.json()).toMatchObject({
-      error: {
-        kind: "request_error",
-      },
-    })
+    expect(await response.json()).toMatchObject({ code: "storage_unavailable" })
   })
 
   test("stays alive in a broken-but-watching state after a bad watched edit and recovers after a fixing edit", {
@@ -532,7 +538,9 @@ describe("b4 dev lifecycle", () => {
     })
 
     expect(response.status).toBe(200)
-    expect(await response.json()).toMatchObject({ version: "healthy" })
+    expect(((await response.json()) as { values: Record<string, unknown> }).values).toMatchObject({
+      version: "healthy",
+    })
   })
 
   test("drains a fixing edit queued while a watched restart is failing", {
@@ -585,7 +593,9 @@ describe("b4 dev lifecycle", () => {
       })
 
       expect(response.status).toBe(200)
-      expect(await response.json()).toMatchObject({ version: "healthy" })
+      expect(((await response.json()) as { values: Record<string, unknown> }).values).toMatchObject(
+        { version: "healthy" },
+      )
     } finally {
       await rm(markerPath, { force: true })
     }
@@ -723,7 +733,9 @@ describe("b4 dev lifecycle", () => {
       routePath: "src/app/support/[tenant]/index.ts",
     })
 
-    expect(await replacementResponse.json()).toMatchObject({ version: "replaced" })
+    expect(
+      ((await replacementResponse.json()) as { values: Record<string, unknown> }).values,
+    ).toMatchObject({ version: "replaced" })
   })
 
   test("loads env from a --env-file path overriding the default ./.env", {
@@ -773,12 +785,11 @@ async function invokeRunsWait(
     readonly routePath: string
   },
 ) {
-  // Use a stable test thread ID derived from the assistant + routeId.
-  const threadId = `test-${options.assistantId.replace(/[^a-z0-9]/gi, "-")}`
-  return await fetch(new URL(`/threads/${encodeURIComponent(threadId)}/runs/wait`, baseUrl), {
+  return await fetch(new URL(`/runs/wait`, baseUrl), {
     body: JSON.stringify({
       input: options.input,
-      route: options.assistantId,
+      on_completion: "keep",
+      agent_id: options.assistantId,
     }),
     headers: {
       "content-type": "application/json",

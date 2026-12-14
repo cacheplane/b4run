@@ -3,8 +3,10 @@ import { EventType } from "@ag-ui/core"
 import { InMemoryAgentRunner } from "@copilotkit/runtime/v2"
 import { lastValueFrom, Observable, Subject, toArray } from "rxjs"
 import { afterEach, describe, expect, it, vi } from "vitest"
-import { createB4AgentRunner } from "../../src/copilotkit-runtime/index.js"
+import { createB4AgentRunner } from "../../src/copilotkit-runtime/index.ts"
 
+const id = "46e9bc34-76c9-8ea2-8fb1-7adac6cd9cda"
+const slash = "c14cddc0-33f6-8b9d-aa80-ea675cf280a0"
 const EVENTS: BaseEvent[] = [
   { type: EventType.RUN_STARTED, threadId: "t-1", runId: "u-1" } as BaseEvent,
   {
@@ -24,44 +26,43 @@ function jsonFetch(status: number, body: unknown) {
 afterEach(() => vi.restoreAllMocks())
 
 describe("createB4AgentRunner(...).connect", () => {
-  it("replays /threads/:id/events from the B4 server when no run is live here", async () => {
+  it("replays values.agui from GET /threads/:uuid from the B4 server when no run is live here", async () => {
     const fetch = jsonFetch(200, {
-      threadId: "t-1",
+      thread_id: id,
       status: "idle",
-      events: EVENTS,
-      warnings: [],
-      truncated: false,
+      values: { agui: { events: EVENTS, warnings: [], truncated: false } },
     })
     const runner = createB4AgentRunner(InMemoryAgentRunner, { url: "http://b4.test/", fetch })
     const events = await lastValueFrom(runner.connect({ threadId: "t-1" }).pipe(toArray()))
     expect(events).toEqual(EVENTS)
     expect(fetch).toHaveBeenCalledTimes(1)
-    expect(String(fetch.mock.calls[0]?.[0])).toBe("http://b4.test/threads/t-1/events")
+    expect(String(fetch.mock.calls[0]?.[0])).toBe(
+      "http://b4.test/threads/46e9bc34-76c9-8ea2-8fb1-7adac6cd9cda",
+    )
   })
 
-  it("encodes the thread id in the path", async () => {
+  it("keeps native slash-delimited thread IDs out of the path", async () => {
     const fetch = jsonFetch(200, {
-      threadId: "a/b",
+      thread_id: slash,
       status: "idle",
-      events: [],
-      warnings: [],
-      truncated: false,
+      values: { agui: { events: [], warnings: [], truncated: false } },
     })
     await lastValueFrom(
       createB4AgentRunner(InMemoryAgentRunner, { url: "http://b4.test", fetch })
         .connect({ threadId: "a/b" })
         .pipe(toArray()),
     )
-    expect(String(fetch.mock.calls[0]?.[0])).toBe("http://b4.test/threads/a%2Fb/events")
+    expect(new Headers(fetch.mock.calls[0]?.[1]?.headers).get("b4-native-thread-id")).toBe("a%2Fb")
+    expect(String(fetch.mock.calls[0]?.[0])).toBe(
+      "http://b4.test/threads/c14cddc0-33f6-8b9d-aa80-ea675cf280a0",
+    )
   })
 
   it("never forwards the connect request's headers (auth comes from the host's fetch)", async () => {
     const fetch = jsonFetch(200, {
-      threadId: "t-1",
+      thread_id: id,
       status: "idle",
-      events: [],
-      warnings: [],
-      truncated: false,
+      values: { agui: { events: [], warnings: [], truncated: false } },
     })
     await lastValueFrom(
       createB4AgentRunner(InMemoryAgentRunner, { url: "http://b4.test", fetch })
@@ -69,6 +70,7 @@ describe("createB4AgentRunner(...).connect", () => {
           threadId: "t-1",
           headers: {
             authorization: "Bearer browser",
+            "b4-native-thread-id": "attack",
             "x-b4-visitor": "someone-else",
             Accept: "text/event-stream",
           },
@@ -77,11 +79,12 @@ describe("createB4AgentRunner(...).connect", () => {
     )
     const headers = new Headers(fetch.mock.calls[0]?.[1]?.headers)
     expect(headers.get("authorization")).toBeNull()
+    expect(headers.get("b4-native-thread-id")).toBe("t-1")
     expect(headers.get("x-b4-visitor")).toBeNull()
     expect(headers.get("accept")).toBe("application/json")
   })
 
-  it.each([404, 409])("completes empty on %i (nothing to restore)", async (status) => {
+  it.each([404])("completes empty on %i (nothing to restore)", async (status) => {
     const runner = createB4AgentRunner(InMemoryAgentRunner, {
       url: "http://b4.test",
       fetch: jsonFetch(status, { error: {} }),
@@ -89,14 +92,64 @@ describe("createB4AgentRunner(...).connect", () => {
     expect(await lastValueFrom(runner.connect({ threadId: "t-1" }).pipe(toArray()))).toEqual([])
   })
 
-  it("errors with the status on any other failure", async () => {
+  it("prevents denied viewers from joining an in-memory live producer", async () => {
     const runner = createB4AgentRunner(InMemoryAgentRunner, {
       url: "http://b4.test",
-      fetch: jsonFetch(503, { error: {} }),
+      fetch: jsonFetch(404, { code: "not_found" }),
+    })
+    vi.spyOn(runner, "isRunning").mockResolvedValue(true)
+    const connect = vi.spyOn(InMemoryAgentRunner.prototype, "connect")
+    expect(await lastValueFrom(runner.connect({ threadId: "t-1" }).pipe(toArray()))).toEqual([])
+    expect(connect).not.toHaveBeenCalled()
+  })
+  it.each([
+    [id, id],
+    ["🧭/東京", "45a520a6-3679-851d-b0be-805834766963"],
+  ])("binds %s to the canonical Thread resource", async (threadId, uuid) => {
+    const fetch = jsonFetch(200, {
+      thread_id: uuid,
+      values: { agui: { events: [], warnings: [], truncated: false } },
+    })
+    const runner = createB4AgentRunner(InMemoryAgentRunner, { url: "http://b4.test", fetch })
+    await lastValueFrom(runner.connect({ threadId }).pipe(toArray()))
+    expect(fetch).toHaveBeenCalledWith(
+      `http://b4.test/threads/${uuid}`,
+      expect.objectContaining({ redirect: "error", cache: "no-store" }),
+    )
+    expect(new Headers(fetch.mock.calls[0]?.[1]?.headers).get("B4-Native-Thread-Id")).toBe(
+      encodeURIComponent(threadId),
+    )
+  })
+  it("rejects oversized encoded ids before making a request", async () => {
+    const fetch = jsonFetch(404, {})
+    const runner = createB4AgentRunner(InMemoryAgentRunner, { url: "http://b4.test", fetch })
+    await expect(
+      lastValueFrom(runner.connect({ threadId: "🧭".repeat(400) }).pipe(toArray())),
+    ).rejects.toThrow()
+    expect(fetch).not.toHaveBeenCalled()
+  })
+  it.each([
+    { events: EVENTS },
+    { thread_id: slash, values: { agui: { events: EVENTS, warnings: [], truncated: false } } },
+    { thread_id: id, values: { agui: { events: [{}], warnings: [], truncated: false } } },
+  ])("rejects stale, malformed or cross-thread snapshots", async (body) => {
+    const runner = createB4AgentRunner(InMemoryAgentRunner, {
+      url: "http://b4.test",
+      fetch: jsonFetch(200, body),
     })
     await expect(
       lastValueFrom(runner.connect({ threadId: "t-1" }).pipe(toArray())),
-    ).rejects.toThrow(/503/)
+    ).rejects.toThrow(/snapshot/)
+  })
+
+  it.each([409, 503])("errors with the status on read failure %i", async (status) => {
+    const runner = createB4AgentRunner(InMemoryAgentRunner, {
+      url: "http://b4.test",
+      fetch: jsonFetch(status, { error: {} }),
+    })
+    await expect(
+      lastValueFrom(runner.connect({ threadId: "t-1" }).pipe(toArray())),
+    ).rejects.toThrow(String(status))
   })
 
   describe("while a run for the thread is live in this process", () => {
@@ -174,11 +227,9 @@ describe("createB4AgentRunner(...).connect", () => {
 
     it("emits B4 history without its open head, then this process's current run, then later live events", async () => {
       const fetch = jsonFetch(200, {
-        threadId: "t-1",
+        thread_id: id,
         status: "busy",
-        events: [...closed, ...openHead],
-        warnings: [],
-        truncated: false,
+        values: { agui: { events: [...closed, ...openHead], warnings: [], truncated: false } },
       })
       const runner = createB4AgentRunner(InMemoryAgentRunner, { url: "http://b4.test", fetch })
       vi.spyOn(runner, "isRunning").mockResolvedValue(true)
@@ -218,11 +269,9 @@ describe("createB4AgentRunner(...).connect", () => {
     it("rejoins a resumed run from the parked run it answers, so the turn keeps its start", async () => {
       // While the resume is in flight, B4 replays park + resume as one open turn.
       const fetch = jsonFetch(200, {
-        threadId: "t-1",
+        thread_id: id,
         status: "busy",
-        events: [...closed, ...openHead],
-        warnings: [],
-        truncated: false,
+        values: { agui: { events: [...closed, ...openHead], warnings: [], truncated: false } },
       })
       const runner = createB4AgentRunner(InMemoryAgentRunner, { url: "http://b4.test", fetch })
       vi.spyOn(runner, "isRunning").mockResolvedValue(true)
@@ -302,11 +351,9 @@ describe("createB4AgentRunner(...).connect", () => {
 
     it("rejoins a resumed run from its own start when the parked run ran elsewhere", async () => {
       const fetch = jsonFetch(200, {
-        threadId: "t-1",
+        thread_id: id,
         status: "busy",
-        events: closed,
-        warnings: [],
-        truncated: false,
+        values: { agui: { events: closed, warnings: [], truncated: false } },
       })
       const runner = createB4AgentRunner(InMemoryAgentRunner, { url: "http://b4.test", fetch })
       vi.spyOn(runner, "isRunning").mockResolvedValue(true)
@@ -325,11 +372,9 @@ describe("createB4AgentRunner(...).connect", () => {
 
     it("emits only the new run when the in-memory batch holds just finished runs", async () => {
       const fetch = jsonFetch(200, {
-        threadId: "t-1",
+        thread_id: id,
         status: "busy",
-        events: closed,
-        warnings: [],
-        truncated: false,
+        values: { agui: { events: closed, warnings: [], truncated: false } },
       })
       const runner = createB4AgentRunner(InMemoryAgentRunner, { url: "http://b4.test", fetch })
       vi.spyOn(runner, "isRunning").mockResolvedValue(true)
@@ -366,7 +411,10 @@ describe("createB4AgentRunner(...).connect", () => {
         { threadId: "t-1", status: "idle", events: [...closed, ...turn("r-3", "three")] },
       ]
       const fetch = vi.fn(async (_input: RequestInfo | URL, _init?: RequestInit) =>
-        Response.json({ ...bodies.shift(), warnings: [], truncated: false }),
+        Response.json({
+          thread_id: id,
+          values: { agui: { ...bodies.shift(), warnings: [], truncated: false } },
+        }),
       )
       const runner = createB4AgentRunner(InMemoryAgentRunner, { url: "http://b4.test", fetch })
       vi.spyOn(runner, "isRunning").mockResolvedValueOnce(true).mockResolvedValueOnce(false)
@@ -395,11 +443,9 @@ describe("createB4AgentRunner(...).connect", () => {
 
     it("unsubscribes the live inner stream when the subscriber unsubscribes", async () => {
       const fetch = jsonFetch(200, {
-        threadId: "t-1",
+        thread_id: id,
         status: "busy",
-        events: closed,
-        warnings: [],
-        truncated: false,
+        values: { agui: { events: closed, warnings: [], truncated: false } },
       })
       const runner = createB4AgentRunner(InMemoryAgentRunner, { url: "http://b4.test", fetch })
       vi.spyOn(runner, "isRunning").mockResolvedValue(true)
@@ -414,11 +460,9 @@ describe("createB4AgentRunner(...).connect", () => {
   it("reports replay warnings once through onWarnings", async () => {
     const onWarnings = vi.fn()
     const fetch = jsonFetch(200, {
-      threadId: "t-1",
+      thread_id: id,
       status: "idle",
-      events: [],
-      warnings: ["w"],
-      truncated: false,
+      values: { agui: { events: [], warnings: ["w"], truncated: false } },
     })
     await lastValueFrom(
       createB4AgentRunner(InMemoryAgentRunner, { url: "http://b4.test", fetch, onWarnings })
@@ -474,7 +518,10 @@ describe("createB4AgentRunner", () => {
     }
     const runner = createB4AgentRunner(FakeRunner, {
       url: "http://b4.test",
-      fetch: jsonFetch(200, { events: [], warnings: [] }),
+      fetch: jsonFetch(200, {
+        thread_id: id,
+        values: { agui: { events: [], warnings: [], truncated: false } },
+      }),
     })
     expect(runner).toBeInstanceOf(FakeRunner)
     expect(runner.marker).toBe("fake")

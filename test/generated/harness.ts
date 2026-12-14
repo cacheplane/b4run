@@ -63,7 +63,8 @@ export interface GeneratedRuntimeScenarioResult {
   readonly runServerJson: unknown
   readonly serverRequest: {
     readonly input: unknown
-    readonly route: string
+    readonly agent_id: string
+    readonly metadata: { readonly b4: { readonly v: 1; readonly submissionId: string } }
   }
   readonly serverRequestUrl: string | null
   readonly testStdout: string
@@ -343,7 +344,10 @@ async function captureServerRequest(options: {
   readonly serverRequestUrl: string | null
 }> {
   const server = await startFakeAgentServer(async () => ({
-    body: options.fixture.output,
+    body: {
+      run: { run_id: crypto.randomUUID(), status: "success" },
+      values: options.fixture.output,
+    },
     statusCode: 200,
   }))
 
@@ -362,8 +366,18 @@ async function captureServerRequest(options: {
       throw new Error("Expected fake server to capture a b4 run --url request")
     }
 
+    const body = request.jsonBody as GeneratedRuntimeScenarioResult["serverRequest"]
+    expect(body.metadata.b4.submissionId).toMatch(
+      /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/,
+    )
     return {
-      serverRequest: request.jsonBody as GeneratedRuntimeScenarioResult["serverRequest"],
+      serverRequest: {
+        ...body,
+        metadata: {
+          ...body.metadata,
+          b4: { ...body.metadata.b4, submissionId: "<submission-id>" },
+        },
+      },
       serverRequestUrl: request.url,
     }
   } finally {

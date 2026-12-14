@@ -8,13 +8,15 @@ const routeCases = [
   {
     label: "chat",
     modulePath: "../../examples/chat/web/app/api/copilotkit/[...path]/route.ts",
-    expectedPath: "/agui/%2Fchat%23agent",
+    agentPath: "/agents/%2Fchat%23agent",
+    runPath: "/agui/%2Fchat%23agent",
     importRoute: () => import("../../examples/chat/web/app/api/copilotkit/[...path]/route.ts"),
   },
   {
     label: "navlog",
     modulePath: "../../examples/navlog/web/app/api/copilotkit/[...path]/route.ts",
-    expectedPath: "/agui/%2Fnavlog%23agent",
+    agentPath: "/agents/%2Fnavlog%23agent",
+    runPath: "/agui/%2Fnavlog%23agent",
     importRoute: () => import("../../examples/navlog/web/app/api/copilotkit/[...path]/route.ts"),
   },
 ] as const
@@ -37,7 +39,7 @@ interface RecordedRequest {
 const b4ServerUrlEnvKey = "B4_SERVER_URL"
 const originalB4ServerUrl = process.env[b4ServerUrlEnvKey]
 const recordedRequests: RecordedRequest[] = []
-/** What the fixture B4.run serves for `GET /agui/:routeId`; reset per test. */
+/** Native capability document inside the standard Agent resource. */
 const capabilitiesDocument = { tools: { clientProvided: false, supported: true } }
 let capabilitiesStatus = 200
 const routeModules: Partial<Record<RouteLabel, RouteModule>> = {}
@@ -54,10 +56,6 @@ async function readRequestBody(request: IncomingMessage): Promise<unknown> {
   }
   const rawBody = Buffer.concat(chunks).toString("utf8")
   return rawBody.length > 0 ? JSON.parse(rawBody) : null
-}
-
-function fixtureForPath(path: string): (typeof routeCases)[number] | undefined {
-  return routeCases.find((routeCase) => routeCase.expectedPath === path)
 }
 
 function createFixtureServer(): Server {
@@ -81,17 +79,32 @@ function createFixtureServer(): Server {
       }
       recordedRequests.push(recordedRequest)
 
-      const fixture = fixtureForPath(recordedRequest.url)
+      const fixture = routeCases.find(({ agentPath, runPath }) =>
+        recordedRequest.method === "GET"
+          ? recordedRequest.url === agentPath
+          : recordedRequest.url === runPath,
+      )
       if (fixture === undefined) {
         response.writeHead(404, { "content-type": "application/json" })
-        response.end(JSON.stringify({ error: "unexpected AG-UI path" }))
+        response.end(JSON.stringify({ error: "unexpected B4.run path" }))
         return
       }
       if (recordedRequest.method === "GET") {
         response.writeHead(capabilitiesStatus, { "content-type": "application/json" })
         response.end(
           JSON.stringify(
-            capabilitiesStatus === 200 ? capabilitiesDocument : { error: "Not found" },
+            capabilitiesStatus === 200
+              ? {
+                  agent_id: `/${fixture.label}#agent`,
+                  capabilities: {
+                    "run.b4.agui": {
+                      v: 1,
+                      path: fixture.runPath,
+                      capabilities: capabilitiesDocument,
+                    },
+                  },
+                }
+              : { error: "Not found" },
           ),
         )
         return
@@ -281,7 +294,7 @@ beforeEach(() => {
 
 describe.each(routeCases)(
   "$label CopilotKit V2 runtime ($modulePath)",
-  ({ label, expectedPath }) => {
+  ({ label, agentPath, runPath }) => {
     function getInfo(): Promise<Response> {
       return routeModule(label).GET(
         new Request("http://b4.test/api/copilotkit/info", {
@@ -299,12 +312,12 @@ describe.each(routeCases)(
         mode: "sse",
         agents: { default: { name: "default", capabilities: capabilitiesDocument } },
       })
-      // One read, on the same encoded route URL the runs go to.
+      // Discovery uses the Agent resource. Only runs use the AG-UI endpoint.
       expect(recordedRequests).toEqual([
         expect.objectContaining({
           accept: "application/json",
           method: "GET",
-          url: expectedPath,
+          url: agentPath,
         }),
       ])
     })
@@ -319,7 +332,9 @@ describe.each(routeCases)(
         const body = (await info.json()) as { agents: { default: Record<string, unknown> } }
         expect(body.agents.default).toMatchObject({ name: "default" })
         expect(body.agents.default).not.toHaveProperty("capabilities")
-        expect(recordedRequests).toHaveLength(1)
+        expect(recordedRequests).toEqual([
+          expect.objectContaining({ method: "GET", url: agentPath }),
+        ])
       } finally {
         consoleWarn.mockRestore()
       }
@@ -376,7 +391,7 @@ describe.each(routeCases)(
 
       expect(recordedRequests).toHaveLength(1)
       expect(recordedRequests[0]).toMatchObject({
-        url: expectedPath,
+        url: runPath,
         method: "POST",
         accept: expect.stringContaining("text/event-stream"),
         contentType: expect.stringContaining("application/json"),

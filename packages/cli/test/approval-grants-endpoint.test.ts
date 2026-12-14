@@ -10,10 +10,10 @@ import {
 } from "@b4run/sdk"
 import { afterEach, describe, expect, test } from "vitest"
 
-import { startRuntimeServer } from "../src/lib/dev/runtime-server.js"
+import { startRuntimeServer } from "../src/lib/dev/runtime-server.ts"
 
 /**
- * End-to-end coverage of the grant half of `POST /threads/:id/resume`:
+ * End-to-end coverage of the grant half of native AG-UI resume:
  * verification, single-use consumption, and every refusal.
  *
  * The fixture app's `b4.config.ts` publishes its grant store on `globalThis`
@@ -72,7 +72,7 @@ async function seedGrant(threadId: string, interruptId: string, grant: string): 
   })
 }
 
-describe("approval grants on POST /threads/:id/resume", () => {
+describe("approval grants on native AG-UI resume", () => {
   test("records the resuming request's principal on the consumed grant, for audit", async () => {
     const auth = defineAuth({
       authenticate: ({ headers }) => (headers["x-user"] ? { id: headers["x-user"] } : undefined),
@@ -309,23 +309,20 @@ describe("approval grants on POST /threads/:id/resume", () => {
     expect(first.status).toBe(200)
   })
 
-  test("GET /threads/:id/pending_interrupts lifts the grant to a top-level field", async () => {
+  test("a consumed grant from another thread cannot be applied to a different park", async () => {
     const { url } = await startFixture("required")
-    const threadId = "thread-grant-disclosure"
-    await seedRoute(url, threadId)
-
-    const response = await fetch(new URL(`/threads/${threadId}/pending_interrupts`, url))
-    expect(response.status).toBe(200)
-    const body = (await response.json()) as {
-      interrupts: { interruptId: string; grant?: string; value?: unknown }[]
+    await seedRoute(url, "a")
+    await seedRoute(url, "b")
+    await seedGrant("a", "perm-1", GRANT)
+    await seedGrant("b", "perm-1", OTHER_GRANT)
+    const body = {
+      resume: [{ interruptId: "perm-1", status: "resolved", payload: "once", grant: GRANT }],
     }
-    expect(body.interrupts[0]?.grant).toBe(GRANT)
-    // Re-readable by design: a client that reloads must be able to get it
-    // again. Single-use is a property of CONSUMPTION, not of disclosure.
-    const again = await fetch(new URL(`/threads/${threadId}/pending_interrupts`, url))
-    expect(
-      ((await again.json()) as { interrupts: { grant?: string }[] }).interrupts[0]?.grant,
-    ).toBe(GRANT)
+    expect((await postResume(url, "a", body)).status).toBe(200)
+    const refused = await postResume(url, "b", body)
+    expect(refused.status).toBe(403)
+    expect((await detailsOf(refused)).code).toBe("grant_invalid")
+    expect((await storeForTests().get("b", "perm-1"))?.consumedAt).toBeNull()
   })
 })
 
@@ -349,7 +346,7 @@ async function startFixture(
           grantStore: globalThis[${JSON.stringify(STORE_KEY)}],
         },
         checkpointer: {
-          getTuple: async () => ({ pendingWrites: ${JSON.stringify(pendingOne)} }),
+          getTuple: async () => ({ pendingWrites: globalThis.__seedingGrants ? [] : ${JSON.stringify(pendingOne)} }),
         },
       };
     `,
@@ -367,25 +364,44 @@ async function startFixture(
 }
 
 async function seedRoute(serverUrl: string, threadId: string): Promise<void> {
-  const response = await fetch(new URL(`/threads/${threadId}/runs/wait`, serverUrl), {
-    body: JSON.stringify({ input: {}, route: "/noop#graph" }),
-    headers: { "content-type": "application/json" },
-    method: "POST",
-  })
-  expect(response.status).toBe(200)
+  const flags = globalThis as { __seedingGrants?: boolean }
+  flags.__seedingGrants = true
+  try {
+    expect((await postResume(serverUrl, threadId, {})).status).toBe(200)
+  } finally {
+    delete flags.__seedingGrants
+  }
 }
 
 async function postResume(
   serverUrl: string,
   threadId: string,
-  body: unknown,
+  body: {
+    route?: string
+    resume?: readonly { interruptId: string; status: string; payload?: string; grant?: string }[]
+  },
   headers: Record<string, string> = {},
-): Promise<Response> {
-  return fetch(new URL(`/threads/${threadId}/resume`, serverUrl), {
-    body: JSON.stringify(body),
-    headers: { "content-type": "application/json", ...headers },
+) {
+  const resume = body.resume?.map(({ grant, ...entry }) => ({
+    ...entry,
+    ...(grant ? { metadata: { grant } } : {}),
+  }))
+  const response = await fetch(new URL(`/agui/${encodeURIComponent("/noop#graph")}`, serverUrl), {
+    body: JSON.stringify({
+      threadId,
+      runId: crypto.randomUUID(),
+      messages: [],
+      tools: [],
+      context: [],
+      state: {},
+      forwardedProps: {},
+      resume,
+    }),
+    headers: { accept: "text/event-stream", "content-type": "application/json", ...headers },
     method: "POST",
   })
+  if (response.ok) expect(await response.text()).toContain("RUN_FINISHED")
+  return response
 }
 
 async function createFixtureApp(files: Record<string, string>): Promise<string> {

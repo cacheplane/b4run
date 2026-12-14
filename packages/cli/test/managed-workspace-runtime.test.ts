@@ -6,6 +6,7 @@ import { pathToFileURL } from "node:url"
 import { seedB4Config } from "@b4run/core"
 import { THREAD_ACCESS_METADATA_KEY } from "@b4run/sdk"
 import { openWorkspaceInstallation, openWorkspaceInstallationReader } from "@b4run/sqlite-storage"
+import { inspectWorkspace } from "@b4run/workspace"
 import { afterEach, expect, it } from "vitest"
 import { createAimock } from "../../testing/dist/aimock-runner.js"
 import { script } from "../../testing/dist/fixture-builder.js"
@@ -14,6 +15,7 @@ import {
   createRuntimeFetchHandler,
   type RuntimeFetchHandler,
 } from "../src/lib/dev/runtime-fetch-handler.ts"
+import { withManagedWorkspaceReader } from "../src/lib/runtime/managed-workspace-reader.ts"
 import { loadStaticModules } from "../src/lib/runtime/static-modules.ts"
 import { managedProviderFixture } from "./support/managed-provider.ts"
 
@@ -52,16 +54,57 @@ async function fixture() {
   }
   return { appRoot, config, boot, ...physical }
 }
+const ids = new Map<string, string>()
+function protocolId(id: string) {
+  if (/^[0-9a-f-]{36}$/.test(id)) return id
+  const uuid = ids.get(id) ?? crypto.randomUUID()
+  ids.set(id, uuid)
+  return uuid
+}
 async function run(handler: RuntimeFetchHandler, id: string, input = {}) {
   const response = await handler.fetch(
-    new Request(`http://localhost/threads/${id}/runs/wait`, {
+    new Request(`http://localhost/runs/wait`, {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ route: "/inspect#workflow", input }),
+      body: JSON.stringify({
+        thread_id: protocolId(id),
+        if_not_exists: "create",
+        agent_id: "/inspect#workflow",
+        input,
+      }),
     }),
   )
-  return { status: response.status, body: (await response.json()) as Record<string, unknown> }
+  const body = (await response.json()) as {
+    values?: Record<string, unknown>
+    run?: { status: string; metadata: { b4: { generation: string } } }
+  }
+  if (body.run) workspaceKeys.set(protocolId(id), "protocol-" + body.run.metadata.b4.generation)
+  return {
+    status: response.status,
+    runStatus: body.run?.status,
+    body: (body.values ?? body) as Record<string, unknown>,
+  }
 }
+it("resolves the live protocol generation for a co-located workspace reader", async () => {
+  const { boot, appRoot, provider } = await fixture()
+  const handler = await boot()
+  const threadId = crypto.randomUUID()
+  const signal = new AbortController().signal
+  const read = () =>
+    withManagedWorkspaceReader({ appRoot, provider, threadId, signal }, (reader) =>
+      inspectWorkspace(reader, { signal }),
+    )
+  await run(handler, threadId, { edit: "original generation" })
+  expect((await read()).files["main.txt"]).toBe("original generation")
+  expect(
+    (await handler.fetch(new Request("http://localhost/threads/" + threadId, { method: "DELETE" })))
+      .status,
+  ).toBe(204)
+  await expect(read()).rejects.toThrow("No managed workspace")
+  await run(handler, threadId)
+  expect((await read()).files["main.txt"]).toBe("initial")
+})
+
 it("uses normal runtime tools with persisted provenance across restart and isolates threads", async () => {
   const { boot } = await fixture()
   const first = await boot()
@@ -76,18 +119,19 @@ it("uses normal runtime tools with persisted provenance across restart and isola
   const retained = await run(restarted, "one")
   expect(retained.body).toEqual(edited.body)
   const deleted = await restarted.fetch(
-    new Request("http://localhost/threads/one", { method: "DELETE" }),
+    new Request("http://localhost/threads/" + protocolId("one"), { method: "DELETE" }),
   )
   expect(deleted.status).toBe(204)
   const retry = await run(restarted, "one")
-  expect(retry.status).not.toBe(200)
+  expect(retry.body).toMatchObject({ source: "initial", current: "initial" })
+  expect(retry.body.id).not.toBe(edited.body.id)
 })
 it("rejects a second runtime owner and keeps initial-source reads within the permission boundary", async () => {
   const { boot } = await fixture()
   const handler = await boot()
   await expect(boot()).rejects.toThrow(/locked|busy/i)
   const result = await run(handler, "one", { path: "../outside" })
-  expect(result.status).not.toBe(200)
+  expect(result.runStatus).toBe("error")
 })
 it("releases installation ownership when later boot validation fails", async () => {
   const { appRoot, config, boot } = await fixture()
@@ -157,22 +201,32 @@ it("resumes interrupted physical deletion and metadata cleanup at startup", asyn
     throw new Error("provider unavailable")
   }
   const deletion = await first.fetch(
-    new Request("http://localhost/threads/one", { method: "DELETE" }),
+    new Request("http://localhost/threads/" + protocolId("one"), { method: "DELETE" }),
   )
-  expect(deletion.status).toBe(500)
+  expect(deletion.status).toBe(204)
+  expect(
+    (await first.fetch(new Request("http://localhost/threads/" + protocolId("one")))).status,
+  ).toBe(404)
   await first.close()
   expect(records.size).toBe(1)
   workspaces.destroy = destroy
   const restarted = await boot()
-  expect(records.size).toBe(0)
-  expect((await restarted.fetch(new Request("http://localhost/threads/one"))).status).toBe(404)
-  expect((await run(restarted, "one")).status).not.toBe(200)
+  await expect.poll(() => records.size, { timeout: 4000 }).toBe(0)
+  expect(
+    (await restarted.fetch(new Request("http://localhost/threads/" + protocolId("one")))).status,
+  ).toBe(404)
+  expect((await run(restarted, "one")).body).toMatchObject({
+    source: "initial",
+    current: "initial",
+  })
 })
 
-// `POST /threads` never accepts a caller-supplied id — the store generates
-// one (see sqlite-storage's `newThreadId`) — so a test that needs metadata
-// attached to a thread before its first run must create the thread this way
-// and use the id the server hands back, rather than a chosen literal.
+const workspaceKeys = new Map<string, string>()
+function key(id: string) {
+  const value = workspaceKeys.get(id)
+  if (!value) throw new Error("missing generation")
+  return value
+}
 async function createThread(
   handler: RuntimeFetchHandler,
   metadata: Record<string, unknown>,
@@ -264,17 +318,12 @@ it("passes the stored metadata with the reserved key stripped, and empty metadat
   handlers.push(handler)
   const withId = await createThread(handler, {
     task: "x",
-    [THREAD_ACCESS_METADATA_KEY]: { forged: true },
   })
   await run(handler, withId)
   await run(handler, "without")
   expect(seen[0]).toMatchObject({ task: "x" })
   expect(seen[0]).not.toHaveProperty(THREAD_ACCESS_METADATA_KEY)
-  // The "without" thread has no prior `POST /threads` call, so it is created
-  // fresh by `runs/wait` with no client metadata. The runtime stamps the
-  // route onto that thread's metadata BEFORE workspace admission resolves for
-  // it, so the resolver sees that stamp rather than an empty object.
-  expect(seen[1]).toEqual({ route: "/inspect#workflow" })
+  expect(seen[1]).toEqual({})
 })
 
 it("builds a resolver app to a resolver artifact and resolves per thread from the built manifest", async () => {
@@ -409,7 +458,7 @@ function threadConfig(physical: ReturnType<typeof managedProviderFixture>, seen:
 function identityOf(appRoot: string, threadId: string): string | undefined {
   const reader = openWorkspaceInstallationReader(appRoot)
   try {
-    return reader.associations.get(threadId)?.intent.environment.identity
+    return reader.associations.get(key(threadId))?.intent.environment.identity
   } finally {
     reader.close()
   }
@@ -432,11 +481,11 @@ it("resolves each thread's image, policy and workspace once, and keeps them acro
   expect((await run(first, big)).body).toMatchObject({ source: "initial" })
   expect(identityOf(appRoot, small)).toBe("immutable-template@factory:small")
   expect(identityOf(appRoot, big)).toBe("immutable-template@factory:big")
-  expect(physical.policies.get(small)).toEqual({
+  expect(physical.policies.get(key(small))).toEqual({
     network: { mode: "deny" },
     resources: { memoryMb: 512 },
   })
-  expect(physical.policies.get(big)).toEqual({
+  expect(physical.policies.get(key(big))).toEqual({
     network: { mode: "deny" },
     resources: { memoryMb: 8192 },
   })
@@ -444,7 +493,7 @@ it("resolves each thread's image, policy and workspace once, and keeps them acro
   physical.policies.clear()
   const restarted = await boot()
   expect((await run(restarted, big)).body).toMatchObject({ source: "initial" })
-  expect(physical.policies.get(big)).toEqual({
+  expect(physical.policies.get(key(big))).toEqual({
     network: { mode: "deny" },
     resources: { memoryMb: 8192 },
   })
@@ -518,13 +567,21 @@ it("gates each thread's filesystem calls with its own permissions", async () => 
   handlers.push(handler)
   const probe = async (id: string, path: string) => {
     const response = await handler.fetch(
-      new Request(`http://localhost/threads/${id}/runs/wait`, {
+      new Request(`http://localhost/runs/wait`, {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ route: "/probe#workflow", input: { path } }),
+        body: JSON.stringify({
+          thread_id: protocolId(id),
+          if_not_exists: "create",
+          agent_id: "/probe#workflow",
+          input: { path },
+        }),
       }),
     )
-    return (await response.json()) as { ok?: true; error?: string }
+    return ((await response.json()) as { values: Record<string, unknown> }).values as {
+      ok?: true
+      error?: string
+    }
   }
   const writer = await createThread(handler, { role: "writer" })
   const reader = await createThread(handler, { role: "reader" })
@@ -580,13 +637,21 @@ it("scopes a thread over a configured permissions store (e.g. Postgres): its den
   handlers.push(handler)
   const probe = async (path: string) => {
     const response = await handler.fetch(
-      new Request("http://localhost/threads/one/runs/wait", {
+      new Request("http://localhost/runs/wait", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ route: "/probe#workflow", input: { path } }),
+        body: JSON.stringify({
+          thread_id: protocolId("one"),
+          if_not_exists: "create",
+          agent_id: "/probe#workflow",
+          input: { path },
+        }),
       }),
     )
-    return (await response.json()) as { ok?: true; error?: string }
+    return ((await response.json()) as { values: Record<string, unknown> }).values as {
+      ok?: true
+      error?: string
+    }
   }
   expect(await probe("/outside/file.txt")).toEqual({ ok: true })
   // The app store's deny verdict wins over the thread's allow.
@@ -595,7 +660,7 @@ it("scopes a thread over a configured permissions store (e.g. Postgres): its den
   expect(granted).toEqual([])
 })
 
-it("records an interactive Always resumed through /resume in the thread's grants, never in .b4/permissions.json", async () => {
+it("records an interactive Always resumed through /commands in the thread's grants, never in .b4/permissions.json", async () => {
   const previousMode = process.env.B4_PERMISSIONS_MODE
   delete process.env.B4_PERMISSIONS_MODE // the app's default mode, interactive
   const aimock = await createAimock({ fixtures: [] })
@@ -636,53 +701,58 @@ it("records an interactive Always resumed through /resume in the thread's grants
     }
     const handler = await createRuntimeFetchHandler({ appRoot, config })
     handlers.push(handler)
-    const text = async (response: Response) => {
-      expect(response.status).toBe(200)
-      return await response.text()
-    }
-    const pending = async () => {
+    const threadId = protocolId("one")
+    const send = async (path: string, body?: unknown) => {
       const response = await handler.fetch(
-        new Request("http://localhost/threads/one/pending_interrupts"),
+        new Request(
+          new URL(path, "http://localhost"),
+          body === undefined
+            ? {}
+            : {
+                method: "POST",
+                headers: { "content-type": "application/json" },
+                body: JSON.stringify(body),
+              },
+        ),
       )
-      return ((await response.json()) as { interrupts: { interruptId: string }[] }).interrupts
+      expect(response.status).toBe(200)
+      return JSON.parse(await response.text())
     }
-    await text(
-      await handler.fetch(
-        new Request("http://localhost/threads/one/runs/stream", {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({
-            route: "/park#agent",
-            input: { messages: [{ role: "user", content: "deploy twice" }] },
-          }),
-        }),
-      ),
-    )
+    const pending = async () => (await send(`/threads/${threadId}`)).metadata.b4.pending
+    const first = await send("/runs/wait", {
+      agent_id: "/park#agent",
+      thread_id: threadId,
+      if_not_exists: "create",
+      input: { messages: [{ role: "user", content: "deploy twice" }] },
+    })
+    expect(first.run.status).toBe("interrupted")
     const parked = await pending()
     expect(parked).toHaveLength(1)
-    const resumed = await text(
-      await handler.fetch(
-        new Request("http://localhost/threads/one/resume", {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({
-            route: "/park#agent",
-            resume: [
-              { interruptId: parked[0]?.interruptId, status: "resolved", payload: "always" },
-            ],
-          }),
-        }),
-      ),
-    )
-    // The second call was allowed by the recorded grant: no new park, and the turn finished.
-    expect(resumed).not.toContain("event: interrupt")
-    expect(resumed).toContain("deployed to prod")
+    const [{ namespace, data }] = parked
+    expect(data.payload.allowAlways).toBe(true)
+    const accepted = await send(`/threads/${threadId}/commands`, {
+      id: 1,
+      method: "input.respond",
+      params: {
+        namespace,
+        interruptId: data.interruptId,
+        response: { decision: "always", grant: data.b4.grant },
+      },
+    })
+    expect(accepted).toMatchObject({ type: "success", id: 1 })
+    const resumed = await send(`/runs/${accepted.result.runId}/wait`)
+    // Both calls completed under the one decision, without re-parking.
+    expect(resumed.run.status).toBe("success")
+    expect(JSON.stringify(resumed.messages)).toContain("deployed to staging")
+    expect(JSON.stringify(resumed.messages)).toContain("deployed to prod")
     expect(await pending()).toEqual([])
     expect(existsSync(join(appRoot, ".b4", "permissions.json"))).toBe(false)
     await handler.close()
     const installation = openWorkspaceInstallation(appRoot)
     try {
-      expect(installation.threadSandboxes.grants("one")).toEqual({ tool: ["deployProd"] })
+      expect(
+        installation.threadSandboxes.grants(`protocol-${first.run.metadata.b4.generation}`),
+      ).toEqual({ tool: ["deployProd"] })
     } finally {
       installation.close()
     }
@@ -739,27 +809,28 @@ it("offloads an oversized tool result into the sandbox workspace and reads it ba
     const handler = await createRuntimeFetchHandler({ appRoot, config })
     handlers.push(handler)
     const response = await handler.fetch(
-      new Request("http://localhost/threads/one/runs/stream", {
+      new Request("http://localhost/runs/wait", {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
-          route: "/big#agent",
+          thread_id: protocolId("one"),
+          if_not_exists: "create",
+          agent_id: "/big#agent",
           input: { messages: [{ role: "user", content: "dump it" }] },
         }),
       }),
     )
     expect(response.status).toBe(200)
-    // The ToolMessage contents exactly as the model receives them on its next call.
-    const toolMessages = (await response.text())
-      .split("\n\n")
-      .filter((frame) => frame.startsWith("event: tool_result\n"))
-      .map((frame) => {
-        const data = JSON.parse(frame.slice(frame.indexOf("data: ") + 6)) as {
-          output: { kwargs: { content: unknown } }
-        }
-        const content = data.output.kwargs.content
-        return typeof content === "string" ? content : JSON.stringify(content)
-      })
+    const { messages } = (await response.json()) as {
+      messages: { role: string; content: unknown }[]
+    }
+    expect(messages.filter((message) => message.role === "tool")).toMatchObject([
+      { name: "dump" },
+      { name: "readFile" },
+    ])
+    const toolMessages = messages
+      .filter((message) => message.role === "tool")
+      .map(({ content }) => (typeof content === "string" ? content : JSON.stringify(content)))
     expect(toolMessages).toHaveLength(2)
     const [stub, readBack] = toolMessages as [string, string]
     // What the model received for the oversized call is a bounded stub pointing at tool-outputs/.

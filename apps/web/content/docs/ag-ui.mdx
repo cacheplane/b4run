@@ -22,7 +22,7 @@ B4.run speaks AG-UI protocol **1.0**; `RUN_STARTED` declares `protocolVersion: "
 
 `accept` selects the AG-UI HTTP binding, by AG-UI's own rule: `text/event-stream` unless the header admits `application/vnd.ag-ui.event+proto` with a positive quality — named, or through a wildcard range such as `*/*` — in which case the response is `content-type: application/vnd.ag-ui.event+proto` and each event is a 4-byte unsigned big-endian length followed by exactly that many bytes of one protobuf-encoded event, with no separator between frames. The rule asks only whether protobuf is admitted, never how it ranks against SSE: `text/event-stream, */*;q=0.1` selects protobuf too. A client that cannot read protobuf must name `text/event-stream`; `@ag-ui/client` and CopilotKit do. A bare `curl` sends `*/*` and receives protobuf: pass `-H 'accept: text/event-stream'` to read the stream by eye.
 
-Both bindings carry the same events. The Agent Protocol attach stream (`GET /threads/:thread_id/runs/stream`, which `b4 threads tail` reads) is SSE whichever binding the primary client chose. WebSocket is not served.
+Both bindings carry the same AG-UI events. For Agent Protocol Threads, `b4 threads tail` reads the separate SSE subscription at `POST /threads/:thread_id/stream`. WebSocket is not served.
 
 ## Envelope validation
 
@@ -178,13 +178,7 @@ issued a call can answer it: the record is bound to that route, and another
 route that shares the thread gets `409` `client_tool_pending` for a tool
 message it cannot answer.
 
-The thread's pending call is answered through this endpoint only.
-`POST /threads/:thread_id/resume` refuses with `409` `client_tool_pending`
-while a client tool call is parked.
-
-`GET /threads/:thread_id/state` shows the raw graph state. While a call is
-parked, `values` holds the model's tool call under its `client_`-prefixed
-name, and `next` lists the pending `__interrupt__` write.
+Return the pending call's result to the AG-UI route that issued it. Agent Protocol commands cannot claim a parked AG-UI call. A restored chat receives public activity without raw graph writes or private resume keys.
 
 A permission prompt and a client tool call can park in the same model turn.
 Both are then answered in **one** AG-UI run: the tool message plus the
@@ -221,11 +215,7 @@ must be answered first. On the route that issued the call, the abandon is
 refused with `409` `resume_required`, as any new turn over a pending prompt
 is; on any other route, with `409` `client_tool_pending`.
 
-Abandon a parked call over AG-UI. While one is parked, the Agent Protocol run
-endpoints (`POST /threads/:thread_id/runs/stream` and `/runs/wait`) and
-`/resume` refuse with `409` `client_tool_pending`: a new run there would drop
-the park and leave the model's tool call with no result, which the provider
-rejects on every later turn.
+Abandon a parked call through AG-UI so that the route can close the outstanding model call before the next turn.
 
 #### Repairing a thread after a deployment change
 
@@ -396,7 +386,7 @@ What the model cannot use is **dropped, never refused**, as the protocol require
 | `tool_result_media_unsupported` | the media came from a tool result, and the model or provider does not take media in a tool message |
 | `malformed_part` | the entry is not a valid content part (only reachable outside `/agui`, whose schema check refuses it with `400` first) |
 
-Inline parts count against the 8 MiB body ceiling; there is no per-part limit. The [capability document](#capabilities) says which parts a route's model accepts as inline bytes (`multimodal.input`), so a client can hide an attach control ahead of time; the server log warning for a drop ends by pointing at `GET /agui/<route>` for the same reason. URL support varies by provider and is not in the document; a URL part the model cannot take is reported by the drop event and warning.
+Inline parts share the 8 MiB request limit. Read `multimodal.input` in the [capability document](#capabilities) to check which inline attachments the route accepts. URL support varies by provider. The drop event and warning identify any URL parts the model could not use.
 
 Tools can return parts too: a tool's result may be an array of the same parts (or `{ result: parts, state }`), and it travels as `TOOL_CALL_RESULT.content`. The model sees the media only as described above; the UI sees every part regardless. A [client-provided tool](#client-provided-tools) may answer with parts as well: a `role: "tool"` message's parts are stored as sent and replayed to the model under the same tool-result rules, so media reach the model only where the profile and provider allow it — never on OpenAI's Chat Completions path — and the UI gets every part on `TOOL_CALL_RESULT`. The one exception is a call closed by the [abandon path](#abandoned-calls), such as a new user message sent instead of resuming: the stored result is replayed as its text only, and the server logs a warning once the call is closed.
 
@@ -406,7 +396,7 @@ For a client that attaches images, renders media parts, and shows the dropped-pa
 
 ## Capabilities
 
-`GET /agui/{routeId}` answers with the route's AG-UI [`AgentCapabilities`](https://docs.ag-ui.com). Each claim is computed by the same check that `POST` enforces it with, so what a route advertises and what it honors cannot drift apart:
+Fetch the Agent at `GET /agents/:agent_id` with the complete ID encoded as one path segment. For example, `GET /agents/%2Fchat%23agent` returns a declaration in `agent.capabilities["run.b4.agui"]`. Check its version (`v: 1`) and native path (`/agui/%2Fchat%23agent`). Its nested `capabilities` object contains the route's [AG-UI capabilities](https://docs.ag-ui.com). The runtime derives these fields from the same settings it checks on a run.
 
 | Field | Comes from |
 |---|---|
@@ -427,9 +417,9 @@ For a client that attaches images, renders media parts, and shows the dropped-pa
 
 A chain, graph or workflow route reports `false` for client tools, tool calls, structured output, interrupts, approvals and persistent state. AG-UI treats an omitted field as unknown, so a claim B4.run cannot settle is left out rather than guessed. An agent route that exports a raw runnable omits approvals, parallel calls and `state.persistentState`, because its own code decides them. `multimodal` is omitted for a raw runnable, a chain, graph or workflow route, and a route whose provider package is missing or cannot be read; the rest of the document stands, and a run on that route still reports the real error. A runtime that cannot load route modules at all (no node fallbacks and no static manifest) answers only `transport`, `reasoning`, `state.snapshots` and `state.deltas` for an agent route — the claims that hold for every route. A route whose module fails to load is an error, as it is for a run. `state.memory` is omitted, because whether an app wires long-term memory is tool wiring the endpoint cannot see; `transport.websocket`, `transport.resumable` and `transport.pushNotifications` are omitted because nothing in the runtime serves them.
 
-Route middleware runs first, as it does for a run, but sees `method: "GET"`, no body and no route params, so middleware that authorizes on the request body refuses it. An unknown route is `404`. The response is `Cache-Control: no-store`, because middleware decides per caller who may see it.
+Discovery runs route middleware with `method: "GET"`, no body and no route params. Unknown and inaccessible Agents return `404`. Keep the response private to the authenticated caller.
 
-The stock `HttpAgent` does not read this endpoint. `B4HttpAgent` from `@b4run/ag-ui/client` is an `HttpAgent` whose `getCapabilities()` sends `GET` to the URL it runs against, with the same headers. CopilotKit's runtime calls `getCapabilities()` on each registered agent when it answers `/info`:
+The stock `HttpAgent` does not read the Agent resource. `B4HttpAgent` from `@b4run/ag-ui/client` uses the configured AG-UI URL to find the corresponding Agent. Its `getCapabilities()` requests JSON with the same caller credentials and validates the Agent ID, version and native path. CopilotKit calls this method on each registered agent when it answers `/info`.
 
 ```ts
 import { B4HttpAgent } from "@b4run/ag-ui/client"
@@ -524,7 +514,9 @@ export const GET = serve
 export const POST = serve
 ```
 
-The runner reads `GET /threads/:thread_id/events`, so the thread-access policy and route middleware that guard the run guard the restore too. While a run is live in this process, the restore drops that run's unfinished turn from the replay and continues with the live run's events; a resumed run continues from the parked run it answers.
+The runner reads `GET /threads/:thread_id` on the server and replays `values.agui.events`. It supplies the original AG-UI ID in the `B4-Native-Thread-Id` header using `encodeURIComponent` (up to 4096 encoded bytes). The path uses the same ID for a canonical lowercase UUID. For other IDs the runner calls `nativeThreadUUID` from `@b4run/ag-ui/view` to derive a stable UUID. The header selects a native snapshot and grants no access. The server checks the Thread policy and each contributing route's middleware.
+
+When a run is live in the same process, the runner drops the unfinished turn from replay and follows the live events. A resumed run continues from the parked run it answers. A missing or denied Thread returns `404` and cannot join a live stream.
 
 On the B4.run side, the app's [`src/auth.ts`](/docs/access-control#authentication) turns those headers back into the principal. It compares the secret in constant time and trusts the user id only beside it, so a request that didn't come through your route is anonymous:
 
@@ -547,7 +539,7 @@ export default defineAuth({
 
 Avoid `x-*` names for the secret on a LangSmith deployment, which copies `x-*` request headers into the stored thread config. The navlog example uses this same pattern with its visitor id.
 
-The read carries only the headers your `fetch` adds, never the browser's. That `fetch` must carry the current caller's identity, derived per request as above (the navlog example does the same with its visitor id), never a fixed service credential: a fixed credential lets any browser restore any thread whose id it knows. A read the thread gate refuses (404) restores as an empty chat, with no error.
+The runner takes identity headers from your server-side `fetch` and never forwards browser headers. Derive the identity for each request as in the Navlog example. A fixed service credential could let any visitor restore a conversation by ID. A denied read restores as an empty chat.
 
 React and `@copilotkit/react-core` `>=1.76.0` are optional peer dependencies, so a server-only consumer of the root or `/sse` entry installs nothing extra; only the `/react/copilotkit` entry imports CopilotKit. The server-side `/copilotkit-runtime` entry, which only a CopilotKit runtime route imports, never imports `@copilotkit/runtime`: the route passes CopilotKit's `InMemoryAgentRunner` class to `createB4AgentRunner`, so the runner extends the copy the route resolves. Its `rxjs` is a regular dependency of the package. 1.76.0 is the first `@copilotkit/react-core` whose bundled AG-UI client speaks 1.0, the protocol B4.run serves; earlier releases resolve a pre-1.0 `@ag-ui/*` (0.0.59 on 1.70–1.75), and npm 7+ rejects the unmet peer with `ERESOLVE` where pnpm only warns. The `/react` subpath also exports the kit's building blocks (`Step`, `StepGroup`, `PlanStep`, `ReasoningStep`, `SubagentStep`, `Disclosure`, `StepIcon`) for a client that presents the activities its own way. The reducers live in `@b4run/ag-ui/view`, which has no React dependency: `reduceTurns` folds a whole thread into turns, steps and approvals, for any framework.
 
@@ -699,19 +691,19 @@ response.write(encodeAgUiEvent(event, request.headers.accept))
 
 ### Tool calls and their message
 
-`TOOL_CALL_START` carries `parentMessageId` when this stream observed the model message that announced the call. When that message also streamed text, it is the id its `TEXT_MESSAGE_*` events used, so a client that builds its message list from events keeps the text and the calls in one assistant message; when the model only called tools, no `TEXT_MESSAGE_START` names the id, and the client creates an assistant message for the calls. A subagent's call names the subagent's own message, tagged with its `subagentRunId`. A thread restored with `GET /threads/:id/events` files every call under the same message as the live stream did. A checkpointed call re-presented when a parked run resumes keeps its tool-call id and omits `parentMessageId` and argument deltas. The client retains its original parent and arguments; the result still streams under the same tool-call id.
+`TOOL_CALL_START` carries `parentMessageId` when this stream observed the model message that announced the call. When that message also streamed text, it is the id its `TEXT_MESSAGE_*` events used, so a client that builds its message list from events keeps the text and the calls in one assistant message; when the model only called tools, no `TEXT_MESSAGE_START` names the id, and the client creates an assistant message for the calls. A subagent's call names the subagent's own message, tagged with its `subagentRunId`. A thread restored from `values.agui.events` files every call under the same message as the live stream did. A checkpointed call re-presented when a parked run resumes keeps its tool-call id and omits `parentMessageId` and argument deltas. The client retains its original parent and arguments; the result still streams under the same tool-call id.
 
 ### Token usage
 
 Every terminal event — `RUN_FINISHED` with a `success`, `interrupt` or `cancelled` outcome, and `RUN_ERROR` — carries `usage: TokenUsage[]` when at least one model call in the run reported token counts, and omits the key otherwise (never `[]`). There is one entry per provider and model, so a coordinator on `gpt-5-mini` with a subagent on `gpt-5-nano` reports two entries; sum them for a run total. Counts follow the protocol's accounting: `inputTokens` and `outputTokens` are inclusive totals, and `cachedInputTokens`, `cacheWriteInputTokens` and `reasoningTokens` are parts of them. A count the provider did not return is absent, not zero. A cancelled or failed run reports what it accrued before the stop; a resumed run reports only its own calls.
 
-The same `usage` chunk reaches the Agent Protocol stream as `event: usage` with the provider's raw LangChain `usage_metadata`; it has no typed API there.
+Agent Protocol clients receive their own stream format. See [Stream Output](/docs/recipes/stream-output) for the supported event types.
 
 ### Reasoning
 
 When a route's [`reasoning`](/docs/reasoning-effort) asks the provider to show its thinking (OpenAI `summary`, Anthropic `budgetTokens`), each model invocation's reasoning is framed as one span and one `role: "reasoning"` message with their own ids, distinct from the invocation's assistant text. Reasoning and text of one invocation may interleave; both close when the invocation ends, and anything still open at a tool call, an interrupt, cancellation or an error is closed before the terminal event, as 1.0 requires. Redacted or encrypted reasoning is dropped, never carried, so `reasoning.encrypted` is `false`.
 
-`GET /agui/{routeId}` advertises `reasoning` from the same config the model is built with: `{ supported: true, streaming: true, encrypted: false }` when the route streams reasoning, and `{ supported: false }` otherwise. A route with only `effort` set reasons but streams nothing, and advertises `{ supported: false }`.
+The Agent's AG-UI declaration advertises `reasoning` from the same config the model is built with: `{ supported: true, streaming: true, encrypted: false }` when the route streams reasoning, and `{ supported: false }` otherwise. A route with only `effort` set reasons but streams nothing, and advertises `{ supported: false }`.
 
 ### Activity snapshots
 
@@ -725,7 +717,7 @@ A subagent is presented the way AG-UI 1.0 defines it, not as an activity. When t
 
 Every announced invocation closes before the run ends, as 1.0 requires. A permission interrupt raised inside a child suspends it: `SUBAGENT_FINISHED { outcome: { type: "suspended", interruptIds } }` names the interrupts it raised, the interrupt itself carries the child's `subagentRunId`, and a parent suspended only because its child did carries no `interruptIds`. The resumed run announces the same `subagentRunId` again — the id is the tool-call id, which a resume replays unchanged. A cancel closes an open child with `SUBAGENT_ERROR { code: "cancelled" }`; a stream that ends without the child's `end` closes it with `code: "unterminated"`. `RUN_ERROR` abandons open children, as the protocol says it does. A chunk for a child that was never announced in this run is dropped.
 
-Root events never carry `subagentRunId`, and `RUN_STARTED`, `RUN_FINISHED` and `RUN_ERROR` never do. `GET /agui/{routeId}` advertises `multiAgent: { supported: true, delegation: true, handoffs: false, subagents: [{ name, description }] }` from the same subagent registry the `task` tool dispatches from, and omits the section for a route with no subagents.
+Root events never carry `subagentRunId`, and `RUN_STARTED`, `RUN_FINISHED` and `RUN_ERROR` never do. The Agent's AG-UI declaration advertises `multiAgent: { supported: true, delegation: true, handoffs: false, subagents: [{ name, description }] }` from the same subagent registry the `task` tool dispatches from, and omits the section for a route with no subagents.
 
 ### Step events
 
@@ -790,7 +782,9 @@ Versioning is additive. A new field never bumps `v`, a consumer ignores fields i
 
 Producers and clients can test against the same corpus: `TOOL_STEP_FIXTURES` and `foldToolStepEvents` from `@b4run/sdk/testing`, and the JSON Schemas at `@b4run/sdk/tool-step.schema.json` and `@b4run/sdk/answer.schema.json`. See the [SDK reference](/docs/api/sdk).
 
-B4.run's vendor events all use the `b4.` prefix: `b4.step` here, and `b4.content_parts_dropped` from [Multimodal content](#multimodal-content). A client that does not know a name ignores it. The step's done payload, with its timing and the gate decision, is also stored on the checkpointed tool message as `additional_kwargs.b4_step` (the `task` tool's message carries `b4_subagent` as well), so `GET /threads/:thread_id/turns` rebuilds its labels, sources, outcomes and timing. `/state` retains the raw LangChain `additional_kwargs.b4_step` and `status`; `/events` projects the same step into AG-UI RESULT metadata and exposes failures through the result error. Inbound provider tool results, whether marked directly or through their assistant call, are excluded from model input. `PersistedStep` and `B4StepEventValue` are deprecated in favor of `B4ToolStep`, and `readStepEvent` now drops an empty-string label.
+B4.run's vendor events all use the `b4.` prefix: `b4.step` here, and `b4.content_parts_dropped` from [Multimodal content](#multimodal-content). A client that does not know a name ignores it. The step's done payload, with its timing and the gate decision, is also stored on the checkpointed tool message as `additional_kwargs.b4_step` (the `task` tool's message carries `b4_subagent` as well). The native snapshot rebuilds labels, sources, outcomes and timing. Its result frames include public step metadata and report failures through the result error.
+
+Inbound provider tool results, whether marked directly or through their assistant call, are excluded from model input. `PersistedStep` and `B4StepEventValue` are deprecated in favor of `B4ToolStep`, and `readStepEvent` now drops an empty-string label.
 
 ### Provider-owned activity
 
@@ -918,21 +912,21 @@ A run without `forwardedProps.responseSchema` is unchanged. B4.run reads no libr
 
 ## Threading
 
-AG-UI's `threadId` is the B4.run thread id, with no mapping table in between. AG-UI and Agent Protocol requests run the same route code and use the same thread store and checkpointer, so a caller can inspect state through Agent Protocol while a UI drives later turns through AG-UI.
+Use the same AG-UI `threadId` on later turns. AG-UI and Agent Protocol share route code. Each has its own execution records and permissions. A native snapshot is a read-only view of the AG-UI conversation. Start and resume that conversation through `POST /agui/{routeId}`.
 
 A permission prompt is answered on the route that parked it. An AG-UI `resume` sent to `/agui/<another route>` for the same thread is refused with `409` `resume_route_mismatch` before anything is consumed, so a caller admitted to one route cannot answer, and run under that route's graph, a prompt another route parked. The response does not name the parking route.
 
-A turn that parks on a permission prompt leaves the thread `interrupted` (not `idle`) on both surfaces. The park is written to the checkpointer, so it outlives the response that carried it. After a reload, a client reading `GET /threads/:thread_id` sees that the agent is still waiting on a person. `GET /threads/:thread_id/turns` rebuilds the activity view the chat showed, approvals included, from the checkpoint.
+When a permission prompt parks a turn, the thread stays `interrupted`. The checkpointer preserves the prompt after the response ends. The [runner](#restoring-a-conversation-after-a-reload) restores the activity and any parked approval.
 
-Both surfaces also share the same process-local one-active-run-per-thread gate. An ordinary run-slot collision (an AG-UI turn or Agent Protocol run that reaches an occupied slot) returns `409` with `error.details.code` set to `run_in_flight`. A second concurrent resume is stopped by the shared resume claim before it reaches the run registry, and returns `resume_in_progress`. The gate lives in one process. Shared durable stores won't extend it across replicas.
+AG-UI uses a process-local gate for one active run per thread. An ordinary run-slot collision returns `409` with `error.details.code` set to `run_in_flight`. A second concurrent resume encounters the resume claim first and returns `resume_in_progress`. Shared durable stores alone cannot extend this AG-UI gate across replicas.
 
 ## Middleware and service authentication
 
-B4.run execution middleware gates AG-UI route execution the same way it gates Agent Protocol execution. It can reject the request or pass context into authored tools. It only covers route execution. Thread management, state, cancellation, memory-candidate management, and health routes bypass it. See [Middleware](/docs/middleware) for the request contract, and read [Security Architecture](/docs/security-architecture) before you expose the runtime outside a trusted local environment.
+Route middleware can reject execution or pass context into tools. It also gates capability discovery and native snapshot reads. Set a Thread access policy and authenticate the caller on every service request. See [Middleware](/docs/middleware) and [Security Architecture](/docs/security-architecture) before exposing the runtime.
 
 ## Disconnect and reconnect
 
-<Callout type="warn" title="No reconnect or replay support">
+<Callout type="warn" title="AG-UI POST streams cannot resume by event ID">
   Each POST gets one SSE response. B4.run doesn't buffer emitted AG-UI events
   or support last-event-id replay. If the connection drops after admission,
   B4.run requests cooperative Stop for that exact run. The client cannot reattach
@@ -942,7 +936,7 @@ B4.run execution middleware gates AG-UI route execution the same way it gates Ag
 
 Stopping the run keeps any park it already reached. A permission prompt raised before the disconnect is durable, so the thread stays `interrupted` and the next request can resume it.
 
-Agent Protocol viewer disconnects continue the run. AG-UI viewer disconnects request cooperative Stop
+Agent Protocol viewer disconnects continue the run on passive subscriptions. A Run creation stream follows its own `on_disconnect` policy. AG-UI viewer disconnects request cooperative Stop
 after admission. A disconnect before admission prevents dispatch. Stop lets the
 active graph superstep finish without a hard abort. The observer may close while the run finishes its
 awaited tools, nested calls, cleanup and checkpoint writes. The thread and its
@@ -954,10 +948,7 @@ A Stop request is not itself a stopped outcome. Natural completion can win, and
 an independent error remains `RUN_ERROR`. An observed cooperative Stop ends with
 `RUN_FINISHED { outcome: { type: "cancelled" } }`; a shutdown retains its existing
 cancelled wire outcome. A disconnected observer receives no further events.
-Agent Protocol attach viewers see `{ cancelled: true }` for an observed Stop,
-and an error for hard shutdown. Both SSE and protobuf retain the same event
-formats. See [Agent Protocol Stop](/docs/dev-server/agent-protocol#one-run-at-a-time-per-thread)
-for checkpoint retirement, fresh-turn safety and the limits on detached work.
+For Agent Protocol recovery, see [Reconnect and reconcile](/docs/dev-server/agent-protocol#reconnect-and-reconcile).
 
 ## Related
 

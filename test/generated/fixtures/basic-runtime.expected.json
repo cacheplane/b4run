@@ -27,7 +27,8 @@
     "input": {
       "name": "Ada"
     },
-    "route": "/hello#agent"
+    "agent_id": "/hello#agent",
+    "metadata": { "b4": { "v": 1, "submissionId": "<submission-id>" } }
   },
   "testStdout": "PASS basic in-process scenario\nPASS basic server scenario\nSummary: 2 passed, 0 failed"
 }

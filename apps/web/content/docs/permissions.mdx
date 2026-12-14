@@ -80,11 +80,10 @@ An argument [constraint](/docs/tools#constraining-arguments) can escalate a spec
 
 ### The tool interrupt payload
 
-```
-event: interrupt
-data: {
-  "interruptId": "perm-ghi789",
-  "type": "permission-request",
+The tool request appears under `data.payload.request` in the pending prompt.
+
+```json
+{
   "kind": "tool",
   "toolCallId": "call_deploy_1",
   "detail": {
@@ -176,13 +175,10 @@ export default agent({
 })
 ```
 
-The dispatch pauses before the child starts and emits a `kind: "subagent"` interrupt on the root parent stream:
+Before the child starts, the root parent pauses for a `kind: "subagent"` request.
 
-```
-event: interrupt
-data: {
-  "interruptId": "perm-subagent-123",
-  "type": "permission-request",
+```json
+{
   "kind": "subagent",
   "callId": "parent-task-call-1",
   "detail": {
@@ -246,15 +242,18 @@ Hand-authored patterns should keep the trailing `|` terminator: `"workspace=app|
 
 ## The interrupt payload
 
-When a command or path is "unknown" in interactive mode, the agent run pauses and the runtime emits an SSE event. The `kind` field tells you which gate fired.
+When a command or path is unknown in interactive mode, the Agent pauses.
+Subscribe to the `input` channel on `POST /threads/:thread_id/stream` for
+`input.requested` events. Use `GET /threads/:thread_id` to recover the
+complete `metadata.b4.pending` set. Each entry includes a `namespace`,
+`data.interruptId` and `data.payload`. For `type: "b4.permission"`,
+`data.payload.request.kind` identifies the gate. These examples show the
+request inside that payload.
 
 **`kind: "command"`**: a `runBash` command wasn't on the allow list:
 
-```
-event: interrupt
-data: {
-  "interruptId": "perm-abc123",
-  "type": "permission-request",
+```json
+{
   "kind": "command",
   "toolCallId": "call_bash_1",
   "detail": {
@@ -266,11 +265,8 @@ data: {
 
 **`kind: "path"`**: a filesystem operation targeted a path outside `workspace/`:
 
-```
-event: interrupt
-data: {
-  "interruptId": "perm-def456",
-  "type": "permission-request",
+```json
+{
   "kind": "path",
   "detail": {
     "operation": "readFile",
@@ -284,63 +280,45 @@ data: {
 
 ## Resuming an interrupted run
 
-Send a `POST /threads/:thread_id/resume` request with a `resume` entry for every interrupt currently pending on that root thread:
+Read the current Thread and review each pending request before answering.
+Use `POST /threads/:thread_id/commands` with `method: "input.respond"`.
+Address each prompt by its original `namespace` array and `interruptId`,
+including child prompts on the parent Thread. Offer only the advertised decisions.
 
 | Decision | Effect |
 |---|---|
-| `once` | Allow this operation for this invocation only |
-| `always` | Allow and add the gate's `suggestedPattern` to the configured permissions store |
-| `deny` | Reject the operation without persisting a decision. The run continues, and the model gets the denial reason as the tool result |
+| `once` | Permit this invocation only. |
+| `always` | Remember the server-selected pattern when persistence is available. With `allowAlways: false` the runtime treats this as `once`. |
+| `deny` | Refuse the gated action. The model can continue with a denial result. |
 
-The ordinary HTTP endpoint accepts one strict envelope:
+A single prompt takes `namespace`, `interruptId` and `response` directly in
+`params`. For several prompts, send one `params.responses` array containing
+every address exactly once. Copy any [approval grant](/docs/approval-grants)
+into its matching `response.grant`, including for denial.
 
 ```json
 {
-  "resume": [
-    {
-      "interruptId": "perm-abc123",
-      "status": "resolved",
-      "payload": "once"
-    },
-    {
-      "interruptId": "perm-def456",
-      "status": "cancelled"
-    }
-  ],
-  "route": "/navlog#agent"
+  "id": 1,
+  "method": "input.respond",
+  "params": {
+    "responses": [
+      { "namespace": [], "interruptId": "perm-abc123", "response": { "decision": "once" } },
+      { "namespace": [], "interruptId": "perm-def456", "response": { "decision": "deny" } }
+    ]
+  }
 }
 ```
 
-`resume` may contain one or many entries, but it must address the complete current pending set exactly once. A `resolved` entry requires a `payload` of `once`, `always`, or `deny`. A `cancelled` entry omits `payload` and maps to denial. The top-level object takes `resume` and `route` and nothing else. Entries also reject unknown or mixed fields.
+This example assumes grants are off. For retries, supply a fresh UUID for
+each human action in `params.metadata.b4.submissionId` and reuse it only for
+the identical answer. Bind the decision to the reviewed Thread generation,
+Run and pause as shown in [Approval Grants](/docs/approval-grants#the-client-flow).
+A successful response returns the continuation's `result.runId`. Check
+`type` even on HTTP 200, since a command failure returns `type: "error"`.
 
-Nested child interrupts use the same endpoint and the root parent's `thread_id`. B4.run maps each public `interruptId` to the correct nested checkpoint, so clients never resume a child route or thread separately.
-
-The old scalar resume body is gone, and B4.run won't parse it as a compatibility form.
-
-Let's walk through the full sequence with curl (start the server with `b4 dev --port 2024`):
-
-```sh
-# 1. Create a thread
-THREAD=$(curl -sX POST http://127.0.0.1:2024/threads \
-  -H 'Content-Type: application/json' \
-  -d '{}' | jq -r .thread_id)
-
-# 2. Start a run and stream until the interrupt fires
-curl -N http://127.0.0.1:2024/threads/$THREAD/runs/stream \
-  -H 'Content-Type: application/json' \
-  -d '{"input":{"messages":[{"role":"user","content":"fetch the API docs"}]},"route":"/navlog#agent"}'
-# ...SSE output...
-# event: interrupt
-# data: {"interruptId":"perm-abc123","type":"permission-request","kind":"command","toolCallId":"call_bash_1","step":{"icon":"run","label":"Running node scripts/fetch-source.mjs ..."},"detail":{"command":"node scripts/fetch-source.mjs ...","suggestedPattern":"node scripts/fetch-source.mjs"}}
-
-# 3. Resume with a decision
-curl -X POST http://127.0.0.1:2024/threads/$THREAD/resume \
-  -H 'Content-Type: application/json' \
-  -d '{"resume":[{"interruptId":"perm-abc123","status":"resolved","payload":"once"}],"route":"/navlog#agent"}'
-# The response streams the continuation as SSE
-```
-
-Only `"always"` persists. It adds the allow entry to the configured permissions store (`.b4/permissions.json` with the default Node store), or, for a thread with [its own permissions](#per-thread-permissions), to that thread's record. On later runs the command matches the allow list and proceeds without prompting.
+To stop without running a continuation, send `POST /runs/:run_id/cancel`
+with the parked Run ID. Reread the Thread after a stale response or a
+concurrent stop.
 
 ## Per-thread permissions
 

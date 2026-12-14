@@ -7,7 +7,7 @@ export interface ResolvedReasoningConfig {
   /**
    * Whether reasoning text reaches the stream: OpenAI only when a `summary` is
    * requested (the Responses API streams nothing otherwise), Anthropic whenever
-   * thinking is enabled. `GET /agui/:routeId` advertises exactly this.
+   * thinking is enabled. `GET /agents/:agent_id` advertises exactly this.
    */
   readonly streams: boolean
 }

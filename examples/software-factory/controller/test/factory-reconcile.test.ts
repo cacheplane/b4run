@@ -487,7 +487,7 @@ describe("reconciliation", () => {
     registry.close()
     await bootFactory()
     const reattaches = fake.requests.filter(
-      (r) => r.method === "GET" && r.path.endsWith("/runs/stream"),
+      (r) => r.method === "GET" && r.path.startsWith("/runs/") && r.path.endsWith("/stream"),
     )
     expect(reattaches).toHaveLength(1)
     expect(factory.events(id).filter((e) => e.type === "reattached")).toHaveLength(1)
@@ -624,7 +624,9 @@ describe("reconciliation", () => {
     expect(factory.events(id).filter((e) => e.type === "reattached")).toHaveLength(1)
     expect(factory.events(id).filter((e) => e.type === "run_still_live")).toHaveLength(1)
     expect(
-      fake.requests.filter((r) => r.method === "GET" && r.path.endsWith("/runs/stream")),
+      fake.requests.filter(
+        (r) => r.method === "GET" && r.path.startsWith("/runs/") && r.path.endsWith("/stream"),
+      ),
     ).toHaveLength(1)
     // The bound stops the cycle; it does not invent a verdict the worker never gave.
     expect(factory.show(id)?.state).toBe("running")
@@ -668,7 +670,9 @@ describe("reconciliation", () => {
     // pending-interrupt read, so a cancel or deny on a running row pays nothing for it.
     expect(fake.requests.slice(before)).toEqual([])
     expect(
-      fake.requests.filter((r) => r.method === "GET" && r.path.endsWith("/runs/stream")),
+      fake.requests.filter(
+        (r) => r.method === "GET" && r.path.startsWith("/runs/") && r.path.endsWith("/stream"),
+      ),
     ).toHaveLength(0)
     expect(factory.events(id).filter((e) => e.type === "reattached")).toHaveLength(0)
     const skipped = factory.events(id).filter((e) => e.type === "reconcile_skipped")

@@ -45,6 +45,7 @@ import {
 } from "./workspace-protocol.js"
 /** What admission tells the resolver about the thread. Metadata is loaded lazily: only a thread with no record needs it. */
 export interface WorkspaceAdmissionContext {
+  readonly publicThreadId?: string
   /** Loads the thread's stored client metadata. Called only for a thread with no workspace record. */
   readonly metadata?: (signal: AbortSignal) => Promise<Readonly<Record<string, unknown>>>
 }
@@ -264,7 +265,7 @@ export class ManagedWorkspaceManager {
     // stops handing creators' choices to its resolver.
     const staged = this.#options.staged ? this.#stagedDefinition(threadId) : undefined
     const input: ManagedWorkspaceResolverInput = {
-      threadId,
+      threadId: context.publicThreadId ?? threadId,
       metadata,
       signal,
       ...(staged ? { staged } : {}),
@@ -934,10 +935,13 @@ export class ManagedWorkspaceManager {
       this.#retired.delete(threadId)
     })
   }
-  async reconcileDeletions(cleanup: (threadId: string) => Promise<void>): Promise<void> {
+  async reconcileDeletions(
+    cleanup: (threadId: string) => Promise<void>,
+    include: (id: string) => boolean = () => true,
+  ): Promise<void> {
     this.#assertOpen()
     for (const record of this.#options.installation.associations.list()) {
-      if (record.state !== "deleting") continue
+      if (record.state !== "deleting" || !include(record.intent.threadId)) continue
       await this.destroyThread(record.intent.threadId)
       await cleanup(record.intent.threadId)
       this.completeDelete(record.intent.threadId)

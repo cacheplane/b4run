@@ -25,7 +25,7 @@ export interface RouteConfig {
   readonly runtime?: "node" | "edge"
   /**
    * Reserved; **no effect**. Whether a run streams is decided by the endpoint
-   * the caller hits (`/threads/:id/runs/stream` versus `/threads/:id/runs/wait`)
+   * the caller hits (`/runs/stream` versus `/runs/wait`)
    * and by AG-UI's own transport, not by route metadata.
    */
   readonly streaming?: boolean

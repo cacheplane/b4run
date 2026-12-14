@@ -437,7 +437,7 @@ import { stripReservedThreadMetadata } from "../dev/thread-metadata.js"
 import { type ResolvedAgentsMdConfig, resolveAgentsMdConfig } from "./agents-md-config.js"
 import { createB4Context } from "./b4-context.js"
 import { checkToolNameUniqueness } from "./check-tool-name-uniqueness.js"
-import { routeCheckpointer } from "./checkpoint-route-provenance.js"
+import { routeCheckpointer, routeNativeAgent } from "./checkpoint-route-provenance.js"
 import { buildMemoryContext } from "./memory-context.js"
 import { pureDirname, pureJoin } from "./pure-path.js"
 import {
@@ -816,6 +816,10 @@ export async function executeResolvedRoute(
     readonly input: unknown
     /** Trusted adapter boundary for standard protocol callers; absent for native callers. */
     readonly protocol?: ProtocolBoundaryOptions
+    readonly invocationConfig?: {
+      readonly tags?: readonly string[]
+      readonly recursionLimit?: number
+    }
     readonly isSubagent?: boolean
     readonly middlewareContext?: Readonly<Record<string, unknown>>
     /** Who started the run — see `B4ToolContext.principal`. */
@@ -840,6 +844,132 @@ export async function executeResolvedRoute(
     isSubagent: options.isSubagent ?? false,
     startedAt: Date.now(),
   })
+}
+
+/** A raw StateGraph can be installed in the app's own LangGraph package,
+ * so instanceof against the CLI's copy is not a reliable discriminator. Only
+ * support an unbound compiled root with declared output channels. */
+export function protocolCompiledAgent(entry: unknown) {
+  if (isB4Agent(entry)) return undefined
+  // An authored plain invoke function uses the existing agent adapter for
+  // route params and user-message conversion. It owns no checkpoint or tools
+  // beyond those supplied by normal route preparation.
+  if (
+    entry &&
+    typeof entry === "object" &&
+    (Object.getPrototypeOf(entry) === Object.prototype || Object.getPrototypeOf(entry) === null) &&
+    Reflect.ownKeys(entry).length === 1 &&
+    typeof Object.getOwnPropertyDescriptor(entry, "invoke")?.value === "function"
+  )
+    return { kind: "stateless" as const }
+  const graph = entry as {
+    lg_is_pregel?: unknown
+    builder?: { compile?: unknown }
+    invoke?: unknown
+    getState?: unknown
+    updateState?: unknown
+    inputChannels?: unknown
+    outputChannels?: unknown
+    channels?: Record<string, unknown>
+    config?: { configurable?: unknown }
+    checkpointer?: unknown
+    interruptBefore?: unknown
+    interruptAfter?: unknown
+  }
+  if (
+    graph?.lg_is_pregel !== true ||
+    typeof graph.builder?.compile !== "function" ||
+    typeof graph.invoke !== "function" ||
+    typeof graph.getState !== "function" ||
+    typeof graph.updateState !== "function" ||
+    graph.inputChannels !== "__start__" ||
+    !Array.isArray(graph.outputChannels) ||
+    !graph.channels ||
+    graph.outputChannels.some(
+      (key) =>
+        typeof key !== "string" ||
+        key.startsWith("_") ||
+        ["b4", "constructor", "prototype"].includes(key) ||
+        !Object.hasOwn(graph.channels ?? {}, key),
+    ) ||
+    (Object.hasOwn(graph.channels, "messages") && !graph.outputChannels.includes("messages")) ||
+    graph.checkpointer !== undefined ||
+    graph.config?.configurable !== undefined ||
+    graph.interruptBefore !== undefined ||
+    graph.interruptAfter !== undefined
+  )
+    throw new ProtocolError("not_supported")
+  return {
+    kind: "compiled" as const,
+    graph,
+    outputChannels: graph.outputChannels as readonly string[],
+  }
+}
+
+/** The application graph is shared. Pass coordinates to this one invocation,
+ * never mutate its saver, default config, or the native AG-UI execution path. */
+export async function invokeProtocolCompiledAgent(
+  compiled: Extract<ReturnType<typeof protocolCompiledAgent>, { kind: "compiled" }>,
+  options: {
+    store: RuntimeStore
+    runId: string
+    agentId: string
+    checkpointer: BaseCheckpointSaver
+    signal: AbortSignal
+    stopSignal: AbortSignal
+    invocationConfig: { tags?: readonly string[]; recursionLimit?: number }
+    input: unknown
+  },
+): Promise<void> {
+  const owner = runtimeCheckpointOwner(options.checkpointer)
+  if (
+    !owner ||
+    owner.store !== options.store ||
+    owner.runId !== options.runId ||
+    owner.namespace.length
+  )
+    throw new ProtocolError("not_supported")
+  const { threadId, middleware, principal } = await options.store.transaction(async (tx) => {
+    const thread = await tx.thread.get()
+    const run = await tx.runs.get(options.runId)
+    if (
+      !run ||
+      !thread ||
+      run.execution?.ownerId !== (await tx.executionOwner()) ||
+      run.execution?.fence !== tx.scope.fence ||
+      run.metadata.phase !== "running" ||
+      run.run.agent_id !== options.agentId ||
+      thread.currentRunId !== options.runId ||
+      run.preRunCheckpointId !== thread.headCheckpointId
+    )
+      throw new ProtocolError("stale_generation")
+    if (thread.headCheckpointId) {
+      const head = await tx.checkpoints.get(thread.headCheckpointId)
+      if (!head?.ownerRunId || head.projection?.agentId !== options.agentId || head.masked)
+        throw new ProtocolError("not_supported")
+    }
+    return {
+      threadId: tx.scope.threadId,
+      middleware: run.middlewareContext,
+      principal: run.principal,
+    }
+  })
+  const invocation = {
+    ...options.invocationConfig,
+    ...(middleware ? { middleware } : {}),
+    ...(principal ? { principal } : {}),
+    signal: options.signal,
+    stopSignal: options.stopSignal,
+    durability: "sync",
+    configurable: {
+      thread_id: threadId,
+      checkpoint_ns: "",
+      __pregel_checkpointer: options.checkpointer,
+    },
+  }
+  const result = await graphAdapter.execute(compiled.graph, options.input, invocation)
+  if (result && typeof result === "object" && "__interrupt__" in result)
+    throw new ProtocolError("not_supported")
 }
 
 export type MaterializeResolvedRouteGraphOptions = Omit<BootResolvedInstances, "checkpointer"> & {
@@ -892,7 +1022,7 @@ export async function materializeResolvedRouteGraph(
 
 /**
  * Invoke a resolved route with a stable thread ID, returning the final
- * execution result. Used by the AP `POST /threads/:id/runs/wait` endpoint.
+ * execution result. Used by the AP `POST /runs/wait` endpoint.
  * Behaves identically to `executeResolvedRoute` but forwards `threadId` to
  * the agent-adapter so LangGraph parks state in the checkpointer.
  */
@@ -928,6 +1058,10 @@ export async function* streamResolvedRoute(
     readonly input: unknown
     /** Trusted adapter boundary for standard protocol callers; absent for native callers. */
     readonly protocol?: ProtocolBoundaryOptions
+    readonly invocationConfig?: {
+      readonly tags?: readonly string[]
+      readonly recursionLimit?: number
+    }
     readonly isSubagent?: boolean
     readonly middlewareContext?: Readonly<Record<string, unknown>>
     /** Who started the run — see `B4ToolContext.principal`. */
@@ -1030,7 +1164,12 @@ export async function* streamResolvedRoute(
         ...(options.signal ? { signal: options.signal } : {}),
         ...(options.stopSignal ? { stopSignal: options.stopSignal } : {}),
       })
-      const { output } = await invokeEntry(normalized.kind, normalized.entry, routeInput, context)
+      const { output } = await invokeEntry(
+        normalized.kind,
+        normalized.entry,
+        routeInput,
+        options.invocationConfig ? { ...context, ...options.invocationConfig } : context,
+      )
       yield {
         type: "done",
         output: options.protocol
@@ -1070,8 +1209,13 @@ export async function* streamResolvedRoute(
       for await (const chunk of streamAgent({
         checkpointer,
         ...(options.activeInput ? { activeInput: options.activeInput } : {}),
-        entry: normalized.entry,
+        entry: runtimeCheckpointOwner(checkpointer)
+          ? normalized.entry
+          : routeNativeAgent(normalized.entry, `${options.routeId}#agent`),
         input: agentInput,
+        // A protocol Run owns one invocation, even if a raw invoke() throws
+        // an error the legacy adapter would normally retry.
+        ...(runtimeCheckpointOwner(checkpointer) ? { retry: { maxAttempts: 1 } } : {}),
         ...(options.middlewareContext ? { middlewareContext: options.middlewareContext } : {}),
         ...(options.principal ? { principal: options.principal } : {}),
         routeParamNames,
@@ -1162,7 +1306,7 @@ export async function* streamResolvedRoute(
             // child's identity fields. The chunk also passes through
             // unchanged, so the AG-UI adapter can announce it on the stream.
             // The pointer names the assistant id, which is what
-            // `GET /agui/:routeId` looks routes up by. A malformed report (no
+            // `GET /agents/:agent_id` looks routes up by. A malformed report (no
             // parts list) passes through silently, as in `executeAgentTurn`.
             const report = pickDroppedPartsReport(chunk.data)
             if (report) {
@@ -1344,7 +1488,7 @@ export async function checkRouteResponseFormatSupport(options: {
  * Whether the route's model will stream reasoning text: an `agent()`
  * descriptor whose `reasoning` asks for it (OpenAI `summary`, Anthropic
  * `budgetTokens`), resolved by the same function the chat-model factory
- * applies — so `GET /agui/:routeId` claims exactly what the model is told. A
+ * applies — so `GET /agents/:agent_id` claims exactly what the model is told. A
  * config the factory would reject reports `ok: false` with its message; the
  * run itself surfaces the error. Pure — reads only the normalized module.
  */
@@ -1446,7 +1590,7 @@ export function nonAgentReasoningMessage(routeId: string, kind: string): string 
  * `prepareRouteExecution` resolves them for the `task` tool: explicit
  * registrations through the descriptor route index, convention routes under
  * `subagents/`, each with its model-facing description. One function so
- * `GET /agui/:routeId`'s `multiAgent` claim and the tool that honours it can
+ * `GET /agents/:agent_id`'s `multiAgent` claim and the tool that honours it can
  * never disagree.
  */
 async function resolveRouteSubagentRegistry(options: {
@@ -1490,14 +1634,14 @@ async function resolveRouteSubagentRegistry(options: {
   })
 }
 
-/** A subagent as `GET /agui/:routeId` advertises it (AG-UI `SubagentInfo`). */
+/** A subagent as `GET /agents/:agent_id` advertises it (AG-UI `SubagentInfo`). */
 export interface RouteSubagentInfo {
   readonly name: string
   readonly description: string
 }
 
 /**
- * The subagents a route can dispatch, for `GET /agui/:routeId`'s `multiAgent`
+ * The subagents a route can dispatch, for `GET /agents/:agent_id`'s `multiAgent`
  * section: the dispatchable members of the same registry the `task` tool is
  * built from (a registration the delegation policy denies outright is not
  * advertised). A chain/graph/workflow route or a raw runnable declares none;
@@ -1790,16 +1934,35 @@ async function prepareRouteExecutionForInvocation(
     configThreadsStore ??
     requireFallbacks(fallbacks, "threadsStore").defaultThreadsStore(options.appRoot)
 
+  // Boot-resolved instances win when provided (no per-request sqlite open);
+  // otherwise fall back to config, then to the default sqlite stores.
+  const resolvedCheckpointer: BaseCheckpointSaver | undefined =
+    options.checkpointer === false
+      ? undefined
+      : (options.checkpointer ??
+        configCheckpointer ??
+        requireFallbacks(fallbacks, "checkpointer").defaultCheckpointer(options.appRoot))
+
   if (options.sandboxManager && sandboxKey) {
     const handle = await options.sandboxManager.getForThread(
       sandboxKey,
       options.signal ?? new AbortController().signal,
       {
+        ...(runtimeCheckpointOwner(resolvedCheckpointer) && options.threadId
+          ? { publicThreadId: options.threadId }
+          : {}),
         // Loaded only when the thread has no workspace record yet. The key is
         // the SANDBOX key, so a subagent resolves through its parent's thread.
         // The store read takes no signal today; the manager re-checks the
         // admission signal after the resolver returns.
         metadata: async () => {
+          const owner = runtimeCheckpointOwner(resolvedCheckpointer)
+          if (owner) {
+            const row = await owner.store.transaction((tx) => tx.thread.get())
+            if (!row || "protocol-" + row.generation !== sandboxKey)
+              throw new ProtocolError("stale_generation")
+            return stripReservedThreadMetadata(row.thread.metadata) ?? {}
+          }
           const thread = await threadsStore.getThread(sandboxKey)
           return stripReservedThreadMetadata(thread?.metadata) ?? {}
         },
@@ -1824,17 +1987,10 @@ async function prepareRouteExecutionForInvocation(
 
   let summarization: ResolvedSummarizationConfig | undefined
 
-  // Boot-resolved instances win when provided (no per-request sqlite open);
-  // otherwise fall back to config, then to the default sqlite stores.
-  const resolvedCheckpointer: BaseCheckpointSaver | undefined =
-    options.checkpointer === false
-      ? undefined
-      : (options.checkpointer ??
-        configCheckpointer ??
-        requireFallbacks(fallbacks, "checkpointer").defaultCheckpointer(options.appRoot))
-
   const checkpointer =
-    normalized.kind === "agent" && resolvedCheckpointer
+    normalized.kind === "agent" &&
+    resolvedCheckpointer &&
+    !runtimeCheckpointOwner(resolvedCheckpointer)
       ? routeCheckpointer(resolvedCheckpointer, `${options.routeId}#${normalized.kind}`)
       : resolvedCheckpointer
 
@@ -2479,6 +2635,10 @@ export async function executeRouteAtResolvedPath(
     readonly input: unknown
     /** Trusted adapter boundary for standard protocol callers; absent for native callers. */
     readonly protocol?: ProtocolBoundaryOptions
+    readonly invocationConfig?: {
+      readonly tags?: readonly string[]
+      readonly recursionLimit?: number
+    }
     readonly isSubagent?: boolean
     readonly middlewareContext?: Readonly<Record<string, unknown>>
     /** Who started the run — see `B4ToolContext.principal`. */

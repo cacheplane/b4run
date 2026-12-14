@@ -32,7 +32,7 @@ const resourceId = (id: string) =>
     .update(JSON.stringify(["b4-sandbox-scope-v1", "sandbox-smoke", id]))
     .digest("hex")
     .slice(0, 40)
-const RESOURCE_ID = resourceId(THREAD_ID)
+const RESOURCE_ID = resourceId("protocol-" + THREAD_ID)
 const SANDBOX_NAME = `b4-sbx-${RESOURCE_ID}`
 const SANDBOX_VOLUME = `b4-sbx-vol-${RESOURCE_ID}`
 const VALID_IDENTITY = "a".repeat(64)
@@ -170,6 +170,7 @@ interface FakeOptions {
   sandboxReadonlyRootfs: boolean
   unexpectedSandboxName: string
   deleteRemovesSandbox: boolean
+  deleteAfterListing?: boolean
   runWaitMarker: string
   sandboxInspectMarker: string
   identityInspectMarker: string
@@ -378,9 +379,9 @@ const findNetwork = (state, target) =>
   Object.entries(state.networks).find(([name, value]) => name === target || value.id === target)
 import { createHash } from "node:crypto"
 const sandboxName = (state) =>
-  "b4-sbx-" + createHash("sha256").update(JSON.stringify(["b4-sandbox-scope-v1", "sandbox-smoke", state.options.threadId])).digest("hex").slice(0, 40)
+  "b4-sbx-" + createHash("sha256").update(JSON.stringify(["b4-sandbox-scope-v1", "sandbox-smoke", "protocol-"+state.options.threadId])).digest("hex").slice(0, 40)
 const sandboxVolume = (state) =>
-  "b4-sbx-vol-" + createHash("sha256").update(JSON.stringify(["b4-sandbox-scope-v1", "sandbox-smoke", state.options.threadId])).digest("hex").slice(0, 40)
+  "b4-sbx-vol-" + createHash("sha256").update(JSON.stringify(["b4-sandbox-scope-v1", "sandbox-smoke", "protocol-"+state.options.threadId])).digest("hex").slice(0, 40)
 const makeVolume = (name, generation = 1) => ({
   CreatedAt: "2026-08-11T00:00:0" + generation + "Z",
   Driver: "local",
@@ -760,6 +761,7 @@ const docker = () => {
       return displayedId
     })
     if (output.length > 0) process.stdout.write(output.join("\n") + "\n")
+    if (current.tearingDown) delete current.containers[sandboxName(current)]
     after(current, key)
     return
   }
@@ -776,6 +778,7 @@ const docker = () => {
       matchesNameFilter(name, expression),
     )
     if (names.length > 0) process.stdout.write(names.join("\n") + "\n")
+    if (current.tearingDown) delete current.volumes[sandboxVolume(current)]
     if (
       current.options.replaceVolumeAfterAppRemovalList &&
       !current.containers["b4-smoke-app"] &&
@@ -873,7 +876,7 @@ const curl = () => {
   }
 
   if (method === "POST" && url.endsWith("/threads")) {
-    process.stdout.write(JSON.stringify({ thread_id: state.options.threadId }))
+    process.stdout.write(JSON.stringify({ thread_id: state.options.threadId,metadata:{b4:{generation:state.options.threadId}} }))
     return
   }
 
@@ -923,19 +926,22 @@ const curl = () => {
       )
     }
     const content = JSON.stringify({ stdout: "1000\n" + name + "\n", stderr: "", exitCode: 0 })
-    process.stdout.write(JSON.stringify({ messages: [{ type: "tool", name: "runBash", content }] }))
+    process.stdout.write(JSON.stringify({ messages: [{ role: "tool", name: "runBash", content }] }))
     return
   }
 
-  if (url.endsWith("/state")) {
+  if (method === "GET" && url.endsWith("/threads/"+state.options.threadId)) {
     const name = sandboxName(state)
     const content = JSON.stringify({ stdout: "1000\n" + name + "\n", stderr: "", exitCode: 0 })
-    process.stdout.write(JSON.stringify({ values: { messages: [{ type: "tool", name: "runBash", content }] } }))
+    process.stdout.write(JSON.stringify({ values: { messages: [{ role: "tool", name: "runBash", content }] } }))
     return
   }
 
   if (method === "DELETE") {
-    if (state.options.deleteRemovesSandbox) {
+    if (state.options.deleteAfterListing) {
+      state.tearingDown = true
+      save(state)
+    } else if (state.options.deleteRemovesSandbox) {
       delete state.containers[sandboxName(state)]
       delete state.volumes[sandboxVolume(state)]
       save(state)
@@ -1890,7 +1896,7 @@ describe("Docker smoke ownership", () => {
     "does not adopt a regex-near sandbox container for a dotted thread ID",
     async () => {
       const threadId = "thread.123"
-      const targetName = `b4-sbx-${resourceId(threadId)}`
+      const targetName = `b4-sbx-${resourceId("protocol-" + threadId)}`
       const nearName = "b4-sbx-threadX123"
       const result = await runSmoke({
         configure: (state) => {
@@ -1927,7 +1933,7 @@ describe("Docker smoke ownership", () => {
     "does not adopt a regex-near sandbox volume for a dotted thread ID",
     async () => {
       const threadId = "thread.123"
-      const targetName = `b4-sbx-vol-${resourceId(threadId)}`
+      const targetName = `b4-sbx-vol-${resourceId("protocol-" + threadId)}`
       const nearName = "b4-sbx-vol-threadX123"
       const result = await runSmoke({
         configure: (state) => {
@@ -2215,12 +2221,29 @@ describe("Docker smoke ownership", () => {
 
       expect(result.code).toBe(1)
       expect(result.signal).toBeNull()
-      expect(result.stderr).toContain("POST /threads/thread:123/runs/wait request failed")
+      expect(result.stderr).toContain("POST /runs/wait request failed")
       expect(result.state.containers[SANDBOX_NAME]).toBeUndefined()
       expect(result.state.volumes[SANDBOX_VOLUME]).toBeUndefined()
       expect(attemptedThreadDelete(result)).toBe(true)
       expect(destructiveTargets(result)).not.toContain(SANDBOX_ID)
       expect(destructiveTargets(result)).not.toContain(SANDBOX_VOLUME)
+      expectForeignObjectsPreserved(result)
+    },
+    TEST_TIMEOUT_MS,
+  )
+
+  test(
+    "confirms provider teardown between listing and inspection after DELETE",
+    async () => {
+      const result = await runSmoke({
+        configure: (state) => {
+          state.options.deleteAfterListing = true
+        },
+      })
+      expect(result.code, result.stderr).toBe(0)
+      expect(attemptedThreadDelete(result)).toBe(true)
+      expect(result.state.containers[SANDBOX_NAME]).toBeUndefined()
+      expect(result.state.volumes[SANDBOX_VOLUME]).toBeUndefined()
       expectForeignObjectsPreserved(result)
     },
     TEST_TIMEOUT_MS,

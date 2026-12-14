@@ -541,6 +541,21 @@ it(
     expect(snapshot.pending[0]).toMatchObject({ disposition: "pending", decision: null })
     expect(snapshot.grants[0]?.consumedByRunId).toBeNull()
     expect(snapshot.thread?.pausedGeneration).not.toBeNull()
+    // A later explicit Stop now targets the durable pause. It must not
+    // merely acknowledge the already-settled active control.
+    await host.cancel(f.request(), accepted.threadId, accepted.runId, { wait: true })
+    const retired = await f.snapshot(accepted.threadId)
+    expect(retired.thread?.pausedGeneration).toBeNull()
+    expect(retired.runs[0]?.metadata).toMatchObject({
+      reason: "permission",
+      continuation: "closed",
+    })
+    expect(retired.pending[0]).toMatchObject({ disposition: "retired", decision: null })
+    expect(retired.grants[0]?.consumedByRunId).toBeNull()
+    expect(
+      retired.inbox.filter((item) => item.kind === "control").map((item) => item.entryId),
+    ).toEqual(snapshot.inbox.filter((item) => item.kind === "control").map((item) => item.entryId))
+    expect(invocations).toBe(1)
   },
   budget,
 )
@@ -1020,11 +1035,15 @@ it.each(["stop", "resume"] as const)(
       expect(stopped.runs.find((r) => r.run.run_id === successor)?.metadata.reason).toBe(
         "completed",
       )
-    expect(
-      (await (await f.store(accepted.threadId)).transaction((tx) => tx.journal.read(0))).filter(
-        (r) => r.event.method === "lifecycle",
-      ),
-    ).toHaveLength(0)
+    // The parked predecessor has exactly one terminal lifecycle event.
+    // Neither retiring it nor admitting a successor emits a second one.
+    const facts = await (await f.store(accepted.threadId)).transaction((tx) => tx.journal.read(0))
+    const statuses = (id: string) =>
+      facts.flatMap(({ ownerRunId, event }) =>
+        ownerRunId === id && event.method === "lifecycle" ? [event.params.data.event] : [],
+      )
+    expect(statuses(accepted.runId)).toEqual(["started", "running", "interrupted"])
+    if (successor) expect(statuses(successor)).toEqual(["started", "running", "completed"])
   },
   budget,
 )

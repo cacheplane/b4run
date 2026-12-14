@@ -17,105 +17,31 @@ function routeKey(method: string, pattern: RegExp): string {
   return `${method} ${pattern.source}`
 }
 
-/**
- * Gated in PR A: the five endpoints that ran no middleware at all.
- *
- * Gated in PR B: the four run endpoints (`runs/stream`, `runs/wait`,
- * `resume`, and `POST /agui/:routeId`, which carries no "threads" in its
- * pattern but still resolves a client-supplied thread id) plus
- * `GET /pending_interrupts`. That last one is the exception whose gating is
- * not the whole story: it arrived with PR #443 already gated on ROUTE
- * IDENTITY, and PR B adds the thread-access axis on top, the two composing as
- * AND rather than one replacing the other. The endpoint reads back the parked
- * prompt's `interruptId`/`resumeKey` pair — the credential for resuming
- * someone else's turn — and middleware that merely authenticates admits every
- * caller alike, so the weaker gate cannot be the one in front of it.
- */
-const GATED: readonly string[] = [
-  routeKey("POST", /^\/threads(?:\?.*)?$/),
-  routeKey("GET", /^\/threads\/(?<thread_id>[^/?#]+)(?:\?.*)?$/),
-  routeKey("DELETE", /^\/threads\/(?<thread_id>[^/?#]+)(?:\?.*)?$/),
-  routeKey("GET", /^\/threads\/(?<thread_id>[^/?#]+)\/state(?:\?.*)?$/),
-  routeKey("POST", /^\/threads\/(?<thread_id>[^/?#]+)\/cancel(?:\?.*)?$/),
-  routeKey("POST", /^\/threads\/(?<thread_id>[^/?#]+)\/runs\/stream(?:\?.*)?$/),
-  routeKey("GET", /^\/threads\/(?<thread_id>[^/?#]+)\/runs\/stream(?:\?.*)?$/),
-  routeKey("POST", /^\/threads\/(?<thread_id>[^/?#]+)\/runs\/wait(?:\?.*)?$/),
-  routeKey("POST", /^\/threads\/(?<thread_id>[^/?#]+)\/resume(?:\?.*)?$/),
+// The standard protocol router is exercised below. This table covers the
+// remaining native routes, including AG-UI where the Thread is in the body.
+const GATED = [
   routeKey("POST", /^\/agui\/(?<routeId>[^/?#]+)(?:\?.*)?$/),
-  routeKey("GET", /^\/threads\/(?<thread_id>[^/?#]+)\/pending_interrupts(?:\?.*)?$/),
-  routeKey("GET", /^\/threads\/(?<thread_id>[^/?#]+)\/turns(?:\?.*)?$/),
-  routeKey("GET", /^\/threads\/(?<thread_id>[^/?#]+)\/events(?:\?.*)?$/),
   routeKey("POST", /^\/threads\/(?<thread_id>[^/?#]+)\/workspace\/inspect(?:\?.*)?$/),
   routeKey("PUT", /^\/workspace\/sources\/(?<digest>[^/?#]+)(?:\?.*)?$/),
 ]
 
-/**
- * Empty since PR B. Every thread-scoped route is now gated on the thread-access
- * axis. A new thread endpoint belongs on GATED; putting it here again needs a
- * reason written down, because "deferred" was a slice boundary, not a category.
- */
-const DEFERRED: readonly string[] = []
-
-/**
- * Not thread-scoped, so there is no thread subject to authorize against. A
- * memory candidate is addressed by candidate id, with no thread id in its route
- * and no ThreadsStore read on its path. That a candidate may have been
- * distilled FROM a thread's conversation is real, and it means memory needs its
- * own authorization story — it does not make it a thread-access one.
- *
- * `GET /agui/:routeId` shares its pattern with the gated `POST` but reads no
- * thread: it reports the ROUTE's capabilities, behind route middleware only.
- */
-const EXEMPT: readonly string[] = [
+const EXEMPT = [
   routeKey("GET", /^\/healthz(?:\?.*)?$/),
   routeKey("GET", /^\/readyz(?:\?.*)?$/),
   routeKey("GET", /^\/memory\/candidates(?:\?.*)?$/),
   routeKey("POST", /^\/memory\/candidates\/(?<id>[^/?#]+)\/approve(?:\?.*)?$/),
   routeKey("POST", /^\/memory\/candidates\/(?<id>[^/?#]+)\/reject(?:\?.*)?$/),
-  routeKey("GET", /^\/agui\/(?<routeId>[^/?#]+)(?:\?.*)?$/),
 ]
 
-// The ctx is never read: buildRouteTable only destructures it and closes over
-// the values, and this test invokes no handler.
-const routes = buildRouteTable({} as unknown as Parameters<typeof buildRouteTable>[0])
-const actual = routes.map((route) => `${route.method} ${route.pattern.source}`)
-
-describe("route-table coverage", () => {
-  it("has 21 entries on this branch", () => {
-    // 21: 14 as of PR #443/pending_interrupts, plus the
-    // `GET /threads/:thread_id/runs/stream` attach endpoint, plus the
-    // `GET /readyz` readiness probe (#688), plus
-    // `POST /threads/:thread_id/workspace/inspect` (spec item 3), plus
-    // `PUT /workspace/sources/:digest` (spec item 2), which carries no thread id and is
-    // gated as a `create`, plus `GET /agui/:routeId` capabilities (exempt), plus
-    // `GET /threads/:thread_id/turns` (activity restore, gated like
-    // `pending_interrupts`), plus `GET /threads/:thread_id/events` (the same gate
-    // under `thread.events`). Each is CLASSIFIED (see GATED /
-    // EXEMPT) rather than counted, which is the whole point of this pair of
-    // assertions: bumping the number without adding the route to a list would
-    // let a new thread endpoint ship ungated and silent.
-    expect(actual).toHaveLength(21)
-  })
-
-  it("classifies every route as gated, deferred or exempt", () => {
-    const classified = new Set([...GATED, ...DEFERRED, ...EXEMPT])
-    expect(actual.filter((key) => !classified.has(key))).toEqual([])
-  })
-
-  it("lists no route that the table does not serve", () => {
-    const served = new Set(actual)
-    expect([...GATED, ...DEFERRED, ...EXEMPT].filter((key) => !served.has(key))).toEqual([])
-  })
-
-  it("keys on method AND pattern, so GET and DELETE on one pattern stay distinct", () => {
-    expect(new Set(actual).size).toBe(actual.length)
-    const sharedPattern = /^\/threads\/(?<thread_id>[^/?#]+)(?:\?.*)?$/.source
-    expect(actual.filter((key) => key.endsWith(sharedPattern))).toHaveLength(2)
-  })
+it("classifies every native route by method and pattern", () => {
+  const routes = buildRouteTable({} as unknown as Parameters<typeof buildRouteTable>[0])
+  const actual = routes.map(({ method, pattern }) => routeKey(method, pattern))
+  expect(actual.sort()).toEqual([...GATED, ...EXEMPT].sort())
+  expect(new Set(actual).size).toBe(actual.length)
 })
 
 describe("emitted thread operations", () => {
-  it("emits exactly the five thread.* members in PR A", async () => {
+  it("gates every standard Thread resource and each side of a copy", async () => {
     const emitted: ThreadOperation[] = []
     const policy: ThreadAccessPolicy = {
       fallback: (req) => {
@@ -137,27 +63,37 @@ describe("emitted thread operations", () => {
     const handler = await createRuntimeFetchHandler({ appRoot, threadAccess: policy })
     cleanup.push(() => handler.close())
 
-    const created = await handler.fetch(new Request("http://localhost/threads", { method: "POST" }))
-    const { thread_id } = (await created.json()) as { thread_id: string }
-    await handler.fetch(new Request(`http://localhost/threads/${thread_id}`))
-    await handler.fetch(new Request(`http://localhost/threads/${thread_id}/state`))
-    await handler.fetch(
-      new Request(`http://localhost/threads/${thread_id}/cancel`, { method: "POST" }),
-    )
-    await handler.fetch(new Request(`http://localhost/threads/${thread_id}`, { method: "DELETE" }))
-
-    // thread.create appears twice per create — once as action "create", once as
-    // the action "update" recheck against the row the store returned.
-    expect(emitted).toEqual([
-      "thread.create",
-      "thread.create",
-      "thread.get",
-      "thread.state",
-      "thread.cancel",
-      "thread.delete",
-    ])
+    const id = crypto.randomUUID()
+    const path = `/threads/${id}`
+    const call = async (method: string, route: string, payload?: unknown) => {
+      const response = await handler.fetch(
+        new Request(new URL(route, "http://localhost"), {
+          method,
+          ...(payload === undefined
+            ? {}
+            : { body: JSON.stringify(payload), headers: { "content-type": "application/json" } }),
+        }),
+      )
+      expect(response.status, await response.text()).toBe(method === "DELETE" ? 204 : 200)
+    }
+    await call("POST", "/threads", { thread_id: id })
+    await call("GET", path)
+    await call("GET", path + "/history")
+    await call("POST", "/threads/search", {})
+    await call("PATCH", path, { metadata: { title: "title" } })
+    await call("POST", path + "/copy")
+    await call("DELETE", path)
     expect(new Set(emitted)).toEqual(
-      new Set(["thread.create", "thread.get", "thread.state", "thread.cancel", "thread.delete"]),
+      new Set([
+        "thread.create",
+        "thread.get",
+        "thread.history",
+        "thread.search",
+        "thread.patch",
+        "thread.copy.source",
+        "thread.copy.destination",
+        "thread.delete",
+      ]),
     )
   })
 })

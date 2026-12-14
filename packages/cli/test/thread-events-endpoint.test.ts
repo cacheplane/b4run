@@ -2,6 +2,7 @@ import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
 import type { BaseEvent } from "@ag-ui/core"
+import { eventsFromState } from "@b4run/ag-ui/view"
 import type { ThreadAccessPolicy } from "@b4run/sdk"
 import { MemorySaver } from "@langchain/langgraph"
 import { type BaseCheckpointSaver, emptyCheckpoint } from "@langchain/langgraph-checkpoint"
@@ -9,7 +10,8 @@ import { afterEach, describe, expect, it } from "vitest"
 import { createAimock } from "../../testing/dist/aimock-runner.js"
 import { script } from "../../testing/dist/fixture-builder.js"
 import { createRuntimeFetchHandler } from "../src/lib/dev/runtime-fetch-handler.js"
-import { TURNS_CHECKPOINT_CAP } from "../src/lib/dev/thread-turns.js"
+import { loadThreadStateForTurns, TURNS_CHECKPOINT_CAP } from "../src/lib/dev/thread-turns.js"
+import { memoryThreadsStore } from "./helpers/fetch-entry-fixture.ts"
 
 const cleanup: Array<() => Promise<void> | void> = []
 
@@ -104,18 +106,35 @@ async function withAimock(fixtures: ReturnType<ReturnType<typeof script>["build"
 
 async function createHandler(
   appRoot: string,
-  checkpointer?: BaseCheckpointSaver,
+  checkpointer: BaseCheckpointSaver = new MemorySaver(),
   threadAccess?: ThreadAccessPolicy,
 ) {
+  const { store: threadsStore } = memoryThreadsStore()
   const handler = await createRuntimeFetchHandler({
     appRoot,
+    threadsStore,
     apSseHeartbeatIntervalMs: 60_000,
     drainDeadlineMs: 250,
     ...(checkpointer ? { checkpointer } : {}),
     ...(threadAccess ? { threadAccess } : {}),
   })
   cleanup.push(() => handler.close())
-  return handler
+  return {
+    ...handler,
+    threadsStore,
+    read: async (threadId: string) => {
+      const row = await threadsStore.getThread(threadId)
+      if (!row) throw new Error("Missing native Thread")
+      const { state, truncated } = await loadThreadStateForTurns(checkpointer, threadId, row.status)
+      return {
+        threadId,
+        status: row.status,
+        truncated,
+        interrupts: state.pendingInterrupts,
+        ...eventsFromState(state),
+      }
+    },
+  }
 }
 
 type Handler = Awaited<ReturnType<typeof createHandler>>
@@ -124,47 +143,27 @@ type Handler = Awaited<ReturnType<typeof createHandler>>
 // Requests, readers
 // ---------------------------------------------------------------------------
 
-function runStreamRequest(threadId: string, route: string, input: unknown = {}): Request {
-  return new Request(`http://localhost/threads/${threadId}/runs/stream`, {
-    body: JSON.stringify({ input, route }),
-    headers: { "content-type": "application/json" },
+function agentRunRequest(threadId: string, route: string, message: string, interruptId?: string) {
+  return new Request(`http://localhost/agui/${encodeURIComponent(route)}`, {
     method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({
+      threadId,
+      runId: crypto.randomUUID(),
+      messages: [{ id: "m1", role: "user", content: message }],
+      tools: [],
+      state: {},
+      context: [],
+      forwardedProps: {},
+      ...(interruptId ? { resume: [{ interruptId, payload: "once", status: "resolved" }] } : {}),
+    }),
   })
 }
-
-function agentRunRequest(threadId: string, route: string, message: string): Request {
-  return runStreamRequest(threadId, route, { messages: [{ content: message, role: "user" }] })
-}
-
-function parkRunRequest(threadId: string, message: string): Request {
+function parkRunRequest(threadId: string, message: string) {
   return agentRunRequest(threadId, "/park#agent", message)
 }
-
-function resumeRequest(threadId: string, interruptId: string): Request {
-  return new Request(`http://localhost/threads/${threadId}/resume`, {
-    body: JSON.stringify({
-      resume: [{ interruptId, payload: "once", status: "resolved" }],
-      route: "/park#agent",
-    }),
-    headers: { "content-type": "application/json" },
-    method: "POST",
-  })
-}
-
-function createThreadRequest(metadata?: Record<string, unknown>): Request {
-  return new Request("http://localhost/threads", {
-    body: JSON.stringify(metadata ? { metadata } : {}),
-    headers: { "content-type": "application/json" },
-    method: "POST",
-  })
-}
-
-function eventsRequest(threadId: string, headers: Record<string, string> = {}): Request {
-  return new Request(`http://localhost/threads/${threadId}/events`, { headers })
-}
-
-function pendingInterruptsRequest(threadId: string): Request {
-  return new Request(`http://localhost/threads/${threadId}/pending_interrupts`)
+function resumeRequest(threadId: string, interruptId: string) {
+  return agentRunRequest(threadId, "/park#agent", "deploy", interruptId)
 }
 
 interface EventsBody {
@@ -173,10 +172,6 @@ interface EventsBody {
   readonly events: readonly BaseEvent[]
   readonly warnings: readonly string[]
   readonly truncated: boolean
-}
-
-interface ErrorBody {
-  readonly error: { readonly message: string; readonly details?: { readonly code?: string } }
 }
 
 async function readSseText(response: Response): Promise<string> {
@@ -196,16 +191,7 @@ async function drain(response: Response): Promise<void> {
 }
 
 async function readEvents(handler: Handler, threadId: string): Promise<EventsBody> {
-  const response = await handler.fetch(eventsRequest(threadId))
-  expect(response.status).toBe(200)
-  expect(response.headers.get("cache-control")).toBe("no-store")
-  return (await response.json()) as EventsBody
-}
-
-async function createThread(handler: Handler, metadata?: Record<string, unknown>): Promise<string> {
-  const created = await handler.fetch(createThreadRequest(metadata))
-  expect(created.status).toBe(200)
-  return ((await created.json()) as { thread_id: string }).thread_id
+  return JSON.parse(JSON.stringify(await handler.read(threadId))) as EventsBody
 }
 
 type Ev = BaseEvent & {
@@ -227,82 +213,74 @@ function of(body: EventsBody, type: string): Ev[] {
 
 // ---------------------------------------------------------------------------
 
-describe("GET /threads/:thread_id/events", () => {
-  it("returns 404 thread_not_found for an unknown thread, same bytes under a denying policy", async () => {
-    const open = await createHandler(await fixtureApp())
-    const miss = await open.fetch(eventsRequest("t-missing"))
-    expect(miss.status).toBe(404)
-    expect(((await miss.clone().json()) as ErrorBody).error.details?.code).toBe("thread_not_found")
-
-    const gated = await createHandler(await fixtureApp(), undefined, {
-      fallback: () => ({ decision: "deny" }),
+describe("Standard Thread history", () => {
+  const read = (id: string, headers: Record<string, string> = {}) =>
+    new Request(`http://localhost/threads/${id}/history`, { headers })
+  const run = (id: string) =>
+    new Request("http://localhost/runs/wait", {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-allow": "1" },
+      body: JSON.stringify({
+        thread_id: id,
+        agent_id: "/echo#graph",
+        input: {},
+        if_not_exists: "create",
+      }),
     })
-    const denied = await gated.fetch(eventsRequest("t-missing"))
+  it("hides denied records and rejects the retired events endpoint", async () => {
+    const handler = await createHandler(await fixtureApp(), undefined, {
+      fallback: (req) =>
+        req.operation === "thread.history"
+          ? { decision: "deny", status: 404 }
+          : { decision: "allow" },
+    })
+    const id = crypto.randomUUID()
+    const miss = await handler.fetch(read(crypto.randomUUID()))
+    expect(miss.status).toBe(404)
+    expect((await handler.fetch(run(id))).status).toBe(200)
+    const denied = await handler.fetch(read(id))
     expect(denied.status).toBe(404)
     expect(await denied.text()).toBe(await miss.text())
-  })
-
-  it("denies a read of an existing thread with the same 404 bytes as a miss", async () => {
-    const miss = await (
-      await (await createHandler(await fixtureApp())).fetch(eventsRequest("t-missing"))
-    ).text()
-    const gated = await createHandler(await fixtureApp(), undefined, {
-      fallback: (req) => ({ decision: req.action === "read" ? "deny" : "allow" }),
-    })
-    await drain(await gated.fetch(runStreamRequest("t-exists", "/echo#graph")))
-    const denied = await gated.fetch(eventsRequest("t-exists"))
-    expect(denied.status).toBe(404)
-    expect(await denied.text()).toBe(miss)
-  }, 30_000)
-
-  it("uses the thread.events operation as a read and the parking route's middleware", async () => {
-    const seen: Array<{ operation: string; action: string }> = []
-    const handler = await createHandler(await fixtureApp(), undefined, {
-      fallback: (req) => {
-        seen.push({ action: req.action, operation: req.operation })
-        return { decision: "allow" }
+    expect((await handler.fetch(new Request(`http://localhost/threads/${id}/events`))).status).toBe(
+      404,
+    )
+  }, 30000)
+  it("checks the contributing Agent and records the standard read policy operation", async () => {
+    const middleware = `import {defineMiddleware,allow,reject} from "@b4run/sdk"
+   export default defineMiddleware(req=>req.headers["x-allow"]==="1"?allow():reject(403,{method:req.method}))`
+    const seen: string[] = []
+    const handler = await createHandler(
+      await fixtureApp({ "src/middleware.ts": middleware }),
+      undefined,
+      {
+        fallback: (req) => {
+          seen.push(req.action + ":" + req.operation)
+          return { decision: "allow" }
+        },
       },
-    })
-    await drain(await handler.fetch(runStreamRequest("t-ops", "/echo#graph")))
-    const response = await handler.fetch(eventsRequest("t-ops"))
-    expect(response.status).toBe(200)
-    expect(seen).toContainEqual({ action: "read", operation: "thread.events" })
-    // A graph route never checkpoints, so a known thread with no transcript has no events.
-    const body = (await response.json()) as EventsBody
-    expect(body).toEqual({
-      events: [],
-      status: "idle",
-      threadId: "t-ops",
-      truncated: false,
-      warnings: [],
-    })
-  }, 30_000)
-
-  it("runs the route's middleware with a GET", async () => {
-    const middleware = [
-      'import { defineMiddleware, allow, reject } from "@b4run/sdk"',
-      "export default defineMiddleware((req) =>",
-      '  req.headers["x-allow"] === "1" ? allow() : reject(403, { method: req.method, routeId: req.routeId }),',
-      ")",
-      "",
-    ].join("\n")
-    const handler = await createHandler(await fixtureApp({ "src/middleware.ts": middleware }))
-    const threadId = await createThread(handler, { route: "/echo#graph" })
-    const rejected = await handler.fetch(eventsRequest(threadId))
-    expect(rejected.status).toBe(403)
-    expect(await rejected.json()).toEqual({ method: "GET", routeId: "/echo" })
-    const allowed = await handler.fetch(eventsRequest(threadId, { "x-allow": "1" }))
+    )
+    const id = crypto.randomUUID()
+    expect((await handler.fetch(run(id))).status).toBe(200)
+    expect((await handler.fetch(read(id))).status).toBe(404)
+    const allowed = await handler.fetch(read(id, { "x-allow": "1" }))
     expect(allowed.status).toBe(200)
-  }, 30_000)
-
-  it("returns a 409 thread_route_unknown for a thread that never ran", async () => {
+    expect(seen).toContain("read:thread.history")
+    expect(await allowed.json()).toMatchObject([])
+  }, 30000)
+  it("reports an empty transcript before the first Run", async () => {
     const handler = await createHandler(await fixtureApp())
-    const threadId = await createThread(handler)
-    const response = await handler.fetch(eventsRequest(threadId))
-    expect(response.status).toBe(409)
-    expect(((await response.json()) as ErrorBody).error.details?.code).toBe("thread_route_unknown")
+    const created = await handler.fetch(
+      new Request("http://localhost/threads", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: "{}",
+      }),
+    )
+    const { thread_id } = (await created.json()) as { thread_id: string }
+    expect(await (await handler.fetch(read(thread_id))).json()).toMatchObject([])
   })
-
+})
+describe("Native checkpoint events projection", () => {
   it("replays a drained run as its AG-UI events", async () => {
     await withAimock(
       script()
@@ -344,7 +322,7 @@ describe("GET /threads/:thread_id/events", () => {
     )
     const handler = await createHandler(await fixtureApp())
     const text = await readSseText(await handler.fetch(parkRunRequest("t-park", "deploy")))
-    expect(text).toContain("event: interrupt")
+    expect(text).toContain("RUN_FINISHED")
 
     const parked = await readEvents(handler, "t-park")
     expect(parked.status).toBe("interrupted")
@@ -352,9 +330,7 @@ describe("GET /threads/:thread_id/events", () => {
     expect(parkedLast.type).toBe("RUN_FINISHED")
     expect(parkedLast.outcome?.type).toBe("interrupt")
 
-    const pending = (await (await handler.fetch(pendingInterruptsRequest("t-park"))).json()) as {
-      interrupts: Array<{ interruptId: string }>
-    }
+    const pending = await handler.read("t-park")
     const interruptId = pending.interrupts[0]?.interruptId ?? ""
     expect(interruptId).not.toBe("")
     expect(parkedLast.outcome?.interrupts[0]?.id).toBe(interruptId)
@@ -381,9 +357,7 @@ describe("GET /threads/:thread_id/events", () => {
 
     const last = parked.events.at(-1) as Ev
     expect(last.type).toBe("RUN_FINISHED")
-    const pending = (await (await handler.fetch(pendingInterruptsRequest("t-grant"))).json()) as {
-      interrupts: Array<{ grant?: string }>
-    }
+    const pending = await handler.read("t-grant")
     expect(typeof pending.interrupts[0]?.grant).toBe("string")
     expect(last.outcome?.interrupts[0]?.metadata?.grant).toBe(pending.interrupts[0]?.grant)
   }, 60_000)
@@ -392,7 +366,9 @@ describe("GET /threads/:thread_id/events", () => {
     const saver = new MemorySaver()
     const handler = await createHandler(await fixtureApp(), saver)
     // The route is recorded on the row, as a server restart leaves it.
-    const threadId = await createThread(handler, { route: "/echo#graph" })
+    const threadId = (
+      await handler.threadsStore.createThread({ metadata: { route: "/echo#graph" } })
+    ).thread_id
     // 2001 trivial root checkpoints: one user message each, ids in time order.
     const total = TURNS_CHECKPOINT_CAP + 1
     const base = Date.parse("2026-10-05T00:00:00.000Z")

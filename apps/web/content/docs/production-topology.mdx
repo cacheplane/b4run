@@ -27,15 +27,15 @@ Where the host allows it, use one pool that your app creates and closes. Handle 
 
 ## Add replicas safely
 
-Replicas need shared persistence **and** guaranteed thread-aware routing or serialization. B4.run has no distributed run coordinator. Each handler's one-run-per-thread gate and cancellation registry are process-local.
+Replicas need shared persistence and coordinated admission. The standard Agent Protocol runtime uses a single SQLite execution owner by default. Register coordinated Postgres runtime storage to share durable operations between workers. Native AG-UI still has a process-local execution registry.
 
-For Agent Protocol routes, the thread id is in the path, as in `/threads/:thread_id/runs/stream` and `/threads/:thread_id/cancel`. Route every operation for an active thread (cancellation included) to the instance running it, or put a distributed coordinator in front of execution. A persisted `busy` status is metadata. It's not a safe lock.
+Pass the Thread UUID in the creation body. Target cancellation with `POST /runs/:run_id/cancel`. Use a shared runtime storage installation for all replicas handling the same Thread.
 
-AG-UI sends its `threadId` in the request body to `/agui/:routeId`, so a plain path-based load balancer can't derive thread affinity from it. Use a gateway that understands the request, a trusted affinity token set before dispatch, or another serialization design you can test under concurrent requests.
+AG-UI sends its `threadId` in the request body to `/agui/:routeId`, so a plain path-based load balancer can't derive thread affinity from it. Use a thread-aware gateway that understands the request, a trusted affinity token set before dispatch, or another serialization design you can test under concurrent requests.
 
 ## Streaming and proxy behavior
 
-Agent Protocol runs outlive their viewer. If the client disconnects from `/runs/stream` or abandons `/runs/wait`, the run keeps going until it completes, is cancelled, or the runtime shuts down. Route cancellation to the owning process.
+A Thread stream or Run observer can disconnect without stopping work. The owning `POST /runs/stream` defaults to cancellation on disconnect. Choose `on_disconnect: "continue"` only where the host advertises support.
 
 AG-UI is ephemeral. Disconnecting or cancelling its response requests cooperative Stop for the request's exact run. Configure proxies to pass server-sent events through unbuffered, keep heartbeat traffic, and allow timeouts long enough for your turns. Test disconnects at the browser, the proxy and the runtime, as well as with a direct local request.
 

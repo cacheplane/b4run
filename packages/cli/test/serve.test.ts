@@ -27,7 +27,9 @@ afterEach(async () => {
 describe("runtime route definition", () => {
   test("the Vercel route table and the path test come from one definition", () => {
     expect(VERCEL_RUNTIME_ROUTE_SRC).toBe(RUNTIME_ROUTE_SRC)
-    expect(RUNTIME_ROUTE_SRC).toBe("/(healthz|readyz|agui|threads|memory|workspace)(/.*)?")
+    expect(RUNTIME_ROUTE_SRC).toBe(
+      "/(healthz|readyz|agui|agents|runs|threads|memory|workspace)(/.*)?",
+    )
   })
 
   test("every runtime segment is owned, rooted and nested", () => {

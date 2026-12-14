@@ -11,8 +11,7 @@ const CAPABILITIES_TIMEOUT_MS = 10_000
 
 /**
  * An AG-UI `HttpAgent` for a B4.run route that can also report what the route
- * honors. `getCapabilities()` reads `GET` on the same URL the agent runs
- * against (`/agui/:routeId`), with the same headers and `fetch`, so a caller
+ * honors. `getCapabilities()` reads the standard Agent resource for the native route, with the same headers and `fetch`, so a caller
  * that is allowed to run the route is the caller that sees its capabilities.
  *
  * CopilotKit's runtime calls `getCapabilities()` for every registered agent
@@ -67,20 +66,30 @@ export class B4HttpAgent extends HttpAgent {
   }
 
   async getCapabilities(): Promise<AgentCapabilities> {
-    const response = await this.fetch(this.url, {
+    const match = /^(.*)\/agui\/([^/?#]+)$/.exec(this.url)
+    if (!match?.[2]) throw new Error("Expected an AG-UI route URL")
+    const id = decodeURIComponent(match[2])
+    const agentUrl = `${match[1]}/agents/${match[2]}`
+    const response = await this.fetch(agentUrl, {
       headers: { ...withoutHeader(this.headers, "accept"), Accept: "application/json" },
       method: "GET",
       signal: AbortSignal.timeout(CAPABILITIES_TIMEOUT_MS),
     })
     if (!response.ok) {
       await response.body?.cancel()
-      throw new Error(`B4.run capabilities request failed: ${response.status} ${this.url}`)
+      throw new Error(`B4.run capabilities request failed: ${response.status} ${agentUrl}`)
     }
     // The schema's inferred output spells optionals as `T | undefined`; the
     // generated `AgentCapabilities` spells them as absent-or-present. Same
     // wire shape — the parse validated it — so the assertion only reconciles
     // the two spellings under exactOptionalPropertyTypes.
-    return AgentCapabilitiesSchema.parse(await response.json()) as AgentCapabilities
+    const agent: unknown = await response.json()
+    if (!isRecord(agent) || agent.agent_id !== id || !isRecord(agent.capabilities))
+      throw new Error("Mismatched Agent resource")
+    const native = agent.capabilities["run.b4.agui"]
+    if (!isRecord(native) || native.v !== 1 || native.path !== `/agui/${encodeURIComponent(id)}`)
+      throw new Error("Missing AG-UI declaration for Agent")
+    return AgentCapabilitiesSchema.parse(native.capabilities) as AgentCapabilities
   }
 }
 

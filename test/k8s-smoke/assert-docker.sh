@@ -1570,12 +1570,13 @@ extract_tool_content() {
     (.messages // .values.messages // [])
     | map(select(
         ( ((.id? // []) | if type=="array" then (.[-1] // "") else . end) == "ToolMessage" )
+        or (.role? == "tool")
         or (.type? == "tool")
       ))
     | map(select(((.kwargs.name? // .name?) == "runBash")))
     | (.[0] // {})
     | (.kwargs.content? // .content? // "")
-    | (try fromjson catch .)
+    | . as $content | (try fromjson catch $content)
     | (if type == "object" then (.stdout // "") else . end)
   '
 }
@@ -1612,6 +1613,18 @@ assert_expected_sandbox_set() {
   fi
 }
 
+confirm_sandbox_container_gone() {
+  if list_exact_container_ids "$SBX_NAME" && [ -z "$LIST_RESULT" ]; then
+    SBX_ID=""
+    SBX_THREAD_LABEL=""
+    SBX_IDENTITY_LABEL=""
+    return 0
+  fi
+  echo "CLEANUP OWNERSHIP ERROR: cannot confirm sandbox absence after failed label inspection" >&2
+  invalidate_sandbox_claims
+  return 1
+}
+
 poll_exact_sandbox_names() {
   if [ -n "$SBX_ID" ]; then
     if list_exact_container_ids "$SBX_NAME"; then
@@ -1627,24 +1640,26 @@ poll_exact_sandbox_names() {
         invalidate_sandbox_claims
         return 1
       fi
+      # DELETE commits before provider teardown. The exact object can
+      # disappear between listing and inspection. Only a fresh successful
+      # absence check can discharge that claim after a failed inspect.
       if read_sandbox_thread_label "$SBX_ID"; then
-        POLL_THREAD=$READ_RESULT
+        if [ "$READ_RESULT" != "$SBX_THREAD_LABEL" ]; then
+          echo "CLEANUP OWNERSHIP ERROR: sandbox labels changed after Agent Protocol DELETE" >&2
+          invalidate_sandbox_claims
+          return 1
+        fi
+        if read_sandbox_identity_label "$SBX_ID"; then
+          if [ "$READ_RESULT" != "$SBX_IDENTITY_LABEL" ]; then
+            echo "CLEANUP OWNERSHIP ERROR: sandbox labels changed after Agent Protocol DELETE" >&2
+            invalidate_sandbox_claims
+            return 1
+          fi
+        else
+          confirm_sandbox_container_gone || return 1
+        fi
       else
-        echo "CLEANUP OWNERSHIP ERROR: sandbox labels changed after Agent Protocol DELETE" >&2
-        invalidate_sandbox_claims
-        return 1
-      fi
-      if read_sandbox_identity_label "$SBX_ID"; then
-        POLL_IDENTITY=$READ_RESULT
-      else
-        echo "CLEANUP OWNERSHIP ERROR: sandbox labels changed after Agent Protocol DELETE" >&2
-        invalidate_sandbox_claims
-        return 1
-      fi
-      if [ "$POLL_THREAD" != "$SBX_THREAD_LABEL" ] || [ "$POLL_IDENTITY" != "$SBX_IDENTITY_LABEL" ]; then
-        echo "CLEANUP OWNERSHIP ERROR: sandbox labels changed after Agent Protocol DELETE" >&2
-        invalidate_sandbox_claims
-        return 1
+        confirm_sandbox_container_gone || return 1
       fi
     else
       SBX_ID=""
@@ -1669,6 +1684,9 @@ poll_exact_sandbox_names() {
       fi
       if read_volume_fingerprint "$SBX_VOLUME_NAME"; then
         POLL_FINGERPRINT=$READ_RESULT
+      elif list_exact_volume_names "$SBX_VOLUME_NAME" && [ -z "$LIST_RESULT" ]; then
+        SBX_VOLUME_FINGERPRINT=""
+        return 0
       else
         echo "CLEANUP OWNERSHIP ERROR: sandbox volume fingerprint read failed after Agent Protocol DELETE" >&2
         reject_sandbox_claims
@@ -1890,7 +1908,9 @@ if TID=$(printf '%s' "$THREAD_JSON" | jq -r '.thread_id // empty'); then :; else
   fail "could not parse POST /threads response"
 fi
 [ -n "$TID" ] || fail "no thread_id in POST /threads response: $THREAD_JSON"
-RESOURCE_ID=$(node --input-type=module -e 'import { createHash } from "node:crypto"; process.stdout.write(createHash("sha256").update(JSON.stringify(["b4-sandbox-scope-v1", "sandbox-smoke", process.argv[1]])).digest("hex").slice(0, 40))' "$TID")
+GENERATION=$(printf '%s' "$THREAD_JSON" | jq -r '.metadata.b4.generation // empty')
+[ -n "$GENERATION" ] || fail "missing thread generation"
+RESOURCE_ID=$(node --input-type=module -e 'import { createHash } from "node:crypto"; process.stdout.write(createHash("sha256").update(JSON.stringify(["b4-sandbox-scope-v1", "sandbox-smoke", process.argv[1]])).digest("hex").slice(0, 40))' "protocol-$GENERATION")
 SBX_NAME="${SBX_PREFIX}${RESOURCE_ID}"
 SBX_VOLUME_NAME="${SBX_VOL_PREFIX}${RESOURCE_ID}"
 echo "==> thread_id=$TID (sandbox=${SBX_NAME}, volume=${SBX_VOLUME_NAME})"
@@ -1906,12 +1926,12 @@ RUN_STARTED=1
 SBX_ADOPTION_STATE="pending"
 if run_bounded_capture_for "$SMOKE_RUN_TIMEOUT_SECONDS" \
     curl -fsS --max-time "$SMOKE_RUN_CURL_MAX_TIME_SECONDS" \
-    -X POST "${BASE}/threads/${TID}/runs/wait" \
+    -X POST "${BASE}/runs/wait" \
     -H 'content-type: application/json' \
-    -d "{\"route\":\"${ROUTE}\",\"input\":{\"messages\":[{\"role\":\"user\",\"content\":\"identify the sandbox\"}]}}"; then
+    -d "{\"thread_id\":\"${TID}\",\"agent_id\":\"${ROUTE}\",\"input\":{\"messages\":[{\"role\":\"user\",\"content\":\"identify the sandbox\"}]}}"; then
   RUN_JSON=$RUN_BOUNDED_OUTPUT
 else
-  fail "POST /threads/${TID}/runs/wait request failed"
+  fail "POST /runs/wait request failed"
 fi
 
 adopt_sandbox_claims || fail "sandbox ownership could not be adopted after runs/wait"
@@ -1922,11 +1942,11 @@ if CONTENT=$(extract_tool_content "$RUN_JSON"); then :; else
   fail "could not parse runBash tool-result content"
 fi
 if [ -z "$CONTENT" ] || [ "$CONTENT" = "null" ]; then
-  echo "==> runs/wait carried no runBash tool message; falling back to GET /state" >&2
-  if run_bounded_capture curl -fsS "${BASE}/threads/${TID}/state"; then
+  echo "==> runs/wait carried no runBash tool message; falling back to GET Thread" >&2
+  if run_bounded_capture curl -fsS "${BASE}/threads/${TID}"; then
     STATE_JSON=$RUN_BOUNDED_OUTPUT
   else
-    fail "GET /threads/${TID}/state failed"
+    fail "GET /threads/${TID} failed"
   fi
   if CONTENT=$(extract_tool_content "$STATE_JSON"); then :; else
     fail "could not parse runBash tool-result content from state"

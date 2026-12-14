@@ -64,7 +64,7 @@ describe("createThreadAccessHarness", () => {
     })
     await harness.check({
       action: "read",
-      operation: "thread.state",
+      operation: "thread.history",
       principal: { id: "u-1" },
       requestedMetadata: { tenant: "acme" },
       thread: {
@@ -77,7 +77,7 @@ describe("createThreadAccessHarness", () => {
       },
       threadId: "t-9",
     })
-    expect(received?.operation).toBe("thread.state")
+    expect(received?.operation).toBe("thread.history")
     expect(received?.principal).toEqual({ id: "u-1" })
     expect(received?.thread?.access).toEqual({ ownerId: "u-1" })
     expect(received?.requestedMetadata).toEqual({ tenant: "acme" })
@@ -119,11 +119,28 @@ describe("createThreadAccessHarness", () => {
     await harness.check({ action: "read", threadId: "t-1" })
     await harness.check({
       action: "update",
-      operation: "run.resume",
+      operation: "input.respond",
       resuming: true,
       threadId: "t-1",
     })
     expect(received.map((req) => req.resuming)).toEqual([false, true])
+  })
+
+  it("reports POST for standard search and Run controls under their read, update and delete policies", async () => {
+    const seen: ThreadAccessRequest[] = []
+    const harness = createThreadAccessHarness({
+      policy: defineThreadAccess({
+        fallback: (req) => {
+          seen.push(req)
+          return permit()
+        },
+      }),
+    })
+    await harness.check({ action: "read", operation: "run.search" })
+    await harness.check({ action: "update", operation: "run.cancel" })
+    await harness.check({ action: "delete", operation: "run.rollback" })
+    await harness.check({ action: "delete", operation: "run.delete" })
+    expect(seen.map((req) => req.method)).toEqual(["POST", "POST", "POST", "DELETE"])
   })
 
   it("runs the result through the runtime's own normalization, so a malformed return denies", async () => {
@@ -167,7 +184,7 @@ describe("createAgentProtocolInjector({ threadAccess, auth })", () => {
     })
     try {
       const denied = await ap.inject({ method: "POST", payload: {}, url: "/threads" })
-      expect(denied.statusCode).toBe(403)
+      expect(denied.statusCode).toBe(404)
 
       const allowed = await ap.inject({
         headers: { "x-api-key": "secret" },

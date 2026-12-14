@@ -1,7 +1,8 @@
 import { appendFileSync, existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
-import { afterEach, expect, it } from "vitest"
+import { afterEach, expect, it, vi } from "vitest"
+import { runtimeStorageRegistration } from "../src/lib/runtime/storage-host.ts"
 import { body, fixture } from "./fixtures/protocol-admission.ts"
 
 async function executor() {
@@ -57,6 +58,38 @@ it("dispatches an accepted never-started Run after reopening the execution host"
   expect(snapshot.inbox[0]?.status).toBe("applied")
   expect(snapshot.thread?.thread.status).toBe("idle")
 })
+it("drops an obsolete poll result without reclaiming a successfully released Run", async () => {
+  const { f } = await setup()
+  const accepted = await f.admit(body({ on_completion: "keep" }))
+  const backend = runtimeStorageRegistration(f.storage).execution
+  if (!backend) throw new Error("Missing execution backend")
+  const { createExecutionHost } = await executor()
+  const host = createExecutionHost({
+    storage: f.storage,
+    async invoke() {
+      return { values: { ok: true } }
+    },
+  })
+  cleanups.push(() => host.close())
+  // Another replica scanned the pending queue before this worker's claim and
+  // reached its own claim only after this worker released the finished Run.
+  const candidates = await backend.listCandidates()
+  expect(candidates).toContain(accepted.threadId)
+  await host.tick()
+  await host.idle()
+  const finished = await f.snapshot(accepted.threadId)
+  expect(finished.thread?.thread.status).toBe("idle")
+  expect(finished.runs[0]?.unwoundAt).toEqual(expect.any(String))
+  const delayed = vi.spyOn(backend, "listCandidates").mockResolvedValueOnce(candidates)
+  try {
+    await host.tick()
+    await host.idle()
+    expect(await f.snapshot(accepted.threadId)).toEqual(finished)
+  } finally {
+    delayed.mockRestore()
+  }
+})
+
 it("uses durable polling after a missed wakeup with unchanged product intervals", async () => {
   const { f, counter } = await setup()
   const { createExecutionHost } = await executor()

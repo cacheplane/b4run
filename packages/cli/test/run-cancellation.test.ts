@@ -2,8 +2,7 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises"
 import { createRequire } from "node:module"
 import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
-import { createThreadsStore } from "@b4run/sqlite-storage"
-import { afterEach, describe, expect, it, vi } from "vitest"
+import { afterEach, describe, expect, it } from "vitest"
 import { createRuntimeFetchHandler } from "../src/lib/dev/runtime-fetch-handler.js"
 
 const cleanup: Array<() => Promise<void> | void> = []
@@ -132,6 +131,18 @@ async function setupBlockingRoute(options: { readonly apSseHeartbeatIntervalMs?:
     "src/app/boom/index.ts": BOOM_ROUTE,
     "src/app/other/index.ts": OTHER_ROUTE,
     "src/app/opaque/index.ts": OPAQUE_ROUTE,
+    "src/app/outcome/index.ts": OPAQUE_ROUTE.replace(
+      "graph = async (input)",
+      "workflow = async (input,ctx)",
+    ).replace(
+      "return {ok:true}",
+      `
+      if(ctx.signal.aborted) throw new Error("unexpected hard abort")
+      if(input.mode==="observe")ctx.stopSignal?.throwIfAborted()
+      if(input.mode==="failure")throw new Error("independent failure")
+      return {cancelled:true}
+    `,
+    ),
     "src/app/sleepy/index.ts": blockingGraphSource(
       join(appRoot, "started.json"),
       join(appRoot, "release.json"),
@@ -207,14 +218,6 @@ async function setupFaultyThreadsStore() {
   return { appRoot, handler }
 }
 
-function otherRunRequest(threadId: string): Request {
-  return new Request(`http://localhost/threads/${threadId}/runs/stream`, {
-    body: JSON.stringify({ input: {}, route: "/other#graph" }),
-    headers: { "content-type": "application/json" },
-    method: "POST",
-  })
-}
-
 function agUiRunRequest(threadId: string, route = "/other#graph"): Request {
   return new Request(`http://localhost/agui/${encodeURIComponent(route)}`, {
     body: JSON.stringify({
@@ -231,907 +234,230 @@ function agUiRunRequest(threadId: string, route = "/other#graph"): Request {
   })
 }
 
-function runStreamRequest(
-  threadId: string,
-  startedFile: string,
-  releaseFile: string,
-  route = "/blocking#graph",
-): Request {
-  return new Request(`http://localhost/threads/${threadId}/runs/stream`, {
-    body: JSON.stringify({
-      input: { releaseFile, startedFile },
-      route,
+type Fixture = Awaited<ReturnType<typeof setupBlockingRoute>>
+function send(
+  f: Fixture,
+  path: string,
+  body?: unknown,
+  method = body === undefined ? "GET" : "POST",
+  signal?: AbortSignal,
+) {
+  return f.handler.fetch(
+    new Request("http://localhost" + path, {
+      method,
+      ...(signal ? { signal } : {}),
+      ...(body === undefined
+        ? {}
+        : { headers: { "content-type": "application/json" }, body: JSON.stringify(body) }),
     }),
-    headers: { "content-type": "application/json" },
-    method: "POST",
-  })
+  )
 }
-
-/** Reads the response body to completion so the run finishes and close() can drain cleanly. */
-async function drain(response: Response): Promise<void> {
-  const reader = response.body?.getReader()
-  if (!reader) return
+function run(
+  f: Fixture,
+  thread_id: string,
+  agent_id = "/other#graph",
+  input: unknown = {},
+  binding = "wait",
+  signal?: AbortSignal,
+) {
+  return send(
+    f,
+    "/runs/" + binding,
+    { thread_id, agent_id, if_not_exists: "create", input },
+    "POST",
+    signal,
+  )
+}
+async function start(f: Fixture, binding = "wait", agent = "/blocking#graph", mode?: string) {
+  const threadId = crypto.randomUUID()
+  const response = run(
+    f,
+    threadId,
+    agent,
+    { startedFile: f.startedFile, releaseFile: f.releaseFile, mode },
+    binding,
+  )
+  await waitForFile(f.startedFile)
+  const rows = (await (await send(f, "/runs/search", { thread_id: threadId })).json()) as {
+    run_id: string
+  }[]
+  expect(rows).toHaveLength(1)
+  const path = "/runs/" + rows[0]?.run_id
+  const cancel = () => send(f, path + "/cancel", undefined, "POST")
+  return { path, response, threadId, cancel }
+}
+async function assertBusy(f: Fixture, threadId: string) {
+  const response = await run(f, threadId)
+  expect(response.status).toBe(409)
+  expect(await response.json()).toMatchObject({ code: "thread_busy" })
+}
+const text = new TextDecoder()
+async function frames(reader: ReadableStreamDefaultReader<Uint8Array>) {
+  let output = ""
   for (;;) {
-    const { done } = await reader.read()
-    if (done) return
+    const { value, done } = await reader.read()
+    if (done) return output
+    output += text.decode(value)
   }
 }
-
-/** Reads the response body to completion, returning it as decoded SSE text. */
-async function readSseText(response: Response): Promise<string> {
-  const reader = response.body?.getReader()
-  if (!reader) return ""
-  return await readSseReaderText(reader)
+function terminal(events: string) {
+  expect(events.match(/^event: end$/gm)).toHaveLength(1)
+  return JSON.parse(events.split("event: end\ndata: ")[1] ?? "")
 }
-
-/** Drains an already-acquired SSE reader, returning its decoded text. */
-async function readSseReaderText(reader: ReadableStreamDefaultReader<Uint8Array>): Promise<string> {
-  const decoder = new TextDecoder()
-  let text = ""
-  for (;;) {
-    const { done, value } = await reader.read()
-    if (done) return text
-    text += decoder.decode(value, { stream: true })
-  }
-}
-
-function sseFrames(text: string): Array<Record<string, unknown>> {
-  return text
-    .split("\n\n")
-    .map((frame) => frame.split("\n").find((line) => line.startsWith("data: ")))
-    .flatMap((line) => (line ? [JSON.parse(line.slice(6)) as Record<string, unknown>] : []))
-}
-
-function cancelRequest(threadId: string): Request {
-  return new Request(`http://localhost/threads/${threadId}/cancel`, {
-    method: "POST",
-  })
-}
-
-function runWaitRequest(
-  threadId: string,
-  startedFile: string,
-  releaseFile: string,
-  route = "/blocking#graph",
-): Request {
-  return new Request(`http://localhost/threads/${threadId}/runs/wait`, {
-    body: JSON.stringify({
-      input: { releaseFile, startedFile },
-      route,
-    }),
-    headers: { "content-type": "application/json" },
-    method: "POST",
-  })
-}
-
-// ---------------------------------------------------------------------------
-// Fixture: a thread parked on a real (checkpointer-backed) HITL interrupt, for
-// exercising /resume. The checkpointer is faked via b4.config.ts — the same
-// mechanism packages/cli/test/resume-endpoint.test.ts uses to seed a pending
-// __interrupt__ — so readPendingInterrupts() sees a genuine pending interrupt
-// without needing a live agent-mode graph to produce one. The resumed route
-// itself is the same blocking pattern as BLOCKING_ROUTE above, except the
-// resume endpoint always invokes it with `input: {}`, so the started/release
-// file paths are baked into the generated source as literals instead of being
-// threaded through the request body.
-// ---------------------------------------------------------------------------
-
-const RESUME_INTERRUPT_ID = "perm-1"
-
-const RESUME_CHECKPOINTER_CONFIG = [
-  "export default {",
-  "  checkpointer: {",
-  "    getTuple: async () => ({",
-  "      pendingWrites: [[",
-  '        "33a12321-3ec2-56a7-b4d7-0337886c4386",',
-  '        "__interrupt__",',
-  "        {",
-  '          id: "3336d0e0a2d4f198ef9aecd09cd7ac27",',
-  `          value: { interruptId: ${JSON.stringify(RESUME_INTERRUPT_ID)} },`,
-  "        },",
-  "      ]],",
-  "    }),",
-  "  },",
-  "};",
-  "",
-].join("\n")
-
-function resumeBlockingRoute(startedFile: string, releaseFile: string): string {
-  return blockingGraphSource(startedFile, releaseFile)
-}
-
-async function setupResumeInterrupt(options: { readonly apSseHeartbeatIntervalMs?: number } = {}) {
-  const appRoot = await mkdtemp(join(tmpdir(), "b4-run-cancellation-resume-"))
-  cleanup.push(() => rm(appRoot, { force: true, recursive: true }))
-
-  const startedFile = join(appRoot, "resume-started.json")
-  const releaseFile = join(appRoot, "resume-release.json")
-
-  const files: Record<string, string> = {
-    "b4.config.ts": RESUME_CHECKPOINTER_CONFIG,
-    "package.json": '{ "name": "run-cancellation-resume-fixture", "type": "module" }\n',
-    "src/app/resume-blocking/index.ts": resumeBlockingRoute(startedFile, releaseFile),
-  }
-  for (const [rel, body] of Object.entries(files)) {
-    const filePath = join(appRoot, rel)
-    await mkdir(dirname(filePath), { recursive: true })
-    await writeFile(filePath, body, "utf8")
-  }
-
-  // Short drain deadline: these fixtures deliberately leave a route running
-  // after cancellation (that is the property under test), and close() now waits
-  // for in-flight runs. Without a bound, afterEach cleanup would block for the
-  // full 30s default on every cancellation test.
-  const handler = await createRuntimeFetchHandler({
-    appRoot,
-    drainDeadlineMs: 250,
-    ...(options.apSseHeartbeatIntervalMs !== undefined
-      ? { apSseHeartbeatIntervalMs: options.apSseHeartbeatIntervalMs }
-      : {}),
-  })
-  cleanup.push(() => handler.close())
-
-  cleanup.push(() => writeFile(releaseFile, "release"))
-
-  return {
-    appRoot,
-    handler,
-    releaseFile,
-    releaseRoute: () => writeFile(releaseFile, "release"),
-    startedFile,
-  }
-}
-
-function resumeRequest(threadId: string, route = "/resume-blocking#graph"): Request {
-  return new Request(`http://localhost/threads/${threadId}/resume`, {
-    body: JSON.stringify({
-      resume: [
-        {
-          interruptId: RESUME_INTERRUPT_ID,
-          payload: "once",
-          status: "resolved",
-        },
-      ],
-      route,
-    }),
-    headers: { "content-type": "application/json" },
-    method: "POST",
-  })
-}
-
-// ---------------------------------------------------------------------------
-// Tests
-// ---------------------------------------------------------------------------
-
-describe("AP SSE keepalives", () => {
-  it("does not share mutable heartbeat bytes between /runs/stream ticks", async () => {
-    const { handler, startedFile, releaseFile, releaseRoute } = await setupBlockingRoute({
-      apSseHeartbeatIntervalMs: 10,
-    })
-    const response = await handler.fetch(
-      runStreamRequest("t-stream-heartbeat-mutable-bytes", startedFile, releaseFile),
-    )
-    const reader = response.body?.getReader()
-    if (!reader) throw new Error("expected /runs/stream response body")
-
-    try {
-      await waitForFile(startedFile)
-      const first = await reader.read()
-      if (first.done) throw new Error("expected first heartbeat")
-      expect(new TextDecoder().decode(first.value)).toBe(": ping\n\n")
-      first.value[0] = 0
-
-      const second = await reader.read()
-      if (second.done) throw new Error("expected second heartbeat")
-      expect(new TextDecoder().decode(second.value)).toBe(": ping\n\n")
-    } finally {
-      await releaseRoute()
-      await readSseReaderText(reader)
-    }
-  }, 30_000)
-
-  it("keeps /runs/stream alive while a blocking route is active", async () => {
-    const { handler, startedFile, releaseFile, releaseRoute } = await setupBlockingRoute({
-      apSseHeartbeatIntervalMs: 10,
-    })
-
-    const response = await handler.fetch(
-      runStreamRequest("t-stream-heartbeat", startedFile, releaseFile),
-    )
-    expect(response.status).toBe(200)
-    expect(response.headers.get("content-type")).toBe("text/event-stream")
-    expect(response.headers.get("cache-control")).toBe("no-cache, no-transform")
-    expect(response.headers.get("connection")).toBe("keep-alive")
-
-    await waitForFile(startedFile)
-    const reader = response.body?.getReader()
-    if (!reader) throw new Error("expected /runs/stream response body")
+describe("Run stream heartbeat", () => {
+  it("sends fresh bytes until execution settles and no heartbeats after end", async () => {
+    const f = await setupBlockingRoute({ apSseHeartbeatIntervalMs: 10 })
+    const { response } = await start(f, "stream")
+    const stream = await response
+    expect(stream.headers.get("cache-control")).toBe("no-cache, no-transform")
+    expect(stream.headers.get("content-type")).toContain("text/event-stream")
+    const reader = stream.body?.getReader()
+    if (!reader) throw new Error("Expected Run stream")
+    expect(text.decode((await reader.read()).value)).toContain("event: metadata")
     const first = await reader.read()
-    expect(first.done).toBe(false)
-    expect(new TextDecoder().decode(first.value)).toBe(": ping\n\n")
-
-    await releaseRoute()
-    const text = await readSseReaderText(reader)
-    expect(text.replaceAll(": ping\n\n", "")).toBe('event: done\ndata: {"output":{"ok":true}}\n\n')
-    expect(handler.state.activeRequests).toBe(0)
+    expect(text.decode(first.value)).toBe(": ping\n\n")
+    first.value?.fill(0)
+    expect(text.decode((await reader.read()).value)).toBe(": ping\n\n")
+    await f.releaseRoute()
+    const events = await frames(reader)
+    expect(terminal(events)).toMatchObject({ run: { status: "success" }, values: { ok: true } })
+    expect(events.split("event: end")[1]).not.toContain(": ping")
   }, 30_000)
-
-  it("keeps /resume alive while a blocking route is active", async () => {
-    const { handler, startedFile, releaseRoute } = await setupResumeInterrupt({
-      apSseHeartbeatIntervalMs: 10,
+  it("ends a failed Run once and permits a subsequent execution", async () => {
+    const f = await setupBlockingRoute({ apSseHeartbeatIntervalMs: 10 })
+    const thread = crypto.randomUUID()
+    const failure = await run(f, thread, "/boom#graph", {}, "stream")
+    const events = await failure.text()
+    expect(terminal(events)).toMatchObject({ run: { status: "error" } })
+    expect(events.split("event: end")[1]).not.toContain(": ping")
+    expect(await (await run(f, thread)).json()).toMatchObject({ run: { status: "success" } })
+  }, 30_000)
+  it("disconnect ends the viewer and holds the claim until cooperative unwind", async () => {
+    const f = await setupBlockingRoute({ apSseHeartbeatIntervalMs: 10 })
+    const { response, threadId, path } = await start(f, "stream")
+    const reader = (await response).body?.getReader()
+    if (!reader) throw new Error("Expected Run stream")
+    await reader.read()
+    await reader.cancel()
+    expect(await reader.read()).toEqual({ done: true, value: undefined })
+    await assertBusy(f, threadId)
+    await f.releaseRoute()
+    expect(await (await send(f, path + "/wait")).json()).toMatchObject({
+      run: { status: "interrupted", metadata: { b4: { reason: "client_disconnect" } } },
     })
-
-    const response = await handler.fetch(resumeRequest("t-resume-heartbeat"))
-    expect(response.status).toBe(200)
-    expect(response.headers.get("content-type")).toBe("text/event-stream")
-    expect(response.headers.get("cache-control")).toBe("no-cache, no-transform")
-    expect(response.headers.get("connection")).toBe("keep-alive")
-
-    await waitForFile(startedFile)
-    const reader = response.body?.getReader()
-    if (!reader) throw new Error("expected /resume response body")
-    const first = await reader.read()
-    expect(first.done).toBe(false)
-    expect(new TextDecoder().decode(first.value)).toBe(": ping\n\n")
-
-    await releaseRoute()
-    const text = await readSseReaderText(reader)
-    expect(text.replaceAll(": ping\n\n", "")).toBe('event: done\ndata: {"output":{"ok":true}}\n\n')
-    expect(handler.state.activeRequests).toBe(0)
-  }, 30_000)
-
-  it("clears the /runs/stream heartbeat when the server cancels its viewer", async () => {
-    const clearIntervalSpy = vi.spyOn(globalThis, "clearInterval")
-    try {
-      const { handler, startedFile, releaseFile, releaseRoute } = await setupBlockingRoute({
-        apSseHeartbeatIntervalMs: 60_000,
-      })
-      const threadId = "t-stream-heartbeat-server-cancel"
-
-      const response = await handler.fetch(runStreamRequest(threadId, startedFile, releaseFile))
-      await waitForFile(startedFile)
-
-      expect((await handler.fetch(cancelRequest(threadId))).status).toBe(200)
-      await releaseRoute()
-      expect(await readSseText(response)).toBe(
-        'event: done\ndata: {"output":{"cancelled":true}}\n\n',
-      )
-      expect(clearIntervalSpy).toHaveBeenCalledTimes(1)
-
-      await releaseRoute()
-    } finally {
-      clearIntervalSpy.mockRestore()
-    }
-  }, 30_000)
-
-  it("clears the /resume heartbeat when the server cancels its viewer", async () => {
-    const clearIntervalSpy = vi.spyOn(globalThis, "clearInterval")
-    try {
-      const { handler, startedFile, releaseRoute } = await setupResumeInterrupt({
-        apSseHeartbeatIntervalMs: 60_000,
-      })
-      const threadId = "t-resume-heartbeat-server-cancel"
-
-      const response = await handler.fetch(resumeRequest(threadId))
-      await waitForFile(startedFile)
-
-      expect((await handler.fetch(cancelRequest(threadId))).status).toBe(200)
-      await releaseRoute()
-      expect(await readSseText(response)).toBe(
-        'event: done\ndata: {"output":{"cancelled":true}}\n\n',
-      )
-      expect(clearIntervalSpy).toHaveBeenCalledTimes(1)
-
-      await releaseRoute()
-    } finally {
-      clearIntervalSpy.mockRestore()
-    }
-  }, 30_000)
-
-  it("clears the /runs/stream heartbeat when its route errors", async () => {
-    const clearIntervalSpy = vi.spyOn(globalThis, "clearInterval")
-    try {
-      const { handler, startedFile, releaseFile } = await setupBlockingRoute({
-        apSseHeartbeatIntervalMs: 60_000,
-      })
-
-      const response = await handler.fetch(
-        runStreamRequest("t-stream-heartbeat-error", startedFile, releaseFile, "/boom#graph"),
-      )
-      expect(await readSseText(response)).toBe('event: done\ndata: {"output":{"error":"boom"}}\n\n')
-      expect(clearIntervalSpy).toHaveBeenCalledTimes(1)
-    } finally {
-      clearIntervalSpy.mockRestore()
-    }
-  }, 30_000)
-
-  it("keeps the heartbeat until a disconnected /runs/stream route ends", async () => {
-    const clearIntervalSpy = vi.spyOn(globalThis, "clearInterval")
-    try {
-      const { handler, startedFile, releaseFile, releaseRoute } = await setupBlockingRoute({
-        apSseHeartbeatIntervalMs: 60_000,
-      })
-
-      const response = await handler.fetch(
-        runStreamRequest("t-stream-heartbeat-disconnect", startedFile, releaseFile),
-      )
-      await waitForFile(startedFile)
-
-      await response.body?.cancel()
-      expect(handler.state.activeRequests).toBe(0)
-      expect(clearIntervalSpy).not.toHaveBeenCalled()
-
-      await releaseRoute()
-      const deadline = Date.now() + 5_000
-      while (clearIntervalSpy.mock.calls.length === 0 && Date.now() < deadline) {
-        await new Promise((resolve) => setTimeout(resolve, 25))
-      }
-      expect(clearIntervalSpy).toHaveBeenCalledTimes(1)
-    } finally {
-      clearIntervalSpy.mockRestore()
-    }
   }, 30_000)
 })
 
-describe("AP concurrency gate", () => {
-  it("returns 409 for a second concurrent run on the same thread", async () => {
-    const { handler, startedFile, releaseFile, releaseRoute } = await setupBlockingRoute()
-
-    const response1 = await handler.fetch(runStreamRequest("t-409", startedFile, releaseFile))
-    expect(response1.status).toBe(200)
-
-    await waitForFile(startedFile)
-
-    const response2 = await handler.fetch(runStreamRequest("t-409", startedFile, releaseFile))
-    expect(response2.status).toBe(409)
-    const body = (await response2.json()) as {
-      error: { message: string; details?: { code?: string } }
-    }
-    expect(body.error.message).toContain("already in flight")
-    expect(body.error.details?.code).toBe("run_in_flight")
-
-    await releaseRoute()
-    await drain(response1)
+describe("Exact Run cancellation", () => {
+  it.each(["wait", "stream"])(
+    "retains the %s claim, original agent and native work until unwind",
+    async (binding) => {
+      const f = await setupBlockingRoute({ apSseHeartbeatIntervalMs: 10 })
+      const { response, path, threadId, cancel } = await start(f, binding)
+      await assertBusy(f, threadId)
+      expect(await (await send(f, path)).json()).toMatchObject({
+        agent_id: "/blocking#graph",
+        status: "pending",
+        metadata: { b4: { phase: "running" } },
+      })
+      expect(await (await run(f, crypto.randomUUID())).json()).toMatchObject({
+        run: { status: "success" },
+      })
+      let settled = false
+      const completion = response
+        .then(async (r) => (binding === "wait" ? r.json() : terminal(await r.text())))
+        .finally(() => {
+          settled = true
+        })
+      expect((await cancel()).status).toBe(204)
+      await assertBusy(f, threadId)
+      expect(await (await send(f, "/threads/" + threadId)).json()).toMatchObject({ status: "busy" })
+      expect(settled).toBe(false)
+      await f.releaseRoute()
+      expect(await completion).toMatchObject({
+        run: { status: "interrupted", metadata: { b4: { reason: "user_stop" } } },
+      })
+      expect(await (await send(f, "/threads/" + threadId)).json()).toMatchObject({ status: "idle" })
+      expect((await cancel()).status).toBe(204)
+      expect(await (await run(f, threadId)).json()).toMatchObject({ run: { status: "success" } })
+    },
+    30_000,
+  )
+  it("rejects unknown Runs and retired Thread control without touching live work", async () => {
+    const f = await setupBlockingRoute()
+    const { response, threadId } = await start(f)
+    for (const path of ["/runs/" + crypto.randomUUID(), "/threads/" + threadId])
+      expect((await send(f, path + "/cancel", undefined, "POST")).status).toBe(404)
+    await f.releaseRoute()
+    expect(await (await response).json()).toMatchObject({ run: { status: "success" } })
+    expect(await (await run(f, threadId)).json()).toMatchObject({ run: { status: "success" } })
   }, 30_000)
-
-  it("shares the concurrency gate with AG-UI requests", async () => {
-    const { handler, startedFile, releaseFile, releaseRoute } = await setupBlockingRoute()
-    cleanup.push(releaseRoute)
-    const threadId = "t-ap-agui-409"
-
-    const apResponse = await handler.fetch(runStreamRequest(threadId, startedFile, releaseFile))
-    expect(apResponse.status).toBe(200)
-    await waitForFile(startedFile)
-
-    const agUiResponse = await handler.fetch(agUiRunRequest(threadId))
-    expect(agUiResponse.status).toBe(409)
-    const body = (await agUiResponse.json()) as {
-      error: { details?: { code?: string } }
-    }
-    expect(body.error.details?.code).toBe("run_in_flight")
-
-    await releaseRoute()
-    await drain(apResponse)
+  it("does not dispatch or reserve a Run when the submission was already abandoned", async () => {
+    const f = await setupBlockingRoute()
+    const controller = new AbortController()
+    controller.abort()
+    const thread_id = crypto.randomUUID()
+    expect((await run(f, thread_id, "/other#graph", {}, "wait", controller.signal)).ok).toBe(false)
+    expect(await (await send(f, "/runs/search", { thread_id })).json()).toEqual([])
   }, 30_000)
-
-  it("a rejected concurrent run does not clobber the thread's recorded route", async () => {
-    const { handler, startedFile, releaseFile, releaseRoute } = await setupBlockingRoute()
-    const threadId = "t-route-clobber"
-
-    const response1 = await handler.fetch(
-      runStreamRequest(threadId, startedFile, releaseFile, "/blocking#graph"),
-    )
-    expect(response1.status).toBe(200)
-
-    await waitForFile(startedFile)
-
-    const response2 = await handler.fetch(
-      runStreamRequest(threadId, startedFile, releaseFile, "/other#graph"),
-    )
-    expect(response2.status).toBe(409)
-
-    const threadResponse = await handler.fetch(new Request(`http://localhost/threads/${threadId}`))
-    expect(threadResponse.status).toBe(200)
-    const thread = (await threadResponse.json()) as {
-      metadata: Record<string, unknown>
-    }
-    expect(thread.metadata.route).toBe("/blocking#graph")
-
-    await releaseRoute()
-    await drain(response1)
-  }, 30_000)
-
-  it("allows concurrent runs on different threads", async () => {
-    const { handler, startedFile, releaseFile, releaseRoute } = await setupBlockingRoute()
-
-    const response1 = await handler.fetch(runStreamRequest("thread-a", startedFile, releaseFile))
-    expect(response1.status).toBe(200)
-
-    await waitForFile(startedFile)
-
-    const response2 = await handler.fetch(runStreamRequest("thread-b", startedFile, releaseFile))
-    expect(response2.status).toBe(200)
-
-    await releaseRoute()
-    await drain(response1)
-    await drain(response2)
-  }, 30_000)
-
-  it("allows a new run after the previous one completes", async () => {
-    const { handler, startedFile, releaseFile, releaseRoute } = await setupBlockingRoute()
-
-    const response1 = await handler.fetch(runStreamRequest("t-reuse", startedFile, releaseFile))
-    expect(response1.status).toBe(200)
-
-    await waitForFile(startedFile)
-    await releaseRoute()
-    await drain(response1)
-
-    const response2 = await handler.fetch(runStreamRequest("t-reuse", startedFile, releaseFile))
-    expect(response2.status).toBe(200)
-    await drain(response2)
-  }, 30_000)
-
-  it("does not 409 when the thread is stale-busy in SQLite but no run is in flight", async () => {
-    // Simulates a process that crashed mid-run: "busy" persisted, registry
-    // empty (a fresh handler, in this test's case, but the point holds for
-    // any process restart). The gate must read the in-memory registry, never
-    // the persisted status column, or this thread would be bricked forever.
-    const { handler, appRoot, startedFile, releaseFile, releaseRoute } = await setupBlockingRoute()
-
-    const store = createThreadsStore({
-      path: join(appRoot, ".b4/threads.sqlite"),
+  it.each([
+    ["success", "success"],
+    ["failure", "error"],
+    ["observe", "interrupted"],
+  ])(
+    "preserves an opaque %s outcome independently of the requested stop",
+    async (mode, status) => {
+      const f = await setupBlockingRoute()
+      const { response, threadId, cancel } = await start(f, "wait", "/outcome#workflow", mode)
+      expect((await cancel()).status).toBe(204)
+      await assertBusy(f, threadId)
+      await f.releaseRoute()
+      const end = await (await response).json()
+      expect(end).toMatchObject({ run: { status } })
+      if (mode === "success") expect(end).toMatchObject({ values: { cancelled: true } })
+    },
+    30_000,
+  )
+  it("close releases the wait while draining hard-abort-ignoring work", async () => {
+    const f = await setupBlockingRoute()
+    const { response } = await start(f, "wait", "/opaque#graph")
+    let closed = false
+    const closing = f.handler.close().then(() => {
+      closed = true
     })
-    await store.createThread({ thread_id: "stale-thread" })
-    await store.updateStatus("stale-thread", "busy")
-
-    const response = await handler.fetch(runStreamRequest("stale-thread", startedFile, releaseFile))
-    expect(response.status).toBe(200)
-
-    await releaseRoute()
-    await drain(response)
+    expect((await response).status).toBe(503)
+    await new Promise((resolve) => setTimeout(resolve, 400))
+    expect(closed).toBe(false)
+    await f.releaseRoute()
+    await closing
+    expect(closed).toBe(true)
   }, 30_000)
 })
-
-describe("POST /threads/:id/cancel", () => {
-  it("ends an AG-UI run with RUN_FINISHED cancelled, not RUN_ERROR", async () => {
-    const { handler, startedFile, releaseRoute } = await setupBlockingRoute()
-    const threadId = "t-agui-cancelled-outcome"
-
-    const runPromise = handler.fetch(agUiRunRequest(threadId, "/sleepy#graph"))
-    await waitForFile(startedFile)
-    const cancelResponse = await handler.fetch(cancelRequest(threadId))
-    expect(cancelResponse.status).toBe(200)
-    await cancelResponse.json()
-
-    await releaseRoute()
-    const run = await runPromise
-    expect(run.status).toBe(200)
-    const frames = sseFrames(await run.text())
-    expect(frames.at(-1)).toMatchObject({
-      type: "RUN_FINISHED",
-      outcome: { type: "cancelled" },
-    })
-    expect(frames.map((frame) => frame.type)).not.toContain("RUN_ERROR")
-  }, 30_000)
-
-  it("404s for an unknown thread", async () => {
-    const { handler } = await setupBlockingRoute()
-
-    // Never referenced by any run or POST /threads call in this test.
-    const response = await handler.fetch(cancelRequest("never-seen-thread"))
-    expect(response.status).toBe(404)
-    const body = (await response.json()) as {
-      error: { details?: { code?: string } }
-    }
-    expect(body.error.details?.code).toBe("thread_not_found")
-  }, 30_000)
-
-  it("409s when the thread exists but no run is in flight (the claim is unbound)", async () => {
-    // The property under test moved from "nothing is awaited before cancel" to
-    // "the claim is bound before any await". The expectations are unchanged:
-    // with no run in flight there is nothing to claim, so the handler falls
-    // through to the same 409.
-    const { handler } = await setupBlockingRoute()
-
-    const createResponse = await handler.fetch(
-      new Request("http://localhost/threads", { method: "POST" }),
+describe("Native AG-UI", () => {
+  it("holds a native claim until a disconnected execution unwinds", async () => {
+    const f = await setupBlockingRoute()
+    const thread = crypto.randomUUID(),
+      controller = new AbortController()
+    const response = await f.handler.fetch(
+      new Request(agUiRunRequest(thread, "/sleepy#graph"), { signal: controller.signal }),
     )
-    expect(createResponse.status).toBe(200)
-    const thread = (await createResponse.json()) as { thread_id: string }
-
-    const response = await handler.fetch(cancelRequest(thread.thread_id))
-    expect(response.status).toBe(409)
-    const body = (await response.json()) as {
-      error: { details?: { code?: string } }
-    }
-    expect(body.error.details?.code).toBe("no_run_in_flight")
+    const events = response.text()
+    await waitForFile(f.startedFile)
+    controller.abort()
+    expect((await f.handler.fetch(agUiRunRequest(thread))).status).toBe(409)
+    await f.releaseRoute()
+    const output = await events
+    expect(output).toContain("RUN_FINISHED")
+    expect(output).toContain("cancelled")
+    expect(output).not.toContain("RUN_ERROR")
   }, 30_000)
-
-  it("cancels an in-flight run and reports interrupted", async () => {
-    const { handler, startedFile, releaseFile, releaseRoute } = await setupBlockingRoute()
-    const threadId = "t-cancel-reports-interrupted"
-
-    const runResponse = await handler.fetch(runStreamRequest(threadId, startedFile, releaseFile))
-    expect(runResponse.status).toBe(200)
-    await waitForFile(startedFile)
-
-    const cancelResponse = await handler.fetch(cancelRequest(threadId))
-    expect(cancelResponse.status).toBe(200)
-    const body = await cancelResponse.json()
-    expect(body).toEqual({ status: "interrupted", thread_id: threadId })
-
-    await releaseRoute()
-    await drain(runResponse)
-  }, 10_000)
-
-  it("frees the run slot so a new run is admitted after cancelling", async () => {
-    const { handler, startedFile, releaseFile, releaseRoute } = await setupBlockingRoute()
-    const threadId = "t-cancel-frees-slot"
-
-    const runResponse = await handler.fetch(runStreamRequest(threadId, startedFile, releaseFile))
-    expect(runResponse.status).toBe(200)
-    await waitForFile(startedFile)
-
-    const cancelResponse = await handler.fetch(cancelRequest(threadId))
-    expect(cancelResponse.status).toBe(200)
-    await releaseRoute()
-    await drain(runResponse)
-
-    // The blocking route ignores ctx.signal and keeps running past
-    // cancellation until told to release — the run slot is held until it
-    // genuinely stops, so the route must be released before a new run can be
-    // admitted. See "holds the run slot until a cancelled stream's route
-    // genuinely stops" below for the intermediate 409 this implies.
-    await releaseRoute()
-    let admitted: Response | undefined
-    const deadline = Date.now() + 5_000
-    while (Date.now() < deadline) {
-      const attempt = await handler.fetch(runStreamRequest(threadId, startedFile, releaseFile))
-      if (attempt.status === 200) {
-        admitted = attempt
-        break
-      }
-      await new Promise((resolve) => setTimeout(resolve, 25))
-    }
-    if (!admitted) throw new Error("run slot was never freed after cancelling")
-
-    await drain(admitted)
-  }, 30_000)
-})
-
-describe("AP run slot held until a cancelled route genuinely stops", () => {
-  it("holds the run slot until a cancelled stream's route genuinely stops", async () => {
-    const { handler, startedFile, releaseFile, releaseRoute } = await setupBlockingRoute()
-    const threadId = "t-stream-cancel-holds-slot"
-
-    const runResponse = await handler.fetch(runStreamRequest(threadId, startedFile, releaseFile))
-    expect(runResponse.status).toBe(200)
-    await waitForFile(startedFile)
-
-    const cancelResponse = await handler.fetch(cancelRequest(threadId))
-    expect(cancelResponse.status).toBe(200)
-
-    // The blocking route is still executing at this point (never told to
-    // release) — a new run on the same thread must still be rejected, or a
-    // second run would start interleaving checkpoint writes with the first.
-    const stillBlockedResponse = await handler.fetch(
-      runStreamRequest(threadId, startedFile, releaseFile),
-    )
-    expect(stillBlockedResponse.status).toBe(409)
-    const stillBlockedBody = (await stillBlockedResponse.json()) as {
-      error: { details?: { code?: string } }
-    }
-    expect(stillBlockedBody.error.details?.code).toBe("run_in_flight")
-
-    // Once the route actually finishes, the slot frees and a new run is
-    // admitted — proving the hold is temporary, not a leak.
-    await releaseRoute()
-    expect(await readSseText(runResponse)).toBe(
-      'event: done\ndata: {"output":{"cancelled":true}}\n\n',
-    )
-    let admitted: Response | undefined
-    const deadline = Date.now() + 5_000
-    while (Date.now() < deadline) {
-      const attempt = await handler.fetch(runStreamRequest(threadId, startedFile, releaseFile))
-      if (attempt.status === 200) {
-        admitted = attempt
-        break
-      }
-      await new Promise((resolve) => setTimeout(resolve, 25))
-    }
-    if (!admitted) throw new Error("run slot was never freed after the blocking route released")
-
-    await releaseRoute()
-    await drain(admitted)
-  }, 15_000)
-})
-
-describe("AP cooperative Stop", () => {
-  it("drains a native route while its hard ctx.signal stays live", async () => {
-    const { handler, startedFile, releaseFile, releaseRoute } = await setupBlockingRoute()
-    const threadId = "t-abort-ignores-signal"
-
-    const runResponse = await handler.fetch(runStreamRequest(threadId, startedFile, releaseFile))
-    expect(runResponse.status).toBe(200)
-    await waitForFile(startedFile)
-
-    const cancelResponse = await handler.fetch(cancelRequest(threadId))
-    expect(cancelResponse.status).toBe(200)
-
-    // Stop settles only after the test releases the active graph node.
-    await releaseRoute()
-    const text = await readSseText(runResponse)
-    expect(text).toBe('event: done\ndata: {"output":{"cancelled":true}}\n\n')
-
-    // The barrier was released explicitly; no abort abandoned the active node.
-    expect(await readFile(releaseFile, "utf8")).toBe("release")
-  }, 10_000)
-
-  it("marks the thread interrupted after cancellation", async () => {
-    const { handler, startedFile, releaseFile, releaseRoute } = await setupBlockingRoute()
-    const threadId = "t-abort-marks-interrupted"
-
-    const runResponse = await handler.fetch(runStreamRequest(threadId, startedFile, releaseFile))
-    expect(runResponse.status).toBe(200)
-    await waitForFile(startedFile)
-
-    const cancelResponse = await handler.fetch(cancelRequest(threadId))
-    expect(cancelResponse.status).toBe(200)
-    await releaseRoute()
-    await drain(runResponse)
-
-    const threadResponse = await handler.fetch(new Request(`http://localhost/threads/${threadId}`))
-    expect(threadResponse.status).toBe(200)
-    const thread = (await threadResponse.json()) as { status: string }
-    expect(thread.status).toBe("interrupted")
-  }, 10_000)
-})
-
-describe("AP run failure", () => {
-  it("frees the run slot after a run fails", async () => {
-    const { handler } = await setupBlockingRoute()
-    const threadId = "t-boom-frees-slot"
-
-    const failingResponse = await handler.fetch(
-      new Request(`http://localhost/threads/${threadId}/runs/stream`, {
-        body: JSON.stringify({ input: {}, route: "/boom#graph" }),
-        headers: { "content-type": "application/json" },
-        method: "POST",
-      }),
-    )
-    expect(failingResponse.status).toBe(200)
-
-    // The terminal chunk must carry the error shape, not the cancelled shape
-    // — proving the cancelled/failed discrimination added for cancellation
-    // didn't regress the ordinary failure path.
-    const text = await readSseText(failingResponse)
-    expect(text).toBe('event: done\ndata: {"output":{"error":"boom"}}\n\n')
-
-    // The failed run's slot must be released — not just the cancelled-run's
-    // and the completed-run's, both already covered above — so a follow-up
-    // run on the same thread is admitted rather than 409ing.
-    const followUp = await handler.fetch(otherRunRequest(threadId))
-    expect(followUp.status).toBe(200)
-    await drain(followUp)
-  }, 10_000)
-})
-
-describe("run slot release on setup failure", () => {
-  it("releases the run slot when updateStatus('busy') throws before the stream starts", async () => {
+  it("releases the native slot when the initial busy write throws", async () => {
     const { handler } = await setupFaultyThreadsStore()
     const threadId = "t-setup-throws"
-
-    const response1 = await handler.fetch(otherRunRequest(threadId))
-    expect(response1.status).toBe(500)
-
-    // If the slot leaked, this would return 200 "interrupted" for a run that
-    // never actually started streaming — the exact phantom-slot bug this
-    // guard exists to prevent (a leaked slot would also 409 every future run
-    // on this thread for the rest of the process's life).
-    const cancelResponse = await handler.fetch(cancelRequest(threadId))
-    expect(cancelResponse.status).toBe(409)
-    const cancelBody = (await cancelResponse.json()) as {
-      error: { details?: { code?: string } }
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const failed = await handler.fetch(agUiRunRequest(threadId))
+      expect(failed.status).toBe(500)
+      expect(await failed.text()).not.toContain("run_in_flight")
     }
-    expect(cancelBody.error.details?.code).toBe("no_run_in_flight")
-
-    // A second run attempt must fail for the same setup reason, not because
-    // the concurrency gate still thinks a run is in flight.
-    const response2 = await handler.fetch(otherRunRequest(threadId))
-    expect(response2.status).toBe(500)
-    const body2 = (await response2.json()) as {
-      error: { details?: { code?: string } }
-    }
-    expect(body2.error.details?.code).not.toBe("run_in_flight")
-  }, 10_000)
-})
-
-describe("/runs/wait cancellation", () => {
-  it("returns 409 run_cancelled when the in-flight run is cancelled", async () => {
-    const { handler, startedFile, releaseFile, releaseRoute } = await setupBlockingRoute()
-    const threadId = "t-wait-cancelled"
-
-    const waitPromise = handler.fetch(runWaitRequest(threadId, startedFile, releaseFile))
-    await waitForFile(startedFile)
-
-    const cancelResponse = await handler.fetch(cancelRequest(threadId))
-    expect(cancelResponse.status).toBe(200)
-
-    await releaseRoute()
-    const waitResponse = await waitPromise
-    expect(waitResponse.status).toBe(409)
-    const body = (await waitResponse.json()) as {
-      error: { message: string; details?: { code?: string } }
-    }
-    expect(body.error.message).toContain("cancelled")
-    expect(body.error.details?.code).toBe("run_cancelled")
-  }, 10_000)
-
-  it("marks the thread interrupted after a cancelled wait", async () => {
-    const { handler, startedFile, releaseFile, releaseRoute } = await setupBlockingRoute()
-    const threadId = "t-wait-cancelled-interrupted"
-
-    const waitPromise = handler.fetch(runWaitRequest(threadId, startedFile, releaseFile))
-    await waitForFile(startedFile)
-
-    const cancelResponse = await handler.fetch(cancelRequest(threadId))
-    expect(cancelResponse.status).toBe(200)
-    await releaseRoute()
-    await waitPromise
-
-    const threadResponse = await handler.fetch(new Request(`http://localhost/threads/${threadId}`))
-    expect(threadResponse.status).toBe(200)
-    const thread = (await threadResponse.json()) as { status: string }
-    expect(thread.status).toBe("interrupted")
-  }, 10_000)
-
-  it("holds the run slot until an abandoned wait genuinely settles, then frees it", async () => {
-    // Stop requests draining without aborting the held native node. Keep
-    // ownership through the barrier, then report the settled stopped outcome.
-    const { handler, startedFile, releaseFile, releaseRoute } = await setupBlockingRoute()
-    const threadId = "t-wait-cancelled-holds-slot"
-
-    const waitPromise = handler.fetch(runWaitRequest(threadId, startedFile, releaseFile))
-    await waitForFile(startedFile)
-
-    const cancelResponse = await handler.fetch(cancelRequest(threadId))
-    expect(cancelResponse.status).toBe(200)
-
-    // The abandoned route is still running at this point — a new run on the
-    // same thread must still be rejected.
-    const stillBlockedResponse = await handler.fetch(
-      runStreamRequest(threadId, startedFile, releaseFile),
-    )
-    expect(stillBlockedResponse.status).toBe(409)
-    const stillBlockedBody = (await stillBlockedResponse.json()) as {
-      error: { details?: { code?: string } }
-    }
-    expect(stillBlockedBody.error.details?.code).toBe("run_in_flight")
-
-    // Once the abandoned route actually finishes, the slot frees and a new
-    // run is admitted — proving the hold is temporary, not a leak.
-    await releaseRoute()
-    const waitResponse = await waitPromise
-    expect(waitResponse.status).toBe(409)
-    const waitBody = (await waitResponse.json()) as {
-      error: { message: string; details?: { code?: string } }
-    }
-    expect(waitBody.error.details?.code).toBe("run_cancelled")
-
-    let admitted: Response | undefined
-    const deadline = Date.now() + 5_000
-    while (Date.now() < deadline) {
-      const attempt = await handler.fetch(runStreamRequest(threadId, startedFile, releaseFile))
-      if (attempt.status === 200) {
-        admitted = attempt
-        break
-      }
-      await new Promise((resolve) => setTimeout(resolve, 25))
-    }
-    if (!admitted) throw new Error("run slot was never freed after the abandoned route released")
-
-    await drain(admitted)
-  }, 15_000)
-
-  it("close() drains an abandoned wait's run before releasing sandboxes", async () => {
-    // An opaque call can keep running after hard shutdown detached its
-    // waiter. close() must also drain execution ownership before resources.
-    const { handler, startedFile, releaseFile, releaseRoute } = await setupBlockingRoute()
-    const threadId = "t-close-waits-for-abandoned-wait"
-
-    const waitPromise = handler.fetch(
-      runWaitRequest(threadId, startedFile, releaseFile, "/opaque#graph"),
-    )
-    await waitForFile(startedFile)
-
-    expect((await handler.fetch(cancelRequest(threadId))).status).toBe(200)
-
-    // The HTTP side has fully settled...
-    expect(handler.state.activeRequests).toBe(1)
-
-    // ...but the run has not, so close() must NOT treat this as drained. The
-    // fixture's 250ms deadline bounds the wait; hitting it (and warning about
-    // runs) is the observable proof that close() waited on the run rather than
-    // returning immediately, which is what it did before this fix.
-    const warn = vi.spyOn(console, "warn").mockImplementation(() => {})
-    try {
-      await handler.close()
-      expect(warn).toHaveBeenCalledTimes(1)
-      expect(String(warn.mock.calls[0]?.[0])).toContain("run(s) still")
-    } finally {
-      warn.mockRestore()
-    }
-
-    await releaseRoute()
-    expect((await waitPromise).status).toBe(503)
-  }, 15_000)
-})
-
-describe("/resume cancellation", () => {
-  it("terminates a cancelled resume stream with cancelled:true", async () => {
-    const { handler, startedFile, releaseFile, releaseRoute } = await setupResumeInterrupt()
-    const threadId = "t-resume-cancelled"
-
-    const resumeResponse = await handler.fetch(resumeRequest(threadId))
-    expect(resumeResponse.status).toBe(200)
-    await waitForFile(startedFile)
-
-    const cancelResponse = await handler.fetch(cancelRequest(threadId))
-    expect(cancelResponse.status).toBe(200)
-
-    // Stop settles only after the test releases the active graph node.
-    await releaseRoute()
-    const text = await readSseText(resumeResponse)
-    expect(text).toBe('event: done\ndata: {"output":{"cancelled":true}}\n\n')
-
-    // The barrier was released explicitly; no abort abandoned the active node.
-    expect(await readFile(releaseFile, "utf8")).toBe("release")
-  }, 10_000)
-
-  it("holds the run slot until a cancelled resume's route genuinely stops, then frees it", async () => {
-    // A resumed turn uses the same native drain boundary and keeps its run
-    // slot and resume claim until the active node has finished.
-    const { handler, startedFile, releaseRoute } = await setupResumeInterrupt()
-    const threadId = "t-resume-cancelled-holds-slot"
-
-    const resumeResponse = await handler.fetch(resumeRequest(threadId))
-    expect(resumeResponse.status).toBe(200)
-    await waitForFile(startedFile)
-
-    const cancelResponse = await handler.fetch(cancelRequest(threadId))
-    expect(cancelResponse.status).toBe(200)
-
-    // The resumed route is still running at this point (never told to
-    // release) — a new run on the same thread must still be rejected.
-    const stillBlockedResponse = await handler.fetch(resumeRequest(threadId))
-    expect(stillBlockedResponse.status).toBe(409)
-    const stillBlockedBody = (await stillBlockedResponse.json()) as {
-      error: { details?: { code?: string } }
-    }
-    expect(stillBlockedBody.error.details?.code).toBe("resume_in_progress")
-
-    // Once the resumed route actually finishes, the slot frees and a new
-    // resume is admitted — proving the hold is temporary, not a leak.
-    await releaseRoute()
-    expect(await readSseText(resumeResponse)).toBe(
-      'event: done\ndata: {"output":{"cancelled":true}}\n\n',
-    )
-    let admitted: Response | undefined
-    const deadline = Date.now() + 5_000
-    while (Date.now() < deadline) {
-      const attempt = await handler.fetch(resumeRequest(threadId))
-      if (attempt.status === 200) {
-        admitted = attempt
-        break
-      }
-      await new Promise((resolve) => setTimeout(resolve, 25))
-    }
-    if (!admitted) throw new Error("run slot was never freed after the resumed route released")
-
-    // releaseFile already exists from the releaseRoute() call above, so the
-    // newly admitted resume's route sees it immediately and returns without
-    // needing a second release.
-    await drain(admitted)
   }, 30_000)
 })

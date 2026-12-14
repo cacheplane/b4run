@@ -44,7 +44,7 @@ describe("compact LLM documentation route", () => {
     expect(body).toContain(
       "Any non-local exposure requires reverse-proxy or platform authentication",
     )
-    expect(body).toContain("POST /threads/:thread_id/cancel")
+    expect(body).toContain("POST /runs/:run_id/cancel")
     expect(body).toContain("its run/cancel registry is isolate-local")
   })
 

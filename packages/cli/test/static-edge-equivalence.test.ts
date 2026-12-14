@@ -6,7 +6,7 @@ import { __clearB4ConfigCacheForTests } from "@b4run/core"
 import { discoverRoutes } from "@b4run/core/node"
 import { __resetMaterializedAgentsForTests } from "@b4run/langchain"
 import { matchPermission, type PermissionsStore } from "@b4run/permissions"
-import { createThreadsStore, sqliteCheckpointer } from "@b4run/sqlite-storage"
+import { createThreadsStore, sqliteCheckpointer, sqliteRuntimeStorage } from "@b4run/sqlite-storage"
 import { afterEach, describe, expect, it } from "vitest"
 
 import { type AimockFixture, createAimock } from "../../testing/dist/index.js"
@@ -368,10 +368,10 @@ function interactivePermissionsStore(): PermissionsStore {
 interface ConversationTranscript {
   /** POST /threads response body. */
   readonly createThread: unknown
-  /** POST /threads/:id/runs/wait bodies for turns 1 and 2. */
+  /** POST /runs/wait bodies for turns 1 and 2. */
   readonly turn1: unknown
   readonly turn2: unknown
-  /** GET /threads/:id/state body. */
+  /** GET /threads/:id body. */
   readonly state: unknown
   /** Parsed AG-UI SSE event payloads, in stream order. */
   readonly aguiEvents: readonly unknown[]
@@ -411,24 +411,26 @@ async function driveConversation(
   if (typeof threadId !== "string") throw new Error("expected POST /threads to return thread_id")
 
   // 2. Turn 1: tool call + state update.
-  const turn1Response = await postJson(`/threads/${encodeURIComponent(threadId)}/runs/wait`, {
+  const turn1Response = await postJson("/runs/wait", {
+    thread_id: threadId,
     input: { messages: [{ content: "add apples", role: "user" }] },
-    route: "/chat#agent",
+    agent_id: "/chat#agent",
   })
   expect(turn1Response.status).toBe(200)
   const turn1 = await turn1Response.json()
 
   // 3. Turn 2: second tool call, reducers accumulate over turn 1's state.
-  const turn2Response = await postJson(`/threads/${encodeURIComponent(threadId)}/runs/wait`, {
+  const turn2Response = await postJson("/runs/wait", {
+    thread_id: threadId,
     input: { messages: [{ content: "add pears", role: "user" }] },
-    route: "/chat#agent",
+    agent_id: "/chat#agent",
   })
   expect(turn2Response.status).toBe(200)
   const turn2 = await turn2Response.json()
 
   // 4. Final checkpoint state.
   const stateResponse = await handler.fetch(
-    new Request(`http://localhost/threads/${encodeURIComponent(threadId)}/state`),
+    new Request(`http://localhost/threads/${encodeURIComponent(threadId)}`),
   )
   expect(stateResponse.status).toBe(200)
   const state = await stateResponse.json()
@@ -525,7 +527,18 @@ function parseSseEvents(text: string): unknown[] {
 // ---------------------------------------------------------------------------
 
 const ID_KEYS = new Set([
+  "generation",
+  "turnId",
+  "runId",
+  "eventId",
+  "revision",
+  "submissionId",
+  "cursor",
+  "headCheckpointId",
   "checkpoint_id",
+  "parent_checkpoint_id",
+  "anchor",
+  "currentRunId",
   "checkpointId",
   "id",
   "message_id",
@@ -542,7 +555,16 @@ const ID_KEYS = new Set([
   "toolCallId",
 ])
 
-const TIMESTAMP_KEYS = new Set(["created", "created_at", "timestamp", "ts", "updated_at"])
+const TIMESTAMP_KEYS = new Set([
+  "acceptedAt",
+  "settledAt",
+  "startedAt",
+  "created",
+  "created_at",
+  "timestamp",
+  "ts",
+  "updated_at",
+])
 
 /**
  * Objects whose clock fields are scrubbed, and ONLY those fields: the tool
@@ -719,6 +741,9 @@ describe("node-static vs edge-static equivalence", () => {
       appRoot: namespace,
       config: {},
       modules: edgeModules,
+      runtimeStorage: sqliteRuntimeStorage(dbDir),
+      permissionsStore: interactivePermissionsStore(),
+      threadsStore: createThreadsStore({ path: join(dbDir, "threads.sqlite") }),
       requestStores: probe.requestStores,
     })
     let edgeRun: ConversationTranscript
@@ -739,30 +764,13 @@ describe("node-static vs edge-static equivalence", () => {
     expect(probe.built).toHaveLength(REQUESTS_PER_CONVERSATION)
     expect(probe.disposed).toEqual(probe.built)
 
-    // ---- …and it holds all the way through the GRAPH ----
-    // The handler assertions above are not enough on their own. `materializeAgent`
-    // (langchain/src/agent-adapter.ts) memoizes the compiled graph, and the graph
-    // `createReactAgent` returns EMBEDS the checkpointer it was compiled with —
-    // so a cache keyed on the agent descriptor alone would hand turn 2 turn 1's
-    // checkpointer no matter how cleanly the handler built and disposed the bags.
-    // That is invisible on node (one boot instance, disposed never) and invisible
-    // in the transcript below (both bags address the same sqlite files), but on
-    // workerd request N+1 would write through request N's ended pool: precisely
-    // the dead-I/O-context failure `requestStores` exists to prevent. The cache is
-    // now keyed by (descriptor, checkpointer), and this is where that is checked
-    // against a real conversation rather than a unit fixture.
-    //
-    // Stated as two halves so neither can be satisfied by breaking the other:
-    // the calls that must exist, and the calls that must not.
-    const checkpointerCalls = (bag: string | undefined): number =>
+    // Standard runs use the boot-owned journal and saver. Only the native
+    // request may use the request-scoped checkpointer, before its disposal.
+    const checkpointerCalls = (bag: string | undefined) =>
       probe.calls.filter((entry) => entry.startsWith(`${bag} → checkpointer.`)).length
-
-    // Bags #2 and #3 are the two `/runs/wait` turns. BOTH drove the graph
-    // through their own checkpointer — turn 2 did not merely avoid turn 1's
-    // instance by doing nothing.
-    expect(checkpointerCalls(probe.built[1])).toBeGreaterThan(0)
-    expect(checkpointerCalls(probe.built[2])).toBeGreaterThan(0)
-
+    expect(checkpointerCalls(probe.built[1])).toBe(0)
+    expect(checkpointerCalls(probe.built[2])).toBe(0)
+    expect(checkpointerCalls(probe.built[4])).toBeGreaterThan(0)
     // And not one call crossed a request boundary. Every bag is disposed when
     // its request settles, so a call recorded here is by construction a later
     // request reaching back into an earlier one's stores.
@@ -849,6 +857,9 @@ describe("node-static vs edge-static equivalence", () => {
       appRoot: edgeAppNamespace(appRoot),
       config: {},
       modules: edgeModules,
+      runtimeStorage: sqliteRuntimeStorage(dbDir),
+      threadsStore: createThreadsStore({ path: join(dbDir, "threads.sqlite") }),
+      permissionsStore: interactivePermissionsStore(),
       requestStores: perRequestStores(dbDir).requestStores,
     })
     try {
@@ -864,8 +875,8 @@ describe("node-static vs edge-static equivalence", () => {
         const { thread_id: threadId } = (await created.json()) as { thread_id?: string }
         if (typeof threadId !== "string") throw new Error("expected a thread_id")
         return handler.fetch(
-          new Request(`http://localhost/threads/${encodeURIComponent(threadId)}/runs/wait`, {
-            body: JSON.stringify({ input: {}, route }),
+          new Request("http://localhost/runs/wait", {
+            body: JSON.stringify({ thread_id: threadId, input: {}, agent_id: route }),
             headers: { "content-type": "application/json" },
             method: "POST",
           }),
@@ -877,16 +888,16 @@ describe("node-static vs edge-static equivalence", () => {
       // is ever re-resolved eagerly at preparation time.
       const quiet = await runRoute("/quiet#workflow")
       expect(quiet.status).toBe(200)
-      expect(await quiet.json()).toMatchObject({ ok: true })
+      expect(await quiet.json()).toMatchObject({ run: { status: "success" }, values: { ok: true } })
 
       // …and the route that does reach for it fails at the operation that
       // needed a filesystem, naming the missing backend — not silently, not
       // with an empty listing.
       const reads = await runRoute("/reads#workflow")
-      expect(reads.status).toBe(500)
-      const body = await reads.text()
-      expect(body).toContain("workspace filesystem backend")
-      expect(body).toContain("this runtime has no filesystem fallback")
+      expect(reads.status).toBe(200)
+      expect(await reads.json()).toMatchObject({
+        run: { status: "error", metadata: { b4: { reason: "execution_error" } } },
+      })
     } finally {
       await handler.close()
     }

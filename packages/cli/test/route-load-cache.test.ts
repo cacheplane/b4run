@@ -64,17 +64,23 @@ async function markerCount(logPath: string, marker: string): Promise<number> {
 
 async function runsWait(
   handler: Awaited<ReturnType<typeof createRuntimeFetchHandler>>,
-  threadId: string,
+  _threadId: string,
   route: string,
 ): Promise<{ status: number; body: Record<string, unknown> }> {
   const response = await handler.fetch(
-    new Request(`http://localhost/threads/${threadId}/runs/wait`, {
-      body: JSON.stringify({ input: {}, route }),
+    new Request("http://localhost/runs/wait", {
+      body: JSON.stringify({ input: {}, agent_id: route, on_completion: "keep" }),
       headers: { "content-type": "application/json" },
       method: "POST",
     }),
   )
-  return { body: (await response.json()) as Record<string, unknown>, status: response.status }
+  return {
+    body: ((await response.json()) as { values: Record<string, unknown> }).values as Record<
+      string,
+      unknown
+    >,
+    status: response.status,
+  }
 }
 
 describe("route-load cache — modules load once per process", () => {

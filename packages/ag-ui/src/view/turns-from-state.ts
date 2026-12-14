@@ -29,7 +29,7 @@ export interface CheckpointForTurns {
   readonly values: { readonly messages?: unknown; readonly todos?: unknown }
 }
 
-/** A parked interrupt in the shape `GET /threads/:id/pending_interrupts` returns. */
+/** A parked interrupt as recorded in the native checkpoint. */
 export interface PendingInterruptForTurns {
   readonly interruptId: string
   readonly value?: unknown

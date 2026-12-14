@@ -78,14 +78,14 @@ describe("b4 threads dispatch", () => {
 describe("resolveTailRequest", () => {
   it("builds the attach URL against the default base", () => {
     const request = resolveTailRequest("t1", {})
-    expect(request.url.toString()).toBe("http://127.0.0.1:3000/threads/t1/runs/stream")
+    expect(request.url.toString()).toBe("http://127.0.0.1:3000/threads/t1")
     expect(request.json).toBe(false)
     expect(request.headers).toEqual({})
   })
 
   it("encodes the thread id and honours a custom --url base", () => {
     const request = resolveTailRequest("t 1", { url: "http://example.test:9/" })
-    expect(request.url.toString()).toBe("http://example.test:9/threads/t%201/runs/stream")
+    expect(request.url.toString()).toBe("http://example.test:9/threads/t%201")
   })
 
   it("parses repeated --header on the first colon only, keeping later colons in the value", () => {

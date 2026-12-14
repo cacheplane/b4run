@@ -1,5 +1,6 @@
 import { THREAD_ACCESS_METADATA_KEY, type ThreadAccessPolicy } from "@b4run/sdk"
 import type {
+  B4Command,
   B4RunStream,
   ReceiptV1,
   Run,
@@ -28,6 +29,7 @@ import { parseProtocolRequest } from "../dev/protocol/validate.js"
 import type { RuntimeRegistryEntry } from "../dev/runtime-registry-core.js"
 import { createThreadAccessContext } from "../dev/thread-access.js"
 import { makeProtocolThreadGate } from "../dev/thread-gate.js"
+import { appendLifecycle } from "./lifecycle.js"
 import {
   type AdmissionResult,
   authorizeCurrentOperation,
@@ -52,6 +54,7 @@ import {
 } from "./operation-ledger.js"
 import { retireSupersededControls } from "./ownership.js"
 import { captureProtectedSource } from "./protected-source.js"
+import { authorizeInheritedAgents, isPublicRevision } from "./state.js"
 import {
   closeRuntimeAdmission,
   type RuntimeStorageHost,
@@ -59,6 +62,11 @@ import {
   runtimeStorageRegistration,
   temporaryCleanupPreparation,
 } from "./storage-host.js"
+import {
+  checkpointAgentId,
+  copyProtocolThread,
+  createProtocolThreadReader,
+} from "./thread-resources.js"
 
 export type { AdmissionResult } from "./operation-ledger.js"
 
@@ -69,11 +77,14 @@ export function isAdmissionService(value: AdmissionService): boolean {
 }
 
 export interface AdmissionServiceOptions {
+  readonly isInspecting?: (threadId: string) => boolean
+  readonly ensureAvailable?: (threadId: string, request: Request) => Promise<void>
   readonly storage: RuntimeStorageHost
   readonly deploymentId: string
   readonly policy?: ThreadAccessPolicy
   readonly catalog: (request: Request) => Promise<AgentCatalog>
   readonly authorizeAgent: (request: Request, originalAgentId: string) => Promise<void>
+  readonly supportsStateTransfer?: (agentId: string) => Promise<boolean>
   readonly resolveAgent: (route: RuntimeRegistryEntry) => Promise<{
     readonly boundary: ProtocolBoundaryOptions
     readonly config?: ProtocolConfigPolicy
@@ -83,7 +94,20 @@ export interface AdmissionServiceOptions {
   /** Internal failure injection at the actual transaction/ack boundary. */
   readonly failpoint?: (point: "beforeCommit" | "afterCommit") => void | Promise<void>
 }
+interface ForkSelection {
+  readonly sourceThreadId: string
+  readonly checkpointId: string
+  readonly generation: string
+  readonly revision: number
+  readonly currentRunId: string | null
+  readonly pausedGeneration: string | null
+}
 export interface AdmissionService {
+  admitFork(
+    request: Request,
+    sourceThreadId: string,
+    command: Extract<B4Command, { method: "state.fork" }>,
+  ): Promise<AdmissionResult>
   admit(request: Request, body: unknown): Promise<AdmissionResult>
   /** Server-selected creation entrypoints; current HTTP/native assembly is B1. */
   admitRestCreation(request: Request, body: unknown): Promise<AdmissionResult>
@@ -139,6 +163,9 @@ async function replayReceipt(
   // The caller has already authorized its Agent and actual Thread. A record
   // without private operation context cannot yield any Run/result or replay.
   if (!record.operation) throw new ProtocolError("receipt_expired")
+  const owner = await tx.thread.get()
+  if (!owner) throw new ProtocolError("not_found")
+  await authorizeInheritedAgents(owner, authorize)
   await authorizeCurrentOperation(tx, record, authorize)
   return rememberAdmissionBinding(
     await replayOperationReceipt(tx, record, ownerKey, (operation) =>
@@ -164,6 +191,7 @@ export function createAdmissionService(options: AdmissionServiceOptions): Admiss
     request: Request,
     body: unknown,
     bindingKind: NonNullable<RuntimeOperationContext["binding"]>["kind"],
+    fork?: ForkSelection,
   ): Promise<AdmissionResult> {
     const raw = protocolRecord(body)
     // Protected config/wire shape is always checked, independently of mutable
@@ -179,7 +207,20 @@ export function createAdmissionService(options: AdmissionServiceOptions): Admiss
     const normalized = parseProtocolRequest("run", body, { config: safePolicy })
     // Detached wire facts cannot be changed by new-operation schema/adapter
     // callbacks, including while another request commits its receipt.
-    const identityRequest: B4RunStream = JSON.parse(JSON.stringify(normalized))
+    const identityRequest: B4RunStream = JSON.parse(
+      JSON.stringify(
+        fork
+          ? {
+              ...normalized,
+              fork: {
+                sourceThreadId: fork.sourceThreadId,
+                generation: fork.generation,
+                checkpointId: fork.checkpointId,
+              },
+            }
+          : normalized,
+      ),
+    )
     const rawShape = Object.fromEntries(Object.keys(raw).map((key) => [key, true]))
     const metadata = normalized.metadata ?? {}
     const envelope =
@@ -190,7 +231,9 @@ export function createAdmissionService(options: AdmissionServiceOptions): Admiss
     const requestedThread = normalized.thread_id
     const operationId = hash([ownerKey, "run.create", requestedThread ?? null, token])
     const threadId = requestedThread ?? deterministicThread(operationId)
-    const receiptId = hash([ownerKey, "run.create", threadId, token])
+    const method = fork ? "state.fork" : "run.create"
+    const operationThreadId = fork?.sourceThreadId ?? threadId
+    const receiptId = hash([ownerKey, method, operationThreadId, token])
     const gate = makeProtocolThreadGate(options.policy, request, {
       deploymentId: options.deploymentId,
     })
@@ -199,12 +242,15 @@ export function createAdmissionService(options: AdmissionServiceOptions): Admiss
         scopeKey: ownerKey,
         submissionId: token,
         submissionKind: "b4",
-        operationThreadId: threadId,
-        method: "run.create",
+        operationThreadId,
+        method,
       })
       const existing = candidates.find((candidate) => candidate.receiptId === receiptId)
       if (!existing) return undefined
       const authorizeCandidate = async (minimal: typeof existing) => {
+        const subjectRow = minimal.thread ?? minimal.retainedSubject
+        if (subjectRow)
+          await authorizeInheritedAgents(subjectRow, (id) => options.authorizeAgent(request, id))
         if (minimal.agentId) await options.authorizeAgent(request, minimal.agentId)
         for (const agent of operationRunAgents(minimal.operationAuthority))
           await options.authorizeAgent(request, agent)
@@ -298,8 +344,8 @@ export function createAdmissionService(options: AdmissionServiceOptions): Admiss
             scopeKey: ownerKey,
             submissionId: token,
             submissionKind: "b4",
-            operationThreadId: threadId,
-            method: "run.create",
+            operationThreadId,
+            method,
           })
         ).find(
           (candidate) =>
@@ -321,6 +367,18 @@ export function createAdmissionService(options: AdmissionServiceOptions): Admiss
         if (!auth.ok) throw new ProtocolError("not_found")
         if (tx.scope.generation !== existing.scope.generation)
           throw new ProtocolError("submission_target_gone")
+        if (
+          fork &&
+          !(
+            await gate({
+              action: "update",
+              operation: "state.fork.destination",
+              threadId,
+              ...subject(row, existing.provenance),
+            })
+          ).ok
+        )
+          throw new ProtocolError("not_found", { resource: "thread" })
         const record = await tx.receipts.get(receiptId)
         if (!record) throw new ProtocolError("receipt_expired")
         return replayReceipt(
@@ -343,6 +401,7 @@ export function createAdmissionService(options: AdmissionServiceOptions): Admiss
     try {
       if (!runtimeAdmissionOpen(options.storage)) throw new ProtocolError("storage_unavailable")
       const current = await backend.readThread(threadId)
+      if (!current) await options.ensureAvailable?.(threadId, request)
       const decision = await gate({
         action: current ? "update" : "create",
         operation: "run.create",
@@ -350,9 +409,24 @@ export function createAdmissionService(options: AdmissionServiceOptions): Admiss
         ...subject(current),
       })
       if (!decision.ok) throw new ProtocolError("not_found")
-      if (!current && requestedThread && normalized.if_not_exists !== "create")
+      if (fork) {
+        const expected = envelope.expected
+        if (
+          (expected?.generation && expected.generation !== fork.generation) ||
+          (expected?.runId && expected.runId !== fork.currentRunId) ||
+          (expected?.pausedGeneration && expected.pausedGeneration !== fork.pausedGeneration)
+        )
+          throw new ProtocolError("stale_generation")
+        if (current) throw new ProtocolError("thread_exists")
+      }
+      if (!fork && !current && requestedThread && normalized.if_not_exists !== "create")
         throw new ProtocolError("not_found")
-      if (current?.headCheckpointId) {
+      if (current)
+        await authorizeInheritedAgents(current, (id) => options.authorizeAgent(request, id))
+      if (
+        current?.headCheckpointId &&
+        current.protectedMetadata.stateHead !== current.headCheckpointId
+      ) {
         if (!current.currentRunId) throw new ProtocolError("storage_unavailable")
         const source = await backend.findRun?.(current.currentRunId)
         if (!source) throw new ProtocolError("storage_unavailable")
@@ -377,6 +451,9 @@ export function createAdmissionService(options: AdmissionServiceOptions): Admiss
       if (normalized.webhook !== undefined) throw new ProtocolError("not_supported")
       const catalog = await options.catalog(request)
       const route = catalog.select(normalized.agent_id)
+      const middlewareContext = catalog.middlewareContext?.(route.assistantId)
+      if (fork && route.mode !== "agent")
+        throw new ProtocolError("not_supported", { feature: "fork" })
       const resolvedAgent = await options.resolveAgent(route)
       const originalMechanicalDefaults = parseProtocolRequest(
         "run",
@@ -408,10 +485,11 @@ export function createAdmissionService(options: AdmissionServiceOptions): Admiss
         })
       let input: unknown
       try {
-        input = normalizeProtocolInput(normalized.input, {
-          ...resolvedAgent.boundary,
-          ...(normalized.messages ? { messages: normalized.messages } : {}),
-        })
+        if (!fork || Object.hasOwn(normalized, "input"))
+          input = normalizeProtocolInput(normalized.input, {
+            ...resolvedAgent.boundary,
+            ...(normalized.messages ? { messages: normalized.messages } : {}),
+          })
       } catch {
         throw new ProtocolError("invalid_argument")
       }
@@ -429,10 +507,9 @@ export function createAdmissionService(options: AdmissionServiceOptions): Admiss
         (!backend.temporary || !temporaryCleanupPreparation(options.storage))
       )
         throw new ProtocolError("not_supported")
-      const store = await backend.openThread(threadId, true)
-      if (!store) throw new ProtocolError("storage_unavailable")
-      result = await store.transaction(async (tx): Promise<AdmissionResult> => {
+      const accept = async (tx: RuntimeTransaction): Promise<AdmissionResult> => {
         const row = await tx.thread.get()
+        if (!row) await options.ensureAvailable?.(threadId, request)
         const recheck = await gate({
           action: row ? "update" : "create",
           operation: "run.create",
@@ -456,13 +533,21 @@ export function createAdmissionService(options: AdmissionServiceOptions): Admiss
           )
         }
         if (!runtimeAdmissionOpen(options.storage)) throw new ProtocolError("storage_unavailable")
-        if (await tx.executionOwner()) throw new ProtocolError("thread_busy")
         if (
-          row?.headCheckpointId !== current?.headCheckpointId ||
-          row?.currentRunId !== current?.currentRunId
+          options.isInspecting?.(threadId) ||
+          (await tx.executionOwner()) ||
+          (await tx.maintenance.list()).some((job) => job.status !== "complete")
+        )
+          throw new ProtocolError("thread_busy")
+        if (fork && (!row?.headCheckpointId || row.currentRunId || tx.scope.threadId !== threadId))
+          throw new ProtocolError("storage_unavailable")
+        if (
+          !fork &&
+          (row?.headCheckpointId !== current?.headCheckpointId ||
+            row?.currentRunId !== current?.currentRunId)
         )
           throw new ProtocolError("stale_generation")
-        const expected = envelope.expected
+        const expected = fork ? undefined : envelope.expected
         if (
           (expected?.generation && expected.generation !== tx.scope.generation) ||
           (expected?.runId && expected.runId !== row?.currentRunId) ||
@@ -476,7 +561,12 @@ export function createAdmissionService(options: AdmissionServiceOptions): Admiss
             (active.metadata.phase !== "settled" || active.metadata.continuation === "waiting")
           )
             throw new ProtocolError("thread_busy")
-          if (active && active.metadata.reason !== "completed" && row.headCheckpointId) {
+          if (
+            active &&
+            active.metadata.reason !== "completed" &&
+            row.headCheckpointId &&
+            row.protectedMetadata.stateHead !== row.headCheckpointId
+          ) {
             const head = await tx.checkpoints.get(row.headCheckpointId)
             const native = head?.payload as {
               kind?: unknown
@@ -494,9 +584,21 @@ export function createAdmissionService(options: AdmissionServiceOptions): Admiss
         }
         const timestamp = now(),
           runId = crypto.randomUUID()
-        const protectedSource = await captureProtectedSource(tx, row, runId, (id) =>
-          options.authorizeAgent(request, id),
-        )
+        if (row) await authorizeInheritedAgents(row, (id) => options.authorizeAgent(request, id))
+        const publicHead =
+          row?.headCheckpointId && row.protectedMetadata.stateHead === row.headCheckpointId
+        if (publicHead && row?.headCheckpointId) {
+          const head = await tx.checkpoints.get(row.headCheckpointId)
+          if (!head || !isPublicRevision(head) || head.projection?.agentId !== route.assistantId)
+            throw new ProtocolError("not_supported")
+          await options.authorizeAgent(request, route.assistantId)
+        }
+        if (fork && !publicHead) throw new ProtocolError("storage_unavailable")
+        const protectedSource = publicHead
+          ? null
+          : await captureProtectedSource(tx, row, runId, (id) =>
+              options.authorizeAgent(request, id),
+            )
         const correlation = {
           v: 1 as const,
           generation: tx.scope.generation,
@@ -521,9 +623,18 @@ export function createAdmissionService(options: AdmissionServiceOptions): Admiss
         }
         await tx.runs.put({
           run,
+          ...(principal ? { principal } : {}),
+          ...(middlewareContext ? { middlewareContext } : {}),
           metadata: correlation,
           namespace: [],
           preRunCheckpointId: row?.headCheckpointId ?? null,
+          preRunState: {
+            status: row?.thread.status ?? "idle",
+            currentRunId: row?.currentRunId ?? null,
+            ...(row?.thread.messages ? { messages: row.thread.messages } : {}),
+            ...(row?.thread.values ? { values: row.thread.values } : {}),
+            ...(row?.cleanupIntent ? { cleanupIntent: row.cleanupIntent } : {}),
+          },
           result: null,
         })
         if (protectedSource) await tx.protectedSources.put(protectedSource)
@@ -632,6 +743,7 @@ export function createAdmissionService(options: AdmissionServiceOptions): Admiss
             },
           })
         }
+        await appendLifecycle(tx, run, [], "started", timestamp)
         const receipt: ReceiptV1 = {
           submissionId: token,
           submissionKind: "b4",
@@ -643,7 +755,7 @@ export function createAdmissionService(options: AdmissionServiceOptions): Admiss
         }
         await tx.receipts.put({
           receiptId,
-          fingerprint: hash([ownerKey, "run.create", identity, tx.scope.generation]),
+          fingerprint: hash([ownerKey, method, identity, tx.scope.generation]),
           receipt,
           state: "accepted",
           operation: {
@@ -652,12 +764,16 @@ export function createAdmissionService(options: AdmissionServiceOptions): Admiss
               : null,
             binding: { kind: bindingKind, onDisconnect: resolved.on_disconnect ?? "cancel" },
             scopeKey: ownerKey,
-            method: "run.create",
-            operationThreadId: threadId,
+            method,
+            operationThreadId,
             targetRunId: runId,
             normalization,
-            resolved,
-            provenance: trustedProvenance,
+            resolved: fork
+              ? { ...resolved, forkContinuation: !Object.hasOwn(normalized, "input") }
+              : resolved,
+            provenance: fork
+              ? { ...trustedProvenance, sourceThreadId: fork.sourceThreadId }
+              : trustedProvenance,
           },
         })
         await options.failpoint?.("beforeCommit")
@@ -668,7 +784,26 @@ export function createAdmissionService(options: AdmissionServiceOptions): Admiss
           tx.scope.generation,
           { kind: bindingKind, onDisconnect: resolved.on_disconnect ?? "cancel" },
         )
-      })
+      }
+      if (fork) {
+        result = await copyProtocolThread(
+          options,
+          request,
+          fork.sourceThreadId,
+          {
+            destinationThreadId: threadId,
+            checkpointId: fork.checkpointId,
+            namespace: [],
+            generation: fork.generation,
+            revision: fork.revision,
+          },
+          accept,
+        )
+      } else {
+        const store = await backend.openThread(threadId, true)
+        if (!store) throw new ProtocolError("storage_unavailable")
+        result = await store.transaction(accept)
+      }
     } catch (error) {
       // Another transaction may have accepted the exact request while this
       // one awaited a mutable catalog/schema/default/head preflight. Its
@@ -685,6 +820,47 @@ export function createAdmissionService(options: AdmissionServiceOptions): Admiss
       closeRuntimeAdmission(options.storage)
     },
     admit: (request, body) => admit(request, body, "background"),
+    async admitFork(request, sourceThreadId, command) {
+      const { checkpointId, config, input } = command.params
+      const source = await createProtocolThreadReader(options)(
+        request,
+        sourceThreadId,
+        "state.fork.source",
+        async (_tx, cut) => {
+          const selected = cut.checkpoints.find(
+            (row) => row.state.checkpoint.checkpoint_id === checkpointId && !row.masked,
+          )
+          if (!selected) throw new ProtocolError("not_found", { resource: "checkpoint" })
+          if (selected.namespace.length)
+            throw new ProtocolError("not_supported", { feature: "fork" })
+          return {
+            agentId: checkpointAgentId(cut, checkpointId, []),
+            sourceThreadId,
+            checkpointId,
+            generation: cut.scope.generation,
+            revision: cut.revision,
+            currentRunId: cut.thread.currentRunId,
+            pausedGeneration: cut.thread.pausedGeneration,
+          }
+        },
+      )
+      const submissionId = command.b4?.submissionId ?? crypto.randomUUID()
+      const destination = deterministicThread(
+        hash([scopeKey(request), "state.fork", sourceThreadId, submissionId]),
+      )
+      return admit(
+        request,
+        {
+          thread_id: destination,
+          agent_id: source.agentId,
+          metadata: { b4: { v: 1, ...command.b4, submissionId } },
+          ...(Object.hasOwn(command.params, "input") ? { input } : {}),
+          ...(config ? { config: { configurable: config } } : {}),
+        },
+        "background",
+        source,
+      )
+    },
     admitRestCreation: (request, body) => admit(request, body, "rest_creation"),
     admitNativeCreation: (request, body) => admit(request, body, "native_creation"),
     async searchRuns(request, value) {
@@ -710,6 +886,9 @@ export function createAdmissionService(options: AdmissionServiceOptions): Admiss
         for (const candidate of candidates) {
           if (candidate.retainedSubject) {
             try {
+              await authorizeInheritedAgents(candidate.retainedSubject, (id) =>
+                options.authorizeAgent(request, id),
+              )
               await authorizeRetainedOperation(
                 candidate.scope.threadId,
                 candidate.agentId,
@@ -743,6 +922,10 @@ export function createAdmissionService(options: AdmissionServiceOptions): Admiss
 
           if (candidate.agentId) {
             try {
+              if (candidate.thread)
+                await authorizeInheritedAgents(candidate.thread, (id) =>
+                  options.authorizeAgent(request, id),
+                )
               await options.authorizeAgent(request, candidate.agentId)
               for (const agent of operationRunAgents(candidate.operationAuthority))
                 await options.authorizeAgent(request, agent)
@@ -822,7 +1005,8 @@ export function createAdmissionService(options: AdmissionServiceOptions): Admiss
             // Compare receipt facts only. Two reads of the same Run may
             // legitimately observe different lifecycle projections.
             const facts = canonical(logicalFacts)
-            if (!actual || receipt.state === "retired") return { identity, facts, gone: true }
+            if (!actual || actual.deleted || receipt.state === "retired")
+              return { identity, facts, gone: true }
             const run = publicRun(actual)
             const state =
               receipt.state === "accepted"
@@ -994,8 +1178,10 @@ export function createAdmissionService(options: AdmissionServiceOptions): Admiss
             if (!recheck.ok) return
             const receipts = await tx.receipts.list()
             for (const row of await tx.runs.list()) {
-              if (typeof row.run.agent_id !== "string") continue
+              if (row.deleted || typeof row.run.agent_id !== "string") continue
               try {
+                if (!actual) return
+                await authorizeInheritedAgents(actual, (id) => options.authorizeAgent(request, id))
                 await options.authorizeAgent(request, row.run.agent_id)
                 const authority = runAuthorityFacts(
                   row,
@@ -1027,7 +1213,7 @@ export function createAdmissionService(options: AdmissionServiceOptions): Admiss
           const row = retained.record,
             id = retained.scope.threadId
           if (query.thread_id && query.thread_id !== id) continue
-          if (!row.run.agent_id || !backend.findRun) continue
+          if (row.deleted || !row.run.agent_id || !backend.findRun) continue
           const candidate = await backend.findRun(row.run.run_id)
           if (
             candidate?.location !== "retained" ||
@@ -1056,6 +1242,12 @@ export function createAdmissionService(options: AdmissionServiceOptions): Admiss
               })
             ).ok
           try {
+            await authorizeInheritedAgents(candidate.subject, (id) =>
+              options.authorizeAgent(request, id),
+            )
+            await authorizeInheritedAgents(retained.subject, (id) =>
+              options.authorizeAgent(request, id),
+            )
             await options.authorizeAgent(request, row.run.agent_id)
             let agents: readonly string[]
             try {

@@ -1,24 +1,4 @@
-/**
- * Plain-text line rendering for the Agent Protocol attach stream.
- *
- * `renderSnapshot` renders a durable/live `state` frame's transcript
- * (`values.messages`, then `input` when applicable, then `turn[]`), and
- * `renderFrame` renders one live-tail frame. `renderSnapshot` feeds every
- * `turn[]` entry through `renderFrame` after projecting it with
- * `projectTurnChunk` — the same function the live tail uses — so a snapshot
- * followed by the live tail concatenates cleanly by construction.
- */
-import { type AttachState, projectTurnChunk } from "./attach-state.js"
-
-/** The minimal shape `renderFrame` needs — an SSE frame's event and payload. */
-export interface RenderableFrame {
-  readonly event: string
-  readonly data?: unknown
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value)
-}
+import { type AttachState, isRecord } from "./attach-state.js"
 
 const MEDIA_TYPES: ReadonlySet<string> = new Set([
   "image",
@@ -42,7 +22,13 @@ function mediaPlaceholder(value: unknown): unknown {
   const source = isRecord(value.source) ? value.source : undefined
   if (
     source === undefined &&
-    !("data" in value || "url" in value || "fileId" in value || "image_url" in value)
+    !(
+      "base64" in value ||
+      "data" in value ||
+      "url" in value ||
+      "fileId" in value ||
+      "image_url" in value
+    )
   ) {
     return value
   }
@@ -77,85 +63,60 @@ function renderMessages(value: unknown, lines: string[]): void {
   }
 }
 
-/** Render one live-tail (or projected turn[]) frame as plain-text lines. */
-export function renderFrame(frame: RenderableFrame): string[] {
-  switch (frame.event) {
-    case "chunk": {
-      const text = typeof frame.data === "string" ? frame.data : stringifyContent(frame.data)
-      return [text]
-    }
-    case "tool_call": {
-      const data = isRecord(frame.data) ? frame.data : {}
-      const name = typeof data.name === "string" ? data.name : "unknown"
-      return [`[tool_call] ${name} ${stringifyContent(data.input)}`]
-    }
-    case "tool_result": {
-      const data = isRecord(frame.data) ? frame.data : {}
-      const name = typeof data.name === "string" ? data.name : "unknown"
-      return [`[tool_result] ${name} ${stringifyContent(data.output)}`]
-    }
-    case "done":
-      return [`[done] ${stringifyContent(frame.data)}`]
-    case "tool_call_args":
-      // Argument fragments are display-only deltas of the tool_call that
-      // follows; rendering each would flood the tail with partial JSON.
-      return []
-    default:
-      return [`[${frame.event}] ${stringifyContent(frame.data)}`]
-  }
+function renderActivity(item: unknown) {
+  if (!isRecord(item) || typeof item.type !== "string" || item.type === "message") return []
+  return [`[${item.type}] ${stringifyContent(item.payload)}`]
 }
 
-/** Render a full `state` frame snapshot: transcript, then turn[], then warnings. */
 export function renderSnapshot(state: AttachState): string[] {
-  const lines: string[] = []
-  lines.push(
-    `-- status: ${state.status} live: ${state.live} run_started_at: ${state.runStartedAt ?? "-"} anchor: ${
-      state.anchor ?? "-"
-    } --`,
-  )
-
-  renderMessages(state.values, lines)
-
-  // Apply `input` as a user message only when this is not a resume turn. During
-  // a resume, `input` is the resume payload — echoed for correlation below via
-  // `turn`/interrupts, never applied to the transcript.
-  if (!state.resume && isRecord(state.input)) {
-    const content = Object.hasOwn(state.input, "content") ? state.input.content : undefined
-    if (content !== undefined) {
-      lines.push(`user: ${stringifyContent(content)}`)
-    } else {
-      renderMessages(state.input, lines)
-    }
+  const lines: string[] = [
+    `-- status: ${state.status} live: ${state.live} through: ${state.throughSeq} --`,
+  ]
+  renderMessages({ messages: state.messages }, lines)
+  for (const item of state.activity) lines.push(...renderActivity(item))
+  if (!state.complete) lines.push("[warning] older activity is available in thread history")
+  for (const pending of state.pending) {
+    if (isRecord(pending) && isRecord(pending.data))
+      lines.push(
+        `[interrupt] ${pending.data.interruptId} ${stringifyContent(pending.data.payload)}`,
+      )
   }
-
-  if (state.turn) {
-    // Adjacent `chunk` frames are streamed tokens meant to read as one line of
-    // text; merge their rendered output onto the previous line rather than
-    // starting a new line per token, the way the live tail would read.
-    let lastWasChunk = false
-    for (const chunk of state.turn) {
-      const projected = projectTurnChunk(chunk)
-      const rendered = renderFrame(projected)
-      if (projected.event === "chunk") {
-        for (const text of rendered) {
-          if (lastWasChunk && lines.length > 0) lines[lines.length - 1] += text
-          else lines.push(text)
-        }
-        lastWasChunk = true
-      } else {
-        lines.push(...rendered)
-        lastWasChunk = false
-      }
-    }
-  }
-
-  if (state.truncated) {
-    lines.push("[warning] the in-flight turn's history was truncated; live tail continues")
-  }
-
-  for (const interrupt of state.interrupts) {
-    lines.push(`[interrupt] ${interrupt.interruptId} ${stringifyContent(interrupt.value)}`)
-  }
-
+  if (!state.live && state.run) lines.push(outcome(state.run))
   return lines
+}
+
+function outcome(run: Record<string, unknown>): string {
+  return `[outcome] ${run.status} ${run.reason ?? ""}${run.effectsUncertain ? " (effects uncertain)" : ""}`.trim()
+}
+
+export function renderFrame(method: string, data: unknown): string[] {
+  if (!isRecord(data)) return []
+  if (method === "messages") {
+    if (data.event === "content-block-delta" && isRecord(data.delta)) {
+      if (data.delta.type === "text-delta" && typeof data.delta.text === "string")
+        return [data.delta.text]
+      if (data.delta.type === "reasoning-delta" && typeof data.delta.reasoning === "string")
+        return [`[reasoning] ${data.delta.reasoning}`]
+    }
+    if (data.event === "error") return [`[error] ${data.message}`]
+    return []
+  }
+  if (method === "tools") {
+    const name = data.toolName ?? data.toolCallId
+    if (data.event === "tool-started")
+      return [`[tool_call] ${name} ${stringifyContent(data.input)}`]
+    if (data.event === "tool-finished")
+      return [`[tool_result] ${name} ${stringifyContent(data.output)}`]
+    if (data.event === "tool-error") return [`[tool_error] ${name} ${data.message}`]
+    return []
+  }
+  if (method === "input.requested")
+    return [`[interrupt] ${data.interruptId} ${stringifyContent(data.payload)}`]
+  if (method === "custom") {
+    if (data.name === "b4.activity") return renderActivity(data.payload)
+    if (data.name === "b4.run" && isRecord(data.payload))
+      return data.payload.phase === "settled" ? [outcome(data.payload)] : []
+    return [`[${data.name ?? "custom"}] ${stringifyContent(data.payload)}`]
+  }
+  return [`[${method}] ${stringifyContent(data)}`]
 }

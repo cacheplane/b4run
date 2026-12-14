@@ -152,14 +152,17 @@ describe("retry", () => {
       blockedReason: null,
       candidateAttempts: 1,
     })
-    const resumes = fake.requests.filter((r) => r.path.endsWith("/resume"))
+    const resumes = fake.requests.filter(
+      (r) => r.path === "/runs/stream" && !!(r.body as { metadata?: unknown })?.metadata,
+    )
     expect(resumes).toHaveLength(1)
-    expect(resumes[0]?.path).toBe(`/threads/${first.threadId}/resume`)
+    expect(resumes[0]?.path).toBe("/runs/stream")
     expect(resumes[0]?.body).toMatchObject({
-      route: "/build#agent",
-      resume: [{ payload: "deny" }],
+      agent_id: "/build#agent",
+      thread_id: first.threadId,
+      input: { decision: "deny" },
     })
-    expect(fake.requests.some((r) => r.path === `/threads/${first.threadId}/cancel`)).toBe(true)
+    expect(fake.requests.some((r) => r.path.endsWith("/cancel"))).toBe(false)
     const retry = factory.events(id).find((e) => e.type === "retry")
     expect(retry?.payload).toMatchObject({
       attempt: 2,
@@ -205,7 +208,11 @@ describe("retry", () => {
     expect(refused).toMatchObject({ ok: false, state: "blocked" })
     expect(refused.message).toMatch(/^No candidate attempts remain: 1 of 1 spent/)
     // Refused before anything was said to the worker or spent under a key.
-    expect(fake.requests.some((r) => r.path.endsWith("/resume"))).toBe(false)
+    expect(
+      fake.requests.some(
+        (r) => r.path === "/runs/stream" && !!(r.body as { metadata?: unknown })?.metadata,
+      ),
+    ).toBe(false)
     expect(factory.show(id)?.revision).toBe(row.revision)
   })
 
@@ -329,7 +336,11 @@ describe("retry", () => {
     expect(refused).toMatchObject({ ok: false, state: "blocked" })
     expect(refused.message).toContain("has 500000 ms of its active budget left")
     expect(refused.message).toContain("FACTORY_MAX_ACTIVE_MS")
-    expect(fake.requests.some((r) => r.path.endsWith("/resume"))).toBe(false)
+    expect(
+      fake.requests.some(
+        (r) => r.path === "/runs/stream" && !!(r.body as { metadata?: unknown })?.metadata,
+      ),
+    ).toBe(false)
     // A row that reached `received` with an attempt spent is held to the same rule.
     setColumns(id, { state: "received", blocked_reason: null, worker_thread_id: null })
     const dispatch = await factory.dispatch(id)

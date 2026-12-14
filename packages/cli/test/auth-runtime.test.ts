@@ -97,8 +97,13 @@ const userAuth = defineAuth({
 })
 
 function runWait(threadId: string, route: string, headers: Record<string, string> = {}): Request {
-  return new Request(`http://localhost/threads/${threadId}/runs/wait`, {
-    body: JSON.stringify({ input: {}, route }),
+  return new Request("http://localhost/runs/wait", {
+    body: JSON.stringify({
+      input: {},
+      agent_id: route,
+      thread_id: threadId,
+      if_not_exists: "create",
+    }),
     headers: { "content-type": "application/json", ...headers },
     method: "POST",
   })
@@ -107,11 +112,17 @@ function runWait(threadId: string, route: string, headers: Record<string, string
 describe("src/auth.ts in the runtime", () => {
   it("resolves the principal once and hands the same value to middleware, thread access and the route", async () => {
     const { handler, seen } = await setup(userAuth)
-    const response = await handler.fetch(runWait("t-1", ECHO_ROUTE, { "x-user": "u-1" }))
+    const response = await handler.fetch(
+      runWait(crypto.randomUUID(), ECHO_ROUTE, { "x-user": "u-1" }),
+    )
     expect(response.status).toBe(200)
-    expect(await response.json()).toMatchObject({ principal: { id: "u-1" } })
+    expect(await response.json()).toMatchObject({
+      run: { status: "success" },
+      values: { principal: { id: "u-1" } },
+    })
     expect(seen.authenticate).toBe(1)
-    expect(seen.middleware).toEqual([{ id: "u-1" }])
+    expect(seen.middleware.length).toBeGreaterThan(0)
+    for (const principal of seen.middleware) expect(principal).toEqual({ id: "u-1" })
     expect(seen.threadAccess.length).toBeGreaterThan(0)
     for (const principal of seen.threadAccess) expect(principal).toEqual({ id: "u-1" })
     // Shallow-frozen: no consumer can rewrite the caller for the next one.
@@ -120,33 +131,38 @@ describe("src/auth.ts in the runtime", () => {
 
   it("resolves once on an endpoint that runs thread access before middleware", async () => {
     const { handler, seen } = await setup(userAuth)
-    await handler.fetch(runWait("t-2", ECHO_ROUTE, { "x-user": "u-2" }))
+    const id = crypto.randomUUID()
+    await handler.fetch(runWait(id, ECHO_ROUTE, { "x-user": "u-2" }))
     seen.authenticate = 0
     seen.middleware = []
     seen.threadAccess = []
     const response = await handler.fetch(
-      new Request("http://localhost/threads/t-2/pending_interrupts", {
+      new Request(`http://localhost/threads/${id}`, {
         headers: { "x-user": "u-2" },
       }),
     )
     expect(response.status).toBe(200)
     expect(seen.authenticate).toBe(1)
-    expect(seen.threadAccess).toEqual([{ id: "u-2" }])
+    expect(seen.threadAccess.length).toBeGreaterThan(0)
+    expect(seen.middleware.length).toBeGreaterThan(0)
+    for (const principal of [...seen.threadAccess, ...seen.middleware])
+      expect(principal).toEqual({ id: "u-2" })
   })
 
   it("treats an undefined result as an anonymous request", async () => {
     const { handler, seen } = await setup(userAuth)
-    const response = await handler.fetch(runWait("t-3", ECHO_ROUTE))
+    const response = await handler.fetch(runWait(crypto.randomUUID(), ECHO_ROUTE))
     expect(response.status).toBe(200)
-    expect(await response.json()).toMatchObject({ principal: null })
-    expect(seen.middleware).toEqual([undefined])
+    expect(await response.json()).toMatchObject({ values: { principal: null } })
+    expect(seen.middleware.length).toBeGreaterThan(0)
+    expect(new Set(seen.middleware)).toEqual(new Set([undefined]))
   })
 
   it("answers a rejection before any gate runs", async () => {
     const { handler, seen } = await setup(
       defineAuth({ authenticate: () => reject(401, { error: "unauthorized" }) }),
     )
-    const response = await handler.fetch(runWait("t-4", ECHO_ROUTE))
+    const response = await handler.fetch(runWait(crypto.randomUUID(), ECHO_ROUTE))
     expect(response.status).toBe(401)
     expect(await response.json()).toEqual({ error: "unauthorized" })
     expect(seen.middleware).toEqual([])
@@ -159,7 +175,7 @@ describe("src/auth.ts in the runtime", () => {
     ["a string", () => "u-1" as never],
   ])("fails the request with a 500 on %s, never as anonymous", async (_label, authenticate) => {
     const { handler, seen } = await setup(defineAuth({ authenticate }))
-    const response = await handler.fetch(runWait("t-5", ECHO_ROUTE))
+    const response = await handler.fetch(runWait(crypto.randomUUID(), ECHO_ROUTE))
     expect(response.status).toBe(500)
     expect(seen.middleware).toEqual([])
     expect(seen.threadAccess).toEqual([])
@@ -174,9 +190,12 @@ describe("src/auth.ts in the runtime", () => {
 
   it("with no auth file, every request is anonymous", async () => {
     const { handler, seen } = await setup(undefined)
-    const response = await handler.fetch(runWait("t-6", ECHO_ROUTE, { "x-user": "u-6" }))
-    expect(await response.json()).toMatchObject({ principal: null })
-    expect(seen.middleware).toEqual([undefined])
+    const response = await handler.fetch(
+      runWait(crypto.randomUUID(), ECHO_ROUTE, { "x-user": "u-6" }),
+    )
+    expect(await response.json()).toMatchObject({ values: { principal: null } })
+    expect(seen.middleware.length).toBeGreaterThan(0)
+    expect(new Set(seen.middleware)).toEqual(new Set([undefined]))
   })
 
   it("gives each request's tools that request's principal, never a cached graph's", async () => {
@@ -194,30 +213,33 @@ describe("src/auth.ts in the runtime", () => {
     })
     aimock.addFixtures(script().user("who am i").callsTool("whoAmI", {}).replies("done").build())
     const { handler } = await setup(userAuth)
-    const ask = async (threadId: string, user: string) => {
+    const ask = async (user: string) => {
       const response = await handler.fetch(
-        new Request(`http://localhost/threads/${threadId}/runs/wait`, {
+        new Request("http://localhost/runs/wait", {
           body: JSON.stringify({
             input: { messages: [{ content: "who am i", role: "user" }] },
-            route: CHAT_ROUTE,
+            agent_id: CHAT_ROUTE,
+            thread_id: crypto.randomUUID(),
+            if_not_exists: "create",
           }),
           headers: { "content-type": "application/json", "x-user": user },
           method: "POST",
         }),
       )
       expect(response.status).toBe(200)
-      // LangChain-serialized messages: the tool's result is its JSON-encoded return value.
-      const { messages } = (await response.json()) as {
-        messages: { id: string[]; kwargs: { content: string } }[]
+      const { messages, run } = (await response.json()) as {
+        messages: { role: string; content: string }[]
+        run: { status: string }
       }
-      const tool = messages.find((message) => message.id.at(-1) === "ToolMessage")
-      return tool ? JSON.parse(tool.kwargs.content) : undefined
+      expect(run.status).toBe("success")
+      const tool = messages.find((message) => message.role === "tool")
+      return tool ? JSON.parse(tool.content) : undefined
     }
     // Sequential, then concurrent: a graph cached for the first caller would
     // hand the second caller's tool the first caller's principal.
-    expect(await ask("chat-a", "alice")).toBe("alice")
-    expect(await ask("chat-b", "bob")).toBe("bob")
-    const [carol, dave] = await Promise.all([ask("chat-c", "carol"), ask("chat-d", "dave")])
+    expect(await ask("alice")).toBe("alice")
+    expect(await ask("bob")).toBe("bob")
+    const [carol, dave] = await Promise.all([ask("carol"), ask("dave")])
     expect([carol, dave]).toEqual(["carol", "dave"])
   }, 30_000)
 })

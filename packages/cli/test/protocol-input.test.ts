@@ -233,37 +233,32 @@ describe("protocol route output", () => {
   })
 
   it.each([
-    { body: "0", protocol: { stateful: true } },
-    { body: '{"messages":"PRIVATE_RESULT_SENTINEL"}', protocol: { messages: true } },
+    { body: '{"run":{"status":"success"},"values":0}' },
+    { body: '{"run":{"status":"success"},"messages":"PRIVATE_RESULT_SENTINEL"}' },
     {
-      body: '{"messages":[{"id":"PRIVATE_RESULT_SENTINEL","role":"user","content":"a"},{"id":"PRIVATE_RESULT_SENTINEL","role":"user","content":"b"}]}',
-      protocol: { messages: true },
+      body: '{"run":{"status":"success"},"messages":[{"id":"PRIVATE_RESULT_SENTINEL","role":"user","content":"a"},{"id":"PRIVATE_RESULT_SENTINEL","role":"user","content":"b"}]}',
     },
-  ])(
-    "returns a sanitized structured server failure for invalid declared output %#",
-    ({ body, protocol }) => {
-      const result = normalizeServerResult({
-        appRoot: "/fixture",
-        mode: "agent",
-        routeId: "/chat",
-        routePath: "src/app/chat/index.ts",
-        responseBodyText: body,
-        protocol,
-        startedAt: 0,
-        finishedAt: 10,
-        statusCode: 200,
-      })
-      expect(result).toMatchObject({ status: "failed", executionSource: "server", durationMs: 10 })
-      expect(result.status === "failed" ? result.error : null).toEqual({
-        kind: "server_transport_error",
-        message: "Server returned an invalid protocol output payload for /runs/wait",
-      })
-      expect(JSON.stringify(result)).not.toContain("PRIVATE_RESULT_SENTINEL")
-      expect(result).not.toHaveProperty("output")
-    },
-  )
+  ])("returns a sanitized structured server failure for invalid declared output %#", ({ body }) => {
+    const result = normalizeServerResult({
+      appRoot: "/fixture",
+      mode: "agent",
+      routeId: "/chat",
+      routePath: "src/app/chat/index.ts",
+      responseBodyText: body,
+      startedAt: 0,
+      finishedAt: 10,
+      statusCode: 200,
+    })
+    expect(result).toMatchObject({ status: "failed", executionSource: "server", durationMs: 10 })
+    expect(result.status === "failed" ? result.error : null).toEqual({
+      kind: "server_transport_error",
+      message: "Server returned an invalid protocol output payload for /runs/wait",
+    })
+    expect(JSON.stringify(result)).not.toContain("PRIVATE_RESULT_SENTINEL")
+    expect(result).not.toHaveProperty("output")
+  })
 
-  it("keeps legacy server response semantics while providing an explicit protocol conversion", () => {
+  it("rejects a bare server response and restores scalar wait results", () => {
     const options = {
       appRoot: "/fixture",
       mode: "workflow" as const,
@@ -273,11 +268,13 @@ describe("protocol route output", () => {
       startedAt: 0,
       statusCode: 200,
     }
-    expect(normalizeServerResult(options)).toMatchObject({ status: "passed", output: 0 })
-    expect(normalizeServerResult({ ...options, protocol: {} })).toMatchObject({
-      status: "passed",
-      output: { values: { output: 0 } },
-    })
+    expect(normalizeServerResult(options)).toMatchObject({ status: "failed" })
+    expect(
+      normalizeServerResult({
+        ...options,
+        responseBodyText: '{"run":{"status":"success"},"values":{"output":0}}',
+      }),
+    ).toMatchObject({ status: "passed", output: 0 })
   })
 })
 

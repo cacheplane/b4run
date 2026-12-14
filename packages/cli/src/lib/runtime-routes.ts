@@ -16,6 +16,8 @@ export const RUNTIME_ROUTE_SEGMENTS = [
   "healthz",
   "readyz",
   "agui",
+  "agents",
+  "runs",
   "threads",
   "memory",
   "workspace",
@@ -37,7 +39,7 @@ const RUNTIME_ROUTE_PATTERN = new RegExp(`^${RUNTIME_ROUTE_SRC}$`)
  * Whether the runtime owns `pathname` — a URL pathname with no query string.
  *
  * Anchored on both ends and compiled from {@link RUNTIME_ROUTE_SRC} itself, so
- * `/threads` and `/threads/abc/runs/stream` match while `/threadsafe` does not.
+ * `/threads` and `/threads/abc/stream` match while `/threadsafe` does not.
  */
 export function isRuntimeOwnedPath(pathname: string): boolean {
   return RUNTIME_ROUTE_PATTERN.test(pathname)

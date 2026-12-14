@@ -219,8 +219,8 @@ describe("create and dispatch", () => {
     })
     expect(reader.reads).toEqual([dispatched.workerThreadId])
     expect(fake.requests.at(-1)?.body).toMatchObject({
-      route: "/build#agent",
-      input: { messages: [{ role: "user", content: taskPrompt(loadTask("cli-flags")) }] },
+      agent_id: "/build#agent",
+      messages: [{ role: "user", content: taskPrompt(loadTask("cli-flags")) }],
     })
   })
 
@@ -277,7 +277,11 @@ describe("create and dispatch", () => {
     await dispatchWith(id)
     const row = await factory.waitFor(id, (r) => settled(r.state), 20_000)
     expect(row).toMatchObject({ state: "blocked", blockedReason: "unexpected_interrupt" })
-    expect(fake.requests.some((r) => r.path.endsWith("/resume"))).toBe(false)
+    expect(
+      fake.requests.some(
+        (r) => r.path === "/runs/stream" && !!(r.body as { metadata?: unknown })?.metadata,
+      ),
+    ).toBe(false)
     // Nothing was read and nothing was assembled: a parked prompt is a turn that has not ended.
     expect(reader.reads).toEqual([])
     expect(row.candidateDigest).toBeNull()

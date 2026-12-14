@@ -50,10 +50,12 @@ describe("ownedThreads behind the runtime", () => {
     expect((await handler.fetch(call("GET", `/threads/${thread_id}`, "alice"))).status).toBe(200)
     // Not yours reads exactly like never existed.
     expect((await handler.fetch(call("GET", `/threads/${thread_id}`, "bob"))).status).toBe(404)
-    expect((await handler.fetch(call("GET", "/threads/never-made", "bob"))).status).toBe(404)
+    expect(
+      (await handler.fetch(call("GET", `/threads/${crypto.randomUUID()}`, "bob"))).status,
+    ).toBe(404)
     expect((await handler.fetch(call("GET", `/threads/${thread_id}`))).status).toBe(404)
     expect(
       (await handler.fetch(call("POST", "/threads", undefined, { metadata: {} }))).status,
-    ).toBe(403)
+    ).toBe(404)
   })
 })

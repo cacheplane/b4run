@@ -4,6 +4,7 @@ import type { AddressInfo } from "node:net"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { decode } from "@ag-ui/proto"
+import { nativeThreadUUID } from "@b4run/ag-ui/view"
 import { createSubagentsMarker } from "@b4run/core"
 import {
   convertSubagentTaskToLangChain,
@@ -190,6 +191,7 @@ interface ControlledServerOptions {
 }
 
 async function setupControlledServer(controlled: ControlledServerOptions): Promise<{
+  readonly status: (id: string) => string | undefined
   readonly port: number
 }> {
   const appRoot = await fixtureApp()
@@ -197,14 +199,6 @@ async function setupControlledServer(controlled: ControlledServerOptions): Promi
   const resumeClaims = createPendingResumeClaims()
   const runRegistry = controlled.runRegistry ?? createRunRegistry()
   const server: Server = createServer((request, response) => {
-    const threadMatch = request.url?.match(/^\/threads\/([^/]+)$/)
-    if (request.method === "GET" && threadMatch) {
-      const thread = threads.get(decodeURIComponent(threadMatch[1] ?? ""))
-      response.statusCode = thread ? 200 : 404
-      response.setHeader("content-type", "application/json")
-      response.end(JSON.stringify(thread ?? { error: "not found" }))
-      return
-    }
     const requestOptions = {
       appRoot,
       checkpointer:
@@ -275,6 +269,7 @@ async function setupControlledServer(controlled: ControlledServerOptions): Promi
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve))
   cleanup.push(() => new Promise<void>((resolve) => server.close(() => resolve())))
   return {
+    status: (id) => threads.get(id)?.status,
     port: (server.address() as AddressInfo).port,
   }
 }
@@ -714,7 +709,7 @@ it("runs middleware before thread creation and exposes allowed context to the ro
 
   const rejected = await postContextRun("middleware-rejected")
   expect(rejected.response.status).toBe(401)
-  const rejectedThread = await fetch(`http://127.0.0.1:${port}/threads/middleware-rejected`)
+  const rejectedThread = await nativeThread(port, "middleware-rejected")
   expect(rejectedThread.status).toBe(404)
 
   const allowed = await postContextRun("middleware-allowed", { "x-api-key": "secret" })
@@ -867,7 +862,7 @@ it("requests soft Stop on client disconnect and records its observed outcome", a
     })
     options.stopSignal?.throwIfAborted()
   }
-  const { port } = await setupControlledServer({ streamRoute })
+  const { port, status } = await setupControlledServer({ streamRoute })
   const controller = new AbortController()
   const routeKey = encodeURIComponent("/chat#agent")
   const response = await fetch(`http://127.0.0.1:${port}/agui/${routeKey}`, {
@@ -899,12 +894,7 @@ it("requests soft Stop on client disconnect and records its observed outcome", a
   expect(observedSignal?.aborted).toBe(false)
   expect(observedStop?.aborted).toBe(true)
 
-  await expect
-    .poll(async () => {
-      const thread = await fetch(`http://127.0.0.1:${port}/threads/disconnect-thread`)
-      return thread.ok ? ((await thread.json()) as { status: string }).status : "missing"
-    })
-    .toBe("interrupted")
+  await expect.poll(() => status("disconnect-thread")).toBe("interrupted")
 })
 
 it("holds a resume claim until a disconnected route source unwinds", async () => {
@@ -1142,8 +1132,14 @@ async function postParkRun(
   return { events: parseSseEvents(await response.text()), response }
 }
 
+async function nativeThread(port: number, threadId: string): Promise<Response> {
+  return fetch(`http://127.0.0.1:${port}/threads/${await nativeThreadUUID(threadId)}`, {
+    headers: { "B4-Native-Thread-Id": encodeURIComponent(threadId) },
+  })
+}
+
 async function threadStatus(port: number, threadId: string): Promise<string> {
-  const response = await fetch(`http://127.0.0.1:${port}/threads/${threadId}`)
+  const response = await nativeThread(port, threadId)
   expect(response.status).toBe(200)
   return ((await response.json()) as { status: string }).status
 }
@@ -1192,7 +1188,7 @@ it("keeps a parked thread interrupted when the turn then fails", async () => {
     yield interruptChunk("perm-then-fail")
     throw new Error("route failed after parking")
   }
-  const { port } = await setupControlledServer({ streamRoute })
+  const { port, status } = await setupControlledServer({ streamRoute })
 
   const { events } = await postRun(port, {
     threadId: "parked-then-failed",
@@ -1203,7 +1199,7 @@ it("keeps a parked thread interrupted when the turn then fails", async () => {
   // toAguiEvents never throws into its consumer, so the failure arrives as a
   // RUN_ERROR and the handler's loop drains — the same status write covers both.
   expect(events.at(-1)).toMatchObject({ type: "RUN_ERROR" })
-  expect(await threadStatus(port, "parked-then-failed")).toBe("interrupted")
+  expect(status("parked-then-failed")).toBe("interrupted")
 })
 
 it("keeps a parked thread interrupted when the client disconnects after the park", async () => {
@@ -1220,7 +1216,7 @@ it("keeps a parked thread interrupted when the client disconnects after the park
       options.stopSignal?.addEventListener("abort", () => resolve(), { once: true })
     })
   }
-  const { port } = await setupControlledServer({ streamRoute })
+  const { port, status } = await setupControlledServer({ streamRoute })
   const controller = new AbortController()
 
   const response = await requestRun(
@@ -1240,7 +1236,7 @@ it("keeps a parked thread interrupted when the client disconnects after the park
   // Ending the run does not end the wait for the human: the interrupt is
   // already in the checkpoint, so a client that reconnects must not be told
   // the agent finished.
-  await expect.poll(async () => threadStatus(port, "parked-then-disconnected")).toBe("interrupted")
+  await expect.poll(() => status("parked-then-disconnected")).toBe("interrupted")
 })
 
 it.each(["failure", "cancellation", "shutdown"])(
@@ -1468,7 +1464,7 @@ it("after hook: replaces the final message; earlier text and tool frames are unt
 })
 
 it("after hook: reject() ends the run with RUN_ERROR and no final text", async () => {
-  const { port } = await setupControlledServer({
+  const { port, status } = await setupControlledServer({
     middlewareAfter: () => ({
       action: "reject",
       body: { error: "unknown component <Chart>" },
@@ -1494,8 +1490,7 @@ it("after hook: reject() ends the run with RUN_ERROR and no final text", async (
     message: "unknown component <Chart>",
     code: "middleware_rejected",
   })
-  const thread = await fetch(`http://127.0.0.1:${port}/threads/after-thread`)
-  expect(await thread.json()).toMatchObject({ status: "idle" })
+  expect(status("after-thread")).toBe("idle")
 })
 
 it("after hook: binds from a middleware file's lifecycle definition through the runtime", async () => {

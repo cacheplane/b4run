@@ -103,22 +103,14 @@ Route parameters, request bodies, thread ids and memory scope strings are addres
 
 ## What deleting a thread removes
 
-`DELETE /threads/:thread_id` runs in order, and it's not transactional across stores:
+Thread deletion commits logical revocation, the resource cascade and a durable provider teardown obligation in one transaction. The generation fence blocks stale checkpoint writes. Independent copies, global permission decisions, long-term memory and shared workspace files survive.
 
-1. The runtime deletes thread metadata first.
-2. If the configured checkpoint saver exposes `deleteThread`, the runtime awaits that call.
-3. Once the checkpoint step succeeds (or is skipped as unsupported), the runtime destroys the thread's sandbox state and volume, if a sandbox manager is configured.
-
-A saver without `deleteThread` is skipped. Errors from a supported saver propagate. By then the metadata is already gone, and the error can prevent sandbox cleanup. An HTTP `204` means every attempted step completed. It doesn't mean a cross-store transaction committed.
-
-Global permission decisions, long-term memory, arbitrary workspace files, application database rows and data held by other services all stay. Deleting an account takes an application-level inventory and a workflow that covers every store involved.
-
-Plan for reconciliation of partial deletions, an idempotent retry path for checkpoint and sandbox cleanup, and audit records that tell a missing metadata row apart from a completed cleanup.
+Provider reconciliation uses an idempotent retry with backoff. Inspect pending maintenance records by job ID. After seven days of failures, operator intervention is requested and retries continue. Keep an audit trail for application-owned data and external effects.
 
 <Callout type="warn" title="Quiesce before delete">
-  Always quiesce the thread before you delete it. `DELETE /threads/:thread_id` does not cancel an active run and does not wait for one. A live route can make later checkpoint writes after cleanup, and sandbox destruction can race tools that are still running.
+  Wait for a Run to settle before deletion. `DELETE /threads/:thread_id` refuses active owners, workspace inspections and conflicting maintenance.
 
-  Stop new work with thread-aware routing or distributed coordination. Route `/threads/:thread_id/cancel` to the owning process, and confirm the run is settled before you send `DELETE`. A successful cancel response or delivered abort signal does not prove route completion, because route code can ignore cancellation or still be unwinding. A 204 confirms only the sequential cleanup calls completed. Concurrent or later writes can still happen. See [Production Topology](/docs/production-topology#add-replicas-safely).
+  Request `POST /runs/:run_id/cancel?wait=true` for the exact Run. A Thread deletion response of 204 confirms that its generation is inaccessible. Provider cleanup is a separate durable job with retries. See [Production Topology](/docs/production-topology#add-replicas-safely).
 </Callout>
 
 ## Backup, restore, encryption, and retention

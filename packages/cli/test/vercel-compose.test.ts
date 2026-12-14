@@ -202,7 +202,9 @@ describe("composeVercelRoutes", () => {
       { dest: "/b4", src: VERCEL_RUNTIME_ROUTE_SRC },
       { dest: "/index.html", src: "/(.*)" },
     ])
-    expect(VERCEL_RUNTIME_ROUTE_SRC).toBe("/(healthz|readyz|agui|threads|memory|workspace)(/.*)?")
+    expect(VERCEL_RUNTIME_ROUTE_SRC).toBe(
+      "/(healthz|readyz|agui|agents|runs|threads|memory|workspace)(/.*)?",
+    )
   })
 
   test("a bare runtime with only a static dir still gets the filesystem phase", () => {
@@ -313,7 +315,15 @@ describe("the scoped runtime route covers every B4.run surface", () => {
     "/readyz",
     "/threads",
     "/threads/abc",
-    "/threads/abc/runs/stream",
+    "/threads/abc/stream",
+    "/threads/abc/commands",
+    "/threads/abc/history",
+    "/threads/abc/runs/stream", // retired path still belongs to the API, never the SPA
+    "/agents/search",
+    "/runs/wait",
+    "/runs/stream",
+    "/runs/abc",
+    "/workspace/sources/id",
     "/agui/route-id",
     "/memory/candidates",
     "/memory/candidates/id/approve",

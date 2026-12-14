@@ -26,6 +26,7 @@ import { maintenanceSpec } from "./maintenance.js"
 import { makeNamespaces } from "./namespaces.js"
 import { makeProtectedSources } from "./protected-sources.js"
 import { grantSpec, pendingKey, pendingSpec, receiptSpec } from "./receipts.js"
+import { rollbackRun } from "./rollback.js"
 import { runSpec } from "./runs.js"
 import { table } from "./schema.js"
 import { deleteRecoveryScope } from "./schema-recovery.js"
@@ -214,7 +215,7 @@ function makeAccess(
   }
   return access
 }
-function makeTransaction(access: Access): RuntimeTransaction {
+function makeTransaction(access: Access, revoke?: (jobId: string) => void): RuntimeTransaction {
   const { scope } = access
   const runs = makeRecords(access, runSpec),
     grants = makeRecords(access, grantSpec),
@@ -344,19 +345,29 @@ function makeTransaction(access: Access): RuntimeTransaction {
         "Runtime copy requires the coordinated state service and validated destination binding",
       )
     },
-    async rollback() {
+    rollback: (plan) => rollbackRun(access, tx, plan),
+    async deleteThread(jobId, providerCleanup = false) {
       access.check()
-      throw diagnostic(
-        "unsupported_operation",
-        "Runtime rollback requires the coordinated state service",
+      if (
+        !revoke ||
+        !jobId ||
+        !(await tx.thread.get()) ||
+        (await tx.executionOwner()) ||
+        (await tx.maintenance.list()).some((job) => job.status !== "complete") ||
+        (await tx.runs.list()).some((row) => row.metadata.phase !== "settled" || !row.unwoundAt)
       )
-    },
-    async deleteThread() {
-      access.check()
-      throw diagnostic(
-        "unsupported_operation",
-        "Runtime deletion requires the coordinated maintenance service",
-      )
+        throw diagnostic("unsupported_operation", "Deletion requires a settled, unowned thread")
+      // Generation revocation and the provider obligation commit together.
+      await tx.maintenance.put({
+        jobId,
+        kind: providerCleanup ? "provider_teardown" : "delete_thread",
+        runId: null,
+        status: providerCleanup ? "pending" : "complete",
+        payload: providerCleanup
+          ? { createdAt: Date.now(), attempts: 0, nextAttempt: 0 }
+          : { generation: scope.generation },
+      })
+      revoke(jobId)
     },
   }
   return tx
@@ -493,13 +504,14 @@ export function makeRuntimeStore(
     enlist,
   })
   const transaction = async <T>(
-    callback: (tx: RuntimeTransaction) => Promise<T>,
+    callback: (tx: RuntimeTransaction, destination?: RuntimeTransaction) => Promise<T>,
     transition?: {
       claimOwner?: string
       releaseOwner?: string
       renewIdle?: true
       temporary?: RuntimeTemporaryCleanupPlan
     },
+    destinationThreadId?: string,
   ): Promise<T> => {
     usable()
     assertRuntimeWriteEntry(owner, scope)
@@ -508,8 +520,32 @@ export function makeRuntimeStore(
       // Lock before scope validation, using the same connection that every
       // enlisted record and native saver mutation shares until COMMIT.
       return await withTransaction(context.pool, async (raw) => {
+        let destinationScope: RuntimeStorageScope | undefined
+        if (destinationThreadId !== undefined) {
+          // Share the host's generation binding locks, always in UUID order.
+          for (const id of [scope.threadId, destinationThreadId].sort()) {
+            await raw.query("SELECT pg_advisory_xact_lock(hashtextextended($1,0))", [
+              `b4:runtime:bind:${owner.installationId}:${id}`,
+            ])
+          }
+          const existing = await raw.query(
+            `SELECT 1 FROM ${scopes} WHERE thread_id=$1 AND deleted=0`,
+            [destinationThreadId],
+          )
+          if (existing.rows.length) throw diagnostic("thread_exists", "Thread already exists")
+          destinationScope = Object.freeze({
+            threadId: destinationThreadId,
+            generation: crypto.randomUUID(),
+            fence: 1,
+          })
+        }
         await lockScope(raw)
         await validate(raw, true, transition !== undefined && transition.releaseOwner === undefined)
+        if (destinationScope)
+          await raw.query(
+            `INSERT INTO ${scopes}(thread_id,generation,fence,lease_expires_at) VALUES ($1,$2,1,clock_timestamp()+interval '60 seconds')`,
+            [destinationScope.threadId, destinationScope.generation],
+          )
         let effectiveScope = scope
         if (transition && !transition.temporary) {
           const rows = await raw.query<{ execution_owner: string | null; live: boolean }>(
@@ -577,18 +613,63 @@ export function makeRuntimeStore(
         const client = await checked.connect()
         Object.assign(activity, { client })
         try {
+          const source = makeAccess(owner, client, effectiveScope, now, () => active)
+          const destination = destinationScope
+            ? makeTransaction({
+                ...makeAccess(owner, client, destinationScope, now, () => active),
+                failJournal: source.failJournal,
+              })
+            : undefined
+          let deleted = false
           const result = await context.host.activity.run(activity, () =>
-            callback(makeTransaction(makeAccess(owner, client, effectiveScope, now, () => active))),
+            callback(
+              makeTransaction(
+                source,
+                transition || destination
+                  ? undefined
+                  : () => {
+                      deleted = true
+                    },
+              ),
+              destination,
+            ),
           )
           if (activity.failure) throw activity.failure.error
           await validateTransaction(raw)
-          if (transition?.temporary && result === true) {
+          if (deleted) {
+            await deleteRecoveryScope(raw, context.naming, scope.threadId, scope.generation)
+            const name = (value: string) => table(context.naming, value)
+            for (const value of [
+              "aliases",
+              "native_writes",
+              "native_checkpoints",
+              "checkpoint_writes",
+              "projections",
+              "journal",
+              "checkpoint_lineage",
+              "grants",
+              "pending",
+              "inbox",
+              "checkpoints",
+              "runs",
+              "threads",
+            ])
+              await raw.query(`DELETE FROM ${name(value)} WHERE thread_id=$1 AND generation=$2`, [
+                scope.threadId,
+                scope.generation,
+              ])
+            await raw.query(
+              `UPDATE ${name("receipts")} SET payload=(jsonb_set(payload::jsonb,'{state}','"retired"') #- '{operation,resolved}' #- '{operation,normalization}' #- '{operation,permissionBindings}')::text WHERE thread_id=$1 AND generation=$2`,
+              [scope.threadId, scope.generation],
+            )
+          }
+          if (deleted || (transition?.temporary && result === true)) {
             const changed = await raw.query(
               `UPDATE ${scopes} SET deleted=1,fence=fence+1 WHERE thread_id=$1 AND generation=$2 AND fence=$3 AND execution_owner IS NULL AND fence<9007199254740991 RETURNING fence`,
               [scope.threadId, scope.generation, scope.fence],
             )
             if (changed.rows.length !== 1)
-              throw diagnostic("stale_fence", "Temporary cleanup lost its native fence")
+              throw diagnostic("stale_fence", "Thread cleanup lost its native fence")
           }
           if (transition?.releaseOwner) {
             const released = await raw.query(
@@ -650,6 +731,18 @@ export function makeRuntimeStore(
     profile: "coordinated",
     pool,
     transaction,
+    copyThread(destinationThreadId, callback) {
+      return transaction(
+        async (source, destination) => {
+          if (!destination) throw new Error("Missing destination transaction")
+          const result = await callback(source, destination)
+          if (!(await destination.thread.get())) throw new Error("Copy must persist a Thread")
+          return result
+        },
+        undefined,
+        destinationThreadId,
+      )
+    },
     snapshot: () => transaction((tx) => tx.snapshot()),
     finalizeTemporary(plan) {
       return transaction(
@@ -663,6 +756,9 @@ export function makeRuntimeStore(
             thread.headCheckpointId !== plan.headCheckpointId ||
             thread.cleanupIntent?.intentId !== plan.cleanupIntentId ||
             thread.cleanupIntent.onCompletion !== "delete" ||
+            (await tx.maintenance.list()).some(
+              (job) => job.kind === "rollback" && job.status !== "complete",
+            ) ||
             thread.pausedGeneration ||
             !run?.unwoundAt ||
             run.metadata.phase !== "settled" ||
@@ -716,6 +812,11 @@ export function makeRuntimeStore(
               ...(thread.protectedMetadata.provenance === undefined
                 ? {}
                 : { provenance: thread.protectedMetadata.provenance }),
+              ...(thread.protectedMetadata.inheritedAgents === undefined
+                ? {}
+                : {
+                    inheritedAgents: thread.protectedMetadata.inheritedAgents,
+                  }),
               permissionAgentsByRun,
             },
           }
@@ -728,7 +829,8 @@ export function makeRuntimeStore(
             JSON.stringify(subject),
             retainedAt,
           ])
-          for (const row of await tx.runs.list())
+          for (const row of await tx.runs.list()) {
+            if (row.deleted) continue
             await client.query(`INSERT INTO ${name("retained_runs")} VALUES ($1,$2,$3,$4,$5,$6)`, [
               row.run.run_id,
               scope.threadId,
@@ -737,6 +839,15 @@ export function makeRuntimeStore(
               retainedAt,
               retainedUntil,
             ])
+          }
+          // Keep only facts owned by retained Runs. A creation stream may
+          // still be draining its committed events after Thread finalization.
+          await client.query(
+            `DELETE FROM ${name("journal")} j WHERE j.thread_id=$1 AND j.generation=$2
+               AND NOT EXISTS (SELECT 1 FROM ${name("retained_runs")} r WHERE r.id=j.owner_run_id
+                 AND r.thread_id=j.thread_id AND r.generation=j.generation)`,
+            [scope.threadId, scope.generation],
+          )
           await tx.maintenance.put({
             jobId: `temporary:${plan.cleanupIntentId}`,
             kind: "provider_teardown",
@@ -754,7 +865,6 @@ export function makeRuntimeStore(
             "native_checkpoints",
             "checkpoint_writes",
             "projections",
-            "journal",
             "checkpoint_lineage",
             "grants",
             "pending",

@@ -15,12 +15,19 @@ function recordingFetch(response: () => Response) {
 }
 
 describe("B4HttpAgent.getCapabilities", () => {
-  it("GETs the run URL with the agent's headers and returns the parsed document", async () => {
+  it("GETs the Agent resource with the agent's headers and returns the parsed document", async () => {
     const document = {
       humanInTheLoop: { approvals: true, interrupts: true, supported: true },
       tools: { clientProvided: true, supported: true },
     }
-    const { calls, fetch } = recordingFetch(() => Response.json(document))
+    const { calls, fetch } = recordingFetch(() =>
+      Response.json({
+        agent_id: "/chat#agent",
+        capabilities: {
+          "run.b4.agui": { v: 1, path: "/agui/%2Fchat%23agent", capabilities: document },
+        },
+      }),
+    )
     const agent = new B4HttpAgent({
       fetch,
       headers: { accept: "text/event-stream", authorization: "Bearer t" },
@@ -29,7 +36,7 @@ describe("B4HttpAgent.getCapabilities", () => {
 
     expect(await agent.getCapabilities()).toEqual(document)
     expect(calls).toHaveLength(1)
-    expect(calls[0]?.url).toBe(URL)
+    expect(calls[0]?.url).toBe(URL.replace("/agui/", "/agents/"))
     expect(calls[0]?.init).toMatchObject({
       // The caller's own `accept`, in any case, is replaced rather than merged.
       headers: { Accept: "application/json", authorization: "Bearer t" },
@@ -43,7 +50,9 @@ describe("B4HttpAgent.getCapabilities", () => {
     const { fetch } = recordingFetch(() => Response.json({ error: "nope" }, { status: 404 }))
     const agent = new B4HttpAgent({ fetch, url: URL })
 
-    await expect(agent.getCapabilities()).rejects.toThrow(/404/)
+    await expect(agent.getCapabilities()).rejects.toThrow(
+      "B4.run capabilities request failed: 404 http://localhost:3001/agents/%2Fchat%23agent",
+    )
   })
 
   it("gives up on a server that never answers", async () => {

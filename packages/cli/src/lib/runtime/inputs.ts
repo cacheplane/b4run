@@ -43,6 +43,7 @@ import {
   validateOperationRunAuthority,
   validateRetainedOperationCut,
 } from "./operation-ledger.js"
+import { authorizeInheritedAgents } from "./state.js"
 import { runtimeAdmissionOpen, runtimeStorageRegistration } from "./storage-host.js"
 
 /** Called only after the existing guarded resolver selected/authorized child. */
@@ -410,6 +411,9 @@ export function createInputService(options: InputServiceOptions) {
         )
         return { runId: result.runId, b4: result.responseMeta.b4 }
       }
+      const origin = minimal.thread ?? minimal.retainedSubject
+      if (origin)
+        await authorizeInheritedAgents(origin, (id) => options.authorizeAgent(request, id))
       if (minimal.retainedSubject) return retained(minimal)
       if (!minimal.agentId) throw new ProtocolError("not_found")
       await options.authorizeAgent(request, minimal.agentId)
@@ -480,6 +484,7 @@ export function createInputService(options: InputServiceOptions) {
     if (previous) return previous
     const candidate = await backend.findRun?.(runId)
     if (!candidate || candidate.scope.threadId !== threadId) throw new ProtocolError("not_found")
+    await authorizeInheritedAgents(candidate.subject, (id) => options.authorizeAgent(request, id))
     await options.authorizeAgent(request, candidate.agentId)
     for (const agent of knownRunPermissionAgents(candidate.authority))
       await options.authorizeAgent(request, agent)
@@ -529,6 +534,7 @@ export function createInputService(options: InputServiceOptions) {
         tx.scope.generation !== candidate!.scope.generation
       )
         throw new ProtocolError("submission_target_gone")
+      await authorizeInheritedAgents(thread, (id) => options.authorizeAgent(request, id))
       await options.authorizeAgent(request, run.run.agent_id)
       const facts = runAuthorityFacts(
         run,
@@ -658,6 +664,8 @@ export function createInputService(options: InputServiceOptions) {
         )
           throw new ProtocolError("permission_denied")
         if (!runtimeAdmissionOpen(options.storage)) throw new ProtocolError("storage_unavailable")
+        if ((await tx.maintenance.list()).some((job) => job.status !== "complete"))
+          throw new ProtocolError("thread_busy")
         if (params.namespace.length) {
           const binding = await tx.nativeNamespaces.get(
             `namespace:${hash([tx.scope.threadId, tx.scope.generation, runId, params.namespace])}`,

@@ -5,8 +5,11 @@
  * third-party consumer of the documented attach contract
  * (`/docs/dev-server/agent-protocol`) rather than a compile-time-coupled sibling.
  */
+import type { B4EventStreamRequest } from "@b4run/sdk/agent-protocol"
 import type { Command } from "commander"
 import { CliError, type CommandIo } from "../lib/output.js"
+import { parseStateFrame } from "../lib/threads/attach-state.js"
+import { renderSnapshot } from "../lib/threads/tail-render.js"
 import { consumeAttachStream } from "../lib/threads/tail-stream.js"
 
 const DEFAULT_BASE = "http://127.0.0.1:3000"
@@ -51,7 +54,7 @@ export function resolveTailRequest(threadId: string, options: ThreadsOptions): T
   const base = options.url ?? DEFAULT_BASE
   let url: URL
   try {
-    url = new URL(`/threads/${encodeURIComponent(threadId)}/runs/stream`, base)
+    url = new URL(`/threads/${encodeURIComponent(threadId)}`, base)
   } catch {
     throw new CliError("Invalid --url: expected an HTTP or HTTPS server URL.", 2)
   }
@@ -95,97 +98,71 @@ function own(value: unknown, key: string): unknown {
     : undefined
 }
 
-/**
- * B4.run's error envelope is `{error: {kind, message, details?: {code?}, code?}}`
- * — see `createRequestErrorBody`/`buildBody` in the runtime. The code a caller
- * branches on rides at `error.details.code` when the handler passed it as
- * DETAILS (which every thread endpoint does) and at `error.code` only when it
- * came from the registry `options`. Reading a top-level `code` finds neither,
- * which silently degrades every coded failure to the generic branch.
- *
- * Own-property reads throughout: this is server-supplied JSON.
- */
-async function readErrorBody(response: Response): Promise<{ code?: string; message?: string }> {
-  let body: unknown
-  try {
-    body = await response.clone().json()
-  } catch {
-    return {}
-  }
-  const error = own(body, "error")
-  const code = own(own(error, "details"), "code") ?? own(error, "code")
-  const message = own(error, "message")
-  return {
-    ...(typeof code === "string" ? { code } : {}),
-    ...(typeof message === "string" ? { message } : {}),
-  }
-}
-
-/** The server's own sentence when it has one, never the raw envelope. */
-async function readErrorMessage(response: Response): Promise<string> {
-  const { message } = await readErrorBody(response)
-  if (message) return message
-  try {
-    const text = await response.clone().text()
-    return text.length > 0 ? text : response.statusText
-  } catch {
-    return response.statusText
-  }
-}
-
 async function runTail(threadId: string, options: ThreadsOptions, io: CommandIo): Promise<void> {
   const request = resolveTailRequest(threadId, options)
-
-  let response: Response
-  try {
-    response = await fetch(request.url, {
-      headers: { accept: "text/event-stream", ...request.headers },
-    })
-  } catch (error) {
-    throw new CliError(
-      `Cannot reach the B4.run server at ${request.url.origin}: ${transportFailure(error)}`,
-      2,
-    )
-  }
-
-  if (!response.ok) {
-    if (response.status === 404) {
-      throw new CliError(`Thread "${threadId}" not found.`, 2)
+  async function send(stream?: B4EventStreamRequest) {
+    let response: Response
+    try {
+      const headers = new Headers(request.headers)
+      headers.set("accept", stream ? "text/event-stream" : "application/json")
+      if (stream) headers.set("content-type", "application/json")
+      response = await fetch(stream ? `${request.url}/stream` : request.url, {
+        headers,
+        redirect: "error",
+        ...(stream ? { method: "POST", body: JSON.stringify(stream) } : {}),
+      })
+    } catch (error) {
+      throw new CliError(
+        `Cannot reach the B4.run server at ${request.url.origin}: ${transportFailure(error)}`,
+        2,
+      )
     }
-    if (response.status === 409) {
-      const { code } = await readErrorBody(response)
-      if (code === "thread_route_unknown") {
-        throw new CliError(
-          `Cannot safely identify the route or checkpoint history for thread "${threadId}"; there is nothing safe to tail.`,
-          2,
-        )
-      }
+    if (!response.ok) {
+      const body = await response.json().catch(() => undefined)
+      if (response.status === 404) throw new CliError(`Thread "${threadId}" not found.`, 2)
+      if (own(body, "code") === "resync_required")
+        throw new CliError("Thread changed. Reconnect for a fresh snapshot.", 1)
+      throw new CliError(`Failed to attach to thread "${threadId}" (${response.status}).`, 2)
     }
-    throw new CliError(
-      `Failed to attach to thread "${threadId}" (${response.status}): ${await readErrorMessage(response)}`,
-      2,
-    )
+    return response
   }
-
-  if (!response.body) {
-    throw new CliError(`The B4.run server returned no stream body for thread "${threadId}".`, 2)
+  const snapshot = await (await send()).json().catch(() => undefined)
+  const state = parseStateFrame(snapshot, threadId)
+  if (!state) throw new CliError("Invalid thread recovery snapshot.", 2)
+  if (request.json) io.stdout(`${JSON.stringify(snapshot)}\n`)
+  else for (const line of renderSnapshot(state)) io.stdout(`${line}\n`)
+  if (!state.live) return
+  const response = await send({
+    channels: [
+      "messages",
+      "tools",
+      "input",
+      "lifecycle",
+      "custom",
+      "tasks",
+      "updates",
+      "checkpoints",
+    ],
+    since: state.throughSeq,
+    b4: { v: 1, generation: state.generation },
+  })
+  if (!response.body || !response.headers.get("content-type")?.startsWith("text/event-stream")) {
+    await response.body?.cancel()
+    throw new CliError("Invalid thread event stream.", 2)
   }
-
   const result = await consumeAttachStream({
     body: response.body,
     write: io.stdout,
     json: request.json,
+    generation: state.generation,
+    throughSeq: state.throughSeq,
+    runId: String(state.run?.runId),
   })
-
-  if (result.outcome === "detached") {
+  if (result.outcome !== "done")
     throw new CliError(
-      `Detached (${result.reason ?? "unknown"}). Reconnect for a fresh snapshot.`,
+      `Detached (${result.reason ?? "unknown outcome"}). Reconnect for a fresh snapshot.`,
       1,
     )
-  }
-  if (result.outcome === "truncated") {
-    throw new CliError("The attach stream ended without a terminal done frame.", 1)
-  }
 }
 
 export function registerThreadsCommand(program: Command, io: CommandIo): void {
@@ -199,7 +176,7 @@ export function registerThreadsCommand(program: Command, io: CommandIo): void {
       (value: string, previous: string[]) => [...previous, value],
       [] as string[],
     )
-    .option("--json", "Print raw SSE frames as JSON instead of rendered lines")
+    .option("--json", "Print the Thread and SSE frames as JSON")
     .addHelpText("after", `\n${USAGE}`)
     .action(async (subcommand: string | undefined, args: string[], options: ThreadsOptions) => {
       await runThreadsCommand(subcommand, args, options, io)

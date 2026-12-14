@@ -191,7 +191,7 @@ describe("node target — thread access policy", () => {
     const boot = await startBuiltServer(appRoot)
     expect(boot.kind, boot.kind === "exited" ? boot.output : "").toBe("listening")
     if (boot.kind !== "listening") return
-    expect((await createThread(boot.origin)).status).toBe(403)
+    expect((await createThread(boot.origin)).status).toBe(404)
     expect(boot.output()).not.toContain(OPEN_LINE)
   }, 120_000)
 
@@ -265,7 +265,7 @@ describe("node target — thread access policy", () => {
     })
     expect(boot.kind, boot.kind === "exited" ? boot.output : "").toBe("listening")
     if (boot.kind !== "listening") return
-    expect((await createThread(boot.origin)).status).toBe(403)
+    expect((await createThread(boot.origin)).status).toBe(404)
   }, 120_000)
 
   it("still builds and boots an app with no policy — open, and says so", async () => {

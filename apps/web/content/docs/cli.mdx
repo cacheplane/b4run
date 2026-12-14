@@ -200,7 +200,7 @@ Flags:
 - `--cwd <path>`: operate on a different app root.
 - `--url <url>`: run against a live dev server rather than the in-process runtime.
 
-The route argument can be the route id (`/navlog`) or its entry file (`src/app/navlog/index.ts`). Dynamic segment values come from the JSON input. With `--url`, `b4 run` POSTs to `/threads/<t-cli-uuid>/runs/wait` with `{ route: "<routeId>#<kind>", input }`.
+The route argument can be the route id (`/navlog`) or its entry file (`src/app/navlog/index.ts`). Dynamic segment values come from the JSON input. With `--url`, `b4 run` sends `POST /runs/wait` with `agent_id` (for example `/navlog#agent`), `input` and a fresh submission UUID in `metadata.b4.submissionId`. The server creates a temporary Thread for the invocation.
 
 Without `--url`, `b4 run` regenerates the `.b4/` typegen output first, so a tool you just added or changed is bound with its current input schema. You don't need to run `b4 typegen` yourself. If regeneration fails, for example because a tool's input type can't be resolved, `b4 run` prints a warning on stderr and runs the route with the schemas already on disk.
 
@@ -346,7 +346,7 @@ See [Blueprints](/docs/blueprints) for authoring and catalog details.
 
 ## `b4 approvals`
 
-`b4 approvals` manages the records behind
+`b4 approvals` manages the native AG-UI store for
 [approval grants](/docs/approval-grants).
 
 ```
@@ -427,42 +427,17 @@ b4 threads tail <thread-id> --header "authorization: Bearer $TOKEN"
 b4 threads tail <thread-id> --json
 ```
 
-`tail` rejoins a thread through
-[`GET /threads/:thread_id/runs/stream`](/docs/dev-server/agent-protocol) (the
-reattach endpoint). Use it to recover after a disconnect, a reload, or a lost
-terminal. It prints a snapshot first, then follows whatever comes next:
+`tail` reads [`GET /threads/:thread_id`](/docs/dev-server/agent-protocol) and prints the current status, messages, activity and pending prompts. The header shows whether the Run is live and the snapshot's `through` sequence. If the Run is idle or interrupted, the command exits after showing the snapshot.
 
-- When a turn is **streaming in that server process**, the snapshot carries the
-  committed transcript plus the turn's output so far, and the command then tails
-  live frames until the turn emits `done`.
-- When **no turn is live** there, the snapshot is the durable one (the latest
-  checkpoint plus any parked human-in-the-loop prompts), and the command exits
-  right away. This path reads from the checkpoint, so it works across restarts
-  and replicas.
+For an active Run it opens `POST /threads/:thread_id/stream` with the same generation and `since` set to the snapshot's `metadata.b4.throughSeq`. It follows that Run through its terminal outcome. Reconnect for a fresh snapshot if the server reports `resync_required`.
 
-The header line reports `status`, whether the attach is `live`, the turn's
-`run_started_at`, and the checkpoint `anchor`. If `run_started_at` changes
-between reattachments, a *different* turn now holds the thread. `anchor` ties a
-resumed turn back to the run it continues.
+Closing `tail` only disconnects the observer. To stop execution, send `POST /runs/:run_id/cancel` with the exact Run ID.
 
-Attaching never cancels anything or takes the thread's run slot, so it's safe
-to tail a thread someone else is driving. To stop a run, use
-`POST /threads/:thread_id/cancel`.
+- `--url <url>` sets the server base URL. The default is `http://127.0.0.1:3000`.
+- `--header <name: value>` adds a request header. Repeat it for multiple headers.
+- `--json` prints the Thread followed by each event as one JSON value per line. A Thread can include private prompt data and grants. Protect this output.
 
-Flags:
-- `--url <url>`: base URL of the running B4.run server (default
-  `http://127.0.0.1:3000`).
-- `--header <name: value>`: extra request header, repeatable. Use it when the
-  server's middleware authenticates the thread's route.
-- `--json`: print raw SSE frames as JSON, one per line.
-
-`tail` exits with:
-
-- `1` when the stream ends without a terminal `done` frame, or the server
-  detaches the viewer (at the per-thread viewer cap, or when the consumer
-  falls behind). Reconnect for a fresh snapshot.
-- `2` when the server is unreachable, the thread doesn't exist, or the thread
-  has never run (so there's no route to authorize against).
+The command exits with `1` for a detached stream or a required resync and `2` for invalid options, an unreachable server, an inaccessible Thread or an invalid snapshot.
 
 ## Exit codes
 

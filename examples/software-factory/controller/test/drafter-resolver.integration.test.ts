@@ -7,12 +7,17 @@ import { type Aimock, createAimock, script } from "@b4run/testing"
 import type { CapturedWorkspaceDefinition } from "@b4run/workspace"
 import { captureWorkspaceDefinition } from "@b4run/workspace/node"
 import { afterAll, beforeAll, expect, it } from "vitest"
+import { stagedDrafterWorkspace } from "../../drafter/src/drafter-handoff.ts"
 import { stagedReferenceOf } from "../src/lib/builder-handoff.ts"
 import { type CapturedDrafterHandoff, DrafterHandoffSchema } from "../src/lib/drafter-handoff.ts"
 import { createHttpWorkerClient, type WorkerClient } from "../src/lib/worker/client.ts"
 import { isolatedDrafter } from "./isolated-drafter.ts"
 import { TEST_WORKER_TOKEN } from "./worker-token-fixture.ts"
-import { expectOnlyTheTokenAdmitted, WORKER_AUTHORIZATION } from "./worker-token-probe.ts"
+import {
+  expectOnlyTheTokenAdmitted,
+  WORKER_AUTHORIZATION,
+  workspaceKey,
+} from "./worker-token-probe.ts"
 
 /**
  * The drafter's resolver, served: one drafter process, two work orders, two threads, and
@@ -86,11 +91,12 @@ async function handOff(
 }
 
 async function runTurn(threadId: string): Promise<{ status: number; text: string }> {
-  const response = await fetch(`${server.url}/threads/${encodeURIComponent(threadId)}/runs/wait`, {
+  const response = await fetch(`${server.url}/runs/wait`, {
     method: "POST",
     headers: { "content-type": "application/json", ...WORKER_AUTHORIZATION },
     body: JSON.stringify({
-      route: "/intake#agent",
+      thread_id: threadId,
+      agent_id: "/intake#agent",
       input: { messages: [{ role: "user", content: PROMPT }] },
     }),
   })
@@ -143,7 +149,7 @@ afterAll(async () => {
   }
 })
 
-it("answers no thread endpoint without the worker token, and 403 with a wrong one", async () => {
+it("refuses every thread endpoint with a missing or incorrect worker token", async () => {
   // Created with the token, as the controller does; no turn runs, so no sandbox is acquired.
   const threadId = await handOff("wo-alpha")
   await expectOnlyTheTokenAdmitted(server.url, threadId, "/intake#agent")
@@ -161,8 +167,12 @@ it("serves each work order's own capture to its own thread", async () => {
   // the source staged for ITS work order.
   const store = openWorkspaceInstallationReader(root)
   try {
-    expect(store.associations.get(alpha)?.intent.sourceDigest).toBe(digests["wo-alpha"])
-    expect(store.associations.get(beta)?.intent.sourceDigest).toBe(digests["wo-beta"])
+    expect(store.associations.get(await workspaceKey(server.url, alpha))?.intent.sourceDigest).toBe(
+      digests["wo-alpha"],
+    )
+    expect(store.associations.get(await workspaceKey(server.url, beta))?.intent.sourceDigest).toBe(
+      digests["wo-beta"],
+    )
   } finally {
     store.close()
   }
@@ -173,7 +183,7 @@ it("serves each work order's own capture to its own thread", async () => {
   expect(listingSeenBy(3)).toContain("EXTRA.md")
 }, 300_000)
 
-it("refuses, by name in the run's error, a thread with no staged workspace or another one", async () => {
+it("rejects a thread with no staged workspace or another one", async () => {
   for (const [workspace, reason] of [
     [null, "work order wo-alpha's intake thread was created without a staged workspace"],
     [
@@ -183,11 +193,18 @@ it("refuses, by name in the run's error, a thread with no staged workspace or an
   ] as const) {
     const orphan = await handOff("wo-alpha", workspace)
     const result = await runTurn(orphan)
-    expect(result.status).toBeGreaterThanOrEqual(400)
-    expect(result.text).toContain(reason)
+    expect(result.status).toBe(200)
+    expect(JSON.parse(result.text)).toMatchObject({ run: { status: "error" } })
+    expect(result.text).not.toContain(reason)
+    expect(() =>
+      stagedDrafterWorkspace(
+        workspace ?? undefined,
+        (captured["wo-alpha"] as CapturedDrafterHandoff).handoff,
+      ),
+    ).toThrow(reason)
     const store = openWorkspaceInstallationReader(root)
     try {
-      expect(store.associations.get(orphan)).toBeUndefined()
+      expect(store.associations.get(await workspaceKey(server.url, orphan))).toBeUndefined()
     } finally {
       store.close()
     }

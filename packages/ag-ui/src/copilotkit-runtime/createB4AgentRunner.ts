@@ -1,5 +1,6 @@
 import { type BaseEvent, EventType } from "@ag-ui/core"
 import { Observable } from "rxjs"
+import { nativeThreadUUID } from "../view/native-thread.js"
 
 /**
  * What the runner reads from a connect request. The host's request carries
@@ -56,9 +57,15 @@ export interface B4AgentRunnerOptions {
   readonly onWarnings?: (threadId: string, warnings: readonly string[]) => void
 }
 
-interface EventsBody {
-  readonly events?: readonly BaseEvent[]
-  readonly warnings?: readonly string[]
+interface NativeThread {
+  readonly thread_id: string
+  readonly values?: {
+    readonly agui?: {
+      readonly events: readonly BaseEvent[]
+      readonly warnings: readonly string[]
+      readonly truncated: boolean
+    }
+  }
 }
 
 /** `Array.prototype.findLastIndex` (ES2023; this package compiles against ES2022). */
@@ -147,7 +154,7 @@ function withoutTrailingSlashes(url: string): string {
  * class, so the runner always extends the copy the host's runtime uses. Runs
  * are the base runner's (a run forwards to the route's agent and keeps
  * the live tail in this process). `connect` always reads the thread's history
- * from `GET /threads/:id/events`, so a reload, a restart or another instance
+ * from `GET /threads/:uuid`, so a reload, a restart or another instance
  * restores the chat, its activity and any parked approval from the checkpoint.
  * The read carries only what the configured `fetch` adds, so that fetch must
  * carry the current caller's identity; the browser's headers on the connect
@@ -172,33 +179,49 @@ export function createB4AgentRunner<R extends B4AgentRunnerBase>(
     ((threadId: string, warnings: readonly string[]) =>
       console.warn(`B4 replay of thread ${threadId}: ${warnings.join("; ")}`))
 
-  /** The thread's replayed events; empty when there is nothing to restore. */
+  /** Absent or denied threads cannot join a local live stream either. */
   async function readHistory(
     request: B4RunnerConnectRequest,
     signal: AbortSignal,
-  ): Promise<readonly BaseEvent[]> {
-    const response = await fetchImpl(
-      `${url}/threads/${encodeURIComponent(request.threadId)}/events`,
-      {
-        // Deliberately not `request.headers`: those come from the browser.
-        headers: { accept: "application/json" },
-        signal,
+  ): Promise<readonly BaseEvent[] | undefined> {
+    const threadId = await nativeThreadUUID(request.threadId)
+    signal.throwIfAborted()
+    const response = await fetchImpl(`${url}/threads/${threadId}`, {
+      // Deliberately not `request.headers`: those come from the browser.
+      headers: {
+        accept: "application/json",
+        "B4-Native-Thread-Id": encodeURIComponent(request.threadId),
       },
-    )
-    // 404: no such thread (or not this caller's). 409: created but never ran. Nothing to restore.
-    if (response.status === 404 || response.status === 409) {
+      redirect: "error",
+      cache: "no-store",
+      signal,
+    })
+    // A racing snapshot (409) remains an error so callers can retry the read.
+    if (response.status === 404) {
       await response.body?.cancel()
-      return []
+      return
     }
     if (!response.ok) {
       await response.body?.cancel()
       throw new Error(`B4 replay of thread ${request.threadId} failed with ${response.status}`)
     }
-    const body = (await response.json()) as EventsBody
-    if (body.warnings !== undefined && body.warnings.length > 0) {
-      onWarnings(request.threadId, body.warnings)
-    }
-    return body.events ?? []
+    const result = (await response.json()) as NativeThread
+    const replay = result?.values?.agui
+    if (
+      result?.thread_id !== threadId ||
+      !replay ||
+      !Array.isArray(replay.events) ||
+      replay.events.some((event) => !event || typeof event.type !== "string") ||
+      !Array.isArray(replay.warnings) ||
+      replay.warnings.some((message) => typeof message !== "string") ||
+      typeof replay.truncated !== "boolean"
+    )
+      throw new Error("Invalid native Thread snapshot")
+    const warnings = replay.truncated
+      ? [...replay.warnings, "Native history is truncated"]
+      : replay.warnings
+    if (warnings.length) onWarnings(request.threadId, warnings)
+    return replay.events
   }
 
   class B4AgentRunner extends (Base as new () => B4AgentRunnerBase) {
@@ -213,6 +236,7 @@ export function createB4AgentRunner<R extends B4AgentRunnerBase>(
           const wasRunning = await this.isRunning({ threadId: request.threadId })
           const history = await readHistory(request, controller.signal)
           if (controller.signal.aborted) return
+          if (!history) return subscriber.complete()
           if (!wasRunning) {
             for (const event of history) subscriber.next(event)
             subscriber.complete()
@@ -222,7 +246,7 @@ export function createB4AgentRunner<R extends B4AgentRunnerBase>(
             // The run ended while the history was read busy; its open head is stale.
             const settled = await readHistory(request, controller.signal)
             if (controller.signal.aborted) return
-            for (const event of settled) subscriber.next(event)
+            for (const event of settled ?? []) subscriber.next(event)
             subscriber.complete()
             return
           }

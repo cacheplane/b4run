@@ -1,4 +1,4 @@
-import { normalizeProtocolOutput, type ProtocolOutputOptions } from "../dev/protocol/input.js"
+import { parsePublicMessages } from "../dev/protocol/messages.js"
 import {
   createRuntimeFailureResult,
   createRuntimeSuccessResult,
@@ -9,8 +9,6 @@ import {
 export interface NormalizeServerResultOptions {
   readonly appRoot: string
   readonly finishedAt?: number
-  /** Opt-in shaping of raw route output; legacy server clients keep the parsed body. */
-  readonly protocol?: ProtocolOutputOptions
   readonly mode: RuntimeExecutionMode
   readonly responseBodyText: string
   readonly routeId: string
@@ -19,136 +17,58 @@ export interface NormalizeServerResultOptions {
   readonly statusCode: number
 }
 
+/** Only a settled Run can prove execution success. A transport failure or
+ * invalid wait envelope gives no authority to retry a possibly accepted Run. */
 export function normalizeServerResult(
   options: NormalizeServerResultOptions,
 ): RuntimeExecutionResult {
-  const parsedBody = parseJson(options.responseBodyText)
-
-  if (options.statusCode === 200) {
-    if (!parsedBody.ok) {
-      return createRuntimeFailureResult({
-        appRoot: options.appRoot,
-        executionSource: "server",
-        ...(options.finishedAt === undefined ? {} : { finishedAt: options.finishedAt }),
-        kind: "server_transport_error",
-        message: "Server returned a malformed JSON payload for /runs/wait",
-        mode: options.mode,
-        routeId: options.routeId,
-        routePath: options.routePath,
-        startedAt: options.startedAt,
-      })
-    }
-
-    let output = parsedBody.value
-    if (options.protocol) {
-      try {
-        output = normalizeProtocolOutput(output, options.protocol)
-      } catch {
-        return createRuntimeFailureResult({
-          appRoot: options.appRoot,
-          executionSource: "server",
-          ...(options.finishedAt === undefined ? {} : { finishedAt: options.finishedAt }),
-          kind: "server_transport_error",
-          message: "Server returned an invalid protocol output payload for /runs/wait",
-          mode: options.mode,
-          routeId: options.routeId,
-          routePath: options.routePath,
-          startedAt: options.startedAt,
-        })
-      }
-    }
-
-    return createRuntimeSuccessResult({
-      appRoot: options.appRoot,
-      executionSource: "server",
-      ...(options.finishedAt === undefined ? {} : { finishedAt: options.finishedAt }),
-      mode: options.mode,
-      output,
-      routeId: options.routeId,
-      routePath: options.routePath,
-      startedAt: options.startedAt,
-    })
-  }
-
-  if (parsedBody.ok) {
-    const executionError = tryExtractExecutionError(parsedBody.value)
-
-    if (executionError) {
-      return createRuntimeFailureResult({
-        appRoot: options.appRoot,
-        executionSource: "server",
-        ...(executionError.details ? { details: executionError.details } : {}),
-        ...(options.finishedAt === undefined ? {} : { finishedAt: options.finishedAt }),
-        kind: "execution_error",
-        message: executionError.message,
-        mode: options.mode,
-        routeId: options.routeId,
-        routePath: options.routePath,
-        startedAt: options.startedAt,
-      })
-    }
-  }
-
-  return createRuntimeFailureResult({
+  const context = {
     appRoot: options.appRoot,
-    executionSource: "server",
+    executionSource: "server" as const,
     ...(options.finishedAt === undefined ? {} : { finishedAt: options.finishedAt }),
-    kind: "server_transport_error",
-    message: `Server transport failed for /runs/wait with HTTP ${options.statusCode}`,
     mode: options.mode,
     routeId: options.routeId,
     routePath: options.routePath,
     startedAt: options.startedAt,
-  })
-}
+  }
+  const failure = (message: string) =>
+    createRuntimeFailureResult({ ...context, kind: "server_transport_error", message })
 
-function parseJson(
-  input: string,
-): { readonly ok: true; readonly value: unknown } | { readonly ok: false } {
+  if (options.statusCode !== 200)
+    return failure(`Server transport failed for /runs/wait with HTTP ${options.statusCode}`)
+  let body: unknown
   try {
-    return {
-      ok: true,
-      value: JSON.parse(input),
-    }
+    body = JSON.parse(options.responseBodyText)
   } catch {
-    return {
-      ok: false,
+    return failure("Server returned a malformed JSON payload for /runs/wait")
+  }
+  const invalid = () => failure("Server returned an invalid protocol output payload for /runs/wait")
+  if (!isRecord(body) || !isRecord(body.run)) return invalid()
+  const { run, values } = body
+  if (run.status !== "success") {
+    if (run.status !== "error" && run.status !== "timeout" && run.status !== "interrupted")
+      return invalid()
+    return createRuntimeFailureResult({
+      ...context,
+      kind: "execution_error",
+      message: `Run settled with status ${run.status}`,
+      details: { run_id: run.run_id, thread_id: run.thread_id, status: run.status },
+    })
+  }
+  if (values !== undefined && !isRecord(values)) return invalid()
+  let output: unknown = values
+  if (body.messages !== undefined) {
+    try {
+      output = { ...values, messages: parsePublicMessages(body.messages) }
+    } catch {
+      return invalid()
     }
+  } else if (values && Object.keys(values).length === 1 && Object.hasOwn(values, "output")) {
+    output = values.output
   }
-}
-
-function tryExtractExecutionError(
-  value: unknown,
-): { readonly details?: Record<string, unknown>; readonly message: string } | null {
-  if (!isRecord(value)) {
-    return null
-  }
-
-  if (value.status === "failed" && isRecord(value.error)) {
-    const error = value.error
-
-    if (error.kind === "execution_error" && typeof error.message === "string") {
-      return {
-        ...(isRecord(error.details) ? { details: error.details } : {}),
-        message: error.message,
-      }
-    }
-  }
-
-  if (isRecord(value.error)) {
-    const error = value.error
-
-    if (error.kind === "execution_error" && typeof error.message === "string") {
-      return {
-        ...(isRecord(error.details) ? { details: error.details } : {}),
-        message: error.message,
-      }
-    }
-  }
-
-  return null
+  return createRuntimeSuccessResult({ ...context, output })
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null
+  return typeof value === "object" && value !== null && !Array.isArray(value)
 }

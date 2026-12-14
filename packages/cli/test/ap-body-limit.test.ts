@@ -2,7 +2,9 @@ import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { afterEach, describe, expect, it } from "vitest"
-import { AGUI_BODY_MAX_BYTES } from "../src/lib/dev/request-limits.js"
+
+const RUN_BODY_MAX_BYTES = 1024 * 1024
+
 import { createRuntimeFetchHandler } from "../src/lib/dev/runtime-fetch-handler.js"
 
 const cleanup: Array<() => Promise<void> | void> = []
@@ -37,17 +39,16 @@ async function createThread(handler: Awaited<ReturnType<typeof setup>>): Promise
 }
 
 describe("Agent Protocol run body", () => {
-  it.each(["runs/stream", "runs/wait", "resume"])(
-    "POST /threads/:id/%s: a declared over-cap length is 413 unread",
+  it.each(["runs/stream", "runs/wait", "runs"])(
+    "POST /%s: a declared over-cap length is 413 unread",
     async (suffix) => {
       const handler = await setup()
-      const threadId = await createThread(handler)
       const res = await handler.fetch(
-        new Request(`http://localhost/threads/${threadId}/${suffix}`, {
+        new Request(`http://localhost/${suffix}`, {
           method: "POST",
           headers: {
             "content-type": "application/json",
-            "content-length": String(AGUI_BODY_MAX_BYTES + 1),
+            "content-length": String(RUN_BODY_MAX_BYTES + 1),
           },
           body: "{}",
         }),
@@ -60,12 +61,13 @@ describe("Agent Protocol run body", () => {
     const handler = await setup()
     const threadId = await createThread(handler)
     const res = await handler.fetch(
-      new Request(`http://localhost/threads/${threadId}/runs/wait`, {
+      new Request(`http://localhost/runs/wait`, {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
-          route: "/echo#graph",
-          input: { pad: "x".repeat(AGUI_BODY_MAX_BYTES) },
+          agent_id: "/echo#graph",
+          thread_id: threadId,
+          input: { pad: "x".repeat(RUN_BODY_MAX_BYTES) },
         }),
       }),
     )
@@ -80,11 +82,12 @@ describe("Agent Protocol run body", () => {
       { type: "image", source: { type: "url", value: "https://x.test/a.png" } },
     ]
     const res = await handler.fetch(
-      new Request(`http://localhost/threads/${threadId}/runs/wait`, {
+      new Request(`http://localhost/runs/wait`, {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
-          route: "/echo#graph",
+          agent_id: "/echo#graph",
+          thread_id: threadId,
           input: { messages: [{ role: "user", content: parts }] },
         }),
       }),

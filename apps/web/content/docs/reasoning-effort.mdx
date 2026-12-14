@@ -57,7 +57,7 @@ Reasoning applies to `agent()` routes, where `@b4run/langchain` builds the model
 
 In `workflow`, raw `graph` and `chain` routes, and for any model you create yourself, set reasoning on that model instance.
 
-`GET /agui/{routeId}` advertises `reasoning: { supported: true, streaming: true, encrypted: false }` exactly when the route's config makes reasoning stream, and `{ supported: false }` otherwise. See [AG-UI](/docs/ag-ui#reasoning).
+On `GET /agents/:agent_id`, `capabilities["run.b4.agui"].capabilities` advertises `reasoning: { supported: true, streaming: true, encrypted: false }` exactly when the route's config makes reasoning stream, and `{ supported: false }` otherwise. See [AG-UI](/docs/ag-ui#reasoning).
 
 ## Choosing a value
 

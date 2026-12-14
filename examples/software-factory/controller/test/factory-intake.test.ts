@@ -118,7 +118,7 @@ async function bootWorker(options: Omit<FakeWorkerOptions, "outboxDir"> = {}) {
   // Two processes, as deployed: the run behaviour a test scripts is the DRAFTER's turn.
   fake = await createFakeWorker({ outboxDir: join(dir, "unused"), run: "edits_only", ...options })
   // Its first thread is named apart from the drafter's: each fake numbers its own threads,
-  // and a test that compares the two ids must not be fooled by two `fake-thread-1`s.
+  // and a test that compares the two ids must not be fooled by two identical initial UUIDs.
   builder = await createFakeWorker({
     outboxDir: join(dir, "unused"),
     run: "edits_only",
@@ -199,7 +199,13 @@ const threadPosts = () => fake.requests.filter((r) => r.path === "/threads")
 const runPosts = () =>
   fake.requests.filter((r) => r.method === "POST" && r.path.endsWith("/runs/stream"))
 const cancels = () => fake.requests.filter((r) => r.path.endsWith("/cancel"))
-const resumes = () => fake.requests.filter((r) => r.method === "POST" && r.path.endsWith("/resume"))
+const resumes = () =>
+  fake.requests.filter(
+    (r) =>
+      r.method === "POST" &&
+      r.path === "/runs/stream" &&
+      !!(r.body as { metadata?: unknown })?.metadata,
+  )
 /** The builder's: nothing before dispatch. */
 const builderThreadPosts = () => builder.requests.filter((r) => r.path === "/threads")
 const builderRunPosts = () =>
@@ -208,8 +214,8 @@ const builderRunPosts = () =>
 function promptOf(index: number): string {
   const post = runPosts()[index]
   if (!post) throw new Error(`no run ${index} was posted to the worker`)
-  const body = post.body as { input: { messages: { content: string }[] } }
-  return body.input.messages[0]?.content ?? ""
+  const body = post.body as { messages: { content: string }[] }
+  return body.messages[0]?.content ?? ""
 }
 const eventTypes = (id: string) =>
   factory.events(id).map((e) => `${e.type}:${String(e.payload.event ?? "")}`)
@@ -334,7 +340,7 @@ describe("intake", () => {
     expect(builder.requests).toEqual([])
     expect(row.workerRoute).toBe("/intake#agent")
     expect(runPosts()).toHaveLength(1)
-    expect(runPosts()[0]?.body).toMatchObject({ route: "/intake#agent" })
+    expect(runPosts()[0]?.body).toMatchObject({ agent_id: "/intake#agent" })
     // The workspace was captured for this work order, at the row's pin, and uploaded to the
     // drafter BEFORE the thread was created, with the token.
     expect(captures).toEqual([{ workOrderId: id, pin: PIN }])
@@ -857,7 +863,7 @@ describe("intake", () => {
     expect(row).toMatchObject({ state: "blocked", blockedReason: "intake_run_failed" })
     expect(factory.events(id).at(-1)?.payload).toMatchObject({
       event: "intake_blocked",
-      error: "route exploded",
+      error: "Worker execution failed",
     })
     expect(reader.reads).toEqual([])
   })
@@ -1128,8 +1134,8 @@ describe("the intake gate", () => {
     expect(builderThreadPosts()).toHaveLength(1)
     expect(builderThreadPosts()[0]?.body).toMatchObject({ metadata: { factoryWorkOrderId: id } })
     expect(builderRunPosts()[0]?.body).toMatchObject({
-      route: "/build#agent",
-      input: { messages: [{ role: "user", content: taskPrompt(loadTask(id)) }] },
+      agent_id: "/build#agent",
+      messages: [{ role: "user", content: taskPrompt(loadTask(id)) }],
     })
     expect(verifier.calls[1]).toMatchObject({
       taskId: id,
@@ -1351,7 +1357,7 @@ describe("the intake gate", () => {
     await factory.waitFor(id, () => eventSeen(id, "intake_run_started"))
     expect(await factory.cancel(id)).toEqual({ ok: true, state: "cancelled", message: "Cancelled" })
     expect(cancels()).toHaveLength(1)
-    expect(cancels()[0]?.path).toContain(threadId)
+    expect(cancels()[0]?.path).toBe(`/runs/${fake.thread(threadId)?.runId}/cancel`)
     const types = eventTypes(id)
     expect(types).toContain("intake_run_cancelled_observed:")
     expect(types.indexOf("worker_cancel:")).toBeLessThan(
@@ -1399,8 +1405,8 @@ describe("the intake gate", () => {
     expect(await factory.deny(id)).toEqual({ ok: true, state: "denied", message: "Denied" })
     expect(resumes()).toHaveLength(1)
     expect(resumes()[0]).toMatchObject({
-      path: `/threads/${threadId}/resume`,
-      body: { route: "/intake#agent" },
+      path: "/runs/stream",
+      body: { thread_id: threadId, input: { decision: "deny" }, agent_id: "/intake#agent" },
     })
     expect(fake.thread(threadId)?.pending).toBeNull()
     expect(builder.requests).toEqual([])
@@ -1413,8 +1419,8 @@ describe("the intake gate", () => {
     expect(await factory.cancel(second.id)).toMatchObject({ ok: true, state: "cancelled" })
     expect(resumes()).toHaveLength(2)
     expect(resumes()[1]).toMatchObject({
-      path: `/threads/${secondThread}/resume`,
-      body: { route: "/intake#agent" },
+      path: "/runs/stream",
+      body: { thread_id: secondThread, input: { decision: "deny" }, agent_id: "/intake#agent" },
     })
     expect(builder.requests).toEqual([])
   })
@@ -1589,10 +1595,10 @@ describe("intake reconciliation", () => {
     const created = await fetch(`${fake.baseUrl}/threads`, { method: "POST" })
     const { thread_id: threadId } = (await created.json()) as { thread_id: string }
     // A turn nobody watched parks the thread on a prompt the drafter route cannot have.
-    await fetch(`${fake.baseUrl}/threads/${threadId}/runs/stream`, {
+    await fetch(`${fake.baseUrl}/runs/stream`, {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ route: "/intake#agent", input: { messages: [] } }),
+      body: JSON.stringify({ thread_id: threadId, agent_id: "/intake#agent", messages: [] }),
     }).then((r) => r.text())
     expect(fake.thread(threadId)?.pending).not.toBeNull()
     journalHandoff(id, threadId)
@@ -1617,7 +1623,7 @@ describe("intake reconciliation", () => {
     await crash()
     await bootFactory()
     const reattaches = fake.requests.filter(
-      (r) => r.method === "GET" && r.path.endsWith("/runs/stream"),
+      (r) => r.method === "GET" && r.path.startsWith("/runs/") && r.path.endsWith("/stream"),
     )
     expect(reattaches).toHaveLength(1)
     expect(factory.events(id).filter((e) => e.type === "reattached")).toHaveLength(1)
@@ -1653,10 +1659,13 @@ describe("intake reconciliation", () => {
       resolution: "finish_intake",
       status: "busy",
     })
-    // One reattach, answered `live: false`; never a new turn.
+    // The Thread has no live Run ID, so no join can be opened.
     expect(
-      fake.requests.filter((r) => r.method === "GET" && r.path.endsWith("/runs/stream")),
-    ).toHaveLength(1)
+      fake.requests.filter((r) => r.method === "GET" && r.path === `/threads/${threadId}`).length,
+    ).toBeGreaterThan(0)
+    expect(
+      fake.requests.filter((r) => r.method === "GET" && r.path.startsWith("/runs/")),
+    ).toHaveLength(0)
     expect(runPosts()).toHaveLength(0)
   })
 

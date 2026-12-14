@@ -32,7 +32,7 @@ export class RequestBodyTimeoutError extends Error {
 export async function readBoundedText(
   request: Request,
   maxBytes: number,
-  options: { readonly deadlineMs?: number } = {},
+  options: { readonly deadlineMs?: number; readonly fatal?: boolean } = {},
 ): Promise<string> {
   if (!Number.isSafeInteger(maxBytes) || maxBytes < 0) throw new Error("Invalid request body limit")
   const deadlineMs = options.deadlineMs
@@ -47,7 +47,7 @@ export async function readBoundedText(
   if (!body) return ""
   const reader = body.getReader()
   // Decoded as it arrives: no second full-size byte buffer is ever assembled.
-  const decoder = new TextDecoder()
+  const decoder = new TextDecoder("utf-8", { fatal: options.fatal ?? false })
   const parts: string[] = []
   let total = 0
   let timedOut = false

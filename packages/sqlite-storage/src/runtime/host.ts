@@ -7,6 +7,7 @@ import type {
   RuntimeStorageFactory,
   RuntimeThreadRecord,
 } from "@b4run/sdk/agent-protocol"
+import { deriveHistorySigningKey } from "@b4run/sdk/internal/runtime-schema"
 import { bindRuntimeStore, createRuntimeBinding } from "./binding.js"
 import { installationContext, openRuntimeInstallation } from "./index.js"
 import { assertRuntimeQueueEntry, makeRuntimeStore, runtimeBindingTurn } from "./transaction.js"
@@ -69,7 +70,11 @@ export function sqliteRuntimeStorage(
     const namespaceBindings = `COALESCE((SELECT json_group_array(json(n.payload)) FROM aliases n WHERE n.run_id=r.id AND n.thread_id=r.thread_id AND n.generation=r.generation AND n.id LIKE 'namespace:%'),'[]') AS namespace_bindings`
     const nativeNamespaceProofs = `COALESCE((SELECT json_group_array(json_object('v',json_extract(n.payload,'$.v'),'kind',json_extract(n.payload,'$.kind'),'runId',n.run_id,'namespace',json(n.namespace),'agentId',json_extract(n.payload,'$.agentId'),'namespaceGeneration',json_extract(n.payload,'$.namespaceGeneration'),'parentCheckpointId',json_extract(n.payload,'$.parentCheckpointId'),'source',json_extract(n.payload,'$.source'))) FROM aliases n WHERE n.run_id=r.id AND n.thread_id=r.thread_id AND n.generation=r.generation AND n.id LIKE 'namespace:%'),'[]')`
     const protectedSourceRecords = `COALESCE((SELECT json_group_array(json(p.payload)) FROM aliases p WHERE p.run_id=r.id AND p.thread_id=r.thread_id AND p.generation=r.generation AND p.id LIKE 'source:%'),'[]')`
-    const protectedSourceReference = `(SELECT json_extract(c.payload,'$.operation.protectedSource') FROM receipts c WHERE c.owner_run_id=r.id AND c.thread_id=r.thread_id AND c.generation=r.generation AND json_extract(c.payload,'$.operation.method') IN ('run.create','input.respond') LIMIT 1)`
+    // A fork alias can point to an already-created Run. Only an admission
+    // receipt carrying the resolved continuation flag identifies its creator.
+    const creator = (alias: "c" | "c2") =>
+      `(json_extract(${alias}.payload,'$.operation.method') IN ('run.create','input.respond') OR (json_extract(${alias}.payload,'$.operation.method')='state.fork' AND json_type(${alias}.payload,'$.operation.resolved.forkContinuation') IN ('true','false')))`
+    const protectedSourceReference = `(SELECT json_extract(c.payload,'$.operation.protectedSource') FROM receipts c WHERE c.owner_run_id=r.id AND c.thread_id=r.thread_id AND c.generation=r.generation AND ${creator("c")} LIMIT 1)`
     const protectedSourceFacts = `json_object('reference',json(${protectedSourceReference}),'records',json(${protectedSourceRecords}))`
     const operationSourceRecords = protectedSourceRecords.replace(
       "p.run_id=r.id",
@@ -79,15 +84,19 @@ export function sqliteRuntimeStorage(
       "n.run_id=r.id",
       "n.run_id=json_extract(r.payload,'$.receipt.runId')",
     )
-    const canonicalRunAuthority = `(SELECT json_object('turnId',json_extract(c.payload,'$.receipt.turnId'),'previousRunId',CASE WHEN json_extract(c.payload,'$.operation.method')='input.respond' THEN json_extract(c.payload,'$.operation.targetRunId') ELSE NULL END,'protectedSource',json_object('reference',json(json_extract(c.payload,'$.operation.protectedSource')),'records',json(${operationSourceRecords})),'nativeNamespaces',json(${operationNamespaceProofs}),'permissionResponses',json(COALESCE((SELECT json_group_array(json_object('runId',json_extract(a.payload,'$.receipt.runId'),'turnId',json_extract(a.payload,'$.receipt.turnId'),'operationThreadId',json_extract(a.payload,'$.operation.operationThreadId'),'targetRunId',json_extract(a.payload,'$.operation.targetRunId'),'permissionAgents',json_extract(a.payload,'$.operation.resolved.permissionAgents'))) FROM receipts a WHERE a.owner_run_id=json_extract(r.payload,'$.receipt.runId') AND a.thread_id=r.thread_id AND a.generation=r.generation AND json_extract(a.payload,'$.operation.method')='input.respond'),'[]')),'inputInjections',json(COALESCE((SELECT json_group_array(DISTINCT json_object('runId',json_extract(a.payload,'$.receipt.runId'),'turnId',json_extract(a.payload,'$.receipt.turnId'),'operationThreadId',json_extract(a.payload,'$.operation.operationThreadId'),'targetRunId',json_extract(a.payload,'$.operation.targetRunId'),'permissionAgents',json_extract(a.payload,'$.operation.resolved.permissionAgents'),'namespace',json_extract(a.payload,'$.operation.resolved.namespace'),'namespaceGeneration',json_extract(a.payload,'$.operation.resolved.namespaceGeneration'),'injectionAgent',json_extract(a.payload,'$.operation.resolved.injectionAgent'))) FROM receipts a WHERE a.owner_run_id=json_extract(r.payload,'$.receipt.runId') AND a.thread_id=r.thread_id AND a.generation=r.generation AND json_extract(a.payload,'$.operation.method')='input.inject'),'[]'))) FROM receipts c WHERE c.owner_run_id=json_extract(r.payload,'$.receipt.runId') AND c.thread_id=r.thread_id AND c.generation=r.generation AND json_extract(c.payload,'$.operation.method') IN ('run.create','input.respond') AND (SELECT COUNT(DISTINCT json_object('method',json_extract(c2.payload,'$.operation.method'),'turnId',json_extract(c2.payload,'$.receipt.turnId'),'threadId',json_extract(c2.payload,'$.operation.operationThreadId'),'targetRunId',json_extract(c2.payload,'$.operation.targetRunId'))) FROM receipts c2 WHERE c2.owner_run_id=json_extract(r.payload,'$.receipt.runId') AND c2.thread_id=r.thread_id AND c2.generation=r.generation AND json_extract(c2.payload,'$.operation.method') IN ('run.create','input.respond'))=1 LIMIT 1)`
+    const canonicalRunAuthority = `(SELECT json_object('turnId',json_extract(c.payload,'$.receipt.turnId'),'previousRunId',CASE WHEN json_extract(c.payload,'$.operation.method')='input.respond' THEN json_extract(c.payload,'$.operation.targetRunId') ELSE NULL END,'protectedSource',json_object('reference',json(json_extract(c.payload,'$.operation.protectedSource')),'records',json(${operationSourceRecords})),'nativeNamespaces',json(${operationNamespaceProofs}),'permissionResponses',json(COALESCE((SELECT json_group_array(json_object('runId',json_extract(a.payload,'$.receipt.runId'),'turnId',json_extract(a.payload,'$.receipt.turnId'),'operationThreadId',json_extract(a.payload,'$.operation.operationThreadId'),'targetRunId',json_extract(a.payload,'$.operation.targetRunId'),'permissionAgents',json_extract(a.payload,'$.operation.resolved.permissionAgents'))) FROM receipts a WHERE a.owner_run_id=json_extract(r.payload,'$.receipt.runId') AND a.thread_id=r.thread_id AND a.generation=r.generation AND json_extract(a.payload,'$.operation.method')='input.respond'),'[]')),'inputInjections',json(COALESCE((SELECT json_group_array(DISTINCT json_object('runId',json_extract(a.payload,'$.receipt.runId'),'turnId',json_extract(a.payload,'$.receipt.turnId'),'operationThreadId',json_extract(a.payload,'$.operation.operationThreadId'),'targetRunId',json_extract(a.payload,'$.operation.targetRunId'),'permissionAgents',json_extract(a.payload,'$.operation.resolved.permissionAgents'),'namespace',json_extract(a.payload,'$.operation.resolved.namespace'),'namespaceGeneration',json_extract(a.payload,'$.operation.resolved.namespaceGeneration'),'injectionAgent',json_extract(a.payload,'$.operation.resolved.injectionAgent'))) FROM receipts a WHERE a.owner_run_id=json_extract(r.payload,'$.receipt.runId') AND a.thread_id=r.thread_id AND a.generation=r.generation AND json_extract(a.payload,'$.operation.method')='input.inject'),'[]'))) FROM receipts c WHERE c.owner_run_id=json_extract(r.payload,'$.receipt.runId') AND c.thread_id=r.thread_id AND c.generation=r.generation AND ${creator("c")} AND (SELECT COUNT(DISTINCT json_object('method',json_extract(c2.payload,'$.operation.method'),'turnId',json_extract(c2.payload,'$.receipt.turnId'),'threadId',json_extract(c2.payload,'$.operation.operationThreadId'),'targetRunId',json_extract(c2.payload,'$.operation.targetRunId'))) FROM receipts c2 WHERE c2.owner_run_id=json_extract(r.payload,'$.receipt.runId') AND c2.thread_id=r.thread_id AND c2.generation=r.generation AND ${creator("c2")})=1 LIMIT 1)`
     const authSubject = (row: RuntimeThreadRecord): RuntimeRetainedSubject => {
       const { thread_id, created_at, updated_at, status, metadata } = row.thread
       return {
         thread: { thread_id, created_at, updated_at, status, metadata },
-        protectedMetadata:
-          row.protectedMetadata.provenance === undefined
+        protectedMetadata: {
+          ...(row.protectedMetadata.provenance === undefined
             ? {}
-            : { provenance: row.protectedMetadata.provenance },
+            : { provenance: row.protectedMetadata.provenance }),
+          ...(row.protectedMetadata.inheritedAgents === undefined
+            ? {}
+            : { inheritedAgents: row.protectedMetadata.inheritedAgents }),
+        },
       }
     }
     const retainedRun = (row: Record<string, unknown>): RuntimeRetainedRun => ({
@@ -99,8 +108,59 @@ export function sqliteRuntimeStorage(
     })
     try {
       return register({
+        supportsCopy: true,
+        teardown: {
+          due: async (now) =>
+            read((db) =>
+              db
+                .prepare(
+                  "SELECT generation,id,payload FROM maintenance JOIN scopes USING(thread_id,generation) WHERE deleted=1 AND status='pending' AND json_extract(payload,'$.kind')='provider_teardown' AND json_extract(payload,'$.payload.nextAttempt')<=? ORDER BY json_extract(payload,'$.payload.nextAttempt'),id LIMIT 32",
+                )
+                .all(now)
+                .map((row) => ({
+                  generation: String(row.generation),
+                  jobId: String(row.id),
+                  token: String(row.payload),
+                })),
+            ),
+          replace: (generation, jobId, token, next) =>
+            runtimeBindingTurn(
+              installation,
+              "teardown:" + generation,
+              () =>
+                installationContext(installation)
+                  .db.prepare(
+                    "UPDATE maintenance SET status=?, payload=? WHERE generation=? AND id=? AND status='pending' AND payload=? AND json_extract(payload,'$.kind')='provider_teardown'",
+                  )
+                  .run(next.status, JSON.stringify(next), generation, jobId, token).changes === 1,
+            ),
+        },
+        historySigningKey: () =>
+          read((db) => {
+            const row = db
+              .prepare(
+                "SELECT key_hex FROM runtime_recovery_keys WHERE singleton=1 AND key_version=1",
+              )
+              .get()
+            return deriveHistorySigningKey(installation.installationId, row?.key_hex)
+          }),
         installationId: installation.installationId,
         close: () => installation.close(),
+        rollback: {
+          pending: async () =>
+            read((db) =>
+              db
+                .prepare(
+                  "SELECT thread_id,generation,id FROM maintenance WHERE status='pending' AND json_extract(payload,'$.kind')='rollback'",
+                )
+                .all()
+                .map((row) => ({
+                  threadId: String(row.thread_id),
+                  generation: String(row.generation),
+                  jobId: String(row.id),
+                })),
+            ),
+        },
         async findRun(id) {
           return read((db) => {
             const row = db
@@ -188,6 +248,29 @@ export function sqliteRuntimeStorage(
               throw error
             }
           },
+          async readJournal({ threadId, generation, runId, afterSeq, limit }) {
+            return read((db) => {
+              if (
+                !Number.isSafeInteger(afterSeq) ||
+                afterSeq < 0 ||
+                !Number.isSafeInteger(limit) ||
+                limit < 1
+              )
+                throw new RangeError("Invalid journal range")
+              const rows = db
+                .prepare(
+                  `SELECT j.payload FROM retained_runs r LEFT JOIN journal j
+                   ON j.thread_id=r.thread_id AND j.generation=r.generation AND j.owner_run_id=r.id AND j.seq>?
+                   WHERE r.id=? AND r.thread_id=? AND r.generation=? ORDER BY j.seq LIMIT ?`,
+                )
+                .all(afterSeq, runId, threadId, generation, limit)
+              return rows.length
+                ? rows.flatMap((row) =>
+                    row.payload === null ? [] : [JSON.parse(String(row.payload))],
+                  )
+                : undefined
+            })
+          },
           async readRun(id) {
             return read((db) => {
               const row = db
@@ -198,6 +281,28 @@ export function sqliteRuntimeStorage(
               return row ? retainedRun(row) : undefined
             })
           },
+          deleteRun: ({ threadId, generation, runId }) =>
+            runtimeBindingTurn(installation, `retained:${generation}`, () => {
+              const db = installationContext(installation).db
+              db.exec("BEGIN IMMEDIATE")
+              try {
+                const deleted =
+                  db
+                    .prepare(
+                      "DELETE FROM retained_runs WHERE id=? AND thread_id=? AND generation=?",
+                    )
+                    .run(runId, threadId, generation).changes === 1
+                if (deleted)
+                  db.prepare(
+                    "DELETE FROM journal WHERE owner_run_id=? AND thread_id=? AND generation=?",
+                  ).run(runId, threadId, generation)
+                db.exec("COMMIT")
+                return deleted
+              } catch (error) {
+                db.exec("ROLLBACK")
+                throw error
+              }
+            }),
           async listRuns() {
             return read((db) =>
               db

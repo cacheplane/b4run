@@ -1,10 +1,11 @@
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
+import { nativeThreadUUID } from "@b4run/ag-ui/view"
 import { afterEach, describe, expect, it } from "vitest"
 import { createAimock } from "../../testing/dist/aimock-runner.js"
 import { script } from "../../testing/dist/fixture-builder.js"
-import { createRuntimeFetchHandler } from "../src/lib/dev/runtime-fetch-handler.js"
+import { createRuntimeFetchHandler } from "../src/lib/dev/runtime-fetch-handler.ts"
 
 /**
  * Approval grants through a REAL agent route: a model turn calls an
@@ -108,50 +109,84 @@ type Handler = Awaited<ReturnType<typeof createHandler>>
 
 async function park(handler: Handler, threadId: string): Promise<void> {
   const response = await handler.fetch(
-    new Request(`http://localhost/threads/${threadId}/runs/stream`, {
-      body: JSON.stringify({
-        input: { messages: [{ content: "deploy to staging", role: "user" }] },
-        route: "/park#agent",
-      }),
-      headers: { "content-type": "application/json" },
+    new Request("http://localhost/runs/wait", {
       method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        thread_id: threadId,
+        if_not_exists: "create",
+        agent_id: "/park#agent",
+        input: { messages: [{ role: "user", content: "deploy to staging" }] },
+      }),
     }),
   )
   expect(response.status).toBe(200)
-  expect(await response.text()).toContain("event: interrupt")
+  expect(await response.json()).toMatchObject({ run: { status: "interrupted" } })
 }
 
-async function pending(
-  handler: Handler,
-  threadId: string,
-): Promise<ReadonlyArray<{ interruptId: string; grant?: string }>> {
-  const response = await handler.fetch(
-    new Request(`http://localhost/threads/${threadId}/pending_interrupts`),
-  )
+async function pending(handler: Handler, threadId: string) {
+  const response = await handler.fetch(new Request(`http://localhost/threads/${threadId}`))
   expect(response.status).toBe(200)
-  return ((await response.json()) as { interrupts: Array<{ interruptId: string; grant?: string }> })
-    .interrupts
+  const recovery = JSON.parse(await response.text()).metadata.b4
+  expect(recovery.pending).toHaveLength(1)
+  const { namespace, data } = recovery.pending[0]
+  expect(namespace).toEqual([])
+  return [{ interruptId: data.interruptId, grant: data.b4.grant }]
 }
 
 async function resume(
   handler: Handler,
   threadId: string,
-  entry: Record<string, unknown>,
-): Promise<Response> {
-  return handler.fetch(
-    new Request(`http://localhost/threads/${threadId}/resume`, {
-      body: JSON.stringify({ resume: [entry], route: "/park#agent" }),
-      headers: { "content-type": "application/json" },
+  entry: { interruptId: string; grant?: string },
+  submissionId = crypto.randomUUID(),
+) {
+  const response = await handler.fetch(
+    new Request(`http://localhost/threads/${threadId}/commands`, {
       method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        id: 2,
+        method: "input.respond",
+        params: {
+          namespace: [],
+          interruptId: entry.interruptId,
+          response: { decision: "once", grant: entry.grant },
+          metadata: { b4: { v: 1, submissionId } },
+        },
+      }),
     }),
   )
+  expect(response.status).toBe(200)
+  return JSON.parse(await response.text())
+}
+
+async function nativePark(handler: Handler, threadId: string) {
+  const response = await aguiResume(handler, threadId)
+  expect(response.status).toBe(200)
+  expect(await response.text()).toContain("RUN_FINISHED")
+  const id = await nativeThreadUUID(threadId)
+  const read = async () => {
+    const result = await handler.fetch(
+      new Request(`http://localhost/threads/${id}`, {
+        headers: { "B4-Native-Thread-Id": encodeURIComponent(threadId) },
+      }),
+    )
+    expect(result.status).toBe(200)
+    const { events } = JSON.parse(await result.text()).values.agui
+    const prompt = events.at(-1).outcome.interrupts[0]
+    expect(prompt.metadata.grant.length).toBeGreaterThan(20)
+    return { interruptId: prompt.id, grant: prompt.metadata.grant }
+  }
+  const first = await read()
+  expect(await read()).toEqual(first)
+  return first
 }
 
 /** Resume over AG-UI. `entry` is the AG-UI ResumeEntry as the client would send it. */
 async function aguiResume(
   handler: Handler,
   threadId: string,
-  entry: Record<string, unknown>,
+  entry?: Record<string, unknown>,
 ): Promise<Response> {
   return handler.fetch(
     new Request(`http://localhost/agui/${encodeURIComponent("/park#agent")}`, {
@@ -159,8 +194,8 @@ async function aguiResume(
         context: [],
         forwardedProps: {},
         messages: [{ id: "u1", role: "user", content: "deploy to staging" }],
-        resume: [entry],
-        runId: `agui-${threadId}-resume`,
+        ...(entry ? { resume: [entry] } : {}),
+        runId: crypto.randomUUID(),
         state: {},
         threadId,
         tools: [],
@@ -185,7 +220,7 @@ describe("approval grants through an agent route", () => {
     await withAimock()
     const { appRoot, ledger } = await fixtureApp("required")
     const handler = await createHandler(appRoot)
-    const threadId = "t-grant-agent-once"
+    const threadId = crypto.randomUUID()
 
     await park(handler, threadId)
     const [parked] = await pending(handler, threadId)
@@ -200,18 +235,22 @@ describe("approval grants through an agent route", () => {
       payload: "once",
       grant: parked?.grant,
     }
-    const first = await resume(handler, threadId, entry)
-    expect(first.status).toBe(200)
-    await first.text()
+    const token = crypto.randomUUID()
+    const accepted = await resume(handler, threadId, entry, token)
+    expect(accepted.type).toBe("success")
+    const waited = await handler.fetch(
+      new Request(`http://localhost/runs/${accepted.result.runId}/wait`),
+    )
+    expect(await waited.json()).toMatchObject({ run: { status: "success" } })
     expect(await deploys(ledger)).toEqual(["staging"])
-
+    const retry = await resume(handler, threadId, entry, token)
+    expect(retry.result).toMatchObject({
+      runId: accepted.result.runId,
+      b4: { receipt: { replayed: true } },
+    })
     const replay = await resume(handler, threadId, entry)
-    expect(replay.status).toBe(409)
-    // The first resume finished the turn, so the interrupt is no longer
-    // pending and `resolvePendingResume` refuses the replay before the grant is
-    // even read. `grant_consumed` is the answer only while the interrupt is
-    // still pending — a concurrent resume, covered by the store race tests.
-    expect(await codeOf(replay)).toBe("stale_interrupt")
+    expect(replay.type).toBe("error")
+    expect(replay.error).toBe("no_such_interrupt")
     expect(await deploys(ledger)).toEqual(["staging"])
   }, 60_000)
 
@@ -219,18 +258,15 @@ describe("approval grants through an agent route", () => {
     await withAimock()
     const { appRoot, ledger } = await fixtureApp("required")
     const handler = await createHandler(appRoot)
-    const threadId = "t-grant-agent-missing"
+    const threadId = crypto.randomUUID()
 
     await park(handler, threadId)
     const [parked] = await pending(handler, threadId)
 
     const response = await resume(handler, threadId, {
       interruptId: parked?.interruptId,
-      status: "resolved",
-      payload: "once",
     })
-    expect(response.status).toBeGreaterThanOrEqual(400)
-    expect(await codeOf(response)).toBe("grant_required")
+    expect(response).toMatchObject({ type: "error", meta: { b4: { code: "grant_invalid" } } })
     expect(await deploys(ledger)).toEqual([])
   }, 60_000)
 
@@ -240,8 +276,7 @@ describe("approval grants through an agent route", () => {
     const handler = await createHandler(appRoot)
     const threadId = "t-grant-agui-metadata"
 
-    await park(handler, threadId)
-    const [parked] = await pending(handler, threadId)
+    const parked = await nativePark(handler, threadId)
     const response = await aguiResume(handler, threadId, {
       interruptId: parked?.interruptId,
       status: "resolved",
@@ -259,8 +294,7 @@ describe("approval grants through an agent route", () => {
     const handler = await createHandler(appRoot)
     const threadId = "t-grant-agui-toplevel"
 
-    await park(handler, threadId)
-    const [parked] = await pending(handler, threadId)
+    const parked = await nativePark(handler, threadId)
     const response = await aguiResume(handler, threadId, {
       interruptId: parked?.interruptId,
       status: "resolved",

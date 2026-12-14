@@ -1,15 +1,9 @@
 import type { B4Principal, B4PrincipalShape } from "./auth.js"
 
 /**
- * Thread authorization: who may create, read, mutate, or destroy a thread.
- *
- * Deliberately NOT route middleware. Middleware answers "may this caller run
- * this route", is keyed on route identity, and receives run input. A thread has
- * no owning route by construction (LangGraph's ThreadsRead/Update/Delete
- * payloads carry no assistant_id, and B4.run's own last-run `route` metadata key
- * is swappable by anyone allowed to start any run on the thread), so gating
- * thread endpoints on route identity would be gating on the wrong axis. Two
- * concepts, two files.
+ * A Thread may contain work from multiple Agents. Thread policies control
+ * access to the shared resource. Agent authorization protects each
+ * contributor separately. Both must permit a read.
  */
 
 /** Shared thread authorization actions, including standard protocol resources. */
@@ -25,39 +19,19 @@ export type ThreadAction = "create" | "read" | "update" | "delete"
  * separately from ordinary `input.inject`. Stored provenance remains protected
  * even after a copied source is deleted.
  *
- * Native operations remain available until their bindings are retired. Their
- * endpoints and actions remain:
+ * Thread creation asks for `create` and then `update` on the newly stamped
+ * subject. A duplicate Thread id requires `read` before disclosing the
+ * existing row or reporting a conflict. PATCH asks for `update`. Thread
+ * search, GET, history and stream requests ask for `read`.
  *
- * - `thread.create` — `POST /threads` — `create`, then again as the `update`
- *   recheck that follows every create
- * - `thread.get` — `GET /threads/:id` — `read`
- * - `thread.state` — `GET /threads/:id/state` — `read`
- * - `thread.delete` — `DELETE /threads/:id` — `delete`
- * - `thread.cancel` — `POST /threads/:id/cancel` — `update`
- * - `thread.pending_interrupts` — `GET /threads/:id/pending_interrupts` — `read`
- * - `thread.turns` — `GET /threads/:id/turns` — `read`
- * - `thread.events` — `GET /threads/:id/events` — `read`
- * - `thread.attach` — `GET /threads/:id/runs/stream` — `read`
- * - `run.stream` — `POST /threads/:id/runs/stream` — `update`; on a thread id
- *   with no row yet, `create`, then again as the `update` recheck that follows
- *   every create
- * - `run.wait` — `POST /threads/:id/runs/wait` — `update`, or the same
- *   `create`-then-`update` pair on a thread id with no row yet
- * - `run.resume` — `POST /threads/:id/resume` — `update`
- * - `run.agui` — `POST /agui/:routeId` — `update`, or the same
- *   `create`-then-`update` pair on a thread id with no row yet
- * - `thread.workspace` — `POST /threads/:id/workspace/inspect` — `read`; served
- *   only when the app sets `sandbox.workspaceRead: "http"`
- * - `workspace.source.put` — `PUT /workspace/sources/:digest` — `create`, with
- *   no `threadId` and no `thread`: an upload is not yet any thread's. Served
- *   only when the app sets `sandbox.stagedWorkspaces`
+ * The standard Runs endpoints use `run.create` for admission. This asks for
+ * `update` on existing Threads, with a preceding `create` when making a new
+ * Thread. Waiting for results and streaming use `run.wait` and `run.stream`
+ * read checks. Answering a pending input uses `input.respond`.
  *
- * Starting a turn on a thread that exists mutates it, so it is an `update`.
- * Three of these endpoints also CREATE the thread when the id names no row, and
- * that create is a create: it decides who owns a thread that did not exist a
- * moment ago, and the stamp it returns is what every later turn authorizes
- * against. `run.resume` is the exception — it requires an already-parked thread
- * and creates nothing, so it is only ever an `update`.
+ * Native AG-UI turns use `run.agui` and may also create a new Thread. The
+ * managed workspace extensions authorize inspection with `thread.workspace`
+ * and staging with `workspace.source.put`.
  */
 export type ThreadOperation =
   | "thread.search"
@@ -87,50 +61,13 @@ export type ThreadOperation =
   | "agent.getTree"
   | "thread.create"
   | "thread.get"
-  | "thread.state"
   | "thread.delete"
-  | "thread.cancel"
-  /**
-   * `GET /threads/:id/pending_interrupts`. Gated on this axis IN ADDITION to
-   * the route that parked the interrupts — the two compose as AND. The parked
-   * prompt's `interruptId`/`resumeKey` pair is the credential an attacker needs
-   * to resume someone else's turn, so it answers to the same policy as every
-   * other read of the thread.
-   */
-  | "thread.pending_interrupts"
-  /**
-   * `GET /threads/:id/turns`. Gated like `thread.pending_interrupts`: this
-   * axis in ADDITION to the parking route's middleware, composed as AND, with
-   * a denied read answering the same 404 a missing thread returns. The
-   * rebuilt turns carry the parked prompt and its grant, so the read answers
-   * to the same policy as the prompt itself.
-   */
-  | "thread.turns"
-  /**
-   * `GET /threads/:id/events`: the same read as `thread.turns`, served as the
-   * AG-UI events the thread's live runs carried. Gated before the parking
-   * route's middleware, composed as AND, and a denied read answers the same
-   * 404 a missing thread returns. The replay carries the parked prompt and
-   * its grant, so it answers to the same policy as the prompt itself.
-   */
-  | "thread.events"
-  /**
-   * `GET /threads/:id/runs/stream`, the attach/reattach endpoint. Discloses
-   * everything the POST stream discloses — channel values, the live turn's
-   * input, and (on the durable path) parked interrupt payloads — so it is
-   * gated identically to `thread.pending_interrupts`: this axis in ADDITION
-   * to route identity, composed as AND, with a denied read defaulting to the
-   * same 404 a missing thread returns.
-   */
-  | "thread.attach"
   | "run.stream"
   | "run.wait"
-  | "run.resume"
   | "run.agui"
   /**
    * `POST /threads/:id/workspace/inspect`: a read of every file under the
-   * requested root of the thread's workspace. Discloses at least as much as
-   * `thread.state`, so it arrives as a `read` and a denial defaults to the same
+   * requested root of the thread's workspace. A denial defaults to the same
    * 404 a missing thread returns. Served only when the app sets
    * `sandbox.workspaceRead: "http"`, which B4.run refuses without a policy.
    */
@@ -213,19 +150,14 @@ export interface ThreadAccessRequest {
   readonly action: ThreadAction
   readonly operation: ThreadOperation
   /**
-   * `undefined` only when the runtime has no id yet: `action: "create"` on
-   * `POST /threads`, whose id is server-generated. Present everywhere else,
-   * INCLUDING the `action: "update"` recheck that follows every create — and
-   * including a `create` on a run endpoint, where the id is the one the client
-   * named.
+   * The requested or allocated id. Workspace source uploads have no Thread
+   * yet, so the policy receives `undefined` when authorizing them.
    */
   readonly threadId: string | undefined
   /**
-   * The persisted row. `undefined` on the first `create` call and whenever no
-   * row exists — which reaches `delete`, `update` and `read` too, and is
-   * deliberate: the policy is invoked on every gated request, never
-   * short-circuited to the endpoint's natural 404 or 204. That is what keeps
-   * "not yours" and "never existed" from being distinguishable.
+   * The persisted subject, absent on the first create check and on a
+   * lookup that finds no row. Deny missing subjects outside create to
+   * keep unauthorized and missing resources indistinguishable.
    */
   readonly thread: ThreadSubject | undefined
   /**
@@ -236,13 +168,12 @@ export interface ThreadAccessRequest {
    */
   readonly principal: B4Principal | undefined
   readonly method: string
-  /** Path + query, e.g. `"/threads/t-1/state"`. */
+  /** Request path and query string, e.g. `"/threads/search"`. */
   readonly url: string
   /**
-   * Client-supplied `metadata` on a create, already stripped of the reserved
-   * key. `undefined` on every non-create — and on the create recheck, whose
-   * metadata was already adjudicated by the create call. Also `undefined` on a
-   * `run.*` create: those endpoints accept no thread metadata at all.
+   * Public Thread metadata supplied for creation or PATCH. The standard
+   * endpoints reject reserved keys before policy evaluation. The create
+   * recheck receives the stored metadata on `thread` instead.
    */
   readonly requestedMetadata: Readonly<Record<string, unknown>> | undefined
   /**
@@ -259,29 +190,9 @@ export interface ThreadAccessRequest {
    */
   readonly requestedWorkspace: ThreadAccessRequestedWorkspace | undefined
   /**
-   * This request carries a resume credential and will CONTINUE a parked turn —
-   * an already-interrupted run answering the `interruptId`/`resumeKey` pair a
-   * human-approval prompt parked — rather than start a fresh one.
-   *
-   * Separate from `operation` on purpose. `operation` is endpoint identity
-   * ("which door did this come through"); this is request SHAPE ("what is in
-   * the body"). Two different endpoints resume, and only one of them says so in
-   * its name:
-   *
-   * - `POST /threads/:id/resume` — `run.resume`. Always `true`; the endpoint
-   *   exists for nothing else.
-   * - `POST /agui/:routeId` — `run.agui`, exactly as an ordinary AG-UI turn
-   *   does. `true` when the AG-UI input carries a resume, `false` otherwise.
-   *   Nothing in `operation` distinguishes the two, which is what this field is
-   *   for.
-   *
-   * `false` everywhere else. Always a boolean, never absent — a policy that
-   * wants resumes held to a higher bar (step-up auth, a second approver, extra
-   * logging) writes `if (req.resuming)` and never `?? false`.
-   *
-   * One request reports ONE value: an endpoint that gates more than once — the
-   * gate before its side effects, the mid-flight recheck, the implicit create's
-   * recheck — reports the same `resuming` at every one of them.
+   * True when the caller is attempting to continue a parked turn. Use
+   * this to require extra approval for `input.respond` and for `run.agui`
+   * requests carrying a resume. An ordinary turn has `resuming: false`.
    */
   readonly resuming: boolean
 }
@@ -294,18 +205,18 @@ export interface ThreadAccessAllow {
    * reserved metadata key the client cannot write, surfaced as
    * `ThreadSubject.access` on every later request. Must be JSON-serializable.
    *
-   * It is part of the body `GET /threads/:id` returns — which your own `read`
-   * policy governs, but put identifiers in it, never secrets.
+   * Standard Thread responses omit the stamp. Store identifiers here and
+   * keep secrets in a dedicated secret store.
    */
   readonly stamp?: Record<string, unknown>
 }
 
 export interface ThreadAccessDeny {
   readonly decision: "deny"
-  /** Override the per-action default (404 for `read`, 403 otherwise). Nothing else is accepted. */
+  /** Native status override. Standard endpoints conceal policy denials as 404. */
   readonly status?: 403 | 404
   /**
-   * JSON body. Omitted OR `undefined` gives B4.run's default for that status.
+   * Native response body. Standard endpoints ignore it to conceal denials.
    * There is deliberately no present-but-undefined distinction: `undefined`
    * cannot be serialized (`Response.json(undefined)` throws), so the only thing
    * such a distinction could express is a 500.
@@ -381,8 +292,8 @@ const OWNED_THREADS = Symbol.for("b4run.ownedThreads")
  *   app had a policy) is readable by admins only.
  *
  * Ownership of a client-chosen thread id is first come, first served: a
- * caller can claim an unused id by naming it. Mint ids with `POST /threads` if
- * that matters to you.
+ * caller can claim an unused id by naming it. Mint standard Thread ids with
+ * `POST /threads`. Give AG-UI a fresh client-generated id.
  */
 export function ownedThreads<P extends B4PrincipalShape = B4Principal>(
   options: OwnedThreadsOptions<P> = {},

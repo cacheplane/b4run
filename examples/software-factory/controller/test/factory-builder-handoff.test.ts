@@ -221,7 +221,7 @@ describe("the builder's workspace at dispatch", () => {
     })
     expect(factory.show(rowId)?.state).toBe("cancelled")
     const threadId = event(rowId, "thread_orphaned")?.payload.threadId as string
-    expect(threadId).toMatch(/^fake-thread-/)
+    expect(threadId).toMatch(/^[0-9a-f-]{36}$/)
     return { rowId, threadId }
   }
 

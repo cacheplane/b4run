@@ -1,6 +1,6 @@
 /**
- * `GET /agui/:routeId` — what one route's AG-UI endpoint will honor, as an
- * AG-UI `AgentCapabilities` document.
+ * The native `AgentCapabilities` document nested under
+ * `capabilities["run.b4.agui"].capabilities` in `GET /agents/:agent_id`.
  *
  * Every claim is DERIVED from the code that enforces it, never restated:
  *

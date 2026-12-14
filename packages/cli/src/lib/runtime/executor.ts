@@ -20,6 +20,7 @@ import {
   isAdmissionService,
 } from "./admission.js"
 import { retireActiveInputs } from "./inputs.js"
+import { appendLifecycle } from "./lifecycle.js"
 import {
   type AdmissionResult,
   admissionBinding,
@@ -45,6 +46,8 @@ import {
   type PermissionService,
   retirePermissionPause,
 } from "./permissions.js"
+import { finishRollback, prepareRollback } from "./rollback.js"
+import { authorizeInheritedAgents } from "./state.js"
 import {
   closeRuntimeAdmission,
   type RuntimeStorageHost,
@@ -74,6 +77,15 @@ async function acceptStop(
   const existing = (await tx.inbox.list()).find(
     (entry) => entry.kind === "control" && entry.runId === runId,
   )
+  // An earlier active Stop can lose to a durable permission park. An exact
+  // Stop submitted after the park must close that continuation, even when
+  // the original control already has an acknowledgement.
+  const retiring =
+    thread.currentRunId === runId &&
+    (reason === "user_stop" || reason === "client_disconnect") &&
+    run.metadata.continuation === "waiting" &&
+    thread.pausedGeneration !== null
+  if (retiring) await retirePermissionPause(tx, runId, timestamp)
   if (existing) return existing.entryId
   const entryId = crypto.randomUUID()
   let status: RuntimeInboxRecord["status"] = "accepted"
@@ -95,14 +107,7 @@ async function acceptStop(
     const retired = await tx.runs.get(runId)
     if (retired) await tx.runs.put({ ...retired, unwoundAt: timestamp })
     status = "applied"
-  } else if (
-    (reason === "user_stop" || reason === "client_disconnect") &&
-    run.metadata.continuation === "waiting" &&
-    thread.pausedGeneration
-  ) {
-    await retirePermissionPause(tx, runId, timestamp)
-    if (run.unwoundAt || !run.metadata.startedAt) status = "applied"
-  }
+  } else if (retiring && (run.unwoundAt || !run.metadata.startedAt)) status = "applied"
   await tx.inbox.put({
     entryId,
     kind: "control",
@@ -231,9 +236,26 @@ export async function settleExecution(
       thread: {
         ...thread.thread,
         updated_at: timestamp,
-        status: outcome.status === "error" ? "error" : "idle",
+        status: (await tx.maintenance.list()).some(
+          (job) => job.kind === "rollback" && job.status !== "complete",
+        )
+          ? "busy"
+          : outcome.status === "error"
+            ? "error"
+            : "idle",
       },
     })
+  await appendLifecycle(
+    tx,
+    run,
+    row.namespace,
+    outcome.status === "success"
+      ? "completed"
+      : outcome.status === "interrupted"
+        ? "interrupted"
+        : "failed",
+    timestamp,
+  )
   await appendRunEvent(tx, { ...row, run, metadata }, timestamp)
 }
 export interface ExecutionHostOptions {
@@ -431,6 +453,18 @@ export function createExecutionHost(options: ExecutionHostOptions): ExecutionHos
     entry.hardReason ??= reason
     if (!entry.controller.signal.aborted) entry.controller.abort(new Error(reason))
   }
+  // Candidate discovery is a hint. A competing owner can finish and
+  // release between the scan and the locked claim. Roll back the stale
+  // claim, including its fence increment, without reporting an owner loss.
+  class ReleasedCandidate extends Error {}
+  async function claimCandidate(...args: Parameters<typeof backend.claim>) {
+    try {
+      return await backend.claim(...args)
+    } catch (error) {
+      if (error instanceof ReleasedCandidate) return undefined
+      throw error
+    }
+  }
   async function dispatch() {
     await observeControls()
     for (const threadId of await backend.listCandidates()) {
@@ -445,11 +479,13 @@ export function createExecutionHost(options: ExecutionHostOptions): ExecutionHos
           preparationError = error
         }
       }
-      const lease = await backend.claim(threadId, ownerId, async (tx) => {
+      const lease = await claimCandidate(threadId, ownerId, async (tx) => {
         const thread = await tx.thread.get()
         if (!thread?.currentRunId) return
         const run = await tx.runs.get(thread.currentRunId)
         if (!run) return
+        if (run.metadata.phase === "settled" && run.unwoundAt !== undefined)
+          throw new ReleasedCandidate()
         const execution = { ownerId, fence: tx.scope.fence }
         if (run.metadata.startedAt !== undefined || run.metadata.phase !== "accepted") {
           if (!run.execution) throw new ProtocolError("storage_unavailable")
@@ -549,16 +585,18 @@ export function createExecutionHost(options: ExecutionHostOptions): ExecutionHos
             entry.status === "accepted",
         )
         if (dispatches.length !== 1) throw new Error("Accepted Run has no unique durable dispatch")
+        const startedAt = clock.now()
         selected = {
           ...run,
           execution,
           metadata: {
             ...run.metadata,
             phase: "running",
-            startedAt: clock.now(),
+            startedAt,
           },
         }
         await tx.runs.put(selected)
+        await appendLifecycle(tx, selected.run, selected.namespace, "running", startedAt)
         for (const entry of dispatches) await tx.inbox.put({ ...entry, status: "applied" })
       })
       if (!lease) continue
@@ -619,16 +657,25 @@ export function createExecutionHost(options: ExecutionHostOptions): ExecutionHos
               clock.clearInterval(deadline)
               void stopLive(key, "deadline").catch(report)
             }, options.deadlineMs)
+      const serializationFailure = new Error("Invalid Run result")
       // This continuation runs only AFTER the claim/started transaction commits.
       const work = Promise.resolve()
         .then(async () => {
           try {
-            const result = await options.invoke({
+            const rawResult = await options.invoke({
               run,
               store: lease.store,
               signal: controller.signal,
               stopSignal: stopController.signal,
             })
+            // Validate route output before writing any terminal facts. Keep
+            // arbitrary exceptions, object contents and stack traces private.
+            let result: RunWaitResponse
+            try {
+              result = JSON.parse(JSON.stringify(rawResult))
+            } catch {
+              throw serializationFailure
+            }
             await lease.store.transaction(async (tx) => {
               const reason = live.get(key)?.hardReason
               await settleExecution(
@@ -675,6 +722,16 @@ export function createExecutionHost(options: ExecutionHostOptions): ExecutionHos
                     : {
                         status: "error",
                         reason: "execution_error",
+                        ...(error === serializationFailure
+                          ? {
+                              result: {
+                                error: {
+                                  code: "execution_error",
+                                  message: `Route ${run.run.agent_id} output could not be serialized`,
+                                },
+                              },
+                            }
+                          : {}),
                         effectsUncertain: controller.signal.aborted,
                       },
                   clock.now(),
@@ -723,6 +780,8 @@ export function createExecutionHost(options: ExecutionHostOptions): ExecutionHos
         })
       live.set(key, { lease, controller, stopController, work })
     }
+    for (const job of (await registration.rollback?.pending()) ?? [])
+      await finishRollback(registration, job).catch(report)
     for (const plan of (await registration.temporary?.candidates()) ?? [])
       await finalize(plan.threadId, plan.runId, plan.generation)
   }
@@ -733,10 +792,11 @@ export function createExecutionHost(options: ExecutionHostOptions): ExecutionHos
     async start() {
       if (closed) throw new Error("Execution host is closed")
       if (poll !== undefined) return
+      await host.tick()
+      if (closed || poll !== undefined) return
       poll = clock.setInterval(() => {
         void host.tick().catch(report)
       }, EXECUTION_POLL_MS)
-      await host.tick()
     },
     tick() {
       if (closed) return Promise.reject(new Error("Execution host is closed"))
@@ -755,7 +815,8 @@ export function createExecutionHost(options: ExecutionHostOptions): ExecutionHos
       canonicalProtocolId(threadId)
       canonicalProtocolId(runId)
       const command = parseProtocolRequest("cancel", query)
-      if (command.action !== "interrupt")
+      const rollback = command.action === "rollback"
+      if (rollback && !registration.rollback)
         throw new ProtocolError("not_supported", { feature: "rollback" })
       if (!options.deploymentId || !options.authorizeAgent)
         throw new Error("Exact Run control requires trusted authority wiring")
@@ -774,12 +835,13 @@ export function createExecutionHost(options: ExecutionHostOptions): ExecutionHos
         retained: boolean,
       ) => {
         await authorizeAgent(request, agentId)
+        await authorizeInheritedAgents(value, (agent) => authorizeAgent(request, agent))
         const hideFactError = async () => {
           if (
             !(
               await gate({
-                action: "update",
-                operation: "run.cancel",
+                action: rollback ? "delete" : "update",
+                operation: rollback ? "run.rollback" : "run.cancel",
                 threadId,
                 ...subject(value),
               })
@@ -805,15 +867,17 @@ export function createExecutionHost(options: ExecutionHostOptions): ExecutionHos
         if (
           !(
             await gate({
-              action: "update",
-              operation: "run.cancel",
+              action: rollback ? "delete" : "update",
+              operation: rollback ? "run.rollback" : "run.cancel",
               threadId,
               ...subject(value),
             })
           ).ok
         )
           throw new ProtocolError("not_found")
-        if (command.wait && !backend.controlProgress) throw new ProtocolError("not_supported")
+        if (rollback && retained) throw new ProtocolError("rollback_conflict")
+        if (!rollback && command.wait && !backend.controlProgress)
+          throw new ProtocolError("not_supported")
       }
       const exactCandidate = async () => {
         const fresh = await findRun(runId)
@@ -836,6 +900,7 @@ export function createExecutionHost(options: ExecutionHostOptions): ExecutionHos
         const retained = await registration.temporary?.readRun(runId)
         if (
           !retained ||
+          retained.record.deleted ||
           retained.scope.threadId !== threadId ||
           retained.scope.generation !== candidate.scope.generation ||
           retained.subject?.thread?.thread_id !== threadId ||
@@ -881,6 +946,7 @@ export function createExecutionHost(options: ExecutionHostOptions): ExecutionHos
               if (
                 tx.scope.generation !== candidate.scope.generation ||
                 !run?.run.agent_id ||
+                run.deleted ||
                 !thread
               )
                 throw new ProtocolError("not_found")
@@ -895,6 +961,19 @@ export function createExecutionHost(options: ExecutionHostOptions): ExecutionHos
                 thread,
                 false,
               )
+              if (rollback) {
+                const jobId = await prepareRollback(tx, thread, run)
+                await acceptStop(tx, runId, "user_stop", clock.now())
+                // Expose maintenance even while the owner finishes its invocation.
+                const current = await tx.thread.get()
+                if (current && current.thread.status !== "busy")
+                  await tx.thread.put({
+                    ...current,
+                    revision: current.revision + 1,
+                    thread: { ...current.thread, status: "busy" },
+                  })
+                return jobId
+              }
               return acceptStop(tx, runId, "user_stop", clock.now())
             })
           } catch (error) {
@@ -909,6 +988,17 @@ export function createExecutionHost(options: ExecutionHostOptions): ExecutionHos
       const entryId = await acceptExactControl()
       if (entryId === undefined) return
       await observeControls()
+      if (rollback) {
+        // A nonwaiting request acknowledges the durable job. The host's
+        // normal poll retries it independently of this HTTP lifetime.
+        if (!command.wait) return
+        do {
+          request.signal.throwIfAborted()
+          if (await finishRollback(registration, { ...candidate.scope, jobId: entryId })) return
+          await new Promise<void>((resolve) => setTimeout(resolve, 100))
+        } while (!closed)
+        throw new ProtocolError("storage_unavailable")
+      }
       if (!command.wait) return
       void finalize(threadId, runId, candidate.scope.generation).catch(report)
       for (;;) {
@@ -981,7 +1071,9 @@ export function createExecutionHost(options: ExecutionHostOptions): ExecutionHos
             try {
               await stopLive(runId, "server_shutdown")
             } catch (error) {
-              save(error)
+              // A released lease is already fenced while its local promise
+              // can still be finishing post-release cleanup below.
+              if (!staleOwnership(error)) save(error)
             } finally {
               // A durable control failure cannot leave this process's actual
               // provider promise running or skip another owned execution.

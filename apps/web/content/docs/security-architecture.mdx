@@ -27,20 +27,25 @@ This layer must cover the entire service. Management and health routes never rea
 
 ## Endpoint coverage
 
-B4.run middleware runs when a request is about to execute a route, and on the two reads that disclose a parked prompt's payload. Other management surfaces bypass it.
+Agent middleware filters discovery and checks access to Agent-backed data
+and actions. Requests without an Agent can bypass this gate.
 
 | Surface | Examples | B4.run middleware | Outer auth required |
 |---|---|---|---|
 | Health | `GET /healthz` | No | Yes on a non-local service. A platform may expose a separately constrained probe path. |
-| Thread management | `POST /threads`, `GET /threads/:thread_id`, `DELETE /threads/:thread_id` | No | Yes, with per-thread ownership checks |
-| State | `GET /threads/:thread_id/state` | No | Yes, with per-thread ownership checks |
-| Parked prompts and turns | `GET /threads/:thread_id/pending_interrupts`, `GET /threads/:thread_id/turns`, `GET /threads/:thread_id/events` | Yes, the parking route's middleware | Yes, with per-thread ownership checks |
-| Cancellation | `POST /threads/:thread_id/cancel` | No | Yes. It controls process-local execution. |
-| Agent Protocol execution | `/threads/:thread_id/runs/wait`, `/runs/stream`, and `/resume` | Yes | Yes. Middleware is an additional execution decision. |
+| Discovery | `GET /agents/:agent_id`, `POST /agents/search` | Checks candidate Agents | Yes |
+| Thread management | `POST /threads`, `GET /threads/:thread_id`, `DELETE /threads/:thread_id` | Checks contributing Agents where present | Yes, with ownership checks |
+| History and parked prompts | `GET /threads/:thread_id/history`, `GET /threads/:thread_id`, `POST /threads/:thread_id/stream` | Checks contributing Agents | Yes, with ownership checks |
+| Cancellation | `POST /runs/:run_id/cancel` | Checks the exact Run and its contributors | Yes, with authorization for the requested action |
+| Agent Protocol execution | `POST /runs/wait`, `POST /runs/stream`, `POST /threads/:thread_id/commands` | Checks the selected Agents | Yes |
 | AG-UI execution | `POST /agui/:routeId` | Yes | Yes |
 | Memory candidate management | `GET /memory/candidates` and approve/reject routes under `/memory/candidates/:id` | No | Yes. With `src/auth.ts`, a caller reviews only its own namespaces unless `canReviewMemory` admits it. |
 
-Apply authorization before dispatch, so no request reaches a B4.run handler unauthenticated. The "B4.run middleware" column is about route execution only. When the app has a [thread-access policy](/docs/thread-access), that policy checks per-thread ownership on every thread row above (management, state, cancellation, Agent Protocol execution and AG-UI execution) inside the runtime. It's a second gate behind the outer one. Health and memory-candidate routes are outside it.
+Authenticate before dispatch. A [thread-access policy](/docs/thread-access)
+separately checks ownership of each Thread, including requests that identify
+the Thread through a Run. Treat `metadata.b4.pending` on an authorized Thread
+as sensitive. It can include live approval grants. Keep snapshots, command
+bodies and authorization headers out of logs.
 
 ## Authorize the tenant, not the identifier
 

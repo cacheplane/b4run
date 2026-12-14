@@ -2,26 +2,14 @@
 
 An **approval grant** is a single-use capability the runtime mints when it parks a [human-in-the-loop approval](/docs/permissions), and requires back when that approval is answered.
 
-It exists because disclosure control is not consumption control. [Thread access](/docs/thread-access) already decides who may touch a thread at all, and that is the right answer to *who*. It is coarse by construction: it cannot tell two resumes of the same thread by the same caller apart, and it should not try. So inside a session that legitimately holds the thread, two things were unguarded:
+[Thread access](/docs/thread-access) decides who can read or change a Thread.
+A grant binds a decision to one parked operation. The runtime checks the
+caller, current proposal, namespace and pause before accepting the decision.
+A fresh approval is required if the protected proposal changes.
 
-- **Replay.** The same approval answered twice — and a financial allocation applied twice with it. Nothing in the runtime recorded that a parked call had already been answered. What looked like replay protection was emergent: once LangGraph consumed the pending writes, a replayed body found an empty pending set and got a `409`. That is a side effect of LangGraph's semantics, not a property B4.run enforced.
-- **Staleness.** An answer minted against an earlier proposal applied to the current one, because nothing marked the earlier prompt dead when the thread moved past it.
-
-## Two layers, AND-composed
-
-| | `ThreadAccessPolicy` | The grant |
-|---|---|---|
-| Question | **Who** is this caller, and may they touch this thread at all | **Which** parked call is this answering, and is this the **first** answer |
-| Knows about | Headers, identity, tenancy, the ownership stamp, `resuming` | The thread, the interrupt, the graph position, the consumption record |
-| Knows nothing about | Which interrupt, how many times | Who the caller is |
-| Runs | First, always | Second, only after an allow |
-| Refuses with | 403/404, your policy's choice | 400/403/409, fixed by the runtime |
-
-The order is fixed and the grant check never runs first. A grant is verified **after** the access gate, so a caller the policy denies can never read a grant failure as an oracle telling them whether a guessed `interruptId` names a real parked call.
-
-The grant is deliberately **not** bound to caller identity, and your policy is deliberately never shown the grant value. The runtime has no identity model — binding to a header it does not understand would be theater — and a policy that authorized on a client-supplied value would be authorizing on input that has not been verified yet. If you want "the same human who was prompted must answer", that is a question your policy answers from your own identity, in `update`, with `req.resuming === true`.
-
-Grants also do not replace the in-process resume claim. The claim answers "is one resume in flight"; the grant answers "was this answered before". Different questions, both kept.
+Your policy still decides which principal can answer a prompt. Use
+`req.principal` and the stored Thread ownership stamp to enforce that rule.
+Treat grant values as secrets in requests, snapshots, logs and backups.
 
 ## Turning it on
 
@@ -31,7 +19,6 @@ export default {
     // "off" (default) | "optional" | "required"
     grants: "optional",
     // grantTtlMs: 86_400_000,   // omitted means no expiry
-    // grantStore: createPostgresInterruptGrantStore({ ... }),
   },
 }
 ```
@@ -46,72 +33,72 @@ Grants cover **approval parks** only — the prompts a human answers. Even under
 
 The setting is process-wide and **ratchets up only**: one process can prepare routes for more than one app root, and a second config with a weaker setting must not be able to weaken a stricter one already in force — that would be a downgrade attack expressible as an ordinary config file. Two app roots in one process therefore share the strictest mode either of them asks for. A process that needs two different modes needs two processes.
 
-### The `"optional"` rule, which is load-bearing
-
-> An interrupt that **has** a grant row **requires** its grant. An interrupt with **no** grant row — one parked before you switched grants on, or parked by an invoker that could not mint — resumes exactly as it did before.
-
-The softness is **per-interrupt-age, not per-request.** Read the other way round, `"optional"` would be a bypass rather than a migration window: omit the grant, get the old path. It is a window, and it drains as the threads parked before the change settle.
-
-Threads parked before the change cannot be retrofitted. Minting a grant for a prompt already disclosed to whoever saw it proves nothing, so under `"required"` those resumes answer `409 grant_unavailable` and the prompt has to be re-parked. The residual set is small and bounded.
-
 ## The client flow
 
-### Out
+Read `GET /threads/:thread_id` after an `input.requested` event or a reload.
+Inspect `metadata.b4.pending` for the complete current set. Each pending
+entry includes `namespace`, `data.interruptId` and the request in
+`data.payload.request`. When present, `data.b4.grant` is an opaque token.
+Rereading the authorized Thread leaves it unspent. Historical events do
+not carry a fresh grant.
 
-The grant reaches the client on the channels that already carry the prompt, and only those, so there is exactly one disclosure gate to reason about — the same `thread.pending_interrupts` / `thread.attach` gate, composed as AND with the parking route's middleware.
+Send `POST /threads/:thread_id/commands` with `input.respond`. This example
+shows one prompt. Replace the example values with the exact reviewed
+snapshot and a fresh submission UUID.
 
-| Channel | Where the grant is |
-|---|---|
-| The AG-UI `interrupt` chunk | `metadata.grant` |
-| `GET /threads/:thread_id/pending_interrupts` | `grant` beside `interruptId`, `resumeKey` and `value` |
-| The attach `state` frame | `grant` on each entry of `interrupts` |
+```json
+{
+  "id": 1,
+  "method": "input.respond",
+  "params": {
+    "namespace": [],
+    "interruptId": "perm-abc123",
+    "response": { "decision": "once", "grant": "b4ag_..." },
+    "metadata": {
+      "b4": {
+        "v": 1,
+        "submissionId": "f37747fe-5676-4c46-aa48-1ddfe7eaf410",
+        "expected": {
+          "generation": "dec39e26-86e9-47e2-81f2-9868518b21ce",
+          "runId": "f81effba-a695-4f49-953b-4bb29982b48c",
+          "pausedGeneration": "01de369e-e9aa-4d68-829b-7c8d7ccf83cf"
+        }
+      }
+    }
+  }
+}
+```
 
-On AG-UI the grant is at `metadata.grant` and nowhere else. `metadata` is schema-defined on AG-UI's `Interrupt` and `ResumeEntry`, so a 1.0 client's enforcement stage leaves it intact in both directions; a top-level `grant` is a field the protocol guarantees to strip — on every prompt received, and from every resume entry before it is sent.
+Copy `generation` from `metadata.b4`, `runId` from the pending entry, and
+`pausedGeneration` from its `data.b4`. For multiple prompts, place the
+address and response for each prompt in
+[`params.responses`](/docs/permissions#resuming-an-interrupted-run).
+Keep `metadata` on `params`. Include the matching grant even for `deny`.
+To stop without invoking a continuation, use `POST /runs/:run_id/cancel`.
 
-The Agent Protocol endpoints (`GET /threads/:thread_id/pending_interrupts`, the attach `state` frame, `POST /threads/:thread_id/resume`) are B4.run's own wire and keep the top-level `grant` shown below.
-
-<Callout type="info" title="The grant is re-readable, not read-once">
-A client that reattaches after a reload must be able to read the grant again, and reattach is a supported path. Single-use is a property of **consumption**, not of disclosure. Nothing is spent by looking.
-</Callout>
-
-### Back
-
-Per entry in the resume body, not as a header — a resume body carries one entry per pending interrupt and must address the pending set exactly.
-
-On AG-UI, echo the grant back the same way it arrived, in `metadata.grant` on the resume entry:
+AG-UI uses `metadata.grant` on both the interrupt and the native resume entry.
 
 ```json
 { "interruptId": "perm-abc123", "status": "resolved", "payload": "once", "metadata": { "grant": "b4ag_..." } }
 ```
 
-On Agent Protocol it is the top-level `grant`:
+## Handling failures
 
-```sh
-curl -X POST http://127.0.0.1:2024/threads/$THREAD/resume \
-  -H 'Content-Type: application/json' \
-  -d '{"resume":[{"interruptId":"perm-abc123","status":"resolved","payload":"once","grant":"b4ag_..."}],"route":"/navlog#agent"}'
-```
+A parsed command can return HTTP 200 with `type: "error"`. Check
+`meta.b4.code` for a specific failure. REST errors use a top-level `code`.
 
-`grant` is opaque. The client echoes the string it was given and authors nothing about the decision beyond `status` and `payload`. It is optional on the type for migration only; at runtime it is required whenever the interrupt has one.
+| Diagnostic | Next step |
+|---|---|
+| `grant_invalid` | Check the current prompt and its matching grant. A missing required or already consumed grant also fails. |
+| `grant_expired` | A positive decision has expired. An authenticated denial can still retire the prompt. |
+| `stale_generation` or `approval_changed` | Reload the Thread and review the proposal again. |
+| `incomplete_responses` | Address the complete pending set exactly once. |
+| `submission_conflict` | The same submission UUID was used for different input. Reconcile the original operation. |
 
-A `cancelled` entry carries its grant too. A denial **is** a decision, and a re-answerable denial is a replay surface of its own, so `deny` consumes the grant exactly as `once` and `always` do.
-
-## Every failure
-
-| Status | `code` | When |
-|---|---|---|
-| `400` | `grant_required` | Mode is `"required"`, the interrupt has a grant, and the entry omitted it. |
-| `403` | `grant_invalid` | The grant does not match — wrong grant, grant for another parked call, malformed, or no row under `"optional"` with a grant presented anyway. |
-| `409` | `grant_consumed` | Already answered. Echoes `consumedAt` and `consumedDecision`. |
-| `409` | `grant_expired` | `grantTtlMs` elapsed before anyone answered. |
-| `409` | `grant_unavailable` | Grants are on but nothing can record them, or the interrupt was parked without one and the mode is `"required"`. |
-| `409` | `stale_interrupt` | The thread moved past this parked call before it was answered. |
-
-`403 grant_invalid` is the **same** status, code and message for every one of its causes. That is deliberate: a caller who has already passed the thread gate must not be able to use the difference to learn whether a guessed `interruptId` names a real parked call. The endpoint is not an oracle, and it will not grow a `reason` field to make debugging easier — log server-side instead.
-
-`409 grant_consumed` echoing the decision is also deliberate, and is not a leak: the caller made that decision. It is there so a double-submitting UI renders "already approved" instead of re-prompting. The call is **not** re-executed.
-
-`409 stale_interrupt` is the existing code, reused on purpose. When a turn settles, every outstanding grant for that thread whose parked call is no longer pending is stamped void — so to a client, a voided grant and a vanished interrupt are the same event, because they are.
+If acknowledgement is lost, retry the identical authorized request with
+the same submission UUID. A retained receipt identifies the original
+continuation. See [Agent Protocol](/docs/dev-server/agent-protocol) for
+lookup and retention limits.
 
 ## Fail-closed at the park site
 
@@ -123,48 +110,20 @@ If you invoke a route outside the B4.run runtime and want grants required, injec
 
 ## Where consumption is recorded
 
-A B4-owned `interrupt_grants` table, added by an additive versioned migration. It does not alter `checkpoints`, `writes` or `threads`, so it is reversible by dropping one table and setting `"off"`.
+For standard Agent Protocol commands, the runtime storage transaction checks
+the full response batch before consuming grants and recording the continuation
+Run and receipt. A grant ledger stores the token hash. Pending records and
+checkpoints can contain the plaintext grant while a prompt is parked.
+Protect the entire runtime database, replicas and backups.
 
-| Runtime | Store |
-|---|---|
-| Node, default | SQLite at `<appRoot>/.b4/interrupt-grants.sqlite` |
-| Multi-replica | `createPostgresInterruptGrantStore` from `@b4run/postgres-storage` |
-| Everything else | An in-process store — neither durable nor replica-safe |
+Native AG-UI uses the configured `approvals.grantStore`. The default Node
+store uses `.b4/interrupt-grants.sqlite`. Use a shared store such as
+`createPostgresInterruptGrantStore` when replicas serve native requests.
+`b4 approvals prune` manages voided rows in this store.
 
-Set `approvals.grantStore` to override. A multi-replica deployment **must**: the in-process store cannot see another replica's consumption, which is the one thing the feature exists to record.
-
-Only a SHA-256 hash of the grant is stored, for the same reason a password is not stored — an operator with read access to the database, or a leaked backup, must not thereby be able to answer approval prompts. Consumption is a conditional `UPDATE … WHERE consumed_at IS NULL AND voided_at IS NULL`, so the row count decides the winner: atomic, durable across a restart, and correct across replicas.
-
-A consumed row also records `consumedBy`: the `id` of the principal [`src/auth.ts`](/docs/access-control#authentication) resolved for the request that answered, or `null` for an anonymous answer and for an app with no auth file. It's for audit only. A grant is still not bound to a caller (thread access decides who may resume), and no check reads the field.
-
-The table is deliberately not the checkpointer's `writes` blob. That blob is LangGraph's, it is returned to clients, and it is deleted on LangGraph's schedule rather than B4.run's — the consumption record would disappear at exactly the moment it is needed to answer a replay.
-
-Voided rows do not accumulate. Once the thread has moved past a prompt, the
-runtime voids its grant row — a consumed grant is voided when its resumed turn
-completes — and deletes it after
-[`approvals.grantRetentionMs`](/docs/configuration#approvals) (7 days by
-default), sweeping at most once an hour wherever it voids superseded grants;
-`b4 approvals prune` does the same on demand. An outstanding grant is never
-deleted, even after `grantTtlMs` has passed, and neither is a consumed grant
-whose resume never completed: in both cases the prompt is still parked, and
-under `"optional"` a parked prompt with no row resumes without a grant, so
-deleting it would weaken exactly the prompt it protects. An expired grant
-keeps answering `409 grant_expired` until the thread moves on and the row is
-voided.
-
-## Two limitations worth stating plainly
-
-### At-most-once *delivery* is not exactly-once *effect*
-
-The grant is consumed immediately **before** the resume is delivered to the graph. A crash in between loses the approval and the human is prompted again, rather than risking a double application. That direction is chosen on purpose, and it is the honest statement of what this buys.
-
-It says nothing about what your tool did. A tool that half-applied a ledger write before crashing is still half-applied. **Your own idempotency key does not become redundant**, and deleting it because approvals are now single-use is the most likely way to misread this page.
-
-### The plaintext grant is at rest in the checkpoint
-
-The park site carries the grant in the interrupt envelope, because it lives inside LangGraph's `interrupt()` throw and has no storage handle with which to attach it later at projection time. The envelope is persisted verbatim. So the plaintext grant sits in the checkpointer's `writes` blob for as long as the prompt is parked.
-
-The hash-only grant store therefore protects the **consumption ledger**, not the checkpoint. **Anyone with read access to the checkpoint store can answer a prompt that is still parked.** Treat the checkpointer as the sensitive store it already is; grants do not change its threat model.
+A single accepted approval cannot guarantee a single external effect.
+Use application idempotency keys and reconcile incomplete operations
+before retrying a tool that may already have changed external state.
 
 ## What stays your application's job
 

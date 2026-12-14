@@ -4,14 +4,7 @@ import { decode } from "@ag-ui/proto"
 import { B4_TURN_METADATA_KEY, readPersistedTurnEnd } from "@b4run/sdk"
 import { AIMessage } from "@langchain/core/messages"
 import { tool } from "@langchain/core/tools"
-import {
-  END,
-  interrupt,
-  MemorySaver,
-  MessagesAnnotation,
-  START,
-  StateGraph,
-} from "@langchain/langgraph"
+import { END, MemorySaver, MessagesAnnotation, START, StateGraph } from "@langchain/langgraph"
 import { ToolNode } from "@langchain/langgraph/prebuilt"
 import { afterEach, expect, it } from "vitest"
 import { z } from "zod"
@@ -39,11 +32,7 @@ afterEach(async () => {
 })
 const tick = () => new Promise((resolve) => setImmediate(resolve))
 
-async function fixture(
-  resume = false,
-  opaque?: "success" | "failure" | "observe",
-  failFinalStatus = false,
-) {
+async function fixture(opaque?: "success" | "failure", failFinalStatus = false) {
   const entered = barrier(),
     held = barrier(),
     writeEntered = barrier(),
@@ -70,13 +59,6 @@ async function fixture(
     route = opaque ? "/chat#workflow" : "/chat#agent"
   const raw = tool(
     async (_input, config) => {
-      if (resume)
-        interrupt({
-          interruptId: "owned-permission",
-          type: "permission-request",
-          kind: "tool",
-          detail: { toolName: "work", suggestedPattern: "work" },
-        })
       entered.release()
       try {
         await held.promise
@@ -116,7 +98,6 @@ async function fixture(
         await held.promise
         expect(context.signal.aborted).toBe(false)
         if (opaque === "failure") throw new Error("independent opaque error")
-        if (opaque === "observe") context.stopSignal?.throwIfAborted()
         return { cancelled: true }
       } finally {
         opaqueFinished = true
@@ -167,16 +148,6 @@ async function fixture(
       },
     }
   }
-  if (resume) {
-    await threadsStore.createThread({
-      thread_id: threadId,
-      metadata: { route, parked_route: route },
-    })
-    await graph.invoke(
-      { messages: [{ role: "user", content: "park" }] },
-      { configurable: { thread_id: threadId } },
-    )
-  }
   const handler = await createRuntimeFetchHandler({
     appRoot,
     config: { backends: { filesystem: inMemoryFilesystem() } },
@@ -200,6 +171,7 @@ async function fixture(
   })
   return {
     handler,
+    threadsStore,
     entered,
     held,
     writeEntered,
@@ -229,26 +201,16 @@ async function fixture(
 }
 
 function request(mode: string, route: string, signal?: AbortSignal, owner = true) {
-  const agui = mode.startsWith("agui")
-  const path = agui
-    ? `/agui/${encodeURIComponent(route)}`
-    : `/threads/owned/${mode === "resume" ? "resume" : `runs/${mode}`}`
-  const body = agui
-    ? {
-        threadId: "owned",
-        runId: "run",
-        messages: [{ id: "u", role: "user", content: "work" }],
-        tools: [],
-        context: [],
-        state: {},
-        forwardedProps: {},
-      }
-    : mode === "resume"
-      ? {
-          route,
-          resume: [{ interruptId: "owned-permission", status: "resolved", payload: "once" }],
-        }
-      : { route, input: { messages: [{ role: "user", content: "work" }] } }
+  const path = `/agui/${encodeURIComponent(route)}`
+  const body = {
+    threadId: "owned",
+    runId: crypto.randomUUID(),
+    messages: [{ id: "u", role: "user", content: "work" }],
+    tools: [],
+    context: [],
+    state: {},
+    forwardedProps: {},
+  }
   return new Request(`http://localhost${path}`, {
     method: "POST",
     headers: {
@@ -293,12 +255,13 @@ function events(bytes: Uint8Array, proto = false): Record<string, unknown>[] {
   return out
 }
 
-it.each(["stream", "wait", "resume", "agui-sse", "agui-proto"])(
+it.each(["agui-sse", "agui-proto"])(
   "%s holds native work, checkpoint writes and request resources through one settled terminal",
   async (mode) => {
-    const f = await fixture(mode === "resume")
+    const f = await fixture()
     let settled = false
-    const responsePromise = f.handler.fetch(request(mode, f.route))
+    const controller = new AbortController()
+    const responsePromise = f.handler.fetch(request(mode, f.route, controller.signal))
     const consumption = responsePromise
       .then(async (response) => ({
         status: response.status,
@@ -309,19 +272,14 @@ it.each(["stream", "wait", "resume", "agui-sse", "agui-proto"])(
         return value
       })
     await f.entered.promise
-    const ack = await f.handler.fetch(
-      new Request("http://localhost/threads/owned/cancel", { method: "POST" }),
-    )
-    expect(ack.status).toBe(200)
-    expect(await ack.json()).toEqual({ status: "interrupted", thread_id: "owned" })
+    controller.abort()
     await tick()
     expect(settled).toBe(false)
     expect(f.toolFinished).toBe(false)
     expect(f.ownerDisposed).toBe(0)
     expect(f.slots.has("owned")).toBe(true)
-    const thread = await f.handler.fetch(new Request("http://localhost/threads/owned"))
-    expect(await thread.json()).toMatchObject({ status: "busy" })
-    const conflict = await f.handler.fetch(request("stream", f.route, undefined, false))
+    expect(await f.threadsStore.getThread("owned")).toMatchObject({ status: "busy" })
+    const conflict = await f.handler.fetch(request("agui-sse", f.route, undefined, false))
     expect(conflict.status).toBe(409)
     f.held.release()
     await f.writeEntered.promise
@@ -330,29 +288,16 @@ it.each(["stream", "wait", "resume", "agui-sse", "agui-proto"])(
     expect(settled).toBe(false)
     expect(f.ownerDisposed).toBe(0)
     expect(f.slots.has("owned")).toBe(true)
-    expect((await f.handler.fetch(request("stream", f.route, undefined, false))).status).toBe(409)
+    expect((await f.handler.fetch(request("agui-sse", f.route, undefined, false))).status).toBe(409)
     f.writeHeld.release()
     const response = await consumption
     expect(f.next).toBe(0)
-    if (mode === "wait") {
-      expect(response.status).toBe(409)
-      expect(JSON.parse(new TextDecoder().decode(response.bytes)).error.details.code).toBe(
-        "run_cancelled",
-      )
-    } else {
-      const frames = events(response.bytes, mode === "agui-proto")
-      const terminals = frames.filter((frame) =>
-        mode.startsWith("agui")
-          ? frame.type === "RUN_FINISHED" || frame.type === "RUN_ERROR"
-          : frame.__event === "done",
-      )
-      expect(terminals).toHaveLength(1)
-      expect(terminals[0]).toMatchObject(
-        mode.startsWith("agui")
-          ? { type: "RUN_FINISHED", outcome: { type: "cancelled" } }
-          : { output: { cancelled: true } },
-      )
-    }
+    const frames = events(response.bytes, mode === "agui-proto")
+    const terminals = frames.filter(
+      (frame) => frame.type === "RUN_FINISHED" || frame.type === "RUN_ERROR",
+    )
+    expect(terminals).toHaveLength(1)
+    expect(terminals[0]).toMatchObject({ type: "RUN_FINISHED", outcome: { type: "cancelled" } })
     await expect.poll(() => f.ownerDisposed).toBe(1)
     expect(f.slots.size).toBe(0)
     const head = await f.saver.getTuple({ configurable: { thread_id: "owned", checkpoint_ns: "" } })
@@ -378,7 +323,7 @@ it.each(["request", "response"])(
     await tick()
     expect(f.ownerDisposed).toBe(0)
     expect(f.slots.has("owned")).toBe(true)
-    expect((await f.handler.fetch(request("stream", f.route, undefined, false))).status).toBe(409)
+    expect((await f.handler.fetch(request("agui-sse", f.route, undefined, false))).status).toBe(409)
     f.held.release()
     await f.writeEntered.promise
     expect(f.ownerDisposed).toBe(0)
@@ -391,38 +336,7 @@ it.each(["request", "response"])(
   30_000,
 )
 
-it.each(["success", "failure", "observe"] as const)(
-  "HTTP wait preserves an opaque %s after a Stop request",
-  async (mode) => {
-    const f = await fixture(false, mode)
-    let settled = false
-    const response = f.handler.fetch(request("wait", f.route)).then((value) => {
-      settled = true
-      return value
-    })
-    await f.entered.promise
-    expect(
-      (
-        await f.handler.fetch(
-          new Request("http://localhost/threads/owned/cancel", { method: "POST" }),
-        )
-      ).status,
-    ).toBe(200)
-    await tick()
-    expect(settled).toBe(false)
-    expect((await f.handler.fetch(request("stream", f.route, undefined, false))).status).toBe(409)
-    f.held.release()
-    const result = await response
-    expect(result.status).toBe(mode === "success" ? 200 : mode === "failure" ? 500 : 409)
-    const body = await result.json()
-    if (mode === "success") expect(body).toEqual({ cancelled: true })
-    if (mode === "failure") expect(JSON.stringify(body)).toContain("independent opaque error")
-    if (mode === "observe")
-      expect(body).toMatchObject({ error: { details: { code: "run_cancelled" } } })
-    await expect.poll(() => f.ownerDisposed).toBe(1)
-  },
-)
-
+// HTTP wait outcomes are exercised with coordinated storage in run-cancellation.test.ts.
 it("an AG-UI preflight disconnect dispatches no native model or tool work", async () => {
   const f = await fixture(),
     controller = new AbortController()
@@ -439,33 +353,27 @@ it("an AG-UI preflight disconnect dispatches no native model or tool work", asyn
 it.each(["agui-sse", "agui-proto"])(
   "%s keeps a natural opaque result distinct from an observed Stop",
   async (mode) => {
-    const f = await fixture(false, "success")
-    const response = f.handler.fetch(request(mode, f.route))
+    const f = await fixture("success")
+    const controller = new AbortController()
+    const response = f.handler.fetch(request(mode, f.route, controller.signal))
     await f.entered.promise
-    expect(
-      (
-        await f.handler.fetch(
-          new Request("http://localhost/threads/owned/cancel", { method: "POST" }),
-        )
-      ).status,
-    ).toBe(200)
+    controller.abort()
     f.held.release()
     const result = await response
     const frames = events(new Uint8Array(await result.arrayBuffer()), mode === "agui-proto")
     expect(frames.at(-1)).toMatchObject({ type: "RUN_FINISHED", outcome: { type: "success" } })
-    const thread = await f.handler.fetch(new Request("http://localhost/threads/owned"))
-    expect(await thread.json()).toMatchObject({ status: "idle" })
+    expect(await f.threadsStore.getThread("owned")).toMatchObject({ status: "idle" })
   },
 )
 
-it.each(["stream", "wait", "resume", "agui-sse", "agui-proto"])(
+it.each(["agui-sse", "agui-proto"])(
   "%s reports a rejected final status write instead of a clean Stop",
   async (mode) => {
-    const f = await fixture(mode === "resume", undefined, true)
-    let settled = false,
-      attachedSettled = false
+    const f = await fixture(undefined, true)
+    let settled = false
+    const controller = new AbortController()
     const consumption = f.handler
-      .fetch(request(mode, f.route))
+      .fetch(request(mode, f.route, controller.signal))
       .then(async (response) => ({
         status: response.status,
         bytes: new Uint8Array(await response.arrayBuffer()),
@@ -475,60 +383,27 @@ it.each(["stream", "wait", "resume", "agui-sse", "agui-proto"])(
         return value
       })
     await f.entered.promise
-    const attachment =
-      mode === "wait"
-        ? undefined
-        : await f.handler.fetch(new Request("http://localhost/threads/owned/runs/stream"))
-    if (attachment) expect(attachment.status).toBe(200)
-    const attached = attachment?.arrayBuffer().then((bytes) => {
-      attachedSettled = true
-      return events(new Uint8Array(bytes))
-    })
-    expect(
-      (
-        await f.handler.fetch(
-          new Request("http://localhost/threads/owned/cancel", { method: "POST" }),
-        )
-      ).status,
-    ).toBe(200)
+    controller.abort()
     f.held.release()
     await f.writeEntered.promise
     f.writeHeld.release()
     await f.statusEntered.promise
     await tick()
     expect(settled).toBe(false)
-    expect(attachedSettled).toBe(false)
     expect(f.ownerDisposed).toBe(0)
     expect(f.ownerReleased).toBe(0)
-    expect((await f.handler.fetch(request("stream", f.route, undefined, false))).status).toBe(409)
+    expect((await f.handler.fetch(request("agui-sse", f.route, undefined, false))).status).toBe(409)
     f.statusHeld.release()
     const response = await consumption
-    if (mode === "wait") {
-      expect(response.status).toBe(500)
-      expect(JSON.parse(new TextDecoder().decode(response.bytes))).toMatchObject({
-        error: { message: "independent status persistence failed", kind: "execution_error" },
-      })
-    } else {
-      const frames = events(response.bytes, mode === "agui-proto")
-      const terminal = frames.filter((frame) =>
-        mode.startsWith("agui")
-          ? frame.type === "RUN_ERROR" || frame.type === "RUN_FINISHED"
-          : frame.__event === "done",
-      )
-      expect(terminal).toHaveLength(1)
-      expect(terminal[0]).toMatchObject(
-        mode.startsWith("agui")
-          ? { type: "RUN_ERROR", message: "independent status persistence failed" }
-          : { output: { error: "independent status persistence failed" } },
-      )
-    }
-    if (attached) {
-      const terminal = (await attached).filter((frame) => frame.__event === "done")
-      expect(terminal).toHaveLength(1)
-      expect(terminal[0]).toMatchObject({
-        output: { error: "independent status persistence failed" },
-      })
-    }
+    const frames = events(response.bytes, mode === "agui-proto")
+    const terminal = frames.filter(
+      (frame) => frame.type === "RUN_ERROR" || frame.type === "RUN_FINISHED",
+    )
+    expect(terminal).toHaveLength(1)
+    expect(terminal[0]).toMatchObject({
+      type: "RUN_ERROR",
+      message: "independent status persistence failed",
+    })
     await expect.poll(() => f.ownerDisposed).toBe(1)
     expect(f.ownerReleased).toBe(1)
     expect(f.next).toBe(0)
@@ -542,24 +417,24 @@ it.each(["stream", "wait", "resume", "agui-sse", "agui-proto"])(
   30_000,
 )
 
-it.each(["stream", "wait", "agui-sse", "agui-proto"])(
+it.each(["agui-sse", "agui-proto"])(
   "%s preserves a primary source error when its final status write also fails",
   async (mode) => {
-    const f = await fixture(false, "failure", true)
-    const consumption = f.handler.fetch(request(mode, f.route)).then(async (response) => ({
-      status: response.status,
-      bytes: new Uint8Array(await response.arrayBuffer()),
-    }))
+    const f = await fixture("failure", true)
+    const controller = new AbortController()
+    const consumption = f.handler
+      .fetch(request(mode, f.route, controller.signal))
+      .then(async (response) => ({
+        status: response.status,
+        bytes: new Uint8Array(await response.arrayBuffer()),
+      }))
     await f.entered.promise
-    await f.handler.fetch(new Request("http://localhost/threads/owned/cancel", { method: "POST" }))
+    controller.abort()
     f.held.release()
     await f.statusEntered.promise
     f.statusHeld.release()
     const response = await consumption
-    const body =
-      mode === "wait"
-        ? new TextDecoder().decode(response.bytes)
-        : JSON.stringify(events(response.bytes, mode === "agui-proto"))
+    const body = JSON.stringify(events(response.bytes, mode === "agui-proto"))
     expect(body).toContain("independent opaque error")
     expect(body).not.toContain("independent status persistence failed")
     await expect.poll(() => f.ownerDisposed).toBe(1)

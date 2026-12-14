@@ -1,4 +1,4 @@
-// A thread restored through `GET /threads/:id/turns` equals the view a live
+// A thread restored through `native checkpoint projection` equals the view a live
 // AG-UI client builds from the same run with `reduceTurns`. Both sides go
 // through the real runtime: the live side POSTs `RunAgentInput` to the AG-UI
 // endpoint and folds the SSE events; the restored side reads the checkpoints.
@@ -32,11 +32,14 @@ import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
 import type { BaseEvent } from "@ag-ui/core"
-import { reduceTurns, type TurnsView } from "@b4run/ag-ui/view"
+import { eventsFromState, reduceTurns, type TurnsView, turnsFromState } from "@b4run/ag-ui/view"
+import { MemorySaver } from "@langchain/langgraph"
 import { afterEach, describe, expect, it, test } from "vitest"
 import { createAimock } from "../../testing/dist/aimock-runner.js"
 import { script } from "../../testing/dist/fixture-builder.js"
 import { createRuntimeFetchHandler } from "../src/lib/dev/runtime-fetch-handler.js"
+import { loadThreadStateForTurns } from "../src/lib/dev/thread-turns.ts"
+import { memoryThreadsStore } from "./helpers/fetch-entry-fixture.ts"
 
 const cleanup: Array<() => Promise<void> | void> = []
 
@@ -141,13 +144,32 @@ async function withAimock(fixtures: ReturnType<ReturnType<typeof script>["build"
 }
 
 async function createHandler(appRoot: string) {
+  const checkpointer = new MemorySaver()
+  const { store: threadsStore } = memoryThreadsStore()
   const handler = await createRuntimeFetchHandler({
     appRoot,
+    checkpointer,
+    threadsStore,
     apSseHeartbeatIntervalMs: 60_000,
     drainDeadlineMs: 250,
   })
   cleanup.push(() => handler.close())
-  return handler
+  return {
+    ...handler,
+    read: async (threadId: string) => {
+      const row = await threadsStore.getThread(threadId)
+      if (!row) throw new Error("Missing native Thread")
+      const { state, truncated } = await loadThreadStateForTurns(checkpointer, threadId, row.status)
+      return {
+        threadId,
+        status: row.status,
+        truncated,
+        state,
+        ...eventsFromState(state),
+        ...turnsFromState(state),
+      }
+    },
+  }
 }
 
 type Handler = Awaited<ReturnType<typeof createHandler>>
@@ -220,9 +242,7 @@ interface TurnsBody {
 }
 
 async function readTurns(handler: Handler, threadId: string): Promise<TurnsBody> {
-  const response = await handler.fetch(new Request(`http://localhost/threads/${threadId}/turns`))
-  expect(response.status).toBe(200)
-  return (await response.json()) as TurnsBody
+  return JSON.parse(JSON.stringify(await handler.read(threadId))) as TurnsBody
 }
 
 // ---------------------------------------------------------------------------
@@ -261,7 +281,7 @@ function toolStep(view: TurnsView) {
 
 // ---------------------------------------------------------------------------
 
-describe("a thread restored through GET /threads/:id/turns equals its live AG-UI view", () => {
+describe("a thread restored through native checkpoint projection equals its live AG-UI view", () => {
   it("drained /search#agent run: restored deep-equals live after normalisation", async () => {
     await withAimock(
       script()
@@ -438,19 +458,13 @@ for (const outcome of ["completed", "failed", "denied", "displayless"] as const)
       metadata?: Record<string, unknown>
     }
     const step = result?.metadata?.["b4.step"] as Record<string, unknown>
-    const replayResponse = await handler.fetch(
-      new Request(`http://localhost/threads/${threadId}/events`),
-    )
-    const replay = (await replayResponse.json()) as {
+    const replay = JSON.parse(JSON.stringify(await handler.read(threadId))) as {
       events: (BaseEvent & { error?: string; metadata?: Record<string, unknown> })[]
       warnings: string[]
     }
     const replayResult = replay.events.find((event) => event.type === "TOOL_CALL_RESULT")
     const restored = await readTurns(handler, threadId)
-    const stateResponse = await handler.fetch(
-      new Request(`http://localhost/threads/${threadId}/state`),
-    )
-    const state = (await stateResponse.json()) as {
+    const state = (await handler.read(threadId)).state.root.at(-1) as {
       values: {
         messages: {
           kwargs: {

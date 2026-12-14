@@ -166,26 +166,36 @@ class ParkedInterruptSaver extends MemorySaver {
 }
 
 describe("ThreadAccessRequest.resuming", () => {
-  it("is true on POST /threads/:id/resume", async () => {
+  it("is true when input.respond tries to continue a Run", async () => {
     const { policy, seen } = recordingAllowPolicy()
     const { handler } = await setup({ threadAccess: policy })
-
-    await drain(
-      await handler.fetch(
-        post("/threads/t-resume/resume", {
-          resume: [
-            {
-              interruptId: PARKED_INTERRUPT_ID,
-              payload: "once",
-              status: "resolved",
-            },
-          ],
-          route: HELLO_ROUTE,
-        }),
-      ),
+    const threadId = crypto.randomUUID()
+    const wait = await handler.fetch(
+      post("/runs/wait", {
+        input: {},
+        agent_id: HELLO_ROUTE,
+        thread_id: threadId,
+        if_not_exists: "create",
+      }),
     )
-
-    expect(seen).toEqual([{ action: "update", operation: "run.resume", resuming: true }])
+    expect(wait.status).toBe(200)
+    await drain(wait)
+    seen.length = 0
+    // This Run has no parked permission. Even that failure must first be
+    // authorized as an attempted continuation.
+    const response = await handler.fetch(
+      post(`/threads/${threadId}/commands`, {
+        id: 1,
+        method: "input.respond",
+        params: {
+          responses: [
+            { namespace: [], interruptId: PARKED_INTERRUPT_ID, response: { decision: "once" } },
+          ],
+        },
+      }),
+    )
+    expect(await response.json()).toMatchObject({ id: 1, type: "error" })
+    expect(seen).toContainEqual({ action: "update", operation: "input.respond", resuming: true })
   })
 
   it("is true on an AG-UI request that carries a resume", async () => {
@@ -257,30 +267,32 @@ describe("ThreadAccessRequest.resuming", () => {
     }
   })
 
-  it("is false on POST /threads/:id/runs/stream", async () => {
+  it("is false on POST /runs/stream", async () => {
     const { policy, seen } = recordingAllowPolicy()
     const { handler } = await setup({ threadAccess: policy })
 
     await drain(
       await handler.fetch(
-        post("/threads/t-stream/runs/stream", {
+        post("/runs/stream", {
           input: {},
-          route: HELLO_ROUTE,
+          thread_id: crypto.randomUUID(),
+          if_not_exists: "create",
+          agent_id: HELLO_ROUTE,
         }),
       ),
     )
 
-    expect(seen.length).toBeGreaterThan(0)
-    for (const entry of seen) {
-      expect(entry).toMatchObject({ operation: "run.stream", resuming: false })
-    }
+    expect(new Set(seen.map(({ operation }) => operation))).toEqual(
+      new Set(["run.create", "run.stream"]),
+    )
+    for (const entry of seen) expect(entry.resuming).toBe(false)
   })
 
   it("is false on a thread read", async () => {
     const { policy, seen } = recordingAllowPolicy()
     const { handler } = await setup({ threadAccess: policy })
 
-    await handler.fetch(get("/threads/t-read"))
+    await handler.fetch(get(`/threads/${crypto.randomUUID()}`))
 
     expect(seen).toEqual([{ action: "read", operation: "thread.get", resuming: false }])
   })

@@ -2,6 +2,8 @@ import { mkdirSync } from "node:fs"
 import { join } from "node:path"
 import { fileURLToPath } from "node:url"
 import { type ServeRuntimeHandle, serveRuntime } from "@b4run/cli"
+import { sqliteRuntimeStorage } from "@b4run/sqlite-storage"
+import { controllerThreadId } from "../src/lib/client.ts"
 import type { ControllerRuntimeOverrides } from "../src/lib/runtime.ts"
 import { createFakeVerifier } from "./fake-verifier.ts"
 import { createFakeWorker, type FakeWorker, type FakeWorkerOptions } from "./fake-worker.ts"
@@ -53,9 +55,9 @@ export interface ServedController {
   readonly stateDir: string
   /** A commit the served controller's repository holds: the pin an issue work order may name. */
   readonly pin: string
-  /** POST /threads/<threadId>/runs/wait with a route and input; returns status and parsed body. */
+  /** POST /runs/wait with an Agent and input; returns status and parsed body. */
   run(threadId: string, route: string, input: unknown): Promise<{ status: number; body: unknown }>
-  /** POST /threads/<threadId>/cancel; returns the status. */
+  /** POST /runs/<runId>/cancel; returns the status. */
   cancel(threadId: string): Promise<number>
   close(): Promise<void>
 }
@@ -91,6 +93,7 @@ export async function serveController(
   env: Readonly<Record<string, string>> = {},
 ): Promise<ServedController> {
   const stateDir = join(dir, "state")
+  mkdirSync(stateDir, { recursive: true })
   mkdirSync(join(dir, "builder"), { recursive: true })
   // A real directory, because the runtime checks that at boot; never opened, because the
   // drafter reader below is the fake.
@@ -144,17 +147,30 @@ export async function serveController(
     ...(realCaptures ? {} : captureStandIns()),
     ...runtimeOverrides,
   })
-  const handle: ServeRuntimeHandle = await serveRuntime({ appRoot, host: "127.0.0.1", port: 0 })
+  const handle: ServeRuntimeHandle = await serveRuntime({
+    appRoot,
+    runtimeStorage: sqliteRuntimeStorage(stateDir),
+    host: "127.0.0.1",
+    port: 0,
+  })
   const run = async (threadId: string, route: string, input: unknown) => {
-    const response = await fetch(
-      `${handle.url}/threads/${encodeURIComponent(threadId)}/runs/wait`,
-      {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ route, input }),
-      },
-    )
-    return { status: response.status, body: await response.json() }
+    const response = await fetch(`${handle.url}/runs/wait`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        thread_id: controllerThreadId(threadId),
+        agent_id: route,
+        if_not_exists: "create",
+        input,
+      }),
+    })
+    const result = (await response.json()) as { run?: { status: string }; values?: unknown }
+    if (response.status >= 500)
+      throw new Error(`Controller HTTP ${response.status}: ${JSON.stringify(result)}`)
+    return {
+      status: response.status,
+      body: result.run?.status === "success" ? result.values : result,
+    }
   }
   return {
     url: handle.url,
@@ -164,12 +180,14 @@ export async function serveController(
     stateDir,
     pin,
     run,
-    cancel: async (threadId) =>
-      (
-        await fetch(`${handle.url}/threads/${encodeURIComponent(threadId)}/cancel`, {
-          method: "POST",
-        })
-      ).status,
+    cancel: async (threadId) => {
+      const thread = (await (
+        await fetch(`${handle.url}/threads/${controllerThreadId(threadId)}`)
+      ).json()) as { metadata: { b4: { run: { runId: string } } } }
+      return (
+        await fetch(`${handle.url}/runs/${thread.metadata.b4.run.runId}/cancel`, { method: "POST" })
+      ).status
+    },
     close: async () => {
       await handle.close()
       // Disposes the runtime AND clears the overrides: leaving them set would hand the next

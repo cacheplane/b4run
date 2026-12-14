@@ -21,9 +21,7 @@ export interface ExecuteRouteServerOptions {
 export async function executeRouteServer(
   options: ExecuteRouteServerOptions,
 ): Promise<RuntimeExecutionResult> {
-  // Legacy transport client pending the coordinated binding replacement. A
-  // timeout here cannot prove execution-owner loss or authorize graph replay;
-  // durable ownership/reconciliation belongs to the shared ExecutionHost.
+  // An HTTP timeout does not prove execution-owner loss or authorize a retry.
   const startedAt = Date.now()
   const timeoutMs = options.timeoutMs ?? DEFAULT_SERVER_REQUEST_TIMEOUT_MS
   const controller = new AbortController()
@@ -35,11 +33,11 @@ export async function executeRouteServer(
 
   try {
     const assistantId = createRouteAssistantId(options.routeId, options.mode)
-    const threadId = `t-cli-${globalThis.crypto.randomUUID().slice(0, 8)}`
-    const response = await fetch(createRunsWaitUrl(options.baseUrl, threadId), {
+    const response = await fetch(createRunsWaitUrl(options.baseUrl), {
       body: JSON.stringify({
         input: options.input,
-        route: assistantId,
+        agent_id: assistantId,
+        metadata: { b4: { v: 1, submissionId: globalThis.crypto.randomUUID() } },
       }),
       headers: {
         "content-type": "application/json",
@@ -83,9 +81,9 @@ export async function executeRouteServer(
   }
 }
 
-function createRunsWaitUrl(baseUrl: string, threadId: string): URL {
+function createRunsWaitUrl(baseUrl: string): URL {
   const url = new URL(baseUrl)
   const base = url.pathname.endsWith("/") ? url.pathname.slice(0, -1) : url.pathname
-  url.pathname = `${base}/threads/${encodeURIComponent(threadId)}/runs/wait`
+  url.pathname = `${base}/runs/wait`
   return url
 }

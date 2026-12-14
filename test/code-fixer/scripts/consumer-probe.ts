@@ -115,31 +115,49 @@ export async function exerciseConsumer(appRoot: string, run: Run) {
         thread_id: string
       }
       try {
-        await (
-          await json(`/threads/${thread}/runs/stream`, {
-            route: "/fix#agent",
+        const first = (await (
+          await json("/runs/wait", {
+            thread_id: thread,
+            agent_id: "/fix#agent",
             input: { messages: [{ role: "user", content: taskInput }] },
           })
-        ).text()
-        const pending = (await (await json(`/threads/${thread}/pending_interrupts`)).json()) as {
-          interrupts: { interruptId: string }[]
+        ).json()) as { run: { status: string } }
+        assert.equal(first.run.status, "interrupted")
+        const {
+          metadata: {
+            b4: { pending },
+          },
+        } = (await (await json(`/threads/${thread}`)).json()) as {
+          metadata: {
+            b4: {
+              pending: {
+                namespace: string[]
+                data: { interruptId: string; b4: { grant?: string } }
+              }[]
+            }
+          }
         }
-        assert.equal(pending.interrupts.length, 1)
+        assert.equal(pending.length, 1)
         assert.ok(expectedCandidate)
         const outbox = join(appRoot, ".b4/code-fixer/review-outbox")
         assert.deepEqual(await readdir(outbox).catch(() => []), [])
-        await (
-          await json(`/threads/${thread}/resume`, {
-            route: "/fix#agent",
-            resume: [
-              {
-                interruptId: pending.interrupts[0]!.interruptId,
-                status: "resolved",
-                payload: "once",
-              },
-            ],
+        const { namespace, data } = pending[0]!
+        const accepted = (await (
+          await json(`/threads/${thread}/commands`, {
+            id: 1,
+            method: "input.respond",
+            params: {
+              namespace,
+              interruptId: data.interruptId,
+              response: { decision: "once", grant: data.b4.grant },
+            },
           })
-        ).text()
+        ).json()) as { type: string; result: { runId: string } }
+        assert.equal(accepted.type, "success")
+        const resumed = (await (await json(`/runs/${accepted.result.runId}/wait`)).json()) as {
+          run: { status: string }
+        }
+        assert.equal(resumed.run.status, "success")
         const receipts = await readdir(outbox)
         assert.equal(receipts.length, 1)
         assert.deepEqual(

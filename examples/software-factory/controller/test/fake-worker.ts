@@ -58,6 +58,9 @@ export interface LoggedRequest {
 
 interface Thread {
   readonly id: string
+  agentId: string
+  runId: string | null
+  pause: string
   status: "idle" | "busy" | "interrupted"
   runActive: boolean
   resumeActive: boolean
@@ -103,7 +106,7 @@ const CANDIDATE = {
 }
 
 function errorBody(message: string, code?: string) {
-  return JSON.stringify({ error: { message, ...(code ? { details: { code } } : {}) } })
+  return JSON.stringify({ message, ...(code ? { code } : {}) })
 }
 
 function json(res: ServerResponse, status: number, body: string) {
@@ -128,11 +131,44 @@ async function readBody(req: IncomingMessage): Promise<unknown> {
 }
 
 class Sse {
-  constructor(private readonly res: ServerResponse) {
+  constructor(
+    private readonly res: ServerResponse,
+    private readonly thread: Thread,
+  ) {
     res.writeHead(200, { "content-type": "text/event-stream", "cache-control": "no-cache" })
     res.on("error", () => {})
+    this.frame("metadata", {
+      run: {
+        run_id: thread.runId,
+        status: "pending",
+        metadata: { b4: { continuation: "closed" } },
+      },
+    })
+    res.flushHeaders()
   }
   frame(event: string, data: unknown) {
+    if (event === "interrupt" || event === "chunk") return
+    if (event === "done") {
+      const output = (data as { output: { error?: string; cancelled?: boolean } }).output
+      const status =
+        this.thread.pending || output?.cancelled
+          ? "interrupted"
+          : output?.error
+            ? "error"
+            : "success"
+      event = "end"
+      data = {
+        run: {
+          run_id: this.thread.runId,
+          status,
+          metadata: { b4: { continuation: this.thread.pending ? "waiting" : "closed" } },
+        },
+        values: output,
+      }
+    } else if (event !== "metadata") {
+      data = { namespace: [], name: event, payload: data }
+      event = "custom"
+    }
     this.res.write(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`)
   }
   comment(text: string) {
@@ -158,7 +194,8 @@ export async function createFakeWorker(options: FakeWorkerOptions): Promise<Fake
   const requests: LoggedRequest[] = []
   const behaviour = { run: options.run ?? "happy", resume: options.resume ?? "receipt" }
   const delay = options.frameDelayMs ?? 5
-  let counter = 0
+  let counter = 0,
+    threadSequence = 0
   const runStarted = new Map<string, () => void>()
   /** Consumed by the first POST /threads; every later thread gets an invented id. */
   let assignedThreadId = options.threadId
@@ -386,10 +423,14 @@ export async function createFakeWorker(options: FakeWorkerOptions): Promise<Fake
           422,
           errorBody("Workspace source is not held", "workspace_source_not_held"),
         )
-      const id = assignedThreadId ?? `fake-thread-${++counter}`
+      const id =
+        assignedThreadId ?? `5cd0b329-c378-40b0-9986-${String(++threadSequence).padStart(12, "0")}`
       assignedThreadId = undefined
       threads.set(id, {
         id,
+        agentId: "",
+        runId: null,
+        pause: crypto.randomUUID(),
         status: "idle",
         runActive: false,
         resumeActive: false,
@@ -409,47 +450,100 @@ export async function createFakeWorker(options: FakeWorkerOptions): Promise<Fake
       )
     }
 
-    // As the runtime answers: 204 whether or not the thread was there, 409 while a turn runs.
+    // Thread deletion requires an existing, idle Thread.
     if (req.method === "DELETE" && parts[0] === "threads" && parts[1] && parts.length === 2) {
       const doomed = threads.get(parts[1])
-      if (doomed?.runActive || doomed?.resumeActive)
-        return json(res, 409, errorBody("Run in flight", "run_in_flight"))
+      if (!doomed) return json(res, 404, errorBody("Not found", "not_found"))
+      if (doomed.runActive || doomed.resumeActive)
+        return json(res, 409, errorBody("Thread is busy", "thread_busy"))
       threads.delete(parts[1])
       res.writeHead(204)
       return res.end()
     }
 
-    const thread = parts[0] === "threads" && parts[1] ? threads.get(parts[1]) : undefined
-    if (!thread) return json(res, 404, errorBody("Thread not found", "thread_not_found"))
+    const request = body as {
+      thread_id?: string
+      agent_id?: string
+      metadata?: { b4?: { expected?: { runId: string; pausedGeneration: string } } }
+      input?: { decision?: string }
+    }
+    const opening = req.method === "POST" && url.pathname === "/runs/stream"
+    const thread = opening
+      ? threads.get(request?.thread_id ?? "")
+      : parts[0] === "threads"
+        ? threads.get(parts[1] ?? "")
+        : parts[0] === "runs"
+          ? [...threads.values()].find((t) => t.runId === parts[1])
+          : undefined
+    if (!thread) return json(res, 404, errorBody("Not found", "not_found"))
     const tail = parts.slice(2).join("/")
-
-    if (req.method === "GET" && tail === "")
-      return json(res, 200, JSON.stringify({ thread_id: thread.id, status: thread.status }))
-
-    if (req.method === "GET" && tail === "pending_interrupts")
-      return json(res, 200, JSON.stringify({ interrupts: thread.pending ? [thread.pending] : [] }))
-
-    if (req.method === "POST" && tail === "runs/stream") {
+    if (req.method === "GET" && tail === "" && parts[0] === "threads") {
+      const run = thread.runId
+        ? {
+            runId: thread.runId,
+            agentId: thread.agentId,
+            status:
+              thread.runActive || thread.resumeActive
+                ? "pending"
+                : thread.pending
+                  ? "interrupted"
+                  : "success",
+          }
+        : null
+      const pending = thread.pending
+        ? [
+            {
+              runId: thread.runId,
+              namespace: [],
+              data: {
+                interruptId: thread.pending.interruptId,
+                b4: { pausedGeneration: thread.pause },
+                payload: { type: "b4.permission", request: thread.pending },
+              },
+            },
+          ]
+        : []
+      return json(
+        res,
+        200,
+        JSON.stringify({
+          thread_id: thread.id,
+          status: thread.status,
+          metadata: { b4: { run, pending } },
+        }),
+      )
+    }
+    if (opening && request?.metadata?.b4?.expected) {
+      const expected = request.metadata.b4.expected
+      if (
+        !thread.pending ||
+        expected.runId !== thread.runId ||
+        expected.pausedGeneration !== thread.pause ||
+        request.agent_id !== thread.agentId ||
+        !request.input?.decision
+      )
+        return json(res, 409, errorBody("Changed input", "stale_generation"))
+      thread.runId = crypto.randomUUID()
+      await streamResume(thread, new Sse(res, thread), request.input.decision)
+      return
+    }
+    if (opening) {
+      if (!request.agent_id) return json(res, 422, errorBody("No agent", "invalid_argument"))
       if (thread.runActive || thread.resumeActive || thread.pending)
-        return json(res, 409, errorBody("Run in flight", "run_in_flight"))
+        return json(res, 409, errorBody("Thread is busy", "thread_busy"))
+      thread.runId = crypto.randomUUID()
+      thread.agentId = request.agent_id
       thread.runActive = true
       thread.status = "busy"
       runStarted.get(thread.id)?.()
-      await streamRun(thread, new Sse(res))
+      await streamRun(thread, new Sse(res, thread))
       return
     }
 
-    if (req.method === "GET" && tail === "runs/stream") {
-      const sse = new Sse(res)
-      sse.frame("state", {
-        status: thread.status,
-        live: thread.runActive,
-        interrupts: thread.pending ? [thread.pending] : [],
-      })
-      // No run behind the thread: the runtime's own answer is the state frame and a `done`
-      // with no output, and the stream ends.
+    if (req.method === "GET" && parts[0] === "runs" && tail === "stream") {
+      const sse = new Sse(res, thread)
       if (!thread.runActive) {
-        sse.frame("done", { output: null })
+        sse.frame("done", { output: {} })
         return sse.end()
       }
       // `reattach_ends_busy` ends the reattached stream although the run is still live.
@@ -463,44 +557,19 @@ export async function createFakeWorker(options: FakeWorkerOptions): Promise<Fake
       return sse.end()
     }
 
-    if (req.method === "POST" && tail === "resume") {
-      const request = body as {
-        resume?: { interruptId: string; status: string; payload?: string }[]
-        route?: string
+    if (req.method === "POST" && parts[0] === "runs" && tail === "cancel") {
+      if (!thread.runActive) {
+        res.writeHead(204)
+        return res.end()
       }
-      if (!Array.isArray(request?.resume) || typeof request.route !== "string")
-        return json(res, 400, errorBody("Malformed resume body"))
-      if (thread.resumeActive)
-        return json(res, 409, errorBody("Resume in progress", "resume_in_progress"))
-      if (thread.runActive) return json(res, 409, errorBody("Run in flight", "run_in_flight"))
-      const pendingIds = thread.pending ? [thread.pending.interruptId as string] : []
-      const givenIds = request.resume.map((r) => r.interruptId)
-      if (
-        !thread.pending ||
-        pendingIds.length !== givenIds.length ||
-        pendingIds.some((id) => !givenIds.includes(id))
-      )
-        return json(
-          res,
-          409,
-          errorBody("Resume set does not match pending interrupts", "interrupt_mismatch"),
-        )
-      const entry = request.resume[0]
-      const payload = entry?.status === "cancelled" ? "deny" : (entry?.payload ?? "deny")
-      await streamResume(thread, new Sse(res), payload)
-      return
-    }
-
-    if (req.method === "POST" && tail === "cancel") {
-      if (!thread.runActive)
-        return json(res, 409, errorBody("No run in flight", "no_run_in_flight"))
       const done = { output: { cancelled: true } }
       thread.endLive?.(done)
       thread.runActive = false
       thread.endLive = null
-      thread.status = "interrupted"
+      thread.status = "idle"
       notify(thread, done)
-      return json(res, 200, JSON.stringify({ thread_id: thread.id, status: "interrupted" }))
+      res.writeHead(204)
+      return res.end()
     }
 
     return json(res, 404, errorBody("Not found"))

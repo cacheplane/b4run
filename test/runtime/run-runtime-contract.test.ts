@@ -221,15 +221,9 @@ describe("runtime contract harness", () => {
       "dev-server-unknown-assistant-response.json",
     )
 
-    expect((malformedRequest.error as { kind?: string } | undefined)?.kind).not.toBe(
-      "execution_error",
-    )
-    expect((metadataMismatch.error as { kind?: string } | undefined)?.kind).not.toBe(
-      "execution_error",
-    )
-    expect((unknownAssistant.error as { kind?: string } | undefined)?.kind).not.toBe(
-      "execution_error",
-    )
+    expect(malformedRequest).toMatchObject({ statusCode: 400, code: "malformed_json" })
+    expect(metadataMismatch).toMatchObject({ statusCode: 422, code: "invalid_argument" })
+    expect(unknownAssistant).toMatchObject({ statusCode: 404, code: "not_found" })
   })
 
   test("records restart-induced cancellation from real b4 dev as a non-execution failure", {
@@ -343,19 +337,16 @@ async function runRequestContractScenario(
         const malformedResponse = await postRunsWait(url, {
           body: "{not-json",
         })
-        const metadataMismatchResponse = await invokeRunsWait(url, {
-          assistantId: createRouteAssistantId(routeId, mode),
-          input: context.overlay.input,
-          mode: mode === "graph" ? "workflow" : "graph",
-          routeId,
-          routePath: context.overlay.routeFile,
+        const metadataMismatchResponse = await postRunsWait(url, {
+          body: JSON.stringify({
+            agent_id: createRouteAssistantId(routeId, mode),
+            input: context.overlay.input,
+            metadata: { b4: { v: 2 } },
+          }),
         })
         const unknownAssistantResponse = await invokeRunsWait(url, {
-          assistantId: createRouteAssistantId(routeId, mode === "graph" ? "workflow" : "graph"),
+          agentId: createRouteAssistantId(routeId, mode === "graph" ? "workflow" : "graph"),
           input: context.overlay.input,
-          mode,
-          routeId,
-          routePath: context.overlay.routeFile,
         })
 
         await writeResponseArtifact(
@@ -402,13 +393,10 @@ async function runRestartCancellationScenario(
       try {
         const url = await devServer.waitForReady()
         const routeId = expectedRouteId(context.overlay.routeFile)
-        const assistantId = createRouteAssistantId(routeId, "graph")
+        const agentId = createRouteAssistantId(routeId, "graph")
         const rawResponsePromise = invokeRunsWait(url, {
-          assistantId,
+          agentId,
           input: {},
-          mode: "graph",
-          routeId,
-          routePath: context.overlay.routeFile,
         })
 
         await waitForPath(firstMarkerPath, 8_000)
@@ -582,7 +570,19 @@ async function expectRuntimeParityArtifacts(
   expect(toComparableExecution(serverExecution)).toEqual({
     ...toComparableExecution(directExecution),
     executionSource: "server",
+    ...(directExecution.status === "failed" ? { error: expectedServerFailure() } : {}),
   })
+}
+
+// The server exposes Run identity and settlement. Exceptions from the app
+// remain local, where the direct and in-process checks require their exact text.
+function expectedServerFailure() {
+  const id = expect.stringMatching(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/)
+  return {
+    kind: "execution_error",
+    message: "Run settled with status error",
+    details: { run_id: id, thread_id: id, status: "error" },
+  }
 }
 
 function assertExecutionMatchesOverlay(
@@ -672,7 +672,9 @@ function assertCliExecutionMatchesOverlay(
     status: "failed",
   })
 
-  if (overlay.expected.error.message) {
+  if (executionSource === "server") {
+    expect(execution.error).toEqual(expectedServerFailure())
+  } else if (overlay.expected.error.message) {
     expect(execution.error.message).toBe(overlay.expected.error.message)
   }
 }

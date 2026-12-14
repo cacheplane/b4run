@@ -10,6 +10,7 @@ import {
   createPostgresRunAdmission,
   createPostgresThreadsStore,
   postgresCheckpointer,
+  postgresRuntimeStorage,
 } from "../../postgres-storage/dist/node.js"
 import { createRuntimeFetchHandler } from "../src/lib/dev/runtime-fetch-core.ts"
 import {
@@ -125,11 +126,13 @@ async function replicas(
   await migrateAdmission.ready()
   await migrateAdmission.close()
   const appRoot = await chatFixtureApp()
-  const execution = barrier()
+  const execution = barrier(),
+    stopped = barrier()
+  stopped.release()
   const executionKey = `__b4PgRuntimeBarrier_${crypto.randomUUID().replaceAll("-", "")}`
   if (blocking) {
     const globals = globalThis as unknown as Record<string, unknown>
-    globals[executionKey] = execution
+    globals[executionKey] = { execution, stopped }
     cleanup.push(() => {
       delete globals[executionKey]
     })
@@ -139,7 +142,9 @@ async function replicas(
       join(routeDir, "index.ts"),
       [
         "export const graph = async (_input, ctx) => {",
-        `  await globalThis[${JSON.stringify(executionKey)}].wait()`,
+        `  const { execution,stopped }=globalThis[${JSON.stringify(executionKey)}]`,
+        "  for (const signal of [ctx.signal,ctx.stopSignal])signal?.addEventListener('abort',()=>stopped.wait(),{once:true})",
+        "  await execution.wait()",
         "  ctx.stopSignal?.throwIfAborted()",
         "  return { ok: true }",
         "}",
@@ -150,12 +155,32 @@ async function replicas(
   const pools = new Set<ReturnType<typeof createPostgresPool>>()
   const disposed = new Set<ReturnType<typeof createPostgresPool>>()
   let hold: ReturnType<typeof barrier> | undefined
-  const handlers = await Promise.all(
-    [0, 1].map(() =>
+  const protocolPrefix = `b4_ap_v1_${crypto.randomUUID().slice(0, 8)}`
+  const runtimePools = [0, 1].map(() =>
+    createPostgresPool({ connectionString: container.getConnectionUri() }),
+  )
+  cleanup.push(async () => {
+    for (const pool of runtimePools) await pool.end()
+  })
+  const [first, second] = runtimePools.map(
+    (pool) => () =>
       createRuntimeFetchHandler({
         appRoot,
         modules,
         drainDeadlineMs: 50,
+        ...(blocking
+          ? {
+              // Protocol workers survive their originating HTTP requests.
+              // Their execution stores must outlive each request-local pool.
+              runtimeStorage: postgresRuntimeStorage({ pool, tablePrefix: protocolPrefix }),
+              threadsStore: createPostgresThreadsStore({ pool, tablePrefix, assumeMigrated: true }),
+              permissionsStore: createPostgresPermissionsStore({
+                pool,
+                tablePrefix,
+                assumeMigrated: true,
+              }),
+            }
+          : {}),
         config: {
           backends: { filesystem: inMemoryFilesystem() },
           server: { agui: { clientTools: ["/chat"] } },
@@ -205,18 +230,28 @@ async function replicas(
           }
         },
       }),
-    ),
   )
+  if (!first || !second) throw new Error("expected two independent runtime handlers")
+  // For the blocking graph, start B only after A owns the invocation.
+  // B checks for conflicting work while A's graph is still blocked.
+  const [a, initial] = await Promise.all([first(), blocking ? undefined : second()])
+  let replica = initial
   cleanup.push(async () => {
-    for (const handler of handlers) await handler.close()
+    await a.close()
+    await replica?.close()
   })
   cleanup.push(execution.release)
-  const [a, b] = handlers
-  if (!a || !b) throw new Error("expected two independent runtime handlers")
   return {
     a,
-    b,
+    get b() {
+      if (!replica) throw new Error("Second runtime has not started")
+      return replica
+    },
+    async startSecond() {
+      replica ??= await second()
+    },
     inspector,
+    stopped,
     threads: createPostgresThreadsStore(base),
     execution,
     clientTools,
@@ -288,7 +323,7 @@ test.skipIf(!enabled)(
       "independent response",
     )
     expect(r.pools.size).toBe(4)
-    await vi.waitFor(() => expect(r.disposed.size).toBe(r.pools.size))
+    await vi.waitFor(() => expect(r.disposed.size).toBe(r.pools.size), { timeout: 10_000 })
   },
   60_000,
 )
@@ -374,17 +409,22 @@ for (const competingRunId of ["callback", "fresh-callback"]) {
       expect(
         providerHistory.filter((message) => message.tool_call_id === "call_panel"),
       ).toHaveLength(1)
-      await vi.waitFor(() => expect(r.disposed.size).toBe(r.pools.size))
+      await vi.waitFor(() => expect(r.disposed.size).toBe(r.pools.size), { timeout: 10_000 })
     },
     60_000,
   )
 }
 
 function blockingWaitRequest(threadId: string) {
-  return new Request(`http://localhost/threads/${threadId}/runs/wait`, {
+  return new Request(`http://localhost/runs/wait`, {
     method: "POST",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify({ route: "/blocking#graph", input: {} }),
+    body: JSON.stringify({
+      agent_id: "/blocking#graph",
+      thread_id: threadId,
+      if_not_exists: "create",
+      input: {},
+    }),
   })
 }
 
@@ -393,53 +433,59 @@ for (const stop of ["cancel", "shutdown"] as const) {
     `Postgres ownership survives ${stop} until the AP wait graph actually unwinds`,
     async () => {
       const r = await replicas(true)
-      const threadId = `noncooperative-${stop}`
+      const threadId = crypto.randomUUID()
       const waiting = r.a.fetch(blockingWaitRequest(threadId))
-      let responseSettled = false
+      let responseSettled = false,
+        closed = false
       void waiting.then(() => {
         responseSettled = true
       })
-      await r.execution.entered
-      const ownerPool = [...r.pools][0]
-      if (!ownerPool) throw new Error("expected the original run's request-owned pool")
-
+      const early = await Promise.race([r.execution.entered, waiting])
+      if (early)
+        throw new Error(`Wait returned before graph entry (${early.status}): ${await early.text()}`)
+      await r.startSecond()
+      const found = await r.b.fetch(
+        new Request("http://localhost/runs/search", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ thread_id: threadId }),
+        }),
+      )
+      const [run] = (await found.json()) as { run_id: string }[]
+      if (!run) throw new Error("missing cross-replica Run")
+      const closing =
+        stop === "shutdown"
+          ? r.a.close().then(() => {
+              closed = true
+            })
+          : undefined
       if (stop === "cancel") {
-        const cancelled = await r.a.fetch(
-          new Request(`http://localhost/threads/${threadId}/cancel`, { method: "POST" }),
+        const stopped = await r.b.fetch(
+          new Request(`http://localhost/runs/${run.run_id}/cancel`, { method: "POST" }),
         )
-        expect(cancelled.status).toBe(200)
-      } else {
-        await r.a.close()
-      }
-      if (stop === "cancel") {
-        // Soft Stop waits for this opaque invocation to observe its request.
+        expect(stopped.status).toBe(204)
         expect(responseSettled).toBe(false)
-      } else {
-        // Hard shutdown can finish the response before the route unwinds.
-        const stopped = await waiting
-        expect(stopped.status).toBe(503)
-        await stopped.text()
-      }
-      expect(r.disposed.has(ownerPool)).toBe(false)
+      } else expect((await waiting).status).toBe(503)
       const conflict = await r.b.fetch(blockingWaitRequest(threadId))
       expect(conflict.status).toBe(409)
-      expect(conflict.headers.get("retry-after")).toBe("1")
-      expect(r.disposed.has(ownerPool)).toBe(false)
-
+      expect(await conflict.json()).toMatchObject({ code: "thread_busy" })
+      expect(closed).toBe(false)
+      // The remote owner polls for durable control. Keep the opaque call
+      // blocked until it has observed that signal.
+      await r.stopped.entered
       r.execution.release()
-      if (stop === "cancel") {
-        const stopped = await waiting
-        expect(stopped.status).toBe(409)
-        expect(await stopped.json()).toMatchObject({
-          error: { details: { code: "run_cancelled" } },
-        })
-      }
-      await vi.waitFor(() => expect(r.disposed.has(ownerPool)).toBe(true))
+      if (stop === "cancel")
+        expect(await (await waiting).json()).toMatchObject({ run: { status: "interrupted" } })
+      await closing
       const successor = await r.b.fetch(blockingWaitRequest(threadId))
       expect(successor.status).toBe(200)
-      expect(await successor.json()).toEqual({ ok: true })
-      expect((await r.threads.getThread(threadId))?.status).toBe("idle")
-      await vi.waitFor(() => expect(r.disposed.size).toBe(r.pools.size))
+      expect(await successor.json()).toMatchObject({
+        values: { ok: true },
+        run: { status: "success" },
+      })
+      const current = await r.b.fetch(new Request(`http://localhost/threads/${threadId}`))
+      expect(await current.json()).toMatchObject({ status: "idle" })
+      await vi.waitFor(() => expect(r.disposed.size).toBe(r.pools.size), { timeout: 10_000 })
     },
     60_000,
   )
@@ -521,7 +567,7 @@ test.skipIf(!enabled)(
     expect(conflict.status).toBe(409)
     expect(atRelease).toBeUndefined()
     settling.release()
-    await vi.waitFor(() => expect(atRelease).toBeDefined())
+    await vi.waitFor(() => expect(atRelease).toBeDefined(), { timeout: 10_000 })
 
     // The graph completed before disconnect requested Stop. Its real outcome
     // stays done, while durable voids and the stamp still precede lease release.
@@ -529,7 +575,7 @@ test.skipIf(!enabled)(
     expect(warnings.mock.calls.map((args) => args.map(String).join(" "))).not.toEqual(
       expect.arrayContaining([expect.stringMatching(/could not (void|prune|stamp)/)]),
     )
-    await vi.waitFor(() => expect(r.disposed.size).toBe(r.pools.size))
+    await vi.waitFor(() => expect(r.disposed.size).toBe(r.pools.size), { timeout: 10_000 })
     const successor = await r.b.fetch(
       request("disconnect-final", "successor", [
         hello,

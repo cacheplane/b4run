@@ -351,7 +351,7 @@ describe("POST /agui/:route with forwardedProps.responseSchema", () => {
     })
 
     const { response, json } = await postRun(port, "/chat#agent", {
-      threadId: "google-rejected",
+      threadId: "4b03002f-2bff-4ad4-aad4-b117b045b242",
       runId: "r1",
       forwardedProps: { responseSchema: uiSchema },
     })
@@ -366,7 +366,9 @@ describe("POST /agui/:route with forwardedProps.responseSchema", () => {
       },
     })
     expect(aimock.getRequests()).toHaveLength(0)
-    const thread = await fetch(`http://127.0.0.1:${port}/threads/google-rejected`)
+    const thread = await fetch(
+      `http://127.0.0.1:${port}/threads/4b03002f-2bff-4ad4-aad4-b117b045b242`,
+    )
     expect(thread.status).toBe(404)
   }, 60_000)
 

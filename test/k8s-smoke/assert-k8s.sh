@@ -11,7 +11,7 @@
 #
 # What it proves:
 #   1. POST /threads            → thread_id
-#   2. POST /threads/{id}/runs/wait {route:"/smoke#agent", input:{messages:[…]}}
+#   2. POST /runs/wait {thread_id:id,agent_id:"/smoke#agent", input:{messages:[…]}}
 #      → the returned message history contains a runBash ToolMessage whose
 #        REAL stdout (`id -u && hostname`, executed inside the sandbox) is
 #        `1000` (hardened non-root uid) on line 1 and a `b4-sbx-*` hostname
@@ -47,7 +47,7 @@ fail() {
 }
 
 # Extract the runBash tool-result content from a blob whose messages live at
-# `.messages` (runs/wait output) or `.values.messages` (GET /state). Handles the
+# `.messages` (runs/wait output) or `.values.messages` (GET Thread). Handles the
 # LangChain constructor-serialized ToolMessage shape
 # ({id:[…,"ToolMessage"], kwargs:{content,name}}) and a plain {type:"tool"} shape.
 extract_tool_content() {
@@ -55,6 +55,7 @@ extract_tool_content() {
     (.messages // .values.messages // [])
     | map(select(
         ( ((.id? // []) | if type=="array" then (.[-1] // "") else . end) == "ToolMessage" )
+        or (.role? == "tool")
         or (.type? == "tool")
       ))
     | map(select(((.kwargs.name? // .name?) == "runBash")))
@@ -62,7 +63,7 @@ extract_tool_content() {
     | (.kwargs.content? // .content? // "")
     # runBash returns a JSON envelope {"stdout","stderr","exitCode"}, not raw
     # stdout — unwrap to .stdout (leave plain-string content untouched).
-    | (try fromjson catch .)
+    | . as $content | (try fromjson catch $content)
     | (if type == "object" then (.stdout // "") else . end)
   '
 }
@@ -91,16 +92,16 @@ TID=$(printf '%s' "$THREAD_JSON" | jq -r '.thread_id // empty')
 echo "==> thread_id=$TID"
 
 # --- 2. run (blocks until the graph completes; spawns the sandbox Pod) --------
-RUN_JSON=$(curl -fsS --max-time 240 -X POST "${BASE}/threads/${TID}/runs/wait" \
+RUN_JSON=$(curl -fsS --max-time 240 -X POST "${BASE}/runs/wait" \
   -H 'content-type: application/json' \
-  -d "{\"route\":\"${ROUTE}\",\"input\":{\"messages\":[{\"role\":\"user\",\"content\":\"identify the sandbox\"}]}}") \
-  || fail "POST /threads/${TID}/runs/wait request failed"
+  -d "{\"thread_id\":\"${TID}\",\"agent_id\":\"${ROUTE}\",\"input\":{\"messages\":[{\"role\":\"user\",\"content\":\"identify the sandbox\"}]}}") \
+  || fail "POST /runs/wait request failed"
 
 # --- 3. assert on the runBash TOOL RESULT (real in-sandbox stdout) -----------
 CONTENT=$(extract_tool_content "$RUN_JSON")
 if [ -z "$CONTENT" ] || [ "$CONTENT" = "null" ]; then
-  echo "==> runs/wait carried no runBash tool message; falling back to GET /state" >&2
-  STATE_JSON=$(curl -fsS "${BASE}/threads/${TID}/state") || fail "GET /threads/${TID}/state failed"
+  echo "==> runs/wait carried no runBash tool message; falling back to GET Thread" >&2
+  STATE_JSON=$(curl -fsS "${BASE}/threads/${TID}") || fail "GET /threads/${TID} failed"
   CONTENT=$(extract_tool_content "$STATE_JSON")
 fi
 { [ -n "$CONTENT" ] && [ "$CONTENT" != "null" ]; } || fail "no runBash tool-result content in run output or state"

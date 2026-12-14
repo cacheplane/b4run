@@ -3,12 +3,13 @@ import { tmpdir } from "node:os"
 import { join } from "node:path"
 
 import { type B4AgentStreamChunk, toAguiEvents } from "@b4run/ag-ui"
+import { createThreadsStore } from "@b4run/sqlite-storage"
 import { afterEach, describe, expect, test } from "vitest"
 
-import { __normalizeB4StreamForTests, __tapLiveTurnForTests } from "../src/lib/dev/agui-handler.js"
-import { withoutClientToolParks } from "../src/lib/dev/pending-interrupts.js"
-import { startRuntimeServer } from "../src/lib/dev/runtime-server.js"
-import type { StreamChunk } from "../src/lib/runtime/stream-types.js"
+import { __normalizeB4StreamForTests, __tapLiveTurnForTests } from "../src/lib/dev/agui-handler.ts"
+import { withoutClientToolParks } from "../src/lib/dev/pending-interrupts.ts"
+import { startRuntimeServer } from "../src/lib/dev/runtime-server.ts"
+import type { StreamChunk } from "../src/lib/runtime/stream-types.ts"
 
 /**
  * Model A client tools: a client tool call parks server-side with LangGraph
@@ -189,93 +190,69 @@ const permissionWrite = [
   { id: "4446d0e0a2d4f198ef9aecd09cd7ac27", value: permissionPark },
 ] as const
 
-describe("approval surfaces never show a client tool park", () => {
-  test("client park only: listing is empty, attach state lists nothing, resume is refused", async () => {
-    const { url } = await startFixture([clientWrite])
-    const threadId = "thread-client-only"
-    await seedRoute(url, threadId)
-
-    const listing = await fetch(new URL(`/threads/${threadId}/pending_interrupts`, url))
-    expect(listing.status).toBe(200)
-    expect(((await listing.json()) as { interrupts: unknown[] }).interrupts).toEqual([])
-
-    const attach = await fetch(new URL(`/threads/${threadId}/runs/stream`, url))
-    expect(attach.status).toBe(200)
-    const state = await readStateFrame(attach)
-    expect(state.interrupts).toEqual([])
-
-    const resume = await postResume(url, threadId, {
-      resume: [{ interruptId: "client-call_1", status: "resolved", payload: "once" }],
-      route: "/noop#graph",
-    })
-    expect(resume.status).toBe(409)
-    expect(await codeOf(resume)).toBe("client_tool_pending")
-  })
-
-  test("permission + client park: only the permission park is listed; /resume refuses outright", async () => {
-    const { url } = await startFixture([permissionWrite, clientWrite])
-    const threadId = "thread-mixed"
-    await seedRoute(url, threadId)
-
-    const listing = await fetch(new URL(`/threads/${threadId}/pending_interrupts`, url))
-    const body = (await listing.json()) as { interrupts: { interruptId: string }[] }
-    expect(body.interrupts.map((entry) => entry.interruptId)).toEqual(["perm-1"])
-
-    const clientAnswer = await postResume(url, threadId, {
-      resume: [
-        { interruptId: "perm-1", status: "resolved", payload: "once" },
-        { interruptId: "client-call_1", status: "resolved", payload: "once" },
-      ],
-      route: "/noop#graph",
-    })
-    expect(clientAnswer.status).toBe(409)
-    expect(await codeOf(clientAnswer)).toBe("client_tool_pending")
-
-    // A partial resume of the permission park alone is unsafe (the answered
-    // park is re-demanded, and the client task re-runs with no stubs bound),
-    // so it is refused too — one clear refusal whenever a client park is
-    // pending.
-    const partial = await postResume(url, threadId, {
-      resume: [{ interruptId: "perm-1", status: "resolved", payload: "once" }],
-      route: "/noop#graph",
-    })
-    expect(partial.status).toBe(409)
-    expect(await codeOf(partial)).toBe("client_tool_pending")
-  })
+describe("only permission prompts can appear in the native Thread snapshot", () => {
+  test.each([false, true])(
+    "filters client calls across a snapshot reload (mixed = %s)",
+    async (mixed) => {
+      const { url, threads } = await startFixture(
+        mixed ? [permissionWrite, clientWrite] : [clientWrite],
+      )
+      const threadId = crypto.randomUUID()
+      await threads.createThread({ thread_id: threadId, metadata: { route: "/noop#graph" } })
+      await threads.updateStatus(threadId, "interrupted")
+      for (let i = 0; i < 2; i++) {
+        const snapshot = await fetch(new URL(`/threads/${threadId}`, url), {
+          headers: { "B4-Native-Thread-Id": threadId },
+        })
+        expect(snapshot.status).toBe(200)
+        const events = JSON.parse(await snapshot.text()).values.agui.events
+        expect(JSON.stringify(events)).not.toContain("client-call_1")
+        const prompts = events.flatMap(
+          (e: { outcome?: { interrupts?: unknown[] } }) => e.outcome?.interrupts ?? [],
+        )
+        expect(prompts.map((prompt: { id: string }) => prompt.id)).toEqual(mixed ? ["perm-1"] : [])
+      }
+      const permissions = mixed
+        ? [{ interruptId: "perm-1", status: "resolved", payload: "once" }]
+        : []
+      for (const resume of [
+        [...permissions, { interruptId: "client-call_1", status: "resolved", payload: "once" }],
+        ...(mixed ? [permissions] : []),
+      ]) {
+        const refused = await postAgui(url, { threadId, messages: [], resume })
+        expect(refused.status).toBe(409)
+        expect(await codeOf(refused)).toBe("client_tool_pending")
+      }
+    },
+  )
 })
 
-describe("Agent Protocol runs never run over a parked client call", () => {
-  // A new run's input would make LangGraph discard the park, leaving the
-  // model's tool call with no ToolMessage and nothing for AG-UI to close.
-  for (const endpoint of ["stream", "wait"] as const) {
-    test(`POST runs/${endpoint} is refused with 409 client_tool_pending, and frees the run slot`, async () => {
-      const { url } = await startFixture([clientWrite])
-      const threadId = `thread-ap-${endpoint}`
-      await seedRoute(url, threadId)
-
-      const refused = await postRun(url, threadId, endpoint)
+describe("Agent Protocol observers cannot consume a native client park", () => {
+  for (const endpoint of ["stream", "wait"])
+    test.each([false, true])(`isolates POST /runs/${endpoint} (mixed = %s)`, async (mixed) => {
+      const { url, threads } = await startFixture(
+        mixed ? [permissionWrite, clientWrite] : [clientWrite],
+      )
+      const threadId = crypto.randomUUID()
+      await threads.createThread({ thread_id: threadId, metadata: { route: "/noop#graph" } })
+      await threads.updateStatus(threadId, "interrupted")
+      for (let i = 0; i < 2; i++) {
+        const response = await fetch(new URL(`/runs/${endpoint}`, url), {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ thread_id: threadId, agent_id: "/noop#graph", input: {} }),
+        })
+        expect(response.status).toBe(404)
+        expect(await response.json()).toMatchObject({ code: "not_found" })
+      }
+      const refused = await postAgui(url, {
+        threadId,
+        messages: [],
+        resume: [{ interruptId: "client-call_1", status: "resolved", payload: "once" }],
+      })
       expect(refused.status).toBe(409)
       expect(await codeOf(refused)).toBe("client_tool_pending")
-      // The slot is released: a second attempt gets the same refusal, not run_in_flight.
-      const again = await postRun(url, threadId, endpoint)
-      expect(await codeOf(again)).toBe("client_tool_pending")
     })
-
-    test(`POST runs/${endpoint} beside a permission park is refused as client_tool_pending too`, async () => {
-      const { url } = await startFixture([permissionWrite, clientWrite])
-      const threadId = `thread-ap-mixed-${endpoint}`
-      await seedRoute(url, threadId)
-      const refused = await postRun(url, threadId, endpoint)
-      expect(refused.status).toBe(409)
-      expect(await codeOf(refused)).toBe("client_tool_pending")
-    })
-  }
-
-  test("a permission park alone does not trip the client-park refusal", async () => {
-    const { url } = await startFixture([permissionWrite])
-    const response = await postRun(url, "thread-ap-permission-only", "wait")
-    expect(await codeOf(response)).not.toBe("client_tool_pending")
-  })
 })
 
 describe("the AG-UI path never answers a client park from a route without client tools", () => {
@@ -421,32 +398,22 @@ async function codeOf(response: Response): Promise<unknown> {
   return body.error?.details?.code
 }
 
-async function readStateFrame(response: Response): Promise<Record<string, unknown>> {
-  const reader = response.body?.getReader()
-  if (!reader) throw new Error("attach response had no body")
-  const decoder = new TextDecoder()
-  let buffer = ""
-  try {
-    for (;;) {
-      const { done, value } = await reader.read()
-      if (done) break
-      buffer += decoder.decode(value, { stream: true })
-      for (const frame of buffer.split("\n\n")) {
-        const lines = frame.split("\n")
-        if (lines[0] !== "event: state") continue
-        const data = lines.find((line) => line.startsWith("data: "))
-        if (data) return JSON.parse(data.slice("data: ".length)) as Record<string, unknown>
-      }
-    }
-  } finally {
-    await reader.cancel().catch(() => {})
-  }
-  throw new Error(`no state frame in: ${buffer}`)
-}
-
-async function startFixture(writes: readonly unknown[]): Promise<{ url: string }> {
+async function startFixture(writes: readonly unknown[]) {
   const tuple = {
-    checkpoint: { channel_values: {}, id: "cp-1" },
+    checkpoint: {
+      channel_values: {
+        messages: [
+          {
+            lc: 1,
+            type: "constructor",
+            id: ["langchain_core", "messages", "HumanMessage"],
+            kwargs: { id: "m1", content: "hi" },
+          },
+        ],
+      },
+      ts: new Date().toISOString(),
+      id: "cp-1",
+    },
     metadata: { "b4:checkpoint-routes": { checkpointId: "cp-1", routes: ["/noop#graph"] } },
     pendingWrites: writes,
   }
@@ -455,12 +422,8 @@ async function startFixture(writes: readonly unknown[]): Promise<{ url: string }
       export default {
         approvals: { grants: "off" },
         checkpointer: {
-          // The park is hidden while seedRoute records the thread's route:
-          // an Agent Protocol run over a parked client call is refused.
-          getTuple: async () =>
-            globalThis.__b4HideClientPark
-              ? { ...${JSON.stringify(tuple)}, pendingWrites: [] }
-              : (${JSON.stringify(tuple)}),
+          async *list(){yield ${JSON.stringify(tuple)}},
+          getTuple: async () => (${JSON.stringify(tuple)}),
         },
       };
     `,
@@ -469,40 +432,10 @@ async function startFixture(writes: readonly unknown[]): Promise<{ url: string }
       export const graph = async () => ({ ok: true });
     `,
   })
-  const server = await startRuntimeServer({ appRoot })
+  const threads = createThreadsStore({ path: join(appRoot, "threads.sqlite") })
+  const server = await startRuntimeServer({ appRoot, threadsStore: threads })
   servers.push(server)
-  return { url: server.url }
-}
-
-async function seedRoute(serverUrl: string, threadId: string): Promise<void> {
-  const flags = globalThis as { __b4HideClientPark?: boolean }
-  flags.__b4HideClientPark = true
-  try {
-    const response = await postRun(serverUrl, threadId, "wait")
-    expect(response.status).toBe(200)
-  } finally {
-    flags.__b4HideClientPark = false
-  }
-}
-
-async function postRun(
-  serverUrl: string,
-  threadId: string,
-  endpoint: "stream" | "wait",
-): Promise<Response> {
-  return fetch(new URL(`/threads/${threadId}/runs/${endpoint}`, serverUrl), {
-    body: JSON.stringify({ input: {}, route: "/noop#graph" }),
-    headers: { "content-type": "application/json" },
-    method: "POST",
-  })
-}
-
-async function postResume(serverUrl: string, threadId: string, body: unknown): Promise<Response> {
-  return fetch(new URL(`/threads/${threadId}/resume`, serverUrl), {
-    body: JSON.stringify(body),
-    headers: { "content-type": "application/json" },
-    method: "POST",
-  })
+  return { url: server.url, threads }
 }
 
 async function createFixtureApp(files: Record<string, string>): Promise<string> {

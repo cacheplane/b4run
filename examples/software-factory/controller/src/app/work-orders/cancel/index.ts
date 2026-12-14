@@ -5,7 +5,7 @@ import { controllerRuntime } from "../../../lib/runtime.js"
 /**
  * Cancels a work order. Runs on the work order's own thread, so it cannot start while a
  * dispatch is in flight on it: the runtime answers `run_in_flight`, and the way to stop a
- * live dispatch is `POST /threads/<id>/cancel`.
+ * live dispatch is `POST /runs/<runId>/cancel`.
  */
 export async function workflow(input: unknown) {
   return command(

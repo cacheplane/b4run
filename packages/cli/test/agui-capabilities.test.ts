@@ -11,7 +11,7 @@ import { nodeBootFallbacks } from "../src/lib/runtime/execute-route.ts"
 import { checkRouteModalitySupport } from "../src/lib/runtime/execute-route-core.ts"
 
 /**
- * `GET /agui/:routeId` advertises a route's AG-UI capabilities. The claims are
+ * `GET /agents/:agentId` advertises a route's AG-UI capabilities. The claims are
  * derived from the code `POST` enforces with, so the last block checks them
  * against `POST` itself rather than against a restated expectation.
  */
@@ -140,7 +140,7 @@ async function createHandler(appRoot: string, bootFallbacks?: HandlerOptions["bo
 type Handler = Awaited<ReturnType<typeof createHandler>>
 
 function capabilitiesUrl(routeKey: string): string {
-  return `http://localhost/agui/${encodeURIComponent(routeKey)}`
+  return `http://localhost/agents/${encodeURIComponent(routeKey)}`
 }
 
 async function capabilities(handler: Handler, routeKey: string, headers?: Record<string, string>) {
@@ -149,14 +149,16 @@ async function capabilities(handler: Handler, routeKey: string, headers?: Record
   )
   expect(response.status).toBe(200)
   expect(response.headers.get("cache-control")).toBe("no-store")
-  const body: unknown = await response.json()
+  const body: unknown = (
+    (await response.json()) as { capabilities: { "run.b4.agui": { capabilities: unknown } } }
+  ).capabilities["run.b4.agui"].capabilities
   // Whatever B4.run says must be a document AG-UI clients can parse — and
   // parsing must not have dropped anything B4.run meant to say.
   expect(AgentCapabilitiesSchema.parse(body)).toEqual(body)
   return body as Record<string, Record<string, unknown>>
 }
 
-describe("GET /agui/:routeId", () => {
+describe("GET /agents/:agentId", () => {
   it("advertises an opted-in agent() route's client tools, structured output and approvals", async () => {
     const handler = await createHandler(await fixtureApp())
 
@@ -276,7 +278,7 @@ describe("GET /agui/:routeId", () => {
     )
 
     expect(await capabilities(handler, "/raw#agent")).toEqual({
-      humanInTheLoop: { approveWithEdits: false, interrupts: true, supported: true },
+      humanInTheLoop: { approveWithEdits: false },
       output: { structuredOutput: false },
       reasoning: NO_REASONING,
       state: RAW_STATE,
@@ -461,8 +463,8 @@ describe("GET /agui/:routeId", () => {
     )
 
     const refused = await handler.fetch(new Request(capabilitiesUrl("/open#agent")))
-    expect(refused.status).toBe(401)
-    expect(await refused.json()).toEqual({ error: "missing api key" })
+    expect(refused.status).toBe(404)
+    expect(await refused.json()).toMatchObject({ code: "not_found" })
 
     expect((await capabilities(handler, "/open#agent", { "x-api-key": "secret" })).tools).toEqual(
       expect.objectContaining({ clientProvided: true }),
@@ -470,7 +472,7 @@ describe("GET /agui/:routeId", () => {
   })
 })
 
-describe("GET /agui/:routeId agrees with what POST enforces", () => {
+describe("GET /agents/:agentId agrees with what POST enforces", () => {
   const ROUTES = ["/open#agent", "/closed#agent", "/gemini#agent", "/echo#graph", "/raw#agent"]
 
   async function withModel() {
@@ -496,7 +498,7 @@ describe("GET /agui/:routeId agrees with what POST enforces", () => {
     extra: Record<string, unknown>,
   ): Promise<string | undefined> {
     const response = await handler.fetch(
-      new Request(capabilitiesUrl(routeKey), {
+      new Request(capabilitiesUrl(routeKey).replace("/agents/", "/agui/"), {
         body: JSON.stringify({
           context: [],
           forwardedProps: {},
@@ -542,7 +544,7 @@ describe("GET /agui/:routeId agrees with what POST enforces", () => {
     expect((await capabilities(handler, routeKey)).transport?.httpBinary).toBe(true)
 
     const response = await handler.fetch(
-      new Request(capabilitiesUrl(routeKey), {
+      new Request(capabilitiesUrl(routeKey).replace("/agents/", "/agui/"), {
         body: JSON.stringify({
           context: [],
           forwardedProps: {},

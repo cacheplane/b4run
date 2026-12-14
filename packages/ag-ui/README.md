@@ -82,11 +82,12 @@ when the generated response must not repeat on resume.
 ## HTTP client
 
 `@b4run/ag-ui/client` exports `B4HttpAgent`, an `@ag-ui/client` `HttpAgent`
-whose `getCapabilities()` reads `GET /agui/{routeId}`, the route's AG-UI
-capabilities, with the agent's own URL, headers and `fetch`. Register it
-wherever you would register an `HttpAgent`; CopilotKit's runtime reports what it
-returns from `/info`. It throws on a non-2xx answer. `@ag-ui/client` is an
-optional peer dependency, needed only for this subpath.
+whose `getCapabilities()` reads `GET /agents/:agent_id` using the same
+credentials and `fetch` as the AG-UI route. It validates the Agent ID, version
+and native path before returning `capabilities["run.b4.agui"].capabilities`.
+CopilotKit reports these capabilities through `/info`. A failed request or a
+mismatched declaration throws. Install the optional peer `@ag-ui/client` for
+this subpath.
 
 ```ts
 import { B4HttpAgent } from "@b4run/ag-ui/client"
@@ -123,6 +124,14 @@ const fetch = forwardIdentity({
 })
 const agent = new B4HttpAgent({ url, fetch, responseSchema })
 ```
+
+For a restored chat, `createB4AgentRunner` reads `GET /threads/:thread_id`
+server to server and replays `values.agui.events`. It addresses the native
+snapshot with `nativeThreadUUID` from `@b4run/ag-ui/view` and sends the
+original ID in `B4-Native-Thread-Id` using `encodeURIComponent` (4096 encoded
+bytes maximum). The server checks the thread policy and contributing route
+middleware. A missing or denied thread restores as an empty chat without
+joining a live run.
 
 ## Activity components
 

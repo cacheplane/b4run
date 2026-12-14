@@ -26,44 +26,44 @@ one checkout never re-points the image another is using. Preparing again reuses 
 existing tag. A base image already held locally is never pulled again. Set
 `B4_CODE_FIXER_REBUILD=1` to rebuild an existing tag.
 
-In a second terminal, create a thread and run the agent:
+In a second terminal, use `curl` and `jq` to create a thread and run the agent.
 
 ```sh
-THREAD=$(curl -fsS http://127.0.0.1:3001/threads \
-  -H 'Content-Type: application/json' -d '{}' | \
-  node -e 'let s=""; for await (const c of process.stdin) s+=c; console.log(JSON.parse(s).thread_id)')
-
-curl -N --fail-with-body http://127.0.0.1:3001/threads/$THREAD/runs/stream \
-  -H 'Content-Type: application/json' \
-  -d '{"route":"/fix#agent","input":{"messages":[{"role":"user","content":"Read TASK.md, reproduce and repair the defect, verify the change, and request approval to export the exact candidate."}]}}'
+base=http://127.0.0.1:3001
+THREAD=$(curl -fsS "$base/threads" --json '{}' | jq -er .thread_id)
+curl --fail-with-body "$base/runs/wait" --json "$(jq -n --arg id "$THREAD" '{
+  thread_id: $id, agent_id: "/fix#agent",
+  input: {messages: [{role: "user", content: "Read TASK.md, reproduce and repair the defect, verify the change, and request approval to export the exact candidate."}]}
+}')" | jq .
 ```
-
-The stream shows tool calls, test results, and the review diff. An agent client
-can use these same endpoints. No custom runner or evaluation process is needed.
 
 ## Review and approve
 
-`prepareReview` returns a contextual diff, independent test results, and a
-candidate containing the exact source changes. `exportForReview` pauses at B4's
-approval gate. Inspect the prepared diff and candidate before deciding.
-
-Read the pending request and copy its `interruptId`:
+When `run.status` is `interrupted`, inspect the proposed operation. Before
+approving `exportForReview`, review the diff, independent test results and
+exact candidate from `prepareReview`. Keep the permission grant private.
 
 ```sh
-curl -fsS http://127.0.0.1:3001/threads/$THREAD/pending_interrupts
+pending=$(curl -fsS "$base/threads/$THREAD" | jq -ec '.metadata.b4.pending')
+printf '%s\n' "$pending" | jq 'map(del(.data.b4.grant))'
 ```
 
-Then approve that request once, replacing `PASTE_INTERRUPT_ID`:
+For a single permission prompt, set `decision` to `once` to approve or `deny`
+to decline. Respond using the same prompt you inspected. If another request
+appears, review it separately.
 
 ```sh
-curl -N --fail-with-body http://127.0.0.1:3001/threads/$THREAD/resume \
-  -H 'Content-Type: application/json' \
-  -d '{"route":"/fix#agent","resume":[{"interruptId":"PASTE_INTERRUPT_ID","status":"resolved","payload":"once"}]}'
+decision=once
+command=$(printf '%s\n' "$pending" | jq -ec --arg decision "$decision" '
+  select(length == 1) | .[0] | select(.data.b4.grant != null) |
+  {id: 1, method: "input.respond", params: {
+    namespace, interruptId: .data.interruptId,
+    response: {decision: $decision, grant: .data.b4.grant}
+  }}') &&
+  run=$(printf '%s' "$command" | curl -fsS "$base/threads/$THREAD/commands" --json @- |
+    jq -er 'select(.type == "success") | .result.runId') &&
+  curl -fsS "$base/runs/$run/wait" | jq .
 ```
-
-Use `"deny"` to decline. If a different permission request appears, inspect its
-operation first; approval applies to the pending operation. The resume body must
-address every currently pending interrupt exactly once.
 
 Approved source changes are verified again in a fresh workspace, then written to
 `examples/code-fixer/server/.b4/code-fixer/review-outbox/<digest>.json`.

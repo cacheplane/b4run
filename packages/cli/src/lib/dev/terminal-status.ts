@@ -29,7 +29,7 @@ import type { ThreadStatus } from "@b4run/sqlite-storage"
  * still come back to. AG-UI is ephemeral and ends its run on client disconnect,
  * which leaves nothing to resume — so it passes `false` and keys on the park
  * alone. Note "interrupted" is deliberately overloaded across the two meanings;
- * `GET /threads/:id/pending_interrupts` is what tells them apart.
+ * the presence of a pending input distinguishes a park.
  */
 export function terminalStatus(options: {
   readonly cancelled: boolean

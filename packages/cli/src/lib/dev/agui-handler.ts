@@ -76,6 +76,7 @@ import { toWebRequest, writeNodeResponse } from "./node-web-adapter.js"
 import { readParkedRoute, settleParkedRoute } from "./parked-route.js"
 import {
   isClientToolPark,
+  isPermissionDecision,
   type PendingInterrupt,
   type PendingInterruptSnapshot,
   type PendingResumeClaims,
@@ -98,6 +99,11 @@ import { assertNoReservedKey } from "./thread-metadata.js"
 import { readTerminalError, stampTurnEnd, turnEndFor } from "./turn-end-stamp.js"
 
 export interface AgUiFetchRequestOptions {
+  readonly createNative?: (
+    id: string,
+    create: () => Promise<Response | undefined>,
+  ) => Promise<Response | undefined>
+  readonly ownsProtocolThread?: (threadId: string) => Promise<boolean>
   readonly appRoot: string
   /**
    * Boot-resolved approval-grant mode, store and TTL.
@@ -661,6 +667,23 @@ export async function handleAgUiFetchRequest(options: AgUiFetchRequestOptions): 
       }
     }
 
+    // Workspace keys belong to the storage layer and cannot be client-selected.
+    if (options.sandboxManager && /^protocol-[0-9a-f-]{36}$/i.test(input.threadId))
+      return Response.json(createRequestErrorBody("Invalid thread id"), { status: 400 })
+    if (await options.ownsProtocolThread?.(input.threadId))
+      return Response.json(createRequestErrorBody("Thread not found"), { status: 404 })
+    if (
+      b4Input.resume?.some(
+        (entry) => entry.status === "resolved" && !isPermissionDecision(entry.payload),
+      )
+    ) {
+      return Response.json(
+        createRequestErrorBody("Resolved resume entries require a once, always, or deny payload", {
+          code: "invalid_resume_payload",
+        }),
+        { status: 400 },
+      )
+    }
     const sharedConflict = await claimRequestRun(request, input.threadId)
     if (sharedConflict) return sharedConflict
 
@@ -1074,23 +1097,28 @@ export async function handleAgUiFetchRequest(options: AgUiFetchRequestOptions): 
       })
       const settled = isThenable(recheck) ? await recheck : recheck
       if (!settled.ok) return settled.response
-    } else if (createGate) {
-      // No row under this id: a staged workspace recorded for it is stale (see the run
-      // endpoints), and a new thread must not inherit it.
-      sandboxManager?.forgetStagedWorkspace(threadId)
-      const created = await createGatedThreadForRun({
-        gate: createGate,
-        operation: "run.agui",
-        resuming,
-        stamp: createStamp,
-        store: threadsStore,
-        threadId,
-      })
-      if (!created.ok) return created.response
     } else if (!existingThread) {
-      // Hook-less: unchanged, but for forgetting a stale staged workspace.
-      sandboxManager?.forgetStagedWorkspace(threadId)
-      await threadsStore.createThread({ thread_id: threadId })
+      const create = async () => {
+        sandboxManager?.forgetStagedWorkspace(threadId)
+        if (createGate) {
+          const created = await createGatedThreadForRun({
+            gate: createGate,
+            operation: "run.agui",
+            resuming,
+            stamp: createStamp,
+            store: threadsStore,
+            threadId,
+          })
+          if (!created.ok) return created.response
+        } else {
+          await threadsStore.createThread({ thread_id: threadId })
+        }
+        return undefined
+      }
+      const denied = await (options.createNative
+        ? options.createNative(threadId, create)
+        : create())
+      if (denied) return denied
     }
 
     signal.throwIfAborted()
@@ -1199,11 +1227,8 @@ export async function handleAgUiFetchRequest(options: AgUiFetchRequestOptions): 
       )
     }
 
-    // The last-run route, and therefore NOT the identity
-    // GET /threads/:id/pending_interrupts gates on — any run the caller is
-    // allowed to start overwrites it. See PARKED_ROUTE_KEY. This endpoint is the
-    // one the CopilotKit UIs drive, so it is where most parks are born; a park
-    // it failed to record would be a park that endpoint could not protect.
+    // Any new run can overwrite the last-run route. Native replay authorizes
+    // a parked prompt against the route captured at the park (PARKED_ROUTE_KEY).
     const routePatch = { route: routeKey }
     // See the same guard in runtime-fetch-core.ts: the metadata merge is
     // shallow, so nothing the runtime writes may carry the access stamp's key.

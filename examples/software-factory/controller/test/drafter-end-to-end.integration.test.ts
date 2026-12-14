@@ -20,6 +20,7 @@ import { ORACLE_DRAFT } from "./intake-fixtures.ts"
 import { isolatedDrafter } from "./isolated-drafter.ts"
 import { shippedPin } from "./temp-repo.ts"
 import { TEST_WORKER_TOKEN } from "./worker-token-fixture.ts"
+import { workspaceKey } from "./worker-token-probe.ts"
 
 /**
  * The intake half of the factory, for real: one drafter turn in the DRAFTER'S OWN PROCESS
@@ -315,7 +316,9 @@ it("runs a real drafter turn against the wide capture, reads only draft/, and pr
   expect(staged.sourceDigest).toMatch(/^[a-f0-9]{64}$/)
   const store = openWorkspaceInstallationReader(drafterRoot)
   try {
-    expect(store.associations.get(threadId)?.intent.sourceDigest).toBe(staged.sourceDigest)
+    expect(
+      store.associations.get(await workspaceKey(drafter.url, threadId))?.intent.sourceDigest,
+    ).toBe(staged.sourceDigest)
   } finally {
     store.close()
   }
@@ -338,7 +341,8 @@ it("runs a real drafter turn against the wide capture, reads only draft/, and pr
       body: JSON.stringify({ root: "draft" }),
     },
   )
-  expect(bare.status).toBe(403)
+  expect(bare.status).toBe(404)
+  expect(await bare.json()).toMatchObject({ code: "not_found" })
 
   // The oracle was proved in the target's image over the drafted check alone.
   const evidence = factory.evidence(id)

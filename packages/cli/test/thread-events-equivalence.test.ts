@@ -1,4 +1,4 @@
-// A thread replayed through `GET /threads/:id/events` restores the chat its
+// A thread replayed through `native checkpoint projection` restores the chat its
 // live AG-UI run showed. Both sides go through the real runtime: the live side
 // POSTs `RunAgentInput` to the AG-UI endpoint and reads the SSE events; the
 // replayed side reads the checkpoints back as events.
@@ -39,11 +39,14 @@ import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
 import type { BaseEvent } from "@ag-ui/core"
-import { reduceTurns, type TurnsView } from "@b4run/ag-ui/view"
+import { eventsFromState, reduceTurns, type TurnsView, turnsFromState } from "@b4run/ag-ui/view"
+import { MemorySaver } from "@langchain/langgraph"
 import { afterEach, describe, expect, it } from "vitest"
 import { createAimock } from "../../testing/dist/aimock-runner.js"
 import { script } from "../../testing/dist/fixture-builder.js"
 import { createRuntimeFetchHandler } from "../src/lib/dev/runtime-fetch-handler.js"
+import { loadThreadStateForTurns } from "../src/lib/dev/thread-turns.ts"
+import { memoryThreadsStore } from "./helpers/fetch-entry-fixture.ts"
 
 const cleanup: Array<() => Promise<void> | void> = []
 
@@ -147,13 +150,32 @@ async function withAimock(fixtures: ReturnType<ReturnType<typeof script>["build"
 }
 
 async function createHandler(appRoot: string) {
+  const checkpointer = new MemorySaver()
+  const { store: threadsStore } = memoryThreadsStore()
   const handler = await createRuntimeFetchHandler({
     appRoot,
+    checkpointer,
+    threadsStore,
     apSseHeartbeatIntervalMs: 60_000,
     drainDeadlineMs: 250,
   })
   cleanup.push(() => handler.close())
-  return handler
+  return {
+    ...handler,
+    read: async (threadId: string) => {
+      const row = await threadsStore.getThread(threadId)
+      if (!row) throw new Error("Missing native Thread")
+      const { state, truncated } = await loadThreadStateForTurns(checkpointer, threadId, row.status)
+      return {
+        threadId,
+        status: row.status,
+        truncated,
+        state,
+        ...eventsFromState(state),
+        ...turnsFromState(state),
+      }
+    },
+  }
 }
 
 type Handler = Awaited<ReturnType<typeof createHandler>>
@@ -226,9 +248,7 @@ interface TurnsBody {
 }
 
 async function readTurns(handler: Handler, threadId: string): Promise<TurnsBody> {
-  const response = await handler.fetch(new Request(`http://localhost/threads/${threadId}/turns`))
-  expect(response.status).toBe(200)
-  return (await response.json()) as TurnsBody
+  return JSON.parse(JSON.stringify(await handler.read(threadId))) as TurnsBody
 }
 
 // ---------------------------------------------------------------------------
@@ -270,9 +290,7 @@ interface EventsBody {
 }
 
 async function readEvents(handler: Handler, threadId: string): Promise<EventsBody> {
-  const response = await handler.fetch(new Request(`http://localhost/threads/${threadId}/events`))
-  expect(response.status).toBe(200)
-  return (await response.json()) as EventsBody
+  return JSON.parse(JSON.stringify(await handler.read(threadId))) as EventsBody
 }
 
 // ---------------------------------------------------------------------------
@@ -444,7 +462,7 @@ function expectClosedStreams(events: readonly BaseEvent[]): void {
 
 // ---------------------------------------------------------------------------
 
-describe("a thread replayed through GET /threads/:id/events restores its live chat", () => {
+describe("a thread replayed through native checkpoint projection restores its live chat", () => {
   it("drained /search#agent run: replay chat equals live chat; folded replay equals /turns", async () => {
     await withAimock(
       script()
