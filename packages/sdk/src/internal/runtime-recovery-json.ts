@@ -48,9 +48,9 @@ function supported(value: unknown, ancestors: Set<object>): void {
       Object.getOwnPropertySymbols(value).length ||
       (array &&
         (keys.length !== value.length + 1 ||
-          !keys.includes("length") ||
+          !Object.hasOwn(descriptors, "length") ||
           Array.from({ length: value.length }, (_, index) => String(index)).some(
-            (key) => !keys.includes(key),
+            (key) => !Object.hasOwn(descriptors, key),
           )))
     )
       throw new Error("Unsupported recovery JSON")

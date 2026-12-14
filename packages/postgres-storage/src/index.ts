@@ -32,6 +32,7 @@ export {
   IDENTIFIER_PATTERN,
 } from "./schema.js"
 export type { SqlClient, SqlPool, SqlResult } from "./sql.js"
+export { createPostgresStore } from "./store/index.js"
 export type {
   CreateThreadInput,
   PostgresThreadsStore,

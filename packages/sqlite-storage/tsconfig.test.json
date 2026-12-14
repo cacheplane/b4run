@@ -12,6 +12,7 @@
     "src/**/*.tsx",
     "test/**/*.ts",
     "test/**/*.tsx",
+    "../../test/agent-protocol/store-contract.ts",
     "../../test/agent-protocol/runtime-storage-contract.ts",
     "../../test/agent-protocol/runtime-protected-source-contract.ts",
     "../../test/agent-protocol/runtime-pending-identities.ts"

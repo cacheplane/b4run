@@ -88,3 +88,16 @@ export function pageAndTagFilter(
   }
   return out
 }
+
+/** JSON containment narrows the indexed search, but misses absent properties
+ * when the predicate specifies null. Drop those constraints and finish the
+ * typed comparison in the shared identity function. */
+export function identityFilter(data: MemoryRecord["data"], keys: readonly string[]) {
+  return JSON.stringify(
+    Object.fromEntries(
+      keys
+        .filter((key) => Object.hasOwn(data, key) && data[key] != null)
+        .map((key) => [key, data[key]]),
+    ),
+  )
+}

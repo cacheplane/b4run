@@ -74,6 +74,11 @@ The root includes the SQLite store. Import `/browse`, `/namespace`, or `/reconci
 | `routeNamespaceKey` | Normalize a route path for namespacing. |
 | `serializeNamespace` | Serialize namespace dimensions. |
 | `ApproveResult` | Describe reconciliation approval. |
+| `MemoryMutationError` | Report a domain error code and status. |
+| `MemoryTransaction` | Describe a synchronous decision over locked records. |
+| `MemoryReceipt` | Persist the private fingerprint and committed result of a mutation. |
+| `identityOf` | Encode configured identity values for matching within a scope and kind. |
+| `memoryCoordinator` | Read revisions, propose candidates, conditionally delete and review under a resolved policy. |
 | `approveWithReconcile` | Approve a candidate with reconciliation. |
 | `classifyWrite` | Classify an add, update, or supersede. |
 | `WriteOp` | Name a classified write operation. |
@@ -250,6 +255,7 @@ export interface BrowseQuery {
 
 ```ts api-contract="@b4run/memory#.:MemoryStore"
 export interface MemoryStore {
+  transact?<T>(request: MemoryTransaction<T>): Promise<T>
   put(
     rec: MemoryRecord,
     opts?: { readonly embedding?: Float32Array; readonly embeddingModel?: string },
@@ -304,7 +310,11 @@ The /browse entry reaches only the pure browse modules and no external package, 
 
 #### Approval caveats
 
-`approveWithReconcile()` uses a non-transactional read-classify-write sequence and scans at most 10,000 active rows. Semantic memory reconciles. Episodic and reflection memory append.
+`approveWithReconcile()` requires a transactional store. SQLite and pgvector serialize approvals and check the full active semantic identity set. Multiple active matches fail with `memory_invariant_conflict`. Episodic and reflection approvals append.
+
+Use `memoryCoordinator(store, { identityKeys, policyVersion })` for revision-aware review. Authorize the caller before each operation and supply server-owned policy, time and reviewer scope. A GET returns the item and a strong ETag. Approval requires that revision. A conditional delete rejects a stale ETag. Reusing a review key for the same authorized request returns the committed snapshots for seven days by default. After expiry, fetch the current item and reconcile the decision.
+
+These are storage APIs. They do not enable Store HTTP routes or coordinate callers that still write directly to the low-level store.
 
 ## Examples and related guides
 

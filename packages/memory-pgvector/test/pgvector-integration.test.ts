@@ -1,3 +1,4 @@
+import { approveWithReconcile, memoryCoordinator } from "@b4run/memory"
 import { PostgreSqlContainer, type StartedPostgreSqlContainer } from "@testcontainers/postgresql"
 import pg, { Pool } from "pg"
 import { afterAll, beforeAll, describe, expect, test } from "vitest"
@@ -80,6 +81,126 @@ describe.skipIf(!enabled)("pgvector integration", () => {
       await store.close()
     }
   })
+
+  test("serializes competing reviews and returns durable canonical snapshots on retry", async () => {
+    const pool = new Pool({ connectionString: url })
+    const store = pgvectorMemoryStore({ pool, dimensions: 3, tablePrefix: "review" })
+    const c = memoryCoordinator(store, {
+      identityKeys: ["subject", "predicate"],
+      policyVersion: "v1",
+    })
+    const namespace = "scope%2Fone"
+    const now = "2026-10-01T00:00:00Z"
+    function candidate(id: string, value: string) {
+      return {
+        ...rec(id, namespace, value),
+        updatedAt: now,
+        createdAt: now,
+        data: { subject: 1, predicate: "color", value },
+        status: "candidate" as const,
+      }
+    }
+    async function request(key: string) {
+      return {
+        namespace,
+        key,
+        now,
+        ifRevision: (await c.get(namespace, key)).etag,
+        receipt: { reviewer: "alice", securityDomain: "team", idempotencyKey: key },
+      }
+    }
+    try {
+      await c.propose(candidate("a", "red"), "candidate-a")
+      const original = await request("a")
+      await c.propose(
+        { ...candidate("a", "red"), content: "edited" },
+        "edit-a",
+        original.ifRevision,
+      )
+      await expect(c.approve(original)).rejects.toMatchObject({ code: "item_changed" })
+      await store.put(candidate("b", "blue"))
+      const requests = await Promise.all(["a", "b"].map(request))
+      const results = await Promise.all(requests.map((r) => c.approve(r)))
+      expect(results.map((r) => r.action).sort()).toEqual(["activated", "superseded"])
+      const winner = results.find((r) => r.action === "superseded")
+      expect(winner?.superseded[0]?.value.status).toBe("superseded")
+      const [active] = await store.search({ namespace })
+      expect(active).toEqual(winner?.item.value)
+      const key = active?.id ?? ""
+      const stale = requests.find((r) => r.key === key)
+      await expect(c.delete(namespace, key, stale?.ifRevision)).rejects.toMatchObject({
+        status: 412,
+      })
+      const duplicate = candidate("dup", String(active?.data.value))
+      expect(await c.propose(duplicate, "active")).toMatchObject({
+        action: "already_active",
+        record: active,
+      })
+      await store.put(duplicate)
+      const approval = await request("dup")
+      const [first, retry] = await Promise.all([c.approve(approval), c.approve(approval)])
+      expect(first.item.value).toEqual(active)
+      expect([first.replayed, retry.replayed].sort()).toEqual([false, true])
+      expect(await store.get("dup")).toBeNull()
+      await c.delete(namespace, key)
+      expect(await c.approve(approval)).toEqual({ ...first, replayed: true })
+      await expect(c.approve({ ...approval, namespace: "another" })).rejects.toMatchObject({
+        code: "idempotency_conflict",
+      })
+      await expect(c.approve({ ...approval, now: "2026-10-08T00:00:00Z" })).rejects.toMatchObject({
+        code: "receipt_expired",
+      })
+      expect(
+        (
+          await pool.query(
+            "SELECT snapshot FROM review_receipts WHERE expires_at IS NOT NULL AND snapshot IS NOT NULL",
+          )
+        ).rowCount,
+      ).toBe(0)
+    } finally {
+      await pool.end()
+    }
+  })
+
+  test("sees identities beyond the old scan cap and rolls back a failed review including its revision", async () => {
+    const pool = new Pool({ connectionString: url })
+    const store = pgvectorMemoryStore({ pool, dimensions: 3, tablePrefix: "rollback" })
+    const c = memoryCoordinator(store, { identityKeys: ["who"], policyVersion: "v1" })
+    const namespace = "ns"
+    const now = "2026-10-01T00:00:00Z"
+    try {
+      const previous = { ...rec("z", namespace, "old"), data: { who: 1 } }
+      await store.put(previous)
+      await pool.query(`INSERT INTO rollback_memories(id,kind,namespace,content,data,source,confidence,tags,status,created_at,updated_at)
+ SELECT i::text,kind,namespace,content,'{"who":"1"}',source,confidence,tags,status,created_at,updated_at FROM rollback_memories CROSS JOIN generate_series(1,10001) i WHERE id='z'`)
+      await store.put({
+        ...rec("a", namespace, "new"),
+        data: { who: 1, value: 2 },
+        status: "candidate",
+      })
+      const before = await c.get(namespace, "a")
+      const review = {
+        namespace,
+        key: "a",
+        ifRevision: before.etag,
+        now,
+        receipt: { reviewer: "r", securityDomain: "d", idempotencyKey: "k" },
+      }
+      await pool.query("ALTER TABLE rollback_receipts ADD CONSTRAINT injected CHECK (false)")
+      await expect(c.approve(review)).rejects.toThrow(/injected/)
+      expect(await c.get(namespace, "a")).toEqual(before)
+      expect(await store.get("z")).toEqual(previous)
+      await pool.query("ALTER TABLE rollback_receipts DROP CONSTRAINT injected")
+      expect((await c.approve(review)).superseded.map((item) => item.key)).toEqual(["z"])
+      await store.put({ ...previous, id: "extra" })
+      await store.put({ ...previous, id: "other", status: "candidate" })
+      await expect(
+        approveWithReconcile(store, "other", { identityKeys: ["who"], now }),
+      ).rejects.toMatchObject({ code: "memory_invariant_conflict" })
+    } finally {
+      await pool.end()
+    }
+  }, 30000)
 
   test("initSchema is idempotent (running twice does not error)", async () => {
     const pool = new Pool({ connectionString: url })

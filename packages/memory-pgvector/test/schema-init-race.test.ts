@@ -55,7 +55,7 @@ describe.skipIf(!enabled)("concurrent initSchema", () => {
         "SELECT count(*) AS n FROM pg_tables WHERE schemaname = $1",
         [schema],
       )
-      expect(Number(tables.rows[0]?.n)).toBe(2)
+      expect(Number(tables.rows[0]?.n)).toBe(3) // memories, tokens, receipts
     } finally {
       await pool.end()
     }

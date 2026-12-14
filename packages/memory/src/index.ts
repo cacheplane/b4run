@@ -1,3 +1,13 @@
+export {
+  type ApproveResult,
+  approveWithReconcile,
+  classifyWrite,
+  identityOf,
+  MemoryMutationError,
+  type WriteOp,
+  type WritePolicy,
+  writePolicyFor,
+} from "./approval.js"
 export type { BrowseCursorPayload, BrowseCursorValue } from "./browse-cursor.js"
 export {
   BROWSE_CURSOR_VERSION,
@@ -34,20 +44,13 @@ export {
   selectReflectionInput,
 } from "./distill.js"
 export { fuseHybrid, rankKeywordCandidates } from "./hybrid.js"
+export { memoryCoordinator } from "./mutation-coordinator.js"
 export {
   type MemoryScopeTuple,
   parseNamespace,
   routeNamespaceKey,
   serializeNamespace,
 } from "./namespace.js"
-export {
-  type ApproveResult,
-  approveWithReconcile,
-  classifyWrite,
-  type WriteOp,
-  type WritePolicy,
-  writePolicyFor,
-} from "./reconcile.js"
 export {
   DEFAULT_CANDIDATE_POOL,
   DEFAULT_RECALL_WEIGHTS,
@@ -68,11 +71,13 @@ export type {
   BrowseSortField,
   MemoryKind,
   MemoryQuery,
+  MemoryReceipt,
   MemoryRecord,
   MemorySource,
   MemoryStats,
   MemoryStatus,
   MemoryStore,
+  MemoryTransaction,
   VectorRankingOptions,
 } from "./types.js"
 export {

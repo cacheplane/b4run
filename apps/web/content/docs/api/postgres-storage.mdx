@@ -55,6 +55,7 @@ The edge-safe classification covers the root's import graph. It is tested on loc
 | `Thread` | Describe an Agent Protocol thread. |
 | `ThreadStatus` | Name thread runtime status. |
 | `ThreadsStore` | Define the threads-store contract. |
+| `createPostgresStore` | Create a generic Store with an existing SQL pool. |
 | `createPostgresThreadsStore` | Create a threads store. |
 | `InterruptGrantRecord` | Describe a stored approval-grant row. |
 | `InterruptGrantStore` | Define the approval-grant store contract. |
@@ -106,6 +107,7 @@ The `/node` entry also re-exports every root export. The rows below list them ag
 | `Thread` | Re-export the thread type. |
 | `ThreadStatus` | Re-export thread status. |
 | `ThreadsStore` | Re-export the threads-store contract. |
+| `createPostgresStore` | Create a generic Store with an existing pool or Node connection string. |
 | `createPostgresThreadsStore` | Create a Node threads store. |
 | `InterruptGrantRecord` | Re-export the approval-grant row type. |
 | `InterruptGrantStore` | Re-export the approval-grant store contract. |

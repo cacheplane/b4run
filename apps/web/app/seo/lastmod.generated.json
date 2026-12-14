@@ -97,9 +97,9 @@
       "recordDigest": "5d500d21a6fc3de171033b9658113db6c0c913431a412141dea307a90b69f474"
     },
     "/docs/api/memory": {
-      "lastModified": "2026-09-23T17:27:43.000Z",
-      "sourceDigest": "684ed66006c38c16ff1bcf68416af8e1c77fc29021a340e1f13052e40fdace6d",
-      "recordDigest": "77f3777aedf8edc436af2276f319e80c71fe66c99c731fe0d33b10c37c30bb0b"
+      "lastModified": "2026-12-14T06:31:13.108Z",
+      "sourceDigest": "fa09b719de9d6f542f1a411d9ed5269fb1f547939eb9846fe0b3d899c34bb70b",
+      "recordDigest": "76af597e710cc868fe812a9cdb1b9b201993e8f101c3982716a165e7ce7d4ffb"
     },
     "/docs/api/memory-pgvector": {
       "lastModified": "2026-09-23T17:27:43.000Z",
@@ -112,9 +112,9 @@
       "recordDigest": "7ff70abbfa32f4785202afa10159dc274cd395d3bac6179a8b25e1bd6d019425"
     },
     "/docs/api/postgres-storage": {
-      "lastModified": "2026-11-07T02:55:31.000Z",
-      "sourceDigest": "f64a16dab86ad72f30363918b5a6fec03f941ce9fb994e14f451632644642a97",
-      "recordDigest": "ad2a59467e53eb4fac8d4583654cd8b0fecf276fdafc130657d9aa7b78f75088"
+      "lastModified": "2026-12-14T06:31:13.108Z",
+      "sourceDigest": "4074560296fb5a13cd99517a382ba0d0e1a56eb0a6b4d778c14f4b27f8850f13",
+      "recordDigest": "e013049136f0af415b800a055c2f6174e3dc61cc945d56c00532f89caed77634"
     },
     "/docs/api/sandbox": {
       "lastModified": "2026-09-25T03:18:16.000Z",
@@ -122,14 +122,14 @@
       "recordDigest": "ed335a186f36d246daff928e95c194150092f40122f7eaf3724a3929cc65f5b9"
     },
     "/docs/api/sdk": {
-      "lastModified": "2026-11-10T22:29:35.000Z",
-      "sourceDigest": "d9f9687253d37a0a5d66c74b10c5cc7996c5eb3212706df71c856cf72a28cac1",
-      "recordDigest": "907165da8efc0219a69309c30081e8da8e7dbca5b12263b9ecf8eb5d93231973"
+      "lastModified": "2026-12-14T06:31:13.108Z",
+      "sourceDigest": "6085dc7bb74824ef86b57a6e485e4882e712c2e2c53a0451959c8ec9e2f71cf8",
+      "recordDigest": "0ce7aaa71191c27fe1eb9f767825fefe4cf57d386f35d1eb699cb2b0a826faa6"
     },
     "/docs/api/sqlite-storage": {
-      "lastModified": "2026-11-07T02:55:31.000Z",
-      "sourceDigest": "f97999186b0f15a0b097f0f22c024d7fec4cd71873d907d7064e2b929ff54e5f",
-      "recordDigest": "c8f1c87ba99acc4efcfaee0a711c287e5c9c30b663fed7e85a79220854516021"
+      "lastModified": "2026-12-14T06:31:13.108Z",
+      "sourceDigest": "9b6fe84473659af4b45bdedc146561c6c42301f374524259fc45dd41219a11db",
+      "recordDigest": "0ca7191ed3c1fa8436167e5e26866e63f9b6d2a1bbd869e27bfdcf59cb5b16cb"
     },
     "/docs/api/testing": {
       "lastModified": "2026-10-10T03:29:09.000Z",

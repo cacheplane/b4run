@@ -37,6 +37,13 @@ import { scenarios } from "@b4run/sdk/testing"
 
 | Export | Responsibility |
 |---|---|
+| `StoreAdapter` | Read, conditionally write, search and list generic documents. |
+| `StoreAccessRequest` | Describe the principal and complete generic operation. |
+| `StoreAccessPolicy` | Authorize a generic Store operation or constrain collection access. |
+| `StoreItemPredicate` | Select visible items before applying filters or pagination. |
+| `StorePersistence` | Provide atomic mutation and durable reads to a generic adapter. |
+| `StoreRow` | Represent a private stored tuple with its generation and timestamps. |
+| `createStoreAdapter` | Apply literal addressing and live pagination to a persistence provider. |
 | `AgentConfig` | Configure an agent route. |
 | `ConstraintContext` | Describe the live context passed to a tool constraint. |
 | `ConstraintPredicate` | Validate one tool call before execution. |
@@ -316,6 +323,12 @@ The JSON Schema of a `b4.step` value, as data for tooling and for producers in o
 The JSON Schema of `b4.answer` annotations, as data for tooling and for producers in other languages. It is the same schema as `B4_ANSWER_JSON_SCHEMA`. It has no TypeScript exports, runtime classification, or purity claim. Don't execute it as application code.
 
 ## Key contracts
+
+### Generic Store
+
+Use `createSqliteStore` from `@b4run/sqlite-storage` or `createPostgresStore` from `@b4run/postgres-storage`. Each item has a literal namespace array and key. The prefix `["b4", "memory"]` belongs to managed memory. PUT replaces the object and preserves both timestamps for an equal value. Pass the strong ETag from GET to guard a PUT or DELETE.
+
+The caller resolves authorization before dispatch and supplies any collection predicate. Search compares top-level properties by JSON value. Nested object key order is immaterial and arrays stay ordered. Pages reflect current data, so concurrent writes can move items between offset pages. The built-in adapters scan generic rows before filtering and paging.
 
 ### `agent()` and `AgentConfig`
 
