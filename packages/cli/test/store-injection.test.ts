@@ -8,9 +8,9 @@ import type { MiddlewareHandler } from "@b4run/sdk"
 import type { Thread, ThreadsStore } from "@b4run/sqlite-storage"
 import { MemorySaver } from "@langchain/langgraph"
 import { afterEach, describe, expect, it, vi } from "vitest"
-
 import { script } from "../../testing/dist/index.js"
 import { createRuntimeFetchHandler } from "../src/lib/dev/runtime-fetch-handler.js"
+import { createStandaloneNativeHandler } from "./helpers/standalone-native.ts"
 import {
   buildStaticModulesForFixture,
   cleanup,
@@ -240,7 +240,9 @@ describe("createRuntimeFetchHandler — full store/middleware injection", () => 
 
     const before = spyCounts()
 
-    const handler = await createRuntimeFetchHandler({
+    // This fixture supplies the entire standalone store set. The Node
+    // default would add a separate coordinated database for native writes.
+    const handler = await createStandaloneNativeHandler({
       appRoot,
       checkpointer: new MemorySaver(),
       config: {},

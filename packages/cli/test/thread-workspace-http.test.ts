@@ -31,9 +31,8 @@ describe("threadWorkspaceResponse", () => {
     )
     expect(response.status).toBe(422)
     expect(await response.json()).toMatchObject({
-      error: {
-        details: { code: "workspace_response_too_large", maxBytes: INSPECT_RESPONSE_MAX_BYTES },
-      },
+      code: "workspace_response_too_large",
+      metadata: { maxBytes: INSPECT_RESPONSE_MAX_BYTES },
     })
   })
 
@@ -45,7 +44,8 @@ describe("threadWorkspaceResponse", () => {
     const response = threadWorkspaceResponse("t", request, outcome({ "a.txt": text }))
     expect(response.status).toBe(422)
     expect(await response.json()).toMatchObject({
-      error: { details: { code: "workspace_response_too_large" } },
+      code: "workspace_response_too_large",
+      metadata: { maxBytes: INSPECT_RESPONSE_MAX_BYTES },
     })
   })
 

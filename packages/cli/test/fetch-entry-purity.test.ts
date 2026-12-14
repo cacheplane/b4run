@@ -1,4 +1,5 @@
 import { mkdtemp, rm, symlink, writeFile } from "node:fs/promises"
+import { builtinModules } from "node:module"
 import { tmpdir } from "node:os"
 import { dirname, join, resolve } from "node:path"
 import { pathToFileURL } from "node:url"
@@ -64,7 +65,14 @@ async function bundle(entry: string): Promise<{ metafile: Metafile; code: string
     bundle: true,
     conditions: ["import"],
     entryPoints: [join(pkgRoot, "src", entry)],
-    external: [...MODEL_LAYER_EXTERNALS, ...LOADER_EXTERNALS, "node:*"],
+    // The two Node negative controls include ws, which uses bare builtins.
+    // Only those entries get builtin resolution. Keep Fetch shim-free.
+    external: [
+      ...MODEL_LAYER_EXTERNALS,
+      ...LOADER_EXTERNALS,
+      "node:*",
+      ...(entry === "runtime-exports.ts" || entry === "index.ts" ? builtinModules : []),
+    ],
     format: "esm",
     logLevel: "silent",
     mainFields: ["module", "main"],
@@ -326,11 +334,12 @@ describe("@b4run/cli/fetch graph purity", () => {
     expect(ownNodeImportEdges(metafile)).toEqual([])
   }, 120_000)
 
-  it("reaches no sqlite and no commander module", async () => {
+  it("reaches no SQLite, commander or Node WebSocket module", async () => {
     const { metafile } = await bundle("fetch-exports.ts")
     const inputs = graphInputs(metafile)
     expect(inputs.filter((i) => i.includes("sqlite"))).toEqual([])
     expect(inputs.filter((i) => i.includes("commander"))).toEqual([])
+    expect(inputs.filter((i) => i.includes("protocol/node-upgrade"))).toEqual([])
   }, 120_000)
 
   it("contains no node: import from anywhere in the graph", async () => {
@@ -382,6 +391,7 @@ describe("@b4run/cli/fetch graph purity", () => {
   it("detects violations — the node ./runtime entry fails every check", async () => {
     const { metafile } = await bundle("runtime-exports.ts")
     expect(ownNodeImportEdges(metafile).length).toBeGreaterThan(0)
+    expect(graphInputs(metafile).some((i) => i.includes("protocol/node-upgrade"))).toBe(true)
     expect(graphInputs(metafile).some((i) => i.includes("sqlite"))).toBe(true)
     expect(nodeImportEdges(metafile).length).toBeGreaterThan(0)
     expect(loaderImportEdges(metafile).length).toBeGreaterThan(0)
