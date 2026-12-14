@@ -1,10 +1,10 @@
-import type { IncomingMessage } from "node:http"
+import { type IncomingMessage, STATUS_CODES } from "node:http"
 import type { Duplex } from "node:stream"
 import WebSocket, { WebSocketServer } from "ws"
 import { createProtocolThreadReader } from "../../runtime/thread-resources.js"
 import { requestPrincipal, setRequestPrincipal } from "../auth.js"
 import { corsResponseHeaders } from "../cors.js"
-import { toWebRequest, writeUpgradeResponse } from "../node-web-adapter.js"
+import { toWebRequest } from "../node-web-adapter.js"
 import type { RuntimeFetchHandler } from "../runtime-fetch-core.js"
 import { ProtocolError, protocolAspError, protocolErrorResponse } from "./errors.js"
 import { bindProtocolBody, requireNoQuery } from "./http.js"
@@ -19,6 +19,21 @@ import { parseProtocolJson } from "./validate.js"
 type Binding = NonNullable<RuntimeFetchHandler["websocket"]>
 const requestBytes = 1024 * 1024
 const viewerBytes = 4 * requestBytes
+
+/** Fail a handshake with an ordinary HTTP error before giving the socket to ws. */
+async function writeUpgradeResponse(socket: Duplex, response: Response) {
+  const body = Buffer.from(await response.arrayBuffer())
+  const lines = [
+    `HTTP/1.1 ${response.status} ${STATUS_CODES[response.status]}`,
+    "Connection: close",
+    "Cache-Control: no-store",
+    "Content-Type: application/json",
+    `Content-Length: ${body.byteLength}`,
+  ]
+  if (response.status === 429) lines.push("Retry-After: 1")
+  socket.write(`${lines.join("\r\n")}\r\n\r\n`)
+  socket.end(body)
+}
 
 async function authenticate(binding: Binding, request: Request) {
   const auth = await binding.resolve?.(request)

@@ -1,5 +1,4 @@
-import { type IncomingMessage, type ServerResponse, STATUS_CODES } from "node:http"
-import type { Duplex } from "node:stream"
+import type { IncomingMessage, ServerResponse } from "node:http"
 
 /**
  * The request body as a web stream the adapter owns. Nothing touches the socket
@@ -208,19 +207,4 @@ export async function writeNodeResponse(res: ServerResponse, response: Response)
     res.off("error", onDisconnect)
     reader.releaseLock()
   }
-}
-
-/** Fail a handshake with an ordinary HTTP error before giving the socket to ws. */
-export async function writeUpgradeResponse(socket: Duplex, response: Response) {
-  const body = Buffer.from(await response.arrayBuffer())
-  const lines = [
-    `HTTP/1.1 ${response.status} ${STATUS_CODES[response.status]}`,
-    "Connection: close",
-    "Cache-Control: no-store",
-    "Content-Type: application/json",
-    `Content-Length: ${body.byteLength}`,
-  ]
-  if (response.status === 429) lines.push("Retry-After: 1")
-  socket.write(`${lines.join("\r\n")}\r\n\r\n`)
-  socket.end(body)
 }
