@@ -181,14 +181,13 @@ export function memoryCoordinator(
             existing.namespace === namespace &&
             existing.kind === input.kind &&
             JSON.stringify(existing.data) === JSON.stringify(normalized.data)
-          const active =
-            writePolicyFor(input.kind).mode === "reconcile"
-              ? uniqueActive(matches)
-              : same && existing?.status === "active"
-                ? existing
-                : undefined
+          const semantic = writePolicyFor(input.kind).mode === "reconcile"
+          const active = semantic ? uniqueActive(matches) : undefined
           const already = active && JSON.stringify(active.data) === JSON.stringify(normalized.data)
-          const edit = same && existing?.status === "candidate"
+          const edit =
+            same &&
+            existing?.status === "candidate" &&
+            (semantic || (ifMatch !== undefined && ifMatch !== "*"))
           if (ifMatch !== undefined && !edit)
             throw new MemoryMutationError(
               412,

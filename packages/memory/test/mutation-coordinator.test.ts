@@ -144,3 +144,21 @@ it("rolls back both status transitions and revisions when receipt insertion fail
     rmSync(dir, { recursive: true, force: true })
   }
 })
+
+it.each(["episodic", "reflection"] as const)(
+  "keeps distinct %s proposals when derived IDs collide",
+  async (kind) => {
+    const store = sqliteMemoryStore({ path: ":memory:" })
+    const c = memoryCoordinator(store, policy)
+    const input = { ...fact("same", "value"), kind }
+    const first = await c.propose(input, "first")
+    const second = await c.propose(input, "second")
+    expect(second.record.id).not.toBe(first.record.id)
+    expect(await c.propose(input, "second")).toEqual(second)
+    await approveWithReconcile(store, first.record.id, { ...policy, now })
+    const third = await c.propose(input, "third")
+    expect(third.action).toBe("candidate")
+    expect(third.record.id).not.toBe(first.record.id)
+    expect(await store.search({ namespace, status: "candidate" })).toHaveLength(2)
+  },
+)

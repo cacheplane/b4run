@@ -1,4 +1,4 @@
-import type { MemoryKind, MemoryRecord, MemoryStore } from "./types.js"
+import type { MemoryKind, MemoryRecord, MemoryStore, MemoryTransaction } from "./types.js"
 
 export type WritePolicy = { readonly mode: "reconcile" } | { readonly mode: "append" }
 
@@ -63,10 +63,21 @@ export interface ApproveResult {
   readonly identityKeys: readonly string[]
 }
 
+// Both databases receive managed addresses as UTF-8 TEXT. Reject inputs
+// that would be replaced or truncated before comparing the exact address.
+function checkAddress(value: string) {
+  if (typeof value !== "string" || value.includes("\0") || /[\uD800-\uDFFF]/u.test(value))
+    throw new MemoryMutationError(422, "invalid_argument", "Invalid memory address")
+}
 export function requireTransaction(store: MemoryStore) {
   if (!store.transact)
     throw new MemoryMutationError(503, "storage_unavailable", "Transactional memory is unavailable")
-  return store.transact.bind(store)
+  const transact = store.transact.bind(store)
+  return async <T>(request: MemoryTransaction<T>) => {
+    checkAddress(request.id)
+    checkAddress(request.namespace)
+    return transact(request)
+  }
 }
 
 export function requireRecord(record: MemoryRecord | null | undefined, namespace: string) {
@@ -134,6 +145,7 @@ export async function approveWithReconcile(
   opts: { readonly identityKeys: readonly string[]; readonly now: string },
 ): Promise<ApproveResult> {
   const transact = requireTransaction(store)
+  checkAddress(id)
   const hint = await store.get(id)
   if (!hint) throw new MemoryMutationError(404, "not_found", "memory not found")
   const namespace = hint.namespace

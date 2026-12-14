@@ -30,3 +30,15 @@ it("binds strong validators to address, generation and policy, even at identical
     code: "not_candidate",
   })
 })
+
+it("rejects managed addresses that native text bindings would alias", async () => {
+  const store = sqliteMemoryStore({ path: ":memory:" })
+  const c = memoryCoordinator(store, policy)
+  const original = fact("a\ufffdb", "red")
+  await store.put(original)
+  await expect(c.delete(namespace, "a\ud800b")).rejects.toMatchObject({ status: 422 })
+  await expect(c.propose({ ...original, namespace: "\ud800" }, "one")).rejects.toMatchObject({
+    status: 422,
+  })
+  expect(await store.get(original.id)).toEqual(original)
+})

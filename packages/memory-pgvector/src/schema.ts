@@ -86,6 +86,11 @@ export async function initSchema(
       ADVISORY_LOCK_CLASS,
       advisoryLockId("pgvector:extension"),
     ])
+    // Coordinate custom schema creation with the generic Postgres adapters.
+    await client.query("SELECT pg_advisory_xact_lock($1, $2)", [
+      ADVISORY_LOCK_CLASS,
+      advisoryLockId(`schema:${schema}`),
+    ])
     await client.query("CREATE EXTENSION IF NOT EXISTS vector")
     await client.query(`CREATE SCHEMA IF NOT EXISTS ${schema}`)
     await client.query(`CREATE TABLE IF NOT EXISTS ${t} (
