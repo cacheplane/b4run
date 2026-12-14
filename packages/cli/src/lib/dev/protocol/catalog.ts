@@ -36,6 +36,9 @@ export interface AgentCatalogOptions extends Omit<AgUiCapabilitiesRequestOptions
     route: RuntimeRegistryEntry,
     descriptor: boolean,
   ) => B4Agent["capabilities"]
+  readonly storeCapability?: (
+    request: Request,
+  ) => Promise<import("@b4run/sdk/agent-protocol").CapabilityStoreV1 | undefined>
   readonly messageSchema?: ResolvedAgentSchema
   readonly limits: AgentLimitsV1
   /** Already resolved adapter schema documents, keyed by exact canonical ID. */
@@ -242,7 +245,9 @@ export async function createAgentCatalog(options: AgentCatalogOptions): Promise<
         options.resolved ?? {},
       )
       const descriptor = route.mode === "agent" && isB4Agent(prepared?.module.entry)
+      const store = await options.storeCapability?.(options.request)
       const capabilities: B4Agent["capabilities"] = {
+        ...(store ? { "run.b4.store": store } : {}),
         ...options.capabilities?.(route, descriptor),
         // Its native declaration is kept whole, including unknown omissions.
         "run.b4.agui": {

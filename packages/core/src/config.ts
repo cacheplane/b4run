@@ -9,6 +9,7 @@ export function agentProtocolDefaultAgentId(config: B4Config | undefined): strin
   if (typeof protocol !== "object" || protocol === null || Array.isArray(protocol)) {
     throw new Error("server.agentProtocol must be an object")
   }
+  validateProtocolStore(protocol.store)
   const id = protocol.defaultAgentId
   if (id === undefined) return undefined
   if (typeof id !== "string" || id.length === 0 || id.trim() !== id) {
@@ -92,4 +93,35 @@ export function seedB4Config(appRoot: string, config: B4Config): void {
 /** Test-only: clear the memo so fixtures can reload a mutated config. */
 export function __clearB4ConfigCacheForTests(): void {
   configCache.clear()
+}
+
+function validateProtocolStore(
+  store: NonNullable<NonNullable<B4Config["server"]>["agentProtocol"]>["store"],
+) {
+  if (store === undefined) return
+  const invalid = (field: string): never => {
+    throw new Error("Invalid server.agentProtocol.store" + field)
+  }
+  if (!store || typeof store !== "object" || Array.isArray(store)) invalid("")
+  for (const key of ["access", "candidateWrite"] as const)
+    if (store[key] !== undefined && typeof store[key] !== "function") invalid("." + key)
+  for (const key of ["securityDomain", "policyVersion"] as const)
+    if (store[key] !== undefined && (typeof store[key] !== "string" || !store[key].trim()))
+      invalid("." + key)
+  const retention = store.receiptRetentionMs
+  if (retention !== undefined && (!Number.isSafeInteger(retention) || retention <= 0))
+    invalid(".receiptRetentionMs")
+  const adapter = store.adapter
+  if (adapter !== undefined)
+    for (const method of [
+      "ready",
+      "close",
+      "get",
+      "put",
+      "delete",
+      "search",
+      "listNamespaces",
+    ] as const) {
+      if (typeof adapter?.[method] !== "function") invalid(".adapter." + method)
+    }
 }

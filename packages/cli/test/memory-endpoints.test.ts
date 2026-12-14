@@ -6,7 +6,8 @@ import type { MemoryRecord } from "@b4run/memory"
 import { sqliteMemoryStore } from "@b4run/memory"
 import { afterEach, describe, expect, test } from "vitest"
 
-import { startRuntimeServer } from "../src/lib/dev/runtime-server.js"
+import { startRuntimeServer } from "../src/lib/dev/runtime-server.ts"
+import { memoryReview } from "./helpers/memory-review.ts"
 
 const tempDirs: string[] = []
 const servers: Array<{ close: () => Promise<void> }> = []
@@ -16,57 +17,61 @@ afterEach(async () => {
   await Promise.all(tempDirs.splice(0).map((dir) => rm(dir, { force: true, recursive: true })))
 })
 
-describe("memory-candidate HTTP endpoints", () => {
-  test("GET /memory/candidates lists seeded candidates", async () => {
+const scope = "workspace=fixture|route=/noop"
+const namespace = ["b4", "memory", scope]
+
+async function reviewServer(appRoot: string) {
+  const server = await startRuntimeServer({ appRoot })
+  servers.push(server)
+  return memoryReview({ base: server.url })
+}
+
+describe("managed memory through Store HTTP", () => {
+  test("search returns the candidate at its full address", async () => {
     const appRoot = await createFixtureApp()
     await seedRecord(appRoot, {
       id: "memory_cand_list",
       content: "The user prefers concise summaries.",
       status: "candidate",
     })
-    const server = await startRuntimeServer({ appRoot })
-    servers.push(server)
-
-    const response = await fetch(new URL("/memory/candidates", server.url))
+    const review = await reviewServer(appRoot)
+    const response = await review.candidates()
     expect(response.status).toBe(200)
-    const body = (await response.json()) as { candidates: MemoryRecord[] }
-    expect(body.candidates).toHaveLength(1)
-    expect(body.candidates[0]?.id).toBe("memory_cand_list")
-    expect(body.candidates[0]?.status).toBe("candidate")
+    expect(await response.json()).toMatchObject({
+      items: [
+        {
+          namespace,
+          key: "memory_cand_list",
+          value: { id: "memory_cand_list", status: "candidate" },
+        },
+      ],
+    })
   })
 
-  test("POST /memory/candidates/:id/approve flips a candidate to active", async () => {
+  test("approval activates the candidate and removes it from candidate searches", async () => {
     const appRoot = await createFixtureApp()
+    const key = "memory_cand_approve"
     await seedRecord(appRoot, {
-      id: "memory_cand_approve",
+      id: key,
       content: "The user wants primary sources cited.",
       status: "candidate",
     })
-    const server = await startRuntimeServer({ appRoot })
-    servers.push(server)
-
-    const response = await fetch(
-      new URL("/memory/candidates/memory_cand_approve/approve", server.url),
-      { method: "POST" },
-    )
+    const review = await reviewServer(appRoot)
+    const response = await review.approve(await review.inspect(scope, key))
     expect(response.status).toBe(200)
-    const body = (await response.json()) as {
-      record: MemoryRecord
-      action: string
-      superseded: MemoryRecord[]
-    }
-    expect(body.record.id).toBe("memory_cand_approve")
-    expect(body.record.status).toBe("active")
-    expect(body.action).toBe("activated")
-    expect(body.superseded).toEqual([])
-
-    // No longer a candidate.
-    const listResponse = await fetch(new URL("/memory/candidates", server.url))
-    const listBody = (await listResponse.json()) as { candidates: MemoryRecord[] }
-    expect(listBody.candidates.find((rec) => rec.id === "memory_cand_approve")).toBeUndefined()
+    expect(await response.json()).toMatchObject({
+      item: { namespace, key, value: { id: key, status: "active" } },
+      action: "activated",
+      superseded: [],
+      removed: [],
+      replayed: false,
+    })
+    const list = await review.candidates()
+    expect(list.status).toBe(200)
+    expect(await list.json()).toEqual({ items: [] })
   })
 
-  test("POST /memory/candidates/:id/approve supersedes a contradicting active record", async () => {
+  test("approval supersedes a contradicting active record", async () => {
     const appRoot = await createFixtureApp()
     // Same identity (default keys [subject, predicate]), different value —
     // approval must supersede the active row, not leave two actives.
@@ -82,23 +87,27 @@ describe("memory-candidate HTTP endpoints", () => {
       status: "candidate",
       data: { subject: "user", predicate: "prefers", object: "short summaries" },
     })
-    const server = await startRuntimeServer({ appRoot })
-    servers.push(server)
-
-    const response = await fetch(
-      new URL("/memory/candidates/memory_cand_contradiction/approve", server.url),
-      { method: "POST" },
-    )
+    const review = await reviewServer(appRoot)
+    const key = "memory_cand_contradiction"
+    const response = await review.approve(await review.inspect(scope, key))
     expect(response.status).toBe(200)
-    const body = (await response.json()) as {
-      record: MemoryRecord
-      action: string
-      superseded: MemoryRecord[]
-    }
-    expect(body.record.id).toBe("memory_cand_contradiction")
-    expect(body.record.status).toBe("active")
-    expect(body.action).toBe("superseded")
-    expect(body.superseded.map((rec) => rec.id)).toEqual(["memory_active_old"])
+    expect(await response.json()).toMatchObject({
+      item: {
+        namespace,
+        key,
+        value: { id: key, status: "active", supersedes: ["memory_active_old"] },
+      },
+      action: "superseded",
+      superseded: [
+        {
+          namespace,
+          key: "memory_active_old",
+          value: { status: "superseded" },
+        },
+      ],
+      removed: [],
+      replayed: false,
+    })
 
     // The old record is demoted in the store — no two-actives state.
     const store = sqliteMemoryStore({ path: join(appRoot, ".b4", "memory.sqlite") })
@@ -109,64 +118,48 @@ describe("memory-candidate HTTP endpoints", () => {
     expect(approved?.supersedes).toContain("memory_active_old")
   })
 
-  test("POST /memory/candidates/:id/approve returns 404 for an unknown id", async () => {
-    const appRoot = await createFixtureApp()
-    const server = await startRuntimeServer({ appRoot })
-    servers.push(server)
-
-    const response = await fetch(new URL("/memory/candidates/no-such-id/approve", server.url), {
-      method: "POST",
+  test("approval returns a non-disclosing 404 for an unknown key", async () => {
+    const review = await reviewServer(await createFixtureApp())
+    const response = await review.approve({
+      namespace,
+      key: "no-such-id",
+      if_revision: '"unknown"',
     })
     expect(response.status).toBe(404)
-    const body = (await response.json()) as { error?: { kind?: string; message?: string } }
-    expect(body.error?.kind).toBe("request_error")
-    expect(body.error?.message).toMatch(/no-such-id/)
+    expect(await response.json()).toEqual({
+      code: "not_found",
+      message: "Resource not found",
+    })
   })
 
-  test("POST /memory/candidates/:id/approve returns 409 for a non-candidate record", async () => {
+  test("approval returns 409 for a non-candidate record", async () => {
     const appRoot = await createFixtureApp()
+    const key = "memory_already_active"
     await seedRecord(appRoot, {
-      id: "memory_already_active",
+      id: key,
       content: "Already active, not a candidate.",
       status: "active",
     })
-    const server = await startRuntimeServer({ appRoot })
-    servers.push(server)
-
-    const response = await fetch(
-      new URL("/memory/candidates/memory_already_active/approve", server.url),
-      { method: "POST" },
-    )
+    const review = await reviewServer(appRoot)
+    const response = await review.approve(await review.inspect(scope, key))
     expect(response.status).toBe(409)
-    const body = (await response.json()) as { error?: { kind?: string; message?: string } }
-    expect(body.error?.kind).toBe("request_error")
-    expect(body.error?.message).toMatch(/not a candidate/)
+    expect(await response.json()).toMatchObject({ code: "not_candidate" })
   })
 
-  test("POST /memory/candidates/:id/reject deletes the record", async () => {
+  test("conditional DELETE removes only the reviewed candidate and returns an empty 204", async () => {
     const appRoot = await createFixtureApp()
+    const key = "memory_cand_reject"
     await seedRecord(appRoot, {
-      id: "memory_cand_reject",
+      id: key,
       content: "The user wants footnotes.",
       status: "candidate",
     })
-    const server = await startRuntimeServer({ appRoot })
-    servers.push(server)
-
-    const response = await fetch(
-      new URL("/memory/candidates/memory_cand_reject/reject", server.url),
-      { method: "POST" },
-    )
-    expect(response.status).toBe(200)
-    const body = (await response.json()) as { ok: boolean }
-    expect(body.ok).toBe(true)
-
-    // Gone: a follow-up approve on the same id now 404s.
-    const approveResponse = await fetch(
-      new URL("/memory/candidates/memory_cand_reject/approve", server.url),
-      { method: "POST" },
-    )
-    expect(approveResponse.status).toBe(404)
+    const review = await reviewServer(appRoot)
+    const inspected = await review.inspect(scope, key)
+    const response = await review.remove(inspected)
+    expect(response.status).toBe(204)
+    expect(await response.text()).toBe("")
+    expect((await review.approve(inspected)).status).toBe(404)
   })
 })
 
@@ -177,7 +170,7 @@ async function seedRecord(
   const store = sqliteMemoryStore({ path: join(appRoot, ".b4", "memory.sqlite") })
   const record: MemoryRecord = {
     kind: "semantic",
-    namespace: "workspace=fixture|route=/noop",
+    namespace: scope,
     data: {},
     source: { type: "eval", id: "seed" },
     confidence: 1,
@@ -190,8 +183,9 @@ async function seedRecord(
 }
 
 async function createFixtureApp(): Promise<string> {
-  const appRoot = await mkdtemp(join(tmpdir(), "b4-cli-memory-endpoints-"))
-  tempDirs.push(appRoot)
+  const parent = await mkdtemp(join(tmpdir(), "b4-cli-memory-endpoints-"))
+  tempDirs.push(parent)
+  const appRoot = join(parent, "fixture")
   const files: Readonly<Record<string, string>> = {
     "b4.config.ts": "export default {};\n",
     "package.json": '{"type":"module"}\n',

@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { createAimock, script } from "../../testing/dist/index.js"
 import { createRuntimeFetchHandler } from "../src/lib/dev/runtime-fetch-handler.js"
+import { memoryReview } from "./helpers/memory-review.ts"
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..", "..")
 
@@ -82,9 +83,12 @@ const memorySqlitePath = (appRoot: string) => join(appRoot, ".b4", "memory.sqlit
 
 async function getMemoryCandidates(
   handler: Awaited<ReturnType<typeof createRuntimeFetchHandler>>,
-): Promise<{ status: number; body: { candidates: unknown[] } }> {
-  const response = await handler.fetch(new Request("http://localhost/memory/candidates"))
-  return { body: (await response.json()) as { candidates: unknown[] }, status: response.status }
+): Promise<{ status: number; body: { items: unknown[] } }> {
+  const response = await memoryReview({ send: handler.fetch }).candidates()
+  return {
+    body: (await response.json()) as { items: unknown[] },
+    status: response.status,
+  }
 }
 
 /** Point OPENAI_BASE_URL/OPENAI_API_KEY at a local aimock instance for the
@@ -122,7 +126,7 @@ describe("createRuntimeFetchHandler — lazy memory store", () => {
   // (2) First touch opens the store, on demand
   // -------------------------------------------------------------------
 
-  it("opens .b4/memory.sqlite (and serves 200) on the first /memory/candidates hit", async () => {
+  it("opens .b4/memory.sqlite (and serves 200) on the first managed Store search", async () => {
     const appRoot = await fixtureApp()
     const handler = await createRuntimeFetchHandler({ appRoot })
     cleanup.push(() => handler.close())
@@ -132,7 +136,7 @@ describe("createRuntimeFetchHandler — lazy memory store", () => {
     const { status, body } = await getMemoryCandidates(handler)
 
     expect(status).toBe(200)
-    expect(body.candidates).toEqual([])
+    expect(body.items).toEqual([])
     expect(existsSync(memorySqlitePath(appRoot))).toBe(true)
   })
 
@@ -140,7 +144,7 @@ describe("createRuntimeFetchHandler — lazy memory store", () => {
   // (3) Two requests reuse one store (memoized thunk — one construction)
   // -------------------------------------------------------------------
 
-  it("constructs the sqlite memory store exactly once across two /memory/candidates requests", async () => {
+  it("constructs the sqlite memory store exactly once across two managed Store searches", async () => {
     const appRoot = await fixtureApp()
     const handler = await createRuntimeFetchHandler({ appRoot })
     cleanup.push(() => handler.close())
@@ -158,10 +162,10 @@ describe("createRuntimeFetchHandler — lazy memory store", () => {
 
   // -------------------------------------------------------------------
   // (4) One store serves both the capability (remember/recall) path and the
-  // /memory/candidates HTTP path.
+  // Store search path.
   // -------------------------------------------------------------------
 
-  it("shares one store between the memory capability and the /memory/candidates routes", async () => {
+  it("shares one store between the memory capability and Store search", async () => {
     const appRoot = await memoryAgentFixtureApp()
     await withAimock(
       script()
@@ -202,10 +206,10 @@ describe("createRuntimeFetchHandler — lazy memory store", () => {
     )
     expect(runResponse.status).toBe(200)
 
-    // HTTP path: the same candidate must be visible via /memory/candidates.
+    // HTTP path: the same candidate must be visible via Store search.
     const { status, body } = await getMemoryCandidates(handler)
     expect(status).toBe(200)
-    expect(body.candidates).toHaveLength(1)
+    expect(body.items).toHaveLength(1)
 
     // Exactly one sqlite open serves BOTH call sites.
     expect(vi.mocked(sqliteMemoryStore).mock.calls.length).toBe(opensBefore + 1)

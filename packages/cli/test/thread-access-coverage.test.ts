@@ -25,13 +25,7 @@ const GATED = [
   routeKey("PUT", /^\/workspace\/sources\/(?<digest>[^/?#]+)(?:\?.*)?$/),
 ]
 
-const EXEMPT = [
-  routeKey("GET", /^\/healthz(?:\?.*)?$/),
-  routeKey("GET", /^\/readyz(?:\?.*)?$/),
-  routeKey("GET", /^\/memory\/candidates(?:\?.*)?$/),
-  routeKey("POST", /^\/memory\/candidates\/(?<id>[^/?#]+)\/approve(?:\?.*)?$/),
-  routeKey("POST", /^\/memory\/candidates\/(?<id>[^/?#]+)\/reject(?:\?.*)?$/),
-]
+const EXEMPT = [routeKey("GET", /^\/healthz(?:\?.*)?$/), routeKey("GET", /^\/readyz(?:\?.*)?$/)]
 
 it("classifies every native route by method and pattern", () => {
   const routes = buildRouteTable({} as unknown as Parameters<typeof buildRouteTable>[0])

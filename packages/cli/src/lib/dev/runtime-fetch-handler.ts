@@ -10,9 +10,10 @@
  */
 
 import { lstatSync } from "node:fs"
-import { join } from "node:path"
-import { sqliteRuntimeStorage } from "@b4run/sqlite-storage"
+import { dirname, join } from "node:path"
+import { createSqliteStore, sqliteRuntimeStorage } from "@b4run/sqlite-storage"
 import { nodeBootFallbacks, toPosixAppRoot } from "../runtime/execute-route.js"
+import { loadRouteMemory } from "../runtime/load-memory.js"
 import {
   createRuntimeFetchHandler as createRuntimeFetchHandlerCore,
   type RuntimeFetchHandler,
@@ -27,6 +28,13 @@ export async function createRuntimeFetchHandler(
   return await createRuntimeFetchHandlerCore({
     ...options,
     nodeLifetime: true,
+    ...(!options.requestStores && options.protocolProfile !== "host-reduced"
+      ? { defaultStore: () => createSqliteStore({ path: join(appRoot, ".b4", "store.sqlite") }) }
+      : {}),
+    loadStoreMemory: async (entry) => {
+      const file = join(dirname(entry), "memory.ts")
+      return lstatSync(file, { throwIfNoEntry: false }) ? loadRouteMemory(file) : null
+    },
     ...(!options.runtimeStorage && !options.requestStores
       ? {
           runtimeStorage: sqliteRuntimeStorage(appRoot),

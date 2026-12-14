@@ -30,6 +30,7 @@ export interface EdgeCapabilityInput {
     | "memory"
     | "permissions"
     | "sandbox"
+    | "server"
     | "threadsStore"
     | "toolOutput"
   >
@@ -68,6 +69,12 @@ const EDGE_OVERRIDDEN_STORES: readonly {
     capability: "a custom permissions store",
     outcome: "replaced by the Postgres permissions store the emitted stores.mjs builds per request",
     read: (c) => c.permissions?.store,
+  },
+  {
+    key: "server.agentProtocol.store.adapter",
+    capability: "a custom Agent Protocol Store adapter",
+    outcome: "dropped and the emitted worker has no generic Store adapter",
+    read: (c) => c.server?.agentProtocol?.store?.adapter,
   },
   {
     key: "memory.store",
@@ -137,6 +144,18 @@ export function collectEdgeCapabilityViolations(
         remedy: `Remove \`backends.${kind}\``,
       })
     }
+  }
+
+  const storePolicy = config.server?.agentProtocol?.store
+  for (const field of ["access", "candidateWrite"] as const) {
+    if (storePolicy?.[field] === undefined) continue
+    const key = "server.agentProtocol.store." + field
+    violations.push({
+      capability: "a custom Agent Protocol Store policy",
+      source: "`" + key + "` in b4.config.ts",
+      reason: "the emitted worker cannot serialize a policy function or enforce it at runtime",
+      remedy: "Supply the policy and its durable adapter directly to a compatible host",
+    })
   }
 
   // A configured store handle is the quietest failure of the lot: nothing

@@ -1,9 +1,14 @@
-import { createHash } from "node:crypto"
+import { sha256Hex } from "@b4run/sdk/pure"
 import { MemoryMutationError } from "./approval.js"
 import type { MemoryRecord } from "./types.js"
 
 export function digest(...fields: unknown[]) {
-  return createHash("sha256").update(JSON.stringify(fields)).digest("base64url")
+  // Encode the digest bytes, preserving existing ETags and durable receipt keys.
+  const hex = sha256Hex(JSON.stringify(fields))
+  let binary = ""
+  for (let i = 0; i < hex.length; i += 2)
+    binary += String.fromCharCode(Number.parseInt(hex.slice(i, i + 2), 16))
+  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "")
 }
 
 export function revision(current: { record: MemoryRecord; generation: string }, policy: string) {

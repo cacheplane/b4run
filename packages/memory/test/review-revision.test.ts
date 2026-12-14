@@ -1,6 +1,22 @@
+import { createHash } from "node:crypto"
 import { expect, it } from "vitest"
-import { memoryCoordinator, sqliteMemoryStore } from "../src/index.js"
+import { sqliteMemoryStore } from "../src/index.js"
+import { memoryCoordinator } from "../src/reconcile.js"
+import { digest } from "../src/revision.js"
 import { fact, namespace, now, policy } from "./review-fixture.js"
+
+it("preserves the SHA-256 base64url format of existing revisions and receipt keys", () => {
+  for (const fields of [
+    [],
+    ["approve", "domain", "reviewer", "request-id"],
+    ["🌎", "é", "123", ["first", "second"]],
+    [{ data: { city: "東京".repeat(100) } }, "policy", undefined],
+  ]) {
+    expect(digest(...fields)).toBe(
+      createHash("sha256").update(JSON.stringify(fields)).digest("base64url"),
+    )
+  }
+})
 
 it("binds strong validators to address, generation and policy, even at identical times", async () => {
   const store = sqliteMemoryStore({ path: ":memory:" })
@@ -41,4 +57,48 @@ it("rejects managed addresses that native text bindings would alias", async () =
     status: 422,
   })
   expect(await store.get(original.id)).toEqual(original)
+})
+
+it("rejects a conditional edit that would resolve to another active record without saving a receipt", async () => {
+  const store = sqliteMemoryStore({ path: ":memory:" })
+  const c = memoryCoordinator(store, policy)
+  const candidate = fact("candidate", "red")
+  await store.put(candidate)
+  await store.put(fact("active", "red", "active"))
+  const before = await c.get(namespace, candidate.id)
+  await expect(c.propose(candidate, "edit", before.etag)).rejects.toMatchObject({
+    status: 409,
+    code: "not_candidate",
+  })
+  expect(await c.get(namespace, candidate.id)).toEqual(before)
+  await c.delete(namespace, "active")
+  expect(await c.propose(candidate, "edit", before.etag)).toEqual({
+    action: "candidate",
+    record: candidate,
+  })
+})
+
+it("retains a candidate vector across metadata edits and invalidates it on changed text", async () => {
+  const store = sqliteMemoryStore({ path: ":memory:" })
+  const c = memoryCoordinator(store, policy)
+  const original = fact("vector", "red")
+  const embedding = new Float32Array([1, 0])
+  await store.put(original, { embedding, embeddingModel: "test" })
+  const nearest = () =>
+    store.search({
+      namespace,
+      query: "unrelated",
+      queryEmbedding: embedding,
+      embedderId: "test",
+      status: "candidate",
+    })
+  const tagged = { ...original, tags: ["reviewed"] }
+  await c.propose(tagged, "tags", (await c.get(namespace, original.id)).etag)
+  expect(await nearest()).toEqual([tagged])
+  await c.propose(
+    { ...tagged, content: "changed" },
+    "text",
+    (await c.get(namespace, original.id)).etag,
+  )
+  expect(await nearest()).toEqual([])
 })

@@ -383,6 +383,10 @@ export interface CapabilityStoreV1 {
   readonly generic: boolean
   readonly managedMemory: boolean
   readonly conditionalWrites: true
+  readonly filter?: "top-level-equality"
+  readonly managedPrefix?: readonly ["b4", "memory"]
+  readonly approvalVersion?: 1
+  readonly receiptRetentionMs?: number
   readonly approval: boolean
 }
 export interface B4AgentCapabilities {

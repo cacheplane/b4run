@@ -138,7 +138,7 @@ export interface AgUiFetchRequestOptions {
   /**
    * Lazy, memoized, boot-built thunk for the shared memory store, forwarded
    * into route execution so the memory capability reuses the same store the
-   * `/memory/candidates*` HTTP routes use, instead of opening its own.
+   * `/store/items*` HTTP routes use, instead of opening its own.
    * Optional so direct callers (tests) keep their existing behavior.
    */
   readonly getMemoryStore?: () => Promise<MemoryStoreLike>

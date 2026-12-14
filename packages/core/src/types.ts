@@ -254,10 +254,24 @@ export interface B4Config {
      * A sole public runnable route is selected automatically when omitted. */
     readonly agentProtocol?: {
       readonly defaultAgentId?: string
+      /** Durable documents and managed-memory review. The host owns injected adapters. */
+      readonly store?: {
+        readonly adapter?: import("@b4run/sdk").StoreAdapter
+        readonly access?: import("@b4run/sdk").StoreAccessPolicy
+        readonly securityDomain?: string
+        readonly policyVersion?: string
+        readonly receiptRetentionMs?: number
+        /** Further restrict conditional edits of existing pending candidates. */
+        readonly candidateWrite?: (input: {
+          readonly principal: B4Principal | undefined
+          readonly current: import("./capabilities/types.js").MemoryRecordLike
+          readonly value: Readonly<Record<string, unknown>>
+        }) => boolean | Promise<boolean>
+      }
     }
     /**
      * Cross-origin access to the B4.run endpoints (`/agui/*`, `/threads/*`,
-     * `/memory/*`). Omit and the runtime sends no `Access-Control-*` header at
+     * `/store/*`). Omit and the runtime sends no `Access-Control-*` header at
      * all, which means a browser on another origin cannot call it — the
      * default, because opening a server to other origins is a deployment
      * decision.
@@ -502,7 +516,7 @@ export interface CorsConfig {
   readonly origins: readonly string[] | "*"
   /** Allow cookies and `Authorization` cross-origin. Default false. */
   readonly credentials?: boolean
-  /** Methods advertised in a preflight. Default: GET, POST, DELETE, OPTIONS. */
+  /** Methods advertised in a preflight. Default: GET, POST, PUT, DELETE, OPTIONS. */
   readonly methods?: readonly string[]
   /**
    * Request headers advertised in a preflight. Default: echo whatever the

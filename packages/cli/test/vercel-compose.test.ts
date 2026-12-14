@@ -324,12 +324,11 @@ describe("the scoped runtime route covers every B4.run surface", () => {
     "/runs/stream",
     "/runs/abc",
     "/store/items",
+    "/store/items/search",
     "/store/items/approve",
     "/store/namespaces",
     "/workspace/sources/id",
     "/agui/route-id",
-    "/memory/candidates",
-    "/memory/candidates/id/approve",
   ])("routes %s to the runtime function", (path) => {
     expect(runtimeRoute.test(path)).toBe(true)
   })

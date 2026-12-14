@@ -7,9 +7,10 @@ import { sqliteMemoryStore } from "@b4run/memory"
 import { type AuthDefinition, defineAuth } from "@b4run/sdk"
 import { afterEach, describe, expect, test } from "vitest"
 
-import { callerOwnsNamespace } from "../src/lib/dev/memory-handler.js"
+import { callerOwnsNamespace } from "../src/lib/dev/protocol/store-service.ts"
 import { startRuntimeServer } from "../src/lib/dev/runtime-server.js"
 import { buildMemoryContext, UNSCOPED_NAMESPACE } from "../src/lib/runtime/memory-context.js"
+import { memoryReview } from "./helpers/memory-review.ts"
 
 const tempDirs: string[] = []
 const servers: Array<{ close: () => Promise<void> }> = []
@@ -30,8 +31,9 @@ const auth = defineAuth({
 })
 
 async function fixture(options: { readonly auth?: AuthDefinition } = {}) {
-  const appRoot = await mkdtemp(join(tmpdir(), "b4-memory-scope-principal-"))
-  tempDirs.push(appRoot)
+  const parent = await mkdtemp(join(tmpdir(), "b4-memory-scope-principal-"))
+  tempDirs.push(parent)
+  const appRoot = join(parent, "fixture")
   const files: Record<string, string> = {
     // The scope a request's memory lives in comes from its principal.
     "b4.config.ts":
@@ -74,16 +76,13 @@ async function fixture(options: { readonly auth?: AuthDefinition } = {}) {
 }
 
 async function list(url: string, user?: string): Promise<string[]> {
-  const response = await fetch(new URL("/memory/candidates", url), {
-    headers: user ? { "x-user": user } : {},
-  })
+  const response = await memoryReview({
+    base: url,
+    ...(user ? { user } : {}),
+  }).candidates()
   expect(response.status).toBe(200)
-  const body = (await response.json()) as { candidates: MemoryRecord[] }
-  return body.candidates.map((record) => record.id).sort()
-}
-
-function post(url: string, path: string, user?: string): Promise<Response> {
-  return fetch(new URL(path, url), { headers: user ? { "x-user": user } : {}, method: "POST" })
+  const body = (await response.json()) as { items: { key: string }[] }
+  return body.items.map((item) => item.key).sort()
 }
 
 describe("memory candidates with src/auth.ts", () => {
@@ -101,24 +100,26 @@ describe("memory candidates with src/auth.ts", () => {
 
   test("approve and reject outside the caller's namespaces answer 404, exactly like a missing record", async () => {
     const { server, store } = await fixture({ auth })
-    const foreignApprove = await post(server.url, "/memory/candidates/cand_bob/approve", "alice")
-    const missingApprove = await post(server.url, "/memory/candidates/no_such/approve", "alice")
-    expect(foreignApprove.status).toBe(404)
-    expect(missingApprove.status).toBe(404)
-    // Same body shape and message pattern: the route is not an existence oracle.
-    const shape = async (response: Response) =>
-      Object.keys((await response.json()) as Record<string, unknown>)
-    expect(await shape(foreignApprove)).toEqual(await shape(missingApprove))
-
-    expect((await post(server.url, "/memory/candidates/cand_bob/reject", "alice")).status).toBe(404)
-    expect((await post(server.url, "/memory/candidates/no_such/reject", "alice")).status).toBe(404)
+    const alice = memoryReview({ base: server.url, user: "alice" })
+    const owner = memoryReview({ base: server.url, user: "owner" })
+    // Even a valid ETag acquired by the reviewer grants Alice no authority.
+    const foreign = await owner.inspect(BOB, "cand_bob")
+    const own = await alice.inspect(ALICE, "cand_alice")
+    const missing = { ...own, key: "no_such" }
+    const remove = ({ namespace, key }: typeof own) => alice.remove({ namespace, key })
+    for (const operation of [alice.approve, remove]) {
+      const denied = await operation(foreign)
+      const absent = await operation(missing)
+      expect(denied.status).toBe(404)
+      expect(absent.status).toBe(404)
+      expect(await denied.json()).toEqual(await absent.json())
+    }
+    expect((await alice.remove(foreign)).status).toBe(404)
     expect((await store.get("cand_bob"))?.status).toBe("candidate")
 
-    expect((await post(server.url, "/memory/candidates/cand_alice/approve", "alice")).status).toBe(
-      200,
-    )
+    expect((await alice.approve(own)).status).toBe(200)
     expect((await store.get("cand_alice"))?.status).toBe("active")
-    expect((await post(server.url, "/memory/candidates/cand_bob/reject", "owner")).status).toBe(200)
+    expect((await owner.remove(foreign)).status).toBe(204)
     expect(await store.get("cand_bob")).toBeNull()
   })
 
@@ -136,7 +137,11 @@ describe("callerOwnsNamespace", () => {
   }) => (principal ? { user: principal.id } : {})
 
   test("owns a namespace whose owned dimensions match its resolved scope", () => {
-    const context = { appRoot: "/app", principal: { id: "alice" }, resolveScope }
+    const context = {
+      appRoot: "/apps/fixture",
+      principal: { id: "alice" },
+      resolveScope,
+    }
     expect(callerOwnsNamespace(ALICE, context)).toBe(true)
     expect(callerOwnsNamespace(BOB, context)).toBe(false)
     expect(callerOwnsNamespace(SHARED, context)).toBe(true)
@@ -145,7 +150,7 @@ describe("callerOwnsNamespace", () => {
   test("owns no scoped namespace without resolveScope, or when it throws", () => {
     expect(
       callerOwnsNamespace(ALICE, {
-        appRoot: "/app",
+        appRoot: "/apps/fixture",
         principal: { id: "alice" },
         resolveScope: undefined,
       }),
@@ -155,7 +160,7 @@ describe("callerOwnsNamespace", () => {
     }
     expect(
       callerOwnsNamespace(ALICE, {
-        appRoot: "/app",
+        appRoot: "/apps/fixture",
         principal: { id: "alice" },
         resolveScope: throws,
       }),

@@ -30,7 +30,7 @@ interface ReadinessBody {
 function healthyStores(): RequestStores {
   return {
     checkpointer: new MemorySaver(),
-    memoryStore: fakeMemoryStore(),
+
     permissionsStore: fakePermissionsStore(),
     threadsStore: memoryThreadsStore().store,
   }
@@ -220,6 +220,8 @@ describe("readiness: GET /readyz", () => {
     expect((await response.json()) as ReadinessBody).toEqual({
       checks: {
         coordinator: { status: "ready" },
+        memoryStore: { status: "ready" },
+        store: { status: "ready" },
         checkpointer: { status: "ready" },
         permissionsStore: { status: "ready" },
         threadsStore: { status: "ready" },
@@ -285,26 +287,32 @@ it("keeps a timed-out request store alive while its point lookup unwinds", async
   expect(dispose).toHaveBeenCalledOnce()
 })
 
-it("uses an explicitly configured memory store's point lookup without triggering search", async () => {
-  const memory = fakeMemoryStore()
-  const get = vi.spyOn(memory, "get").mockRejectedValue(new Error("private connection string"))
-  const search = vi.spyOn(memory, "search")
-  const handler = await createRuntimeFetchHandler({
-    appRoot: "/ns",
-    modules: { routes: [] },
-    checkpointer: new MemorySaver(),
-    threadsStore: memoryThreadsStore().store,
-    permissionsStore: fakePermissionsStore(),
-    memoryStore: async () => memory,
-  })
-  cleanup.push(() => handler.close())
-  expect((await handler.fetch(new Request("http://x/healthz"))).status).toBe(200)
-  expect(get).not.toHaveBeenCalled()
-  const response = await handler.fetch(new Request("http://x/readyz"))
-  expect(response.status).toBe(503)
-  expect(await response.json()).toMatchObject({
-    checks: { memoryStore: { status: "not_ready" } },
-  })
-  expect(get).toHaveBeenCalledOnce()
-  expect(search).not.toHaveBeenCalled()
-})
+it.each(["boot", "request"])(
+  "uses the %s memory store's point lookup without triggering search",
+  async (source) => {
+    const memory = fakeMemoryStore()
+    const get = vi.spyOn(memory, "get").mockRejectedValue(new Error("private connection string"))
+    const search = vi.spyOn(memory, "search")
+    const handler =
+      source === "request"
+        ? await edgeHandler(() => ({ ...healthyStores(), memoryStore: memory }))
+        : await createRuntimeFetchHandler({
+            appRoot: "/ns",
+            modules: { routes: [] },
+            checkpointer: new MemorySaver(),
+            threadsStore: memoryThreadsStore().store,
+            permissionsStore: fakePermissionsStore(),
+            memoryStore: async () => memory,
+          })
+    if (source === "boot") cleanup.push(() => handler.close())
+    expect((await handler.fetch(new Request("http://x/healthz"))).status).toBe(200)
+    expect(get).not.toHaveBeenCalled()
+    const response = await handler.fetch(new Request("http://x/readyz"))
+    expect(response.status).toBe(503)
+    expect(await response.json()).toMatchObject({
+      checks: { memoryStore: { status: "not_ready" } },
+    })
+    expect(get).toHaveBeenCalledOnce()
+    expect(search).not.toHaveBeenCalled()
+  },
+)
