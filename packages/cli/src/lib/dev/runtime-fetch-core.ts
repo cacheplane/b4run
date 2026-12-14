@@ -1662,6 +1662,7 @@ export function buildRouteTable(ctx: {
       handle: async (request, params) =>
         handleMemoryApproveRequest({
           appRoot,
+          ...(staticModules ? { staticModules } : {}),
           ...(boot.bootFallbacks
             ? { resolveIdentityKeys: boot.bootFallbacks.resolveIdentityKeys }
             : {}),

@@ -5,6 +5,7 @@
 import { readFileSync, rmSync } from "node:fs"
 import { join } from "node:path"
 import { fileURLToPath } from "node:url"
+import { sqliteMemoryStore } from "@b4run/memory"
 import { afterEach, beforeEach, expect, it } from "vitest"
 import { script } from "../src/fixture-builder.js"
 import { createAgentHarness } from "../src/harness.js"
@@ -107,7 +108,11 @@ it("resume(always) persists the route prefix; a fresh contradiction does not pro
       fixtures: rememberScript(NET45, "acme prefers net-45", "Updated."),
     })
     expectInterrupt(run).ofKind("memory")
-    await h.resume({
+    const store = sqliteMemoryStore({ path: join(askRoot, ".b4", "memory.sqlite") })
+    const [fact] = (await store.browse({ status: "active" })).records
+    if (!fact) throw new Error("missing active memory")
+    await store.update(fact.id, { content: "changed before Always" })
+    const resumed = await h.resume({
       resume: run.interrupts.map((entry) => ({
         interruptId: entry.interruptId,
         status: "resolved" as const,
@@ -115,6 +120,8 @@ it("resume(always) persists the route prefix; a fresh contradiction does not pro
       })),
     })
 
+    expectNoInterrupt(resumed)
+    expect(JSON.stringify(resumed)).toContain("Superseded")
     const persisted = JSON.parse(readFileSync(permissionsPath, "utf8")) as {
       allow?: Record<string, string[]>
     }
@@ -127,6 +134,52 @@ it("resume(always) persists the route prefix; a fresh contradiction does not pro
     })
     expectNoInterrupt(run3)
     expect(JSON.stringify(run3)).toContain("Superseded")
+  } finally {
+    await h.close()
+  }
+}, 60_000)
+it("Once requires a fresh prompt if another writer edited the fact while parked", async () => {
+  const h = await createAgentHarness({ appRoot: askRoot, route: "/notes#agent" })
+  try {
+    const run1 = await h.run({
+      input: "remember: acme prefers net-30",
+      fixtures: rememberScript(NET30, "acme prefers net-30", "Noted."),
+    })
+    expectNoInterrupt(run1)
+    expectToolCalled(run1, "remember")
+
+    h.reset()
+    const run2 = await h.run({
+      input: "remember: acme prefers net-45",
+      fixtures: rememberScript(NET45, "acme prefers net-45", "Updated."),
+    })
+    expectInterrupt(run2).ofKind("memory").withDetail({
+      identity: "acme / payment-terms",
+      oldContent: "acme prefers net-30",
+      newContent: "acme prefers net-45",
+    })
+
+    const store = sqliteMemoryStore({ path: join(askRoot, ".b4", "memory.sqlite") })
+    const [fact] = (await store.browse({ status: "active" })).records
+    if (!fact) throw new Error("missing active memory")
+    await store.update(fact.id, { content: "changed while parked" })
+    const resumed = await h.resume({
+      resume: run2.interrupts.map((entry) => ({
+        interruptId: entry.interruptId,
+        status: "resolved" as const,
+        payload: "once",
+      })),
+    })
+    expectInterrupt(resumed).ofKind("memory").withDetail({ oldContent: "changed while parked" })
+    expect((await store.get(fact.id))?.status).toBe("active")
+    const accepted = await h.resume({
+      resume: resumed.interrupts.map((entry) => ({
+        interruptId: entry.interruptId,
+        status: "resolved" as const,
+        payload: "once",
+      })),
+    })
+    expect(JSON.stringify(accepted)).toContain("Superseded")
   } finally {
     await h.close()
   }

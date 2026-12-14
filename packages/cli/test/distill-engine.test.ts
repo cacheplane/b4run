@@ -1,6 +1,7 @@
 import { mkdtempSync, rmSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
+import { DatabaseSync } from "node:sqlite"
 import { type MemoryRecord, sqliteMemoryStore } from "@b4run/memory"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { runConsolidation, runReflection } from "../src/lib/memory/distill.js"
@@ -96,35 +97,51 @@ describe("runConsolidation", () => {
     expect(summaries.length).toBe(1)
     expect(summaries[0]?.data.derivedFrom).toEqual(["e1", "e2"])
   })
-  it("write-then-link: a supersede failure leaves the summary written and sources ACTIVE, and reports failure", async () => {
+  it("rolls back the entire summary and every link on failure, then retries once", async () => {
     const store = makeStore()
     for (const r of [ep("e1", 7), ep("e2", 8)]) await store.put(r)
-    const broken = {
-      ...store,
-      supersede: async () => {
-        throw new Error("supersede boom")
-      },
-    }
-    const invoke = vi.fn(async () => ({ content: '{"summary":"s"}' }))
-    const res = await runConsolidation({
-      store: broken as typeof store,
+    const db = new DatabaseSync(join(dirs.at(-1)!, "m.sqlite"))
+    const args = {
+      store,
       config: CONFIG,
       now: NOW,
       io,
-      createModel: async () => ({ invoke }),
-    })
-    expect(res.failed).toBe(1)
-    expect((await store.get("e1"))?.status).toBe("active")
-    // …and UNTOUCHED: expiry is stamped only on a source that was actually
-    // superseded. Stamping a still-active source would schedule the deletion of
-    // a record nothing summarizes.
-    expect((await store.get("e1"))?.expiresAt).toBeUndefined()
-    expect((await store.get("e2"))?.expiresAt).toBeUndefined()
-    const summaries = (await store.browse({ kind: "episodic" })).records.filter((r) =>
-      r.tags.includes("consolidated"),
-    )
-    expect(summaries.length).toBe(1) // the write survived; only linking failed
+      createModel: async () => ({ invoke: async () => ({ content: '{"summary":"two runs"}' }) }),
+    }
+    try {
+      db.exec(
+        "CREATE TRIGGER fail_link BEFORE UPDATE OF status ON memories WHEN OLD.id='e2' BEGIN SELECT RAISE(ABORT,'injected'); END",
+      )
+      expect(await runConsolidation(args)).toMatchObject({ failed: 1, written: 0 })
+      expect((await store.browse()).total).toBe(2)
+      expect((await store.browse({ status: "active" })).total).toBe(2)
+      db.exec("DROP TRIGGER fail_link")
+      expect(await runConsolidation(args)).toMatchObject({ failed: 0, written: 1 })
+      expect((await store.browse({ status: "superseded" })).total).toBe(2)
+    } finally {
+      db.close()
+    }
   })
+
+  it.each(["consolidate", "reflect"])(
+    "rejects %s output when a source changes during inference",
+    async (mode) => {
+      const store = makeStore()
+      for (const r of [ep("e1", 7), ep("e2", 8)]) await store.put(r)
+      const run = mode === "reflect" ? runReflection : runConsolidation
+      const invoke = vi.fn(async () => {
+        await store.update("e1", { content: "edited" })
+        return { content: mode === "reflect" ? '{"insights":[]}' : '{"summary":"two runs"}' }
+      })
+      expect(
+        await run({ store, config: CONFIG, now: NOW, io, createModel: async () => ({ invoke }) }),
+      ).toMatchObject({ failed: 1, written: 0 })
+      expect(invoke).toHaveBeenCalledOnce()
+      expect((await store.browse()).total).toBe(2)
+      expect((await store.get("e1"))?.content).toBe("edited")
+    },
+  )
+
   // Without this, superseded sources keep their slice of the per-namespace cap
   // budget forever (nothing else stamps an expiry on them), so the cap keeps
   // reaping rows even though the batch has already been compacted.
@@ -203,85 +220,6 @@ describe("runConsolidation", () => {
     expect(invoke).toHaveBeenCalledTimes(2)
     expect(res.written).toBe(2)
   })
-  // A batch is an ATOM for idempotency: its summary id hashes its own source-id
-  // list. If one source's link throws and aborts the rest, the survivors form a
-  // DIFFERENT chunk next run — a different id, a second overlapping summary over
-  // records the first one already covers. One transient error must not be able
-  // to split a batch, so each source's link is isolated from its siblings.
-  it("isolates a failing source link and still links the rest of the batch", async () => {
-    const store = makeStore()
-    for (const d of [1, 2, 3, 4, 5]) await store.put(ep(`e${d}`, d))
-    const flaky = {
-      ...store,
-      supersede: async (id: string, by: string) => {
-        if (id === "e2") throw new Error("link boom")
-        await store.supersede(id, by)
-      },
-    }
-    const invoke = vi.fn(async () => ({ content: '{"summary":"five runs"}' }))
-    const res = await runConsolidation({
-      store: flaky as typeof store,
-      config: CONFIG,
-      now: NOW,
-      io,
-      createModel: async () => ({ invoke }),
-    })
-    expect(res).toMatchObject({ batches: 1, written: 1, failed: 1 }) // still a failed batch
-    const expiry = new Date(Date.parse(NOW) + 7 * 86_400_000).toISOString()
-    for (const id of ["e1", "e3", "e4", "e5"]) {
-      expect((await store.get(id))?.status).toBe("superseded")
-      expect((await store.get(id))?.expiresAt).toBe(expiry)
-    }
-    // Only the source that actually failed is left behind — active (so recall
-    // still sees it) and unstamped (nothing summarizes it, so nothing may reap it).
-    expect((await store.get("e2"))?.status).toBe("active")
-    expect((await store.get("e2"))?.expiresAt).toBeUndefined()
-  })
-  it("a failed source link cannot split the batch into a second overlapping summary", async () => {
-    const store = makeStore()
-    for (const d of [1, 2, 3, 4, 5]) await store.put(ep(`e${d}`, d))
-    const flaky = {
-      ...store,
-      supersede: async (id: string, by: string) => {
-        if (id === "e2") throw new Error("link boom")
-        await store.supersede(id, by)
-      },
-    }
-    const invoke = vi.fn(async () => ({ content: '{"summary":"five runs"}' }))
-    const base = { config: CONFIG, now: NOW, io, createModel: async () => ({ invoke }) }
-    await runConsolidation({ ...base, store: flaky as typeof store })
-    await runConsolidation({ ...base, store }) // the store has healed
-    const summaries = (await store.browse({ kind: "episodic" })).records.filter((r) =>
-      r.tags.includes("consolidated"),
-    )
-    expect(summaries.length).toBe(1) // no split chunk, no second overlapping summary
-    expect(summaries[0]?.data.derivedFrom).toEqual(["e1", "e2", "e3", "e4", "e5"])
-  })
-  it("a wholly failed link phase re-runs as the SAME batch (same id, upsert) and completes", async () => {
-    const store = makeStore()
-    for (const d of [1, 2, 3, 4, 5]) await store.put(ep(`e${d}`, d))
-    const broken = {
-      ...store,
-      supersede: async () => {
-        throw new Error("link boom")
-      },
-    }
-    const invoke = vi.fn(async () => ({ content: '{"summary":"five runs"}' }))
-    const base = { config: CONFIG, now: NOW, io, createModel: async () => ({ invoke }) }
-    const first = await runConsolidation({ ...base, store: broken as typeof store })
-    expect(first.failed).toBe(1)
-    const idAfterFirst = (await store.browse({ kind: "episodic" })).records.find((r) =>
-      r.tags.includes("consolidated"),
-    )?.id
-    const second = await runConsolidation({ ...base, store }) // healed
-    expect(second).toMatchObject({ batches: 1, written: 1, failed: 0 })
-    const summaries = (await store.browse({ kind: "episodic" })).records.filter((r) =>
-      r.tags.includes("consolidated"),
-    )
-    expect(summaries.length).toBe(1)
-    expect(summaries[0]?.id).toBe(idAfterFirst) // same batch → same id → upsert
-    for (const d of [1, 2, 3, 4, 5]) expect((await store.get(`e${d}`))?.status).toBe("superseded")
-  })
   // `--max-batches 0` is an explicit off switch, not an absence of work. Printing
   // "nothing to consolidate" over a real backlog tells the operator their memory
   // is compacted when it is not, and hides the one line that would explain why.
@@ -358,6 +296,19 @@ describe("runReflection", () => {
     })
     expect(second.written).toBe(0) // watermark consumed the input
   })
+  it("can reflect again after every candidate watermark was rejected", async () => {
+    const store = makeStore()
+    for (const r of [ep("e1", 7), ep("e2", 8)]) await store.put(r)
+    const invoke = async () => ({
+      content: '{"insights":[{"insight":"fridays are risky","confidence":0.6,"tags":[]}]}',
+    })
+    const args = { store, config: CONFIG, now: NOW, io, createModel: async () => ({ invoke }) }
+    expect((await runReflection(args)).written).toBe(1)
+    for (const row of (await store.browse({ kind: "reflection" })).records)
+      await store.delete(row.id)
+    expect(await runReflection(args)).toMatchObject({ written: 1, failed: 0 })
+  })
+
   it("writes active insights when configured", async () => {
     const store = makeStore()
     for (const r of [ep("e1", 7), ep("e2", 8)]) await store.put(r)

@@ -32,5 +32,11 @@ export function normalizeRouteMemoryExport(def: unknown, memoryFile: string): Lo
       `Memory file ${memoryFile} default export is not a valid defineMemory descriptor`,
     )
   }
+  if (
+    d.identity !== undefined &&
+    (!Array.isArray(d.identity) || !d.identity.every((key) => typeof key === "string"))
+  ) {
+    throw new Error(`Memory file ${memoryFile} identity must be an array of strings`)
+  }
   return d as unknown as LoadedRouteMemory
 }

@@ -30,18 +30,11 @@ b4 memory reflect --dry-run --namespace 'workspace=my-app|route=/support' --max-
 
 By default, consolidation selects active episodes older than seven days, groups them by namespace and ISO week, skips groups smaller than five, and splits groups at 50 records. The oldest batches run first, so a capped run works through the backlog in order.
 
-For each batch it:
+For each batch, the command captures the current source versions and asks the model for a summary outside the database transaction. It then rechecks those versions and commits the summary, supersession links and source expiries in one transaction.
 
-1. Asks the model for a summary.
-2. Writes the summary record first.
-3. Links each source as superseded by that summary.
-4. Stamps each source with the configured source-retention expiry.
+If a source changes or a link fails, the transaction rolls back the entire batch. The command reports failed batches, continues processing the others and exits non-zero if any failed. A later run selects eligible sources again and can incur another model charge. Reflection uses the same version checks and commits all insights or the empty-pass watermark together.
 
-Writing before linking is deliberate. A failure after the summary write can leave a redundant active summary. Linking first could hide sources with no durable replacement. The operation as a whole isn't transactional.
-
-There is no generic safe-to-rerun guarantee. If no source got linked, a later pass can select the same batch and retry its deterministic summary ID. After a partial link failure, though, the remaining active, unstamped sources can fall below `minBatchSize` or be regrouped, so a later pass may never reconcile them. An expiry update can also fail after supersession, which leaves a superseded source without its planned expiry.
-
-In both cases the command reports the affected source IDs and exits non-zero. Compare the summary's `derivedFrom` list with the source states, and do a manual reconciliation before the next pass.
+When upgrading an older store, check for a partial link failure from a previous run. Compare the summary’s `derivedFrom` IDs with the source states and expiries. Remaining active sources can fall below `minBatchSize` and require manual reconciliation. The new transaction only covers the batch it processes.
 
 The summary contains `data.period`, `sourceCount`, and `derivedFrom`. It is tagged `consolidated` and uses the end of the source window as `effectiveAt`, which keeps it newer than its own superseded sources under the episodic cap. Later consolidation passes skip derived summaries.
 
@@ -65,7 +58,7 @@ When the model returns no insights, B4.run writes a superseded no-insight sentin
 
 On a live pass, active memory content is sent to the configured model provider. That can include user text, tool output, semantic facts, and episodes. Apply your data-classification, residency, retention, and provider policies before you enable distillation, and redact or exclude secrets and regulated data when you collect them.
 
-Treat stored memory as untrusted prompt input. Source content can contain prompt injection aimed at the distillation model, and model output can be wrong or malicious. Consolidation output is written active before source linking begins. Reflection output is a candidate by default, and you can configure it to be active too.
+Treat stored memory as untrusted prompt input. Source content can contain prompt injection aimed at the distillation model, and model output can be wrong or malicious. A committed summary becomes active along with its source links. Reflection output is a candidate by default, and you can configure it to be active too.
 
 So review and monitor derived records, restrict model and provider changes, and alert on unexpected summaries, insights, or link failures.
 
@@ -91,7 +84,7 @@ The default model is `gpt-5-mini`. The provider follows the resolved model unles
 
 Run the commands from cron or a job runner. Empty passes do no model work. Dry-run with the same namespace and batch cap first, and go live after reviewing the counts. A non-zero exit means something needs reconciling, so don't retry blindly.
 
-Schedule against a single application-owned store, and keep jobs for the same namespace from overlapping. The write/link sequence and the reflection watermarks help with retries, but they aren't a distributed lease. Alert on failed batches and on “more not examined” output, so a capped backlog doesn't grow unnoticed.
+Schedule against a single application-owned store, and keep jobs for the same namespace from overlapping. Overlapping jobs can still pay for duplicate inference. Alert on failed batches and on “more not examined” output, so a capped backlog doesn't grow unnoticed.
 
 ## Distillation configuration
 
@@ -129,8 +122,8 @@ export default {
 Use a fake model and fixed `now` to assert selection and writes:
 
 1. `--dry-run` creates no model and performs no write.
-2. Consolidation writes before attempting supersession.
-3. A link failure leaves the summary available for reconciliation.
+2. A concurrent edit prevents stale output from being committed.
+3. A link failure rolls back the entire batch.
 4. Source expiry is stamped, and derived summaries aren't selected again.
 5. Reflection respects the per-namespace watermark and the `maxRecords` bound.
 6. A zero-insight response writes only the superseded sentinel.

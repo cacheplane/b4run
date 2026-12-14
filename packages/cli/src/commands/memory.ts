@@ -1,5 +1,10 @@
 import { resolve } from "node:path"
-import { approveWithReconcile, type MemoryStore } from "@b4run/memory"
+import {
+  approveWithReconcile,
+  deleteInspectedMemory,
+  inspectMemory,
+  type MemoryStore,
+} from "@b4run/memory"
 import type { ModelProviderId } from "@b4run/sdk"
 import { inferProvider } from "@b4run/sdk"
 import type { Command } from "commander"
@@ -93,13 +98,13 @@ export async function runMemoryCommand(
     case "reject": {
       const id = argv[1]
       if (!id) throw new CliError("Usage: b4 memory reject <id>", 1)
-      await runReject(store, id, io)
+      await runDelete(store, id, "reject", io)
       break
     }
     case "forget": {
       const id = argv[1]
       if (!id) throw new CliError("Usage: b4 memory forget <id>", 1)
-      await runForget(store, id, io)
+      await runDelete(store, id, "forget", io)
       break
     }
     case "prune": {
@@ -155,13 +160,18 @@ async function runApprove(
   id: string,
   io: CommandIo,
 ): Promise<void> {
-  const rec = await store.get(id)
-  if (!rec) throw new CliError(`Record not found: ${id}`, 1)
+  const inspected = await inspectMemory(store, id)
+  if (!inspected) throw new CliError(`Record not found: ${id}`, 1)
+  const rec = inspected.record
   if (rec.status !== "candidate") {
     throw new CliError(`Record "${id}" is not a candidate (status: ${rec.status})`, 1)
   }
-  const identity = await resolveIdentityKeys(appRoot, rec.namespace)
+  const identity =
+    inspected.record.kind === "semantic"
+      ? await resolveIdentityKeys(appRoot, rec.namespace)
+      : { keys: [], fallback: false }
   const res = await approveWithReconcile(store, id, {
+    inspected,
     identityKeys: identity.keys,
     now: new Date().toISOString(),
   })
@@ -175,11 +185,18 @@ async function runApprove(
   }
 }
 
-async function runReject(store: MemoryStore, id: string, io: CommandIo): Promise<void> {
-  const rec = await store.get(id)
-  if (!rec) throw new CliError(`Record not found: ${id}`, 1)
-  await store.delete(id)
-  writeLine(io.stdout, `Rejected and deleted: ${id}`)
+async function runDelete(
+  store: MemoryStore,
+  id: string,
+  action: "reject" | "forget",
+  io: CommandIo,
+): Promise<void> {
+  const inspected = await inspectMemory(store, id)
+  if (!inspected) throw new CliError(`Record not found: ${id}`, 1)
+  await deleteInspectedMemory(store, inspected, {
+    candidateOnly: action === "reject",
+  })
+  writeLine(io.stdout, action === "reject" ? `Rejected and deleted: ${id}` : `Forgotten: ${id}`)
 }
 
 async function runPrune(
@@ -212,6 +229,8 @@ async function runPrune(
   // No --cap → enforce the app's resolved episodic cap (memory.episodes.cap,
   // default 500) so the manual retention pass matches the documented default.
   const effectiveCap = cap ?? (await resolveEpisodesConfig(appRoot)).cap
+  if (!store.coordinatedPrune)
+    throw new CliError("Memory pruning requires a transactional store", 1)
   const res = await store.prune({
     now: new Date().toISOString(),
     cap: effectiveCap,
@@ -369,13 +388,6 @@ async function createDistillModel(config: ResolvedDistillConfig): Promise<ModelL
     maxRetries: modelMaxRetries({ maxAttempts: config.retry.maxAttempts }),
   })
   return model as ModelLike
-}
-
-async function runForget(store: MemoryStore, id: string, io: CommandIo): Promise<void> {
-  const rec = await store.get(id)
-  if (!rec) throw new CliError(`Record not found: ${id}`, 1)
-  await store.delete(id)
-  writeLine(io.stdout, `Forgotten: ${id}`)
 }
 
 function formatRecord(rec: {

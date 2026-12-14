@@ -11,6 +11,7 @@ import {
   type MemoryStore,
   parseConsolidationOutput,
   parseReflectionOutput,
+  prepareMemoryBatch,
   type ReflectionInput,
   selectConsolidationBatches,
   selectReflectionInput,
@@ -99,9 +100,7 @@ const DEFAULT_MAX_RECORDS = 100
 /**
  * Consolidate old episodic records into per-(namespace, week) summaries.
  *
- * Write-then-link: the summary is `put` FIRST and its sources are superseded
- * only afterwards, so a crash between the two leaves a redundant summary (cheap,
- * visible) instead of orphaned superseded records with nothing summarizing them.
+ * Recheck inputs after inference and commit each summary with all source links.
  */
 export async function runConsolidation(args: DistillArgs): Promise<DistillResult> {
   const { store, config, now, io } = args
@@ -174,6 +173,7 @@ export async function runConsolidation(args: DistillArgs): Promise<DistillResult
   let failed = 0
   for (const batch of batches) {
     try {
+      const commit = await prepareMemoryBatch(store, batch.records)
       const response = await model.invoke(buildConsolidationPrompt(batch))
       const { summary } = parseConsolidationOutput(messageText(response.content))
       const record = buildSummaryRecord(
@@ -182,44 +182,8 @@ export async function runConsolidation(args: DistillArgs): Promise<DistillResult
         now,
         ttlMs !== undefined && Number.isFinite(ttlMs) && ttlMs > 0 ? { ttlMs } : undefined,
       )
-      await store.put(record)
+      await commit([record], sourceExpiresAt)
       written += 1
-      // Link only after the write lands. The expiry is stamped per source and
-      // only once ITS supersede succeeded — a source that is still active must
-      // never be scheduled for deletion, because nothing summarizes it yet.
-      // `update` merges the patch over the row it re-reads (and re-attaches the
-      // persisted embedding), so this preserves status/content/provenance.
-      //
-      // Each source is isolated from its siblings. A batch is the ATOM of
-      // idempotency — the summary id hashes the batch's own source-id list — so
-      // letting one source's failure abort the rest would leave the survivors to
-      // form a DIFFERENT chunk next run: a different id, and a second summary
-      // overlapping the one already written. Isolating the link keeps the
-      // fallout to exactly the source that failed (left active and unstamped,
-      // so recall still sees it and nothing reaps it). The batch still counts
-      // as failed. Covered by "isolates a failing source link…" and "…cannot
-      // split the batch into a second overlapping summary" (distill-engine).
-      let linkFailures = 0
-      for (const source of batch.records) {
-        try {
-          await store.supersede(source.id, record.id)
-          await store.update(source.id, { expiresAt: sourceExpiresAt })
-        } catch (error) {
-          linkFailures += 1
-          writeLine(
-            io.stderr,
-            `link failed for source ${source.id} in ${batch.namespace}: ${formatErrorMessage(error)}`,
-          )
-        }
-      }
-      if (linkFailures > 0) {
-        failed += 1
-        writeLine(
-          io.stderr,
-          `consolidation partially failed for ${batch.namespace} (${batch.period.since}): ${linkFailures} of ${batch.records.length} source(s) not linked`,
-        )
-        continue
-      }
       writeLine(
         io.stdout,
         `consolidated ${batch.records.length} records in ${batch.namespace} → ${record.id}`,
@@ -301,20 +265,18 @@ export async function runReflection(args: DistillArgs): Promise<DistillResult> {
   let written = 0
   for (const input of inputs) {
     try {
+      const commit = await prepareMemoryBatch(store, input.records)
       const response = await model.invoke(buildReflectionPrompt(input))
       const { insights } = parseReflectionOutput(messageText(response.content))
       const records = buildReflectionRecords(input, insights, now, { status })
-      for (const record of records) {
-        await store.put(record)
-        written += 1
-      }
       // A pass that yielded nothing still consumed a model call, and the only
       // place that fact can be recorded is the watermark — which lives IN a
       // reflection record. Skip this and cron re-pays for the same barren
       // namespace on every run, forever. The sentinel is written `superseded`
       // so recall never sees it; `written` deliberately stays 0 (it is not an
       // insight). Covered by "a zero-insight pass still advances the watermark".
-      if (records.length === 0) await store.put(buildReflectionWatermarkRecord(input, now))
+      await commit(records.length ? records : [buildReflectionWatermarkRecord(input, now)])
+      written += records.length
       writeLine(
         io.stdout,
         `reflected on ${input.records.length} records in ${input.namespace} → ${records.length} ${status} insight(s)`,

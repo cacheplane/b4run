@@ -186,6 +186,8 @@ export interface MemoryStats {
 export interface MemoryTransaction<T> {
   readonly namespace: string
   readonly id: string
+  readonly relatedIds?: readonly string[]
+  readonly resume?: boolean
   readonly receiptKey?: string
   readonly nowMs?: number
   readonly identity?: {
@@ -199,11 +201,16 @@ export interface MemoryTransaction<T> {
     receipt: MemoryReceipt | null,
     /** The incoming proposal in the same JSON representation as stored data. */
     proposal: MemoryRecord | undefined,
+    locked: ReadonlyMap<string, { record: MemoryRecord; generation: string }>,
   ): {
     result: T
-    /** Only status, supersession links and updatedAt change during approval. */
+    /** Update metadata without rewriting token or embedding indexes. */
     transitions?: readonly MemoryRecord[]
     remove?: string
+    writes?: readonly {
+      record: MemoryRecord
+      embedding?: { embedding: Float32Array; embeddingModel: string }
+    }[]
     candidate?: MemoryRecord
     receipt?: MemoryReceipt
   }
@@ -216,6 +223,25 @@ export interface MemoryReceipt {
 }
 
 export interface MemoryStore {
+  /** Optional transactional writer. Read-only adapters can still serve recall. */
+  remember?(
+    record: MemoryRecord,
+    options: {
+      readonly identityKeys: readonly string[]
+      readonly operationId?: string
+      readonly embed?: () => Promise<
+        { embedding: Float32Array; embeddingModel: string } | undefined
+      >
+      readonly authorize?: (
+        previous: MemoryRecord,
+        proposal: string,
+      ) => Promise<{ allowed: true } | { allowed: false; reason: string }>
+    },
+  ): Promise<
+    | { action: "stored" | "candidate" | "already_active" | "updated"; id: string }
+    | { action: "superseded"; id: string; previousId: string }
+    | { action: "denied"; id: string; content: string; reason: string }
+  >
   transact?<T>(request: MemoryTransaction<T>): Promise<T>
   put(
     rec: MemoryRecord,
@@ -236,11 +262,15 @@ export interface MemoryStore {
   browse(q?: BrowseQuery): Promise<BrowsePage>
   /** Aggregate counts for facet UIs. */
   stats(opts?: { readonly namespacePrefix?: string }): Promise<MemoryStats>
+  /** Prune serializes with managed writes and supports exact namespace retention. */
+  readonly coordinatedPrune?: true
   /** Delete (a) rows of any kind with expiresAt <= now, and (b) when cap is
    *  set, the oldest episodic rows beyond `cap` per namespace (ordered by
    *  COALESCE(effectiveAt, createdAt), id tiebreak). */
   prune(opts: {
     readonly now: string
+    /** Exact namespace for runtime retention. Takes precedence over namespacePrefix. */
+    readonly namespace?: string
     readonly namespacePrefix?: string
     readonly cap?: number
   }): Promise<{ readonly deletedExpired: number; readonly deletedOverCap: number }>

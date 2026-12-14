@@ -1,5 +1,5 @@
-import { existsSync } from "node:fs"
-import { join } from "node:path"
+import { lstatSync } from "node:fs"
+import { join, relative } from "node:path"
 import { pathToFileURL } from "node:url"
 import { importCoreNode, importMemory } from "./runtime-imports"
 
@@ -20,45 +20,43 @@ interface LoadedRouteMemory {
   readonly identity?: readonly string[]
 }
 
-/**
- * Resolve the identity keys governing supersede reconciliation for a record's
- * namespace: find the route whose namespace key matches, load its memory.ts,
- * and use its declared `identity`. Falls back to [subject, predicate] when the
- * route (or its memory.ts) cannot be resolved.
- */
-// mirrored in packages/cli/src/commands/memory.ts — keep in sync
+/** Use declared policies for every matching semantic scope. Only stores
+ * without route configuration or a matching declaration use fallback keys. */
+// mirrored in packages/cli/src/lib/runtime/resolve-identity.ts — keep in sync
 export async function resolveIdentityKeys(
   appRoot: string,
   namespace: string,
 ): Promise<ResolvedIdentity> {
   const DEFAULT = ["subject", "predicate"] as const
-  const { parseNamespace, routeNamespaceKey } = await importMemory()
+  const { resolveSemanticIdentity } = await importMemory()
   const { discoverRoutes, registerTsxLoader } = await importCoreNode()
-  const routeKey = parseNamespace(namespace).route
-  if (!routeKey) return { keys: DEFAULT, fallback: true }
-  let manifest: Awaited<ReturnType<typeof discoverRoutes>>
-  try {
-    manifest = await discoverRoutes({ appRoot })
-  } catch {
-    // No b4.config.ts / unreadable app — fall back to the default.
+  if (
+    !lstatSync(join(appRoot, "b4.config.ts"), { throwIfNoEntry: false }) ||
+    !lstatSync(join(appRoot, "package.json"), { throwIfNoEntry: false })
+  ) {
     return { keys: DEFAULT, fallback: true }
   }
-  for (const route of manifest.routes) {
-    if (routeNamespaceKey(route.pathname) !== routeKey) continue
-    const memoryFile = join(route.routeDir, "memory.ts")
-    if (!existsSync(memoryFile)) break
-    // A memory.ts that EXISTS but fails to load must NOT silently fall back to
-    // the default identity keys — wrong keys could miss or mis-target a
-    // supersede. Surface the load failure instead.
-    try {
-      const def = await loadRouteMemory(memoryFile, registerTsxLoader)
-      return { keys: def.identity ?? DEFAULT, fallback: false }
-    } catch (cause) {
-      const reason = cause instanceof Error ? cause.message : String(cause)
-      throw new Error(`Failed to load ${memoryFile}: ${reason}`, { cause })
-    }
-  }
-  return { keys: DEFAULT, fallback: true }
+  const manifest = await discoverRoutes({ appRoot })
+  return resolveSemanticIdentity(
+    namespace,
+    manifest.routes.map((route) => ({
+      routePath: relative(appRoot, route.entryFile),
+      routeId: route.pathname,
+      memory: async () => {
+        const memoryFile = join(route.routeDir, "memory.ts")
+        if (!lstatSync(memoryFile, { throwIfNoEntry: false })) return null
+        // A memory.ts that EXISTS but fails to load must NOT silently fall back to
+        // the default identity keys — wrong keys could miss or mis-target a
+        // supersede. Surface the load failure instead.
+        try {
+          return await loadRouteMemory(memoryFile, registerTsxLoader)
+        } catch (cause) {
+          const reason = cause instanceof Error ? cause.message : String(cause)
+          throw new Error(`Failed to load ${memoryFile}: ${reason}`, { cause })
+        }
+      },
+    })),
+  )
 }
 
 async function loadRouteMemory(
@@ -87,6 +85,12 @@ async function loadRouteMemory(
     throw new Error(
       `Memory file ${memoryFile} default export is not a valid defineMemory descriptor`,
     )
+  }
+  if (
+    d.identity !== undefined &&
+    (!Array.isArray(d.identity) || !d.identity.every((key) => typeof key === "string"))
+  ) {
+    throw new Error(`Memory file ${memoryFile} identity must be an array of strings`)
   }
   return d as unknown as LoadedRouteMemory
 }

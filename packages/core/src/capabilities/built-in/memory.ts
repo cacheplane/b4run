@@ -1,5 +1,6 @@
 import type { ToolDisplay } from "@b4run/sdk"
 import { sha1Hex } from "@b4run/sdk/pure"
+import { getConfig } from "@langchain/langgraph"
 import { z } from "zod"
 import { readRuntimeEnv } from "../../runtime-env.js"
 import { gateCallOptions, gateMemorySupersede } from "../permission-gate.js"
@@ -11,6 +12,22 @@ import type {
   PromptFragment,
 } from "../types.js"
 import { resolveTimeExpr } from "./time-expr.js"
+
+// A provider call ID can be absent or reused on another turn. The graph
+// task survives interrupt replay and separates otherwise identical turns.
+function memoryOperationId(ctx?: { readonly threadId?: string; readonly toolCallId?: string }) {
+  let task: unknown
+  try {
+    task = getConfig()?.configurable?.__pregel_task_id
+  } catch {
+    // Direct capability callers may run outside a graph.
+  }
+  return typeof task === "string" && task.length
+    ? JSON.stringify(["task", ctx?.threadId, task, ctx?.toolCallId])
+    : ctx?.toolCallId
+      ? JSON.stringify(["tool", ctx.threadId, ctx.toolCallId])
+      : undefined
+}
 
 /** What `recall` returns when nothing matches; the display reads it too. */
 const NO_MEMORIES = "(no memories found)"
@@ -213,7 +230,10 @@ export function createMemoryMarker(): CapabilityMarker {
         description: "Store a typed long-term memory for later recall.",
         schema: rememberSchema,
         display: MEMORY_DISPLAY.remember,
-        run: async (input: unknown, ctx?: { readonly toolCallId?: string }) => {
+        run: async (
+          input: unknown,
+          ctx?: { readonly toolCallId?: string; readonly threadId?: string },
+        ) => {
           const inp = (input ?? {}) as {
             data?: unknown
             content?: string
@@ -281,105 +301,66 @@ export function createMemoryMarker(): CapabilityMarker {
             ...(append ? { effectiveAt: now } : {}),
           }
 
-          // Embed the content for vector recall when an embedder is configured.
-          // Embed FAILURE degrades to keyword-only (putOpts stays undefined) —
-          // NEVER lose the write. Forwarded to EVERY put site below.
-          let putOpts: { embedding?: Float32Array; embeddingModel?: string } | undefined
-          if (mem.embedder) {
-            try {
-              const [ev] = await mem.embedder.embed([content])
-              if (ev) putOpts = { embedding: ev, embeddingModel: mem.embedder.id }
-            } catch (err) {
-              // Gated warn — see the recall catch above. The write still lands
-              // keyword-only (putOpts undefined); we never lose the memory.
-              if (readRuntimeEnv("B4_DEBUG_MEMORY") === "1") {
-                console.warn(
-                  `[b4:memory] remember embed failed, storing keyword-only: ${String(err)}`,
-                )
-              }
-              putOpts = undefined
-            }
-          }
-
-          // Append-only kinds skip the entire identity/reconcile block: an
-          // episode is an event, not a belief — a later one never contradicts
-          // an earlier one, so nothing is deduped, updated, or superseded (and
-          // the "ask" gate never fires; see the autoLike comment above).
-          if (append) {
-            await mem.store.put(record, putOpts)
-            return {
-              result: autoLike
-                ? `Stored memory ${id}.`
-                : `Stored memory candidate ${id} (pending approval).`,
-            }
-          }
-
-          if (autoLike) {
-            // Inline identity key helper — avoids importing from @b4run/memory
-            const identityKey = (d: Record<string, unknown>) =>
-              identityKeys.map((k) => JSON.stringify(d[k] ?? null)).join(" ")
-
-            const existing = await mem.store.search({
-              namespace: mem.namespace,
-              status: "active",
-              limit: 50,
-              // Deliberately NO `now`: an expired-but-still-active row must
-              // remain visible here so a new write can still supersede it.
-            })
-            const target = existing.find((m) => identityKey(m.data) === identityKey(data))
-
-            if (target) {
-              if (JSON.stringify(target.data) === JSON.stringify(data)) {
-                // Idempotent update — same identity AND same data
-                await mem.store.update(target.id, {
-                  updatedAt: now,
-                  content,
-                  confidence,
-                  tags,
-                })
-                return { result: `Updated memory ${target.id}.` }
-              }
-              // Same identity but different value — supersede. In "ask" mode this
-              // is the one write that gates: the agent is contradicting a prior
-              // belief. ADDs/idempotent UPDATEs above never reach the gate.
-              if (mem.writes === "ask") {
-                const gate = await gateMemorySupersede(
-                  permissions,
-                  {
-                    namespace: mem.namespace,
-                    // Human-readable display form for the prompt — deliberately NOT
-                    // the `identityKey` match key above (which JSON.stringifies to
-                    // stay unambiguous); do not merge the two.
-                    identity: identityKeys.map((k) => String(data[k] ?? "")).join(" / "),
-                    oldId: target.id,
-                    oldContent: target.content,
-                    newContent: content,
+          if (!mem.store.remember)
+            throw new Error("Remember requires a transactional memory writer")
+          const embedder = mem.embedder
+          const operationId = memoryOperationId(ctx)
+          const outcome = await mem.store.remember(record, {
+            identityKeys,
+            ...(operationId ? { operationId } : {}),
+            ...(embedder
+              ? {
+                  embed: async () => {
+                    try {
+                      const [embedding] = await embedder.embed([content])
+                      if (embedding) return { embedding, embeddingModel: embedder.id }
+                    } catch (error) {
+                      if (readRuntimeEnv("B4_DEBUG_MEMORY") === "1")
+                        console.warn(
+                          "[b4:memory] remember embed failed, storing keyword-only: " +
+                            String(error),
+                        )
+                    }
+                    return undefined
                   },
-                  gateCallOptions(ctx),
-                )
-                if (!gate.allowed) {
-                  return {
-                    result:
-                      `Kept existing memory ${target.id} ("${target.content}"); ` +
-                      `your contradicting value was not stored (${gate.reason}).`,
-                  }
                 }
+              : {}),
+            ...(mem.writes === "ask"
+              ? {
+                  authorize: async (target: MemoryRecordLike, proposal: string) => {
+                    await permissions?.load()
+                    return gateMemorySupersede(
+                      permissions,
+                      {
+                        namespace: mem.namespace,
+                        identity: identityKeys.map((k) => String(data[k] ?? "")).join(" / "),
+                        replayable: operationId !== undefined,
+                        oldId: target.id,
+                        oldContent: target.content,
+                        newContent: content,
+                        proposal,
+                      },
+                      gateCallOptions(ctx),
+                    )
+                  },
+                }
+              : {}),
+          })
+          switch (outcome.action) {
+            case "stored":
+              return { result: `Stored memory ${outcome.id}.` }
+            case "candidate":
+              return { result: `Stored memory candidate ${outcome.id} (pending approval).` }
+            case "updated":
+              return { result: `Updated memory ${outcome.id}.` }
+            case "already_active":
+              return { result: `Memory ${outcome.id} is already active.` }
+            case "superseded":
+              return { result: `Superseded ${outcome.previousId} with ${outcome.id}.` }
+            case "denied":
+              return {
+                result: `Kept existing memory ${outcome.id} ("${outcome.content}"); your contradicting value was not stored (${outcome.reason}).`,
               }
-              await mem.store.put(record, putOpts)
-              await mem.store.supersede(target.id, id)
-              return { result: `Superseded ${target.id} with ${id}.` }
-            }
-
-            // No existing record with same identity — add new active row
-            await mem.store.put(record, putOpts)
-            return { result: `Stored memory ${id}.` }
-          }
-
-          // Candidate mode (and "off" never reaches here — remember tool absent):
-          // write a candidate; reconciliation happens later at CLI approval.
-          await mem.store.put(record, putOpts)
-          return {
-            result: `Stored memory candidate ${id} (pending approval).`,
           }
         },
       }

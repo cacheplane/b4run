@@ -14,6 +14,7 @@ import { resolveBrowseOrder } from "./browse-order.js"
 import { namespacePrefixUpperBound } from "./browse-range.js"
 import { BROWSE_DEFAULT_LIMIT, validateBrowseQuery } from "./browse-validate.js"
 import { fuseHybrid, rankKeywordCandidates } from "./hybrid.js"
+import { createMemoryWriter } from "./runtime-writer.js"
 import { DEFAULT_CANDIDATE_POOL, type RecallRankingOptions, type RecallWeights } from "./score.js"
 import { appendSqliteBrowseFilter, sqliteKeysetWhere } from "./sqlite-browse-sql.js"
 import { tokenize } from "./tokenize.js"
@@ -400,7 +401,8 @@ export function sqliteMemoryStore(opts: {
     }
   }
 
-  return {
+  const store: MemoryStore = {
+    remember: (record, options) => createMemoryWriter(store)(record, options),
     async transact(request) {
       return write(() => {
         const { id, namespace, identity, receiptKey, nowMs } = request
@@ -411,28 +413,49 @@ export function sqliteMemoryStore(opts: {
               )
               .get(receiptKey) as unknown as MemoryReceipt | undefined)
           : undefined
-        const row = db
-          .prepare(
-            "SELECT m.*, CAST(v.generation AS TEXT) AS generation FROM memories m JOIN memory_versions v USING(id) WHERE m.id=?",
-          )
-          .get(id)
-        const current = row
-          ? { record: rowToRecord(row), generation: row.generation as string }
-          : null
+        const locked = new Map<string, { record: MemoryRecord; generation: string }>()
+        const read = db.prepare(
+          "SELECT m.*, CAST(v.generation AS TEXT) AS generation FROM memories m JOIN memory_versions v USING(id) WHERE m.id=?",
+        )
+        function lock(key: string) {
+          if (locked.has(key)) return
+          const row = read.get(key)
+          if (row) locked.set(key, { record: rowToRecord(row), generation: String(row.generation) })
+        }
+        lock(id)
+        for (const key of request.relatedIds ?? []) lock(key)
+        const current = locked.get(id) ?? null
         const probe = identity?.proposal ?? current?.record
         const matches =
-          !saved && identity && probe?.namespace === namespace && probe.kind === "semantic"
+          (!saved || request.resume) &&
+          identity &&
+          probe?.namespace === namespace &&
+          probe.kind === "semantic"
             ? activeMatches(namespace, probe, identity.keys)
             : []
-        const change = request.decide(current, matches, saved ?? null, identity?.proposal)
+        for (const match of matches) lock(match.id)
+        const change = request.decide(current, matches, saved ?? null, identity?.proposal, locked)
+        for (const item of change.writes ?? []) {
+          const previous = locked.get(item.record.id)?.record
+          putRecord(
+            item.record,
+            item.embedding ??
+              (previous?.content === item.record.content
+                ? getEmbeddingRow(item.record.id)
+                : undefined),
+          )
+        }
         if (change.candidate) putRecord(change.candidate)
         if (change.remove !== undefined)
           db.prepare("DELETE FROM memories WHERE id=?").run(change.remove)
         for (const record of change.transitions ?? []) {
-          db.prepare("UPDATE memories SET status=?, supersedes=?, updated_at=? WHERE id=?").run(
+          db.prepare(
+            "UPDATE memories SET status=?, supersedes=?, updated_at=?,expires_at=? WHERE id=?",
+          ).run(
             record.status,
             record.supersedes ? JSON.stringify(record.supersedes) : null,
             record.updatedAt,
+            record.expiresAt ?? null,
             record.id,
           )
         }
@@ -443,7 +466,7 @@ export function sqliteMemoryStore(opts: {
         if (change.receipt && receiptKey) {
           const { fingerprint, expiresAt, snapshot } = change.receipt
           db.prepare(
-            "INSERT INTO memory_receipts(key,fingerprint,expires_at,snapshot) VALUES(?,?,?,?)",
+            "INSERT OR REPLACE INTO memory_receipts(key,fingerprint,expires_at,snapshot) VALUES(?,?,?,?)",
           ).run(receiptKey, fingerprint, expiresAt, snapshot)
         }
         return change.result
@@ -740,46 +763,47 @@ export function sqliteMemoryStore(opts: {
         bySourceType: group("json_extract(source, '$.type')"),
       }
     },
+    coordinatedPrune: true,
     async prune(opts) {
-      // Byte-exact prefix match — substr(), not LIKE, so %/_/\ stay literal. This is
-      // NOT browse's half-open range: it cannot seek, and no task owns moving it.
-      const prefixParams: SQLInputValue[] = opts.namespacePrefix
-        ? [opts.namespacePrefix, opts.namespacePrefix]
-        : []
-      const expiredSql = opts.namespacePrefix
-        ? `DELETE FROM memories WHERE expires_at IS NOT NULL AND expires_at <= ?
-           AND substr(namespace, 1, length(?)) = ?`
-        : "DELETE FROM memories WHERE expires_at IS NOT NULL AND expires_at <= ?"
-      const expired = db.prepare(expiredSql).run(opts.now, ...prefixParams)
-      let deletedOverCap = 0
-      if (opts.cap !== undefined) {
-        const cap = Math.max(0, Math.trunc(opts.cap))
-        // Rank episodic rows per namespace by event time (newest first, id ASC
-        // tiebreak — the established cross-backend ordering) and delete beyond cap.
-        const overSql = opts.namespacePrefix
-          ? `DELETE FROM memories WHERE id IN (
+      return write(() => {
+        // Byte-exact prefix match — substr(), not LIKE, so %/_/\ stay literal. This is
+        // NOT browse's half-open range: it cannot seek, and no task owns moving it.
+        const scope =
+          opts.namespace !== undefined
+            ? " AND namespace = ?"
+            : opts.namespacePrefix
+              ? " AND substr(namespace, 1, length(?)) = ?"
+              : ""
+        const prefixParams: SQLInputValue[] =
+          opts.namespace !== undefined
+            ? [opts.namespace]
+            : opts.namespacePrefix
+              ? [opts.namespacePrefix, opts.namespacePrefix]
+              : []
+        const expiredSql =
+          "DELETE FROM memories WHERE expires_at IS NOT NULL AND expires_at <= ?" + scope
+        const expired = db.prepare(expiredSql).run(opts.now, ...prefixParams)
+        let deletedOverCap = 0
+        if (opts.cap !== undefined) {
+          const cap = Math.max(0, Math.trunc(opts.cap))
+          // Rank episodic rows per namespace by event time (newest first, id ASC
+          // tiebreak — the established cross-backend ordering) and delete beyond cap.
+          const overSql = `DELETE FROM memories WHERE id IN (
                SELECT id FROM (
                  SELECT id, ROW_NUMBER() OVER (
                    PARTITION BY namespace
                    ORDER BY COALESCE(effective_at, created_at) DESC, id ASC
                  ) AS rn
                  FROM memories
-                 WHERE kind = 'episodic' AND substr(namespace, 1, length(?)) = ?
+                 WHERE kind = 'episodic' ${scope}
                ) WHERE rn > ?
              )`
-          : `DELETE FROM memories WHERE id IN (
-               SELECT id FROM (
-                 SELECT id, ROW_NUMBER() OVER (
-                   PARTITION BY namespace
-                   ORDER BY COALESCE(effective_at, created_at) DESC, id ASC
-                 ) AS rn
-                 FROM memories WHERE kind = 'episodic'
-               ) WHERE rn > ?
-             )`
-        const over = db.prepare(overSql).run(...prefixParams, cap)
-        deletedOverCap = Number(over.changes)
-      }
-      return { deletedExpired: Number(expired.changes), deletedOverCap }
+          const over = db.prepare(overSql).run(...prefixParams, cap)
+          deletedOverCap = Number(over.changes)
+        }
+        return { deletedExpired: Number(expired.changes), deletedOverCap }
+      })
     },
   }
+  return store
 }

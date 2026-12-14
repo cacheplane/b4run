@@ -32,6 +32,10 @@ interface Captured {
 function makeContext(captured: Captured, embedder: Embedder | undefined): CapabilityMarkerContext {
   const memory: MemoryContext = {
     store: {
+      async remember(record, options) {
+        await this.put(record, await options.embed?.())
+        return { action: record.status === "candidate" ? "candidate" : "stored", id: record.id }
+      },
       async put(record, opts) {
         captured.putCount += 1
         captured.lastPut = { record, opts }

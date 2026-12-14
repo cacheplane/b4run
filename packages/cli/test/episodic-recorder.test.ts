@@ -532,6 +532,12 @@ function episode(overrides: Partial<EpisodeInput> & { readonly runId: string }):
 }
 
 describe("recordEpisode against a real sqlite store", () => {
+  it("caps only the exact episode namespace", async () => {
+    const store = sqliteMemoryStore({ path: ":memory:" })
+    await recordEpisode(store, episode({ runId: "other", namespace: "route=/ab" }), { cap: 10 })
+    await recordEpisode(store, episode({ runId: "self", namespace: "route=/a" }), { cap: 0 })
+    expect((await store.browse()).records.map((r) => r.namespace)).toEqual(["route=/ab"])
+  })
   it("is idempotent: the same EpisodeInput recorded twice yields ONE row", async () => {
     const dir = await mkdtemp(join(tmpdir(), "b4-episodic-idem-"))
     tempDirs.push(dir)

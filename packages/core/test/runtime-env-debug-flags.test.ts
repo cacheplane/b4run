@@ -23,6 +23,10 @@ const throwingEmbedder: Embedder = {
 function makeContext(): CapabilityMarkerContext {
   const memory: MemoryContext = {
     store: {
+      async remember(record, options) {
+        await options.embed?.()
+        return { action: "stored", id: record.id }
+      },
       async put() {},
       async get() {
         return null

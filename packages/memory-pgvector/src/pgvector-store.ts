@@ -2,6 +2,7 @@ import {
   BROWSE_DEFAULT_LIMIT,
   browseCursorKey,
   browseQueryFingerprint,
+  createMemoryWriter,
   DEFAULT_CANDIDATE_POOL,
   DEFAULT_VECTOR_K,
   decodeBrowseCursor,
@@ -180,11 +181,13 @@ export function pgvectorMemoryStore(opts: {
     await ready()
     const { namespace, id, receiptKey, nowMs, identity } = request
     return write(async (client) => {
+      // Normal writes share this lock. Prefix-wide prune takes it exclusively.
+      await client.query("SELECT pg_advisory_xact_lock_shared(hashtextextended($1,0))", [T])
       // Take the locks before reading. Receipts can collide across namespaces,
       // and a data-derived ID can already belong to a different scope.
       for (const key of [
         ["namespace", namespace],
-        ["id", id],
+        ...[...new Set([id, ...(request.relatedIds ?? [])])].sort().map((key) => ["id", key]),
         ...(receiptKey ? [["receipt", receiptKey]] : []),
       ]) {
         await client.query("SELECT pg_advisory_xact_lock(hashtextextended($1,0))", [
@@ -199,18 +202,23 @@ export function pgvectorMemoryStore(opts: {
             )
           ).rows[0]
         : undefined
-      const row = (
-        await client.query(
-          `SELECT ${RECORD_COLUMNS},generation::text FROM ${T} WHERE id=$1 FOR UPDATE`,
-          [id],
-        )
-      ).rows[0]
-      const current = row ? { record: rowToRecord(row), generation: String(row.generation) } : null
+      const locked = new Map<string, { record: MemoryRecord; generation: string }>()
+      function lock(row: Record<string, unknown>) {
+        const record = rowToRecord(row)
+        locked.set(record.id, { record, generation: String(row.generation) })
+        return record
+      }
+      const rows = await client.query(
+        `SELECT ${RECORD_COLUMNS},generation::text FROM ${T} WHERE id=ANY($1::text[]) ORDER BY id COLLATE "C" FOR UPDATE`,
+        [[id, ...(request.relatedIds ?? [])]],
+      )
+      for (const row of rows.rows) lock(row)
+      const current = locked.get(id) ?? null
       // jsonb reorders object keys, including inside custom identity values.
       // Compare in the same representation used for an existing row.
       const input = identity?.proposal
       const proposal =
-        input && !saved
+        input && (!saved || request.resume)
           ? {
               ...input,
               data: (await client.query("SELECT $1::jsonb AS data", [JSON.stringify(input.data)]))
@@ -219,29 +227,44 @@ export function pgvectorMemoryStore(opts: {
           : undefined
       const probe = proposal ?? current?.record
       let matches: MemoryRecord[] = []
-      if (!saved && identity && probe?.namespace === namespace && probe.kind === "semantic") {
+      if (
+        (!saved || request.resume) &&
+        identity &&
+        probe?.namespace === namespace &&
+        probe.kind === "semantic"
+      ) {
         const result = await client.query(
-          `SELECT ${RECORD_COLUMNS} FROM ${T}
+          `SELECT ${RECORD_COLUMNS},generation::text FROM ${T}
        WHERE namespace COLLATE "C"=$1 AND status='active' AND kind='semantic' AND data @> $2::jsonb FOR UPDATE`,
           [namespace, identityFilter(probe.data, identity.keys)],
         )
         const expected = identityOf(probe.data, identity.keys)
         matches = result.rows
-          .map(rowToRecord)
+          .map(lock)
           .filter((record) => identityOf(record.data, identity.keys) === expected)
       }
-      const change = request.decide(current, matches, saved ?? null, proposal)
+      const change = request.decide(current, matches, saved ?? null, proposal, locked)
+      for (const item of change.writes ?? []) {
+        const previous = locked.get(item.record.id)?.record
+        const embedding =
+          item.embedding ??
+          (previous?.content === item.record.content
+            ? await getEmbeddingRow(item.record.id, client)
+            : undefined)
+        await writeRecord(client, item.record, embedding)
+      }
       if (change.candidate) await writeRecord(client, change.candidate)
       if (change.remove !== undefined)
         await client.query(`DELETE FROM ${T} WHERE id=$1`, [change.remove])
       for (const record of change.transitions ?? []) {
         await client.query(
-          `UPDATE ${T} SET status=$1,supersedes=$2,updated_at=$3,generation=DEFAULT WHERE id=$4`,
+          `UPDATE ${T} SET status=$1,supersedes=$2,updated_at=$3,expires_at=$5,generation=DEFAULT WHERE id=$4`,
           [
             record.status,
             record.supersedes ? JSON.stringify(record.supersedes) : null,
             record.updatedAt,
             record.id,
+            record.expiresAt ?? null,
           ],
         )
       }
@@ -253,7 +276,7 @@ export function pgvectorMemoryStore(opts: {
       if (change.receipt && receiptKey) {
         const { fingerprint, expiresAt, snapshot } = change.receipt
         await client.query(
-          `INSERT INTO ${receipts}(key,fingerprint,expires_at,snapshot) VALUES($1,$2,$3,$4)`,
+          `INSERT INTO ${receipts}(key,fingerprint,expires_at,snapshot) VALUES($1,$2,$3,$4) ON CONFLICT(key) DO UPDATE SET snapshot=EXCLUDED.snapshot,expires_at=EXCLUDED.expires_at`,
           [receiptKey, fingerprint, expiresAt, snapshot],
         )
       }
@@ -308,8 +331,9 @@ export function pgvectorMemoryStore(opts: {
   // re-INSERT it verbatim without a Float32Array round-trip.
   async function getEmbeddingRow(
     id: string,
+    connection: PoolClient | Pool = pool,
   ): Promise<{ embedding?: Float32Array; embeddingModel?: string }> {
-    const res = await pool.query(
+    const res = await connection.query(
       `SELECT embedding::text AS embedding, embedding_model FROM ${T} WHERE id = $1`,
       [id],
     )
@@ -385,8 +409,9 @@ export function pgvectorMemoryStore(opts: {
   // Store interface
   // -------------------------------------------------------------------------
 
-  return {
+  const store: PgvectorMemoryStore = {
     transact,
+    remember: (record, options) => createMemoryWriter(store)(record, options),
     async put(rec, putOpts) {
       await ready()
       await write((client) => writeRecord(client, rec, putOpts))
@@ -711,67 +736,53 @@ export function pgvectorMemoryStore(opts: {
       }
     },
 
+    coordinatedPrune: true,
     async prune(pruneOpts) {
       await ready()
       // Byte-exact prefix match — left(), not LIKE, so %/_/\ stay literal. This is
       // NOT browse's half-open range: it cannot seek _ns_c, and no task owns moving it.
-      // Two explicit SQL strings per pass (with/without prefix) — no clause
-      // splicing, each statement readable on its own.
-      // Two passes are separate autocommit statements (possibly different pool
-      // connections); each is committed before the next is sent, so the cap
-      // pass never sees uncommitted expired rows. Rows written between passes
-      // wait for the next prune — acceptable, and matches sqlite's
-      // non-transactional two-pass shape.
-      const expiredBase = `DELETE FROM ${T} WHERE expires_at IS NOT NULL AND expires_at <= $1`
-      const expiredPrefixed = `DELETE FROM ${T}
-         WHERE expires_at IS NOT NULL AND expires_at <= $1
-           AND left(namespace, length($2)) = $3`
-      const expired = pruneOpts.namespacePrefix
-        ? await pool.query(expiredPrefixed, [
-            pruneOpts.now,
-            pruneOpts.namespacePrefix,
-            pruneOpts.namespacePrefix,
-          ])
-        : await pool.query(expiredBase, [pruneOpts.now])
-      let deletedOverCap = 0
-      if (pruneOpts.cap !== undefined) {
-        const cap = Math.max(0, Math.trunc(pruneOpts.cap))
-        // Rank episodic rows per namespace by event time (newest first, id ASC
-        // C-collation tiebreak — the established cross-backend ordering) and
-        // delete beyond cap. Status is deliberately ignored: every episodic row
-        // counts against the namespace budget.
-        const overBase = `DELETE FROM ${T} WHERE id IN (
+      return write(async (client) => {
+        await client.query("SELECT pg_advisory_xact_lock(hashtextextended($1,0))", [T])
+        const expiredBase = `DELETE FROM ${T} WHERE expires_at IS NOT NULL AND expires_at <= $1`
+        const scope =
+          pruneOpts.namespace !== undefined
+            ? " AND namespace = $2"
+            : pruneOpts.namespacePrefix
+              ? " AND left(namespace,length($2)) = $2"
+              : ""
+        const params =
+          pruneOpts.namespace !== undefined
+            ? [pruneOpts.namespace]
+            : pruneOpts.namespacePrefix
+              ? [pruneOpts.namespacePrefix]
+              : []
+        const expired = await client.query(expiredBase + scope, [pruneOpts.now, ...params])
+        let deletedOverCap = 0
+        if (pruneOpts.cap !== undefined) {
+          const cap = Math.max(0, Math.trunc(pruneOpts.cap))
+          // Rank episodic rows per namespace by event time (newest first, id ASC
+          // C-collation tiebreak — the established cross-backend ordering) and
+          // delete beyond cap. Status is deliberately ignored: every episodic row
+          // counts against the namespace budget.
+          const overBase = `DELETE FROM ${T} WHERE id IN (
            SELECT id FROM (
              SELECT id, ROW_NUMBER() OVER (
                PARTITION BY namespace
                ORDER BY COALESCE(effective_at, created_at) DESC, id COLLATE "C" ASC
              ) AS rn
-             FROM ${T} WHERE kind = 'episodic'
+             FROM ${T} WHERE kind = 'episodic'${scope}
            ) ranked WHERE rn > $1
          )`
-        const overPrefixed = `DELETE FROM ${T} WHERE id IN (
-           SELECT id FROM (
-             SELECT id, ROW_NUMBER() OVER (
-               PARTITION BY namespace
-               ORDER BY COALESCE(effective_at, created_at) DESC, id COLLATE "C" ASC
-             ) AS rn
-             FROM ${T} WHERE kind = 'episodic' AND left(namespace, length($1)) = $2
-           ) ranked WHERE rn > $3
-         )`
-        const over = pruneOpts.namespacePrefix
-          ? await pool.query(overPrefixed, [
-              pruneOpts.namespacePrefix,
-              pruneOpts.namespacePrefix,
-              cap,
-            ])
-          : await pool.query(overBase, [cap])
-        deletedOverCap = over.rowCount ?? 0
-      }
-      return { deletedExpired: expired.rowCount ?? 0, deletedOverCap }
+          const over = await client.query(overBase, [cap, ...params])
+          deletedOverCap = over.rowCount ?? 0
+        }
+        return { deletedExpired: expired.rowCount ?? 0, deletedOverCap }
+      })
     },
 
     async close() {
       if (ownsPool) await pool.end()
     },
   }
+  return store
 }
