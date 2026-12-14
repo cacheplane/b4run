@@ -3,7 +3,7 @@ import type { RecallRankingOptions, VectorRankingOptions } from "@b4run/memory"
 import type { ModelProviderId } from "@b4run/sdk"
 import { inferProvider } from "@b4run/sdk"
 import { type ResolvedDistillRetry, resolveDistillRetry } from "../memory/distill-retry-config.js"
-import { loadB4Config } from "../node-config.js"
+import { loadB4Config, loadOptionalB4Config } from "../node-config.js"
 import { pureJoin } from "./pure-path.js"
 import { type ResolvedEpisodesConfig, resolveEpisodesFromConfig } from "./record-episode.js"
 
@@ -17,14 +17,14 @@ import { type ResolvedEpisodesConfig, resolveEpisodesFromConfig } from "./record
 export async function resolveMemoryStore(appRoot: string): Promise<MemoryStoreLike> {
   let recall: RecallRankingOptions | undefined
   let storeVector: VectorRankingOptions | undefined
-  try {
-    const loaded = await loadB4Config({ appRoot })
-    if (loaded.config.memory?.store) return loaded.config.memory.store
-    recall = loaded.config.memory?.recall
+  const config = await loadOptionalB4Config(appRoot)
+  if (config) {
+    if (config.memory?.store) return config.memory.store
+    recall = config.memory?.recall
     // The store gets only the hybrid TUNING (weights/rrfK/vectorK/recency/
     // confidence) — NOT the embedder. The store never embeds; the capability
     // does, then passes vectors + this tuning into search.
-    const vectorCfg = loaded.config.memory?.vector
+    const vectorCfg = config.memory?.vector
     if (vectorCfg) {
       storeVector = {
         ...(vectorCfg.weights ? { weights: vectorCfg.weights } : {}),
@@ -38,8 +38,6 @@ export async function resolveMemoryStore(appRoot: string): Promise<MemoryStoreLi
           : {}),
       }
     }
-  } catch {
-    // no b4.config.ts / unreadable — use default
   }
   // Imported lazily: removes the static BINDING of sqliteMemoryStore, so
   // the default sqlite store (and node:sqlite behind it) is only reached when

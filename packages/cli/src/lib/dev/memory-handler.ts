@@ -1,13 +1,19 @@
 import type { MemoryStore } from "@b4run/memory"
 // The reconcile helper comes from the pure "./reconcile" subpath, never the
 // barrel: the barrel re-exports sqliteMemoryStore and so reaches node:sqlite.
-import { parseNamespace } from "@b4run/memory/namespace"
-import { approveWithReconcile } from "@b4run/memory/reconcile"
+import { parseNamespace, resolveSemanticIdentity } from "@b4run/memory/namespace"
+import {
+  approveWithReconcile,
+  deleteInspectedMemory,
+  inspectMemory,
+  MemoryMutationError,
+} from "@b4run/memory/reconcile"
 import type { B4Principal } from "@b4run/sdk"
 import { formatErrorMessage } from "../output.js"
+import type { B4StaticModules } from "../runtime/static-modules-core.js"
 import { createExecutionErrorBody, createRequestErrorBody } from "./server-errors.js"
 
-/** The identity keys used when the route's `memory.ts` cannot be consulted. */
+/** Default for routes without a custom semantic identity. */
 const DEFAULT_IDENTITY_KEYS = ["subject", "predicate"] as const
 
 /**
@@ -92,35 +98,42 @@ export async function handleMemoryApproveRequest(options: {
   readonly appRoot: string
   readonly memoryStore: MemoryStore
   readonly id: string
-  /**
-   * Injected because resolving a route's declared `identity` reads its
-   * `memory.ts` from disk. Absent (edge runtimes, which have none), the
-   * default semantic identity is used — the same keys `resolveIdentityKeys`
-   * itself falls back to when the route cannot be resolved.
-   */
+  /** Built routes use their captured memory policy, even on a Node host. */
+  readonly staticModules?: B4StaticModules
+  /** Disk resolver for dynamically loaded routes. */
   readonly resolveIdentityKeys?: (
     appRoot: string,
     namespace: string,
-  ) => Promise<{ readonly keys: readonly string[]; readonly fallback: boolean }>
+  ) => Promise<{
+    readonly keys: readonly string[]
+    readonly fallback: boolean
+  }>
   /** Narrow to the caller's namespaces; a record outside them is a 404, like a missing one. */
   readonly access?: MemoryAccess
 }): Promise<Response> {
   const { appRoot, memoryStore, id } = options
-  const record = await memoryStore.get(id)
-  if (!record || (options.access && !options.access.visible(record.namespace))) {
-    return notFound(id)
-  }
-  if (record.status !== "candidate") {
-    return Response.json(
-      createRequestErrorBody(`Record "${id}" is not a candidate (status: ${record.status})`),
-      { status: 409 },
-    )
-  }
   try {
-    const identityKeys = options.resolveIdentityKeys
-      ? (await options.resolveIdentityKeys(appRoot, record.namespace)).keys
-      : DEFAULT_IDENTITY_KEYS
+    const inspected = await inspectMemory(memoryStore, id)
+    if (!inspected || (options.access && !options.access.visible(inspected.record.namespace))) {
+      return notFound(id)
+    }
+    const { namespace, status } = inspected.record
+    if (status !== "candidate") {
+      return Response.json(
+        createRequestErrorBody(`Record "${id}" is not a candidate (status: ${status})`),
+        { status: 409 },
+      )
+    }
+    let identityKeys: readonly string[] = DEFAULT_IDENTITY_KEYS
+    if (inspected.record.kind === "semantic") {
+      if (options.staticModules) {
+        identityKeys = (await resolveSemanticIdentity(namespace, options.staticModules.routes)).keys
+      } else if (options.resolveIdentityKeys) {
+        identityKeys = (await options.resolveIdentityKeys(appRoot, namespace)).keys
+      }
+    }
     const result = await approveWithReconcile(memoryStore, id, {
+      inspected,
       identityKeys,
       now: new Date().toISOString(),
     })
@@ -129,33 +142,36 @@ export async function handleMemoryApproveRequest(options: {
       { status: 200 },
     )
   } catch (cause) {
-    // Identity resolution (a broken route memory.ts) or reconciliation racing
-    // a concurrent write — surface as JSON rather than a generic 500 page.
-    return Response.json(createExecutionErrorBody(`Approve failed: ${formatErrorMessage(cause)}`), {
-      status: 500,
-    })
+    return reviewFailure(id, "Approve", cause)
   }
 }
 
-/**
- * POST /memory/candidates/:id/reject — delete the record outright (mirrors
- * `runReject` in `commands/memory.ts`).
- */
+/** POST /memory/candidates/:id/reject — delete only the inspected candidate. */
 export async function handleMemoryRejectRequest(options: {
   readonly memoryStore: MemoryStore
   readonly id: string
-  /**
-   * Narrow to the caller's namespaces. With it, a record that is missing or
-   * outside them is a 404 (one answer for both); without it, a missing record
-   * is deleted as a no-op, as before.
-   */
   readonly access?: MemoryAccess
 }): Promise<Response> {
   const { access, memoryStore, id } = options
-  if (access) {
-    const record = await memoryStore.get(id)
-    if (!record || !access.visible(record.namespace)) return notFound(id)
+  try {
+    const inspected = await inspectMemory(memoryStore, id)
+    // An unrestricted reject of an absent id remains an idempotent no-op.
+    if (!inspected) return access ? notFound(id) : Response.json({ ok: true })
+    if (access && !access.visible(inspected.record.namespace)) return notFound(id)
+    await deleteInspectedMemory(memoryStore, inspected, {
+      candidateOnly: true,
+    })
+    return Response.json({ ok: true })
+  } catch (cause) {
+    return reviewFailure(id, "Reject", cause)
   }
-  await memoryStore.delete(id)
-  return Response.json({ ok: true }, { status: 200 })
+}
+
+function reviewFailure(id: string, action: string, cause: unknown): Response {
+  const status = cause instanceof MemoryMutationError ? cause.status : 500
+  if (status === 404) return notFound(id)
+  const body = status < 500 ? createRequestErrorBody : createExecutionErrorBody
+  return Response.json(body(`${action} failed: ${formatErrorMessage(cause)}`), {
+    status,
+  })
 }

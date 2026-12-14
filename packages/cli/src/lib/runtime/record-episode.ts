@@ -13,7 +13,7 @@ import { sha1Hex } from "./pure-hash.js"
 
 /** The two store methods the recorder needs. `Pick`ed so both the memory
  *  package's `MemoryStore` and core's structural `MemoryStoreLike` satisfy it. */
-export type EpisodeStore = Pick<MemoryStore, "put" | "prune">
+export type EpisodeStore = Pick<MemoryStore, "remember" | "coordinatedPrune" | "prune">
 
 /** Resolved `config.memory.episodes` — the runtime episode recorder's knobs. */
 export interface ResolvedEpisodesConfig {
@@ -121,10 +121,15 @@ export async function recordEpisode(
 ): Promise<void> {
   try {
     const record = buildEpisode(ep)
-    await store.put(record)
+    if (!store.remember || !store.coordinatedPrune)
+      throw new Error("Episode recording requires a transactional writer")
+    await store.remember(record, {
+      identityKeys: [],
+      operationId: JSON.stringify(["episode", record.id]),
+    })
     await store.prune({
       now: new Date(ep.finishedAt).toISOString(),
-      namespacePrefix: ep.namespace,
+      namespace: ep.namespace,
       cap: opts.cap,
     })
   } catch (error) {

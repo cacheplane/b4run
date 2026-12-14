@@ -17,6 +17,15 @@ afterEach(async () => {
 })
 
 describe("resolveMemoryStore", () => {
+  test("does not select local storage when configured storage fails to load", async () => {
+    const appRoot = await mkdtemp(join(tmpdir(), "b4-broken-memory-"))
+    tempDirs.push(appRoot)
+    await writeFile(
+      join(appRoot, "b4.config.ts"),
+      'throw new Error("missing memory configuration")',
+    )
+    await expect(resolveMemoryStore(appRoot)).rejects.toThrow(/missing memory configuration/)
+  })
   test("returns a store with put/get/search functions when no b4.config.ts exists", async () => {
     const appRoot = await mkdtemp(join(tmpdir(), "b4-resolve-memory-"))
     tempDirs.push(appRoot)

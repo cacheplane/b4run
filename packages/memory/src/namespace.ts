@@ -72,3 +72,45 @@ export function routeNamespaceKey(routePath: string): string {
   if (!p.startsWith("/")) p = `/${p}`
   return p === "" ? "/" : p
 }
+
+interface SemanticPolicy {
+  readonly kind: string
+  readonly scope: readonly string[]
+  readonly identity?: readonly string[]
+}
+
+/** Resolve one policy for an inspected semantic namespace. A shared scope
+ * can have multiple declaring routes. Never let discovery order break ties. */
+export async function resolveSemanticIdentity(
+  namespace: string,
+  routes: readonly {
+    readonly routePath: string
+    readonly routeId: string
+    readonly memory: SemanticPolicy | null | (() => Promise<SemanticPolicy | null>)
+  }[],
+): Promise<{ keys: readonly string[]; fallback: boolean }> {
+  const scope = parseNamespace(namespace)
+  const dimensions = Object.keys(scope)
+  const defaults = ["subject", "predicate"] as const
+  let keys: readonly string[] | undefined
+  for (const route of routes) {
+    // Runtime paths retain group directories. Older records can use the public route id.
+    if (
+      scope.route !== undefined &&
+      routeNamespaceKey(route.routePath) !== scope.route &&
+      routeNamespaceKey(route.routeId) !== scope.route
+    )
+      continue
+    const def = typeof route.memory === "function" ? await route.memory() : route.memory
+    if (def?.kind !== "semantic") continue
+    const declared = new Set(def.scope)
+    if (declared.size !== dimensions.length || !dimensions.every((key) => declared.has(key)))
+      continue
+    const identity = def.identity ?? defaults
+    if (keys && JSON.stringify(keys) !== JSON.stringify(identity)) {
+      throw new Error("Conflicting semantic memory identities for the same scope")
+    }
+    keys = identity
+  }
+  return { keys: keys ?? defaults, fallback: keys === undefined }
+}

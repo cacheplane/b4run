@@ -419,6 +419,8 @@ export async function gateSubagentOp(
 }
 
 export interface MemorySupersedeDetail {
+  readonly replayable?: boolean
+  readonly proposal?: string
   readonly namespace: string
   readonly identity: string
   readonly oldId: string
@@ -449,6 +451,7 @@ export async function gateMemorySupersede(
   const approval: InterruptArgs = {
     kind: "memory",
     ...detail,
+    ...(detail.proposal ? { protectedProposal: detail.proposal } : {}),
     ...callFields(opts),
     ...(permissions ? { permissions } : {}),
   }
@@ -468,6 +471,8 @@ export async function gateMemorySupersede(
   }
   // unknown + headless → allow through (ask ≡ auto without a human).
   if (permissions?.mode === "non-interactive" && !coordinated) return { allowed: true }
+  if (detail.replayable === false)
+    throw new Error("Interactive memory approval requires a stable invocation ID")
 
   const decision = await emitPermissionInterrupt(
     approval,
@@ -763,6 +768,7 @@ function actualPermissionProposal(args: InterruptArgs): unknown {
         ? { operation: args.operation, path: args.path }
         : {
             namespace: args.namespace,
+            ...(args.protectedProposal !== undefined ? { proposal: args.protectedProposal } : {}),
             identity: args.identity,
             oldId: args.oldId,
             oldContent: args.oldContent,

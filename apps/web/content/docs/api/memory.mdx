@@ -70,15 +70,21 @@ The root includes the SQLite store. Import `/browse`, `/namespace`, or `/reconci
 | `fuseHybrid` | Fuse keyword and vector candidates. |
 | `rankKeywordCandidates` | Rank keyword candidates. |
 | `MemoryScopeTuple` | Describe ordered namespace dimensions. |
+| `resolveSemanticIdentity` | Resolve the semantic identity keys shared by matching routes. |
 | `parseNamespace` | Parse a serialized namespace. |
 | `routeNamespaceKey` | Normalize a route path for namespacing. |
 | `serializeNamespace` | Serialize namespace dimensions. |
 | `ApproveResult` | Describe reconciliation approval. |
 | `MemoryMutationError` | Report a domain error code and status. |
+| `createMemoryWriter` | Bind runtime writes to a transactional store. |
+| `prepareMemoryBatch` | Capture source versions and commit derived records after inference. |
 | `MemoryTransaction` | Describe a synchronous decision over locked records. |
 | `MemoryReceipt` | Persist the private fingerprint and committed result of a mutation. |
 | `identityOf` | Encode configured identity values for matching within a scope and kind. |
 | `memoryCoordinator` | Read revisions, propose candidates, conditionally delete and review under a resolved policy. |
+| `InspectedMemory` | Pair a record with its observed generation. |
+| `inspectMemory` | Read a record under the writer lock. |
+| `deleteInspectedMemory` | Remove a record only if its generation still matches. |
 | `approveWithReconcile` | Approve a candidate with reconciliation. |
 | `classifyWrite` | Classify an add, update, or supersede. |
 | `WriteOp` | Name a classified write operation. |
@@ -151,6 +157,7 @@ The root includes the SQLite store. Import `/browse`, `/namespace`, or `/reconci
 | Export | Responsibility |
 |---|---|
 | `MemoryScopeTuple` | Describe ordered namespace dimensions. |
+| `resolveSemanticIdentity` | Resolve the semantic identity keys shared by matching routes. |
 | `parseNamespace` | Parse a serialized namespace. |
 | `routeNamespaceKey` | Normalize a route path. |
 | `serializeNamespace` | Serialize dimensions. |
@@ -159,7 +166,11 @@ The root includes the SQLite store. Import `/browse`, `/namespace`, or `/reconci
 
 | Export | Responsibility |
 |---|---|
+| `MemoryMutationError` | Report a domain error code and status. |
 | `ApproveResult` | Describe approval output. |
+| `InspectedMemory` | Pair a record with its observed generation. |
+| `inspectMemory` | Read a record under the writer lock. |
+| `deleteInspectedMemory` | Remove a record only if its generation still matches. |
 | `approveWithReconcile` | Approve with deterministic reconciliation. |
 | `classifyWrite` | Classify a write. |
 | `WriteOp` | Name a write operation. |
@@ -255,6 +266,24 @@ export interface BrowseQuery {
 
 ```ts api-contract="@b4run/memory#.:MemoryStore"
 export interface MemoryStore {
+  remember?(
+    record: MemoryRecord,
+    options: {
+      readonly identityKeys: readonly string[]
+      readonly operationId?: string
+      readonly embed?: () => Promise<
+        { embedding: Float32Array; embeddingModel: string } | undefined
+      >
+      readonly authorize?: (
+        previous: MemoryRecord,
+        proposal: string,
+      ) => Promise<{ allowed: true } | { allowed: false; reason: string }>
+    },
+  ): Promise<
+    | { action: "stored" | "candidate" | "already_active" | "updated"; id: string }
+    | { action: "superseded"; id: string; previousId: string }
+    | { action: "denied"; id: string; content: string; reason: string }
+  >
   transact?<T>(request: MemoryTransaction<T>): Promise<T>
   put(
     rec: MemoryRecord,
@@ -268,8 +297,10 @@ export interface MemoryStore {
   listCandidates(namespacePrefix: string): Promise<readonly MemoryRecord[]>
   browse(q?: BrowseQuery): Promise<BrowsePage>
   stats(opts?: { readonly namespacePrefix?: string }): Promise<MemoryStats>
+  readonly coordinatedPrune?: true
   prune(opts: {
     readonly now: string
+    readonly namespace?: string
     readonly namespacePrefix?: string
     readonly cap?: number
   }): Promise<{ readonly deletedExpired: number; readonly deletedOverCap: number }>
@@ -284,7 +315,7 @@ export declare function serializeNamespace(tuple: MemoryScopeTuple): string
 export declare function approveWithReconcile(
   store: MemoryStore,
   id: string,
-  opts: { readonly identityKeys: readonly string[]; readonly now: string },
+  opts: { readonly identityKeys: readonly string[]; readonly now: string; readonly inspected?: InspectedMemory },
 ): Promise<ApproveResult>
 ```
 
@@ -314,7 +345,7 @@ The /browse entry reaches only the pure browse modules and no external package, 
 
 Use `memoryCoordinator(store, { identityKeys, policyVersion })` for revision-aware review. Authorize the caller before each operation and supply server-owned policy, time and reviewer scope. A GET returns the item and a strong ETag. Approval requires that revision. A conditional delete rejects a stale ETag. Reusing a review key for the same authorized request returns the committed snapshots for seven days by default. After expiry, fetch the current item and reconcile the decision.
 
-These are storage APIs. They do not enable Store HTTP routes or coordinate callers that still write directly to the low-level store.
+The built-in stores coordinate runtime writes, CLI maintenance, Inspector review and the existing memory handlers. Custom stores must implement the transactional writer for runtime writes and the transaction contract for review and distillation. Set `coordinatedPrune: true` only when pruning serializes with writers and honors exact namespace retention. Low-level direct writes bypass those checks. Store HTTP activation remains gated.
 
 ## Examples and related guides
 

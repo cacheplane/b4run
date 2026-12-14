@@ -3,6 +3,7 @@ import { join } from "node:path"
 import type { Embedder } from "@b4run/core"
 import type { MemoryStore, RecallRankingOptions, VectorRankingOptions } from "@b4run/memory"
 
+import { resolveIdentityKeys } from "./identity"
 import { importCore, importCoreNode, importMemory } from "./runtime-imports"
 
 export interface ResolvedStore {
@@ -39,6 +40,46 @@ export async function storeOr500(): Promise<ResolvedStore | Response> {
   } catch (cause) {
     const message = cause instanceof Error ? cause.message : String(cause)
     return Response.json({ error: message }, { status: 500 })
+  }
+}
+
+/** Keep the authorized snapshot through policy loading and the final locked write. */
+export async function reviewMemory(
+  id: string,
+  action: "approve" | "reject" | "forget",
+): Promise<Response> {
+  const resolved = await storeOr500()
+  if (resolved instanceof Response) return resolved
+  const { store, appRoot } = resolved
+  const { inspectMemory, approveWithReconcile, deleteInspectedMemory, MemoryMutationError } =
+    await importMemory()
+  try {
+    const inspected = await inspectMemory(store, id)
+    if (!inspected) return Response.json({ error: "not found" }, { status: 404 })
+    const { namespace, status } = inspected.record
+    if (action !== "forget" && status !== "candidate") {
+      return Response.json({ error: `not a candidate (status: ${status})` }, { status: 409 })
+    }
+    if (action === "approve") {
+      const identity =
+        inspected.record.kind === "semantic"
+          ? await resolveIdentityKeys(appRoot, namespace)
+          : { keys: [], fallback: false }
+      const result = await approveWithReconcile(store, id, {
+        inspected,
+        identityKeys: identity.keys,
+        now: new Date().toISOString(),
+      })
+      return Response.json({ ...result, identityFallback: identity.fallback })
+    }
+    await deleteInspectedMemory(store, inspected, {
+      candidateOnly: action === "reject",
+    })
+    return Response.json({ deleted: id })
+  } catch (cause) {
+    const message = cause instanceof Error ? cause.message : String(cause)
+    const status = cause instanceof MemoryMutationError ? cause.status : 500
+    return Response.json({ error: message }, { status })
   }
 }
 

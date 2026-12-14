@@ -75,6 +75,7 @@ export function requireTransaction(store: MemoryStore) {
   const transact = store.transact.bind(store)
   return async <T>(request: MemoryTransaction<T>) => {
     checkAddress(request.id)
+    for (const key of request.relatedIds ?? []) checkAddress(key)
     checkAddress(request.namespace)
     return transact(request)
   }
@@ -136,30 +137,76 @@ export function planApproval(
   return { result, transitions: [...superseded, approved] }
 }
 
-/** Internal unconditioned approval for existing CLI and Inspector callers. Only
- * the routing hint is read outside the transaction. Recheck the exact scope,
- * eligibility and identity set under the database lock. */
-export async function approveWithReconcile(
+/** A private snapshot used only between trusted inspection and mutation. */
+export interface InspectedMemory {
+  readonly record: MemoryRecord
+  readonly generation: string
+}
+
+export async function inspectMemory(
   store: MemoryStore,
   id: string,
-  opts: { readonly identityKeys: readonly string[]; readonly now: string },
-): Promise<ApproveResult> {
+): Promise<InspectedMemory | null> {
   const transact = requireTransaction(store)
   checkAddress(id)
   const hint = await store.get(id)
-  if (!hint) throw new MemoryMutationError(404, "not_found", "memory not found")
+  if (!hint) return null
   const namespace = hint.namespace
-  return transact<ApproveResult>({
+  return transact({
     namespace,
+    id,
+    decide(current) {
+      return { result: current?.record.namespace === namespace ? current : null }
+    },
+  })
+}
+
+function revalidate(current: InspectedMemory | null, inspected: InspectedMemory, id: string) {
+  const record = requireRecord(current?.record, inspected.record.namespace)
+  if (
+    id !== inspected.record.id ||
+    record.id !== id ||
+    current?.generation !== inspected.generation
+  )
+    throw new MemoryMutationError(409, "item_changed", "Memory changed since inspection")
+  return record
+}
+
+export function deleteInspectedMemory(
+  store: MemoryStore,
+  inspected: InspectedMemory,
+  options: { candidateOnly: boolean },
+) {
+  const { namespace, id } = inspected.record
+  return requireTransaction(store)<void>({
+    namespace,
+    id,
+    decide(current) {
+      const record = revalidate(current, inspected, id)
+      if (options.candidateOnly && record.status !== "candidate")
+        throw new MemoryMutationError(409, "not_candidate", "memory is not a candidate")
+      return { result: undefined, remove: id }
+    },
+  })
+}
+
+export async function approveWithReconcile(
+  store: MemoryStore,
+  id: string,
+  opts: {
+    readonly identityKeys: readonly string[]
+    readonly now: string
+    readonly inspected?: InspectedMemory
+  },
+): Promise<ApproveResult> {
+  const inspected = opts.inspected ?? (await inspectMemory(store, id))
+  if (!inspected) throw new MemoryMutationError(404, "not_found", "memory not found")
+  return requireTransaction(store)<ApproveResult>({
+    namespace: inspected.record.namespace,
     id,
     identity: { keys: opts.identityKeys },
     decide(current, matches) {
-      return planApproval(
-        requireRecord(current?.record, namespace),
-        matches,
-        opts.identityKeys,
-        opts.now,
-      )
+      return planApproval(revalidate(current, inspected, id), matches, opts.identityKeys, opts.now)
     },
   })
 }

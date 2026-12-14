@@ -2,7 +2,10 @@ export {
   type ApproveResult,
   approveWithReconcile,
   classifyWrite,
+  deleteInspectedMemory,
+  type InspectedMemory,
   identityOf,
+  inspectMemory,
   MemoryMutationError,
   type WriteOp,
   type WritePolicy,
@@ -27,6 +30,7 @@ export {
   BrowseQueryError,
   validateBrowseQuery,
 } from "./browse-validate.js"
+export { prepareMemoryBatch } from "./derived.js"
 export {
   buildConsolidationPrompt,
   buildReflectionPrompt,
@@ -48,9 +52,11 @@ export { memoryCoordinator } from "./mutation-coordinator.js"
 export {
   type MemoryScopeTuple,
   parseNamespace,
+  resolveSemanticIdentity,
   routeNamespaceKey,
   serializeNamespace,
 } from "./namespace.js"
+export { createMemoryWriter } from "./runtime-writer.js"
 export {
   DEFAULT_CANDIDATE_POOL,
   DEFAULT_RECALL_WEIGHTS,

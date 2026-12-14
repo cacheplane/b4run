@@ -1,4 +1,4 @@
-import { approveWithReconcile, memoryCoordinator } from "@b4run/memory"
+import { approveWithReconcile, memoryCoordinator, prepareMemoryBatch } from "@b4run/memory"
 import { PostgreSqlContainer, type StartedPostgreSqlContainer } from "@testcontainers/postgresql"
 import pg, { Pool } from "pg"
 import { afterAll, beforeAll, describe, expect, test } from "vitest"
@@ -79,6 +79,82 @@ describe.skipIf(!enabled)("pgvector integration", () => {
       console.warn = realWarn
       process.off("uncaughtException", onUncaught)
       await store.close()
+    }
+  })
+
+  test("rechecks an ask after concurrent approval, serializes conflicting writers and isolates retention", async () => {
+    const pool = new Pool({ connectionString: url, max: 2 })
+    const store = pgvectorMemoryStore({ pool, dimensions: 3, tablePrefix: "writers" })
+    const identityKeys = ["key"]
+    const fact = (value: string) => ({
+      ...rec(value, "scope", value),
+      data: { key: "color", value },
+    })
+    try {
+      const remember = store.remember!
+      await remember(fact("red"), { identityKeys })
+      await remember({ ...fact("blue"), status: "candidate" }, { identityKeys })
+      const seen: string[] = []
+      const outcome = await remember(fact("green"), {
+        identityKeys,
+        operationId: "ask",
+        async authorize(previous) {
+          seen.push(previous.id)
+          if (seen.length === 1)
+            await approveWithReconcile(store, "blue", { identityKeys, now: previous.updatedAt })
+          return { allowed: true }
+        },
+        async embed() {
+          return { embedding: new Float32Array([1, 0, 0]), embeddingModel: "test" }
+        },
+      })
+      expect(seen).toEqual(["red", "blue"])
+      expect(outcome).toMatchObject({ action: "superseded", previousId: "blue" })
+      const write = () => remember(fact("red"), { identityKeys, operationId: "back" })
+      const [first, retry] = await Promise.all([write(), write()])
+      expect(first).toEqual(retry)
+      expect(first.id).not.toBe("red")
+      expect((await store.browse({ status: "active" })).total).toBe(1)
+      const episode = { ...rec("e", "scope", "event"), kind: "episodic" as const }
+      await remember(episode, { identityKeys: [] })
+      await remember({ ...episode, id: "sibling", namespace: "scope2" }, { identityKeys: [] })
+      const commit = await prepareMemoryBatch(store, [episode])
+      await store.prune({ namespace: "scope", cap: 0, now: episode.createdAt })
+      await expect(
+        commit([{ ...episode, id: "summary" }], episode.updatedAt),
+      ).rejects.toMatchObject({ code: "item_changed" })
+      expect(await store.get("summary")).toBeNull()
+      expect(await store.get("sibling")).not.toBeNull()
+    } finally {
+      await pool.end()
+    }
+  })
+
+  test("serializes approval against auto add on an initially empty identity", async () => {
+    const pool = new Pool({ connectionString: url, max: 2 })
+    const store = pgvectorMemoryStore({ pool, dimensions: 3, tablePrefix: "auto_review" })
+    const identityKeys = ["key"]
+    const queued = {
+      ...rec("queued", "ns", "tea"),
+      data: { key: "drink", value: "tea" },
+      status: "candidate" as const,
+    }
+    try {
+      await store.put(queued)
+      await Promise.all([
+        approveWithReconcile(store, queued.id, { identityKeys, now: queued.updatedAt }),
+        store.remember!(
+          { ...rec("auto", "ns", "coffee"), data: { key: "drink", value: "coffee" } },
+          { identityKeys },
+        ),
+      ])
+      const active = await store.browse({ status: "active" })
+      const history = await store.browse({ status: "superseded" })
+      expect(active.total).toBe(1)
+      expect(history.total).toBe(1)
+      expect(active.records[0]?.supersedes).toEqual([history.records[0]?.id])
+    } finally {
+      await pool.end()
     }
   })
 

@@ -155,6 +155,26 @@ export interface BrowsePageLike {
 }
 
 export interface MemoryStoreLike {
+  /** Optional transactional writer. Read-only adapters can still serve recall. */
+  remember?(
+    record: MemoryRecordLike,
+    options: {
+      readonly identityKeys: readonly string[]
+      readonly operationId?: string
+      readonly embed?: () => Promise<
+        { embedding: Float32Array; embeddingModel: string } | undefined
+      >
+      readonly authorize?: (
+        previous: MemoryRecordLike,
+        proposal: string,
+      ) => Promise<{ allowed: true } | { allowed: false; reason: string }>
+    },
+  ): Promise<
+    | { action: "stored" | "candidate" | "already_active" | "updated"; id: string }
+    | { action: "superseded"; id: string; previousId: string }
+    | { action: "denied"; id: string; content: string; reason: string }
+  >
+
   put(
     rec: MemoryRecordLike,
     opts?: { embedding?: Float32Array; embeddingModel?: string },
@@ -195,11 +215,15 @@ export interface MemoryStoreLike {
     readonly byNamespace: Readonly<Record<string, number>>
     readonly bySourceType: Readonly<Record<string, number>>
   }>
+  /** Prune serializes with managed writes and supports exact namespace retention. */
+  readonly coordinatedPrune?: true
   /** Delete (a) rows of any kind with expiresAt <= now, and (b) when cap is
    *  set, the oldest episodic rows beyond `cap` per namespace (ordered by
    *  COALESCE(effectiveAt, createdAt), id tiebreak). */
   prune(opts: {
     readonly now: string
+    /** Exact namespace for runtime retention. Takes precedence over namespacePrefix. */
+    readonly namespace?: string
     readonly namespacePrefix?: string
     readonly cap?: number
   }): Promise<{
