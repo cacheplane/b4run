@@ -95,7 +95,7 @@ The image's command is `node .b4/build/server.mjs`, so don't exclude `.b4/build`
 
 Pass model credentials, database URLs and provider configuration at runtime. For local Docker smoke tests, `--env-file .env` is convenient. In production, use the orchestrator's secret mechanism, and keep secret files out of the image.
 
-`src/middleware.ts` is execution middleware. It isn't service-wide authentication: health, thread management and state routes, cancellation and memory-candidate management include paths that bypass it. Your outer authentication and tenant checks must cover the whole service, exempting only probes you mean to make public.
+`src/middleware.ts` is execution middleware. It isn't service-wide authentication: health, thread management and state routes, cancellation and Store operations include paths that bypass it. Your outer authentication and tenant checks must cover the whole service, exempting only probes you mean to make public.
 
 ## Filesystem and sandbox
 

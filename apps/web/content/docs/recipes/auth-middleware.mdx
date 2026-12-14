@@ -76,7 +76,7 @@ export async function workflow(
 - **Check where you deploy.** This middleware runs under `b4 dev`, the Node B4.run HTTP runtime (`b4 start` or the generated `server.mjs`), and Hono builds. The generated LangSmith graph entries leave B4.run's HTTP middleware out, so on LangSmith you'll enforce authentication in the platform itself.
 
 <Callout type="warn" title="This is execution auth, not service auth">
-  B4.run middleware covers Agent Protocol stream, wait, and resume execution plus AG-UI. Thread create/read/delete/state, cancellation, memory-candidate management, and health checks bypass it. Put authentication, tenant authorization, and network policy around the entire B4.run HTTP surface in an outer host or reverse proxy. Exempt only the probes you mean to make public. See [Security Architecture](/docs/security-architecture) for which endpoints each layer covers.
+  B4.run middleware covers Agent Protocol stream, wait, and resume execution plus AG-UI. Thread create/read/delete/state, cancellation, Store operations, and health checks bypass it. Put authentication, tenant authorization, and network policy around the entire B4.run HTTP surface in an outer host or reverse proxy. Exempt only the probes you mean to make public. See [Security Architecture](/docs/security-architecture) for which endpoints each layer covers.
 </Callout>
 
 ## Related

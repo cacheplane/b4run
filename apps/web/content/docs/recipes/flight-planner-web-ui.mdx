@@ -301,54 +301,39 @@ The live planning flow uses the B4.run server's model key. The automated browser
 
 ## Approve memory candidates
 
-When the coordinator calls `remember()`, B4.run stores a durable-memory candidate. The runtime exposes candidates over HTTP:
+Visitors can see proposed memories in **Memory** mode. In a deployed
+Navlog app, only the owner can approve or delete them. Local development
+uses a single owner.
 
-```text
-GET  /memory/candidates
-POST /memory/candidates/:id/approve
-POST /memory/candidates/:id/reject
-```
+The browser calls the same-origin proxy in `app/api/b4/[...path]/route.ts`.
+The proxy checks the method and address, forwards the caller's identity
+and limits review to managed memory. Keep this allowlist narrow when
+customizing the template. A general Store proxy could expose ordinary
+documents or allow deletion of active records.
 
-The browser cannot call those routes directly unless the server sets [`server.cors`](/docs/configuration#server). Without it, the B4.run dev server sends no CORS headers, so the example reaches them through a same-origin catch-all, `app/api/b4/[...path]/route.ts`.
+| Workbench action | Upstream request |
+|---|---|
+| Read capabilities and receipt lifetime | `GET /agents/%2Fnavlog%23agent` |
+| List pending cards | `POST /store/items/search` with the managed prefix and a candidate status filter |
+| Read a candidate and its revision | `GET /store/items` with ordered namespace components and key |
+| Approve | `POST /store/items/approve` with `if_revision` and `Idempotency-Key` |
+| Delete | `DELETE /store/items` with a JSON address and `If-Match` |
 
-That proxy is **allowlisted**. `app/lib/proxy-allowlist.ts` is a pure function listing the exact method and path shape of every route the browser may reach: the three memory routes above and nothing else. Thread history isn't proxied: the runtime route's runner reads it server to server. Anything else is rejected with 403 and never forwarded. That keeps `POST /threads/:thread_id/commands` and the rest of the agent surface out of reach in a template every B4.run developer copies.
+The proxy attaches `x-navlog-review-scope` to the owner's Agent response.
+The client sends it back with each decision so the proxy can detect a changed
+session or deployment. The proxy checks ownership separately on each request.
 
-<Callout title="Allowlist before you extend">
-  Running, resuming, and cancelling a thread are left off the list on purpose.
-  Those go through CopilotKit's own runtime route. Add a route to the allowlist
-  only when the browser really needs it, and prefer reads. Note, the proxy
-  forwards with no authentication and the example installs no `threadAccess`
-  policy. The allowlist limits which routes are reachable, not who can reach
-  them, so anything that can reach the Next app and holds a thread id can
-  restore that thread through the runtime route unless the runner's `fetch`
-  carries a per-request caller. Add a `threadAccess` policy on the B4.run side
-  before this leaves your own machine.
-</Callout>
+`useMemoryCandidates` refreshes the queue after a run. If a card changes,
+review the new version before acting. A successful delete returns an empty
+`204`. For approval, `memory-review-operations.ts` saves the intended
+request before sending it so a reload can recover a lost response within
+the receipt window. A recovered approval may point to a different record.
+Refetch that canonical item and review the current queue. After expiry,
+reconcile the records before making another decision.
 
-`app/components/MemoryPanel.tsx` renders the candidates in Memory mode, which replaces the map column, with Approve and Delete on each. The sidenav's Memory item opens it and shows how many are waiting. Delete maps to `/reject`, which is a hard delete on the server. Its data comes from the `useMemoryCandidates` hook (`app/lib/use-memory-candidates.ts`), which loads on mount and again at the end of every run. `remember()` lands mid-run, so a memory proposed in the answer you are reading should be reviewable without a reload:
-
-```tsx title="examples/navlog/web/app/lib/use-memory-candidates.ts"
-useEffect(() => {
-  const controller = new AbortController()
-  void load(controller.signal)
-  return () => {
-    controller.abort()
-  }
-}, [load])
-
-useEffect(() => {
-  const subscription = agent.subscribe({
-    onRunFinishedEvent: () => {
-      void load()
-    },
-  })
-  return () => {
-    subscription.unsubscribe()
-  }
-}, [agent, load])
-```
-
-The panel only reviews candidates. It lists every candidate waiting. Browsing, searching, and editing stored memories is still the job of the [`b4 memory`](/docs/memory/long-term) CLI.
+See [Store review](/docs/dev-server/agent-protocol#review-memory-candidates)
+for the wire format and [Browse and Manage Memory](/docs/memory/browse)
+for administration beyond the candidate queue.
 
 <Callout title="Deep runs need a higher recursion limit">
   The coordinator plans, dispatches subagents, and makes many tool calls. The

@@ -4,7 +4,7 @@ B4.run's Node runtime stores its state in local SQLite files by default. That's 
 
 ## What B4.run persists
 
-The runtime writes six kinds of state, each with its own store, key and lifecycle.
+Each kind of state has its own store, key and lifecycle.
 
 ### Checkpoints
 
@@ -31,6 +31,14 @@ LangGraph checkpoints and pending writes.
 - **Keyed by:** tool or gate key and pattern, scoped to neither a thread nor a tenant by default.
 - **On thread deletion:** they stay.
 - **Responsibility:** your app sets the policy and decides how stores are separated.
+
+### Store documents
+
+Node saves generic documents in `.b4/store.sqlite` by default, keyed by
+namespace and key. For shared storage, set [`server.agentProtocol.store.adapter`](/docs/configuration#serveragentprotocolstore)
+to a `createPostgresStore` adapter. Authorize documents through `store.access`
+and plan retention independently of threads. Documents have no automatic
+expiry and survive thread deletion. Managed memory stays in its own backend.
 
 ### Long-term memory
 

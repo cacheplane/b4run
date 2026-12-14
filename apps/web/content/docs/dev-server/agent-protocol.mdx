@@ -148,22 +148,103 @@ Managed apps can opt in to `PUT /workspace/sources/:digest` and
 `POST /threads/:thread_id/workspace/inspect`. Inspect an idle Thread using
 its public ID. The host isolates workspace associations by generation.
 
+## Store
+
+Read `capabilities["run.b4.store"]` on the Agent to check generic document
+access, managed memory and approval support. The five document operations
+follow Agent Protocol OpenAPI 0.1.6. B4.run adds conditional writes and a
+separate approval operation for managed memory.
+
+| Operation | Request and result |
+|---|---|
+| `PUT /store/items` | Send `namespace`, `key` and an object `value` to create or replace a document. Returns an empty `204`. |
+| `GET /store/items` | Supply the address in the query. Returns one Item and its strong `ETag` header. |
+| `DELETE /store/items` | Send the address as a JSON body. Returns an empty `204`. |
+| `POST /store/items/search` | Send a `namespace_prefix` and optional `filter`. Returns `{"items":[...]}`. |
+| `POST /store/namespaces` | Send optional `prefix`, `suffix` and `max_depth`. Returns an array of namespace arrays. |
+
+A key is unique within one namespace. Keep components in order and encode
+each once. Omit the namespace on GET or DELETE to address the root `[]`.
+This example creates a preference, then reads its value and revision.
+
+```sh
+curl -fsS -X PUT "$base/store/items" --json '{
+  "namespace":["profiles","alice"],"key":"preferences","value":{"theme":"dark"}
+}'
+curl -fsi "$base/store/items?namespace=profiles&namespace=alice&key=preferences"
+```
+
+A replacement preserves `created_at` and advances `updated_at` only when the
+JSON value changes. To avoid overwriting or deleting a newer version, send
+the quoted ETag in `If-Match` on PUT or DELETE. A mismatch returns `412`.
+Missing and inaccessible addresses both return `404`. Thread deletion and
+rollback leave Store items intact.
+
+### Search and list namespaces
+
+Search combines filters with AND and compares literal top-level fields of
+`value` by exact JSON equality. Array order matters, object field order
+doesn't, and `null` differs from a missing field. Dots are literal. Keys
+starting with `$` return `422`. Omit the prefix and filter to search all
+authorized items. Use [recall](/docs/memory/retrieval) for ranked retrieval.
+
+Both collections accept nonnegative integer `offset` and `limit`. The
+default offset is zero. A zero limit returns no results.
+
+- Search returns 10 items by default, newest `updated_at` first, then
+  namespace and key in ascending UTF-8 byte order.
+- Namespace listing returns 100 paths by default. Prefix and suffix match
+  whole components. The server truncates to `max_depth`, removes duplicates
+  and sorts by component in byte order, parents first. Depth zero returns
+  `[[]]` when any path matches.
+
+Each page reflects current data. Deduplicate by namespace and key across pages
+and refresh after writes. Authorization applies before pagination. Store routes
+bypass execution middleware. Apply outer authentication and tenant authorization
+and configure [Store access](/docs/configuration#serveragentprotocolstore).
+
 ## Review memory candidates
 
-Use `POST /memory/candidates/:id/approve` or `POST /memory/candidates/:id/reject` to review a candidate.
+Search the reserved memory prefix for pending records.
 
-`GET /memory/candidates` lists candidates from every memory namespace, or, when the app has
-a `src/auth.ts`, from the caller's own namespaces unless `canReviewMemory` admits it
-to all of them.
-Approving one checks it against existing records with the same identity and
-reports an `action` of `activated`, `superseded`, or `deduped`. It returns `404`
-for a missing record and `409` when the record isn't a candidate. Rejecting a
-candidate deletes it.
+```sh
+curl -fsS "$base/store/items/search" --json '{
+  "namespace_prefix":["b4","memory"], "filter":{"status":"candidate"}
+}'
+```
 
-The list spans namespaces, and approve and reject are destructive. All three
-routes bypass B4.run execution middleware. Add outer authentication,
-tenant authorization, and audit logging before you expose them beyond your own
-machine.
+Each Item has the address `["b4","memory",scope]` and the record ID as its
+key. Preserve `scope` as one opaque string, including percent escapes.
+The complete public `MemoryRecord` is in `value`, with its creation and
+update times repeated on the Item. The memory backend owns these records.
+Managed PUT is denied by default.
+
+Fetch the exact Item with GET, appending each namespace component to
+`URLSearchParams` under `namespace`, then setting `key`. Save the ETag
+including its quotes. Show the fetched candidate to the reviewer. If the
+card changed, ask for a new decision.
+
+- **Reject** with `DELETE /store/items`. Send the JSON address and set
+  `If-Match` to the saved ETag. Skip JSON parsing on `204`. Unconditional
+  deletion is destructive and can remove a record another reviewer just activated.
+- **Approve** with `POST /store/items/approve`. Send the exact `namespace`,
+  `key` and the ETag as `if_revision` in JSON. A missing revision returns `422`.
+
+On `409 item_changed` or `412`, reload before deciding again.
+
+Approval returns the canonical `item`, the `action` (`activated`, `superseded`
+or `deduped`), all `superseded` Items, `removed` addresses and `replayed`.
+Deduplication can remove the candidate and return a different key.
+
+The optional `Idempotency-Key` header lets clients recover a lost approval
+response even after deduplication. Before sending, save a fresh UUID with the
+exact request and its expiry for this deployment and reviewer. If the response
+is lost, retry that same key and request within the Agent's `receiptRetentionMs`
+window (seven days by default). The server rechecks access before returning
+the original outcome with `replayed: true`. Refetch the canonical Item to see
+its current value. Changing the request under one key returns
+`409 idempotency_conflict`. After expiry, reconcile current records and
+obtain a fresh decision. A missing candidate alone cannot tell you the outcome.
 
 ## Production topology
 
