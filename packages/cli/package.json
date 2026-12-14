@@ -82,7 +82,7 @@
     "commander": "15.0.0",
     "esbuild": "^0.28.1",
     "tsx": "^4.23.5",
-    "ws": "8.21.0"
+    "ws": "8.23.0"
   },
   "devDependencies": {
     "@ag-ui/proto": "1.0.2",
