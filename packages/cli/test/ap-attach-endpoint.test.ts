@@ -2,6 +2,7 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
 import { nativeThreadUUID } from "@b4run/ag-ui/view"
+import { ownedThreads } from "@b4run/sdk"
 import type { AspEvent, RecoveryV1 } from "@b4run/sdk/agent-protocol"
 import { sqliteCheckpointer } from "@b4run/sqlite-storage"
 import { AIMessage, type BaseMessage } from "@langchain/core/messages"
@@ -12,6 +13,7 @@ import { script } from "../../testing/dist/fixture-builder.js"
 import { createRuntimeFetchHandler } from "../src/lib/dev/runtime-fetch-handler.ts"
 import { createSseFrameParser } from "../src/lib/threads/sse-frames.ts"
 import { headerAuth } from "./helpers/header-auth.ts"
+import { createStandaloneNativeHandler } from "./helpers/standalone-native.ts"
 
 const cleanup: Array<() => Promise<void> | void> = []
 
@@ -379,7 +381,7 @@ it("reattaches to the approved successor while the real tool is running", async 
   }
 }, 60000)
 
-it("isolates an active native AG-UI producer from Protocol observer authority", async () => {
+it("allows only the native producer’s owner to observe its UUID and detach without cancellation", async () => {
   const appRoot = await fixtureApp({
     "src/app/chat/index.ts": CHAT_ROUTE,
     "src/app/chat/tools/slowPing.ts": SLOW_PING_TOOL,
@@ -393,18 +395,43 @@ it("isolates an active native AG-UI producer from Protocol observer authority", 
       .replies("done")
       .build(),
   )
-  const handler = await createHandler(appRoot)
+  const handler = await createHandler(appRoot, { threadAccess: ownedThreads() })
   const id = crypto.randomUUID()
-  const running = handler.fetch(chatAguiRequest(id, "run it")).then((r) => r.text())
+  const asOwner = (request: Request) => {
+    request.headers.set("x-pause", "owner")
+    return handler.fetch(request)
+  }
+  const running = asOwner(chatAguiRequest(id, "run it")).then((r) => r.text())
   try {
     await waitForFile(startedFile)
-    const response = await handler.fetch(attach(id))
+    const unauthorized = attach(id)
+    unauthorized.headers.set("x-pause", "viewer")
+    const response = await handler.fetch(unauthorized)
     expect(response.status).toBe(404)
     expect(await response.text()).not.toContain("run it")
+    const stream = await asOwner(attach(id))
+    expect(stream.status).toBe(200)
+    const reader = stream.body?.getReader()
+    if (!reader) throw new Error("Expected owner stream")
+    try {
+      const [frame] = createSseFrameParser().push(
+        new TextDecoder().decode((await reader.read()).value),
+      )
+      expect(frame?.data).toMatchObject({ method: "values", b4: { delivery: "snapshot" } })
+      expect(JSON.stringify(frame?.data)).toContain("run it")
+    } finally {
+      await reader.cancel()
+    }
+    expect(
+      await (await asOwner(new Request(`http://localhost/threads/${id}`))).json(),
+    ).toMatchObject({ status: "busy", metadata: { b4: { run: { phase: "running" } } } })
   } finally {
     await writeFile(releaseFile, "release")
   }
   expect(await running).toContain("RUN_FINISHED")
+  expect(await (await asOwner(new Request(`http://localhost/threads/${id}`))).json()).toMatchObject(
+    { status: "idle", metadata: { b4: { run: { phase: "settled", status: "success" } } } },
+  )
 }, 60000)
 
 it.each(["/public#agent", "/echo#graph"])(
@@ -490,75 +517,115 @@ it("checks the actual producer if a private route commits while stream authoriza
   expect(await response.text()).not.toContain("private answer")
 }, 60000)
 
-it("stamps a precompiled native graph without mutating its saver and protects prior route history", async () => {
-  const appRoot = await fixtureApp({
-    "src/app/admin/index.ts": "export const agent=globalThis.__nativeReplayGraph",
-  })
-  const checkpointer = sqliteCheckpointer({ path: join(appRoot, "checkpoints.sqlite") })
-  const state = Annotation.Root({
-    messages: Annotation<BaseMessage[]>({
-      reducer: (current, update) => [...current, ...update],
-      default: () => [],
-    }),
-    visits: Annotation<number>({
-      reducer: (current, update) => current + update,
-      default: () => 0,
-    }),
-  })
-  const graph = new StateGraph(state)
-    .addNode("record", ({ visits }) => ({
-      visits: 1,
-      messages: [new AIMessage({ id: crypto.randomUUID(), content: "private " + (visits + 1) })],
-    }))
-    .addEdge(START, "record")
-    .addEdge("record", END)
-    .compile({ checkpointer })
-  const globals = globalThis as { __nativeReplayGraph?: unknown }
-  globals.__nativeReplayGraph = graph
-  cleanup.push(() => {
-    delete globals.__nativeReplayGraph
-  })
-  const handler = await createHandler(appRoot, {
-    checkpointer,
-    middleware: (req) =>
-      req.routeId === "/admin" && req.principal?.id === "viewer"
-        ? { action: "reject", status: 403, body: "denied" }
-        : { action: "continue" },
-  })
-  const original = "flight/🧭"
-  const read = async (id: string, viewer = false) => {
-    const uuid = await nativeThreadUUID(id)
-    return handler.fetch(
-      new Request(`http://localhost/threads/${uuid}`, {
-        headers: {
-          "B4-Native-Thread-Id": encodeURIComponent(id),
-          ...(viewer ? { "x-pause": "viewer" } : {}),
-        },
+it.each(["standalone", "coordinated"] as const)(
+  "%s precompiled native graph preserves saver ownership and protects prior route history",
+  async (mode) => {
+    const appRoot = await fixtureApp({
+      "src/app/admin/index.ts": "export const agent=globalThis.__nativeReplayGraph",
+      "src/app/foreign/index.ts": "export const agent=globalThis.__foreignReplayGraph",
+    })
+    const checkpointer = sqliteCheckpointer({ path: join(appRoot, "checkpoints.sqlite") })
+    const state = Annotation.Root({
+      messages: Annotation<BaseMessage[]>({
+        reducer: (current, update) => [...current, ...update],
+        default: () => [],
       }),
-    )
-  }
-  const turn = async (id: string, agent: string) => {
-    const result = await handler.fetch(chatAguiRequest(id, "hello", agent))
-    expect(result.status).toBe(200)
-    expect(await result.text()).toContain("RUN_FINISHED")
-  }
-  await turn(original, "/admin#agent")
-  await turn(original, "/admin#agent")
-  expect(graph.checkpointer).toBe(checkpointer)
-  const replay = await read(original)
-  expect(replay.status).toBe(200)
-  const events = JSON.parse(await replay.text()).values.agui.events
-  expect(events).toContainEqual(
-    expect.objectContaining({ type: "TEXT_MESSAGE_CONTENT", delta: "private 2" }),
-  )
-  await turn(original, "/echo#graph")
-  const denied = await read(original, true)
-  expect(denied.status).toBe(404)
-  expect(await denied.text()).not.toContain("private")
-  const blank = crypto.randomUUID()
-  await turn(blank, "/echo#graph")
-  expect(await (await read(blank)).json()).toMatchObject({
-    thread_id: blank,
-    values: { agui: { events: [] } },
-  })
-}, 60000)
+      visits: Annotation<number>({
+        reducer: (current, update) => current + update,
+        default: () => 0,
+      }),
+    })
+    const builder = new StateGraph(state)
+      .addNode("record", ({ visits }) => ({
+        visits: 1,
+        messages: [new AIMessage({ id: crypto.randomUUID(), content: "private " + (visits + 1) })],
+      }))
+      .addEdge(START, "record")
+      .addEdge("record", END)
+    const foreign = builder.compile({ checkpointer })
+    const graph = mode === "standalone" ? foreign : builder.compile()
+    const originalSaver = graph.checkpointer
+    const globals = globalThis as { __nativeReplayGraph?: unknown; __foreignReplayGraph?: unknown }
+    globals.__nativeReplayGraph = graph
+    globals.__foreignReplayGraph = foreign
+    cleanup.push(() => {
+      delete globals.__nativeReplayGraph
+      delete globals.__foreignReplayGraph
+    })
+    const create = mode === "standalone" ? createStandaloneNativeHandler : createRuntimeFetchHandler
+    const handler = await create({
+      appRoot,
+      auth: headerAuth("x-pause"),
+      checkpointer,
+      middleware: (req) =>
+        req.routeId === "/admin" && req.principal?.id === "viewer"
+          ? { action: "reject", status: 403, body: "denied" }
+          : { action: "continue" },
+    })
+    cleanup.push(() => handler.close())
+    // Arbitrary names are Agent-scoped on the coordinated host. A UUID lets
+    // both agents address the same authorized history.
+    const original = mode === "standalone" ? "flight/🧭" : crypto.randomUUID()
+    if (mode === "coordinated") {
+      const refused = await handler.fetch(chatAguiRequest(original, "hello", "/foreign#agent"))
+      expect(refused.status).toBe(422)
+      expect(await refused.json()).toMatchObject({ code: "not_supported" })
+      expect(foreign.checkpointer).toBe(checkpointer)
+      expect(
+        await (await handler.fetch(post("/runs/search", { thread_id: original }))).json(),
+      ).toEqual([])
+    }
+    const read = async (id: string, viewer = false) => {
+      const uuid = await nativeThreadUUID(id)
+      return handler.fetch(
+        new Request(`http://localhost/threads/${uuid}`, {
+          headers: {
+            "B4-Native-Thread-Id": encodeURIComponent(id),
+            ...(viewer ? { "x-pause": "viewer" } : {}),
+          },
+        }),
+      )
+    }
+    const turn = async (id: string, agent: string) => {
+      const result = await handler.fetch(chatAguiRequest(id, "hello", agent))
+      expect(result.status).toBe(200)
+      expect(await result.text()).toContain("RUN_FINISHED")
+    }
+    await turn(original, "/admin#agent")
+    await turn(original, "/admin#agent")
+    expect(graph.checkpointer).toBe(originalSaver)
+    const replay = await read(original)
+    expect(replay.status).toBe(200)
+    const result = JSON.parse(await replay.text())
+    if (mode === "coordinated") {
+      expect(result.values.visits).toBe(2)
+      expect(JSON.stringify(result.messages)).toContain("private 2")
+    } else
+      expect(result.values.agui.events).toContainEqual(
+        expect.objectContaining({ type: "TEXT_MESSAGE_CONTENT", delta: "private 2" }),
+      )
+    await turn(original, "/echo#graph")
+    const denied = await read(original, true)
+    expect(denied.status).toBe(404)
+    expect(await denied.text()).not.toContain("private")
+    const blank = crypto.randomUUID()
+    await turn(blank, "/echo#graph")
+    const empty = await (await read(blank)).json()
+    expect(empty).toMatchObject({
+      thread_id: blank,
+      values: {
+        agui: {
+          events:
+            mode === "standalone"
+              ? []
+              : expect.arrayContaining([
+                  expect.objectContaining({ type: "RUN_STARTED" }),
+                  expect.objectContaining({ type: "RUN_FINISHED" }),
+                ]),
+        },
+      },
+    })
+    expect(JSON.stringify(empty)).not.toContain("private")
+  },
+  60000,
+)

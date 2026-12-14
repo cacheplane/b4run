@@ -39,6 +39,8 @@ export interface B4AgentRunnerBase {
 export interface B4AgentRunnerOptions {
   /** The B4 server's base URL: the origin `B4HttpAgent` posts `/agui/...` to. */
   readonly url: string
+  /** Select the route that accepted an arbitrary native thread name. */
+  readonly agentId?: string
   /**
    * Fetch for the replay read, and the only way to authenticate it: the runner
    * never forwards the connect request's headers (CopilotKit copies the
@@ -57,13 +59,22 @@ export interface B4AgentRunnerOptions {
   readonly onWarnings?: (threadId: string, warnings: readonly string[]) => void
 }
 
+interface History {
+  events: readonly BaseEvent[]
+  cursor?: { threadId: string; generation: string; since: number; running: boolean }
+}
 interface NativeThread {
+  readonly metadata?: {
+    b4?: { v: number; generation: string; throughSeq: number; run?: { phase: string } | null }
+  }
+
   readonly thread_id: string
   readonly values?: {
     readonly agui?: {
       readonly events: readonly BaseEvent[]
       readonly warnings: readonly string[]
       readonly truncated: boolean
+      readonly canonicalThreadId?: string
     }
   }
 }
@@ -160,7 +171,8 @@ function withoutTrailingSlashes(url: string): string {
  * carry the current caller's identity; the browser's headers on the connect
  * request are never forwarded.
  *
- * While a run is live here, the history drops its open head and the runner
+ * Coordinated hosts use authorized journal notifications for live recovery.
+ * On standalone hosts while a run is live here, the history drops its open head and the runner
  * appends this process's current run, from its `RUN_STARTED`, then passes the
  * live events through as they arrive. A resumed run is appended from the
  * parked run it answers, so the turn keeps its start. Limitation: when the
@@ -183,7 +195,7 @@ export function createB4AgentRunner<R extends B4AgentRunnerBase>(
   async function readHistory(
     request: B4RunnerConnectRequest,
     signal: AbortSignal,
-  ): Promise<readonly BaseEvent[] | undefined> {
+  ): Promise<History | undefined> {
     const threadId = await nativeThreadUUID(request.threadId)
     signal.throwIfAborted()
     const response = await fetchImpl(`${url}/threads/${threadId}`, {
@@ -191,6 +203,9 @@ export function createB4AgentRunner<R extends B4AgentRunnerBase>(
       headers: {
         accept: "application/json",
         "B4-Native-Thread-Id": encodeURIComponent(request.threadId),
+        ...(options.agentId !== undefined
+          ? { "B4-Native-Agent-Id": encodeURIComponent(options.agentId) }
+          : {}),
       },
       redirect: "error",
       cache: "no-store",
@@ -221,7 +236,106 @@ export function createB4AgentRunner<R extends B4AgentRunnerBase>(
       ? [...replay.warnings, "Native history is truncated"]
       : replay.warnings
     if (warnings.length) onWarnings(request.threadId, warnings)
-    return replay.events
+    const b4 = result.metadata?.b4
+    const canonical = replay.canonicalThreadId
+    if (canonical === undefined && !b4) return { events: replay.events }
+    const uuid = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/
+    if (
+      typeof canonical !== "string" ||
+      !uuid.test(canonical) ||
+      b4?.v !== 1 ||
+      typeof b4.generation !== "string" ||
+      !uuid.test(b4.generation) ||
+      !Number.isSafeInteger(b4.throughSeq) ||
+      b4.throughSeq < 0
+    )
+      throw new Error("Invalid native recovery cursor")
+    return {
+      events: replay.events,
+      cursor: {
+        threadId: canonical,
+        generation: b4.generation,
+        since: b4.throughSeq,
+        running: b4.run?.phase === "accepted" || b4.run?.phase === "running",
+      },
+    }
+  }
+
+  // A local runner indexes its buffer by the untrusted display name. Only the
+  // authorized server can bind that name to the correct generation. Use ASP
+  // lifecycle notifications to refresh the open turn without replaying a POST.
+  async function follow(
+    request: B4RunnerConnectRequest,
+    signal: AbortSignal,
+    history: History,
+    emit: (event: BaseEvent) => void,
+  ) {
+    const cursor = history.cursor!
+    const prefix = cursor.running ? withoutOpenTurn(history.events) : history.events
+    for (const event of prefix) emit(event)
+    if (!cursor.running) return
+    const { threadId, generation, since } = cursor
+    const response = await fetchImpl(url + "/threads/" + threadId + "/stream", {
+      method: "POST",
+      headers: { accept: "text/event-stream", "content-type": "application/json" },
+      body: JSON.stringify({ channels: ["lifecycle"], since, b4: { v: 1, generation } }),
+      signal,
+      redirect: "error",
+      cache: "no-store",
+    })
+    if (
+      !response.ok ||
+      !response.body ||
+      !response.headers.get("content-type")?.startsWith("text/event-stream")
+    ) {
+      await response.body?.cancel()
+      throw new Error("Unable to follow native Thread")
+    }
+    const reader = response.body
+      .pipeThrough(new TextDecoderStream("utf-8", { fatal: true }))
+      .getReader()
+    let buffer = ""
+    try {
+      while (!signal.aborted) {
+        const { done, value } = await reader.read()
+        if (done) throw new Error("Thread stream ended before settlement")
+        buffer += value
+        if (buffer.length > 4194304) throw new Error("Thread event exceeds viewer limit")
+        const frames = buffer.split(/\r?\n\r?\n/)
+        buffer = frames.pop()!
+        let changed = false
+        for (const frame of frames) {
+          const data = frame
+            .split(/\r?\n/)
+            .filter((line) => line.startsWith("data:"))
+            .map((line) => line.slice(5))
+            .join("\n")
+          if (!data) continue
+          if (JSON.parse(data)?.type !== "event")
+            throw new Error("Thread resynchronization required")
+          changed = true
+        }
+        if (!changed) continue
+        const next = await readHistory(request, signal)
+        if (
+          next?.cursor?.generation !== generation ||
+          next.cursor.threadId !== threadId ||
+          next.cursor.since < since ||
+          next.events.length < prefix.length ||
+          prefix.some(
+            (event, i) =>
+              isRunStart(event) &&
+              (event as { runId?: string }).runId !== (next.events[i] as { runId?: string })?.runId,
+          )
+        )
+          throw new Error("Thread changed during replay")
+        if (next.cursor.running) continue
+        for (const event of next.events.slice(prefix.length)) emit(event)
+        return
+      }
+    } finally {
+      await reader.cancel().catch(() => undefined)
+    }
   }
 
   class B4AgentRunner extends (Base as new () => B4AgentRunnerBase) {
@@ -234,9 +348,14 @@ export function createB4AgentRunner<R extends B4AgentRunnerBase>(
           // Narrow race: a run that starts in this process during the history read
           // is replayed as an open head with no live tail until the next reload.
           const wasRunning = await this.isRunning({ threadId: request.threadId })
-          const history = await readHistory(request, controller.signal)
+          const initial = await readHistory(request, controller.signal)
           if (controller.signal.aborted) return
-          if (!history) return subscriber.complete()
+          if (!initial) return subscriber.complete()
+          if (initial.cursor) {
+            await follow(request, controller.signal, initial, (event) => subscriber.next(event))
+            return subscriber.complete()
+          }
+          const history = initial.events
           if (!wasRunning) {
             for (const event of history) subscriber.next(event)
             subscriber.complete()
@@ -246,7 +365,7 @@ export function createB4AgentRunner<R extends B4AgentRunnerBase>(
             // The run ended while the history was read busy; its open head is stale.
             const settled = await readHistory(request, controller.signal)
             if (controller.signal.aborted) return
-            for (const event of settled ?? []) subscriber.next(event)
+            for (const event of settled?.events ?? []) subscriber.next(event)
             subscriber.complete()
             return
           }

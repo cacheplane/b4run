@@ -212,3 +212,71 @@ it("releases the installation and disposes middleware and auth even after a poll
   expect(events).toEqual(["storage", "middleware", "auth"])
   await (await boot()).close()
 }, 10000)
+
+it("executes only request-owned wait and stream work on reduced hosts", async () => {
+  const { appRoot, output, boot } = await fixture()
+  const scan = vi.fn(async () => [] as string[])
+  const handler = await boot({
+    protocolProfile: "host-reduced",
+    runtimeStorage: instrument(appRoot, scan),
+    middleware: () => allow({ tenant: "west" }),
+  })
+  const agent_id = "/job#workflow"
+  const agent = await handler.fetch(
+    new Request("http://localhost/agents/" + encodeURIComponent(agent_id)),
+  )
+  expect(await agent.json()).toMatchObject({
+    capabilities: {
+      "run.b4.controls": { rollback: false },
+      "run.b4.protocol": {
+        profile: "host-reduced",
+        backgroundRuns: false,
+        continueAfterDisconnect: false,
+        transports: { websocket: false },
+      },
+    },
+  })
+  const post = (path: string, value: string, extra = {}) =>
+    handler.fetch(
+      new Request("http://localhost" + path, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        signal: AbortSignal.timeout(5000),
+        body: JSON.stringify({
+          agent_id,
+          thread_id: crypto.randomUUID(),
+          if_not_exists: "create",
+          input: { value },
+          ...extra,
+        }),
+      }),
+    )
+  for (const response of [
+    await post("/runs", "queued"),
+    await post("/runs/stream", "continue", { on_disconnect: "continue" }),
+  ]) {
+    expect(response.status, await response.text()).toBe(422)
+  }
+  expect(existsSync(output)).toBe(false)
+  const thread_id = crypto.randomUUID()
+  const wait = await post("/runs/wait", "wait", { thread_id })
+  expect(wait.status).toBe(200)
+  const { run } = (await wait.json()) as { run: { run_id: string } }
+  for (const suffix of ["", "&wait=true"]) {
+    const rollback = await handler.fetch(
+      new Request(`http://localhost/runs/${run.run_id}/cancel?action=rollback${suffix}`, {
+        method: "POST",
+        signal: AbortSignal.timeout(5000),
+      }),
+    )
+    expect(rollback.status).toBe(422)
+    expect(await rollback.json()).toMatchObject({ code: "not_supported" })
+  }
+  // A rejected rollback must not leave the Thread in maintenance.
+  const stream = await post("/runs/stream", "stream", { thread_id })
+  const body = await stream.text()
+  expect(stream.status, body).toBe(200)
+  expect(body).toContain("event: end")
+  expect(await readFile(output, "utf8")).toBe("wait:weststream:west")
+  expect(scan).not.toHaveBeenCalled()
+}, 15000)

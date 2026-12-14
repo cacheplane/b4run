@@ -60,7 +60,7 @@ beforeAll(async () => {
     if (request.method === "GET" && replay !== null) {
       if (request.headers["b4-native-thread-id"] === "t-404") {
         response.writeHead(404, { "content-type": "application/json" })
-        response.end(JSON.stringify({ error: "not_found" }))
+        response.end(JSON.stringify({ code: "not_found", message: "Resource not found" }))
         return
       }
       response.writeHead(200, { "content-type": "application/json" })
@@ -83,7 +83,18 @@ beforeAll(async () => {
     }
     if (request.method === "GET") {
       response.writeHead(200, { "content-type": "application/json" })
-      response.end(JSON.stringify({ tools: { supported: true } }))
+      response.end(
+        JSON.stringify({
+          agent_id: "/navlog#agent",
+          capabilities: {
+            "run.b4.agui": {
+              v: 1,
+              path: "/agui/%2Fnavlog%23agent",
+              capabilities: { tools: { supported: true } },
+            },
+          },
+        }),
+      )
       return
     }
     const events = [
@@ -156,7 +167,9 @@ describe("copilotkit proxy route", () => {
     await response.text()
 
     expect(response.status).toBe(200)
-    expect(seen.map((entry) => entry.method)).toEqual(["GET"])
+    expect(seen.map((entry) => `${entry.method} ${entry.url}`)).toEqual([
+      "GET /agents/%2Fnavlog%23agent",
+    ])
     expect(seen[0]?.headers["x-b4-visitor"]).toBe("v-returning01")
   })
 
@@ -205,6 +218,7 @@ describe("copilotkit proxy route", () => {
       "x-b4-visitor": "v-attacker",
       "x-internal-token": "attacker-token",
       "b4-native-thread-id": "t-404",
+      "b4-native-agent-id": "spoofed",
     }
     const connect = await route.POST(connectRequest("t-1", attack))
     await connect.text()
@@ -214,6 +228,7 @@ describe("copilotkit proxy route", () => {
     expect(seen.length).toBeGreaterThanOrEqual(2)
     expect(seen[0]?.headers["b4-native-thread-id"]).toBe("t-1")
     for (const entry of seen) {
+      expect(entry.headers["b4-native-agent-id"]).toBe("%2Fnavlog%23agent")
       expect(entry.headers["x-b4-visitor"]).toBe("v-returning01")
       expect(entry.headers["x-internal-token"]).toBe("server-secret")
     }

@@ -7,7 +7,9 @@ export interface ProtocolServices extends AdmissionServiceOptions {
   readonly stateFields?: (
     agentId: string,
   ) => Promise<readonly import("@b4run/core").ResolvedStateField[]>
-  readonly wakeExecution?: () => void
+  readonly wakeExecution?: (
+    accepted: import("../../runtime/admission.js").AdmissionResult,
+  ) => Promise<void>
   readonly admission: AdmissionService
   readonly execution: ExecutionHost
   readonly permissions: PermissionService

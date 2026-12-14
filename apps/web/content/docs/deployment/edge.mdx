@@ -109,7 +109,9 @@ app.route("/", b4App)
 export default app
 ```
 
-Keep `app.route("/", b4App)` as written. The generated environment lookup is keyed by the original `Request`, and Hono's request-rebuilding mount helper would replace that object. Mounting under a prefix won't give B4.run a base path either. The runtime serves the rooted `/healthz`, `/readyz`, `/threads`, `/agui` and `/memory` surfaces.
+Keep `app.route("/", b4App)` as written. The generated environment lookup is keyed by the original `Request`, and Hono's request-rebuilding mount helper would replace that object. Mounting under a prefix won't give B4.run a base path either. Generated Fetch targets use the reduced profile. Per-request database connections alone cannot run durable Agent Protocol operations. Without a coordinated provider those requests return `503`. A WebSocket database driver provides no client-facing HTTP upgrade.
+
+The runtime serves the rooted `/healthz`, `/readyz`, `/agents`, `/runs`, `/threads`, `/agui` and `/memory` surfaces.
 
 ## Why the stores are per-request
 
@@ -189,13 +191,13 @@ The runtime function is `b4.func` for every build, or whatever `functionName` na
 A reachable database answers `200` and names each store it probed:
 
 ```json
-{"checks":{"checkpointer":{"status":"ok"},"permissionsStore":{"status":"ok"},"threadsStore":{"status":"ok"}},"status":"ready"}
+{"checks":{"checkpointer":{"status":"ready"},"permissionsStore":{"status":"ready"},"threadsStore":{"status":"ready"}},"status":"ready"}
 ```
 
-An unreachable one answers `503` and names the failure, with the connection string's credentials redacted:
+An unreachable database can produce a `503` response like this one. Driver messages stay out of the public report.
 
 ```json
-{"checks":{"requestStores":{"error":"connect ECONNREFUSED 127.0.0.1:5432 (ECONNREFUSED)","status":"failed"}},"status":"not_ready"}
+{"checks":{"requestStores":{"status":"not_ready"}},"status":"not_ready"}
 ```
 
 Use `/readyz` for this check. `/healthz` is process liveness. It never builds the request's stores, so it answers `200` whether or not `DATABASE_URL` resolves.
@@ -282,7 +284,7 @@ Let's quickly review the keys:
 - `routes` come first, before the filesystem phase. Vercel route keys pass through, but a `handle` entry is rejected because the build manages the phases.
 - `functionName` is the runtime function's name. It defaults to `b4`.
 
-The emitted `config.json` routes are ordered: your `routes`, then `{ handle: "filesystem" }`, then the runtime function, then the SPA fallback. Without a SPA fallback the runtime route stays the catch-all `/(.*)`. With one, the runtime is scoped to the surfaces it owns, `/(healthz|readyz|agui|threads|memory|workspace)(/.*)?`, so every other path reaches the SPA document.
+The emitted `config.json` routes are ordered: your `routes`, then `{ handle: "filesystem" }`, then the runtime function, then the SPA fallback. Without a SPA fallback the runtime route stays the catch-all `/(.*)`. With one, the runtime is scoped to the surfaces it owns, `/(healthz|readyz|agui|agents|runs|threads|store|memory|workspace)(/.*)?`, so every other path reaches the SPA document.
 
 The Build Output API also serves a function named `index` at `/`, so it would shadow a static `index.html`. That's why the runtime function is named `b4.func` and routed from `/b4`, whether or not the build emits static assets. That way, a deployment that adds a frontend later keeps its function name. Setting `functionName: "index"` beside `static` fails the build.
 

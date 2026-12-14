@@ -31,7 +31,7 @@ it("reads a durable Thread with a generation-bound watermark", () => {
 })
 
 it("selects the precise active Run, with history coverage and pending prompts", () => {
-  const run = { phase: "running", runId: crypto.randomUUID() }
+  const run = { phase: "running", status: "pending", runId: crypto.randomUUID() }
   const pending = [{ data: { interruptId: "i", payload: {} } }]
   const metadata = { b4: { ...b4, run, pending, history: { complete: false } } }
   expect(parseStateFrame({ ...thread, metadata }, threadId)).toMatchObject({
@@ -50,6 +50,7 @@ it("fails closed on malformed, foreign or inconsistent snapshots", () => {
     { throughSeq: -1 },
     { pending: null },
     { run: {} },
+    { run: { runId: crypto.randomUUID(), phase: "settled", status: "unknown" } },
     { v: 2 },
   ])
     expect(

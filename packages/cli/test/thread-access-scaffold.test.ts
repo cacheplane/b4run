@@ -100,7 +100,7 @@ function aguiTurn(threadId: string, headers: Record<string, string>): Request {
       context: [],
       forwardedProps: {},
       messages: [{ content: "hi", id: "m1", role: "user" }],
-      runId: "r1",
+      runId: crypto.randomUUID(),
       state: {},
       threadId,
       tools: [],
@@ -159,13 +159,13 @@ describe("the scaffolded thread-access policy, driven end to end", () => {
     ).toBe(404)
   }, 30_000)
 
-  it("keeps an Agent Protocol UUID reserved even when an AG-UI client presents it", async () => {
+  it("authorizes the same UUID for its owner over both protocols", async () => {
     const handler = await setup()
     const id = await mintThread(handler, ALICE)
-    for (const headers of [ALICE, BOB]) {
-      const collision = await handler.fetch(aguiTurn(id, headers))
-      expect(collision.status).toBe(404)
-      await drain(collision)
+    for (const headers of [ALICE, BOB, ANONYMOUS]) {
+      const native = await handler.fetch(aguiTurn(id, headers))
+      expect(native.status).toBe(headers === ALICE ? 200 : 404)
+      await drain(native)
     }
     const mine = await handler.fetch(runStream(id, ALICE))
     expect(mine.status).toBe(200)
@@ -193,17 +193,17 @@ describe("the scaffolded thread-access policy, driven end to end", () => {
     // First come, first served — and everyone who comes later is a stranger,
     // on both run endpoints.
     const other = await handler.fetch(aguiTurn(threadId, BOB))
-    expect(other.status).toBe(403)
+    expect(other.status).toBe(404)
     await drain(other)
     const streamed = await handler.fetch(runStream(threadId, BOB))
     expect(streamed.status).toBe(404)
     await drain(streamed)
 
-    // A native AG-UI turn does not mint a standard Thread, even for its owner.
+    // Only its owner can discover the Thread created through AG-UI.
     expect(
       (await handler.fetch(new Request(`http://localhost/threads/${threadId}`, { headers: ALICE })))
         .status,
-    ).toBe(404)
+    ).toBe(200)
     expect(
       (await handler.fetch(new Request(`http://localhost/threads/${threadId}`, { headers: BOB })))
         .status,
@@ -217,7 +217,7 @@ describe("the scaffolded thread-access policy, driven end to end", () => {
     // The scaffold is deny-by-default and `principalOf` is the only thing that
     // opens it — on the implicit create as much as anywhere else.
     const anonymous = await handler.fetch(aguiTurn(threadId, ANONYMOUS))
-    expect(anonymous.status).toBe(403)
+    expect(anonymous.status).toBe(404)
     await drain(anonymous)
 
     const streamed = await handler.fetch(runStream(threadId, ANONYMOUS))

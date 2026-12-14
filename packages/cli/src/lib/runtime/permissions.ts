@@ -29,6 +29,7 @@ import { checkRuntimeApprovalGrant } from "../dev/approval-grants.js"
 import { requestPrincipal } from "../dev/auth.js"
 import { ProtocolError } from "../dev/protocol/errors.js"
 import { canonicalProtocolId, parseRequestMetadata } from "../dev/protocol/metadata.js"
+import { assertRequestGeneration } from "../dev/protocol/request-generation.js"
 import { parseProtocolRequest } from "../dev/protocol/validate.js"
 import { createThreadAccessContext } from "../dev/thread-access.js"
 import { makeProtocolThreadGate } from "../dev/thread-gate.js"
@@ -43,6 +44,8 @@ import {
 } from "./checkpoint-saver.js"
 import { retireActiveInputs } from "./inputs.js"
 import { appendLifecycle } from "./lifecycle.js"
+import { acceptClientTools } from "./native-client-tools.js"
+import { type NativeSubmission, nativeReceiptId } from "./native-submission.js"
 import {
   type AdmissionResult,
   authorizeCurrentOperation,
@@ -156,7 +159,10 @@ export async function parkPermissions(
   const responseSchema = {
     type: "object",
     additionalProperties: false,
-    properties: { decision: { enum: ["once", "always", "deny"] }, grant: { type: "string" } },
+    properties: {
+      decision: { enum: ["once", "always", "deny"] },
+      grant: { type: "string" },
+    },
     required: ["decision"],
   }
   for (const proposal of proposals) {
@@ -211,7 +217,10 @@ export async function parkPermissions(
       ...pending,
       input: {
         ...pending.input,
-        data: { ...pending.input.data, b4: { ...pending.input.data.b4, proposalHash } },
+        data: {
+          ...pending.input.data,
+          b4: { ...pending.input.data.b4, proposalHash },
+        },
       },
     })
     await tx.journal.append({
@@ -257,7 +266,11 @@ export async function parkPermissions(
     continuation: "waiting" as const,
     settledAt: timestamp,
   }
-  const run = { ...row.run, status: "interrupted" as const, updated_at: timestamp }
+  const run = {
+    ...row.run,
+    status: "interrupted" as const,
+    updated_at: timestamp,
+  }
   await tx.runs.put({
     ...row,
     run,
@@ -288,7 +301,12 @@ export async function parkPermissions(
         timestamp: Date.parse(timestamp),
         data: {
           name: "b4.run",
-          payload: { ...metadata, runId, agentId: run.agent_id, status: run.status },
+          payload: {
+            ...metadata,
+            runId,
+            agentId: run.agent_id,
+            status: run.status,
+          },
         },
       },
     },
@@ -323,7 +341,10 @@ export async function retirePermissionPause(
         disposition: "retired",
         input: {
           ...pending.input,
-          data: { ...pending.input.data, b4: { ...metadata, status: "abandoned" } },
+          data: {
+            ...pending.input.data,
+            b4: { ...metadata, status: "abandoned" },
+          },
         },
       })
     }
@@ -332,7 +353,10 @@ export async function retirePermissionPause(
     ...run,
     metadata,
     result: run.result
-      ? { ...run.result, run: { ...run.run, metadata: { ...run.run.metadata, b4: metadata } } }
+      ? {
+          ...run.result,
+          run: { ...run.run, metadata: { ...run.run.metadata, b4: metadata } },
+        }
       : null,
   })
   await tx.thread.put({
@@ -352,7 +376,12 @@ export async function retirePermissionPause(
         timestamp: Date.parse(timestamp),
         data: {
           name: "b4.run",
-          payload: { ...metadata, runId, agentId: run.run.agent_id, status: run.run.status },
+          payload: {
+            ...metadata,
+            runId,
+            agentId: run.run.agent_id,
+            status: run.run.status,
+          },
         },
       },
     },
@@ -419,7 +448,10 @@ async function prepareRuleIntents(
     const item = snapshot.pending.find(
       (row) =>
         row.disposition === "pending" &&
-        key({ namespace: row.namespace, interruptId: row.input.data.interruptId }) === key(answer),
+        key({
+          namespace: row.namespace,
+          interruptId: row.input.data.interruptId,
+        }) === key(answer),
     )
     if (
       !item ||
@@ -429,7 +461,11 @@ async function prepareRuleIntents(
       continue
     if (!item.proposal || protectedProposalHash(item) !== item.input.data.b4.proposalHash)
       throw new ProtocolError("approval_changed")
-    const store = await options.resolvePermissions?.({ thread, run, pending: item })
+    const store = await options.resolvePermissions?.({
+      thread,
+      run,
+      pending: item,
+    })
     if (!store?.rememberedRules) throw new ProtocolError("not_supported")
     await store.load()
     const discovery = await store.rememberedRules.prepare(
@@ -513,6 +549,7 @@ export interface PermissionService {
     threadId: string,
     runId: string,
     body: unknown,
+    native?: NativeSubmission,
   ): Promise<AdmissionResult>
   prepareExecution(threadId: string): Promise<PermissionExecutionPreparation>
   completePreparation(
@@ -542,6 +579,7 @@ export function createPermissionService(options: PermissionServiceOptions): Perm
     body: unknown,
     bindingKind: NonNullable<RuntimeOperationContext["binding"]>["kind"],
     rest?: RestContinuation,
+    native?: NativeSubmission,
   ): Promise<AdmissionResult> {
     canonicalProtocolId(threadId)
     canonicalProtocolId(runId)
@@ -552,11 +590,19 @@ export function createPermissionService(options: PermissionServiceOptions): Perm
       params.metadata?.b4 === undefined
         ? { v: 1 as const }
         : parseRequestMetadata(params.metadata.b4)
-    const token = envelope.submissionId ?? crypto.randomUUID()
+    const requestIdentity = () =>
+      native
+        ? { nativeBodyHash: native.bodyHash, threadId, runId }
+        : identity(params, threadId, runId, rest)
+    const token = native?.input.runId ?? envelope.submissionId ?? crypto.randomUUID()
+    const submissionKind = native ? ("agui" as const) : ("b4" as const)
     const ownerKey = hash(
       createThreadAccessContext(options.deploymentId, requestPrincipal(request)),
     )
-    const receiptId = hash([ownerKey, "input.respond", threadId, runId, token])
+    const receiptKey = (generation: string) =>
+      native
+        ? nativeReceiptId(ownerKey, threadId, native.agentId, token, generation)
+        : hash([ownerKey, "input.respond", threadId, runId, token])
     const gate = makeProtocolThreadGate(options.policy, request, {
       deploymentId: options.deploymentId,
     })
@@ -564,13 +610,17 @@ export function createPermissionService(options: PermissionServiceOptions): Perm
       const candidates = await backend.searchOperations({
         scopeKey: ownerKey,
         submissionId: token,
-        submissionKind: "b4",
+        submissionKind,
         operationThreadId: threadId,
         targetRunId: runId,
         method: "input.respond",
       })
-      const candidate = candidates.find((row) => row.receiptId === receiptId)
+      const candidate = candidates.find(
+        (row) => row.receiptId === receiptKey(row.scope.generation) && (!native || row.thread),
+      )
       if (!candidate) return undefined
+      assertRequestGeneration(request, candidate.scope)
+      const receiptId = candidate.receiptId
       const replayRetained = async (minimal: typeof candidate): Promise<AdmissionResult> => {
         if (!minimal.retainedSubject || minimal.scope.threadId !== threadId)
           throw new ProtocolError("not_found")
@@ -589,7 +639,7 @@ export function createPermissionService(options: PermissionServiceOptions): Perm
               (
                 await gate({
                   action: "update",
-                  operation: "input.respond",
+                  operation: native ? "run.agui" : "input.respond",
                   threadId,
                   resuming: true,
                   ...subject(value),
@@ -618,7 +668,7 @@ export function createPermissionService(options: PermissionServiceOptions): Perm
         validateRetainedOperationCut(minimal, facts, ownerKey)
         return rememberAdmissionBinding(
           replayOperationFacts(facts.scope, facts.receipt, facts.run, ownerKey, () =>
-            identity(params, threadId, runId, rest),
+            requestIdentity(),
           ),
           options.storage,
           facts.scope.generation,
@@ -636,7 +686,7 @@ export function createPermissionService(options: PermissionServiceOptions): Perm
         !(
           await gate({
             action: "update",
-            operation: "input.respond",
+            operation: native ? "run.agui" : "input.respond",
             threadId,
             resuming: true,
             ...subject(candidate.thread, candidate.provenance),
@@ -651,7 +701,7 @@ export function createPermissionService(options: PermissionServiceOptions): Perm
           await backend.searchOperations({
             scopeKey: ownerKey,
             submissionId: token,
-            submissionKind: "b4",
+            submissionKind,
             operationThreadId: threadId,
             targetRunId: runId,
             method: "input.respond",
@@ -671,7 +721,7 @@ export function createPermissionService(options: PermissionServiceOptions): Perm
           !(
             await gate({
               action: "update",
-              operation: "input.respond",
+              operation: native ? "run.agui" : "input.respond",
               threadId,
               resuming: true,
               ...subject(thread, candidate.provenance),
@@ -686,9 +736,7 @@ export function createPermissionService(options: PermissionServiceOptions): Perm
         await authorizeSavedPermissionAgents(receipt, (id) => options.authorizeAgent(request, id))
         await authorizeCurrentOperation(tx, receipt, (id) => options.authorizeAgent(request, id))
         return rememberAdmissionBinding(
-          await replayOperationReceipt(tx, receipt, ownerKey, () =>
-            identity(params, threadId, runId, rest),
-          ),
+          await replayOperationReceipt(tx, receipt, ownerKey, () => requestIdentity()),
           options.storage,
           tx.scope.generation,
           receipt.operation?.binding,
@@ -709,7 +757,7 @@ export function createPermissionService(options: PermissionServiceOptions): Perm
       const current = await backend.readThread(threadId)
       const decision = await gate({
         action: "update",
-        operation: "input.respond",
+        operation: native ? "run.agui" : "input.respond",
         threadId,
         resuming: true,
         ...subject(current),
@@ -719,6 +767,7 @@ export function createPermissionService(options: PermissionServiceOptions): Perm
       exactRunPermissionAgents(threadId, runId, candidate.authority)
       const store = await backend.openThread(threadId, false, candidate.scope.generation)
       if (!store) throw new ProtocolError("not_found", { resource: "input" })
+      const receiptId = receiptKey(candidate.scope.generation)
       const prepared = await prepareRuleIntents(
         options,
         request,
@@ -728,10 +777,11 @@ export function createPermissionService(options: PermissionServiceOptions): Perm
         receiptId,
       )
       result = await store.transaction(async (tx): Promise<AdmissionResult> => {
+        assertRequestGeneration(request, tx.scope)
         const thread = await tx.thread.get()
         const access = await gate({
           action: "update",
-          operation: "input.respond",
+          operation: native ? "run.agui" : "input.respond",
           threadId,
           resuming: true,
           ...subject(thread),
@@ -748,9 +798,7 @@ export function createPermissionService(options: PermissionServiceOptions): Perm
           )
           await authorizeCurrentOperation(tx, existing, (id) => options.authorizeAgent(request, id))
           return rememberAdmissionBinding(
-            await replayOperationReceipt(tx, existing, ownerKey, () =>
-              identity(params, threadId, runId, rest),
-            ),
+            await replayOperationReceipt(tx, existing, ownerKey, () => requestIdentity()),
             options.storage,
             tx.scope.generation,
             existing.operation?.binding,
@@ -759,6 +807,12 @@ export function createPermissionService(options: PermissionServiceOptions): Perm
         const previous = await tx.runs.get(runId)
         if (!runtimeAdmissionOpen(options.storage)) throw new ProtocolError("storage_unavailable")
         if (!previous) throw new ProtocolError("not_found", { resource: "input" })
+        if (
+          native &&
+          (previous.run.agent_id !== native.agentId ||
+            (native.alias && thread.protectedMetadata.nativeAlias !== native.alias))
+        )
+          throw new ProtocolError("not_found")
         if (!previous.run.agent_id) throw new ProtocolError("not_found")
         const principal = requestPrincipal(request)
         const middlewareContext = await options.authorizeExecution?.(request, previous.run.agent_id)
@@ -778,6 +832,12 @@ export function createPermissionService(options: PermissionServiceOptions): Perm
           (await tx.maintenance.list()).some((job) => job.status !== "complete")
         )
           throw new ProtocolError("thread_busy")
+        const { submission: acceptedNative } = await acceptClientTools(
+          thread,
+          native,
+          ownerKey,
+          "permission",
+        )
         const expected = envelope.expected
         if (
           thread.currentRunId !== runId ||
@@ -810,7 +870,10 @@ export function createPermissionService(options: PermissionServiceOptions): Perm
             throw new ProtocolError("not_supported")
           const answer = response(
             byAddress.get(
-              key({ namespace: item.namespace, interruptId: item.input.data.interruptId }),
+              key({
+                namespace: item.namespace,
+                interruptId: item.input.data.interruptId,
+              }),
             )?.response,
           )
           const normalized =
@@ -848,10 +911,10 @@ export function createPermissionService(options: PermissionServiceOptions): Perm
         }
         const timestamp = new Date().toISOString(),
           continuationRunId = crypto.randomUUID()
-        const native = verified.some((entry) => entry.pending.proposal?.nativeBinding)
-        if (native && verified.some((entry) => !entry.pending.proposal?.nativeBinding))
+        const nativeBinding = verified.some((entry) => entry.pending.proposal?.nativeBinding)
+        if (nativeBinding && verified.some((entry) => !entry.pending.proposal?.nativeBinding))
           throw new ProtocolError("not_supported")
-        const permissionBindings = native
+        const permissionBindings = nativeBinding
           ? verified.map((entry) => ({
               v: 1 as const,
               ownerRunId: entry.pending.ownerRunId,
@@ -873,7 +936,7 @@ export function createPermissionService(options: PermissionServiceOptions): Perm
           phase: "accepted" as const,
           continuation: "none" as const,
           submissionId: token,
-          submissionKind: "b4" as const,
+          submissionKind,
           acceptedAt: timestamp,
           effectsUncertain: false,
         }
@@ -964,7 +1027,10 @@ export function createPermissionService(options: PermissionServiceOptions): Perm
             } satisfies RuleIntentPayload,
             createdAt: timestamp,
           })
-        const predecessorMetadata = { ...previous.metadata, continuation: "closed" as const }
+        const predecessorMetadata = {
+          ...previous.metadata,
+          continuation: "closed" as const,
+        }
         await tx.runs.put({
           ...previous,
           metadata: predecessorMetadata,
@@ -973,7 +1039,10 @@ export function createPermissionService(options: PermissionServiceOptions): Perm
                 ...previous.result,
                 run: {
                   ...previous.run,
-                  metadata: { ...previous.run.metadata, b4: predecessorMetadata },
+                  metadata: {
+                    ...previous.run.metadata,
+                    b4: predecessorMetadata,
+                  },
                 },
               }
             : null,
@@ -1008,6 +1077,7 @@ export function createPermissionService(options: PermissionServiceOptions): Perm
         })
         const resolved = {
           ...previous.run,
+          ...(acceptedNative ? { native: acceptedNative } : {}),
           agent_id: previous.run.agent_id,
           permissionAgents: [
             ...new Set([
@@ -1030,7 +1100,7 @@ export function createPermissionService(options: PermissionServiceOptions): Perm
           payload: resolved,
           createdAt: timestamp,
         })
-        await tx.journal.append({
+        const acceptedEvent = await tx.journal.append({
           ownerRunId: continuationRunId,
           namespace: previous.namespace,
           event: {
@@ -1054,7 +1124,7 @@ export function createPermissionService(options: PermissionServiceOptions): Perm
         await appendLifecycle(tx, run, previous.namespace, "started", timestamp)
         const receipt = {
           submissionId: token,
-          submissionKind: "b4" as const,
+          submissionKind,
           runId: continuationRunId,
           turnId: previous.metadata.turnId,
           acceptedAt: timestamp,
@@ -1066,19 +1136,26 @@ export function createPermissionService(options: PermissionServiceOptions): Perm
           fingerprint: hash([
             ownerKey,
             "input.respond",
-            canonical(identity(params, threadId, runId, rest)),
+            canonical(requestIdentity()),
             tx.scope.generation,
           ]),
           receipt,
           state: "accepted",
           operation: {
             ...(permissionBindings ? { permissionBindings } : {}),
-            binding: { kind: bindingKind, onDisconnect: run.on_disconnect ?? "cancel" },
+            binding: {
+              kind: bindingKind,
+              onDisconnect: run.on_disconnect ?? "cancel",
+            },
             scopeKey: ownerKey,
             method: "input.respond",
             operationThreadId: threadId,
             targetRunId: runId,
-            normalization: { messages: false, mechanicalDefaults: {}, configDefaults: {} },
+            normalization: {
+              messages: false,
+              mechanicalDefaults: {},
+              configDefaults: {},
+            },
             resolved,
             provenance: thread.protectedMetadata.provenance as Readonly<Record<string, unknown>>,
           },
@@ -1086,7 +1163,12 @@ export function createPermissionService(options: PermissionServiceOptions): Perm
         await options.failpoint?.("beforeCommit")
         if (!runtimeAdmissionOpen(options.storage)) throw new ProtocolError("storage_unavailable")
         return rememberAdmissionBinding(
-          { runId: continuationRunId, threadId, responseMeta: { b4: { v: 1, receipt } } },
+          {
+            runId: continuationRunId,
+            threadId,
+            responseMeta: { b4: { v: 1, receipt } },
+            ...(native ? { nativeStartSeq: acceptedEvent.seq } : {}),
+          },
           options.storage,
           tx.scope.generation,
           { kind: bindingKind, onDisconnect: run.on_disconnect ?? "cancel" },
@@ -1107,7 +1189,10 @@ export function createPermissionService(options: PermissionServiceOptions): Perm
         runId,
         resolve: runtimePermissionResolver(checkpointer),
       })
-      return { ...invocation, configurable: { [PERMISSION_CONTINUATION_KEY]: context } }
+      return {
+        ...invocation,
+        configurable: { [PERMISSION_CONTINUATION_KEY]: context },
+      }
     },
     async prepareNativeContinuation(store, checkpointer, runId) {
       const proof = await bindRuntimePermissionContinuation({
@@ -1116,7 +1201,10 @@ export function createPermissionService(options: PermissionServiceOptions): Perm
         runId,
         proposalHash: protectedProposalHash,
       })
-      const context = createPermissionContinuationContext({ runId, resolve: proof.resolve })
+      const context = createPermissionContinuationContext({
+        runId,
+        resolve: proof.resolve,
+      })
       return {
         input: new Command({ resume: proof.resume }),
         configurable: { [PERMISSION_CONTINUATION_KEY]: context },
@@ -1146,7 +1234,11 @@ export function createPermissionService(options: PermissionServiceOptions): Perm
             break
           }
           if (pending.decision === "deny") continue
-          const configured = await options.resolvePermissions?.({ thread, run, pending })
+          const configured = await options.resolvePermissions?.({
+            thread,
+            run,
+            pending,
+          })
           if (configured) {
             await configured.load()
             if (
@@ -1182,7 +1274,11 @@ export function createPermissionService(options: PermissionServiceOptions): Perm
               outcome = "refused"
               break
             }
-            const configured = await options.resolvePermissions?.({ thread, run, pending })
+            const configured = await options.resolvePermissions?.({
+              thread,
+              run,
+              pending,
+            })
             if (!configured?.rememberedRules) {
               outcome = "refused"
               break
@@ -1262,8 +1358,8 @@ export function createPermissionService(options: PermissionServiceOptions): Perm
         owningStream ? "rest_creation" : "background",
         controls,
       ),
-    respondNativeCreation: (request, threadId, runId, body) =>
-      respond(request, threadId, runId, body, "native_creation"),
+    respondNativeCreation: (request, threadId, runId, body, native) =>
+      respond(request, threadId, runId, body, "native_creation", undefined, native),
   }
   services.add(service)
   return service

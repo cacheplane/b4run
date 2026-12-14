@@ -13,9 +13,14 @@ import { createInputService } from "../../runtime/inputs.js"
 import { createPermissionService } from "../../runtime/permissions.js"
 import { pureDirname } from "../../runtime/pure-path.js"
 import { runShutdownSteps } from "../../runtime/shutdown.js"
-import { createRuntimeStorageHost, runtimeStorageRegistration } from "../../runtime/storage-host.js"
+import {
+  createRuntimeStorageHost,
+  runtimeAdmissionOpen,
+  runtimeStorageRegistration,
+} from "../../runtime/storage-host.js"
 import { createTeardownWorker } from "../../runtime/teardown.js"
 import { createProtocolThreadReader } from "../../runtime/thread-resources.js"
+import { workspaceDiscovery } from "../thread-workspace-http.js"
 import {
   AgentCatalogError,
   type AgentCatalogOptions,
@@ -24,8 +29,10 @@ import {
   createAgentCatalog,
 } from "./catalog.js"
 import { ProtocolError, protocolErrorResponse } from "./errors.js"
+import { readProtocolBody, requireNoQuery } from "./http.js"
 import { invokeProtocolRoute, resolvedProtocolGraph } from "./invoke.js"
 import { mergePublicMessages } from "./messages.js"
+import { protocolRecord } from "./metadata.js"
 import { readNativeSnapshot } from "./native-snapshot.js"
 import { handleAgentRoutes } from "./routes-agents.js"
 import { handleCommandRoutes } from "./routes-commands.js"
@@ -51,12 +58,14 @@ export type ProtocolBoot = Pick<
     ProtocolServices,
     "policy" | "shutdown" | "apAttachMaxViewers" | "apSseHeartbeatIntervalMs"
   > & {
+    readonly middlewareAfter?: import("@b4run/sdk").MiddlewareAfterHook
+    readonly websocket?: boolean
+    readonly nodeLifetime?: boolean
     readonly isInspecting?: (id: string) => boolean
     readonly nativeStores?: (
       request: Request,
     ) => Required<Pick<BootResolvedInstances, "threadsStore" | "checkpointer">>
     readonly factory?: RuntimeStorageFactory
-    readonly profile?: "node-sqlite" | "node-postgres" | "host-reduced"
   }
 
 const inbox = { entries: 128, bytes: 1048576, textBytes: 65536 }
@@ -81,11 +90,20 @@ const responseSchema = {
 }
 function discovery(options: ProtocolBoot, request: Request, storage?: ProtocolServices["storage"]) {
   const backend = storage && runtimeStorageRegistration(storage)
+  const workspace = workspaceDiscovery(options.sandboxManager?.workspaceProtocol)
+  const profile =
+    options.nodeLifetime && backend?.engine
+      ? backend.engine === "postgres"
+        ? "node-postgres"
+        : "node-sqlite"
+      : "host-reduced"
+  const background = profile !== "host-reduced"
   const grants = options.approvalGrants?.mode ?? "off"
   return createAgentCatalog({
     ...options,
     request,
     limits: {
+      ...workspace.limits,
       requestBytes: 1048576,
       pendingPrompts: 64,
       inbox,
@@ -95,16 +113,21 @@ function discovery(options: ProtocolBoot, request: Request, storage?: ProtocolSe
       ? {
           messageSchema: { input_schema: chatSchema, output_schema: chatSchema },
           capabilities: (route, descriptor) => ({
+            ...workspace.capabilities,
             "ap.io.messages": descriptor,
             "ap.io.streaming": true,
             "run.b4.protocol": {
               v: 1,
               openapi: "0.1.6",
               cddl: "0.0.20",
-              profile: options.profile ?? "host-reduced",
-              transports: { commands: true, sse: true, websocket: false },
-              backgroundRuns: true,
-              continueAfterDisconnect: true,
+              profile,
+              transports: {
+                commands: true,
+                sse: true,
+                websocket: Boolean(background && options.websocket && backend.historySigningKey),
+              },
+              backgroundRuns: background,
+              continueAfterDisconnect: background,
               webhooks: false,
             },
             "run.b4.recovery": {
@@ -131,12 +154,12 @@ function discovery(options: ProtocolBoot, request: Request, storage?: ProtocolSe
               : {}),
             "run.b4.controls": {
               v: 1,
-              injection: descriptor,
+              injection: descriptor && background,
               systemInjection: false,
-              rollback: Boolean(backend.rollback),
+              rollback: background && Boolean(backend.rollback),
               stateEdit: descriptor,
               copy: !!backend.supportsCopy && (route.mode !== "agent" || descriptor),
-              fork: descriptor && !!backend.supportsCopy,
+              fork: background && descriptor && !!backend.supportsCopy,
               forkNamespaces: "root",
               resume: { update: false, goto: false, config: false },
             },
@@ -144,6 +167,18 @@ function discovery(options: ProtocolBoot, request: Request, storage?: ProtocolSe
         }
       : {}),
   })
+}
+
+// Workspace associations, staged quota and inspector leases share a single
+// local installation owner. A shared runtime could admit a Run on a different
+// replica during inspection or retain staged bytes under a separate quota.
+function assertWorkspaceOwner(options: ProtocolBoot, exclusive: boolean) {
+  const workspace = options.sandboxManager?.workspaceProtocol
+  if (!exclusive && (workspace?.read || workspace?.staged))
+    throw new Error(
+      "HTTP workspace inspection and staging require a single-owner SQLite runtime. " +
+        "Disable sandbox.workspaceRead and sandbox.stagedWorkspaces on shared runtimes.",
+    )
 }
 
 async function start(options: ProtocolBoot) {
@@ -248,6 +283,7 @@ async function start(options: ProtocolBoot) {
       },
     })
     const backend = runtimeStorageRegistration(storage)
+    assertWorkspaceOwner(options, backend.engine === "sqlite")
     const historyKey = await backend.historySigningKey?.()
     const stateFields = async (agentId: string) => {
       const route = options.registry.lookup(agentId)
@@ -283,14 +319,17 @@ async function start(options: ProtocolBoot) {
       permissions,
       invoke: (context) => invokeProtocolRoute(options, context, permissions, stateFields),
     })
+    const background = Boolean(executionAvailable && options.nodeLifetime && backend.engine)
     const services: ProtocolServices = {
       ...options,
       ...authority,
       stateFields,
       // Wake the local owner after commit. The regular poll covers missed
       // notifications, restarts and submissions made on a different replica.
-      wakeExecution: () => {
-        if (!executionAvailable) return
+      wakeExecution: async (accepted) => {
+        if (!executionAvailable) throw new ProtocolError("not_supported")
+        // Request-owned execution cannot adopt another replica's queued work.
+        if (!background) return execution.tick(accepted)
         void execution.tick().catch(() => console.warn("[b4] Execution wake-up failed"))
       },
       execution,
@@ -299,8 +338,8 @@ async function start(options: ProtocolBoot) {
       inputs,
       ...(historyKey ? { historyKey } : {}),
       executionAvailable,
-      backgroundRuns: executionAvailable,
-      continueAfterDisconnect: executionAvailable,
+      backgroundRuns: background,
+      continueAfterDisconnect: background,
     }
     const teardown =
       options.sandboxManager && backend.teardown
@@ -333,8 +372,10 @@ async function start(options: ProtocolBoot) {
         await tx.deleteThread(crypto.randomUUID(), Boolean(teardown))
       },
     })
-    if (executionAvailable) await execution.start()
-    teardown?.start()
+    if (background) {
+      await execution.start()
+      teardown?.start()
+    }
     return { services, threads, teardown }
   } catch (error) {
     try {
@@ -363,6 +404,22 @@ export function createProtocolRoutes(options: ProtocolBoot) {
     return ready
   }
   return {
+    async services() {
+      return (await open()).services
+    },
+    async ready() {
+      if (!options.factory) return
+      const { services } = await open()
+      const backend = runtimeStorageRegistration(services.storage)
+      if (
+        !runtimeAdmissionOpen(services.storage) ||
+        !backend.execution ||
+        options.shutdown?.aborted
+      )
+        throw new ProtocolError("storage_unavailable")
+      if (backend.probeInstallation) await backend.probeInstallation()
+      else await backend.readThread("00000000-0000-4000-8000-000000000000")
+    },
     async workspace(request: Request, id: string) {
       const { services } = await open()
       return createProtocolThreadReader(services)(
@@ -377,7 +434,8 @@ export function createProtocolRoutes(options: ProtocolBoot) {
       )
     },
     async start(deferEmptyStorage: boolean) {
-      if (!options.factory || (deferEmptyStorage && !options.sandboxManager?.managed)) return
+      if (!options.factory) return assertWorkspaceOwner(options, false)
+      if (deferEmptyStorage && !options.sandboxManager?.managed) return
       await open()
     },
     // Serialize native UUID creation with standard Thread admission. The
@@ -424,7 +482,28 @@ export function createProtocolRoutes(options: ProtocolBoot) {
           throw new ProtocolError("not_found")
         }
         if (request.method === "GET" && request.headers.has("B4-Native-Thread-Id")) {
-          return await readNativeSnapshot(options, request, url)
+          return await readNativeSnapshot(
+            options,
+            request,
+            url,
+            options.factory ? (await open()).services : undefined,
+          )
+        }
+        // A host without a provider can still identify an unsupported lifetime.
+        // Keep the storage-unavailable response for otherwise supported work.
+        if (
+          !options.factory &&
+          request.method === "POST" &&
+          ["/runs", "/runs/stream", "/runs/wait"].includes(url.pathname)
+        ) {
+          requireNoQuery(url)
+          const body = protocolRecord(await readProtocolBody(request))
+          if (
+            url.pathname === "/runs" ||
+            body.on_disconnect === "continue" ||
+            body.webhook !== undefined
+          )
+            throw new ProtocolError("not_supported")
         }
         const { threads, services } = await open()
         const result =

@@ -15,12 +15,17 @@ refute() { if grep -qE "$2"; then echo "FAIL (expected absent): $1"; exit 1; fi;
 APP_VERSION="$(sed -n 's/^appVersion: *"\{0,1\}\([^"]*\)"\{0,1\}$/\1/p' "$CHART/Chart.yaml")"
 [ -n "$APP_VERSION" ] || { echo "FAIL: could not read appVersion from Chart.yaml"; exit 1; }
 
-# Deployment: image, probes on /healthz, release-scoped SA, hardened securityContext
+# Deployment: image, separate probes, release-scoped SA, hardened securityContext
 DEPLOY="$(tmpl --show-only templates/deployment.yaml)"
 printf '%s\n' "$DEPLOY" | assert "deployment kind" 'kind: Deployment'
 printf '%s\n' "$DEPLOY" | assert "image repository+tag" "image: example/app:$APP_VERSION"
 printf '%s\n' "$DEPLOY" | assert "named http port" 'containerPort: 8000'
-printf '%s\n' "$DEPLOY" | assert "liveness probe path" 'path: /healthz'
+printf '%s\n' "$DEPLOY" | grep -A2 "livenessProbe:" | assert "liveness path" 'path: /healthz$'
+printf '%s\n' "$DEPLOY" | grep -A2 "startupProbe:" | assert "startup path" 'path: /healthz$'
+printf '%s\n' "$DEPLOY" | grep -A2 "readinessProbe:" | assert "readiness path" 'path: /readyz$'
+printf '%s\n' "$DEPLOY" | assert "default drain budget" 'terminationGracePeriodSeconds: 75$'
+PLACEHOLDER="$(tmpl --set healthPath=/ --show-only templates/deployment.yaml)"
+printf '%s\n' "$PLACEHOLDER" | grep -A2 "readinessProbe:" | assert "custom image probe" 'path: /$'
 printf '%s\n' "$DEPLOY" | assert "serviceAccountName defaults to release fullname" 'serviceAccountName: test-b4-app'
 printf '%s\n' "$DEPLOY" | assert "automountServiceAccountToken true" 'automountServiceAccountToken: true'
 printf '%s\n' "$DEPLOY" | assert "runAsNonRoot" 'runAsNonRoot: true'
@@ -45,9 +50,12 @@ DIGEST_IMG="$(tmpl --set image.digest=sha256:deadbeef --show-only templates/depl
 printf '%s\n' "$DIGEST_IMG" | assert "digest pin" 'image: example/app@sha256:deadbeef'
 
 # Custom containerPort/healthPath (build-time-verifiable values)
-CUSTOM="$(tmpl --set containerPort=9000 --set healthPath=/healthz/live --show-only templates/deployment.yaml)"
+CUSTOM="$(tmpl --set containerPort=9000 --set healthPath=/healthz/live --set readinessPath=/check --set terminationGracePeriodSeconds=90 --show-only templates/deployment.yaml)"
 printf '%s\n' "$CUSTOM" | assert "custom containerPort" 'containerPort: 9000'
 printf '%s\n' "$CUSTOM" | assert "custom healthPath" 'path: /healthz/live'
+
+printf '%s\n' "$CUSTOM" | grep -A2 "readinessProbe:" | assert "custom readinessPath" 'path: /check$'
+printf '%s\n' "$CUSTOM" | assert "custom drain budget" 'terminationGracePeriodSeconds: 90$'
 
 # secretName convenience envFrom
 SECRET_ENV="$(tmpl --set secretName=my-app-secrets --show-only templates/deployment.yaml)"

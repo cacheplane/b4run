@@ -10,7 +10,8 @@ Bind the service to a private interface or put it behind an authenticated edge. 
 
 ## Where state lives
 
-- **Active-run gate, abort controllers, cancellation registry, resume claims and the in-session thread-to-route map** are process-local memory in one runtime handler. No other process can see, serialize or cancel its active run.
+- **Execution ownership and recovery** use the coordinated runtime installation for Agent Protocol and native AG-UI. Local sockets and abort controllers remain process-local. Standalone native hosts have their own process-local admission registry.
+
 - **Checkpoints, thread metadata and runtime permission grants** use local SQLite and file stores by default, or configurable shared durable stores. Shared records survive replacement compute, but they don't coordinate active execution.
 - **Typed long-term memory** uses its own local SQLite store or a shared memory backend, outside the three runtime Postgres stores. Your app decides its namespace and retention.
 - **`workspace/` files** use the local filesystem backend by default. Ephemeral or replica-local disks drift apart unless your app supplies durable shared storage.
@@ -27,11 +28,11 @@ Where the host allows it, use one pool that your app creates and closes. Handle 
 
 ## Add replicas safely
 
-Replicas need shared persistence and coordinated admission. The standard Agent Protocol runtime uses a single SQLite execution owner by default. Register coordinated Postgres runtime storage to share durable operations between workers. Native AG-UI still has a process-local execution registry.
+Replicas need shared persistence and coordinated admission. The standard Agent Protocol runtime uses a single SQLite execution owner by default. Register coordinated Postgres runtime storage to share durable operations between workers. Native AG-UI shares this installation. All replicas must agree on the deployment, caller identity and access policy.
 
 Pass the Thread UUID in the creation body. Target cancellation with `POST /runs/:run_id/cancel`. Use a shared runtime storage installation for all replicas handling the same Thread.
 
-AG-UI sends its `threadId` in the request body to `/agui/:routeId`, so a plain path-based load balancer can't derive thread affinity from it. Use a thread-aware gateway that understands the request, a trusted affinity token set before dispatch, or another serialization design you can test under concurrent requests.
+For standalone native deployments, use a thread-aware gateway that understands the `threadId` in the body or a trusted affinity token set before dispatch. Path-based routing alone cannot determine affinity.
 
 ## Streaming and proxy behavior
 
@@ -44,11 +45,9 @@ AG-UI is ephemeral. Disconnecting or cancelling its response requests cooperativ
 The runtime serves two probes on every target (Node, Hono, Vercel). They answer different questions:
 
 - `GET /healthz` is **liveness**: the process is up and serving HTTP. It touches no store and never calls a per-request store factory. A deployment with `DATABASE_URL` unset, or with an unreachable database, still answers `200 {"status":"ready"}`. So a passing `/healthz` does not prove that Postgres, model providers, sandbox infrastructure or any other configured backend can serve a turn.
-- `GET /readyz` is **readiness**: the request's durable stores (threads, checkpointer, permissions) each run a real query against their schema, running lazy migrations on the way. It answers `200 {"status":"ready","checks":{...}}` when every store answers, or `503 {"status":"not_ready","checks":{...}}` naming each failing dependency: `requestStores` when the per-request factory itself threw (for example, `DATABASE_URL` is missing on Vercel), otherwise the store's name. Connection-string credentials are redacted from failure messages, and the cause is logged to stderr once per distinct failure.
+- `GET /readyz` checks the configured stores and runtime coordinator. It returns `200` when all checks pass and `503` on a failure or timeout. Each check reports `ready` or `not_ready`. A failed request-store factory appears as `requestStores`. Driver text and connection details stay out of the response.
 
-`/readyz` skips the model provider, the sandbox provider and the memory store. If your rollout depends on anything beyond the durable stores, add your own check for it.
-
-Every other endpoint answers failures with an opaque message. `/readyz` reports the real cause so the probe can name the dependency. Credentials are stripped from connection strings, but hostnames, ports, database names and driver error codes do appear in the body. Middleware and thread access gate neither probe, so keep both behind the same outer access controls as the rest of the service.
+Readiness probes configured memory by key without requesting an embedding. Test model and sandbox providers separately. Apply outer access controls to both probes.
 
 ## Shutdown and rollouts
 
@@ -56,7 +55,7 @@ The runtime handler's `close()` stops accepting requests and aborts shutdown-awa
 
 Injected stores and pools stay yours to close. Await `close()` first, so in-flight routes don't write through a pool that has already ended.
 
-`b4 start` opts into SIGINT/SIGTERM handling. `serveRuntime` leaves signal installation off by default, and the generated Node `server.mjs` calls it without that option. So the generated server does not currently install signal handlers. Use `b4 start`, or write a host entry that receives platform signals, awaits `close()`, and exits the way your supervisor expects.
+`b4 start` handles SIGINT and SIGTERM. The generated Node `server.mjs` enables ordered shutdown on SIGINT and SIGTERM as well. Embedded `serveRuntime` leaves signal handling to the host unless you opt in with `installSignalHandlers: true`. Await `close()` before exiting.
 
 ## Kubernetes implications
 

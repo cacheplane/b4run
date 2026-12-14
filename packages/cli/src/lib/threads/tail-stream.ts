@@ -1,4 +1,4 @@
-import { isRecord } from "./attach-state.js"
+import { isRecord, settledStatus } from "./attach-state.js"
 import { createSseFrameParser, type SseFrame } from "./sse-frames.js"
 import { renderFrame } from "./tail-render.js"
 
@@ -74,6 +74,18 @@ export async function consumeAttachStream(
     through = event.seq
     if (event.b4.runId !== runId) return
     const data = event.params.data
+    const terminal =
+      event.method === "custom" &&
+      isRecord(data) &&
+      data.name === "b4.run" &&
+      isRecord(data.payload) &&
+      data.payload.phase === "settled"
+        ? data.payload
+        : undefined
+    if (terminal && (terminal.runId !== runId || !settledStatus(terminal.status))) {
+      outcome = { outcome: "detached", reason: "resync_required" }
+      return
+    }
     if (json) line(JSON.stringify(frame))
     else {
       const token =
@@ -88,15 +100,7 @@ export async function consumeAttachStream(
         } else line(text)
       }
     }
-    if (
-      event.method === "custom" &&
-      isRecord(data) &&
-      data.name === "b4.run" &&
-      isRecord(data.payload) &&
-      data.payload.runId === runId &&
-      data.payload.phase === "settled"
-    )
-      outcome = { outcome: "done" }
+    if (terminal) outcome = { outcome: "done" }
   }
   try {
     while (!outcome) {

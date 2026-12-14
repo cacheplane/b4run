@@ -447,6 +447,10 @@ export interface RuntimeTeardown {
 }
 
 export interface RuntimeStorageRegistrationOptions {
+  /** Trusted backend identity. A host still needs its own lifetime and transport adapters. */
+  readonly engine?: "sqlite" | "postgres"
+  /** Read the installation marker without opening a Thread or acquiring a writer. */
+  probeInstallation?(): Promise<void>
   readonly teardown?: RuntimeTeardown
   readonly supportsCopy?: true
   /** Installation-bound, non-exportable HMAC-SHA256 key for authenticated

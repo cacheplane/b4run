@@ -118,6 +118,15 @@ export function postgresRuntimeStorage(options: PostgresRuntimeOptions): Runtime
               return rows.rows.length === 1
             }),
         },
+        engine: "postgres",
+        probeInstallation: () =>
+          active(async () => {
+            const result = await context.pool.query(
+              `SELECT 1 FROM ${name("runtime_installation")} WHERE singleton=1 AND version=2 AND installation_id=$1`,
+              [installation.installationId],
+            )
+            if (result.rows.length !== 1) throw new Error("Runtime installation unavailable")
+          }),
         historySigningKey: () =>
           active(async () => {
             const result = await context.pool.query<{ key_hex: string }>(

@@ -135,11 +135,9 @@ describe("readThreadWorkspace", () => {
       { root: "draft" },
       {
         fetch: answering(422, {
-          error: {
-            kind: "request_error",
-            message: 'Workspace root "draft" is missing',
-            details: { code: "workspace_root_missing", root: "draft", kind: "absent" },
-          },
+          code: "workspace_root_missing",
+          message: 'Workspace root "draft" is missing',
+          metadata: { root: "draft", kind: "absent" },
         }),
       },
     ).catch((caught: unknown) => caught)

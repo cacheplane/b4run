@@ -1,7 +1,7 @@
 // Production entry for the navlog server. Plain ESM so the Docker image needs
 // no compile step. Mirrors the generated `.b4/build/server.mjs` (manifest +
 // workspace), then adds what a public deployment needs:
-//   - Postgres stores when DATABASE_URL is set (checkpointer, threads, permissions);
+//   - Coordinated Postgres storage when DATABASE_URL is set;
 //   - an internal-token guard with public health and GET readiness probes.
 // With neither variable set it behaves like `b4 start`. Run `b4 build` first.
 import { timingSafeEqual } from "node:crypto"
@@ -14,6 +14,7 @@ import {
   createPostgresPool,
   createPostgresThreadsStore,
   postgresCheckpointer,
+  postgresRuntimeStorage,
 } from "@b4run/postgres-storage/node"
 
 const appRoot = dirname(fileURLToPath(import.meta.url))
@@ -83,11 +84,18 @@ function listenPort(value) {
 }
 
 function postgresStores(connectionString) {
-  // One pool for the three stores; the pool carries its own 'error' listener.
+  // The coordinator owns the shared pool through shutdown. Keep its fresh
+  // namespace separate from the application stores and earlier Thread rows.
   const pool = createPostgresPool({ connectionString })
   const schema = process.env.B4_PG_SCHEMA || "public"
   const tablePrefix = process.env.B4_PG_TABLE_PREFIX || "b4"
   return {
+    runtimeStorage: postgresRuntimeStorage({
+      pool,
+      schema,
+      tablePrefix: `${tablePrefix}_ap_v1`,
+      ownsPool: true,
+    }),
     checkpointer: postgresCheckpointer({ pool, schema, tablePrefix }),
     threadsStore: createPostgresThreadsStore({ pool, schema, tablePrefix }),
     permissionsStore: createPostgresPermissionsStore({ pool, schema, tablePrefix }),

@@ -99,6 +99,7 @@ type Boot =
       readonly kind: "listening"
       readonly origin: string
       readonly output: () => string
+      readonly terminate: () => Promise<number | null>
     }
   | {
       readonly kind: "exited"
@@ -158,7 +159,17 @@ async function startBuiltServer(
     }
     try {
       const response = await fetch(`${origin}/healthz`)
-      if (response.ok) return { kind: "listening", origin, output: () => output }
+      if (response.ok)
+        return {
+          kind: "listening",
+          origin,
+          output: () => output,
+          terminate: async () => {
+            child.kill("SIGTERM")
+            await exited
+            return child.exitCode
+          },
+        }
     } catch {
       // not listening yet
     }
@@ -193,6 +204,9 @@ describe("node target — thread access policy", () => {
     if (boot.kind !== "listening") return
     expect((await createThread(boot.origin)).status).toBe(404)
     expect(boot.output()).not.toContain(OPEN_LINE)
+    // A default signal exit has a null exit code. The generated entry must
+    // opt into the runtime's shutdown handler and leave normally.
+    expect(await boot.terminate()).toBe(0)
   }, 120_000)
 
   it("refuses to boot, rather than serving open, when the policy file is gone after the build", async () => {

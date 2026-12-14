@@ -65,8 +65,8 @@ export function stagedWorkspaceSettings(value: unknown): StagedWorkspaceSettings
 
 /**
  * How long one workspace read may take, open to close, before it is abandoned with
- * `workspace_read_timeout`: a provider that never answers must not hold the thread's
- * run slot forever. `sandbox.workspaceReadTimeoutMs` sets it.
+ * `workspace_read_timeout`. Provider cleanup still owns the inspection lease.
+ * `sandbox.workspaceReadTimeoutMs` sets it.
  */
 export const WORKSPACE_READ_TIMEOUT_DEFAULT_MS = 120_000
 export const WORKSPACE_READ_TIMEOUT_MIN_MS = 1_000
@@ -172,3 +172,35 @@ export type StagedWorkspaceAttach =
       readonly code: "workspace_source_not_held" | "already_staged"
       readonly message: string
     }
+
+/**
+ * The HTTP request can finish before the provider has stopped reading. The
+ * lease excludes conflicting mutations through that unwind, independently
+ * of Run ownership, cancellation and recovery.
+ */
+export class WorkspaceInspectionLeases {
+  readonly #active = new Set<string>()
+
+  has(id: string) {
+    return this.#active.has(id)
+  }
+  get size() {
+    return this.#active.size
+  }
+
+  acquire(id: string) {
+    if (this.has(id)) return undefined
+    this.#active.add(id)
+    let pending = 1
+    const release = () => {
+      if (--pending === 0) this.#active.delete(id)
+    }
+    return {
+      release,
+      track: (reader: Promise<unknown>) => {
+        pending++
+        void reader.then(release, release)
+      },
+    }
+  }
+}

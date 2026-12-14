@@ -154,8 +154,11 @@ export async function openSubscription(
       (cursor === 0 ? oldestSeq > 1 : cursor < oldestSeq)
     )
       resync(snapshot, oldestSeq)
-    if (cursor > 0 && (await tx.journal.read(cursor - 1, 1))[0]?.seq !== cursor)
-      resync(snapshot, oldestSeq)
+    if (cursor > 0) {
+      const [row] = await tx.journal.read(cursor - 1, 1)
+      if (!row || row.seq !== cursor) resync(snapshot, oldestSeq)
+      checkRecord(row, generation)
+    }
     if (cursor < snapshot.throughSeq && (await tx.journal.read(cursor, 1))[0]?.seq !== cursor + 1)
       resync(snapshot, oldestSeq)
     const baseline = await hydration(tx, snapshot, cursor, oldestSeq, filter, signal)
@@ -165,10 +168,14 @@ export async function openSubscription(
   let cursor = initial.cursor
   return {
     baseline: initial.baseline,
-    async next(): Promise<AspEvent | undefined> {
+    boundary: initial.cursor,
+    async next(
+      current = request,
+      matches?: (event: AspEvent) => boolean,
+    ): Promise<AspEvent | undefined> {
       for (;;) {
         signal.throwIfAborted()
-        const page = await read(request, threadId, "thread.stream", async (tx, snapshot) => {
+        const page = await read(current, threadId, "thread.stream", async (tx, snapshot) => {
           if (snapshot.scope.generation !== generation || cursor > snapshot.throughSeq)
             resync(snapshot, (await tx.journal.read(0, 1))[0]?.seq ?? snapshot.throughSeq)
           // Bound transaction duration even when a filter excludes a long history.
@@ -180,12 +187,15 @@ export async function openSubscription(
               resync(snapshot, (await tx.journal.read(0, 1))[0]?.seq ?? snapshot.throughSeq)
             checkRecord(row, generation)
             cursor = row.seq
-            if (matchesStream(filter, row.event)) return { event: row.event }
+            if (matches ? matches(row.event) : matchesStream(filter, row.event))
+              return { event: row.event }
           }
           return { more: cursor < snapshot.throughSeq }
         })
         if ("event" in page) return page.event
-        if (!page.more) return
+        // Give a bidirectional socket a chance to process queued commands and
+        // refresh credentials between pages of non-matching events.
+        if (!page.more || matches) return
       }
     },
   }

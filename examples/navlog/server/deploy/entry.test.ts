@@ -38,6 +38,7 @@ async function bootAndExit(
       RAILWAY_ENVIRONMENT_ID: "",
       ...env,
     },
+    timeout: 20_000,
     stdio: ["ignore", "ignore", "pipe"],
   })
   let stderr = ""
@@ -105,6 +106,18 @@ describe("main.mjs refuses to boot unguarded as a deployment", () => {
   })
 })
 
+it("requires a valid coordinated Postgres namespace when DATABASE_URL is set", async () => {
+  // Valid for the older stores, too long once the runtime namespace is added.
+  // The boot-time check precedes any connection to the loopback sentinel.
+  const { code, stderr } = await bootAndExit({
+    B4_INTERNAL_TOKEN: TOKEN,
+    DATABASE_URL: "postgres://user:pass@127.0.0.1:1/never",
+    B4_PG_TABLE_PREFIX: "x".repeat(36),
+  })
+  expect(code).not.toBe(0)
+  expect(stderr).toContain("runtime SQL identifier exceeds maximum length")
+})
+
 describe("main.mjs behind the internal-token guard", () => {
   beforeAll(async () => {
     child = spawn(process.execPath, ["main.mjs"], {
@@ -169,9 +182,11 @@ describe("main.mjs behind the internal-token guard", () => {
       expect(JSON.parse(response.body)).toEqual({
         status: "ready",
         checks: {
-          checkpointer: { status: "ok" },
-          permissionsStore: { status: "ok" },
-          threadsStore: { status: "ok" },
+          coordinator: { status: "ready" },
+          memoryStore: { status: "ready" },
+          checkpointer: { status: "ready" },
+          permissionsStore: { status: "ready" },
+          threadsStore: { status: "ready" },
         },
       })
     },

@@ -7,6 +7,7 @@ import type { CreateThreadInput, Thread, ThreadsStore } from "@b4run/sqlite-stor
 import { afterEach, describe, expect, it } from "vitest"
 import { createRuntimeFetchHandler } from "../src/lib/dev/runtime-fetch-handler.js"
 import { headerAuth } from "./helpers/header-auth.ts"
+import { createStandaloneNativeHandler } from "./helpers/standalone-native.ts"
 
 const cleanup: Array<() => Promise<void> | void> = []
 
@@ -24,6 +25,7 @@ const HELLO_ROUTE = "/hello#graph"
  * `@b4run/testing` without a build cycle).
  */
 async function setup(
+  boot: typeof createRuntimeFetchHandler,
   options: {
     readonly threadAccess?: ThreadAccessPolicy
     readonly threadsStore?: ThreadsStore
@@ -41,7 +43,7 @@ async function setup(
     await mkdir(dirname(filePath), { recursive: true })
     await writeFile(filePath, source, "utf8")
   }
-  const handler = await createRuntimeFetchHandler({
+  const handler = await boot({
     auth: headerAuth("x-actor"),
     appRoot,
     drainDeadlineMs: 250,
@@ -184,7 +186,7 @@ for (const path of ["/runs/stream", "/runs/wait"]) {
   describe(`POST ${path}`, () => {
     it("awaits authorization before creating a row or taking ownership", async () => {
       const gate = heldDenyOwnerOnlyPolicy()
-      const { handler } = await setup({ threadAccess: gate.policy })
+      const { handler } = await setup(createRuntimeFetchHandler, { threadAccess: gate.policy })
       const id = crypto.randomUUID()
       const attacker = handler.fetch(run(id, "attacker"))
       try {
@@ -207,7 +209,7 @@ for (const path of ["/runs/stream", "/runs/wait"]) {
     it("leaves a denied id available and never returns a Run to the intruder", async () => {
       const gate = heldDenyOwnerOnlyPolicy()
       gate.releaseDeny()
-      const { handler } = await setup({ threadAccess: gate.policy })
+      const { handler } = await setup(createRuntimeFetchHandler, { threadAccess: gate.policy })
       const id = crypto.randomUUID()
       const before = await handler.fetch(run(id, "attacker"))
       expect(before.status).toBe(404)
@@ -222,7 +224,7 @@ for (const path of ["/runs/stream", "/runs/wait"]) {
     it("stamps an implicit create and rechecks it for every later turn", async () => {
       const seen: ThreadAccessRequest[] = []
       const policy = stampingOwnerPolicy("deny")
-      const { handler } = await setup({
+      const { handler } = await setup(createRuntimeFetchHandler, {
         threadAccess: {
           fallback: (request) => {
             seen.push(request)
@@ -253,7 +255,10 @@ for (const path of ["/runs/stream", "/runs/wait"]) {
         undefined,
         { fallback: () => ({ decision: "allow" as const }) },
       ]) {
-        const { handler } = await setup(threadAccess ? { threadAccess } : {})
+        const { handler } = await setup(
+          createRuntimeFetchHandler,
+          threadAccess ? { threadAccess } : {},
+        )
         const id = crypto.randomUUID()
         const accepted = await handler.fetch(run(id, "owner"))
         expect(accepted.status).toBe(200)
@@ -270,7 +275,7 @@ describe("POST /agui/:routeId", () => {
     const seen: ThreadAccessRequest["operation"][] = []
     const created: string[] = []
     const threadsStore = recordingThreadsStore((id) => created.push(id))
-    const { handler } = await setup({
+    const { handler } = await setup(createStandaloneNativeHandler, {
       threadAccess: {
         // The row does not exist, so this run's own create is the decision
         // being asked for — `update` would be asking about a thread that is
@@ -301,7 +306,9 @@ describe("POST /agui/:routeId", () => {
   })
 
   it("allows an authorized run", async () => {
-    const { handler } = await setup({ threadAccess: { fallback: () => ({ decision: "allow" }) } })
+    const { handler } = await setup(createStandaloneNativeHandler, {
+      threadAccess: { fallback: () => ({ decision: "allow" }) },
+    })
     const response = await handler.fetch(
       aguiPost(HELLO_ROUTE, { threadId: "t-mine", runId: "run-1", messages: [] }),
     )
@@ -321,7 +328,7 @@ describe("POST /agui/:routeId", () => {
         return calls === 1 ? { decision: "deny" } : { decision: "allow" }
       },
     }
-    const { handler } = await setup({ threadAccess })
+    const { handler } = await setup(createStandaloneNativeHandler, { threadAccess })
 
     const denied = await handler.fetch(
       aguiPost(HELLO_ROUTE, { threadId: "t-retry", runId: "run-1", messages: [] }),
@@ -344,7 +351,7 @@ describe("POST /agui/:routeId", () => {
     // policy, still holding whatever it holds, while a second request
     // probes the claim.
     const gate = heldDenyOwnerOnlyPolicy()
-    const { handler } = await setup({ threadAccess: gate.policy })
+    const { handler } = await setup(createStandaloneNativeHandler, { threadAccess: gate.policy })
     const threadId = "t-agui-claim"
 
     // Fired and deliberately not awaited: this caller is now pinned inside
@@ -355,7 +362,7 @@ describe("POST /agui/:routeId", () => {
         threadId,
         runId: "attacker-run",
         messages: [],
-        resume: [{ interruptId: "guessed-1", status: "resolved" }],
+        resume: [{ interruptId: "guessed-1", status: "resolved", payload: "once" }],
       }),
     )
     await Promise.race([
@@ -533,7 +540,7 @@ describe("a row that appears between the gate and the create", () => {
       thread_id: "t-appeared",
       updated_at: now,
     }
-    const { handler } = await setup({
+    const { handler } = await setup(createStandaloneNativeHandler, {
       threadAccess: stampingOwnerPolicy("deny"),
       threadsStore: rowAppearsAfterTheGate(foreign),
     })
@@ -563,7 +570,9 @@ describe("the implicit create a run endpoint performs", () => {
       // the implicit create was stamped, this policy served turn one and then
       // refused its own author on turn two, because the row it had just made
       // read back as a thread that predated the policy.
-      const { handler } = await setup({ threadAccess: stampingOwnerPolicy("deny") })
+      const { handler } = await setup(createStandaloneNativeHandler, {
+        threadAccess: stampingOwnerPolicy("deny"),
+      })
       const threadId = "t-implicit-second-turn"
       const actor = { "x-actor": "alice" }
 
@@ -580,7 +589,7 @@ describe("the implicit create a run endpoint performs", () => {
 
     it(`${endpoint.name}: stamps the creating caller into the row`, async () => {
       const captured: CreateThreadInput[] = []
-      const { handler } = await setup({
+      const { handler } = await setup(createStandaloneNativeHandler, {
         threadAccess: stampingOwnerPolicy("deny"),
         threadsStore: capturingThreadsStore(captured),
       })
@@ -602,7 +611,9 @@ describe("the implicit create a run endpoint performs", () => {
       // a legacy thread, which is the common shape mid-rollout. Before the
       // implicit create was stamped, alice's turn manufactured exactly such a
       // row on demand and bob walked straight into it.
-      const { handler } = await setup({ threadAccess: stampingOwnerPolicy("allow") })
+      const { handler } = await setup(createStandaloneNativeHandler, {
+        threadAccess: stampingOwnerPolicy("allow"),
+      })
       const threadId = "t-implicit-intruder"
 
       const mine = await handler.fetch(endpoint.request(threadId, { "x-actor": "alice" }))
@@ -623,7 +634,7 @@ describe("the implicit create a run endpoint performs", () => {
         thread_id: "t-collided",
         updated_at: now,
       }
-      const { handler } = await setup({
+      const { handler } = await setup(createStandaloneNativeHandler, {
         threadAccess: stampingOwnerPolicy("deny"),
         threadsStore: collidingThreadsStore(foreign),
       })
@@ -640,7 +651,7 @@ describe("the implicit create a run endpoint performs", () => {
 
     it(`${endpoint.name}: asks under create, then rechecks the row under update`, async () => {
       const seen: ThreadAccessRequest[] = []
-      const { handler } = await setup({
+      const { handler } = await setup(createStandaloneNativeHandler, {
         threadAccess: {
           create: (request) => {
             seen.push(request)
@@ -677,7 +688,9 @@ describe("the implicit create a run endpoint performs", () => {
       // PR A's contract: no policy file means today's behavior, exactly. Not
       // `metadata: {}` either — the store distinguishes them.
       const captured: CreateThreadInput[] = []
-      const { handler } = await setup({ threadsStore: capturingThreadsStore(captured) })
+      const { handler } = await setup(createStandaloneNativeHandler, {
+        threadsStore: capturingThreadsStore(captured),
+      })
 
       const response = await handler.fetch(endpoint.request("t-hookless", {}))
       expect(response.status).toBe(200)
@@ -688,7 +701,7 @@ describe("the implicit create a run endpoint performs", () => {
 
     it(`${endpoint.name}: writes no metadata when the policy allows the create without a stamp`, async () => {
       const captured: CreateThreadInput[] = []
-      const { handler } = await setup({
+      const { handler } = await setup(createStandaloneNativeHandler, {
         threadAccess: { fallback: () => ({ decision: "allow" }) },
         threadsStore: capturingThreadsStore(captured),
       })

@@ -129,7 +129,10 @@ For a restored chat, `createB4AgentRunner` reads `GET /threads/:thread_id`
 server to server and replays `values.agui.events`. It addresses the native
 snapshot with `nativeThreadUUID` from `@b4run/ag-ui/view` and sends the
 original ID in `B4-Native-Thread-Id` using `encodeURIComponent` (4096 encoded
-bytes maximum). The server checks the thread policy and contributing route
+bytes maximum). Set the runner's `agentId` to the route that accepted the
+turn, for example `/chat#agent`. Coordinated hosts scope arbitrary native
+names to the caller and Agent. Without that selector an ambiguous name
+restores as an empty chat. The server checks the thread policy and contributing route
 middleware. A missing or denied thread restores as an empty chat without
 joining a live run.
 

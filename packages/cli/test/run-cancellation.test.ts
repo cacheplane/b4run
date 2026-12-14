@@ -3,7 +3,8 @@ import { createRequire } from "node:module"
 import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
 import { afterEach, describe, expect, it } from "vitest"
-import { createRuntimeFetchHandler } from "../src/lib/dev/runtime-fetch-handler.js"
+import { createRuntimeFetchHandler } from "../src/lib/dev/runtime-fetch-handler.ts"
+import { createStandaloneNativeHandler } from "./helpers/standalone-native.ts"
 
 const cleanup: Array<() => Promise<void> | void> = []
 
@@ -209,7 +210,7 @@ async function setupFaultyThreadsStore() {
   // after cancellation (that is the property under test), and close() now waits
   // for in-flight runs. Without a bound, afterEach cleanup would block for the
   // full 30s default on every cancellation test.
-  const handler = await createRuntimeFetchHandler({
+  const handler = await createStandaloneNativeHandler({
     appRoot,
     drainDeadlineMs: 250,
   })
@@ -224,7 +225,7 @@ function agUiRunRequest(threadId: string, route = "/other#graph"): Request {
       context: [],
       forwardedProps: {},
       messages: [{ id: "1", role: "user", content: "hello" }],
-      runId: `agui-${threadId}`,
+      runId: crypto.randomUUID(),
       state: {},
       threadId,
       tools: [],
@@ -443,13 +444,29 @@ describe("Native AG-UI", () => {
     )
     const events = response.text()
     await waitForFile(f.startedFile)
+    const rows = (await (await send(f, "/runs/search", { thread_id: thread })).json()) as {
+      run_id: string
+    }[]
+    expect(rows).toHaveLength(1)
+    const path = `/runs/${rows[0]?.run_id}`
     controller.abort()
-    expect((await f.handler.fetch(agUiRunRequest(thread))).status).toBe(409)
+    const conflict = await f.handler.fetch(agUiRunRequest(thread))
+    expect(conflict.status).toBe(409)
+    expect(await conflict.json()).toMatchObject({ code: "thread_busy" })
+    expect(await (await send(f, path)).json()).toMatchObject({
+      agent_id: "/sleepy#graph",
+      status: "pending",
+    })
     await f.releaseRoute()
     const output = await events
-    expect(output).toContain("RUN_FINISHED")
-    expect(output).toContain("cancelled")
+    // Once the native response disconnects, recovery reads the settled Run.
+    expect(output).toContain("RUN_STARTED")
     expect(output).not.toContain("RUN_ERROR")
+    expect(await (await send(f, `${path}/wait`)).json()).toMatchObject({
+      run: { status: "interrupted", metadata: { b4: { reason: "client_disconnect" } } },
+    })
+    expect(await (await send(f, `/threads/${thread}`)).json()).toMatchObject({ status: "idle" })
+    expect(await (await f.handler.fetch(agUiRunRequest(thread))).text()).toContain("RUN_FINISHED")
   }, 30_000)
   it("releases the native slot when the initial busy write throws", async () => {
     const { handler } = await setupFaultyThreadsStore()

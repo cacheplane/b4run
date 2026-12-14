@@ -203,7 +203,7 @@ describe("composeVercelRoutes", () => {
       { dest: "/index.html", src: "/(.*)" },
     ])
     expect(VERCEL_RUNTIME_ROUTE_SRC).toBe(
-      "/(healthz|readyz|agui|agents|runs|threads|memory|workspace)(/.*)?",
+      "/(healthz|readyz|agui|agents|runs|threads|store|memory|workspace)(/.*)?",
     )
   })
 
@@ -323,6 +323,9 @@ describe("the scoped runtime route covers every B4.run surface", () => {
     "/runs/wait",
     "/runs/stream",
     "/runs/abc",
+    "/store/items",
+    "/store/items/approve",
+    "/store/namespaces",
     "/workspace/sources/id",
     "/agui/route-id",
     "/memory/candidates",

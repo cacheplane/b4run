@@ -2,6 +2,8 @@ import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { seedB4Config } from "@b4run/core"
+import type { RuntimeStorageFactory } from "@b4run/sdk/agent-protocol"
+import { sqliteRuntimeStorage } from "@b4run/sqlite-storage"
 import { afterEach, describe, expect, it } from "vitest"
 import { runBuildCommand } from "../src/commands/build.ts"
 import {
@@ -318,5 +320,46 @@ describe("stagedWorkspaceSettings", () => {
     })
     expect(stagedWorkspaceSettings({ uploadTimeoutMs: 5_000 })?.uploadTimeoutMs).toBe(5_000)
     expect(stagedWorkspaceSettings(false)).toBeUndefined()
+  })
+})
+
+describe("workspace protocol installation ownership", () => {
+  it.each([{ workspaceRead: "http" as const }, { stagedWorkspaces: true as const }])(
+    "refuses a shared runtime before exposing %o",
+    async (extension) => {
+      const appRoot = await app()
+      const config = {
+        sandbox: { provider: managedProviderFixture().provider, workspace: resolver, ...extension },
+      }
+      // The trusted registration names shared PostgreSQL ownership. Use the
+      // local driver for this boot check so neither a server nor a Run is needed.
+      const runtimeStorage: RuntimeStorageFactory = (register) =>
+        sqliteRuntimeStorage(appRoot)((backend) => register({ ...backend, engine: "postgres" }))
+      const boot = createRuntimeFetchHandler({
+        appRoot,
+        config,
+        runtimeStorage,
+        threadAccess: allowAll,
+      })
+      await expect(boot.then((handler) => handlers.push(handler))).rejects.toThrow(
+        /workspace inspection and staging require a single-owner SQLite runtime/i,
+      )
+      // A failed boot must release both the runtime and workspace owners.
+      handlers.push(await createRuntimeFetchHandler({ appRoot, config, threadAccess: allowAll }))
+    },
+  )
+
+  it("keeps ordinary managed sandbox boot independent of the HTTP opt-ins", async () => {
+    const appRoot = await app()
+    const runtimeStorage: RuntimeStorageFactory = (register) =>
+      sqliteRuntimeStorage(appRoot)((backend) => register({ ...backend, engine: "postgres" }))
+    const handler = await createRuntimeFetchHandler({
+      appRoot,
+      config: { sandbox: { provider: managedProviderFixture().provider, workspace: resolver } },
+      runtimeStorage,
+      threadAccess: allowAll,
+    })
+    handlers.push(handler)
+    expect((await handler.fetch(new Request("http://localhost/readyz"))).status).toBe(200)
   })
 })

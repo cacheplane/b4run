@@ -781,6 +781,9 @@ app.all("*", async (c) => {
     appRoot: APP_ROOT,
     config,
     modules,
+    // A per-request database connection supplies neither a durable executor
+    // nor HTTP upgrades. Use the reduced profile on both generated hosts.
+    protocolProfile: "host-reduced",
     requestStores,${threadAccessRecord(options.threadAccessExpected)}${options.authExpected ? `\n    authExpected: true,` : ""}
   }).catch((error) => {
     handlerPromise = undefined

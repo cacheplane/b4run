@@ -23,10 +23,16 @@ import { snapshotThreadProvenance } from "../dev/thread-access.js"
 import type { RuntimeStorageHost } from "./storage-host.js"
 
 export interface AdmissionResult {
+  /** First committed journal sequence of a fresh native creation. */
+  readonly nativeStartSeq?: number
+  /** A native tool acknowledgement never dispatches model work. */
+  readonly settledOnAdmission?: true
   readonly runId: string
   /** Internal target for observers; run.start's closed result remains {runId}. */
   readonly threadId: string
-  readonly responseMeta: { readonly b4: { readonly v: 1; readonly receipt: ReceiptV1 } }
+  readonly responseMeta: {
+    readonly b4: { readonly v: 1; readonly receipt: ReceiptV1 }
+  }
 }
 const executionBindings = new WeakMap<
   AdmissionResult,
@@ -54,6 +60,14 @@ export function rememberAdmissionBinding(
   })
   return result
 }
+/** Only a newly committed admission on this installation can wake a request-owned worker. */
+export function foregroundAdmission(result: AdmissionResult, storage: RuntimeStorageHost) {
+  const proof = executionBindings.get(result)
+  if (!proof || proof.storage !== storage || result.responseMeta.b4.receipt.replayed)
+    throw new ProtocolError("storage_unavailable")
+  return proof
+}
+
 export function admissionBinding(
   result: AdmissionResult,
   storage: RuntimeStorageHost,
@@ -86,7 +100,10 @@ export function subject(
   readonly provenance?: NonNullable<ThreadAccessRequest["provenance"]>
 } {
   const origin = original ? snapshotThreadProvenance(original) : provenance(row)
-  return { ...(row ? { thread: row.thread } : {}), ...(origin ? { provenance: origin } : {}) }
+  return {
+    ...(row ? { thread: row.thread } : {}),
+    ...(origin ? { provenance: origin } : {}),
+  }
 }
 /** Correlation/transport members never change the operation's identity. Caller
  * annotations and expected generation/head remain part of the fingerprint. */
@@ -152,7 +169,9 @@ export function replayOperationFacts(
   return {
     runId: record.receipt.runId,
     threadId: scope.threadId,
-    responseMeta: { b4: { v: 1, receipt: { ...record.receipt, replayed: true } } },
+    responseMeta: {
+      b4: { v: 1, receipt: { ...record.receipt, replayed: true } },
+    },
   }
 }
 

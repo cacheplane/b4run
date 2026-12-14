@@ -14,6 +14,7 @@ import { requestPrincipal } from "../dev/auth.js"
 import { ProtocolError } from "../dev/protocol/errors.js"
 import { parsePublicMessages } from "../dev/protocol/messages.js"
 import { matchesLiteralFilters } from "../dev/protocol/metadata.js"
+import { assertRequestGeneration } from "../dev/protocol/request-generation.js"
 import { safeProtocolCatalogCode } from "../dev/server-errors.js"
 import { authorizeProtocolCopy, type GateSpec, makeProtocolThreadGate } from "../dev/thread-gate.js"
 import { stripReservedThreadMetadata } from "../dev/thread-metadata.js"
@@ -143,6 +144,7 @@ async function withThread<T>(
   const store = await backend.openThread(threadId, false, current.generation)
   if (!store) absent()
   return store.transaction(async (tx) => {
+    assertRequestGeneration(request, tx.scope)
     const row = await tx.thread.get()
     if (
       !row ||

@@ -549,6 +549,6 @@ describe("node target — modules.mjs artifact", () => {
     const server = await readFile(join(buildDir, "server.mjs"), "utf8")
     expect(server).toContain("loadStaticModules")
     expect(server).toContain("./modules.mjs")
-    expect(server).toContain("serveRuntime({ appRoot, modules })")
+    expect(server).toContain("serveRuntime({ appRoot, modules, installSignalHandlers: true })")
   })
 })

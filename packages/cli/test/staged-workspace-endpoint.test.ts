@@ -146,7 +146,7 @@ async function fixture(
     async key(id: string) {
       const row = await backend.readThread(id)
       if (!row) throw new Error("missing Thread")
-      return "protocol-" + row.generation
+      return `protocol-${row.generation}`
     },
     async deleteThread(id: string) {
       const binding = await backend.openThread(id, false)
@@ -294,7 +294,7 @@ it("refuses a body whose digest differs from the path, a forged digest, and a ma
   // A valid bundle, under another bundle's digest: never kept under the path's.
   const mismatch = await f.upload(bundle, other.digest)
   expect(mismatch.status).toBe(400)
-  expect(await mismatch.json()).toMatchObject({ error: { details: { code: "digest_mismatch" } } })
+  expect(await mismatch.json()).toMatchObject({ code: "digest_mismatch" })
   // A body that claims the path's digest for files that are not its content.
   const forged = await f.call("PUT", `/workspace/sources/${other.digest}`, {
     ...bundle,
@@ -302,7 +302,7 @@ it("refuses a body whose digest differs from the path, a forged digest, and a ma
   })
   expect(forged.status).toBe(422)
   expect(await forged.json()).toMatchObject({
-    error: { details: { code: "workspace_source_invalid" } },
+    code: "workspace_source_invalid",
   })
   const invalid = await f.call("PUT", `/workspace/sources/${bundle.digest}`, {
     ...bundle,
@@ -391,11 +391,11 @@ it("takes one upload at a time and caps what is staged", async () => {
   expect(both.map((r) => r.status).sort()).toEqual([201, 429])
   const refused = both.find((r) => r.status === 429)
   expect(refused?.headers.get("retry-after")).toBe("1")
-  expect(await refused?.json()).toMatchObject({ error: { details: { code: "upload_in_flight" } } })
+  expect(await refused?.json()).toMatchObject({ code: "upload_in_flight" })
   const later = await f.upload(both[0]?.status === 201 ? b : a)
   expect(later.status).toBe(507)
   expect(await later.json()).toMatchObject({
-    error: { details: { code: "staged_quota_exceeded" } },
+    code: "staged_quota_exceeded",
   })
   // The slot is free again after a refusal and after a success.
   expect((await f.upload(both[0]?.status === 201 ? a : b)).status).toBe(200)
@@ -461,7 +461,7 @@ it("bounds the upload and the create", async () => {
   const big = source("x".repeat(4096))
   const upload = await f.upload(big)
   expect(upload.status).toBe(413)
-  expect(await upload.json()).toMatchObject({ error: { details: { code: "payload_too_large" } } })
+  expect(await upload.json()).toMatchObject({ code: "payload_too_large" })
   expect(
     (await f.call("POST", "/threads", { metadata: { pad: "x".repeat(1024 * 1024) } })).status,
   ).toBe(413)
@@ -706,7 +706,7 @@ it("abandons an upload whose body stalls past the deadline, and frees the slot",
     } as RequestInit),
   )
   expect(response.status).toBe(408)
-  expect(await response.json()).toMatchObject({ error: { details: { code: "upload_timeout" } } })
+  expect(await response.json()).toMatchObject({ code: "upload_timeout" })
   expect(Date.now() - started).toBeLessThan(10_000)
   expect((await f.upload(bundle)).status).toBe(201)
 })
@@ -752,7 +752,7 @@ it("refuses, before reading the body, an upload whose policy stamp cannot be kep
     const response = await f.upload(big)
     expect(response.status).toBe(422)
     expect(await response.json()).toMatchObject({
-      error: { details: { code: "workspace_uploader_invalid" } },
+      code: "workspace_uploader_invalid",
     })
     const small = source("small")
     expect((await f.upload(small)).status).toBe(422)
@@ -797,4 +797,37 @@ it("an AG-UI run that creates a thread under the id of one deleted behind the ru
   expect(response.status).toBe(200)
   await response.text()
   expect(f.resolved).toEqual([{ threadId, digest: undefined }])
+})
+
+it("preserves the original staged source across a do_nothing collision and restart", async () => {
+  const f = await fixture()
+  const first = source("original")
+  const second = source("replacement")
+  for (const bundle of [first, second]) expect((await f.upload(bundle)).status).toBe(201)
+  const { thread_id } = (await (await f.create({ sourceDigest: first.digest })).json()) as {
+    thread_id: string
+  }
+  const duplicate = await f.call("POST", "/threads", {
+    thread_id,
+    if_exists: "do_nothing",
+    workspace: { sourceDigest: second.digest },
+  })
+  expect(duplicate.status).toBe(200)
+  expect(f.resolved).toEqual([])
+  await f.restart()
+  expect((await f.read(thread_id)).status).toBe(200)
+  expect(f.resolved).toEqual([{ threadId: thread_id, digest: first.digest }])
+})
+
+it("publishes enabled staging limits and no unsupported inspection claim", async () => {
+  const f = await fixture({
+    stagedWorkspaces: { maxUploadBytes: 8192, maxStagedBytes: 16384, uploadTimeoutMs: 2000 },
+  })
+  const response = await f.call("GET", "/agents/%2Fread%23workflow")
+  expect(await response.json()).toMatchObject({
+    capabilities: { "run.b4.workspace": { v: 1, inspect: false, staging: true } },
+    metadata: {
+      b4: { limits: { staging: { uploadBytes: 8192, quotaBytes: 16384, deadlineMs: 2000 } } },
+    },
+  })
 })

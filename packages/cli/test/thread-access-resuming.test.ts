@@ -11,8 +11,8 @@ import type {
 } from "@langchain/langgraph-checkpoint"
 import { emptyCheckpoint, MemorySaver } from "@langchain/langgraph-checkpoint"
 import { afterEach, describe, expect, it } from "vitest"
-
 import { createRuntimeFetchHandler } from "../src/lib/dev/runtime-fetch-handler.js"
+import { createStandaloneNativeHandler } from "./helpers/standalone-native.ts"
 
 const cleanup: Array<() => Promise<void> | void> = []
 
@@ -29,6 +29,7 @@ const HELLO_ROUTE = "/hello#graph"
  * when `resolvePendingResume` succeeds, and that needs a parked interrupt.
  */
 async function setup(
+  boot: typeof createRuntimeFetchHandler,
   options: {
     readonly checkpointer?: BaseCheckpointSaver
     readonly threadAccess?: ThreadAccessPolicy
@@ -49,7 +50,7 @@ async function setup(
     await mkdir(dirname(filePath), { recursive: true })
     await writeFile(filePath, source, "utf8")
   }
-  const handler = await createRuntimeFetchHandler({
+  const handler = await boot({
     appRoot,
     ...(options.checkpointer ? { checkpointer: options.checkpointer } : {}),
     drainDeadlineMs: 250,
@@ -168,7 +169,7 @@ class ParkedInterruptSaver extends MemorySaver {
 describe("ThreadAccessRequest.resuming", () => {
   it("is true when input.respond tries to continue a Run", async () => {
     const { policy, seen } = recordingAllowPolicy()
-    const { handler } = await setup({ threadAccess: policy })
+    const { handler } = await setup(createRuntimeFetchHandler, { threadAccess: policy })
     const threadId = crypto.randomUUID()
     const wait = await handler.fetch(
       post("/runs/wait", {
@@ -200,7 +201,7 @@ describe("ThreadAccessRequest.resuming", () => {
 
   it("is true on an AG-UI request that carries a resume", async () => {
     const { policy, seen } = recordingAllowPolicy()
-    const { handler } = await setup({ threadAccess: policy })
+    const { handler } = await setup(createStandaloneNativeHandler, { threadAccess: policy })
 
     await drain(
       await handler.fetch(
@@ -228,7 +229,7 @@ describe("ThreadAccessRequest.resuming", () => {
 
   it("is false on an ordinary AG-UI turn that carries no resume", async () => {
     const { policy, seen } = recordingAllowPolicy()
-    const { handler } = await setup({ threadAccess: policy })
+    const { handler } = await setup(createStandaloneNativeHandler, { threadAccess: policy })
 
     await drain(
       await handler.fetch(
@@ -248,7 +249,7 @@ describe("ThreadAccessRequest.resuming", () => {
 
   it("is false on an empty AG-UI resume array, which carries no resume at all", async () => {
     const { policy, seen } = recordingAllowPolicy()
-    const { handler } = await setup({ threadAccess: policy })
+    const { handler } = await setup(createStandaloneNativeHandler, { threadAccess: policy })
 
     await drain(
       await handler.fetch(
@@ -269,7 +270,7 @@ describe("ThreadAccessRequest.resuming", () => {
 
   it("is false on POST /runs/stream", async () => {
     const { policy, seen } = recordingAllowPolicy()
-    const { handler } = await setup({ threadAccess: policy })
+    const { handler } = await setup(createRuntimeFetchHandler, { threadAccess: policy })
 
     await drain(
       await handler.fetch(
@@ -290,7 +291,7 @@ describe("ThreadAccessRequest.resuming", () => {
 
   it("is false on a thread read", async () => {
     const { policy, seen } = recordingAllowPolicy()
-    const { handler } = await setup({ threadAccess: policy })
+    const { handler } = await setup(createRuntimeFetchHandler, { threadAccess: policy })
 
     await handler.fetch(get(`/threads/${crypto.randomUUID()}`))
 
@@ -299,7 +300,7 @@ describe("ThreadAccessRequest.resuming", () => {
 
   it("reports the same value at every gate site one AG-UI resume passes through", async () => {
     const { policy, seen } = recordingAllowPolicy()
-    const { handler } = await setup({
+    const { handler } = await setup(createStandaloneNativeHandler, {
       checkpointer: new ParkedInterruptSaver(),
       threadAccess: policy,
     })

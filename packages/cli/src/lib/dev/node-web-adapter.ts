@@ -66,13 +66,17 @@ function drainableBody(req: IncomingMessage): ReadableStream<Uint8Array> {
  * signal keys off that. Without `res` (e.g. a bare injected request), the
  * request's `close` event is the only disconnect signal available.
  */
-export function toWebRequest(req: IncomingMessage, res?: ServerResponse): Request {
+export function toWebRequest(
+  req: IncomingMessage,
+  res?: ServerResponse,
+  upgradeSignal?: AbortSignal,
+): Request {
   const controller = new AbortController()
   if (res) {
     res.on("close", () => {
       if (!res.writableEnded) controller.abort()
     })
-  } else {
+  } else if (!upgradeSignal) {
     req.on("close", () => controller.abort())
   }
 
@@ -107,7 +111,7 @@ export function toWebRequest(req: IncomingMessage, res?: ServerResponse): Reques
   return new Request(url, {
     method,
     headers,
-    signal: controller.signal,
+    signal: upgradeSignal ?? controller.signal,
     ...(hasBody ? { body: drainableBody(req), duplex: "half" } : {}),
   } as RequestInit & { duplex?: "half" })
 }

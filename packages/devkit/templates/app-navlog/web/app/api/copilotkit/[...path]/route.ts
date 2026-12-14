@@ -14,14 +14,15 @@ export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
 
 const b4Url = process.env.B4_SERVER_URL ?? "http://127.0.0.1:3002"
-const agUiUrl = `${b4Url}/agui/${encodeURIComponent("/navlog#agent")}`
+const agentId = "/navlog#agent"
+const agUiUrl = `${b4Url}/agui/${encodeURIComponent(agentId)}`
 
 /**
  * Every upstream call (the run, `/info`'s capabilities read, and the runner's
  * replay of `GET /threads/:uuid`) carries THIS request's visitor id and, when
  * deployed, the internal token. The id travels by context rather than
  * constructor because the agent and runner are shared across requests.
- * `forwardIdentity` strips both headers from whatever the call carried first:
+ * `forwardIdentity` strips trusted headers from whatever the call carried first:
  * CopilotKit copies the browser's `authorization` and `x-*` headers onto the
  * agent for a run, so a browser-sent `x-b4-visitor` or `x-internal-token` is
  * dropped before the real one is set. Outside a guarded request there is no
@@ -29,11 +30,14 @@ const agUiUrl = `${b4Url}/agui/${encodeURIComponent("/navlog#agent")}`
  * refuses the call. See `lib/proxy-guard.ts` for the guards themselves.
  */
 const guardedFetch = forwardIdentity({
-  headers: ["x-b4-visitor", "x-internal-token"],
+  headers: ["x-b4-visitor", "x-internal-token", "b4-native-agent-id"],
   resolve: () => {
     const visitorId = visitorContext.getStore()?.visitorId
     if (visitorId === undefined) return undefined
-    return upstreamHeaders({ internalToken: guardConfigFromEnv().internalToken, visitorId })
+    return {
+      ...upstreamHeaders({ internalToken: guardConfigFromEnv().internalToken, visitorId }),
+      "b4-native-agent-id": encodeURIComponent(agentId),
+    }
   },
 })
 
@@ -55,7 +59,7 @@ const handler = createCopilotRuntimeHandler({
     // Restores a thread on `connect` by replaying the server's stored events.
     // CopilotKit's own runner class is passed in, so `@b4run/ag-ui` never has to
     // resolve `@copilotkit/runtime` itself.
-    runner: createB4AgentRunner(InMemoryAgentRunner, { url: b4Url, fetch: guardedFetch }),
+    runner: createB4AgentRunner(InMemoryAgentRunner, { url: b4Url, agentId, fetch: guardedFetch }),
   }),
   basePath: "/api/copilotkit",
 })

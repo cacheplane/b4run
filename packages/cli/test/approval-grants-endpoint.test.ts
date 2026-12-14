@@ -358,7 +358,11 @@ async function startFixture(
       };
     `,
   })
-  const server = await startRuntimeServer({ appRoot, ...(auth ? { auth } : {}) })
+  const server = await startRuntimeServer({
+    appRoot,
+    requestStores: () => ({}),
+    ...(auth ? { auth } : {}),
+  })
   servers.push(server)
   return { url: server.url }
 }

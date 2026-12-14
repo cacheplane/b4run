@@ -22,6 +22,7 @@ import { terminalStatus } from "../src/lib/dev/terminal-status.js"
 import { memoryThreadsStore } from "./helpers/fetch-entry-fixture.ts"
 import { headerAuth } from "./helpers/header-auth.ts"
 import { atomicWriteLines, waitForFile } from "./helpers/probe-file.js"
+import { createStandaloneNativeHandler } from "./helpers/standalone-native.ts"
 
 const cleanup: Array<() => Promise<void> | void> = []
 
@@ -160,12 +161,13 @@ async function withAimock(fixtures: ReturnType<ReturnType<typeof script>["build"
  * seam the resume-gate cases inject through; every other case leaves it unset,
  * which is the hook-less app. */
 async function createHandler(
+  boot: typeof createRuntimeFetchHandler,
   appRoot: string,
   checkpointer: BaseCheckpointSaver = new MemorySaver(),
   threadAccess?: ThreadAccessPolicy,
 ) {
   const { store: threadsStore } = memoryThreadsStore()
-  const handler = await createRuntimeFetchHandler({
+  const handler = await boot({
     threadsStore,
     auth: headerAuth("x-actor"),
     appRoot,
@@ -342,7 +344,7 @@ it("retains the pending native write if the saver throws immediately after persi
     script().user("deploy to staging").callsTool("deployProd", { env: "staging" }).build(),
   )
   const saver = new BreakAfterParkSaver()
-  const handler = await createHandler(await fixtureApp(), saver)
+  const handler = await createHandler(createStandaloneNativeHandler, await fixtureApp(), saver)
   const threadId = "native-failed-park"
   const text = await (await handler.fetch(aguiParkRequest(threadId, "deploy to staging"))).text()
   expect(text).toContain("RUN_ERROR")
@@ -391,7 +393,7 @@ function submit(thread_id: string, extra: Record<string, unknown> = {}) {
 }
 describe("Thread recovery for pending approvals", () => {
   it("reports missing Threads, empty pending lists and closed turns without a park", async () => {
-    const handler = await createHandler(await fixtureApp())
+    const handler = await createHandler(createRuntimeFetchHandler, await fixtureApp())
     const thread_id = crypto.randomUUID()
     expect((await handler.fetch(standard(`/threads/${thread_id}`))).status).toBe(404)
     const created = await handler.fetch(standard("/threads", { thread_id }))
@@ -430,7 +432,7 @@ describe("Thread recovery for pending approvals", () => {
         "b4.config.ts": 'export default { approvals: { grants: "optional" } }\n',
       })
       const id = crypto.randomUUID()
-      const first = await createHandler(app, undefined, ownerOnly)
+      const first = await createHandler(createRuntimeFetchHandler, app, undefined, ownerOnly)
       const opening = await first.fetch(standard("/runs/" + binding, submit(id)))
       expect(opening.status).toBe(200)
       const result = await opening.text()
@@ -457,7 +459,7 @@ describe("Thread recovery for pending approvals", () => {
         b4: { status: "waiting", grant: expect.any(String) },
       })
       await first.close()
-      const handler = await createHandler(app, undefined, ownerOnly)
+      const handler = await createHandler(createRuntimeFetchHandler, app, undefined, ownerOnly)
       const path = "/threads/" + id
       const expected = { runId: pause.runId, pausedGeneration: pause.data.b4.pausedGeneration }
       const resume = {
@@ -510,7 +512,7 @@ describe("Thread recovery for pending approvals", () => {
         .callsTool("deployProd", { env: "prod" })
         .build(),
     )
-    const handler = await createHandler(await fixtureApp())
+    const handler = await createHandler(createRuntimeFetchHandler, await fixtureApp())
     const thread_id = crypto.randomUUID()
     await drain(await handler.fetch(standard("/runs/wait", submit(thread_id))))
     const first = (await recover(handler, thread_id)).metadata.b4.pending[0]
@@ -537,7 +539,7 @@ describe("Thread recovery for pending approvals", () => {
   }, 60000)
   it("keeps ownership during cancellation, then distinguishes a stop from a permission pause", async () => {
     const root = await fixtureApp()
-    const handler = await createHandler(root)
+    const handler = await createHandler(createRuntimeFetchHandler, root)
     const startedFile = join(root, "started"),
       releaseFile = join(root, "release")
     cleanup.push(() => writeFile(releaseFile, "release"))
@@ -578,7 +580,7 @@ describe("turn end stamp on the head checkpoint", () => {
     // the agent's input checkpoint exists: a real failed turn with a real head.
     await withAimock(script().user("something else").replies("Sure.").build())
     const saver = new MemorySaver()
-    const handler = await createHandler(await fixtureApp(), saver)
+    const handler = await createHandler(createStandaloneNativeHandler, await fixtureApp(), saver)
     const threadId = "t-failed-turn"
 
     const text = await readSseText(
@@ -603,6 +605,7 @@ describe("turn end stamp on the head checkpoint", () => {
     )
     const saver = new MemorySaver()
     const handler = await createHandler(
+      createStandaloneNativeHandler,
       await fixtureApp({ "src/app/broken/index.ts": BROKEN_AGENT_ROUTE }),
       saver,
     )
@@ -644,7 +647,7 @@ describe("turn end stamp on the head checkpoint", () => {
       },
     ])
     const saver = new MemorySaver()
-    const handler = await createHandler(appRoot, saver)
+    const handler = await createHandler(createStandaloneNativeHandler, appRoot, saver)
     const threadId = "t-cancelled-turn"
     cleanup.push(() => writeFile(releaseFile, "release"))
 
@@ -685,7 +688,7 @@ describe("thread status after a resumed turn", () => {
         .callsTool("deployProd", { env: "prod" })
         .build(),
     )
-    const handler = await createHandler(await fixtureApp())
+    const handler = await createHandler(createStandaloneNativeHandler, await fixtureApp())
     const threadId = "t-resume-parks-again"
 
     await drain(await handler.fetch(parkRunRequest(threadId, "deploy to staging")))
@@ -712,7 +715,7 @@ describe("thread status after a resumed turn", () => {
         .build(),
     )
     const saver = new MemorySaver()
-    const handler = await createHandler(await fixtureApp(), saver)
+    const handler = await createHandler(createStandaloneNativeHandler, await fixtureApp(), saver)
     const threadId = "t-resume-completes"
 
     await drain(await handler.fetch(parkRunRequest(threadId, "deploy to staging")))
@@ -829,7 +832,11 @@ describe.skipIf(!PGSTORAGE_LANE_REQUESTED)(
       // pool ended rather than leaking one and hanging the run.
       savers.push(checkpointer)
       await checkpointer.ready()
-      const handler = await createHandler(await fixtureApp(), checkpointer)
+      const handler = await createHandler(
+        createStandaloneNativeHandler,
+        await fixtureApp(),
+        checkpointer,
+      )
       const threadId = "t-pg-parked"
 
       await drain(await handler.fetch(parkRunRequest(threadId, "deploy to staging")))
@@ -932,6 +939,7 @@ describe("AG-UI approval resume route binding", () => {
         .build(),
     )
     const handler = await createHandler(
+      createStandaloneNativeHandler,
       await fixtureApp({
         "src/middleware.ts": ADMIN_PARK_MIDDLEWARE,
         "src/app/other/index.ts": OTHER_AGENT_ROUTE,
@@ -984,6 +992,7 @@ describe("AG-UI approval resume route binding", () => {
         .build(),
     )
     const handler = await createHandler(
+      createStandaloneNativeHandler,
       await fixtureApp({
         "src/app/broken/index.ts": BROKEN_AGENT_ROUTE,
         "src/middleware.ts": ADMIN_PARK_MIDDLEWARE,

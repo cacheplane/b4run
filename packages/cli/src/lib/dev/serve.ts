@@ -1,4 +1,4 @@
-import { createServer, type IncomingMessage, type ServerResponse } from "node:http"
+import { createServer, type IncomingMessage, ServerResponse } from "node:http"
 import type { AddressInfo } from "node:net"
 
 import { isRuntimeOwnedPath } from "../runtime-routes.js"
@@ -125,7 +125,10 @@ export async function serve(options: ServeOptions): Promise<ServeHandle> {
     ...runtimeOptions
   } = options
 
-  const runtime = await createRuntimeRequestListener(runtimeOptions)
+  const runtime = await createRuntimeRequestListener({
+    ...runtimeOptions,
+    websocket: runtimeOptions.websocket ?? true,
+  })
 
   const dispatch = (request: IncomingMessage, response: ServerResponse): void => {
     if (fallback === undefined || isRuntimeOwnedPath(pathnameOf(request.url))) {
@@ -161,6 +164,32 @@ export async function serve(options: ServeOptions): Promise<ServeHandle> {
       })
       .catch((error: unknown) => {
         failRequest(response, error, "Request guard failed")
+      })
+  })
+
+  // Node bypasses the request listener for upgrades. Apply the same guard
+  // before handing a socket to the protocol adapter, including async guards.
+  server.on("upgrade", (request, socket, head) => {
+    if (!guard) return runtime.upgrade(request, socket, head)
+    const response = new ServerResponse(request)
+    response.shouldKeepAlive = false
+    response.assignSocket(request.socket)
+    response.once("finish", () => socket.end())
+    const stop = () => socket.destroy()
+    socket.once("error", stop)
+    runtime.shutdownController.signal.addEventListener("abort", stop, { once: true })
+    void Promise.resolve()
+      .then(() => guard(request, response))
+      .then((handled) => {
+        if (handled || response.writableEnded || response.destroyed) return
+        if (response.headersSent) return response.destroy()
+        response.detachSocket(request.socket)
+        socket.off("error", stop)
+        runtime.upgrade(request, socket, head)
+      })
+      .catch((error) => failRequest(response, error, "Request guard failed"))
+      .finally(() => {
+        runtime.shutdownController.signal.removeEventListener("abort", stop)
       })
   })
 

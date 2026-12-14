@@ -16,6 +16,10 @@ export function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value)
 }
 
+export function settledStatus(value: unknown): boolean {
+  return value === "success" || value === "error" || value === "interrupted" || value === "timeout"
+}
+
 export function parseStateFrame(value: unknown, threadId: string): AttachState | undefined {
   if (
     !isRecord(value) ||
@@ -42,7 +46,9 @@ export function parseStateFrame(value: unknown, threadId: string): AttachState |
       run === null ||
       (isRecord(run) &&
         typeof run.runId === "string" &&
-        (run.phase === "accepted" || run.phase === "running" || run.phase === "settled"))
+        (run.phase === "settled"
+          ? settledStatus(run.status)
+          : (run.phase === "accepted" || run.phase === "running") && run.status === "pending"))
     )
   )
     return

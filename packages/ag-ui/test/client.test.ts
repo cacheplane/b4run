@@ -182,3 +182,26 @@ describe("B4HttpAgent responseSchema", () => {
     expect(clone.body().forwardedProps).toEqual({})
   })
 })
+
+it("recognizes an accepted native submission on a cloned agent without posting again", async () => {
+  const threadId = "8845b2ef-c491-4b45-97ca-7a9086241f61"
+  const runId = "2155e41a-571e-430f-8e67-ea65e21b5094"
+  const receipt = { submissionKind: "agui", submissionId: "r1", runId, replayed: true }
+  const { calls, fetch } = recordingFetch(() =>
+    Response.json(
+      {
+        code: "submission_already_accepted",
+        metadata: { b4: { v: 1, threadId, runId, receipt } },
+      },
+      { status: 409 },
+    ),
+  )
+  const agent = new B4HttpAgent({ url: URL, fetch }).clone()
+  await expect(agent.runAgent({ runId: "r1" })).rejects.toMatchObject({
+    code: "submission_already_accepted",
+    threadId,
+    runId,
+    receipt,
+  })
+  expect(calls).toHaveLength(1)
+})

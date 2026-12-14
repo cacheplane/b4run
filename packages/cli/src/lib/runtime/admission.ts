@@ -25,11 +25,15 @@ import {
   parseRunSearchMetadata,
   protocolRecord,
 } from "../dev/protocol/metadata.js"
+import { assertRequestGeneration, requestGeneration } from "../dev/protocol/request-generation.js"
 import { parseProtocolRequest } from "../dev/protocol/validate.js"
 import type { RuntimeRegistryEntry } from "../dev/runtime-registry-core.js"
 import { createThreadAccessContext } from "../dev/thread-access.js"
 import { makeProtocolThreadGate } from "../dev/thread-gate.js"
+import { settleExecution } from "./executor.js"
 import { appendLifecycle } from "./lifecycle.js"
+import { acceptClientTools } from "./native-client-tools.js"
+import { type NativeSubmission, nativeReceiptId } from "./native-submission.js"
 import {
   type AdmissionResult,
   authorizeCurrentOperation,
@@ -111,7 +115,11 @@ export interface AdmissionService {
   admit(request: Request, body: unknown): Promise<AdmissionResult>
   /** Server-selected creation entrypoints; current HTTP/native assembly is B1. */
   admitRestCreation(request: Request, body: unknown): Promise<AdmissionResult>
-  admitNativeCreation(request: Request, body: unknown): Promise<AdmissionResult>
+  admitNativeCreation(
+    request: Request,
+    body: unknown,
+    native?: NativeSubmission,
+  ): Promise<AdmissionResult>
   searchRuns(request: Request, query: unknown): Promise<readonly Run[]>
   /** Stop accepting new work; exact already-committed receipts remain readable. */
   close(): void
@@ -192,6 +200,7 @@ export function createAdmissionService(options: AdmissionServiceOptions): Admiss
     body: unknown,
     bindingKind: NonNullable<RuntimeOperationContext["binding"]>["kind"],
     fork?: ForkSelection,
+    native?: NativeSubmission,
   ): Promise<AdmissionResult> {
     const raw = protocolRecord(body)
     // Protected config/wire shape is always checked, independently of mutable
@@ -204,7 +213,9 @@ export function createAdmissionService(options: AdmissionServiceOptions): Admiss
       allowedKeys:
         configurable && typeof configurable === "object" ? Object.keys(configurable) : [],
     }
-    const normalized = parseProtocolRequest("run", body, { config: safePolicy })
+    const normalized = parseProtocolRequest("run", body, {
+      config: safePolicy,
+    })
     // Detached wire facts cannot be changed by new-operation schema/adapter
     // callbacks, including while another request commits its receipt.
     const identityRequest: B4RunStream = JSON.parse(
@@ -218,14 +229,17 @@ export function createAdmissionService(options: AdmissionServiceOptions): Admiss
                 checkpointId: fork.checkpointId,
               },
             }
-          : normalized,
+          : native
+            ? { ...normalized, nativeBodyHash: native.bodyHash }
+            : normalized,
       ),
     )
     const rawShape = Object.fromEntries(Object.keys(raw).map((key) => [key, true]))
     const metadata = normalized.metadata ?? {}
     const envelope =
       metadata.b4 === undefined ? { v: 1 as const } : parseRequestMetadata(metadata.b4)
-    const token = envelope.submissionId ?? crypto.randomUUID()
+    const token = native?.input.runId ?? envelope.submissionId ?? crypto.randomUUID()
+    const submissionKind = native ? ("agui" as const) : ("b4" as const)
     const ownerKey = scopeKey(request)
     const principal = requestPrincipal(request)
     const requestedThread = normalized.thread_id
@@ -233,7 +247,10 @@ export function createAdmissionService(options: AdmissionServiceOptions): Admiss
     const threadId = requestedThread ?? deterministicThread(operationId)
     const method = fork ? "state.fork" : "run.create"
     const operationThreadId = fork?.sourceThreadId ?? threadId
-    const receiptId = hash([ownerKey, method, operationThreadId, token])
+    const receiptKey = (generation: string) =>
+      native
+        ? nativeReceiptId(ownerKey, threadId, native.agentId, token, generation)
+        : hash([ownerKey, method, operationThreadId, token])
     const gate = makeProtocolThreadGate(options.policy, request, {
       deploymentId: options.deploymentId,
     })
@@ -241,12 +258,18 @@ export function createAdmissionService(options: AdmissionServiceOptions): Admiss
       const candidates = await backend.searchOperations({
         scopeKey: ownerKey,
         submissionId: token,
-        submissionKind: "b4",
+        submissionKind,
         operationThreadId,
         method,
       })
-      const existing = candidates.find((candidate) => candidate.receiptId === receiptId)
+      const existing = candidates.find(
+        (candidate) =>
+          candidate.receiptId === receiptKey(candidate.scope.generation) &&
+          (!native || candidate.thread),
+      )
       if (!existing) return undefined
+      assertRequestGeneration(request, existing.scope)
+      const receiptId = existing.receiptId
       const authorizeCandidate = async (minimal: typeof existing) => {
         const subjectRow = minimal.thread ?? minimal.retainedSubject
         if (subjectRow)
@@ -256,7 +279,8 @@ export function createAdmissionService(options: AdmissionServiceOptions): Admiss
           await options.authorizeAgent(request, agent)
         const decision = await gate({
           action: "update",
-          operation: "run.create",
+          operation: native ? "run.agui" : "run.create",
+          ...(native ? { resuming: native.input.messages.at(-1)?.role === "tool" } : {}),
           threadId,
           ...subject(minimal.thread ?? minimal.retainedSubject, minimal.provenance),
         })
@@ -277,7 +301,8 @@ export function createAdmissionService(options: AdmissionServiceOptions): Admiss
             (
               await gate({
                 action: "update",
-                operation: "run.create",
+                operation: native ? "run.agui" : "run.create",
+                ...(native ? { resuming: native.input.messages.at(-1)?.role === "tool" } : {}),
                 threadId,
                 ...subject(minimal.retainedSubject, minimal.provenance),
               })
@@ -293,7 +318,8 @@ export function createAdmissionService(options: AdmissionServiceOptions): Admiss
           !(
             await gate({
               action: "update",
-              operation: "run.create",
+              operation: native ? "run.agui" : "run.create",
+              ...(native ? { resuming: native.input.messages.at(-1)?.role === "tool" } : {}),
               threadId,
               ...subject(facts.subject),
             })
@@ -312,7 +338,8 @@ export function createAdmissionService(options: AdmissionServiceOptions): Admiss
             (
               await gate({
                 action: "update",
-                operation: "run.create",
+                operation: native ? "run.agui" : "run.create",
+                ...(native ? { resuming: native.input.messages.at(-1)?.role === "tool" } : {}),
                 threadId,
                 ...subject(facts.subject),
               })
@@ -343,7 +370,7 @@ export function createAdmissionService(options: AdmissionServiceOptions): Admiss
           await backend.searchOperations({
             scopeKey: ownerKey,
             submissionId: token,
-            submissionKind: "b4",
+            submissionKind,
             operationThreadId,
             method,
           })
@@ -360,7 +387,8 @@ export function createAdmissionService(options: AdmissionServiceOptions): Admiss
         const row = await tx.thread.get()
         const auth = await gate({
           action: "update",
-          operation: "run.create",
+          operation: native ? "run.agui" : "run.create",
+          ...(native ? { resuming: native.input.messages.at(-1)?.role === "tool" } : {}),
           threadId,
           ...subject(row, existing.provenance),
         })
@@ -404,7 +432,8 @@ export function createAdmissionService(options: AdmissionServiceOptions): Admiss
       if (!current) await options.ensureAvailable?.(threadId, request)
       const decision = await gate({
         action: current ? "update" : "create",
-        operation: "run.create",
+        operation: native ? "run.agui" : "run.create",
+        ...(native ? { resuming: native.input.messages.at(-1)?.role === "tool" } : {}),
         threadId,
         ...subject(current),
       })
@@ -437,7 +466,8 @@ export function createAdmissionService(options: AdmissionServiceOptions): Admiss
           !(
             await gate({
               action: "update",
-              operation: "run.create",
+              operation: native ? "run.agui" : "run.create",
+              ...(native ? { resuming: native.input.messages.at(-1)?.role === "tool" } : {}),
               threadId,
               ...subject(source.subject),
             })
@@ -500,7 +530,10 @@ export function createAdmissionService(options: AdmissionServiceOptions): Admiss
         agent_id: route.assistantId,
         thread_id: threadId,
         input: durableInput,
-        config: { ...(resolvedAgent.defaults ?? {}), ...(normalized.config ?? {}) },
+        config: {
+          ...(resolvedAgent.defaults ?? {}),
+          ...(normalized.config ?? {}),
+        },
       }
       if (
         resolved.on_completion === "delete" &&
@@ -508,15 +541,20 @@ export function createAdmissionService(options: AdmissionServiceOptions): Admiss
       )
         throw new ProtocolError("not_supported")
       const accept = async (tx: RuntimeTransaction): Promise<AdmissionResult> => {
+        assertRequestGeneration(request, tx.scope)
         const row = await tx.thread.get()
         if (!row) await options.ensureAvailable?.(threadId, request)
+        if (native?.alias && row && row.protectedMetadata.nativeAlias !== native.alias)
+          throw new ProtocolError("not_found")
         const recheck = await gate({
           action: row ? "update" : "create",
-          operation: "run.create",
+          operation: native ? "run.agui" : "run.create",
+          ...(native ? { resuming: native.input.messages.at(-1)?.role === "tool" } : {}),
           threadId,
           ...subject(row),
         })
         if (!recheck.ok) throw new ProtocolError("not_found")
+        const receiptId = receiptKey(tx.scope.generation)
         const existingReceipt = await tx.receipts.get(receiptId)
         if (existingReceipt) {
           const originalAgent = existingReceipt.operation?.resolved.agent_id
@@ -585,6 +623,12 @@ export function createAdmissionService(options: AdmissionServiceOptions): Admiss
         const timestamp = now(),
           runId = crypto.randomUUID()
         if (row) await authorizeInheritedAgents(row, (id) => options.authorizeAgent(request, id))
+        const { submission: acceptedNative, acknowledgement } = await acceptClientTools(
+          row,
+          native,
+          ownerKey,
+          "create",
+        )
         const publicHead =
           row?.headCheckpointId && row.protectedMetadata.stateHead === row.headCheckpointId
         if (publicHead && row?.headCheckpointId) {
@@ -606,7 +650,7 @@ export function createAdmissionService(options: AdmissionServiceOptions): Admiss
           phase: "accepted" as const,
           continuation: "none" as const,
           submissionId: token,
-          submissionKind: "b4" as const,
+          submissionKind,
           acceptedAt: timestamp,
           effectsUncertain: false,
         }
@@ -644,58 +688,79 @@ export function createAdmissionService(options: AdmissionServiceOptions): Admiss
           agentId: route.assistantId,
           namespace: [],
         }
-        const messages = resolvedAgent.boundary.adapter.messages
-          ? parsePublicMessages(
-              Array.isArray((input as Record<string, unknown> | null)?.messages)
-                ? (input as Record<string, unknown>).messages
-                : (normalized.messages ?? []),
-            )
-          : []
-        const thread: RuntimeThreadRecord = {
-          thread: {
-            ...(row?.thread ?? {
-              thread_id: threadId,
-              created_at: timestamp,
-              metadata: decision.stamp ? { [THREAD_ACCESS_METADATA_KEY]: decision.stamp } : {},
-            }),
-            updated_at: timestamp,
-            status: "busy",
-            messages: mergePublicMessages(
-              parsePublicMessages(row?.thread.messages ?? []),
-              messages,
-            ),
-          },
-          generation: tx.scope.generation,
-          revision: (row?.revision ?? 0) + 1,
-          headCheckpointId: row?.headCheckpointId ?? null,
-          currentRunId: runId,
-          pausedGeneration: null,
-          protectedMetadata: row?.protectedMetadata ?? { provenance: trustedProvenance },
-          cleanupIntent: {
-            intentId: crypto.randomUUID(),
-            onCompletion: resolved.on_completion ?? "keep",
-          },
-        }
+        const messages =
+          !acknowledgement && resolvedAgent.boundary.adapter.messages
+            ? parsePublicMessages(
+                Array.isArray((input as Record<string, unknown> | null)?.messages)
+                  ? (input as Record<string, unknown>).messages
+                  : (normalized.messages ?? []),
+              )
+            : []
+        // An answer-only Run is already complete in this transaction. The
+        // parked checkpoint and its owner stay selected for the final answer.
+        const thread: RuntimeThreadRecord =
+          acknowledgement && row
+            ? {
+                ...row,
+                thread: { ...row.thread, updated_at: timestamp },
+                revision: row.revision + 1,
+                protectedMetadata: acknowledgement.calls
+                  ? { ...row.protectedMetadata, nativeClientCalls: acknowledgement.calls }
+                  : row.protectedMetadata,
+              }
+            : {
+                thread: {
+                  ...(row?.thread ?? {
+                    thread_id: threadId,
+                    created_at: timestamp,
+                    metadata: decision.stamp
+                      ? { [THREAD_ACCESS_METADATA_KEY]: decision.stamp }
+                      : {},
+                  }),
+                  updated_at: timestamp,
+                  status: "busy",
+                  messages: mergePublicMessages(
+                    parsePublicMessages(row?.thread.messages ?? []),
+                    messages,
+                  ),
+                },
+                generation: tx.scope.generation,
+                revision: (row?.revision ?? 0) + 1,
+                headCheckpointId: row?.headCheckpointId ?? null,
+                currentRunId: runId,
+                pausedGeneration: null,
+                protectedMetadata: row?.protectedMetadata ?? {
+                  provenance: trustedProvenance,
+                  ...(native?.alias ? { nativeAlias: native.alias } : {}),
+                },
+                cleanupIntent: {
+                  intentId: crypto.randomUUID(),
+                  onCompletion: resolved.on_completion ?? "keep",
+                },
+              }
         await tx.thread.put(thread)
         // Recheck the actual stamped subject before committing a create.
         const createdGate = await gate({
           action: "update",
-          operation: "run.create",
+          operation: native ? "run.agui" : "run.create",
+          ...(native ? { resuming: native.input.messages.at(-1)?.role === "tool" } : {}),
           threadId,
           ...subject(thread),
         })
         if (!createdGate.ok) throw new ProtocolError("not_found")
-        if (row?.currentRunId)
-          await retireSupersededControls(tx, row.currentRunId, tx.scope.generation)
-        await tx.inbox.put({
-          entryId: crypto.randomUUID(),
-          kind: "dispatch",
-          runId,
-          namespace: [],
-          status: "accepted",
-          payload: resolved,
-          createdAt: timestamp,
-        })
+        if (!acknowledgement) {
+          if (row?.currentRunId)
+            await retireSupersededControls(tx, row.currentRunId, tx.scope.generation)
+          await tx.inbox.put({
+            entryId: crypto.randomUUID(),
+            kind: "dispatch",
+            runId,
+            namespace: [],
+            status: "accepted",
+            payload: resolved,
+            createdAt: timestamp,
+          })
+        }
         const acceptedEvent = await tx.journal.append({
           ownerRunId: runId,
           namespace: [],
@@ -707,7 +772,12 @@ export function createAdmissionService(options: AdmissionServiceOptions): Admiss
               timestamp: Date.parse(timestamp),
               data: {
                 name: "b4.run",
-                payload: { ...correlation, runId, agentId: route.assistantId, status: "pending" },
+                payload: {
+                  ...correlation,
+                  runId,
+                  agentId: route.assistantId,
+                  status: "pending",
+                },
               },
             },
           },
@@ -744,9 +814,32 @@ export function createAdmissionService(options: AdmissionServiceOptions): Admiss
           })
         }
         await appendLifecycle(tx, run, [], "started", timestamp)
+        if (acknowledgement) {
+          if (acknowledgement.pendingIds.length)
+            await tx.journal.append({
+              ownerRunId: runId,
+              namespace: [],
+              event: {
+                type: "event",
+                method: "custom",
+                params: {
+                  namespace: [],
+                  timestamp: Date.parse(timestamp),
+                  data: {
+                    name: "b4.agui",
+                    payload: { type: "pending_client_tools", data: acknowledgement.pendingIds },
+                  },
+                },
+              },
+            })
+          await settleExecution(tx, runId, { status: "success", reason: "completed" }, timestamp)
+          const settled = await tx.runs.get(runId)
+          if (!settled) throw new ProtocolError("storage_unavailable")
+          await tx.runs.put({ ...settled, unwoundAt: timestamp })
+        }
         const receipt: ReceiptV1 = {
           submissionId: token,
-          submissionKind: "b4",
+          submissionKind,
           runId,
           turnId: runId,
           acceptedAt: timestamp,
@@ -760,17 +853,28 @@ export function createAdmissionService(options: AdmissionServiceOptions): Admiss
           state: "accepted",
           operation: {
             protectedSource: protectedSource
-              ? { aliasId: protectedSource.aliasId, digest: protectedSource.digest }
+              ? {
+                  aliasId: protectedSource.aliasId,
+                  digest: protectedSource.digest,
+                }
               : null,
-            binding: { kind: bindingKind, onDisconnect: resolved.on_disconnect ?? "cancel" },
+            binding: {
+              kind: bindingKind,
+              onDisconnect: resolved.on_disconnect ?? "cancel",
+            },
             scopeKey: ownerKey,
             method,
             operationThreadId,
             targetRunId: runId,
             normalization,
             resolved: fork
-              ? { ...resolved, forkContinuation: !Object.hasOwn(normalized, "input") }
-              : resolved,
+              ? {
+                  ...resolved,
+                  forkContinuation: !Object.hasOwn(normalized, "input"),
+                }
+              : acceptedNative && !acknowledgement
+                ? { ...resolved, native: acceptedNative }
+                : resolved,
             provenance: fork
               ? { ...trustedProvenance, sourceThreadId: fork.sourceThreadId }
               : trustedProvenance,
@@ -779,10 +883,19 @@ export function createAdmissionService(options: AdmissionServiceOptions): Admiss
         await options.failpoint?.("beforeCommit")
         if (!runtimeAdmissionOpen(options.storage)) throw new ProtocolError("storage_unavailable")
         return rememberAdmissionBinding(
-          { runId, threadId, responseMeta: { b4: { v: 1, receipt } } },
+          {
+            runId,
+            threadId,
+            responseMeta: { b4: { v: 1, receipt } },
+            ...(native ? { nativeStartSeq: acceptedEvent.seq } : {}),
+            ...(acknowledgement ? { settledOnAdmission: true as const } : {}),
+          },
           options.storage,
           tx.scope.generation,
-          { kind: bindingKind, onDisconnect: resolved.on_disconnect ?? "cancel" },
+          {
+            kind: bindingKind,
+            onDisconnect: resolved.on_disconnect ?? "cancel",
+          },
         )
       }
       if (fork) {
@@ -800,8 +913,9 @@ export function createAdmissionService(options: AdmissionServiceOptions): Admiss
           accept,
         )
       } else {
-        const store = await backend.openThread(threadId, true)
-        if (!store) throw new ProtocolError("storage_unavailable")
+        const bound = requestGeneration(request, threadId)
+        const store = await backend.openThread(threadId, bound === undefined, bound)
+        if (!store) throw new ProtocolError(bound ? "stale_generation" : "storage_unavailable")
         result = await store.transaction(accept)
       }
     } catch (error) {
@@ -862,7 +976,8 @@ export function createAdmissionService(options: AdmissionServiceOptions): Admiss
       )
     },
     admitRestCreation: (request, body) => admit(request, body, "rest_creation"),
-    admitNativeCreation: (request, body) => admit(request, body, "native_creation"),
+    admitNativeCreation: (request, body, native) =>
+      admit(request, body, "native_creation", undefined, native),
     async searchRuns(request, value) {
       const query = parseProtocolRequest("run.search", value)
       const { lookup, filters } = parseRunSearchMetadata(query.metadata ?? {})
@@ -884,6 +999,9 @@ export function createAdmissionService(options: AdmissionServiceOptions): Admiss
         // and pagination. Neither private candidate handles nor grants escape.
         const authorized = []
         for (const candidate of candidates) {
+          // Native aliases expire with explicit Thread deletion.
+          if (lookup.submissionKind === "agui" && !candidate.thread && !candidate.retainedSubject)
+            continue
           if (candidate.retainedSubject) {
             try {
               await authorizeInheritedAgents(candidate.retainedSubject, (id) =>

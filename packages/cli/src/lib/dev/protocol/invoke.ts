@@ -1,7 +1,12 @@
-import { agentBackendAdapter } from "@b4run/langchain/internal/runtime"
-import { APPROVAL_GRANT_MINTER_KEY } from "@b4run/sdk"
+import { type B4AgentStreamChunk, fromRunAgentInput } from "@b4run/ag-ui"
+import { CLIENT_TOOL_PREFIX } from "@b4run/core"
+import { formatDroppedPartsWarning, pickDroppedPartsReport } from "@b4run/langchain"
+import { agentBackendAdapter, prepareNativeAgentInput } from "@b4run/langchain/internal/runtime"
+import { APPROVAL_GRANT_MINTER_KEY, CLIENT_TOOL_RECORDER_KEY } from "@b4run/sdk"
 import type { AspMessagesData, RunWaitResponse } from "@b4run/sdk/agent-protocol"
+import { Command } from "@langchain/langgraph"
 import {
+  bindRuntimeClientContinuation,
   createRuntimeCheckpointSaver,
   runtimeNativePermissionBinding,
   runtimeNativeProtectedProposal,
@@ -16,11 +21,16 @@ import {
 } from "../../runtime/execute-route-core.js"
 import type { ExecutionHostOptions } from "../../runtime/executor.js"
 import { createActiveInputBoundary } from "../../runtime/inputs.js"
+import { nativeClientTools } from "../../runtime/native-client-tools.js"
+import type { NativeSubmission } from "../../runtime/native-submission.js"
 import {
   type PermissionProposal,
   type PermissionService,
   parkPermissions,
 } from "../../runtime/permissions.js"
+import type { StreamChunk } from "../../runtime/stream-types.js"
+import { notifyDevRunFinished } from "../../signals/dev-run-notifier.js"
+import { applyMiddlewareAfter, MiddlewareAfterError } from "../middleware-after.js"
 import { ProtocolError } from "./errors.js"
 import { normalizeProtocolOutput } from "./input.js"
 import { mergePublicMessages, parsePublicMessages, toPublicMessage } from "./messages.js"
@@ -41,6 +51,22 @@ export async function resolvedProtocolGraph(options: ProtocolBoot, agentId: stri
   if (prepared.module.kind !== "agent") throw new ProtocolError("not_supported")
   return protocolCompiledAgent(prepared.module.entry)
 }
+
+const nativeChunkTypes = new Set([
+  "token",
+  "message_end",
+  "message_annotations",
+  "reasoning",
+  "tool_call",
+  "tool_call_args",
+  "tool_result",
+  "usage",
+  "content_parts_dropped",
+  "step",
+  "plan_update",
+  "start",
+  "end",
+])
 
 type Invocation = Parameters<ExecutionHostOptions["invoke"]>[0]
 type NativeGraph = {
@@ -66,6 +92,40 @@ function publicToolOutput(output: unknown, id: string) {
   return "getType" in output ? toPublicMessage(output).content : output
 }
 
+// Apply the native final-message hook once upstream of both projections.
+async function* guardedChunks(
+  source: AsyncIterable<unknown>,
+  native: NativeSubmission | undefined,
+  options: ProtocolBoot,
+  row: Invocation["run"],
+  routeId: string,
+) {
+  if (!native || !options.middlewareAfter) {
+    yield* source
+    return
+  }
+  async function* raw(): AsyncGenerator<StreamChunk> {
+    for await (const value of source) {
+      const chunk = value as {
+        type: string
+        data: unknown
+        messageId?: string
+      }
+      yield chunk.type === "token" ? { ...chunk, type: "chunk" } : chunk
+    }
+  }
+  for await (const chunk of applyMiddlewareAfter(raw(), options.middlewareAfter, {
+    assistantId: native.agentId,
+    routeId,
+    threadId: native.input.threadId,
+    runId: native.input.runId,
+    principal: row.principal,
+    context: row.middlewareContext,
+    messages: fromRunAgentInput(native.input).messages,
+  }))
+    yield chunk.type === "chunk" ? { ...chunk, type: "token" } : chunk
+}
+
 export async function invokeProtocolRoute(
   options: ProtocolBoot,
   context: Invocation,
@@ -78,6 +138,88 @@ export async function invokeProtocolRoute(
   if (!route) throw new ProtocolError("not_found")
   const threadId = await store.transaction(async (tx) => tx.scope.threadId),
     runId = run.run_id
+  const accepted =
+    row.metadata.submissionKind === "agui"
+      ? await store.transaction(async (tx) => {
+          const receipt = (await tx.receipts.list()).find(
+            (r) => r.receipt.runId === runId && r.operation?.binding?.kind === "native_creation",
+          )
+          const value = receipt?.operation?.resolved.native as NativeSubmission | undefined
+          if (
+            !value ||
+            value.agentId !== route.assistantId ||
+            value.input.runId !== row.metadata.submissionId
+          )
+            throw new ProtocolError("storage_unavailable")
+          return { value, scopeKey: receipt!.operation!.scopeKey }
+        })
+      : undefined
+  const native = accepted?.value
+  const client =
+    native && accepted ? nativeClientTools(native, threadId, runId, accepted.scopeKey) : undefined
+  const clientNames = new Set(native?.clientTools.map((t) => t.name))
+  // Never publish raw checkpoints, permission grants or private graph Commands.
+  const publishNative = async (chunk: B4AgentStreamChunk) => {
+    if (!native) return
+    const kind = chunk.type.replace(/^subagent\./, "")
+    if (
+      !nativeChunkTypes.has(kind) &&
+      chunk.type !== "pending_client_tools" &&
+      chunk.type !== "middleware_rejected"
+    )
+      return
+    const data = chunk.data as { output?: unknown; id?: string; name?: string } | undefined
+    if (chunk.type === "content_parts_dropped" || chunk.type === "subagent.content_parts_dropped") {
+      const report = pickDroppedPartsReport(chunk.data)
+      if (report) console.warn(formatDroppedPartsWarning({ ...report, routeId: route.assistantId }))
+    }
+    const named =
+      typeof data?.name === "string" &&
+      data.name.startsWith(CLIENT_TOOL_PREFIX) &&
+      clientNames.has(data.name.slice(CLIENT_TOOL_PREFIX.length))
+    const safe =
+      data && ["tool_call", "tool_call_args", "tool_result"].includes(kind)
+        ? {
+            type: chunk.type,
+            data: {
+              ...data,
+              ...(named ? { name: data.name!.slice(CLIENT_TOOL_PREFIX.length) } : {}),
+              ...(kind === "tool_result"
+                ? { output: publicToolOutput(data.output, data.id ?? "") }
+                : {}),
+            },
+          }
+        : {
+            type: chunk.type,
+            data: chunk.data,
+            ...("messageId" in chunk ? { messageId: chunk.messageId } : {}),
+          }
+    await store.transaction(async (tx) => {
+      const owner = await tx.runs.get(runId)
+      if (
+        !owner ||
+        owner.execution?.fence !== tx.scope.fence ||
+        owner.execution.ownerId !== (await tx.executionOwner())
+      )
+        throw new ProtocolError("stale_generation")
+      await tx.journal.append({
+        ownerRunId: runId,
+        namespace: [],
+        event: {
+          type: "event",
+          method: "custom",
+          params: {
+            namespace: [],
+            timestamp: Date.now(),
+            data: {
+              name: "b4.agui",
+              payload: JSON.parse(JSON.stringify(safe)),
+            },
+          },
+        },
+      })
+    })
+  }
   const invocationConfig = {
     ...(run.config?.tags ? { tags: run.config.tags } : {}),
     ...(run.config?.recursion_limit !== undefined
@@ -139,6 +281,8 @@ export async function invokeProtocolRoute(
   })
   const prepared = {
     ...options.boot,
+    ...(native?.responseFormat ? { responseFormat: native.responseFormat } : {}),
+    ...(native?.clientTools.length ? { clientTools: native.clientTools } : {}),
     appRoot: options.appRoot,
     ...route,
     sandboxThreadId: "protocol-" + row.metadata.generation,
@@ -157,19 +301,50 @@ export async function invokeProtocolRoute(
   }
   let output: unknown
   if (route.mode !== "agent" || compiled) {
-    for await (const chunk of streamResolvedRoute({
+    const raw = streamResolvedRoute({
       ...prepared,
       invocationConfig,
       input: run.input,
-    }))
-      if (chunk.type === "done" && "output" in chunk) output = chunk.output
-      else if (chunk.type === "error") throw new Error("Protocol route failed")
+    })
+    const source =
+      native && options.middlewareAfter
+        ? applyMiddlewareAfter(raw, options.middlewareAfter, {
+            assistantId: route.assistantId,
+            routeId: route.routeId,
+            threadId: native.input.threadId,
+            runId: native.input.runId,
+            principal: row.principal,
+            context: row.middlewareContext,
+            messages: fromRunAgentInput(native.input).messages,
+          })
+        : raw
+    try {
+      for await (const chunk of source) {
+        if (chunk.type === "done" && "output" in chunk) output = chunk.output
+        else if (chunk.type === "error") throw new Error("Protocol route failed")
+        else if ("data" in chunk)
+          await publishNative({
+            ...chunk,
+            type: chunk.type === "chunk" ? "token" : chunk.type,
+          })
+      }
+    } catch (error) {
+      if (error instanceof MiddlewareAfterError)
+        await publishNative({
+          type: "middleware_rejected",
+          data: error.message,
+        })
+      throw error
+    }
+    if (native) notifyDevRunFinished({ routeKind: route.mode })
     return normalizeProtocolOutput(output)
   }
   const entry = await materializeResolvedRouteGraph(prepared)
   const continuation = row.metadata.previousRunId
     ? await permissions.prepareNativeContinuation(store, checkpointer, runId)
     : undefined
+  const answer = native?.clientContinuation
+  if (answer) await bindRuntimeClientContinuation(checkpointer, store, runId, answer)
   const minter = permissions.createNativeParkMinter(store, checkpointer, runId)
   const config = {
     ...invocationConfig,
@@ -179,12 +354,19 @@ export async function invokeProtocolRoute(
       checkpoint_ns: "",
       ...continuation?.configurable,
       ...minter.configurable,
+      ...(client ? { [CLIENT_TOOL_RECORDER_KEY]: client.recorder } : {}),
       ...(minter.minter ? { [APPROVAL_GRANT_MINTER_KEY]: minter.minter } : {}),
     },
     signal,
     durability: "sync",
   }
-  await bindProtocolAgentExecution({ store, runId, checkpointer, entry, config })
+  await bindProtocolAgentExecution({
+    store,
+    runId,
+    checkpointer,
+    entry,
+    config,
+  })
   const fork = await store.transaction(async (tx) =>
     (await tx.receipts.list()).some(
       (r) =>
@@ -212,81 +394,126 @@ export async function invokeProtocolRoute(
   const finishMessage = async () => {
     if (text)
       await publish(
-        { event: "content-block-finish", index: 0, content: { type: "text", text } },
+        {
+          event: "content-block-finish",
+          index: 0,
+          content: { type: "text", text },
+        },
         { event: "message-finish" },
       )
     text = ""
     messageId = undefined
   }
-  for await (const value of agentBackendAdapter.stream(
-    entry,
-    continuation?.input ?? (fork ? { messages: [] } : run.input),
-    { signal, stopSignal },
-  )) {
-    const chunk = value as { type: string; data: unknown; messageId?: string }
-    if (chunk.type === "token" && typeof chunk.data === "string" && chunk.data) {
-      if (text && chunk.messageId !== messageId) await finishMessage()
-      messageId = chunk.messageId
-      if (!text)
-        await publish(
-          { event: "message-start", id: chunk.messageId ?? crypto.randomUUID(), role: "ai" },
-          { event: "content-block-start", index: 0, content: { type: "text", text: "" } },
-        )
-      text += chunk.data
-      await publish({
-        event: "content-block-delta",
-        index: 0,
-        delta: { type: "text-delta", text: chunk.data },
+  const preparedInput =
+    native && !continuation && !answer
+      ? prepareNativeAgentInput(entry, run.input)
+      : { input: run.input, warning: undefined }
+  if ("warning" in preparedInput && preparedInput.warning)
+    await publishNative(preparedInput.warning)
+  const input = answer
+    ? new Command({
+        resume: {
+          ...(continuation?.input.resume as Record<string, unknown>),
+          ...answer.resume,
+        },
+        ...(native?.input.messages.at(-1)?.role === "user"
+          ? { update: run.input as Record<string, unknown> }
+          : {}),
       })
-    } else if (chunk.type === "message_end") await finishMessage()
-    else if (chunk.type === "done") output = chunk.data
-    else if (chunk.type === "interrupt") interrupted = true
-    else if (chunk.type === "usage") {
-      await store.transaction(async (tx) => {
-        await tx.journal.append({
-          namespace: [],
-          ownerRunId: runId,
-          event: {
-            type: "event",
-            method: "custom",
-            params: {
-              namespace: [],
-              timestamp: Date.now(),
-              data: { name: "usage", payload: chunk.data },
+    : (continuation?.input ?? (fork ? { messages: [] } : preparedInput.input))
+  const source = agentBackendAdapter.stream(entry, input, {
+    signal,
+    stopSignal,
+  })
+  try {
+    for await (const value of guardedChunks(source, native, options, row, route.routeId)) {
+      const chunk = value as {
+        type: string
+        data: unknown
+        messageId?: string
+      }
+      await publishNative(chunk)
+      if (chunk.type === "token" && typeof chunk.data === "string" && chunk.data) {
+        if (text && chunk.messageId !== messageId) await finishMessage()
+        messageId = chunk.messageId
+        if (!text)
+          await publish(
+            {
+              event: "message-start",
+              id: chunk.messageId ?? crypto.randomUUID(),
+              role: "ai",
             },
-          },
+            {
+              event: "content-block-start",
+              index: 0,
+              content: { type: "text", text: "" },
+            },
+          )
+        text += chunk.data
+        await publish({
+          event: "content-block-delta",
+          index: 0,
+          delta: { type: "text-delta", text: chunk.data },
         })
-      })
-    } else if (chunk.type === "tool_call" || chunk.type === "tool_result") {
-      await finishMessage()
-      const tool = chunk.data as { id?: string; name: string; input?: unknown; output?: unknown }
-      const toolCallId = tool.id ?? tool.name
-      const data =
-        chunk.type === "tool_call"
-          ? {
-              event: "tool-started" as const,
-              toolCallId,
-              toolName: tool.name,
-              input: tool.input ?? null,
-            }
-          : {
-              event: "tool-finished" as const,
-              toolCallId,
-              toolName: tool.name,
-              output: publicToolOutput(tool.output, toolCallId),
-            }
-      await store.transaction(async (tx) => {
-        await tx.journal.append({
-          namespace: [],
-          ownerRunId: runId,
-          event: {
-            type: "event",
-            method: "tools",
-            params: { namespace: [], timestamp: Date.now(), data },
-          },
+      } else if (chunk.type === "message_end") await finishMessage()
+      else if (chunk.type === "done") output = chunk.data
+      else if (chunk.type === "interrupt") interrupted = true
+      else if (chunk.type === "usage") {
+        await store.transaction(async (tx) => {
+          await tx.journal.append({
+            namespace: [],
+            ownerRunId: runId,
+            event: {
+              type: "event",
+              method: "custom",
+              params: {
+                namespace: [],
+                timestamp: Date.now(),
+                data: { name: "usage", payload: chunk.data },
+              },
+            },
+          })
         })
-      })
+      } else if (chunk.type === "tool_call" || chunk.type === "tool_result") {
+        await finishMessage()
+        const tool = chunk.data as {
+          id?: string
+          name: string
+          input?: unknown
+          output?: unknown
+        }
+        const toolCallId = tool.id ?? tool.name
+        const data =
+          chunk.type === "tool_call"
+            ? {
+                event: "tool-started" as const,
+                toolCallId,
+                toolName: tool.name,
+                input: tool.input ?? null,
+              }
+            : {
+                event: "tool-finished" as const,
+                toolCallId,
+                toolName: tool.name,
+                output: publicToolOutput(tool.output, toolCallId),
+              }
+        await store.transaction(async (tx) => {
+          await tx.journal.append({
+            namespace: [],
+            ownerRunId: runId,
+            event: {
+              type: "event",
+              method: "tools",
+              params: { namespace: [], timestamp: Date.now(), data },
+            },
+          })
+        })
+      }
     }
+  } catch (error) {
+    if (error instanceof MiddlewareAfterError)
+      await publishNative({ type: "middleware_rejected", data: error.message })
+    throw error
   }
   await finishMessage()
   if (interrupted) {
@@ -301,6 +528,7 @@ export async function invokeProtocolRoute(
     const expiresAt = ttlMs === undefined ? undefined : new Date(Date.now() + ttlMs).toISOString()
     for (const task of state.tasks)
       for (const interrupt of task.interrupts) {
+        if (client?.park(task.id, interrupt.id, interrupt.value)) continue
         const { interruptId, grant: _grant, ...request } = interrupt.value
         if (typeof interruptId !== "string") throw new ProtocolError("not_supported")
         const nativeBinding = await runtimeNativePermissionBinding(
@@ -321,11 +549,23 @@ export async function invokeProtocolRoute(
           nativeBinding,
         })
       }
-    await store.transaction((tx) =>
-      parkPermissions(tx, runId, proposals, options.approvalGrants?.mode ?? "off", checkpointer),
-    )
+    const ids = await store.transaction(async (tx) => {
+      const pending = await client?.commit(tx, state.config.configurable.checkpoint_id)
+      if (proposals.length)
+        await parkPermissions(
+          tx,
+          runId,
+          proposals,
+          options.approvalGrants?.mode ?? "off",
+          checkpointer,
+        )
+      return pending
+    })
+    if (ids?.length) await publishNative({ type: "pending_client_tools", data: ids })
     return {}
   }
+  if (client && answer) await store.transaction((tx) => client.commit(tx))
+  if (native) notifyDevRunFinished({ routeKind: route.mode })
   const result = normalizeProtocolOutput(output, { messages: true })
   if (result.messages)
     await store.transaction(async (tx) => {

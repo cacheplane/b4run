@@ -8,6 +8,8 @@
     "replicaCount",
     "containerPort",
     "healthPath",
+    "readinessPath",
+    "terminationGracePeriodSeconds",
     "probes",
     "service",
     "ingress",
@@ -50,6 +52,8 @@
     "replicaCount": { "type": "integer", "minimum": 0 },
     "containerPort": { "type": "integer", "minimum": 1, "maximum": 65535 },
     "healthPath": { "type": "string", "minLength": 1 },
+    "readinessPath": { "type": "string" },
+    "terminationGracePeriodSeconds": { "type": "integer", "minimum": 1 },
     "probes": {
       "type": "object",
       "additionalProperties": false,

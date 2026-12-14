@@ -16,13 +16,19 @@ The URL segment is the URL-encoded `<routeId>#<kind>` assistant id. For example,
 
 B4.run speaks AG-UI protocol **1.0**; `RUN_STARTED` declares `protocolVersion: "1.0"`. A request declaring another `1.x`, or no parseable version, is served; a different major is refused (see [Envelope validation](#envelope-validation)). `@b4run/ag-ui` takes `@ag-ui/client` `>=1.0.1 <2.0.0` as an optional peer; the runtime validators moved to `@ag-ui/core/schemas`.
 
-`GET` on the same URL reports what the route honors. See [Capabilities](#capabilities).
+Read `GET /agents/:agent_id` to discover the native declaration. See [Capabilities](#capabilities).
 
 ## Transport
 
 `accept` selects the AG-UI HTTP binding, by AG-UI's own rule: `text/event-stream` unless the header admits `application/vnd.ag-ui.event+proto` with a positive quality — named, or through a wildcard range such as `*/*` — in which case the response is `content-type: application/vnd.ag-ui.event+proto` and each event is a 4-byte unsigned big-endian length followed by exactly that many bytes of one protobuf-encoded event, with no separator between frames. The rule asks only whether protobuf is admitted, never how it ranks against SSE: `text/event-stream, */*;q=0.1` selects protobuf too. A client that cannot read protobuf must name `text/event-stream`; `@ag-ui/client` and CopilotKit do. A bare `curl` sends `*/*` and receives protobuf: pass `-H 'accept: text/event-stream'` to read the stream by eye.
 
-Both bindings carry the same AG-UI events. For Agent Protocol Threads, `b4 threads tail` reads the separate SSE subscription at `POST /threads/:thread_id/stream`. WebSocket is not served.
+Both bindings carry the same AG-UI events. For Agent Protocol Threads, `b4 threads tail` reads the separate SSE subscription at `POST /threads/:thread_id/stream`. A Node host can also advertise [WebSocket subscriptions](/docs/dev-server/agent-protocol#follow-a-thread-over-websocket) for the underlying Thread.
+
+## Identity and retries
+
+On a coordinated host, a native UUID addresses the same authorized Thread over either protocol. Other native names are scoped to the deployment, caller and Agent. Frames echo the original IDs. Use a fresh `runId` for each turn and each approval continuation.
+
+If the original POST was accepted, an identical retry returns HTTP `409` with `code: "submission_already_accepted"`. `B4HttpAgent` raises `B4SubmissionAcceptedError` with `threadId`, `runId` and `receipt`. Read `GET /runs/:run_id` with the returned canonical Run ID to check its outcome. Changing the body under the same ID produces a conflict. Neither response starts a new execution.
 
 ## Envelope validation
 
@@ -323,7 +329,10 @@ becomes prompt content. Treat them as untrusted input to the model.
 
 ### Storage
 
-The record of outstanding calls lives in a client tool store. On node, B4.run
+On a coordinated host, outstanding calls are bound to the Thread generation
+and checkpoint in the runtime installation. Only an authorized native
+continuation can answer them. Standalone hosts use a client tool store.
+With standalone Node storage, B4.run
 opens a SQLite store at `.b4/client-tool-calls.sqlite` when any route is
 listed in `clientTools`. Edge and serverless deployments have no default:
 set `server.agui.clientToolStore` — `createPostgresClientToolCallStore` from
@@ -516,7 +525,7 @@ export const POST = serve
 
 The runner reads `GET /threads/:thread_id` on the server and replays `values.agui.events`. It supplies the original AG-UI ID in the `B4-Native-Thread-Id` header using `encodeURIComponent` (up to 4096 encoded bytes). The path uses the same ID for a canonical lowercase UUID. For other IDs the runner calls `nativeThreadUUID` from `@b4run/ag-ui/view` to derive a stable UUID. The header selects a native snapshot and grants no access. The server checks the Thread policy and each contributing route's middleware.
 
-When a run is live in the same process, the runner drops the unfinished turn from replay and follows the live events. A resumed run continues from the parked run it answers. A missing or denied Thread returns `404` and cannot join a live stream.
+Set `agentId` on `createB4AgentRunner` to select the route for a native name. The runner sends the encoded route in `B4-Native-Agent-Id`. On a coordinated host it follows lifecycle events for the authorized canonical Thread and generation, then reloads the settled turn. Standalone hosts use the local live buffer. A resumed run continues from the parked run it answers. A missing or denied Thread returns `404` and cannot join a live stream.
 
 On the B4.run side, the app's [`src/auth.ts`](/docs/access-control#authentication) turns those headers back into the principal. It compares the secret in constant time and trusts the user id only beside it, so a request that didn't come through your route is anonymous:
 
@@ -544,6 +553,7 @@ The runner takes identity headers from your server-side `fetch` and never forwar
 React and `@copilotkit/react-core` `>=1.76.0` are optional peer dependencies, so a server-only consumer of the root or `/sse` entry installs nothing extra; only the `/react/copilotkit` entry imports CopilotKit. The server-side `/copilotkit-runtime` entry, which only a CopilotKit runtime route imports, never imports `@copilotkit/runtime`: the route passes CopilotKit's `InMemoryAgentRunner` class to `createB4AgentRunner`, so the runner extends the copy the route resolves. Its `rxjs` is a regular dependency of the package. 1.76.0 is the first `@copilotkit/react-core` whose bundled AG-UI client speaks 1.0, the protocol B4.run serves; earlier releases resolve a pre-1.0 `@ag-ui/*` (0.0.59 on 1.70–1.75), and npm 7+ rejects the unmet peer with `ERESOLVE` where pnpm only warns. The `/react` subpath also exports the kit's building blocks (`Step`, `StepGroup`, `PlanStep`, `ReasoningStep`, `SubagentStep`, `Disclosure`, `StepIcon`) for a client that presents the activities its own way. The reducers live in `@b4run/ag-ui/view`, which has no React dependency: `reduceTurns` folds a whole thread into turns, steps and approvals, for any framework.
 
 For the full application wiring (a thread rail, suggestions, generic tool cards, and permissions), see the [flight-planner web UI recipe](/docs/recipes/flight-planner-web-ui) and its [`examples/navlog/web`](https://github.com/cacheplane/b4run/tree/main/examples/navlog/web) implementation.
+
 
 ### An Angular client
 

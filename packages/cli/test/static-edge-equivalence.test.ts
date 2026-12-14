@@ -764,13 +764,12 @@ describe("node-static vs edge-static equivalence", () => {
     expect(probe.built).toHaveLength(REQUESTS_PER_CONVERSATION)
     expect(probe.disposed).toEqual(probe.built)
 
-    // Standard runs use the boot-owned journal and saver. Only the native
-    // request may use the request-scoped checkpointer, before its disposal.
+    // Standard and native runs share the boot-owned journal and saver.
     const checkpointerCalls = (bag: string | undefined) =>
       probe.calls.filter((entry) => entry.startsWith(`${bag} → checkpointer.`)).length
     expect(checkpointerCalls(probe.built[1])).toBe(0)
     expect(checkpointerCalls(probe.built[2])).toBe(0)
-    expect(checkpointerCalls(probe.built[4])).toBeGreaterThan(0)
+    expect(checkpointerCalls(probe.built[4])).toBe(0)
     // And not one call crossed a request boundary. Every bag is disposed when
     // its request settles, so a call recorded here is by construction a later
     // request reaching back into an earlier one's stores.

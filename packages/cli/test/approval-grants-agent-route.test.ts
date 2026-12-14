@@ -51,7 +51,14 @@ async function fixtureApp(
   mode: "required" | "optional",
 ): Promise<{ appRoot: string; ledger: string }> {
   const appRoot = await mkdtemp(join(tmpdir(), "b4-grant-agent-"))
-  cleanup.push(() => rm(appRoot, { force: true, maxRetries: 5, recursive: true, retryDelay: 100 }))
+  cleanup.push(() =>
+    rm(appRoot, {
+      force: true,
+      maxRetries: 5,
+      recursive: true,
+      retryDelay: 100,
+    }),
+  )
   const files: Record<string, string> = {
     "b4.config.ts": `export default { approvals: { grants: ${JSON.stringify(mode)} } }\n`,
     "package.json": '{ "name": "grant-agent-fixture", "type": "module" }\n',
@@ -121,7 +128,9 @@ async function park(handler: Handler, threadId: string): Promise<void> {
     }),
   )
   expect(response.status).toBe(200)
-  expect(await response.json()).toMatchObject({ run: { status: "interrupted" } })
+  expect(await response.json()).toMatchObject({
+    run: { status: "interrupted" },
+  })
 }
 
 async function pending(handler: Handler, threadId: string) {
@@ -187,6 +196,7 @@ async function aguiResume(
   handler: Handler,
   threadId: string,
   entry?: Record<string, unknown>,
+  runId = crypto.randomUUID(),
 ): Promise<Response> {
   return handler.fetch(
     new Request(`http://localhost/agui/${encodeURIComponent("/park#agent")}`, {
@@ -195,12 +205,15 @@ async function aguiResume(
         forwardedProps: {},
         messages: [{ id: "u1", role: "user", content: "deploy to staging" }],
         ...(entry ? { resume: [entry] } : {}),
-        runId: crypto.randomUUID(),
+        runId,
         state: {},
         threadId,
         tools: [],
       }),
-      headers: { accept: "text/event-stream", "content-type": "application/json" },
+      headers: {
+        accept: "text/event-stream",
+        "content-type": "application/json",
+      },
       method: "POST",
     }),
   )
@@ -266,9 +279,95 @@ describe("approval grants through an agent route", () => {
     const response = await resume(handler, threadId, {
       interruptId: parked?.interruptId,
     })
-    expect(response).toMatchObject({ type: "error", meta: { b4: { code: "grant_invalid" } } })
+    expect(response).toMatchObject({
+      type: "error",
+      meta: { b4: { code: "grant_invalid" } },
+    })
     expect(await deploys(ledger)).toEqual([])
   }, 60_000)
+
+  it("replays standard tool activity, then resumes once under the original native identifiers", async () => {
+    await withAimock()
+    const { appRoot, ledger } = await fixtureApp("required")
+    const handler = await createHandler(appRoot)
+    const threadId = crypto.randomUUID()
+    await park(handler, threadId)
+    const [parked] = await pending(handler, threadId)
+    if (!parked) throw new Error("Expected a permission prompt")
+    const snapshot = async () => {
+      const result = await handler.fetch(
+        new Request(`http://localhost/threads/${threadId}`, {
+          headers: { "B4-Native-Thread-Id": threadId },
+        }),
+      )
+      expect(result.status).toBe(200)
+      return JSON.parse(await result.text()).values.agui.events
+    }
+    expect(await snapshot()).toContainEqual(
+      expect.objectContaining({
+        type: "TOOL_CALL_START",
+        toolCallName: "deployProd",
+      }),
+    )
+    const runId = crypto.randomUUID()
+    const entry = {
+      interruptId: parked.interruptId,
+      status: "resolved",
+      payload: "once",
+      metadata: { grant: parked.grant },
+    }
+    const invalid = await aguiResume(
+      handler,
+      threadId,
+      { ...entry, metadata: { grant: "incorrect" } },
+      runId,
+    )
+    expect(invalid.status).toBe(403)
+    const accepted = await aguiResume(handler, threadId, entry, runId)
+    expect(accepted.status).toBe(200)
+    expect((await accepted.text()).match(/RUN_FINISHED/g)).toHaveLength(1)
+    const replay = await aguiResume(handler, threadId, entry, runId)
+    expect(replay.status).toBe(409)
+    expect(await replay.json()).toMatchObject({
+      code: "submission_already_accepted",
+      metadata: { b4: { receipt: { submissionId: runId, replayed: true } } },
+    })
+    const events = await snapshot()
+    expect(events).toContainEqual(
+      expect.objectContaining({
+        type: "RUN_STARTED",
+        threadId,
+        runId,
+        input: expect.objectContaining({
+          resume: [
+            {
+              status: "resolved",
+              interruptId: parked.interruptId,
+              payload: "once",
+            },
+          ],
+        }),
+      }),
+    )
+    expect(JSON.stringify(events)).not.toContain(parked.grant)
+    expect(await deploys(ledger)).toEqual(["staging"])
+  }, 60000)
+
+  it("a native cancellation denies the prompt without invoking the tool", async () => {
+    await withAimock()
+    const { appRoot, ledger } = await fixtureApp("required")
+    const handler = await createHandler(appRoot)
+    const threadId = crypto.randomUUID()
+    const parked = await nativePark(handler, threadId)
+    const result = await aguiResume(handler, threadId, {
+      interruptId: parked.interruptId,
+      status: "cancelled",
+      metadata: { grant: parked.grant },
+    })
+    expect(result.status).toBe(200)
+    expect(await result.text()).toContain("RUN_FINISHED")
+    expect(await deploys(ledger)).toEqual([])
+  }, 60000)
 
   it("consumes a grant sent in the AG-UI entry's metadata", async () => {
     await withAimock()

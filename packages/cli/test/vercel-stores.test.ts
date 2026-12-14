@@ -70,6 +70,18 @@ async function emitRuntime(appRoot: string, targetName: "hono" | "vercel"): Prom
   return outputDir
 }
 
+test.each(["vercel", "hono"] as const)(
+  "emits an explicit reduced profile for %s",
+  async (target) => {
+    const appRoot = await createFixtureApp([target])
+    const runtimeDir = await emitRuntime(appRoot, target)
+    const entry = await readFile(join(runtimeDir, "app.mjs"), "utf8")
+    expect(entry).toContain('protocolProfile: "host-reduced"')
+    expect(entry).not.toContain("nodeLifetime: true")
+    expect(entry).not.toContain("websocket: true")
+  },
+)
+
 /** Both drivers' pools, so a test sees which one a request landed on. */
 const DRIVER_REPORT = {
   report: "{ neon: poolConnections(), pg: pgPoolConnections(), requestErrors }",

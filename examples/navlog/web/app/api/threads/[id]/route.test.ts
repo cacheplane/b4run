@@ -28,6 +28,7 @@ describe("thread access route", () => {
     const [url, init] = fetchMock.mock.calls[0] ?? []
     expect(new URL(String(url)).pathname).toBe(`/threads/${id}`)
     expect(new Headers(init?.headers).get("b4-native-thread-id")).toBe(id)
+    expect(new Headers(init?.headers).get("b4-native-agent-id")).toBe("%2Fnavlog%23agent")
     expect(new Headers(init?.headers).get("x-b4-visitor")).toMatch(/^v-/)
   })
 

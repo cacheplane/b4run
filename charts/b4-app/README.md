@@ -135,7 +135,9 @@ sandbox: {
 | `imagePullSecrets` | `[]` | |
 | `replicaCount` | `1` | Ignored (omitted) when `autoscaling.enabled=true`. Keep the conservative default until the "Scaling requirements" below are satisfied. |
 | `containerPort` | `8000` | The port your image's HTTP server listens on inside the container — matches `b4 build`'s node-target Dockerfile (`EXPOSE 8000`) by default; verify against your built image if it differs. |
-| `healthPath` | `/healthz` | Common HTTP path used for liveness/readiness/startup probes; B4.run's default response is a process liveness check, not dependency readiness. |
+| `healthPath` | `/healthz` | Process liveness and startup path. |
+| `readinessPath` | `""` | Uses `/readyz` with the default `healthPath`. For older images a customized `healthPath` still applies to all probes until you set this override. |
+| `terminationGracePeriodSeconds` | `75` | Time for HTTP and executor drains plus resource cleanup after SIGTERM. |
 | `probes.*` | see `values.yaml` | Per-probe timing (initialDelaySeconds/periodSeconds/timeoutSeconds/failureThreshold). |
 | `service.type` | `ClusterIP` | |
 | `service.port` | `80` | Maps to the named `http` container port. |
@@ -161,18 +163,14 @@ Postgres can share B4.run checkpoints, thread metadata, and permission decisions
 between replicas. Long-term memory is configured separately, and local
 workspace or sandbox-volume durability remains a separate concern.
 
-Shared stores are necessary but insufficient for horizontal scaling. The
-active one-run-per-thread gate and `POST /threads/:id/cancel` registry remain
-in-memory and process-local. Multiple replicas need guaranteed thread-aware
-routing to one owning process, or distributed per-thread serialization plus
-cancel routing. An HPA changes replica count and a PodDisruptionBudget limits
-disruption; neither supplies that B4.run coordination.
+Horizontal scaling requires coordinated execution ownership across replicas.
+Use a shared Postgres runtime installation and shared application stores.
+Workspace and sandbox volumes still require a compatible deployment topology.
 
-`/healthz` is a process probe, not dependency readiness. It does not query the
-configured Postgres database, model provider, or sandbox provider. The runtime
-also serves `/readyz`, which probes the durable stores and answers `503` naming
-the failing one; `healthPath` applies to all three probes, so pointing it at
-`/readyz` makes liveness fail with the database too.
+The startup and liveness probes call `/healthz`. Readiness calls `/readyz` to
+check required stores and the configured runtime coordinator. A dependency
+outage removes the Pod from service while leaving the process running.
+Neither probe calls a model provider.
 
 The chart keeps a conservative `replicaCount: 1` default and does not enforce
 the coordination requirements. Autoscaling values can render more replicas,

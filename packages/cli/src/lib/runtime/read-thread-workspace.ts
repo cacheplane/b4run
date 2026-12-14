@@ -40,7 +40,7 @@ export interface ThreadWorkspaceRead {
 /**
  * A read that did not produce a verified inventory. `status` is the HTTP status
  * (0 for a local refusal of the answer); `code` is the worker's
- * (`workspace_root_missing`, `run_in_flight`, `workspace_changed`, ...) or the
+ * (`workspace_root_missing`, `thread_busy`, `workspace_changed`, ...) or the
  * client's own (`source_mismatch`, `thread_mismatch`, `root_mismatch`, `malformed_response`, `response_too_large`).
  */
 export class ThreadWorkspaceReadError extends Error {
@@ -227,17 +227,13 @@ export async function readThreadWorkspace(
       const parsed = JSON.parse(text) as {
         code?: unknown
         message?: unknown
-        error?: { message?: unknown; details?: unknown }
+        metadata?: unknown
       }
       if (typeof parsed.code === "string" && typeof parsed.message === "string") {
         code = parsed.code
         message = parsed.message
       }
-      if (typeof parsed.error?.message === "string") message = parsed.error.message
-      if (isPlain(parsed.error?.details)) {
-        details = parsed.error.details
-        code = typeof details.code === "string" ? details.code : undefined
-      }
+      if (isPlain(parsed.metadata)) details = parsed.metadata
     } catch {
       // Not JSON: keep the text.
     }

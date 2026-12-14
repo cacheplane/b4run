@@ -140,6 +140,7 @@ class Sse {
     this.frame("metadata", {
       run: {
         run_id: thread.runId,
+        thread_id: thread.id,
         status: "pending",
         metadata: { b4: { continuation: "closed" } },
       },
@@ -160,6 +161,7 @@ class Sse {
       data = {
         run: {
           run_id: this.thread.runId,
+          thread_id: this.thread.id,
           status,
           metadata: { b4: { continuation: this.thread.pending ? "waiting" : "closed" } },
         },

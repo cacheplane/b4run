@@ -64,11 +64,12 @@ export const StagedSourceResponseSchema = z
   .object({ digest: z.string().regex(/^[0-9a-f]{64}$/), status: z.enum(["created", "held"]) })
   .strict()
 
+const runStatus = z.enum(["pending", "success", "interrupted", "error", "timeout"])
 export const CurrentThreadSchema = ThreadSchema.extend({
   metadata: z.object({
     b4: z.object({
       run: z
-        .object({ runId: z.string().uuid(), status: z.string(), agentId: z.string() })
+        .object({ runId: z.string().uuid(), status: runStatus, agentId: z.string() })
         .nullable(),
       pending: z.array(
         z.object({
@@ -90,18 +91,17 @@ export const CurrentThreadSchema = ThreadSchema.extend({
 export const RunFrameSchema = z.object({
   run: z.object({
     run_id: z.string().uuid(),
-    status: z.string(),
-    metadata: z.object({ b4: z.object({ continuation: z.string() }) }),
+    thread_id: z.string().min(1),
+    status: runStatus,
+    metadata: z.object({ b4: z.object({ continuation: z.enum(["none", "closed", "waiting"]) }) }),
   }),
   values: z.unknown().optional(),
 })
 export const CustomFrameSchema = z.object({ name: z.string(), payload: z.unknown() })
 
 export const ErrorBodySchema = z.looseObject({
-  error: z.looseObject({
-    message: z.string(),
-    details: z.record(z.string(), z.unknown()).optional(),
-  }),
+  code: z.string().min(1),
+  message: z.string(),
 })
 
 /** Read `output.error` / `output.cancelled` from a `done` frame without trusting its shape. */
