@@ -1,5 +1,6 @@
 "use client"
 import { useCallback, useEffect, useRef, useState } from "react"
+import { AGENT_PATH } from "./memory-candidates"
 
 /**
  * Whether the B4.run server is reachable, as far as the shell knows.
@@ -15,9 +16,6 @@ export type ServerStatus = "checking" | "up" | "down"
 /** How often the connect screen re-probes B4.run while it is showing. */
 const SERVER_PROBE_INTERVAL_MS = 5000
 
-/** The allowlisted read this app probes B4.run's own liveness through (see `probeB4Server`). */
-const SERVER_PROBE_PATH = "/api/b4/memory/candidates"
-
 /**
  * True if the B4.run server itself answered — not just this Next process.
  *
@@ -32,15 +30,15 @@ const SERVER_PROBE_PATH = "/api/b4/memory/candidates"
  * renders.
  *
  * So this probes through the same-origin proxy (`api/b4/[...path]/route.ts`)
- * instead: `GET /api/b4/memory/candidates` is on the proxy's allowlist
+ * instead: `GET /api/b4/agents/%2Fnavlog%23agent` is on the proxy's allowlist
  * (`lib/proxy-allowlist.ts`) and is a cheap read. The proxy's one dedicated
- * "I could not reach B4.run" signal is a 502 with an ECONNREFUSED-shaped body
+ * "I could not reach B4.run" signal is a 502
  * (`route.ts`'s catch branch); any other status — even a B4.run-side error —
  * means the process answered, which is all this needs to know.
  */
 export async function probeB4Server(): Promise<boolean> {
   try {
-    const response = await fetch(SERVER_PROBE_PATH)
+    const response = await fetch(AGENT_PATH)
     return response.status !== 502
   } catch {
     // The proxy route itself not responding at all is the same "show the

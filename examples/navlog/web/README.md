@@ -21,7 +21,7 @@ scroll (the connect screen scrolls itself on a short viewport).
 
 - **Connect screen** (`app/components/ConnectScreen.tsx`) — replaces the whole shell when
   the B4.run server is not answering, with the two commands that start it. It re-probes
-  every 5 seconds through `GET /api/b4/memory/candidates` (an allowlisted read, so it
+  every 5 seconds through `GET /api/b4/agents/%2Fnavlog%23agent` (an allowlisted read, so it
   measures B4.run's own liveness rather than this Next process's), and clears itself the
   moment the server comes up — no reload. "Try again" probes immediately.
 - **Sidenav** (left, `app/components/SideNav.tsx`) — the wordmark, **New plan**, the recent
@@ -222,16 +222,30 @@ parked interrupt and the card comes back with it.
 
 ## The proxy
 
-The B4.run dev server sets no CORS headers, so the browser reaches the memory routes
-through the same-origin catch-all at `app/api/b4/[...path]/route.ts`. That proxy is
-**not** open. `app/lib/proxy-allowlist.ts` is a pure function listing every route the
-browser may reach — three of them:
+The browser uses the same-origin proxy at `app/api/b4/[...path]/route.ts` for
+Navlog discovery and memory review. The allowlist in `app/lib/proxy-allowlist.ts`
+permits only these requests.
 
 | Method | Path |
 | --- | --- |
-| GET | `/memory/candidates` |
-| POST | `/memory/candidates/:id/approve` |
-| POST | `/memory/candidates/:id/reject` |
+| GET | `/agents/%2Fnavlog%23agent` |
+| POST | `/store/items/search` |
+| GET | `/store/items` |
+| POST | `/store/items/approve` |
+| DELETE | `/store/items` |
+
+The proxy checks the request body, address and headers. Search is limited to
+candidates under `["b4", "memory"]`. With `B4_INTERNAL_TOKEN` configured,
+individual reads and decisions require the demo owner cookie. Delete also requires
+the current candidate's `ETag` as `If-Match`. A changed candidate needs a fresh
+decision.
+
+Before approval the page saves the address, inspected revision, one UUID
+`Idempotency-Key` and the advertised receipt window in `sessionStorage` for
+this browser tab and reviewer session. Reloading within the window recovers a
+lost acknowledgement using that same request and checks the current canonical
+memory. After expiry, the page checks the original address again and leaves
+any remaining proposal for a fresh decision.
 
 Anything else — a path that is not listed, or a listed path with the wrong method — is
 rejected with **403** and never forwarded. Thread history is not on the list: the
@@ -246,9 +260,9 @@ is whether it may open it, from `app/api/threads/[id]/route.ts`, which reads
 Memory mode (`app/components/MemoryPanel.tsx`) is **candidates only**. The sidebar's
 Memory toggle opens it: on desktop it replaces the map column, on a phone it replaces the
 current panel, and it lists every candidate waiting. It shows what the agent proposed with `remember()` and
-offers two decisions per candidate: **Approve** (`/approve`, which reports back when the
-new record supersedes an older belief) and **Delete** (`/reject`, a hard delete on the
-server with no undo — hence the label, not "Dismiss"). The sidebar's Memory badge counts
+offers two decisions per candidate. **Approve** reports when a new record replaces
+an earlier memory or matches one already stored. **Delete** permanently removes
+the reviewed candidate. The sidebar's Memory badge counts
 what is waiting. With no candidates the mode shows an empty state, plus the one line
 reporting the outcome of the decision you just made, or a load failure. It
 cannot browse, search, or edit stored memories — that is still `b4 memory list` and the
@@ -440,7 +454,7 @@ is forwarded):
    conversations.
 3. **Rate limit.** Counted twice, per visitor id and per client IP, so clearing the
    cookie does not reset it. A run (a CopilotKit POST) draws on a tight bucket, ten a
-   minute; a read (any GET, including CopilotKit's `/info`) on a loose one, 120 a
+   minute. GET requests and all review operations share a budget of 120 a
    minute. The IP is `X-Real-IP`, else the first `X-Forwarded-For` hop, which Vercel's
    edge sets; behind a proxy that passes client-supplied forwarding headers through,
    the IP key is forgeable and only the visitor key holds. Without Upstash, or

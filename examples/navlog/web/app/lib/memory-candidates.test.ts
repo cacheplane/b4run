@@ -1,16 +1,10 @@
 import { describe, expect, test } from "vitest"
 import {
   describeApprove,
-  readApproveOutcome,
   readCandidates,
   readOwnerOnlyMessage,
+  receiptSchema,
 } from "./memory-candidates"
-
-/**
- * The readers for the three memory endpoints. Every body arrives as JSON over
- * the proxy, so the cases that matter are the malformed ones: each reader has
- * to turn a shape it does not recognize into "nothing to show", never a throw.
- */
 
 describe("describing an approve", () => {
   test("counts what was replaced, singular and plural", () => {
@@ -33,30 +27,55 @@ describe("describing an approve", () => {
   })
 })
 
-describe("reading the candidate list", () => {
-  test("keeps entries with a string id and content, with their optional fields", () => {
-    const candidate = { id: "a", content: "Works in UTC.", namespace: "profile", tags: ["tz"] }
-    expect(readCandidates({ candidates: [candidate] })).toEqual([candidate])
-  })
+const value = {
+  id: "a",
+  namespace: "workspace=server|route=/navlog",
+  content: "UTC",
+  status: "candidate",
+  tags: ["tz"],
+  createdAt: "a",
+  updatedAt: "b",
+}
+const item = {
+  namespace: ["b4", "memory", value.namespace],
+  key: "a",
+  value,
+  created_at: "a",
+  updated_at: "b",
+}
 
-  test("drops entries that could not be rendered or decided on", () => {
-    const body = {
-      candidates: [
-        { id: "a", content: "kept", namespace: "default" },
-        { id: 7, content: "numeric id" },
-        { id: "b" },
-        null,
-        "a string",
-      ],
-    }
-    expect(readCandidates(body).map((entry) => entry.id)).toEqual(["a"])
-  })
-
-  test("a body without a candidates array reads as empty", () => {
-    expect(readCandidates(null)).toEqual([])
-    expect(readCandidates({})).toEqual([])
-    expect(readCandidates({ candidates: "nope" })).toEqual([])
-  })
+test("checks candidate addresses, timestamps, status and metadata before displaying any page", () => {
+  expect(readCandidates({ items: [item] })).toEqual([value])
+  for (const body of [
+    null,
+    {},
+    { items: [null] },
+    { items: [{ ...item, key: "b" }] },
+    { items: [{ ...item, namespace: ["other", "memory", value.namespace] }] },
+    { items: [{ ...item, created_at: "b" }] },
+    { items: [{ ...item, value: { ...value, status: "active" } }] },
+    { items: [{ ...item, value: { ...value, tags: [2] } }] },
+  ]) {
+    expect(() => readCandidates(body)).toThrow()
+  }
+})
+test("requires a full canonical receipt, including removed addresses and replay status", () => {
+  const receipt = {
+    item: { ...item, value: { ...value, status: "active" } },
+    action: "activated",
+    superseded: [],
+    removed: [],
+    replayed: false,
+  }
+  expect(receiptSchema.parse(receipt)).toEqual(receipt)
+  for (const patch of [
+    { item },
+    { replayed: null },
+    { removed: [{}] },
+    { superseded: [{}] },
+    { action: "unknown" },
+  ])
+    expect(receiptSchema.safeParse({ ...receipt, ...patch }).success).toBe(false)
 })
 
 describe("reading the owner-only refusal", () => {
@@ -70,30 +89,5 @@ describe("reading the owner-only refusal", () => {
     expect(readOwnerOnlyMessage({ error: "forbidden", message: "No." })).toBeNull()
     expect(readOwnerOnlyMessage({ error: "owner_only" })).toBeNull()
     expect(readOwnerOnlyMessage(null)).toBeNull()
-  })
-})
-
-describe("reading an approve outcome", () => {
-  test("counts the superseded list", () => {
-    expect(readApproveOutcome({ action: "superseded", superseded: [{}, {}] })).toBe(
-      "Replaced 2 earlier memories.",
-    )
-  })
-
-  test("a dedupe and a plain activation read as describeApprove says", () => {
-    expect(readApproveOutcome({ action: "deduped", superseded: [] })).toBe(
-      "Already remembered — nothing changed.",
-    )
-    expect(readApproveOutcome({ action: "activated", superseded: [] })).toBeNull()
-  })
-
-  test("a missing or non-array superseded counts as none", () => {
-    expect(readApproveOutcome({ action: "superseded" })).toBeNull()
-    expect(readApproveOutcome({ action: "superseded", superseded: 2 })).toBeNull()
-  })
-
-  test("an unknown action or a malformed body says nothing", () => {
-    expect(readApproveOutcome({ action: "archived" })).toBeNull()
-    expect(readApproveOutcome(null)).toBeNull()
   })
 })

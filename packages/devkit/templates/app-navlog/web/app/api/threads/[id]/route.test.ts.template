@@ -44,12 +44,12 @@ describe("thread access route", () => {
   test("uses a UUID path and carries the original id only in the native selector", async () => {
     const fetchMock = vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response(null))
 
-    await call("../memory/candidates")
+    await call("../store/items")
 
     const [url, init] = fetchMock.mock.calls[0] ?? []
-    const alias = await nativeThreadUUID("../memory/candidates")
+    const alias = await nativeThreadUUID("../store/items")
     expect(new URL(String(url)).pathname).toBe(`/threads/${alias}`)
-    expect(new Headers(init?.headers).get("b4-native-thread-id")).toBe("..%2Fmemory%2Fcandidates")
+    expect(new Headers(init?.headers).get("b4-native-thread-id")).toBe("..%2Fstore%2Fitems")
   })
 
   test("502 when the server is unreachable", async () => {

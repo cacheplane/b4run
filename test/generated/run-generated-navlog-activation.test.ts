@@ -33,7 +33,7 @@ const tempDirs: TrackedTempDir[] = []
 //   root `npm install` 136.6s          `npm run build` 23.1s
 //   `b4 dev` boot+readiness 4.9s     `npm start` boot+readiness 1.6s
 //   dev session total 12.3s, of which the NESTED web client is:
-//     `npm run dev:web` boot + /api/b4/memory/candidates readiness  2.6s
+//     `npm run dev:web` boot + /api/b4/agents/%2Fnavlog%23agent readiness  2.6s
 //     the six web assertions (incl. a 3.8s cold /api/copilotkit compile) 3.9s
 //     web teardown 87ms; the B4.run child's own teardown after it, 58ms
 // So the web tier costs ~6.6s. Do not read a body total as a regression signal:
@@ -208,7 +208,7 @@ const COPILOTKIT_CONNECT_PATH = "/api/copilotkit/agent/default/connect"
 // The allowlisted read the generated app itself treats as "the B4.run server
 // answered" (`lib/use-server-status.ts`'s SERVER_PROBE_PATH). A 2xx means the route's whole
 // module graph compiled AND the proxy reached a B4.run server.
-const WEB_READY_PATH = "/api/b4/memory/candidates"
+const WEB_READY_PATH = "/api/b4/agents/%2Fnavlog%23agent"
 const todos = [
   {
     content:

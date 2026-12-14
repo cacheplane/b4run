@@ -13,16 +13,16 @@ import { Icon } from "./icons"
  * only exists in the `b4 memory` CLI, so the workbench could show the tool
  * call that proposed a memory and then nothing at all. This is the other half.
  *
- * Split in three: the endpoint bodies and their readers are data
- * (`lib/memory-candidates.ts`), the fetching and the decisions are a hook
- * (`lib/use-memory-candidates.ts`), and this file is the view plus the thin
- * container that joins them.
+ * The Store wire readers live in `lib/memory-candidates.ts`, request recovery in
+ * `lib/memory-review-operations.ts`, and state in
+ * `lib/use-memory-candidates.ts`.
  */
 
 export interface MemoryPanelViewProps {
   readonly candidates: readonly MemoryCandidate[]
-  readonly onApprove: (id: string) => void
-  readonly onReject: (id: string) => void
+  readonly onApprove: (card: MemoryCandidate) => void
+  readonly retry?: () => void
+  readonly onReject: (card: MemoryCandidate) => void
   /**
    * True while a decision is in flight. Disables BOTH actions on EVERY row,
    * not just the row that was clicked: a decision is followed by a re-read of
@@ -66,12 +66,14 @@ export function MemoryPanelView({
   candidates,
   onApprove,
   onReject,
+  retry,
   isBusy,
   outcome,
   loadFailure,
   onClose,
   headingRef,
 }: MemoryPanelViewProps) {
+  const showEmpty = !retry && !loadFailure && !isBusy && candidates.length === 0
   return (
     <section
       aria-label="Memory candidates"
@@ -115,7 +117,12 @@ export function MemoryPanelView({
               ? "Approving stores the memory. Deleting is permanent."
               : null)}
       </p>
-      {candidates.length === 0 ? (
+      {retry ? (
+        <button type="button" className={neutralButton("sm")} disabled={isBusy} onClick={retry}>
+          Retry approval
+        </button>
+      ) : null}
+      {showEmpty ? (
         <div className="px-4 pt-6">
           <p className="text-[13px] font-medium">Nothing waiting for review.</p>
           <p className="mt-1 text-[12px] leading-5 text-wb-muted">
@@ -123,7 +130,7 @@ export function MemoryPanelView({
             delete.
           </p>
         </div>
-      ) : (
+      ) : candidates.length > 0 ? (
         <ul className="min-h-0 flex-1 space-y-2 overflow-y-auto px-2 py-3">
           {candidates.map((candidate) => {
             const metadata =
@@ -133,7 +140,7 @@ export function MemoryPanelView({
                 : "")
             return (
               <li
-                key={candidate.id}
+                key={JSON.stringify([candidate.namespace, candidate.id])}
                 className="wb-row flex items-start gap-3 border border-wb-border bg-wb-surface px-2 py-2.5"
               >
                 <div className="min-w-0 flex-1">
@@ -153,23 +160,18 @@ export function MemoryPanelView({
                 */}
                   <button
                     type="button"
-                    disabled={isBusy}
+                    disabled={isBusy || !!retry}
                     aria-label={`Approve: ${shortLabel(candidate.content)}`}
-                    onClick={() => onApprove(candidate.id)}
+                    onClick={() => onApprove(candidate)}
                     className={`${primaryButton("sm")} disabled:opacity-50 pointer-coarse:min-h-11 pointer-coarse:px-4`}
                   >
                     Approve
                   </button>
-                  {/*
-                  "Delete", not "Reject": the endpoint is `…/reject`, but it
-                  hard-deletes the candidate. Naming the button after the
-                  effect is the warning.
-                */}
                   <button
                     type="button"
-                    disabled={isBusy}
+                    disabled={isBusy || !!retry}
                     aria-label={`Delete permanently: ${shortLabel(candidate.content)}`}
-                    onClick={() => onReject(candidate.id)}
+                    onClick={() => onReject(candidate)}
                     className={`${neutralButton("sm")} disabled:opacity-50 pointer-coarse:min-h-11 pointer-coarse:px-4`}
                   >
                     Delete
@@ -179,7 +181,7 @@ export function MemoryPanelView({
             )
           })}
         </ul>
-      )}
+      ) : null}
     </section>
   )
 }
@@ -195,7 +197,7 @@ export interface MemoryPanelProps {
 
 /** Memory mode's review: the memories the agent proposed, each to approve or reject. */
 export function MemoryPanel({ onCountChange, open = false, onClose }: MemoryPanelProps = {}) {
-  const { candidates, isBusy, outcome, loadFailure, approve, reject } = useMemoryCandidates()
+  const { candidates, isBusy, outcome, loadFailure, approve, reject, retry } = useMemoryCandidates()
 
   useEffect(() => {
     onCountChange?.(candidates.length)
@@ -211,6 +213,7 @@ export function MemoryPanel({ onCountChange, open = false, onClose }: MemoryPane
       candidates={candidates}
       onApprove={approve}
       onReject={reject}
+      retry={retry}
       isBusy={isBusy}
       outcome={outcome}
       loadFailure={loadFailure}

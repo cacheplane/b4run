@@ -39,27 +39,31 @@ interface WireResponse {
 }
 
 /**
- * What the browser would see on the wire during the teach journey. The reject
- * POST is a DECOY placed before the approve POST: `waitForResponse`'s predicate
- * must turn it down, which is what proves the journey is watching for approve
- * specifically rather than "any decision POST".
+ * The search POST and rejection DELETE are decoys. Neither can satisfy
+ * the approval wait even if it arrives before the approval response.
  */
 const DEFAULT_WIRE: readonly WireResponse[] = [
   {
-    method: "GET",
-    url: "http://127.0.0.1:4712/api/b4/memory/candidates",
-    body: { candidates: [] },
+    method: "POST",
+    url: "http://127.0.0.1:4712/api/b4/store/items/search",
+    body: { items: [] },
+  },
+  {
+    method: "DELETE",
+    url: "http://127.0.0.1:4712/api/b4/store/items",
+    status: 204,
   },
   {
     method: "POST",
-    url: "http://127.0.0.1:4712/api/b4/memory/candidates/cand1/reject",
-    body: { ok: true },
-  },
-  {
-    method: "POST",
-    url: "http://127.0.0.1:4712/api/b4/memory/candidates/cand1/approve",
+    url: "http://127.0.0.1:4712/api/b4/store/items/approve",
     body: {
-      record: { id: "cand1", content: TEACH_CONTENT, status: "active" },
+      item: {
+        namespace: ["b4", "memory", "route=navlog"],
+        key: "cand1",
+        value: { id: "cand1", content: TEACH_CONTENT, status: "active" },
+      },
+      removed: [],
+      replayed: false,
       action: "activated",
       superseded: [],
     },
@@ -220,12 +224,20 @@ function fakeBrowser(
       return wireResponse(match)
     }),
     request: {
-      get: vi.fn(async (url: string) => {
-        calls.push(`GET ${url}`)
+      post: vi.fn(async (url: string, { data }: { data: unknown }) => {
+        expect(data).toEqual({
+          namespace_prefix: ["b4", "memory"],
+          filter: { status: "candidate" },
+          limit: 50,
+          offset: 0,
+        })
+        calls.push(`POST ${url}`)
         return {
           ok: () => overrides.candidatesOk !== false,
           status: () => (overrides.candidatesOk === false ? 500 : 200),
-          json: async () => ({ candidates: overrides.candidates ?? [] }),
+          json: async () => ({
+            items: (overrides.candidates ?? []).map((value) => ({ value })),
+          }),
         }
       }),
     },
@@ -362,7 +374,7 @@ const GOLDEN_CALLS: readonly string[] = [
   "waitForResponse",
   `click page > label=Memory candidates > button=${JSON.stringify(`Approve: ${TEACH_CONTENT}`)}`,
   `waitFor:hidden page > label=Memory candidates > text=${JSON.stringify(TEACH_CONTENT)}`,
-  "GET http://127.0.0.1:4712/api/b4/memory/candidates",
+  "POST http://127.0.0.1:4712/api/b4/store/items/search",
   "context.close",
   "browser.close",
 ]
@@ -561,13 +573,13 @@ describe("runWorkbenchSuggestionJourneys", () => {
     expect(calls[focused + 1]).toBe("press Enter")
   })
 
-  it("watches for the approve POST specifically, turning down the reject POST", async () => {
+  it("watches for the approve POST specifically, turning down the reject DELETE", async () => {
     const { deps } = fakeBrowser({
       wire: [
         {
-          method: "POST",
-          url: "http://127.0.0.1:4712/api/b4/memory/candidates/cand1/reject",
-          body: { ok: true },
+          method: "DELETE",
+          url: "http://127.0.0.1:4712/api/b4/store/items",
+          status: 204,
         },
       ],
     })
@@ -580,8 +592,10 @@ describe("runWorkbenchSuggestionJourneys", () => {
       wire: [
         {
           method: "POST",
-          url: "http://127.0.0.1:4712/api/b4/memory/candidates/cand1/approve",
-          body: { record: { content: TEACH_CONTENT, status: "candidate" } },
+          url: "http://127.0.0.1:4712/api/b4/store/items/approve",
+          body: {
+            item: { value: { content: TEACH_CONTENT, status: "candidate" } },
+          },
         },
       ],
     })
