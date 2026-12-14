@@ -65,7 +65,7 @@ function advisoryLockId(key: string): number {
  * `pgvector-store.ts` covers one process only.
  *
  * So the whole pass runs in ONE transaction holding `pg_advisory_xact_lock`
- * keyed on the schema and prefix it builds: concurrent callers queue, and every
+ * shared across prefixes since the vector extension is database-wide. Every
  * one after the first finds the work done and no-ops through it.
  * `@b4run/postgres-storage` carried the same defect as issue #709.
  */
@@ -84,7 +84,12 @@ export async function initSchema(
   try {
     await client.query("SELECT pg_advisory_xact_lock($1, $2)", [
       ADVISORY_LOCK_CLASS,
-      advisoryLockId(`pgvector:${schema}.${prefix}`),
+      advisoryLockId("pgvector:extension"),
+    ])
+    // Coordinate custom schema creation with the generic Postgres adapters.
+    await client.query("SELECT pg_advisory_xact_lock($1, $2)", [
+      ADVISORY_LOCK_CLASS,
+      advisoryLockId(`schema:${schema}`),
     ])
     await client.query("CREATE EXTENSION IF NOT EXISTS vector")
     await client.query(`CREATE SCHEMA IF NOT EXISTS ${schema}`)
@@ -93,6 +98,18 @@ export async function initSchema(
       data jsonb NOT NULL, source jsonb NOT NULL, confidence real NOT NULL, tags jsonb NOT NULL,
       status text NOT NULL, supersedes jsonb, created_at text NOT NULL, updated_at text NOT NULL,
       effective_at text, expires_at text, embedding ${type}, embedding_model text)`)
+    await client.query(`CREATE SEQUENCE IF NOT EXISTS ${schema}.${prefix}_generation`)
+    await client.query(
+      `ALTER TABLE ${t} ADD COLUMN IF NOT EXISTS generation bigint NOT NULL DEFAULT nextval('${schema}.${prefix}_generation')`,
+    )
+    await client.query(
+      `CREATE INDEX IF NOT EXISTS ${prefix}_identity ON ${t} USING gin(data jsonb_path_ops) WHERE kind='semantic' AND status='active'`,
+    )
+    await client.query(`CREATE TABLE IF NOT EXISTS ${schema}.${prefix}_receipts (
+      key text PRIMARY KEY, fingerprint text NOT NULL, expires_at bigint, snapshot text)`)
+    await client.query(
+      `CREATE INDEX IF NOT EXISTS ${prefix}_receipt_expiry ON ${schema}.${prefix}_receipts(expires_at) WHERE expires_at IS NOT NULL AND snapshot IS NOT NULL`,
+    )
     await client.query(`CREATE TABLE IF NOT EXISTS ${tk} (
       memory_id text NOT NULL REFERENCES ${t}(id) ON DELETE CASCADE, token text NOT NULL)`)
     await client.query(

@@ -152,6 +152,15 @@ export type {
   ToolRegistry,
 } from "./runtime-context.js"
 export type {
+  StoreAccessPolicy,
+  StoreAccessRequest,
+  StoreAdapter,
+  StoreItemPredicate,
+  StorePersistence,
+  StoreRow,
+} from "./store.js"
+export { createStoreAdapter } from "./store.js"
+export type {
   B4ThreadAccess,
   OwnedThreadsOptions,
   ThreadAccessAllow,

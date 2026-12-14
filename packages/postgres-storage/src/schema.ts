@@ -138,7 +138,13 @@ async function ensureSchema(pool: SqlPool, schema: string): Promise<void> {
 export async function runMigrations(
   pool: SqlPool,
   migrations: readonly Migration[],
-  opts: { readonly schema: string; readonly prefix: string; readonly component: string },
+  opts: {
+    readonly schema: string
+    readonly prefix: string
+    readonly component: string
+    /** Optional installation guard, held through the version table DDL and migrations. */
+    readonly beforeMigration?: (client: SqlClient, naming: TableNaming) => Promise<void>
+  },
 ): Promise<void> {
   const { schema, prefix, component } = opts
   assertIdentifier("schema", schema)
@@ -151,6 +157,7 @@ export async function runMigrations(
   await ensureSchema(pool, schema)
 
   await withTransaction(pool, async (client) => {
+    await opts.beforeMigration?.(client, naming)
     await client.query("SELECT pg_advisory_xact_lock($1, $2)", [
       ADVISORY_LOCK_CLASS,
       advisoryLockId(`${schema}.${prefix}.${component}`),

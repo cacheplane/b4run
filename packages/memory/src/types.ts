@@ -181,7 +181,42 @@ export interface MemoryStats {
   readonly byNamespace: Readonly<Record<string, number>>
   readonly bySourceType: Readonly<Record<string, number>>
 }
+/** A synchronous decision made under the backend's namespace lock. No provider or
+ * human I/O may occur here. The backend commits all effects together. */
+export interface MemoryTransaction<T> {
+  readonly namespace: string
+  readonly id: string
+  readonly receiptKey?: string
+  readonly nowMs?: number
+  readonly identity?: {
+    readonly keys: readonly string[]
+    /** Proposals may address an unrelated existing row. Approval uses the locked row. */
+    readonly proposal?: MemoryRecord
+  }
+  decide(
+    current: { record: MemoryRecord; generation: string } | null,
+    matches: readonly MemoryRecord[],
+    receipt: MemoryReceipt | null,
+    /** The incoming proposal in the same JSON representation as stored data. */
+    proposal: MemoryRecord | undefined,
+  ): {
+    result: T
+    /** Only status, supersession links and updatedAt change during approval. */
+    transitions?: readonly MemoryRecord[]
+    remove?: string
+    candidate?: MemoryRecord
+    receipt?: MemoryReceipt
+  }
+}
+
+export interface MemoryReceipt {
+  readonly fingerprint: string
+  readonly expiresAt: number | null
+  readonly snapshot: string | null
+}
+
 export interface MemoryStore {
+  transact?<T>(request: MemoryTransaction<T>): Promise<T>
   put(
     rec: MemoryRecord,
     opts?: { readonly embedding?: Float32Array; readonly embeddingModel?: string },

@@ -33,6 +33,7 @@ import {
   type PostgresRunAdmissionOptions,
 } from "./run-admission.js"
 import type { SqlPool } from "./sql.js"
+import { createPostgresStore as baseCreateStore } from "./store/index.js"
 import {
   createPostgresThreadsStore as baseCreateThreadsStore,
   type PostgresThreadsStore,
@@ -151,6 +152,11 @@ export function createPostgresRunAdmission(
   options: NodePostgresRunAdmissionOptions = {},
 ): PostgresRunAdmission {
   return baseCreateRunAdmission({ ...options, ...poolFor(options) })
+}
+
+/** Generic Store with a Node connection-string convenience. */
+export function createPostgresStore(options: NodePostgresStoreOptions = {}) {
+  return baseCreateStore({ ...options, ...poolFor(options) })
 }
 
 export * from "./index.js"

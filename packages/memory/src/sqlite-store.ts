@@ -2,6 +2,7 @@ import { mkdirSync } from "node:fs"
 import { dirname } from "node:path"
 import type { SQLInputValue } from "node:sqlite"
 import { DatabaseSync } from "node:sqlite"
+import { identityOf, MemoryMutationError } from "./approval.js"
 import {
   browseCursorKey,
   browseQueryFingerprint,
@@ -16,7 +17,13 @@ import { fuseHybrid, rankKeywordCandidates } from "./hybrid.js"
 import { DEFAULT_CANDIDATE_POOL, type RecallRankingOptions, type RecallWeights } from "./score.js"
 import { appendSqliteBrowseFilter, sqliteKeysetWhere } from "./sqlite-browse-sql.js"
 import { tokenize } from "./tokenize.js"
-import type { MemoryQuery, MemoryRecord, MemoryStore, VectorRankingOptions } from "./types.js"
+import type {
+  MemoryQuery,
+  MemoryReceipt,
+  MemoryRecord,
+  MemoryStore,
+  VectorRankingOptions,
+} from "./types.js"
 import { cosineSimilarity, DEFAULT_VECTOR_K } from "./vector.js"
 
 // ---------------------------------------------------------------------------
@@ -30,6 +37,7 @@ function openDb(path: string): DatabaseSync {
     mkdirSync(dirname(path), { recursive: true })
   }
   const db = new DatabaseSync(path)
+  db.exec("PRAGMA busy_timeout=5000")
   if (!isMemory) {
     db.exec("PRAGMA journal_mode = WAL")
   }
@@ -61,8 +69,12 @@ function runMigrations(db: DatabaseSync, migrations: readonly Migration[]): void
   const sorted = [...migrations].sort((a, b) => a.version - b.version)
   for (const m of sorted) {
     if (m.version <= current) continue
-    db.exec("BEGIN")
+    db.exec("BEGIN IMMEDIATE")
     try {
+      if (db.prepare("SELECT 1 FROM schema_version WHERE version=?").get(m.version)) {
+        db.exec("COMMIT")
+        continue
+      }
       db.exec(m.up)
       db.prepare("INSERT INTO schema_version(version) VALUES (?)").run(m.version)
       db.exec("COMMIT")
@@ -118,6 +130,31 @@ const MIGRATIONS: Migration[] = [
     version: 4,
     up: `
       CREATE INDEX IF NOT EXISTS idx_mem_updated_id ON memories (updated_at DESC, id ASC);
+    `,
+  },
+  {
+    version: 5,
+    up: `
+      CREATE INDEX IF NOT EXISTS idx_mem_identity ON memories
+        (namespace, json_extract(data,'$.subject'), json_extract(data,'$.predicate'))
+        WHERE kind='semantic' AND status='active';
+      CREATE TABLE IF NOT EXISTS memory_versions (
+        generation INTEGER PRIMARY KEY AUTOINCREMENT,
+        id TEXT UNIQUE NOT NULL REFERENCES memories(id) ON DELETE CASCADE
+      );
+      INSERT OR IGNORE INTO memory_versions(id) SELECT id FROM memories;
+      CREATE TRIGGER IF NOT EXISTS memory_insert_revision AFTER INSERT ON memories BEGIN
+        INSERT INTO memory_versions(id) VALUES(NEW.id);
+      END;
+      CREATE TRIGGER IF NOT EXISTS memory_update_revision AFTER UPDATE ON memories BEGIN
+        DELETE FROM memory_versions WHERE id=OLD.id;
+        INSERT INTO memory_versions(id) VALUES(NEW.id);
+      END;
+      CREATE TABLE IF NOT EXISTS memory_receipts (
+        key TEXT PRIMARY KEY, fingerprint TEXT NOT NULL, expires_at INTEGER, snapshot TEXT
+      );
+      CREATE INDEX IF NOT EXISTS idx_memory_receipt_expiry ON memory_receipts(expires_at)
+        WHERE snapshot IS NOT NULL AND expires_at IS NOT NULL;
     `,
   },
 ]
@@ -311,9 +348,109 @@ export function sqliteMemoryStore(opts: {
     return out
   }
 
+  // Use the indexed default identity for string facts. Custom keys and other
+  // JSON types use the same index's namespace prefix, then typed comparison.
+  function activeMatches(namespace: string, record: MemoryRecord, keys: readonly string[]) {
+    const { subject, predicate } = record.data
+    const fast =
+      keys.includes("subject") &&
+      keys.includes("predicate") &&
+      typeof subject === "string" &&
+      typeof predicate === "string" &&
+      !/[\uD800-\uDFFF]/u.test(subject) &&
+      !/[\uD800-\uDFFF]/u.test(predicate)
+    const query = `SELECT id,data FROM memories WHERE namespace=? AND kind='semantic' AND status='active'`
+    const rows = fast
+      ? db
+          .prepare(
+            query + " AND json_extract(data,'$.subject')=? AND json_extract(data,'$.predicate')=?",
+          )
+          .iterate(namespace, subject, predicate)
+      : db.prepare(query).iterate(namespace)
+    const identity = identityOf(record.data, keys)
+    const matches: MemoryRecord[] = []
+    for (const row of rows) {
+      if (identityOf(JSON.parse(row.data as string), keys) !== identity) continue
+      const match = getById(row.id as string)
+      if (match) matches.push(match)
+    }
+    return matches
+  }
+
+  function write<T>(fn: () => T): T {
+    try {
+      db.exec("BEGIN IMMEDIATE")
+      try {
+        const value = fn()
+        db.exec("COMMIT")
+        return value
+      } catch (error) {
+        rollbackQuietly(db)
+        throw error
+      }
+    } catch (error) {
+      if (
+        error &&
+        typeof error === "object" &&
+        "errcode" in error &&
+        (error.errcode === 5 || error.errcode === 6)
+      )
+        throw new MemoryMutationError(503, "storage_unavailable", "Memory database busy")
+      throw error
+    }
+  }
+
   return {
+    async transact(request) {
+      return write(() => {
+        const { id, namespace, identity, receiptKey, nowMs } = request
+        const saved = receiptKey
+          ? (db
+              .prepare(
+                "SELECT fingerprint,expires_at AS expiresAt,snapshot FROM memory_receipts WHERE key=?",
+              )
+              .get(receiptKey) as unknown as MemoryReceipt | undefined)
+          : undefined
+        const row = db
+          .prepare(
+            "SELECT m.*, CAST(v.generation AS TEXT) AS generation FROM memories m JOIN memory_versions v USING(id) WHERE m.id=?",
+          )
+          .get(id)
+        const current = row
+          ? { record: rowToRecord(row), generation: row.generation as string }
+          : null
+        const probe = identity?.proposal ?? current?.record
+        const matches =
+          !saved && identity && probe?.namespace === namespace && probe.kind === "semantic"
+            ? activeMatches(namespace, probe, identity.keys)
+            : []
+        const change = request.decide(current, matches, saved ?? null, identity?.proposal)
+        if (change.candidate) putRecord(change.candidate)
+        if (change.remove !== undefined)
+          db.prepare("DELETE FROM memories WHERE id=?").run(change.remove)
+        for (const record of change.transitions ?? []) {
+          db.prepare("UPDATE memories SET status=?, supersedes=?, updated_at=? WHERE id=?").run(
+            record.status,
+            record.supersedes ? JSON.stringify(record.supersedes) : null,
+            record.updatedAt,
+            record.id,
+          )
+        }
+        if (nowMs !== undefined)
+          db.prepare(
+            "UPDATE memory_receipts SET snapshot=NULL WHERE expires_at<=? AND snapshot IS NOT NULL",
+          ).run(nowMs)
+        if (change.receipt && receiptKey) {
+          const { fingerprint, expiresAt, snapshot } = change.receipt
+          db.prepare(
+            "INSERT INTO memory_receipts(key,fingerprint,expires_at,snapshot) VALUES(?,?,?,?)",
+          ).run(receiptKey, fingerprint, expiresAt, snapshot)
+        }
+        return change.result
+      })
+    },
     async put(rec, opts) {
-      putRecord(rec, opts)
+      write(() => putRecord(rec, opts))
     },
     async get(id) {
       return getById(id)

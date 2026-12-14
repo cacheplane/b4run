@@ -7,9 +7,13 @@ import {
   decodeBrowseCursor,
   encodeBrowseCursor,
   fuseHybrid,
+  identityOf,
+  MemoryMutationError,
   type MemoryQuery,
+  type MemoryReceipt,
   type MemoryRecord,
   type MemoryStore,
+  type MemoryTransaction,
   namespacePrefixUpperBound,
   normalizeSetFilter,
   type RecallRankingOptions,
@@ -23,6 +27,7 @@ import { Pool, type PoolClient, type QueryResult } from "pg"
 import pgvector from "pgvector/pg"
 import { appendPgBrowseFilter, pgKeysetWhere } from "./browse-sql.js"
 import {
+  identityFilter,
   pageAndTagFilter,
   RECORD_COLUMNS,
   recordColumns,
@@ -70,6 +75,7 @@ export function pgvectorMemoryStore(opts: {
 
   // Fully-qualified table identifiers (both parts validated above).
   const T = `${schema}.${prefix}_memories`
+  const receipts = `${schema}.${prefix}_receipts`
   const TK = `${schema}.${prefix}_tokens`
 
   const ownsPool = !opts.pool
@@ -147,54 +153,153 @@ export function pgvectorMemoryStore(opts: {
     }
   }
 
-  async function putRecord(
+  async function write<TValue>(work: (client: PoolClient) => Promise<TValue>) {
+    const client = await pool.connect()
+    try {
+      await client.query("BEGIN ISOLATION LEVEL READ COMMITTED")
+      await client.query("SET LOCAL lock_timeout='5s'")
+      const value = await work(client)
+      await client.query("COMMIT")
+      return value
+    } catch (error) {
+      await rollbackQuietly(client)
+      if (
+        error &&
+        typeof error === "object" &&
+        "code" in error &&
+        ["55P03", "40P01", "40001"].includes(String(error.code))
+      )
+        throw new MemoryMutationError(503, "storage_unavailable", "Memory database busy")
+      throw error
+    } finally {
+      client.release()
+    }
+  }
+
+  async function transact<Result>(request: MemoryTransaction<Result>) {
+    await ready()
+    const { namespace, id, receiptKey, nowMs, identity } = request
+    return write(async (client) => {
+      // Take the locks before reading. Receipts can collide across namespaces,
+      // and a data-derived ID can already belong to a different scope.
+      for (const key of [
+        ["namespace", namespace],
+        ["id", id],
+        ...(receiptKey ? [["receipt", receiptKey]] : []),
+      ]) {
+        await client.query("SELECT pg_advisory_xact_lock(hashtextextended($1,0))", [
+          JSON.stringify([T, key]),
+        ])
+      }
+      const saved = receiptKey
+        ? (
+            await client.query<MemoryReceipt>(
+              `SELECT fingerprint,expires_at::float8 AS "expiresAt",snapshot FROM ${receipts} WHERE key=$1`,
+              [receiptKey],
+            )
+          ).rows[0]
+        : undefined
+      const row = (
+        await client.query(
+          `SELECT ${RECORD_COLUMNS},generation::text FROM ${T} WHERE id=$1 FOR UPDATE`,
+          [id],
+        )
+      ).rows[0]
+      const current = row ? { record: rowToRecord(row), generation: String(row.generation) } : null
+      // jsonb reorders object keys, including inside custom identity values.
+      // Compare in the same representation used for an existing row.
+      const input = identity?.proposal
+      const proposal =
+        input && !saved
+          ? {
+              ...input,
+              data: (await client.query("SELECT $1::jsonb AS data", [JSON.stringify(input.data)]))
+                .rows[0].data as MemoryRecord["data"],
+            }
+          : undefined
+      const probe = proposal ?? current?.record
+      let matches: MemoryRecord[] = []
+      if (!saved && identity && probe?.namespace === namespace && probe.kind === "semantic") {
+        const result = await client.query(
+          `SELECT ${RECORD_COLUMNS} FROM ${T}
+       WHERE namespace COLLATE "C"=$1 AND status='active' AND kind='semantic' AND data @> $2::jsonb FOR UPDATE`,
+          [namespace, identityFilter(probe.data, identity.keys)],
+        )
+        const expected = identityOf(probe.data, identity.keys)
+        matches = result.rows
+          .map(rowToRecord)
+          .filter((record) => identityOf(record.data, identity.keys) === expected)
+      }
+      const change = request.decide(current, matches, saved ?? null, proposal)
+      if (change.candidate) await writeRecord(client, change.candidate)
+      if (change.remove !== undefined)
+        await client.query(`DELETE FROM ${T} WHERE id=$1`, [change.remove])
+      for (const record of change.transitions ?? []) {
+        await client.query(
+          `UPDATE ${T} SET status=$1,supersedes=$2,updated_at=$3,generation=DEFAULT WHERE id=$4`,
+          [
+            record.status,
+            record.supersedes ? JSON.stringify(record.supersedes) : null,
+            record.updatedAt,
+            record.id,
+          ],
+        )
+      }
+      if (nowMs !== undefined)
+        await client.query(
+          `UPDATE ${receipts} SET snapshot=NULL WHERE expires_at<=$1 AND snapshot IS NOT NULL`,
+          [nowMs],
+        )
+      if (change.receipt && receiptKey) {
+        const { fingerprint, expiresAt, snapshot } = change.receipt
+        await client.query(
+          `INSERT INTO ${receipts}(key,fingerprint,expires_at,snapshot) VALUES($1,$2,$3,$4)`,
+          [receiptKey, fingerprint, expiresAt, snapshot],
+        )
+      }
+      return change.result
+    })
+  }
+
+  async function writeRecord(
+    client: PoolClient,
     rec: MemoryRecord,
     embed?: { embedding?: Float32Array; embeddingModel?: string },
   ): Promise<void> {
     const hasEmbedding = Boolean(embed?.embedding && embed.embeddingModel)
     const vec = hasEmbedding ? pgvector.toSql(Array.from(embed?.embedding ?? [])) : null
     const model = hasEmbedding ? (embed?.embeddingModel ?? null) : null
-    const client = await pool.connect()
-    try {
-      await client.query("BEGIN")
-      await client.query(
-        `INSERT INTO ${T}
+    await client.query(
+      `INSERT INTO ${T}
           (id,kind,namespace,content,data,source,confidence,tags,status,supersedes,created_at,updated_at,effective_at,expires_at,embedding,embedding_model)
          VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16)
          ON CONFLICT (id) DO UPDATE SET
-           kind = EXCLUDED.kind, namespace = EXCLUDED.namespace, content = EXCLUDED.content,
+           generation=DEFAULT, kind = EXCLUDED.kind, namespace = EXCLUDED.namespace, content = EXCLUDED.content,
            data = EXCLUDED.data, source = EXCLUDED.source, confidence = EXCLUDED.confidence,
            tags = EXCLUDED.tags, status = EXCLUDED.status, supersedes = EXCLUDED.supersedes,
            created_at = EXCLUDED.created_at, updated_at = EXCLUDED.updated_at,
            effective_at = EXCLUDED.effective_at, expires_at = EXCLUDED.expires_at,
            embedding = EXCLUDED.embedding, embedding_model = EXCLUDED.embedding_model`,
-        [
-          rec.id,
-          rec.kind,
-          rec.namespace,
-          rec.content,
-          JSON.stringify(rec.data),
-          JSON.stringify(rec.source),
-          rec.confidence,
-          JSON.stringify(rec.tags),
-          rec.status,
-          rec.supersedes ? JSON.stringify(rec.supersedes) : null,
-          rec.createdAt,
-          rec.updatedAt,
-          rec.effectiveAt ?? null,
-          rec.expiresAt ?? null,
-          vec,
-          model,
-        ],
-      )
-      await reindex(client, rec)
-      await client.query("COMMIT")
-    } catch (err) {
-      await rollbackQuietly(client)
-      throw err
-    } finally {
-      client.release()
-    }
+      [
+        rec.id,
+        rec.kind,
+        rec.namespace,
+        rec.content,
+        JSON.stringify(rec.data),
+        JSON.stringify(rec.source),
+        rec.confidence,
+        JSON.stringify(rec.tags),
+        rec.status,
+        rec.supersedes ? JSON.stringify(rec.supersedes) : null,
+        rec.createdAt,
+        rec.updatedAt,
+        rec.effectiveAt ?? null,
+        rec.expiresAt ?? null,
+        vec,
+        model,
+      ],
+    )
+    await reindex(client, rec)
   }
 
   // Re-read a row's persisted embedding so update() does not drop it (putRecord
@@ -281,9 +386,10 @@ export function pgvectorMemoryStore(opts: {
   // -------------------------------------------------------------------------
 
   return {
+    transact,
     async put(rec, putOpts) {
       await ready()
-      await putRecord(rec, putOpts)
+      await write((client) => writeRecord(client, rec, putOpts))
     },
 
     async get(id) {
@@ -410,17 +516,19 @@ export function pgvectorMemoryStore(opts: {
       const current = await getById(id)
       if (!current) throw new Error(`memory not found: ${id}`)
       const embed = await getEmbeddingRow(id)
-      await putRecord({ ...current, ...patch, id }, embed)
+      await write((client) => writeRecord(client, { ...current, ...patch, id }, embed))
     },
 
     async supersede(id, bySupersedingId) {
       await ready()
       if (!(await getById(id))) throw new Error(`memory not found: ${id}`)
-      await pool.query(`UPDATE ${T} SET status = 'superseded' WHERE id = $1`, [id])
+      await pool.query(`UPDATE ${T} SET generation=DEFAULT,status = 'superseded' WHERE id = $1`, [
+        id,
+      ])
       const superseding = await getById(bySupersedingId)
       if (superseding) {
         const links = new Set([...(superseding.supersedes ?? []), id])
-        await pool.query(`UPDATE ${T} SET supersedes = $1 WHERE id = $2`, [
+        await pool.query(`UPDATE ${T} SET generation=DEFAULT,supersedes = $1 WHERE id = $2`, [
           JSON.stringify([...links]),
           bySupersedingId,
         ])
