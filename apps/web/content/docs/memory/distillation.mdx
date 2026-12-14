@@ -32,7 +32,9 @@ By default, consolidation selects active episodes older than seven days, groups 
 
 For each batch, the command captures the current source versions and asks the model for a summary outside the database transaction. It then rechecks those versions and commits the summary, supersession links and source expiries in one transaction.
 
-If a source changes or a link fails, the command reports the failed batch and leaves no partial summary or links. A later run selects eligible sources again. Reflection uses the same version checks and commits all insights or the empty-pass watermark together.
+If a source changes or a link fails, the transaction rolls back the entire batch. The command reports failed batches, continues processing the others and exits non-zero if any failed. A later run selects eligible sources again and can incur another model charge. Reflection uses the same version checks and commits all insights or the empty-pass watermark together.
+
+When upgrading an older store, check for a partial link failure from a previous run. Compare the summary’s `derivedFrom` IDs with the source states and expiries. Remaining active sources can fall below `minBatchSize` and require manual reconciliation. The new transaction only covers the batch it processes.
 
 The summary contains `data.period`, `sourceCount`, and `derivedFrom`. It is tagged `consolidated` and uses the end of the source window as `effectiveAt`, which keeps it newer than its own superseded sources under the episodic cap. Later consolidation passes skip derived summaries.
 
