@@ -50,8 +50,8 @@ function monorepo(): string {
 }
 
 // Vercel runs the ignore command from the project's root directory (apps/web).
-function decide(repo: string, env: Record<string, string> = {}): number | null {
-  const result = spawnSync("bash", ["scripts/vercel-ignore-build.sh"], {
+function runIgnoreScript(repo: string, env: Record<string, string>) {
+  return spawnSync("bash", ["scripts/vercel-ignore-build.sh"], {
     cwd: join(repo, "apps/web"),
     encoding: "utf8",
     env: {
@@ -62,7 +62,10 @@ function decide(repo: string, env: Record<string, string> = {}): number | null {
       ...env,
     },
   })
-  return result.status
+}
+
+function decide(repo: string, env: Record<string, string> = {}): number | null {
+  return runIgnoreScript(repo, env).status
 }
 
 describe("website Vercel ignore-build step", () => {
@@ -88,10 +91,36 @@ describe("website Vercel ignore-build step", () => {
     expect(decide(repo, { VERCEL_GIT_COMMIT_REF: "blove/factory-guards" })).toBe(BUILD)
   })
 
-  it("always builds production", () => {
+  it("denies factory builds before checking the production hold", () => {
+    const result = runIgnoreScript(monorepo(), {
+      VERCEL_GIT_COMMIT_REF: "Factory/wo-0123456789abcdef",
+      VERCEL_ENV: "production",
+      B4_PROTOCOL_RELEASE_HOLD: "1",
+    })
+    expect(result.status).toBe(SKIP)
+    expect(result.stdout).toContain("Software factory branch")
+  })
+
+  it("builds production by default and when the hold is disabled", () => {
     const repo = monorepo()
     commit(repo, { "docs/notes.md": "v2" })
     expect(decide(repo, { VERCEL_ENV: "production" })).toBe(BUILD)
+    expect(decide(repo, { VERCEL_ENV: "production", B4_PROTOCOL_RELEASE_HOLD: "0" })).toBe(BUILD)
+    expect(decide(repo, { VERCEL_ENV: "production", B4_PROTOCOL_RELEASE_HOLD: "true" })).toBe(BUILD)
+  })
+
+  it("skips production during the protocol release hold even when website inputs changed", () => {
+    const repo = monorepo()
+    commit(repo, { "apps/web/page.tsx": "v2" })
+    expect(decide(repo, { VERCEL_ENV: "production", B4_PROTOCOL_RELEASE_HOLD: "1" })).toBe(SKIP)
+  })
+
+  it("keeps preview decisions based on website inputs during the hold", () => {
+    const repo = monorepo()
+    commit(repo, { "apps/web/page.tsx": "v2" })
+    expect(decide(repo, { B4_PROTOCOL_RELEASE_HOLD: "1" })).toBe(BUILD)
+    commit(repo, { "docs/notes.md": "v2" })
+    expect(decide(repo, { B4_PROTOCOL_RELEASE_HOLD: "1" })).toBe(SKIP)
   })
 
   it("skips a preview when only files outside the site's inputs changed", () => {
