@@ -31,6 +31,7 @@ import { resumeParams } from "../dev/protocol/command-target.js"
 import { ProtocolError } from "../dev/protocol/errors.js"
 import { canonicalProtocolId, parseRequestMetadata } from "../dev/protocol/metadata.js"
 import { assertRequestGeneration } from "../dev/protocol/request-generation.js"
+import { frameEncoder } from "../dev/protocol/rest-frame.js"
 import { parseProtocolRequest } from "../dev/protocol/validate.js"
 import { createThreadAccessContext } from "../dev/thread-access.js"
 import { makeProtocolThreadGate } from "../dev/thread-gate.js"
@@ -72,11 +73,23 @@ import {
   permissionAddress as key,
   permissionResponse as response,
 } from "./pending-interrupts.js"
+import { defaultProtocolLimits, type ProtocolLimits } from "./protocol-limits.js"
 import { authorizeInheritedAgents } from "./state.js"
 import { runtimeAdmissionOpen, runtimeStorageRegistration } from "./storage-host.js"
+import { checkAdmissionOutputs } from "./thread-projection.js"
+import { prepareWebhook, putSettledRun } from "./webhooks.js"
 
 export interface PermissionServiceOptions
-  extends Pick<AdmissionServiceOptions, "storage" | "deploymentId" | "policy" | "authorizeAgent"> {
+  extends Pick<
+    AdmissionServiceOptions,
+    | "storage"
+    | "deploymentId"
+    | "policy"
+    | "authorizeAgent"
+    | "webhooks"
+    | "protocolLimits"
+    | "historyKey"
+  > {
   readonly authorizeExecution?: (
     request: Request,
     agentId: string,
@@ -127,6 +140,7 @@ export async function parkPermissions(
   proposals: readonly PermissionProposal[],
   grants: "off" | "optional" | "required" = "off",
   checkpointer?: BaseCheckpointSaver,
+  options: { readonly protocolLimits?: ProtocolLimits; readonly historyKey?: CryptoKey } = {},
 ): Promise<void> {
   const row = await tx.runs.get(runId),
     thread = await tx.thread.get()
@@ -140,6 +154,8 @@ export async function parkPermissions(
     new Set(proposals.map(key)).size !== proposals.length
   )
     throw new ProtocolError("stale_generation")
+  const limits = options.protocolLimits ?? defaultProtocolLimits
+  if (proposals.length > limits.pendingPrompts) throw new ProtocolError("capacity_exceeded")
   const nativeGrants = new Map<
     PermissionProposal,
     Awaited<ReturnType<typeof createApprovalGrant>>
@@ -156,6 +172,7 @@ export async function parkPermissions(
   const pausedGeneration = crypto.randomUUID(),
     timestamp = new Date().toISOString()
   await retireActiveInputs(tx, runId, "permission")
+  let firstSeq: number | undefined
   const responseSchema = {
     type: "object",
     additionalProperties: false,
@@ -223,7 +240,7 @@ export async function parkPermissions(
         },
       },
     })
-    await tx.journal.append({
+    const prompt = await tx.journal.append({
       ownerRunId: runId,
       namespace: proposal.namespace,
       event: {
@@ -246,6 +263,7 @@ export async function parkPermissions(
         },
       },
     })
+    firstSeq ??= prompt.seq
     if (minted)
       await tx.grants.put({
         grantId: crypto.randomUUID(),
@@ -271,7 +289,7 @@ export async function parkPermissions(
     status: "interrupted" as const,
     updated_at: timestamp,
   }
-  await tx.runs.put({
+  await putSettledRun(tx, {
     ...row,
     run,
     metadata,
@@ -311,6 +329,9 @@ export async function parkPermissions(
       },
     },
   })
+  // Check the complete, grant-bearing recovery payload in this transaction.
+  // Failure rolls back the entire pause and its grants.
+  if (firstSeq !== undefined) await checkAdmissionOutputs(tx, options, firstSeq)
 }
 /** Retire only the exact current pause, preserving the historical permission
  * settlement. Stop/loss never answer a prompt, consume a grant or invoke a graph. */
@@ -394,7 +415,7 @@ function compareCanonical(a: unknown, b: unknown): number {
 }
 type RestContinuation = Pick<
   B4RunStream,
-  "agent_id" | "stream_mode" | "on_disconnect" | "if_not_exists" | "on_completion"
+  "agent_id" | "stream_mode" | "on_disconnect" | "if_not_exists" | "on_completion" | "webhook"
 >
 
 interface RetainedRestAnswer {
@@ -800,6 +821,8 @@ export function createPermissionService(options: PermissionServiceOptions): Perm
       const store = await backend.openThread(threadId, false, candidate.scope.generation)
       if (!store) throw new ProtocolError("not_found", { resource: "input" })
       const receiptId = receiptKey(candidate.scope.generation)
+      const { webhook: destination, ...publicControls } = rest ?? {}
+      const webhook = await prepareWebhook(options.webhooks, request, destination)
       const prepared = await prepareRuleIntents(
         options,
         request,
@@ -965,6 +988,7 @@ export function createPermissionService(options: PermissionServiceOptions): Perm
           generation: tx.scope.generation,
           turnId: previous.metadata.turnId,
           previousRunId: runId,
+          ...(webhook ? { webhook: webhook.summary } : {}),
           phase: "accepted" as const,
           continuation: "none" as const,
           submissionId: token,
@@ -984,7 +1008,7 @@ export function createPermissionService(options: PermissionServiceOptions): Perm
           ...previous.run,
           ...(rest
             ? {
-                ...rest,
+                ...publicControls,
                 metadata: Object.fromEntries(
                   Object.entries(params.metadata ?? {}).filter(([name]) => name !== "b4"),
                 ),
@@ -995,6 +1019,12 @@ export function createPermissionService(options: PermissionServiceOptions): Perm
           updated_at: timestamp,
           status: "pending" as const,
         }
+        // The creation stream must fit its opening frame before accepting
+        // the submission, including input and caller metadata absent from ASP.
+        if (bindingKind === "rest_creation")
+          frameEncoder(options.protocolLimits)("metadata", {
+            run: { ...run, metadata: { ...run.metadata, b4: metadata } },
+          })
         await tx.runs.put({
           run,
           metadata,
@@ -1004,6 +1034,7 @@ export function createPermissionService(options: PermissionServiceOptions): Perm
           preRunCheckpointId: thread.headCheckpointId,
           result: null,
         })
+        await webhook?.reserve(tx, continuationRunId, timestamp, previous.namespace)
         for (const entry of verified) {
           if (entry.grantId) {
             if (
@@ -1086,7 +1117,7 @@ export function createPermissionService(options: PermissionServiceOptions): Perm
           revision: thread.revision + 1,
           thread: { ...thread.thread, status: "busy", updated_at: timestamp },
         })
-        await tx.journal.append({
+        const predecessorEvent = await tx.journal.append({
           ownerRunId: runId,
           namespace: previous.namespace,
           event: {
@@ -1192,6 +1223,7 @@ export function createPermissionService(options: PermissionServiceOptions): Perm
             provenance: thread.protectedMetadata.provenance as Readonly<Record<string, unknown>>,
           },
         })
+        await checkAdmissionOutputs(tx, options, predecessorEvent.seq)
         await options.failpoint?.("beforeCommit")
         if (!runtimeAdmissionOpen(options.storage)) throw new ProtocolError("storage_unavailable")
         return rememberAdmissionBinding(

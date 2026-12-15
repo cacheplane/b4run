@@ -254,6 +254,31 @@ export interface B4Config {
      * A sole public runnable route is selected automatically when omitted. */
     readonly agentProtocol?: {
       readonly defaultAgentId?: string
+      /** Node delivery requires explicit caller authority. Private services also
+       * need an exact egress exception, rechecked before every connection. */
+      readonly webhooks?: {
+        readonly authorize: (input: {
+          readonly principal: B4Principal | undefined
+          readonly destination: string
+        }) => boolean | Promise<boolean>
+        readonly allowPrivate?: (url: URL, address: string) => boolean
+        /** Installation-wide outstanding reservations, including running segments. Default 128. */
+        readonly maxPending?: number
+      }
+      /** Positive service quotas. Omitted members inherit the protocol defaults.
+       * Optional snapshot/event ceilings apply to complete UTF-8 JSON payloads. */
+      readonly limits?: {
+        readonly requestBytes?: number
+        readonly pendingPrompts?: number
+        readonly snapshotBytes?: number
+        readonly eventBytes?: number
+        readonly inbox?: {
+          readonly entries?: number
+          readonly bytes?: number
+          readonly textBytes?: number
+        }
+        readonly viewer?: { readonly events?: number; readonly bytes?: number }
+      }
       /** Durable documents and managed-memory review. The host owns injected adapters. */
       readonly store?: {
         readonly adapter?: import("@b4run/sdk").StoreAdapter

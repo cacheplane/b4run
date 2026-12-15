@@ -1,3 +1,4 @@
+import { defaultProtocolLimits } from "../../runtime/protocol-limits.js"
 import { RequestBodyTooLargeError, readBoundedText } from "../bounded-body.js"
 import { ProtocolError } from "./errors.js"
 import { parseProtocolJson } from "./validate.js"
@@ -5,6 +6,11 @@ import { parseProtocolJson } from "./validate.js"
 // Capture the validated transport envelope once, independent of body stream
 // ownership. Every middleware invocation receives a fresh copy so mutation
 // cannot reach admission, a sibling Agent or a later authorization pass.
+const requestLimits = new WeakMap<Request, number>()
+export function bindProtocolRequestLimit(request: Request, bytes: number) {
+  requestLimits.set(request, bytes)
+}
+
 const envelopes = new WeakMap<Request, unknown>()
 export function protocolMiddlewareBody(request: Request): { body?: unknown } {
   return envelopes.has(request) ? { body: structuredClone(envelopes.get(request)) } : {}
@@ -16,7 +22,8 @@ export function bindProtocolBody(request: Request, body: unknown) {
 
 export async function readProtocolBody(request: Request): Promise<unknown> {
   try {
-    const body = parseProtocolJson(await readBoundedText(request, 1024 * 1024, { fatal: true }))
+    const limit = requestLimits.get(request) ?? defaultProtocolLimits.requestBytes
+    const body = parseProtocolJson(await readBoundedText(request, limit, { fatal: true }))
     bindProtocolBody(request, body)
     return body
   } catch (error) {

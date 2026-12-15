@@ -1,6 +1,8 @@
 import { readFileSync } from "node:fs"
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises"
+import { createServer } from "node:http"
 import { join } from "node:path"
+import type { B4Config } from "@b4run/core"
 import type { B4Thread } from "@b4run/sdk/agent-protocol"
 import type { CallbackManagerForLLMRun } from "@langchain/core/callbacks/manager"
 import { BaseChatModel } from "@langchain/core/language_models/chat_models"
@@ -28,7 +30,7 @@ afterEach(async () => {
   vi.doUnmock("@langchain/openai")
   for (const close of cleanup.splice(0).reverse()) await close()
 })
-async function boot() {
+async function boot(config?: B4Config) {
   const appRoot = await mkdtemp(join(import.meta.dirname, "../.protocol-http-"))
   cleanup.push(() => rm(appRoot, { force: true, recursive: true, maxRetries: 5 }))
   await writeFile(join(appRoot, "package.json"), '{"type":"module"}')
@@ -42,7 +44,12 @@ async function boot() {
     await mkdir(dir, { recursive: true })
     await writeFile(join(dir, "index.ts"), source)
   }
-  const server = await startRuntimeServer({ appRoot, port: 0, host: "127.0.0.1" })
+  const server = await startRuntimeServer({
+    appRoot,
+    port: 0,
+    host: "127.0.0.1",
+    ...(config ? { config } : {}),
+  })
   cleanup.push(server.close)
   const send = (path: string, body?: unknown, method = body === undefined ? "GET" : "POST") =>
     fetch(server.url + path, {
@@ -56,6 +63,59 @@ async function boot() {
 }
 
 describe("Agent Protocol over Node HTTP", () => {
+  it("delivers a temporary Run to an explicitly approved listener with a stable id on retry", async () => {
+    const received: { id: unknown; body: string }[] = []
+    const listener = createServer(async (req, res) => {
+      let body = ""
+      for await (const chunk of req) body += chunk
+      received.push({ id: req.headers["b4-webhook-id"], body })
+      res.writeHead(received.length === 1 ? 503 : 204).end()
+    })
+    await new Promise<void>((resolve) => listener.listen(0, "127.0.0.1", resolve))
+    cleanup.push(() => new Promise<void>((resolve) => listener.close(() => resolve())))
+    const address = listener.address()
+    if (!address || typeof address === "string") throw new Error("Missing listener")
+    const webhook = "http://127.0.0.1:" + address.port + "/callback"
+    const send = await boot({
+      server: {
+        agentProtocol: {
+          webhooks: {
+            maxPending: 1,
+            authorize: ({ destination }) => destination === webhook,
+            allowPrivate: (url, ip) => url.href === webhook && ip === "127.0.0.1",
+          },
+        },
+      },
+    })
+    const agent = await (await send("/agents/%2Fecho%23workflow")).json()
+    expect(agent).toMatchObject({
+      capabilities: { "run.b4.protocol": { webhooks: true } },
+      metadata: { b4: { limits: { pendingWebhooks: 1 } } },
+    })
+    const body = { agent_id: "/echo#workflow", input: { answer: 42 }, webhook }
+    expect((await send("/runs", { ...body, webhook: webhook + "2" })).status).toBe(403)
+    const result = (await (await send("/runs/wait", body)).json()) as { run: { run_id: string } }
+    expect(result).toMatchObject({ run: { status: "success" }, values: { answer: 42 } })
+    expect(JSON.stringify(result)).not.toContain(webhook)
+    const id = result.run.run_id
+    await vi.waitFor(
+      async () => {
+        expect(await (await send("/runs/" + id)).json()).toMatchObject({
+          metadata: { b4: { webhook: { state: "delivered", attempts: 2 } } },
+        })
+      },
+      { timeout: 12000, interval: 200 },
+    )
+    expect(received).toEqual([
+      { id, body: expect.any(String) },
+      { id, body: received[0]?.body },
+    ])
+    expect(JSON.parse(received[0]?.body ?? "")).toMatchObject({
+      run: { run_id: id, status: "success" },
+      values: { answer: 42 },
+    })
+    expect(received[0]?.body).not.toContain(webhook)
+  }, 20000)
   it("forwards the validated Run configuration to a workflow", async () => {
     const send = await boot()
     const response = await send("/runs/wait", {

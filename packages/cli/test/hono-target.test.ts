@@ -782,6 +782,10 @@ export default defineMemory({ schema: z.object({ fact: z.string() }) })
       ["permissions.store", "permissions: { store: { load: async () => {} } },"],
       ["memory.store", "memory: { store: { recall: async () => [] } },"],
       [
+        "server.agentProtocol.webhooks",
+        "server: { agentProtocol: { webhooks: { authorize: () => true } } },",
+      ],
+      [
         "server.agentProtocol.store.access",
         "server: { agentProtocol: { store: { access: () => false } } },",
       ],
@@ -895,6 +899,10 @@ export default defineMemory({ schema: z.object({ fact: z.string() }) })
       ["checkpointer", "checkpointer: { getTuple: async () => undefined },"],
       ["permissions.store", "permissions: { store: { load: async () => {} } },"],
       ["memory.store", "memory: { store: { recall: async () => [] } },"],
+      [
+        "server.agentProtocol.webhooks",
+        "server: { agentProtocol: { webhooks: { authorize: () => true } } },",
+      ],
       [
         "server.agentProtocol.store.access",
         "server: { agentProtocol: { store: { access: () => false } } },",

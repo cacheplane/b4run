@@ -1,4 +1,5 @@
 import type { AgentLimitsV1 } from "@b4run/sdk/agent-protocol"
+import { defaultProtocolLimits } from "../../runtime/protocol-limits.js"
 import type { RuntimeStorageHost } from "../../runtime/storage-host.js"
 import type { ProtocolThreadOptions } from "../../runtime/thread-resources.js"
 import { ProtocolError } from "./errors.js"
@@ -52,12 +53,10 @@ export function reserveViewer(
   signal.throwIfAborted()
   const state = observersFor(service.storage)
   if (state.closing) throw new ProtocolError("storage_unavailable")
+  const viewer = service.protocolLimits?.viewer ?? service.viewer ?? defaultProtocolLimits.viewer
   const active = state.viewers
   const count = active.get(threadId) ?? 0
-  if (
-    count >= (service.apAttachMaxViewers ?? 16) ||
-    (service.viewer && (service.viewer.events < 1 || service.viewer.bytes < 1))
-  )
+  if (count >= (service.apAttachMaxViewers ?? 16) || viewer.events < 1 || viewer.bytes < 1)
     throw new ProtocolError("capacity_exceeded")
   active.set(threadId, count + 1)
   signal.addEventListener(
@@ -115,7 +114,8 @@ export async function handleStreamRoutes(
     { once: true },
   )
   try {
-    const bytes = service.viewer?.bytes ?? 4 * 1024 * 1024
+    const bytes = (service.protocolLimits?.viewer ?? service.viewer ?? defaultProtocolLimits.viewer)
+      .bytes
     const subscription = await track(() =>
       openSubscription(service, request, threadId, filter, signal, () =>
         reserveViewer(service, threadId, signal),

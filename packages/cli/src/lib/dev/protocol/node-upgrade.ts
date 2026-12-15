@@ -1,6 +1,7 @@
 import { type IncomingMessage, STATUS_CODES } from "node:http"
 import type { Duplex } from "node:stream"
 import WebSocket, { WebSocketServer } from "ws"
+import { defaultProtocolLimits } from "../../runtime/protocol-limits.js"
 import { createProtocolThreadReader } from "../../runtime/thread-resources.js"
 import { requestPrincipal, setRequestPrincipal } from "../auth.js"
 import { corsResponseHeaders } from "../cors.js"
@@ -17,8 +18,6 @@ import { socketSubscriptions } from "./socket-subscriptions.js"
 import { parseProtocolJson } from "./validate.js"
 
 type Binding = NonNullable<RuntimeFetchHandler["websocket"]>
-const requestBytes = 1024 * 1024
-const viewerBytes = 4 * requestBytes
 
 /** Fail a handshake with an ordinary HTTP error before giving the socket to ws. */
 async function writeUpgradeResponse(socket: Duplex, response: Response) {
@@ -53,6 +52,7 @@ async function session(
   threadId: string,
   generation: string,
 ) {
+  const { viewer, requestBytes } = service.protocolLimits ?? defaultProtocolLimits
   const subscriptions = socketSubscriptions(service, initial, threadId, generation)
   const inbox: Buffer[] = []
   let bytes = 0
@@ -69,14 +69,16 @@ async function session(
     if (binary || !Buffer.isBuffer(data)) return close(1003)
     if (closed()) return
     bytes += data.length
-    if (bytes > viewerBytes || inbox.length >= 64) return close(1013)
+    if (data.length > requestBytes) return close(1009)
+    if (bytes > Math.max(viewer.bytes, requestBytes) || inbox.length >= Math.min(64, viewer.events))
+      return close(1013)
     inbox.push(data)
     wake?.()
   })
   const send = async (message: unknown) => {
     if (closed()) return
     const frame = JSON.stringify(message)
-    if (Buffer.byteLength(frame) + socket.bufferedAmount > viewerBytes) return close(1013)
+    if (Buffer.byteLength(frame) + socket.bufferedAmount > viewer.bytes) return close(1013)
     await new Promise<void>((resolve, reject) => {
       const deadline = setTimeout(() => close(1013), 30000)
       socket.send(frame, (error) => {
@@ -170,7 +172,7 @@ export function createNodeUpgrade(core: RuntimeFetchHandler) {
   const server = new WebSocketServer({
     noServer: true,
     perMessageDeflate: false,
-    maxPayload: requestBytes,
+    maxPayload: core.websocket?.requestBytes ?? defaultProtocolLimits.requestBytes,
   })
   const pending = new Set<Duplex>()
   core.shutdownController.signal.addEventListener(

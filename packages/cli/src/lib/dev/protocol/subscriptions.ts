@@ -7,6 +7,7 @@ import type {
   RuntimeTransaction,
 } from "@b4run/sdk/agent-protocol"
 import { oldestReplaySeq } from "../../runtime/journal-history.js"
+import { checkProtocolOutput } from "../../runtime/protocol-limits.js"
 import {
   createProtocolThreadReader,
   type ProtocolThreadOptions,
@@ -166,6 +167,7 @@ export async function openSubscription(
     if (cursor < snapshot.throughSeq && (await tx.journal.read(cursor, 1))[0]?.seq !== cursor + 1)
       resync(snapshot, oldestSeq)
     const baseline = await hydration(tx, snapshot, cursor, oldestSeq, filter, signal)
+    if (baseline) checkProtocolOutput(baseline, options.protocolLimits?.snapshotBytes)
     return { generation, cursor, baseline }
   })
   const { generation } = initial
@@ -191,8 +193,10 @@ export async function openSubscription(
               resync(snapshot, await oldestReplaySeq(tx, snapshot))
             checkRecord(row, generation)
             cursor = row.seq
-            if (matches ? matches(row.event) : matchesStream(filter, row.event))
+            if (matches ? matches(row.event) : matchesStream(filter, row.event)) {
+              checkProtocolOutput(row.event, options.protocolLimits?.eventBytes)
               return { event: row.event }
+            }
           }
           return { more: cursor < snapshot.throughSeq }
         })

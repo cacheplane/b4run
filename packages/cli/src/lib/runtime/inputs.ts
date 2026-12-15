@@ -45,8 +45,10 @@ import {
   validateOperationAuthority,
   validateOperationRunAuthority,
 } from "./operation-ledger.js"
+import { defaultProtocolLimits, resolveProtocolLimits } from "./protocol-limits.js"
 import { authorizeInheritedAgents } from "./state.js"
 import { runtimeAdmissionOpen, runtimeStorageRegistration } from "./storage-host.js"
+import { checkAdmissionOutputs } from "./thread-projection.js"
 
 /** Called only after the existing guarded resolver selected/authorized child. */
 export async function childInputExecution(
@@ -89,7 +91,10 @@ export async function childInputExecution(
 }
 
 export interface InputServiceOptions
-  extends Pick<AdmissionServiceOptions, "storage" | "deploymentId" | "policy" | "authorizeAgent"> {
+  extends Pick<
+    AdmissionServiceOptions,
+    "storage" | "deploymentId" | "policy" | "authorizeAgent" | "protocolLimits" | "historyKey"
+  > {
   /** Pure trusted native namespace/Agent correspondence; no provider work. */
   readonly resolveTarget: (context: {
     readonly request: Request
@@ -269,7 +274,7 @@ async function inputFact(
   disposition: "accepted" | "applied" | "not_applied",
   reason?: string,
 ) {
-  await tx.journal.append({
+  return tx.journal.append({
     namespace: row.namespace,
     ownerRunId: row.runId,
     event: {
@@ -324,14 +329,10 @@ export async function retireActiveInputs(
 }
 export function createInputService(options: InputServiceOptions) {
   const backend = runtimeStorageRegistration(options.storage)
-  const limits = options.limits ?? { entries: 128, bytes: 1048576, textBytes: 65536 }
-  if (
-    Object.values(limits).some((value) => !Number.isSafeInteger(value) || value < 1) ||
-    limits.entries > 128 ||
-    limits.bytes > 1048576 ||
-    limits.textBytes > 65536
-  )
-    throw new Error("Invalid injection inbox limits")
+  const protocol = options.protocolLimits ?? defaultProtocolLimits
+  const limits = options.limits
+    ? resolveProtocolLimits({ inbox: options.limits }).inbox
+    : protocol.inbox
   async function inject(
     request: Request,
     threadId: string,
@@ -651,7 +652,7 @@ export function createInputService(options: InputServiceOptions) {
     const bytes = new TextEncoder().encode(params.message.content).byteLength
     if (
       bytes > limits.textBytes ||
-      new TextEncoder().encode(JSON.stringify(value)).byteLength > 1048576
+      new TextEncoder().encode(JSON.stringify(value)).byteLength > protocol.requestBytes
     )
       throw new ProtocolError("body_too_large")
     let result: InputReceiptResultV1
@@ -759,7 +760,8 @@ export function createInputService(options: InputServiceOptions) {
             v: 1,
             generation: tx.scope.generation,
             namespaceGeneration: target.namespaceGeneration,
-            order: Math.max(0, ...inbox.map((row) => injectionPayload(row).order)) + 1,
+            order:
+              inbox.reduce((highest, row) => Math.max(highest, injectionPayload(row).order), 0) + 1,
             receiptId,
             message,
           } satisfies InjectionPayload,
@@ -767,7 +769,8 @@ export function createInputService(options: InputServiceOptions) {
         await tx.receipts.put(receipt)
         const acceptedInput = await tx.inbox.get(inputId)
         if (!acceptedInput) throw new ProtocolError("storage_unavailable")
-        await inputFact(tx, acceptedInput, run.metadata.turnId, "accepted")
+        const accepted = await inputFact(tx, acceptedInput, run.metadata.turnId, "accepted")
+        await checkAdmissionOutputs(tx, options, accepted.seq)
         await options.failpoint?.("beforeCommit")
         return { runId, b4: { v: 1, receipt: receipt.receipt } }
       })

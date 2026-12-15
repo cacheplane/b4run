@@ -20,6 +20,7 @@ import { stripReservedThreadMetadata } from "../dev/thread-metadata.js"
 import { activities } from "./activity-projection.js"
 import { oldestReplaySeq } from "./journal-history.js"
 import { hash } from "./operation-ledger.js"
+import { checkProtocolOutput, defaultProtocolLimits } from "./protocol-limits.js"
 import type { ProtocolThreadOptions } from "./thread-resources.js"
 
 type Cut = RuntimeSnapshot & { readonly thread: RuntimeThreadRecord }
@@ -211,10 +212,46 @@ async function cursorSelection(cut: Cut, cursor: string, key?: CryptoKey) {
   return selection
 }
 
+/** Check only facts appended by this mutation. Existing replay can have
+ * been written under a different deployment limit. */
+export async function checkJournalOutputs(
+  tx: RuntimeTransaction,
+  firstSeq: number,
+  throughSeq: number,
+  eventBytes: number | undefined,
+) {
+  if (eventBytes === undefined) return
+  let cursor = firstSeq - 1
+  while (cursor < throughSeq) {
+    const page = await tx.journal.read(cursor, Math.min(16, throughSeq - cursor))
+    if (!page.length) throw new ProtocolError("storage_unavailable")
+    for (const record of page) {
+      if (record.seq !== cursor + 1) throw new ProtocolError("storage_unavailable")
+      checkProtocolOutput(record.event, eventBytes)
+      cursor = record.seq
+    }
+  }
+}
+
+/** Validate the fully stamped wire records under the same writer lock as
+ * admission. No work or receipt survives an unrepresentable initial cut. */
+export async function checkAdmissionOutputs(
+  tx: RuntimeTransaction,
+  options: Pick<ProtocolThreadOptions, "historyKey" | "protocolLimits">,
+  firstSeq: number,
+) {
+  const { eventBytes, snapshotBytes } = options.protocolLimits ?? defaultProtocolLimits
+  if (eventBytes === undefined && snapshotBytes === undefined) return
+  const cut = await tx.snapshot()
+  if (!cut.thread) throw new ProtocolError("storage_unavailable")
+  await checkJournalOutputs(tx, firstSeq, cut.throughSeq, eventBytes)
+  if (snapshotBytes !== undefined) await projectThread(tx, { ...cut, thread: cut.thread }, options)
+}
+
 export async function projectThread(
   tx: RuntimeTransaction,
   cut: Cut,
-  options: ProtocolThreadOptions,
+  options: Pick<ProtocolThreadOptions, "historyKey" | "protocolLimits">,
   collection = false,
 ): Promise<Thread> {
   const { thread: row, throughSeq, scope } = cut
@@ -277,7 +314,8 @@ export async function projectThread(
   )
 
   const pending = pendingInputs(cut)
-  if (pending.length > 64) throw new ProtocolError("capacity_exceeded")
+  if (pending.length > (options.protocolLimits ?? defaultProtocolLimits).pendingPrompts)
+    throw new ProtocolError("capacity_exceeded")
   const current = summaries(cut)
   if (current.run?.continuation === "waiting" && pending.length === 0) invalidCut()
   const b4: RecoveryV1 = {
@@ -319,11 +357,13 @@ export async function projectThread(
   }
   const ids = new Set(result.messages?.map((message) => message.id))
   const additional = recoveredMessages.filter((message) => !ids.has(message.id))
-  return {
+  const snapshot = {
     ...result,
     metadata: { ...metadata, b4 },
     ...(additional.length ? { messages: [...(result.messages ?? []), ...additional] } : {}),
   }
+  checkProtocolOutput(snapshot, options.protocolLimits?.snapshotBytes)
+  return snapshot
 }
 
 export async function projectThreadHistory(
@@ -395,7 +435,7 @@ export async function projectThreadHistory(
     options.historyKey,
     offset === states.length,
   )
-  return page.map(({ cp, items, fragmentIndex }) => ({
+  const snapshots = page.map(({ cp, items, fragmentIndex }) => ({
     checkpoint: { checkpoint_id: cp.state.checkpoint.checkpoint_id },
     values: publicValues(cp.state),
     ...(cp.state.messages ? { messages: parsePublicMessages(cp.state.messages) } : {}),
@@ -428,4 +468,7 @@ export async function projectThreadHistory(
       },
     },
   }))
+  for (const snapshot of snapshots)
+    checkProtocolOutput(snapshot, options.protocolLimits?.snapshotBytes)
+  return snapshots
 }

@@ -659,6 +659,8 @@ export interface AgentInspectionBounds {
 export interface AgentLimitsV1 {
   readonly requestBytes: number
   readonly pendingPrompts: number
+  /** Outstanding callback reservations for the installation, when supported. */
+  readonly pendingWebhooks?: number
   readonly snapshotBytes?: number
   readonly eventBytes?: number
   readonly inbox?: {

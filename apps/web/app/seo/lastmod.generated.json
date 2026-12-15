@@ -207,9 +207,9 @@
       "recordDigest": "6051d855de0dd67d99a69848f5e3836b396034c0921c8639ce4978c202d57794"
     },
     "/docs/configuration": {
-      "lastModified": "2026-12-14T23:40:25.000Z",
-      "sourceDigest": "487d2cc215230886207d4af88f9bf16d2a16fe9e339153781e6f2f632d55fe80",
-      "recordDigest": "424dcd56e251bcec60878d9832327532fa9a98d929c87bd4070b79e15b832ebf"
+      "lastModified": "2026-12-15T05:37:52.000Z",
+      "sourceDigest": "61962914703fdb6b6afd5ccc07eba6ac309649b340bb8b655bd71508a256441c",
+      "recordDigest": "88ad92a4c4abced0f66a9dfda5da4edaf7580118ae5248056143529dc4a2ab2f"
     },
     "/docs/context-management": {
       "lastModified": "2026-10-20T19:28:17.000Z",
@@ -252,9 +252,9 @@
       "recordDigest": "80c35fa2ed1ac036a6f052d0349a5bb13570467c95423908aff1f3e1b7871126"
     },
     "/docs/dev-server/agent-protocol": {
-      "lastModified": "2026-12-15T03:22:07.000Z",
-      "sourceDigest": "ee0e14ff696fde8a6f0366aa38cabf1de356e1f4761b526ace6b7d6ff9480edc",
-      "recordDigest": "b4713a0cbe410736d0cc8954031b3976e86f447445c086d74abc77a73ed8094d"
+      "lastModified": "2026-12-15T05:35:32.000Z",
+      "sourceDigest": "dc7c4a04a08481e533d153821095387af9f9937c92c371f246843136f90c190d",
+      "recordDigest": "89548686ac40151d39ee3eb7f7ea85c7a8fa6e49d6d0ad104e1671e9ef8ea9b7"
     },
     "/docs/embedding": {
       "lastModified": "2026-12-14T23:40:25.000Z",

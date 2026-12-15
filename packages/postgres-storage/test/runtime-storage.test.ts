@@ -5,6 +5,102 @@ import { bound, ids, realBackend, runtime, sharedContract } from "./fixtures/run
 describe.skipIf(process.env.B4_TEST_PGSTORAGE !== "1")("real Postgres runtime conformance", () => {
   const backend = realBackend()
   sharedContract(backend)
+  it("serializes the last webhook slot across independent writers and expires the winner", {
+    timeout: 30_000,
+  }, async () => {
+    const { run, thread } = await import("./fixtures/runtime-data.ts")
+    const { postgresRuntimeStorage } = await import("../src/runtime/host.ts")
+    const naming = backend.naming()
+    const hosts: import("@b4run/sdk/agent-protocol").RuntimeStorageRegistrationOptions[] = []
+    try {
+      for (const pool of [backend.first, backend.second]) {
+        await postgresRuntimeStorage({ pool, ...naming })((host) => {
+          hosts.push(host)
+          return { installationId: host.installationId }
+        })
+      }
+      const settledAt = new Date().toISOString()
+      const competing = await Promise.all(
+        hosts.map(async (host) => {
+          const threadId = crypto.randomUUID()
+          const runId = crypto.randomUUID()
+          const store = await host.openThread(threadId, true)
+          if (!store) throw new Error("Missing writer")
+          const entry = {
+            kind: "webhook",
+            entryId: runId,
+            runId,
+            status: "accepted",
+            createdAt: settledAt,
+            namespace: [],
+            payload: { destination: "https://example.com" },
+          } as const
+          return store.transaction(async (tx) => {
+            const { generation } = tx.scope
+            const record = {
+              ...run,
+              run: { ...run.run, run_id: runId, thread_id: threadId, status: "success" },
+              metadata: { ...run.metadata, generation, turnId: runId, phase: "settled", settledAt },
+              result: { values: { opaque: "preserve\u0000me\ud800" } },
+            } as const
+            await tx.runs.put(record)
+            await tx.thread.put({
+              ...thread,
+              generation,
+              currentRunId: runId,
+              thread: { ...thread.thread, thread_id: threadId },
+            })
+            const accepted = await tx.reserveWebhook?.(entry, 1)
+            if (accepted)
+              await tx.receipts.put({
+                receiptId: runId,
+                state: "accepted",
+                fingerprint: "private",
+                receipt: {
+                  submissionId: runId,
+                  submissionKind: "b4",
+                  runId,
+                  turnId: runId,
+                  acceptedAt: settledAt,
+                  replayed: false,
+                  disposition: "accepted",
+                },
+              })
+            return {
+              accepted,
+              store,
+              entry,
+              record,
+              candidate: { threadId, generation, runId, entryId: runId },
+            }
+          })
+        }),
+      )
+      expect(competing.map(({ accepted }) => accepted).sort()).toEqual([false, true])
+      const winner = competing.find(({ accepted }) => accepted)
+      if (!winner || !hosts[0]) throw new Error("Missing winner")
+      expect(await hosts[0].execution?.listCandidates()).toEqual([])
+      expect(await hosts[0].webhookCandidates?.(settledAt)).toEqual([winner.candidate])
+      const { store, entry, record } = winner
+      await store.transaction(async (tx) => {
+        await tx.inbox.put({ ...entry, status: "not_applied", payload: {} })
+        await tx.runs.put({
+          ...record,
+          metadata: { ...record.metadata, webhook: { state: "failed", attempts: 1 } },
+        })
+      })
+      const expires = new Date(Date.parse(settledAt) + 7 * 24 * 60 * 60 * 1000).toISOString()
+      const { threadId, generation } = winner.candidate
+      expect(await hosts[0].retentionCandidates?.(expires, "")).toEqual([{ threadId, generation }])
+      await store.transaction(async (tx) => {
+        await tx.retain?.(expires)
+        expect(await tx.runs.get(entry.runId)).toEqual(record)
+        expect(await tx.inbox.list()).toEqual([])
+      })
+    } finally {
+      await Promise.all(hosts.map((host) => host.close()))
+    }
+  })
   it("serializes real concurrent cold boots and preserves legacy tables", async () => {
     const { openPostgresRuntimeInstallation } = await runtime()
     await backend.first.query("CREATE TABLE public.b4_threads (payload text)")

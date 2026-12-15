@@ -641,6 +641,22 @@ consolidation and reflection.
 server?: {
   agentProtocol?: {
     defaultAgentId?: string
+    webhooks?: {
+      authorize: (input: {
+        readonly principal: B4Principal | undefined
+        readonly destination: string
+      }) => boolean | Promise<boolean>
+      allowPrivate?: (url: URL, address: string) => boolean
+      maxPending?: number
+    }
+    limits?: {
+      requestBytes?: number
+      pendingPrompts?: number
+      snapshotBytes?: number
+      eventBytes?: number
+      inbox?: { entries?: number; bytes?: number; textBytes?: number }
+      viewer?: { events?: number; bytes?: number }
+    }
     store?: {
       adapter?: StoreAdapter
       access?: StoreAccessPolicy
@@ -682,6 +698,20 @@ does not name a public runnable route. A sole public runnable route is the
 automatic catalog default when this setting is omitted. With multiple routes,
 explicit Agent IDs remain usable; omitted selection reports `agent_required`.
 A configured default denied to the caller never falls back to another route.
+
+#### `server.agentProtocol.limits`
+
+Set [service limits](/docs/dev-server/agent-protocol#configure-service-limits)
+for request bytes, pending prompts, input queues, observer buffers and
+individual events or snapshots. Each override must be a positive integer.
+
+#### `server.agentProtocol.webhooks`
+
+Configure [Run callbacks](/docs/dev-server/agent-protocol#receive-a-run-result-by-webhook)
+on Node. The default caller policy denies all destinations. Return `true`
+from `authorize({ principal, destination })` to permit a specific callback.
+Use `allowPrivate(url, address)` only for trusted internal receivers.
+Set `maxPending` to bound outstanding callbacks across the installation.
 
 #### `server.agentProtocol.store`
 

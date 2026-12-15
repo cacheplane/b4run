@@ -116,8 +116,31 @@ export function sqliteRuntimeStorage(
     try {
       return register({
         supportsCopy: true,
+        async webhookCandidates(now) {
+          return read((db) =>
+            db
+              .prepare(
+                `SELECT i.thread_id,i.generation,i.owner_run_id,i.id
+               FROM inbox i JOIN scopes s USING(thread_id,generation)
+               JOIN runs r ON r.thread_id=i.thread_id AND r.generation=i.generation AND r.id=i.owner_run_id
+               WHERE s.deleted=0 AND i.status='accepted' AND json_extract(i.payload,'$.kind')='webhook'
+                 AND json_extract(r.payload,'$.metadata.phase')='settled'
+                 AND (COALESCE(json_extract(i.payload,'$.payload.nextAttemptAt'),'')<=?
+                   OR json_extract(r.payload,'$.metadata.settledAt')<=?)
+               ORDER BY json_extract(r.payload,'$.metadata.settledAt'),i.id LIMIT 32`,
+              )
+              .all(now, new Date(Date.parse(now) - 10 * 60 * 1000).toISOString())
+              .map((row) => ({
+                threadId: String(row.thread_id),
+                generation: String(row.generation),
+                runId: String(row.owner_run_id),
+                entryId: String(row.id),
+              })),
+          )
+        },
         async retentionCandidates(now, after) {
           const time = Date.parse(now)
+          const cutoff = new Date(time - RECEIPT_WINDOW_MS).toISOString()
           return read((db) =>
             db
               .prepare(`SELECT s.thread_id,s.generation FROM scopes s LEFT JOIN projections p USING(thread_id,generation)
@@ -126,9 +149,12 @@ export function sqliteRuntimeStorage(
  AND ((s.through_seq>0 AND (json_extract(p.payload,'$.rawBytes') IS NULL OR json_extract(p.payload,'$.oldestAt')<=?))
  OR EXISTS(SELECT 1 FROM receipts r JOIN runs u ON u.thread_id=r.thread_id AND u.generation=r.generation AND u.id=r.owner_run_id
  WHERE r.thread_id=s.thread_id AND r.generation=s.generation AND r.status='accepted'
+ AND json_extract(u.payload,'$.metadata.settledAt')<=?)
+ OR EXISTS(SELECT 1 FROM inbox i JOIN runs u ON u.thread_id=i.thread_id AND u.generation=i.generation AND u.id=i.owner_run_id
+ WHERE i.thread_id=s.thread_id AND i.generation=s.generation AND i.status<>'accepted' AND json_extract(i.payload,'$.kind')='webhook'
  AND json_extract(u.payload,'$.metadata.settledAt')<=?))
  ORDER BY s.thread_id LIMIT 16`)
-              .all(after, time - REPLAY_WINDOW_MS, new Date(time - RECEIPT_WINDOW_MS).toISOString())
+              .all(after, time - REPLAY_WINDOW_MS, cutoff, cutoff)
               .map((row) => ({
                 threadId: String(row.thread_id),
                 generation: String(row.generation),
@@ -244,7 +270,9 @@ export function sqliteRuntimeStorage(
             return read((db) =>
               db
                 .prepare(
-                  "SELECT t.payload AS thread,r.payload AS run FROM threads t JOIN scopes s USING(thread_id,generation) JOIN runs r ON r.id=t.current_run_id WHERE s.deleted=0 AND s.execution_owner IS NULL",
+                  `SELECT t.payload AS thread,r.payload AS run FROM threads t JOIN scopes s USING(thread_id,generation) JOIN runs r ON r.id=t.current_run_id WHERE s.deleted=0 AND s.execution_owner IS NULL
+                   AND NOT EXISTS(SELECT 1 FROM inbox i WHERE i.thread_id=t.thread_id AND i.generation=t.generation
+                     AND i.status='accepted' AND json_extract(i.payload,'$.kind')='webhook')`,
                 )
                 .all()
                 .flatMap((row) => {

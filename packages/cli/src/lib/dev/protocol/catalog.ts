@@ -319,7 +319,7 @@ function uint(value: unknown, path: string): void {
 function validateLimits(limits: AgentLimitsV1): void {
   uint(limits.requestBytes, "limits.requestBytes")
   uint(limits.pendingPrompts, "limits.pendingPrompts")
-  for (const key of ["snapshotBytes", "eventBytes"] as const) {
+  for (const key of ["snapshotBytes", "eventBytes", "pendingWebhooks"] as const) {
     if (limits[key] !== undefined) uint(limits[key], `limits.${key}`)
   }
   for (const [name, keys] of Object.entries({

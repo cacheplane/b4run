@@ -146,6 +146,16 @@ export function collectEdgeCapabilityViolations(
     }
   }
 
+  if (config.server?.agentProtocol?.webhooks !== undefined) {
+    violations.push({
+      capability: "durable Agent Protocol webhooks",
+      source: "`server.agentProtocol.webhooks` in b4.config.ts",
+      reason:
+        "the emitted worker cannot serialize callback policies or run the durable delivery worker",
+      remedy: "Configure webhooks on a Node host",
+    })
+  }
+
   const storePolicy = config.server?.agentProtocol?.store
   for (const field of ["access", "candidateWrite"] as const) {
     if (storePolicy?.[field] === undefined) continue

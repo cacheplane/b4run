@@ -26,6 +26,7 @@ import {
   runAuthorityFacts,
   subject,
 } from "./operation-ledger.js"
+import { checkProtocolOutput } from "./protocol-limits.js"
 import type { SandboxManager } from "./sandbox-manager.js"
 import {
   appendState,
@@ -38,12 +39,19 @@ import {
   requireSafeMessages,
 } from "./state.js"
 import { runtimeAdmissionOpen, runtimeStorageRegistration } from "./storage-host.js"
-import { activities, ancestry, projectThread, projectThreadHistory } from "./thread-projection.js"
+import {
+  activities,
+  ancestry,
+  checkJournalOutputs,
+  projectThread,
+  projectThreadHistory,
+} from "./thread-projection.js"
+import { webhookInFlight } from "./webhooks.js"
 import { STAGED_CREATES_MAX_IN_FLIGHT } from "./workspace-protocol.js"
 
 export type ProtocolThreadOptions = Pick<
   AdmissionServiceOptions,
-  "storage" | "deploymentId" | "policy" | "authorizeAgent"
+  "storage" | "deploymentId" | "policy" | "authorizeAgent" | "protocolLimits"
 > & {
   readonly supportsStateTransfer?: AdmissionServiceOptions["supportsStateTransfer"]
   readonly isInspecting?: AdmissionServiceOptions["isInspecting"]
@@ -252,6 +260,7 @@ export async function copyProtocolThread<T>(
       })
       let parent: string | null = null
       let step = 0
+      let throughSeq = 0
       for (const { cp, origin, activity } of records.reverse()) {
         const checkpointId = cp.state.checkpoint.checkpoint_id
         const remapped = crypto.randomUUID()
@@ -271,7 +280,7 @@ export async function copyProtocolThread<T>(
             activity,
           },
         )
-        await appendState(destination, copied, "fork", ++step)
+        throughSeq = await appendState(destination, copied, "fork", ++step)
         parent = remapped
       }
       const selected = chain[0]?.state ?? current.thread
@@ -323,6 +332,9 @@ export async function copyProtocolThread<T>(
         ).ok
       )
         absent()
+      // Both copy and fork start a fresh journal. Fork admission adds its own
+      // events only after these transferred checkpoints.
+      await checkJournalOutputs(destination, 1, throughSeq, options.protocolLimits?.eventBytes)
       return afterCopy(destination)
     })
   } catch (error) {
@@ -500,13 +512,17 @@ export function createProtocolThreadService(options: ProtocolThreadOptions): Pro
         results.push(item)
       }
       const offset = query.offset ?? 0
-      return results
+      const page = results
         .sort(
           (a, b) =>
             Date.parse(b.created_at) - Date.parse(a.created_at) ||
             a.thread_id.localeCompare(b.thread_id),
         )
         .slice(offset, offset + (query.limit ?? 10))
+      // Only returned samples are subject to the output limit. An oversized
+      // filtered-out Thread must not prevent unrelated searches.
+      for (const sample of page) checkProtocolOutput(sample, options.protocolLimits?.snapshotBytes)
+      return page
     },
     history: (request, id, query) =>
       read(request, id, "thread.history", (tx, cut) =>
@@ -540,7 +556,14 @@ export function createProtocolThreadService(options: ProtocolThreadOptions): Pro
             if (options.supportsStateTransfer && !(await options.supportsStateTransfer(agentId)))
               throw new ProtocolError("not_supported", { feature: "stateEdit" })
             await patchState(tx, cut, body, agentId, await options.stateFields(agentId))
-            return projectThread(tx, await authorizedCut(options, request, tx), options)
+            const updated = await authorizedCut(options, request, tx)
+            await checkJournalOutputs(
+              tx,
+              cut.throughSeq + 1,
+              updated.throughSeq,
+              options.protocolLimits?.eventBytes,
+            )
+            return projectThread(tx, updated, options)
           }
           if (!body.metadata || Object.keys(body.metadata).length === 0)
             return projectThread(tx, cut, options)
@@ -576,6 +599,7 @@ export function createProtocolThreadService(options: ProtocolThreadOptions): Pro
           await checkIdle(tx, cut)
           checkOpen()
           if (options.isInspecting?.(id)) throw new ProtocolError("thread_busy")
+          if (cut.inbox.some(webhookInFlight)) throw new ProtocolError("thread_busy")
           if (!options.deleteThread) throw new ProtocolError("not_supported")
           await options.deleteThread(tx, cut)
         },

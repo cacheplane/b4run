@@ -4,6 +4,7 @@ import { eventsFromState, nativeThreadUUID } from "@b4run/ag-ui/view"
 import type { RecoveryV1, RuntimeJournalRecord, RuntimeRunRecord } from "@b4run/sdk/agent-protocol"
 import { checkpointRoutes } from "../../runtime/checkpoint-route-provenance.js"
 import { historyPage } from "../../runtime/journal-history.js"
+import { checkProtocolOutput } from "../../runtime/protocol-limits.js"
 import { runtimeStorageRegistration } from "../../runtime/storage-host.js"
 import { projectThread } from "../../runtime/thread-projection.js"
 import { createProtocolThreadReader } from "../../runtime/thread-resources.js"
@@ -16,6 +17,12 @@ import { requireEmptyBody, requireNoQuery } from "./http.js"
 import { nativeAddress, nativeChunks, nativeEnd, nativeEvents } from "./native-post.js"
 import type { ProtocolBoot } from "./routes.js"
 import type { ProtocolServices } from "./services.js"
+
+function snapshotResponse(options: ProtocolBoot, snapshot: unknown) {
+  // The native projection can add a replay log to the standard snapshot.
+  checkProtocolOutput(snapshot, options.protocolLimits.snapshotBytes)
+  return Response.json(snapshot, { headers: { "cache-control": "no-store" } })
+}
 
 /** The original native ID is a selector only. Both the thread policy and
  * the persisted Agent's middleware must authorize the caller before replay. */
@@ -102,17 +109,14 @@ export async function readNativeSnapshot(
     ).ok
   )
     throw new ProtocolError("not_found")
-  return Response.json(
-    {
-      thread_id: alias,
-      created_at: thread.created_at,
-      updated_at: thread.updated_at,
-      status: thread.status,
-      metadata: {},
-      values: { agui: { events, warnings, truncated } },
-    },
-    { headers: { "cache-control": "no-store" } },
-  )
+  return snapshotResponse(options, {
+    thread_id: alias,
+    created_at: thread.created_at,
+    updated_at: thread.updated_at,
+    status: thread.status,
+    metadata: {},
+    values: { agui: { events, warnings, truncated } },
+  })
 }
 
 // Standard Runs have no native submission. Rebuild their visible stream
@@ -293,21 +297,18 @@ async function protocolSnapshot(
         } else events.push(event)
       }
     }
-    return Response.json(
-      {
-        ...thread,
-        thread_id: selector,
-        values: {
-          ...thread.values,
-          agui: {
-            events,
-            truncated: start > 0,
-            warnings: [],
-            canonicalThreadId: threadId,
-          },
+    return snapshotResponse(options, {
+      ...thread,
+      thread_id: selector,
+      values: {
+        ...thread.values,
+        agui: {
+          events,
+          truncated: start > 0,
+          warnings: [],
+          canonicalThreadId: threadId,
         },
       },
-      { headers: { "cache-control": "no-store" } },
-    )
+    })
   })
 }

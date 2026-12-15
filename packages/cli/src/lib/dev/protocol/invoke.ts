@@ -131,6 +131,7 @@ export async function invokeProtocolRoute(
   context: Invocation,
   permissions: PermissionService,
   stateFields: NonNullable<ProtocolServices["stateFields"]>,
+  historyKey?: CryptoKey,
 ): Promise<RunWaitResponse> {
   const { store, run: row, signal, stopSignal } = context
   const { run } = row
@@ -558,6 +559,7 @@ export async function invokeProtocolRoute(
           proposals,
           options.approvalGrants?.mode ?? "off",
           checkpointer,
+          { protocolLimits: options.protocolLimits, ...(historyKey ? { historyKey } : {}) },
         )
       return pending
     })

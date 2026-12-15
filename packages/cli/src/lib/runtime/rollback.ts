@@ -128,7 +128,12 @@ export async function finishRollback(
       const row = await tx.runs.get(job.runId)
       if (!thread || !row?.preRunState) throw new ProtocolError("storage_unavailable")
       const checkpoints = await preflight(tx, thread, row)
-      if (!row.unwoundAt || row.metadata.phase !== "settled") return false
+      if (
+        !row.unwoundAt ||
+        row.metadata.phase !== "settled" ||
+        row.metadata.webhook?.state === "pending"
+      )
+        return false
       const now = new Date().toISOString()
       const revision = thread.revision + 1
       for (const cp of checkpoints) await cleanWrites(tx, cp, job.runId)

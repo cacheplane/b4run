@@ -1759,6 +1759,7 @@ export const AGENT_PROTOCOL_DEFINITIONS: Readonly<Record<string, ContractSchema>
     {
       requestBytes: uint,
       pendingPrompts: uint,
+      pendingWebhooks: uint,
       snapshotBytes: uint,
       eventBytes: uint,
       inbox: object({ entries: uint, bytes: uint, textBytes: uint }, [

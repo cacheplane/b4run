@@ -5,6 +5,8 @@ import {
   retainedReceipt,
 } from "@b4run/sdk/internal/runtime-identity"
 import type { SqlClient } from "../sql.js"
+import { withoutWebhook } from "./inbox.js"
+import { runtimeFields } from "./runtime-fields.js"
 
 type Table = (value: string) => string
 export const unresolvedTemporary = (name: Table) => `EXISTS (SELECT 1 FROM ${name("maintenance")} m
@@ -21,7 +23,7 @@ export async function expireTemporary(client: SqlClient, name: Table, now: strin
        FROM ${name("retained_subjects")} s CROSS JOIN LATERAL (
          SELECT MAX(seq) AS cursor FROM ${name("journal")} j
          WHERE j.thread_id=s.thread_id AND j.generation=s.generation
-           AND COALESCE(j.payload::json->>'recordedAt',j.payload::json#>>'{event,params,timestamp}')::numeric<=$1
+           AND COALESCE(${runtimeFields("j.payload")}->>'recordedAt',${runtimeFields("j.payload")}#>>'{event,params,timestamp}')::numeric<=$1
        ) j WHERE j.cursor IS NOT NULL LIMIT 32 FOR UPDATE OF s SKIP LOCKED
      ), marked AS (
        UPDATE ${name("retained_subjects")} s SET
@@ -42,8 +44,8 @@ export async function expireTemporary(client: SqlClient, name: Table, now: strin
      JOIN ${name("retained_subjects")} s USING(thread_id,generation)
      LEFT JOIN ${name("retained_runs")} u ON u.id=r.owner_run_id AND u.thread_id=r.thread_id AND u.generation=r.generation
      WHERE r.status='accepted' AND NOT ${unresolvedTemporary(name)}
-       AND COALESCE(u.payload::json#>>'{metadata,settledAt}',s.retained_at)<=$1
-       AND COALESCE(u.payload::json#>>'{metadata,webhook,state}','')<>'pending'
+       AND COALESCE(${runtimeFields("u.payload")}#>>'{metadata,settledAt}',s.retained_at)<=$1
+       AND COALESCE(${runtimeFields("u.payload")}#>>'{metadata,webhook,state}','')<>'pending'
        AND NOT (r.payload::json#>>'{operation,method}'='input.inject'
          AND r.payload::json#>>'{receipt,disposition}'='accepted')
      LIMIT 64 FOR UPDATE OF r SKIP LOCKED`,
@@ -64,8 +66,21 @@ export async function expireTemporary(client: SqlClient, name: Table, now: strin
         row.id,
       ])
   }
+  // Settlement can predate Thread cleanup, so expire the summary independently.
+  const deliveries = await client.query<{ id: string; payload: string }>(
+    `SELECT id,payload FROM ${name("retained_runs")}
+     WHERE ${runtimeFields("payload")}#>>'{metadata,settledAt}'<=$1 AND ${runtimeFields("payload")}#>>'{metadata,webhook,state}' IN ('delivered','failed')
+     LIMIT 64 FOR UPDATE SKIP LOCKED`,
+    [settledBy],
+  )
+  for (const row of deliveries.rows) {
+    await client.query(`UPDATE ${name("retained_runs")} SET payload=$1 WHERE id=$2`, [
+      withoutWebhook(row.payload),
+      row.id,
+    ])
+  }
   const runs = await client.query<{ id: string; payload: string }>(
-    `SELECT id,payload FROM ${name("retained_runs")} WHERE retained_until<=$1 AND payload::json->>'expired' IS NULL
+    `SELECT id,payload FROM ${name("retained_runs")} WHERE retained_until<=$1 AND ${runtimeFields("payload")}->>'expired' IS NULL
      LIMIT 64 FOR UPDATE SKIP LOCKED`,
     [now],
   )
@@ -76,5 +91,10 @@ export async function expireTemporary(client: SqlClient, name: Table, now: strin
       row.id,
     ])
   }
-  return gaps.rows.length === 32 || runs.rows.length === 64 || receipts.rows.length === 64
+  return (
+    deliveries.rows.length === 64 ||
+    gaps.rows.length === 32 ||
+    runs.rows.length === 64 ||
+    receipts.rows.length === 64
+  )
 }

@@ -18,6 +18,7 @@ import { withTransaction } from "../internal/tx.js"
 import type { PostgresRuntimeOptions } from "../options.js"
 import { installationContext } from "./index.js"
 import { openPostgresRuntimeInstallation } from "./node.js"
+import { runtimeFields } from "./runtime-fields.js"
 import { table } from "./schema.js"
 import { expireTemporary, unresolvedTemporary } from "./temporary-retention.js"
 import {
@@ -99,6 +100,26 @@ export function postgresRuntimeStorage(options: PostgresRuntimeOptions): Runtime
     try {
       return register({
         supportsCopy: true,
+        webhookCandidates: (now) =>
+          active(async () => {
+            const rows = await context.pool.query<{
+              threadId: string
+              generation: string
+              runId: string
+              entryId: string
+            }>(
+              `SELECT i.thread_id AS "threadId",i.generation,i.owner_run_id AS "runId",i.id AS "entryId"
+               FROM ${name("inbox")} i JOIN ${name("scopes")} s USING(thread_id,generation)
+               JOIN ${name("runs")} r ON r.thread_id=i.thread_id AND r.generation=i.generation AND r.id=i.owner_run_id
+               WHERE s.deleted=0 AND i.status='accepted' AND ${runtimeFields("i.payload")}->>'kind'='webhook'
+                 AND ${runtimeFields("r.payload")}#>>'{metadata,phase}'='settled'
+                 AND (COALESCE(${runtimeFields("i.payload")}#>>'{payload,nextAttemptAt}','')<=$1
+                   OR ${runtimeFields("r.payload")}#>>'{metadata,settledAt}'<=$2)
+               ORDER BY ${runtimeFields("r.payload")}#>>'{metadata,settledAt}',i.id LIMIT 32`,
+              [now, new Date(Date.parse(now) - 10 * 60 * 1000).toISOString()],
+            )
+            return rows.rows
+          }),
         retentionCandidates: (now, after) =>
           active(async () => {
             const time = Date.parse(now)
@@ -110,7 +131,10 @@ export function postgresRuntimeStorage(options: PostgresRuntimeOptions): Runtime
  AND ((s.through_seq>0 AND (p.payload::json->>'rawBytes' IS NULL OR (p.payload::json->>'oldestAt')::bigint<=$2))
  OR EXISTS(SELECT 1 FROM ${name("receipts")} r JOIN ${name("runs")} u ON u.thread_id=r.thread_id AND u.generation=r.generation AND u.id=r.owner_run_id
  WHERE r.thread_id=s.thread_id AND r.generation=s.generation AND r.status='accepted'
- AND (u.payload::json#>>'{metadata,settledAt}')::timestamptz<=$3))
+ AND (${runtimeFields("u.payload")}#>>'{metadata,settledAt}')::timestamptz<=$3)
+ OR EXISTS(SELECT 1 FROM ${name("inbox")} i JOIN ${name("runs")} u ON u.thread_id=i.thread_id AND u.generation=i.generation AND u.id=i.owner_run_id
+ WHERE i.thread_id=s.thread_id AND i.generation=s.generation AND i.status<>'accepted' AND ${runtimeFields("i.payload")}->>'kind'='webhook'
+ AND (${runtimeFields("u.payload")}#>>'{metadata,settledAt}')::timestamptz<=$3))
  ORDER BY s.thread_id LIMIT 16`,
               [
                 after,
@@ -238,7 +262,9 @@ export function postgresRuntimeStorage(options: PostgresRuntimeOptions): Runtime
           candidates: () =>
             active(async () => {
               const rows = await context.pool.query<{ thread: string; run: string }>(
-                `SELECT t.payload AS thread,r.payload AS run FROM ${name("threads")} t JOIN ${name("scopes")} s USING(thread_id,generation) JOIN ${name("runs")} r ON r.id=t.current_run_id WHERE s.deleted=0 AND s.execution_owner IS NULL`,
+                `SELECT t.payload AS thread,r.payload AS run FROM ${name("threads")} t JOIN ${name("scopes")} s USING(thread_id,generation) JOIN ${name("runs")} r ON r.id=t.current_run_id WHERE s.deleted=0 AND s.execution_owner IS NULL
+                   AND NOT EXISTS(SELECT 1 FROM ${name("inbox")} i WHERE i.thread_id=t.thread_id AND i.generation=t.generation
+                     AND i.status='accepted' AND ${runtimeFields("i.payload")}->>'kind'='webhook')`,
               )
               return rows.rows.flatMap((row) => {
                 const t = JSON.parse(row.thread) as RuntimeThreadRecord,
@@ -302,7 +328,7 @@ export function postgresRuntimeStorage(options: PostgresRuntimeOptions): Runtime
                    LEFT JOIN ${name("journal")} j
                    ON j.thread_id=r.thread_id AND j.generation=r.generation AND j.owner_run_id=r.id AND j.seq>$4
                    WHERE r.id=$1 AND r.thread_id=$2 AND r.generation=$3
-                     AND r.retained_until>$6 AND r.payload::json->>'expired' IS NULL ORDER BY j.seq LIMIT $5`,
+                     AND r.retained_until>$6 AND ${runtimeFields("r.payload")}->>'expired' IS NULL ORDER BY j.seq LIMIT $5`,
                 [runId, threadId, generation, afterSeq, limit, new Date().toISOString()],
               )
               if (!rows.length) return undefined
@@ -320,7 +346,7 @@ export function postgresRuntimeStorage(options: PostgresRuntimeOptions): Runtime
           readRun: (id) =>
             active(async () => {
               const rows = await context.pool.query<Parameters<typeof retainedRun>[0]>(
-                `SELECT r.*,s.payload AS subject FROM ${name("retained_runs")} r JOIN ${name("retained_subjects")} s USING(thread_id,generation) WHERE r.id=$1 AND r.retained_until>$2 AND r.payload::json->>'expired' IS NULL`,
+                `SELECT r.*,s.payload AS subject FROM ${name("retained_runs")} r JOIN ${name("retained_subjects")} s USING(thread_id,generation) WHERE r.id=$1 AND r.retained_until>$2 AND ${runtimeFields("r.payload")}->>'expired' IS NULL`,
                 [id, new Date().toISOString()],
               )
               return rows.rows[0] ? retainedRun(rows.rows[0]) : undefined
@@ -332,7 +358,7 @@ export function postgresRuntimeStorage(options: PostgresRuntimeOptions): Runtime
                   const target = [runId, threadId, generation]
                   const result = await client.query<{ payload: string }>(
                     `SELECT payload FROM ${name("retained_runs")} WHERE id=$1 AND thread_id=$2 AND generation=$3
-                     AND retained_until>$4 AND payload::json->>'expired' IS NULL FOR UPDATE`,
+                     AND retained_until>$4 AND ${runtimeFields("payload")}->>'expired' IS NULL FOR UPDATE`,
                     [...target, new Date().toISOString()],
                   )
                   const row = result.rows[0]
@@ -355,7 +381,7 @@ export function postgresRuntimeStorage(options: PostgresRuntimeOptions): Runtime
           listRuns: () =>
             active(async () => {
               const rows = await context.pool.query<Parameters<typeof retainedRun>[0]>(
-                `SELECT r.*,s.payload AS subject FROM ${name("retained_runs")} r JOIN ${name("retained_subjects")} s USING(thread_id,generation) WHERE r.retained_until>$1 AND r.payload::json->>'expired' IS NULL ORDER BY r.id`,
+                `SELECT r.*,s.payload AS subject FROM ${name("retained_runs")} r JOIN ${name("retained_subjects")} s USING(thread_id,generation) WHERE r.retained_until>$1 AND ${runtimeFields("r.payload")}->>'expired' IS NULL ORDER BY r.id`,
                 [new Date().toISOString()],
               )
               return rows.rows.map(retainedRun)
@@ -432,7 +458,7 @@ export function postgresRuntimeStorage(options: PostgresRuntimeOptions): Runtime
           listCandidates: () =>
             active(async () => {
               const result = await context.pool.query<{ thread_id: string }>(
-                `SELECT DISTINCT t.thread_id FROM ${name("threads")} t JOIN ${name("scopes")} s USING(thread_id,generation) JOIN ${name("runs")} r ON r.id=t.current_run_id WHERE s.deleted=0 AND (s.execution_owner IS NOT NULL OR (r.payload::jsonb)->'metadata'->>'phase'!='settled') ORDER BY t.thread_id`,
+                `SELECT DISTINCT t.thread_id FROM ${name("threads")} t JOIN ${name("scopes")} s USING(thread_id,generation) JOIN ${name("runs")} r ON r.id=t.current_run_id WHERE s.deleted=0 AND (s.execution_owner IS NOT NULL OR ${runtimeFields("r.payload")}#>>'{metadata,phase}'!='settled') ORDER BY t.thread_id`,
               )
               return result.rows.map((row) => row.thread_id)
             }),

@@ -14,7 +14,7 @@ import { createFencedPool } from "../internal/fenced-pool.js"
 import { rollbackQuietly, withTransaction } from "../internal/tx.js"
 import type { SqlClient, SqlPool, SqlResult } from "../sql.js"
 import { checkpointSpec } from "./checkpoints.js"
-import { inboxSpec } from "./inbox.js"
+import { inboxSpec, reserveWebhook } from "./inbox.js"
 import {
   type Activity,
   installationContext,
@@ -35,6 +35,7 @@ import {
 } from "./receipts.js"
 import { rollbackRun } from "./rollback.js"
 import { runSpec } from "./runs.js"
+import { runtimeFields } from "./runtime-fields.js"
 import { table } from "./schema.js"
 import { deleteRecoveryScope } from "./schema-recovery.js"
 import { makeThread } from "./threads.js"
@@ -246,6 +247,10 @@ function makeTransaction(
       async delete(id) {
         await access.reference("runs", id)
         await retireRunReceipts(access, id)
+        await access.query(
+          `DELETE FROM inbox WHERE owner_run_id=? AND thread_id=? AND generation=? AND ${runtimeFields("payload")}->>'kind'='webhook'`,
+          [id, scope.threadId, scope.generation],
+        )
         await access.query("DELETE FROM runs WHERE id=? AND thread_id=? AND generation=?", [
           id,
           scope.threadId,
@@ -335,6 +340,7 @@ function makeTransaction(
         throw error
       }
     },
+    reserveWebhook: (record, maxPending) => reserveWebhook(access, record, maxPending),
     inbox: makeRecords(access, inboxSpec),
     maintenance: makeRecords(access, maintenanceSpec),
     async snapshot() {
@@ -799,6 +805,9 @@ export function makeRuntimeStore(
             thread.cleanupIntent.onCompletion !== "delete" ||
             (await tx.maintenance.list()).some(
               (job) => job.kind === "rollback" && job.status !== "complete",
+            ) ||
+            (await tx.inbox.list()).some(
+              (row) => row.kind === "webhook" && row.status === "accepted",
             ) ||
             thread.pausedGeneration ||
             !run?.unwoundAt ||
