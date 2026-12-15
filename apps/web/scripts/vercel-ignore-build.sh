@@ -5,7 +5,8 @@
 # Every push to any branch used to build a full website preview, which queued
 # behind the team's shared build slots and delayed unrelated work (the
 # vercel-native CI lane timed out waiting in that queue). Previews now build
-# only when something the site is built from changed. Production always builds.
+# only when something the site is built from changed. Production builds by
+# default unless the protocol release hold is active.
 set -u
 
 # The software factory's branches never build here: a factory/* branch holds model
@@ -22,6 +23,10 @@ case "${VERCEL_GIT_COMMIT_REF:-}" in
 esac
 
 if [ "${VERCEL_ENV:-}" = "production" ]; then
+  if [ "${B4_PROTOCOL_RELEASE_HOLD:-}" = "1" ]; then
+    echo "Protocol release hold: skipping the production build."
+    exit 0
+  fi
   echo "Production deployment: building."
   exit 1
 fi
