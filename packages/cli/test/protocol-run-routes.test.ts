@@ -5,7 +5,7 @@ import { afterEach, expect, it, vi } from "vitest"
 import { setRequestPrincipal } from "../src/lib/dev/auth.ts"
 import { toWebRequest, writeNodeResponse } from "../src/lib/dev/node-web-adapter.ts"
 import { protocolErrorResponse } from "../src/lib/dev/protocol/errors.ts"
-import { waitForRun } from "../src/lib/dev/protocol/rest-run-stream.ts"
+import { restRunStream, waitForRun } from "../src/lib/dev/protocol/rest-run-stream.ts"
 import { handleRunRoutes, type ProtocolRunService } from "../src/lib/dev/protocol/routes-runs.ts"
 import { openSubscription } from "../src/lib/dev/protocol/subscriptions.ts"
 import { createRuntimeCheckpointSaver } from "../src/lib/runtime/checkpoint-saver.ts"
@@ -266,6 +266,54 @@ it("deletes an independent retained result and keeps the submission spent", asyn
   expect(s.count()).toBe(1)
 })
 
+it("preserves the original receipt deadline after deleting a delayed temporary result", async () => {
+  const f = await fixture(undefined, undefined, {
+    async prepareTemporaryCleanup(scope) {
+      vi.useFakeTimers({ toFake: ["Date"] })
+      vi.setSystemTime(Date.now() + 3600_000)
+      return { kind: "none", ...scope }
+    },
+  })
+  close.push(() => f.close())
+  const host = createExecutionHost({ ...f.authority, invoke: async () => ({}) })
+  close.push(() => host.close())
+  try {
+    const { threadId, runId } = await f.admit()
+    const receiptId = (await f.snapshot(threadId)).receipts[0]?.receiptId
+    await host.tick()
+    await host.idle()
+    const storage = runtimeStorageRegistration(f.storage)
+    const temporary = storage.temporary
+    const retained = await temporary?.readRun(runId)
+    if (
+      !receiptId ||
+      !temporary?.deleteRun ||
+      !temporary.expire ||
+      !retained?.record.metadata.settledAt
+    )
+      throw new Error("Missing retained settlement")
+    const deadline = Date.parse(retained.record.metadata.settledAt) + 7 * 24 * 3600_000
+    const operation = () => temporary.readOperation({ ...retained.scope, receiptId })
+    expect(deadline).toBeLessThan(Date.parse(retained.retainedUntil))
+    expect(await temporary.deleteRun({ ...retained.scope, runId })).toBe(true)
+    expect(await storage.findRun?.(runId)).toBeUndefined()
+    expect(await operation()).toMatchObject({
+      run: undefined,
+      receiptExpiresAt: deadline,
+      receipt: { state: "accepted" },
+    })
+    await expect(f.admit()).rejects.toMatchObject({ code: "submission_target_gone" })
+    vi.setSystemTime(deadline)
+    await temporary.expire(new Date().toISOString())
+    vi.setSystemTime(deadline - 1)
+    expect(await operation()).toMatchObject({ run: undefined, receipt: { state: "spent" } })
+    await expect(f.admit()).rejects.toMatchObject({ code: "receipt_expired" })
+    await expect(f.lookup()).rejects.toMatchObject({ code: "submission_target_gone" })
+  } finally {
+    vi.useRealTimers()
+  }
+}, 30_000)
+
 it("rechecks inherited Agent authority in ordinary retained Run searches", async () => {
   const s = await setup()
   const run = (await (await s.call("/runs", body())).json()) as Run
@@ -437,46 +485,69 @@ it("wait observes the release of the settled segment before admitting its succes
   expect(successor.status).toBe(200)
 }, 20000)
 
-it("wait settles at a permission park and input resumes exactly once", async () => {
-  const s = await setup(async ({ store, run }) => {
-    if (!run.metadata.previousRunId)
-      await store.transaction((tx) =>
-        parkPermissions(tx, run.run.run_id, [
-          {
-            interruptId: "approval",
-            namespace: [],
-            request: {
-              kind: "tool",
-              detail: { toolName: "example", suggestedPattern: "example" },
+it.each(["keep", "delete"] as const)(
+  "wait settles at a permission park and input resumes exactly once (%s)",
+  async (completion) => {
+    const s = await setup(async ({ store, run }) => {
+      if (!run.metadata.previousRunId)
+        await store.transaction((tx) =>
+          parkPermissions(tx, run.run.run_id, [
+            {
+              interruptId: "approval",
+              namespace: [],
+              request: {
+                kind: "tool",
+                detail: { toolName: "example", suggestedPattern: "example" },
+              },
+              protectedProposal: { id: "approval" },
             },
-            protectedProposal: { id: "approval" },
-          },
-        ]),
-      )
-    return { values: { completed: true } }
-  })
-  await s.execution.start()
-  const initial = (await (await s.call("/runs/wait", keep())).json()) as {
-    run: Run
-  }
-  expect(initial.run.status).toBe("interrupted")
-  await s.execution.idle()
-  expect(await (await s.call("/runs/wait", keep())).json()).toEqual(initial)
-  const resume = {
-    thread_id: threadId,
-    input: { decision: "once" },
-    metadata: { b4: { v: 1, submissionId: crypto.randomUUID() } },
-  }
-  const result = await (await s.call("/runs/wait", resume)).json()
-  expect(result).toMatchObject({
-    run: {
-      status: "success",
-      metadata: { b4: { previousRunId: initial.run.run_id } },
-    },
-  })
-  expect(await (await s.call("/runs/wait", resume)).json()).toEqual(result)
-  expect(s.count()).toBe(2)
-}, 20_000)
+          ]),
+        )
+      return { values: { completed: true } }
+    })
+    await s.execution.start()
+    const initialBody = { ...keep(), on_completion: completion }
+    const initial = (await (await s.call("/runs/wait", initialBody)).json()) as {
+      run: Run
+    }
+    expect(initial.run.status).toBe("interrupted")
+    await s.execution.idle()
+    expect(await (await s.call("/runs/wait", initialBody)).json()).toEqual(initial)
+    const resume = {
+      thread_id: threadId,
+      input: { decision: "once" },
+      metadata: { b4: { v: 1, submissionId: crypto.randomUUID() } },
+    }
+    const result = await (await s.call("/runs/wait", resume)).json()
+    expect(result).toMatchObject({
+      run: {
+        status: "success",
+        metadata: { b4: { previousRunId: initial.run.run_id } },
+      },
+    })
+    await s.execution.idle()
+    if (completion === "delete") {
+      expect(await runtimeStorageRegistration(s.f.storage).readThread(threadId)).toBeUndefined()
+      const changed = await s.call("/runs/wait", { ...resume, input: { decision: "deny" } })
+      expect(await changed.json()).toMatchObject({ code: "submission_conflict" })
+    }
+    expect(await (await s.call("/runs/wait", resume)).json()).toEqual(result)
+    if (completion === "delete") {
+      vi.useFakeTimers({ toFake: ["Date"] })
+      try {
+        vi.setSystemTime(Date.now() + 8 * 86400_000)
+        const expired = await s.call("/runs/wait", resume)
+        expect(await expired.json()).toMatchObject({ code: "receipt_expired" })
+        s.f.deny()
+        expect((await s.call("/runs/wait", resume)).status).toBe(404)
+      } finally {
+        vi.useRealTimers()
+      }
+    }
+    expect(s.count()).toBe(2)
+  },
+  20_000,
+)
 
 it("a resumed stream owns a fresh control and drains before accepting a successor", async () => {
   const entered = deferred(),
@@ -662,7 +733,54 @@ it("backs a waiting rollback with the same durable job as direct executor cancel
   expect(s.count()).toBe(0)
 })
 
-it("joins midway through a message with future replacements only", async () => {
+it("streams a new Run from admission after earlier Runs have left raw replay", async () => {
+  const s = await setup()
+  expect((await s.call("/runs", keep())).status).toBe(200)
+  await s.execution.tick()
+  await s.execution.idle()
+  const store = await s.f.store(threadId)
+  await store.transaction((tx) => tx.retain!(new Date(Date.now() + 25 * 3600_000).toISOString()))
+  expect(await store.transaction((tx) => tx.journal.read(0))).toEqual([])
+  const response = await s.call("/runs/stream", { thread_id: threadId })
+  expect(response.status).toBe(200)
+  await s.execution.tick()
+  await s.execution.idle()
+  expect((await response.text()).match(/^event: .+$/gm)).toEqual([
+    "event: metadata",
+    "event: values",
+    "event: end",
+  ])
+})
+
+it("reports creation replay expiry with its receipt instead of silently jumping to a new tail", async () => {
+  const s = await setup()
+  const request = s.f.request()
+  const accepted = await s.f.service.admitRestCreation(request, {
+    ...keep(),
+    on_disconnect: "continue",
+  })
+  const store = await s.f.store(threadId)
+  await store.transaction(async (tx) => {
+    await tx.retain!(new Date(Date.now() + 25 * 3600_000).toISOString())
+    await tx.journal.append({
+      namespace: [],
+      ownerRunId: accepted.runId,
+      event: { type: "event", method: "values", params: { timestamp: 1, namespace: [], data: {} } },
+    })
+  })
+  const response = await restRunStream(s.service, request, accepted.runId, accepted)
+  try {
+    expect(response.status).toBe(409)
+    expect(await response.json()).toMatchObject({
+      code: "resync_required",
+      metadata: { b4: { runId: accepted.runId, receipt: { submissionId: token } } },
+    })
+  } finally {
+    if (!response.bodyUsed) await response.body?.cancel()
+  }
+})
+
+it.each([false, true])("joins midway through a message (compacted=%s)", async (compacted) => {
   const s = await setup()
   const run = (await (await s.call("/runs", { ...keep(), stream_mode: "messages" })).json()) as Run
   const store = await s.f.store(threadId)
@@ -675,7 +793,7 @@ it("joins midway through a message with future replacements only", async () => {
           event: {
             type: "event",
             method: "messages",
-            params: { timestamp: 1, namespace: [], data },
+            params: { timestamp: 1, namespace: [], node: "model", data },
           },
         })
     })
@@ -687,6 +805,8 @@ it("joins midway through a message with future replacements only", async () => {
       content: { type: "text", text: "A" },
     },
   )
+  if (compacted)
+    await store.transaction((tx) => tx.retain!(new Date(Date.now() + 25 * 3600_000).toISOString()))
   const joined = await s.call(`/runs/${run.run_id}/stream`)
   await append({
     event: "content-block-delta",

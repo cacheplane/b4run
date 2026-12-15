@@ -3,6 +3,7 @@ import type { B4AgentStreamChunk } from "@b4run/ag-ui"
 import { eventsFromState, nativeThreadUUID } from "@b4run/ag-ui/view"
 import type { RecoveryV1, RuntimeJournalRecord, RuntimeRunRecord } from "@b4run/sdk/agent-protocol"
 import { checkpointRoutes } from "../../runtime/checkpoint-route-provenance.js"
+import { historyPage } from "../../runtime/journal-history.js"
 import { runtimeStorageRegistration } from "../../runtime/storage-host.js"
 import { projectThread } from "../../runtime/thread-projection.js"
 import { createProtocolThreadReader } from "../../runtime/thread-resources.js"
@@ -211,11 +212,12 @@ async function protocolSnapshot(
       throw new ProtocolError("not_found")
     const thread = await projectThread(tx, cut, services)
     const events: unknown[] = []
-    let after = Math.max(0, cut.throughSeq - 4096)
+    const start = Math.max(0, cut.throughSeq - 4096)
+    let after = start
     const entries: RuntimeJournalRecord[] = []
     while (after < cut.throughSeq) {
       request.signal.throwIfAborted()
-      const page = await tx.journal.read(after, 64)
+      const page = await historyPage(tx, cut, after, 64)
       if (!page.length) break
       entries.push(...page)
       after = page.at(-1)!.seq
@@ -299,7 +301,7 @@ async function protocolSnapshot(
           ...thread.values,
           agui: {
             events,
-            truncated: (entries[0]?.seq ?? 1) > 1,
+            truncated: start > 0,
             warnings: [],
             canonicalThreadId: threadId,
           },

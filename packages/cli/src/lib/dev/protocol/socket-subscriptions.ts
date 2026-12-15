@@ -6,6 +6,7 @@ import type {
   B4EventStreamRequest,
   B4SnapshotEvent,
 } from "@b4run/sdk/agent-protocol"
+import { oldestReplaySeq } from "../../runtime/journal-history.js"
 import { createProtocolThreadReader } from "../../runtime/thread-resources.js"
 import { requestPrincipal, setRequestPrincipal } from "../auth.js"
 import { ProtocolError } from "./errors.js"
@@ -122,7 +123,7 @@ export function socketSubscriptions(
         v: 1,
         code: "resync_required",
         generation,
-        oldestSeq: (await tx.journal.read(0, 1))[0]?.seq ?? cut.throughSeq,
+        oldestSeq: await oldestReplaySeq(tx, cut),
         latestSeq: cut.throughSeq,
       }
     })

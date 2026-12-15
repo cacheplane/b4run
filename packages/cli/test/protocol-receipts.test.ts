@@ -1,4 +1,5 @@
-import { afterEach, describe, expect, it } from "vitest"
+import { afterEach, describe, expect, it, vi } from "vitest"
+import { createExecutionHost } from "../src/lib/runtime/executor.ts"
 import { body, fixture as makeFixture, threadId, token } from "./fixtures/protocol-admission.ts"
 
 function required<T>(value: T | undefined): T {
@@ -14,6 +15,36 @@ async function setup() {
   const f = await makeFixture()
   fixtures.push(f)
   return { f, body, token, threadId }
+}
+/** Drive the trusted maintenance clock without changing the process clock. */
+async function expire(
+  f: Awaited<ReturnType<typeof makeFixture>>,
+  target: { threadId: string; runId: string },
+) {
+  const store = await f.store(target.threadId)
+  const settledAt = new Date().toISOString()
+  const expiry = Date.parse(settledAt) + 7 * 24 * 60 * 60 * 1000
+  await store.transaction(async (tx) => {
+    const row = required(await tx.runs.get(target.runId))
+    await tx.runs.put({
+      ...row,
+      run: { ...row.run, status: "success" },
+      metadata: {
+        ...row.metadata,
+        phase: "settled",
+        continuation: "closed",
+        settledAt,
+      },
+      unwoundAt: settledAt,
+    })
+    // An outstanding dispatch must survive even beyond the ordinary window.
+    await tx.retain?.(new Date(expiry).toISOString())
+    expect((await tx.receipts.list())[0]?.state).toBe("accepted")
+    for (const item of await tx.inbox.list()) await tx.inbox.put({ ...item, status: "applied" })
+    await tx.retain?.(new Date(expiry - 1).toISOString())
+    expect((await tx.receipts.list())[0]?.state).toBe("accepted")
+    await tx.retain?.(new Date(expiry).toISOString())
+  })
 }
 describe("indexed operation receipt search", () => {
   it("returns the actual Run with query-scoped receipt metadata without changing its stored projection", async () => {
@@ -93,20 +124,75 @@ describe("indexed operation receipt search", () => {
       })
     },
   )
+  it("enforces the settlement boundary on live reads even before a maintenance tick", async () => {
+    const { f } = await setup()
+    const request = body({ on_completion: "keep" })
+    const accepted = await f.admit(request)
+    const host = createExecutionHost({
+      ...f.authority,
+      invoke: async () => ({ values: { answer: "saved" } }),
+    })
+    try {
+      await host.tick()
+      await host.idle()
+      const store = await f.store(accepted.threadId)
+      const before = await store.snapshot()
+      const expiry = Date.parse(required(before.runs[0]?.metadata.settledAt)) + 7 * 86400_000
+      vi.useFakeTimers({ toFake: ["Date"] })
+      vi.setSystemTime(expiry - 1)
+      expect((await f.admit(request)).responseMeta.b4.receipt.replayed).toBe(true)
+      vi.setSystemTime(expiry)
+      await expect(f.admit(request)).rejects.toMatchObject({ code: "receipt_expired" })
+      expect((await f.lookup())[0]?.metadata.b4).toMatchObject({ lookup: { state: "expired" } })
+      const after = await store.snapshot()
+      expect(after.receipts[0]?.state).toBe("spent")
+      expect(after.runs).toEqual(before.runs)
+      expect(after.checkpoints).toEqual(before.checkpoints)
+    } finally {
+      vi.useRealTimers()
+      await host.close()
+    }
+  })
   it("reports expired without receipt and never executes a spent token fresh", async () => {
     const { f } = await setup()
     const accepted = await f.admit()
     const row = required((await f.snapshot(accepted.threadId)).receipts[0])
-    await f.seedReceipt(accepted.threadId, { ...row, state: "spent" })
-    expect((await f.lookup())[0]?.metadata.b4).toMatchObject({ lookup: { state: "expired" } })
+    await expect(
+      f.seedReceipt(accepted.threadId, { ...row, state: "spent" }),
+    ).rejects.toMatchObject({ code: "scope_mismatch" })
+    await expire(f, accepted)
+    const spent = required((await f.snapshot(accepted.threadId)).receipts[0])
+    expect(spent.state).toBe("spent")
+    expect(JSON.stringify(spent)).not.toContain("hello")
+    await expect(f.seedReceipt(accepted.threadId, row)).rejects.toMatchObject({
+      code: "scope_mismatch",
+    })
+    expect((await f.lookup())[0]?.metadata.b4).toMatchObject({
+      lookup: { state: "expired" },
+    })
     expect(required((await f.lookup())[0]).metadata.b4).not.toHaveProperty("lookup.receipt")
     await expect(f.admit()).rejects.toMatchObject({ code: "receipt_expired" })
+    await expect(
+      f.admit(
+        body({
+          input: {
+            messages: [{ id: "other", role: "user", content: "changed" }],
+          },
+        }),
+      ),
+    ).rejects.toMatchObject({ code: "receipt_expired" })
     expect((await f.snapshot(accepted.threadId)).runs).toHaveLength(1)
+    f.deny()
+    expect(await f.lookup()).toEqual([])
+    await expect(f.admit()).rejects.toMatchObject({ code: "not_found" })
   })
   it("returns authorized target-gone diagnostics before pagination and conceals them after revocation", async () => {
     const { f } = await setup()
     const result = await f.admit()
     await (await f.store(result.threadId)).transaction((tx) => tx.runs.delete(result.runId))
+    const retired = required((await f.snapshot(result.threadId)).receipts[0])
+    expect(retired.state).toBe("retired")
+    expect(JSON.stringify(retired)).not.toContain("hello")
     await expect(f.lookup()).rejects.toMatchObject({ code: "submission_target_gone" })
     await expect(f.admit()).rejects.toMatchObject({ code: "submission_target_gone" })
     f.deny()
@@ -288,8 +374,7 @@ it.each(["one gone", "both gone", "expired"])(
     const first = await f.admit()
     const second = await f.admit(body({ thread_id: threadId, if_not_exists: "create" }))
     if (mode === "expired") {
-      const row = required((await f.snapshot(second.threadId)).receipts[0])
-      await f.seedReceipt(second.threadId, { ...row, state: "spent" })
+      await expire(f, second)
     } else {
       await (await f.store(second.threadId)).transaction((tx) => tx.runs.delete(second.runId))
       if (mode === "both gone")
@@ -345,7 +430,7 @@ it("fails closed when duplicate rows disagree about the same operation's facts",
   await f.seedReceipt(accepted.threadId, {
     ...original,
     receiptId: `${original.receiptId}-duplicate`,
-    state: "spent",
+    fingerprint: "different-original-operation",
   })
   await expect(f.lookup()).rejects.toMatchObject({ code: "storage_unavailable" })
   f.deny()

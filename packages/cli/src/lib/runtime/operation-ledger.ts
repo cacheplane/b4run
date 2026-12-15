@@ -15,7 +15,13 @@ import type {
   RuntimeThreadRecord,
   RuntimeTransaction,
 } from "@b4run/sdk/agent-protocol"
-import { canonicalRuntimeValue, isProtectedSource } from "@b4run/sdk/internal/runtime-identity"
+import {
+  canonicalRuntimeValue,
+  isProtectedSource,
+  retainedOperationAt,
+  retainedReceipt,
+  unresolvedReceiptTurns,
+} from "@b4run/sdk/internal/runtime-identity"
 import { sha256Hex } from "@b4run/sdk/pure"
 import { ProtocolError } from "../dev/protocol/errors.js"
 import { canonicalProtocolId } from "../dev/protocol/metadata.js"
@@ -23,8 +29,8 @@ import { snapshotThreadProvenance } from "../dev/thread-access.js"
 import type { RuntimeStorageHost } from "./storage-host.js"
 
 export interface AdmissionResult {
-  /** First committed journal sequence of a fresh native creation. */
-  readonly nativeStartSeq?: number
+  /** First committed journal sequence of a fresh owning stream. */
+  readonly streamStartSeq?: number
   /** A native tool acknowledgement never dispatches model work. */
   readonly settledOnAdmission?: true
   readonly runId: string
@@ -118,6 +124,23 @@ export function operationPayload(value: Record<string, unknown>): Record<string,
   return { ...payload, metadata }
 }
 
+/** A slow policy callback can cross the deadline after transaction entry.
+ * Only reload obligations when a full receipt has just become due. */
+export async function liveReceiptAtRead(
+  tx: RuntimeTransaction,
+  record: RuntimeReceiptRecord,
+  run: RuntimeRunRecord | undefined,
+) {
+  const next = retainedReceipt(record, run, new Date().toISOString())
+  if (next === record) return record
+  const unresolved = unresolvedReceiptTurns(
+    await tx.runs.list(),
+    await tx.inbox.list(),
+    await tx.maintenance.list(),
+  )
+  return unresolved.has(record.receipt.turnId) ? record : next
+}
+
 /** The common durable operation ledger. Callers authorize the original Agent
  * and stored Thread/provenance before reading a receipt. Identity callbacks use
  * saved pure normalization facts, never current executable route callbacks. */
@@ -127,14 +150,27 @@ export async function replayOperationReceipt(
   ownerKey: string,
   identity: (operation: RuntimeOperationContext) => Record<string, unknown>,
 ): Promise<AdmissionResult> {
+  const run = await tx.runs.get(record.receipt.runId)
   return replayOperationFacts(
     tx.scope,
-    record,
-    await tx.runs.get(record.receipt.runId),
+    await liveReceiptAtRead(tx, record, run),
+    run,
     ownerKey,
     identity,
   )
 }
+/** Recheck both clocks only after the final retained authority check. */
+export function replayRetainedOperation(
+  candidate: RuntimeOperationCandidate,
+  cut: RuntimeRetainedOperation,
+  ownerKey: string,
+  identity: (operation: RuntimeOperationContext) => Record<string, unknown>,
+): AdmissionResult {
+  validateRetainedOperationCut(candidate, cut, ownerKey)
+  const { receipt, run } = retainedOperationAt(cut, Date.now())
+  return replayOperationFacts(cut.scope, receipt, run, ownerKey, identity)
+}
+
 /** The same original-normalization evaluator for live and independently retained
  * immutable facts. No deleted-generation writer binding or synthetic TX. */
 export function replayOperationFacts(
@@ -152,6 +188,10 @@ export function replayOperationFacts(
     typeof operation.normalization.messages !== "boolean"
   )
     throw new ProtocolError("receipt_expired")
+  // A spent token has no comparison payload. Authorize its original scope
+  // first, then reject even a changed body without attempting normalization.
+  if (run?.deleted || record.state === "retired") throw new ProtocolError("submission_target_gone")
+  if (record.state !== "accepted") throw new ProtocolError("receipt_expired")
   let fingerprint: string
   try {
     fingerprint = hash([
@@ -164,8 +204,7 @@ export function replayOperationFacts(
     throw new ProtocolError("submission_conflict")
   }
   if (fingerprint !== record.fingerprint) throw new ProtocolError("submission_conflict")
-  if (!run || run.deleted) throw new ProtocolError("submission_target_gone")
-  if (record.state !== "accepted") throw new ProtocolError("receipt_expired")
+  if (!run) throw new ProtocolError("submission_target_gone")
   return {
     runId: record.receipt.runId,
     threadId: scope.threadId,

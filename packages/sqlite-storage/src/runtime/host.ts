@@ -7,9 +7,16 @@ import type {
   RuntimeStorageFactory,
   RuntimeThreadRecord,
 } from "@b4run/sdk/agent-protocol"
+import {
+  expiredRunMarker,
+  RECEIPT_WINDOW_MS,
+  REPLAY_WINDOW_MS,
+  retainedOperationPayload,
+} from "@b4run/sdk/internal/runtime-identity"
 import { deriveHistorySigningKey } from "@b4run/sdk/internal/runtime-schema"
 import { bindRuntimeStore, createRuntimeBinding } from "./binding.js"
 import { installationContext, openRuntimeInstallation } from "./index.js"
+import { expireTemporary, unresolvedTemporary } from "./temporary-retention.js"
 import { assertRuntimeQueueEntry, makeRuntimeStore, runtimeBindingTurn } from "./transaction.js"
 
 /** One installation registered with a trusted execution host at boot. No
@@ -109,6 +116,25 @@ export function sqliteRuntimeStorage(
     try {
       return register({
         supportsCopy: true,
+        async retentionCandidates(now, after) {
+          const time = Date.parse(now)
+          return read((db) =>
+            db
+              .prepare(`SELECT s.thread_id,s.generation FROM scopes s LEFT JOIN projections p USING(thread_id,generation)
+ WHERE s.deleted=0 AND s.execution_owner IS NULL AND s.thread_id>?
+ AND NOT EXISTS(SELECT 1 FROM leases l WHERE l.thread_id=s.thread_id AND l.generation=s.generation)
+ AND ((s.through_seq>0 AND (json_extract(p.payload,'$.rawBytes') IS NULL OR json_extract(p.payload,'$.oldestAt')<=?))
+ OR EXISTS(SELECT 1 FROM receipts r JOIN runs u ON u.thread_id=r.thread_id AND u.generation=r.generation AND u.id=r.owner_run_id
+ WHERE r.thread_id=s.thread_id AND r.generation=s.generation AND r.status='accepted'
+ AND json_extract(u.payload,'$.metadata.settledAt')<=?))
+ ORDER BY s.thread_id LIMIT 16`)
+              .all(after, time - REPLAY_WINDOW_MS, new Date(time - RECEIPT_WINDOW_MS).toISOString())
+              .map((row) => ({
+                threadId: String(row.thread_id),
+                generation: String(row.generation),
+              })),
+          )
+        },
         teardown: {
           due: async (now) =>
             read((db) =>
@@ -176,12 +202,13 @@ export function sqliteRuntimeStorage(
           return read((db) => {
             const row = db
               .prepare(
-                `SELECT r.thread_id,r.generation,r.payload,t.payload AS subject,'live' AS location,${permissionResponseFacts},${namespaceBindings},${nativeNamespaceProofs} AS native_namespaces,${protectedSourceFacts} AS protected_source FROM runs r JOIN scopes s USING(thread_id,generation) JOIN threads t USING(thread_id,generation) WHERE r.id=? AND s.deleted=0 UNION ALL SELECT r.thread_id,r.generation,r.payload,s.payload AS subject,'retained' AS location,${permissionResponseFacts},${namespaceBindings},${nativeNamespaceProofs} AS native_namespaces,${protectedSourceFacts} AS protected_source FROM retained_runs r JOIN retained_subjects s USING(thread_id,generation) WHERE r.id=?`,
+                `SELECT r.thread_id,r.generation,r.payload,t.payload AS subject,'live' AS location,NULL AS retained_until,${permissionResponseFacts},${namespaceBindings},${nativeNamespaceProofs} AS native_namespaces,${protectedSourceFacts} AS protected_source FROM runs r JOIN scopes s USING(thread_id,generation) JOIN threads t USING(thread_id,generation) WHERE r.id=? AND s.deleted=0 UNION ALL SELECT r.thread_id,r.generation,r.payload,s.payload AS subject,'retained' AS location,r.retained_until,${permissionResponseFacts},${namespaceBindings},${nativeNamespaceProofs} AS native_namespaces,${protectedSourceFacts} AS protected_source FROM retained_runs r JOIN retained_subjects s USING(thread_id,generation) WHERE r.id=?`,
               )
               .get(id, id)
             if (!row) return undefined
             const record = JSON.parse(String(row.payload)),
               agentId = record.run.agent_id
+            if (row.location === "retained" && record.deleted) return undefined
             return typeof agentId === "string"
               ? {
                   scope: { threadId: String(row.thread_id), generation: String(row.generation) },
@@ -191,6 +218,10 @@ export function sqliteRuntimeStorage(
                       : JSON.parse(String(row.subject)),
                   agentId,
                   location: row.location === "live" ? ("live" as const) : ("retained" as const),
+                  ...(row.location === "retained" &&
+                  (record.expired || Date.parse(String(row.retained_until)) <= Date.now())
+                    ? { expired: true }
+                    : {}),
                   namespaceBindings: JSON.parse(String(row.namespace_bindings)),
                   authority: {
                     turnId: record.metadata.turnId,
@@ -205,6 +236,10 @@ export function sqliteRuntimeStorage(
           })
         },
         temporary: {
+          expire: (now) =>
+            runtimeBindingTurn(installation, "temporary-retention", () =>
+              expireTemporary(installationContext(installation).db, now),
+            ),
           async candidates() {
             return read((db) =>
               db
@@ -270,25 +305,34 @@ export function sqliteRuntimeStorage(
                 throw new RangeError("Invalid journal range")
               const rows = db
                 .prepare(
-                  `SELECT j.payload FROM retained_runs r LEFT JOIN journal j
+                  `SELECT j.payload,json_extract(s.payload,'$.protectedMetadata.compactedThroughSeq') AS cursor
+                   FROM retained_runs r JOIN retained_subjects s USING(thread_id,generation)
+                   LEFT JOIN journal j
                    ON j.thread_id=r.thread_id AND j.generation=r.generation AND j.owner_run_id=r.id AND j.seq>?
-                   WHERE r.id=? AND r.thread_id=? AND r.generation=? ORDER BY j.seq LIMIT ?`,
+                   WHERE r.id=? AND r.thread_id=? AND r.generation=?
+                     AND r.retained_until>? AND json_extract(r.payload,'$.expired') IS NULL ORDER BY j.seq LIMIT ?`,
                 )
-                .all(afterSeq, runId, threadId, generation, limit)
-              return rows.length
-                ? rows.flatMap((row) =>
-                    row.payload === null ? [] : [JSON.parse(String(row.payload))],
-                  )
-                : undefined
+                .all(afterSeq, runId, threadId, generation, new Date().toISOString(), limit)
+              if (!rows.length) return undefined
+              if (Number(rows[0]?.cursor ?? 0) > afterSeq) return null
+              const events = rows.flatMap((row) =>
+                row.payload === null ? [] : [JSON.parse(String(row.payload))],
+              )
+              const cutoff = Date.now() - REPLAY_WINDOW_MS
+              return events.some(
+                (event) => (event.recordedAt ?? event.event.params.timestamp) <= cutoff,
+              )
+                ? null
+                : events
             })
           },
           async readRun(id) {
             return read((db) => {
               const row = db
                 .prepare(
-                  "SELECT r.*,s.payload AS subject FROM retained_runs r JOIN retained_subjects s USING(thread_id,generation) WHERE r.id=?",
+                  "SELECT r.*,s.payload AS subject FROM retained_runs r JOIN retained_subjects s USING(thread_id,generation) WHERE r.id=? AND r.retained_until>? AND json_extract(r.payload,'$.expired') IS NULL",
                 )
-                .get(id)
+                .get(id, new Date().toISOString())
               return row ? retainedRun(row) : undefined
             })
           },
@@ -297,18 +341,27 @@ export function sqliteRuntimeStorage(
               const db = installationContext(installation).db
               db.exec("BEGIN IMMEDIATE")
               try {
-                const deleted =
-                  db
-                    .prepare(
-                      "DELETE FROM retained_runs WHERE id=? AND thread_id=? AND generation=?",
-                    )
-                    .run(runId, threadId, generation).changes === 1
-                if (deleted)
+                const row = db
+                  .prepare(
+                    "SELECT payload FROM retained_runs WHERE id=? AND thread_id=? AND generation=? AND retained_until>? AND json_extract(payload,'$.expired') IS NULL",
+                  )
+                  .get(runId, threadId, generation, new Date().toISOString())
+                if (row) {
+                  // Explicit deletion hides discovery. Keep the settlement
+                  // clock so delayed cleanup cannot extend receipt retention.
+                  const marker = {
+                    ...expiredRunMarker(JSON.parse(String(row.payload))),
+                    deleted: true,
+                  }
+                  db.prepare(
+                    "UPDATE retained_runs SET payload=? WHERE id=? AND thread_id=? AND generation=?",
+                  ).run(JSON.stringify(marker), runId, threadId, generation)
                   db.prepare(
                     "DELETE FROM journal WHERE owner_run_id=? AND thread_id=? AND generation=?",
                   ).run(runId, threadId, generation)
+                }
                 db.exec("COMMIT")
-                return deleted
+                return !!row
               } catch (error) {
                 db.exec("ROLLBACK")
                 throw error
@@ -318,9 +371,9 @@ export function sqliteRuntimeStorage(
             return read((db) =>
               db
                 .prepare(
-                  "SELECT r.*,s.payload AS subject FROM retained_runs r JOIN retained_subjects s USING(thread_id,generation) ORDER BY r.id",
+                  "SELECT r.*,s.payload AS subject FROM retained_runs r JOIN retained_subjects s USING(thread_id,generation) WHERE r.retained_until>? AND json_extract(r.payload,'$.expired') IS NULL ORDER BY r.id",
                 )
-                .all()
+                .all(new Date().toISOString())
                 .map(retainedRun),
             )
           },
@@ -328,15 +381,21 @@ export function sqliteRuntimeStorage(
             return read((db) => {
               const row = db
                 .prepare(
-                  `SELECT r.payload AS receipt,s.payload AS subject,u.payload AS run,${canonicalRunAuthority} AS run_authority FROM receipts r JOIN retained_subjects s USING(thread_id,generation) LEFT JOIN retained_runs u ON u.id=json_extract(r.payload,'$.receipt.runId') AND u.thread_id=r.thread_id AND u.generation=r.generation WHERE r.id=? AND r.thread_id=? AND r.generation=?`,
+                  `SELECT r.payload AS receipt,s.payload AS subject,u.payload AS run,u.retained_until,s.retained_at,${unresolvedTemporary} AS unresolved,${canonicalRunAuthority} AS run_authority FROM receipts r JOIN retained_subjects s USING(thread_id,generation) LEFT JOIN retained_runs u ON u.id=json_extract(r.payload,'$.receipt.runId') AND u.thread_id=r.thread_id AND u.generation=r.generation WHERE r.id=? AND r.thread_id=? AND r.generation=?`,
                 )
                 .get(query.receiptId, query.threadId, query.generation)
               return row
                 ? {
                     scope: { threadId: query.threadId, generation: query.generation },
                     subject: JSON.parse(String(row.subject)),
-                    receipt: JSON.parse(String(row.receipt)),
-                    run: row.run ? JSON.parse(String(row.run)) : undefined,
+                    ...retainedOperationPayload(
+                      JSON.parse(String(row.receipt)),
+                      row.run ? JSON.parse(String(row.run)) : undefined,
+                      String(row.retained_at),
+                      row.retained_until ? String(row.retained_until) : null,
+                      Boolean(row.unresolved),
+                      new Date().toISOString(),
+                    ),
                     runAuthority: row.run_authority ? JSON.parse(String(row.run_authority)) : null,
                   }
                 : undefined

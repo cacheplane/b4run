@@ -14,11 +14,18 @@ import { isProtectedSource } from "@b4run/sdk/internal/runtime-identity"
 import { checkpointSpec } from "./checkpoints.js"
 import { inboxSpec } from "./inbox.js"
 import { installationContext, type RuntimeInstallation } from "./index.js"
-import { makeJournal } from "./journal.js"
+import { makeJournal, retainJournal } from "./journal.js"
 import { maintenanceSpec } from "./maintenance.js"
 import { makeNamespaces } from "./namespaces.js"
 import { makeProtectedSources } from "./protected-sources.js"
-import { grantSpec, pendingKey, pendingSpec, receiptSpec } from "./receipts.js"
+import {
+  grantSpec,
+  pendingKey,
+  pendingSpec,
+  receiptSpec,
+  retainReceipts,
+  retireRunReceipts,
+} from "./receipts.js"
 import { rollbackRun } from "./rollback.js"
 import { runSpec } from "./runs.js"
 import { deleteRecoveryScope } from "./schema-recovery.js"
@@ -153,7 +160,11 @@ function makeAccess(
     },
   }
 }
-function makeTransaction(access: Access, revoke?: (jobId: string) => void): RuntimeTransaction {
+function makeTransaction(
+  access: Access,
+  revoke?: (jobId: string) => void,
+  dirty?: Set<Access>,
+): RuntimeTransaction {
   const { db, scope } = access
   const runs = makeRecords(access, runSpec)
   const grants = makeRecords(access, grantSpec)
@@ -172,6 +183,7 @@ function makeTransaction(access: Access, revoke?: (jobId: string) => void): Runt
       async delete(id) {
         access.check()
         access.reference("runs", id)
+        retireRunReceipts(access, id)
         db.prepare("DELETE FROM runs WHERE id=? AND thread_id=? AND generation=?").run(
           id,
           scope.threadId,
@@ -266,19 +278,42 @@ function makeTransaction(access: Access, revoke?: (jobId: string) => void): Runt
       },
     },
     receipts: makeRecords(access, receiptSpec),
-    journal: makeJournal(access),
+    journal: makeJournal(access, () => dirty?.add(access)),
+    async retain(now) {
+      access.check()
+      try {
+        await retainJournal(access, now)
+        await retainReceipts(access, tx, now)
+      } catch (error) {
+        access.failJournal(error)
+        throw error
+      }
+    },
     inbox: makeRecords(access, inboxSpec),
     maintenance: makeRecords(access, maintenanceSpec),
     async snapshot() {
+      if (dirty?.has(access)) {
+        try {
+          await retainJournal(access, access.now())
+          dirty.delete(access)
+        } catch (error) {
+          access.failJournal(error)
+          throw error
+        }
+      }
       access.check()
       const row = db
-        .prepare("SELECT through_seq FROM scopes WHERE thread_id=? AND generation=?")
+        .prepare(
+          "SELECT s.through_seq,json_extract(p.payload,'$.compactedThroughSeq') AS cursor,json_extract(p.payload,'$.missingThroughSeq') AS missing FROM scopes s LEFT JOIN projections p ON p.thread_id=s.thread_id AND p.generation=s.generation WHERE s.thread_id=? AND s.generation=?",
+        )
         .get(scope.threadId, scope.generation)
       const record = await thread.get()
       return {
         scope,
         revision: record?.revision ?? 0,
         throughSeq: Number(row?.through_seq ?? 0),
+        ...(Number(row?.missing) > 0 ? { missingThroughSeq: Number(row?.missing) } : {}),
+        ...(Number(row?.cursor) > 0 ? { compactedThroughSeq: Number(row?.cursor) } : {}),
         thread: record,
         recovery: undefined,
         runs: await tx.runs.list(),
@@ -441,6 +476,7 @@ export function makeRuntimeStore(
         try {
           const access = makeAccess(installation, context.db, scope, now, () => active, journal)
           access.check()
+          const dirty = new Set<Access>()
           let destination: RuntimeTransaction | undefined
           if (destinationThreadId !== undefined) {
             // BEGIN IMMEDIATE serializes both the collision check and creation
@@ -461,20 +497,23 @@ export function makeRuntimeStore(
               .run(target.threadId, target.generation)
             destination = makeTransaction(
               makeAccess(installation, context.db, target, now, () => active, journal),
+              undefined,
+              dirty,
             )
           }
           let deleted = false
-          const result = await callback(
-            makeTransaction(
-              access,
-              temporary || destination
-                ? undefined
-                : () => {
-                    deleted = true
-                  },
-            ),
-            destination,
+          const tx = makeTransaction(
+            access,
+            temporary || destination
+              ? undefined
+              : () => {
+                  deleted = true
+                },
+            dirty,
           )
+          await tx.retain?.(now())
+          const result = await callback(tx, destination)
+          for (const current of dirty) await retainJournal(current, now())
           access.check()
           if (deleted) {
             const db = context.db
@@ -555,10 +594,13 @@ export function makeRuntimeStore(
               row.execution_nonce !== context.lock.identity.nonce)
           )
             throw diagnostic("stale_fence", "Execution owner changed")
-          if (releaseOwner && onRelease)
-            await onRelease(
-              makeTransaction(makeAccess(installation, db, scope, now, () => active, journal)),
-            )
+          if (releaseOwner && onRelease) {
+            const previous = makeAccess(installation, db, scope, now, () => active, journal)
+            const tx = makeTransaction(previous)
+            await tx.retain?.(now())
+            await onRelease(tx)
+            await retainJournal(previous, now())
+          }
           if (journal.failure) throw journal.failure.error
           const result = db
             .prepare(
@@ -584,7 +626,12 @@ export function makeRuntimeStore(
             () => active,
             journal,
           )
-          if (claim) await claim.callback(makeTransaction(access))
+          if (claim) {
+            const tx = makeTransaction(access)
+            await tx.retain?.(now())
+            await claim.callback(tx)
+            await retainJournal(access, now())
+          }
           access.check()
           active = false
           db.exec("COMMIT")
@@ -677,6 +724,13 @@ export function makeRuntimeStore(
             ...new Set([...(permissionAgentsByRun[key] ?? []), binding.agentId]),
           ]
         }
+        const db = context.db
+        const cut = db
+          .prepare(
+            "SELECT json_extract(payload,'$.compactedThroughSeq') AS cursor FROM projections WHERE thread_id=? AND generation=?",
+          )
+          .get(scope.threadId, scope.generation)
+        const compactedThroughSeq = Number(cut?.cursor ?? 0)
         const subject: RuntimeRetainedSubject = {
           thread: { thread_id, created_at, updated_at, status, metadata },
           protectedMetadata: {
@@ -689,9 +743,9 @@ export function makeRuntimeStore(
                   inheritedAgents: thread.protectedMetadata.inheritedAgents,
                 }),
             permissionAgentsByRun,
+            compactedThroughSeq,
           },
         }
-        const db = context.db
         db.prepare("INSERT INTO retained_subjects VALUES (?,?,?,?)").run(
           scope.threadId,
           scope.generation,
@@ -713,9 +767,9 @@ export function makeRuntimeStore(
         // still be draining its committed events after Thread finalization.
         db.prepare(
           `DELETE FROM journal AS j WHERE j.thread_id=? AND j.generation=?
-             AND NOT EXISTS (SELECT 1 FROM retained_runs r WHERE r.id=j.owner_run_id
-               AND r.thread_id=j.thread_id AND r.generation=j.generation)`,
-        ).run(scope.threadId, scope.generation)
+             AND (j.seq<=? OR NOT EXISTS (SELECT 1 FROM retained_runs r WHERE r.id=j.owner_run_id
+               AND r.thread_id=j.thread_id AND r.generation=j.generation))`,
+        ).run(scope.threadId, scope.generation, compactedThroughSeq)
         await tx.maintenance.put({
           jobId: `temporary:${plan.cleanupIntentId}`,
           kind: "provider_teardown",

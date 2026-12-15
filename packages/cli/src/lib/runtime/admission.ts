@@ -6,9 +6,11 @@ import type {
   Run,
   RuntimeOperationContext,
   RuntimeReceiptRecord,
+  RuntimeRetainedOperation,
   RuntimeThreadRecord,
   RuntimeTransaction,
 } from "@b4run/sdk/agent-protocol"
+import { retainedOperationAt } from "@b4run/sdk/internal/runtime-identity"
 import { requestPrincipal } from "../dev/auth.js"
 import type { AgentCatalog } from "../dev/protocol/catalog.js"
 import { ProtocolError } from "../dev/protocol/errors.js"
@@ -43,12 +45,13 @@ import {
   exactRunPermissionAgents,
   hash,
   knownRunPermissionAgents,
+  liveReceiptAtRead,
   operationAuthorityFacts,
   operationPayload,
   operationRunAgents,
   rememberAdmissionBinding,
-  replayOperationFacts,
   replayOperationReceipt,
+  replayRetainedOperation,
   runAuthorityFacts,
   sameOperationAuthority,
   subject,
@@ -345,9 +348,8 @@ export function createAdmissionService(options: AdmissionServiceOptions): Admiss
               })
             ).ok,
         )
-        validateRetainedOperationCut(minimal, facts, ownerKey)
         return rememberAdmissionBinding(
-          replayOperationFacts(facts.scope, facts.receipt, facts.run, ownerKey, (operation) =>
+          replayRetainedOperation(minimal, facts, ownerKey, (operation) =>
             protocolOperationIdentity(
               identityRequest,
               rawShape,
@@ -887,7 +889,7 @@ export function createAdmissionService(options: AdmissionServiceOptions): Admiss
             runId,
             threadId,
             responseMeta: { b4: { v: 1, receipt } },
-            ...(native ? { nativeStartSeq: acceptedEvent.seq } : {}),
+            ...(bindingKind === "background" ? {} : { streamStartSeq: acceptedEvent.seq }),
             ...(acknowledgement ? { settledOnAdmission: true as const } : {}),
           },
           options.storage,
@@ -985,6 +987,7 @@ export function createAdmissionService(options: AdmissionServiceOptions): Admiss
         deploymentId: options.deploymentId,
       })
       const rows = new Map<string, Run>()
+      const deadlines = new Map<string, number>()
       const matches = (run: Run) =>
         (!query.thread_id || query.thread_id === run.thread_id) &&
         (!query.agent_id || query.agent_id === run.agent_id) &&
@@ -1074,7 +1077,7 @@ export function createAdmissionService(options: AdmissionServiceOptions): Admiss
           readonly facts?: string
           readonly gone?: true
           readonly unavailable?: true
-          readonly run?: Run
+          readonly project?: () => Run
         }
         const operations = new Map<string, LookupOutcome>()
         let inconsistent = false
@@ -1090,6 +1093,7 @@ export function createAdmissionService(options: AdmissionServiceOptions): Admiss
           const lookupFacts = async (
             receipt: RuntimeReceiptRecord,
             actual: import("@b4run/sdk/agent-protocol").RuntimeRunRecord | undefined,
+            source: RuntimeRetainedOperation | RuntimeTransaction,
           ): Promise<LookupOutcome | undefined> => {
             const operation = receipt.operation
             if (!operation?.method || !operation.operationThreadId || !operation.targetRunId)
@@ -1119,36 +1123,47 @@ export function createAdmissionService(options: AdmissionServiceOptions): Admiss
               operation.operationThreadId,
               operation.targetRunId,
             ])
+            // The final permission check may have crossed the settlement deadline.
+            const retained = "receipts" in source ? undefined : source
+            if ("receipts" in source) receipt = await liveReceiptAtRead(source, receipt, actual)
             const { receiptId: _id, ...logicalFacts } = receipt
             // Compare receipt facts only. Two reads of the same Run may
             // legitimately observe different lifecycle projections.
             const facts = canonical(logicalFacts)
             if (!actual || actual.deleted || receipt.state === "retired")
               return { identity, facts, gone: true }
-            const run = publicRun(actual)
-            const state =
-              receipt.state === "accepted"
-                ? {
-                    state: "accepted" as const,
-                    receipt: { ...receipt.receipt, replayed: true },
-                  }
-                : { state: "expired" as const }
+            // Other candidates may still require asynchronous policy checks.
+            // Project only the winning operation after the last such await.
             return {
               identity,
               facts,
-              run: {
-                ...run,
-                metadata: {
-                  ...run.metadata,
-                  b4: {
-                    ...actual.metadata,
-                    lookup: {
-                      submissionId: lookup.submissionId,
-                      submissionKind: lookup.submissionKind,
-                      ...state,
+              project() {
+                const current = retained
+                  ? retainedOperationAt(retained, Date.now())
+                  : { receipt, run: actual }
+                if (!current.run) throw new ProtocolError("submission_target_gone")
+                const run = publicRun(current.run)
+                const state =
+                  current.receipt.state === "accepted"
+                    ? {
+                        state: "accepted" as const,
+                        receipt: { ...current.receipt.receipt, replayed: true },
+                      }
+                    : { state: "expired" as const }
+                return {
+                  ...run,
+                  metadata: {
+                    ...run.metadata,
+                    b4: {
+                      ...current.run.metadata,
+                      lookup: {
+                        submissionId: lookup.submissionId,
+                        submissionKind: lookup.submissionKind,
+                        ...state,
+                      },
                     },
                   },
-                },
+                }
               },
             }
           }
@@ -1193,7 +1208,7 @@ export function createAdmissionService(options: AdmissionServiceOptions): Admiss
                 operationAuthorityFacts(facts.receipt, facts.runAuthority),
               )
               validateRetainedOperationCut(minimal, facts, scopeKey(request))
-              return lookupFacts(facts.receipt, facts.run)
+              return lookupFacts(facts.receipt, facts.run, facts)
             } catch (error) {
               if (
                 error &&
@@ -1236,7 +1251,8 @@ export function createAdmissionService(options: AdmissionServiceOptions): Admiss
                   if (error instanceof ProtocolError && error.code === "not_found") return undefined
                   throw error
                 }
-                return lookupFacts(receipt, await tx.runs.get(receipt.receipt.runId))
+                const owner = await tx.runs.get(receipt.receipt.runId)
+                return lookupFacts(receipt, owner, tx)
               })
             else {
               const fresh = (
@@ -1270,7 +1286,8 @@ export function createAdmissionService(options: AdmissionServiceOptions): Admiss
         for (const operation of operations.values()) {
           if (operation.unavailable) throw new ProtocolError("storage_unavailable")
           if (operation.gone) throw new ProtocolError("submission_target_gone")
-          if (operation.run && matches(operation.run)) rows.set(operation.run.run_id, operation.run)
+          const run = operation.project?.()
+          if (run && matches(run)) rows.set(run.run_id, run)
         }
       } else {
         for (const thread of await backend.listThreads()) {
@@ -1335,6 +1352,7 @@ export function createAdmissionService(options: AdmissionServiceOptions): Admiss
           const candidate = await backend.findRun(row.run.run_id)
           if (
             candidate?.location !== "retained" ||
+            candidate.expired ||
             candidate.scope.threadId !== id ||
             candidate.scope.generation !== retained.scope.generation ||
             candidate.agentId !== row.run.agent_id ||
@@ -1395,11 +1413,14 @@ export function createAdmissionService(options: AdmissionServiceOptions): Admiss
               continue
             throw error
           }
+          deadlines.set(row.run.run_id, Date.parse(retained.retainedUntil))
           const run = publicRun(row)
           if (matches(run)) rows.set(run.run_id, run)
         }
       const offset = query.offset ?? 0
+      const now = Date.now()
       return [...rows.values()]
+        .filter((run) => (deadlines.get(run.run_id) ?? Infinity) > now)
         .sort(
           (a, b) =>
             Date.parse(b.created_at) - Date.parse(a.created_at) || a.run_id.localeCompare(b.run_id),

@@ -27,6 +27,7 @@ import { Command } from "@langchain/langgraph"
 import type { BaseCheckpointSaver } from "@langchain/langgraph-checkpoint"
 import { checkRuntimeApprovalGrant } from "../dev/approval-grants.js"
 import { requestPrincipal } from "../dev/auth.js"
+import { resumeParams } from "../dev/protocol/command-target.js"
 import { ProtocolError } from "../dev/protocol/errors.js"
 import { canonicalProtocolId, parseRequestMetadata } from "../dev/protocol/metadata.js"
 import { assertRequestGeneration } from "../dev/protocol/request-generation.js"
@@ -59,12 +60,11 @@ import {
   operationPayload,
   operationRunAgents,
   rememberAdmissionBinding,
-  replayOperationFacts,
   replayOperationReceipt,
+  replayRetainedOperation,
   runAuthorityFacts,
   subject,
   validateOperationRunAuthority,
-  validateRetainedOperationCut,
 } from "./operation-ledger.js"
 import {
   completePermissionResponses,
@@ -397,6 +397,38 @@ type RestContinuation = Pick<
   "agent_id" | "stream_mode" | "on_disconnect" | "if_not_exists" | "on_completion"
 >
 
+interface RetainedRestAnswer {
+  readonly input: unknown
+  readonly metadata: Readonly<Record<string, unknown>>
+}
+
+function responseParams(body: unknown): AspInputRespondParams {
+  const command = parseProtocolRequest("command", body)
+  if (command.method !== "input.respond") throw new ProtocolError("invalid_argument")
+  return JSON.parse(JSON.stringify(command.params))
+}
+
+/** Only used by the authenticated retained replay evaluator. Reconstruct
+ * addresses, never decisions or grants, from the original accepted operation. */
+function retainedRestParams(operation: RuntimeOperationContext, answer: RetainedRestAnswer) {
+  const saved = operation.resolved.responses
+  if (!Array.isArray(saved) || !saved.length) throw new ProtocolError("submission_conflict")
+  const addresses = saved.map(({ namespace, interruptId }) => ({ namespace, interruptId }))
+  const params = responseParams({
+    id: 0,
+    method: "input.respond",
+    params: { ...resumeParams(addresses, answer.input), metadata: answer.metadata },
+  })
+  const expected = new Set(addresses.map(key))
+  if (
+    expected.size !== addresses.length ||
+    entries(params).length !== addresses.length ||
+    entries(params).some((entry) => !expected.delete(key(entry)))
+  )
+    throw new ProtocolError("submission_conflict")
+  return params
+}
+
 function identity(
   params: AspInputRespondParams,
   threadId: string,
@@ -540,7 +572,7 @@ export interface PermissionService {
     request: Request,
     threadId: string,
     runId: string,
-    body: unknown,
+    answer: { readonly command: unknown } | RetainedRestAnswer,
     controls: RestContinuation,
     owningStream: boolean,
   ): Promise<AdmissionResult>
@@ -580,20 +612,21 @@ export function createPermissionService(options: PermissionServiceOptions): Perm
     bindingKind: NonNullable<RuntimeOperationContext["binding"]>["kind"],
     rest?: RestContinuation,
     native?: NativeSubmission,
+    retainedAnswer?: RetainedRestAnswer,
   ): Promise<AdmissionResult> {
     canonicalProtocolId(threadId)
     canonicalProtocolId(runId)
-    const command = parseProtocolRequest("command", body)
-    if (command.method !== "input.respond") throw new ProtocolError("invalid_argument")
-    const params: AspInputRespondParams = JSON.parse(JSON.stringify(command.params))
+    const params = retainedAnswer ? undefined : responseParams(body)
+    const metadata = retainedAnswer?.metadata ?? params?.metadata
     const envelope =
-      params.metadata?.b4 === undefined
-        ? { v: 1 as const }
-        : parseRequestMetadata(params.metadata.b4)
-    const requestIdentity = () =>
-      native
-        ? { nativeBodyHash: native.bodyHash, threadId, runId }
-        : identity(params, threadId, runId, rest)
+      metadata?.b4 === undefined ? { v: 1 as const } : parseRequestMetadata(metadata.b4)
+    if (retainedAnswer && !envelope.submissionId) throw new ProtocolError("receipt_expired")
+    const requestIdentity = (operation?: RuntimeOperationContext) => {
+      if (native) return { nativeBodyHash: native.bodyHash, threadId, runId }
+      if (params) return identity(params, threadId, runId, rest)
+      if (!operation || !retainedAnswer || !rest) throw new ProtocolError("receipt_expired")
+      return identity(retainedRestParams(operation, retainedAnswer), threadId, runId, rest)
+    }
     const token = native?.input.runId ?? envelope.submissionId ?? crypto.randomUUID()
     const submissionKind = native ? ("agui" as const) : ("b4" as const)
     const ownerKey = hash(
@@ -665,11 +698,8 @@ export function createPermissionService(options: PermissionServiceOptions): Perm
             : undefined,
           operationAuthorityFacts(facts.receipt, facts.runAuthority),
         )
-        validateRetainedOperationCut(minimal, facts, ownerKey)
         return rememberAdmissionBinding(
-          replayOperationFacts(facts.scope, facts.receipt, facts.run, ownerKey, () =>
-            requestIdentity(),
-          ),
+          replayRetainedOperation(minimal, facts, ownerKey, requestIdentity),
           options.storage,
           facts.scope.generation,
           facts.receipt.operation?.binding,
@@ -679,6 +709,7 @@ export function createPermissionService(options: PermissionServiceOptions): Perm
       if (origin)
         await authorizeInheritedAgents(origin, (id) => options.authorizeAgent(request, id))
       if (candidate.retainedSubject) return replayRetained(candidate)
+      if (retainedAnswer) throw new ProtocolError("not_found")
       if (candidate.agentId) await options.authorizeAgent(request, candidate.agentId)
       for (const agent of operationRunAgents(candidate.operationAuthority))
         await options.authorizeAgent(request, agent)
@@ -745,6 +776,7 @@ export function createPermissionService(options: PermissionServiceOptions): Perm
     }
     const previousReceipt = await reconcile()
     if (previousReceipt) return previousReceipt
+    if (!params) throw new ProtocolError("not_found")
     if (!runtimeAdmissionOpen(options.storage)) throw new ProtocolError("storage_unavailable")
     let result: AdmissionResult
     try {
@@ -1167,7 +1199,7 @@ export function createPermissionService(options: PermissionServiceOptions): Perm
             runId: continuationRunId,
             threadId,
             responseMeta: { b4: { v: 1, receipt } },
-            ...(native ? { nativeStartSeq: acceptedEvent.seq } : {}),
+            ...(bindingKind === "background" ? {} : { streamStartSeq: acceptedEvent.seq }),
           },
           options.storage,
           tx.scope.generation,
@@ -1349,14 +1381,16 @@ export function createPermissionService(options: PermissionServiceOptions): Perm
     },
     respond: (request, threadId, runId, body) =>
       respond(request, threadId, runId, body, "background"),
-    respondRest: (request, threadId, runId, body, controls, owningStream) =>
+    respondRest: (request, threadId, runId, answer, controls, owningStream) =>
       respond(
         request,
         threadId,
         runId,
-        body,
+        "command" in answer ? answer.command : undefined,
         owningStream ? "rest_creation" : "background",
         controls,
+        undefined,
+        "command" in answer ? undefined : answer,
       ),
     respondNativeCreation: (request, threadId, runId, body, native) =>
       respond(request, threadId, runId, body, "native_creation", undefined, native),

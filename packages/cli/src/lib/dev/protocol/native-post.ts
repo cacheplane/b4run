@@ -112,7 +112,8 @@ async function* observe(
       if (!live) throw new ProtocolError("result_expired")
       const { tx } = live
       const entries = await tx.journal.read(after, 64)
-      if (!entries.length && after < start) throw new ProtocolError("resync_required")
+      if (!entries.length && (after < start || after < (await tx.snapshot()).throughSeq))
+        throw new ProtocolError("resync_required")
       const closed =
         row.metadata.phase === "settled" &&
         (row.unwoundAt || live.thread.currentRunId !== runId || !(await tx.executionOwner()))
@@ -260,7 +261,7 @@ export async function nativePost(
         },
         { status: 409, headers: { "cache-control": "no-store" } },
       )
-    if (!accepted.nativeStartSeq) throw new ProtocolError("storage_unavailable")
+    if (!accepted.streamStartSeq) throw new ProtocolError("storage_unavailable")
     const controller = new AbortController()
     const signal = AbortSignal.any([request.signal, controller.signal])
     const binding = await service.execution.bindNativeCreation(accepted, signal)
@@ -275,7 +276,7 @@ export async function nativePost(
     }
     const accept = request.headers.get("accept") ?? undefined
     const events = nativeEvents(
-      observe(service, request, runId, signal, accepted.nativeStartSeq),
+      observe(service, request, runId, signal, accepted.streamStartSeq),
       input.threadId,
       input.runId,
       runId,

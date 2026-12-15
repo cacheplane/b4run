@@ -396,7 +396,7 @@ it("refuses orphan canonical references at commit and keeps canonical ownership 
   const snapshot = await store.snapshot()
   expect(snapshot.runs).toEqual([])
   expect(snapshot.checkpoints).toEqual([data.checkpoint])
-  expect(snapshot.receipts).toEqual([data.receipt])
+  expect(snapshot.receipts).toEqual([{ ...data.receipt, state: "retired", fingerprint: "" }])
   const other = bindRuntimeStore(
     owner,
     createRuntimeBinding(owner, {

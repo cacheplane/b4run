@@ -18,6 +18,7 @@ import { parsePublicMessages } from "../dev/protocol/messages.js"
 import { canonicalProtocolId } from "../dev/protocol/metadata.js"
 import { stripReservedThreadMetadata } from "../dev/thread-metadata.js"
 import { activities } from "./activity-projection.js"
+import { oldestReplaySeq } from "./journal-history.js"
 import { hash } from "./operation-ledger.js"
 import type { ProtocolThreadOptions } from "./thread-resources.js"
 
@@ -245,7 +246,7 @@ export async function projectThread(
       .slice()
       .reverse()
       .flatMap((cp) => cp.projection?.activity ?? []),
-    ...(await activities(tx, throughSeq, chain, cut.checkpoints, {
+    ...(await activities(tx, cut, chain, {
       runId: row.currentRunId,
       recoveredMessages,
     })),
@@ -307,11 +308,12 @@ export async function projectThread(
         }
       : null,
     // Host retention overrides take precedence over the v1 defaults.
-    retention: cut.recovery?.retention ?? {
+    retention: {
       replaySeconds: 86400,
       replayBytes: 67108864,
       receiptSecondsAfterSettlement: 604800,
-      oldestSeq: throughSeq ? 1 : 0,
+      ...cut.recovery?.retention,
+      oldestSeq: await oldestReplaySeq(tx, cut),
       latestSeq: throughSeq,
     },
   }
@@ -353,7 +355,7 @@ export async function projectThreadHistory(
   }
   const chain = ancestry(cut, selected.head)
   const identity = anchor(cut, selected, chain)
-  const activity = await activities(tx, selected.throughSeq, chain, cut.checkpoints, {
+  const activity = await activities(tx, { ...cut, throughSeq: selected.throughSeq }, chain, {
     frozen: selected.throughSeq < cut.throughSeq,
   })
   const owners = new Set<string>()

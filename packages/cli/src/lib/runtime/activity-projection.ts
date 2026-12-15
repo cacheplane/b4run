@@ -3,10 +3,12 @@ import type {
   B4Message,
   RuntimeCheckpointRecord,
   RuntimeJournalRecord,
+  RuntimeSnapshot,
   RuntimeTransaction,
 } from "@b4run/sdk/agent-protocol"
 import { ProtocolError } from "../dev/protocol/errors.js"
 import { fromAspMessageRole } from "../dev/protocol/messages.js"
+import { historyPage } from "./journal-history.js"
 
 type Block = { type: string; [key: string]: unknown }
 type MessageDraft = {
@@ -44,11 +46,11 @@ function unavailable(): never {
  * outside the checkpoint so reconnecting does not mutate graph state. */
 export async function activities(
   tx: RuntimeTransaction,
-  throughSeq: number,
+  cut: Pick<RuntimeSnapshot, "throughSeq" | "compactedThroughSeq" | "checkpoints">,
   chain: readonly RuntimeCheckpointRecord[],
-  all: readonly RuntimeCheckpointRecord[],
   options: { runId?: string | null; recoveredMessages?: B4Message[]; frozen?: boolean } = {},
 ): Promise<Activity[]> {
+  const { throughSeq, checkpoints: all } = cut
   // Walk only the selected lineage. A single Run can commit many checkpoints.
   // An ancestor of an abandoned branch must stop at its own checkpoint and
   // values pair, before later facts change a draft or settle an open tool.
@@ -245,12 +247,11 @@ export async function activities(
   async function scan(visit: (record: RuntimeJournalRecord) => void) {
     let seq = 0
     while (seq < throughSeq) {
-      const records = await tx.journal.read(seq, Math.min(64, throughSeq - seq))
-      if (!records.length) throw new ProtocolError("history_expired")
+      const records = await historyPage(tx, cut, seq, 64)
+      if (!records.length) break
       for (const record of records) {
-        if (record.seq !== ++seq) throw new ProtocolError("history_expired")
-        if (record.seq > throughSeq) break
         visit(record)
+        seq = record.seq
       }
     }
   }

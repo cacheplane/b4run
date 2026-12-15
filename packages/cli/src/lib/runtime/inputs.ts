@@ -34,15 +34,16 @@ import {
   exactRunPermissionAgents,
   hash,
   knownRunPermissionAgents,
+  liveReceiptAtRead,
   operationAuthorityFacts,
   operationRunAgents,
   replayOperationFacts,
+  replayRetainedOperation,
   runAuthorityFacts,
   sameOperationAuthority,
   subject,
   validateOperationAuthority,
   validateOperationRunAuthority,
-  validateRetainedOperationCut,
 } from "./operation-ledger.js"
 import { authorizeInheritedAgents } from "./state.js"
 import { runtimeAdmissionOpen, runtimeStorageRegistration } from "./storage-host.js"
@@ -403,13 +404,8 @@ export function createInputService(options: InputServiceOptions) {
             : undefined,
           operationAuthorityFacts(cut.receipt, cut.runAuthority),
         )
-        validateRetainedOperationCut(value, cut, ownerKey)
-        const result = replayOperationFacts(
-          cut.scope,
-          cut.receipt,
-          cut.run,
-          ownerKey,
-          (operation) => injectionIdentity(params, threadId, runId, operation.resolved),
+        const result = replayRetainedOperation(value, cut, ownerKey, (operation) =>
+          injectionIdentity(params, threadId, runId, operation.resolved),
         )
         return { runId: result.runId, b4: result.responseMeta.b4 }
       }
@@ -476,8 +472,12 @@ export function createInputService(options: InputServiceOptions) {
         validateOperationAuthority(threadId, facts)
         if (!sameOperationAuthority(facts, minimal.operationAuthority))
           throw new ProtocolError("storage_unavailable")
-        const result = replayOperationFacts(tx.scope, receipt, run, ownerKey, (operation) =>
-          injectionIdentity(params, threadId, runId, operation.resolved),
+        const result = replayOperationFacts(
+          tx.scope,
+          await liveReceiptAtRead(tx, receipt, run),
+          run,
+          ownerKey,
+          (operation) => injectionIdentity(params, threadId, runId, operation.resolved),
         )
         return { runId: result.runId, b4: result.responseMeta.b4 }
       })
@@ -575,9 +575,9 @@ export function createInputService(options: InputServiceOptions) {
       validateOperationAuthority(threadId, facts)
       if (receipt.operation?.scopeKey !== ownerKey || receipt.receipt.runId !== runId)
         throw new ProtocolError("not_found")
-      if (!receipt.operation || receipt.fingerprint !== fingerprint(receipt.operation.resolved))
-        throw new ProtocolError("submission_conflict")
       if (receipt.state !== "accepted") throw new ProtocolError("receipt_expired")
+      if (receipt.fingerprint !== fingerprint(receipt.operation.resolved))
+        throw new ProtocolError("submission_conflict")
       return { runId, b4: { v: 1, receipt: { ...receipt.receipt, replayed: true } } }
     }
     const old = await store.transaction(async (tx) => {

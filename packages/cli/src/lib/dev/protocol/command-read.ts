@@ -7,8 +7,10 @@ import type {
   RuntimeCheckpointRecord,
   RuntimeNamespaceRecord,
   RuntimeRunRecord,
+  RuntimeSnapshot,
   RuntimeTransaction,
 } from "@b4run/sdk/agent-protocol"
+import { historyPage } from "../../runtime/journal-history.js"
 import {
   createProtocolThreadReader,
   type ProtocolThreadOptions,
@@ -69,6 +71,7 @@ function tree(
  * come from committed checkpoint facts, never inferred from UUIDs or wall time. */
 async function summaries(
   tx: RuntimeTransaction,
+  cut: RuntimeSnapshot,
   selected: readonly RuntimeCheckpointRecord[],
   signal: AbortSignal,
 ) {
@@ -77,7 +80,7 @@ async function summaries(
   let cursor = 0
   while (facts.size < wanted.size) {
     signal.throwIfAborted()
-    const page = await tx.journal.read(cursor, 16)
+    const page = await historyPage(tx, cut, cursor, 16)
     if (!page.length) throw new ProtocolError("history_expired")
     for (const { event, seq } of page) {
       cursor = seq
@@ -162,6 +165,6 @@ export async function readCommand(
       cursor = row.parentCheckpointId
     }
     if (!found) throw new ProtocolError("not_found", { resource: "checkpoint" })
-    return success({ checkpoints: await summaries(tx, selected, request.signal) })
+    return success({ checkpoints: await summaries(tx, cut, selected, request.signal) })
   })
 }

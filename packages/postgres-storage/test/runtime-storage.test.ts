@@ -1622,7 +1622,7 @@ describe.skipIf(process.env.B4_TEST_PGSTORAGE !== "1")("real Postgres runtime co
           method: "values",
           params: {
             namespace: [],
-            timestamp: 0,
+            timestamp: Date.parse(f.data.run.metadata.acceptedAt),
             data: { legacy: "retain exact bytes 🌱", unknown: [true, null, 3.25] },
           },
         },
@@ -1853,7 +1853,15 @@ describe.skipIf(process.env.B4_TEST_PGSTORAGE !== "1")("real Postgres runtime co
           generation: ids.generation,
           through_seq: "3",
           revision: "1",
-          payload: JSON.stringify({ throughSeq: 3 }),
+          payload: JSON.stringify({
+            throughSeq: 3,
+            rawBytes: facts.journal.reduce(
+              (bytes, row) => bytes + Buffer.byteLength(row.payload),
+              0,
+            ),
+            oldestAt: Date.parse(f.data.run.metadata.acceptedAt),
+            compactedThroughSeq: 0,
+          }),
         },
       ])
     })

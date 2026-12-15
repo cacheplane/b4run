@@ -4,9 +4,12 @@ import type {
   RuntimeTransaction,
 } from "@b4run/sdk/agent-protocol"
 import {
+  journalHistory,
   materializeRuntimeJournalAppend,
   prepareRuntimeJournalAppend,
   type RuntimeJournalStoredOwner,
+  replayPage,
+  retainReplay,
 } from "@b4run/sdk/internal/runtime-identity"
 import { type Access, diagnostic } from "./transaction.js"
 
@@ -32,7 +35,7 @@ function watermark(value: unknown): number {
     throw diagnostic("capacity", "Invalid runtime journal sequence")
   return Number(integer)
 }
-export function makeJournal(access: Access): RuntimeTransaction["journal"] {
+export function makeJournal(access: Access, onAppend: () => void): RuntimeTransaction["journal"] {
   const { scope } = access
   return {
     async append(input) {
@@ -75,7 +78,11 @@ export function makeJournal(access: Access): RuntimeTransaction["journal"] {
           [scope.threadId, scope.generation],
         )
         const seq = watermark(result.rows[0]?.through_seq)
-        const { record, namespaceJson, recordJson } = materializeRuntimeJournalAppend(prepared, seq)
+        const { record, namespaceJson, recordJson } = materializeRuntimeJournalAppend(
+          prepared,
+          seq,
+          Date.parse(access.now()),
+        )
         await access.query(
           "INSERT INTO journal(thread_id,generation,id,seq,owner_run_id,namespace,payload) VALUES (?,?,?,?,?,?,?)",
           [
@@ -89,7 +96,7 @@ export function makeJournal(access: Access): RuntimeTransaction["journal"] {
           ],
         )
         await access.query(
-          "INSERT INTO projections AS current_projection(thread_id,generation,through_seq,revision,payload) VALUES (?,?,?,COALESCE((SELECT revision FROM threads WHERE thread_id=? AND generation=?),0),?) ON CONFLICT(thread_id,generation) DO UPDATE SET through_seq=excluded.through_seq,revision=excluded.revision,payload=excluded.payload WHERE current_projection.through_seq<=excluded.through_seq",
+          "INSERT INTO projections AS current_projection(thread_id,generation,through_seq,revision,payload) VALUES (?,?,?,COALESCE((SELECT revision FROM threads WHERE thread_id=? AND generation=?),0),?) ON CONFLICT(thread_id,generation) DO UPDATE SET through_seq=excluded.through_seq,revision=excluded.revision WHERE current_projection.through_seq<=excluded.through_seq",
           [
             scope.threadId,
             scope.generation,
@@ -99,22 +106,106 @@ export function makeJournal(access: Access): RuntimeTransaction["journal"] {
             JSON.stringify({ throughSeq: seq }),
           ],
         )
+        onAppend()
         return record
       } catch (error) {
         access.failJournal(error)
         throw error
       }
     },
+    async readHistory(afterSeq, limit = Number.MAX_SAFE_INTEGER) {
+      access.check()
+      validateRange(afterSeq, limit)
+      const rows = (
+        await access.query<{ payload: string }>(
+          "SELECT payload FROM journal WHERE thread_id=? AND generation=? AND seq>? ORDER BY seq LIMIT ?",
+          [scope.threadId, scope.generation, afterSeq, limit],
+        )
+      ).rows
+      return rows.map((row) => journalHistory(String(row.payload)))
+    },
     async read(afterSeq, limit = Number.MAX_SAFE_INTEGER) {
       access.check()
-      if (!Number.isSafeInteger(afterSeq) || afterSeq < 0)
-        throw new Error("Invalid journal watermark")
-      if (!Number.isSafeInteger(limit) || limit <= 0) throw new Error("Invalid journal page size")
+      validateRange(afterSeq, limit)
       const result = await access.query<{ payload: string }>(
-        "SELECT payload FROM journal WHERE thread_id=? AND generation=? AND seq>? ORDER BY seq LIMIT ?",
-        [scope.threadId, scope.generation, afterSeq, limit],
+        "SELECT payload FROM journal WHERE thread_id=? AND generation=? AND seq>? AND seq>COALESCE((SELECT (payload::json->>'compactedThroughSeq')::bigint FROM projections WHERE thread_id=? AND generation=?),0) ORDER BY seq LIMIT ?",
+        [scope.threadId, scope.generation, afterSeq, scope.threadId, scope.generation, limit],
       )
-      return result.rows.map((row) => JSON.parse(row.payload) as RuntimeJournalRecord)
+      return replayPage(
+        result.rows.map((row) => JSON.parse(row.payload) as RuntimeJournalRecord),
+        access.now(),
+      )
     },
   }
+}
+
+function validateRange(afterSeq: number, limit: number) {
+  if (!Number.isSafeInteger(afterSeq) || afterSeq < 0) throw new Error("Invalid journal watermark")
+  if (!Number.isSafeInteger(limit) || limit <= 0) throw new Error("Invalid journal page size")
+}
+export async function retainJournal(access: Access, now: string) {
+  access.check()
+  const { threadId, generation } = access.scope
+  const projection = (
+    await access.query<{ through_seq: string; payload: string }>(
+      "SELECT s.through_seq,p.payload FROM scopes s LEFT JOIN projections p USING(thread_id,generation) WHERE s.thread_id=? AND s.generation=? AND s.through_seq>0",
+      [threadId, generation],
+    )
+  ).rows[0]
+  if (!projection) return
+  const head = Number(projection.through_seq)
+  const next = await retainReplay(
+    {
+      async page(after, limit = 256) {
+        access.check()
+        const rows = (
+          await access.query<{ payload: string }>(
+            "SELECT payload FROM journal WHERE thread_id=? AND generation=? AND seq>? ORDER BY seq LIMIT ?",
+            [threadId, generation, after, limit],
+          )
+        ).rows
+        return rows.map((row) => String(row.payload))
+      },
+      async project(batch) {
+        // Keep the lease validation and driver round trips per page, not per event.
+        const keep = batch.filter((row) => row.history !== undefined)
+        const drop = batch.filter((row) => row.history === undefined)
+        if (keep.length) {
+          const updated = await access.query(
+            "UPDATE journal AS j SET payload=p.payload FROM (SELECT unnest(?::bigint[]) AS seq, unnest(?::text[]) AS payload) p WHERE j.thread_id=? AND j.generation=? AND j.seq=p.seq RETURNING j.seq",
+            [keep.map((row) => row.seq), keep.map((row) => row.history), threadId, generation],
+          )
+          if (updated.rows.length !== keep.length) throw new Error("Journal projection changed")
+        }
+        if (drop.length) {
+          const deleted = await access.query(
+            "DELETE FROM journal WHERE thread_id=? AND generation=? AND seq=ANY(?::bigint[]) RETURNING seq",
+            [threadId, generation, drop.map((row) => row.seq)],
+          )
+          if (deleted.rows.length !== drop.length) throw new Error("Journal projection changed")
+        }
+      },
+    },
+    head,
+    String(projection.payload ?? "{}"),
+    Date.parse(now),
+  )
+  if (next === undefined) return
+  access.check()
+  if (projection.payload === null) {
+    await access.query(
+      "INSERT INTO projections(thread_id,generation,through_seq,revision,payload) VALUES (?,?,?,COALESCE((SELECT revision FROM threads WHERE thread_id=? AND generation=?),0),?)",
+      [threadId, generation, head, threadId, generation, next],
+    )
+    return
+  }
+  if (
+    (
+      await access.query(
+        "UPDATE projections SET payload=? WHERE thread_id=? AND generation=? AND through_seq=? RETURNING thread_id",
+        [next, threadId, generation, head],
+      )
+    ).rows.length !== 1
+  )
+    throw new Error("Journal watermark changed")
 }

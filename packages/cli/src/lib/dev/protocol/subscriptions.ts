@@ -6,6 +6,7 @@ import type {
   RuntimeSnapshot,
   RuntimeTransaction,
 } from "@b4run/sdk/agent-protocol"
+import { oldestReplaySeq } from "../../runtime/journal-history.js"
 import {
   createProtocolThreadReader,
   type ProtocolThreadOptions,
@@ -147,14 +148,17 @@ export async function openSubscription(
     reserveViewer?.()
     const generation = snapshot.scope.generation
     const cursor = filter.since ?? snapshot.throughSeq
-    const oldestSeq = (await tx.journal.read(0, 1))[0]?.seq ?? snapshot.throughSeq
+    const oldestSeq = await oldestReplaySeq(tx, snapshot)
+    // A snapshot at the compacted boundary still covers every earlier fact.
+    // Verify the next raw fact and any requested values baseline separately.
+    const oldestCursor = snapshot.compactedThroughSeq ?? (oldestSeq > 1 ? oldestSeq : 0)
     if (
       (filter.b4 && filter.b4.generation !== generation) ||
       cursor > snapshot.throughSeq ||
-      (cursor === 0 ? oldestSeq > 1 : cursor < oldestSeq)
+      cursor < oldestCursor
     )
       resync(snapshot, oldestSeq)
-    if (cursor > 0) {
+    if (cursor > 0 && cursor !== snapshot.compactedThroughSeq) {
       const [row] = await tx.journal.read(cursor - 1, 1)
       if (!row || row.seq !== cursor) resync(snapshot, oldestSeq)
       checkRecord(row, generation)
@@ -177,14 +181,14 @@ export async function openSubscription(
         signal.throwIfAborted()
         const page = await read(current, threadId, "thread.stream", async (tx, snapshot) => {
           if (snapshot.scope.generation !== generation || cursor > snapshot.throughSeq)
-            resync(snapshot, (await tx.journal.read(0, 1))[0]?.seq ?? snapshot.throughSeq)
+            resync(snapshot, await oldestReplaySeq(tx, snapshot))
           // Bound transaction duration even when a filter excludes a long history.
           // Read one fact at a time to avoid buffering unbounded model outputs.
           for (let i = 0; i < 32 && cursor < snapshot.throughSeq; i++) {
             signal.throwIfAborted()
             const [row] = await tx.journal.read(cursor, 1)
             if (!row || row.seq !== cursor + 1)
-              resync(snapshot, (await tx.journal.read(0, 1))[0]?.seq ?? snapshot.throughSeq)
+              resync(snapshot, await oldestReplaySeq(tx, snapshot))
             checkRecord(row, generation)
             cursor = row.seq
             if (matches ? matches(row.event) : matchesStream(filter, row.event))

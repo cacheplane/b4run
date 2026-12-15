@@ -44,7 +44,7 @@ export async function acceptedInitialStoppedSource(tx: RuntimeTransaction, runId
       protectedSourceId(tx.scope.threadId, tx.scope.generation, runId),
     )
   if (
-    receipt.state !== "accepted" ||
+    (receipt.state !== "accepted" && receipt.state !== "spent") ||
     receipt.operation?.method !== "run.create" ||
     receipt.operation.operationThreadId !== tx.scope.threadId ||
     receipt.operation.targetRunId !== runId ||

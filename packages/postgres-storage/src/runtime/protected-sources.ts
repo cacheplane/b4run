@@ -267,7 +267,7 @@ export function makeProtectedSources(
             !segment ||
             candidates.length !== 1 ||
             receipt?.receiptId !== entry.receiptId ||
-            receipt.state !== "accepted" ||
+            (receipt.state !== "accepted" && receipt.state !== "spent") ||
             receipt.receipt.runId !== entry.runId ||
             receipt.receipt.turnId !== segment.metadata.turnId ||
             receipt.operation?.method !== proof.creatorMethod ||

@@ -5,6 +5,7 @@ import type {
   RunWaitResponse,
 } from "@b4run/sdk/agent-protocol"
 import type { AdmissionResult } from "../../runtime/admission.js"
+import { historyPage } from "../../runtime/journal-history.js"
 import { runtimeStorageRegistration } from "../../runtime/storage-host.js"
 import { ProtocolError, protocolRestError } from "./errors.js"
 import { fromAspMessageRole, toPublicMessage } from "./messages.js"
@@ -187,7 +188,13 @@ export async function restRunStream(
   // An HTTP disconnect can happen before the initial read or between pulls.
   // Ensure asynchronous control failure never becomes an unhandled rejection.
   void owner?.closed.catch(() => {})
-  const read = (after?: number) =>
+  const failure = (error: unknown) => {
+    const body = protocolRestError(error)
+    return creation && body.code === "resync_required"
+      ? { ...body, metadata: { b4: { ...creation.responseMeta.b4, runId } } }
+      : body
+  }
+  const read = (after?: number, warmThrough?: number) =>
     withRun(service, request, runId, "run.stream", async ({ row, live }) => {
       if (!live) {
         if (after === undefined) return { row, events: [], through: 0, more: false }
@@ -201,6 +208,7 @@ export async function restRunStream(
           afterSeq: after,
           limit: pageSize,
         })
+        if (events === null) throw new ProtocolError("resync_required")
         if (!events) throw new ProtocolError("not_found")
         return {
           row,
@@ -209,15 +217,40 @@ export async function restRunStream(
           more: events.length === pageSize,
         }
       }
-      const through = (await live.tx.snapshot()).throughSeq
-      const events = after === undefined ? [] : await live.tx.journal.read(after, pageSize)
+      const snapshot = await live.tx.snapshot()
+      const through = snapshot.throughSeq
+      if (after === undefined) return { row, events: [], through, more: false }
+      if (warmThrough !== undefined) {
+        const events = await historyPage(
+          live.tx,
+          { ...snapshot, throughSeq: warmThrough },
+          after,
+          pageSize,
+        )
+        return { row, events, through, more: false }
+      }
+      const events = await live.tx.journal.read(after, pageSize)
+      if (
+        (!events.length && after < through) ||
+        events.some((entry, index) => entry.seq !== after + index + 1)
+      )
+        throw new ProtocolError("resync_required")
       return { row, events, through, more: false }
     })
   let first: Awaited<ReturnType<typeof read>>
+  const start = creation?.streamStartSeq
   try {
+    if (creation && !start) throw new ProtocolError("storage_unavailable")
     if (creation && !service.backgroundRuns) await service.wakeExecution?.(creation)
-    first = await read(creation ? 0 : undefined)
+    first = await read(start === undefined ? undefined : start - 1)
   } catch (error) {
+    if (creation && error instanceof ProtocolError && error.code === "resync_required") {
+      owner?.dispose()
+      return Response.json(failure(error), {
+        status: error.status,
+        headers: { "cache-control": "no-store" },
+      })
+    }
     cancelled.abort()
     throw error
   }
@@ -231,8 +264,23 @@ export async function restRunStream(
     // A mid-message join needs the earlier blocks for the next complete
     // replacement. Reduce them privately without replaying any earlier frame.
     const warm = !creation && modes.has("messages") && first.row.metadata.phase !== "settled"
-    let after = creation || warm ? 0 : first.through
-    let cut = warm ? await read(0) : first
+    if (warm) {
+      let cursor = 0
+      while (cursor < first.through) {
+        signal.throwIfAborted()
+        const { events } = await read(cursor, first.through)
+        const last = events.at(-1)
+        if (!last) break
+        for (const entry of events) {
+          if (entry.seq > first.through) break
+          if (entry.ownerRunId === runId && entry.event.method === "messages")
+            project(entry, modes, messages)
+        }
+        cursor = last.seq
+      }
+    }
+    let after = start === undefined ? first.through : start - 1
+    let cut = warm ? await read(after) : first
     let lastSent = Date.now()
     const heartbeat = service.apSseHeartbeatIntervalMs ?? 15_000
     let valuesSeen = false
@@ -240,10 +288,6 @@ export async function restRunStream(
       for (const entry of cut.events) {
         after = entry.seq
         if (entry.ownerRunId !== runId) continue
-        if (!creation && entry.seq <= first.through) {
-          if (entry.event.method === "messages") project(entry, modes, messages)
-          continue
-        }
         const bytes = project(entry, modes, messages)
         if (!bytes) continue
         if (entry.event.method === "values") valuesSeen = true
@@ -293,8 +337,9 @@ export async function restRunStream(
           if (!cancelled.signal.aborted) controller.close()
           return
         }
-        cancelled.abort()
-        controller.enqueue(frame("error", protocolRestError(error)))
+        if (error instanceof ProtocolError && error.code === "resync_required") owner?.dispose()
+        else cancelled.abort()
+        controller.enqueue(frame("error", failure(error)))
         controller.close()
       }
     },

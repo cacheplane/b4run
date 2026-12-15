@@ -2,6 +2,7 @@ import type { B4Thread, B4ThreadState } from "@b4run/sdk/agent-protocol"
 import { AIMessage, HumanMessage } from "@langchain/core/messages"
 import { emptyCheckpoint } from "@langchain/langgraph-checkpoint"
 import { afterEach, expect, it } from "vitest"
+import { readCommand } from "../src/lib/dev/protocol/command-read.ts"
 import { createRuntimeCheckpointSaver } from "../src/lib/runtime/checkpoint-saver.ts"
 import { createExecutionHost } from "../src/lib/runtime/executor.ts"
 import { runtimeStorageRegistration } from "../src/lib/runtime/storage-host.ts"
@@ -174,6 +175,33 @@ async function setup({
     count: () => invocations,
   }
 }
+
+it("keeps message identity, checkpoint summaries and signed history stable across replay expiry", async () => {
+  const { f, options, service, request, initial, get } = await setup({
+    earlier: true,
+    streamed: true,
+    toolCount: 1,
+  })
+  const summaries = () =>
+    readCommand(options, request, threadId, { id: 1, method: "state.listCheckpoints", params: {} })
+  const before = await summaries()
+  const [first] = (await service.history(request, threadId, {
+    limit: 1,
+  })) as readonly B4ThreadState[]
+  const cursor = first?.metadata.b4.history.nextBefore
+  if (!cursor) throw new Error("Missing frozen cursor")
+  const page = await service.history(request, threadId, { before: cursor })
+  const store = await f.store(threadId)
+  await store.transaction((tx) => tx.retain!(new Date(Date.now() + 25 * 3600_000).toISOString()))
+  expect(await store.transaction((tx) => tx.journal.read(0))).toEqual([])
+  expect(await summaries()).toEqual(before)
+  const recovered = await get()
+  expect(recovered.messages).toEqual(initial.messages)
+  expect(recovered.metadata.b4.activity).toEqual(initial.metadata.b4.activity)
+  expect(await service.history(request, threadId, { before: cursor })).toEqual(page)
+  const copy = await get((await service.copy(request, threadId)).thread_id)
+  expect(copy.metadata.b4.activity.map((item) => item.id)).toContain("item-0")
+})
 
 it("links each completed model draft to its checkpoint message without merging repeated answers", async () => {
   const { initial } = await setup({ streamed: true })

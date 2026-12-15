@@ -4,9 +4,12 @@ import type {
   RuntimeTransaction,
 } from "@b4run/sdk/agent-protocol"
 import {
+  journalHistory,
   materializeRuntimeJournalAppend,
   prepareRuntimeJournalAppend,
   type RuntimeJournalStoredOwner,
+  replayPage,
+  retainReplay,
 } from "@b4run/sdk/internal/runtime-identity"
 import { type Access, diagnostic } from "./transaction.js"
 
@@ -32,7 +35,7 @@ function watermark(value: unknown): number {
     throw diagnostic("capacity", "Invalid runtime journal sequence")
   return Number(integer)
 }
-export function makeJournal(access: Access): RuntimeTransaction["journal"] {
+export function makeJournal(access: Access, onAppend: () => void): RuntimeTransaction["journal"] {
   const { db, scope } = access
   return {
     async append(input) {
@@ -73,6 +76,7 @@ export function makeJournal(access: Access): RuntimeTransaction["journal"] {
         const { record, namespaceJson, recordJson } = materializeRuntimeJournalAppend(
           prepared,
           throughSeq + 1,
+          Date.parse(access.now()),
         )
         db.prepare("INSERT INTO journal VALUES (?,?,?,?,?,?,?)").run(
           scope.threadId,
@@ -88,9 +92,8 @@ export function makeJournal(access: Access): RuntimeTransaction["journal"] {
           scope.threadId,
           scope.generation,
         )
-        // A placeholder cut, distinct from a finalized reducer projection.
         db.prepare(
-          "INSERT INTO projections VALUES (?,?,?,COALESCE((SELECT revision FROM threads WHERE thread_id=? AND generation=?),0),?) ON CONFLICT(thread_id,generation) DO UPDATE SET through_seq=excluded.through_seq,revision=excluded.revision,payload=excluded.payload",
+          "INSERT INTO projections VALUES (?,?,?,COALESCE((SELECT revision FROM threads WHERE thread_id=? AND generation=?),0),?) ON CONFLICT(thread_id,generation) DO UPDATE SET through_seq=excluded.through_seq,revision=excluded.revision",
         ).run(
           scope.threadId,
           scope.generation,
@@ -99,6 +102,7 @@ export function makeJournal(access: Access): RuntimeTransaction["journal"] {
           scope.generation,
           JSON.stringify({ throughSeq: record.seq }),
         )
+        onAppend()
         return record
       } catch (error) {
         // A caught append failure must never allow partial facts to commit.
@@ -106,17 +110,92 @@ export function makeJournal(access: Access): RuntimeTransaction["journal"] {
         throw error
       }
     },
-    async read(afterSeq, limit = Number.MAX_SAFE_INTEGER) {
+    async readHistory(afterSeq, limit = Number.MAX_SAFE_INTEGER) {
       access.check()
-      if (!Number.isSafeInteger(afterSeq) || afterSeq < 0)
-        throw new Error("Invalid journal watermark")
-      if (!Number.isSafeInteger(limit) || limit <= 0) throw new Error("Invalid journal page size")
-      return db
+      validateRange(afterSeq, limit)
+      const rows = db
         .prepare(
           "SELECT payload FROM journal WHERE thread_id=? AND generation=? AND seq>? ORDER BY seq LIMIT ?",
         )
         .all(scope.threadId, scope.generation, afterSeq, limit)
+      return rows.map((row) => journalHistory(String(row.payload)))
+    },
+    async read(afterSeq, limit = Number.MAX_SAFE_INTEGER) {
+      access.check()
+      validateRange(afterSeq, limit)
+      const records = db
+        .prepare(
+          "SELECT payload FROM journal WHERE thread_id=? AND generation=? AND seq>? AND seq>COALESCE((SELECT json_extract(payload,'$.compactedThroughSeq') FROM projections WHERE thread_id=? AND generation=?),0) ORDER BY seq LIMIT ?",
+        )
+        .all(scope.threadId, scope.generation, afterSeq, scope.threadId, scope.generation, limit)
         .map((row) => JSON.parse(String(row.payload)) as RuntimeJournalRecord)
+      return replayPage(records, access.now())
     },
   }
+}
+
+function validateRange(afterSeq: number, limit: number) {
+  if (!Number.isSafeInteger(afterSeq) || afterSeq < 0) throw new Error("Invalid journal watermark")
+  if (!Number.isSafeInteger(limit) || limit <= 0) throw new Error("Invalid journal page size")
+}
+export async function retainJournal(access: Access, now: string) {
+  access.check()
+  const { threadId, generation } = access.scope
+  const projection = access.db
+    .prepare(
+      "SELECT s.through_seq,p.payload FROM scopes s LEFT JOIN projections p USING(thread_id,generation) WHERE s.thread_id=? AND s.generation=? AND s.through_seq>0",
+    )
+    .get(threadId, generation)
+  if (!projection) return
+  const head = Number(projection.through_seq)
+  const next = await retainReplay(
+    {
+      async page(after, limit = 32) {
+        access.check()
+        const rows = access.db
+          .prepare(
+            "SELECT payload FROM journal WHERE thread_id=? AND generation=? AND seq>? ORDER BY seq LIMIT ?",
+          )
+          .all(threadId, generation, after, limit)
+        return rows.map((row) => String(row.payload))
+      },
+      async project(batch) {
+        for (const { seq, history } of batch) {
+          access.check()
+          const changed =
+            history === undefined
+              ? access.db
+                  .prepare("DELETE FROM journal WHERE thread_id=? AND generation=? AND seq=?")
+                  .run(threadId, generation, seq).changes
+              : access.db
+                  .prepare(
+                    "UPDATE journal SET payload=? WHERE thread_id=? AND generation=? AND seq=?",
+                  )
+                  .run(history, threadId, generation, seq).changes
+          if (changed !== 1) throw new Error("Journal projection changed")
+        }
+      },
+    },
+    head,
+    String(projection.payload ?? "{}"),
+    Date.parse(now),
+  )
+  if (next === undefined) return
+  access.check()
+  if (projection.payload === null) {
+    access.db
+      .prepare(
+        "INSERT INTO projections(thread_id,generation,through_seq,revision,payload) VALUES (?,?,?,COALESCE((SELECT revision FROM threads WHERE thread_id=? AND generation=?),0),?)",
+      )
+      .run(threadId, generation, head, threadId, generation, next)
+    return
+  }
+  if (
+    access.db
+      .prepare(
+        "UPDATE projections SET payload=? WHERE thread_id=? AND generation=? AND through_seq=?",
+      )
+      .run(next, threadId, generation, head).changes !== 1
+  )
+    throw new Error("Journal watermark changed")
 }
