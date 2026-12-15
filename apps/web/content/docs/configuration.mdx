@@ -641,6 +641,22 @@ consolidation and reflection.
 server?: {
   agentProtocol?: {
     defaultAgentId?: string
+    webhooks?: {
+      authorize: (input: {
+        readonly principal: B4Principal | undefined
+        readonly destination: string
+      }) => boolean | Promise<boolean>
+      allowPrivate?: (url: URL, address: string) => boolean
+      maxPending?: number
+    }
+    limits?: {
+      requestBytes?: number
+      pendingPrompts?: number
+      snapshotBytes?: number
+      eventBytes?: number
+      inbox?: { entries?: number; bytes?: number; textBytes?: number }
+      viewer?: { events?: number; bytes?: number }
+    }
     store?: {
       adapter?: StoreAdapter
       access?: StoreAccessPolicy
