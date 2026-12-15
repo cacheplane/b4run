@@ -11,6 +11,7 @@ import { parseProtocolRequest } from "./validate.js"
 
 export type ProtocolCommandService = Pick<
   ProtocolServices,
+  | "protocolLimits"
   | "storage"
   | "deploymentId"
   | "policy"

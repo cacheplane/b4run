@@ -61,6 +61,63 @@ with `action=rollback` on cancellation. Rollback can be refused when later
 state depends on the Run. It cannot undo external effects such as sending
 a message or writing a file.
 
+## Receive a Run result by webhook
+
+Check `capabilities["run.b4.protocol"].webhooks` before setting `webhook` on
+a Run creation request. The Node host requires an explicit caller policy
+under `server.agentProtocol`. A reduced host rejects the field before admission.
+
+```ts
+const agentProtocol = {
+  webhooks: {
+    authorize: ({ principal, destination }) =>
+      principal?.id === "report-worker" &&
+      destination === "https://receiver.example.org/run",
+    maxPending: 128,
+  },
+}
+```
+
+Use the same policy on every replica. Public destinations require HTTPS.
+A private service also requires an explicit `allowPrivate(url, address)`
+decision for each resolved address. The sender checks DNS again on every
+attempt, dials the validated address, refuses redirects and userinfo, and
+never forwards caller cookies or authorization headers.
+
+Each settled segment, including a permission pause, produces a JSON
+`RunWaitResponse` POST. Request a new callback on a REST resume if needed.
+Deduplicate by `B4-Webhook-Id`, which equals the Run UUID. A receiver can
+see the same payload twice if the sender restarts before recording success.
+Network errors and HTTP 408, 429 and 5xx responses allow up to five attempts
+within ten minutes. Attempts time out after ten seconds. Retries wait at
+least 2, 10, 60 and 300 seconds respectively and respect `Retry-After`
+within the budget. Delivery failure leaves the Run outcome intact.
+
+`metadata.b4.webhook` reports only `state` and the number of reserved
+`attempts` for seven days after settlement. Automatic temporary cleanup
+and rollback wait for pending delivery. Explicit Thread deletion returns a
+busy response during an in-flight attempt and discards queued callbacks
+when deletion succeeds.
+
+## Configure service limits
+
+Agent discovery reports effective limits in `metadata.b4.limits`. Set
+positive integer overrides in `server.agentProtocol.limits`.
+
+| Setting | Default |
+| --- | --- |
+| `requestBytes` | 1 MiB of UTF-8 JSON |
+| `pendingPrompts` | 64 per pause |
+| `inbox.entries`, `inbox.bytes`, `inbox.textBytes` | 128 pending inputs, 1 MiB total, 64 KiB per text |
+| `viewer.events`, `viewer.bytes` | 1,024 events and 4 MiB per observer |
+
+Set `eventBytes` and `snapshotBytes` to limit individual output payloads.
+An oversized required payload fails explicitly. Workspace and staging
+limits are independent. The installation reserves a callback slot at Run
+acceptance through terminal delivery. `webhooks.maxPending` defaults to
+128 and appears as `pendingWebhooks` on supported hosts. Oversized requests
+return HTTP 413. A full queue returns HTTP 429 with `Retry-After`.
+
 ## Reconnect and reconcile
 
 Persist a fresh UUID as `metadata.b4.submissionId` before sending each

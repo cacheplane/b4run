@@ -6,6 +6,8 @@ import {
   retainedReceipt,
 } from "@b4run/sdk/internal/runtime-identity"
 
+import { withoutWebhook } from "./inbox.js"
+
 export const unresolvedTemporary = `EXISTS (SELECT 1 FROM maintenance m
   WHERE m.thread_id=r.thread_id AND m.generation=r.generation AND m.status<>'complete')`
 
@@ -63,6 +65,15 @@ export function expireTemporary(db: DatabaseSync, now: string) {
           String(row.id),
         )
     }
+    // Settlement can predate Thread cleanup, so expire the summary independently.
+    const deliveries = db
+      .prepare(
+        `UPDATE retained_runs SET payload=${withoutWebhook} WHERE id IN (
+         SELECT id FROM retained_runs WHERE json_extract(payload,'$.metadata.settledAt')<=?
+           AND json_extract(payload,'$.metadata.webhook.state') IN ('delivered','failed') LIMIT 64
+       )`,
+      )
+      .run(settledBy)
     const runs = db
       .prepare(
         "SELECT id,payload FROM retained_runs WHERE retained_until<=? AND json_extract(payload,'$.expired') IS NULL LIMIT 64",
@@ -76,7 +87,12 @@ export function expireTemporary(db: DatabaseSync, now: string) {
       )
     }
     db.exec("COMMIT")
-    return gaps.length === 32 || runs.length === 64 || receipts.length === 64
+    return (
+      deliveries.changes === 64 ||
+      gaps.length === 32 ||
+      runs.length === 64 ||
+      receipts.length === 64
+    )
   } catch (error) {
     if (db.isTransaction) db.exec("ROLLBACK")
     throw error

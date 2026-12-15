@@ -12,7 +12,7 @@ import type {
 } from "@b4run/sdk/agent-protocol"
 import { isProtectedSource } from "@b4run/sdk/internal/runtime-identity"
 import { checkpointSpec } from "./checkpoints.js"
-import { inboxSpec } from "./inbox.js"
+import { expireWebhooks, inboxSpec, reserveWebhook } from "./inbox.js"
 import { installationContext, type RuntimeInstallation } from "./index.js"
 import { makeJournal, retainJournal } from "./journal.js"
 import { maintenanceSpec } from "./maintenance.js"
@@ -184,6 +184,9 @@ function makeTransaction(
         access.check()
         access.reference("runs", id)
         retireRunReceipts(access, id)
+        db.prepare(
+          "DELETE FROM inbox WHERE owner_run_id=? AND thread_id=? AND generation=? AND json_extract(payload,'$.kind')='webhook'",
+        ).run(id, scope.threadId, scope.generation)
         db.prepare("DELETE FROM runs WHERE id=? AND thread_id=? AND generation=?").run(
           id,
           scope.threadId,
@@ -284,11 +287,13 @@ function makeTransaction(
       try {
         await retainJournal(access, now)
         await retainReceipts(access, tx, now)
+        await expireWebhooks(access, now)
       } catch (error) {
         access.failJournal(error)
         throw error
       }
     },
+    reserveWebhook: (record, maxPending) => reserveWebhook(access, record, maxPending),
     inbox: makeRecords(access, inboxSpec),
     maintenance: makeRecords(access, maintenanceSpec),
     async snapshot() {
@@ -677,6 +682,9 @@ export function makeRuntimeStore(
           thread.cleanupIntent.onCompletion !== "delete" ||
           (await tx.maintenance.list()).some(
             (job) => job.kind === "rollback" && job.status !== "complete",
+          ) ||
+          (await tx.inbox.list()).some(
+            (row) => row.kind === "webhook" && row.status === "accepted",
           ) ||
           thread.pausedGeneration ||
           !run?.unwoundAt ||

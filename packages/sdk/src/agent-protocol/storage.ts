@@ -478,6 +478,16 @@ export interface RuntimeStorageRegistrationOptions {
   >
   searchOperations(query: RuntimeOperationSearch): Promise<readonly RuntimeOperationCandidate[]>
   listThreads(): Promise<readonly RuntimeThreadRecord[]>
+  /** Bounded discovery of settled, due webhook deliveries. Recheck the
+   * generation, Run and inbox entry under the writer fence before sending. */
+  webhookCandidates?(now: string): Promise<
+    readonly {
+      readonly threadId: string
+      readonly generation: string
+      readonly runId: string
+      readonly entryId: string
+    }[]
+  >
   /** Bounded discovery only. Bind each exact generation again before cleanup. */
   retentionCandidates?(
     now: string,
@@ -671,6 +681,9 @@ export interface RuntimeTransaction {
     /** Sparse recovery facts followed by the live tail. Never serve as raw replay. */
     readHistory?(afterSeq: number, limit?: number): Promise<readonly RuntimeJournalRecord[]>
   }
+  /** Atomically insert an accepted webhook if installation-wide pending
+   * capacity permits. A false result leaves the inbox unchanged. */
+  reserveWebhook?(record: RuntimeInboxRecord, maxPending: number): Promise<boolean>
   readonly inbox: RuntimeRecords<RuntimeInboxRecord>
   readonly maintenance: RuntimeRecords<RuntimeMaintenanceRecord>
   snapshot(): Promise<RuntimeSnapshot>

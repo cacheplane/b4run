@@ -11,6 +11,7 @@ import type {
   RuntimeTransaction,
 } from "@b4run/sdk/agent-protocol"
 import { historyPage } from "../../runtime/journal-history.js"
+import { checkProtocolOutput } from "../../runtime/protocol-limits.js"
 import {
   createProtocolThreadReader,
   type ProtocolThreadOptions,
@@ -148,7 +149,9 @@ export async function readCommand(
       const values = keys
         ? Object.fromEntries(Object.entries(state).filter(([key]) => keys.has(key)))
         : state
-      return success({ values, ...(head ? { checkpoint: { id: head } } : {}) })
+      const result = { values, ...(head ? { checkpoint: { id: head } } : {}) }
+      checkProtocolOutput(result, service.protocolLimits?.snapshotBytes)
+      return success(result)
     }
     const { limit = 10, before } = command.params
     const selected: RuntimeCheckpointRecord[] = []

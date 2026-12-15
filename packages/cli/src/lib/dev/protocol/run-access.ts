@@ -1,5 +1,4 @@
 import type {
-  Run,
   RuntimeRetainedSubject,
   RuntimeRunAuthorityFacts,
   RuntimeRunRecord,
@@ -31,10 +30,7 @@ type RunOperation =
   | "input.respond"
   | "input.inject"
 
-export function publicRun(row: RuntimeRunRecord): Run {
-  const { lookup: _lookup, ...metadata } = row.metadata
-  return { ...row.run, metadata: { ...row.run.metadata, b4: metadata } }
-}
+export { publicRun } from "../../runtime/public-run.js"
 
 interface RunAccess {
   readonly row: RuntimeRunRecord

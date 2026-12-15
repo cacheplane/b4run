@@ -6,15 +6,15 @@ import type {
 } from "@b4run/sdk/agent-protocol"
 import type { AdmissionResult } from "../../runtime/admission.js"
 import { historyPage } from "../../runtime/journal-history.js"
+import { defaultProtocolLimits, type ProtocolLimits } from "../../runtime/protocol-limits.js"
 import { runtimeStorageRegistration } from "../../runtime/storage-host.js"
 import { ProtocolError, protocolRestError } from "./errors.js"
 import { fromAspMessageRole, toPublicMessage } from "./messages.js"
+import { frameEncoder } from "./rest-frame.js"
 import type { ProtocolRunService } from "./routes-runs.js"
 import { publicRun, withRun } from "./run-access.js"
 
 const encoder = new TextEncoder()
-const pageSize = 32
-const maxFrameBytes = 4 * 1024 * 1024
 
 function nextPoll(signal: AbortSignal, interval = 100) {
   signal.throwIfAborted()
@@ -54,15 +54,6 @@ export async function waitForRun(service: ProtocolRunService, request: Request, 
   }
 }
 
-function frame(event: string, data: unknown, id?: string): Uint8Array {
-  if (id !== undefined && /[\r\n\0]/.test(id)) throw new ProtocolError("storage_unavailable")
-  const bytes = encoder.encode(
-    `${id ? `id: ${id}\n` : ""}event: ${event}\ndata: ${JSON.stringify(data)}\n\n`,
-  )
-  if (bytes.length > maxFrameBytes) throw new ProtocolError("capacity_exceeded")
-  return bytes
-}
-
 interface OpenMessage {
   id: string
   role: string
@@ -72,12 +63,15 @@ interface OpenMessage {
 
 /** Accumulate pinned ASP block events by namespace and node. Every public
  * replacement carries the complete current message and its stable ID. */
-function messageProjection() {
+function messageProjection(
+  frame: ReturnType<typeof frameEncoder>,
+  viewer: ProtocolLimits["viewer"],
+) {
   const open = new Map<string, OpenMessage>()
   let bytes = 0
   return (key: string, data: AspMessagesData, eventId: string) => {
     if (data.event === "message-start") {
-      if (open.has(key) || open.size >= 1024) throw new ProtocolError("capacity_exceeded")
+      if (open.has(key) || open.size >= viewer.events) throw new ProtocolError("capacity_exceeded")
       open.set(key, { id: data.id, role: fromAspMessageRole(data.role), content: [], size: 0 })
     }
     const message = open.get(key)
@@ -116,7 +110,7 @@ function messageProjection() {
     const next = frame("messages", { id, role, content }, eventId)
     bytes += next.length - message.size
     message.size = next.length
-    if (bytes > maxFrameBytes) throw new ProtocolError("capacity_exceeded")
+    if (bytes > viewer.bytes) throw new ProtocolError("capacity_exceeded")
     return next
   }
 }
@@ -125,6 +119,7 @@ function project(
   record: RuntimeJournalRecord,
   modes: ReadonlySet<string>,
   messages: ReturnType<typeof messageProjection>,
+  frame: ReturnType<typeof frameEncoder>,
 ) {
   const { event, eventId, namespace } = record
   if (event.method === "messages" && modes.has("messages"))
@@ -173,6 +168,11 @@ export async function restRunStream(
   runId: string,
   creation?: AdmissionResult,
 ): Promise<Response> {
+  const limits = service.protocolLimits ?? defaultProtocolLimits
+  const frame = frameEncoder(limits)
+  // A page stays live across a yield. Never retain a second unbounded event
+  // while the receiver is stalled, even when it advertises many event slots.
+  const pageSize = 1
   const cancelled = new AbortController()
   const signal = AbortSignal.any([
     request.signal,
@@ -254,33 +254,35 @@ export async function restRunStream(
     cancelled.abort()
     throw error
   }
-  async function* frames() {
-    const run = publicRun(first.row)
+  async function* frames(cut: typeof first) {
+    const through = cut.through
+    const initiallySettled = cut.row.metadata.phase === "settled"
+    const run = publicRun(cut.row)
     const modes = new Set<string>(
       typeof run.stream_mode === "string" ? [run.stream_mode] : (run.stream_mode ?? ["values"]),
     )
     yield frame("metadata", { run })
-    const messages = messageProjection()
+    const messages = messageProjection(frame, limits.viewer)
     // A mid-message join needs the earlier blocks for the next complete
     // replacement. Reduce them privately without replaying any earlier frame.
-    const warm = !creation && modes.has("messages") && first.row.metadata.phase !== "settled"
+    const warm = !creation && modes.has("messages") && !initiallySettled
     if (warm) {
       let cursor = 0
-      while (cursor < first.through) {
+      while (cursor < through) {
         signal.throwIfAborted()
-        const { events } = await read(cursor, first.through)
+        const { events } = await read(cursor, through)
         const last = events.at(-1)
         if (!last) break
         for (const entry of events) {
-          if (entry.seq > first.through) break
+          if (entry.seq > through) break
           if (entry.ownerRunId === runId && entry.event.method === "messages")
-            project(entry, modes, messages)
+            project(entry, modes, messages, frame)
         }
         cursor = last.seq
       }
     }
-    let after = start === undefined ? first.through : start - 1
-    let cut = warm ? await read(after) : first
+    let after = start === undefined ? through : start - 1
+    if (warm) cut = await read(after)
     let lastSent = Date.now()
     const heartbeat = service.apSseHeartbeatIntervalMs ?? 15_000
     let valuesSeen = false
@@ -288,7 +290,7 @@ export async function restRunStream(
       for (const entry of cut.events) {
         after = entry.seq
         if (entry.ownerRunId !== runId) continue
-        const bytes = project(entry, modes, messages)
+        const bytes = project(entry, modes, messages, frame)
         if (!bytes) continue
         if (entry.event.method === "values") valuesSeen = true
         yield bytes
@@ -299,12 +301,7 @@ export async function restRunStream(
           const end = result(cut.row)
           // Non-streaming adapters may only commit their final state. A
           // settled GET still emits only metadata and end.
-          if (
-            !valuesSeen &&
-            modes.has("values") &&
-            end.values &&
-            (creation || first.row.metadata.phase !== "settled")
-          )
+          if (!valuesSeen && modes.has("values") && end.values && (creation || !initiallySettled))
             yield frame("values", end.values)
           yield frame("end", end)
           return
@@ -319,36 +316,45 @@ export async function restRunStream(
       cut = await read(after)
     }
   }
-  const iterator = frames()
+  const iterator = frames(first)
   // Pull one frame at a time. Slow readers cannot accumulate a second
   // unbounded in-memory queue or block the execution owner.
-  const body = new ReadableStream<Uint8Array>({
-    async pull(controller) {
-      try {
-        const next = await iterator.next()
-        if (cancelled.signal.aborted) return
-        if (next.done || signal.aborted) {
-          owner?.dispose()
+  const body = new ReadableStream<Uint8Array>(
+    {
+      async pull(controller) {
+        try {
+          const next = await iterator.next()
+          if (cancelled.signal.aborted) return
+          if (next.done || signal.aborted) {
+            owner?.dispose()
+            controller.close()
+          } else controller.enqueue(next.value)
+        } catch (error) {
+          if (signal.aborted) {
+            owner?.dispose()
+            if (!cancelled.signal.aborted) controller.close()
+            return
+          }
+          if (error instanceof ProtocolError && error.code === "resync_required") owner?.dispose()
+          else cancelled.abort()
+          try {
+            controller.enqueue(frame("error", failure(error)))
+          } catch {
+            // A very small buffer may not even fit the control error.
+            controller.error(error)
+            return
+          }
           controller.close()
-        } else controller.enqueue(next.value)
-      } catch (error) {
-        if (signal.aborted) {
-          owner?.dispose()
-          if (!cancelled.signal.aborted) controller.close()
-          return
         }
-        if (error instanceof ProtocolError && error.code === "resync_required") owner?.dispose()
-        else cancelled.abort()
-        controller.enqueue(frame("error", failure(error)))
-        controller.close()
-      }
+      },
+      async cancel() {
+        cancelled.abort()
+        await iterator.return(undefined)
+        await owner?.closed
+      },
     },
-    async cancel() {
-      cancelled.abort()
-      await iterator.return(undefined)
-      await owner?.closed
-    },
-  })
+    { highWaterMark: 0 },
+  )
   return new Response(body, {
     headers: {
       "content-type": "text/event-stream; charset=utf-8",

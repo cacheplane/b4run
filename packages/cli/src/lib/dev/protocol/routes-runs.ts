@@ -11,10 +11,12 @@ import { parseProtocolRequest } from "./validate.js"
 
 export type ProtocolRunService = Pick<
   ProtocolServices,
+  | "webhooks"
   | "wakeExecution"
   | "admission"
   | "execution"
   | "permissions"
+  | "protocolLimits"
   | "storage"
   | "policy"
   | "deploymentId"
@@ -67,7 +69,6 @@ async function admit(
   })
   if (!pending && !original) throw new ProtocolError("receipt_expired")
   const run = parseProtocolRequest("run", body)
-  if (run.webhook !== undefined) throw new ProtocolError("not_supported")
   if (run.messages !== undefined || !Object.hasOwn(body, "input")) invalid()
   if (run.config !== undefined) throw new ProtocolError("approval_changed")
   return service.permissions.respondRest(
@@ -87,6 +88,7 @@ async function admit(
         }
       : { input: run.input, metadata: metadata ?? {} },
     {
+      ...(run.webhook !== undefined ? { webhook: run.webhook } : {}),
       ...(run.agent_id !== undefined ? { agent_id: run.agent_id } : {}),
       ...(body.on_completion !== undefined && run.on_completion
         ? { on_completion: run.on_completion }
@@ -116,7 +118,7 @@ export async function handleRunRoutes(
     const body = protocolRecord(await readProtocolBody(request))
     if (
       service.executionAvailable === false ||
-      body.webhook !== undefined ||
+      (body.webhook !== undefined && !service.webhooks) ||
       (path === "/runs" && !service.backgroundRuns) ||
       (body.on_disconnect === "continue" && !service.continueAfterDisconnect)
     )

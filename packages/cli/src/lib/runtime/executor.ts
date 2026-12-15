@@ -56,7 +56,10 @@ import {
   temporaryCleanupPreparation,
 } from "./storage-host.js"
 
+import { createWebhookWorker, putSettledRun } from "./webhooks.js"
+
 type StopReason = "user_stop" | "client_disconnect" | "server_shutdown" | "deadline"
+
 interface StopPayload {
   readonly generation: string
   readonly reason: StopReason
@@ -97,7 +100,12 @@ async function acceptStop(
     status = "not_applied"
   else if (run.metadata.phase === "accepted" && run.metadata.startedAt === undefined) {
     for (const entry of await tx.inbox.list())
-      if (entry.kind !== "inject" && entry.runId === runId && entry.status === "accepted")
+      if (
+        entry.kind !== "inject" &&
+        entry.kind !== "webhook" &&
+        entry.runId === runId &&
+        entry.status === "accepted"
+      )
         await tx.inbox.put({ ...entry, status: "not_applied" })
     await settleExecution(
       tx,
@@ -218,7 +226,7 @@ export async function settleExecution(
     effectsUncertain: outcome.effectsUncertain ?? false,
   }
   const run = { ...row.run, status: outcome.status, updated_at: timestamp }
-  await tx.runs.put({
+  await putSettledRun(tx, {
     ...row,
     run,
     metadata,
@@ -260,6 +268,7 @@ export async function settleExecution(
   await appendRunEvent(tx, { ...row, run, metadata }, timestamp)
 }
 export interface ExecutionHostOptions {
+  readonly webhooks?: AdmissionServiceOptions["webhooks"]
   readonly admission?: AdmissionService
   /** Host-configured execution deadline; never inferred from caller metadata. */
   readonly deadlineMs?: number
@@ -318,6 +327,9 @@ export function createExecutionHost(options: ExecutionHostOptions): ExecutionHos
     if (!staleOwnership(error)) failures.push(error)
   }
   const registration = runtimeStorageRegistration(options.storage)
+  const callbacks = options.webhooks
+    ? createWebhookWorker(registration, options.webhooks, clock, report)
+    : undefined
   let nextRetention = 0,
     afterThreadId = ""
   const stopped = new Map<string, StopReason>()
@@ -807,6 +819,7 @@ export function createExecutionHost(options: ExecutionHostOptions): ExecutionHos
       live.set(key, { lease, controller, stopController, work })
     }
     if (target) return
+    await callbacks?.poll()
     for (const job of (await registration.rollback?.pending()) ?? [])
       await finishRollback(registration, job).catch(report)
     for (const plan of (await registration.temporary?.candidates()) ?? [])
@@ -864,6 +877,7 @@ export function createExecutionHost(options: ExecutionHostOptions): ExecutionHos
       await ticking
       await Promise.all([...live.values()].map((entry) => entry.work))
       await Promise.all([...finalizing.values()])
+      await callbacks?.idle()
       if (failures.length) throw failures.shift()
     },
     async cancel(request, threadId, runId, query) {
@@ -1092,6 +1106,7 @@ export function createExecutionHost(options: ExecutionHostOptions): ExecutionHos
       if (!Number.isSafeInteger(drainMs) || drainMs < 0)
         return Promise.reject(new Error("Shutdown drain budget must be a nonnegative integer"))
       closed = true
+      callbacks?.close()
       closeRuntimeAdmission(options.storage)
       options.admission?.close()
       if (poll !== undefined) clock.clearInterval(poll)
@@ -1105,6 +1120,7 @@ export function createExecutionHost(options: ExecutionHostOptions): ExecutionHos
         } catch (error) {
           save(error)
         }
+        await callbacks?.idle()
         for (const result of await Promise.allSettled(foreground))
           if (result.status === "rejected") save(result.reason)
         if (drainMs > 0 && live.size) {

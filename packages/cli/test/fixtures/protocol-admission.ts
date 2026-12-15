@@ -133,7 +133,11 @@ export const body = (extra: Record<string, unknown> = {}) => ({
 export async function fixture(
   factory = undefined as import("@b4run/sdk/agent-protocol").RuntimeStorageFactory | undefined,
   borrowed?: BorrowedFixture,
-  options: { readonly prepareTemporaryCleanup?: TemporaryCleanupPreparation | false } = {},
+  options: {
+    readonly protocolLimits?: import("../../src/lib/runtime/protocol-limits.ts").ProtocolLimits
+    readonly webhooks?: import("../../src/lib/runtime/webhooks.ts").WebhookService
+    readonly prepareTemporaryCleanup?: TemporaryCleanupPreparation | false
+  } = {},
 ) {
   const bootStarted = performance.now()
   const directory = mkdtempSync(join(tmpdir(), "b4-admission-"))
@@ -257,6 +261,8 @@ export async function fixture(
     },
   })
   const service = createAdmissionService({
+    ...(options.protocolLimits ? { protocolLimits: options.protocolLimits } : {}),
+    ...(options.webhooks ? { webhooks: options.webhooks } : {}),
     storage,
     deploymentId: "deployment-test",
     policy,

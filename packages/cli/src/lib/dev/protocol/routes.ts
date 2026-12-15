@@ -11,6 +11,7 @@ import { getPreparedRouteModules } from "../../runtime/execute-route-core.js"
 import { createExecutionHost } from "../../runtime/executor.js"
 import { createInputService } from "../../runtime/inputs.js"
 import { createPermissionService } from "../../runtime/permissions.js"
+import { type ProtocolLimits, resolveProtocolLimits } from "../../runtime/protocol-limits.js"
 import { pureDirname } from "../../runtime/pure-path.js"
 import { runShutdownSteps } from "../../runtime/shutdown.js"
 import {
@@ -20,6 +21,7 @@ import {
 } from "../../runtime/storage-host.js"
 import { createTeardownWorker } from "../../runtime/teardown.js"
 import { createProtocolThreadReader } from "../../runtime/thread-resources.js"
+import { webhookService } from "../../runtime/webhooks.js"
 import { workspaceDiscovery } from "../thread-workspace-http.js"
 import {
   AgentCatalogError,
@@ -29,7 +31,7 @@ import {
   createAgentCatalog,
 } from "./catalog.js"
 import { ProtocolError, protocolErrorResponse } from "./errors.js"
-import { readProtocolBody, requireNoQuery } from "./http.js"
+import { bindProtocolRequestLimit, readProtocolBody, requireNoQuery } from "./http.js"
 import { invokeProtocolRoute, resolvedProtocolGraph } from "./invoke.js"
 import { mergePublicMessages } from "./messages.js"
 import { protocolRecord } from "./metadata.js"
@@ -60,9 +62,11 @@ export type ProtocolBoot = Pick<
     ProtocolServices,
     "policy" | "shutdown" | "apAttachMaxViewers" | "apSseHeartbeatIntervalMs"
   > & {
+    readonly protocolLimits: ProtocolLimits
     readonly middlewareAfter?: import("@b4run/sdk").MiddlewareAfterHook
     readonly websocket?: boolean
     readonly nodeLifetime?: boolean
+    readonly webhookTransport?: typeof import("../../runtime/webhook-transport.js").createWebhookTransport
     readonly isInspecting?: (id: string) => boolean
     readonly nativeStores?: (
       request: Request,
@@ -73,8 +77,6 @@ export type ProtocolBoot = Pick<
     ) => Promise<import("@b4run/sdk/agent-protocol").CapabilityStoreV1 | undefined>
     readonly factory?: RuntimeStorageFactory
   }
-
-const inbox = { entries: 128, bytes: 1048576, textBytes: 65536 }
 
 const chatSchema = {
   type: "object",
@@ -94,7 +96,12 @@ const responseSchema = {
   properties: { decision: { enum: ["once", "always", "deny"] }, grant: { type: "string" } },
   required: ["decision"],
 }
-function discovery(options: ProtocolBoot, request: Request, storage?: ProtocolServices["storage"]) {
+function discovery(
+  options: ProtocolBoot,
+  request: Request,
+  storage?: ProtocolServices["storage"],
+  webhooks?: ProtocolServices["webhooks"],
+) {
   const backend = storage && runtimeStorageRegistration(storage)
   const workspace = workspaceDiscovery(options.sandboxManager?.workspaceProtocol)
   const profile =
@@ -110,10 +117,8 @@ function discovery(options: ProtocolBoot, request: Request, storage?: ProtocolSe
     request,
     limits: {
       ...workspace.limits,
-      requestBytes: 1048576,
-      pendingPrompts: 64,
-      inbox,
-      viewer: { bytes: 4194304, events: 1024 },
+      ...options.protocolLimits,
+      ...(webhooks ? { pendingWebhooks: webhooks.maxPending } : {}),
     },
     ...(backend
       ? {
@@ -134,7 +139,7 @@ function discovery(options: ProtocolBoot, request: Request, storage?: ProtocolSe
               },
               backgroundRuns: background,
               continueAfterDisconnect: background,
-              webhooks: false,
+              webhooks: Boolean(webhooks),
             },
             "run.b4.recovery": {
               v: 1,
@@ -215,7 +220,21 @@ async function start(options: ProtocolBoot) {
   )
   const cleanup: Array<() => void | Promise<void>> = [() => storage.close()]
   try {
+    const backend = runtimeStorageRegistration(storage)
+    assertWorkspaceOwner(options, backend.engine === "sqlite")
+    const historyKey = await backend.historySigningKey?.()
+    const webhooks =
+      executionAvailable &&
+      options.nodeLifetime &&
+      backend.engine &&
+      backend.webhookCandidates &&
+      options.webhookTransport
+        ? webhookService(options.webhookTransport, options.config?.server?.agentProtocol?.webhooks)
+        : undefined
     const authority: AdmissionServiceOptions = {
+      ...(webhooks ? { webhooks } : {}),
+      protocolLimits: options.protocolLimits,
+      ...(historyKey ? { historyKey } : {}),
       storage,
       ...(options.isInspecting ? { isInspecting: options.isInspecting } : {}),
       ensureAvailable: async (id, request) => {
@@ -224,7 +243,8 @@ async function start(options: ProtocolBoot) {
       },
       deploymentId: storage.installationId,
       ...(options.policy ? { policy: options.policy } : {}),
-      catalog: (request) => discovery(options, request, executionAvailable ? storage : undefined),
+      catalog: (request) =>
+        discovery(options, request, executionAvailable ? storage : undefined, webhooks),
       authorizeAgent: async (request, id) => authorizeProtocolAgent({ ...options, request }, id),
       supportsStateTransfer: async (agentId) =>
         options.registry.lookup(agentId)?.mode !== "agent" ||
@@ -275,7 +295,6 @@ async function start(options: ProtocolBoot) {
     const admission = createAdmissionService(authority)
     const inputs = createInputService({
       ...authority,
-      limits: inbox,
       resolveTarget: async ({ run, namespaceBinding }) => {
         const agentId = namespaceBinding?.agentId ?? run.run.agent_id
         if (!agentId || (await resolvedProtocolGraph(options, agentId)))
@@ -288,9 +307,6 @@ async function start(options: ProtocolBoot) {
         }
       },
     })
-    const backend = runtimeStorageRegistration(storage)
-    assertWorkspaceOwner(options, backend.engine === "sqlite")
-    const historyKey = await backend.historySigningKey?.()
     const stateFields = async (agentId: string) => {
       const route = options.registry.lookup(agentId)
       if (!route) throw new ProtocolError("not_found")
@@ -323,7 +339,8 @@ async function start(options: ProtocolBoot) {
       ...authority,
       admission,
       permissions,
-      invoke: (context) => invokeProtocolRoute(options, context, permissions, stateFields),
+      invoke: (context) =>
+        invokeProtocolRoute(options, context, permissions, stateFields, historyKey),
     })
     const background = Boolean(executionAvailable && options.nodeLifetime && backend.engine)
     const services: ProtocolServices = {
@@ -342,7 +359,6 @@ async function start(options: ProtocolBoot) {
       admission,
       permissions,
       inputs,
-      ...(historyKey ? { historyKey } : {}),
       executionAvailable,
       backgroundRuns: background,
       continueAfterDisconnect: background,
@@ -393,7 +409,9 @@ async function start(options: ProtocolBoot) {
   }
 }
 
-export function createProtocolRoutes(options: ProtocolBoot) {
+export function createProtocolRoutes(boot: Omit<ProtocolBoot, "protocolLimits">) {
+  const protocolLimits = resolveProtocolLimits(boot.config?.server?.agentProtocol?.limits)
+  const options: ProtocolBoot = { ...boot, protocolLimits }
   let ready: ReturnType<typeof start> | undefined
   let closed = false
   let pendingStorage: ProtocolServices["storage"] | undefined
@@ -410,6 +428,7 @@ export function createProtocolRoutes(options: ProtocolBoot) {
     return ready
   }
   return {
+    protocolLimits,
     async services() {
       return (await open()).services
     },
@@ -466,6 +485,7 @@ export function createProtocolRoutes(options: ProtocolBoot) {
       return Boolean(await runtimeStorageRegistration(services.storage).readThread(id))
     },
     async fetch(request: Request): Promise<Response> {
+      bindProtocolRequestLimit(request, protocolLimits.requestBytes)
       try {
         const url = new URL(request.url)
         if (url.pathname.startsWith("/store/") && options.storeService) {

@@ -64,7 +64,9 @@ export function subscriptionResponse(options: {
             try {
               output.enqueue(encode(protocolAspError(signal.reason, null), bytes))
             } catch {
-              // Even a control message may exceed the peer's output budget.
+              // A clean EOF would conceal the loss of a required event.
+              output.error(signal.reason)
+              return
             }
           }
           output.close()
@@ -85,8 +87,10 @@ export function subscriptionResponse(options: {
             reading = undefined
             if (signal.aborted) return
             if (event) frame = encode(event, bytes)
-            else if (Date.now() >= heartbeat) frame = new TextEncoder().encode(": ping\n\n")
-            else await delay(Math.min(200, heartbeat - Date.now()), signal)
+            else if (Date.now() >= heartbeat) {
+              if (bytes < 8) throw new ProtocolError("capacity_exceeded")
+              frame = new TextEncoder().encode(": ping\n\n")
+            } else await delay(Math.min(200, heartbeat - Date.now()), signal)
           }
           if (!frame || signal.aborted) return
           output.enqueue(frame)

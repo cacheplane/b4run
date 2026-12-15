@@ -28,6 +28,7 @@ import {
   protocolRecord,
 } from "../dev/protocol/metadata.js"
 import { assertRequestGeneration, requestGeneration } from "../dev/protocol/request-generation.js"
+import { frameEncoder } from "../dev/protocol/rest-frame.js"
 import { parseProtocolRequest } from "../dev/protocol/validate.js"
 import type { RuntimeRegistryEntry } from "../dev/runtime-registry-core.js"
 import { createThreadAccessContext } from "../dev/thread-access.js"
@@ -61,6 +62,7 @@ import {
 } from "./operation-ledger.js"
 import { retireSupersededControls } from "./ownership.js"
 import { captureProtectedSource } from "./protected-source.js"
+import { publicRun } from "./public-run.js"
 import { authorizeInheritedAgents, isPublicRevision } from "./state.js"
 import {
   closeRuntimeAdmission,
@@ -69,11 +71,13 @@ import {
   runtimeStorageRegistration,
   temporaryCleanupPreparation,
 } from "./storage-host.js"
+import { checkAdmissionOutputs } from "./thread-projection.js"
 import {
   checkpointAgentId,
   copyProtocolThread,
   createProtocolThreadReader,
 } from "./thread-resources.js"
+import { prepareWebhook, type WebhookService } from "./webhooks.js"
 
 export type { AdmissionResult } from "./operation-ledger.js"
 
@@ -84,6 +88,9 @@ export function isAdmissionService(value: AdmissionService): boolean {
 }
 
 export interface AdmissionServiceOptions {
+  readonly webhooks?: WebhookService
+  readonly historyKey?: CryptoKey
+  readonly protocolLimits?: import("./protocol-limits.js").ProtocolLimits
   readonly isInspecting?: (threadId: string) => boolean
   readonly ensureAvailable?: (threadId: string, request: Request) => Promise<void>
   readonly storage: RuntimeStorageHost
@@ -186,10 +193,6 @@ async function replayReceipt(
     tx.scope.generation,
     record.operation?.binding,
   )
-}
-function publicRun(row: import("@b4run/sdk/agent-protocol").RuntimeRunRecord): Run {
-  const { lookup: _lookup, ...metadata } = row.metadata
-  return { ...row.run, metadata: { ...row.run.metadata, b4: metadata } }
 }
 /** All accepted work is durable before acknowledgement. No model, graph,
  * provider or transport publication runs inside this service. */
@@ -480,7 +483,7 @@ export function createAdmissionService(options: AdmissionServiceOptions): Admiss
         if (source.scope.threadId !== threadId || source.scope.generation !== current.generation)
           throw new ProtocolError("stale_generation")
       }
-      if (normalized.webhook !== undefined) throw new ProtocolError("not_supported")
+      const webhook = await prepareWebhook(options.webhooks, request, normalized.webhook)
       const catalog = await options.catalog(request)
       const route = catalog.select(normalized.agent_id)
       const middlewareContext = catalog.middlewareContext?.(route.assistantId)
@@ -527,8 +530,9 @@ export function createAdmissionService(options: AdmissionServiceOptions): Admiss
       }
       const durableInput: Exclude<Run["input"], undefined> =
         input === undefined ? null : JSON.parse(JSON.stringify(input))
+      const { webhook: _destination, ...fields } = normalized
       const resolved = {
-        ...normalized,
+        ...fields,
         agent_id: route.assistantId,
         thread_id: threadId,
         input: durableInput,
@@ -646,6 +650,7 @@ export function createAdmissionService(options: AdmissionServiceOptions): Admiss
               options.authorizeAgent(request, id),
             )
         const correlation = {
+          ...(webhook ? { webhook: webhook.summary } : {}),
           v: 1 as const,
           generation: tx.scope.generation,
           turnId: runId,
@@ -667,6 +672,12 @@ export function createAdmissionService(options: AdmissionServiceOptions): Admiss
           status: "pending",
           metadata: callerMetadata,
         }
+        // The creation stream must fit its opening frame before accepting
+        // the submission, including input and caller metadata absent from ASP.
+        if (bindingKind === "rest_creation")
+          frameEncoder(options.protocolLimits)("metadata", {
+            run: { ...run, metadata: { ...run.metadata, b4: correlation } },
+          })
         await tx.runs.put({
           run,
           ...(principal ? { principal } : {}),
@@ -683,6 +694,7 @@ export function createAdmissionService(options: AdmissionServiceOptions): Admiss
           },
           result: null,
         })
+        await webhook?.reserve(tx, runId, timestamp, [])
         if (protectedSource) await tx.protectedSources.put(protectedSource)
         const trustedProvenance = {
           deploymentId: options.deploymentId,
@@ -882,6 +894,7 @@ export function createAdmissionService(options: AdmissionServiceOptions): Admiss
               : trustedProvenance,
           },
         })
+        await checkAdmissionOutputs(tx, options, acceptedEvent.seq)
         await options.failpoint?.("beforeCommit")
         if (!runtimeAdmissionOpen(options.storage)) throw new ProtocolError("storage_unavailable")
         return rememberAdmissionBinding(
@@ -1155,7 +1168,7 @@ export function createAdmissionService(options: AdmissionServiceOptions): Admiss
                   metadata: {
                     ...run.metadata,
                     b4: {
-                      ...current.run.metadata,
+                      ...run.metadata.b4,
                       lookup: {
                         submissionId: lookup.submissionId,
                         submissionKind: lookup.submissionKind,

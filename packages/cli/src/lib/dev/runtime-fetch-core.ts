@@ -334,6 +334,7 @@ export interface RuntimeFetchHandler {
   readonly websocket?: {
     readonly resolve: import("./auth.js").BoundAuth["resolve"]
     readonly cors: import("./cors.js").CorsPolicy | undefined
+    readonly requestBytes: number
     readonly services: ReturnType<typeof createProtocolRoutes>["services"]
   }
   readonly fetch: (request: Request) => Promise<Response>
@@ -374,6 +375,7 @@ export async function createRuntimeFetchHandler(
     readonly drainDeadlineMs?: number
     /** Set by the Node adapter, never inferred from the storage provider. */
     readonly nodeLifetime?: boolean
+    readonly webhookTransport?: typeof import("../runtime/webhook-transport.js").createWebhookTransport
     readonly defaultStore?: () => import("@b4run/sdk").StoreAdapter
     readonly loadStoreMemory?: (
       entryFile: string,
@@ -1066,6 +1068,9 @@ export async function createRuntimeFetchHandler(
       storeService: storeBinding.service,
       storeCapability: storeBinding.capability,
       nodeLifetime,
+      ...(nodeLifetime && options.webhookTransport
+        ? { webhookTransport: options.webhookTransport }
+        : {}),
       websocket,
       ...(middlewareAfter ? { middlewareAfter } : {}),
       nativeStores: (request) => ({
@@ -1430,6 +1435,7 @@ export async function createRuntimeFetchHandler(
             websocket: {
               resolve: boundAuth.resolve,
               cors: corsPolicy,
+              requestBytes: protocol.protocolLimits.requestBytes,
               services: protocol.services,
             },
           }

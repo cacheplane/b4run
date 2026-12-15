@@ -1646,3 +1646,149 @@ it("refuses a native canonical journal ID collision without overwriting or skipp
   ).toBe(legacyBytes)
   expect(await store.transaction((tx) => tx.journal.read(0))).toEqual([legacy])
 })
+
+it("reserves webhook capacity installation-wide and discovers only due settled deliveries", async () => {
+  const { registration, store } = await registeredRuntime()
+  const { run, now, runId, eventId } = await import("./fixtures/runtime-data.ts")
+  const webhook = {
+    kind: "webhook",
+    status: "accepted",
+    entryId: eventId,
+    runId,
+    createdAt: now,
+    namespace: [],
+    payload: { destination: "https://example.com" },
+  } as const
+  const { threadId, generation } = await store.transaction(async (tx) => {
+    const { threadId, generation } = tx.scope
+    await tx.runs.put({
+      ...run,
+      run: { ...run.run, thread_id: threadId },
+      metadata: { ...run.metadata, generation, phase: "accepted" },
+    })
+    expect(await tx.reserveWebhook?.(webhook, 1)).toBe(true)
+    return tx.scope
+  })
+  expect(await registration.webhookCandidates?.(now)).toEqual([])
+  const other = await registration.openThread("second", true)
+  if (!other) throw new Error("Missing second thread")
+  await other.transaction(async (tx) => {
+    expect(
+      await tx.reserveWebhook?.(
+        { ...webhook, entryId: ids.secondInput, runId: ids.continuation },
+        1,
+      ),
+    ).toBe(false)
+    expect(await tx.inbox.list()).toEqual([])
+  })
+  await store.transaction(async (tx) => {
+    await tx.runs.put({
+      ...run,
+      run: { ...run.run, thread_id: threadId },
+      metadata: { ...run.metadata, generation, settledAt: now },
+    })
+    await tx.inbox.put({
+      ...webhook,
+      payload: { ...webhook.payload, nextAttemptAt: "2026-11-06T00:11:00.000Z" },
+    })
+  })
+  expect(await registration.webhookCandidates?.(now)).toEqual([])
+  expect(await registration.webhookCandidates?.("2026-11-06T00:10:00.000Z")).toEqual([
+    { threadId, generation, runId, entryId: eventId },
+  ])
+  await store.transaction(async (tx) => {
+    await tx.inbox.put({ ...webhook, status: "applied", payload: {} })
+    expect(await tx.reserveWebhook?.({ ...webhook, entryId: ids.secondInput }, 1)).toBe(true)
+  })
+  expect(await registration.webhookCandidates?.(now)).toEqual([
+    { threadId, generation, runId, entryId: ids.secondInput },
+  ])
+})
+
+it.each(["live", "temporary"])(
+  "keeps pending webhooks and expires %s summaries seven days after settlement",
+  async (mode) => {
+    const { registration, store } = await registeredRuntime()
+    const { run, thread, runId, eventId } = await import("./fixtures/runtime-data.ts")
+    const settledAt = new Date(Date.now() - 60 * 60 * 1000).toISOString()
+    const expires = new Date(Date.parse(settledAt) + 7 * 24 * 60 * 60 * 1000).toISOString()
+    const webhook = {
+      kind: "webhook",
+      status: "accepted",
+      entryId: eventId,
+      runId,
+      createdAt: settledAt,
+      namespace: [],
+      payload: { destination: "https://example.com" },
+    } as const
+    const { threadId, generation } = await store.transaction(async (tx) => {
+      const { threadId, generation } = tx.scope
+      await tx.runs.put({
+        ...run,
+        run: { ...run.run, thread_id: threadId },
+        unwoundAt: settledAt,
+        metadata: {
+          ...run.metadata,
+          generation,
+          settledAt,
+          webhook: { state: "pending", attempts: 0 },
+        },
+      })
+      await tx.thread.put({
+        ...thread,
+        thread: { ...thread.thread, thread_id: threadId },
+        generation,
+        headCheckpointId: null,
+        cleanupIntent: { intentId: eventId, onCompletion: "delete" },
+      })
+      await tx.inbox.put(webhook)
+      await tx.retain?.(expires)
+      expect(await tx.inbox.get(eventId)).toEqual(webhook)
+      return tx.scope
+    })
+    const plan = { threadId, generation, runId, headCheckpointId: null, cleanupIntentId: eventId }
+    const provider = {
+      kind: "none",
+      installationId: registration.installationId,
+      threadId,
+      generation,
+    } as const
+    const temporary = registration.temporary
+    if (!temporary) throw new Error("Missing temporary storage")
+    expect(await temporary.candidates()).toEqual([])
+    expect(await temporary.finalize({ ...plan, provider })).toBe(false)
+    await store.transaction(async (tx) => {
+      const record = await tx.runs.get(runId)
+      if (!record) throw new Error("Missing pending Run")
+      const summary = { state: "delivered", attempts: 1 } as const
+      await tx.runs.put({
+        ...record,
+        metadata: { ...record.metadata, webhook: summary },
+        result: { run: { ...record.run, metadata: { b4: { webhook: summary, v: 1 } } } },
+      })
+      await tx.inbox.put({ ...webhook, status: "applied", payload: {} })
+    })
+    expect(await temporary.candidates()).toEqual([plan])
+    if (mode === "temporary") {
+      expect(await temporary.finalize({ ...plan, provider })).toBe(true)
+      expect((await temporary.readRun(runId))?.record.metadata.webhook?.state).toBe("delivered")
+      await temporary.expire?.(expires)
+      const retained = await temporary.readRun(runId)
+      expect(retained?.record.result?.run?.metadata.b4).toEqual({ v: 1 })
+      expect(retained?.record.metadata.webhook).toBeUndefined()
+    } else {
+      expect(await registration.retentionCandidates?.(expires, "")).toEqual([
+        { threadId, generation },
+      ])
+      await store.transaction(async (tx) => {
+        await tx.retain?.(new Date(Date.parse(expires) - 1).toISOString())
+        expect((await tx.runs.get(runId))?.metadata.webhook?.state).toBe("delivered")
+        await tx.retain?.(expires)
+        expect(await tx.inbox.list()).toEqual([])
+        const retained = await tx.runs.get(runId)
+        expect(retained?.result?.run?.metadata.b4).toEqual({ v: 1 })
+        expect(retained?.metadata.webhook).toBeUndefined()
+      })
+    }
+  },
+)

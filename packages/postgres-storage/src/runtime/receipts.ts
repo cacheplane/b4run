@@ -13,6 +13,8 @@ import {
   unresolvedReceiptTurns,
 } from "@b4run/sdk/internal/runtime-identity"
 import { sha256Hex } from "@b4run/sdk/pure"
+import { expireWebhook } from "./inbox.js"
+import { runtimeFields } from "./runtime-fields.js"
 import { type Access, type RecordSpec, requireSame } from "./transaction.js"
 /** Private physical key. Payload inputId remains the public namespace-local
  * interrupt ID; this exact projection also owns grant references and CAS. */
@@ -185,14 +187,26 @@ export async function retainReceipts(
   access.check()
   const { threadId, generation } = access.scope
   const cutoff = new Date(Date.parse(now) - RECEIPT_WINDOW_MS).toISOString()
-  const due = (
-    await access.query<{ id: string; payload: string }>(
-      `SELECT r.id,r.payload FROM receipts r
-       JOIN runs u ON u.thread_id=r.thread_id AND u.generation=r.generation AND u.id=r.owner_run_id
-       WHERE r.thread_id=? AND r.generation=? AND r.status='accepted' AND (u.payload::json->'metadata'->>'settledAt')::timestamptz<=?::timestamptz`,
-      [threadId, generation, cutoff],
-    )
-  ).rows
+  // Discover terminal deliveries in the same round trip as receipt expiry.
+  const rows = await access.query<{ id: string; payload: string; webhook_run_id: string | null }>(
+    `SELECT r.id,r.payload,NULL::text AS webhook_run_id FROM receipts r
+     JOIN runs u ON u.thread_id=r.thread_id AND u.generation=r.generation AND u.id=r.owner_run_id
+     WHERE r.thread_id=? AND r.generation=? AND r.status='accepted' AND (${runtimeFields("u.payload")}#>>'{metadata,settledAt}')::timestamptz<=?::timestamptz
+     UNION ALL (
+       SELECT i.id,r.payload,i.owner_run_id FROM inbox i JOIN runs r
+       ON r.thread_id=i.thread_id AND r.generation=i.generation AND r.id=i.owner_run_id
+       WHERE i.thread_id=? AND i.generation=? AND i.status<>'accepted'
+         AND ${runtimeFields("i.payload")}->>'kind'='webhook'
+         AND ${runtimeFields("r.payload")}#>>'{metadata,settledAt}'<=?
+       LIMIT 64
+     )`,
+    [threadId, generation, cutoff, threadId, generation, cutoff],
+  )
+  const due = []
+  for (const row of rows.rows) {
+    if (row.webhook_run_id === null) due.push(row)
+    else await expireWebhook(access, { ...row, runId: row.webhook_run_id })
+  }
   if (!due.length) return
   const runs = await tx.runs.list()
   const owners = new Map(runs.map((run) => [run.run.run_id, run]))

@@ -5,6 +5,7 @@ import { afterEach, expect, it } from "vitest"
 import { readCommand } from "../src/lib/dev/protocol/command-read.ts"
 import { createRuntimeCheckpointSaver } from "../src/lib/runtime/checkpoint-saver.ts"
 import { createExecutionHost } from "../src/lib/runtime/executor.ts"
+import { resolveProtocolLimits } from "../src/lib/runtime/protocol-limits.ts"
 import { runtimeStorageRegistration } from "../src/lib/runtime/storage-host.ts"
 import {
   copyProtocolThread,
@@ -281,6 +282,47 @@ it("keeps the active cursor frozen when the same Run later commits a child check
   expect(page?.metadata.b4.activity).toHaveLength(256)
   expect(page?.metadata.b4.activity.at(-1)?.id).toBe("item-254")
 }, 30_000)
+
+it("rolls back a state edit if any newly stamped event exceeds the output quota", async () => {
+  const { f, options, request, initial, get } = await setup()
+  const service = createProtocolThreadService({
+    ...options,
+    protocolLimits: resolveProtocolLimits({ eventBytes: 2048 }),
+  })
+  const before = await f.snapshot(threadId)
+  await expect(
+    service.patch(request, threadId, {
+      messages: [{ id: "large", role: "user", content: "é".repeat(2048) }],
+    }),
+  ).rejects.toMatchObject({ code: "capacity_exceeded" })
+  expect(await get()).toEqual(initial)
+  expect((await f.snapshot(threadId)).checkpoints).toEqual(before.checkpoints)
+  await expect(
+    service.patch(request, threadId, { values: { tags: ["fits"] } }),
+  ).resolves.toMatchObject({
+    values: { tags: ["original", "fits"] },
+  })
+})
+
+it("bounds copied events and each returned history or search snapshot", async () => {
+  const { service, options, request, registration } = await setup()
+  await service.patch(request, threadId, { values: { detail: { text: "é".repeat(2048) } } })
+  const bounded = createProtocolThreadService({
+    ...options,
+    protocolLimits: resolveProtocolLimits({ eventBytes: 2048 }),
+  })
+  await expect(bounded.copy(request, threadId)).rejects.toMatchObject({ code: "capacity_exceeded" })
+  expect(await registration.listThreads()).toHaveLength(1)
+  const reader = createProtocolThreadService({
+    ...options,
+    protocolLimits: resolveProtocolLimits({ snapshotBytes: 2048 }),
+  })
+  await expect(reader.history(request, threadId, {})).rejects.toMatchObject({
+    code: "capacity_exceeded",
+  })
+  await expect(reader.search(request, {})).rejects.toMatchObject({ code: "capacity_exceeded" })
+  await expect(reader.search(request, { metadata: { missing: true } })).resolves.toEqual([])
+})
 
 it("blocks state edits while workspace inspection owns the Thread and allows annotations", async () => {
   const { options, request } = await setup()

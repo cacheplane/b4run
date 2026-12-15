@@ -230,6 +230,7 @@ it("executes only request-owned wait and stream work on reduced hosts", async ()
       "run.b4.controls": { rollback: false },
       "run.b4.protocol": {
         profile: "host-reduced",
+        webhooks: false,
         backgroundRuns: false,
         continueAfterDisconnect: false,
         transports: { websocket: false },
