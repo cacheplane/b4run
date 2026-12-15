@@ -41,6 +41,10 @@ export const B4_ERROR_CODES = [
   "submission_already_accepted",
   "agent_required",
   "item_changed",
+  "not_candidate",
+  "memory_invariant_conflict",
+  "idempotency_conflict",
+  "precondition_failed",
 ] as const
 export type B4ErrorCode = (typeof B4_ERROR_CODES)[number]
 export interface B4DiagnosticV1 {

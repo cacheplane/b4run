@@ -313,7 +313,7 @@ Do not rely on a POST-only middleware branch to protect reads.
 The `langsmith` build target is different. Its generated graph entries don't include B4.run HTTP middleware, and the build warns when `src/middleware.ts` exists. Put identity in [`src/auth.ts`](/docs/access-control#authentication), which that target compiles, or authenticate on the platform.
 
 <Callout type="warn" title="Authenticate the service boundary">
-  Health checks, memory-candidate routes and operations without an Agent can bypass route middleware. Apply outer authentication as described in [Security Architecture](/docs/security-architecture).
+  Health checks, Store routes and operations without an Agent can bypass route middleware. Apply outer authentication as described in [Security Architecture](/docs/security-architecture).
 </Callout>
 
 ## When middleware fails to load

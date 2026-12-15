@@ -11,3 +11,5 @@ export {
   type WritePolicy,
   writePolicyFor,
 } from "./approval.js"
+export { memoryCoordinator } from "./mutation-coordinator.js"
+export { DEFAULT_RECEIPT_MS } from "./review-receipts.js"

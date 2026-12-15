@@ -2,6 +2,7 @@ import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
 import { agUiContentType } from "@b4run/ag-ui/sse"
+import { sqliteMemoryStore } from "@b4run/memory"
 import { sqliteRuntimeStorage, type ThreadsStore } from "@b4run/sqlite-storage"
 import { MemorySaver } from "@langchain/langgraph"
 import { afterEach, describe, expect, it, vi } from "vitest"
@@ -193,7 +194,7 @@ describe("per-request stores", () => {
           dispose: async () => {
             disposed.push(id)
           },
-          memoryStore: fakeMemoryStore(),
+          memoryStore: sqliteMemoryStore({ path: ":memory:" }),
           permissionsStore: fakePermissionsStore(),
           threadsStore: memoryThreadsStore().store,
         }
@@ -457,7 +458,7 @@ describe("per-request stores", () => {
           await gate.promise
           events.push("dispose:end")
         },
-        memoryStore: fakeMemoryStore(),
+        memoryStore: sqliteMemoryStore({ path: ":memory:" }),
         permissionsStore: fakePermissionsStore(),
         threadsStore: memoryThreadsStore().store,
       }),

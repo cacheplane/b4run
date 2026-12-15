@@ -104,7 +104,7 @@ export const MEMORY_LABEL_LIMIT = 60
 export const TEACH_CONTENT_SHAPE_MESSAGE = `Workbench suggestion journey teachContent must survive MemoryPanel's shortLabel() unchanged: trimmed, no whitespace runs or newlines, and at most ${MEMORY_LABEL_LIMIT} characters (the Approve button is matched by its exact accessible name)`
 
 /** The approve POST, as it appears on the wire through the app's proxy. */
-const APPROVE_PATHNAME = /^\/api\/b4\/memory\/candidates\/[^/]+\/approve$/
+const APPROVE_PATHNAME = "/api/b4/store/items/approve"
 
 /** `RegExp` metacharacters in a suggestion title must match literally. */
 function escapeRegExp(value: string): string {
@@ -297,22 +297,12 @@ async function teachJourney(
   // locating it is safe).
   const panel = page.getByLabel("Memory candidates")
   await panel.getByText(options.teachContent, { exact: true }).waitFor(VISIBLE)
-  // Armed BEFORE the click, and the one assertion `Delete` cannot satisfy.
-  // Every UI-visible consequence of Approve is shared with Delete: both remove
-  // the row, both hard-delete the candidate from GET /memory/candidates, and
-  // the role="status" outcome line is EMPTY for both here — `describeApprove`
-  // returns null for a plain `activated`, and reject never sets an outcome at
-  // all (MemoryPanel.tsx). Only approve POSTs this route, and only its body
-  // carries the stored record; `{ ok: true }` is all reject returns.
-  //
-  // `APPROVE_PATHNAME` alone is what discriminates approve from reject — the
-  // method check is belt-and-braces and removing it changes nothing. Do NOT
-  // "simplify" this the other way round: a looser pathname with only the method
-  // to lean on would match the reject POST.
+  // Both Delete and Approve remove the card. Watch the specific approval
+  // response before clicking, then verify its canonical item and the queue.
   const approvePost = page.waitForResponse(
     (response) =>
       response.request().method() === "POST" &&
-      APPROVE_PATHNAME.test(new URL(response.url()).pathname),
+      new URL(response.url()).pathname === APPROVE_PATHNAME,
     { timeout: LOCATOR_TIMEOUT_MS },
   )
   const approveButton = panel.getByRole("button", {
@@ -330,28 +320,42 @@ async function teachJourney(
   ])
   if (!approved.ok()) throw new Error(`approve failed with HTTP ${approved.status()}`)
   const approvedBody = (await approved.json()) as {
-    record?: { content?: unknown; status?: unknown }
+    item?: { value?: { content?: unknown; status?: unknown } }
   }
-  if (approvedBody.record?.content !== options.teachContent) {
-    throw new Error(`approve returned a different record: ${JSON.stringify(approvedBody.record)}`)
+  if (approvedBody.item?.value?.content !== options.teachContent) {
+    throw new Error(
+      `approve returned a different record: ${JSON.stringify(approvedBody.item?.value)}`,
+    )
   }
-  if (approvedBody.record?.status !== "active") {
-    throw new Error(`approved record is '${String(approvedBody.record?.status)}', not 'active'`)
+  if (approvedBody.item?.value?.status !== "active") {
+    throw new Error(
+      `approved record is '${String(approvedBody.item?.value?.status)}', not 'active'`,
+    )
   }
   // After approving the only candidate the panel is replaced by its outcome
   // line, so the row is gone either way; waitFor(hidden) is correct for both.
   await panel.getByText(options.teachContent, { exact: true }).waitFor(HIDDEN)
   // Kept alongside the POST assertion: a UI-only check would pass on an
   // optimistic removal whose write never landed.
-  const response = await page.request.get(
-    new URL("/api/b4/memory/candidates", options.webUrl).href,
-    { timeout: LOCATOR_TIMEOUT_MS },
+  const response = await page.request.post(
+    new URL("/api/b4/store/items/search", options.webUrl).href,
+    {
+      data: {
+        namespace_prefix: ["b4", "memory"],
+        filter: { status: "candidate" },
+        limit: 50,
+        offset: 0,
+      },
+      timeout: LOCATOR_TIMEOUT_MS,
+    },
   )
   if (!response.ok())
     throw new Error(`memory candidates read failed with HTTP ${response.status()}`)
-  const body = (await response.json()) as { candidates?: Array<{ content?: unknown }> }
-  if ((body.candidates ?? []).some((c) => c.content === options.teachContent)) {
-    throw new Error("approved candidate is still listed by /api/b4/memory/candidates")
+  const body = (await response.json()) as {
+    items: Array<{ value: { content: unknown } }>
+  }
+  if (body.items.some(({ value }) => value.content === options.teachContent)) {
+    throw new Error("approved candidate is still listed by Store search")
   }
 }
 

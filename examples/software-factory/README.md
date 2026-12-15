@@ -313,8 +313,8 @@ Nothing walks the registry after a restart unless an operator or a supervisor as
 `authorization: Bearer <FACTORY_WORKER_TOKEN>` in constant time. Only the controller can create,
 run, read or delete a worker's threads. The policy in `src/thread-access.ts` denies other
 callers with 403. Standard Thread routes return 404 on denial to conceal resource existence.
-Nothing logs or echoes the token. `/healthz` and `/readyz` stay open, as do the memory-candidate
-endpoints. Neither worker keeps memory. A worker started without the variable, or with one
+Nothing logs or echoes the token. `/healthz` and `/readyz` stay open. Neither worker
+keeps memory or grants generic Store access. A worker started without the variable, or with one
 shorter than 32 characters, refuses to boot instead of serving open endpoints.
 
 **The token is a bearer credential: never send it over an untrusted network in the clear.**

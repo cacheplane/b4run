@@ -147,7 +147,7 @@ The generated image is a single-stage `node:24-slim` image. It installs producti
 
 > **Warning:** Do not expose the B4.run Node runtime directly to the public internet. Put reverse-proxy, ingress, or platform authentication in front of the entire service and apply network restrictions so only trusted callers can reach it.
 
-Application middleware gates route-execution requests, but it is not blanket server authentication. Health, thread-management and state endpoints bypass app middleware. The memory-candidate management endpoints also bypass it; they list candidates across namespaces and can approve or delete records. External authentication and network controls must cover these routes as well as Agent Protocol and AG-UI.
+Application middleware gates route-execution requests, but it is not blanket server authentication. Health, thread-management and state endpoints bypass app middleware. Store routes also bypass it. They serve generic documents and managed memory, including approvals and deletions. External authentication and network controls must cover these routes as well as Agent Protocol and AG-UI.
 
 ## Pass secrets at container run time
 

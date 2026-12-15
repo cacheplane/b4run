@@ -166,6 +166,8 @@ The root includes the SQLite store. Import `/browse`, `/namespace`, or `/reconci
 
 | Export | Responsibility |
 |---|---|
+| `memoryCoordinator` | Coordinate revision-aware mutations and approval receipts under a resolved policy. |
+| `DEFAULT_RECEIPT_MS` | Default lifetime of an approval receipt in milliseconds (seven days). |
 | `MemoryMutationError` | Report a domain error code and status. |
 | `ApproveResult` | Describe approval output. |
 | `InspectedMemory` | Pair a record with its observed generation. |

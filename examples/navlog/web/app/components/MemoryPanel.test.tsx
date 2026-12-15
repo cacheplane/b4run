@@ -12,8 +12,7 @@ import { afterEach, beforeEach, describe, expect, type Mock, test, vi } from "vi
  * outcome, failed read) is assertable without a DOM.
  *
  * The container is mounted over a fake agent in jsdom, because its wiring is
- * the part that can silently be wrong: the three URLs, the `POST`s that must
- * carry NO body, the re-read after every decision, and the run-finished
+ * the part that can silently be wrong: the Store URLs and preconditions, the re-read after every decision, and the run-finished
  * subscription that is the only reason a memory proposed mid-run shows up
  * without a reload. `fetch` is stubbed rather than the proxy route, since the
  * URL is exactly what is under test here.
@@ -39,6 +38,9 @@ type MemoryPanelViewProps = import("./MemoryPanel").MemoryPanelViewProps
 const noop = () => {}
 
 const CANDIDATE: MemoryCandidate = {
+  status: "candidate",
+  createdAt: "a",
+  updatedAt: "b",
   id: "cand-1",
   content: "Prefers concise, cited reports.",
   namespace: "default",
@@ -46,6 +48,7 @@ const CANDIDATE: MemoryCandidate = {
 }
 
 const SECOND: MemoryCandidate = {
+  ...CANDIDATE,
   id: "cand-2",
   content: "Works in UTC.",
   namespace: "profile",
@@ -85,7 +88,7 @@ function disabledButtonCount(markup: string): number {
 describe("memory panel view", () => {
   test("offers both decisions, and names the destructive one after its effect", () => {
     const text = visibleText(render())
-    // "Delete", not "Reject": the endpoint is `…/reject` but it hard-deletes,
+    // A delete is permanent,
     // and there is no undo. The footnote says so in words.
     expect(text).toContain("Approve")
     expect(text).toContain("Delete")
@@ -175,9 +178,9 @@ describe("memory panel view", () => {
     expect(text).not.toContain("Deleting is permanent")
   })
 
-  test("a decision that failed says the candidate is unchanged", () => {
+  test("an ambiguous failure never claims the candidate is unchanged", () => {
     const text = visibleText(render({ outcome: DECISION_FAILURE_NOTICE }))
-    expect(text).toContain("nothing changed")
+    expect(text).not.toContain("nothing changed")
   })
 
   test("a failed read is a quiet line, never an alert row", () => {
@@ -205,6 +208,7 @@ describe("memory panel (Memory mode)", () => {
       />,
     )
   const candidate = (id: string) => ({
+    ...CANDIDATE,
     id,
     content: `Fact ${id}`,
     namespace: "pilot",
@@ -258,15 +262,56 @@ function answering(...answers: (() => Response)[]) {
   let call = 0
   vi.stubGlobal(
     "fetch",
-    vi.fn(async () => {
+    vi.fn(async (url: string) => {
+      if (url === agentPath) return discovery()
       const answer = answers[Math.min(call, answers.length - 1)]
       call += 1
-      return answer === undefined ? Response.json({ candidates: [] }) : answer()
+      return answer === undefined ? listing([])() : answer()
     }),
   )
 }
 
-const listing = (candidates: readonly MemoryCandidate[]) => () => Response.json({ candidates })
+const agentPath = "/api/b4/agents/%2Fnavlog%23agent"
+const discovery = () =>
+  Response.json(
+    {
+      capabilities: {
+        "run.b4.store": {
+          v: 1,
+          managedMemory: true,
+          approval: true,
+          conditionalWrites: true,
+          approvalVersion: 1,
+          receiptRetentionMs: 60000,
+        },
+      },
+    },
+    { headers: { "x-navlog-review-scope": "session" } },
+  )
+const items = "/api/b4/store/items"
+const item = (value: MemoryCandidate) => ({
+  namespace: ["b4", "memory", value.namespace],
+  key: value.id,
+  created_at: value.createdAt,
+  updated_at: value.updatedAt,
+  value,
+})
+const listing = (candidates: readonly MemoryCandidate[]) => () =>
+  Response.json({ items: candidates.map(item) })
+const inspect =
+  (card = CANDIDATE) =>
+  () =>
+    Response.json(item(card), { headers: { etag: '"version"' } })
+const approved =
+  (replace = false) =>
+  () =>
+    Response.json({
+      item: item({ ...CANDIDATE, status: "active" }),
+      action: replace ? "superseded" : "activated",
+      superseded: replace ? [item({ ...CANDIDATE, id: "old", status: "superseded" })] : [],
+      removed: [],
+      replayed: false,
+    })
 
 /** Flushes the microtask queue so a resolved `fetch`'s `.then` chain has run. */
 async function settle() {
@@ -315,6 +360,7 @@ function urls(): string[] {
 describe("memory panel container", () => {
   beforeEach(() => {
     ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
+    sessionStorage.clear()
     subscribers = []
     mocks.agent = {
       subscribe: (subscriber) => {
@@ -347,7 +393,7 @@ describe("memory panel container", () => {
     answering(listing([CANDIDATE]))
     mount()
     await settle()
-    expect(urls()[0]).toBe("/api/b4/memory/candidates")
+    expect(urls()).toEqual([agentPath, `${items}/search`])
     expect(container.textContent).toContain("Prefers concise, cited reports.")
   })
 
@@ -376,38 +422,109 @@ describe("memory panel container", () => {
     expect(document.activeElement?.tagName).not.toBe("H2")
   })
 
-  test("approving POSTs the id with no body, then re-reads the list", async () => {
+  test("inspects before approving and refreshes only after a committed result", async () => {
+    answering(listing([CANDIDATE]), inspect(), approved(), listing([]))
+    mount()
+    await settle()
+    act(() => buttonNamed("Approve").click())
+    await settle()
+    expect(urls()).toEqual([
+      agentPath,
+      `${items}/search`,
+      `${items}?namespace=b4&namespace=memory&namespace=default&key=cand-1`,
+      `${items}/approve`,
+      `${items}/search`,
+    ])
+    expect(JSON.parse(String(fetchMock().mock.calls[3]?.[1]?.body))).toEqual({
+      namespace: ["b4", "memory", "default"],
+      key: "cand-1",
+      if_revision: '"version"',
+    })
+    expect(container.textContent).not.toContain(CANDIDATE.content)
+  })
+
+  test("a changed candidate is displayed before the reviewer makes a new decision", async () => {
+    const changed = { ...CANDIDATE, content: "new proposal" }
     answering(
       listing([CANDIDATE]),
-      () => Response.json({ record: {}, action: "activated", superseded: [] }),
+      inspect(changed),
+      inspect(changed),
+      () => new Response(null, { status: 204 }),
       listing([]),
     )
     mount()
     await settle()
-    act(() => {
-      buttonNamed("Approve").click()
-    })
+    act(() => buttonNamed("Approve").click())
     await settle()
-    expect(urls()[1]).toBe("/api/b4/memory/candidates/cand-1/approve")
-    // No body at all: the endpoint takes none, and sending one would be a
-    // shape the server never agreed to.
-    const init = fetchMock().mock.calls[1]?.[1]
-    expect(init).toMatchObject({ method: "POST" })
-    // The no-body claim, asserted directly rather than by `toEqual` on the
-    // whole init: the endpoint takes none, and sending one would be a shape
-    // the server never agreed to — but an `AbortSignal` added here later is
-    // not a regression and must not red this.
-    expect(init?.body).toBeUndefined()
-    expect(urls()[2]).toBe("/api/b4/memory/candidates")
-    expect(container.textContent).not.toContain("Prefers concise, cited reports.")
+    expect(urls()).toHaveLength(3)
+    expect(container.textContent).toContain("new proposal")
+    expect(container.textContent).toMatch(/changed/i)
+    act(() => buttonNamed("Delete").click())
+    await settle()
+    expect(fetchMock().mock.calls[4]?.[1]?.method).toBe("DELETE")
+    expect(container.textContent).not.toContain(changed.content)
+  })
+
+  test("recovers a pending approval before listing on reload, even when the candidate is gone", async () => {
+    const canonical = { ...CANDIDATE, id: "survivor", status: "active" as const }
+    answering(
+      listing([CANDIDATE]),
+      inspect(),
+      () => new Response(null, { status: 502 }),
+      () =>
+        Response.json({
+          action: "deduped",
+          replayed: true,
+          item: item(canonical),
+          removed: [{ namespace: ["b4", "memory", "default"], key: "cand-1" }],
+          superseded: [],
+        }),
+      inspect(canonical),
+      listing([]),
+    )
+    mount()
+    await settle()
+    act(() => buttonNamed("Approve").click())
+    await settle()
+    expect(buttonNamed("Retry approval")).toBeTruthy()
+    expect(buttonNamed("Delete").disabled).toBe(true)
+    const pendingRequest = fetchMock().mock.calls[3]
+    act(() => {
+      root.render(null)
+    })
+    mountStrict()
+    await settle()
+    const requests = fetchMock().mock.calls.filter(([url]) => url === `${items}/approve`)
+    expect(requests).toEqual([pendingRequest, pendingRequest])
+    expect(urls().at(-2)).toContain("key=survivor")
+    expect(container.textContent).toContain("Already remembered")
+    expect(sessionStorage.length).toBe(0)
+  })
+
+  test("no Store capability means no review calls", async () => {
+    fetchMock().mockResolvedValueOnce(Response.json({ capabilities: {} }))
+    mount()
+    await settle()
+    expect(urls()).toEqual([agentPath])
+    expect(container.textContent).toContain("unavailable")
+  })
+
+  test("visitors without a reviewer scope see the shared queue but cannot decide it", async () => {
+    const visitor = discovery()
+    visitor.headers.delete("x-navlog-review-scope")
+    fetchMock()
+      .mockResolvedValueOnce(visitor)
+      .mockResolvedValueOnce(listing([CANDIDATE])())
+    mount()
+    await settle()
+    act(() => buttonNamed("Delete").click())
+    await settle()
+    expect(container.textContent).toContain("reserved for the demo owner")
+    expect(urls()).toEqual([agentPath, `${items}/search`])
   })
 
   test("surfaces a supersede rather than swallowing it", async () => {
-    answering(
-      listing([CANDIDATE]),
-      () => Response.json({ record: {}, action: "superseded", superseded: [{ id: "old" }] }),
-      listing([]),
-    )
+    answering(listing([CANDIDATE]), inspect(), approved(true), listing([]))
     mount()
     await settle()
     act(() => {
@@ -421,11 +538,7 @@ describe("memory panel container", () => {
 
   test("the outcome line expires rather than sitting in the rail forever", async () => {
     vi.useFakeTimers()
-    answering(
-      listing([CANDIDATE]),
-      () => Response.json({ record: {}, action: "superseded", superseded: [{ id: "old" }] }),
-      listing([]),
-    )
+    answering(listing([CANDIDATE]), inspect(), approved(true), listing([]))
     mount()
     await settle()
     act(() => {
@@ -439,18 +552,28 @@ describe("memory panel container", () => {
     expect(container.textContent).not.toContain("Replaced 1 earlier memory.")
   })
 
-  test("deleting POSTs the reject route and says nothing on success", async () => {
-    answering(listing([CANDIDATE]), () => Response.json({ ok: true }), listing([]))
+  test("deleting sends a conditional Store DELETE and consumes an empty 204", async () => {
+    answering(
+      listing([CANDIDATE]),
+      inspect(),
+      () => new Response(null, { status: 204 }),
+      listing([]),
+    )
     mount()
     await settle()
     act(() => {
       buttonNamed("Delete").click()
     })
     await settle()
-    expect(urls()[1]).toBe("/api/b4/memory/candidates/cand-1/reject")
-    const init = fetchMock().mock.calls[1]?.[1]
-    expect(init).toMatchObject({ method: "POST" })
-    expect(init?.body).toBeUndefined()
+    expect(urls()[3]).toBe(items)
+    const init = fetchMock().mock.calls[3]?.[1]
+    expect(init?.method).toBe("DELETE")
+    expect(new Headers(init?.headers).get("if-match")).toBe('"version"')
+    expect(JSON.parse(String(init?.body))).toEqual({
+      namespace: ["b4", "memory", "default"],
+      key: "cand-1",
+    })
+    expect(container.textContent).not.toContain(DECISION_FAILURE_NOTICE)
     expect(container.textContent).not.toContain("Prefers concise, cited reports.")
   })
 
@@ -552,10 +675,11 @@ describe("memory panel container", () => {
     let call = 0
     vi.stubGlobal(
       "fetch",
-      vi.fn(async () => {
+      vi.fn(async (url: string) => {
+        if (url === agentPath) return discovery()
         call += 1
         if (call === 1) return new Promise<Response>((resolve) => (releaseFirst = resolve))
-        return Response.json({ candidates: [] })
+        return listing([])()
       }),
     )
     mount()
@@ -566,7 +690,7 @@ describe("memory panel container", () => {
     })
     await settle()
     act(() => {
-      releaseFirst(Response.json({ candidates: [CANDIDATE] }))
+      releaseFirst(listing([CANDIDATE])())
     })
     await settle()
     expect(container.textContent).not.toContain("Prefers concise, cited reports.")

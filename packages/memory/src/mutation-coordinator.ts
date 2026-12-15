@@ -1,4 +1,3 @@
-import { randomUUID } from "node:crypto"
 import {
   MemoryMutationError,
   planApproval,
@@ -171,7 +170,7 @@ export function memoryCoordinator(
         id,
         identity: { keys, proposal: input },
         receiptKey: digest("candidate", namespace, operationId),
-        decide(current, matches, saved, normalized) {
+        decide(current, matches, saved, normalized, locked) {
           if (saved) return { result: replay<Proposal>(saved, fingerprint, nowMs) }
           if (!normalized) throw new Error("Missing proposal")
           checkMatch(current, namespace, policy, ifMatch)
@@ -194,15 +193,21 @@ export function memoryCoordinator(
               "precondition_failed",
               "Only the inspected candidate may be edited",
             )
+          if (ifMatch !== undefined && already)
+            throw new MemoryMutationError(409, "not_candidate", "Matching memory is already active")
           const record = already
             ? active
             : existing && !edit
-              ? { ...input, id: randomUUID() }
+              ? { ...input, id: globalThis.crypto.randomUUID() }
               : input
           const action = already ? "already_active" : "candidate"
+          // Transactional writes preserve the locked vector only when the
+          // edited text is unchanged. Legacy candidate inserts cannot do this.
+          const conditionalEdit = edit && ifMatch !== undefined
+          if (conditionalEdit && !locked?.has(id)) throw new Error("Missing locked candidate")
           return {
             result: { record, action },
-            ...(already ? {} : { candidate: record }),
+            ...(already ? {} : conditionalEdit ? { writes: [{ record }] } : { candidate: record }),
             receipt: {
               fingerprint,
               expiresAt: nowMs + retention,

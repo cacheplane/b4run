@@ -120,7 +120,7 @@ b4 memory approve <id>
 b4 memory reject <id>
 ```
 
-The local runtime also exposes list, approve, and reject routes for candidates. They have no authentication of their own, so put them behind your own authentication and tenant authorization before exposing them. For a broader admin surface, follow [Browse and Manage Memory](/docs/memory/browse).
+For HTTP clients, [Store review](/docs/dev-server/agent-protocol#review-memory-candidates) uses search, revision-aware approval and conditional deletion. Protect the service with authentication and tenant authorization. For more administrative controls, see [Browse and Manage Memory](/docs/memory/browse).
 
 ## Stores and lifecycle
 

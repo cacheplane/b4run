@@ -3,7 +3,7 @@
 Four independent controls decide what a running route can do: tool scoping, permissions, the execution sandbox and guarded delegation. Each one answers a different question, so they compose. A route uses the controls it needs.
 
 <Callout type="warn" title="Start outside the agent boundary">
-  These controls act on a running route. Authenticating the HTTP service and establishing tenant ownership happen earlier, at the service edge, where you protect health, thread management, state, cancellation, AG-UI, execution and memory-candidate routes. See [Security Architecture](/docs/security-architecture). [Authentication](#authentication) resolves who is calling once per request, B4.run middleware is a narrower execution hook, and [Thread Access](/docs/thread-access) decides who may use a thread.
+  These controls act on a running route. Authenticating the HTTP service and establishing tenant ownership happen earlier, at the service edge, where you protect health, thread management, state, cancellation, AG-UI, execution and Store routes. See [Security Architecture](/docs/security-architecture). [Authentication](#authentication) resolves who is calling once per request, B4.run middleware is a narrower execution hook, and [Thread Access](/docs/thread-access) decides who may use a thread.
 </Callout>
 
 | Control | Question it answers | Docs |
@@ -44,7 +44,7 @@ The same value reaches every consumer, so none of them parses a header for ident
 - `req.principal` in the [thread-access policy](/docs/thread-access)
 - `ctx.principal` in every tool, and in subagents' tools
 
-`memory.resolveScope` receives it too, so each caller can get its own [long-term memory](/docs/memory/long-term), and `/memory/candidates` scopes review to the caller's own namespaces. Add `canReviewMemory(principal)` to `defineAuth` to let an admin review every namespace.
+`memory.resolveScope` receives it too, so each caller can get its own [long-term memory](/docs/memory/long-term), and [Store review](/docs/dev-server/agent-protocol#review-memory-candidates) covers that caller's own and shared namespaces. Add `canReviewMemory(principal)` to `defineAuth` to let an admin review all memory namespaces. Use `server.agentProtocol.store.access` to grant generic document access separately.
 
 Resolution runs for every runtime endpoint except `/healthz`, `/readyz` and CORS preflight. Standard Agent Protocol Runs retain the principal in private storage so a worker can execute after the request ends. A resumed Run uses the resumer's principal. Return only the JSON identity fields needed by the application. Keep credentials, tokens and other secrets out of the principal. `setup` and `dispose` hooks work the way they do on [middleware](/docs/middleware).
 

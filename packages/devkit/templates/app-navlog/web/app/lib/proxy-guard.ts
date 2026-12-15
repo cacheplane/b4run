@@ -79,7 +79,7 @@ export function limitBucketFor(
 ): LimitBucket | undefined {
   if (surface === "copilotkit" && method === "POST") return "run"
   // `/api/copilotkit/info` (a GET) reads the route's capabilities upstream.
-  if (method === "GET") return "read"
+  if (method === "GET" || surface === "b4") return "read"
   return undefined
 }
 
@@ -137,16 +137,6 @@ export function upstreamHeaders(input: {
     ...(input.internalToken ? { "x-internal-token": input.internalToken } : {}),
     "x-b4-visitor": input.visitorId,
   }
-}
-
-/** Memory candidate approve/reject: reserved for the demo owner in the deployed demo. */
-export function isOwnerApprovalPath(path: readonly string[]): boolean {
-  return (
-    path.length === 4 &&
-    path[0] === "memory" &&
-    path[1] === "candidates" &&
-    (path[3] === "approve" || path[3] === "reject")
-  )
 }
 
 /** The guard's config from `B4_DEMO_ORIGINS` (comma-separated) and `B4_INTERNAL_TOKEN`. */

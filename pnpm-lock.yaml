@@ -1102,6 +1102,9 @@ importers:
 
   packages/memory:
     dependencies:
+      '@b4run/sdk':
+        specifier: workspace:*
+        version: link:../sdk
       '@b4run/sqlite-storage':
         specifier: workspace:*
         version: link:../sqlite-storage

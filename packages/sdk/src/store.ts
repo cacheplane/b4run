@@ -146,12 +146,35 @@ function compareBytes(left: string, right: string): number {
   return a.length - b.length || (left < right ? -1 : 1)
 }
 
-function comparePaths(left: readonly string[], right: readonly string[]): number {
+/** Order namespace segments by UTF-8 bytes, with a prefix before its descendants. */
+export function compareStorePaths(left: readonly string[], right: readonly string[]): number {
   for (let i = 0; i < Math.min(left.length, right.length); i++) {
     const order = compareBytes(left[i] ?? "", right[i] ?? "")
     if (order) return order
   }
   return left.length - right.length
+}
+
+/** Most recently updated items first, breaking ties by namespace and key. */
+export function compareStoreItems(a: Item, b: Item): number {
+  return (
+    Date.parse(b.updated_at) - Date.parse(a.updated_at) ||
+    compareStorePaths(a.namespace, b.namespace) ||
+    compareBytes(a.key, b.key)
+  )
+}
+
+/** Validate once, then match top-level fields by exact JSON equality. */
+export function storeFilter(filter: StoreSearchRequest["filter"]): StoreItemPredicate {
+  const entries = Object.entries(JSON.parse(objectValue(filter ?? {}))).map(([key, value]) => {
+    if (key.startsWith("$")) throw new TypeError("Unsupported Store filter operator")
+    return [key, canonicalRuntimeValue(value)] as const
+  })
+  return ({ value }) =>
+    entries.every(
+      ([key, expected]) =>
+        Object.hasOwn(value, key) && canonicalRuntimeValue(value[key]) === expected,
+    )
 }
 
 function visible(
@@ -207,23 +230,10 @@ export function createStoreAdapter(backend: StorePersistence): StoreAdapter {
       const prefix = generic(namespace_prefix ?? [])
       unsigned(limit)
       unsigned(offset)
-      const entries = Object.entries(JSON.parse(objectValue(filter ?? {}))).map(([key, value]) => {
-        if (key.startsWith("$")) throw new TypeError("Unsupported Store filter operator")
-        return [key, canonicalRuntimeValue(value)] as const
-      })
+      const matchesFilter = storeFilter(filter)
       return visible(await backend.scan(), prefix, authorize)
-        .filter(({ value }) =>
-          entries.every(
-            ([key, expected]) =>
-              Object.hasOwn(value, key) && canonicalRuntimeValue(value[key]) === expected,
-          ),
-        )
-        .sort(
-          (a, b) =>
-            Date.parse(b.updated_at) - Date.parse(a.updated_at) ||
-            comparePaths(a.namespace, b.namespace) ||
-            compareBytes(a.key, b.key),
-        )
+        .filter(matchesFilter)
+        .sort(compareStoreItems)
         .slice(offset, offset + limit)
     },
     async listNamespaces(
@@ -241,7 +251,7 @@ export function createStoreAdapter(backend: StorePersistence): StoreAdapter {
         const path = namespace.slice(0, max_depth)
         unique.set(JSON.stringify(path), path)
       }
-      return [...unique.values()].sort(comparePaths).slice(offset, offset + limit)
+      return [...unique.values()].sort(compareStorePaths).slice(offset, offset + limit)
     },
   }
 }

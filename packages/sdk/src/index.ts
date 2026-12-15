@@ -159,7 +159,7 @@ export type {
   StorePersistence,
   StoreRow,
 } from "./store.js"
-export { createStoreAdapter } from "./store.js"
+export { compareStoreItems, compareStorePaths, createStoreAdapter, storeFilter } from "./store.js"
 export type {
   B4ThreadAccess,
   OwnedThreadsOptions,

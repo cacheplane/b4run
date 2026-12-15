@@ -124,7 +124,9 @@ describe("corsPreflightResponse", () => {
     )
     expect(response?.status).toBe(204)
     expect(response?.headers.get("access-control-allow-origin")).toBe(ORIGIN)
-    expect(response?.headers.get("access-control-allow-methods")).toBe("GET, POST, DELETE, OPTIONS")
+    expect(response?.headers.get("access-control-allow-methods")).toBe(
+      "GET, POST, PUT, DELETE, OPTIONS",
+    )
     expect(response?.headers.get("access-control-allow-headers")).toBe(
       "content-type, authorization",
     )

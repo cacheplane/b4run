@@ -37,9 +37,11 @@ import { readNativeSnapshot } from "./native-snapshot.js"
 import { handleAgentRoutes } from "./routes-agents.js"
 import { handleCommandRoutes } from "./routes-commands.js"
 import { handleRunRoutes } from "./routes-runs.js"
+import { handleStoreRoutes } from "./routes-store.js"
 import { drainProtocolStreams, handleStreamRoutes } from "./routes-stream.js"
 import { createProtocolThreadService, handleThreadRoutes } from "./routes-threads.js"
 import type { ProtocolServices } from "./services.js"
+import type { StoreService } from "./store-service.js"
 
 export type ProtocolBoot = Pick<
   AgentCatalogOptions,
@@ -65,6 +67,10 @@ export type ProtocolBoot = Pick<
     readonly nativeStores?: (
       request: Request,
     ) => Required<Pick<BootResolvedInstances, "threadsStore" | "checkpointer">>
+    readonly storeService?: (request: Request) => StoreService
+    readonly storeCapability?: (
+      request: Request,
+    ) => Promise<import("@b4run/sdk/agent-protocol").CapabilityStoreV1 | undefined>
     readonly factory?: RuntimeStorageFactory
   }
 
@@ -462,6 +468,11 @@ export function createProtocolRoutes(options: ProtocolBoot) {
     async fetch(request: Request): Promise<Response> {
       try {
         const url = new URL(request.url)
+        if (url.pathname.startsWith("/store/") && options.storeService) {
+          const result = await handleStoreRoutes(request, url, options.storeService(request))
+          result.headers.set("Cache-Control", "no-store")
+          return result
+        }
         if (
           !/^\/(?:agents|threads|runs)(?:\/|$)/.test(url.pathname) ||
           /^\/threads\/[^/]+\/(?:runs|cancel|resume|turns|events|pending_interrupts|state)(?:\/|$)/.test(

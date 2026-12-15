@@ -781,6 +781,14 @@ export default defineMemory({ schema: z.object({ fact: z.string() }) })
       ["checkpointer", "checkpointer: { getTuple: async () => undefined },"],
       ["permissions.store", "permissions: { store: { load: async () => {} } },"],
       ["memory.store", "memory: { store: { recall: async () => [] } },"],
+      [
+        "server.agentProtocol.store.access",
+        "server: { agentProtocol: { store: { access: () => false } } },",
+      ],
+      [
+        "server.agentProtocol.store.adapter",
+        "server: { agentProtocol: { store: { adapter: Object.fromEntries(['get','put','delete','search','listNamespaces','ready','close'].map(k=>[k, async ()=>{}])) } } },",
+      ],
     ] as const) {
       const appRoot = await createFixtureApp({
         "b4.config.ts": `export default {
@@ -887,6 +895,14 @@ export default defineMemory({ schema: z.object({ fact: z.string() }) })
       ["checkpointer", "checkpointer: { getTuple: async () => undefined },"],
       ["permissions.store", "permissions: { store: { load: async () => {} } },"],
       ["memory.store", "memory: { store: { recall: async () => [] } },"],
+      [
+        "server.agentProtocol.store.access",
+        "server: { agentProtocol: { store: { access: () => false } } },",
+      ],
+      [
+        "server.agentProtocol.store.adapter",
+        "server: { agentProtocol: { store: { adapter: Object.fromEntries(['get','put','delete','search','listNamespaces','ready','close'].map(k=>[k, async ()=>{}])) } } },",
+      ],
     ] as const) {
       const appRoot = await createFixtureApp({
         "b4.config.ts": `export default {

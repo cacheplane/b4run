@@ -58,6 +58,7 @@
     "typecheck": "tsc --noEmit && tsc -p tsconfig.test.json"
   },
   "dependencies": {
+    "@b4run/sdk": "workspace:*",
     "@b4run/sqlite-storage": "workspace:*"
   },
   "devDependencies": {

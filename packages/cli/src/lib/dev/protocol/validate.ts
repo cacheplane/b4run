@@ -7,7 +7,11 @@ import type {
   B4ThreadHistoryQuery,
   B4ThreadPatch,
   RunCancelQuery,
+  StoreApprovalRequest,
+  StoreDeleteRequest,
   StoreListNamespacesRequest,
+  StorePutRequest,
+  StoreSearchRequest,
   ThreadSearchRequest,
 } from "@b4run/sdk/agent-protocol"
 import { fullFormats } from "ajv-formats/dist/formats.js"
@@ -33,6 +37,10 @@ export interface ProtocolRequests {
   readonly "run.search": B4RunSearchRequest
   readonly history: B4ThreadHistoryQuery
   readonly cancel: RunCancelQuery
+  readonly "store.put": StorePutRequest
+  readonly "store.delete": StoreDeleteRequest
+  readonly "store.search": StoreSearchRequest
+  readonly "store.approve": StoreApprovalRequest
   readonly namespaces: StoreListNamespacesRequest
   readonly command: B4Command
 }
@@ -142,6 +150,25 @@ export function parseProtocolRequest<K extends keyof ProtocolRequests>(
     })
     record.action ??= "interrupt"
     record.wait ??= false
+  } else if (kind === "store.put" || kind === "store.delete" || kind === "store.approve") {
+    text(record.key)
+    if (kind === "store.delete") optional(record, "namespace", strings)
+    else strings(record.namespace)
+    if (kind === "store.put") protocolRecord(record.value)
+    if (kind === "store.approve") {
+      const fields = ["namespace", "key", "if_revision"]
+      closed(record, fields, fields)
+      if (typeof record.if_revision !== "string" || !record.if_revision.length) invalid()
+    }
+  } else if (kind === "store.search") {
+    if (record.namespace_prefix !== null) optional(record, "namespace_prefix", strings)
+    if (record.filter !== null)
+      optional(record, "filter", (value) => {
+        if (Object.keys(protocolRecord(value)).some((key) => key.startsWith("$"))) invalid()
+      })
+    for (const key of ["limit", "offset"]) optional(record, key, (value) => integer(value, 0))
+    record.limit ??= 10
+    record.offset ??= 0
   } else if (kind === "namespaces") {
     optional(record, "prefix", strings)
     optional(record, "suffix", strings)

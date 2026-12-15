@@ -43,6 +43,9 @@ import { scenarios } from "@b4run/sdk/testing"
 | `StoreItemPredicate` | Select visible items before applying filters or pagination. |
 | `StorePersistence` | Provide atomic mutation and durable reads to a generic adapter. |
 | `StoreRow` | Represent a private stored tuple with its generation and timestamps. |
+| `compareStoreItems` | Sort by most recent update, then namespace and key. |
+| `compareStorePaths` | Order literal namespace components by UTF-8 bytes, parents first. |
+| `storeFilter` | Create a predicate for exact equality on top-level value fields. |
 | `createStoreAdapter` | Apply literal addressing and live pagination to a persistence provider. |
 | `AgentConfig` | Configure an agent route. |
 | `ConstraintContext` | Describe the live context passed to a tool constraint. |

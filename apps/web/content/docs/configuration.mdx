@@ -641,6 +641,18 @@ consolidation and reflection.
 server?: {
   agentProtocol?: {
     defaultAgentId?: string
+    store?: {
+      adapter?: StoreAdapter
+      access?: StoreAccessPolicy
+      securityDomain?: string
+      policyVersion?: string
+      receiptRetentionMs?: number
+      candidateWrite?: (input: {
+        readonly principal: B4Principal | undefined
+        readonly current: MemoryRecordLike
+        readonly value: Readonly<Record<string, unknown>>
+      }) => boolean | Promise<boolean>
+    }
   }
   cors?: {
     origins: readonly string[] | "*"
@@ -671,11 +683,36 @@ automatic catalog default when this setting is omitted. With multiple routes,
 explicit Agent IDs remain usable; omitted selection reports `agent_required`.
 A configured default denied to the caller never falls back to another route.
 
+#### `server.agentProtocol.store`
+
+[Store](/docs/dev-server/agent-protocol#store) serves generic documents and
+managed memory. Node keeps documents in `.b4/store.sqlite` by default. To share
+documents across processes, supply a `StoreAdapter` such as `createPostgresStore`
+from `@b4run/postgres-storage` as `adapter`. Your host closes an injected adapter.
+Managed records stay in `memory.store`. The Hono and Vercel build targets
+reject live Store adapters and policy functions because the generated worker
+cannot serialize them. A custom fetch host can inject them at boot.
+
+`access` is a `StoreAccessPolicy` from `@b4run/sdk`. It receives the principal,
+operation and address, write request or collection query. Return a boolean
+for a single item. For `search` and `namespaces`, you can also return a predicate
+that limits the visible items before filtering and pagination. With `src/auth.ts`,
+generic access defaults to denied. Without it, generic access defaults to open.
+An explicit policy applies in either case.
+
+For managed memory, use `memory.resolveScope` and `canReviewMemory`.
+Set a stable `securityDomain` across replicas sharing approval receipts.
+Change `policyVersion` when review rules change to invalidate stale decisions.
+`receiptRetentionMs` must be a positive integer and defaults to seven days.
+Leave `candidateWrite` unset to deny managed PUT. When set, it can authorize
+edits to the content, confidence and tags of an existing candidate with a
+matching ETag. The server protects the record's identity, provenance and status.
+
 #### `server.cors`
 
 By default there's no `server.cors`, which means **no `Access-Control-*` header
 on any response**. A browser on another origin can't call `/agui/*`,
-`/threads/*` or `/memory/*`, and `OPTIONS` falls through to the router's 404.
+`/threads/*` or `/store/*`, and `OPTIONS` falls through to the router's 404.
 Opening a server to other origins is a deployment decision, so B4.run leaves
 it to you.
 
@@ -698,11 +735,14 @@ allow-origin on a credentialed request.
 The other fields default to:
 
 - `credentials`: `false`
-- `methods`: `GET, POST, DELETE, OPTIONS`
+- `methods`: `GET, POST, PUT, DELETE, OPTIONS`
 - `headers`: echoes the browser's own `Access-Control-Request-Headers`, so you
   can add an auth header without changing server config
-- `exposeHeaders`: empty
+- `exposeHeaders`: empty by default. The runtime also exposes `ETag` on `/store/items`.
 - `maxAgeSeconds`: `600`
+
+If you set a `headers` allowlist for Store clients, include `Content-Type`,
+`If-Match`, `Idempotency-Key` and any authentication headers they send.
 
 A request from an origin that isn't on the list is still served. The response
 just has no CORS header, so the browser won't hand it to the page. (A 403

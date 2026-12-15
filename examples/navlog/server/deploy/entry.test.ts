@@ -206,7 +206,7 @@ describe("main.mjs behind the internal-token guard", () => {
     "/readyz-extra",
     "/readyz/../threads",
     "/readyz/%2e%2e/threads",
-    "/readyz/../memory/namespaces",
+    "/readyz/../store/namespaces",
     "/healthz/../threads",
     "/readyz/%2Fthreads",
     "/%72eadyz",

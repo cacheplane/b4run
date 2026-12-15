@@ -2042,6 +2042,15 @@ for (const required of [
   }
 }
 
+const storeEndpoints = [
+  "GET /store/items",
+  "PUT /store/items",
+  "DELETE /store/items",
+  "POST /store/items/search",
+  "POST /store/namespaces",
+  "POST /store/items/approve",
+]
+
 const accuracyContracts = [
   {
     file: "apps/web/content/docs/memory.mdx",
@@ -2340,7 +2349,8 @@ const accuracyContracts = [
       "tenant",
       "POST /runs/:run_id/cancel",
       "POST /threads/:thread_id/commands",
-      "/memory/candidates",
+      "/store/items/approve",
+      "server.agentProtocol.store.access",
       "bypass",
       "authored tools",
       "build artifact",
@@ -2796,7 +2806,7 @@ const accuracyContracts = [
       "route-execution requests",
       "Thread create/read/delete/state",
       "cancellation",
-      "memory-candidate management",
+      "Store operations",
       "health checks",
       "outer host or reverse proxy",
       'href: "/docs/security-architecture", title: "Security Architecture"',
@@ -2809,7 +2819,7 @@ const accuracyContracts = [
     file: "apps/web/content/docs/recipes/index.mdx",
     required: [
       "execution authentication",
-      "thread management/state, cancellation, memory-candidate, and health routes",
+      "thread management/state, cancellation, Store, and health routes",
       "outer host/proxy authentication",
     ],
     forbidden: ["short-circuit unauthorized requests"],
@@ -2949,9 +2959,7 @@ const accuracyContracts = [
       "DELETE /runs/:run_id",
       "POST /threads/:thread_id/workspace/inspect",
       "PUT /workspace/sources/:digest",
-      "GET /memory/candidates",
-      "POST /memory/candidates/:id/approve",
-      "POST /memory/candidates/:id/reject",
+      ...storeEndpoints,
       ": ping",
       "not blanket server authentication",
       "input.respond",
@@ -2961,7 +2969,11 @@ const accuracyContracts = [
       "b4.operationThreadId",
       "action=rollback",
       "503",
-      "spans namespaces",
+      "run.b4.store",
+      "Idempotency-Key",
+      "if_revision",
+      "If-Match",
+      "receiptRetentionMs",
       "destructive",
       "tenant authorization",
       "outer authentication",
@@ -3379,6 +3391,13 @@ const expectedB4ConfigSchemaPaths = [
   "server",
   "server.agentProtocol",
   "server.agentProtocol.defaultAgentId",
+  "server.agentProtocol.store",
+  "server.agentProtocol.store.access",
+  "server.agentProtocol.store.adapter",
+  "server.agentProtocol.store.candidateWrite",
+  "server.agentProtocol.store.policyVersion",
+  "server.agentProtocol.store.receiptRetentionMs",
+  "server.agentProtocol.store.securityDomain",
   "server.agui",
   "server.agui.clientForwardedProps",
   "server.agui.clientToolRetentionMs",
@@ -5201,9 +5220,7 @@ for (const endpoint of [
   "GET /threads/:thread_id/history",
   "POST /threads/:thread_id/commands",
   "POST /threads/:thread_id/stream",
-  "GET /memory/candidates",
-  "POST /memory/candidates/:id/approve",
-  "POST /memory/candidates/:id/reject",
+  ...storeEndpoints,
 ]) {
   if (!agentProtocolDocs.includes(endpoint)) {
     failures.push(
@@ -5243,6 +5260,11 @@ const userFacingRoots = [
 ]
 
 const forbiddenContent = [
+  {
+    pattern: /\/memory\/candidates\b/,
+    message: "references the retired candidate review routes. Use Agent Protocol Store",
+    shouldCheck: (filePath) => !/\.test\.[cm]?[jt]sx?$/.test(filePath),
+  },
   {
     pattern: /(?:dawn-ai|dawnai)\.org/,
     message: "uses a retired Dawn domain",

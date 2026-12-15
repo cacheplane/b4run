@@ -3,7 +3,6 @@ import {
   clientIp,
   decideRequest,
   guardConfigFromEnv,
-  isOwnerApprovalPath,
   isOwnerCookie,
   isValidVisitorId,
   limitBucketFor,
@@ -121,15 +120,6 @@ describe("upstreamHeaders", () => {
   })
 })
 
-describe("isOwnerApprovalPath", () => {
-  test("names the memory candidate approve and reject paths only", () => {
-    expect(isOwnerApprovalPath(["memory", "candidates", "abc", "approve"])).toBe(true)
-    expect(isOwnerApprovalPath(["memory", "candidates", "abc", "reject"])).toBe(true)
-    expect(isOwnerApprovalPath(["memory", "candidates"])).toBe(false)
-    expect(isOwnerApprovalPath(["threads", "t1", "state"])).toBe(false)
-  })
-})
-
 describe("guardConfigFromEnv", () => {
   test("reads the comma-separated origins and the token", () => {
     expect(
@@ -174,7 +164,8 @@ describe("limitBucketFor", () => {
     expect(limitBucketFor("copilotkit", "POST")).toBe("run")
     expect(limitBucketFor("b4", "GET")).toBe("read")
     expect(limitBucketFor("copilotkit", "GET")).toBe("read")
-    expect(limitBucketFor("b4", "POST")).toBeUndefined()
+    expect(limitBucketFor("b4", "POST")).toBe("read")
+    expect(limitBucketFor("b4", "DELETE")).toBe("read")
   })
 })
 

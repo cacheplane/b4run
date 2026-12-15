@@ -2,6 +2,15 @@
 
 B4.run is pre-1.0 and the API is still moving. So pin a version, read what changed, and upgrade on purpose. This page covers the upgrade workflow and the changes that need action, labeled with the version each one landed in. The full list of changes lives on GitHub.
 
+## Store and memory review (unreleased)
+
+Update review clients and proxy allowlists together. The previous candidate
+routes have been removed. Use [Store search](/docs/dev-server/agent-protocol#review-memory-candidates)
+and keep each item's full namespace and key. Read the item before review,
+send its ETag as `if_revision` on approval or `If-Match` on DELETE, and handle
+an empty `204` after deletion. Use the returned canonical item after approval.
+The existing memory backend retains your data.
+
 ## Provider activity and answer annotations (unreleased)
 
 Agents can opt into provider-owned capabilities through
@@ -203,7 +212,7 @@ Landed in **0.14.0**. Action required if a thread-access policy reads identity f
 
 Landed in **0.14.0**. Action required if a route's `memory.ts` declares `user` or `tenant` and `memory.resolveScope` doesn't always set it.
 
-A dimension the route declares and `resolveScope` leaves without a value now makes memory unavailable for that request: `remember` and `recall` answer that memory is unavailable, and nothing is read or written. Before, the request fell back to the shared `workspace+route` namespace. Resolve the dimension (`resolveScope` now receives `principal`), or drop it from `memory.ts`. With a `src/auth.ts`, `GET /memory/candidates` lists only the caller's namespaces; `canReviewMemory(principal)` on `defineAuth` lets a reviewer see all of them. See [Long-term memory](/docs/memory/long-term#scope-is-addressing-not-authentication).
+A dimension the route declares and `resolveScope` leaves without a value now makes memory unavailable for that request: `remember` and `recall` answer that memory is unavailable, and nothing is read or written. Before, the request fell back to the shared `workspace+route` namespace. Resolve the dimension (`resolveScope` now receives `principal`), or drop it from `memory.ts`. With a `src/auth.ts`, memory review covers the caller's own and shared namespaces. `canReviewMemory(principal)` on `defineAuth` lets a reviewer see all of them. See [Long-term memory](/docs/memory/long-term#scope-is-addressing-not-authentication).
 
 ### `POST /agui` answers protobuf to `*/*`; `encodeAgUiSse` is replaced
 

@@ -8,6 +8,7 @@ import {
   fakePermissionsStore,
   memoryThreadsStore,
 } from "./helpers/fetch-entry-fixture.js"
+import { memoryReview } from "./helpers/memory-review.ts"
 import { buildStaticModulesForFixture, cleanup } from "./helpers/static-modules-fixture.js"
 
 afterEach(async () => {
@@ -40,12 +41,8 @@ function captureConsoleError(): string[] {
 
 describe("edge runtime diagnostics", () => {
   it("fires B4_E5301 for a missing memoryStore, like the docs say", async () => {
-    // memoryStore is the one store slot with no `requireStore` call site of its
-    // own, and `/memory/candidates*` is registered UNCONDITIONALLY — so it is
-    // reachable on a deployed worker whose `stores.mjs` (correctly, for the
-    // hono target) supplies no memory store. It used to throw a plain Error
-    // with no `.code`, so the documented code could never fire and the caller
-    // got an anonymous 500.
+    // A managed-only search requires the memory backend even on an edge
+    // deployment without memory capabilities. Keep diagnostics operator-only.
     const appRoot = await chatFixtureApp()
     const modules = await buildStaticModulesForFixture(appRoot)
     const errors = captureConsoleError()
@@ -63,15 +60,13 @@ describe("edge runtime diagnostics", () => {
     })
     cleanup.push(() => handler.close())
 
-    const response = await handler.fetch(new Request("http://localhost/memory/candidates"))
-    expect(response.status).toBe(500)
-    const body = (await response.json()) as {
-      error: { message: string; code?: string; details?: { store?: string }; docsUrl?: string }
-    }
-    expect(body.error.code).toBe("B4_E5301")
-    expect(body.error.message).toContain("memoryStore")
-    expect(body.error.details?.store).toBe("memoryStore")
-    expect(body.error.docsUrl).toContain("/docs/deployment")
+    const response = await memoryReview({ send: handler.fetch }).candidates()
+    expect(response.status).toBe(503)
+    expect(await response.json()).toEqual({
+      code: "storage_unavailable",
+      message: "Storage unavailable",
+    })
+    expect(errors.join("\n")).toContain("B4_E5301")
     expect(errors.join("\n")).toContain("memoryStore")
   }, 120_000)
 

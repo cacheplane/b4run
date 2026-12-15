@@ -1,5 +1,5 @@
 import type { B4Config } from "@b4run/core"
-import { configureApprovalGrants, loadB4Config, seedB4Config } from "@b4run/core"
+import { configureApprovalGrants, seedB4Config } from "@b4run/core"
 import type { MemoryStore } from "@b4run/memory"
 import type { PermissionsStore } from "@b4run/permissions"
 import type {
@@ -56,17 +56,11 @@ import {
 } from "./client-tool-runtime.js"
 import { applyCorsHeaders, corsPreflightResponse, resolveCorsPolicy } from "./cors.js"
 import { createLiveTurnHub, type LiveTurnHub } from "./live-turn-hub.js"
-import {
-  callerOwnsNamespace,
-  handleMemoryApproveRequest,
-  handleMemoryListRequest,
-  handleMemoryRejectRequest,
-  type MemoryAccess,
-} from "./memory-handler.js"
 import { bindMiddleware } from "./middleware.js"
 import { createPendingResumeClaims, type PendingResumeClaims } from "./pending-interrupts.js"
 import { ProtocolError, protocolErrorResponse } from "./protocol/errors.js"
 import { createProtocolRoutes } from "./protocol/routes.js"
+import { bindStore } from "./protocol/store-binding.js"
 import {
   awaitReady,
   boundReadiness,
@@ -380,6 +374,10 @@ export async function createRuntimeFetchHandler(
     readonly drainDeadlineMs?: number
     /** Set by the Node adapter, never inferred from the storage provider. */
     readonly nodeLifetime?: boolean
+    readonly defaultStore?: () => import("@b4run/sdk").StoreAdapter
+    readonly loadStoreMemory?: (
+      entryFile: string,
+    ) => Promise<import("../runtime/route-memory-shape.js").LoadedRouteMemory | null>
     /** Internal Node hint for an absent default SQLite installation. */
     readonly deferEmptyProtocolStorage?: boolean
     /** Internal/test hook: override AP SSE heartbeat interval (default 15s). */
@@ -401,7 +399,7 @@ export async function createRuntimeFetchHandler(
   // below: that field means "the caller supplied a config object, so
   // `b4.config.ts` must never be read", and a disk-loaded value there would
   // erase the distinction route execution branches on.
-  const bootConfig = await readBootB4Config(options)
+  const bootConfig = options.config ?? (await fallbacks?.loadConfig(options.appRoot))
   const boot: RouteBoot = {
     ...(options.config ? { config: options.config } : {}),
     ...(fallbacks ? { bootFallbacks: fallbacks } : {}),
@@ -699,16 +697,9 @@ export async function createRuntimeFetchHandler(
     //
     // No cast needed: the config-facing store type is the full MemoryStore
     // contract (browse/stats/delete/listCandidates included), so the resolved
-    // store satisfies the memory-candidate HTTP routes directly.
+    // store satisfies the managed Store routes directly.
     let memoryStorePromise: Promise<MemoryStore> | undefined
     const getMemoryStore = (): Promise<MemoryStore> => {
-      // `requireStore`, not `requireBoot`: memoryStore is the one slot with no
-      // `requireStore` call site of its own, and it is reachable on a deployed
-      // worker — the `/memory/candidates*` routes are registered unconditionally.
-      // A plain Error here carries no `.code`, so `fetch`'s catch-all flattened
-      // the documented B4_E5301 into an anonymous 500; the edge docs and
-      // `edge-capabilities.ts` both promise the code, so raise the error that
-      // actually has it.
       memoryStorePromise ??= options.memoryStore
         ? options.memoryStore()
         : (requireStore(fallbacks, "memoryStore").resolveMemoryStore(
@@ -962,23 +953,43 @@ export async function createRuntimeFetchHandler(
       const override = perRequest.get(request)?.stores.memoryStore
       // Only the boot path memoizes: a per-request store must not outlive its
       // request, and re-memoizing it would reintroduce the dead-context hang.
-      return override ? Promise.resolve(override) : getMemoryStore()
+      return override
+        ? Promise.resolve(override)
+        : !options.memoryStore && bootConfig?.memory?.store
+          ? Promise.resolve(bootConfig.memory.store)
+          : getMemoryStore()
     }
-    // Which memory candidates this request may review. With no src/auth.ts the
-    // routes behave as they always have; with one, a caller reviews only its own
-    // namespaces unless `canReviewMemory` admits it to all of them.
-    const memoryAccessFor = async (request: Request): Promise<{ access?: MemoryAccess }> => {
-      if (!boundAuth.resolve) return {}
-      const principal = requestPrincipal(request)
-      if (await boundAuth.canReviewMemory(principal)) return {}
-      const resolveScope = bootConfig?.memory?.resolveScope
-      return {
-        access: {
-          visible: (namespace) =>
-            callerOwnsNamespace(namespace, { appRoot: options.appRoot, principal, resolveScope }),
-        },
-      }
-    }
+    const builtinMemory = (request: Request) =>
+      !!fallbacks &&
+      !perRequest.get(request)?.stores.memoryStore &&
+      !options.memoryStore &&
+      !bootConfig?.memory?.store
+    const hasMemory = (request: Request) =>
+      bootConfig?.memory?.enabled !== false &&
+      !!(
+        perRequest.get(request)?.stores.memoryStore ||
+        options.memoryStore ||
+        bootConfig?.memory?.store ||
+        fallbacks
+      )
+    const storeBinding = bindStore({
+      appRoot: options.appRoot,
+      config: bootConfig,
+      registry,
+      auth: boundAuth,
+      defaultStore: options.defaultStore,
+      loadMemory: options.loadStoreMemory,
+      modules: options.modules,
+      builtinMemory,
+      hasMemory,
+      memory: getMemoryStoreFor,
+      missingMemory: () => {
+        if (!loggedMissingStores.has("memoryStore")) {
+          loggedMissingStores.add("memoryStore")
+          console.error("B4_E5301: managed Store requires a memoryStore")
+        }
+      },
+    })
 
     const probeReadiness = async (request: Request): Promise<ReadinessReport> => {
       const lifetime = perRequest.get(request)
@@ -1011,6 +1022,7 @@ export async function createRuntimeFetchHandler(
           await store.getThread(READINESS_PROBE_THREAD_ID)
         },
       }
+      if (storeBinding.ready) probes.store = storeBinding.ready
       if (options.runtimeStorage) probes.coordinator = protocol.ready
       if (recordsServerCalls)
         probes.clientToolStore = async () => {
@@ -1024,20 +1036,19 @@ export async function createRuntimeFetchHandler(
           await awaitReady(store)
           await store.listForThread(READINESS_PROBE_THREAD_ID)
         }
-      // A memory extension is optional until an app configures it. Probe a
-      // point lookup only. Search would invoke embedding providers.
+      // Probe advertised or required memory with a point lookup only.
+      // Search would invoke embedding providers.
       if (
-        options.memoryStore ||
-        bootConfig?.memory?.store ||
-        options.modules?.routes.some((route) => route.memory)
+        hasMemory(request) ||
+        (bootConfig?.memory?.enabled !== false &&
+          options.modules?.routes.some((route) => route.memory))
       )
         probes.memoryStore = async () => {
-          const store =
-            lifetime?.stores.memoryStore ??
-            (options.memoryStore ? await getMemoryStore() : bootConfig?.memory?.store) ??
-            (await getMemoryStoreFor(request))
+          const store = await getMemoryStoreFor(request)
           await awaitReady(store)
           await store.get(READINESS_PROBE_THREAD_ID)
+          if (!("transact" in store) || typeof store.transact !== "function")
+            throw new Error("Transactional memory unavailable")
         }
       return runReadinessChecks(probes, loggedFailures)
     }
@@ -1052,6 +1063,8 @@ export async function createRuntimeFetchHandler(
       options.protocolProfile !== "host-reduced"
     const websocket = Boolean(nodeLifetime && options.websocket && options.runtimeStorage)
     const protocol = createProtocolRoutes({
+      storeService: storeBinding.service,
+      storeCapability: storeBinding.capability,
       nodeLifetime,
       websocket,
       ...(middlewareAfter ? { middlewareAfter } : {}),
@@ -1098,7 +1111,6 @@ export async function createRuntimeFetchHandler(
       getRunRegistry,
       getThreadsStore,
       liveTurnHub,
-      memoryAccessFor,
       middleware,
       ...(middlewareAfter ? { middlewareAfter } : {}),
       registry,
@@ -1185,7 +1197,7 @@ export async function createRuntimeFetchHandler(
         }
         const response = matched
           ? await dispatch(routes, request, matched)
-          : /^\/(?:agents|runs|threads)(?:\/|$)/.test(new URL(request.url).pathname)
+          : /^\/(?:agents|runs|threads|store)(?:\/|$)/.test(new URL(request.url).pathname)
             ? await protocol.fetch(request)
             : Response.json(createRequestErrorBody("Not found"), { status: 404 })
         if (!matched && !response.headers.has("cache-control"))
@@ -1366,6 +1378,7 @@ export async function createRuntimeFetchHandler(
       // Each stage is idempotent and can release resources independently.
       await runShutdownSteps(
         () => protocol.close(drainDeadlineMs),
+        storeBinding.close,
         () => sandboxManager?.releaseAll(),
         disposeMiddleware,
         disposeAuth,
@@ -1386,8 +1399,7 @@ export async function createRuntimeFetchHandler(
     // able to read ALL of them, including the failures. Stamping once here is
     // the only version of that with no path left uncovered.
     //
-    // Resolved at boot — see `readBootB4Config` for where the config comes
-    // from. Boot is also where a malformed origin list should fail, so an
+    // Validate the origin list at boot so an
     // operator sees it on startup rather than on the first cross-origin request.
 
     const fetch = async (request: Request): Promise<Response> => {
@@ -1508,7 +1520,7 @@ export function buildRouteTable(ctx: {
   readonly apSseHeartbeatIntervalMs: number
   readonly boot: RouteBoot
   /**
-   * The boot-resolved `b4.config.ts` (see `readBootB4Config`), separate from
+   * The boot-resolved `b4.config.ts`, separate from
    * `boot.config` because that one means "a caller supplied a config object".
    * Read for `server.agui`, the AG-UI run envelope's per-route opt-ins.
    */
@@ -1517,8 +1529,6 @@ export function buildRouteTable(ctx: {
   readonly getClientTools: (request: Request) => ClientToolRuntime
   readonly getCheckpointer: (request: Request) => BaseCheckpointSaver
   readonly getMemoryStoreFor: (request: Request) => Promise<MemoryStore>
-  /** Narrow `/memory/*` to the caller's namespaces; `{}` reviews every namespace. */
-  readonly memoryAccessFor: (request: Request) => Promise<{ access?: MemoryAccess }>
   readonly getPermissionsStore: (
     request: Request,
   ) => PermissionsStore | (() => Promise<PermissionsStore>)
@@ -1567,7 +1577,6 @@ export function buildRouteTable(ctx: {
     getRunRegistry,
     getThreadsStore,
     liveTurnHub,
-    memoryAccessFor,
     middleware,
     middlewareAfter,
     registry,
@@ -1640,52 +1649,6 @@ export function buildRouteTable(ctx: {
         }),
       method: "POST",
       pattern: /^\/agui\/(?<routeId>[^/?#]+)(?:\?.*)?$/,
-    },
-
-    // ------------------------------------------------------------------
-    // GET /memory/candidates — list memory candidates (all namespaces)
-    // ------------------------------------------------------------------
-    {
-      handle: async (request) =>
-        handleMemoryListRequest({
-          ...(await memoryAccessFor(request)),
-          memoryStore: await getMemoryStoreFor(request),
-        }),
-      method: "GET",
-      pattern: /^\/memory\/candidates(?:\?.*)?$/,
-    },
-
-    // ------------------------------------------------------------------
-    // POST /memory/candidates/:id/approve — approve with reconciliation
-    // ------------------------------------------------------------------
-    {
-      handle: async (request, params) =>
-        handleMemoryApproveRequest({
-          appRoot,
-          ...(staticModules ? { staticModules } : {}),
-          ...(boot.bootFallbacks
-            ? { resolveIdentityKeys: boot.bootFallbacks.resolveIdentityKeys }
-            : {}),
-          id: params.id ?? "",
-          ...(await memoryAccessFor(request)),
-          memoryStore: await getMemoryStoreFor(request),
-        }),
-      method: "POST",
-      pattern: /^\/memory\/candidates\/(?<id>[^/?#]+)\/approve(?:\?.*)?$/,
-    },
-
-    // ------------------------------------------------------------------
-    // POST /memory/candidates/:id/reject — delete the record
-    // ------------------------------------------------------------------
-    {
-      handle: async (request, params) =>
-        handleMemoryRejectRequest({
-          id: params.id ?? "",
-          ...(await memoryAccessFor(request)),
-          memoryStore: await getMemoryStoreFor(request),
-        }),
-      method: "POST",
-      pattern: /^\/memory\/candidates\/(?<id>[^/?#]+)\/reject(?:\?.*)?$/,
     },
 
     // ------------------------------------------------------------------
@@ -1886,39 +1849,6 @@ export function buildRouteTable(ctx: {
       pattern: /^\/workspace\/sources\/(?<digest>[^/?#]+)(?:\?.*)?$/,
     },
   ]
-}
-
-// ---------------------------------------------------------------------------
-// Boot config resolution
-// ---------------------------------------------------------------------------
-
-/**
- * The app's `B4Config`, or undefined when this runtime has no config to read.
- *
- * Three callers, three shapes:
- * - An edge runtime (or any caller that injects its own stores) passes
- *   `config` and has no `b4.config.ts` — read it straight off the object.
- * - `b4 dev` / `b4 start` pass none and DO have one on disk; routes read it
- *   lazily through the same memo, so loading here costs nothing extra.
- * - Neither: no config file and none supplied. That is a legal B4.run app, and
- *   `loadB4Config` signals it by throwing (`access` ENOENT). No config means
- *   defaults everywhere — no CORS, and a closed AG-UI envelope — exactly like
- *   an app that omits the blocks, and the same try/catch-to-defaults shape
- *   `resolveMemoryStore` uses for this case.
- *
- * A config that EXISTS but is malformed still throws: the catch here covers
- * only obtaining the config, and `resolveCorsPolicy` validates afterwards.
- */
-async function readBootB4Config(options: {
-  readonly appRoot: string
-  readonly config?: B4Config
-}): Promise<B4Config | undefined> {
-  if (options.config) return options.config
-  try {
-    return (await loadB4Config({ appRoot: options.appRoot })).config
-  } catch {
-    return undefined
-  }
 }
 
 // ---------------------------------------------------------------------------

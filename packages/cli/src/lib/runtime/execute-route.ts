@@ -69,7 +69,6 @@ import { loadRouteMemory } from "./load-memory.js"
 import { normalizeRouteModule } from "./load-route-kind.js"
 import { nodeMarkerFs } from "./node-marker-fs.js"
 import { pureDirname, pureJoin } from "./pure-path.js"
-import { resolveIdentityKeys } from "./resolve-identity.js"
 import { resolveMemoryStore, resolveMemoryWrites } from "./resolve-memory.js"
 import { resolveSandboxManager } from "./resolve-sandbox.js"
 import {
@@ -431,7 +430,6 @@ export const nodeBootFallbacks: RuntimeBootFallbacks = {
   loadThreadAccess,
   loadAuth,
   markerFs: nodeMarkerFs,
-  resolveIdentityKeys,
   resolveCheckpointer,
   resolveClientToolCallStore,
   resolveInterruptGrantStore,

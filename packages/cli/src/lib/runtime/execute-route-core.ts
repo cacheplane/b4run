@@ -562,14 +562,6 @@ export interface RuntimeBootFallbacks {
     appRoot: string,
     options?: { built?: boolean; artifact?: unknown },
   ) => Promise<SandboxManager | undefined>
-  /** Identity keys for a memory namespace, from the route's `memory.ts`. */
-  readonly resolveIdentityKeys: (
-    appRoot: string,
-    namespace: string,
-  ) => Promise<{
-    readonly keys: readonly string[]
-    readonly fallback: boolean
-  }>
   /** Process-shared `localFilesystem()`. */
   readonly defaultFilesystem: () => FilesystemBackend
   /** Process-shared `localExec()` — the workspace capability's `runBash`. */
@@ -641,8 +633,6 @@ export interface RuntimeBootFallbacks {
  *                               (the manifest carries the names precisely
  *                               because nothing else at request time can tell
  *                               "had skills" from "had none")
- *   - `resolveIdentityKeys`   → the default semantic identity for memory
- *                               approve (memory-handler)
  *
  * CONDITIONAL — one input, two answers, because the difference is the security
  * property rather than a preference:
@@ -723,7 +713,7 @@ export function toAgentInput(input: unknown, resume?: RouteResumePayload): unkno
  *
  * `memoryStore` is a lazy, memoized thunk (not an instance): the fetch
  * handler builds one `getMemoryStore()` at boot, shared by the
- * `/memory/candidates*` HTTP routes and, when threaded down here, by the
+ * `/store/items*` HTTP routes and, when threaded down here, by the
  * memory capability — so the store opens at most once per process, on first
  * use, instead of once at boot (unconditionally) plus once per request.
  *

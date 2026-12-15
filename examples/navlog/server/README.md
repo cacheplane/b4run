@@ -133,8 +133,8 @@ not change that service setting.
 
 `GET /healthz` is process liveness and keeps its compatible `{ status: "ready" }`
 body without checking stores. The Docker `HEALTHCHECK` stays on `/healthz`.
-`GET /readyz` checks the checkpointer, permissions and threads stores with real
-queries: it returns 200 with `status: "ready"` when all answer, or 503 with
+`GET /readyz` checks the coordinator, checkpointer, permissions, threads and memory backends.
+It returns 200 with `status: "ready"` when all answer, or 503 with
 `status: "not_ready"` and named checks when a dependency fails. Its response is
 not cached. Both GET probes are public; other routes and methods still require
 the proxy token and the runtime's existing authentication.
@@ -163,8 +163,8 @@ redeploys `main` by hand.
 `RAILWAY_ENVIRONMENT_NAME` and `RAILWAY_ENVIRONMENT_ID` is set and
 `B4_INTERNAL_TOKEN` is not, `main.mjs` refuses to boot rather than serve every
 runtime route to anyone who finds the URL. `src/auth.ts` checks the token too,
-so route runs and thread routes refuse an untokened call even without
-`main.mjs` in front; `main.mjs` is what also covers `/memory/*`. Set `B4_ALLOW_UNGUARDED=1` only if an
+so Store requests, runs and thread routes also require the token and visitor
+ID behind a plain Node entry. Set `B4_ALLOW_UNGUARDED=1` only if an
 unguarded server is really what you mean.
 
 **Visitors.** Behind the proxy each browser is its own principal: the proxy

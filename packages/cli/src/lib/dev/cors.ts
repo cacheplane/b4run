@@ -28,7 +28,7 @@ export interface CorsPolicy {
 }
 
 /** Every method the route table serves, plus the preflight method itself. */
-const DEFAULT_METHODS = ["GET", "POST", "DELETE", "OPTIONS"] as const
+const DEFAULT_METHODS = ["GET", "POST", "PUT", "DELETE", "OPTIONS"] as const
 const DEFAULT_MAX_AGE_SECONDS = 600
 
 export class CorsConfigError extends Error {
@@ -134,8 +134,10 @@ export function corsResponseHeaders(
     vary: "Origin",
   }
   if (policy.credentials) headers["access-control-allow-credentials"] = "true"
-  if (policy.exposeHeaders.length > 0) {
-    headers["access-control-expose-headers"] = policy.exposeHeaders.join(", ")
+  const exposed = new Set(policy.exposeHeaders)
+  if (new URL(request.url).pathname === "/store/items") exposed.add("ETag")
+  if (exposed.size) {
+    headers["access-control-expose-headers"] = [...exposed].join(", ")
   }
   return headers
 }

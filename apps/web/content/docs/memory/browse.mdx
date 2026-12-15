@@ -2,7 +2,7 @@
 
 `MemoryStore.browse` is for administration. It filters, sorts, counts, and paginates records across namespaces and statuses, with no semantic ranking. `MemoryStore.search` is for agent recall. It searches one namespace and can rank by keyword or vectors.
 
-B4.run has no public HTTP endpoint for browsing memory. The Inspector is a local development tool, and the candidate management endpoints only cover review. So a production admin UI is your own authenticated, authorized route. Let's build one.
+[Agent Protocol Store](/docs/dev-server/agent-protocol#store) exposes authorized memory records over HTTP with exact equality filters and live offset pagination. For custom sort orders, counts and cursors, expose `MemoryStore.browse` through your own authenticated admin route. The Inspector is a local development tool.
 
 ## Derive the tenant prefix on the server
 
@@ -156,7 +156,7 @@ Within those limits, the same query pages safely on either backend. Outside them
 
 ## Mutations and candidate review
 
-Browse only reads records. Build separate mutation handlers that check the record's tenant before calling `update`, `delete`, approval, or rejection. Candidate review already exists through `GET /memory/candidates`, `POST /memory/candidates/:id/approve`, and `POST /memory/candidates/:id/reject`. With an app [`src/auth.ts`](/docs/access-control#authentication), each caller reviews only candidates in its own namespaces (the ones `memory.resolveScope` gives its principal, plus shared ones), and approving or rejecting anyone else's answers `404` like a missing record. `canReviewMemory(principal)` on `defineAuth` admits a reviewer to every namespace. Without an auth file those routes span every namespace and need outer authentication and tenant authorization.
+Browse only reads records. Use [Store review](/docs/dev-server/agent-protocol#review-memory-candidates) to approve or conditionally delete the exact revision the reviewer inspected. Enforce tenant authorization on every mutation. With [authentication](/docs/access-control#authentication), each caller can review its own and shared namespaces unless `canReviewMemory(principal)` allows wider access.
 
 Approval can reconcile semantic identities and delete a duplicate candidate. After a mutation, refresh the record. The row you displayed may have changed.
 
@@ -180,5 +180,5 @@ When this page and the code disagree, the exported types, the browse modules, th
   { href: "/docs/memory/retrieval", title: "Recall and Retrieval", subtitle: "agent-facing ranked search" },
   { href: "/docs/memory/long-term", title: "Long-term Memory", subtitle: "candidate approval and lifecycle" },
   { href: "/docs/security-architecture", title: "Security Architecture", subtitle: "outer authentication and tenant authorization" },
-  { href: "/docs/dev-server/agent-protocol", title: "Agent Protocol", subtitle: "candidate management routes" },
+  { href: "/docs/dev-server/agent-protocol", title: "Agent Protocol", subtitle: "Store search and memory review" },
 ]} />

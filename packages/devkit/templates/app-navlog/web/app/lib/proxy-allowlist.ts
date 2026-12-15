@@ -1,69 +1,77 @@
-/**
- * Which B4.run server paths the browser may reach, and nothing else.
- *
- * A B4.run server sends no CORS headers unless its `b4.config.ts` sets
- * `server.cors`, and this app deliberately does not rely on that being set —
- * so direct reads from the page are impossible and a same-origin proxy is
- * required. That is a posture, not a limitation: the browser never learns
- * B4.run's address, and the server needs no cross-origin configuration. An OPEN proxy in a template
- * every B4.run developer copies is a liability — this app would happily forward
- * `POST /threads/:uuid/commands` or the whole agent surface — so the allowlist is
- * the point of the route, not an optimization over it.
- *
- * The decision lives here, as a pure function, rather than inside the route
- * handler: a pure module is testable the way `transcript.ts` and
- * `thread-source.ts` are, and it keeps the policy separate from the fetch
- * plumbing in `route.ts`.
- */
+import { z } from "zod"
+import {
+  addressSchema,
+  approvalSchema,
+  itemQuery,
+  revisionSchema,
+  searchSchema,
+} from "./memory-candidates"
 
-/** A single allowed route: an exact method plus a fixed-arity path shape. */
-interface AllowedRoute {
-  readonly method: "GET" | "POST"
-  /** `null` marks a single free segment (an id); strings must match exactly. */
-  readonly shape: readonly (string | null)[]
-}
+const allowed = new Set([
+  "GET agents/%2Fnavlog%23agent",
+  "GET store/items",
+  "POST store/items/search",
+  "POST store/items/approve",
+  "DELETE store/items",
+])
 
-const ALLOWED: readonly AllowedRoute[] = [
-  // The dev server's entire memory surface — these three and no more.
-  { method: "GET", shape: ["memory", "candidates"] },
-  { method: "POST", shape: ["memory", "candidates", null, "approve"] },
-  { method: "POST", shape: ["memory", "candidates", null, "reject"] },
-  // Thread history is NOT proxied: the CopilotKit route's runner
-  // (`createB4AgentRunner`) reads GET /threads/:uuid server-to-server on
-  // `connect`.
-]
-
-/**
- * A free segment must be one path segment and nothing clever. Rejecting these
- * outright is cheaper to reason about than normalizing them, and every real id
- * (a UUID, or `cand1`) passes.
- */
-function isSafeSegment(segment: string): boolean {
-  return segment.length > 0 && segment !== "." && segment !== ".." && !segment.includes("/")
-}
-
-function matches(route: AllowedRoute, method: string, path: readonly string[]): boolean {
-  if (route.method !== method) return false
-  if (route.shape.length !== path.length) return false
-  return route.shape.every((expected, index) => {
-    const actual = path[index] ?? ""
-    return expected === null ? isSafeSegment(actual) : actual === expected
-  })
-}
-
-/**
- * The absolute URL to forward to, or `null` to reject.
- *
- * Segments are re-encoded on the way out so a decoded id can never forge extra
- * path structure — Next has already `decodeURIComponent`-ed them by the time a
- * catch-all handler sees them.
- */
 export function resolveProxyTarget(
   method: string,
   path: readonly string[],
   serverUrl: string,
 ): string | null {
-  if (!ALLOWED.some((route) => matches(route, method, path))) return null
-  const base = serverUrl.replace(/\/+$/, "")
-  return `${base}/${path.map(encodeURIComponent).join("/")}`
+  const suffix = path.map(encodeURIComponent).join("/")
+  return allowed.has(`${method} ${suffix}`) ? `${serverUrl.replace(/\/+$/, "")}/${suffix}` : null
+}
+
+export async function reviewRequest(request: Request, path: string[]) {
+  const url = new URL(request.url)
+  // URLSearchParams replaces invalid UTF-8 and tolerates broken percent escapes.
+  // Validate the raw query first so neither can alias a different Store address.
+  try {
+    decodeURIComponent(url.search)
+  } catch {
+    return null
+  }
+  const query = url.searchParams
+  const init: RequestInit = {
+    method: request.method,
+    signal: request.signal,
+    redirect: "error",
+    cache: "no-store",
+  }
+  const headers: Record<string, string> = {}
+  if (request.method === "GET" && path[0] === "store") {
+    if (query.size !== 4 || query.getAll("key").length !== 1) return null
+    const address = addressSchema.safeParse({
+      namespace: query.getAll("namespace"),
+      key: query.get("key"),
+    })
+    return address.success ? { init, headers, query: itemQuery(address.data) } : null
+  }
+  if (query.size !== 0) return null
+  if (request.method === "GET") return { init, headers }
+  if (request.headers.get("content-type")?.split(";")[0]?.trim() !== "application/json") return null
+  const body = await request.json().catch(() => null)
+  headers["content-type"] = "application/json"
+  if (path[2] === "search") {
+    const parsed = searchSchema.safeParse(body)
+    if (!parsed.success) return null
+    init.body = JSON.stringify(parsed.data)
+    return { init, headers }
+  }
+  if (path[2] === "approve") {
+    const approval = approvalSchema.safeParse(body)
+    const key = z.uuidv4().safeParse(request.headers.get("idempotency-key"))
+    if (!approval.success || !key.success) return null
+    headers["idempotency-key"] = key.data
+    init.body = JSON.stringify(approval.data)
+    return { init, headers }
+  }
+  const address = addressSchema.safeParse(body)
+  const revision = revisionSchema.safeParse(request.headers.get("if-match"))
+  if (!address.success || !revision.success) return null
+  headers["if-match"] = revision.data
+  init.body = JSON.stringify(address.data)
+  return { init, headers, remove: address.data }
 }

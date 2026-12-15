@@ -145,7 +145,7 @@ npm run build --workspace web
 | Chat | `app/components/NavlogChat.tsx` | `<CopilotChat>` with B4.run's slots: turns, approvals, attachments |
 | Notices | `app/components/DropNotices.tsx`, `RunError.tsx` | parts the model never saw, and run errors |
 | CopilotKit runtime | `app/api/copilotkit/[...path]/route.ts` | registers a `B4HttpAgent` on B4.run's AG-UI endpoint with `responseSchema` set to the brief kit's JSON Schema, and a `createB4AgentRunner(InMemoryAgentRunner, ...)` runner that restores threads |
-| Server proxy | `app/api/b4/[...path]/route.ts` | forwards the three memory routes to B4.run |
+| Server proxy | `app/api/b4/[...path]/route.ts` | forwards Navlog discovery and memory review to B4.run |
 | Proxy allowlist | `app/lib/proxy-allowlist.ts` | the pure policy the proxy enforces |
 | Thread list | `app/lib/thread-source.ts` | the sidenav's ids, titles and recency (restoring a thread is the runner's replay) |
 | Thread access | `app/api/threads/[id]/route.ts`, `app/lib/thread-access.ts` | whether the server will open a remembered thread for this visitor; a refused one is forgotten |
@@ -210,15 +210,30 @@ recipe walks through building a client like this one.
 
 ## The proxy is not open
 
-B4.run's dev server sets no CORS headers, so the browser reaches it through the
-same-origin catch-all at `app/api/b4/[...path]/route.ts`. That route forwards
-three requests and nothing else:
+The browser uses the same-origin proxy at `app/api/b4/[...path]/route.ts` for
+Navlog discovery and memory review. The allowlist in `app/lib/proxy-allowlist.ts`
+permits only these requests.
 
 | Method | Path |
 | --- | --- |
-| GET | `/memory/candidates` |
-| POST | `/memory/candidates/:id/approve` |
-| POST | `/memory/candidates/:id/reject` |
+| GET | `/agents/%2Fnavlog%23agent` |
+| POST | `/store/items/search` |
+| GET | `/store/items` |
+| POST | `/store/items/approve` |
+| DELETE | `/store/items` |
+
+The proxy checks the request body, address and headers. Search is limited to
+candidates under `["b4", "memory"]`. With `B4_INTERNAL_TOKEN` configured,
+individual reads and decisions require the demo owner cookie. Delete also requires
+the current candidate's `ETag` as `If-Match`. A changed candidate needs a fresh
+decision.
+
+Before approval the page saves the address, inspected revision, one UUID
+`Idempotency-Key` and the advertised receipt window in `sessionStorage` for
+this browser tab and reviewer session. Reloading within the window recovers a
+lost acknowledgement using that same request and checks the current canonical
+memory. After expiry, the page checks the original address again and leaves
+any remaining proposal for a fresh decision.
 
 Anything else — an unlisted path, or a listed path with the wrong method — is
 rejected with **403** and never forwarded. Running, resuming, and cancelling a
@@ -227,21 +242,14 @@ Thread history is absent too: the runtime route's runner (`createB4AgentRunner`)
 the `values.agui` snapshot from `GET /threads/:uuid` from B4.run's storage server to server when the chat
 connects.
 
-The allowlist bounds **which** routes are reachable, not **who** may reach them.
-That is the job of the server's
-[`threadAccess` policy](https://b4.run/docs/thread-access), which this scaffold
-ships active in `server/src/thread-access.ts`, with the caller resolved in
-`server/src/auth.ts`. Locally it is inert: with no `B4_INTERNAL_TOKEN` one local
-principal owns every thread. Set `B4_INTERNAL_TOKEN` on both packages and the
-proxy guards in `app/lib/proxy-guard.ts` turn on: the proxy forwards the token
-and a per-browser visitor id, route runs and thread routes are refused without
-the token, and each thread is owned by the visitor that created it. The policy
-gates only those: `/healthz` and the `/memory/*` review routes still answer
-without the token. The B4.run repository's `examples/navlog` adds a production
-entry (`main.mjs`) that requires the token on the whole process. Before you
-expose this beyond your own machine, guard the whole server the same way, and
-replace the visitor id in `server/src/auth.ts` with however you authenticate a
-caller.
+The server resolves each caller in `server/src/auth.ts` and enforces
+thread ownership in `server/src/thread-access.ts`. Locally, one principal
+owns every thread. Set `B4_INTERNAL_TOKEN` on both packages to require
+the token and a proxy-issued visitor ID for authenticated routes. The proxy
+forwards both on server requests. Only the health and readiness probes stay
+public. Set `B4_DEMO_ADMIN_TOKEN` to a long random value and visit
+`/api/admin?token=<value>` to set the owner cookie. Keep the upstream
+server private.
 
 ## Known limits
 

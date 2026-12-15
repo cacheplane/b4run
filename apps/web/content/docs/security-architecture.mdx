@@ -39,7 +39,8 @@ and actions. Requests without an Agent can bypass this gate.
 | Cancellation | `POST /runs/:run_id/cancel` | Checks the exact Run and its contributors | Yes, with authorization for the requested action |
 | Agent Protocol execution | `POST /runs/wait`, `POST /runs/stream`, `POST /threads/:thread_id/commands` | Checks the selected Agents | Yes |
 | AG-UI execution | `POST /agui/:routeId` | Yes | Yes |
-| Memory candidate management | `GET /memory/candidates` and approve/reject routes under `/memory/candidates/:id` | No | Yes. With `src/auth.ts`, a caller reviews only its own namespaces unless `canReviewMemory` admits it. |
+| Generic documents | `/store/items`, `/store/items/search`, `/store/namespaces` | No | Yes. Set `server.agentProtocol.store.access` to control access. |
+| Managed memory | Store operations under `["b4","memory"]` and `POST /store/items/approve` | No | Yes. Use server-resolved scope and review authority. |
 
 Authenticate before dispatch. A [thread-access policy](/docs/thread-access)
 separately checks ownership of each Thread, including requests that identify
@@ -60,7 +61,47 @@ A sound request path looks like this:
 
 A thread identifier proves nothing about ownership, even when it's hard to guess. Use the same rule for state, cancellation, deletion, resume and any custom list endpoint.
 
-Memory needs the same care. `memory.resolveScope` receives the request principal, so derive user and tenant dimensions from it, and never let model-selected or caller-selected scope strings establish ownership. With an app [`src/auth.ts`](/docs/access-control#authentication), each caller reviews only candidates in its own namespaces (the ones `memory.resolveScope` gives its principal, plus shared ones), and approving or rejecting anyone else's answers `404` like a missing record. `canReviewMemory(principal)` on `defineAuth` admits a reviewer to every namespace. Without an auth file, candidate management spans every namespace, so keep those routes behind outer authentication.
+For generic documents, a configured [Store policy](/docs/configuration#serveragentprotocolstore)
+always applies. With [authentication](/docs/access-control#authentication) and
+no policy, the runtime denies generic access. Without either, generic access
+is open. Limit both direct addresses and the items visible to searches and
+namespace listings.
+
+For example, this policy restricts generic documents to each authenticated
+user's own profile. It checks addresses on reads, writes and deletes and
+returns a predicate for both collection operations.
+
+```ts title="b4.config.ts"
+import { config } from "@b4run/cli"
+import type { StoreAccessPolicy } from "@b4run/sdk"
+
+const access: StoreAccessPolicy = (request) => {
+  const id = request.principal?.id
+  if (!id) return false
+  const owns = (namespace: readonly string[]) =>
+    namespace.length === 2 && namespace[0] === "profiles" && namespace[1] === id
+
+  switch (request.operation) {
+    case "search":
+    case "namespaces":
+      return (item) => owns(item.namespace)
+    case "write":
+      return owns(request.request.namespace)
+    case "read":
+    case "delete":
+      return owns(request.address.namespace)
+  }
+}
+
+export default config({ server: { agentProtocol: { store: { access } } } })
+```
+
+For managed memory, derive user and tenant dimensions in `memory.resolveScope`
+from the verified principal. With `src/auth.ts`, callers can access their own
+and shared scopes. `canReviewMemory(principal)` extends review to all memory
+scopes without granting generic document access. Without an auth file, review
+spans all scopes. Protect the whole service, including reads of active records
+and destructive deletes.
 
 ## Pass verified identity to tools
 
@@ -114,7 +155,7 @@ Check the capabilities of your chosen [Deployment Option](/docs/deployment) befo
 - Restrict network access and require authentication on every endpoint group in the table.
 - Map verified principals to application-owned tenant and thread records.
 - Reject cross-tenant reads, state access, runs, resume, cancellation and deletion.
-- Treat memory-candidate routes as privileged administrative operations.
+- Treat managed memory writes and deletes as privileged administrative operations.
 - Pass canonical identity to tools through trusted middleware context, never model input.
 - Run with least-privilege database roles, provider keys, authored tools and sandbox credentials.
 - Keep secrets out of generated artifacts and redact them from logs and traces.
