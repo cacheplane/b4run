@@ -318,6 +318,8 @@ export function createExecutionHost(options: ExecutionHostOptions): ExecutionHos
     if (!staleOwnership(error)) failures.push(error)
   }
   const registration = runtimeStorageRegistration(options.storage)
+  let nextRetention = 0,
+    afterThreadId = ""
   const stopped = new Map<string, StopReason>()
   const finalizing = new Map<string, Promise<void>>()
   const finalizationFailures = new Map<string, unknown>()
@@ -809,6 +811,28 @@ export function createExecutionHost(options: ExecutionHostOptions): ExecutionHos
       await finishRollback(registration, job).catch(report)
     for (const plan of (await registration.temporary?.candidates()) ?? [])
       await finalize(plan.threadId, plan.runId, plan.generation)
+    const now = clock.now()
+    if (Date.parse(now) >= nextRetention) {
+      nextRetention = Date.parse(now) + 60_000
+      const backlog = await registration.temporary?.expire?.(now)
+      const due = await registration.retentionCandidates?.(now, afterThreadId)
+      for (const candidate of due ?? []) {
+        if (closed) return
+        try {
+          const store = await registration.openThread(
+            candidate.threadId,
+            false,
+            candidate.generation,
+          )
+          // Opening the writer transaction rechecks age and outstanding obligations.
+          await store?.transaction(async () => {})
+        } catch (error) {
+          report(error)
+        }
+      }
+      if (backlog || due?.length === 16) nextRetention = Date.parse(now) + 1000
+      afterThreadId = due?.length === 16 ? due.at(-1)!.threadId : ""
+    }
   }
   const host: ExecutionHost = {
     ownerId,

@@ -114,6 +114,20 @@ A replica sharing the same installation can restore the filters for up to
 `restored: false` reload the Thread and subscribe again. Closing the socket
 detaches the observer. A slow consumer can be disconnected with code `1013`.
 
+## Recover after replay expires
+
+SQLite and Postgres keep up to 24 hours or 64 MiB of raw events per Thread
+generation, whichever limit comes first. When a cursor expires, reload the
+Thread on `resync_required` and subscribe from its current watermark. Compaction
+preserves conversation history, checkpoints and pending decisions.
+
+Full operation receipts expire seven days after settlement once outstanding
+obligations clear. A spent submission ID cannot start new work. On
+`receipt_expired`, check the authorized Run and its outcome before deciding
+whether to submit another operation. Temporary Runs and their results have a
+separate seven-day window starting at Thread cleanup. An authorized request
+for an expired result returns HTTP 410.
+
 ## Approve a tool
 
 Read the current prompt set, display each proposed action, and collect an

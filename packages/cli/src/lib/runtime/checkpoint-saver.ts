@@ -1507,7 +1507,9 @@ class RuntimeCheckpointSaver extends BaseCheckpointSaver {
         const receipt = creators[0]!,
           operation = receipt.operation!
         if (
-          receipt.state !== "accepted" ||
+          // Receipt replay may expire while the immutable administrative
+          // source proof is still needed for a stopped checkpoint.
+          (receipt.state !== "accepted" && !(administrative && receipt.state === "spent")) ||
           operation.operationThreadId !== tx.scope.threadId ||
           receipt.receipt.turnId !== run.metadata.turnId
         )
@@ -1749,7 +1751,8 @@ class RuntimeCheckpointSaver extends BaseCheckpointSaver {
             if (
               payload.generation !== current.scope.generation ||
               payload.namespaceGeneration !== epoch ||
-              receipt?.state !== "accepted" ||
+              !receipt ||
+              (receipt.state !== "accepted" && !(administrative && receipt.state === "spent")) ||
               receipt.receipt.disposition !== "applied" ||
               receipt.receipt.runId !== input.runId ||
               receipt.receipt.inputId !== id ||

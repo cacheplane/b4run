@@ -264,6 +264,10 @@ export interface RuntimeRetainedRun {
   readonly retainedUntil: string
 }
 export interface RuntimeRetainedOperation {
+  /** Private UTC millisecond deadlines, rechecked after asynchronous authorization.
+   * Null indicates no retained result or no actionable receipt deadline. */
+  readonly resultExpiresAt: number | null
+  readonly receiptExpiresAt: number | null
   readonly scope: Pick<RuntimeStorageScope, "threadId" | "generation">
   readonly subject: RuntimeRetainedSubject
   readonly receipt: RuntimeReceiptRecord
@@ -296,17 +300,18 @@ export interface RuntimeTemporaryCleanupPlan {
   readonly provider: RuntimeProviderTeardownPlan
 }
 export interface RuntimeTemporaryStorage {
+  expire?(now: string): Promise<boolean | void>
   candidates(): Promise<readonly Omit<RuntimeTemporaryCleanupPlan, "provider">[]>
   finalize(plan: RuntimeTemporaryCleanupPlan): Promise<boolean>
   /** Bounded replay of an independent Run after temporary Thread cleanup.
-   * Returns undefined if the exact Run no longer exists. */
+   * Returns null for expired replay and undefined if the exact Run no longer exists. */
   readJournal?(target: {
     readonly threadId: string
     readonly generation: string
     readonly runId: string
     readonly afterSeq: number
     readonly limit: number
-  }): Promise<readonly RuntimeJournalRecord[] | undefined>
+  }): Promise<readonly RuntimeJournalRecord[] | null | undefined>
   readRun(runId: string): Promise<RuntimeRetainedRun | undefined>
   /** Atomically remove one immutable retained Run/result without retiring
    * its original subject, contributor authority or spent submission token. */
@@ -465,6 +470,7 @@ export interface RuntimeStorageRegistrationOptions {
         readonly subject: RuntimeRetainedSubject
         readonly agentId: string
         readonly location: "live" | "retained"
+        readonly expired?: boolean
         readonly authority: RuntimeRunAuthorityFacts
         readonly namespaceBindings: readonly RuntimeNamespaceBinding[]
       }
@@ -472,6 +478,11 @@ export interface RuntimeStorageRegistrationOptions {
   >
   searchOperations(query: RuntimeOperationSearch): Promise<readonly RuntimeOperationCandidate[]>
   listThreads(): Promise<readonly RuntimeThreadRecord[]>
+  /** Bounded discovery only. Bind each exact generation again before cleanup. */
+  retentionCandidates?(
+    now: string,
+    afterThreadId: string,
+  ): Promise<readonly Pick<RuntimeStorageScope, "threadId" | "generation">[]>
   /** Called by the trusted host only AFTER its common authorization gate.
    * Resolve/create the canonical generation under the backend's Thread lock.
    * An expected generation restricts binding to that existing generation before
@@ -534,6 +545,8 @@ export interface RuntimeJournalAppendInput {
 }
 
 export interface RuntimeJournalRecord {
+  /** Storage clock in milliseconds, independent of event timestamps. */
+  readonly recordedAt?: number
   readonly eventId: string
   readonly seq: number
   readonly namespace: Namespace
@@ -563,6 +576,9 @@ export interface RuntimeMaintenanceRecord {
  * journal H. Pending/open sets are complete; capacity errors must not truncate.
  * Retention must preserve a leased cut and the durable tail after H. */
 export interface RuntimeSnapshot {
+  /** Legacy gap that cannot be hydrated from materialized history. */
+  readonly missingThroughSeq?: number
+  readonly compactedThroughSeq?: number
   readonly scope: RuntimeStorageScope
   readonly revision: number
   readonly throughSeq: number
@@ -609,6 +625,8 @@ export interface RuntimeRollbackPlan {
  * Service policy/preflight precedes these persistence hooks; no provider I/O or
  * human input is allowed inside the callback. */
 export interface RuntimeTransaction {
+  /** Apply retention atomically under this generation’s writer fence. */
+  retain?(now: string): Promise<void>
   readonly scope: RuntimeStorageScope
   /** Existing authoritative native column, read under the same Thread lock. */
   executionOwner(): Promise<string | null>
@@ -650,6 +668,8 @@ export interface RuntimeTransaction {
     append(input: RuntimeJournalAppendInput): Promise<RuntimeJournalRecord>
     /** Ascending sequence strictly after the supplied cursor, bounded before decoding. */
     read(afterSeq: number, limit?: number): Promise<readonly RuntimeJournalRecord[]>
+    /** Sparse recovery facts followed by the live tail. Never serve as raw replay. */
+    readHistory?(afterSeq: number, limit?: number): Promise<readonly RuntimeJournalRecord[]>
   }
   readonly inbox: RuntimeRecords<RuntimeInboxRecord>
   readonly maintenance: RuntimeRecords<RuntimeMaintenanceRecord>

@@ -58,10 +58,21 @@ export async function withRun<T>(
   const gate = makeProtocolThreadGate(service.policy, request, service)
   const destructive = operation === "run.delete" || operation === "run.rollback"
   if (!backend.findRun) throw new ProtocolError("not_supported")
-  for (let attempt = 0; attempt < 3; attempt++) {
+  // A waiting observer can lose three successive live bindings to execution
+  // claim, release, then temporary cleanup. Allow a final discovery of the
+  // independent Run. Never replay a destructive callback on a new fence.
+  const attempts = destructive ? 3 : 4
+  let originalScope: { threadId: string; generation: string } | undefined
+  for (let attempt = 0; attempt < attempts; attempt++) {
     request.signal.throwIfAborted()
     const candidate = await backend.findRun(runId)
     if (!candidate) throw new ProtocolError("not_found")
+    originalScope ??= candidate.scope
+    if (
+      candidate.scope.threadId !== originalScope.threadId ||
+      candidate.scope.generation !== originalScope.generation
+    )
+      throw new ProtocolError("not_found")
     assertRequestGeneration(request, candidate.scope)
     const { threadId, generation } = candidate.scope
     const authorize = async (
@@ -93,7 +104,11 @@ export async function withRun<T>(
     }
     await authorize(candidate.subject, candidate.authority, candidate.agentId)
     if (candidate.location === "retained") {
+      // Only a fully authorized discovery cut can disclose a pruned result.
+      if (candidate.expired) throw new ProtocolError("result_expired")
       const retained = await backend.temporary?.readRun(runId)
+      // Cleanup or the deadline may have won while policy was running.
+      if (!retained && attempt + 1 < attempts) continue
       if (
         !retained ||
         retained.record.deleted ||
@@ -115,6 +130,8 @@ export async function withRun<T>(
         },
         retained.record.run.agent_id,
       )
+      if (Date.parse(retained.retainedUntil) <= Date.now())
+        throw new ProtocolError("result_expired")
       return read({ row })
     }
     try {

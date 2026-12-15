@@ -7,12 +7,19 @@ import type {
   RuntimeStorageFactory,
   RuntimeThreadRecord,
 } from "@b4run/sdk/agent-protocol"
+import {
+  expiredRunMarker,
+  RECEIPT_WINDOW_MS,
+  REPLAY_WINDOW_MS,
+  retainedOperationPayload,
+} from "@b4run/sdk/internal/runtime-identity"
 import { deriveHistorySigningKey } from "@b4run/sdk/internal/runtime-schema"
 import { withTransaction } from "../internal/tx.js"
 import type { PostgresRuntimeOptions } from "../options.js"
 import { installationContext } from "./index.js"
 import { openPostgresRuntimeInstallation } from "./node.js"
 import { table } from "./schema.js"
+import { expireTemporary, unresolvedTemporary } from "./temporary-retention.js"
 import {
   assertRuntimeHostEntry,
   assertRuntimeWriteEntry,
@@ -92,6 +99,28 @@ export function postgresRuntimeStorage(options: PostgresRuntimeOptions): Runtime
     try {
       return register({
         supportsCopy: true,
+        retentionCandidates: (now, after) =>
+          active(async () => {
+            const time = Date.parse(now)
+            const rows = await context.pool.query<{ thread_id: string; generation: string }>(
+              `SELECT s.thread_id,s.generation FROM ${name("scopes")} s LEFT JOIN ${name("projections")} p USING(thread_id,generation)
+ WHERE s.deleted=0 AND s.execution_owner IS NULL AND s.thread_id>$1
+ AND (NOT EXISTS(SELECT 1 FROM ${name("leases")} l WHERE l.thread_id=s.thread_id AND l.generation=s.generation)
+ OR pg_try_advisory_xact_lock(hashtextextended('['||to_json($4::text)::text||','||to_json(s.thread_id)::text||','||to_json(s.generation)::text||']',1)))
+ AND ((s.through_seq>0 AND (p.payload::json->>'rawBytes' IS NULL OR (p.payload::json->>'oldestAt')::bigint<=$2))
+ OR EXISTS(SELECT 1 FROM ${name("receipts")} r JOIN ${name("runs")} u ON u.thread_id=r.thread_id AND u.generation=r.generation AND u.id=r.owner_run_id
+ WHERE r.thread_id=s.thread_id AND r.generation=s.generation AND r.status='accepted'
+ AND (u.payload::json#>>'{metadata,settledAt}')::timestamptz<=$3))
+ ORDER BY s.thread_id LIMIT 16`,
+              [
+                after,
+                time - REPLAY_WINDOW_MS,
+                new Date(time - RECEIPT_WINDOW_MS).toISOString(),
+                installation.installationId,
+              ],
+            )
+            return rows.rows.map((row) => ({ threadId: row.thread_id, generation: row.generation }))
+          }),
         teardown: {
           due: (now) =>
             active(async () => {
@@ -160,6 +189,7 @@ export function postgresRuntimeStorage(options: PostgresRuntimeOptions): Runtime
               generation: string
               subject: string
               payload: string
+              retained_until: string | null
               location: "live" | "retained"
               permission_responses: RuntimeRunAuthorityFacts["permissionResponses"]
               input_injections: RuntimeRunAuthorityFacts["inputInjections"]
@@ -167,13 +197,14 @@ export function postgresRuntimeStorage(options: PostgresRuntimeOptions): Runtime
               protected_source: RuntimeRunAuthorityFacts["protectedSource"]
               namespace_bindings: import("@b4run/sdk/agent-protocol").RuntimeNamespaceBinding[]
             }>(
-              `SELECT r.thread_id,r.generation,t.payload AS subject,r.payload,'live' AS location,${permissionResponseFacts},${namespaceBindings},${nativeNamespaceProofs} AS native_namespaces,${protectedSourceFacts} AS protected_source FROM ${name("runs")} r JOIN ${name("scopes")} s USING(thread_id,generation) JOIN ${name("threads")} t USING(thread_id,generation) WHERE r.id=$1 AND s.deleted=0 UNION ALL SELECT r.thread_id,r.generation,s.payload AS subject,r.payload,'retained' AS location,${permissionResponseFacts},${namespaceBindings},${nativeNamespaceProofs} AS native_namespaces,${protectedSourceFacts} AS protected_source FROM ${name("retained_runs")} r JOIN ${name("retained_subjects")} s USING(thread_id,generation) WHERE r.id=$1`,
+              `SELECT r.thread_id,r.generation,t.payload AS subject,r.payload,'live' AS location,NULL AS retained_until,${permissionResponseFacts},${namespaceBindings},${nativeNamespaceProofs} AS native_namespaces,${protectedSourceFacts} AS protected_source FROM ${name("runs")} r JOIN ${name("scopes")} s USING(thread_id,generation) JOIN ${name("threads")} t USING(thread_id,generation) WHERE r.id=$1 AND s.deleted=0 UNION ALL SELECT r.thread_id,r.generation,s.payload AS subject,r.payload,'retained' AS location,r.retained_until,${permissionResponseFacts},${namespaceBindings},${nativeNamespaceProofs} AS native_namespaces,${protectedSourceFacts} AS protected_source FROM ${name("retained_runs")} r JOIN ${name("retained_subjects")} s USING(thread_id,generation) WHERE r.id=$1`,
               [id],
             )
             const row = rows.rows[0]
             if (!row) return undefined
             const record = JSON.parse(row.payload),
               agentId = record.run.agent_id
+            if (row.location === "retained" && record.deleted) return undefined
             return typeof agentId === "string"
               ? {
                   scope: { threadId: row.thread_id, generation: row.generation },
@@ -183,6 +214,10 @@ export function postgresRuntimeStorage(options: PostgresRuntimeOptions): Runtime
                       : JSON.parse(row.subject),
                   agentId,
                   location: row.location,
+                  ...(row.location === "retained" &&
+                  (record.expired || Date.parse(String(row.retained_until)) <= Date.now())
+                    ? { expired: true }
+                    : {}),
                   namespaceBindings: row.namespace_bindings,
                   authority: {
                     turnId: record.metadata.turnId,
@@ -196,6 +231,10 @@ export function postgresRuntimeStorage(options: PostgresRuntimeOptions): Runtime
               : undefined
           }),
         temporary: {
+          expire: (now) =>
+            active(() =>
+              withTransaction(context.pool, (client) => expireTemporary(client, name, now)),
+            ),
           candidates: () =>
             active(async () => {
               const rows = await context.pool.query<{ thread: string; run: string }>(
@@ -254,40 +293,70 @@ export function postgresRuntimeStorage(options: PostgresRuntimeOptions): Runtime
                 limit < 1
               )
                 throw new RangeError("Invalid journal range")
-              const { rows } = await context.pool.query<{ payload: string | null }>(
-                `SELECT j.payload FROM ${name("retained_runs")} r LEFT JOIN ${name("journal")} j
+              const { rows } = await context.pool.query<{
+                payload: string | null
+                cursor: string | null
+              }>(
+                `SELECT j.payload,s.payload::jsonb#>>'{protectedMetadata,compactedThroughSeq}' AS cursor
+                   FROM ${name("retained_runs")} r JOIN ${name("retained_subjects")} s USING(thread_id,generation)
+                   LEFT JOIN ${name("journal")} j
                    ON j.thread_id=r.thread_id AND j.generation=r.generation AND j.owner_run_id=r.id AND j.seq>$4
-                   WHERE r.id=$1 AND r.thread_id=$2 AND r.generation=$3 ORDER BY j.seq LIMIT $5`,
-                [runId, threadId, generation, afterSeq, limit],
+                   WHERE r.id=$1 AND r.thread_id=$2 AND r.generation=$3
+                     AND r.retained_until>$6 AND r.payload::json->>'expired' IS NULL ORDER BY j.seq LIMIT $5`,
+                [runId, threadId, generation, afterSeq, limit, new Date().toISOString()],
               )
-              return rows.length
-                ? rows.flatMap((row) => (row.payload === null ? [] : [JSON.parse(row.payload)]))
-                : undefined
+              if (!rows.length) return undefined
+              if (Number(rows[0]?.cursor ?? 0) > afterSeq) return null
+              const events = rows.flatMap((row) =>
+                row.payload === null ? [] : [JSON.parse(row.payload)],
+              )
+              const cutoff = Date.now() - REPLAY_WINDOW_MS
+              return events.some(
+                (event) => (event.recordedAt ?? event.event.params.timestamp) <= cutoff,
+              )
+                ? null
+                : events
             }),
           readRun: (id) =>
             active(async () => {
               const rows = await context.pool.query<Parameters<typeof retainedRun>[0]>(
-                `SELECT r.*,s.payload AS subject FROM ${name("retained_runs")} r JOIN ${name("retained_subjects")} s USING(thread_id,generation) WHERE r.id=$1`,
-                [id],
+                `SELECT r.*,s.payload AS subject FROM ${name("retained_runs")} r JOIN ${name("retained_subjects")} s USING(thread_id,generation) WHERE r.id=$1 AND r.retained_until>$2 AND r.payload::json->>'expired' IS NULL`,
+                [id, new Date().toISOString()],
               )
               return rows.rows[0] ? retainedRun(rows.rows[0]) : undefined
             }),
           deleteRun: ({ threadId, generation, runId }) =>
-            active(async () => {
-              const result = await context.pool.query(
-                `WITH removed AS (
-                  DELETE FROM ${name("retained_runs")} WHERE id=$1 AND thread_id=$2 AND generation=$3 RETURNING id
-                ), cleaned AS (
-                  DELETE FROM ${name("journal")} WHERE owner_run_id IN (SELECT id FROM removed) AND thread_id=$2 AND generation=$3
-                ) SELECT id FROM removed`,
-                [runId, threadId, generation],
-              )
-              return result.rows.length === 1
-            }, threadId),
+            active(
+              () =>
+                withTransaction(context.pool, async (client) => {
+                  const target = [runId, threadId, generation]
+                  const result = await client.query<{ payload: string }>(
+                    `SELECT payload FROM ${name("retained_runs")} WHERE id=$1 AND thread_id=$2 AND generation=$3
+                     AND retained_until>$4 AND payload::json->>'expired' IS NULL FOR UPDATE`,
+                    [...target, new Date().toISOString()],
+                  )
+                  const row = result.rows[0]
+                  if (!row) return false
+                  // Explicit deletion hides discovery. Keep the settlement
+                  // clock so delayed cleanup cannot extend receipt retention.
+                  const marker = { ...expiredRunMarker(JSON.parse(row.payload)), deleted: true }
+                  await client.query(
+                    `UPDATE ${name("retained_runs")} SET payload=$4 WHERE id=$1 AND thread_id=$2 AND generation=$3`,
+                    [...target, JSON.stringify(marker)],
+                  )
+                  await client.query(
+                    `DELETE FROM ${name("journal")} WHERE owner_run_id=$1 AND thread_id=$2 AND generation=$3`,
+                    target,
+                  )
+                  return true
+                }),
+              threadId,
+            ),
           listRuns: () =>
             active(async () => {
               const rows = await context.pool.query<Parameters<typeof retainedRun>[0]>(
-                `SELECT r.*,s.payload AS subject FROM ${name("retained_runs")} r JOIN ${name("retained_subjects")} s USING(thread_id,generation) ORDER BY r.id`,
+                `SELECT r.*,s.payload AS subject FROM ${name("retained_runs")} r JOIN ${name("retained_subjects")} s USING(thread_id,generation) WHERE r.retained_until>$1 AND r.payload::json->>'expired' IS NULL ORDER BY r.id`,
+                [new Date().toISOString()],
               )
               return rows.rows.map(retainedRun)
             }),
@@ -297,9 +366,12 @@ export function postgresRuntimeStorage(options: PostgresRuntimeOptions): Runtime
                 receipt: string
                 subject: string
                 run: string | null
+                retained_until: string | null
+                retained_at: string
+                unresolved: boolean
                 run_authority: RuntimeRunAuthorityFacts | null
               }>(
-                `SELECT r.payload AS receipt,s.payload AS subject,u.payload AS run,${canonicalRunAuthority} AS run_authority FROM ${name("receipts")} r JOIN ${name("retained_subjects")} s USING(thread_id,generation) LEFT JOIN ${name("retained_runs")} u ON u.id=(r.payload::jsonb)->'receipt'->>'runId' AND u.thread_id=r.thread_id AND u.generation=r.generation WHERE r.id=$1 AND r.thread_id=$2 AND r.generation=$3`,
+                `SELECT r.payload AS receipt,s.payload AS subject,u.payload AS run,u.retained_until,s.retained_at,${unresolvedTemporary(name)} AS unresolved,${canonicalRunAuthority} AS run_authority FROM ${name("receipts")} r JOIN ${name("retained_subjects")} s USING(thread_id,generation) LEFT JOIN ${name("retained_runs")} u ON u.id=(r.payload::jsonb)->'receipt'->>'runId' AND u.thread_id=r.thread_id AND u.generation=r.generation WHERE r.id=$1 AND r.thread_id=$2 AND r.generation=$3`,
                 [query.receiptId, query.threadId, query.generation],
               )
               const row = rows.rows[0]
@@ -307,8 +379,14 @@ export function postgresRuntimeStorage(options: PostgresRuntimeOptions): Runtime
                 ? {
                     scope: { threadId: query.threadId, generation: query.generation },
                     subject: JSON.parse(row.subject),
-                    receipt: JSON.parse(row.receipt),
-                    run: row.run ? JSON.parse(row.run) : undefined,
+                    ...retainedOperationPayload(
+                      JSON.parse(row.receipt),
+                      row.run ? JSON.parse(row.run) : undefined,
+                      row.retained_at,
+                      row.retained_until,
+                      row.unresolved,
+                      new Date().toISOString(),
+                    ),
                     runAuthority: row.run_authority,
                   }
                 : undefined

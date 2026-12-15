@@ -21,11 +21,18 @@ import {
   type PostgresRuntimeInstallation,
   scopeKey,
 } from "./index.js"
-import { makeJournal } from "./journal.js"
+import { makeJournal, retainJournal } from "./journal.js"
 import { maintenanceSpec } from "./maintenance.js"
 import { makeNamespaces } from "./namespaces.js"
 import { makeProtectedSources } from "./protected-sources.js"
-import { grantSpec, pendingKey, pendingSpec, receiptSpec } from "./receipts.js"
+import {
+  grantSpec,
+  pendingKey,
+  pendingSpec,
+  receiptSpec,
+  retainReceipts,
+  retireRunReceipts,
+} from "./receipts.js"
 import { rollbackRun } from "./rollback.js"
 import { runSpec } from "./runs.js"
 import { table } from "./schema.js"
@@ -215,7 +222,11 @@ function makeAccess(
   }
   return access
 }
-function makeTransaction(access: Access, revoke?: (jobId: string) => void): RuntimeTransaction {
+function makeTransaction(
+  access: Access,
+  revoke?: (jobId: string) => void,
+  dirty?: Set<Access>,
+): RuntimeTransaction {
   const { scope } = access
   const runs = makeRecords(access, runSpec),
     grants = makeRecords(access, grantSpec),
@@ -234,6 +245,7 @@ function makeTransaction(access: Access, revoke?: (jobId: string) => void): Runt
       ...runs,
       async delete(id) {
         await access.reference("runs", id)
+        await retireRunReceipts(access, id)
         await access.query("DELETE FROM runs WHERE id=? AND thread_id=? AND generation=?", [
           id,
           scope.threadId,
@@ -312,13 +324,32 @@ function makeTransaction(access: Access, revoke?: (jobId: string) => void): Runt
       },
     },
     receipts: makeRecords(access, receiptSpec),
-    journal: makeJournal(access),
+    journal: makeJournal(access, () => dirty?.add(access)),
+    async retain(now) {
+      access.check()
+      try {
+        await retainJournal(access, now)
+        await retainReceipts(access, tx, now)
+      } catch (error) {
+        access.failJournal(error)
+        throw error
+      }
+    },
     inbox: makeRecords(access, inboxSpec),
     maintenance: makeRecords(access, maintenanceSpec),
     async snapshot() {
+      if (dirty?.has(access)) {
+        try {
+          await retainJournal(access, access.now())
+          dirty.delete(access)
+        } catch (error) {
+          access.failJournal(error)
+          throw error
+        }
+      }
       const row = (
-        await access.query<{ through_seq: string }>(
-          "SELECT through_seq FROM scopes WHERE thread_id=? AND generation=?",
+        await access.query<{ through_seq: string; cursor: string | null; missing: string | null }>(
+          "SELECT s.through_seq,p.payload::json->>'compactedThroughSeq' AS cursor,p.payload::json->>'missingThroughSeq' AS missing FROM scopes s LEFT JOIN projections p ON p.thread_id=s.thread_id AND p.generation=s.generation WHERE s.thread_id=? AND s.generation=?",
           [scope.threadId, scope.generation],
         )
       ).rows[0]
@@ -327,6 +358,8 @@ function makeTransaction(access: Access, revoke?: (jobId: string) => void): Runt
         scope,
         revision: record?.revision ?? 0,
         throughSeq: Number(row?.through_seq ?? 0),
+        ...(Number(row?.missing) > 0 ? { missingThroughSeq: Number(row?.missing) } : {}),
+        ...(Number(row?.cursor) > 0 ? { compactedThroughSeq: Number(row?.cursor) } : {}),
         thread: record,
         recovery: undefined,
         runs: await tx.runs.list(),
@@ -614,26 +647,34 @@ export function makeRuntimeStore(
         Object.assign(activity, { client })
         try {
           const source = makeAccess(owner, client, effectiveScope, now, () => active)
+          const dirty = new Set<Access>()
           const destination = destinationScope
-            ? makeTransaction({
-                ...makeAccess(owner, client, destinationScope, now, () => active),
-                failJournal: source.failJournal,
-              })
+            ? makeTransaction(
+                {
+                  ...makeAccess(owner, client, destinationScope, now, () => active),
+                  failJournal: source.failJournal,
+                },
+                undefined,
+                dirty,
+              )
             : undefined
           let deleted = false
-          const result = await context.host.activity.run(activity, () =>
-            callback(
-              makeTransaction(
-                source,
-                transition || destination
-                  ? undefined
-                  : () => {
-                      deleted = true
-                    },
-              ),
-              destination,
-            ),
-          )
+          const result = await context.host.activity.run(activity, async () => {
+            const tx = makeTransaction(
+              source,
+              transition || destination
+                ? undefined
+                : () => {
+                    deleted = true
+                  },
+              dirty,
+            )
+            await tx.retain?.(now())
+            const value = await callback(tx, destination)
+            if (activity.failure) throw activity.failure.error
+            for (const access of dirty) await retainJournal(access, now())
+            return value
+          })
           if (activity.failure) throw activity.failure.error
           await validateTransaction(raw)
           if (deleted) {
@@ -806,6 +847,14 @@ export function makeRuntimeStore(
               ...new Set([...(permissionAgentsByRun[key] ?? []), binding.agentId]),
             ]
           }
+          const client = context.host.activity.getStore()?.client
+          if (!client) throw new Error("Missing native cleanup transaction")
+          const name = (value: string) => table(context.naming, value)
+          const cut = await client.query<{ cursor: string | null }>(
+            `SELECT payload::jsonb->>'compactedThroughSeq' AS cursor FROM ${name("projections")} WHERE thread_id=$1 AND generation=$2`,
+            [scope.threadId, scope.generation],
+          )
+          const compactedThroughSeq = Number(cut.rows[0]?.cursor ?? 0)
           const subject: RuntimeRetainedSubject = {
             thread: { thread_id, created_at, updated_at, status, metadata },
             protectedMetadata: {
@@ -818,11 +867,9 @@ export function makeRuntimeStore(
                     inheritedAgents: thread.protectedMetadata.inheritedAgents,
                   }),
               permissionAgentsByRun,
+              compactedThroughSeq,
             },
           }
-          const client = context.host.activity.getStore()?.client
-          if (!client) throw new Error("Missing native cleanup transaction")
-          const name = (value: string) => table(context.naming, value)
           await client.query(`INSERT INTO ${name("retained_subjects")} VALUES ($1,$2,$3,$4)`, [
             scope.threadId,
             scope.generation,
@@ -844,9 +891,9 @@ export function makeRuntimeStore(
           // still be draining its committed events after Thread finalization.
           await client.query(
             `DELETE FROM ${name("journal")} j WHERE j.thread_id=$1 AND j.generation=$2
-               AND NOT EXISTS (SELECT 1 FROM ${name("retained_runs")} r WHERE r.id=j.owner_run_id
-                 AND r.thread_id=j.thread_id AND r.generation=j.generation)`,
-            [scope.threadId, scope.generation],
+               AND (j.seq<=$3 OR NOT EXISTS (SELECT 1 FROM ${name("retained_runs")} r WHERE r.id=j.owner_run_id
+                 AND r.thread_id=j.thread_id AND r.generation=j.generation))`,
+            [scope.threadId, scope.generation, compactedThroughSeq],
           )
           await tx.maintenance.put({
             jobId: `temporary:${plan.cleanupIntentId}`,

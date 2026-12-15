@@ -239,7 +239,7 @@ export async function copyProtocolThread<T>(
       }
       if (chain[0] && hasProtectedTask(chain[0]))
         throw new ProtocolError("not_supported", { feature: fork ? "fork" : "copy" })
-      const facts = await activities(tx, cut.throughSeq, chain, cut.checkpoints)
+      const facts = await activities(tx, cut, chain)
       const attached = new Set<string>()
       const records = chain.map((cp) => {
         const origin = cp.ownerRunId ?? cp.projection?.originRunId

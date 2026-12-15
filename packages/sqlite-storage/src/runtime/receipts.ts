@@ -3,10 +3,17 @@ import type {
   RuntimePendingRecord,
   RuntimeReceiptRecord,
   RuntimeStorageScope,
+  RuntimeTransaction,
 } from "@b4run/sdk/agent-protocol"
-import { runtimePermissionProposalHash } from "@b4run/sdk/internal/runtime-identity"
+import {
+  RECEIPT_WINDOW_MS,
+  retainedReceipt,
+  runtimePermissionProposalHash,
+  spentReceipt,
+  unresolvedReceiptTurns,
+} from "@b4run/sdk/internal/runtime-identity"
 import { sha256Hex } from "@b4run/sdk/pure"
-import { type RecordSpec, requireSame } from "./transaction.js"
+import { type Access, type RecordSpec, requireSame } from "./transaction.js"
 /** Private physical key. Payload inputId remains the public namespace-local
  * interrupt ID; this exact projection also owns grant references and CAS. */
 export function pendingKey(
@@ -75,6 +82,13 @@ export const receiptSpec: RecordSpec<RuntimeReceiptRecord> = {
       .prepare("SELECT payload FROM receipts WHERE id=? AND thread_id=? AND generation=?")
       .get(row.receiptId, access.scope.threadId, access.scope.generation)
     const old = oldRow ? (JSON.parse(String(oldRow.payload)) as RuntimeReceiptRecord) : undefined
+    // Only locked retention and deletion may spend or retire a token.
+    // In particular a stale caller cannot write the original receipt back.
+    if (old?.state === "spent") requireSame(row, old)
+    else {
+      requireSame(row.state, "accepted")
+      if (old) requireSame(old.state, "accepted")
+    }
     if (
       old &&
       (old.operation?.permissionBindings !== undefined ||
@@ -155,4 +169,71 @@ export const receiptSpec: RecordSpec<RuntimeReceiptRecord> = {
       status: row.state,
     }
   },
+}
+
+/** Inside the generation writer transaction. Skip fetching any inbox or
+ * maintenance payloads when there are no old settlements in this scope. */
+export async function retainReceipts(
+  access: Access,
+  tx: RuntimeTransaction,
+  now: string,
+): Promise<void> {
+  access.check()
+  const { threadId, generation } = access.scope
+  const cutoff = new Date(Date.parse(now) - RECEIPT_WINDOW_MS).toISOString()
+  const due = access.db
+    .prepare(`SELECT r.id,r.payload FROM receipts r
+       JOIN runs u ON u.thread_id=r.thread_id AND u.generation=r.generation AND u.id=r.owner_run_id
+       WHERE r.thread_id=? AND r.generation=? AND r.status='accepted' AND julianday(json_extract(u.payload,'$.metadata.settledAt'))<=julianday(?)`)
+    .all(threadId, generation, cutoff)
+  if (!due.length) return
+  const runs = await tx.runs.list()
+  const owners = new Map(runs.map((run) => [run.run.run_id, run]))
+  const unresolved = unresolvedReceiptTurns(
+    runs,
+    await tx.inbox.list(),
+    await tx.maintenance.list(),
+  )
+  for (const row of due) {
+    const record = JSON.parse(String(row.payload)) as RuntimeReceiptRecord
+    requireSame(record.receiptId, row.id)
+    const next = retainedReceipt(
+      record,
+      owners.get(record.receipt.runId),
+      now,
+      unresolved.has(record.receipt.turnId),
+    )
+    if (next === record) continue
+    access.check()
+    const updated = access.db
+      .prepare(
+        "UPDATE receipts SET status='spent',payload=? WHERE thread_id=? AND generation=? AND id=? AND status='accepted'",
+      )
+      .run(JSON.stringify(next), threadId, generation, record.receiptId)
+    requireSame(updated.changes, 1)
+  }
+}
+
+/** A physically removed Run has no later settlement row to drive expiry.
+ * Keep its exact authority and operation identity for authorized target-gone. */
+export function retireRunReceipts(access: Access, runId: string) {
+  access.check()
+  const { threadId, generation } = access.scope
+  const rows = access.db
+    .prepare(
+      "SELECT id,payload FROM receipts WHERE thread_id=? AND generation=? AND owner_run_id=?",
+    )
+    .all(threadId, generation, runId)
+  for (const row of rows) {
+    const record = JSON.parse(String(row.payload)) as RuntimeReceiptRecord
+    requireSame(record.receiptId, row.id)
+    requireSame(record.receipt.runId, runId)
+    const payload = JSON.stringify({ ...spentReceipt(record), state: "retired" })
+    const updated = access.db
+      .prepare(
+        "UPDATE receipts SET status='retired',payload=? WHERE thread_id=? AND generation=? AND id=? AND owner_run_id=?",
+      )
+      .run(payload, threadId, generation, record.receiptId, runId)
+    requireSame(updated.changes, 1)
+  }
 }

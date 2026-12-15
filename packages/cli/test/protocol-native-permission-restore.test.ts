@@ -754,6 +754,17 @@ it.each([
           failure = undefined
         } else await host.cancel(f.request(), accepted.threadId, resumed.runId, { wait: true })
         store = await f.store(accepted.threadId)
+        if (testCase.stopBeforeStart) {
+          // Expiry forbids another response, but administrative rebind below
+          // must still validate the original stopped continuation and grants.
+          await store.transaction(async (tx) => {
+            await tx.retain?.(new Date(Date.now() + 8 * 86400_000).toISOString())
+            expect((await tx.receipts.get(receipt.receiptId))?.state).toBe("spent")
+          })
+          await expect(
+            permissions.respond(f.request(), accepted.threadId, accepted.runId, command),
+          ).rejects.toMatchObject({ code: "receipt_expired" })
+        }
         const before = await store.snapshot(),
           stopped = before.runs.find((row) => row.run.run_id === resumed.runId)!
         if (testCase.stopDuringResume)

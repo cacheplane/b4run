@@ -55,10 +55,17 @@ async function admit(
   if (!target) return create()
   // Check the exact parked Run before returning any pause-specific validation failure.
   const pending = await withRun(service, request, target, "input.respond", async ({ live }) => {
-    if (!live) throw new ProtocolError("receipt_expired")
+    if (!live) return undefined
     if (live.tx.scope.threadId !== threadId) throw new ProtocolError("not_found")
     return (await live.tx.pending.list()).filter((entry) => entry.ownerRunId === target)
+  }).catch((error: unknown) => {
+    // The old Run can expire before the retry is authorized. Only the exact
+    // original operation can resolve this case, never a fresh response.
+    if (original && error instanceof ProtocolError && error.code === "result_expired")
+      return undefined
+    throw error
   })
+  if (!pending && !original) throw new ProtocolError("receipt_expired")
   const run = parseProtocolRequest("run", body)
   if (run.webhook !== undefined) throw new ProtocolError("not_supported")
   if (run.messages !== undefined || !Object.hasOwn(body, "input")) invalid()
@@ -67,14 +74,18 @@ async function admit(
     request,
     threadId,
     target,
-    {
-      id: 0,
-      method: "input.respond",
-      params: {
-        ...resumeParams(pending, run.input),
-        ...(metadata ? { metadata } : {}),
-      },
-    },
+    pending
+      ? {
+          command: {
+            id: 0,
+            method: "input.respond",
+            params: {
+              ...resumeParams(pending, run.input),
+              ...(metadata ? { metadata } : {}),
+            },
+          },
+        }
+      : { input: run.input, metadata: metadata ?? {} },
     {
       ...(run.agent_id !== undefined ? { agent_id: run.agent_id } : {}),
       ...(body.on_completion !== undefined && run.on_completion

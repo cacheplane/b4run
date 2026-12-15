@@ -142,6 +142,7 @@ export function prepareRuntimeJournalAppend(
 export function materializeRuntimeJournalAppend(
   prepared: RuntimePreparedJournalAppend,
   seq: number,
+  recordedAt?: number,
 ): RuntimeMaterializedJournalAppend {
   const state = prepared && typeof prepared === "object" ? preparedAppends.get(prepared) : undefined
   if (!state || prepared[preparedJournal] !== true)
@@ -152,6 +153,7 @@ export function materializeRuntimeJournalAppend(
   const record: RuntimeJournalRecord = {
     eventId,
     seq,
+    ...(recordedAt !== undefined ? { recordedAt } : {}),
     namespace: JSON.parse(state.namespaceJson) as Namespace,
     ownerRunId: state.ownerRunId,
     event: { ...event, eventId, seq, b4: JSON.parse(state.correlationJson) },
