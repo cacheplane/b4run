@@ -12,16 +12,16 @@
       "typecheck": "tsc --noEmit"
     },
     "dependencies": {
-      "@b4run/cli": "latest",
-      "@b4run/langchain": "latest",
-      "@b4run/sdk": "latest",
+      "@b4run/cli": "<b4-version>",
+      "@b4run/langchain": "<b4-version>",
+      "@b4run/sdk": "<b4-version>",
       "zod": "^4.6.6"
     },
     "devDependencies": {
-      "@b4run/config-typescript": "latest",
-      "@b4run/evals": "latest",
-      "@b4run/inspector": "latest",
-      "@b4run/testing": "latest",
+      "@b4run/config-typescript": "<b4-version>",
+      "@b4run/evals": "<b4-version>",
+      "@b4run/inspector": "<b4-version>",
+      "@b4run/testing": "<b4-version>",
       "@types/node": "<version:@types/node>",
       "typescript": "<version:typescript>",
       "vitest": "<version:vitest>"

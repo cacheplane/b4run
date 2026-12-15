@@ -158,6 +158,9 @@ describe("generated app helper", () => {
       // a specifier missing from this helper's map ships the literal token into
       // the generated manifest instead of failing.
       expect(webPackageJson).toContain('"@b4run/ag-ui": "workspace:*"')
+      expect(serverPackageJson).toContain('"@b4run/memory-pgvector": "workspace:*"')
+      expect(serverPackageJson).toContain('"@b4run/workspace": "workspace:*"')
+      expect(serverPackageJson).not.toContain("{{")
       expect(webPackageJson).not.toContain("{{")
       expect(pnpmWorkspace).toContain("allowBuilds:")
       expect(pnpmWorkspace).toContain("esbuild: true")

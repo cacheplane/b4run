@@ -459,9 +459,8 @@ async function createExpectedInternalFixture(
     }
   }
 
-  // Internal mode rewrites every B4.run specifier from "latest" to a repo file: URL
-  // (normalized to <repo:...>). Package-manager overrides live in
-  // pnpm-workspace.yaml, not package.json.
+  // Internal mode uses repository file URLs (normalized to <repo:...>).
+  // Its package-manager overrides live in pnpm-workspace.yaml.
   return {
     ...expected,
     packageJson: {

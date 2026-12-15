@@ -125,6 +125,33 @@ function resolveFileSpecifier(specifier: string): string {
 }
 
 describe("create-b4-app", () => {
+  test.each(["basic", "navlog"])(
+    "pins all external %s dependencies to the installed scaffolder version by default",
+    async (template) => {
+      const targetDir = await createTrackedTempDir("create-b4-app-external-", tempDirs)
+      const { version } = JSON.parse(
+        await readFile(new URL("../package.json", import.meta.url), "utf8"),
+      )
+      vi.spyOn(process.stdout, "write").mockImplementation(() => true)
+
+      expect(await run([targetDir, "--template", template])).toBe(0)
+
+      const manifests =
+        template === "basic" ? ["package.json"] : ["server/package.json", "web/package.json"]
+      for (const file of manifests) {
+        const manifest = JSON.parse(await readFile(join(targetDir, file), "utf8"))
+        const edges = Object.entries({
+          ...manifest.dependencies,
+          ...manifest.devDependencies,
+        }).filter(([name]) => name.startsWith("@b4run/"))
+        expect(edges.length).toBeGreaterThan(0)
+        for (const [name, specifier] of edges) {
+          expect(specifier, `${file} ${name}`).toBe(version)
+        }
+      }
+    },
+  )
+
   test("scaffolds external mode from the packaged bin with published dist-tag specifiers", {
     timeout: 30_000,
   }, async () => {

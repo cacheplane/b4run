@@ -13,9 +13,11 @@ export interface GeneratedAppSpecifiers {
   readonly b4Evals: string
   readonly b4Inspector: string
   readonly b4Langchain: string
+  readonly b4MemoryPgvector?: string
   readonly b4Sandbox: string
   readonly b4Sdk: string
   readonly b4Testing: string
+  readonly b4Workspace?: string
 }
 
 export interface CreateGeneratedAppOptions {
@@ -54,9 +56,11 @@ export async function createGeneratedApp(
       b4EvalsSpecifier: specifiers.b4Evals,
       b4InspectorSpecifier: specifiers.b4Inspector,
       b4LangchainSpecifier: specifiers.b4Langchain,
+      b4MemoryPgvectorSpecifier: specifiers.b4MemoryPgvector,
       b4SandboxSpecifier: specifiers.b4Sandbox,
       b4SdkSpecifier: specifiers.b4Sdk,
       b4TestingSpecifier: specifiers.b4Testing,
+      b4WorkspaceSpecifier: specifiers.b4Workspace,
     },
     targetDir: appRoot,
     templateDir,
@@ -74,7 +78,7 @@ export async function createGeneratedApp(
 
 function normalizeSpecifiers(
   specifiers: Partial<GeneratedAppSpecifiers> | undefined,
-): GeneratedAppSpecifiers {
+): Required<GeneratedAppSpecifiers> {
   return {
     b4AgUi: specifiers?.b4AgUi ?? "workspace:*",
     b4Cli: specifiers?.b4Cli ?? "workspace:*",
@@ -83,8 +87,10 @@ function normalizeSpecifiers(
     b4Evals: specifiers?.b4Evals ?? "workspace:*",
     b4Inspector: specifiers?.b4Inspector ?? "workspace:*",
     b4Langchain: specifiers?.b4Langchain ?? "workspace:*",
+    b4MemoryPgvector: specifiers?.b4MemoryPgvector ?? "workspace:*",
     b4Sandbox: specifiers?.b4Sandbox ?? "workspace:*",
     b4Sdk: specifiers?.b4Sdk ?? "workspace:*",
     b4Testing: specifiers?.b4Testing ?? "workspace:*",
+    b4Workspace: specifiers?.b4Workspace ?? "workspace:*",
   }
 }
