@@ -1,0 +1,287 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "artifact": {
+      "type": "object",
+      "properties": {
+        "b4run": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{40}$"
+        },
+        "b4app": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{40}$"
+        },
+        "packages": {
+          "minItems": 21,
+          "maxItems": 21,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "enum": [
+                  "@b4run/ag-ui",
+                  "@b4run/cli",
+                  "@b4run/config-biome",
+                  "@b4run/config-typescript",
+                  "@b4run/core",
+                  "@b4run/devkit",
+                  "@b4run/evals",
+                  "@b4run/inspector",
+                  "@b4run/langchain",
+                  "@b4run/langgraph",
+                  "@b4run/memory",
+                  "@b4run/memory-pgvector",
+                  "@b4run/permissions",
+                  "@b4run/postgres-storage",
+                  "@b4run/sandbox",
+                  "@b4run/sdk",
+                  "@b4run/sqlite-storage",
+                  "@b4run/testing",
+                  "@b4run/vite-plugin",
+                  "@b4run/workspace",
+                  "create-b4-app"
+                ]
+              },
+              "version": {
+                "type": "string",
+                "pattern": "^0\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)$"
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "integrity": {
+                "type": "string",
+                "pattern": "^sha512-[A-Za-z0-9+/]{86}==$"
+              }
+            },
+            "required": ["name", "version", "sha256", "integrity"],
+            "additionalProperties": false
+          }
+        },
+        "contracts": {
+          "type": "object",
+          "properties": {
+            "openapi": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "cddl": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "corrections": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "corpus": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            }
+          },
+          "required": ["openapi", "cddl", "corrections", "schema", "corpus"],
+          "additionalProperties": false
+        },
+        "projects": {
+          "type": "object",
+          "properties": {
+            "consumer": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "basic": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "navlog": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "b4app": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            }
+          },
+          "required": ["consumer", "basic", "navlog", "b4app"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["b4run", "b4app", "packages", "contracts", "projects"],
+      "additionalProperties": false
+    },
+    "builds": {
+      "type": "object",
+      "properties": {
+        "mac": {
+          "type": "string",
+          "minLength": 1
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 1
+        },
+        "hubImage": {
+          "type": "string",
+          "pattern": "^sha256:[a-f0-9]{64}$"
+        },
+        "minimumClientProtocol": {
+          "type": "number",
+          "const": 2
+        },
+        "hubSchema": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991
+        },
+        "appSchema": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991
+        },
+        "profile": {
+          "type": "string",
+          "minLength": 1
+        },
+        "preview": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "sha": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{40}$"
+            },
+            "url": {
+              "type": "string",
+              "format": "uri"
+            }
+          },
+          "required": ["id", "sha", "url"],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "mac",
+        "phone",
+        "hubImage",
+        "minimumClientProtocol",
+        "hubSchema",
+        "appSchema",
+        "profile",
+        "preview"
+      ],
+      "additionalProperties": false
+    },
+    "evidence": {
+      "minItems": 22,
+      "maxItems": 22,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "gate": {
+            "type": "string",
+            "enum": [
+              "b4run",
+              "b4app",
+              "packages",
+              "wire",
+              "native",
+              "generic",
+              "lifecycle",
+              "sqlite",
+              "postgres",
+              "storeSqlite",
+              "storePostgres",
+              "preservation",
+              "examples",
+              "vercel",
+              "charts",
+              "coordinator",
+              "local",
+              "remote",
+              "websocket",
+              "mac",
+              "phone",
+              "website"
+            ]
+          },
+          "candidate": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "mode": {
+            "type": "string",
+            "minLength": 1
+          },
+          "backend": {
+            "type": "string",
+            "minLength": 1
+          },
+          "host": {
+            "type": "string",
+            "minLength": 1
+          },
+          "profile": {
+            "type": "string",
+            "minLength": 1
+          },
+          "scenario": {
+            "type": "string",
+            "minLength": 1
+          },
+          "collected": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          "skipped": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "passed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "status": {
+            "type": "string",
+            "enum": ["passed", "failed", "blocked"]
+          },
+          "logSha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        },
+        "required": [
+          "gate",
+          "candidate",
+          "mode",
+          "backend",
+          "host",
+          "profile",
+          "scenario",
+          "collected",
+          "skipped",
+          "passed",
+          "status",
+          "logSha256"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": ["artifact", "builds", "evidence"],
+  "additionalProperties": false
+}

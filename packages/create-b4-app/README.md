@@ -17,7 +17,9 @@ Scaffold a B4.run TypeScript application with a supported starter template and t
 
 ## Install
 
-Requires Node.js 24 or later and npm 11. Run `npm create b4-app@latest <directory>`; a global installation is not required, and the directory must be new or empty. Options: `--template basic|navlog` (default `basic`) and `--dist-tag <tag>`, the npm dist-tag the generated app's B4.run dependencies resolve (default `latest`).
+Requires Node.js 24 or later and npm 11. Run `npm create b4-app@latest <directory>` without a global installation. The directory must be new or empty. Choose a starter with `--template basic|navlog` (default `basic`).
+
+Both starters pin every B4.run dependency to the exact version of `create-b4-app` that ran. To reproduce a starter, use `npm create b4-app@<version> <directory>` and commit the lockfile after installation. You can override the dependency version with `--dist-tag <tag>`, which also accepts an exact version. A moving tag such as `next` opts out of exact pins and can resolve differently on a later install.
 
 ## Example
 

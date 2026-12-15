@@ -23,6 +23,9 @@
     "types": ["node", "vitest/globals"]
   },
   "include": [
+    "./agent-protocol/qualification.test.ts",
+    "./agent-protocol/packed.ts",
+    "./agent-protocol/vitest.config.ts",
     "./fixtures/**/*.ts",
     "./generated/**/*.ts",
     "./harness/**/*.ts",

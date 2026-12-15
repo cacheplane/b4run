@@ -1,4 +1,4 @@
-import { constants } from "node:fs"
+import { constants, readFileSync } from "node:fs"
 import { access, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises"
 import { basename, dirname, resolve } from "node:path"
 import { fileURLToPath, pathToFileURL } from "node:url"
@@ -6,7 +6,7 @@ import { fileURLToPath, pathToFileURL } from "node:url"
 import { resolveTemplateDir, writeTemplate } from "@b4run/devkit"
 
 interface CliOptions {
-  readonly distTag: string
+  readonly distTag: string | undefined
   readonly mode: "external" | "internal"
   readonly targetDir: string
   readonly template: string
@@ -148,12 +148,24 @@ async function assertInternalModeWorkspace(mode: CliOptions["mode"]): Promise<vo
   }
 }
 
+// The fixed group publishes together. Pin to this installation even when npm
+// selected the scaffolder through a moving tag or the registry is unavailable.
+function installedVersion(): string {
+  const { version } = JSON.parse(readFileSync(resolve(packageRoot, "package.json"), "utf8"))
+  const exactVersion =
+    /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?(?:\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?$/
+  if (typeof version !== "string" || !exactVersion.test(version)) {
+    throw new Error("Expected an exact version in create-b4-app/package.json")
+  }
+  return version
+}
+
 function parseArgs(argv: readonly string[]): CliOptions {
   const args = [...argv]
   let targetDir: string | undefined
   let template = "basic"
   let mode: CliOptions["mode"] = "external"
-  let distTag = "latest"
+  let distTag: string | undefined
 
   while (args.length > 0) {
     const current = args.shift()
@@ -215,7 +227,7 @@ function parseArgs(argv: readonly string[]): CliOptions {
 
   if (!targetDir) {
     throw new Error(
-      "Usage: create-b4-app <target-directory> [--template basic|navlog] [--mode external|internal] [--dist-tag latest]",
+      "Usage: create-b4-app <target-directory> [--template basic|navlog] [--mode external|internal] [--dist-tag <tag-or-version>]",
     )
   }
 
@@ -301,24 +313,25 @@ function createTemplateReplacements(
     }
   }
 
+  const specifier = options.distTag ?? installedVersion()
   return {
     appName: basename(appRoot),
-    b4AgUiSpecifier: options.distTag,
-    b4CliSpecifier: options.distTag,
-    b4ConfigTypescriptSpecifier: options.distTag,
-    b4CoreSpecifier: options.distTag,
-    b4EvalsSpecifier: options.distTag,
-    b4InspectorSpecifier: options.distTag,
-    b4LangchainSpecifier: options.distTag,
-    b4LanggraphSpecifier: options.distTag,
-    b4MemorySpecifier: options.distTag,
-    b4MemoryPgvectorSpecifier: options.distTag,
-    b4PermissionsSpecifier: options.distTag,
-    b4SandboxSpecifier: options.distTag,
-    b4SdkSpecifier: options.distTag,
-    b4SqliteStorageSpecifier: options.distTag,
-    b4TestingSpecifier: options.distTag,
-    b4WorkspaceSpecifier: options.distTag,
+    b4AgUiSpecifier: specifier,
+    b4CliSpecifier: specifier,
+    b4ConfigTypescriptSpecifier: specifier,
+    b4CoreSpecifier: specifier,
+    b4EvalsSpecifier: specifier,
+    b4InspectorSpecifier: specifier,
+    b4LangchainSpecifier: specifier,
+    b4LanggraphSpecifier: specifier,
+    b4MemorySpecifier: specifier,
+    b4MemoryPgvectorSpecifier: specifier,
+    b4PermissionsSpecifier: specifier,
+    b4SandboxSpecifier: specifier,
+    b4SdkSpecifier: specifier,
+    b4SqliteStorageSpecifier: specifier,
+    b4TestingSpecifier: specifier,
+    b4WorkspaceSpecifier: specifier,
   }
 }
 
