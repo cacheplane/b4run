@@ -122,11 +122,13 @@
       "properties": {
         "mac": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "pattern": "^[^\\r\\n]+$"
         },
         "phone": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "pattern": "^[^\\r\\n]+$"
         },
         "hubImage": {
           "type": "string",
@@ -135,6 +137,25 @@
         "minimumClientProtocol": {
           "type": "number",
           "const": 2
+        },
+        "minimumVersions": {
+          "type": "object",
+          "properties": {
+            "hub": {
+              "type": "string",
+              "pattern": "^[0-9]+(?:\\.[0-9]+){1,3}$"
+            },
+            "mac": {
+              "type": "string",
+              "pattern": "^[0-9]+(?:\\.[0-9]+){1,3}$"
+            },
+            "phone": {
+              "type": "string",
+              "pattern": "^[0-9]+(?:\\.[0-9]+){1,3}$"
+            }
+          },
+          "required": ["hub", "mac", "phone"],
+          "additionalProperties": false
         },
         "hubSchema": {
           "type": "integer",
@@ -148,14 +169,14 @@
         },
         "profile": {
           "type": "string",
-          "minLength": 1
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._+-]*$"
         },
         "preview": {
           "type": "object",
           "properties": {
             "id": {
               "type": "string",
-              "minLength": 1
+              "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._+-]*$"
             },
             "sha": {
               "type": "string",
@@ -163,7 +184,7 @@
             },
             "url": {
               "type": "string",
-              "format": "uri"
+              "pattern": "^https:\\/\\/[a-zA-Z0-9-]+\\.vercel\\.app\\/?$"
             }
           },
           "required": ["id", "sha", "url"],
@@ -175,6 +196,7 @@
         "phone",
         "hubImage",
         "minimumClientProtocol",
+        "minimumVersions",
         "hubSchema",
         "appSchema",
         "profile",
@@ -222,23 +244,26 @@
           },
           "mode": {
             "type": "string",
-            "minLength": 1
+            "minLength": 1,
+            "pattern": "^[^\\r\\n]+$"
           },
           "backend": {
             "type": "string",
-            "minLength": 1
+            "minLength": 1,
+            "pattern": "^[^\\r\\n]+$"
           },
           "host": {
             "type": "string",
-            "minLength": 1
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._+-]*$"
           },
           "profile": {
             "type": "string",
-            "minLength": 1
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._+-]*$"
           },
           "scenario": {
             "type": "string",
-            "minLength": 1
+            "minLength": 1,
+            "pattern": "^[^\\r\\n]+$"
           },
           "collected": {
             "type": "integer",

@@ -38,7 +38,23 @@ export const gates = {
   website: ["preview", "vercel"],
 } as const
 
-const text = z.string().trim().min(1)
+export function verifyCorpus(corpus: { upstream: unknown; b4: unknown }) {
+  for (const [name, cases] of [
+    ["wire-cases", corpus.upstream],
+    ["b4-wire-cases", corpus.b4],
+  ] as const) {
+    const input = readFileSync(new URL(`./fixtures/${name}.json`, import.meta.url), "utf8")
+    if (!isDeepStrictEqual(JSON.parse(input), cases)) throw new Error(`Stale packed corpus ${name}`)
+  }
+}
+
+const text = z
+  .string()
+  .trim()
+  .min(1)
+  .regex(/^[^\r\n]+$/)
+const identifier = z.string().regex(/^[a-zA-Z0-9][a-zA-Z0-9._+-]*$/)
+const floor = z.string().regex(/^[0-9]+(?:\.[0-9]+){1,3}$/)
 const sha = z.string().regex(/^[a-f0-9]{40}$/)
 const hash = z.string().regex(/^[a-f0-9]{64}$/)
 const positive = z.int().positive()
@@ -67,18 +83,23 @@ const buildsSchema = z.strictObject({
   phone: text,
   hubImage: z.string().regex(/^sha256:[a-f0-9]{64}$/),
   minimumClientProtocol: z.literal(2),
+  minimumVersions: z.strictObject({ hub: floor, mac: floor, phone: floor }),
   hubSchema: positive,
   appSchema: positive,
-  profile: text,
-  preview: z.strictObject({ id: text, sha, url: z.url({ protocol: /^https$/ }) }),
+  profile: identifier,
+  preview: z.strictObject({
+    id: identifier,
+    sha,
+    url: z.url({ protocol: /^https$/ }).regex(/^https:\/\/[a-zA-Z0-9-]+\.vercel\.app\/?$/),
+  }),
 })
 const evidenceSchema = z.strictObject({
   gate: z.enum(Object.keys(gates) as (keyof typeof gates)[]),
   candidate: hash,
   mode: text,
   backend: text,
-  host: text,
-  profile: text,
+  host: identifier,
+  profile: identifier,
   scenario: text,
   collected: positive,
   skipped: z.int().nonnegative(),
@@ -185,7 +206,7 @@ async function main([command, output, app]: string[]) {
     throw new Error("Expected collect|check <private-directory> <b4app-checkout>")
   const dir = resolve(output)
   const { collect, observe } = await import("./packed.ts")
-  if (command === "collect") await collect(dir)
+  if (command === "collect") await collect(dir, resolve(app))
   const { artifact, blockers } = observe(dir, resolve(app))
   const observed = artifactSchema.parse(artifact)
   const file = join(dir, "candidate.json")

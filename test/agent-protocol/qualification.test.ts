@@ -7,6 +7,7 @@ import {
   gates,
   group,
   validate,
+  verifyCorpus,
   verifyLock,
   verifyLog,
 } from "./qualify.ts"
@@ -37,6 +38,7 @@ function fixture() {
     phone: "phone-1",
     hubImage: `sha256:${hash}`,
     minimumClientProtocol: 2,
+    minimumVersions: { hub: "0.1.0", mac: "1.0.1", phone: "1.1.1" },
     hubSchema: 2,
     appSchema: 2,
     profile: "b4-v1",
@@ -60,6 +62,28 @@ function fixture() {
   return { artifact, builds, evidence }
 }
 describe("coordinated candidate", () => {
+  it("rejects a stale upstream or extension fixture even if dist matches the tarball", () => {
+    const cases = (file: string) =>
+      JSON.parse(readFileSync(new URL(`./fixtures/${file}.json`, import.meta.url), "utf8"))
+    const corpus = { upstream: cases("wire-cases"), b4: cases("b4-wire-cases") }
+    expect(() => verifyCorpus(corpus)).not.toThrow()
+    for (const field of ["upstream", "b4"])
+      expect(() => verifyCorpus({ ...corpus, [field]: [] })).toThrow(/Stale/)
+  })
+  it("requires independent version floors and credential-free preview identities", () => {
+    const m = fixture()
+    expect(
+      candidateSchema.safeParse({ ...m, builds: { ...m.builds, minimumVersions: {} } }).success,
+    ).toBe(false)
+    for (const url of [
+      "https://user:secret@example.vercel.app",
+      "https://example.vercel.app/?bypass=secret",
+      "http://example.vercel.app",
+    ]) {
+      m.builds.preview.url = url
+      expect(candidateSchema.safeParse(m).success).toBe(false)
+    }
+  })
   it("keeps the checked-in schema current", () => {
     expect(
       JSON.parse(readFileSync(new URL("./candidate-schema.json", import.meta.url), "utf8")),

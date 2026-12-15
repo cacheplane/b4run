@@ -14,7 +14,9 @@ pnpm verify:agent-protocol check /private/tmp/b4-candidate "$HOME/repos/b4app"
 
 Collection reuses the disposable loopback registry. Only unrelated third-party
 dependencies may use its upstream. The fixed group is packed in dependency order.
-The consumer and both generated projects install with scripts disabled.
+Installation disables lifecycle scripts. The probe then runs the basic greeting
+and Navlog configuration tests, exercises native SSE and protobuf framing,
+and round-trips a generic Message through the installed SQLite Store.
 Keep the original tarballs, project locks and candidate.json together privately.
 The registry shuts down after collection. Its lock URLs are evidence for this
 run only. Never check in the working directory, npm configuration or credentials.
@@ -27,7 +29,7 @@ is only a rehearsal. Never select a release version from this output.
 For a matching candidate, complete the builds section per
 [candidate-schema.json](candidate-schema.json) and the
 [release plan](../../docs/superpowers/plans/2026-11-05-agent-protocol-release.md).
-Use the preview ID and HTTPS URL for the exact b4run SHA. Run `check` to obtain
+Record separate hub, Mac and phone minimum versions. Use the preview ID and bare Vercel HTTPS URL for the exact b4run SHA. Run `check` to obtain
 the candidate digest before collecting evidence. It fails until all rows exist.
 
 Each required gate in [qualify.ts](qualify.ts) needs a separate redacted

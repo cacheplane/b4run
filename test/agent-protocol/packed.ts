@@ -1,11 +1,20 @@
 import { execFileSync } from "node:child_process"
 import { createHash } from "node:crypto"
-import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs"
-import { isAbsolute, join, relative } from "node:path"
+import {
+  copyFileSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  realpathSync,
+  writeFileSync,
+} from "node:fs"
+import { dirname, isAbsolute, join, relative, sep } from "node:path"
+import { isDeepStrictEqual } from "node:util"
+import { AGENT_PROTOCOL_DEFINITIONS } from "../../packages/sdk/src/agent-protocol/schema.ts"
 import { publishWorkspace, startLocalRegistry } from "../harness/local-registry.ts"
 import { runPackagedCommand } from "../harness/packaged-app.ts"
 import { candidateRegistryNpmArgs, writeRegistryNpmrc } from "../harness/scaffold-packaging.ts"
-import { type Artifact, digest, group, verifyLock } from "./qualify.ts"
+import { type Artifact, digest, group, verifyCorpus, verifyLock } from "./qualify.ts"
 
 function git(cwd: string, ...args: string[]) {
   return execFileSync("git", args, { cwd, maxBuffer: 8 * 1024 * 1024 })
@@ -74,12 +83,33 @@ function inventory(dir: string) {
   const sdk = archives.get("@b4run/sdk")
   if (!sdk) throw new Error("Missing SDK")
   const fixture = (path: string) => digest(readFileSync(`test/agent-protocol/fixtures/${path}`))
+  const schema = tar(sdk, "dist/agent-protocol.schema.json")
+  const corpus = tar(sdk, "dist/agent-protocol.fixtures.json")
+  const fixtures = JSON.parse(corpus.toString())
+  verifyCorpus(fixtures)
+  const library = JSON.parse(schema.toString())
+  for (const asset of [fixtures, library]) {
+    if (
+      !isDeepStrictEqual(
+        asset.manifest,
+        read("test/agent-protocol/fixtures/upstream/manifest.json"),
+      ) ||
+      !isDeepStrictEqual(asset.corrections, read("test/agent-protocol/fixtures/corrections.json"))
+    ) {
+      throw new Error("Stale packed provenance")
+    }
+  }
+  const definitions = library.$defs
+  for (const [name, value] of Object.entries(AGENT_PROTOCOL_DEFINITIONS)) {
+    if (!isDeepStrictEqual(definitions[name], value))
+      throw new Error(`Stale packed definition ${name}`)
+  }
   const contracts = {
     openapi: fixture("upstream/openapi.json"),
     cddl: fixture("upstream/protocol.cddl"),
     corrections: fixture("corrections.json"),
-    schema: digest(tar(sdk, "dist/agent-protocol.schema.json")),
-    corpus: digest(tar(sdk, "dist/agent-protocol.fixtures.json")),
+    schema: digest(schema),
+    corpus: digest(corpus),
   }
   for (const [name, hash] of [
     ["schema", contracts.schema],
@@ -116,11 +146,24 @@ function project(dir: string, kind: keyof typeof projectPaths, packages: Artifac
   return digest(lock)
 }
 
-export async function collect(dir: string) {
+export async function collect(dir: string, app: string) {
   const before = revision()
-  const rel = relative(process.cwd(), dir)
-  if (!isAbsolute(rel) && !rel.startsWith(`..${process.platform === "win32" ? "\\" : "/"}`))
-    throw new Error("Use a fresh directory outside the source tree")
+  const parent = realpathSync(dirname(dir))
+  for (const checkout of [".", app]) {
+    const root = realpathSync(git(checkout, "rev-parse", "--show-toplevel").toString().trim())
+    const rel = relative(root, parent)
+    if (!isAbsolute(rel) && rel !== ".." && !rel.startsWith(`..${sep}`))
+      throw new Error("Use a fresh directory outside both source trees")
+  }
+  // A clean checkout can still contain ignored output from another branch.
+  // Resolve the build graph at the same revision we will pack.
+  await runPackagedCommand({
+    command: "pnpm",
+    args: ["build"],
+    cwd: process.cwd(),
+    timeoutMs: 900000,
+  })
+  if (before !== revision()) throw new Error("Source changed during the candidate build")
   mkdirSync(dir, { mode: 0o700 })
   const packsDir = join(dir, "packs")
   mkdirSync(packsDir)
@@ -152,6 +195,7 @@ export async function collect(dir: string) {
         args: [
           "install",
           "--ignore-scripts",
+          "--prefer-offline",
           "--no-audit",
           "--no-fund",
           "--cache",
@@ -162,28 +206,25 @@ export async function collect(dir: string) {
         timeoutMs: 300000,
       })
       project(dir, kind, packages)
+      if (kind !== "consumer") {
+        const args =
+          kind === "basic"
+            ? ["test"]
+            : ["test", "--workspace", "server", "--", "test/config.test.ts"]
+        const result = await runPackagedCommand({
+          command: "npm",
+          args,
+          cwd,
+          env: { B4_TELEMETRY_DISABLED: "1" },
+          timeoutMs: 180000,
+        })
+        console.log(result.stdout)
+      }
       console.log("Verified packed install", kind)
     }
-    await runPackagedCommand({
-      command: process.execPath,
-      args: [
-        "--input-type=module",
-        "-e",
-        `
- import assert from "node:assert/strict"
- import { AGENT_PROTOCOL_VERSIONS } from "@b4run/sdk/agent-protocol"
- import schema from "@b4run/sdk/agent-protocol.schema.json" with {type:"json"}
- import corpus from "@b4run/sdk/agent-protocol.fixtures.json" with {type:"json"}
- import {createSqliteStore,sqliteRuntimeStorage} from "@b4run/sqlite-storage"
- import {createPostgresStore} from "@b4run/postgres-storage"
- import {postgresRuntimeStorage} from "@b4run/postgres-storage/node"
- assert.ok(schema.$defs && corpus.manifest)
- for(const key of ["openapi","cddl"])assert.equal(corpus.manifest.versions[key],AGENT_PROTOCOL_VERSIONS[key])
- for(const fn of [createSqliteStore,sqliteRuntimeStorage,createPostgresStore,postgresRuntimeStorage])assert.equal(typeof fn,"function")
- `,
-      ],
-      cwd: consumer,
-    })
+    copyFileSync(new URL("./consumer.mjs", import.meta.url), join(consumer, "consumer.mjs"))
+    await runPackagedCommand({ command: process.execPath, args: ["consumer.mjs"], cwd: consumer })
+    console.log("Verified native frames, generic Message and Store round trip")
     if (before !== revision()) throw new Error("Source changed while packing")
   } finally {
     await registry.stop()
