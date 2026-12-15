@@ -74,7 +74,7 @@ Each model call in a tool loop is retried on its own. If the third model call of
 
 ## Abort signals
 
-Three things abort a run: an AG-UI client disconnecting, an Agent Protocol cancel (`POST /runs/:run_id/cancel`), and server shutdown. An Agent Protocol client disconnecting leaves the run going, so the thread can pick it up again.
+The original AG-UI POST disconnect, an explicit `POST /runs/:run_id/cancel`, or shutdown requests a cooperative stop. Disconnecting from `POST /runs/stream` defaults to cancellation. Request `on_disconnect: "continue"` only when advertised. Closing a passive Run or Thread observer detaches that viewer.
 
 An abort during B4.run's wait before a retry ends the wait at once, and the call isn't sent again: the model call fails with the abort's reason. The same happens when the run was already aborted by the time the rate limit came back. LangChain's own wait between retries (up to 60 seconds for a `Retry-After`) isn't cut short on the OpenAI provider; the abort takes effect on the next request. The abort signal also reaches the agent and its tools as `ctx.signal`. Provider calls and tools have to listen to it for pending I/O to stop quickly.
 

@@ -50,8 +50,8 @@ An incompatible schema or installation marker is inspected without modifying the
 runtime database or its sidecars. Legacy runtime files and independent memory,
 Store, rules, and workspace data are preserved.
 
-This Node host installation API does not bind request authority or activate the
-existing CLI boot paths. The coordinated runtime cutover remains required integration work. `sqliteRuntimeStorage(appRoot, options?)` returns a portable
+The Node host supplies request authority separately. By default the CLI uses
+`sqliteRuntimeStorage(appRoot, options?)`, which returns a portable
 `RuntimeStorageFactory` for the shared host's one-time boot registration. Its
 private storage hooks resolve canonical generations and indexed operation
 receipts. Admission uses the common current authorization gate before opening a
@@ -64,27 +64,25 @@ fenced transaction. A live execution owner cannot be reclaimed. After reopening,
 the existing kernel lifetime lock and changed owner nonce establish the previous
 installation's loss. Started Runs settle as `execution_lost` with uncertain
 effects; only proven never-started accepted work may dispatch. Release advances
-the fence before clearing ownership. Shared server assembly and adapter binding
-remain staged; these hooks do not activate HTTP or native AG-UI execution.
+the fence before clearing ownership. The host binds HTTP and native AG-UI
+execution to this owner.
 
-Automatic temporary cleanup is a distinct native operation, not the deferred
-explicit Thread DELETE. Under the existing scoped exclusion it checks the exact
+Temporary cleanup runs separately from explicit Thread deletion.
+Under the same exclusion it checks the exact
 generation, Run, head, completion intent, released owner and unwind proof, then
 atomically retains independent protected Run/results and receipt subjects,
 removes Thread/runtime payloads and records a provider cleanup obligation.
 Inspection leases block this finalizer until their callbacks actually unwind.
 Private authorization tombstones do not make the deleted Thread readable.
-Retained Run/results have a seven-day cleanup-based clock; pruning and physical
-provider teardown remain separate integration work. A lost owner in the
+Retained Runs and results expire seven days after cleanup. Provider teardown
+can finish later. A lost owner in the
 permission-settlement/release gap closes unsafe eligibility while preserving
 the historical permission outcome and recording uncertain ownership loss.
 
-Internal transaction tests cover atomic grant
-consumption, asynchronous rollback, committed reads, and durable fences; they do
-not certify the full host profile. Copy/state operations await the state service;
-rollback/deletion await maintenance; recovery materialization awaits projection.
-Those controls fail before mutation until their owners implement them. Linux,
-macOS, and Windows have process identity implementations; native platform
+The host uses these transactions for recovery, supported state edits and copy,
+rollback, deletion, retention and durable webhook delivery. Check the Agent's
+capabilities before requesting a control. Linux, macOS and Windows have
+process identity implementations. Native platform
 qualification remains separate from the local test evidence.
 
 Internal SQLite read lease callbacks cannot acquire additional read leases. They

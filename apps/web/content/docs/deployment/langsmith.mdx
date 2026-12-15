@@ -65,7 +65,7 @@ An app's [`src/auth.ts`](/docs/access-control#authentication) compiles to LangGr
 - **An anonymous request is a 401.** LangGraph has no anonymous user, so `undefined` can't pass through as it does on the node target.
 - Tools read the caller as `ctx.principal`, the same as on node. LangGraph stores the user, principal included, in each run's config, where the thread's owner can read it back. A principal must carry no secrets.
 - **Thread access compiles only from `ownedThreads`.** LangGraph's handlers never see the stored thread, so a hand-written `defineThreadAccess` policy is refused (`B4_E1005`). `ownedThreads` compiles to owner-stamp metadata filters, so another caller's thread reads as not found. `adminsRead` can't be expressed, so admins read only their own threads there, and the build warns.
-- **Clients create a thread with `POST /threads` before running on it.** A run on a client-chosen id that has no row yet returns 404 under the owner filter. The node target creates and stamps the thread in that case.
+- **Clients create a thread with `POST /threads` before running on it.** A run on a client-chosen id that has no row yet returns 404 under the owner filter. On the Node Agent Protocol runtime, creating a missing Thread with a client-supplied ID during a Run requires `if_not_exists: "create"`.
 
 The build refuses what would deploy ungated or leak:
 
@@ -78,7 +78,7 @@ These rules were checked against the open-source `langgraphjs dev` server, not a
 
 The generated target does not include B4.run HTTP `middleware` (the build warns when `src/middleware.ts` exists), the AG-UI server, the B4.run `sandbox` manager or B4.run's Agent Protocol thread-management server.
 
-Agent routes still get policy-aware graph construction. If you need the HTTP or sandbox surfaces, deploy [Node and Docker](/docs/deployment/node), or [Edge and Hono](/docs/deployment/edge) if your app passes its capability gate.
+Agent routes still get policy-aware graph construction. For durable Agent Protocol operations or a sandbox, deploy [Node and Docker](/docs/deployment/node). For native AG-UI, [Edge and Hono](/docs/deployment/edge) is also an option if your app passes its capability gate.
 
 ## Node version mismatch
 

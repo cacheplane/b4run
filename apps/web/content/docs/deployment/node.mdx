@@ -95,7 +95,13 @@ The image's command is `node .b4/build/server.mjs`, so don't exclude `.b4/build`
 
 Pass model credentials, database URLs and provider configuration at runtime. For local Docker smoke tests, `--env-file .env` is convenient. In production, use the orchestrator's secret mechanism, and keep secret files out of the image.
 
-`src/middleware.ts` is execution middleware. It isn't service-wide authentication: health, thread management and state routes, cancellation and Store operations include paths that bypass it. Your outer authentication and tenant checks must cover the whole service, exempting only probes you mean to make public.
+`src/middleware.ts` filters Agent discovery and checks access to Agent-backed data and actions, including execution and cancellation. Health probes, Store operations and requests without an Agent can bypass it. Your outer authentication and tenant checks must cover the whole service, exempting only probes you mean to make public.
+
+## Runtime storage
+
+`b4 start` and the generated `server.mjs` use a single-owner SQLite installation at `.b4/agent-protocol/v1/runtime.sqlite`. Agent Protocol and native AG-UI share this installation. Persist it on durable local disk for a single process.
+
+For shared execution, use a [custom Node entry](/docs/embedding#own-a-node-server-with-serveruntime) that passes `runtimeStorage: postgresRuntimeStorage({ pool })` to `serveRuntime` on every replica. Setting `DATABASE_URL` or replacing individual stores leaves the default coordinator unchanged.
 
 ## Filesystem and sandbox
 
@@ -120,8 +126,8 @@ The generated `.b4/build/server.mjs` enables ordered shutdown on SIGINT and SIGT
 3. Test the built image on loopback, including Agent Protocol and AG-UI streaming.
 4. Inject secrets at runtime, and authenticate and restrict the whole service.
 5. Configure durable stores, backups and retention for every kind of state you rely on.
-6. Keep one replica unless thread-aware routing or distributed serialization and cancel routing are guaranteed.
-7. Account for the generated server's missing signal handlers during rollout.
+6. Keep one process for SQLite. For replicas, verify shared runtime storage and compatible permission policies.
+7. Exercise signal-driven shutdown during a rollout with active streams.
 
 ## Troubleshooting
 
@@ -129,7 +135,7 @@ The generated `.b4/build/server.mjs` enables ordered shutdown on SIGINT and SIGT
 - **`server.mjs` is missing in the image:** run `b4 build` first and remove `.b4/build` from `.dockerignore`.
 - **Your custom Dockerfile wasn't replaced:** B4.run keeps unmarked root files. Look in `.b4/build/Dockerfile` for the generated one.
 - **The health probe is green but requests fail:** test the actual database, model, sandbox, authentication and route path. `/healthz` checks none of them.
-- **Cancellation or the one-run gate behaves inconsistently across replicas:** route each thread to the process running it, or add distributed serialization and cancel routing.
+- **Cancellation or the one-run gate behaves inconsistently across replicas:** verify that every worker uses the same coordinated Postgres installation and that cancellation targets the exact Run.
 
 ## Related
 

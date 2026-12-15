@@ -128,13 +128,13 @@ The run pauses on a permission prompt, and nothing happens after you answer it.
 
 Read `metadata.b4.pending` on the Thread. Use `input.respond` on `POST /threads/:thread_id/commands` with one decision per pending prompt. Refresh the Thread if another client already answered or the generation changed.
 
-List what's still pending, then answer all of it in one request:
+Count pending decisions without printing prompts or grants.
 
 ```bash
-curl -sS "$BASE_URL/threads/$THREAD_ID" | jq .metadata.b4.pending
+curl -fsS "$BASE_URL/threads/$THREAD_ID" | jq '.metadata.b4.pending // [] | length'
 ```
 
-This also works after a page reload, when the client no longer has the stream that carried the `interrupt` event. See [Permissions](/docs/permissions#resuming-an-interrupted-run) and [Agent Protocol](/docs/dev-server/agent-protocol#approve-a-tool).
+You can repeat the read after a reload. See [Permissions](/docs/permissions#resuming-an-interrupted-run) and [Agent Protocol](/docs/dev-server/agent-protocol#approve-a-tool).
 
 ## `b4 verify` fails
 

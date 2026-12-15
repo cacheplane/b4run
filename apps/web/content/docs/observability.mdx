@@ -32,7 +32,7 @@ A HITL permission interrupt appears in LangSmith as a tool run with status `inte
 
 ## Live SSE streaming (no account required)
 
-No LangSmith account? You can use the dev server's `runs/stream` endpoint, which streams every event in real time over SSE. Each event has a type (`chunk`, `tool_call`, `tool_result`, `plan_update`, `interrupt`, `subagent.*`, `done`) and a JSON payload you can pipe to any terminal or client. See [Agent Protocol](/docs/dev-server/agent-protocol) for the full event-type table and connection instructions.
+For local diagnostics, use [Agent Protocol](/docs/dev-server/agent-protocol) with `POST /runs/stream` and select the [output modes](/docs/recipes/stream-output) you need. Read the final Run status separately. Keep prompts, credentials and approval grants out of diagnostic logs.
 
 ## Related
 

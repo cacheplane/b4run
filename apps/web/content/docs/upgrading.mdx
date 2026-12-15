@@ -2,6 +2,50 @@
 
 B4.run is pre-1.0 and the API is still moving. So pin a version, read what changed, and upgrade on purpose. This page covers the upgrade workflow and the changes that need action, labeled with the version each one landed in. The full list of changes lives on GitHub.
 
+## Coordinated Agent Protocol (unreleased, breaking)
+
+Upgrade the server and its consumers together. An older CLI with the same
+development version can expose different routes. Wait for a qualified release,
+pin every direct `@b4run` dependency to its exact matching version, commit
+the lockfile and verify the resolved SDK, CLI and storage packages in a
+clean install. Track the Mac, phone, hub and chart versions independently.
+Verify the client floor and protocol negotiation before enabling features.
+
+The coordinated host removes Thread-specific Run URLs, separate state,
+turns, events, pending interrupts, resume and Thread cancellation endpoints.
+Cancel by Run ID. Replace capability reads on `GET /agui/{routeId}` with
+Agent discovery. The server provides no compatibility aliases.
+
+Check the new defaults. An absent supplied Thread fails unless
+`if_not_exists` is `create`. Completion keeps a supplied Thread and
+deletes a temporary one. An owning creation stream requests cancellation
+on disconnect unless the host supports and the caller requests continuation.
+
+B4-aware clients require the advertised v1 extensions for recovery. Joined
+Mac and phone scopes require verified hub protocol 2 support and compatible
+clients before activation. The exact minimum builds await qualification.
+Keep generic clients on standard capabilities.
+
+1. Inventory the projects you intend to upgrade. Stop accepting work on all
+   old replicas, drain or stop active runs and verify their processes exited.
+   Reconcile uncertain tool effects before retrying anything.
+2. Back up the old runtime, workspaces, permissions, configuration and memory.
+   Use a consistent SQLite backup including committed WAL data or a consistent
+   Postgres snapshot. Keep the old history available for read-only inspection.
+3. Start a fresh runtime namespace. Node's SQLite default uses
+   `.b4/agent-protocol/v1/runtime.sqlite`. For Postgres give the Node host
+   a separate runtime prefix shared by its replicas. No automatic history
+   import or reset is part of the upgrade. Create new Threads.
+4. Update clients and proxy allowlists. Discover Agents under `/agents`,
+   create Runs under `/runs` and read state and approvals on the Thread.
+   Replace thread-scoped Run URLs, separate state and turns reads, and the
+   old resume body. Use [commands and subscriptions](/docs/dev-server/agent-protocol)
+   for decisions and replay. Verify readiness, a complete turn, reconnect
+   and an approval before admitting traffic.
+
+If a check fails, stop new admission, preserve both sets of data and
+investigate. An older runtime cannot safely continue a new Thread.
+
 ## Store and memory review (unreleased)
 
 Update review clients and proxy allowlists together. The previous candidate
@@ -52,7 +96,7 @@ for the Python public hook, version constraints and the JavaScript private-hook 
 
 ## Fixed-group versioning
 
-Every publishable B4.run package (`@b4run/cli`, `@b4run/core`, `@b4run/sdk`, the other `@b4run/*` packages and `create-b4-app`) is released together under one version number, using [Changesets](https://github.com/changesets/changesets)' fixed-group mode. If `@b4run/cli` is at `0.10.0`, so is every other package in that release. You don't need a compatibility matrix. Install matching versions and you're done.
+Every publishable B4.run package (`@b4run/cli`, `@b4run/core`, `@b4run/sdk`, the other `@b4run/*` packages and `create-b4-app`) is released together under one version number, using [Changesets](https://github.com/changesets/changesets)' fixed-group mode. If `@b4run/cli` is at `0.10.0`, so is every other package in that release. Check client, hub and deployment compatibility separately. A caret range can admit a breaking 0.x patch, so keep exact pins until the next planned upgrade.
 
 The two Helm charts (`b4-sandbox-infra`, `b4-app`) track the same version through their `appVersion` field, but they're published separately as OCI artifacts. See [Kubernetes](/docs/deployment/kubernetes) for how to pull a specific chart version.
 
@@ -106,7 +150,7 @@ Newest first. Released changes name their version; unreleased entries describe t
 
 **Unreleased.** Action required if you read raw `b4.step` CUSTOM events or persisted `additional_kwargs.b4_step` directly. The runtime now writes `B4ToolStep`: `v: 1`, `kind: "server"`, camelCase `toolCallId` on CUSTOM only, epoch-millisecond timestamps, stable source ids, and an error on failed steps. Read with `readToolStep` rather than the deprecated `readPersistedStep`; the new reader accepts both old and new stored values. Types and deprecated exports remain available.
 
-START/END retain any known step metadata without buffering the call. Actual execution-start CUSTOM events follow permission and constraint approval, including after resume. Denied calls never claim they executed. RESULT metadata, replayed `/events`, and `/turns` retain failure outcomes, display fields and producer timing. `/state` remains raw LangChain checkpoint data; it is not an AG-UI message snapshot. Provider tool results are not replayed as client tool results. See [Step events](/docs/ag-ui#step-events).
+START/END retain any known step metadata without buffering the call. Actual execution-start CUSTOM events follow permission and constraint approval, including after resume. Denied calls never claim they executed. RESULT metadata and restored activity retain failure outcomes, display fields and producer timing. Recover from the Thread and the advertised native snapshot. Provider tool results are not replayed as client tool results. See [Step events](/docs/ag-ui#step-events).
 
 ### Refresh application dependencies
 
@@ -172,11 +216,11 @@ What replaces them: wrap `<CopilotChat>` (or `<CopilotSidebar>`) in `B4Activity`
 
 The stylesheet now sits in `@layer b4-activity` and styles only the kit. The `.b4-activity*` rules and the `--b4-activity-gap`, `-font-size`, `-margin`, `-padding`, `-header-weight` and `-badge-bg` tokens are gone; the design tokens `--b4-activity-surface-alt`, `-running-bg`, `-failed-bg`, `-primary`, `-on-primary`, `-radius-card`, `-radius-pill` and `-font-mono` are new, and `-running` (`#2563eb` → `#b45309`), `-failed` (`#9f1239` → `#b91c1c`), `-complete` (`#15803d`), `-radius` (`10px` → `8px`), `-surface`, `-border`, `-text` and `-muted` are re-valued. Dark mode no longer follows the OS by default; it follows the host (`.dark`, `[data-theme="dark"]`, or `data-b4-theme="dark"` on the root). Action required if your app relied on OS-driven dark: set `data-b4-theme="auto"` on the root element, or override the tokens in your own CSS. See [AG-UI › Consuming it from a web UI](/docs/ag-ui#consuming-it-from-a-web-ui).
 
-### Threads restore their activity from `GET /threads/:thread_id/turns`
+### Thread activity in 0.14.0
 
-Landed in **0.14.0**. Action required if you read `GET /threads/:thread_id/state` to rebuild a transcript, or parse `values.messages` yourself.
-
-Every tool call's `ToolMessage` now carries a complete `additional_kwargs.b4_step` (status, start and settle times, the permission decision, and the display's icon, label and sources), the `task` tool returns a `ToolMessage` with `b4_subagent`, and the runtime stamps `b4:turn` on the head checkpoint when a run ends. A call that a permission or argument constraint denied persists and restores as a `denied` step, not a failed one. `GET /threads/:thread_id/turns` rebuilds the same `TurnsView` a live AG-UI client builds, approvals included, so prefer it over parsing `/state`. `/state.created_at` is now the checkpoint's time. Threads written before this release do not restore through `/turns`. See [Agent Protocol](/docs/dev-server/agent-protocol#reconnect-and-reconcile).
+The 0.14.0 release introduced a dedicated turns read for activity and
+approval restoration. That URL belongs to the older runtime. For coordinated
+servers, use the [Thread snapshot and replay cursor](/docs/dev-server/agent-protocol#reconnect-and-reconcile).
 
 ### AG-UI `TOOL_CALL_RESULT.content` is the tool's output
 
@@ -188,11 +232,11 @@ Landed in **0.14.0**. Action required only if an AG-UI client parsed `TOOL_CALL_
 
 Landed in **0.14.0**. Action required for AG-UI clients that rendered the `b4.subagent` activity.
 
-The `b4.subagent` activity is gone, with `B4_SUBAGENT_ACTIVITY_TYPE`, `B4SubagentActivityContent`, `SubagentActivityCard`, `b4SubagentActivityRenderer` and `subagentActivityContentSchema`. A subagent is now `SUBAGENT_STARTED` (its `subagentRunId` is the `task` tool-call id), everything it does arrives as the ordinary AG-UI events tagged `subagentRunId`, and it closes with `SUBAGENT_FINISHED` or `SUBAGENT_ERROR` before the run ends. The `task` tool call is an ordinary tool call again, with its own frames and result. In React, `B4Activity` shows each subagent as a step in its parent's turn, with the child's own steps nested (see [the activity kit entry](#the-legacy-activity-cards-are-gone-b4runag-uireact-is-the-activity-kit)). `GET /agui/{routeId}` advertises `multiAgent`. See [AG-UI › Subagents](/docs/ag-ui#subagents).
+The `b4.subagent` activity is gone, with `B4_SUBAGENT_ACTIVITY_TYPE`, `B4SubagentActivityContent`, `SubagentActivityCard`, `b4SubagentActivityRenderer` and `subagentActivityContentSchema`. A subagent is now `SUBAGENT_STARTED` (its `subagentRunId` is the `task` tool-call id), everything it does arrives as the ordinary AG-UI events tagged `subagentRunId`, and it closes with `SUBAGENT_FINISHED` or `SUBAGENT_ERROR` before the run ends. The `task` tool call is an ordinary tool call again, with its own frames and result. In React, `B4Activity` shows each subagent as a step in its parent's turn, with the child's own steps nested (see [the activity kit entry](#the-legacy-activity-cards-are-gone-b4runag-uireact-is-the-activity-kit)). For current servers, read `run.b4.agui` on the Agent. See [AG-UI › Subagents](/docs/ag-ui#subagents).
 
 ### Subagent stream events carry the root shapes
 
-Landed in **0.14.0**. Action required only if you read `subagent.*` events off `/runs/stream` or the attach digest.
+Landed in **0.14.0**. This describes the 0.14 stream. On coordinated hosts, use native AG-UI for child activity.
 
 `subagent.message { call_id, chunk }` is now `subagent.token { call_id, …identity, data, messageId }`, and `subagent.tool_call` / `subagent.tool_result` carry `name` (not `tool`) under the model's tool-call `id` (not the execution run id). New: `subagent.reasoning`, `subagent.message_end`, `subagent.tool_call_args`, and `parent_call_id` / `description` on `subagent.start`. `@b4run/testing`'s `RunResult.subagents` reads the new shapes. See [Streaming output](/docs/recipes/stream-output#sse-event-types).
 
