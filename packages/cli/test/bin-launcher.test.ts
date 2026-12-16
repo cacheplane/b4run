@@ -8,6 +8,18 @@ import { expect, test } from "vitest"
 const windows = process.platform === "win32"
 const packageRoot = fileURLToPath(new URL("../", import.meta.url))
 
+test("the CLI declares its eager runtime imports without relying on sibling hoisting", async () => {
+  const { dependencies } = JSON.parse(await readFile(join(packageRoot, "package.json"), "utf8"))
+  // An upgrade can leave LangGraph nested under core and langchain, invisible to the CLI.
+  for (const name of [
+    "@langchain/core",
+    "@langchain/langgraph",
+    "@langchain/langgraph-checkpoint",
+  ]) {
+    expect.soft(dependencies[name], name).toBeTruthy()
+  }
+})
+
 test("cold workspace install links b4 before build and launcher preserves args and exits", async () => {
   const root = await mkdtemp(join(tmpdir(), "b4-cold-bin-"))
   try {
