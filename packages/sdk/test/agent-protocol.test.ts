@@ -224,22 +224,27 @@ process.stdout.write(JSON.stringify({versions:AGENT_PROTOCOL_VERSIONS,count:fixt
     visit(join(sdkDirectory, "dist/agent-protocol/index.d.ts"))
     expect(visited.size).toBeGreaterThanOrEqual(8)
   })
-  it("compiles a consumer against built declarations and both JSON assets", () => {
+  it.each([false, true])("checks built types and assets with exact optionals %s", (exact) => {
     const directory = mkdtempSync(join(tmpdir(), "b4-contract-consumer-"))
     try {
       mkdirSync(join(directory, "node_modules/@b4run"), { recursive: true })
       symlinkSync(sdkDirectory, join(directory, "node_modules/@b4run/sdk"), "dir")
       writeFileSync(
         join(directory, "consumer.mts"),
-        `import type {AspRunResult,AspStateForkResult,ReceiptV1,B4Command} from "@b4run/sdk/agent-protocol";
+        `import type {AspMessageMetadata,AspRunResult,AspStateForkResult,ReceiptV1,B4Command} from "@b4run/sdk/agent-protocol";
 import schema from "@b4run/sdk/agent-protocol.schema.json" with {type:"json"};
 import fixtures from "@b4run/sdk/agent-protocol.fixtures.json" with {type:"json"};
+const metadata:AspMessageMetadata={provider:"test",count:2,custom:null};
+// @ts-expect-error known fields must still be strings
+const badProvider:AspMessageMetadata={provider:42};
+// @ts-expect-error extension values must still be scalar
+const badExtension:AspMessageMetadata={extra:{nested:true}};
 const run:AspRunResult={runId:"871e7ea2-7a46-4678-bcac-3a912de1b008"};
 const fork:AspStateForkResult={runId:"871e7ea2-7a46-4678-bcac-3a912de1b008",threadId:"871e7ea2-7a46-4678-bcac-3a912de1b008"};
 // @ts-expect-error closed result
 const forged:AspRunResult={runId:"id",b4:{v:1}};
 const native:ReceiptV1={submissionId:"arbitrary/native-token",submissionKind:"agui",runId:"id",turnId:"id",acceptedAt:"2026-11-05T12:00:00Z",replayed:false,disposition:"accepted"};
-void [run,fork,forged,native,schema.$defs,fixtures.manifest];`,
+void [metadata,badProvider,badExtension,run,fork,forged,native,schema.$defs,fixtures.manifest];`,
       )
       const tsc = fileURLToPath(
         new URL("../../../node_modules/typescript/bin/tsc", import.meta.url),
@@ -258,8 +263,8 @@ void [run,fork,forged,native,schema.$defs,fixtures.manifest];`,
           "ES2022",
           "--strict",
           "--exactOptionalPropertyTypes",
+          String(exact),
           "--resolveJsonModule",
-          "--skipLibCheck",
           join(directory, "consumer.mts"),
         ],
         { cwd: sdkDirectory, encoding: "utf8" },
