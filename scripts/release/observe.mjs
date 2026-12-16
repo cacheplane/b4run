@@ -7,7 +7,11 @@ import {
 } from "./adapter-normalize.mjs"
 import { extractActionsArtifactZip } from "./artifact-store.mjs"
 import { auditExecutorIdentity, authorizeAuditExecutor } from "./audit-executor.mjs"
-import { discoverManagedCandidate, discoverScheduledCandidate } from "./candidate.mjs"
+import {
+  discoverManagedCandidate,
+  discoverScheduledCandidate,
+  FAILED_0159_SHA,
+} from "./candidate.mjs"
 import {
   authenticateHistoricalOriginalEvidence,
   createHistoricalCompletion,
@@ -232,6 +236,8 @@ export async function resolveProductionCandidate({
     "candidate discovery",
   )
   const invocation = classifyProductionEvent(event)
+  if (invocation.expectedVersion === "0.15.9" || invocation.ref === FAILED_0159_SHA)
+    throw new Error("The failed 0.15.9 release cannot be resumed")
   const verifyTerminalPublication = createProductionTerminalPublicationVerifier({
     inventory,
     marker,

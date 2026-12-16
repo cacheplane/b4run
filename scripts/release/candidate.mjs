@@ -55,6 +55,35 @@ function isBelowReleaseFloor(tag, floor) {
   return version !== null && isExactSemver(version) && compareSemver(version, floor) < 0
 }
 
+// The published 0.15.9 SDK failed the strict consumer probe. Preserve the
+// exact NPM_COMPLETE draft and its failed smoke. It must never be published
+// on GitHub or selected for another transition. See the 0.15.9 incident record.
+export const FAILED_0159_SHA = "1b81701bdd858cd17e4bffb43f694e0a73fe7c4a"
+const FIX_0159_SHA = "6746ae4b62ac057647470561533983081524a961"
+
+function assertFailed0159Draft(release, tag, assets, recordBytes) {
+  const inventory = assets
+    .map(({ id, name, digest, size }) => ({ id, name, digest, size }))
+    .sort((a, b) => a.id - b.id)
+  if (
+    tag.commitSha !== FAILED_0159_SHA ||
+    tag.tagObjectSha !== "65f24606be9d36fe72b7c1f40b02de2cfc974a8d" ||
+    release.id !== 484600162 ||
+    release.draft !== true ||
+    release.immutable !== false ||
+    release.prerelease !== false ||
+    release.name !== "B4 v0.15.9" ||
+    release.target_commitish !== "main" ||
+    release.tag_name !== "untagged-721ca1a3bf73899ecbee" ||
+    sha256(release.body) !== "d33b109ed66cb67bb668c5e52dbda2c66a1b608e547ff39bb93648cd94459d3f" ||
+    sha256(recordBytes) !== "8a698c06dc1bae08768f6b029b3b9624be7c728a6e9cc1328e09a9e47add83e8" ||
+    assets.some((asset) => asset.state !== "uploaded") ||
+    sha256(JSON.stringify(inventory)) !==
+      "54033980c846b2c9cbf73ddcfa1f6a43383c67aba9a38e6bc252023f93816539"
+  )
+    throw new Error("Failed 0.15.9 release evidence has changed")
+}
+
 const MARKER_PATH = "scripts/release/controller-schema.json"
 const PRODUCTION_MAIN_REF = "refs/remotes/origin/main"
 const EXPECTED_PACKAGE_COUNT = 21
@@ -136,6 +165,11 @@ async function discoverManagedCandidateDetails({ ref, inventory, git, marker }) 
     throw new TypeError("Release inventory version delta must increase uniformly")
   }
 
+  if (
+    current.version === "0.15.10" &&
+    (await git.isAncestor({ ancestor: FIX_0159_SHA, descendant: commitSha })) !== true
+  )
+    throw new Error("0.15.10 must include the 0.15.9 SDK repair")
   const candidate = candidateIdentity(current.version, commitSha)
   if (!(await commitHasActiveMarker({ commitSha, git, marker }))) {
     return candidateDetails(
@@ -263,7 +297,7 @@ export async function discoverScheduledCandidate({
     }
     recorded.set(tag.tag, terminalRecord)
   }
-  const releases = await inspectManagedReleases({
+  const { releases, failedDraftVerified } = await inspectManagedReleases({
     releaseFloorVersion,
     records: releaseRecords,
     tagsByName,
@@ -280,10 +314,14 @@ export async function discoverScheduledCandidate({
     attestations,
     recoveryGit: terminalRecordReader,
   })
+  if ((tagsByName.has("v0.15.9") || tagsByName.has("v0.15.10")) && !failedDraftVerified)
+    throw new Error("Missing or conflicting failed 0.15.9 evidence")
   const releasesByTag = new Map(releases.map((release) => [release.tag, release]))
   const standalone = []
 
   for (const tag of tags) {
+    // Do not rediscover the retained failed draft as an orphaned tag.
+    if (failedDraftVerified && tag.tag === "v0.15.9") continue
     if (releasesByTag.has(tag.tag) || recorded.has(tag.tag)) continue
     const discovery = await discoverManagedCandidate({
       ref: tag.commitSha,
@@ -394,6 +432,8 @@ export async function discoverScheduledCandidate({
   }
 
   const newest = versionCandidates[0]
+  if (["0.15.9", "0.15.10"].includes(newest?.candidate.version) && !failedDraftVerified)
+    throw new Error("Missing failed 0.15.9 tag")
   if (newest === undefined || tagsByName.has(`v${newest.candidate.version}`)) return noCandidate()
   return arbitrateCandidate({
     candidate: newest,
@@ -647,6 +687,7 @@ async function inspectManagedReleases({
       managed.push({ release, tag })
     }
   }
+  let failedDraftVerified = false
   const seenTags = new Set()
   const releases = [...recovered]
   for (const managedRelease of managed) {
@@ -729,10 +770,22 @@ async function inspectManagedReleases({
     if (records.length !== 1) {
       throw new Error(`Managed GitHub Release ${tag} must contain exactly one release-record.json`)
     }
-    const record = await downloadJsonAsset(github, records[0], `release record for ${tag}`, {
-      maximumBytes: RELEASE_PAYLOAD_LIMITS.releaseRecordBytes,
-    })
+    const { value: record, bytes } = await downloadJsonAsset(
+      github,
+      records[0],
+      `release record for ${tag}`,
+      {
+        maximumBytes: RELEASE_PAYLOAD_LIMITS.releaseRecordBytes,
+        includeBytes: true,
+      },
+    )
     validateReleaseRecordIdentity(record, tagIdentity)
+    if (tag === "v0.15.9") {
+      assertFailed0159Draft(release, tagIdentity, assets, bytes)
+      // The original draft stays failed. Do not report a successful audit or smoke.
+      failedDraftVerified = true
+      continue
+    }
     let state = await releaseStateFromAssets({
       release,
       releaseRecord: record,
@@ -771,7 +824,7 @@ async function inspectManagedReleases({
       }),
     )
   }
-  return releases
+  return { releases, failedDraftVerified }
 }
 
 async function releaseStateFromAssets({ release, releaseRecord, assets, tagIdentity, github }) {
