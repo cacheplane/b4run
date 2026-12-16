@@ -1,5 +1,11 @@
 # @b4run/sdk
 
+## 0.15.10
+
+### Patch Changes
+
+- 6746ae4: Fix strict TypeScript declaration errors in Agent Protocol message metadata when `exactOptionalPropertyTypes` is disabled. Named fields retain their string types and extension values remain scalar.
+
 ## 0.15.9
 
 ### Patch Changes
