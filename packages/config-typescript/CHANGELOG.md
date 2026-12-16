@@ -1,5 +1,7 @@
 # @b4run/config-typescript
 
+## 0.15.10
+
 ## 0.15.9
 
 ## 0.15.8

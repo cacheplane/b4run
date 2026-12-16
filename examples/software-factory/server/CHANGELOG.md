@@ -1,5 +1,15 @@
 # @b4-example/software-factory-server
 
+## 0.0.21
+
+### Patch Changes
+
+- Updated dependencies [6746ae4]
+  - @b4run/sdk@0.15.10
+  - @b4run/cli@0.15.10
+  - @b4run/sandbox@0.15.10
+  - @b4run/workspace@0.15.10
+
 ## 0.0.20
 
 ### Patch Changes
