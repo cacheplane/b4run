@@ -1,5 +1,14 @@
 # @dawn-example/chat-web
 
+## 0.0.34
+
+### Patch Changes
+
+- Updated dependencies [3200c51]
+- Updated dependencies [2362a3b]
+- Updated dependencies [306856d]
+  - @b4run/ag-ui@0.15.9
+
 ## 0.0.33
 
 ### Patch Changes
