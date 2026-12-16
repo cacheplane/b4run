@@ -39,18 +39,18 @@ async function loadConfig(moduleId: string): Promise<ResolvedNextConfig> {
 }
 
 describe("Next TypeScript CLI configuration", () => {
-  test("pins every Next application to Next 16.4.1", () => {
+  test("pins every Next application to Next 16.4.6", () => {
     for (const [appDir] of nextApps) {
-      expect.soft(readManifest(appDir).dependencies?.next, appDir).toBe("16.4.1")
+      expect.soft(readManifest(appDir).dependencies?.next, appDir).toBe("16.4.6")
     }
     expect(
       readManifest("packages/devkit/templates/app-navlog/web", "package.json.template").dependencies
         ?.next,
-    ).toBe("16.4.1")
+    ).toBe("16.4.6")
   })
 
-  test("pins the docs MDX integration to Next 16.4.1", () => {
-    expect(readManifest("apps/web").dependencies?.["@next/mdx"]).toBe("16.4.1")
+  test("pins the docs MDX integration to Next 16.4.6", () => {
+    expect(readManifest("apps/web").dependencies?.["@next/mdx"]).toBe("16.4.6")
   })
 
   test("enables the TypeScript CLI in every resolved Next configuration", async () => {
