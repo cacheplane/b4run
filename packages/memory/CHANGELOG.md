@@ -1,5 +1,33 @@
 # @b4run/memory
 
+## 0.15.9
+
+### Patch Changes
+
+- 38ae88b: Coordinate runtime memory writes, review and maintenance on SQLite and Postgres. Recheck approvals after concurrent edits, preserve superseded history and commit derived records with their source links. Custom stores need transactional support for managed writes.
+- 28e2847: Expose Agent Protocol Store operations and conditional managed memory review. Replace legacy candidate endpoints with Store search, item retrieval, approval and deletion. Update Navlog and its template to preserve review intent across retries.
+- 63b2e05: Add generic SQLite and PostgreSQL Store adapters with conditional writes. Serialize managed memory approvals, preserve superseded history and recover committed review results after retries. Custom memory stores need transactional support for approval.
+- Updated dependencies [9e18dc8]
+- Updated dependencies [e500428]
+- Updated dependencies [3200c51]
+- Updated dependencies [9e18dc8]
+- Updated dependencies [9e18dc8]
+- Updated dependencies [9e18dc8]
+- Updated dependencies [9e18dc8]
+- Updated dependencies [9e18dc8]
+- Updated dependencies [2362a3b]
+- Updated dependencies [9e18dc8]
+- Updated dependencies [9e18dc8]
+- Updated dependencies [101bce1]
+- Updated dependencies [9e18dc8]
+- Updated dependencies [1bc3f4f]
+- Updated dependencies [306856d]
+- Updated dependencies [521c8ba]
+- Updated dependencies [28e2847]
+- Updated dependencies [63b2e05]
+  - @b4run/sdk@0.15.9
+  - @b4run/sqlite-storage@0.15.9
+
 ## 0.15.8
 
 ### Patch Changes
