@@ -1,7 +1,7 @@
 {
   "name": "@b4-example/navlog-web",
   "private": true,
-  "version": "0.0.33",
+  "version": "0.0.35",
   "type": "module",
   "scripts": {
     "dev": "next dev -p 3010",
@@ -26,7 +26,7 @@
     "@upstash/ratelimit": "^2.0.5",
     "@upstash/redis": "^1.38.2",
     "leaflet": "^1.9.4",
-    "next": "16.4.1",
+    "next": "16.4.6",
     "react": "19.2.8",
     "react-dom": "19.2.8",
     "rxjs": "7.8.1",

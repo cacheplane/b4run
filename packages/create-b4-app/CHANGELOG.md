@@ -1,5 +1,24 @@
 # create-b4-app
 
+## 0.15.10
+
+### Patch Changes
+
+- @b4run/devkit@0.15.10
+
+## 0.15.9
+
+### Patch Changes
+
+- d5be8ae: Update the Inspector and generated Navlog applications to Next.js 16.4.6. The documentation site and web examples use the same patch.
+- 1f8d1c4: Pin B4.run dependencies in new basic and navlog apps to the installed scaffolder version by default. Explicit `--dist-tag` values still take precedence. The devkit test helper now fills the navlog workspace and memory-pgvector dependency specifiers.
+- Updated dependencies [d5be8ae]
+- Updated dependencies [1f8d1c4]
+- Updated dependencies [2362a3b]
+- Updated dependencies [306856d]
+- Updated dependencies [28e2847]
+  - @b4run/devkit@0.15.9
+
 ## 0.15.8
 
 ### Patch Changes

@@ -79,15 +79,28 @@ export async function startLocalRegistry(
   }
 }
 
-export async function publishWorkspace(url: string): Promise<void> {
+export async function publishWorkspace(
+  url: string,
+  candidate?: { readonly order: readonly string[]; readonly packsDir: string },
+): Promise<void> {
   await assertUniformPublishableVersion()
   const packages = await readPublicPackages()
 
+  if (candidate) {
+    if (!/^http:\/\/127\.0\.0\.1:\d+\/$/.test(url))
+      throw new Error("Expected loopback candidate registry")
+    if (
+      packages.length !== candidate.order.length ||
+      packages.some((p) => !candidate.order.includes(p.name))
+    )
+      throw new Error("Incomplete candidate order")
+    packages.sort((a, b) => candidate.order.indexOf(a.name) - candidate.order.indexOf(b.name))
+  }
   const host = url.replace(/^https?:\/\//, "").replace(/\/$/, "")
   const publishRoot = await mkdtemp(join(tmpdir(), "b4-publish-"))
 
   try {
-    const packsDir = await mkdtemp(join(publishRoot, "packs-"))
+    const packsDir = candidate?.packsDir ?? (await mkdtemp(join(publishRoot, "packs-")))
     const npmCacheDir = await mkdtemp(join(publishRoot, "npm-cache-"))
 
     // npm config passed as env, the highest-precedence config layer after the command

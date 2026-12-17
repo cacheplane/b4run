@@ -1,5 +1,17 @@
 # @b4run/devkit
 
+## 0.15.10
+
+## 0.15.9
+
+### Patch Changes
+
+- d5be8ae: Update the Inspector and generated Navlog applications to Next.js 16.4.6. The documentation site and web examples use the same patch.
+- 1f8d1c4: Pin B4.run dependencies in new basic and navlog apps to the installed scaffolder version by default. Explicit `--dist-tag` values still take precedence. The devkit test helper now fills the navlog workspace and memory-pgvector dependency specifiers.
+- 2362a3b: Add authenticated Node WebSocket subscriptions and recovery. Share Thread authorization, admission, execution and replay between native AG-UI and Agent Protocol on coordinated hosts. Distinguish readiness from liveness, advertise host limits, and scope CopilotKit replay to the intended Agent.
+- 306856d: Replace the previous thread-scoped HTTP dialect with standard Agent, Thread and Run resources, commands and durable SSE observation. Update consumers to discover native capabilities through Agent resources and control individual Runs by ID. Durable operations require a coordinated storage provider.
+- 28e2847: Expose Agent Protocol Store operations and conditional managed memory review. Replace legacy candidate endpoints with Store search, item retrieval, approval and deletion. Update Navlog and its template to preserve review intent across retries.
+
 ## 0.15.8
 
 ## 0.15.7

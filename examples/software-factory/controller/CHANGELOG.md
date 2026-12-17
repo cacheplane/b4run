@@ -1,5 +1,48 @@
 # @b4-example/software-factory-controller
 
+## 0.0.19
+
+### Patch Changes
+
+- Updated dependencies [6746ae4]
+  - @b4run/sdk@0.15.10
+  - @b4run/cli@0.15.10
+  - @b4run/sandbox@0.15.10
+  - @b4run/workspace@0.15.10
+
+## 0.0.18
+
+### Patch Changes
+
+- Updated dependencies [9e18dc8]
+- Updated dependencies [e500428]
+- Updated dependencies [3e3dead]
+- Updated dependencies [3200c51]
+- Updated dependencies [9e18dc8]
+- Updated dependencies [9e18dc8]
+- Updated dependencies [9e18dc8]
+- Updated dependencies [9e18dc8]
+- Updated dependencies [9e18dc8]
+- Updated dependencies [9e18dc8]
+- Updated dependencies [9e18dc8]
+- Updated dependencies [2362a3b]
+- Updated dependencies [9e18dc8]
+- Updated dependencies [9e18dc8]
+- Updated dependencies [dd4271c]
+- Updated dependencies [101bce1]
+- Updated dependencies [9e18dc8]
+- Updated dependencies [1bc3f4f]
+- Updated dependencies [38ae88b]
+- Updated dependencies [306856d]
+- Updated dependencies [521c8ba]
+- Updated dependencies [28e2847]
+- Updated dependencies [4190d2a]
+- Updated dependencies [63b2e05]
+  - @b4run/cli@0.15.9
+  - @b4run/sdk@0.15.9
+  - @b4run/sandbox@0.15.9
+  - @b4run/workspace@0.15.9
+
 ## 0.0.17
 
 ### Patch Changes

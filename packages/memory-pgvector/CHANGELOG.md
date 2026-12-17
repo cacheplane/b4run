@@ -1,5 +1,22 @@
 # @b4run/memory-pgvector
 
+## 0.15.10
+
+### Patch Changes
+
+- @b4run/memory@0.15.10
+
+## 0.15.9
+
+### Patch Changes
+
+- 38ae88b: Coordinate runtime memory writes, review and maintenance on SQLite and Postgres. Recheck approvals after concurrent edits, preserve superseded history and commit derived records with their source links. Custom stores need transactional support for managed writes.
+- 63b2e05: Add generic SQLite and PostgreSQL Store adapters with conditional writes. Serialize managed memory approvals, preserve superseded history and recover committed review results after retries. Custom memory stores need transactional support for approval.
+- Updated dependencies [38ae88b]
+- Updated dependencies [28e2847]
+- Updated dependencies [63b2e05]
+  - @b4run/memory@0.15.9
+
 ## 0.15.8
 
 ### Patch Changes

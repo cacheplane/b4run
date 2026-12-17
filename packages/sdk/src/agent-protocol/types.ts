@@ -244,8 +244,7 @@ export type AspMessageMetadata = {
   readonly threadId?: string
   readonly systemFingerprint?: string
   readonly serviceTier?: string
-  readonly [key: string]: AspMetadataScalar
-}
+} & { readonly [key: string]: AspMetadataScalar }
 export type AspContentBlock =
   | AspTextContentBlock
   | AspInvalidToolCall

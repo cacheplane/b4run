@@ -155,7 +155,7 @@ const SCRIPT_PIN_PATH = path.join(ROOT, SCRIPT_PIN_FIXTURE)
 // A later authenticated evidence-only PR may update derived data pins and this checksum.
 // Repinned for the three Agent Protocol SDK contract subpaths and packed asset inventory.
 const STARTING_SCRIPT_PIN_SHA256 =
-  "8317e55df4b5a9d5437b8df99b585dc7db02f64ac099b430dcb4aa4e7697ef75"
+  "b736dcdc06b255725fe7d3538585e016c4dd0f6c7cd218647b3e98184be97c0d"
 const SHA256_HEX = /^[0-9a-f]{64}$/u
 const workflowExpression = (value) => `\${{ ${value} }}`
 const SCRIPT_REFERENCE = /(?:^|[\s;&|"'(])(scripts\/[\w.-]+(?:\/[\w.-]+)*)/gu

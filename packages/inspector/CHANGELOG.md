@@ -1,5 +1,30 @@
 # @b4run/inspector
 
+## 0.15.10
+
+### Patch Changes
+
+- @b4run/core@0.15.10
+- @b4run/memory@0.15.10
+
+## 0.15.9
+
+### Patch Changes
+
+- d5be8ae: Update the Inspector and generated Navlog applications to Next.js 16.4.6. The documentation site and web examples use the same patch.
+- 38ae88b: Coordinate runtime memory writes, review and maintenance on SQLite and Postgres. Recheck approvals after concurrent edits, preserve superseded history and commit derived records with their source links. Custom stores need transactional support for managed writes.
+- Updated dependencies [9e18dc8]
+- Updated dependencies [9e18dc8]
+- Updated dependencies [9e18dc8]
+- Updated dependencies [9e18dc8]
+- Updated dependencies [1bc3f4f]
+- Updated dependencies [38ae88b]
+- Updated dependencies [0877015]
+- Updated dependencies [28e2847]
+- Updated dependencies [63b2e05]
+  - @b4run/core@0.15.9
+  - @b4run/memory@0.15.9
+
 ## 0.15.8
 
 ### Patch Changes

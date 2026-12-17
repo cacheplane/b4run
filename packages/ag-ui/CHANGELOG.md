@@ -1,5 +1,38 @@
 # @b4run/ag-ui
 
+## 0.15.10
+
+### Patch Changes
+
+- Updated dependencies [6746ae4]
+  - @b4run/sdk@0.15.10
+
+## 0.15.9
+
+### Patch Changes
+
+- 3200c51: Make ordinary Stop cooperative for native graph runs: finish the active superstep and synchronous checkpoint writes, retain thread and request ownership until settlement, and prevent fresh input from replaying pending old actions. Keep hard aborts separate, preserve natural completion and independent errors, and report an observed Stop consistently through Agent Protocol and AG-UI. Opaque route contexts receive an optional separate stop signal; tool work and nested calls remain part of their awaited parent step.
+- 2362a3b: Add authenticated Node WebSocket subscriptions and recovery. Share Thread authorization, admission, execution and replay between native AG-UI and Agent Protocol on coordinated hosts. Distinguish readiness from liveness, advertise host limits, and scope CopilotKit replay to the intended Agent.
+- 306856d: Replace the previous thread-scoped HTTP dialect with standard Agent, Thread and Run resources, commands and durable SSE observation. Update consumers to discover native capabilities through Agent resources and control individual Runs by ID. Durable operations require a coordinated storage provider.
+- Updated dependencies [9e18dc8]
+- Updated dependencies [e500428]
+- Updated dependencies [3200c51]
+- Updated dependencies [9e18dc8]
+- Updated dependencies [9e18dc8]
+- Updated dependencies [9e18dc8]
+- Updated dependencies [9e18dc8]
+- Updated dependencies [2362a3b]
+- Updated dependencies [9e18dc8]
+- Updated dependencies [9e18dc8]
+- Updated dependencies [101bce1]
+- Updated dependencies [9e18dc8]
+- Updated dependencies [1bc3f4f]
+- Updated dependencies [306856d]
+- Updated dependencies [521c8ba]
+- Updated dependencies [28e2847]
+- Updated dependencies [63b2e05]
+  - @b4run/sdk@0.15.9
+
 ## 0.15.8
 
 ### Patch Changes

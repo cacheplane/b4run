@@ -5,8 +5,14 @@ import { dirname, join, relative } from "node:path"
 import type { Plugin } from "esbuild"
 
 const BUILTIN_NAMESPACE = "b4-vercel-literal-node-builtin"
-const PG_NATIVE_NAMESPACE = "b4-vercel-optional-pg-native"
-const PG_NATIVE_CLIENT_PATH = join("lib", "native", "client.js")
+const OPTIONAL_NATIVE_NAMESPACE = "b4-vercel-optional-native"
+// Only these call sites catch MODULE_NOT_FOUND and provide a JS fallback.
+// In particular, LangSmith can bring ws into an otherwise HTTP-only bundle.
+const nativeImporters = new Map([
+  ["pg-native", { name: "pg", path: join("lib", "native", "client.js") }],
+  ["bufferutil", { name: "ws", path: join("lib", "buffer-util.js") }],
+  ["utf-8-validate", { name: "ws", path: join("lib", "validation.js") }],
+])
 const LANGCHAIN_UNIVERSAL_PATH = join("dist", "chat_models", "universal.js")
 /**
  * The one non-literal dynamic import in `langchain`: `initChatModel` loads a
@@ -38,7 +44,9 @@ function literalBuiltinSpecifier(specifier: string): string | undefined {
   return `node:${bareSpecifier}`
 }
 
-async function isOptionalPgNativeImporter(importer: string): Promise<boolean> {
+async function isOptionalNativeImporter(importer: string, dependency: string): Promise<boolean> {
+  const expected = nativeImporters.get(dependency)
+  if (!expected) return false
   let realImporter: string
   try {
     realImporter = await realpath(importer)
@@ -46,8 +54,11 @@ async function isOptionalPgNativeImporter(importer: string): Promise<boolean> {
     return false
   }
 
-  const packageRoot = dirname(dirname(dirname(realImporter)))
-  if (relative(packageRoot, realImporter) !== PG_NATIVE_CLIENT_PATH) return false
+  const packageRoot =
+    expected.name === "pg"
+      ? dirname(dirname(dirname(realImporter)))
+      : dirname(dirname(realImporter))
+  if (relative(packageRoot, realImporter) !== expected.path) return false
 
   let manifest: PackageManifest
   try {
@@ -58,11 +69,11 @@ async function isOptionalPgNativeImporter(importer: string): Promise<boolean> {
 
   const peers = record(manifest.peerDependencies)
   const peerMetadata = record(manifest.peerDependenciesMeta)
-  const pgNativeMetadata = record(peerMetadata?.["pg-native"])
+  const metadata = record(peerMetadata?.[dependency])
   return (
-    manifest.name === "pg" &&
-    typeof peers?.["pg-native"] === "string" &&
-    pgNativeMetadata?.optional === true
+    manifest.name === expected.name &&
+    typeof peers?.[dependency] === "string" &&
+    metadata?.optional === true
   )
 }
 
@@ -84,15 +95,18 @@ export function createVercelNodeCompatibilityPlugin(): Plugin {
   return {
     name: "b4-vercel-node-compatibility",
     setup(build) {
-      build.onResolve({ filter: /^pg-native$/ }, async (args) => {
-        if (args.kind !== "require-call" || !(await isOptionalPgNativeImporter(args.importer))) {
+      build.onResolve({ filter: /^(pg-native|bufferutil|utf-8-validate)$/ }, async (args) => {
+        if (
+          args.kind !== "require-call" ||
+          !(await isOptionalNativeImporter(args.importer, args.path))
+        ) {
           return undefined
         }
-        return { namespace: PG_NATIVE_NAMESPACE, path: args.path }
+        return { namespace: OPTIONAL_NATIVE_NAMESPACE, path: args.path }
       })
 
-      build.onLoad({ filter: /.*/, namespace: PG_NATIVE_NAMESPACE }, () => ({
-        contents: `const error = new Error("Cannot find module 'pg-native'")
+      build.onLoad({ filter: /.*/, namespace: OPTIONAL_NATIVE_NAMESPACE }, (args) => ({
+        contents: `const error = new Error("Cannot find module '${args.path}'")
 error.code = "MODULE_NOT_FOUND"
 throw error
 `,

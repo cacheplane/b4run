@@ -16,9 +16,11 @@ import {
 } from "../candidate.mjs"
 import { CANONICAL_RELEASE_PACKAGE_ORDER } from "../manifest.mjs"
 import { abandonmentReleaseMarker, canonicalReleaseBody, parseReleaseMarker } from "../metadata.mjs"
+import { resolveProductionCandidate } from "../observe.mjs"
 import { canonicalReleaseRecordBytes } from "../release-record.mjs"
 import { canonicalTerminalRecordBytes } from "../terminal-record-store.mjs"
 import { canonicalAuditResultBytes } from "../terminal-records.mjs"
+import failed0159 from "./fixtures/failed-0159.json" with { type: "json" }
 import { observationForMarker } from "./support/marker-observation.mjs"
 import {
   TAGGED_COMMIT,
@@ -2884,4 +2886,123 @@ test("direct scheduled historical discovery uses the same fresh production termi
   assert.equal(freshChecks, 1)
   assert.equal(result.candidate.version, "0.15.5")
   assert.notEqual(result.state, "AUDIT_COMPLETE")
+})
+
+const failedSha = "1b81701bdd858cd17e4bffb43f694e0a73fe7c4a"
+const fixSha = "6746ae4b62ac057647470561533983081524a961"
+function failedDraftFixture(change = () => {}) {
+  const repository = repositoryFixture([
+    commit(BASE_SHA, "0.15.8"),
+    commit(failedSha, "0.15.9", { parent: BASE_SHA, marker: true }),
+    commit(fixSha, "0.15.9", { parent: failedSha, marker: true }),
+    commit(SHA_23, "0.15.10", { parent: fixSha, marker: true }),
+  ])
+  const { marker, assets, record } = failed0159
+  const release = {
+    id: 484600162,
+    name: "B4 v0.15.9",
+    target_commitish: "main",
+    tag_name: "untagged-721ca1a3bf73899ecbee",
+    draft: true,
+    immutable: false,
+    prerelease: false,
+    body: canonicalReleaseBody({ marker, manifest: null }),
+    assets: assets.map(([id, name, digest, size]) => ({
+      id,
+      name,
+      digest,
+      size,
+      state: "uploaded",
+    })),
+    record: canonicalReleaseRecordBytes(record),
+  }
+  const tag = tagRef("0.15.9", failedSha)
+  tag.object.sha = "65f24606be9d36fe72b7c1f40b02de2cfc974a8d"
+  const tags = [tag],
+    releases = [release]
+  const ancestor = repository.git.isAncestor
+  repository.git.isAncestor = async (query) =>
+    query.descendant === SHA_23 ? query.ancestor === fixSha : ancestor(query)
+  change({ tag, release, tags, releases, git: repository.git })
+  return {
+    git: repository.git,
+    inventory: repository.inventory,
+    github: githubFixture({ tags, releases }),
+    marker: ACTIVE_MARKER,
+    terminalRecordRef: RECORD_REF,
+  }
+}
+
+test("only the unchanged failed 0.15.9 draft yields to the fixed successor", async () => {
+  const options = failedDraftFixture()
+  const selected = await discoverScheduledCandidate(options)
+  assert.deepEqual(selected, selectedCandidate("0.15.10", SHA_23, "CANDIDATE_VALIDATED"))
+  const exact = await resolveProductionCandidate({
+    ...options,
+    event: { inputs: { version: "0.15.10", commitSha: SHA_23 } },
+  })
+  assert.deepEqual(exact, selected)
+  const other = await discoverScheduledCandidate(
+    failedDraftFixture(({ tags }) => tags.push(tagRef("0.15.10", SHA_23))),
+  )
+  assert.equal(other.state, "CANDIDATE_TAGGED")
+  assert.equal(other.candidate.commitSha, SHA_23)
+})
+
+test("the failed 0.15.9 draft cannot be directly resumed", async () => {
+  for (const event of [
+    { inputs: { version: "0.15.9", commitSha: failedSha } },
+    { ref: "refs/heads/main", after: failedSha },
+  ]) {
+    await assert.rejects(
+      resolveProductionCandidate({ ...failedDraftFixture(), event }),
+      /0\.15\.9/u,
+    )
+  }
+})
+
+test("0.15.9 disposition refuses missing, changed or conflicting release evidence", async () => {
+  for (const change of [
+    ({ release }) => {
+      release.draft = false
+    },
+    ({ release }) => {
+      release.id++
+    },
+    ({ release }) => {
+      release.body += " "
+    },
+    ({ release }) => {
+      release.assets.pop()
+    },
+    ({ release }) => {
+      release.assets[0].digest = `sha256:${"0".repeat(64)}`
+    },
+    ({ release }) => {
+      release.assets[0].state = "new"
+    },
+    ({ release }) => {
+      release.record = Buffer.concat([release.record, Buffer.from(" ")])
+    },
+    ({ tag }) => {
+      tag.object.sha = SHA_21
+    },
+    ({ tags }) => {
+      tags.pop()
+    },
+    ({ releases }) => {
+      releases.pop()
+    },
+    ({ releases, release }) => {
+      releases.push({ ...release, id: 123 })
+    },
+    ({ git }) => {
+      git.isAncestor = async ({ ancestor }) => ancestor !== fixSha
+    },
+  ])
+    await assert.rejects(
+      discoverScheduledCandidate(failedDraftFixture(change)),
+      undefined,
+      String(change),
+    )
 })

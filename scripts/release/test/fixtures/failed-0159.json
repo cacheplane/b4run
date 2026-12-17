@@ -1,0 +1,446 @@
+{
+  "marker": {
+    "abandonmentSha256": null,
+    "attestationSet": {
+      "commitSha": "1b81701bdd858cd17e4bffb43f694e0a73fe7c4a",
+      "repository": "cacheplane/b4run",
+      "runAttempt": 1,
+      "sourceRef": "refs/tags/v0.15.9",
+      "subjects": [
+        {
+          "bundleName": "manifest.json.intoto.jsonl",
+          "bundleSha256": "7e674082719da5388f3c8d6b4e792f99b2c41c0993992877e7851a0d621953c2",
+          "subjectName": "manifest.json",
+          "subjectSha256": "2b32590d409327bb5ecd96de41cd8badc5609dea213df4849c7ddf0582b5ad94"
+        },
+        {
+          "bundleName": "b4run-config-biome-0.15.9.tgz.intoto.jsonl",
+          "bundleSha256": "7e674082719da5388f3c8d6b4e792f99b2c41c0993992877e7851a0d621953c2",
+          "subjectName": "b4run-config-biome-0.15.9.tgz",
+          "subjectSha256": "9fb872136f792eab5e5103a1466c5485178d9ac38df73edd93ebcaeb418ce2ee"
+        },
+        {
+          "bundleName": "b4run-config-typescript-0.15.9.tgz.intoto.jsonl",
+          "bundleSha256": "7e674082719da5388f3c8d6b4e792f99b2c41c0993992877e7851a0d621953c2",
+          "subjectName": "b4run-config-typescript-0.15.9.tgz",
+          "subjectSha256": "7f0dc3551488a937e7f3d0be9dab0d614990c6ed9df5459363c01a818a4777a0"
+        },
+        {
+          "bundleName": "b4run-devkit-0.15.9.tgz.intoto.jsonl",
+          "bundleSha256": "7e674082719da5388f3c8d6b4e792f99b2c41c0993992877e7851a0d621953c2",
+          "subjectName": "b4run-devkit-0.15.9.tgz",
+          "subjectSha256": "791547a48c98b328a26824ea0ac55104a0bedf070ef9f8fbc74e315c1e09976d"
+        },
+        {
+          "bundleName": "b4run-sdk-0.15.9.tgz.intoto.jsonl",
+          "bundleSha256": "7e674082719da5388f3c8d6b4e792f99b2c41c0993992877e7851a0d621953c2",
+          "subjectName": "b4run-sdk-0.15.9.tgz",
+          "subjectSha256": "6bb6b709b6d6b7fab087fa9a0e2a8941f5ff7c1ae63b906b2d9b94a4dd21d51d"
+        },
+        {
+          "bundleName": "b4run-ag-ui-0.15.9.tgz.intoto.jsonl",
+          "bundleSha256": "7e674082719da5388f3c8d6b4e792f99b2c41c0993992877e7851a0d621953c2",
+          "subjectName": "b4run-ag-ui-0.15.9.tgz",
+          "subjectSha256": "d9ae93c2c6bdfedc9959b694005d13791026de40c96e9f013eef91b8c00169d5"
+        },
+        {
+          "bundleName": "b4run-langgraph-0.15.9.tgz.intoto.jsonl",
+          "bundleSha256": "7e674082719da5388f3c8d6b4e792f99b2c41c0993992877e7851a0d621953c2",
+          "subjectName": "b4run-langgraph-0.15.9.tgz",
+          "subjectSha256": "9f046ac8fd5afc0ece2d35a18a598a7551f96f9707af60cff0e9ec756155ab3d"
+        },
+        {
+          "bundleName": "b4run-permissions-0.15.9.tgz.intoto.jsonl",
+          "bundleSha256": "7e674082719da5388f3c8d6b4e792f99b2c41c0993992877e7851a0d621953c2",
+          "subjectName": "b4run-permissions-0.15.9.tgz",
+          "subjectSha256": "c1741b5a4674bbf5a8dc444c4f5be7ca75f73eee3bba0675a6a3f19397bd022c"
+        },
+        {
+          "bundleName": "b4run-postgres-storage-0.15.9.tgz.intoto.jsonl",
+          "bundleSha256": "7e674082719da5388f3c8d6b4e792f99b2c41c0993992877e7851a0d621953c2",
+          "subjectName": "b4run-postgres-storage-0.15.9.tgz",
+          "subjectSha256": "d5527999a06f1e811708e34ab8deb6969a409f3dae1f39cd23aaeaf6bca50079"
+        },
+        {
+          "bundleName": "b4run-workspace-0.15.9.tgz.intoto.jsonl",
+          "bundleSha256": "7e674082719da5388f3c8d6b4e792f99b2c41c0993992877e7851a0d621953c2",
+          "subjectName": "b4run-workspace-0.15.9.tgz",
+          "subjectSha256": "31d2204bc8f0ab45cbfd7099cc20330b6db4b295599a706f689d4c45acc23d57"
+        },
+        {
+          "bundleName": "b4run-sandbox-0.15.9.tgz.intoto.jsonl",
+          "bundleSha256": "7e674082719da5388f3c8d6b4e792f99b2c41c0993992877e7851a0d621953c2",
+          "subjectName": "b4run-sandbox-0.15.9.tgz",
+          "subjectSha256": "d8cfe4be827ae7f0f3ae042317719609cc450c53152c8a90d66bf37d6531be6d"
+        },
+        {
+          "bundleName": "b4run-sqlite-storage-0.15.9.tgz.intoto.jsonl",
+          "bundleSha256": "7e674082719da5388f3c8d6b4e792f99b2c41c0993992877e7851a0d621953c2",
+          "subjectName": "b4run-sqlite-storage-0.15.9.tgz",
+          "subjectSha256": "1f0ab151191aa0cad03c4968567a6577da9116656b85220b5a44f780430bd783"
+        },
+        {
+          "bundleName": "b4run-core-0.15.9.tgz.intoto.jsonl",
+          "bundleSha256": "7e674082719da5388f3c8d6b4e792f99b2c41c0993992877e7851a0d621953c2",
+          "subjectName": "b4run-core-0.15.9.tgz",
+          "subjectSha256": "124b8e89b8ec4d21406683ec0f1ff5ac539ffca2fb19ab893c131fec975f0898"
+        },
+        {
+          "bundleName": "b4run-langchain-0.15.9.tgz.intoto.jsonl",
+          "bundleSha256": "7e674082719da5388f3c8d6b4e792f99b2c41c0993992877e7851a0d621953c2",
+          "subjectName": "b4run-langchain-0.15.9.tgz",
+          "subjectSha256": "021ef94c1b71842a06a4b4fc708c62472705b1c8e03f9cdeaeeb55693a9019e1"
+        },
+        {
+          "bundleName": "b4run-memory-0.15.9.tgz.intoto.jsonl",
+          "bundleSha256": "7e674082719da5388f3c8d6b4e792f99b2c41c0993992877e7851a0d621953c2",
+          "subjectName": "b4run-memory-0.15.9.tgz",
+          "subjectSha256": "bce2a8774d1a295a2e77c1a0d01a521529914c6cc135f4c278da1b9d240aca3a"
+        },
+        {
+          "bundleName": "b4run-cli-0.15.9.tgz.intoto.jsonl",
+          "bundleSha256": "7e674082719da5388f3c8d6b4e792f99b2c41c0993992877e7851a0d621953c2",
+          "subjectName": "b4run-cli-0.15.9.tgz",
+          "subjectSha256": "9aff7edc65c9d0e9d0c32aeed03c071f20cfd2c47250df627512480570cd5942"
+        },
+        {
+          "bundleName": "b4run-inspector-0.15.9.tgz.intoto.jsonl",
+          "bundleSha256": "7e674082719da5388f3c8d6b4e792f99b2c41c0993992877e7851a0d621953c2",
+          "subjectName": "b4run-inspector-0.15.9.tgz",
+          "subjectSha256": "191b8c2fc2f8d4e4d329285983bb0f7718a0d6e9dcfad657683e0fcf049b2f86"
+        },
+        {
+          "bundleName": "b4run-memory-pgvector-0.15.9.tgz.intoto.jsonl",
+          "bundleSha256": "7e674082719da5388f3c8d6b4e792f99b2c41c0993992877e7851a0d621953c2",
+          "subjectName": "b4run-memory-pgvector-0.15.9.tgz",
+          "subjectSha256": "dae9ed4fc83a23fbba3b23bdff6bbcee57bb9e4420a648a828f7fd6b8391e897"
+        },
+        {
+          "bundleName": "b4run-testing-0.15.9.tgz.intoto.jsonl",
+          "bundleSha256": "7e674082719da5388f3c8d6b4e792f99b2c41c0993992877e7851a0d621953c2",
+          "subjectName": "b4run-testing-0.15.9.tgz",
+          "subjectSha256": "a0faf12ece97393541872c701a149131578cace7ec1344c518ca27a7bc9df08c"
+        },
+        {
+          "bundleName": "b4run-evals-0.15.9.tgz.intoto.jsonl",
+          "bundleSha256": "7e674082719da5388f3c8d6b4e792f99b2c41c0993992877e7851a0d621953c2",
+          "subjectName": "b4run-evals-0.15.9.tgz",
+          "subjectSha256": "5f293bb79aacd295e0528bfb967af59d055af9557fa58a1383ddc3e59be50d1f"
+        },
+        {
+          "bundleName": "b4run-vite-plugin-0.15.9.tgz.intoto.jsonl",
+          "bundleSha256": "7e674082719da5388f3c8d6b4e792f99b2c41c0993992877e7851a0d621953c2",
+          "subjectName": "b4run-vite-plugin-0.15.9.tgz",
+          "subjectSha256": "189bf6e62b041872e1a5c6fa7ea7d23a198676fc76cdfa29d968cff68835f1df"
+        },
+        {
+          "bundleName": "create-b4-app-0.15.9.tgz.intoto.jsonl",
+          "bundleSha256": "7e674082719da5388f3c8d6b4e792f99b2c41c0993992877e7851a0d621953c2",
+          "subjectName": "create-b4-app-0.15.9.tgz",
+          "subjectSha256": "d6f19cdbaa39733047ae80224b8612844d4b7e405d8c2bfa2717443d945242c0"
+        }
+      ],
+      "workflow": ".github/workflows/release.yml",
+      "workflowRunId": 49766156335
+    },
+    "audit": null,
+    "baseAssetSetSha256": "559781f571dc5dc27af7ebd61c345868d21bbbf2f661cab649ba31c70dfe4f82",
+    "commitSha": "1b81701bdd858cd17e4bffb43f694e0a73fe7c4a",
+    "epoch": "fixed-group-v1",
+    "manifestSha256": "2b32590d409327bb5ecd96de41cd8badc5609dea213df4849c7ddf0582b5ad94",
+    "npmEvidenceSha256": "be4c8297585fc4215b0f29e9c618b3d565b56cfd235743ac3b62fe6b0a97378d",
+    "phase": "NPM_COMPLETE",
+    "releaseRecordSha256": "8a698c06dc1bae08768f6b029b3b9624be7c728a6e9cc1328e09a9e47add83e8",
+    "revision": 3,
+    "schemaVersion": 1,
+    "smoke": null,
+    "tag": "v0.15.9",
+    "version": "0.15.9"
+  },
+  "assets": [
+    [
+      889869116,
+      "release-record.json",
+      "sha256:8a698c06dc1bae08768f6b029b3b9624be7c728a6e9cc1328e09a9e47add83e8",
+      470
+    ],
+    [
+      889869256,
+      "manifest.json",
+      "sha256:2b32590d409327bb5ecd96de41cd8badc5609dea213df4849c7ddf0582b5ad94",
+      11800
+    ],
+    [
+      889869442,
+      "b4run-config-biome-0.15.9.tgz",
+      "sha256:9fb872136f792eab5e5103a1466c5485178d9ac38df73edd93ebcaeb418ce2ee",
+      2357
+    ],
+    [
+      889869651,
+      "b4run-config-typescript-0.15.9.tgz",
+      "sha256:7f0dc3551488a937e7f3d0be9dab0d614990c6ed9df5459363c01a818a4777a0",
+      2512
+    ],
+    [
+      889869845,
+      "b4run-devkit-0.15.9.tgz",
+      "sha256:791547a48c98b328a26824ea0ac55104a0bedf070ef9f8fbc74e315c1e09976d",
+      801359
+    ],
+    [
+      889870066,
+      "b4run-sdk-0.15.9.tgz",
+      "sha256:6bb6b709b6d6b7fab087fa9a0e2a8941f5ff7c1ae63b906b2d9b94a4dd21d51d",
+      224953
+    ],
+    [
+      889870253,
+      "b4run-ag-ui-0.15.9.tgz",
+      "sha256:d9ae93c2c6bdfedc9959b694005d13791026de40c96e9f013eef91b8c00169d5",
+      218066
+    ],
+    [
+      889870454,
+      "b4run-langgraph-0.15.9.tgz",
+      "sha256:9f046ac8fd5afc0ece2d35a18a598a7551f96f9707af60cff0e9ec756155ab3d",
+      37612
+    ],
+    [
+      889870680,
+      "b4run-permissions-0.15.9.tgz",
+      "sha256:c1741b5a4674bbf5a8dc444c4f5be7ca75f73eee3bba0675a6a3f19397bd022c",
+      24841
+    ],
+    [
+      889870837,
+      "b4run-postgres-storage-0.15.9.tgz",
+      "sha256:d5527999a06f1e811708e34ab8deb6969a409f3dae1f39cd23aaeaf6bca50079",
+      128725
+    ],
+    [
+      889871032,
+      "b4run-workspace-0.15.9.tgz",
+      "sha256:31d2204bc8f0ab45cbfd7099cc20330b6db4b295599a706f689d4c45acc23d57",
+      55453
+    ],
+    [
+      889871223,
+      "b4run-sandbox-0.15.9.tgz",
+      "sha256:d8cfe4be827ae7f0f3ae042317719609cc450c53152c8a90d66bf37d6531be6d",
+      93587
+    ],
+    [
+      889871432,
+      "b4run-sqlite-storage-0.15.9.tgz",
+      "sha256:1f0ab151191aa0cad03c4968567a6577da9116656b85220b5a44f780430bd783",
+      102402
+    ],
+    [
+      889871591,
+      "b4run-core-0.15.9.tgz",
+      "sha256:124b8e89b8ec4d21406683ec0f1ff5ac539ffca2fb19ab893c131fec975f0898",
+      136215
+    ],
+    [
+      889871774,
+      "b4run-langchain-0.15.9.tgz",
+      "sha256:021ef94c1b71842a06a4b4fc708c62472705b1c8e03f9cdeaeeb55693a9019e1",
+      130915
+    ],
+    [
+      889871936,
+      "b4run-memory-0.15.9.tgz",
+      "sha256:bce2a8774d1a295a2e77c1a0d01a521529914c6cc135f4c278da1b9d240aca3a",
+      72512
+    ],
+    [
+      889872125,
+      "b4run-cli-0.15.9.tgz",
+      "sha256:9aff7edc65c9d0e9d0c32aeed03c071f20cfd2c47250df627512480570cd5942",
+      1090894
+    ],
+    [
+      889872338,
+      "b4run-inspector-0.15.9.tgz",
+      "sha256:191b8c2fc2f8d4e4d329285983bb0f7718a0d6e9dcfad657683e0fcf049b2f86",
+      12303727
+    ],
+    [
+      889872675,
+      "b4run-memory-pgvector-0.15.9.tgz",
+      "sha256:dae9ed4fc83a23fbba3b23bdff6bbcee57bb9e4420a648a828f7fd6b8391e897",
+      30084
+    ],
+    [
+      889872863,
+      "b4run-testing-0.15.9.tgz",
+      "sha256:a0faf12ece97393541872c701a149131578cace7ec1344c518ca27a7bc9df08c",
+      97358
+    ],
+    [
+      889873028,
+      "b4run-evals-0.15.9.tgz",
+      "sha256:5f293bb79aacd295e0528bfb967af59d055af9557fa58a1383ddc3e59be50d1f",
+      43627
+    ],
+    [
+      889873195,
+      "b4run-vite-plugin-0.15.9.tgz",
+      "sha256:189bf6e62b041872e1a5c6fa7ea7d23a198676fc76cdfa29d968cff68835f1df",
+      29946
+    ],
+    [
+      889873396,
+      "create-b4-app-0.15.9.tgz",
+      "sha256:d6f19cdbaa39733047ae80224b8612844d4b7e405d8c2bfa2717443d945242c0",
+      16067
+    ],
+    [
+      889873981,
+      "manifest.json.intoto.jsonl",
+      "sha256:7e674082719da5388f3c8d6b4e792f99b2c41c0993992877e7851a0d621953c2",
+      14218
+    ],
+    [
+      889874799,
+      "b4run-config-biome-0.15.9.tgz.intoto.jsonl",
+      "sha256:7e674082719da5388f3c8d6b4e792f99b2c41c0993992877e7851a0d621953c2",
+      14218
+    ],
+    [
+      889875002,
+      "b4run-config-typescript-0.15.9.tgz.intoto.jsonl",
+      "sha256:7e674082719da5388f3c8d6b4e792f99b2c41c0993992877e7851a0d621953c2",
+      14218
+    ],
+    [
+      889875195,
+      "b4run-devkit-0.15.9.tgz.intoto.jsonl",
+      "sha256:7e674082719da5388f3c8d6b4e792f99b2c41c0993992877e7851a0d621953c2",
+      14218
+    ],
+    [
+      889875417,
+      "b4run-sdk-0.15.9.tgz.intoto.jsonl",
+      "sha256:7e674082719da5388f3c8d6b4e792f99b2c41c0993992877e7851a0d621953c2",
+      14218
+    ],
+    [
+      889875588,
+      "b4run-ag-ui-0.15.9.tgz.intoto.jsonl",
+      "sha256:7e674082719da5388f3c8d6b4e792f99b2c41c0993992877e7851a0d621953c2",
+      14218
+    ],
+    [
+      889875735,
+      "b4run-langgraph-0.15.9.tgz.intoto.jsonl",
+      "sha256:7e674082719da5388f3c8d6b4e792f99b2c41c0993992877e7851a0d621953c2",
+      14218
+    ],
+    [
+      889875918,
+      "b4run-permissions-0.15.9.tgz.intoto.jsonl",
+      "sha256:7e674082719da5388f3c8d6b4e792f99b2c41c0993992877e7851a0d621953c2",
+      14218
+    ],
+    [
+      889876050,
+      "b4run-postgres-storage-0.15.9.tgz.intoto.jsonl",
+      "sha256:7e674082719da5388f3c8d6b4e792f99b2c41c0993992877e7851a0d621953c2",
+      14218
+    ],
+    [
+      889876247,
+      "b4run-workspace-0.15.9.tgz.intoto.jsonl",
+      "sha256:7e674082719da5388f3c8d6b4e792f99b2c41c0993992877e7851a0d621953c2",
+      14218
+    ],
+    [
+      889876353,
+      "b4run-sandbox-0.15.9.tgz.intoto.jsonl",
+      "sha256:7e674082719da5388f3c8d6b4e792f99b2c41c0993992877e7851a0d621953c2",
+      14218
+    ],
+    [
+      889876479,
+      "b4run-sqlite-storage-0.15.9.tgz.intoto.jsonl",
+      "sha256:7e674082719da5388f3c8d6b4e792f99b2c41c0993992877e7851a0d621953c2",
+      14218
+    ],
+    [
+      889876609,
+      "b4run-core-0.15.9.tgz.intoto.jsonl",
+      "sha256:7e674082719da5388f3c8d6b4e792f99b2c41c0993992877e7851a0d621953c2",
+      14218
+    ],
+    [
+      889876777,
+      "b4run-langchain-0.15.9.tgz.intoto.jsonl",
+      "sha256:7e674082719da5388f3c8d6b4e792f99b2c41c0993992877e7851a0d621953c2",
+      14218
+    ],
+    [
+      889876898,
+      "b4run-memory-0.15.9.tgz.intoto.jsonl",
+      "sha256:7e674082719da5388f3c8d6b4e792f99b2c41c0993992877e7851a0d621953c2",
+      14218
+    ],
+    [
+      889876998,
+      "b4run-cli-0.15.9.tgz.intoto.jsonl",
+      "sha256:7e674082719da5388f3c8d6b4e792f99b2c41c0993992877e7851a0d621953c2",
+      14218
+    ],
+    [
+      889877210,
+      "b4run-inspector-0.15.9.tgz.intoto.jsonl",
+      "sha256:7e674082719da5388f3c8d6b4e792f99b2c41c0993992877e7851a0d621953c2",
+      14218
+    ],
+    [
+      889877366,
+      "b4run-memory-pgvector-0.15.9.tgz.intoto.jsonl",
+      "sha256:7e674082719da5388f3c8d6b4e792f99b2c41c0993992877e7851a0d621953c2",
+      14218
+    ],
+    [
+      889877549,
+      "b4run-testing-0.15.9.tgz.intoto.jsonl",
+      "sha256:7e674082719da5388f3c8d6b4e792f99b2c41c0993992877e7851a0d621953c2",
+      14218
+    ],
+    [
+      889877731,
+      "b4run-evals-0.15.9.tgz.intoto.jsonl",
+      "sha256:7e674082719da5388f3c8d6b4e792f99b2c41c0993992877e7851a0d621953c2",
+      14218
+    ],
+    [
+      889877923,
+      "b4run-vite-plugin-0.15.9.tgz.intoto.jsonl",
+      "sha256:7e674082719da5388f3c8d6b4e792f99b2c41c0993992877e7851a0d621953c2",
+      14218
+    ],
+    [
+      889878144,
+      "create-b4-app-0.15.9.tgz.intoto.jsonl",
+      "sha256:7e674082719da5388f3c8d6b4e792f99b2c41c0993992877e7851a0d621953c2",
+      14218
+    ]
+  ],
+  "record": {
+    "actionsArtifact": {
+      "id": "16986291883",
+      "name": "release-v0.15.9-1b81701bdd85",
+      "prepareRunAttempt": 1,
+      "prepareRunId": "49766156335",
+      "serviceDigest": "sha256:0f78aaf6667e95018dcc8c5325ec8985d380959e49afb7da6c9d9f4f933d7db0"
+    },
+    "commitSha": "1b81701bdd858cd17e4bffb43f694e0a73fe7c4a",
+    "manifestSha256": "2b32590d409327bb5ecd96de41cd8badc5609dea213df4849c7ddf0582b5ad94",
+    "schemaVersion": 1,
+    "tag": "v0.15.9",
+    "version": "0.15.9"
+  }
+}
