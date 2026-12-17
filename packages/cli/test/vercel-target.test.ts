@@ -573,6 +573,29 @@ describe("complete Vercel target", () => {
     })
   }, 180_000)
 
+  test("uses the ws JavaScript fallback inside an isolated function", async () => {
+    const appRoot = await createTargetFixture({
+      "src/app/probe/index.ts": `import { Sender } from "ws"
+const frame = Sender.frame(Buffer.alloc(64, 5), {
+  fin: true, opcode: 2, mask: true, readOnly: true, generateMask: mask => mask.fill(1),
+})
+globalThis.__masked = Buffer.concat(frame).subarray(6).equals(Buffer.alloc(64, 4))
+export async function workflow() { return {} }
+`,
+    })
+    await symlink(
+      join(cliPackageRoot, "node_modules", "ws"),
+      join(appRoot, "node_modules", "ws"),
+      "junction",
+    )
+    await runTargetBuild(appRoot)
+    const { stdout } = await runIsolatedNode(
+      await copyFunctionOutsideApp(appRoot),
+      'await import("./index.mjs"); console.log(globalThis.__masked)',
+    )
+    expect(stdout.trim()).toBe("true")
+  }, 180_000)
+
   test("bundles a route's skill bodies into the function", async () => {
     const appRoot = await createTargetFixture({
       // The fixture's only default route is `probe`; the skill needs a route of
@@ -679,6 +702,16 @@ export async function workflow() {
         },
         name: "nonliteral require",
         pattern: /nonliteral dynamic|runtime dependency|<runtime>/i,
+      },
+      {
+        files: {
+          "src/app/probe/index.ts": `export async function workflow() {
+  try { return require("bufferutil") } catch { return {} }
+}
+`,
+        },
+        name: "direct optional bufferutil require",
+        pattern: /bufferutil|nonliteral dynamic|runtime dependency|<runtime>/i,
       },
       {
         files: {
