@@ -2,13 +2,14 @@
 
 B4.run is pre-1.0 and the API is still moving. So pin a version, read what changed, and upgrade on purpose. This page covers the upgrade workflow and the changes that need action, labeled with the version each one landed in. The full list of changes lives on GitHub.
 
-## Coordinated Agent Protocol (unreleased, breaking)
+## Coordinated Agent Protocol (0.15.10, breaking)
 
-Upgrade the server and its consumers together. An older CLI with the same
-development version can expose different routes. Wait for a qualified release,
-pin every direct `@b4run` dependency to its exact matching version, commit
-the lockfile and verify the resolved SDK, CLI and storage packages in a
-clean install. Track the Mac, phone, hub and chart versions independently.
+Start with [0.15.10](https://github.com/cacheplane/b4run/releases/tag/v0.15.10)
+or a later qualified patch. The 0.15.9 packages reached npm but failed
+release checks. Version 0.15.10 fixes their strict TypeScript declaration
+errors in message metadata. Upgrade the server and its consumers together. Pin every direct `@b4run` dependency to the same exact published
+version, commit the lockfile and verify the resolved SDK, CLI and storage
+packages in a clean install. Track the Mac, phone, hub and chart versions independently.
 Verify the client floor and protocol negotiation before enabling features.
 
 The coordinated host removes Thread-specific Run URLs, separate state,
@@ -46,7 +47,7 @@ Keep generic clients on standard capabilities.
 If a check fails, stop new admission, preserve both sets of data and
 investigate. An older runtime cannot safely continue a new Thread.
 
-## Store and memory review (unreleased)
+## Store and memory review (0.15.10)
 
 Update review clients and proxy allowlists together. The previous candidate
 routes have been removed. Use [Store search](/docs/dev-server/agent-protocol#review-memory-candidates)
@@ -55,7 +56,7 @@ send its ETag as `if_revision` on approval or `If-Match` on DELETE, and handle
 an empty `204` after deletion. Use the returned canonical item after approval.
 The existing memory backend retains your data.
 
-## Provider activity and answer annotations (unreleased)
+## Provider activity and answer annotations (0.15.7)
 
 Agents can opt into provider-owned capabilities through
 `builtInTools.openai`, `builtInTools.anthropic` or `builtInTools.google`. Ordinary
@@ -84,7 +85,7 @@ require an application renderer for the unmodified Search Suggestions; see
 [provider-owned activity](/docs/ag-ui#provider-owned-activity). File search is
 deferred, and Anthropic fetch/code execution remain disabled.
 
-## Plain LangGraph tool-step helpers (unreleased)
+## Plain LangGraph tool-step helpers (0.15.4)
 
 Plain Node LangChain/LangGraph applications can import `emitToolStep` and
 `toolStepMiddleware` from `@b4run/langgraph/ui` without a B4 agent or runtime.
@@ -148,7 +149,7 @@ Newest first. Released changes name their version; unreleased entries describe t
 
 ### Versioned tool-step emission and restore
 
-**Unreleased.** Action required if you read raw `b4.step` CUSTOM events or persisted `additional_kwargs.b4_step` directly. The runtime now writes `B4ToolStep`: `v: 1`, `kind: "server"`, camelCase `toolCallId` on CUSTOM only, epoch-millisecond timestamps, stable source ids, and an error on failed steps. Read with `readToolStep` rather than the deprecated `readPersistedStep`; the new reader accepts both old and new stored values. Types and deprecated exports remain available.
+Landed in **0.15.1**. Action required if you read raw `b4.step` CUSTOM events or persisted `additional_kwargs.b4_step` directly. The runtime now writes `B4ToolStep`: `v: 1`, `kind: "server"`, camelCase `toolCallId` on CUSTOM only, epoch-millisecond timestamps, stable source ids, and an error on failed steps. Read with `readToolStep` rather than the deprecated `readPersistedStep`; the new reader accepts both old and new stored values. Types and deprecated exports remain available.
 
 START/END retain any known step metadata without buffering the call. Actual execution-start CUSTOM events follow permission and constraint approval, including after resume. Denied calls never claim they executed. RESULT metadata and restored activity retain failure outcomes, display fields and producer timing. Recover from the Thread and the advertised native snapshot. Provider tool results are not replayed as client tool results. See [Step events](/docs/ag-ui#step-events).
 
@@ -184,7 +185,7 @@ Set `B4_TELEMETRY_DISABLED=1` or `DO_NOT_TRACK=1` in your shell before running t
 
 Landed in **0.15.0**. Action required only if you switch exhaustively over `StepStatus` from `@b4run/ag-ui/view`. Everything you already send and read keeps working.
 
-A tool call's step now has a versioned contract, `B4ToolStep` from `@b4run/sdk` (`v: 1`, camelCase), with `readToolStep`, `mergeToolStep`, JSON Schemas at `@b4run/sdk/tool-step.schema.json` and `@b4run/sdk/answer.schema.json`, and a fixture corpus in `@b4run/sdk/testing`. `PersistedStep`, `readPersistedStep`, `B4StepEventValue`, `B4StepStatus`, `B4_STEP_STATUSES` and `readStepEvent` stay exported and are deprecated; the old shapes still read. That release retained legacy emitters; the unreleased emission/restore update above moves the runtime to v1. These behaviors changed:
+A tool call's step now has a versioned contract, `B4ToolStep` from `@b4run/sdk` (`v: 1`, camelCase), with `readToolStep`, `mergeToolStep`, JSON Schemas at `@b4run/sdk/tool-step.schema.json` and `@b4run/sdk/answer.schema.json`, and a fixture corpus in `@b4run/sdk/testing`. `PersistedStep`, `readPersistedStep`, `B4StepEventValue`, `B4StepStatus`, `B4_STEP_STATUSES` and `readStepEvent` stay exported and are deprecated; the old shapes still read. That release retained legacy emitters. The 0.15.1 emission and restore update moved the runtime to v1. These behaviors changed:
 
 - `StepStatus` gains `cancelled`. A `switch` over it that TypeScript checks for exhaustiveness needs a `cancelled` case.
 - A cancelled run settles its open steps as `cancelled` instead of `failed`, so a row that showed "failed" after a cancel now shows as cancelled. An interrupt cancels the open calls it doesn't park; the calls it names, and any `pendingToolCallIds`, stay open.
