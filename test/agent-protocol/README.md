@@ -45,3 +45,45 @@ Re-run `check` with the same directory. Recollect on source, package or lock
 changes. New builds or preview identities require new evidence. Regenerate the
 schema with `pnpm verify:agent-protocol schema` when its definition changes.
 This verifier grants no publication, website promotion or runtime activation.
+
+## Authenticated HTTPS and WSS
+
+Run the opt-in transport check from the b4run root on Node 24. Use a disposable
+staging deployment of the matching runtime with a provider-backed chat agent,
+durable storage and WebSocket upgrades enabled. The deployment must allow a
+short model reply and reject unauthenticated thread reads and upgrades. The
+probe creates one new thread, submits one message and leaves the thread for
+the deployment's retention policy. Use a fresh test account with no tools.
+
+Supply these variables through a trusted secret runner. Keep the provider
+key on the server and the endpoint bearer out of shell history and logs.
+
+| Variable | Value |
+| --- | --- |
+| `B4APP_LIVE_B4_URL` | HTTPS deployment base, optionally including its path prefix |
+| `B4APP_LIVE_B4_AGENT_ID` | Exact catalog ID of the selected agent |
+| `B4APP_LIVE_B4_SECRET` | Short-lived runtime bearer without the scheme |
+
+```sh
+node packages/cli/test/protocol-remote.ts
+```
+
+The check uses normal certificate and hostname verification. It derives WSS
+from the same base, refuses redirects and requires 401 or 403 for both missing
+and invalid credentials on each transport. It subscribes before submitting
+over HTTPS and matches the receipt, thread generation, run and turn. After
+the start event it disconnects, waits for HTTPS settlement and restores the
+subscription from that event ID on a new socket. It requires ordered replay
+of running and completed, then verifies the stored run and assistant reply.
+A failure reports only the stage and exits nonzero. Reconcile an interrupted
+attempt before repeating it, since the server may have accepted the run.
+
+The [loopback regression](../../packages/cli/test/protocol-remote.test.ts)
+uses OpenSSL to issue a temporary certificate, a synthetic agent and the real
+runtime listener. It checks the probe itself, including rejection of an
+untrusted certificate and detection of missing authentication enforcement.
+It needs no provider key. Never submit a loopback result as live remote
+evidence. For the separate `remote` and `websocket` rows, verify deployment
+identity, package versions and provider execution independently, and run
+[b4app's live check](https://github.com/cacheplane/b4app/blob/e14aaaf7705f0d5f13c5368af9aeefcd6f04af10/README.md#agent-protocol-live-check)
+against that same target. The transport command cannot authorize activation.
