@@ -32,7 +32,7 @@ import {
 } from "./catalog.js"
 import { ProtocolError, protocolErrorResponse } from "./errors.js"
 import { bindProtocolRequestLimit, readProtocolBody, requireNoQuery } from "./http.js"
-import { invokeProtocolRoute, resolvedProtocolGraph } from "./invoke.js"
+import { invokeProtocolRoute, resolvedProtocolGraph, stoppedTurnPreparation } from "./invoke.js"
 import { mergePublicMessages } from "./messages.js"
 import { protocolRecord } from "./metadata.js"
 import { readNativeSnapshot } from "./native-snapshot.js"
@@ -292,7 +292,6 @@ async function start(options: ProtocolBoot) {
         return base && scoped ? createThreadPermissionsStore({ base, ...scoped }) : base
       },
     })
-    const admission = createAdmissionService(authority)
     const inputs = createInputService({
       ...authority,
       resolveTarget: async ({ run, namespaceBinding }) => {
@@ -335,6 +334,12 @@ async function start(options: ProtocolBoot) {
       const plan = await marker.load(routeDir, context)
       return [...fields, ...(plan.stateFields ?? [])]
     }
+    const admission = createAdmissionService({
+      ...authority,
+      ...(executionAvailable
+        ? { prepareStoppedTurn: stoppedTurnPreparation(options, base, stateFields) }
+        : {}),
+    })
     const execution = createExecutionHost({
       ...authority,
       admission,
