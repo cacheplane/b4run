@@ -1,5 +1,11 @@
 # @b4run/workspace
 
+## 0.15.12
+
+### Patch Changes
+
+- @b4run/sdk@0.15.12
+
 ## 0.15.11
 
 ### Patch Changes
