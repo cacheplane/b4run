@@ -96,8 +96,8 @@ The file name must match the field name (`context.ts` reduces `state.context`). 
 Here's how state gets in and out at each entry point:
 
 - `b4 run` reads JSON from stdin and writes JSON to stdout.
-- `runs/wait` and `runs/stream` (under `b4 dev`, the Node runtime, and Hono builds) take B4.run's `{ route, input }` HTTP body, where `route` is `<routeId>#<kind>`. The Node runtime is `b4 start` or `.b4/build/server.mjs`.
-- LangSmith deployments use LangSmith's own request body, keyed by `assistant_id`. You'll need to adapt B4.run's `{ route, input }` body for it.
+- On a coordinated host, send `agent_id` (the complete route ID including its kind), `input` and an optional `thread_id` to `POST /runs/wait` or `POST /runs/stream`. See [Agent Protocol](/docs/dev-server/agent-protocol).
+- LangSmith deployments use their own request body keyed by `assistant_id`.
 
 Tool results and other values inside a run stay inside the entry. Only the route's result goes back to the caller.
 

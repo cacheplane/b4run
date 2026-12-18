@@ -121,7 +121,7 @@ export class B4TurnsStore {
 
   /**
    * Replace the turns: empty by default, or a view restored some other way
-   * (`turnsFromState`, `GET /threads/:id/turns`). The stream, if any, keeps
+   * (for example, with `turnsFromState`). The stream, if any, keeps
    * folding onto it.
    */
   reset(turns: TurnsView = EMPTY_TURNS): void {

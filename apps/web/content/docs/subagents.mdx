@@ -50,7 +50,7 @@ The parent gets the child's final text back as the tool result.
   A child gets the shared `src/tools/*` and its own `tools/*`. The parent's local tools stay with the parent. Capability tools such as `writeFile` and `runBash` are withheld unless you grant them with `tools.allow`. To keep a sensitive shared tool from a child, deny it, for example `tools: { deny: ["deployProd"] }`. A child with children of its own gets its own `task` tool. Keep `task` out of tool policy. See [Scoping a route's tools](/docs/tools#scoping-a-routes-tools).
 </Callout>
 
-A subagent can set its own `tools: { approve: [...] }` to ask a person before each call to those tools. The `kind: "tool"` interrupt shows up on the **parent's** stream, next to the other `subagent.*` events. See [Per-tool approval](/docs/permissions#per-tool-approval).
+A subagent can set `tools: { approve: [...] }` to ask a person before each call to those tools. Read pending approvals on the parent Thread. See [Permissions](/docs/permissions).
 
 ## Convention discovery
 
@@ -200,20 +200,9 @@ An invalid registration or policy fails `b4 check` or route preparation with `B4
 
 ## Streaming
 
-When you run the parent through `runs/stream`, B4.run forwards the child's activity as `subagent.*` events:
+Use [native AG-UI](/docs/ag-ui#subagents) to follow `SUBAGENT_STARTED`, child activity tagged with `subagentRunId`, and `SUBAGENT_FINISHED` or `SUBAGENT_ERROR`. The `subagent.*` names belong to internal runtime chunks. REST clients select [Run stream modes](/docs/recipes/stream-output).
 
-- `subagent.start`
-- `subagent.token`, `subagent.reasoning` and `subagent.message_end`
-- `subagent.tool_call`, `subagent.tool_call_args` and `subagent.tool_result`
-- `subagent.usage`
-- capability events such as `subagent.plan_update`
-- `subagent.end`
-
-Each forwarded event carries the child's `call_id`, name, route id and depth, and otherwise has the shape of the root event of the same name. `subagent.start` also includes the child's declared description and, for a nested child, `parent_call_id`. `subagent.end` includes either `final_message` or `error`.
-
-While a child runs, its tokens arrive as `subagent.token` with the child's `messageId`, and B4.run drops the duplicate parent message chunks. Child tool calls carry the model's tool-call id, the same id their results carry. See [Streaming output](/docs/recipes/stream-output#sse-event-types) for the payloads.
-
-If a child hits a tool, path, command, memory, or delegation approval, B4.run sends a top-level `interrupt` on the root parent's stream. Resume the root thread with every pending interrupt, by ID. Don't start or resume the child yourself. See [Resuming an interrupted run](/docs/permissions#resuming-an-interrupted-run).
+When a child needs approval, read `metadata.b4.pending` on the root Thread and answer the full set there. Keep each namespace and interrupt ID. Starting a separate child Run would lose the parent context.
 
 ## Names and reserved policy fields
 
@@ -226,14 +215,14 @@ Folder-discovered and registered subagents share one set of names per parent. Ro
 
 `task` is the internal tool the model uses to dispatch. It's invalid in `tools.allow`, `tools.deny`, `tools.approve` and `tools.constrain`, because only the parent's `delegation` policy controls dispatch. A subagent can still be registered under the key `task`, since registration keys are a separate set of names.
 
-Don't create a route tool named `task`. To resume, send the full resume body described in [Permissions](/docs/permissions#resuming-an-interrupted-run).
+Don't create a route tool named `task`. To resume, follow the [approval flow](/docs/permissions#resuming-an-interrupted-run).
 
 ## Related
 
 <RelatedCards items={[
   { href: "/docs/agents", title: "Agents", subtitle: "child routes are still B4.run agents" },
   { href: "/docs/routes", title: "Routes", subtitle: "how folder paths become route ids" },
-  { href: "/docs/planning", title: "Planning", subtitle: "child plan updates stream as subagent.plan_update" },
+  { href: "/docs/planning", title: "Planning", subtitle: "show child plans in native activity" },
   { href: "/docs/dev-server/agent-protocol", title: "Agent Protocol", subtitle: "subagent stream events and root-thread resume" },
   { href: "/docs/tools", title: "Tools", subtitle: "task is an internal delegation mechanism" },
 ]} />

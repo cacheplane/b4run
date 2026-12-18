@@ -37,7 +37,7 @@ export interface PendingInterruptForTurns {
   readonly grant?: string
 }
 
-/** What `GET /threads/:id/turns` assembles (spec §3); plain JSON, never class instances. */
+/** Plain JSON input for reconstructing activity from decoded checkpoints. */
 export interface ThreadStateForTurns {
   readonly threadId: string
   readonly status: "idle" | "busy" | "interrupted"

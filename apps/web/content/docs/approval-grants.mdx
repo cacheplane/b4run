@@ -116,10 +116,11 @@ Run and receipt. A grant ledger stores the token hash. Pending records and
 checkpoints can contain the plaintext grant while a prompt is parked.
 Protect the entire runtime database, replicas and backups.
 
-Native AG-UI uses the configured `approvals.grantStore`. The default Node
-store uses `.b4/interrupt-grants.sqlite`. Use a shared store such as
-`createPostgresInterruptGrantStore` when replicas serve native requests.
-`b4 approvals prune` manages voided rows in this store.
+Coordinated native AG-UI shares the runtime's approval transaction. Standalone
+native hosts use `approvals.grantStore`. Its Node default uses
+`.b4/interrupt-grants.sqlite`. Use a shared store such as
+`createPostgresInterruptGrantStore` across standalone replicas.
+`b4 approvals prune` manages voided rows in that separate store.
 
 A single accepted approval cannot guarantee a single external effect.
 Use application idempotency keys and reconcile incomplete operations

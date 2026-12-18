@@ -10,6 +10,7 @@ We test the emitted bundle with local workerd and with a Node Hono round trip. T
 
 Before you choose Hono, confirm all of these:
 
+- The app needs native AG-UI and Agent discovery only, or you supply a compatible runtime provider for durable [Agent Protocol operations](/docs/dev-server/agent-protocol#hosts-and-access).
 - The app can run without sandbox, workspace, shell, route long-term memory and tool-output offloading.
 - Request-scoped WebSocket Postgres through `@neondatabase/serverless` fits your database environment.
 - The host can pass the same incoming `Request` object through Hono routing.
@@ -43,7 +44,7 @@ b4 verify
 The Hono target writes:
 
 - **`.b4/build/modules.edge.mjs`** is the edge manifest of static routes, tools, state, middleware and capabilities. Its transitive authored import graph is not guaranteed to be free of Node built-ins.
-- **`.b4/build/stores.mjs`** is the request-scoped factory for the Postgres checkpointer, thread store and permission store.
+- **`.b4/build/stores.mjs`** creates Postgres admission, checkpoint, thread, permission and client-tool stores per request.
 - **`.b4/build/app.mjs`** is a Hono catch-all around `createRuntimeFetchHandler`.
 - **`wrangler.toml`** is a scaffold whose `main` is `.b4/build/app.mjs`.
 
@@ -111,21 +112,21 @@ export default app
 
 Keep `app.route("/", b4App)` as written. The generated environment lookup is keyed by the original `Request`, and Hono's request-rebuilding mount helper would replace that object. Mounting under a prefix won't give B4.run a base path either. Generated Fetch targets use the reduced profile. Per-request database connections alone cannot run durable Agent Protocol operations. Without a coordinated provider those requests return `503`. A WebSocket database driver provides no client-facing HTTP upgrade.
 
-The runtime serves the rooted `/healthz`, `/readyz`, `/agents`, `/runs`, `/threads`, `/agui` and `/memory` surfaces.
+The runtime reserves `/healthz`, `/readyz`, `/agui`, `/agents`, `/runs`, `/threads`, `/store`, `/memory` and `/workspace`. A reserved path can still be unavailable on this host. Check the Agent's advertised capabilities before using optional operations.
 
 ## Why the stores are per-request
 
-On workerd, a WebSocket connection belongs to the request I/O context that opened it. If a later request reuses an idle module-scope pool, it can hang until the runtime cancels it. So the generated `stores.mjs` creates one `@neondatabase/serverless` pool and three Postgres stores per request. It disposes the pool only after the response body, and any run that request started, have settled.
+On workerd, a WebSocket connection belongs to the request I/O context that opened it. If a later request reuses an idle module-scope pool, it can hang until the runtime cancels it. So the generated `stores.mjs` creates one `@neondatabase/serverless` pool per request. `createPostgresRunAdmission` guards standalone native AG-UI work with a per-thread lease. Its `runAdmission.pool` backs the checkpoint, thread, permission and client-tool stores. The factory closes admission and the underlying pool after the response and its run settle.
 
 The incoming `Request` is also the identity that joins Hono's environment binding to B4.run's `requestStores` callback, so preserve that object through `app.route`.
 
-The generated factory runs `ready()` for the checkpointer, thread store and permission store on its first migration pass in an isolate. Ready and migrated still falls short of Node's permission behavior. The generated path skips `permissionsStore.load()`, and it leaves out the resolved mode and the allow/deny rules seeded from config. So persisted interactive grants are never loaded. Wire the request stores yourself when those controls matter.
+The generated factory runs `ready()` for admission and the four stores on its first migration pass in an isolate. For execution requests, the generated path skips `permissionsStore.load()` and omits the resolved mode and the allow/deny rules seeded from config. The readiness probe loads its own request's permissions store. That does not hydrate grants for later requests. Wire the request stores yourself when those controls matter.
 
 The emitted factory supplies no long-term memory store. Code that reaches for a missing required store fails with `B4_E5301`. It never falls back to local SQLite.
 
 The generated stores use the `public` schema and the `b4` table prefix unless the deployment sets the bindings below. That produces `public.b4_*` tables with no application namespace. If separate applications or trust zones share a database, give each its own schema or prefix.
 
-You can also wire the stores yourself, passing a unique `schema` or `tablePrefix` consistently to `postgresCheckpointer`, `createPostgresThreadsStore` and `createPostgresPermissionsStore`. Your wiring must still keep the generated path's workerd constraints:
+You can also wire the stores yourself, passing a unique `schema` or `tablePrefix` consistently to [run admission](/docs/api/postgres-storage#shared-run-admission) and all four stores. Use the admission's pool for each store. Your wiring must still keep the generated path's workerd constraints:
 
 - per-request pools and disposal
 - migration coordination
@@ -233,7 +234,7 @@ A manifest might record skill names with no bodies for them, because it was buil
 
 A [thread-access policy](/docs/thread-access) works on the edge. `src/thread-access.ts` is bundled into the manifest as a static import and runs just as it does under `b4 dev`. The disk probe happens at build time, so nothing at request time depends on the filesystem.
 
-Say you deploy a manifest built before the app had a policy, next to a newer entry point. Boot fails, rather than serving every thread endpoint ungated, because a bundled runtime has no disk to fall back to. The `langsmith` target still refuses to build while a policy file exists. It materializes graphs with no B4.run HTTP layer to run the policy in.
+Say you deploy a manifest built before the app had a policy, next to a newer entry point. Boot fails, rather than serving every thread endpoint ungated, because a bundled runtime has no disk to fall back to. The [LangSmith target](/docs/deployment/langsmith#authentication) can compile `ownedThreads` into platform handlers and rejects custom thread-access policies.
 
 ## Configuration is in the artifact
 
@@ -288,7 +289,7 @@ The emitted `config.json` routes are ordered: your `routes`, then `{ handle: "fi
 
 The Build Output API also serves a function named `index` at `/`, so it would shadow a static `index.html`. That's why the runtime function is named `b4.func` and routed from `/b4`, whether or not the build emits static assets. That way, a deployment that adds a frontend later keeps its function name. Setting `functionName: "index"` beside `static` fails the build.
 
-The runtime function always declares `supportsResponseStreaming: true`, and you can't turn it off. It answers `/agui/:routeId` with `text/event-stream`, or `application/vnd.ag-ui.event+proto` when the request's `accept` admits it, and `/runs/stream` with `text/event-stream`. Without that flag, Vercel's Node launcher buffers the whole response, and the browser gets nothing until the run finishes.
+The runtime function always declares `supportsResponseStreaming: true`, and you can't turn it off. It answers `/agui/:routeId` with `text/event-stream`, or `application/vnd.ag-ui.event+proto` when the request's `accept` admits it. Streaming support alone cannot enable durable `/runs/stream` requests. Without that flag, Vercel's Node launcher buffers the whole response, and the browser gets nothing until the run finishes.
 
 The Vercel guide covers [how the composed tree is validated](/docs/deployment/vercel#compose-with-a-frontend).
 
@@ -300,7 +301,7 @@ The Vercel guide covers [how the composed tree is validated](/docs/deployment/ve
 4. Configure `DATABASE_URL` and model credentials as runtime secrets or bindings, and `B4_PG_SCHEMA` where preview and production share a database.
 5. Put outer authentication and tenant authorization around all rooted B4.run paths.
 6. If you use generated stores, validate permission mode, static policy, hydration and refresh.
-7. Drive Agent Protocol, AG-UI streaming, cancellation, and request-store disposal on the deployed host.
+7. Test Agent discovery, AG-UI streaming, disconnects and request-store disposal. With generated stores alone, verify that an authorized `POST /threads` returns `503`.
 
 ## What is proven, and what is not
 

@@ -28,7 +28,7 @@ Both bindings carry the same AG-UI events. For Agent Protocol Threads, `b4 threa
 
 On a coordinated host, a native UUID addresses the same authorized Thread over either protocol. Other native names are scoped to the deployment, caller and Agent. Frames echo the original IDs. Use a fresh `runId` for each turn and each approval continuation.
 
-If the original POST was accepted, an identical retry returns HTTP `409` with `code: "submission_already_accepted"`. `B4HttpAgent` raises `B4SubmissionAcceptedError` with `threadId`, `runId` and `receipt`. Read `GET /runs/:run_id` with the returned canonical Run ID to check its outcome. Changing the body under the same ID produces a conflict. Neither response starts a new execution.
+On a coordinated host, if the original POST was accepted, an identical retry returns HTTP `409` with `code: "submission_already_accepted"`. `B4HttpAgent` raises `B4SubmissionAcceptedError` with `threadId`, `runId` and `receipt`. Read `GET /runs/:run_id` with the returned canonical Run ID to check its outcome. Changing the body under the same ID produces a conflict. Neither response starts a new execution.
 
 ## Envelope validation
 
@@ -802,8 +802,7 @@ A provider-owned call stays in its native assistant message. B4.run projects it
 as standard tool lifecycle events with `kind: "provider"` in `b4.step`, so it
 does not enter your app's tool executor. The native payload remains available
 for the next model turn. The checkpoint stores its display projection separately
-in `AIMessage.additional_kwargs.b4_steps`; `/turns` restores the same provider
-steps rather than inventing ordinary function calls or persisted ToolMessages.
+in `AIMessage.additional_kwargs.b4_steps`. The restored activity renders those provider steps without adding synthetic tool calls.
 
 OpenAI web search, code execution and image generation are normalized from their
 native output items. Anthropic web search uses its server invocation and result
@@ -893,7 +892,7 @@ A CopilotKit runtime route can send the schema itself. Register the route as a `
 ```ts
 import { B4HttpAgent } from "@b4run/ag-ui/client"
 
-const agent = new B4HttpAgent({ url: `${b4Url}/agui/chat`, responseSchema })
+const agent = new B4HttpAgent({ url: `${b4Url}/agui/%2Fchat%23agent`, responseSchema })
 ```
 
 A UI kit that builds the schema for you, such as [Hashbrown](https://hashbrown.dev)'s `createUiJsonSchema`, works the same way: hand its schema to `B4HttpAgent`.
@@ -922,13 +921,9 @@ A run without `forwardedProps.responseSchema` is unchanged. B4.run reads no libr
 
 ## Threading
 
-Use the same AG-UI `threadId` on later turns. AG-UI and Agent Protocol share route code. Each has its own execution records and permissions. A native snapshot is a read-only view of the AG-UI conversation. Start and resume that conversation through `POST /agui/{routeId}`.
+Reuse the same `threadId` and encoded Agent ID for later turns and approvals. On a coordinated host the native POST shares Thread ownership, Run admission and permission checks with Agent Protocol. A snapshot is read-only. After a disconnect, reload the Thread and check the current Run and pending decisions before acting.
 
-A permission prompt is answered on the route that parked it. An AG-UI `resume` sent to `/agui/<another route>` for the same thread is refused with `409` `resume_route_mismatch` before anything is consumed, so a caller admitted to one route cannot answer, and run under that route's graph, a prompt another route parked. The response does not name the parking route.
-
-When a permission prompt parks a turn, the thread stays `interrupted`. The checkpointer preserves the prompt after the response ends. The [runner](#restoring-a-conversation-after-a-reload) restores the activity and any parked approval.
-
-AG-UI uses a process-local gate for one active run per thread. An ordinary run-slot collision returns `409` with `error.details.code` set to `run_in_flight`. A second concurrent resume encounters the resume claim first and returns `resume_in_progress`. Shared durable stores alone cannot extend this AG-UI gate across replicas.
+Standalone handlers default to a process-local gate. An ordinary run-slot collision returns `run_in_flight` and a concurrent resume can return `resume_in_progress`. A host can supply shared Postgres admission through `requestStores` for native requests. Answer a prompt through the original route. The [runner](#restoring-a-conversation-after-a-reload) restores activity and parked approvals.
 
 ## Middleware and service authentication
 
@@ -940,8 +935,7 @@ Route middleware can reject execution or pass context into tools. It also gates 
   Each POST gets one SSE response. B4.run doesn't buffer emitted AG-UI events
   or support last-event-id replay. If the connection drops after admission,
   B4.run requests cooperative Stop for that exact run. The client cannot reattach
-  to its event stream. A later request on the same thread waits for execution
-  and persistence to settle before it can start a fresh turn.
+  to its event stream. Wait for execution and persistence to settle before starting a fresh turn.
 </Callout>
 
 Stopping the run keeps any park it already reached. A permission prompt raised before the disconnect is durable, so the thread stays `interrupted` and the next request can resume it.

@@ -49,8 +49,8 @@ The package uses Node's `node:sqlite` `DatabaseSync` and LangGraph checkpoint co
 | `ClientToolCallStore` | Define the client tool call store contract. |
 | `ClientToolCallStoreOptions` | Select the client tool call database path. |
 | `createClientToolCallStore` | Open, migrate, and return a client tool call store. |
-| `sqliteRuntimeStorage` | Return a one-time shared-host runtime storage factory with private scoped binding and indexed receipts; existing handlers remain staged. |
-| `openRuntimeInstallation` | Acquire a single Node execution owner and open a fresh Agent Protocol SQLite installation; does not activate existing CLI handlers. |
+| `sqliteRuntimeStorage` | Create the single-owner factory used by default on Node, with scoped access and indexed receipts. |
+| `openRuntimeInstallation` | Acquire one Node execution owner and open the Agent Protocol SQLite installation. |
 | `RuntimeInstallation` | Hold the runtime path, installation UUID, observed SQLite settings, and explicit close. |
 | `openWorkspaceInstallation` | Own a local installation's durable source and association storage. |
 | `WorkspaceInstallation` | Hold installation identity, guarded stores, per-thread sandbox records, staged workspace sources, and close. |
@@ -68,10 +68,9 @@ The runtime installation uses `.b4/agent-protocol/v1/runtime.sqlite` with WAL,
 foreign keys and FULL synchronous commits, and holds `runtime-owner.sqlite`
 under a kernel lock for its lifetime. Its marker and schema are validated before
 mutable open. Existing legacy runtime files and independent memory/Store data
-remain intact. This opening API does not mint request authority or replace the
-current CLI boot owners. The C5 authority bridge and coordinated cutover remain
-required; state copy, rollback/deletion and recovery projection await their
-respective service owners and are not advertised by this installation API.
+remain intact. The host supplies request authority and coordinates recovery,
+state changes, deletion, retention and delivery jobs. Check the Agent's
+capabilities before requesting a copy or rollback. See [Agent Protocol](/docs/dev-server/agent-protocol).
 
 The native `WorkspaceThreadSandboxStore.prepareRuleIntent(threadId, operationId,
 rules)` and `applyRuleIntent(threadId, intent)` methods share the grant writer's

@@ -36,3 +36,46 @@ or prevent manual promotion. Coordinate with other publishers before use.
 5. On failure, keep dependent promotions paused. Record the active ID and
    reconcile with the previous known-good deployment before an approved rollback.
    Preserve redacted evidence of each step. Never include credentials in it.
+
+## Candidate record
+
+Keep release-facing guidance in preview until the production hold is proven.
+Record both repository SHAs, the reviewed schema and corpus hashes, all 21
+package versions and archive checksums, clean consumer lockfiles, client build
+IDs, hub image, schema versions and the minimum client protocol. Verify actual
+installed artifacts. A matching version string alone cannot qualify a build.
+Separate fixtures from live provider, authenticated remote, packaged Mac and
+physical phone evidence. Missing required evidence blocks release.
+
+## Project cutover
+
+1. List the live-check project and each explicitly selected deployment. Record
+   the owner, replicas, exact old and new pins, runtime and memory locations,
+   workspace and sandbox ownership, rollback contact and readiness probe.
+   Do not upgrade unrelated attached repositories.
+2. Close old admission and drain all replicas. Resolve pending approvals and
+   delivery obligations, request cooperative stop where needed, and verify real
+   process exit and provider unwind. A disconnected observer or an expired
+   lease cannot establish that an external effect stopped. Record uncertainty
+   and reconcile effects before repeating any action.
+3. Take a consistent SQLite backup with the backup API or a quiesced snapshot
+   including the WAL. For Postgres take a consistent snapshot of all affected
+   schemas. Quiesce the app database before backup. Verify restoration in
+   isolation. Preserve historic data, remembered rules, memory, workspaces,
+   source associations, configuration and secret references separately.
+4. Use a fresh installation at `.b4/agent-protocol/v1/runtime.sqlite` with
+   a single SQLite owner or a distinct Postgres schema or table prefix shared
+   by the new replicas. Stop if an unexpected installation already exists.
+   Retain the old data for read-only history. Never point old code at new data.
+5. After the separate release decision, use the existing controller for the
+   fixed group and verify registry bytes and clean installs before promoting
+   dependent clients or the website. Stage the compatible hub schema and
+   verify old joins and open connections are fenced before raising the floor.
+   Wait for matching Mac and phone availability. Check unrelated sync, new
+   profiles, fresh Threads, readiness, a complete Run, replay, approvals,
+   Stop, native activity and Store review before reopening traffic.
+6. On failure close new admission, drain new owners and preserve both sets
+   of evidence. Reconcile work, including uncertain effects, before deciding
+   on a forward fix or an approved restore of the old stack against its own
+   consistent backup. Keep new history separate. Never replace published
+   bytes or erase old state during recovery.

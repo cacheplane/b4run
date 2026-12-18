@@ -44,10 +44,10 @@ export async function workflow(
   echo '{"tenant":"acme"}' | b4 run '/hello/[tenant]'
   ```
 
-  For an Agent Protocol run, send the same input in the body:
+  For a temporary Run, send the same input to `POST /runs/wait`.
 
   ```json
-  { "route": "/hello/[tenant]#workflow", "input": { "tenant": "acme" } }
+  { "agent_id": "/hello/[tenant]#workflow", "input": { "tenant": "acme" } }
   ```
 
   B4.run fills route state from the input, never from a concrete path like `/hello/acme`.

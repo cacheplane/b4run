@@ -39,8 +39,8 @@ Importing `/node` registers the disk-backed `b4.config.ts` loader. The root stay
 plumbing. Each execution receives an opaque context whose resolver verifies its
 canonical continuation, actual namespace and protected proposal before skipping
 a duplicate remembered-rule write. Unknown identities fail closed and current
-rule/constraint checks remain. R8 shared adapter assembly must recreate this
-context after restore; existing native handlers are not activated by this hook.
+rule and constraint checks remain. The adapter needs a fresh context for each
+restored execution. Never reconstruct it from user input.
 
 ## Related
 

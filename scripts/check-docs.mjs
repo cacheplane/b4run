@@ -2802,9 +2802,9 @@ const accuracyContracts = [
   {
     file: "apps/web/content/docs/recipes/auth-middleware.mdx",
     required: [
-      "execution authentication",
-      "route-execution requests",
-      "Thread create/read/delete/state",
+      "Agent middleware checks discovery, execution",
+      "access to Agent-backed Thread and Run data",
+      "requests without an Agent can bypass it",
       "cancellation",
       "Store operations",
       "health checks",
@@ -2818,9 +2818,9 @@ const accuracyContracts = [
   {
     file: "apps/web/content/docs/recipes/index.mdx",
     required: [
-      "execution authentication",
-      "thread management/state, cancellation, Store, and health routes",
-      "outer host/proxy authentication",
+      "authorize Agents",
+      "pass verified context to tools",
+      "Protect the whole service at the host or proxy",
     ],
     forbidden: ["short-circuit unauthorized requests"],
   },

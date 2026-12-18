@@ -8,6 +8,8 @@ version: 0.14.0
 author: brian
 ---
 
+**Version note.** The 0.14 transcript endpoints below belong to the earlier runtime. See the [current Agent Protocol reference](/docs/dev-server/agent-protocol) before adapting the example.
+
 Most of the agent work in 0.13 happened where nobody could see it: inside a sandbox, inside a thread, inside a container somewhere. That's fine for the agent. It's not fine for the person in the chat.
 
 I ran into this building navlog, our flight-planning example. The agent looks up airports, dispatches a weather subagent and a performance subagent, computes a navlog and then asks before it files a flight plan. A pilot wants to see each of those steps and reload the page without losing them. And when they approve the filing, the server should know who approved it.

@@ -246,7 +246,7 @@ its tools + prompt fragment into the route.
 
 ## 9. Request lifecycle (end to end)
 
-1. HTTP run (`POST /threads/:id/runs/wait`) → `execute-route`.
+1. HTTP run (`POST /runs/wait`) → `execute-route`.
 2. `buildMemoryContext` (store, namespace, writes, schema, now).
 3. `applyCapabilities` → `memory.load()` → searches the store for the index, returns `recall`/`remember` + the index fragment.
 4. `agent-adapter.materializeAgent` → prompt = `systemPrompt` + fragments (fingerprint-keyed cache); toolset includes `recall`/`remember`.
