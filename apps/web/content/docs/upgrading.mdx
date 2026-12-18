@@ -2,6 +2,12 @@
 
 B4.run is pre-1.0 and the API is still moving. So pin a version, read what changed, and upgrade on purpose. This page covers the upgrade workflow and the changes that need action, labeled with the version each one landed in. The full list of changes lives on GitHub.
 
+## Vercel deployments (0.15.11)
+
+Use 0.15.11 or a later qualified patch for Vercel functions. This patch
+bundles the JavaScript fallback for optional native WebSocket accelerators.
+Rebuild and redeploy the function after updating the pinned packages.
+
 ## Coordinated Agent Protocol (0.15.10, breaking)
 
 Start with [0.15.10](https://github.com/cacheplane/b4run/releases/tag/v0.15.10)
