@@ -2,7 +2,7 @@ import {
   bindMaterializedAgentRuntime,
   bindRuntimeChildReplayReader,
 } from "@b4run/langchain/internal/runtime"
-import type { RuntimeStore } from "@b4run/sdk/agent-protocol"
+import type { RuntimeStore, RuntimeTransaction } from "@b4run/sdk/agent-protocol"
 import { ProtocolError } from "../dev/protocol/errors.js"
 import { makeProtocolThreadGate } from "../dev/thread-gate.js"
 import type { AdmissionServiceOptions } from "./admission.js"
@@ -93,19 +93,25 @@ export async function bindProtocolAgentExecution(options: {
     bindMaterializedAgentRuntime(options.entry, options.checkpointer, invocation)
   })
 }
-/** Staged shared-runtime hook. No HTTP binding or inference is activated here. */
-export async function rebindStoppedCheckpoint(
-  options: {
-    readonly request: Request
-    readonly store: RuntimeStore
-    readonly runId: string
-    readonly checkpointer: BaseCheckpointSaver
-    readonly adapter: import("@b4run/sdk").BackendAdapter
-    readonly entry: unknown
-    readonly config: Readonly<Record<string, unknown>>
-    readonly failpoint?: () => void | Promise<void>
-  } & Pick<AdmissionServiceOptions, "storage" | "deploymentId" | "policy" | "authorizeAgent">,
-): Promise<Readonly<Record<string, unknown>>> {
+type RebindOptions = {
+  readonly request: Request
+  readonly store: RuntimeStore
+  readonly runId: string
+  readonly checkpointer: BaseCheckpointSaver
+  readonly adapter: import("@b4run/sdk").BackendAdapter
+  readonly entry: unknown
+  readonly config: Readonly<Record<string, unknown>>
+  readonly failpoint?: () => void | Promise<void>
+} & Pick<AdmissionServiceOptions, "storage" | "deploymentId" | "policy" | "authorizeAgent">
+
+export async function rebindStoppedCheckpoint(options: RebindOptions) {
+  const apply = await prepareStoppedCheckpointRebind(options)
+  return options.store.transaction(apply)
+}
+
+// Resolve authority before taking the writer lock. Admission can then retire tasks and grants
+// in the same transaction as the new Run, or roll back both on any refusal.
+export async function prepareStoppedCheckpointRebind(options: RebindOptions) {
   const candidate = await runtimeStorageRegistration(options.storage).findRun?.(options.runId)
   if (!candidate || candidate.location !== "live") throw new ProtocolError("not_found")
   const authorize = (id: string) => options.authorizeAgent(options.request, id)
@@ -156,7 +162,7 @@ export async function rebindStoppedCheckpoint(
   }
   const rebind = options.adapter.protocol?.rebindCheckpoint
   if (!rebind) throw new ProtocolError("not_supported")
-  return options.store.transaction(async (tx) => {
+  return async (tx: RuntimeTransaction) => {
     if (
       candidate.scope.threadId !== tx.scope.threadId ||
       candidate.scope.generation !== tx.scope.generation
@@ -321,7 +327,7 @@ export async function rebindStoppedCheckpoint(
           })
     await tx.thread.put({ ...current, revision: current.revision + 1 })
     return result
-  })
+  }
 }
 
 import { chainAdapter } from "@b4run/langchain"

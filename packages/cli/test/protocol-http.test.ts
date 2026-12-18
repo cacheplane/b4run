@@ -30,7 +30,7 @@ afterEach(async () => {
   vi.doUnmock("@langchain/openai")
   for (const close of cleanup.splice(0).reverse()) await close()
 })
-async function boot(config?: B4Config) {
+async function boot(config?: B4Config, held?: { callsFile: string; release: string }) {
   const appRoot = await mkdtemp(join(import.meta.dirname, "../.protocol-http-"))
   cleanup.push(() => rm(appRoot, { force: true, recursive: true, maxRetries: 5 }))
   await writeFile(join(appRoot, "package.json"), '{"type":"module"}')
@@ -43,6 +43,25 @@ async function boot(config?: B4Config) {
     const dir = join(appRoot, "src/app", name)
     await mkdir(dir, { recursive: true })
     await writeFile(join(dir, "index.ts"), source)
+  }
+  if (held) {
+    const route = join(appRoot, "src/app/chat")
+    await writeFile(
+      join(route, "index.ts"),
+      'import {agent} from "@b4run/sdk";export default agent({model:"gpt-5-mini",systemPrompt:"Test.",tools:{allow:["hold"]}})',
+    )
+    await mkdir(join(route, "tools"))
+    await writeFile(
+      join(route, "tools/hold.ts"),
+      `import {appendFileSync, existsSync} from "node:fs"
+      import {setTimeout as sleep} from "node:timers/promises"
+      export const description="Hold until Stop"
+      export default async function hold(input: {}) {
+        appendFileSync(${JSON.stringify(held.callsFile)}, "x")
+        for(let i=0;i<500&&!existsSync(${JSON.stringify(held.release)});i++) await sleep(20)
+        return "finished"
+      }`,
+    )
   }
   const server = await startRuntimeServer({
     appRoot,
@@ -165,6 +184,82 @@ describe("Agent Protocol over Node HTTP", () => {
     const next = (await (await send("/threads", { thread_id })).json()) as B4Thread
     expect(next.metadata.b4.generation).not.toBe(created.metadata.b4.generation)
   }, 20000)
+
+  it("starts a fresh turn after Stop without repeating the interrupted tool", async () => {
+    let calls = 0
+    class HeldToolModel extends BaseChatModel {
+      constructor(_options: Record<string, unknown>) {
+        super({})
+      }
+      _llmType() {
+        return "stop-follow-up"
+      }
+      bindTools() {
+        return this
+      }
+      async _generate(messages: BaseMessage[]): Promise<ChatResult> {
+        const message =
+          ++calls === 1
+            ? new AIMessage({ content: "", tool_calls: [{ id: "held", name: "hold", args: {} }] })
+            : new AIMessage("Reply to " + messages.at(-1)?.content)
+        return { generations: [{ text: "", message }] }
+      }
+    }
+    vi.doMock("@langchain/openai", () => ({ ChatOpenAI: HeldToolModel }))
+    const dir = await mkdtemp(join(import.meta.dirname, "../.protocol-held-"))
+    cleanup.push(() => rm(dir, { recursive: true, force: true }))
+    const callsFile = join(dir, "calls")
+    const release = join(dir, "release")
+    const send = await boot(undefined, { callsFile, release })
+    const thread_id = crypto.randomUUID()
+    const path = "/threads/" + thread_id
+    const thread = (await (await send("/threads", { thread_id })).json()) as B4Thread
+    const start = (content: string) => ({
+      method: "run.start",
+      id: 1,
+      params: {
+        assistantId: "/chat#agent",
+        input: { messages: [{ id: crypto.randomUUID(), role: "user", content }] },
+        metadata: {
+          b4: {
+            v: 1,
+            submissionId: crypto.randomUUID(),
+            expected: { generation: thread.metadata.b4.generation },
+          },
+        },
+      },
+    })
+    const submit = async (cmd: ReturnType<typeof start>) => {
+      const reply = (await (await send(path + "/commands", cmd)).json()) as {
+        result: { runId: string }
+      }
+      expect(reply).toMatchObject({ type: "success" })
+      return reply.result.runId
+    }
+    const first = await submit(start("before"))
+    const wait = async (id: string) => (await send("/runs/" + id + "/wait")).json()
+    try {
+      await vi.waitFor(() => expect(readFileSync(callsFile, "utf8")).toBe("x"), { timeout: 6000 })
+      expect(
+        (await send("/runs/" + first + "/cancel?action=interrupt&wait=false", undefined, "POST"))
+          .status,
+      ).toBe(204)
+    } finally {
+      await writeFile(release, "")
+    }
+    expect(await wait(first)).toMatchObject({
+      run: { status: "interrupted", metadata: { b4: { reason: "user_stop" } } },
+    })
+    const command = start("after")
+    const next = await submit(command)
+    expect(next).not.toBe(first)
+    expect(await wait(next)).toMatchObject({ run: { status: "success" } })
+    expect(await submit(command)).toBe(next)
+    const saved = (await (await send(path)).json()) as B4Thread
+    expect(saved.messages?.at(-1)).toMatchObject({ role: "assistant", content: "Reply to after" })
+    expect(calls).toBe(2)
+    expect(readFileSync(callsFile, "utf8")).toBe("x")
+  }, 25_000)
 
   it("supports b4app main discovery, generation-bound command, replay and Run reconciliation", async () => {
     let calls = 0

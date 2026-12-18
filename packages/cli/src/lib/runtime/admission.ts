@@ -4,9 +4,12 @@ import type {
   B4RunStream,
   ReceiptV1,
   Run,
+  RuntimeCheckpointRecord,
   RuntimeOperationContext,
   RuntimeReceiptRecord,
   RuntimeRetainedOperation,
+  RuntimeRunRecord,
+  RuntimeStore,
   RuntimeThreadRecord,
   RuntimeTransaction,
 } from "@b4run/sdk/agent-protocol"
@@ -87,7 +90,36 @@ export function isAdmissionService(value: AdmissionService): boolean {
   return services.has(value)
 }
 
+function isReboundHead(head: RuntimeCheckpointRecord | null | undefined, runId: string) {
+  const payload = head?.payload as {
+    kind?: unknown
+    safeHead?: unknown
+    reboundFrom?: { runId?: unknown }
+  } | null
+  return (
+    head?.ownerRunId === null &&
+    !head.namespace.length &&
+    payload?.kind === "langgraph" &&
+    payload.safeHead === true &&
+    payload.reboundFrom?.runId === runId
+  )
+}
+
+// Leave the transaction before loading an adapter. The second pass repeats every fence
+// and receipt check against the original head before using this preparation.
+class NeedsStoppedCheckpoint extends Error {
+  constructor(readonly run: RuntimeRunRecord) {
+    super("Stopped checkpoint requires preparation")
+  }
+}
+
 export interface AdmissionServiceOptions {
+  readonly prepareStoppedTurn?: (
+    request: Request,
+    store: RuntimeStore,
+    threadId: string,
+    run: RuntimeRunRecord,
+  ) => Promise<(tx: RuntimeTransaction) => Promise<unknown>>
   readonly webhooks?: WebhookService
   readonly historyKey?: CryptoKey
   readonly protocolLimits?: import("./protocol-limits.js").ProtocolLimits
@@ -546,9 +578,10 @@ export function createAdmissionService(options: AdmissionServiceOptions): Admiss
         (!backend.temporary || !temporaryCleanupPreparation(options.storage))
       )
         throw new ProtocolError("not_supported")
+      let rebind: ((tx: RuntimeTransaction) => Promise<unknown>) | undefined
       const accept = async (tx: RuntimeTransaction): Promise<AdmissionResult> => {
         assertRequestGeneration(request, tx.scope)
-        const row = await tx.thread.get()
+        let row = await tx.thread.get()
         if (!row) await options.ensureAvailable?.(threadId, request)
         if (native?.alias && row && row.protectedMetadata.nativeAlias !== native.alias)
           throw new ProtocolError("not_found")
@@ -612,18 +645,29 @@ export function createAdmissionService(options: AdmissionServiceOptions): Admiss
             row.protectedMetadata.stateHead !== row.headCheckpointId
           ) {
             const head = await tx.checkpoints.get(row.headCheckpointId)
-            const native = head?.payload as {
-              kind?: unknown
-              safeHead?: unknown
-              reboundFrom?: { runId?: unknown }
-            } | null
-            if (
-              native?.kind === "langgraph" &&
-              (head?.ownerRunId !== null ||
-                native.safeHead !== true ||
-                native.reboundFrom?.runId !== active.run.run_id)
-            )
-              throw new ProtocolError("not_supported")
+            const payload = head?.payload as { kind?: unknown } | null
+            if (payload?.kind === "langgraph" && !isReboundHead(head, active.run.run_id)) {
+              if (
+                !options.prepareStoppedTurn ||
+                native ||
+                active.metadata.submissionKind === "agui" ||
+                active.metadata.reason !== "user_stop" ||
+                active.metadata.continuation !== "closed" ||
+                active.run.agent_id !== route.assistantId ||
+                active.deleted
+              )
+                throw new ProtocolError("not_supported")
+              if (!rebind) throw new NeedsStoppedCheckpoint(active)
+              await rebind(tx)
+              row = await tx.thread.get()
+              if (
+                !row?.headCheckpointId ||
+                row.currentRunId !== active.run.run_id ||
+                row.headCheckpointId === current?.headCheckpointId ||
+                !isReboundHead(await tx.checkpoints.get(row.headCheckpointId), active.run.run_id)
+              )
+                throw new ProtocolError("storage_unavailable")
+            }
           }
         }
         const timestamp = now(),
@@ -931,7 +975,13 @@ export function createAdmissionService(options: AdmissionServiceOptions): Admiss
         const bound = requestGeneration(request, threadId)
         const store = await backend.openThread(threadId, bound === undefined, bound)
         if (!store) throw new ProtocolError(bound ? "stale_generation" : "storage_unavailable")
-        result = await store.transaction(accept)
+        try {
+          result = await store.transaction(accept)
+        } catch (error) {
+          if (!(error instanceof NeedsStoppedCheckpoint) || !options.prepareStoppedTurn) throw error
+          rebind = await options.prepareStoppedTurn(request, store, threadId, error.run)
+          result = await store.transaction(accept)
+        }
       }
     } catch (error) {
       // Another transaction may have accepted the exact request while this
