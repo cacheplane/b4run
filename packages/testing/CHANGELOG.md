@@ -1,5 +1,16 @@
 # @b4run/testing
 
+## 0.15.11
+
+### Patch Changes
+
+- Updated dependencies [9db7726]
+  - @b4run/cli@0.15.11
+  - @b4run/core@0.15.11
+  - @b4run/memory@0.15.11
+  - @b4run/sdk@0.15.11
+  - @b4run/workspace@0.15.11
+
 ## 0.15.10
 
 ### Patch Changes

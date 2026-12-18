@@ -1,5 +1,20 @@
 # @b4run/cli
 
+## 0.15.11
+
+### Patch Changes
+
+- 9db7726: Keep Vercel functions self-contained when a dependency imports `ws`. The bundle uses the JavaScript fallback for its optional native accelerators.
+  - @b4run/ag-ui@0.15.11
+  - @b4run/core@0.15.11
+  - @b4run/langchain@0.15.11
+  - @b4run/langgraph@0.15.11
+  - @b4run/memory@0.15.11
+  - @b4run/permissions@0.15.11
+  - @b4run/sdk@0.15.11
+  - @b4run/sqlite-storage@0.15.11
+  - @b4run/workspace@0.15.11
+
 ## 0.15.10
 
 ### Patch Changes
