@@ -1,7 +1,8 @@
-import { materializeAgentGraph } from "@b4run/langchain"
+import { type AgentStreamChunk, materializeAgentGraph } from "@b4run/langchain"
 import { agentBackendAdapter } from "@b4run/langchain/internal/runtime"
 import { agent, isCooperativeStop } from "@b4run/sdk"
 import type { RuntimeStore } from "@b4run/sdk/agent-protocol"
+import type { CallbackManagerForLLMRun } from "@langchain/core/callbacks/manager"
 import { BaseChatModel } from "@langchain/core/language_models/chat_models"
 import { AIMessage, AIMessageChunk, type BaseMessage } from "@langchain/core/messages"
 import { ChatGenerationChunk, type ChatResult } from "@langchain/core/outputs"
@@ -498,8 +499,9 @@ it.each([
   ["stream", "success"],
   ["execute", "error"],
   ["stream", "error"],
+  ["stream", "interrupted"],
 ] as const)(
-  "canonical %s preserves final native model %s after accepted Stop",
+  "canonical %s reports native model %s after accepted Stop",
   async (mode, outcome) => {
     const f = await fixture(),
       entered = deferred(),
@@ -507,12 +509,18 @@ it.each([
     let host: ReturnType<typeof createExecutionHost> | undefined,
       calls = 0,
       observedError: unknown
+    let providerSignal: AbortSignal | undefined
+    const tokens: string[] = []
     class FinalModel extends BaseChatModel {
       constructor(_options: Record<string, unknown>) {
         super({})
       }
       _llmType() {
         return "final-native-outcome"
+      }
+      // Like ChatOpenAI, this model lets invocation options override defaults.
+      override withConfig() {
+        return this
       }
       bindTools() {
         return this
@@ -526,8 +534,25 @@ it.each([
           generations: [{ text: "done", message: new AIMessage("done") }],
         }
       }
-      async *_streamResponseChunks() {
-        await this._generate()
+      async *_streamResponseChunks(
+        _messages: BaseMessage[],
+        options: this["ParsedCallOptions"],
+        manager?: CallbackManagerForLLMRun,
+      ) {
+        if (outcome === "interrupted") {
+          calls++
+          providerSignal = options.signal
+          const chunk = new ChatGenerationChunk({
+            text: "first",
+            message: new AIMessageChunk("first"),
+          })
+          yield chunk
+          await manager?.handleLLMNewToken("first", undefined, undefined, undefined, undefined, {
+            chunk,
+          })
+          await release.promise
+          providerSignal?.throwIfAborted()
+        } else await this._generate()
         yield new ChatGenerationChunk({
           text: "done",
           message: new AIMessageChunk("done"),
@@ -573,11 +598,12 @@ it.each([
           try {
             if (mode === "execute") await agentBackendAdapter.execute(graph, run.run.input, context)
             else
-              for await (const _chunk of agentBackendAdapter.stream(
-                graph,
-                run.run.input,
-                context,
-              )) {
+              for await (const value of agentBackendAdapter.stream(graph, run.run.input, context)) {
+                const chunk = value as AgentStreamChunk
+                if (chunk.type === "token" && typeof chunk.data === "string") {
+                  tokens.push(chunk.data)
+                  entered.resolve()
+                }
               }
             return {}
           } catch (error) {
@@ -600,6 +626,17 @@ it.each([
       await host.idle()
       const row = (await f.snapshot(accepted.threadId)).runs[0]
       expect(calls).toBe(1)
+      if (outcome === "interrupted") {
+        expect(providerSignal?.aborted).toBe(true)
+        expect(tokens).toEqual(["first"])
+        expect(isCooperativeStop(observedError)).toBe(true)
+        expect(row?.run.status).toBe("interrupted")
+        expect(row?.metadata).toMatchObject({
+          reason: "user_stop",
+          effectsUncertain: false,
+        })
+        return
+      }
       expect(row?.run.status).toBe(outcome)
       expect(row?.metadata.reason).toBe(outcome === "success" ? "completed" : "execution_error")
       if (outcome === "error")
