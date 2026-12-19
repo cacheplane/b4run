@@ -158,33 +158,32 @@ function modelAndToolMiddleware(options: B4AgentMiddlewareOptions): AgentMiddlew
             }),
           )
         : request.systemMessage
-      const next =
+      let next =
         !composesPrompt && messages === request.messages
           ? request
           : { ...request, messages, systemMessage }
-      // Only this model call is sent again, never the tools around it, and
-      // only for a capacity 429, which fails before the first token streams.
-      const invoke = (input: typeof next) =>
-        retryCapacityErrors(
-          () => handler(input),
-          retry,
-          request.runtime.signal ? { signal: request.runtime.signal } : {},
-        )
       const stop = request.runtime.configurable?.__b4ModelStop
-      if (!(stop instanceof AbortSignal) || !Runnable.isRunnable(request.model))
-        return persistProviderMessage(await invoke(next), options.provider)
-
-      // Drain still owns tools and checkpoint writes. Only a model producing live
-      // tokens can be interrupted inside its graph step.
-      // ChatOpenAI.withConfig stores defaults that invoke() can overwrite.
-      // RunnableBinding merges both signals after the agent binds its tools.
-      const model = RunnableBinding.isRunnableBinding(request.model)
-        ? request.model.withConfig({ signal: stop })
-        : new RunnableBinding({ bound: request.model, config: { signal: stop } })
+      if (stop instanceof AbortSignal && Runnable.isRunnable(request.model)) {
+        // ChatOpenAI.withConfig stores defaults that invoke() can overwrite.
+        // Bind both signals to the model, leaving tools and checkpoint writes alone.
+        const model = RunnableBinding.isRunnableBinding(request.model)
+          ? request.model.withConfig({ signal: stop })
+          : new RunnableBinding({ bound: request.model, config: { signal: stop } })
+        next = { ...next, model }
+      }
       try {
-        return persistProviderMessage(await invoke({ ...next, model }), options.provider)
+        // Only retry this model call on a capacity 429 before the first token.
+        return persistProviderMessage(
+          await retryCapacityErrors(
+            () => handler(next),
+            retry,
+            request.runtime.signal ? { signal: request.runtime.signal } : {},
+          ),
+          options.provider,
+        )
       } catch (error) {
         if (
+          stop instanceof AbortSignal &&
           stop.aborted &&
           !request.runtime.signal?.aborted &&
           error instanceof Error &&
