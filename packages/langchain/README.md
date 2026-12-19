@@ -36,7 +36,10 @@ remains deferred; Anthropic fetch/code execution are disabled.
 
 Adapters accept optional `stopSignal` separately from the hard `signal`. Native
 LangGraph Stop finishes the active superstep and checkpoint writes, then prevents
-the next step. Stop-capable calls use synchronous checkpoint durability; this
+the next step. Once a B4 agent starts streaming text, Stop also signals the
+active model call so the provider can end generation within that step. Tools
+and checkpoint writes keep their original signal.
+Stop-capable calls use synchronous checkpoint durability. This
 adds persistence latency before each next step and preserves write failures.
 A request alone is not a stopped outcome: natural completion and independent
 errors keep their meanings. Awaited parallel tools, retries and opaque nested

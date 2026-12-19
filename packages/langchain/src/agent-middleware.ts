@@ -8,9 +8,11 @@ import {
   SystemMessage,
   ToolMessage,
 } from "@langchain/core/messages"
+import { Runnable, RunnableBinding } from "@langchain/core/runnables"
 import { isGraphBubbleUp } from "@langchain/langgraph"
 import { type AgentMiddleware, createMiddleware } from "langchain"
 import { z } from "zod"
+import { ModelStreamStop } from "./cooperative-stop.js"
 import {
   type ModelRetryPolicy,
   providerMaxRetries,
@@ -162,14 +164,38 @@ function modelAndToolMiddleware(options: B4AgentMiddlewareOptions): AgentMiddlew
           : { ...request, messages, systemMessage }
       // Only this model call is sent again, never the tools around it, and
       // only for a capacity 429, which fails before the first token streams.
-      return persistProviderMessage(
-        await retryCapacityErrors(
-          () => handler(next),
+      const invoke = (input: typeof next) =>
+        retryCapacityErrors(
+          () => handler(input),
           retry,
           request.runtime.signal ? { signal: request.runtime.signal } : {},
-        ),
-        options.provider,
-      )
+        )
+      const stop = request.runtime.configurable?.__b4ModelStop
+      if (!(stop instanceof AbortSignal) || !Runnable.isRunnable(request.model))
+        return persistProviderMessage(await invoke(next), options.provider)
+
+      // Drain still owns tools and checkpoint writes. Only a model producing live
+      // tokens can be interrupted inside its graph step.
+      // ChatOpenAI.withConfig stores defaults that invoke() can overwrite.
+      // RunnableBinding merges both signals after the agent binds its tools.
+      const model = RunnableBinding.isRunnableBinding(request.model)
+        ? request.model.withConfig({ signal: stop })
+        : new RunnableBinding({ bound: request.model, config: { signal: stop } })
+      try {
+        return persistProviderMessage(await invoke({ ...next, model }), options.provider)
+      } catch (error) {
+        if (
+          stop.aborted &&
+          !request.runtime.signal?.aborted &&
+          error instanceof Error &&
+          (error === stop.reason ||
+            error.name === "AbortError" ||
+            error.name === "ModelAbortError" ||
+            error.message === "AbortError")
+        )
+          throw new ModelStreamStop()
+        throw error
+      }
     },
     wrapToolCall: async (request, handler) => {
       try {

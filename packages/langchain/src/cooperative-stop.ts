@@ -1,6 +1,9 @@
 import { CooperativeStopError } from "@b4run/sdk"
 import { Command, CompiledStateGraph, END, isGraphDrained, RunControl } from "@langchain/langgraph"
 
+/** LangChain wraps a model middleware failure and preserves its cause. */
+export class ModelStreamStop extends Error {}
+
 /** One native control per invocation; never reuse a drained control. */
 export function cooperativeControl(stopSignal?: AbortSignal) {
   const control = new RunControl()
@@ -10,7 +13,9 @@ export function cooperativeControl(stopSignal?: AbortSignal) {
   return {
     control,
     release: () => stopSignal?.removeEventListener("abort", request),
-    stopped: (error: unknown) => control.drainRequested && isGraphDrained(error),
+    stopped: (error: unknown) =>
+      control.drainRequested &&
+      (isGraphDrained(error) || (error instanceof Error && error.cause instanceof ModelStreamStop)),
   }
 }
 
