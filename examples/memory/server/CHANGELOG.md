@@ -1,5 +1,16 @@
 # @dawn-example/memory
 
+## 0.0.51
+
+### Patch Changes
+
+- Updated dependencies [8f2ff44]
+  - @b4run/langchain@0.15.13
+  - @b4run/cli@0.15.13
+  - @b4run/memory-pgvector@0.15.13
+  - @b4run/core@0.15.13
+  - @b4run/sdk@0.15.13
+
 ## 0.0.50
 
 ### Patch Changes
