@@ -1,5 +1,11 @@
 # create-b4-app
 
+## 0.15.14
+
+### Patch Changes
+
+- @b4run/devkit@0.15.14
+
 ## 0.15.13
 
 ### Patch Changes

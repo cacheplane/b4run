@@ -1,5 +1,12 @@
 # @b4run/memory
 
+## 0.15.14
+
+### Patch Changes
+
+- @b4run/sdk@0.15.14
+- @b4run/sqlite-storage@0.15.14
+
 ## 0.15.13
 
 ### Patch Changes
