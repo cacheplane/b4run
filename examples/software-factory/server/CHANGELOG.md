@@ -1,5 +1,14 @@
 # @b4-example/software-factory-server
 
+## 0.0.24
+
+### Patch Changes
+
+- @b4run/cli@0.15.13
+- @b4run/sandbox@0.15.13
+- @b4run/sdk@0.15.13
+- @b4run/workspace@0.15.13
+
 ## 0.0.23
 
 ### Patch Changes

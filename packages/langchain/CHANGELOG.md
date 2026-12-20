@@ -1,5 +1,14 @@
 # @b4run/langchain
 
+## 0.15.13
+
+### Patch Changes
+
+- 8f2ff44: Stop an active text stream when a user interrupts a B4 agent. Preserve running tools, checkpoint writes and independent provider errors.
+  - @b4run/core@0.15.13
+  - @b4run/sdk@0.15.13
+  - @b4run/workspace@0.15.13
+
 ## 0.15.12
 
 ### Patch Changes
