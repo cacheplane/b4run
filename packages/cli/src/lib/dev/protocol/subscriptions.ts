@@ -180,6 +180,14 @@ export async function openSubscription(
       matches?: (event: AspEvent) => boolean,
     ): Promise<AspEvent | undefined> {
       for (;;) {
+        // A ready SQLite journal can keep resolving pulls in microtasks until the
+        // entire backlog drains. Let Stop and disconnect I/O run between reads,
+        // outside the transaction, including when a filter skips a whole page.
+        signal.throwIfAborted()
+        await new Promise<void>((resolve) => {
+          if (typeof setImmediate === "function") setImmediate(resolve)
+          else setTimeout(resolve, 0)
+        })
         signal.throwIfAborted()
         const page = await read(current, threadId, "thread.stream", async (tx, snapshot) => {
           if (snapshot.scope.generation !== generation || cursor > snapshot.throughSeq)

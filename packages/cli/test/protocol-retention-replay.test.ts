@@ -127,3 +127,57 @@ it("replays from a compacted snapshot when a fact arrives before subscribe", asy
     await t.close()
   }
 })
+
+it.each([0, 32])(
+  "services a queued disconnect during replay with %i filtered events",
+  async (skip) => {
+    const t = await protocolTransport()
+    try {
+      const { result } = await t.start("hello")
+      const store = await t.f.store(threadId)
+      const controller = new AbortController()
+      const disconnected = new Error("client disconnected")
+      let queueDisconnect = false
+      const replay = await openSubscription(
+        {
+          ...t.stream,
+          async authorizeAgent(request, id) {
+            await t.stream.authorizeAgent(request, id)
+            if (queueDisconnect) {
+              queueDisconnect = false
+              setImmediate(() => controller.abort(disconnected))
+            }
+          },
+        },
+        t.f.request(),
+        threadId,
+        { channels: ["custom:visible"] },
+        controller.signal,
+      )
+      await store.transaction(async (tx) => {
+        for (let i = 0; i < skip + 2; i++) {
+          await tx.journal.append({
+            ownerRunId: result.runId,
+            namespace: [],
+            event: {
+              type: "event",
+              method: "custom",
+              params: {
+                namespace: [],
+                timestamp: Date.now(),
+                data: { name: i < skip ? "hidden" : "visible", payload: { i } },
+              },
+            },
+          })
+        }
+      })
+      // Queue I/O during the first read. Both another matching pull and a full page of
+      // filtered events must yield before opening the next authorized transaction.
+      queueDisconnect = true
+      if (!skip) expect((await replay.next())?.method).toBe("custom")
+      await expect(replay.next()).rejects.toBe(disconnected)
+    } finally {
+      await t.close()
+    }
+  },
+)
