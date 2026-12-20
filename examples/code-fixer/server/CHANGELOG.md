@@ -1,5 +1,15 @@
 # @b4-example/code-fixer-server
 
+## 0.0.29
+
+### Patch Changes
+
+- Updated dependencies [4e8a575]
+  - @b4run/cli@0.15.14
+  - @b4run/sandbox@0.15.14
+  - @b4run/sdk@0.15.14
+  - @b4run/workspace@0.15.14
+
 ## 0.0.28
 
 ### Patch Changes

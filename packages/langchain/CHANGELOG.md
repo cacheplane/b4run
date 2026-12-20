@@ -1,5 +1,13 @@
 # @b4run/langchain
 
+## 0.15.14
+
+### Patch Changes
+
+- @b4run/core@0.15.14
+- @b4run/sdk@0.15.14
+- @b4run/workspace@0.15.14
+
 ## 0.15.13
 
 ### Patch Changes
