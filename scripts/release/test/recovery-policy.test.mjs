@@ -611,6 +611,22 @@ test("dormant image inventory includes the actual sandbox image and recovery col
   assert.ok(policy.verifierClosure.inputs.includes("scripts/release/recovery/smoke.mjs"))
 })
 
+test("release inventory reads require explicit opt-in and a fixed byte limit", async () => {
+  for (const options of [
+    { releaseInventory: "true" },
+    { releaseInventory: true, responseBytes: 32 * 1024 * 1024 },
+  ]) {
+    await assert.rejects(
+      policyModule.runRecoveryRead(
+        { phaseDeadline: 100000, ...options },
+        async () => assert.fail("invalid read options must fail before transport"),
+        clock(),
+      ),
+      /read options/,
+    )
+  }
+})
+
 test("composite read timeout permits a settled read beyond 15 seconds within the 30 second cap", async () => {
   const c = clock()
   const result = await policyModule.runRecoveryRead(

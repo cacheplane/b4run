@@ -42,14 +42,13 @@ import {
   parseRecovery,
   RECOVERY_LIMITS,
   snapshotRecoveryData,
+  snapshotReleaseInventory,
 } from "./schema.mjs"
 
 export const RECOVERY_FINALIZATION_ASSET = "recovery-v2-finalization.json"
 const requireThat = (ok, message) => {
   if (!ok) throw new TypeError(`Recovery observation blocked: ${message}`)
 }
-// Complete release histories use the same nominal allowance whether supplied or fetched.
-const RELEASE_INVENTORY_BYTES = 16 * 1024 * 1024
 const hash = (bytes) => createHash("sha256").update(bytes).digest("hex")
 const stable = (value) =>
   Array.isArray(value)
@@ -116,15 +115,8 @@ function readerContext({ github, git, clock }) {
       : recoveryMethods(clock, ["now", "sleep", "setTimer", "clearTimer"])
   const now = deps.now
   const phaseDeadline = now() + RECOVERY_RETRY.phaseDeadlineMs
-  const envelope = async (fn, key = "value", responseBytes) => {
-    const result = await runRecoveryRead(
-      {
-        phaseDeadline,
-        ...(responseBytes === undefined ? {} : { responseBytes }),
-      },
-      fn,
-      deps,
-    )
+  const envelope = async (fn, key = "value", limits) => {
+    const result = await runRecoveryRead({ phaseDeadline, ...limits }, fn, deps)
     requireThat(
       result.status === "PRESENT" && Object.hasOwn(result, key),
       `exact ${key} read unavailable (${result.status} ${result.code ?? "no code"}${
@@ -143,20 +135,22 @@ function readerContext({ github, git, clock }) {
       envelope(
         () => recoveryMethods(github, [name])[name](args),
         "value",
-        name === "listReleases" ? RELEASE_INVENTORY_BYTES : undefined,
+        name === "listReleases" ? { releaseInventory: true } : undefined,
       ),
     download: (args) =>
       envelope(
         () => recoveryMethods(github, ["downloadReleaseAsset"]).downloadReleaseAsset(args),
         "contentBase64",
-        Math.ceil(args.maximumBytes / 3) * 4 + 4096,
+        { responseBytes: Math.ceil(args.maximumBytes / 3) * 4 + 4096 },
       ),
     npm: (fn, key) =>
       envelope(
         fn,
         key,
         key === "tarball"
-          ? Math.ceil(RELEASE_PAYLOAD_LIMITS.tarballBytes / 3) * 4 + 4096
+          ? {
+              responseBytes: Math.ceil(RELEASE_PAYLOAD_LIMITS.tarballBytes / 3) * 4 + 4096,
+            }
           : undefined,
       ),
     git: async (name, args) =>
@@ -1449,7 +1443,10 @@ async function readFixedFinalization(context, assets) {
 // This only supplies routing subjects; observation must still prove each identity.
 export async function discoverRecoveryReleaseCandidates(input) {
   const { github, releaseRecords, clock } = safeInput(input, ["github", "releaseRecords", "clock"])
-  const releases = snapshotRecoveryData(releaseRecords, RELEASE_INVENTORY_BYTES)
+  return discoverOwnership(github, snapshotReleaseInventory(releaseRecords), clock)
+}
+
+async function discoverOwnership(github, releases, clock) {
   requireThat(Array.isArray(releases), "release discovery unavailable")
   const context = readerContext({ github, clock })
   const inspect = async (release) => {
@@ -1575,13 +1572,15 @@ export async function routeRecoveryCandidate(input) {
     reservation = intent.candidate
     reservationPath = path
   }
-  const releases = releaseRecords ?? (await context.read("listReleases"))
+  const releases =
+    releaseRecords === undefined
+      ? await context.read("listReleases")
+      : snapshotReleaseInventory(releaseRecords)
   requireThat(Array.isArray(releases), "release discovery unavailable")
   const tag = `v${candidate.version}`
-  const opaqueOwnership = await discoverRecoveryReleaseCandidates({
+  const opaqueOwnership = await discoverOwnership(
     github,
-    ...(clock === undefined ? {} : { clock }),
-    releaseRecords: releases.filter(
+    releases.filter(
       (release) =>
         release.draft === false ||
         (release.draft === true &&
@@ -1589,7 +1588,8 @@ export async function routeRecoveryCandidate(input) {
           release.name !== `B4 ${tag}` &&
           !(reservation && String(release.id) === reservation.releaseId)),
     ),
-  })
+    clock,
+  )
   const matches = releases.filter((release) => {
     let durable = null
     try {

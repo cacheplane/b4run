@@ -154,8 +154,9 @@ const SCRIPT_PIN_PATH = path.join(ROOT, SCRIPT_PIN_FIXTURE)
 // binary fixture bytes, and the unchanged dormant recovery probe inventory policy.
 // A later authenticated evidence-only PR may update derived data pins and this checksum.
 // Repinned for the three Agent Protocol SDK contract subpaths and packed asset inventory.
+// Repinned for the bounded snapshot of complete GitHub Release inventories.
 const STARTING_SCRIPT_PIN_SHA256 =
-  "b736dcdc06b255725fe7d3538585e016c4dd0f6c7cd218647b3e98184be97c0d"
+  "a1b252e668965ed677628c5ef5b680ca7800dea472ddcb2a97ab1004d5609eb5"
 const SHA256_HEX = /^[0-9a-f]{64}$/u
 const workflowExpression = (value) => `\${{ ${value} }}`
 const SCRIPT_REFERENCE = /(?:^|[\s;&|"'(])(scripts\/[\w.-]+(?:\/[\w.-]+)*)/gu
