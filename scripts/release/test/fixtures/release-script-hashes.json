@@ -188,7 +188,7 @@
       "sha256": "a416aa13fc95ef4f766be535c6cc606265a2abf472a6ca05a2a4b2dc17a7ab60"
     },
     "scripts/release/recovery/observe.mjs": {
-      "sha256": "771dcc6fee809049b84cd614e15e5dfd7f030d4374401c3edb5b6121c7f5275b"
+      "sha256": "08310c39db3cfff2627aa5b6ac58bc31ddfef832d6286a5ee294a8a9e06d6f68"
     },
     "scripts/release/recovery/payload-reuse.mjs": {
       "sha256": "977545b219df5757200ea873b29dee2a2d79e93b9ba18b68c188f7aeb4845442"
@@ -197,7 +197,7 @@
       "sha256": "1e003f8483b8660d8b1e68a5165703dc48f09079d8ca7f8be1725272cff349b0"
     },
     "scripts/release/recovery/policy.mjs": {
-      "sha256": "4b1cdabb243c9d1bb6d713235d32231f056c1f823777cf6085283e572248b877"
+      "sha256": "d80552004cbf2b17d47a150047e1fdb361b3acdcc709be389dabb1556a08b681"
     },
     "scripts/release/recovery/requests.mjs": {
       "sha256": "8b881aaa9619ba902dd732247e5fc00aefcb12fb83078c0cb325e555c30d173f"
@@ -206,7 +206,7 @@
       "sha256": "077f053319eab73a41970e9c6646220666cb4e4eb8409a831ebdbd79df3edc07"
     },
     "scripts/release/recovery/schema.mjs": {
-      "sha256": "1588b11421296c2153839f7d304f10eb1f559f06372fe79920b6048ec2652cc0"
+      "sha256": "bd7a5bb4da9cacb6a62ea182e4e7edd6983badec7a354fb6437900cfda847b95"
     },
     "scripts/release/recovery/smoke-child.mjs": {
       "sha256": "969fd7fc02263b5a0ba47b63c1aea1de085e50fbe821b714b72bbe4f7956e5e9"

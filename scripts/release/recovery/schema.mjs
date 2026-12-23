@@ -810,13 +810,24 @@ function validate(value) {
 
 // Shared by the pure planner: inspect descriptors before values, with bounds before descent.
 export function snapshotRecoveryData(input, maximumBytes = RECOVERY_LIMITS.selectionBytes) {
+  return snapshotData(input, maximumBytes, RECOVERY_LIMITS.nodes)
+}
+
+// GitHub embeds assets and uploaders in each Release. At v0.15.14 the history
+// took 100,668 nodes in 5.9 MB, or about 286k nodes projected to 16 MiB. Allow
+// denser histories while retaining the per-container width and depth guards.
+export function snapshotReleaseInventory(input) {
+  return snapshotData(input, 16 * 1024 * 1024, 400_000)
+}
+
+function snapshotData(input, maximumBytes, maximumNodes) {
   let nodes = 0
   let bytes = 0
   const ancestors = new Set()
   function visit(value, depth) {
     requireThat(!types.isProxy(value), "proxy data is forbidden")
     requireThat(
-      depth <= RECOVERY_LIMITS.depth && ++nodes <= RECOVERY_LIMITS.nodes,
+      depth <= RECOVERY_LIMITS.depth && ++nodes <= maximumNodes,
       "snapshot depth/node limit",
     )
     if (value === null || typeof value === "boolean") {
@@ -848,7 +859,10 @@ export function snapshotRecoveryData(input, maximumBytes = RECOVERY_LIMITS.selec
     )
     ancestors.add(value)
     const keys = Reflect.ownKeys(value)
-    requireThat(keys.length <= RECOVERY_LIMITS.nodes - nodes, "snapshot width limit")
+    requireThat(
+      keys.length <= Math.min(RECOVERY_LIMITS.nodes, maximumNodes - nodes),
+      "snapshot width limit",
+    )
     const array = Array.isArray(value)
     const result = array ? [] : {}
     if (array)
