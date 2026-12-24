@@ -47,6 +47,25 @@ installed artifacts. A matching version string alone cannot qualify a build.
 Separate fixtures from live provider, authenticated remote, packaged Mac and
 physical phone evidence. Missing required evidence blocks release.
 
+## Qualify the 0.15.14 server
+
+- Verify every direct B4 package pin against the published 0.15.14 archives
+  and the app integration lock. Record the Mac marketing version, code
+  signature, notarization ticket and download checksum separately. Check the
+  stable alias and the versioned ZIP against the cask.
+- Before restarting the coordinator, inspect active and archived conversations
+  for pending requests. Resolve them with the owner. A restart can expire
+  process-bound decisions even if the running task list is empty.
+- Use an isolated remote server with durable storage and a temporary bearer.
+  Require refusal of missing and invalid credentials over HTTPS and WSS.
+  Verify live text, Stop, terminal state and replay. Restart the server and
+  compare the thread generation and run IDs. Submit a new turn on the stopped
+  thread and verify that the previous tool call was never repeated. Revoke
+  access and verify resource cleanup.
+- Qualify the phone separately on the intended Hub and build. Keep pairing,
+  relay, permissions, interruption, recovery and notification delivery open
+  until observed on a device. Record deferred checks explicitly.
+
 ## Project cutover
 
 1. List the live-check project and each explicitly selected deployment. Record

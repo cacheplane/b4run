@@ -2,16 +2,33 @@
 
 B4.run is pre-1.0 and the API is still moving. So pin a version, read what changed, and upgrade on purpose. This page covers the upgrade workflow and the changes that need action, labeled with the version each one landed in. The full list of changes lives on GitHub.
 
+## Stopping and restarting runs (0.15.12 through 0.15.14)
+
+For the coordinated upgrade, pin the server and its direct `@b4run` dependencies
+to [0.15.14](https://github.com/cacheplane/b4run/releases/tag/v0.15.14).
+This patch includes three fixes for Stop.
+
+- **0.15.12** lets you send a new message on a stopped built-in Agent thread
+  without repeating the interrupted tool.
+- **0.15.13** interrupts active model text streams. A tool already running or
+  a checkpoint being written may still finish.
+- **0.15.14** lets the server process Stop and disconnects while replaying
+  a long stream.
+
+Verify the upgrade on a disposable thread. Stop a streaming response, reconnect,
+and send a new message on the same thread. Check the recorded outcome and
+confirm the next turn runs once. Check any external tool effects before retrying.
+
 ## Vercel deployments (0.15.11)
 
-Use 0.15.11 or a later qualified patch for Vercel functions. This patch
+Vercel functions need at least 0.15.11. That patch
 bundles the JavaScript fallback for optional native WebSocket accelerators.
 Rebuild and redeploy the function after updating the pinned packages.
 
 ## Coordinated Agent Protocol (0.15.10, breaking)
 
-Start with [0.15.10](https://github.com/cacheplane/b4run/releases/tag/v0.15.10)
-or a later qualified patch. The 0.15.9 packages reached npm but failed
+[0.15.10](https://github.com/cacheplane/b4run/releases/tag/v0.15.10) introduced the coordinated upgrade.
+The 0.15.9 packages reached npm but failed
 release checks. Version 0.15.10 fixes their strict TypeScript declaration
 errors in message metadata. Upgrade the server and its consumers together. Pin every direct `@b4run` dependency to the same exact published
 version, commit the lockfile and verify the resolved SDK, CLI and storage
@@ -29,13 +46,17 @@ deletes a temporary one. An owning creation stream requests cancellation
 on disconnect unless the host supports and the caller requests continuation.
 
 B4-aware clients require the advertised v1 extensions for recovery. Joined
-Mac and phone scopes require verified hub protocol 2 support and compatible
-clients before activation. The exact minimum builds await qualification.
-Keep generic clients on standard capabilities.
+Mac and phone clients also require a Hub with minimum protocol 2. Check
+the Hub minimum and each client build separately. A successful Mac run
+doesn't verify phone relay or push delivery. Keep generic clients on
+standard capabilities.
 
 1. Inventory the projects you intend to upgrade. Stop accepting work on all
    old replicas, drain or stop active runs and verify their processes exited.
-   Reconcile uncertain tool effects before retrying anything.
+   On a Mac, check pending approvals in both active and archived conversations
+   before quitting the coordinator. Restarting can expire requests tied to
+   the old process, even when no tasks are running. Let the owner resolve
+   them first. Reconcile uncertain tool effects before retrying anything.
 2. Back up the old runtime, workspaces, permissions, configuration and memory.
    Use a consistent SQLite backup including committed WAL data or a consistent
    Postgres snapshot. Keep the old history available for read-only inspection.
