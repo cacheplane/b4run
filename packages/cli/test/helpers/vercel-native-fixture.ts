@@ -5269,11 +5269,10 @@ export async function runNativeVercelBlackBox(options: {
     agents.some((a) => a.capabilities?.["run.b4.protocol"] !== undefined)
   )
     throw new Error("native Vercel black-box unexpected durable capabilities")
-  for (const [path, status, code] of [
-    ["/runs", 422, "not_supported"],
-    ["/runs/search", 503, "storage_unavailable"],
+  for (const [label, path, status, code] of [
+    ["background run", "/runs", 422, "not_supported"],
+    ["durable run search", "/runs/search", 503, "storage_unavailable"],
   ] as const) {
-    const label = `protocol ${path}`
     const response = await send(
       label,
       "POST",

@@ -4759,7 +4759,7 @@ describe("causal SSE", () => {
       },
       withTimeout: async (label, timeoutMs, operation) => {
         deadlineCalls.push({ label, timeoutMs })
-        return await operation
+        return await createNativeFetchAdapters().withTimeout(label, timeoutMs, operation)
       },
     })
 
