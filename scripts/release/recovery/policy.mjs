@@ -3,7 +3,7 @@ import { createHash } from "node:crypto"
 import { types } from "node:util"
 import { classifyRegistryResponse } from "../adapters/npm.mjs"
 import { RELEASE_PAYLOAD_LIMITS } from "../limits.mjs"
-import { RECOVERY_LANES, snapshotRecoveryData } from "./schema.mjs"
+import { RECOVERY_LANES, snapshotRecoveryData, snapshotReleaseInventory } from "./schema.mjs"
 
 export const RECOVERY_POLICY_PATH = "scripts/release/recovery/policy.json"
 export const RECOVERY_RETRY = Object.freeze({
@@ -348,7 +348,13 @@ export async function runRecoveryRead(
   options = snapshotRecoveryData(options, 4096)
   requireThat(
     Object.keys(options).every((key) =>
-      ["phaseDeadline", "registryMetadataPresent", "responseBytes", "readTimeoutMs"].includes(key),
+      [
+        "phaseDeadline",
+        "registryMetadataPresent",
+        "responseBytes",
+        "readTimeoutMs",
+        "releaseInventory",
+      ].includes(key),
     ) &&
       Number.isSafeInteger(options.phaseDeadline) &&
       options.phaseDeadline >= 0 &&
@@ -358,6 +364,8 @@ export async function runRecoveryRead(
           options.readTimeoutMs <= RECOVERY_RETRY.fenceFreshnessMs)) &&
       (!Object.hasOwn(options, "registryMetadataPresent") ||
         typeof options.registryMetadataPresent === "boolean") &&
+      (!Object.hasOwn(options, "releaseInventory") ||
+        (options.releaseInventory === true && !Object.hasOwn(options, "responseBytes"))) &&
       (!Object.hasOwn(options, "responseBytes") ||
         (Number.isSafeInteger(options.responseBytes) &&
           options.responseBytes > 0 &&
@@ -410,7 +418,9 @@ export async function runRecoveryRead(
       timers.clearTimer(timer)
     }
     if (unsettledTimeout) return result
-    result = snapshotRecoveryData(result, options.responseBytes)
+    result = Object.hasOwn(options, "releaseInventory")
+      ? snapshotReleaseInventory(result)
+      : snapshotRecoveryData(result, options.responseBytes)
     if (now() >= attemptDeadline) return exhausted()
     if (
       !retryable(result, options.registryMetadataPresent === true) ||

@@ -1,5 +1,38 @@
 # @dawn-example/memory
 
+## 0.0.52
+
+### Patch Changes
+
+- Updated dependencies [4e8a575]
+  - @b4run/cli@0.15.14
+  - @b4run/memory-pgvector@0.15.14
+  - @b4run/core@0.15.14
+  - @b4run/langchain@0.15.14
+  - @b4run/sdk@0.15.14
+
+## 0.0.51
+
+### Patch Changes
+
+- Updated dependencies [8f2ff44]
+  - @b4run/langchain@0.15.13
+  - @b4run/cli@0.15.13
+  - @b4run/memory-pgvector@0.15.13
+  - @b4run/core@0.15.13
+  - @b4run/sdk@0.15.13
+
+## 0.0.50
+
+### Patch Changes
+
+- Updated dependencies [65bae42]
+  - @b4run/cli@0.15.12
+  - @b4run/memory-pgvector@0.15.12
+  - @b4run/core@0.15.12
+  - @b4run/langchain@0.15.12
+  - @b4run/sdk@0.15.12
+
 ## 0.0.49
 
 ### Patch Changes

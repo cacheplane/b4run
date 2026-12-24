@@ -217,6 +217,7 @@ export const agentBackendAdapter: BackendAdapter = {
     const run = context.stopSignal ? cooperativeControl(context.stopSignal) : undefined
     const config = invocationConfig(entry, context.signal)
     if (run) config.control = run.control
+    if (context.stopSignal) config.stopSignal = context.stopSignal
     try {
       yield* streamFromRunnable(
         entry as AgentLike,
@@ -1964,8 +1965,21 @@ async function* streamFromRunnable(
     // when this execution consumer closes. Native iterator.return() can abort
     // before the owned superstep settles. Raw runnable consumers keep their
     // existing close behavior; passive journal observers never enter this path.
+    const stop = invocationConfig.stopSignal
+    const stream =
+      builtInGraphs.has(runnable) && stop instanceof AbortSignal ? new AbortController() : undefined
+    const interrupt = () => stream?.abort()
+    let streaming = false
     const iterator = streamEventsFn(invocationInput, {
       ...invocationConfig,
+      ...(stream
+        ? {
+            configurable: {
+              ...(invocationConfig.configurable as object),
+              __b4ModelStop: stream.signal,
+            },
+          }
+        : {}),
       version: "v2",
     })[Symbol.asyncIterator]()
     let settled = false
@@ -1989,6 +2003,11 @@ async function* streamFromRunnable(
             finalOutput = projection.finalOutput
           }
           for (const chunk of projection.chunks) {
+            if (!streaming && stream && stop instanceof AbortSignal && chunk.type === "token") {
+              streaming = true
+              if (stop.aborted) interrupt()
+              else stop.addEventListener("abort", interrupt, { once: true })
+            }
             yield chunk
           }
           if (projection.interrupts.length > 0) {
@@ -2013,6 +2032,7 @@ async function* streamFromRunnable(
         }
         return { finalOutput, interrupts: capturedInterrupts }
       } finally {
+        if (stop instanceof AbortSignal) stop.removeEventListener("abort", interrupt)
         if (!settled) {
           if (builtInGraphs.has(runnable)) {
             while (!(await iterator.next()).done) {

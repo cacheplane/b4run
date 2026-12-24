@@ -5,6 +5,7 @@ import { agentBackendAdapter, prepareNativeAgentInput } from "@b4run/langchain/i
 import { APPROVAL_GRANT_MINTER_KEY, CLIENT_TOOL_RECORDER_KEY } from "@b4run/sdk"
 import type { AspMessagesData, RunWaitResponse } from "@b4run/sdk/agent-protocol"
 import { Command } from "@langchain/langgraph"
+import type { AdmissionServiceOptions } from "../../runtime/admission.js"
 import {
   bindRuntimeClientContinuation,
   createRuntimeCheckpointSaver,
@@ -16,6 +17,7 @@ import {
   getPreparedRouteModules,
   invokeProtocolCompiledAgent,
   materializeResolvedRouteGraph,
+  prepareStoppedCheckpointRebind,
   protocolCompiledAgent,
   streamResolvedRoute,
 } from "../../runtime/execute-route-core.js"
@@ -31,6 +33,7 @@ import {
 import type { StreamChunk } from "../../runtime/stream-types.js"
 import { notifyDevRunFinished } from "../../signals/dev-run-notifier.js"
 import { applyMiddlewareAfter, MiddlewareAfterError } from "../middleware-after.js"
+import type { RuntimeRegistryEntry } from "../runtime-registry-core.js"
 import { ProtocolError } from "./errors.js"
 import { normalizeProtocolOutput } from "./input.js"
 import { mergePublicMessages, parsePublicMessages, toPublicMessage } from "./messages.js"
@@ -124,6 +127,76 @@ async function* guardedChunks(
     messages: fromRunAgentInput(native.input).messages,
   }))
     yield chunk.type === "chunk" ? { ...chunk, type: "token" } : chunk
+}
+
+function routeContext(
+  options: ProtocolBoot,
+  route: RuntimeRegistryEntry,
+  row: Invocation["run"],
+  threadId: string,
+) {
+  return {
+    appRoot: options.appRoot,
+    ...route,
+    sandboxThreadId: "protocol-" + row.metadata.generation,
+    threadId,
+    ...(row.principal ? { principal: row.principal } : {}),
+    ...(row.middlewareContext ? { middlewareContext: row.middlewareContext } : {}),
+    ...(options.registry.manifest ? { routeManifest: options.registry.manifest } : {}),
+    ...(options.threadsStore ? { threadsStore: options.threadsStore } : {}),
+    ...(options.permissionsStore ? { permissionsStore: options.permissionsStore } : {}),
+    ...(options.memoryStore ? { memoryStore: options.memoryStore } : {}),
+    ...(options.sandboxManager ? { sandboxManager: options.sandboxManager } : {}),
+  }
+}
+
+// Reconstruct the same built-in graph and reducers, without starting inference or a tool.
+export function stoppedTurnPreparation(
+  options: ProtocolBoot,
+  authority: Omit<AdmissionServiceOptions, "failpoint">,
+  stateFields: NonNullable<ProtocolServices["stateFields"]>,
+): NonNullable<AdmissionServiceOptions["prepareStoppedTurn"]> {
+  return async (request, store, threadId, row) => {
+    const route = row.run.agent_id && options.registry.lookup(row.run.agent_id)
+    if (
+      !route ||
+      route.mode !== "agent" ||
+      (await resolvedProtocolGraph(options, route.assistantId))
+    )
+      throw new ProtocolError("not_supported")
+    const runId = row.run.run_id
+    const { activeInput } = createActiveInputBoundary({
+      store,
+      runId,
+      namespace: [],
+      namespaceGeneration: runId,
+    })
+    const checkpointer = createRuntimeCheckpointSaver({
+      store,
+      runId,
+      namespace: [],
+      publicStateFields: (await stateFields(route.assistantId)).map((f) => f.name),
+    })
+    const entry = await materializeResolvedRouteGraph({
+      ...options.boot,
+      ...routeContext(options, route, row, threadId),
+      checkpointer,
+      activeInput,
+    })
+    return prepareStoppedCheckpointRebind({
+      ...authority,
+      request,
+      store,
+      runId,
+      checkpointer,
+      adapter: agentBackendAdapter,
+      entry,
+      config: {
+        configurable: { ...row.run.config?.configurable, thread_id: threadId, checkpoint_ns: "" },
+        durability: "sync",
+      },
+    })
+  }
 }
 
 export async function invokeProtocolRoute(
@@ -284,21 +357,11 @@ export async function invokeProtocolRoute(
     ...options.boot,
     ...(native?.responseFormat ? { responseFormat: native.responseFormat } : {}),
     ...(native?.clientTools.length ? { clientTools: native.clientTools } : {}),
-    appRoot: options.appRoot,
-    ...route,
-    sandboxThreadId: "protocol-" + row.metadata.generation,
-    threadId,
+    ...routeContext(options, route, row, threadId),
     signal,
     stopSignal,
     checkpointer,
     activeInput: boundary.activeInput,
-    ...(row.principal ? { principal: row.principal } : {}),
-    ...(row.middlewareContext ? { middlewareContext: row.middlewareContext } : {}),
-    ...(options.registry.manifest ? { routeManifest: options.registry.manifest } : {}),
-    ...(options.threadsStore ? { threadsStore: options.threadsStore } : {}),
-    ...(options.permissionsStore ? { permissionsStore: options.permissionsStore } : {}),
-    ...(options.memoryStore ? { memoryStore: options.memoryStore } : {}),
-    ...(options.sandboxManager ? { sandboxManager: options.sandboxManager } : {}),
   }
   let output: unknown
   if (route.mode !== "agent" || compiled) {

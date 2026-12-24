@@ -1,5 +1,50 @@
 # @b4run/cli
 
+## 0.15.14
+
+### Patch Changes
+
+- 4e8a575: Let the server process Stop and disconnect requests while replaying a busy Agent Protocol stream. Previously, long conversations could finish before the server handled cancellation.
+  - @b4run/ag-ui@0.15.14
+  - @b4run/core@0.15.14
+  - @b4run/langchain@0.15.14
+  - @b4run/langgraph@0.15.14
+  - @b4run/memory@0.15.14
+  - @b4run/permissions@0.15.14
+  - @b4run/sdk@0.15.14
+  - @b4run/sqlite-storage@0.15.14
+  - @b4run/workspace@0.15.14
+
+## 0.15.13
+
+### Patch Changes
+
+- Updated dependencies [8f2ff44]
+  - @b4run/langchain@0.15.13
+  - @b4run/ag-ui@0.15.13
+  - @b4run/core@0.15.13
+  - @b4run/langgraph@0.15.13
+  - @b4run/memory@0.15.13
+  - @b4run/permissions@0.15.13
+  - @b4run/sdk@0.15.13
+  - @b4run/sqlite-storage@0.15.13
+  - @b4run/workspace@0.15.13
+
+## 0.15.12
+
+### Patch Changes
+
+- 65bae42: Allow a new message on a built-in Agent Protocol thread after a user stop without repeating the interrupted tool.
+  - @b4run/ag-ui@0.15.12
+  - @b4run/core@0.15.12
+  - @b4run/langchain@0.15.12
+  - @b4run/langgraph@0.15.12
+  - @b4run/memory@0.15.12
+  - @b4run/permissions@0.15.12
+  - @b4run/sdk@0.15.12
+  - @b4run/sqlite-storage@0.15.12
+  - @b4run/workspace@0.15.12
+
 ## 0.15.11
 
 ### Patch Changes

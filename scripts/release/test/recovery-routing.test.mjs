@@ -3,6 +3,7 @@ import test from "node:test"
 import { resolveProductionCandidate } from "../observe.mjs"
 import { planCandidateArbitration } from "../planner.mjs"
 import { renderRecoveryReleaseBody } from "../recovery/metadata.mjs"
+import { snapshotRecoveryData } from "../recovery/schema.mjs"
 import { recoveryRemote } from "./support/recovery-observe-fixture.mjs"
 
 const routing = await import("../recovery/observe.mjs")
@@ -13,12 +14,13 @@ const legacy = (r) => ({
   ciCheck: "validate",
   publisherWorkflow: ".github/workflows/release.yml",
 })
-const route = async (r) => {
+const route = async (r, releaseRecords) => {
   assert.equal(typeof routing.routeRecoveryCandidate, "function")
   return routing.routeRecoveryCandidate({
     ...r.args,
     candidate: legacy(r),
     terminalRecordRef: r.e.controllerSha,
+    ...(releaseRecords === undefined ? {} : { releaseRecords }),
   })
 }
 
@@ -701,26 +703,39 @@ async function largeLegacyReleaseHistory() {
     name: `Historical package ${index}`,
     body: "Historical release notes. ".repeat(225),
   }))
+  // GitHub embeds assets and their uploaders in listReleases. Just 120 such
+  // releases exceed 100,000 nodes while the complete history still fits in 16 MiB.
+  for (const release of records.slice(-120)) {
+    release.assets = Array.from({ length: 56 }, (_, index) => ({
+      id: release.id * 100 + index,
+      name: `artifact-${index}.tgz`,
+      label: null,
+      state: "uploaded",
+      content_type: "application/gzip",
+      size: 12345,
+      download_count: 0,
+      created_at: "2026-01-01T00:00:00Z",
+      updated_at: "2026-01-01T00:00:00Z",
+      uploader: { id: 1, login: "release-bot", type: "Bot", site_admin: false, node_id: "BOT1" },
+    }))
+  }
   records.push(r.release)
   const readAssets = r.args.github.listReleaseAssets
   r.args.github.listReleases = async () => ({ status: "PRESENT", value: records })
   r.args.github.listReleaseAssets = async (args) =>
     String(args.releaseId) === r.c.releaseId ? readAssets(args) : { status: "PRESENT", value: [] }
-  assert.ok(Buffer.byteLength(JSON.stringify(records)) > 2 * 1024 * 1024)
+  const bytes = Buffer.byteLength(JSON.stringify(records))
+  assert.ok(bytes > 2 * 1024 * 1024 && bytes < 16 * 1024 * 1024)
   return { r, records }
 }
 
-test("production resolver preserves legacy selection with 477 complete release records above 1 MiB", async () => {
+test("production resolver preserves legacy selection with over 100,000 release history nodes", async () => {
   const { r, records } = await largeLegacyReleaseHistory()
-  assert.equal(
-    await routing.routeRecoveryCandidate({
-      ...r.args,
-      candidate: legacy(r),
-      terminalRecordRef: r.e.controllerSha,
-      releaseRecords: records,
-    }),
-    null,
+  assert.throws(
+    () => snapshotRecoveryData(records, 16 * 1024 * 1024),
+    /snapshot (?:width|depth\/node) limit/,
   )
+  assert.equal(await route(r, records), null)
   const selected = {
     candidate: legacy(r),
     state: "CANDIDATE_VALIDATED",
@@ -741,20 +756,84 @@ test("production resolver preserves legacy selection with 477 complete release r
   assert.deepEqual(result, selected)
 })
 
-for (const supplied of [false, true])
-  test(`release inventory still rejects over 16 MiB with supplied=${supplied}`, async () => {
-    const { r, records } = await largeLegacyReleaseHistory()
-    records[0].body = "x".repeat(16 * 1024 * 1024)
-    await assert.rejects(
-      routing.routeRecoveryCandidate({
-        ...r.args,
-        candidate: legacy(r),
-        terminalRecordRef: r.e.controllerSha,
-        ...(supplied ? { releaseRecords: records } : {}),
-      }),
-      /snapshot byte limit/,
-    )
+test("scheduled discovery scans the full release history before returning no candidate", async () => {
+  const { r, records } = await largeLegacyReleaseHistory()
+  const inspected = []
+  const result = await resolveProductionCandidate({
+    ...r.args,
+    event: { schedule: "0 * * * *" },
+    terminalRecordRef: r.e.controllerSha,
+    marker: {
+      schemaVersion: 1,
+      publishingOwner: "release-controller",
+      epoch: "fixed-group-v1",
+      npmTrustedPublisherEnvironment: null,
+      abandonmentEnvironment: "release-abandonment",
+    },
+    inventory: { read: async () => ({}) },
+    git: {
+      ...r.args.git,
+      listFirstParentHistory: async () => [],
+      firstParent: async () => null,
+      resolveTag: async () => null,
+    },
+    github: {
+      ...r.args.github,
+      listTagRefs: async () => ({ status: "PRESENT", value: [] }),
+      async listReleaseAssets({ releaseId }) {
+        inspected.push(releaseId)
+        return { status: "PRESENT", value: [] }
+      },
+    },
   })
+  assert.equal(result.state, "NO_CANDIDATE")
+  assert.deepEqual(
+    inspected,
+    records.map((record) => record.id),
+  )
+})
+
+for (const supplied of [false, true]) {
+  for (const [label, field, invalidValue, error] of [
+    ["over 16 MiB", "body", () => "x".repeat(16 * 1024 * 1024), /snapshot byte limit/],
+    [
+      "over 400,000 nodes",
+      "assets",
+      () => Array.from({ length: 401 }, () => Array(1000).fill(null)),
+      /snapshot (?:width|depth\/node) limit/,
+    ],
+    ["an oversized array", "assets", () => Array(100_001).fill(null), /snapshot width limit/],
+    [
+      "excess depth",
+      "assets",
+      () => Array.from({ length: 25 }).reduce((nested) => [nested], null),
+      /snapshot depth\/node limit/,
+    ],
+  ]) {
+    test(`release inventory rejects ${label} with supplied=${supplied}`, async () => {
+      const { r, records } = await largeLegacyReleaseHistory()
+      records[0][field] = invalidValue()
+      await assert.rejects(route(r, supplied ? records : undefined), error)
+    })
+  }
+
+  test(`release inventory rejects accessors before filtering with supplied=${supplied}`, async () => {
+    const { r, records } = await largeLegacyReleaseHistory()
+    let calls = 0
+    Object.defineProperty(records.at(-1), "draft", {
+      enumerable: true,
+      get() {
+        calls++
+        return true
+      },
+    })
+    await assert.rejects(
+      route(r, supplied ? records : undefined),
+      /accessors\/hidden fields forbidden/,
+    )
+    assert.equal(calls, 0)
+  })
+}
 
 test("large release inventory preserves duplicate candidate rejection at the end of history", async () => {
   const { r, records } = await largeLegacyReleaseHistory()

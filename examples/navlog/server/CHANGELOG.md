@@ -1,5 +1,44 @@
 # @dawn-example/research-server
 
+## 0.0.48
+
+### Patch Changes
+
+- Updated dependencies [4e8a575]
+  - @b4run/cli@0.15.14
+  - @b4run/memory-pgvector@0.15.14
+  - @b4run/postgres-storage@0.15.14
+  - @b4run/core@0.15.14
+  - @b4run/langchain@0.15.14
+  - @b4run/sdk@0.15.14
+  - @b4run/workspace@0.15.14
+
+## 0.0.47
+
+### Patch Changes
+
+- Updated dependencies [8f2ff44]
+  - @b4run/langchain@0.15.13
+  - @b4run/cli@0.15.13
+  - @b4run/memory-pgvector@0.15.13
+  - @b4run/postgres-storage@0.15.13
+  - @b4run/core@0.15.13
+  - @b4run/sdk@0.15.13
+  - @b4run/workspace@0.15.13
+
+## 0.0.46
+
+### Patch Changes
+
+- Updated dependencies [65bae42]
+  - @b4run/cli@0.15.12
+  - @b4run/memory-pgvector@0.15.12
+  - @b4run/postgres-storage@0.15.12
+  - @b4run/core@0.15.12
+  - @b4run/langchain@0.15.12
+  - @b4run/sdk@0.15.12
+  - @b4run/workspace@0.15.12
+
 ## 0.0.45
 
 ### Patch Changes

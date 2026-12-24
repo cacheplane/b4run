@@ -1,5 +1,37 @@
 # @b4run/testing
 
+## 0.15.14
+
+### Patch Changes
+
+- Updated dependencies [4e8a575]
+  - @b4run/cli@0.15.14
+  - @b4run/core@0.15.14
+  - @b4run/memory@0.15.14
+  - @b4run/sdk@0.15.14
+  - @b4run/workspace@0.15.14
+
+## 0.15.13
+
+### Patch Changes
+
+- @b4run/cli@0.15.13
+- @b4run/core@0.15.13
+- @b4run/memory@0.15.13
+- @b4run/sdk@0.15.13
+- @b4run/workspace@0.15.13
+
+## 0.15.12
+
+### Patch Changes
+
+- Updated dependencies [65bae42]
+  - @b4run/cli@0.15.12
+  - @b4run/core@0.15.12
+  - @b4run/memory@0.15.12
+  - @b4run/sdk@0.15.12
+  - @b4run/workspace@0.15.12
+
 ## 0.15.11
 
 ### Patch Changes
