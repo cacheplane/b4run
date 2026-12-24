@@ -1,6 +1,6 @@
 {
   "name": "@b4run/postgres-storage",
-  "version": "0.15.15",
+  "version": "0.15.16",
   "private": false,
   "type": "module",
   "license": "MIT",
