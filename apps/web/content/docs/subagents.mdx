@@ -29,7 +29,7 @@ The child route exports an `agent()`. Give it a `description`, since the parent 
 import { agent } from "@b4run/sdk"
 
 export default agent({
-  model: "gpt-5-mini",
+  model: "gpt-5.4-mini",
   description: "Find relevant policy and product documentation before a support reply.",
   systemPrompt: "You research internal documentation and return concise findings.",
 })
@@ -78,7 +78,7 @@ import researcher from "./shared-researcher/index.js"
 import writer from "./subagents/writer/index.js"
 
 export default agent({
-  model: "gpt-5-mini",
+  model: "gpt-5.4-mini",
   systemPrompt: "You coordinate customer support work.",
   subagents: {
     policyResearch: researcher,
@@ -144,7 +144,7 @@ const restrictResearch: DelegationConstraintPredicate = ({ input }, context) => 
 }
 
 export default agent({
-  model: "gpt-5-mini",
+  model: "gpt-5.4-mini",
   systemPrompt: "Coordinate support work.",
   subagents: { researcher },
   delegation: {

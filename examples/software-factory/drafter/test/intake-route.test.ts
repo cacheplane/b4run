@@ -19,8 +19,8 @@ afterEach(() => {
 })
 
 describe("the intake route", () => {
-  it("uses gpt-5-mini unless FACTORY_DRAFTER_MODEL says otherwise", async () => {
-    expect((await loadRoute()).model).toBe("gpt-5-mini")
+  it("uses gpt-5.4-mini unless FACTORY_DRAFTER_MODEL says otherwise", async () => {
+    expect((await loadRoute()).model).toBe("gpt-5.4-mini")
     process.env.FACTORY_DRAFTER_MODEL = "gpt-5"
     vi.resetModules()
     expect((await loadRoute()).model).toBe("gpt-5")

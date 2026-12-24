@@ -50,6 +50,24 @@ describe("createChatModel reasoning, through the installed providers", () => {
     expect(model.invocationParams({}).reasoning).toEqual({ effort: "low", summary: "auto" })
   })
 
+  test.each(["gpt-6.3-astra", "gpt-6.2-sol", "gpt-6.1-terra", "gpt-6-luna"])(
+    "uses stateless Responses for %s with function tools and default reasoning",
+    async (model) => {
+      vi.stubEnv("OPENAI_API_KEY", "test-key-not-used")
+      const client = (await createChatModel({
+        model,
+        provider: "openai",
+        importer: defaultModelImporter,
+      })) as Requester & { useResponsesApi: boolean }
+      expect(client.useResponsesApi).toBe(true)
+      const request = client.invocationParams({
+        tools: [{ type: "function", function: { name: "greet", parameters: { type: "object" } } }],
+      })
+      expect(request).toMatchObject({ store: false, tools: [{ type: "function", name: "greet" }] })
+      expect(effortOf(request)).toBeUndefined()
+    },
+  )
+
   test("without a reasoning config, the request carries no effort", async () => {
     vi.stubEnv("OPENAI_API_KEY", "test-key-not-used")
     const model = (await createChatModel({

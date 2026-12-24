@@ -13,7 +13,7 @@ import { agent } from "@b4run/sdk"
  * keeps only the non-negotiables.
  */
 export default agent({
-  model: process.env.FACTORY_BUILDER_MODEL ?? "gpt-5-mini",
+  model: process.env.FACTORY_BUILDER_MODEL ?? "gpt-5.4-mini",
   recursionLimit: 60,
   description: "Repairs a failing test in a bounded workspace.",
   systemPrompt: `You repair a single defect in an isolated workspace. The task's instructions, and the rules for how you edit, read and run commands, are the user's message.

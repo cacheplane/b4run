@@ -76,7 +76,7 @@ Since shared tools reach children by default, deny any sensitive one a child sho
 ```ts title="src/app/navlog/subagents/performance/index.ts"
 // deployProd is authored in src/tools/, so deny it explicitly for this child.
 export default agent({
-  model: "gpt-5-mini",
+  model: "gpt-5.4-mini",
   systemPrompt: "…",
   tools: { allow: ["readFile"], deny: ["deployProd"] },
 })

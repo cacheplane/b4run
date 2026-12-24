@@ -7,7 +7,7 @@ code, a different store.
 
 ## The route
 
-- `src/app/notes/index.ts` — the agent (`gpt-5-mini`) with a `remember`/`recall`
+- `src/app/notes/index.ts` — the agent (`gpt-5.4-mini`) with a `remember`/`recall`
   system prompt.
 - `src/app/notes/memory.ts` — a `semantic` memory schema (`subject` /
   `predicate` / `value`), route-scoped.
@@ -67,7 +67,7 @@ derives durable insights:
 pnpm --filter @b4-example/memory exec b4 memory consolidate --dry-run
 pnpm --filter @b4-example/memory exec b4 memory reflect --dry-run
 
-# Run them for real (needs OPENAI_API_KEY — the default model is gpt-5-mini):
+# Run them for real (needs OPENAI_API_KEY — the default model is gpt-5.4-mini):
 pnpm --filter @b4-example/memory exec b4 memory consolidate
 pnpm --filter @b4-example/memory exec b4 memory reflect
 ```

@@ -7,7 +7,7 @@ import { agent } from "@b4run/sdk"
  * not change from one work order to the next.
  */
 export default agent({
-  model: process.env.FACTORY_DRAFTER_MODEL ?? "gpt-5-mini",
+  model: process.env.FACTORY_DRAFTER_MODEL ?? "gpt-5.4-mini",
   recursionLimit: 80,
   description: "Drafts a failing test and task boundaries for a GitHub issue",
   systemPrompt: `You draft a repair task from a GitHub issue. You never repair anything: you write the task, not the fix.

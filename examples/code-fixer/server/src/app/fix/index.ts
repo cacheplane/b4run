@@ -1,7 +1,7 @@
 import { agent } from "@b4run/sdk"
 
 export default agent({
-  model: process.env.B4_CODE_FIXER_MODEL ?? "gpt-5-mini",
+  model: process.env.B4_CODE_FIXER_MODEL ?? "gpt-5.4-mini",
   recursionLimit: 60,
   description: "Repairs a failing test and verifies the change.",
   tools: { approve: ["exportForReview"] },

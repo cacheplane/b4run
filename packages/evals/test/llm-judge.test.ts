@@ -46,6 +46,7 @@ describe("llmJudge", () => {
     expect(v.reason).toBe("close enough")
     // criteria interpolated + output included in the user message sent to the model
     const body = JSON.parse(fetchImpl.mock.calls[0]![1].body as string)
+    expect(body.model).toBe("gpt-5.4-mini")
     expect(JSON.stringify(body.messages)).toContain("hello")
   })
   it("scores 0 with a reason when the verdict is unparseable", async () => {
