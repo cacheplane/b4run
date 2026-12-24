@@ -670,6 +670,14 @@
       },
       {
         "classification": "safe",
+        "job": "postgres-storage-docker",
+        "stepIndex": 7,
+        "step": "Real-Postgres Agent Protocol worker, permission and WebSocket tests",
+        "kind": "run",
+        "value": "node scripts/test-protocol-postgres.mjs"
+      },
+      {
+        "classification": "safe",
         "job": "growth-db-docker",
         "stepIndex": 0,
         "step": "Checkout",

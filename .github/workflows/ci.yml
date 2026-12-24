@@ -591,6 +591,9 @@ jobs:
         # the test file — vitest has no fail-on-skipped flag to do it from here.
         run: B4_TEST_PGSTORAGE=1 pnpm --filter @b4run/cli test pending-interrupts-endpoint shared-run-admission-postgres
 
+      - name: Real-Postgres Agent Protocol worker, permission and WebSocket tests
+        run: node scripts/test-protocol-postgres.mjs
+
   growth-db-docker:
     needs: metadata_scope
     if: ${{ !cancelled() && (github.event_name != 'pull_request' || needs.metadata_scope.result != 'success' || needs.metadata_scope.outputs.prose_only != 'true') }}
