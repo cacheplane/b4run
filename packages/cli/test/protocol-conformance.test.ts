@@ -301,6 +301,16 @@ it("streams a JSON observer incrementally while preserving default SSE and the c
     expect(res.headers.get("content-type")).toMatch(/^text\/event-stream/)
     expect(await res.text()).toContain("event: end")
   }
+  for (const accept of [
+    "text/*;q=0, */*",
+    "*/*, application/json",
+    "APPLICATION/JSON; charset=UTF-8",
+    "application/json, text/event-stream",
+  ]) {
+    const res = await observe(accept)
+    expect(res.headers.get("content-type")).toMatch(/^application\/json/)
+    expect(await res.json()).toMatchObject([{ event: "metadata" }, { event: "end" }])
+  }
   const refused = await observe("application/json;q=0, text/event-stream;q=0")
   expect(refused.status).toBe(406)
   await refused.body?.cancel()
