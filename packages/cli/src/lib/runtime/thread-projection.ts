@@ -277,7 +277,8 @@ export async function projectThread(
   const selection = { revision: rev, head: head ?? "", throughSeq, offset: 0 }
   const chain = head ? ancestry(cut, head) : []
   const first = chain[0]
-  const recoveredMessages: B4Message[] = []
+  const ids = new Set(result.messages?.map((message) => message.id))
+  const drafts = new Map<string | undefined, B4Message[]>()
   const allActivity = [
     ...chain
       .slice()
@@ -285,7 +286,13 @@ export async function projectThread(
       .flatMap((cp) => cp.projection?.activity ?? []),
     ...(await activities(tx, cut, chain, {
       runId: row.currentRunId,
-      recoveredMessages,
+      recover(message, after) {
+        if (ids.has(message.id)) return
+        const key = after && ids.has(after) ? after : undefined
+        const group = drafts.get(key) ?? []
+        group.push(message)
+        drafts.set(key, group)
+      },
     })),
   ]
   let remaining = 1048576 - 2
@@ -355,12 +362,20 @@ export async function projectThread(
       latestSeq: throughSeq,
     },
   }
-  const ids = new Set(result.messages?.map((message) => message.id))
-  const additional = recoveredMessages.filter((message) => !ids.has(message.id))
   const snapshot = {
     ...result,
     metadata: { ...metadata, b4 },
-    ...(additional.length ? { messages: [...(result.messages ?? []), ...additional] } : {}),
+    ...(drafts.size
+      ? {
+          messages: [
+            ...(result.messages ?? []).flatMap((message) => [
+              message,
+              ...(message.id ? (drafts.get(message.id) ?? []) : []),
+            ]),
+            ...(drafts.get(undefined) ?? []),
+          ],
+        }
+      : {}),
   }
   checkProtocolOutput(snapshot, options.protocolLimits?.snapshotBytes)
   return snapshot

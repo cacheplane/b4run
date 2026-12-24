@@ -14,6 +14,7 @@ type Block = { type: string; [key: string]: unknown }
 type MessageDraft = {
   readonly id: string
   readonly role: B4Message["role"]
+  readonly after: string | undefined
   readonly blocks: Map<number, Block>
   readonly namespace: readonly string[]
   readonly runId: string
@@ -48,7 +49,11 @@ export async function activities(
   tx: RuntimeTransaction,
   cut: Pick<RuntimeSnapshot, "throughSeq" | "compactedThroughSeq" | "checkpoints">,
   chain: readonly RuntimeCheckpointRecord[],
-  options: { runId?: string | null; recoveredMessages?: B4Message[]; frozen?: boolean } = {},
+  options: {
+    runId?: string | null
+    recover?: (message: B4Message, after: string | undefined) => void
+    frozen?: boolean
+  } = {},
 ): Promise<Activity[]> {
   const { throughSeq, checkpoints: all } = cut
   // Walk only the selected lineage. A single Run can commit many checkpoints.
@@ -72,6 +77,7 @@ export async function activities(
   const messages = new Map<string, MessageDraft>()
   const writing = new Map<string, MessageDraft>()
   const removed = new Set<string>()
+  const lastMessage = new Map<string, string>()
   const checkpointIds = new Set<string>()
   const answers = new Map<string, B4Message[]>()
   function apply(record: RuntimeJournalRecord) {
@@ -93,6 +99,8 @@ export async function activities(
     if (event.method === "values" && !namespace.length && includeValues) {
       const data = event.params.data as { messages?: readonly B4Message[] } | null
       if (Array.isArray(data?.messages)) {
+        const tail = data.messages.at(-1)?.id
+        if (runId && tail) lastMessage.set(runId, tail)
         for (const message of data.messages) {
           if (!message.id || checkpointIds.has(message.id)) continue
           checkpointIds.add(message.id)
@@ -152,6 +160,9 @@ export async function activities(
       if (data.event === "message-start") {
         const draft = {
           id: data.id,
+          // Capture the anchor at message start. A later checkpoint or turn
+          // must not move an interrupted draft to the end of the conversation.
+          after: lastMessage.get(runId),
           role: fromAspMessageRole(data.role),
           blocks: new Map<number, Block>(),
           namespace,
@@ -299,7 +310,7 @@ export async function activities(
         continue
       }
     }
-    options.recoveredMessages?.push({ id: draft.id, role: draft.role, content })
+    options.recover?.({ id: draft.id, role: draft.role, content }, draft.after)
   }
   return [...latest.values()]
     .filter((item) => !item.runId || !removed.has(item.runId))

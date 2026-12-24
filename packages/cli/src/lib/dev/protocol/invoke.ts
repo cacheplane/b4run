@@ -519,6 +519,12 @@ export async function invokeProtocolRoute(
           index: 0,
           delta: { type: "text-delta", text: chunk.data },
         })
+        // A buffered model can keep a synchronous journal busy in microtasks.
+        // Let subscriptions and Stop reach the server between durable deltas.
+        await new Promise<void>((resolve) => {
+          if (typeof setImmediate === "function") setImmediate(resolve)
+          else setTimeout(resolve, 0)
+        })
       } else if (chunk.type === "message_end") await finishMessage()
       else if (chunk.type === "done") output = chunk.data
       else if (chunk.type === "interrupt") interrupted = true
