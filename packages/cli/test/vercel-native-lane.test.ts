@@ -4695,7 +4695,6 @@ describe("causal SSE", () => {
         if (path === "/agents/search")
           return jsonResponse(path, 200, [{ agent_id: "/state#agent", capabilities: {} }])
         if (path === "/runs") return jsonResponse(path, 422, { code: "not_supported" })
-        if (path === "/runs/search") return jsonResponse(path, 503, { code: "storage_unavailable" })
         if (path === "/agui/%2Fstate%23agent" && body?.threadId === ids.stateThreadId) {
           stateTurn += 1
           expect(body).toEqual(
@@ -5236,7 +5235,6 @@ describe("causal SSE", () => {
         if (path === "/agents/search")
           return makeJson(path, 200, [{ agent_id: "/state#agent", capabilities: {} }])
         if (path === "/runs") return makeJson(path, 422, { code: "not_supported" })
-        if (path === "/runs/search") return makeJson(path, 503, { code: "storage_unavailable" })
         if (path === "/agui/%2Fstate%23agent" && body?.threadId === validIds.stateThreadId) {
           stateTurn += 1
           const markers = validIds.stateMarkers.slice(0, stateTurn)
