@@ -248,6 +248,40 @@ export async function checkAdmissionOutputs(
   if (snapshotBytes !== undefined) await projectThread(tx, { ...cut, thread: cut.thread }, options)
 }
 
+function messagePositions(messages: readonly { readonly id?: string }[]) {
+  const positions = new Map<string, number>()
+  messages.forEach(({ id }, index) => {
+    if (id !== undefined) positions.set(id, index + 1)
+  })
+  return positions
+}
+
+/** Reconstruct once per native invocation. Do not write drafts into the
+ * checkpoint or turn stopped tool calls into new executable messages. */
+export async function stoppedResponses(tx: RuntimeTransaction) {
+  const responses = new Map<string, string>()
+  const stopped = new Set(
+    (await tx.runs.list())
+      .filter((row) => !row.deleted && row.metadata.reason === "user_stop")
+      .map((row) => row.run.run_id),
+  )
+  if (!stopped.size) return responses
+  const cut = await tx.snapshot()
+  const thread = cut.thread
+  if (!thread?.headCheckpointId || !thread.thread.messages) return responses
+  const messages = parsePublicMessages(thread.thread.messages)
+  const chain = ancestry({ ...cut, thread }, thread.headCheckpointId)
+  await activities(tx, cut, chain, {
+    positions: messagePositions(messages),
+    stoppedResponse(runId, after, text) {
+      const anchor = messages[after - 1]
+      if (stopped.has(runId) && anchor?.id && (anchor.role === "user" || anchor.role === "tool"))
+        responses.set(anchor.id, text)
+    },
+  })
+  return responses
+}
+
 export async function projectThread(
   tx: RuntimeTransaction,
   cut: Cut,
@@ -278,10 +312,7 @@ export async function projectThread(
   const chain = head ? ancestry(cut, head) : []
   const first = chain[0]
   const committed = result.messages ?? []
-  const positions = new Map<string, number>()
-  committed.forEach(({ id }, index) => {
-    if (id !== undefined) positions.set(id, index + 1)
-  })
+  const positions = messagePositions(committed)
   const drafts = new Map<number, B4Message[]>()
   const allActivity = [
     ...chain

@@ -3,6 +3,8 @@ import type { RouteKind } from "./route-config.js"
 
 /** Invocation-local owner bridge. Never supplied through graph input/config. */
 export interface BackendActiveInput {
+  /** Visible interrupted prose by preceding message ID. Model context only. */
+  readonly stoppedResponses?: ReadonlyMap<string, string>
   beforeModel(): Promise<
     | {
         readonly messages: readonly B4Message[]
