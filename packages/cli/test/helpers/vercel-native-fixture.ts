@@ -5094,7 +5094,7 @@ export async function runNativeVercelBlackBox(options: {
   ): Promise<Response> => {
     if (method === "POST") {
       headers.set("content-type", "application/json")
-      headers.set("accept", "text/event-stream")
+      headers.set("accept", path.startsWith("/agui/") ? "text/event-stream" : "application/json")
     }
     const url = new URL(path, canonicalOrigin).toString()
     assertReleaseSafe(`${label} HTTP request`, { body, method, url })
@@ -5257,6 +5257,27 @@ export async function runNativeVercelBlackBox(options: {
   await requireStatus(unknown, 404, "unknown route")
   await cancelResponseBody("unknown route", unknown)
   await persistDispatch("unknown")
+
+  // This preview has per-request stores only. Discovery must not promise a
+  // durable executor. Keep the expected 503 in the built function probes
+  // so the preview log scan can still reject every 5xx without exceptions.
+  const catalog = await send("protocol catalog", "POST", "/agents/search", {})
+  await requireStatus(catalog, 200, "protocol catalog")
+  const agents = await readJson("protocol catalog", catalog)
+  if (
+    !Array.isArray(agents) ||
+    !agents.some((a) => a.agent_id === "/state#agent") ||
+    agents.some((a) => a.capabilities?.["run.b4.protocol"] !== undefined)
+  )
+    throw new Error("native Vercel black-box unexpected durable capabilities")
+  const background = await send("background run", "POST", "/runs", {
+    agent_id: "/state#agent",
+    input: {},
+  })
+  await requireStatus(background, 422, "background run")
+  const refusal = recordAt(await readJson("background run", background), "background run")
+  if (refusal.code !== "not_supported")
+    throw new Error("native Vercel black-box unexpected background Run refusal")
 
   await persistThread(options.ids.stateThreadId)
   const stateRunPath = "/agui/%2Fstate%23agent"

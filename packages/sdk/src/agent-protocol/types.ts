@@ -589,6 +589,7 @@ export type AspEventData =
   | AspMessagesEvent
   | AspToolsEvent
   | AspInputEvent
+  | AspInputAnsweredEvent
   | AspValuesEvent
   | AspUpdatesEvent
   | AspCheckpointsEvent
@@ -659,6 +660,17 @@ export type AspContentBlockFinishData = {
 }
 export type AspMessageFinishData = {
   readonly event: "message-finish"
+  readonly finishReason?: string
+  readonly normalizedFinishReason?:
+    | "stop"
+    | "length"
+    | "tool_call"
+    | "content_filter"
+    | "refusal"
+    | "context_exceeded"
+    | "error"
+    | "other"
+  readonly finishState?: "complete" | "suspended"
   readonly usage?: AspUsageInfo
   readonly [key: string]: unknown
 }
@@ -777,6 +789,14 @@ export type AspInputEvent = {
     readonly namespace: AspNamespace
     readonly timestamp: AspTimestamp
     readonly data: AspInputRequestedData
+  }
+}
+export type AspInputAnsweredEvent = {
+  readonly method: "input.answered"
+  readonly params: {
+    readonly namespace: readonly []
+    readonly timestamp: AspTimestamp
+    readonly data: { readonly interruptIds: readonly [string, ...string[]] }
   }
 }
 export type AspInputRequestedData = {

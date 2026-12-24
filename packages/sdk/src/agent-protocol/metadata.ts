@@ -328,7 +328,7 @@ export interface StateForkResponse {
 export interface CapabilityProtocolV1 {
   readonly v: 1
   readonly openapi: "0.1.6"
-  readonly cddl: "0.0.20"
+  readonly cddl: "0.0.20" | "0.0.21" | "0.0.22"
   readonly profile: "node-sqlite" | "node-postgres" | "host-reduced"
   readonly transports: {
     readonly sse: boolean

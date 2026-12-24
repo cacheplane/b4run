@@ -4,6 +4,7 @@ import type {
   RuntimeRunRecord,
   RunWaitResponse,
 } from "@b4run/sdk/agent-protocol"
+import { parseAccept } from "hono/utils/accept"
 import type { AdmissionResult } from "../../runtime/admission.js"
 import { historyPage } from "../../runtime/journal-history.js"
 import { defaultProtocolLimits, type ProtocolLimits } from "../../runtime/protocol-limits.js"
@@ -15,6 +16,35 @@ import type { ProtocolRunService } from "./routes-runs.js"
 import { publicRun, withRun } from "./run-access.js"
 
 const encoder = new TextEncoder()
+
+const sse = "text/event-stream; charset=utf-8"
+const json = "application/json; charset=utf-8"
+
+// Specific exclusions override wildcards. Equal preferences keep the first
+// client choice, with SSE first for an omitted header or a shared wildcard.
+function observerMedia(accept: string) {
+  const ranges = parseAccept(accept.toLowerCase())
+  function preference(type: string, family: string) {
+    let best = { specificity: -1, quality: 0, index: Infinity }
+    for (const [index, range] of ranges.entries()) {
+      const specificity =
+        range.type === type ? 2 : range.type === family ? 1 : range.type === "*/*" ? 0 : -1
+      if (specificity < 0) continue
+      const { q, charset, ...unsupported } = range.params
+      if (Object.keys(unsupported).length || (charset && charset !== "utf-8")) continue
+      const rank = 2 * specificity + (charset ? 1 : 0)
+      if (rank > best.specificity) best = { specificity: rank, quality: range.q, index }
+    }
+    return best
+  }
+  const events = preference("text/event-stream", "text/*")
+  const array = preference("application/json", "application/*")
+  if (!events.quality && !array.quality) return undefined
+  if (events.quality !== array.quality) return events.quality > array.quality ? sse : json
+  if (events.specificity !== array.specificity)
+    return events.specificity > array.specificity ? sse : json
+  return events.index <= array.index ? sse : json
+}
 
 function nextPoll(signal: AbortSignal, interval = 100) {
   signal.throwIfAborted()
@@ -169,7 +199,10 @@ export async function restRunStream(
   creation?: AdmissionResult,
 ): Promise<Response> {
   const limits = service.protocolLimits ?? defaultProtocolLimits
-  const frame = frameEncoder(limits)
+  const accept = request.headers.get("accept") ?? "*/*"
+  // Only GET negotiates. POST owns execution and always streams SSE.
+  const media = creation ? sse : observerMedia(accept)
+  const frame = frameEncoder(limits, media === json)
   // A page stays live across a yield. Never retain a second unbounded event
   // while the receiver is stalled, even when it advertises many event slots.
   const pageSize = 1
@@ -254,6 +287,8 @@ export async function restRunStream(
     cancelled.abort()
     throw error
   }
+  // Perform normal authorization and resource lookup before returning 406.
+  if (!media) return new Response(null, { status: 406, headers: { vary: "Accept" } })
   async function* frames(cut: typeof first) {
     const through = cut.through
     const initiallySettled = cut.row.metadata.phase === "settled"
@@ -307,7 +342,7 @@ export async function restRunStream(
           return
         }
         if (Date.now() - lastSent >= heartbeat) {
-          yield encoder.encode(": ping\n\n")
+          yield encoder.encode(media === json ? " " : ": ping\n\n")
           lastSent = Date.now()
         }
         await nextPoll(signal, Math.min(heartbeat, 100))
@@ -357,7 +392,8 @@ export async function restRunStream(
   )
   return new Response(body, {
     headers: {
-      "content-type": "text/event-stream; charset=utf-8",
+      "content-type": media,
+      ...(!creation ? { vary: "Accept" } : {}),
       "cache-control": "no-cache, no-transform",
       "x-accel-buffering": "no",
     },

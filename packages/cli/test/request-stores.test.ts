@@ -491,6 +491,7 @@ describe("per-request stores", () => {
     expect(isStreamingBody("application/vnd.ag-ui.event+proto")).toBe(true)
     expect(isStreamingBody("Application/VND.AG-UI.Event+Proto; v=1")).toBe(true)
     expect(isStreamingBody("application/json")).toBe(false)
+    expect(isStreamingBody("application/json; charset=utf-8", "no")).toBe(true)
     expect(isStreamingBody("application/octet-stream")).toBe(false)
     expect(isStreamingBody(null)).toBe(false)
     // The literal in the predicate must track what the producer emits.

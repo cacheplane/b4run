@@ -1185,6 +1185,24 @@ export function createPermissionService(options: PermissionServiceOptions): Perm
           },
         })
         await appendLifecycle(tx, run, previous.namespace, "started", timestamp)
+        // The accepted continuation is observable before execution. Record only
+        // IDs, never the decisions or their grants. Exact retries return above.
+        const interruptIds = resolved.responses.map(({ interruptId }) => interruptId)
+        const [firstId, ...remaining] = interruptIds
+        if (firstId === undefined) throw new ProtocolError("storage_unavailable")
+        await tx.journal.append({
+          ownerRunId: continuationRunId,
+          namespace: [],
+          event: {
+            type: "event",
+            method: "input.answered",
+            params: {
+              namespace: [],
+              timestamp: Date.parse(timestamp),
+              data: { interruptIds: [firstId, ...remaining] },
+            },
+          },
+        })
         const receipt = {
           submissionId: token,
           submissionKind,

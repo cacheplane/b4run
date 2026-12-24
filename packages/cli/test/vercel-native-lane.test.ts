@@ -4692,6 +4692,9 @@ describe("causal SSE", () => {
           expect(body).toMatchObject({ threadId: ids.unknownThreadId, messages: [] })
           return statusOnlyResponse(path, 404, { error: "unknown route" })
         }
+        if (path === "/agents/search")
+          return jsonResponse(path, 200, [{ agent_id: "/state#agent", capabilities: {} }])
+        if (path === "/runs") return jsonResponse(path, 422, { code: "not_supported" })
         if (path === "/agui/%2Fstate%23agent" && body?.threadId === ids.stateThreadId) {
           stateTurn += 1
           expect(body).toEqual(
@@ -4755,7 +4758,7 @@ describe("causal SSE", () => {
       },
       withTimeout: async (label, timeoutMs, operation) => {
         deadlineCalls.push({ label, timeoutMs })
-        return await operation
+        return await createNativeFetchAdapters().withTimeout(label, timeoutMs, operation)
       },
     })
 
@@ -5229,6 +5232,9 @@ describe("causal SSE", () => {
             fault === "unknown status",
           )
         }
+        if (path === "/agents/search")
+          return makeJson(path, 200, [{ agent_id: "/state#agent", capabilities: {} }])
+        if (path === "/runs") return makeJson(path, 422, { code: "not_supported" })
         if (path === "/agui/%2Fstate%23agent" && body?.threadId === validIds.stateThreadId) {
           stateTurn += 1
           const markers = validIds.stateMarkers.slice(0, stateTurn)

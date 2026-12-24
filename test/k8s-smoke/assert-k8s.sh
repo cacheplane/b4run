@@ -97,6 +97,23 @@ RUN_JSON=$(curl -fsS --max-time 240 -X POST "${BASE}/runs/wait" \
   -d "{\"thread_id\":\"${TID}\",\"agent_id\":\"${ROUTE}\",\"input\":{\"messages\":[{\"role\":\"user\",\"content\":\"identify the sandbox\"}]}}") \
   || fail "POST /runs/wait request failed"
 
+# Observe the settled Run on the deployed HTTP route. Require the same
+# identity over both representations and no replay of earlier deltas.
+RID=$(printf '%s' "$RUN_JSON" | jq -er '.run.run_id | select(test("^[a-f0-9-]{36}$"))') \
+  || fail "missing run ID in wait response"
+OBSERVE="${BASE}/runs/${RID}/stream"
+curl -fsS --max-time 30 -H 'Accept: application/json' "$OBSERVE" | \
+  jq -e --arg rid "$RID" 'map(.event) == ["metadata","end"] and all(.[]; .data.run.run_id == $rid)' >/dev/null \
+  || fail "JSON observer did not match the settled Run"
+SSE=$(curl -fsS --max-time 30 -H 'Accept: text/event-stream' "$OBSERVE") \
+  || fail "SSE observer request failed"
+[ "$(printf '%s\n' "$SSE" | sed -n 's/^event: //p')" = "$(printf 'metadata\nend')" ] \
+  || fail "SSE observer returned unexpected frames"
+printf '%s\n' "$SSE" | sed -n 's/^data: //p' | \
+  jq -se --arg rid "$RID" 'length == 2 and all(.[]; .run.run_id == $rid)' >/dev/null \
+  || fail "SSE observer returned a different Run"
+echo "==> OK: JSON and SSE observers match the settled Run"
+
 # --- 3. assert on the runBash TOOL RESULT (real in-sandbox stdout) -----------
 CONTENT=$(extract_tool_content "$RUN_JSON")
 if [ -z "$CONTENT" ] || [ "$CONTENT" = "null" ]; then

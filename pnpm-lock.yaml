@@ -794,6 +794,9 @@ importers:
       esbuild:
         specifier: ^0.28.1
         version: 0.28.1
+      hono:
+        specifier: ^4.13.11
+        version: 4.13.13
       tsx:
         specifier: ^4.23.5
         version: 4.23.10
@@ -828,9 +831,6 @@ importers:
       '@types/ws':
         specifier: 8.18.1
         version: 8.18.1
-      hono:
-        specifier: ^4.13.11
-        version: 4.13.13
       langchain:
         specifier: 1.5.12
         version: 1.5.12(@langchain/core@1.2.18(@opentelemetry/api@1.9.1)(openai@7.22.0(undici@8.12.2)(ws@8.21.0)(zod@4.6.6))(ws@8.21.0))(@opentelemetry/api@1.9.1)(openai@7.22.0(undici@8.12.2)(ws@8.21.0)(zod@4.6.6))(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(ws@8.21.0)

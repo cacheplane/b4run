@@ -435,6 +435,11 @@ const post = (path, body, headers = {}) => handler.fetch(new Request(\`http://lo
 const createResponse = await post("/agents/search", {})
 if(createResponse.status!==200 || !(await createResponse.json()).some(a=>a.agent_id==="/probe#workflow"))
   throw new Error("Expected the bundled workflow to be discoverable")
+// This generated function has per-request Postgres stores, without a durable
+// execution provider. Test its intentional 503 outside the zero-5xx preview.
+const search = await post("/runs/search", {})
+if (search.status !== 503 || (await search.json()).code !== "storage_unavailable")
+  throw new Error("Expected durable Run search to refuse missing runtime storage")
 const threadId=crypto.randomUUID()
 const streamResponse=await post("/agui/"+encodeURIComponent("/probe#workflow"),{
   threadId,runId:crypto.randomUUID(),messages:[{id:"m1",role:"user",content:"probe"}],

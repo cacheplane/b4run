@@ -16,6 +16,19 @@ const object = (
   additionalProperties,
 })
 const string: ContractSchema = { type: "string" }
+const answeredParams = object(
+  {
+    namespace: { const: [] },
+    timestamp: ref("AspTimestamp"),
+    data: object(
+      { interruptIds: { type: "array", items: string, minItems: 1 } },
+      ["interruptIds"],
+      false,
+    ),
+  },
+  ["namespace", "timestamp", "data"],
+  false,
+)
 const boolean: ContractSchema = { type: "boolean" }
 const uint: ContractSchema = { type: "integer", minimum: 0, maximum: 9007199254740991 }
 const uuid: ContractSchema = {
@@ -535,6 +548,17 @@ export const AGENT_PROTOCOL_DEFINITIONS: Readonly<Record<string, ContractSchema>
       object(
         {
           type: { const: "event" },
+          eventId: string,
+          seq: ref("Aspjs_uint"),
+          method: { const: "input.answered" },
+          params: answeredParams,
+        },
+        ["type", "method", "params"],
+        true,
+      ),
+      object(
+        {
+          type: { const: "event" },
           eventId: { type: "string" },
           seq: ref("Aspjs_uint"),
           method: { const: "input.requested" },
@@ -812,6 +836,7 @@ export const AGENT_PROTOCOL_DEFINITIONS: Readonly<Record<string, ContractSchema>
       ref("AspMessagesEvent"),
       ref("AspToolsEvent"),
       ref("AspInputEvent"),
+      ref("AspInputAnsweredEvent"),
       ref("AspValuesEvent"),
       ref("AspUpdatesEvent"),
       ref("AspCheckpointsEvent"),
@@ -933,7 +958,24 @@ export const AGENT_PROTOCOL_DEFINITIONS: Readonly<Record<string, ContractSchema>
     true,
   ),
   AspMessageFinishData: object(
-    { event: { const: "message-finish" }, usage: ref("AspUsageInfo") },
+    {
+      event: { const: "message-finish" },
+      usage: ref("AspUsageInfo"),
+      finishReason: string,
+      normalizedFinishReason: {
+        enum: [
+          "stop",
+          "length",
+          "tool_call",
+          "content_filter",
+          "refusal",
+          "context_exceeded",
+          "error",
+          "other",
+        ],
+      },
+      finishState: { enum: ["complete", "suspended"] },
+    },
     ["event"],
     true,
   ),
@@ -1090,6 +1132,11 @@ export const AGENT_PROTOCOL_DEFINITIONS: Readonly<Record<string, ContractSchema>
     true,
   ),
   AspInputResult: ref("AspEmptyResult"),
+  AspInputAnsweredEvent: object(
+    { method: { const: "input.answered" }, params: answeredParams },
+    ["method", "params"],
+    false,
+  ),
   AspInputEvent: object(
     {
       method: { const: "input.requested" },
@@ -2192,7 +2239,7 @@ export const AGENT_PROTOCOL_DEFINITIONS: Readonly<Record<string, ContractSchema>
     {
       v,
       openapi: { const: "0.1.6" },
-      cddl: { const: "0.0.20" },
+      cddl: { enum: ["0.0.20", "0.0.21", "0.0.22"] },
       profile: enumeration("node-sqlite", "node-postgres", "host-reduced"),
       transports: object({ sse: boolean, commands: boolean, websocket: boolean }, [
         "sse",

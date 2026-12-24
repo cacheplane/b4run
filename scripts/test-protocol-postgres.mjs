@@ -6,12 +6,17 @@ import { mkdtempSync, readFileSync, rmSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { basename, join } from "node:path"
 
-// Minimum collected cases, including the ordinary cases in the two mixed files.
+// Minimum collected cases, including the ordinary cases in mixed suites.
 const suites = new Map([
   ["protocol-native-permission-storage.test.ts", 1],
   ["protocol-native-queue.test.ts", 9],
   ["protocol-permissions-postgres.test.ts", 1],
   ["protocol-websocket.test.ts", 8],
+  ["protocol-owner-loss.test.ts", 5],
+  ["protocol-quotas.test.ts", 13],
+  ["protocol-retention.test.ts", 2],
+  ["protocol-temporary-retention.test.ts", 4],
+  ["protocol-webhooks.test.ts", 6],
 ])
 const dir = mkdtempSync(join(tmpdir(), "protocol-pg-"))
 try {
