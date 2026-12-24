@@ -14,6 +14,7 @@ type Block = { type: string; [key: string]: unknown }
 type MessageDraft = {
   readonly id: string
   readonly role: B4Message["role"]
+  readonly after: number | undefined
   readonly blocks: Map<number, Block>
   readonly namespace: readonly string[]
   readonly runId: string
@@ -31,11 +32,14 @@ function updateBlock(block: Block, delta: Block): Block {
   return block
 }
 
-function plainText(content: B4Message["content"]): string | undefined {
+// Mirror the adapter's token stream. Reasoning and tool blocks remain
+// present on the checkpoint message but never contribute assistant prose.
+function visibleText(content: B4Message["content"]): string {
   if (typeof content === "string") return content
-  if (content.every((block) => block.type === "text" && typeof block.text === "string"))
-    return content.map((block) => block.text).join("")
-  return undefined
+  return content
+    .filter((block) => block.type === "text" && typeof block.text === "string")
+    .map((block) => block.text)
+    .join("")
 }
 
 function unavailable(): never {
@@ -48,7 +52,12 @@ export async function activities(
   tx: RuntimeTransaction,
   cut: Pick<RuntimeSnapshot, "throughSeq" | "compactedThroughSeq" | "checkpoints">,
   chain: readonly RuntimeCheckpointRecord[],
-  options: { runId?: string | null; recoveredMessages?: B4Message[]; frozen?: boolean } = {},
+  options: {
+    runId?: string | null
+    positions?: ReadonlyMap<string, number>
+    recover?: (message: B4Message, after: number) => void
+    frozen?: boolean
+  } = {},
 ): Promise<Activity[]> {
   const { throughSeq, checkpoints: all } = cut
   // Walk only the selected lineage. A single Run can commit many checkpoints.
@@ -72,7 +81,8 @@ export async function activities(
   const messages = new Map<string, MessageDraft>()
   const writing = new Map<string, MessageDraft>()
   const removed = new Set<string>()
-  const checkpointIds = new Set<string>()
+  const lastMessage = new Map<string, number>()
+  const checkpointIds = new Map<string, string | null>()
   const answers = new Map<string, B4Message[]>()
   function apply(record: RuntimeJournalRecord) {
     const { event, namespace, ownerRunId: runId, seq: sourceSeq } = record
@@ -93,9 +103,17 @@ export async function activities(
     if (event.method === "values" && !namespace.length && includeValues) {
       const data = event.params.data as { messages?: readonly B4Message[] } | null
       if (Array.isArray(data?.messages)) {
+        const tail = data.messages.at(-1)
+        if (runId && tail) {
+          // A public message may omit its ID. Preserve the checkpoint's
+          // original offset in that case without inventing an identity.
+          const position =
+            tail.id === undefined ? data.messages.length : options.positions?.get(tail.id)
+          if (position !== undefined) lastMessage.set(runId, position)
+        }
         for (const message of data.messages) {
           if (!message.id || checkpointIds.has(message.id)) continue
-          checkpointIds.add(message.id)
+          checkpointIds.set(message.id, message.role === "assistant" ? runId : null)
           if (!runId || message.role !== "assistant") continue
           const turn = answers.get(runId) ?? []
           turn.push(message)
@@ -152,6 +170,9 @@ export async function activities(
       if (data.event === "message-start") {
         const draft = {
           id: data.id,
+          // Capture the anchor at message start. A later checkpoint or turn
+          // must not move an interrupted draft to the end of the conversation.
+          after: lastMessage.get(runId),
           role: fromAspMessageRole(data.role),
           blocks: new Map<number, Block>(),
           namespace,
@@ -191,6 +212,11 @@ export async function activities(
         item.sourceSeq !== sourceSeq
       )
         unavailable()
+      // Admission can publish the user's message before the first checkpoint.
+      if (item.type === "message" && !namespace.length) {
+        const position = options.positions?.get(item.id)
+        if (position !== undefined) lastMessage.set(runId, position)
+      }
       latest.set(
         key(item.type, item.id),
         item.type === "message" ? { ...item, payload: { messageId: item.id } } : item,
@@ -274,32 +300,50 @@ export async function activities(
   await scan(apply)
   for (const runId of stopAt.keys())
     if (!cutoffs.has(runId)) throw new ProtocolError("history_expired")
-  // LangChain's stream identity is the model invocation ID. Its checkpoint
-  // can carry a different provider ID. Match only new answers of that Run,
-  // one-to-one in emission order. Keep the activity ID stable across recovery.
+  // LangChain uses run-<invocation ID> when the provider omits a message
+  // ID. Reserve those exact matches even while buffered deltas are draining.
   const draftIds = new Set([...messages.values()].map((message) => message.id))
+  const aliases = new Map<string, string>()
+  for (const [address, draft] of messages) {
+    if (draft.namespace.length || draft.role !== "assistant" || checkpointIds.has(draft.id))
+      continue
+    const id = `run-${draft.id}`
+    if (!draftIds.has(id) && checkpointIds.get(id) === draft.runId) {
+      aliases.set(address, id)
+      draftIds.add(id)
+    }
+  }
+  const emitted = new Map<string, number>()
   for (const [address, draft] of messages) {
     if (draft.namespace.length || removed.has(draft.runId)) continue
     const content = [...draft.blocks.entries()].sort(([a], [b]) => a - b).map(([, block]) => block)
-    if (checkpointIds.has(draft.id)) continue
     const activity = latest.get(address)
-    if (activity?.state === "completed" && draft.role === "assistant") {
-      const text = plainText(content)
-      const match = text
-        ? answers
-            .get(draft.runId)
-            ?.find(
-              (message) =>
-                message.id && !draftIds.has(message.id) && plainText(message.content) === text,
-            )
+    let id = checkpointIds.has(draft.id) ? draft.id : aliases.get(address)
+    // Other providers use unrelated IDs. Match only finished text, one-to-one
+    // against new answers from this Run. Never merge on a partial prefix.
+    if (!id && activity?.state === "completed" && draft.role === "assistant") {
+      const text = content.every((block) => block.type === "text" && typeof block.text === "string")
+        ? visibleText(content)
         : undefined
-      if (match?.id) {
-        draftIds.add(match.id)
-        latest.set(address, { ...activity, payload: { messageId: match.id } })
-        continue
-      }
+      if (text)
+        id = answers
+          .get(draft.runId)
+          ?.find(
+            (message) =>
+              message.id && !draftIds.has(message.id) && visibleText(message.content) === text,
+          )?.id
     }
-    options.recoveredMessages?.push({ id: draft.id, role: draft.role, content })
+    // A checkpoint may commit an earlier answer after the next stream
+    // starts. Keep that answer ahead of the next draft in emission order.
+    const after = Math.max(draft.after ?? 0, emitted.get(draft.runId) ?? 0)
+    if (id) {
+      draftIds.add(id)
+      if (activity && id !== draft.id)
+        latest.set(address, { ...activity, payload: { messageId: id } })
+      emitted.set(draft.runId, Math.max(after, options.positions?.get(id) ?? 0))
+    } else {
+      options.recover?.({ id: draft.id, role: draft.role, content }, after)
+    }
   }
   return [...latest.values()]
     .filter((item) => !item.runId || !removed.has(item.runId))

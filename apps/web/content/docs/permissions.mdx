@@ -114,7 +114,7 @@ Some tools should never get a standing approval: filing, sending or paying is a 
 
 ```ts title="src/app/navlog/index.ts"
 export default agent({
-  model: "gpt-5-mini",
+  model: "gpt-5.4-mini",
   systemPrompt: "…",
   tools: { approve: [{ tool: "fileFlightPlan", allowAlways: false }] },
 })
@@ -161,7 +161,7 @@ A parent route can require approval before dispatching a direct child with `dele
 
 ```ts title="src/app/support/index.ts"
 export default agent({
-  model: "gpt-5-mini",
+  model: "gpt-5.4-mini",
   systemPrompt: "Coordinate support work.",
   subagents: { researcher },
   delegation: {

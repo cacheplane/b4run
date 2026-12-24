@@ -38,7 +38,7 @@ Define an agent route whose `issueRefund` tool needs a person's approval:
 import { agent } from "@b4run/sdk"
 
 export default agent({
-  model: "gpt-5-mini",
+  model: "gpt-5.4-mini",
   systemPrompt: "Answer support questions clearly and concisely.",
   tools: { approve: ["issueRefund"] },
 })

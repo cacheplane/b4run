@@ -33,7 +33,7 @@ The planning route lives in `server/src/app/navlog/`. Let's look at the coordina
 import { agent } from "@b4run/sdk"
 
 export default agent({
-  model: "gpt-5-mini",
+  model: "gpt-5.4-mini",
   // A plan fans out: baseline + recall → plan → the performance subagent → compute →
   // brief. That legitimately exceeds LangGraph's default 25 super-steps.
   recursionLimit: 100,
@@ -81,7 +81,7 @@ The answer is structured, not free text. The agent replies with JSON that matche
 import { agent } from "@b4run/sdk"
 
 export default agent({
-  model: "gpt-5-mini",
+  model: "gpt-5.4-mini",
   description:
     "Looks up Cessna 172N POH performance for the actual fields: takeoff and landing distances, the cruise row to use, and climb figures, with figure citations.",
   // A subagent sees every authored tool by default; allow only re-adds

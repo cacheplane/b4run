@@ -499,7 +499,7 @@ describe("b4 memory", () => {
 
   it("--model re-infers the provider when none was authored", async () => {
     // No `memory.distill.provider` in config → the resolved provider is merely
-    // INFERRED from the default model (gpt-5-mini → openai). Overriding the
+    // INFERRED from the default model (gpt-5.4-mini → openai). Overriding the
     // model across provider families must move the provider with it, or we'd
     // hand a Claude model id to ChatOpenAI. Constructing ChatAnthropic is only
     // reachable via provider "anthropic", and it fails loudly without a key —

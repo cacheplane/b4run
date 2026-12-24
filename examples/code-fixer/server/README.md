@@ -17,7 +17,7 @@ pnpm --filter @b4-example/code-fixer-server dev --port 3001
 ```
 
 Set `OPENAI_API_KEY` in the host environment or the server's local `.env` before
-starting. The default model is `gpt-5-mini`. The key stays on the host.
+starting. The default model is `gpt-5.4-mini`. The key stays on the host.
 `sandbox:prepare` builds the sample's dependencies into a Docker image. The tag
 is derived from the `Dockerfile` (which pins `node:24-slim` by digest), the
 `.dockerignore` allowlist, and the sample's `package.json` and lockfile. Apps with

@@ -1,4 +1,4 @@
-import type { B4Thread, B4ThreadState } from "@b4run/sdk/agent-protocol"
+import type { B4Thread, B4ThreadState, RuntimeStore } from "@b4run/sdk/agent-protocol"
 import { AIMessage, HumanMessage } from "@langchain/core/messages"
 import { emptyCheckpoint } from "@langchain/langgraph-checkpoint"
 import { afterEach, expect, it } from "vitest"
@@ -18,11 +18,24 @@ afterEach(async () => {
   for (const close of cleanup.splice(0).reverse()) await close()
 })
 
+async function expireReplay(store: RuntimeStore) {
+  await store.transaction(async (tx) => {
+    if (!tx.retain) throw new Error("Missing journal retention")
+    await tx.retain(new Date(Date.now() + 25 * 3600_000).toISOString())
+  })
+  expect(await store.transaction((tx) => tx.journal.read(0))).toEqual([])
+}
+
 async function setup({
   toolCount = 0,
   protectedTask = false,
   streamed = false,
   earlier = false,
+  draftBeforeCommit = false,
+  answers = [
+    new AIMessage({ id: "native-1", content: "same" }),
+    new AIMessage({ id: "native-2", content: "same" }),
+  ],
 } = {}) {
   const f = await fixture()
   cleanup.push(() => f.close())
@@ -71,12 +84,7 @@ async function setup({
         _private: "never exposed",
         messages: [
           new HumanMessage({ id: "user-1", content: "hello" }),
-          ...(streamed
-            ? [
-                new AIMessage({ id: "native-1", content: "same" }),
-                new AIMessage({ id: "native-2", content: "same" }),
-              ]
-            : []),
+          ...(streamed ? answers : []),
         ],
       }
       const first = emptyCheckpoint()
@@ -123,28 +131,31 @@ async function setup({
           }
         })
       if (earlier && toolCount > 256) frozen = (await service.get(request, threadId)) as B4Thread
+      const startDraft = () =>
+        store.transaction(async (tx) => {
+          for (const data of [
+            { event: "message-start", id: "late-draft", role: "ai" },
+            { event: "content-block-start", index: 0, content: { type: "text", text: "part" } },
+          ] as const)
+            await tx.journal.append({
+              namespace: [],
+              ownerRunId: run.run.run_id,
+              event: {
+                type: "event",
+                method: "messages",
+                params: { namespace: [], timestamp: Date.now(), data },
+              },
+            })
+        })
+      if (draftBeforeCommit) await startDraft()
       const saved = await saver.put(
         parent,
         checkpoint,
         { source: "loop", step: 0, parents: {} },
         {},
       )
-      if (earlier)
-        await store.transaction(async (tx) => {
-          await tx.journal.append({
-            namespace: [],
-            ownerRunId: run.run.run_id,
-            event: {
-              type: "event",
-              method: "messages",
-              params: {
-                namespace: [],
-                timestamp: Date.now(),
-                data: { event: "message-start", id: "late-draft", role: "ai" },
-              },
-            },
-          })
-        })
+      if (draftBeforeCommit) frozen = (await service.get(request, threadId)) as B4Thread
+      if (earlier && !draftBeforeCommit) await startDraft()
       if (protectedTask)
         await saver.putWrites(
           saved,
@@ -193,8 +204,7 @@ it("keeps message identity, checkpoint summaries and signed history stable acros
   if (!cursor) throw new Error("Missing frozen cursor")
   const page = await service.history(request, threadId, { before: cursor })
   const store = await f.store(threadId)
-  await store.transaction((tx) => tx.retain!(new Date(Date.now() + 25 * 3600_000).toISOString()))
-  expect(await store.transaction((tx) => tx.journal.read(0))).toEqual([])
+  await expireReplay(store)
   expect(await summaries()).toEqual(before)
   const recovered = await get()
   expect(recovered.messages).toEqual(initial.messages)
@@ -213,6 +223,100 @@ it("links each completed model draft to its checkpoint message without merging r
       .map((item) => item.payload),
   ).toEqual([{ messageId: "user-1" }, { messageId: "native-1" }, { messageId: "native-2" }])
 })
+
+it.each(["first", "delayed", "mixed", "idless"] as const)(
+  "preserves interrupted draft order after replay expiry (%s checkpoint)",
+  async (kind) => {
+    const answers = [
+      new AIMessage({ id: "native-1", content: "same" }),
+      new AIMessage({
+        id: "native-2",
+        content:
+          kind === "mixed"
+            ? [
+                { type: "reasoning", reasoning: "context" },
+                { type: "text", text: "same" },
+              ]
+            : "same",
+      }),
+      ...(kind === "idless" ? [new AIMessage("no id")] : []),
+    ]
+    const streamed = kind !== "first"
+    const { f, get, initial } = await setup({
+      earlier: streamed,
+      streamed,
+      draftBeforeCommit: kind !== "idless",
+      answers,
+    })
+    const expected = [
+      "user-1",
+      ...(streamed ? answers.map((answer) => answer.id) : []),
+      "late-draft",
+    ]
+    expect(initial.messages?.map((message) => message.id)).toEqual(expected)
+    expect(initial.metadata.b4.activity.filter((item) => item.type === "message")).toMatchObject([
+      { id: "user-1" },
+      ...(streamed
+        ? [
+            { id: "stream-1", payload: { messageId: "native-1" } },
+            { id: "stream-2", payload: { messageId: "native-2" } },
+          ]
+        : []),
+      { id: "late-draft", state: "interrupted" },
+    ])
+    await f.admit(
+      body({
+        thread_id: threadId,
+        input: { messages: [{ id: "user-2", role: "user", content: "next" }] },
+        metadata: { b4: { v: 1, submissionId: crypto.randomUUID() } },
+      }),
+    )
+    const store = await f.store(threadId)
+    const before = await store.snapshot()
+    expect(before.thread?.thread.messages?.map((message) => message.id)).toEqual([
+      ...expected.slice(0, -1),
+      "user-2",
+    ])
+    const next = await get()
+    expect(next.messages?.map((message) => message.id)).toEqual([...expected, "user-2"])
+    await expireReplay(store)
+    const replay = await get()
+    expect(replay.messages).toEqual(next.messages)
+    expect(replay.metadata.b4.activity).toEqual(next.metadata.b4.activity)
+    expect((await store.snapshot()).checkpoints).toEqual(before.checkpoints)
+  },
+)
+
+it.each(["run-late-draft", "other-provider-id"])(
+  "links buffered partial text only to its exact model invocation (%s)",
+  async (id) => {
+    const { initial, frozen } = await setup({
+      earlier: true,
+      streamed: true,
+      draftBeforeCommit: true,
+      answers: [
+        new AIMessage({ id: "a", content: "same" }),
+        new AIMessage({ id: "b", content: "same" }),
+        new AIMessage({ id, content: "part and the rest" }),
+      ],
+    })
+    const matched = id === "run-late-draft"
+    if (!frozen) throw new Error("Missing active stream snapshot")
+    for (const thread of [frozen, initial]) {
+      expect(thread.messages?.map((message) => message.id)).toEqual([
+        "user-1",
+        "a",
+        "b",
+        ...(matched ? [] : ["late-draft"]),
+        id,
+      ])
+      expect(thread.metadata.b4.activity.find((item) => item.id === "late-draft")).toMatchObject({
+        state: thread === frozen ? "open" : "interrupted",
+        payload: { messageId: matched ? id : "late-draft" },
+      })
+    }
+  },
+)
 
 it("pins same-Run activity at the selected ancestor across history, copy and state edits", async () => {
   const { initial, request, service, options, f, get } = await setup({

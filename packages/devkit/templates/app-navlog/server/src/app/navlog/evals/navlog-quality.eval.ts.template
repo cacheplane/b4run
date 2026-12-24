@@ -369,7 +369,7 @@ export default defineEval({
       { name: "files-only-when-asked", threshold: 1 },
     ),
     // Answered by the scripted judge turn in replay and by the real model under --live.
-    llmJudge({ criteria: JUDGE_CRITERIA, model: "gpt-5-mini", threshold: 0.7 }),
+    llmJudge({ criteria: JUDGE_CRITERIA, model: "gpt-5.4-mini", threshold: 0.7 }),
   ],
   responseSchema: BRIEF_SCHEMA,
   gate: gate.all(gate.passRate(1), gate.perScorer()),

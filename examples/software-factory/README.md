@@ -807,7 +807,7 @@ intake uploads to it, never through the filesystem, so it needs no repository pa
     OPENAI_API_KEY=... \
       pnpm --filter @b4-example/software-factory-drafter dev --port 4200
 
-`FACTORY_DRAFTER_MODEL` (default `gpt-5-mini`) picks the model. Do not set
+`FACTORY_DRAFTER_MODEL` (default `gpt-5.4-mini`) picks the model. Do not set
 `B4_PERMISSIONS_MODE` in this process: it would override the app's `non-interactive` mode,
 and a drafter that parks on a permission prompt is a turn nobody answers.
 
@@ -1115,10 +1115,10 @@ a pipe as it would at a terminal, and only under vitest); an operator sets none 
 Both worker apps read `FACTORY_WORKER_TOKEN` (required: the same value the controller sends; a
 worker started without it refuses to boot). Once a worker has been built, its `b4 check` loads the built
 policy too, so set the token for `check` after `build` as well (or delete the gitignored `.b4/build`). The builder app reads
-`FACTORY_BUILDER_MODEL` (default `gpt-5-mini`); its `check` and `build` scripts also read
+`FACTORY_BUILDER_MODEL` (default `gpt-5.4-mini`); its `check` and `build` scripts also read
 `FACTORY_BUILDER_LANE` (`1` runs them, anything else skips them with a notice). The drafter app reads
 `FACTORY_DRAFTER_IMAGE` (default: the pinned digest in `drafter/src/drafter-image.ts`) and
-`FACTORY_DRAFTER_MODEL` (default `gpt-5-mini`). The CLI reads `FACTORY_CONTROLLER_URL` for
+`FACTORY_DRAFTER_MODEL` (default `gpt-5.4-mini`). The CLI reads `FACTORY_CONTROLLER_URL` for
 writes and `FACTORY_STATE_DIR` for reads; `builder-handoff` needs no controller.
 `builder-handoff --task <id> --out <dir> [--work-order <id>] [--image-id sha256:<64 hex>]`
 writes one work order's captured source and its handoff (`<work-order>.source.json` and

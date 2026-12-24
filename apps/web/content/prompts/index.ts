@@ -122,7 +122,7 @@ const WRITE_A_ROUTE = `Help me add a new route to an existing B4.run app. Routes
    import { agent } from "@b4run/sdk"
 
    export default agent({
-     model: "gpt-5-mini",
+     model: "gpt-5.4-mini",
      systemPrompt: "You are a helpful assistant.",
    })
    \`\`\`

@@ -8,7 +8,7 @@
 import { agent } from "@b4run/sdk"
 
 export default agent({
-  model: "gpt-5-mini",
+  model: "gpt-5.4-mini",
   reasoning: { openai: { effort: "high", summary: "auto" } },
   systemPrompt: "You are a careful support assistant.",
 })
@@ -86,14 +86,14 @@ Each `agent()` sets its own reasoning, so a parent and child can use different v
 ```ts
 // parent
 export default agent({
-  model: "gpt-5-mini",
+  model: "gpt-5.4-mini",
   reasoning: { openai: { effort: "low" } },
   systemPrompt: "Coordinate the work.",
 })
 
 // child
 export default agent({
-  model: "gpt-5-mini",
+  model: "gpt-5.4-mini",
   reasoning: { openai: { effort: "high", summary: "auto" } },
   systemPrompt: "Analyze the evidence carefully.",
 })

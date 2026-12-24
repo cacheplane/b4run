@@ -56,8 +56,23 @@ describe("curated model ids", () => {
   })
 
   it("keeps the flagship anchors present", () => {
-    expect(OPENAI_MODEL_IDS).toContain("gpt-5.5")
-    expect(ANTHROPIC_MODEL_IDS).toContain("claude-opus-4-8")
+    expect(OPENAI_MODEL_IDS).toEqual(
+      expect.arrayContaining([
+        "gpt-6.3-astra",
+        "gpt-6.2-sol",
+        "gpt-6.1-terra",
+        "gpt-6-luna",
+        "gpt-5.4-mini",
+      ]),
+    )
+    expect(ANTHROPIC_MODEL_IDS).toEqual(
+      expect.arrayContaining([
+        "claude-fable-5-2",
+        "claude-opus-5-6",
+        "claude-sonnet-5-6",
+        "claude-haiku-5-5",
+      ]),
+    )
     expect(XAI_MODEL_IDS).toContain("grok-4.3")
     expect(GOOGLE_MODEL_IDS).toContain("gemini-2.5-pro")
   })

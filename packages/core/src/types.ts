@@ -444,7 +444,7 @@ export interface B4Config {
     /** Knobs for the explicitly-invoked distillation commands
      *  (`b4 memory consolidate` / `b4 memory reflect`). Nothing here runs
      *  automatically — distillation only happens when a command is invoked.
-     *  Defaults: model "gpt-5-mini"; provider inferred from `model`, falling
+     *  Defaults: model "gpt-5.4-mini"; provider inferred from `model`, falling
      *  back to "openai"; maxBatches 5 per invocation; consolidate.olderThanMs
      *  7 days, consolidate.minBatchSize 5, consolidate.maxBatchSize 50,
      *  consolidate.ttlMs unset (summaries never expire),
@@ -452,7 +452,7 @@ export interface B4Config {
      *  10, reflect.maxRecords 100, reflect.writes "candidate";
      *  retry.maxAttempts 3. */
     readonly distill?: {
-      /** Model id for the distillation pass. Default "gpt-5-mini". */
+      /** Model id for the distillation pass. Default "gpt-5.4-mini". */
       readonly model?: string
       /** Model provider. Default: inferred from `model`, else "openai". */
       readonly provider?: ModelProviderId

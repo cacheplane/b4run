@@ -1,3 +1,4 @@
+import { once } from "node:events"
 import { readFileSync } from "node:fs"
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises"
 import { createServer } from "node:http"
@@ -259,6 +260,133 @@ describe("Agent Protocol over Node HTTP", () => {
     expect(saved.messages?.at(-1)).toMatchObject({ role: "assistant", content: "Reply to after" })
     expect(calls).toBe(2)
     expect(readFileSync(callsFile, "utf8")).toBe("x")
+  }, 25_000)
+
+  it("interrupts buffered text before the tail and preserves the partial reply on the next turn", async () => {
+    // Queue the whole burst before subscribing. Without a yield in the journal
+    // writer, Stop cannot interrupt before the tail. Leave inference open so
+    // Stop reaches a live model instead of racing the final checkpoint.
+    let announceBurst!: () => void
+    const buffered = new Promise<void>((resolve) => {
+      announceBurst = resolve
+    })
+    const burst = ["partial", ...Array<string>(32).fill("."), "tail"]
+    let calls = 0
+    class StreamingModel extends BaseChatModel {
+      constructor(_options: Record<string, unknown>) {
+        super({})
+      }
+      _llmType() {
+        return "stop-recovery"
+      }
+      bindTools() {
+        return this
+      }
+      async _generate(): Promise<ChatResult> {
+        throw new Error("Expected streaming")
+      }
+      async *_streamResponseChunks(
+        _messages: BaseMessage[],
+        options: this["ParsedCallOptions"],
+        manager?: CallbackManagerForLLMRun,
+      ) {
+        const first = ++calls === 1
+        for (const text of first ? burst : ["fresh"]) {
+          options.signal?.throwIfAborted()
+          const chunk = new ChatGenerationChunk({
+            text,
+            message: new AIMessageChunk(text),
+          })
+          yield chunk
+          await manager?.handleLLMNewToken(text, undefined, undefined, undefined, undefined, {
+            chunk,
+          })
+        }
+        if (first) {
+          announceBurst()
+          const signal = options.signal
+          if (!signal) throw new Error("Expected model signal")
+          if (!signal.aborted) await once(signal, "abort", { signal: AbortSignal.timeout(10_000) })
+          signal.throwIfAborted()
+        }
+      }
+    }
+    vi.doMock("@langchain/openai", () => ({ ChatOpenAI: StreamingModel }))
+    const send = await boot()
+    const thread_id = crypto.randomUUID()
+    const path = `/threads/${thread_id}`
+    const created = (await (await send("/threads", { thread_id })).json()) as B4Thread
+    const { generation, throughSeq } = created.metadata.b4
+    const start = async (content: string) => {
+      const ack = (await (
+        await send(`${path}/commands`, {
+          id: 1,
+          method: "run.start",
+          params: {
+            assistantId: "/chat#agent",
+            input: {
+              messages: [{ id: crypto.randomUUID(), role: "user", content }],
+            },
+            metadata: {
+              b4: {
+                v: 1,
+                submissionId: crypto.randomUUID(),
+                expected: { generation },
+              },
+            },
+          },
+        })
+      ).json()) as { result: { runId: string } }
+      expect(ack).toMatchObject({ type: "success" })
+      return `/runs/${ack.result.runId}`
+    }
+    const first = await start("before")
+    await buffered
+    const stream = await send(`${path}/stream`, {
+      channels: ["messages"],
+      namespaces: [[]],
+      since: throughSeq,
+      b4: { v: 1, generation },
+    })
+    if (!stream.ok || !stream.body) throw new Error(`Cannot subscribe: HTTP ${stream.status}`)
+    const reader = stream.body.pipeThrough(new TextDecoderStream()).getReader()
+    let received = ""
+    try {
+      while (!received.includes("text-delta")) {
+        const { value, done } = await reader.read()
+        if (done) throw new Error("Missing response")
+        received += value
+      }
+      expect(
+        (await send(`${first}/cancel?action=interrupt&wait=true`, undefined, "POST")).status,
+      ).toBe(204)
+    } finally {
+      await reader.cancel()
+    }
+    expect(await (await send(first)).json()).toMatchObject({
+      status: "interrupted",
+      metadata: { b4: { reason: "user_stop" } },
+    })
+    const stopped = (await (await send(path)).json()) as B4Thread
+    const original = stopped.messages ?? []
+    expect(original).toMatchObject([
+      { role: "user", content: "before" },
+      {
+        role: "assistant",
+        content: [{ type: "text", text: expect.stringMatching(/^partial\.*$/) }],
+      },
+    ])
+    const next = await start("after")
+    expect(await (await send(`${next}/wait`)).json()).toMatchObject({
+      run: { status: "success" },
+    })
+    const saved = (await (await send(path)).json()) as B4Thread
+    expect(saved.messages).toEqual([
+      ...original,
+      expect.objectContaining({ role: "user", content: "after" }),
+      expect.objectContaining({ role: "assistant", content: "fresh" }),
+    ])
+    expect(calls).toBe(2)
   }, 25_000)
 
   it("supports b4app main discovery, generation-bound command, replay and Run reconciliation", async () => {

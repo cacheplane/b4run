@@ -289,8 +289,8 @@ describe("the deploy targets are the CLI's own, built for real", () => {
   })
 
   it("names the packages the edge builds needed, as their docs pages do", () => {
-    // The scaffold's route runs gpt-5-mini, an OpenAI model, whose provider package this is.
-    expect(read(`${TEMPLATE}src/app/hello/index.ts`)).toMatch(/model: "gpt-5-mini"/)
+    // The scaffold's route runs gpt-5.4-mini, an OpenAI model, whose provider package this is.
+    expect(read(`${TEMPLATE}src/app/hello/index.ts`)).toMatch(/model: "gpt-5\.4-mini"/)
     expect(read("packages/langchain/src/chat-model-factory.ts")).toMatch(
       /openai: \{\s*packageName: "@langchain\/openai",/,
     )

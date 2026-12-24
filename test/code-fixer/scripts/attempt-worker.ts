@@ -111,7 +111,7 @@ try {
     agent: {
       commit,
       dirty,
-      model: process.env.B4_CODE_FIXER_MODEL ?? "gpt-5-mini",
+      model: process.env.B4_CODE_FIXER_MODEL ?? "gpt-5.4-mini",
       recursionLimit: 60,
     },
     fixture: { manifest, sha256: digest.digest("hex") },

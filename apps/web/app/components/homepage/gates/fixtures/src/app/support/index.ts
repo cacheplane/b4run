@@ -6,7 +6,7 @@ const oneReply: DelegationConstraintPredicate = ({ input }) =>
   input.length <= 2_000 || "Send the translator one reply at a time."
 
 export default agent({
-  model: "gpt-5-mini",
+  model: "gpt-5.4-mini",
   systemPrompt: "You answer support questions. Refund an order only when the policy allows it.",
   tools: {
     approve: ["refund"],

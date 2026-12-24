@@ -154,7 +154,7 @@ allowlist; if an existing app's Docker context conflicts, use a sibling app.
    sample's `package.json` and lockfile. Installations with identical inputs on
    one host share an image, and any changed input gets its own tag. Preserve
    explicit compatible model/environment conventions. `B4_CODE_FIXER_MODEL` selects the model, and
-   `gpt-5-mini` is the default. Never put host API keys in the sandbox
+   `gpt-5.4-mini` is the default. Never put host API keys in the sandbox
    environment. Merge ignore rules for `.b4`, `artifacts`, `.env`, and `.env.*`,
    retaining an exception for `.env.example` and existing user rules.
 5. Add this first line to the copied primary route `src/app/fix/index.ts`:

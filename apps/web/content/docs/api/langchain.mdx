@@ -294,7 +294,7 @@ Summarization changes only the model's input view. If the summarizer fails, that
 ```ts
 import { chainAdapter, resolveProvider, withRetry } from "@b4run/langchain"
 
-const provider = resolveProvider({ model: "gpt-5-mini" })
+const provider = resolveProvider({ model: "gpt-5.4-mini" })
 const runnable = {
   invoke: async (input: { prompt: string }) => ({ provider, answer: input.prompt }),
 }

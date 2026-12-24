@@ -23,8 +23,9 @@ export interface PriceTable {
 
 /** OpenAI's published list prices for the models the example's apps default to. */
 export const DEFAULT_PRICES: PriceTable = {
-  asOf: "2026-10-21",
+  asOf: "2026-12-24",
   models: {
+    "gpt-5.4-mini": { input: 0.75, cachedInput: 0.075, output: 4.5 },
     "gpt-5-mini": { input: 0.25, cachedInput: 0.025, output: 2.0 },
     "gpt-5": { input: 1.25, cachedInput: 0.125, output: 10.0 },
     "gpt-5-nano": { input: 0.05, cachedInput: 0.005, output: 0.4 },

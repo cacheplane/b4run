@@ -1,7 +1,7 @@
 import { agent } from "@b4run/sdk"
 
 export default agent({
-  model: "gpt-5-mini",
+  model: "gpt-5.4-mini",
   description:
     "Researches a topic in the workspace and returns a concise factual answer with file references when relevant.",
   systemPrompt: `You are a research subagent. Your job is to answer a research question using the workspace tools available to you.

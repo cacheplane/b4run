@@ -1,7 +1,7 @@
 import { agent } from "@b4run/sdk"
 
 export default agent({
-  model: "gpt-5-mini",
+  model: "gpt-5.4-mini",
   // A plan fans out: baseline + recall → plan → the performance subagent → compute →
   // brief. That legitimately exceeds LangGraph's default 25 super-steps.
   recursionLimit: 100,
