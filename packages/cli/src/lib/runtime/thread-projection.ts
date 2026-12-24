@@ -277,8 +277,12 @@ export async function projectThread(
   const selection = { revision: rev, head: head ?? "", throughSeq, offset: 0 }
   const chain = head ? ancestry(cut, head) : []
   const first = chain[0]
-  const ids = new Set(result.messages?.map((message) => message.id))
-  const drafts = new Map<string | undefined, B4Message[]>()
+  const committed = result.messages ?? []
+  const positions = new Map<string, number>()
+  committed.forEach(({ id }, index) => {
+    if (id !== undefined) positions.set(id, index + 1)
+  })
+  const drafts = new Map<number, B4Message[]>()
   const allActivity = [
     ...chain
       .slice()
@@ -286,9 +290,10 @@ export async function projectThread(
       .flatMap((cp) => cp.projection?.activity ?? []),
     ...(await activities(tx, cut, chain, {
       runId: row.currentRunId,
+      positions,
       recover(message, after) {
-        if (ids.has(message.id)) return
-        const key = after && ids.has(after) ? after : undefined
+        if (message.id !== undefined && positions.has(message.id)) return
+        const key = after && after <= committed.length ? after : committed.length
         const group = drafts.get(key) ?? []
         group.push(message)
         drafts.set(key, group)
@@ -368,11 +373,8 @@ export async function projectThread(
     ...(drafts.size
       ? {
           messages: [
-            ...(result.messages ?? []).flatMap((message) => [
-              message,
-              ...(message.id ? (drafts.get(message.id) ?? []) : []),
-            ]),
-            ...(drafts.get(undefined) ?? []),
+            ...(drafts.get(0) ?? []),
+            ...committed.flatMap((message, index) => [message, ...(drafts.get(index + 1) ?? [])]),
           ],
         }
       : {}),
