@@ -56,6 +56,7 @@ export async function activities(
     runId?: string | null
     positions?: ReadonlyMap<string, number>
     recover?: (message: B4Message, after: number) => void
+    stoppedResponse?: (runId: string, after: number, text: string) => void
     frozen?: boolean
   } = {},
 ): Promise<Activity[]> {
@@ -81,6 +82,7 @@ export async function activities(
   const messages = new Map<string, MessageDraft>()
   const writing = new Map<string, MessageDraft>()
   const removed = new Set<string>()
+  const stopped = new Map<string, string>()
   const lastMessage = new Map<string, number>()
   const checkpointIds = new Map<string, string | null>()
   const answers = new Map<string, B4Message[]>()
@@ -245,6 +247,8 @@ export async function activities(
         status: string
       }
       if (run.phase !== "settled") return
+      if (options.stoppedResponse && !namespace.length && run.reason === "user_stop")
+        stopped.set(runId, "")
       for (const [address, item] of latest) {
         if (item.runId !== runId || item.state !== "open") continue
         if (run.reason === "permission" && item.type === "tool") continue
@@ -343,7 +347,19 @@ export async function activities(
       emitted.set(draft.runId, Math.max(after, options.positions?.get(id) ?? 0))
     } else {
       options.recover?.({ id: draft.id, role: draft.role, content }, after)
+      if (
+        draft.role === "assistant" &&
+        stopped.has(draft.runId) &&
+        after === lastMessage.get(draft.runId)
+      )
+        stopped.set(draft.runId, visibleText(content))
     }
+  }
+  // A Stop can also settle before the first text delta. Only the selected
+  // branch's terminal event and its own root checkpoint can anchor a reply.
+  for (const [runId, text] of stopped) {
+    const after = lastMessage.get(runId)
+    if (after && !removed.has(runId)) options.stoppedResponse?.(runId, after, text)
   }
   return [...latest.values()]
     .filter((item) => !item.runId || !removed.has(item.runId))

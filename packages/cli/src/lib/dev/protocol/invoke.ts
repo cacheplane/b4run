@@ -31,6 +31,7 @@ import {
   parkPermissions,
 } from "../../runtime/permissions.js"
 import type { StreamChunk } from "../../runtime/stream-types.js"
+import { stoppedResponses } from "../../runtime/thread-projection.js"
 import { notifyDevRunFinished } from "../../signals/dev-run-notifier.js"
 import { applyMiddlewareAfter, MiddlewareAfterError } from "../middleware-after.js"
 import type { RuntimeRegistryEntry } from "../runtime-registry-core.js"
@@ -403,7 +404,13 @@ export async function invokeProtocolRoute(
     if (native) notifyDevRunFinished({ routeKind: route.mode })
     return normalizeProtocolOutput(output)
   }
-  const entry = await materializeResolvedRouteGraph(prepared)
+  const entry = await materializeResolvedRouteGraph({
+    ...prepared,
+    activeInput: {
+      ...boundary.activeInput,
+      stoppedResponses: await store.transaction(stoppedResponses),
+    },
+  })
   const continuation = row.metadata.previousRunId
     ? await permissions.prepareNativeContinuation(store, checkpointer, runId)
     : undefined

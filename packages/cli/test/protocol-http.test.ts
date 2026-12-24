@@ -271,7 +271,7 @@ describe("Agent Protocol over Node HTTP", () => {
       announceBurst = resolve
     })
     const burst = ["partial", ...Array<string>(32).fill("."), "tail"]
-    let calls = 0
+    const inputs: BaseMessage[][] = []
     class StreamingModel extends BaseChatModel {
       constructor(_options: Record<string, unknown>) {
         super({})
@@ -286,11 +286,12 @@ describe("Agent Protocol over Node HTTP", () => {
         throw new Error("Expected streaming")
       }
       async *_streamResponseChunks(
-        _messages: BaseMessage[],
+        messages: BaseMessage[],
         options: this["ParsedCallOptions"],
         manager?: CallbackManagerForLLMRun,
       ) {
-        const first = ++calls === 1
+        inputs.push(messages.filter((message) => message.type !== "system"))
+        const first = inputs.length === 1
         for (const text of first ? burst : ["fresh"]) {
           options.signal?.throwIfAborted()
           const chunk = new ChatGenerationChunk({
@@ -386,7 +387,25 @@ describe("Agent Protocol over Node HTTP", () => {
       expect.objectContaining({ role: "user", content: "after" }),
       expect.objectContaining({ role: "assistant", content: "fresh" }),
     ])
-    expect(calls).toBe(2)
+    const partial = original[1]?.content
+    if (!Array.isArray(partial)) throw new Error("Expected streamed content")
+    const recovered = [
+      ["human", "before"],
+      [
+        "ai",
+        `${partial[0]?.text}\n[The user stopped this response. Do not resume it unless asked.]`,
+      ],
+      ["human", "after"],
+    ]
+    const history = (index: number) =>
+      inputs[index]?.map((message) => [message.type, message.content])
+    expect(history(1)).toEqual(recovered)
+    const later = await start("later")
+    expect(await (await send(`${later}/wait`)).json()).toMatchObject({
+      run: { status: "success" },
+    })
+    expect(history(2)).toEqual([...recovered, ["ai", "fresh"], ["human", "later"]])
+    expect(inputs).toHaveLength(3)
   }, 25_000)
 
   it("supports b4app main discovery, generation-bound command, replay and Run reconciliation", async () => {
