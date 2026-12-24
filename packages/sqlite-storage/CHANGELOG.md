@@ -1,5 +1,15 @@
 # @b4run/sqlite-storage
 
+## 0.15.15
+
+### Patch Changes
+
+- Updated dependencies [991ac0c]
+- Updated dependencies [e0ee8f8]
+  - @b4run/sdk@0.15.15
+  - @b4run/permissions@0.15.15
+  - @b4run/workspace@0.15.15
+
 ## 0.15.14
 
 ### Patch Changes
