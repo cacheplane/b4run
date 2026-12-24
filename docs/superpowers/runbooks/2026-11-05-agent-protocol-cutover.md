@@ -60,8 +60,13 @@ physical phone evidence. Missing required evidence blocks release.
   Require refusal of missing and invalid credentials over HTTPS and WSS.
   Verify live text, Stop, terminal state and replay. Restart the server and
   compare the thread generation and run IDs. Submit a new turn on the stopped
-  thread and verify that the previous tool call was never repeated. Revoke
-  access and verify resource cleanup.
+  thread and verify that the previous tool call was never repeated. Check
+  that the partial reply precedes the next user message and the latest
+  answer is last. Revoke access and verify resource cleanup.
+- Keep remote cutover on hold. Qualification of published 0.15.14 found
+  delayed Stop during buffered output and out-of-order partial replies.
+  Repeat against fresh published archives before clearing these checks.
+  A patched test deployment only qualifies the candidate.
 - Qualify the phone separately on the intended Hub and build. Keep pairing,
   relay, permissions, interruption, recovery and notification delivery open
   until observed on a device. Record deferred checks explicitly.

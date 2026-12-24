@@ -4,9 +4,9 @@ B4.run is pre-1.0 and the API is still moving. So pin a version, read what chang
 
 ## Stopping and restarting runs (0.15.12 through 0.15.14)
 
-For the coordinated upgrade, pin the server and its direct `@b4run` dependencies
-to [0.15.14](https://github.com/cacheplane/b4run/releases/tag/v0.15.14).
-This patch includes three fixes for Stop.
+[0.15.14](https://github.com/cacheplane/b4run/releases/tag/v0.15.14) includes
+three changes to Stop. Pin the server and its direct `@b4run` dependencies
+to the same exact version when testing them.
 
 - **0.15.12** lets you send a new message on a stopped built-in Agent thread
   without repeating the interrupted tool.
@@ -15,9 +15,16 @@ This patch includes three fixes for Stop.
 - **0.15.14** lets the server process Stop and disconnects while replaying
   a long stream.
 
-Verify the upgrade on a disposable thread. Stop a streaming response, reconnect,
-and send a new message on the same thread. Check the recorded outcome and
-confirm the next turn runs once. Check any external tool effects before retrying.
+**Known limits in 0.15.14.** A server saving a burst of text can finish
+a run before it handles Stop. Read the final run status even when the
+cancellation request succeeds. After an interruption, reopening a thread
+can also place an old partial answer after the newest reply.
+
+Before switching traffic, test a disposable thread on the target host.
+Stop a streaming response after a tool call, reconnect and send another
+message. Verify the run IDs, the order of the replies and that the tool
+ran only once. If either issue appears, keep the rollout paused. Check
+external tool effects before retrying.
 
 ## Vercel deployments (0.15.11)
 
