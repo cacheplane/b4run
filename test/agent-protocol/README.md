@@ -87,3 +87,28 @@ evidence. For the separate `remote` and `websocket` rows, verify deployment
 identity, package versions and provider execution independently, and run
 [b4app's live check](https://github.com/cacheplane/b4app/blob/e14aaaf7705f0d5f13c5368af9aeefcd6f04af10/README.md#agent-protocol-live-check)
 against that same target. The transport command cannot authorize activation.
+
+## Focused server checks
+
+After `pnpm build`, run these from the repository root.
+
+```sh
+pnpm --filter @b4run/cli test protocol-conformance
+node scripts/test-protocol-postgres.mjs
+```
+
+The first command exercises the pinned OpenAPI operations on loopback with
+SQLite. It uses the upstream schemas independently of the server validators.
+The two RunStream requests must fail raw validation on exactly the five
+response fields in `fixtures/corrections.json` and pass the corrected schema.
+Responses retain the original requirements. For the existing Run observer,
+OpenAPI 0.1.6 declares JSON while the server streams SSE even to a JSON-only
+request. The test isolates this exception to that successful operation and
+checks the SSE event sequence. The thread WebSocket check covers the upgrade.
+
+The second command requires Docker. The PostgreSQL CI job runs the four files
+serially with both storage and admission enabled. It checks the report for
+missing files, too few cases and any skipped or failed test. It includes
+worker startup, lease and generation races, permission receipt rollback and
+reconnection to another replica. Neither command produces a signed release
+qualification record.
