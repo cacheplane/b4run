@@ -453,3 +453,33 @@ it("preserves every native capability property and required key from the pinned 
       ).toHaveProperty(required)
   }
 })
+
+it("checks each supported stream grammar and rejects malformed signals", () => {
+  const protocol = cases.find((c) => c.name === "capability protocol")
+  if (!protocol) throw new Error("Missing protocol capability fixture")
+  const check = (name: string, value: unknown) =>
+    ajv.validate({ $ref: `urn:b4:agent-protocol:test#/$defs/${name}` }, value)
+  for (const cddl of ["0.0.20", "0.0.21", "0.0.22", "0.0.23"])
+    expect(check(protocol.schema, { ...(protocol.value as object), cddl })).toBe(cddl !== "0.0.23")
+  const event = (method: string, data: unknown, namespace: string[] = []) =>
+    check("AspEvent", { type: "event", method, params: { namespace, timestamp: 1, data } })
+  expect(event("input.answered", { interruptIds: ["a", "b"] })).toBe(true)
+  expect(event("input.answered", { interruptIds: ["a"] }, ["child"])).toBe(false)
+  for (const interruptIds of [undefined, [], [1], "a"])
+    expect(event("input.answered", { interruptIds })).toBe(false)
+  const finish = (fields: object) => event("messages", { event: "message-finish", ...fields })
+  expect(finish({})).toBe(true)
+  expect(
+    finish({
+      finishState: "suspended",
+      finishReason: "provider",
+      normalizedFinishReason: "tool_call",
+    }),
+  ).toBe(true)
+  for (const data of [
+    { finishReason: 2 },
+    { finishState: "done" },
+    { normalizedFinishReason: "unknown" },
+  ])
+    expect(finish(data)).toBe(false)
+})

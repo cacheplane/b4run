@@ -4,6 +4,7 @@ import type {
   RuntimeRunRecord,
   RunWaitResponse,
 } from "@b4run/sdk/agent-protocol"
+import Negotiator from "negotiator"
 import type { AdmissionResult } from "../../runtime/admission.js"
 import { historyPage } from "../../runtime/journal-history.js"
 import { defaultProtocolLimits, type ProtocolLimits } from "../../runtime/protocol-limits.js"
@@ -169,7 +170,12 @@ export async function restRunStream(
   creation?: AdmissionResult,
 ): Promise<Response> {
   const limits = service.protocolLimits ?? defaultProtocolLimits
-  const frame = frameEncoder(limits)
+  const sse = "text/event-stream; charset=utf-8"
+  const json = "application/json; charset=utf-8"
+  const accept = request.headers.get("accept") ?? "*/*"
+  // Only GET negotiates. POST owns execution and always streams SSE.
+  const media = creation ? sse : new Negotiator({ headers: { accept } }).mediaType([sse, json])
+  const frame = frameEncoder(limits, media === json)
   // A page stays live across a yield. Never retain a second unbounded event
   // while the receiver is stalled, even when it advertises many event slots.
   const pageSize = 1
@@ -254,6 +260,8 @@ export async function restRunStream(
     cancelled.abort()
     throw error
   }
+  // Perform normal authorization and resource lookup before returning 406.
+  if (!media) return new Response(null, { status: 406, headers: { vary: "Accept" } })
   async function* frames(cut: typeof first) {
     const through = cut.through
     const initiallySettled = cut.row.metadata.phase === "settled"
@@ -307,7 +315,7 @@ export async function restRunStream(
           return
         }
         if (Date.now() - lastSent >= heartbeat) {
-          yield encoder.encode(": ping\n\n")
+          yield encoder.encode(media === json ? " " : ": ping\n\n")
           lastSent = Date.now()
         }
         await nextPoll(signal, Math.min(heartbeat, 100))
@@ -357,7 +365,8 @@ export async function restRunStream(
   )
   return new Response(body, {
     headers: {
-      "content-type": "text/event-stream; charset=utf-8",
+      "content-type": media,
+      ...(!creation ? { vary: "Accept" } : {}),
       "cache-control": "no-cache, no-transform",
       "x-accel-buffering": "no",
     },

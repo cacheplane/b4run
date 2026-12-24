@@ -5094,7 +5094,7 @@ export async function runNativeVercelBlackBox(options: {
   ): Promise<Response> => {
     if (method === "POST") {
       headers.set("content-type", "application/json")
-      headers.set("accept", "text/event-stream")
+      headers.set("accept", path.startsWith("/agui/") ? "text/event-stream" : "application/json")
     }
     const url = new URL(path, canonicalOrigin).toString()
     assertReleaseSafe(`${label} HTTP request`, { body, method, url })
@@ -5257,6 +5257,33 @@ export async function runNativeVercelBlackBox(options: {
   await requireStatus(unknown, 404, "unknown route")
   await cancelResponseBody("unknown route", unknown)
   await persistDispatch("unknown")
+
+  // This preview has per-request stores only. Discovery must not promise a
+  // durable executor, and neither operation may silently create a Run.
+  const catalog = await send("protocol catalog", "POST", "/agents/search", {})
+  await requireStatus(catalog, 200, "protocol catalog")
+  const agents = await readJson("protocol catalog", catalog)
+  if (
+    !Array.isArray(agents) ||
+    !agents.some((a) => a.agent_id === "/state#agent") ||
+    agents.some((a) => a.capabilities?.["run.b4.protocol"] !== undefined)
+  )
+    throw new Error("native Vercel black-box unexpected durable capabilities")
+  for (const [path, status, code] of [
+    ["/runs", 422, "not_supported"],
+    ["/runs/search", 503, "storage_unavailable"],
+  ] as const) {
+    const label = `protocol ${path}`
+    const response = await send(
+      label,
+      "POST",
+      path,
+      path === "/runs" ? { agent_id: "/state#agent", input: {} } : {},
+    )
+    await requireStatus(response, status, label)
+    if (recordAt(await readJson(label, response), label).code !== code)
+      throw new Error("native Vercel black-box unexpected protocol refusal")
+  }
 
   await persistThread(options.ids.stateThreadId)
   const stateRunPath = "/agui/%2Fstate%23agent"

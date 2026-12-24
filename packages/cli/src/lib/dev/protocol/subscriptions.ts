@@ -52,7 +52,8 @@ export function matchesStream(filter: B4EventStreamRequest, event: AspEvent): bo
   return filter.channels.some(
     (channel) =>
       channel === event.method ||
-      (channel === "input" && event.method === "input.requested") ||
+      (channel === "input" &&
+        (event.method === "input.requested" || event.method === "input.answered")) ||
       (event.method === "custom" &&
         event.params.data.name !== undefined &&
         channel === `custom:${event.params.data.name}`),
@@ -142,6 +143,10 @@ export async function openSubscription(
   signal: AbortSignal,
   reserveViewer?: () => void,
 ) {
+  // Negotiate per connection, including reconnects. Unsupported or absent
+  // preferences retain the discovery baseline for old clients.
+  const grammar = request.headers.get("B4-Stream-CDDL")
+  const answered = grammar === "0.0.21" || grammar === "0.0.22"
   const read = createProtocolThreadReader(options)
   const initial = await read(request, threadId, "thread.stream", async (tx, snapshot) => {
     signal.throwIfAborted()
@@ -201,6 +206,7 @@ export async function openSubscription(
               resync(snapshot, await oldestReplaySeq(tx, snapshot))
             checkRecord(row, generation)
             cursor = row.seq
+            if (!answered && row.event.method === "input.answered") continue
             if (matches ? matches(row.event) : matchesStream(filter, row.event)) {
               checkProtocolOutput(row.event, options.protocolLimits?.eventBytes)
               return { event: row.event }
