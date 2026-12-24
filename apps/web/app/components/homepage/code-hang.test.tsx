@@ -128,7 +128,7 @@ describe("each code pane hangs its lines on the text, not the gutter", () => {
 
   it("the route shapes", async () => {
     const shapes = render(<RouteShapes code={await prepareRouteShapes()} />)
-    expect(hangOf(shapes, '  model: "gpt-5-mini",')).toBe("6")
+    expect(hangOf(shapes, '  model: "gpt-5.4-mini",')).toBe("6")
     expectNoHangAroundGutters(shapes)
   })
 

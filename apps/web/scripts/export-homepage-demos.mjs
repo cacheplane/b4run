@@ -51,7 +51,7 @@ export const BUILD_IDS = ["default", "node", "langsmith", "hono", "vercel"]
  * The packages the hono and vercel targets' runtime imports that the scaffold
  * doesn't already declare (`/docs/deployment/edge#emitted-artifacts`,
  * `/docs/deployment/vercel`), then the model provider the scaffold's
- * gpt-5-mini route bundles. The page names each one in those targets' copy.
+ * gpt-5.4-mini route bundles. The page names each one in those targets' copy.
  */
 export const EDGE_PACKAGES = [
   "@b4run/postgres-storage",
