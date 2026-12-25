@@ -189,7 +189,7 @@ substitute for the other or optional release cleanup.
   extension; test files import with `.ts`. Follow the existing pattern in the
   package you're editing.
 - **Examples/docs/scaffolds use gpt-5-family models only** (canonical default
-  `gpt-5-mini`; no `gpt-4o`, though it stays in the provider registry,
+  `gpt-5.4-mini`; no `gpt-4o`, though it stays in the provider registry,
   validation tests, and recorded fixtures). This is a project convention, not
   currently enforced by `scripts/check-docs.mjs` — check it by eye when
   touching examples.

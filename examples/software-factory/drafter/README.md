@@ -16,7 +16,7 @@ It reads `FACTORY_WORKER_TOKEN` (required at boot: `src/thread-access.ts` admits
 controller, and admits a create naming a workspace only for a source the controller uploaded),
 `FACTORY_DRAFTER_IMAGE` (default: the pinned digest in `src/drafter-image.ts`) and
 `FACTORY_DRAFTER_MODEL` (default
-`gpt-5-mini`). `B4_PERMISSIONS_MODE` in the drafter process's environment overrides
+`gpt-5.4-mini`). `B4_PERMISSIONS_MODE` in the drafter process's environment overrides
 `permissions.mode`, so do not set it for the drafter: `non-interactive` is what keeps a turn
 from waiting on a person nobody has posted. `FACTORY_DRAFTER_MANIFEST_DIR` is retired: the
 drafter refuses to boot while it is set. `pnpm test` is the always-on lane (the

@@ -47,7 +47,7 @@ Examples:
 import { agent } from "@b4run/sdk"
 
 export default agent({
-  model: "gpt-5-mini",
+  model: "gpt-5.4-mini",
   systemPrompt:
     "You are a VFR flight-planning assistant for a Cessna 172N. Brief the weather, compute the navlog in code, and cite every POH figure.",
   // Optional retry policy:

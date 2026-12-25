@@ -4969,7 +4969,7 @@ if (sdkEntry?.B4_ERRORS && docsBundle?.loadDocsPages) {
 }
 
 // gpt-5-family example check — B4's docs convention is that OpenAI examples
-// use only the gpt-5 family (canonical default gpt-5-mini); legacy OpenAI ids
+// use only the gpt-5 family (canonical default gpt-5.4-mini); legacy OpenAI ids
 // (gpt-4*, gpt-3*, o1*) must not appear as an example `model:` value. This is
 // intentionally narrow: it only matches an OpenAI legacy id used as a
 // `model:` value, so non-OpenAI provider ids (llama, claude, gemini, ...) are
@@ -4988,7 +4988,7 @@ for (const filePath of docsMdxFiles) {
   const source = readFileSync(filePath, "utf8")
   for (const match of source.matchAll(OPENAI_LEGACY_MODEL_RE)) {
     failures.push(
-      `${relativeToRoot(filePath)} uses an OpenAI legacy model id as an example (\`${match[0]}\`) — docs examples must use the gpt-5 family (canonical default gpt-5-mini)`,
+      `${relativeToRoot(filePath)} uses an OpenAI legacy model id as an example (\`${match[0]}\`) — docs examples must use the gpt-5 family (canonical default gpt-5.4-mini)`,
     )
   }
 }

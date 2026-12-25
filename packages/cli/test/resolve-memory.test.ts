@@ -192,7 +192,7 @@ describe("resolveDistillConfig", () => {
     tempDirs.push(appRoot)
 
     expect(await resolveDistillConfig(appRoot)).toEqual({
-      model: "gpt-5-mini",
+      model: "gpt-5.4-mini",
       provider: "openai",
       providerAuthored: false,
       maxBatches: 5,
@@ -213,7 +213,7 @@ describe("resolveDistillConfig", () => {
     await writeFile(join(appRoot, "b4.config.ts"), `export default { memory: {} }\n`)
 
     expect(await resolveDistillConfig(appRoot)).toEqual({
-      model: "gpt-5-mini",
+      model: "gpt-5.4-mini",
       provider: "openai",
       providerAuthored: false,
       maxBatches: 5,
@@ -334,7 +334,7 @@ describe("resolveDistillConfig", () => {
     await writeFile(join(appRoot, "b4.config.ts"), `export default 42\n`)
 
     expect(await resolveDistillConfig(appRoot)).toEqual({
-      model: "gpt-5-mini",
+      model: "gpt-5.4-mini",
       provider: "openai",
       providerAuthored: false,
       maxBatches: 5,

@@ -31,6 +31,7 @@ import {
   parkPermissions,
 } from "../../runtime/permissions.js"
 import type { StreamChunk } from "../../runtime/stream-types.js"
+import { stoppedResponses } from "../../runtime/thread-projection.js"
 import { notifyDevRunFinished } from "../../signals/dev-run-notifier.js"
 import { applyMiddlewareAfter, MiddlewareAfterError } from "../middleware-after.js"
 import type { RuntimeRegistryEntry } from "../runtime-registry-core.js"
@@ -403,7 +404,13 @@ export async function invokeProtocolRoute(
     if (native) notifyDevRunFinished({ routeKind: route.mode })
     return normalizeProtocolOutput(output)
   }
-  const entry = await materializeResolvedRouteGraph(prepared)
+  const entry = await materializeResolvedRouteGraph({
+    ...prepared,
+    activeInput: {
+      ...boundary.activeInput,
+      stoppedResponses: await store.transaction(stoppedResponses),
+    },
+  })
   const continuation = row.metadata.previousRunId
     ? await permissions.prepareNativeContinuation(store, checkpointer, runId)
     : undefined
@@ -518,6 +525,12 @@ export async function invokeProtocolRoute(
           event: "content-block-delta",
           index: 0,
           delta: { type: "text-delta", text: chunk.data },
+        })
+        // A buffered model can keep a synchronous journal busy in microtasks.
+        // Let subscriptions and Stop reach the server between durable deltas.
+        await new Promise<void>((resolve) => {
+          if (typeof setImmediate === "function") setImmediate(resolve)
+          else setTimeout(resolve, 0)
         })
       } else if (chunk.type === "message_end") await finishMessage()
       else if (chunk.type === "done") output = chunk.data

@@ -3,6 +3,7 @@ import { join } from "node:path"
 import { wrapToolWithConstraint } from "@b4run/core"
 import { createPermissionsStore } from "@b4run/permissions/node"
 import { expect, it } from "vitest"
+import { openSubscription } from "../src/lib/dev/protocol/subscriptions.ts"
 import { createExecutionHost } from "../src/lib/runtime/executor.ts"
 import {
   createPermissionService,
@@ -755,4 +756,40 @@ it("refuses an exhausted rule revision as a permanent intent failure without sta
   })
   expect(run?.metadata.startedAt).toBeUndefined()
   expect(f.effects()).toBe(0)
+})
+
+it("delivers resume facts once to opted-in observers and replays without leaking answers", async () => {
+  const f = await setup()
+  const store = await f.f.store(f.accepted.threadId)
+  const since = (await store.snapshot()).throughSeq
+  const open = (version?: string) => {
+    const request = f.f.request()
+    if (version) request.headers.set("B4-Stream-CDDL", version)
+    return openSubscription(
+      f.f.authority,
+      request,
+      f.accepted.threadId,
+      { channels: ["input"], since },
+      request.signal,
+    )
+  }
+  const first = await open("0.0.21")
+  const second = await open("0.0.22")
+  const legacy = await open()
+  const command = f.command()
+  f.failAfterConsume()
+  await expect(f.respond(command)).rejects.toThrow("injected-after-first-consume")
+  expect(await first.next()).toBeUndefined()
+  expect((await store.snapshot()).pending.every((p) => p.disposition === "pending")).toBe(true)
+  await f.respond(command)
+  await f.respond(command)
+  const answer = await first.next()
+  expect(answer?.method).toBe("input.answered")
+  expect(answer?.params.namespace).toEqual([])
+  expect(answer?.params.data).toEqual({ interruptIds: f.answers.map((a) => a.interruptId) })
+  expect(await second.next()).toEqual(answer)
+  expect(await (await open("0.0.22")).next()).toEqual(answer)
+  expect(await first.next()).toBeUndefined()
+  expect(await legacy.next()).toBeUndefined()
+  expect(await (await open("0.0.23")).next()).toBeUndefined()
 })

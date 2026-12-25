@@ -1,0 +1,49 @@
+--- a/protocol.cddl
++++ b/protocol.cddl
+@@ -25 +25 @@
+-; Version: 0.0.20
++; Version: 0.0.22
+@@ -681,0 +682 @@
++  InputAnsweredEvent //
+@@ -802 +803 @@
+-;   -> message-finish(reason)
++;   -> message-finish(finishReason)
+@@ -881,2 +882,17 @@
+-  Extensible,
+-}
++  ? finishReason: text,                  ; Raw provider finish value, unchanged
++  ? normalizedFinishReason: FinishReason, ; Best-effort normalized finishReason
++  ? finishState: FinishState,            ; Whether the caller must continue the turn
++  Extensible,
++}
++
++; Provider-agnostic reason a model stopped generating: natural end (stop),
++; output token limit (length), tool execution requested (tool_call),
++; provider safety or policy block (content_filter), model declined (refusal),
++; context window limit (context_exceeded), error status with output (error).
++; Values a producer can't map are "other"; read finishReason for the raw value.
++FinishReason = "stop" / "length" / "tool_call" / "content_filter"
++             / "refusal" / "context_exceeded" / "error" / "other"
++
++; "suspended" means the turn is not done and the caller must send another
++; request to continue it. Missing means "complete".
++FinishState = "complete" / "suspended"
+@@ -1080,0 +1097,18 @@
++}
++
++; Sent when a run that resumes interrupts by ID starts, before the server
++; checks the answer, so every client on the thread, not only the one that
++; answered, can stop offering them. The namespace is the root's; match
++; interrupts by ID. If the run fails, a client that hid interrupts should
++; reload the thread state, which says which ones are still pending.
++InputAnsweredEvent = {
++  method: "input.answered",
++  params: {
++    namespace: Namespace,
++    timestamp: Timestamp,
++    data: InputAnsweredData,
++  },
++}
++
++InputAnsweredData = {
++  interruptIds: [+ text],                 ; The interruptId of each input.requested the run resumes

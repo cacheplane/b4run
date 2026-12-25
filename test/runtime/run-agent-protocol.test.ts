@@ -135,17 +135,18 @@ export const agent = echoGraph;
 
 /**
  * Builds the overlay source for a real agent route that uses the workspace +
- * permissions capabilities. It points to gpt-5-mini (cheapest model that
- * still supports tool-calling) to keep cost low in CI.
+ * permissions capabilities. Limit the live probe to one local version check.
  */
 function permAgentRouteSource(): string {
   return `
 import { agent } from "@b4run/sdk";
 
 export default agent({
-  model: "gpt-5-mini",
+  model: "gpt-5.4-mini",
+  provider: "openai",
+  tools: { allow: ["runBash"] },
   systemPrompt:
-    "You are a helpful assistant. When asked to check a package version, use runBash with exactly the command the user asks for. Do not guess or fabricate output.",
+    "Call runBash exactly once with the command requested by the user. Report its output without guessing.",
 });
 `.trimStart()
 }
@@ -400,7 +401,8 @@ describe("agent protocol permission interrupt + resume", () => {
       // -----------------------------------------------------------------------
       const routeKey = "/perm-agent#agent"
       const threadId = crypto.randomUUID()
-      const userMessage = "Run the bash command: npm view react version"
+      const requestedCommand = "npm --version"
+      const userMessage = `Run the bash command: ${requestedCommand}`
 
       const port1 = await allocatePort()
       const server1 = await startDevServer({
@@ -466,9 +468,7 @@ describe("agent protocol permission interrupt + resume", () => {
         expect(interrupt.interruptId.startsWith("perm-")).toBe(true)
         expect(interrupt.payload.request.kind).toBe("command")
         const detail = interrupt.payload.request.detail
-        const command = detail?.command
-        expect(typeof command).toBe("string")
-        expect(String(command).toLowerCase()).toContain("npm")
+        expect(detail?.command).toBe(requestedCommand)
         expect(typeof detail?.suggestedPattern).toBe("string")
 
         capturedInterruptId = interrupt.interruptId

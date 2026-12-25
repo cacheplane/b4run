@@ -8,17 +8,47 @@ Run ID. Save the Thread ID, generation and Run ID separately.
 
 The SDK ships the protocol types at `@b4run/sdk/agent-protocol` and the
 wire schema and examples at `@b4run/sdk/agent-protocol.schema.json` and
-`@b4run/sdk/agent-protocol.fixtures.json`. They pin [OpenAPI 0.1.6](https://github.com/langchain-ai/agent-protocol/blob/455acf2eb2c55c634350f4c6a8da117d0ecfa7b1/openapi.json)
+`@b4run/sdk/agent-protocol.fixtures.json`. The baseline uses [OpenAPI 0.1.6](https://github.com/langchain-ai/agent-protocol/blob/455acf2eb2c55c634350f4c6a8da117d0ecfa7b1/openapi.json)
 and [streaming CDDL 0.0.20](https://github.com/langchain-ai/agent-protocol/blob/455acf2eb2c55c634350f4c6a8da117d0ecfa7b1/streaming/protocol.cddl).
 Native events follow [AG-UI 1.0](https://github.com/ag-ui-protocol/ag-ui/blob/08eae9dc13546e91272efb2d0ef863e21acc6ee3/spec/1.0/schema.json).
-A separate correction removes the response-only required fields from
-`RunStream.allOf[1]`. Run responses still require them. REST uses
+REST uses
 `agent_id` and `thread_id`. Streaming commands use camelCase.
 
 Treat `run.b4.*` capabilities, `metadata.b4` recovery, approval grants and
 delivery policy as B4 extensions. Verify the advertised version and controls
 before relying on them. A generic client can use the standard resources
 without assuming B4 receipts or replay.
+
+## Compatibility
+
+The [upstream streaming
+deprecation](https://github.com/langchain-ai/agent-protocol/pull/114) covers
+Thread SSE, Thread WebSocket and Thread commands. B4.run continues to
+support these operations for existing clients. The Run stream operations
+remain active.
+
+When creating a Run, omit the server-assigned Run ID, timestamps and status.
+Metadata is optional on input. The upstream `RunStream` request schema lists
+five response fields as required. The
+[client schema generator](https://github.com/cacheplane/b4run/blob/main/test/agent-protocol/openapi.mjs)
+corrects that requirement and preserves the fields on responses.
+
+### Observe a Run
+
+Use 0.15.16 or later for JSON observation. Older servers stream SSE.
+Check the response content type before choosing a parser.
+
+`GET /runs/:run_id/stream` observes future output. Omit `Accept` or send
+`Accept: text/event-stream` for SSE. Send `Accept: application/json` for a
+streamed array of objects with `event`, `data` and an optional `id`. A regular
+JSON parser waits for the closing bracket. Use an incremental parser to
+read frames as they arrive. A settled Run yields metadata followed by the
+end event. Treat a truncated array as a lost connection and reconcile with
+the Run before taking further action.
+
+The server uses the request's media preferences and returns HTTP 406 when
+neither representation is acceptable. `POST /runs/stream` creates a Run
+and always uses SSE.
 
 ## Send a message
 
@@ -182,6 +212,25 @@ observed Run. Never silently convert a refused start to steering.
 On a permission wait, the input must answer the pending prompts.
 A fresh read cannot reserve the Thread against another client's submission.
 
+## Thread stream compatibility
+
+The B4 v1 Thread stream remains supported for existing clients independently
+of the upstream deprecation. Discovery defaults to CDDL `0.0.20`. On the
+Thread SSE request or WebSocket handshake with 0.15.16 or later, clients can send
+`B4-Stream-CDDL: 0.0.21` or `B4-Stream-CDDL: 0.0.22` to receive
+`input.answered` on the root `input` channel. Repeat the preference after
+reconnecting. Older servers may ignore it. Other values select the baseline.
+
+The event contains the accepted batch's `interruptIds`. Refresh the Thread
+to find pending requests, including after a failed continuation. A rejected
+submission emits no answer. The stream omits grants and decisions.
+Treat gaps in a filtered stream as normal. Resume from a committed cursor.
+
+The SDK also reads optional 0.0.22 message finish details. A missing
+`finishState` means the message is complete. A suspended turn needs a caller
+decision to continue. Neither signal grants permission or settles a Run.
+The built-in text adapter does not infer provider reasons from tool calls.
+
 ## Reconnect and reconcile
 
 Persist a fresh UUID before sending each operation. On REST creation, put
@@ -276,6 +325,12 @@ Require outer authentication and tenant authorization. Route middleware
 is not blanket server authentication. Scope Thread access and check Agent
 visibility on every request. Health probes and memory review need their
 own protections. See [Middleware](/docs/middleware).
+
+| Advertised profile | Storage and execution |
+| --- | --- |
+| `node-sqlite` | Local durable storage with one execution owner |
+| `node-postgres` | Shared durable storage with fenced execution owners |
+| `host-reduced` | Request-bound operation subject to the configured stores and transports |
 
 The Node default uses coordinated SQLite storage with one execution owner.
 Hosts without a compatible runtime storage provider return `503` for

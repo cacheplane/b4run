@@ -89,7 +89,7 @@ The navlog template's whole agent is one route file:
 import { agent } from "@b4run/sdk"
 
 export default agent({
-  model: "gpt-5-mini",
+  model: "gpt-5.4-mini",
   recursionLimit: 100,
   description: "A VFR flight planner for a Cessna 172N…",
   tools: { deny: ["runBash"], approve: [{ tool: "fileFlightPlan", allowAlways: false }] },

@@ -126,7 +126,7 @@ export interface ResolvedDistillConfig {
 /**
  * Resolves the distillation config for the given appRoot.
  *
- * Defaults: model `gpt-5-mini`, provider inferred from the resolved model (the
+ * Defaults: model `gpt-5.4-mini`, provider inferred from the resolved model (the
  * same `inferProvider` route agents and the built-in summarizer use) falling
  * back to `"openai"`, 5 batches per invocation, consolidation over records
  * older than 7 days in batches of 5..50 with no summary TTL and a 7-day TTL on
@@ -156,7 +156,7 @@ export async function resolveDistillConfig(appRoot: string): Promise<ResolvedDis
   // command (B4_E1009), not quietly fall back to the default.
   const retry = resolveDistillRetry(memory)
   const distill = memory?.distill
-  const model = distill?.model ?? "gpt-5-mini"
+  const model = distill?.model ?? "gpt-5.4-mini"
   const consolidate = distill?.consolidate
   const reflect = distill?.reflect
   return {

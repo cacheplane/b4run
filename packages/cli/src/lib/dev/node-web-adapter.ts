@@ -154,7 +154,11 @@ export async function writeNodeResponse(res: ServerResponse, response: Response)
   }
 
   const contentType = response.headers.get("content-type") ?? ""
-  if (/^application\/json\b/i.test(contentType)) {
+  if (
+    /^application\/json\b/i.test(contentType) &&
+    response.headers.get("x-accel-buffering") !== "no"
+  ) {
+    // Run observers explicitly disable buffering for their live JSON array.
     // JSON replies were sent by the pre-refactor server as a single
     // `res.end(payload)`, which Node frames with `Content-Length`. Piping the
     // Response's ReadableStream chunk-by-chunk would instead emit

@@ -1,7 +1,12 @@
 import type { BuiltInModelProviderId } from "./model-provider.js"
 
 export const OPENAI_MODEL_IDS = [
+  "gpt-6.3-astra",
+  "gpt-6.2-sol",
+  "gpt-6.1-terra",
+  "gpt-6-luna",
   // GPT-5.x series
+  "gpt-5.4-mini",
   "gpt-5.5",
   "gpt-5.5-pro",
   "gpt-5.4",
@@ -29,6 +34,10 @@ export const GOOGLE_MODEL_IDS = [
 ] as const
 
 export const ANTHROPIC_MODEL_IDS = [
+  "claude-fable-5-2",
+  "claude-opus-5-6",
+  "claude-sonnet-5-6",
+  "claude-haiku-5-5",
   "claude-fable-5",
   "claude-opus-4-8",
   "claude-sonnet-4-6",

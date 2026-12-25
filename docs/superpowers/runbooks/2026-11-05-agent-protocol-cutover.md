@@ -1,6 +1,6 @@
 # Agent Protocol cutover
 
-Draft for the [coordinated release](../plans/2026-11-05-agent-protocol-release.md).
+Use the [candidate checker](../../../test/agent-protocol/README.md) to bind all 22 required checks to one release.
 No deployment or runtime activation is authorized by this document.
 
 ## Website hold
@@ -45,11 +45,11 @@ package versions and archive checksums, clean consumer lockfiles, client build
 IDs, hub image, schema versions and the minimum client protocol. Verify actual
 installed artifacts. A matching version string alone cannot qualify a build.
 Separate fixtures from live provider, authenticated remote, packaged Mac and
-physical phone evidence. Missing required evidence blocks release.
+physical phone evidence. Missing required evidence blocks cutover sign-off.
 
-## Qualify the 0.15.14 server
+## Qualify the selected server
 
-- Verify every direct B4 package pin against the published 0.15.14 archives
+- Verify every direct B4 package pin against the selected release archives
   and the app integration lock. Record the Mac marketing version, code
   signature, notarization ticket and download checksum separately. Check the
   stable alias and the versioned ZIP against the cask.
@@ -63,10 +63,20 @@ physical phone evidence. Missing required evidence blocks release.
   thread and verify that the previous tool call was never repeated. Check
   that the partial reply precedes the next user message and the latest
   answer is last. Revoke access and verify resource cleanup.
-- Keep remote cutover on hold. Qualification of published 0.15.14 found
-  delayed Stop during buffered output and out-of-order partial replies.
-  Repeat against fresh published archives before clearing these checks.
-  A patched test deployment only qualifies the candidate.
+- Recheck ordering after buffered output and restart. Version 0.15.15 fixed
+  two issues found on the 0.15.14 server. Bind fresh evidence to the chosen
+  public archives, even if the same scenario passed on a private build.
+- For 0.15.16 or later, compare JSON and SSE observers on one settled Run.
+  Require matching metadata and completion. Verify an old Thread reader
+  keeps the baseline event set while a second reader opts in to 0.0.22.
+  Approve a disposable prompt and verify a single answer on replay, a
+  fresh authoritative Thread image and no duplicate tool effects.
+- Keep the baseline available until supported client builds have passed
+  reconnection and replay on every advertised transport. Record a separate
+  support decision before removing a deprecated operation. Track refusal
+  rates, stale answers, replay gaps, Stop latency, repeated side effects,
+  quota errors and notification delivery during rollout. Pause on lost
+  history or duplicate effects and reconcile before continuing.
 - Qualify the phone separately on the intended Hub and build. Keep pairing,
   relay, permissions, interruption, recovery and notification delivery open
   until observed on a device. Record deferred checks explicitly.

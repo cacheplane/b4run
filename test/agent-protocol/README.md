@@ -87,3 +87,55 @@ evidence. For the separate `remote` and `websocket` rows, verify deployment
 identity, package versions and provider execution independently, and run
 [b4app's live check](https://github.com/cacheplane/b4app/blob/e14aaaf7705f0d5f13c5368af9aeefcd6f04af10/README.md#agent-protocol-live-check)
 against that same target. The transport command cannot authorize activation.
+
+## Focused server checks
+
+After `pnpm build`, run these from the repository root.
+
+```sh
+pnpm --filter @b4run/cli test protocol-conformance
+node scripts/test-protocol-postgres.mjs
+```
+
+The first command exercises the pinned OpenAPI operations on loopback with
+SQLite. It uses the upstream schemas independently of the server validators.
+The two RunStream requests must fail raw validation on exactly the five
+response fields in `fixtures/corrections.json` and pass the corrected schema.
+Responses retain the original requirements. The Run observer test requests
+both JSON and the default SSE extension, checks negotiation and reads the
+first JSON frame before releasing a held workflow. The thread WebSocket
+check covers the upgrade.
+
+Generate the client profile from the pinned bytes with
+`node test/agent-protocol/openapi.mjs > /tmp/b4run-openapi.json`.
+It applies the RunStream request correction, describes both successful
+observer formats and HTTP 406, and marks the three thread operations
+[deprecated upstream](https://github.com/langchain-ai/agent-protocol/pull/114).
+The pinned upstream contract stays unchanged.
+
+The second command requires Docker. The PostgreSQL CI job runs the nine files
+serially with both storage and admission enabled. It checks the report for
+missing files, too few cases and any skipped or failed test. It includes
+worker startup, lease and generation races, permission receipt rollback and
+reconnection to another replica, worker takeover, quotas, retention and webhook recovery. Neither command produces a signed release
+qualification record.
+
+
+### Compatibility sources
+
+The MIT license in `fixtures/upstream` also covers both upstream diffs in
+`fixtures/compatibility`. Each applies to the adjacent unmodified upstream
+fixture with `patch -p1` in a scratch copy.
+
+| Target | SHA-256 of resulting file or tarball | Change under test |
+| --- | --- | --- |
+| [0.1.6 deprecations](https://github.com/langchain-ai/agent-protocol/blob/a74ea425c6380bfc5e46d5d30d25b5cc764ab9c5/openapi.json) | `b99b03a89add12144034537c4a735770e2dd964fb248540c26f0f71c046bfc6b` | Three Thread operations, with no active route changes |
+| [0.0.21 JavaScript binding](https://registry.npmjs.org/@langchain/protocol/-/protocol-0.0.21.tgz) | `5b8e4275567586feaa9881a102fcd41e8d2f4afc65ef87a91959028c6786b3ec` | Answered input IDs |
+| [0.0.22 CDDL](https://github.com/langchain-ai/agent-protocol/blob/42b61534e08163cad0dc44cedced2863a4933e97/streaming/protocol.cddl) | `ec70583fb88673402d86ed2d9ebb84181daeafcf07bf58c0be2943dcb71796be` | Message finish fields and answered input IDs |
+
+The SDK checks valid and malformed signals against its packaged schemas.
+The permission service tests two concurrent subscribers, rollback, exact
+receipt retry, replay and the default filtered feed. A B4 permission answer
+is signaled after durable acceptance and before dispatch. An invalid or
+rolled-back submission never creates an observable continuation. A later
+execution failure requires a fresh authoritative Thread read.

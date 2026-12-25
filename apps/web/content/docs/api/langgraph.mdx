@@ -255,7 +255,7 @@ npm install @b4run/langgraph @langchain/core@1.2.12 langchain@1.5.12 @langchain/
 
 #### Plain agent and manual node
 
-Supply your application's model instance (for example, configured for `gpt-5-mini`)
+Supply your application's model instance (for example, configured for `gpt-5.4-mini`)
 and approval middleware. Wrappers run in array order, outermost first: put the
 step wrapper inside approval gates so running means actual execution has started.
 The following is the executable `packages/langgraph/examples/plain-agent.ts` recipe:
@@ -266,7 +266,7 @@ import { tool } from "@langchain/core/tools"
 import { createAgent, type AgentMiddleware } from "langchain"
 import { toolStepMiddleware } from "@b4run/langgraph/ui"
 
-/** Build a plain agent with an application-supplied model (for example gpt-5-mini). */
+/** Build a plain agent with an application-supplied model (for example gpt-5.4-mini). */
 export function createLookupAgent(model: BaseChatModel, approvalGate: AgentMiddleware) {
   const lookup = tool(async () => "Found record", {
     name: "lookup",

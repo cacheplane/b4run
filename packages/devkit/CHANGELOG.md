@@ -1,5 +1,11 @@
 # @b4run/devkit
 
+## 0.15.15
+
+### Patch Changes
+
+- 991ac0c: Recognize current OpenAI and Anthropic model IDs. Use stateless Responses for GPT-6 tool calls. Use GPT-5.4 mini for new starter routes, memory distillation and the evaluation judge when no model is specified. Explicit model choices remain unchanged.
+
 ## 0.15.14
 
 ## 0.15.13

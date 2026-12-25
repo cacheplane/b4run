@@ -78,7 +78,7 @@ Decide how long operators need the evidence, and whether an external audit store
 
 Each selected consolidation batch uses one model call. Each selected reflection namespace uses one model call, even when it produces the no-insight sentinel. Control spend with thresholds, `maxBatches`, a narrow namespace prefix, and `--dry-run` before the first live pass.
 
-The default model is `gpt-5-mini`. The provider follows the resolved model unless you set one explicitly. In production, pin the model and provider if a change would affect cost or output shape.
+The default model is `gpt-5.4-mini`. The provider follows the resolved model unless you set one explicitly. In production, pin the model and provider if a change would affect cost or output shape.
 
 ## Running it on a schedule
 
@@ -94,7 +94,7 @@ These are the defaults:
 export default {
   memory: {
     distill: {
-      model: "gpt-5-mini",
+      model: "gpt-5.4-mini",
       maxBatches: 5,
       retry: { maxAttempts: 3 },
       consolidate: {

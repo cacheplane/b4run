@@ -11,7 +11,7 @@ A route's `index.ts` default-exports `agent({ model, systemPrompt })`. B4.run fi
 import { agent } from "@b4run/sdk"
 
 export default agent({
-  model: "gpt-5-mini",
+  model: "gpt-5.4-mini",
   systemPrompt:
     "You are a research assistant. Answer questions thoroughly and cite your sources.",
 })
@@ -33,7 +33,7 @@ calls after a browser tool returns:
 
 ```ts
 export default agent({
-  model: "gpt-5-mini",
+  model: "gpt-5.4-mini",
   systemPrompt: "Answer using the tools and components this app exposes.",
   maxOutputTokens: 4096,
 })
@@ -83,7 +83,7 @@ provider is imported.
 
 ```ts
 export default agent({
-  model: "gpt-5-mini",
+  model: "gpt-5.4-mini",
   systemPrompt: "Research the question and cite your sources.",
   builtInTools: {
     openai: {
@@ -167,7 +167,7 @@ Agents take a `retry` option for temporary model and provider failures:
 
 ```ts title="src/app/.../index.ts"
 export default agent({
-  model: "gpt-5-mini",
+  model: "gpt-5.4-mini",
   systemPrompt: "...",
   retry: { maxAttempts: 3, baseDelay: 250 },
 })

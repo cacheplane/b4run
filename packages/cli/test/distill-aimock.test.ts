@@ -54,7 +54,7 @@ async function startAimock(fixtures: readonly AimockFixture[]): Promise<void> {
 // ---------------------------------------------------------------------------
 
 /** Thresholds low enough that a handful of seeded rows is real work; the model
- *  id and provider stay at their documented defaults (gpt-5-mini / openai) so
+ *  id and provider stay at their documented defaults (gpt-5.4-mini / openai) so
  *  this exercises the shipped provider resolution, not a test-only shortcut. */
 const B4_CONFIG = [
   "export default {",
@@ -290,8 +290,8 @@ describe("distillation through the real chat-model path (aimock)", () => {
       { match: { userMessage: "shape probe" }, response: { content: "plain text reply" } },
     ])
     const { createChatModel, resolveProvider } = await import("@b4run/langchain")
-    const provider = resolveProvider({ model: "gpt-5-mini", provider: "openai" })
-    const model = (await createChatModel({ model: "gpt-5-mini", provider })) as {
+    const provider = resolveProvider({ model: "gpt-5.4-mini", provider: "openai" })
+    const model = (await createChatModel({ model: "gpt-5.4-mini", provider })) as {
       invoke(prompt: string): Promise<{ content: unknown }>
     }
 

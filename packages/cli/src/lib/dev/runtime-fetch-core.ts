@@ -40,7 +40,7 @@ import {
   resolveApprovalGrantRetentionMs,
   validateInterruptGrantStore,
 } from "./approval-grants.js"
-import { authBootLine, bindAuth, requestPrincipal, setRequestPrincipal } from "./auth.js"
+import { authBootLine, bindAuth, setRequestPrincipal } from "./auth.js"
 import {
   RequestBodyTimeoutError,
   RequestBodyTooLargeError,
@@ -263,12 +263,19 @@ class RuntimeCapabilityError extends Error {
  * it, and `request-stores.test.ts` ties the literal to what that negotiator
  * emits and checks a protobuf body holds the in-flight slot until it is read.
  *
- * Exported for the tests: no route produces a parameterized content-type today,
- * so the guard is only reachable directly.
+ * Run observers also serve JSON incrementally. Keep their stores alive until
+ * the streaming array is consumed or cancelled. Ordinary JSON is buffered.
  */
-export function isStreamingBody(contentType: string | null): boolean {
+export function isStreamingBody(
+  contentType: string | null,
+  buffering: string | null = null,
+): boolean {
   const mediaType = contentType?.split(";", 1)[0]?.trim().toLowerCase()
-  return mediaType === "text/event-stream" || mediaType === "application/vnd.ag-ui.event+proto"
+  return (
+    mediaType === "text/event-stream" ||
+    mediaType === "application/vnd.ag-ui.event+proto" ||
+    (mediaType === "application/json" && buffering === "no")
+  )
 }
 
 export interface RouteMatcher {
@@ -1208,7 +1215,13 @@ export async function createRuntimeFetchHandler(
         if (!matched && !response.headers.has("cache-control"))
           response.headers.set("Cache-Control", "no-store")
         const body = response.body
-        if (body && isStreamingBody(response.headers.get("content-type"))) {
+        if (
+          body &&
+          isStreamingBody(
+            response.headers.get("content-type"),
+            response.headers.get("x-accel-buffering"),
+          )
+        ) {
           // The Response exists but its event-stream body is still streaming. Hold the
           // in-flight slot until the stream settles (fully read, canceled, or
           // errored) so close() cannot release sandboxes mid-stream. The flag

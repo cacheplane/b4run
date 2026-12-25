@@ -63,7 +63,7 @@ export default config({
     enabled: false,
     maxTokens: 12_000,
     keepRecentTurns: 6,
-    // model: "gpt-5-mini",
+    // model: "gpt-5.4-mini",
     // tokenCounter: async (text) => countTokens(text),
     // summarize: async ({ messages, model, previousSummary, signal }) => "...",
   },
@@ -124,7 +124,7 @@ export default config({
       embed: false,
     },
     distill: {
-      model: "gpt-5-mini",
+      model: "gpt-5.4-mini",
       provider: "openai",
       maxBatches: 5,
       retry: { maxAttempts: 3 },
@@ -596,7 +596,7 @@ The defaults are:
   `recencyWeight: 0.3`, and `confidenceWeight: 0.1`.
 - **Episodes:** disabled, with a 30-day TTL, a cap of `500`, failed runs
   included, and no embeddings (`embed: true` isn't supported).
-- **Distillation:** runs only when you invoke it, with `gpt-5-mini`, the
+- **Distillation:** runs only when you invoke it, with `gpt-5.4-mini`, the
   inferred provider (falling back to `openai`), five batches, and 3 attempts
   per model call.
   Consolidation takes records older than seven days in batches of 5–50, sets

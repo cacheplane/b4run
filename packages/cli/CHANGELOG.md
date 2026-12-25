@@ -1,5 +1,24 @@
 # @b4run/cli
 
+## 0.15.15
+
+### Patch Changes
+
+- 991ac0c: Recognize current OpenAI and Anthropic model IDs. Use stateless Responses for GPT-6 tool calls. Use GPT-5.4 mini for new starter routes, memory distillation and the evaluation judge when no model is specified. Explicit model choices remain unchanged.
+- 991ac0c: Let clients interrupt buffered text streams between saved deltas. Keep partial replies from interrupted runs in their original position when a conversation continues.
+- e0ee8f8: Give the model the visible partial reply and a Stop notice when a conversation continues after an interruption. Keep the notice out of saved messages and the public transcript.
+- Updated dependencies [991ac0c]
+- Updated dependencies [e0ee8f8]
+  - @b4run/sdk@0.15.15
+  - @b4run/langchain@0.15.15
+  - @b4run/core@0.15.15
+  - @b4run/ag-ui@0.15.15
+  - @b4run/langgraph@0.15.15
+  - @b4run/memory@0.15.15
+  - @b4run/permissions@0.15.15
+  - @b4run/sqlite-storage@0.15.15
+  - @b4run/workspace@0.15.15
+
 ## 0.15.14
 
 ### Patch Changes

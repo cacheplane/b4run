@@ -1,9 +1,11 @@
 import type { PromptFragment } from "@b4run/core"
 import { type BackendActiveInput, normalizeProviderMessage } from "@b4run/sdk"
 import {
+  AIMessage,
   type BaseMessage,
   HumanMessage,
   isAIMessage,
+  isHumanMessage,
   isToolMessage,
   SystemMessage,
   ToolMessage,
@@ -162,6 +164,8 @@ function modelAndToolMiddleware(options: B4AgentMiddlewareOptions): AgentMiddlew
         !composesPrompt && messages === request.messages
           ? request
           : { ...request, messages, systemMessage }
+      const history = restoreStoppedResponses(messages, options.activeInput?.stoppedResponses)
+      if (history !== messages) next = { ...next, messages: history }
       const stop = request.runtime.configurable?.__b4ModelStop
       if (stop instanceof AbortSignal && Runnable.isRunnable(request.model)) {
         // ChatOpenAI.withConfig stores defaults that invoke() can overwrite.
@@ -207,6 +211,26 @@ function modelAndToolMiddleware(options: B4AgentMiddlewareOptions): AgentMiddlew
       }
     },
   }) as AgentMiddleware
+}
+
+/** Apply after prompt composition and tool repair. Summarized-away anchors
+ * stay absent and the next human turn must still follow the stopped one. */
+export function restoreStoppedResponses(
+  messages: BaseMessage[],
+  stopped?: ReadonlyMap<string, string>,
+): BaseMessage[] {
+  if (!stopped?.size) return messages
+  const history: BaseMessage[] = []
+  for (const message of messages) {
+    const previous = history.at(-1)
+    const text = previous?.id ? stopped.get(previous.id) : undefined
+    if (text !== undefined && isHumanMessage(message)) {
+      const note = "[The user stopped this response. Do not resume it unless asked.]"
+      history.push(new AIMessage(text ? `${text}\n${note}` : note))
+    }
+    history.push(message)
+  }
+  return history
 }
 
 /**

@@ -2,11 +2,22 @@
 
 B4.run is pre-1.0 and the API is still moving. So pin a version, read what changed, and upgrade on purpose. This page covers the upgrade workflow and the changes that need action, labeled with the version each one landed in. The full list of changes lives on GitHub.
 
-## Stopping and restarting runs (0.15.12 through 0.15.14)
+## Stream readers (0.15.16)
 
-[0.15.14](https://github.com/cacheplane/b4run/releases/tag/v0.15.14) includes
-three changes to Stop. Pin the server and its direct `@b4run` dependencies
-to the same exact version when testing them.
+Keep SSE for clients that already use it. A JSON reader can now request
+`Accept: application/json` on `GET /runs/:run_id/stream`. Check the response
+type before parsing the first frame. Older servers may send SSE instead.
+Creating a streamed Run still uses SSE.
+
+Thread streams default to CDDL 0.0.20. Upgrade the reader before requesting
+0.0.21 or 0.0.22. An `input.answered` event identifies the prompts that
+received an answer. Read the Thread again to check for remaining prompts.
+See [Thread stream compatibility](/docs/dev-server/agent-protocol#thread-stream-compatibility)
+for the per-connection preference and replay rules.
+
+## Stopping and restarting runs (0.15.12 through 0.15.15)
+
+Pin the server and its direct `@b4run` dependencies to the same exact version.
 
 - **0.15.12** lets you send a new message on a stopped built-in Agent thread
   without repeating the interrupted tool.
@@ -14,11 +25,13 @@ to the same exact version when testing them.
   a checkpoint being written may still finish.
 - **0.15.14** lets the server process Stop and disconnects while replaying
   a long stream.
+- **[0.15.15](https://github.com/cacheplane/b4run/releases/tag/v0.15.15)**
+  processes Stop between saved text updates and keeps the partial reply in
+  its original position. When you continue, the model receives that reply
+  and a Stop notice. The notice stays out of the saved transcript.
 
-**Known limits in 0.15.14.** A server saving a burst of text can finish
-a run before it handles Stop. Read the final run status even when the
-cancellation request succeeds. After an interruption, reopening a thread
-can also place an old partial answer after the newest reply.
+Read the final Run status after requesting cancellation. A Run may finish
+before the server processes the request.
 
 Before switching traffic, test a disposable thread on the target host.
 Stop a streaming response after a tool call, reconnect and send another

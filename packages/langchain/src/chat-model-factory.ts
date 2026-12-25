@@ -486,6 +486,12 @@ export async function createChatModel(options: {
   }
 
   if (options.provider === "openai") {
+    // GPT-6 rejects function tools at its default effort in Chat Completions.
+    // Replay the conversation from our journal without provider-side storage.
+    if (/^gpt-6(?:\.|-)/.test(options.model)) {
+      constructorOptions.useResponsesApi = true
+      constructorOptions.zdrEnabled = true
+    }
     // NOT a `typeof process` guard: this knob is load-bearing, not debug-only.
     // Guarding it would turn a crash into an edge deploy whose base URL cannot
     // be set at all — including the workerd CI lane, which points the model at
