@@ -441,7 +441,7 @@
               "classification": "safe",
               "descriptor": {
                 "name": "Build packages",
-                "run": "pnpm build"
+                "run": "pnpm turbo run build --filter=@b4run/postgres-storage... --filter=@b4run/testing... --filter=@b4run/cli..."
               }
             },
             {
@@ -503,13 +503,6 @@
               "descriptor": {
                 "name": "Install",
                 "run": "pnpm install --frozen-lockfile"
-              }
-            },
-            {
-              "classification": "safe",
-              "descriptor": {
-                "name": "Build packages",
-                "run": "pnpm build"
               }
             },
             {
@@ -580,7 +573,7 @@
               "classification": "safe",
               "descriptor": {
                 "name": "Build",
-                "run": "pnpm build"
+                "run": "pnpm turbo run build --filter='./packages/*'"
               }
             },
             {
@@ -821,7 +814,7 @@
               "classification": "safe",
               "descriptor": {
                 "name": "Build",
-                "run": "pnpm build"
+                "run": "pnpm turbo run build --filter='./packages/*'"
               }
             },
             {
@@ -889,7 +882,7 @@
               "classification": "safe",
               "descriptor": {
                 "name": "Build packages",
-                "run": "pnpm build"
+                "run": "pnpm turbo run build --filter=@b4run/memory-pgvector..."
               }
             },
             {
@@ -950,7 +943,7 @@
               "classification": "safe",
               "descriptor": {
                 "name": "Build packages",
-                "run": "pnpm build"
+                "run": "pnpm turbo run build --filter=@b4run/postgres-storage... --filter=@b4run/testing... --filter=@b4run/cli..."
               }
             },
             {
@@ -1247,7 +1240,7 @@
               "classification": "safe",
               "descriptor": {
                 "name": "Build",
-                "run": "pnpm build"
+                "run": "pnpm turbo run build --filter='./packages/*'"
               }
             },
             {
@@ -1467,7 +1460,7 @@
               "classification": "safe",
               "descriptor": {
                 "name": "Build",
-                "run": "pnpm build"
+                "run": "pnpm turbo run build --filter='./packages/*'"
               }
             },
             {
@@ -1861,7 +1854,7 @@
               "classification": "safe",
               "descriptor": {
                 "name": "Build packages",
-                "run": "pnpm build"
+                "run": "pnpm turbo run build --filter='./packages/*'"
               }
             },
             {

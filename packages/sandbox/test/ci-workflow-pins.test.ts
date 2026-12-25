@@ -286,7 +286,7 @@ describe("native Vercel job", () => {
       "node-version": "24.17.0",
     })
     expect(install.run).toBe("pnpm install --frozen-lockfile")
-    expect(build.run).toBe("pnpm build")
+    expect(build.run).toBe("pnpm turbo run build --filter='./packages/*'")
     expect(prepareDirectory.run).toBe(`install -d -m 0700 -- "${vercelArtifactDirectory}"`)
 
     const indexes = [

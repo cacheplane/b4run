@@ -250,7 +250,8 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Build
-        run: pnpm build
+        # Build every package in dependency order. Source validation also builds apps and examples.
+        run: pnpm turbo run build --filter='./packages/*'
 
       - name: Pack Check
         run: pnpm pack:check
@@ -287,7 +288,8 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Build
-        run: pnpm build
+        # Build every package in dependency order. Source validation also builds apps and examples.
+        run: pnpm turbo run build --filter='./packages/*'
 
       # W7 in the generated-app activation test drives the scaffolded Workbench
       # in headless Chromium (test/harness/workbench-browser.ts). Root `pnpm exec`
@@ -525,10 +527,8 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Build packages
-        # Full topological build — @b4run/memory-pgvector (and @b4run/testing)
-        # compile from source against @b4run/cli/@b4run/workspace etc., so a
-        # narrow per-package filter fails to build those deps first (TS2307).
-        run: pnpm build
+        # Include the transitive workspace dependencies used by the conformance tests.
+        run: pnpm turbo run build --filter=@b4run/memory-pgvector...
 
       - name: Real-Postgres pgvector tests
         run: B4_TEST_PGVECTOR=1 pnpm --filter @b4run/memory-pgvector test
@@ -564,10 +564,8 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Build packages
-        # Full topological build — @b4run/postgres-storage (and @b4run/testing)
-        # compile from source against @b4run/cli/@b4run/workspace etc., so a
-        # narrow per-package filter fails to build those deps first (TS2307).
-        run: pnpm build
+        # Include all linked fixture roots and their dependencies, including the test harness.
+        run: pnpm turbo run build --filter=@b4run/postgres-storage... --filter=@b4run/testing... --filter=@b4run/cli...
 
       - name: Real-Postgres storage tests
         run: B4_TEST_PGSTORAGE=1 pnpm --filter @b4run/postgres-storage test
@@ -623,9 +621,6 @@ jobs:
       - name: Install
         run: pnpm install --frozen-lockfile
 
-      - name: Build packages
-        run: pnpm build
-
       - name: Real-Postgres growth tests
         run: pnpm --dir apps/web test:growth-db --reporter=json --outputFile.json="$RUNNER_TEMP/growth-db.json"
 
@@ -680,11 +675,8 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Build packages
-        # Full topological build, not a filtered one: the lane builds a fixture
-        # app with `b4 build` and then resolves @b4run/* from dist exactly as
-        # a deployed bundle does, so every workspace package must be compiled
-        # first (same #320 lesson as inspector-e2e below).
-        run: pnpm build
+        # Include all linked fixture roots and their dependencies, including the test harness.
+        run: pnpm turbo run build --filter=@b4run/postgres-storage... --filter=@b4run/testing... --filter=@b4run/cli...
 
       - name: Real-workerd edge lane
         # The JSON report is this job's receipt, read by the step below.
@@ -797,7 +789,8 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Build packages
-        run: pnpm build
+        # Build every package in dependency order. Source validation also builds apps and examples.
+        run: pnpm turbo run build --filter='./packages/*'
 
       - name: Prepare native Vercel artifact directory
         run: install -d -m 0700 -- "${{ runner.temp }}/vercel-native"
@@ -1129,9 +1122,8 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Build
-        # Full build so every published-to-Verdaccio @b4run/* package has a
-        # dist/ (publishWorkspace packs dist as-is).
-        run: pnpm build
+        # Build every package in dependency order. Source validation also builds apps and examples.
+        run: pnpm turbo run build --filter='./packages/*'
 
       - name: Setup Helm
         uses: azure/setup-helm@9bc31f4ebc9c6b171d7bfbaa5d006ae7abdb4310 # v5.0.1
@@ -1287,9 +1279,8 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Build
-        # Full build so every published-to-Verdaccio @b4run/* package has a
-        # dist/ (publishWorkspace packs dist as-is).
-        run: pnpm build
+        # Build every package in dependency order. Source validation also builds apps and examples.
+        run: pnpm turbo run build --filter='./packages/*'
 
       - name: Pull sandbox workload image
         # Pull the digest-pinned policy image up front so sibling startup does
