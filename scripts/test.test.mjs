@@ -8,6 +8,7 @@ test("full test runs preserve Vitest first and always invoke focused Node safety
   const statuses = [3, 0, 0]
   const result = runTests({
     args: [],
+    ci: true,
     spawnSyncImpl(command, args, options) {
       calls.push({ command, args, options })
       return { status: statuses.shift(), signal: null }
@@ -51,4 +52,40 @@ test("filtered test runs forward arguments and do not add full-run safety lanes"
     ],
   ])
   assert.equal(result.status, 0)
+})
+
+function testCommands(args, { ci = false, parallelism = 10 } = {}) {
+  const calls = []
+  runTests({
+    args,
+    ci,
+    parallelism,
+    spawnSyncImpl(_command, commandArgs) {
+      calls.push(commandArgs)
+      return { status: 0, signal: null }
+    },
+  })
+  return calls
+}
+
+test("local full suites cap large worker pools without raising smaller defaults or changing CI", () => {
+  const base = ["exec", "vitest", "--run", "--config", "vitest.workspace.ts"]
+  assert.deepEqual(testCommands([])[0], [...base, "--maxWorkers=4"])
+  assert.equal(testCommands([]).length, 4)
+  assert.deepEqual(testCommands([], { parallelism: 4 })[0], base)
+  assert.deepEqual(testCommands([], { ci: true })[0], base)
+})
+
+test("worker overrides keep full-suite safety lanes and leave focused invocations focused", () => {
+  for (const args of [
+    ["--maxWorkers=2"],
+    ["--maxWorkers", "1"],
+    ["--max-workers=6"],
+    ["--no-file-parallelism"],
+  ]) {
+    const commands = testCommands(["--", ...args])
+    assert.deepEqual(commands[0].slice(5), args)
+    assert.equal(commands.length, 4)
+    assert.equal(testCommands([...args, "packages/sdk/test/agent.test.ts"]).length, 1)
+  }
 })
