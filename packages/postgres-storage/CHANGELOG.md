@@ -1,5 +1,13 @@
 # @b4run/postgres-storage
 
+## 0.15.16
+
+### Patch Changes
+
+- Updated dependencies [e0b4f0e]
+  - @b4run/sdk@0.15.16
+  - @b4run/permissions@0.15.16
+
 ## 0.15.15
 
 ### Patch Changes

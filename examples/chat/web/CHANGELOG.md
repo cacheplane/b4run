@@ -1,5 +1,11 @@
 # @dawn-example/chat-web
 
+## 0.0.41
+
+### Patch Changes
+
+- @b4run/ag-ui@0.15.16
+
 ## 0.0.40
 
 ### Patch Changes

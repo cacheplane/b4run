@@ -1,5 +1,22 @@
 # @b4run/cli
 
+## 0.15.16
+
+### Patch Changes
+
+- e0b4f0e: Negotiate incremental JSON for GET run observers while retaining server-sent events by default and on run creation.
+- e0b4f0e: Read the final stream grammar extensions and deliver replayable input answer IDs to opted-in thread observers. Existing subscribers retain the baseline event set.
+- Updated dependencies [e0b4f0e]
+  - @b4run/sdk@0.15.16
+  - @b4run/ag-ui@0.15.16
+  - @b4run/core@0.15.16
+  - @b4run/langchain@0.15.16
+  - @b4run/langgraph@0.15.16
+  - @b4run/memory@0.15.16
+  - @b4run/permissions@0.15.16
+  - @b4run/sqlite-storage@0.15.16
+  - @b4run/workspace@0.15.16
+
 ## 0.15.15
 
 ### Patch Changes

@@ -1,5 +1,13 @@
 # @dawn-example/research-web
 
+## 0.0.41
+
+### Patch Changes
+
+- Updated dependencies [e0b4f0e]
+  - @b4run/sdk@0.15.16
+  - @b4run/ag-ui@0.15.16
+
 ## 0.0.40
 
 ### Patch Changes
