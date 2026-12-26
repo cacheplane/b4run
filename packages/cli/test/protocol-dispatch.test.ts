@@ -58,6 +58,36 @@ it("dispatches an accepted never-started Run after reopening the execution host"
   expect(snapshot.inbox[0]?.status).toBe("applied")
   expect(snapshot.thread?.thread.status).toBe("idle")
 })
+it("selects a fresh Run's dispatch with one inbox read inside the claim", async () => {
+  const { f } = await setup()
+  const accepted = await f.admit(body({ on_completion: "keep" }))
+  const backend = runtimeStorageRegistration(f.storage).execution
+  if (!backend) throw new Error("Missing execution backend")
+  const claim = backend.claim.bind(backend)
+  const observed = vi
+    .spyOn(backend, "claim")
+    .mockImplementationOnce((threadId, ownerId, callback) =>
+      claim(threadId, ownerId, async (tx) => {
+        const reads = vi.spyOn(tx.inbox, "list")
+        try {
+          await callback(tx)
+          expect(reads).toHaveBeenCalledTimes(1)
+        } finally {
+          reads.mockRestore()
+        }
+      }),
+    )
+  const { createExecutionHost } = await executor()
+  const host = createExecutionHost({ storage: f.storage, invoke: async () => ({}) })
+  cleanups.push(() => host.close())
+  try {
+    await host.tick()
+    await host.idle()
+    expect((await f.snapshot(accepted.threadId)).runs[0]?.run.status).toBe("success")
+  } finally {
+    observed.mockRestore()
+  }
+})
 it("drops an obsolete poll result without reclaiming a successfully released Run", async () => {
   const { f } = await setup()
   const accepted = await f.admit(body({ on_completion: "keep" }))

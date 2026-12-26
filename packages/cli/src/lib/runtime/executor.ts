@@ -561,7 +561,8 @@ export function createExecutionHost(options: ExecutionHostOptions): ExecutionHos
               await tx.inbox.put({ ...entry, status: "applied" })
           return
         }
-        const intents = (await tx.inbox.list()).filter(
+        let inbox = await tx.inbox.list()
+        const intents = inbox.filter(
           (entry) => entry.kind === "rule_intent" && entry.runId === run.run.run_id,
         )
         if (intents.length || run.metadata.previousRunId !== undefined) {
@@ -600,8 +601,10 @@ export function createExecutionHost(options: ExecutionHostOptions): ExecutionHos
             }
             return
           }
+          // Preparation can write to the inbox within this claim.
+          inbox = await tx.inbox.list()
         }
-        const dispatches = (await tx.inbox.list()).filter(
+        const dispatches = inbox.filter(
           (entry) =>
             entry.kind === "dispatch" &&
             entry.runId === run.run.run_id &&
