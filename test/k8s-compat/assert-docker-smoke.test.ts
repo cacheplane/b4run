@@ -349,8 +349,10 @@ function defaultState(markers: {
   }
 }
 
-const FAKE_DISPATCHER = String.raw`import { spawn } from "node:child_process"
-import { appendFileSync, readFileSync, renameSync, writeFileSync } from "node:fs"
+// Each simulated CLI call needs its own process for signal and cleanup tests.
+// Keep startup cheap by loading only fs on the common path, without the ESM loader.
+const FAKE_DISPATCHER = String.raw`"use strict"
+const { appendFileSync, readFileSync, renameSync, writeFileSync } = require("node:fs")
 
 const invokedName = process.argv[1].split("/").at(-1)
 const wrappedCommand = process.argv[2] === "docker" || process.argv[2] === "curl"
@@ -377,11 +379,8 @@ const findContainer = (state, target) =>
   Object.entries(state.containers).find(([name, value]) => name === target || value.id === target)
 const findNetwork = (state, target) =>
   Object.entries(state.networks).find(([name, value]) => name === target || value.id === target)
-import { createHash } from "node:crypto"
-const sandboxName = (state) =>
-  "b4-sbx-" + createHash("sha256").update(JSON.stringify(["b4-sandbox-scope-v1", "sandbox-smoke", "protocol-"+state.options.threadId])).digest("hex").slice(0, 40)
-const sandboxVolume = (state) =>
-  "b4-sbx-vol-" + createHash("sha256").update(JSON.stringify(["b4-sandbox-scope-v1", "sandbox-smoke", "protocol-"+state.options.threadId])).digest("hex").slice(0, 40)
+const sandboxName = "b4-sbx-" + process.env.FAKE_RESOURCE_ID
+const sandboxVolume = "b4-sbx-vol-" + process.env.FAKE_RESOURCE_ID
 const makeVolume = (name, generation = 1) => ({
   CreatedAt: "2026-08-11T00:00:0" + generation + "Z",
   Driver: "local",
@@ -401,8 +400,8 @@ const makeContainer = (state, name, overrides = {}) => ({
 })
 
 const createSandboxResources = (state, ownership = "owned") => {
-  const name = sandboxName(state)
-  const volumeName = sandboxVolume(state)
+  const name = sandboxName
+  const volumeName = sandboxVolume
   const owned = ownership === "owned"
   state.containers[name] = makeContainer(state, name, {
     labels: {
@@ -605,6 +604,7 @@ const docker = () => {
     }
     writeFileSync(state.options.createOutputMarkers.network, "entered")
     if (state.options.networkCreateOrphan) {
+      const { spawn } = require("node:child_process")
       const grandchild = spawn(
         process.execPath,
         [
@@ -700,7 +700,7 @@ const docker = () => {
     }
     if (
       format === "{{.Id}}" &&
-      target === sandboxName(current) &&
+      target === sandboxName &&
       current.options.hangSandboxIdInspect &&
       current.occurrences[key] === 1
     ) {
@@ -761,7 +761,7 @@ const docker = () => {
       return displayedId
     })
     if (output.length > 0) process.stdout.write(output.join("\n") + "\n")
-    if (current.tearingDown) delete current.containers[sandboxName(current)]
+    if (current.tearingDown) delete current.containers[sandboxName]
     after(current, key)
     return
   }
@@ -778,13 +778,13 @@ const docker = () => {
       matchesNameFilter(name, expression),
     )
     if (names.length > 0) process.stdout.write(names.join("\n") + "\n")
-    if (current.tearingDown) delete current.volumes[sandboxVolume(current)]
+    if (current.tearingDown) delete current.volumes[sandboxVolume]
     if (
       current.options.replaceVolumeAfterAppRemovalList &&
       !current.containers["b4-smoke-app"] &&
-      current.volumes[sandboxVolume(current)]
+      current.volumes[sandboxVolume]
     ) {
-      applyAction(current, { type: "replace-volume", name: sandboxVolume(current) })
+      applyAction(current, { type: "replace-volume", name: sandboxVolume })
       current.options.replaceVolumeAfterAppRemovalList = false
     }
     after(current, key)
@@ -881,7 +881,7 @@ const curl = () => {
   }
 
   if (method === "POST" && url.endsWith("/runs/wait")) {
-    const name = sandboxName(state)
+    const name = sandboxName
     if (state.options.createSandbox && state.options.createVolume) {
       createSandboxResources(state)
     } else {
@@ -897,7 +897,7 @@ const curl = () => {
         })
       }
       if (state.options.createVolume) {
-        const volumeName = sandboxVolume(state)
+        const volumeName = sandboxVolume
         state.volumes[volumeName] = makeVolume(volumeName)
       }
     }
@@ -931,7 +931,7 @@ const curl = () => {
   }
 
   if (method === "GET" && url.endsWith("/threads/"+state.options.threadId)) {
-    const name = sandboxName(state)
+    const name = sandboxName
     const content = JSON.stringify({ stdout: "1000\n" + name + "\n", stderr: "", exitCode: 0 })
     process.stdout.write(JSON.stringify({ values: { messages: [{ role: "tool", name: "runBash", content }] } }))
     return
@@ -942,8 +942,8 @@ const curl = () => {
       state.tearingDown = true
       save(state)
     } else if (state.options.deleteRemovesSandbox) {
-      delete state.containers[sandboxName(state)]
-      delete state.volumes[sandboxVolume(state)]
+      delete state.containers[sandboxName]
+      delete state.volumes[sandboxVolume]
       save(state)
     }
     return
@@ -1329,7 +1329,7 @@ async function runSmoke(options: SmokeFixtureOptions = {}): Promise<SmokeResult>
   const bin = join(directory, "bin")
   const statePath = join(directory, "state.json")
   const transcriptPath = join(directory, "transcript.jsonl")
-  const dispatcherPath = join(directory, "fake-command.mjs")
+  const dispatcherPath = join(directory, "fake-command.cjs")
   const runWaitMarkerPath = join(directory, "run-wait-entered")
   const sandboxInspectMarkerPath = join(directory, "sandbox-inspect-entered")
   const identityInspectMarkerPath = join(directory, "identity-inspect-entered")
@@ -1376,6 +1376,8 @@ async function runSmoke(options: SmokeFixtureOptions = {}): Promise<SmokeResult>
       ...process.env,
       PATH: `${bin}:${parentPath}`,
       FAKE_DISPATCHER: dispatcherPath,
+      // The configured thread is fixed for this scenario, including all cleanup calls.
+      FAKE_RESOURCE_ID: resourceId(`protocol-${state.options.threadId}`),
       FAKE_STATE: statePath,
       FAKE_TRANSCRIPT: transcriptPath,
       REAL_JQ: realJq,
