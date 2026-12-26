@@ -89,6 +89,50 @@ describe("loadEnvFile", () => {
     expect(process.env.TEST_B4_SINGLE).toBe("single quoted")
   })
 
+  test("preserves lone single or double quote values", () => {
+    saveEnv("TEST_B4_LONE_DQ", "TEST_B4_LONE_SQ")
+    delete process.env.TEST_B4_LONE_DQ
+    delete process.env.TEST_B4_LONE_SQ
+
+    writeFileSync(join(tempDir, ".env"), "TEST_B4_LONE_DQ=\"\nTEST_B4_LONE_SQ='\n")
+
+    const count = loadEnvFile(tempDir)
+
+    expect(count).toBe(2)
+    expect(process.env.TEST_B4_LONE_DQ).toBe('"')
+    expect(process.env.TEST_B4_LONE_SQ).toBe("'")
+  })
+
+  test("strips matching quotes for empty, single-char, and padded values", () => {
+    saveEnv("TEST_B4_EMPTY_DQ", "TEST_B4_EMPTY_SQ", "TEST_B4_ONE_CHAR", "TEST_B4_PADDED")
+    delete process.env.TEST_B4_EMPTY_DQ
+    delete process.env.TEST_B4_EMPTY_SQ
+    delete process.env.TEST_B4_ONE_CHAR
+    delete process.env.TEST_B4_PADDED
+
+    writeFileSync(
+      join(tempDir, ".env"),
+      'TEST_B4_EMPTY_DQ=""\nTEST_B4_EMPTY_SQ=\'\'\nTEST_B4_ONE_CHAR="x"\nTEST_B4_PADDED=" x "\n',
+    )
+
+    const count = loadEnvFile(tempDir)
+
+    expect(count).toBe(4)
+    expect(process.env.TEST_B4_EMPTY_DQ).toBe("")
+    expect(process.env.TEST_B4_EMPTY_SQ).toBe("")
+    expect(process.env.TEST_B4_ONE_CHAR).toBe("x")
+    expect(process.env.TEST_B4_PADDED).toBe(" x ")
+  })
+
+  test("skips lines with an empty key without counting them", () => {
+    writeFileSync(join(tempDir, ".env"), "=orphan\n = x\n")
+
+    const count = loadEnvFile(tempDir)
+
+    expect(count).toBe(0)
+    expect("" in process.env).toBe(false)
+  })
+
   test("returns 0 when no .env file exists", () => {
     const count = loadEnvFile(tempDir)
     expect(count).toBe(0)
