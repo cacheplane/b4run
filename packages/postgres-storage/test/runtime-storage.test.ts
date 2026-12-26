@@ -1,4 +1,5 @@
-import { describe, expect, it } from "vitest"
+import { Client } from "pg"
+import { describe, expect, it, vi } from "vitest"
 import { assertPendingGrantIdentities } from "../../../test/agent-protocol/runtime-pending-identities.ts"
 import { bound, ids, realBackend, runtime, sharedContract } from "./fixtures/runtime-backend.ts"
 
@@ -245,6 +246,61 @@ describe.skipIf(process.env.B4_TEST_PGSTORAGE !== "1")("real Postgres runtime co
       ])
       expect(a).toEqual(b)
       expect(a.scope.threadId).toBe(ids.thread)
+    } finally {
+      await fixture.close()
+    }
+  })
+  it("reads the scoped thread and projection together even when the thread is absent", async () => {
+    const { thread } = await import("./fixtures/runtime-data.ts")
+    const fixture = await bound(backend)
+    const table = `${fixture.naming.schema}.${fixture.naming.tablePrefix}`
+    const reader = fixture.observer.committedReader()
+    try {
+      // Both parts of the scope key matter. Neither neighboring payload is valid JSON.
+      await backend.first.query(
+        `INSERT INTO ${table}_scopes(thread_id,generation,fence,lease_expires_at,deleted)
+         VALUES ($1,'previous',1,now(),1),('other',$2,1,now(),1)`,
+        [ids.thread, ids.generation],
+      )
+      await backend.first.query(
+        `INSERT INTO ${table}_threads(thread_id,generation,revision,payload)
+         SELECT thread_id,generation,9,'' FROM ${table}_scopes WHERE deleted=1`,
+      )
+      await backend.first.query(`UPDATE ${table}_scopes SET through_seq=7 WHERE deleted=0`)
+      await backend.first.query(`INSERT INTO ${table}_projections VALUES ($1,$2,7,9,$3)`, [
+        ids.thread,
+        ids.generation,
+        JSON.stringify({ compactedThroughSeq: 5, missingThroughSeq: 3 }),
+      ])
+      const empty = await reader.snapshot()
+      expect(empty.thread).toBeUndefined()
+      expect(empty).toMatchObject({
+        revision: 0,
+        throughSeq: 7,
+        compactedThroughSeq: 5,
+        missingThroughSeq: 3,
+      })
+      const record = { ...thread, currentRunId: null, revision: 2 ** 32 }
+      await backend.first.query(
+        `INSERT INTO ${table}_threads(thread_id,generation,revision,payload) VALUES ($1,$2,1,$3)`,
+        [ids.thread, ids.generation, JSON.stringify(record)],
+      )
+      const query = vi.spyOn(Client.prototype, "query")
+      try {
+        expect(await reader.snapshot()).toStrictEqual({
+          ...empty,
+          thread: record,
+          revision: record.revision,
+        })
+        const reads = query.mock.calls.filter(([sql]) =>
+          /_(threads|projections)\b/.test(String(sql)),
+        )
+        expect(reads).toHaveLength(1)
+      } finally {
+        query.mockRestore()
+      }
+      await backend.first.query(`UPDATE ${table}_threads SET payload=''`)
+      await expect(reader.snapshot()).rejects.toThrow(SyntaxError)
     } finally {
       await fixture.close()
     }
