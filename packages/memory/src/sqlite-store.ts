@@ -164,6 +164,11 @@ const MIGRATIONS: Migration[] = [
 // Row ↔ record conversion
 // ---------------------------------------------------------------------------
 
+// Only the fields consumed by rowToRecord. Fetching a 1,536-dimensional
+// embedding would copy another 6 KiB per row into JavaScript.
+const RECORD_COLUMNS = `m.id, m.kind, m.namespace, m.content, m.data, m.source, m.confidence,
+  m.tags, m.status, m.supersedes, m.created_at, m.updated_at, m.effective_at, m.expires_at`
+
 function rowToRecord(row: Record<string, unknown>): MemoryRecord {
   return {
     id: row.id as string,
@@ -214,9 +219,7 @@ export function sqliteMemoryStore(opts: {
   }
 
   function getById(id: string): MemoryRecord | null {
-    const row = db.prepare("SELECT * FROM memories WHERE id = ?").get(id) as
-      | Record<string, unknown>
-      | undefined
+    const row = db.prepare(`SELECT ${RECORD_COLUMNS} FROM memories m WHERE m.id = ?`).get(id)
     return row ? rowToRecord(row) : null
   }
 
@@ -302,7 +305,7 @@ export function sqliteMemoryStore(opts: {
     //    truncation by recency is deterministic).
     const candidateRows = db
       .prepare(
-        `SELECT m.* FROM memories m WHERE ${baseSql}
+        `SELECT ${RECORD_COLUMNS} FROM memories m WHERE ${baseSql}
          AND m.id IN (SELECT memory_id FROM memory_tokens WHERE token IN (${placeholders}))
          ORDER BY m.updated_at DESC, m.id ASC LIMIT ?`,
       )
@@ -415,7 +418,8 @@ export function sqliteMemoryStore(opts: {
           : undefined
         const locked = new Map<string, { record: MemoryRecord; generation: string }>()
         const read = db.prepare(
-          "SELECT m.*, CAST(v.generation AS TEXT) AS generation FROM memories m JOIN memory_versions v USING(id) WHERE m.id=?",
+          `SELECT ${RECORD_COLUMNS}, CAST(v.generation AS TEXT) AS generation
+           FROM memories m JOIN memory_versions v USING(id) WHERE m.id=?`,
         )
         function lock(key: string) {
           if (locked.has(key)) return
@@ -516,7 +520,9 @@ export function sqliteMemoryStore(opts: {
             ? "COALESCE(m.effective_at, m.created_at) DESC, m.id ASC"
             : "m.updated_at DESC, m.id ASC"
         const rows = db
-          .prepare(`SELECT m.* FROM memories m WHERE ${baseSql} ORDER BY ${order} LIMIT ?`)
+          .prepare(
+            `SELECT ${RECORD_COLUMNS} FROM memories m WHERE ${baseSql} ORDER BY ${order} LIMIT ?`,
+          )
           .all(...baseParams, limit) as Record<string, unknown>[]
         let records = rows.map(rowToRecord)
         if (q.tags && q.tags.length > 0) {
@@ -611,7 +617,8 @@ export function sqliteMemoryStore(opts: {
     async listCandidates(namespacePrefix) {
       const rows = db
         .prepare(
-          "SELECT * FROM memories WHERE status = 'candidate' AND namespace LIKE ? ORDER BY created_at DESC",
+          `SELECT ${RECORD_COLUMNS} FROM memories m
+           WHERE m.status = 'candidate' AND m.namespace LIKE ? ORDER BY m.created_at DESC`,
         )
         .all(`${namespacePrefix}%`) as Record<string, unknown>[]
       return rows.map(rowToRecord)
@@ -707,13 +714,10 @@ export function sqliteMemoryStore(opts: {
       // CALLER's transaction and silently discard their uncommitted work.
       db.exec("BEGIN DEFERRED")
       try {
-        // Explicit columns: everything rowToRecord reads, EXCLUDING the embedding
-        // BLOB (~6KB/row) that a listing UI would otherwise fetch and discard.
         rows = db
           .prepare(
-            `SELECT id, kind, namespace, content, data, source, confidence, tags, status,
-                    supersedes, created_at, updated_at, effective_at, expires_at
-             FROM memories ${rowsClause} ORDER BY ${orderSql} LIMIT ? OFFSET ?`,
+            `SELECT ${RECORD_COLUMNS} FROM memories m ${rowsClause}
+             ORDER BY ${orderSql} LIMIT ? OFFSET ?`,
           )
           .all(...params, limit, offset) as Record<string, unknown>[]
         total = (

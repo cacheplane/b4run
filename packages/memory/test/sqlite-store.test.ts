@@ -3,7 +3,7 @@ import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { DatabaseSync } from "node:sqlite"
 import { Worker } from "node:worker_threads"
-import { afterEach, describe, expect, it } from "vitest"
+import { afterEach, describe, expect, it, vi } from "vitest"
 import { sqliteMemoryStore } from "../src/sqlite-store.js"
 import type { MemoryRecord } from "../src/types.js"
 
@@ -362,6 +362,47 @@ describe("sqliteMemoryStore", () => {
     return new Float32Array(xs)
   }
 
+  it("reads complete records without fetching embedding columns from SQLite", async () => {
+    const s = sqliteMemoryStore({ path: ":memory:" })
+    const record = rec({
+      id: "a",
+      namespace: "ns",
+      content: "shipping preference",
+      status: "candidate",
+      data: { speed: "express" },
+      tags: ["orders"],
+      supersedes: ["previous"],
+      effectiveAt: "2026-02-01T00:00:00.000Z",
+      expiresAt: "2026-08-01T00:00:00.000Z",
+    })
+    await s.put(record, { embedding: vec(1, 0, 0), embeddingModel: EM })
+    const { id, namespace, status } = record
+    // Inspect the native result columns because rowToRecord discards any extra fields.
+    const prepare = vi.spyOn(DatabaseSync.prototype, "prepare")
+    try {
+      expect(await s.get(id)).toEqual(record)
+      expect(await s.search({ namespace, status })).toEqual([record])
+      expect(await s.search({ namespace, status, query: "shipping" })).toEqual([record])
+      expect(await s.listCandidates(namespace)).toEqual([record])
+      expect((await s.browse()).records).toEqual([record])
+      const version = await s.transact?.({
+        id,
+        namespace,
+        decide: (current) => ({ result: current }),
+      })
+      expect(version).toEqual({ record, generation: expect.stringMatching(/^\d+$/) })
+
+      const columns = prepare.mock.results.flatMap((result) =>
+        result.type === "return" ? result.value.columns().map((c) => c.name) : [],
+      )
+      expect(columns).toContain("content")
+      expect(columns).not.toContain("embedding")
+      expect(columns).not.toContain("embedding_model")
+    } finally {
+      prepare.mockRestore()
+    }
+  })
+
   it("hybrid: a semantic-only match (0 shared words) is recalled via the vector list", async () => {
     const s = sqliteMemoryStore({ path: ":memory:" })
     // "delivery" query will share NO tokens with this content, but its vector is near.
@@ -479,16 +520,21 @@ describe("sqliteMemoryStore", () => {
       }),
       { embedding: vec(1, 0, 0), embeddingModel: EM },
     )
-    // Unrelated field update — must NOT drop the embedding.
+    // A weak match wins if the update drops or zeroes the original vector.
+    await s.put(rec({ id: "decoy", namespace: "ns", content: "warehouse hours" }), {
+      embedding: vec(0, 1, 0),
+      embeddingModel: EM,
+    })
     await s.update("sem", { confidence: 0.5 })
     const out = await s.search({
       namespace: "ns",
       query: "expedite delivery", // no keyword overlap → only vector list can surface "sem"
       queryEmbedding: vec(0.95, 0.05, 0),
       embedderId: EM,
+      vector: { vectorK: 1 },
       now: "2026-07-05T00:00:00.000Z",
     })
-    expect(out.map((r) => r.id)).toContain("sem")
+    expect(out).toMatchObject([{ id: "sem", confidence: 0.5 }])
   })
 
   it("hybrid: stores a sub-view Float32Array embedding without corruption", async () => {
