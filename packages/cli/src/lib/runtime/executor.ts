@@ -209,7 +209,7 @@ export async function settleExecution(
     await appendRunEvent(tx, { ...row, metadata }, timestamp)
     return
   }
-  await retireActiveInputs(tx, runId, outcome.reason)
+  await retireActiveInputs(tx, { runId, metadata: row.metadata }, outcome.reason)
   if (
     (row.execution && row.execution.fence !== tx.scope.fence) ||
     (!row.execution && row.metadata.startedAt !== undefined)

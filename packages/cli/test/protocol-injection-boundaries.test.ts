@@ -8,9 +8,9 @@ import { interrupt } from "@langchain/langgraph"
 import { afterEach, expect, it, vi } from "vitest"
 import { createRuntimeCheckpointSaver } from "../src/lib/runtime/checkpoint-saver.ts"
 import { bindProtocolAgentExecution } from "../src/lib/runtime/execute-route-core.ts"
-import { createExecutionHost } from "../src/lib/runtime/executor.ts"
+import { createExecutionHost, settleExecution } from "../src/lib/runtime/executor.ts"
 import { createActiveInputBoundary, createInputService } from "../src/lib/runtime/inputs.ts"
-import { parkPermissions } from "../src/lib/runtime/permissions.ts"
+import { createPermissionService, parkPermissions } from "../src/lib/runtime/permissions.ts"
 import { body, fixture } from "./fixtures/protocol-admission.ts"
 
 afterEach(() => vi.doUnmock("@langchain/openai"))
@@ -210,6 +210,78 @@ it.each(["finish", "park", "stop", "returnDirect"] as const)(
   },
   30_000,
 )
+
+it("retires accepted inputs once with the original turn of a resumed Run", async () => {
+  const f = await fixture()
+  const host = createExecutionHost({
+    ...f.authority,
+    async invoke({ store, run }) {
+      await store.transaction((tx) =>
+        parkPermissions(tx, run.run.run_id, [
+          {
+            namespace: [],
+            interruptId: "pause",
+            request: { kind: "tool", detail: { toolName: "effect", suggestedPattern: "effect" } },
+            protectedProposal: {},
+          },
+        ]),
+      )
+      return {}
+    },
+  })
+  try {
+    const { threadId, runId: turnId } = await f.admit(body({ on_completion: "keep" }))
+    await host.tick()
+    await host.idle()
+    const permissions = createPermissionService(f.authority)
+    const { runId } = await permissions.respond(f.request(), threadId, turnId, {
+      type: "command",
+      id: 1,
+      method: "input.respond",
+      params: { namespace: [], interruptId: "pause", response: { decision: "once" } },
+    })
+    expect(runId).not.toBe(turnId)
+    const service = createInputService({
+      ...f.authority,
+      resolveTarget: async ({ run }) => {
+        if (!run.run.agent_id) throw new Error("Missing resumed agent")
+        return {
+          adapter: agentBackendAdapter,
+          agentId: run.run.agent_id,
+          namespaceGeneration: run.run.run_id,
+          systemInjection: false,
+        }
+      },
+    })
+    const inputs = [params(), params()]
+    for (const input of inputs) await service.inject(f.request(), threadId, runId, input)
+    const store = await f.store(threadId)
+    await store.transaction(async (tx) => {
+      const read = vi.spyOn(tx.runs, "get")
+      await settleExecution(tx, runId, { status: "success", reason: "completed" })
+      expect(read.mock.calls).toEqual([[runId]])
+    })
+    await store.transaction((tx) =>
+      settleExecution(tx, runId, { status: "error", reason: "execution_error" }),
+    )
+    const journal = await store.transaction((tx) => tx.journal.read(0))
+    const facts = journal.flatMap(({ event }) =>
+      event.method === "custom" && event.params.data.name === "b4.input"
+        ? [event.params.data.payload]
+        : [],
+    )
+    expect(facts).toHaveLength(4)
+    for (const input of inputs) {
+      const { b4 } = await service.inject(f.request(), threadId, runId, input)
+      const retired = { runId, turnId, disposition: "not_applied", reason: "completed" }
+      expect(b4.receipt).toMatchObject({ ...retired, replayed: true })
+      expect(facts).toContainEqual({ ...retired, v: 1, inputId: b4.receipt.inputId })
+    }
+  } finally {
+    await host.close()
+    await f.close()
+  }
+}, 30_000)
 
 it("rolls back the injected checkpoint and applied receipt together before any model call", async () => {
   const f = await fixture(),
