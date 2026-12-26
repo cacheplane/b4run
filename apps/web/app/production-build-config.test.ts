@@ -1,6 +1,11 @@
-import { existsSync, readFileSync } from "node:fs"
+import { createHash } from "node:crypto"
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import { tmpdir } from "node:os"
+import { join } from "node:path"
 import { describe, expect, it, vi } from "vitest"
-import nextConfig from "../next.config"
+import { INSPECTOR_LESSONS } from "../lib/turn-inspector/lessons"
+import { DOCS_VIDEOS } from "../lib/turn-inspector/videos"
+import nextConfig, { recordingAssetSources } from "../next.config"
 import { UPDATES_FORM_REQUIRED_ENV } from "./lib/growth/updates-enabled"
 
 interface TypeScriptConfig {
@@ -131,20 +136,44 @@ describe("production response policy", () => {
     expect(all?.headers.some(({ key }) => key === "Cache-Control")).toBe(false)
   })
 
-  it("caches unhashed public assets for a day and leaves HTML revalidating", async () => {
+  it("caches unhashed assets for a day, recordings for a year and leaves HTML revalidating", async () => {
     const rules = (await nextConfig.headers?.()) ?? []
     const cached = rules.filter((rule) => rule.headers.some(({ key }) => key === "Cache-Control"))
 
+    const recordings = new Set([
+      ...INSPECTOR_LESSONS.flatMap((lesson) => [
+        `/docs-recordings/${lesson.digest}.json`,
+        lesson.transcript,
+        ...lesson.sources.map((source) => `/docs-recordings/${source.digest}.txt`),
+      ]),
+      ...Object.values(DOCS_VIDEOS).flatMap((clip) => [clip.src, clip.poster, clip.captions]),
+    ])
     expect(cached.map((rule) => rule.source)).toEqual([
       "/brand/:path*",
       "/favicon.ico",
       "/favicon-:size(\\d+x\\d+).png",
       "/apple-touch-icon.png",
+      ...[...recordings].sort(),
     ])
     for (const rule of cached) {
-      expect(rule.headers).toEqual([
-        { key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" },
-      ])
+      const value = recordings.has(rule.source)
+        ? "public, max-age=31536000, immutable"
+        : "public, max-age=86400, stale-while-revalidate=604800"
+      expect(rule.headers).toEqual([{ key: "Cache-Control", value }])
+    }
+  })
+
+  it("excludes mutable names, unsupported types and mismatched recordings", () => {
+    const directory = mkdtempSync(join(tmpdir(), "recording-cache-"))
+    const digest = createHash("sha256").update("verified").digest("hex")
+    try {
+      writeFileSync(join(directory, `${digest}.txt`), "verified")
+      writeFileSync(join(directory, "latest.txt"), "verified")
+      writeFileSync(join(directory, `${digest}.html`), "verified")
+      writeFileSync(join(directory, `${digest}.mp4`), "replaced")
+      expect(recordingAssetSources(directory)).toEqual([`/docs-recordings/${digest}.txt`])
+    } finally {
+      rmSync(directory, { recursive: true, force: true })
     }
   })
 })
