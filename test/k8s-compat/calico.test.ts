@@ -2,6 +2,7 @@ import { createHash } from "node:crypto"
 import { mkdir, mkdtemp, readdir, readFile, rm, stat, writeFile } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
+import timers from "node:timers/promises"
 
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { parseAllDocuments } from "yaml"
@@ -168,6 +169,7 @@ function thrownError(callback: () => unknown): Error {
 
 afterEach(() => {
   vi.useRealTimers()
+  vi.restoreAllMocks()
 })
 
 describe("Calico manifest verification", () => {
@@ -361,6 +363,38 @@ describe("Calico manifest download", () => {
     }
   })
 
+  it("retries a 503 once at the same URL with the same signal and verifies the result", async () => {
+    const directory = await mkdtemp(join(tmpdir(), "b4-calico-retry-"))
+    const outputPath = join(directory, "calico.yaml")
+    const raw = encode(syntheticManifest())
+    const policy = calicoPolicy(raw)
+    const cancel = vi.fn(() => new Promise<void>(() => {}))
+    const unavailable = new Response(new ReadableStream({ cancel }), { status: 503 })
+    const fetchImpl = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(unavailable)
+      .mockResolvedValueOnce(responseWithBytes(raw))
+
+    try {
+      const delay = vi.spyOn(timers, "setTimeout").mockResolvedValue(undefined)
+      await downloadAndPrepareCalico(outputPath, policy, fetchImpl)
+
+      expect(cancel).toHaveBeenCalledOnce()
+      expect(fetchImpl).toHaveBeenCalledTimes(2)
+      const signal = fetchImpl.mock.calls[0]?.[1]?.signal
+      expect(signal).toBeInstanceOf(AbortSignal)
+      expect(delay).toHaveBeenCalledWith(500, undefined, { signal })
+      expect(fetchImpl.mock.calls[1]?.[1]?.signal).toBe(signal)
+      expect(fetchImpl.mock.calls.map(([url]) => url)).toEqual([
+        policy.manifestUrl,
+        policy.manifestUrl,
+      ])
+      await expect(readFile(outputPath, "utf8")).resolves.toContain(CNI_TARGET)
+    } finally {
+      await rm(directory, { recursive: true })
+    }
+  })
+
   it("passes a live abort signal to the injected fetch", async () => {
     const directory = await mkdtemp(join(tmpdir(), "b4-calico-signal-"))
     const outputPath = join(directory, "calico.yaml")
@@ -411,21 +445,43 @@ describe("Calico manifest download", () => {
     }
   })
 
-  it("rejects non-ok responses with the HTTP status", async () => {
+  it("aborts the retry delay at the original 30-second deadline", async () => {
+    vi.useFakeTimers()
+    const fetchImpl = vi.fn<typeof fetch>(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 29_999))
+      return new Response(null, { status: 503 })
+    })
+    const rejection = rejectedError(
+      downloadAndPrepareCalico("unused", calicoPolicy(encode("")), fetchImpl),
+    )
+
+    await vi.advanceTimersByTimeAsync(30_000)
+    expect((await rejection).message).toMatch(/timed out.*30 seconds/i)
+    expect(fetchImpl).toHaveBeenCalledOnce()
+    expect(vi.getTimerCount()).toBe(0)
+  })
+
+  it.each([
+    [{ status: 503, statusText: "Service Unavailable" }, 2],
+    [{ status: 503, headers: { "Retry-After": "60" } }, 1],
+    [{ status: 404 }, 1],
+    [{ status: 500 }, 1],
+  ] as const)("reports HTTP %o after %i request(s)", async (init, attempts) => {
     const directory = await mkdtemp(join(tmpdir(), "b4-calico-status-"))
     const outputPath = join(directory, "calico.yaml")
     const raw = encode(syntheticManifest())
-    const fetchImpl: typeof fetch = async () =>
-      new Response("unavailable", { status: 503, statusText: "Service Unavailable" })
+    const fetchImpl = vi.fn<typeof fetch>(async () => new Response("unavailable", init))
 
     try {
       await writeFile(outputPath, "existing destination", "utf8")
 
+      vi.spyOn(timers, "setTimeout").mockResolvedValue(undefined)
       const error = await rejectedError(
         downloadAndPrepareCalico(outputPath, calicoPolicy(raw), fetchImpl),
       )
 
-      expect(error.message).toMatch(/503/)
+      expect(error.message).toContain(`HTTP ${init.status}`)
+      expect(fetchImpl).toHaveBeenCalledTimes(attempts)
       await expect(readFile(outputPath, "utf8")).resolves.toBe("existing destination")
       expect(await readdir(directory)).toEqual(["calico.yaml"])
     } finally {
@@ -440,7 +496,7 @@ describe("Calico manifest download", () => {
     const bodyReadCause = new Error("synthetic response body failure")
     const response = new Response()
     vi.spyOn(response, "arrayBuffer").mockRejectedValue(bodyReadCause)
-    const fetchImpl: typeof fetch = async () => response
+    const fetchImpl = vi.fn<typeof fetch>(async () => response)
 
     try {
       const error = await rejectedError(
@@ -449,26 +505,30 @@ describe("Calico manifest download", () => {
 
       expect(error.message).toBe("Failed to read Calico manifest response body")
       expect(error.cause).toBe(bodyReadCause)
+      expect(fetchImpl).toHaveBeenCalledOnce()
       expect(await readdir(directory)).toEqual([])
     } finally {
       await rm(directory, { recursive: true })
     }
   })
 
-  it("preserves an existing destination when verification fails", async () => {
+  it.each([1, 2])("keeps the file if attempt %i fails verification", async (attempts) => {
     const directory = await mkdtemp(join(tmpdir(), "b4-calico-verification-"))
     const outputPath = join(directory, "calico.yaml")
     const raw = encode(syntheticManifest())
     const policy = { ...calicoPolicy(raw), sha256: "0".repeat(64) }
-    const fetchImpl: typeof fetch = async () => responseWithBytes(raw)
+    const fetchImpl = vi.fn<typeof fetch>(async () => responseWithBytes(raw))
+    if (attempts === 2) fetchImpl.mockResolvedValueOnce(new Response(null, { status: 503 }))
 
     try {
       await writeFile(outputPath, "existing destination", "utf8")
 
+      vi.spyOn(timers, "setTimeout").mockResolvedValue(undefined)
       await expect(downloadAndPrepareCalico(outputPath, policy, fetchImpl)).rejects.toThrow(
         /checksum mismatch/i,
       )
 
+      expect(fetchImpl).toHaveBeenCalledTimes(attempts)
       await expect(readFile(outputPath, "utf8")).resolves.toBe("existing destination")
       expect(await readdir(directory)).toEqual(["calico.yaml"])
     } finally {
