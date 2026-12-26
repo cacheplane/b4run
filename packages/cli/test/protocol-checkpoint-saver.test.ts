@@ -3,7 +3,7 @@ import {
   emptyCheckpoint,
   MemorySaver,
 } from "@langchain/langgraph-checkpoint"
-import { afterEach, expect, it } from "vitest"
+import { afterEach, expect, it, vi } from "vitest"
 import {
   createRuntimeCheckpointSaver,
   createRuntimeNativeParkMinter,
@@ -12,6 +12,7 @@ import {
   verifyRuntimeNativePermission,
 } from "../src/lib/runtime/checkpoint-saver.ts"
 import { createExecutionHost } from "../src/lib/runtime/executor.ts"
+import { publicRevision } from "../src/lib/runtime/state.ts"
 import { body, fixture } from "./fixtures/protocol-admission.ts"
 
 const cleanup: (() => Promise<void>)[] = []
@@ -155,6 +156,55 @@ it.each(["singleton", "batch"] as const)(
   },
   30_000,
 )
+
+it("only rereads the run for writes to a safe head and rejects an unselected head", async () => {
+  const f = await fixture()
+  cleanup.push(() => f.close())
+  const accepted = await f.admit(body({ on_completion: "keep" }))
+  const reads: number[] = []
+  const host = createExecutionHost({
+    storage: f.storage,
+    async invoke({ store, run }) {
+      const saver = createRuntimeCheckpointSaver({
+        store: {
+          ...store,
+          transaction: (callback) =>
+            store.transaction(async (tx) => {
+              const get = vi.spyOn(tx.runs, "get")
+              try {
+                return await callback(tx)
+              } finally {
+                reads.push(get.mock.calls.length)
+                get.mockRestore()
+              }
+            }),
+        },
+        runId: run.run.run_id,
+        namespace: [],
+      })
+      const write = (id: string, task: string) =>
+        saver.putWrites(
+          { configurable: { thread_id: accepted.threadId, checkpoint_id: id } },
+          [["messages", task]],
+          task,
+        )
+      const id = emptyCheckpoint().id
+      await write(id, "new")
+      await write(id, "existing")
+      const other = emptyCheckpoint().id
+      await store.transaction((tx) =>
+        tx.checkpoints.put(publicRevision(other, null, { values: {} }, { agentId: "/chat#agent" })),
+      )
+      await expect(write(other, "unselected")).rejects.toMatchObject({ code: "stale_generation" })
+      return {}
+    },
+  })
+  cleanup.push(() => host.close())
+  await host.tick()
+  await host.idle()
+  expect((await f.snapshot(accepted.threadId)).runs[0]?.run.status).toBe("success")
+  expect(reads).toEqual([1, 1, 2])
+}, 30_000)
 
 it("restores actual native checkpoint versions and concurrent task writes from canonical storage", async () => {
   const f = await fixture()
