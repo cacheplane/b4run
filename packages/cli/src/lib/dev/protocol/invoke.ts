@@ -438,14 +438,19 @@ export async function invokeProtocolRoute(
     entry,
     config,
   })
-  const fork = await store.transaction(async (tx) =>
-    (await tx.receipts.list()).some(
-      (r) =>
-        r.receipt.runId === runId &&
-        r.operation?.method === "state.fork" &&
-        r.operation.resolved.forkContinuation === true,
-    ),
-  )
+  // Admission stores omitted fork input as null. For null or missing input,
+  // only the receipt distinguishes a continuation from an explicit null.
+  const fork =
+    (run.input === null || run.input === undefined) &&
+    (await store.transaction(async (tx) => {
+      const receipts = await tx.receipts.list()
+      return receipts.some(
+        (r) =>
+          r.receipt.runId === runId &&
+          r.operation?.method === "state.fork" &&
+          r.operation.resolved.forkContinuation === true,
+      )
+    }))
   const publish = async (...events: AspMessagesData[]) =>
     store.transaction(async (tx) => {
       for (const data of events)
