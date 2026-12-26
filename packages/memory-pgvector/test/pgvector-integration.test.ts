@@ -1,7 +1,7 @@
 import { approveWithReconcile, memoryCoordinator, prepareMemoryBatch } from "@b4run/memory"
 import { PostgreSqlContainer, type StartedPostgreSqlContainer } from "@testcontainers/postgresql"
 import pg, { Pool } from "pg"
-import { afterAll, beforeAll, describe, expect, test } from "vitest"
+import { afterAll, beforeAll, describe, expect, test, vi } from "vitest"
 import { initSchema, pgvectorMemoryStore } from "../src/index.js"
 
 const enabled = process.env.B4_TEST_PGVECTOR === "1"
@@ -381,6 +381,58 @@ describe.skipIf(!enabled)("pgvector integration", () => {
       } finally {
         client.release()
       }
+    } finally {
+      await pool.end()
+    }
+  })
+
+  test("keyword recall fetches counts for the full filtered corpus in one query after a hit", async () => {
+    const pool = new Pool({ connectionString: url })
+    const store = pgvectorMemoryStore({
+      pool,
+      dimensions: 3,
+      tablePrefix: "recall_counts",
+      recall: { candidatePool: 2 },
+    })
+    const scope = {
+      namespace: "ns",
+      kind: "semantic" as const,
+      since: "2026-01-01T00:00:00.000Z",
+      until: "2026-02-01T00:00:00.000Z",
+      now: "2026-01-15T00:00:00.000Z",
+    }
+    try {
+      await store.put(rec("a", "ns", "common"))
+      await store.put(rec("b", "ns", "rare"))
+      await store.put(rec("c", "ns", "common"))
+      await store.put(rec("d", "ns", "!"))
+      await store.put(rec("other", "elsewhere", "rare"))
+      await store.put({ ...rec("pending", "ns", "rare"), status: "candidate" })
+      await store.put({ ...rec("event", "ns", "rare"), kind: "episodic" })
+      await store.put({ ...rec("early", "ns", "rare"), effectiveAt: "2025-12-31T00:00:00.000Z" })
+      await store.put({ ...rec("late", "ns", "rare"), effectiveAt: scope.until })
+      await store.put({ ...rec("expired", "ns", "rare"), expiresAt: scope.now })
+
+      const query = vi.spyOn(pool, "query")
+      const hits = await store.search({ ...scope, query: "common rare missing" })
+      expect(hits.map((hit) => hit.id)).toEqual(["b", "a"])
+      expect(query).toHaveBeenCalledTimes(2)
+      // The corpus includes "c" outside the candidate pool and "d" with no indexed tokens.
+      await expect(query.mock.results[1]?.value).resolves.toMatchObject({
+        rowCount: 3,
+        rows: expect.arrayContaining([
+          { token: null, n: 4 },
+          { token: "common", n: 2 },
+          { token: "rare", n: 1 },
+        ]),
+      })
+
+      query.mockClear()
+      expect(await store.search({ ...scope, query: "missing" })).toEqual([])
+      expect(query).toHaveBeenCalledTimes(1)
+      query.mockClear()
+      expect(await store.search({ ...scope, query: "" })).toHaveLength(4)
+      expect(query).toHaveBeenCalledTimes(1)
     } finally {
       await pool.end()
     }

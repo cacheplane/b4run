@@ -380,22 +380,22 @@ export function pgvectorMemoryStore(opts: {
     const candidates = (candidateRes.rows as Record<string, unknown>[]).map(rowToRecord)
     if (candidates.length === 0) return []
 
-    // 2) Corpus stats, computed live (nothing cached → nothing to go stale).
-    const corpusRes = await pool.query(
-      `SELECT COUNT(*)::int AS n FROM ${T} m WHERE ${baseSql}`,
-      baseParams,
-    )
-    const corpusSize = (corpusRes.rows[0] as { n: number }).n
-
-    const dfRes = await pool.query(
-      `SELECT t.token AS token, COUNT(DISTINCT t.memory_id)::int AS df
+    // 2) Both live counts share one round trip and snapshot. Tokens are NOT NULL,
+    // so a null token marks the full corpus count, including nonmatching rows.
+    const stats = await pool.query<{ token: string | null; n: number }>(
+      `SELECT NULL::text AS token, COUNT(*)::int AS n FROM ${T} m WHERE ${baseSql}
+       UNION ALL
+       SELECT t.token, COUNT(DISTINCT t.memory_id)::int AS n
          FROM ${TK} t JOIN ${T} m ON m.id = t.memory_id
          WHERE ${baseSql} AND t.token IN (${termPlaceholders}) GROUP BY t.token`,
       [...baseParams, ...terms],
     )
-    const dfByToken = new Map(
-      (dfRes.rows as { token: string; df: number }[]).map((r) => [r.token, r.df]),
-    )
+    let corpusSize = 0
+    const dfByToken = new Map<string, number>()
+    for (const { token, n } of stats.rows) {
+      if (token === null) corpusSize = n
+      else dfByToken.set(token, n)
+    }
 
     // 3) Score + sort via the shared pure ranking core.
     const options: RecallRankingOptions | undefined =
