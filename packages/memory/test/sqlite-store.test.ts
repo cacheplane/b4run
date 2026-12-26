@@ -1,7 +1,7 @@
 import { mkdtempSync, rmSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
-import { DatabaseSync } from "node:sqlite"
+import { DatabaseSync, StatementSync } from "node:sqlite"
 import { Worker } from "node:worker_threads"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { sqliteMemoryStore } from "../src/sqlite-store.js"
@@ -401,6 +401,49 @@ describe("sqliteMemoryStore", () => {
     } finally {
       prepare.mockRestore()
     }
+  })
+
+  it("hybrid: reads the top vectors in bounded batches and restores cosine and id order", async () => {
+    const s = sqliteMemoryStore({ path: ":memory:" })
+    // JavaScript orders this tied pair by UTF-16 code units, opposite to SQLite's UTF-8 order.
+    const ids = ["\u{10000}", "\uE000", ...Array.from({ length: 511 }, (_, i) => `v${i}`)]
+    const ranked = ids.map((id) => rec({ id, namespace: "ns", content: "shipping" }))
+    for (const [i, record] of ranked.entries()) {
+      await s.put(record, { embedding: vec(1, i < 2 ? 0 : i), embeddingModel: EM })
+    }
+    await s.put(rec({ id: "excluded", namespace: "ns", content: "shipping" }), {
+      embedding: vec(-1, 0),
+      embeddingModel: EM,
+    })
+    const all = vi.spyOn(StatementSync.prototype, "all")
+    try {
+      const out = await s.search({
+        namespace: "ns",
+        query: "delivery",
+        queryEmbedding: vec(1, 0),
+        embedderId: EM,
+        vector: { vectorK: ranked.length },
+        limit: ranked.length + 1,
+      })
+      expect(out).toEqual(ranked)
+      const batches = all.mock.calls.filter(([first]) => ids.includes(String(first)))
+      expect(batches.map((params) => params.length)).toEqual([512, 1])
+    } finally {
+      all.mockRestore()
+    }
+  })
+
+  it("hybrid: fuses keyword hits beyond the page before limiting and filtering tags", async () => {
+    const s = sqliteMemoryStore({ path: ":memory:" })
+    const near = rec({ id: "a", namespace: "ns", content: "shipping", tags: ["tracked"] })
+    const both = rec({ id: "z", namespace: "ns", content: "delivery" })
+    await s.put(near, { embedding: vec(1, 0), embeddingModel: EM })
+    await s.put(both, { embedding: vec(0, 1), embeddingModel: EM })
+    const q = { namespace: "ns", query: "delivery", queryEmbedding: vec(1, 0), embedderId: EM }
+    expect(await s.search(q)).toEqual([both, near])
+    expect(await s.search({ ...q, limit: 1 })).toEqual([both])
+    expect(await s.search({ ...q, limit: 1, tags: ["tracked"] })).toEqual([])
+    expect(await s.search({ ...q, embedderId: "absent" })).toEqual([both])
   })
 
   it("hybrid: a semantic-only match (0 shared words) is recalled via the vector list", async () => {
