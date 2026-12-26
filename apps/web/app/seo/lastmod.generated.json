@@ -202,9 +202,9 @@
       "recordDigest": "fbd8a797655a538b9b346d8599f16e88a7764828f45b2628a910f2df1f1e2a53"
     },
     "/docs/cli": {
-      "lastModified": "2026-12-13T23:12:10.039Z",
-      "sourceDigest": "ea6f8687bed461db304e54c707a6a6a3f7ad41d629c6ab9c553162e748141f10",
-      "recordDigest": "6051d855de0dd67d99a69848f5e3836b396034c0921c8639ce4978c202d57794"
+      "lastModified": "2026-12-26T18:08:46.000Z",
+      "sourceDigest": "8dd17be0b086f32b8c5b670cda26a0f08fdcce0f5190ac95f2ecaed94667de9e",
+      "recordDigest": "35827b72663d39353b72ea32fec2fa24bacf6b12a76b4b8da2e4fa841fe116e6"
     },
     "/docs/configuration": {
       "lastModified": "2026-12-24T06:08:09.000Z",
@@ -297,9 +297,9 @@
       "recordDigest": "c02b6e6f37dd5b25a846bc044b6adb2e17e546b4fd9f152806e3e7e78a123805"
     },
     "/docs/memory/distillation": {
-      "lastModified": "2026-12-24T06:08:09.000Z",
-      "sourceDigest": "befb23aa78340641ce8f29b2fbafc8ede47394a3ab3a09f6a87691346cb3854e",
-      "recordDigest": "e11130aecaf28165f8dc6ba218c567d12c80f3fc18af17da14678e5b4c9d04a3"
+      "lastModified": "2026-12-26T18:08:46.000Z",
+      "sourceDigest": "76a9e83219e1af62b33f1da8e179a23c9ef7551ba507f05315b3d03078ea0f7c",
+      "recordDigest": "471b913520e305229eabffe7b7cc853898c5f4ee9d764a93f8790ac79d860f11"
     },
     "/docs/memory/episodes": {
       "lastModified": "2026-09-23T06:30:00.000Z",

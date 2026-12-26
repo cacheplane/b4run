@@ -14,6 +14,7 @@ import {
   runConsolidation,
   runReflection,
 } from "../lib/memory/distill.js"
+import { DistillUsage } from "../lib/memory/distill-usage.js"
 import { CliError, type CommandIo, writeLine } from "../lib/output.js"
 import { resolveIdentityKeys } from "../lib/runtime/resolve-identity.js"
 import {
@@ -28,7 +29,7 @@ interface MemoryOptions {
 }
 
 const DISTILL_FLAGS =
-  "[--dry-run] [--namespace <prefix>] [--model <id>] [--provider <id>] [--max-batches <n>]"
+  "[--dry-run] [--usage] [--namespace <prefix>] [--model <id>] [--provider <id>] [--max-batches <n>]"
 
 const USAGE = [
   "b4 memory <subcommand> [args]",
@@ -253,6 +254,7 @@ async function runDistill(
 ): Promise<void> {
   const usage = `Usage: b4 memory ${command} ${DISTILL_FLAGS}`
   let dryRun = false
+  let modelUsage: DistillUsage | undefined
   let namespacePrefix: string | undefined
   let model: string | undefined
   let provider: string | undefined
@@ -261,6 +263,8 @@ async function runDistill(
     const arg = args[i]
     if (arg === "--dry-run") {
       dryRun = true
+    } else if (arg === "--usage") {
+      modelUsage ??= new DistillUsage()
     } else if (arg === "--namespace") {
       const raw = args[++i]
       if (raw === undefined) throw new CliError(`Missing value for --namespace.\n${usage}`, 1)
@@ -322,7 +326,7 @@ async function runDistill(
     ...(namespacePrefix !== undefined ? { namespacePrefix } : {}),
     // Lazy on purpose: nothing to distill → no provider resolution, no chat
     // model, no API key required. The cron no-op stays free and offline.
-    createModel: () => createDistillModel(config),
+    createModel: () => createDistillModel(config, modelUsage),
   })
 
   if (result.batches > 0 || result.failed > 0) {
@@ -330,6 +334,9 @@ async function runDistill(
       io.stdout,
       `${command}: ${result.batches} batch(es), ${result.written} written, ${result.failed} failed`,
     )
+  }
+  if (modelUsage) {
+    writeLine(io.stdout, JSON.stringify({ command, ...modelUsage.summary() }))
   }
   // Reported AFTER the per-batch lines the engine already printed — partial
   // progress is visible, and the non-zero exit still tells cron something broke.
@@ -379,15 +386,18 @@ function selectProvider(
  * no route's `agent({ retry })` applies. `memory.distill.retry.maxAttempts`
  * (validated by `resolveDistillRetry`, default 3) becomes its `maxRetries`.
  */
-async function createDistillModel(config: ResolvedDistillConfig): Promise<ModelLike> {
+async function createDistillModel(
+  config: ResolvedDistillConfig,
+  usage?: DistillUsage,
+): Promise<ModelLike> {
   const { createChatModel, modelMaxRetries, resolveProvider } = await import("@b4run/langchain")
   const provider = resolveProvider({ model: config.model, provider: config.provider })
-  const model = await createChatModel({
+  const model = (await createChatModel({
     model: config.model,
     provider,
     maxRetries: modelMaxRetries({ maxAttempts: config.retry.maxAttempts }),
-  })
-  return model as ModelLike
+  })) as ModelLike
+  return usage ? usage.track(model) : model
 }
 
 function formatRecord(rec: {

@@ -274,8 +274,8 @@ b4 memory approve <id>
 b4 memory reject <id>
 b4 memory forget <id>
 b4 memory prune [--cap <n>] [--namespace <prefix>]
-b4 memory consolidate [--dry-run] [--namespace <prefix>] [--model <id>] [--provider <id>] [--max-batches <n>]
-b4 memory reflect [--dry-run] [--namespace <prefix>] [--model <id>] [--provider <id>] [--max-batches <n>]
+b4 memory consolidate [--dry-run] [--usage] [--namespace <prefix>] [--model <id>] [--provider <id>] [--max-batches <n>]
+b4 memory reflect [--dry-run] [--usage] [--namespace <prefix>] [--model <id>] [--provider <id>] [--max-batches <n>]
 ```
 
 Subcommands:
@@ -298,11 +298,12 @@ Subcommands:
   `candidate` by default. Approve them with `approve <id>` or the Inspector.
 
 `consolidate` and `reflect` share the same flags. Below the configured
-thresholds, both print one line and exit `0` without creating a model or
+thresholds, both report no work and exit `0` without creating a model or
 needing an API key. So it's safe to run the cron recipe
 (`b4 memory consolidate && b4 memory reflect`) nightly on any app. Their flags:
 
 - `--dry-run`: report the plan without making any model call.
+- `--usage` adds a [JSON summary of model invocations and token counts](/docs/memory/distillation#cost) to stdout.
 - `--namespace <prefix>`: scope the pass.
 - `--model <id>` / `--provider <id>`: override `memory.distill`.
 - `--max-batches <n>`: cap the work (and spend) for one invocation.

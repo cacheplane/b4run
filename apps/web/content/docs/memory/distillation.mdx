@@ -19,6 +19,7 @@ b4 memory reflect --dry-run --namespace 'workspace=my-app|route=/support' --max-
 ```
 
 - `--dry-run` selects and reports work, but constructs no model, makes no model calls, and writes nothing.
+- `--usage` appends a [model usage summary](#cost) to the normal output.
 - `--namespace <prefix>` narrows the pass to matching namespaces.
 - `--model <id>` and `--provider <id>` override model selection.
 - `--max-batches <n>` caps batches for consolidation and namespaces for reflection.
@@ -76,7 +77,15 @@ Decide how long operators need the evidence, and whether an external audit store
 
 ## Cost
 
-Each selected consolidation batch uses one model call. Each selected reflection namespace uses one model call, even when it produces the no-insight sentinel. Control spend with thresholds, `maxBatches`, a narrow namespace prefix, and `--dry-run` before the first live pass.
+Each consolidation batch or reflection namespace that reaches the model uses one invocation, even when reflection produces no insights. Control spend with thresholds, `maxBatches`, a narrow namespace prefix, and `--dry-run` before the first live pass.
+
+Use `b4 memory reflect --usage` or `b4 memory consolidate --usage` to append one JSON line to stdout, even when a batch fails.
+
+```json
+{"command":"reflect","invocations":2,"inputTokens":{"total":120,"missing":0},"outputTokens":{"total":8,"missing":1}}
+```
+
+`invocations` counts calls to `model.invoke`, including rejections. Empty passes and dry runs report zero calls. Each `total` sums only valid counts from LangChain's `usage_metadata` and is `null` when none were reported. Each `missing` counts invocations without that field's usable value. In this example only one reply reported output tokens. The summary excludes SDK retries, provider request counts and cost estimates.
 
 The default model is `gpt-5.4-mini`. The provider follows the resolved model unless you set one explicitly. In production, pin the model and provider if a change would affect cost or output shape.
 
