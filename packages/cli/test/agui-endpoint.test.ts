@@ -31,7 +31,7 @@ import {
   START,
   StateGraph,
 } from "@langchain/langgraph"
-import type { BaseCheckpointSaver } from "@langchain/langgraph-checkpoint"
+import { type BaseCheckpointSaver, emptyCheckpoint } from "@langchain/langgraph-checkpoint"
 import { afterEach, expect, it, vi } from "vitest"
 import { createAimock } from "../../testing/dist/aimock-runner.js"
 import { script } from "../../testing/dist/fixture-builder.js"
@@ -973,6 +973,80 @@ it("holds a resume claim until a disconnected route source unwinds", async () =>
     })
     .toBe(200)
   await first.body?.cancel().catch(() => undefined)
+})
+
+it.each(["existing", "empty"])(
+  "anchors an %s thread with the single checkpoint read under the run slot",
+  async (kind) => {
+    const threadId = "anchor-thread"
+    const config = { configurable: { thread_id: threadId, checkpoint_ns: "" } }
+    const runRegistry = createRunRegistry()
+    const liveTurnHub = createLiveTurnHub()
+    const open = vi.spyOn(liveTurnHub, "open")
+    const saver = new MemorySaver()
+    const head = kind === "existing" ? emptyCheckpoint() : undefined
+    const routes = ["/prior#agent", "/other#agent"]
+    if (head) {
+      const metadata = {
+        source: "loop" as const,
+        step: 1,
+        parents: {},
+        "b4:checkpoint-routes": { checkpointId: head.id, routes },
+      }
+      await saver.put(config, head, metadata)
+    }
+    const put = vi.spyOn(saver, "put")
+    const read = saver.getTuple.bind(saver)
+    const readsBeforeOpen: boolean[] = []
+    vi.spyOn(saver, "getTuple").mockImplementation(async (request) => {
+      const underSlot = runRegistry.has(threadId)
+      if (!open.mock.calls.length) readsBeforeOpen.push(underSlot)
+      // The previous run advanced the head between the peek and the slot.
+      if (!underSlot && head) return { config, checkpoint: emptyCheckpoint() }
+      return read(request)
+    })
+    const { port } = await setupControlledServer({
+      checkpointer: saver,
+      liveTurnHub,
+      runRegistry,
+      streamRoute: async function* () {
+        yield { type: "done", output: { ok: true } }
+      },
+    })
+    const { response } = await postRun(port, { threadId, runId: "anchor", messages: [] })
+    expect(response.status).toBe(200)
+    expect(open).toHaveBeenCalledWith(
+      expect.objectContaining({
+        anchorCheckpointId: head?.id ?? null,
+        anchorRouteKeys: head ? routes : [],
+      }),
+    )
+    expect(put).not.toHaveBeenCalled()
+    expect(readsBeforeOpen).toEqual([false, true])
+  },
+)
+
+it("fails the run and releases its slot if the mandatory client park recheck fails", async () => {
+  const saver = new MemorySaver()
+  vi.spyOn(saver, "getTuple")
+    .mockResolvedValueOnce(undefined)
+    .mockRejectedValueOnce(new Error("checkpoint recheck failed"))
+  const runRegistry = createRunRegistry()
+  const liveTurnHub = createLiveTurnHub()
+  const open = vi.spyOn(liveTurnHub, "open")
+  const { port } = await setupControlledServer({
+    checkpointer: saver,
+    liveTurnHub,
+    runRegistry,
+    streamRoute: async function* () {
+      yield { type: "done", output: { ok: true } }
+    },
+  })
+  const response = await requestRun(port, { threadId: "recheck", runId: "run", messages: [] })
+  expect(response.status).toBe(500)
+  expect(await response.text()).toContain("checkpoint recheck failed")
+  expect(open).not.toHaveBeenCalled()
+  expect(runRegistry.activeCount()).toBe(0)
 })
 
 it("stamps a turn whose client disconnected as stopped, once the route source unwinds", async () => {
