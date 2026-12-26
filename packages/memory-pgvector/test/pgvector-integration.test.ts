@@ -24,6 +24,34 @@ function rec(id: string, namespace: string, content: string) {
   }
 }
 
+test("reindex sends one token INSERT per 1024 distinct tokens", async () => {
+  const inserts: unknown[][] = []
+  const client = {
+    async query(sql: string, params: unknown[]) {
+      if (sql.startsWith("INSERT INTO public.batch_tokens")) inserts.push(params)
+    },
+    release() {},
+  }
+  const pool = { connect: async () => client } as unknown as Pool
+  const store = pgvectorMemoryStore({ pool, dimensions: 3, tablePrefix: "batch" })
+  const tokens = Array.from({ length: 1024 }, (_, i) => `term${i}`)
+  const record = rec("one", "ns", tokens.join(" "))
+  await store.put(record)
+  expect(inserts).toHaveLength(1)
+  expect(inserts[0]).toEqual([record.id, tokens])
+
+  inserts.length = 0
+  await store.put({ ...record, tags: ["term0", "extra"] })
+  expect(inserts).toEqual([
+    [record.id, tokens],
+    [record.id, ["extra"]],
+  ])
+
+  inserts.length = 0
+  await store.put({ ...record, content: "!" })
+  expect(inserts).toHaveLength(0)
+})
+
 describe.skipIf(!enabled)("pgvector integration", () => {
   beforeAll(async () => {
     container = await new PostgreSqlContainer("pgvector/pgvector:pg16").start()
@@ -32,6 +60,38 @@ describe.skipIf(!enabled)("pgvector integration", () => {
 
   afterAll(async () => {
     await container?.stop()
+  })
+
+  test("a failed second token batch rolls back the record and its keyword index", async () => {
+    const pool = new Pool({ connectionString: url })
+    const store = pgvectorMemoryStore({ pool, dimensions: 3, tablePrefix: "batch" })
+    const terms = Array.from({ length: 1022 }, (_, i) => `term${i}`)
+    const original = {
+      ...rec("one", "ns", `${terms.join(" ")} NULL null`),
+      tags: ["term0", "green"],
+      data: { topic: "green leaves" },
+    }
+    const expected = [...terms, "null", "green", "leaves"].sort()
+    async function tokens() {
+      const result = await pool.query<{ token: string }>(
+        "SELECT token FROM batch_tokens WHERE memory_id = $1",
+        [original.id],
+      )
+      return result.rows.map((row) => row.token).sort()
+    }
+    try {
+      await store.put(original)
+      expect(await tokens()).toEqual(expected)
+      await pool.query("ALTER TABLE batch_tokens ADD CONSTRAINT injected CHECK (token <> 'fail')")
+      await expect(store.put({ ...original, data: { topic: "fail" } })).rejects.toThrow(/injected/)
+      expect(await store.get(original.id)).toEqual(original)
+      expect(await tokens()).toEqual(expected)
+
+      await store.put(rec(original.id, "ns", "!"))
+      expect(await tokens()).toEqual([])
+    } finally {
+      await pool.end()
+    }
   })
 
   test("survives Postgres terminating an idle pooled connection", async () => {
