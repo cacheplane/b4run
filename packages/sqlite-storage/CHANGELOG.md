@@ -1,5 +1,13 @@
 # @b4run/sqlite-storage
 
+## 0.15.17
+
+### Patch Changes
+
+- @b4run/permissions@0.15.17
+- @b4run/sdk@0.15.17
+- @b4run/workspace@0.15.17
+
 ## 0.15.16
 
 ### Patch Changes

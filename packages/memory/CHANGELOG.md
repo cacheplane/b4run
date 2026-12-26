@@ -1,5 +1,15 @@
 # @b4run/memory
 
+## 0.15.17
+
+### Patch Changes
+
+- 4261aa8: Reduce memory use during SQLite lookups and searches by skipping stored embeddings when reading memory records. Hybrid search still loads the vectors it needs for scoring.
+- d27b42c: Reduce SQLite write overhead by indexing larger sets of short keywords in batches within a transaction.
+- cd24feb: Reduce SQLite queries during hybrid memory search by fetching ranked vector matches in batches of up to 512 records.
+  - @b4run/sdk@0.15.17
+  - @b4run/sqlite-storage@0.15.17
+
 ## 0.15.16
 
 ### Patch Changes
