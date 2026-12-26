@@ -498,6 +498,43 @@ describe.skipIf(!enabled)("pgvector integration", () => {
     }
   })
 
+  test("hybrid recall uses at most six queries on a keyword hit and five on a miss", async () => {
+    // Both pool.query and the checked-out vector transaction reach this pool's clients.
+    class RecallClient extends pg.Client {}
+    const pool = new Pool({ connectionString: url, Client: RecallClient })
+    const store = pgvectorMemoryStore({ pool, dimensions: 3, tablePrefix: "hybrid_budget" })
+    const query = vi.spyOn(RecallClient.prototype, "query")
+    const scope = {
+      namespace: "ns",
+      queryEmbedding: new Float32Array([1, 0, 0]),
+      embedderId: "test",
+      now: "2026-01-15T00:00:00.000Z",
+    }
+    try {
+      await store.put(rec("keyword", "ns", "shipping"))
+      await store.put(rec("vector", "ns", "delivery"), {
+        embedding: scope.queryEmbedding,
+        embeddingModel: scope.embedderId,
+      })
+
+      // Four vector transaction calls plus keyword candidates and, only on a hit, counts.
+      query.mockClear()
+      const hits = await store.search({ ...scope, query: "shipping" })
+      expect(hits.map((hit) => hit.id).sort()).toEqual(["keyword", "vector"])
+      expect(query).toHaveBeenCalled()
+      expect(query.mock.calls.length).toBeLessThanOrEqual(6)
+
+      query.mockClear()
+      const vectorOnly = await store.search({ ...scope, query: "missing" })
+      expect(vectorOnly.map((hit) => hit.id)).toEqual(["vector"])
+      expect(query).toHaveBeenCalled()
+      expect(query.mock.calls.length).toBeLessThanOrEqual(5)
+    } finally {
+      query.mockRestore()
+      await pool.end()
+    }
+  })
+
   test("halfvec update preserves the stored embedding without recomputing changed content", async () => {
     const store = pgvectorMemoryStore({
       connectionString: url,
