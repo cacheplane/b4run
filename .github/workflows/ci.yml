@@ -960,15 +960,13 @@ jobs:
 
       - name: kubeconform (default values) — b4-sandbox-infra
         run: |
-          helm template test charts/b4-sandbox-infra \
-            | kubeconform -strict -summary -ignore-missing-schemas
+          bash scripts/validate-chart.sh charts/b4-sandbox-infra
 
       - name: kubeconform (restricted PSS, reaper disabled) — b4-sandbox-infra
         run: |
-          helm template test charts/b4-sandbox-infra \
+          bash scripts/validate-chart.sh charts/b4-sandbox-infra \
             --set podSecurityStandard.enforce=restricted \
-            --set reaper.enabled=false \
-            | kubeconform -strict -summary -ignore-missing-schemas
+            --set reaper.enabled=false
 
       - name: Helm lint (strict) — b4-app
         run: helm lint --strict charts/b4-app
@@ -978,18 +976,19 @@ jobs:
 
       - name: kubeconform (default values) — b4-app
         run: |
-          helm template test charts/b4-app --set image.repository=example/app \
-            | kubeconform -strict -summary -ignore-missing-schemas
+          bash scripts/validate-chart.sh charts/b4-app --set image.repository=example/app
 
       - name: kubeconform (full override) — b4-app
         run: |
-          helm template test charts/b4-app \
+          bash scripts/validate-chart.sh charts/b4-app \
             --set image.repository=example/app \
             --set ingress.enabled=true \
             --set ingress.host=app.example.com \
             --set autoscaling.enabled=true \
-            --set podDisruptionBudget.enabled=true \
-            | kubeconform -strict -summary -ignore-missing-schemas
+            --set podDisruptionBudget.enabled=true
+
+      - name: Test kubeconform download retries
+        run: bash scripts/validate-chart.test.sh
 
   sandbox-k8s:
     needs: metadata_scope
