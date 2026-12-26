@@ -52,7 +52,7 @@ describe("b4 memory flag parsing", () => {
     ["prune", ["--namespace", "team/a"]],
     ["consolidate", ["--dry-run"]],
     ["consolidate", ["--max-batches", "2"]],
-    ["reflect", ["--dry-run", "--namespace", "team/a"]],
+    ["reflect", ["--dry-run", "--usage", "--namespace", "team/a"]],
     ["reflect", ["--model", "gpt-5-mini", "--provider", "openai"]],
   ])("accepts documented flags on `memory %s`", async (subcommand, flags) => {
     const { error, stderr } = await parse(["memory", subcommand, ...flags])
@@ -92,6 +92,7 @@ describe("b4 memory --help", () => {
       "consolidate",
       "reflect",
       "--dry-run",
+      "--usage",
       "--cap",
     ]) {
       expect(help).toContain(expected)
