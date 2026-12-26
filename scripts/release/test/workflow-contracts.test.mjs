@@ -155,8 +155,9 @@ const SCRIPT_PIN_PATH = path.join(ROOT, SCRIPT_PIN_FIXTURE)
 // A later authenticated evidence-only PR may update derived data pins and this checksum.
 // Repinned for the three Agent Protocol SDK contract subpaths and packed asset inventory.
 // Repinned for the bounded snapshot of complete GitHub Release inventories.
+// Repinned for test-only push detection and fresh immutable publication audit batches.
 const STARTING_SCRIPT_PIN_SHA256 =
-  "a1b252e668965ed677628c5ef5b680ca7800dea472ddcb2a97ab1004d5609eb5"
+  "5fe2cf01ab7d6d1bee5e3896ab4881e751f3d10b5e0d9926fe1b1970cde2f5cd"
 const SHA256_HEX = /^[0-9a-f]{64}$/u
 const workflowExpression = (value) => `\${{ ${value} }}`
 const SCRIPT_REFERENCE = /(?:^|[\s;&|"'(])(scripts\/[\w.-]+(?:\/[\w.-]+)*)/gu
@@ -4171,6 +4172,12 @@ test("all scripts reachable from final release ownership match audited content p
     Object.keys(pins.scripts),
   )
   assert.deepEqual(Object.keys(pins.scripts).sort(), reachable)
+  for (const file of ["scripts/test.mjs", "scripts/test.test.mjs"]) {
+    assert.ok(
+      !reachable.includes(file),
+      `Remove ${file} from the maintenance exception before release use`,
+    )
+  }
   // Reached only by import, never by a workflow command line: the strict command runner and the
   // systemd containment builder every smoke lane executes through, and the release CLI's whole
   // sibling graph, which it loads through its injected `new URL(..., import.meta.url)` loader.

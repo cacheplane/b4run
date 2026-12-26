@@ -14,6 +14,7 @@ import {
   parseHistoricalNpmAuditResult,
   parseIncidentNpmAuditResult,
   parseNpmAuditSignatures,
+  verifyPublishedPackageBatch,
 } from "../npm-audit.mjs"
 import { createStrictSmokeProcessRunner } from "../smoke-process-runner.mjs"
 import {
@@ -750,6 +751,40 @@ async function batchVerifier(run, fileSystem = fs, signal = new AbortController(
     },
   })
 }
+test("published verification retries a settled transient once with a fresh complete audit", async () => {
+  const input = { entries: BATCH_ENTRIES, candidate: BATCH_CANDIDATE }
+  const unavailable = { exitCode: 1, stdout: errorOutput("E503") }
+  const valid = { exitCode: 0, stdout: batchOutput() }
+  for (const [first, second, expected] of [
+    [unavailable, valid, 2],
+    [unavailable, unavailable, 2],
+    [{ exitCode: 1, stdout: errorOutput("EINTEGRITY") }, valid, 1],
+    [{ exitCode: 1, stdout: errorOutput("E401") }, valid, 1],
+    [{ exitCode: 0, stdout: batchOutput(BATCH_ENTRIES.slice(1)) }, valid, 1],
+    [{ exitCode: 0, stdout: "{" }, valid, 1],
+    [new Error("E503"), valid, 1],
+  ]) {
+    const roots = []
+    const verifier = await batchVerifier(async ({ cwd }) => {
+      roots.push(cwd)
+      if (first instanceof Error) throw first
+      return roots.length === 1 ? first : second
+    })
+    try {
+      const result = verifyPublishedPackageBatch(verifier, input)
+      if (first === unavailable && second === valid) {
+        assert.equal((await result).length, BATCH_ENTRIES.length)
+      } else {
+        await assert.rejects(result)
+      }
+      assert.equal(roots.length, expected)
+      assert.equal(new Set(roots).size, expected)
+    } finally {
+      await verifier.dispose()
+    }
+  }
+})
+
 test("batch audits the whole inventory once in a fresh exact tree on every call", async () => {
   const roots = []
   const verifier = await batchVerifier(async ({ cwd }) => {

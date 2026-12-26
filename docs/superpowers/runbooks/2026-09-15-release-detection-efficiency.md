@@ -37,6 +37,36 @@ errors inside the original deadline and cumulative byte budget. Unsettled
 transport errors and invalid successful content remain failures. Signed-download
 requests do not receive GitHub credentials.
 
+## Test-runner edits and published package verification
+
+On a non-version push, the controller ignores content changes to the existing
+regular files `scripts/test.mjs` and `scripts/test.test.mjs` when comparing
+maintenance inputs. Both trees must show mode `100644`. Adding, removing,
+renaming or changing the mode of either file still triggers discovery. The
+workflow contract checks that neither file is reachable from a release workflow.
+Remove the exception before using either script in a release.
+
+The push for [#1193](https://github.com/cacheplane/b4run/pull/1193) changed
+both files. The previous blanket rule for `scripts/` routed it through global
+discovery. During that scan the controller could not establish npm proof for
+three packages in v0.15.11. Without a complete set it could not reproduce the
+published receipt. The [second attempt](https://github.com/cacheplane/b4run/actions/runs/51878981857/attempts/2)
+found no candidate. The first report did not identify the underlying npm error.
+
+During a required scan, a complete immutable publication uses one fresh
+`npm audit signatures` command for the sealed package set. Each package still
+needs its exact signature, provenance, registry metadata and tarball bytes.
+Drafts, partial inventories and the v0.15.5 incident retain their individual
+checks. A settled npm error on the transient allowlist permits one retry after
+one second in a fresh consumer within the original runner budget. Malformed,
+missing or invalid evidence blocks verification. The controller never combines
+partial batches or reuses proofs across observations.
+
+A local read-only comparison used npm 11.17.0 and the v0.15.11 manifest from
+the original report. One batch took 13.5 seconds versus 93.7 seconds across
+21 individual commands. All 21 proof objects matched. This sample measures
+only the npm commands and consumer setup. Registry latency varies.
+
 ## Local ordinary-push check
 
 Using the real Git and inventory readers, historical source merge

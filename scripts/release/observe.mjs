@@ -42,7 +42,7 @@ import {
   validatePublicationAuditAssets,
   verifyReleaseAttestationAnchor,
 } from "./metadata.mjs"
-import { NPM_AUDIT_VERIFIER } from "./npm-audit.mjs"
+import { NPM_AUDIT_VERIFIER, verifyPublishedPackageBatch } from "./npm-audit.mjs"
 import { canonicalNpmEvidenceBytes } from "./npm-evidence.mjs"
 import { planRelease } from "./planner.mjs"
 import { routeRecoveryCandidate } from "./recovery/observe.mjs"
@@ -453,6 +453,16 @@ async function unchangedReleaseMaintenanceInputs(git, ref) {
         // Regular prose and pending changeset notes do not steer maintenance.
         // Executable/symlink Markdown remains an input, including mode changes.
         if (match[1] === "100644" && /^(?:[^/]+|\.changeset\/[^/]+)\.md$/u.test(path)) continue
+        // Ignore only the blob ID of these two non-release runners. Keep the
+        // path and mode so additions, deletions and executable changes still scan.
+        // The workflow contract checks neither file enters the release graph.
+        if (
+          match[1] === "100644" &&
+          (path === "scripts/test.mjs" || path === "scripts/test.test.mjs")
+        ) {
+          entries.push(`100644 blob\t${path}`)
+          continue
+        }
         // Root configuration, dependency manifests, local actions, scripts,
         // recovery intents and terminal records remain maintenance triggers.
         if (
@@ -907,6 +917,35 @@ export async function observeProductionCandidate({
     }
   }
   try {
+    // Only complete immutable publications can share one fresh npm command.
+    // Drafts, partial publications and the 0.15.5 incident keep individual proofs.
+    let packageVerifier = npmAuditVerifier
+    if (
+      releaseState.release.status === "published" &&
+      releaseState.release.immutable === true &&
+      identity.version !== HISTORICAL_0155_INCIDENT.version &&
+      observedArtifactState.manifest !== null &&
+      registryResults.every(({ result }) => result.status === "PRESENT") &&
+      typeof npmAuditVerifier?.verifyPackages === "function"
+    ) {
+      try {
+        packageVerifier = await publishedPackageVerifier(
+          npmAuditVerifier,
+          observedArtifactState.manifest.packages,
+          identity,
+        )
+      } catch {
+        // A failed batch cannot be repaired by mixing in individual results.
+        addDiagnostic(
+          diagnostics,
+          "npm",
+          "audit-signatures",
+          "AMBIGUOUS",
+          "OFFICIAL_NPM_BATCH_FAILED",
+        )
+        packageVerifier = null
+      }
+    }
     for (const { expected, result } of registryResults) {
       registryPackages.push(
         await mapProductionRegistryPackage({
@@ -915,7 +954,7 @@ export async function observeProductionCandidate({
           candidate: identity,
           manifest: observedArtifactState.manifest,
           npm,
-          npmAuditVerifier,
+          npmAuditVerifier: packageVerifier,
           diagnostics,
           historicalContext:
             historicalRecord === null
@@ -3742,6 +3781,28 @@ function productionRecovery({ candidate, artifactState, releaseState, npmEvidenc
     auditDispatch,
     auditResult: releaseState.auditResult,
   }
+}
+
+async function publishedPackageVerifier(verifier, entries, candidate) {
+  const rows = snapshotJson(await verifyPublishedPackageBatch(verifier, { entries, candidate }))
+  // The official batch verifier returns one proof per sealed entry in input order.
+  if (!Array.isArray(rows) || rows.length !== entries.length) {
+    throw new Error("Incomplete npm audit batch")
+  }
+  const proofs = new Map()
+  for (const [index, entry] of entries.entries()) {
+    const row = rows[index]
+    if (
+      row?.name !== entry.name ||
+      row.version !== entry.version ||
+      proofs.has(entry.name) ||
+      !exactNpmAuditEvidence(row, candidate)
+    ) {
+      throw new Error("Invalid npm audit batch identity")
+    }
+    proofs.set(entry.name, row)
+  }
+  return { verifyPackage: ({ entry }) => proofs.get(entry.name) }
 }
 
 async function mapProductionRegistryPackage({

@@ -676,11 +676,28 @@ function auditDiagnostic(result) {
   }
 }
 
+class TransientBatchFailure extends Error {}
+
+// Only immutable publication observations opt in. Each call builds a new consumer
+// and uses the same bounded runner. No partial output survives a failed attempt.
+export async function verifyPublishedPackageBatch(verifier, input) {
+  const request = deepFreeze(snapshotJson(input))
+  try {
+    return await verifier.verifyPackages(request)
+  } catch (error) {
+    if (!(error instanceof TransientBatchFailure)) throw error
+    await new Promise((resolve) => setTimeout(resolve, 1000))
+    return verifier.verifyPackages(request)
+  }
+}
+
 function auditFailure(log, diagnostic, classification) {
   const safe = Object.freeze({ ...diagnostic, classification })
   log(safe)
   // Recovery/batch callers have no logger; existing CLI errors still retain this safe metadata.
-  throw new Error(`npm audit signatures failed: ${JSON.stringify(safe)}`)
+  const message = `npm audit signatures failed: ${JSON.stringify(safe)}`
+  if (classification === "batch-transient") throw new TransientBatchFailure(message)
+  throw new Error(message)
 }
 
 function validateBatchContext(input) {
