@@ -188,7 +188,7 @@ function rowToRecord(row: Record<string, unknown>): MemoryRecord {
   }
 }
 
-// Codepoint compare — matches SQLite BINARY collation, no ICU dependence.
+// JavaScript compares UTF-16 code units, which can differ from SQLite's UTF-8 order.
 function cmp(a: string, b: string): number {
   return a < b ? -1 : a > b ? 1 : 0
 }
@@ -221,6 +221,26 @@ export function sqliteMemoryStore(opts: {
   function getById(id: string): MemoryRecord | null {
     const row = db.prepare(`SELECT ${RECORD_COLUMNS} FROM memories m WHERE m.id = ?`).get(id)
     return row ? rowToRecord(row) : null
+  }
+
+  function getRankedRecords(ids: string[]): MemoryRecord[] {
+    const records: MemoryRecord[] = []
+    // Bound the parameter count even for a large caller-supplied vectorK.
+    const batchSize = 512
+    for (let i = 0; i < ids.length; i += batchSize) {
+      const batch = ids.slice(i, i + batchSize)
+      const placeholders = batch.map(() => "?").join(",")
+      const rows = db
+        .prepare(`SELECT ${RECORD_COLUMNS} FROM memories m WHERE m.id IN (${placeholders})`)
+        .all(...batch)
+      // IN has no ordering guarantee. Replay the ranks, skipping any rows that disappeared.
+      const byId = new Map(rows.map((row) => [row.id, rowToRecord(row)]))
+      for (const id of batch) {
+        const record = byId.get(id)
+        if (record) records.push(record)
+      }
+    }
+    return records
   }
 
   function putRecord(
@@ -558,7 +578,7 @@ export function sqliteMemoryStore(opts: {
           )
           .all(...baseParams, q.embedderId) as { id: string; embedding: Uint8Array }[]
         const queryEmbedding = q.queryEmbedding
-        const vectorRanked = vecRows
+        const vectorIds = vecRows
           .map((r) => {
             const emb = new Float32Array(
               r.embedding.buffer.slice(
@@ -570,8 +590,8 @@ export function sqliteMemoryStore(opts: {
           })
           .sort((a, b) => b.sim - a.sim || cmp(a.id, b.id))
           .slice(0, vectorK)
-          .map((r) => getById(r.id))
-          .filter((r): r is MemoryRecord => r !== null)
+          .map((r) => r.id)
+        const vectorRanked = getRankedRecords(vectorIds)
 
         // One half-life knob: fall back to the shared recall tuning so a
         // configured recall.recencyHalfLifeMs governs hybrid recency too.
