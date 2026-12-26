@@ -2,7 +2,7 @@ import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync 
 import { join } from "node:path"
 import { wrapToolWithConstraint } from "@b4run/core"
 import { createPermissionsStore } from "@b4run/permissions/node"
-import { expect, it } from "vitest"
+import { expect, it, vi } from "vitest"
 import { openSubscription } from "../src/lib/dev/protocol/subscriptions.ts"
 import { createExecutionHost } from "../src/lib/runtime/executor.ts"
 import {
@@ -408,6 +408,34 @@ it("applies an Always intent through the same configured domain after recreating
     )?.status,
   ).toBe("applied")
 })
+it.each(["once", "always"])(
+  "rejects a duplicate dispatch added during %s permission preparation",
+  async (decision) => {
+    const f = await setup(1, { rules: true })
+    const result = await f.respond(
+      f.command(f.answers.map((a) => ({ ...a, response: { ...a.response, decision } }))),
+    )
+    const before = await f.f.snapshot(f.accepted.threadId)
+    const dispatch = required(
+      before.inbox.find((entry) => entry.kind === "dispatch" && entry.runId === result.runId),
+    )
+    const complete = f.service.completePreparation.bind(f.service)
+    const preparation = vi
+      .spyOn(f.service, "completePreparation")
+      .mockImplementationOnce(async (tx, runId, proof) => {
+        const outcome = await complete(tx, runId, proof)
+        if (outcome === "ready") await tx.inbox.put({ ...dispatch, entryId: crypto.randomUUID() })
+        return outcome
+      })
+    try {
+      await expect(f.host.tick()).rejects.toThrow("Accepted Run has no unique durable dispatch")
+      expect(await f.f.snapshot(f.accepted.threadId)).toEqual(before)
+      expect(f.effects()).toBe(0)
+    } finally {
+      preparation.mockRestore()
+    }
+  },
+)
 it("defers protected execution on actual remembered-rule I/O failure, then retries the accepted Run", async () => {
   const f = await setup(1, { rules: true })
   const result = await f.respond(
