@@ -314,8 +314,7 @@ const DISPATCH_SUCCESS: ReadonlySet<WorkOrderState> = new Set<WorkOrderState>([
 function tailEvents(id: string, after: number): number {
   let last = after
   try {
-    for (const event of read((reader) => reader.events(id))) {
-      if (event.seq <= last) continue
+    for (const event of read((reader) => reader.events(id, after))) {
       last = event.seq
       process.stderr.write(`${JSON.stringify(event)}\n`)
     }

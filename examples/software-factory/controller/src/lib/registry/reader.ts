@@ -18,7 +18,7 @@ import { createWorkOrderStore } from "./work-orders.js"
 export interface RegistryReader {
   show(id: string): WorkOrderRow | null
   list(): WorkOrderRow[]
-  events(id: string): FactoryEvent[]
+  events(id: string, afterSeq?: number): FactoryEvent[]
   evidence(id: string): {
     candidate: Candidate | null
     receipt: Receipt | null
@@ -82,7 +82,7 @@ export function openRegistryReader(path: string): RegistryReader {
     db,
     show: (id) => store.get(id),
     list: () => store.list(),
-    events: (id) => store.events(id),
+    events: (id, afterSeq) => store.events(id, afterSeq),
     delivery: (id) => store.delivery(id),
     outbox: (id) => outbox.get(id),
     evidence(id) {
