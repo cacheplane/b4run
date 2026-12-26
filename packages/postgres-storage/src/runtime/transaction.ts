@@ -6,6 +6,7 @@ import type {
   RuntimeStorageScope,
   RuntimeStore,
   RuntimeTemporaryCleanupPlan,
+  RuntimeThreadRecord,
   RuntimeTransaction,
 } from "@b4run/sdk/agent-protocol"
 import { isProtectedSource } from "@b4run/sdk/internal/runtime-identity"
@@ -354,12 +355,25 @@ function makeTransaction(
         }
       }
       const row = (
-        await access.query<{ through_seq: string; cursor: string | null; missing: string | null }>(
-          "SELECT s.through_seq,p.payload::json->>'compactedThroughSeq' AS cursor,p.payload::json->>'missingThroughSeq' AS missing FROM scopes s LEFT JOIN projections p ON p.thread_id=s.thread_id AND p.generation=s.generation WHERE s.thread_id=? AND s.generation=?",
+        await access.query<{
+          through_seq: string
+          cursor: string | null
+          missing: string | null
+          thread_payload: string | null
+        }>(
+          `SELECT s.through_seq,p.payload::json->>'compactedThroughSeq' AS cursor,
+                  p.payload::json->>'missingThroughSeq' AS missing,t.payload AS thread_payload
+           FROM scopes s
+           LEFT JOIN projections p ON p.thread_id=s.thread_id AND p.generation=s.generation
+           LEFT JOIN threads t ON t.thread_id=s.thread_id AND t.generation=s.generation
+           WHERE s.thread_id=? AND s.generation=?`,
           [scope.threadId, scope.generation],
         )
       ).rows[0]
-      const record = await thread.get()
+      const record =
+        row?.thread_payload == null
+          ? undefined
+          : (JSON.parse(row.thread_payload) as RuntimeThreadRecord)
       return {
         scope,
         revision: record?.revision ?? 0,
