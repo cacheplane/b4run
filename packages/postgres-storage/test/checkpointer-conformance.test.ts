@@ -33,6 +33,41 @@ describe.skipIf(!enabled)("postgres-storage real-Postgres conformance", () => {
     close: (saver) => (saver as B4PostgresSaver).close(),
   })
 
+  test("retries and rolls back pending writes across batches without losing bytes", async () => {
+    const saver = postgresCheckpointer({ connectionString: url, tablePrefix: freshPrefix() })
+    try {
+      const config = await saver.put(
+        { configurable: { thread_id: "t1", checkpoint_ns: "child" } },
+        {
+          v: 4,
+          id: "cp",
+          ts: "2026-08-07T00:00:00.000Z",
+          channel_values: {},
+          channel_versions: {},
+          versions_seen: {},
+        },
+        { source: "loop", step: 1, parents: {} },
+        {},
+      )
+      const writes = Array.from({ length: 257 }, (_, i): [string, unknown] => ["a", i])
+      await saver.putWrites(config, writes, "task")
+      writes[0] = ["b", "nul\0value"]
+      writes[256] = ["c", Buffer.from([255, 0, 128])]
+      await saver.putWrites(config, writes, "task")
+      const expected = writes.map(([channel, value]) => ["task", channel, value])
+      expect((await saver.getTuple(config))?.pendingWrites).toEqual(expected)
+
+      // A NUL in a text channel fails in the second batch. The first update
+      // must also roll back, leaving the last successful retry intact.
+      writes[0] = ["b", "uncommitted"]
+      writes[256] = ["bad\0channel", 0]
+      await expect(saver.putWrites(config, writes, "task")).rejects.toMatchObject({ code: "22021" })
+      expect((await saver.getTuple(config))?.pendingWrites).toEqual(expected)
+    } finally {
+      await saver.close()
+    }
+  })
+
   test("concurrent cold-start migrations against a virgin database all succeed", async () => {
     // Separate savers means separate pools and separate memoized ready()s —
     // the in-process memo cannot help, so this only passes because the
