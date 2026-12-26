@@ -80,6 +80,7 @@ import {
   type PendingInterrupt,
   type PendingInterruptSnapshot,
   type PendingResumeClaims,
+  parsePendingInterrupts,
   readPendingInterrupts,
   resolvePendingResume,
   withoutClientToolParks,
@@ -1171,11 +1172,15 @@ export async function handleAgUiFetchRequest(options: AgUiFetchRequestOptions): 
     // that — the parking run never took the claim — so the recheck follows
     // the decision, not the claim. Re-read under the run slot and refuse;
     // the outer finally releases the slot.
-    if (clientParks.length === 0) {
-      const recheck = await readSnapshot()
-      if (recheck.interrupts.some((park) => isClientToolPark(park.value))) {
-        return clientToolPending()
-      }
+    const readHead = () =>
+      checkpointer.getTuple({ configurable: { checkpoint_ns: "", thread_id: threadId } })
+    const needsRecheck = clientParks.length === 0
+    const recheck = needsRecheck ? await readHead() : undefined
+    if (
+      recheck &&
+      parsePendingInterrupts(recheck).interrupts.some((park) => isClientToolPark(park.value))
+    ) {
+      return clientToolPending()
     }
 
     // The route-execution instances, shared by the abandon's close and the
@@ -1227,19 +1232,16 @@ export async function handleAgUiFetchRequest(options: AgUiFetchRequestOptions): 
       }
     }
 
-    // Live-turn anchor: one latest-tuple read, taken before the route stream
-    // begins executing so it races nothing the run itself writes. A failed
-    // read degrades attach to the durable path for this turn — it must never
-    // fail the run or leak the run slot, so the failure is only logged.
+    // The mandatory recheck already read the anchor, even for an empty
+    // thread. With client parks, read it fresh after any close and void.
+    // Only this extra read is best effort: a failure degrades live attach.
     let liveTurn: LiveTurnProducer | undefined
     // The same anchor also bounds the turn-end stamp: a head still carrying
     // this id after the run was not written by this turn. Left undefined
     // when the read fails, which stamps without the guard.
     let anchorCheckpointId: string | null | undefined
     try {
-      const anchorTuple = await checkpointer.getTuple({
-        configurable: { checkpoint_ns: "", thread_id: threadId },
-      })
+      const anchorTuple = needsRecheck ? recheck : await readHead()
       anchorCheckpointId = anchorTuple?.checkpoint?.id ?? null
       liveTurn = liveTurnHub.open({
         routeKey,

@@ -1179,6 +1179,29 @@ describe("POST /agui/:route with client-provided tools", () => {
 })
 
 describe("abandoning parked client tool calls over AG-UI", () => {
+  it("reads a fresh anchor after voiding abandoned calls and tolerates a failed read", async () => {
+    const t = await parkedRun([CALL_A])
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {})
+    cleanup.push(() => warn.mockRestore())
+    const failure = new Error("post-close anchor unavailable")
+    const voidCalls = t.store.voidOutstanding.bind(t.store)
+    vi.spyOn(t.store, "voidOutstanding").mockImplementationOnce(async (options) => {
+      const count = await voidCalls(options)
+      vi.spyOn(t.checkpointer, "getTuple").mockRejectedValueOnce(failure)
+      return count
+    })
+    const response = await run(
+      t.handler,
+      aguiRequest(t.threadId, "run-2", [USER_HELLO, assistantCalls(["call_a"]), USER_AGAIN]),
+    )
+    expect(warn).toHaveBeenCalledWith(
+      expect.stringContaining("live-turn anchor read failed"),
+      failure,
+    )
+    expect(response.status).toBe(200)
+    expect(response.text).toContain("Again.")
+  })
+
   it("a new user message closes the parked call as abandoned and runs as an ordinary turn", async () => {
     const t = await parkedRun([CALL_A])
     expect(await t.pending()).toEqual(["client-call_a"])
