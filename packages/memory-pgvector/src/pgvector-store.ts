@@ -42,6 +42,8 @@ const DEFAULT_M = 16
 const DEFAULT_EF_CONSTRUCTION = 64
 const DEFAULT_EF_SEARCH = 40
 
+const TOKEN_BATCH_SIZE = 1024
+
 export interface PgvectorMemoryStore extends MemoryStore {
   /** Close the underlying pool. No-op if an external pool was injected. */
   close(): Promise<void>
@@ -149,8 +151,12 @@ export function pgvectorMemoryStore(opts: {
 
   async function reindex(client: PoolClient, rec: MemoryRecord): Promise<void> {
     await client.query(`DELETE FROM ${TK} WHERE memory_id = $1`, [rec.id])
-    for (const t of tokensFor(rec)) {
-      await client.query(`INSERT INTO ${TK} (memory_id, token) VALUES ($1, $2)`, [rec.id, t])
+    const tokens = tokensFor(rec)
+    for (let i = 0; i < tokens.length; i += TOKEN_BATCH_SIZE) {
+      await client.query(`INSERT INTO ${TK} (memory_id, token) SELECT $1, unnest($2::text[])`, [
+        rec.id,
+        tokens.slice(i, i + TOKEN_BATCH_SIZE),
+      ])
     }
   }
 
