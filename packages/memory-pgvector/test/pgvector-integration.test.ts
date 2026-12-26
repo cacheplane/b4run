@@ -425,6 +425,34 @@ describe.skipIf(!enabled)("pgvector integration", () => {
     }
   })
 
+  test("full scans match counted windows for empty, populated and filtered data", async () => {
+    const store = pgvectorMemoryStore({
+      connectionString: url,
+      dimensions: 3,
+      tablePrefix: "browse_full",
+    })
+    const limit = Number.MAX_SAFE_INTEGER
+    try {
+      expect(await store.browse({ limit })).toEqual({ records: [], total: 0, continuation: null })
+      const low = { ...rec("c", "team", "match"), confidence: 0.5 }
+      const high = rec("a", "team", "match")
+      for (const record of [low, high, rec("b", "team", "other"), rec("d", "outside", "match")]) {
+        await store.put(record)
+      }
+      expect(await store.browse({ limit })).toEqual(await store.browse({ limit: 10 }))
+      const query = {
+        namespace: "team",
+        filters: [{ field: "content", op: "equals", value: "match" }],
+        orderBy: [{ field: "confidence", dir: "asc" }],
+      } as const
+      const result = await store.browse({ ...query, limit, offset: 0 })
+      expect(result).toEqual(await store.browse({ ...query, limit: 10 }))
+      expect(result).toEqual({ records: [low, high], total: 2, continuation: null })
+    } finally {
+      await store.close()
+    }
+  })
+
   test("browse reads records and total from one snapshot when a writer commits between them", async () => {
     const prefix = "browse_snapshot"
     const pool = new Pool({ connectionString: url })
