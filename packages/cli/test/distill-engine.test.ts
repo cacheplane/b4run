@@ -408,6 +408,32 @@ describe("runReflection", () => {
     expect(written.map((r) => r.namespace)).toEqual(["route=/a"])
     expect(written[0]?.data.coveredUntil).toBe("2026-07-08T09:00:00.000Z")
   })
+  it("stops browsing eligible namespaces once maxBatches is reached", async () => {
+    const store = makeStore()
+    for (let i = 0; i < 16; i++) {
+      const namespace = `route=/team-${i}`
+      await store.put({ ...ep(`episode-${i}`, 7), namespace })
+      await store.put({ ...ep(`fact-${i}`, 8), namespace, kind: "semantic" })
+    }
+    const stats = vi.spyOn(store, "stats")
+    const browse = vi.spyOn(store, "browse")
+    const invoke = vi.fn(async () => ({
+      content: '{"insights":[{"insight":"x","confidence":0.5,"tags":[]}]}',
+    }))
+    const result = await runReflection({
+      store,
+      config: { ...CONFIG, maxBatches: 1 },
+      now: NOW,
+      io,
+      createModel: async () => ({ invoke }),
+    })
+    expect(result).toEqual({ batches: 1, written: 1, failed: 0 })
+    expect(invoke).toHaveBeenCalledOnce()
+    expect(stats).toHaveBeenCalledOnce()
+    // One watermark lookup and at most one scan each for episodic and semantic inputs.
+    expect(browse.mock.calls.length).toBeLessThanOrEqual(3)
+    for (const [query] of browse.mock.calls) expect(query?.namespace).toBe("route=/team-0")
+  })
   it("--max-batches 0 reports the deferred namespaces instead of claiming there is none", async () => {
     const store = makeStore()
     for (const r of [ep("e1", 7), ep("e2", 8)]) await store.put(r)
