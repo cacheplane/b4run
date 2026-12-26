@@ -298,15 +298,17 @@ async function inputFact(
     },
   })
 }
-/** One exact Run only, including namespaces which never reached another model. */
+/** One exact Run only, including namespaces which never reached another model.
+ * Only settlement supplies metadata from its immediately preceding tx.runs.get. */
 export async function retireActiveInputs(
   tx: RuntimeTransaction,
-  runId: string,
+  owner: string | { readonly runId: string; readonly metadata: RuntimeRunRecord["metadata"] },
   reason: string,
   target?: { readonly namespace: readonly string[]; readonly namespaceGeneration: string },
 ): Promise<void> {
-  const run = await tx.runs.get(runId)
+  const run = typeof owner === "string" ? await tx.runs.get(owner) : owner
   if (!run) return
+  const runId = typeof owner === "string" ? owner : owner.runId
   for (const row of await tx.inbox.list()) {
     if (row.kind !== "inject" || row.runId !== runId || row.status !== "accepted") continue
     if (
