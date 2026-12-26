@@ -376,6 +376,38 @@ function injectionChildren(
   return agents
 }
 
+/** Index only the rows in this transaction. Preserve order and duplicates so
+ * the same per-Run checks see conflicting creator records and child agents. */
+export function indexRunAuthorityFacts(
+  receipts: readonly RuntimeReceiptRecord[],
+  namespaces: readonly RuntimeNamespaceRecord[],
+  sources: readonly RuntimeProtectedSourceRecord[],
+) {
+  function byRun<T>(rows: readonly T[], key: (row: T) => string) {
+    const buckets = new Map<string, T[]>()
+    for (const row of rows) {
+      const id = key(row)
+      const bucket = buckets.get(id)
+      if (bucket) bucket.push(row)
+      else buckets.set(id, [row])
+    }
+    return buckets
+  }
+
+  const receiptsByRun = byRun(receipts, (row) => row.receipt.runId)
+  const namespacesByRun = byRun(namespaces, (row) => row.runId)
+  const sourcesByRun = byRun(sources, (row) => row.runId)
+  return (run: RuntimeRunRecord) => {
+    const id = run.run.run_id
+    return runAuthorityFacts(
+      run,
+      receiptsByRun.get(id) ?? [],
+      namespacesByRun.get(id) ?? [],
+      sourcesByRun.get(id) ?? [],
+    )
+  }
+}
+
 export function runAuthorityFacts(
   run: RuntimeRunRecord,
   receipts: readonly RuntimeReceiptRecord[],

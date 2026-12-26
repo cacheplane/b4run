@@ -22,6 +22,7 @@ import { stagedWorkspaceField } from "../dev/thread-workspace-http.js"
 import type { AdmissionServiceOptions } from "./admission.js"
 import {
   exactRunPermissionAgents,
+  indexRunAuthorityFacts,
   knownRunPermissionAgents,
   runAuthorityFacts,
   subject,
@@ -120,6 +121,9 @@ async function authorizedCut(
   for (const pending of snapshot.pending) {
     if (pending.proposal) await authorize(pending.proposal.agentId)
   }
+  // Streaming repeats this authorization on every pull. Group rows only
+  // within this snapshot, after the first Run passes its Agent check.
+  let indexed: ReturnType<typeof indexRunAuthorityFacts> | undefined
   for (const run of snapshot.runs) {
     if (
       !run.run.agent_id ||
@@ -128,7 +132,12 @@ async function authorizedCut(
     )
       throw new ProtocolError("storage_unavailable")
     await authorize(run.run.agent_id)
-    const authority = runAuthorityFacts(run, snapshot.receipts, namespaces, sources)
+    if (snapshot.runs.length > 1) {
+      indexed ??= indexRunAuthorityFacts(snapshot.receipts, namespaces, sources)
+    }
+    const authority = indexed
+      ? indexed(run)
+      : runAuthorityFacts(run, snapshot.receipts, namespaces, sources)
     for (const agent of knownRunPermissionAgents(authority)) await authorize(agent)
     exactRunPermissionAgents(tx.scope.threadId, run.run.run_id, authority)
   }
