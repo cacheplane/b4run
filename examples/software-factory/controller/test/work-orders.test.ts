@@ -81,6 +81,33 @@ describe("work-order store", () => {
     expect(events[1]?.payload).toEqual({ threadId: "t-1" })
   })
 
+  it("tails one work order across gaps in the shared event sequence", () => {
+    const s = store()
+    s.insert(freshRow())
+    s.insert(freshRow("wo-2"))
+    s.appendEvent("wo-1", "created", {}, at)
+    s.appendEvent("wo-2", "created", {}, at)
+    s.appendEvent("wo-1", "thread_created", {}, at)
+    s.appendEvent("wo-2", "thread_created", {}, at)
+    s.appendEvent("wo-1", "transition", {}, at)
+    const events = s.events("wo-1")
+    expect(s.events("wo-1", 0)).toEqual(events)
+    expect(s.events("wo-1", events[0]?.seq)).toEqual(events.slice(1))
+    expect(s.events("wo-1", events.at(-1)?.seq)).toEqual([])
+  })
+
+  it("skips decoding payloads at or before the cursor", () => {
+    const { db } = openRegistry(":memory:")
+    const s = createWorkOrderStore(db)
+    s.insert(freshRow())
+    s.appendEvent("wo-1", "created", {}, at)
+    const cursor = s.events("wo-1")[0]?.seq
+    db.exec("UPDATE events SET payload = 'invalid JSON'")
+    s.appendEvent("wo-1", "transition", {}, at)
+    expect(s.events("wo-1", cursor).map((e) => e.type)).toEqual(["transition"])
+    expect(() => s.events("wo-1")).toThrow(SyntaxError)
+  })
+
   it("records approvals and deliveries", () => {
     const s = store()
     s.insert(freshRow())

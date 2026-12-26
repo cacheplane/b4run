@@ -176,6 +176,12 @@ describe("cli", () => {
 
     const { json: events } = await cli("events", id)
     expect(events.map((e: { type: string }) => e.type)).toContain("created")
+    // Include the initial replay and the final drain, in order and exactly once.
+    const tailed = stderr
+      .split("\n")
+      .filter((line) => line.startsWith("{"))
+      .map((line) => JSON.parse(line))
+    expect(tailed).toEqual(events)
 
     const { json: list } = await cli("list")
     expect(list).toHaveLength(1)

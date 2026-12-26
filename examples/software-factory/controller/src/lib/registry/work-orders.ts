@@ -66,7 +66,8 @@ export interface WorkOrderStore {
     payload: Record<string, unknown>,
     now: string,
   ): void
-  events(workOrderId: string): FactoryEvent[]
+  /** In sequence order, strictly after `afterSeq` when supplied. */
+  events(workOrderId: string, afterSeq?: number): FactoryEvent[]
   recordApproval(approval: Approval): void
   approvals(workOrderId: string): Approval[]
   recordDelivery(delivery: Delivery): void
@@ -247,12 +248,13 @@ export function createWorkOrderStore(db: DatabaseSync): WorkOrderStore {
         now,
       )
     },
-    events(workOrderId) {
-      const records = db
-        .prepare(
-          "SELECT seq, work_order_id, type, payload, at FROM events WHERE work_order_id = ? ORDER BY seq",
-        )
-        .all(workOrderId) as {
+    events(workOrderId, afterSeq) {
+      const sql = "SELECT seq, work_order_id, type, payload, at FROM events WHERE work_order_id = ?"
+      const records = (
+        afterSeq === undefined
+          ? db.prepare(`${sql} ORDER BY seq`).all(workOrderId)
+          : db.prepare(`${sql} AND seq > ? ORDER BY seq`).all(workOrderId, afterSeq)
+      ) as {
         seq: number
         work_order_id: string
         type: string

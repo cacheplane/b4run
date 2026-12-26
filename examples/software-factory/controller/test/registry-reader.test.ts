@@ -63,7 +63,9 @@ describe("registry reader", () => {
     try {
       expect(reader.show(row.id)?.state).toBe("received")
       expect(reader.list().map((r) => r.id)).toEqual([row.id])
-      expect(reader.events(row.id).map((e) => e.type)).toContain("created")
+      const events = reader.events(row.id)
+      expect(events.map((e) => e.type)).toContain("created")
+      expect(reader.events(row.id, events.at(-1)?.seq)).toEqual([])
       expect(reader.evidence(row.id)).toEqual({
         candidate: null,
         receipt: null,
