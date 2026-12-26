@@ -4572,6 +4572,16 @@ test("root scripts retain the controller surfaces without legacy publication com
     packageJson.scripts["test:release-controller"],
     "node --test scripts/published-artifacts.test.mjs scripts/release/test/*.test.mjs",
   )
+  // Both controller discovery and the explicit serial harness must run the
+  // long HTTP rehearsal exactly once, even when its scheduling prefix changes.
+  const rehearsals = (await readdir(path.join(ROOT, "scripts/release/test"))).filter((name) =>
+    name.endsWith("recovery-rehearsal.test.mjs"),
+  )
+  assert.deepEqual(rehearsals, ["00-recovery-rehearsal.test.mjs"])
+  assert.equal(
+    packageJson.scripts["test:release-fault-harness"],
+    `node --test --test-concurrency=1 scripts/release/test/fault-harness.integration.mjs scripts/release/test/rehearsal.test.mjs scripts/release/test/${rehearsals[0]}`,
+  )
   for (const command of LEGACY_PACKAGE_COMMANDS)
     assert.equal(packageJson.scripts[command], undefined)
 })
