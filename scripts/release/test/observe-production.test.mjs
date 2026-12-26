@@ -2091,6 +2091,13 @@ test("production observation accepts npm presence only through exact tarball and
 test("production observation preserves historical B4 receipt order after topology changes", async () => {
   const escrow = npmCompletedReleaseFixture({ packageOrder: HISTORICAL_B4_RELEASE_PACKAGE_ORDER })
   const npmFixture = publishedNpmFixture(escrow.manifest)
+  const create = npmFixture.npmAuditFactory.create
+  npmFixture.npmAuditFactory.create = async () => ({
+    ...(await create()),
+    async verifyPackages() {
+      assert.fail("draft observations require individual proofs")
+    },
+  })
   const { observation, diagnostics, recovery } = await observeProductionCandidate({
     terminalRecordRef: "HEAD",
     candidate: candidate(),
@@ -6230,6 +6237,44 @@ for (const mode of ["unavailable", "nonempty", "started", "retried", "completed"
     )
   })
 }
+test("only ordinary edits to existing test runners can skip release maintenance", async () => {
+  const entry = (path, sha, mode = "100644") => `${mode} blob ${sha}\t${path}\0`
+  const root = entry("package.json", PARENT_SHA)
+  for (const path of ["scripts/test.mjs", "scripts/test.test.mjs"]) {
+    const old = entry(path, PARENT_SHA)
+    const edit = entry(path, COMMIT_SHA)
+    for (const [before, after, expected] of [
+      [old, edit, 0],
+      ["", edit, 1],
+      [old, "", 1],
+      [old, entry(path, COMMIT_SHA, "100755"), 1],
+      [old, entry(path, COMMIT_SHA, "120000"), 1],
+      [entry(path, PARENT_SHA, "100755"), entry(path, COMMIT_SHA, "100755"), 1],
+      [old, edit + entry("scripts/release/observe.mjs", COMMIT_SHA), 1],
+      [old, edit + entry("scripts/test-helper.mjs", COMMIT_SHA), 1],
+    ]) {
+      let calls = 0
+      await resolveProductionCandidate({
+        event: { ref: "refs/heads/main", after: COMMIT_SHA },
+        terminalRecordRef: COMMIT_SHA,
+        inventory: { read: async () => inventory() },
+        git: {
+          firstParent: async () => PARENT_SHA,
+          listTreeEntries: async ({ ref }) => root + (ref === COMMIT_SHA ? after : before),
+        },
+        discovery: {
+          discoverManagedCandidate: async () => noCandidateSelection(),
+          discoverScheduledCandidate: async () => {
+            calls++
+            return noCandidateSelection()
+          },
+        },
+      })
+      assert.equal(calls, expected, JSON.stringify({ before, after }))
+    }
+  }
+})
+
 for (const maintenancePath of [
   "scripts/release/observe.mjs",
   "scripts/release/terminal-records/x.json",
@@ -6646,6 +6691,117 @@ test("direct observation cannot prepare the held incident without its committed 
 
   assert.equal(plan.disposition, "blocked")
   assert.ok(diagnostics.some((entry) => entry.code === "TAGGED_0153_RECOVERY_PENDING"))
+})
+
+test("immutable publication requires one fresh, exact audit batch and every tarball", async () => {
+  const fixture = auditedReleaseFixture()
+  const { npm, npmAuditFactory } = publishedNpmFixture(fixture.manifest)
+  const github = releaseFixtureReader(fixture, {
+    async getActionsRunAttempt({ runId }) {
+      return present(
+        "actions-run-attempt",
+        runId === fixture.run.id
+          ? fixture.run
+          : {
+              ...prepareRun({ id: runId }),
+              status: "completed",
+              conclusion: "success",
+            },
+      )
+    },
+    async listActionsRunJobs({ runId }) {
+      return present("actions-run-jobs", runId === fixture.run.id ? fixture.jobs : [publisherJob()])
+    },
+  })
+  const options = {
+    candidate: candidate(),
+    inventory: inventory(),
+    marker: MARKER,
+    terminalRecordRef: "HEAD",
+    git: gitReader(),
+    github,
+    npm,
+    npmAuditFactory,
+    attestations: attestationVerifier([]),
+    includeRecovery: true,
+  }
+  const original = await observeProductionCandidate(options)
+  assert.equal(original.observation.release.status, "published")
+  assert.deepEqual(original.diagnostics, [])
+  const verifier = await npmAuditFactory.create()
+  const proof = await verifier.verifyPackage()
+  let batches = 0
+  let singles = 0
+  let disposed = 0
+  let tarballs = 0
+  const download = npm.downloadRegistryTarball
+  npm.downloadRegistryTarball = async (input) => {
+    tarballs++
+    return download(input)
+  }
+  let transform = (rows) => rows
+  npmAuditFactory.create = async () => ({
+    async verifyPackages({ entries, candidate: identity }) {
+      batches++
+      assert.deepEqual(identity, candidate())
+      assert.deepEqual(entries, fixture.manifest.packages)
+      return transform(entries.map(({ name, version }) => ({ name, version, ...proof })))
+    },
+    async verifyPackage() {
+      singles++
+      return proof
+    },
+    async dispose() {
+      disposed++
+    },
+  })
+  for (let i = 1; i <= 2; i++) {
+    assert.deepEqual(await observeProductionCandidate(options), original)
+    assert.equal(batches, i)
+    assert.equal(tarballs, i * fixture.manifest.packages.length)
+  }
+  for (const corrupt of [
+    (rows) => rows.slice(1),
+    (rows) => [...rows, rows[0]],
+    (rows) => [rows[1], ...rows.slice(1)],
+    (rows) => [{ ...rows[0], version: "0.0.1" }, ...rows.slice(1)],
+    (rows) => [
+      {
+        ...rows[0],
+        provenance: { ...proof.provenance, commitSha: PARENT_SHA },
+      },
+      ...rows.slice(1),
+    ],
+    () => {
+      throw new Error("unclassified failure")
+    },
+  ]) {
+    transform = corrupt
+    const before = batches
+    const observed = await observeProductionCandidate(options)
+    assert.equal(batches, before + 1)
+    assert.equal(observed.recovery.npmEvidence, null)
+    assert.ok(observed.diagnostics.some(({ operation }) => operation === "audit-signatures"))
+    assert.equal(
+      planRelease({
+        candidate: candidate(),
+        observation: observed.observation,
+        mode: "controller",
+      }).disposition,
+      "blocked",
+    )
+  }
+  transform = (rows) => rows
+  npm.downloadRegistryTarball = async (input) => {
+    const result = await download(input)
+    result.tarball.contentBase64 = Buffer.from("different bytes").toString("base64")
+    return result
+  }
+  const tampered = await observeProductionCandidate(options)
+  assert.equal(tampered.recovery.npmEvidence, null)
+  assert.ok(tampered.diagnostics.some(({ code }) => code === "NPM_BYTES_MISMATCH"))
+  assert.equal(singles, 0)
+  assert.equal(disposed, batches)
 })
 
 test("ordinary production observation never consumes incident-only proofs or invents signature authority", async () => {
