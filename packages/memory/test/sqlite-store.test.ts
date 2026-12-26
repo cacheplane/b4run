@@ -403,8 +403,11 @@ describe("sqliteMemoryStore", () => {
     }
   })
 
-  it("hybrid: reads the top vectors in bounded batches and restores cosine and id order", async () => {
+  it("hybrid: bounds SQLite reads and preserves cosine and id order with or without keyword hits", async () => {
     const s = sqliteMemoryStore({ path: ":memory:" })
+    // The keyword-only hit ties the top vector in fusion and sorts first by id.
+    const keyword = rec({ id: "keyword", namespace: "ns", content: "delivery" })
+    await s.put(keyword)
     // JavaScript orders this tied pair by UTF-16 code units, opposite to SQLite's UTF-8 order.
     const ids = ["\u{10000}", "\uE000", ...Array.from({ length: 511 }, (_, i) => `v${i}`)]
     const ranked = ids.map((id) => rec({ id, namespace: "ns", content: "shipping" }))
@@ -416,19 +419,39 @@ describe("sqliteMemoryStore", () => {
       embeddingModel: EM,
     })
     const all = vi.spyOn(StatementSync.prototype, "all")
+    const get = vi.spyOn(StatementSync.prototype, "get")
     try {
-      const out = await s.search({
-        namespace: "ns",
-        query: "delivery",
-        queryEmbedding: vec(1, 0),
-        embedderId: EM,
-        vector: { vectorK: ranked.length },
-        limit: ranked.length + 1,
-      })
-      expect(out).toEqual(ranked)
-      const batches = all.mock.calls.filter(([first]) => ids.includes(String(first)))
-      expect(batches.map((params) => params.length)).toEqual([512, 1])
+      for (const [query, vectorK, sizes] of [
+        ["delivery", 1, [1]],
+        ["delivery", 64, [64]],
+        ["delivery", ranked.length, [512, 1]],
+        ["missing", ranked.length, [512, 1]],
+      ] as const) {
+        all.mockClear()
+        get.mockClear()
+        const out = await s.search({
+          namespace: "ns",
+          query,
+          queryEmbedding: vec(1, 0),
+          embedderId: EM,
+          vector: { vectorK },
+          limit: ranked.length + 2,
+        })
+        const keywordHit = query === keyword.content
+        const vectors = ranked.slice(0, vectorK)
+        expect(out).toEqual(keywordHit ? [keyword, ...vectors] : vectors)
+        // Keyword candidates and vector scan. A keyword hit also reads corpus size
+        // and document frequencies. Only the ranked record batches scale with K.
+        const fixedReads = keywordHit ? 4 : 2
+        const reads = all.mock.calls.length + get.mock.calls.length
+        expect
+          .soft(reads, `${query}, vectorK=${vectorK}`)
+          .toBeLessThanOrEqual(fixedReads + sizes.length)
+        const batches = all.mock.calls.filter(([first]) => ids.includes(String(first)))
+        expect.soft(batches.map((params) => params.length)).toEqual(sizes)
+      }
     } finally {
+      get.mockRestore()
       all.mockRestore()
     }
   })
