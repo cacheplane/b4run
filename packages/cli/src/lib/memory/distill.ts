@@ -84,10 +84,8 @@ export interface DistillArgs {
  */
 const MAX_SCAN_RECORDS = 10_000
 
-/** How far back to look for a namespace's reflection watermark. `browse` has no
- *  exact-namespace filter, so a prefix scan can also return sibling namespaces'
- *  reflections; scanning a window and taking the max `coveredUntil` of the EXACT
- *  namespace is strictly safer than trusting the single newest row. */
+/** Check a window of reflections because the most recently updated record
+ *  need not have the greatest `coveredUntil`. */
 const WATERMARK_SCAN_RECORDS = 200
 
 const DEFAULT_OLDER_THAN_MS = 7 * 86_400_000
@@ -290,10 +288,12 @@ export async function runReflection(args: DistillArgs): Promise<DistillResult> {
   return { batches: inputs.length, written, failed }
 }
 
-/** Newest `coveredUntil` already reflected for EXACTLY this namespace, if any. */
+/** Both reflection scans request the exact namespace before applying limits.
+ *  Keep the prefix and row checks for older adapters that ignore `namespace`. */
 async function readWatermark(store: MemoryStore, namespace: string): Promise<string | undefined> {
   const page = await store.browse({
     kind: "reflection",
+    namespace,
     namespacePrefix: namespace,
     limit: WATERMARK_SCAN_RECORDS,
   })
@@ -319,11 +319,9 @@ async function gatherNamespaceMemories(
   for (const kind of ["episodic", "semantic"] as const) {
     const page = await gatherRecords(
       store,
-      { kind, status: "active", namespacePrefix: namespace },
+      { kind, status: "active", namespace, namespacePrefix: namespace },
       { oldestWhenTruncated: false, io, label: kind },
     )
-    // `namespacePrefix` is a prefix, not an equality filter: "route=/a" also
-    // matches "route=/ab", whose records belong to their own pass.
     for (const record of page) {
       if (record.namespace === namespace) records.push(record)
     }

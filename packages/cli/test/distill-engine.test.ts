@@ -324,14 +324,48 @@ describe("runReflection", () => {
     })
     expect((await store.browse({ kind: "reflection" })).records[0]?.status).toBe("active")
   })
-  // `browse`'s namespacePrefix is a PREFIX, not an equality filter, so a pass for
-  // "route=/a" also sees every "route=/ab" row. Two independent guards keep the
-  // namespaces apart — one in readWatermark, one in gatherNamespaceMemories — and
-  // this test fails if EITHER is removed: delete the watermark guard and /ab's
-  // far-future coveredUntil silences /a forever; delete the input guard and /ab's
-  // memories get summarized into /a's insights.
-  it("a sibling namespace sharing a prefix neither blocks nor pollutes this one", async () => {
+  it("keeps newer sibling rows out of the watermark window and both active scans", async () => {
     const store = makeStore()
+    for (const namespace of ["route=/a", "route=/ab"]) {
+      await store.put({ ...ep(`${namespace}-episode`, 7), namespace })
+      await store.put({ ...ep(`${namespace}-fact`, 8), namespace, kind: "semantic" })
+    }
+    const watermark = {
+      ...ep("covered", 8),
+      kind: "reflection" as const,
+      data: { coveredUntil: NOW },
+    }
+    await store.put(watermark)
+    // A prefix-only scan fills all 200 slots before it reaches /a's watermark.
+    for (let i = 0; i < 200; i++) {
+      await store.put({ ...watermark, id: `sibling-${i}`, namespace: "route=/ab", updatedAt: NOW })
+    }
+    const fetched: Record<string, number> = {}
+    const browse = store.browse
+    vi.spyOn(store, "browse").mockImplementation(async (query = {}) => {
+      const page = await browse(query)
+      if (query.namespacePrefix === "route=/a") fetched[String(query.kind)] = page.records.length
+      return page
+    })
+    const invoke = vi.fn(async () => ({ content: '{"insights":[]}' }))
+    const result = await runReflection({
+      store,
+      config: CONFIG,
+      namespacePrefix: "route=/a",
+      now: NOW,
+      io,
+      createModel: async () => ({ invoke }),
+    })
+    expect.soft(fetched).toEqual({ reflection: 1, episodic: 1, semantic: 1 })
+    expect.soft(invoke).not.toHaveBeenCalled()
+    expect(result).toEqual({ batches: 0, written: 0, failed: 0 })
+  })
+  it("keeps sibling watermarks and inputs separate on a prefix-only adapter", async () => {
+    const store = makeStore()
+    const browse = store.browse
+    vi.spyOn(store, "browse").mockImplementation(({ namespace: _ignored, ...query } = {}) =>
+      browse(query),
+    )
     for (const r of [ep("e1", 7), ep("e2", 8)]) await store.put(r)
     for (const r of [ep("b1", 7), ep("b2", 8)]) await store.put({ ...r, namespace: "route=/ab" })
     await store.put({
