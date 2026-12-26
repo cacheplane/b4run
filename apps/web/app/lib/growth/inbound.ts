@@ -347,7 +347,12 @@ export function composeInboundForward(
     ...(html !== undefined ? { html } : {}),
     ...(raw !== undefined
       ? {
-          attachments: [{ filename: "original.eml", content: Buffer.from(raw).toString("base64") }],
+          attachments: [
+            {
+              filename: "original.eml",
+              content: Buffer.from(raw.buffer, raw.byteOffset, raw.byteLength).toString("base64"),
+            },
+          ],
         }
       : {}),
     headers: { "Auto-Submitted": "auto-generated", "X-B4-Forwarded": email.id },
