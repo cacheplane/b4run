@@ -1,12 +1,13 @@
 import { mkdtemp, readdir, readFile, rm } from "node:fs/promises"
 import type { Server } from "node:http"
 import { tmpdir } from "node:os"
-import { basename, join } from "node:path"
+import { join } from "node:path"
 import { fileURLToPath } from "node:url"
 
 import { runServer } from "verdaccio"
 
 import { runPackagedCommand } from "./packaged-app.ts"
+import { packRegistryPackages } from "./workspace-packs.ts"
 
 const REPO_ROOT = fileURLToPath(new URL("../..", import.meta.url))
 
@@ -83,7 +84,6 @@ export async function publishWorkspace(
   url: string,
   candidate?: { readonly order: readonly string[]; readonly packsDir: string },
 ): Promise<void> {
-  await assertUniformPublishableVersion()
   const packages = await readPublicPackages()
 
   if (candidate) {
@@ -138,25 +138,12 @@ export async function publishWorkspace(
       NPM_CONFIG_PROVENANCE: "false",
     }
 
-    // Pack each public package, then publish the tarball directly to local Verdaccio.
-    for (const { dir, name } of packages) {
-      const packResult = await runPackagedCommand({
-        args: ["pack", "--pack-destination", packsDir],
-        command: "pnpm",
-        cwd: dir,
-      })
-      const tarballName = packResult.stdout
-        .split("\n")
-        .map((line) => line.trim())
-        .filter(Boolean)
-        .find((line) => line.endsWith(".tgz"))
-
-      if (!tarballName) {
-        throw new Error(`Could not determine tarball name from pnpm pack in ${dir}`)
-      }
-
+    const archives = await packRegistryPackages(packages, packsDir, async (args) => {
+      const result = await runPackagedCommand({ args, command: "pnpm", cwd: REPO_ROOT })
+      return result.stdout
+    })
+    for (const { dir, name, tarballPath } of archives) {
       const scope = name.startsWith("@") ? name.slice(0, name.indexOf("/")) : undefined
-      const tarballPath = join(packsDir, basename(tarballName))
       await runPackagedCommand({
         // `--scope=` clears any inherited default scope so the publish target comes
         // from `registry` (for unscoped) or the package's own scope (set in env).
@@ -183,24 +170,31 @@ export async function publishWorkspace(
   }
 }
 
-async function readPublicPackages(): Promise<Array<{ dir: string; name: string }>> {
+async function readPublicPackages() {
   const packagesDir = join(REPO_ROOT, "packages")
   const entries = await readdir(packagesDir, { withFileTypes: true })
-  const packages: Array<{ dir: string; name: string }> = []
+  const packages: Array<{ dir: string; name: string; version: string }> = []
 
   for (const entry of entries) {
     if (!entry.isDirectory()) continue
     const dir = join(packagesDir, entry.name)
-    let manifest: { name?: string; private?: boolean }
+    let manifest: { name?: string; private?: boolean; version?: string }
     try {
       manifest = JSON.parse(await readFile(join(dir, "package.json"), "utf8"))
     } catch {
       continue
     }
     if (manifest.private || !manifest.name) continue
-    packages.push({ dir, name: manifest.name })
+    if (!manifest.version) throw new Error(`Missing package version for ${manifest.name}`)
+    packages.push({ dir, name: manifest.name, version: manifest.version })
   }
 
+  if (new Set(packages.map((pkg) => pkg.version)).size > 1) {
+    const detail = packages.map(({ name, version }) => `${name}@${version}`).join(", ")
+    throw new Error(
+      `Publishable packages must share one canonical version before publishing to the test registry, found: ${detail}`,
+    )
+  }
   // Sort for deterministic publish order
   return packages.sort((a, b) => a.name.localeCompare(b.name))
 }
@@ -219,29 +213,3 @@ export function getTestRegistryUrl(): string {
 }
 
 export { REGISTRY_URL_ENV }
-
-async function assertUniformPublishableVersion(): Promise<void> {
-  const packagesDir = join(REPO_ROOT, "packages")
-  const entries = await readdir(packagesDir, { withFileTypes: true })
-  const versions = new Map<string, string>()
-
-  for (const entry of entries) {
-    if (!entry.isDirectory()) continue
-    let manifest: { name?: string; version?: string; private?: boolean }
-    try {
-      manifest = JSON.parse(await readFile(join(packagesDir, entry.name, "package.json"), "utf8"))
-    } catch {
-      continue
-    }
-    if (manifest.private || !manifest.name || !manifest.version) continue
-    versions.set(manifest.name, manifest.version)
-  }
-
-  const unique = new Set(versions.values())
-  if (unique.size > 1) {
-    const detail = [...versions.entries()].map(([name, v]) => `${name}@${v}`).join(", ")
-    throw new Error(
-      `Publishable packages must share one canonical version before publishing to the test registry, found: ${detail}`,
-    )
-  }
-}
