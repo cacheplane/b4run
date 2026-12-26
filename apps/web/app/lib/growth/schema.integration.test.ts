@@ -4,6 +4,31 @@ import { applyMigrations } from "./migrations"
 import { GROWTH_DB_TESTS_ENABLED, withMigratedDatabase } from "./test-support/postgres"
 
 describe.skipIf(!GROWTH_DB_TESTS_ENABLED)("growth schema", () => {
+  it("shares a server but drops each isolated database even on failure", async () => {
+    await withMigratedDatabase(async (outer, outerUri) => {
+      const failure = new Error("callback failed")
+      let innerDatabase = ""
+      await outer.query("create table isolation_marker (id integer)")
+      await expect(
+        withMigratedDatabase(async (inner, innerUri) => {
+          const url = new URL(innerUri)
+          expect(url.host).toBe(new URL(outerUri).host)
+          expect(url.pathname).not.toBe(new URL(outerUri).pathname)
+          innerDatabase = url.pathname.slice(1)
+          const marker = await inner.query(
+            "select to_regclass('public.isolation_marker') as marker",
+          )
+          expect(marker.rows).toEqual([{ marker: null }])
+          throw failure
+        }),
+      ).rejects.toBe(failure)
+      const databases = await outer.query("select datname from pg_database where datname = $1", [
+        innerDatabase,
+      ])
+      expect(databases.rows).toEqual([])
+    })
+  }, 120_000)
+
   it("creates exactly the four growth tables, the ledger, and the citext extension", async () => {
     await withMigratedDatabase(async (executor) => {
       const tables = await executor.query<{ table_name: string }>(
