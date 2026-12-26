@@ -1,5 +1,21 @@
 # @dawn-example/chat-server
 
+## 0.0.69
+
+### Patch Changes
+
+- Updated dependencies [03ff6b6]
+- Updated dependencies [9c1c24c]
+- Updated dependencies [77fa674]
+- Updated dependencies [c21f1ac]
+- Updated dependencies [00b7804]
+- Updated dependencies [1116a13]
+- Updated dependencies [d7405f0]
+  - @b4run/cli@0.15.17
+  - @b4run/core@0.15.17
+  - @b4run/langchain@0.15.17
+  - @b4run/sdk@0.15.17
+
 ## 0.0.68
 
 ### Patch Changes

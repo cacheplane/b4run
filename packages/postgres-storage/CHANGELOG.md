@@ -1,5 +1,14 @@
 # @b4run/postgres-storage
 
+## 0.15.17
+
+### Patch Changes
+
+- e77aeb3: Reduce PostgreSQL round trips when saving multiple pending checkpoint writes by grouping them into bounded batches within one transaction.
+- 7c74958: Reduce database round trips for runtime snapshots and read leases by fetching the thread and its journal cursors together.
+  - @b4run/permissions@0.15.17
+  - @b4run/sdk@0.15.17
+
 ## 0.15.16
 
 ### Patch Changes

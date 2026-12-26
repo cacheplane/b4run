@@ -1,5 +1,15 @@
 # @b4run/inspector
 
+## 0.15.17
+
+### Patch Changes
+
+- Updated dependencies [4261aa8]
+- Updated dependencies [d27b42c]
+- Updated dependencies [cd24feb]
+  - @b4run/memory@0.15.17
+  - @b4run/core@0.15.17
+
 ## 0.15.16
 
 ### Patch Changes

@@ -1,5 +1,12 @@
 # @b4run/sandbox
 
+## 0.15.17
+
+### Patch Changes
+
+- @b4run/sdk@0.15.17
+- @b4run/workspace@0.15.17
+
 ## 0.15.16
 
 ### Patch Changes
