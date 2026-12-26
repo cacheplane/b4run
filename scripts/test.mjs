@@ -1,14 +1,33 @@
 import { spawnSync } from "node:child_process"
+import { availableParallelism } from "node:os"
 import { dirname, resolve } from "node:path"
 import { fileURLToPath, pathToFileURL } from "node:url"
 
 const rootDir = dirname(fileURLToPath(import.meta.url))
 const repoRoot = resolve(rootDir, "..")
-export function runTests({ args = process.argv.slice(2), spawnSyncImpl = spawnSync } = {}) {
+
+export function runTests({
+  args = process.argv.slice(2),
+  spawnSyncImpl = spawnSync,
+  ci = Boolean(process.env.CI),
+  parallelism = availableParallelism(),
+} = {}) {
   const forwardedArgs = args.filter((arg, index) => !(index === 0 && arg === "--"))
+  // Changing only worker count still selects the entire suite. Decide this
+  // before adding local defaults so the Node safety lanes always run too.
+  const fullSuite =
+    forwardedArgs.length === 0 ||
+    (forwardedArgs.length === 1 && forwardedArgs[0] === "--no-file-parallelism") ||
+    /^--(?:maxWorkers|max-workers)[= ]\d+%?$/u.test(forwardedArgs.join(" "))
+
+  // Vitest normally starts one fewer worker than available CPUs in run mode.
+  // Leave small hosts, CI and explicit Vitest arguments alone.
+  if (!ci && parallelism > 5 && forwardedArgs.length === 0) {
+    forwardedArgs.push("--maxWorkers=4")
+  }
   const commands = [
     ["pnpm", ["exec", "vitest", "--run", "--config", "vitest.workspace.ts", ...forwardedArgs]],
-    ...(forwardedArgs.length === 0
+    ...(fullSuite
       ? [
           ["pnpm", ["test:test-runner"]],
           ["pnpm", ["test:brand-demo"]],

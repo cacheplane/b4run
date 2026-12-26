@@ -202,6 +202,13 @@ substitute for the other or optional release cleanup.
   active runs before pushing a follow-up head. Do not cancel release runs or add
   a repository-wide serialization gate; this is submission guidance. During
   performance work, submit one performance PR at a time so its impact is clear.
+- **Keep local test runs within the machine's capacity.** A plain `pnpm test`
+  caps the workspace at four Vitest workers on larger local hosts. Use
+  `pnpm test --maxWorkers=2` when sharing a machine with other builds. Both
+  commands keep the three Node safety suites. For a focused rerun, pass a
+  file path and the worker limit together. Package-local Vitest commands
+  and CI retain their own defaults. Keep the original test deadlines when
+  checking whether failures are load-sensitive.
 - **Build before running anything against `dist/`.** Packages compile
   `src/*.ts` to a gitignored `dist/`, and consumers import the built output —
   a stale or skewed `dist/` (from a branch switch or a per-package filtered
