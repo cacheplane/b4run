@@ -1160,17 +1160,17 @@
         "classification": "safe",
         "job": "sandbox-k8s",
         "stepIndex": 7,
-        "step": "Create kind cluster",
-        "kind": "step-uses",
-        "value": "helm/kind-action@06c1ae10762d3b9c1644e7fe69596ae519e015a2"
+        "step": "Prepare verified Calico manifest",
+        "kind": "run",
+        "value": "pnpm exec tsx scripts/kubernetes-compat/workflow.ts prepare-calico --output \"$CALICO_MANIFEST\""
       },
       {
         "classification": "safe",
         "job": "sandbox-k8s",
         "stepIndex": 8,
-        "step": "Prepare verified Calico manifest",
-        "kind": "run",
-        "value": "pnpm exec tsx scripts/kubernetes-compat/workflow.ts prepare-calico --output \"$CALICO_MANIFEST\""
+        "step": "Create kind cluster",
+        "kind": "step-uses",
+        "value": "helm/kind-action@06c1ae10762d3b9c1644e7fe69596ae519e015a2"
       },
       {
         "classification": "safe",
@@ -1264,17 +1264,17 @@
         "classification": "safe",
         "job": "sandbox-k8s-e2e",
         "stepIndex": 8,
-        "step": "Create kind cluster",
-        "kind": "step-uses",
-        "value": "helm/kind-action@06c1ae10762d3b9c1644e7fe69596ae519e015a2"
+        "step": "Prepare verified Calico manifest",
+        "kind": "run",
+        "value": "pnpm exec tsx scripts/kubernetes-compat/workflow.ts prepare-calico --output \"$CALICO_MANIFEST\""
       },
       {
         "classification": "safe",
         "job": "sandbox-k8s-e2e",
         "stepIndex": 9,
-        "step": "Prepare verified Calico manifest",
-        "kind": "run",
-        "value": "pnpm exec tsx scripts/kubernetes-compat/workflow.ts prepare-calico --output \"$CALICO_MANIFEST\""
+        "step": "Create kind cluster",
+        "kind": "step-uses",
+        "value": "helm/kind-action@06c1ae10762d3b9c1644e7fe69596ae519e015a2"
       },
       {
         "classification": "safe",
@@ -1744,17 +1744,17 @@
         "classification": "safe",
         "job": "compat",
         "stepIndex": 7,
-        "step": "Create kind cluster",
-        "kind": "step-uses",
-        "value": "helm/kind-action@06c1ae10762d3b9c1644e7fe69596ae519e015a2"
+        "step": "Prepare verified Calico manifest",
+        "kind": "run",
+        "value": "pnpm exec tsx scripts/kubernetes-compat/workflow.ts prepare-calico --output \"$CALICO_MANIFEST\""
       },
       {
         "classification": "safe",
         "job": "compat",
         "stepIndex": 8,
-        "step": "Prepare verified Calico manifest",
-        "kind": "run",
-        "value": "pnpm exec tsx scripts/kubernetes-compat/workflow.ts prepare-calico --output \"$CALICO_MANIFEST\""
+        "step": "Create kind cluster",
+        "kind": "step-uses",
+        "value": "helm/kind-action@06c1ae10762d3b9c1644e7fe69596ae519e015a2"
       },
       {
         "classification": "safe",

@@ -1352,6 +1352,16 @@
             {
               "classification": "safe",
               "descriptor": {
+                "env": {
+                  "CALICO_MANIFEST": "${{ runner.temp }}/b4-calico.yaml"
+                },
+                "name": "Prepare verified Calico manifest",
+                "run": "pnpm exec tsx scripts/kubernetes-compat/workflow.ts prepare-calico --output \"$CALICO_MANIFEST\""
+              }
+            },
+            {
+              "classification": "safe",
+              "descriptor": {
                 "name": "Create kind cluster",
                 "uses": "helm/kind-action@06c1ae10762d3b9c1644e7fe69596ae519e015a2",
                 "with": {
@@ -1361,16 +1371,6 @@
                   "node_image": "kindest/node:v1.35.5@sha256:ce977ae6d65918d0b58a5f8b5e940429c2ce42fa3a5619ec2bbc60b949c0ac95",
                   "version": "v0.32.0"
                 }
-              }
-            },
-            {
-              "classification": "safe",
-              "descriptor": {
-                "env": {
-                  "CALICO_MANIFEST": "${{ runner.temp }}/b4-calico.yaml"
-                },
-                "name": "Prepare verified Calico manifest",
-                "run": "pnpm exec tsx scripts/kubernetes-compat/workflow.ts prepare-calico --output \"$CALICO_MANIFEST\""
               }
             },
             {
@@ -1493,6 +1493,16 @@
             {
               "classification": "safe",
               "descriptor": {
+                "env": {
+                  "CALICO_MANIFEST": "${{ runner.temp }}/b4-calico.yaml"
+                },
+                "name": "Prepare verified Calico manifest",
+                "run": "pnpm exec tsx scripts/kubernetes-compat/workflow.ts prepare-calico --output \"$CALICO_MANIFEST\""
+              }
+            },
+            {
+              "classification": "safe",
+              "descriptor": {
                 "name": "Create kind cluster",
                 "uses": "helm/kind-action@06c1ae10762d3b9c1644e7fe69596ae519e015a2",
                 "with": {
@@ -1502,16 +1512,6 @@
                   "node_image": "kindest/node:v1.35.5@sha256:ce977ae6d65918d0b58a5f8b5e940429c2ce42fa3a5619ec2bbc60b949c0ac95",
                   "version": "v0.32.0"
                 }
-              }
-            },
-            {
-              "classification": "safe",
-              "descriptor": {
-                "env": {
-                  "CALICO_MANIFEST": "${{ runner.temp }}/b4-calico.yaml"
-                },
-                "name": "Prepare verified Calico manifest",
-                "run": "pnpm exec tsx scripts/kubernetes-compat/workflow.ts prepare-calico --output \"$CALICO_MANIFEST\""
               }
             },
             {
@@ -2420,6 +2420,16 @@
             {
               "classification": "safe",
               "descriptor": {
+                "env": {
+                  "CALICO_MANIFEST": "${{ runner.temp }}/b4-calico.yaml"
+                },
+                "name": "Prepare verified Calico manifest",
+                "run": "pnpm exec tsx scripts/kubernetes-compat/workflow.ts prepare-calico --output \"$CALICO_MANIFEST\""
+              }
+            },
+            {
+              "classification": "safe",
+              "descriptor": {
                 "name": "Create kind cluster",
                 "uses": "helm/kind-action@06c1ae10762d3b9c1644e7fe69596ae519e015a2",
                 "with": {
@@ -2429,16 +2439,6 @@
                   "node_image": "${{ matrix.nodeImage }}",
                   "version": "v0.32.0"
                 }
-              }
-            },
-            {
-              "classification": "safe",
-              "descriptor": {
-                "env": {
-                  "CALICO_MANIFEST": "${{ runner.temp }}/b4-calico.yaml"
-                },
-                "name": "Prepare verified Calico manifest",
-                "run": "pnpm exec tsx scripts/kubernetes-compat/workflow.ts prepare-calico --output \"$CALICO_MANIFEST\""
               }
             },
             {
