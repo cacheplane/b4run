@@ -1,5 +1,21 @@
 # @b4-example/software-factory-drafter
 
+## 0.0.25
+
+### Patch Changes
+
+- Updated dependencies [03ff6b6]
+- Updated dependencies [9c1c24c]
+- Updated dependencies [77fa674]
+- Updated dependencies [c21f1ac]
+- Updated dependencies [00b7804]
+- Updated dependencies [1116a13]
+- Updated dependencies [d7405f0]
+  - @b4run/cli@0.15.17
+  - @b4run/sandbox@0.15.17
+  - @b4run/sdk@0.15.17
+  - @b4run/workspace@0.15.17
+
 ## 0.0.24
 
 ### Patch Changes

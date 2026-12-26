@@ -1,5 +1,25 @@
 # @b4run/testing
 
+## 0.15.17
+
+### Patch Changes
+
+- Updated dependencies [03ff6b6]
+- Updated dependencies [9c1c24c]
+- Updated dependencies [77fa674]
+- Updated dependencies [c21f1ac]
+- Updated dependencies [00b7804]
+- Updated dependencies [1116a13]
+- Updated dependencies [d7405f0]
+- Updated dependencies [4261aa8]
+- Updated dependencies [d27b42c]
+- Updated dependencies [cd24feb]
+  - @b4run/cli@0.15.17
+  - @b4run/memory@0.15.17
+  - @b4run/core@0.15.17
+  - @b4run/sdk@0.15.17
+  - @b4run/workspace@0.15.17
+
 ## 0.15.16
 
 ### Patch Changes

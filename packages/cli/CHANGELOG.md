@@ -1,5 +1,29 @@
 # @b4run/cli
 
+## 0.15.17
+
+### Patch Changes
+
+- 03ff6b6: Skip a duplicate checkpoint read when starting a native AG-UI turn with no pending client tool calls.
+- 9c1c24c: Skip a redundant run lookup when saving pending writes to new or run-owned checkpoints. Writes to safe heads still verify the run's selected checkpoint.
+- 77fa674: Avoid a second inbox read when dispatching a new run without remembered rules. Permission continuations still check the inbox again after preparation.
+- c21f1ac: Apply scan limits per namespace in `b4 memory reflect` on stores that support exact namespace filtering. This avoids repeat model calls when sibling records hide a watermark and lets the command process eligible memories that siblings previously crowded out.
+- 00b7804: Reduce repeated scans of authorization records when reading or replaying threads with many runs. Each read still checks permissions against its own transaction snapshot.
+- 1116a13: Avoid a duplicate storage read when settling a run and retiring any pending inputs.
+- d7405f0: Skip a receipt scan when starting a built-in agent run with non-null input. Forks without input still resume from the selected checkpoint.
+- Updated dependencies [4261aa8]
+- Updated dependencies [d27b42c]
+- Updated dependencies [cd24feb]
+  - @b4run/memory@0.15.17
+  - @b4run/core@0.15.17
+  - @b4run/ag-ui@0.15.17
+  - @b4run/langchain@0.15.17
+  - @b4run/langgraph@0.15.17
+  - @b4run/permissions@0.15.17
+  - @b4run/sdk@0.15.17
+  - @b4run/sqlite-storage@0.15.17
+  - @b4run/workspace@0.15.17
+
 ## 0.15.16
 
 ### Patch Changes
