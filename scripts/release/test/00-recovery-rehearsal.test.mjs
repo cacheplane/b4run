@@ -1,7 +1,29 @@
+// Start this long HTTP matrix early in Node's sorted controller suite so the
+// other test files can run alongside it at the existing concurrency limit.
 import assert from "node:assert/strict"
 import test from "node:test"
 
 import * as module from "./support/recovery-rehearsal.mjs"
+
+test("the rehearsal registry indexes only the exact decoded paths of each package", () => {
+  const scoped = { name: "@b4run/sdk", version: "0.8.24" }
+  const plain = { name: "create-b4-app", version: "0.8.24" }
+  const routes = module.indexRegistryPackages([scoped, plain])
+  assert.equal(routes.size, 6)
+  for (const [entry, file] of [
+    [scoped, "sdk-0.8.24.tgz"],
+    [plain, "create-b4-app-0.8.24.tgz"],
+  ]) {
+    const name = decodeURIComponent(`/${encodeURIComponent(entry.name)}`)
+    assert.equal(routes.get(name), entry)
+    assert.equal(routes.get(`${name}/0.8.24`), entry)
+    assert.equal(routes.get(`${name}/-/${file}`), entry)
+    assert.equal(routes.get(`${name}/latest`), undefined)
+    assert.equal(routes.get(`${name}/0.8.25`), undefined)
+  }
+  assert.equal(routes.get("/@b4run/sdk/-/create-b4-app-0.8.24.tgz"), undefined)
+  assert.throws(() => module.indexRegistryPackages([scoped, scoped]), /duplicate/i)
+})
 
 test("production HTTP recovery arc preserves payload through adoption, audit, publication and next-version arbitration", {
   timeout: 120000,

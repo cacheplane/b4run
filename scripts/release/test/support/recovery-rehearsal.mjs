@@ -23,7 +23,7 @@ import { evidenceRemote, zip } from "./recovery-evidence-fixture.mjs"
 import { configureRehearsalFence } from "./recovery-rehearsal-fence.mjs"
 
 const hash = (bytes) => createHash("sha256").update(bytes).digest("hex")
-// Below the 120s per-case timeout in recovery-rehearsal.test.mjs.
+// Below the 120s per-case timeout in 00-recovery-rehearsal.test.mjs.
 const REHEARSAL_READ_TIMEOUT_MS = 100_000
 const TEST_SEAMS = Object.freeze([
   "synthetic npm and attestation trust",
@@ -32,6 +32,21 @@ const TEST_SEAMS = Object.freeze([
   "fixture immutable-release policy",
   "canonical-host mapping to owned loopback HTTP",
 ])
+
+// The manifest is fixed for one rehearsal. Index the mock registry's routes
+// once, but still read the current bytes and metadata for each HTTP request.
+export function indexRegistryPackages(packages) {
+  const routes = new Map()
+  for (const entry of packages) {
+    const { name, version } = entry
+    const filename = `${name.split("/").at(-1)}-${version}.tgz`
+    for (const path of [`/${name}`, `/${name}/${version}`, `/${name}/-/${filename}`]) {
+      assert.ok(!routes.has(path), `duplicate registry path: ${path}`)
+      routes.set(path, entry)
+    }
+  }
+  return routes
+}
 
 export async function createRecoveryHttpRehearsal({
   fault = null,
@@ -73,6 +88,7 @@ export async function createRecoveryHttpRehearsal({
     auditArtifact = null,
     auditBytes = null
   const base = `/repos/${r.c.repository}`
+  const registryPackages = indexRegistryPackages(r.base.manifest.packages)
   const raw = async (method, args = {}) => {
     const value = await backend[method](args)
     assert.equal(value.status, "PRESENT", `fixture store ${method}`)
@@ -296,20 +312,12 @@ export async function createRecoveryHttpRehearsal({
           ? binary(artifact === auditArtifact ? auditBytes : r.archives.get(match[1]).bytes)
           : json(artifact)
       }
-      const entry = r.base.manifest.packages.find(
-        (p) =>
-          pathname === `/${p.name}` ||
-          pathname === `/${p.name}/${p.version}` ||
-          pathname ===
-            new URL(
-              `https://registry.npmjs.org/${p.name}/-/${p.name.split("/").at(-1)}-${p.version}.tgz`,
-            ).pathname,
-      )
+      const entry = registryPackages.get(pathname)
       if (entry) {
+        if (pathname.endsWith(".tgz")) return binary(r.raws.get(entry.filename))
         const pkg = (
           await r.args.npm.observePackageVersion({ name: entry.name, version: entry.version })
         ).package
-        if (pathname.endsWith(".tgz")) return binary(r.raws.get(entry.filename))
         const document = {
           name: entry.name,
           version: entry.version,
