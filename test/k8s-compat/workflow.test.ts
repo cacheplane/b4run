@@ -182,9 +182,13 @@ function assertExplicitKubernetesContexts(
 
 function assertVerifiedCalicoSteps(steps: readonly Record<string, unknown>[]): void {
   const prepare = requireNamedStep(steps, "Prepare verified Calico manifest")
+  const cluster = requireNamedStep(steps, "Create kind cluster")
   const install = requireNamedStep(steps, "Install verified Calico")
   const expectedManifest = `${githubExpression("runner.temp")}/b4-calico.yaml`
 
+  // Reject unavailable or invalid inputs before spending a runner minute creating a cluster.
+  expect(steps.indexOf(prepare)).toBeLessThan(steps.indexOf(cluster))
+  expect(steps.indexOf(cluster)).toBeLessThan(steps.indexOf(install))
   expect(prepare.env).toEqual({ CALICO_MANIFEST: expectedManifest })
   expect(prepare.run).toBe(
     'pnpm exec tsx scripts/kubernetes-compat/workflow.ts prepare-calico --output "$CALICO_MANIFEST"',
