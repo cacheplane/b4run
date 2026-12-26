@@ -1,6 +1,7 @@
 import { createHash, randomUUID } from "node:crypto"
 import { rename, rm, writeFile } from "node:fs/promises"
 import { basename, dirname, join } from "node:path"
+import timers from "node:timers/promises"
 import { TextDecoder } from "node:util"
 
 import { isAlias, parseAllDocuments, visit } from "yaml"
@@ -8,6 +9,7 @@ import { isAlias, parseAllDocuments, visit } from "yaml"
 import type { CompatibilityPolicy } from "./policy.js"
 
 const DOWNLOAD_TIMEOUT_MS = 30_000
+const RETRY_DELAY_MS = 500
 const ELIGIBLE_CONTAINER_KEYS = new Set(["containers", "initContainers"])
 
 type CalicoPolicy = CompatibilityPolicy["calico"]
@@ -243,7 +245,18 @@ export async function downloadAndPrepareCalico(
   let temporaryPath: string | undefined
 
   try {
-    const response = await fetchImpl(policy.manifestUrl, { signal: controller.signal })
+    const { signal } = controller
+    let response = await fetchImpl(policy.manifestUrl, { signal })
+    // Retry a busy backend once within the original deadline, never ahead of Retry-After.
+    if (response.status === 503 && !response.headers.has("Retry-After")) {
+      void response.body?.cancel().catch(() => {})
+      try {
+        await timers.setTimeout(RETRY_DELAY_MS, undefined, { signal })
+      } catch (error) {
+        throw signal.reason ?? error
+      }
+      response = await fetchImpl(policy.manifestUrl, { signal })
+    }
     if (!response.ok) {
       const status =
         response.statusText.length > 0
