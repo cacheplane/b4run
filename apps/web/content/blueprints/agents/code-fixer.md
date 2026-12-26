@@ -13,6 +13,7 @@ B4.run application files. `b4 add code-fixer` prints this guide; it does not
 install dependencies or run the application. Apply it within the user's requested
 installation scope.
 
+> Version note — The HTTP checks below require the pinned release. For a current project, follow the [Agent Protocol request example](https://b4.run/docs/dev-server/agent-protocol#send-a-message).
 Use source commit **`89b95af3eb660fda8a45b2b5527da6bf8a29ea8d`** from
 `cacheplane/b4run` and published B4 package release **`0.11.0`** throughout.
 Do not substitute a branch, `latest`, workspace links, or another package release.

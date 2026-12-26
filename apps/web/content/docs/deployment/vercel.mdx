@@ -6,13 +6,9 @@ It serves the same edge subset of B4.run as the [Hono](/docs/deployment/edge) ta
 
 ## Fit check
 
-We test the emitted function three ways:
+The generated function supports Agent discovery and native AG-UI. It uses a Postgres lease to coordinate native requests sharing a thread. It has no coordinated `runtimeStorage` provider, so durable Agent Protocol operations such as `POST /threads` and `POST /runs/stream` return `503`. Unsupported features such as background starts can return `422`. See [Hosts and access](/docs/dev-server/agent-protocol#hosts-and-access).
 
-- We inspect the Build Output API tree structurally.
-- We import the bundled function and drive it with Web `Request` objects in a Node 24 process.
-- A gated `vercel-native` CI lane creates real preview deployments through the pinned Vercel CLI (`58.9.0`), drives stateful and streaming Agent Protocol traffic against them, and removes them.
-
-That lane proves one source-built and one prebuilt deployment on a hosted Neon database. Test your own project's authentication, regions, quotas and model-provider path.
+Inspect the Build Output API tree and [test the bundle locally](#test-the-bundle-locally) with Web `Request` objects. Verify authentication, regions, quotas and the model-provider path on your own deployment.
 
 Before you choose the target, confirm all of these:
 
@@ -133,7 +129,7 @@ The function is still built for Fluid compute. With the flag off, nothing in you
 
 ## `DATABASE_URL` and Neon
 
-The function builds its checkpointer, thread store and permission store per request from `DATABASE_URL`, read through `process.env` at invocation time. A missing value fails the request with a message naming the variable. The URL is read at runtime, so the same artifact deploys to preview and production with different databases.
+The function builds [run admission](/docs/api/postgres-storage#shared-run-admission), a checkpointer, and thread, permission and client-tool stores per request from `DATABASE_URL`, read through `process.env` at invocation time. Missing configuration fails store setup. The URL is read at runtime, so the same artifact deploys to preview and production with different databases.
 
 The easiest setup is the [Neon integration on the Vercel Marketplace](https://vercel.com/marketplace/neon), also on the project's **Storage** tab. It creates a Neon account if you need one, provisions a Neon project, and adds `DATABASE_URL` (the pooled connection string) plus `DATABASE_URL_UNPOOLED` and the `PG*` components to the selected environments. The generated stores read only `DATABASE_URL`.
 
@@ -165,11 +161,9 @@ If you leave `maxDuration` out, the project default applies (**Settings → Func
 
 The runtime function runs the agent, so it's the one a long tool-using run outgrows. Vercel terminates agent runs that stream longer than the effective duration. A function declared under `build.vercel.functions` takes its own `maxDuration` and `supportsResponseStreaming`. Note, a `vercel.json` `functions` block has no effect on a prebuilt Build Output tree.
 
-Streaming needs no extra configuration. Agent Protocol `runs/stream` and AG-UI responses are `text/event-stream` bodies. They reach the browser incrementally because the runtime function's `.vc-config.json` always carries `supportsResponseStreaming: true`.
+The runtime function's `.vc-config.json` includes `supportsResponseStreaming: true`. Request `accept: text/event-stream` for [AG-UI over SSE](/docs/ag-ui#transport). When the client disconnects, the runtime requests cooperative Stop for that run.
 
-Without that flag, Vercel's Node launcher buffers the whole body. A deployed UI then shows nothing until the run finishes, and then everything at once. If you see that, check that the flag survived whatever produced the tree. A function you declare under `build.vercel.functions` has to ask for it. The native lane verifies that a prebuilt deployment delivers events incrementally, with the periodic `: ping` keepalive comments the runtime emits between them.
-
-Per-request stores support native AG-UI. Durable Agent Protocol operations return 503 without a compatible runtime provider. See [Client disconnect](/docs/dev-server/agent-protocol#reconnect-and-reconcile).
+Without that flag, Vercel's Node launcher buffers the whole body. A deployed UI then shows nothing until the run finishes, and then everything at once. If you see that, check that the flag survived whatever produced the tree. A function you declare under `build.vercel.functions` has to ask for it.
 
 ## Compose with a frontend
 
@@ -197,7 +191,7 @@ That build publishes `static/` from `static.dir`, a `functions/<name>.func/` for
 Two details matter for a frontend:
 
 - **The runtime function is named `b4.func`.** In the Build Output API, a function named `index` is also served at `/`, so it would shadow `static/index.html`. `functionName` overrides the name, but `functionName: "index"` together with `static` fails the build, so you never publish a tree whose root is shadowed.
-- **The runtime keeps its own rooted paths.** With a SPA fallback, the runtime route is scoped to its own surfaces (`/healthz`, `/readyz`, `/threads`, `/agui`, `/memory`), and every other path falls through to the fallback document. The runtime has no base-path option, so compose by path prefix and leave the request path as it is.
+- **The runtime keeps its own rooted paths.** With a SPA fallback, the runtime route reserves `/healthz`, `/readyz`, `/agui`, `/agents`, `/runs`, `/threads`, `/store`, `/memory` and `/workspace`, including subpaths. Other unmatched paths reach the fallback document. Reserving a path does not enable the corresponding capability. The runtime has no base-path option, so compose by path prefix and leave the request path as it is.
 
 `b4 build` validates the composed tree before publishing it:
 
@@ -260,12 +254,9 @@ A Git-connected project is the alternative. Push a branch, and Vercel runs the c
 
 `GET /healthz` is pure liveness. It builds no stores and answers `200 {"status":"ready"}` whenever the function serves HTTP, even with `DATABASE_URL` unset or the database unreachable. It tells you the function is up, and that's all.
 
-`GET /readyz` covers the database. It builds the request's stores and makes a real query against each of threads, checkpointer and permissions, running lazy migrations on the way. It answers `200 {"status":"ready","checks":{…}}` when all three respond, or `503 {"status":"not_ready","checks":{…}}` naming each failing dependency. A `DATABASE_URL` missing from the Vercel project shows up as a failing `requestStores`, because the per-request factory itself threw.
+`GET /readyz` covers the database. It builds the request's stores and makes a real query against each of threads, checkpointer and permissions, running lazy migrations on the way. It answers `200 {"status":"ready","checks":{…}}` when all required checks pass, or `503 {"status":"not_ready","checks":{…}}` naming each failing dependency. A `DATABASE_URL` missing from the Vercel project shows up as a failing `requestStores`, because the per-request factory itself threw.
 
-Hit `/readyz` after a deploy, and check it when a deployment serves traffic but every run fails. Two caveats carry over from [Production Topology](/docs/production-topology#health-and-readiness):
-
-- It skips the model provider and the memory store.
-- Unlike every other endpoint, it reports the real cause. Hostnames, ports, database names and driver error codes appear in the body (connection-string credentials are redacted).
+Check `/readyz` after a deploy. It names failing checks without returning driver messages or connection details. A passing [readiness probe](/docs/production-topology#health-and-readiness) confirms configured dependencies. Test the model provider and required runtime capabilities separately.
 
 Middleware and thread access gate neither probe, so keep both behind the same outer access controls as the rest of the service.
 
@@ -280,12 +271,12 @@ DATABASE_URL=postgres://postgres:postgres@127.0.0.1:5432/app \
     const { default: app } = await import(entry)
     const ready = await app.fetch(new Request("http://localhost/readyz"))
     console.log(ready.status, await ready.text())
-    const created = await app.fetch(new Request("http://localhost/threads", {
+    const agents = await app.fetch(new Request("http://localhost/agents/search", {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: "{}",
     }))
-    console.log(created.status, await created.text())
+    console.log(agents.status, await agents.text())
   '
 ```
 
@@ -309,7 +300,7 @@ To point a real client at it, mount the same handler in a Node HTTP server with 
 4. Set `DATABASE_URL` and provider credentials in the project's environment variables for each deployment environment, plus `B4_PG_SCHEMA` when preview and production share a database.
 5. Set the project's default function max duration to cover your longest streamed run.
 6. Put outer authentication and tenant authorization around every rooted B4.run path.
-7. Deploy, then check `GET /readyz` and drive `POST /threads`, a streamed run and a second request in the same instance against the deployment URL.
+7. Check `GET /readyz`, `POST /agents/search` and a streamed native AG-UI turn. Test a follow-up on the same thread and verify the expected `503` for an authorized `POST /threads` with generated stores alone.
 
 <RelatedCards
   items={[

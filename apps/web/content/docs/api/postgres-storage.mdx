@@ -138,13 +138,12 @@ per-Thread read leases hold no database transaction across provider callbacks.
 Lease reservations use actual Node `pg.Pool` facts and retain a work slot;
 insufficient capacity fails before an unsafe callback or queued self-wait.
 Opaque structural pools retain ordinary transactions and snapshots but have an
-unverified lease profile: read leases fail closed before acquisition. R4 must
-resolve supported controls before mutation, without trusting caller support flags.
-This installation does not activate CLI handlers or mint public request
-authority. The C5 bridge, execution lease lifecycle, adapter safe-boundary hooks,
-recovery materialization, copy/state, rollback/deletion and retention/webhooks
-remain required downstream work. Unsupported state controls fail before mutation;
-the coordinated persistence profile alone is not full host or edge certification.
+unverified lease profile. Read leases fail closed before acquisition.
+Pass `postgresRuntimeStorage` from the Node entry point to `serveRuntime` on
+every replica. The host authorizes operations and coordinates execution,
+recovery, supported state changes, deletion, retention and webhook jobs.
+Check the Agent's [capabilities](/docs/dev-server/agent-protocol) before
+requesting controls. Edge deployments need a compatible host provider.
 
 The permissions store implements the optional `PermissionsStore.rememberedRules`
 port. An appended migration retains existing permission rows and adds private

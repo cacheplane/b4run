@@ -23,7 +23,7 @@ This project uses **B4.run**, a TypeScript-first meta-framework for building gra
 - **`src/app/**/state.ts`**: optional route state schema (default-exported Zod or Standard Schema value). Imported by `index.ts` when the route needs typed state.
 - **`src/app/**/tools/*.ts`**: co-located tools. Each file has a default export that is an async function. Types are inferred and written to `.b4/b4.generated.d.ts`.
 - **`src/tools/*.ts`**: shared tools (optional). Discovered alongside route-local tools and merged into every route's tool registry. Route-local tools override shared tools with the same name.
-- **`src/middleware.ts`**: optional. Default-exports a function returned by `defineMiddleware(...)`. Runs before every local `/threads/:thread_id/runs/wait`, `/threads/:thread_id/runs/stream`, and `/threads/:thread_id/resume` request handled by `b4 dev`.
+- **`src/middleware.ts`**: optional. Default-export a function returned by `defineMiddleware(...)` to gate route operations. Authenticate the service separately.
 - **`src/app/**/run.test.ts`**: colocated scenario tests. Default-export a route-scoped suite built with `scenarios("/route").scenario(...)` from `@b4run/sdk/testing`. Each scenario uses `.input()` and an explicit `.expectPassed()` or `.expectFailed()`, followed by expectations such as `.expectOutput()`, `.expectMeta()`, or `.expectError()`. In-process scenarios can use `.mockTool()` and `.expectTool()`; server-backed scenarios use `.server(url)` and cannot use tool mocks.
 - **`.b4/b4.generated.d.ts`**: auto-generated. Do NOT edit by hand.
 - **`b4:routes`**: virtual module backed by `.b4/b4.generated.d.ts`. If `RouteTools` does not resolve, run `b4 typegen`.
@@ -159,44 +159,21 @@ The `RouteTools<"/navlog">` lookup uses the route's pathname as the key. These k
 
 ## Agent Protocol
 
-`b4 dev` exposes thread-scoped Agent Protocol endpoints:
-
-- `GET /healthz`
-- `POST /threads`
-- `GET /threads/:thread_id`
-- `DELETE /threads/:thread_id`
-- `POST /threads/:thread_id/runs/wait`
-- `POST /threads/:thread_id/runs/stream`
-- `GET /threads/:thread_id/state`
-- `POST /threads/:thread_id/resume`
-
-Run and stream bodies require a route key and optional input:
+Discover Agents with `POST /agents/search`. Read the Agent's schemas and capabilities before choosing a transport. Create a Thread with `POST /threads` and an empty JSON object. Use its `thread_id` in `POST /runs/wait` or `POST /runs/stream`.
 
 ```json
 {
-  "route": "/navlog#agent",
+  "thread_id": "<UUID from the Thread>",
+  "agent_id": "/navlog#agent",
   "input": {
     "messages": [{ "role": "user", "content": "Plan a VFR flight from KSTP to KRST at 4500 feet, departing 1400Z." }]
   }
 }
 ```
 
-Resume resolves a parked human-in-the-loop interrupt and streams the continuation:
+Check `run.status` in the wait result before using `messages` or `values`. Read `GET /threads/:thread_id` and check `metadata.b4.pending` for approvals. Ask the user for each decision. For a single prompt, send `input.respond` to `POST /threads/:thread_id/commands` with the pending namespace, interrupt ID and response. Never log grants. Follow the returned Run ID.
 
-```json
-{
-  "resume": [
-    {
-      "interruptId": "<id from interrupt event>",
-      "status": "resolved",
-      "payload": "once"
-    }
-  ],
-  "route": "/navlog#agent"
-}
-```
-
-The `resume` array must address every currently pending interrupt exactly once. A resolved `payload` must be `once`, `always`, or `deny`; a `cancelled` entry omits `payload` and maps to denial. The complete envelope and `route` are required.
+See [Agent Protocol](https://b4.run/docs/dev-server/agent-protocol) for subscriptions, multiple prompts, retries and recovery.
 
 ## Packages
 

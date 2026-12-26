@@ -111,8 +111,9 @@ deployment-only and are not part of the scaffold:
 
 - `main.mjs`, the production entry. It loads the `b4 build` output exactly as
   the generated `.b4/build/server.mjs` does, then adds two things. With
-  `DATABASE_URL` set, the checkpointer, threads and permissions stores move to
-  Postgres (`@b4run/postgres-storage`). With `B4_INTERNAL_TOKEN` set, every
+  `DATABASE_URL` set, Postgres holds the coordinated runtime in its own
+  `_ap_v1` table prefix, plus the separate checkpoint, thread and permission
+  stores. With `B4_INTERNAL_TOKEN` set, every
   request except `GET /healthz` and `GET /readyz` must carry that token in `X-Internal-Token`,
   which only the web proxy has, and anything else gets 401. With neither set it
   behaves like `b4 start`.
@@ -181,12 +182,10 @@ to every visitor in the memory panel; only the demo owner can approve or reject
 one (see the web README). Approved memories are the pilot's own aircraft facts and
 preferences, which override the `aircraft/c172n.md` baseline.
 
-**What does not survive a redeploy.** Reports and recorded flight plans the
-agent writes under `workspace/`, and "Always allow" approval grants (they stay
-in SQLite on the container disk). Filing never has one: the route approves
-`fileFlightPlan` with `allowAlways: false`, so one visitor cannot approve
-filing for everyone; every call asks. The navlog itself lives in the Postgres
-checkpoint, which the Workbench reads back from the thread.
+**Persistence across redeploys.** The container's local `workspace/` reports
+and recorded flight plans are ephemeral. With Postgres configured, checkpoints
+and remembered permission rules survive. Filing requires a fresh decision on
+every call because `fileFlightPlan` sets `allowAlways: false`.
 
 **Run the production entry locally.**
 
