@@ -1224,11 +1224,10 @@ class RuntimeCheckpointSaver extends BaseCheckpointSaver {
       const id = config.configurable?.checkpoint_id as string | undefined
       if (!id || !taskId) throw new ProtocolError("storage_unavailable")
       const existing = await tx.checkpoints.get(id)
-      const run = await tx.runs.get(this.options.runId)
       const safeSource =
         existing?.ownerRunId === null &&
         this.payload(existing).safeHead &&
-        run?.preRunCheckpointId === id
+        (await tx.runs.get(this.options.runId))?.preRunCheckpointId === id
       const administrativeSource =
         !!this.enlisted && this.administrativeSource === id && existing?.namespace.length === 0
       const resumed = id ? this.continuation?.resumes.get(id) : undefined
