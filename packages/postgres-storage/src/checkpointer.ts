@@ -22,6 +22,11 @@ import { type SqlPool, throwNoPool } from "./sql.js"
 const CHECKPOINT_COLUMNS =
   "thread_id, checkpoint_ns, checkpoint_id, parent_checkpoint_id, type, checkpoint, metadata"
 
+// Four shared parameters plus four per row. Limit both the number of binds
+// and the payload the driver must buffer for a single statement.
+const MAX_WRITE_ROWS = 256
+const MAX_WRITE_BYTES = 1024 * 1024
+
 type CheckpointRow = {
   thread_id: string
   checkpoint_ns: string
@@ -351,16 +356,41 @@ export class B4PostgresSaver extends BaseCheckpointSaver {
     )
 
     await withTransaction(this.pool, async (client) => {
-      for (const [idx, { channel, type, bytes }] of serialized.entries()) {
+      // The runtime fence authorizes the leading INSERT using the first
+      // parameters. Every row must reference the same checkpoint and task.
+      const identity = [threadId, ns, ckptId, taskId]
+      const identityBytes = 3 * (threadId.length + ns.length + ckptId.length + taskId.length)
+      const rows: string[] = []
+      let params: unknown[] = [...identity]
+      let payloadBytes = identityBytes
+      const flush = async () => {
         await client.query(
           `INSERT INTO ${this.writesTable}
            (thread_id, checkpoint_ns, checkpoint_id, task_id, idx, channel, type, value)
-           VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+           VALUES ${rows.join(", ")}
            ON CONFLICT (thread_id, checkpoint_ns, checkpoint_id, task_id, idx) DO UPDATE SET
              channel = EXCLUDED.channel, type = EXCLUDED.type, value = EXCLUDED.value`,
-          [threadId, ns, ckptId, taskId, idx, channel, type, bytes],
+          params,
         )
+        rows.length = 0
+        params = [...identity]
+        payloadBytes = identityBytes
       }
+      for (const [idx, { channel, type, bytes }] of serialized.entries()) {
+        // UTF-8 takes at most three bytes per UTF-16 code unit. Allow ten
+        // digits for idx and keep a single oversized write intact.
+        const size = bytes.byteLength + 3 * (channel.length + type.length) + 10
+        if (
+          rows.length === MAX_WRITE_ROWS ||
+          (rows.length && payloadBytes + size > MAX_WRITE_BYTES)
+        )
+          await flush()
+        const p = params.length
+        rows.push(`($1, $2, $3, $4, $${p + 1}, $${p + 2}, $${p + 3}, $${p + 4})`)
+        params.push(idx, channel, type, bytes)
+        payloadBytes += size
+      }
+      if (rows.length) await flush()
     })
   }
 
