@@ -1,3 +1,6 @@
+import { createHash } from "node:crypto"
+import { readdirSync, readFileSync } from "node:fs"
+import { join } from "node:path"
 import createMDX from "@next/mdx"
 import type { NextConfig } from "next"
 import { MDX_REHYPE_PLUGINS, MDX_REMARK_PLUGINS } from "./lib/mdx-plugins"
@@ -6,6 +9,22 @@ import { MDX_REHYPE_PLUGINS, MDX_REMARK_PLUGINS } from "./lib/mdx-plugins"
 // so browsers may reuse them for a day and revalidate in the background for a
 // week. HTML and route output keep the platform default (revalidate).
 const PUBLIC_ASSET_CACHE_CONTROL = "public, max-age=86400, stale-while-revalidate=604800"
+const RECORDING_CACHE_CONTROL = "public, max-age=31536000, immutable"
+
+// Next applies headers before checking the filesystem. Emit literal paths at
+// build time so a missing or overwritten recording never gets a year-long TTL.
+export function recordingAssetSources(directory: string): string[] {
+  const sources: string[] = []
+  for (const file of readdirSync(directory, { withFileTypes: true })) {
+    const match = /^([a-f0-9]{64})\.(?:json|txt|mp4|png|vtt)$/.exec(file.name)
+    if (!file.isFile() || !match) continue
+    const bytes = readFileSync(join(directory, file.name))
+    if (createHash("sha256").update(bytes).digest("hex") === match[1]) {
+      sources.push(`/docs-recordings/${file.name}`)
+    }
+  }
+  return sources.sort()
+}
 
 // A Content-Security-Policy limited to directives that cannot break Next's
 // inline hydration scripts, JSON-LD, or third-party media. A script-src policy
@@ -73,11 +92,16 @@ const nextConfig: NextConfig = {
   pageExtensions: ["ts", "tsx", "md", "mdx"],
   typescript: { tsconfigPath: "./tsconfig.build.json" },
   async headers() {
+    const recordings = recordingAssetSources(join(import.meta.dirname, "public/docs-recordings"))
     return [
       { source: "/:path*", headers: [...SECURITY_HEADERS] },
       ...PUBLIC_ASSET_SOURCES.map((source) => ({
         source,
         headers: [{ key: "Cache-Control", value: PUBLIC_ASSET_CACHE_CONTROL }],
+      })),
+      ...recordings.map((source) => ({
+        source,
+        headers: [{ key: "Cache-Control", value: RECORDING_CACHE_CONTROL }],
       })),
     ]
   },
