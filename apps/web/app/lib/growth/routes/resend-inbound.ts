@@ -8,7 +8,9 @@ import {
   type ForwardResult,
   forwardInboundReceipt,
   inboundRuntimeFor,
+  isAdmitted,
   parseInboundEvent,
+  type ReceivedEmail,
   selfAddressesFor,
 } from "../inbound"
 import { processInboundReply, type ReplyDeps, type ReplyResult } from "../replies"
@@ -39,6 +41,27 @@ const unverified = () => json(401, { error: "unverified" })
 const unavailable = (code: string) => {
   process.stderr.write(`resend inbound unavailable: ${code}\n`)
   return json(503, { error: "unavailable" })
+}
+
+// Forwarding and reply processing run in sequence. Share only a successful read for
+// this delivery so a failed or mismatched forward read still gets a fresh reply lookup.
+function forDelivery(id: string, deps: ForwardDeps & ReplyDeps): ForwardDeps & ReplyDeps {
+  let received: ReceivedEmail | undefined
+  return {
+    environment: deps.environment,
+    emailHmacSecret: deps.emailHmacSecret,
+    selfAddresses: deps.selfAddresses,
+    mailer: deps.mailer,
+    now: () => deps.now(),
+    downloadRaw: (url) => deps.downloadRaw(url),
+    async getReceived(requestedId) {
+      if (requestedId !== id) return deps.getReceived(requestedId)
+      if (received !== undefined) return received
+      const email = await deps.getReceived(id)
+      if (email.id === id && isAdmitted(email)) received = email
+      return email
+    },
+  }
 }
 
 /**
@@ -95,14 +118,15 @@ export async function handleResendInbound(
 
     const executor = deps.createExecutor(env.databaseUrl)
     await admitInboundReceipt(executor, event)
+    const delivery = forDelivery(event.id, forwardDeps)
     let result: ForwardResult
     try {
-      result = await deps.forward(executor, event.id, forwardDeps)
+      result = await deps.forward(executor, event.id, delivery)
     } finally {
       // Independent of forwarding: a failed forward never skips reply processing, and a
       // failed reply pass never blocks the forward. A pending reply is retried by the tick.
       try {
-        const reply = await deps.processReply(executor, event.id, forwardDeps)
+        const reply = await deps.processReply(executor, event.id, delivery)
         if (reply.outcome === "pending") {
           process.stderr.write(`resend inbound reply pending: ${reply.code}\n`)
         }

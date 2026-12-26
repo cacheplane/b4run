@@ -1,10 +1,17 @@
 import { Webhook } from "standardwebhooks"
 import { afterEach, describe, expect, it, vi } from "vitest"
+import type { SqlQueryResult } from "../database"
 import type { GrowthEnv } from "../env"
 import { GrowthConfigError } from "../errors"
 import { recordingExecutor } from "../fake-executor"
-import type { ForwardDeps, ForwardResult } from "../inbound"
-import type { ReplyDeps, ReplyResult } from "../replies"
+import {
+  type ForwardDeps,
+  type ForwardResult,
+  forwardInboundReceipt,
+  InboundError,
+} from "../inbound"
+import type { Mailer } from "../mailer"
+import { processInboundReply, type ReplyResult } from "../replies"
 import {
   defaultResendInboundDeps,
   handleResendInbound,
@@ -34,31 +41,54 @@ const ENV: GrowthEnv = {
   resendReceivingApiKey: "re_full",
 }
 
-const forwardDeps = { environment: "production" } as unknown as ForwardDeps & ReplyDeps
+const NOW = new Date("2026-10-22T10:05:00.000Z")
+const RECEIVED = { ...PAYLOAD.data, id: ID, raw: { download_url: "https://example.com/raw" } }
+const consumers = { forward: forwardInboundReceipt, processReply: processInboundReply }
+const row = (value: Record<string, unknown>) => ({ rows: [value], rowCount: 1 })
+const write = { rows: [], rowCount: 1 }
+const pending = { status: "pending", forward_provider_id: null, first_attempted_at: null }
+const sendRows = [row(pending), write, row({ ...pending, first_attempted_at: NOW }), write, write]
+const replyPending = row({ reply_status: "pending" })
+const replyRows = [replyPending, replyPending, write] // read, lock, settle
 
 function harness(
   overrides: Partial<ResendInboundRouteDeps> = {},
   result: ForwardResult = { outcome: "forwarded" },
+  afterAdmission: SqlQueryResult<unknown>[] = [],
 ) {
   // The reply-gate lock, then the insert.
   const recording = recordingExecutor([
     { rows: [], rowCount: 0 },
     { rows: [{ id: ID }], rowCount: 1 },
+    ...afterAdmission,
   ])
-  const forward = vi.fn(async () => result)
-  const processReply = vi.fn(
+  const runtime = Object.freeze({
+    environment: ENV.environment,
+    emailHmacSecret: ENV.emailHmacSecret,
+    selfAddresses: ["brian@b4.run"],
+    getReceived: vi.fn<ForwardDeps["getReceived"]>().mockResolvedValue(RECEIVED),
+    downloadRaw: vi.fn(async () => new Uint8Array([1])),
+    mailer: {
+      send: vi
+        .fn<Mailer["send"]>()
+        .mockResolvedValue({ kind: "accepted", providerEmailId: "em_fwd" }),
+    },
+    now: vi.fn(() => NOW),
+  })
+  const forward = vi.fn<ResendInboundRouteDeps["forward"]>(async () => result)
+  const processReply = vi.fn<ResendInboundRouteDeps["processReply"]>(
     async (): Promise<ReplyResult> => ({ outcome: "unmatched", code: "no_references" }),
   )
   const deps: ResendInboundRouteDeps = {
     loadEnv: () => ENV,
     createExecutor: () => recording.executor,
     verify: ({ payload }) => JSON.parse(payload),
-    forwardDeps: () => forwardDeps,
+    forwardDeps: () => runtime,
     forward,
     processReply,
     ...overrides,
   }
-  return { deps, forward, processReply, calls: recording.calls }
+  return { deps, runtime, forward, processReply, calls: recording.calls }
 }
 
 const svixHeaders = { "svix-id": "msg_1", "svix-timestamp": "1", "svix-signature": "v1,abc" }
@@ -141,6 +171,7 @@ describe("resend inbound route", () => {
     expect(res.status).toBe(202)
     expect(await res.json()).toEqual({ outcome: "ignored_type" })
     expect(h.calls).toHaveLength(0)
+    expect(h.runtime.getReceived).not.toHaveBeenCalled()
   })
 
   it.each([["hello@b4.run"], ["Brian <brian@b4.run.example.com>"], ["support@b4.run", "x@y.z"]])(
@@ -155,6 +186,7 @@ describe("resend inbound route", () => {
       expect(await res.json()).toEqual({ outcome: "ignored_recipient" })
       expect(h.calls).toHaveLength(0)
       expect(h.forward).not.toHaveBeenCalled()
+      expect(h.runtime.getReceived).not.toHaveBeenCalled()
     },
   )
 
@@ -168,8 +200,73 @@ describe("resend inbound route", () => {
     expect(h.calls[1]?.text).toContain("insert into growth_inbound_receipts (id, received_at")
     expect(h.calls[1]?.text).toContain("on conflict (id) do nothing")
     expect(h.calls[1]?.params).toEqual([ID, new Date("2026-10-22T10:00:00.000Z"), "pending", null])
-    expect(h.forward).toHaveBeenCalledWith(expect.anything(), ID, forwardDeps)
-    expect(h.processReply).toHaveBeenCalledWith(expect.anything(), ID, forwardDeps)
+    const scoped = h.forward.mock.calls[0]?.[2]
+    expect(scoped?.mailer).toBe(h.runtime.mailer)
+    expect(h.forward).toHaveBeenCalledWith(expect.anything(), ID, scoped)
+    expect(h.processReply).toHaveBeenCalledWith(expect.anything(), ID, scoped)
+    expect(h.processReply.mock.calls[0]?.[2]).toBe(scoped)
+  })
+
+  it("reads the provider message once for forwarding and reply processing per webhook", async () => {
+    const h = harness(consumers, undefined, [...sendRows, ...replyRows])
+    const res = await handleResendInbound(post(PAYLOAD), h.deps)
+    expect(await res.json()).toEqual({ outcome: "forwarded" })
+    expect(h.calls.at(-1)?.params).toEqual([ID, "unmatched", "no_references"])
+    expect(h.runtime.getReceived.mock.calls).toEqual([[ID]])
+    expect(h.runtime.getReceived.mock.contexts[0]).toBe(h.runtime)
+    expect(h.runtime.downloadRaw.mock.contexts[0]).toBe(h.runtime)
+    expect(h.runtime.now.mock.contexts[0]).toBe(h.runtime)
+    expect(h.runtime.mailer.send).toHaveBeenCalledTimes(1)
+
+    // A separate delivery using the same runtime must make its own read.
+    const next = harness({ ...consumers, forwardDeps: h.deps.forwardDeps }, undefined, [
+      row({ status: "forwarded", forward_provider_id: "em_fwd" }),
+      ...replyRows,
+    ])
+    h.runtime.getReceived.mockResolvedValueOnce({ ...RECEIVED, from: "brian@b4.run" })
+    await handleResendInbound(post(PAYLOAD), next.deps)
+    expect(next.calls.at(-1)?.params).toEqual([ID, "ignored", "self_mail"])
+    expect(h.runtime.getReceived.mock.calls).toEqual([[ID], [ID]])
+    expect(h.runtime.mailer.send).toHaveBeenCalledTimes(1)
+  })
+
+  it("still processes the reply from the same read when sending fails", async () => {
+    vi.spyOn(process.stderr, "write").mockImplementation(() => true)
+    const h = harness(consumers, undefined, [...sendRows, ...replyRows])
+    h.runtime.mailer.send.mockResolvedValueOnce({ kind: "retryable", code: "http_503" })
+    expect((await handleResendInbound(post(PAYLOAD), h.deps)).status).toBe(500)
+    expect(h.calls.at(-1)?.params).toEqual([ID, "unmatched", "no_references"])
+    expect(h.runtime.getReceived).toHaveBeenCalledTimes(1)
+  })
+
+  it.each([
+    { first: new InboundError("receiving_http_503"), code: "receiving_http_503", status: 500 },
+    { first: { ...RECEIVED, id: "different" }, code: "source_mismatch", status: 500 },
+    { first: { ...RECEIVED, to: ["hello@b4.run"] }, code: "recipient_mismatch", status: 200 },
+  ])(
+    "reads again for the reply after forwarding reports $code",
+    async ({ first, code, status }) => {
+      vi.spyOn(process.stderr, "write").mockImplementation(() => true)
+      const h = harness(consumers, undefined, [row(pending), write, ...replyRows])
+      if (first instanceof Error) h.runtime.getReceived.mockRejectedValueOnce(first)
+      else h.runtime.getReceived.mockResolvedValueOnce(first)
+      expect((await handleResendInbound(post(PAYLOAD), h.deps)).status).toBe(status)
+      expect(h.calls[3]?.params).toEqual([ID, code])
+      expect(h.runtime.getReceived.mock.calls).toEqual([[ID], [ID]])
+      expect(h.runtime.mailer.send).not.toHaveBeenCalled()
+      expect(h.calls.at(-1)?.params).toEqual([ID, "unmatched", "no_references"])
+    },
+  )
+
+  it("skips the provider entirely when both passes are settled", async () => {
+    const h = harness(consumers, undefined, [
+      row({ status: "forwarded", forward_provider_id: "em_fwd" }),
+      row({ reply_status: "unmatched" }),
+    ])
+    const res = await handleResendInbound(post(PAYLOAD), h.deps)
+    expect(await res.json()).toEqual({ outcome: "already_forwarded" })
+    expect(h.runtime.getReceived).not.toHaveBeenCalled()
+    expect(h.runtime.mailer.send).not.toHaveBeenCalled()
   })
 
   it("admits B4's own mail as needing no reply processing", async () => {
