@@ -91,6 +91,26 @@ describe("target:init reproduces the hand-written devkit target", () => {
     )
   })
 
+  it("shares the shipped devkit dependency layer before the generated promotion step", () => {
+    // COPY packages is deliberately limited by the pinned git archive, even though
+    // the checkout itself contains the whole monorepo.
+    expect(sorted(want.imageContext)).toEqual([
+      ".npmrc",
+      "package.json",
+      "packages/config-typescript",
+      "packages/devkit/package.json",
+      "pnpm-lock.yaml",
+      "pnpm-workspace.yaml",
+    ])
+    const throughInstall = (dockerfile: string) => {
+      const lines = dockerfile.split("\n").filter((line) => line && !line.startsWith("#"))
+      const end = lines.indexOf(" && chmod -R a+rX /opt/targets/devkit")
+      expect(end).toBeGreaterThan(0)
+      return lines.slice(0, end + 1)
+    }
+    expect(throughInstall(got.dockerfile)).toEqual(throughInstall(committedDockerfile("devkit")))
+  })
+
   it("writes the template Dockerfile, and names what the capture leaves out", () => {
     // 4. The Dockerfile is the one template: both captured packages relinked, nothing to
     //    promote until a build says otherwise.
