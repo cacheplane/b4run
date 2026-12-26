@@ -214,8 +214,23 @@ export function sqliteMemoryStore(opts: {
 
   function reindex(rec: MemoryRecord): void {
     db.prepare("DELETE FROM memory_tokens WHERE memory_id = ?").run(rec.id)
-    const ins = db.prepare("INSERT INTO memory_tokens(memory_id, token) VALUES (?, ?)")
-    for (const t of tokensFor(rec)) ins.run(rec.id, t)
+    const tokens = tokensFor(rec)
+    // JSON overhead can outweigh the saved calls for short lists or long tokens.
+    // Preserve per-token commits for update(), which runs outside a transaction.
+    if (tokens.length < 32 || !db.isTransaction || tokens.some((token) => token.length > 64)) {
+      const ins = db.prepare("INSERT INTO memory_tokens(memory_id, token) VALUES (?, ?)")
+      for (const token of tokens) ins.run(rec.id, token)
+      return
+    }
+
+    // tokenize emits ASCII alphanumerics, so each JSON array stays under 34 KiB.
+    const batchSize = 512
+    const insertBatch = db.prepare(
+      "INSERT INTO memory_tokens(memory_id, token) SELECT ?, value FROM json_each(?)",
+    )
+    for (let i = 0; i < tokens.length; i += batchSize) {
+      insertBatch.run(rec.id, JSON.stringify(tokens.slice(i, i + batchSize)))
+    }
   }
 
   function getById(id: string): MemoryRecord | null {
