@@ -1,5 +1,17 @@
 # @b4run/memory-pgvector
 
+## 0.15.17
+
+### Patch Changes
+
+- ef9d597: Reduce database round trips when writing memories by inserting up to 1,024 keyword tokens per statement.
+- a6b825d: Reduce full memory scans from four PostgreSQL statements to one. Paged reads still return the total and records from the same snapshot.
+- 51feb8a: Save one PostgreSQL round trip when keyword or hybrid recall finds keyword matches by fetching the corpus size and per-term document counts in one query.
+- Updated dependencies [4261aa8]
+- Updated dependencies [d27b42c]
+- Updated dependencies [cd24feb]
+  - @b4run/memory@0.15.17
+
 ## 0.15.16
 
 ### Patch Changes
