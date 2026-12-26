@@ -147,6 +147,21 @@ describe("composeInboundForward", () => {
     expect(INBOUND_FORWARD_TO).toBe("brian@cacheplane.ai")
   })
 
+  it.each(["Uint8Array", "pooled Buffer"])("encodes only the bytes in a %s slice", (kind) => {
+    const bytes = [0xaa, 0x00, 0xfb, 0xff, 0xbb]
+    const storage = kind === "Uint8Array" ? Uint8Array.from(bytes) : Buffer.from(bytes)
+    const raw = storage.subarray(1, 4)
+    const email = composeInboundForward(received(), raw, "test")
+    raw.fill(0)
+    expect(email.attachments).toEqual([{ filename: "original.eml", content: "APv/" }])
+  })
+
+  it("attaches an empty slice without including its surrounding bytes", () => {
+    const raw = Uint8Array.of(0xaa, 0xbb).subarray(1, 1)
+    const email = composeInboundForward(received(), raw, "test")
+    expect(email.attachments).toEqual([{ filename: "original.eml", content: "" }])
+  })
+
   it("fills a missing subject and body, omits empty html and an unparseable sender", () => {
     const email = composeInboundForward(
       received({ subject: null, text: null, html: "", from: "not an address" }),
