@@ -672,6 +672,20 @@ export function pgvectorMemoryStore(opts: {
       // through: sqlite reads a negative LIMIT as unlimited, Postgres throws.
       const limit = Math.max(0, Math.trunc(q.limit ?? BROWSE_DEFAULT_LIMIT))
       const offset = Math.max(0, Math.trunc(q.offset ?? 0))
+      const rowsSql = `SELECT ${RECORD_COLUMNS} FROM ${T} ${rowsClause}
+           ORDER BY ${orderSql} LIMIT $${params.length + 1} OFFSET $${params.length + 2}`
+      const rowsParams = [...params, limit, offset]
+      // The protocol's full scan fits in one statement snapshot. Preserve the server's
+      // count so the caller can detect a partial result if rows were dropped in transit.
+      if (limit === Number.MAX_SAFE_INTEGER && offset === 0 && q.cursor === undefined) {
+        const { rows, rowCount } = await pool.query(rowsSql, rowsParams)
+        return {
+          records: rows.map(rowToRecord),
+          total: rowCount ?? rows.length,
+          continuation: null,
+        }
+      }
+
       // READ COMMITTED takes a fresh snapshot per STATEMENT, which is exactly the skew
       // we are removing — so this pair runs on one client at REPEATABLE READ. READ ONLY
       // makes "no writes here" enforced rather than asserted, and lets Postgres skip
@@ -683,11 +697,7 @@ export function pgvectorMemoryStore(opts: {
       let totalRes: QueryResult
       try {
         await client.query("BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY")
-        rowsRes = await client.query(
-          `SELECT ${RECORD_COLUMNS} FROM ${T} ${rowsClause}
-           ORDER BY ${orderSql} LIMIT $${params.length + 1} OFFSET $${params.length + 2}`,
-          [...params, limit, offset],
-        )
+        rowsRes = await client.query(rowsSql, rowsParams)
         totalRes = await client.query(
           `SELECT COUNT(*)::int AS n FROM ${T} ${countClause}`,
           params.slice(0, filterParamCount),
