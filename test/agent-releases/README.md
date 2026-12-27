@@ -33,7 +33,7 @@ cp -R "$scratch/stage" "$scratch/rebuilt"
 npm ci --prefix "$scratch/rebuilt" --ignore-scripts --no-audit --no-fund
 env -i PATH="$PATH" HOME="$scratch" node \
   --import "$scratch/rebuilt/node_modules/tsx/dist/loader.mjs" \
-  test/agent-releases/smoke.mjs "$scratch/rebuilt" "$marker"
+  test/agent-releases/smoke.mjs "$scratch/rebuilt" "$marker" "$scratch/report.json" "$example"
 ```
 
 The harness gives the emitted auth adapter two independent synthetic bearer
@@ -80,9 +80,13 @@ only. It never changes the package report's hosted status.
   Only the root project name changes between
   examples. The staged project runs the installed packages.
 - `tree-v1.json` tests the canonical ASCII path order and mode bit.
-  `qualification-v1.json` is a synthetic report. Each file contains its own
-  relative path, except `langgraph.json` which uses the exact bytes of
-  `langgraph-v1.json`. The example recipe hashes the text `fixture-recipe`.
+  `qualification-v1.json` and `qualification-v2.json` are synthetic reports.
+  Each file contains its own relative path, except `langgraph.json` which
+  uses the matching `langgraph-v1.json` or `langgraph-v2.json` bytes.
+  The recipe hashes use `fixture-recipe` and `fixture-recipe-v2` respectively.
+  Both reports bind `/hello#agent` to the same entry. Only the v2 config
+  uses `hello` for hosted lookup. The older report and transcript preserve
+  the original route and stage hash for replay.
   Compare these three files byte for byte with `b4app/Tests/Fixtures/deployments`.
 - A real local recipe hashes the JSON encoding of the profile, Node and
   CLI versions and lockfile digest. A hosted recipe would also need the

@@ -7,11 +7,16 @@ A developer can edit an ordinary folder, try the project locally, review
 exactly what will leave the machine and deploy it to their own workspace.
 The Mac app and CLI show the same verified revision and explain any failure.
 
-**Prototype status** · [Try the local rehearsal](../test/agent-releases/README.md).
-The first slice prepares a directory with `b4 pack` and cross-checks its
-inventory using the companion CLI. It stops before transfer. A scripted
-model can exercise the packaged graph. G0 remains open until a private
-deployment passes the checks below.
+**27 December · [Try the local rehearsal](../test/agent-releases/README.md).**
+A private US LangSmith trial ran Hello through a temporary API client.
+Hosted schema lookup failed for `/hello#agent`. Changing the hosted key
+to `hello` let the model call the tool and persist the expected result.
+The server denied anonymous and unrelated users access to the owner's
+thread. All trial servers and trace projects were removed.
+
+The v2 packer now emits that mapping. The Mac inspector reviews the files
+locally. G0 remains open for a submission through the production client,
+including effective runtime version checks, recovery and receipt verification.
 
 ## The first customer journey
 

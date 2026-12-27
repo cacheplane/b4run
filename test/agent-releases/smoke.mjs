@@ -7,17 +7,26 @@ import { readFile } from "node:fs/promises"
 import { resolve } from "node:path"
 import { pathToFileURL } from "node:url"
 
-const root = resolve(process.argv[2])
+const [, , rebuilt, marker, reportPath, example] = process.argv
+const root = resolve(rebuilt)
 const load = (file) => import(pathToFileURL(resolve(root, file)).href)
 const config = JSON.parse(await readFile(resolve(root, "langgraph.json"), "utf8"))
-const [route] = Object.keys(config.graphs)
-assert.deepEqual(Object.keys(config.graphs), [route])
-assert.ok(["/hello#agent", "/release-notes#agent"].includes(route))
-const hello = route === "/hello#agent"
+const report = JSON.parse(await readFile(reportPath, "utf8"))
+assert.ok(["hello", "release-notes"].includes(example))
+const hello = example === "hello"
+const route = hello ? "/hello#agent" : "/release-notes#agent"
+const hostedKey = example
+const entry = `./.b4/build/${example}.ts:graph`
+assert.equal(report.schema, "b4-langsmith-pack-v2")
+assert.equal(report.target, "langsmith")
+assert.equal(report.auth, true)
+assert.equal(report.verification, "unverified")
+assert.deepEqual(report.graphs, { [route]: entry })
+assert.deepEqual(config.graphs, { [hostedKey]: entry })
+
 const name = hello ? "greet" : "changelog"
 const args = hello ? { name: "Ada" } : { version: "1.0.0" }
 const expected = hello ? "Hello, Ada!" : "Fixed import retries"
-const marker = process.argv[3]
 assert.match(marker, /^[0-9a-f-]{36}$/)
 
 process.env.OPENAI_API_KEY = "test-only"
@@ -125,7 +134,8 @@ for (const action of ["read", "update"]) {
   assert.equal((await policy.fallback({ action, thread })).decision, "deny")
 }
 
-const { graph } = await load(config.graphs[route].split(":")[0])
+const [graphFile, graphExport] = config.graphs[hostedKey].split(":")
+const graph = (await load(graphFile))[graphExport]
 const result = await graph.invoke(
   { messages: [{ role: "user", content: hello ? "Greet Ada" : "Draft notes for 1.0.0" }] },
   { configurable: { thread_id: randomUUID() }, recursionLimit: 8 },

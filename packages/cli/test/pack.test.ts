@@ -13,6 +13,7 @@ import { tmpdir } from "node:os"
 import { dirname, join, resolve } from "node:path"
 import { afterEach, beforeEach, describe, expect, it } from "vitest"
 import { run } from "../src/index.ts"
+import { readCliVersion } from "../src/lib/signals/cli-version.ts"
 
 describe("b4 pack", () => {
   let root: string
@@ -98,13 +99,15 @@ describe("b4 pack", () => {
     expect(result.code, result.stderr).toBe(0)
     const report = JSON.parse(result.stdout)
     expect(report).toMatchObject({
-      schema: "b4-langsmith-pack-v1",
+      schema: "b4-langsmith-pack-v2",
       target: "langsmith",
       nodeVersion: "24",
-      graphs: { "/hello#agent": "./.b4/build/hello.ts:graph" },
       auth: true,
       verification: "unverified",
     })
+    expect(report.graphs).toEqual({ "/hello#agent": "./.b4/build/hello.ts:graph" })
+    const config = JSON.parse(await readFile(join(output, "langgraph.json"), "utf8"))
+    expect(config.graphs).toEqual({ hello: "./.b4/build/hello.ts:graph" })
     for (const hash of [report.treeSha256, report.recipeSha256, report.stageSha256])
       expect(hash).toMatch(/^[a-f0-9]{64}$/)
     expect(result.stdout).not.toContain(root)
@@ -128,6 +131,21 @@ describe("b4 pack", () => {
     const second = await pack(join(root, "second"))
     expect(second.stdout, second.stderr).toEqual(result.stdout)
     expect((await readdir(root)).sort()).toEqual(["project", "second", "stage"])
+  })
+
+  it("includes the v2 profile in the recipe digest", async () => {
+    const result = await pack()
+    expect(result.code, result.stderr).toBe(0)
+    const lock = await readFile(join(project, "package-lock.json"))
+    const recipe = JSON.stringify({
+      profile: "b4-langsmith-pack-v2",
+      node: process.versions.node,
+      cli: readCliVersion(),
+      lock: createHash("sha256").update(lock).digest("hex"),
+    })
+    expect(JSON.parse(result.stdout).recipeSha256).toBe(
+      createHash("sha256").update(recipe).digest("hex"),
+    )
   })
 
   it("guards the destination and target before running project code", async () => {

@@ -140,7 +140,11 @@ in the provider environment. Confirm access denial on the direct deployed API.
 A LangSmith graph export lacks the B4 HTTP server. Do not add the deployment
 as a B4 Agent Protocol chat connection or relax the app's peer checks.
 A real LangSmith test uses the provider's authenticated discovery and stateful
-run interfaces. Use the returned assistant identifier. Distinguish readiness,
+run interfaces. For v2, resolve the canonical B4 key through the reviewed
+config. Strip the leading slash and `#agent`, escape underscores as `_u`,
+then escape remaining slashes as `_s`. Reserve `_r` for the root. Query
+the provider by that exact hosted key and reject missing or ambiguous
+matches. Use the returned assistant identifier. Distinguish readiness,
 authorization, invocation and verified response in the report.
 
 ## Repeat deployments and boundaries

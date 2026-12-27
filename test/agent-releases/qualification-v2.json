@@ -1,0 +1,69 @@
+{
+  "schema": "b4-langsmith-pack-v2",
+  "target": "langsmith",
+  "nodeVersion": "24",
+  "treeSha256": "f50585ddd672836d4aae761ba16f6f09d0210cdd016588ee4778211fdd9889f6",
+  "recipeSha256": "7946a66244155d7bbde24cbae653adb4b98d83e2ee25d0ae9675b9baab02c266",
+  "stageSha256": "3ea4c6760dddcf94ff541cca0069eb9155d452e6c72bc4116b92137b279e68ec",
+  "graphs": {
+    "/hello#agent": "./.b4/build/hello.ts:graph"
+  },
+  "auth": true,
+  "verification": "unverified",
+  "files": [
+    {
+      "path": ".b4/build/auth.ts",
+      "size": 17,
+      "sha256": "897e154708f70c733bb70714efbad4546346985aff7ab319b18e14ba86641301",
+      "executable": false
+    },
+    {
+      "path": ".b4/build/hello.ts",
+      "size": 18,
+      "sha256": "5454cb0a96a12082f2ead3b4282ac1c924fc0d9bc4fd289373864cd3abdf1277",
+      "executable": false
+    },
+    {
+      "path": "b4.config.ts",
+      "size": 12,
+      "sha256": "788c9887e1396b01fa5eff12d30590be9cef3ab716f17984ad47c63a4e4f0619",
+      "executable": false
+    },
+    {
+      "path": "langgraph.json",
+      "size": 202,
+      "sha256": "fc085083201ce71cfa0300a7c348d641fda7588b140ee8da609642c321b9b377",
+      "executable": false
+    },
+    {
+      "path": "package-lock.json",
+      "size": 17,
+      "sha256": "053150b640a7ce75eff69d1a22cae7f0f94ad64ce9a855db544dda0929316519",
+      "executable": false
+    },
+    {
+      "path": "package.json",
+      "size": 12,
+      "sha256": "7ae45ad102eab3b6d7e7896acd08c427a9b25b346470d7bc6507b6481575d519",
+      "executable": false
+    },
+    {
+      "path": "src/app/hello/index.ts",
+      "size": 22,
+      "sha256": "5a141217adda50bc6a773102e87d47818d2cbe12a89c3a06c0064ba75ae51906",
+      "executable": false
+    },
+    {
+      "path": "src/auth.ts",
+      "size": 11,
+      "sha256": "84a5d130fb4cccb80f78601d140f1d5397dc0272f94cea672a8470539fcf6dc7",
+      "executable": false
+    },
+    {
+      "path": "src/thread-access.ts",
+      "size": 20,
+      "sha256": "c8c3d658de2818426bee80638890765344d17edca45ec15b99d59105b128a2cd",
+      "executable": false
+    }
+  ]
+}

@@ -5,6 +5,7 @@ import { join } from "node:path"
 import { readCliVersion } from "../signals/cli-version.js"
 import { comparePaths, MAX_FILE_BYTES, type ProjectFile, treeDigest } from "./project-tree.js"
 
+const profile = "b4-langsmith-pack-v2"
 const sha256 = (data: Buffer | string) => createHash("sha256").update(data).digest("hex")
 
 // Account for every output byte independently of the emitter. A project can
@@ -60,14 +61,14 @@ export async function qualifyStage(
     throw new Error("Changed source")
   const recipeSha256 = sha256(
     JSON.stringify({
-      profile: "b4-langsmith-pack-v1",
+      profile,
       node: process.versions.node,
       cli: readCliVersion(),
       lock: source.find((f) => f.path === "package-lock.json")?.sha256,
     }),
   )
   return {
-    schema: "b4-langsmith-pack-v1",
+    schema: profile,
     target: "langsmith",
     nodeVersion: "24",
     treeSha256,
