@@ -4572,15 +4572,24 @@ test("root scripts retain the controller surfaces without legacy publication com
     packageJson.scripts["test:release-controller"],
     "node --test scripts/published-artifacts.test.mjs scripts/release/test/*.test.mjs",
   )
-  // Both controller discovery and the explicit serial harness must run the
-  // long HTTP rehearsal exactly once, even when its scheduling prefix changes.
-  const rehearsals = (await readdir(path.join(ROOT, "scripts/release/test"))).filter((name) =>
-    name.endsWith("recovery-rehearsal.test.mjs"),
-  )
-  assert.deepEqual(rehearsals, ["00-recovery-rehearsal.test.mjs"])
+  // Both controller discovery and the explicit serial harness must run both
+  // halves of the recovery matrix exactly once, including every fault boundary.
+  const directory = path.join(ROOT, "scripts/release/test")
+  const rehearsals = (await readdir(directory))
+    .filter((name) => name.endsWith("recovery-rehearsal.test.mjs"))
+    .sort()
+  assert.deepEqual(rehearsals, ["00-recovery-rehearsal.test.mjs", "01-recovery-rehearsal.test.mjs"])
+  for (const [index, name] of rehearsals.entries()) {
+    const source = await readBoundedFixture(path.join(directory, name), { root: ROOT })
+    const registrations = [...source.matchAll(/^registerRecoveryInterruptions\("(\w+)"\)$/gmu)]
+    assert.deepEqual(
+      registrations.map((match) => match[1]),
+      [index === 0 ? "before" : "after"],
+    )
+  }
   assert.equal(
     packageJson.scripts["test:release-fault-harness"],
-    `node --test --test-concurrency=1 scripts/release/test/fault-harness.integration.mjs scripts/release/test/rehearsal.test.mjs scripts/release/test/${rehearsals[0]}`,
+    `node --test --test-concurrency=1 scripts/release/test/fault-harness.integration.mjs scripts/release/test/rehearsal.test.mjs ${rehearsals.map((name) => `scripts/release/test/${name}`).join(" ")}`,
   )
   for (const command of LEGACY_PACKAGE_COMMANDS)
     assert.equal(packageJson.scripts[command], undefined)
