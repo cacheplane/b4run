@@ -41,10 +41,9 @@ import {
 import { useImages } from "./static-images.ts"
 
 const run = promisify(execFile)
-// Resolved from the package's own node_modules rather than relying on `pnpm` being on PATH
-// under vitest (it frequently is not in a spawned-child context). `.bin/tsx` is a shell shim
-// that `execFile(process.execPath, ...)` cannot run directly, so use tsx's own JS entry point.
-const tsxBin = join(import.meta.dirname, "../node_modules/tsx/dist/cli.mjs")
+// Match the package's `node --import tsx src/cli.ts` entrypoint. Each invocation still
+// runs in a fresh process, without a second Node process for the tsx CLI wrapper.
+const tsxArg = "--import=tsx"
 const cliEntry = join(import.meta.dirname, "../src/cli.ts")
 const packageRoot = join(import.meta.dirname, "..")
 /** A lane with no controller names the image the handoff runs by id. */
@@ -88,7 +87,7 @@ async function boot(
     FACTORY_CONFIG: "none",
   }
   const spawn = (...args: string[]): Spawned => {
-    const promise = run(process.execPath, [tsxBin, cliEntry, ...args], { env, cwd: packageRoot })
+    const promise = run(process.execPath, [tsxArg, cliEntry, ...args], { env, cwd: packageRoot })
     // A child spawned and not awaited yet (the dispatch the cancel test interrupts) exits
     // non-zero while the test is doing something else; without a handler attached here that
     // is an unhandled rejection. `failing` attaches its own handler to the same promise.
@@ -321,20 +320,20 @@ describe("cli", () => {
     )
     const { FACTORY_CONTROLLER_URL, FACTORY_STATE_DIR, ...bare } = env
     const configured = { ...bare, FACTORY_CONFIG: config }
-    const { stdout } = await run(process.execPath, [tsxBin, cliEntry, "show", created.row.id], {
+    const { stdout } = await run(process.execPath, [tsxArg, cliEntry, "show", created.row.id], {
       env: configured,
       cwd: packageRoot,
     })
     expect(JSON.parse(stdout).id).toBe(created.row.id)
     // The environment wins, and the disagreement is said once on stderr.
-    const { stderr } = await run(process.execPath, [tsxBin, cliEntry, "show", created.row.id], {
+    const { stderr } = await run(process.execPath, [tsxArg, cliEntry, "show", created.row.id], {
       env: { ...configured, FACTORY_CONTROLLER_URL: "http://127.0.0.1:1" },
       cwd: packageRoot,
     })
     expect(stderr).toContain("FACTORY_CONTROLLER_URL is http://127.0.0.1:1 in the environment")
     // A named config that is not there refuses.
     const missing = await failing(
-      run(process.execPath, [tsxBin, cliEntry, "list"], {
+      run(process.execPath, [tsxArg, cliEntry, "list"], {
         env: { ...bare, FACTORY_CONFIG: join(dir, "absent.ts") },
         cwd: packageRoot,
       }),
@@ -347,13 +346,13 @@ describe("cli", () => {
     const { json: created } = await cli("create", "--task", "cli-flags")
     const id = created.row.id as string
     const { FACTORY_CONTROLLER_URL, ...readOnlyEnv } = env
-    const { stdout } = await run(process.execPath, [tsxBin, cliEntry, "show", id], {
+    const { stdout } = await run(process.execPath, [tsxArg, cliEntry, "show", id], {
       env: readOnlyEnv,
       cwd: packageRoot,
     })
     expect(JSON.parse(stdout).id).toBe(id)
     const failed = await failing(
-      run(process.execPath, [tsxBin, cliEntry, "create", "--task", "cli-flags"], {
+      run(process.execPath, [tsxArg, cliEntry, "create", "--task", "cli-flags"], {
         env: readOnlyEnv,
         cwd: packageRoot,
       }),
@@ -400,7 +399,7 @@ esac
     const issueEnv = { ...env, FACTORY_GH: gh, FACTORY_REPO_ROOT: root }
     const { stdout } = await run(
       process.execPath,
-      [tsxBin, cliEntry, "create", "--issue", "778", "--repo", "cacheplane/b4run"],
+      [tsxArg, cliEntry, "create", "--issue", "778", "--repo", "cacheplane/b4run"],
       { env: issueEnv, cwd: packageRoot },
     )
     const created = JSON.parse(stdout)
@@ -419,18 +418,18 @@ esac
     expect(shown.pin).toBe(head)
 
     const both = await failing(
-      run(process.execPath, [tsxBin, cliEntry, "create", "--task", "cli-flags", "--issue", "778"], {
+      run(process.execPath, [tsxArg, cliEntry, "create", "--task", "cli-flags", "--issue", "778"], {
         env: issueEnv,
         cwd: packageRoot,
       }),
     )
     expect(both.stderr).toContain("not both")
     const neither = await failing(
-      run(process.execPath, [tsxBin, cliEntry, "create"], { env: issueEnv, cwd: packageRoot }),
+      run(process.execPath, [tsxArg, cliEntry, "create"], { env: issueEnv, cwd: packageRoot }),
     )
     expect(neither.stderr).toContain("--task or --issue")
     const notANumber = await failing(
-      run(process.execPath, [tsxBin, cliEntry, "create", "--issue", "seven"], {
+      run(process.execPath, [tsxArg, cliEntry, "create", "--issue", "seven"], {
         env: issueEnv,
         cwd: packageRoot,
       }),
@@ -457,7 +456,7 @@ esac
     const { root } = await localRepo()
     const issueEnv = { ...env, FACTORY_GH: gh, FACTORY_REPO_ROOT: root }
     const create = (...args: string[]) =>
-      run(process.execPath, [tsxBin, cliEntry, "create", ...args], {
+      run(process.execPath, [tsxArg, cliEntry, "create", ...args], {
         env: issueEnv,
         cwd: packageRoot,
       })
@@ -503,7 +502,7 @@ esac
       FACTORY_CONFIG: "none",
     }
     const redeliver = (...args: string[]) =>
-      run(process.execPath, [tsxBin, cliEntry, "redeliver", HARNESS_ID, ...args], {
+      run(process.execPath, [tsxArg, cliEntry, "redeliver", HARNESS_ID, ...args], {
         env,
         cwd: packageRoot,
       })
@@ -576,7 +575,7 @@ esac
       const runAgain = `pnpm factory run --issue 912 --repo ${REPOSITORY} --deliver draft-pr --new`
       for (const result of [
         await failing(
-          run(process.execPath, [tsxBin, cliEntry, "redeliver", HARNESS_ID], {
+          run(process.execPath, [tsxArg, cliEntry, "redeliver", HARNESS_ID], {
             env,
             cwd: packageRoot,
           }),
@@ -616,7 +615,7 @@ esac
     try {
       const child = spawnChild(
         process.execPath,
-        [tsxBin, cliEntry, "approve", HARNESS_ID, "--revision", "0", "--bundle", "b".repeat(64)],
+        [tsxArg, cliEntry, "approve", HARNESS_ID, "--revision", "0", "--bundle", "b".repeat(64)],
         {
           env: {
             ...process.env,
@@ -704,7 +703,7 @@ esac
     const create = (...args: string[]) =>
       run(
         process.execPath,
-        [tsxBin, cliEntry, "create", "--issue", "778", "--repo", "cacheplane/b4run", ...args],
+        [tsxArg, cliEntry, "create", "--issue", "778", "--repo", "cacheplane/b4run", ...args],
         { env: issueEnv, cwd: packageRoot },
       )
 
@@ -723,7 +722,7 @@ esac
     const refused = await failing(
       run(
         process.execPath,
-        [tsxBin, cliEntry, "create", "--issue", "778", "--repo", "x/y", "--pin", absent],
+        [tsxArg, cliEntry, "create", "--issue", "778", "--repo", "x/y", "--pin", absent],
         { env: { ...issueEnv, FACTORY_NO_FETCH: "1" }, cwd: packageRoot },
       ),
     )
@@ -740,7 +739,7 @@ esac
     expect(hexBranch.stderr).toContain(`--pin ${hexName} resolved to ${tip}`)
     expect(hexBranch.stderr).toContain("pass the full 40-hex sha")
     const withTask = await failing(
-      run(process.execPath, [tsxBin, cliEntry, "create", "--task", "cli-flags", "--pin", first], {
+      run(process.execPath, [tsxArg, cliEntry, "create", "--task", "cli-flags", "--pin", first], {
         env: issueEnv,
         cwd: packageRoot,
       }),
@@ -824,11 +823,11 @@ esac
     const { env, stateDir } = await boot({ frameDelayMs: 1_500 })
     const { stdout: createdOut } = await run(
       process.execPath,
-      [tsxBin, cliEntry, "create", "--task", "cli-flags"],
+      [tsxArg, cliEntry, "create", "--task", "cli-flags"],
       { env, cwd: packageRoot },
     )
     const id = JSON.parse(createdOut).row.id as string
-    const { stdout, stderr } = await run(process.execPath, [tsxBin, cliEntry, "dispatch", id], {
+    const { stdout, stderr } = await run(process.execPath, [tsxArg, cliEntry, "dispatch", id], {
       env: { ...env, FACTORY_CLI_REQUEST_TIMEOUT_MS: "500" },
       cwd: packageRoot,
     })
@@ -859,14 +858,14 @@ esac
       const { env, stateDir } = await boot()
       const { stdout: createdOut } = await run(
         process.execPath,
-        [tsxBin, cliEntry, "create", "--task", "cli-flags"],
+        [tsxArg, cliEntry, "create", "--task", "cli-flags"],
         { env, cwd: packageRoot },
       )
       const id = JSON.parse(createdOut).row.id as string
       // The build outlives the request (500 ms) and the arrival window (1 s): only the journal
       // says the request arrived and the work goes on.
       setTimeout(() => builder.release(), 3_000)
-      const { stdout, stderr } = await run(process.execPath, [tsxBin, cliEntry, "dispatch", id], {
+      const { stdout, stderr } = await run(process.execPath, [tsxArg, cliEntry, "dispatch", id], {
         env: {
           ...env,
           FACTORY_CLI_REQUEST_TIMEOUT_MS: "500",
@@ -901,14 +900,14 @@ esac
       const { env, stateDir } = await boot()
       const { stdout: createdOut } = await run(
         process.execPath,
-        [tsxBin, cliEntry, "create", "--task", "cli-flags"],
+        [tsxArg, cliEntry, "create", "--task", "cli-flags"],
         { env, cwd: packageRoot },
       )
       const id = JSON.parse(createdOut).row.id as string
       // The build fails only after the request (500 ms) and the arrival window (1 s) are gone.
       setTimeout(() => builder.release(), 3_000)
       const { stdout, stderr } = await failing(
-        run(process.execPath, [tsxBin, cliEntry, "dispatch", id], {
+        run(process.execPath, [tsxArg, cliEntry, "dispatch", id], {
           env: {
             ...env,
             FACTORY_CLI_REQUEST_TIMEOUT_MS: "500",
@@ -946,7 +945,7 @@ esac
     const { stdout, stderr } = await run(
       process.execPath,
       [
-        tsxBin,
+        tsxArg,
         cliEntry,
         "approve",
         id,
@@ -979,7 +978,7 @@ esac
       run(
         process.execPath,
         [
-          tsxBin,
+          tsxArg,
           cliEntry,
           "approve",
           id,
@@ -1014,7 +1013,7 @@ esac
       run(
         process.execPath,
         [
-          tsxBin,
+          tsxArg,
           cliEntry,
           "review",
           id,
@@ -1079,7 +1078,7 @@ esac
     })
     const id = (created.body as { row: { id: string } }).row.id
     const { stdout, stderr } = await failing(
-      run(process.execPath, [tsxBin, cliEntry, "intake", id], {
+      run(process.execPath, [tsxArg, cliEntry, "intake", id], {
         env: { ...env, FACTORY_CLI_REQUEST_TIMEOUT_MS: "500" },
         cwd: packageRoot,
       }),
@@ -1189,7 +1188,7 @@ esac
     answer: string,
     beforeAnswer: () => void = () => undefined,
   ): Promise<{ code: number | null; stdout: string; stderr: string }> {
-    const child = spawnChild(process.execPath, [tsxBin, cliEntry, ...args], {
+    const child = spawnChild(process.execPath, [tsxArg, cliEntry, ...args], {
       env: { ...env, FACTORY_CLI_INTERACTIVE: "1" },
       cwd: packageRoot,
       stdio: ["pipe", "pipe", "pipe"],
@@ -1221,7 +1220,7 @@ esac
     args: readonly string[],
     answer: (prompt: number) => string | undefined,
   ): Promise<{ code: number | null; stdout: string; stderr: string }> {
-    const child = spawnChild(process.execPath, [tsxBin, cliEntry, "run", ...args], {
+    const child = spawnChild(process.execPath, [tsxArg, cliEntry, "run", ...args], {
       env: { ...env, FACTORY_CLI_INTERACTIVE: "1" },
       cwd: packageRoot,
       stdio: ["pipe", "pipe", "pipe"],
@@ -1549,7 +1548,7 @@ esac
     const emptyRepo = mkdtempSync(join(tmpdir(), "factory-cli-empty-repo-"))
     try {
       const shown = await failing(
-        run(process.execPath, [tsxBin, cliEntry, "review", id, "--allow-missing-evidence"], {
+        run(process.execPath, [tsxArg, cliEntry, "review", id, "--allow-missing-evidence"], {
           env: { ...env, FACTORY_REPO_ROOT: emptyRepo, FACTORY_NO_FETCH: "1" },
           cwd: packageRoot,
         }),
@@ -1573,7 +1572,7 @@ esac
     // so a CLI that did ask ends on "No answer" instead of waiting out the test's timeout.
     const pipedRun = run(
       process.execPath,
-      [tsxBin, cliEntry, "review", id, "--allow-missing-evidence"],
+      [tsxArg, cliEntry, "review", id, "--allow-missing-evidence"],
       { env: { ...outsideVitest, FACTORY_CLI_INTERACTIVE: "1" }, cwd: packageRoot },
     )
     pipedRun.child.stdin?.end()
@@ -1589,7 +1588,7 @@ esac
     // vitest sets, not just check the variable is present.
     const falsyVitest = run(
       process.execPath,
-      [tsxBin, cliEntry, "review", id, "--allow-missing-evidence"],
+      [tsxArg, cliEntry, "review", id, "--allow-missing-evidence"],
       { env: { ...env, VITEST: "false", FACTORY_CLI_INTERACTIVE: "1" }, cwd: packageRoot },
     )
     falsyVitest.child.stdin?.end()
@@ -1708,7 +1707,7 @@ esac
     const emptyRepo = join(dir, "empty-repo")
     await run("git", ["init", "-q", emptyRepo])
     const fallback = await failing(
-      run(process.execPath, [tsxBin, cliEntry, "review", first.id, "--allow-missing-evidence"], {
+      run(process.execPath, [tsxArg, cliEntry, "review", first.id, "--allow-missing-evidence"], {
         env: { ...env, FACTORY_REPO_ROOT: emptyRepo, FACTORY_NO_FETCH: "1" },
         cwd: packageRoot,
       }),
@@ -1771,7 +1770,7 @@ esac
     const { url, server } = await dropping()
     try {
       const { stdout, stderr } = await failing(
-        run(process.execPath, [tsxBin, cliEntry, "reject-intake", id, "--note", "redo"], {
+        run(process.execPath, [tsxArg, cliEntry, "reject-intake", id, "--note", "redo"], {
           env: { ...env, FACTORY_CONTROLLER_URL: url, FACTORY_CLI_ARRIVAL_WINDOW_MS: "1500" },
           cwd: packageRoot,
         }),
@@ -1798,7 +1797,7 @@ esac
     await new Promise((resolve) => server.close(resolve))
     const started = Date.now()
     const { stderr } = await failing(
-      run(process.execPath, [tsxBin, cliEntry, "reject-intake", id, "--note", "redo"], {
+      run(process.execPath, [tsxArg, cliEntry, "reject-intake", id, "--note", "redo"], {
         env: { ...env, FACTORY_CONTROLLER_URL: url },
         cwd: packageRoot,
       }),
@@ -1821,7 +1820,7 @@ esac
     // target and pin, and each work order's workspace is staged over the Agent Protocol.
     for (const command of ["builder-target", "builder-manifest"]) {
       const retired = await failing(
-        run(process.execPath, [tsxBin, cliEntry, command, "--out", dir], {
+        run(process.execPath, [tsxArg, cliEntry, command, "--out", dir], {
           env: rest,
           cwd: packageRoot,
         }),
@@ -1832,7 +1831,7 @@ esac
     // The work order defaults to the task: a lane with no controller names the files itself.
     const { stdout } = await run(
       process.execPath,
-      [tsxBin, cliEntry, "builder-handoff", "--task", "cli-flags", "--out", out, ...IMAGE_ID_ARGS],
+      [tsxArg, cliEntry, "builder-handoff", "--task", "cli-flags", "--out", out, ...IMAGE_ID_ARGS],
       { env: rest, cwd: packageRoot },
     )
     const written = JSON.parse(stdout)
@@ -1852,7 +1851,7 @@ esac
     const { stdout: named } = await run(
       process.execPath,
       [
-        tsxBin,
+        tsxArg,
         cliEntry,
         "builder-handoff",
         "--task",
@@ -1889,7 +1888,7 @@ esac
     const { stdout } = await run(
       process.execPath,
       [
-        tsxBin,
+        tsxArg,
         cliEntry,
         "builder-handoff",
         "--task",
@@ -1911,7 +1910,7 @@ esac
     dir = mkdtempSync(join(tmpdir(), "factory-cli-"))
     const { FACTORY_CONTROLLER_URL, FACTORY_WORKER_URL, FACTORY_STATE_DIR, ...rest } = process.env
     const out = join(dir, "handoffs")
-    const args = [tsxBin, cliEntry, "builder-handoff", "--task", "cli-flags", "--out", out]
+    const args = [tsxArg, cliEntry, "builder-handoff", "--task", "cli-flags", "--out", out]
     // No --image-id and no state directory: nothing to read the image from.
     const unnamed = await failing(run(process.execPath, args, { env: rest, cwd: packageRoot }))
     expect(unnamed.stderr).toContain(
@@ -1971,7 +1970,7 @@ esac
     const runEnv = { ...env, FACTORY_GH: gh, FACTORY_NO_FETCH: "1" }
     const args = ["run", "--issue", "778", "--repo", "cacheplane/b4run", "--pin", served.pin]
     const stopped = await settled(
-      run(process.execPath, [tsxBin, cliEntry, ...args, "--allow-missing-evidence"], {
+      run(process.execPath, [tsxArg, cliEntry, ...args, "--allow-missing-evidence"], {
         env: runEnv,
         cwd: packageRoot,
       }),
@@ -1996,7 +1995,7 @@ esac
 
     // Run again: it resumes the same work order (no second create), and stops again.
     const again = await settled(
-      run(process.execPath, [tsxBin, cliEntry, ...args, "--allow-missing-evidence"], {
+      run(process.execPath, [tsxArg, cliEntry, ...args, "--allow-missing-evidence"], {
         env: runEnv,
         cwd: packageRoot,
       }),
@@ -2069,7 +2068,7 @@ esac
 
     // Done is done: running it again creates nothing and answers from the registry.
     const again = await settled(
-      run(process.execPath, [tsxBin, cliEntry, "run", "--task", "cli-flags"], {
+      run(process.execPath, [tsxArg, cliEntry, "run", "--task", "cli-flags"], {
         env,
         cwd: packageRoot,
       }),
@@ -2079,7 +2078,7 @@ esac
     expect(rows(stateDir)).toHaveLength(1)
     // --new starts another.
     await settled(
-      run(process.execPath, [tsxBin, cliEntry, "run", "--task", "cli-flags", "--new"], {
+      run(process.execPath, [tsxArg, cliEntry, "run", "--task", "cli-flags", "--new"], {
         env,
         cwd: packageRoot,
       }),
@@ -2193,7 +2192,7 @@ esac
     // A person approves at a terminal, then Ctrl-C's that run while the approval re-verifies.
     const child = spawnChild(
       process.execPath,
-      [tsxBin, cliEntry, "run", "--task", "cli-flags", "--allow-missing-evidence"],
+      [tsxArg, cliEntry, "run", "--task", "cli-flags", "--allow-missing-evidence"],
       { env: { ...env, FACTORY_CLI_INTERACTIVE: "1" }, cwd: packageRoot, stdio: "pipe" },
     )
     let stderr = ""
@@ -2217,7 +2216,7 @@ esac
     // Resumed, run sees the approval in flight: it follows it to the export, and never says
     // nothing was approved.
     const resumed = await settled(
-      run(process.execPath, [tsxBin, cliEntry, "run", id], { env, cwd: packageRoot }),
+      run(process.execPath, [tsxArg, cliEntry, "run", id], { env, cwd: packageRoot }),
     )
     expect(resumed.stdout).not.toContain("Nothing was approved")
     expect(resumed.stderr).toContain("an approval re-verifying, sent earlier")
@@ -2232,7 +2231,7 @@ esac
     repairedCandidate()
     const child = spawnChild(
       process.execPath,
-      [tsxBin, cliEntry, "run", "--task", "cli-flags", "--allow-missing-evidence"],
+      [tsxArg, cliEntry, "run", "--task", "cli-flags", "--allow-missing-evidence"],
       { env: { ...env, FACTORY_CLI_INTERACTIVE: "1" }, cwd: packageRoot, stdio: "pipe" },
     )
     let stderr = ""
@@ -2257,7 +2256,7 @@ esac
     if (address === null || typeof address === "string") throw new Error("no port")
     dir = mkdtempSync(join(tmpdir(), "factory-cli-"))
     try {
-      const child = spawnChild(process.execPath, [tsxBin, cliEntry, "run", "--task", "cli-flags"], {
+      const child = spawnChild(process.execPath, [tsxArg, cliEntry, "run", "--task", "cli-flags"], {
         env: {
           ...process.env,
           FACTORY_CONFIG: "none",
@@ -2297,7 +2296,7 @@ esac
     for (let i = 0; i < 400 && rows(stateDir)[0]?.state === "received"; i++)
       await new Promise((r) => setTimeout(r, 25))
     const raced = await settled(
-      run(process.execPath, [tsxBin, cliEntry, "run", "--task", "cli-flags", "--new"], {
+      run(process.execPath, [tsxArg, cliEntry, "run", "--task", "cli-flags", "--new"], {
         env,
         cwd: packageRoot,
       }),
@@ -2320,7 +2319,7 @@ esac
 
   it("run, interrupted, leaves the work going, and resumes following the same work order", async () => {
     const { env, stateDir } = await boot({}, { verifier: createFakeVerifier({ delayMs: 4_000 }) })
-    const child = spawnChild(process.execPath, [tsxBin, cliEntry, "run", "--task", "cli-flags"], {
+    const child = spawnChild(process.execPath, [tsxArg, cliEntry, "run", "--task", "cli-flags"], {
       env,
       cwd: packageRoot,
       stdio: ["ignore", "pipe", "pipe"],
@@ -2347,7 +2346,7 @@ esac
     expect(["cancel_requested", "cancelled"]).not.toContain(rows(stateDir)[0]?.state)
     // The controller finishes what run was following; a second run finds it and stops at the gate.
     const resumed = await settled(
-      run(process.execPath, [tsxBin, cliEntry, "run", "--task", "cli-flags"], {
+      run(process.execPath, [tsxArg, cliEntry, "run", "--task", "cli-flags"], {
         env,
         cwd: packageRoot,
       }),
@@ -2364,18 +2363,18 @@ esac
     dir = mkdtempSync(join(tmpdir(), "factory-cli-")) // for afterEach; up refuses before using it
     const env = { ...process.env, FACTORY_CONFIG: "none" }
     const stray = await failing(
-      run(process.execPath, [tsxBin, cliEntry, "up", "--task", "cli-flags"], {
+      run(process.execPath, [tsxArg, cliEntry, "up", "--task", "cli-flags"], {
         env,
         cwd: packageRoot,
       }),
     )
     expect(stray.stderr).toContain("factory up takes only --config; not --task")
     const positional = await failing(
-      run(process.execPath, [tsxBin, cliEntry, "up", "extra"], { env, cwd: packageRoot }),
+      run(process.execPath, [tsxArg, cliEntry, "up", "extra"], { env, cwd: packageRoot }),
     )
     expect(positional.stderr).toContain("factory up takes no positional argument")
     const none = await failing(
-      run(process.execPath, [tsxBin, cliEntry, "up"], { env, cwd: packageRoot }),
+      run(process.execPath, [tsxArg, cliEntry, "up"], { env, cwd: packageRoot }),
     )
     expect(none.stderr).toContain("factory up needs a config")
   }, 60_000)
@@ -2384,7 +2383,7 @@ esac
     dir = mkdtempSync(join(tmpdir(), "factory-cli-"))
     const env = { ...process.env, FACTORY_CONFIG: "none", FACTORY_STATE_DIR: dir }
     const stopped = await failing(
-      run(process.execPath, [tsxBin, cliEntry, "down"], { env, cwd: packageRoot }),
+      run(process.execPath, [tsxArg, cliEntry, "down"], { env, cwd: packageRoot }),
     )
     expect(JSON.parse(stopped.stdout)).toEqual({
       ok: false,
@@ -2392,7 +2391,7 @@ esac
     })
     const { FACTORY_STATE_DIR: _unset, ...stateless } = env
     const nowhere = await failing(
-      run(process.execPath, [tsxBin, cliEntry, "down"], { env: stateless, cwd: packageRoot }),
+      run(process.execPath, [tsxArg, cliEntry, "down"], { env: stateless, cwd: packageRoot }),
     )
     expect(nowhere.stderr).toContain("factory down needs the state directory")
   }, 60_000)
