@@ -88,7 +88,7 @@ using the measured steps. The brief's estimates included a different scope.
 
 ## Historical roadmap after route authoring
 
-The original Dawn-era text below records prior proposals and terminology.
+The original text below records prior proposals and terminology.
 The gates above supersede its priorities. For shipped behavior see the
 [documentation](https://b4.run/docs/getting-started) and [README](../README.md).
 
@@ -309,9 +309,12 @@ The next thread should probably resolve these questions in order:
 
 - [`docs/thread-handoff.md`](./thread-handoff.md)
 
-These historical references are no longer present in the current tree.
+The four archived references below are reproduced verbatim. Their
+targets are no longer in the repository.
 
-- `docs/superpowers/specs/2026-04-15-dawn-route-authoring-design.md`
-- `docs/superpowers/specs/2026-04-20-langchain-native-authoring-design.md`
-- `docs/superpowers/plans/2026-04-15-dawn-route-authoring.md`
-- `docs/superpowers/plans/2026-04-20-langchain-native-authoring.md`
+```text
+- [`docs/superpowers/specs/2026-04-15-dawn-route-authoring-design.md`](./superpowers/specs/2026-04-15-dawn-route-authoring-design.md)
+- [`docs/superpowers/specs/2026-04-20-langchain-native-authoring-design.md`](./superpowers/specs/2026-04-20-langchain-native-authoring-design.md)
+- [`docs/superpowers/plans/2026-04-15-dawn-route-authoring.md`](./superpowers/plans/2026-04-15-dawn-route-authoring.md)
+- [`docs/superpowers/plans/2026-04-20-langchain-native-authoring.md`](./superpowers/plans/2026-04-20-langchain-native-authoring.md)
+```
