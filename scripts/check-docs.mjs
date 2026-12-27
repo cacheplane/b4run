@@ -707,6 +707,23 @@ function analyzeCompatibilityStub({ source, retainedHeading, canonicalHref, maxC
   }
 }
 
+// These fixture checks use source text and the TypeScript compiler only.
+// Exit before loading the MDX processor and plugins for each subprocess.
+if (process.argv[2] === "--analyze-compatibility-stub") {
+  const fixture = JSON.parse(process.argv[3] ?? "{}")
+  process.stdout.write(`${JSON.stringify(analyzeCompatibilityStub(fixture))}\n`)
+  process.exit(0)
+}
+
+if (process.argv[2] === "--analyze-doc-titles") {
+  const fixture = JSON.parse(process.argv[3] ?? (await readStdin()))
+  const analysis = Array.isArray(fixture)
+    ? analyzeDocTitlesBatch(fixture)
+    : analyzeDocTitles(fixture)
+  await writeStdout(`${JSON.stringify(analysis)}\n`)
+  process.exit(0)
+}
+
 function hastText(node) {
   if (node.type === "text") return typeof node.value === "string" ? node.value : ""
   return (node.children ?? []).map(hastText).join("")
@@ -1660,21 +1677,6 @@ if (process.argv[2] === "--analyze-maintained-heading-ids") {
       ...maintainedHeadingIds(fixture.file ?? "fixture.mdx", fixture.source ?? ""),
     ])}\n`,
   )
-  process.exit(0)
-}
-
-if (process.argv[2] === "--analyze-compatibility-stub") {
-  const fixture = JSON.parse(process.argv[3] ?? "{}")
-  process.stdout.write(`${JSON.stringify(analyzeCompatibilityStub(fixture))}\n`)
-  process.exit(0)
-}
-
-if (process.argv[2] === "--analyze-doc-titles") {
-  const fixture = JSON.parse(process.argv[3] ?? (await readStdin()))
-  const analysis = Array.isArray(fixture)
-    ? analyzeDocTitlesBatch(fixture)
-    : analyzeDocTitles(fixture)
-  await writeStdout(`${JSON.stringify(analysis)}\n`)
   process.exit(0)
 }
 
