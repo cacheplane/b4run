@@ -1,10 +1,96 @@
-# Next Iterations Roadmap
+# Next iterations roadmap
 
-> Historical design snapshot, retained to explain earlier implementation decisions.
-> For current B4.run behavior and commands, use the [documentation](https://b4.run/docs/getting-started)
-> and the repository README. This document is not a current implementation guide.
+**26 December 2026 · Product proposal for review** · [Technical strategy](./superpowers/specs/2026-12-26-agent-releases-design.md) · [Implementation plan](./superpowers/plans/2026-12-26-agent-releases.md)
 
-> Historical note: this roadmap captured the continuation plan after the route-authoring milestone. It is useful project history, not the current product status page.
+**First priority — deploy a B4.run project to LangSmith from the Mac.**
+A developer can edit an ordinary folder, try the project locally, review
+exactly what will leave the machine and deploy it to their own workspace.
+The Mac app and CLI show the same verified revision and explain any failure.
+
+**Prototype status** · [Try the local rehearsal](../test/agent-releases/README.md).
+The first slice prepares a directory with `b4 pack` and cross-checks its
+inventory using the companion CLI. It stops before transfer. A scripted
+model can exercise the packaged graph. G0 remains open until a private
+deployment passes the checks below.
+
+## The first customer journey
+
+1. Select a standalone B4 project or put it under `~/b4run`. Discovery reads
+   names and markers only. Choose whether to trust and run the project.
+2. Choose **Deploy to LangSmith** in B4 Projects. Select the workspace and
+   private destination. Review the included files, exclusions, supported
+   routes, missing bindings, permissions and expected charges.
+3. Confirm one frozen package. B4 submits it, tracks the specific provider
+   revision and tests the deployed agent with a real authenticated request.
+   Open the verified deployment in LangSmith or inspect the same receipt
+   through `agent-workspace`.
+4. Edit the project and repeat. A local validation failure sends nothing.
+   If a submission response is lost, the Mac looks up the attempt before
+   offering another deployment. If health is unknown, the UI says so.
+
+Use the basic starter's `/hello#agent` first. Then use **Release Notes**
+to summarize a prepared changelog with a read-only tool. Keep real external
+writes out of the first trial.
+
+## How this extends the existing roadmap
+
+The authoring work below established filesystem routes and backend adapters.
+Keep those boundaries. [Permissions](../packages/permissions/README.md),
+[memory](../packages/memory/README.md), [testing](../packages/testing/README.md)
+and [evals](../packages/evals/README.md) already give authors composition tools.
+The next question is which capabilities a particular LangSmith deployment
+can support. Refuse unsupported configurations with a precise remedy.
+
+| Layer | Responsibility |
+| --- | --- |
+| B4.run framework | Validate a closed project, build a clean LangSmith package and report supported features and refusals. Keep existing local commands and build defaults. |
+| macOS and CLI | Use the existing coordinator to own deployment profiles, Keychain references, confirmation, submission, verification and recovery. Local-only use remains available. |
+| Hub | After the Mac workflow works, synchronize a small read-only deployment summary. Add optional source backup separately. Existing accounts, relay and self-hosting keep working. |
+| iOS | Display synchronized deployment status and freshness. Existing conversations and decisions continue through the paired Mac. |
+| LangSmith | Host the agent in the developer's approved workspace. Verify the actual revision and private access. A graph export alone proves neither. |
+
+The app counterpart extends §15 in `b4app/docs/roadmaps/2026-12-26-B4run-projects.md`.
+Existing [Agent Protocol checks](./superpowers/plans/2026-11-05-agent-protocol-release.md)
+remain independent. The first deployment needs no new Hub service or phone build.
+
+## Delivery gates
+
+| Gate | Deliverable | Exit test |
+| --- | --- | --- |
+| G0 · Qualify LangSmith | Clean package and one approved private starter deployment | Match the exact serving revision and assistant, prove a real invocation and access denials, record costs and clean up. A blocker leads to a LangSmith fix or narrower profile. |
+| G1 · Deploy from the Mac | Manual deployment from B4 Projects and CLI | Deploy Release Notes, recover an interrupted attempt after restarting the coordinator, and inspect one verified receipt from both surfaces. |
+| G2 · Sync deployment status | Optional Hub summary and iOS read-only view | The paired phone shows the right project, revision, timestamp and result. No source, credentials or new execution authority cross the mirror. |
+| G3 · Save and restore | Opt-in snapshots, one writer, offline journal and handoff | Restore a revision into a sibling folder from an empty cache. A stale writer, missing root or revoked device cannot overwrite the head. |
+| G4 · Private previews | Opt-in preview after a quiet period on the Mac | Coalesce rapid saves, use only test bindings and show a failed preview beside an unaffected published deployment. |
+| G5 · Personal pilot | Controlled updates, rollback rehearsal, resource limits and signed distribution | Verify a second publication, interrupted update, recovery, export, revocation, cleanup and cost. Record provider-specific limits before inviting other developers. |
+
+## How to measure progress
+
+Measure time from project selection to the first successful LangSmith
+invocation, unaided setup, repeat deployment, failed validation reasons,
+uncertain submissions, duplicate resources and cost per verified deployment.
+Keep source and conversation content out of analytics. After a personal pilot,
+observe five developers. Look for four unaided first deployments and three
+repeat deployments the following week. Stop expansion on any unauthorized
+access, leaked secret or unaccounted charge. Estimate delivery after G0
+using the measured steps. The brief's estimates included a different scope.
+
+## Lower-priority designs for later
+
+- **Independent conversations while the Mac sleeps.** Revisit execution
+  ownership, approvals and recovery only in a future design. A successfully
+  deployed graph does not establish this product capability.
+- **B4-operated runners on AWS.** Explore separately after LangSmith usage
+  reveals unmet needs. A blocked LangSmith deployment stays blocked, with no
+  automatic change of provider or transfer to a different host.
+- Defer browser sessions, team publishing, multi-writer editing and automatic
+  Live updates until the deployment workflow has demonstrated demand.
+
+## Historical roadmap after route authoring
+
+The original text below records prior proposals and terminology.
+The gates above supersede its priorities. For shipped behavior see the
+[documentation](https://b4.run/docs/getting-started) and [README](../README.md).
 
 This roadmap is the recommended continuation path after the route-authoring milestone now merged on `main`.
 
@@ -94,7 +180,7 @@ This phase is complete as of the langchain-native milestone.
 - NDJSON streaming for `dawn run`, SSE streaming for `dawn dev`
 - Tool discovery supports optional `export const schema` (Zod) alongside the Vite plugin inference path
 
-**Design spec:** [`docs/superpowers/specs/2026-04-20-langchain-native-authoring-design.md`](./superpowers/specs/2026-04-20-langchain-native-authoring-design.md)
+The original design was recorded in `docs/superpowers/specs/2026-04-20-langchain-native-authoring-design.md`.
 
 ### Why This Came Second
 
@@ -222,7 +308,13 @@ The next thread should probably resolve these questions in order:
 ## Related Documents
 
 - [`docs/thread-handoff.md`](./thread-handoff.md)
+
+The four archived references below are reproduced verbatim. Their
+targets are no longer in the repository.
+
+```text
 - [`docs/superpowers/specs/2026-04-15-dawn-route-authoring-design.md`](./superpowers/specs/2026-04-15-dawn-route-authoring-design.md)
 - [`docs/superpowers/specs/2026-04-20-langchain-native-authoring-design.md`](./superpowers/specs/2026-04-20-langchain-native-authoring-design.md)
 - [`docs/superpowers/plans/2026-04-15-dawn-route-authoring.md`](./superpowers/plans/2026-04-15-dawn-route-authoring.md)
 - [`docs/superpowers/plans/2026-04-20-langchain-native-authoring.md`](./superpowers/plans/2026-04-20-langchain-native-authoring.md)
+```

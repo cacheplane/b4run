@@ -173,6 +173,47 @@ If you upgrade an app that sets both `toolOutput` and `"hono"`, a build that pas
 
 See [Deployment](/docs/deployment) for how the targets fit together.
 
+## `b4 pack`
+
+Prepare a directory for local review before a LangSmith deployment. This
+experimental command **executes project code**, including config and route
+modules. Run it only on a trusted project, in a clean environment without
+deployment credentials. It makes no deployment request. For JSON output,
+ensure imported modules do not print to standard output.
+
+```sh
+npm ci --ignore-scripts
+b4 pack --target langsmith --output ../review --json > ../review.json
+```
+
+- `--target <target>` is required. The current profile is `langsmith`.
+- `--output <dir>` is required. Choose a new directory outside the project
+  in an existing parent. Relative paths start at the shell's working directory.
+- `--cwd <path>` selects the project. It defaults to the current directory.
+- `--json` writes a `b4-langsmith-pack-v1` report to standard output. Keep
+  the report outside the project and output folder.
+
+The pilot supports standalone ESM projects with a version 3 npm lockfile,
+registry dependencies, a `b4.config.ts` using the default `src/app` layout,
+and static `agent()` routes with `gpt-5.4-mini` and a system prompt.
+Declare `@b4run/cli`, `@b4run/langchain`, `@b4run/sdk` and
+`@langchain/langgraph-sdk` as runtime dependencies. Provide a default
+`defineAuth({ authenticate })` export in `src/auth.ts` and a default
+`ownedThreads()` export in `src/thread-access.ts`. A new starter needs
+these additions. The only optional config fields are `appDir` and
+`build.targets`. If you set targets, include `langsmith`.
+
+Review the included paths and bytes. The command copies selected project
+files, generates a root `langgraph.json` for Node 24, and excludes local
+state, installed packages, dotenv files and existing build output. It cannot
+detect every secret or prove that a tool will run remotely. Check for local
+file dependencies and credentials before sharing any files.
+
+The three hashes cover captured source, the local packaging recipe, and
+the staged files including generated entries. A successful report is
+`unverified`. It provides no evidence of a hosted build, access control
+on the provider, or a successful invocation.
+
 ## `b4 start`
 
 `b4 start` serves the app in production with the real B4.run runtime (Agent Protocol, AG-UI, and `/healthz`). It binds `0.0.0.0:8000` by default.
