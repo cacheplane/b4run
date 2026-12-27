@@ -193,6 +193,7 @@ beforeAll(async () => {
 })
 
 afterAll(async () => {
+  graphAnalyses.clear()
   if (packageFixtureRoot) await rm(packageFixtureRoot, { recursive: true, force: true })
 })
 
@@ -829,6 +830,21 @@ function matchesComputedLoadBoundary(
   )
 }
 
+// Bundles share inputs. Keep only the latest source and plain findings for
+// each file in this suite. Each graph still checks every occurrence against
+// its ownership rules and exact boundary exceptions.
+const graphAnalyses = new Map<string, { source: string; hazards: DetailedSourceHazards }>()
+
+async function graphInputHazards(absolute: string): Promise<DetailedSourceHazards> {
+  const source = await readFile(absolute, "utf8")
+  const previous = graphAnalyses.get(absolute)
+  if (previous?.source === source) return previous.hazards
+
+  const hazards = analyzeRuntimeSourceDetailed(source, absolute)
+  graphAnalyses.set(absolute, { source, hazards })
+  return hazards
+}
+
 async function analyzeGraphInputs(metafile: Metafile): Promise<SourceHazards> {
   const globalProperties = new Set<string>()
   const unresolvedLoads = new Set<string>()
@@ -837,7 +853,7 @@ async function analyzeGraphInputs(metafile: Metafile): Promise<SourceHazards> {
     const absolute = resolve(packageFixtureRoot, input)
     const normalizedAbsolute = absolute.replaceAll("\\", "/")
     if (!RUNTIME_SOURCE_EXTENSIONS.has(sourceExtension(absolute))) continue
-    const hazards = analyzeRuntimeSourceDetailed(await readFile(absolute, "utf8"), absolute)
+    const hazards = await graphInputHazards(absolute)
     for (const occurrence of hazards.globalOccurrences) {
       const boundaryIndex = COMPUTED_GLOBAL_BOUNDARIES.findIndex(
         ({ pathSuffix, enclosing, property, start }) =>
@@ -1468,6 +1484,26 @@ describe("API reference compatibility guards", () => {
     expect(
       references.filter((reference) => !reference.guarded).map(({ global }) => global),
     ).toEqual(["Buffer"])
+  })
+
+  it("reuses graph analysis only for unchanged source at the same path", async () => {
+    const first = join(packageFixtureRoot, "first.js")
+    const second = join(packageFixtureRoot, "second.js")
+    const safe = "export const value = globalThis.history"
+    const unsafe = "export const value = globalThis.process"
+    expect(unsafe.length).toBe(safe.length)
+    await writeFile(first, safe)
+    await writeFile(second, safe)
+
+    const clean = await graphInputHazards(first)
+    expect(clean.globalProperties).toEqual([])
+    expect(await graphInputHazards(first)).toBe(clean)
+    expect(await graphInputHazards(second)).not.toBe(clean)
+
+    await writeFile(first, unsafe)
+    expect((await graphInputHazards(first)).globalProperties).toEqual(["process"])
+    await writeFile(first, safe)
+    expect((await graphInputHazards(first)).globalProperties).toEqual([])
   })
 
   it("detects every dependency-free violation class", async () => {
