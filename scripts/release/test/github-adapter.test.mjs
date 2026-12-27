@@ -57,6 +57,7 @@ test("all-attempt jobs use the current API revision when the legacy endpoint ret
 const ALLOWED_METHODS = [
   "compareCommits",
   "downloadActionsArtifact",
+  "downloadPublicReleaseAsset",
   "downloadReleaseAsset",
   "getActionsArtifact",
   "getActionsPermissions",
@@ -2221,4 +2222,96 @@ test("default complete and ordinary jobs normalization still reject empty first 
     "ATTEMPT_COVERAGE_INCOMPLETE",
   )
   assert.equal((await github.listActionsRunJobs({ runId: 7 })).code, "ATTEMPT_COVERAGE_INCOMPLETE")
+})
+
+test("public release downloads never send credentials, even before the signed redirect", async () => {
+  const calls = []
+  const signed = "https://release-assets.githubusercontent.com/example"
+  const reader = createGitHubReader({
+    owner: OWNER,
+    repo: REPO,
+    token: TOKEN,
+    fetchImpl: async (url, init) => {
+      calls.push([url, new Headers(init.headers).get("authorization")])
+      return url === signed ? binaryResponse(new Uint8Array([1])) : redirectResponse(signed)
+    },
+  })
+  const request = {
+    tag: "v0.15.17",
+    name: "release-record.json",
+    maximumBytes: 1,
+  }
+  assert.equal((await reader.downloadPublicReleaseAsset(request)).contentBase64, "AQ==")
+  assert.throws(() => reader.downloadPublicReleaseAsset({ ...request, name: "../other" }))
+  assert.throws(() => reader.downloadPublicReleaseAsset({ ...request, tag: "tags/other" }))
+  assert.deepEqual(calls, [
+    ["https://github.com/b4run/b4/releases/download/v0.15.17/release-record.json", null],
+    [signed, null],
+  ])
+})
+
+test("release discovery waits for a short throttle and accepts a successful last quota read", async () => {
+  for (const binary of [false, true]) {
+    let now = 1000,
+      calls = 0
+    const reader = createGitHubReader({
+      owner: OWNER,
+      repo: REPO,
+      now: () => now,
+      sleep: async (ms) => {
+        now += ms
+      },
+      fetchImpl: async () => {
+        if (++calls === 1)
+          return jsonResponse({}, 403, {
+            "x-ratelimit-remaining": "0",
+            "x-ratelimit-reset": "3",
+            "retry-after": "1",
+          })
+        return binary
+          ? binaryResponse(new Uint8Array([1]))
+          : jsonResponse([], 200, { "x-ratelimit-remaining": "0" })
+      },
+    })
+    const result = binary
+      ? await reader.downloadReleaseAsset({ assetId: 1 })
+      : await reader.listReleases()
+    assert.equal(result.status, "PRESENT")
+    assert.equal(calls, 2)
+    assert.ok(now >= 3000)
+  }
+})
+
+test("release discovery respects its deadline, byte budget and retry limit", async () => {
+  for (const [headers, expected, callsExpected] of [
+    [{ "retry-after": "60" }, "RATE_LIMITED", 1],
+    [{ "retry-after": "bad" }, "RATE_LIMITED", 1],
+    [{ "retry-after": "1" }, "RATE_LIMITED", 3],
+  ]) {
+    let calls = 0,
+      now = 0
+    const reader = createGitHubReader({
+      owner: OWNER,
+      repo: REPO,
+      now: () => now,
+      sleep: async (ms) => {
+        now += ms
+      },
+      fetchImpl: async () => {
+        calls++
+        return jsonResponse({}, 429, headers)
+      },
+    })
+    assert.equal((await reader.listReleases()).code, expected)
+    assert.equal(calls, callsExpected)
+  }
+  let calls = 0
+  const reader = createGitHubReader({
+    owner: OWNER,
+    repo: REPO,
+    maxResponseBytes: 3,
+    sleep: async () => {},
+    fetchImpl: async () => (++calls === 1 ? jsonResponse({}, 503) : jsonResponse([])),
+  })
+  assert.equal((await reader.listReleases()).code, "OPERATION_TOO_LARGE")
 })

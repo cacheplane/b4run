@@ -2328,6 +2328,7 @@ async function mapProductionRelease({
       throw observationError("RELEASE_BODY_NONCANONICAL")
     }
     await verifyDurableReleaseAttestation({
+      publicTag: release.immutable && !release.draft ? releaseMarker.tag : null,
       candidate,
       manifest,
       record,
@@ -3095,13 +3096,19 @@ function uniqueRemoteAsset(assets, name) {
   return matches[0]
 }
 
-async function downloadReleaseBytes({ github, asset, diagnostics }) {
+async function downloadReleaseBytes({ github, asset, diagnostics, publicTag = null }) {
   const result = await observeAdapter(
     () =>
-      github.downloadReleaseAsset({
-        assetId: asset.id,
-        maximumBytes: asset.size,
-      }),
+      publicTag !== null && typeof github.downloadPublicReleaseAsset === "function"
+        ? github.downloadPublicReleaseAsset({
+            tag: publicTag,
+            name: asset.name,
+            maximumBytes: asset.size,
+          })
+        : github.downloadReleaseAsset({
+            assetId: asset.id,
+            maximumBytes: asset.size,
+          }),
     {
       source: "github",
       operation: "release-asset-download",
@@ -3117,6 +3124,7 @@ async function downloadReleaseBytes({ github, asset, diagnostics }) {
 }
 
 async function verifyDurableReleaseAttestation({
+  publicTag = null,
   candidate,
   manifest,
   record,
@@ -3134,7 +3142,14 @@ async function verifyDurableReleaseAttestation({
     if (asset === undefined || asset.sha256 !== descriptor.sha256) {
       throw observationError("RELEASE_VERIFIABLE_BASE_INCOMPLETE")
     }
-    const bytes = await downloadReleaseBytes({ github, asset, diagnostics })
+    // The signed marker and fresh API inventory must agree before reading
+    // public bytes. A failed or corrupt response never falls back to a second source.
+    const bytes = await downloadReleaseBytes({
+      github,
+      asset,
+      diagnostics,
+      publicTag,
+    })
     if (bytes === null || sha256(bytes) !== descriptor.sha256) {
       throw observationError("RELEASE_VERIFIABLE_BASE_DIGEST_MISMATCH")
     }

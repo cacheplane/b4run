@@ -1488,7 +1488,7 @@ async function downloadJsonAsset(github, asset, label, { maximumBytes, includeBy
     maximumBytes,
   })
   if (!isExactAssetDownload(result)) {
-    throw new Error(`${label} could not be read exactly`)
+    throw readFailure(result, `${label} could not be read exactly`)
   }
   assertPayloadByteLength(
     Buffer.byteLength(result.contentBase64, "utf8"),
@@ -1518,7 +1518,7 @@ async function downloadAssetBytes(github, asset, maximumBytes) {
     maximumBytes,
   })
   if (!isExactAssetDownload(result)) {
-    throw new Error(`Managed abandonment asset ${asset.name} could not be read exactly`)
+    throw readFailure(result, `Managed abandonment asset ${asset.name} could not be read exactly`)
   }
   assertPayloadByteLength(
     Buffer.byteLength(result.contentBase64, "utf8"),
@@ -1712,16 +1712,20 @@ function invocationDecision(value) {
   })
 }
 
+function readFailure(result, message) {
+  const error = new Error(message)
+  if (typeof result?.code === "string" && /^[A-Z][A-Z0-9_-]{0,127}$/u.test(result.code)) {
+    Object.defineProperty(error, "code", {
+      value: result.code,
+      enumerable: true,
+    })
+  }
+  return error
+}
+
 function presentList(result, label) {
   if (result?.status !== "PRESENT" || !Array.isArray(result.value)) {
-    const error = new Error(`${label} could not be enumerated exactly`)
-    if (typeof result?.code === "string" && /^[A-Z][A-Z0-9_-]{0,127}$/u.test(result.code)) {
-      Object.defineProperty(error, "code", {
-        value: result.code,
-        enumerable: true,
-      })
-    }
-    throw error
+    throw readFailure(result, `${label} could not be enumerated exactly`)
   }
   return result.value
 }
@@ -1733,14 +1737,7 @@ function presentObject(result, label) {
     Array.isArray(result.value) ||
     typeof result.value !== "object"
   ) {
-    const error = new Error(`${label} could not be observed exactly`)
-    if (typeof result?.code === "string" && /^[A-Z][A-Z0-9_-]{0,127}$/u.test(result.code)) {
-      Object.defineProperty(error, "code", {
-        value: result.code,
-        enumerable: true,
-      })
-    }
-    throw error
+    throw readFailure(result, `${label} could not be observed exactly`)
   }
   return result.value
 }

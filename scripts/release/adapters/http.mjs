@@ -117,7 +117,13 @@ async function get(context, request, bodyType) {
   // Release downloads opt into fully consuming error/redirect bodies. Only a
   // bounded read reaching EOF proves settlement; cancellation does not.
   const boundedDownload = bodyType === "binary" && request.settleDownloadErrors === true
-  if (boundedDownload && ((httpStatus >= 300 && httpStatus < 400) || httpStatus >= 500)) {
+  if (
+    boundedDownload &&
+    ((httpStatus >= 300 && httpStatus < 400) ||
+      httpStatus === 403 ||
+      httpStatus === 429 ||
+      httpStatus >= 500)
+  ) {
     try {
       if (declaredLength !== null && !/^(?:0|[1-9][0-9]*)$/u.test(declaredLength)) {
         safelyCancelBody(responseBody)
@@ -128,7 +134,7 @@ async function get(context, request, bodyType) {
         return transportError(httpStatus, "RESPONSE_TOO_LARGE")
       }
       const bytes = await readBoundedBody(responseBody, maxResponseBytes, deadline)
-      return httpStatus >= 500
+      return httpStatus >= 400
         ? transportSuccess(httpStatus, responseHeaders, {
             bodyBytes: bytes.byteLength,
           })
@@ -292,7 +298,15 @@ function normalizedResponseHeaders(headers) {
   ) {
     throw new TypeError("Malformed HTTP response headers")
   }
-  return { link, location, rateLimitRemaining }
+  const retryAfter = headers.get("retry-after")
+  const rateLimitReset = headers.get("x-ratelimit-reset")
+  return {
+    link,
+    location,
+    rateLimitRemaining,
+    ...(retryAfter == null ? {} : { retryAfter }),
+    ...(rateLimitReset == null ? {} : { rateLimitReset }),
+  }
 }
 
 function contentTypeMatches(bodyType, value) {
