@@ -106,6 +106,14 @@ describe("the generated Dockerfile", () => {
     )
   })
 
+  it("keeps one manifest-aware install for unrelated targets, even for a reused id or name", () => {
+    for (const spec of [SPEC, { ...SPEC, id: "devkit" }, { ...SPEC, filter: "@b4run/devkit" }]) {
+      const text = renderDockerfile(spec)
+      expect(text.match(/RUN pnpm install/g)).toHaveLength(1)
+      expect(text).toMatch(/COPY packages packages[\s\S]*RUN pnpm install/)
+    }
+  })
+
   it("declares its captured packages as target:prepare checks them", () => {
     const text = renderDockerfile(SPEC)
     expect(dockerfileCapturedPackages(text)).toEqual(["app", "config", "core", "util"])
