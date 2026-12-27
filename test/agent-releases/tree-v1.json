@@ -1,15 +1,4 @@
 {
-  "files": [
-    [
-      "package.json",
-      "{}\n",
-      0
-    ],
-    [
-      "src/app/(docs)/[topic]/index.ts",
-      "export {}\n",
-      1
-    ]
-  ],
+  "files": [["package.json", "{}\n", 0], ["src/app/(docs)/[topic]/index.ts", "export {}\n", 1]],
   "treeSha256": "8fd4cf73b0ba12e68bcffd745327f4cf8c4bbdcf36e386b1daef4e0192b16ca7"
 }

@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto"
+import { readFile } from "node:fs/promises"
 import { describe, expect, it } from "vitest"
 import { type ProjectFile, treeDigest } from "../src/lib/pack/project-tree.ts"
 
@@ -12,6 +13,34 @@ function file(path: string, bytes = "", executable = false): ProjectFile {
 }
 
 describe("b4-project-tree-v1", () => {
+  it("reconstructs the shared app report and config bytes", async () => {
+    const fixture = (name: string) =>
+      readFile(new URL(`../../../test/agent-releases/${name}-v1.json`, import.meta.url), "utf8")
+    const { files, treeSha256, stageSha256, graphs } = JSON.parse(await fixture("qualification"))
+    const config = await fixture("langgraph")
+    expect(JSON.parse(config).graphs).toEqual(graphs)
+    const stage = files.map(({ path }: ProjectFile) =>
+      file(path, path === "langgraph.json" ? config : path),
+    )
+    expect(stage).toEqual(files)
+    expect(treeDigest(stage)).toBe(stageSha256)
+    expect(
+      treeDigest(
+        stage.filter(
+          ({ path }: ProjectFile) => !path.startsWith(".b4/") && path !== "langgraph.json",
+        ),
+      ),
+    ).toBe(treeSha256)
+    const vector = JSON.parse(await fixture("tree"))
+    expect(
+      treeDigest(
+        vector.files.map(([path, bytes, mode]: [string, string, number]) =>
+          file(path, bytes, mode === 1),
+        ),
+      ),
+    ).toBe(vector.treeSha256)
+  })
+
   it("matches the cross-language vector and is independent of traversal order", () => {
     const route = file("src/app/(docs)/[topic]/index.ts", "export {}\n", true)
     const pkg = file("package.json", "{}\n")

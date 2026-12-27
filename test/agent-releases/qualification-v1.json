@@ -4,7 +4,7 @@
   "nodeVersion": "24",
   "treeSha256": "f50585ddd672836d4aae761ba16f6f09d0210cdd016588ee4778211fdd9889f6",
   "recipeSha256": "0c24bb052da1381a6716daad8015ea50114b9b59dfe22d7b11940a36ad7f3a7e",
-  "stageSha256": "195a3c23797480ebb05c350caf57de1c1a42eca79a0b986e9db563c8944ca25f",
+  "stageSha256": "71977f08003209dc84a1668f63529163f0c7352ac43f082ffd4c9388b25e11e0",
   "graphs": {
     "/hello#agent": "./.b4/build/hello.ts:graph"
   },
@@ -31,8 +31,8 @@
     },
     {
       "path": "langgraph.json",
-      "size": 217,
-      "sha256": "a9dc450a0906fbe438ca35824d1279ec3d3e47fc78799edfad24f9812546f30d",
+      "size": 209,
+      "sha256": "989b7d1dfbffc0cdf0c6313e7e34ff11cf262c6e62b8094e8e1bc685b78c9df8",
       "executable": false
     },
     {
