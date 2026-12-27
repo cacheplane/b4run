@@ -1,5 +1,12 @@
 # @dawn-example/research-web
 
+## 0.0.43
+
+### Patch Changes
+
+- @b4run/ag-ui@0.15.18
+- @b4run/sdk@0.15.18
+
 ## 0.0.42
 
 ### Patch Changes
