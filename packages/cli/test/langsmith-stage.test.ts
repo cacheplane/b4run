@@ -78,7 +78,10 @@ describe("LangSmith package stage", () => {
     }
     expect(await emit()).toEqual({ graphs, auth: true })
     expect(JSON.parse(await readFile(join(root, "langgraph.json"), "utf8"))).toEqual({
-      graphs,
+      graphs: {
+        hello: "./.b4/build/hello.ts:graph",
+        account_sinfo: "./.b4/build/account-info.ts:graph",
+      },
       dependencies: ["."],
       node_version: "24",
       auth: { path: "./.b4/build/auth.ts:auth", disable_studio_auth: true },
@@ -91,6 +94,30 @@ describe("LangSmith package stage", () => {
     expect(await readFile(join(build, "auth.ts"), "utf8")).toContain(
       'import threadAccess from "../../src/thread-access.js"',
     )
+  })
+
+  it("keeps hosted graph keys distinct for the root, nested paths and literal escapes", async () => {
+    for (const route of ["", "A/b", "A_sb", "A__/b_2/c-d", "constructor"]) {
+      await put(join("src/app", route, "index.ts"), agent)
+    }
+    const { graphs } = await emit()
+    expect(graphs).toEqual({
+      "/#agent": "./.b4/build/index.ts:graph",
+      "/A/b#agent": "./.b4/build/A-b.ts:graph",
+      "/A_sb#agent": "./.b4/build/A_sb.ts:graph",
+      "/A__/b_2/c-d#agent": "./.b4/build/A__-b_2-c-d.ts:graph",
+      "/constructor#agent": "./.b4/build/constructor.ts:graph",
+      "/hello#agent": "./.b4/build/hello.ts:graph",
+    })
+    const config = JSON.parse(await readFile(join(root, "langgraph.json"), "utf8"))
+    expect(config.graphs).toEqual({
+      _r: graphs["/#agent"],
+      A_sb: graphs["/A/b#agent"],
+      A_usb: graphs["/A_sb#agent"],
+      "A_u_u_sb_u2_sc-d": graphs["/A__/b_2/c-d#agent"],
+      constructor: graphs["/constructor#agent"],
+      hello: graphs["/hello#agent"],
+    })
   })
 
   it("keeps inferred tool parameters at the paths used by the runtime", async () => {

@@ -139,6 +139,13 @@ async function checkAuth(appRoot: string) {
   }
 }
 
+// LangSmith addresses graphs by a single URL segment. Escape literal underscores
+// first so /a_sb and /a/b stay distinct. checkEntries admits only static agents.
+function hostedGraphKey(assistantId: string): string {
+  const path = assistantId.slice(1, -"#agent".length)
+  return path.replaceAll("_", "_u").replaceAll("/", "_s") || "_r"
+}
+
 /**
  * Run on a captured, trusted app with dependencies available outside the stage.
  * The caller verifies the resulting stage before release.
@@ -180,7 +187,14 @@ export async function emitLangSmithStage(
     await writeToolSchemas(b4Dir, slug, schemas)
     toolSchemas.push(`.b4/routes/${slug}/tools.json`)
   }
-  const config = { graphs, dependencies: ["."], node_version: "24", auth: auth.config }
+  const config = {
+    graphs: Object.fromEntries(
+      Object.entries(graphs).map(([id, entry]) => [hostedGraphKey(id), entry]),
+    ),
+    dependencies: ["."],
+    node_version: "24",
+    auth: auth.config,
+  }
   await writeFile(join(appRoot, "langgraph.json"), `${JSON.stringify(config, null, 2)}\n`, {
     flag: "wx",
   })

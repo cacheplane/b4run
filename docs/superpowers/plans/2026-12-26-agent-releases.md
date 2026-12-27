@@ -206,7 +206,11 @@ it("uses path bytes, file digest, size and executable bit", () => {
   Submit a fresh private deployment. Match the exact deployment and serving
   revision by provider receipt or unambiguous correlation. Check effective
   Node version, dependency availability and the expected build marker.
-- [ ] Discover exactly one assistant for `/hello#agent`. Create a synthetic
+- [x] Separate the B4 key `/hello#agent` from the LangSmith graph key
+  `hello` in the v2 package. Keep the original report identity and match
+  both versions' config bytes with the companion inspector.
+- [ ] Through the Mac client, discover exactly one assistant for the hosted
+  key `hello` and record its ID against `/hello#agent`. Create a synthetic
   thread, invoke the agent, inspect tool activity and confirm the response.
   Check anonymous and unrelated-user denials on the deployed API, including
   reading or modifying the owner's thread. Test alternate access paths where

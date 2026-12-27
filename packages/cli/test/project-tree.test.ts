@@ -13,12 +13,21 @@ function file(path: string, bytes = "", executable = false): ProjectFile {
 }
 
 describe("b4-project-tree-v1", () => {
-  it("reconstructs the shared app report and config bytes", async () => {
-    const fixture = (name: string) =>
-      readFile(new URL(`../../../test/agent-releases/${name}-v1.json`, import.meta.url), "utf8")
-    const { files, treeSha256, stageSha256, graphs } = JSON.parse(await fixture("qualification"))
-    const config = await fixture("langgraph")
-    expect(JSON.parse(config).graphs).toEqual(graphs)
+  const fixture = (name: string) =>
+    readFile(new URL(`../../../test/agent-releases/${name}.json`, import.meta.url), "utf8")
+
+  it.each([
+    ["v1", "/hello#agent"],
+    ["v2", "hello"],
+  ])("reconstructs the shared %s report and config bytes", async (version, hostedKey) => {
+    const { schema, files, treeSha256, stageSha256, graphs } = JSON.parse(
+      await fixture(`qualification-${version}`),
+    )
+    const config = await fixture(`langgraph-${version}`)
+    const entry = "./.b4/build/hello.ts:graph"
+    expect(schema).toBe(`b4-langsmith-pack-${version}`)
+    expect(graphs).toEqual({ "/hello#agent": entry })
+    expect(JSON.parse(config).graphs).toEqual({ [hostedKey]: entry })
     const stage = files.map(({ path }: ProjectFile) =>
       file(path, path === "langgraph.json" ? config : path),
     )
@@ -31,7 +40,10 @@ describe("b4-project-tree-v1", () => {
         ),
       ),
     ).toBe(treeSha256)
-    const vector = JSON.parse(await fixture("tree"))
+  })
+
+  it("reconstructs the shared tree vector", async () => {
+    const vector = JSON.parse(await fixture("tree-v1"))
     expect(
       treeDigest(
         vector.files.map(([path, bytes, mode]: [string, string, number]) =>

@@ -18,16 +18,17 @@ clean node --test test/agent-releases/fixtures.test.mjs
 for example in hello release-notes; do
   project="$scratch/$example"
   stage="$scratch/$example-stage"
+  report="$scratch/$example.json"
   marker=$(clean node test/agent-releases/create-project.mjs "$project" "$example")
   install_fixture "$project"
   clean npm --prefix "$project" run typecheck
   clean node packages/cli/dist/index.js pack --target langsmith \
-    --cwd "$project" --output "$stage" --json > "$scratch/$example.json"
+    --cwd "$project" --output "$stage" --json > "$report"
 
   # Rebuild from only the reviewed files. No parent node_modules or project symlink.
   rebuilt="$scratch/$example-rebuilt"
   cp -R "$stage" "$rebuilt"
   install_fixture "$rebuilt"
   clean node --import "$rebuilt/node_modules/tsx/dist/loader.mjs" \
-    test/agent-releases/smoke.mjs "$rebuilt" "$marker"
+    test/agent-releases/smoke.mjs "$rebuilt" "$marker" "$report" "$example"
 done
