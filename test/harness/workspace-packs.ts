@@ -1,16 +1,21 @@
 import { basename, resolve } from "node:path"
 
-// A fresh pack per registry, with one pnpm startup. Keep pack hooks serial and
-// publish in the caller's order, independent of pnpm's workspace sort order.
+// A fresh pack per registry or installer. Keep hooks serial and return archives
+// in the caller's order, independent of pnpm's workspace sort order.
 export async function packRegistryPackages<T extends { name: string; version: string }>(
   packages: readonly T[],
   packsDir: string,
   runPnpm: (args: readonly string[]) => Promise<string>,
+  options: { readonly build?: boolean } = {},
 ) {
   if (!packages.length) throw new Error("Cannot pack an empty public inventory")
   const destination = resolve(packsDir)
+  const filters = packages.flatMap(({ name }) => ["--filter", name])
+  if (options.build) {
+    await runPnpm([...filters, "--workspace-concurrency=1", "run", "build"])
+  }
   const stdout = await runPnpm([
-    ...packages.flatMap(({ name }) => ["--filter", name]),
+    ...filters,
     "pack",
     "--recursive",
     "--workspace-concurrency=1",
