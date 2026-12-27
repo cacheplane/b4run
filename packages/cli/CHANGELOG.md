@@ -1,5 +1,22 @@
 # @b4run/cli
 
+## 0.15.18
+
+### Patch Changes
+
+- a581883: Allow a new message on a built-in Agent Protocol thread after a turn fails, such as during a model provider outage, without repeating the tools it ran.
+- 207b10a: Fix hosted graph lookup in experimental `b4 pack --target langsmith`. The v2 report keeps B4 route keys such as `/hello#agent` while the generated LangSmith config uses URL-safe graph keys such as `hello`. Update package inspectors to support the v2 report before using the new packer.
+- 66e266f: Add experimental `b4 pack --target langsmith` for trusted standalone npm projects. It prepares a local directory and reports its contents and hashes without submitting a deployment.
+  - @b4run/ag-ui@0.15.18
+  - @b4run/core@0.15.18
+  - @b4run/langchain@0.15.18
+  - @b4run/langgraph@0.15.18
+  - @b4run/memory@0.15.18
+  - @b4run/permissions@0.15.18
+  - @b4run/sdk@0.15.18
+  - @b4run/sqlite-storage@0.15.18
+  - @b4run/workspace@0.15.18
+
 ## 0.15.17
 
 ### Patch Changes
