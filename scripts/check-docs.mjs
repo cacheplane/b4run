@@ -3,30 +3,6 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs"
 import { createRequire } from "node:module"
 import { basename, dirname, join, relative, resolve } from "node:path"
 import { pathToFileURL } from "node:url"
-import { tsImport } from "tsx/esm/api"
-import {
-  isExpressionWithTypeArguments,
-  isIdentifier,
-  isIndexedAccessTypeNode,
-  isInterfaceDeclaration,
-  isIntersectionTypeNode,
-  isLiteralTypeNode,
-  isParenthesizedTypeNode,
-  isPropertySignatureDeclaration,
-  isStringLiteral,
-  isTypeLiteralNode,
-  isTypeReferenceNode,
-  isUnionTypeNode,
-} from "typescript/unstable/ast/is"
-import { createVirtualFileSystem } from "typescript/unstable/fs"
-import { API } from "typescript/unstable/sync"
-import { parse as parseYaml } from "yaml"
-import tsCompiler from "../packages/core/node_modules/typescript/lib/typescript.js"
-import {
-  analyzeApiInventoryBatch,
-  manifestArtifactEntries,
-  readPublicSourceInventory,
-} from "./lib/docs-api-inventory.mjs"
 import {
   resolvePublicPackageTiers,
   validatePackageReadme,
@@ -707,23 +683,6 @@ function analyzeCompatibilityStub({ source, retainedHeading, canonicalHref, maxC
   }
 }
 
-// These fixture checks use source text and the TypeScript compiler only.
-// Exit before loading the MDX processor and plugins for each subprocess.
-if (process.argv[2] === "--analyze-compatibility-stub") {
-  const fixture = JSON.parse(process.argv[3] ?? "{}")
-  process.stdout.write(`${JSON.stringify(analyzeCompatibilityStub(fixture))}\n`)
-  process.exit(0)
-}
-
-if (process.argv[2] === "--analyze-doc-titles") {
-  const fixture = JSON.parse(process.argv[3] ?? (await readStdin()))
-  const analysis = Array.isArray(fixture)
-    ? analyzeDocTitlesBatch(fixture)
-    : analyzeDocTitles(fixture)
-  await writeStdout(`${JSON.stringify(analysis)}\n`)
-  process.exit(0)
-}
-
 function hastText(node) {
   if (node.type === "text") return typeof node.value === "string" ? node.value : ""
   return (node.children ?? []).map(hastText).join("")
@@ -777,32 +736,6 @@ async function resolveMdxPlugins(specs, requireFromWeb) {
       return [module.default, options]
     }),
   )
-}
-
-const requireFromWeb = createRequire(resolve(repoRoot, "apps/web/package.json"))
-const { createProcessor } = await import(pathToFileURL(requireFromWeb.resolve("@mdx-js/mdx")).href)
-const { MDX_REHYPE_PLUGINS, MDX_REMARK_PLUGINS } = await tsImport(
-  pathToFileURL(resolve(repoRoot, "apps/web/lib/mdx-plugins.ts")).href,
-  import.meta.url,
-)
-const markdownRemarkPlugins = await resolveMdxPlugins(MDX_REMARK_PLUGINS, requireFromWeb)
-const markdownRehypePlugins = await resolveMdxPlugins(
-  MDX_REHYPE_PLUGINS.filter(([name]) => name !== "rehype-pretty-code"),
-  requireFromWeb,
-)
-function createMarkdownAnalysisProcessor(format) {
-  return createProcessor({
-    format,
-    remarkPlugins: markdownRemarkPlugins,
-    // Syntax highlighting cannot affect heading identity and is intentionally
-    // omitted from this otherwise shipped MDX/rehype-slug pipeline.
-    rehypePlugins: [...markdownRehypePlugins, collectMarkdownAnalysisNodes],
-  })
-}
-
-const markdownAnalysisProcessors = {
-  md: createMarkdownAnalysisProcessor("md"),
-  mdx: createMarkdownAnalysisProcessor("mdx"),
 }
 
 function markdownAnalysis(file, source) {
@@ -1635,25 +1568,6 @@ function analyzeApiReferenceManifests({ manifests = [], artifacts = [] }) {
   return { failures: analysisFailures }
 }
 
-if (process.argv[2] === "--analyze-doc-link-guards") {
-  const fixture = JSON.parse(process.argv[3] ?? "{}")
-  process.stdout.write(
-    `${JSON.stringify({
-      movedViolations: movedLinkGuardViolations(
-        fixture.file ?? "fixture.mdx",
-        fixture.source ?? "",
-        fixture.movedContracts ?? [],
-      ),
-      canonicalViolations: canonicalOwnerGuardViolations(
-        fixture.file ?? "fixture.mdx",
-        fixture.source ?? "",
-        fixture.canonicalContracts ?? [],
-      ),
-    })}\n`,
-  )
-  process.exit(0)
-}
-
 async function readStdin() {
   let input = ""
   process.stdin.setEncoding("utf8")
@@ -1670,13 +1584,11 @@ async function writeStdout(output) {
   })
 }
 
-if (process.argv[2] === "--analyze-maintained-heading-ids") {
-  const fixture = JSON.parse(await readStdin())
-  await writeStdout(
-    `${JSON.stringify([
-      ...maintainedHeadingIds(fixture.file ?? "fixture.mdx", fixture.source ?? ""),
-    ])}\n`,
-  )
+// Fixture invocations run in separate processes. Load each tool only when
+// the remaining checks need it. The full check passes through every stage.
+if (process.argv[2] === "--analyze-compatibility-stub") {
+  const fixture = JSON.parse(process.argv[3] ?? "{}")
+  process.stdout.write(`${JSON.stringify(analyzeCompatibilityStub(fixture))}\n`)
   process.exit(0)
 }
 
@@ -1686,6 +1598,20 @@ if (process.argv[2] === "--analyze-api-reference-registry") {
   process.exit(0)
 }
 
+const { default: tsCompiler } = await import(
+  "../packages/core/node_modules/typescript/lib/typescript.js"
+)
+if (process.argv[2] === "--analyze-doc-titles") {
+  const fixture = JSON.parse(process.argv[3] ?? (await readStdin()))
+  const analysis = Array.isArray(fixture)
+    ? analyzeDocTitlesBatch(fixture)
+    : analyzeDocTitles(fixture)
+  await writeStdout(`${JSON.stringify(analysis)}\n`)
+  process.exit(0)
+}
+
+const { analyzeApiInventoryBatch, manifestArtifactEntries, readPublicSourceInventory } =
+  await import("./lib/docs-api-inventory.mjs")
 if (process.argv[2] === "--analyze-api-reference-manifests") {
   const fixture = JSON.parse(process.argv[3] ?? "{}")
   process.stdout.write(`${JSON.stringify(analyzeApiReferenceManifests(fixture))}\n`)
@@ -1705,6 +1631,8 @@ if (process.argv[2] === "--analyze-api-inventory") {
   })
   process.exit(0)
 }
+
+const { tsImport } = await import("tsx/esm/api")
 
 async function analyzeDetailedApiReferences() {
   const detailedRegistry = await tsImport(
@@ -1807,6 +1735,80 @@ if (process.argv[2] === "--analyze-detailed-api-references") {
   })
   process.exit(0)
 }
+
+const requireFromWeb = createRequire(resolve(repoRoot, "apps/web/package.json"))
+const { createProcessor } = await import(pathToFileURL(requireFromWeb.resolve("@mdx-js/mdx")).href)
+const { MDX_REHYPE_PLUGINS, MDX_REMARK_PLUGINS } = await tsImport(
+  pathToFileURL(resolve(repoRoot, "apps/web/lib/mdx-plugins.ts")).href,
+  import.meta.url,
+)
+const markdownRemarkPlugins = await resolveMdxPlugins(MDX_REMARK_PLUGINS, requireFromWeb)
+const markdownRehypePlugins = await resolveMdxPlugins(
+  MDX_REHYPE_PLUGINS.filter(([name]) => name !== "rehype-pretty-code"),
+  requireFromWeb,
+)
+function createMarkdownAnalysisProcessor(format) {
+  return createProcessor({
+    format,
+    remarkPlugins: markdownRemarkPlugins,
+    // Syntax highlighting cannot affect heading identity and is intentionally
+    // omitted from this otherwise shipped MDX/rehype-slug pipeline.
+    rehypePlugins: [...markdownRehypePlugins, collectMarkdownAnalysisNodes],
+  })
+}
+
+const markdownAnalysisProcessors = {
+  md: createMarkdownAnalysisProcessor("md"),
+  mdx: createMarkdownAnalysisProcessor("mdx"),
+}
+
+if (process.argv[2] === "--analyze-doc-link-guards") {
+  const fixture = JSON.parse(process.argv[3] ?? "{}")
+  process.stdout.write(
+    `${JSON.stringify({
+      movedViolations: movedLinkGuardViolations(
+        fixture.file ?? "fixture.mdx",
+        fixture.source ?? "",
+        fixture.movedContracts ?? [],
+      ),
+      canonicalViolations: canonicalOwnerGuardViolations(
+        fixture.file ?? "fixture.mdx",
+        fixture.source ?? "",
+        fixture.canonicalContracts ?? [],
+      ),
+    })}\n`,
+  )
+  process.exit(0)
+}
+
+if (process.argv[2] === "--analyze-maintained-heading-ids") {
+  const fixture = JSON.parse(await readStdin())
+  await writeStdout(
+    `${JSON.stringify([
+      ...maintainedHeadingIds(fixture.file ?? "fixture.mdx", fixture.source ?? ""),
+    ])}\n`,
+  )
+  process.exit(0)
+}
+
+// Only the full repository check walks configuration types and Helm values.
+const {
+  isExpressionWithTypeArguments,
+  isIdentifier,
+  isIndexedAccessTypeNode,
+  isInterfaceDeclaration,
+  isIntersectionTypeNode,
+  isLiteralTypeNode,
+  isParenthesizedTypeNode,
+  isPropertySignatureDeclaration,
+  isStringLiteral,
+  isTypeLiteralNode,
+  isTypeReferenceNode,
+  isUnionTypeNode,
+} = await import("typescript/unstable/ast/is")
+const { createVirtualFileSystem } = await import("typescript/unstable/fs")
+const { API } = await import("typescript/unstable/sync")
+const { parse: parseYaml } = await import("yaml")
 
 const checks = [
   {
