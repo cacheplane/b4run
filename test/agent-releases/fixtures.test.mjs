@@ -14,7 +14,10 @@ for (const name of ["hello", "release-notes"]) {
     await assert.rejects(createProject(project, name), { code: "EEXIST" })
     const read = (path) => readFile(join(project, path), "utf8")
     assert.match(await read(`src/app/${name}/index.ts`), /gpt-5\.4-mini/)
-    assert.match(await read("src/auth.ts"), /reject\(401\)/)
+    const auth = await read("src/auth.ts")
+    assert.match(auth, /reject\(401\)/)
+    assert.match(auth, /process\.env\.B4_TRIAL_TOKEN\b/)
+    assert.match(auth, /process\.env\.B4_TRIAL_PEER_TOKEN\b/)
     assert.match(await read("src/thread-access.ts"), /ownedThreads\(\)/)
     const file = name === "hello" ? "greet" : "changelog"
     const tool = await read(`src/app/${name}/tools/${file}.ts`)

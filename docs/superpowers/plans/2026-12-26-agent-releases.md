@@ -185,14 +185,15 @@ it("uses path bytes, file digest, size and executable bit", () => {
 
 ## F4 · Deploy and verify the starter on LangSmith
 
-- [ ] Build an offline transcript driver at `test/agent-releases/trial.ts` with
+- [x] Build an offline transcript driver at `test/agent-releases/trial.ts` with
   `test/agent-releases/trial.test.ts`. Create `test/agent-releases/vitest.config.ts`
   following `test/agent-protocol/vitest.config.ts` with a distinct project
   name. Register it in `vitest.workspace.ts` and add `./agent-releases/**/*.ts`
   to `test/tsconfig.json`. Run `pnpm test test/agent-releases/trial.test.ts --maxWorkers=2`.
-  Verify the new tests were collected. App A1 owns the trusted live runner. Share the transcript
-  schema and expected observations. Never pass deployment credentials to a test project.
-- [ ] Test the Mac adapter against scripted traces for successful deployment,
+  Verify the new tests were collected. The [synthetic transcript](../../../test/agent-releases/trial-v1.json)
+  follows the Mac adapter's observation and read states. App A1 owns the trusted live runner.
+  Never pass deployment credentials to a test project.
+- [ ] Import the synthetic transcript in the Mac suite. Test the Mac adapter against scripted traces for successful deployment,
   failed build, missing assistant, mismatched marker, expired authorization,
   duplicate receipt, unrelated newer revision, lost submit response and
   restart during verification. A timeout cannot create a second resource.

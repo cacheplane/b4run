@@ -57,28 +57,74 @@ globalThis.fetch = async (input, init) => {
   })
 }
 
-const auth = (await load("src/auth.ts")).default
+assert.equal(config.auth.disable_studio_auth, true)
+const [authFile, authExport] = config.auth.path.split(":")
+// The pinned LangGraph SDK stores the server callbacks in this internal registry.
+// Recheck this contract when updating the SDK fixture.
+const { authenticate, callbacks } = (await load(authFile))[authExport]["~handlerCache"]
+const signIn = (authorization) =>
+  authenticate(
+    new Request("https://graph.test/threads", {
+      method: "POST",
+      headers: authorization ? { authorization } : {},
+    }),
+  )
+function bindTokens(owner, peer) {
+  for (const [name, token] of Object.entries({
+    B4_TRIAL_TOKEN: owner,
+    B4_TRIAL_PEER_TOKEN: peer,
+  })) {
+    if (token === undefined) delete process.env[name]
+    else process.env[name] = token
+  }
+}
+const ownerToken = randomUUID()
+const peerToken = randomUUID()
+const ownerHeader = `Bearer ${ownerToken}`
+const peerHeader = `Bearer ${peerToken}`
+bindTokens(ownerToken, undefined)
+await assert.rejects(signIn(ownerHeader), { status: 401 })
+bindTokens(ownerToken, ownerToken)
+await assert.rejects(signIn(ownerHeader), { status: 401 })
+bindTokens(undefined, peerToken)
+await assert.rejects(signIn(peerHeader), { status: 401 })
+bindTokens(" ", peerToken)
+await assert.rejects(signIn(peerHeader), { status: 401 })
+bindTokens(ownerToken, peerToken)
+await assert.rejects(signIn(), { status: 401 })
+await assert.rejects(signIn("Bearer other"), { status: 401 })
+const owner = await signIn(ownerHeader)
+const peer = await signIn(peerHeader)
+bindTokens(undefined, undefined)
+assert.equal(owner.identity, "trial-owner")
+assert.equal(peer.identity, "trial-peer")
+for (const user of [owner, peer]) {
+  assert.deepEqual(user.b4_principal, { id: user.identity })
+  const filter = { "b4:owner": user.identity }
+  const value = { metadata: { "b4:owner": "forged" } }
+  await callbacks["threads:create"]({ user, value })
+  assert.deepEqual(value.metadata, filter)
+  for (const action of ["read", "search", "update", "delete", "create_run"]) {
+    assert.deepEqual(await callbacks[`threads:${action}`]({ user, value: {} }), filter)
+  }
+  assert.equal(await callbacks["threads:update"]({ user, value }), false)
+  assert.equal(await callbacks["assistants:search"]({ user, value: {} }), true)
+  assert.equal(await callbacks["*"]({ user, value: {} }), false)
+}
+
 const policy = (await load("src/thread-access.ts")).default
-const token = randomUUID()
-process.env.B4_TRIAL_TOKEN = token
-const authenticate = (authorization) =>
-  auth.authenticate({ headers: { authorization }, method: "POST", url: "/runs" })
-assert.equal((await authenticate(undefined)).status, 401)
-assert.equal((await authenticate("Bearer other")).status, 401)
-const principal = await authenticate(`Bearer ${token}`)
-assert.equal(principal.id, "trial-owner")
+const principal = owner.b4_principal
 const { stamp } = await policy.create({ principal })
 const thread = { access: stamp }
 for (const action of ["read", "update"]) {
   assert.equal((await policy.fallback({ principal, action, thread })).decision, "allow")
   assert.equal(
-    (await policy.fallback({ principal: { id: "other" }, action, thread })).decision,
+    (await policy.fallback({ principal: peer.b4_principal, action, thread })).decision,
     "deny",
   )
   assert.equal((await policy.fallback({ action, thread })).decision, "deny")
 }
 
-assert.ok((await load(config.auth.path.split(":")[0])).auth)
 const { graph } = await load(config.graphs[route].split(":")[0])
 const result = await graph.invoke(
   { messages: [{ role: "user", content: hello ? "Greet Ada" : "Draft notes for 1.0.0" }] },

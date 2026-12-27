@@ -26,6 +26,7 @@
     "./agent-protocol/qualification.test.ts",
     "./agent-protocol/packed.ts",
     "./agent-protocol/vitest.config.ts",
+    "./agent-releases/**/*.ts",
     "./fixtures/**/*.ts",
     "./generated/**/*.ts",
     "./harness/**/*.ts",
