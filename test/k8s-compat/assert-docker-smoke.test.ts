@@ -1,5 +1,6 @@
-import { spawn } from "node:child_process"
+import { execFile, spawn } from "node:child_process"
 import { createHash } from "node:crypto"
+import * as fs from "node:fs"
 import { constants as fsConstants } from "node:fs"
 import type { FileHandle } from "node:fs/promises"
 import {
@@ -14,9 +15,11 @@ import {
   symlink,
   writeFile,
 } from "node:fs/promises"
+import { Socket } from "node:net"
 import { tmpdir } from "node:os"
 import { basename, delimiter, join, resolve } from "node:path"
 import { pathToFileURL } from "node:url"
+import { Script } from "node:vm"
 
 import { afterEach, describe, expect, test } from "vitest"
 
@@ -46,7 +49,7 @@ const FOREIGN_NETWORK_ID = objectId("e")
 /**
  * Kills a WEDGED smoke script. Deliberately not a performance budget.
  *
- * Every simulated `docker`/`curl` call in these scenarios boots a fresh Node
+ * Every simulated `docker`/`curl` call in these scenarios boots a fresh
  * process, so a run's wall-clock cost tracks how contended process creation is
  * on the host, not how much work the script did. The slowest scenario's own
  * run window measures about 10s on an idle machine; at the previous 15s this
@@ -73,7 +76,7 @@ const ROUTINE_FAKE_COMMAND_TIMEOUT_MS = 2_000
 const INTENTIONAL_FAKE_COMMAND_TIMEOUT_MS = ROUTINE_FAKE_COMMAND_TIMEOUT_MS
 const FAKE_COMMAND_KILL_GRACE_MS = 250
 
-// Fake docker/curl boot Node for every call while the real CLIs are native, so
+// Standalone fake commands boot Node while the real CLIs are native, so
 // routine tests need enough headroom not to race cold startup on shared hosts.
 const ROUTINE_FAKE_COMMAND_PROFILE = {
   SMOKE_COMMAND_TIMEOUT_SECONDS: "2",
@@ -349,8 +352,8 @@ function defaultState(markers: {
   }
 }
 
-// Each simulated CLI call needs its own process for signal and cleanup tests.
-// Keep startup cheap by loading only fs on the common path, without the ESM loader.
+// Standalone fakes and the routine query client use this same script. Load
+// only fs on the common path, without the ESM loader.
 const FAKE_DISPATCHER = String.raw`"use strict"
 const { appendFileSync, readFileSync, renameSync, writeFileSync } = require("node:fs")
 
@@ -957,6 +960,100 @@ else if (command === "curl") curl()
 else fail("unsupported fake command: " + command)
 `
 
+// The bounded supervisor runs one real CLI process at a time. For routine Docker
+// queries that process can be a small shell client. Keep the same dispatcher,
+// fresh globals, file-backed state, exact argv and separate stdout/stderr. All
+// other commands still exec the standalone fake, including destructive calls.
+const QUERY_CLIENT = String.raw`#!/bin/sh
+set -e
+case "$1:$2" in
+  ps:*|inspect:*|network:ls|network:inspect|volume:ls|volume:inspect) ;;
+  *) exec "$FAKE_DISPATCHER" docker "$@" ;;
+esac
+# Leave the request intact until its owner has consumed the response. A
+# killed client must fail the fixture even if no other command follows it.
+[ ! -s "$FAKE_STATE.args" ] || exit 125
+printf '%s\0' "$$" "$@" > "$FAKE_STATE.args"
+printf q > "$FAKE_STATE.request"
+read -r pid status < "$FAKE_STATE.reply"
+[ "$pid" = "$$" ] || exit 125
+if [ -s "$FAKE_STATE.stderr" ]; then cat "$FAKE_STATE.stderr" >&2; fi
+if [ -s "$FAKE_STATE.stdout" ]; then cat "$FAKE_STATE.stdout"; fi
+: > "$FAKE_STATE.args"
+exit "$status"
+`
+
+const fakeQuery = new Script(FAKE_DISPATCHER, { filename: "fake-command.cjs" })
+
+function answerQuery(docker: string, env: Record<string, string>) {
+  const prefix = env.FAKE_STATE
+  const [pid, ...args] = fs.readFileSync(`${prefix}.args`, "utf8").split("\0")
+  if (!pid || !/^[1-9]\d*$/.test(pid) || args.pop() !== "") throw new Error("Malformed fake query")
+  const stdout: string[] = []
+  const stderr: string[] = []
+  let status = 0
+  const exited = Symbol("exit")
+  try {
+    fakeQuery.runInNewContext({
+      require: (name: string) => {
+        if (name !== "node:fs") throw new Error(`Unexpected query module ${name}`)
+        return fs
+      },
+      process: {
+        argv: [process.execPath, docker, ...args],
+        env,
+        pid,
+        stdout: { write: (text: string) => stdout.push(text) },
+        stderr: { write: (text: string) => stderr.push(text) },
+        exit: (code: number) => {
+          status = code
+          throw exited
+        },
+      },
+    })
+  } catch (error) {
+    if (error !== exited) throw error
+  }
+  fs.writeFileSync(`${prefix}.stdout`, stdout.join(""))
+  fs.writeFileSync(`${prefix}.stderr`, stderr.join(""))
+  return `${pid} ${status}\n`
+}
+
+async function installQueryClient(docker: string, env: Record<string, string>) {
+  const prefix = env.FAKE_STATE
+  await writeExecutable(docker, QUERY_CLIENT)
+  await createFifos(`${prefix}.request`, `${prefix}.reply`)
+  const request = new Socket({ fd: fs.openSync(`${prefix}.request`, "r+"), readable: true })
+  const reply = fs.createWriteStream(`${prefix}.reply`, { flags: "r+" })
+  let failure: unknown
+  const recordFailure = (error: Error) => {
+    failure = error
+  }
+  request.on("error", recordFailure)
+  reply.on("error", recordFailure)
+  const handleRequest = (data: Buffer) => {
+    try {
+      if (data.toString() !== "q") throw new Error("Unexpected concurrent fake queries")
+      reply.write(answerQuery(docker, env))
+    } catch (error) {
+      failure = error
+      // Unblock the CLI with an invalid PID. Also fail the test at teardown,
+      // even when the scenario itself expects a nonzero command exit.
+      reply.write("0 125\n")
+    }
+  }
+  request.on("data", handleRequest)
+  return () => {
+    request.off("data", handleRequest)
+    request.destroy()
+    reply.destroy()
+    if (failure !== undefined) throw failure
+    if (fs.statSync(`${prefix}.args`, { throwIfNoEntry: false })?.size) {
+      throw new Error("Unfinished fake Docker query")
+    }
+  }
+}
+
 const JQ_WRAPPER = `#!/bin/sh
 args_json=$("$REAL_JQ" -cn --args '$ARGS.positional' -- "$@") || exit 1
 printf '{"command":"jq","args":%s}\n' "$args_json" >> "$FAKE_TRANSCRIPT"
@@ -1354,7 +1451,6 @@ async function runSmoke(options: SmokeFixtureOptions = {}): Promise<SmokeResult>
   await writeFile(statePath, JSON.stringify(state), "utf8")
   await writeFile(transcriptPath, "", "utf8")
   await writeExecutable(dispatcherPath, `#!${process.execPath}\n${FAKE_DISPATCHER}`)
-  await symlink(dispatcherPath, join(bin, "docker"))
   await symlink(dispatcherPath, join(bin, "curl"))
   await writeExecutable(join(bin, "jq"), JQ_WRAPPER)
   await writeExecutable(join(bin, "sleep"), SLEEP_WRAPPER)
@@ -1366,6 +1462,23 @@ async function runSmoke(options: SmokeFixtureOptions = {}): Promise<SmokeResult>
     )
   }
 
+  const fakeEnv = {
+    FAKE_DISPATCHER: dispatcherPath,
+    FAKE_RESOURCE_ID: resourceId(`protocol-${state.options.threadId}`),
+    FAKE_STATE: statePath,
+    FAKE_TRANSCRIPT: transcriptPath,
+  }
+  const docker = join(bin, "docker")
+  // Only plain state fixtures use the query client. Leave environment overrides,
+  // signals, supervisor faults, and intentionally slow or blocked queries alone.
+  const standalone =
+    Object.hasOwn(process.env, "NODE_OPTIONS") ||
+    Object.keys(options).some((key) => key !== "configure") ||
+    state.options.hangSandboxIdInspect ||
+    state.options.hangIdentityReadTarget ||
+    state.options.commandDelays.length
+  const closeQueries = standalone ? undefined : await installQueryClient(docker, fakeEnv)
+  if (standalone) await symlink(dispatcherPath, docker)
   const stdoutChunks: Buffer[] = []
   const stderrChunks: Buffer[] = []
   const startedAt = Date.now()
@@ -1375,11 +1488,7 @@ async function runSmoke(options: SmokeFixtureOptions = {}): Promise<SmokeResult>
     env: {
       ...process.env,
       PATH: `${bin}:${parentPath}`,
-      FAKE_DISPATCHER: dispatcherPath,
-      // The configured thread is fixed for this scenario, including all cleanup calls.
-      FAKE_RESOURCE_ID: resourceId(`protocol-${state.options.threadId}`),
-      FAKE_STATE: statePath,
-      FAKE_TRANSCRIPT: transcriptPath,
+      ...fakeEnv,
       REAL_JQ: realJq,
       ...ROUTINE_FAKE_COMMAND_PROFILE,
       SMOKE_RUN_CURL_MAX_TIME_SECONDS: "1",
@@ -1398,7 +1507,10 @@ async function runSmoke(options: SmokeFixtureOptions = {}): Promise<SmokeResult>
     },
     stdio: ["ignore", "pipe", "pipe"],
   })
-  if (child.pid === undefined) throw new Error("Smoke script did not expose a process ID")
+  if (child.pid === undefined) {
+    closeQueries?.()
+    throw new Error("Smoke script did not expose a process ID")
+  }
   child.stdout.on("data", (chunk: Buffer) => stdoutChunks.push(chunk))
   child.stderr.on("data", (chunk: Buffer) => stderrChunks.push(chunk))
 
@@ -1502,6 +1614,7 @@ async function runSmoke(options: SmokeFixtureOptions = {}): Promise<SmokeResult>
     cleanupError = error
   } finally {
     clearTimeout(watchdog)
+    closeQueries?.()
   }
 
   if (executionFailed) throw executionError
@@ -1617,6 +1730,86 @@ function expectFixedResourceRemoved(result: SmokeResult, resource: FixedResource
   else if (resource === "aimock") expect(result.state.containers[AIMOCK_NAME]).toBeUndefined()
   else expect(result.state.containers[APP_NAME]).toBeUndefined()
 }
+
+test(
+  "routine fake Docker queries preserve CLI arguments, results and state",
+  async () => {
+    const directory = await mkdtemp(join(tmpdir(), "b4-query-"))
+    temporaryDirectories.push(directory)
+    const env = {
+      FAKE_STATE: join(directory, "state"),
+      FAKE_TRANSCRIPT: join(directory, "transcript"),
+      FAKE_DISPATCHER: join(directory, "fake-command.cjs"),
+      FAKE_RESOURCE_ID: RESOURCE_ID,
+    }
+    const docker = join(directory, "docker")
+    await writeExecutable(env.FAKE_DISPATCHER, `#!${process.execPath}\n${FAKE_DISPATCHER}`)
+    const exercise = async () => {
+      await writeFile(
+        env.FAKE_STATE,
+        JSON.stringify({
+          containers: { [APP_NAME]: container(APP_ID, APP_NAME) },
+          occurrences: {},
+          options: { mutations: [], commandDelays: [], failingQueries: [] },
+        }),
+      )
+      await writeFile(env.FAKE_TRANSCRIPT, "")
+      const calls = []
+      for (const args of [
+        ["ps", "-a", "--format", "{{.ID}} {{.Names}}", "", "a\nb"],
+        ["inspect", "--format", "{{.Id}}", APP_NAME],
+        ["inspect", "--format", "{{.Id}}", "missing"],
+        ["info"],
+      ]) {
+        calls.push(
+          await new Promise((resolve) => {
+            execFile(
+              docker,
+              args,
+              { env: { ...process.env, ...env }, timeout: 3000 },
+              (error, stdout, stderr) => resolve({ code: error ? error.code : 0, stdout, stderr }),
+            )
+          }),
+        )
+      }
+      return {
+        calls,
+        state: await readFile(env.FAKE_STATE, "utf8"),
+        transcript: await readFile(env.FAKE_TRANSCRIPT, "utf8"),
+      }
+    }
+    await symlink(env.FAKE_DISPATCHER, docker)
+    const standalone = await exercise()
+    expect(standalone.calls).toMatchObject([
+      { code: 0 },
+      { code: 0 },
+      { code: 1, stderr: "not found\n" },
+      { code: 0 },
+    ])
+    expect(JSON.parse(standalone.transcript.split("\n")[0] ?? "")).toEqual({
+      command: "docker",
+      args: ["ps", "-a", "--format", "{{.ID}} {{.Names}}", "", "a\nb"],
+    })
+    await rm(docker)
+    const close = await installQueryClient(docker, env)
+    try {
+      expect(await exercise()).toEqual(standalone)
+      expect(await readFile(`${env.FAKE_STATE}.args`, "utf8")).toBe("")
+    } finally {
+      close()
+    }
+  },
+  TEST_TIMEOUT_MS,
+)
+
+test("a lost fake Docker query fails teardown even without a subsequent client", async () => {
+  const directory = await mkdtemp(join(tmpdir(), "b4-query-"))
+  temporaryDirectories.push(directory)
+  const state = join(directory, "state")
+  const close = await installQueryClient(join(directory, "docker"), { FAKE_STATE: state })
+  await writeFile(`${state}.args`, "123\0inspect\0")
+  expect(close).toThrow("Unfinished fake Docker query")
+})
 
 describe("Docker smoke ownership", () => {
   test.each([
