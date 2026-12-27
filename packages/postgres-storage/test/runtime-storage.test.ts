@@ -457,9 +457,12 @@ describe.skipIf(process.env.B4_TEST_PGSTORAGE !== "1")("real Postgres runtime co
     try {
       await firstStaged
       b = second.transaction((tx) => tx.maintenance.put({ ...job, payload: { owner: "second" } }))
-      await secondRead
-      await a
-      await expect(b).rejects.toMatchObject({ code: "scope_mismatch" })
+      // The losing transaction can reject before the winner's commit promise settles.
+      await Promise.all([
+        secondRead,
+        a,
+        expect(b).rejects.toMatchObject({ code: "scope_mismatch" }),
+      ])
       expect((await first.snapshot()).maintenance).toEqual([job])
       expect((await second.snapshot()).maintenance).toEqual([])
     } finally {
