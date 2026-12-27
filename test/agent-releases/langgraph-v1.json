@@ -1,0 +1,13 @@
+{
+  "graphs": {
+    "/hello#agent": "./.b4/build/hello.ts:graph"
+  },
+  "dependencies": [
+    "."
+  ],
+  "node_version": "24",
+  "auth": {
+    "path": "./.b4/build/auth.ts:auth",
+    "disable_studio_auth": true
+  }
+}

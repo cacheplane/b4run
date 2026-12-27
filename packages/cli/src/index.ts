@@ -38,6 +38,7 @@ import { registerDocsCommand } from "./commands/docs.js"
 import { registerEvalCommand } from "./commands/eval.js"
 import { registerInspectCommand } from "./commands/inspect.js"
 import { registerMemoryCommand } from "./commands/memory.js"
+import { registerPackCommand } from "./commands/pack.js"
 import { registerRoutesCommand } from "./commands/routes.js"
 import { registerRunCommand } from "./commands/run.js"
 import { registerStartCommand } from "./commands/start.js"
@@ -92,6 +93,7 @@ export function createProgram(
   registerEvalCommand(program, io)
   registerInspectCommand(program, io)
   registerMemoryCommand(program, io)
+  registerPackCommand(program, io)
   registerRunCommand(program, io)
   registerRoutesCommand(program, io)
   registerStartCommand(program, io)

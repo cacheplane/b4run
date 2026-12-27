@@ -235,7 +235,7 @@ export async function runTypegen(options: {
 
     if (schemas.length > 0) {
       toolSchemaCount += schemas.length
-      await writeToolSchemas(b4Dir, route.id, schemas)
+      await writeToolSchemas(b4Dir, routeIdToSlug(route.id), schemas)
     } else {
       // No analyzable tools left: drop a manifest from an earlier run, or the
       // runtime would keep injecting a schema for a tool that has since
@@ -292,12 +292,11 @@ export async function runTypegen(options: {
   }
 }
 
-async function writeToolSchemas(
+export async function writeToolSchemas(
   b4Dir: string,
-  routeId: string,
+  routeSlug: string,
   schemas: readonly ExtractedToolSchema[],
 ): Promise<void> {
-  const routeSlug = routeIdToSlug(routeId)
   const dir = join(b4Dir, "routes", routeSlug)
   await mkdir(dir, { recursive: true })
 
