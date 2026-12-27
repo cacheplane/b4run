@@ -210,7 +210,9 @@ describe("b4 dev lifecycle", () => {
   test("disposes a newly spawned child when startup readiness fails", {
     timeout: 30_000,
   }, async () => {
-    const pidPath = join(tmpdir(), `b4-dev-child-pid-${Date.now()}.txt`)
+    const pidDir = await mkdtemp(join(tmpdir(), "b4-dev-child-"))
+    tempDirs.push(pidDir)
+    const pidPath = join(pidDir, "pid")
     const appRoot = await createFixtureApp({
       "b4.config.ts": "export default {};\n",
       "package.json": '{"type":"module"}\n',
@@ -222,7 +224,9 @@ describe("b4 dev lifecycle", () => {
       env: {
         B4_DEV_CHILD_PID_PATH: pidPath,
         B4_DEV_CHILD_TEST_MODE: "report-ready-without-server",
-        B4_DEV_READY_TIMEOUT_MS: "15000",
+        // The child writes its PID and sends IPC ready before the /healthz
+        // deadline starts. Only the deliberately failing probes use this budget.
+        B4_DEV_READY_TIMEOUT_MS: "500",
       },
     })
     devProcesses.push(dev)
@@ -234,6 +238,8 @@ describe("b4 dev lifecycle", () => {
 
     expect(exitCode).toBe(1)
     expect(dev.stderr).toContain("Timed out waiting for")
+    expect(dev.stderr).toContain("/healthz readiness")
+    expect(Number.isSafeInteger(pid) && pid > 0).toBe(true)
     expect(isProcessAlive(pid)).toBe(false)
   })
 
@@ -306,6 +312,8 @@ describe("b4 dev lifecycle", () => {
     const dev = await startDevProcess({
       cwd: appRoot,
       port,
+      // Exercise a source-mode parent, child and watched replacement with tsx.
+      fromSource: true,
     })
     devProcesses.push(dev)
 
@@ -566,8 +574,8 @@ describe("b4 dev lifecycle", () => {
           import { writeFileSync } from "node:fs";
 
           writeFileSync(${JSON.stringify(markerPath)}, "started", "utf8");
-          const deadline = Date.now() + 1000;
-          while (Date.now() < deadline) {}
+          // Keep startup synchronously blocked for the fixing edit without spinning a CPU.
+          Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 1000);
           throw new Error("intentional startup failure");
 
           export default { fallback: () => ({ decision: "allow" }) };
@@ -931,11 +939,19 @@ async function startDevProcess(options: {
   readonly env?: Readonly<Record<string, string>>
   readonly port?: number
   readonly envFile?: string
+  readonly fromSource?: boolean
 }): Promise<DevProcessHandle> {
   const packageRoot = join(import.meta.dirname, "..")
-  const entryPath = join(import.meta.dirname, "..", "src", "index.ts")
-  const tsxLoaderPath = join(packageRoot, "node_modules", "tsx", "dist", "loader.mjs")
-  const args = ["--import", tsxLoaderPath, entryPath, "dev"]
+  // Global setup builds the CLI before this suite. Use its JS entry by default
+  // so each child and restart need not preload tsx to run the CLI itself.
+  const args = options.fromSource
+    ? [
+        "--import",
+        join(packageRoot, "node_modules", "tsx", "dist", "loader.mjs"),
+        join(packageRoot, "src", "index.ts"),
+        "dev",
+      ]
+    : [join(packageRoot, "dist", "index.js"), "dev"]
 
   if (typeof options.port === "number") {
     args.push("--port", String(options.port))
