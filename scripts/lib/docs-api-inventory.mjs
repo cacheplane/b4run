@@ -99,7 +99,7 @@ function normalizePath(path) {
   return posix.normalize(path.replaceAll("\\", "/").replace(/^\.\//, ""))
 }
 
-function virtualProgram(files, packages = []) {
+function virtualProgram(files, packages, libraries) {
   // Do not cache Programs across fixtures. Mutation batches intentionally use
   // distinct virtual files, and retaining every checker until process exit can
   // exhaust Node's default heap. Contract fingerprints have their own compact cache.
@@ -115,6 +115,7 @@ function virtualProgram(files, packages = []) {
     strict: true,
   }
   const defaultHost = ts.createCompilerHost(options)
+  const libraryDirectory = normalizePath(defaultHost.getDefaultLibLocation())
   const workspaceModules = new Map()
   for (const { dir, packageJson } of packages) {
     for (const subpath of manifestExportSubpaths(packageJson.exports)) {
@@ -136,12 +137,25 @@ function virtualProgram(files, packages = []) {
     getCurrentDirectory() {
       return root
     },
-    getSourceFile(path, languageVersion) {
-      const source = normalizedFiles.get(normalizePath(path))
+    getSourceFile(path, languageVersion, onError, shouldCreateNewSourceFile) {
+      const normalized = normalizePath(path)
+      const source = normalizedFiles.get(normalized)
       if (source !== undefined) {
         return ts.createSourceFile(path, source, languageVersion, true)
       }
-      return defaultHost.getSourceFile(path, languageVersion)
+      // All programs in this batch use the same compiler options. Share only
+      // TypeScript's installed lib files, never virtual or dependency sources.
+      if (
+        !shouldCreateNewSourceFile &&
+        posix.dirname(normalized) === libraryDirectory &&
+        /^lib(?:\.[a-z0-9.-]+)?\.d\.ts$/.test(posix.basename(normalized))
+      ) {
+        if (libraries.has(normalized)) return libraries.get(normalized)
+        const file = defaultHost.getSourceFile(path, languageVersion, onError)
+        if (file) libraries.set(normalized, file)
+        return file
+      }
+      return defaultHost.getSourceFile(path, languageVersion, onError, shouldCreateNewSourceFile)
     },
     readFile(path) {
       return normalizedFiles.get(normalizePath(path)) ?? defaultHost.readFile(path)
@@ -1196,10 +1210,10 @@ function parseContractKey(key) {
 
 const contractFingerprintCache = new Map()
 
-function contractFingerprint(contract, symbol) {
+function contractFingerprint(contract, symbol, libraries) {
   const cacheKey = `${symbol}\u0000${contract}`
   if (contractFingerprintCache.has(cacheKey)) return contractFingerprintCache.get(cacheKey)
-  const contractProgram = virtualProgram({ "contract.ts": contract })
+  const contractProgram = virtualProgram({ "contract.ts": contract }, [], libraries)
   const sourceFile = contractProgram.getSourceFile("contract.ts")
   if (!sourceFile || sourceFile.parseDiagnostics.length > 0) {
     contractFingerprintCache.set(cacheKey, null)
@@ -1963,8 +1977,12 @@ function validateGeneratedSurfaces(fixture, failures) {
 }
 
 export function analyzeApiInventoryFixture(fixture) {
+  return analyzeFixture(fixture, new Map())
+}
+
+function analyzeFixture(fixture, libraries) {
   const failures = []
-  const program = virtualProgram(fixture.files ?? {}, fixture.packages ?? [])
+  const program = virtualProgram(fixture.files ?? {}, fixture.packages ?? [], libraries)
   const ownership = fixture.documents.flatMap(ownershipRowsFromDocument)
   const contracts = fixture.documents.flatMap(contractFencesFromDocument)
   const fieldTables = fixture.documents.flatMap(fieldTablesFromDocument)
@@ -2065,7 +2083,7 @@ export function analyzeApiInventoryFixture(fixture) {
         continue
       }
       if (ownedContracts.length === 1) {
-        const authoredFingerprint = contractFingerprint(ownedContracts[0].source, symbol)
+        const authoredFingerprint = contractFingerprint(ownedContracts[0].source, symbol, libraries)
         const sourceFingerprint = inventory.exports.get(symbol)?.fingerprint
         const declarations = inventory.exports.get(symbol)?.declarations ?? []
         const unsupportedKind = declarations.find(
@@ -2295,7 +2313,8 @@ export function analyzeApiInventoryFixture(fixture) {
 
 export function analyzeApiInventoryBatch(fixtures) {
   if (!Array.isArray(fixtures)) throw new Error("API inventory batch input must be an array")
-  return fixtures.map(analyzeApiInventoryFixture)
+  const libraries = new Map()
+  return fixtures.map((fixture) => analyzeFixture(fixture, libraries))
 }
 
 async function readTree(directory, root, output) {

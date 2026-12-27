@@ -1425,6 +1425,23 @@ ${ownershipTable([["Ghost", "This visible decoy must be rejected."]], "@x/foreig
   }),
 ]
 
+function inferModeFromString(fixture: InventoryFixture): void {
+  replaceFile(fixture, "packages/sdk/src/extra.ts", 'mode = "fast"', 'mode = "test".toUpperCase()')
+}
+
+const libraryFixtures = [
+  mutated("augmented-library", (fixture) => {
+    inferModeFromString(fixture)
+    fixture.files["packages/sdk/src/extra.ts"] +=
+      '\ndeclare global { interface String { toUpperCase(): "fast" } }\n'
+  }),
+  mutated("stale-library-augmentation", inferModeFromString),
+  mutated("plain-library-after-augmentation", (fixture) => {
+    inferModeFromString(fixture)
+    replaceDoc(fixture, 'const mode: "fast"', "const mode: string")
+  }),
+]
+
 const acceptanceFixtures: InventoryFixture[] = [
   mutated("leading-underscore-public-exports", (fixture) => {
     replaceDoc(
@@ -1781,6 +1798,7 @@ const generatedReviewFixtures = [
 
 const fixtures: InventoryFixture[] = [
   ...mutationFixtures,
+  ...libraryFixtures,
   ...acceptanceFixtures,
   unresolvedWorkspaceFixture,
   ...generatedFixtures,
@@ -2500,7 +2518,7 @@ ${packageExample("memory-pgvector").replace(
 
 describe("source-derived API inventory", { timeout: 30_000 }, () => {
   it("runs every isolated fixture through one compact stdin-fed process", () => {
-    expect(fixtures).toHaveLength(165)
+    expect(fixtures).toHaveLength(168)
     expect(Buffer.byteLength(JSON.stringify(baseline()))).toBeLessThan(16 * 1024)
     expect(Buffer.byteLength(fixtureInput)).toBeLessThan(2 * 1024 * 1024)
     expect(subprocesses).toHaveLength(1)
@@ -2515,6 +2533,14 @@ describe("source-derived API inventory", { timeout: 30_000 }, () => {
   it("accepts checker-derived named, wildcard, alias, and default re-exports", () => {
     expect(byName.get("baseline")?.failures).toEqual([])
     expect(byName.get("public-members-baseline")?.failures).toEqual([])
+  })
+
+  it("keeps standard library augmentations local to each fixture", () => {
+    expect(byName.get("augmented-library")?.failures).toEqual([])
+    expect(byName.get("stale-library-augmentation")?.failures).toEqual([
+      expect.stringMatching(/symbol mode .*contract fingerprint does not match source/),
+    ])
+    expect(byName.get("plain-library-after-augmentation")?.failures).toEqual([])
   })
 
   it.each(["generated-no-state", "generated-with-state", "generated-no-state-after-state"])(
