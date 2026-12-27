@@ -111,6 +111,8 @@ describe("the generated Dockerfile", () => {
       const text = renderDockerfile(spec)
       expect(text.match(/RUN pnpm install/g)).toHaveLength(1)
       expect(text).toMatch(/COPY packages packages[\s\S]*RUN pnpm install/)
+      expect(text).not.toContain("--store-dir")
+      expect(text).not.toContain("/root/b4-devkit-build-store")
     }
   })
 

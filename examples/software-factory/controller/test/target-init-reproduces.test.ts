@@ -91,7 +91,7 @@ describe("target:init reproduces the hand-written devkit target", () => {
     )
   })
 
-  it("shares devkit's root layer across pins and the frozen target install across recipes", () => {
+  it("shares devkit's frozen install and removes only its temporary pnpm store in that layer", () => {
     // COPY packages is deliberately limited by the pinned git archive, even though
     // the checkout itself contains the whole monorepo.
     expect(sorted(want.imageContext)).toEqual([
@@ -104,7 +104,8 @@ describe("target:init reproduces the hand-written devkit target", () => {
     ])
     const throughInstall = (dockerfile: string) => {
       const lines = dockerfile.split("\n").filter((line) => line && !line.startsWith("#"))
-      const end = lines.indexOf(" && chmod -R a+rX /opt/targets/devkit/packages")
+      expect(dockerfile.match(/RUN pnpm install/g)).toHaveLength(1)
+      const end = lines.indexOf(" && chmod -R a+rX /opt/targets/devkit")
       expect(end).toBeGreaterThan(0)
       return lines.slice(0, end + 1)
     }
@@ -112,11 +113,11 @@ describe("target:init reproduces the hand-written devkit target", () => {
     expect(prefix).toEqual(throughInstall(committedDockerfile("devkit")))
     expect(prefix.slice(-6)).toEqual([
       "COPY package.json pnpm-workspace.yaml pnpm-lock.yaml .npmrc ./",
-      "RUN pnpm install --frozen-lockfile --ignore-scripts --config.node-linker=hoisted \\",
-      " && chmod -R a+rX /opt/targets/devkit",
       "COPY packages packages",
       "RUN pnpm install --frozen-lockfile --filter @b4run/devkit... --ignore-scripts --config.node-linker=hoisted \\",
-      " && chmod -R a+rX /opt/targets/devkit/packages",
+      "    --store-dir=/root/b4-devkit-build-store \\",
+      " && rm -rf /root/b4-devkit-build-store \\",
+      " && chmod -R a+rX /opt/targets/devkit",
     ])
   })
 

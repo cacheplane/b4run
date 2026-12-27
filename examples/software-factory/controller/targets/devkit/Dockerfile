@@ -10,17 +10,15 @@ RUN apt-get update && apt-get install -y --no-install-recommends git && rm -rf /
  && npm install -g pnpm@${PNPM_VERSION}
 WORKDIR /opt/targets/devkit
 COPY package.json pnpm-workspace.yaml pnpm-lock.yaml .npmrc ./
-# The devkit pins share the root inputs. With the hoisted linker the root
-# install materializes the dependency tree once, before package versions vary.
-# Set its permissions here to avoid copying the entire tree into each pin's layer.
-RUN pnpm install --frozen-lockfile --ignore-scripts --config.node-linker=hoisted \
- && chmod -R a+rX /opt/targets/devkit
 # The pinned imageContext contains only devkit's manifest and the full config-typescript
 # sibling under packages/. Match target:init's COPY so BuildKit can reuse the install below.
 COPY packages packages
-# Still verify each pin's actual manifests against the lockfile and link its workspace.
+# The workspace uses the hoisted node_modules. Remove the build-only pnpm
+# store before Docker snapshots this layer, including its index and hardlinks.
 RUN pnpm install --frozen-lockfile --filter @b4run/devkit... --ignore-scripts --config.node-linker=hoisted \
- && chmod -R a+rX /opt/targets/devkit/packages
+    --store-dir=/root/b4-devkit-build-store \
+ && rm -rf /root/b4-devkit-build-store \
+ && chmod -R a+rX /opt/targets/devkit
 # vite bundles a TypeScript config to a temp file under the NEAREST node_modules, which here
 # is the image's read-only one, and it only tolerates EACCES there. Point that one scratch
 # directory at /tmp, which the sandbox mounts as a writable tmpfs.
