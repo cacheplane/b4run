@@ -1,6 +1,6 @@
 import { type ChildProcess, spawn } from "node:child_process"
 import { existsSync } from "node:fs"
-import { appendFile, mkdir, mkdtemp, rm, writeFile } from "node:fs/promises"
+import { appendFile, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { basename, dirname, join, posix, resolve, win32 } from "node:path"
 
@@ -19,6 +19,7 @@ import {
 } from "../runtime/support/dev-server.ts"
 import { getTestRegistryUrl } from "./local-registry.ts"
 import { candidateRegistryNpmArgs, writeRegistryNpmrc } from "./scaffold-packaging.ts"
+import { packRegistryPackages } from "./workspace-packs.ts"
 
 const REPO_ROOT = resolve(import.meta.dirname, "../..")
 const PACKAGED_COMMAND_TIMEOUT_MS = 180_000
@@ -154,8 +155,17 @@ export async function installPackagedScaffolder(
   await mkdir(packsDir, { recursive: true })
   await mkdir(installerDir, { recursive: true })
 
-  const devkitTarballPath = await packCurrentPackage("@b4run/devkit", packsDir)
-  const scaffolderTarballPath = await packCurrentPackage("create-b4-app", packsDir)
+  // Keep both builds and archives local to this installer. pnpm runs the
+  // devkit build first, following the scaffolder's workspace dependency.
+  const [devkit, scaffolder] = await packRegistryPackages(
+    await Promise.all(["@b4run/devkit", "create-b4-app"].map(readScaffolderPackage)),
+    packsDir,
+    async (args) => (await runPackagedCommand({ args, command: "pnpm", cwd: REPO_ROOT })).stdout,
+    { build: true },
+  )
+  if (!devkit || !scaffolder) throw new Error("Incomplete scaffolder archives")
+  const devkitTarballPath = devkit.tarballPath
+  const scaffolderTarballPath = scaffolder.tarballPath
 
   await writeFile(
     join(installerDir, "package.json"),
@@ -217,32 +227,18 @@ export async function installRegistryScaffolderWithNpm(options: {
   return { installerDir }
 }
 
-async function packCurrentPackage(packageName: string, packsDir: string): Promise<string> {
-  await runPackagedCommand({
-    args: ["--filter", packageName, "build"],
-    command: "pnpm",
-    cwd: REPO_ROOT,
-  })
-
-  const packResult = await runPackagedCommand({
-    args: ["--filter", packageName, "pack", "--pack-destination", packsDir],
-    command: "pnpm",
-    cwd: REPO_ROOT,
-  })
-
-  const tarballName = packResult.stdout
-    .split("\n")
-    .map((line) => line.trim())
-    .filter(Boolean)
-    .find((line) => line.endsWith(".tgz"))
-
-  if (!tarballName) {
-    throw new Error(
-      `Could not determine tarball name for ${packageName} from pnpm pack stdout:\n${packResult.stdout}`,
-    )
+async function readScaffolderPackage(name: string) {
+  const path = join(REPO_ROOT, "packages", basename(name), "package.json")
+  const manifest = JSON.parse(await readFile(path, "utf8")) as {
+    name?: string
+    version?: string
+    scripts?: { build?: string }
   }
-
-  return join(packsDir, basename(tarballName))
+  // A multi-package run can skip a missing script if the other package has it.
+  if (manifest.name !== name || !manifest.version || !manifest.scripts?.build?.trim()) {
+    throw new Error(`Expected a versioned, buildable ${name} at ${path}`)
+  }
+  return { name, version: manifest.version }
 }
 
 export async function runPackagedCommand(options: {
