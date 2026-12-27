@@ -206,14 +206,14 @@
               "classification": "safe",
               "descriptor": {
                 "name": "kubeconform (default values) \u2014 b4-sandbox-infra",
-                "run": "helm template test charts/b4-sandbox-infra \\\n  | kubeconform -strict -summary -ignore-missing-schemas\n"
+                "run": "bash scripts/validate-chart.sh charts/b4-sandbox-infra\n"
               }
             },
             {
               "classification": "safe",
               "descriptor": {
                 "name": "kubeconform (restricted PSS, reaper disabled) \u2014 b4-sandbox-infra",
-                "run": "helm template test charts/b4-sandbox-infra \\\n  --set podSecurityStandard.enforce=restricted \\\n  --set reaper.enabled=false \\\n  | kubeconform -strict -summary -ignore-missing-schemas\n"
+                "run": "bash scripts/validate-chart.sh charts/b4-sandbox-infra \\\n  --set podSecurityStandard.enforce=restricted \\\n  --set reaper.enabled=false\n"
               }
             },
             {
@@ -234,14 +234,21 @@
               "classification": "safe",
               "descriptor": {
                 "name": "kubeconform (default values) \u2014 b4-app",
-                "run": "helm template test charts/b4-app --set image.repository=example/app \\\n  | kubeconform -strict -summary -ignore-missing-schemas\n"
+                "run": "bash scripts/validate-chart.sh charts/b4-app --set image.repository=example/app\n"
               }
             },
             {
               "classification": "safe",
               "descriptor": {
                 "name": "kubeconform (full override) \u2014 b4-app",
-                "run": "helm template test charts/b4-app \\\n  --set image.repository=example/app \\\n  --set ingress.enabled=true \\\n  --set ingress.host=app.example.com \\\n  --set autoscaling.enabled=true \\\n  --set podDisruptionBudget.enabled=true \\\n  | kubeconform -strict -summary -ignore-missing-schemas\n"
+                "run": "bash scripts/validate-chart.sh charts/b4-app \\\n  --set image.repository=example/app \\\n  --set ingress.enabled=true \\\n  --set ingress.host=app.example.com \\\n  --set autoscaling.enabled=true \\\n  --set podDisruptionBudget.enabled=true\n"
+              }
+            },
+            {
+              "classification": "safe",
+              "descriptor": {
+                "name": "Test kubeconform download retries",
+                "run": "bash scripts/validate-chart.test.sh"
               }
             }
           ]
