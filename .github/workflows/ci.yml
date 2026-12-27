@@ -259,6 +259,9 @@ jobs:
       - name: TypeScript Tooling Pack Smoke
         run: pnpm verify:typescript-tooling-pack
 
+      - name: Reconstruct LangSmith fixtures with a scripted model
+        run: bash test/agent-releases/rehearse.sh
+
   harness-verify:
     needs: metadata_scope
     if: ${{ !cancelled() && (github.event_name != 'pull_request' || needs.metadata_scope.result != 'success' || needs.metadata_scope.outputs.prose_only != 'true') }}

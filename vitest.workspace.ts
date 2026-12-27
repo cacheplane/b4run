@@ -30,6 +30,7 @@ export default defineConfig({
       "./packages/workspace/vitest.config.ts",
       "./scripts/posthog/vitest.config.ts",
       "./test/agent-protocol/vitest.config.ts",
+      "./test/agent-releases/vitest.config.ts",
       "./test/k8s-compat/vitest.config.ts",
       "./test/code-fixer/vitest.config.ts",
       "./examples/chat/server/vitest.config.ts",

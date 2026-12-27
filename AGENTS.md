@@ -132,8 +132,11 @@ The `source-validate` lane runs these gates in order after installation:
 
 The `release-controller` lane installs dependencies, runs the early integrity
 checks, and runs the complete `pnpm test:release-controller` suite from an unbuilt
-checkout. The `pack-smoke` lane runs `pnpm pack:check` and
-`pnpm verify:typescript-tooling-pack`. The `harness-verify` lane runs
+checkout. The `pack-smoke` lane runs `pnpm pack:check`,
+`pnpm verify:typescript-tooling-pack` and `bash test/agent-releases/rehearse.sh`.
+The last check reconstructs both staged examples on Linux using public npm
+dependencies and a scripted model. Run it separately after a local build.
+The `harness-verify` lane runs
 `pnpm verify:harness:self-test` and the framework, runtime, and smoke harnesses.
 These gates remain part of repository validation.
 

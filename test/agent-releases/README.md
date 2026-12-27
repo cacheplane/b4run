@@ -6,20 +6,28 @@ a disposable folder, a clean environment and only these trusted fixtures.
 
 ## Run from the B4.run repository root
 
-Use Node 24 with dependencies installed. Set `example=release-notes` to
-exercise the second route. The fixture supplies a lock. The two npm installs
+Use Node 24 with dependencies installed. For a disposable check of both
+examples, run `pnpm build` and `bash test/agent-releases/rehearse.sh`.
+The Linux pack smoke lane runs this check with a temporary home directory
+and no provider credentials. Only the public npm registry is required.
+
+To keep a stage for the Mac inspector, follow the steps below.
+Set `example=release-notes` to exercise the second route.
+The fixture supplies a lock. The two npm installs
 need registry access or a populated npm cache. Add `--offline` for a cache-only run.
 
 ```sh
 set -eu
 pnpm build
 node --test test/agent-releases/fixtures.test.mjs
+pnpm test test/agent-releases/trial.test.ts --maxWorkers=2
 example=hello
 scratch=$(mktemp -d)
+scratch=$(cd "$scratch" && pwd -P)
 marker=$(node test/agent-releases/create-project.mjs "$scratch/project" "$example")
 npm ci --prefix "$scratch/project" --ignore-scripts --no-audit --no-fund
 npm --prefix "$scratch/project" run typecheck
-node packages/cli/dist/index.js pack --target langsmith \
+env -i PATH="$PATH" HOME="$scratch" node packages/cli/dist/index.js pack --target langsmith \
   --cwd "$scratch/project" --output "$scratch/stage" --json > "$scratch/report.json"
 cp -R "$scratch/stage" "$scratch/rebuilt"
 npm ci --prefix "$scratch/rebuilt" --ignore-scripts --no-audit --no-fund
@@ -28,11 +36,14 @@ env -i PATH="$PATH" HOME="$scratch" node \
   test/agent-releases/smoke.mjs "$scratch/rebuilt" "$marker"
 ```
 
-The harness loads the emitted auth adapter and graph, exercises the source
-auth and thread policy with synthetic identities, asks for a specific tool
-call, checks its generated input schema, and looks for the unique marker
-and expected result on the second model request. It must print the reviewed
-route and explicitly leave hosted status unverified. Remove the disposable
+The harness gives the emitted auth adapter two independent synthetic bearer
+credentials. It checks anonymous and invalid requests, both identities,
+thread ownership filters and stamp tampering through the pinned SDK's
+callbacks. It checks the source thread policy separately. The scripted
+model requests a specific tool call. The harness checks its generated input
+schema and looks for the unique marker and expected result on the second
+model request. It must print the reviewed route and explicitly leave hosted
+status unverified. Remove the disposable
 directory after review. Keep the original stage unchanged.
 
 The companion macOS prototype checks the original directory independently
@@ -40,6 +51,23 @@ using `agent-workspace deployment inspect --stage "$scratch/stage" --report "$sc
 Any changed, missing or additional file should fail that comparison. The
 report contains hashes, not a signature. Neither check authenticates the
 source or authorizes an upload.
+
+## Replay a deployment attempt
+
+The [trial fixture](./trial-v1.json) describes synthetic observations for
+the [example report](./qualification-v1.json). The [replay driver](./trial.ts)
+starts after the coordinator records its submission decision. Provide the
+expected operation, account instance, workspace, source and stage hashes,
+graphs and marker from the independent review. Each observation repeats
+the attempt scope and records its observation time in Unix milliseconds.
+
+The first correlated receipt pins the deployment and revision. Verify the
+serving revision before accepting evidence for each reviewed route. An
+interruption requests a lookup. Recovery cannot submit another deployment.
+The tests replay persisted prefixes and inject wrong revisions, stale
+callbacks, failed builds, missing assistant or tool evidence and missing
+access denials. A successful replay describes the supplied observations
+only. It never changes the package report's hosted status.
 
 ## Baseline and shared fixtures
 
@@ -67,7 +95,19 @@ quiet for JSON output. Sanitized CLI errors cannot suppress arbitrary
 output from project code. The file filter and credential scan are
 best-effort. Check the file list, executable tools, runtime dependencies and
 secret references before considering a transfer. A local hash cannot prove
-that a provider will build or serve those bytes. A real trial still requires
-a workspace, region, credential references, cost cap, review, explicit
+that a provider will build or serve those bytes.
+
+For an approved trial, bind distinct, random, short-lived `B4_TRIAL_TOKEN`
+and `B4_TRIAL_PEER_TOKEN` values at runtime and bind the model credential
+separately. Keep the management key out of the staged folder and runtime.
+Never run the [standard deployment command](https://docs.langchain.com/langsmith/deployment-quickstart)
+from a working checkout. It reads local configuration and can update a
+server by name. Require a fresh destination and reconcile by the returned
+ID. On the deployed API, authenticate both users independently before
+testing that a peer and an anonymous caller cannot read, update or run on
+the owner's thread. Confirm the owner can still use that same thread.
+
+A real trial still requires a workspace, region, credential references,
+cost cap, review, explicit
 confirmation, revision-specific access tests and cleanup. See the
 [implementation plan](../../docs/superpowers/plans/2026-12-26-agent-releases.md).

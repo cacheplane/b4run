@@ -1,0 +1,73 @@
+{
+  "schema": "b4-langsmith-trial-v1",
+  "treeSha256": "f50585ddd672836d4aae761ba16f6f09d0210cdd016588ee4778211fdd9889f6",
+  "marker": "11111111-1111-4111-8111-111111111111",
+  "attempt": {
+    "operationId": "22222222-2222-4222-8222-222222222222",
+    "accountInstance": "33333333-3333-4333-8333-333333333333",
+    "workspaceId": "44444444-4444-4444-8444-444444444444",
+    "stageSha256": "71977f08003209dc84a1668f63529163f0c7352ac43f082ffd4c9388b25e11e0"
+  },
+  "observations": [
+    {
+      "kind": "correlated",
+      "observedAtMs": 1800000000000,
+      "scope": {
+        "operationId": "22222222-2222-4222-8222-222222222222",
+        "accountInstance": "33333333-3333-4333-8333-333333333333",
+        "workspaceId": "44444444-4444-4444-8444-444444444444",
+        "stageSha256": "71977f08003209dc84a1668f63529163f0c7352ac43f082ffd4c9388b25e11e0"
+      },
+      "revision": {
+        "deploymentId": "55555555-5555-4555-8555-555555555555",
+        "revisionId": "66666666-6666-4666-8666-666666666666"
+      }
+    },
+    {
+      "kind": "serving",
+      "observedAtMs": 1800000001000,
+      "scope": {
+        "operationId": "22222222-2222-4222-8222-222222222222",
+        "accountInstance": "33333333-3333-4333-8333-333333333333",
+        "workspaceId": "44444444-4444-4444-8444-444444444444",
+        "stageSha256": "71977f08003209dc84a1668f63529163f0c7352ac43f082ffd4c9388b25e11e0"
+      },
+      "revision": {
+        "deploymentId": "55555555-5555-4555-8555-555555555555",
+        "revisionId": "66666666-6666-4666-8666-666666666666"
+      }
+    },
+    {
+      "kind": "smoke",
+      "observedAtMs": 1800000002000,
+      "scope": {
+        "operationId": "22222222-2222-4222-8222-222222222222",
+        "accountInstance": "33333333-3333-4333-8333-333333333333",
+        "workspaceId": "44444444-4444-4444-8444-444444444444",
+        "stageSha256": "71977f08003209dc84a1668f63529163f0c7352ac43f082ffd4c9388b25e11e0"
+      },
+      "revision": {
+        "deploymentId": "55555555-5555-4555-8555-555555555555",
+        "revisionId": "66666666-6666-4666-8666-666666666666"
+      },
+      "evidence": {
+        "/hello#agent": {
+          "discovered": ["77777777-7777-4777-8777-777777777777"],
+          "invoked": "77777777-7777-4777-8777-777777777777",
+          "marker": "11111111-1111-4111-8111-111111111111",
+          "authenticated": true,
+          "toolObserved": true,
+          "replyVerified": true,
+          "denied": [
+            "anonymousInvoke",
+            "anonymousReadThread",
+            "anonymousUpdateThread",
+            "unrelatedInvoke",
+            "unrelatedReadThread",
+            "unrelatedUpdateThread"
+          ]
+        }
+      }
+    }
+  ]
+}
