@@ -87,7 +87,8 @@ only. It never changes the package report's hosted status.
   Both reports bind `/hello#agent` to the same entry. Only the v2 config
   uses `hello` for hosted lookup. The older report and transcript preserve
   the original route and stage hash for replay.
-  Compare these three files byte for byte with `b4app/Tests/Fixtures/deployments`.
+  Compare the tree vector and both report/config pairs byte for byte with
+  `b4app/Tests/Fixtures/deployments`.
 - A real local recipe hashes the JSON encoding of the profile, Node and
   CLI versions and lockfile digest. A hosted recipe would also need the
   builder, runtime environment, bindings and evaluation versions.

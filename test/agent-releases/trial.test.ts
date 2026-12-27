@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest"
 import pack from "./qualification-v1.json"
+import v2 from "./qualification-v2.json"
 import { replay } from "./trial.ts"
 import fixture from "./trial-v1.json"
 
@@ -20,6 +21,28 @@ const other = "88888888-8888-4888-8888-888888888888"
 const run = (...observations: unknown[]) => replay(report, { ...fixture, observations })
 
 describe("offline LangSmith trial replay", () => {
+  it("binds v2 evidence to the new stage and the original B4 route", () => {
+    const review = { ...report, ...v2 }
+    expect(() => replay(review, fixture)).toThrow(/does not match/)
+
+    const attempt = { ...scope, stageSha256: v2.stageSha256 }
+    const replayV2 = (key: string) =>
+      replay(review, {
+        ...fixture,
+        attempt,
+        observations: [
+          { ...receipt, scope: attempt },
+          { ...serving, scope: attempt },
+          { ...smoke, scope: attempt, evidence: { [key]: result } },
+        ],
+      })
+    expect(replayV2(route)).toMatchObject({
+      status: "verified",
+      assistants: { [route]: result.invoked },
+    })
+    expect(replayV2("hello")).toMatchObject({ status: "failed", assistants: {} })
+  })
+
   it("can resume from each persisted prefix using reads alone", () => {
     expect(run()).toMatchObject({ status: "submitting", nextRead: "lookup" })
     expect(run(receipt)).toMatchObject({
