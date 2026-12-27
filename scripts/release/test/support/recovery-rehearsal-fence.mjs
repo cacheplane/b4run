@@ -9,7 +9,29 @@ import {
   historicalFixturePath,
 } from "./recovery-fence-fixture.mjs"
 
-export async function configureRehearsalFence({ candidate, executor, policy, source }) {
+// Only the synthetic legacy histories are static. Keep the bytes on the service
+// side so every reader still requests each page and validates its own response.
+export function snapshotFenceHistory(runs) {
+  const length = runs.length
+  const encode = (items) => {
+    const text = JSON.stringify({ total_count: length, workflow_runs: items })
+    return Object.freeze({ text, tag: `"${digest(text)}"` })
+  }
+  const pages = []
+  for (let start = 0; start < length; start += 100) {
+    pages.push(encode(runs.slice(start, start + 100)))
+  }
+  const empty = encode([])
+  return Object.freeze({ length, page: (number) => pages[number - 1] ?? empty })
+}
+
+export async function configureRehearsalFence({
+  candidate,
+  executor,
+  policy,
+  source,
+  malformedFence,
+}) {
   const f = await fenceEvidenceFixture()
   const files = new Map()
   const put = (ref, path, bytes) => files.set(`${ref}:${path}`, String(bytes))
@@ -118,5 +140,7 @@ export async function configureRehearsalFence({ candidate, executor, policy, sou
         })),
       ]),
   )
-  return { files, workflows, histories, contractSha256 }
+  if (malformedFence) histories.get("803")[0].status = "in_progress"
+  const historyPages = new Map([...histories].map(([id, runs]) => [id, snapshotFenceHistory(runs)]))
+  return { files, workflows, historyPages, contractSha256 }
 }

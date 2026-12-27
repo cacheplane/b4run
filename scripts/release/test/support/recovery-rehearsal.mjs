@@ -66,14 +66,15 @@ export async function createRecoveryHttpRehearsal({
     faultTriggered = false,
     retryAvailable = false
   const resumes = []
-  const r = await evidenceRemote(realFence ? { configureFence: configureRehearsalFence } : {})
+  if (malformedFence) assert.ok(realFence)
+  const r = await evidenceRemote(
+    realFence
+      ? { configureFence: (input) => configureRehearsalFence({ ...input, malformedFence }) }
+      : {},
+  )
   const fenceObservations = []
   const evidenceReadScopes = []
   let fenceActive = false
-  if (malformedFence) {
-    assert.ok(realFence)
-    r.fence.histories.get("803")[0].status = "in_progress"
-  }
   r.activate(r.baseAssets)
   r.release.body = r.legacyBody
   const backend = r.args.github
@@ -110,10 +111,9 @@ export async function createRecoveryHttpRehearsal({
     response.on("finish", () => {
       entry.httpStatus = response.statusCode
     })
-    const json = (value, status = 200) => {
-      const text = JSON.stringify(value)
+    const sendJson = (text, status, preparedTag) => {
       if (entry.origin === "https://api.github.com" && entry.method === "GET" && status === 200) {
-        const tag = `"${hash(text)}"`
+        const tag = preparedTag ?? `"${hash(text)}"`
         response.setHeader("ETag", `W/${tag}`)
         if (request.headers["if-none-match"]?.replace(/^W\//u, "") === tag) {
           response.statusCode = 304
@@ -127,19 +127,24 @@ export async function createRecoveryHttpRehearsal({
       response.setHeader("Content-Type", "application/json")
       response.end(text)
     }
+    const json = (value, status = 200) => sendJson(JSON.stringify(value), status)
     const binary = (bytes) => {
       response.setHeader("Content-Type", "application/octet-stream")
       response.end(bytes)
     }
-    const page = (values, key = null) => {
+    const pageNumber = (length) => {
       const number = Number(url.searchParams.get("page") ?? 1)
       assert.ok(Number.isInteger(number) && number >= 1 && number <= 100)
-      const items = values.slice((number - 1) * 100, number * 100)
-      if (number * 100 < values.length) {
+      if (number * 100 < length) {
         const next = new URL(`https://api.github.com${url.pathname}${url.search}`)
         next.searchParams.set("page", String(number + 1))
         response.setHeader("Link", `<${next.href}>; rel="next"`)
       }
+      return number
+    }
+    const page = (values, key = null) => {
+      const number = pageNumber(values.length)
+      const items = values.slice((number - 1) * 100, number * 100)
       json(key ? { total_count: values.length, [key]: items } : items)
     }
     try {
@@ -275,8 +280,11 @@ export async function createRecoveryHttpRehearsal({
         )
       }
       match = pathname.match(/\/actions\/workflows\/([^/]+)\/runs$/u)
-      if (match && realFence && r.fence.histories.has(match[1]))
-        return page(r.fence.histories.get(match[1]), "workflow_runs")
+      if (match && realFence && r.fence.historyPages.has(match[1])) {
+        const history = r.fence.historyPages.get(match[1])
+        const { text, tag } = history.page(pageNumber(history.length))
+        return sendJson(text, 200, tag)
+      }
       if (match)
         return page(
           await raw("listWorkflowRuns", {
