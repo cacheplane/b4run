@@ -23,7 +23,26 @@ export async function createProject(root, name = "hello") {
         name: lock.name,
         private: true,
         type: "module",
+        scripts: { typecheck: "tsc --noEmit" },
         dependencies: lock.packages[""].dependencies,
+        devDependencies: lock.packages[""].devDependencies,
+      },
+      null,
+      2,
+    )}\n`,
+  )
+  await put(
+    "tsconfig.json",
+    `${JSON.stringify(
+      {
+        compilerOptions: {
+          module: "NodeNext",
+          target: "ES2022",
+          strict: true,
+          skipLibCheck: true,
+          types: ["node"],
+        },
+        include: ["b4.config.ts", "src/**/*.ts"],
       },
       null,
       2,

@@ -23,6 +23,10 @@ for (const name of ["hello", "release-notes"]) {
     assert.equal(JSON.parse(await read("package.json")).dependencies["@b4run/sdk"], "0.15.16")
     const lock = JSON.parse(await read("package-lock.json"))
     assert.equal(lock.packages[""].name, `b4-trial-${name}`)
+    const projectManifest = JSON.parse(await read("package.json"))
+    assert.equal(projectManifest.scripts.typecheck, "tsc --noEmit")
+    assert.deepEqual(projectManifest.devDependencies, lock.packages[""].devDependencies)
+    assert.deepEqual(JSON.parse(await read("tsconfig.json")).compilerOptions.types, ["node"])
     assert.deepEqual(
       lock.packages[""].dependencies,
       JSON.parse(await read("package.json")).dependencies,

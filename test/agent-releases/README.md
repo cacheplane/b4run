@@ -18,6 +18,7 @@ example=hello
 scratch=$(mktemp -d)
 marker=$(node test/agent-releases/create-project.mjs "$scratch/project" "$example")
 npm ci --prefix "$scratch/project" --ignore-scripts --no-audit --no-fund
+npm --prefix "$scratch/project" run typecheck
 node packages/cli/dist/index.js pack --target langsmith \
   --cwd "$scratch/project" --output "$scratch/stage" --json > "$scratch/report.json"
 cp -R "$scratch/stage" "$scratch/rebuilt"
@@ -47,7 +48,8 @@ source or authorizes an upload.
 - Companion `f8c07ce26cca3c7128c433a76e247f68084ff67a` uses published
   0.15.16 fixtures. This trial pins the published CLI, SDK and LangChain
   adapter to 0.15.16 and the LangGraph SDK to 1.11.2. `npm-lock-v3.json`
-  is the shared registry graph. Only the root project name changes between
+  is the shared registry graph, including TypeScript and Node types.
+  Only the root project name changes between
   examples. The staged project runs the installed packages.
 - `tree-v1.json` tests the canonical ASCII path order and mode bit.
   `qualification-v1.json` is a synthetic report. Each file contains its own
