@@ -3006,3 +3006,29 @@ test("0.15.9 disposition refuses missing, changed or conflicting release evidenc
       String(change),
     )
 })
+
+test("a throttled release record retains the diagnostic code and blocks discovery", async () => {
+  const repository = repositoryFixture([
+    commit(BASE_SHA, "0.8.20", { marker: true }),
+    commit(SHA_21, "0.8.21", { parent: BASE_SHA, marker: true }),
+  ])
+  const github = githubFixture({
+    tags: [tagRef("0.8.21", SHA_21)],
+    releases: [managedRelease(21, "0.8.21", SHA_21)],
+  })
+  await assert.rejects(
+    discoverScheduledCandidate({
+      terminalRecordRef: RECORD_REF,
+      inventory: repository.inventory,
+      git: repository.git,
+      github: {
+        ...github,
+        async downloadReleaseAsset() {
+          return { status: "AMBIGUOUS", code: "RATE_LIMITED", httpStatus: 403 }
+        },
+      },
+      marker: ACTIVE_MARKER,
+    }),
+    { code: "RATE_LIMITED" },
+  )
+})

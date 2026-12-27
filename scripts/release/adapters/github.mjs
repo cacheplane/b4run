@@ -1,3 +1,4 @@
+import { setTimeout as delay } from "node:timers/promises"
 import { createConditionalJsonReader } from "./conditional-json.mjs"
 import { createHttpGet, DEFAULT_HTTP_MAX_RESPONSE_BYTES, DEFAULT_HTTP_TIMEOUT_MS } from "./http.mjs"
 
@@ -51,6 +52,7 @@ export function createGitHubReader({
   maxPages = DEFAULT_GITHUB_MAX_PAGES,
   maxRecords = DEFAULT_GITHUB_MAX_RECORDS,
   now = Date.now,
+  sleep = delay,
   conditionalReads = false,
 }) {
   assertIdentity(owner, OWNER_PATTERN, "GitHub owner", MAX_GITHUB_OWNER_BYTES)
@@ -80,6 +82,7 @@ export function createGitHubReader({
   const conditional = conditionalReads ? createConditionalJsonReader({ http, now }) : null
   const context = {
     conditional,
+    sleep,
     base,
     apiOrigin: normalizedApiOrigin,
     repositoryId: normalizedRepositoryId,
@@ -269,6 +272,21 @@ export function createGitHubReader({
         operation: "release-assets",
         extract: arrayBody,
         compare: compareIdThenName,
+      })
+    },
+    // Only for immutable public bytes verified against the authenticated inventory.
+    // Construct the URL here. Neither this request nor its signed hop gets the token.
+    downloadPublicReleaseAsset({ tag, name, maximumBytes }) {
+      assertSafeName(tag, "release tag")
+      assertSafeName(name, "release asset")
+      const limit = normalizeReadLimit(maximumBytes, context.maxResponseBytes)
+      if (limit === null || normalizedApiOrigin !== API_ORIGIN)
+        throw new TypeError("Invalid public release read")
+      return readBinary(context, {
+        url: `https://github.com/${owner}/${repo}/releases/download/${tag}/${name}`,
+        operation: "release-asset-download",
+        maximumBytes: limit,
+        publicDownload: true,
       })
     },
     downloadReleaseAsset({ assetId, maximumBytes } = {}) {
@@ -655,23 +673,63 @@ async function readPaginated(
   return failure("ERROR", operation, null, "PAGE_LIMIT_EXCEEDED")
 }
 
+// Only settled GET failures are eligible. A delay that does not fit in the
+// original deadline must surface to the caller, never turn into an early retry.
+async function waitForRetry(context, result, budget, attempt) {
+  if (result.status !== "HTTP_ERROR" || attempt >= 2 || budget.remainingBytes <= 0) return false
+  const { httpStatus, headers } = result
+  const exhausted = headers.rateLimitRemaining === "0"
+  const throttled =
+    httpStatus === 429 || (httpStatus === 403 && (exhausted || headers.retryAfter !== undefined))
+  if (!throttled && !(httpStatus >= 500 && httpStatus <= 599)) return false
+  const seconds = (value) =>
+    typeof value === "string" && /^\d{1,10}$/u.test(value) ? Number(value) * 1000 : Infinity
+  const now = budget.now()
+  const reset = exhausted ? seconds(headers.rateLimitReset) - now : 0
+  const retry = headers.retryAfter === undefined ? 0 : seconds(headers.retryAfter)
+  if (throttled && !exhausted && !retry) return false
+  const ms = Math.max(250 * 2 ** attempt, reset, retry)
+  if (now + ms >= budget.deadline) return false
+  await context.sleep(ms)
+  return true
+}
+
 async function readJson(
   context,
   { url, operation, requestBudget = {}, conditionalBody = isObject, conditionalPage },
 ) {
-  const response = await (context.conditional ?? context.http).getJson(
-    {
-      url,
-      headers: {
-        ...requestHeaders(context.token, JSON_ACCEPT),
-        ...(context.apiVersion ? { "X-GitHub-Api-Version": context.apiVersion } : {}),
-      },
-      ...(context.signal ? { signal: context.signal } : {}),
-      timeoutMs: context.timeoutMs,
-      ...requestBudget,
-    },
-    { canRetain: conditionalBody, ...(conditionalPage ? { canRetainPage: conditionalPage } : {}) },
+  const retryable = ["releases", "release-assets", "tag-refs"].includes(operation)
+  const budget = createOperationBudget(
+    context,
+    requestBudget.maxResponseBytes,
+    requestBudget.timeoutMs,
   )
+  let response,
+    spent = 0
+  for (let attempt = 0; ; attempt++) {
+    const remaining = retryable ? remainingRequestBudget(budget) : requestBudget
+    if (!remaining) return failure("AMBIGUOUS", operation, null, "TIMEOUT")
+    response = await (context.conditional ?? context.http).getJson(
+      {
+        url,
+        headers: {
+          ...requestHeaders(context.token, JSON_ACCEPT),
+          ...(context.apiVersion ? { "X-GitHub-Api-Version": context.apiVersion } : {}),
+        },
+        ...(context.signal ? { signal: context.signal } : {}),
+        timeoutMs: context.timeoutMs,
+        ...remaining,
+      },
+      {
+        canRetain: conditionalBody,
+        ...(conditionalPage ? { canRetainPage: conditionalPage } : {}),
+      },
+    )
+    if (!retryable || response.status !== "HTTP_ERROR") break
+    budget.remainingBytes -= response.bodyBytes
+    spent += response.bodyBytes
+    if (!(await waitForRetry(context, response, budget, attempt))) break
+  }
   const classification = classifyGitHubResponse(response, operation)
   if (classification.status !== "PRESENT") {
     return classification
@@ -686,14 +744,17 @@ async function readJson(
   return {
     ...classification,
     body: response.body,
-    bodyBytes: response.bodyBytes,
+    bodyBytes: response.bodyBytes + spent,
     nextUrl: link.nextUrl,
     linkHeader: response.headers.link,
     paginationLinkHeader,
   }
 }
 
-async function readBinary(context, { url, operation, maximumBytes, accept }) {
+async function readBinary(
+  context,
+  { url, operation, maximumBytes, accept, publicDownload = false },
+) {
   const budget = createOperationBudget(context, maximumBytes)
   const retryReleaseDownload = operation === "release-asset-download"
   let retriesRemaining = 2
@@ -715,20 +776,22 @@ async function readBinary(context, { url, operation, maximumBytes, accept }) {
       })
       if (Number.isSafeInteger(result.bodyBytes)) budget.remainingBytes -= result.bodyBytes
       if (
-        !(
-          retryReleaseDownload &&
+        !retryReleaseDownload ||
+        !(await waitForRetry(context, result, budget, 2 - retriesRemaining))
+      ) {
+        if (
           result.status === "HTTP_ERROR" &&
           result.httpStatus >= 500 &&
-          result.httpStatus <= 599 &&
-          result.headers?.rateLimitRemaining !== "0" &&
-          retriesRemaining > 0
+          budget.now() >= budget.deadline &&
+          retryReleaseDownload
         )
-      )
+          return { status: "ERROR", httpStatus: null, code: "TIMEOUT" }
         return result
+      }
       retriesRemaining -= 1
     }
   }
-  const result = await download(url, requestHeaders(context.token, accept))
+  const result = await download(url, publicDownload ? {} : requestHeaders(context.token, accept))
   if (result.code === "RESPONSE_TOO_LARGE") {
     return failure("ERROR", operation, result.httpStatus, "OPERATION_TOO_LARGE")
   }
@@ -824,7 +887,12 @@ export function classifyGitHubResponse(result, operation) {
   if (httpStatus === 401) {
     return failure("AMBIGUOUS", operation, httpStatus, "UNAUTHORIZED")
   }
-  if (httpStatus === 429 || result.headers?.rateLimitRemaining === "0") {
+  if (
+    httpStatus === 429 ||
+    (httpStatus >= 400 &&
+      (result.headers?.rateLimitRemaining === "0" ||
+        (httpStatus === 403 && result.headers?.retryAfter !== undefined)))
+  ) {
     return failure("AMBIGUOUS", operation, httpStatus, "RATE_LIMITED")
   }
   if (httpStatus === 403) {

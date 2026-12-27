@@ -6890,3 +6890,38 @@ test("ordinary observer retains the exact audit result shape when recovery repor
 
   assert.deepEqual(Object.keys(result).sort(), ["diagnostics", "observation"])
 })
+
+test("immutable base assets use public bytes with exact size and digest checks, drafts stay authenticated", async () => {
+  for (const variant of ["published", "tampered", "draft"]) {
+    const fixture = variant === "draft" ? attestedReleaseFixture() : auditedReleaseFixture()
+    const publicNames = new Set()
+    const github = releaseFixtureReader(fixture, {
+      async downloadPublicReleaseAsset({ tag, name, maximumBytes }) {
+        assert.equal(tag, `v${VERSION}`)
+        const asset = fixture.assets.find((a) => a.name === name)
+        assert.equal(maximumBytes, asset.size)
+        publicNames.add(name)
+        const bytes = Buffer.from(fixture.bytesById.get(asset.id))
+        if (variant === "tampered" && name.endsWith(".tgz")) bytes[0] ^= 1
+        return binary("release-asset-download", bytes)
+      },
+    })
+    const { diagnostics, observation } = await observeProductionCandidate({
+      terminalRecordRef: "HEAD",
+      candidate: candidate(),
+      inventory: inventory(),
+      marker: MARKER,
+      git: gitReader(),
+      github,
+      npm: npmReader(),
+      attestations: attestationVerifier([]),
+    })
+    if (variant === "tampered") {
+      assert.equal(observation.release.status, "ambiguous")
+      assert.ok(
+        diagnostics.some((d) => d.code === "RELEASE_VERIFIABLE_BASE_DIGEST_MISMATCH"),
+        JSON.stringify(diagnostics),
+      )
+    } else assert.equal(publicNames.size, variant === "draft" ? 0 : 45, JSON.stringify(diagnostics))
+  }
+})

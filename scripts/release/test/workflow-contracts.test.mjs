@@ -157,7 +157,7 @@ const SCRIPT_PIN_PATH = path.join(ROOT, SCRIPT_PIN_FIXTURE)
 // Repinned for the bounded snapshot of complete GitHub Release inventories.
 // Repinned for test-only push detection and fresh immutable publication audit batches.
 const STARTING_SCRIPT_PIN_SHA256 =
-  "5fe2cf01ab7d6d1bee5e3896ab4881e751f3d10b5e0d9926fe1b1970cde2f5cd"
+  "cd802036fc17c6255f975293b2efa69bf7d1463d54bbcee2fcb1fe33ea8f5a49"
 const SHA256_HEX = /^[0-9a-f]{64}$/u
 const workflowExpression = (value) => `\${{ ${value} }}`
 const SCRIPT_REFERENCE = /(?:^|[\s;&|"'(])(scripts\/[\w.-]+(?:\/[\w.-]+)*)/gu
