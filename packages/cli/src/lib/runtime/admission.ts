@@ -4,6 +4,7 @@ import type {
   B4RunStream,
   ReceiptV1,
   Run,
+  RunReason,
   RuntimeCheckpointRecord,
   RuntimeOperationContext,
   RuntimeReceiptRecord,
@@ -103,6 +104,12 @@ function isReboundHead(head: RuntimeCheckpointRecord | null | undefined, runId: 
     payload.safeHead === true &&
     payload.reboundFrom?.runId === runId
   )
+}
+
+// A Stop and a failed route both leave a settled, unwound Run whose unfinished tasks can be
+// retired, so the next message starts fresh from what was saved. A lost owner proves neither.
+function isResumableEnd(reason: RunReason | undefined) {
+  return reason === "user_stop" || reason === "execution_error"
 }
 
 // Leave the transaction before loading an adapter. The second pass repeats every fence
@@ -651,7 +658,7 @@ export function createAdmissionService(options: AdmissionServiceOptions): Admiss
                 !options.prepareStoppedTurn ||
                 native ||
                 active.metadata.submissionKind === "agui" ||
-                active.metadata.reason !== "user_stop" ||
+                !isResumableEnd(active.metadata.reason) ||
                 active.metadata.continuation !== "closed" ||
                 active.run.agent_id !== route.assistantId ||
                 active.deleted

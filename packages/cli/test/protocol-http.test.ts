@@ -408,6 +408,85 @@ describe("Agent Protocol over Node HTTP", () => {
     expect(inputs).toHaveLength(3)
   }, 25_000)
 
+  it("starts a fresh turn after a failed one without repeating the tool it ran", async () => {
+    const seen: string[][] = []
+    class FailingModel extends BaseChatModel {
+      constructor(_options: Record<string, unknown>) {
+        super({})
+      }
+      _llmType() {
+        return "failure-follow-up"
+      }
+      bindTools() {
+        return this
+      }
+      async _generate(messages: BaseMessage[]): Promise<ChatResult> {
+        seen.push(messages.map((m) => m.type + ":" + m.content))
+        const asked = messages.at(-1)
+        if (asked?.type === "tool") throw new Error("provider unavailable")
+        const message =
+          asked?.content === "before"
+            ? new AIMessage({ content: "", tool_calls: [{ id: "held", name: "hold", args: {} }] })
+            : new AIMessage("Reply to " + asked?.content)
+        return { generations: [{ text: "", message }] }
+      }
+    }
+    vi.doMock("@langchain/openai", () => ({ ChatOpenAI: FailingModel }))
+    const dir = await mkdtemp(join(import.meta.dirname, "../.protocol-failed-"))
+    cleanup.push(() => rm(dir, { recursive: true, force: true }))
+    const callsFile = join(dir, "calls")
+    const release = join(dir, "release")
+    await writeFile(release, "")
+    const send = await boot(undefined, { callsFile, release })
+    const thread_id = crypto.randomUUID()
+    const path = "/threads/" + thread_id
+    const thread = (await (await send("/threads", { thread_id })).json()) as B4Thread
+    const start = (content: string) => ({
+      method: "run.start",
+      id: 1,
+      params: {
+        assistantId: "/chat#agent",
+        input: { messages: [{ id: crypto.randomUUID(), role: "user", content }] },
+        metadata: {
+          b4: {
+            v: 1,
+            submissionId: crypto.randomUUID(),
+            expected: { generation: thread.metadata.b4.generation },
+          },
+        },
+      },
+    })
+    const submit = async (command: ReturnType<typeof start>) => {
+      const reply = (await (await send(path + "/commands", command)).json()) as {
+        result: { runId: string }
+      }
+      expect(reply).toMatchObject({ type: "success" })
+      return reply.result.runId
+    }
+    const wait = async (id: string) => (await send("/runs/" + id + "/wait")).json()
+    const first = await submit(start("before"))
+    expect(await wait(first)).toMatchObject({
+      run: {
+        status: "error",
+        metadata: { b4: { reason: "execution_error", continuation: "closed" } },
+      },
+    })
+    const command = start("after")
+    const next = await submit(command)
+    expect(next).not.toBe(first)
+    expect(await wait(next)).toMatchObject({ run: { status: "success" } })
+    // An exact retry finds its receipt instead of starting another turn.
+    expect(await submit(command)).toBe(next)
+    const saved = (await (await send(path)).json()) as B4Thread
+    expect(saved.status).toBe("idle")
+    expect(saved.messages?.at(-1)).toMatchObject({ role: "assistant", content: "Reply to after" })
+    // The next turn sees what the failed one said and did, and does none of it again.
+    expect(seen.at(-1)).toEqual(
+      expect.arrayContaining(["human:before", 'tool:"finished"', "human:after"]),
+    )
+    expect(readFileSync(callsFile, "utf8")).toBe("x")
+  }, 25_000)
+
   it("supports b4app main discovery, generation-bound command, replay and Run reconciliation", async () => {
     let calls = 0
     class ControlledModel extends BaseChatModel {
