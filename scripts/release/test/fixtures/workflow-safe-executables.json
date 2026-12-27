@@ -262,6 +262,14 @@
       },
       {
         "classification": "safe",
+        "job": "pack-smoke",
+        "stepIndex": 7,
+        "step": "Reconstruct LangSmith fixtures with a scripted model",
+        "kind": "run",
+        "value": "bash test/agent-releases/rehearse.sh"
+      },
+      {
+        "classification": "safe",
         "job": "harness-verify",
         "stepIndex": 0,
         "step": "Checkout",
