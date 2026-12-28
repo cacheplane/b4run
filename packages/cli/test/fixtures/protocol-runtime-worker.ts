@@ -3,13 +3,16 @@ import type { RuntimeStore } from "@b4run/sdk/agent-protocol"
 import { sqliteRuntimeStorage } from "@b4run/sqlite-storage"
 import { Pool } from "pg"
 import { postgresRuntimeStorage } from "../../../postgres-storage/dist/node.js"
-import { setRequestPrincipal } from "../../src/lib/dev/auth.ts"
-import { authorizeProtocolAgent, createAgentCatalog } from "../../src/lib/dev/protocol/catalog.ts"
-import { createAdmissionService } from "../../src/lib/runtime/admission.ts"
-import { createExecutionHost } from "../../src/lib/runtime/executor.ts"
-import { parkPermissions } from "../../src/lib/runtime/permissions.ts"
-import { createRuntimeStorageHost } from "../../src/lib/runtime/storage-host.ts"
+import { setRequestPrincipal } from "../../dist/lib/dev/auth.js"
+import { authorizeProtocolAgent, createAgentCatalog } from "../../dist/lib/dev/protocol/catalog.js"
+import { createAdmissionService } from "../../dist/lib/runtime/admission.js"
+import { createExecutionHost } from "../../dist/lib/runtime/executor.js"
+import { parkPermissions } from "../../dist/lib/runtime/permissions.js"
+import { createRuntimeStorageHost } from "../../dist/lib/runtime/storage-host.js"
 
+// CLI global setup builds both the CLI and storage dependencies before any
+// tests run. Node 24 strips the types in this fixture and loads their JS
+// directly, so each independent crash/recovery process can skip the TS loader.
 type Boot = {
   root: string
   counter: string
