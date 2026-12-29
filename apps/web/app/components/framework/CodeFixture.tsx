@@ -65,6 +65,7 @@ export async function CodeFixture({
       label={label ?? file.title}
       language={file.lang}
       copyText={copyTextOf(file)}
+      {...(id === "qs-create" ? { installSurface: "framework" as const } : {})}
     >
       <code>
         {tokens.map((line, index) => (

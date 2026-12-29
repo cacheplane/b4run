@@ -95,3 +95,8 @@ export const LOGO_ROWS: readonly LogoRow[] = [
     ],
   },
 ]
+
+/** The click id of a logo in the hero or the band. Each is listed in `CTA_IDS`. */
+export function logoCtaId(place: "hero" | "logo", { slug }: Logo): string {
+  return `framework_${place}_${slug.replaceAll("-", "_")}`
+}

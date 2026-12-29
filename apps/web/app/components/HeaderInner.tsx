@@ -95,6 +95,8 @@ export function HeaderInner({ repoUrl }: HeaderInnerProps) {
   // docs run edge to edge beside their sidebar, everything else (the home page,
   // the blog, the text pages) sits in the shared container with the footer.
   const layout = pathname.startsWith("/docs") ? "docs" : "site"
+  // /framework leads with its own "Get started", so the app's Download steps back there.
+  const download = pathname === "/framework" ? "ghost" : "primary"
 
   return (
     <header data-layout={layout} data-signal-surface="header" className={styles.header}>
@@ -119,16 +121,16 @@ export function HeaderInner({ repoUrl }: HeaderInnerProps) {
                 <GitHubIcon />
               </SiteLink>
             </span>
-            {/* Ink on every page: lime belongs to the download button in a page's
+            {/* Ink on every other page: lime belongs to the download button in a page's
                 own content, and this one is always in view beside it. */}
-            <Button href={DOWNLOAD_PATH} size="md" data-cta-id="header_download">
+            <Button href={DOWNLOAD_PATH} variant={download} size="md" data-cta-id="header_download">
               Download
             </Button>
           </div>
         </nav>
         <div className={styles.mobile}>
           <span className={styles.phoneDownload}>
-            <Button href={DOWNLOAD_PATH} size="md" data-cta-id="header_download">
+            <Button href={DOWNLOAD_PATH} variant={download} size="md" data-cta-id="header_download">
               Download
             </Button>
           </span>

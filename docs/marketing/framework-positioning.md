@@ -30,7 +30,7 @@ A TypeScript developer whose agent already works, usually hand-rolled on LangGra
 "One line makes a tool ask first. The built-in file and shell tools can run in a per-thread sandbox on Docker or Kubernetes."
 
 - Backed by `/docs/permissions`, `/docs/sandbox` and `/docs/sandbox/kubernetes`.
-- `{ tool: "refundOrder", allowAlways: false }` asks on every call. The short form, `"refundOrder"`, also offers "Always allow".
+- `{ tool: "refundOrder", allowAlways: false }` asks on every call, offers only "Allow once" and "Deny", and never stores a standing approval. The short form, `"refundOrder"`, also offers "Always allow". Releases up to 0.15.18 wrongly offered and stored "Always allow" for the long form over Agent Protocol, so record films and screenshots on a later version.
 - The sandbox is opt-in and needs the Node runtime. Tools you write still run in the app process.
 
 ### Durable

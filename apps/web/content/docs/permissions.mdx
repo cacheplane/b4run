@@ -123,7 +123,8 @@ export default agent({
 A bare name and the object form can be mixed in one list. For a tool approved this way:
 
 - Every call prompts in `interactive` mode, even when the permission store holds an allow rule for the tool, whether configured under `permissions.allow.tool` or persisted by an earlier "Always" answer.
-- The interrupt envelope carries `"allowAlways": false`, and the AG-UI interrupt advertises `responseSchema.enum: ["once", "deny"]`, so the activity kit's approval card shows only **Allow once** and **Deny**.
+- Over Agent Protocol, `data.payload` has `"allowAlways": false` and `"allowedDecisions": ["once", "deny"]`. Build the buttons from those two fields: `responseSchema` there describes every answer the agent parses, so it still lists `always`.
+- Over AG-UI, the interrupt envelope carries `"allowAlways": false`, and the interrupt advertises `responseSchema.enum: ["once", "deny"]`, so the activity kit's approval card shows only **Allow once** and **Deny**.
 - A client that answers `always` anyway gets `once`: the call runs, nothing is persisted, and the step records `once`.
 - `bypass` still skips the gate, a deny rule still denies, and `non-interactive` mode fails closed, so a headless run of such a tool needs `bypass`.
 

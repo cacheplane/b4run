@@ -103,7 +103,7 @@ it("leads with the app, then the framework, docs and blog, and ends with Downloa
   expect(download?.attributes).toContain('data-cta-id="header_download"')
 })
 
-it.each(["/", "/app/download", "/framework", "/docs/tools", "/blog"])(
+it.each(["/", "/app/download", "/docs/tools", "/blog"])(
   "keeps Download ink on %s, so a page's own lime button is the only one",
   (pathname) => {
     const download = links(bar(pathname)).at(-1)
@@ -112,6 +112,15 @@ it.each(["/", "/app/download", "/framework", "/docs/tools", "/blog"])(
     expect(bar(pathname)).not.toContain('data-variant="accent"')
   },
 )
+
+it("keeps Download quiet on /framework, where the page leads with Get started", () => {
+  location.pathname = "/framework"
+  const html = renderToString(<HeaderInner repoUrl="https://github.com/cacheplane/b4run" />)
+  const visible = html.split("<dialog")[0] ?? ""
+  // The desktop bar's and the phone's.
+  expect(visible.match(/data-variant="ghost"[^>]*data-cta-id="header_download"/g)).toHaveLength(2)
+  expect(visible).not.toMatch(/data-variant="(primary|accent)"/)
+})
 
 it("offers Download in ink on a phone wide enough for it, before search and the menu", () => {
   location.pathname = "/"

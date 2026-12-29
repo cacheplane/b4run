@@ -13,7 +13,7 @@ import {
   useState,
 } from "react"
 import { copyCodeEventFor, track } from "../../lib/analytics/client"
-import { SIGNAL_EVENTS } from "../../lib/analytics/events"
+import { SIGNAL_EVENTS, type SignalSurface } from "../../lib/analytics/events"
 import { CopyStatus, useCopyFeedback } from "../copy-feedback"
 import { Icon } from "../ui/Icon"
 import { type ScrollEdges, useScrollEdges } from "./use-scroll-edges"
@@ -236,13 +236,17 @@ export function TabPill({
 
 /**
  * Copies `getText()` and shows the result beside the button in a live region.
+ * With an `installSurface` the block is the install command, so a copy is
+ * reported as one, exactly as `CopyCommand` does.
  */
 export function CopyButton({
   getText,
   language,
+  installSurface,
 }: {
   readonly getText: () => string
   readonly language?: string
+  readonly installSurface?: SignalSurface
 }) {
   const { state, copy } = useCopyFeedback()
   const copied = state === "copied"
@@ -252,6 +256,12 @@ export function CopyButton({
       <button
         type="button"
         onClick={async () => {
+          if (installSurface) {
+            const surface = installSurface
+            track(SIGNAL_EVENTS.siteInstallCommandCopyClick, { surface })
+            if (await copy(getText())) track(SIGNAL_EVENTS.siteInstallCommandCopied, { surface })
+            return
+          }
           const source_page = window.location.pathname
           const event = copyCodeEventFor(source_page)
           const properties = language ? { code_lang: language } : {}

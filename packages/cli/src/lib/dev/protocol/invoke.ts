@@ -624,9 +624,11 @@ export async function invokeProtocolRoute(
           interruptId,
           request,
           ...(expiresAt ? { expiresAt } : {}),
-          allowAlways: Boolean(
-            scoped ? scoped.grants.rememberedRules : permissionsStore?.rememberedRules,
-          ),
+          // Both must hold: the gate's own prompt takes "always" (a tool approved with
+          // `allowAlways: false` does not), and a store can remember it.
+          allowAlways:
+            request.allowAlways !== false &&
+            Boolean(scoped ? scoped.grants.rememberedRules : permissionsStore?.rememberedRules),
           protectedProposal: runtimeNativeProtectedProposal(checkpointer, nativeBinding),
           nativeBinding,
         })

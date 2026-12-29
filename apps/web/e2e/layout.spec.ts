@@ -52,7 +52,6 @@ const SCROLL_REGIONS = [
   "[data-code-tabs]", // a code group's file tabs
   '[data-ui="copy-command"] > button > span', // a command stays on one line
   'figure > section[aria-label$=", diagram"]', // blog architecture diagrams
-  '[data-tour="chips"]', // the folder tour's chip bar
 ] as const
 
 /** Elements that may cross the viewport's edge outside a scroll region. */
@@ -189,20 +188,97 @@ test(`/ film as a list under reduced motion`, async ({ page }) => {
   expectNone(problems, "console errors")
 })
 
-// The folder tour pins and animates only on a wide screen with motion allowed,
-// which is what most visitors get and what the tests above turn off.
-test.describe("layout with motion", () => {
-  test.use({ contextOptions: { reducedMotion: "no-preference" } })
+test.describe("the framework page", () => {
+  test.use({ contextOptions: { reducedMotion: "reduce" } })
 
-  for (const width of [1440, 1920]) {
-    test(`/framework at ${width}px`, async ({ page }) => {
+  for (const width of [320, 375, 768, 1024, 1440]) {
+    test(`stays still and in bounds at ${width}px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 })
+      await page.addInitScript(() => {
+        const shifts: number[] = []
+        Object.assign(window, { shifts })
+        new PerformanceObserver((list) => {
+          for (const entry of list.getEntries())
+            shifts.push((entry as PerformanceEntry & { value: number }).value)
+        }).observe({ type: "layout-shift", buffered: true })
+      })
       const problems = await open(page, { path: "/framework" })
-      await expect(page.locator('[data-pinned="true"]')).toBeVisible()
+
+      // Bring every lazy image in before measuring.
+      await page.evaluate(async () => {
+        for (let y = 0; y < document.body.scrollHeight; y += 500) {
+          window.scrollTo(0, y)
+          await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))
+        }
+        window.scrollTo(0, 0)
+      })
+      const main = page.locator("main")
+      // Zero to two decimal places. What is left is the web font replacing its fallback in
+      // the header and the command chip, a few pixels sideways.
+      expect(
+        await page.evaluate(() =>
+          (window as unknown as { shifts: number[] }).shifts.reduce((a, b) => a + b, 0),
+        ),
+      ).toBeLessThan(0.0015)
       expectNone(await overflow(page), "elements past the viewport's edge")
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
+      if (width < 1024) {
+        expectNone(await main.evaluate(touchTargetViolations), "touch targets")
+      }
+      if (width === 375) {
+        expect(
+          await page.evaluate(() => document.documentElement.scrollHeight),
+        ).toBeLessThanOrEqual(9000)
+      }
+      if (width === 1440) {
+        const film = await main
+          .locator("section")
+          .first()
+          .locator("img:visible")
+          .first()
+          .boundingBox()
+        expect(film && film.y + film.height).toBeLessThan(900)
+      }
       expectNone(problems, "console errors")
     })
   }
+
+  test("keeps a phone's code behind a row that opens it", async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 })
+    await open(page, { path: "/framework" })
+    const code = page.getByRole("region", { name: "src/app/support-bot/tools/refundOrder.ts" })
+    await expect(code).toBeHidden()
+    await page.getByRole("checkbox", { name: "Code for Files" }).check()
+    await expect(code).toBeVisible()
+    expectNone(await overflow(page), "elements past the viewport's edge")
+  })
+})
+
+test.describe("the framework page without JavaScript", () => {
+  test.use({ javaScriptEnabled: false })
+
+  test("reads in full and still switches views", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await page.goto("/framework")
+    await expect(page.getByRole("heading", { level: 3 }).first()).toBeVisible()
+    await expect(page.getByRole("article")).toHaveCount(7)
+    // The film never loads; its poster and its description are in the page.
+    const hero = page.locator("main > section").first()
+    await expect(hero.locator("img")).toBeVisible()
+    await expect(hero.locator('video[aria-label*="refundOrder.ts tool"]')).toHaveCount(1)
+    await expect(hero.locator("video[src]")).toHaveCount(0)
+    const visible = page.getByRole("article", { name: "Visible." })
+    await expect(visible.getByRole("img")).toBeVisible()
+    await visible.getByRole("radio", { name: "Code" }).check()
+    await expect(visible.getByRole("img")).toBeHidden()
+    await expect(visible.locator("pre")).toBeVisible()
+    await page.getByText("Can I keep my existing graph?").click()
+    await expect(page.getByText("move one graph at a time")).toBeVisible()
+  })
+})
+
+test.describe("layout with motion", () => {
+  test.use({ contextOptions: { reducedMotion: "no-preference" } })
 
   // Home's window plays by itself once enough of it shows. Its steps come from a
   // timer, so wait for the states and never for a time.

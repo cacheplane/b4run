@@ -739,9 +739,9 @@ export const HOME_SEO_PAGE: StaticWebSeoPage = {
 export const FRAMEWORK_SEO_PAGE: StaticWebSeoPage = {
   path: "/framework",
   canonical: "https://b4.run/framework",
-  title: "B4.run framework: Ridiculous speed. Readable code.",
+  title: "B4: the TypeScript framework for production agents",
   description:
-    "Build TypeScript agents where files are features: tools, planning, memory, skills, subagents and evals. Scaffold your own app with one command.",
+    "Build an agent as a folder of TypeScript files. B4 runs it on LangGraph.js and serves it over Agent Protocol and AG-UI. MIT licensed.",
   kind: "WebPage",
   routeKind: "page",
   breadcrumbs: [{ label: "Home", href: "/" }, { label: "Framework" }],

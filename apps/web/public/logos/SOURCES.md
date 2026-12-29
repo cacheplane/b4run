@@ -25,6 +25,16 @@ that marks may be subject to trademark.
 | `angular.svg` | Threadplane `surface/angular.svg` | Simple Icons, slug `angular` | Fill set to `currentColor` |
 | `vercel.svg` | Threadplane `surface/vercel.svg` | Simple Icons, slug `vercel` | Fill set to `currentColor` |
 | `agent-workspace.svg` | `apps/web/public/brand/identity/icons/icon-dark.svg` | B4's own app icon | None. Shown as supplied |
+| `mistral.svg` | Simple Icons 16.42.0, slug `mistralai` | Simple Icons (CC0-1.0 for the file; the mark belongs to its owner) | Title removed, fill set to `currentColor` |
+| `ollama.svg` | Simple Icons 16.42.0, slug `ollama` | Simple Icons (CC0-1.0 for the file; the mark belongs to its owner) | Title removed, fill set to `currentColor` |
+| `openrouter.svg` | Simple Icons 16.42.0, slug `openrouter` | Simple Icons (CC0-1.0 for the file; the mark belongs to its owner) | Title removed, fill set to `currentColor` |
+| `react.svg` | Simple Icons 16.42.0, slug `react` | Simple Icons (CC0-1.0 for the file; the mark belongs to its owner) | Title removed, fill set to `currentColor` |
+| `sqlite.svg` | Simple Icons 16.42.0, slug `sqlite` | Simple Icons (CC0-1.0 for the file; the mark belongs to its owner) | Title removed, fill set to `currentColor` |
+| `postgres.svg` | Simple Icons 16.42.0, slug `postgresql` | Simple Icons (CC0-1.0 for the file; the mark belongs to its owner) | Title removed, fill set to `currentColor` |
+| `node.svg` | Simple Icons 16.42.0, slug `nodedotjs` | Simple Icons (CC0-1.0 for the file; the mark belongs to its owner) | Title removed, fill set to `currentColor` |
+| `hono.svg` | Simple Icons 16.42.0, slug `hono` | Simple Icons (CC0-1.0 for the file; the mark belongs to its owner) | Title removed, fill set to `currentColor` |
+| `docker.svg` | Simple Icons 16.42.0, slug `docker` | Simple Icons (CC0-1.0 for the file; the mark belongs to its owner) | Title removed, fill set to `currentColor` |
+| `kubernetes.svg` | Simple Icons 16.42.0, slug `kubernetes` | Simple Icons (CC0-1.0 for the file; the mark belongs to its owner) | Title removed, fill set to `currentColor` |
 
 ## Placeholders
 
@@ -35,16 +45,6 @@ from its owner's brand page.
 
 - `agent-protocol.svg`
 - `copilotkit.svg`
-- `docker.svg`
 - `groq.svg`
-- `hono.svg`
-- `kubernetes.svg`
-- `mistral.svg`
-- `node.svg`
-- `ollama.svg`
-- `openrouter.svg`
 - `pgvector.svg`
-- `postgres.svg`
-- `react.svg`
-- `sqlite.svg`
 - `xai.svg`

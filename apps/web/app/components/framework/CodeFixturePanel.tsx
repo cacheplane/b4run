@@ -1,6 +1,7 @@
 "use client"
 
 import type { ReactNode } from "react"
+import type { SignalSurface } from "../../lib/analytics/events"
 import {
   CodeBody,
   CodeHeaderRow,
@@ -16,12 +17,14 @@ export function CodeFixturePanel({
   label,
   language,
   copyText,
+  installSurface,
   children,
 }: {
   readonly title: string
   readonly label: string
   readonly language: string
   readonly copyText: string
+  readonly installSurface?: SignalSurface
   readonly children: ReactNode
 }) {
   const wrap = useCodeWrap({ initial: false })
@@ -32,7 +35,11 @@ export function CodeFixturePanel({
         right={
           <>
             <WrapButton wrap={wrap} />
-            <CopyButton getText={() => copyText} language={language} />
+            <CopyButton
+              getText={() => copyText}
+              language={language}
+              {...(installSurface ? { installSurface } : {})}
+            />
           </>
         }
       />

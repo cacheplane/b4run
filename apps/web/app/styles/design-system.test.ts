@@ -434,10 +434,7 @@ describe("guard: sizes come from the scales", () => {
   /** 768, 1024 and 1280, and just below each. */
   const BREAKPOINTS = new Set(["48", "47.999", "64", "63.999", "80", "79.999"])
   /** Any other width, with the reason no layout step fits. */
-  const BREAKPOINT_EXCEPTIONS: Record<string, string> = {
-    "app/components/homepage/homepage.module.css@75":
-      "the folder tour pins from 1200px, the width TourClient.tsx starts ScrollTrigger at",
-  }
+  const BREAKPOINT_EXCEPTIONS: Record<string, string> = {}
   const breakpoints = () => [
     ...find(/@media[^{]*/g, (m, path) =>
       [...m[0].matchAll(/width[\s:<>=]*(\d*\.?\d+)(rem|px|em)\b/g)].some(([, n, unit]) => {

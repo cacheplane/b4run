@@ -67,11 +67,13 @@ export function homepageSourceFiles(root = appRoot) {
   ]
 }
 
-/** /framework renders the sections under components/homepage. */
+/** /framework renders components/framework: its sections, and the copy and code they show. */
 export function frameworkSourceFiles(root = appRoot) {
   return [
     join(root, "app", "framework", "page.tsx"),
-    ...filesUnder(join(root, "app", "components", "homepage"), ".tsx"),
+    ...[".tsx", ".ts"].flatMap((extension) =>
+      filesUnder(join(root, "app", "components", "framework"), extension),
+    ),
   ]
 }
 
