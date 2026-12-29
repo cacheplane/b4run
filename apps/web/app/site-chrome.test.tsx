@@ -187,11 +187,6 @@ describe("framework page tokens", () => {
   })
 })
 
-/** Every `@media <query>` block, whole (every block when query is ""). */
-function mediaBlocks(css: string, query: string): string[] {
-  return atBlocks(css, `@media ${query}`)
-}
-
 /** Every at-rule block that starts with `prefix`, whole. */
 function atBlocks(css: string, prefix: string): string[] {
   const blocks: string[] = []
