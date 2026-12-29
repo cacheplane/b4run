@@ -43,7 +43,7 @@ export default config({
   },
 
   // Defaults are local SQLite/file stores under .b4/.
-  // runtimeStorage: coordinatedRuntimeFactory,
+  // runtimeStorage: coordinatedRuntimeFactory, // Pass it to serveRuntime at boot.
   // checkpointer: sharedCheckpointer,
   // threadsStore: sharedThreadsStore,
 
@@ -248,11 +248,14 @@ grant is refused and a park that cannot mint one aborts the turn. The setting
 is process-wide and ratchets up only, so two app roots in one process share
 the strictest mode either asks for.
 
-`grantTtlMs` is omitted by default, meaning no expiry — a human approval may
-legitimately sit overnight. `grantStore` defaults to SQLite at
-`.b4/interrupt-grants.sqlite` on node and to a non-durable in-process store
-elsewhere, so a multi-replica deployment must supply one. See [Approval
-Grants](/docs/approval-grants).
+`grantTtlMs` is omitted by default, so a prompt may stay open overnight.
+Coordinated hosts store grants with the protected Run in `runtimeStorage`.
+Standalone native approvals use `grantStore`. When grants are enabled,
+`/readyz` checks this separate store even on a coordinated host.
+Node defaults to SQLite at `.b4/interrupt-grants.sqlite`. Standalone Fetch
+hosts without Node fallbacks must provide `grantStore` when enabling grants.
+A required approval without a store returns `409 grant_unavailable`.
+Standalone replicas need a shared store. See [Approval Grants](/docs/approval-grants).
 
 `grantRetentionMs` is how long a grant record voided because the thread moved
 past its prompt is kept before the runtime deletes it: `604800000` (7 days) by
@@ -280,10 +283,10 @@ factories register one transaction domain for Thread, Run, checkpoint, receipt,
 journal, and dispatch records; separate `checkpointer` and `threadsStore`
 settings do not provide it.
 
-The admission service commits accepted work and retry receipts together. This
-configuration seam is staged: existing Node HTTP owners still require the
-ExecutionHost and binding cutover before they consume it. It does not activate
-standard endpoints or certify recovery, copy, rollback, deletion, or webhooks.
+Pass this factory as `runtimeStorage` directly to `serveRuntime` at host startup.
+A declaration in `b4.config.ts` alone does not register the provider. Node
+defaults to SQLite when neither a factory nor per-request stores are supplied.
+Use the same provider domain across replicas. See [Agent Protocol](/docs/dev-server/agent-protocol#hosts-and-access).
 
 ### `checkpointer`
 
@@ -291,10 +294,10 @@ standard endpoints or certify recovery, copy, rollback, deletion, or webhooks.
 checkpointer?: BaseCheckpointSaver
 ```
 
-Default: SQLite at `.b4/checkpoints.sqlite`. A checkpointer passed at boot wins,
-then this field, then the default. Checkpoints hold graph state. Thread
-metadata lives in `threadsStore`. Read [Persistence and
-Tenancy](/docs/persistence) before you share or delete state across replicas.
+The independent checkpointer defaults to SQLite at `.b4/checkpoints.sqlite`.
+A checkpointer passed at boot wins, then this field, then the default.
+Coordinated graph checkpoints live with the Run in `runtimeStorage`.
+Read [Persistence and Tenancy](/docs/persistence) before sharing state.
 
 ### `threadsStore`
 
@@ -302,11 +305,10 @@ Tenancy](/docs/persistence) before you share or delete state across replicas.
 threadsStore?: ThreadsStore
 ```
 
-Default: SQLite at `.b4/threads.sqlite`. A thread store passed at boot wins,
-then this field, then the default. It holds Agent Protocol thread metadata.
-Graph state lives in `checkpointer`, so configure both when replicas share
-threads. See [Persistence and Tenancy](/docs/persistence) for what each store
-holds and the order to delete in.
+The independent thread metadata store defaults to SQLite at `.b4/threads.sqlite`.
+A store passed at boot wins, then this field, then the default. Standalone
+handlers use it alongside `checkpointer`. Coordinated Agent Protocol Threads
+use `runtimeStorage`. See [Persistence and Tenancy](/docs/persistence).
 
 ### `env`
 
@@ -856,9 +858,12 @@ pass by hand, and a store you supply must implement `prune` as well.
 
 ## Postgres backend
 
-Shared Postgres persistence takes three explicit entries: the checkpointer, the
-thread store and the permission store. Each holds different data with its own
-lifecycle. Install the package and the driver:
+For coordinated execution across replicas, pass the Node
+[Postgres runtime factory](/docs/embedding#own-a-node-server-with-serveruntime)
+directly to `serveRuntime`. Use a separate table prefix for the coordinator.
+
+The example below uses three explicit entries for independent checkpoints,
+thread metadata and remembered rules. Install the package and driver.
 
 ```bash
 npm install @b4run/postgres-storage pg
@@ -891,9 +896,8 @@ export default config({
 
 Always attach an `error` listener to the pool. Your application owns the pool,
 so end it yourself once B4.run has stopped accepting and draining requests.
-The stores leave it open. Postgres shares durable rows between replicas, but it
-does not distribute active-run or cancel coordination between processes. Use
-sticky or thread-aware routing, or add your own distributed coordination.
+The stores leave it open. This configuration alone
+does not distribute active-run or cancel coordination across processes.
 
 See [Persistence and Tenancy](/docs/persistence) for migrations, lifecycle,
 retention and deletion, then [Production

@@ -27,7 +27,7 @@ When the route runs, B4.run adds four things that let the model keep the plan cu
 - a `writeTodos` tool
 - a `todos` state channel
 - a planning prompt fragment
-- a `plan_update` stream event after `writeTodos` runs
+- a `b4.plan` activity snapshot in native AG-UI after `writeTodos` runs
 
 ## The `plan.md` file
 
@@ -106,25 +106,7 @@ That prompt keeps the plan in front of the model between tool calls.
 
 ## Streaming
 
-When `runs/stream` sees a `writeTodos` tool result, B4.run emits:
-
-```json
-{
-  "type": "plan_update",
-  "data": {
-    "todos": [
-      { "content": "Check account context", "status": "in_progress" }
-    ],
-    "tool_call_id": "call_writeTodos_0_1"
-  }
-}
-```
-
-`tool_call_id` is the model's id for the `writeTodos` call behind the update (the same id that call's tool events carry). It's left out when the model didn't supply one.
-
-When a subagent sends a planning event, the parent stream forwards it with a `subagent.` prefix, as `subagent.plan_update`.
-
-Use `/runs/wait` when you only need the final output. Use `/runs/stream` when a UI should show progress.
+The runtime turns a `writeTodos` result into a `plan_update` chunk. [Native AG-UI](/docs/ag-ui) clients receive `b4.plan` activity snapshots. For a REST client, select a supported [Run stream mode](/docs/recipes/stream-output) or read the final state with `POST /runs/wait`.
 
 ## Generated types
 
@@ -146,5 +128,5 @@ The transformer handles both plain `{ todos }` outputs and LangGraph Command out
   { href: "/docs/state", title: "State", subtitle: "how route state is declared and merged" },
   { href: "/docs/dev-server/agent-protocol", title: "Agent Protocol", subtitle: "streaming protocol and /runs/stream" },
   { href: "/docs/memory", title: "Memory", subtitle: "workspace-level prompt context" },
-  { href: "/docs/subagents", title: "Subagents", subtitle: "child runs can stream subagent.plan_update" },
+  { href: "/docs/subagents", title: "Subagents", subtitle: "follow child planning activity" },
 ]} />

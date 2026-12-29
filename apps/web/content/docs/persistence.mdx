@@ -4,7 +4,11 @@ B4.run's Node runtime stores its state in local SQLite files by default. That's 
 
 ## What B4.run persists
 
-Each kind of state has its own store, key and lifecycle.
+### Coordinated runtime storage
+
+The Node default keeps Agent Protocol and native AG-UI in one [SQLite installation](/docs/api/sqlite-storage) at `.b4/agent-protocol/v1/runtime.sqlite`. Threads, Runs, checkpoints, journal entries, dispatch records and receipts share a transaction boundary. One process owns the installation. Existing standalone files stay separate.
+
+For shared execution, pass `runtimeStorage: postgresRuntimeStorage({ pool })` from `@b4run/postgres-storage/node` to [`serveRuntime`](/docs/embedding#own-a-node-server-with-serveruntime) on every replica. Keep the database, schema, table prefix, permissions and access policies consistent. Individual checkpoint and thread adapters below serve standalone storage needs. Changing those adapters leaves coordinated storage unchanged.
 
 ### Checkpoints
 
@@ -13,7 +17,6 @@ LangGraph checkpoints and pending writes.
 - **Default:** `.b4/checkpoints.sqlite`
 - **Shared option:** `postgresCheckpointer` through [`checkpointer`](/docs/configuration#checkpointer)
 - **Keyed by:** `thread_id`, checkpoint namespace and checkpoint id, with no tenant key.
-- **On thread deletion:** the runtime awaits `deleteThread` after deleting the metadata, when the saver supports it.
 - **Responsibility:** your app picks the saver, and the runtime writes route state.
 
 ### Thread metadata
@@ -21,7 +24,6 @@ LangGraph checkpoints and pending writes.
 - **Default:** `.b4/threads.sqlite`
 - **Shared option:** `createPostgresThreadsStore` through [`threadsStore`](/docs/configuration#threadsstore)
 - **Keyed by:** `thread_id`. Metadata can record application fields, but the id itself proves no owner.
-- **On thread deletion:** the thread row is removed first.
 - **Responsibility:** your app authorizes threads. The runtime maintains status and route metadata.
 
 ### Permission decisions
@@ -60,8 +62,8 @@ expiry and survive thread deletion. Managed memory stays in its own backend.
 
 - **Default:** none until [`sandbox`](/docs/configuration#sandbox) is configured. The location is provider-specific.
 - **Shared option:** a durable provider volume, such as a Docker named volume or a Kubernetes PVC.
-- **Keyed by:** `threadId`, which is the provider lookup key.
-- **On thread deletion:** sandbox destruction removes the thread volume. Idle reap and shutdown release compute but keep the volume.
+- **Keyed by:** the runtime workspace key, scoped to the Thread generation for coordinated Threads.
+- **On thread deletion:** the runtime records a durable teardown job. Provider cleanup can finish later. Idle reap and shutdown release compute but keep the volume.
 - **Responsibility:** the configured sandbox provider.
 
 <Callout type="warn" title="A shared database is not tenant authorization">
@@ -70,23 +72,23 @@ expiry and survive thread deletion. Managed memory stays in its own backend.
 
 ## Choose local or shared stores
 
-Local SQLite and file stores suit development, or one long-lived Node process with durable local disk. When compute becomes ephemeral, or several processes need the same records, move the three durable runtime stores. Each one moves on its own:
+Local SQLite and file stores suit development, or one long-lived Node process with durable local disk. On ephemeral compute, move coordinated runtime storage to Postgres first. Choose separate adapters for any independent data you also need to persist.
 
 - [`checkpointer`](/docs/configuration#checkpointer) for checkpoints
 - [`threadsStore`](/docs/configuration#threadsstore) for thread metadata
-- [`permissions.store`](/docs/configuration#permissionsstore) for runtime permission grants
+- [`permissions.store`](/docs/configuration#permissionsstore) for remembered permission rules
 
 `@b4run/postgres-storage` implements all three over Postgres. Long-term memory is a separate [`memory.store`](/docs/configuration#memory) with its own schema, retrieval and retention needs. `@b4run/memory-pgvector` is one shared option.
 
 ### Generated schema and table prefix
 
-The generated `hono` and `vercel` request stores put checkpoints, threads and permissions in the `public` schema under the `b4` table prefix unless the deployment says otherwise. Those `public.b4_*` tables have no application namespace. A tenant field in application input doesn't partition them, and two apps pointed at one database with the defaults share them.
+Generated `hono` and `vercel` handlers use [per-request Postgres admission](/docs/api/postgres-storage#shared-run-admission) for standalone native AG-UI. Durable Agent Protocol operations such as `POST /threads` return `503` without a coordinated provider. The generated stores put admission, checkpoints, threads, permissions and client-tool records in the `public` schema under the `b4` table prefix unless the deployment says otherwise. Those `public.b4_*` tables have no application namespace. A tenant field in application input doesn't partition them, and two apps pointed at one database with the defaults share them.
 
 Two runtime settings namespace a deployment for you. `B4_PG_SCHEMA` selects the schema and `B4_PG_TABLE_PREFIX` selects the prefix. Each takes a lowercase identifier or a `$NAME` reference to another environment variable. For example, `B4_PG_SCHEMA=$VERCEL_ENV` puts a Vercel project's preview and production deployments in the `preview` and `production` schemas of one shared database. See [Namespace preview and production](/docs/deployment/edge#namespace-preview-and-production).
 
-If several applications or trust zones share a database, give each application its own schema or prefix. Set it through those bindings, or through store wiring that passes `schema` or `tablePrefix` consistently to all three Postgres stores. Hand-composed wiring must preserve the generated edge lifecycle and bundling constraints:
+If several applications or trust zones share a database, give each application its own schema or prefix. Set it through those bindings, or through store wiring that passes `schema` or `tablePrefix` consistently to admission and every Postgres store. Hand-composed wiring must preserve the generated edge lifecycle and bundling constraints:
 
-- per-request pools and disposal
+- per-request admission, its fenced pool for all stores, and disposal after execution settles
 - migration coordination
 - environment binding from the original `Request`
 - static provider imports
@@ -123,7 +125,7 @@ Provider reconciliation uses an idempotent retry with backoff. Inspect pending m
 
 ## Backup, restore, encryption, and retention
 
-Pick backup and restore procedures for each backend, and rehearse restoring thread metadata and checkpoints together. A restored thread row without its checkpoint history can't reproduce the earlier route state. Workspace files, sandbox volumes and long-term memory each need their own backup plan.
+Pick backup and restore procedures for each backend, and rehearse restoring the coordinated installation as a unit. A restored thread row without its checkpoint history can't reproduce the earlier route state. Workspace files, sandbox volumes and long-term memory each need their own backup plan.
 
 B4.run doesn't encrypt stored values at the application level, and it has no account-erasure transaction across these stores. Postgres rows are plaintext application data unless your app or infrastructure adds encryption. Protect database credentials, storage volumes, backups and access logs to match.
 
@@ -135,10 +137,10 @@ Set retention per data class. Checkpoint history, thread records, permission gra
 2. Establish tenant ownership and namespace rules before copying data.
 3. Provision the destination stores and exercise their native schema initialization and backup path.
 4. Quiesce or otherwise account for writes while you copy local data with backend-native tooling or an application-specific migration. B4.run has no local-to-Postgres migration command.
-5. Configure [`checkpointer`](/docs/configuration#checkpointer), [`threadsStore`](/docs/configuration#threadsstore), [`permissions.store`](/docs/configuration#permissionsstore), and [`memory.store`](/docs/configuration#memory) explicitly, then verify representative reads and writes.
+5. Register [`runtimeStorage`](/docs/configuration#runtimestorage) on the host, configure independent stores and verify representative reads and writes.
 6. Decide how workspace files and sandbox volumes survive replacement compute.
 7. Rehearse rollback and restoration before removing the local copies.
-8. Add routing and coordination separately. Shared durable stores don't distribute the active-run gate or the cancellation registry.
+8. Test competing requests, cancellation of an exact Run and recovery after a worker exits. Verify independent permission and memory stores across replicas.
 
 ## Related
 

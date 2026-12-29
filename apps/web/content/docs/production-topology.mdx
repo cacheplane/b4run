@@ -4,16 +4,15 @@ Start with one B4.run process, and add infrastructure only when you've measured 
 
 ## Start with one process
 
-The smallest production shape is the Node runtime on a durable local disk. One process runs the HTTP listener and its in-memory run registry. Default SQLite files hold checkpoints and thread metadata, and the default permission store is a local file.
+The smallest production shape is the Node runtime on a durable local disk. One process runs the HTTP listener and owns the SQLite runtime at `.b4/agent-protocol/v1/runtime.sqlite`. The default permission store is a separate local file.
 
 Bind the service to a private interface or put it behind an authenticated edge. Persist the app's `.b4/` and `workspace/` data, and arrange signal-driven shutdown. With one process there are no cross-replica races, because every run for the service reaches the same process.
 
 ## Where state lives
 
-- **Execution ownership and recovery** use the coordinated runtime installation for Agent Protocol and native AG-UI. Local sockets and abort controllers remain process-local. Standalone native hosts have their own process-local admission registry.
-
-- **Checkpoints, thread metadata and runtime permission grants** use local SQLite and file stores by default, or configurable shared durable stores. Shared records survive replacement compute, but they don't coordinate active execution.
-- **Typed long-term memory** uses its own local SQLite store or a shared memory backend, outside the three runtime Postgres stores. Your app decides its namespace and retention.
+- **Execution ownership and recovery** use the coordinated runtime installation for Agent Protocol and native AG-UI. Local sockets and abort controllers remain process-local.
+- **Thread and Run records, checkpoints, journals and receipts** share the coordinated installation. Independent checkpoint, thread and permission stores have their own lifetimes.
+- **Typed long-term memory** uses its own local SQLite store or a shared memory backend, separate from runtime storage. Your app decides its namespace and retention.
 - **`workspace/` files** use the local filesystem backend by default. Ephemeral or replica-local disks drift apart unless your app supplies durable shared storage.
 - **Sandbox workspaces** are provider-managed per-thread volumes. Release and destroy behavior depends on the provider, and route requests must reach the intended volume.
 - **Middleware context and per-request stores** last for one request or run. Never use them as cross-request or cross-replica state.
@@ -22,36 +21,36 @@ See [Persistence and Tenancy](/docs/persistence) for each store's lifecycle.
 
 ## Move to ephemeral compute
 
-Before you swap local disk for ephemeral instances, move checkpoints, thread metadata and permission decisions to Postgres with the three `@b4run/postgres-storage` adapters. Choose a separate backend for long-term memory. Then decide whether workspace files and sandbox volumes must survive process or pod replacement.
+Before you swap local disk for ephemeral Node instances, move the coordinated installation to Postgres and configure durable permission and document stores. Choose a separate backend for long-term memory. Then decide whether workspace files and sandbox volumes must survive process or pod replacement.
 
 Where the host allows it, use one pool that your app creates and closes. Handle idle pool errors, and close the runtime handler before you end the pool. An edge runtime may need request-scoped pools instead. There, follow the generated Hono store lifetime and never reuse request-bound sockets across invocations.
 
 ## Add replicas safely
 
-Replicas need shared persistence and coordinated admission. The standard Agent Protocol runtime uses a single SQLite execution owner by default. Register coordinated Postgres runtime storage to share durable operations between workers. Native AG-UI shares this installation. All replicas must agree on the deployment, caller identity and access policy.
+Replicas need shared durable stores and coordinated admission. A thread-aware router alone cannot fence an old owner after failover. The standard Agent Protocol runtime uses a single SQLite execution owner by default. Pass `runtimeStorage: postgresRuntimeStorage({ pool })` from `@b4run/postgres-storage/node` to [`serveRuntime`](/docs/embedding#own-a-node-server-with-serveruntime) on each worker. Native AG-UI shares this installation. All replicas must agree on the deployment, caller identity and access policy.
 
 Pass the Thread UUID in the creation body. Target cancellation with `POST /runs/:run_id/cancel`. Use a shared runtime storage installation for all replicas handling the same Thread.
 
-For standalone native deployments, use a thread-aware gateway that understands the `threadId` in the body or a trusted affinity token set before dispatch. Path-based routing alone cannot determine affinity.
+Generated Hono and Vercel handlers use [Postgres admission](/docs/api/postgres-storage#shared-run-admission) for standalone native AG-UI. They take a lease per thread and guard writes through the lease's pool. Without a coordinated provider, durable Agent Protocol operations such as `POST /threads` return `503`. A custom standalone native host with only process-local admission must serialize requests for the same `threadId` across workers or keep them on one owner.
 
 ## Streaming and proxy behavior
 
 A Thread stream or Run observer can disconnect without stopping work. The owning `POST /runs/stream` defaults to cancellation on disconnect. Choose `on_disconnect: "continue"` only where the host advertises support.
 
-AG-UI is ephemeral. Disconnecting or cancelling its response requests cooperative Stop for the request's exact run. Configure proxies to pass server-sent events through unbuffered, keep heartbeat traffic, and allow timeouts long enough for your turns. Test disconnects at the browser, the proxy and the runtime, as well as with a direct local request.
+The AG-UI response stream is request-bound. Disconnecting or cancelling its response requests cooperative Stop for the request's exact run. Configure proxies to pass server-sent events through unbuffered, keep heartbeat traffic, and allow timeouts long enough for your turns. Test disconnects at the browser, the proxy and the runtime, as well as with a direct local request.
 
 ## Health and readiness
 
 The runtime serves two probes on every target (Node, Hono, Vercel). They answer different questions:
 
-- `GET /healthz` is **liveness**: the process is up and serving HTTP. It touches no store and never calls a per-request store factory. A deployment with `DATABASE_URL` unset, or with an unreachable database, still answers `200 {"status":"ready"}`. So a passing `/healthz` does not prove that Postgres, model providers, sandbox infrastructure or any other configured backend can serve a turn.
+- `GET /healthz` is **liveness**: the process is up and serving HTTP. It touches no store and never calls a per-request store factory. A running generated Fetch handler with `DATABASE_URL` unset or an unreachable database still answers `200 {"status":"ready"}`. So a passing `/healthz` does not prove that Postgres, model providers, sandbox infrastructure or any other configured backend can serve a turn.
 - `GET /readyz` checks the configured stores and runtime coordinator. It returns `200` when all checks pass and `503` on a failure or timeout. Each check reports `ready` or `not_ready`. A failed request-store factory appears as `requestStores`. Driver text and connection details stay out of the response.
 
-Readiness probes configured memory by key without requesting an embedding. Test model and sandbox providers separately. Apply outer access controls to both probes.
+A passing readiness probe on a host with no coordinator says nothing about durable Agent Protocol support. Readiness probes configured memory by key without requesting an embedding. Test model and sandbox providers separately. Apply outer access controls to both probes.
 
 ## Shutdown and rollouts
 
-The runtime handler's `close()` stops accepting requests and aborts shutdown-aware work. Then it waits up to 30 seconds for response bodies, active runs and request-store disposal. After that it releases active sandboxes, keeping provider volumes as the provider defines. Work that ignores cancellation can outlive this bounded drain.
+The runtime handler's `close()` stops accepting requests and aborts shutdown-aware work. By default, it allows 30 seconds for response bodies, inspections, local runs and request-store disposal. Coordinated execution has its own drain phase with the same budget. The runtime closes the provider and releases active sandboxes. Allow extra time for cleanup. Work that ignores cancellation can outlive the drain.
 
 Injected stores and pools stay yours to close. Await `close()` first, so in-flight routes don't write through a pool that has already ended.
 
@@ -66,7 +65,7 @@ On Kubernetes, combine:
 - an application-level readiness probe
 - a termination grace period longer than your drain budget
 - a signal-aware entry point
-- verified thread affinity or coordination
+- shared runtime storage for coordinated replicas
 
 Then exercise rolling updates with a live Agent Protocol stream, an AG-UI disconnect, a cancel request and a pod replacement while the shared stores stay available.
 

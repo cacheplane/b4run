@@ -142,15 +142,17 @@ No orchestrator RoleBinding is needed in this mode, because the app never calls 
 
 ## Replicas and run coordination
 
-Postgres can provide shared durable stores for checkpoints, thread metadata and permission decisions. Long-term memory is configured separately. Even with all of those shared, the one-run-per-thread gate and the cancellation registry stay process-local.
+Keep a single process with the default SQLite runtime. For replicas, build an image with a [custom Node entry](/docs/embedding#own-a-node-server-with-serveruntime) that passes `postgresRuntimeStorage({ pool })` as `runtimeStorage` to `serveRuntime`. All Pods need the same installation, compatible permissions and consistent identity and access policies. Individual Postgres stores alone cannot coordinate Agent Protocol or native AG-UI across Pods.
 
-So more than one replica requires guaranteed thread-aware routing to one owning process, or distributed per-thread serialization plus cancel routing. An HPA changes the replica count and a PodDisruptionBudget limits disruption. Neither one coordinates B4.run runs or sends a cancel request to the right process. Keep the one-replica default until you have that coordination.
+Use shared durable stores across Pods. Even with thread-aware routing, the runtime must coordinate ownership during a rollout.
+
+An HPA changes the replica count and a PodDisruptionBudget limits disruption. Neither configures runtime storage. Keep `sandbox.workspaceRead` and `sandbox.stagedWorkspaces` disabled on shared runtimes. These HTTP workspace features require a single-owner SQLite installation.
 
 See [Production Topology](/docs/production-topology) for request routing, cancellation and failure-mode design.
 
 ## Rollouts and shutdown
 
-The generated Node `server.mjs` leaves `serveRuntime` signal handlers off. The runtime has a drainable `close()` path, but the generated entry doesn't currently call it on `SIGTERM`. Set realistic termination grace periods, test streaming requests through a rollout, and write your own Node entry when you need coordinated signal handling.
+The generated Node `server.mjs` installs `SIGTERM` and `SIGINT` handlers that call `close()`. A custom `serveRuntime` entry must opt in with `installSignalHandlers: true` or await `close()` in its own shutdown handler. Allow time for both HTTP and execution drain, then test streaming requests through a rollout.
 
 ## Chart reference
 
@@ -161,6 +163,6 @@ Review the released chart's [`README.md`](https://github.com/cacheplane/b4run/bl
     { href: "/docs/deployment/node", title: "Node and Docker", description: "Build the image consumed by this chart." },
     { href: "/docs/sandbox/kubernetes", title: "Kubernetes Sandbox", description: "Configure the Kubernetes sandbox provider and infrastructure." },
     { href: "/docs/persistence", title: "Persistence and Tenancy", description: "Externalize every kind of state that must survive replacement." },
-    { href: "/docs/production-topology", title: "Production Topology", description: "Design thread-aware routing and cancel routing." },
+    { href: "/docs/production-topology", title: "Production Topology", description: "Plan shared execution, cancellation and recovery." },
   ]}
 />

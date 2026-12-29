@@ -138,12 +138,12 @@ export const checklist: readonly ChecklistItem[] = [
     chore:
       "Share threads and checkpoints across servers, and keep them when a container is replaced.",
     handledBy:
-      "@b4run/postgres-storage gives you the checkpointer, the thread store and the permission store.",
-    file: "b4.config.ts",
-    code: "checkpointer: postgresCheckpointer({ pool }),\nthreadsStore: createPostgresThreadsStore({ pool }),",
+      "Pass the Postgres runtime factory to serveRuntime on every Node replica. Configure shared permissions separately.",
+    file: "server.ts",
+    code: "runtimeStorage: postgresRuntimeStorage({ pool }),",
     origin: `${CHECKLIST_FIXTURES}b4.config.postgres.ts`,
-    docsHref: "/docs/configuration#postgres-backend",
-    docsLabel: "Postgres backend",
+    docsHref: "/docs/embedding#own-a-node-server-with-serveruntime",
+    docsLabel: "Shared Node runtime",
   },
   {
     id: "tests",

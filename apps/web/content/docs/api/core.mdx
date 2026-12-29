@@ -197,8 +197,8 @@ per-execution opaque identity binds a trusted continuation Run and a resolver fo
 its actual checkpoint namespace and protected proposal. Request config cannot
 install it; unknown or deserialized identities fail closed. A verified context
 suppresses only the duplicate legacy Always write and rechecks the current
-configured rule. The shared R8 adapter must reconstruct the context after restore
-and provide real task/namespace correspondence before activating this path.
+configured rule. Restored execution requires a fresh context bound to the
+actual task and namespace.
 
 ## Key contracts
 

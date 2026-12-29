@@ -9,6 +9,7 @@ import {
   createPostgresThreadsStore,
   postgresCheckpointer,
 } from "@b4run/postgres-storage"
+import { postgresRuntimeStorage } from "@b4run/postgres-storage/node"
 import { dockerSandbox, kubernetesSandbox } from "@b4run/sandbox"
 import {
   allow,
@@ -111,25 +112,23 @@ describe("the checklist shows real code", () => {
     )
   })
 
-  it("moves the three durable stores to Postgres, which the defaults keep on local disk", () => {
+  it("distinguishes shared protocol storage from the three independent Postgres stores", () => {
     for (const store of [
+      postgresRuntimeStorage,
       postgresCheckpointer,
       createPostgresThreadsStore,
       createPostgresPermissionsStore,
     ]) {
       expect(typeof store).toBe("function")
     }
-    expect(itemOf("persistence").handledBy).toContain(
-      "the checkpointer, the thread store and the permission store",
-    )
+    expect(itemOf("persistence").code).toContain("runtimeStorage: postgresRuntimeStorage({ pool })")
     // The defaults already survive a restart, so the chore is sharing them.
     expect(itemOf("persistence").chore).not.toMatch(/restart/)
     const docs = read("apps/web/content/docs/persistence.mdx")
     expect(docs).toContain("**Default:** `.b4/checkpoints.sqlite`")
     expect(docs).toContain("**Default:** `.b4/threads.sqlite`")
-    expect(docs).toContain(
-      "When compute becomes ephemeral, or several processes need the same records, move the three durable runtime stores.",
-    )
+    expect(docs).toContain(".b4/agent-protocol/v1/runtime.sqlite")
+    expect(docs).toContain("runtimeStorage: postgresRuntimeStorage({ pool })")
   })
 
   it("gives a route with memory.ts remember and recall tools", () => {

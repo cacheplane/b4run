@@ -4,9 +4,24 @@ Start `b4 dev` in your app. Use the base URL it prints. A client first discovers
 an Agent, then creates a Thread for the conversation. Each execution has its own
 Run ID. Save the Thread ID, generation and Run ID separately.
 
+## Contract and defaults
+
+The SDK ships the protocol types at `@b4run/sdk/agent-protocol` and the
+wire schema and examples at `@b4run/sdk/agent-protocol.schema.json` and
+`@b4run/sdk/agent-protocol.fixtures.json`. The baseline uses [OpenAPI 0.1.6](https://github.com/langchain-ai/agent-protocol/blob/455acf2eb2c55c634350f4c6a8da117d0ecfa7b1/openapi.json)
+and [streaming CDDL 0.0.20](https://github.com/langchain-ai/agent-protocol/blob/455acf2eb2c55c634350f4c6a8da117d0ecfa7b1/streaming/protocol.cddl).
+Native events follow [AG-UI 1.0](https://github.com/ag-ui-protocol/ag-ui/blob/08eae9dc13546e91272efb2d0ef863e21acc6ee3/spec/1.0/schema.json).
+REST uses
+`agent_id` and `thread_id`. Streaming commands use camelCase.
+
+Treat `run.b4.*` capabilities, `metadata.b4` recovery, approval grants and
+delivery policy as B4 extensions. Verify the advertised version and controls
+before relying on them. A generic client can use the standard resources
+without assuming B4 receipts or replay.
+
 ## Compatibility
 
-B4.run targets Agent Protocol OpenAPI 0.1.6. The [upstream streaming
+The [upstream streaming
 deprecation](https://github.com/langchain-ai/agent-protocol/pull/114) covers
 Thread SSE, Thread WebSocket and Thread commands. B4.run continues to
 support these operations for existing clients. The Run stream operations
@@ -19,6 +34,9 @@ five response fields as required. The
 corrects that requirement and preserves the fields on responses.
 
 ### Observe a Run
+
+Use 0.15.16 or later for JSON observation. Older servers stream SSE.
+Check the response content type before choosing a parser.
 
 `GET /runs/:run_id/stream` observes future output. Omit `Accept` or send
 `Accept: text/event-stream` for SSE. Send `Accept: application/json` for a
@@ -59,6 +77,13 @@ REST errors expose a top-level `code` and `message`.
 
 ## Resource reference
 
+The pinned surface has 27 operations, including the WebSocket upgrade
+and five Store operations. Six additional operations belong to B4. They
+are the native AG-UI POST, two health probes, workspace inspection, source
+staging and Store approval. Check capabilities and host configuration
+before using extensions. Use lowercase canonical UUIDs for Thread, Run
+and checkpoint IDs.
+
 | Operation | Purpose |
 |---|---|
 | `POST /agents/search` | Page through visible Agents. |
@@ -67,7 +92,7 @@ REST errors expose a top-level `code` and `message`.
 | `POST /threads` | Create a Thread. Omit the ID for a server UUID. An existing ID conflicts unless you specify `if_exists: "do_nothing"`. |
 | `POST /threads/search` | Search accessible Threads. |
 | `GET /threads/:thread_id` | Read public state, activity, prompts and a replay cursor together. |
-| `GET /threads/:thread_id/history` | Page through checkpoints with `limit` and the returned `before` cursor. |
+| `GET /threads/:thread_id/history` | Page through checkpoints with `limit` and `before`. |
 | `PATCH /threads/:thread_id` | Update metadata or edit supported state on an idle Thread. |
 | `POST /threads/:thread_id/copy` | Copy eligible state to a new Thread. Send no body. |
 | `DELETE /threads/:thread_id` | Retire an idle generation. Recreating its UUID gives it a new generation. |
@@ -83,8 +108,30 @@ REST errors expose a top-level `code` and `message`.
 | `POST /threads/:thread_id/commands` | Submit a command or query state. |
 | `POST /threads/:thread_id/stream` | Observe a Thread over SSE. |
 
-Only one Run can own execution on a Thread at a time. A busy Thread returns
-`409` for conflicting operations. If the Agent advertises rollback, request it
+A REST Run request can omit `thread_id` for a temporary Thread. Completion
+defaults to `delete` for that Thread and `keep` for a supplied ID. An unknown
+supplied ID returns 404 unless you request `if_not_exists: "create"`.
+Specify the Agent explicitly. A single public runnable Agent can be selected
+automatically. With several, configure `server.agentProtocol.defaultAgentId`
+to support requests that omit it.
+
+Agent, Thread and Run searches default to ten results from offset zero.
+
+For history, pass `metadata.b4.history.nextBefore` as the next `before`
+until it is null. Compare the opaque `history.anchor` across that selection
+and preserve `metadata.b4.lineage.fragmentIndex` when assembling a checkpoint
+from multiple records. If the anchor changes or the server reports
+`history_changed` or `history_expired`, discard the partial selection and
+read a fresh Thread.
+
+A Run creation stream defaults to `stream_mode: "values"`.
+Select `messages`, `updates` or `custom` individually or in an array.
+See the [stream reader](/docs/recipes/stream-output). A GET stream only
+observes future output. Use the Thread stream for replay.
+
+Only one Run can own execution on a Thread at a time. A conflicting REST
+operation returns `409`. Cancellation defaults to `action=interrupt` and
+`wait=false`. If the Agent advertises rollback, request it
 with `action=rollback` on cancellation. Rollback can be refused when later
 state depends on the Run. It cannot undo external effects such as sending
 a message or writing a file.
@@ -146,18 +193,37 @@ acceptance through terminal delivery. `webhooks.maxPending` defaults to
 128 and appears as `pendingWebhooks` on supported hosts. Oversized requests
 return HTTP 413. A full queue returns HTTP 429 with `Retry-After`.
 
+## Submit a command
+
+Send JSON to `POST /threads/:thread_id/commands`. A command can fail inside
+an HTTP 200 response. Match the numeric ID and inspect `type`, `error` and
+the negotiated `meta.b4.code` before applying a result.
+
+```json
+{"id":1,"method":"run.start","params":{"assistantId":"/chat#agent","input":{"messages":[{"role":"user","content":"Hello"}]}}}
+```
+
+Use this shape on an idle Thread. Check the current Thread before sending.
+On an active Run, `run.start` takes the injection path and expects a single
+message. A fresh conversation input containing a messages array can be
+refused. To steer, check the current injection capability and send
+`input.inject` with `params.namespace` and `params.message`, targeting the
+observed Run. Never silently convert a refused start to steering.
+On a permission wait, the input must answer the pending prompts.
+A fresh read cannot reserve the Thread against another client's submission.
+
 ## Thread stream compatibility
 
 The B4 v1 Thread stream remains supported for existing clients independently
 of the upstream deprecation. Discovery defaults to CDDL `0.0.20`. On the
-Thread SSE request or WebSocket handshake, clients can send
+Thread SSE request or WebSocket handshake with 0.15.16 or later, clients can send
 `B4-Stream-CDDL: 0.0.21` or `B4-Stream-CDDL: 0.0.22` to receive
 `input.answered` on the root `input` channel. Repeat the preference after
 reconnecting. Older servers may ignore it. Other values select the baseline.
 
 The event contains the accepted batch's `interruptIds`. Refresh the Thread
 to find pending requests, including after a failed continuation. A rejected
-submission emits no answer. The stream carries neither grants nor decisions.
+submission emits no answer. The stream omits grants and decisions.
 Treat gaps in a filtered stream as normal. Resume from a committed cursor.
 
 The SDK also reads optional 0.0.22 message finish details. A missing
@@ -167,10 +233,12 @@ The built-in text adapter does not infer provider reasons from tool calls.
 
 ## Reconnect and reconcile
 
-Persist a fresh UUID as `metadata.b4.submissionId` before sending each
-operation. Include `v: 1` and the Thread's current `expected.generation` in
-that same object. Reuse the original ID and payload when retrying the same
-operation. The numeric command `id` only correlates a response.
+Persist a fresh UUID before sending each operation. On REST creation, put
+`submissionId`, `v: 1` and `expected.generation` in `metadata.b4`. On
+`run.start` and `input.respond` use `params.metadata.b4`. For injection put
+them in `params.message.b4` with `expected.runId`. Reuse the original ID
+and exact payload when retrying the same operation. The numeric command
+`id` only correlates a response.
 
 For a lost acknowledgement, send `POST /runs/search` with literal metadata
 keys `b4.submissionKind` set to `b4`, `b4.submissionId` and
@@ -226,11 +294,16 @@ Thread on `resync_required` and subscribe from its current watermark. Compaction
 preserves conversation history, checkpoints and pending decisions.
 
 Full operation receipts expire seven days after settlement once outstanding
-obligations clear. A spent submission ID cannot start new work. On
+obligations clear. Never reuse spent submission IDs. On
 `receipt_expired`, check the authorized Run and its outcome before deciding
 whether to submit another operation. Temporary Runs and their results have a
 separate seven-day window starting at Thread cleanup. An authorized request
 for an expired result returns HTTP 410.
+
+If an execution owner disappears, inspect `metadata.b4.effectsUncertain`
+on the Run or `metadata.b4.run.effectsUncertain` on the Thread. Reconcile
+external changes with the affected service before resubmitting work.
+A lost execution can leave a tool effect even when no result arrived.
 
 ## Approve a tool
 
@@ -240,7 +313,11 @@ with `method: "input.respond"` and a numeric `id`. Set `params.namespace` and
 `params.interruptId` from the pending item and `params.response.decision`
 to `once`, `deny`, or `always` when offered. Include the supplied grant in
 `params.response.grant` when required. A stale decision must be reviewed
-again. On success use the returned `result.runId` for the continuation.
+again. For multiple prompts use `run.start` with the same `assistantId` and
+`params.input.responses` containing one `{namespace, interruptId, response}`
+per pending prompt. Submit the complete set together. Keep grants out of
+logs, transcripts and diagnostics. On success, follow the returned
+`result.runId` for the continuation.
 
 ## Hosts and access
 
@@ -268,9 +345,14 @@ support. Check `run.b4.protocol` and `run.b4.controls` on the Agent.
 stores and coordinator and responds with `503` when a required check fails.
 Neither endpoint runs a model.
 
-Managed apps can opt in to `PUT /workspace/sources/:digest` and
+Unsupported controls can return `422 not_supported`. A missing runtime
+provider returns `503 storage_unavailable` for durable operations.
+
+Managed apps with a single-owner SQLite runtime and Thread access policy
+can opt in to `PUT /workspace/sources/:digest` and
 `POST /threads/:thread_id/workspace/inspect`. Inspect an idle Thread using
 its public ID. The host isolates workspace associations by generation.
+Shared Postgres startup refuses both options. See [workspace inspection](/docs/sandbox#reading-a-threads-workspace-over-http).
 
 ## Store
 
@@ -386,6 +468,11 @@ AG-UI uses `POST /agui/{routeId}` with an encoded assistant id and an AG-UI
 permissions, execution and Thread recovery with Agent Protocol. Disconnecting
 the original native POST requests a cooperative stop. See [AG-UI and Web Clients](/docs/ag-ui) for that
 endpoint and lifecycle.
+
+Use the native `runId` as the submission identity. A duplicate accepted
+POST can return `409 submission_already_accepted`. Reconcile the authorized
+Run using the response metadata. A generic native client must arrange its
+own recovery. The original POST stream cannot be resumed by cursor.
 
 ## Related
 

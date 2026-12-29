@@ -8,7 +8,7 @@ Use the **Node target** unless a platform constraint says otherwise. Choose Lang
 
 - **Artifacts:** `.b4/build/server.mjs` and a generated `Dockerfile`
 - **Runtime:** the B4.run HTTP runtime (Agent Protocol, AG-UI and middleware)
-- **Storage:** local defaults, or injected shared stores
+- **Storage:** single-owner SQLite by default. A custom Node host can pass coordinated Postgres storage to `serveRuntime`.
 - **Filesystem and sandbox:** both available
 - **Requires:** Node 24+
 - **Tested by:** local runtime and container tests. Validate your proxy, stores and model path.
@@ -25,7 +25,7 @@ Use the **Node target** unless a platform constraint says otherwise. Choose Lang
 ### Hono
 
 - **Artifacts:** `.b4/build/modules.edge.mjs`, `stores.mjs`, `app.mjs` and `wrangler.toml`
-- **Runtime:** the web-standard B4.run HTTP runtime (Agent Protocol, AG-UI and middleware found at build time)
+- **Runtime:** the reduced Fetch profile with Agent discovery, native AG-UI and middleware found at build time
 - **Storage:** generated request-scoped Postgres stores, or stores you compose by hand
 - **Filesystem and sandbox:** filesystem, shell, workspace, long-term memory and sandbox surfaces are gated
 - **Requires:** no Node runtime for the emitted worker
@@ -38,7 +38,9 @@ Use the **Node target** unless a platform constraint says otherwise. Choose Lang
 - **Storage:** generated request-scoped Postgres stores over `DATABASE_URL`
 - **Filesystem and sandbox:** the same gate as Hono
 - **Requires:** the Vercel `nodejs24.x` function runtime
-- **Tested by:** a gated CI lane that deploys real previews. Validate your project's auth, regions and provider path.
+- **Validation:** test your project's auth, regions, database and model-provider path.
+
+Generated Hono and Vercel handlers use per-request Postgres stores for native AG-UI. Durable Agent Protocol operations such as `POST /threads` return `503` without a coordinated runtime provider. Choose [Node](/docs/deployment/node) for those operations.
 
 Node and LangSmith are the defaults, and Hono and Vercel are opt-in. Specifying build targets replaces the defaults. It doesn't add to them:
 
@@ -80,7 +82,7 @@ Packaging leaves data durability, replica coordination and outer security to you
 
 <RelatedCards
   items={[
-    { href: "/docs/production-topology", title: "Production Topology", description: "Process-local coordination, health probes, and replica requirements." },
+    { href: "/docs/production-topology", title: "Production Topology", description: "Execution ownership, health probes, and replica requirements." },
     { href: "/docs/persistence", title: "Persistence and Tenancy", description: "Choose durable stores, ownership, retention, and tenant isolation." },
     { href: "/docs/security-architecture", title: "Security Architecture", description: "Place authentication and authorization around the whole service." },
   ]}

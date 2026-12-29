@@ -139,8 +139,7 @@ and independent memory/Store data remain intact. Generated identifier lengths
 are validated before SQL. An injected pool stays caller-owned unless `ownsPool`
 is true; await `close()` after active work and cached clients have settled.
 
-This Node installation API does not mint request authority or activate current
-CLI handlers. Internal host bindings enforce generation, ownership fence and
+The host authorizes each request. Internal bindings enforce generation, ownership fence and
 current lease in the same transaction as runtime records and native saver writes.
 Native checkpoint bytes, pending writes and their canonical Run/namespace owners
 share the transaction; committed snapshots use independent repeatable-read
@@ -155,7 +154,7 @@ lease-dependent controls still require their service capability checks before mu
 `postgresRuntimeStorage({ pool, schema?, tablePrefix?, ownsPool? })` is exported
 only from `@b4run/postgres-storage/node`. It returns a `RuntimeStorageFactory`
 for one-time shared host registration, using private fenced binders and indexed
-operation receipt discovery. The common C5 gate and original Agent middleware
+operation receipt discovery. The authorization gate and original Agent middleware
 run before disclosure; admission commits its Run, projection, journal, dispatch
 and receipt in one transaction. Exact retries preserve original resolved defaults.
 Private execution hooks atomically claim the Thread, advance its fence and
@@ -176,22 +175,22 @@ Automatic temporary cleanup rechecks exact generation/Run/head/completion intent
 owner and observed settlement under the same native exclusion used by inspection
 leases. It atomically retains independent protected Run/results and retry subjects before
 removing Thread/runtime payloads and recording a durable provider teardown job.
-Retention pruning, the actual provider association bridge/worker, and explicit
-Thread deletion remain staged; these hooks do not claim physical erasure.
+Explicit deletion, retention and provider cleanup have separate lifecycles.
+A successful Thread deletion alone cannot establish physical erasure.
 
-The runtime cutover and shared server assembly remain required. Adapter
-safe-boundary hooks, coherent recovery materialization,
-copy/state operations, rollback/deletion and retention/webhooks await their
-respective service tasks. Unsupported state controls fail before mutation. This
-persistence foundation does not certify full host activation or extend the
-root entry's edge qualification.
+Pass the factory as `runtimeStorage` to the Node host's `serveRuntime` call on
+each replica. Use the same deployment identity and namespace. The coordinator
+supports recovery, eligible state edits and copies, rollback, deletion,
+retention and webhook jobs. Check advertised capabilities and configure the
+webhook policy before requesting delivery. The Node factory requires a real
+Postgres pool and cannot be installed through the edge entry point.
 
 ## Conditional permission rules
 
 The permissions store's optional `rememberedRules` coordinator shares one scope
 lock and transaction with every `addAllow` writer. An appended migration preserves
 existing rules and adds private scope/revision/receipt state. Exact intent retries
-never re-add a later removed rule. The staged runtime commits remembered-rule
+never re-add a later removed rule. The coordinated runtime commits remembered-rule
 intents with batch acceptance, then verifies/applies the actual configured domain
 before started execution. Shared-runtime activation requires the same authoritative
 rule backend on each worker; a local file on a different worker is insufficient.

@@ -63,7 +63,7 @@ function buildLlmsTxt(): string {
       "- `workspace/AGENTS.md`: optional app-workspace prompt guidance, re-read on every turn and shared by consuming agent routes and subagents; it is not route-local.",
       "- `src/app/**/memory.md`: optional stable prompt memory for one route. The navlog scaffold includes it.",
       "- `src/app/**/memory.ts`: optional typed long-term memory collection; contributes `recall` and `remember`. The navlog scaffold includes it.",
-      "- `src/app/**/plan.md`: optional route-local planning seed; contributes todo state, `writeTodos`, and `plan_update` but is not itself updated at runtime.",
+      "- `src/app/**/plan.md`: optional planning seed. The writeTodos tool updates runtime state. Native AG-UI reports b4.plan activity snapshots.",
       "- `src/app/**/skills/<name>/SKILL.md`: optional route-local instructions loaded on demand through `readSkill`.",
       "- `src/app/**/subagents/<name>/index.ts`: optional immediate child agent routes exposed through `task`; children get shared and their own route-local tools, not the parent's local tools.",
       "- `agent({ reasoning })`: optional OpenAI-backed reasoning-effort configuration.",

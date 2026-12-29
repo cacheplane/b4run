@@ -122,7 +122,7 @@ The map, the sheet and the chat all read from the same run. Each surface finds i
 
 The live demo runs the server on Railway and the web client on Vercel. Each package's README has the full steps. The shape of the setup:
 
-- **Server** (`server/Dockerfile.railway`, `server/main.mjs`): runs the `b4 build` output with Postgres for threads, checkpoints, permissions and memory. It refuses to boot in production without a shared secret.
+- **Server** — The repository example uses `server/Dockerfile.railway` and `server/main.mjs` to start the built app with a dedicated Postgres runtime namespace and shared permissions. It requires a production secret. The scaffold omits this deployment entry.
 - **Web** (`web/vercel.json`): a Vercel project rooted at `examples/navlog/web`, with an 800-second limit on the CopilotKit route because a plan streams for several minutes.
 
 | Variable | Where | Purpose |

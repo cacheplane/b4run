@@ -8,6 +8,8 @@ version: 0.15.0
 author: brian
 ---
 
+**Version note.** The 0.15.0 example uses shorthand. On coordinated servers read the encoded path from `run.b4.agui`. See the [current Agent Protocol reference](/docs/dev-server/agent-protocol) before adapting the example.
+
 A tool call can succeed, fail, wait for approval, or stop because the person cancelled the run. If your chat treats all of those as a label and a spinner, you eventually have to decide what that spinner means after the run ends.
 
 I ran into these details building navlog, our flight-planning example. The live chat needs to agree with the thread you restore tomorrow. The tool's result, the permission decision, and the sentence the pilot sees all belong to the same call.

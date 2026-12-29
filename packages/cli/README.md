@@ -84,7 +84,7 @@ The development-time commands (`dev`, `build`, `add`, `check`, `typegen`, `verif
 
 `B4_SIGNALS_URL` is read from the shell environment once at startup, never from a project `.env`. The two opt-out variables are honoured from the shell before anything happens, and from a project `.env` for every send; a project `.env` loads after the command starts, so on the very first run the id file and the notice can still appear before it takes effect.
 
-## Staged coordinated permission service
+## Coordinated permissions and execution
 
 The shared PermissionService validates the complete pending set across nested
 namespaces and atomically consumes grants, closes the exact pause, admits a linked
@@ -94,13 +94,10 @@ idempotent intent in that transaction; configured rule I/O runs before started
 execution, with failures retaining accepted work and zero protected invocation.
 Current deny rules and constraints still prevail.
 
-This service and the core continuation context are staged. `dev/runtime-server.ts`
-and `dev/runtime-fetch-core.ts` still use the existing handlers until R8 safe
-adapter assembly retires those owners. R8 must enlist actual checkpoint/pause
-writes and map real protected tasks/namespaces into fresh per-execution contexts;
-B1 must validate a compatible configured rule domain on every worker.
+Use the same authoritative rule backend on every worker. The host reconstructs
+the continuation context from the protected task and namespace on restore.
 
-The staged executor accepts exact-Run durable controls, distinguishes owning
+The executor accepts exact-Run durable controls, distinguishes owning
 creation stream closure from passive observation, and waits for actual provider
 unwind before releasing ownership. Deadlines and configured shutdown drain use
 the same control path. Shutdown closes new Run and permission acceptance on its
@@ -113,10 +110,8 @@ REST creation replaces completion intent; permission continuation preserves it.
 Automatic cleanup requires a trusted boot resource preparation capability,
 actual unwind, and native generation/head/intent/lease checks. It retains
 independent protected Run/results for seven days and commits a durable owned
-provider teardown obligation. R8 must wire the real workspace association bridge;
-R11 still owns physical teardown retries and explicit deletion, and R12 owns
-pruning. The staged producer does not destroy provider resources or activate the
-existing handlers. Unknown ownership refuses cleanup.
+provider teardown obligation. Cleanup refuses unknown ownership. A deletion
+response alone cannot prove that a provider has erased its resources.
 
 ## Related
 
@@ -138,16 +133,12 @@ MIT. See the [repository license](https://github.com/cacheplane/b4run/blob/main/
 
 ## Shared Postgres execution
 
-Generated Vercel and Hono Postgres deployments coordinate run ownership across
-instances. Another request executing the same thread receives HTTP 409
-`run_in_flight` with `Retry-After: 1`; a browser-tool continuation holds the same
-ownership boundary while accepting results and resuming the graph. Successful
-terminal events are sent after final writes and ownership release, so a client
-can immediately submit the next turn.
+Pass `postgresRuntimeStorage({ pool })` from `@b4run/postgres-storage/node`
+to `serveRuntime` as `runtimeStorage`. Use a shared namespace, deployment
+identity and compatible permissions on all replicas. See the
+[Postgres storage package](../postgres-storage/README.md).
 
-For custom fetch embeddings, provide one `RequestStores.runAdmission` per request
-and construct its checkpoint, thread, permission and client-tool stores with the
-admission's fenced pool. See the [Postgres storage package](../postgres-storage/README.md#request-scoped-run-admission)
-for the API and transaction limits. Sharing durable stores alone does not
-coordinate execution; the default in-memory registry is local to one handler.
-This does not add distributed AP cancellation or exactly-once external tool effects.
+Generated Vercel and Hono handlers use a reduced host. Per-request stores
+can fence standalone native work. Durable Agent Protocol operations require
+a compatible runtime provider and return 503 without it. Check the Agent's
+advertised capabilities before using background work or controls.

@@ -116,7 +116,7 @@ export const DOCS_SEO_ENTRIES = [
     path: "/docs/planning",
     title: "Planning",
     description:
-      "Add a visible, state-backed todo plan to a B4.run agent with plan.md, writeTodos updates, generated types, and plan_update stream events.",
+      "Add a visible, state-backed todo plan to a B4.run agent with plan.md, writeTodos updates, generated types, and native AG-UI activity snapshots.",
     sourcePath: "apps/web/content/docs/planning.mdx",
   },
   {

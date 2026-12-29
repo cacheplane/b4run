@@ -34,7 +34,21 @@ const runtime = await serveRuntime({
 console.log(`B4.run listening on ${runtime.url}`)
 ```
 
-`serveRuntime` defaults `installSignalHandlers` to `false`. If your host already coordinates several servers, keep signal handling there and call `await runtime.close()` in your own shutdown sequence. `b4 start` opts in. The generated Node `server.mjs` currently leaves it off.
+`serveRuntime` defaults `installSignalHandlers` to `false`. If your host already coordinates several servers, keep signal handling there and call `await runtime.close()` in your own shutdown sequence. Both `b4 start` and the generated Node `server.mjs` opt in.
+
+`serveRuntime` defaults to `sqliteRuntimeStorage(appRoot)` for one process. For shared execution, pass the [Postgres provider](/docs/api/postgres-storage) directly to `serveRuntime` on each replica. With the same `modules` and a host-owned `pg.Pool` named `pool`, replace the startup call above with this one.
+
+```ts
+import { postgresRuntimeStorage } from "@b4run/postgres-storage/node"
+
+const runtime = await serveRuntime({
+  appRoot: process.cwd(),
+  modules,
+  runtimeStorage: postgresRuntimeStorage({ pool }),
+})
+```
+
+Use the same database, schema and table prefix across replicas. Configure compatible permission stores and access policies separately. In the host's signal handler, await `runtime.close()` before `pool.end()`. A `runtimeStorage` declaration in `b4.config.ts` alone does not install a provider.
 
 ## Serve application routes beside the runtime
 
@@ -54,7 +68,7 @@ await serve({
 })
 ```
 
-Which paths the runtime owns is B4.run's fact, not the application's. `serve` routes `/healthz`, `/readyz`, `/agui`, `/threads`, `/memory`, and `/workspace` — with any deeper path under each — from the same definition the Vercel build target writes into its route table, so a local process and a deployed one cannot disagree. A hand-written prefix list instead goes stale the moment the runtime grows a surface: the new endpoint reaches the application handler and answers 404, or, behind a single-page fallback, answers an HTML document with a 200.
+`serve` reserves `/healthz`, `/readyz`, `/agui`, `/agents`, `/runs`, `/threads`, `/store`, `/memory` and `/workspace`, including subpaths. The Vercel build target uses the same definition for SPA routing. Leave that split to `serve` so new endpoints cannot accidentally reach an HTML fallback.
 
 Omit `fallback` and the runtime answers every path, including the 404 for paths it does not recognize.
 
@@ -81,7 +95,7 @@ await serve({
 
 With the token unset or empty, every request except the health check is refused, which is the failure you want to notice at deploy time rather than an open service.
 
-The guard sees the raw Node request, so it covers surfaces `src/middleware.ts` never sees: middleware is a route-execution hook, while the thread-management, memory, and workspace surfaces reach the runtime without it. See [Security Architecture](/docs/security-architecture) for which gate owns what.
+The guard also runs before WebSocket upgrades. It covers requests that can bypass Agent middleware, including probes, Store operations and workspace source uploads. See [Security Architecture](/docs/security-architecture) for which gate owns what.
 
 Every other option is the runtime server's and is passed through untouched, including `modules`, `config`, `middleware`, and the boot-resolved stores.
 
@@ -140,9 +154,9 @@ Let's quickly review:
 - The memoized promise is reset when construction rejects, so a later invocation can retry.
 - `"/my-app"` is a placeholder for a specific value. `APP_ROOT` must exactly match the rooted namespace baked into `modules.edge.mjs`, currently `/<app-directory-basename>`. A mismatch splits the manifest's route/cache identity from the handler identity.
 
-`requestStores` can return a checkpointer, threads store, permissions store, memory store, and `dispose`. A resource that can live as long as the handler can be passed at boot instead.
+`requestStores` can return `runAdmission`, `checkpointer`, `threadsStore`, `clientToolStore`, `permissionsStore`, `memoryStore` and `dispose`. The generated Hono and Vercel handlers use Postgres admission for standalone native AG-UI. Durable Agent Protocol requests such as `POST /threads` return `503` without a coordinated provider. A custom Fetch host needs a compatible `runtimeStorage` provider and boot-owned execution dependencies to serve durable Runs. Check [host capabilities](/docs/dev-server/agent-protocol#hosts-and-access).
 
-A store supplied by `requestStores` is used as-is. B4.run does not call `load()` on it and does not reapply sibling `permissions.mode`, `permissions.allow`, or `permissions.deny` from `b4.config.ts`. If a request reaches a required store you left out, it fails loudly. It never falls back to local SQLite.
+A store supplied by `requestStores` is used as-is. For execution, B4.run does not call `load()` on it and does not reapply sibling `permissions.mode`, `permissions.allow`, or `permissions.deny` from `b4.config.ts`. If a request reaches a required store you left out, it fails loudly. It never falls back to local SQLite.
 
 ## Compose with Hono
 
@@ -168,7 +182,7 @@ The generated app has no base-path option. Don't put it under a `/b4` prefix or 
 
 ## Dependency precedence
 
-On Node, modules, middleware, and store instances you pass in win. When a store is missing, Node falls back to the matching `b4.config.ts` field, and then to the local SQLite/file default where one exists. A `requestStores` result overrides matching boot instances for that request.
+On Node, modules, middleware, and store instances you pass in win. For independent stores, Node falls back to the matching `b4.config.ts` field, then to the local SQLite/file default where one exists. A `requestStores` result overrides matching boot instances for that request.
 
 The edge fetch entry has no filesystem fallback. It can't discover routes, load config, read permission files, or open default SQLite, so you supply those dependencies. A configured feature the edge cannot serve fails with a capability error.
 
@@ -177,15 +191,18 @@ The edge fetch entry has no filesystem fallback. It can't discover routes, load 
 Embedding changes who runs the listener. The API layout stays put. The handler dispatches these rooted paths:
 
 - `/healthz` for liveness (never builds request stores) and `/readyz` for dependency readiness (builds them and probes each durable store, as [Production Topology](/docs/production-topology) explains).
-- `/threads` and `/threads/:thread_id/...` for Agent Protocol management and execution.
+- `/agents/...` for Agent discovery and schemas.
+- `/runs` and its subpaths for Run creation, observation and control.
+- `/threads` and its subpaths for Thread resources, commands, streams and native snapshots.
 - `/agui/:routeId` for AG-UI.
 - `/store/items`, `/store/items/search`, `/store/namespaces` and `/store/items/approve` for [Store documents and managed memory](/docs/dev-server/agent-protocol#store).
+- `/workspace/sources/:digest` and `/threads/:thread_id/workspace/inspect` for optional workspace features on single-owner SQLite hosts.
 
-Route keys and thread ids still need URL encoding where the protocol requires it. If you need a public prefix, rewrite it at an outer proxy and test every request/response path. The runtime has no prefix setting.
+`/memory` stays reserved for routing. Use the Store endpoints for managed memory. Availability depends on the host. Route keys and thread ids still need URL encoding where the protocol requires it. If you need a public prefix, rewrite it at an outer proxy and test every request/response path. The runtime has no prefix setting.
 
 ## Resource ownership and shutdown
 
-The handler tracks response lifetime and run lifetime separately. For server-sent events, stream the response body through the host without buffering it. An Agent Protocol run can keep going after its viewer disconnects, but an AG-UI run aborts on disconnect.
+The handler tracks response lifetime and run lifetime separately. For server-sent events, stream the response body through the host without buffering it. Closing a Thread or Run observer detaches it. The owning `POST /runs/stream` defaults to cancellation on disconnect. Request `on_disconnect: "continue"` only when the Agent advertises support. Disconnecting an AG-UI response requests cooperative Stop for that run.
 
 Await `close()` before ending pools your application owns. `close()` stops accepting requests, aborts shutdown-aware work, drains with a time bound, waits for request-store disposal, and releases sandboxes. Injected boot stores and pools stay open for you to close.
 
@@ -194,7 +211,9 @@ If a request-store factory throws before returning, it must clean up whatever it
 ```ts title="request-stores.ts"
 import { Pool } from "@neondatabase/serverless"
 import {
+  createPostgresClientToolCallStore,
   createPostgresPermissionsStore,
+  createPostgresRunAdmission,
   createPostgresThreadsStore,
   type PostgresPermissionsStoreOptions,
   postgresCheckpointer,
@@ -226,21 +245,31 @@ export async function createApplicationRequestStores(
     console.warn("Postgres pool client error:", error)
   })
   try {
-    const checkpointer = postgresCheckpointer({ pool })
-    const threadsStore = createPostgresThreadsStore({ pool })
+    const runAdmission = createPostgresRunAdmission({ pool })
+    const stores = { pool: runAdmission.pool }
+    const checkpointer = postgresCheckpointer(stores)
+    const threadsStore = createPostgresThreadsStore(stores)
+    const clientToolStore = createPostgresClientToolCallStore(stores)
     const permissionsStore = createPostgresPermissionsStore({
-      pool,
+      ...stores,
       mode: policy.mode,
       config: policy.config,
     })
-    await Promise.all([checkpointer.ready(), threadsStore.ready()])
+    await Promise.all([
+      runAdmission.ready(), checkpointer.ready(), threadsStore.ready(),
+      clientToolStore.ready(), permissionsStore.ready(),
+    ])
     await permissionsStore.load()
 
     return {
+      runAdmission,
       checkpointer,
+      clientToolStore,
       threadsStore,
       permissionsStore,
-      dispose: () => pool.end(),
+      async dispose() {
+        try { await runAdmission.close() } finally { await pool.end() }
+      },
     }
   } catch (error) {
     await pool.end().catch(() => undefined)
@@ -252,11 +281,12 @@ export async function createApplicationRequestStores(
 Let's quickly review:
 
 - The explicit `await permissionsStore.load()` fulfills the store's load contract before the store is returned. In `interactive` mode, that call hydrates persisted runtime grants into the synchronous match cache. Other modes skip those grants on purpose.
-- B4.run calls neither `ready()` nor `load()` for a `requestStores` override. It also skips layering the sibling B4.run permission config or the `B4_PERMISSIONS_MODE` override onto a custom store. Your application owns the effective mode, static allow/deny policy, hydration, refresh, and disposal.
+- The native admission lease guards writes through `runAdmission.pool`. Initialize the stores before returning them for execution. `/readyz` probes its own request's stores, including `permissionsStore.load()`.
+- B4.run does not apply sibling permission config or the `B4_PERMISSIONS_MODE` override to a custom request store. Your application owns the effective mode, static allow/deny policy, hydration, refresh, and disposal.
 - `dispose` runs after the response and any run it started have settled.
 - If construction or hydration throws, the runtime has nothing to dispose, so the `catch` closes the partly opened pool itself.
 
-The generated Hono `stores.mjs` currently creates a request-scoped Postgres permissions store that is made ready and migrated, but it is not hydrated with `load()`. It also omits the resolved mode and config-seeded allow/deny. When static policy, effective mode, or persisted interactive grants matter, write your own request-store wiring that supplies and loads the complete policy as above, and decide how replicas refresh it.
+In the generated Hono `stores.mjs`, the Postgres permissions store is made ready and migrated, but it is not hydrated with `load()` for execution requests. It also omits the resolved mode and config-seeded allow/deny. When static policy, effective mode, or persisted interactive grants matter, write your own request-store wiring that supplies and loads the complete policy as above, and decide how replicas refresh it.
 
 If you own a boot pool, shut down in this order:
 
@@ -269,15 +299,15 @@ That way active runs and response bodies can't write through an ended pool.
 
 ## Authentication
 
-Put blanket authentication and tenant authorization in your host server or proxy. B4.run middleware runs for Agent Protocol execution/resume and AG-UI, but health, thread management, state, cancellation, and Store routes bypass it. Read [Security Architecture](/docs/security-architecture) before you expose an embedded handler.
+Put blanket authentication and tenant authorization in your host server or proxy. Agent middleware filters discovery and checks contributing Agents for access to Threads, Runs and cancellation. Probes, Store operations and requests without an Agent can bypass it. Read [Security Architecture](/docs/security-architecture) before you expose an embedded handler.
 
 ## Test the embedded host
 
 Test the assembled host as well as the bare handler:
 
-1. Verify unauthenticated requests fail for `/healthz`, `/readyz`, `/threads`, `/agui`, and `/memory` surfaces according to your outer policy.
-2. Create a thread, run a route, read state, and confirm cross-tenant access is rejected.
-3. Exercise an Agent Protocol viewer disconnect and explicit cancellation through the real proxy.
+1. Verify the outer policy on every reserved path and on WebSocket upgrades.
+2. On a coordinated host, create a Thread, run a route, read state and confirm cross-tenant access is rejected. With generated request stores alone, verify the expected `503` for an authorized `POST /threads`.
+3. Where supported, exercise an Agent Protocol viewer disconnect and explicit cancellation through the real proxy.
 4. Exercise AG-UI disconnect behavior and unbuffered SSE delivery.
 5. Make request-store construction fail after opening a resource and verify the factory closes it.
 6. Invoke shutdown with an active run, await `close()`, then close caller-owned pools.

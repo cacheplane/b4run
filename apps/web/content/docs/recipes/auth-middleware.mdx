@@ -1,10 +1,10 @@
 # Auth Middleware
 
 <Callout type="info" title="Identity belongs in src/auth.ts">
-  To establish who is calling, prefer [`src/auth.ts`](/docs/access-control#authentication): it runs once per request before every gate, including thread endpoints middleware never sees, and tools read its result as `ctx.principal`. Use middleware for decisions about a route, like the bearer check below on a single app with no thread policy.
+  Prefer [`src/auth.ts`](/docs/access-control#authentication) to establish who is calling. It resolves the caller once before runtime authorization, including requests without an Agent. Tools read `ctx.principal` and middleware reads `req.principal`. The health probes bypass authentication.
 </Callout>
 
-Let's add execution authentication with one middleware file. It rejects route-execution requests that don't carry a valid bearer token, and it passes the verified user id to every tool call in that run:
+This example checks a bearer token in Agent middleware and passes the verified user ID to tools. It illustrates a route-level check. For apps with several Agents, verify the token once in `src/auth.ts` and check `req.principal` in middleware to avoid repeated token verification.
 
 <CodeGroup>
 ```ts title="src/middleware.ts"
@@ -69,14 +69,14 @@ export async function workflow(
 ## Notes
 
 - **The tool name is the file name.** The file is `tools/loadProfile.ts`, so you call `ctx.tools.loadProfile(...)`. A file named `tools/load-profile.ts` would be `ctx.tools["load-profile"](...)`, so stick with camelCase file names.
-- **There's one global middleware.** `src/middleware.ts` runs once per route-execution request, before the route. For per-route policy, branch on `req.routeId`.
-- **`reject` short-circuits.** The route never runs, and the body of `reject(status, body?)` becomes the HTTP response.
-- **`allow(context)` flows to tools.** Whatever you pass becomes `ctx.middleware` on every tool call for that request. Call `allow()` with no arguments and it's `undefined`.
+- **There's one global middleware.** `src/middleware.ts` can run several times in a request as the runtime checks candidate or contributing Agents. Branch on `req.routeId` for per-route policy.
+- **`reject` denies Agent access.** AG-UI returns the supplied status and body. Agent Protocol hides denied Agents in discovery and uses protocol errors for protected resources.
+- **`allow(context)` flows to tools.** Tools read `ctx.middleware`. A durable Run stores a private JSON snapshot of the selected Agent's approved context. Pass IDs and other JSON values. Keep credentials out.
 - **Throwing returns 500.** Any uncaught error becomes HTTP 500. Return an explicit `reject(401, ...)` with a real body so callers get a useful response.
-- **Check where you deploy.** This middleware runs under `b4 dev`, the Node B4.run HTTP runtime (`b4 start` or the generated `server.mjs`), and Hono builds. The generated LangSmith graph entries leave B4.run's HTTP middleware out, so on LangSmith you'll enforce authentication in the platform itself.
+- **Check where you deploy.** This middleware runs under `b4 dev`, `b4 start`, the generated Node `server.mjs` and the Hono and Vercel builds. Generated LangSmith graph entries omit B4.run HTTP middleware. Use [LangSmith authentication](/docs/deployment/langsmith#authentication).
 
-<Callout type="warn" title="This is execution auth, not service auth">
-  B4.run middleware covers Agent Protocol stream, wait, and resume execution plus AG-UI. Thread create/read/delete/state, cancellation, Store operations, and health checks bypass it. Put authentication, tenant authorization, and network policy around the entire B4.run HTTP surface in an outer host or reverse proxy. Exempt only the probes you mean to make public. See [Security Architecture](/docs/security-architecture) for which endpoints each layer covers.
+<Callout type="warn" title="Protect the whole service">
+  Agent middleware checks discovery, execution, access to Agent-backed Thread and Run data, and cancellation. Store operations, health checks and requests without an Agent can bypass it. Put authentication, tenant authorization, and network policy around the entire B4.run HTTP surface in an outer host or reverse proxy. Exempt only the probes you mean to make public. See [Security Architecture](/docs/security-architecture) for which endpoints each layer covers.
 </Callout>
 
 ## Related
