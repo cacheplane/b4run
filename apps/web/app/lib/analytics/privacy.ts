@@ -8,8 +8,11 @@ export function analyticsEnvironment(host?: string) {
   return undefined
 }
 
-function optOutCookie(cookie: string, key: string) {
-  return cookie.split(";").some((item) => item.trim() === `${key}=0`)
+function optOutCookie(cookie: string, token?: string) {
+  return cookie.split(";").some((item) => {
+    const pair = item.trim()
+    return pair === "site_analytics_opt_out=1" || (!!token && pair === `__ph_opt_in_out_${token}=0`)
+  })
 }
 
 /** Check preferences before SDK initialization and again before delivery. */
@@ -30,21 +33,22 @@ export function privacyRequested(token?: string): boolean {
     )
   )
     return true
-  if (!token || !win) return false
+  if (!win) return false
 
-  // Skip SDK extensions and asset requests before the SDK can apply consent.
-  const key = `__ph_opt_in_out_${token}`
   try {
-    return win.localStorage.getItem(key) === "0" || optOutCookie(document.cookie, key)
+    // Other tabs can change the site preference while this SDK instance is running.
+    if (typeof document !== "undefined" && optOutCookie(document.cookie, token)) return true
+    // Skip SDK extensions and asset requests before the SDK can apply consent.
+    return !!token && win.localStorage.getItem(`__ph_opt_in_out_${token}`) === "0"
   } catch {
     return true
   }
 }
 
-/** Apply header and project cookie preferences to server-side website events. */
+/** Apply header, site and project preferences to server-side website events. */
 export function requestOptedOut(headers: Headers, token?: string): boolean {
   if (/^(1|yes)$/i.test(headers.get("dnt") ?? "") || headers.get("sec-gpc") === "1") return true
-  return !!token && optOutCookie(headers.get("cookie") ?? "", `__ph_opt_in_out_${token}`)
+  return optOutCookie(headers.get("cookie") ?? "", token)
 }
 
 const privateField =

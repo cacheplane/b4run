@@ -90,6 +90,7 @@ describe("handleFounderUpdatesPost", () => {
     ["www.b4.run", { DNT: "yes" }],
     ["www.b4.run", { "Sec-GPC": "1" }],
     ["b4.run", { cookie: "other=1; __ph_opt_in_out_k=0; theme=dark" }],
+    ["b4.run", { cookie: "__ph_opt_in_out_k=1; site_analytics_opt_out=1" }],
     ["example.vercel.app", {}],
     ["localhost:3000", {}],
   ] as const)(

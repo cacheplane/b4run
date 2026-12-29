@@ -106,6 +106,14 @@ describe("instrumentation-client", () => {
     },
   )
 
+  it("skips initialization for a site exclusion even when the SDK is opted in", async () => {
+    setHost("b4.run")
+    localStorage.setItem("__ph_opt_in_out_phc_test", "1")
+    vi.spyOn(document, "cookie", "get").mockReturnValue("theme=dark; site_analytics_opt_out=1")
+    await import("../../../instrumentation-client")
+    expect(init).not.toHaveBeenCalled()
+  })
+
   it("allows explicit opt-in while ignoring another project's opt-out", async () => {
     setHost("b4.run")
     localStorage.setItem("__ph_opt_in_out_phc_test", "1")

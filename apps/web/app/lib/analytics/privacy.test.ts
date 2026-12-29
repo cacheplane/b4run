@@ -1,5 +1,5 @@
 import { expect, test, vi } from "vitest"
-import { analyticsEnvironment, beforeSend } from "./privacy"
+import { analyticsEnvironment, beforeSend, requestOptedOut } from "./privacy"
 
 test("only the site and explicit loopback hosts are eligible for analytics", () => {
   expect(analyticsEnvironment("www.b4.run")).toBe("production")
@@ -56,6 +56,24 @@ test("sanitize a complete SDK payload without mutating browser or person propert
     expect(JSON.stringify(result)).not.toContain("secret")
     expect(event.properties.$elements[0]?.attr__href).toBe(url)
     expect(event.$set_once.$initial_current_url).toBe(url)
+  } finally {
+    vi.unstubAllGlobals()
+  }
+})
+
+test("site exclusion applies immediately without an SDK token and matches only the exact cookie", () => {
+  const event = { event: "$pageview", properties: {}, uuid: "example" }
+  const doc = { cookie: "other_site_analytics_opt_out=1; site_analytics_opt_out=10" }
+  vi.stubGlobal("window", { location: { host: "b4.run" } })
+  vi.stubGlobal("document", doc)
+  try {
+    expect(beforeSend(event)).not.toBeNull()
+    expect(requestOptedOut(new Headers(doc))).toBe(false)
+    doc.cookie = "theme=dark; site_analytics_opt_out=1; other=value"
+    expect(beforeSend(event)).toBeNull()
+    expect(requestOptedOut(new Headers(doc))).toBe(true)
+    doc.cookie = ""
+    expect(beforeSend(event)).not.toBeNull()
   } finally {
     vi.unstubAllGlobals()
   }

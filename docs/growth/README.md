@@ -77,6 +77,14 @@ explicit opt-in. Preview domains stay disabled even with the old
 `project=b4run`, `environment=production` or `local`, and `schema_version=2`.
 Filter by environment when checking local instrumentation.
 
+To exclude your own visits, open [Analytics preferences](https://b4.run/privacy/analytics)
+and choose **Exclude this browser** in each browser profile you use. Reload open
+B4run tabs after opting out. The `site_analytics_opt_out=1` cookie covers
+`b4.run` and `www.b4.run` for up to 400 days. Clearing cookies or using a new
+profile requires opting out again. To undo the exclusion, revisit the page
+or clear only this cookie. Other privacy choices still apply. Opting out
+leaves historical events intact.
+
 Do Not Track and Global Privacy Control prevent initialization and delivery.
 The browser checks this project's PostHog opt-out in local storage and cookies
 before initializing the SDK. If it cannot read storage, it skips initialization.
