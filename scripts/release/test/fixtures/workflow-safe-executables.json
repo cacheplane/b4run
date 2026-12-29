@@ -450,7 +450,7 @@
         "stepIndex": 4,
         "step": "Install Chromium",
         "kind": "run",
-        "value": "pnpm exec playwright install --with-deps chromium"
+        "value": "pnpm exec playwright install --with-deps --only-shell chromium"
       },
       {
         "classification": "safe",
@@ -826,7 +826,7 @@
         "stepIndex": 4,
         "step": "Install Chromium",
         "kind": "run",
-        "value": "pnpm --filter @b4-example/chat-web exec playwright install --with-deps chromium"
+        "value": "pnpm --filter @b4-example/chat-web exec playwright install --with-deps --only-shell chromium"
       },
       {
         "classification": "safe",
@@ -994,7 +994,7 @@
         "stepIndex": 6,
         "step": "Install Playwright browsers",
         "kind": "run",
-        "value": "pnpm --filter @b4run/inspector exec playwright install --with-deps chromium"
+        "value": "pnpm --filter @b4run/inspector exec playwright install --with-deps --only-shell chromium"
       },
       {
         "classification": "safe",
