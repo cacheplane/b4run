@@ -3,9 +3,9 @@ import { renderToString } from "react-dom/server"
 import { beforeAll, describe, expect, it, vi } from "vitest"
 import { CTA_IDS, SIGNAL_SURFACES } from "../../lib/analytics/events"
 import tourSources from "../homepage/tour/tour-sources.json"
-import { APP_WINDOW_LABEL } from "./AppWindow"
 import { capabilities, questions } from "./copy"
 import { Home } from "./Home"
+import { APP_WINDOW_LABEL } from "./WindowPicture"
 
 vi.mock("../../lib/analytics/client", () => ({ track: vi.fn() }))
 
@@ -71,6 +71,15 @@ describe("home page", () => {
       expect(image.querySelector("a, button, input, [tabindex]")).toBeNull()
       expect([...image.children].every((c) => c.getAttribute("aria-hidden") === "true")).toBe(true)
     }
+  })
+
+  it("offers one replay of the window's run, outside the picture and untracked", () => {
+    const section = page.querySelector("section[aria-label='The Agent Workspace window']")
+    const buttons = [...(section?.querySelectorAll("button") ?? [])]
+    expect(buttons.map((button) => button.textContent)).toEqual(["Replay this run"])
+    expect(buttons[0]?.closest("[role='img']")).toBeNull()
+    expect(buttons[0]?.hasAttribute("data-cta-id")).toBe(false)
+    expect(section?.querySelector("[role='status']")?.textContent).toBe("")
   })
 
   it("names the request that can be answered as a group, with real buttons and a status", () => {

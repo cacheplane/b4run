@@ -310,7 +310,7 @@ export async function Home() {
         aria-label="The Agent Workspace window"
       >
         <div data-ui="container">
-          <AppWindow />
+          <AppWindow replay />
         </div>
       </section>
       <Capabilities />

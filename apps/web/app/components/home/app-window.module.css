@@ -13,6 +13,13 @@
   grid-template-columns: minmax(0, 1fr);
 }
 
+/* The control that replays the run. A phone's window is part of a long page and
+   grows with what is in it, so it stays still there. */
+.replay {
+  display: none;
+  margin-top: 8px;
+}
+
 .topRow {
   display: flex;
   flex-shrink: 0;
@@ -474,6 +481,9 @@
     grid-template-columns: 240px minmax(0, 1fr);
     grid-template-rows: minmax(0, 1fr);
     height: 720px;
+  }
+  .replay {
+    display: block;
   }
   .thread {
     border-top: 0;
