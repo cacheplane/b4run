@@ -3,7 +3,7 @@
   "posthog_id": 13246719,
   "kind": "trends",
   "name": "Pageviews by path",
-  "description": "Pageviews broken down by pathname. Counts page loads, not unique visitors or reading time.",
+  "description": "Pageviews by pathname after excluding suspected automated sessions. Each visit can include multiple pageviews.",
   "events": [
     {
       "event": "$pageview"

@@ -2,6 +2,24 @@ import { describe, expect, it } from "vitest"
 import { DashboardLocal, InsightLocal } from "./schema.ts"
 
 describe("InsightLocal", () => {
+  it("rejects unknown traffic modes and inverted automation percentages", () => {
+    const base = { slug: "quality", posthog_id: null, kind: "trends", name: "Quality" }
+    const view = { event: "$pageview" }
+    expect(
+      InsightLocal.safeParse({ ...base, events: [{ ...view, traffic: "unknown" }] }).success,
+    ).toBe(false)
+    expect(
+      InsightLocal.safeParse({
+        ...base,
+        automation_percentage: true,
+        events: [
+          { ...view, traffic: "raw" },
+          { ...view, traffic: "suspected" },
+        ],
+      }).success,
+    ).toBe(false)
+  })
+
   it("parses a trends insight with a breakdown and applies defaults", () => {
     const result = InsightLocal.parse({
       slug: "pageviews-by-path",
