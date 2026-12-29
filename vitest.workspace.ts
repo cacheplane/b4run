@@ -1,10 +1,21 @@
 import { defineConfig } from "vitest/config"
+import { BaseSequencer, type TestSpecification } from "vitest/node"
+import { scheduleDockerSmoke } from "./test/k8s-compat/source-order.ts"
+
+class SourceSequencer extends BaseSequencer {
+  override async sort(files: TestSpecification[]) {
+    return scheduleDockerSmoke(await super.sort(files))
+  }
+}
 
 export default defineConfig({
   // Parent-side preparation invalidates rebuilt modules explicitly. Watching
   // these outputs would schedule another preparation while one is in flight.
   server: { watch: { ignored: ["**/packages/*/dist/**"] } },
   test: {
+    ...(process.env.GITHUB_ACTIONS === "true" && process.platform === "linux"
+      ? { sequence: { sequencer: SourceSequencer } }
+      : {}),
     projects: [
       "./apps/web/vitest.config.ts",
       "./packages/ag-ui/vitest.config.ts",
