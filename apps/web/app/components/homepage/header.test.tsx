@@ -72,9 +72,18 @@ const bar = (pathname: string) => {
   const html = renderToString(<HeaderInner repoUrl="https://github.com/cacheplane/b4run" />)
   return /<nav[^>]*aria-label="Main"[^>]*>([\s\S]*?)<\/nav>/.exec(html)?.[1] ?? ""
 }
+/** The text left when every tag is gone, however the tags nest. */
+const textOf = (html: string) => {
+  let text = html
+  for (let before = ""; before !== text; ) {
+    before = text
+    text = text.replace(/<[^>]*>/g, "")
+  }
+  return text
+}
 const links = (html: string) =>
   [...html.matchAll(/<a([^>]*)>([\s\S]*?)<\/a>/g)].map(([, attributes = "", body = ""]) => ({
-    text: body.replace(/<[^>]+>/g, ""),
+    text: textOf(body),
     href: /href="([^"]*)"/.exec(attributes)?.[1],
     current: attributes.includes('aria-current="page"'),
     attributes,
@@ -132,7 +141,10 @@ it.each([
 })
 
 it("names the GitHub icon link and suppresses its ↗", () => {
-  const github = links(bar("/")).find((link) => link.href?.includes("github.com"))
+  const github = links(bar("/")).find(
+    (link) =>
+      link.href !== undefined && new URL(link.href, "https://b4.run").hostname === "github.com",
+  )
   expect(github?.attributes).toContain('aria-label="GitHub (opens in a new tab)"')
   expect(github?.attributes).toContain("data-no-arrow")
 })
