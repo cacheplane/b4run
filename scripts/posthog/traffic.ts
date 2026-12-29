@@ -1,6 +1,10 @@
 /** Series selectors for managed trends. Raw capture is never modified. */
 export const trafficModes = [
   "raw",
+  "production",
+  "audience",
+  "current",
+  "invalid-context",
   "filtered",
   "google",
   "direct",
@@ -61,7 +65,16 @@ function sessions(profile?: string) {
 }
 
 const suspected = sessions(`${google} OR ${direct}`)
+const currentContext = `properties.project = 'b4run' AND properties.environment = 'production'
+  AND toString(properties.schema_version) = '2'`
+// Legacy events can lack all three fields. Partial or incorrect labels signal drift.
+const anyContext =
+  "isNotNull(properties.project) OR isNotNull(properties.environment) OR isNotNull(properties.schema_version)"
 const filters = {
+  production,
+  audience: `${production} AND NOT (${suspected})`,
+  current: `${production} AND (${currentContext})`,
+  "invalid-context": `${production} AND (${anyContext}) AND NOT coalesce((${currentContext}), false)`,
   filtered: `NOT (${suspected})`,
   google: sessions(google),
   direct: sessions(direct),

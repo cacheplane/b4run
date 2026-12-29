@@ -139,3 +139,25 @@ export const EVENT_CONTRACT: Readonly<Record<string, EventContract>> = {
     allowedBreakdowns: ["cli_version", "route_kind"],
   },
 }
+
+export const WEB_VITAL_KEYS = [
+  "$web_vitals_LCP_value",
+  "$web_vitals_INP_value",
+  "$web_vitals_CLS_value",
+] as const
+
+// SDK signals can be charted without expanding the scheduled live event sample.
+export const DASHBOARD_CONTRACT: Readonly<Record<string, EventContract>> = {
+  ...EVENT_CONTRACT,
+  $pageview: {
+    requiredProperties: [],
+    allowedProperties: ["$pathname", "$referring_domain", "title", ...context],
+    allowedBreakdowns: ["$pathname", "$referring_domain", ...context],
+  },
+  $pageleave: { requiredProperties: [], allowedProperties: context, allowedBreakdowns: [] },
+  $web_vitals: {
+    requiredProperties: [],
+    allowedProperties: [...WEB_VITAL_KEYS, ...context],
+    allowedBreakdowns: [],
+  },
+}

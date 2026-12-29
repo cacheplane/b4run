@@ -23,7 +23,9 @@ describe("cli", () => {
     expect(text).toContain("[create] dashboard site-and-docs-engagement")
     expect(text).toContain("[create] dashboard cli-usage-and-activation")
     expect(text).toContain("[create] dashboard data-quality")
-    expect(text.match(/\[create\] insight/g)).toHaveLength(17)
+    expect(text).toContain("[create] dashboard website-overview")
+    expect(text).toContain("[create] dashboard website-health")
+    expect(text.match(/\[create\] insight/g)).toHaveLength(29)
   })
 
   it("plan prints nothing to do when every bucket is empty", async () => {

@@ -1,0 +1,29 @@
+[
+  {
+    "id": "01a2c36d-f649-7022-95eb-8732ad5f97cb",
+    "name": "B4run · No filtered production pageviews",
+    "insight": "website-audience",
+    "series": "Pageviews",
+    "lower": 1,
+    "upper": null,
+    "series_index": 0
+  },
+  {
+    "id": "01a2c36d-faa3-7214-a356-f89b9d8e23a1",
+    "name": "B4run · Incorrect production pageview context",
+    "insight": "health-issues",
+    "series": "Invalid context",
+    "lower": null,
+    "upper": 0,
+    "series_index": 0
+  },
+  {
+    "id": "01a2c36d-ff35-7d79-b0de-63f001adf0ee",
+    "name": "B4run · Five or more pageviews missing a session",
+    "insight": "health-issues",
+    "series": "Missing session",
+    "lower": null,
+    "upper": 4,
+    "series_index": 1
+  }
+]

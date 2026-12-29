@@ -105,6 +105,50 @@ and `site:install_command_copied` records successful writes. Earlier
 and `blog:code_copied` confirm successful writes. These events never carry
 the clipboard contents.
 
+## Website dashboards and monitoring
+
+[Website overview](https://us.posthog.com/project/677869/dashboard/2577158) shows production pageviews,
+daily sessions, referrers, paths, visible time, CTA clicks and successful clipboard
+writes. Audience series use the same automation rules as
+[Traffic quality](https://us.posthog.com/project/677869/dashboard/2576145) and require a production host.
+Copy successes require production schema v2 labels. A copy is an intent signal.
+A page may reach both visible-time milestones. Compare each series separately.
+
+[Website health](https://us.posthog.com/project/677869/dashboard/2577160) shows unfiltered production volume,
+valid v2 coverage, metadata issues, page leaves and weekly p75 LCP, INP and CLS.
+Check sample sizes first. An empty week gives no evidence about performance.
+Unlabeled history stays outside the invalid-context count. If v2 volume drops
+while production views continue, check deployment and browser configuration.
+
+Use [CLI usage and activation](https://us.posthog.com/project/677869/dashboard/2254717) for raw command outcomes, versions and first runs. [Site and docs engagement](https://us.posthog.com/project/677869/dashboard/2254718) retains code copy attempts, successes, search and external links by host.
+
+PostHog evaluates [three alerts](../../scripts/posthog/alerts.json) after each complete UTC day.
+Check these alongside the scheduled seven-day event contract sample.
+
+| Trigger | Investigation |
+| --- | --- |
+| Zero filtered production views | Compare production volume with raw and excluded counts. Check the SDK, consent behavior and ingestion if volume also fell. |
+| Any partially or incorrectly labeled production pageview | Check project, environment and schema version together against the deployed build. |
+| Five or more pageviews missing a session | Check browser persistence and the capture path. Keep raw events available for diagnosis. |
+
+Run the read-only check from the repo root with `POSTHOG_PROJECT_ID` and
+`POSTHOG_PERSONAL_API_KEY_READONLY` in the local environment file. Use a key with
+dashboard, insight and alert read access to this US project.
+
+```sh
+node --env-file=.env --import tsx scripts/posthog/verify-monitoring.ts
+```
+
+The check verifies managed tile membership and queries, alert bindings, thresholds,
+subscribers and a healthy evaluation within 48 hours. A firing alert fails the
+check. Investigate the signal before changing a threshold. Native alerts run
+independently of dashboard sync. If a rule changes, update the saved PostHog
+alert and its local record together. Subscriber identities stay in PostHog.
+
+Normal sync reconciles memberships only when both the dashboard and the insight
+are managed here. Manual insights can coexist with managed ones. Avoid orphan
+deletion during routine sync because it can remove independent dashboards.
+
 ## Traffic quality
 
 Use [Growth · Traffic quality](https://us.posthog.com/project/677869/dashboard/2576145)

@@ -255,6 +255,7 @@ export function toPostHogInsight(local: InsightLocal): unknown {
       name: e.name ?? e.event,
       ...(e.name ? { custom_name: e.name } : {}),
       math: e.math ?? "total",
+      ...(e.math_property ? { math_property: e.math_property } : {}),
       properties: [
         ...(e.properties ?? []).map((p) => ({
           key: p.key,
@@ -400,7 +401,9 @@ export async function applyPlan(options: ApplyOptions): Promise<ApplyResult> {
           current.set(id, { id, name: `insight ${id}`, dashboards: [] })
         }
       }
+      const managedInsights = new Set(insightSlugToId.values())
       for (const insight of current.values()) {
+        if (!managedInsights.has(insight.id)) continue
         if (!Array.isArray(insight.dashboards)) {
           throw new Error(`Cannot read memberships for insight ${insight.id}`)
         }
