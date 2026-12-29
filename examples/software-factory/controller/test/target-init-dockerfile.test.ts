@@ -41,10 +41,11 @@ const SPEC: DockerfileSpec = {
   npmrc: true,
 }
 
-/** The promotion RUN's shell as the image's /bin/sh receives it: continuations joined. */
-function promotionStep(dockerfile: string): string {
+/** A RUN's shell as the image's /bin/sh receives it: continuations joined. */
+function runStep(dockerfile: string, startWith: string): string {
   const lines = dockerfile.split("\n")
-  const start = lines.findIndex((line) => line.startsWith("RUN set -eu"))
+  const start = lines.findIndex((line) => line.startsWith(startWith))
+  expect(start).toBeGreaterThanOrEqual(0)
   const body: string[] = []
   for (let i = start; ; i++) {
     const line = lines[i] as string
@@ -80,7 +81,7 @@ function installed(nested: Record<string, string>): string {
 const SHELL = spawnSync("dash", ["-c", "true"]).status === 0 ? "dash" : "sh"
 
 const run = (dockerfile: string, cwd: string) =>
-  spawnSync(SHELL, ["-c", promotionStep(dockerfile)], { cwd, encoding: "utf8" })
+  spawnSync(SHELL, ["-c", runStep(dockerfile, "RUN set -eu")], { cwd, encoding: "utf8" })
 
 const NESTED = {
   "packages/app/node_modules/commander/package.json": "app-commander",
@@ -113,6 +114,42 @@ describe("the generated Dockerfile", () => {
       expect(text).toMatch(/COPY packages packages[\s\S]*RUN pnpm install/)
       expect(text).not.toContain("--store-dir")
       expect(text).not.toContain("/root/b4-devkit-build-store")
+      expect(text).toContain("--config.node-linker=hoisted")
+      expect(text).not.toContain("--config.shamefully-hoist")
+    }
+  })
+
+  it("refuses a devkit dependency link the workspace would resolve differently", () => {
+    const devkit = {
+      ...SPEC,
+      id: "devkit",
+      filter: "@b4run/devkit",
+      captured: [
+        { dir: "devkit", name: "@b4run/devkit" },
+        { dir: "config-typescript", name: "@b4run/config-typescript" },
+      ],
+    }
+    for (const spec of [
+      { ...devkit, captured: SPEC.captured },
+      { ...devkit, expectedPromoted: ["typescript"] },
+    ]) {
+      expect(renderDockerfile(spec)).toContain("--config.node-linker=hoisted")
+    }
+    const guard = runStep(renderDockerfile(devkit), "RUN for entry in packages/")
+    const root = mkdtempSync(join(tmpdir(), "factory-link-check-"))
+    dirs.push(root)
+    const check = () => spawnSync(SHELL, ["-c", guard], { cwd: root, encoding: "utf8" })
+    for (const name of ["typescript", "@types/node"]) {
+      const dir = join(root, `packages/devkit/node_modules/${name}`)
+      const installed = join(root, "node_modules", name)
+      file(installed, "package.json", "{}")
+      mkdirSync(dirname(dir), { recursive: true })
+      symlinkSync(installed, dir)
+      expect(check().status).toBe(0)
+      rmSync(dir)
+      symlinkSync(root, dir)
+      expect(check().status).toBe(1)
+      rmSync(dir)
     }
   })
 

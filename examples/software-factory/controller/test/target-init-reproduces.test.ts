@@ -91,7 +91,7 @@ describe("target:init reproduces the hand-written devkit target", () => {
     )
   })
 
-  it("shares devkit's frozen install and removes only its temporary pnpm store in that layer", () => {
+  it("shares devkit's filtered frozen install, temporary store cleanup and root link checks", () => {
     // COPY packages is deliberately limited by the pinned git archive, even though
     // the checkout itself contains the whole monorepo.
     expect(sorted(want.imageContext)).toEqual([
@@ -105,16 +105,17 @@ describe("target:init reproduces the hand-written devkit target", () => {
     const throughInstall = (dockerfile: string) => {
       const lines = dockerfile.split("\n").filter((line) => line && !line.startsWith("#"))
       expect(dockerfile.match(/RUN pnpm install/g)).toHaveLength(1)
-      const end = lines.indexOf(" && chmod -R a+rX /opt/targets/devkit")
+      const end = lines.indexOf("    done")
       expect(end).toBeGreaterThan(0)
       return lines.slice(0, end + 1)
     }
     const prefix = throughInstall(got.dockerfile)
     expect(prefix).toEqual(throughInstall(committedDockerfile("devkit")))
-    expect(prefix.slice(-6)).toEqual([
+    const install = prefix.indexOf("COPY package.json pnpm-workspace.yaml pnpm-lock.yaml .npmrc ./")
+    expect(prefix.slice(install, install + 6)).toEqual([
       "COPY package.json pnpm-workspace.yaml pnpm-lock.yaml .npmrc ./",
       "COPY packages packages",
-      "RUN pnpm install --frozen-lockfile --filter @b4run/devkit... --ignore-scripts --config.node-linker=hoisted \\",
+      "RUN pnpm install --frozen-lockfile --filter @b4run/devkit... --ignore-scripts --config.node-linker=isolated --config.shamefully-hoist=true \\",
       "    --store-dir=/root/b4-devkit-build-store \\",
       " && rm -rf /root/b4-devkit-build-store \\",
       " && chmod -R a+rX /opt/targets/devkit",
@@ -127,7 +128,7 @@ describe("target:init reproduces the hand-written devkit target", () => {
     expect(got.dockerfile).not.toBe(committedDockerfile("devkit"))
     expect(dockerfileCapturedPackages(got.dockerfile)).toEqual(["config-typescript", "devkit"])
     expect(got.dockerfile).toContain(
-      "--filter @b4run/devkit... --ignore-scripts --config.node-linker=hoisted",
+      "--filter @b4run/devkit... --ignore-scripts --config.node-linker=isolated --config.shamefully-hoist=true",
     )
     expect(expectedPromotedOf(got.dockerfile)).toEqual([])
     expect(got.notes).toContainEqual(
