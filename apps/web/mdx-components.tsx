@@ -48,51 +48,29 @@ export function useMDXComponents(components: MDXComponents): MDXComponents {
         prompt={promptSlug ? getPrompt(promptSlug).body : (prompt ?? "")}
       />
     ),
+    // Text, lists, headings and tables are styled by element in prose.css and
+    // ui.css; an override exists here only where a page needs behaviour.
     // `id` comes from rehype-slug and is the in-page anchor target — every
     // heading override has to pass it through, at every level.
-    h1: ({ children, id }) => (
-      <h1 id={id} className="text-h1 text-ink mb-6">
-        {children}
-      </h1>
-    ),
+    h1: ({ children, id }) => <h1 id={id}>{children}</h1>,
     // H2 and H3 are the linkable sections (the TOC lists exactly these), so
     // they carry the copy-link affordance. Ids stay the rehype-slug ids.
     h2: ({ children, id }) => (
-      <h2 id={id} className="group/heading text-h2 text-ink mt-10 mb-4">
+      <h2 id={id} className="group/heading">
         {children}
         {id ? <HeadingAnchor id={id} label={textOf(children)} /> : null}
       </h2>
     ),
     h3: ({ children, id }) => (
-      <h3 id={id} className="group/heading text-h3 text-ink mt-8 mb-3">
+      <h3 id={id} className="group/heading">
         {children}
         {id ? <HeadingAnchor id={id} label={textOf(children)} /> : null}
       </h3>
     ),
-    h4: ({ children, id }) => (
-      <h4 id={id} className="text-base text-ink mt-6 mb-2">
-        {children}
-      </h4>
-    ),
-    p: ({ children }) => <p className="text-ink-muted leading-7 mb-4">{children}</p>,
+    h4: ({ children, id }) => <h4 id={id}>{children}</h4>,
     code: InlineCode,
     pre: Pre,
     figure: RehypeFigure,
-    ul: ({ children }) => (
-      <ul className="list-disc list-inside text-ink-muted leading-7 mb-4 space-y-1">{children}</ul>
-    ),
-    ol: ({ children }) => (
-      <ol className="list-decimal list-inside text-ink-muted leading-7 mb-4 space-y-1">
-        {children}
-      </ol>
-    ),
-    li: ({ children }) => <li className="text-ink-muted">{children}</li>,
-    blockquote: ({ children }) => (
-      <blockquote className="border-l-4 border-relay bg-surface px-5 py-3 my-6 text-ink-muted italic">
-        {children}
-      </blockquote>
-    ),
-    strong: ({ children }) => <strong className="text-ink font-semibold">{children}</strong>,
     table: ({ children }) => (
       // A named, focusable region so keyboard users can scroll a wide table
       // (axe scrollable-region-focusable).
@@ -101,22 +79,11 @@ export function useMDXComponents(components: MDXComponents): MDXComponents {
         aria-label="Table"
         // biome-ignore lint/a11y/noNoninteractiveTabindex: a scrollable region must take focus to scroll by keyboard
         tabIndex={0}
-        className="my-6 overflow-x-auto"
+        className="my-6"
       >
-        <table className="w-full text-sm">{children}</table>
+        <table>{children}</table>
       </section>
     ),
-    thead: ({ children }) => <thead>{children}</thead>,
-    tbody: ({ children }) => (
-      <tbody className="[&>tr]:border-t [&>tr]:border-rule">{children}</tbody>
-    ),
-    tr: ({ children }) => <tr>{children}</tr>,
-    th: ({ children }) => (
-      <th className="text-left px-4 py-2 text-xs font-semibold text-ink uppercase tracking-wide border-b border-rule">
-        {children}
-      </th>
-    ),
-    td: ({ children }) => <td className="px-4 py-2 text-ink-muted align-top">{children}</td>,
     a: ({ children, href }) => <a href={href}>{children}</a>,
     ...components,
   }

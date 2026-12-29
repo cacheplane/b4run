@@ -48,7 +48,7 @@ export function PostMeta({ post }: { readonly post: Post }) {
             href={author.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-ink underline decoration-olive underline-offset-4"
+            className="text-ink underline underline-offset-4"
           >
             {author.name}
           </a>

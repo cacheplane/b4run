@@ -9,6 +9,11 @@ interface ReadingLayoutProps {
   readonly children: ReactNode
 }
 
+/**
+ * Docs and blog posts: a tinted left rail (from 768px), the article column,
+ * and the outline on the right (from 1280px). Geometry is in ui.css under
+ * `[data-ui="reading-layout"]`.
+ */
 export function ReadingLayout({
   left,
   leftLabel,
@@ -17,25 +22,14 @@ export function ReadingLayout({
   children,
 }: ReadingLayoutProps) {
   return (
-    <div className="grid grid-cols-1 md:grid-cols-[240px_minmax(0,1fr)] lg:grid-cols-[240px_minmax(0,1fr)_240px] xl:grid-cols-[280px_minmax(0,1fr)_240px]">
-      <aside
-        aria-label={leftLabel}
-        data-docs-nav-scroller
-        className="hidden md:block sticky self-start overflow-y-auto px-6 pt-12 pb-8 border-r border-rule top-[var(--header-h)] h-[calc(100vh-var(--header-h))]"
-      >
+    <div data-ui="reading-layout">
+      <aside aria-label={leftLabel} data-rail="nav" data-docs-nav-scroller>
         {left}
       </aside>
-      <main
-        id="content"
-        tabIndex={-1}
-        className="min-w-0 px-6 md:px-12 py-12 max-w-[760px] mx-auto w-full"
-      >
+      <main id="content" tabIndex={-1}>
         {children}
       </main>
-      <aside
-        aria-label={rightLabel}
-        className="hidden lg:block sticky self-start overflow-y-auto px-6 pt-12 pb-8 border-l border-rule top-[var(--header-h)] h-[calc(100vh-var(--header-h))]"
-      >
+      <aside aria-label={rightLabel} data-rail="toc">
         {right}
       </aside>
     </div>

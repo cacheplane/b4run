@@ -114,10 +114,10 @@ export function CodeGroup({ children }: CodeGroupProps) {
   if (!current) return null
 
   return (
-    <div data-code-frame className="my-6 overflow-hidden">
+    <div data-code-frame className="my-6">
       <CodeHeaderRow
         left={
-          <div role="tablist" className="flex min-w-0 flex-wrap items-end gap-1">
+          <div role="tablist" className="flex min-w-0 flex-wrap items-center gap-x-4">
             {blocks.map((b, i) => (
               <TabPill
                 key={b.key}

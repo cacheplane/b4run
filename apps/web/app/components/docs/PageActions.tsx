@@ -309,7 +309,7 @@ export function PageActions({ slug, promptBody }: PageActionsProps) {
           void copy(pageMarkdown(slug))
         }}
         title="Copy this page as Markdown, for pasting into an LLM"
-        className="shrink-0 min-h-11 md:min-h-8"
+        className="shrink-0"
       >
         {state === "copied" && copied === "page" ? <Icon name="check" /> : <PageIcon />}
         Copy page
@@ -329,7 +329,7 @@ export function PageActions({ slug, promptBody }: PageActionsProps) {
         aria-expanded={open}
         aria-controls={menuId}
         aria-label="More page actions"
-        className="shrink-0 md:min-h-8 md:w-8"
+        className="shrink-0 lg:min-h-8 lg:w-8"
       >
         <DotsIcon />
       </Button>

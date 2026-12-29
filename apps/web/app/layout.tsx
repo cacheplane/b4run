@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next"
-import { Inter, JetBrains_Mono } from "next/font/google"
+import { Hanken_Grotesk, JetBrains_Mono } from "next/font/google"
 import type { ReactNode } from "react"
 import { COLOR } from "../lib/design-tokens"
 import { Footer } from "./components/Footer"
@@ -10,9 +10,9 @@ import { SOCIAL_CARD, SOCIAL_SITE_NAME } from "./seo/social"
 import { siteJsonLd } from "./seo/structured-data"
 import "./globals.css"
 
-const inter = Inter({
+const hanken = Hanken_Grotesk({
   subsets: ["latin"],
-  variable: "--font-inter",
+  variable: "--font-hanken",
   display: "swap",
 })
 
@@ -53,7 +53,7 @@ export const metadata: Metadata = {
     title: "B4.run: the TypeScript meta-framework for LangGraph.js",
     description:
       "B4.run adds file-system routing, route-local tools, generated types, and HMR to your LangGraph.js stack. You keep the runtime and skip the boilerplate.",
-    // Image is provided by app/opengraph-image.tsx (1200×630, on the paper tokens).
+    // Image is provided by app/opengraph-image.tsx (1200×630).
   },
   twitter: {
     card: SOCIAL_CARD,
@@ -76,7 +76,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={`${inter.variable} ${jetbrainsMono.variable}`}>
+    <html lang="en" className={`${hanken.variable} ${jetbrainsMono.variable}`}>
       <body>
         <a href="#content" className="skip-link">
           Skip to content

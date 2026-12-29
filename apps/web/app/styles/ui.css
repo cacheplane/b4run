@@ -1,76 +1,311 @@
-/* apps/web/app/styles/ui.css — data-ui primitives, the code frame (shared by
-   Pre, RehypeFigure, CodeGroup and the homepage CodePanel), callouts, tables,
-   tabs and steps, docs chrome one-offs, and the off-site link arrow. Components
-   carry data-ui / data-variant attributes; presentation lives here on the
-   tokens. The rules live in @layer components, so a Tailwind utility on the
-   same element (utilities layer) wins over a primitive default. */
+/* apps/web/app/styles/ui.css — data-ui primitives and layout helpers, the code
+   frame, callouts, tables, tabs, steps, and docs chrome. Components carry
+   data-ui / data-variant attributes; presentation lives here on the tokens.
+   The rules live in @layer components, so a Tailwind utility on the same
+   element (utilities layer) or a CSS module (unlayered) wins over a default.
+
+   LAYOUT HELPERS (plain attributes; no React wrapper needed)
+
+   container        The page column: 1180px including the gutter. The header,
+                    every section and the footer use it, so edges line up.
+                    data-size="reading" narrows it to an article column.
+   section          One section gap. Consecutive sections share it: only the
+                    first has top padding, so a gap never doubles. The sections
+                    must be siblings.
+   section-heading  h2 (or h1) + optional p. data-align="center" to centre.
+   panel            Large borderless surface card, 28px radius.
+                    data-tone="tint" is the lime emphasis surface;
+                    data-flush drops the bottom padding for a frame that sits
+                    on the panel's lower edge.
+   frame            Screenshot / media frame, 16px radius. Inside a flush
+                    panel its lower corners are square.
+   rows             Hairline list: every child gets a rule above it.
+   text-link        "Learn more ›"; the › is drawn here, never in markup.
+
+     <section data-ui="section" aria-labelledby="x">
+       <div data-ui="container">
+         <div data-ui="section-heading">
+           <h2 id="x">An agent is a folder.</h2>
+           <p>One muted sentence.</p>
+         </div>
+         <div data-ui="panel"> … <a data-ui="text-link" href="/docs">Read the docs</a></div>
+         <ul data-ui="rows"><li>…</li></ul>
+       </div>
+     </section>
+
+   CONTROLS         button (data-variant primary | accent | secondary | ghost,
+                    data-size md | sm | icon; React: ui/Button.tsx),
+                    icon-button, copy-command, card, chip, kbd, nav-item, icon.
+                    Every control is at least 44px tall below 1024px. */
 
 @layer components {
+  /* ---- Layout helpers ---- */
+  [data-ui="container"] {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: var(--container-page);
+    margin-inline: auto;
+    padding-inline: var(--site-gutter);
+  }
+  [data-ui="container"][data-size="reading"] {
+    max-width: calc(var(--column-reading) + 2 * var(--site-gutter));
+  }
+
+  [data-ui="section"] {
+    padding-block: var(--site-section-gap);
+  }
+  [data-ui="section"] + [data-ui="section"] {
+    padding-top: 0;
+  }
+
+  [data-ui="section-heading"] {
+    margin-bottom: var(--space-8);
+  }
+  [data-ui="section-heading"] :is(h1, h2) {
+    max-width: 22ch;
+    margin: 0;
+    font-size: var(--text-section);
+    line-height: var(--text-section--line-height);
+    font-weight: var(--text-section--font-weight);
+    letter-spacing: var(--text-section--letter-spacing);
+  }
+  [data-ui="section-heading"] p {
+    max-width: 56ch;
+    margin: var(--space-5) 0 0;
+    font-size: var(--text-lede);
+    line-height: var(--text-lede--line-height);
+    color: var(--color-ink-muted);
+  }
+  [data-ui="section-heading"][data-align="center"] {
+    text-align: center;
+  }
+  [data-ui="section-heading"][data-align="center"] :is(h1, h2, p) {
+    margin-inline: auto;
+  }
+
+  [data-ui="panel"] {
+    min-width: 0;
+    padding: var(--space-6);
+    border-radius: var(--radius-panel);
+    background: var(--color-surface);
+    color: var(--color-ink);
+  }
+  [data-ui="panel"][data-tone="tint"] {
+    background: var(--color-relay-tint);
+  }
+  @media (min-width: 48rem) {
+    [data-ui="section-heading"] {
+      margin-bottom: var(--space-12);
+    }
+    [data-ui="panel"] {
+      padding: var(--space-10);
+    }
+  }
+  @media (min-width: 64rem) {
+    [data-ui="panel"] {
+      padding: var(--space-12);
+    }
+  }
+  [data-ui="panel"][data-flush] {
+    padding-bottom: 0;
+    overflow: clip;
+  }
+
+  [data-ui="frame"] {
+    min-width: 0;
+    overflow: clip;
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius-frame);
+    background: var(--color-page);
+  }
+  [data-ui="panel"][data-flush] > [data-ui="frame"]:last-child {
+    border-bottom: 0;
+    border-radius: var(--radius-frame) var(--radius-frame) 0 0;
+  }
+
+  [data-ui="rows"] {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  [data-ui="rows"] > * {
+    padding-block: var(--space-4);
+    border-top: 1px solid var(--color-rule);
+  }
+
+  [data-ui="text-link"] {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: var(--control-lg);
+    font-size: var(--text-control);
+    line-height: var(--text-control--line-height);
+    font-weight: 600;
+    color: var(--color-ink);
+    text-decoration: none;
+  }
+  [data-ui="text-link"]:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  /* The empty alternative text keeps the chevron out of the accessible name. */
+  [data-ui="text-link"]:not([href^="http"])::after {
+    content: "›" / "";
+    font-size: 1.4em;
+    line-height: 1;
+    font-weight: 400;
+  }
+
   /* Off-site links get the arrow from CSS, so an internal link can never carry one.
      Icon-only links opt out with data-no-arrow. */
   a[href^="http"]:not([data-no-arrow])::after {
-    content: " ↗";
+    /* A no-break space: a plain one collapses when the link is a flex box. */
+    content: "\a0↗";
     white-space: nowrap;
   }
 
-  /* Code frame: the dark panel shared by Pre, RehypeFigure, CodeGroup. Ink and
-     rule are restated here so children that use the generic roles follow. This
-     is the template a future dark theme block would follow. */
+  /* ---- Code frame ----
+     The one dark panel: Pre, RehypeFigure and CodeGroup in MDX, CodePanel on
+     the marketing pages. Ink and rule are restated here so children that use
+     the generic roles follow. */
   [data-code-frame] {
     --color-ink: var(--color-panel-ink);
     --color-ink-muted: var(--color-panel-muted);
     --color-rule: var(--color-panel-rule);
     --color-rule-strong: var(--color-panel-muted);
     --color-focus: var(--color-panel-accent);
+    min-width: 0;
+    overflow: clip;
+    border-radius: var(--radius-frame);
     background: var(--color-panel);
     color: var(--color-panel-ink);
-    border: 1px solid var(--color-panel-rule);
+  }
+  /* The frame clips, so a ring on a full-bleed child is drawn inside it. */
+  [data-code-frame] pre:focus-visible {
+    outline-offset: -2px;
   }
   [data-code-header] {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    min-height: var(--control-lg);
+    padding-inline: var(--space-5) var(--space-3);
     background: var(--color-panel-strip);
     border-bottom: 1px solid var(--color-panel-rule);
-    gap: 0.5rem;
   }
   /* Tabs wrap instead of scrolling (see CodeHeaderRow). */
   [data-code-header] > :first-child {
     min-width: 0;
   }
   [data-code-header] > :last-child {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-3);
     flex-shrink: 0;
+  }
+  [data-code-header] a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--control-lg);
+    font-size: var(--text-micro);
+    white-space: nowrap;
+    color: var(--color-panel-muted);
+    text-decoration: underline;
+    text-decoration-color: var(--color-panel-accent);
+    text-underline-offset: 3px;
   }
   /* A tab stays on one line until it alone is wider than the strip, then a
      long file name breaks rather than overflowing the frame. */
   [data-code-tab] {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
     min-width: 0;
+    min-height: var(--control-lg);
+    font-family: var(--font-mono);
+    font-size: var(--text-micro);
+    line-height: var(--text-micro--line-height);
+    text-align: left;
     overflow-wrap: anywhere;
     color: var(--color-panel-dim);
+    transition: color 150ms var(--ease-out);
   }
   [data-code-tab]:is([data-active="true"], [aria-selected="true"]),
   [data-code-tab]:hover {
     color: var(--color-panel-ink);
   }
   [data-code-active-marker] {
+    position: absolute;
+    inset: auto 0 -1px;
+    height: 2px;
     background: var(--color-panel-accent);
   }
-  /* Edge fades on a horizontally scrolling <pre> (CodeBlock's ScrollFade);
-     --code-fade-bg is the measured background under the code. */
-  [data-code-fade="start"] {
-    background: linear-gradient(to right, var(--code-fade-bg, var(--color-panel)), transparent);
+  [data-code-copy] {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--control-sm);
+    height: var(--control-sm);
+    border-radius: var(--radius-control);
+    color: var(--color-panel-dim);
+    transition:
+      color 150ms var(--ease-out),
+      background-color 150ms var(--ease-out);
   }
-  [data-code-fade="end"] {
-    background: linear-gradient(to left, var(--code-fade-bg, var(--color-panel)), transparent);
+  /* Grows the 32px button's hit area to 44px. */
+  [data-code-copy]::after {
+    content: "";
+    position: absolute;
+    inset: -6px;
+  }
+  [data-code-copy]:hover {
+    color: var(--color-panel-ink);
+    background: var(--color-panel-rule);
+  }
+  [data-code-copy][data-copied="true"] {
+    color: var(--color-panel-accent);
+  }
+  [data-code-frame] [data-copy-status="error"] {
+    color: var(--color-panel-removed);
+  }
+  /* A horizontally scrolling <pre> shows a hairline on the edge that hides
+     more code (CodeBlock's ScrollEdges). */
+  [data-code-edge] {
+    position: absolute;
+    inset-block: 0;
+    width: 1px;
+    background: var(--color-panel-dim);
+    pointer-events: none;
+  }
+  [data-code-edge="start"] {
+    left: 0;
+  }
+  [data-code-edge="end"] {
+    right: 0;
   }
   pre {
     font-family: var(--font-mono);
     font-size: var(--text-code);
     line-height: var(--text-code--line-height);
+    tab-size: 2;
   }
   /* Panel colours only inside a frame or prose; a bare <pre> (the homepage
      receipt) sets its own background in its module. */
   [data-code-frame] pre,
   .prose-b4 pre {
+    margin: 0;
+    padding-block: var(--space-5);
+    overflow-x: auto;
     background: var(--color-panel);
     color: var(--color-panel-ink);
+  }
+  /* A <pre> in prose that did not come from a fence (no frame, no line spans). */
+  .prose-b4 pre:not([data-code-frame] pre) {
+    margin-block: var(--space-6);
+    padding-inline: var(--space-5);
+    border-radius: var(--radius-frame);
   }
   /* Shiki line container — rehype-pretty-code wraps each line in <span data-line>
      and emits a literal "\n" newline between adjacent lines. With <pre>'s default
@@ -156,94 +391,120 @@
      wrapper from rehype-pretty-code) don't get block-level line styling. */
   pre [data-line] {
     display: block;
-    padding: 0 0.75rem;
-    border-left: 2px solid transparent;
+    padding-inline: var(--space-5);
+  }
+  /* A numbered line (CodePanel): gutter, then the code. With data-wrap on the
+     <pre> long lines wrap beside the gutter instead of scrolling. */
+  pre [data-line="numbered"] {
+    display: flex;
+    width: max-content;
+    min-width: 100%;
+    padding-inline-start: var(--space-3);
+  }
+  pre [data-line-number] {
+    flex-shrink: 0;
+    min-width: var(--space-8);
+    padding-right: var(--space-3);
+    text-align: right;
+    color: var(--color-panel-dim);
+    user-select: none;
+  }
+  pre[data-wrap] [data-line="numbered"] {
+    width: 100%;
+  }
+  pre[data-wrap] [data-line="numbered"] > :last-child {
+    min-width: 0;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
   }
   /* Highlighted lines (e.g. ```ts {1,3-5} ```) */
   pre [data-highlighted-line] {
     background: color-mix(in srgb, var(--color-panel-accent) 15%, transparent);
-    border-left-color: var(--color-panel-accent);
   }
   /* Diff markers ([!code ++] / [!code --]) */
   pre [data-highlighted-line-id="add"],
   pre .line.diff.add {
-    background: color-mix(in srgb, #c5d985 15%, transparent);
-    border-left-color: #c5d985;
+    background: color-mix(in srgb, var(--color-panel-accent) 15%, transparent);
   }
   pre [data-highlighted-line-id="remove"],
   pre .line.diff.remove {
-    background: color-mix(in srgb, #f0ae95 15%, transparent);
-    border-left-color: #f0ae95;
+    background: color-mix(in srgb, var(--color-panel-removed) 15%, transparent);
   }
 
-  /* Callouts */
+  /* ---- Callouts: a tinted card, no border, no accent bar ---- */
   [data-callout-type] {
-    background: var(--color-relay-tint);
-    border: 1px solid var(--color-rule-strong);
-    border-left: 3px solid var(--color-ink);
-    padding: 1.25rem;
-  }
-  [data-callout-type] > span {
+    padding: var(--space-5) var(--space-6);
+    border-radius: var(--radius-card);
+    background: var(--color-surface);
     color: var(--color-ink);
   }
   [data-callout-label] {
-    color: var(--color-ink);
-    font-size: 0.75rem;
+    margin: 0 0 var(--space-1);
+    font-size: var(--text-small);
+    line-height: var(--text-small--line-height);
     font-weight: 600;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    margin: 0 0 0.5rem;
   }
-  [data-callout-type="tip"] > span {
-    color: var(--color-ok);
+  [data-callout-type="tip"] {
+    background: var(--color-relay-tint);
+  }
+  [data-callout-type="tip"] :is([data-callout-label], span[aria-hidden]) {
+    color: var(--color-relay-ink);
   }
   [data-callout-type="warn"] {
     background: var(--color-warn-tint);
-    border-color: var(--color-warn);
   }
-  [data-callout-type="warn"] > span {
+  [data-callout-type="warn"] :is([data-callout-label], span[aria-hidden]) {
     color: var(--color-warn);
   }
   [data-callout-type="danger"] {
     background: var(--color-danger-tint);
-    border-color: var(--color-danger);
   }
-  [data-callout-type="danger"] > span {
+  [data-callout-type="danger"] :is([data-callout-label], span[aria-hidden]) {
     color: var(--color-danger);
   }
 
-  /* Tables, tabs, steps */
+  /* ---- Tables, tabs, steps ---- */
   [data-prose-table] {
-    border: 1px solid var(--color-rule);
+    overflow-x: auto;
   }
-  .prose-b4 th,
-  [data-prose-tabs] > [role="tablist"] {
-    background: var(--color-relay-tint);
+  [data-prose-table] table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--text-small);
+    line-height: 1.6;
+  }
+  [data-prose-table] :is(th, td) {
+    padding: var(--space-3) var(--space-4) var(--space-3) 0;
+    border-bottom: 1px solid var(--color-rule);
+    text-align: left;
+    vertical-align: top;
+  }
+  [data-prose-table] th {
+    font-weight: 600;
+    color: var(--color-ink-muted);
   }
   [data-prose-tabs] {
-    border: 1px solid var(--color-rule);
+    border-radius: var(--radius-card);
+    background: var(--color-surface);
   }
   [data-prose-tabs] [aria-selected="true"] {
     color: var(--color-ink);
     border-bottom-color: var(--color-ink);
   }
   [data-prose-steps] > li > span {
+    border-radius: var(--radius-control);
     background: var(--color-relay-tint);
-    color: var(--color-ink);
-    border: 1px solid var(--color-rule-strong);
+    color: var(--color-relay-ink);
   }
 
+  /* A small muted label. The family has no eyebrows: nothing sits above a
+     heading, and no label is uppercase, letter-spaced or mono. Remaining uses
+     are being removed page by page; do not add one. */
   [data-ui="eyebrow"] {
-    font-family: var(--font-mono);
-    font-size: var(--text-eyebrow);
-    line-height: var(--text-eyebrow--line-height);
-    font-weight: var(--text-eyebrow--font-weight);
-    letter-spacing: var(--text-eyebrow--letter-spacing);
-    text-transform: uppercase;
+    font-size: var(--text-small);
+    line-height: var(--text-small--line-height);
+    font-weight: 500;
     color: var(--color-ink-muted);
-  }
-  [data-ui="eyebrow"][data-tone="olive"] {
-    color: var(--color-olive);
   }
   [data-ui="eyebrow"][data-tone="tint"] {
     color: var(--color-relay-ink);
@@ -252,108 +513,117 @@
     color: var(--color-panel-muted);
   }
 
+  /* ---- Controls ---- */
   [data-ui="button"] {
     display: inline-flex;
     align-items: center;
-    gap: 0.5rem;
-    min-height: 2.75rem;
-    padding: 0 1.25rem;
-    font-size: 0.875rem;
+    justify-content: center;
+    gap: var(--space-2);
+    min-height: var(--control-lg);
+    padding: 0 var(--space-5);
+    border: 1px solid transparent;
+    border-radius: var(--radius-pill);
+    font-size: var(--text-control);
     font-weight: 600;
-    line-height: 1;
+    line-height: 1.2;
     text-decoration: none;
-    border: 1px solid var(--color-ink);
-    background: var(--color-relay);
-    color: var(--color-ink);
-    cursor: pointer;
+    background: var(--color-ink);
+    color: var(--color-page);
     transition:
-      background-color 120ms ease,
-      border-color 120ms ease;
+      background-color 150ms var(--ease-out),
+      border-color 150ms var(--ease-out);
   }
   [data-ui="button"]:hover {
-    background: var(--color-relay-tint);
+    background: color-mix(in srgb, var(--color-ink) 86%, var(--color-page));
+  }
+  [data-ui="button"][data-variant="accent"] {
+    background: var(--color-relay);
+    color: var(--color-ink);
+  }
+  [data-ui="button"][data-variant="accent"]:hover {
+    background: color-mix(in srgb, var(--color-relay) 88%, var(--color-ink));
   }
   [data-ui="button"][data-variant="secondary"] {
     background: transparent;
+    border-color: var(--color-rule-strong);
     color: var(--color-ink);
   }
   [data-ui="button"][data-variant="secondary"]:hover {
-    background: var(--color-relay-tint);
+    background: var(--color-surface);
+    border-color: var(--color-ink);
   }
   [data-ui="button"][data-variant="ghost"] {
     background: transparent;
-    border-color: var(--color-rule-strong);
     color: var(--color-ink-muted);
     font-weight: 500;
   }
   [data-ui="button"][data-variant="ghost"]:hover {
+    background: var(--color-surface-raised);
     color: var(--color-ink);
-    border-color: var(--color-ink);
   }
-  [data-ui="button"][data-size="sm"] {
-    min-height: 2rem;
-    padding: 0 0.75rem;
-    font-size: 0.75rem;
-    font-family: var(--font-mono);
-    font-weight: 500;
+  [data-ui="button"]:disabled {
+    cursor: default;
+    opacity: 0.5;
   }
-  /* Icon-only control: a 44px square target. */
+  /* Icon-only control: a 44px round target. */
   [data-ui="button"][data-size="icon"] {
-    min-height: 2.75rem;
-    width: 2.75rem;
+    width: var(--control-lg);
     padding: 0;
-    justify-content: center;
+  }
+  [data-ui="button"]:is([data-size="md"], [data-size="sm"]) {
+    padding: 0 var(--space-4);
+    font-size: var(--text-small);
+  }
+  /* The compact sizes apply where a pointer is likely; below 1024px every
+     control keeps the 44px target. */
+  @media (min-width: 64rem) {
+    [data-ui="button"][data-size="md"] {
+      min-height: var(--control-md);
+    }
+    [data-ui="button"][data-size="sm"] {
+      min-height: var(--control-sm);
+      padding: 0 var(--space-3);
+    }
   }
 
-  /* The `$ command` chip in the header, mobile menu, homepage and blog CTA.
-     The wrapper positions the result; the whole chip is the copy button
-     (44px tall below md), with the icon in a trailing span. */
+  /* The `$ command` chip in the mobile menu, on marketing pages and in the
+     blog CTA. The wrapper positions the result; the whole chip is the copy
+     button, with the icon in a trailing span. */
   [data-ui="copy-command"] {
     position: relative;
     display: inline-flex;
+    max-width: 100%;
   }
   [data-ui="copy-command"] > button {
     display: inline-flex;
     align-items: center;
-    gap: 0.5rem;
-    min-height: 2.75rem;
-    padding: 0.5rem 0.5rem 0.5rem 1rem;
+    gap: var(--space-3);
+    min-width: 0;
+    min-height: var(--control-lg);
+    padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
+    border-radius: var(--radius-menu);
     font-family: var(--font-mono);
     font-size: var(--text-code);
     line-height: 1.4;
     text-align: left;
-    color: var(--color-ink-muted);
+    color: var(--color-ink);
     background: var(--color-surface);
-    border: 1px solid var(--color-rule);
-    cursor: pointer;
-    transition: border-color 120ms ease;
-  }
-  @media (min-width: 48rem) {
-    [data-ui="copy-command"] > button {
-      min-height: 0;
-    }
+    transition: background-color 150ms var(--ease-out);
   }
   [data-ui="copy-command"] > button:hover {
-    border-color: var(--color-rule-strong);
+    background: var(--color-surface-raised);
   }
   [data-ui="copy-command"] > button > span:first-child > span {
-    color: var(--color-olive);
+    color: var(--color-ink-muted);
   }
   [data-ui="copy-command"] > button > span:last-child {
     display: inline-flex;
-    padding: 0.25rem;
-    margin-left: 0.25rem;
+    padding: var(--space-1);
     color: var(--color-ink-muted);
-    transition:
-      color 120ms ease,
-      background-color 120ms ease;
+    transition: color 150ms var(--ease-out);
   }
-  [data-ui="copy-command"] > button:hover > span:last-child {
+  [data-ui="copy-command"] > button:is(:hover, [data-copied="true"]) > span:last-child {
     color: var(--color-ink);
-    background: var(--color-relay-tint);
-  }
-  [data-ui="copy-command"] > button[data-copied="true"] > span:last-child {
-    color: var(--color-olive);
   }
   /* The copy result, beneath the chip and out of flow. */
   [data-ui="copy-command"] > [role="status"]:not(.sr-only) {
@@ -361,14 +631,15 @@
     right: 0;
     top: 100%;
     z-index: 10;
-    margin-top: 0.25rem;
-    padding: 0.125rem 0.5rem;
+    margin-top: var(--space-1);
+    padding: 0 var(--space-2);
+    border-radius: var(--radius-control);
     white-space: nowrap;
     font-family: var(--font-sans);
-    font-size: 0.75rem;
+    font-size: var(--text-small);
+    line-height: var(--text-small--line-height);
     color: var(--color-ink-muted);
-    background: var(--color-surface);
-    border: 1px solid var(--color-rule);
+    background: var(--color-surface-raised);
   }
   [data-ui="copy-command"] > [role="status"][data-copy-status="error"] {
     color: var(--color-danger);
@@ -376,28 +647,28 @@
   [data-ui="copy-command"][data-variant="dark"] {
     --color-focus: var(--color-panel-accent);
   }
-  [data-ui="copy-command"][data-variant="dark"] > button,
-  [data-ui="copy-command"][data-variant="dark"] > [role="status"]:not(.sr-only) {
-    color: var(--color-panel-muted);
-    background: var(--color-panel-strip);
-    border-color: var(--color-panel-rule);
+  [data-ui="copy-command"][data-variant="dark"] > button {
+    color: var(--color-panel-ink);
+    background: var(--color-panel-rule);
   }
   [data-ui="copy-command"][data-variant="dark"] > button:hover {
-    border-color: var(--color-panel-muted);
+    background: color-mix(in srgb, var(--color-panel-rule) 85%, var(--color-panel-ink));
   }
   [data-ui="copy-command"][data-variant="dark"] > button > span:first-child > span,
   [data-ui="copy-command"][data-variant="dark"] > button[data-copied="true"] > span:last-child {
     color: var(--color-panel-accent);
   }
-  [data-ui="copy-command"][data-variant="dark"] > button > span:last-child {
+  [data-ui="copy-command"][data-variant="dark"]
+    > button:not([data-copied="true"])
+    > span:last-child {
     color: var(--color-panel-muted);
   }
-  [data-ui="copy-command"][data-variant="dark"] > button:hover > span:last-child {
-    color: var(--color-panel-ink);
-    background: var(--color-panel-rule);
+  [data-ui="copy-command"][data-variant="dark"] > [role="status"]:not(.sr-only) {
+    color: var(--color-panel-muted);
+    background: var(--color-panel-strip);
   }
   [data-ui="copy-command"][data-variant="dark"] > [role="status"][data-copy-status="error"] {
-    color: var(--color-danger-tint);
+    color: var(--color-panel-removed);
   }
 
   /* An anchor card needs block; a <div data-ui="card"> may carry flex/grid
@@ -406,17 +677,16 @@
     display: block;
   }
   [data-ui="card"] {
-    border: 1px solid var(--color-rule);
-    background: var(--color-page);
+    min-width: 0;
+    padding: var(--space-6);
+    border-radius: var(--radius-card);
+    background: var(--color-surface);
     color: inherit;
     text-decoration: none;
-    transition:
-      background-color 120ms ease,
-      border-color 120ms ease;
+    transition: background-color 150ms var(--ease-out);
   }
   a[data-ui="card"]:hover {
-    background: var(--color-relay-tint);
-    border-color: var(--color-rule-strong);
+    background: var(--color-surface-raised);
   }
 
   [data-ui="icon"] {
@@ -438,20 +708,19 @@
   /* Docs sidebar / mobile docs nav / TOC entries. */
   [data-ui="nav-item"] {
     display: block;
-    border-left: 3px solid transparent;
+    border-radius: var(--radius-control);
     color: var(--color-ink-muted);
     transition:
-      color 120ms ease,
-      background-color 120ms ease;
+      color 150ms var(--ease-out),
+      background-color 150ms var(--ease-out);
   }
   [data-ui="nav-item"]:hover {
     color: var(--color-ink);
-    background: var(--color-surface);
+    background: var(--color-surface-raised);
   }
   [data-ui="nav-item"]:is([aria-current="page"], [aria-current="location"]) {
     background: var(--color-relay-tint);
-    color: var(--color-ink);
-    border-left-color: var(--color-ink);
+    color: var(--color-relay-ink);
     font-weight: 600;
   }
 
@@ -460,76 +729,140 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 2.75rem;
-    height: 2.75rem;
+    width: var(--control-lg);
+    height: var(--control-lg);
+    border: 0;
+    border-radius: var(--radius-pill);
     color: var(--color-ink-muted);
     background: transparent;
-    border: 0;
-    cursor: pointer;
     transition:
-      color 120ms ease,
-      background-color 120ms ease;
+      color 150ms var(--ease-out),
+      background-color 150ms var(--ease-out);
   }
   [data-ui="icon-button"]:hover {
     color: var(--color-ink);
-    background: var(--color-surface);
+    background: var(--color-surface-raised);
   }
 
   /* Tag filter chips on the blog; the active filter carries aria-current="page". */
   [data-ui="chip"] {
     display: inline-flex;
     align-items: center;
-    min-height: 44px;
-    padding: 8px 12px;
-    border: 1px solid var(--color-rule);
+    min-height: var(--control-lg);
+    padding: 0 var(--space-4);
+    border-radius: var(--radius-pill);
+    background: var(--color-surface);
     color: var(--color-ink-muted);
-    font-size: 12px;
+    font-size: var(--text-small);
+    line-height: var(--text-small--line-height);
     text-decoration: none;
     transition:
-      border-color 120ms ease,
-      color 120ms ease;
+      background-color 150ms var(--ease-out),
+      color 150ms var(--ease-out);
   }
   [data-ui="chip"]:hover {
-    border-color: var(--color-rule-strong);
+    background: var(--color-surface-raised);
     color: var(--color-ink);
   }
   [data-ui="chip"][aria-current="page"] {
-    background: var(--color-relay);
-    color: var(--color-ink);
-    border-color: var(--color-ink);
+    background: var(--color-relay-tint);
+    color: var(--color-relay-ink);
+    font-weight: 600;
+  }
+  @media (min-width: 64rem) {
+    [data-ui="chip"] {
+      min-height: var(--control-sm);
+      padding: 0 var(--space-3);
+    }
   }
 
-  /* Small square keycap / ESC chips. */
+  /* Keycap / ESC chips. */
   [data-ui="kbd"] {
+    padding: 0 var(--space-2);
+    border-radius: var(--radius-control);
     font-family: var(--font-mono);
-    font-size: 10px;
+    font-size: 11px;
+    line-height: 20px;
     color: var(--color-ink-muted);
-    border: 1px solid var(--color-rule-strong);
-    padding: 0.125rem 0.375rem;
+    background: var(--color-surface-raised);
   }
 
-  /* Docs chrome one-offs: search dialog (the scrim is the dialog element, the
-     panel its first child), page-actions menu, sidebar marker. */
+  /* ---- Reading layout (docs and blog posts): full-bleed, a tinted rail on
+     the left from 768px, the article column, and the TOC from 1280px. The
+     rails stick below the header and scroll on their own. ---- */
+  [data-ui="reading-layout"] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  [data-ui="reading-layout"] > aside {
+    display: none;
+  }
+  [data-ui="reading-layout"] > main {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    max-width: calc(var(--column-reading) + 2 * var(--site-gutter));
+    padding: var(--space-6) var(--site-gutter) var(--space-16);
+  }
+  @media (min-width: 48rem) {
+    [data-ui="reading-layout"] {
+      grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+    }
+    [data-ui="reading-layout"] > aside {
+      position: sticky;
+      top: var(--header-h);
+      align-self: start;
+      height: calc(100dvh - var(--header-h));
+      overflow-y: auto;
+    }
+    /* Rows pad themselves by --space-3, so their text sits on the gutter and
+       lines up with the header logo. */
+    [data-ui="reading-layout"] > aside[data-rail="nav"] {
+      display: block;
+      padding: var(--space-6) calc(var(--site-gutter) - var(--space-3)) var(--space-10);
+      background: var(--color-surface);
+    }
+    [data-ui="reading-layout"] > main {
+      padding-block: var(--space-10) var(--space-20);
+    }
+  }
+  @media (min-width: 80rem) {
+    [data-ui="reading-layout"] {
+      grid-template-columns:
+        var(--sidebar-width) minmax(0, 1fr)
+        calc(var(--toc-width) + var(--site-gutter));
+    }
+    [data-ui="reading-layout"] > aside[data-rail="toc"] {
+      display: block;
+      padding: var(--space-10) var(--site-gutter) var(--space-10) 0;
+    }
+  }
+
+  /* ---- Docs chrome: search dialog (the scrim is the dialog element, the
+     panel its first child) and the page-actions menu. ---- */
   [data-docs-search-dialog] {
     background: color-mix(in srgb, var(--color-ink) 40%, transparent);
   }
   [data-docs-search-dialog] > div {
+    max-width: 640px;
+    border-radius: var(--radius-card);
     background: var(--color-page);
-    border: 1px solid var(--color-rule-strong);
+  }
+  [data-docs-search-dialog] [role="option"] {
+    margin-inline: var(--space-2);
+    border-radius: var(--radius-menu);
   }
   [data-docs-search-dialog] [data-active="true"] {
     background: var(--color-relay-tint);
   }
-  [data-docs-search-dialog] [data-active="true"] [data-ui="eyebrow"] {
-    color: var(--color-ink);
-  }
   [data-page-actions] [role="menu"] {
+    max-width: calc(100vw - 2 * var(--site-gutter));
+    padding: var(--space-1);
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius-menu);
     background: var(--color-page);
-    border: 1px solid var(--color-rule-strong);
-    max-width: calc(100vw - 3rem);
   }
-  [data-docs-sidebar] > p > span {
-    background: var(--color-relay);
-    border-radius: 50%;
+  [data-page-actions] [role="menuitem"] {
+    border-radius: var(--radius-control);
   }
 }

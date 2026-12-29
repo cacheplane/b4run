@@ -1,9 +1,8 @@
 import type { CtaId } from "../lib/analytics/events"
 import { UPDATES_FORM_ENABLED } from "../lib/growth/updates-enabled"
 import { BrandLogo } from "./BrandLogo"
-import headerStyles from "./homepage/header.module.css"
-import { NAVLOG_DEMO_URL } from "./site-links"
-import { Eyebrow } from "./ui/Eyebrow"
+import styles from "./footer.module.css"
+import { BRAND_KIT_PATH, DOWNLOAD_PATH, NAVLOG_DEMO_URL } from "./site-links"
 import { SiteLink } from "./ui/SiteLink"
 
 interface LinkItem {
@@ -11,6 +10,7 @@ interface LinkItem {
   readonly href: string
   /** Same-origin files (RSS, llms.txt) must bypass the client router and open in a new tab. */
   readonly target?: "_blank"
+  readonly download?: true
   /** Gives the link a call-to-action id for click signals. */
   readonly ctaId?: CtaId
 }
@@ -24,23 +24,25 @@ const COLUMNS: readonly Column[] = [
   {
     heading: "Product",
     items: [
+      { label: "Agent Workspace", href: DOWNLOAD_PATH, ctaId: "footer_download" },
+      { label: "Framework", href: "/framework", ctaId: "footer_framework" },
       { label: "Docs", href: "/docs" },
-      { label: "Examples", href: "https://github.com/cacheplane/b4run/tree/main/examples" },
       { label: "Live demo", href: NAVLOG_DEMO_URL, ctaId: "footer_live_demo" },
-      { label: "Blog", href: "/blog" },
-      ...(UPDATES_FORM_ENABLED
-        ? [{ label: "Updates", href: "/updates", ctaId: "footer_updates" } as const]
-        : []),
+      { label: "Examples", href: "https://github.com/cacheplane/b4run/tree/main/examples" },
     ],
   },
   {
     heading: "Resources",
     items: [
+      { label: "Blog", href: "/blog" },
+      ...(UPDATES_FORM_ENABLED
+        ? [{ label: "Updates", href: "/updates", ctaId: "footer_updates" } as const]
+        : []),
       { label: "GitHub", href: "https://github.com/cacheplane/b4run", ctaId: "footer_github" },
       { label: "npm", href: "https://www.npmjs.com/org/b4run", ctaId: "footer_npm" },
-      { label: "LangGraph.js", href: "https://www.langchain.com/langgraph" },
       { label: "RSS feed", href: "/blog/rss.xml", target: "_blank", ctaId: "footer_rss" },
       { label: "llms.txt", href: "/llms.txt", target: "_blank" },
+      { label: "Brand kit", href: BRAND_KIT_PATH, download: true },
     ],
   },
   {
@@ -57,13 +59,14 @@ const COLUMNS: readonly Column[] = [
   },
 ]
 
-function FooterLink({ label, href, target, ctaId }: LinkItem) {
+function FooterLink({ label, href, target, download, ctaId }: LinkItem) {
   return (
     <SiteLink
       href={href}
       {...(target !== undefined ? { target } : {})}
+      {...(download !== undefined ? { download } : {})}
       {...(ctaId !== undefined ? { "data-cta-id": ctaId } : {})}
-      className="text-sm text-ink-muted hover:text-ink transition-colors block py-0.5"
+      className={styles.link}
     >
       {label}
     </SiteLink>
@@ -72,36 +75,31 @@ function FooterLink({ label, href, target, ctaId }: LinkItem) {
 
 export function Footer() {
   return (
-    <footer data-site-footer data-signal-surface="footer" className="bg-page border-t border-rule">
-      <div className={`${headerStyles.column} pt-16 pb-10`}>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-10 md:gap-8">
-          <div className="col-span-2 md:col-span-1">
-            <BrandLogo imageClassName="h-7" variant="dark" />
-            <p className="text-sm text-ink-muted mt-3 leading-relaxed max-w-[28ch]">
-              An agent framework, the way I'd build it.
-            </p>
+    <footer data-site-footer data-signal-surface="footer" className={styles.footer}>
+      <div data-ui="container" className={styles.inner}>
+        <div className={styles.grid}>
+          <div className={styles.brand}>
+            <BrandLogo variant="dark" />
+            <p className={styles.tagline}>Dropbox for agents.</p>
           </div>
           {COLUMNS.map((col) => (
-            <div key={col.heading} className="flex flex-col gap-1">
-              <Eyebrow className="mb-3">{col.heading}</Eyebrow>
-              {col.items.map((item) => (
-                <FooterLink key={item.label} {...item} />
-              ))}
+            <div key={col.heading} className={styles.column}>
+              <h2>{col.heading}</h2>
+              <ul>
+                {col.items.map((item) => (
+                  <li key={item.label}>
+                    <FooterLink {...item} />
+                  </li>
+                ))}
+              </ul>
             </div>
           ))}
         </div>
-        <div className="mt-12 pt-6 border-t border-rule flex flex-col md:flex-row gap-2 md:justify-between text-xs text-ink-muted">
-          <span>{`© ${new Date().getFullYear()} B4.run. MIT-licensed.`}</span>
-          <span>
-            Made with{" "}
-            <SiteLink
-              href="https://brianflove.com"
-              className="underline decoration-olive underline-offset-4 hover:text-ink"
-            >
-              b-love
-            </SiteLink>
-            . Built on the LangChain ecosystem.
-          </span>
+        <div className={styles.base}>
+          <p>{`© ${new Date().getFullYear()} B4.run`}</p>
+          <p>
+            Built by <SiteLink href="https://liveloveapp.com">LiveLoveApp</SiteLink>
+          </p>
         </div>
       </div>
     </footer>

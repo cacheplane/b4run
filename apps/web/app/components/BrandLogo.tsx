@@ -4,11 +4,7 @@ import Link from "next/link"
 interface Props {
   readonly className?: string
   readonly imageClassName?: string
-  /**
-   * Logo color variant.
-   * - `light` (default) — white logo, for use on dark backgrounds (header)
-   * - `dark` — black logo, for use on light backgrounds (footer in daylight context)
-   */
+  /** `dark` is the black logo for light surfaces; `light` (default) the white one for dark. */
   readonly variant?: "light" | "dark"
 }
 
@@ -20,7 +16,7 @@ export function BrandLogo({ className, imageClassName, variant = "light" }: Prop
   return (
     <Link
       href="/"
-      className={`inline-flex items-center text-ink ${className ?? ""}`}
+      className={`inline-flex min-h-11 shrink-0 items-center text-ink ${className ?? ""}`}
       aria-label="B4.run home"
     >
       <Image

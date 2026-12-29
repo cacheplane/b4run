@@ -1,6 +1,6 @@
-/** Every `--name: value;` inside the `@theme { … }` block. Parses the first `@theme` block only. */
+/** Every `--name: value;` inside the `@theme { … }` (or `@theme static { … }`) block. Parses the first `@theme` block only. */
 export function themeTokens(css: string): Record<string, string> {
-  const block = /@theme\s*{([\s\S]*?)\n}/.exec(css)?.[1] ?? ""
+  const block = /@theme(?:\s+static)?\s*{([\s\S]*?)\n}/.exec(css)?.[1] ?? ""
   const out: Record<string, string> = {}
   // `[\w*-]` so the wildcard resets (`--radius-*: initial`) are captured too.
   for (const m of block.matchAll(/^\s*(--[\w*-]+):\s*([^;]+);/gm))

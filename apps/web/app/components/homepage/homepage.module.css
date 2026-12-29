@@ -2,13 +2,14 @@
   background: var(--color-page);
   color: var(--color-ink);
   font-family: var(--font-sans);
-  padding: 0 40px 72px;
+  padding: 0 var(--site-gutter) 72px;
   /* The hero's eclipse crops at the page edge and under the header. `clip`
      is not a scroll container, so nothing inside becomes scrollable. */
   overflow: clip;
 }
 .container {
-  max-width: 1200px;
+  /* The content width of the shared container (its 1180px include the gutters). */
+  max-width: calc(var(--container-page) - 2 * var(--site-gutter));
   margin: auto;
 }
 .home * {
@@ -17,10 +18,10 @@
 .home a {
   color: inherit;
   /* Links inherit the text colour, so an underline is what marks them (WCAG
-     1.4.1): the docs' olive, thicker on hover. Overrides need more than one
+     1.4.1): the text's own ink, thicker on hover. Overrides need more than one
      class, because this is (0,1,1) and lives in its own module. */
   text-decoration-line: underline;
-  text-decoration-color: var(--color-olive);
+  text-decoration-color: currentColor;
   text-decoration-thickness: 1px;
   text-underline-offset: 3px;
   transition: text-decoration-thickness 120ms ease;
@@ -28,11 +29,8 @@
 .home a:hover {
   text-decoration-thickness: 2px;
 }
-/* On the dark panels the olive disappears; the panel accent takes its place. */
+/* On the dark panels the underline takes the panel accent. */
 .takeaway a[href] {
-  text-decoration-color: var(--color-panel-accent);
-}
-.codeHeading a[href] {
   text-decoration-color: var(--color-panel-accent);
 }
 /* Copy left, the scaffold terminal right; stacked below 960px. */
@@ -70,7 +68,7 @@
   margin: 12px 0 0;
   font-size: 15px;
   font-weight: 500;
-  color: var(--color-olive);
+  color: var(--color-ink-muted);
 }
 /* The eyebrow stays on one line in both the fallback and the loaded mono font,
    so the font swap never shifts the hero. */
@@ -134,107 +132,6 @@
     height: 200px;
   }
 }
-.codePanel {
-  --color-focus: var(--color-panel-accent);
-  background: var(--color-panel);
-  color: var(--color-panel-ink);
-  min-width: 0;
-}
-.codeHeading {
-  display: flex;
-  justify-content: space-between;
-  gap: 14px;
-  padding: 2px 18px;
-  align-items: center;
-  font:
-    11px / 1.6 var(--font-mono),
-    monospace;
-  border-bottom: 1px solid var(--color-panel-rule);
-  color: var(--color-panel-muted);
-}
-.codeHeading > span {
-  display: flex;
-  align-items: center;
-  min-height: 44px;
-  overflow-wrap: anywhere;
-}
-.codeHeading a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  white-space: nowrap;
-  text-underline-offset: 3px;
-  color: inherit;
-}
-.code {
-  margin: 0;
-  padding: 18px 12px 20px;
-  font:
-    13px / 1.9 var(--font-mono),
-    monospace;
-  overflow-x: auto;
-  background: transparent;
-  color: var(--color-panel-ink);
-  tab-size: 2;
-}
-.code code {
-  font: inherit;
-}
-.codeLine {
-  display: flex;
-  width: max-content;
-  min-width: 100%;
-  padding-right: 16px;
-  border-left: 2px solid transparent;
-}
-.lineNumber {
-  min-width: 36px;
-  padding-right: 12px;
-  text-align: right;
-  color: var(--color-panel-dim);
-  user-select: none;
-}
-.highlightLine {
-  background: color-mix(in srgb, var(--color-panel-accent) 15%, transparent);
-  border-left-color: var(--color-panel-accent);
-}
-.fold {
-  display: block;
-  background: var(--color-panel-strip);
-  color: var(--color-panel-ink);
-  border: 1px solid var(--color-panel-rule);
-  padding: 9px 12px;
-  font:
-    11px / 1.6 var(--font-mono),
-    monospace;
-  cursor: pointer;
-  margin: 16px 18px 0;
-  min-height: 44px;
-}
-.foldMarker {
-  border-left: 2px solid transparent;
-  display: block;
-  color: var(--color-panel-dim);
-  font-style: italic;
-}
-.codeFooter {
-  border-top: 1px solid var(--color-panel-rule);
-  padding: 12px 18px;
-  display: flex;
-  gap: 14px;
-  align-items: center;
-  font-size: 11px;
-  color: var(--color-panel-muted);
-}
-.codeFooter button {
-  color: var(--color-panel-ink);
-  background: transparent;
-  border: 1px solid var(--color-panel-rule);
-  padding: 8px 10px;
-  min-height: 44px;
-  white-space: nowrap;
-  cursor: pointer;
-}
 .takeaway h2 {
   font-size: clamp(34px, 4.8vw, 54px);
   line-height: 1.06;
@@ -272,7 +169,7 @@
 }
 @media (max-width: 760px) {
   .home {
-    padding: 0 24px 48px;
+    padding-bottom: 48px;
   }
   .hero {
     padding-top: 40px;
@@ -292,27 +189,13 @@
   .takeaway .command {
     white-space: normal;
   }
-  .code {
-    font-size: 12px;
-  }
 }
 @media (max-width: 430px) {
-  .home {
-    padding-right: 18px;
-    padding-left: 18px;
-  }
   .hero h1 {
     font-size: 43px;
   }
   .lede {
     font-size: 17px;
-  }
-  .codeHeading {
-    flex-wrap: wrap;
-    row-gap: 0;
-  }
-  .codeFooter {
-    flex-wrap: wrap;
   }
   .takeaway {
     padding: 22px;
@@ -327,17 +210,4 @@
   min-height: 44px;
   font-size: 13px;
   text-underline-offset: 5px;
-}
-/* Kept last: biome's noDescendingSpecificity wants these more specific
-   .wrapCode rules after the plain .codeLine and .lineNumber rules. */
-.wrapCode .codeLine {
-  width: 100%;
-}
-.wrapCode .lineNumber {
-  flex-shrink: 0;
-}
-.wrapCode .codeLine > span:last-child {
-  min-width: 0;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
 }

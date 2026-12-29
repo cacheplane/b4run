@@ -25,7 +25,7 @@ export function PostHeader({ post }: { readonly post: Post }) {
   return (
     <header className="mb-8 pb-8 border-b border-rule">
       <div className="mb-2">
-        <Eyebrow tone="olive">{eyebrow}</Eyebrow>
+        <Eyebrow>{eyebrow}</Eyebrow>
       </div>
       <h1 className="text-h1 text-ink mb-3">{post.title}</h1>
       <p className="text-lg text-ink-muted leading-relaxed">{post.description}</p>

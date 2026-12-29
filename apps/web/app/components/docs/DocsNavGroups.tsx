@@ -14,7 +14,7 @@ interface Props {
 
 // The focus ring is global (base.css); the marker is hidden so the › is the only glyph.
 const SUMMARY_CLASS =
-  "flex cursor-pointer list-none items-center justify-between px-3 text-ink-muted hover:bg-surface hover:text-ink transition-colors [&::-webkit-details-marker]:hidden"
+  "flex cursor-pointer list-none items-center justify-between rounded-control px-3 text-ink hover:bg-surface-raised transition-colors [&::-webkit-details-marker]:hidden"
 
 /** Scroll `item` into the middle third of its scrolling ancestor, if it is out of view. */
 function revealInScroller(item: HTMLElement) {
@@ -53,7 +53,7 @@ export function DocsNavGroups({ pathname, variant, onNavigate }: Props) {
         return (
           <details key={section.label} open={activeSection} className="group">
             <summary className={`${SUMMARY_CLASS} ${menu ? "min-h-11 py-2" : "py-1.5"}`}>
-              <span className="text-sm font-semibold">{section.label}</span>
+              <span className="text-small font-semibold">{section.label}</span>
               <span aria-hidden className="text-xs transition-transform group-open:rotate-90">
                 ›
               </span>
@@ -69,7 +69,11 @@ export function DocsNavGroups({ pathname, variant, onNavigate }: Props) {
                       {...(active ? { "aria-current": "page" as const } : {})}
                       {...(menu ? {} : { "data-docs-nav-item": "" })}
                       data-ui="nav-item"
-                      className={menu ? "text-sm px-3 py-2" : "text-sm pl-[9px] pr-3 py-1.5"}
+                      className={
+                        menu
+                          ? "flex min-h-11 items-center text-small px-3 py-2"
+                          : "text-small px-3 py-1.5"
+                      }
                     >
                       {item.label}
                     </IntentLink>

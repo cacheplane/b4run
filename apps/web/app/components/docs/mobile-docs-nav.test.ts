@@ -19,7 +19,7 @@ describe("MobileDocsNav", () => {
     for (const summary of markup.matchAll(/<summary class="([^"]+)"/g)) {
       // The global :focus-visible ring must not be suppressed.
       expect(summary[1]).not.toContain("focus-visible:outline-none")
-      expect(summary[1]).not.toMatch(/rounded/)
+      expect(summary[1]).toContain("rounded-control")
     }
     expect(disclosures.filter(([, attributes]) => attributes?.includes("open"))).toHaveLength(1)
     expect(disclosures.find(([, attributes]) => attributes?.includes("open"))?.[2]).toContain(

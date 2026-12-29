@@ -45,7 +45,7 @@ describe("docs on-this-page", () => {
     expect(tocLinks(container)).toEqual(["A minimal tool"])
   })
 
-  it("renders a collapsible mobile outline hidden at lg", async () => {
+  it("renders a collapsible mobile outline hidden once the desktop outline shows at xl", async () => {
     location.pathname = "/docs/tools"
     setArticle('<h2 id="shared-tools">Shared tools</h2>')
     const container = document.createElement("div")
@@ -54,7 +54,7 @@ describe("docs on-this-page", () => {
     roots.push(root)
     await act(async () => root.render(<MobileDocsTOC />))
     const details = container.querySelector("details")
-    expect(details?.className).toContain("lg:hidden")
+    expect(details?.className).toContain("xl:hidden")
     expect(details?.querySelector("summary")?.textContent).toContain("On this page")
     expect(tocLinks(container)).toEqual(["Shared tools"])
     details?.setAttribute("open", "")

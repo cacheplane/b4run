@@ -38,8 +38,6 @@
   font-family: var(--font-mono);
   font-size: 11px;
   font-weight: 500;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
   fill: var(--color-ink-muted);
 }
 .zoneDot {
@@ -56,7 +54,7 @@
   stroke: var(--color-rule-strong);
 }
 .lib {
-  fill: var(--color-surface-sunk);
+  fill: var(--color-surface-raised);
   stroke: var(--color-rule-strong);
 }
 .ext {

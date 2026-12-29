@@ -39,9 +39,7 @@ export default async function TagPage({ params }: PageProps) {
           <Link href="/blog" className="text-sm text-ink-muted hover:text-ink mb-4 inline-block">
             ← All posts
           </Link>
-          <h1 className="text-h1 text-ink mb-8">
-            Posts tagged <span className="text-olive">{tag}</span>
-          </h1>
+          <h1 className="text-h1 text-ink mb-8">Posts tagged {tag}</h1>
           <TagChips tags={allTags} activeTag={tag} />
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {posts.map((post) => (

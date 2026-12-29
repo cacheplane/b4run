@@ -70,15 +70,14 @@ const SHORTCUTS = "Meta+K Control+K /"
 export function DocsSearchTrigger() {
   return (
     <Button
-      variant="ghost"
-      size="sm"
+      variant="secondary"
       onClick={openDocsSearch}
       onPointerEnter={() => void loadDocsSearchIndex().catch(() => {})}
       onFocus={() => void loadDocsSearchIndex().catch(() => {})}
       aria-haspopup="dialog"
       aria-keyshortcuts={SHORTCUTS}
       data-docs-search-trigger
-      className="w-full justify-between mb-6"
+      className="w-full justify-between mb-4 bg-page font-normal"
     >
       <span className="flex items-center gap-2">
         <Icon name="search" />
@@ -299,7 +298,7 @@ export function DocsSearch() {
       className="fixed inset-0 z-50 m-0 h-dvh max-h-none w-full max-w-none items-start justify-center border-0 p-0 pt-[12vh] backdrop:bg-transparent open:flex"
     >
       {/* The scrim and the panel are styled by ui.css ([data-docs-search-dialog]). */}
-      <div className="w-full max-w-xl mx-4 overflow-hidden">
+      <div className="w-full mx-4 overflow-hidden">
         <div className="flex items-center gap-3 px-4 py-3 border-b border-rule">
           <Icon name="search" className="text-ink-muted" />
           <input
@@ -321,7 +320,7 @@ export function DocsSearch() {
             }}
             onKeyDown={onInputKey}
             placeholder="Search B4.run docs..."
-            className="flex-1 min-w-0 bg-transparent text-ink placeholder:text-ink-muted text-sm"
+            className="flex-1 min-w-0 bg-transparent rounded-control px-2 text-ink placeholder:text-ink-muted text-body-docs"
           />
           <button type="button" onClick={close} aria-label="Close search" data-ui="kbd">
             ESC
@@ -337,7 +336,7 @@ export function DocsSearch() {
               setScope(event.target.value as DocsArea | "all")
               setActive(0)
             }}
-            className="min-h-11 border border-rule-strong bg-page px-3"
+            className="min-h-11 rounded-control border border-rule-strong bg-page px-3"
           >
             <option value="app">App</option>
             <option value="framework">Framework</option>
@@ -357,7 +356,7 @@ export function DocsSearch() {
             <button
               type="button"
               onClick={load}
-              className="text-sm text-ink underline decoration-olive underline-offset-2"
+              className="text-sm text-ink underline underline-offset-2"
             >
               Try again
             </button>

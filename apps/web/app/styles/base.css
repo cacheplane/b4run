@@ -1,7 +1,7 @@
 /* apps/web/app/styles/base.css — document-level rules on the tokens. */
 html {
   color-scheme: light;
-  scroll-padding-top: var(--header-h);
+  scroll-padding-top: calc(var(--header-h) + var(--space-4));
 }
 
 @layer base {
@@ -9,6 +9,16 @@ html {
     @apply bg-page text-ink font-sans antialiased;
     margin: 0;
     min-height: 100vh;
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    /* `clip`, never `hidden`: a scroll container here would break sticky rails. */
+    overflow-x: clip;
+  }
+  /* Tailwind v4 leaves buttons with the default arrow cursor. */
+  button:not(:disabled),
+  [role="button"],
+  summary {
+    cursor: pointer;
   }
 }
 
@@ -17,11 +27,11 @@ html {
   color: var(--color-ink);
 }
 
-/* One focus ring for the whole site. Controls on the dark panel restate
-   --color-focus (see ui.css [data-code-frame]). */
+/* One focus ring for the whole site: 2px ink, 2px off the control. Controls on
+   the dark panel restate --color-focus (see ui.css [data-code-frame]). */
 :focus-visible {
   outline: var(--ring-width) solid var(--color-focus);
-  outline-offset: 3px;
+  outline-offset: var(--ring-offset);
 }
 
 /* The skip link focuses the main landmark programmatically; it is a target,
@@ -52,20 +62,21 @@ body:has([data-docs-layout]) [data-site-footer] {
 /* First focusable element on every page (app/layout.tsx). */
 .skip-link {
   position: absolute;
-  top: 0.75rem;
-  left: 0.75rem;
+  top: var(--space-3);
+  left: var(--site-gutter);
   z-index: 100;
-  padding: 0.625rem 1rem;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--control-lg);
+  padding-inline: var(--space-5);
+  border-radius: var(--radius-pill);
   background: var(--color-ink);
   color: var(--color-page);
-  font-size: 0.875rem;
+  font-size: var(--text-control);
   font-weight: 600;
-  text-decoration: underline;
-  text-decoration-color: var(--color-relay);
-  text-underline-offset: 4px;
+  text-decoration: none;
   transform: translateY(calc(-100% - 1rem));
 }
 .skip-link:focus {
   transform: none;
-  outline-color: var(--color-focus);
 }

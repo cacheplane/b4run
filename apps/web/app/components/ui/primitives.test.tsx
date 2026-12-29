@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs"
+import { resolve } from "node:path"
 import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, it } from "vitest"
 import { Button } from "./Button"
@@ -7,13 +9,51 @@ import { Eyebrow } from "./Eyebrow"
 import { ICON_NAMES, Icon } from "./Icon"
 import { SiteLink } from "./SiteLink"
 
+const ui = readFileSync(resolve(__dirname, "../../styles/ui.css"), "utf8")
+/** The declarations of the first rule whose selector is exactly `selector`. */
+const rule = (selector: string) => {
+  const at = ui.indexOf(`\n  ${selector} {`)
+  expect(at, selector).toBeGreaterThanOrEqual(0)
+  return ui.slice(ui.indexOf("{", at) + 1, ui.indexOf("}", at))
+}
+
+describe("primitive styles", () => {
+  it("buttons are 44px pills: ink by default, lime under ink text for the accent", () => {
+    const button = rule('[data-ui="button"]')
+    expect(button).toContain("min-height: var(--control-lg)")
+    expect(button).toContain("border-radius: var(--radius-pill)")
+    expect(button).toContain("background: var(--color-ink)")
+    const accent = rule('[data-ui="button"][data-variant="accent"]')
+    expect(accent).toContain("background: var(--color-relay)")
+    expect(accent).toContain("color: var(--color-ink)")
+  })
+
+  it("compact button sizes apply only from 1024px, so touch targets stay 44px", () => {
+    const small = ui.indexOf("min-height: var(--control-sm)")
+    expect(ui.lastIndexOf("@media (min-width: 64rem)", small)).toBeGreaterThan(
+      ui.indexOf('[data-ui="button"][data-size="icon"]'),
+    )
+  })
+
+  it("cards and callouts are borderless tints", () => {
+    for (const selector of ['[data-ui="card"]', "[data-callout-type]"]) {
+      expect(rule(selector)).toContain("background: var(--color-surface)")
+      expect(rule(selector)).toContain("border-radius: var(--radius-card)")
+      expect(rule(selector)).not.toMatch(/border(-left)?:/)
+    }
+  })
+
+  it("the container shares one width and one gutter", () => {
+    const container = rule('[data-ui="container"]')
+    expect(container).toContain("max-width: var(--container-page)")
+    expect(container).toContain("padding-inline: var(--site-gutter)")
+  })
+})
+
 describe("primitives", () => {
   it("Eyebrow renders a data-ui paragraph with a tone", () => {
     expect(renderToStaticMarkup(<Eyebrow>Docs</Eyebrow>)).toBe(
       '<p data-ui="eyebrow" data-tone="muted">Docs</p>',
-    )
-    expect(renderToStaticMarkup(<Eyebrow tone="olive">Blog</Eyebrow>)).toContain(
-      'data-tone="olive"',
     )
     expect(renderToStaticMarkup(<Eyebrow tone="tint">Essay</Eyebrow>)).toBe(
       '<p data-ui="eyebrow" data-tone="tint">Essay</p>',
@@ -41,6 +81,18 @@ describe("primitives", () => {
     expect(link).toMatch(/^<a /)
     expect(link).toContain('data-ui="button" data-variant="secondary" data-size="sm"')
     expect(link).toContain('href="/docs"')
+  })
+
+  it("Button renders the lime accent variant and the 36px size", () => {
+    expect(
+      renderToStaticMarkup(
+        <Button href="/app/download" variant="accent" size="md">
+          Download
+        </Button>,
+      ),
+    ).toBe(
+      '<a data-ui="button" data-variant="accent" data-size="md" href="/app/download">Download</a>',
+    )
   })
 
   it("Button forwards button attributes and lets type override the default", () => {

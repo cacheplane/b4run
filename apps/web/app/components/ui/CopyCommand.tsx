@@ -7,7 +7,7 @@ import { Icon } from "./Icon"
 
 interface CopyCommandProps {
   readonly command: string
-  /** light on paper (default); dark on the code panel (blog CTA, homepage takeaway). */
+  /** light on the page (default); dark on the code panel (blog CTA, homepage takeaway). */
   readonly variant?: "light" | "dark"
   readonly className?: string
   /** Where the chip sits; when set, a copy is reported as an install signal. */

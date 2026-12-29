@@ -2,7 +2,6 @@
 
 import {
   Children,
-  type CSSProperties,
   createContext,
   Fragment,
   type HTMLAttributes,
@@ -69,18 +68,18 @@ export function Pre({ children, className, ...rest }: PreProps) {
 
   if (headless) {
     return (
-      <ScrollFade scrollerRef={ref}>
-        <pre ref={ref} className={`overflow-x-auto pl-3 pr-4 py-3 ${className ?? ""}`} {...rest}>
+      <ScrollEdges scrollerRef={ref}>
+        <pre ref={ref} {...(className ? { className } : {})} {...rest}>
           {children}
         </pre>
-      </ScrollFade>
+      </ScrollEdges>
     )
   }
 
   const label = tabLabel(language, title)
 
   return (
-    <div data-code-frame className="relative my-6 overflow-hidden">
+    <div data-code-frame className="my-6">
       <CodeHeaderRow
         left={<TabPill label={label} active />}
         right={
@@ -90,18 +89,19 @@ export function Pre({ children, className, ...rest }: PreProps) {
           />
         }
       />
-      <ScrollFade scrollerRef={ref}>
-        <pre ref={ref} className={`overflow-x-auto pl-3 pr-4 py-3 ${className ?? ""}`} {...rest}>
+      <ScrollEdges scrollerRef={ref}>
+        <pre ref={ref} {...(className ? { className } : {})} {...rest}>
           {children}
         </pre>
-      </ScrollFade>
+      </ScrollEdges>
     </div>
   )
 }
 
 /**
- * Header bar used above the code body: left-aligned tab pill(s) plus the copy
- * button pinned to the right. The active pill renders its own underline.
+ * Header bar above the code body, in docs and on the marketing pages: file
+ * name or tabs on the left, the copy button (and any source link) on the
+ * right. Presentation lives in ui.css under `[data-code-frame]`.
  */
 export function CodeHeaderRow({
   left,
@@ -111,11 +111,11 @@ export function CodeHeaderRow({
   readonly right: ReactNode
 }) {
   return (
-    <div data-code-header className="flex items-end justify-between pl-[18px] pr-3 pt-2">
+    <div data-code-header>
       {/* Tabs wrap onto a second row rather than scroll: a scrolling strip
           is a keyboard-unreachable scroll region (axe scrollable-region-focusable). */}
-      <div className="flex min-w-0 flex-wrap items-end gap-1">{left}</div>
-      <div className="pb-1.5">{right}</div>
+      <div className="flex min-w-0 flex-wrap items-center gap-x-4">{left}</div>
+      <div>{right}</div>
     </div>
   )
 }
@@ -145,42 +145,23 @@ export function TabPill({
   readonly onClick?: () => void
 }) {
   const isButton = typeof onClick === "function"
-  const baseClasses = "relative px-2 py-1.5 text-left font-mono text-xs transition-colors"
-  const underline = active ? (
-    <span
-      aria-hidden
-      data-code-active-marker
-      className="absolute left-1 right-1 -bottom-px h-[2px]"
-    />
-  ) : null
-
   if (isButton) {
     return (
-      <button
-        type="button"
-        onClick={onClick}
-        data-code-tab
-        role="tab"
-        aria-selected={active}
-        className={baseClasses}
-      >
+      <button type="button" onClick={onClick} data-code-tab role="tab" aria-selected={active}>
         {breakablePath(label)}
-        {underline}
+        {active ? <span aria-hidden data-code-active-marker /> : null}
       </button>
     )
   }
   return (
-    <span data-code-tab data-active={active} className={baseClasses}>
+    <span data-code-tab data-active={active}>
       {breakablePath(label)}
-      {underline}
     </span>
   )
 }
 
 /**
  * Copies `getText()` and shows the result beside the button in a live region.
- * The `after:` inset grows the 28px button's hit area to 44px (it is measured
- * from the padding box, inside the 1px border).
  */
 export function CopyButton({
   getText,
@@ -202,12 +183,8 @@ export function CopyButton({
           if (event) track(event, { ...(language ? { code_lang: language } : {}) })
         }}
         aria-label="Copy code"
+        data-code-copy
         data-copied={copied}
-        className={`relative p-1.5 border transition-colors after:absolute after:-inset-[9px] after:content-[''] ${
-          copied
-            ? "border-panel-accent text-panel-accent"
-            : "border-panel-rule text-panel-dim hover:text-panel-ink hover:border-panel-muted"
-        }`}
       >
         <Icon name={copied ? "check" : "copy"} />
       </button>
@@ -216,10 +193,11 @@ export function CopyButton({
 }
 
 /**
- * Wraps a horizontally scrolling `<pre>` with edge fades that appear while
- * there is more code off that edge, so clipped lines read as scrollable.
+ * Wraps a horizontally scrolling `<pre>` with a hairline on whichever edge has
+ * more code beyond it, so clipped lines read as scrollable ([data-code-edge]
+ * in ui.css).
  */
-function ScrollFade({
+function ScrollEdges({
   scrollerRef,
   children,
 }: {
@@ -227,19 +205,9 @@ function ScrollFade({
   readonly children: ReactNode
 }) {
   const [edges, setEdges] = useState({ start: false, end: false })
-  const [background, setBackground] = useState<string | undefined>(undefined)
   useEffect(() => {
     const scroller = scrollerRef.current
     if (!scroller) return
-    // Fade into whatever the code actually sits on: the panel inside a code
-    // frame, or a caller's own background.
-    for (let el: HTMLElement | null = scroller; el; el = el.parentElement) {
-      const color = getComputedStyle(el).backgroundColor
-      if (color && color !== "transparent" && !/rgba\(.*,\s*0\)$/.test(color)) {
-        setBackground(color)
-        break
-      }
-    }
     const update = () => {
       const max = scroller.scrollWidth - scroller.clientWidth
       const start = scroller.scrollLeft > 1
@@ -256,27 +224,10 @@ function ScrollFade({
     }
   }, [scrollerRef])
   return (
-    <div
-      className="relative"
-      data-code-scroll-fade={edges.end ? "end" : edges.start ? "start" : "none"}
-      style={background ? ({ "--code-fade-bg": background } as CSSProperties) : undefined}
-    >
+    <div className="relative">
       {children}
-      {/* The gradients live in ui.css ([data-code-fade]) on the panel token. */}
-      <span
-        aria-hidden
-        data-code-fade="start"
-        className={`pointer-events-none absolute inset-y-0 left-0 w-6 transition-opacity ${
-          edges.start ? "opacity-100" : "opacity-0"
-        }`}
-      />
-      <span
-        aria-hidden
-        data-code-fade="end"
-        className={`pointer-events-none absolute inset-y-0 right-0 w-8 transition-opacity ${
-          edges.end ? "opacity-100" : "opacity-0"
-        }`}
-      />
+      {edges.start ? <span aria-hidden data-code-edge="start" /> : null}
+      {edges.end ? <span aria-hidden data-code-edge="end" /> : null}
     </div>
   )
 }
@@ -353,7 +304,7 @@ export function RehypeFigure({
   const label = tabLabel(preLanguage, title)
 
   return (
-    <figure data-code-frame {...rest} className="relative my-6 overflow-hidden">
+    <figure data-code-frame {...rest} className="my-6">
       <RehypeFigureHeader
         label={label}
         preChild={preChild}

@@ -2,37 +2,21 @@
 
 import { usePathname } from "next/navigation"
 import { useEffect, useId, useRef, useState } from "react"
-import type { CtaId } from "../lib/analytics/events"
 import { MobileDocsNav } from "./docs/MobileDocsNav"
-import headerStyles from "./homepage/header.module.css"
-import { NAVLOG_DEMO_URL } from "./site-links"
+import styles from "./homepage/header.module.css"
+import { DOWNLOAD_PATH, siteNavFor } from "./site-links"
+import { Button } from "./ui/Button"
 import { CopyCommand } from "./ui/CopyCommand"
-import { Eyebrow } from "./ui/Eyebrow"
 import { Icon } from "./ui/Icon"
 import { SiteLink } from "./ui/SiteLink"
-
-interface MenuLink {
-  readonly label: string
-  readonly href: string
-  readonly download?: boolean
-  readonly ctaId?: CtaId
-}
-
-const SITE_LINKS: readonly MenuLink[] = [
-  { label: "Docs", href: "/docs", ctaId: "header_get_started" },
-  { label: "Blog", href: "/blog", ctaId: "header_blog" },
-  { label: "Demo", href: NAVLOG_DEMO_URL, ctaId: "header_live_demo" },
-  { label: "Download brand kit", href: "/brand/b4-run-brand-assets.zip", download: true },
-  { label: "GitHub", href: "https://github.com/cacheplane/b4run", ctaId: "header_github" },
-]
 
 /**
  * Full-screen mobile menu. Visible only below the md breakpoint.
  *
  * Trigger: hamburger button in the header.
- * Overlay: paper full-viewport sheet listing site links and (on a docs page)
- *          the Documentation nav. Primary action is the install command —
- *          same as the desktop nav.
+ * Overlay: a full-viewport sheet with the header's links, the Download
+ *          button, the framework's scaffold command and, on a docs page, the
+ *          documentation nav.
  * Close: × button, Esc, or tapping any link.
  */
 export function MobileMenu() {
@@ -100,7 +84,6 @@ export function MobileMenu() {
         aria-expanded={isOpen}
         aria-controls={menuId}
         data-ui="icon-button"
-        className="md:hidden"
       >
         <Icon name="menu" size="md" />
       </button>
@@ -119,10 +102,8 @@ export function MobileMenu() {
       >
         <div className="h-full overflow-y-auto">
           {/* Header strip: same bar as the site header, so × replaces ☰ in place */}
-          <div
-            className={`${headerStyles.bar} flex items-center justify-between border-b border-rule`}
-          >
-            <Eyebrow>Menu</Eyebrow>
+          <div data-ui="container" className={`${styles.bar} ${styles.menuBar}`}>
+            <p className="text-control font-semibold">Menu</p>
             <button
               ref={closeRef}
               type="button"
@@ -134,36 +115,56 @@ export function MobileMenu() {
             </button>
           </div>
 
-          {/* Site section */}
-          <div className={`${headerStyles.menuSection} px-6 py-6`}>
-            <Eyebrow className="mb-3">Site</Eyebrow>
-            <ul className="flex flex-col gap-0.5">
-              {SITE_LINKS.map((link) => (
+          <div data-ui="container" className="pt-2 pb-10">
+            <ul>
+              {siteNavFor(pathname).map((link) => (
                 <li key={link.label}>
                   <SiteLink
                     href={link.href}
-                    {...(link.download ? { download: true } : {})}
-                    {...(link.ctaId !== undefined ? { "data-cta-id": link.ctaId } : {})}
+                    data-cta-id={link.headerCtaId}
                     onClick={() => setIsOpen(false)}
-                    className="block text-base px-3 py-2.5 text-ink-muted hover:text-ink hover:bg-surface transition-colors"
+                    className={styles.menuLink}
+                    {...(link.active ? { "aria-current": "page" as const } : {})}
                   >
                     {link.label}
                   </SiteLink>
                 </li>
               ))}
+              <li>
+                <SiteLink
+                  href="https://github.com/cacheplane/b4run"
+                  data-cta-id="header_github"
+                  onClick={() => setIsOpen(false)}
+                  className={styles.menuLink}
+                >
+                  GitHub
+                </SiteLink>
+              </li>
             </ul>
-            <div className="mt-5 px-3">
-              <CopyCommand command="npm create b4-app@latest my-agent" surface="mobile_nav" />
+            <div className="mt-6 flex flex-col gap-3 *:w-full">
+              <Button
+                href={DOWNLOAD_PATH}
+                variant="accent"
+                data-cta-id="header_download"
+                onClick={() => setIsOpen(false)}
+              >
+                Download
+              </Button>
+              <CopyCommand
+                command="npm create b4-app@latest my-agent"
+                surface="mobile_nav"
+                className="[&>button]:w-full [&>button]:justify-between"
+              />
             </div>
-          </div>
 
-          {/* Documentation section — only on docs pages */}
-          {isDocsPage && (
-            <div className={`${headerStyles.menuSection} px-6 pb-10 border-t border-rule pt-6`}>
-              <Eyebrow className="mb-3">Documentation</Eyebrow>
-              <MobileDocsNav pathname={pathname} onNavigate={() => setIsOpen(false)} />
-            </div>
-          )}
+            {/* Documentation section, only on docs pages */}
+            {isDocsPage && (
+              <div className="mt-10">
+                <h2 className="mb-3 text-h3">Documentation</h2>
+                <MobileDocsNav pathname={pathname} onNavigate={() => setIsOpen(false)} />
+              </div>
+            )}
+          </div>
         </div>
       </dialog>
     </>

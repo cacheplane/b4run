@@ -5,11 +5,10 @@ import { usePathname } from "next/navigation"
 import { BrandLogo } from "./BrandLogo"
 import { DocsSearch, SearchShortcutHint } from "./docs/DocsSearch"
 import { loadDocsSearchIndex, openDocsSearch } from "./docs/docs-search-events"
-import homepageStyles from "./homepage/header.module.css"
+import styles from "./homepage/header.module.css"
 import { MobileMenu } from "./MobileMenu"
-import { NAVLOG_DEMO_URL } from "./site-links"
+import { DOWNLOAD_PATH, type SiteNavLink, siteNavFor } from "./site-links"
 import { Button } from "./ui/Button"
-import { CopyCommand } from "./ui/CopyCommand"
 import { Icon } from "./ui/Icon"
 import { SiteLink } from "./ui/SiteLink"
 
@@ -49,7 +48,6 @@ function MobileDocsSearchButton() {
       aria-keyshortcuts="Meta+K Control+K /"
       data-mobile-docs-search
       data-ui="icon-button"
-      className="md:hidden"
     >
       <Icon name="search" size="md" />
     </button>
@@ -61,18 +59,32 @@ function HeaderSearchButton() {
   return (
     <Button
       variant="ghost"
-      size="sm"
+      size="md"
       onClick={openDocsSearch}
       onPointerEnter={preloadSearch}
       onFocus={preloadSearch}
+      aria-label="Search docs"
       aria-haspopup="dialog"
       aria-keyshortcuts="Meta+K Control+K /"
       data-header-docs-search
     >
       <Icon name="search" />
-      Search docs
-      <SearchShortcutHint />
+      <span className={styles.secondary}>Search</span>
+      <SearchShortcutHint className={styles.secondary ?? ""} />
     </Button>
+  )
+}
+
+function NavLink({ link }: { readonly link: SiteNavLink }) {
+  return (
+    <Link
+      href={link.href}
+      data-cta-id={link.headerCtaId}
+      className={styles.link}
+      {...(link.active ? { "aria-current": "page" as const } : {})}
+    >
+      {link.label}
+    </Link>
   )
 }
 
@@ -82,69 +94,41 @@ interface HeaderInnerProps {
 
 export function HeaderInner({ repoUrl }: HeaderInnerProps) {
   const pathname = usePathname()
-  const linkClass = (active: boolean) =>
-    active ? "text-ink transition-colors" : "text-ink-muted hover:text-ink transition-colors"
-  const docsActive = pathname.startsWith("/docs")
-  const blogActive = pathname.startsWith("/blog")
 
-  // Same header everywhere; only its column tracks the page layout underneath:
-  // docs and blog posts are full-width reading layouts, everything else uses
-  // the homepage column.
+  // Same header everywhere; only its width tracks the page layout underneath:
+  // docs and blog posts are full-bleed reading layouts, everything else uses
+  // the shared container.
   const layout = pathname === "/" ? "home" : isReadingLayout(pathname) ? "reading" : "site"
 
   return (
-    <header
-      data-layout={layout}
-      data-signal-surface="header"
-      className={`sticky top-0 z-50 border-b ${homepageStyles.header}`}
-    >
-      <div className={`${homepageStyles.bar} flex justify-between items-center`}>
-        <BrandLogo imageClassName="h-8" variant="dark" />
-        <nav
-          aria-label="Main"
-          className={`hidden md:flex items-center gap-6 text-sm ${homepageStyles.nav}`}
-        >
-          <Link
-            href="/docs"
-            data-cta-id="header_get_started"
-            className={linkClass(docsActive)}
-            {...(docsActive ? { "aria-current": "page" as const } : {})}
-          >
-            Docs
-          </Link>
-          <Link
-            href="/blog"
-            data-cta-id="header_blog"
-            className={linkClass(blogActive)}
-            {...(blogActive ? { "aria-current": "page" as const } : {})}
-          >
-            Blog
-          </Link>
-          {/* The live navlog example, in a new tab (SiteLink opens off-site hrefs there). */}
-          <SiteLink
-            href={NAVLOG_DEMO_URL}
-            data-cta-id="header_live_demo"
-            className={linkClass(false)}
-          >
-            Demo
-          </SiteLink>
-          {docsActive ? null : <HeaderSearchButton />}
-          <SiteLink
-            href={repoUrl}
-            aria-label="GitHub"
-            data-cta-id="header_github"
-            data-no-arrow
-            className="inline-flex items-center gap-1.5 text-ink-muted hover:text-ink transition-colors"
-          >
-            <GitHubIcon />
-          </SiteLink>
-          <CopyCommand
-            command="npm create b4-app@latest my-agent"
-            surface="header"
-            className={homepageStyles.chip ?? ""}
-          />
+    <header data-layout={layout} data-signal-surface="header" className={styles.header}>
+      <div data-ui="container" className={styles.bar}>
+        <BrandLogo variant="dark" />
+        <nav aria-label="Main" className={styles.nav}>
+          <div className={styles.links}>
+            {siteNavFor(pathname).map((link) => (
+              <NavLink key={link.label} link={link} />
+            ))}
+          </div>
+          <div className={styles.actions}>
+            {pathname.startsWith("/docs") ? null : <HeaderSearchButton />}
+            <span className={styles.secondary}>
+              <SiteLink
+                href={repoUrl}
+                aria-label="GitHub"
+                data-cta-id="header_github"
+                data-no-arrow
+                data-ui="icon-button"
+              >
+                <GitHubIcon />
+              </SiteLink>
+            </span>
+            <Button href={DOWNLOAD_PATH} variant="accent" size="md" data-cta-id="header_download">
+              Download
+            </Button>
+          </div>
         </nav>
-        <div className="flex items-center gap-1 md:hidden">
+        <div className={styles.mobile}>
           <MobileDocsSearchButton />
           <MobileMenu />
         </div>

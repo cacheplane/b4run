@@ -1,11 +1,11 @@
 .inspector {
   container-type: inline-size;
-  --panel: var(--color-inspector-surface);
+  --panel: var(--color-page);
   border: 1px solid var(--color-rule);
-  border-radius: var(--inspector-radius-frame);
+  border-radius: var(--radius-frame);
   color: var(--color-ink);
-  background: var(--color-page);
-  font-family: var(--font-hanken), sans-serif;
+  background: var(--color-surface);
+  font-family: var(--font-sans);
   font-size: 14px;
   margin-block: 2rem;
   min-width: 0;
@@ -44,7 +44,7 @@
 .inspector select {
   min-height: 44px;
   border: 1px solid transparent;
-  border-radius: var(--inspector-radius-control);
+  border-radius: var(--radius-control);
   padding: 8px 12px;
   color: var(--color-ink);
   background: transparent;
@@ -57,7 +57,7 @@
   max-width: 100%;
 }
 .inspector button:hover {
-  background: var(--color-surface-sunk);
+  background: var(--color-surface-raised);
 }
 .inspector button[aria-pressed="true"] {
   background: var(--color-relay-tint);
@@ -68,7 +68,7 @@
   opacity: 0.45;
 }
 .inspector :is(button, input, select, summary, a):focus-visible {
-  outline: 3px solid var(--color-focus);
+  outline: var(--ring-width) solid var(--color-focus);
   outline-offset: 2px;
 }
 .inspector fieldset {
@@ -98,7 +98,7 @@
   overflow: auto;
   overflow-wrap: anywhere;
   border: 1px solid var(--color-rule);
-  border-radius: var(--inspector-radius-panel);
+  border-radius: var(--radius-menu);
   background: var(--panel);
 }
 .conversation {
@@ -120,15 +120,13 @@
   border: 0;
 }
 .message .value {
-  font:
-    14px / 1.65 var(--font-hanken),
-    sans-serif;
+  font: 14px / 1.65 var(--font-sans);
   margin: 0;
 }
 
 .item {
   margin-bottom: 16px;
-  border-radius: var(--inspector-radius-message);
+  border-radius: var(--radius-control);
 }
 .item > button {
   width: 100%;
@@ -159,7 +157,7 @@
   border: 1px solid var(--color-rule);
 }
 .item[data-selected="true"] {
-  outline: 2px solid var(--color-olive);
+  outline: 2px solid var(--color-ink);
   outline-offset: 2px;
 }
 .message {
@@ -195,7 +193,7 @@
 }
 .segmented {
   display: flex;
-  border-radius: var(--inspector-radius-control);
+  border-radius: var(--radius-control);
   background: var(--color-surface);
 }
 .segmented button {
@@ -276,7 +274,7 @@
 .scrubber {
   width: 100%;
   min-height: 44px;
-  accent-color: var(--color-olive);
+  accent-color: var(--color-ink);
   cursor: pointer;
   margin: 0;
 }
@@ -338,7 +336,7 @@
   font: 12px / 1.7 var(--font-mono);
   background: var(--panel);
   border: 1px solid var(--color-rule);
-  border-radius: var(--inspector-radius-panel);
+  border-radius: var(--radius-menu);
   padding-block: 12px;
 }
 .sourceCode code > span {
@@ -347,7 +345,6 @@
 }
 .sourceCode [data-highlighted="true"] {
   background: var(--color-relay-tint);
-  border-left: 3px solid var(--color-olive);
 }
 .lineNumber {
   display: inline-block;

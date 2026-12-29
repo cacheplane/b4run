@@ -19,7 +19,7 @@ export function DraftBanner() {
     <p
       role="note"
       data-draft-banner
-      className="border border-rule-strong bg-relay-tint text-relay-ink px-4 py-3 text-sm font-medium"
+      className="rounded-card bg-warn-tint text-warn px-6 py-4 text-sm font-medium"
     >
       Draft: not yet reviewed
     </p>

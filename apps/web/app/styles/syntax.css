@@ -3,22 +3,22 @@
    Unlayered on purpose, so a token colour outranks layered rules as the inline
    style it replaces did. */
 .sh0 {
-  color: #f5f4f0;
+  color: #ececec;
 }
 .sh1 {
-  color: #c5d985;
+  color: #b4ce37;
 }
 .sh2 {
   color: #e5cb9b;
 }
 .sh3 {
-  color: #a3aa99;
+  color: #9c9c9c;
 }
 .sh4 {
   color: #a8d4e0;
 }
 .sh5 {
-  color: #c4c8bc;
+  color: #b8b8bc;
 }
 .sh6 {
   color: #f0ae95;

@@ -5,7 +5,7 @@ import { navFor } from "./nav"
 export function DocsNoScriptNav() {
   return (
     <noscript>
-      <details data-docs-noscript-nav className="md:hidden mb-6 border border-rule-strong">
+      <details data-docs-noscript-nav className="md:hidden mb-6 rounded-card bg-surface">
         <summary className="flex min-h-11 cursor-pointer items-center px-3">
           Documentation menu
         </summary>

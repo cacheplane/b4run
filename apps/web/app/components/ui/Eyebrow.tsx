@@ -1,10 +1,10 @@
 import type { ReactNode } from "react"
 
-type Tone = "muted" | "olive" | "tint" | "panel"
+type Tone = "muted" | "tint" | "panel"
 
 interface EyebrowProps {
   readonly children: ReactNode
-  /** muted on paper (default), olive for a highlighted label, tint (relay-ink) on a relay-tint surface, panel on the dark panel. */
+  /** muted on the page (default), tint (relay-ink) on a relay-tint surface, panel on the dark panel. */
   readonly tone?: Tone
   /** Optional; `string | undefined` so a CSS-module lookup can be passed straight through. */
   readonly className?: string | undefined
@@ -12,7 +12,11 @@ interface EyebrowProps {
   readonly as?: "p" | "span"
 }
 
-/** The one eyebrow: JetBrains Mono 12px, uppercase, 0.07em (ui.css). */
+/**
+ * A small muted label, in plain sentence case (ui.css). The family uses no
+ * eyebrows, so do not put one above a heading; the remaining uses go as each
+ * page is redesigned.
+ */
 export function Eyebrow({ children, tone = "muted", className, as: Tag = "p" }: EyebrowProps) {
   return (
     <Tag data-ui="eyebrow" data-tone={tone} {...(className ? { className } : {})}>

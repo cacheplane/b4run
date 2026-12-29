@@ -10,7 +10,7 @@ import { ReadingLayout } from "./components/ReadingLayout"
 import RootLayout from "./layout"
 
 vi.mock("next/font/google", () => ({
-  Inter: () => ({ variable: "font-inter" }),
+  Hanken_Grotesk: () => ({ variable: "font-hanken" }),
   JetBrains_Mono: () => ({ variable: "font-mono" }),
 }))
 vi.mock("./components/Header", () => ({ Header: () => <header>header</header> }))
@@ -102,12 +102,18 @@ describe("skip link and landmarks", () => {
   })
 })
 
-describe("Fraunces removal", () => {
-  it("no longer loads Fraunces or uses the display font", () => {
+describe("fonts", () => {
+  it("puts both font variables on <html>, so every route shares them", () => {
+    expect(renderRoot().documentElement.className.split(" ")).toEqual(["font-hanken", "font-mono"])
+  })
+
+  it("no longer loads Inter, Fraunces or a display font", () => {
     const files = [...sourceFiles(appDir), resolve(appDir, "../mdx-components.tsx")]
     for (const file of files) {
       const source = readFileSync(file, "utf8")
-      expect(source, file).not.toMatch(/Fraunces|--font-fraunces|font-display|'opsz'|'SOFT'/)
+      expect(source, file).not.toMatch(
+        /Fraunces|--font-fraunces|--font-inter|font-display|'opsz'|'SOFT'/,
+      )
     }
   })
 })
@@ -134,6 +140,13 @@ describe("keyboard-reachable scroll regions", () => {
     expect(read("styles/prose.css")).not.toMatch(/\[data-code-header\][^{]*\{[^}]*overflow-x: auto/)
   })
 
+  it("shows the source panel on marketing pages with the docs' code frame", () => {
+    const panel = read("components/homepage/CodePanel.tsx")
+    expect(panel).toMatch(/import \{[^}]*CodeHeaderRow[^}]*\} from "\.\.\/mdx\/CodeBlock"/)
+    expect(panel).toContain("data-code-frame")
+    expect(read("components/homepage/homepage.module.css")).not.toMatch(/\.code(Panel|Heading)\b/)
+  })
+
   it("lets a long file-name tab break after each slash", () => {
     const html = renderToStaticMarkup(<TabPill label="server/src/index.ts" active />)
     expect(html).toContain("server/<wbr/>src/<wbr/>index.ts")
@@ -141,11 +154,9 @@ describe("keyboard-reachable scroll regions", () => {
 })
 
 describe("homepage tokens", () => {
-  it("uses tokens for every colour, and the AA olive for accent text", () => {
+  it("uses tokens for every colour", () => {
     const css = read("components/homepage/homepage.module.css")
     expect(css).not.toMatch(/#[0-9a-f]{3,6}\b/i)
-    // The one olive text use: the hero's .runtime line.
-    expect(css.match(/(^|\s)color: var\(--color-olive\);/gm)).toHaveLength(1)
   })
 
   // jsdom has no layout, so this pins the rules that keep the one-column

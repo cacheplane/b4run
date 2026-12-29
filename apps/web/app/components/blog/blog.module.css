@@ -4,13 +4,13 @@
 .featured {
   padding: 36px;
   margin-bottom: 24px;
-  border-left: 4px solid var(--color-relay);
   background: var(--color-relay-tint);
 }
 /* Block-level so the badge is exactly as tall as the essay eyebrow (16px) and
    titles in the same card row line up. */
 .version {
   display: block;
+  border-radius: var(--radius-pill);
   width: fit-content;
   font:
     11px / 12px var(--font-mono),

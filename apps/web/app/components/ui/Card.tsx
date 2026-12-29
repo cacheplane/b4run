@@ -8,7 +8,7 @@ interface CardProps {
   readonly className?: string | undefined
 }
 
-/** A bordered paper block; a link card when given an href (hover = relay tint). */
+/** A borderless tinted block with 24px padding; a link card when given an href. */
 export function Card({ children, href, className }: CardProps) {
   const attrs = { "data-ui": "card", ...(className ? { className } : {}) }
   if (href !== undefined) {

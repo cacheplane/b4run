@@ -48,8 +48,9 @@ it.each([true, false])(
   },
 )
 
+// The header renders the mobile menu, which holds its one install chip.
 it.each([
-  ["header", <HeaderInner key="h" repoUrl="https://github.com/cacheplane/b4run" />],
+  ["mobile_nav", <HeaderInner key="h" repoUrl="https://github.com/cacheplane/b4run" />],
   ["mobile_nav", <MobileMenu key="m" />],
 ] as const)(
   "the %s install chip reports its surface and never the command",

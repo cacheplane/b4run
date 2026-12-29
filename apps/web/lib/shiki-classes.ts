@@ -7,14 +7,14 @@
  * `app/styles/syntax.css` is generated from this module, and
  * `app/components/docs/docs-syntax-theme.test.ts` fails when the two drift.
  */
-import { PAPER_RELAY_THEME } from "./shiki-theme"
+import { B4_THEME } from "./shiki-theme"
 
 /** Every foreground the theme can emit, default first, in theme order. */
 export const SYNTAX_FOREGROUNDS: readonly string[] = [
   ...new Set(
     [
-      PAPER_RELAY_THEME.colors["editor.foreground"],
-      ...PAPER_RELAY_THEME.settings.map((rule) => rule.settings.foreground),
+      B4_THEME.colors["editor.foreground"],
+      ...B4_THEME.settings.map((rule) => rule.settings.foreground),
     ].map((hex) => hex.toLowerCase()),
   ),
 ]

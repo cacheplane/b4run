@@ -121,8 +121,6 @@
   font:
     11px / 1.6 var(--font-mono),
     monospace;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
   color: var(--color-ink-muted);
 }
 .badge[data-state="added"] {

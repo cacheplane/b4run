@@ -9,12 +9,12 @@ const rule = (source: string, selector: string) => {
 }
 
 // WCAG 1.4.1: a link inside text can't differ by colour alone, and homepage
-// links inherit the text colour. They get the docs' underline: olive on paper.
-it("underlines every homepage link, olive on paper, like the docs", () => {
+// links inherit the text colour, so an ink underline marks them.
+it("underlines every homepage link in its own ink", () => {
   const home = rule(css("homepage.module.css"), ".home a")
   expect(home).toMatch(/color:\s*inherit/)
   expect(home).toMatch(/text-decoration-line:\s*underline/)
-  expect(home).toMatch(/text-decoration-color:\s*var\(--color-olive\)/)
+  expect(home).toMatch(/text-decoration-color:\s*currentColor/)
   expect(home).toMatch(/text-decoration-thickness:\s*1px/)
   expect(rule(css("homepage.module.css"), ".home a:hover")).toMatch(
     /text-decoration-thickness:\s*2px/,
@@ -26,7 +26,6 @@ it("underlines every homepage link, olive on paper, like the docs", () => {
 it("switches to the panel accent on dark panels", () => {
   for (const [file, selector] of [
     ["homepage.module.css", ".takeaway a[href]"],
-    ["homepage.module.css", ".codeHeading a[href]"],
     ["gates/gates.module.css", ".panel a[href]"],
     ["shapes/shapes.module.css", ".panel a[href]"],
     ["ship/ship.module.css", ".panel a[href]"],
@@ -35,6 +34,13 @@ it("switches to the panel accent on dark panels", () => {
       /text-decoration-color:\s*var\(--color-panel-accent\)/,
     )
   }
+})
+
+// The code frame's header rule sits in @layer components of the shared sheet.
+it("gives a source link in the shared code header the panel accent", () => {
+  expect(css("../../styles/ui.css")).toMatch(
+    /\[data-code-header\] a \{[^}]*text-decoration-color:\s*var\(--color-panel-accent\)/,
+  )
 })
 
 it("leaves link-shaped controls without the underline", () => {
