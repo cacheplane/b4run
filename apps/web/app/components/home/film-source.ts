@@ -26,11 +26,7 @@ export interface Chapter {
  * The film's own list of chapters. Each opens with a shot, whose time the
  * narration sets, so a film timed again moves its chapters too.
  */
-export function chaptersOf({
-  chapters,
-  shots,
-  duration,
-}: FilmData): readonly Chapter[] {
+export function chaptersOf({ chapters, shots, duration }: FilmData): readonly Chapter[] {
   const starts = chapters.map(({ label, shot }) => {
     const opening = shots.find((s) => s.label === shot)
     if (!opening) throw new Error(`The film has no shot "${shot}" for the chapter "${label}"`)
