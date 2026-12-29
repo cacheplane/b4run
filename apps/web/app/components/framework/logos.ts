@@ -1,0 +1,97 @@
+/** A mark is `public/logos/<slug>.svg`. Its source is in `public/logos/SOURCES.md`. */
+export interface Logo {
+  readonly slug: string
+  readonly name: string
+  /** The page that documents the integration, at its section where it has one. */
+  readonly href: string
+  /** Shown in the file's own colors. Without it, the mark is drawn in ink. */
+  readonly asSupplied?: true
+}
+
+export interface LogoRow {
+  readonly label: string
+  readonly note?: string
+  readonly items: readonly Logo[]
+}
+
+const AGENT_PROTOCOL: Logo = {
+  slug: "agent-protocol",
+  name: "Agent Protocol",
+  href: "/docs/dev-server/agent-protocol",
+}
+const AG_UI: Logo = { slug: "ag-ui", name: "AG-UI", href: "/docs/ag-ui" }
+const LANGSMITH: Logo = {
+  slug: "langsmith",
+  name: "LangSmith",
+  href: "/docs/deployment/langsmith",
+}
+
+export const HERO_LINKS: readonly Logo[] = [
+  {
+    slug: "langgraph",
+    name: "LangGraph",
+    href: "/docs/mental-model#where-b4run-ends-and-langgraph-begins",
+  },
+  AGENT_PROTOCOL,
+  AG_UI,
+  LANGSMITH,
+]
+
+const MODEL_PROVIDERS = "/docs/agents#model-providers"
+const WEB_CLIENTS = "/docs/ag-ui#consuming-it-from-a-web-ui"
+
+export const LOGO_ROWS: readonly LogoRow[] = [
+  {
+    // The built-in providers in packages/langchain/src/chat-model-factory.ts.
+    label: "Models",
+    note: "OpenAI is included. The others are optional packages you install.",
+    items: [
+      { slug: "openai", name: "OpenAI", href: MODEL_PROVIDERS },
+      { slug: "anthropic", name: "Anthropic", href: MODEL_PROVIDERS },
+      { slug: "google", name: "Google", href: MODEL_PROVIDERS, asSupplied: true },
+      { slug: "mistral", name: "Mistral", href: MODEL_PROVIDERS },
+      { slug: "groq", name: "Groq", href: MODEL_PROVIDERS },
+      { slug: "xai", name: "xAI", href: MODEL_PROVIDERS },
+      { slug: "ollama", name: "Ollama", href: MODEL_PROVIDERS },
+      { slug: "openrouter", name: "OpenRouter", href: MODEL_PROVIDERS },
+    ],
+  },
+  {
+    label: "Clients",
+    items: [
+      AGENT_PROTOCOL,
+      AG_UI,
+      { slug: "copilotkit", name: "CopilotKit", href: WEB_CLIENTS },
+      { slug: "react", name: "React", href: WEB_CLIENTS },
+      { slug: "angular", name: "Angular", href: "/docs/ag-ui#an-angular-client" },
+      { slug: "agent-workspace", name: "Agent Workspace", href: "/", asSupplied: true },
+    ],
+  },
+  {
+    label: "Storage",
+    items: [
+      { slug: "sqlite", name: "SQLite", href: "/docs/persistence" },
+      {
+        slug: "postgres",
+        name: "Postgres",
+        href: "/docs/persistence#choose-local-or-shared-stores",
+      },
+      {
+        slug: "pgvector",
+        name: "pgvector",
+        href: "/docs/memory/retrieval#postgres-backend-pgvector",
+      },
+    ],
+  },
+  {
+    label: "Runs on",
+    items: [
+      LANGSMITH,
+      { slug: "node", name: "Node", href: "/docs/deployment/node" },
+      { slug: "hono", name: "Hono", href: "/docs/deployment/edge" },
+      { slug: "vercel", name: "Vercel", href: "/docs/deployment/vercel" },
+      { slug: "docker", name: "Docker", href: "/docs/sandbox" },
+      { slug: "kubernetes", name: "Kubernetes", href: "/docs/deployment/kubernetes" },
+    ],
+  },
+]

@@ -1,7 +1,26 @@
 import { C, Lights, paint, Pill, Pointer, Stroke, Text } from "./kit"
 import type { Layout } from "./layout"
 import { approach, during, mix, settle } from "./motion"
-import { T } from "./timing"
+
+/** When the app does each thing, in seconds. The film that shows it says. */
+export interface Moments {
+  readonly synced: number
+  readonly thread: number
+  readonly type: number
+  readonly typeKey: number
+  readonly ask: number
+  readonly stop: number
+  readonly reachAllow: number
+  readonly allow: number
+  readonly reply: number
+  readonly done: number
+  readonly back: number
+}
+interface Props {
+  readonly t: number
+  readonly l: Layout
+  readonly T: Moments
+}
 
 /**
  * Agent Workspace, redrawn, with its sidebar closed. Project sync's words are
@@ -22,7 +41,7 @@ const REQUEST = [
 ] as const
 
 /** The dot that came back with the result lands behind the words that report it. */
-function Sync({ t, l }: { t: number; l: Layout }) {
+function Sync({ t, l, T }: Props) {
   const wide = l.id === "wide"
   const width = wide ? 528 : 336
   const height = wide ? 316 : 368
@@ -127,7 +146,7 @@ const thread = (l: Layout) => {
 }
 
 /** The Mac's card over the field: the turn at work, and what it stops to ask. */
-function WorkCard({ t, l }: { t: number; l: Layout }) {
+function WorkCard({ t, l, T }: Props) {
   const { x, width, card, inset, button, mono, wide } = thread(l)
   const shown = during(t, T.ask + 0.05, T.reply - 0.05, 0.05)
   if (shown < 0.01) return null
@@ -199,7 +218,7 @@ function WorkCard({ t, l }: { t: number; l: Layout }) {
   )
 }
 
-function Thread({ t, l }: { t: number; l: Layout }) {
+function Thread({ t, l, T }: Props) {
   const { wide, x, width, field } = thread(l)
   const right = x + width
   const asked = approach(t, T.ask, 0.06)
@@ -241,7 +260,7 @@ function Thread({ t, l }: { t: number; l: Layout }) {
           </g>
         </>
       ) : null}
-      <WorkCard t={t} l={l} />
+      <WorkCard t={t} l={l} T={T} />
       <g transform={`translate(0 ${field})`}>
         <rect x={x} y={0} width={width} height={44} rx={22} fill={C.page} stroke={C.edge} />
         <Text x={x + 20} y={28} size={17} fill={typed ? C.ink : C.muted}>
@@ -263,7 +282,7 @@ function Thread({ t, l }: { t: number; l: Layout }) {
 }
 
 /** Comes in from below and presses Allow once. */
-export function AllowPointer({ t, l }: { t: number; l: Layout }) {
+export function AllowPointer({ t, l, T }: Props) {
   if (t < T.reachAllow || t > T.back) return null
   const { button } = thread(l)
   const from = { x: l.window.width * 0.8, y: l.window.height + 60 }
@@ -277,7 +296,7 @@ export function AllowPointer({ t, l }: { t: number; l: Layout }) {
   )
 }
 
-export function AgentWorkspace({ t, l }: { t: number; l: Layout }) {
+export function AgentWorkspace({ t, l, T }: Props) {
   const { width, height } = l.window
   const gone = settle(t, T.thread, 0.09)
   return (
@@ -291,13 +310,13 @@ export function AgentWorkspace({ t, l }: { t: number; l: Layout }) {
         width={1.4}
       />
       <g opacity={gone}>
-        <Thread t={t} l={l} />
+        <Thread t={t} l={l} T={T} />
       </g>
       {gone < 0.995 ? (
         <>
           <rect width={width} height={height} fill={C.ink} opacity={0.06 * (1 - gone)} />
           <g transform={`translate(0 ${gone * height})`}>
-            <Sync t={t} l={l} />
+            <Sync t={t} l={l} T={T} />
           </g>
         </>
       ) : null}

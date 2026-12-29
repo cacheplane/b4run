@@ -137,6 +137,31 @@ Wording constraints already verified:
 - Hosting: the README says B4 is not a hosted platform. Do not say "no paid
   tier" unless the owner confirms it.
 
+Verified on 2026-12-29 (see `docs/marketing/framework-positioning.md`, which is
+binding and supersedes the table above where they differ):
+
+- **Guarded:** only the built-in file and shell tools run in the sandbox;
+  authored tools run in the app process. Egress is open by default.
+- **Durable:** a run waiting on a tool approval survives a server restart and
+  resumes when answered (proved with real runs on SQLite; Postgres not run). A
+  run that is mid model call or mid tool when the process is killed is marked
+  lost, not replayed. The film shows the restart only while the approval waits.
+- **Open protocols:** both are served by `b4 dev`, `b4 start` and the Node
+  target. Generated Hono and Vercel builds serve AG-UI but not durable Agent
+  Protocol operations; a LangSmith deployment has no B4 server. Do not say
+  "every agent, everywhere".
+- **Visible:** typed steps are on by default. Structured replies are requested
+  by the client, must be allowed for the route in config, and work on OpenAI and
+  Anthropic. Tracing is LangSmith and needs a key.
+- **Tested:** tests and evals replay saved or scripted model replies instead of
+  calling a model; tools really run; a live run is a local opt-in. Do not say
+  "recorded runs".
+- **Shipped:** Node and LangSmith are default targets; Hono and Vercel are
+  opt-in.
+- Never say "no telemetry": the CLI reports anonymous usage with an opt-out.
+- The FAQ says B4 is pre-1.0 with a changing API; the production answer says so.
+- Quick start step 3 is `npm run dev`, as Getting Started has it.
+
 ### 4. Quick start: "Running in five minutes."
 
 Three steps with real code taken from `content/docs/getting-started.mdx`:

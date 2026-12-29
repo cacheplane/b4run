@@ -181,6 +181,9 @@ importers:
         specifier: ^4.3.3
         version: 4.3.3
     devDependencies:
+      '@b4run/ag-ui':
+        specifier: workspace:*
+        version: link:../../packages/ag-ui
       '@b4run/cli':
         specifier: workspace:*
         version: link:../../packages/cli
@@ -202,6 +205,9 @@ importers:
       '@b4run/sdk':
         specifier: workspace:*
         version: link:../../packages/sdk
+      '@b4run/testing':
+        specifier: workspace:*
+        version: link:../../packages/testing
       '@langchain/core':
         specifier: 1.2.18
         version: 1.2.18(@opentelemetry/api@1.9.1)(openai@7.22.0(undici@8.12.2)(ws@8.21.0)(zod@4.6.6))(ws@8.21.0)

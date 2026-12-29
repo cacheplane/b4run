@@ -4,6 +4,7 @@ export const SIGNAL_EVENTS = {
   siteInstallCommandCopyClick: "site:install_command_copy_click",
   siteInstallCommandCopied: "site:install_command_copied",
   siteEngagedTime: "site:engaged_time",
+  siteFilmPlay: "site:film_play",
   docsSearchOpen: "docs:search_open",
   docsSearchResultClick: "docs:search_result_click",
   docsCopyCodeClick: "docs:copy_code_click",
@@ -73,4 +74,6 @@ export interface SignalProperties {
   readonly form?: "founder_updates"
   readonly failure_reason?: string
   readonly email_kind?: "work" | "personal"
+  /** The name of a silent film on a landing page. */
+  readonly film?: string
 }

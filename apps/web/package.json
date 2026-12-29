@@ -45,6 +45,7 @@
     "tailwindcss": "^4.3.3"
   },
   "devDependencies": {
+    "@b4run/ag-ui": "workspace:*",
     "@b4run/cli": "workspace:*",
     "@b4run/config-typescript": "workspace:*",
     "@b4run/core": "workspace:*",
@@ -52,6 +53,7 @@
     "@b4run/postgres-storage": "workspace:*",
     "@b4run/sandbox": "workspace:*",
     "@b4run/sdk": "workspace:*",
+    "@b4run/testing": "workspace:*",
     "@langchain/core": "1.2.18",
     "@langchain/langgraph": "1.4.17",
     "@testcontainers/postgresql": "^12.0.4",

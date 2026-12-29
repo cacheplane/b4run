@@ -1,0 +1,22 @@
+{
+  "name": "guarded",
+  "title": "Guarded",
+  "fps": 30,
+  "duration": 12,
+  "poster": 162,
+  "publish": "../../../../apps/web/public/media/framework",
+  "cuts": ["wide", "tall"],
+  "crf": { "wide": 24, "tall": 24 },
+  "limit": 600,
+  "beats": {
+    "type": 0.6,
+    "typeKey": 0.05,
+    "ask": 1.8,
+    "stop": 2.9,
+    "reachAllow": 5.6,
+    "allow": 6.4,
+    "reply": 7.1,
+    "done": 7.8,
+    "back": 11.2
+  }
+}

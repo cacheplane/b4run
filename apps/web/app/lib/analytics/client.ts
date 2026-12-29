@@ -18,6 +18,7 @@ export const SIGNAL_PROPERTY_KEYS = [
   "form",
   "failure_reason",
   "email_kind",
+  "film",
 ] as const satisfies readonly (keyof SignalProperties)[]
 
 // Adding a property to SignalProperties without listing it above is a type error.
