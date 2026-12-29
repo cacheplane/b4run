@@ -181,22 +181,31 @@ See `scratchpad/research/b4run-web.md` section 9. In short: design-system test, 
 
 ## Home film
 
-**Intent.** One continuous take, directly above "Synced", that shows what saving a file leads to. Source: `marketing/film`. Player: `apps/web/app/components/home/HomeFilm.tsx`.
+**Intent.** One continuous take, directly above "Synced", that shows what saving a file leads to. A voice explains each beat. Sound is off until asked for, and subtitles are on. Source: `marketing/film`. Player: `apps/web/app/components/home/HomeFilm.tsx`.
 
-| Beat | Seconds | Shows |
-|---|---|---|
-| Finder | 0 to 2.65 | A folder of agents; `support-bot` opens to `src/app/hello/index.ts`. |
-| Editor | 2.65 to 5.15 | `systemPrompt` changes from English to French; unsaved mark, Command-S, saved. |
-| Deploy | 5.15 to 11.4 | The save becomes Generation 12, reaches the hub, and a private LangSmith preview goes queued, building, ready. |
-| App | 11.4 to 15.35 | Project sync reads "Last preview · ready"; the agent answers in a thread. The window then returns to Finder by 16. |
+| Beat | Seconds | Shows | Script (cue times) |
+|---|---|---|---|
+| Finder | 0 to 5.1 | A folder of agents; `support-bot` opens to `src/app/hello/index.ts`. | "Every agent you build with B4 is a folder on your Mac." (0.3 to 4.9) |
+| Editor | 5.1 to 9.3 | `systemPrompt` changes from English to French; unsaved mark, Command-S, saved. | "Open a file, change one line, and save." (5.3 to 9.0) |
+| Deploy | 9.3 to 18.65 | The save becomes Generation 12, reaches the hub, and a private LangSmith preview goes queued, building, ready. | "Project sync saves a snapshot to your hub." (9.4 to 12.7) "If your hub allows previews, a private LangSmith preview builds from it." (13.0 to 18.2) |
+| App | 18.65 to 23.3 | Project sync reads "Last preview · ready"; the agent answers in a thread. The window then returns to Finder by 24. | "On your Mac, ask the agent in Agent Workspace and see your change." (18.7 to 23.2) |
 
 **Accuracy.** Checked against b4app `main` on 2026-12-29.
 
-- The app shows an automatic preview only as text, in Project sync and Snapshot history. It cannot open the preview or run a thread against it. The film's reply comes from the project folder on the Mac, and the text alternative says so.
-- Previews need the hub operator's grant and approval on the Mac. The line above the film says so.
+- The app shows an automatic preview only as text, in Project sync and Snapshot history. It cannot open the preview or run a thread against it. The film's reply comes from the project folder on the Mac, so the last line starts "On your Mac".
+- Previews need the hub operator's grant and approval on the Mac. The line above the film and the script both carry the condition.
 - "Atomic" is not used. The hub advances a generation in one transaction, but nothing guarantees that for the LangSmith deployment, which is a separate new server.
 - Edits to `src/app/hello/index.ts` are the kind a preview grant can permit, so the film edits the agent file and not a tool.
 
-**Rendering again.** `marketing/film/README.md`. Two cuts, 1920 x 1080 and 1080 x 1350, with posters. The tall cut goes to phones held upright.
+**Behaviour.**
 
-**Builder's call.** The English to French edit, the pacing, the heading, and the poster frame (10.6 seconds, the whole path).
+- It plays, silent, while a third of it shows in a visible tab, and loops.
+- Subtitles sit in a band under the picture, inside the frame. The band is as tall as the longest line at every width, so nothing moves. The page draws them from the cues in its HTML. Hiding them is remembered for the visit. The video also has a captions track, which is not fetched until a player turns it on.
+- Sound is a second pair of MP4s with the voice in them. The button is there only when the site was built with both files. Pressing it starts the film again with sound; it plays once and returns to the silent loop. Scrolling away or changing tab turns sound off, so it never speaks by itself.
+- Under reduced motion, without JavaScript, or when it cannot load, the poster stands above the script as a list. The same list is what a screen reader reads otherwise.
+
+**Recording.** `marketing/README.md`: serve the studio, record, mix with the take's film start, export, publish. The voice has no music under it. `marketing/film/narration.vtt` is the one source of the words and times.
+
+**Rendering again.** `marketing/film/README.md`. Two cuts, 1920 x 1080 and 1080 x 1350, 60 frames a second, with posters. The tall cut goes to phones held upright.
+
+**Builder's call.** The English to French edit, the pacing, the heading, "On your Mac" in the last line, and the poster frame (17.7 seconds, the whole path).

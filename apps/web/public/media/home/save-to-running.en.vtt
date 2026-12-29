@@ -1,0 +1,16 @@
+WEBVTT
+
+00:00:00.300 --> 00:00:04.900
+Every agent you build with B4 is a folder on your Mac.
+
+00:00:05.300 --> 00:00:09.000
+Open a file, change one line, and save.
+
+00:00:09.400 --> 00:00:12.700
+Project sync saves a snapshot to your hub.
+
+00:00:13.000 --> 00:00:18.200
+If your hub allows previews, a private LangSmith preview builds from it.
+
+00:00:18.700 --> 00:00:23.200
+On your Mac, ask the agent in Agent Workspace and see your change.

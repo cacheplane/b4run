@@ -169,6 +169,21 @@ test.describe("layout", () => {
   }
 })
 
+test(`/ film as a list under reduced motion`, async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" })
+  await page.setViewportSize({ width: 375, height: 900 })
+  const problems = await open(page, { path: "/" })
+  const section = page.locator('section[aria-labelledby="film-title"]')
+  await section.getByRole("img").evaluate((node) => node.scrollIntoView({ block: "center" }))
+  await expect(section.getByRole("listitem")).toHaveCount(5)
+  const list = await section.getByRole("list").boundingBox()
+  expect(list?.width).toBeGreaterThan(300)
+  await expect(section.locator("video")).not.toBeVisible()
+  await expect(section.locator("video")).not.toHaveAttribute("src")
+  await expect(section.getByRole("button")).toHaveCount(0)
+  expectNone(problems, "console errors")
+})
+
 // The folder tour pins and animates only on a wide screen with motion allowed,
 // which is what most visitors get and what the tests above turn off.
 test.describe("layout with motion", () => {
@@ -248,6 +263,7 @@ test.describe("layout with motion", () => {
       }
       expect(await size(), "frame size").toEqual(before)
       expectNone(await overflow(page), "elements past the viewport's edge")
+      expectNone(await section.evaluate(touchTargetViolations), "film touch targets")
       const { violations } = await new AxeBuilder({ page })
         .include('section[aria-labelledby="film-title"]')
         .analyze()
@@ -255,6 +271,52 @@ test.describe("layout with motion", () => {
         violations.map(({ id, impact }) => `${impact} ${id}`),
         "axe violations",
       )
+      expectNone(problems, "console errors")
+    })
+  }
+
+  for (const width of [375, 1440]) {
+    test(`/ film subtitles at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 })
+      await page.addInitScript(() => {
+        const shifts: number[] = []
+        Object.assign(window, { shifts })
+        new PerformanceObserver((list) => {
+          for (const entry of list.getEntries())
+            shifts.push((entry as PerformanceEntry & { value: number }).value)
+        }).observe({ type: "layout-shift", buffered: true })
+      })
+      const problems = await open(page, { path: "/" })
+      const section = page.locator('section[aria-labelledby="film-title"]')
+      await section.getByRole("img").evaluate((n) => n.scrollIntoView({ block: "center" }))
+      const film = section.locator("video")
+      await expect(section.locator("video[data-ready]")).toBeAttached()
+      const line = section.locator("[data-current]")
+      const frame = section.locator('[data-ui="frame"]')
+      const height = () => frame.evaluate((node) => node.clientHeight)
+      const seek = (time: number) =>
+        film.evaluate((node, t) => {
+          ;(node as HTMLVideoElement).currentTime = t
+        }, time)
+
+      await seek(1)
+      await expect(line).toHaveText("Every agent you build with B4 is a folder on your Mac.")
+      const before = await height()
+      await page.evaluate(() => (window as unknown as { shifts: number[] }).shifts.splice(0))
+      await seek(14)
+      await expect(line).toContainText("If your hub allows previews")
+      expect(
+        await line.evaluate((n) => n.scrollWidth <= n.clientWidth || n.clientWidth === 0),
+      ).toBe(true)
+      expect(await height(), "frame height between lines").toBe(before)
+
+      await section.getByRole("button", { name: "Subtitles" }).click()
+      await expect(line).not.toBeAttached()
+      expect(await height(), "frame height without subtitles").toBe(before)
+      expect(
+        await page.evaluate(() => (window as unknown as { shifts: number[] }).shifts),
+        "layout shifts",
+      ).toEqual([])
       expectNone(problems, "console errors")
     })
   }

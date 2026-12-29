@@ -1,0 +1,47 @@
+import { copyFileSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import { tmpdir } from "node:os"
+import { join } from "node:path"
+import { expect, it } from "vitest"
+import { webContentRoot } from "../../../lib/content-root"
+import { filmSource, parseCues } from "./film-source"
+
+const web = join(webContentRoot(), "..")
+const published = join(web, "public/media/home/save-to-running.en.vtt")
+const source = join(web, "../../marketing/film")
+
+it("publishes the narration the studio records against", () => {
+  // `node render.mjs` in marketing/film, and `publish` in the studio, copy it.
+  expect(readFileSync(published, "utf8")).toBe(readFileSync(join(source, "narration.vtt"), "utf8"))
+})
+
+it("keeps every line on screen for three seconds, in order, inside the film", () => {
+  const { duration } = JSON.parse(readFileSync(join(source, "film.json"), "utf8"))
+  let previous = 0
+  for (const { start, end, text } of filmSource().cues) {
+    expect(start, text).toBeGreaterThan(previous)
+    expect(end - start, text).toBeGreaterThanOrEqual(3)
+    expect(text).not.toContain("\u2014")
+    previous = end
+  }
+  expect(previous).toBeLessThan(duration)
+})
+
+it("offers sound only once both narrated cuts exist", () => {
+  const directory = mkdtempSync(join(tmpdir(), "b4-film-"))
+  const film = join(directory, "film")
+  try {
+    copyFileSync(published, `${film}.en.vtt`)
+    expect(filmSource(film).narrated).toBe(false)
+    writeFileSync(`${film}-wide-voice.mp4`, "")
+    expect(filmSource(film).narrated).toBe(false)
+    writeFileSync(`${film}-tall-voice.mp4`, "")
+    expect(filmSource(film).narrated).toBe(true)
+  } finally {
+    rmSync(directory, { recursive: true })
+  }
+})
+
+it("rejects a file that is not plain WebVTT", () => {
+  expect(() => parseCues("1\n00:00:00,000 --> 00:00:01,000\nNo")).toThrow("WebVTT")
+  expect(() => parseCues("WEBVTT\n\n00:01 --> 00:02\nNo")).toThrow("HH:MM:SS")
+})

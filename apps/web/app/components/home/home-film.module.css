@@ -1,5 +1,9 @@
-/* The film over its poster. The poster sizes the frame, so nothing moves when the
-   film arrives; the film shows once it has a frame to show. */
+/* The film over its poster, with its subtitles in a band under the picture. The
+   poster and the longest subtitle size the frame, so nothing moves when the film
+   arrives or a line changes. */
+.stage {
+  background: var(--color-surface);
+}
 .film {
   position: relative;
 }
@@ -19,8 +23,58 @@
 .video[data-ready] {
   opacity: 1;
 }
+
+/* Every line lies in the same cell; one is visible. */
+.subtitles {
+  display: grid;
+  align-items: center;
+  justify-items: center;
+  margin: 0;
+  padding: var(--space-2) var(--space-4) var(--space-6);
+  font-size: var(--text-lede);
+  line-height: var(--text-control--line-height);
+  font-weight: 500;
+  text-align: center;
+}
+.subtitles span {
+  grid-area: 1 / 1;
+  visibility: hidden;
+  text-wrap: balance;
+}
+.subtitles span[data-current] {
+  visibility: visible;
+}
+
+/* The narration in full. It is read out in place of the film, and shown where
+   the film does not play. */
+.lines {
+  display: grid;
+  gap: var(--space-2);
+  max-width: 64ch;
+  margin: var(--space-6) 0 0;
+  padding-inline-start: var(--space-6);
+  list-style: decimal;
+  color: var(--color-ink-muted);
+}
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .lines:not([data-shown]) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
 @media (prefers-reduced-motion: reduce) {
-  .video {
+  .video,
+  .subtitles {
+    display: none;
+  }
+}
+@media (scripting: none) {
+  .subtitles {
     display: none;
   }
 }

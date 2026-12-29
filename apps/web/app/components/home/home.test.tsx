@@ -4,6 +4,7 @@ import { beforeAll, describe, expect, it, vi } from "vitest"
 import { CTA_IDS, SIGNAL_SURFACES } from "../../lib/analytics/events"
 import tourSources from "../homepage/tour/tour-sources.json"
 import { capabilities, questions } from "./copy"
+import { filmSource } from "./film-source"
 import { Home } from "./Home"
 import { FILM_LABEL } from "./HomeFilm"
 import { APP_WINDOW_LABEL } from "./WindowPicture"
@@ -92,7 +93,16 @@ describe("home page", () => {
     expect(section?.nextElementSibling?.querySelector("article h3")?.textContent).toBe("Synced.")
     expect(section?.textContent).toContain("If its operator allows previews")
     expect(section?.querySelector("[role='img']")?.getAttribute("aria-label")).toBe(FILM_LABEL)
-    expect(section?.querySelectorAll("button")).toHaveLength(1)
+    // Sound is offered once the narrated film is exported (filmSource).
+    const { cues, narrated } = filmSource()
+    const names = [...(section?.querySelectorAll("button") ?? [])].map((b) =>
+      b.getAttribute("aria-label"),
+    )
+    expect(names).toEqual(["Pause the film", "Subtitles", ...(narrated ? ["Sound"] : [])])
+    expect([...(section?.querySelectorAll("ol li") ?? [])].map((li) => li.textContent)).toEqual(
+      cues.map(({ text }) => text),
+    )
+    expect(section?.querySelector("[data-current]")).toBeNull()
   })
 
   it("does not narrate its own demos", () => {

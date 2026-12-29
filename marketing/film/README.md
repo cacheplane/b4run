@@ -2,7 +2,7 @@
 
 The "save to running" film on the b4.run home page: a file is saved, its snapshot
 reaches the hub, a private LangSmith preview builds, and the agent answers in
-Agent Workspace. It is 16 seconds long and ends where it starts.
+Agent Workspace. It is 24 seconds long and ends where it starts.
 
 This is not a workspace package. It has its own lockfile, and the website uses only
 the files it renders.
@@ -20,7 +20,9 @@ node render.mjs                            # both cuts and posters, to apps/web/
 `FILM_BROWSER` is required, because Remotion would otherwise download its own copy.
 A Playwright `chromium_headless_shell` works. `ffmpeg` has to be on the path.
 
+- `film.json` holds the length, frame rate, poster frame and shots.
 - `src/timing.ts` holds every beat, in seconds.
+- `narration.vtt` holds the script. Record it with the studio: `../README.md`.
 - `src/layout.ts` holds the two cuts: `wide` on a 960 x 540 grid, `tall` on 400 x 500.
 - `src/motion.ts` is adapted from Cinetic (MIT, `CINETIC-LICENSE`).
 - `assets/` holds Hanken Grotesk and JetBrains Mono (OFL, licences beside them).

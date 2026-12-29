@@ -134,7 +134,7 @@ function Block({ t, l }: { t: number; l: Layout }) {
             const w = TILE / columns
             const h = TILE / rows
             const from = { x: x - TILE / 2 + column * w, y: y - TILE / 2 + row * h }
-            const built = settle(t, T.build + (column * rows + row) * (1 / count), 0.05)
+            const built = settle(t, T.build + ((column * rows + row) / count) * (T.ready - T.build - 0.15), 0.05)
             return (
               <rect
                 key={`${column}-${row}`}

@@ -235,6 +235,12 @@ visible tab. It has a Pause control, tells its story in a text label, and is the
 poster alone under reduced motion, without JavaScript, or when it cannot load. If type
 gets too small on a phone, render a taller cut. The home film is in `marketing/film`.
 
+A narrated film is silent until the visitor asks for sound, and it speaks once. Sound
+never starts by itself. Subtitles are on by default, set in `lede` in a band under the
+picture that is as tall as the longest line, never over the picture. Controls for
+pause, subtitles and sound sit together under the frame, at its right edge. The script
+is one WebVTT file, and it is shown as a list wherever the film does not play.
+
 ## Changing the syntax theme
 
 1. Edit `apps/web/lib/shiki-theme.ts`. Every foreground needs 4.5:1 on

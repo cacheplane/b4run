@@ -4,7 +4,7 @@
 //   node render.mjs --proof [wide]  a sheet of stills in out/
 //   node render.mjs --proof wide --at 5.2,5.3   stills at those seconds, full size
 import { execFileSync } from "node:child_process"
-import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync } from "node:fs"
+import { copyFileSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join, resolve } from "node:path"
 import { bundle } from "@remotion/bundler"
@@ -16,7 +16,7 @@ const proof = args.includes("--proof")
 const at = args.includes("--at") ? args[args.indexOf("--at") + 1].split(",").map(Number) : null
 const ids = args.filter((arg) => /^(wide|tall)$/.test(arg))
 const target = resolve(proof ? "out" : "../../apps/web/public/media/home")
-const poster = Number(/POSTER = ([\d.]+)/.exec(readFileSync("src/timing.ts", "utf8"))[1])
+const { poster } = JSON.parse(readFileSync("film.json", "utf8"))
 // Without one, Remotion downloads its own Chrome Headless Shell.
 const browserExecutable = process.env.FILM_BROWSER
 if (!browserExecutable) {
@@ -31,6 +31,9 @@ const serveUrl = await bundle({
 })
 const ffmpeg = (...options) =>
   execFileSync("ffmpeg", ["-v", "error", "-y", ...options], { stdio: "inherit" })
+
+// The page and its caption track read the narration from beside the film.
+if (!proof) copyFileSync("narration.vtt", join(target, "save-to-running.en.vtt"))
 
 for (const composition of await getCompositions(serveUrl, { browserExecutable })) {
   const { id, fps, durationInFrames, height } = composition
@@ -82,7 +85,7 @@ for (const composition of await getCompositions(serveUrl, { browserExecutable })
     const stills = readdirSync(outputDir).sort()
     ffmpeg(
       "-i",
-      join(outputDir, stills[Math.round(poster * fps)]),
+      join(outputDir, stills[poster]),
       "-vf",
       "split[a][b];[a]palettegen=max_colors=256:reserve_transparent=0[p];[b][p]paletteuse=dither=none",
       `${output}.png`,

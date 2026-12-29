@@ -9,6 +9,7 @@
     "noUnusedLocals": true,
     "skipLibCheck": true,
     "noEmit": true,
+    "resolveJsonModule": true,
     "esModuleInterop": true,
     "types": ["react"],
     "lib": ["DOM", "ES2022"]

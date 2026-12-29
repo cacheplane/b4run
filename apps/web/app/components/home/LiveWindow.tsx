@@ -3,7 +3,7 @@ import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "re
 import { type MotionStep, play } from "../homepage/motion/animate"
 import { REDUCE } from "../homepage/motion/media"
 import styles from "./app-window.module.css"
-import { isShowing, PauseControl, THRESHOLDS } from "./playback"
+import { Controls, isShowing, PauseButton, THRESHOLDS } from "./playback"
 import { FINISHED, type Moment, WindowPicture } from "./WindowPicture"
 
 interface Step extends Moment {
@@ -160,7 +160,9 @@ export function LiveWindow({ code }: { readonly code: ReactNode }) {
       <div ref={rootRef}>
         <WindowPicture moment={RUN[step] ?? FINISHED} code={code} />
       </div>
-      <PauseControl paused={paused} onToggle={() => setPaused(!paused)} />
+      <Controls>
+        <PauseButton paused={paused} onToggle={() => setPaused(!paused)} />
+      </Controls>
     </div>
   )
 }

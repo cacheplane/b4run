@@ -12,6 +12,7 @@ import { ApprovalDemo } from "./ApprovalDemo"
 import { AppWindow } from "./AppWindow"
 import { DevicesVisual, HistoryVisual, PreviewVisual } from "./CapabilityVisuals"
 import { ARTICLE_COUNT, capabilities, questions, runtimes } from "./copy"
+import { filmSource } from "./film-source"
 import { HomeFilm } from "./HomeFilm"
 import styles from "./home.module.css"
 import { SyncDemo } from "./SyncDemo"
@@ -70,7 +71,7 @@ function Film() {
             LangSmith preview builds from it.
           </p>
         </div>
-        <HomeFilm />
+        <HomeFilm {...filmSource()} />
       </div>
     </section>
   )
