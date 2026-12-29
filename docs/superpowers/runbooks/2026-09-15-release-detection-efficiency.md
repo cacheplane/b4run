@@ -82,11 +82,19 @@ three packages in v0.15.11. Without a complete set it could not reproduce the
 published receipt. The [second attempt](https://github.com/cacheplane/b4run/actions/runs/51878981857/attempts/2)
 found no candidate. The first report did not identify the underlying npm error.
 
+For an immutable publication with a sealed manifest, the observer reads npm
+version and metadata for up to two packages at a time. After a complete
+signature batch verifies, it reads tarballs in pairs. Each tarball response
+is bounded by the sealed size and checked against the exact bytes and digests.
+Each pair settles before the next starts. Results and diagnostics follow
+inventory order. No reads or proofs are shared between releases.
+
 During a required scan, a complete immutable publication uses one fresh
 `npm audit signatures` command for the sealed package set. Each package still
 needs its exact signature, provenance, registry metadata and tarball bytes.
-Drafts, partial inventories and the v0.15.5 incident retain their individual
-checks. A settled npm error on the transient allowlist permits one retry after
+Drafts and the v0.15.5 incident retain serial reads. Partial inventories
+retain serial tarball verification and individual signature checks.
+A settled npm error on the transient allowlist permits one retry after
 one second in a fresh consumer within the original runner budget. Malformed,
 missing or invalid evidence blocks verification. The controller never combines
 partial batches or reuses proofs across observations.

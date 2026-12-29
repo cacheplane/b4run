@@ -110,6 +110,24 @@ test("downloads an exact same-origin registry tarball with bounded canonical byt
   assert.deepEqual(JSON.parse(JSON.stringify(result)), result)
 })
 
+test("registry reads honor the sealed tarball bound even without a declared length", async () => {
+  const tarballUrl = `${REGISTRY}/@b4run/sdk/-/sdk-${VERSION}.tgz`
+  const { fetchImpl, calls } = recordingFetch(
+    [6, 5].map(
+      (size) =>
+        new Response(Buffer.alloc(size), {
+          headers: { "content-type": "application/octet-stream" },
+        }),
+    ),
+  )
+  const npm = createNpmReader({ fetchImpl, maxResponseBytes: 10 })
+  const request = { tarballUrl, maximumBytes: 5 }
+  assert.equal((await npm.downloadRegistryTarball(request)).code, "RESPONSE_TOO_LARGE")
+  assert.equal((await npm.downloadRegistryTarball(request)).status, "PRESENT")
+  await assert.rejects(npm.downloadRegistryTarball({ tarballUrl, maximumBytes: 11 }))
+  assert.equal(calls.length, 2)
+})
+
 test("registry tarball auth, redirect, oversized, malformed, and cross-origin results are never absence", async () => {
   const tarballUrl = `${REGISTRY}/@b4run/sdk/-/sdk-${VERSION}.tgz`
   const responses = [

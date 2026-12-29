@@ -875,27 +875,30 @@ export async function observeProductionCandidate({
       )
     }
   }
-  let registryPackages = []
-  let registryMutationObserved = false
-  const registryResults = []
-  for (const pkg of observedInventory.packages) {
-    const result = await observeAdapter(
-      () =>
-        npm.observePackageVersion({
-          name: pkg.name,
-          version: identity.version,
-        }),
-      {
-        source: "npm",
-        operation: "package-version",
-        payloadKey: "package",
-        diagnostics,
-      },
-    )
-    registryMutationObserved ||= result.status === "PRESENT"
-    registryResults.push({ expected: pkg, result })
-  }
+  const immutablePublication =
+    releaseState.release.status === "published" &&
+    releaseState.release.immutable === true &&
+    identity.version !== HISTORICAL_0155_INCIDENT.version &&
+    observedArtifactState.manifest !== null
+  const registryResults = await readRegistryInOrder(
+    observedInventory.packages,
+    immutablePublication,
+    diagnostics,
+    async (pkg, issues) => ({
+      expected: pkg,
+      result: await observeAdapter(
+        () => npm.observePackageVersion({ name: pkg.name, version: identity.version }),
+        {
+          source: "npm",
+          operation: "package-version",
+          payloadKey: "package",
+          diagnostics: issues,
+        },
+      ),
+    }),
+  )
   const registryPresenceObserved = registryResults.some(({ result }) => result.status === "PRESENT")
+  let registryPackages
   let npmAuditVerifier = null
   let npmAuditDisposeFailed = false
   if (registryPresenceObserved) {
@@ -927,11 +930,9 @@ export async function observeProductionCandidate({
     // Only complete immutable publications can share one fresh npm command.
     // Drafts, partial publications and the 0.15.5 incident keep individual proofs.
     let packageVerifier = npmAuditVerifier
+    let batchVerified = false
     if (
-      releaseState.release.status === "published" &&
-      releaseState.release.immutable === true &&
-      identity.version !== HISTORICAL_0155_INCIDENT.version &&
-      observedArtifactState.manifest !== null &&
+      immutablePublication &&
       registryResults.every(({ result }) => result.status === "PRESENT") &&
       typeof npmAuditVerifier?.verifyPackages === "function"
     ) {
@@ -941,6 +942,7 @@ export async function observeProductionCandidate({
           observedArtifactState.manifest.packages,
           identity,
         )
+        batchVerified = true
       } catch {
         // A failed batch cannot be repaired by mixing in individual results.
         addDiagnostic(
@@ -953,23 +955,28 @@ export async function observeProductionCandidate({
         packageVerifier = null
       }
     }
-    for (const { expected, result } of registryResults) {
-      registryPackages.push(
-        await mapProductionRegistryPackage({
+    // Only an accepted batch supplies read-only proofs. Never run individual
+    // audit commands or the historical incident verifier concurrently.
+    registryPackages = await readRegistryInOrder(
+      registryResults,
+      batchVerified,
+      diagnostics,
+      ({ expected, result }, issues) =>
+        mapProductionRegistryPackage({
           result,
           expected,
           candidate: identity,
           manifest: observedArtifactState.manifest,
           npm,
           npmAuditVerifier: packageVerifier,
-          diagnostics,
+          batchVerified,
+          diagnostics: issues,
           historicalContext:
             historicalRecord === null
               ? null
               : { record: historicalRecord, assertions: historicalAssertions },
         }),
-      )
-    }
+    )
   } finally {
     if (npmAuditVerifier !== null) {
       try {
@@ -1039,7 +1046,7 @@ export async function observeProductionCandidate({
     escrow: releaseState.escrow,
     registry: {
       publishJobStarted: publicationHistory.started,
-      mutationStarted: publicationHistory.started || registryMutationObserved,
+      mutationStarted: publicationHistory.started || registryPresenceObserved,
       packages: registryPackages,
     },
     release,
@@ -3818,6 +3825,30 @@ function productionRecovery({ candidate, artifactState, releaseState, npmEvidenc
   }
 }
 
+// Bound network reads and keep both results and diagnostics in inventory order.
+// Settle both reads before starting another pair or disposing the audit verifier.
+async function readRegistryInOrder(items, paired, diagnostics, read) {
+  const results = []
+  if (!paired) {
+    for (const item of items) results.push(await read(item, diagnostics))
+    return results
+  }
+  for (let start = 0; start < items.length; start += 2) {
+    const reads = await Promise.allSettled(
+      items.slice(start, start + 2).map(async (item) => {
+        const issues = []
+        return { result: await read(item, issues), issues }
+      }),
+    )
+    for (const entry of reads) {
+      if (entry.status === "rejected") throw entry.reason
+      diagnostics.push(...entry.value.issues)
+      results.push(entry.value.result)
+    }
+  }
+  return results
+}
+
 async function publishedPackageVerifier(verifier, entries, candidate) {
   const rows = snapshotJson(await verifyPublishedPackageBatch(verifier, { entries, candidate }))
   // The official batch verifier returns one proof per sealed entry in input order.
@@ -3847,6 +3878,7 @@ async function mapProductionRegistryPackage({
   manifest,
   npm,
   npmAuditVerifier,
+  batchVerified,
   diagnostics,
   historicalContext = null,
 }) {
@@ -3876,7 +3908,11 @@ async function mapProductionRegistryPackage({
   if (npmAuditVerifier === null) return ambiguousRegistryPackage(expected.name)
 
   const tarballResult = await observeAdapter(
-    () => npm.downloadRegistryTarball({ tarballUrl: pkg.tarballUrl }),
+    () =>
+      npm.downloadRegistryTarball({
+        tarballUrl: pkg.tarballUrl,
+        ...(batchVerified ? { maximumBytes: entry.size } : {}),
+      }),
     {
       source: "npm",
       operation: "package-tarball",
