@@ -1,11 +1,12 @@
 import { Client } from "pg"
 import { describe, expect, it, vi } from "vitest"
 import { assertPendingGrantIdentities } from "../../../test/agent-protocol/runtime-pending-identities.ts"
-import { bound, ids, realBackend, runtime, sharedContract } from "./fixtures/runtime-backend.ts"
+import { bound, ids, realBackend, runtime } from "./fixtures/runtime-backend.ts"
 
 describe.skipIf(process.env.B4_TEST_PGSTORAGE !== "1")("real Postgres runtime conformance", () => {
   const backend = realBackend()
-  sharedContract(backend)
+  // runtime-fence.test.ts runs the complete shared contract against this same
+  // backend. Keep a separate container here for the storage-specific cases.
   it("serializes the last webhook slot across independent writers and expires the winner", {
     timeout: 30_000,
   }, async () => {
