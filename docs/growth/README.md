@@ -69,6 +69,32 @@ The scheduled workflow `.github/workflows/posthog-quality.yml` runs
 (inputs `days`, default 7, and `limit_per_event`, default 100). It uses the
 read-only key and never applies changes.
 
+## Traffic quality
+
+Use [Growth · Traffic quality](https://us.posthog.com/project/677869/dashboard/2576145)
+to compare raw and filtered pageviews, inspect the
+daily estimated automation share, review exclusions by rule and path, and check
+single-page visits, missing session IDs and unexpected hosts. For a period total,
+divide the sum of excluded pageviews by the sum of raw pageviews. Daily percentages
+give equal weight to busy and quiet days if averaged.
+
+[`traffic.ts`](../../scripts/posthog/traffic.ts) applies a session filter when the
+sync tool builds managed site, docs and blog trends. It leaves capture, stored
+events and CLI counts unchanged. The query examines events since October 1, 2026
+across chart boundaries. A candidate needs a session ID, exactly one production
+pageview and no interaction, page leave or Web Vitals. It must also match one
+of these patterns.
+
+- Chrome on Linux with the observed Google referrer, screen and location profile,
+  in an hour when that profile visited at least 20 distinct paths.
+- Direct Chrome traffic matching the observed combination of desktop OS, browser
+  versions and language.
+
+These are estimates. Review changes in excluded paths and traffic sources against
+request logs before tuning thresholds. A single pageview alone never triggers
+exclusion. For each day, filtered views plus exclusions from both rules should
+equal raw views.
+
 ## Environment
 
 | Variable | Used by | Notes |

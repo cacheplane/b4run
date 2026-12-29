@@ -1,4 +1,5 @@
 import { z } from "zod"
+import { trafficModes } from "./traffic.js"
 
 const slug = z.string().regex(/^[a-z0-9-]+$/, "slug must be lowercase kebab-case")
 
@@ -37,10 +38,12 @@ export const InsightLocal = z
           event: z.string(),
           name: z.string().optional(),
           math: z.enum(["total", "dau", "unique_session"]).optional(),
+          traffic: z.enum(trafficModes).optional(),
           properties: z.array(property).optional(),
         }),
       )
       .optional(),
+    automation_percentage: z.boolean().optional(),
     breakdown: z.string().optional(),
     breakdown_limit: z.number().int().positive().optional(),
     interval: z.enum(["minute", "hour", "day", "week", "month"]).default("day"),
@@ -53,4 +56,17 @@ export const InsightLocal = z
     message: "funnel insights require non-empty steps",
     path: ["steps"],
   })
+  .refine(
+    (v) =>
+      !v.automation_percentage ||
+      (v.kind === "trends" &&
+        v.events?.length === 2 &&
+        v.events[0]?.traffic === "suspected" &&
+        v.events[1]?.traffic === "raw" &&
+        v.events.every((s) => s.event === "$pageview" && (s.math ?? "total") === "total")),
+    {
+      message: "automation percentage requires suspected then raw pageview totals",
+      path: ["events"],
+    },
+  )
 export type InsightLocal = z.infer<typeof InsightLocal>
