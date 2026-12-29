@@ -9,6 +9,7 @@ export function Articles({ posts }: { readonly posts: readonly Post[] }) {
       <div data-ui="container" className={styles.split}>
         <div data-ui="section-heading">
           <h2 id="articles-title">Notes from building it.</h2>
+          <p>Recent releases, and what we learned along the way.</p>
           <SiteLink href="/blog" data-ui="text-link" data-cta-id="framework_all_articles">
             All articles
           </SiteLink>

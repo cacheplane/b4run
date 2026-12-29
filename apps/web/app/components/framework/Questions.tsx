@@ -9,6 +9,7 @@ export function Questions() {
       <div data-ui="container" className={styles.split}>
         <div data-ui="section-heading">
           <h2 id="questions-title">Before you adopt it.</h2>
+          <p>How it fits with LangGraph, production and Agent Workspace.</p>
           <SiteLink href="/docs/faq" data-ui="text-link" data-cta-id="framework_all_questions">
             All questions
           </SiteLink>

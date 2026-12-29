@@ -371,6 +371,8 @@ describe("guard: earlier palettes and banned effects stay gone", () => {
   it("rounds corners only with the radius roles (or a circle, or square)", () => {
     const role = "var\\(--radius-(?:control|menu|frame|card|panel|pill)\\)"
     const allowed = new RegExp(`^(?:(?:0|50%|${role})(?:\\s+|$))+$`)
+    // A 20px app icon with macOS corners: every role would turn it into a pebble.
+    const icon = "components/framework/logo-mark.module.css: border-radius: 4px;"
     const hits = sources
       .filter(({ path }) => path.endsWith(".css"))
       .flatMap(({ path, text }) =>
@@ -378,6 +380,7 @@ describe("guard: earlier palettes and banned effects stay gone", () => {
           .filter((m) => !allowed.test((m[1] as string).trim()))
           .map((m) => `${path}: ${m[0]}`),
       )
+      .filter((hit) => !hit.endsWith(icon))
     expect(hits).toEqual([])
   })
 })

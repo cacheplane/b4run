@@ -152,14 +152,21 @@ it("is its poster on the server, sized for both cuts, with no film to fetch", ()
   expect(page.querySelector("video")?.hasAttribute("playsinline")).toBe(true)
 })
 
-it("reserves each cut's ratio, and hides the button without JavaScript", () => {
+it("reserves each cut's ratio, and keeps its control under the picture", () => {
   const css = readFileSync(
     join(webContentRoot(), "../app/components/framework/clip-film.module.css"),
     "utf8",
   )
   expect(css).toMatch(/\.film \{[^}]*aspect-ratio: 4 \/ 5;/)
   expect(css).toMatch(/min-width: 48rem\) \{\s*\.film \{\s*aspect-ratio: 16 \/ 10;/)
-  expect(css).toMatch(/scripting: none\) \{\s*\.film \.toggle \{\s*display: none;/)
+  expect(css).toMatch(/\.controls \{[^}]*min-height: var\(--control-lg\)/)
+  expect(css).toMatch(/scripting: none\) \{\s*\.controls \{\s*display: none;/)
+  const page = document.createElement("div")
+  page.innerHTML = renderToStaticMarkup(<ClipFilm name="guarded" alt={ALT} />)
+  const frame = page.querySelector('[data-ui="frame"]')
+  expect(frame?.querySelector("video")).not.toBeNull()
+  expect(frame?.querySelector("button")).toBeNull()
+  expect(frame?.nextElementSibling?.querySelector("button")).not.toBeNull()
 })
 
 it("gets its source only near the viewport, before it plays", async () => {

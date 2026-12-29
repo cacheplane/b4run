@@ -6,7 +6,11 @@ POST /runs/stream
 {
   "thread_id": "<thread_id from POST /threads>",
   "agent_id": "/support-bot#agent",
-  "input": { "messages": [{ "role": "user", "content": "Refund order 1042" }] }
+  "input": {
+    "messages": [
+      { "role": "user", "content": "Refund order 1042" }
+    ]
+  }
 }
 
 # AG-UI: the body is a RunAgentInput

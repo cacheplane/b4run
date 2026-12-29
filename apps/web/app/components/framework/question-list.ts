@@ -21,7 +21,7 @@ export const questions: readonly Question[] = [
   {
     question: "Can I keep my existing graph?",
     answer:
-      "Yes. Create a route, export your StateGraph from its `index.ts` as `graph`, and move one graph at a time. Tools, prompts and model providers come along unchanged.",
+      "Yes. Create a route, export your StateGraph from its `index.ts` as `graph`, and move one graph at a time. Tools, prompts and model providers come along unchanged, but a checkpointer needs adapting, and approvals and saved threads need an `agent()` route.",
     link: {
       label: "Migrate from LangGraph",
       href: "/docs/migrating-from-langgraph",
@@ -31,7 +31,7 @@ export const questions: readonly Question[] = [
   {
     question: "What does it take to run in production?",
     answer:
-      "B4 is pre-1.0 and its API is still changing, so pin a version and read the release notes before each upgrade. The smallest setup is one Node process with its `.b4/` and `workspace/` folders on a durable disk, behind your own authentication. Before you move to instances without that disk, move checkpoints, threads and approvals to Postgres.",
+      "B4 is pre-1.0 and its API is still changing, so pin a version and read the release notes before each upgrade. The smallest setup is one Node process with its `.b4/` and `workspace/` folders on a durable disk, behind your own authentication. Before you move to instances without that disk, move checkpoints, threads and approvals to Postgres, and give long-term memory and workspace files shared storage of their own.",
     link: {
       label: "Production topology",
       href: "/docs/production-topology",

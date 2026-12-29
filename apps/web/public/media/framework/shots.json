@@ -5,7 +5,7 @@
     "commit": "f3bbed092819f3d020c13eab6b90ca18f44ac372"
   },
   "runtime": {
-    "b4run": "0.15.18, built packages from this worktree at af34f8a6b332466c6b029b69fc137bdb1aa3671e",
+    "b4run": "Unreleased: workspace build of the B4 packages on blove/framework-landing at c2f08965d3c1303b0b57f5f8ed5272fee77212e3, with the allowAlways fix committed. Released 0.15.18 also offers Always allow on the approval card.",
     "command": "b4 start",
     "route": "/support-bot#agent"
   },
@@ -14,33 +14,40 @@
     "The window is the app's own WorkspaceRootView in the b4app macOS smoke-test harness (Tests/macOSSmoke), not the packaged Agent Workspace.app, so no real account or data was open. It ran in the background, so the window controls are grey.",
     "Behind it: the real coordinator with a throwaway database, connected over Agent Protocol to a real b4 start server running a copy of apps/web/app/components/framework/fixtures/support-bot.",
     "Model replies are scripted with aimock, not from a live model. The copy adds one tool, lookupOrder, with three sample orders. refundOrder and index.ts are unchanged.",
-    "Edits to the harness, in a scratch copy only: a host that starts the threads over the coordinator's own commands, local Agent Protocol execution turned on as the shipped local build does, the thread to open, the account label 'Demo account', and a click sent to the app's own window."
+    "Edits to the harness, in a scratch copy only: a host that starts the threads over the coordinator's own commands, local Agent Protocol execution turned on as the shipped local build does, the thread to open, the account label 'Demo account', and clicks sent to the app's own window.",
+    "The window is at the app's minimum size, 740x600 points. The sidebar was closed with a click on the app's own sidebar button."
   ],
   "shots": {
     "shot-approval.png": {
       "trueWindowCapture": true,
       "scale": 2,
-      "windowPoints": [1040, 660],
-      "pixels": [2080, 1320],
+      "windowPoints": [740, 600],
       "date": "2026-12-29",
-      "state": "User asks 'Refund order 1042'. The run is paused on refundOrder with orderId 1042 and waits for an answer.",
-      "note": "The card offers 'Always allow' although index.ts sets allowAlways: false. That is what the 0.15.18 Agent Protocol server sends (allowedDecisions once, always, deny)."
+      "state": "User asks 'What is in order 1042?' and gets an answer, then 'Refund order 1042'. The run is paused on refundOrder with orderId 1042 and waits for an answer.",
+      "note": "The card offers Allow once and Deny only. The pending approval read from the server before capture had allowedDecisions once and deny, and allowAlways false.",
+      "appCommit": "f3bbed092819f3d020c13eab6b90ca18f44ac372",
+      "width": 1480,
+      "height": 1200
     },
     "shot-thread.png": {
       "trueWindowCapture": true,
       "scale": 2,
-      "windowPoints": [1040, 660],
-      "pixels": [2080, 1320],
+      "windowPoints": [740, 600],
       "date": "2026-12-29",
-      "state": "User asks 'Have orders 1042, 1043 and 1044 shipped?'. Three lookupOrder calls have run and the reply is still streaming, slowed by the script to picture it. The refund approval waits in the sidebar."
+      "state": "User asks 'Have orders 1042, 1043 and 1044 shipped?'. Three lookupOrder calls have run and the reply is still streaming, slowed by the script to picture it. The 1 beside the window controls is the refund approval waiting in another thread.",
+      "width": 1480,
+      "height": 1200,
+      "appCommit": "f3bbed092819f3d020c13eab6b90ca18f44ac372"
     },
     "shot-steps.png": {
       "trueWindowCapture": true,
       "scale": 2,
-      "windowPoints": [1040, 660],
-      "pixels": [2080, 1320],
+      "windowPoints": [740, 600],
       "date": "2026-12-29",
-      "state": "User asks 'Order 1042 arrived damaged. Check it, then refund it.'. The run called lookupOrder, then refundOrder after Allow once was sent through the coordinator, and finished. The steps line is opened to show both tools."
+      "state": "After an earlier question about three orders, user asks 'Order 1042 arrived damaged. Check it, then refund it.'. The run called lookupOrder, then refundOrder after Allow once was sent through the coordinator, and finished. The steps line is opened to show both tools.",
+      "width": 1480,
+      "height": 1200,
+      "appCommit": "f3bbed092819f3d020c13eab6b90ca18f44ac372"
     }
   }
 }

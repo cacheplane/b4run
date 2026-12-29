@@ -113,8 +113,8 @@ export function ClipFilm({ name, alt }: { readonly name: ClipName; readonly alt:
   }
 
   return (
-    <div ref={frameRef} data-ui="frame" className={styles.frame}>
-      <div className={styles.film}>
+    <div className={styles.clip}>
+      <div ref={frameRef} data-ui="frame" className={styles.film}>
         <picture>
           <source media={TALL} srcSet={`${file}-tall.png`} {...CUTS.tall} />
           <img
@@ -128,32 +128,34 @@ export function ClipFilm({ name, alt }: { readonly name: ClipName; readonly alt:
           />
         </picture>
         {failed ? null : (
-          <>
-            <video
-              ref={videoRef}
-              className={styles.video}
-              aria-label={alt}
-              {...(src ? { src } : {})}
-              {...CUTS[cut]}
-              {...(ready && (!reduced || choice !== null) ? { "data-ready": "" } : {})}
-              muted
-              loop
-              playsInline
-              preload="none"
-              onLoadStart={() => setReady(false)}
-              onPlaying={handlePlaying}
-              onError={() => setFailed(true)}
-            />
-            <Button
-              variant="secondary"
-              size="icon"
-              className={styles.toggle ?? ""}
-              aria-label={`${wanted ? "Pause" : "Play"} the ${name} film`}
-              onClick={() => setChoice(wanted ? "pause" : "play")}
-            >
-              <Glyph name={wanted ? "pause" : "play"} />
-            </Button>
-          </>
+          <video
+            ref={videoRef}
+            className={styles.video}
+            aria-label={alt}
+            {...(src ? { src } : {})}
+            {...CUTS[cut]}
+            {...(ready && (!reduced || choice !== null) ? { "data-ready": "" } : {})}
+            muted
+            loop
+            playsInline
+            preload="none"
+            onLoadStart={() => setReady(false)}
+            onPlaying={handlePlaying}
+            onError={() => setFailed(true)}
+          />
+        )}
+      </div>
+      {/* The row keeps its height when the film fails, so nothing under it moves. */}
+      <div className={styles.controls}>
+        {failed ? null : (
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label={`${wanted ? "Pause" : "Play"} the ${name} film`}
+            onClick={() => setChoice(wanted ? "pause" : "play")}
+          >
+            <Glyph name={wanted ? "pause" : "play"} />
+          </Button>
         )}
       </div>
     </div>

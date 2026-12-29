@@ -1,11 +1,13 @@
-/* A silent film over its poster. The ratio is set here, so nothing moves when
-   the poster or the film arrives. */
-.frame {
-  background: var(--color-surface);
+/* A silent film over its poster, with its control in a row under the frame, as
+   the home film has. The ratio is set here, so nothing moves when the poster or
+   the film arrives. */
+.clip {
+  min-width: 0;
 }
 .film {
   position: relative;
   aspect-ratio: 4 / 5;
+  background: var(--color-surface);
 }
 @media (min-width: 48rem) {
   .film {
@@ -28,18 +30,14 @@
 .video[data-ready] {
   opacity: 1;
 }
-.film .toggle {
-  position: absolute;
-  inset: auto var(--space-3) var(--space-3) auto;
-  background: var(--color-page);
-}
-@media (hover: hover) {
-  .film .toggle:hover {
-    background: var(--color-surface);
-  }
+.controls {
+  display: flex;
+  justify-content: flex-end;
+  min-height: var(--control-lg);
+  margin-top: var(--space-3);
 }
 @media (scripting: none) {
-  .film .toggle {
+  .controls {
     display: none;
   }
 }

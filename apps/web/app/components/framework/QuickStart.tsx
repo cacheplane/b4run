@@ -21,7 +21,7 @@ export const quickStartSteps = [
   {
     code: "qs-run",
     title: "Run it",
-    copy: "The dev server reloads as you edit.",
+    copy: "The dev server reloads as you edit. Send it a message with `npx b4 run /hello`.",
   },
 ] as const satisfies readonly {
   readonly code: FixtureId

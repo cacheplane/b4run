@@ -1,10 +1,12 @@
 import type { CtaId } from "../../lib/analytics/events"
 import type { ClipName } from "./clips"
+import { BUILD_FILES, type FileList, ROUTE_FILES } from "./file-lists"
 import type { FixtureId } from "./fixtures"
+import type { ShotFile } from "./shots"
 
 /** A real capture of Agent Workspace. public/media/framework/shots.json says how it was made. */
 export interface Shot {
-  readonly file: "shot-thread.png" | "shot-steps.png"
+  readonly file: ShotFile
   readonly alt: string
   readonly caption: string
 }
@@ -20,6 +22,8 @@ export interface Capability {
   /** What the film shows. Read once the film exists (clips.ts). */
   readonly film?: string
   readonly shot?: Shot
+  /** Files shown with the code, above it or below. */
+  readonly files?: { readonly place: "above" | "below"; readonly list: FileList }
   readonly links: readonly {
     readonly label: string
     readonly href: string
@@ -33,6 +37,7 @@ export const capabilities: readonly Capability[] = [
     title: "Files.",
     copy: "A folder is a route. A file in `tools/` is a tool: its name, comment and type are what the model sees.",
     code: "tool",
+    files: { place: "above", list: ROUTE_FILES },
     links: [
       { label: "Routes", href: "/docs/routes", ctaId: "framework_files_routes" },
       { label: "Tools", href: "/docs/tools", ctaId: "framework_files_tools" },
@@ -43,8 +48,13 @@ export const capabilities: readonly Capability[] = [
     title: "Guarded.",
     copy: "One line makes a tool ask first. The built-in file and shell tools can run in a per-thread sandbox on Docker or Kubernetes.",
     code: "approval",
-    lines: [6],
+    lines: [7],
     film: "Someone asks the agent to refund order 1042. The run stops on a request to use refundOrder. They choose Allow once, and the agent replies that it refunded $48.00.",
+    shot: {
+      file: "shot-approval.png",
+      alt: "The Agent Workspace window. Asked to refund order 1042, the agent has stopped. A card names the refundOrder tool and order 1042, with two buttons, Allow once and Deny.",
+      caption: "Agent Workspace asking before refundOrder runs.",
+    },
     links: [
       {
         label: "Tool approval",
@@ -61,7 +71,7 @@ export const capabilities: readonly Capability[] = [
   {
     id: "durable",
     title: "Durable.",
-    copy: "Threads, checkpoints and approvals persist in SQLite or Postgres, and long-term memory is its own typed store. A run waiting on a tool approval survives a server restart and resumes when you answer.",
+    copy: "Threads and checkpoints persist in SQLite by default, or in Postgres, and long-term memory is its own typed store. A run waiting on a tool approval survives a server restart when its stores do, and resumes when you answer.",
     code: "memory",
     links: [
       { label: "Persistence", href: "/docs/persistence", ctaId: "framework_durable_persistence" },
@@ -79,7 +89,7 @@ export const capabilities: readonly Capability[] = [
     code: "protocol",
     shot: {
       file: "shot-thread.png",
-      alt: "The Agent Workspace window. A thread asks whether three orders have shipped, and the agent’s reply is part way through. The sidebar counts one thread that needs you, one working and one finished.",
+      alt: "The Agent Workspace window. Asked whether three orders have shipped, the agent has listed two as sent and one as still being packed, and its reply is part way through. A box under it says Working, lookupOrder.",
       caption: "Agent Workspace on a thread, over Agent Protocol.",
     },
     links: [
@@ -99,7 +109,7 @@ export const capabilities: readonly Capability[] = [
   {
     id: "visible",
     title: "Visible.",
-    copy: "Every tool call streams as a typed step, so a client can show the work. On routes that allow it, a client can ask an OpenAI or Anthropic model for a reply that matches its JSON Schema.",
+    copy: "Over AG-UI, every tool call streams as a typed step, so a client can show the work. On routes that allow it, a client can ask an OpenAI or Anthropic model for a reply that matches its JSON Schema.",
     code: "reply",
     shot: {
       file: "shot-steps.png",
@@ -133,12 +143,13 @@ export const capabilities: readonly Capability[] = [
   {
     id: "shipped",
     title: "Shipped.",
-    copy: "One build writes a Node server and a LangSmith deployment. Add a Hono app or a Vercel function in config.",
+    copy: "One build writes a Node server and the files LangSmith deploys. Name Hono or Vercel in `build.targets` to build for those instead.",
     code: "build",
+    files: { place: "below", list: BUILD_FILES },
     links: [
       {
         label: "Deployment targets",
-        href: "/docs/deployment",
+        href: "/docs/deployment#choose-a-target",
         ctaId: "framework_shipped_deployment",
       },
     ],

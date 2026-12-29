@@ -23,8 +23,10 @@
   mask-repeat: no-repeat;
   mask-size: contain;
 }
+/* The app icon is a full square. */
 .image {
   object-fit: contain;
+  border-radius: 4px;
 }
 @media (hover: hover) {
   .link:hover {

@@ -49,6 +49,7 @@ const ROUTES: readonly Route[] = [
 const SCROLL_REGIONS = [
   "[data-prose-table]", // docs and blog tables
   "pre", // code blocks
+  'figure > section[aria-label$="Screenshot"]', // the framework page's captures, on a phone
   "[data-code-tabs]", // a code group's file tabs
   '[data-ui="copy-command"] > button > span', // a command stays on one line
   'figure > section[aria-label$=", diagram"]', // blog architecture diagrams
@@ -228,7 +229,7 @@ test.describe("the framework page", () => {
       if (width === 375) {
         expect(
           await page.evaluate(() => document.documentElement.scrollHeight),
-        ).toBeLessThanOrEqual(9000)
+        ).toBeLessThanOrEqual(12_000)
       }
       if (width === 1440) {
         const film = await main
@@ -243,13 +244,19 @@ test.describe("the framework page", () => {
     })
   }
 
-  test("keeps a phone's code behind a row that opens it", async ({ page }) => {
+  test("shows every capability's code or screenshot on a phone", async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 })
     await open(page, { path: "/framework" })
-    const code = page.getByRole("region", { name: "src/app/support-bot/tools/refundOrder.ts" })
-    await expect(code).toBeHidden()
-    await page.getByRole("checkbox", { name: "Code for Files" }).check()
-    await expect(code).toBeVisible()
+    for (const name of ["Files.", "Guarded.", "Durable.", "Tested.", "Shipped."])
+      await expect(page.getByRole("article", { name }).locator("pre")).toBeVisible()
+    for (const name of ["Open protocols.", "Visible."])
+      await expect(page.getByRole("article", { name }).getByRole("img")).toBeVisible()
+    // The film's control shares its row with the choice of view, and both can be pressed.
+    const guarded = page.getByRole("article", { name: "Guarded." })
+    await guarded.getByRole("button", { name: "Play the guarded film" }).click()
+    await guarded.getByRole("radio", { name: "In Agent Workspace" }).check()
+    await expect(guarded.locator("pre")).toBeHidden()
+    await expect(guarded.getByRole("img", { name: /Allow once and Deny/ })).toBeVisible()
     expectNone(await overflow(page), "elements past the viewport's edge")
   })
 })

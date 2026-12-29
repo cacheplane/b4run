@@ -18,6 +18,7 @@ export function CodeFixturePanel({
   language,
   copyText,
   installSurface,
+  wrapped = false,
   children,
 }: {
   readonly title: string
@@ -25,9 +26,11 @@ export function CodeFixturePanel({
   readonly language: string
   readonly copyText: string
   readonly installSurface?: SignalSurface
+  /** Long lines wrap from the start, for a file wider than its column. */
+  readonly wrapped?: boolean
   readonly children: ReactNode
 }) {
-  const wrap = useCodeWrap({ initial: false })
+  const wrap = useCodeWrap({ initial: wrapped })
   return (
     <section data-code-frame aria-label={label}>
       <CodeHeaderRow

@@ -10,13 +10,18 @@ import type { Logo } from "./logos"
  */
 export function LogoMark({ logo, ctaId }: { readonly logo: Logo; readonly ctaId: string }) {
   const src = `/logos/${logo.slug}.svg`
+  const { size = 20 } = logo
   return (
     <SiteLink href={logo.href} className={styles.link} data-cta-id={ctaId}>
-      {logo.asSupplied ? (
+      {logo.nameOnly ? null : logo.asSupplied ? (
         // biome-ignore lint/performance/noImgElement: a 20px SVG has nothing to optimize
         <img className={styles.image} src={src} alt="" width={20} height={20} loading="lazy" />
       ) : (
-        <span className={styles.mark} style={{ maskImage: `url("${src}")` }} aria-hidden="true" />
+        <span
+          className={styles.mark}
+          style={{ maskImage: `url("${src}")`, width: size, height: size }}
+          aria-hidden="true"
+        />
       )}
       <span>{logo.name}</span>
     </SiteLink>

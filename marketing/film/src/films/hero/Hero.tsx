@@ -296,7 +296,7 @@ export function Hero({ l }: { l: Clip }) {
   const { width, height } = l.frame
   const cut = cuts[l.id]
   const rise = settle(t, T.terminal, 0.11)
-  const away = settle(t, T.serve - 0.12, 0.05)
+  const away = settle(t, T.serve - 0.02, 0.04)
   const back = settle(t, T.back, 0.1)
   // The last scene goes down as the folder it began with comes back into place.
   const finder = t < T.back ? 1 - settle(t, T.terminal + 0.05, 0.12) : back

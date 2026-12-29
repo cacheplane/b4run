@@ -5,28 +5,29 @@ import { LOGO_ROWS, logoCtaId } from "./logos"
 /** What B4 works with, one row per kind. */
 export function LogoBand() {
   return (
-    <section data-ui="section" aria-label="What B4 works with">
+    <section data-ui="section" aria-labelledby="works-with-title">
       <div data-ui="container">
-        <div className={styles.logos}>
-          {LOGO_ROWS.map(({ label, note, items }) => {
-            const id = `works-with-${label.toLowerCase().replaceAll(" ", "-")}`
-            return (
-              <div key={label} className={styles.logoRow}>
-                <h2 id={id}>{label}</h2>
-                <div>
-                  <ul aria-labelledby={id}>
-                    {items.map((logo) => (
-                      <li key={logo.slug}>
-                        <LogoMark logo={logo} ctaId={logoCtaId("logo", logo)} />
-                      </li>
-                    ))}
-                  </ul>
-                  {note ? <p>{note}</p> : null}
-                </div>
+        <h2 id="works-with-title" className="sr-only">
+          What B4 works with
+        </h2>
+        {LOGO_ROWS.map(({ label, note, items }) => {
+          const id = `works-with-${label.toLowerCase().replaceAll(" ", "-")}`
+          return (
+            <div key={label} className={styles.logoRow}>
+              <p id={id}>{label}</p>
+              <div>
+                <ul aria-labelledby={id}>
+                  {items.map((logo) => (
+                    <li key={logo.slug}>
+                      <LogoMark logo={logo} ctaId={logoCtaId("logo", logo)} />
+                    </li>
+                  ))}
+                </ul>
+                {note ? <p>{note}</p> : null}
               </div>
-            )
-          })}
-        </div>
+            </div>
+          )
+        })}
       </div>
     </section>
   )

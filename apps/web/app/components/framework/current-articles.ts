@@ -10,11 +10,18 @@ const RETIRED = [
   /\bsubagents?\b[^.\n]{0,20}\bweather\b/i,
   // A model id the provider has shut down.
   /\bgpt-5-mini\b/,
+  // A request key B4 no longer reads.
+  /hashbrown\.responseSchema/,
 ]
+
+/** A line that says the thing is gone describes B4 as it is. */
+const SAYS_GONE = /\b(retired|replaced|removed|no longer)\b/i
 
 /** Whether a post's source still describes B4 as it is, so this page may send readers to it. */
 export function isCurrentArticle(source: string): boolean {
-  return RETIRED.every((pattern) => !pattern.test(source))
+  return source
+    .split("\n")
+    .every((line) => SAYS_GONE.test(line) || RETIRED.every((pattern) => !pattern.test(line)))
 }
 
 /** The first `count` posts whose source is current, in the order given. */

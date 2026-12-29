@@ -1,20 +1,25 @@
 /* /framework's layout. Type, colour and space come from the tokens; the section
    rhythm, panels, rows and buttons from ui.css. */
+.hero {
+  padding-bottom: var(--space-10);
+}
 .hero h1 {
   margin: 0;
   font-size: var(--text-display);
   line-height: var(--text-display--line-height);
   font-weight: var(--text-display--font-weight);
   letter-spacing: var(--text-display--letter-spacing);
-  text-wrap: wrap;
+  text-wrap: balance;
 }
+/* The film follows the actions, and what B4 works with follows the film. From
+   1024px the film stands beside both. */
 .heroGrid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-10);
-  align-items: center;
+  gap: var(--space-8);
 }
-.heroCopy {
+.heroCopy,
+.heroMeta {
   min-width: 0;
 }
 .lede {
@@ -29,14 +34,14 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-3) var(--space-4);
+  gap: var(--space-3);
   margin-top: var(--space-8);
 }
 .heroLinks {
   display: flex;
   flex-wrap: wrap;
   gap: 0 var(--space-6);
-  margin: var(--space-6) 0 0;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
@@ -44,7 +49,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0 var(--space-4);
+  gap: 0 var(--space-6);
   margin: 0;
   font-size: var(--text-small);
   line-height: var(--text-small--line-height);
@@ -71,7 +76,8 @@
   font-size: var(--text-control);
 }
 
-/* What B4 works with: a label, then the marks, one hairline between rows. */
+/* What B4 works with: a label, then the marks, one hairline between rows. The
+   hero's bottom padding is the gap above it, as on the home page. */
 .hero + [data-ui="section"] {
   padding-top: 0;
 }
@@ -82,21 +88,16 @@
 .logoRow:last-child {
   border-bottom: 1px solid var(--color-rule);
 }
-.logoRow h2 {
-  margin: 0;
-  font-size: var(--text-small);
-  line-height: var(--text-small--line-height);
-  font-weight: 400;
-  letter-spacing: 0;
-  color: var(--color-ink-muted);
-}
 .logoRow ul {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 var(--space-6);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(max-content, 1fr));
+  gap: 0 var(--space-2);
   margin: 0;
   padding: 0;
   list-style: none;
+}
+.logoRow > div {
+  container-type: inline-size;
 }
 .logoRow p {
   margin: 0;
@@ -139,6 +140,7 @@
   list-style: none;
 }
 .media {
+  container-type: inline-size;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--space-4);
@@ -147,11 +149,20 @@
 .media figure {
   margin: 0;
 }
-.views figure img {
-  width: 100%;
-  height: auto;
+/* A capture never grows past the size of the window it shows. On a phone it
+   keeps a size that can be read, and scrolls out to the card's edge. */
+.shot {
+  overflow-x: auto;
+  margin-right: calc(-1 * var(--panel-inset));
   border: 1px solid var(--color-rule);
-  border-radius: var(--radius-frame);
+  border-right: 0;
+  border-radius: var(--radius-frame) 0 0 var(--radius-frame);
+  background: var(--color-page);
+}
+.shot img {
+  width: 440px;
+  max-width: none;
+  height: auto;
 }
 .views figcaption {
   margin-top: var(--space-3);
@@ -160,50 +171,48 @@
   color: var(--color-ink-muted);
 }
 
-.proofPane {
+/* A folder and its files, as on the home page. */
+.folder {
   min-width: 0;
+  overflow: clip;
+  border-radius: var(--radius-frame);
+  background: var(--color-page);
 }
-/* The phone's "Code" row: a checkbox under the whole label, with a chevron. */
-.reveal {
-  position: relative;
+.folder > p {
+  display: flex;
+  align-items: center;
+  min-height: var(--space-12);
+  margin: 0;
+  padding-inline: var(--space-5);
+  border-bottom: 1px solid var(--color-rule);
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
+  line-height: var(--text-micro--line-height);
+  color: var(--color-ink);
+}
+.folder ul {
+  margin: 0;
+  padding: var(--space-3) var(--space-5);
+  list-style: none;
+}
+.folder li {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  min-height: var(--control-lg);
-  border-top: 1px solid var(--color-rule);
-  font-size: var(--text-control);
-  line-height: var(--text-control--line-height);
-  font-weight: 600;
-  cursor: pointer;
+  gap: var(--space-4);
+  min-height: var(--control-sm);
+  padding-block: var(--space-1);
+  font-size: var(--text-small);
+  line-height: var(--text-small--line-height);
 }
-.reveal:not(:first-child) {
-  border-top: 0;
+.folder code {
+  min-width: 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-code);
 }
-.reveal input {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  margin: 0;
-  opacity: 0;
-  cursor: pointer;
-}
-.reveal::after {
-  content: "";
+.folder li > span {
   flex-shrink: 0;
-  width: 8px;
-  height: 8px;
-  margin-right: var(--space-1);
-  border-right: 1.5px solid var(--color-ink);
-  border-bottom: 1.5px solid var(--color-ink);
-  transform: translateY(-2px) rotate(45deg);
-}
-.reveal:has(:checked)::after {
-  transform: translateY(2px) rotate(225deg);
-}
-.reveal:has(:focus-visible) {
-  outline: var(--ring-width) solid var(--color-focus);
-  outline-offset: var(--ring-offset);
+  color: var(--color-ink-muted);
 }
 
 /* Code or the app. Radios, so it works before or without JavaScript. */
@@ -219,6 +228,18 @@
   border: 0;
   border-radius: var(--radius-pill);
   background: var(--color-surface-raised);
+}
+/* Under a film the choice shares the row its control is in. */
+@media (scripting: enabled) {
+  @container (min-width: 294px) {
+    .media > * + .views {
+      margin-top: calc(-1 * (var(--control-lg) + var(--space-4)));
+      pointer-events: none; /* The film's control lies under this box. */
+    }
+    .media > * + .views > * {
+      pointer-events: auto;
+    }
+  }
 }
 .viewPicker label {
   position: relative;
@@ -243,6 +264,8 @@
   cursor: pointer;
 }
 .viewPicker label:has(:checked) {
+  outline: 1px solid var(--color-ink);
+  outline-offset: -1px;
   background: var(--color-page);
   color: var(--color-ink);
 }
@@ -254,9 +277,6 @@
   .viewPicker label:hover {
     color: var(--color-ink);
   }
-}
-.viewPanes > * {
-  min-width: 0;
 }
 .views:has([value="shot"]:checked) [data-view="code"],
 .views:has([value="code"]:checked) [data-view="shot"] {
@@ -297,52 +317,84 @@
   margin-top: var(--space-10);
 }
 
-/* Four layers, joined by a hairline: down on a phone, across on a desktop. */
+/* Four layers with an arrow from each to the next: down on a phone, round a
+   two by two grid on a tablet, across on a desktop. */
 .layers {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-6);
+  gap: var(--card-gap);
   margin: 0;
   padding: 0;
   list-style: none;
+  text-align: center;
 }
 .layers > li {
   position: relative;
-  padding: var(--space-5);
+  padding: var(--space-6);
   border-radius: var(--radius-card);
   background: var(--color-surface);
 }
-.layers > li + li::before {
-  content: "";
-  position: absolute;
-  top: calc(-1 * var(--space-6));
-  left: 50%;
-  height: var(--space-6);
-  border-left: 1px solid var(--color-rule-strong);
-}
 .layers > [data-own] {
-  background: var(--color-panel);
-  color: var(--color-panel-ink);
+  background: var(--color-relay-tint);
+}
+.layers > li > svg {
+  width: 128px;
+  height: 88px;
+  margin-inline: auto;
+  fill: var(--color-page);
+  stroke: var(--color-ink);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.layers [data-soft] {
+  stroke: var(--color-panel-muted);
+  stroke-width: 3;
+}
+.layers [data-fill] {
+  fill: var(--color-relay);
+  stroke: none;
 }
 .layers h3 {
-  margin: 0;
+  margin: var(--space-5) 0 0;
   font-size: var(--text-h3);
   line-height: var(--text-h3--line-height);
   font-weight: var(--text-h3--font-weight);
   letter-spacing: var(--text-h3--letter-spacing);
+  text-wrap: balance;
 }
 .layers p {
-  margin: var(--space-2) 0 0;
-  font-size: var(--text-control);
-  line-height: var(--text-control--line-height);
+  max-width: 34ch;
+  margin: var(--space-2) auto 0;
   color: var(--color-ink-muted);
+  text-wrap: balance;
 }
 .layers > [data-own] p {
-  color: var(--color-panel-muted);
+  color: var(--color-relay-ink);
+}
+/* A round on the gap between two layers. */
+.arrow {
+  position: absolute;
+  z-index: 1;
+  top: calc(-1 * (var(--card-gap) + var(--space-8)) / 2);
+  left: calc(50% - var(--space-4));
+  display: grid;
+  place-items: center;
+  width: var(--space-8);
+  height: var(--space-8);
+  border-radius: 50%;
+  background: var(--color-page);
+  rotate: 90deg;
 }
 @media (forced-colors: active) {
-  .layers > li {
+  .layers > li,
+  .folder,
+  .arrow {
     border: 1px solid CanvasText;
+  }
+  .layers > li > svg {
+    fill: Canvas;
+    stroke: CanvasText;
   }
   .viewPicker label:has(:checked) {
     outline: 1px solid Highlight;
@@ -375,27 +427,43 @@
 .articles > li {
   padding-block: var(--space-5);
 }
-.points > li:last-child,
+.points > li:last-child {
+  padding-bottom: 0;
+}
 .articles > li:last-child {
   border-bottom: 1px solid var(--color-rule);
 }
 .articles h3 a {
-  position: relative;
-  display: inline-block;
   color: var(--color-ink);
   text-decoration: none;
 }
-/* Grows a one-line title to a 44px target without moving the text. */
+/* The whole row is the link, and it and a question take a fill under the pointer. */
 .articles h3 a::after {
   content: "";
   position: absolute;
-  inset: calc(-1 * var(--space-3)) 0;
+  inset: 0;
+}
+.articles > li,
+.questions summary {
+  position: relative;
+  isolation: isolate;
+}
+.articles > li::before,
+.questions summary::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 calc(-1 * var(--space-3));
+  border-radius: var(--radius-menu);
 }
 @media (hover: hover) {
-  .articles h3 a:hover {
-    text-decoration: underline;
-    text-underline-offset: 3px;
+  .articles > li:hover::before,
+  .questions summary:hover::before {
+    background: var(--color-surface);
   }
+}
+.articles li p {
+  max-width: 60ch;
 }
 .articles time {
   display: block;
@@ -419,12 +487,6 @@
   padding-block: var(--space-5);
   font-weight: 600;
   list-style: none;
-}
-@media (hover: hover) {
-  .questions summary:hover {
-    text-decoration: underline;
-    text-underline-offset: 3px;
-  }
 }
 .questions summary::-webkit-details-marker {
   display: none;
@@ -472,37 +534,95 @@
 .closing .actions {
   margin-top: 0;
 }
+.closing [data-ui="copy-command"] > button {
+  background: var(--color-page);
+}
+@media (hover: hover) {
+  .closing [data-ui="copy-command"] > button:hover {
+    background: var(--color-surface-raised);
+  }
+}
 
 @media (max-width: 47.999rem) {
-  .media:has(> .reveal input:not(:checked)) > .proofPane {
+  /* No prompt, so the whole command shows in the hero at 320px. */
+  .actions [data-ui="copy-command"] > button > span:first-child > span {
     display: none;
   }
-  /* Nine sections on a narrow column: a step tighter than the home page. */
-  .page {
-    --site-section-gap: var(--space-12);
+  /* A long path wraps, and keeps its distance from the panel's edge. */
+  .media [data-code-header],
+  .steps [data-code-header] {
+    padding-block: var(--space-1);
+  }
+  .heroMeta {
+    margin-top: calc(-1 * var(--space-4));
   }
   .capability {
-    gap: var(--space-3);
+    gap: var(--space-4);
+  }
+  /* One step down for code, so a line shows about 35 characters. */
+  .media pre,
+  .steps pre,
+  .folder code {
+    font-size: var(--text-micro);
+    line-height: var(--text-micro--line-height);
+  }
+  .media pre,
+  .steps pre {
+    padding-block: var(--space-4);
+  }
+  .folder ul {
+    padding: var(--space-2) var(--space-4);
+  }
+  .folder li {
+    min-height: var(--space-6);
+  }
+  .questions summary {
+    padding-block: var(--space-4);
+  }
+  .folder > p {
+    min-height: var(--control-lg);
+    padding-inline: var(--space-4);
+  }
+  /* The drawing beside the words, so the four layers stay in one view. */
+  .layers > li {
+    display: grid;
+    grid-template-columns: 80px minmax(0, 1fr);
+    column-gap: var(--space-4);
+    padding: var(--space-4);
+    text-align: start;
+  }
+  .layers > li > svg {
+    grid-row: span 2;
+    align-self: center;
+    width: 80px;
+    height: 56px;
+  }
+  .layers h3 {
+    margin-top: 0;
+  }
+  .layers p {
+    margin: var(--space-1) 0 0;
+    font-size: var(--text-control);
+    line-height: var(--text-control--line-height);
+    text-wrap: pretty;
+  }
+  /* Names share a line where three fit, and keep two columns where they don't. */
+  @container (min-width: 340px) {
+    .logoRow ul {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0 var(--space-5);
+    }
   }
   .capabilityCopy ul {
     column-gap: var(--space-4);
-    margin-top: var(--space-2);
-  }
-  .media {
-    gap: var(--space-2);
+    margin-top: var(--space-1);
   }
   .hero > .heroGrid {
     gap: var(--space-6);
   }
   .hero .actions {
     margin-top: var(--space-6);
-  }
-  .heroLinks {
-    margin-top: var(--space-4);
-  }
-  .heroLinks,
-  .logoRow ul {
-    column-gap: var(--space-5);
   }
   .logoRow {
     padding-block: var(--space-2);
@@ -518,20 +638,7 @@
   }
   .points > li,
   .articles > li {
-    padding-block: var(--space-4);
-  }
-  .layers {
-    gap: var(--space-3);
-  }
-  .layers > li {
-    padding: var(--space-4) var(--space-5);
-  }
-  .layers > li + li::before {
-    top: calc(-1 * var(--space-3));
-    height: var(--space-3);
-  }
-  .layers p {
-    margin-top: var(--space-1);
+    padding-block: var(--space-3);
   }
   /* The title carries the row on a phone; the description is on the post. */
   .articles li p {
@@ -539,8 +646,13 @@
   }
 }
 @media (min-width: 48rem) {
-  .reveal {
-    display: none;
+  .hero {
+    padding-bottom: var(--space-14);
+  }
+  .logoRow ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-6);
   }
   .logoRow {
     display: grid;
@@ -548,33 +660,25 @@
     gap: var(--space-6);
     padding-block: var(--space-2);
   }
-  .logoRow h2 {
+  .logoRow > p {
     line-height: var(--control-lg);
   }
-  .logoRow p {
+  .logoRow div p {
     padding-bottom: var(--space-2);
   }
-  /* Both panes hold the space, so the card keeps its height when the view changes. */
-  .viewPanes {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
+  .shot {
+    margin-right: 0;
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius-frame);
   }
-  .viewPanes > * {
-    grid-area: 1 / 1;
+  .shot img {
+    width: 100%;
   }
-  .views:has([value="shot"]:checked) [data-view="code"],
-  .views:has([value="code"]:checked) [data-view="shot"] {
-    display: block;
-    visibility: hidden;
+  .layers {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 @media (min-width: 64rem) {
-  .hero {
-    padding-block: var(--space-16);
-  }
-  .heroLinks {
-    gap: 0 var(--space-3);
-  }
   /* The three code frames start and end level. */
   .steps > li {
     display: grid;
@@ -583,16 +687,24 @@
     row-gap: 0;
   }
   .heroGrid {
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    gap: var(--space-12);
+    /* The copy side fits the button and the command on one row, in the fallback font too. */
+    grid-template-columns: minmax(0, 13fr) minmax(0, 12fr);
+    gap: var(--space-6) var(--space-10);
+  }
+  .heroCopy {
+    align-self: end;
+  }
+  .heroGrid > :nth-child(2) {
+    grid-area: 1 / 2 / span 2;
+    align-self: center;
   }
   .capability {
-    grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
-    gap: var(--space-12);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    gap: var(--space-8);
     align-items: center;
   }
   .capability:nth-child(even) {
-    grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
   }
   .capability:nth-child(even) .capabilityCopy {
     order: 2;
@@ -601,20 +713,14 @@
     min-height: var(--control-md);
   }
   .steps {
-    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr) minmax(0, 2fr);
+    grid-template-columns: minmax(0, 10fr) minmax(0, 11fr) minmax(0, 9fr);
     gap: var(--space-6);
   }
   .layers {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
-  .layers > li + li::before {
-    top: 50%;
-    right: 100%;
-    left: auto;
-    width: var(--space-6);
-    height: 0;
-    border-top: 1px solid var(--color-rule-strong);
-    border-left: 0;
+  .layers > li {
+    padding-inline: var(--space-5);
   }
   .closing {
     grid-template-columns: minmax(0, 1fr) auto;
@@ -626,5 +732,48 @@
   }
   .split > [data-ui="section-heading"] {
     margin-bottom: 0;
+  }
+}
+/* Each arrow's side. On a tablet the third layer sits under the second and the
+   fourth to its left, so every arrow points at a neighbour. */
+@media (min-width: 48rem) {
+  .layers > li:nth-child(2) .arrow {
+    top: 52px;
+    left: calc(-1 * (var(--card-gap) + var(--space-8)) / 2);
+    rotate: none;
+  }
+}
+@media (min-width: 48rem) and (max-width: 63.999rem) {
+  .layers > li:nth-child(3) {
+    grid-area: 2 / 2;
+  }
+  .layers > li:nth-child(4) {
+    grid-area: 2 / 1;
+  }
+  .layers > li:nth-child(4) .arrow {
+    top: 52px;
+    left: calc(100% + (var(--card-gap) - var(--space-8)) / 2);
+    rotate: 180deg;
+  }
+}
+@media (min-width: 64rem) {
+  .layers > li .arrow {
+    top: 52px;
+    left: calc(-1 * (var(--card-gap) + var(--space-8)) / 2);
+    rotate: none;
+  }
+}
+@media (min-width: 80rem) {
+  .layers h3 {
+    font-size: var(--text-h2);
+    line-height: var(--text-h2--line-height);
+    letter-spacing: var(--text-h2--letter-spacing);
+  }
+  .steps {
+    grid-template-columns: minmax(0, 31fr) minmax(0, 48fr) minmax(0, 28fr);
+  }
+  .capability,
+  .capability:nth-child(even) {
+    gap: var(--space-12);
   }
 }

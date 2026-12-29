@@ -19,34 +19,37 @@ const points = [
 export function Ownership() {
   return (
     <section data-ui="section" aria-labelledby="ownership-title">
-      <div data-ui="container" className={styles.split}>
-        <div data-ui="section-heading">
-          <h2 id="ownership-title">Read all of it.</h2>
-          <div className={styles.actions}>
-            {/* A plain anchor: Button draws the pill, and ui.css the off-site arrow. */}
-            <Button
-              href={REPOSITORY_URL}
-              variant="secondary"
-              target="_blank"
-              rel="noopener noreferrer"
-              data-cta-id="framework_source_github"
-            >
-              Read it on GitHub
-              <span className="sr-only"> (opens in a new tab)</span>
-            </Button>
-            <SiteLink href={NPM_URL} data-ui="text-link" data-cta-id="framework_source_npm">
-              npm
-            </SiteLink>
+      <div data-ui="container">
+        <div data-ui="panel" className={styles.split}>
+          <div data-ui="section-heading">
+            <h2 id="ownership-title">Read all of it.</h2>
+            <p>The source is on GitHub, and the packages are on npm.</p>
+            <div className={styles.actions}>
+              {/* A plain anchor: Button draws the pill, and ui.css the off-site arrow. */}
+              <Button
+                href={REPOSITORY_URL}
+                variant="secondary"
+                target="_blank"
+                rel="noopener noreferrer"
+                data-cta-id="framework_source_github"
+              >
+                Read it on GitHub
+                <span className="sr-only"> (opens in a new tab)</span>
+              </Button>
+              <SiteLink href={NPM_URL} data-ui="text-link" data-cta-id="framework_source_npm">
+                npm
+              </SiteLink>
+            </div>
           </div>
+          <ul data-ui="rows" className={styles.points}>
+            {points.map(({ title, copy }) => (
+              <li key={title}>
+                <h3>{title}</h3>
+                <p>{copy}</p>
+              </li>
+            ))}
+          </ul>
         </div>
-        <ul data-ui="rows" className={styles.points}>
-          {points.map(({ title, copy }) => (
-            <li key={title}>
-              <h3>{title}</h3>
-              <p>{copy}</p>
-            </li>
-          ))}
-        </ul>
       </div>
     </section>
   )

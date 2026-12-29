@@ -71,10 +71,6 @@ describe("logo data", () => {
   })
 
   it.each(logos.map((logo) => [logo.name, logo] as const))("%s links to a real page", (_, logo) => {
-    if (logo.slug === "agent-workspace") {
-      expect(logo.href).toBe("/")
-      return
-    }
     const [path = "", hash] = logo.href.split("#")
     expect(ALL_DOCS_PAGES.map((page): string => page.href)).toContain(path)
     expect(existsSync(resolve(webRoot, `content${path}.mdx`))).toBe(true)
@@ -96,6 +92,20 @@ describe("LogoMark", () => {
       expect(html).toMatch(logo.asSupplied ? /<img [^>]*alt=""/ : /<span [^>]*aria-hidden="true"/)
     },
   )
+
+  it("names Agent Protocol in the hero without its placeholder", () => {
+    const logo = HERO_LINKS.find(({ slug }) => slug === "agent-protocol")
+    if (!logo) throw new Error("no Agent Protocol link")
+    const html = renderToStaticMarkup(<LogoMark logo={logo} ctaId="framework_logo" />)
+    expect(html).toContain("<span>Agent Protocol</span></a>")
+    expect(html).not.toContain(".svg")
+  })
+
+  it("draws every mark in ink but B4's own", () => {
+    expect(logos.filter(({ asSupplied }) => asSupplied).map(({ slug }) => slug)).toEqual([
+      "agent-workspace",
+    ])
+  })
 
   it("keeps a 44px target and a 20px mark", () => {
     const css = readFileSync(resolve(__dirname, "logo-mark.module.css"), "utf8")

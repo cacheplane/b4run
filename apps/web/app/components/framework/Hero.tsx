@@ -33,7 +33,10 @@ export function Hero({ version }: { readonly version: string }) {
             </Button>
             <CopyCommand command={scaffoldTree.command} surface="framework" />
           </div>
-          <ul className={styles.heroLinks} aria-label="Built on and served over">
+        </div>
+        <ClipFilm name="hero" alt={FILM} />
+        <div className={styles.heroMeta}>
+          <ul className={styles.heroLinks} aria-label="Works with">
             {HERO_LINKS.map((logo) => (
               <li key={logo.slug}>
                 <LogoMark logo={logo} ctaId={logoCtaId("hero", logo)} />
@@ -51,7 +54,6 @@ export function Hero({ version }: { readonly version: string }) {
             </SiteLink>
           </p>
         </div>
-        <ClipFilm name="hero" alt={FILM} />
       </div>
     </section>
   )

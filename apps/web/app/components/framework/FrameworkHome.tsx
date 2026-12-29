@@ -44,13 +44,14 @@ async function codePanels(): Promise<Readonly<Record<FixtureId, ReactNode>>> {
 export async function FrameworkHome() {
   const code = await codePanels()
   return (
-    <main id="content" tabIndex={-1} data-signal-surface="framework" className={styles.page}>
+    <main id="content" tabIndex={-1} data-signal-surface="framework">
       <Hero version={frameworkVersion()} />
       <LogoBand />
       <section data-ui="section" aria-labelledby="capabilities-title">
         <div data-ui="container">
           <div data-ui="section-heading">
             <h2 id="capabilities-title">Everything around the agent, in the folder.</h2>
+            <p>Tools, approvals, memory, tests and build targets are files in your project.</p>
           </div>
           <div className={styles.capabilities}>
             {capabilities.map((capability) => (

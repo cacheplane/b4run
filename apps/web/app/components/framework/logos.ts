@@ -6,6 +6,10 @@ export interface Logo {
   readonly href: string
   /** Shown in the file's own colors. Without it, the mark is drawn in ink. */
   readonly asSupplied?: true
+  /** The name alone, where a placeholder would read as a real mark. */
+  readonly nameOnly?: true
+  /** The mark's box in pixels, 20 unless its drawing leaves room above and below. */
+  readonly size?: number
 }
 
 export interface LogoRow {
@@ -30,9 +34,10 @@ export const HERO_LINKS: readonly Logo[] = [
   {
     slug: "langgraph",
     name: "LangGraph",
+    size: 24,
     href: "/docs/mental-model#where-b4run-ends-and-langgraph-begins",
   },
-  AGENT_PROTOCOL,
+  { ...AGENT_PROTOCOL, nameOnly: true },
   AG_UI,
   LANGSMITH,
 ]
@@ -48,12 +53,12 @@ export const LOGO_ROWS: readonly LogoRow[] = [
     items: [
       { slug: "openai", name: "OpenAI", href: MODEL_PROVIDERS },
       { slug: "anthropic", name: "Anthropic", href: MODEL_PROVIDERS },
-      { slug: "google", name: "Google", href: MODEL_PROVIDERS, asSupplied: true },
+      { slug: "google", name: "Google", href: MODEL_PROVIDERS },
       { slug: "mistral", name: "Mistral", href: MODEL_PROVIDERS },
       { slug: "groq", name: "Groq", href: MODEL_PROVIDERS },
       { slug: "xai", name: "xAI", href: MODEL_PROVIDERS },
       { slug: "ollama", name: "Ollama", href: MODEL_PROVIDERS },
-      { slug: "openrouter", name: "OpenRouter", href: MODEL_PROVIDERS },
+      { slug: "openrouter", name: "OpenRouter", size: 22, href: MODEL_PROVIDERS },
     ],
   },
   {
@@ -64,7 +69,12 @@ export const LOGO_ROWS: readonly LogoRow[] = [
       { slug: "copilotkit", name: "CopilotKit", href: WEB_CLIENTS },
       { slug: "react", name: "React", href: WEB_CLIENTS },
       { slug: "angular", name: "Angular", href: "/docs/ag-ui#an-angular-client" },
-      { slug: "agent-workspace", name: "Agent Workspace", href: "/", asSupplied: true },
+      {
+        slug: "agent-workspace",
+        name: "Agent Workspace",
+        href: "/docs/app/b4-agents#connect-an-existing-server",
+        asSupplied: true,
+      },
     ],
   },
   {
@@ -90,7 +100,12 @@ export const LOGO_ROWS: readonly LogoRow[] = [
       { slug: "node", name: "Node", href: "/docs/deployment/node" },
       { slug: "hono", name: "Hono", href: "/docs/deployment/edge" },
       { slug: "vercel", name: "Vercel", href: "/docs/deployment/vercel" },
-      { slug: "docker", name: "Docker", href: "/docs/sandbox" },
+      {
+        slug: "docker",
+        name: "Docker",
+        size: 24,
+        href: "/docs/deployment/node#use-the-generated-dockerfile",
+      },
       { slug: "kubernetes", name: "Kubernetes", href: "/docs/deployment/kubernetes" },
     ],
   },

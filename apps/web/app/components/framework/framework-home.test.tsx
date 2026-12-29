@@ -16,6 +16,7 @@ import { currentArticles, isCurrentArticle } from "./current-articles"
 import { FrameworkHome } from "./FrameworkHome"
 import { fixture } from "./fixtures"
 import { questions } from "./question-list"
+import { shotSize } from "./shots"
 
 vi.mock("../../lib/analytics/client", () => ({ track: vi.fn() }))
 vi.mock("next/navigation", () => ({ usePathname: () => "/framework" }))
@@ -166,21 +167,47 @@ describe("the capabilities", () => {
     }
     expect(media(true).querySelector("video")).not.toBeNull()
     const without = media(false)
-    expect(without.querySelector("video, img, figure")).toBeNull()
+    expect(without.querySelector("video")).toBeNull()
     expect(without.querySelector("pre")).not.toBeNull()
   })
 
   it("show the app only in captures of what it does", () => {
     const captures = all("article figure")
     expect(captures.map((figure) => text(figure.querySelector("figcaption")))).toEqual([
+      "Agent Workspace asking before refundOrder runs.",
       "Agent Workspace on a thread, over Agent Protocol.",
       "Agent Workspace listing the tools a run called.",
     ])
-    for (const image of all("article figure img")) {
-      expect([image.getAttribute("width"), image.getAttribute("height")]).toEqual(["2080", "1320"])
-      expect(image.getAttribute("alt")).toBeTruthy()
+    for (const image of all("article figure img")) expect(image.getAttribute("alt")).toBeTruthy()
+  })
+
+  it("size each capture from its file, and never past the window it shows", () => {
+    const shots = capabilities.flatMap(({ shot }) => shot ?? [])
+    expect(shots).toHaveLength(3)
+    for (const [index, { file }] of shots.entries()) {
+      const { width, height, natural } = shotSize(file)
+      const png = readFileSync(resolve(__dirname, "../../../public/media/framework", file))
+      expect([png.readUInt32BE(16), png.readUInt32BE(20)], file).toEqual([width, height])
+      const figure = all("article figure")[index]
+      const image = figure?.querySelector("img")
+      expect([image?.getAttribute("width"), image?.getAttribute("height")]).toEqual([
+        String(width),
+        String(height),
+      ])
+      expect(figure?.getAttribute("style")).toBe(`max-width:${natural}px`)
     }
-    expect(page.innerHTML).not.toContain("shot-approval")
+  })
+
+  it("open on the app, or on the code where a film already shows the app", () => {
+    const first = Object.fromEntries(
+      capabilities
+        .filter(({ shot }) => shot)
+        .map(({ id }) => [
+          id,
+          page.querySelector(`input[name="${id}-view"][checked]`)?.getAttribute("value"),
+        ]),
+    )
+    expect(first).toEqual({ guarded: "code", protocols: "shot", visible: "shot" })
   })
 })
 
@@ -225,9 +252,15 @@ describe("the articles", () => {
       "subagents/weather/index.ts",
       "the weather and performance subagents",
       "model: gpt-5-mini",
+      "send hashbrown.responseSchema",
     ])
       expect(isCurrentArticle(stale), stale).toBe(false)
-    for (const fine of ["a weather tool", "a performance subagent", "gpt-5.4-mini"])
+    for (const fine of [
+      "a weather tool",
+      "a performance subagent",
+      "gpt-5.4-mini",
+      "gpt-5-mini is retired",
+    ])
       expect(isCurrentArticle(fine), fine).toBe(true)
   })
 
