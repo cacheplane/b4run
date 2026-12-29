@@ -745,12 +745,7 @@ export const FRAMEWORK_SEO_PAGE: StaticWebSeoPage = {
   kind: "WebPage",
   routeKind: "page",
   breadcrumbs: [{ label: "Home", href: "/" }, { label: "Framework" }],
-  // Until the manifest records /framework, date it as the home page it came
-  // from. Drop the fallback once seo:lastmod has run.
-  lastModified: requireValidLastModified(
-    { "/framework": STATIC_LASTMOD["/"] ?? "", ...STATIC_LASTMOD },
-    "/framework",
-  ),
+  lastModified: requireValidLastModified(STATIC_LASTMOD, "/framework"),
   socialImage: "/framework/opengraph-image",
   sourcePath: "apps/web/app/framework/page.tsx",
 }
