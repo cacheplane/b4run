@@ -2199,7 +2199,7 @@ test("dependency-security-browser has one exact isolated read-only descriptor", 
         classification: "safe",
         descriptor: {
           name: "Install Chromium",
-          run: "pnpm exec playwright install --with-deps chromium",
+          run: "pnpm exec playwright install --with-deps --only-shell chromium",
         },
       },
       {
@@ -2407,10 +2407,16 @@ test("dependency security workflow mutations fail closed", async (t) => {
       (source) =>
         mutateBrowser(source, (job) =>
           job.replace(
-            "pnpm exec playwright install --with-deps chromium",
-            "pnpm exec playwright install --with-deps chromium && echo bypass",
+            "pnpm exec playwright install --with-deps --only-shell chromium",
+            "pnpm exec playwright install --with-deps --only-shell chromium && echo bypass",
           ),
         ),
+    ],
+    [
+      "browser install without system dependencies",
+      "ci.yml",
+      (source) =>
+        mutateBrowser(source, (job) => job.replace("--with-deps --only-shell", "--only-shell")),
     ],
     [
       "broadened Windows test command",

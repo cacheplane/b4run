@@ -295,9 +295,9 @@ jobs:
         run: pnpm turbo run build --filter='./packages/*'
 
       # W7 in the generated-app activation test drives the scaffolded Workbench
-      # in headless Chromium (test/harness/workbench-browser.ts). Root `pnpm exec`
-      # resolves because @playwright/test is a root devDependency, unlike the
-      # inspector lane which must --filter.
+      # in headless Chromium (test/harness/workbench-browser.ts).
+      # The Workbench preflight also checks chromium.executablePath(), which
+      # refers to the full browser even when the tests launch headlessly.
       - name: Install Chromium for the Workbench browser gate
         run: pnpm exec playwright install --with-deps chromium
 
@@ -385,7 +385,7 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Install Chromium
-        run: pnpm exec playwright install --with-deps chromium
+        run: pnpm exec playwright install --with-deps --only-shell chromium
 
       - name: CopilotKit v2 runtime against B4.run
         # The only end-to-end CopilotKit → B4.run check, so it runs on Linux
@@ -749,7 +749,7 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Install Chromium
-        run: pnpm --filter @b4-example/chat-web exec playwright install --with-deps chromium
+        run: pnpm --filter @b4-example/chat-web exec playwright install --with-deps --only-shell chromium
 
       - name: Build example workspace dependencies
         run: pnpm --filter @b4run/ag-ui... build
@@ -888,10 +888,9 @@ jobs:
         run: B4_TEST_INSPECTOR=1 pnpm --filter @b4run/inspector test
 
       - name: Install Playwright browsers
-        # `--filter` is required, not stylistic: @playwright/test is a dependency of
-        # packages/inspector only, so a bare root `pnpm exec playwright` fails with
-        # ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL / Command "playwright" not found.
-        run: pnpm --filter @b4run/inspector exec playwright install --with-deps chromium
+        # Use Inspector's pinned Playwright and its default headless Chromium.
+        # Keep the system libraries and fonts for the browser checks.
+        run: pnpm --filter @b4run/inspector exec playwright install --with-deps --only-shell chromium
 
       - name: Inspector browser verification
         # Boots the same .next/standalone artifact the vitest lane above uses (`Inspector

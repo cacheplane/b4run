@@ -302,7 +302,7 @@
               "classification": "safe",
               "descriptor": {
                 "name": "Install Chromium",
-                "run": "pnpm --filter @b4-example/chat-web exec playwright install --with-deps chromium"
+                "run": "pnpm --filter @b4-example/chat-web exec playwright install --with-deps --only-shell chromium"
               }
             },
             {
@@ -380,7 +380,7 @@
               "classification": "safe",
               "descriptor": {
                 "name": "Install Chromium",
-                "run": "pnpm exec playwright install --with-deps chromium"
+                "run": "pnpm exec playwright install --with-deps --only-shell chromium"
               }
             },
             {
@@ -696,7 +696,7 @@
               "classification": "safe",
               "descriptor": {
                 "name": "Install Playwright browsers",
-                "run": "pnpm --filter @b4run/inspector exec playwright install --with-deps chromium"
+                "run": "pnpm --filter @b4run/inspector exec playwright install --with-deps --only-shell chromium"
               }
             },
             {
