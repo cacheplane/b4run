@@ -159,8 +159,9 @@ const SCRIPT_PIN_PATH = path.join(ROOT, SCRIPT_PIN_FIXTURE)
 // Repinned for test-only push detection and fresh immutable publication audit batches.
 // Repinned for content-only edits to existing CI and analytics files.
 // Repinned for paired public reads of immutable release assets.
+// Repinned for bounded Git batches for exact-commit workspace inventories.
 const STARTING_SCRIPT_PIN_SHA256 =
-  "ddc3bfe753a42e1c75f302a39e45741a61dc4ab7229a6bbf1c3ec0e1820e46e1"
+  "f7b8fea8f550140a535a692ed21faa4f99f0e2ba268118cccbf62e3ff7f5fabe"
 const SHA256_HEX = /^[0-9a-f]{64}$/u
 const workflowExpression = (value) => `\${{ ${value} }}`
 const SCRIPT_REFERENCE = /(?:^|[\s;&|"'(])(scripts\/[\w.-]+(?:\/[\w.-]+)*)/gu

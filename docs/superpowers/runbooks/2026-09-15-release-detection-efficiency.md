@@ -32,6 +32,13 @@ names, tags, or bodies. Independent inventory reads use bounded concurrency;
 successful inventory results can be reused within one discovery invocation.
 Mutation authorization continues to require fresh evidence.
 
+For an exact commit the production Git reader loads workspace manifests with
+`git cat-file --batch` in groups of up to 32. The workspace patterns still
+select the same paths. Each batch must fit the Git output limit (16 MiB by
+default) and contain one complete UTF-8 blob per requested path in order.
+Malformed, missing or extra records fail the inventory. Named refs and custom
+readers without batch support retain single-file reads.
+
 Release-asset downloads can retry a bounded number of settled transient server
 errors inside the original deadline and cumulative byte budget. Unsettled
 transport errors and invalid successful content remain failures. Signed-download
@@ -69,8 +76,8 @@ still trigger a scan.
 
 The push for [#1193](https://github.com/cacheplane/b4run/pull/1193) changed
 `scripts/test.mjs` and `scripts/test.test.mjs`. The earlier blanket rule
-for `scripts/` routed it through global
-discovery. During that scan the controller could not establish npm proof for
+for `scripts/` routed it through global discovery. During that scan the
+controller could not establish npm proof for
 three packages in v0.15.11. Without a complete set it could not reproduce the
 published receipt. The [second attempt](https://github.com/cacheplane/b4run/actions/runs/51878981857/attempts/2)
 found no candidate. The first report did not identify the underlying npm error.
