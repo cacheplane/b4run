@@ -37,6 +37,12 @@ errors inside the original deadline and cumulative byte budget. Unsettled
 transport errors and invalid successful content remain failures. Signed-download
 requests do not receive GitHub credentials.
 
+For an immutable published release, the observer checks all 45 base asset
+digests against the authenticated inventory before reading public bytes in
+pairs. It waits for both requests and verifies each size and digest in marker
+order before starting the next pair. A failed read blocks verification without
+switching sources. Draft assets continue to use authenticated reads.
+
 ## Test runner and analytics edits
 
 When exact discovery finds no candidate or conflict on a main push, the
@@ -62,7 +68,8 @@ still trigger a scan.
 ## Published package verification
 
 The push for [#1193](https://github.com/cacheplane/b4run/pull/1193) changed
-both files. The previous blanket rule for `scripts/` routed it through global
+`scripts/test.mjs` and `scripts/test.test.mjs`. The earlier blanket rule
+for `scripts/` routed it through global
 discovery. During that scan the controller could not establish npm proof for
 three packages in v0.15.11. Without a complete set it could not reproduce the
 published receipt. The [second attempt](https://github.com/cacheplane/b4run/actions/runs/51878981857/attempts/2)

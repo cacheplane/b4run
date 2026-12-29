@@ -19,6 +19,7 @@ import { canonicalNpmEvidenceBytes } from "../npm-evidence.mjs"
 import {
   classifyProductionEvent,
   createProductionInventoryReader,
+  NON_RELEASE_CONTENT_PATHS,
   observeProductionCandidate,
   resolveProductionCandidate,
   validateProductionAuditRun,
@@ -6240,7 +6241,7 @@ for (const mode of ["unavailable", "nonempty", "started", "retried", "completed"
 test("only ordinary edits to audited non-release files can skip release maintenance", async () => {
   const entry = (path, sha, mode = "100644") => `${mode} blob ${sha}\t${path}\0`
   const root = entry("package.json", PARENT_SHA)
-  for (const path of [
+  assert.deepEqual(NON_RELEASE_CONTENT_PATHS, [
     "scripts/test.mjs",
     "scripts/test.test.mjs",
     "scripts/test-protocol-postgres.mjs",
@@ -6248,7 +6249,8 @@ test("only ordinary edits to audited non-release files can skip release maintena
     "scripts/posthog/contract.test.ts",
     "scripts/posthog/insights/copy-code-by-surface.json",
     "scripts/posthog/insights/install-command-copied-by-surface.json",
-  ]) {
+  ])
+  for (const path of NON_RELEASE_CONTENT_PATHS) {
     const old = entry(path, PARENT_SHA)
     const edit = entry(path, COMMIT_SHA)
     for (const [before, after, expected] of [
@@ -6910,17 +6912,40 @@ test("ordinary observer retains the exact audit result shape when recovery repor
 })
 
 test("immutable base assets use public bytes with exact size and digest checks, drafts stay authenticated", async () => {
-  for (const variant of ["published", "tampered", "draft"]) {
+  for (const variant of ["published", "tampered", "truncated", "unavailable", "draft", "drift"]) {
     const fixture = variant === "draft" ? attestedReleaseFixture() : auditedReleaseFixture()
+    if (variant === "drift") {
+      fixture.assets.findLast((asset) =>
+        asset.name.endsWith(".intoto.jsonl"),
+      ).digest = `sha256:${"0".repeat(64)}`
+    }
     const publicNames = new Set()
+    const waves = []
+    const authenticated = []
+    let active = 0
     const github = releaseFixtureReader(fixture, {
+      async downloadReleaseAsset({ assetId }) {
+        authenticated.push(fixture.assets.find((asset) => asset.id === Number(assetId)).name)
+        return binary("release-asset-download", fixture.bytesById.get(Number(assetId)))
+      },
       async downloadPublicReleaseAsset({ tag, name, maximumBytes }) {
         assert.equal(tag, `v${VERSION}`)
         const asset = fixture.assets.find((a) => a.name === name)
         assert.equal(maximumBytes, asset.size)
         publicNames.add(name)
+        if (active === 0) waves.push(0)
+        active++
+        waves[waves.length - 1]++
+        await new Promise((resolve) => setImmediate(resolve))
+        // Let the second request finish first, even when it returns corrupt data.
+        if (name === "release-record.json") await new Promise((resolve) => setImmediate(resolve))
+        active--
         const bytes = Buffer.from(fixture.bytesById.get(asset.id))
         if (variant === "tampered" && name.endsWith(".tgz")) bytes[0] ^= 1
+        if (variant === "truncated" && name === "manifest.json")
+          return binary("release-asset-download", bytes.subarray(1))
+        if (variant === "unavailable" && name === "release-record.json")
+          return envelope("ERROR", "release-asset-download", 503, "SERVER_ERROR")
         return binary("release-asset-download", bytes)
       },
     })
@@ -6934,12 +6959,25 @@ test("immutable base assets use public bytes with exact size and digest checks, 
       npm: npmReader(),
       attestations: attestationVerifier([]),
     })
-    if (variant === "tampered") {
+    assert.equal(active, 0)
+    if (variant === "published") {
+      assert.equal(publicNames.size, 45, JSON.stringify(diagnostics))
+      assert.deepEqual(waves, [...Array(22).fill(2), 1])
+    } else if (variant === "draft") {
+      assert.equal(publicNames.size, 0)
+      assert.ok(authenticated.some((name) => name.endsWith(".tgz")))
+    } else if (variant === "drift") {
+      assert.equal(publicNames.size, 0)
+      assert.equal(observation.release.status, "ambiguous")
+      assert.ok(diagnostics.some((d) => d.code === "RELEASE_VERIFIABLE_BASE_INCOMPLETE"))
+    } else {
+      assert.deepEqual(waves, variant === "tampered" ? [2, 2] : [2])
+      assert.deepEqual(authenticated.sort(), ["manifest.json", "release-record.json"])
       assert.equal(observation.release.status, "ambiguous")
       assert.ok(
         diagnostics.some((d) => d.code === "RELEASE_VERIFIABLE_BASE_DIGEST_MISMATCH"),
         JSON.stringify(diagnostics),
       )
-    } else assert.equal(publicNames.size, variant === "draft" ? 0 : 45, JSON.stringify(diagnostics))
+    }
   }
 })

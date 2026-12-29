@@ -3143,24 +3143,37 @@ async function verifyDurableReleaseAttestation({
 }) {
   const expected = markerBaseAssets(marker)
   const byName = new Map(remoteAssets.map((asset) => [asset.name, asset]))
-  const bytesByName = new Map()
-  for (const descriptor of expected) {
+  // Check the entire signed inventory before dispatching any public reads.
+  const assets = expected.map((descriptor) => {
     const asset = byName.get(descriptor.name)
     if (asset === undefined || asset.sha256 !== descriptor.sha256) {
       throw observationError("RELEASE_VERIFIABLE_BASE_INCOMPLETE")
     }
-    // The signed marker and fresh API inventory must agree before reading
-    // public bytes. A failed or corrupt response never falls back to a second source.
-    const bytes = await downloadReleaseBytes({
-      github,
-      asset,
-      diagnostics,
-      publicTag,
-    })
-    if (bytes === null || sha256(bytes) !== descriptor.sha256) {
-      throw observationError("RELEASE_VERIFIABLE_BASE_DIGEST_MISMATCH")
+    return asset
+  })
+  // Overlap only immutable public reads. Settle each pair and verify in marker
+  // order before issuing more requests. Never retry via a different source.
+  const width =
+    publicTag !== null && typeof github.downloadPublicReleaseAsset === "function" ? 2 : 1
+  const bytesByName = new Map()
+  for (let start = 0; start < assets.length; start += width) {
+    const reads = await Promise.allSettled(
+      assets.slice(start, start + width).map(async (asset) => {
+        const issues = []
+        const bytes = await downloadReleaseBytes({ github, asset, diagnostics: issues, publicTag })
+        return { bytes, issues }
+      }),
+    )
+    for (const [offset, read] of reads.entries()) {
+      if (read.status === "rejected") throw read.reason
+      const { bytes, issues } = read.value
+      diagnostics.push(...issues)
+      const descriptor = expected[start + offset]
+      if (bytes === null || sha256(bytes) !== descriptor.sha256) {
+        throw observationError("RELEASE_VERIFIABLE_BASE_DIGEST_MISMATCH")
+      }
+      bytesByName.set(descriptor.name, bytes)
     }
-    bytesByName.set(descriptor.name, bytes)
   }
   const anchor = bytesByName.get(marker.attestationSet.subjects[0].bundleName)
   if (
