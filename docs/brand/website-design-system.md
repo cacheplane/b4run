@@ -247,6 +247,14 @@ is one WebVTT file, and it is shown as a list wherever the film does not play. I
 come from its words at the speaker's own pace, and the picture follows the words. A
 caption is at most two lines on a phone; split a longer sentence at a breath.
 
+Offer sound on the picture with a 44px ink pill that says its state and what a press
+does ("Sound off · Turn on"), edged in white to stand clear of dark frames. If it would
+cover an action in the film, give it a strip below the picture. Show it only when there
+is a narrated file. A film over about 30 seconds gets chapters under the frame: 4px bars
+in `rule` that fill with ink, over short names, one row or two rows of three on phones,
+44px targets, `aria-current` on the one playing. Their times come from the film's shots.
+A film belongs to the section it opens and takes no second heading.
+
 ## Changing the syntax theme
 
 1. Edit `apps/web/lib/shiki-theme.ts`. Every foreground needs 4.5:1 on

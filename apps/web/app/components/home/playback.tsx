@@ -49,6 +49,14 @@ export function Controls({ children }: { readonly children: ReactNode }) {
   return <div className={styles.control}>{children}</div>
 }
 
+export function Glyph({ name }: { readonly name: keyof typeof GLYPHS }) {
+  return (
+    <svg viewBox="0 0 24 24" data-ui="icon" aria-hidden="true">
+      {GLYPHS[name]}
+    </svg>
+  )
+}
+
 export function ControlButton({
   glyph,
   label,
@@ -68,9 +76,7 @@ export function ControlButton({
       {...(pressed === undefined ? {} : { "aria-pressed": pressed })}
       onClick={onClick}
     >
-      <svg viewBox="0 0 24 24" data-ui="icon" aria-hidden="true">
-        {GLYPHS[glyph]}
-      </svg>
+      <Glyph name={glyph} />
     </Button>
   )
 }

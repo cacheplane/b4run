@@ -103,6 +103,9 @@ async function open(page: Page, { path, status = 200 }: Route): Promise<string[]
 const expectNone = (violations: readonly string[], what: string) =>
   expect.soft(violations, what).toEqual([])
 
+/** The home film: its picture, subtitles, chapters and controls. */
+const film = (page: Page) => page.getByRole("group", { name: "Film", exact: true })
+
 const overflow = (page: Page) =>
   page.evaluate(overflowViolations, { scrollRegions: SCROLL_REGIONS, allowed: OVERFLOW_EXCEPTIONS })
 
@@ -173,14 +176,16 @@ test(`/ film as a list under reduced motion`, async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" })
   await page.setViewportSize({ width: 375, height: 900 })
   const problems = await open(page, { path: "/" })
-  const section = page.locator('section[aria-labelledby="film-title"]')
+  const section = film(page)
   await section.getByRole("img").evaluate((node) => node.scrollIntoView({ block: "center" }))
   await expect(section.getByRole("listitem")).toHaveCount(15)
   const list = await section.getByRole("list").boundingBox()
   expect(list?.width).toBeGreaterThan(300)
   await expect(section.locator("video")).not.toBeVisible()
   await expect(section.locator("video")).not.toHaveAttribute("src")
-  await expect(section.getByRole("button")).toHaveCount(0)
+  // Once a narrated film is published it can be asked for, and nothing else can.
+  const sound = (await page.request.head("/media/home/save-to-running-wide-voice.mp4")).ok()
+  await expect(section.getByRole("button")).toHaveText(sound ? ["Play with sound"] : [])
   expectNone(problems, "console errors")
 })
 
@@ -244,7 +249,7 @@ test.describe("layout with motion", () => {
     test(`/ film at ${width}px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 })
       const problems = await open(page, { path: "/" })
-      const section = page.locator('section[aria-labelledby="film-title"]')
+      const section = film(page)
       const frame = section.getByRole("img")
       const size = () => frame.evaluate((node) => [node.clientWidth, node.clientHeight])
       const before = await size()
@@ -265,7 +270,7 @@ test.describe("layout with motion", () => {
       expectNone(await overflow(page), "elements past the viewport's edge")
       expectNone(await section.evaluate(touchTargetViolations), "film touch targets")
       const { violations } = await new AxeBuilder({ page })
-        .include('section[aria-labelledby="film-title"]')
+        .include('[role="group"][aria-label="Film"]')
         .analyze()
       expectNone(
         violations.map(({ id, impact }) => `${impact} ${id}`),
@@ -287,15 +292,15 @@ test.describe("layout with motion", () => {
         }).observe({ type: "layout-shift", buffered: true })
       })
       const problems = await open(page, { path: "/" })
-      const section = page.locator('section[aria-labelledby="film-title"]')
+      const section = film(page)
       await section.getByRole("img").evaluate((n) => n.scrollIntoView({ block: "center" }))
-      const film = section.locator("video")
+      const video = section.locator("video")
       await expect(section.locator("video[data-ready]")).toBeAttached()
       const line = section.locator("[data-current]")
       const frame = section.locator('[data-ui="frame"]')
       const height = () => frame.evaluate((node) => node.clientHeight)
       const seek = (time: number) =>
-        film.evaluate((node, t) => {
+        video.evaluate((node, t) => {
           ;(node as HTMLVideoElement).currentTime = t
         }, time)
 
@@ -320,4 +325,79 @@ test.describe("layout with motion", () => {
       expectNone(problems, "console errors")
     })
   }
+
+  for (const width of [375, 1440]) {
+    test(`/ film chapters at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 })
+      await page.addInitScript(() => {
+        const shifts: number[] = []
+        Object.assign(window, { shifts })
+        new PerformanceObserver((list) => {
+          for (const entry of list.getEntries())
+            shifts.push((entry as PerformanceEntry & { value: number }).value)
+        }).observe({ type: "layout-shift", buffered: true })
+      })
+      const problems = await open(page, { path: "/" })
+      const section = film(page)
+      const video = section.locator("video")
+      const time = () => video.evaluate((v) => (v as HTMLVideoElement).currentTime)
+      await section.getByRole("img").evaluate((n) => n.scrollIntoView({ block: "center" }))
+      await expect(section.locator("video[data-ready]")).toBeAttached()
+      const rail = section.getByRole("list", { name: "Chapters" })
+      // All in sight: one row, and on a phone two rows of three.
+      const rows = await rail
+        .getByRole("button")
+        .evaluateAll((all) => new Set(all.map((b) => b.getBoundingClientRect().top)).size)
+      expect(rows).toBe(width < 768 ? 2 : 1)
+      const size = () => section.evaluate((n) => [n.clientWidth, n.clientHeight])
+      const before = await size()
+      await page.evaluate(() => (window as unknown as { shifts: number[] }).shifts.splice(0))
+
+      // By pointer, playing on.
+      const sync = rail.getByRole("button", { name: "Sync" })
+      await sync.click()
+      await expect(sync).toHaveAttribute("aria-current", "true")
+      await expect(section.locator("[data-current]")).toHaveText(/^I save, and that/)
+      expect(await video.evaluate((v) => (v as HTMLVideoElement).paused)).toBe(false)
+      // By keyboard, paused.
+      await section.getByRole("button", { name: "Pause the film" }).click()
+      await sync.focus()
+      await page.keyboard.press("Tab")
+      await page.keyboard.press("Enter")
+      const deploy = rail.getByRole("button", { name: "Deploy" })
+      await expect(deploy).toBeFocused()
+      await expect(deploy).toHaveAttribute("aria-current", "true")
+      await expect(section.locator("[data-current]")).toHaveText(/^From there/)
+      const at = await time()
+      expect(at).toBeGreaterThan(30)
+      expect(await video.evaluate((v) => (v as HTMLVideoElement).paused)).toBe(true)
+
+      expect(await size(), "size of the film and its chapters").toEqual(before)
+      expect(
+        await page.evaluate(() => (window as unknown as { shifts: number[] }).shifts),
+        "layout shifts",
+      ).toEqual([])
+      expectNone(await overflow(page), "elements past the viewport's edge")
+      expectNone(await rail.evaluate(touchTargetViolations), "chapter touch targets")
+      expectNone(problems, "console errors")
+    })
+  }
+
+  // A chapter can be picked before the film has fetched anything.
+  test("/ film chapter before it plays", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await open(page, { path: "/" })
+    const section = film(page)
+    // Pressed from script, so nothing scrolls the film into view.
+    const press = (name: string) =>
+      section.getByRole("button", { name }).evaluate((b) => (b as HTMLButtonElement).click())
+    await expect(section.locator("video")).not.toHaveAttribute("src")
+    await press("Pause the film")
+    await press("Deploy")
+    await expect(section.locator("video[data-ready]")).toBeAttached()
+    expect(
+      await section.locator("video").evaluate((v) => (v as HTMLVideoElement).currentTime),
+    ).toBeGreaterThan(30)
+    await expect(section.getByRole("button", { name: "Play the film" })).toBeAttached()
+  })
 })

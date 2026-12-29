@@ -5,7 +5,7 @@ import { renderToStaticMarkup, renderToString } from "react-dom/server"
 import { afterEach, beforeEach, expect, it, vi } from "vitest"
 import { REDUCE } from "../homepage/motion/media"
 import { type MediaStub, stubMatchMedia } from "../homepage/motion/media-stub"
-import { cueAt, HomeFilm, SUBTITLES_KEY, TALL } from "./HomeFilm"
+import { chapterAt, cueAt, HomeFilm, SUBTITLES_KEY, TALL } from "./HomeFilm"
 
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
 
@@ -22,6 +22,10 @@ const CUES = [
   { start: 0.3, end: 4.9, text: "A folder." },
   { start: 5.3, end: 9, text: "A change." },
 ]
+const CHAPTERS = [
+  { label: "Folder", start: 0, end: 5 },
+  { label: "Change", start: 5, end: 10 },
+]
 const VOICE = "/media/home/save-to-running-wide-voice.mp4"
 
 let root: Root | undefined
@@ -29,6 +33,8 @@ let media: MediaStub
 let hidden = false
 let playing = false
 let time = 0
+/** Whether the file on the page has loaded far enough to seek. */
+let loaded = true
 let frames: FrameRequestCallback[] = []
 const play = vi.fn<() => Promise<void>>()
 
@@ -36,6 +42,7 @@ beforeEach(() => {
   hidden = false
   playing = false
   time = 0
+  loaded = true
   frames = []
   sessionStorage.clear()
   vi.stubGlobal("requestAnimationFrame", (callback: FrameRequestCallback) => frames.push(callback))
@@ -46,6 +53,7 @@ beforeEach(() => {
   vi.spyOn(HTMLMediaElement.prototype, "currentTime", "set").mockImplementation((next) => {
     time = next
   })
+  vi.spyOn(HTMLMediaElement.prototype, "readyState", "get").mockImplementation(() => +loaded)
   play.mockReset().mockImplementation(async () => {
     playing = true
   })
@@ -66,7 +74,7 @@ afterEach(async () => {
 })
 
 async function mount(narrated = false) {
-  const film = <HomeFilm cues={CUES} narrated={narrated} />
+  const film = <HomeFilm cues={CUES} chapters={CHAPTERS} narrated={narrated} />
   const container = document.createElement("div")
   container.innerHTML = renderToString(film)
   document.body.replaceChildren(container)
@@ -74,15 +82,20 @@ async function mount(narrated = false) {
     root = hydrateRoot(container, film)
   })
   const video = () => container.querySelector("video")
-  const button = () => container.querySelector("button")
   const named = (name: string) =>
-    [...container.querySelectorAll("button")].find((b) => b.getAttribute("aria-label") === name)
+    [...container.querySelectorAll("button")].find(
+      (b) => (b.getAttribute("aria-label") ?? b.textContent) === name,
+    )
+  const button = () => named("Pause the film") ?? named("Play the film") ?? null
   return {
     container,
     video,
     button,
     named,
     click: (name: string) => act(async () => named(name)?.click()),
+    chapter: () => container.querySelector("[aria-current]")?.textContent,
+    played: () =>
+      container.querySelector<HTMLElement>("ol[aria-label]")?.style.getPropertyValue("--played"),
     line: () => container.querySelector("[data-current]")?.textContent,
     /** Moves the film to a moment and draws one frame of the page. */
     at: (next: number) =>
@@ -113,7 +126,9 @@ async function mount(narrated = false) {
 
 it("is its poster on the server, sized for both cuts, with no film to fetch", () => {
   const page = document.createElement("div")
-  page.innerHTML = renderToStaticMarkup(<HomeFilm cues={CUES} narrated={false} />)
+  page.innerHTML = renderToStaticMarkup(
+    <HomeFilm cues={CUES} chapters={CHAPTERS} narrated={false} />,
+  )
   const size = (selector: string) => {
     const node = page.querySelector(selector)
     return [node?.getAttribute("width"), node?.getAttribute("height")]
@@ -246,44 +261,161 @@ it("hides the subtitles on request and remembers it for the visit", async () => 
 
 it("carries the narration as a list and a caption track", async () => {
   const film = await mount()
-  const lines = [...film.container.querySelectorAll("ol li")].map((li) => li.textContent)
+  const lines = [...film.container.querySelectorAll("ol:last-child li")].map((li) => li.textContent)
   expect(lines).toEqual(CUES.map(({ text }) => text))
-  expect(film.container.querySelector("ol")?.hasAttribute("data-shown")).toBe(false)
+  expect(film.container.querySelector("ol:last-child")?.hasAttribute("data-shown")).toBe(false)
   const track = film.container.querySelector("track")
   expect(track?.getAttribute("kind")).toBe("captions")
   // Off until a player asks for it, so it is not fetched and never drawn twice.
   expect(track?.hasAttribute("default")).toBe(false)
   await film.see(1)
   await film.fire("error")
-  expect(film.container.querySelector("ol")?.hasAttribute("data-shown")).toBe(true)
+  expect(film.container.querySelector("ol:last-child")?.hasAttribute("data-shown")).toBe(true)
 })
 
-it("offers no sound until there is a narrated film", async () => {
-  expect((await mount()).named("Sound")).toBeUndefined()
+it("knows the chapter for a moment", () => {
+  expect([0, 4.9, 5, 9, 99].map((t) => chapterAt(CHAPTERS, t))).toEqual([0, 0, 1, 1, 1])
+})
+
+it("shows which chapter is playing and how far it is", async () => {
+  const film = await mount()
+  expect(film.chapter()).toBe("Folder")
+  await film.see(1)
+  await film.at(2.5)
+  expect([film.chapter(), film.played()]).toEqual(["Folder", "0.5"])
+  await film.at(9)
+  expect([film.chapter(), film.played()]).toEqual(["Change", "0.8"])
+  expect(film.named("Folder")?.hasAttribute("data-played")).toBe(true)
+})
+
+it("goes to a chapter and plays on, with its subtitle at once", async () => {
+  const film = await mount()
+  await film.see(1)
+  await film.at(9.5)
+  await film.click("Folder")
+  expect(time).toBe(0)
+  await film.at(6)
+  expect(film.line()).toBe("A change.")
+  await film.click("Folder")
+  expect(film.line()).toBeUndefined()
+  expect(film.chapter()).toBe("Folder")
+  await film.click("Change")
+  expect(time).toBeCloseTo(5, 1)
+  expect(film.chapter()).toBe("Change")
+  expect(playing).toBe(true)
+})
+
+it("shows a chapter's frame, still, when the film is paused", async () => {
+  const film = await mount()
+  await film.see(1)
+  await film.press()
+  await film.click("Change")
+  expect(time).toBeCloseTo(5, 1)
+  expect(playing).toBe(false)
+  time = 6
+  await film.fire("seeked")
+  expect(film.line()).toBe("A change.")
+  expect(film.video()?.hasAttribute("data-ready")).toBe(true)
+})
+
+it("loads the film for a chapter picked before it has played, then goes there", async () => {
+  loaded = false
+  const film = await mount()
+  await film.press()
+  expect(film.video()?.getAttribute("preload")).toBe("none")
+  await film.click("Change")
+  expect(film.video()?.hasAttribute("src")).toBe(true)
+  expect(film.video()?.getAttribute("preload")).toBe("auto")
+  expect(film.chapter()).toBe("Change")
+  expect(time).toBe(0)
+  loaded = true
+  await film.fire("loadedmetadata")
+  expect(time).toBeCloseTo(5, 1)
+  expect(playing).toBe(false)
+})
+
+it("keeps its place when the phone turns to the other cut", async () => {
+  const film = await mount()
+  await film.see(1)
+  await film.at(7)
+  loaded = false
+  await act(async () => media.change({ [TALL]: true }))
+  time = 0
+  loaded = true
+  await film.fire("loadedmetadata")
+  expect(time).toBe(7)
+})
+
+const OFF = "Sound off · Turn on"
+const ON = "Sound on, turn off"
+const ASK = "Play with sound"
+
+it("offers no sound until there is a narrated film, then on the picture too", async () => {
+  const silent = await mount()
+  for (const name of ["Sound", OFF, ASK]) expect(silent.named(name), name).toBeUndefined()
   await act(async () => root?.unmount())
-  expect((await mount(true)).named("Sound")?.getAttribute("aria-pressed")).toBe("false")
+  const film = await mount(true)
+  expect(film.named("Sound")?.getAttribute("aria-pressed")).toBe("false")
+  expect(film.named(OFF)).toBeDefined()
+  // A picture's contents are not announced, so the control stands beside it.
+  expect(film.named(OFF)?.closest("[role='img']")).toBeNull()
 })
 
-it("speaks once from the start when asked, then goes on in silence", async () => {
+it("speaks from the start of the chapter when asked, then goes on in silence", async () => {
   const film = await mount(true)
   await film.see(1)
   await film.at(8)
   expect(film.video()?.muted).toBe(true)
   expect(film.video()?.getAttribute("src")).not.toBe(VOICE)
 
-  await film.click("Sound")
+  await film.click(OFF)
   expect(film.video()?.getAttribute("src")).toBe(VOICE)
   expect(film.video()?.muted).toBe(false)
   expect(film.video()?.loop).toBe(false)
-  expect(time).toBe(0)
+  expect(time).toBeCloseTo(5, 1)
   expect(playing).toBe(true)
+  expect(film.named(ON)).toBeDefined()
+  expect(film.named("Sound")?.getAttribute("aria-pressed")).toBe("true")
 
   play.mockClear()
   await film.fire("ended")
   expect(film.named("Sound")?.getAttribute("aria-pressed")).toBe("false")
+  expect(film.named(OFF)).toBeDefined()
   expect(film.video()?.muted).toBe(true)
   expect(film.video()?.loop).toBe(true)
   expect(play).toHaveBeenCalled()
+})
+
+it("speaks from the beginning when it has not played yet", async () => {
+  loaded = false
+  const film = await mount(true)
+  await film.click(OFF)
+  loaded = true
+  await film.fire("loadedmetadata")
+  expect(time).toBe(0)
+})
+
+it("turns off where it is, from either control", async () => {
+  const film = await mount(true)
+  await film.see(1)
+  await film.click("Sound")
+  await film.at(8)
+  await film.click(ON)
+  expect(time).toBe(8)
+  expect(film.video()?.muted).toBe(true)
+  expect(playing).toBe(true)
+  expect(film.named("Sound")?.getAttribute("aria-pressed")).toBe("false")
+})
+
+it("keeps the sound as it is when a chapter is picked", async () => {
+  const film = await mount(true)
+  await film.see(1)
+  await film.click("Change")
+  expect(film.video()?.muted).toBe(true)
+  await film.click(OFF)
+  await film.click("Folder")
+  expect(film.video()?.muted).toBe(false)
+  expect(film.named(ON)).toBeDefined()
 })
 
 it("plays a paused film when sound is asked for", async () => {
@@ -296,22 +428,56 @@ it("plays a paused film when sound is asked for", async () => {
   expect(film.button()?.getAttribute("aria-label")).toBe("Pause the film")
 })
 
-it("never speaks by itself when the visitor comes back to it", async () => {
+it("waits off screen, and goes on as the visitor left it", async () => {
   const film = await mount(true)
   await film.see(1)
   await film.click("Sound")
+  await film.at(8)
   await film.see(0)
+  expect(playing).toBe(false)
   await film.see(1)
   expect(playing).toBe(true)
-  expect(film.video()?.muted).toBe(true)
+  expect(time).toBe(8)
+  expect(film.video()?.muted).toBe(false)
+  // The choice goes with the page, so the next one opens silent.
+  await act(async () => root?.unmount())
+  const next = await mount(true)
+  await next.see(1)
+  expect(next.video()?.muted).toBe(true)
 })
 
-it("goes back to the silent film when the narrated one cannot load", async () => {
+it("goes back to the silent film, at the same place, when the narrated one cannot load", async () => {
   const film = await mount(true)
   await film.see(1)
+  await film.at(8)
+  loaded = false
   await film.click("Sound")
   await film.fire("error")
   expect(film.named("Sound")).toBeUndefined()
+  expect(film.named(OFF)).toBeUndefined()
   expect(film.video()?.getAttribute("src")).toBe("/media/home/save-to-running-wide.mp4")
   expect(playing).toBe(true)
+  loaded = true
+  await film.fire("loadedmetadata")
+  expect(time).toBeCloseTo(5, 1)
+})
+
+it("plays once with sound, on request, under reduced motion", async () => {
+  await media.change({ [REDUCE]: true })
+  const film = await mount(true)
+  await film.see(1)
+  expect(play).not.toHaveBeenCalled()
+  await film.click(ASK)
+  await film.fire("playing")
+  expect(playing).toBe(true)
+  expect(film.video()?.muted).toBe(false)
+  expect(film.video()?.hasAttribute("data-ready")).toBe(true)
+  await film.at(9.5)
+  await film.fire("ended")
+  expect(playing).toBe(false)
+  expect(film.video()?.hasAttribute("data-ready")).toBe(false)
+  // Asked again, it starts over rather than in its last chapter.
+  await film.click(ASK)
+  expect(time).toBe(0)
+  expect(film.chapter()).toBe("Folder")
 })

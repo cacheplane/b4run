@@ -25,7 +25,6 @@ describe("home page", () => {
 
   it("orders its sections, each a sibling so the section gap is applied once", () => {
     expect(texts("main > section h2")).toEqual([
-      "From a saved file to a running agent.",
       "Save the folder. Follow the work.",
       "Bring the agents you use.",
       "An agent is a folder.",
@@ -35,7 +34,7 @@ describe("home page", () => {
       "Put your agents in one place.",
     ])
     const sections = [...page.querySelectorAll("section[data-ui='section']")]
-    expect(sections).toHaveLength(10)
+    expect(sections).toHaveLength(9)
     for (const section of sections) {
       expect(section.parentElement?.tagName).toBe("MAIN")
       const label = section.getAttribute("aria-labelledby")
@@ -88,21 +87,33 @@ describe("home page", () => {
     expect(section?.querySelector("[role='status'], [aria-live]")).toBeNull()
   })
 
-  it("plays the film directly above Synced, and says what a preview needs", () => {
-    const section = page.querySelector("section[aria-labelledby='film-title']")
-    expect(section?.nextElementSibling?.querySelector("article h3")?.textContent).toBe("Synced.")
-    expect(section?.textContent).toContain("operator approves the change")
-    expect(section?.querySelector("[role='img']")?.getAttribute("aria-label")).toBe(FILM_LABEL)
-    // Sound is offered once the narrated film is exported (filmSource).
-    const { cues, narrated } = filmSource()
-    const names = [...(section?.querySelectorAll("button") ?? [])].map((b) =>
-      b.getAttribute("aria-label"),
+  it("plays the film between the heading and Synced, with no heading of its own", () => {
+    const section = page.querySelector("section[aria-labelledby='capabilities-title']")
+    const film = section?.querySelector("[role='group'][aria-label='Film']")
+    expect(film?.previousElementSibling?.querySelector("h2")?.id).toBe("capabilities-title")
+    expect(film?.nextElementSibling?.querySelector("article h3")?.textContent).toBe("Synced.")
+    expect(film?.querySelector("h1, h2, h3")).toBeNull()
+    expect(section?.querySelectorAll("h2")).toHaveLength(1)
+    expect(film?.querySelector("[role='img']")?.getAttribute("aria-label")).toBe(FILM_LABEL)
+    // Sound is offered once the narrated film is published (filmSource).
+    const { chapters, cues, narrated } = filmSource()
+    const names = [...(film?.querySelectorAll("button") ?? [])].map(
+      (b) => b.getAttribute("aria-label") ?? b.textContent,
     )
-    expect(names).toEqual(["Pause the film", "Subtitles", ...(narrated ? ["Sound"] : [])])
-    expect([...(section?.querySelectorAll("ol li") ?? [])].map((li) => li.textContent)).toEqual(
-      cues.map(({ text }) => text),
+    expect(names).toEqual([
+      ...(narrated ? ["Sound off · Turn on", "Play with sound"] : []),
+      ...chapters.map(({ label }) => label),
+      "Pause the film",
+      "Subtitles",
+      ...(narrated ? ["Sound"] : []),
+    ])
+    const lines = [...(film?.querySelectorAll("ol:last-child li") ?? [])].map(
+      (li) => li.textContent,
     )
-    expect(section?.querySelector("[data-current]")).toBeNull()
+    expect(lines).toEqual(cues.map(({ text }) => text))
+    // What a preview needs, in the film's own words.
+    expect(lines.join(" ")).toContain("once the operator approves it")
+    expect(film?.querySelector("[data-current]")).toBeNull()
   })
 
   it("does not narrate its own demos", () => {

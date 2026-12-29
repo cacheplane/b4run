@@ -60,23 +60,6 @@ function Hero() {
   )
 }
 
-function Film() {
-  return (
-    <section data-ui="section" aria-labelledby="film-title">
-      <div data-ui="container">
-        <div data-ui="section-heading" data-align="center" className={styles.centred}>
-          <h2 id="film-title">From a saved file to a running agent.</h2>
-          <p>
-            Add a tool, require approval, and see the agent ask. If your hub&rsquo;s operator
-            approves the change, a private LangSmith preview builds too.
-          </p>
-        </div>
-        <HomeFilm {...filmSource()} />
-      </div>
-    </section>
-  )
-}
-
 function Capabilities() {
   return (
     <section data-ui="section" aria-labelledby="capabilities-title">
@@ -88,10 +71,11 @@ function Capabilities() {
         >
           <h2 id="capabilities-title">Save the folder. Follow the work.</h2>
           <p>
-            Choose a B4 project folder. The app saves snapshots of it and shows which agents need
-            you.
+            Choose a B4 project folder and keep working in it. The app saves snapshots as you edit,
+            and shows which agents need you.
           </p>
         </div>
+        <HomeFilm {...filmSource()} />
         <div className={styles.capabilities}>
           {capabilities.map(({ id, title, lead, copy, link }) => (
             <article key={id} className={styles.capability}>
@@ -332,7 +316,6 @@ export async function Home() {
           <AppWindow live />
         </div>
       </section>
-      <Film />
       <Capabilities />
       <BringYourAgents />
       {await BuildYourOwn()}

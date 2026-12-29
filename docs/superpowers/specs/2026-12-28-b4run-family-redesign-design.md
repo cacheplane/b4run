@@ -181,7 +181,7 @@ See `scratchpad/research/b4run-web.md` section 9. In short: design-system test, 
 
 ## Home film
 
-**Intent.** One continuous take, directly above "Synced", that shows what saving a file leads to. A voice explains each beat. Sound is off until asked for, and subtitles are on. Source: `marketing/film`. Player: `apps/web/app/components/home/HomeFilm.tsx`.
+**Intent.** One continuous take that shows what saving a file leads to. It shares one section with the capability cards: the heading "Save the folder. Follow the work.", one lede, the film, then "Synced" and the rest. The film has no heading of its own. A voice explains each beat. Sound is off until asked for, and subtitles are on. Source: `marketing/film`. Player: `apps/web/app/components/home/HomeFilm.tsx`.
 
 | Beat | Seconds | Shows | Script (cue times) |
 |---|---|---|---|
@@ -199,7 +199,7 @@ See `scratchpad/research/b4run-web.md` section 9. In short: design-system test, 
 **Accuracy.** Checked against b4app `main` on 2026-12-29.
 
 - The app shows an automatic preview only as text, in Project sync and Snapshot history. It cannot open the preview or run a thread against it. The film's reply comes from the project folder on the Mac, so that line starts "Back on my Mac".
-- Previews need the hub operator's grant and approval on the Mac. The line above the film and the script both carry the condition.
+- Previews need the hub operator's grant and approval on the Mac. The script carries the condition ("once the operator approves it"), and so does the "Previewed" card. The lede does not mention previews.
 - **"Atomic" means one thing here:** a private preview replaces the one before it whole, and only once it is verified. Do not use it for more. In b4app's `Preview`: each attempt creates its own server (`control.mjs` `candidate`, `langsmith.mjs` `create`); `ready` is saved only after `provider.verify` (`control.mjs` 163 to 166); `retireOlder` refuses to run without a verified successor (`control.mjs` 85 to 102); and a candidate that fails leaves the ready one alone (`test/flow.test.mjs`, "Failed candidate preserves the last ready deployment"). The README says the same under "Request a preview and recover".
 - The limits of that claim. The old server is removed after the new one is ready, so for a moment both serve. No address moves from one to the other: each has its own. It holds under one grant with `maxActiveServers` at 2, the default; at 1 the old server has to be removed first. A server under a different grant ID is not removed by its successor, so the film's 11 goes only if the operator updates the grant for the new tool and keeps its ID. Any server is also removed at its lease or grant deadline. Live publishing is manual and is not part of the claim.
 - "Watches the folder" is literal: `ProjectWatcher` looks about every two seconds and sends a snapshot once two looks in a row match. The owner approves this once, when sync starts. It leaves out `.env` files, dependencies and the runtime workspace, so the script says "my changes" and not "every change". A new file under `src/app/` does not stop it; a change to configuration, dependencies or `src/lib` does when previews are on, until sync is approved again.
@@ -214,11 +214,13 @@ See `scratchpad/research/b4run-web.md` section 9. In short: design-system test, 
 
 - It plays, silent, while a third of it shows in a visible tab, and loops.
 - Subtitles sit in a band under the picture, inside the frame. The band is as tall as the longest line at every width, so nothing moves. The page draws them from the cues in its HTML. Hiding them is remembered for the visit. The video also has a captions track, which is not fetched until a player turns it on.
-- Sound is a second pair of MP4s with the voice in them. The button is there only when the site was built with both files. Pressing it starts the film again with sound; it plays once and returns to the silent loop. Scrolling away or changing tab turns sound off, so it never speaks by itself.
-- Under reduced motion, without JavaScript, or when it cannot load, the poster stands above the script as a list. The same list is what a screen reader reads otherwise.
+- Six chapters sit under the frame, each a bar that fills as it plays, over its name: Folder, New tool, Approval, Sync, Deploy, In the app. They are one row, and two rows of three on phones, so none is hidden behind a scroll. Pressing one goes to its start with its subtitle; a paused film shows that frame and stays paused. It works before the film has loaded. `chapters` in `marketing/film/film.json` names the shot each opens with, and the site takes the times from `shots`, so a new pace moves them. A chapter whose shot is gone stops the build.
+- Sound is a second pair of MP4s with the voice in them. Its controls are there only when the site was built with both files: a pill on the picture, "Sound off · Turn on", and the speaker button under the frame, always in step. Either starts the current chapter again with sound. It speaks to the end of the film and returns to the silent loop. Off screen or in a hidden tab it pauses, and goes on with sound when it is back. The choice is not stored, so a page never opens speaking.
+- The pill is at the bottom left of the wide cut. The tall cut fills its frame and puts Allow once and the message field in that corner, so on phones the pill has a strip of its own between the picture and the subtitles.
+- Under reduced motion, without JavaScript, or when it cannot load, the poster stands above the script as a list. Under reduced motion a narrated film also offers "Play with sound", which plays it once. The same list is what a screen reader reads otherwise.
 
 **Recording.** `marketing/README.md`: serve the studio, rehearse at your pace, record, mix with the take's film start, export, publish. The studio's pace field moves the script within each line and marks how each line fits; a take is always at full speed. The voice has no music under it. `marketing/film/narration.vtt` is the one source of the words and times.
 
 **Rendering again.** `marketing/film/README.md`. Two cuts, 1920 x 1080 and 1080 x 1350, 60 frames a second, with posters. The tall cut goes to phones held upright.
 
-**Builder's call.** The pacing, the heading, the first person and transitions, taken from Brian's Threadplane film, and the poster frame (the approval).
+**Builder's call.** The pacing, the lede, the chapter names, the first person and transitions, taken from Brian's Threadplane film, and the poster frame (the approval).

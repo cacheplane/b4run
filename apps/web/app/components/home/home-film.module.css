@@ -1,9 +1,13 @@
 /* The film over its poster, with its subtitles in a band under the picture. The
    poster and the longest subtitle size the frame, so nothing moves when the film
    arrives or a line changes. */
+.player {
+  margin-bottom: var(--space-10);
+}
 .stage {
   background: var(--color-surface);
 }
+.picture,
 .film {
   position: relative;
 }
@@ -12,16 +16,43 @@
   width: 100%;
   height: auto;
 }
+.still,
 .video {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
+}
+.video {
   opacity: 0;
   transition: opacity 200ms;
 }
 .video[data-ready] {
   opacity: 1;
+}
+
+/* Sound, on the picture: over the empty corner of the wide cut. The tall cut
+   fills its frame, so there it has a strip of its own under the picture. The
+   white edge holds it apart from dark frames. */
+.sound {
+  display: flex;
+  padding: 0 var(--space-3) var(--space-1);
+}
+.sound .pill {
+  gap: var(--space-2);
+  border: 0;
+  outline: 2px solid var(--color-page);
+  white-space: nowrap;
+}
+.sound .pill:focus-visible {
+  outline-color: var(--color-focus);
+}
+@media not all and (orientation: portrait) and (max-width: 47.999rem) {
+  .sound {
+    position: absolute;
+    inset: auto auto 0 0;
+    padding: var(--space-3);
+  }
 }
 
 /* Every line lies in the same cell; one is visible. */
@@ -43,6 +74,89 @@
 }
 .subtitles span[data-current] {
   visibility: visible;
+}
+
+/* Chapters: a bar that fills as each plays, over its name. One row, and two rows
+   of three on a phone, so every one is in sight. */
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  justify-content: flex-end;
+  gap: var(--space-2) var(--space-4);
+  margin-top: var(--space-2);
+}
+.chapters {
+  display: grid;
+  flex: 1 1 100%;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0 var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.chapter {
+  display: block;
+  width: 100%;
+  min-height: var(--control-lg);
+  padding: var(--space-2) 0;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: none;
+  color: var(--color-ink-muted);
+  font-size: var(--text-small);
+  line-height: var(--text-small--line-height);
+  font-weight: 500;
+  text-align: start;
+  cursor: pointer;
+}
+.chapter[aria-current] {
+  color: var(--color-ink);
+}
+.track {
+  display: block;
+  height: 4px;
+  margin-bottom: var(--space-1);
+  border-radius: var(--radius-pill);
+  background: var(--color-rule);
+  overflow: hidden;
+}
+.track::after {
+  display: block;
+  height: 100%;
+  background: var(--color-ink);
+  content: "";
+  transform: scaleX(0);
+  transform-origin: left;
+}
+.chapter[data-played] .track::after {
+  transform: none;
+}
+.chapter[aria-current] .track::after {
+  transform: scaleX(var(--played, 0));
+}
+@media (hover: hover) {
+  .chapter:hover {
+    color: var(--color-ink);
+  }
+  .chapter:hover .track {
+    background: var(--color-rule-strong);
+  }
+}
+@media (min-width: 48rem) {
+  .bar {
+    flex-wrap: nowrap;
+  }
+  .chapters {
+    flex: 1;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
+/* Under reduced motion the film plays only when this is pressed. */
+.ask {
+  display: none;
+  margin-top: var(--space-4);
 }
 
 /* The narration in full. It is read out in place of the film, and shown where
@@ -68,13 +182,22 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .video,
-  .subtitles {
+  .player:not([data-asked]) :is(.video, .still, .sound, .subtitles, .bar) {
     display: none;
+  }
+  .player[data-asked] .bar > div {
+    display: flex;
+  }
+}
+@media (scripting: enabled) and (prefers-reduced-motion: reduce) {
+  .ask {
+    display: inline-flex;
   }
 }
 @media (scripting: none) {
-  .subtitles {
+  .sound,
+  .subtitles,
+  .bar {
     display: none;
   }
 }

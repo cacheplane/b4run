@@ -21,5 +21,6 @@
     { "label": "Project sync and the thread", "cue": 12, "pause": 1.4, "needs": 4, "time": 46.938 },
     { "label": "The bot asks", "cue": 13, "pause": 0.35, "needs": 3.5, "time": 51.466 },
     { "label": "Allowed", "cue": 14, "pause": 0.7, "needs": 4, "time": 55.964 }
-  ]
+  ],
+  "chapters": [{"label": "Folder", "shot": "Finder"},{"label": "New tool", "shot": "Editor"},{"label": "Approval", "shot": "Approval"},{"label": "Sync", "shot": "The folder syncs"},{"label": "Deploy", "shot": "Private preview"},{"label": "In the app", "shot": "Project sync and the thread"}]
 }

@@ -155,6 +155,13 @@ async function listMics() {
       mic.add(new Option(input.label || 'Mic ' + mic.length, input.deviceId));
   }
   if (inputs.some((d) => d.deviceId === selected)) mic.value = selected;
+  // Chrome hides every input's name and id until the page may use a
+  // microphone, so say how to get the list instead of showing only Default.
+  if (mic.length === 1) {
+    const hint = new Option('Press Check mic to list all inputs', '');
+    hint.disabled = true;
+    mic.add(hint);
+  }
 }
 devices?.addEventListener('devicechange', listMics);
 if (devices) listMics();

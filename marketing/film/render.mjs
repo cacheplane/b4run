@@ -42,6 +42,8 @@ const ffmpeg = (...options) =>
 
 // The page and its caption track read the narration from beside the film.
 if (!proof) copyFileSync("narration.vtt", join(target, "save-to-running.en.vtt"))
+// So do its chapters, from a copy of the manifest.
+if (!proof) copyFileSync("film.json", join(target, "save-to-running.json"))
 
 for (const composition of await getCompositions(serveUrl, { browserExecutable })) {
   const { id, fps, durationInFrames, height } = composition
