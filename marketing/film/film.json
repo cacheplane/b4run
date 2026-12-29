@@ -1,0 +1,26 @@
+{
+  "name": "save-to-running",
+  "title": "B4.run home film",
+  "fps": 60,
+  "wpm": 158,
+  "timing": { "lead": 0.4, "breath": 0.35, "comma": 0.3, "tail": 1.6, "poster": 13 },
+  "duration": 60.3,
+  "poster": 3322,
+  "narration": "narration.vtt",
+  "video": "../../apps/web/public/media/home/save-to-running-wide.mp4",
+  "publish": "../../apps/web/public/media/home",
+  "cuts": ["wide", "tall"],
+  "shots": [
+    { "label": "Finder", "cue": 0, "needs": 5.5, "time": 0 },
+    { "label": "Editor", "cue": 2, "pause": 0.5, "needs": 3, "time": 7.327 },
+    { "label": "New tool", "cue": 3, "pause": 0.35, "needs": 5, "time": 11.095 },
+    { "label": "Approval", "cue": 4, "pause": 0.6, "needs": 5, "time": 16.252 },
+    { "label": "The folder syncs", "cue": 6, "pause": 0.6, "needs": 8, "time": 23.229 },
+    { "label": "Private preview", "cue": 8, "pause": 0.5, "needs": 5, "time": 33.144 },
+    { "label": "Replaces the old one", "cue": 10, "pause": 0.4, "needs": 6, "time": 39.541 },
+    { "label": "Project sync and the thread", "cue": 12, "pause": 1.4, "needs": 4, "time": 46.938 },
+    { "label": "The bot asks", "cue": 13, "pause": 0.35, "needs": 3.5, "time": 51.466 },
+    { "label": "Allowed", "cue": 14, "pause": 0.7, "needs": 4, "time": 55.964 }
+  ],
+  "chapters": [{"label": "Folder", "shot": "Finder"},{"label": "New tool", "shot": "Editor"},{"label": "Approval", "shot": "Approval"},{"label": "Sync", "shot": "The folder syncs"},{"label": "Deploy", "shot": "Private preview"},{"label": "In the app", "shot": "Project sync and the thread"}]
+}

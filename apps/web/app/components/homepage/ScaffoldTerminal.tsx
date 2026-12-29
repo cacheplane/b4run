@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react"
+import { Icon } from "../ui/Icon"
 import styles from "./scaffold-terminal.module.css"
 import { layoutTree, scaffoldTree, type TreeRow } from "./scaffold-tree"
 
@@ -53,9 +54,13 @@ export function ScaffoldTerminal() {
   const { command, created, root, entries, next } = scaffoldTree
   const tree = layoutTree(entries, 3)
   return (
-    <figure className={styles.terminal} style={{ "--last": tree.next } as CSSProperties}>
+    <figure
+      data-code-frame
+      className={styles.terminal}
+      style={{ "--last": tree.next } as CSSProperties}
+    >
       <figcaption className="sr-only">What npm create b4-app scaffolds</figcaption>
-      <div className={styles.strip} aria-hidden="true">
+      <div data-code-header className={styles.strip} aria-hidden="true">
         terminal
       </div>
       <div className={styles.body}>
@@ -67,7 +72,7 @@ export function ScaffoldTerminal() {
         </p>
         <p className={[styles.line, styles.created].join(" ")} style={slot(1)}>
           <span className={styles.prompt} aria-hidden="true">
-            ✔{" "}
+            <Icon name="check" className={styles.tick} />{" "}
           </span>
           {created}
         </p>

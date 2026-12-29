@@ -3,6 +3,7 @@ import { useEffect, useState } from "react"
 import type { LessonSource } from "../../../lib/turn-inspector/lesson-types"
 import { readVerifiedAsset } from "../../../lib/turn-inspector/load-capture"
 import { validateSource } from "../../../lib/turn-inspector/source"
+import { Icon } from "../ui/Icon"
 import styles from "./inspector.module.css"
 export function SourcePane({
   sources,
@@ -38,14 +39,17 @@ export function SourcePane({
   return (
     <div className={styles.source}>
       <label>
-        Example file{" "}
-        <select value={selected} onChange={(e) => setSelected(e.target.value)}>
-          {sources.map((s) => (
-            <option key={s.path} value={s.path}>
-              {s.path}
-            </option>
-          ))}
-        </select>
+        <span className={styles.sourceLabel}>Example file</span>{" "}
+        <span data-ui="select">
+          <select value={selected} onChange={(e) => setSelected(e.target.value)}>
+            {sources.map((s) => (
+              <option key={s.path} value={s.path}>
+                {s.path.replace(/^examples\/navlog\//, "")}
+              </option>
+            ))}
+          </select>
+          <Icon name="chevronRight" />
+        </span>
       </label>
       <p>
         Source at revision <code>{source.revision.slice(0, 12)}</code>. This is the example code,

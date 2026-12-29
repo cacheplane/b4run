@@ -13,7 +13,10 @@ import {
   obviousTextRegression,
   parseAuditOptions,
   readPngDimensions,
+  sourceInventory,
+  typeForPath,
 } from "../../scripts/audit-built-seo.mjs"
+import { resolveProductionSeoPages } from "./resolve"
 
 const APPROVED_AGENTS = [
   "*",
@@ -303,6 +306,13 @@ describe("built SEO audit parsing", () => {
     ).toBe(2)
   })
 
+  it("inventories the sitemap's own pages, in its order and with their JSON-LD types", () => {
+    const pages = resolveProductionSeoPages("2026-10-22")
+    expect(pages.map((page) => page.path)).toContain("/framework")
+    expect(sourceInventory("2026-10-22").paths).toEqual(pages.map((page) => page.path))
+    for (const page of pages) expect(typeForPath(page.path), page.path).toBe(page.kind)
+  })
+
   it("accepts shared sitemap dates when each matches its source record", () => {
     const date = "2026-09-14T00:00:00.000Z"
     expect(
@@ -316,6 +326,15 @@ describe("built SEO audit parsing", () => {
         [{ slug: "example", date: "2026-09-14" }],
       ),
     ).toEqual([])
+  })
+
+  it("expects a corrected post's updated date, not its publication date", () => {
+    const entry = (day: string) => [
+      { url: "https://b4.run/blog/example", lastModified: `${day}T00:00:00.000Z` },
+    ]
+    const posts = [{ slug: "example", date: "2026-09-12", updated: "2026-10-01" }]
+    expect(lastmodSourceFailures(entry("2026-10-01"), {}, posts)).toEqual([])
+    expect(lastmodSourceFailures(entry("2026-09-12"), {}, posts)).toHaveLength(1)
   })
 
   it("rejects sitemap dates that differ from static and blog source records", () => {

@@ -48,12 +48,42 @@ export function hangForHtml(html: string): number {
 }
 
 /**
- * A shell command line ending in ` \` shows the space before the backslash
- * as a no-break space, so the `\` never wraps onto a line of its own. Display
+ * A shell command line ending in ` \` or ` .` shows the space before it as a
+ * no-break space, so the last character never wraps onto a line of its own. Display
  * only: the command text itself keeps its ordinary space.
  */
 export function keepContinuation(line: string): string {
-  return line.replace(/ \\$/, "\u00a0\\")
+  return line.replace(/ ([\\.])$/, "\u00a0$1")
+}
+
+/**
+ * A browser may break a line after a hyphen, which leaves `--` alone at the end
+ * of one. Flags stay whole: `--reporter=verbose` as one piece when it is short,
+ * else just the name, so a long value can still wrap.
+ */
+export function keepFlags(text: string): ReactNode[] {
+  const nodes: ReactNode[] = []
+  let from = 0
+  for (const match of text.matchAll(/--[a-z][^\s]*/gi)) {
+    const name = /^--[\w-]+/.exec(match[0])?.[0] ?? match[0]
+    const kept = match[0].length <= 22 ? match[0] : name
+    nodes.push(
+      text.slice(from, match.index),
+      createElement("span", { key: match.index, className: "whitespace-nowrap" }, kept),
+    )
+    from = match.index + kept.length
+  }
+  return from === 0 ? [text] : [...nodes, text.slice(from)]
+}
+
+/** The path's last segment never breaks at its own hyphen (`charts/b4-app`). */
+function keepHead(part: string): ReactNode[] {
+  const head = /^[^ ]+/.exec(part)?.[0] ?? ""
+  if (!head.includes("-") || head.length > 22) return [part]
+  return [
+    createElement("span", { key: "head", className: "whitespace-nowrap" }, head),
+    part.slice(head.length),
+  ]
 }
 
 /**
@@ -63,12 +93,12 @@ export function keepContinuation(line: string): string {
  * zero-width space it adds nothing to the text a visitor selects or copies.
  */
 export function withPathBreaks(line: string): ReactNode {
-  if (!line.includes("/")) return line
+  if (!line.includes("/")) return line.includes("--") ? keepFlags(line) : line
   const parts = line.split("/")
   const last = parts.length - 1
   return parts.map((part, i) =>
     i < last
-      ? createElement(Fragment, { key: i }, `${part}/`, createElement("wbr"))
-      : createElement(Fragment, { key: i }, part),
+      ? createElement(Fragment, { key: i }, ...keepFlags(`${part}/`), createElement("wbr"))
+      : createElement(Fragment, { key: i }, ...keepHead(part)),
   )
 }

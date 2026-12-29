@@ -5,7 +5,7 @@ export const SOCIAL_IMAGE = {
   url: "/opengraph-image",
   type: "image/png",
   ...SOCIAL_IMAGE_SIZE,
-  alt: "B4.run: Ridiculous speed. Readable code.",
+  alt: "B4.run: Dropbox for agents",
 } as const
 
 /** A docs page's own card, prerendered by app/og/docs/[...slug]/route.tsx. */

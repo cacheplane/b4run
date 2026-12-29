@@ -60,18 +60,24 @@ describe("page actions menu", () => {
     const all = items(c)
     expect(
       all.map((item) => item.querySelector("span > span")?.childNodes[0]?.textContent),
-    ).toEqual(["Copy agent prompt", "Open in ChatGPT", "Open in Claude", "Edit on GitHub"])
+    ).toEqual([
+      "Copy agent prompt",
+      "View as Markdown",
+      "Open in ChatGPT",
+      "Open in Claude",
+      "Edit on GitHub",
+    ])
     expect(document.activeElement).toBe(all[0])
     expect(all.every((item) => item.tabIndex === -1)).toBe(true)
     await key(all[0] as HTMLElement, "ArrowDown")
     expect(document.activeElement).toBe(all[1])
     await key(all[1] as HTMLElement, "End")
-    expect(document.activeElement).toBe(all[3])
-    await key(all[3] as HTMLElement, "ArrowDown")
+    expect(document.activeElement).toBe(all[4])
+    await key(all[4] as HTMLElement, "ArrowDown")
     expect(document.activeElement).toBe(all[0])
     await key(all[0] as HTMLElement, "ArrowUp")
-    expect(document.activeElement).toBe(all[3])
-    await key(all[3] as HTMLElement, "Escape")
+    expect(document.activeElement).toBe(all[4])
+    await key(all[4] as HTMLElement, "Escape")
     expect(items(c)).toHaveLength(0)
     expect(button.getAttribute("aria-expanded")).toBe("false")
     expect(document.activeElement).toBe(button)
@@ -81,6 +87,13 @@ describe("page actions menu", () => {
     const c = await render()
     await key(trigger(c), "ArrowUp")
     expect(document.activeElement).toBe(items(c).at(-1))
+  })
+
+  it("links to the page's Markdown source", async () => {
+    const c = await render()
+    await act(async () => trigger(c).click())
+    const source = items(c).find((item) => item.textContent?.includes("View as Markdown"))
+    expect(source?.getAttribute("href")).toBe("/api/markdown/tools")
   })
 
   it("opens assistants in a new tab as real links", async () => {

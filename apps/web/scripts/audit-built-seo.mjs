@@ -266,7 +266,10 @@ export function lastmodSourceFailures(entries, records, posts) {
     Object.entries(records).map(([path, record]) => [path, record.lastModified]),
   )
   for (const post of posts)
-    expected.set(`/blog/${post.slug}`, new Date(`${post.date}T00:00:00Z`).toISOString())
+    expected.set(
+      `/blog/${post.slug}`,
+      new Date(`${post.updated ?? post.date}T00:00:00Z`).toISOString(),
+    )
   return entries.flatMap((entry) => {
     const path = new URL(entry.url).pathname
     const date = expected.get(path)
@@ -363,12 +366,21 @@ function sourceBlogInventory(asOf) {
         data.date instanceof Date
           ? data.date.toISOString().slice(0, 10)
           : String(data.date).slice(0, 10)
+      const updated = data.updated && new Date(data.updated).toISOString().slice(0, 10)
       const sourceSlug = filename.replace(/\.mdx?$/, "").replace(/^\d{4}-\d{2}-\d{2}-/, "")
       const slug = Object.hasOwn(data, "slug") ? data.slug : sourceSlug
       if (typeof slug !== "string" || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) {
         throw new Error(`Invalid blog slug in source inventory: ${filename}`)
       }
-      return { date, draft: data.draft === true, filename, slug, sourcePath, tags }
+      return {
+        date,
+        draft: data.draft === true,
+        filename,
+        slug,
+        sourcePath,
+        tags,
+        ...(updated ? { updated } : {}),
+      }
     })
     .sort((left, right) => (left.date < right.date ? 1 : left.date > right.date ? -1 : 0))
 
@@ -390,11 +402,12 @@ function validateDate(value, label) {
   return value
 }
 
-function sourceInventory(asOf) {
+export function sourceInventory(asOf) {
   const docs = sourceDocsInventory()
   const blog = sourceBlogInventory(asOf)
   const paths = [
     "/",
+    "/framework",
     "/docs",
     "/blog",
     "/privacy",
@@ -428,8 +441,8 @@ function parseSitemap(xml) {
   return entries
 }
 
-function typeForPath(path) {
-  if (["/", "/docs", "/privacy", "/updates"].includes(path)) return "WebPage"
+export function typeForPath(path) {
+  if (["/", "/framework", "/docs", "/privacy", "/updates"].includes(path)) return "WebPage"
   if (path === "/blog" || path.startsWith("/blog/tags/")) return "CollectionPage"
   if (path.startsWith("/blog/")) return "BlogPosting"
   return "TechArticle"

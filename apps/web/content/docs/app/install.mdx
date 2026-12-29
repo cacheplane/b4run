@@ -9,23 +9,25 @@ Before we connect an agent, let's get the app and its account ready.
 
 ## Download the app
 
-**Mac download — coming with the public release.** The download link will be added here when the release is available. You can also visit the [download page](/app/download).
+Agent Workspace is a notarized Mac app. Get the current release from the [download page](/app/download).
 
 Open the downloaded archive, move **Agent Workspace** to your Applications folder, and launch it.
 
 ### Install with Homebrew
 
-Once the public release is available, you can install the app with Homebrew:
+You can also install the app with Homebrew, which links its `agent-workspace` command too:
 
 ```sh
+brew tap cacheplane/tap
+brew trust --cask cacheplane/tap/agent-workspace
 brew install --cask cacheplane/tap/agent-workspace
 ```
 
-The cask will be published with the release. If you run the command before then, Homebrew cannot find it.
+`brew trust` applies only to this cask. Skip that line if your version of Homebrew does not have the command. Then open Agent Workspace from your Applications folder.
 
 ## Requirements
 
-You need a Mac with Apple Silicon running macOS 26 or later. The iPhone companion requires iOS 26 or later.
+You need a Mac with Apple Silicon running macOS 26 or later. The iPhone app is coming soon and needs iOS 26 or later.
 
 Codex and Claude Code use their own installed runtimes and authentication on your Mac. B4 agents run on a B4 server with its own model-provider configuration.
 

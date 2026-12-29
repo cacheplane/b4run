@@ -1,6 +1,7 @@
 "use client"
-import { useState } from "react"
+import { type ReactNode, useState } from "react"
 import { hangForHtml } from "../code-hang"
+import demo from "../demo.module.css"
 import styles from "./playground.module.css"
 import type { PlaygroundVariant } from "./types"
 
@@ -41,10 +42,17 @@ export function describeVariant(variant: PlaygroundVariant): string {
  */
 export function SchemaPlayground({
   variants,
+  badge,
 }: {
   readonly variants: readonly PlaygroundVariant[]
+  /** A word about greet.ts, after its name. */
+  readonly badge?: ReactNode
 }) {
-  const [flags, setFlags] = useState<Flags>({ formal: false, language: false, jsdoc: true })
+  const [flags, setFlags] = useState<Flags>({
+    formal: false,
+    language: false,
+    jsdoc: true,
+  })
   const [before, setBefore] = useState<readonly string[] | null>(null)
   const [announcement, setAnnouncement] = useState("")
   const variant = pick(variants, flags)
@@ -61,7 +69,7 @@ export function SchemaPlayground({
   }
 
   return (
-    <div className={styles.playground}>
+    <div data-code-frame className={styles.playground}>
       <fieldset className={styles.toggles} aria-label="Change greet.ts">
         {TOGGLES.map(({ flag, label }) => (
           <button
@@ -80,17 +88,20 @@ export function SchemaPlayground({
       </fieldset>
       <div className={styles.panes}>
         <section className={styles.pane} aria-label="greet.ts source">
-          <p className={styles.paneLabel}>src/app/hello/tools/greet.ts</p>
+          <p className={`${styles.paneLabel} ${demo.fileLabel}`}>
+            <span>src/app/hello/tools/greet.ts</span>
+            {badge}
+          </p>
           {/* Every variant stays mounted, stacked in one grid cell, so the
-              tallest one reserves the space and toggling never shifts layout.
-              Only the active variant is visible or reachable. */}
-          <div className={styles.stage}>
+              tallest one reserves the space while the tour is pinned. Only
+              the active variant is visible or reachable. */}
+          <div className={demo.stage}>
             {variants.map((item) => {
               const active = item.id === variant.id
               return (
                 <pre
                   key={item.id}
-                  className={styles.code}
+                  className={`${demo.code} ${styles.code} ${styles.variant}`}
                   data-active={active}
                   aria-hidden={active ? undefined : true}
                   inert={active ? undefined : true}
@@ -117,13 +128,13 @@ export function SchemaPlayground({
         </section>
         <section className={styles.pane} aria-label="What the model sees">
           <p className={styles.paneLabel}>What the model sees</p>
-          <div className={styles.stage}>
+          <div className={demo.stage}>
             {variants.map((item) => {
               const active = item.id === variant.id
               return (
                 <pre
                   key={item.id}
-                  className={styles.code}
+                  className={`${demo.code} ${styles.code} ${styles.variant} ${styles.schema}`}
                   data-active={active}
                   aria-hidden={active ? undefined : true}
                   inert={active ? undefined : true}

@@ -488,12 +488,23 @@ describe("generate-seo-lastmod", () => {
     )
   })
 
-  it("derives homepage metadata from the current homepage component tree", () => {
+  it("derives home and framework metadata from their own component trees", () => {
     expect(
       generatorModule
-        .homepageSourceFiles(appRoot)
+        .frameworkSourceFiles(appRoot)
         .map((source: string) => source.slice(appRoot.length + 1)),
-    ).toContain("app/components/homepage/DeveloperHome.tsx")
+    ).toEqual(
+      expect.arrayContaining([
+        "app/framework/page.tsx",
+        "app/components/homepage/DeveloperHome.tsx",
+      ]),
+    )
+    const home: readonly string[] = generatorModule
+      .homepageSourceFiles(appRoot)
+      .map((source: string) => source.slice(appRoot.length + 1))
+    expect(home[0]).toBe("app/page.tsx")
+    expect(home.length).toBeGreaterThan(1)
+    for (const source of home.slice(1)) expect(source).toMatch(/^app\/components\/home\/.+\.tsx$/)
   })
 
   it("preserves a generated timestamp when the source digest still matches", () => {

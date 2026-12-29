@@ -1,21 +1,13 @@
 import { gsap } from "gsap"
 import { ScrollTrigger } from "gsap/ScrollTrigger"
+import { FULL, REDUCE } from "./media"
 
 /**
- * GSAP for the homepage demos. Import it only from `"use client"` islands under
- * `homepage/`; server components never touch it.
+ * GSAP, for the pinned folder tour alone. Load it with `import()` once the tour
+ * can pin: it is 58 KB, and nothing else on the site needs it (`animate.ts`
+ * covers a short fade).
  */
 export { gsap, ScrollTrigger }
-
-/** The visitor asked for less motion: show final states at once. */
-export const REDUCE = "(prefers-reduced-motion: reduce)"
-/** Motion is fine. */
-export const FULL = "(prefers-reduced-motion: no-preference)"
-/**
- * Where the folder tour pins: wide enough for the tree beside the panel, and
- * tall enough that the tallest stop fits under the header.
- */
-export const DESKTOP = "(min-width: 960px) and (min-height: 700px)"
 
 /** Which named queries match, keyed as they were passed to `withMotion`. */
 export type MotionConditions = Readonly<Record<string, boolean>>

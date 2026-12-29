@@ -1,69 +1,284 @@
-.card {
-  padding: 28px;
-}
-.featured {
-  padding: 36px;
-  margin-bottom: 24px;
-  border-left: 4px solid var(--color-relay);
-  background: var(--color-relay-tint);
-}
-/* Block-level so the badge is exactly as tall as the essay eyebrow (16px) and
-   titles in the same card row line up. */
-.version {
-  display: block;
-  width: fit-content;
-  font:
-    11px / 12px var(--font-mono),
-    monospace;
-  padding: 2px 8px;
-  background: var(--color-relay-tint);
-  color: var(--color-relay-ink);
-}
-.cta {
-  padding: 64px 0;
-  background: var(--color-panel);
-  color: var(--color-panel-ink);
-  --color-focus: var(--color-panel-accent);
-}
-/* Same column as the blog index (max-w-[960px] px-6 md:px-8). */
-.ctaInner {
-  max-width: 960px;
-  margin: auto;
-  padding-inline: 24px;
-}
-@media (min-width: 48rem) {
-  .ctaInner {
-    padding-inline: 32px;
-  }
-}
-.cta h2 {
-  font:
-    600 clamp(32px, 5vw, 56px) / 1.1 var(--font-sans),
-    sans-serif;
-  letter-spacing: -0.04em;
-}
-.cta p {
-  margin: 20px 0;
-  max-width: 55ch;
-  color: var(--color-panel-muted);
-}
-.ctaLinks {
+/* Blog cards, post chrome and the closing panel. Sizes come from the type and
+   space tokens; the container, panel, card and chip come from ui.css. */
+
+/* The date, kind and length of a post: one muted line, dots between. Every item
+   carries its dot on the left and the line is shifted and clipped by that much,
+   so an item that wraps starts the next line without a stray dot. */
+.meta {
   display: flex;
   flex-wrap: wrap;
-  gap: 20px;
-  align-items: center;
+  margin: 0 0 0 calc(-1 * var(--space-5));
+  clip-path: inset(0 0 0 var(--space-5));
+  font-size: var(--text-small);
+  line-height: var(--text-small--line-height);
+  color: var(--color-ink-muted);
 }
-.ctaLinks > a {
-  display: inline-flex;
-  min-height: 44px;
-  align-items: center;
-  text-decoration: underline;
-  text-underline-offset: 4px;
-  text-decoration-color: var(--color-panel-accent);
+.meta > * {
+  position: relative;
+  padding-left: var(--space-5);
+  white-space: nowrap;
 }
-@media (max-width: 600px) {
-  .card,
+.meta > *::before {
+  content: "·" / "";
+  position: absolute;
+  left: 0;
+  width: var(--space-5);
+  text-align: center;
+}
+
+/* ---- Index and tag pages ---- */
+.grid {
+  display: grid;
+  gap: var(--card-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+@media (min-width: 48rem) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 64rem) {
+  .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.grid > li {
+  display: flex;
+}
+a.card {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+.card :is(h2, h3) {
+  margin: 0;
+  font-size: var(--text-h3);
+  line-height: var(--text-h3--line-height);
+  font-weight: var(--text-h3--font-weight);
+  letter-spacing: var(--text-h3--letter-spacing);
+}
+.card p:not(.meta) {
+  margin: var(--space-3) 0 var(--space-6);
+  font-size: var(--text-control);
+  line-height: var(--text-small--line-height);
+  color: var(--color-ink-muted);
+}
+/* The same foot on every card in a row: pinned down, under a hairline. The line's
+   clip-path cuts the border back to the text edge. */
+.card .meta {
+  margin-top: auto;
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-rule);
+}
+.featured {
+  display: grid;
+  gap: var(--space-5) var(--space-16);
+  margin-bottom: var(--card-gap);
+  text-decoration: none;
+  transition: background-color 150ms var(--ease-out);
+}
+@media (hover: hover) {
+  .featured:hover {
+    background: color-mix(in srgb, var(--color-relay-tint) 94%, var(--color-ink));
+  }
+}
+.featured h2 {
+  max-width: 24ch;
+  margin: 0;
+  font-size: var(--text-section);
+  line-height: var(--text-section--line-height);
+  font-weight: var(--text-section--font-weight);
+  letter-spacing: var(--text-section--letter-spacing);
+}
+.featured p:not(.meta) {
+  max-width: 60ch;
+  margin: 0 0 var(--space-6);
+  font-size: var(--text-lede);
+  line-height: var(--text-lede--line-height);
+  color: var(--color-relay-ink);
+}
+.featured .meta {
+  color: var(--color-relay-ink);
+}
+@media (min-width: 64rem) {
   .featured {
-    padding: 24px;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 3fr);
+    align-items: start;
+  }
+}
+
+/* ---- Post ----
+   The article starts on the container's left edge, under the logo; the outline
+   ends on its right edge, under Download. The outline shows from 1024px; below
+   that the disclosure under the title replaces it. */
+.post {
+  padding-block: var(--space-6) var(--site-section-gap);
+}
+@media (min-width: 48rem) {
+  .post {
+    padding-top: var(--space-10);
+  }
+}
+@media (min-width: 64rem) {
+  .columns {
+    display: grid;
+    grid-template-columns: minmax(0, var(--column-reading)) 240px;
+    column-gap: var(--space-12);
+    justify-content: space-between;
+  }
+  .columns [data-mobile-docs-toc] {
+    display: none;
+  }
+}
+.article {
+  min-width: 0;
+}
+.article > article > :last-child {
+  margin-bottom: 0;
+}
+.outline {
+  display: none;
+}
+@media (min-width: 64rem) {
+  .outline {
+    display: block;
+    position: sticky;
+    top: var(--header-h);
+    align-self: start;
+    max-height: calc(100dvh - var(--header-h));
+    padding-block: var(--space-10);
+    margin-top: calc(-1 * var(--space-10));
+    overflow-y: auto;
+  }
+  .outline > nav {
+    display: block;
+  }
+  /* On the "All posts" row's centre line, beside it. */
+  .outline p {
+    padding-top: var(--space-2);
+  }
+}
+.postHeader {
+  max-width: none; /* the rule spans the column; the text inside keeps the measure */
+  margin-bottom: var(--space-10);
+  padding-bottom: var(--space-6);
+  border-bottom: 1px solid var(--color-rule);
+}
+.postHeader :is(h1, p) {
+  max-width: var(--prose-max);
+}
+.postHeader h1 {
+  margin-block: var(--space-4);
+}
+.postHeader > p {
+  margin-bottom: var(--space-6);
+  font-size: var(--text-lede);
+  line-height: var(--text-lede--line-height);
+  color: var(--color-ink-muted);
+}
+a.back {
+  display: inline-flex;
+  gap: var(--space-2);
+  margin-left: calc(-1 * var(--space-3));
+}
+.byline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-6);
+}
+.author {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.author img {
+  border-radius: 50%;
+}
+/* Text on the row's own line height; the pseudo-element is the 44px target. */
+.author a {
+  position: relative;
+  display: inline-block;
+  font-size: var(--text-control);
+  line-height: var(--text-control--line-height);
+  font-weight: 600;
+}
+.author a::before {
+  content: "";
+  position: absolute;
+  inset: -20px 0 -4px;
+}
+.byline .tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tags > li {
+  margin: 0;
+}
+/* One width rule: like code and tables, a screenshot fills the column, framed.
+   A tall one stops at 720px and centres in its frame. */
+.article p:has(> img:only-child) {
+  max-width: none;
+  margin-block: var(--space-8);
+}
+.article p > img {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 720px;
+  object-fit: contain;
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-frame);
+  background: var(--color-page);
+}
+.article [data-pager] {
+  margin-top: var(--space-16);
+}
+.article [data-pager] strong {
+  text-wrap: balance;
+}
+
+/* ---- Closing panel ---- */
+.cta {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-8);
+  align-items: center;
+}
+.cta h2 {
+  margin: 0;
+}
+.cta > div > p {
+  max-width: 55ch;
+  margin: var(--space-4) 0 0;
+  color: var(--color-ink-muted);
+}
+.ctaActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+}
+@media (min-width: 64rem) {
+  .cta {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+}
+/* The command chip is surface-coloured by default; on this panel it is white. */
+.cta .command > button {
+  background: var(--color-page);
+}
+@media (hover: hover) {
+  .cta .command > button:hover {
+    background: var(--color-surface-raised);
   }
 }

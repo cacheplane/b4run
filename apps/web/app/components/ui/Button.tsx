@@ -1,12 +1,13 @@
 import type { AnchorHTMLAttributes, ButtonHTMLAttributes, ReactNode, Ref } from "react"
 
-type Variant = "primary" | "secondary" | "ghost"
+type Variant = "primary" | "accent" | "secondary" | "ghost"
 
 interface Common {
   readonly children: ReactNode
+  /** primary is ink; accent is the lime fill, for the one download action on a page. */
   readonly variant?: Variant
-  /** `sm` is the mono 2rem control; `icon` is a 44px square for an icon-only control (give it an aria-label). */
-  readonly size?: "sm" | "icon"
+  /** 44px by default; `md` is 36px and `sm` 32px from 1024px up (44px below); `icon` is a 44px round for an icon-only control (give it an aria-label). */
+  readonly size?: "md" | "sm" | "icon"
   readonly className?: string
 }
 interface LinkButton
@@ -23,7 +24,7 @@ interface RealButton
 }
 
 /**
- * Square, ink-bordered. Renders <a> when given an href (plain anchor: the
+ * The pill button. Renders <a> when given an href (plain anchor: the
  * homepage and 404 link to files and anchors next/link does not handle).
  * Forwards every other anchor or button attribute, including `ref`.
  */

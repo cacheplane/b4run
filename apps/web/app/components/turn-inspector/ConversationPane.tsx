@@ -8,12 +8,16 @@ export function ConversationPane({
   turnId,
   selectedId,
   onSelect,
+  headingLevel = 3,
 }: {
   state: ReplayState
   turnId: string | null
   selectedId: string | null
   onSelect: (id: string) => void
+  headingLevel?: 2 | 3
 }) {
+  const Request = headingLevel === 2 ? "h3" : "h4"
+  const Decision = headingLevel === 2 ? "h4" : "h5"
   return (
     <>
       {state.items
@@ -50,12 +54,12 @@ export function ConversationPane({
         .filter((r) => !turnId || r.turnId === turnId)
         .map((request) => (
           <section className={styles.request} key={request.id}>
-            <h4>Recorded request · {request.state}</h4>
+            <Request>Recorded request · {request.state}</Request>
             <Observed value={request.prompt} />
             {request.state === "resolved" &&
               (request.decision.available ? (
                 <>
-                  <h5>Recorded decision</h5>
+                  <Decision>Recorded decision</Decision>
                   <Observed value={request.decision} />
                 </>
               ) : (

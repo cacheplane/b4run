@@ -1,6 +1,6 @@
 /**
  * The single Shiki theme for docs, blog, and homepage code. Every foreground is
- * ≥ 4.5:1 on --color-panel (#17181b); lib/design-tokens.ts lists them and
+ * ≥ 4.5:1 on --color-panel (#0d0d0d); lib/design-tokens.ts lists them and
  * app/styles/design-system.test.ts checks the ratios. Add a scope here rather
  * than a second theme when a language renders flat.
  */
@@ -12,13 +12,13 @@ import type { ThemeRegistrationRaw } from "shiki"
 const settings = [
   {
     scope: ["keyword", "storage", "keyword.operator.new"],
-    settings: { foreground: "#c5d985" },
+    settings: { foreground: "#b4ce37" },
   },
   {
     scope: ["string", "constant.numeric", "constant.language", "constant.character"],
     settings: { foreground: "#e5cb9b" },
   },
-  { scope: ["comment", "punctuation.definition.comment"], settings: { foreground: "#a3aa99" } },
+  { scope: ["comment", "punctuation.definition.comment"], settings: { foreground: "#9c9c9c" } },
   {
     scope: [
       "entity.name.type",
@@ -37,11 +37,11 @@ const settings = [
       "entity.name.tag",
       "entity.other.attribute-name",
     ],
-    settings: { foreground: "#f5f4f0" },
+    settings: { foreground: "#ececec" },
   },
-  { scope: ["punctuation", "keyword.operator", "meta.brace"], settings: { foreground: "#c4c8bc" } },
-  { scope: ["markup.heading", "markup.inserted"], settings: { foreground: "#c5d985" } },
-  { scope: ["markup.bold"], settings: { foreground: "#f5f4f0", fontStyle: "bold" } },
+  { scope: ["punctuation", "keyword.operator", "meta.brace"], settings: { foreground: "#b8b8bc" } },
+  { scope: ["markup.heading", "markup.inserted"], settings: { foreground: "#b4ce37" } },
+  { scope: ["markup.bold"], settings: { foreground: "#ececec", fontStyle: "bold" } },
   { scope: ["markup.deleted"], settings: { foreground: "#f0ae95" } },
 ]
 
@@ -49,10 +49,10 @@ const settings = [
 // while staying assignable to shiki's mutable-array theme type; `as const` is not.
 // `ThemeRegistrationRaw` types `foreground` as optional; it's the literal inference from
 // `satisfies` (not the wider optional type) that lets the test call `.toLowerCase()` on it.
-export const PAPER_RELAY_THEME = {
-  name: "paper-relay",
+export const B4_THEME = {
+  name: "b4-family",
   type: "dark",
-  colors: { "editor.background": "#17181b", "editor.foreground": "#f5f4f0" },
+  colors: { "editor.background": "#0d0d0d", "editor.foreground": "#ececec" },
   settings,
   tokenColors: settings,
 } satisfies ThemeRegistrationRaw

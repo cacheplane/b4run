@@ -7,7 +7,7 @@
  * hand-maintained copy of it.
  */
 import { SYNTAX_CLASSES } from "./shiki-classes"
-import { PAPER_RELAY_THEME } from "./shiki-theme"
+import { B4_THEME } from "./shiki-theme"
 
 // Mutable on purpose: `@next/mdx` accepts a mutable `PluggableList`.
 export type MdxPluginSpec = [name: string, options: Record<string, unknown>]
@@ -26,7 +26,7 @@ export const MDX_REHYPE_PLUGINS: MdxPluginSpec[] = [
     "rehype-pretty-code",
     {
       // One theme everywhere: no dual light/dark colour spans per token.
-      theme: PAPER_RELAY_THEME,
+      theme: B4_THEME,
       keepBackground: false,
       defaultLang: "plaintext",
     },

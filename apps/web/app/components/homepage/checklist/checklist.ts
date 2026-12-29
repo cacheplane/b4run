@@ -45,8 +45,8 @@ export const checklist: readonly ChecklistItem[] = [
   {
     id: "schemas",
     title: "Tool schemas",
-    chore: "Describe every tool's input as JSON Schema, and keep it in step with the code.",
-    handledBy: "b4 typegen reads the tool's TypeScript types and its doc comment.",
+    chore: "Write a JSON Schema for each tool, in step with its code.",
+    handledBy: "b4 typegen reads the tool’s TypeScript types and its doc comment.",
     file: "src/app/hello/tools/greet.ts",
     code: "/** Greet someone by name. */\nexport default async (input: { readonly name: string }) => {",
     origin: `${TEMPLATE}src/app/hello/tools/greet.ts`,
@@ -78,7 +78,7 @@ export const checklist: readonly ChecklistItem[] = [
   {
     id: "thread-access",
     title: "Thread access",
-    chore: "Keep one user out of another user's threads.",
+    chore: "Keep one user out of another user’s threads.",
     handledBy: "One policy file decides who may create, read, change or delete each thread.",
     file: "src/thread-access.ts",
     code: "export default defineThreadAccess({",
@@ -100,7 +100,7 @@ export const checklist: readonly ChecklistItem[] = [
   {
     id: "sandbox",
     title: "Sandboxing",
-    chore: "Run the agent's shell commands away from your host.",
+    chore: "Run the agent’s shell commands away from your host.",
     handledBy:
       "The file tools and runBash run in a Docker container, or in a Kubernetes Pod with kubernetesSandbox.",
     file: "b4.config.ts",
@@ -135,8 +135,7 @@ export const checklist: readonly ChecklistItem[] = [
   {
     id: "persistence",
     title: "Persistence",
-    chore:
-      "Share threads and checkpoints across servers, and keep them when a container is replaced.",
+    chore: "Share threads and checkpoints across servers and containers.",
     handledBy:
       "@b4run/postgres-storage gives you the checkpointer, the thread store and the permission store.",
     file: "b4.config.ts",
@@ -173,7 +172,7 @@ export const checklist: readonly ChecklistItem[] = [
     id: "inspect",
     title: "Inspection",
     chore: "See what the agent has remembered, and govern it.",
-    handledBy: "b4 inspect opens the Inspector, a browser view of the app's long-term memory.",
+    handledBy: "b4 inspect opens the Inspector, a browser view of the app’s long-term memory.",
     file: null,
     code: "b4 inspect",
     origin: "apps/web/content/docs/inspector.mdx",
@@ -182,11 +181,7 @@ export const checklist: readonly ChecklistItem[] = [
   },
 ]
 
-/** What the live region says after a tile turns. The count always changes, so the text does. */
-export function describeToggle(item: ChecklistItem, open: boolean, opened: number): string {
-  const count = `${opened} of ${checklist.length} opened.`
-  const done = opened === checklist.length ? " Handled." : ""
-  return open
-    ? `${item.title}: ${item.handledBy} ${count}${done}`
-    : `${item.title} closed. ${count}`
+/** What the live region says after a tile turns. Open and closed read differently. */
+export function describeToggle(item: ChecklistItem, open: boolean): string {
+  return open ? `${item.title}: ${item.handledBy}` : `${item.title} closed.`
 }

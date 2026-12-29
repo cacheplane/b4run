@@ -32,7 +32,7 @@ const SEO_TITLES_BY_PATH = Object.fromEntries(
 
 const FOUNDATION_DOCS_NAV = [
   {
-    label: "Get Started",
+    label: "Get started",
     items: [
       { label: "Getting Started", href: "/docs/getting-started" },
       { label: "Mental Model", href: "/docs/mental-model" },
@@ -52,7 +52,7 @@ const FOUNDATION_DOCS_NAV = [
     ],
   },
   {
-    label: "Agent Capabilities",
+    label: "Agent capabilities",
     items: [
       { label: "Planning", href: "/docs/planning" },
       { label: "Skills", href: "/docs/skills" },
@@ -74,7 +74,7 @@ const FOUNDATION_DOCS_NAV = [
     ],
   },
   {
-    label: "Connect Clients",
+    label: "Connect clients",
     items: [
       { label: "Agent Protocol", href: "/docs/dev-server/agent-protocol" },
       { label: "AG-UI and Web Clients", href: "/docs/ag-ui" },
@@ -82,7 +82,7 @@ const FOUNDATION_DOCS_NAV = [
     ],
   },
   {
-    label: "Test and Evaluate",
+    label: "Test and evaluate",
     items: [
       { label: "Testing Overview", href: "/docs/testing-overview" },
       { label: "Scenario Testing", href: "/docs/testing" },
@@ -473,7 +473,7 @@ describe("documentation registry invariants", { timeout: 30_000 }, () => {
     expect(breadcrumbsFor("/docs/ag-ui")).toEqual([
       { label: "Docs", href: "/docs" },
       { label: "Framework", href: "/docs/getting-started" },
-      { label: "Connect Clients" },
+      { label: "Connect clients" },
       { label: "AG-UI and Web Clients" },
     ])
     expect(breadcrumbsFor("/docs/tools")).toEqual([

@@ -1,34 +1,36 @@
-/* The hero's scaffold terminal. Dark-panel tokens only (tokens.css). */
+/* The hero's scaffold terminal, in the shared code frame (ui.css). */
 .terminal {
-  /* The global focus ring is tuned for paper; on the panel it uses the accent. */
-  --color-focus: var(--color-panel-accent);
-  position: relative;
+  container-type: inline-size;
   margin: 0;
-  background: var(--color-panel);
-  color: var(--color-panel-ink);
-  font:
-    13px / 1.75 var(--font-mono),
-    monospace;
+  font-family: var(--font-mono);
+  font-size: var(--text-code);
+  line-height: 24px;
 }
 .strip {
-  padding: 10px 18px;
-  background: var(--color-panel-strip);
   color: var(--color-panel-muted);
-  font-size: 12px;
+  font-size: var(--text-micro);
 }
 .body {
-  padding: 18px 18px 20px;
+  padding: var(--space-5);
 }
+/* A line that wraps hangs past its prompt. */
 .body p {
   margin: 0;
+  padding-left: var(--space-4);
+  text-indent: calc(-1 * var(--space-4));
 }
 .prompt {
   color: var(--color-panel-accent);
 }
+.tick[data-ui] {
+  width: 1ch;
+  height: 1ch;
+  stroke-width: 4;
+}
 /* A blank terminal line between the command's output and the tree
    (two classes, so it outranks `.body p`). */
 .body .created {
-  margin-bottom: 1.75em;
+  margin-bottom: var(--space-6);
 }
 .tree {
   list-style: none;
@@ -38,7 +40,7 @@
 .row {
   display: flex;
   justify-content: space-between;
-  gap: 16px;
+  gap: var(--space-4);
 }
 .file {
   white-space: pre;
@@ -47,53 +49,60 @@
   color: var(--color-panel-dim);
   text-align: right;
 }
-/* The agent folder: the one row that is a link, marked by the Relay dot. */
+/* The agent folder: the one row that is a link, marked by a tint and the dot. */
 .agent {
-  margin-inline: -18px;
-  padding: 2px 18px 2px 16px;
-  border-left: 2px solid var(--color-panel-accent);
+  margin-inline: calc(-1 * var(--space-3));
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-control);
   background: color-mix(in srgb, var(--color-panel-accent) 14%, var(--color-panel));
   color: var(--color-panel-ink);
 }
-/* The row is a link but reads as a tree row: no underline until hover or
-   focus (below). Two parts, so it outranks the homepage's `.home a`. */
+/* The row reads as a tree row: no underline until hover or focus. */
 .agent[href] {
   text-decoration: none;
 }
 .agent .note {
   color: var(--color-panel-accent);
 }
-.agent:hover .file,
+@media (hover: hover) {
+  .agent:hover .file {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
 .agent:focus-visible .file {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-/* The row is flush with the panel's edges; draw the ring inside it, on the
-   panel, instead of on the paper and the eclipse where the accent vanishes. */
-.agent:focus-visible {
-  outline-offset: -4px;
-}
 .marker {
   display: inline-block;
-  width: 0.6em;
-  height: 0.6em;
-  margin-right: 0.5em;
+  width: 8px;
+  height: 8px;
+  margin-right: var(--space-2);
   border-radius: 50%;
   background: var(--color-panel-accent);
 }
 .next {
   margin: 0;
-  padding: 10px 18px;
+  padding: var(--space-3) var(--space-5) var(--space-3) var(--space-9);
+  text-indent: calc(-1 * var(--space-4));
   border-top: 1px solid var(--color-panel-rule);
   background: var(--color-panel-strip);
   color: var(--color-panel-muted);
   overflow-wrap: anywhere;
 }
+@media (max-width: 63.999rem) {
+  .agent {
+    min-height: var(--control-lg);
+    align-items: center;
+  }
+}
 
-/* Narrow screens: each note drops under its file, indented past the glyphs. */
-@media (max-width: 479px) {
+/* A narrow terminal: each note drops under its file, indented past the glyphs. */
+@container (max-width: 448px) {
   .row {
     flex-direction: column;
+    align-items: stretch;
     gap: 0;
   }
   .note {
@@ -103,9 +112,9 @@
   .tree .tree .note {
     padding-left: 6ch;
   }
-  /* Past the marker dot too (0.6em wide + 0.5em margin). */
+  /* Past the marker dot too. */
   .agent .note {
-    padding-left: calc(3ch + 1.1em);
+    padding-left: calc(3ch + var(--space-4));
   }
 }
 
@@ -114,8 +123,7 @@
    `backwards` fills only the delay; once a line lands the animation lets go. */
 @media (prefers-reduced-motion: no-preference) {
   .line {
-    animation: terminal-line 300ms cubic-bezier(0.22, 1, 0.36, 1) calc(var(--i) * 60ms + 120ms)
-      backwards;
+    animation: terminal-line 300ms var(--ease-out) calc(var(--i) * 60ms + 120ms) backwards;
   }
   .agent {
     animation: agent-row 400ms ease-out calc(var(--last) * 60ms + 180ms) backwards;
@@ -134,7 +142,6 @@
 @keyframes agent-row {
   from {
     background-color: var(--color-panel);
-    border-left-color: transparent;
   }
 }
 @keyframes agent-marker {

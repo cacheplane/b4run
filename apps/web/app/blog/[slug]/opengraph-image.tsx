@@ -4,11 +4,12 @@ import { notFound } from "next/navigation"
 import { ImageResponse } from "next/og"
 import { webContentRoot } from "../../../lib/content-root"
 import { COLOR } from "../../../lib/design-tokens"
+import { formatPostDate } from "../../components/blog/post-format"
 import { getAuthoredPosts, selectVisiblePosts } from "../../components/blog/post-index"
 
 // Assets sit beside the content root in both the site build and test workspace.
 const assetRoot = join(webContentRoot(), "..", "public", "brand", "identity")
-const font = readFileSync(join(assetRoot, "fonts", "Inter-600.ttf"))
+const font = readFileSync(join(assetRoot, "fonts", "HankenGrotesk-600.ttf"))
 const wordmark = `data:image/svg+xml;base64,${readFileSync(join(assetRoot, "logos", "wordmark-ink.svg")).toString("base64")}`
 
 export const contentType = "image/png"
@@ -47,8 +48,8 @@ export function titleFontSize(title: string): number {
 }
 
 export function renderBlogImage(post: BlogImageContent) {
-  const type = post.type === "release" ? `Release · v${post.version}` : "Essay"
-  const eyebrow = `${type} · ${post.date}`
+  const type = post.type === "release" ? `Release ${post.version}` : "Essay"
+  const meta = `${type} · ${formatPostDate(post.date)}`
   const fontSize = titleFontSize(post.title)
 
   return new ImageResponse(
@@ -62,31 +63,22 @@ export function renderBlogImage(post: BlogImageContent) {
         padding: "60px 72px",
         background: COLOR.page,
         color: COLOR.ink,
-        fontFamily: "Inter",
+        fontFamily: "Hanken Grotesk",
       }}
     >
-      <div
-        style={{
-          fontSize: 22,
-          letterSpacing: 4,
-          textTransform: "uppercase",
-          color: COLOR["ink-muted"],
-        }}
-      >
-        {eyebrow}
-      </div>
+      {/* biome-ignore lint/performance/noImgElement: ImageResponse renders the supplied vector wordmark. */}
+      <img src={wordmark} width={190} height={42} alt="b4.run" />
       <div
         style={{
           display: "flex",
           fontSize,
           fontWeight: 600,
-          lineHeight: 1.05,
-          letterSpacing: "-0.02em",
+          lineHeight: 1.08,
+          letterSpacing: "-0.035em",
           maxHeight: "350px",
           maxWidth: "1040px",
-          overflow: "hidden",
           wordBreak: "break-word",
-          fontFamily: "Inter",
+          fontFamily: "Hanken Grotesk",
         }}
       >
         {post.title}
@@ -100,9 +92,7 @@ export function renderBlogImage(post: BlogImageContent) {
           paddingTop: 24,
         }}
       >
-        {/* biome-ignore lint/performance/noImgElement: ImageResponse renders the supplied vector wordmark. */}
-        <img src={wordmark} width={172} height={38} alt="b4.run" />
-        <span style={{ fontSize: 22, color: COLOR["ink-muted"] }}>Notes on building agents.</span>
+        <span style={{ fontSize: 24, color: COLOR["ink-muted"] }}>{meta}</span>
         <div
           style={{
             width: 36,
@@ -114,7 +104,7 @@ export function renderBlogImage(post: BlogImageContent) {
         />
       </div>
     </div>,
-    { ...size, fonts: [{ name: "Inter", data: font, weight: 600, style: "normal" }] },
+    { ...size, fonts: [{ name: "Hanken Grotesk", data: font, weight: 600, style: "normal" }] },
   )
 }
 

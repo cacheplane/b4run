@@ -2,12 +2,12 @@ import "server-only"
 import { type BundledLanguage, createHighlighter } from "shiki"
 import { COLOR } from "../../../lib/design-tokens"
 import { syntaxClassesFor } from "../../../lib/shiki-classes"
-import { PAPER_RELAY_THEME } from "../../../lib/shiki-theme"
+import { B4_THEME } from "../../../lib/shiki-theme"
 import type { DisplayCode } from "./types"
 
 const highlighter = createHighlighter({
   langs: ["typescript", "markdown", "json"],
-  themes: [PAPER_RELAY_THEME],
+  themes: [B4_THEME],
 })
 const escapeHtml = (text: string) =>
   text
@@ -25,7 +25,7 @@ export async function highlightCode(
 ): Promise<DisplayCode> {
   const tokens = (await highlighter).codeToTokens(raw.trimEnd(), {
     lang,
-    theme: "paper-relay",
+    theme: "b4-family",
   }).tokens
   return {
     raw,

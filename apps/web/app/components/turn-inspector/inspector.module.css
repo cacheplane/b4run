@@ -1,13 +1,13 @@
 .inspector {
   container-type: inline-size;
-  --panel: var(--color-inspector-surface);
+  --panel: var(--color-page);
   border: 1px solid var(--color-rule);
-  border-radius: var(--inspector-radius-frame);
+  border-radius: var(--radius-card);
   color: var(--color-ink);
-  background: var(--color-page);
-  font-family: var(--font-hanken), sans-serif;
-  font-size: 14px;
-  margin-block: 2rem;
+  background: var(--color-surface);
+  font-family: var(--font-sans);
+  font-size: var(--text-small);
+  margin-block: var(--space-8);
   min-width: 0;
   overflow: clip;
 }
@@ -24,27 +24,21 @@
   justify-content: space-between;
   border-bottom: 1px solid var(--color-rule);
 }
-.header h3 {
-  margin: 0;
-  font-size: 16px;
-  font-weight: 600;
-}
 .header span,
 .caption,
 .clock,
 .muted,
 .itemState,
 .detailNote,
-.detailFooter,
-.empty {
+.detailFooter {
   color: var(--color-ink-muted);
-  font-size: 12px;
+  font-size: var(--text-micro);
 }
 .inspector button,
 .inspector select {
   min-height: 44px;
   border: 1px solid transparent;
-  border-radius: var(--inspector-radius-control);
+  border-radius: var(--radius-pill);
   padding: 8px 12px;
   color: var(--color-ink);
   background: transparent;
@@ -52,14 +46,28 @@
   cursor: pointer;
 }
 .inspector select {
+  border-radius: var(--radius-menu);
   border-color: var(--color-rule-strong);
   background: var(--panel);
+  /* Room for the arrow ([data-ui="select"] in ui.css). */
+  padding-right: 40px;
   max-width: 100%;
 }
-.inspector button:hover {
-  background: var(--color-surface-sunk);
+/* iOS zooms the page into a field set below 16px. The `font: inherit` above
+   outranks the site's own rule for this (ui.css), which is in a layer. */
+@media (max-width: 47.999rem), (pointer: coarse) {
+  .inspector select {
+    font-size: var(--text-body-docs);
+  }
 }
+@media (hover: hover) {
+  .inspector button:hover {
+    background: var(--color-surface-raised);
+  }
+}
+/* Outlined as well as tinted: the tint alone is 1.06:1 on the surface. */
 .inspector button[aria-pressed="true"] {
+  border-color: var(--color-ink);
   background: var(--color-relay-tint);
   color: var(--color-relay-ink);
 }
@@ -68,7 +76,7 @@
   opacity: 0.45;
 }
 .inspector :is(button, input, select, summary, a):focus-visible {
-  outline: 3px solid var(--color-focus);
+  outline: var(--ring-width) solid var(--color-focus);
   outline-offset: 2px;
 }
 .inspector fieldset {
@@ -78,6 +86,13 @@
 }
 .toolbar {
   padding-block: 4px;
+}
+.toolbar label,
+.source label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
 }
 .toolbar label {
   margin-left: auto;
@@ -94,11 +109,11 @@
 .conversation,
 .details {
   min-width: 0;
-  height: 460px;
+  height: 400px;
   overflow: auto;
   overflow-wrap: anywhere;
   border: 1px solid var(--color-rule);
-  border-radius: var(--inspector-radius-panel);
+  border-radius: var(--radius-menu);
   background: var(--panel);
 }
 .conversation {
@@ -112,31 +127,37 @@
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   overflow: auto;
-  font: 12px / 1.7 var(--font-mono);
+  font: var(--text-micro) / 1.7 var(--font-mono);
   color: var(--color-ink);
   background: transparent;
   margin: 0;
   padding: 0;
   border: 0;
+  /* A prose <pre> has a card's corners, which clip this one's first letters. */
+  border-radius: 0;
 }
 .message .value {
-  font:
-    14px / 1.65 var(--font-hanken),
-    sans-serif;
+  font: var(--text-small) / 1.6 var(--font-sans);
   margin: 0;
 }
 
 .item {
   margin-bottom: 16px;
-  border-radius: var(--inspector-radius-message);
+  border-radius: var(--radius-control);
+}
+/* A selected message is outlined whole ([data-selected] below). */
+.item > button,
+.item > button[aria-pressed="true"] {
+  border-color: transparent;
 }
 .item > button {
   width: 100%;
   display: flex;
   align-items: center;
   gap: 8px;
+  border-radius: var(--radius-control);
   text-align: left;
-  font-size: 12px;
+  font-size: var(--text-micro);
 }
 .itemState {
   margin-left: auto;
@@ -151,15 +172,19 @@
 .item[data-role="user"] .itemState {
   color: var(--color-page);
 }
-.item[data-role="user"] > button:hover,
 .item[data-role="user"] > button[aria-pressed="true"] {
   background: var(--color-ink-muted);
+}
+@media (hover: hover) {
+  .item[data-role="user"] > button:hover {
+    background: var(--color-ink-muted);
+  }
 }
 .item[data-role="tool"] {
   border: 1px solid var(--color-rule);
 }
 .item[data-selected="true"] {
-  outline: 2px solid var(--color-olive);
+  outline: 2px solid var(--color-ink);
   outline-offset: 2px;
 }
 .message {
@@ -188,18 +213,18 @@
   justify-content: space-between;
   padding: 8px 12px;
 }
-.detailHeading h4 {
+.detailHeading :is(h3, h4) {
   margin: 0;
-  font-size: 14px;
+  font-size: var(--text-small);
   font-weight: 600;
 }
 .segmented {
   display: flex;
-  border-radius: var(--inspector-radius-control);
+  border-radius: var(--radius-pill);
   background: var(--color-surface);
 }
 .segmented button {
-  font-size: 12px;
+  font-size: var(--text-micro);
 }
 .detailBody {
   flex: 1;
@@ -215,12 +240,17 @@
   margin: 0 0 12px;
 }
 .empty {
+  margin: 0;
   padding: 16px;
+  color: var(--color-ink-muted);
   line-height: 1.6;
+}
+.conversation > .empty {
+  padding: 0;
 }
 .treeBranch,
 .treeLeaf {
-  font: 12px / 1.8 var(--font-mono);
+  font: var(--text-micro) / 1.7 var(--font-mono);
 }
 .treeBranch summary {
   cursor: pointer;
@@ -228,7 +258,7 @@
   padding-block: 4px;
 }
 .treeChildren {
-  padding-left: 14px;
+  padding-left: 16px;
   border-left: 1px solid var(--color-rule);
   margin-left: 4px;
 }
@@ -260,8 +290,10 @@
   background: var(--color-ink);
   color: var(--color-page);
 }
-.transport .play:hover {
-  background: var(--color-ink-muted);
+@media (hover: hover) {
+  .transport .play:hover {
+    background: var(--color-ink-muted);
+  }
 }
 .timeline {
   flex: 1 1 240px;
@@ -271,12 +303,12 @@
   display: flex;
   justify-content: space-between;
   gap: 8px;
-  font-size: 12px;
+  font-size: var(--text-micro);
 }
 .scrubber {
   width: 100%;
   min-height: 44px;
-  accent-color: var(--color-olive);
+  accent-color: var(--color-ink);
   cursor: pointer;
   margin: 0;
 }
@@ -284,7 +316,7 @@
   display: flex;
   gap: 4px;
   color: var(--color-ink-muted);
-  font-size: 11px;
+  font-size: var(--text-micro);
 }
 .turnSegments span {
   border-top: 2px solid var(--color-rule-strong);
@@ -294,10 +326,14 @@
   display: flex;
   flex-wrap: wrap;
   gap: 4px;
-  margin-top: 4px;
+  margin-top: 8px;
+}
+/* The first label sits on the player's left edge; the pill hangs outside it. */
+.moments {
+  margin-left: -8px;
 }
 .moments button {
-  font-size: 12px;
+  font-size: var(--text-micro);
   padding-inline: 8px;
 }
 .momentName {
@@ -307,6 +343,9 @@
   display: flex;
   align-items: center;
   gap: 8px;
+}
+.playerMeta button {
+  min-width: 44px;
 }
 .clock {
   font-family: var(--font-mono);
@@ -329,16 +368,20 @@
   padding: 12px;
   min-width: 0;
 }
-.source select {
-  max-width: 100%;
+.sourceLabel {
+  flex: none;
+}
+.source p {
+  margin-block: 12px;
 }
 .sourceCode {
+  margin-block: 0;
   overflow: auto;
   max-height: 460px;
-  font: 12px / 1.7 var(--font-mono);
+  font: var(--text-micro) / 1.7 var(--font-mono);
   background: var(--panel);
   border: 1px solid var(--color-rule);
-  border-radius: var(--inspector-radius-panel);
+  border-radius: var(--radius-menu);
   padding-block: 12px;
 }
 .sourceCode code > span {
@@ -347,7 +390,6 @@
 }
 .sourceCode [data-highlighted="true"] {
   background: var(--color-relay-tint);
-  border-left: 3px solid var(--color-olive);
 }
 .lineNumber {
   display: inline-block;
@@ -368,7 +410,25 @@
   .mobileTabs {
     display: flex;
     gap: 4px;
-    flex-basis: 100%;
+    padding: 0;
+  }
+  /* The tabs name both panes, and "All turns" names the select. */
+  .toolbar strong {
+    display: none;
+  }
+  .toolbar label > span:first-child {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .toolbar label {
+    order: 1;
+  }
+  .conversation,
+  .details {
+    height: 320px;
   }
   .panes [data-visible="false"] {
     display: none;
@@ -387,9 +447,6 @@
   .transport button {
     width: 44px;
   }
-  .header span {
-    flex-basis: 100%;
-  }
 }
 
 .header > fieldset {
@@ -398,7 +455,7 @@
   display: flex;
   gap: 4px;
 }
-.header h3 {
+.header :is(h2, h3) {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -419,7 +476,7 @@
   min-height: 44px;
   display: inline-flex;
   align-items: center;
-  font-size: 12px;
+  font-size: var(--text-micro);
   text-underline-offset: 3px;
 }
 .controls {
@@ -437,11 +494,17 @@
   justify-self: end;
 }
 @container (max-width: 400px) {
+  .source label {
+    flex-wrap: wrap;
+  }
+  .sourceLabel {
+    width: 100%;
+  }
   .playerMeta {
-    font-size: 11px;
+    font-size: var(--text-micro);
   }
   .clock {
-    font-size: 10px;
+    font-size: var(--text-micro);
   }
   .transport button {
     width: 44px;
@@ -449,7 +512,7 @@
 }
 
 .turnHeading {
-  font-size: 12px;
+  font-size: var(--text-micro);
   color: var(--color-ink-muted);
   padding-block: 8px;
   border-bottom: 1px solid var(--color-rule);
@@ -467,5 +530,15 @@
   }
   .timeline {
     grid-row: 3;
+  }
+}
+@container (max-width: 640px) {
+  .header span {
+    order: 4;
+    flex-basis: 100%;
+    margin-left: 0;
+  }
+  .openLink {
+    margin-left: auto;
   }
 }

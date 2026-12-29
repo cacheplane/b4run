@@ -1,45 +1,71 @@
 # Brand assets
 
-The B4.run D2.2 logos and the reproducible navlog demo media live here.
+The b4.run brand rules, logos, and the reproducible navlog demo media live here.
+The current system is **B4 Family v2** (December 28, 2026). It replaced Paper Relay
+v1.
 
-## Approved visual system
-
-[Brand guidelines](./guidelines.md) define the approved Paper Relay direction:
-paper surfaces, ink typography, yellow-green accents, Inter, and JetBrains Mono.
-They take precedence over provisional palette and typography guidance in the
-original identity kit. D2.2 vector masters remain authoritative for logo geometry.
-
-The homepage now applies this direction to real agent source and a recorded
-repair. Shared public surfaces follow the same paper, ink, and Relay palette.
+- [Brand guidelines](./guidelines.md): positioning, logo, color, type, components,
+  voice and claims.
+- [Website design system](./website-design-system.md): how `apps/web` implements
+  it, and how to add a page.
 
 ## Logos
 
-- `b4-logo-horizontal-black-on-white.png` — primary logo, light background.
-- `b4-logo-horizontal-white-on-black.png` — inverted, dark background.
-- `b4-social-avatar-white-on-black-1024.png` — square social/avatar.
+- `b4-logo-horizontal-black-on-white.png`: primary logo, light background.
+- `b4-logo-horizontal-white-on-black.png`: inverted, dark background.
+- `b4-social-avatar-white-on-black-1024.png`: square social avatar.
 
-## D2.2 identity kit
+The artwork is the D2.2 lettering, drawn as native SVG geometry. The compact mark
+is `b4` and the wordmark is `b4.run`. Neither changed in this version.
 
-The selected Big Dot / Raised stem / Open counter lettering uses native editable
-SVG geometry. The compact mark is `b4`; the primary wordmark is `b4.run`.
+## Public kit
 
-- [Editable masters and usage sheet](../../apps/web/public/brand/identity/index.html)
+- [Brand guide page](../../apps/web/public/brand/identity/index.html), served at
+  `https://b4.run/brand/identity/index.html`
 - [Public guidelines](../../apps/web/public/brand/identity/guidelines.md)
-- [Concise usage guidance](../../apps/web/public/brand/identity/usage-notes.md)
-- [Machine-readable manifest](../../apps/web/public/brand/assets.json)
+- [Usage notes](../../apps/web/public/brand/identity/usage-notes.md)
+- [Asset manifest](../../apps/web/public/brand/assets.json)
 - [Downloadable kit](../../apps/web/public/brand/b4-run-brand-assets.zip)
 
-Existing public logo URLs remain stable. The reference page, usage sheet, notes,
-manifest, and ZIP now follow Paper Relay in this repository revision. Tight Shift
-files remain available as archived alternatives. The reference uses typography
-specimens. Product-loop recordings are independent historical evidence; the
-new developer walkthrough has its own recorded repair and evaluation report.
+Public logo URLs stay stable. The lime and orange ("Tight Shift") logos remain at
+their URLs as archived files and are not for new work.
+
+`identity/fonts/` still holds two Inter files. The demo video director, the
+repository social card and some Open Graph images load them. They are not in the
+kit. Remove them when
+nothing in the repository reads them.
+
+### Updating the kit
+
+No script builds the kit. When the brand changes:
+
+1. Edit `guidelines.md` here, then copy it to
+   `apps/web/public/brand/identity/guidelines.md`. The two are the same except for
+   links, which must work from inside the kit.
+2. Update the brand guide page, usage notes, usage sheet and `assets.json`, and
+   give `assets.json` a new dated `version`.
+3. Rebuild the ZIP from the repository root. This refreshes `identity/` and the
+   manifest and keeps the other folders as they are:
+
+```sh
+kit="$(mktemp -d)"
+zip=apps/web/public/brand/b4-run-brand-assets.zip
+unzip -q "$zip" -x "b4-run-brand-assets/identity/*" -d "$kit"
+cp -R apps/web/public/brand/identity "$kit/b4-run-brand-assets/identity"
+cp apps/web/public/brand/assets.json "$kit/b4-run-brand-assets/assets.json"
+(cd "$kit" && zip -qrX kit.zip b4-run-brand-assets -x "*.DS_Store" "*/fonts/Inter-*")
+cp "$kit/kit.zip" "$zip"
+```
+
+4. Run `pnpm --dir apps/web exec vitest --run app/brand-reference-url.test.ts`.
+   It checks that every file the guide page links to exists.
 
 ## Repository social preview
 
-- [1280×640 PNG](./b4-repository-social.png) — ready for repository and social sharing.
-- [Editable SVG](./b4-repository-social.svg) — supplied wordmark geometry and the
-  approved headline. Install the checked-in Inter font when editing.
+- [1280×640 PNG](./b4-repository-social.png): ready for repository and social sharing.
+- [Editable SVG](./b4-repository-social.svg): supplied wordmark geometry and the
+  framework headline. It still uses the Paper Relay colors and Inter. Install the
+  checked-in Inter font when editing.
 
 Regenerate from the repository root with installed dependencies:
 

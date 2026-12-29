@@ -1,47 +1,11 @@
-/* The folder tour (#first-agent). Paper Relay tokens only (tokens.css).
-   Stacked cards by default (no JS, reduced motion, below 960px); TourClient
-   sets [data-pinned="true"] on .client to pin the stage at desktop sizes. */
-.tour {
-  padding: 56px 0 24px;
-  border-bottom: 1px solid var(--color-rule);
-}
-.intro {
-  max-width: 640px;
-  margin-bottom: 32px;
-}
-.eyebrow {
-  margin: 0;
-}
-.intro h2 {
-  font-size: clamp(30px, 3.5vw, 43px);
-  font-weight: 500;
-  line-height: 1.08;
-  letter-spacing: -0.045em;
-  margin: 24px 0 16px;
-}
-.intro p:not([data-ui="eyebrow"]) {
-  font-size: 15px;
-  line-height: 1.8;
-  color: var(--color-ink-muted);
-  margin: 0;
-}
-/* The hero terminal's agent row carries the same dot (relay on paper is
-   1.6:1, so it is outlined). */
-.markerDot {
-  display: inline-block;
-  width: 10px;
-  height: 10px;
-  margin-right: 10px;
-  border: 1.5px solid var(--color-ink);
-  border-radius: 50%;
-  background: var(--color-relay);
-  vertical-align: -1px;
-}
+/* The folder tour (#first-agent). Stacked panels by default (no JS, reduced
+   motion, below 1200px); TourClient sets [data-pinned="true"] on .client to pin
+   the stage at desktop sizes. */
 
 /* The chip bar's sizes, on the island's root so the cards inside it inherit them. */
 .client {
-  --tour-chip-h: 44px;
-  --tour-chips-pad: 10px;
+  --tour-chip-h: var(--control-lg);
+  --tour-chips-pad: var(--space-3);
 }
 
 /* The chip bar: plain links to each card, sticky under the header. */
@@ -50,29 +14,33 @@
   top: var(--header-h);
   z-index: 2;
   display: flex;
-  gap: 8px;
+  gap: var(--space-2);
   overflow-x: auto;
-  margin: 0;
+  margin: 0 0 var(--space-4);
   padding: var(--tour-chips-pad) 0;
   background: var(--color-page);
   border-bottom: 1px solid var(--color-rule);
   scrollbar-width: none;
 }
-/* Two classes, so it outranks `.home a { color: inherit }`. */
 .chips .chip {
   flex: none;
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: var(--space-1);
   min-height: var(--tour-chip-h);
-  padding: 0 12px;
+  padding: 0 var(--space-3);
   border: 1px solid var(--color-rule-strong);
-  font:
-    12px / 1.4 var(--font-mono),
-    monospace;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
+  line-height: 1.4;
   color: var(--color-ink);
   text-decoration: none;
   white-space: nowrap;
+}
+/* The bar scrolls, so it clips: draw the ring inside the chip. */
+.chips .chip:focus-visible {
+  outline-offset: -4px;
 }
 /* The current file: tint, ink border and an underline, so colour is not the only signal. */
 .chips .chip[aria-current="true"] {
@@ -83,75 +51,66 @@
   text-underline-offset: 3px;
 }
 
-/* One card per stop: copy left, file right; one column on phones. */
-.card {
+/* One panel per stop: copy on the tint, the file flush on the dark side. */
+.cards {
   display: grid;
-  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.4fr);
-  gap: 40px;
-  align-items: start;
-  padding: 40px 0;
-  border-top: 1px solid var(--color-rule);
-  /* html's scroll-padding-top already clears the header, so this clears only the
-     sticky chip bar (chip, padding above and below, 1px border) plus a 16px gap. */
-  scroll-margin-top: calc(var(--tour-chip-h) + 2 * var(--tour-chips-pad) + 1px + 16px);
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--card-gap);
 }
-.card:first-child {
-  border-top: 0;
+/* --code-inset is where the dark side's text starts: the copy's own padding while
+   stacked, so both halves share one left edge. */
+.card {
+  --code-inset: var(--panel-inset);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  overflow: clip;
+  border-radius: var(--radius-panel);
+  background: var(--color-surface);
+  /* html's scroll-padding-top already clears the header, so this clears only the
+     sticky chip bar (chip, padding above and below, 1px border). */
+  scroll-margin-top: calc(var(--tour-chip-h) + 2 * var(--tour-chips-pad) + 1px);
 }
 .cardCopy {
   min-width: 0;
+  padding: var(--space-6) var(--code-inset) var(--space-4);
 }
-.cardFile {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 12px;
-  margin: 0;
-  font:
-    13px / 1.6 var(--font-mono),
-    monospace;
-  overflow-wrap: anywhere;
-}
-.cardFile code {
-  font: inherit;
-}
+/* Whether the scaffold makes the file or you add it, after the name in the code
+   header. The dark panel's own colours. */
 .badge {
-  padding: 2px 8px;
-  border: 1px solid var(--color-rule-strong);
-  font:
-    11px / 1.6 var(--font-mono),
-    monospace;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
-  color: var(--color-ink-muted);
+  flex: none;
+  font-family: var(--font-sans);
+  font-size: var(--text-micro);
+  line-height: var(--text-micro--line-height);
+  color: var(--color-panel-muted);
 }
 .badge[data-state="added"] {
-  border-color: var(--color-relay-tint);
-  background: var(--color-relay-tint);
-  color: var(--color-relay-ink);
+  color: var(--color-panel-accent);
 }
 .cardCopy h3 {
-  font-size: 24px;
-  font-weight: 500;
-  line-height: 1.2;
-  letter-spacing: -0.03em;
-  margin: 16px 0 12px;
+  margin: 0 0 var(--space-2);
 }
-.cardCopy p:not(.cardFile) {
-  font-size: 15px;
-  line-height: 1.7;
+.cardCopy p {
+  max-width: 60ch;
+  margin: 0 0 var(--space-2);
   color: var(--color-ink-muted);
-  margin: 0 0 8px;
-}
-.docsLink {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  font-size: 13px;
-  text-underline-offset: 5px;
 }
 .cardPanel {
   min-width: 0;
+  background: var(--color-panel);
+}
+/* The panel rounds the corners; the frame inside it is square. */
+.cardPanel > * {
+  border-radius: 0;
+}
+/* The file name and the line numbers start at the inset. */
+.cardPanel [data-code-header] {
+  padding-inline-start: var(--code-inset);
+}
+.cardPanel pre [data-line] {
+  padding-inline-start: var(--code-inset);
+}
+.cardPanel pre [data-line-number] {
+  text-align: left;
 }
 
 /* The file tree: a tablist, shown only while pinned. */
@@ -159,11 +118,11 @@
   display: none;
 }
 .treeRoot {
-  height: 28px;
+  height: var(--space-8);
   margin: 0;
-  font:
-    13px / 28px var(--font-mono),
-    monospace;
+  font-family: var(--font-mono);
+  font-size: var(--text-code);
+  line-height: 24px;
   color: var(--color-ink-muted);
 }
 .tabsFrame {
@@ -177,29 +136,36 @@
 .marker {
   position: absolute;
   top: 0;
-  left: 6px;
-  width: 10px;
-  height: 10px;
-  border: 1.5px solid var(--color-ink);
+  left: var(--space-3);
+  /* Above a row that is sliding into place. */
+  z-index: 1;
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
   background: var(--color-relay);
+  outline: 1px solid var(--color-ink);
   pointer-events: none;
 }
 .tab {
   display: flex;
   align-items: center;
-  gap: 6px;
+  justify-content: space-between;
+  gap: var(--space-2);
   width: 100%;
-  height: 36px;
-  padding: 0 12px 0 24px;
+  height: var(--space-10);
+  padding: 0 var(--space-3) 0 var(--space-8);
   border: 0;
+  border-radius: var(--radius-control);
   background: transparent;
   color: var(--color-ink);
-  font:
-    13px / 1 var(--font-mono),
-    monospace;
+  font-family: var(--font-mono);
+  font-size: var(--text-code);
+  line-height: 1;
   text-align: left;
-  cursor: pointer;
+}
+/* The + of an added file sits at the row's end, so every name shares one edge. */
+.tab > [aria-hidden="true"] {
+  order: 1;
 }
 /* An added file is ghosted until its stop is reached. */
 .tab[data-settled="false"] {
@@ -211,17 +177,18 @@
   font-weight: 600;
 }
 
-@media (max-width: 760px) {
-  .tour {
-    padding: 36px 0 16px;
+@media (min-width: 48rem) {
+  .cardCopy {
+    padding: var(--panel-inset) var(--code-inset) var(--space-6);
   }
+}
+@media (min-width: 64rem) {
   .card {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 20px;
-    padding: 32px 0;
+    --code-inset: var(--space-6);
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
   }
-  .cardCopy h3 {
-    margin: 12px 0 10px;
+  .cardCopy {
+    padding: var(--panel-inset-half);
   }
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -232,18 +199,23 @@
   }
 }
 
-/* Pinned (desktop, motion on): the tree top-left, the current card's copy
-   under it and its file on the right. Cards share one grid cell; TourClient
-   fades between them. Subgrid lines each card up with the stage columns. */
+/* Pinned (desktop, motion on): one panel. The tree and the current file share
+   the top row, and the card's copy runs under both, its title in the tree's
+   column and its text on the code's edge. Cards share one grid area; TourClient
+   fades between them. Subgrid lines each card up with the stage, and the dark
+   part is drawn once behind them so a fade never flashes the tint. */
+.client[data-pinned="true"] {
+  --tour-inset: var(--space-6);
+}
 .client[data-pinned="true"] .chips {
   display: none;
 }
 .client[data-pinned="true"] .stage {
   display: grid;
-  grid-template-columns: 280px minmax(0, 1fr);
-  column-gap: 40px;
-  padding-top: 24px;
-  background: var(--color-page);
+  grid-template-columns: 336px minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  /* A short window holds the stage alone, 40px clear of the header and the edge. */
+  min-height: calc(100svh - var(--header-h) - 2 * var(--space-10));
 }
 .client[data-pinned="true"] .tree {
   position: relative;
@@ -251,22 +223,70 @@
   display: block;
   grid-area: 1 / 1;
   align-self: start;
+  padding: var(--space-6) var(--tour-inset);
+}
+.client[data-pinned="true"] .treeRoot {
+  padding-left: var(--space-3);
 }
 .client[data-pinned="true"] .cards {
-  display: grid;
-  grid-area: 1 / 1 / 2 / 3;
+  grid-area: 1 / 1 / 3 / 3;
   grid-template-columns: subgrid;
+  grid-template-rows: subgrid;
+  gap: 0;
+  overflow: clip;
+  border-radius: var(--radius-panel);
+  background: var(--color-surface);
+}
+.client[data-pinned="true"] .cards::before {
+  content: "";
+  grid-area: 1 / 2;
+  background: var(--color-panel);
 }
 .client[data-pinned="true"] .card {
-  grid-area: 1 / 1 / 2 / 3;
+  grid-area: 1 / 1 / 3 / 3;
   grid-template-columns: subgrid;
-  padding: 0;
-  border-top: 0;
+  grid-template-rows: subgrid;
+  border-radius: 0;
+  background: transparent;
+}
+/* The other cards are transparent, not hidden, so Tab can reach them; only the
+   current one takes the pointer. */
+.client[data-pinned="true"] .card:not([data-current]) {
+  pointer-events: none;
 }
 .client[data-pinned="true"] .cardCopy {
-  grid-column: 1;
-  padding-top: calc(28px + var(--stops) * 36px + 32px);
+  grid-area: 2 / 1 / 3 / 3;
+  display: grid;
+  grid-template-columns: subgrid;
+  grid-template-rows: auto 1fr;
+  padding: var(--space-6) 0 var(--space-4);
+}
+/* The tree already marks the added files. */
+.client[data-pinned="true"] .badge {
+  display: none;
+}
+.client[data-pinned="true"] .cardCopy h3 {
+  grid-area: 1 / 1 / 3 / 2;
+  margin: 0;
+  padding: 0 var(--tour-inset) 0 calc(var(--tour-inset) + var(--space-3));
+  text-wrap: balance;
+}
+.client[data-pinned="true"] .cardCopy > :is(p, a) {
+  grid-column: 2;
+  justify-self: start;
+  margin-inline: var(--code-inset);
+}
+.client[data-pinned="true"] .cardCopy > p {
+  max-width: 68ch;
 }
 .client[data-pinned="true"] .cardPanel {
-  grid-column: 2;
+  display: grid;
+  grid-area: 1 / 2;
+}
+/* Tall enough for the section's heading too (about 180px), with 32px clear around
+   both. The panel grows with the window up to 600px. */
+@media (min-height: 832px) {
+  .client[data-pinned="true"] .stage {
+    min-height: min(600px, calc(100svh - var(--header-h) - 244px));
+  }
 }

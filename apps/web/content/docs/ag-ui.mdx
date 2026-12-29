@@ -689,7 +689,7 @@ response.write(encodeAgUiEvent(event, request.headers.accept))
 | `tool_call` and `tool_result` for a `writeTodos` call whose plan activity was emitted | none (the activity is the whole presentation) |
 | `plan_update` | replacement `ACTIVITY_SNAPSHOT` with activity type `b4.plan` — `b4:plan:${runId}` for the root agent, `b4:plan:${call_id}` tagged `subagentRunId` for a subagent's plan |
 | `subagent.start` | `SUBAGENT_STARTED { subagentRunId: call_id, name, description?, parentToolCallId: call_id, parentSubagentRunId? }` |
-| the child's `token`/`reasoning`/`message_end`/`tool_call`/`tool_call_args`/`tool_result`/`plan_update` chunks | the same events the root chunk produces, each tagged `subagentRunId: call_id` |
+| the child's `token`, `reasoning`, `message_end`, `tool_call`, `tool_call_args`, `tool_result`, and `plan_update` chunks | the same events the root chunk produces, each tagged `subagentRunId: call_id` |
 | `subagent.end` with `final_message` / with `error` | `SUBAGENT_FINISHED { result, outcome: success }` / `SUBAGENT_ERROR { message }` |
 | a subagent still open at an interrupt, a cancel, or a stream that ended | `SUBAGENT_FINISHED { outcome: suspended, interruptIds? }` / `SUBAGENT_ERROR { code: "cancelled" }` / `SUBAGENT_ERROR { code: "unterminated" }`, before the terminal event |
 | `reasoning` (per model invocation, alongside its `token`s) | `REASONING_START` and `REASONING_MESSAGE_START { role: "reasoning" }` once, then `REASONING_MESSAGE_CONTENT` per delta; both closed at the invocation's `message_end` or the next tool or terminal boundary |

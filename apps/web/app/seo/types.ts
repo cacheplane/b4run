@@ -8,7 +8,10 @@ interface BaseSeoPage {
   readonly description: string
   readonly breadcrumbs: readonly DocsCrumb[]
   readonly lastModified: string
+  /** A 1200 by 630 card that replaces the page's own. */
   readonly socialImage?: string
+  /** What that card shows, when the page title does not say it. */
+  readonly socialImageAlt?: string
   readonly alternateTypes?: Readonly<Record<string, string>>
 }
 

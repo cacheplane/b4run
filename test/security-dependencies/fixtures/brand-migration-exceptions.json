@@ -12,11 +12,6 @@
       "sha256": "35d29883bd25ec254e0137f665ee086ea90425e0f3e1e6a9029d55b9681feab6"
     },
     {
-      "path": "apps/web/public/brand/identity/usage-sheet-source.svg",
-      "reason": "embedded-font-data",
-      "sha256": "752f0ae13607e4ca95c35121ff676b6bc1ec7710f7d3e13c90a48e088acd9d9d"
-    },
-    {
       "path": "docs/dev/memory-system.md",
       "reason": "archived-design",
       "sha256": "738c29b961e691070c172419308afbcd8e6e04934c9cf0ad9e9fb8cbc64f74ce"

@@ -1,0 +1,129 @@
+/* The site footer, on the shared container. */
+.footer {
+  border-top: 1px solid var(--color-rule);
+  background: var(--color-page);
+}
+.inner {
+  padding-block: var(--space-14) var(--space-8);
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-8) var(--space-4);
+}
+.brand {
+  grid-column: 1 / -1;
+}
+/* The logo link is 44px tall for touch; pull it up so the logo itself centres on
+   the headings beside it, and the tagline on their first link. */
+.brand > a {
+  margin-top: calc(-1 * var(--space-3));
+}
+.tagline {
+  margin: var(--space-1) 0 0;
+  font-size: var(--text-control);
+  line-height: var(--text-control--line-height);
+  color: var(--color-ink-muted);
+}
+.column h2 {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-control);
+  line-height: var(--text-control--line-height);
+  font-weight: 600;
+}
+.column ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* Below 768px the last column spans both, its links in the same two columns. */
+@media (max-width: 47.999rem) {
+  .column:last-child {
+    grid-column: 1 / -1;
+  }
+  .column:last-child ul {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--space-4);
+  }
+}
+.link {
+  display: flex;
+  align-items: center;
+  min-height: var(--control-lg);
+  font-size: var(--text-control);
+  line-height: var(--text-control--line-height);
+  color: var(--color-ink-muted);
+  text-decoration: none;
+  transition: color 150ms var(--ease-out);
+}
+@media (hover: hover) {
+  .link:hover {
+    color: var(--color-ink);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+.base {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 var(--space-6);
+  margin-top: var(--space-12);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-rule);
+  font-size: var(--text-small);
+  line-height: var(--text-small--line-height);
+  color: var(--color-ink-muted);
+}
+.base p {
+  display: flex;
+  align-items: center;
+  gap: 0.35em;
+  min-height: var(--control-lg);
+  margin: 0;
+}
+/* The trademark notice: between its neighbours from 1024px, below them until
+   then, where the line is too long to share. */
+.base .notice {
+  order: 1;
+  flex-basis: 100%;
+  min-height: 0;
+}
+.base a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--control-lg);
+  color: var(--color-ink);
+  text-decoration: underline;
+  text-decoration-color: var(--color-rule-strong);
+  text-underline-offset: 3px;
+}
+@media (hover: hover) {
+  .base a:hover {
+    text-decoration-color: currentColor;
+  }
+}
+@media (min-width: 48rem) {
+  .inner {
+    padding-top: var(--space-20);
+  }
+  .grid {
+    grid-template-columns: 1.4fr repeat(3, minmax(0, 1fr));
+    gap: var(--space-8);
+  }
+  .brand {
+    grid-column: auto;
+  }
+}
+@media (min-width: 64rem) {
+  .base .notice {
+    order: 0;
+    flex-basis: auto;
+    min-height: var(--control-lg);
+  }
+  .link {
+    min-height: var(--control-sm);
+  }
+}

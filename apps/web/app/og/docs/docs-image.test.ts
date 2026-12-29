@@ -88,15 +88,15 @@ describe("docs Open Graph images", () => {
   })
 
   it("labels the page with its nav section, or API Reference for a package page", () => {
-    const eyebrow = (path: keyof typeof DOCS_SEO_PAGES) =>
-      image.docsImageEyebrow(DOCS_SEO_PAGES[path])
+    const section = (path: keyof typeof DOCS_SEO_PAGES) =>
+      image.docsImageSection(DOCS_SEO_PAGES[path])
 
-    expect(eyebrow("/docs/getting-started")).toBe("Docs · Framework")
-    expect(eyebrow("/docs/app")).toBe("Docs · App")
-    expect(eyebrow("/docs/app/install")).toBe("Docs · Get started")
-    expect(eyebrow("/docs/memory/long-term")).toBe("Docs · Memory")
-    expect(eyebrow("/docs/api")).toBe("Docs · Reference")
-    expect(eyebrow("/docs/api/postgres-storage")).toBe("Docs · API Reference")
+    expect(section("/docs/getting-started")).toBe("Docs · Framework")
+    expect(section("/docs/app")).toBe("Docs · App")
+    expect(section("/docs/app/install")).toBe("Docs · Get started")
+    expect(section("/docs/memory/long-term")).toBe("Docs · Memory")
+    expect(section("/docs/api")).toBe("Docs · Reference")
+    expect(section("/docs/api/postgres-storage")).toBe("Docs · API Reference")
   })
 
   it("steps the title size down for long titles and still renders one", async () => {

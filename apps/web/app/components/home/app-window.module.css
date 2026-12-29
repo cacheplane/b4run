@@ -1,0 +1,619 @@
+/* The Agent Workspace window. See app-ui.module.css for the shared pieces.
+   1152px and up: three columns, as the app opens. 1024 to 1151: the Background
+   panel narrows to one column of tiles. 768 to 1023: the panel is closed, as a
+   smaller window would have it. Below 768: the sidebar's first card and its
+   working threads, then the open thread. */
+.window {
+  overflow: clip;
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-frame);
+}
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* Home's window plays, so it has a control to pause it, and nothing in it turns
+   while it is held. */
+.live[data-playing] .window [data-turning] {
+  animation-iteration-count: infinite;
+}
+.live:not([data-playing]) .window [data-turning] {
+  animation-play-state: paused;
+}
+.control {
+  display: flex;
+  justify-content: flex-end;
+}
+/* Nothing plays, so nothing offers to pause it. */
+@media (prefers-reduced-motion: reduce) {
+  .control {
+    display: none;
+  }
+}
+@media (scripting: none) {
+  .control {
+    display: none;
+  }
+}
+
+.topRow {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  height: 52px;
+  padding-inline: 16px;
+}
+
+/* Sidebar */
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--color-surface);
+}
+.sidebarBody {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  padding: 0 12px 12px;
+}
+.newRow {
+  display: flex;
+  gap: 8px;
+}
+.newThread,
+.viewOptions {
+  display: flex;
+  align-items: center;
+  height: 32px;
+  border-radius: var(--radius-control);
+  background: var(--color-surface-raised);
+}
+.newThread {
+  flex: 1;
+  gap: 8px;
+  padding-inline: 8px 12px;
+  font-weight: 500;
+}
+.shortcut {
+  display: inline-flex;
+  align-items: center;
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--color-ink-muted);
+}
+.shortcut svg,
+.keycaps svg {
+  width: 11px;
+  height: 11px;
+}
+.viewOptions {
+  justify-content: center;
+  width: 32px;
+  color: var(--color-ink-muted);
+}
+.rows {
+  display: grid;
+}
+.rows + .rows {
+  margin-top: 4px;
+}
+/* What a phone's width leaves out: the second card, the other threads, the code. */
+.wideOnly {
+  display: none;
+}
+.profile {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  margin-top: auto;
+  padding: 12px;
+  border-top: 1px solid var(--color-rule);
+}
+.avatar {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--color-page);
+  background: var(--color-ink);
+}
+.avatar > span {
+  position: absolute;
+  right: -1px;
+  bottom: -1px;
+  width: 9px;
+  height: 9px;
+  border: 2px solid var(--color-surface);
+  border-radius: 50%;
+  background: var(--color-ink);
+}
+.identity {
+  display: grid;
+  flex: 1;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--color-ink-muted);
+}
+.identity > :first-child {
+  font-weight: 600;
+  color: var(--color-ink);
+}
+
+/* Thread */
+.thread {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border-top: 1px solid var(--color-rule);
+  background: var(--color-page);
+}
+.searchRow {
+  display: none;
+}
+.search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 36px;
+  padding-inline: 16px 12px;
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-pill);
+  font-size: 14px;
+  color: var(--color-ink-muted);
+  white-space: nowrap;
+}
+.keycaps {
+  display: flex;
+  gap: 4px;
+  margin-left: auto;
+}
+.keycaps > span {
+  display: grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-control);
+  font-size: 11px;
+}
+.transcript {
+  display: grid;
+  gap: 24px;
+  padding: 16px;
+}
+.turn {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+/* The turn before scrolls out of view where the column is short. */
+.turn.earlier {
+  display: none;
+}
+/* An ended turn: its reply, then one line for the work. */
+.turnLine {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 500;
+  line-height: 20px;
+  color: var(--color-ink-muted);
+}
+.turnLine svg,
+.step > svg {
+  width: 12px;
+  height: 12px;
+}
+.bubble {
+  justify-self: end;
+  max-width: 85%;
+  padding: 12px 16px;
+  border-radius: var(--radius-frame);
+  font-size: 15px;
+  line-height: 20px;
+  background: var(--color-surface);
+}
+.reply {
+  text-wrap: pretty;
+  font-size: 15px;
+  line-height: 24px;
+}
+.code {
+  min-width: 0;
+  overflow: clip;
+  border-radius: var(--radius-frame);
+  color: var(--color-panel-ink);
+  background: var(--color-panel);
+}
+.codeHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 32px;
+  padding-inline: 12px;
+  font-size: 12px;
+}
+.codeHead > :first-child {
+  color: var(--color-panel-dim);
+}
+.code pre {
+  margin: 0;
+  padding: 4px 12px 12px;
+  overflow: clip;
+  font-size: 12px;
+  line-height: 20px;
+}
+.code [data-token="keyword"] {
+  color: var(--app-code-keyword);
+}
+.code [data-token="type"] {
+  color: var(--app-code-type);
+}
+.code [data-token="string"] {
+  color: var(--app-code-string);
+}
+.code [data-token="comment"] {
+  color: var(--app-code-comment);
+}
+/* The card and the field, over the end of the conversation. */
+.dock {
+  display: grid;
+  gap: 8px;
+  margin-top: auto;
+  padding: 8px 16px 16px;
+}
+/* The line under the step at work is laid over room that is always there, and the
+   steps after it move down: a tick changes no row's place in the layout. */
+.work {
+  position: relative;
+  padding: 12px 16px 36px;
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-card);
+}
+.step {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 28px;
+  font-weight: 500;
+  line-height: 20px;
+  color: var(--color-ink-muted);
+}
+.step > :first-child {
+  flex-shrink: 0;
+  width: 12px;
+  height: 12px;
+}
+.step[data-state="running"] {
+  font-weight: 600;
+  color: var(--color-ink);
+}
+.step[data-state="running"] ~ .step {
+  translate: 0 24px;
+}
+.todo {
+  display: grid;
+  place-items: center;
+}
+.todo::after {
+  content: "";
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--color-rule-strong);
+}
+.doing {
+  display: flex;
+  justify-content: space-between;
+  position: absolute;
+  inset-inline: 16px;
+  padding: 0 0 4px 20px;
+  line-height: 20px;
+  color: var(--color-ink-muted);
+}
+.doing code {
+  font-size: 12px;
+}
+.doing > span {
+  font-variant-numeric: tabular-nums;
+}
+.field {
+  container-type: inline-size;
+  display: flex;
+  align-items: center;
+  height: 44px;
+  padding-inline: 16px 4px;
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-pill);
+  font-size: 15px;
+  white-space: nowrap;
+  color: var(--color-ink-muted);
+  background: var(--color-surface);
+}
+.field > :first-child {
+  margin-right: auto;
+}
+.picker {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding-inline: 4px;
+  font-size: 13px;
+}
+.picker svg {
+  width: 12px;
+  height: 12px;
+}
+/* The app leaves the shield alone when the field is narrow. */
+.permission {
+  display: none;
+}
+@container (max-width: 259px) {
+  .picker:nth-child(2) {
+    display: none;
+  }
+}
+.stop {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  margin-left: 8px;
+  border-radius: 50%;
+  background: var(--color-ink);
+}
+.stop > span {
+  width: 10px;
+  height: 10px;
+  background: var(--color-page);
+}
+
+/* Background */
+.panel {
+  display: none;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--color-surface);
+}
+.panel .topRow {
+  padding-inline: 12px;
+}
+.panelTitle {
+  flex: 1;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.panelTitle > span {
+  font-weight: 500;
+  color: var(--color-ink-muted);
+}
+.panelToggle {
+  position: relative;
+  display: grid;
+}
+/* The app's mark for a task that failed. */
+.panelToggle::after {
+  content: "";
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--color-danger);
+}
+.stopAll {
+  padding: 4px 12px;
+  border-radius: var(--radius-control);
+  line-height: 16px;
+  white-space: nowrap;
+  background: var(--color-surface-raised);
+}
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  padding-inline: 12px;
+}
+.task {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  aspect-ratio: 1;
+  padding: 12px;
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-card);
+  background: var(--color-page);
+}
+.taskTop {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: auto;
+}
+.taskStop {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--color-surface-raised);
+}
+.taskStop > span {
+  width: 8px;
+  height: 8px;
+  background: var(--color-ink);
+}
+.clock {
+  font-family: var(--font-mono);
+  font-size: 24px;
+  font-weight: 500;
+  line-height: 32px;
+  letter-spacing: -0.02em;
+}
+.caption {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--color-ink-muted);
+}
+.taskLine,
+.url {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 16px;
+  white-space: nowrap;
+  color: var(--color-ink-muted);
+}
+.url {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--app-accent);
+}
+.url svg {
+  width: 12px;
+  height: 12px;
+  color: var(--color-ink-muted);
+}
+.ended {
+  padding: 16px 12px 8px;
+  font-weight: 600;
+  color: var(--color-ink-muted);
+}
+.outcome {
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 24px;
+}
+.outcome[data-outcome="failed"] {
+  color: var(--color-danger);
+}
+
+/* Before the finished picture. Its layout stays; what has not come yet is unseen,
+   and what is under it stands where it did (`translate`, so `transform` is free
+   to animate). */
+.columns[data-unreplied] :is([data-part="reply"], [data-part="code"]),
+.columns[data-unasked] [data-card],
+.columns[data-untested] .running > :nth-child(2) {
+  visibility: hidden;
+}
+/* The approval card is 148px tall, with 8px under it. Its thread is a 30px row. */
+.columns[data-unasked] [data-card] ~ * {
+  translate: 0 -156px;
+}
+.columns[data-unasked] [data-card] ~ .working ~ * {
+  translate: 0 -126px;
+}
+.working {
+  position: relative;
+}
+.columns[data-unasked] .working > :first-child {
+  position: absolute;
+  inset: 0 0 auto;
+}
+.columns[data-unasked] .working > :not(:first-child) {
+  translate: 0 30px;
+}
+/* Tiles are 8px apart; the last two are one place further back. */
+.running {
+  position: relative;
+}
+.columns[data-untested] .running > :nth-child(3) {
+  translate: 0 calc(-100% - 8px);
+}
+
+@media (min-width: 48rem) {
+  .columns {
+    grid-template-columns: 240px minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    height: 720px;
+  }
+  .thread {
+    border-top: 0;
+    border-left: 1px solid var(--color-rule);
+  }
+  .searchRow,
+  .profile {
+    display: flex;
+  }
+  .searchRow {
+    padding-inline: 24px;
+  }
+  .wideOnly {
+    display: grid;
+  }
+  .transcript {
+    padding: 24px;
+  }
+  .dock {
+    padding: 8px 24px 16px;
+  }
+}
+@media (min-width: 48rem) and (max-width: 63.999rem) {
+  .code pre {
+    font-size: 11px;
+  }
+}
+@media (min-width: 64rem) and (max-width: 71.999rem) {
+  .grid > :nth-child(n + 4),
+  .ended + .grid > :nth-child(n + 2) {
+    display: none;
+  }
+  /* The fourth task has the third's place until the tests start. */
+  .columns[data-untested] .running > :nth-child(4) {
+    position: absolute;
+    inset: auto 12px 0;
+    display: flex;
+  }
+}
+@media (min-width: 64rem) {
+  .columns {
+    grid-template-columns: 240px minmax(0, 1fr) 160px;
+  }
+  .turn.earlier {
+    display: grid;
+  }
+  .permission {
+    display: inline;
+  }
+  .panel {
+    display: flex;
+    border-left: 1px solid var(--color-rule);
+  }
+  .stopAll,
+  .panelTitle > span {
+    display: none;
+  }
+}
+@media (min-width: 72rem) {
+  .code pre {
+    font-size: 13px;
+  }
+  .columns {
+    grid-template-columns: 240px minmax(0, 1fr) 300px;
+  }
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .columns[data-untested] .running > :nth-child(3) {
+    translate: calc(100% + 8px) calc(-100% - 8px);
+  }
+  .columns[data-untested] .running > :nth-child(4) {
+    translate: calc(-100% - 8px);
+  }
+  .stopAll,
+  .panelTitle > span {
+    display: inline;
+  }
+}

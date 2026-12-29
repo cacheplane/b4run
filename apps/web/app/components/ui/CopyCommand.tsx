@@ -7,7 +7,7 @@ import { Icon } from "./Icon"
 
 interface CopyCommandProps {
   readonly command: string
-  /** light on paper (default); dark on the code panel (blog CTA, homepage takeaway). */
+  /** light on the page (default); dark on the code panel (blog CTA, homepage takeaway). */
   readonly variant?: "light" | "dark"
   readonly className?: string
   /** Where the chip sits; when set, a copy is reported as an install signal. */
@@ -35,7 +35,8 @@ export function CopyCommand({ command, variant = "light", className, surface }: 
         data-copied={copied}
         aria-label={`Copy command: ${command}`}
       >
-        <span>
+        {/* It can scroll on a phone; -1 keeps it from becoming a second tab stop. */}
+        <span tabIndex={-1}>
           <span>$</span> {command}
         </span>
         <span aria-hidden>

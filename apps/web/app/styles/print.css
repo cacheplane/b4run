@@ -4,19 +4,39 @@
 @media print {
   :root
     :is(
-      header,
-      footer,
+      [data-signal-surface="header"],
+      [data-site-footer],
       aside:not([data-callout-type]),
       [data-page-actions],
+      [data-heading-anchor],
       [data-mobile-docs-toc],
       button
     ) {
     display: none;
   }
+  /* The sidebar's grid column would otherwise still hold the article. */
+  :root [data-ui="reading-layout"] {
+    display: block;
+    max-width: none;
+  }
+  :root [data-ui="reading-layout"] > main {
+    max-width: none;
+    padding: 0;
+  }
   :root :is([data-code-frame], pre) {
     background: transparent;
     color: black;
     border: 1px solid black;
+  }
+  /* The panel's light text is unreadable without its dark ground, and paper
+     cannot scroll, so long lines wrap. */
+  :root :is([data-code-frame], pre) * {
+    background: transparent;
+    color: black;
+    white-space: pre-wrap;
+  }
+  :root [data-code-frame] pre {
+    border: 0;
   }
   :root a[href^="http"]:not([data-no-arrow])::after {
     content: " (" attr(href) ")";

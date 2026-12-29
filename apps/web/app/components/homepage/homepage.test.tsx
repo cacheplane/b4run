@@ -19,9 +19,9 @@ afterEach(async () => {
 it("opens with the install command, then the tour, guardrails, route shapes, shipping, the checklist and the demo", async () => {
   const container = document.createElement("div")
   container.innerHTML = renderToString(await DeveloperHome())
-  const hero = container.querySelector('[aria-labelledby="home-title"]')
+  const hero = container.querySelector('[aria-labelledby="framework-title"]')
   expect(hero?.textContent).toContain("npm create b4-app@latest my-agent")
-  expect(hero?.querySelector('a[href="/docs/getting-started"]')?.textContent).toBe("Get started →")
+  expect(hero?.querySelector('a[href="/docs/getting-started"]')?.textContent).toBe("Get started")
   const first = container.querySelector("#first-agent")
   expect(first?.textContent).toContain("src/app/hello/index.ts")
   expect(first?.textContent).toContain("src/app/hello/tools/greet.ts")
@@ -33,10 +33,10 @@ it("opens with the install command, then the tour, guardrails, route shapes, shi
     "Test it offline, then pick where it runs.",
   )
   expect(container.querySelector("#last-mile h2")?.textContent).toBe(
-    "The parts you'd write next are already here.",
+    "The parts you’d write next are already here.",
   )
   const order = [
-    "home-title",
+    "framework-title",
     "first-agent",
     "guardrails",
     "route-shapes",
@@ -52,18 +52,16 @@ it("opens with the install command, then the tour, guardrails, route shapes, shi
 it("shows the runtime and what the command creates beside the headline", async () => {
   const container = document.createElement("div")
   container.innerHTML = renderToString(await DeveloperHome())
-  const hero = container.querySelector('[aria-labelledby="home-title"]')
+  const hero = container.querySelector('[aria-labelledby="framework-title"]')
   expect(hero?.textContent).toContain("Runs on LangGraph.js. You keep the graph.")
   const figure = hero?.querySelector("figure")
   expect(figure?.querySelector("figcaption")?.textContent).toBe("What npm create b4-app scaffolds")
   // The tree's agent row points at the section that opens those files.
   expect(figure?.querySelector('a[href="#first-agent"]')).not.toBeNull()
   expect(container.querySelector("#first-agent")).not.toBeNull()
-  // The old dot hung directly off the hero; the eclipse now sits beside the
-  // terminal, as an empty decorative element outside the figure.
-  expect(hero?.querySelectorAll(':scope > [aria-hidden="true"]')).toHaveLength(0)
+  // No decoration outside the terminal and the copy button's icon.
   const decorations = [...(hero?.querySelectorAll('[aria-hidden="true"]:empty') ?? [])]
-  expect(decorations.filter((node) => !node.closest("figure"))).toHaveLength(1)
+  expect(decorations.filter((node) => !node.closest("figure"))).toHaveLength(0)
 })
 
 it("marks only off-site links with ↗ and opens them in a new tab", async () => {
@@ -88,7 +86,9 @@ it("ends with the install command, and the code-fixer walkthrough is gone", asyn
   const takeaway = container.querySelector('[aria-labelledby="run-title"]')
   expect(takeaway?.textContent).toContain("npm create b4-app@latest my-agent")
   expect(takeaway?.querySelector('a[href="/docs/getting-started"]')).not.toBeNull()
-  expect(takeaway?.children).toHaveLength(1)
+  const panel = takeaway?.querySelector('[data-ui="panel"]')
+  expect(panel?.getAttribute("data-tone")).toBe("tint")
+  expect(panel?.querySelector('a[data-ui="button"]')?.textContent).toBe("Get started")
   expect(container.textContent).not.toMatch(/code-fixer|code fixer|b4 add/i)
   expect(container.querySelector('a[href*="examples/code-fixer"]')).toBeNull()
   expect(container.textContent).not.toContain("—")
@@ -168,10 +168,22 @@ it("renders the scaffold as a captioned figure a screen reader can follow", () =
   expect(orders).toHaveLength(10)
 })
 
-it("marks the first-agent section with the dot the terminal's agent row carries", async () => {
+it("builds every section from the shared layout helpers, with no label above a heading", async () => {
   const container = document.createElement("div")
   container.innerHTML = renderToString(await DeveloperHome())
-  const eyebrow = container.querySelector('#first-agent [data-ui="eyebrow"]')
-  expect(eyebrow?.textContent).toBe("Your first agent")
-  expect(eyebrow?.querySelector('span[aria-hidden="true"]')).not.toBeNull()
+  const main = container.querySelector("main#content")
+  const sections = [...(main?.children ?? [])]
+  expect(sections).toHaveLength(8)
+  for (const section of sections) {
+    expect(section.tagName).toBe("SECTION")
+    // Siblings, so ui.css applies the section gap once.
+    expect(section.getAttribute("data-ui"), section.id).toBe("section")
+    expect(section.children).toHaveLength(1)
+    expect(section.firstElementChild?.getAttribute("data-ui"), section.id).toBe("container")
+  }
+  expect(container.querySelectorAll("h1")).toHaveLength(1)
+  const headings = [...container.querySelectorAll('[data-ui="section-heading"]')]
+  expect(headings).toHaveLength(6)
+  for (const heading of headings) expect(heading.firstElementChild?.tagName).toBe("H2")
+  expect(container.querySelector('[data-ui="eyebrow"]')).toBeNull()
 })

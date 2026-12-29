@@ -5,12 +5,13 @@ import type { ComponentType, ReactNode } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, it, vi } from "vitest"
 import { useMDXComponents } from "../mdx-components"
-import { CodeHeaderRow, TabPill } from "./components/mdx/CodeBlock"
+import { TabPill } from "./components/mdx/CodeBlock"
+import { CodeGroup } from "./components/mdx/CodeGroup"
 import { ReadingLayout } from "./components/ReadingLayout"
 import RootLayout from "./layout"
 
 vi.mock("next/font/google", () => ({
-  Inter: () => ({ variable: "font-inter" }),
+  Hanken_Grotesk: () => ({ variable: "font-hanken" }),
   JetBrains_Mono: () => ({ variable: "font-mono" }),
 }))
 vi.mock("./components/Header", () => ({ Header: () => <header>header</header> }))
@@ -94,20 +95,39 @@ describe("skip link and landmarks", () => {
     for (const path of [
       "components/homepage/DeveloperHome.tsx",
       "blog/page.tsx",
+      "blog/[slug]/page.tsx",
       "blog/tags/[tag]/page.tsx",
       "not-found.tsx",
+      "components/ErrorPage.tsx",
     ]) {
       expect(read(path), path).toMatch(/<main id="content" tabIndex=\{-1\}/)
     }
   })
 })
 
-describe("Fraunces removal", () => {
-  it("no longer loads Fraunces or uses the display font", () => {
+describe("fonts", () => {
+  it("puts both font variables on <html>, so every route shares them", () => {
+    expect(renderRoot().documentElement.className.split(" ")).toEqual(["font-hanken", "font-mono"])
+  })
+
+  it("preloads only the text face, and loads a true italic", () => {
+    const fonts = read("fonts.ts")
+    const [text = "", italic = "", mono = ""] = [...fonts.matchAll(/_\w+\(\{([^}]*)\}\)/g)].map(
+      (m) => m[1] as string,
+    )
+    expect(text).not.toContain("preload")
+    expect(italic).toContain('style: ["italic"]')
+    expect(italic).toContain("preload: false")
+    expect(mono).toContain("preload: false")
+  })
+
+  it("no longer loads Inter, Fraunces or a display font", () => {
     const files = [...sourceFiles(appDir), resolve(appDir, "../mdx-components.tsx")]
     for (const file of files) {
       const source = readFileSync(file, "utf8")
-      expect(source, file).not.toMatch(/Fraunces|--font-fraunces|font-display|'opsz'|'SOFT'/)
+      expect(source, file).not.toMatch(
+        /Fraunces|--font-fraunces|--font-inter|font-display|'opsz'|'SOFT'/,
+      )
     }
   })
 })
@@ -125,13 +145,29 @@ describe("keyboard-reachable scroll regions", () => {
     expect(wrapper?.getAttribute("tabindex")).toBe("0")
   })
 
-  it("wraps code tabs onto a new row instead of scrolling them", () => {
-    const html = renderToStaticMarkup(<CodeHeaderRow left={<span>a.ts</span>} right={null} />)
+  it("scrolls code tabs in one row that the selected, focusable tab makes reachable", () => {
+    const html = renderToStaticMarkup(
+      <CodeGroup>
+        <pre data-language="ts">
+          <code>const a = 1</code>
+        </pre>
+        <pre data-language="js">
+          <code>var a = 1</code>
+        </pre>
+      </CodeGroup>,
+    )
     const strip = new DOMParser()
       .parseFromString(html, "text/html")
-      .querySelector("[data-code-header] > div")
-    expect(strip?.className).toContain("flex-wrap")
-    expect(read("styles/prose.css")).not.toMatch(/\[data-code-header\][^{]*\{[^}]*overflow-x: auto/)
+      .querySelector("[data-code-tabs][role='tablist']")
+    expect(strip?.querySelectorAll('[role="tab"][tabindex="0"]')).toHaveLength(1)
+    expect(read("styles/ui.css")).toMatch(/\[data-code-tabs\] \{[^}]*overflow-x: auto/)
+  })
+
+  it("shows the source panel on marketing pages with the docs' code frame", () => {
+    const panel = read("components/homepage/CodePanel.tsx")
+    expect(panel).toMatch(/import \{[^}]*CodeHeaderRow[^}]*\} from "\.\.\/mdx\/CodeBlock"/)
+    expect(panel).toContain("data-code-frame")
+    expect(read("components/homepage/homepage.module.css")).not.toMatch(/\.code(Panel|Heading)\b/)
   })
 
   it("lets a long file-name tab break after each slash", () => {
@@ -140,42 +176,32 @@ describe("keyboard-reachable scroll regions", () => {
   })
 })
 
-describe("homepage tokens", () => {
-  it("uses tokens for every colour, and the AA olive for accent text", () => {
+describe("framework page tokens", () => {
+  it("uses tokens for every colour", () => {
     const css = read("components/homepage/homepage.module.css")
     expect(css).not.toMatch(/#[0-9a-f]{3,6}\b/i)
-    // The one olive text use: the hero's .runtime line.
-    expect(css.match(/(^|\s)color: var\(--color-olive\);/gm)).toHaveLength(1)
   })
 
-  // jsdom has no layout, so this pins the rules that keep the one-column
-  // takeaway inside its panel at 375px (the one-line chip was 335px in a
-  // 295px content box and dragged the headline out with it).
-  it("lets the one-column takeaway shrink and wrap its chip, never the hero's", () => {
-    const css = read("components/homepage/homepage.module.css")
-    const oneColumn = mediaBlocks(css, "(max-width: 760px)").join("\n")
-    expect(oneColumn).toMatch(/\.takeaway > div \{\s*min-width: 0;\s*\}/)
-    expect(oneColumn).toMatch(/\.takeaway \.command \{\s*white-space: normal;\s*\}/)
-    const outsideMedia = mediaBlocks(css, "").reduce((rest, block) => rest.replace(block, ""), css)
-    expect(outsideMedia).toMatch(/\.home \.command \{[^}]*white-space: nowrap;/)
-    expect(outsideMedia).not.toMatch(/\.takeaway[^{]*\.command/)
+  // jsdom has no layout, so this pins the rules that keep the scaffold command on
+  // one line inside its column: it scrolls in the chip, and no page wraps it.
+  it("keeps the command chip on one line that scrolls inside its column", () => {
+    const ui = read("styles/ui.css")
+    expect(ui).toMatch(/\[data-ui="copy-command"\] \{[^}]*max-width: 100%;/)
+    const command = /\[data-ui="copy-command"\] > button > span:first-child \{([^}]*)\}/.exec(
+      ui,
+    )?.[1]
+    expect(command).toContain("min-width: 0;")
+    expect(command).toContain("overflow-x: auto;")
+    expect(command).toContain("white-space: nowrap;")
+    for (const path of [
+      "components/home/home.module.css",
+      "components/homepage/homepage.module.css",
+      "components/homepage/header.module.css",
+      "components/blog/blog.module.css",
+    ]) {
+      expect(read(path), path).not.toMatch(
+        /ommand[^{}]*\{[^}]*(?:white-space: normal|max-width: \d+ch)/,
+      )
+    }
   })
 })
-
-/** Every `@media <query>` block, whole (every block when query is ""). */
-function mediaBlocks(css: string, query: string): string[] {
-  const blocks: string[] = []
-  let at = css.indexOf(`@media ${query}`)
-  while (at !== -1) {
-    let depth = 0
-    let end = css.indexOf("{", at)
-    do {
-      if (css[end] === "{") depth += 1
-      if (css[end] === "}") depth -= 1
-      end += 1
-    } while (depth > 0)
-    blocks.push(css.slice(at, end))
-    at = css.indexOf(`@media ${query}`, end)
-  }
-  return blocks
-}

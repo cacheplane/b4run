@@ -32,7 +32,7 @@ const INDEX: readonly DocsSearchEntry[] = [
     area: "framework",
     href: "/docs/retry",
     title: "Retry",
-    section: "Agent Capabilities",
+    section: "Agent capabilities",
     headings: [{ text: "Backoff", level: 2, anchor: "backoff" }],
     sections: [
       { anchor: null, text: "Retries transient model failures.", terms: [] },
@@ -83,6 +83,7 @@ afterEach(async () => {
   roots.length = 0
   document.body.innerHTML = ""
   vi.unstubAllGlobals()
+  vi.restoreAllMocks()
 })
 
 async function render() {
@@ -168,6 +169,58 @@ describe("docs search dialog", () => {
       ).toContain("Framework")
     },
   )
+
+  it("offers the other audience's matches when a scoped search finds nothing", async () => {
+    const container = await render()
+    await openFromTrigger(container)
+    const elsewhere = () =>
+      dialog()?.querySelector<HTMLButtonElement>("[data-search-elsewhere]") ?? null
+    await type("backoff")
+    expect(elsewhere()).toBeNull()
+
+    await type("connection")
+    expect(options()).toHaveLength(0)
+    expect(status()).toBe("No results for “connection” in Framework. Show 1 result in App.")
+    expect(elsewhere()?.textContent).toBe("Show 1 result in App")
+    await act(async () => elsewhere()?.click())
+    expect(dialog()?.querySelector("select")?.value).toBe("app")
+    expect(options().map((option) => option.textContent)).toEqual([
+      expect.stringContaining("Retry an app connection"),
+    ])
+    expect(elsewhere()).toBeNull()
+    expect(document.activeElement).toBe(input())
+  })
+
+  it("prefers the other audience's full match over a partial one here", async () => {
+    const container = await render()
+    await openFromTrigger(container)
+    await type("retry connection")
+    expect(options().length).toBeGreaterThan(0)
+    expect(dialog()?.querySelector("[data-search-elsewhere]")?.textContent).toBe(
+      "Show 1 result in App",
+    )
+  })
+
+  it("keeps to the part of the screen a phone keyboard leaves visible", async () => {
+    const viewport = Object.assign(new EventTarget(), {
+      scale: 1,
+      offsetTop: 0,
+      height: 800,
+    })
+    vi.stubGlobal("visualViewport", viewport)
+    vi.spyOn(HTMLDialogElement.prototype, "clientHeight", "get").mockReturnValue(800)
+    const container = await render()
+    await openFromTrigger(container)
+    const covered = () => dialog()?.style.getPropertyValue("--visible-bottom")
+    expect(covered()).toBe("0px")
+    Object.assign(viewport, { height: 460, offsetTop: 20 })
+    viewport.dispatchEvent(new Event("resize"))
+    expect(covered()).toBe("320px")
+    expect(dialog()?.style.getPropertyValue("--visible-top")).toBe("20px")
+    Object.assign(viewport, { scale: 2, height: 230 })
+    viewport.dispatchEvent(new Event("resize"))
+    expect(covered()).toBe("320px")
+  })
 
   it("opens as a native modal dialog and fetches the index only on first open", async () => {
     const container = await render()

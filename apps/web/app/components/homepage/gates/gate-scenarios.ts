@@ -48,13 +48,14 @@ export const STATE_LABEL: Readonly<Record<GateState, string>> = {
   skipped: "not involved",
   unreached: "not reached",
 }
-export const STATE_GLYPH: Readonly<Record<GateState, string>> = {
-  passed: "✓",
-  waiting: "‖",
-  stopped: "✕",
-  contained: "▣",
-  skipped: "·",
-  unreached: "·",
+/** Path data on a 16px box; the web font has none of these as characters. */
+export const STATE_PATH: Readonly<Record<GateState, string>> = {
+  passed: "m3 8.5 3.5 3.5L13 4.5",
+  waiting: "M6 4v8M10 4v8",
+  stopped: "m4 4 8 8M12 4l-8 8",
+  contained: "M3 3h10v10H3ZM7 7h2v2H7Z",
+  skipped: "M8 8h.01",
+  unreached: "M8 8h.01",
 }
 
 /** The command the bash scenario sends; the permission test matches exactly this. */
@@ -87,6 +88,8 @@ export interface GateBoard {
   readonly scenario: ScenarioId
   readonly steps: readonly GateStep[]
   readonly result: string
+  /** The result in a few words, reading on from the call. */
+  readonly outcome: string
 }
 
 export const gateScenarios: readonly GateScenario[] = [
@@ -127,7 +130,7 @@ export const gateScenarios: readonly GateScenario[] = [
     explain:
       "deleteUser lives in src/tools/, which every route shares. This route denies it, so it never reaches the model.",
     docsHref: "/docs/tools#scoping-a-routes-tools",
-    docsLabel: "Scoping a route's tools",
+    docsLabel: "Scoping a route’s tools",
   },
   {
     id: "delegate",
@@ -151,7 +154,7 @@ export const gateBoards: readonly GateBoard[] = [
       {
         gate: "scope",
         state: "passed",
-        note: "readFile comes with the workspace, and deny doesn't name it.",
+        note: "readFile comes with the workspace, and deny doesn’t name it.",
       },
       {
         gate: "permission",
@@ -166,23 +169,25 @@ export const gateBoards: readonly GateBoard[] = [
       { gate: "delegation", state: "skipped", note: onlyTask },
     ],
     result: "readFile runs inside the sandbox, and no one is asked.",
+    outcome: "runs in the sandbox.",
   },
   {
     id: "refund",
     scenario: "refund",
     steps: [
-      { gate: "scope", state: "passed", note: "refund is one of this route's own tools." },
+      { gate: "scope", state: "passed", note: "refund is one of this route’s own tools." },
       { gate: "permission", state: "waiting", note: "approve names refund, so a person decides." },
       { gate: "sandbox", state: "unreached", note: "Nothing runs until someone answers." },
       { gate: "delegation", state: "unreached", note: "Nothing runs until someone answers." },
     ],
     result: "The run pauses for approval. Allow it once, or deny it.",
+    outcome: "waits for a person to answer.",
   },
   {
     id: "refund-once",
     scenario: "refund",
     steps: [
-      { gate: "scope", state: "passed", note: "refund is one of this route's own tools." },
+      { gate: "scope", state: "passed", note: "refund is one of this route’s own tools." },
       { gate: "permission", state: "passed", note: "Allowed once. Nothing is saved." },
       {
         gate: "sandbox",
@@ -192,18 +197,20 @@ export const gateBoards: readonly GateBoard[] = [
       { gate: "delegation", state: "skipped", note: onlyTask },
     ],
     result: "refund runs. The next refund asks again.",
+    outcome: "runs. It was allowed once.",
   },
   {
     id: "refund-deny",
     scenario: "refund",
     steps: [
-      { gate: "scope", state: "passed", note: "refund is one of this route's own tools." },
+      { gate: "scope", state: "passed", note: "refund is one of this route’s own tools." },
       { gate: "permission", state: "stopped", note: "Denied. Nothing is saved." },
       { gate: "sandbox", state: "unreached", note: "The call never runs." },
       { gate: "delegation", state: "unreached", note: "The call never runs." },
     ],
     result:
       'refund doesn\'t run. The model gets "[B4_E3001] Permission denied by user: tool refund" as the tool result and can adapt.',
+    outcome: "never runs. It was denied.",
   },
   {
     id: "bash",
@@ -219,6 +226,7 @@ export const gateBoards: readonly GateBoard[] = [
       { gate: "delegation", state: "unreached", note: "Nothing runs until someone answers." },
     ],
     result: "The run pauses for approval. Allow it once, or deny it.",
+    outcome: "waits for a person to answer.",
   },
   {
     id: "bash-once",
@@ -234,7 +242,8 @@ export const gateBoards: readonly GateBoard[] = [
       { gate: "delegation", state: "skipped", note: onlyTask },
     ],
     result:
-      "The command runs inside the sandbox, where curl can't reach example.com, so the download fails.",
+      "The command runs inside the sandbox, where curl can’t reach example.com, so the download fails.",
+    outcome: "runs in the sandbox, with no network.",
   },
   {
     id: "bash-deny",
@@ -247,6 +256,7 @@ export const gateBoards: readonly GateBoard[] = [
     ],
     result:
       'The command doesn\'t run. The model gets "Permission denied by user" as the tool result and can adapt.',
+    outcome: "never runs. It was denied.",
   },
   {
     id: "delete",
@@ -261,7 +271,8 @@ export const gateBoards: readonly GateBoard[] = [
       { gate: "sandbox", state: "unreached", note: "There is no call to check." },
       { gate: "delegation", state: "unreached", note: "There is no call to check." },
     ],
-    result: "The model can't call deleteUser from this route.",
+    result: "The model can’t call deleteUser from this route.",
+    outcome: "is never offered to the model.",
   },
   {
     id: "delegate",
@@ -270,7 +281,7 @@ export const gateBoards: readonly GateBoard[] = [
       {
         gate: "scope",
         state: "skipped",
-        note: "task is internal, so tool scope doesn't apply to it.",
+        note: "task is internal, so tool scope doesn’t apply to it.",
       },
       { gate: "permission", state: "skipped", note: "No approval rule covers this dispatch." },
       { gate: "sandbox", state: "skipped", note: "Nothing has run yet." },
@@ -282,6 +293,7 @@ export const gateBoards: readonly GateBoard[] = [
     ],
     result:
       'task returns "[B4_E3002] Send the translator one reply at a time." translator never starts.',
+    outcome: "is refused before translator starts.",
   },
 ]
 

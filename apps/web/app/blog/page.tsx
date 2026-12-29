@@ -1,9 +1,9 @@
 import { BlogCta } from "../components/blog/BlogCta"
+import styles from "../components/blog/blog.module.css"
 import { FeaturedPostCard } from "../components/blog/FeaturedPostCard"
 import { PostCard } from "../components/blog/PostCard"
 import { getAllPosts, getAllTags, getFeaturedPost } from "../components/blog/post-index"
 import { TagChips } from "../components/blog/TagChips"
-import { Eyebrow } from "../components/ui/Eyebrow"
 import { JsonLd } from "../seo/JsonLd"
 import { resolveBlogIndexSeoPage, toMetadata } from "../seo/resolve"
 import { breadcrumbJsonLd, collectionPageJsonLd } from "../seo/structured-data"
@@ -23,23 +23,28 @@ export default function BlogIndexPage() {
       <JsonLd data={collectionPageJsonLd(seoPage)} />
       <JsonLd data={breadcrumbJsonLd(seoPage)} />
       <main id="content" tabIndex={-1}>
-        <div className="max-w-[960px] mx-auto px-6 md:px-8 py-16">
-          <div className="mb-2">
-            <Eyebrow tone="olive">Blog</Eyebrow>
+        <section data-ui="section" aria-labelledby="blog-title">
+          <div data-ui="container">
+            <div data-ui="section-heading">
+              <h1 id="blog-title">Notes on B4.run</h1>
+              <p>Writing on the agent stack, type-safety, and the tools we’re building.</p>
+            </div>
+            <TagChips tags={tags} />
+            {featured && <FeaturedPostCard post={featured} />}
+            <ul className={styles.grid}>
+              {rest.map((post) => (
+                <li key={post.slug}>
+                  <PostCard post={post} />
+                </li>
+              ))}
+            </ul>
           </div>
-          <h1 className="text-h1 text-ink mb-3">Notes on B4.run</h1>
-          <p className="text-lg text-ink-muted mb-8 max-w-[60ch]">
-            Writing on the agent stack, type-safety, and the tools we're building.
-          </p>
-          <TagChips tags={tags} />
-          {featured && <FeaturedPostCard post={featured} />}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {rest.map((post) => (
-              <PostCard key={post.slug} post={post} />
-            ))}
+        </section>
+        <div data-ui="section">
+          <div data-ui="container">
+            <BlogCta />
           </div>
         </div>
-        <BlogCta />
       </main>
     </>
   )

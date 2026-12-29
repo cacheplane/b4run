@@ -1,14 +1,18 @@
 "use client"
 
+import { Children, isValidElement, type ReactElement, type ReactNode, useId, useState } from "react"
 import {
-  Children,
-  isValidElement,
-  type ReactElement,
-  type ReactNode,
-  useRef,
-  useState,
-} from "react"
-import { CodeHeaderRow, CopyButton, HeadlessPreContext, TabPill, tabLabel } from "./CodeBlock"
+  CodeBody,
+  CodeHeaderRow,
+  CopyButton,
+  HeadlessPreContext,
+  TabPill,
+  tabLabel,
+  useCodeWrap,
+  WrapButton,
+} from "./CodeBlock"
+import { useSectionName } from "./section-name"
+import { onTabListKeyDown } from "./tablist"
 
 interface CodeGroupProps {
   readonly children: ReactNode
@@ -16,6 +20,7 @@ interface CodeGroupProps {
 
 interface PreElementProps {
   readonly "data-language"?: string
+  readonly "data-long-lines"?: boolean
   readonly children?: ReactNode
 }
 
@@ -106,40 +111,62 @@ export function CodeGroup({ children }: CodeGroupProps) {
     .filter((b): b is NormalizedBlock => b !== null)
 
   const [active, setActive] = useState(0)
-  const ref = useRef<HTMLDivElement>(null)
-
-  if (blocks.length === 0) return null
-
   const current = blocks[active] ?? blocks[0]
+  const wrap = useCodeWrap({
+    initial: current?.pre.props["data-long-lines"] === true,
+    ...(current ? { contentKey: current.key } : {}),
+  })
+  const id = useId()
+  const name = useSectionName(wrap.ref, "Code examples")
+
   if (!current) return null
 
   return (
-    <div data-code-frame className="my-6 overflow-hidden">
+    <div data-code-frame className="my-6">
       <CodeHeaderRow
         left={
-          <div role="tablist" className="flex min-w-0 flex-wrap items-end gap-1">
+          // One row that scrolls sideways; the selected tab is focusable, so
+          // the strip is reachable by keyboard.
+          <div
+            role="tablist"
+            aria-label={name}
+            data-code-tabs
+            onKeyDown={(event) => onTabListKeyDown(event, active, setActive)}
+          >
             {blocks.map((b, i) => (
               <TabPill
                 key={b.key}
                 label={b.label}
                 active={active === i}
                 onClick={() => setActive(i)}
+                id={`${id}-tab-${i}`}
+                controls={`${id}-panel`}
               />
             ))}
           </div>
         }
         right={
-          <CopyButton
-            getText={() => ref.current?.textContent ?? ""}
-            {...(current.pre.props["data-language"]
-              ? { language: current.pre.props["data-language"] }
-              : {})}
-          />
+          <>
+            <WrapButton wrap={wrap} />
+            <CopyButton
+              // Per tab, so "Copied" never carries over to code that was not.
+              key={current.key}
+              getText={() => wrap.ref.current?.textContent ?? ""}
+              {...(current.pre.props["data-language"]
+                ? { language: current.pre.props["data-language"] }
+                : {})}
+            />
+          </>
         }
       />
-      <div ref={ref}>
+      <CodeBody
+        wrap={wrap}
+        role="tabpanel"
+        id={`${id}-panel`}
+        aria-labelledby={`${id}-tab-${active}`}
+      >
         <HeadlessPreContext.Provider value={true}>{current.pre}</HeadlessPreContext.Provider>
-      </div>
+      </CodeBody>
     </div>
   )
 }

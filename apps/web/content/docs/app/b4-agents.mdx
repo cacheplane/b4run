@@ -17,9 +17,9 @@ The example needs its own model-provider configuration. Signing in to Codex or C
 
 ## Connect an existing server
 
-Start the example server using its guide. In b4app, open **Settings → Connections**, use the add control, and choose **B4 agent…**. Enter the server address and the exact agent route reported by that server.
+Start the example server using its guide. In Agent Workspace, open **Settings → Connections**, use the add control, and choose **Agent Protocol or B4…**. Keep the **B4** profile, enter the server address, and choose an authentication method. Select **Find chat agents**, pick your agent from the list, and choose **Add**.
 
-A local address can use loopback HTTP. A remote endpoint must use HTTPS. If it requires an API key, use the connection form's credential field rather than putting the key in a URL or conversation.
+A local address can use loopback HTTP. A remote endpoint must use HTTPS. If it requires a credential, choose **Bearer token** or **Named header** under **Authentication** and enter it there rather than putting it in a URL or conversation.
 
 Check that the connection is available before starting a conversation. The app supports compatible agent routes; do not assume every workflow or graph endpoint is interchangeable with an agent.
 
@@ -28,6 +28,41 @@ Check that the connection is available before starting a conversation. The app s
 Under **Settings → B4 projects**, choose **Attach B4 project…** and select the trusted project directory. It needs its B4 configuration and installed project CLI. Configure the environment file if the project needs one, start the server, then connect a discovered agent route.
 
 Registration inspects project code. Only attach a project you trust. The app distinguishes a server it starts from one you started independently; attaching an endpoint does not give it ownership of that process.
+
+## Project sync
+
+Project sync saves snapshots of a B4 project to your hub as you edit it. It is off until you start it. Open **Settings → B4 projects**, choose **Project sync…**, then **Choose folder…**. Choose **Start sync…** to begin, and approve the folder when macOS asks. Sync continues after you close the window, and you can pause it at any time.
+
+### What it copies
+
+It copies the `src`, `test`, and `tests` folders, plus `package.json`, `package-lock.json`, `b4.config.ts`, `tsconfig.json`, and `AGENTS.md`. Within those folders it takes TypeScript, JavaScript, JSON, Markdown, and text files.
+
+Everything else is left out without a message, including a README at the top level, images, and other file types. Your `.env` files, installed packages, and the runtime workspace stay on the Mac. A restored copy has the same gaps, so keep using Git for the full project.
+
+One Mac can sync up to eight projects. Each can have 1,000 files and 8 MiB in total, with no file over 2 MiB.
+
+### What it refuses
+
+The project must be a standalone npm project with a `package-lock.json`, and with `@b4run/cli`, `@b4run/sdk`, `@b4run/langchain`, and `@langchain/langgraph-sdk` among its dependencies. Sync does not start for a project with:
+
+- a pnpm, Yarn, Bun, or Deno lock file, npm workspaces, or dependency overrides
+- install, prepare, or publish scripts
+- a middleware or thread-access file
+- symbolic links, or source files marked as executable
+- hidden files, or names such as `build`, `cache`, or `secrets`, inside `src/app` or `src/tools`
+- text that looks like a credential
+
+The credential check cannot recognize every secret. Check your source before you start.
+
+### History and restore
+
+Each snapshot has a generation number. Edits made close together can share one. Choose **History…** on a project to see its snapshots, then **Restore…** to copy one into a new folder. Your existing files stay as they are, and the copy is not synced or deployed.
+
+Another Mac signed in to the same account can restore a snapshot too. Only one Mac at a time can save to a project.
+
+### Private previews
+
+Backup is the default, and saving a file does not deploy anything. If your hub's operator has granted previews for a project, you can also turn on **Also request automatic private LangSmith previews**. You approve that separately on your Mac. The server then builds approved edits to the agent files listed in the grant and deploys them with test access. Previews may incur charges. Publishing stays manual.
 
 ## Follow a turn
 

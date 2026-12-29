@@ -40,7 +40,7 @@ export function CopyPromptButton({
         state={state}
         messages={{ idle: "", copied: "Prompt copied", error: "Copy failed" }}
         showSuccess={false}
-        className={`text-xs ${isHero ? "" : "mb-4"}`}
+        className={`text-micro ${isHero ? "" : "mb-4"}`}
       />
     </span>
   )

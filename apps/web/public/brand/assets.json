@@ -1,15 +1,15 @@
 {
   "name": "B4.run Brand Assets",
-  "version": "2026-09-12-paper-relay-v1",
-  "description": "B4.run Paper Relay identity kit: D2.2 logos, guidelines, typography, usage proofs, and archived alternatives.",
+  "version": "2026-12-29-family-v2",
+  "description": "B4.run identity kit, B4 Family v2: logos, app icons, guidelines, fonts and a usage sheet.",
   "homepage": "/",
   "downloadUrl": "/brand/b4-run-brand-assets.zip",
   "manifestUrl": "/brand/assets.json",
   "usage": {
-    "summary": "Paper Relay is the approved default. Use ink D2.2 masters on paper and accent fields, and white on dark. Preserve geometry and letter spacing, allow one dot diameter of clear space, and keep taglines separate. These preferences do not change deployed website styling or favicon selection.",
+    "summary": "Use the ink logo on light backgrounds and the white logo on dark ones. Keep one dot diameter of clear space. Do not color, stretch, outline or retype the logo, and keep taglines separate. Lime is a fill, never text on a light surface.",
     "preferredLogo": "logo-horizontal-black-svg",
     "preferredIcon": "icon-black-svg",
-    "guidelinesUrl": "/brand/identity/usage-notes.md"
+    "guidelinesUrl": "/brand/identity/guidelines.md"
   },
   "assets": [
     {
@@ -123,29 +123,29 @@
     },
     {
       "id": "wordmark-relay-svg",
-      "label": "D2.2 wordmark, relay",
+      "label": "Archived: wordmark, lime",
       "type": "logo",
       "format": "svg",
       "url": "/brand/identity/logos/wordmark-relay.svg",
       "background": "dark",
       "recommendedFor": [
-        "brand applications"
+        "historical reference"
       ]
     },
     {
       "id": "compact-relay-svg",
-      "label": "D2.2 compact, relay",
+      "label": "Archived: compact mark, lime",
       "type": "icon",
       "format": "svg",
       "url": "/brand/identity/logos/compact-relay.svg",
       "background": "dark",
       "recommendedFor": [
-        "brand applications"
+        "historical reference"
       ]
     },
     {
       "id": "wordmark-tight-shift-svg",
-      "label": "Archived alternative: D2.2 wordmark, tight-shift",
+      "label": "Archived: wordmark, orange",
       "type": "logo",
       "format": "svg",
       "url": "/brand/identity/logos/wordmark-tight-shift.svg",
@@ -156,7 +156,7 @@
     },
     {
       "id": "compact-tight-shift-svg",
-      "label": "Archived alternative: D2.2 compact, tight-shift",
+      "label": "Archived: compact mark, orange",
       "type": "icon",
       "format": "svg",
       "url": "/brand/identity/logos/compact-tight-shift.svg",
@@ -166,8 +166,19 @@
       ]
     },
     {
+      "id": "guidelines-md",
+      "label": "Brand guidelines",
+      "type": "guide",
+      "format": "md",
+      "url": "/brand/identity/guidelines.md",
+      "background": "not-applicable",
+      "recommendedFor": [
+        "identity guidance"
+      ]
+    },
+    {
       "id": "usage-sheet-png",
-      "label": "Paper Relay brand system usage sheet",
+      "label": "Brand usage sheet",
       "type": "guide",
       "format": "png",
       "url": "/brand/identity/usage-sheet.png",
@@ -182,10 +193,23 @@
     }
   ],
   "palettes": {
-    "shared": {
-      "ink": "#111111",
-      "paper": "#F5F4F0",
-      "dark": "#17181B"
+    "familyV2": {
+      "page": "#FFFFFF",
+      "surface": "#F7F7F8",
+      "surfaceRaised": "#ECECEE",
+      "rule": "#E8E8E8",
+      "ruleStrong": "#8A8A8E",
+      "ink": "#0D0D0D",
+      "inkMuted": "#5D5D5D",
+      "focus": "#0D0D0D",
+      "lime": "#B4CE37",
+      "limeTint": "#EEF4D0",
+      "limeInk": "#2F3A0C",
+      "codePanel": "#0D0D0D",
+      "codeInk": "#ECECEC",
+      "ok": "#1F6F3F",
+      "warn": "#8A5100",
+      "danger": "#962E1F"
     },
     "relay": {
       "accent": "#B4CE37",
@@ -196,9 +220,38 @@
       "tint": "#F9D7C8"
     }
   },
-  "defaultPalette": "relay",
+  "defaultPalette": "familyV2",
   "paletteStatus": {
-    "relay": "approved",
+    "familyV2": "approved",
+    "relay": "archived",
     "tightShift": "archived"
-  }
+  },
+  "fonts": [
+    {
+      "family": "Hanken Grotesk",
+      "role": "text",
+      "weights": [
+        400,
+        500,
+        600
+      ],
+      "license": "OFL-1.1",
+      "files": [
+        "/brand/identity/fonts/HankenGrotesk-400.ttf",
+        "/brand/identity/fonts/HankenGrotesk-500.ttf",
+        "/brand/identity/fonts/HankenGrotesk-600.ttf"
+      ]
+    },
+    {
+      "family": "JetBrains Mono",
+      "role": "code",
+      "weights": [
+        400
+      ],
+      "license": "OFL-1.1",
+      "files": [
+        "/brand/identity/fonts/JetBrainsMono-400.ttf"
+      ]
+    }
+  ]
 }

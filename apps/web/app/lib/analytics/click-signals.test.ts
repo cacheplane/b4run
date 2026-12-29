@@ -32,6 +32,14 @@ describe("classifyClick", () => {
     expect(classifyClick(document.getElementById("b"), ORIGIN)).toMatchObject({ surface: "docs" })
     window.history.pushState({}, "", "/blog/post")
     expect(classifyClick(document.getElementById("b"), ORIGIN)).toMatchObject({ surface: "blog" })
+    window.history.pushState({}, "", "/framework")
+    expect(classifyClick(document.getElementById("b"), ORIGIN)).toMatchObject({
+      surface: "framework",
+    })
+    window.history.pushState({}, "", "/app/download")
+    expect(classifyClick(document.getElementById("b"), ORIGIN)).toMatchObject({
+      surface: "download",
+    })
     window.history.pushState({}, "", "/")
     expect(classifyClick(document.getElementById("b"), ORIGIN)).toMatchObject({ surface: "home" })
   })

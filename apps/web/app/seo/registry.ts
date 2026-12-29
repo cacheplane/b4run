@@ -618,7 +618,7 @@ export const DOCS_SEO_ENTRIES = [
   },
   {
     path: "/docs/app",
-    title: "What is b4app?",
+    title: "What is Agent Workspace?",
     description:
       "Bring Codex, Claude Code, and B4 conversations into one workspace on your Mac, with projects and an iPhone companion.",
     sourcePath: "apps/web/content/docs/app/index.mdx",
@@ -627,63 +627,63 @@ export const DOCS_SEO_ENTRIES = [
     path: "/docs/app/install",
     title: "Install and sign in",
     description:
-      "Prepare your Mac for b4app, check release availability, and understand how the app account differs from your agent provider login.",
+      "Install Agent Workspace on your Mac, and understand how the app account differs from your agent provider login.",
     sourcePath: "apps/web/content/docs/app/install.mdx",
   },
   {
     path: "/docs/app/codex",
     title: "Connect Codex",
     description:
-      "Connect the Codex runtime installed on your Mac to b4app, check its login, and choose a project for your first conversation.",
+      "Connect the Codex runtime installed on your Mac to Agent Workspace, check its login, and choose a project for your first conversation.",
     sourcePath: "apps/web/content/docs/app/codex.mdx",
   },
   {
     path: "/docs/app/claude-code",
     title: "Connect Claude Code",
     description:
-      "Connect your existing Claude Code installation to b4app and understand where runtime authentication and project access are managed.",
+      "Connect your existing Claude Code installation to Agent Workspace and understand where runtime authentication and project access are managed.",
     sourcePath: "apps/web/content/docs/app/claude-code.mdx",
   },
   {
     path: "/docs/app/first-conversation",
     title: "Your first conversation",
     description:
-      "Start a b4app conversation and follow your request through a turn, tool activity, an approval, and the agent response.",
+      "Start an Agent Workspace conversation and follow your request through a turn, tool activity, an approval, and the agent response.",
     sourcePath: "apps/web/content/docs/app/first-conversation.mdx",
   },
   {
     path: "/docs/app/manage-work",
     title: "Manage your work",
     description:
-      "Organize b4app projects and conversations so you can find work, follow its progress, and return to a thread with its context.",
+      "Organize Agent Workspace projects and conversations so you can find work, follow its progress, and return to a thread with its context.",
     sourcePath: "apps/web/content/docs/app/manage-work.mdx",
   },
   {
     path: "/docs/app/iphone",
-    title: "Use b4app on your iPhone",
+    title: "Use Agent Workspace on your iPhone",
     description:
-      "Understand how the b4app iPhone companion follows conversations running on your Mac, including pairing, sync, and availability.",
+      "Understand how the Agent Workspace iPhone companion follows conversations running on your Mac, including pairing, sync, and availability.",
     sourcePath: "apps/web/content/docs/app/iphone.mdx",
   },
   {
     path: "/docs/app/accounts-and-data",
     title: "Accounts, privacy, and sync",
     description:
-      "Understand the b4app account, provider credentials, local conversation data, and what sync means for your Mac and iPhone.",
+      "Understand the Agent Workspace account, provider credentials, local conversation data, and what sync means for your Mac and iPhone.",
     sourcePath: "apps/web/content/docs/app/accounts-and-data.mdx",
   },
   {
     path: "/docs/app/troubleshooting",
     title: "Troubleshooting",
     description:
-      "Match b4app connection, login, and conversation states to concrete recovery steps, starting with the runtime on your Mac.",
+      "Match Agent Workspace connection, login, and conversation states to concrete recovery steps, starting with the runtime on your Mac.",
     sourcePath: "apps/web/content/docs/app/troubleshooting.mdx",
   },
   {
     path: "/docs/app/b4-agents",
     title: "Use a B4 agent",
     description:
-      "Connect a B4 server to b4app, explore the maintained Navlog example, and continue into the framework guides for building agents.",
+      "Connect a B4 server to Agent Workspace, explore the maintained Navlog example, and continue into the framework guides for building agents.",
     sourcePath: "apps/web/content/docs/app/b4-agents.mdx",
   },
 ] as const satisfies readonly DocsSeoEntry[]
@@ -727,14 +727,27 @@ export const DOCS_SEO_PAGES: DocsSeoRegistry = buildDocsSeoRegistry(DOCS_SEO_ENT
 export const HOME_SEO_PAGE: StaticWebSeoPage = {
   path: "/",
   canonical: "https://b4.run/",
-  title: "B4.run: Ridiculous speed. Readable code.",
+  title: "B4.run: Dropbox for agents",
   description:
-    "Build TypeScript agents where files are features: tools, planning, memory, skills, subagents and evals. Scaffold your own app with one command.",
+    "Agent Workspace saves snapshots of your B4 project as you edit it. Run Codex, Claude Code and B4 agents on your Mac, and see which ones need you.",
   kind: "WebPage",
   routeKind: "home",
   breadcrumbs: [],
   lastModified: requireValidLastModified(STATIC_LASTMOD, "/"),
   sourcePath: "apps/web/app/page.tsx",
+}
+export const FRAMEWORK_SEO_PAGE: StaticWebSeoPage = {
+  path: "/framework",
+  canonical: "https://b4.run/framework",
+  title: "B4.run framework: Ridiculous speed. Readable code.",
+  description:
+    "Build TypeScript agents where files are features: tools, planning, memory, skills, subagents and evals. Scaffold your own app with one command.",
+  kind: "WebPage",
+  routeKind: "page",
+  breadcrumbs: [{ label: "Home", href: "/" }, { label: "Framework" }],
+  lastModified: requireValidLastModified(STATIC_LASTMOD, "/framework"),
+  socialImage: "/framework/opengraph-image",
+  sourcePath: "apps/web/app/framework/page.tsx",
 }
 export const PRIVACY_SEO_PAGE: StaticWebSeoPage = {
   path: "/privacy",
@@ -764,7 +777,7 @@ export const DOCS_HOME_SEO_PAGE: StaticWebSeoPage = {
   path: "/docs",
   canonical: "https://b4.run/docs",
   title: "Documentation | B4.run",
-  description: "Use Agent Workspace on your Mac and iPhone, or build agents with the B4 framework.",
+  description: "Use Agent Workspace on your Mac, or build agents with the B4 framework.",
   kind: "WebPage",
   routeKind: "page",
   breadcrumbs: [{ label: "Home", href: "/" }, { label: "Docs" }],
@@ -773,6 +786,7 @@ export const DOCS_HOME_SEO_PAGE: StaticWebSeoPage = {
 }
 export const STATIC_SEO_PAGES: Readonly<Record<string, SeoPage>> = {
   [HOME_SEO_PAGE.path]: HOME_SEO_PAGE,
+  [FRAMEWORK_SEO_PAGE.path]: FRAMEWORK_SEO_PAGE,
   [DOCS_HOME_SEO_PAGE.path]: DOCS_HOME_SEO_PAGE,
   [PRIVACY_SEO_PAGE.path]: PRIVACY_SEO_PAGE,
   [UPDATES_SEO_PAGE.path]: UPDATES_SEO_PAGE,

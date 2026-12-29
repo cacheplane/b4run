@@ -18,6 +18,8 @@ function surfaceFor(element: Element): SignalSurface {
   const path = element.ownerDocument.defaultView?.location.pathname ?? "/"
   if (path === "/docs" || path.startsWith("/docs/")) return "docs"
   if (path === "/blog" || path.startsWith("/blog/")) return "blog"
+  if (path === "/framework") return "framework"
+  if (path === "/app/download") return "download"
   return "home"
 }
 

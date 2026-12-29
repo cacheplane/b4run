@@ -1,31 +1,35 @@
 "use client"
 
-import { useRef } from "react"
+import { useEffect, useRef, useState } from "react"
+import { Icon } from "../ui/Icon"
+import { breakable } from "./breakable"
 import { useDocsHeadings } from "./use-docs-headings"
 
 /**
- * "On this page" for viewports below lg, where the right-rail TOC is hidden.
+ * "On this page" for viewports below xl, where the right-rail TOC is hidden.
  * A native disclosure near the top of the article; picking a heading closes it.
  */
 export function MobileDocsTOC() {
   const { headings } = useDocsHeadings()
   const detailsRef = useRef<HTMLDetailsElement>(null)
+  // Rendered on the server so the title below does not jump when the outline
+  // is read after hydration; a page with no headings drops it once known.
+  const [collected, setCollected] = useState(false)
+  useEffect(() => setCollected(true), [])
 
-  if (headings.length === 0) return null
+  if (collected && headings.length === 0) return null
 
   return (
     <details
       ref={detailsRef}
       data-mobile-docs-toc
-      className="group lg:hidden mb-6 border border-rule text-sm"
+      className="xl:hidden mb-8 rounded-menu bg-surface"
     >
-      <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between px-3 text-ink-muted hover:text-ink [&::-webkit-details-marker]:hidden">
-        <span className="font-semibold text-ink-muted">On this page</span>
-        <span aria-hidden className="text-xs transition-transform group-open:rotate-90">
-          ›
-        </span>
+      <summary data-ui="nav-group">
+        On this page
+        <Icon name="chevronRight" />
       </summary>
-      <nav aria-label="On this page" className="border-t border-rule px-1 py-1">
+      <nav aria-label="On this page" className="pb-2">
         <ul>
           {headings.map((h) => (
             <li key={h.id}>
@@ -35,10 +39,9 @@ export function MobileDocsTOC() {
                   if (detailsRef.current) detailsRef.current.open = false
                 }}
                 data-ui="nav-item"
-                className="flex min-h-11 items-center pr-3 [overflow-wrap:anywhere]"
-                style={{ paddingLeft: h.level === 3 ? 28 : 12 }}
+                data-level={h.level}
               >
-                {h.text}
+                {breakable(h.text)}
               </a>
             </li>
           ))}

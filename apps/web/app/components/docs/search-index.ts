@@ -375,10 +375,18 @@ interface ExtractedDocument {
   readonly sections: readonly DocsSearchSection[]
 }
 
-export function extractSearchDocument(mdx: string): ExtractedDocument {
+/** YAML at the top of a page describes it; it is not something the page says. */
+const FRONTMATTER = /^---\r?\n[\s\S]*?\r?\n---[ \t]*(?:\r?\n|$)/
+
+export function extractSearchDocument(source: string): ExtractedDocument {
+  const mdx = source.replace(FRONTMATTER, "")
   const headings: DocsSearchHeading[] = []
-  const sections: { anchor: string | null; text: string[]; length: number; terms: Set<string> }[] =
-    [{ anchor: null, text: [], length: 0, terms: new Set() }]
+  const sections: {
+    anchor: string | null
+    text: string[]
+    length: number
+    terms: Set<string>
+  }[] = [{ anchor: null, text: [], length: 0, terms: new Set() }]
   // The same slugger `rehype-slug` runs, one instance per document, fed every
   // heading level in document order — that shared state (its duplicate-suffix
   // counter) is what keeps these anchors identical to the ids in the built page.

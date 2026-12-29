@@ -3,6 +3,7 @@ import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } fro
 import type { Capture } from "../../../lib/turn-inspector/capture-types"
 import { getLesson } from "../../../lib/turn-inspector/lessons"
 import { readCaptureAsset } from "../../../lib/turn-inspector/load-capture"
+import { Button } from "../ui/Button"
 import { InspectorFallback } from "./InspectorFallback"
 import { useInspectorActions } from "./inspector-context"
 
@@ -31,6 +32,9 @@ function Loader({ lesson, standalone = false }: { lesson: string; standalone?: b
   const root = useRef<HTMLDivElement>(null)
   const controller = useRef<AbortController | null>(null)
   const loaded = useRef(false)
+  const button = useRef<HTMLButtonElement>(null)
+  // The inspector replaces the button, so it takes over the button's focus.
+  const [takeFocus, setTakeFocus] = useState(false)
   const actions = useInspectorActions()
   const load = useCallback(() => {
     if (controller.current || loaded.current) return
@@ -52,6 +56,7 @@ function Loader({ lesson, standalone = false }: { lesson: string; standalone?: b
         )
           throw new Error("Lesson metadata mismatch")
         loaded.current = true
+        setTakeFocus(document.activeElement === button.current && button.current !== null)
         setCapture(value)
       })
       .catch(() => {
@@ -118,9 +123,10 @@ function Loader({ lesson, standalone = false }: { lesson: string; standalone?: b
       <InspectorFallback lesson={entry} />
       {error && <p role="status">{error}</p>}
       {!capture && (
-        <button type="button" disabled={loading} onClick={load}>
+        // Not `disabled` while loading: that would drop the focus it may hold.
+        <Button ref={button} variant="secondary" aria-disabled={loading} onClick={load}>
           {loading ? "Loading recording…" : error ? "Try again" : "Explore the recorded turn"}
-        </button>
+        </Button>
       )}
       {capture && (
         <Suspense fallback={<p role="status">Opening inspector…</p>}>
@@ -131,6 +137,8 @@ function Loader({ lesson, standalone = false }: { lesson: string; standalone?: b
             }
             sources={entry.sources}
             capture={capture}
+            headingLevel={standalone ? 2 : 3}
+            takeFocus={takeFocus}
             {...(moment ? { moment } : {})}
           />
         </Suspense>

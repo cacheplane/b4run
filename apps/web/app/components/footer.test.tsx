@@ -39,7 +39,7 @@ it("opens same-origin files in a new tab as plain anchors, off-site links with r
   const github = anchor(html, "https://github.com/cacheplane/b4run")
   expect(github).toContain('target="_blank"')
   expect(github).toContain('rel="noopener noreferrer"')
-  for (const href of ["/docs", "/blog", "/privacy"]) {
+  for (const href of ["/app/download", "/framework", "/docs", "/blog", "/privacy"]) {
     const tag = anchor(html, href)
     expect(tag).not.toContain("target=")
     expect(tag).not.toContain("rel=")
@@ -62,11 +62,13 @@ it("tags its calls to action and marks the footer surface", async () => {
     ["https://www.npmjs.com/org/b4run", "footer_npm"],
     [NAVLOG_DEMO_URL, "footer_live_demo"],
     ["/blog/rss.xml", "footer_rss"],
+    ["/app/download", "footer_download"],
+    ["/framework", "footer_framework"],
   ]
   for (const [href, id] of cases) expect(anchor(html, href)).toContain(`data-cta-id="${id}"`)
 })
 
-it("links Updates in the Product column with its call-to-action id when the form is enabled", async () => {
+it("links Updates with its call-to-action id when the form is enabled", async () => {
   const Footer = await loadFooter(true)
   const tag = anchor(renderToStaticMarkup(<Footer />), "/updates")
   expect(tag).toContain('data-cta-id="footer_updates"')
@@ -78,4 +80,36 @@ it("omits the Updates link when the form is not enabled", async () => {
   expect(html).not.toContain('href="/updates"')
   expect(html).not.toContain("footer_updates")
   expect(html).toContain('href="/blog"')
+})
+
+it("groups the links under Product, Resources and Legal headings", async () => {
+  const Footer = await loadFooter(true)
+  const html = renderToStaticMarkup(<Footer />)
+  expect([...html.matchAll(/<h2>([^<]+)<\/h2>/g)].map((m) => m[1])).toEqual([
+    "Product",
+    "Resources",
+    "Legal",
+  ])
+  expect(html).toContain('data-ui="container"')
+})
+
+it("credits LiveLoveApp and keeps the brand kit and legal links", async () => {
+  const Footer = await loadFooter(true)
+  const html = renderToStaticMarkup(<Footer />)
+  expect(html).toContain("Built by <a")
+  expect(html).toContain('>LiveLoveApp<span class="sr-only"> (opens in a new tab)</span></a>')
+  anchor(html, "https://liveloveapp.com")
+  expect(anchor(html, "/brand/b4-run-brand-assets.zip")).toContain("download")
+  for (const file of ["LICENSE", "CODE_OF_CONDUCT.md", "SECURITY.md"])
+    anchor(html, `https://github.com/cacheplane/b4run/blob/main/${file}`)
+  expect(html).not.toContain("—")
+})
+
+it("says it is not affiliated with Dropbox wherever it shows the tagline", async () => {
+  const Footer = await loadFooter(true)
+  const html = renderToStaticMarkup(<Footer />)
+  expect(html).toContain("Dropbox for agents.")
+  expect(html).toContain(
+    "Dropbox is a trademark of Dropbox, Inc. B4.run is not affiliated with Dropbox.",
+  )
 })

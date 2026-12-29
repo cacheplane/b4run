@@ -1,76 +1,361 @@
-/* apps/web/app/styles/ui.css — data-ui primitives, the code frame (shared by
-   Pre, RehypeFigure, CodeGroup and the homepage CodePanel), callouts, tables,
-   tabs and steps, docs chrome one-offs, and the off-site link arrow. Components
-   carry data-ui / data-variant attributes; presentation lives here on the
-   tokens. The rules live in @layer components, so a Tailwind utility on the
-   same element (utilities layer) wins over a primitive default. */
+/* apps/web/app/styles/ui.css — data-ui primitives and layout helpers, the code
+   frame, callouts, tables, tabs, steps, and docs chrome. Components carry
+   data-ui / data-variant attributes; presentation lives here on the tokens.
+   The rules live in @layer components, so a Tailwind utility on the same
+   element (utilities layer) or a CSS module (unlayered) wins over a default.
+
+   LAYOUT HELPERS (plain attributes; no React wrapper needed)
+
+   container        The page column: 1180px including the gutter. The header,
+                    every section and the footer use it, so edges line up.
+                    data-size="reading" narrows it to an article column.
+   section          One section gap. Consecutive sections share it: only the
+                    first has top padding, so a gap never doubles. The sections
+                    must be siblings.
+   section-heading  h2 (or h1) + optional p. data-align="center" to centre.
+   panel            Large borderless surface card, 28px radius.
+                    data-tone="tint" is the lime emphasis surface, one per
+                    view; data-size="half" is one of two panels in a row.
+                    Insets and the 16px gap between surfaces are tokens:
+                    --panel-inset, --panel-inset-half, --card-inset,
+                    --tile-inset, --card-gap.
+   frame            Screenshot / media frame, 16px radius.
+   rows             Hairline list: every child gets a rule above it.
+   text-link        "Learn more ›"; the › is drawn here, never in markup.
+
+     <section data-ui="section" aria-labelledby="x">
+       <div data-ui="container">
+         <div data-ui="section-heading">
+           <h2 id="x">An agent is a folder.</h2>
+           <p>One muted sentence.</p>
+         </div>
+         <div data-ui="panel"> … <a data-ui="text-link" href="/docs">Read the docs</a></div>
+         <ul data-ui="rows"><li>…</li></ul>
+       </div>
+     </section>
+
+   HOVER            Every :hover rule sits in @media (hover: hover): on touch a
+                    hover style sticks after the tap and reads as selected.
+   HIGH CONTRAST    The forced-colors block at the end of this file gives every
+                    borderless surface an edge and every selected state a fill.
+
+   CONTROLS         button (data-variant primary | accent | secondary | ghost,
+                    data-size md | sm | icon; React: ui/Button.tsx),
+                    icon-button, select, copy-command, card, chip, kbd, nav-item, icon.
+                    Every control is at least 44px tall below 1024px. */
+
+:root {
+  /* Icon's arrowUpRight on its 24px grid, cropped to the drawing. */
+  --glyph-arrow-up-right: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='5 5 14 14' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 17 17 7M8 7h9v9'/%3E%3C/svg%3E");
+}
 
 @layer components {
-  /* Off-site links get the arrow from CSS, so an internal link can never carry one.
-     Icon-only links opt out with data-no-arrow. */
-  a[href^="http"]:not([data-no-arrow])::after {
-    content: " ↗";
-    white-space: nowrap;
+  /* ---- Layout helpers ---- */
+  [data-ui="container"] {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: var(--container-page);
+    margin-inline: auto;
+    padding-inline: var(--site-gutter);
+  }
+  [data-ui="container"][data-size="reading"] {
+    max-width: calc(var(--column-reading) + 2 * var(--site-gutter));
   }
 
-  /* Code frame: the dark panel shared by Pre, RehypeFigure, CodeGroup. Ink and
-     rule are restated here so children that use the generic roles follow. This
-     is the template a future dark theme block would follow. */
+  [data-ui="section"] {
+    padding-block: var(--site-section-gap);
+  }
+  [data-ui="section"] + [data-ui="section"] {
+    padding-top: 0;
+  }
+
+  [data-ui="section-heading"] {
+    margin-bottom: var(--space-8);
+  }
+  [data-ui="section-heading"] :is(h1, h2) {
+    max-width: 22ch;
+    margin: 0;
+    font-size: var(--text-section);
+    line-height: var(--text-section--line-height);
+    font-weight: var(--text-section--font-weight);
+    letter-spacing: var(--text-section--letter-spacing);
+  }
+  [data-ui="section-heading"] p {
+    max-width: 56ch;
+    margin: var(--space-5) 0 0;
+    font-size: var(--text-lede);
+    line-height: var(--text-lede--line-height);
+    color: var(--color-ink-muted);
+  }
+  [data-ui="section-heading"][data-align="center"] {
+    text-align: center;
+  }
+  [data-ui="section-heading"][data-align="center"] :is(h1, h2, p) {
+    margin-inline: auto;
+  }
+
+  [data-ui="panel"] {
+    min-width: 0;
+    padding: var(--panel-inset);
+    border-radius: var(--radius-panel);
+    background: var(--color-surface);
+    color: var(--color-ink);
+  }
+  [data-ui="panel"][data-size="half"] {
+    padding: var(--panel-inset-half);
+  }
+  [data-ui="panel"][data-tone="tint"] {
+    background: var(--color-relay-tint);
+  }
+  @media (min-width: 48rem) {
+    [data-ui="section-heading"] {
+      margin-bottom: var(--space-12);
+    }
+  }
+
+  [data-ui="frame"] {
+    min-width: 0;
+    overflow: clip;
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius-frame);
+    background: var(--color-page);
+  }
+
+  [data-ui="rows"] {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  [data-ui="rows"] > * {
+    padding-block: var(--space-4);
+    border-top: 1px solid var(--color-rule);
+  }
+
+  [data-ui="text-link"] {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    /* Hugs its label in a grid or flex column too, so the glyph stays beside it. */
+    width: fit-content;
+    max-width: 100%;
+    min-height: var(--control-lg);
+    border-radius: var(--radius-control);
+    font-size: var(--text-control);
+    line-height: var(--text-control--line-height);
+    font-weight: 600;
+    color: var(--color-ink);
+    text-decoration: none;
+  }
+  @media (hover: hover) {
+    [data-ui="text-link"]:hover {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+  }
+  /* The glyph is out of flow, in room the link keeps for it, so the hover
+     underline runs under the label only. */
+  [data-ui="text-link"]::after {
+    position: absolute;
+    right: 0;
+  }
+  [data-ui="text-link"]:not([href^="http"]) {
+    padding-inline-end: var(--space-3);
+  }
+  [data-ui="text-link"][href^="http"] {
+    padding-inline-end: var(--space-4);
+  }
+  /* The empty alternative text keeps the chevron out of the accessible name. */
+  [data-ui="text-link"]:not([href^="http"])::after {
+    content: "›" / "";
+    font-size: 1.4em;
+    line-height: 1;
+    font-weight: 400;
+    /* The glyph sits low in its em box; this centres it on the letters. */
+    translate: 0 -0.08em;
+  }
+
+  /* Off-site links get the arrow from CSS, so an internal link can never carry one.
+     Icon-only links opt out with data-no-arrow. It is Icon's arrowUpRight as a
+     mask, not a character: neither web font has one, and iOS may draw it as an
+     emoji. The box stays inline (a no-break space, then padding the arrow
+     fills), so it can never wrap onto a line of its own, and nothing is read
+     out. Print shows the address instead (print.css). */
+  @media screen {
+    a[href^="http"]:not([data-no-arrow])::after {
+      content: "\a0";
+      padding-inline-end: 0.7em;
+      background: currentColor;
+      mask: var(--glyph-arrow-up-right) right center / 0.7em 0.7em no-repeat;
+    }
+  }
+
+  /* ---- Code frame ----
+     The one dark panel: Pre, RehypeFigure and CodeGroup in MDX, CodePanel on
+     the marketing pages. Ink and rule are restated here so children that use
+     the generic roles follow. */
   [data-code-frame] {
     --color-ink: var(--color-panel-ink);
     --color-ink-muted: var(--color-panel-muted);
     --color-rule: var(--color-panel-rule);
     --color-rule-strong: var(--color-panel-muted);
     --color-focus: var(--color-panel-accent);
+    min-width: 0;
+    overflow: clip;
+    border-radius: var(--radius-frame);
     background: var(--color-panel);
     color: var(--color-panel-ink);
-    border: 1px solid var(--color-panel-rule);
+  }
+  /* The frame clips, so a ring on a full-bleed child is drawn inside it. */
+  [data-code-frame] pre:focus-visible {
+    border-radius: 0 0 var(--radius-frame) var(--radius-frame);
+    outline-offset: -2px;
   }
   [data-code-header] {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    min-height: var(--space-12);
+    padding-inline: var(--space-5) var(--space-2);
     background: var(--color-panel-strip);
     border-bottom: 1px solid var(--color-panel-rule);
-    gap: 0.5rem;
   }
-  /* Tabs wrap instead of scrolling (see CodeHeaderRow). */
   [data-code-header] > :first-child {
+    display: flex;
     min-width: 0;
+  }
+  /* A CodeGroup's tab pills sit 8px in, so their labels keep the text edge. */
+  [data-code-header]:has([role="tablist"]) {
+    padding-block: var(--space-1);
+    padding-inline-start: var(--space-2);
   }
   [data-code-header] > :last-child {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-3);
     flex-shrink: 0;
   }
-  /* A tab stays on one line until it alone is wider than the strip, then a
-     long file name breaks rather than overflowing the frame. */
-  [data-code-tab] {
+  [data-code-header] a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--control-lg);
+    font-size: var(--text-micro);
+    white-space: nowrap;
+    color: var(--color-panel-muted);
+    text-decoration: underline;
+    text-decoration-color: var(--color-panel-accent);
+    text-underline-offset: 3px;
+  }
+  /* A selected tab or segment is outlined, everywhere on the site: ink on
+     light, lime on the dark panel. The fills alone differ by about 1.1:1. */
+  /* A CodeGroup's tabs keep to one row that scrolls sideways. The selected tab
+     is focusable, so the strip is reachable by keyboard. */
+  [data-code-tabs] {
+    display: flex;
+    gap: var(--space-1);
     min-width: 0;
+    overflow-x: auto;
+    border-radius: var(--radius-pill);
+    scrollbar-width: none;
+  }
+  /* A lone file name breaks after a slash before it overflows the frame. */
+  [data-code-tab] {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    min-width: 0;
+    min-height: var(--control-lg);
+    font-family: var(--font-mono);
+    font-size: var(--text-micro);
+    line-height: var(--text-micro--line-height);
+    text-align: left;
     overflow-wrap: anywhere;
     color: var(--color-panel-dim);
+    transition: color 150ms var(--ease-out);
   }
-  [data-code-tab]:is([data-active="true"], [aria-selected="true"]),
-  [data-code-tab]:hover {
+  [data-code-tab]:is([data-active="true"], [aria-selected="true"]) {
     color: var(--color-panel-ink);
   }
-  [data-code-active-marker] {
-    background: var(--color-panel-accent);
+  @media (hover: hover) {
+    [data-code-tab]:hover {
+      color: var(--color-panel-ink);
+    }
   }
-  /* Edge fades on a horizontally scrolling <pre> (CodeBlock's ScrollFade);
-     --code-fade-bg is the measured background under the code. */
-  [data-code-fade="start"] {
-    background: linear-gradient(to right, var(--code-fade-bg, var(--color-panel)), transparent);
+  [data-code-tab][role="tab"] {
+    flex-shrink: 0;
+    padding-inline: var(--space-3);
+    white-space: nowrap;
+    border: 1px solid transparent;
+    border-radius: var(--radius-pill);
+    transition:
+      color 150ms var(--ease-out),
+      background-color 150ms var(--ease-out);
   }
-  [data-code-fade="end"] {
-    background: linear-gradient(to left, var(--code-fade-bg, var(--color-panel)), transparent);
+  [data-code-tab][role="tab"][aria-selected="true"] {
+    border-color: var(--color-panel-accent);
+    background: var(--color-panel-rule);
+  }
+  /* The strip clips, so the ring is drawn inside the pill. */
+  [data-code-tab][role="tab"]:focus-visible {
+    outline-offset: -2px;
+  }
+  @media (min-width: 64rem) {
+    [data-code-tab][role="tab"] {
+      min-height: var(--control-sm);
+    }
+  }
+  [data-code-copy] {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--control-sm);
+    height: var(--control-sm);
+    border-radius: var(--radius-control);
+    color: var(--color-panel-dim);
+    transition:
+      color 150ms var(--ease-out),
+      background-color 150ms var(--ease-out);
+  }
+  /* Grows the 32px button's hit area to 44px. */
+  [data-code-copy]::after {
+    content: "";
+    position: absolute;
+    inset: -6px;
+  }
+  @media (hover: hover) {
+    [data-code-copy]:hover {
+      color: var(--color-panel-ink);
+      background: var(--color-panel-rule);
+    }
+  }
+  [data-code-copy][data-copied="true"] {
+    color: var(--color-panel-accent);
+  }
+  [data-code-frame] [data-copy-status="error"] {
+    color: var(--color-panel-removed);
   }
   pre {
     font-family: var(--font-mono);
     font-size: var(--text-code);
     line-height: var(--text-code--line-height);
+    tab-size: 2;
   }
   /* Panel colours only inside a frame or prose; a bare <pre> (the homepage
      receipt) sets its own background in its module. */
   [data-code-frame] pre,
   .prose-b4 pre {
+    margin: 0;
+    padding-block: var(--space-5);
+    overflow-x: auto;
     background: var(--color-panel);
     color: var(--color-panel-ink);
+  }
+  /* A <pre> in prose that did not come from a fence (no frame, no line spans). */
+  .prose-b4 pre:not([data-code-frame] pre) {
+    margin-block: var(--space-6);
+    padding-inline: var(--space-5);
+    border-radius: var(--radius-frame);
   }
   /* Shiki line container — rehype-pretty-code wraps each line in <span data-line>
      and emits a literal "\n" newline between adjacent lines. With <pre>'s default
@@ -156,204 +441,430 @@
      wrapper from rehype-pretty-code) don't get block-level line styling. */
   pre [data-line] {
     display: block;
-    padding: 0 0.75rem;
-    border-left: 2px solid transparent;
+    padding-inline: var(--space-5);
+  }
+  /* A numbered line (CodePanel): gutter, then the code. With data-wrap on the
+     <pre> long lines wrap beside the gutter instead of scrolling. */
+  pre [data-line="numbered"] {
+    display: flex;
+    width: max-content;
+    min-width: 100%;
+    padding-inline-start: var(--space-3);
+  }
+  pre [data-line-number] {
+    flex-shrink: 0;
+    min-width: var(--space-8);
+    padding-right: var(--space-3);
+    text-align: right;
+    color: var(--color-panel-dim);
+    user-select: none;
+  }
+  pre[data-wrap] [data-line="numbered"] {
+    width: 100%;
+  }
+  pre[data-wrap] [data-line="numbered"] > :last-child {
+    min-width: 0;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
   }
   /* Highlighted lines (e.g. ```ts {1,3-5} ```) */
   pre [data-highlighted-line] {
     background: color-mix(in srgb, var(--color-panel-accent) 15%, transparent);
-    border-left-color: var(--color-panel-accent);
   }
   /* Diff markers ([!code ++] / [!code --]) */
   pre [data-highlighted-line-id="add"],
   pre .line.diff.add {
-    background: color-mix(in srgb, #c5d985 15%, transparent);
-    border-left-color: #c5d985;
+    background: color-mix(in srgb, var(--color-panel-accent) 15%, transparent);
   }
   pre [data-highlighted-line-id="remove"],
   pre .line.diff.remove {
-    background: color-mix(in srgb, #f0ae95 15%, transparent);
-    border-left-color: #f0ae95;
+    background: color-mix(in srgb, var(--color-panel-removed) 15%, transparent);
   }
 
-  /* Callouts */
+  /* ---- Callouts: a tinted card, no border, no accent bar. The icon and the
+     title share the first line; the body hangs under the title. ---- */
   [data-callout-type] {
-    background: var(--color-relay-tint);
-    border: 1px solid var(--color-rule-strong);
-    border-left: 3px solid var(--color-ink);
-    padding: 1.25rem;
-  }
-  [data-callout-type] > span {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: var(--space-3);
+    padding: var(--space-5);
+    border-radius: var(--radius-card);
+    background: var(--color-surface);
     color: var(--color-ink);
   }
-  [data-callout-label] {
-    color: var(--color-ink);
-    font-size: 0.75rem;
+  /* The icon box is one text line high, so it centres on the first line. */
+  [data-callout-icon] {
+    display: inline-flex;
+    align-items: center;
+    height: calc(var(--text-body-docs) * var(--text-body-docs--line-height));
+    color: var(--color-ink-muted);
+  }
+  [data-callout-type] p[data-callout-label] {
+    margin: 0;
+    font-size: var(--text-body-docs);
+    line-height: var(--text-body-docs--line-height);
     font-weight: 600;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    margin: 0 0 0.5rem;
   }
-  [data-callout-type="tip"] > span {
-    color: var(--color-ok);
+  [data-callout-body] {
+    grid-column: 2;
+    max-width: var(--prose-max);
+  }
+  [data-callout-label] + [data-callout-body] {
+    margin-top: var(--space-1);
+  }
+  [data-callout-body] > :first-child {
+    margin-top: 0;
+  }
+  [data-callout-body] > :last-child {
+    margin-bottom: 0;
+  }
+  [data-callout-type="tip"] {
+    background: var(--color-relay-tint);
+  }
+  [data-callout-type="tip"] :is([data-callout-label], [data-callout-icon]) {
+    color: var(--color-relay-ink);
   }
   [data-callout-type="warn"] {
     background: var(--color-warn-tint);
-    border-color: var(--color-warn);
   }
-  [data-callout-type="warn"] > span {
+  [data-callout-type="warn"] :is([data-callout-label], [data-callout-icon]) {
     color: var(--color-warn);
   }
   [data-callout-type="danger"] {
     background: var(--color-danger-tint);
-    border-color: var(--color-danger);
   }
-  [data-callout-type="danger"] > span {
+  [data-callout-type="danger"] :is([data-callout-label], [data-callout-icon]) {
     color: var(--color-danger);
   }
+  /* On a phone the body runs the card's full width instead of hanging. */
+  @media (max-width: 47.999rem) {
+    [data-callout-label] + [data-callout-body] {
+      grid-column: 1 / -1;
+    }
+  }
+  /* The raised-grey chip muddies a coloured card; the page colour does not. */
+  [data-callout-type] .mdx-inline-code {
+    background: var(--color-page);
+  }
+  @media (min-width: 48rem) {
+    [data-callout-type] {
+      padding: var(--space-6);
+    }
+  }
 
-  /* Tables, tabs, steps */
+  /* ---- Tables, tabs, steps ---- */
   [data-prose-table] {
-    border: 1px solid var(--color-rule);
+    overflow-x: auto;
   }
-  .prose-b4 th,
-  [data-prose-tabs] > [role="tablist"] {
-    background: var(--color-relay-tint);
+  [data-prose-table] table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--text-small);
+    line-height: 1.6;
   }
-  [data-prose-tabs] {
-    border: 1px solid var(--color-rule);
+  /* On a phone the wrapper scrolls; without a floor a prose column is squeezed
+     to a word per line first. */
+  @media (max-width: 47.999rem) {
+    [data-prose-table] :is(th, td) {
+      min-width: 144px;
+    }
   }
-  [data-prose-tabs] [aria-selected="true"] {
-    color: var(--color-ink);
-    border-bottom-color: var(--color-ink);
+  [data-prose-table] :is(th, td) {
+    padding: var(--space-3) var(--space-4) var(--space-3) 0;
+    border-bottom: 1px solid var(--color-rule);
+    text-align: left;
+    vertical-align: top;
   }
-  [data-prose-steps] > li > span {
-    background: var(--color-relay-tint);
-    color: var(--color-ink);
-    border: 1px solid var(--color-rule-strong);
+  [data-prose-table] :is(th, td):last-child {
+    padding-right: 0;
   }
-
-  [data-ui="eyebrow"] {
-    font-family: var(--font-mono);
-    font-size: var(--text-eyebrow);
-    line-height: var(--text-eyebrow--line-height);
-    font-weight: var(--text-eyebrow--font-weight);
-    letter-spacing: var(--text-eyebrow--letter-spacing);
-    text-transform: uppercase;
+  [data-prose-table] th {
+    padding-top: 0;
+    font-weight: 600;
     color: var(--color-ink-muted);
   }
-  [data-ui="eyebrow"][data-tone="olive"] {
-    color: var(--color-olive);
+  @media (min-width: 48rem) {
+    [data-prose-table] [data-align="right"] {
+      text-align: right;
+    }
+    [data-prose-table] [data-align="center"] {
+      text-align: center;
+    }
   }
-  [data-ui="eyebrow"][data-tone="tint"] {
+  /* On a phone a table of three or more columns stacks: each row is a block
+     and each cell after the first names its column (ApiTable's StackingTable). */
+  @media (max-width: 47.999rem) {
+    [data-prose-stack],
+    [data-prose-stack] tbody {
+      display: block;
+    }
+    [data-prose-stack] thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    [data-prose-stack] tbody tr {
+      display: grid;
+      gap: var(--space-2);
+      padding-block: var(--space-4);
+      border-bottom: 1px solid var(--color-rule);
+    }
+    [data-prose-stack] tbody tr:first-child {
+      border-top: 1px solid var(--color-rule);
+    }
+    [data-prose-table] [data-prose-stack] td {
+      min-width: 0;
+      padding: 0;
+      border: 0;
+      overflow-wrap: anywhere;
+    }
+    [data-prose-table] [data-prose-stack] .mdx-inline-code {
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+    [data-prose-stack] td:first-child {
+      font-weight: 600;
+    }
+    /* The header row is hidden here, but still read; the label is for the eye. */
+    [data-prose-stack] td:not(:first-child)::before {
+      content: attr(data-label) / "";
+      display: block;
+      font-size: var(--text-micro);
+      line-height: var(--text-micro--line-height);
+      color: var(--color-ink-muted);
+    }
+    [data-prose-stack] td:empty {
+      display: none;
+    }
+  }
+  [data-prose-tabs] {
+    padding: var(--space-2);
+    border-radius: var(--radius-card);
+    background: var(--color-surface);
+  }
+  [data-prose-tabs] > [role="tablist"] {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1);
+  }
+  [data-prose-tabs] [role="tab"] {
+    min-height: var(--control-lg);
+    padding-inline: var(--space-4);
+    border: 1px solid transparent;
+    border-radius: var(--radius-pill);
+    font-size: var(--text-small);
+    font-weight: 500;
+    color: var(--color-ink-muted);
+  }
+  @media (hover: hover) {
+    [data-prose-tabs] [role="tab"]:hover {
+      color: var(--color-ink);
+    }
+  }
+  [data-prose-tabs] [aria-selected="true"] {
+    border-color: var(--color-ink);
+    background: var(--color-page);
+    color: var(--color-ink);
+  }
+  [data-prose-tabs] > [role="tabpanel"] {
+    padding: var(--space-4);
+  }
+  /* Numbered steps: a tint circle per step, joined by a hairline. */
+  [data-prose-steps] > li {
+    position: relative;
+    display: grid;
+    grid-template-columns: var(--space-8) minmax(0, 1fr);
+    column-gap: var(--space-3);
+    padding-bottom: var(--space-8);
+  }
+  [data-prose-steps] > li:last-child {
+    padding-bottom: 0;
+  }
+  [data-prose-steps] > li + li {
+    margin-top: 0;
+  }
+  [data-prose-steps] > li:not(:last-child)::before {
+    content: "";
+    position: absolute;
+    top: var(--space-10);
+    bottom: var(--space-2);
+    left: var(--space-4);
+    width: 1px;
+    background: var(--color-rule);
+  }
+  [data-step-number] {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--space-8);
+    height: var(--space-8);
+    border-radius: 50%;
+    background: var(--color-relay-tint);
     color: var(--color-relay-ink);
+    font-size: var(--text-small);
+    font-weight: 600;
   }
-  [data-ui="eyebrow"][data-tone="panel"] {
-    color: var(--color-panel-muted);
+  [data-prose-steps] p[data-step-title] {
+    margin: 0 0 var(--space-2);
+    font-weight: 600;
+    line-height: var(--space-8);
+  }
+  [data-step-body] > :is(p, ul, ol) {
+    max-width: var(--prose-max);
+  }
+  [data-step-body] > :last-child {
+    margin-bottom: 0;
+  }
+  @media (min-width: 48rem) {
+    [data-prose-steps] > li {
+      column-gap: var(--space-4);
+    }
   }
 
+  /* ---- Controls ---- */
   [data-ui="button"] {
     display: inline-flex;
     align-items: center;
-    gap: 0.5rem;
-    min-height: 2.75rem;
-    padding: 0 1.25rem;
-    font-size: 0.875rem;
+    justify-content: center;
+    gap: var(--space-2);
+    min-height: var(--control-lg);
+    padding: 0 var(--space-5);
+    border: 1px solid transparent;
+    border-radius: var(--radius-pill);
+    font-size: var(--text-control);
     font-weight: 600;
-    line-height: 1;
+    line-height: 1.2;
     text-decoration: none;
-    border: 1px solid var(--color-ink);
+    background: var(--color-ink);
+    color: var(--color-page);
+    transition:
+      background-color 150ms var(--ease-out),
+      border-color 150ms var(--ease-out);
+  }
+  @media (hover: hover) {
+    [data-ui="button"]:hover {
+      background: color-mix(in srgb, var(--color-ink) 86%, var(--color-page));
+    }
+  }
+  [data-ui="button"][data-variant="accent"] {
     background: var(--color-relay);
     color: var(--color-ink);
-    cursor: pointer;
-    transition:
-      background-color 120ms ease,
-      border-color 120ms ease;
   }
-  [data-ui="button"]:hover {
-    background: var(--color-relay-tint);
+  @media (hover: hover) {
+    [data-ui="button"][data-variant="accent"]:hover {
+      background: color-mix(in srgb, var(--color-relay) 88%, var(--color-ink));
+    }
   }
   [data-ui="button"][data-variant="secondary"] {
     background: transparent;
+    border-color: var(--color-rule-strong);
     color: var(--color-ink);
   }
-  [data-ui="button"][data-variant="secondary"]:hover {
-    background: var(--color-relay-tint);
+  @media (hover: hover) {
+    [data-ui="button"][data-variant="secondary"]:hover {
+      background: var(--color-surface);
+      border-color: var(--color-ink);
+    }
   }
   [data-ui="button"][data-variant="ghost"] {
     background: transparent;
-    border-color: var(--color-rule-strong);
     color: var(--color-ink-muted);
     font-weight: 500;
   }
-  [data-ui="button"][data-variant="ghost"]:hover {
-    color: var(--color-ink);
-    border-color: var(--color-ink);
+  @media (hover: hover) {
+    [data-ui="button"][data-variant="ghost"]:hover {
+      background: var(--color-surface-raised);
+      color: var(--color-ink);
+    }
   }
-  [data-ui="button"][data-size="sm"] {
-    min-height: 2rem;
-    padding: 0 0.75rem;
-    font-size: 0.75rem;
-    font-family: var(--font-mono);
-    font-weight: 500;
+  [data-ui="button"]:disabled {
+    cursor: default;
+    opacity: 0.5;
   }
-  /* Icon-only control: a 44px square target. */
+  /* Icon-only control: a 44px round target. */
   [data-ui="button"][data-size="icon"] {
-    min-height: 2.75rem;
-    width: 2.75rem;
+    width: var(--control-lg);
     padding: 0;
-    justify-content: center;
+  }
+  [data-ui="button"]:is([data-size="md"], [data-size="sm"]) {
+    padding: 0 var(--space-4);
+    font-size: var(--text-small);
+  }
+  /* The compact sizes apply where a pointer is likely; below 1024px every
+     control keeps the 44px target. */
+  @media (min-width: 64rem) {
+    [data-ui="button"][data-size="md"] {
+      min-height: var(--control-md);
+    }
+    [data-ui="button"][data-size="sm"] {
+      min-height: var(--control-sm);
+      padding: 0 var(--space-3);
+    }
   }
 
-  /* The `$ command` chip in the header, mobile menu, homepage and blog CTA.
-     The wrapper positions the result; the whole chip is the copy button
-     (44px tall below md), with the icon in a trailing span. */
+  /* The `$ command` chip in the mobile menu, on marketing pages and in the
+     blog CTA. The wrapper positions the result; the whole chip is the copy
+     button, with the icon in a trailing span. */
   [data-ui="copy-command"] {
     position: relative;
     display: inline-flex;
+    max-width: 100%;
   }
+  /* One line everywhere. Where the chip is wider than its column the command
+     scrolls sideways inside it, beside the copy icon. */
   [data-ui="copy-command"] > button {
     display: inline-flex;
     align-items: center;
-    gap: 0.5rem;
-    min-height: 2.75rem;
-    padding: 0.5rem 0.5rem 0.5rem 1rem;
+    gap: var(--space-3);
+    min-width: 0;
+    min-height: var(--control-lg);
+    padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
+    border-radius: var(--radius-menu);
     font-family: var(--font-mono);
     font-size: var(--text-code);
     line-height: 1.4;
     text-align: left;
-    color: var(--color-ink-muted);
+    color: var(--color-ink);
     background: var(--color-surface);
-    border: 1px solid var(--color-rule);
-    cursor: pointer;
-    transition: border-color 120ms ease;
+    transition: background-color 150ms var(--ease-out);
   }
-  @media (min-width: 48rem) {
+  [data-ui="copy-command"] > button > span:first-child {
+    min-width: 0;
+    overflow-x: auto;
+    white-space: nowrap;
+    scrollbar-width: none;
+  }
+  /* The scaffold command fits a 375px phone's panel at this size. */
+  @media (max-width: 47.999rem) {
     [data-ui="copy-command"] > button {
-      min-height: 0;
+      gap: 0;
+      padding-inline: var(--space-3) var(--space-1);
+      font-size: var(--text-micro);
     }
   }
-  [data-ui="copy-command"] > button:hover {
-    border-color: var(--color-rule-strong);
+  @media (hover: hover) {
+    [data-ui="copy-command"] > button:hover {
+      background: var(--color-surface-raised);
+    }
   }
   [data-ui="copy-command"] > button > span:first-child > span {
-    color: var(--color-olive);
+    color: var(--color-ink-muted);
   }
   [data-ui="copy-command"] > button > span:last-child {
     display: inline-flex;
-    padding: 0.25rem;
-    margin-left: 0.25rem;
+    padding: var(--space-1);
     color: var(--color-ink-muted);
-    transition:
-      color 120ms ease,
-      background-color 120ms ease;
-  }
-  [data-ui="copy-command"] > button:hover > span:last-child {
-    color: var(--color-ink);
-    background: var(--color-relay-tint);
+    transition: color 150ms var(--ease-out);
   }
   [data-ui="copy-command"] > button[data-copied="true"] > span:last-child {
-    color: var(--color-olive);
+    color: var(--color-ink);
+  }
+  @media (hover: hover) {
+    [data-ui="copy-command"] > button:hover > span:last-child {
+      color: var(--color-ink);
+    }
   }
   /* The copy result, beneath the chip and out of flow. */
   [data-ui="copy-command"] > [role="status"]:not(.sr-only) {
@@ -361,14 +872,15 @@
     right: 0;
     top: 100%;
     z-index: 10;
-    margin-top: 0.25rem;
-    padding: 0.125rem 0.5rem;
+    margin-top: var(--space-1);
+    padding: 0 var(--space-2);
+    border-radius: var(--radius-control);
     white-space: nowrap;
     font-family: var(--font-sans);
-    font-size: 0.75rem;
+    font-size: var(--text-small);
+    line-height: var(--text-small--line-height);
     color: var(--color-ink-muted);
-    background: var(--color-surface);
-    border: 1px solid var(--color-rule);
+    background: var(--color-surface-raised);
   }
   [data-ui="copy-command"] > [role="status"][data-copy-status="error"] {
     color: var(--color-danger);
@@ -376,28 +888,30 @@
   [data-ui="copy-command"][data-variant="dark"] {
     --color-focus: var(--color-panel-accent);
   }
-  [data-ui="copy-command"][data-variant="dark"] > button,
-  [data-ui="copy-command"][data-variant="dark"] > [role="status"]:not(.sr-only) {
-    color: var(--color-panel-muted);
-    background: var(--color-panel-strip);
-    border-color: var(--color-panel-rule);
+  [data-ui="copy-command"][data-variant="dark"] > button {
+    color: var(--color-panel-ink);
+    background: var(--color-panel-rule);
   }
-  [data-ui="copy-command"][data-variant="dark"] > button:hover {
-    border-color: var(--color-panel-muted);
+  @media (hover: hover) {
+    [data-ui="copy-command"][data-variant="dark"] > button:hover {
+      background: color-mix(in srgb, var(--color-panel-rule) 85%, var(--color-panel-ink));
+    }
   }
   [data-ui="copy-command"][data-variant="dark"] > button > span:first-child > span,
   [data-ui="copy-command"][data-variant="dark"] > button[data-copied="true"] > span:last-child {
     color: var(--color-panel-accent);
   }
-  [data-ui="copy-command"][data-variant="dark"] > button > span:last-child {
+  [data-ui="copy-command"][data-variant="dark"]
+    > button:not([data-copied="true"])
+    > span:last-child {
     color: var(--color-panel-muted);
   }
-  [data-ui="copy-command"][data-variant="dark"] > button:hover > span:last-child {
-    color: var(--color-panel-ink);
-    background: var(--color-panel-rule);
+  [data-ui="copy-command"][data-variant="dark"] > [role="status"]:not(.sr-only) {
+    color: var(--color-panel-muted);
+    background: var(--color-panel-strip);
   }
   [data-ui="copy-command"][data-variant="dark"] > [role="status"][data-copy-status="error"] {
-    color: var(--color-danger-tint);
+    color: var(--color-panel-removed);
   }
 
   /* An anchor card needs block; a <div data-ui="card"> may carry flex/grid
@@ -406,17 +920,18 @@
     display: block;
   }
   [data-ui="card"] {
-    border: 1px solid var(--color-rule);
-    background: var(--color-page);
+    min-width: 0;
+    padding: var(--card-inset);
+    border-radius: var(--radius-card);
+    background: var(--color-surface);
     color: inherit;
     text-decoration: none;
-    transition:
-      background-color 120ms ease,
-      border-color 120ms ease;
+    transition: background-color 150ms var(--ease-out);
   }
-  a[data-ui="card"]:hover {
-    background: var(--color-relay-tint);
-    border-color: var(--color-rule-strong);
+  @media (hover: hover) {
+    a[data-ui="card"]:hover {
+      background: var(--color-surface-raised);
+    }
   }
 
   [data-ui="icon"] {
@@ -435,24 +950,117 @@
     height: 1.25rem;
   }
 
-  /* Docs sidebar / mobile docs nav / TOC entries. */
-  [data-ui="nav-item"] {
-    display: block;
-    border-left: 3px solid transparent;
+  /* A select in the site's own shape: the arrow is an icon laid over it. */
+  [data-ui="select"] {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    min-width: 0;
+    max-width: 100%;
+  }
+  [data-ui="select"] > select {
+    max-width: 100%;
+    min-height: var(--control-lg);
+    padding-inline: var(--space-3) var(--space-10);
+    border: 1px solid var(--color-rule-strong);
+    border-radius: var(--radius-menu);
+    background: var(--color-page);
+    font-size: var(--text-small);
+    color: var(--color-ink);
+    text-overflow: ellipsis;
+    appearance: none;
+  }
+  [data-ui="select"] > [data-ui="icon"] {
+    position: absolute;
+    right: var(--space-3);
+    rotate: 90deg;
+    pointer-events: none;
+  }
+  /* iOS zooms the page into a field set below 16px, on an iPad too. */
+  @media (max-width: 47.999rem), (pointer: coarse) {
+    [data-ui="select"] > select {
+      font-size: var(--text-body-docs);
+    }
+  }
+
+  /* Docs sidebar / mobile docs nav / TOC entries, and the disclosure row that
+     heads each group: 44px on touch widths, 36px from 1024px. */
+  :is([data-ui="nav-item"], [data-ui="nav-group"]) {
+    display: flex;
+    align-items: center;
+    min-height: var(--control-lg);
+    padding: var(--space-1) var(--space-3);
+    border-radius: var(--radius-control);
+    font-size: var(--text-small);
+    line-height: 1.4;
     color: var(--color-ink-muted);
+    overflow-wrap: anywhere;
     transition:
-      color 120ms ease,
-      background-color 120ms ease;
+      color 150ms var(--ease-out),
+      background-color 150ms var(--ease-out);
   }
-  [data-ui="nav-item"]:hover {
-    color: var(--color-ink);
-    background: var(--color-surface);
+  /* Rails and menus scroll, and would clip a ring drawn outside a full-width row. */
+  :is([data-ui="nav-item"], [data-ui="nav-group"]):focus-visible {
+    outline-offset: -2px;
   }
-  [data-ui="nav-item"]:is([aria-current="page"], [aria-current="location"]) {
-    background: var(--color-relay-tint);
-    color: var(--color-ink);
-    border-left-color: var(--color-ink);
+  [data-ui="nav-item"][data-level="3"] {
+    padding-left: var(--space-6);
+  }
+  [data-ui="nav-group"] {
+    justify-content: space-between;
+    gap: var(--space-2);
+    list-style: none;
     font-weight: 600;
+    color: var(--color-ink);
+  }
+  [data-ui="nav-group"]::-webkit-details-marker {
+    display: none;
+  }
+  @media (hover: hover) {
+    [data-ui="nav-group"]:hover {
+      background: var(--color-surface-raised);
+    }
+  }
+  [data-ui="nav-group"] > [data-ui="icon"] {
+    color: var(--color-ink-muted);
+    transition: transform 150ms var(--ease-out);
+  }
+  [open] > [data-ui="nav-group"] > [data-ui="icon"] {
+    transform: rotate(90deg);
+  }
+  @media (min-width: 64rem) {
+    :is([data-ui="nav-item"], [data-ui="nav-group"]) {
+      min-height: var(--control-md);
+    }
+    [data-rail="toc"] [data-ui="nav-item"] {
+      min-height: var(--control-sm);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    [data-ui="nav-group"] > [data-ui="icon"] {
+      transition: none;
+    }
+  }
+  @media (hover: hover) {
+    [data-ui="nav-item"]:hover {
+      color: var(--color-ink);
+      background: var(--color-surface-raised);
+    }
+  }
+  [data-ui="nav-item"][aria-current] {
+    background: var(--color-relay-tint);
+    color: var(--color-relay-ink);
+    font-weight: 600;
+  }
+  /* The outline's current entry changes while the reader scrolls. A heavier one
+     could wrap to a second line and move every entry below it. */
+  [data-rail="toc"] [data-ui="nav-item"][aria-current] {
+    font-weight: inherit;
+  }
+
+  /* The phone and tablet outline: its one row rounds like the box it opens. */
+  [data-mobile-docs-toc] > [data-ui="nav-group"] {
+    border-radius: var(--radius-menu);
   }
 
   /* Icon buttons in the header and mobile menu (44px targets). */
@@ -460,76 +1068,360 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 2.75rem;
-    height: 2.75rem;
+    width: var(--control-lg);
+    height: var(--control-lg);
+    border: 0;
+    border-radius: var(--radius-pill);
     color: var(--color-ink-muted);
     background: transparent;
-    border: 0;
-    cursor: pointer;
     transition:
-      color 120ms ease,
-      background-color 120ms ease;
+      color 150ms var(--ease-out),
+      background-color 150ms var(--ease-out);
   }
-  [data-ui="icon-button"]:hover {
-    color: var(--color-ink);
-    background: var(--color-surface);
+  @media (hover: hover) {
+    [data-ui="icon-button"]:hover {
+      color: var(--color-ink);
+      background: var(--color-surface-raised);
+    }
   }
 
   /* Tag filter chips on the blog; the active filter carries aria-current="page". */
   [data-ui="chip"] {
     display: inline-flex;
     align-items: center;
-    min-height: 44px;
-    padding: 8px 12px;
-    border: 1px solid var(--color-rule);
+    min-height: var(--control-lg);
+    padding: 0 var(--space-4);
+    border-radius: var(--radius-pill);
+    background: var(--color-surface);
     color: var(--color-ink-muted);
-    font-size: 12px;
+    font-size: var(--text-small);
+    line-height: var(--text-small--line-height);
     text-decoration: none;
     transition:
-      border-color 120ms ease,
-      color 120ms ease;
+      background-color 150ms var(--ease-out),
+      color 150ms var(--ease-out);
   }
-  [data-ui="chip"]:hover {
-    border-color: var(--color-rule-strong);
-    color: var(--color-ink);
+  @media (hover: hover) {
+    [data-ui="chip"]:hover {
+      background: var(--color-surface-raised);
+      color: var(--color-ink);
+    }
   }
   [data-ui="chip"][aria-current="page"] {
-    background: var(--color-relay);
-    color: var(--color-ink);
-    border-color: var(--color-ink);
+    background: var(--color-relay-tint);
+    color: var(--color-relay-ink);
+    font-weight: 600;
+  }
+  @media (min-width: 64rem) {
+    [data-ui="chip"] {
+      min-height: var(--control-sm);
+      padding: 0 var(--space-3);
+    }
   }
 
-  /* Small square keycap / ESC chips. */
+  /* Keycap / ESC chips. */
   [data-ui="kbd"] {
+    padding: 0 var(--space-2);
+    border-radius: var(--radius-control);
     font-family: var(--font-mono);
-    font-size: 10px;
+    font-size: var(--text-micro);
+    line-height: var(--space-5);
     color: var(--color-ink-muted);
-    border: 1px solid var(--color-rule-strong);
-    padding: 0.125rem 0.375rem;
+    background: var(--color-surface-raised);
   }
 
-  /* Docs chrome one-offs: search dialog (the scrim is the dialog element, the
-     panel its first child), page-actions menu, sidebar marker. */
+  /* ---- Reading layout (docs): full-bleed, a tinted rail on the left from
+     768px, the article column, and the TOC from 1280px. The rails stick below
+     the header and scroll on their own. ---- */
+  [data-ui="reading-layout"] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  [data-ui="reading-layout"] > aside {
+    display: none;
+  }
+  [data-ui="reading-layout"] > main {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    max-width: calc(var(--column-reading) + 2 * var(--site-gutter));
+    padding: var(--space-6) var(--site-gutter) var(--space-16);
+  }
+  @media (min-width: 48rem) {
+    [data-ui="reading-layout"] {
+      grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+    }
+    [data-ui="reading-layout"] > aside {
+      position: sticky;
+      top: var(--header-h);
+      align-self: start;
+      height: calc(100dvh - var(--header-h));
+      overflow-y: auto;
+    }
+    /* Rows pad themselves by --space-3, so their text sits on the gutter and
+       lines up with the header logo. */
+    [data-ui="reading-layout"] > aside[data-rail="nav"] {
+      display: block;
+      padding: var(--space-6) calc(var(--site-gutter) - var(--space-3)) var(--space-10);
+      background: var(--color-surface);
+    }
+    [data-ui="reading-layout"] > main {
+      padding-block: var(--space-10) var(--space-20);
+    }
+  }
+  @media (min-width: 80rem) {
+    /* On a wide screen the outline stays beside the article. */
+    [data-ui="reading-layout"] {
+      max-width: var(--container-docs);
+      grid-template-columns:
+        var(--sidebar-width) minmax(0, 1fr)
+        calc(var(--toc-width) + var(--site-gutter));
+    }
+    [data-ui="reading-layout"] > aside[data-rail="toc"] {
+      display: block;
+      padding: var(--space-10) var(--site-gutter) var(--space-10) 0;
+    }
+  }
+
+  /* ---- Docs chrome: the App | Framework switch, the search field, cards that
+     link to other pages, the landing page. ---- */
+  [data-ui="segmented"] {
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    padding: var(--space-1);
+    border-radius: var(--radius-pill);
+    background: var(--color-surface-raised);
+  }
+  [data-ui="segmented"] > a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: var(--control-lg);
+    border: 1px solid transparent;
+    border-radius: var(--radius-pill);
+    font-size: var(--text-small);
+    font-weight: 600;
+    color: var(--color-ink-muted);
+    text-decoration: none;
+    transition: color 150ms var(--ease-out);
+  }
+  @media (hover: hover) {
+    [data-ui="segmented"] > a:hover {
+      color: var(--color-ink);
+    }
+  }
+  [data-ui="segmented"] > a[aria-current] {
+    border-color: var(--color-ink);
+    background: var(--color-page);
+    color: var(--color-ink);
+  }
+  [data-docs-search-trigger] {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    width: 100%;
+    min-height: var(--control-lg);
+    padding-inline: var(--space-3);
+    border: 1px solid var(--color-rule-strong);
+    border-radius: var(--radius-menu);
+    background: var(--color-page);
+    font-size: var(--text-small);
+    color: var(--color-ink-muted);
+    text-align: left;
+    transition: border-color 150ms var(--ease-out);
+  }
+  @media (hover: hover) {
+    [data-docs-search-trigger]:hover {
+      border-color: var(--color-ink);
+    }
+  }
+  [data-docs-search-trigger] > kbd {
+    margin-left: auto;
+  }
+  @media (min-width: 64rem) {
+    [data-ui="segmented"] > a {
+      min-height: var(--control-md);
+    }
+  }
+  /* A card that is one link: title, a muted line, and an arrow on the title's
+     line. Cards in a grid stretch to one height. */
+  a[data-link-card] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-content: start;
+    gap: var(--space-1) var(--space-4);
+    font-size: var(--text-small);
+    line-height: var(--text-small--line-height);
+    color: var(--color-ink-muted);
+  }
+  [data-link-card] > strong {
+    font-size: var(--text-body-docs);
+    line-height: 1.5;
+    font-weight: 600;
+    color: var(--color-ink);
+  }
+  [data-link-card] > [data-ui="icon"] {
+    margin-top: var(--space-1);
+  }
+  @media (hover: hover) {
+    [data-link-card]:hover > [data-ui="icon"] {
+      color: var(--color-ink);
+    }
+  }
+  [data-card-note] {
+    grid-column: 1 / -1;
+  }
+  /* Previous / next: the direction and its arrow, then the page title. */
+  [data-pager-label] {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-size: var(--text-small);
+    line-height: var(--text-small--line-height);
+    color: var(--color-ink-muted);
+  }
+  [data-pager-card] > strong {
+    display: block;
+    margin-top: var(--space-1);
+    font-size: var(--text-body-docs);
+    line-height: 1.5;
+    font-weight: 600;
+  }
+  @media (min-width: 48rem) {
+    [data-pager-card="next"] {
+      grid-column: 2;
+      text-align: right;
+    }
+    [data-pager-card="next"] > [data-pager-label] {
+      justify-content: flex-end;
+    }
+  }
+
+  /* The docs landing has no outline, so its column runs to the header's edge. */
+  [data-ui="reading-layout"] > main:has([data-docs-landing]) {
+    max-width: calc(var(--container-page) + 2 * var(--site-gutter));
+  }
+  @media (min-width: 80rem) {
+    [data-ui="reading-layout"] > main:has([data-docs-landing]) {
+      grid-column: 2 / -1;
+    }
+    [data-ui="reading-layout"]:has([data-docs-landing]) > aside[data-rail="toc"] {
+      display: none;
+    }
+  }
+
+  /* ---- Search dialog (the scrim is the dialog element, the
+     panel its first child) and the page-actions menu. ---- */
   [data-docs-search-dialog] {
     background: color-mix(in srgb, var(--color-ink) 40%, transparent);
   }
   [data-docs-search-dialog] > div {
+    max-width: 640px;
+    border-radius: var(--radius-card);
     background: var(--color-page);
-    border: 1px solid var(--color-rule-strong);
+  }
+  /* The field spans the panel's header, so the header carries the ring. The
+     panel clips, so the ring is drawn inside it. */
+  [data-docs-search-dialog] input:focus-visible {
+    outline: none;
+  }
+  [data-docs-search-dialog] div:has(> input:focus-visible) {
+    border-radius: var(--radius-card) var(--radius-card) 0 0;
+    outline: var(--ring-width) solid var(--color-focus);
+    outline-offset: calc(-1 * var(--ring-width));
+  }
+  [data-docs-search-dialog] button[data-ui="kbd"] {
+    position: relative;
+  }
+  /* Grows the keycap's hit area to 44px. */
+  [data-docs-search-dialog] button[data-ui="kbd"]::after {
+    content: "";
+    position: absolute;
+    inset: -12px -4px;
+  }
+  [data-docs-search-dialog] [role="option"] {
+    margin-inline: var(--space-2);
+    border-radius: var(--radius-menu);
   }
   [data-docs-search-dialog] [data-active="true"] {
     background: var(--color-relay-tint);
   }
-  [data-docs-search-dialog] [data-active="true"] [data-ui="eyebrow"] {
-    color: var(--color-ink);
-  }
   [data-page-actions] [role="menu"] {
+    max-width: calc(100vw - 2 * var(--site-gutter));
+    padding: var(--space-1);
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius-menu);
     background: var(--color-page);
-    border: 1px solid var(--color-rule-strong);
-    max-width: calc(100vw - 3rem);
   }
-  [data-docs-sidebar] > p > span {
-    background: var(--color-relay);
-    border-radius: 50%;
+  [data-page-actions] [role="menuitem"] {
+    border-radius: var(--radius-control);
+  }
+  [data-page-actions] a[role="menuitem"]::after {
+    font-size: var(--text-small);
+    line-height: var(--text-small--line-height);
+    color: var(--color-ink-muted);
+  }
+
+  /* ---- Forced colors (Windows High Contrast) ----
+     The mode drops every author background, so a surface or a state made only of
+     a tint disappears. Surfaces get an edge, selected items the system highlight.
+     Controls with a transparent border get theirs from the mode itself. */
+  @media (forced-colors: active) {
+    :is(
+        [data-ui="panel"],
+        [data-ui="card"],
+        [data-ui="chip"],
+        [data-ui="kbd"],
+        [data-ui="segmented"],
+        [data-ui="copy-command"] > button,
+        [data-callout-type],
+        [data-code-frame],
+        [data-prose-tabs],
+        [data-step-number],
+        [data-mobile-docs-toc],
+        [data-docs-search-dialog] > div
+      ) {
+      border: 1px solid CanvasText;
+    }
+    [data-ui="reading-layout"] > aside[data-rail="nav"] {
+      border-right: 1px solid CanvasText;
+    }
+    a[data-ui="card"] {
+      border-color: LinkText;
+    }
+    a[href^="http"]:not([data-no-arrow])::after {
+      background: LinkText;
+    }
+    :is(
+        [data-ui="nav-item"][aria-current],
+        [data-ui="chip"][aria-current],
+        [data-ui="segmented"] > a[aria-current],
+        [data-prose-tabs] [aria-selected="true"],
+        [data-code-tab][role="tab"][aria-selected="true"]
+      ) {
+      /* Without this the mode paints its own backing behind the text. */
+      forced-color-adjust: none;
+      border-color: Highlight;
+      background: Highlight;
+      color: HighlightText;
+    }
+    /* Filled buttons stay filled, so the primary one still leads. */
+    [data-ui="button"]:is([data-variant="primary"], [data-variant="accent"]) {
+      forced-color-adjust: none;
+      border-color: ButtonText;
+      background: ButtonText;
+      color: ButtonFace;
+    }
+    [data-ui="button"]:is(:disabled, [aria-disabled="true"]) {
+      border-color: GrayText;
+      background: ButtonFace;
+      color: GrayText;
+      opacity: 1;
+    }
+    pre [data-highlighted-line] {
+      outline: 1px solid Highlight;
+      outline-offset: -1px;
+    }
   }
 }

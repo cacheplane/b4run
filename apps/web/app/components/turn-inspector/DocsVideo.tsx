@@ -4,7 +4,7 @@ export function DocsVideo({ clip }: { clip: keyof typeof DOCS_VIDEOS }) {
   const video = DOCS_VIDEOS[clip]
   if (!video) return null
   return (
-    <figure className="my-8 border border-rule bg-surface p-4">
+    <figure className="my-8 rounded-card bg-surface p-4">
       <video
         controls
         playsInline
@@ -13,7 +13,7 @@ export function DocsVideo({ clip }: { clip: keyof typeof DOCS_VIDEOS }) {
         height="600"
         aria-label={video.title}
         poster={video.poster}
-        className="block h-auto w-full"
+        className="block h-auto w-full rounded-menu"
       >
         <source src={video.src} type="video/mp4" />
         <track
@@ -25,7 +25,7 @@ export function DocsVideo({ clip }: { clip: keyof typeof DOCS_VIDEOS }) {
         />
         <a href={video.src}>Download the video</a>
       </video>
-      <figcaption className="mt-3 text-sm text-ink-muted">
+      <figcaption className="mt-3 max-w-[70ch] text-small text-ink-muted">
         {video.title}. {video.duration} seconds · B4 beta 0.1.0 · Navlog (B4). Silent recording with
         descriptive captions. Setup and closing waits trimmed; playback remains at normal speed.{" "}
         <a href={video.transcript}>Read the full transcript</a>.{" "}

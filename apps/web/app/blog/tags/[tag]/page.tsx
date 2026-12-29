@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
-import Link from "next/link"
 import { notFound } from "next/navigation"
 import { BlogCta } from "../../../components/blog/BlogCta"
+import styles from "../../../components/blog/blog.module.css"
 import { PostCard } from "../../../components/blog/PostCard"
 import { getAllTags, getPostsByTag } from "../../../components/blog/post-index"
 import { TagChips } from "../../../components/blog/TagChips"
@@ -35,21 +35,26 @@ export default async function TagPage({ params }: PageProps) {
       <JsonLd data={collectionPageJsonLd(seoPage)} />
       <JsonLd data={breadcrumbJsonLd(seoPage)} />
       <main id="content" tabIndex={-1}>
-        <div className="max-w-[960px] mx-auto px-6 md:px-8 py-16">
-          <Link href="/blog" className="text-sm text-ink-muted hover:text-ink mb-4 inline-block">
-            ← All posts
-          </Link>
-          <h1 className="text-h1 text-ink mb-8">
-            Posts tagged <span className="text-olive">{tag}</span>
-          </h1>
-          <TagChips tags={allTags} activeTag={tag} />
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {posts.map((post) => (
-              <PostCard key={post.slug} post={post} />
-            ))}
+        <section data-ui="section" aria-labelledby="blog-title">
+          <div data-ui="container">
+            <div data-ui="section-heading">
+              <h1 id="blog-title">Posts tagged {tag}</h1>
+            </div>
+            <TagChips tags={allTags} activeTag={tag} />
+            <ul className={styles.grid}>
+              {posts.map((post) => (
+                <li key={post.slug}>
+                  <PostCard post={post} />
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+        <div data-ui="section">
+          <div data-ui="container">
+            <BlogCta />
           </div>
         </div>
-        <BlogCta />
       </main>
     </>
   )

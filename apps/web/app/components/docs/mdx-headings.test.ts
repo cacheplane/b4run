@@ -23,15 +23,18 @@ describe("MDX heading overrides", () => {
     const html = render(tag)
     expect(html).toContain('id="a-heading-slug"')
     expect(html).toContain("A heading")
-    expect(html).toMatch(new RegExp(`^<${tag}[ >]`))
+    expect(html).toMatch(new RegExp(`<${tag} id="a-heading-slug">A heading</${tag}>`))
   })
 })
 
 describe("heading self-links", () => {
-  it.each(["h2", "h3"])("adds a labelled copy-link to <%s> without changing its id", (tag) => {
+  it.each(["h2", "h3"])("puts a labelled copy-link beside <%s>, outside its name", (tag) => {
     const html = render(tag)
-    expect(html).toMatch(new RegExp(`^<${tag} id="a-heading-slug"`))
-    expect(html).toMatch(/<a href="#a-heading-slug"[^>]*>[\s\S]*Copy link to section: A heading/)
+    expect(html).toMatch(
+      new RegExp(
+        `<${tag} id="a-heading-slug">A heading</${tag}><span data-heading-anchor="true"><a href="#a-heading-slug"><span aria-hidden="true">#</span><span class="sr-only">Link to section: (?:<!-- -->)?A heading</span>`,
+      ),
+    )
     expect(html).toContain('role="status"')
   })
 

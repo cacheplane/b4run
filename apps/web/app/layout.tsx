@@ -1,40 +1,28 @@
 import type { Metadata, Viewport } from "next"
-import { Inter, JetBrains_Mono } from "next/font/google"
 import type { ReactNode } from "react"
 import { COLOR } from "../lib/design-tokens"
 import { Footer } from "./components/Footer"
 import { Header } from "./components/Header"
+import { hanken, jetbrainsMono } from "./fonts"
 import { SiteSignals } from "./lib/analytics/SiteSignals"
 import { JsonLd } from "./seo/JsonLd"
 import { SOCIAL_CARD, SOCIAL_SITE_NAME } from "./seo/social"
 import { siteJsonLd } from "./seo/structured-data"
 import "./globals.css"
 
-const inter = Inter({
-  subsets: ["latin"],
-  variable: "--font-inter",
-  display: "swap",
-})
-
-// A metric-adjusted fallback is Arial, which is proportional. A real monospace
-// fallback has the same advance width, so the swap does not move text.
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ["latin"],
-  variable: "--font-jetbrains-mono",
-  display: "swap",
-  adjustFontFallback: false,
-  fallback: ["ui-monospace", "SFMono-Regular", "Menlo", "Consolas", "monospace"],
-})
+/** For pages without their own SEO entry: the home page's line, and both products. */
+const SITE_TITLE = "B4.run: Dropbox for agents"
+const SITE_DESCRIPTION =
+  "Agent Workspace runs Codex, Claude Code and your own B4 agents on your Mac, and shows which ones need you. Build your own with the B4.run TypeScript framework."
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://b4.run"),
   applicationName: "B4.run",
   title: {
-    default: "B4.run: the TypeScript meta-framework for LangGraph.js",
+    default: SITE_TITLE,
     template: "%s | B4.run",
   },
-  description:
-    "B4.run adds file-system routing, route-local tools, generated types, and HMR to your LangGraph.js stack. You keep the runtime and skip the boilerplate.",
+  description: SITE_DESCRIPTION,
   manifest: "/site.webmanifest",
   icons: {
     icon: [
@@ -50,16 +38,14 @@ export const metadata: Metadata = {
     type: "website",
     url: "https://b4.run",
     siteName: SOCIAL_SITE_NAME,
-    title: "B4.run: the TypeScript meta-framework for LangGraph.js",
-    description:
-      "B4.run adds file-system routing, route-local tools, generated types, and HMR to your LangGraph.js stack. You keep the runtime and skip the boilerplate.",
-    // Image is provided by app/opengraph-image.tsx (1200×630, on the paper tokens).
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+    // Image is provided by app/opengraph-image.tsx (1200×630).
   },
   twitter: {
     card: SOCIAL_CARD,
-    title: "B4.run: the TypeScript meta-framework for LangGraph.js",
-    description:
-      "B4.run adds file-system routing, route-local tools, generated types, and HMR to your LangGraph.js stack. You keep the runtime and skip the boilerplate.",
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
     // No twitter-image route: Twitter falls back to the Open Graph image above.
   },
   appleWebApp: {
@@ -76,7 +62,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={`${inter.variable} ${jetbrainsMono.variable}`}>
+    <html lang="en" className={`${hanken.variable} ${jetbrainsMono.variable}`}>
       <body>
         <a href="#content" className="skip-link">
           Skip to content

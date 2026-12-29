@@ -1,49 +1,182 @@
+/* The header bar. It sits in the shared container (`data-ui="container"`), so
+   the logo and the Download pill line up with every section and the footer.
+   63px + the 1px rule is exactly --header-h (64px). */
 .header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
   background: var(--color-page);
-  border-bottom-color: var(--color-rule);
-}
-
-/* The header and footer share the homepage column: 1200px of content with
-   the same side padding as .home in homepage.module.css (40 / 24 / 18px).
-   71px + the 1px bottom border keeps the header exactly --header-h (72px). */
-.bar,
-.column {
-  max-width: var(--column-max);
-  margin-inline: auto;
-  padding-inline: 40px;
+  border-bottom: 1px solid var(--color-rule);
 }
 .bar {
-  height: 71px;
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  height: calc(var(--header-h) - 1px);
 }
-@media (max-width: 760px) {
-  .bar,
-  .column {
-    padding-inline: 24px;
-  }
+/* The header's bar, not the menu's: .phoneDownload asks how much room it has. */
+.header > .bar {
+  container: site-bar / inline-size;
 }
-@media (max-width: 430px) {
-  [data-layout="home"] .bar,
-  [data-layout="home"] .menuSection,
-  [data-layout="home"] ~ footer .column {
-    padding-inline: 18px;
-  }
-}
-
-/* Docs and blog posts are full-width reading layouts whose side columns have
-   24px padding; the header content lines up with the sidebar content. */
-[data-layout="reading"] .bar {
+/* Docs run edge to edge: same gutter, no maximum, so the logo sits over the
+   sidebar's text. Every other page keeps the container its footer uses. */
+[data-layout="docs"] .bar {
   max-width: none;
-  padding-inline: 24px;
 }
 
-/* The desktop nav needs ~910px on one line, and the $ npm create chip is
-   ~340px of that. Nothing in it may wrap; below 1024px the chip gives way
-   (the homepage hero, the mobile menu and the takeaway all show the command). */
+/* The logo's link is as wide as its artwork, so its ring needs more air. */
+.bar > a:focus-visible {
+  outline-offset: 4px;
+}
+
+/* The desktop bar, from 768px. Nothing in it may wrap. Below 1024px the
+   secondary items give way: search loses its label, GitHub is in the footer. */
 .nav {
+  display: none;
+  flex: 1;
+  align-items: center;
+  justify-content: space-between;
   white-space: nowrap;
 }
-@media (max-width: 1023.98px) {
-  .chip {
+.links,
+.actions {
+  display: flex;
+  align-items: center;
+}
+.links {
+  gap: var(--space-5);
+}
+.actions {
+  gap: var(--space-2);
+}
+.link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--control-md);
+  /* Room for the focus ring, cancelled so the text stays on the grid. */
+  margin-inline: calc(-1 * var(--space-2));
+  padding-inline: var(--space-2);
+  border-radius: var(--radius-control);
+  font-size: var(--text-control);
+  font-weight: 500;
+  color: var(--color-ink-muted);
+  text-decoration: none;
+  transition: color 150ms var(--ease-out);
+}
+.link[aria-current="page"] {
+  color: var(--color-ink);
+}
+@media (hover: hover) {
+  .link:hover {
+    color: var(--color-ink);
+  }
+}
+/* An underline as well as the colour, as in the mobile menu. */
+.link[aria-current="page"] {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+}
+.secondary {
+  display: none;
+}
+/* On a phone Download shows where the bar has room for it beside the logo and two
+   44px icons (a 360px screen); on a narrower one it is in the menu. A container
+   query, because it is the bar's room that decides. */
+.phoneDownload {
+  display: none;
+  margin-right: var(--space-1);
+}
+/* 36px to the eye, as in the desktop bar; the pseudo-element is the 44px target. */
+.phoneDownload > a {
+  position: relative;
+  min-height: var(--control-md);
+  padding-inline: var(--space-3);
+}
+.phoneDownload > a::before {
+  content: "";
+  position: absolute;
+  /* Measured from inside the button's 1px border. */
+  inset: calc(-1 * var(--space-1) - 1px) -1px;
+}
+@container site-bar (min-width: 328px) {
+  .phoneDownload {
+    display: block;
+  }
+}
+.mobile {
+  display: flex;
+  align-items: center;
+  margin-left: auto;
+  /* The 44px icon buttons carry 12px of air; pull it back so the glyph's edge,
+     not the target's, sits on the gutter. */
+  margin-right: calc(-1 * var(--space-3));
+}
+/* Tablets are touch screens: the full 44px target until 1024px. */
+@media (max-width: 63.999rem) {
+  .link {
+    min-height: var(--control-lg);
+  }
+}
+@media (min-width: 48rem) {
+  .nav {
+    display: flex;
+  }
+  .mobile {
     display: none;
   }
+}
+@media (min-width: 64rem) {
+  .links {
+    gap: var(--space-6);
+  }
+  .secondary {
+    display: inline-flex;
+  }
+}
+
+/* The mobile menu. Its bar is the header's, rule included, and stays put while
+   the sheet scrolls, so × replaces ☰ and the logo does not move. */
+.menuBar {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  justify-content: space-between;
+  height: var(--header-h);
+  background: var(--color-page);
+  border-bottom: 1px solid var(--color-rule);
+}
+.menuBar > :last-child {
+  margin-right: calc(-1 * var(--space-3));
+}
+/* On a docs page the documentation comes first, then this. */
+.menuSite {
+  margin-top: var(--space-10);
+}
+/* Rows: large type, a hairline between, at least 44px. */
+.menuLink {
+  display: flex;
+  align-items: center;
+  min-height: var(--space-14);
+  border-bottom: 1px solid var(--color-rule);
+  font-size: var(--text-lede);
+  line-height: var(--text-lede--line-height);
+  font-weight: 600;
+  color: var(--color-ink);
+  text-decoration: none;
+}
+.menuLink[aria-current="page"] {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+/* Download, then the scaffold command, both as wide as the sheet. */
+.menuActions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin-top: var(--space-6);
+}
+.menuCommand > button {
+  flex: 1;
+  justify-content: space-between;
 }

@@ -1,0 +1,46 @@
+WEBVTT
+
+00:00:00.400 --> 00:00:01.540
+Hi, I’m Brian.
+
+00:00:01.890 --> 00:00:06.827
+Every agent I build with B4 is just a folder on my Mac.
+
+00:00:07.327 --> 00:00:10.745
+Let’s say our support bot needs to issue refunds.
+
+00:00:11.095 --> 00:00:15.652
+So I’ll add a tool: one file that calls our billing API.
+
+00:00:16.252 --> 00:00:18.151
+Now, refunds are real money,
+
+00:00:18.451 --> 00:00:22.629
+so I’ll add one line to require approval on every call.
+
+00:00:23.229 --> 00:00:27.027
+I save, and that’s it. Project sync watches the folder,
+
+00:00:27.327 --> 00:00:32.644
+so my changes go to my hub on their own, as a new snapshot.
+
+00:00:33.144 --> 00:00:35.803
+From there, once the operator approves it,
+
+00:00:36.103 --> 00:00:39.141
+that snapshot builds as a private LangSmith preview.
+
+00:00:39.541 --> 00:00:41.440
+And the deploy is atomic:
+
+00:00:41.740 --> 00:00:45.538
+the new one only replaces the old once it’s verified.
+
+00:00:46.938 --> 00:00:51.116
+Back on my Mac, I’ll ask the bot for a refund.
+
+00:00:51.466 --> 00:00:55.264
+And before it touches anything, it stops and asks me.
+
+00:00:55.964 --> 00:00:58.623
+I’ll allow it once, and we’re done.

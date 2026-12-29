@@ -2,7 +2,6 @@
 
 import {
   Children,
-  type CSSProperties,
   createContext,
   Fragment,
   type HTMLAttributes,
@@ -10,7 +9,6 @@ import {
   type ReactNode,
   type RefObject,
   useContext,
-  useEffect,
   useRef,
   useState,
 } from "react"
@@ -18,11 +16,14 @@ import { copyCodeEventFor, track } from "../../lib/analytics/client"
 import { SIGNAL_EVENTS } from "../../lib/analytics/events"
 import { CopyStatus, useCopyFeedback } from "../copy-feedback"
 import { Icon } from "../ui/Icon"
+import { type ScrollEdges, useScrollEdges } from "./use-scroll-edges"
 
 interface PreProps extends HTMLAttributes<HTMLPreElement> {
   readonly children?: ReactNode
   readonly "data-language"?: string
   readonly "data-theme"?: string
+  /** A line too long to be code, such as a prompt (mdx-components.tsx). */
+  readonly "data-long-lines"?: boolean
 }
 
 /**
@@ -63,6 +64,7 @@ export function tabLabel(language: string | undefined, title: string | undefined
 export function Pre({ children, className, ...rest }: PreProps) {
   const ref = useRef<HTMLPreElement>(null)
   const headless = useContext(HeadlessPreContext)
+  const wrap = useCodeWrap({ initial: rest["data-long-lines"] === true })
   const title = (rest as Record<string, unknown>)["data-rehype-pretty-code-title"] as
     | string
     | undefined
@@ -70,39 +72,107 @@ export function Pre({ children, className, ...rest }: PreProps) {
 
   if (headless) {
     return (
-      <ScrollFade scrollerRef={ref}>
-        <pre ref={ref} className={`overflow-x-auto pl-3 pr-4 py-3 ${className ?? ""}`} {...rest}>
-          {children}
-        </pre>
-      </ScrollFade>
+      <pre ref={ref} {...(className ? { className } : {})} {...rest}>
+        {children}
+      </pre>
     )
   }
 
   const label = tabLabel(language, title)
 
   return (
-    <div data-code-frame className="relative my-6 overflow-hidden">
+    <div data-code-frame className="my-6">
       <CodeHeaderRow
         left={<TabPill label={label} active />}
         right={
-          <CopyButton
-            getText={() => ref.current?.textContent ?? ""}
-            {...(language ? { language } : {})}
-          />
+          <>
+            <WrapButton wrap={wrap} />
+            <CopyButton
+              getText={() => ref.current?.textContent ?? ""}
+              {...(language ? { language } : {})}
+            />
+          </>
         }
       />
-      <ScrollFade scrollerRef={ref}>
-        <pre ref={ref} className={`overflow-x-auto pl-3 pr-4 py-3 ${className ?? ""}`} {...rest}>
+      <CodeBody wrap={wrap}>
+        <pre ref={ref} {...(className ? { className } : {})} {...rest}>
           {children}
         </pre>
-      </ScrollFade>
+      </CodeBody>
     </div>
   )
 }
 
+export interface CodeWrap {
+  readonly ref: RefObject<HTMLDivElement | null>
+  readonly wrapped: boolean
+  readonly edges: ScrollEdges
+  readonly toggle: () => void
+}
+
 /**
- * Header bar used above the code body: left-aligned tab pill(s) plus the copy
- * button pinned to the right. The active pill renders its own underline.
+ * Whether a block's long lines wrap. Code scrolls sideways and a prompt wraps
+ * until the reader says otherwise. `contentKey` changes when the block does.
+ */
+export function useCodeWrap({
+  initial,
+  contentKey,
+}: {
+  readonly initial: boolean
+  readonly contentKey?: string
+}): CodeWrap {
+  const ref = useRef<HTMLDivElement>(null)
+  const [choice, setChoice] = useState<boolean | null>(null)
+  const wrapped = choice ?? initial
+  const edges = useScrollEdges(ref, {
+    selector: "pre",
+    contentKey: `${contentKey}:${wrapped}`,
+  })
+  return { ref, wrapped, edges, toggle: () => setChoice(!wrapped) }
+}
+
+/** The code under the header, with its cut-off edges marked. */
+export function CodeBody({
+  wrap,
+  children,
+  ...rest
+}: {
+  readonly wrap: CodeWrap
+  readonly children: ReactNode
+} & HTMLAttributes<HTMLDivElement>) {
+  return (
+    <div
+      {...rest}
+      ref={wrap.ref}
+      data-code-body
+      data-scroll-edges={wrap.edges}
+      {...(wrap.wrapped ? { "data-wrapped": true } : {})}
+    >
+      {children}
+    </div>
+  )
+}
+
+/** Offered only where a line runs past the edge, or did before it wrapped. */
+export function WrapButton({ wrap }: { readonly wrap: CodeWrap }) {
+  if (!wrap.wrapped && wrap.edges === "none") return null
+  return (
+    <button
+      type="button"
+      data-code-wrap
+      aria-pressed={wrap.wrapped}
+      aria-label="Wrap long lines"
+      onClick={wrap.toggle}
+    >
+      Wrap
+    </button>
+  )
+}
+
+/**
+ * Header bar above the code body, in docs and on the marketing pages: file
+ * name or tabs on the left, the copy button (and any source link) on the
+ * right. Presentation lives in ui.css under `[data-code-frame]`.
  */
 export function CodeHeaderRow({
   left,
@@ -112,50 +182,28 @@ export function CodeHeaderRow({
   readonly right: ReactNode
 }) {
   return (
-    <div data-code-header className="flex items-end justify-between pl-[18px] pr-3 pt-2">
-      {/* Tabs wrap onto a second row rather than scroll: a scrolling strip
-          is a keyboard-unreachable scroll region (axe scrollable-region-focusable). */}
-      <div className="flex min-w-0 flex-wrap items-end gap-1">{left}</div>
-      <div className="pb-1.5">{right}</div>
+    <div data-code-header>
+      <div>{left}</div>
+      <div>{right}</div>
     </div>
   )
 }
 
-/** File paths may break after each "/" before any mid-name break. */
-function breakablePath(label: string): ReactNode {
-  const parts = label.split("/")
-  return parts.map((part, i) =>
-    i < parts.length - 1 ? (
-      // biome-ignore lint/suspicious/noArrayIndexKey: path segments are positional
-      <Fragment key={i}>
-        {part}/<wbr />
-      </Fragment>
-    ) : (
-      part
-    ),
-  )
-}
-
+/** A file name: plain text for a single block, a pill tab when it has an `onClick`. */
 export function TabPill({
   label,
   active,
   onClick,
+  id,
+  controls,
 }: {
   readonly label: string
   readonly active: boolean
   readonly onClick?: () => void
+  readonly id?: string
+  readonly controls?: string
 }) {
-  const isButton = typeof onClick === "function"
-  const baseClasses = "relative px-2 py-1.5 text-left font-mono text-xs transition-colors"
-  const underline = active ? (
-    <span
-      aria-hidden
-      data-code-active-marker
-      className="absolute left-1 right-1 -bottom-px h-[2px]"
-    />
-  ) : null
-
-  if (isButton) {
+  if (onClick) {
     return (
       <button
         type="button"
@@ -163,25 +211,31 @@ export function TabPill({
         data-code-tab
         role="tab"
         aria-selected={active}
-        className={baseClasses}
+        tabIndex={active ? 0 : -1}
+        {...(id ? { id } : {})}
+        {...(controls ? { "aria-controls": controls } : {})}
       >
-        {breakablePath(label)}
-        {underline}
+        {label}
       </button>
     )
   }
   return (
-    <span data-code-tab data-active={active} className={baseClasses}>
-      {breakablePath(label)}
-      {underline}
+    <span data-code-tab data-active={active}>
+      <span>
+        {label.split(/(?<=\/)/).map((part, i) => (
+          // biome-ignore lint/suspicious/noArrayIndexKey: segments are positional
+          <Fragment key={i}>
+            {i > 0 && <wbr />}
+            {part}
+          </Fragment>
+        ))}
+      </span>
     </span>
   )
 }
 
 /**
  * Copies `getText()` and shows the result beside the button in a live region.
- * The `after:` inset grows the 28px button's hit area to 44px (it is measured
- * from the padding box, inside the 1px border).
  */
 export function CopyButton({
   getText,
@@ -194,7 +248,7 @@ export function CopyButton({
   const copied = state === "copied"
   return (
     <span className="inline-flex items-center gap-2">
-      <CopyStatus state={state} className="text-xs text-ink-muted" />
+      <CopyStatus state={state} className="text-micro text-ink-muted" />
       <button
         type="button"
         onClick={async () => {
@@ -211,82 +265,12 @@ export function CopyButton({
           }
         }}
         aria-label="Copy code"
+        data-code-copy
         data-copied={copied}
-        className={`relative p-1.5 border transition-colors after:absolute after:-inset-[9px] after:content-[''] ${
-          copied
-            ? "border-panel-accent text-panel-accent"
-            : "border-panel-rule text-panel-dim hover:text-panel-ink hover:border-panel-muted"
-        }`}
       >
         <Icon name={copied ? "check" : "copy"} />
       </button>
     </span>
-  )
-}
-
-/**
- * Wraps a horizontally scrolling `<pre>` with edge fades that appear while
- * there is more code off that edge, so clipped lines read as scrollable.
- */
-function ScrollFade({
-  scrollerRef,
-  children,
-}: {
-  readonly scrollerRef: RefObject<HTMLPreElement | null>
-  readonly children: ReactNode
-}) {
-  const [edges, setEdges] = useState({ start: false, end: false })
-  const [background, setBackground] = useState<string | undefined>(undefined)
-  useEffect(() => {
-    const scroller = scrollerRef.current
-    if (!scroller) return
-    // Fade into whatever the code actually sits on: the panel inside a code
-    // frame, or a caller's own background.
-    for (let el: HTMLElement | null = scroller; el; el = el.parentElement) {
-      const color = getComputedStyle(el).backgroundColor
-      if (color && color !== "transparent" && !/rgba\(.*,\s*0\)$/.test(color)) {
-        setBackground(color)
-        break
-      }
-    }
-    const update = () => {
-      const max = scroller.scrollWidth - scroller.clientWidth
-      const start = scroller.scrollLeft > 1
-      const end = max - scroller.scrollLeft > 1
-      setEdges((prev) => (prev.start === start && prev.end === end ? prev : { start, end }))
-    }
-    update()
-    scroller.addEventListener("scroll", update, { passive: true })
-    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(update)
-    observer?.observe(scroller)
-    return () => {
-      scroller.removeEventListener("scroll", update)
-      observer?.disconnect()
-    }
-  }, [scrollerRef])
-  return (
-    <div
-      className="relative"
-      data-code-scroll-fade={edges.end ? "end" : edges.start ? "start" : "none"}
-      style={background ? ({ "--code-fade-bg": background } as CSSProperties) : undefined}
-    >
-      {children}
-      {/* The gradients live in ui.css ([data-code-fade]) on the panel token. */}
-      <span
-        aria-hidden
-        data-code-fade="start"
-        className={`pointer-events-none absolute inset-y-0 left-0 w-6 transition-opacity ${
-          edges.start ? "opacity-100" : "opacity-0"
-        }`}
-      />
-      <span
-        aria-hidden
-        data-code-fade="end"
-        className={`pointer-events-none absolute inset-y-0 right-0 w-8 transition-opacity ${
-          edges.end ? "opacity-100" : "opacity-0"
-        }`}
-      />
-    </div>
   )
 }
 
@@ -333,13 +317,18 @@ export function RehypeFigure({
   // see the same shape — manual iteration on a possibly-single-child `children`
   // was producing different `el.props` reads under hydration in some MDX
   // configurations.
+  const parts = Children.toArray(children).filter(isValidElement)
+  const wrap = useCodeWrap({
+    initial: parts.some(({ props }) => (props as PreProps)["data-long-lines"] === true),
+  })
   let title: string | undefined
   let preLanguage: string | undefined
   let preChild: ReactNode = null
 
-  for (const c of Children.toArray(children)) {
-    if (!isValidElement(c)) continue
-    const props = (c.props ?? {}) as Record<string, unknown> & { children?: ReactNode }
+  for (const c of parts) {
+    const props = (c.props ?? {}) as Record<string, unknown> & {
+      children?: ReactNode
+    }
     if (c.type === "figcaption") {
       const direct = props["data-rehype-pretty-code-title"]
       if (typeof direct === "string" && direct.length > 0) {
@@ -362,48 +351,42 @@ export function RehypeFigure({
   const label = tabLabel(preLanguage, title)
 
   return (
-    <figure data-code-frame {...rest} className="relative my-6 overflow-hidden">
-      <RehypeFigureHeader
-        label={label}
-        preChild={preChild}
-        {...(preLanguage ? { language: preLanguage } : {})}
-      />
-      <HeadlessPreContext.Provider value={true}>{preChild}</HeadlessPreContext.Provider>
-    </figure>
-  )
-}
-
-function RehypeFigureHeader({
-  label,
-  preChild,
-  language,
-}: {
-  label: string
-  preChild: ReactNode
-  language?: string
-}) {
-  const ref = useRef<HTMLSpanElement>(null)
-  // The DOM <pre> is the next sibling of this header; resolve via the
-  // wrapping figure to find it.
-  const text = () => ref.current?.closest("figure")?.querySelector("pre")?.textContent ?? ""
-  // Silence preChild-unused warning when the header doesn't need it:
-  void preChild
-  return (
-    <span ref={ref}>
+    <figure data-code-frame {...rest} className="my-6">
       <CodeHeaderRow
         left={<TabPill label={label} active />}
-        right={<CopyButton getText={text} {...(language ? { language } : {})} />}
+        right={
+          <>
+            <WrapButton wrap={wrap} />
+            <CopyButton
+              getText={() => wrap.ref.current?.textContent ?? ""}
+              {...(preLanguage ? { language: preLanguage } : {})}
+            />
+          </>
+        }
       />
-    </span>
+      <CodeBody wrap={wrap}>
+        <HeadlessPreContext.Provider value={true}>{preChild}</HeadlessPreContext.Provider>
+      </CodeBody>
+    </figure>
   )
 }
 
 export function InlineCode({
   children,
   className,
+  short = false,
 }: {
   readonly children?: ReactNode
   readonly className?: string
+  /** Stays on one line. Measured on the server (mdx-components.tsx). */
+  readonly short?: boolean
 }) {
-  return <code className={`mdx-inline-code ${className ?? ""}`}>{children}</code>
+  return (
+    <code
+      className={`mdx-inline-code ${className ?? ""}`}
+      {...(short ? { "data-short": true } : {})}
+    >
+      {children}
+    </code>
+  )
 }

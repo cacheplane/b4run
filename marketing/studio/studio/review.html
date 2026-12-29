@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>B4.run · Shot review</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f7f7f8;
+      color: #0d0d0d;
+      font: 16px/1.45 system-ui;
+    }
+    main {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(240px, 24%);
+      max-width: 1480px;
+      margin: auto;
+      gap: 28px;
+      padding: 3vw;
+    }
+    header,
+    footer {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    strong {
+      margin-right: auto;
+    }
+    video {
+      width: 100%;
+      border-radius: 16px;
+      margin: 18px 0;
+      display: block;
+      aspect-ratio: 16/9;
+      background: white;
+      border: 1px solid #dcdcdf;
+    }
+    button {
+      background: white;
+      color: inherit;
+      border: 0;
+      padding: 10px 14px;
+      font: inherit;
+      cursor: pointer;
+      border-radius: 10px;
+    }
+    button:hover {
+      background: #eef4d0;
+    }
+    button[aria-pressed='true'] {
+      background: #0d0d0d;
+      color: white;
+    }
+    header button[aria-pressed='true'] {
+      background: #b4ce37;
+      color: #0d0d0d;
+    }
+    nav {
+      display: grid;
+      gap: 5px;
+      align-content: start;
+    }
+    nav button {
+      text-align: left;
+    }
+    time {
+      display: inline-block;
+      width: 66px;
+      font: 14px monospace;
+      opacity: 0.8;
+    }
+    h1 {
+      font-size: clamp(23px, 2.2vw, 39px);
+      line-height: 1.17;
+      letter-spacing: -0.03em;
+      margin: 22px 0 12px;
+    }
+    p {
+      color: #5f5f63;
+      margin: 0;
+      max-width: 68ch;
+    }
+    @media (max-width: 800px) {
+      main {
+        grid-template-columns: 1fr;
+      }
+      nav {
+        grid-template-columns: 1fr 1fr;
+      }
+      nav button {
+        font-size: 14px;
+        padding: 7px;
+      }
+      time {
+        width: 48px;
+      }
+      strong {
+        width: 100%;
+      }
+    }
+  </style>
+  <main>
+    <section>
+      <header><strong></strong><a href="/">Studio</a></header>
+      <video controls playsinline preload="auto"></video>
+      <footer>
+        <button id="first">First 5 seconds</button
+        ><button id="repeat">Replay shot</button
+        ><button id="full">Play all</button>
+      </footer>
+      <h1></h1>
+    </section>
+    <nav aria-label="Shots"></nav>
+  </main>
+  <script type="module">
+    import { load } from './load.js';
+    const $ = (selector) => document.querySelector(selector);
+    const film = $('video');
+    const { title, cues, shots, duration } = await load(film).catch((e) => {
+      $('h1').textContent = e.message;
+      throw e;
+    });
+    $('strong').textContent = title;
+    let stop = duration,
+      current = 0;
+    function play(start, end = duration) {
+      stop = end;
+      film.currentTime = start;
+      film.play().catch((e) => {
+        if (e.name !== 'AbortError') throw e;
+      });
+    }
+    const buttons = shots.map(({ time, label }, i) => {
+      const button = document.createElement('button');
+      button.textContent = time.toFixed(1) + 's · ' + label;
+      button.onclick = () => play(time, shots[i + 1]?.time);
+      $('nav').append(button);
+      return button;
+    });
+    function update() {
+      const t = film.currentTime;
+      if (t >= stop && stop < duration && !film.paused) {
+        film.pause();
+        stop = duration;
+        return;
+      }
+      current = shots.findLastIndex((s) => s.time <= t + 0.0001);
+      buttons.forEach((button, index) =>
+        button.setAttribute('aria-pressed', String(index === current))
+      );
+      $('h1').textContent = (
+        cues.findLast((c) => c.start <= t) ?? cues[0]
+      ).text;
+    }
+    function tick() {
+      if (!film.paused) update();
+      requestAnimationFrame(tick);
+    }
+    film.onseeked = update;
+    $('#first').onclick = () => play(0, 5);
+    $('#repeat').onclick = () => buttons[current].click();
+    $('#full').onclick = () => play(0);
+    update();
+    tick();
+  </script>
+</html>

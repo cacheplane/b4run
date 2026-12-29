@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>B4.run • Recording studio</title>
+  <style>
+    @font-face {
+      font-family: Hanken;
+      src: url('/font.ttf');
+      font-weight: 100 900;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: auto;
+      max-width: 1680px;
+      padding: clamp(16px, 3vw, 48px);
+      background: #0d0d0d;
+      color: #ffffff;
+      font: 600 18px Hanken, system-ui;
+    }
+    select {
+      max-width: min(100%, 320px);
+      font: inherit;
+      background: #1a1a1a;
+      color: white;
+      padding: 10px;
+      border: 1px solid #3a3a3c;
+      border-radius: 10px;
+    }
+    footer,
+    section {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    #status {
+      margin-left: 1em;
+      color: #b4ce37;
+    }
+    #clock,
+    #status {
+      font: 15px monospace;
+      color: #b4ce37;
+      letter-spacing: 0.08em;
+    }
+    main {
+      display: grid;
+      grid-template-columns: minmax(0, 4fr) minmax(0, 6fr);
+      gap: 3vw;
+      align-items: center;
+    }
+    video {
+      width: 100%;
+      border-radius: 18px;
+      background: #1a1a1a;
+    }
+    #prompter {
+      --size: 1;
+      --rail: 28%;
+      height: clamp(320px, 70dvh, 860px);
+      font-size: calc(clamp(29px, 3.1vw, 52px) * var(--size));
+      position: relative;
+      overflow: hidden;
+      mask-image: linear-gradient(
+        transparent,
+        black 18%,
+        black 81%,
+        transparent
+      );
+    }
+    #prompter::before {
+      content: '';
+      position: absolute;
+      top: var(--rail);
+      left: 0;
+      border: 0.18em solid transparent;
+      border-left: 0.25em solid #b4ce37;
+      transform: translateY(-50%);
+    }
+    #script {
+      position: absolute;
+      inset: var(--rail) 0 auto 0.58em;
+      will-change: transform;
+      font-weight: 600;
+      letter-spacing: -0.025em;
+      line-height: 1.24;
+    }
+    #script p {
+      margin: 0;
+      padding-bottom: 0.32em;
+      overflow-wrap: anywhere;
+      color: #a1a1a6;
+      transition: color 480ms;
+    }
+    #script p[aria-current] {
+      color: white;
+    }
+    #script p.past {
+      color: #77777c;
+    }
+    /* Whether the line fits its time, in the space already under it. */
+    #script p {
+      position: relative;
+    }
+    #script p::after {
+      content: attr(data-fit);
+      position: absolute;
+      left: 0;
+      bottom: 0.2em;
+      font: 400 12px/1 monospace;
+      letter-spacing: 0;
+      color: #77777c;
+    }
+    #script p[data-over]::after {
+      color: #b4ce37;
+    }
+    .pace {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .pace input {
+      width: 4.2em;
+      font: inherit;
+      text-align: center;
+      background: #1a1a1a;
+      color: white;
+      padding: 10px 6px;
+      border: 1px solid #3a3a3c;
+      border-radius: 10px;
+      appearance: textfield;
+    }
+    .pace input::-webkit-inner-spin-button {
+      appearance: none;
+    }
+    .pace button {
+      padding: 10px 14px;
+      font-size: 16px;
+    }
+    .type-controls {
+      display: flex;
+      gap: 6px;
+      margin-left: auto;
+    }
+    .type-controls button {
+      padding: 10px 14px;
+      font-size: 16px;
+    }
+    button,
+    a {
+      font: inherit;
+      padding: 12px 20px;
+      border-radius: 40px;
+      border: 0;
+      color: white;
+      background: #2c2c2e;
+      cursor: pointer;
+    }
+    #record {
+      background: #b4ce37;
+      color: #0d0d0d;
+    }
+    button:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+    footer {
+      margin: 2vh 0;
+      border-top: 1px solid #3a3a3c;
+      padding-top: 3vh;
+    }
+    progress {
+      width: 100%;
+      accent-color: #b4ce37;
+      height: 6px;
+    }
+    meter {
+      width: 110px;
+    }
+    section {
+      margin: 16px 0;
+    }
+    @media (max-width: 800px) {
+      main {
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+      video {
+        max-height: 24dvh;
+      }
+      #prompter {
+        height: 43dvh;
+        font-size: calc(clamp(23px, 4.4vw, 30px) * var(--size));
+      }
+      footer {
+        gap: 8px;
+        padding-top: 12px;
+        margin-top: 8px;
+        font-size: 15px;
+      }
+      footer button,
+      .type-controls button {
+        padding: 10px 12px;
+      }
+      select {
+        max-width: 45vw;
+      }
+      meter {
+        width: 12vw;
+      }
+    }
+  </style>
+  <main>
+    <div>
+      <video id="film" muted playsinline preload="auto"></video>
+      <progress id="bar"></progress>
+      <span id="clock"></span>
+      <span id="status" role="status"></span>
+    </div>
+    <div id="prompter" role="region" aria-label="Narration">
+      <div id="script"></div>
+    </div>
+  </main>
+  <footer inert>
+    <a href="/review" target="_blank">Review</a>
+    <select id="mic" aria-label="Microphone">
+      <option value="">Default microphone</option>
+    </select>
+    <button id="check">Check mic</button>
+    <meter
+      aria-label="Input level"
+      id="level"
+      min="0"
+      max="1"
+      high=".9"
+      optimum=".5"
+    ></meter>
+    <button id="record">Record</button>
+    <button id="preview">Rehearse</button>
+    <select id="speed" aria-label="Rehearse at">
+      <option value="0.75">at 0.75×</option>
+      <option value="1" selected>at 1×</option>
+      <option value="1.25">at 1.25×</option>
+    </select>
+    <button id="stop" disabled>Stop</button>
+    <div class="pace">
+      <button id="slower" aria-label="Slower pace">−</button>
+      <input
+        id="pace"
+        type="number"
+        min="100"
+        max="230"
+        aria-label="Reading pace, words a minute"
+      />
+      <button id="faster" aria-label="Faster pace">+</button>
+      wpm
+    </div>
+    <div class="type-controls">
+      <button id="smaller" aria-label="Smaller narration">A−</button>
+      <button id="larger" aria-label="Larger narration">A+</button>
+    </div>
+  </footer>
+  <div id="takes"></div>
+  <script type="module" src="/studio.js"></script>
+</html>

@@ -12,14 +12,21 @@ export function Observed({ value }: { value: ObservedValue }) {
   const text = typeof value.value === "string" ? value.value : JSON.stringify(value.value, null, 2)
   return <pre className={styles.value}>{text === "" ? "(empty)" : text}</pre>
 }
-export function ActivityDetails({ item }: { item: PublicItem | undefined }) {
+export function ActivityDetails({
+  item,
+  headingLevel = 3,
+}: {
+  item: PublicItem | undefined
+  headingLevel?: 2 | 3
+}) {
   return item ? (
-    <SelectedDetails key={item.id} item={item} />
+    <SelectedDetails key={item.id} item={item} headingLevel={headingLevel} />
   ) : (
     <div className={styles.empty}>Select a message or tool to inspect what the app observed.</div>
   )
 }
-function SelectedDetails({ item }: { item: PublicItem }) {
+function SelectedDetails({ item, headingLevel }: { item: PublicItem; headingLevel: 2 | 3 }) {
+  const Heading = headingLevel === 2 ? "h3" : "h4"
   const [mode, setMode] = useState(item.role === "tool" ? "Result" : "Content")
   const [format, setFormat] = useState<"Tree" | "JSON">("Tree")
   const modes = item.role === "tool" ? ["Arguments", "Result", "Event"] : ["Content", "Event"]
@@ -60,7 +67,7 @@ function SelectedDetails({ item }: { item: PublicItem }) {
         ))}
       </fieldset>
       <div className={styles.detailHeading}>
-        <h4>{item.name || item.role}</h4>
+        <Heading>{item.name || item.role}</Heading>
         {structured && (
           <fieldset className={styles.segmented} aria-label="Value format">
             {(["Tree", "JSON"] as const).map((label) => (

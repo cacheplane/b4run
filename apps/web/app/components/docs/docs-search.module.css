@@ -1,0 +1,63 @@
+/* The search dialog's geometry. Colours and corners are in ui.css under
+   [data-docs-search-dialog]. The panel takes the space that is really visible:
+   --visible-top and --visible-bottom (DocsSearch.tsx) are what a phone keyboard
+   or a panned page covers, which 100dvh does not know about on iOS. */
+.dialog {
+  --inset: var(--space-4);
+  --top: var(--inset);
+  box-sizing: border-box;
+  height: 100dvh;
+  padding: calc(var(--visible-top, 0px) + var(--top)) var(--inset)
+    calc(var(--visible-bottom, 0px) + var(--inset));
+}
+.panel {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-height: min(100%, 720px);
+  overflow: hidden;
+}
+.panel > * {
+  flex-shrink: 0;
+}
+/* The results give way, never the field above them. */
+.results {
+  flex: 0 1 auto;
+  min-height: 0;
+  padding-block: var(--space-2);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.results:empty {
+  display: none;
+}
+/* From a tablet up the panel hangs lower, unless the window is short. */
+@media (min-width: 48rem) {
+  .dialog {
+    --top: clamp(var(--space-4), 100dvh - 480px, 12vh);
+  }
+}
+/* iOS zooms the page into a field set below 16px, and an iPad is wide. */
+@media (pointer: coarse) {
+  .dialog select {
+    font-size: var(--text-body-docs);
+  }
+  /* No keyboard to press the shortcut or Escape on. */
+  .hint,
+  .escape {
+    display: none;
+  }
+  .close {
+    display: inline-flex;
+  }
+}
+/* High contrast drops the tint that marks the active result. */
+@media (forced-colors: active) {
+  .panel {
+    border: 1px solid CanvasText;
+  }
+  .results [data-active="true"] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+}

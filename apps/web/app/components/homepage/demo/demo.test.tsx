@@ -35,8 +35,8 @@ it("links the live demo, the build write-up and the transcript", () => {
     link.getAttribute("href"),
   ])
   expect(links).toEqual([
-    ["Fly it live", NAVLOG_DEMO_URL],
+    ["Fly it live (opens in a new tab)", NAVLOG_DEMO_URL],
     ["How we built it", "/blog/how-we-built-navlog"],
-    ["Transcript", demoMedia.productLoop.transcript],
+    ["Transcript (opens in a new tab)", demoMedia.productLoop.transcript],
   ])
 })

@@ -1,11 +1,11 @@
-import type { Metadata } from "next"
 import { AppPage, DraftBanner } from "../AppPage"
+import { appMetadata } from "../metadata"
 
-export const metadata: Metadata = {
+export const metadata = appMetadata({
+  path: "/app/privacy",
   title: "Agent Workspace privacy",
   description: "How Agent Workspace handles your data.",
-  robots: { index: false, follow: false },
-}
+})
 
 export default function Page() {
   return (

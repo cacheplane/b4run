@@ -16,7 +16,7 @@ import { DeveloperHome } from "./DeveloperHome"
 import { Guardrails } from "./gates/Guardrails"
 import { prepareGates } from "./gates/prepare"
 import { SchemaPlayground } from "./playground/SchemaPlayground"
-import { prepareRouteShapes } from "./shapes/prepare"
+import { prepareRouteShapes, prepareShapeTool } from "./shapes/prepare"
 import { RouteShapes } from "./shapes/RouteShapes"
 import { DeployTargets } from "./ship/DeployTargets"
 import { prepareDeployTargets } from "./ship/prepare"
@@ -127,7 +127,9 @@ describe("each code pane hangs its lines on the text, not the gutter", () => {
   })
 
   it("the route shapes", async () => {
-    const shapes = render(<RouteShapes code={await prepareRouteShapes()} />)
+    const shapes = render(
+      <RouteShapes code={await prepareRouteShapes()} tool={await prepareShapeTool()} />,
+    )
     expect(hangOf(shapes, '  model: "gpt-5.4-mini",')).toBe("6")
     expectNoHangAroundGutters(shapes)
   })
@@ -190,7 +192,7 @@ describe("withPathBreaks", () => {
   it("adds a break opportunity after each slash, and nothing else", () => {
     const line = "helm install b4-app oci://ghcr.io/cacheplane/charts/b4-app \\"
     const html = renderToString(<code>{withPathBreaks(line)}</code>)
-    expect(html).toContain("charts/<wbr/>b4-app")
+    expect(html).toContain('charts/<wbr/><span class="whitespace-nowrap">b4-app</span>')
     expect(html.match(/<wbr\/>/g)).toHaveLength(line.split("/").length - 1)
     const node = document.createElement("div")
     node.innerHTML = html
@@ -203,8 +205,20 @@ describe("withPathBreaks", () => {
     )
   })
 
+  it("keeps a flag's dashes with its name, and lets a long value wrap", () => {
+    const html = (line: string) => renderToString(<code>{withPathBreaks(line)}</code>)
+    expect(html("npm test -- --reporter=verbose")).toBe(
+      '<code>npm test -- <span class="whitespace-nowrap">--reporter=verbose</span></code>',
+    )
+    const long = "  --set image.repository=ghcr.io/you/my-b4-app \\"
+    expect(html(long)).toContain('<span class="whitespace-nowrap">--set</span> image.repository=')
+    const node = document.createElement("div")
+    node.innerHTML = html(long)
+    expect(node.textContent).toBe(long)
+  })
+
   it("breaks the kubernetes tab's registry URL at a slash", async () => {
     const html = renderToString(<DeployTargets code={await prepareDeployTargets()} />)
-    expect(html).toContain("charts/<wbr/>b4-app")
+    expect(html).toContain('charts/<wbr/><span class="whitespace-nowrap">b4-app\u00a0\\</span>')
   })
 })

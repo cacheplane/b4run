@@ -13,7 +13,7 @@ export interface DocsNavSection {
 
 export const DOCS_NAV = [
   {
-    label: "Get Started",
+    label: "Get started",
     items: [
       { label: "Getting Started", href: "/docs/getting-started" },
       { label: "Mental Model", href: "/docs/mental-model" },
@@ -33,7 +33,7 @@ export const DOCS_NAV = [
     ],
   },
   {
-    label: "Agent Capabilities",
+    label: "Agent capabilities",
     items: [
       { label: "Planning", href: "/docs/planning" },
       { label: "Skills", href: "/docs/skills" },
@@ -55,7 +55,7 @@ export const DOCS_NAV = [
     ],
   },
   {
-    label: "Connect Clients",
+    label: "Connect clients",
     items: [
       { label: "Agent Protocol", href: "/docs/dev-server/agent-protocol" },
       { label: "AG-UI and Web Clients", href: "/docs/ag-ui" },
@@ -63,7 +63,7 @@ export const DOCS_NAV = [
     ],
   },
   {
-    label: "Test and Evaluate",
+    label: "Test and evaluate",
     items: [
       { label: "Testing Overview", href: "/docs/testing-overview" },
       { label: "Scenario Testing", href: "/docs/testing" },
@@ -140,7 +140,7 @@ export const APP_DOCS_NAV = [
   {
     label: "Get started",
     items: [
-      { label: "What is b4app?", href: "/docs/app" },
+      { label: "What is Agent Workspace?", href: "/docs/app" },
       { label: "Install and sign in", href: "/docs/app/install" },
       { label: "Connect Codex", href: "/docs/app/codex" },
       { label: "Connect Claude Code", href: "/docs/app/claude-code" },
@@ -156,7 +156,7 @@ export const APP_DOCS_NAV = [
   {
     label: "iPhone",
     items: [
-      { label: "Use b4app on your iPhone", href: "/docs/app/iphone" },
+      { label: "Use Agent Workspace on your iPhone", href: "/docs/app/iphone" },
     ],
   },
   {
@@ -177,6 +177,24 @@ export const APP_DOCS_NAV = [
 /** One navigation source for desktop, mobile, search and no-script links. */
 export function navFor(area: DocsArea): readonly DocsNavSection[] {
   return area === "app" ? APP_DOCS_NAV : DOCS_NAV
+}
+
+/** Names keep their capitals inside a sidebar label. */
+const NAMES =
+  /(Agent Protocol|Agent Workspace|Claude Code|Codex|Docker|Hono|Kubernetes|Vercel|\S+[A-Z]\S*|[A-Z]\d)/
+
+/**
+ * A page's label as its sidebar row shows it: in sentence case, like the section
+ * names around it. The label itself is the page's title (its h1, its search
+ * result, the cards that point at it), so it is not rewritten at the source.
+ */
+export function sidebarLabel(label: string): string {
+  const sentence = label
+    .split(NAMES)
+    // Every second part is a name the pattern captured.
+    .map((part, index) => (index % 2 === 1 ? part : part.toLowerCase()))
+    .join("")
+  return `${label.charAt(0)}${sentence.slice(1)}`
 }
 
 // Flat ordered list of pages — used for prev/next navigation.

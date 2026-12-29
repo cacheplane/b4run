@@ -31,6 +31,8 @@ export interface Post {
   readonly title: string
   readonly description: string
   readonly date: string
+  /** Frontmatter `updated`: the day of a real correction, for the page and for crawlers. */
+  readonly updated?: string
   readonly tags: readonly string[]
   readonly type: PostType
   readonly version?: string
@@ -57,6 +59,7 @@ interface Frontmatter {
   title: string
   description: string
   date: string | Date
+  updated?: string | Date
   tags?: string[]
   type?: PostType
   version?: string
@@ -76,6 +79,11 @@ function firstImage(content: string): string | undefined {
   const tag = IMG_TAG_SRC.exec(content)
   if (md && (!tag || md.index < tag.index)) return md[1]
   return tag?.[1]
+}
+
+/** gray-matter parses YAML date scalars as JS Date objects; normalise to YYYY-MM-DD. */
+function toDay(date: string | Date): string {
+  return date instanceof Date ? date.toISOString().slice(0, 10) : String(date).slice(0, 10)
 }
 
 function parsePost(filename: string, raw: string): Post {
@@ -109,9 +117,11 @@ function parsePost(filename: string, raw: string): Post {
     throw new Error(`Post ${filename} has an invalid slug`)
   }
 
-  // gray-matter parses YAML date scalars as JS Date objects; normalise to YYYY-MM-DD string.
-  const dateStr =
-    fm.date instanceof Date ? fm.date.toISOString().slice(0, 10) : String(fm.date).slice(0, 10)
+  const dateStr = toDay(fm.date)
+  const updated = fm.updated ? toDay(fm.updated) : undefined
+  if (updated !== undefined && !(updated > dateStr)) {
+    throw new Error(`Post ${filename} has an "updated" date that is not after its "date"`)
+  }
 
   const stats = readingTime(content)
   const image = fm.image ?? firstImage(content)
@@ -120,6 +130,7 @@ function parsePost(filename: string, raw: string): Post {
     title: fm.title,
     description: fm.description,
     date: dateStr,
+    ...(updated !== undefined && { updated }),
     tags,
     type,
     ...(fm.version !== undefined && { version: fm.version }),

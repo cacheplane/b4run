@@ -45,3 +45,9 @@ it("omits the founder updates link when not enabled", async () => {
   expect(html).not.toContain('href="/updates"')
   expect(html).not.toContain("Get updates from Brian")
 })
+
+it("takes the article's h2 rank on a post, below the title", async () => {
+  const BlogCta = await loadBlogCta(true)
+  expect(renderToStaticMarkup(<BlogCta />)).toMatch(/<h2 [^>]*class="text-section"/)
+  expect(renderToStaticMarkup(<BlogCta rank="h2" />)).toMatch(/<h2 [^>]*class="text-h2"/)
+})

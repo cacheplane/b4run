@@ -1,0 +1,38 @@
+/* The demo recording (#demo). It is 16:9; the frame holds that before the poster
+   loads. */
+.figure {
+  margin: 0;
+}
+.video {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  background: var(--color-panel);
+}
+.player {
+  position: relative;
+}
+.player .play {
+  position: absolute;
+  inset: 0;
+  width: fit-content;
+  height: fit-content;
+  margin: auto;
+}
+/* The recording did not load: the poster stays, with a strip along its lower edge. */
+.failed {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--space-3);
+  margin: 0;
+  padding: var(--space-1) var(--space-5);
+  border-top: 1px solid var(--color-rule);
+  background: var(--color-page);
+  font-size: var(--text-small);
+  line-height: var(--text-small--line-height);
+  color: var(--color-ink-muted);
+}

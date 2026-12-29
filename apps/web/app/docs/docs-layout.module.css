@@ -1,0 +1,33 @@
+/* Between 768 and 1023px the sidebar would leave the article under 500px, too
+   narrow for code and tables, so it waits for 1024px. Until then "Docs menu"
+   above the article (components/docs/DocsMenu.tsx) holds the same links. */
+@media (min-width: 48rem) and (max-width: 63.999rem) {
+  .layout > [data-ui="reading-layout"] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .layout > [data-ui="reading-layout"] > aside[data-rail="nav"] {
+    display: none;
+  }
+  .bar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 15rem;
+    align-items: start;
+    gap: var(--space-4);
+  }
+}
+@media (min-width: 64rem) {
+  .bar {
+    display: none;
+  }
+}
+@media print {
+  .bar {
+    display: none;
+  }
+}
+/* High contrast drops the tint that makes the menu a box. */
+@media (forced-colors: active) {
+  .layout [data-docs-menu] {
+    border: 1px solid CanvasText;
+  }
+}

@@ -1,24 +1,54 @@
 import type { MDXComponents } from "mdx/types"
-import { type ComponentProps, isValidElement, type ReactNode } from "react"
+import type { ComponentProps, ReactNode } from "react"
 import { CopyPromptButton } from "./app/components/CopyPromptButton"
+import { renderApiTable, renderProseTable } from "./app/components/docs/api/ApiTable"
+import { tableParts, textOf } from "./app/components/docs/api/table-parts"
 import { RelatedCards } from "./app/components/docs/RelatedCards"
 import { Callout } from "./app/components/mdx/Callout"
 import { InlineCode, Pre, RehypeFigure } from "./app/components/mdx/CodeBlock"
 import { CodeGroup } from "./app/components/mdx/CodeGroup"
 import { HeadingAnchor } from "./app/components/mdx/HeadingAnchor"
 import { Step, Steps } from "./app/components/mdx/Steps"
+import { TableRegion } from "./app/components/mdx/TableRegion"
 import { Tab, Tabs } from "./app/components/mdx/Tabs"
 import { DocsVideo } from "./app/components/turn-inspector/DocsVideo"
 import { InspectMoment } from "./app/components/turn-inspector/InspectMoment"
 import { InspectorLoader } from "./app/components/turn-inspector/InspectorLoader"
 import { getPrompt, type PromptSlug } from "./content/prompts"
 
-/** Plain text of a heading's children, for the self-link's accessible name. */
-function textOf(node: ReactNode): string {
-  if (typeof node === "string" || typeof node === "number") return String(node)
-  if (Array.isArray(node)) return node.map(textOf).join("")
-  if (isValidElement(node)) return textOf((node.props as { children?: ReactNode }).children)
-  return ""
+/** Inline code up to this many characters stays on one line. */
+const SHORT_CODE = 24
+
+/** A line past this many characters is prose in a code block, such as a prompt. */
+const LONG_LINE = 160
+
+function hasLongLine(code: ReactNode): boolean {
+  return textOf(code)
+    .split("\n")
+    .some((line) => line.length > LONG_LINE)
+}
+
+/**
+ * H2 and H3 are the linkable sections (the TOC lists exactly these). The row
+ * holds the heading and, beside it, its self-link; ids stay the rehype-slug ids.
+ */
+function SectionHeading({
+  level,
+  id,
+  children,
+}: {
+  readonly level: 2 | 3
+  readonly id?: string | undefined
+  readonly children?: ReactNode
+}) {
+  const Heading = `h${level}` as const
+  if (!id) return <Heading>{children}</Heading>
+  return (
+    <div data-heading-row={level}>
+      <Heading id={id}>{children}</Heading>
+      <HeadingAnchor id={id} label={textOf(children)} />
+    </div>
+  )
 }
 
 export function useMDXComponents(components: MDXComponents): MDXComponents {
@@ -48,75 +78,42 @@ export function useMDXComponents(components: MDXComponents): MDXComponents {
         prompt={promptSlug ? getPrompt(promptSlug).body : (prompt ?? "")}
       />
     ),
+    // Text, lists, headings and tables are styled by element in prose.css and
+    // ui.css; an override exists here only where a page needs behaviour.
     // `id` comes from rehype-slug and is the in-page anchor target — every
     // heading override has to pass it through, at every level.
-    h1: ({ children, id }) => (
-      <h1 id={id} className="text-h1 text-ink mb-6">
-        {children}
-      </h1>
-    ),
-    // H2 and H3 are the linkable sections (the TOC lists exactly these), so
-    // they carry the copy-link affordance. Ids stay the rehype-slug ids.
+    h1: ({ children, id }) => <h1 id={id}>{children}</h1>,
     h2: ({ children, id }) => (
-      <h2 id={id} className="group/heading text-h2 text-ink mt-10 mb-4">
+      <SectionHeading level={2} id={id}>
         {children}
-        {id ? <HeadingAnchor id={id} label={textOf(children)} /> : null}
-      </h2>
+      </SectionHeading>
     ),
     h3: ({ children, id }) => (
-      <h3 id={id} className="group/heading text-h3 text-ink mt-8 mb-3">
+      <SectionHeading level={3} id={id}>
         {children}
-        {id ? <HeadingAnchor id={id} label={textOf(children)} /> : null}
-      </h3>
+      </SectionHeading>
     ),
-    h4: ({ children, id }) => (
-      <h4 id={id} className="text-base text-ink mt-6 mb-2">
-        {children}
-      </h4>
-    ),
-    p: ({ children }) => <p className="text-ink-muted leading-7 mb-4">{children}</p>,
-    code: InlineCode,
-    pre: Pre,
-    figure: RehypeFigure,
-    ul: ({ children }) => (
-      <ul className="list-disc list-inside text-ink-muted leading-7 mb-4 space-y-1">{children}</ul>
-    ),
-    ol: ({ children }) => (
-      <ol className="list-decimal list-inside text-ink-muted leading-7 mb-4 space-y-1">
-        {children}
-      </ol>
-    ),
-    li: ({ children }) => <li className="text-ink-muted">{children}</li>,
-    blockquote: ({ children }) => (
-      <blockquote className="border-l-4 border-relay bg-surface px-5 py-3 my-6 text-ink-muted italic">
-        {children}
-      </blockquote>
-    ),
-    strong: ({ children }) => <strong className="text-ink font-semibold">{children}</strong>,
-    table: ({ children }) => (
-      // A named, focusable region so keyboard users can scroll a wide table
-      // (axe scrollable-region-focusable).
-      <section
-        data-prose-table
-        aria-label="Table"
-        // biome-ignore lint/a11y/noNoninteractiveTabindex: a scrollable region must take focus to scroll by keyboard
-        tabIndex={0}
-        className="my-6 overflow-x-auto"
+    h4: ({ children, id }) => <h4 id={id}>{children}</h4>,
+    code: ({ children, className }: { children?: ReactNode; className?: string }) => (
+      <InlineCode
+        short={textOf(children).length <= SHORT_CODE}
+        {...(className !== undefined ? { className } : {})}
       >
-        <table className="w-full text-sm">{children}</table>
-      </section>
-    ),
-    thead: ({ children }) => <thead>{children}</thead>,
-    tbody: ({ children }) => (
-      <tbody className="[&>tr]:border-t [&>tr]:border-rule">{children}</tbody>
-    ),
-    tr: ({ children }) => <tr>{children}</tr>,
-    th: ({ children }) => (
-      <th className="text-left px-4 py-2 text-xs font-semibold text-ink uppercase tracking-wide border-b border-rule">
         {children}
-      </th>
+      </InlineCode>
     ),
-    td: ({ children }) => <td className="px-4 py-2 text-ink-muted align-top">{children}</td>,
+    // Measured here, so a long prompt arrives wrapped from the server.
+    pre: ({ children, ...props }: ComponentProps<typeof Pre>) => (
+      <Pre {...props} {...(hasLongLine(children) ? { "data-long-lines": true } : {})}>
+        {children}
+      </Pre>
+    ),
+    figure: RehypeFigure,
+    table: ({ children }) =>
+      // The API reference tables render as hairline rows (matched by header row).
+      renderApiTable(children) ?? (
+        <TableRegion columns={tableParts(children).head}>{renderProseTable(children)}</TableRegion>
+      ),
     a: ({ children, href }) => <a href={href}>{children}</a>,
     ...components,
   }

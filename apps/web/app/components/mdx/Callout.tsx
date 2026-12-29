@@ -1,34 +1,37 @@
 import type { ReactNode } from "react"
 import { DocsCalloutLabel } from "../docs/DocsCalloutLabels"
+import { Icon } from "../ui/Icon"
 
 type CalloutType = "info" | "tip" | "warn" | "danger"
 
 interface Props {
-  readonly type?: CalloutType
+  /** `warning` is accepted as a synonym for `warn`. */
+  readonly type?: CalloutType | "warning"
   readonly title?: string
   readonly children: ReactNode
 }
 
-const GLYPH: Record<CalloutType, string> = {
-  info: "ⓘ", // ⓘ
-  tip: "✨", // ✨
-  warn: "⚠", // ⚠
-  danger: "✖", // ✖
-}
+/** The words a titled callout's colour and icon stand for, for screen readers. */
+const SPOKEN: Partial<Record<CalloutType, string>> = { warn: "Warning: ", danger: "Danger: " }
 
-/** Colours and borders come from ui.css [data-callout-type]. */
+/** An icon, one title and the text (`contents`: all three sit on the card's grid). Colours come from ui.css [data-callout-type]. */
 export function Callout({ type = "info", title, children }: Props) {
+  const tone = type === "warning" ? "warn" : type
   return (
-    <aside data-callout-type={type} className="my-6 flex gap-3 items-start" role="note">
-      <span className="text-base mt-0.5 shrink-0" aria-hidden>
-        {GLYPH[type]}
+    <aside data-callout-type={tone} className="my-6" role="note">
+      <span data-callout-icon>
+        <Icon name={tone} size="md" />
       </span>
-      <div className="flex-1 min-w-0">
-        <DocsCalloutLabel type={type} />
-        {title && <p className="font-semibold text-ink mb-1 text-sm">{title}</p>}
-        <div className="text-sm text-ink-muted leading-relaxed [&>p]:m-0 [&>p+p]:mt-2">
-          {children}
-        </div>
+      <div className="contents">
+        {title ? (
+          <p data-callout-label>
+            {SPOKEN[tone] ? <span className="sr-only">{SPOKEN[tone]}</span> : null}
+            {title}
+          </p>
+        ) : (
+          <DocsCalloutLabel type={tone} />
+        )}
+        <div data-callout-body>{children}</div>
       </div>
     </aside>
   )

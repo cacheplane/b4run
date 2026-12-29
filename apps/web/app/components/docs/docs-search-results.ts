@@ -18,7 +18,11 @@ export interface DocsSearchResult {
 
 /** Why a result matched, when the title alone does not say. */
 export type DocsSearchMatch =
-  | { readonly kind: "alias"; readonly alias: string; readonly surface?: string }
+  | {
+      readonly kind: "alias"
+      readonly alias: string
+      readonly surface?: string
+    }
   | { readonly kind: "code"; readonly term: string }
   | {
       readonly kind: "text"
@@ -29,6 +33,8 @@ export type DocsSearchMatch =
 
 export interface DocsSearchHit extends DocsSearchResult {
   readonly match?: DocsSearchMatch
+  /** Holds only some of the words typed; shown when nothing holds them all. */
+  readonly partial?: true
 }
 
 export function flattenDocsSearchIndex(
@@ -122,7 +128,16 @@ const TERM_SCORES: Record<MatchKind, number> = {
 }
 const BODY_WORD_SCORE = 60
 const BODY_CONTAINS_SCORE = 40
-const BODY_ALL_WORDS_SCORE = 35
+// Several words, in any order. All of them in a page's title ranks with an
+// exact title; all in its title, section and area with a title that starts with
+// the query; a heading's own words rank the same way below both.
+const WORDS_IN_TITLE_SCORE = 390
+const WORDS_IN_PAGE_CONTEXT_SCORE = 290
+const WORDS_IN_HEADING_SCORE = 175
+const WORDS_IN_HEADING_CONTEXT_SCORE = 125
+const WORDS_IN_BODY_SCORE = 35
+/** Added for each word that the title or heading also holds. */
+const WORD_IN_NAME_SCORE = 10
 
 function scoreWith(table: Record<MatchKind, number>, query: string, target: string): number {
   const kind = matchKind(query, target)
@@ -192,18 +207,95 @@ function bodyMatch(
       match: snippet(text, phrase.index, q.length),
     }
   }
-  // Several words that all appear somewhere in the section, in any order.
-  const words = q.split(/\s+/).filter(Boolean)
-  if (words.length < 2) return { score: 0 }
-  const haystack = `${result.title} ${result.heading?.text ?? ""} ${text}`.toLowerCase()
-  if (!words.every((word) => haystack.includes(word))) return { score: 0 }
-  const firstInBody = words
-    .map((word) => ({ word, index: lower.indexOf(word) }))
+  return { score: 0 }
+}
+
+/** Words a question carries that say nothing about its subject. */
+const STOP_WORDS = new Set(
+  (
+    "a an and any are as at be by can could did do does docs documentation for from guide how i if " +
+    "in into is it its me my need of on or our please should so that the then there this to " +
+    "tutorial want was we what when where which who why will with would you your"
+  ).split(" "),
+)
+
+/** A query as words, without filler. A query of nothing but filler keeps it all. */
+export function queryWords(query: string): readonly string[] {
+  const words = query
+    .toLowerCase()
+    .split(/\s+/)
+    .map((word) => word.replace(/^[("'“‘]+|[)"'”’?!.,;:]+$/g, ""))
+    .filter(Boolean)
+  const kept = words.filter((word) => !STOP_WORDS.has(word))
+  return [...new Set(kept.length > 0 ? kept : words)]
+}
+
+/** The word as typed, then its stems: any of them counts as the word. */
+type QueryWord = readonly string[]
+
+const SHORT_WORD = 3
+const SHORT_WORD_ENDING = /^(?:s|ed|[a-z]?ing)?(?![\p{L}\p{N}])/u
+
+/** Where a word starts in lower-cased text, or -1. "api" must not find "apiece". */
+function wordIndex(haystack: string, word: QueryWord): number {
+  for (const form of word) {
+    let index = haystack.indexOf(form)
+    while (index !== -1) {
+      const starts = index === 0 || WORD_START.test(haystack[index - 1] ?? "")
+      const rest = haystack.slice(index + form.length, index + form.length + 6)
+      if (starts && (form.length > SHORT_WORD || SHORT_WORD_ENDING.test(rest))) return index
+      index = haystack.indexOf(form, index + 1)
+    }
+  }
+  return -1
+}
+
+/** Scores a query of several words by where they fall, whatever their order. */
+function wordsMatch(
+  words: readonly QueryWord[],
+  result: DocsSearchResult,
+): {
+  readonly score: number
+  readonly found: number
+  readonly match?: DocsSearchMatch
+} {
+  const name = (result.heading?.text ?? result.title).toLowerCase()
+  const context = `${result.heading ? result.title : ""} ${result.section} ${result.area ?? ""}`
+  const lowerContext = context.toLowerCase()
+  const body = (result.text ?? "").toLowerCase()
+  let inName = 0
+  let inNameOrContext = 0
+  let found = 0
+  for (const word of words) {
+    const named = wordIndex(name, word) !== -1
+    const placed = named || wordIndex(lowerContext, word) !== -1
+    if (named) inName++
+    if (placed) inNameOrContext++
+    if (placed || wordIndex(body, word) !== -1) found++
+  }
+  // The fewer other words a title has, the closer it is to what was typed.
+  const extra = Math.min(name.split(/\s+/).filter((w) => !STOP_WORDS.has(w)).length, 8)
+  if (inName === words.length) {
+    return {
+      found,
+      score: (result.heading ? WORDS_IN_HEADING_SCORE : WORDS_IN_TITLE_SCORE) - extra,
+    }
+  }
+  if (inName > 0 && inNameOrContext === words.length) {
+    const base = result.heading ? WORDS_IN_HEADING_CONTEXT_SCORE : WORDS_IN_PAGE_CONTEXT_SCORE
+    return { found, score: base - extra }
+  }
+  const first = words
+    .map((word) => ({ word, index: wordIndex(body, word) }))
     .filter(({ index }) => index !== -1)
     .sort((left, right) => left.index - right.index)[0]
+  const typed = first?.word.find((form) => body.startsWith(form, first.index))
   return {
-    score: BODY_ALL_WORDS_SCORE,
-    ...(firstInBody ? { match: snippet(text, firstInBody.index, firstInBody.word.length) } : {}),
+    found,
+    score: WORDS_IN_BODY_SCORE + inName * WORD_IN_NAME_SCORE,
+    ...(first && typed && result.text
+      ? { match: snippet(result.text, first.index, typed.length) }
+      : {}),
   }
 }
 
@@ -221,6 +313,10 @@ export function queryVariants(query: string): readonly string[] {
   else if (q.endsWith("s") && !q.endsWith("ss")) variants.add(q.slice(0, -1))
   if (q.endsWith("ing")) variants.add(q.slice(0, -3))
   if (q.endsWith("ed")) variants.add(q.slice(0, -2))
+  // "migrate" finds "migrating" and "migration", "configure" "configuration".
+  if (/(?:at|ur|iz)e$/.test(q)) variants.add(q.slice(0, -1))
+  if (q.endsWith("ation")) variants.add(q.slice(0, -5))
+  if (q.endsWith("ment")) variants.add(q.slice(0, -4))
   return [...variants].filter((variant) => variant.length >= 3 && variant !== q)
 }
 
@@ -260,28 +356,83 @@ function scoreResult(query: string, result: DocsSearchResult): Scored {
   return { score: best + sectionScore, textScore, ...(match ? { match } : {}) }
 }
 
+const RESULT_LIMIT = 20
+
+interface RankedResult extends Scored {
+  readonly result: DocsSearchResult
+  readonly index: number
+}
+
+/** The best score of the query and its variants, each a little below the word as typed. */
+function scoreVariants(
+  query: string,
+  variants: readonly string[],
+  result: DocsSearchResult,
+): Scored {
+  let scored = scoreResult(query, result)
+  for (const variant of variants) {
+    const candidate = scoreResult(variant, result)
+    if (candidate.score * VARIANT_FACTOR > scored.score) {
+      scored = { ...candidate, score: candidate.score * VARIANT_FACTOR }
+    }
+  }
+  return scored
+}
+
+function toHits(ranked: readonly RankedResult[], partial: boolean): readonly DocsSearchHit[] {
+  return [...ranked]
+    .sort((left, right) => right.score - left.score || left.index - right.index)
+    .slice(0, RESULT_LIMIT)
+    .map(({ result, match }) => ({
+      ...result,
+      ...(match ? { match } : {}),
+      ...(partial ? { partial: true as const } : {}),
+    }))
+}
+
+/**
+ * Ranks the index against a query. The query is matched as a phrase, then as
+ * words with the filler removed ("how do i deploy" is "deploy"). When no
+ * section holds every word, the ones holding the most are offered instead.
+ */
 export function filterDocsSearchResults(
   query: string,
   all: readonly DocsSearchResult[],
 ): readonly DocsSearchHit[] {
   const normalizedQuery = query.trim().replace(/\s+/g, " ")
-  if (!normalizedQuery) return all.slice(0, 20)
-  const variants = queryVariants(normalizedQuery)
-  return all
-    .map((result, index) => {
-      let scored = scoreResult(normalizedQuery, result)
-      for (const variant of variants) {
-        const candidate = scoreResult(variant, result)
-        if (candidate.score * VARIANT_FACTOR > scored.score) {
-          scored = { ...candidate, score: candidate.score * VARIANT_FACTOR }
-        }
+  if (!normalizedQuery) return all.slice(0, RESULT_LIMIT)
+  const typed = queryWords(normalizedQuery)
+  // One word left is a one-word query, with everything that ranking knows
+  // about titles and exports.
+  const only = typed.length === 1 ? typed[0] : undefined
+  const phrases = [...new Set([normalizedQuery, ...(only ? [only] : [])])]
+  const words = only ? [] : typed.map((word): QueryWord => [word, ...queryVariants(word)])
+
+  const full: RankedResult[] = []
+  const some: RankedResult[] = []
+  all.forEach((result, index) => {
+    let scored: Scored = { score: 0, textScore: 0 }
+    for (const phrase of phrases) {
+      const candidate = scoreVariants(phrase, queryVariants(phrase), result)
+      if (candidate.score > scored.score) scored = candidate
+    }
+    if (words.length > 0) {
+      const { found, ...match } = wordsMatch(words, result)
+      if (found === words.length && match.score > scored.score) {
+        scored = { ...match, textScore: 0 }
+      } else if (found > 0 && scored.score === 0) {
+        some.push({
+          result,
+          index,
+          ...match,
+          score: found * 1000 + match.score,
+          textScore: 0,
+        })
       }
-      return { result, index, ...scored }
-    })
-    .filter(({ score }) => score > 0)
-    .sort((left, right) => right.score - left.score || left.index - right.index)
-    .slice(0, 20)
-    .map(({ result, match }) => (match ? { ...result, match } : result))
+    }
+    if (scored.score > 0) full.push({ result, index, ...scored })
+  })
+  return full.length > 0 ? toHits(full, false) : toHits(some, true)
 }
 
 /** Apply audience scope before ranking and limiting results. */

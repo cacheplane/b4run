@@ -5,6 +5,7 @@ import {
   filterDocsSearchResults,
   flattenDocsSearchIndex,
   queryVariants,
+  queryWords,
 } from "./docs-search-results"
 import { ALL_DOCS_PAGES, APP_DOCS_NAV, DOCS_NAV } from "./nav"
 import { DOCS_INDEX, extractSearchDocument, parsePublicExportAliases } from "./search-index"
@@ -48,7 +49,7 @@ describe("documentation search index", () => {
     expect(expected).toContainEqual({
       href: "/docs/testing-agents/fixtures",
       title: "Fixtures and Recording",
-      section: "Test and Evaluate",
+      section: "Test and evaluate",
     })
     expect(expected).toContainEqual({
       href: "/docs/thread-access",
@@ -151,6 +152,44 @@ describe("documentation search index", () => {
     expect(filterDocsSearchResults("SandboxConfig", results).map(({ href }) => href)).toContain(
       "/docs/api/sandbox",
     )
+  })
+
+  it.each([
+    ["how do i deploy", "/docs/deployment"],
+    ["how do i deploy to vercel", "/docs/deployment/vercel"],
+    ["vercel deploy guide", "/docs/deployment/vercel"],
+    ["deploy vercel", "/docs/deployment/vercel"],
+    ["how to install", "/docs/app/install"],
+    ["install the app", "/docs/app/install"],
+    ["how to add a tool", "/docs/recipes/add-a-tool"],
+    ["migrate from langgraph", "/docs/migrating-from-langgraph"],
+    ["How do I get started?", "/docs/getting-started"],
+  ])("answers the question %s with the page about it", (query, href) => {
+    const results = flattenDocsSearchIndex(DOCS_INDEX)
+    const matches = filterDocsSearchResults(query, results)
+    expect(matches[0]?.href).toBe(href)
+    expect(matches.some(({ partial }) => partial)).toBe(false)
+  })
+
+  it("offers the closest pages, marked partial, when nothing holds every word", () => {
+    const results = flattenDocsSearchIndex(DOCS_INDEX)
+    const matches = filterDocsSearchResults("deploy to zzzhost", results)
+    expect(matches[0]?.href).toBe("/docs/deployment")
+    expect(matches.every(({ partial }) => partial)).toBe(true)
+    expect(filterDocsSearchResults("zzzhost qqqcloud", results)).toEqual([])
+  })
+
+  it("indexes what a page says, not its frontmatter", () => {
+    expect(
+      extractSearchDocument(
+        '---\ntitle: "Hidden"\ndescription: "Also hidden"\n---\n\n# Page\n\nIntro.\n',
+      ).sections,
+    ).toEqual([{ anchor: null, text: "Intro.", terms: [] }])
+    for (const entry of DOCS_INDEX) {
+      for (const { text } of entry.sections) {
+        expect(text, entry.href).not.toMatch(/^(?:---|title:)|\bdescription: "/)
+      }
+    }
   })
 
   it("returns no results when neither visible text nor an alias matches", () => {
@@ -389,12 +428,24 @@ Deeper text is part of the H2 section.
   })
 })
 
+describe("query words", () => {
+  it.each([
+    ["how do i deploy?", ["deploy"]],
+    ["Vercel deploy guide", ["vercel", "deploy"]],
+    ["how do i", ["how", "do", "i"]],
+    ["@b4run/sdk types", ["@b4run/sdk", "types"]],
+  ])("keeps the subject of %s", (query, expected) => {
+    expect(queryWords(query)).toEqual(expected)
+  })
+})
+
 describe("query variants", () => {
   it.each([
     ["retries", ["retry"]],
     ["streaming", ["stream"]],
     ["patches", ["patch"]],
     ["tools", ["tool"]],
+    ["migrate", ["migrat"]],
     ["access", []],
     ["two words", []],
   ])("stems %s", (query, expected) => {

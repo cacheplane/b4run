@@ -208,14 +208,13 @@ describe("the checklist shows real code", () => {
     ).toHaveProperty("@b4run/inspector")
   })
 
-  it("announces each turn with the new count, and Handled. at twelve", () => {
+  it("announces what handles a tile when it opens, and that it closed", () => {
     const [first] = checklist
     if (!first) throw new Error("No items")
-    expect(describeToggle(first, true, 1)).toBe(
-      "Tool schemas: b4 typegen reads the tool's TypeScript types and its doc comment. 1 of 12 opened.",
+    expect(describeToggle(first, true)).toBe(
+      "Tool schemas: b4 typegen reads the tool’s TypeScript types and its doc comment.",
     )
-    expect(describeToggle(first, false, 0)).toBe("Tool schemas closed. 0 of 12 opened.")
-    expect(describeToggle(first, true, 12)).toMatch(/12 of 12 opened\. Handled\.$/)
+    expect(describeToggle(first, false)).toBe("Tool schemas closed.")
   })
 
   it("links to docs headings that exist", () => {
@@ -230,18 +229,18 @@ describe("the checklist shows real code", () => {
     }
   })
 
-  it("keeps the toggle's hover rule at 3:1 or more on paper and on the opened tint", () => {
+  it("underlines the toggle on hover, in ink that holds on the tile and on the opened tint", () => {
     const css = read("apps/web/app/components/homepage/checklist/checklist.module.css")
     expect(css).toMatch(
-      /@media \(hover: hover\) \{\s*\.toggle:hover \{\s*border-bottom-color: var\(--color-ink\);/,
+      /@media \(hover: hover\) \{\s*\.toggle:hover > :first-child \{\s*text-decoration: underline;/,
     )
-    for (const background of [COLOR.page, COLOR["relay-tint"]]) {
+    for (const background of [COLOR.page, COLOR.surface, COLOR["relay-tint"]]) {
       expect(contrast(COLOR.ink, background)).toBeGreaterThanOrEqual(3)
     }
   })
 
   it("keeps tile text at 4.5:1 or more on paper and on the opened tint", () => {
-    for (const background of [COLOR.page, COLOR["relay-tint"]]) {
+    for (const background of [COLOR.page, COLOR.surface, COLOR["relay-tint"]]) {
       for (const foreground of [COLOR.ink, COLOR["ink-muted"], COLOR["relay-ink"]]) {
         expect(
           contrast(foreground, background),

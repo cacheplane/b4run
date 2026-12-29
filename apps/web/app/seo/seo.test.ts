@@ -42,9 +42,9 @@ const GETTING_STARTED_DESCRIPTION =
 const BLOG_INDEX_DESCRIPTION =
   "Writing on the agent stack, type-safety, and the tools we're building."
 const PRODUCTION_AS_OF = "2026-08-26"
-const HOME_TITLE = "B4.run: Ridiculous speed. Readable code."
+const HOME_TITLE = "B4.run: Dropbox for agents"
 const HOME_DESCRIPTION =
-  "Build TypeScript agents where files are features: tools, planning, memory, skills, subagents and evals. Scaffold your own app with one command."
+  "Agent Workspace saves snapshots of your B4 project as you edit it. Run Codex, Claude Code and B4 agents on your Mac, and see which ones need you."
 const BLOG_CONTENT_DIRECTORY = resolve(seoDirectory, "../../content/blog")
 const REPO_ROOT = resolve(seoDirectory, "../../../..")
 
@@ -114,7 +114,7 @@ describe("homepage SEO", () => {
       breadcrumbs: [],
     })
     expect(new Date(page.lastModified).toISOString()).toBe(page.lastModified)
-    expect(HOME_TITLE).toMatch(/^B4.run\b.*Readable code/)
+    expect(HOME_TITLE).toMatch(/^B4.run\b.*Dropbox for agents/)
     expect(HOME_TITLE.length).toBeLessThanOrEqual(60)
     expectValidDescription(page.description)
 
@@ -134,7 +134,7 @@ describe("homepage SEO", () => {
             type: "image/png",
             width: 1200,
             height: 630,
-            alt: "B4.run: Ridiculous speed. Readable code.",
+            alt: "B4.run: Dropbox for agents",
           },
         ],
       },
@@ -148,7 +148,7 @@ describe("homepage SEO", () => {
             type: "image/png",
             width: 1200,
             height: 630,
-            alt: "B4.run: Ridiculous speed. Readable code.",
+            alt: "B4.run: Dropbox for agents",
           },
         ],
       },
@@ -210,9 +210,16 @@ describe("homepage SEO", () => {
 
   it("bases every snippet claim on visibly rendered homepage sections", async () => {
     const { renderToStaticMarkup } = await import("react-dom/server")
-    const { DeveloperHome } = await import("../components/homepage/DeveloperHome")
-    const html = renderToStaticMarkup(await DeveloperHome()).toLowerCase()
+    const { Home } = await import("../components/home/Home")
+    const html = renderToStaticMarkup(await Home()).toLowerCase()
     for (const term of [
+      "agent workspace",
+      "codex",
+      "claude code",
+      "b4",
+      "mac",
+      "generation",
+      "need you",
       "typescript",
       "tools",
       "planning",
@@ -225,6 +232,40 @@ describe("homepage SEO", () => {
     expect(readFileSync(resolve(seoDirectory, "../layout.tsx"), "utf8")).not.toContain(
       "webPageJsonLd",
     )
+  })
+})
+
+describe("framework SEO", () => {
+  it("keeps the framework headline, the framework description and its own card", async () => {
+    const page = resolveStaticSeoPage("/framework")
+    if (!page) throw new Error("Framework SEO page is not registered")
+    expect(page).toMatchObject({
+      canonical: "https://b4.run/framework",
+      title: "B4.run framework: Ridiculous speed. Readable code.",
+      kind: "WebPage",
+      breadcrumbs: [{ label: "Home", href: "/" }, { label: "Framework" }],
+    })
+    expect(page.title.length).toBeLessThanOrEqual(60)
+    expectValidDescription(page.description)
+
+    const framework = await import("../framework/page")
+    expect(framework.metadata).toEqual(toMetadata(page))
+    expect(framework.metadata.openGraph?.images).toEqual([
+      {
+        url: "/framework/opengraph-image",
+        width: 1200,
+        height: 630,
+        alt: "B4.run framework: Ridiculous speed. Readable code.",
+      },
+    ])
+  })
+
+  it("bases every snippet claim on visibly rendered sections", async () => {
+    const { DeveloperHome } = await import("../components/homepage/DeveloperHome")
+    const html = renderToStaticMarkup(await DeveloperHome()).toLowerCase()
+    for (const term of ["tools", "planning", "memory", "skills", "subagents", "evals"])
+      expect(html).toContain(term)
+    expect(html).toContain("typescript")
   })
 })
 
@@ -348,6 +389,7 @@ describe("production SEO inventory", () => {
 
     expect(pages.map(({ path }) => path)).toEqual([
       "/",
+      "/framework",
       "/docs",
       "/blog",
       "/privacy",
@@ -367,6 +409,7 @@ describe("production SEO inventory", () => {
     ])
     expect(pages.map(({ routeKind }) => routeKind)).toEqual([
       "home",
+      "page",
       "page",
       "blog-index",
       "legal",
@@ -639,14 +682,20 @@ describe("blog SEO API", () => {
     )
 
     expect(
-      breadcrumbJsonLd(postPage).itemListElement.map(({ name, item }) => ({ name, item })),
+      breadcrumbJsonLd(postPage).itemListElement.map(({ name, item }) => ({
+        name,
+        item,
+      })),
     ).toEqual([
       { name: "Home", item: "https://b4.run/" },
       { name: "Blog", item: "https://b4.run/blog" },
       { name: post.title, item: postPage.canonical },
     ])
     expect(
-      breadcrumbJsonLd(tagPage).itemListElement.map(({ name, item }) => ({ name, item })),
+      breadcrumbJsonLd(tagPage).itemListElement.map(({ name, item }) => ({
+        name,
+        item,
+      })),
     ).toEqual([
       { name: "Home", item: "https://b4.run/" },
       { name: "Blog", item: "https://b4.run/blog" },
@@ -760,8 +809,7 @@ describe("static SEO pages", () => {
       const visibleBreadcrumbs = breadcrumbsFor(href)
       const visibleMarkup = renderToStaticMarkup(createElement(DocsBreadcrumb, { href }))
       const visibleLabels = [...visibleMarkup.matchAll(/<li[^>]*>([\s\S]*?)<\/li>/g)].map(
-        (match) =>
-          match[1]?.match(/<(?:a [^>]*|span class="text-ink-muted"[^>]*)>([^<]+)</)?.[1] ?? "",
+        (match) => match[1]?.match(/<(?:a [^>]*|span(?! aria-hidden)[^>]*)>([^<]+)</)?.[1] ?? "",
       )
       const breadcrumbItems = breadcrumbJsonLd(page).itemListElement
 
@@ -922,7 +970,9 @@ describe("static SEO pages", () => {
 describe("JsonLd", () => {
   it("renders JSON-LD with less-than signs escaped", () => {
     const html = renderToStaticMarkup(
-      createElement(JsonLd, { data: { value: "</script><script>alert(1)</script>" } }),
+      createElement(JsonLd, {
+        data: { value: "</script><script>alert(1)</script>" },
+      }),
     )
 
     expect(html).toContain('type="application/ld+json"')
@@ -956,13 +1006,43 @@ describe("article structured data completeness", () => {
     expect(entity.image).toBe("https://b4.run/brand/card.png")
   })
 
+  it("keeps a custom social card's size and alt text in both sets of tags", () => {
+    const post = authoredPosts()[0]
+    if (!post) throw new Error("Expected an authored blog post")
+
+    const metadata = toMetadata(resolveBlogSeoPage({ ...post, ogImage: "/brand/card.png" }))
+    const card = { url: "/brand/card.png", width: 1200, height: 630, alt: post.title }
+    expect(metadata.openGraph?.images).toEqual([card])
+    expect(metadata.twitter?.images).toEqual([card])
+  })
+
+  it("dates a corrected post by its `updated` day, and any other by its publication", () => {
+    const post = authoredPosts()[0]
+    if (!post) throw new Error("Expected an authored blog post")
+
+    const { updated: _updated, ...original } = post
+    const plain = resolveBlogSeoPage(original)
+    expect(plain.lastModified).toBe(`${post.date}T00:00:00.000Z`)
+    expect(toMetadata(plain).openGraph).not.toHaveProperty("modifiedTime")
+
+    const corrected = resolveBlogSeoPage({ ...original, updated: "2027-01-05" })
+    expect(blogPostingJsonLd(corrected).dateModified).toBe("2027-01-05T00:00:00.000Z")
+    expect(blogPostingJsonLd(corrected).datePublished).toBe(blogPostingJsonLd(plain).datePublished)
+    expect(toMetadata(corrected).openGraph).toHaveProperty(
+      "modifiedTime",
+      "2027-01-05T00:00:00.000Z",
+    )
+  })
+
   it("identifies every TechArticle and credits the site organization", () => {
     for (const page of Object.values(DOCS_SEO_PAGES)) {
       const entity = techArticleJsonLd(page)
 
       expect(entity["@id"]).toBe(`${page.canonical}#article`)
       expect(entity.author).toEqual({ "@id": "https://b4.run/#organization" })
-      expect(entity.publisher).toEqual({ "@id": "https://b4.run/#organization" })
+      expect(entity.publisher).toEqual({
+        "@id": "https://b4.run/#organization",
+      })
       expect(entity.isPartOf).toEqual({ "@id": "https://b4.run/#website" })
       expect(entity.image).toBe(`https://b4.run/og${page.path}`)
     }

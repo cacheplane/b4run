@@ -27,11 +27,13 @@ export default async function Page({ params }: { params: Promise<{ captureId: st
       <InspectorProvider>
         <h1>{lesson.title}</h1>
         <p>
-          <a href={lesson.lessonHref}>Back to the lesson</a>
+          <a href={lesson.lessonHref} className="inline-flex min-h-11 items-center">
+            Back to the lesson
+          </a>
         </p>
         <InspectorLoader lesson={lesson.id} standalone />
         <details>
-          <summary>Recording provenance</summary>
+          <summary className="py-3">Recording provenance</summary>
           {lesson.appBuild && (
             <p>
               Recorded with B4 {lesson.appBuild.flavor} {lesson.appBuild.version}. Binary SHA-256:{" "}
