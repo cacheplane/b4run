@@ -1,8 +1,9 @@
 # Home film
 
-The "save to running" film on the b4.run home page: a file is saved, its snapshot
-reaches the hub, a private LangSmith preview builds, and the agent answers in
-Agent Workspace. It is 24 seconds long and ends where it starts.
+The "save to running" film on the b4.run home page: an agent gets a
+new tool that needs approval, its snapshot reaches the hub, a private LangSmith preview
+builds, and the agent asks in Agent Workspace before it refunds an order. It is 36
+seconds long and ends where it starts.
 
 This is not a workspace package. It has its own lockfile, and the website uses only
 the files it renders.
@@ -27,7 +28,7 @@ A Playwright `chromium_headless_shell` works. `ffmpeg` has to be on the path.
 - `src/motion.ts` is adapted from Cinetic (MIT, `CINETIC-LICENSE`).
 - `assets/` holds Hanken Grotesk and JetBrains Mono (OFL, licences beside them).
 
-The app screens follow Agent Workspace. When its Project sync wording changes, change
+The app screens follow Agent Workspace. When its Project sync or tool approval wording changes, change
 `src/AgentWorkspace.tsx` and render again.
 
 Remotion has its own licence: free for individuals and for companies of up to three

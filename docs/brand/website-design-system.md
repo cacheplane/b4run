@@ -233,7 +233,8 @@ camera holds while text is read, and the last frame is the first. Every film has
 poster with its width and height, and plays muted only while a third of it shows in a
 visible tab. It has a Pause control, tells its story in a text label, and is the
 poster alone under reduced motion, without JavaScript, or when it cannot load. If type
-gets too small on a phone, render a taller cut. The home film is in `marketing/film`.
+gets too small on a phone, render a taller cut. An app screen in a film shows the
+words that app shows, even where they are plain. The home film is in `marketing/film`.
 
 A narrated film is silent until the visitor asks for sound, and it speaks once. Sound
 never starts by itself. Subtitles are on by default, set in `lede` in a band under the

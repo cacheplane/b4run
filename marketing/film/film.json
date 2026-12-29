@@ -2,17 +2,19 @@
   "name": "save-to-running",
   "title": "B4.run home film",
   "fps": 60,
-  "duration": 24,
-  "poster": 1062,
+  "duration": 36,
+  "poster": 1812,
   "narration": "narration.vtt",
   "video": "../../apps/web/public/media/home/save-to-running-wide.mp4",
   "publish": "../../apps/web/public/media/home",
   "cuts": ["wide", "tall"],
   "shots": [
     { "time": 0, "label": "Finder" },
-    { "time": 5.1, "label": "Editor" },
-    { "time": 9.3, "label": "Snapshot to the hub" },
-    { "time": 12.9, "label": "Private preview" },
-    { "time": 18.65, "label": "Agent Workspace" }
+    { "time": 4.1, "label": "New tool" },
+    { "time": 11.2, "label": "Approval" },
+    { "time": 16.3, "label": "Snapshot to the hub" },
+    { "time": 19.1, "label": "Private preview" },
+    { "time": 24.1, "label": "Project sync" },
+    { "time": 26.1, "label": "Agent Workspace" }
   ]
 }

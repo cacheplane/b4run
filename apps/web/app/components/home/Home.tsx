@@ -67,8 +67,8 @@ function Film() {
         <div data-ui="section-heading" data-align="center" className={styles.centred}>
           <h2 id="film-title">From a saved file to a running agent.</h2>
           <p>
-            Project sync saves a snapshot to your hub. If its operator allows previews, a private
-            LangSmith preview builds from it.
+            Add a tool, require approval, and see the agent ask. If your hub&rsquo;s operator
+            approves the change, a private LangSmith preview builds too.
           </p>
         </div>
         <HomeFilm {...filmSource()} />

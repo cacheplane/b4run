@@ -91,7 +91,7 @@ describe("home page", () => {
   it("plays the film directly above Synced, and says what a preview needs", () => {
     const section = page.querySelector("section[aria-labelledby='film-title']")
     expect(section?.nextElementSibling?.querySelector("article h3")?.textContent).toBe("Synced.")
-    expect(section?.textContent).toContain("If its operator allows previews")
+    expect(section?.textContent).toContain("operator approves the change")
     expect(section?.querySelector("[role='img']")?.getAttribute("aria-label")).toBe(FILM_LABEL)
     // Sound is offered once the narrated film is exported (filmSource).
     const { cues, narrated } = filmSource()

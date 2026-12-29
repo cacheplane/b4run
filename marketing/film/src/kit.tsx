@@ -18,6 +18,8 @@ export const C = {
   panelMuted: "#b8b8bc",
   panelDim: "#9c9c9c",
   string: "#e5cb9b",
+  /** --app-accent: the edge of a card that waits for you. */
+  asks: "#002fa7",
   close: "#ff5f57",
   minimize: "#febc2e",
   zoom: "#28c840",

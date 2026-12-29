@@ -185,17 +185,21 @@ See `scratchpad/research/b4run-web.md` section 9. In short: design-system test, 
 
 | Beat | Seconds | Shows | Script (cue times) |
 |---|---|---|---|
-| Finder | 0 to 5.1 | A folder of agents; `support-bot` opens to `src/app/hello/index.ts`. | "Every agent you build with B4 is a folder on your Mac." (0.3 to 4.9) |
-| Editor | 5.1 to 9.3 | `systemPrompt` changes from English to French; unsaved mark, Command-S, saved. | "Open a file, change one line, and save." (5.3 to 9.0) |
-| Deploy | 9.3 to 18.65 | The save becomes Generation 12, reaches the hub, and a private LangSmith preview goes queued, building, ready. | "Project sync saves a snapshot to your hub." (9.4 to 12.7) "If your hub allows previews, a private LangSmith preview builds from it." (13.0 to 18.2) |
-| App | 18.65 to 23.3 | Project sync reads "Last preview · ready"; the agent answers in a thread. The window then returns to Finder by 24. | "On your Mac, ask the agent in Agent Workspace and see your change." (18.7 to 23.2) |
+| Finder | 0 to 4.1 | A folder of agents; `support-bot` opens to `src/app/hello/index.ts`. | "Every agent you build with B4 is a folder on your Mac." (0.3 to 3.9) |
+| New tool | 4.1 to 11.2 | `tools/refundOrder.ts` appears in the tree and is typed: an import, the description, a typed `orderId`, and `billing.refund`. | "Give the support bot a new tool: one file in its tools folder." (4.2 to 7.9) "This one refunds an order through billing." (8.1 to 11.1) |
+| Approval | 11.2 to 16.3 | One line in `index.ts`: `tools: { approve: [{ tool: "refundOrder", allowAlways: false }] },`. Option-Command-S saves both files. | "Refunds are money, so add one line. Every call now needs approval." (11.3 to 15.5) |
+| Deploy | 16.3 to 24.1 | The save becomes Generation 12, reaches the hub, and a private LangSmith preview goes queued, building, ready. | "Save. Project sync sends a snapshot to your hub." (15.7 to 18.9) "If your hub's operator approves it, a private LangSmith preview builds." (19.1 to 23.9) |
+| App | 24.1 to 35.2 | Project sync reads "Last preview · ready". In a thread, "Refund order 1042" stops at the tool's approval; the pointer presses Allow once; the agent replies. The window returns to Finder by 36. | "On your Mac, ask for a refund in Agent Workspace. The bot stops and asks first." (24.2 to 29.9) "Allow once, and it's done." (30.9 to 34.9) |
 
 **Accuracy.** Checked against b4app `main` on 2026-12-29.
 
-- The app shows an automatic preview only as text, in Project sync and Snapshot history. It cannot open the preview or run a thread against it. The film's reply comes from the project folder on the Mac, so the last line starts "On your Mac".
+- The app shows an automatic preview only as text, in Project sync and Snapshot history. It cannot open the preview or run a thread against it. The film's reply comes from the project folder on the Mac, so that line starts "On your Mac".
 - Previews need the hub operator's grant and approval on the Mac. The line above the film and the script both carry the condition.
 - "Atomic" is not used. The hub advances a generation in one transaction, but nothing guarantees that for the LangSmith deployment, which is a separate new server.
-- Edits to `src/app/hello/index.ts` are the kind a preview grant can permit, so the film edits the agent file and not a tool.
+- A preview grant today lets only listed agent `index.ts` files differ from the build its operator reviewed, and a snapshot with a new file does not match (`verifySource` in b4app's `Preview/seal.mjs`). A new tool therefore builds only after the operator reviews and pins a build that has it. The script says "If your hub's operator approves it" for that reason, and the film does not show that step.
+- The approval is what the app shows for a B4 tool: a card over the field, in its own words, with the title `tool`, then `toolName`, `argsPreview` and `suggestedPattern` as they came, then Allow once and Deny (`AgentProtocolRecovery`, `WorkCard` and `CardRequest`). It differs from the "Wants to run a command" card elsewhere on the page, which is a Codex or Claude command. The sidebar is closed; open, it would hold a second card with Review and Deny.
+- The long form of `approve` is used because the short one lets a person answer Always, and then not every call asks. The code on screen typechecks beside a small `src/lib/billing.ts`, and `b4 check` accepts it.
+- Command-S saves one file in most editors, so the film shows Save All.
 
 **Behaviour.**
 
@@ -208,4 +212,4 @@ See `scratchpad/research/b4run-web.md` section 9. In short: design-system test, 
 
 **Rendering again.** `marketing/film/README.md`. Two cuts, 1920 x 1080 and 1080 x 1350, 60 frames a second, with posters. The tall cut goes to phones held upright.
 
-**Builder's call.** The English to French edit, the pacing, the heading, "On your Mac" in the last line, and the poster frame (17.7 seconds, the whole path).
+**Builder's call.** The pacing, the heading, "On your Mac" in the last line, and the poster frame (30.2 seconds, the approval).

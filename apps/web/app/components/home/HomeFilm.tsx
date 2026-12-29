@@ -15,7 +15,7 @@ const CUTS = {
 } as const
 
 export const FILM_LABEL =
-  "A film: one line of the support-bot agent changes from English to French and is saved, a private preview of it becomes ready, and the agent on the Mac answers in French."
+  "A film: the support-bot agent gets a refundOrder tool and a line that makes every call to it need approval. The project is saved and a private preview becomes ready. On the Mac, the agent stops for approval before it refunds order 1042."
 
 /** Where a visitor's choice about subtitles is kept until they close the tab. */
 export const SUBTITLES_KEY = "b4-film-subtitles"

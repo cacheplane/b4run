@@ -1,44 +1,25 @@
-import { C, Lights, paint, Pill, Stroke, Text } from "./kit"
+import { C, Lights, paint, Pill, Pointer, Stroke, Text } from "./kit"
 import type { Layout } from "./layout"
 import { approach, during, mix, settle } from "./motion"
 import { T } from "./timing"
 
 /**
- * Agent Workspace, redrawn. Project sync's words are b4app's own (ProjectSyncView
- * and ProjectWatcher). The thread is the agent the Mac runs from the project
- * folder: the app does not open a thread on a preview.
+ * Agent Workspace, redrawn, with its sidebar closed. Project sync's words are
+ * b4app's own (ProjectSyncView and ProjectWatcher). The thread is the agent the
+ * Mac runs from the project folder: the app does not open a thread on a preview.
+ *
+ * What a tool approval says is what the app says of a B4 agent's, over the field
+ * (WorkCard, CardRequest and AgentProtocolRecovery): the kind of request, its
+ * fields as they came, and Allow once and Deny. "Always allow" is not offered,
+ * because the agent's file says `allowAlways: false`.
  */
-const ASK = "Say hello to Ada"
-const REPLY = "Bonjour, Ada\u202f!"
-
-function Sidebar({ t, height, shown }: { t: number; height: number; shown: number }) {
-  const open = settle(t, T.ask, 0.06)
-  return (
-    <g>
-      <rect width={192} height={height} fill={C.surface} />
-      <path d={`M192 0V${height}`} stroke={C.rule} />
-      <g opacity={shown}>
-      <rect x={12} y={60} width={168} height={36} rx={8} fill={C.raised} />
-      <Stroke d="M30 72v12M24 78h12" />
-      <Text x={48} y={84} size={16} weight={500}>
-        New thread
-      </Text>
-      <rect x={12} y={112} width={168} height={36} rx={8} fill={C.raised} opacity={open} />
-      {[ASK, "Release checklist", "Pricing research"].map((title, i) => (
-        <Text
-          key={title}
-          x={24}
-          y={135 + (i - 1 + open) * 36}
-          size={16}
-          opacity={i === 0 ? open : 1}
-        >
-          {title}
-        </Text>
-      ))}
-      </g>
-    </g>
-  )
-}
+const ASK = "Refund order 1042"
+const REPLY = "Refunded $48.00 for order 1042."
+const REQUEST = [
+  'toolName = "refundOrder"',
+  'argsPreview = "{\\"orderId\\":1042}"',
+  'suggestedPattern = "refundOrder"',
+] as const
 
 /** The dot that came back with the result lands behind the words that report it. */
 function Sync({ t, l }: { t: number; l: Layout }) {
@@ -133,18 +114,101 @@ function Sync({ t, l }: { t: number; l: Layout }) {
   )
 }
 
-function Thread({ t, l }: { t: number; l: Layout }) {
+/** Where the thread's column, its field and its card stand. */
+const thread = (l: Layout) => {
   const wide = l.id === "wide"
-  const left = wide ? 192 : 0
-  const right = l.window.width - (wide ? 32 : 24)
-  const x = left + (wide ? 32 : 24)
-  const { height } = l.window
+  const width = wide ? 536 : 328
+  const x = (l.window.width - width) / 2
+  const field = l.window.height - (wide ? 68 : 72)
+  const card = { small: 48, tall: wide ? 176 : 172, bottom: field - 8 }
+  const inset = 44
+  const button = { x: x + inset, y: card.bottom - 50, width: 104 }
+  return { wide, width, x, field, card, inset, button, mono: wide ? 16 : 13 }
+}
+
+/** The Mac's card over the field: the turn at work, and what it stops to ask. */
+function WorkCard({ t, l }: { t: number; l: Layout }) {
+  const { x, width, card, inset, button, mono, wide } = thread(l)
+  const shown = during(t, T.ask + 0.05, T.reply - 0.05, 0.05)
+  if (shown < 0.01) return null
+  const asks = during(t, T.stop, T.allow + 0.12, 0.06)
+  const asking = t >= T.stop && t < T.allow + 0.12
+  const height = mix(asks, card.small, card.tall)
+  const y = card.bottom - height
+  const press = settle(t, T.allow - 0.05, 0.014) - settle(t, T.allow + 0.03, 0.03)
+  return (
+    <g opacity={shown} transform={`translate(0 ${mix(shown, 16, 0)})`}>
+      <clipPath id={`card-${l.id}`}>
+        <rect x={x} y={y} width={width} height={height} rx={22} />
+      </clipPath>
+      <rect
+        x={x}
+        y={y}
+        width={width}
+        height={height}
+        rx={22}
+        fill={C.page}
+        stroke={paint(asks, C.rule, C.asks)}
+        strokeWidth={mix(asks, 1, 1.5)}
+      />
+      <g clipPath={`url(#card-${l.id})`}>
+        <g transform={`translate(${x + 24} ${y + 24})`}>
+          {asking ? (
+            <>
+              <circle r={8} fill={C.ink} />
+              <Stroke d="M-2-3v6M2-3v6" stroke={C.page} width={1.8} />
+            </>
+          ) : (
+            <>
+              <circle r={7} fill="none" stroke={C.edge} strokeWidth={2.5} />
+              <path
+                transform={`rotate(${(t - T.ask) * 300})`}
+                d="M0-7A7 7 0 0 1 7 0"
+                fill="none"
+                stroke={C.lime}
+                strokeWidth={2.5}
+                strokeLinecap="round"
+              />
+            </>
+          )}
+        </g>
+        <Text x={x + inset} y={y + 30} size={17} weight={500}>
+          {asking ? "tool" : "Working"}
+        </Text>
+        {asking ? (
+          <g opacity={approach(asks, 0.3, 0.15)}>
+            {REQUEST.map((line, i) => (
+              <Text key={line} x={x + inset} y={y + (wide ? 58 : 56) + i * 24} size={mono} mono>
+                {line}
+              </Text>
+            ))}
+            <g
+              transform={`translate(${button.x + button.width / 2} ${y + card.tall - 34}) scale(${1 - 0.05 * press}) translate(${-button.width / 2} -16)`}
+            >
+              <Pill x={0} y={0} width={button.width} tone="ink" size={16}>
+                Allow once
+              </Pill>
+            </g>
+            <Text x={button.x + button.width + 18} y={y + card.tall - 28} size={16} weight={500} fill={C.muted}>
+              Deny
+            </Text>
+          </g>
+        ) : null}
+      </g>
+    </g>
+  )
+}
+
+function Thread({ t, l }: { t: number; l: Layout }) {
+  const { wide, x, width, field } = thread(l)
+  const right = x + width
   const asked = approach(t, T.ask, 0.06)
-  const working = during(t, T.work, T.reply - 0.04, 0.04)
-  const done = approach(t, T.reply, 0.06)
-  const bubble = { width: 172, y: wide ? 64 : 80 }
-  const answer = bubble.y + (wide ? 124 : 108)
-  const shown = Math.max(0, Math.floor((t - T.reply) / 0.035))
+  const bubble = { width: 176, y: wide ? 60 : 72 }
+  const answer = bubble.y + (wide ? 108 : 104)
+  const shown = Math.max(0, Math.floor((t - T.reply) / 0.02))
+  const typed = t < T.ask ? Math.max(0, Math.floor((t - T.type) / T.typeKey)) : 0
+  const runs = t >= T.ask && t < T.done
+  const ready = typed > 0 || runs
   return (
     <g>
       <g opacity={asked} transform={`translate(0 ${mix(asked, 24, 0)})`}>
@@ -160,47 +224,55 @@ function Thread({ t, l }: { t: number; l: Layout }) {
           {ASK}
         </Text>
       </g>
-      {working > 0.01 ? (
-        <g opacity={working} transform={`translate(${x + 9} ${answer - 6})`}>
-          <circle r={8} fill="none" stroke={C.edge} strokeWidth={2.5} />
-          <path
-            transform={`rotate(${(t - T.work) * 300})`}
-            d="M0-8A8 8 0 0 1 8 0"
-            fill="none"
-            stroke={C.lime}
-            strokeWidth={2.5}
-            strokeLinecap="round"
-          />
-          <Text x={20} y={6} size={17} fill={C.muted}>
-            Working
-          </Text>
-        </g>
-      ) : null}
       {t >= T.reply ? (
         <>
-          <Text x={x} y={answer + 8} size={wide ? 36 : 32} weight={500}>
+          <Text x={x} y={answer + 8} size={wide ? 28 : 21} weight={500}>
             {REPLY.slice(0, shown)}
           </Text>
-          <g opacity={approach(t, T.reply + 0.45, 0.06)}>
-            <Stroke transform={`translate(${x + 7} ${answer + 44})`} d="m-5 0 3.500 3.500 6-7" stroke={C.muted} />
-            <Text x={x + 22} y={answer + 50} size={16} fill={C.muted}>
-              1 step · 2s
+          <g opacity={approach(t, T.done, 0.06)}>
+            <Stroke
+              transform={`translate(${x + 7} ${answer + 40})`}
+              d="m-5 0 3.500 3.500 6-7"
+              stroke={C.muted}
+            />
+            <Text x={x + 22} y={answer + 46} size={16} fill={C.muted}>
+              {`1 step · ${Math.round(T.done - T.ask)}s`}
             </Text>
           </g>
         </>
       ) : null}
-      <g transform={`translate(0 ${height - 72})`}>
-        <rect x={x} y={0} width={right - x} height={48} rx={24} fill={C.page} stroke={C.edge} />
-        <Text x={x + 20} y={30} size={17} fill={C.muted}>
-          Message
+      <WorkCard t={t} l={l} />
+      <g transform={`translate(0 ${field})`}>
+        <rect x={x} y={0} width={width} height={44} rx={22} fill={C.page} stroke={C.edge} />
+        <Text x={x + 20} y={28} size={17} fill={typed ? C.ink : C.muted}>
+          {typed ? ASK.slice(0, typed) : "Message"}
         </Text>
-        <circle cx={right - 24} cy={24} r={16} fill={paint(done, C.ink, C.raised)} />
-        <Stroke
-          transform={`translate(${right - 24} 24)`}
-          d="M0 6v-12M-5-1l5-5 5 5"
-          stroke={paint(done, C.page, C.muted)}
-        />
+        <circle cx={right - 22} cy={22} r={14} fill={ready ? C.ink : C.raised} />
+        {runs ? (
+          <rect x={right - 26.5} y={17.5} width={9} height={9} rx={2} fill={C.page} />
+        ) : (
+          <Stroke
+            transform={`translate(${right - 22} 22)`}
+            d="M0 5.500v-11M-4.500-1l4.500-4.500 4.500 4.500"
+            stroke={ready ? C.page : C.muted}
+          />
+        )}
       </g>
+    </g>
+  )
+}
+
+/** Comes in from below and presses Allow once. */
+export function AllowPointer({ t, l }: { t: number; l: Layout }) {
+  if (t < T.reachAllow || t > T.back) return null
+  const { button } = thread(l)
+  const from = { x: l.window.width * 0.8, y: l.window.height + 60 }
+  const to = { x: button.x + button.width - 10, y: button.y + 18 }
+  const p = settle(t, T.reachAllow, 0.16)
+  const press = settle(t, T.allow - 0.05, 0.014) - settle(t, T.allow + 0.03, 0.03)
+  return (
+    <g opacity={1 - settle(t, T.allow + 0.35, 0.1)}>
+      <Pointer x={mix(p, from.x, to.x)} y={mix(p, from.y, to.y)} press={press} />
     </g>
   )
 }
@@ -211,8 +283,13 @@ export function AgentWorkspace({ t, l }: { t: number; l: Layout }) {
   return (
     <g>
       <rect width={width} height={height} fill={C.page} />
-      {l.id === "wide" ? <Sidebar t={t} height={height} shown={gone} /> : null}
       <Lights x={24} y={26} />
+      <Stroke
+        transform="translate(98 26)"
+        d="M-8-6.500H8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H-8a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2zM-3.500-6.500v13"
+        stroke={C.muted}
+        width={1.4}
+      />
       <g opacity={gone}>
         <Thread t={t} l={l} />
       </g>

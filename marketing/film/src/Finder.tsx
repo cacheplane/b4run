@@ -25,7 +25,6 @@ interface Row {
 const ROWS: readonly Row[] = [
   { name: "AGENTS.md", kind: "Markdown", depth: 0 },
   { name: "b4.config.ts", kind: "TypeScript", depth: 0 },
-  { name: "package-lock.json", kind: "JSON", depth: 0 },
   { name: "package.json", kind: "JSON", depth: 0 },
   { name: "src", kind: "Folder", depth: 0, folder: "open" },
   { name: "app", kind: "Folder", depth: 1, after: 0, folder: "open" },
@@ -35,8 +34,9 @@ const ROWS: readonly Row[] = [
   { name: "plan.md", kind: "Markdown", depth: 3, after: 2 },
   { name: "skills", kind: "Folder", depth: 3, after: 2, folder: "closed" },
   { name: "tools", kind: "Folder", depth: 3, after: 2, folder: "closed" },
+  { name: "lib", kind: "Folder", depth: 1, after: 0, folder: "closed" },
 ]
-const FILE = 7
+const FILE = 6
 
 const metrics = (l: Layout) => {
   const wide = l.id === "wide"

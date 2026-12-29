@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react"
 import { cancelRender, continueRender, delayRender, staticFile, useCurrentFrame, useVideoConfig } from "remotion"
-import { AgentWorkspace } from "./AgentWorkspace"
+import { AgentWorkspace, AllowPointer } from "./AgentWorkspace"
 import { Editor, SaveKeys } from "./Editor"
 import { fileRow, Finder, FinderPointer } from "./Finder"
 import { C, paint } from "./kit"
@@ -24,7 +24,8 @@ function cameraAt(t: number, l: Layout): Camera {
   const full: Camera = { x: l.mac.x, y: l.mac.y, zoom: ZOOM }
   const c = l.camera
   const moves: readonly (readonly [at: number, half: number, to: Camera])[] = [
-    [T.mark - 0.1, 0.2, c.code],
+    [T.edit + 0.2, 0.2, c.editor],
+    [T.close, 0.2, c.code],
     [T.lift, 0.19, c.first],
     [T.toPreview - 0.05, 0.17, c.second],
     [T.split - 0.05, 0.22, c.build],
@@ -91,6 +92,7 @@ function MacWindow({ t, l }: { t: number; l: Layout }) {
       <rect width={width} height={height} rx={16} fill="none" stroke={C.edge} />
       <SaveKeys t={t} l={l} />
       <FinderPointer t={t} l={l} />
+      <AllowPointer t={t} l={l} />
     </g>
   )
 }

@@ -37,7 +37,8 @@ export const wide = {
   ] as readonly (readonly [from: number, to: number])[],
   stateOnOwnLine: false,
   camera: {
-    code: { x: 168, y: 234, zoom: 4.3 },
+    editor: { x: 168, y: 234, zoom: 4.3 },
+    code: { x: 192, y: 220.5, zoom: 6.5 },
     first: { x: 318, y: 258, zoom: 1.7 },
     second: { x: 642, y: 258, zoom: 1.7 },
     build: { x: 792, y: 262, zoom: 2.6 },
@@ -65,12 +66,13 @@ export const tall: Layout = {
   ],
   stateOnOwnLine: true,
   camera: {
-    code: { x: 104, y: 81, zoom: 4 },
+    editor: { x: 104, y: 81, zoom: 4 },
+    code: { x: 105, y: 78.5, zoom: 4.5 },
     first: { x: 176, y: 172, zoom: 1.35 },
     second: { x: 176, y: 346, zoom: 1.24 },
     build: { x: 176, y: 348, zoom: 1.3 },
     whole: { x: 176, y: 250, zoom: 1 },
     status: { x: 104, y: 81, zoom: 4 },
-    reply: { x: 104, y: 81, zoom: 4 },
+    reply: { x: 104, y: 81, zoom: 4.4 },
   },
 }
