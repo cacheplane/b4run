@@ -15,7 +15,7 @@ const CUTS = {
 } as const
 
 export const FILM_LABEL =
-  "A film: the support-bot agent gets a refundOrder tool and a line that makes every call to it need approval. The project is saved, and its folder syncs to the hub as a new snapshot. A private preview is built and checked while the old one serves, then replaces it. On the Mac, the agent stops for approval before it refunds order 1042."
+  "A film: the support-bot agent gets a refundOrder tool and a line that makes every call to it need approval. The project is saved. In the Finder, the changed files and their folders show that they are syncing, then a check, and a new snapshot goes to the hub. A private preview is built and checked while the old one serves, then replaces it. On the Mac, the agent stops for approval before it refunds order 1042."
 
 /** Where a visitor's choice about subtitles is kept until they close the tab. */
 export const SUBTITLES_KEY = "b4-film-subtitles"

@@ -41,7 +41,7 @@ export const wide = {
   camera: {
     editor: { x: 168, y: 234, zoom: 4.3 },
     code: { x: 192, y: 220.5, zoom: 6.5 },
-    folder: { x: 168, y: 250, zoom: 3.4 },
+    folder: { x: 168, y: 234, zoom: 3.9 },
     first: { x: 318, y: 258, zoom: 1.7 },
     second: { x: 642, y: 244, zoom: 1.7 },
     build: { x: 792, y: 234, zoom: 1.9 },
@@ -72,7 +72,7 @@ export const tall: Layout = {
   camera: {
     editor: { x: 104, y: 81, zoom: 4 },
     code: { x: 105, y: 78.5, zoom: 4.5 },
-    folder: { x: 104, y: 90, zoom: 3.4 },
+    folder: { x: 104, y: 81, zoom: 3.9 },
     first: { x: 176, y: 172, zoom: 1.35 },
     second: { x: 176, y: 358, zoom: 1.2 },
     build: { x: 176, y: 382, zoom: 1.3 },

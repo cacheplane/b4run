@@ -6,7 +6,7 @@ import { fileRow, Finder, FinderPointer } from "./Finder"
 import { C, paint } from "./kit"
 import { type Camera, type Layout, ZOOM } from "./layout"
 import { approach, clamp, logMix, mix, settle } from "./motion"
-import { Hub, Mac, Preview, Signal, Snapshot, SyncState, Tracks } from "./Pipeline"
+import { Hub, Mac, Preview, Signal, Snapshot, Tracks } from "./Pipeline"
 import { T } from "./timing"
 
 /** From one framing to another, about the point both share. */
@@ -71,7 +71,7 @@ function MacWindow({ t, l }: { t: number; l: Layout }) {
               clipPath={`url(#editor-${id})`}
               opacity={t < T.folder ? 1 : clamp((grow - 0.01) * 25)}
             >
-              <rect width={width} height={height} fill={paint(approach(grow, 0, 0.12), C.lime, C.ink)} />
+              <rect width={width} height={height} fill={paint(approach(grow, 0, 0.12), t < T.folder ? C.lime : C.raised, C.ink)} />
               <g opacity={approach(grow, 0.08, 0.02)}>
                 <Editor t={t} l={l} />
               </g>
@@ -94,7 +94,6 @@ function MacWindow({ t, l }: { t: number; l: Layout }) {
         ) : null}
       </g>
       <rect width={width} height={height} rx={16} fill="none" stroke={C.edge} />
-      <SyncState t={t} l={l} />
       <SaveKeys t={t} l={l} />
       <FinderPointer t={t} l={l} />
       <AllowPointer t={t} l={l} />

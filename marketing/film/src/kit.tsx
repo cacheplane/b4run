@@ -201,6 +201,38 @@ export function FileGlyph({ x, y, kind, fill = C.page, stroke = C.strong }: {
   )
 }
 
+/**
+ * Whether an item is synced, on the corner of its icon: two turning arrows on ink,
+ * then a check on lime. `done` goes from one to the other.
+ */
+export function SyncBadge({ x, y, r, turn = 0, done = 1 }: {
+  x: number
+  y: number
+  r: number
+  turn?: number
+  done?: number
+}) {
+  const pop = 1 + 0.2 * Math.sin(Math.PI * Math.min(1, done))
+  return (
+    <g transform={`translate(${x} ${y}) scale(${(r / 10) * pop})`}>
+      <circle r={11.5} fill={C.page} />
+      {done < 0.99 ? (
+        <>
+          <circle r={10} fill={C.ink} />
+          <Stroke
+            transform={`rotate(${turn})`}
+            d="M-5.200-1.200A5.300 5.300 0 0 1 4.200-3.200M4.600-6V-2.800H1.400M5.200 1.200A5.300 5.300 0 0 1-4.200 3.200M-4.600 6V2.800H-1.400"
+            stroke={C.lime}
+            width={2}
+          />
+        </>
+      ) : null}
+      <circle r={10 * done} fill={C.lime} />
+      <Tick x={0} y={0} size={15} p={Math.max(0, done * 2 - 1)} width={2.200} />
+    </g>
+  )
+}
+
 export function Pointer({ x, y, press }: { x: number; y: number; press: number }) {
   return (
     <path

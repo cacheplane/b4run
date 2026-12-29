@@ -1,4 +1,4 @@
-import { C, FileGlyph, Folder, Lights, paint, Pointer, Stroke, Text } from "./kit"
+import { C, FileGlyph, Folder, Lights, paint, Pointer, Stroke, SyncBadge, Text } from "./kit"
 import type { Layout } from "./layout"
 import { approach, follow, mix, settle } from "./motion"
 import { T } from "./timing"
@@ -40,8 +40,12 @@ const ROWS: readonly Row[] = [
 ]
 const FILE = 6
 const NEW = 12
-/** With tools open the list is taller than the window, so it stands a little scrolled. */
-const SCROLL = 72
+/** The rows that sync after a save, in the order they finish: the files, then up the tree. */
+const SYNCING = [FILE, NEW, 10, 5, 4, 3]
+/** With tools open the list is taller than the window, so it stands scrolled by two rows. */
+const SCROLL = 2
+/** The bar along the foot of the window. */
+const FOOT = 28
 
 const metrics = (l: Layout) => {
   const wide = l.id === "wide"
@@ -51,9 +55,11 @@ const metrics = (l: Layout) => {
     left,
     bar: 52,
     columns: wide ? 3 : 2,
-    cell: { width: (l.window.width - left) / (wide ? 3 : 2), height: wide ? 180 : 132 },
-    row: wide ? 28 : 32,
-    top: wide ? 68 : 60,
+    cell: { width: (l.window.width - left) / (wide ? 3 : 2), height: wide ? 176 : 124 },
+    row: wide ? 28 : 30,
+    top: wide ? 68 : 56,
+    /** A row's sync badge. */
+    badge: 8,
   }
 }
 
@@ -62,14 +68,29 @@ const expand = (t: number, after: number | undefined) =>
 
 const rowTop = (t: number, l: Layout, index: number) => {
   const { row, top } = metrics(l)
-  const scrolled = t >= (T.expand[3] ?? 0) && t < T.back ? SCROLL : 0
+  const scrolled = t >= (T.expand[3] ?? 0) && t < T.back ? SCROLL * row : 0
   return top - scrolled + ROWS.slice(0, index).reduce((sum, { after }) => sum + expand(t, after), 0) * row
 }
 
 /** The agent file's row, which the editor grows out of and goes back to. */
 export const fileRow = (l: Layout, t: number = T.edit) => rowAt(l, t, FILE)
-/** The two rows a save changed. */
-export const changedRows = (l: Layout) => [rowAt(l, T.lift, FILE), rowAt(l, T.lift, NEW)] as const
+/** The badges of the two files a save changed. */
+export const changedBadges = (l: Layout) => [badgeAt(l, T.lift, FILE), badgeAt(l, T.lift, NEW)] as const
+
+const rowX = (l: Layout, index: number) => {
+  const { wide, left } = metrics(l)
+  return left + (wide ? 40 : 32) + (ROWS[index]?.depth ?? 0) * (wide ? 24 : 20)
+}
+/** On the lower left corner of the row's icon. */
+function badgeAt(l: Layout, t: number, index: number) {
+  const { row, badge } = metrics(l)
+  return { x: rowX(l, index), y: rowTop(t, l, index) + row / 2 + 6, r: badge }
+}
+/** 0 while a row is syncing and 1 when it is done. Everything is done but what a save changed. */
+function synced(t: number, index: number) {
+  const turn = SYNCING.indexOf(index)
+  return turn < 0 || t < T.save || t >= T.back ? 1 : settle(t, T.settled + turn * T.ripple, 0.05)
+}
 
 function rowAt(l: Layout, t: number, index: number) {
   const { left, row } = metrics(l)
@@ -112,10 +133,17 @@ export function Finder({ t, l }: { t: number; l: Layout }) {
   const { width, height } = l.window
   const opened = t >= T.back ? 0 : settle(t, T.open, 0.07)
   const picked = t >= T.back ? 0 : settle(t, T.select, 0.03)
-  // The changes leave their rows for the snapshot.
-  const kept = t < T.lift ? 1 : 0
+  // Lime where the pointer chose the file, and grey behind the two files that changed.
+  const changed = t >= T.save
   const lit = (i: number) =>
-    i === FILE ? settle(t, T.selectFile, 0.03) * kept : i === NEW ? settle(t, T.changed, 0.05) * kept : 0
+    changed
+      ? i === FILE || i === NEW
+        ? 1 - settle(t, T.lift, 0.1)
+        : 0
+      : i === FILE
+        ? settle(t, T.selectFile, 0.03)
+        : 0
+  const working = changed && t < T.settled + (SYNCING.length - 1) * T.ripple + 0.1 && t < T.back
   const from = folderAt(l, OPENED)
   const scale = l.id === "wide" ? 1.2 : 0.92
   return (
@@ -165,6 +193,7 @@ export function Finder({ t, l }: { t: number; l: Layout }) {
             return (
               <g key={name}>
                 <Folder x={x} y={y - 12} scale={scale} selected={chosen} />
+                <SyncBadge x={x - 40 * scale} y={y - 12 + 32 * scale} r={m.wide ? 13 : 12} />
                 <rect
                   x={x - w / 2}
                   y={y + (m.wide ? 40 : 28)}
@@ -195,7 +224,8 @@ export function Finder({ t, l }: { t: number; l: Layout }) {
             const shown = expand(t, after)
             const y = rowTop(t, l, i) + (1 - opened) * 16
             if (shown < 0.02 || y < m.bar - 8) return null
-            const x = m.left + (m.wide ? 40 : 32) + depth * (m.wide ? 24 : 20)
+            const x = rowX(l, i)
+            const badge = badgeAt(l, t, i)
             const chosen = lit(i)
             const turn =
               folder === "open" ? settle(t, T.expand[depth] ?? 0, 0.05) * 90 : 0
@@ -208,7 +238,7 @@ export function Finder({ t, l }: { t: number; l: Layout }) {
                     width={width - m.left - 16}
                     height={m.row}
                     rx={8}
-                    fill={C.lime}
+                    fill={changed ? C.raised : C.lime}
                     opacity={chosen}
                   />
                 ) : null}
@@ -219,13 +249,22 @@ export function Finder({ t, l }: { t: number; l: Layout }) {
                     stroke={C.muted}
                   />
                 ) : null}
-                <FileGlyph
-                  x={x}
-                  y={y + m.row / 2}
-                  kind={folder ? "folder" : "file"}
-                  stroke={paint(chosen, C.strong, C.ink)}
+                {/* A size up from the sidebar's, so the badge leaves the icon readable. */}
+                <g transform={`translate(${x} ${y + m.row / 2}) scale(1.3)`}>
+                  <FileGlyph
+                    x={0}
+                    y={0}
+                    kind={folder ? "folder" : "file"}
+                    stroke={paint(chosen, C.strong, C.ink)}
+                  />
+                </g>
+                <SyncBadge
+                  {...badge}
+                  y={badge.y + (1 - opened) * 16}
+                  turn={(t - T.save) * 260}
+                  done={synced(t, i)}
                 />
-                <Text x={x + 28} y={y + m.row / 2 + 6} size={17} weight={500}>
+                <Text x={x + 31} y={y + m.row / 2 + 6} size={17} weight={500}>
                   {name}
                 </Text>
                 <Text
@@ -242,6 +281,18 @@ export function Finder({ t, l }: { t: number; l: Layout }) {
           })}
         </g>
       ) : null}
+      <rect x={m.left} y={height - FOOT} width={width - m.left} height={FOOT} fill={C.page} />
+      <path d={`M${m.left} ${height - FOOT}H${width}`} stroke={C.rule} />
+      <Text
+        x={(m.left + width) / 2}
+        y={height - FOOT / 2 + 5}
+        size={15}
+        weight={500}
+        anchor="middle"
+        fill={C.muted}
+      >
+        {working ? "Syncing 2 items…" : "Up to date"}
+      </Text>
     </g>
   )
 }

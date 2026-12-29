@@ -1,5 +1,5 @@
-import { changedRows } from "./Finder"
-import { C, paint, Stroke, Text, Tick } from "./kit"
+import { changedBadges } from "./Finder"
+import { C, paint, Text, Tick } from "./kit"
 import { type Layout, ZOOM } from "./layout"
 import { approach, clamp, during, mix, settle } from "./motion"
 import { T } from "./timing"
@@ -64,9 +64,9 @@ export function Tracks({ t, l }: { t: number; l: Layout }) {
   )
 }
 
-/** The states are Project sync's own words. */
+/** "Saved" is Project sync's own word, once the hub has the snapshot. */
 export function Mac({ t, l }: { t: number; l: Layout }) {
-  const state = t < T.hub + 0.1 ? "Waiting to sync" : t < T.toPreview + 0.6 ? "Saved" : undefined
+  const state = t >= T.hub + 0.1 && t < T.toPreview + 0.6 ? "Saved" : undefined
   return (
     // Out of the picture until the camera leaves the folder.
     <g opacity={approach(t, T.toHub - 0.15, 0.08)}>
@@ -77,49 +77,6 @@ export function Mac({ t, l }: { t: number; l: Layout }) {
         state={state}
         own={l.stateOnOwnLine}
       />
-    </g>
-  )
-}
-
-/**
- * Project sync at work on the open folder, drawn around the window because the
- * app adds nothing to the Finder: an outline goes round as it looks through the
- * folder, and its state stands below in the app's words.
- */
-export function SyncState({ t, l }: { t: number; l: Layout }) {
-  const shown = settle(t, T.watch - 0.35, 0.07) - settle(t, T.toHub - 0.25, 0.06)
-  if (shown < 0.01) return null
-  const { width, height } = l.window
-  const round = settle(t, T.watch, 0.42)
-  const wide = l.id === "wide"
-  const r = wide ? 20 : 16
-  return (
-    <g opacity={clamp(shown)}>
-      <rect
-        x={-6}
-        y={-6}
-        width={width + 12}
-        height={height + 12}
-        rx={22}
-        fill="none"
-        stroke={C.ink}
-        strokeWidth={4}
-        strokeLinecap="round"
-        pathLength={1}
-        strokeDasharray={`${round} 2`}
-        opacity={round > 0.002 ? 1 : 0}
-      />
-      <g transform={`translate(${wide ? 24 : 20} ${height + (wide ? 56 : 44)})`}>
-        <circle r={r} fill={C.lime} />
-        <Stroke
-          transform={`rotate(${(t - T.watch) * 200}) scale(${r / 14})`}
-          d="M-6.500-1.500A6.700 6.700 0 0 1 5.300-4M5.600-7.400V-3.600H1.800M6.500 1.500A6.700 6.700 0 0 1-5.300 4M-5.600 7.400V3.600H-1.800"
-          width={1.6}
-        />
-        <Text x={r + 14} y={wide ? 9 : 7} size={wide ? 28 : 20} weight={600}>
-          Waiting to sync
-        </Text>
-      </g>
     </g>
   )
 }
@@ -284,7 +241,7 @@ function Tile({ x, y, width, height, r, number, size = 32 }: {
   )
 }
 
-/** The changed rows leave the folder and become snapshot 12. The hub keeps it, and a copy goes on. */
+/** The two changed files' checks leave the folder and become snapshot 12. The hub keeps it, and a copy goes on. */
 export function Snapshot({ t, l }: { t: number; l: Layout }) {
   if (t < T.lift) return null
   const go = leg(t, T.toHub)
@@ -306,23 +263,23 @@ export function Snapshot({ t, l }: { t: number; l: Layout }) {
         />
       ) : null}
       {t < T.pack + 0.7
-        ? changedRows(l).map((row, i) => {
-            // Each row draws in to half of the tile, and the halves close up.
+        ? changedBadges(l).map((badge, i) => {
+            // Each grows into half of the tile, and the halves close up.
             const p = settle(t, T.lift + i * 0.12, 0.13)
             const from = {
-              x: l.mac.x + (row.x + row.width / 2 - l.window.width / 2) / ZOOM,
-              y: l.mac.y + (row.y + row.height / 2 - l.window.height / 2) / ZOOM,
+              x: l.mac.x + (badge.x - l.window.width / 2) / ZOOM,
+              y: l.mac.y + (badge.y - l.window.height / 2) / ZOOM,
             }
             const half = (TILE / 4 + 1.5 * (1 - packed)) * (i === 0 ? -1 : 1)
             return (
               <rect
-                key={row.y}
+                key={badge.y}
                 {...rounded(
                   mix(p, from.x, l.mac.x),
                   mix(p, from.y, l.mac.y + half),
-                  mix(p, row.width / ZOOM, TILE),
-                  mix(p, row.height / ZOOM, TILE / 2),
-                  mix(p, 2, mix(packed, 6, 16)),
+                  mix(p, (badge.r * 2) / ZOOM, TILE),
+                  mix(p, (badge.r * 2) / ZOOM, TILE / 2),
+                  mix(p, badge.r / ZOOM, mix(packed, 6, 16)),
                 )}
                 fill={C.lime}
               />

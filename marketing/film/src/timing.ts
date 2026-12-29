@@ -79,8 +79,9 @@ export const T = {
   save,
   // The folder again, and its sync
   folder,
-  changed: folder + 0.45,
-  watch: on("Project sync watches"),
+  /** The badges settle in turn: the two files, then tools, hello, app and src. */
+  settled: on("watches the folder") + 0.2,
+  ripple: 0.15,
   lift,
   pack: lift + 0.75,
   // Deploy
