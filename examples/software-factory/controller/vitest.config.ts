@@ -10,7 +10,7 @@ export default defineConfig({
     exclude: ["test/**/*.integration.test.ts", "test/**/*.github.test.ts"],
     // Unit files have isolated workers, temporary state and loopback ports. Give
     // them their own group on Actions so two files can overlap without competing
-    // with other projects or changing the serial Docker and GitHub scratch lanes.
+    // with other projects or changing the separate Docker and GitHub scratch lanes.
     ...(process.env.GITHUB_ACTIONS === "true" && availableParallelism() > 2
       ? { maxWorkers: 2, sequence: { groupOrder: 1 } }
       : { fileParallelism: false }),
