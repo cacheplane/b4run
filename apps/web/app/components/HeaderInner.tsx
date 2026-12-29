@@ -59,13 +59,13 @@ function HeaderSearchButton() {
       onClick={openDocsSearch}
       onPointerEnter={preloadSearch}
       onFocus={preloadSearch}
-      aria-label="Search docs"
       aria-haspopup="dialog"
       aria-keyshortcuts="Meta+K Control+K /"
       data-header-docs-search
     >
       <Icon name="search" />
-      <span className={styles.secondary}>Search</span>
+      {/* The label is the button's name, so below 1024px it is hidden from view only. */}
+      <span className="max-lg:sr-only">Search docs</span>
       <SearchShortcutHint className={styles.secondary ?? ""} />
     </Button>
   )
@@ -127,6 +127,11 @@ export function HeaderInner({ repoUrl }: HeaderInnerProps) {
           </div>
         </nav>
         <div className={styles.mobile}>
+          <span className={styles.phoneDownload}>
+            <Button href={DOWNLOAD_PATH} size="md" data-cta-id="header_download">
+              Download
+            </Button>
+          </span>
           <MobileDocsSearchButton />
           <MobileMenu />
         </div>

@@ -19,6 +19,15 @@ import { getPrompt, type PromptSlug } from "./content/prompts"
 /** Inline code up to this many characters stays on one line. */
 const SHORT_CODE = 24
 
+/** A line past this many characters is prose in a code block, such as a prompt. */
+const LONG_LINE = 160
+
+function hasLongLine(code: ReactNode): boolean {
+  return textOf(code)
+    .split("\n")
+    .some((line) => line.length > LONG_LINE)
+}
+
 /**
  * H2 and H3 are the linkable sections (the TOC lists exactly these). The row
  * holds the heading and, beside it, its self-link; ids stay the rehype-slug ids.
@@ -93,7 +102,12 @@ export function useMDXComponents(components: MDXComponents): MDXComponents {
         {children}
       </InlineCode>
     ),
-    pre: Pre,
+    // Measured here, so a long prompt arrives wrapped from the server.
+    pre: ({ children, ...props }: ComponentProps<typeof Pre>) => (
+      <Pre {...props} {...(hasLongLine(children) ? { "data-long-lines": true } : {})}>
+        {children}
+      </Pre>
+    ),
     figure: RehypeFigure,
     table: ({ children }) =>
       // The API reference tables render as hairline rows (matched by header row).

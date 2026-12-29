@@ -20,6 +20,8 @@ describe("page action URLs", () => {
 
   it("maps only section landing pages to their source index", () => {
     expect(sourceSlug("recipes")).toBe("recipes/index")
+    expect(sourceSlug("app")).toBe("app/index")
+    expect(sourceSlug("app/install")).toBe("app/install")
     expect(sourceSlug("memory/retrieval")).toBe("memory/retrieval")
     expect(sourceSlug("api/sdk")).toBe("api/sdk")
   })

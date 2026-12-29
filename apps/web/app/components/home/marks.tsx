@@ -93,6 +93,9 @@ const GLYPHS = {
   ),
   check: <path d="m3.5 8.3 3 3 6-6.6" />,
   up: <path d="M8 13V3.5M4 7.5l4-4 4 4" />,
+  command: (
+    <path d="M6 6h4v4H6zM6 6H4.5A1.5 1.5 0 1 1 6 4.5zM10 6V4.5A1.5 1.5 0 1 1 11.5 6zM10 10h1.5a1.5 1.5 0 1 1-1.5 1.5zM6 10v1.5A1.5 1.5 0 1 1 4.5 10z" />
+  ),
   back: <path d="m10 3-5 5 5 5" />,
 } satisfies Record<string, ReactNode>
 

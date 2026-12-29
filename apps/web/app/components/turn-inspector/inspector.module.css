@@ -53,8 +53,17 @@
   padding-right: 40px;
   max-width: 100%;
 }
-.inspector button:hover {
-  background: var(--color-surface-raised);
+/* iOS zooms the page into a field set below 16px. The `font: inherit` above
+   outranks the site's own rule for this (ui.css), which is in a layer. */
+@media (max-width: 47.999rem), (pointer: coarse) {
+  .inspector select {
+    font-size: var(--text-body-docs);
+  }
+}
+@media (hover: hover) {
+  .inspector button:hover {
+    background: var(--color-surface-raised);
+  }
 }
 /* Outlined as well as tinted: the tint alone is 1.06:1 on the surface. */
 .inspector button[aria-pressed="true"] {
@@ -163,9 +172,13 @@
 .item[data-role="user"] .itemState {
   color: var(--color-page);
 }
-.item[data-role="user"] > button:hover,
 .item[data-role="user"] > button[aria-pressed="true"] {
   background: var(--color-ink-muted);
+}
+@media (hover: hover) {
+  .item[data-role="user"] > button:hover {
+    background: var(--color-ink-muted);
+  }
 }
 .item[data-role="tool"] {
   border: 1px solid var(--color-rule);
@@ -277,8 +290,10 @@
   background: var(--color-ink);
   color: var(--color-page);
 }
-.transport .play:hover {
-  background: var(--color-ink-muted);
+@media (hover: hover) {
+  .transport .play:hover {
+    background: var(--color-ink-muted);
+  }
 }
 .timeline {
   flex: 1 1 240px;

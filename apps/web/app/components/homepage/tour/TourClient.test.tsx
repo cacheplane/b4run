@@ -2,7 +2,8 @@
 import { act } from "react"
 import { createRoot, type Root } from "react-dom/client"
 import { afterEach, beforeEach, expect, it, vi } from "vitest"
-import { DESKTOP, FULL, gsap, REDUCE, ScrollTrigger } from "../motion/gsap"
+import { gsap, ScrollTrigger } from "../motion/gsap"
+import { DESKTOP, FULL, REDUCE } from "../motion/media"
 import { type MediaStub, stubMatchMedia } from "../motion/media-stub"
 import { stopAt, TourClient } from "./TourClient"
 import { tourStops } from "./tour-stops"
@@ -363,4 +364,27 @@ it("marks the first file again once the page is back above the tour", async () =
   expect(view.live()).toBe("memory.ts, 4 of 7")
   await report(start, { isIntersecting: false, target: view.cards()[0] })
   expect(view.live()).toBe("index.ts, 1 of 7")
+})
+
+it("lands a link to a later section where it was once the pin makes the tour longer", async () => {
+  const scrollBy = vi.spyOn(window, "scrollBy").mockImplementation(() => undefined)
+  media = stubMatchMedia({ [REDUCE]: false, [FULL]: true, [DESKTOP]: true })
+  document.body.innerHTML = "<section><div></div></section><section></section>"
+  const [host, next] = [document.querySelector("div"), document.body.lastElementChild]
+  if (!host || !next) throw new Error("No sections")
+  // The next section is at the top of the screen, then the pin pushes it down.
+  vi.spyOn(next, "getBoundingClientRect").mockImplementation(
+    () => ({ top: host.querySelector("[data-pinned]") ? 3000 : 80 }) as DOMRect,
+  )
+  root = createRoot(host)
+  await act(async () =>
+    root?.render(
+      <TourClient stops={stops} heading={null}>
+        {stops.map((stop, index) => (
+          <article key={stop.id} data-stop={index} />
+        ))}
+      </TourClient>,
+    ),
+  )
+  await vi.waitFor(() => expect(scrollBy).toHaveBeenCalledWith({ top: 2920, behavior: "instant" }))
 })

@@ -102,6 +102,36 @@ describe("founder updates form", () => {
     expect(container.querySelector('[role="alert"]')).not.toBeNull()
   })
 
+  it("offers a refresh, not another try, when the page's terms are out of date", async () => {
+    stubFetch(400, { error: "stale_disclosure" })
+    await render()
+    await fillAndSubmit("reader@example.com")
+    const alert = container.querySelector('[role="alert"]')
+    expect(alert?.textContent).toContain("This page is out of date")
+    expect(alert?.textContent).not.toContain("try again")
+    const refresh = [...container.querySelectorAll("button")].find(
+      (button) => button.textContent === "Refresh page",
+    )
+    expect(refresh?.type).toBe("button")
+
+    const reload = vi.fn()
+    vi.stubGlobal("location", { ...window.location, reload })
+    await act(async () => refresh?.click())
+    expect(reload).toHaveBeenCalledTimes(1)
+  })
+
+  it("points at the email field when the server refuses the address", async () => {
+    stubFetch(400, { error: "invalid_email" })
+    await render()
+    await fillAndSubmit("reader@example.com")
+    const input = container.querySelector<HTMLInputElement>('input[type="email"]')
+    const alert = container.querySelector('[role="alert"]')
+    expect(input?.getAttribute("aria-invalid")).toBe("true")
+    expect(input?.getAttribute("aria-describedby")).toBe(alert?.id)
+    expect(document.activeElement).toBe(input)
+    expect(container.textContent).not.toContain("Refresh page")
+  })
+
   describe("omits posthog_distinct_id", () => {
     async function postedBody() {
       const fetchMock = stubFetch(200, { ok: true })

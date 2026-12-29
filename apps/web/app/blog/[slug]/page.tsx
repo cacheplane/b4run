@@ -1,11 +1,12 @@
 import type { MDXComponents } from "mdx/types"
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
-import type { ComponentType, ReactNode } from "react"
+import type { ComponentType, ImgHTMLAttributes, ReactNode } from "react"
 import { BlogCta } from "../../components/blog/BlogCta"
 import styles from "../../components/blog/blog.module.css"
 import { PostCard } from "../../components/blog/PostCard"
 import { PostHeader } from "../../components/blog/PostHeader"
+import { PostImage } from "../../components/blog/PostImage"
 import { PostPrevNext } from "../../components/blog/PostPrevNext"
 import { getAllPosts, getPost, getRelatedPosts } from "../../components/blog/post-index"
 import { DocsTOC } from "../../components/docs/DocsTOC"
@@ -55,6 +56,9 @@ export default async function BlogPostPage({ params }: PageProps) {
   const components = {
     p: ({ children }: { readonly children?: ReactNode }) =>
       children === post.description ? null : <p>{children}</p>,
+    img: (props: ImgHTMLAttributes<HTMLImageElement>) => (
+      <PostImage {...props} first={post.image} />
+    ),
   }
 
   return (

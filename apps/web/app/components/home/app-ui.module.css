@@ -126,6 +126,9 @@
   line-height: 24px;
   font-variant-numeric: tabular-nums;
 }
+.tileCount[data-zero] {
+  color: var(--color-ink-muted);
+}
 .tileLabel {
   font-size: 11px;
   line-height: 14px;
@@ -133,13 +136,17 @@
   white-space: nowrap;
 }
 
+/* A card that waits for you has a blue edge, lit from above: full on top, faint
+   below (b4app D-403). */
 .card {
   display: grid;
   justify-items: start;
   gap: 4px;
   min-width: 0;
   padding: 12px;
-  border: 1px solid var(--app-card-rule);
+  border: 1px solid color-mix(in srgb, var(--app-accent) 38%, var(--app-card-rule));
+  border-top-color: var(--app-accent);
+  border-bottom-color: color-mix(in srgb, var(--app-accent) 14%, var(--app-card-rule));
   border-radius: var(--radius-menu);
   background: var(--color-page);
 }
@@ -189,6 +196,9 @@
   padding-inline: 8px;
   border-radius: var(--radius-control);
   line-height: 18px;
+}
+.row[data-waiting] {
+  font-weight: 500;
 }
 .row[data-selected] {
   background: var(--color-surface-raised);

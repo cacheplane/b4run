@@ -151,6 +151,126 @@
   font-size: 15px;
 }
 
+/* The two visuals that move or answer carry a line under the frame: what it shows
+   now, and the control that runs it again. */
+.demo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+  min-width: 0;
+}
+.demoFoot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  min-height: var(--control-lg);
+  font-size: var(--text-small);
+  line-height: var(--text-small--line-height);
+}
+.lines {
+  display: grid;
+  align-items: center;
+  color: var(--color-ink-muted);
+}
+.lines > * {
+  grid-area: 1 / 1;
+  margin: 0;
+  text-wrap: balance;
+}
+.lines > span {
+  visibility: hidden;
+}
+.lines > span::before {
+  content: attr(data-text);
+}
+.demoFoot > button {
+  flex-shrink: 0;
+}
+.demoFoot > button[data-idle] {
+  visibility: hidden;
+}
+/* Without JavaScript nothing answers, so nothing offers to. */
+@media (scripting: none) {
+  .demoFoot {
+    display: none;
+  }
+}
+
+/* States of one visual share a cell, so the frame keeps its height. */
+.states {
+  display: grid;
+}
+.states > * {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+.states > :not([data-active="true"]) {
+  visibility: hidden;
+}
+.askLayer,
+.rows {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+}
+.group {
+  display: block;
+}
+/* Threads past the frame's lower edge until the card above them leaves. They take
+   no height, so every state is as tall as the one with the card. */
+.rows {
+  position: relative;
+}
+.below {
+  position: absolute;
+  inset: calc(100% + 12px) 0 auto;
+}
+.progress {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+}
+/* The app's own pills, as real buttons: 32px drawn, 44px to press. */
+.answer {
+  position: relative;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 32px;
+  border: 0;
+  font-family: inherit;
+  line-height: 16px;
+  color: var(--color-ink);
+}
+.answer[data-tone="ink"] {
+  color: var(--color-page);
+}
+.answer::after {
+  content: "";
+  position: absolute;
+  inset: -6px 0;
+}
+.answer[data-quiet] {
+  margin-left: auto;
+  padding-inline: 8px;
+  margin-right: -8px;
+  font-weight: 400;
+  color: var(--color-ink-muted);
+  background: none;
+}
+@media (hover: hover) {
+  .answer:enabled:hover {
+    background: var(--color-rule);
+  }
+  .answer[data-tone="ink"]:enabled:hover {
+    background: color-mix(in srgb, var(--color-ink) 86%, var(--color-page));
+  }
+  .answer[data-quiet]:enabled:hover {
+    color: var(--color-ink);
+    background: none;
+  }
+}
+
 /* Everywhere: the Mac window runs off the frame and the phone stands in front.
    In a narrow frame the phone rises from the lower edge instead, below the rows
    of the Mac, so it never covers half a word. */
@@ -332,5 +452,11 @@
   }
   .phoneDock {
     display: flex;
+  }
+}
+/* Forced colours drop the fills, which leaves nothing to say these are buttons. */
+@media (forced-colors: active) {
+  .answer {
+    border: 1px solid;
   }
 }

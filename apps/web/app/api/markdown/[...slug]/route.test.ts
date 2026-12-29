@@ -37,6 +37,13 @@ describe("markdown route", () => {
     expect(await response.text()).toContain("# Add a Tool")
   })
 
+  it("serves the page without its YAML frontmatter", async () => {
+    const text = await (await getMarkdown(["app", "install"])).text()
+
+    expect(text.startsWith("# Install and sign in")).toBe(true)
+    expect(text).not.toContain("description:")
+  })
+
   it("serves the Thread Access journey page", async () => {
     const response = await getMarkdown(["thread-access"])
     expect(response.status).toBe(200)

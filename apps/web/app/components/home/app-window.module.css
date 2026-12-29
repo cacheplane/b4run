@@ -55,10 +55,17 @@
   font-weight: 500;
 }
 .shortcut {
+  display: inline-flex;
+  align-items: center;
   margin-left: auto;
   font-family: var(--font-mono);
   font-size: 11px;
   color: var(--color-ink-muted);
+}
+.shortcut svg,
+.keycaps svg {
+  width: 11px;
+  height: 11px;
 }
 .viewOptions {
   justify-content: center;

@@ -23,7 +23,7 @@ function isExternalHref(href: string): boolean {
  * Internal hrefs get next/link; off-site hrefs open in a new tab. A caller's
  * `target` (which wins over the injected `_blank`) or `download` forces a plain
  * anchor, as does `mailto:`, which gets no target: a blank tab would be left
- * behind when a desktop mail client handles it. The ↗ is drawn by ui.css from
+ * behind when a desktop mail client handles it. The arrow is drawn by ui.css from
  * the href, so this component never writes it; what it does write is the
  * visually hidden note that the link opens a new tab.
  */

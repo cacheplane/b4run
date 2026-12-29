@@ -101,3 +101,18 @@ body:has([data-docs-layout]) [data-site-footer] {
 .skip-link:focus {
   transform: none;
 }
+
+/* A keyboard hint means nothing on a touch screen. Unlayered, so it also beats
+   the header's CSS module. */
+@media (pointer: coarse) {
+  :is([data-docs-search-trigger], [data-header-docs-search]) kbd {
+    display: none;
+  }
+}
+
+/* Windows High Contrast on a dark theme: the ink logo would vanish. */
+@media (forced-colors: active) and (prefers-color-scheme: dark) {
+  img[data-brand-logo="dark"] {
+    filter: invert(1);
+  }
+}

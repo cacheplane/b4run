@@ -471,6 +471,136 @@ describe("guard: sizes come from the scales", () => {
   })
 })
 
+/**
+ * Layout rules a tidy-up could delete with every other test still green: jsdom has
+ * no layout, so nothing else notices.
+ */
+describe("contract: layout rules nothing else can see break", () => {
+  const css = (path: string) => stripComments(readFileSync(resolve(webRoot, "app", path), "utf8"))
+  /** The bodies of every rule whose selector is exactly `selector`, at any depth. */
+  const bodies = (text: string, selector: string) =>
+    [...text.matchAll(/([^{};]+)\{([^{}]*)\}/g)]
+      .filter((m) => (m[1] as string).trim() === selector)
+      .map((m) => m[2] as string)
+
+  it.each([
+    [
+      "styles/base.css",
+      "html",
+      "scroll-padding-top: calc(var(--header-h) + var(--space-4));",
+      "a linked heading lands below the sticky header",
+    ],
+    [
+      "styles/ui.css",
+      '[data-ui="reading-layout"] > aside',
+      "position: sticky;",
+      "the docs rails follow the article",
+    ],
+    [
+      "styles/ui.css",
+      '[data-ui="reading-layout"] > aside',
+      "top: var(--header-h);",
+      "the docs rails stop under the header",
+    ],
+    [
+      "styles/ui.css",
+      '[data-ui="reading-layout"] > aside',
+      "align-self: start;",
+      "a rail stretched to the row has no room to stick",
+    ],
+    [
+      "styles/ui.css",
+      '[data-ui="reading-layout"] > aside',
+      "overflow-y: auto;",
+      "a long sidebar scrolls on its own",
+    ],
+    [
+      "styles/ui.css",
+      '[data-ui="reading-layout"] > main',
+      "min-width: 0;",
+      "a wide code block scrolls inside the article instead of widening it",
+    ],
+    [
+      "components/blog/blog.module.css",
+      ".outline",
+      "position: sticky;",
+      "the blog outline follows the post",
+    ],
+    [
+      "components/blog/blog.module.css",
+      ".outline",
+      "align-self: start;",
+      "a stretched outline has no room to stick",
+    ],
+    [
+      "components/homepage/header.module.css",
+      ".header",
+      "position: sticky;",
+      "the header stays in reach",
+    ],
+  ])("%s: %s { %s } because %s", (path, selector, declaration) => {
+    expect(bodies(css(path), selector).join("\n")).toContain(declaration)
+  })
+
+  it("clips sideways overflow on body and never hides it, which would unstick every rail", () => {
+    const base = css("styles/base.css")
+    expect(base).toMatch(/\bbody \{[^}]*overflow-x: clip;/)
+    for (const [, selector = "", body = ""] of base.matchAll(/([^{};]+)\{([^{}]*)\}/g))
+      if (/(?:^|[\s,])(?:html|body)$/.test(selector.trim()))
+        expect(body, selector).not.toMatch(/overflow(?:-x)?:\s*(?:hidden|auto|scroll)/)
+  })
+})
+
+describe("contract: input and display modes", () => {
+  const ui = stripComments(readFileSync(resolve(stylesDir, "ui.css"), "utf8"))
+  /** `text` without the contents of its `@media (hover: hover)` blocks. */
+  const outsideHoverMedia = (text: string) => {
+    let rest = text
+    for (;;) {
+      const at = rest.indexOf("@media (hover: hover)")
+      if (at < 0) return rest
+      let depth = 0
+      let end = rest.indexOf("{", at)
+      do {
+        if (rest[end] === "{") depth++
+        else if (rest[end] === "}") depth--
+        end++
+      } while (depth > 0)
+      rest = rest.slice(0, at) + rest.slice(end)
+    }
+  }
+
+  it.each([
+    "styles/ui.css",
+    "styles/base.css",
+    "components/footer.module.css",
+    "components/homepage/header.module.css",
+    "components/blog/blog.module.css",
+  ])("%s styles :hover only where there is a pointer", (path) => {
+    const text = stripComments(readFileSync(resolve(webRoot, "app", path), "utf8"))
+    expect(outsideHoverMedia(text)).not.toContain(":hover")
+  })
+
+  it("keeps surfaces, selected states and buttons visible in forced colors", () => {
+    const block = ui.slice(ui.indexOf("@media (forced-colors: active)"))
+    for (const surface of ["panel", "card", "chip", "kbd", "segmented"])
+      expect(block).toContain(`[data-ui="${surface}"],`)
+    expect(block).toMatch(/\[data-callout-type\],[\s\S]*border: 1px solid CanvasText;/)
+    expect(block).toMatch(/\[data-ui="nav-item"\]\[aria-current\],[\s\S]*background: Highlight;/)
+    expect(block).toMatch(
+      /\[data-variant="primary"\][^{]*\{[^}]*forced-color-adjust: none;[^}]*background: ButtonText;/,
+    )
+  })
+
+  it("draws the off-site arrow from Icon's own path, never from a character", () => {
+    const icon = readFileSync(resolve(webRoot, "app/components/ui/Icon.tsx"), "utf8")
+    const path = /arrowUpRight: <path d="([^"]+)"/.exec(icon)?.[1]
+    expect(path).toBeTruthy()
+    expect(ui).toContain(`%3Cpath d='${path}'/%3E`)
+    expect(ui).not.toMatch(/[↗▶]/)
+  })
+})
+
 describe("contract: print hides the site, not the page", () => {
   it("names the site header and footer, so a page's own header still prints", () => {
     const print = readFileSync(resolve(stylesDir, "print.css"), "utf8")

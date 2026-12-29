@@ -179,6 +179,24 @@ export function navFor(area: DocsArea): readonly DocsNavSection[] {
   return area === "app" ? APP_DOCS_NAV : DOCS_NAV
 }
 
+/** Names keep their capitals inside a sidebar label. */
+const NAMES =
+  /(Agent Protocol|Agent Workspace|Claude Code|Codex|Docker|Hono|Kubernetes|Vercel|\S+[A-Z]\S*|[A-Z]\d)/
+
+/**
+ * A page's label as its sidebar row shows it: in sentence case, like the section
+ * names around it. The label itself is the page's title (its h1, its search
+ * result, the cards that point at it), so it is not rewritten at the source.
+ */
+export function sidebarLabel(label: string): string {
+  const sentence = label
+    .split(NAMES)
+    // Every second part is a name the pattern captured.
+    .map((part, index) => (index % 2 === 1 ? part : part.toLowerCase()))
+    .join("")
+  return `${label.charAt(0)}${sentence.slice(1)}`
+}
+
 // Flat ordered list of pages — used for prev/next navigation.
 type JourneyDocsPage = (typeof DOCS_NAV)[number]["items"][number]
 type AppDocsPage = (typeof APP_DOCS_NAV)[number]["items"][number]

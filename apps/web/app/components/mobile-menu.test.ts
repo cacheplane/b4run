@@ -16,6 +16,12 @@ describe("MobileMenu modal behavior", () => {
 })
 
 describe("MobileMenu content", () => {
+  it("puts the documentation before the site links, for a reader already in the docs", () => {
+    const docs = source.indexOf("<MobileDocsNav")
+    expect(docs).toBeGreaterThan(0)
+    expect(docs).toBeLessThan(source.indexOf("siteNavFor(pathname).map"))
+  })
+
   it("shares the header's links and adds Download and the scaffold command", () => {
     expect(source).toContain("siteNavFor(pathname)")
     expect(source).toContain('data-cta-id="header_download"')

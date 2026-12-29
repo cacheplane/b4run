@@ -98,6 +98,7 @@ describe("skip link and landmarks", () => {
       "blog/[slug]/page.tsx",
       "blog/tags/[tag]/page.tsx",
       "not-found.tsx",
+      "components/ErrorPage.tsx",
     ]) {
       expect(read(path), path).toMatch(/<main id="content" tabIndex=\{-1\}/)
     }
@@ -107,6 +108,17 @@ describe("skip link and landmarks", () => {
 describe("fonts", () => {
   it("puts both font variables on <html>, so every route shares them", () => {
     expect(renderRoot().documentElement.className.split(" ")).toEqual(["font-hanken", "font-mono"])
+  })
+
+  it("preloads only the text face, and loads a true italic", () => {
+    const fonts = read("fonts.ts")
+    const [text = "", italic = "", mono = ""] = [...fonts.matchAll(/_\w+\(\{([^}]*)\}\)/g)].map(
+      (m) => m[1] as string,
+    )
+    expect(text).not.toContain("preload")
+    expect(italic).toContain('style: ["italic"]')
+    expect(italic).toContain("preload: false")
+    expect(mono).toContain("preload: false")
   })
 
   it("no longer loads Inter, Fraunces or a display font", () => {

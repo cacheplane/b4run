@@ -42,8 +42,12 @@ const STATUS_MESSAGES = {
   prompt: { idle: "", copied: "Prompt copied", error: "Copy failed" },
 } as const
 
+function markdownPath(slug: string): string {
+  return `/api/markdown/${sourceSlug(slug)}`
+}
+
 async function pageMarkdown(slug: string): Promise<string> {
-  const response = await fetch(`/api/markdown/${sourceSlug(slug)}`)
+  const response = await fetch(markdownPath(slug))
   if (!response.ok) throw new Error(String(response.status))
   return response.text()
 }
@@ -52,7 +56,7 @@ async function pageMarkdown(slug: string): Promise<string> {
  * The same actions on every docs page: a "Copy page" button, and a menu
  * button (APG menu-button pattern: focus moves into the menu, arrow keys move
  * between items, Escape returns focus to the button) for the agent prompt,
- * AI assistants, and editing on GitHub.
+ * the Markdown source, AI assistants, and editing on GitHub.
  */
 export function PageActions({ slug, promptBody }: PageActionsProps) {
   const [open, setOpen] = useState(false)
@@ -82,6 +86,14 @@ export function PageActions({ slug, promptBody }: PageActionsProps) {
           },
         ]
       : []),
+    {
+      kind: "link",
+      key: "markdown",
+      icon: <Icon name="page" />,
+      title: "View as Markdown",
+      subtitle: "The page's source as plain text",
+      href: markdownPath(slug),
+    },
     {
       kind: "link",
       key: "chatgpt",

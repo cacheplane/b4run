@@ -7,6 +7,8 @@
 
 @layer components {
   .prose-b4 {
+    /* A bare URL or a/long/chain of words breaks before it widens a phone's page. */
+    overflow-wrap: break-word;
     font-size: var(--text-body-docs);
     line-height: var(--text-body-docs--line-height);
     color: var(--color-ink);
@@ -95,8 +97,10 @@
     text-underline-offset: 3px;
     transition: text-decoration-color 150ms var(--ease-out);
   }
-  .prose-b4 a:not([data-ui]):hover {
-    text-decoration-color: currentColor;
+  @media (hover: hover) {
+    .prose-b4 a:not([data-ui]):hover {
+      text-decoration-color: currentColor;
+    }
   }
 
   /* An H2/H3 and its self-link (HeadingAnchor.tsx). The row carries the
@@ -140,8 +144,10 @@
     font-size: var(--text-body-docs);
     line-height: 1;
   }
-  .prose-b4 [data-heading-anchor] a:hover {
-    color: var(--color-ink);
+  @media (hover: hover) {
+    .prose-b4 [data-heading-anchor] a:hover {
+      color: var(--color-ink);
+    }
   }
   @media (hover: hover) {
     .prose-b4 [data-heading-anchor] a {
@@ -230,9 +236,95 @@
     font-family: inherit;
     white-space: inherit;
   }
-  /* Inside a table the wrapper scrolls, so a token never breaks mid-word. */
-  [data-prose-table] .mdx-inline-code {
-    white-space: nowrap;
-    overflow-wrap: normal;
+  /* In a table a long name breaks inside its cell, or one signature would push
+     the other columns out of view. Short names stay whole (data-short above). */
+  [data-prose-table] .mdx-inline-code:where(:not([data-short])) {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  @media (min-width: 48rem) {
+    /* Being breakable, such a name asks for no width of its own: keep its column
+       from collapsing beside one of long sentences. */
+    [data-prose-stack] td:has(.mdx-inline-code:where(:not([data-short]))) {
+      min-width: 11rem;
+    }
+    [data-prose-stack] td:nth-child(2):last-child:has(.mdx-inline-code:where(:not([data-short]))) {
+      min-width: 16rem;
+    }
+    /* Room for the padding a broken chip repeats at the end of each line. */
+    [data-prose-stack] td:last-child:not([data-align="right"]) {
+      padding-right: var(--space-1);
+    }
+  }
+
+  /* ---- Boxes that scroll sideways. No scrollbar shows until a scroll is under
+     way, so a cut-off side carries a line (use-scroll-edges.ts). ---- */
+  [data-prose-table] {
+    /* The line sits outside the text edge, so it takes no width from the table. */
+    margin-inline: -1px;
+    border-inline: 1px solid transparent;
+    overscroll-behavior-x: contain;
+  }
+  [data-prose-table]:is([data-scroll-edges="end"], [data-scroll-edges="both"]) {
+    border-right-color: var(--color-rule-strong);
+  }
+  [data-prose-table]:is([data-scroll-edges="start"], [data-scroll-edges="both"]) {
+    border-left-color: var(--color-rule-strong);
+  }
+  [data-code-body] {
+    position: relative;
+    min-width: 0;
+  }
+  [data-code-body]:is([data-scroll-edges="end"], [data-scroll-edges="both"])::after,
+  [data-code-body]:is([data-scroll-edges="start"], [data-scroll-edges="both"])::before {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    width: 1px;
+    background: var(--color-panel-muted);
+  }
+  [data-code-body]::after {
+    right: 0;
+  }
+  [data-code-body]::before {
+    left: 0;
+  }
+
+  /* Wrapped code: a continuation hangs two characters in, so it reads as the same line. */
+  [data-code-body][data-wrapped] pre > code {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  [data-code-body][data-wrapped] pre [data-line] {
+    padding-inline-start: calc(var(--space-5) + var(--space-4));
+    text-indent: calc(-1 * var(--space-4));
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  [data-code-wrap] {
+    position: relative;
+    min-height: var(--control-sm);
+    padding-inline: var(--space-3);
+    border: 1px solid transparent;
+    border-radius: var(--radius-pill);
+    font-size: var(--text-micro);
+    line-height: var(--text-micro--line-height);
+    color: var(--color-panel-muted);
+    transition: color 150ms var(--ease-out);
+  }
+  /* Grows the 32px button to a 44px target, as the copy button does. */
+  [data-code-wrap]::after {
+    content: "";
+    position: absolute;
+    inset: -7px -1px; /* From inside its 1px border. */
+  }
+  [data-code-wrap][aria-pressed="true"] {
+    border-color: var(--color-panel-accent);
+    color: var(--color-panel-ink);
+  }
+  @media (hover: hover) {
+    [data-code-wrap]:hover {
+      color: var(--color-panel-ink);
+    }
   }
 }

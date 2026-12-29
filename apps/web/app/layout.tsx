@@ -1,30 +1,14 @@
 import type { Metadata, Viewport } from "next"
-import { Hanken_Grotesk, JetBrains_Mono } from "next/font/google"
 import type { ReactNode } from "react"
 import { COLOR } from "../lib/design-tokens"
 import { Footer } from "./components/Footer"
 import { Header } from "./components/Header"
+import { hanken, jetbrainsMono } from "./fonts"
 import { SiteSignals } from "./lib/analytics/SiteSignals"
 import { JsonLd } from "./seo/JsonLd"
 import { SOCIAL_CARD, SOCIAL_SITE_NAME } from "./seo/social"
 import { siteJsonLd } from "./seo/structured-data"
 import "./globals.css"
-
-const hanken = Hanken_Grotesk({
-  subsets: ["latin"],
-  variable: "--font-hanken",
-  display: "swap",
-})
-
-// A metric-adjusted fallback is Arial, which is proportional. A real monospace
-// fallback has the same advance width, so the swap does not move text.
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ["latin"],
-  variable: "--font-jetbrains-mono",
-  display: "swap",
-  adjustFontFallback: false,
-  fallback: ["ui-monospace", "SFMono-Regular", "Menlo", "Consolas", "monospace"],
-})
 
 /** For pages without their own SEO entry: the home page's line, and both products. */
 const SITE_TITLE = "B4.run: Dropbox for agents"

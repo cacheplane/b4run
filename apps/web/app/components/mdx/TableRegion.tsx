@@ -2,6 +2,7 @@
 
 import { type ReactNode, useEffect, useRef, useState } from "react"
 import { headingBefore } from "./section-name"
+import { useScrollEdges } from "./use-scroll-edges"
 
 /**
  * A focusable region, so keyboard users can scroll a wide table (axe
@@ -18,6 +19,7 @@ export function TableRegion({
 }) {
   const ref = useRef<HTMLElement>(null)
   const [section, setSection] = useState("")
+  const edges = useScrollEdges(ref)
   useEffect(() => {
     const region = ref.current
     if (!region) return
@@ -35,6 +37,7 @@ export function TableRegion({
     <section
       ref={ref}
       data-prose-table
+      data-scroll-edges={edges}
       aria-label={label ? `Table: ${label}` : "Table"}
       // biome-ignore lint/a11y/noNoninteractiveTabindex: a scrollable region must take focus to scroll by keyboard
       tabIndex={0}

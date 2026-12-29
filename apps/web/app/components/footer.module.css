@@ -57,10 +57,12 @@
   text-decoration: none;
   transition: color 150ms var(--ease-out);
 }
-.link:hover {
-  color: var(--color-ink);
-  text-decoration: underline;
-  text-underline-offset: 3px;
+@media (hover: hover) {
+  .link:hover {
+    color: var(--color-ink);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
 }
 .base {
   display: flex;
@@ -98,8 +100,10 @@
   text-decoration-color: var(--color-rule-strong);
   text-underline-offset: 3px;
 }
-.base a:hover {
-  text-decoration-color: currentColor;
+@media (hover: hover) {
+  .base a:hover {
+    text-decoration-color: currentColor;
+  }
 }
 @media (min-width: 48rem) {
   .inner {

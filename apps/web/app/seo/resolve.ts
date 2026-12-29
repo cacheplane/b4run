@@ -9,7 +9,13 @@ import {
 import type { DocsPageHref } from "../components/docs/nav"
 import { STATIC_LASTMOD } from "./lastmod"
 import { DOCS_SEO_PAGES, requireValidLastModified, STATIC_SEO_PAGES } from "./registry"
-import { docsSocialImage, SOCIAL_CARD, SOCIAL_IMAGE, SOCIAL_SITE_NAME } from "./social"
+import {
+  docsSocialImage,
+  SOCIAL_CARD,
+  SOCIAL_IMAGE,
+  SOCIAL_IMAGE_SIZE,
+  SOCIAL_SITE_NAME,
+} from "./social"
 import type {
   BlogPostingSeoPage,
   CollectionPageSeoPage,
@@ -86,7 +92,7 @@ export function resolveBlogSeoPage(post: Post): BlogPostingSeoPage {
       { label: "Blog", href: "/blog" },
       { label: post.title },
     ],
-    lastModified: new Date(`${post.date}T00:00:00Z`).toISOString(),
+    lastModified: new Date(`${post.updated ?? post.date}T00:00:00Z`).toISOString(),
     datePublished: post.date,
     author,
     ...(post.ogImage !== undefined ? { socialImage: post.ogImage } : {}),
@@ -138,7 +144,8 @@ export function toMetadata(page: SeoPage | undefined): Metadata {
 
   const images =
     page.socialImage !== undefined
-      ? [page.socialImage]
+      ? // A bare URL would drop the size and the alt text from the tags.
+        [{ url: page.socialImage, ...SOCIAL_IMAGE_SIZE, alt: page.socialImageAlt ?? page.title }]
       : page.kind === "BlogPosting"
         ? undefined
         : page.kind === "TechArticle"
@@ -146,7 +153,13 @@ export function toMetadata(page: SeoPage | undefined): Metadata {
           : [SOCIAL_IMAGE]
   const articleFields =
     page.kind === "BlogPosting"
-      ? { publishedTime: page.datePublished, authors: [page.author.name] }
+      ? {
+          publishedTime: page.datePublished,
+          ...(page.lastModified.slice(0, 10) !== page.datePublished
+            ? { modifiedTime: page.lastModified }
+            : {}),
+          authors: [page.author.name],
+        }
       : {}
 
   return {

@@ -8,9 +8,10 @@ export function DocsTOC() {
   const { headings, activeId } = useDocsHeadings()
   const navRef = useRef<HTMLElement>(null)
 
-  // A long outline scrolls in its own rail: keep the current section in view.
+  // A long outline scrolls in its own rail (an aside in the docs, a div beside
+  // a blog post): keep the current section in view.
   useEffect(() => {
-    const rail = navRef.current?.closest("aside")
+    const rail = navRef.current?.closest("[data-rail]")
     if (!rail) return
     // Above the first section nothing is current: show the outline from its top.
     if (!activeId) {
@@ -41,6 +42,9 @@ export function DocsTOC() {
               data-ui="nav-item"
               data-level={h.level}
               aria-current={activeId === h.id ? "location" : undefined}
+              // One weight in both states: a bolder current entry could wrap to
+              // another line and move the rest while the reader scrolls.
+              className="font-normal"
             >
               {breakable(h.text)}
             </a>

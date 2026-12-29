@@ -104,6 +104,19 @@ it.each(["/", "/app/download", "/framework", "/docs/tools", "/blog"])(
   },
 )
 
+it("offers Download in ink on a phone wide enough for it, before search and the menu", () => {
+  location.pathname = "/"
+  const html = renderToString(<HeaderInner repoUrl="https://github.com/cacheplane/b4run" />)
+  const phone = html.split("</nav>")[1]?.split("<dialog")[0] ?? ""
+  expect(phone).toMatch(
+    /<a data-ui="button" data-variant="primary"[^>]*data-cta-id="header_download"[^>]*>Download<\/a>/,
+  )
+  expect(phone.indexOf("Download")).toBeLessThan(phone.indexOf("data-mobile-docs-search"))
+  const css = readFileSync(resolve(__dirname, "header.module.css"), "utf8")
+  expect(css).toMatch(/\n\.phoneDownload \{\s*display: none;/)
+  expect(css).toMatch(/@container site-bar \(min-width: 328px\) \{\s*\.phoneDownload/)
+})
+
 it.each([
   ["/", []],
   ["/app/download", ["Agent Workspace"]],
@@ -133,7 +146,7 @@ it("sits in the shared container, exactly --header-h tall, and never wraps", () 
   expect(css).toMatch(/\.nav\s*\{[^}]*white-space:\s*nowrap/)
 })
 
-it("hides GitHub and the search label until 1024px, so the tablet bar fits", () => {
+it("hides GitHub and the search label from view until 1024px, so the tablet bar fits", () => {
   // Off by default; the 64rem block turns them on.
   const css = readFileSync(resolve(__dirname, "header.module.css"), "utf8")
   expect(css).toMatch(/\n\.secondary\s*\{\s*display:\s*none;/)
@@ -145,5 +158,8 @@ it("hides GitHub and the search label until 1024px, so the tablet bar fits", () 
       `<span class="${styles.secondary}"><a[^>]*aria-label="GitHub \\(opens in a new tab\\)"`,
     ),
   )
-  expect(bar("/")).toMatch(new RegExp(`<span class="${styles.secondary}">Search</span>`))
+  // The visible label is the accessible name: no aria-label says something else.
+  const search = /<button[^>]*data-header-docs-search[\s\S]*?<\/button>/.exec(bar("/"))?.[0]
+  expect(search).toContain('<span class="max-lg:sr-only">Search docs</span>')
+  expect(search).not.toContain("aria-label")
 })

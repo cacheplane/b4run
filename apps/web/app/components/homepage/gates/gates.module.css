@@ -46,12 +46,25 @@
   font-weight: 600;
 }
 .gateState {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
   padding: 0 var(--space-2);
   border-radius: var(--radius-pill);
   font-size: var(--text-small);
   line-height: 24px;
   font-weight: 500;
   color: var(--color-ink-muted);
+}
+.gateState svg {
+  flex-shrink: 0;
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 /* The state is always written out; the tint only repeats it. */
 .gate[data-state="passed"] .gateState,

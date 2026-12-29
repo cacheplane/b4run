@@ -1,11 +1,13 @@
 import { DOCS_AREAS } from "./doc-sections"
-import { navFor } from "./nav"
+import { navFor, sidebarLabel } from "./nav"
 
 /** Complete ordinary-link fallback for both audiences without client routing. */
 export function DocsNoScriptNav() {
   return (
     <noscript>
-      <details data-docs-noscript-nav className="md:hidden mb-6 rounded-menu bg-surface">
+      {/* Its links render on opening, which needs JavaScript. */}
+      <style>{"[data-docs-menu]{display:none}"}</style>
+      <details data-docs-noscript-nav className="lg:hidden mb-6 rounded-menu bg-surface">
         <summary data-ui="nav-group">Documentation menu</summary>
         {DOCS_AREAS.map((area) => (
           <nav
@@ -23,7 +25,7 @@ export function DocsNoScriptNav() {
                   {section.items.map((item) => (
                     <li key={item.href}>
                       <a href={item.href} data-ui="nav-item">
-                        {item.label}
+                        {sidebarLabel(item.label)}
                       </a>
                     </li>
                   ))}

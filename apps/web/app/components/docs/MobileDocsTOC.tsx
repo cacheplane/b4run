@@ -1,6 +1,6 @@
 "use client"
 
-import { useRef } from "react"
+import { useEffect, useRef, useState } from "react"
 import { Icon } from "../ui/Icon"
 import { breakable } from "./breakable"
 import { useDocsHeadings } from "./use-docs-headings"
@@ -12,8 +12,12 @@ import { useDocsHeadings } from "./use-docs-headings"
 export function MobileDocsTOC() {
   const { headings } = useDocsHeadings()
   const detailsRef = useRef<HTMLDetailsElement>(null)
+  // Rendered on the server so the title below does not jump when the outline
+  // is read after hydration; a page with no headings drops it once known.
+  const [collected, setCollected] = useState(false)
+  useEffect(() => setCollected(true), [])
 
-  if (headings.length === 0) return null
+  if (collected && headings.length === 0) return null
 
   return (
     <details

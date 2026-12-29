@@ -7,17 +7,22 @@ import {
   type HTMLAttributes,
   isValidElement,
   type ReactNode,
+  type RefObject,
   useContext,
   useRef,
+  useState,
 } from "react"
 import { copyCodeEventFor, track } from "../../lib/analytics/client"
 import { CopyStatus, useCopyFeedback } from "../copy-feedback"
 import { Icon } from "../ui/Icon"
+import { type ScrollEdges, useScrollEdges } from "./use-scroll-edges"
 
 interface PreProps extends HTMLAttributes<HTMLPreElement> {
   readonly children?: ReactNode
   readonly "data-language"?: string
   readonly "data-theme"?: string
+  /** A line too long to be code, such as a prompt (mdx-components.tsx). */
+  readonly "data-long-lines"?: boolean
 }
 
 /**
@@ -58,6 +63,7 @@ export function tabLabel(language: string | undefined, title: string | undefined
 export function Pre({ children, className, ...rest }: PreProps) {
   const ref = useRef<HTMLPreElement>(null)
   const headless = useContext(HeadlessPreContext)
+  const wrap = useCodeWrap({ initial: rest["data-long-lines"] === true })
   const title = (rest as Record<string, unknown>)["data-rehype-pretty-code-title"] as
     | string
     | undefined
@@ -78,16 +84,87 @@ export function Pre({ children, className, ...rest }: PreProps) {
       <CodeHeaderRow
         left={<TabPill label={label} active />}
         right={
-          <CopyButton
-            getText={() => ref.current?.textContent ?? ""}
-            {...(language ? { language } : {})}
-          />
+          <>
+            <WrapButton wrap={wrap} />
+            <CopyButton
+              getText={() => ref.current?.textContent ?? ""}
+              {...(language ? { language } : {})}
+            />
+          </>
         }
       />
-      <pre ref={ref} {...(className ? { className } : {})} {...rest}>
-        {children}
-      </pre>
+      <CodeBody wrap={wrap}>
+        <pre ref={ref} {...(className ? { className } : {})} {...rest}>
+          {children}
+        </pre>
+      </CodeBody>
     </div>
+  )
+}
+
+export interface CodeWrap {
+  readonly ref: RefObject<HTMLDivElement | null>
+  readonly wrapped: boolean
+  readonly edges: ScrollEdges
+  readonly toggle: () => void
+}
+
+/**
+ * Whether a block's long lines wrap. Code scrolls sideways and a prompt wraps
+ * until the reader says otherwise. `contentKey` changes when the block does.
+ */
+export function useCodeWrap({
+  initial,
+  contentKey,
+}: {
+  readonly initial: boolean
+  readonly contentKey?: string
+}): CodeWrap {
+  const ref = useRef<HTMLDivElement>(null)
+  const [choice, setChoice] = useState<boolean | null>(null)
+  const wrapped = choice ?? initial
+  const edges = useScrollEdges(ref, {
+    selector: "pre",
+    contentKey: `${contentKey}:${wrapped}`,
+  })
+  return { ref, wrapped, edges, toggle: () => setChoice(!wrapped) }
+}
+
+/** The code under the header, with its cut-off edges marked. */
+export function CodeBody({
+  wrap,
+  children,
+  ...rest
+}: {
+  readonly wrap: CodeWrap
+  readonly children: ReactNode
+} & HTMLAttributes<HTMLDivElement>) {
+  return (
+    <div
+      {...rest}
+      ref={wrap.ref}
+      data-code-body
+      data-scroll-edges={wrap.edges}
+      {...(wrap.wrapped ? { "data-wrapped": true } : {})}
+    >
+      {children}
+    </div>
+  )
+}
+
+/** Offered only where a line runs past the edge, or did before it wrapped. */
+export function WrapButton({ wrap }: { readonly wrap: CodeWrap }) {
+  if (!wrap.wrapped && wrap.edges === "none") return null
+  return (
+    <button
+      type="button"
+      data-code-wrap
+      aria-pressed={wrap.wrapped}
+      aria-label="Wrap long lines"
+      onClick={wrap.toggle}
+    >
+      Wrap
+    </button>
   )
 }
 
@@ -231,13 +308,18 @@ export function RehypeFigure({
   // see the same shape — manual iteration on a possibly-single-child `children`
   // was producing different `el.props` reads under hydration in some MDX
   // configurations.
+  const parts = Children.toArray(children).filter(isValidElement)
+  const wrap = useCodeWrap({
+    initial: parts.some(({ props }) => (props as PreProps)["data-long-lines"] === true),
+  })
   let title: string | undefined
   let preLanguage: string | undefined
   let preChild: ReactNode = null
 
-  for (const c of Children.toArray(children)) {
-    if (!isValidElement(c)) continue
-    const props = (c.props ?? {}) as Record<string, unknown> & { children?: ReactNode }
+  for (const c of parts) {
+    const props = (c.props ?? {}) as Record<string, unknown> & {
+      children?: ReactNode
+    }
     if (c.type === "figcaption") {
       const direct = props["data-rehype-pretty-code-title"]
       if (typeof direct === "string" && direct.length > 0) {
@@ -261,38 +343,22 @@ export function RehypeFigure({
 
   return (
     <figure data-code-frame {...rest} className="my-6">
-      <RehypeFigureHeader
-        label={label}
-        preChild={preChild}
-        {...(preLanguage ? { language: preLanguage } : {})}
-      />
-      <HeadlessPreContext.Provider value={true}>{preChild}</HeadlessPreContext.Provider>
-    </figure>
-  )
-}
-
-function RehypeFigureHeader({
-  label,
-  preChild,
-  language,
-}: {
-  label: string
-  preChild: ReactNode
-  language?: string
-}) {
-  const ref = useRef<HTMLSpanElement>(null)
-  // The DOM <pre> is the next sibling of this header; resolve via the
-  // wrapping figure to find it.
-  const text = () => ref.current?.closest("figure")?.querySelector("pre")?.textContent ?? ""
-  // Silence preChild-unused warning when the header doesn't need it:
-  void preChild
-  return (
-    <span ref={ref}>
       <CodeHeaderRow
         left={<TabPill label={label} active />}
-        right={<CopyButton getText={text} {...(language ? { language } : {})} />}
+        right={
+          <>
+            <WrapButton wrap={wrap} />
+            <CopyButton
+              getText={() => wrap.ref.current?.textContent ?? ""}
+              {...(preLanguage ? { language: preLanguage } : {})}
+            />
+          </>
+        }
       />
-    </span>
+      <CodeBody wrap={wrap}>
+        <HeadlessPreContext.Provider value={true}>{preChild}</HeadlessPreContext.Provider>
+      </CodeBody>
+    </figure>
   )
 }
 

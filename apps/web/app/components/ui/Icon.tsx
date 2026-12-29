@@ -28,6 +28,9 @@ const GLYPHS = {
       <path d="m11 6-6 6 6 6" />
     </>
   ),
+  /** ui.css draws this one after off-site links (--glyph-arrow-up-right). */
+  arrowUpRight: <path d="M7 17 17 7M8 7h9v9" />,
+  play: <path fill="currentColor" d="M8 5.5v13l10.5-6.5Z" />,
   chevronRight: <path d="m9 6 6 6-6 6" />,
   info: (
     <>

@@ -16,8 +16,8 @@ import { SiteLink } from "./ui/SiteLink"
  *
  * Trigger: hamburger button in the header.
  * Overlay: a full-viewport sheet with the header's links, the Download
- *          button, the framework's scaffold command and, on a docs page, the
- *          documentation nav.
+ *          button and the framework's scaffold command. On a docs page the
+ *          documentation nav comes first.
  * Close: × button, Esc, or tapping any link.
  */
 export function MobileMenu() {
@@ -116,55 +116,57 @@ export function MobileMenu() {
             </button>
           </div>
 
-          <div data-ui="container" className="pt-2 pb-10">
-            <ul>
-              {siteNavFor(pathname).map((link) => (
-                <li key={link.label}>
-                  <SiteLink
-                    href={link.href}
-                    data-cta-id={link.headerCtaId}
-                    onClick={() => setIsOpen(false)}
-                    className={styles.menuLink}
-                    {...(link.active ? { "aria-current": "page" as const } : {})}
-                  >
-                    {link.label}
-                  </SiteLink>
-                </li>
-              ))}
-              <li>
-                <SiteLink
-                  href="https://github.com/cacheplane/b4run"
-                  data-cta-id="header_github"
-                  onClick={() => setIsOpen(false)}
-                  className={styles.menuLink}
-                >
-                  GitHub
-                </SiteLink>
-              </li>
-            </ul>
-            <div className={styles.menuActions}>
-              <Button
-                href={DOWNLOAD_PATH}
-                variant="accent"
-                data-cta-id="header_download"
-                onClick={() => setIsOpen(false)}
-              >
-                Download
-              </Button>
-              <CopyCommand
-                command="npm create b4-app@latest my-agent"
-                surface="mobile_nav"
-                className={styles.menuCommand ?? ""}
-              />
-            </div>
-
-            {/* Documentation section, only on docs pages */}
+          <div data-ui="container" className={isDocsPage ? "pt-6 pb-10" : "pt-2 pb-10"}>
+            {/* Someone opening the menu in the docs usually wants another docs page. */}
             {isDocsPage && (
-              <div className="mt-10">
+              <>
                 <h2 className="mb-3 text-h3">Documentation</h2>
                 <MobileDocsNav pathname={pathname} onNavigate={() => setIsOpen(false)} />
-              </div>
+              </>
             )}
+            <div {...(isDocsPage ? { className: styles.menuSite } : {})}>
+              {isDocsPage && <h2 className="mb-1 text-h3">B4.run</h2>}
+              <ul>
+                {siteNavFor(pathname).map((link) => (
+                  <li key={link.label}>
+                    <SiteLink
+                      href={link.href}
+                      data-cta-id={link.headerCtaId}
+                      onClick={() => setIsOpen(false)}
+                      className={styles.menuLink}
+                      {...(link.active ? { "aria-current": "page" as const } : {})}
+                    >
+                      {link.label}
+                    </SiteLink>
+                  </li>
+                ))}
+                <li>
+                  <SiteLink
+                    href="https://github.com/cacheplane/b4run"
+                    data-cta-id="header_github"
+                    onClick={() => setIsOpen(false)}
+                    className={styles.menuLink}
+                  >
+                    GitHub
+                  </SiteLink>
+                </li>
+              </ul>
+              <div className={styles.menuActions}>
+                <Button
+                  href={DOWNLOAD_PATH}
+                  variant="accent"
+                  data-cta-id="header_download"
+                  onClick={() => setIsOpen(false)}
+                >
+                  Download
+                </Button>
+                <CopyCommand
+                  command="npm create b4-app@latest my-agent"
+                  surface="mobile_nav"
+                  className={styles.menuCommand ?? ""}
+                />
+              </div>
+            </div>
           </div>
         </div>
       </dialog>

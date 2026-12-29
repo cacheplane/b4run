@@ -1,79 +1,21 @@
-import type { ReactNode } from "react"
-import { APPROVAL, ApprovalCard, CountTiles, Pill, ThreadRow, TrafficLights } from "./app-parts"
+import {
+  APPROVAL,
+  ApprovalCard,
+  CountTiles,
+  Pill,
+  SheetHead,
+  TrafficLights,
+  Visual,
+} from "./app-parts"
 import ui from "./app-ui.module.css"
 import { AppGlyph } from "./marks"
 import v from "./visuals.module.css"
 
 /* Fragments of the app for the capability cards. Each shows one screen that
-   exists in b4app: ProjectSyncView's list, ProjectHistoryView's list, the
-   folder setup in ProjectSyncView, the sidebar, and a thread on the iPhone. The
-   words are the app's; project ids and digests are left out. Pictures, not
-   controls. */
-
-function Visual({ label, children }: { readonly label: string; readonly children: ReactNode }) {
-  return (
-    <div role="img" aria-label={label} className={`${ui.app} ${v.visual}`}>
-      <div aria-hidden="true" className={v.inner}>
-        {children}
-      </div>
-    </div>
-  )
-}
-
-function SheetHead({ title, action }: { readonly title: string; readonly action?: string }) {
-  return (
-    <span className={v.sheetHead}>
-      <span className={v.sheetTitle}>{title}</span>
-      {action ? <Pill tone="outline">{action}</Pill> : null}
-    </span>
-  )
-}
-
-const PROJECTS = [
-  { folder: "~/repos/support-bot", generation: 12 },
-  { folder: "~/repos/docs-agent", generation: 4 },
-] as const
-
-/** Project sync's list of folders. */
-export function SyncVisual() {
-  return (
-    <Visual label="The Project sync sheet in Agent Workspace. The folder ~/repos/support-bot is saved at generation 12, backup only, with History, Pause and Choose folder buttons.">
-      <div className={v.sheet}>
-        <SheetHead title="Project sync" action="Refresh" />
-        <span className={v.muted}>
-          Back up trusted B4 projects from this Mac to your Hub.
-          <span className={v.wide}> Sync continues when you close this window.</span>
-        </span>
-        <div className={v.cards}>
-          {PROJECTS.map(({ folder, generation }) => (
-            <div key={folder} className={v.card}>
-              <span className={v.cardHead}>
-                <span className={v.cardName}>{folder}</span>
-                <span className={v.roomy}>
-                  <Pill tone="outline">History…</Pill>
-                </span>
-                <span className={v.wide}>
-                  <Pill tone="outline">Pause…</Pill>
-                </span>
-              </span>
-              <span className={v.status}>
-                {`Saved · Generation\u00a0${generation}\u00a0· Backup only`}
-              </span>
-              <span className={v.muted}>The Hub has this snapshot.</span>
-            </div>
-          ))}
-        </div>
-        <span className={v.sheetActions}>
-          <span className={v.wide}>
-            <Pill tone="outline">Browse backups</Pill>
-          </span>
-          <Pill>Done</Pill>
-          <Pill tone="ink">Choose folder…</Pill>
-        </span>
-      </div>
-    </Visual>
-  )
-}
+   exists in b4app: ProjectHistoryView's list, the folder setup in
+   ProjectSyncView, and a thread on the iPhone. The words are the app's; project
+   ids and digests are left out. Pictures, not controls. Project sync and the
+   sidebar have files of their own, since they move: SyncDemo and ApprovalDemo. */
 
 const SNAPSHOTS = [
   {
@@ -154,25 +96,6 @@ export function PreviewVisual() {
           <Pill>Done</Pill>
           <Pill tone="ink">Start sync…</Pill>
         </span>
-      </div>
-    </Visual>
-  )
-}
-
-/** The sidebar alone, a size up: the count tiles, the card, then the rows. */
-export function AttentionVisual() {
-  return (
-    <Visual label="The Agent Workspace sidebar. One thread needs you, two are working and one has finished. A card asks to run npm run migrate, with Allow once and Deny.">
-      <div className={v.attention}>
-        <div className={v.sidebar}>
-          <CountTiles needYou={1} />
-          <ApprovalCard />
-          <div>
-            <ThreadRow title="Hub retention question" state="finished" />
-            <ThreadRow title="Release checklist" state="working" selected />
-            <ThreadRow title="Pricing page research" state="working" />
-          </div>
-        </div>
       </div>
     </Visual>
   )

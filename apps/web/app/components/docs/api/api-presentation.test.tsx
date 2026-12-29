@@ -218,6 +218,14 @@ describe("API tables", () => {
     expect(out).toContain('data-label="Use">b</td>')
   })
 
+  it("stacks a table of two columns only when a cell is too long for half a phone", () => {
+    const stacks = (cell: string) =>
+      html(renderProseTable(table(["Name", "Meaning"], ["a", cell]))).includes("data-prose-stack")
+    expect(stacks("Runs the agent")).toBe(false)
+    expect(stacks("Runs the agent, then waits for the reader to answer it")).toBe(true)
+    expect(stacks("createPostgresPermissionsStore")).toBe(true)
+  })
+
   it("leaves other tables to the generic prose table", () => {
     expect(renderApiTable(table(["Anything", "Else"], ["a", "b"]))).toBeNull()
     expect(renderApiTable(undefined)).toBeNull()

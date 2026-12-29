@@ -2,9 +2,6 @@
    headings, panels and links are the shared helpers in styles/ui.css. */
 
 /* Copy left, the scaffold terminal right; stacked below 1024px. */
-.hero {
-  padding-top: var(--space-10);
-}
 .heroGrid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -60,8 +57,10 @@
 .takeaway .command > button {
   background: var(--color-page);
 }
-.takeaway .command > button:hover {
-  background: var(--color-surface-raised);
+@media (hover: hover) {
+  .takeaway .command > button:hover {
+    background: var(--color-surface-raised);
+  }
 }
 
 /* A phone's own width decides these, so they follow the column, not the page. */

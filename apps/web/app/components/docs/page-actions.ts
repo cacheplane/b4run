@@ -5,5 +5,5 @@ export function pageUrl(slug: string): string {
 }
 
 export function sourceSlug(slug: string): string {
-  return slug === "recipes" ? "recipes/index" : slug
+  return slug === "recipes" || slug === "app" ? `${slug}/index` : slug
 }

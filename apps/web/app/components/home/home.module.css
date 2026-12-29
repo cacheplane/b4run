@@ -2,8 +2,7 @@
    section rhythm and panels from ui.css. The window and the capability visuals
    have their own modules. */
 .hero {
-  padding-block: var(--space-14) var(--space-10);
-  text-align: center;
+  padding-bottom: var(--space-10);
 }
 .hero h1 {
   margin: 0;
@@ -15,17 +14,16 @@
 }
 .lede {
   max-width: 64ch;
-  margin: var(--space-5) auto 0;
+  margin: var(--space-5) 0 0;
   font-size: var(--text-lede);
   line-height: var(--text-lede--line-height);
   color: var(--color-ink-muted);
-  text-wrap: balance;
+  text-wrap: pretty;
 }
 .actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: center;
   gap: var(--space-2) var(--space-6);
   margin-top: var(--space-8);
 }
@@ -43,6 +41,16 @@
 
 .centred p {
   text-wrap: balance;
+}
+/* On a phone the hero and the intro under it run to several lines, so they start
+   from the left edge like the cards they lead to. */
+@media (max-width: 47.999rem) {
+  .intro[data-align] {
+    text-align: start;
+  }
+  .intro[data-align] > :is(h2, p) {
+    margin-inline: 0;
+  }
 }
 
 /* Capability cards: one grid and one type scale for all five. Their names are h2
@@ -83,6 +91,24 @@
 }
 .capabilityCopy a {
   margin-top: var(--space-3);
+}
+
+/* The closing panel: what to do next on the left, the two ways on the right. */
+.closing {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-8);
+  align-items: center;
+}
+.closing h2 {
+  margin: 0;
+}
+.closing p {
+  margin: var(--space-4) 0 0;
+  color: var(--color-relay-ink);
+}
+.closing .actions {
+  margin-top: 0;
 }
 
 /* Heading left, list right: agents, questions and articles share the grid. */
@@ -127,9 +153,11 @@
   position: absolute;
   inset: calc(-1 * var(--space-3)) 0;
 }
-.articles h3 a:hover {
-  text-decoration: underline;
-  text-underline-offset: 3px;
+@media (hover: hover) {
+  .articles h3 a:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
 }
 .articles time {
   display: block;
@@ -159,8 +187,10 @@
 .build [data-ui="copy-command"] > button {
   background: var(--color-page);
 }
-.build [data-ui="copy-command"] > button:hover {
-  background: var(--color-surface-raised);
+@media (hover: hover) {
+  .build [data-ui="copy-command"] > button:hover {
+    background: var(--color-surface-raised);
+  }
 }
 /* A tablet's half column takes the phone's tighter chip (ui.css). */
 @container (max-width: 332px) {
@@ -273,9 +303,11 @@
   font-weight: 600;
   list-style: none;
 }
-.questions summary:hover {
-  text-decoration: underline;
-  text-underline-offset: 3px;
+@media (hover: hover) {
+  .questions summary:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
 }
 .questions summary::-webkit-details-marker {
   display: none;
@@ -308,7 +340,15 @@
 
 @media (min-width: 48rem) {
   .hero {
-    padding-block: var(--space-20) var(--space-14);
+    padding-bottom: var(--space-14);
+    text-align: center;
+  }
+  .lede {
+    margin-inline: auto;
+    text-wrap: balance;
+  }
+  .hero .actions {
+    justify-content: center;
   }
   .capability {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -350,6 +390,9 @@
 @media (min-width: 64rem) {
   .capability {
     gap: var(--space-12);
+  }
+  .closing {
+    grid-template-columns: minmax(0, 1fr) auto;
   }
   .split {
     display: grid;

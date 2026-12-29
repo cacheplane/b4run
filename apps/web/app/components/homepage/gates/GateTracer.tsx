@@ -1,9 +1,10 @@
 "use client"
-import { type KeyboardEvent, useEffect, useId, useLayoutEffect, useRef, useState } from "react"
+import { type KeyboardEvent, useId, useLayoutEffect, useRef, useState } from "react"
 import { Button } from "../../ui/Button"
 import { hangFor, hangForHtml, withPathBreaks } from "../code-hang"
+import { DemoSignal } from "../DemoSignal"
 import demo from "../demo.module.css"
-import { gsap, withMotion } from "../motion/gsap"
+import { play } from "../motion/animate"
 import {
   BASH_COMMAND,
   boardFor,
@@ -15,8 +16,8 @@ import {
   gateScenarios,
   pausesFor,
   type ScenarioId,
-  STATE_GLYPH,
   STATE_LABEL,
+  STATE_PATH,
 } from "./gate-scenarios"
 import styles from "./gates.module.css"
 import type { GatesData } from "./prepare"
@@ -27,34 +28,27 @@ import type { GatesData } from "./prepare"
  */
 type FocusTarget = "decision" | "again" | "radio" | null
 
-interface Trace {
-  readonly timeline: ReturnType<typeof gsap.timeline>
-  readonly targets: readonly Element[]
-}
+/** How long the trace spends on each check, in milliseconds. */
+const STEP = 180
 
-/** Stops a running trace and drops the inline styles it left behind. */
-function stopTrace(trace: { current: Trace | null }) {
-  const running = trace.current
-  trace.current = null
-  if (!running) return
-  running.timeline.kill()
-  gsap.set(running.targets, { clearProps: "opacity,transform" })
-}
+const SIGNALS = gateBoards.map(({ id, scenario, outcome }) => ({
+  id,
+  subject: gateScenarios.find((candidate) => candidate.id === scenario)?.call ?? scenario,
+  outcome,
+}))
 
 const FILE_IDS: readonly ConfigFileId[] = ["route", "config"]
 
 /**
  * The four-gate call tracer. Picking a call sets every label, attribute and
- * the announcement at once; the GSAP timeline only walks the eye across the
- * gates, and the next pick kills it. Every board and file stays mounted in one
+ * the announcement at once; the motion only walks the eye across the
+ * gates, and the next pick stops it. Every board and file stays mounted in one
  * cell, so the panel keeps one height; only the active ones are visible.
  */
 export function GateTracer({ files, whyLines }: GatesData) {
   const name = useId()
   const rootRef = useRef<HTMLDivElement>(null)
   const callsRef = useRef<HTMLFieldSetElement>(null)
-  const motionRef = useRef(false)
-  const traceRef = useRef<Trace | null>(null)
   // Arrow keys move through a radio group and check as they go; they must not
   // pull focus out of the group. Only a click, or Space, moves focus on.
   const arrowRef = useRef(false)
@@ -66,51 +60,28 @@ export function GateTracer({ files, whyLines }: GatesData) {
   const active = boardFor(scenario, decision)
   const file = gateScenarios.find((candidate) => candidate.id === scenario)?.file ?? "route"
 
-  useEffect(() => {
-    const root = rootRef.current
-    if (!root) return
-    const stop = withMotion(root, {
-      reduce: () => {
-        motionRef.current = false
-        stopTrace(traceRef)
-        return undefined
-      },
-      full: () => {
-        motionRef.current = true
-        return () => {
-          motionRef.current = false
-        }
-      },
-    })
-    return () => {
-      stop()
-      stopTrace(traceRef)
-    }
-  }, [])
-
   // Walk the new board's gates, 180ms each. The board is already final.
   useLayoutEffect(() => {
     if (runs === 0) return
-    stopTrace(traceRef)
-    if (!motionRef.current) return
     const board = rootRef.current?.querySelector(`[data-board="${active}"]`)
     if (!board) return
     const gates = [...board.querySelectorAll("[data-gate]")]
-    const result = [...board.querySelectorAll("[data-result]")]
-    const timeline = gsap.timeline()
-    for (const gate of gates) {
-      timeline.fromTo(
-        gate,
-        { opacity: 0.25, y: 6 },
-        { opacity: 1, y: 0, duration: 0.18, ease: "power2.out" },
-      )
-    }
-    timeline.fromTo(result, { opacity: 0 }, { opacity: 1, duration: 0.18 })
-    const trace: Trace = { timeline, targets: [...gates, ...result] }
-    timeline.eventCallback("onComplete", () => {
-      if (traceRef.current === trace) stopTrace(traceRef)
-    })
-    traceRef.current = trace
+    return play([
+      ...gates.map((gate, index) => ({
+        targets: [gate],
+        from: { opacity: 0.25, transform: "translateY(6px)" },
+        to: { opacity: 1, transform: "none" },
+        duration: STEP,
+        delay: index * STEP,
+      })),
+      {
+        targets: board.querySelectorAll("[data-result]"),
+        from: { opacity: 0 },
+        to: { opacity: 1 },
+        duration: STEP,
+        delay: gates.length * STEP,
+      },
+    ])
   }, [runs, active])
 
   // Focus moves once React commits, when the target is no longer inert, and
@@ -208,7 +179,9 @@ export function GateTracer({ files, whyLines }: GatesData) {
                       >
                         <span className={styles.gateName}>{GATES[index]?.label}</span>
                         <span className={styles.gateState}>
-                          <span aria-hidden="true">{STATE_GLYPH[step.state]}</span>{" "}
+                          <svg viewBox="0 0 16 16" aria-hidden="true">
+                            <path d={STATE_PATH[step.state]} />
+                          </svg>
                           {STATE_LABEL[step.state]}
                         </span>
                         <span className={styles.gateNote}>{step.note}</span>
@@ -333,6 +306,7 @@ export function GateTracer({ files, whyLines }: GatesData) {
           </div>
         </div>
       </div>
+      <DemoSignal signals={SIGNALS} active={active} />
       <p className="sr-only" aria-live="polite">
         {announcement}
       </p>

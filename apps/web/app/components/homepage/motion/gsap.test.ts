@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, expect, it, vi } from "vitest"
-import { FULL, gsap, type MotionConditions, REDUCE, stopScrollTrigger, withMotion } from "./gsap"
+import { gsap, type MotionConditions, stopScrollTrigger, withMotion } from "./gsap"
+import { FULL, REDUCE } from "./media"
 import { type MediaStub, stubMatchMedia } from "./media-stub"
 
 let media: MediaStub | undefined

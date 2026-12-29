@@ -79,8 +79,10 @@ a.card {
   text-decoration: none;
   transition: background-color 150ms var(--ease-out);
 }
-.featured:hover {
-  background: color-mix(in srgb, var(--color-relay-tint) 94%, var(--color-ink));
+@media (hover: hover) {
+  .featured:hover {
+    background: color-mix(in srgb, var(--color-relay-tint) 94%, var(--color-ink));
+  }
 }
 .featured h2 {
   max-width: 24ch;
@@ -230,6 +232,7 @@ a.back {
   box-sizing: border-box;
   display: block;
   width: 100%;
+  height: auto;
   max-height: 720px;
   object-fit: contain;
   border: 1px solid var(--color-rule);
@@ -274,6 +277,8 @@ a.back {
 .cta .command > button {
   background: var(--color-page);
 }
-.cta .command > button:hover {
-  background: var(--color-surface-raised);
+@media (hover: hover) {
+  .cta .command > button:hover {
+    background: var(--color-surface-raised);
+  }
 }

@@ -22,6 +22,11 @@
 .prompt {
   color: var(--color-panel-accent);
 }
+.tick[data-ui] {
+  width: 1ch;
+  height: 1ch;
+  stroke-width: 4;
+}
 /* A blank terminal line between the command's output and the tree
    (two classes, so it outranks `.body p`). */
 .body .created {
@@ -59,7 +64,12 @@
 .agent .note {
   color: var(--color-panel-accent);
 }
-.agent:hover .file,
+@media (hover: hover) {
+  .agent:hover .file {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
 .agent:focus-visible .file {
   text-decoration: underline;
   text-underline-offset: 3px;

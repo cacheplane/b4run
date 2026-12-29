@@ -2,8 +2,9 @@
 import { act } from "react"
 import { createRoot, type Root } from "react-dom/client"
 import { renderToString } from "react-dom/server"
-import { afterEach, expect, it, vi } from "vitest"
-import { FULL, gsap, REDUCE } from "../motion/gsap"
+import { afterEach, beforeEach, expect, it, vi } from "vitest"
+import { type AnimateStub, stubAnimate } from "../motion/animate-stub"
+import { REDUCE } from "../motion/media"
 import { type MediaStub, stubMatchMedia } from "../motion/media-stub"
 import { GateTracer } from "./GateTracer"
 import { Guardrails } from "./Guardrails"
@@ -13,12 +14,17 @@ import { prepareGates } from "./prepare"
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
 let root: Root | undefined
 let media: MediaStub | undefined
+let animate: AnimateStub
+beforeEach(() => {
+  animate = stubAnimate()
+})
 afterEach(async () => {
   await act(async () => root?.unmount())
   root = undefined
   vi.restoreAllMocks()
   media?.restore()
   media = undefined
+  animate.restore()
 })
 
 const data = await prepareGates()
@@ -29,7 +35,7 @@ const say = (id: string) => {
 }
 
 async function mount(reduce: boolean) {
-  media = stubMatchMedia({ [REDUCE]: reduce, [FULL]: !reduce })
+  media = stubMatchMedia({ [REDUCE]: reduce })
   const container = document.createElement("div")
   document.body.replaceChildren(container)
   root = createRoot(container)
@@ -79,14 +85,6 @@ async function mount(reduce: boolean) {
       ].every((node) => node.getAttribute("aria-hidden") === "true" && node.hasAttribute("inert")),
     live: () => container.querySelector('[aria-live="polite"]')?.textContent,
     focused: () => document.activeElement?.textContent,
-    moving: () =>
-      [...container.querySelectorAll("[data-gate], [data-result]")].flatMap((node) =>
-        gsap.getTweensOf(node).filter((tween) => tween.duration() > 0),
-      ),
-    styled: () =>
-      [...container.querySelectorAll<HTMLElement>("[data-gate], [data-result]")].filter(
-        (node) => node.style.opacity !== "" || node.style.transform !== "",
-      ).length,
   }
 }
 
@@ -160,9 +158,8 @@ it("traces a call at once: states, config, marks and one announcement", async ()
   expect(view.live()).toBe(say("delete"))
   // Neither call pauses, so nothing moves focus to a button.
   expect(document.activeElement?.tagName).not.toBe("BUTTON")
-  // Reduced motion: final state, nothing moving, no inline styles left.
-  expect(view.moving()).toEqual([])
-  expect(view.styled()).toBe(0)
+  // Reduced motion: final state, nothing moving.
+  expect(animate.started).toEqual([])
 })
 
 it("pauses refund for a person, moves focus to the answer, and announces the outcome", async () => {
@@ -310,46 +307,38 @@ it("gives focus to the radio when a label click moved it to an ancestor of the t
   expect(document.activeElement).toBe(view.radio("delete"))
 })
 
-it("with motion on, a quick pick or answer kills the running trace and the state is already final", async () => {
+it("with motion on, a quick pick or answer stops the running trace and the state is already final", async () => {
   const view = await mount(false)
-  const timeline = vi.spyOn(gsap, "timeline")
-  // What each trace animates, read from the timelines the island created (a
-  // killed timeline keeps its children). Assert the trace started, not that it
-  // is still running: a slow act() flush under load can outlast its 180ms steps.
-  const traced = () =>
-    timeline.mock.results.map((result) =>
-      (result.value as ReturnType<typeof gsap.timeline>)
-        .getChildren(true, true, false)
-        .flatMap((tween) => tween.targets() as Element[])
-        .map((node) => node.closest("[data-board]")?.getAttribute("data-board")),
-    )
+  const boards = (runs: readonly { readonly target: Element }[]) =>
+    runs.map(({ target }) => target.closest("[data-board]")?.getAttribute("data-board"))
   const traceOf = (id: string) => Array<string>(5).fill(id)
   await view.pick("bash")
-  expect(traced()).toEqual([traceOf("bash")])
+  expect(boards(animate.live())).toEqual(traceOf("bash"))
+  // One check after another, 180ms each, then the result.
+  expect(animate.live().map((run) => run.options.delay)).toEqual([0, 180, 360, 540, 720])
   // Answer before the pause has finished tracing.
   await view.press('[data-decision="once"]')
   expect(view.board()).toBe("bash-once")
   expect(view.live()).toBe(say("bash-once"))
+  expect(boards(animate.live())).toEqual(traceOf("bash-once"))
   await view.pick("delegate")
   await view.pick("delete")
   // Final semantic state straight away, from one announcement per action.
   expect(view.board()).toBe("delete")
   expect(view.live()).toBe(say("delete"))
-  // One trace per action, each over its own board's four gates and result.
-  expect(traced()).toEqual(["bash", "bash-once", "delegate", "delete"].map(traceOf))
-  // The killed traces are gone and left no inline styles.
-  for (const id of ["bash", "bash-once", "delegate"]) {
-    const gates = [...view.container.querySelectorAll(`[data-board="${id}"] [data-gate]`)]
-    expect(
-      gates.flatMap((node) => gsap.getTweensOf(node)),
-      id,
-    ).toEqual([])
-    expect(
-      gates.map((node) => {
-        const { opacity, transform } = (node as HTMLElement).style
-        return { opacity, transform }
-      }),
-      id,
-    ).toEqual(gates.map(() => ({ opacity: "", transform: "" })))
-  }
+  // One trace per action, and only the last still runs.
+  expect(boards(animate.started)).toEqual(
+    ["bash", "bash-once", "delegate", "delete"].flatMap(traceOf),
+  )
+  expect(boards(animate.live())).toEqual(traceOf("delete"))
+})
+
+it("shows what came of the call under the panel, for everyone", async () => {
+  const view = await mount(true)
+  const signal = () =>
+    view.container.querySelector('[data-signal] [data-active="true"]')?.textContent
+  expect(signal()).toBe('readFile("notes.md") runs in the sandbox.')
+  await view.pick("refund")
+  await view.press('[data-decision="deny"]')
+  expect(signal()).toBe("refund({ amount: 500 }) never runs. It was denied.")
 })

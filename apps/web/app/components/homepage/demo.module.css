@@ -65,8 +65,10 @@
   border-radius: var(--radius-pill);
   cursor: pointer;
 }
-.option:hover {
-  border-color: var(--color-ink);
+@media (hover: hover) {
+  .option:hover {
+    border-color: var(--color-ink);
+  }
 }
 /* The chosen pill: tint and an ink border, not only a fill. */
 .option:has(input:checked) {
@@ -87,6 +89,32 @@
 }
 .stage > :not([data-active="true"]) {
   visibility: hidden;
+}
+
+/* The current state in one line (DemoSignal.tsx): under a tinted panel, or first in
+   the note on a dark one. */
+.signal {
+  margin-top: var(--space-4);
+  font-size: var(--text-small);
+  line-height: var(--text-small--line-height);
+  color: var(--color-ink-muted);
+}
+.signal > p {
+  margin: 0;
+}
+.signal code {
+  margin-right: var(--space-1);
+  font-family: var(--font-mono);
+  font-size: var(--text-code);
+  color: var(--color-ink);
+  overflow-wrap: anywhere;
+}
+.dark .signal {
+  margin-top: 0;
+  color: var(--color-panel-ink);
+}
+.dark .signal code {
+  color: var(--color-panel-accent);
 }
 
 /* A file name in the code frame's header strip (ui.css [data-code-header]). */
@@ -168,5 +196,12 @@
 @media (min-width: 64rem) {
   .option {
     min-height: var(--control-md);
+  }
+}
+/* Forced colours drop the chosen pill's tint; a second line inside it stays. */
+@media (forced-colors: active) {
+  .option:has(input:checked) {
+    outline: 2px solid;
+    outline-offset: -4px;
   }
 }

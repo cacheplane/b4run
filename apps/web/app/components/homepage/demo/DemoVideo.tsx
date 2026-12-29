@@ -33,6 +33,7 @@ export function DemoVideo() {
               width={1440}
               height={810}
               ariaLabel={media.ariaLabel}
+              file={media.mp4}
             >
               <source src={media.webm} type="video/webm" />
               <source src={media.mp4} type="video/mp4" />

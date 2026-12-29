@@ -8,22 +8,18 @@ import { TOUR_ROOT, tourStops } from "../homepage/tour/tour-stops"
 import { Button } from "../ui/Button"
 import { CopyCommand } from "../ui/CopyCommand"
 import { SiteLink } from "../ui/SiteLink"
+import { ApprovalDemo } from "./ApprovalDemo"
 import { AppWindow } from "./AppWindow"
-import {
-  AttentionVisual,
-  DevicesVisual,
-  HistoryVisual,
-  PreviewVisual,
-  SyncVisual,
-} from "./CapabilityVisuals"
+import { DevicesVisual, HistoryVisual, PreviewVisual } from "./CapabilityVisuals"
 import { ARTICLE_COUNT, capabilities, questions, runtimes } from "./copy"
 import styles from "./home.module.css"
+import { SyncDemo } from "./SyncDemo"
 
 const visuals: Record<(typeof capabilities)[number]["id"], ReactNode> = {
-  synced: <SyncVisual />,
+  synced: <SyncDemo />,
   versioned: <HistoryVisual />,
   previewed: <PreviewVisual />,
-  attended: <AttentionVisual />,
+  attended: <ApprovalDemo />,
   everywhere: <DevicesVisual />,
 }
 
@@ -36,6 +32,8 @@ const PARTS: Record<(typeof tourStops)[number]["id"], string> = {
   subagent: "subagents",
   eval: "evals",
 }
+
+const REQUIREMENT = "Apple silicon, macOS 26 or later."
 
 function Hero() {
   return (
@@ -54,7 +52,7 @@ function Hero() {
             Read the docs
           </SiteLink>
         </div>
-        <p className={styles.requirement}>Apple silicon, macOS 26 or later.</p>
+        <p className={styles.requirement}>{REQUIREMENT}</p>
       </div>
     </section>
   )
@@ -64,7 +62,11 @@ function Capabilities() {
   return (
     <section data-ui="section" aria-labelledby="capabilities-title">
       <div data-ui="container">
-        <div data-ui="section-heading" data-align="center" className={styles.centred}>
+        <div
+          data-ui="section-heading"
+          data-align="center"
+          className={`${styles.centred} ${styles.intro}`}
+        >
           <h2 id="capabilities-title">Save the folder. Follow the work.</h2>
           <p>
             Choose a B4 project folder. The app saves snapshots of it and shows which agents need
@@ -273,6 +275,31 @@ function RecentArticles() {
   )
 }
 
+function Closing() {
+  return (
+    <section data-ui="section" aria-labelledby="download-title">
+      <div data-ui="container">
+        <div data-ui="panel" data-tone="tint" className={styles.closing}>
+          <div>
+            <h2 id="download-title" className="text-section">
+              Put your agents in one place.
+            </h2>
+            <p>{REQUIREMENT}</p>
+          </div>
+          <div className={styles.actions}>
+            <Button href="/app/download" variant="accent" data-cta-id="home_download_closing">
+              Download for Mac
+            </Button>
+            <SiteLink href="/docs/app" data-ui="text-link" data-cta-id="home_app_docs_closing">
+              Read the docs
+            </SiteLink>
+          </div>
+        </div>
+      </div>
+    </section>
+  )
+}
+
 export async function Home() {
   return (
     <main id="content" tabIndex={-1} data-signal-surface="home">
@@ -292,6 +319,7 @@ export async function Home() {
       <HowItWorks />
       <Questions />
       <RecentArticles />
+      <Closing />
     </main>
   )
 }

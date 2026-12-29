@@ -297,12 +297,16 @@
     /* 50%, less the glyph sitting low in its em box (see ui.css text-link). */
     transform: translateY(calc(-50% - 0.08em));
   }
-  [data-api-package-main]:hover [data-ui="api-package-link"] {
-    text-decoration: underline;
-    text-underline-offset: 3px;
+  @media (hover: hover) {
+    [data-api-package-main]:hover [data-ui="api-package-link"] {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
   }
-  [data-api-package-main]:hover [data-ui="api-package-link"]::after {
-    color: var(--color-ink);
+  @media (hover: hover) {
+    [data-api-package-main]:hover [data-ui="api-package-link"]::after {
+      color: var(--color-ink);
+    }
   }
   [data-api-package] summary {
     display: inline-flex;
@@ -325,8 +329,10 @@
   [data-api-package] details[open] summary::before {
     content: "−" / "";
   }
-  [data-api-package] summary:hover {
-    color: var(--color-ink);
+  @media (hover: hover) {
+    [data-api-package] summary:hover {
+      color: var(--color-ink);
+    }
   }
   [data-api-package] details > dl {
     margin: 0;
@@ -345,6 +351,8 @@
   }
   /* Boundary labels sit in a sentence: mono, but no chip and no size jump. */
   [data-api-package] details dd .mdx-inline-code {
+    /* One term, such as "not-claimed": never split at its hyphen. */
+    white-space: nowrap;
     font-size: var(--text-micro);
   }
   [data-api-package-meta] {

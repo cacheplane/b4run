@@ -1,22 +1,17 @@
 "use client"
-import { useEffect, useId, useLayoutEffect, useRef, useState } from "react"
+import { useId, useLayoutEffect, useRef, useState } from "react"
 import { hangForHtml } from "../code-hang"
+import { DemoSignal } from "../DemoSignal"
 import demo from "../demo.module.css"
-import { gsap, withMotion } from "../motion/gsap"
+import { play } from "../motion/animate"
 import { routeShapes, SHAPE_PATH, type ShapeId, TOOL_PATH } from "./route-shapes"
 import styles from "./shapes.module.css"
 
-type Fade = ReturnType<typeof gsap.fromTo>
-
-/** Stops a running fade and drops the inline opacity it left behind. */
-function stopFade(fade: { current: Fade | null }) {
-  const running = fade.current
-  fade.current = null
-  if (!running) return
-  const targets = running.targets()
-  running.kill()
-  gsap.set(targets, { clearProps: "opacity" })
-}
+const SIGNALS = routeShapes.map(({ id }) => ({
+  id,
+  subject: SHAPE_PATH,
+  outcome: `is ${id === "agent" ? "an" : "a"} ${id} route.`,
+}))
 
 /** What the live region says after the visitor picks a shape. */
 export function describeShape(id: ShapeId): string {
@@ -66,47 +61,22 @@ export function ShapeSwitcher({
 }) {
   const name = useId()
   const rootRef = useRef<HTMLDivElement>(null)
-  const motionRef = useRef(false)
-  const fadeRef = useRef<Fade | null>(null)
   const [active, setActive] = useState<ShapeId>("agent")
   const [changes, setChanges] = useState(0)
   const [announcement, setAnnouncement] = useState("")
 
-  useEffect(() => {
-    const root = rootRef.current
-    if (!root) return
-    const stop = withMotion(root, {
-      reduce: () => {
-        motionRef.current = false
-        stopFade(fadeRef)
-        return undefined
-      },
-      full: () => {
-        motionRef.current = true
-        return () => {
-          motionRef.current = false
-        }
-      },
-    })
-    return () => {
-      stop()
-      stopFade(fadeRef)
-    }
-  }, [])
-
   // The state is already final when this runs; the fade only moves pixels, and
-  // the next pick kills it.
+  // the next pick stops it.
   useLayoutEffect(() => {
     if (changes === 0) return
-    stopFade(fadeRef)
-    if (!motionRef.current) return
-    const targets = rootRef.current?.querySelectorAll(`[data-shape="${active}"]`)
-    if (!targets?.length) return
-    fadeRef.current = gsap.fromTo(
-      targets,
-      { opacity: 0 },
-      { opacity: 1, duration: 0.2, ease: "power1.out", clearProps: "opacity" },
-    )
+    return play([
+      {
+        targets: rootRef.current?.querySelectorAll(`[data-shape="${active}"]`) ?? [],
+        from: { opacity: 0 },
+        to: { opacity: 1 },
+        duration: 200,
+      },
+    ])
   }, [changes, active])
 
   function choose(id: ShapeId) {
@@ -177,6 +147,7 @@ export function ShapeSwitcher({
           </div>
         </div>
       </div>
+      <DemoSignal signals={SIGNALS} active={active} />
       <p className="sr-only" aria-live="polite">
         {announcement}
       </p>

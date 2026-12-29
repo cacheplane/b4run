@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react"
+import { Icon } from "../ui/Icon"
 import styles from "./scaffold-terminal.module.css"
 import { layoutTree, scaffoldTree, type TreeRow } from "./scaffold-tree"
 
@@ -71,7 +72,7 @@ export function ScaffoldTerminal() {
         </p>
         <p className={[styles.line, styles.created].join(" ")} style={slot(1)}>
           <span className={styles.prompt} aria-hidden="true">
-            ✔{" "}
+            <Icon name="check" className={styles.tick} />{" "}
           </span>
           {created}
         </p>

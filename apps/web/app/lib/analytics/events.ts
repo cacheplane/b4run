@@ -44,6 +44,8 @@ export const CTA_IDS = [
   "footer_framework",
   "home_download",
   "home_app_docs",
+  "home_download_closing",
+  "home_app_docs_closing",
   "home_framework",
   "framework_get_started",
   "framework_get_started_closing",

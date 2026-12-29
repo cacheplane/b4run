@@ -250,7 +250,14 @@ describe("framework SEO", () => {
 
     const framework = await import("../framework/page")
     expect(framework.metadata).toEqual(toMetadata(page))
-    expect(framework.metadata.openGraph?.images).toEqual(["/framework/opengraph-image"])
+    expect(framework.metadata.openGraph?.images).toEqual([
+      {
+        url: "/framework/opengraph-image",
+        width: 1200,
+        height: 630,
+        alt: "B4.run framework: Ridiculous speed. Readable code.",
+      },
+    ])
   })
 
   it("bases every snippet claim on visibly rendered sections", async () => {
@@ -997,6 +1004,34 @@ describe("article structured data completeness", () => {
 
     const entity = blogPostingJsonLd(resolveBlogSeoPage({ ...post, ogImage: "/brand/card.png" }))
     expect(entity.image).toBe("https://b4.run/brand/card.png")
+  })
+
+  it("keeps a custom social card's size and alt text in both sets of tags", () => {
+    const post = authoredPosts()[0]
+    if (!post) throw new Error("Expected an authored blog post")
+
+    const metadata = toMetadata(resolveBlogSeoPage({ ...post, ogImage: "/brand/card.png" }))
+    const card = { url: "/brand/card.png", width: 1200, height: 630, alt: post.title }
+    expect(metadata.openGraph?.images).toEqual([card])
+    expect(metadata.twitter?.images).toEqual([card])
+  })
+
+  it("dates a corrected post by its `updated` day, and any other by its publication", () => {
+    const post = authoredPosts()[0]
+    if (!post) throw new Error("Expected an authored blog post")
+
+    const { updated: _updated, ...original } = post
+    const plain = resolveBlogSeoPage(original)
+    expect(plain.lastModified).toBe(`${post.date}T00:00:00.000Z`)
+    expect(toMetadata(plain).openGraph).not.toHaveProperty("modifiedTime")
+
+    const corrected = resolveBlogSeoPage({ ...original, updated: "2027-01-05" })
+    expect(blogPostingJsonLd(corrected).dateModified).toBe("2027-01-05T00:00:00.000Z")
+    expect(blogPostingJsonLd(corrected).datePublished).toBe(blogPostingJsonLd(plain).datePublished)
+    expect(toMetadata(corrected).openGraph).toHaveProperty(
+      "modifiedTime",
+      "2027-01-05T00:00:00.000Z",
+    )
   })
 
   it("identifies every TechArticle and credits the site organization", () => {

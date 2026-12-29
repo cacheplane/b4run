@@ -27,6 +27,10 @@ export const capabilities = [
     title: "Versioned.",
     lead: "Go back to an earlier snapshot.",
     copy: "Each snapshot has a generation number. Open the history and restore one as a copy, in a new folder. The files you have now stay as they are.",
+    link: {
+      href: "/docs/app/b4-agents#history-and-restore",
+      label: "How history and restore work",
+    },
   },
   {
     id: "previewed",
@@ -34,8 +38,8 @@ export const capabilities = [
     lead: "Try an edit before you publish it.",
     copy: "If your hub’s operator allows previews for a project, approved edits can become private LangSmith deployments. Publishing stays manual.",
     link: {
-      href: "/docs/deployment/langsmith",
-      label: "How B4 deploys to LangSmith",
+      href: "/docs/app/b4-agents#private-previews",
+      label: "How private previews work",
     },
   },
   {

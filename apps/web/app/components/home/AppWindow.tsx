@@ -41,7 +41,9 @@ function Sidebar() {
           <span className={styles.newThread}>
             <AppGlyph name="plus" />
             New thread
-            <span className={styles.shortcut}>⌘N</span>
+            <span className={styles.shortcut}>
+              <AppGlyph name="command" />N
+            </span>
           </span>
           <span className={styles.viewOptions}>
             <AppGlyph name="lines" />
@@ -96,7 +98,9 @@ function Thread() {
           <AppGlyph name="search" />
           <span>Search threads, environments, and commands</span>
           <span className={styles.keycaps}>
-            <span>⌘</span>
+            <span>
+              <AppGlyph name="command" />
+            </span>
             <span>K</span>
           </span>
         </span>

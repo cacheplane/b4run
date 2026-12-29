@@ -2,6 +2,8 @@
 import { act } from "react"
 import { createRoot, type Root } from "react-dom/client"
 import { afterEach, beforeEach, expect, it, vi } from "vitest"
+import { REDUCE } from "../motion/media"
+import { type MediaStub, stubMatchMedia } from "../motion/media-stub"
 import { AutoplayVideo } from "./AutoplayVideo"
 
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
@@ -24,16 +26,15 @@ class FakeIntersectionObserver {
 }
 
 let root: Root | undefined
-let reduced = false
+let media: MediaStub
+let hidden = false
 
 beforeEach(() => {
   FakeIntersectionObserver.latest = undefined
-  reduced = false
+  hidden = false
+  media = stubMatchMedia({ [REDUCE]: false })
+  vi.spyOn(document, "hidden", "get").mockImplementation(() => hidden)
   vi.stubGlobal("IntersectionObserver", FakeIntersectionObserver)
-  vi.stubGlobal(
-    "matchMedia",
-    vi.fn((query: string) => ({ matches: reduced && query.includes("reduce"), media: query })),
-  )
   // jsdom implements neither; each flips `paused` and fires its event, as a browser does.
   vi.spyOn(HTMLMediaElement.prototype, "paused", "get").mockImplementation(function (
     this: HTMLMediaElement,
@@ -57,6 +58,7 @@ beforeEach(() => {
 afterEach(async () => {
   await act(async () => root?.unmount())
   root = undefined
+  media.restore()
   vi.unstubAllGlobals()
   vi.restoreAllMocks()
 })
@@ -67,7 +69,14 @@ const mount = async () => {
   root = createRoot(container)
   await act(async () =>
     root?.render(
-      <AutoplayVideo poster="/poster.webp" width={1440} height={810} ariaLabel="demo">
+      <AutoplayVideo
+        poster="/poster.webp"
+        width={1440}
+        height={810}
+        ariaLabel="demo"
+        file="/demo.mp4"
+      >
+        <source src="/demo.webm" type="video/webm" />
         <source src="/demo.mp4" type="video/mp4" />
       </AutoplayVideo>,
     ),
@@ -81,7 +90,12 @@ const mount = async () => {
         observer as unknown as IntersectionObserver,
       )
     })
-  return { video, scroll }
+  const showTab = (front: boolean) =>
+    act(async () => {
+      hidden = !front
+      document.dispatchEvent(new Event("visibilitychange"))
+    })
+  return { container, video, scroll, showTab }
 }
 
 it("waits off screen, then plays muted once half of it is in view", async () => {
@@ -135,15 +149,67 @@ it("does not start over after it plays to the end", async () => {
   expect(video.play).toHaveBeenCalledTimes(1)
 })
 
+it("pauses in a hidden tab, whoever paused it, and resumes in front", async () => {
+  const { video, scroll, showTab } = await mount()
+  await scroll(true)
+  await showTab(false)
+  expect(video.paused).toBe(true)
+  await showTab(true)
+  expect(video.paused).toBe(false)
+  // A browser that pauses background video first has not spoken for the visitor.
+  hidden = true
+  await act(async () => video.pause())
+  await showTab(false)
+  await showTab(true)
+  expect(video.paused).toBe(false)
+  // The visitor's own pause outlasts the trip.
+  await act(async () => video.pause())
+  await showTab(false)
+  await showTab(true)
+  expect(video.paused).toBe(true)
+})
+
 it("never plays by itself when the visitor prefers reduced motion", async () => {
-  reduced = true
-  const { video } = await mount()
-  expect(FakeIntersectionObserver.latest).toBeUndefined()
+  await media.change({ [REDUCE]: true })
+  const { video, scroll } = await mount()
+  await scroll(true)
   expect(video.play).not.toHaveBeenCalled()
 })
 
+it("follows the motion preference as it changes, but not over a press of Play", async () => {
+  const { video, scroll } = await mount()
+  await scroll(true)
+  await act(async () => media.change({ [REDUCE]: true }))
+  expect(video.paused).toBe(true)
+  await act(async () => media.change({ [REDUCE]: false }))
+  expect(video.paused).toBe(false)
+  await act(async () => media.change({ [REDUCE]: true }))
+  // The browser's own play control.
+  await act(async () => video.play())
+  await scroll(false)
+  await scroll(true)
+  expect(video.paused).toBe(false)
+})
+
+it("keeps the poster and links the file when no source loads", async () => {
+  const { container, video, scroll } = await mount()
+  await scroll(true)
+  const [first, last] = video.querySelectorAll("source")
+  await act(async () => first?.dispatchEvent(new Event("error")))
+  expect(container.querySelector("a")).toBeNull()
+  await act(async () => last?.dispatchEvent(new Event("error")))
+  expect(container.querySelector("a")?.getAttribute("href")).toBe("/demo.mp4")
+  expect(container.textContent).toContain("The demo video did not load.")
+  expect(video.hasAttribute("controls")).toBe(false)
+  expect(container.querySelector("button")).toBeNull()
+  expect(video.getAttribute("poster")).toBe("/poster.webp")
+  await scroll(false)
+  await scroll(true)
+  expect(video.play).toHaveBeenCalledTimes(1)
+})
+
 it("plays from its one button, then hands focus and the controls to the video", async () => {
-  reduced = true
+  await media.change({ [REDUCE]: true })
   const { video } = await mount()
   const button = video.parentElement?.querySelector("button")
   expect(button?.textContent).toContain("Play the demo")

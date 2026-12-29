@@ -1,23 +1,19 @@
 "use client"
-import { type MouseEvent, useEffect, useLayoutEffect, useRef, useState } from "react"
+import { type MouseEvent, useLayoutEffect, useRef, useState } from "react"
 import { Button } from "../../ui/Button"
+import { Icon } from "../../ui/Icon"
 import { hangFor, keepContinuation, keepFlags, withPathBreaks } from "../code-hang"
+import { DemoSignal } from "../DemoSignal"
 import demo from "../demo.module.css"
-import { gsap, withMotion } from "../motion/gsap"
+import { play, type StopMotion } from "../motion/animate"
 import styles from "./ship.module.css"
-import { describeReplay, REPLAY_LABEL, type ReplayId, testReplay } from "./ship-data"
+import { describeReplay, REPLAY_LABEL, type ReplayId, replaySummary, testReplay } from "./ship-data"
 
-type Stream = ReturnType<typeof gsap.fromTo>
-
-/** Stops a running replay and drops the inline opacity it left on its lines. */
-function stopStream(stream: { current: Stream | null }) {
-  const running = stream.current
-  stream.current = null
-  if (!running) return
-  const targets = running.targets()
-  running.kill()
-  gsap.set(targets, { clearProps: "opacity" })
-}
+const SIGNALS = testReplay.runs.map((run) => ({
+  id: run.id,
+  subject: REPLAY_LABEL[run.id],
+  outcome: replaySummary(run),
+}))
 
 /**
  * Safari doesn't focus a clicked button: WebKit moves focus on mousedown to
@@ -34,58 +30,33 @@ function keepFocus(event: MouseEvent<HTMLButtonElement>) {
  * The scaffold's recorded `npm test` and `b4 eval`. Every line is in the page
  * from the start, so the terminal is its final height and a screen reader can
  * read the whole log. Replaying sets the announcement at once and only fades
- * the lines in, the `$ command` line first, about 80ms apart; Skip, the next replay, or reduced motion
- * shows them all at once.
+ * the lines in, the `$ command` line first, 80ms apart; Skip, the next replay, or
+ * reduced motion shows them all at once.
  */
 export function TestReplay() {
   const rootRef = useRef<HTMLDivElement>(null)
-  const motionRef = useRef(false)
-  const streamRef = useRef<Stream | null>(null)
+  /** Shows every line at once. */
+  const stopRef = useRef<StopMotion>(() => undefined)
   const [replaying, setReplaying] = useState<ReplayId | null>(null)
   const [replays, setReplays] = useState(0)
   const [announcement, setAnnouncement] = useState("")
 
-  useEffect(() => {
-    const root = rootRef.current
-    if (!root) return
-    const stop = withMotion(root, {
-      reduce: () => {
-        motionRef.current = false
-        stopStream(streamRef)
-        return undefined
-      },
-      full: () => {
-        motionRef.current = true
-        return () => {
-          motionRef.current = false
-        }
-      },
-    })
-    return () => {
-      stop()
-      stopStream(streamRef)
-    }
-  }, [])
-
   // The log is already complete when this runs; the stream only moves pixels,
-  // and the next action kills it.
+  // and the next action stops it.
   useLayoutEffect(() => {
     if (replays === 0 || replaying === null) return
-    stopStream(streamRef)
-    if (!motionRef.current) return
     const lines = rootRef.current?.querySelectorAll(`[data-run="${replaying}"] [data-replay-line]`)
-    if (!lines?.length) return
-    streamRef.current = gsap.fromTo(
-      lines,
-      { opacity: 0 },
-      {
-        opacity: 1,
-        duration: 0.01,
-        ease: "none",
-        stagger: 0.08,
-        clearProps: "opacity",
-      },
+    const stop = play(
+      [...(lines ?? [])].map((line, index) => ({
+        targets: [line],
+        from: { opacity: 0 },
+        to: { opacity: 1 },
+        duration: 10,
+        delay: index * 80,
+      })),
     )
+    stopRef.current = stop
+    return stop
   }, [replays, replaying])
 
   function replay(id: ReplayId) {
@@ -114,7 +85,8 @@ export function TestReplay() {
               replay(run.id)
             }}
           >
-            <span aria-hidden="true">▶ </span>Replay {REPLAY_LABEL[run.id]}
+            <Icon name="play" />
+            Replay {REPLAY_LABEL[run.id]}
           </Button>
         ))}
         <Button
@@ -123,7 +95,7 @@ export function TestReplay() {
           data-action="skip"
           onClick={(event) => {
             keepFocus(event)
-            stopStream(streamRef)
+            stopRef.current()
           }}
         >
           Skip
@@ -168,6 +140,7 @@ export function TestReplay() {
           </code>
         </pre>
         <div className={styles.note}>
+          <DemoSignal signals={SIGNALS} active={replaying ?? "test"} />
           <p className={styles.noteRow}>
             <span>Both runs answer from a scripted reply in the scaffold.</span>
             <a data-ui="text-link" href="/docs/testing-agents#fixture-script">

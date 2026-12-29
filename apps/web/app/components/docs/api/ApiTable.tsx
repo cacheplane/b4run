@@ -84,13 +84,24 @@ function SurfaceTable({ table }: { readonly table: TableParts }) {
   return <StackingTable table={table} data-api-surfaces />
 }
 
+/** Two columns share a phone while a cell is this short and a word in it shorter still. */
+const SHORT_CELL = 48
+const SHORT_WORD = 20
+
+function fitsHalfAPhone(cell: ReactNode): boolean {
+  const text = textOf(cell).trim()
+  return text.length <= SHORT_CELL && text.split(/\s+/).every((word) => word.length <= SHORT_WORD)
+}
+
 /**
- * Any other table of three or more columns: on a phone its rows stack, so a
- * wide last column never hides past the edge. Smaller tables stay as written.
+ * Any other table: on a phone its rows stack, so a wide last column never hides
+ * past the edge. A table of two short columns fits, and stays as written.
  */
 export function renderProseTable(children: ReactNode): ReactNode {
   const table = tableParts(children)
-  if (table.head.length < 3 || table.rows.length === 0) return <table>{children}</table>
+  if (table.rows.length === 0) return <table>{children}</table>
+  if (table.head.length < 3 && table.rows.flat().every(fitsHalfAPhone))
+    return <table>{children}</table>
   return <StackingTable table={table} data-prose-stack />
 }
 

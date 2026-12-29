@@ -1,7 +1,7 @@
 "use client"
 
 import posthog from "posthog-js"
-import { type FormEvent, useEffect, useRef, useState } from "react"
+import { type FormEvent, useEffect, useId, useRef, useState } from "react"
 import { Button } from "../components/ui/Button"
 import { track } from "../lib/analytics/client"
 import { SIGNAL_EVENTS } from "../lib/analytics/events"
@@ -12,6 +12,18 @@ import {
 } from "../lib/growth/disclosure"
 
 const ENDPOINT = "/api/growth/forms/founder-updates"
+
+/** The server refuses a disclosure version other than its own, so a page left open
+ *  across a change can only be refreshed; trying again would fail every time. */
+const STALE = "stale_disclosure"
+
+const FAILURE_MESSAGES: Readonly<Record<string, string>> = {
+  [STALE]:
+    "This page is out of date, so nothing was sent. Refresh it to read the current terms, then send it again. Refreshing clears the form, so copy your message first.",
+  invalid_email: "That email address does not look right. Please check it and send again.",
+  rate_limited: "Too many tries in a short time. Please wait a while and try again.",
+}
+const FAILURE_FALLBACK = "That did not go through. Please try again in a moment."
 
 /** The PostHog id, only when the library is loaded and the visitor has not opted out. */
 function distinctId(): string | undefined {
@@ -46,6 +58,9 @@ export function FounderUpdatesForm() {
   const [message, setMessage] = useState("")
   const [trap, setTrap] = useState("")
   const [state, setState] = useState<"idle" | "sending" | "done" | "failed">("idle")
+  const [failure, setFailure] = useState("")
+  const errorId = useId()
+  const emailRef = useRef<HTMLInputElement>(null)
   const statusRef = useRef<HTMLDivElement>(null)
 
   // Success removes the form, and with it the button that had focus.
@@ -53,13 +68,18 @@ export function FounderUpdatesForm() {
     if (state === "done") statusRef.current?.focus()
   }, [state])
 
+  const badEmail = state === "failed" && failure === "invalid_email"
+  useEffect(() => {
+    if (badEmail) emailRef.current?.focus()
+  }, [badEmail])
+
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (state === "sending") return
     setState("sending")
     track(SIGNAL_EVENTS.siteFormSubmit, { form: "founder_updates" })
     const id = distinctId()
-    const failure = await submit({
+    const code = await submit({
       email,
       ...(message !== "" ? { message } : {}),
       [HONEYPOT_FIELD]: trap,
@@ -67,11 +87,12 @@ export function FounderUpdatesForm() {
       submission_id: crypto.randomUUID(),
       ...(id !== undefined ? { posthog_distinct_id: id } : {}),
     })
-    if (failure === undefined) {
+    if (code === undefined) {
       track(SIGNAL_EVENTS.siteFormSuccess, { form: "founder_updates" })
       setState("done")
     } else {
-      track(SIGNAL_EVENTS.siteFormFail, { form: "founder_updates", failure_reason: failure })
+      track(SIGNAL_EVENTS.siteFormFail, { form: "founder_updates", failure_reason: code })
+      setFailure(code)
       setState("failed")
     }
   }
@@ -94,12 +115,14 @@ export function FounderUpdatesForm() {
           <label className="flex flex-col gap-2 text-small font-semibold text-ink">
             Email
             <input
+              ref={emailRef}
               type="email"
               name="email"
               required
               autoComplete="email"
               value={email}
               onChange={(event) => setEmail(event.target.value)}
+              {...(badEmail ? { "aria-invalid": true, "aria-describedby": errorId } : {})}
               className={field}
             />
           </label>
@@ -143,9 +166,16 @@ export function FounderUpdatesForm() {
             </p>
           </div>
           {state === "failed" ? (
-            <p role="alert" className="text-small text-danger">
-              That did not go through. Please try again in a moment.
-            </p>
+            <div className="flex flex-col items-start gap-3">
+              <p role="alert" id={errorId} className="text-small text-danger">
+                {FAILURE_MESSAGES[failure] ?? FAILURE_FALLBACK}
+              </p>
+              {failure === STALE ? (
+                <Button variant="secondary" onClick={() => window.location.reload()}>
+                  Refresh page
+                </Button>
+              ) : null}
+            </div>
           ) : null}
         </form>
       )}

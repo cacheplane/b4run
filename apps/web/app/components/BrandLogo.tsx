@@ -28,6 +28,7 @@ export function BrandLogo({ className, imageClassName, variant = "light", onClic
         height={115}
         className={`block h-7 w-auto ${imageClassName ?? ""}`}
         priority
+        data-brand-logo={variant}
       />
     </Link>
   )

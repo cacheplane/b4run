@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react"
 import { Icon } from "../ui/Icon"
 import { DOCS_AREAS, docsArea } from "./doc-sections"
 import { IntentLink } from "./IntentLink"
-import { navFor } from "./nav"
+import { navFor, sidebarLabel } from "./nav"
 
 /** The nav row for this page: its own, or the API index for a package page. */
 function currentFor(href: string, pathname: string): "page" | "true" | undefined {
@@ -75,7 +75,7 @@ export function DocsNavGroups({ pathname, variant, onNavigate }: Props) {
                           {...(variant === "sidebar" ? { "data-docs-nav-item": "" } : {})}
                           data-ui="nav-item"
                         >
-                          {item.label}
+                          {sidebarLabel(item.label)}
                         </IntentLink>
                       </li>
                     )

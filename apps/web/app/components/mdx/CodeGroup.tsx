@@ -1,15 +1,16 @@
 "use client"
 
+import { Children, isValidElement, type ReactElement, type ReactNode, useId, useState } from "react"
 import {
-  Children,
-  isValidElement,
-  type ReactElement,
-  type ReactNode,
-  useId,
-  useRef,
-  useState,
-} from "react"
-import { CodeHeaderRow, CopyButton, HeadlessPreContext, TabPill, tabLabel } from "./CodeBlock"
+  CodeBody,
+  CodeHeaderRow,
+  CopyButton,
+  HeadlessPreContext,
+  TabPill,
+  tabLabel,
+  useCodeWrap,
+  WrapButton,
+} from "./CodeBlock"
 import { useSectionName } from "./section-name"
 import { onTabListKeyDown } from "./tablist"
 
@@ -19,6 +20,7 @@ interface CodeGroupProps {
 
 interface PreElementProps {
   readonly "data-language"?: string
+  readonly "data-long-lines"?: boolean
   readonly children?: ReactNode
 }
 
@@ -109,13 +111,14 @@ export function CodeGroup({ children }: CodeGroupProps) {
     .filter((b): b is NormalizedBlock => b !== null)
 
   const [active, setActive] = useState(0)
-  const ref = useRef<HTMLDivElement>(null)
-  const id = useId()
-  const name = useSectionName(ref, "Code examples")
-
-  if (blocks.length === 0) return null
-
   const current = blocks[active] ?? blocks[0]
+  const wrap = useCodeWrap({
+    initial: current?.pre.props["data-long-lines"] === true,
+    ...(current ? { contentKey: current.key } : {}),
+  })
+  const id = useId()
+  const name = useSectionName(wrap.ref, "Code examples")
+
   if (!current) return null
 
   return (
@@ -143,17 +146,27 @@ export function CodeGroup({ children }: CodeGroupProps) {
           </div>
         }
         right={
-          <CopyButton
-            getText={() => ref.current?.textContent ?? ""}
-            {...(current.pre.props["data-language"]
-              ? { language: current.pre.props["data-language"] }
-              : {})}
-          />
+          <>
+            <WrapButton wrap={wrap} />
+            <CopyButton
+              // Per tab, so "Copied" never carries over to code that was not.
+              key={current.key}
+              getText={() => wrap.ref.current?.textContent ?? ""}
+              {...(current.pre.props["data-language"]
+                ? { language: current.pre.props["data-language"] }
+                : {})}
+            />
+          </>
         }
       />
-      <div ref={ref} role="tabpanel" id={`${id}-panel`} aria-labelledby={`${id}-tab-${active}`}>
+      <CodeBody
+        wrap={wrap}
+        role="tabpanel"
+        id={`${id}-panel`}
+        aria-labelledby={`${id}-tab-${active}`}
+      >
         <HeadlessPreContext.Provider value={true}>{current.pre}</HeadlessPreContext.Provider>
-      </div>
+      </CodeBody>
     </div>
   )
 }

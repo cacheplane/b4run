@@ -29,9 +29,10 @@ describe("home page", () => {
       "Your Mac does the work.",
       "Good to know.",
       "Notes from building it.",
+      "Put your agents in one place.",
     ])
     const sections = [...page.querySelectorAll("section[data-ui='section']")]
-    expect(sections).toHaveLength(8)
+    expect(sections).toHaveLength(9)
     for (const section of sections) {
       expect(section.parentElement?.tagName).toBe("MAIN")
       const label = section.getAttribute("aria-labelledby")
@@ -47,6 +48,8 @@ describe("home page", () => {
     expect(cta("home_download")?.getAttribute("href")).toBe("/app/download")
     expect(cta("home_download")?.getAttribute("data-variant")).toBe("accent")
     expect(cta("home_app_docs")?.getAttribute("href")).toBe("/docs/app")
+    expect(cta("home_download_closing")?.getAttribute("href")).toBe("/app/download")
+    expect(cta("home_app_docs_closing")?.getAttribute("href")).toBe("/docs/app")
     expect(cta("home_framework")?.getAttribute("href")).toBe("/framework")
     for (const node of page.querySelectorAll("[data-cta-id]"))
       expect(CTA_IDS as readonly (string | null)[]).toContain(node.getAttribute("data-cta-id"))
@@ -58,7 +61,8 @@ describe("home page", () => {
 
   it("draws the app as named images with nothing focusable inside", () => {
     const images = [...page.querySelectorAll("[role='img']")]
-    expect(images).toHaveLength(1 + capabilities.length)
+    // The window and every capability but Attended, whose request can be answered.
+    expect(images).toHaveLength(1 + capabilities.length - 1)
     expect(images[0]?.getAttribute("aria-label")).toBe(APP_WINDOW_LABEL)
     for (const phrase of ["Need", "need you", "Allow once", "support-bot", "step three of four"])
       expect(APP_WINDOW_LABEL.toLowerCase()).toContain(phrase.toLowerCase())
@@ -67,6 +71,23 @@ describe("home page", () => {
       expect(image.querySelector("a, button, input, [tabindex]")).toBeNull()
       expect([...image.children].every((c) => c.getAttribute("aria-hidden") === "true")).toBe(true)
     }
+  })
+
+  it("names the request that can be answered as a group, with real buttons and a status", () => {
+    const group = page.querySelector("article [role='group']")
+    expect(group?.getAttribute("aria-label")).toContain("sample request")
+    const buttons = [...(group?.querySelectorAll("button") ?? [])]
+    expect(buttons.map((button) => button.textContent)).toEqual(["Allow once", "Deny", "Hide"])
+    // Nothing answers before JavaScript runs, so nothing offers to.
+    expect(buttons.every((button) => button.disabled)).toBe(true)
+    expect(page.querySelectorAll("article [role='status']")).toHaveLength(1)
+  })
+
+  it("links every capability to its own section of the app docs", () => {
+    for (const { id, link } of capabilities) expect(link?.href, id).toMatch(/^\/docs\/app\//)
+    expect(capabilities.find(({ id }) => id === "versioned")?.link?.href).toBe(
+      "/docs/app/b4-agents#history-and-restore",
+    )
   })
 
   it("shows only what the app shows", () => {
@@ -79,7 +100,7 @@ describe("home page", () => {
     expect(visuals[1]).toContain("Snapshot history")
     expect(visuals[1]).not.toContain("Restore copy")
     expect(visuals[2]).toContain("a grant from the Hub operator")
-    expect(visuals[4]).toContain("Message Codex")
+    expect(visuals[3]).toContain("Message Codex")
   })
 
   it("states the limits of Project sync", () => {

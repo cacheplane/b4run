@@ -1,22 +1,18 @@
 "use client"
-import { useEffect, useId, useLayoutEffect, useRef, useState } from "react"
+import { useId, useLayoutEffect, useRef, useState } from "react"
 import { HANG_STEP, hangFor, hangForHtml, keepContinuation, withPathBreaks } from "../code-hang"
+import { DemoSignal } from "../DemoSignal"
 import demo from "../demo.module.css"
-import { gsap, withMotion } from "../motion/gsap"
+import { play } from "../motion/animate"
 import styles from "./ship.module.css"
-import { buildFor, buildOutputs, deployTargets, describeTarget, type TargetId } from "./ship-data"
-
-type Fade = ReturnType<typeof gsap.fromTo>
-
-/** Stops a running fade and drops the inline opacity it left behind. */
-function stopFade(fade: { current: Fade | null }) {
-  const running = fade.current
-  fade.current = null
-  if (!running) return
-  const targets = running.targets()
-  running.kill()
-  gsap.set(targets, { clearProps: "opacity" })
-}
+import {
+  buildFor,
+  buildOutputs,
+  deployTargets,
+  describeTarget,
+  type TargetId,
+  writtenFiles,
+} from "./ship-data"
 
 /**
  * The deploy-target switcher: one radio per target, and for each the
@@ -33,46 +29,21 @@ export function DeployTargets({
   const name = useId()
   const rootRef = useRef<HTMLDivElement>(null)
   const optionsRef = useRef<HTMLFieldSetElement>(null)
-  const motionRef = useRef(false)
-  const fadeRef = useRef<Fade | null>(null)
   const [active, setActive] = useState<TargetId>("node")
   const [changes, setChanges] = useState(0)
   const [refocus, setRefocus] = useState(false)
   const [announcement, setAnnouncement] = useState("")
 
-  useEffect(() => {
-    const root = rootRef.current
-    if (!root) return
-    const stop = withMotion(root, {
-      reduce: () => {
-        motionRef.current = false
-        stopFade(fadeRef)
-        return undefined
-      },
-      full: () => {
-        motionRef.current = true
-        return () => {
-          motionRef.current = false
-        }
-      },
-    })
-    return () => {
-      stop()
-      stopFade(fadeRef)
-    }
-  }, [])
-
   useLayoutEffect(() => {
     if (changes === 0) return
-    stopFade(fadeRef)
-    if (!motionRef.current) return
-    const target = rootRef.current?.querySelector(`[data-target="${active}"]`)
-    if (!target) return
-    fadeRef.current = gsap.fromTo(
-      target,
-      { opacity: 0 },
-      { opacity: 1, duration: 0.2, ease: "power1.out", clearProps: "opacity" },
-    )
+    return play([
+      {
+        targets: rootRef.current?.querySelectorAll(`[data-target="${active}"]`) ?? [],
+        from: { opacity: 0 },
+        to: { opacity: 1 },
+        duration: 200,
+      },
+    ])
   }, [changes, active])
 
   // Focus moves once React commits, when the old target is inert.
@@ -189,6 +160,16 @@ export function DeployTargets({
                 </code>
               </pre>
               <div className={styles.note}>
+                <DemoSignal
+                  signals={[
+                    {
+                      id: target.id,
+                      subject: "b4 build",
+                      outcome: `wrote ${writtenFiles(build).length} files for ${build.id}.`,
+                    },
+                  ]}
+                  active={target.id}
+                />
                 <p className={styles.noteRow}>
                   <span>{target.summary}</span>
                   <a data-ui="text-link" href={target.docsHref}>

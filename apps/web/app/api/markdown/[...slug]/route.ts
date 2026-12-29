@@ -41,7 +41,8 @@ async function markdownResponse(
     }
 
     try {
-      const body = await readFile(filePath)
+      // The reader asked for the page, not its YAML metadata.
+      const body = (await readFile(filePath)).replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n+/, "")
       return new NextResponse(body, {
         status: 200,
         headers: {

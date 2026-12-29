@@ -10,9 +10,13 @@ import {
   useRef,
   useState,
 } from "react"
-import { DESKTOP, gsap, REDUCE, ScrollTrigger, withMotion } from "../motion/gsap"
+import type { ScrollTrigger } from "../motion/gsap"
+import { DESKTOP, FULL, REDUCE } from "../motion/media"
 import styles from "./tour.module.css"
 import type { TourTab } from "./tour-stops"
+
+/** GSAP, loaded only where the tour can pin. */
+type Motion = typeof import("../motion/gsap")
 
 const cardsOf = (root: HTMLElement) => [...root.querySelectorAll<HTMLElement>("[data-stop]")]
 const headerHeight = () => document.querySelector("header")?.getBoundingClientRect().height ?? 0
@@ -26,6 +30,20 @@ const PIN_MARGIN = 32
  * than two 120px wheel ticks, so no tick can pass over a file.
  */
 const stopLength = () => Math.max(260, window.innerHeight * 0.45)
+
+/**
+ * Runs `change`, which makes the tour taller or shorter, without moving a reader
+ * who is already below it: a link to a later section must still land there.
+ */
+function keepPlace<T>(root: HTMLElement, change: () => T): T {
+  const next = root.closest("section")?.nextElementSibling
+  const before = next?.getBoundingClientRect().top
+  const result = change()
+  if (next && before !== undefined && before <= window.innerHeight / 2) {
+    window.scrollBy({ top: next.getBoundingClientRect().top - before, behavior: "instant" })
+  }
+  return result
+}
 
 /** The stop a pinned scroll position shows: equal stretches, the first included. */
 export const stopAt = (progress: number, count: number) =>
@@ -58,6 +76,7 @@ export function TourClient({
   const markerRef = useRef<HTMLSpanElement>(null)
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([])
   const triggerRef = useRef<ScrollTrigger | null>(null)
+  const motionRef = useRef<Motion | null>(null)
   const pinnedRef = useRef(false)
   const activeRef = useRef(0)
   // The stop a chip or tab is scrolling to; the observer waits for it (see goTo).
@@ -76,75 +95,104 @@ export function TourClient({
     setMoved(true)
   }, [])
 
-  // Pin at desktop sizes with motion on. Otherwise the cards stay stacked.
+  // Pin at desktop sizes with motion on. Otherwise the cards stay stacked, and
+  // GSAP is never downloaded.
   useEffect(() => {
     const root = rootRef.current
     const pin = pinRef.current
     const stage = stageRef.current
     if (!root || !pin || !stage) return
-    return withMotion(
-      root,
-      {
-        reduce: () => {
-          root.removeAttribute("data-pinned")
-        },
-        full: ({ desktop }) => {
-          if (!desktop) return undefined
-          const cards = cardsOf(root)
-          root.setAttribute("data-pinned", "true")
-          // The cards share one grid cell once pinned: clear all but the current one
-          // before the pin measures. Opacity, not visibility, keeps them focusable.
-          for (const [index, card] of cards.entries()) {
-            const shown = index === activeRef.current
-            card.toggleAttribute("data-current", shown)
-            if (!shown) gsap.set(card, { opacity: 0 })
-          }
-          pinnedRef.current = true
-          setPinned(true)
-          triggerRef.current = ScrollTrigger.create({
-            trigger: pin,
-            pin,
-            // Centred under the header: the heading with the stage when both fit,
-            // else the stage alone, with the heading scrolled out above it.
-            start: () => {
-              const top = headerHeight()
-              const room = window.innerHeight - top
-              const block = pin.offsetHeight
-              const held = block + 2 * PIN_MARGIN <= room ? block : stage.offsetHeight
-              return `clamp(top ${Math.round(top + (room - held) / 2 - (block - held))}px)`
-            },
-            end: () => `+=${count * stopLength()}`,
-            invalidateOnRefresh: true,
-            onUpdate: (self) => {
-              const index = stopAt(self.progress, count)
-              // While scrolling to a chosen tab, skip the stops passed on the way.
-              if (navigatingRef.current !== null) {
-                if (index !== navigatingRef.current) return
-                navigatingRef.current = null
-                clearTimeout(navigatingTimer.current)
-              }
-              moveTo(index)
-            },
-          })
-          // A web font swap changes the tour's height; re-measure the pin once fonts load.
-          document.fonts?.ready.then(() => {
-            if (triggerRef.current) ScrollTrigger.refresh()
-          })
-          return () => {
-            triggerRef.current = null
-            pinnedRef.current = false
-            setPinned(false)
-            const tabs = tabRefs.current.filter((tab): tab is HTMLButtonElement => tab !== null)
-            const moving = [...cards, ...tabs, ...(markerRef.current ? [markerRef.current] : [])]
-            gsap.killTweensOf(moving)
-            gsap.set(moving, { clearProps: "opacity,transform" })
-            for (const card of cards) card.removeAttribute("data-current")
+    const pinWith = (motion: Motion) => {
+      const { gsap, ScrollTrigger, withMotion } = motion
+      motionRef.current = motion
+      return withMotion(
+        root,
+        {
+          reduce: () => {
             root.removeAttribute("data-pinned")
-          }
+          },
+          full: ({ desktop }) => {
+            if (!desktop) return undefined
+            const cards = cardsOf(root)
+            root.setAttribute("data-pinned", "true")
+            // The cards share one grid cell once pinned: clear all but the current one
+            // before the pin measures. Opacity, not visibility, keeps them focusable.
+            for (const [index, card] of cards.entries()) {
+              const shown = index === activeRef.current
+              card.toggleAttribute("data-current", shown)
+              if (!shown) gsap.set(card, { opacity: 0 })
+            }
+            pinnedRef.current = true
+            setPinned(true)
+            triggerRef.current = ScrollTrigger.create({
+              trigger: pin,
+              pin,
+              // Centred under the header: the heading with the stage when both fit,
+              // else the stage alone, with the heading scrolled out above it.
+              start: () => {
+                const top = headerHeight()
+                const room = window.innerHeight - top
+                const block = pin.offsetHeight
+                const held = block + 2 * PIN_MARGIN <= room ? block : stage.offsetHeight
+                return `clamp(top ${Math.round(top + (room - held) / 2 - (block - held))}px)`
+              },
+              end: () => `+=${count * stopLength()}`,
+              invalidateOnRefresh: true,
+              onUpdate: (self) => {
+                const index = stopAt(self.progress, count)
+                // While scrolling to a chosen tab, skip the stops passed on the way.
+                if (navigatingRef.current !== null) {
+                  if (index !== navigatingRef.current) return
+                  navigatingRef.current = null
+                  clearTimeout(navigatingTimer.current)
+                }
+                moveTo(index)
+              },
+            })
+            // A web font swap changes the tour's height; re-measure the pin once fonts load.
+            document.fonts?.ready.then(() => {
+              if (triggerRef.current) ScrollTrigger.refresh()
+            })
+            return () => {
+              triggerRef.current = null
+              pinnedRef.current = false
+              setPinned(false)
+              const tabs = tabRefs.current.filter((tab): tab is HTMLButtonElement => tab !== null)
+              const moving = [...cards, ...tabs, ...(markerRef.current ? [markerRef.current] : [])]
+              gsap.killTweensOf(moving)
+              gsap.set(moving, { clearProps: "opacity,transform" })
+              for (const card of cards) card.removeAttribute("data-current")
+              root.removeAttribute("data-pinned")
+            }
+          },
         },
-      },
-      { desktop: DESKTOP },
-    )
+        { desktop: DESKTOP },
+      )
+    }
+    const queries = [DESKTOP, FULL].map((query) => window.matchMedia(query))
+    let stop: (() => void) | undefined
+    let unmounted = false
+    const unwatch = () => {
+      for (const query of queries) query.removeEventListener("change", load)
+    }
+    const load = () => {
+      if (!queries.every((query) => query.matches)) return
+      unwatch()
+      import("../motion/gsap").then(
+        (motion) => {
+          if (!unmounted) stop = keepPlace(root, () => pinWith(motion))
+        },
+        // Without GSAP the cards stay stacked, which is the whole tour.
+        () => undefined,
+      )
+    }
+    for (const query of queries) query.addEventListener("change", load)
+    load()
+    return () => {
+      unmounted = true
+      unwatch()
+      stop?.()
+    }
   }, [count, moveTo])
 
   // Stacked: the card crossing the upper middle of the viewport is the current one.
@@ -198,7 +246,8 @@ export function TourClient({
   const activeState = current?.state
   useEffect(() => {
     const root = rootRef.current
-    if (!pinned || !root) return
+    const gsap = motionRef.current?.gsap
+    if (!pinned || !root || !gsap) return
     const cards = cardsOf(root)
     const shown = cards[active]
     for (const card of cards) card.toggleAttribute("data-current", card === shown)

@@ -5,7 +5,7 @@ import { renderToStaticMarkup } from "react-dom/server"
 import { afterEach, describe, expect, it } from "vitest"
 import { DocsNavGroups } from "./DocsNavGroups"
 import { DocsNoScriptNav } from "./DocsNoScriptNav"
-import { DOCS_NAV, DOCS_PAGES } from "./nav"
+import { ALL_DOCS_PAGES, APP_DOCS_PAGES, DOCS_NAV, DOCS_PAGES, sidebarLabel } from "./nav"
 
 const roots: ReturnType<typeof createRoot>[] = []
 afterEach(async () => {
@@ -82,10 +82,24 @@ describe("desktop docs sidebar groups", () => {
   })
 })
 
+describe("sidebar labels", () => {
+  it("are in sentence case, and names keep their capitals", () => {
+    expect(
+      ["Getting Started", "Edge and Hono", "AG-UI and Web Clients", "CLI Reference"].map(
+        sidebarLabel,
+      ),
+    ).toEqual(["Getting started", "Edge and Hono", "AG-UI and web clients", "CLI reference"])
+    // The app's pages are titled in sentence case already.
+    for (const { label } of APP_DOCS_PAGES) expect(sidebarLabel(label)).toBe(label)
+    for (const { label } of ALL_DOCS_PAGES)
+      expect(sidebarLabel(label).toLowerCase()).toBe(label.toLowerCase())
+  })
+})
+
 describe("no-JS docs navigation", () => {
   it("renders every docs link inside a noscript disclosure", () => {
     const markup = renderToStaticMarkup(createElement(DocsNoScriptNav))
-    expect(markup).toMatch(/^<noscript><details[^>]*data-docs-noscript-nav/)
+    expect(markup).toMatch(/^<noscript><style>[^<]*<\/style><details[^>]*data-docs-noscript-nav/)
     for (const page of DOCS_PAGES) expect(markup).toContain(`href="${page.href}"`)
   })
 })

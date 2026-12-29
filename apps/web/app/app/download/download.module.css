@@ -71,8 +71,10 @@
   text-decoration-color: var(--color-rule-strong);
   text-underline-offset: 3px;
 }
-.needs a:hover {
-  text-decoration-color: currentColor;
+@media (hover: hover) {
+  .needs a:hover {
+    text-decoration-color: currentColor;
+  }
 }
 .links {
   display: flex;

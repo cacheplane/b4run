@@ -40,11 +40,17 @@
   padding-block: var(--space-4);
   text-decoration: none;
 }
-.links a:hover strong {
-  text-decoration: underline;
-  text-underline-offset: 3px;
+@media (hover: hover) {
+  .links a:hover strong {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
 }
 @media (max-width: 63.999rem) {
+  /* Clear of the docs menu above it. */
+  .home {
+    padding-top: var(--space-8);
+  }
   .pair + .pair {
     gap: var(--space-12);
   }

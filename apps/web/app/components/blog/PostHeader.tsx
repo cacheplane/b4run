@@ -24,6 +24,11 @@ export function PostHeader({ post }: { readonly post: Post }) {
             <SiteLink href={author.url}>{author.name}</SiteLink>
             <p className={styles.meta}>
               <time dateTime={post.date}>{formatPostDate(post.date)}</time>
+              {post.updated !== undefined && (
+                <span>
+                  Updated <time dateTime={post.updated}>{formatPostDate(post.updated)}</time>
+                </span>
+              )}
               <span>{postKind(post)}</span>
               <span>{post.readingTimeMinutes} min read</span>
             </p>

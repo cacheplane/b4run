@@ -34,10 +34,20 @@
        </div>
      </section>
 
+   HOVER            Every :hover rule sits in @media (hover: hover): on touch a
+                    hover style sticks after the tap and reads as selected.
+   HIGH CONTRAST    The forced-colors block at the end of this file gives every
+                    borderless surface an edge and every selected state a fill.
+
    CONTROLS         button (data-variant primary | accent | secondary | ghost,
                     data-size md | sm | icon; React: ui/Button.tsx),
                     icon-button, select, copy-command, card, chip, kbd, nav-item, icon.
                     Every control is at least 44px tall below 1024px. */
+
+:root {
+  /* Icon's arrowUpRight on its 24px grid, cropped to the drawing. */
+  --glyph-arrow-up-right: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='5 5 14 14' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 17 17 7M8 7h9v9'/%3E%3C/svg%3E");
+}
 
 @layer components {
   /* ---- Layout helpers ---- */
@@ -136,9 +146,11 @@
     color: var(--color-ink);
     text-decoration: none;
   }
-  [data-ui="text-link"]:hover {
-    text-decoration: underline;
-    text-underline-offset: 3px;
+  @media (hover: hover) {
+    [data-ui="text-link"]:hover {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
   }
   /* The glyph is out of flow, in room the link keeps for it, so the hover
      underline runs under the label only. */
@@ -150,7 +162,7 @@
     padding-inline-end: var(--space-3);
   }
   [data-ui="text-link"][href^="http"] {
-    padding-inline-end: var(--space-6);
+    padding-inline-end: var(--space-4);
   }
   /* The empty alternative text keeps the chevron out of the accessible name. */
   [data-ui="text-link"]:not([href^="http"])::after {
@@ -163,11 +175,18 @@
   }
 
   /* Off-site links get the arrow from CSS, so an internal link can never carry one.
-     Icon-only links opt out with data-no-arrow. */
-  a[href^="http"]:not([data-no-arrow])::after {
-    /* A no-break space: a plain one collapses when the link is a flex box. */
-    content: "\a0↗";
-    white-space: nowrap;
+     Icon-only links opt out with data-no-arrow. It is Icon's arrowUpRight as a
+     mask, not a character: neither web font has one, and iOS may draw it as an
+     emoji. The box stays inline (a no-break space, then padding the arrow
+     fills), so it can never wrap onto a line of its own, and nothing is read
+     out. Print shows the address instead (print.css). */
+  @media screen {
+    a[href^="http"]:not([data-no-arrow])::after {
+      content: "\a0";
+      padding-inline-end: 0.7em;
+      background: currentColor;
+      mask: var(--glyph-arrow-up-right) right center / 0.7em 0.7em no-repeat;
+    }
   }
 
   /* ---- Code frame ----
@@ -254,9 +273,13 @@
     color: var(--color-panel-dim);
     transition: color 150ms var(--ease-out);
   }
-  [data-code-tab]:is([data-active="true"], [aria-selected="true"]),
-  [data-code-tab]:hover {
+  [data-code-tab]:is([data-active="true"], [aria-selected="true"]) {
     color: var(--color-panel-ink);
+  }
+  @media (hover: hover) {
+    [data-code-tab]:hover {
+      color: var(--color-panel-ink);
+    }
   }
   [data-code-tab][role="tab"] {
     flex-shrink: 0;
@@ -300,9 +323,11 @@
     position: absolute;
     inset: -6px;
   }
-  [data-code-copy]:hover {
-    color: var(--color-panel-ink);
-    background: var(--color-panel-rule);
+  @media (hover: hover) {
+    [data-code-copy]:hover {
+      color: var(--color-panel-ink);
+      background: var(--color-panel-rule);
+    }
   }
   [data-code-copy][data-copied="true"] {
     color: var(--color-panel-accent);
@@ -633,8 +658,10 @@
     font-weight: 500;
     color: var(--color-ink-muted);
   }
-  [data-prose-tabs] [role="tab"]:hover {
-    color: var(--color-ink);
+  @media (hover: hover) {
+    [data-prose-tabs] [role="tab"]:hover {
+      color: var(--color-ink);
+    }
   }
   [data-prose-tabs] [aria-selected="true"] {
     border-color: var(--color-ink);
@@ -716,33 +743,41 @@
       background-color 150ms var(--ease-out),
       border-color 150ms var(--ease-out);
   }
-  [data-ui="button"]:hover {
-    background: color-mix(in srgb, var(--color-ink) 86%, var(--color-page));
+  @media (hover: hover) {
+    [data-ui="button"]:hover {
+      background: color-mix(in srgb, var(--color-ink) 86%, var(--color-page));
+    }
   }
   [data-ui="button"][data-variant="accent"] {
     background: var(--color-relay);
     color: var(--color-ink);
   }
-  [data-ui="button"][data-variant="accent"]:hover {
-    background: color-mix(in srgb, var(--color-relay) 88%, var(--color-ink));
+  @media (hover: hover) {
+    [data-ui="button"][data-variant="accent"]:hover {
+      background: color-mix(in srgb, var(--color-relay) 88%, var(--color-ink));
+    }
   }
   [data-ui="button"][data-variant="secondary"] {
     background: transparent;
     border-color: var(--color-rule-strong);
     color: var(--color-ink);
   }
-  [data-ui="button"][data-variant="secondary"]:hover {
-    background: var(--color-surface);
-    border-color: var(--color-ink);
+  @media (hover: hover) {
+    [data-ui="button"][data-variant="secondary"]:hover {
+      background: var(--color-surface);
+      border-color: var(--color-ink);
+    }
   }
   [data-ui="button"][data-variant="ghost"] {
     background: transparent;
     color: var(--color-ink-muted);
     font-weight: 500;
   }
-  [data-ui="button"][data-variant="ghost"]:hover {
-    background: var(--color-surface-raised);
-    color: var(--color-ink);
+  @media (hover: hover) {
+    [data-ui="button"][data-variant="ghost"]:hover {
+      background: var(--color-surface-raised);
+      color: var(--color-ink);
+    }
   }
   [data-ui="button"]:disabled {
     cursor: default;
@@ -809,8 +844,10 @@
       font-size: var(--text-micro);
     }
   }
-  [data-ui="copy-command"] > button:hover {
-    background: var(--color-surface-raised);
+  @media (hover: hover) {
+    [data-ui="copy-command"] > button:hover {
+      background: var(--color-surface-raised);
+    }
   }
   [data-ui="copy-command"] > button > span:first-child > span {
     color: var(--color-ink-muted);
@@ -821,8 +858,13 @@
     color: var(--color-ink-muted);
     transition: color 150ms var(--ease-out);
   }
-  [data-ui="copy-command"] > button:is(:hover, [data-copied="true"]) > span:last-child {
+  [data-ui="copy-command"] > button[data-copied="true"] > span:last-child {
     color: var(--color-ink);
+  }
+  @media (hover: hover) {
+    [data-ui="copy-command"] > button:hover > span:last-child {
+      color: var(--color-ink);
+    }
   }
   /* The copy result, beneath the chip and out of flow. */
   [data-ui="copy-command"] > [role="status"]:not(.sr-only) {
@@ -850,8 +892,10 @@
     color: var(--color-panel-ink);
     background: var(--color-panel-rule);
   }
-  [data-ui="copy-command"][data-variant="dark"] > button:hover {
-    background: color-mix(in srgb, var(--color-panel-rule) 85%, var(--color-panel-ink));
+  @media (hover: hover) {
+    [data-ui="copy-command"][data-variant="dark"] > button:hover {
+      background: color-mix(in srgb, var(--color-panel-rule) 85%, var(--color-panel-ink));
+    }
   }
   [data-ui="copy-command"][data-variant="dark"] > button > span:first-child > span,
   [data-ui="copy-command"][data-variant="dark"] > button[data-copied="true"] > span:last-child {
@@ -884,8 +928,10 @@
     text-decoration: none;
     transition: background-color 150ms var(--ease-out);
   }
-  a[data-ui="card"]:hover {
-    background: var(--color-surface-raised);
+  @media (hover: hover) {
+    a[data-ui="card"]:hover {
+      background: var(--color-surface-raised);
+    }
   }
 
   [data-ui="icon"] {
@@ -930,8 +976,8 @@
     rotate: 90deg;
     pointer-events: none;
   }
-  /* iOS zooms the page into a field set below 16px. */
-  @media (max-width: 47.999rem) {
+  /* iOS zooms the page into a field set below 16px, on an iPad too. */
+  @media (max-width: 47.999rem), (pointer: coarse) {
     [data-ui="select"] > select {
       font-size: var(--text-body-docs);
     }
@@ -970,7 +1016,6 @@
   [data-ui="nav-group"]::-webkit-details-marker {
     display: none;
   }
-  /* Hover only where there is a pointer: a tapped row would stay grey. */
   @media (hover: hover) {
     [data-ui="nav-group"]:hover {
       background: var(--color-surface-raised);
@@ -996,14 +1041,21 @@
       transition: none;
     }
   }
-  [data-ui="nav-item"]:hover {
-    color: var(--color-ink);
-    background: var(--color-surface-raised);
+  @media (hover: hover) {
+    [data-ui="nav-item"]:hover {
+      color: var(--color-ink);
+      background: var(--color-surface-raised);
+    }
   }
   [data-ui="nav-item"][aria-current] {
     background: var(--color-relay-tint);
     color: var(--color-relay-ink);
     font-weight: 600;
+  }
+  /* The outline's current entry changes while the reader scrolls. A heavier one
+     could wrap to a second line and move every entry below it. */
+  [data-rail="toc"] [data-ui="nav-item"][aria-current] {
+    font-weight: inherit;
   }
 
   /* The phone and tablet outline: its one row rounds like the box it opens. */
@@ -1026,9 +1078,11 @@
       color 150ms var(--ease-out),
       background-color 150ms var(--ease-out);
   }
-  [data-ui="icon-button"]:hover {
-    color: var(--color-ink);
-    background: var(--color-surface-raised);
+  @media (hover: hover) {
+    [data-ui="icon-button"]:hover {
+      color: var(--color-ink);
+      background: var(--color-surface-raised);
+    }
   }
 
   /* Tag filter chips on the blog; the active filter carries aria-current="page". */
@@ -1047,9 +1101,11 @@
       background-color 150ms var(--ease-out),
       color 150ms var(--ease-out);
   }
-  [data-ui="chip"]:hover {
-    background: var(--color-surface-raised);
-    color: var(--color-ink);
+  @media (hover: hover) {
+    [data-ui="chip"]:hover {
+      background: var(--color-surface-raised);
+      color: var(--color-ink);
+    }
   }
   [data-ui="chip"][aria-current="page"] {
     background: var(--color-relay-tint);
@@ -1150,8 +1206,10 @@
     text-decoration: none;
     transition: color 150ms var(--ease-out);
   }
-  [data-ui="segmented"] > a:hover {
-    color: var(--color-ink);
+  @media (hover: hover) {
+    [data-ui="segmented"] > a:hover {
+      color: var(--color-ink);
+    }
   }
   [data-ui="segmented"] > a[aria-current] {
     border-color: var(--color-ink);
@@ -1173,8 +1231,10 @@
     text-align: left;
     transition: border-color 150ms var(--ease-out);
   }
-  [data-docs-search-trigger]:hover {
-    border-color: var(--color-ink);
+  @media (hover: hover) {
+    [data-docs-search-trigger]:hover {
+      border-color: var(--color-ink);
+    }
   }
   [data-docs-search-trigger] > kbd {
     margin-left: auto;
@@ -1204,8 +1264,10 @@
   [data-link-card] > [data-ui="icon"] {
     margin-top: var(--space-1);
   }
-  [data-link-card]:hover > [data-ui="icon"] {
-    color: var(--color-ink);
+  @media (hover: hover) {
+    [data-link-card]:hover > [data-ui="icon"] {
+      color: var(--color-ink);
+    }
   }
   [data-card-note] {
     grid-column: 1 / -1;
@@ -1299,5 +1361,67 @@
     font-size: var(--text-small);
     line-height: var(--text-small--line-height);
     color: var(--color-ink-muted);
+  }
+
+  /* ---- Forced colors (Windows High Contrast) ----
+     The mode drops every author background, so a surface or a state made only of
+     a tint disappears. Surfaces get an edge, selected items the system highlight.
+     Controls with a transparent border get theirs from the mode itself. */
+  @media (forced-colors: active) {
+    :is(
+        [data-ui="panel"],
+        [data-ui="card"],
+        [data-ui="chip"],
+        [data-ui="kbd"],
+        [data-ui="segmented"],
+        [data-ui="copy-command"] > button,
+        [data-callout-type],
+        [data-code-frame],
+        [data-prose-tabs],
+        [data-step-number],
+        [data-mobile-docs-toc],
+        [data-docs-search-dialog] > div
+      ) {
+      border: 1px solid CanvasText;
+    }
+    [data-ui="reading-layout"] > aside[data-rail="nav"] {
+      border-right: 1px solid CanvasText;
+    }
+    a[data-ui="card"] {
+      border-color: LinkText;
+    }
+    a[href^="http"]:not([data-no-arrow])::after {
+      background: LinkText;
+    }
+    :is(
+        [data-ui="nav-item"][aria-current],
+        [data-ui="chip"][aria-current],
+        [data-ui="segmented"] > a[aria-current],
+        [data-prose-tabs] [aria-selected="true"],
+        [data-code-tab][role="tab"][aria-selected="true"]
+      ) {
+      /* Without this the mode paints its own backing behind the text. */
+      forced-color-adjust: none;
+      border-color: Highlight;
+      background: Highlight;
+      color: HighlightText;
+    }
+    /* Filled buttons stay filled, so the primary one still leads. */
+    [data-ui="button"]:is([data-variant="primary"], [data-variant="accent"]) {
+      forced-color-adjust: none;
+      border-color: ButtonText;
+      background: ButtonText;
+      color: ButtonFace;
+    }
+    [data-ui="button"]:is(:disabled, [aria-disabled="true"]) {
+      border-color: GrayText;
+      background: ButtonFace;
+      color: GrayText;
+      opacity: 1;
+    }
+    pre [data-highlighted-line] {
+      outline: 1px solid Highlight;
+      outline-offset: -1px;
+    }
   }
 }

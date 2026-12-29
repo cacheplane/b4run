@@ -83,7 +83,11 @@ Contrast ratios for each pair are in
 | `text-micro` | 12px / 1.5 | | |
 
 `--font-sans` is Hanken Grotesk and `--font-mono` is JetBrains Mono, both loaded
-with `next/font/google` in `app/layout.tsx`.
+with `next/font/google` in `app/fonts.ts`. Only the normal Hanken face is
+preloaded. The code face and the italic load when a page uses them.
+
+The italic is Hanken Grotesk's own, at weight 400, so set italic text at 400. Any
+other weight in italic is drawn by the browser from that face.
 
 ### Radius, space and layout
 
@@ -154,12 +158,12 @@ Plain attributes. No React wrapper is needed.
 | Component | Markup | Notes |
 | --- | --- | --- |
 | `Button` | `data-ui="button"` with `data-variant` and `data-size` | `primary` (default, ink), `accent` (lime, the one download action in a page's content), `secondary`, `ghost`. 44px high by default. `md` is 36px and `sm` 32px from 1024px, and both are 44px below it. `icon` is a 44px round. Renders an `<a>` when given `href`. |
-| `SiteLink` | `next/link` or `<a>` | Off-site links open a new tab, and a visually hidden note says so. CSS adds the ↗, so markup never contains it. Icon-only links add `data-no-arrow`. |
+| `SiteLink` | `next/link` or `<a>` | Off-site links open a new tab, and a visually hidden note says so. CSS draws the arrow after it, so markup never contains one. Icon-only links add `data-no-arrow`. |
 | `Card` | `data-ui="card"` | Surface, 20px radius. A link card goes to `surface-raised` on hover. |
 | `CopyCommand` | `data-ui="copy-command"` | The whole chip copies. The command is 13px, 12px below 768px. `variant="dark"` inside a code panel. |
-| `Icon` | `data-ui="icon"` | 16px, or 20px with `size="md"`. 1.5 stroke. |
+| `Icon` | `data-ui="icon"` | 16px, or 20px with `size="md"`. 1.5 stroke. Use it for every arrow and play mark. |
 | | `data-ui="chip"` | Filter pills. Active is `aria-current="page"`. |
-| | `data-ui="nav-item"` | Sidebar and outline rows. Active is `aria-current`, `relay-tint` and weight 600. |
+| | `data-ui="nav-item"` | Sidebar and outline rows. Active is `aria-current`, `relay-tint` and weight 600. The outline beside an article keeps one weight, so entries never rewrap while you scroll. |
 | | `data-ui="nav-group"` | The disclosure row that heads a sidebar group. |
 | | `data-ui="segmented"` | The App and Framework switch in the docs sidebar. |
 | | `data-link-card` | A card that is one link: title, muted line, arrow. |
@@ -173,7 +177,37 @@ follow, and the focus ring inside it is lime.
 
 **Header.** The Download button is `primary` on every route, at the same size and
 place. A page's own content may then use one `accent` button. The phone menu is a
-view of its own, so its Download button is `accent`.
+view of its own, so its Download button is `accent`. On phones the bar shows the
+ink Download button from 360px. A narrower bar has no room for it beside the logo
+and two 44px icons, so there it is in the menu only. On a docs page the phone menu
+opens with the documentation nav, and the site links follow.
+
+**Arrows and symbols.** The web fonts have no ↗, ▶ or similar character. The
+browser would take one from another font, and iOS may draw it as an emoji. Use an
+`Icon` glyph in markup, or the same path as a CSS mask. `--glyph-arrow-up-right` in
+`ui.css` is the off-site arrow, and the test keeps it equal to the icon.
+
+**Links that open a new tab.** Use `SiteLink`, which says so to screen readers. The
+arrow itself is never read out. A link that stays in the tab gets no note.
+
+**Hover.** Put every `:hover` rule inside `@media (hover: hover)`. On a touch screen
+a hover style stays after the tap and looks like a selected state. Keep
+`:focus-visible` and selected states outside it. Hide keyboard hints on
+`pointer: coarse`.
+
+**Forced colors.** Windows High Contrast removes author backgrounds. The block at the
+end of `ui.css` gives every borderless surface a `CanvasText` edge and every selected
+item the `Highlight` fill. A new surface or selected state made only of a tint needs
+a line there. Use system color keywords, which the color check allows. In a CSS
+module, add the block to the module.
+
+**Images in posts.** Add the file's pixel size to `POST_IMAGE_SIZES` in
+`components/blog/PostImage.tsx`, which reserves the room. A test compares it with the
+file. Every image but the first loads lazily.
+
+**Error pages.** `app/error.tsx` and `app/global-error.tsx` share
+`components/ErrorPage.tsx`, on the 404's layout. The global one replaces the whole
+document, so it brings its own fonts and styles.
 
 **Selected state.** The selected tab in `data-prose-tabs`, `data-code-tab` and
 `data-ui="segmented"` has a 1px outline: ink on light, lime on the code panel.
@@ -269,6 +303,9 @@ It pins:
   header, sidebar, outline, control heights and focus ring.
 - The panel, card and tile insets and the card gap, at each breakpoint.
 - That the section gap is applied once between siblings.
+- The layout rules nothing else would notice losing: `overflow-x: clip` on the body,
+  the sticky header and rails, and the anchor offset.
+- The forced-colors rules for surfaces, selected states and buttons.
 - That `COLOR` in `design-tokens.ts` matches the CSS exactly.
 - 4.5:1 for the listed text pairs and every syntax color, and 3:1 for focus rings
   and control borders.
@@ -293,6 +330,8 @@ It rejects:
 - A media query at any width but 768, 1024 or 1280px, and just below each.
   Container queries are allowed. A new exception needs its reason in the test.
 - A second `@theme` block.
+- A `:hover` rule outside `@media (hover: hover)` in the shared stylesheets, the
+  header, the footer and the blog.
 - A literal ↗ in markup, and `focus-visible:` ring or outline utilities.
 - A `var(--…)` or color utility that names a token nobody declared.
 
@@ -311,6 +350,8 @@ Then measure:
 - Controls are at least 44px high below 1024px.
 - Tabbing through the page shows a ring on every stop, in reading order.
 - With reduced motion on, everything is visible and still.
+- With forced colors emulated, every surface has an edge and every selected item
+  stands out.
 
 ## Gates
 

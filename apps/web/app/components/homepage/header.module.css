@@ -14,6 +14,10 @@
   gap: var(--space-8);
   height: calc(var(--header-h) - 1px);
 }
+/* The header's bar, not the menu's: .phoneDownload asks how much room it has. */
+.header > .bar {
+  container: site-bar / inline-size;
+}
 /* Docs run edge to edge: same gutter, no maximum, so the logo sits over the
    sidebar's text. Every other page keeps the container its footer uses. */
 [data-layout="docs"] .bar {
@@ -59,9 +63,13 @@
   text-decoration: none;
   transition: color 150ms var(--ease-out);
 }
-.link:hover,
 .link[aria-current="page"] {
   color: var(--color-ink);
+}
+@media (hover: hover) {
+  .link:hover {
+    color: var(--color-ink);
+  }
 }
 /* An underline as well as the colour, as in the mobile menu. */
 .link[aria-current="page"] {
@@ -71,6 +79,30 @@
 }
 .secondary {
   display: none;
+}
+/* On a phone Download shows where the bar has room for it beside the logo and two
+   44px icons (a 360px screen); on a narrower one it is in the menu. A container
+   query, because it is the bar's room that decides. */
+.phoneDownload {
+  display: none;
+  margin-right: var(--space-1);
+}
+/* 36px to the eye, as in the desktop bar; the pseudo-element is the 44px target. */
+.phoneDownload > a {
+  position: relative;
+  min-height: var(--control-md);
+  padding-inline: var(--space-3);
+}
+.phoneDownload > a::before {
+  content: "";
+  position: absolute;
+  /* Measured from inside the button's 1px border. */
+  inset: calc(-1 * var(--space-1) - 1px) -1px;
+}
+@container site-bar (min-width: 328px) {
+  .phoneDownload {
+    display: block;
+  }
 }
 .mobile {
   display: flex;
@@ -116,6 +148,10 @@
 }
 .menuBar > :last-child {
   margin-right: calc(-1 * var(--space-3));
+}
+/* On a docs page the documentation comes first, then this. */
+.menuSite {
+  margin-top: var(--space-10);
 }
 /* Rows: large type, a hairline between, at least 44px. */
 .menuLink {

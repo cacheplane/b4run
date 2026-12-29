@@ -61,6 +61,10 @@ describe("primitive styles", () => {
 })
 
 describe("primitives", () => {
+  it("the play glyph is a filled triangle, not a character", () => {
+    expect(renderToStaticMarkup(<Icon name="play" />)).toMatch(/<path fill="currentColor"/)
+  })
+
   it("Button is a <button> without href and an <a> with one", () => {
     const button = renderToStaticMarkup(<Button>Go</Button>)
     expect(button).toMatch(/^<button [^>]*type="button"/)
