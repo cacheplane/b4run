@@ -1,7 +1,7 @@
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
-import { film, root, video, cues, shots, duration } from './film.mjs';
+import { film, root, video, cues, shots, duration, wpm } from './film.mjs';
 
 const files = new Map([
   ['/', ['text/html', 'studio/index.html']],
@@ -17,7 +17,7 @@ export function serve(port) {
     const url = req.url;
     if (url === '/release') {
       res.writeHead(200, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify({ title: film.title, cues, shots, duration }));
+      res.end(JSON.stringify({ title: film.title, cues, shots, duration, wpm }));
       return;
     }
     const file = files.get(url);

@@ -1,58 +1,102 @@
 import film from "../film.json"
+import narration from "../narration.vtt"
 
 /**
- * Every moment of the film, in seconds. One continuous shot in five beats:
- * Finder, new tool, approval, deploy, app. It ends in the pose it opens with.
- * Each key moment holds while its line in narration.vtt is spoken.
+ * Every moment of the film, in seconds. One continuous shot: Finder, new tool,
+ * approval, deploy, app. It ends in the pose it opens with.
+ *
+ * The words lead. `node marketing/studio/retime.mjs` times each cue at film.json's
+ * pace, and the beats below hang on the words they show, so the picture follows
+ * when the pace changes. Changing a word used here stops the render with its name.
  */
 export const DURATION = film.duration
 export const FPS = film.fps
 
+const seconds = (time: string) =>
+  time.split(":").reduce((sum, part) => sum * 60 + Number(part), 0)
+const cues = narration
+  .trim()
+  .split(/\n\n+/)
+  .slice(1)
+  .map((block) => {
+    const [times = "", ...lines] = block.split("\n")
+    const [start = "", end = ""] = times.split(" --> ")
+    return { start: seconds(start), end: seconds(end), text: lines.join(" ") }
+  })
+const count = (text: string) => text.split(/\s+/).filter(Boolean).length
+
+/** When these words begin, at an even pace through their cue. */
+function on(phrase: string) {
+  const cue = cues.find(({ text }) => text.includes(phrase))
+  if (!cue) throw new Error(`The narration no longer says "${phrase}"`)
+  const before = count(cue.text.slice(0, cue.text.indexOf(phrase)))
+  return cue.start + ((cue.end - cue.start) * before) / count(cue.text)
+}
+/** When the cue that says these words ends. */
+function after(phrase: string) {
+  const cue = cues.find(({ text }) => text.includes(phrase))
+  if (!cue) throw new Error(`The narration no longer says "${phrase}"`)
+  return cue.end
+}
+
+const open = on("a folder")
+const edit = on("Let’s say") - 0.05
+const create = on("add a tool")
+const line = on("one line") - 0.3
+const save = on("save, and") + 0.1
+const snapshot = on("sends a snapshot")
+const preview = on("From there") + 0.1
+const build = on("a private LangSmith")
+const ready = on("builds.")
+const back = on("Back on my Mac")
+const sent = after("for a refund") + 0.15
+const allow = on("it once") + 0.1
+
 export const T = {
   // Finder
-  reach: 0.4,
-  select: 1.2,
-  open: 1.4,
-  expand: [1.8, 2, 2.2],
-  reachFile: 3,
-  selectFile: 3.9,
+  reach: on("I build"),
+  select: open - 0.25,
+  open,
+  expand: [open + 0.4, open + 0.6, open + 0.8],
+  reachFile: open + 1.1,
+  selectFile: edit - 0.2,
   // Editor: the new tool
-  edit: 4.1,
-  create: 5,
-  close: 6.1,
-  tool: 6.5,
-  toolKey: 0.017,
-  point: 9.6,
+  edit,
+  create,
+  close: create + 0.95,
+  tool: create + 1.1,
+  toolKey: 0.012,
+  point: on("billing API") + 0.15,
   // Editor: its approval
-  toIndex: 11.2,
-  line: 11.9,
-  approve: 12.1,
-  approveKey: 0.026,
-  keys: 14.7,
-  save: 15.3,
+  toIndex: on("refunds are real"),
+  line,
+  approve: line + 0.2,
+  approveKey: 0.022,
+  keys: save - 0.8,
+  save,
   // Deploy
-  lift: 16.3,
-  toHub: 16.9,
-  hub: 17.5,
-  toPreview: 19.1,
-  split: 19.8,
-  build: 20.1,
-  ready: 21.9,
-  whole: 22.7,
-  signal: 23.5,
+  lift: save + 0.75,
+  toHub: snapshot,
+  hub: snapshot + 0.6,
+  toPreview: preview,
+  split: build,
+  build: build + 0.3,
+  ready,
+  whole: ready + 0.65,
+  signal: back - 0.1,
   // App
-  app: 24.1,
-  dive: 24.2,
-  synced: 24.95,
-  thread: 26.1,
-  type: 26.4,
+  app: back + 0.45,
+  dive: back + 0.5,
+  synced: back + 1.2,
+  thread: on("the bot for"),
+  type: on("the bot for") + 0.35,
   typeKey: 0.035,
-  ask: 27.2,
-  stop: 28,
-  reachAllow: 30.6,
-  allow: 31.6,
-  reply: 32.4,
-  done: 33.1,
+  ask: sent,
+  stop: on("stops and asks"),
+  reachAllow: on("I’ll allow it") - 0.55,
+  allow,
+  reply: allow + 0.7,
+  done: allow + 1.4,
   // Back to the Finder
-  back: 35.2,
+  back: DURATION - 0.8,
 } as const

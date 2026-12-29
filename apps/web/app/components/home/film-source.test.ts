@@ -14,12 +14,15 @@ it("publishes the narration the studio records against", () => {
   expect(readFileSync(published, "utf8")).toBe(readFileSync(join(source, "narration.vtt"), "utf8"))
 })
 
-it("keeps every line on screen for three seconds, in order, inside the film", () => {
-  const { duration } = JSON.parse(readFileSync(join(source, "film.json"), "utf8"))
+it("gives every line its time at the film's pace, in order, inside the film", () => {
+  const { duration, wpm } = JSON.parse(readFileSync(join(source, "film.json"), "utf8"))
   let previous = 0
   for (const { start, end, text } of filmSource().cues) {
-    expect(start, text).toBeGreaterThan(previous)
-    expect(end - start, text).toBeGreaterThanOrEqual(3)
+    expect(start, text).toBeGreaterThanOrEqual(previous)
+    // `node marketing/studio/retime.mjs` writes these times.
+    expect((text.split(" ").length * 60) / (end - start), text).toBeLessThanOrEqual(wpm + 0.01)
+    // Two lines of a subtitle on a phone.
+    expect(text.length, text).toBeLessThanOrEqual(64)
     expect(text).not.toContain("\u2014")
     previous = end
   }

@@ -1,7 +1,7 @@
 import { load } from './load.js';
 const $ = (id) => document.getElementById(id);
 const film = $('film');
-const { cues: lines } = await load(film).catch((error) => {
+const { cues: lines, title, wpm } = await load(film).catch((error) => {
   $('status').textContent = error.message;
   throw error;
 });
@@ -16,6 +16,38 @@ const paragraphs = cues.map(([, words]) => {
   $('script').append(p);
   return p;
 });
+// The pace the owner reads at. The film is timed for `wpm`; choosing another moves
+// the script inside each line and never the film.
+const paceKey = 'pace:' + title + ':' + wpm;
+const pace = $('pace');
+const spoken = (i, rate) => (lines[i].words * 60) / rate;
+const slot = (i) => (cues[i + 1]?.[0] ?? lines[i].end) - lines[i].start;
+let rate = wpm;
+function setPace(next) {
+  rate = Math.min(+pace.max, Math.max(+pace.min, Math.round(next) || wpm));
+  pace.value = rate;
+  try {
+    if (rate === wpm) localStorage.removeItem(paceKey);
+    else localStorage.setItem(paceKey, rate);
+  } catch {}
+  paragraphs.forEach((p, i) => {
+    const spare = Math.round((slot(i) - spoken(i, rate)) * 10) / 10;
+    p.dataset.fit =
+      spare < 0 ? '−' + (-spare).toFixed(1) + 's over' : '+' + spare.toFixed(1) + 's';
+    p.toggleAttribute('data-over', spare < 0);
+  });
+  refresh();
+}
+// How far through a line's slot the read is, 0 to 1, for how much of it has passed.
+// At the film's pace that is the slot itself. A faster read arrives early and
+// rests; a slower one trails and catches up, so the next line still starts on time.
+function read(u, i) {
+  const time = (cues[i + 1]?.[0] ?? $('bar').max) - cues[i][0];
+  const rest = Math.max(0, time - spoken(i, wpm));
+  const k = time / (spoken(i, rate) + rest);
+  if (rate === wpm) return u;
+  return k * u + (1 - k) * u ** (k > 1 ? k / (k - 1) : 6);
+}
 let stream,
   context,
   meter,
@@ -74,7 +106,7 @@ function refresh() {
   const speed = slope(i);
   const enter = i ? blend(slope(i - 1), speed) : speed;
   const exit = stops[i + 1] ? blend(speed, slope(i + 1)) : 0;
-  const u = progress;
+  const u = read(progress, i);
   const offset =
     first +
     (target - first) * u +
@@ -99,6 +131,17 @@ new ResizeObserver(measureScript).observe($('script'));
 document.fonts.ready.then(measureScript);
 film.addEventListener('seeked', refresh);
 measureScript();
+let saved;
+try {
+  saved = localStorage.getItem(paceKey);
+} catch {}
+setPace(Number(saved ?? wpm));
+pace.onchange = () => setPace(Number(pace.value));
+$('slower').onclick = () => setPace(rate - 5);
+$('faster').onclick = () => setPace(rate + 5);
+$('speed').onchange = () => {
+  if (!recorders.length) film.playbackRate = Number($('speed').value);
+};
 const mic = $('mic');
 const devices = navigator.mediaDevices;
 async function listMics() {
@@ -117,6 +160,10 @@ devices?.addEventListener('devicechange', listMics);
 if (devices) listMics();
 function lock(busy) {
   mic.disabled =
+    pace.disabled =
+    $('slower').disabled =
+    $('faster').disabled =
+    $('speed').disabled =
     $('check').disabled =
     $('preview').disabled =
     $('record').disabled =
@@ -213,6 +260,8 @@ function capture(source, row, name) {
 }
 async function start(record) {
   film.muted = record;
+  // A take is always at full speed.
+  film.playbackRate = record ? 1 : Number($('speed').value);
   lock(true);
   film.currentTime = 0;
   try {

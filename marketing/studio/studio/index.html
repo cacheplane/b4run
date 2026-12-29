@@ -101,6 +101,45 @@
     #script p.past {
       color: #77777c;
     }
+    /* Whether the line fits its time, in the space already under it. */
+    #script p {
+      position: relative;
+    }
+    #script p::after {
+      content: attr(data-fit);
+      position: absolute;
+      left: 0;
+      bottom: 0.2em;
+      font: 400 12px/1 monospace;
+      letter-spacing: 0;
+      color: #77777c;
+    }
+    #script p[data-over]::after {
+      color: #b4ce37;
+    }
+    .pace {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .pace input {
+      width: 4.2em;
+      font: inherit;
+      text-align: center;
+      background: #1a1a1a;
+      color: white;
+      padding: 10px 6px;
+      border: 1px solid #3a3a3c;
+      border-radius: 10px;
+      appearance: textfield;
+    }
+    .pace input::-webkit-inner-spin-button {
+      appearance: none;
+    }
+    .pace button {
+      padding: 10px 14px;
+      font-size: 16px;
+    }
     .type-controls {
       display: flex;
       gap: 6px;
@@ -201,7 +240,24 @@
     ></meter>
     <button id="record">Record</button>
     <button id="preview">Rehearse</button>
+    <select id="speed" aria-label="Rehearse at">
+      <option value="0.75">at 0.75×</option>
+      <option value="1" selected>at 1×</option>
+      <option value="1.25">at 1.25×</option>
+    </select>
     <button id="stop" disabled>Stop</button>
+    <div class="pace">
+      <button id="slower" aria-label="Slower pace">−</button>
+      <input
+        id="pace"
+        type="number"
+        min="100"
+        max="230"
+        aria-label="Reading pace, words a minute"
+      />
+      <button id="faster" aria-label="Faster pace">+</button>
+      wpm
+    </div>
     <div class="type-controls">
       <button id="smaller" aria-label="Smaller narration">A−</button>
       <button id="larger" aria-label="Larger narration">A+</button>

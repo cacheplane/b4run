@@ -28,6 +28,14 @@ mkdirSync(target, { recursive: true })
 const serveUrl = await bundle({
   entryPoint: resolve("src/index.tsx"),
   publicDir: resolve("assets"),
+  // timing.ts takes its beats from the words.
+  webpackOverride: (config) => ({
+    ...config,
+    module: {
+      ...config.module,
+      rules: [...(config.module?.rules ?? []), { test: /\.vtt$/, type: "asset/source" }],
+    },
+  }),
 })
 const ffmpeg = (...options) =>
   execFileSync("ffmpeg", ["-v", "error", "-y", ...options], { stdio: "inherit" })

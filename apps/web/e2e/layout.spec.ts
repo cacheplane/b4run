@@ -175,7 +175,7 @@ test(`/ film as a list under reduced motion`, async ({ page }) => {
   const problems = await open(page, { path: "/" })
   const section = page.locator('section[aria-labelledby="film-title"]')
   await section.getByRole("img").evaluate((node) => node.scrollIntoView({ block: "center" }))
-  await expect(section.getByRole("listitem")).toHaveCount(8)
+  await expect(section.getByRole("listitem")).toHaveCount(12)
   const list = await section.getByRole("list").boundingBox()
   expect(list?.width).toBeGreaterThan(300)
   await expect(section.locator("video")).not.toBeVisible()
@@ -299,12 +299,12 @@ test.describe("layout with motion", () => {
           ;(node as HTMLVideoElement).currentTime = t
         }, time)
 
-      await seek(1)
-      await expect(line).toHaveText("Every agent you build with B4 is a folder on your Mac.")
+      await seek(3)
+      await expect(line).toHaveText("Every agent I build with B4 is just a folder on my Mac.")
       const before = await height()
       await page.evaluate(() => (window as unknown as { shifts: number[] }).shifts.splice(0))
-      await seek(26)
-      await expect(line).toContainText("The bot stops and asks first.")
+      await seek(39)
+      await expect(line).toContainText("it stops and asks me.")
       expect(
         await line.evaluate((n) => n.scrollWidth <= n.clientWidth || n.clientWidth === 0),
       ).toBe(true)

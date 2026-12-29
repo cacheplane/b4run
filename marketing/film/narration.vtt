@@ -1,25 +1,37 @@
 WEBVTT
 
-00:00:00.300 --> 00:00:03.900
-Every agent you build with B4 is a folder on your Mac.
+00:00:00.400 --> 00:00:01.540
+Hi, I’m Brian.
 
-00:00:04.200 --> 00:00:07.900
-Give the support bot a new tool: one file in its tools folder.
+00:00:01.890 --> 00:00:06.827
+Every agent I build with B4 is just a folder on my Mac.
 
-00:00:08.100 --> 00:00:11.100
-This one refunds an order through billing.
+00:00:07.327 --> 00:00:10.745
+Let’s say our support bot needs to issue refunds.
 
-00:00:11.300 --> 00:00:15.500
-Refunds are money, so add one line. Every call now needs approval.
+00:00:11.095 --> 00:00:15.652
+So I’ll add a tool: one file that calls our billing API.
 
-00:00:15.700 --> 00:00:18.900
-Save. Project sync sends a snapshot to your hub.
+00:00:16.252 --> 00:00:18.151
+Now, refunds are real money,
 
-00:00:19.100 --> 00:00:23.900
-If your hub's operator approves it, a private LangSmith preview builds.
+00:00:18.451 --> 00:00:22.629
+so I’ll add one line to require approval on every call.
 
-00:00:24.200 --> 00:00:29.900
-On your Mac, ask for a refund in Agent Workspace. The bot stops and asks first.
+00:00:23.229 --> 00:00:27.786
+I save, and Project sync sends a snapshot up to my hub.
 
-00:00:30.900 --> 00:00:34.900
-Allow once, and it's done.
+00:00:28.186 --> 00:00:30.845
+From there, once the operator approves it,
+
+00:00:31.145 --> 00:00:33.044
+a private LangSmith preview builds.
+
+00:00:33.644 --> 00:00:37.822
+Back on my Mac, I’ll ask the bot for a refund.
+
+00:00:38.172 --> 00:00:41.970
+And before it touches anything, it stops and asks me.
+
+00:00:42.670 --> 00:00:45.329
+I’ll allow it once, and we’re done.

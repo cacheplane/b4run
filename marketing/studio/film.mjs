@@ -1,6 +1,7 @@
 // The film being worked on: marketing/film unless STUDIO_FILM names another manifest.
 import { mkdirSync, readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
+import { words } from './pace.mjs';
 
 export const root = import.meta.dirname;
 const manifest = resolve(
@@ -48,8 +49,16 @@ export const cues = blocks.map((block) => {
   if (!(start >= previous && end > start && end <= duration && lines.length))
     throw Error('Invalid cue: ' + block);
   previous = end;
-  return { start, end, text: lines.join(' ') };
+  const text = lines.join(' ');
+  return { start, end, text, words: words(text) };
 });
+/** The pace the film is timed for. A film without one paces its own cues. */
+export const wpm =
+  film.wpm ??
+  Math.round(
+    (60 * cues.reduce((sum, cue) => sum + cue.words, 0)) /
+      cues.reduce((sum, cue) => sum + cue.end - cue.start, 0)
+  );
 export const captions = {
   vtt: vtt + '\n',
   srt:

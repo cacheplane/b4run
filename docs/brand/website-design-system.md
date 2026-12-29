@@ -240,7 +240,9 @@ A narrated film is silent until the visitor asks for sound, and it speaks once. 
 never starts by itself. Subtitles are on by default, set in `lede` in a band under the
 picture that is as tall as the longest line, never over the picture. Controls for
 pause, subtitles and sound sit together under the frame, at its right edge. The script
-is one WebVTT file, and it is shown as a list wherever the film does not play.
+is one WebVTT file, and it is shown as a list wherever the film does not play. Its times
+come from its words at the speaker's own pace, and the picture follows the words. A
+caption is at most two lines on a phone; split a longer sentence at a breath.
 
 ## Changing the syntax theme
 

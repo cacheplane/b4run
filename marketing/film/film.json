@@ -2,19 +2,23 @@
   "name": "save-to-running",
   "title": "B4.run home film",
   "fps": 60,
-  "duration": 36,
-  "poster": 1812,
+  "wpm": 158,
+  "timing": { "lead": 0.4, "breath": 0.35, "comma": 0.3, "tail": 1.6, "poster": 10 },
+  "duration": 47,
+  "poster": 2524,
   "narration": "narration.vtt",
   "video": "../../apps/web/public/media/home/save-to-running-wide.mp4",
   "publish": "../../apps/web/public/media/home",
   "cuts": ["wide", "tall"],
   "shots": [
-    { "time": 0, "label": "Finder" },
-    { "time": 4.1, "label": "New tool" },
-    { "time": 11.2, "label": "Approval" },
-    { "time": 16.3, "label": "Snapshot to the hub" },
-    { "time": 19.1, "label": "Private preview" },
-    { "time": 24.1, "label": "Project sync" },
-    { "time": 26.1, "label": "Agent Workspace" }
+    { "label": "Finder", "cue": 0, "needs": 5.5, "time": 0 },
+    { "label": "Editor", "cue": 2, "pause": 0.5, "needs": 3, "time": 7.327 },
+    { "label": "New tool", "cue": 3, "pause": 0.35, "needs": 5, "time": 11.095 },
+    { "label": "Approval", "cue": 4, "pause": 0.6, "needs": 5, "time": 16.252 },
+    { "label": "Snapshot to the hub", "cue": 6, "pause": 0.6, "needs": 4, "time": 23.229 },
+    { "label": "Private preview", "cue": 7, "pause": 0.4, "needs": 4.5, "time": 28.186 },
+    { "label": "Project sync and the thread", "cue": 9, "pause": 0.6, "needs": 4, "time": 33.644 },
+    { "label": "The bot asks", "cue": 10, "pause": 0.35, "needs": 3.5, "time": 38.172 },
+    { "label": "Allowed", "cue": 11, "pause": 0.7, "needs": 4, "time": 42.67 }
   ]
 }
