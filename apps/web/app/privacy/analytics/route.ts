@@ -1,3 +1,5 @@
+import { COLOR } from "../../../lib/design-tokens"
+
 // A route handler keeps the site layout, collectors and analytics SDK off this page.
 const domain = "b4.run"
 const path = "/privacy/analytics"
@@ -16,12 +18,12 @@ export function GET(request: Request) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Website analytics · B4.run</title>
 <style>
-  body { margin: 0; background: #f7f8fa; color: #1c2430; font: 1rem/1.55 system-ui, sans-serif }
+  body { margin: 0; background: ${COLOR.page}; color: ${COLOR.ink}; font: 1rem/1.55 system-ui, sans-serif }
   main { max-width: 31rem; margin: 12vh auto; padding: 0 1.5rem }
-  strong { color: #176755 }
+  strong { color: ${COLOR["relay-ink"]} }
   h1 { margin: .5rem 0 1rem; font-size: 1.8rem; line-height: 1.2; letter-spacing: -.03em }
-  button { margin: .75rem 0; background: #1c2430; color: white; padding: .75rem 1rem; border: 0; border-radius: .5rem; font: inherit; cursor: pointer }
-  small { display: block; margin-top: .75rem; color: #475363 }
+  button { margin: .75rem 0; background: ${COLOR.ink}; color: ${COLOR.page}; padding: .75rem 1rem; border: 0; border-radius: .5rem; font: inherit; cursor: pointer }
+  small { display: block; margin-top: .75rem; color: ${COLOR["ink-muted"]} }
 </style>
 </head>
 <body>
