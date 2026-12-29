@@ -1,213 +1,96 @@
-.home {
-  background: var(--color-page);
-  color: var(--color-ink);
-  font-family: var(--font-sans);
-  padding: 0 var(--site-gutter) 72px;
-  /* The hero's eclipse crops at the page edge and under the header. `clip`
-     is not a scroll container, so nothing inside becomes scrollable. */
-  overflow: clip;
-}
-.container {
-  /* The content width of the shared container (its 1180px include the gutters). */
-  max-width: calc(var(--container-page) - 2 * var(--site-gutter));
-  margin: auto;
-}
-.home * {
-  box-sizing: border-box;
-}
-.home a {
-  color: inherit;
-  /* Links inherit the text colour, so an underline is what marks them (WCAG
-     1.4.1): the text's own ink, thicker on hover. Overrides need more than one
-     class, because this is (0,1,1) and lives in its own module. */
-  text-decoration-line: underline;
-  text-decoration-color: currentColor;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 3px;
-  transition: text-decoration-thickness 120ms ease;
-}
-.home a:hover {
-  text-decoration-thickness: 2px;
-}
-/* On the dark panels the underline takes the panel accent. */
-.takeaway a[href] {
-  text-decoration-color: var(--color-panel-accent);
-}
-/* Copy left, the scaffold terminal right; stacked below 960px. */
+/* The framework page's own layout: the hero and the closing panel. Sections,
+   headings, panels and links are the shared helpers in styles/ui.css. */
+
+/* Copy left, the scaffold terminal right; stacked below 1024px. */
 .hero {
+  padding-top: var(--space-10);
+}
+.heroGrid {
   display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
-  gap: 48px;
-  align-items: start;
-  padding: 64px 0 44px;
-  position: relative;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-12);
+  align-items: center;
 }
 .heroCopy {
   min-width: 0;
-  position: relative;
-  z-index: 1;
-}
-.eyebrow {
-  margin: 0;
-}
-/* Sized so each headline line fits the copy column at every desktop width. */
-.hero h1 {
-  font-size: clamp(44px, 4.8vw, 68px);
-  line-height: 1.03;
-  letter-spacing: -0.055em;
-  font-weight: 600;
-  margin: 20px 0 24px;
 }
 .lede {
-  font-size: 19px;
-  line-height: 1.65;
-  max-width: 550px;
-  margin: 0;
-}
-.runtime {
-  margin: 12px 0 0;
-  font-size: 15px;
-  font-weight: 500;
+  max-width: 52ch;
+  margin: var(--space-6) 0 0;
   color: var(--color-ink-muted);
 }
-/* The eyebrow stays on one line in both the fallback and the loaded mono font,
-   so the font swap never shifts the hero. */
-.heroCopy > .eyebrow {
-  white-space: nowrap;
+.runtime {
+  margin: var(--space-4) 0 0;
+  font-weight: 500;
 }
-.home h1,
-.home h2,
-.home h3 {
-  text-wrap: balance;
-}
-.home p {
-  text-wrap: pretty;
-}
-/* Stacked, so the link never moves when the command's mono font swaps in. */
-.heroActions {
+.actions {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 8px;
-  margin-top: 32px;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-8);
 }
-/* One line at every width, so the font swap cannot change the hero's height. */
-.home .command {
+/* One line, so the font swap cannot change the hero's height. */
+.command {
   max-width: 100%;
-  font-size: 13px;
   white-space: nowrap;
 }
-/* Top-aligned with the headline (eyebrow + its margin). */
 .heroVisual {
-  position: relative;
   min-width: 0;
-  margin-top: 40px;
 }
-/* The signature dot, as an eclipse behind the terminal's top-right corner.
-   Decorative; `.home` crops it at the page edge. Never behind text: it sits
-   entirely inside the terminal column's corner. */
-.eclipse {
-  position: absolute;
-  top: -220px;
-  right: -220px;
-  width: 440px;
-  height: 440px;
-  border-radius: 50%;
-  background: var(--color-relay);
-  pointer-events: none;
-}
-@media (max-width: 959px) {
-  .hero {
-    grid-template-columns: minmax(0, 1fr);
-    row-gap: 72px;
-  }
-  .heroVisual {
-    margin-top: 0;
-  }
-  /* 60px overshoot above the terminal stays inside the 72px row gap. */
-  .eclipse {
-    top: -60px;
-    right: -60px;
-    width: 200px;
-    height: 200px;
-  }
+
+/* The closing panel: copy left, the command and the button right. */
+.takeaway {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-8);
+  align-items: center;
 }
 .takeaway h2 {
-  font-size: clamp(34px, 4.8vw, 54px);
-  line-height: 1.06;
-  letter-spacing: -0.045em;
-  font-weight: 500;
   margin: 0;
 }
-.takeaway {
-  --color-focus: var(--color-panel-accent);
-  background: var(--color-panel);
-  color: var(--color-page);
-  display: grid;
-  gap: 40px;
-  margin-top: 72px;
-  padding: 40px;
-}
-.takeaway .eyebrow {
-  margin-bottom: 18px;
-}
-.takeaway h2 + p {
-  margin: 16px 0 12px;
-}
 .takeaway p {
-  color: var(--color-panel-muted);
-  font-size: 14px;
-  line-height: 1.7;
+  margin: var(--space-4) 0 0;
+  color: var(--color-relay-ink);
 }
-.reportLink {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  font-size: 13px;
-  line-height: 1.7;
-  text-underline-offset: 3px;
+.takeaway .actions {
+  min-width: 0;
+  margin-top: 0;
 }
-@media (max-width: 760px) {
-  .home {
-    padding-bottom: 48px;
+/* White on the tint, where the chip's own surface grey would look muddy. */
+.takeaway .command > button {
+  background: var(--color-page);
+}
+.takeaway .command > button:hover {
+  background: var(--color-surface-raised);
+}
+
+/* Where the chip is wider than its column it wraps, and the 29ch limit makes it
+   wrap at the space before the app name instead of inside `my-agent`. */
+@media (max-width: 22.999rem) {
+  .command {
+    white-space: normal;
   }
-  .hero {
-    padding-top: 40px;
+  .command > button > span:first-child {
+    max-width: 29ch;
   }
-  .takeaway {
-    padding: 26px;
-    gap: 24px;
-    margin-top: 48px;
-  }
-  /* Narrow: the column may be narrower than the chip on one line (at 375px the
-     chip widened it past the panel, headline and all). Unlike the hero's,
-     this chip may wrap, at the space before the app name; nothing below it
-     shifts. Wider panels keep the chip on one line. */
-  .takeaway > div {
-    min-width: 0;
-  }
+}
+@media (max-width: 26rem) {
   .takeaway .command {
     white-space: normal;
   }
-}
-@media (max-width: 430px) {
-  .hero h1 {
-    font-size: 43px;
+  .takeaway .command > button > span:first-child {
+    max-width: 29ch;
   }
-  .lede {
-    font-size: 17px;
+}
+@media (min-width: 64rem) {
+  .hero {
+    padding-top: var(--space-16);
+  }
+  .heroGrid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
   .takeaway {
-    padding: 22px;
+    grid-template-columns: minmax(0, 1fr) auto;
   }
-  .eyebrow {
-    font-size: 11px;
-  }
-}
-.textLink {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  font-size: 13px;
-  text-underline-offset: 5px;
 }

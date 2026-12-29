@@ -1,4 +1,4 @@
-import { DeveloperHome } from "./components/homepage/DeveloperHome"
+import { Home } from "./components/home/Home"
 import { JsonLd } from "./seo/JsonLd"
 import { resolveStaticSeoPage, toMetadata } from "./seo/resolve"
 import { webPageJsonLd } from "./seo/structured-data"
@@ -17,7 +17,7 @@ export default function HomePage() {
   return (
     <>
       <JsonLd data={webPageJsonLd(seoPage)} />
-      <DeveloperHome />
+      <Home />
     </>
   )
 }

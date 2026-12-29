@@ -5,10 +5,12 @@ import {
   isValidElement,
   type ReactElement,
   type ReactNode,
+  useId,
   useRef,
   useState,
 } from "react"
 import { CodeHeaderRow, CopyButton, HeadlessPreContext, TabPill, tabLabel } from "./CodeBlock"
+import { onTabListKeyDown } from "./tablist"
 
 interface CodeGroupProps {
   readonly children: ReactNode
@@ -107,6 +109,7 @@ export function CodeGroup({ children }: CodeGroupProps) {
 
   const [active, setActive] = useState(0)
   const ref = useRef<HTMLDivElement>(null)
+  const id = useId()
 
   if (blocks.length === 0) return null
 
@@ -117,13 +120,19 @@ export function CodeGroup({ children }: CodeGroupProps) {
     <div data-code-frame className="my-6">
       <CodeHeaderRow
         left={
-          <div role="tablist" className="flex min-w-0 flex-wrap items-center gap-x-4">
+          <div
+            role="tablist"
+            className="flex min-w-0 flex-wrap items-center gap-1"
+            onKeyDown={(event) => onTabListKeyDown(event, active, setActive)}
+          >
             {blocks.map((b, i) => (
               <TabPill
                 key={b.key}
                 label={b.label}
                 active={active === i}
                 onClick={() => setActive(i)}
+                id={`${id}-tab-${i}`}
+                controls={`${id}-panel`}
               />
             ))}
           </div>
@@ -137,7 +146,7 @@ export function CodeGroup({ children }: CodeGroupProps) {
           />
         }
       />
-      <div ref={ref}>
+      <div ref={ref} role="tabpanel" id={`${id}-panel`} aria-labelledby={`${id}-tab-${active}`}>
         <HeadlessPreContext.Provider value={true}>{current.pre}</HeadlessPreContext.Provider>
       </div>
     </div>

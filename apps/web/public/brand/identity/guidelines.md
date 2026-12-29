@@ -1,230 +1,420 @@
 # b4.run brand guidelines
 
-Version 1 · September 12, 2026 · Paper Relay
+B4 Family v2. December 28, 2026. Replaces Paper Relay v1 (September 12, 2026).
 
-The approved visual direction combines the D2.2 wordmark with paper surfaces,
-ink typography, Relay yellow-green accents, and dark code panels. It should feel
-confident, precise, spacious, and comfortable to read.
+White page, near-black ink, one lime accent. One typeface for reading and one for
+code. Large quiet panels, hairlines, pill buttons, and nothing decorative. The
+site should look like it was made by the same hand as its sister sites, and
+should be easy to read for an hour.
 
-These guidelines govern the visual identity. The homepage structure, positioning,
-narrative, and copy will be rebuilt in a later phase. Neither the current homepage
-nor the brainstorming layouts establish that future architecture.
+These guidelines cover identity, interface patterns and copy. Values are quoted
+from the code that implements them: `apps/web/app/styles/tokens.css`. If this
+page and that file disagree, the file is right and this page has a bug. How to
+build with the system is in the
+[website design system](https://github.com/cacheplane/b4run/blob/main/docs/brand/website-design-system.md).
 
-## Status and source of truth
+## The idea
 
-This document records the visual system approved during the September 12 brand
-review. It supersedes the original kit's provisional palette and typography
-guidance. The [D2.2 masters](logos/)
-remain authoritative for logo geometry.
+**Dropbox for agents.** Your agents live in a folder, and you can reach the
+folder, its history and every conversation from the devices you use.
 
-The [identity sheet](index.html),
-[usage notes](usage-notes.md), and
-[downloadable ZIP](https://b4.run/brand/b4-run-brand-assets.zip) are
-synchronized to Paper Relay in this repository revision. Tight Shift files remain
-available as archived alternatives, not approved defaults. Kit synchronization
-does not change the main website's styling, logo masters, or favicon selection;
-deployment status is separate from the checked-in assets.
+b4.run is one brand with two products:
 
-## Name and identity
-
-- Use the supplied lowercase `b4.run` wordmark. Pronounce it “bee-four dot run.”
-- Retain the existing `B4.run` prose convention until the narrative phase decides
-  editorial naming. Package names, commands, domains, and technical identifiers
-  follow their actual spelling.
-- The primary identity is D2.2: Big Dot, raised stem on the `4`, and open counters.
-- The compact identity is `b4`, proportioned separately for small spaces.
-- The logo consists of custom vector paths. Never recreate it by typing the name.
-
-### Select the right master
-
-| Placement | Master | Treatment |
+| Product | What it is | Lead line |
 | --- | --- | --- |
-| Paper, white, or Relay surface | `wordmark-ink.svg` | Original ink geometry |
-| Dark surface | `wordmark-white.svg` | Original white geometry |
-| Avatar or constrained square | `compact-ink.svg` or `compact-white.svg` | Match ink to background |
-| New Relay avatar | `compact-ink.svg` | Ink on a Relay field |
-| Favicon | Existing `identity/icons/` size-specific exports | Verify at actual display size |
+| Agent Workspace | The Mac app for running Codex, Claude Code and B4 agents in one place. The iPhone app is coming soon. | Dropbox for agents. |
+| B4.run, the framework | A TypeScript framework on LangGraph.js. Tools, planning, memory, skills, subagents and evals live in the agent's folder. | Ridiculous speed. Readable code. |
 
-All master names above are relative to
-[`apps/web/public/brand/identity/logos/`](logos/),
-except favicon exports, which are in
-[`identity/icons/`](icons/).
+"An agent is a folder" joins the two. It explains the framework to a developer,
+and it explains why an app that syncs a folder can sync an agent. Use it as a
+section heading or a supporting line under either product.
 
-Use one wordmark dot diameter as clear space around the visible artwork. The
-master dot diameter is 34 units; the visible artwork is 512 × 105 units inside a
-522 × 115 viewBox. At a 160 px export width, allow approximately 10.4 px of clear
-space on each side of the artwork. The SVG's built-in padding does not supply
-the full margin.
+Lead with Agent Workspace on the home page. Lead with the framework line on
+`/framework`, in the README, in the demo video and on the repository social card.
+Do not put both lead lines on one surface.
 
-For the compact mark, allow roughly one-third of the visible letter height as
-clear space in ordinary compositions. Favicon containers are a constrained
-exception. Start at 160 px wide for the wordmark and 24 px square for the compact;
-use the included 120 px and 16 px proofs only after inspecting the actual context.
-These are starting sizes, not guarantees of legibility.
+Dropbox is a trademark of Dropbox, Inc. The tagline is a comparison, in words
+only. Never use their logo, colors or product names beside it, and never
+suggest a partnership.
 
-Preserve proportions, letter spacing, raised stem, open counters, and the round
-period. Use one ink per logo. Do not stretch, outline, recolor individual letters,
-replace the period, or attach a tagline to the master.
+### Names
+
+- `b4.run` in lowercase is the logo. Say "bee-four dot run".
+- **B4.run** in prose, for the brand and the framework.
+- **Agent Workspace** for the app. Not "b4app", "the B4 app" or "B4 Desktop".
+- Package names, commands and paths keep their exact spelling: `@b4run/sdk`,
+  `create-b4-app`, `b4 dev`.
+
+## The family
+
+LiveLoveApp is the studio. Threadplane, hashbrown and b4.run are products from
+the same studio. They share geometry and type. Each keeps its own mark and
+accent.
+
+| Site | Role | Accent |
+| --- | --- | --- |
+| b4.run | Agent Workspace and the agent framework | Lime `#B4CE37` |
+| Threadplane | Agent UI | Yellow `#FFAF00` |
+| hashbrown | Generative UI and in-browser agents | Gold `#F9BB54` |
+
+Shared: Hanken Grotesk and JetBrains Mono, weight 600 headings with tight
+tracking, a white page, hairline rules, pill buttons, the 4px grid, and corners
+that get smaller as they nest.
+
+Not shared: marks, accents, tinted surfaces and product voice. Never put a
+sister site's accent on a b4.run surface, and never build a combined logo. When
+the products appear together, show each logo on a neutral panel. The footer
+carries the attribution: "Built by LiveLoveApp".
+
+## Logo
+
+The artwork is unchanged from the D2.2 masters: a big round dot, a raised stem on
+the 4, and open counters. It is custom vector geometry, not a font. Never typeset
+it.
+
+| Placement | Master |
+| --- | --- |
+| White, surface, tint or lime | [`wordmark-ink.svg`](logos/wordmark-ink.svg) |
+| Ink or a dark code panel | [`wordmark-white.svg`](logos/wordmark-white.svg) |
+| Small or square spaces, light | [`compact-ink.svg`](logos/compact-ink.svg) |
+| Small or square spaces, dark | [`compact-white.svg`](logos/compact-white.svg) |
+| Favicon, app icon | The size-specific exports in [`icons/`](icons/) |
+
+The ink masters are drawn in `#111111`. The page ink is `#0D0D0D`. The
+difference is not visible, so the files stay as they are and their URLs stay
+stable. The app icon keeps its `#17181B` field for the same reason.
+
+**Clear space.** Keep one dot diameter free around the wordmark. The dot is 34
+units wide in artwork that measures 512 by 105 units, in a 522 by 115 viewBox. At
+160px wide that is about 10.4px on each side. The padding inside the SVG is
+smaller than this. For the compact mark, keep a third of its height free.
+
+**Minimum size.** Start at 160px wide for the wordmark and 24px high for the
+compact mark. 120px and 16px are the floor, and only after you have looked at the
+result in place.
+
+Do:
+
+- Use ink on light and white on dark.
+- Use an ink mark on a lime field for an avatar.
+- Leave the logo alone on its line, without a tagline attached.
+
+Do not:
+
+- Color the logo lime, or any color but ink or white.
+- Stretch, outline, rotate or animate it, or add an effect.
+- Move, recolor or replace the dot.
+- Place it on a photograph or a busy background.
+
+Older lime and orange exports stay at their URLs so existing links work. They are
+not approved for new work.
 
 ## Color
 
-Paper Relay is the default system. Tight Shift orange remains an archived
-alternative in the original kit; it is not a second interchangeable brand theme.
+There is no dark mode. The only dark surface is the code panel.
 
-| Role | Value | Use |
+### Surfaces and ink
+
+| Token | Value | Role |
 | --- | --- | --- |
-| Paper | `#F5F4F0` | Primary page and editorial surface |
-| Ink | `#111111` | Headings, primary text, ink logos |
-| Dark | `#17181B` | Code panels and occasional contrasting compositions |
-| Relay | `#B4CE37` | Primary actions, selected graphic emphasis, avatar fields |
-| Relay tint | `#E7EDD1` | Quiet selection and informational backgrounds |
-| Muted ink | `#595B53` | Secondary reading text on paper |
-| Tint ink | `#424D18` | Inline code or small text on Relay tint |
-| Divider | `#D6D6CC` | Decorative rules between already distinguishable sections |
-| Focus | `#667811` | Focus indicator on paper; not normal text |
+| `page` | `#FFFFFF` | The page |
+| `surface` | `#F7F7F8` | Panels, cards, docs sidebar |
+| `surface-raised` | `#ECECEE` | Hover and pressed states, inline code, keycaps |
+| `rule` | `#E8E8E8` | Decorative hairlines. Never the edge of a control |
+| `rule-strong` | `#8A8A8E` | Input and control borders |
+| `ink` | `#0D0D0D` | Text, primary buttons |
+| `ink-muted` | `#5D5D5D` | Secondary text. The only gray for text on light |
+| `focus` | `#0D0D0D` | Focus ring |
 
-Paper should dominate ordinary reading surfaces. Concentrate Relay on a small
-number of meaningful focal points. Dark fields can separate sections or support
-code; they do not establish a dark-first website. White remains available where
-an asset or embedding context requires it, but is not the primary page token.
+### Accent
 
-### Contrast and interaction
-
-Computed contrast ratios for solid, opaque color pairs:
-
-| Foreground / background | Ratio | Intended use |
+| Token | Value | Role |
 | --- | --- | --- |
-| Ink / Paper | 17.16:1 | Primary text |
-| Muted ink / Paper | 6.26:1 | Secondary text |
-| Ink / Relay | 10.63:1 | Accent controls and titles |
-| Paper / Dark | 16.13:1 | Text on dark panels |
-| Tint ink / Relay tint | 7.56:1 | Small text and inline code |
-| Focus / Paper | 4.48:1 | Focus ring |
-| Relay / Paper | 1.61:1 | Decorative emphasis only |
+| `relay` | `#B4CE37` | Lime. A fill only |
+| `relay-tint` | `#EEF4D0` | The one emphasis surface: active nav, selected, tip |
+| `relay-ink` | `#2F3A0C` | Text on the tint |
 
-These figures describe the specified pairs, not a finished-interface audit.
-Keep normal text at or above 4.5:1 and essential control boundaries or focus
-indicators at or above 3:1 against adjacent colors. Check actual rendered states,
-including hover, disabled, selected, and focus treatments.
+**Lime is a fill, never text, on light.** It has 1.78:1 contrast on white, so it
+cannot carry a word, a link, an icon or a focus ring there. Ink on lime is
+10.94:1. On the dark code panel lime may be text.
 
-Use dark ink on Relay controls. Do not use Relay as reading text or the sole focus
-indicator on paper. A Relay control that needs a visible perimeter should add a
-contrasting ink boundary. Pale divider lines are decorative; they are not suitable
-as the sole boundary of an input. Pair links with underlines and selected states
-with a marker, label, or weight change so color is not the only cue.
+Lime appears in these places: the download button, the "working" mark in the app,
+an avatar field, and accents in a code panel. If two lime fills compete in one
+view, remove one.
 
-Keep success, warning, error, and information semantics distinct. Their final
-component colors and all dark-mode states belong to the UI implementation phase.
+### Dark code panel
+
+| Token | Value | Role |
+| --- | --- | --- |
+| `panel` | `#0D0D0D` | Code background |
+| `panel-strip` | `#161617` | Header and footer strip |
+| `panel-ink` | `#ECECEC` | Code text |
+| `panel-muted` | `#B8B8BC` | Labels, captions, punctuation |
+| `panel-dim` | `#9C9C9C` | Line numbers, comments, inactive tabs |
+| `panel-rule` | `#262628` | Rules inside the panel |
+| `panel-accent` | `#B4CE37` | Keywords, highlighted line, copied state, focus |
+| `panel-removed` | `#F0AE95` | Removed lines, copy errors |
+
+Syntax colors add two values that exist only in the code theme: `#E5CB9B` for
+strings and numbers, and `#A8D4E0` for types.
+
+### Status
+
+| Token | Value | Tint | On its tint |
+| --- | --- | --- | --- |
+| `ok` | `#1F6F3F` | `#E3EFE4` | 5.21:1 |
+| `warn` | `#8A5100` | `#FFF1CE` | 5.75:1 |
+| `danger` | `#962E1F` | `#FBE8E5` | 6.57:1 |
+
+Status colors report status. They are never decoration, and they always come
+with a word.
+
+### Contrast
+
+Computed with the WCAG 2 relative luminance formula. Text needs 4.5:1. Control
+borders and focus rings need 3:1.
+
+| Foreground | Background | Ratio |
+| --- | --- | --- |
+| `ink` | `page` | 19.44:1 |
+| `ink` | `surface` | 18.15:1 |
+| `ink` | `surface-raised` | 16.47:1 |
+| `ink` | `relay-tint` | 17.11:1 |
+| `ink` | `relay` | 10.94:1 |
+| `ink-muted` | `page` | 6.58:1 |
+| `ink-muted` | `surface` | 6.15:1 |
+| `ink-muted` | `surface-raised` | 5.58:1 |
+| `ink-muted` | `relay-tint` | 5.80:1 |
+| `ink-muted` | `relay` | 3.71:1, do not use for text |
+| `relay-ink` | `relay-tint` | 10.68:1 |
+| `rule-strong` | `page` | 3.44:1, borders only |
+| `rule-strong` | `surface` | 3.21:1, borders only |
+| `rule-strong` | `surface-raised` | 2.91:1, do not use for a border |
+| `relay` | `page` | 1.78:1, fill only |
+| `rule` | `page` | 1.23:1, decoration only |
+| `panel-ink` | `panel` | 16.45:1 |
+| `panel-muted` | `panel` | 9.83:1 |
+| `panel-dim` | `panel` | 7.08:1 |
+| `panel-accent` | `panel` | 10.94:1 |
+| `panel-removed` | `panel` | 10.36:1 |
+| `panel-dim` | `panel-strip` | 6.59:1 |
 
 ## Typography
 
-Use **Inter** for display, headings, body text, and controls. Use **JetBrains Mono**
-for code, paths, commands, and short technical labels. The logo is independent
-of both families. Retain font licenses when distributing font files.
+**Hanken Grotesk** for everything people read. **JetBrains Mono** for code,
+commands, paths and keycaps, and nothing else. Both use the SIL Open Font License.
 
-| Role | Starting size | Weight | Line height | Tracking |
-| --- | --- | --- | --- | --- |
-| Display | 64–96 px desktop; 40–56 px narrow screens | 600–700 | 1.0–1.08 | −0.04 to −0.055 em |
-| Section heading | 32–44 px desktop; 28–34 px narrow screens | 600 | 1.1–1.2 | −0.03 to −0.04 em |
-| Docs page title | 36–44 px desktop; 32–36 px narrow screens | 600 | 1.15 | −0.03 em |
-| Subheading | 20–24 px | 600 | 1.3 | −0.02 em |
-| Reading text | 16 px | 400; 500–600 for emphasis | 1.7–1.85 | Normal |
-| Controls and navigation | 13–14 px | 500–600 | 1.4–1.5 | Normal |
-| Code | 13–14 px | 400 | 1.65–1.8 | Normal |
-| Short technical label | 10–12 px | 400–500 | 1.5 | Up to 0.08 em |
+Weights are 400 for text, 500 for nav and quiet controls, 600 for headings,
+buttons and bold. Nothing is heavier than 600.
 
-These are production starting values. The review mockups compressed some text to
-fit multiple surfaces and are not pixel specifications. Keep reading measure near
-60–75 characters and avoid all-uppercase prose. Use uppercase labels sparingly.
-Scale type with available space; preserve hierarchy rather than forcing a fixed
-line break from a desktop composition onto mobile.
+| Rank | Size | Line height | Tracking | Weight | Use |
+| --- | --- | --- | --- | --- | --- |
+| `display` | 42 to 64px, `clamp(42px, 5vw, 64px)` | 1.04 | -0.035em | 600 | Home h1 only |
+| `section` | 34 to 48px, `clamp(34px, 4vw, 48px)` | 1.08 | -0.035em | 600 | Marketing h2, marketing page h1 |
+| `h1` | 44px, 36px on phones | 1.08 | -0.035em | 600 | Docs, blog, API |
+| `h2` | 30px, 26px on phones | 1.2 | -0.025em | 600 | |
+| `h3` | 22px, 20px on phones | 1.3 | -0.02em | 600 | |
+| `lede` | 19px | 1.55 | | 400 | One muted sentence under a heading |
+| `body` | 17px | 1.6 | | 400 | Marketing text |
+| `body-docs` | 16px | 1.75 | | 400 | Docs and blog text |
+| `control` | 15px | 1.4 | | 500, 600 | Nav, buttons, text links |
+| `small` | 14px | 1.5 | | 400 | Meta, captions, footer, tables |
+| `code` | 13px | 1.65 | | 400 | Code blocks |
+| `micro` | 12px | 1.5 | | 400 | Keycaps, code file names. Never a sentence |
 
-Use sans-serif and monospace fallbacks from their respective families, and make
-font loading non-blocking. Inspect wrapping with fallback fonts as well as loaded
-fonts. Fraunces is not part of the approved new system; replacing its existing
-uses is a later implementation step.
+Headings are sentence case, and may be full sentences with a full stop. Keep
+section headings within 22 characters' width and body text within 70. A heading
+is followed by a sentence, not preceded by a label.
 
-## Space, shape, and graphics
+## Geometry
 
-Use the spacing scale **8 / 16 / 24 / 32 / 48 / 72**, with smaller adjustments for
-icon alignment and compact controls. Start page gutters at 24 px on narrow screens
-and 40–48 px on desktop; adapt them to reading width and content density.
+Everything sits on a 4px grid.
 
-Prefer square panels, thin rules, and clear alignment. Avoid applying rounded
-cards, shadows, gradients, or decorative containers to every section. Use a
-container when it helps group related information. Preserve the logo's natural
-curves; the preference for square panels does not alter icon masks or logos.
+| Item | Value |
+| --- | --- |
+| Space steps | 4, 8, 12, 16, 20, 24, 28, 32, 36, 40, 44, 48, 56, 64, 72, 80, 96px |
+| Container | 1180px including gutters, so 1116px of content on desktop |
+| Gutter | 16px, 24px from 768px, 32px from 1024px |
+| Section gap | 64px, 96px from 1024px, applied once between sections |
+| Header | 64px including its hairline |
+| Docs sidebar | 232px, 264px from 1024px |
+| Docs outline | 192px, from 1280px |
+| Reading column | 760px, with text capped at 70ch |
+| Controls | 32, 36 and 44px high. Everything is at least 44px below 1024px |
 
-The oversized dot is the signature graphic. A separate circle may act as an
-editorial focal point, diagram node, or section marker. It may crop at an outer
-edge, but must not obscure text or intrude into logo clear space. Do not detach,
-move, or animate the period inside the logo master.
+| Radius | Value | Use |
+| --- | --- | --- |
+| `panel` | 28px | Large marketing panels |
+| `card` | 20px | Cards, callouts, dialogs |
+| `frame` | 16px | Code, screenshots, media |
+| `menu` | 12px | Menus, the copy chip |
+| `control` | 8px | Inputs, nav rows, inline code, keycaps |
+| `pill` | 999px | Buttons, chips |
 
-Motion, if introduced, should explain state or direct attention briefly. Respect
-reduced-motion preferences and avoid continuous decorative motion in reading
-surfaces. Motion is optional, not a requirement of the brand.
+Radius shrinks inward. A frame inside a panel is 16 inside 28. Never nest two
+equal radii, or a larger one inside a smaller one.
 
-## Applying the system
+Depth comes from the surface tint and hairlines. There are no shadows.
 
-### Documentation
+## Components
 
-Use paper as the reading surface, ink headings, muted secondary text, and dark
-code panels. Use Relay tint for restrained selection or informational callouts.
-Keep code selectable and readable, with syntax colors that meet the contrast
-requirements above. Long code lines can scroll within their panel.
+**Buttons** are pills, 44px high, 15px at weight 600.
 
-Maintain visible navigation hierarchy and predictable focus states. Reading width,
-zoom, narrow-screen navigation, anchor offsets, and search behavior must be
-validated during implementation. The reviewed docs screen demonstrates styling;
-its abbreviated content and navigation groups are not a new information
-architecture. A complete docs dark theme remains outside this decision.
+| Variant | Look | Use |
+| --- | --- | --- |
+| Primary | Ink fill, white text | The main action |
+| Accent | Lime fill, ink text | The one download action |
+| Secondary | Clear, `rule-strong` border | The other action |
+| Ghost | Clear, muted text | Search, page tools |
 
-### Public asset templates
+Use at most one filled button in a group.
 
-- **Social / Open Graph:** start with a 1200 × 630 composition, one headline,
-  a clear logo, and optional category/context. Keep typography away from crop
-  edges and inspect the card at a small feed size.
-- **Avatar:** use the existing compact master on a square Relay or dark field.
-  Check platform masks and actual small sizes before switching account imagery.
-- **Editorial / release card:** use a paper or dark field, one announcement or
-  guide title, and a restrained technical label. The logo and type rhythm should
-  provide recognition across different topics.
-- **Slides, video covers, and diagrams:** carry the same type, palette, spacing,
-  and dot language into format-specific templates in later work.
+**Links** in text are ink with a quiet underline that darkens on hover. A
+standalone link is ink at weight 600 with a `›` after it. A link that leaves the
+site gets a `↗`. Both glyphs are drawn by CSS, never typed.
 
-Template text in the review study is placeholder content. Neither those titles
-nor the original identity sheet's slogans are approved positioning or claims.
-Existing product recordings remain evidence assets; do not change demonstrated
-behavior, output, or timing to fit a visual treatment.
+**Panels** are borderless `surface` with a 28px radius. One panel per view may use
+the lime tint. A screenshot in a panel can sit flush on its lower edge.
 
-### Website and homepage
+**Capability cards** put copy beside a real piece of the product and alternate
+sides down the page. The heading states what you can do. Paired cards share row
+heights, and their links line up at the bottom.
 
-The visual foundation applies to the eventual website. Its homepage narrative,
-section order, conversion flow, content, and overall structure will be designed
-afresh in a later phase. No existing hero, headline, feature sequence, or
-brainstorming composition is a requirement for that work.
+**Rows** are a list with a hairline above each item. Prefer rows to a grid of
+cards when the items are mostly words.
 
-## Adoption and review
+**Code panels** are dark, 16px radius, with an optional file-name strip, tabs and
+a copy button. There is one implementation for the whole site. Never add
+traffic lights to code.
 
-This version formalizes the brand direction; it does not certify a complete
-rollout. Apply it through separately scoped work:
+**Callouts** are tinted cards with a 20px radius: neutral for notes, lime tint for
+tips, amber and red tints for warnings and danger. Each has a word label. No bar
+down the side.
 
-1. Maintain the public kit, its usage guidance, previews, manifest, and downloadable
-   archive together, preserving established asset URLs. The Paper Relay kit is
-   synchronized in this revision.
-2. Implement shared design tokens and docs styling while preserving actual docs
-   content, navigation behavior, and technical contracts.
-3. Develop the new homepage narrative and structure, then design and build the
-   website around them.
-4. Produce and review format-specific marketing assets and update the remaining
-   public surfaces.
+**Chips** are pills for filters. The active one is lime tint at weight 600 and
+carries `aria-current`.
 
-Before publishing each surface, inspect real logo sizes, loaded and fallback type,
-contrast, keyboard focus, narrow layouts, and cropping. Verify links and technical
-claims against the actual product. Keep exported assets and editable sources in
-sync, and record exactly which surfaces changed. Brand approval does not imply
-that an account, site, or package has already been updated.
+**Forms** have a visible label above each field, a `rule-strong` border, an 8px
+radius and a 44px height. Errors say what to do next, in words, beside the field.
+A placeholder is never the label.
 
----
+## Interaction
 
-Source: [repository brand guidelines](https://github.com/cacheplane/b4run/blob/brand/d2-2-identity-kit/docs/brand/guidelines.md).
+**Navigation.** One sticky header everywhere: Agent Workspace, Framework, Docs,
+Blog, search, GitHub and a Download button. From 768px it is a bar. Below that it
+is a search button and a full-screen menu. The current section is marked.
+
+**Docs shell.** The page scrolls normally. The sidebar appears at 768px and the
+outline at 1280px, and both stick under the header and scroll on their own. The
+sidebar text lines up with the logo. Code and tables fill the column and text
+stays at a readable width.
+
+**Focus.** Every interactive element shows a 2px ink ring, 2px off its edge. On a
+dark panel the ring is lime. Never remove it without a replacement.
+
+**Touch.** Targets are at least 44px below 1024px. Nothing depends on hover.
+
+**Motion.** Color changes take 150ms with
+`cubic-bezier(0.22, 1, 0.36, 1)`. At most one thing moves in a view. Nothing
+fades up on scroll and no number counts up. With reduced motion on, show the
+finished state.
+
+**Breakpoints.** 768, 1024 and 1280px. Check 320, 375, 768, 1024, 1440 and
+1920px. A page never scrolls sideways. Code and wide tables scroll inside
+themselves.
+
+## Never
+
+- An eyebrow, kicker or number above a heading.
+- Uppercase labels or positive letter-spacing.
+- Gradients, shadows, glows, glass, noise or grid-line backgrounds.
+- Stat tiles.
+- A row of identical cards with an icon on top.
+- A dark call-to-action card.
+- A colored bar down the left of a block.
+- Lime text, lime links or lime icons on a light surface.
+- A gray, tint or radius that is not in the tables above.
+- Mono type for anything but code, commands, paths and keys.
+- Emoji as decoration.
+
+## Voice
+
+Plain and direct. Say what the thing does, then stop. Write short sentences with
+specific nouns: approvals, snapshots, evals, LangGraph.js.
+
+- Use "I" where Brian is speaking, and only there. Elsewhere, talk to "you".
+- No em dashes. Use a full stop, a comma or a colon.
+- No "not X, but Y". Say Y.
+- No "unlock", "empower", "seamless", "supercharge", "next-gen" or "AI-powered".
+- No exclamation marks and no invented numbers. A number has a source.
+- Buttons say what happens: "Download for Mac", "Read the docs".
+
+| Instead of | Write |
+| --- | --- |
+| Supercharge your agent workflow | See which agents need you |
+| Seamless approvals on the go | Approve a command without opening the thread |
+| Enterprise-grade agent framework | An agent is a folder |
+
+### Claims
+
+Every product claim must be true of something a reader can check. Describe a
+feature as available only when it is in the release people can download. Otherwise
+say "coming soon", or leave it out.
+
+These are safe to say about Agent Workspace:
+
+- It runs Codex, Claude Code and B4 agents on your Mac, with the logins you
+  already have.
+- It shows which agents need you, which are working and which have finished.
+- Conversations sync through your account.
+- It needs a Mac with Apple silicon and macOS 26 or later.
+
+These are not true today. Do not say or imply them:
+
+- It runs agents in the cloud.
+- It keeps working with the laptop closed or asleep.
+- It shares agents with a team.
+- It is end-to-end encrypted.
+- It is on the App Store, the Mac App Store or a public TestFlight.
+- The app is open source. The framework is, under the MIT license.
+- Everything stays on your Mac. Conversations go through the hub.
+
+The iPhone app is "coming soon" wherever it appears.
+
+## Accessibility
+
+- Text has at least 4.5:1 contrast. Borders and focus rings have at least 3:1.
+- Color is never the only signal. Links are underlined, status has a word, and
+  the current item has weight and `aria-current`.
+- One `h1` per page, and headings in order.
+- Everything works from the keyboard, in reading order, with a visible ring.
+- Images have alternative text, or are hidden from assistive technology when they
+  repeat nearby text.
+- Text can grow to 200% and the page still works at 320px wide.
+- Reduced motion is respected.
+
+## Imagery
+
+Show the real product before anything drawn.
+
+- **The app window** is the main image. On the site it is an HTML and CSS
+  rendering of the Mac app, built from its own screenshots and tokens. Keep its
+  labels, order and proportions. Show only things the app does. Give it one text
+  alternative and hide its insides from assistive technology.
+- **Sample content** is plausible and dull: a dev server, a flaky test, a
+  migration to approve. No real customer names, no private paths.
+- **Code** comes from tested files in the repository, never retyped.
+- **Icons** are few, 1.5px line, and drawn for the site. Never publish Apple's SF
+  Symbols artwork on the web. Draw an equivalent.
+- **Screenshots and recordings** are unretouched. Crop them, do not edit what they
+  show.
+- **Social images** are 1200 by 630: white, the ink wordmark, one headline in
+  Hanken Grotesk at weight 600.
+
+## Files
+
+- [Brand guide page](index.html)
+- [Usage notes](usage-notes.md), the short version
+- [Usage sheet](usage-sheet.png), one page to print
+- [Asset manifest](https://b4.run/brand/assets.json)
+- [Brand kit](https://b4.run/brand/b4-run-brand-assets.zip), all of the above with the fonts

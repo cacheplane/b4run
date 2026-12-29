@@ -70,17 +70,18 @@
     border-radius: var(--radius-card);
     background: var(--color-surface);
   }
+  .prose-b4 blockquote > * {
+    max-width: var(--prose-max);
+  }
   .prose-b4 blockquote > :last-child {
     margin-bottom: 0;
   }
 
   /* Reading measure: top-level text blocks (and a post's <header>: title and
-     description) stop at --prose-max; code, tables, tabs and card grids keep
-     the full column. Only direct children are capped: text nested inside a
-     callout, step or tab is already inside a capped or full-width container,
-     and a code frame inside a Step stays full width. */
-  .prose-b4
-  > :where(p, ul, ol, blockquote, h2, h3, h4, header, [data-callout-type], [data-prose-steps]) {
+     description) stop at --prose-max; every box (code, tables, callouts,
+     quotes, steps, card grids) fills the column, so boxes share both edges and
+     cap the text inside them. */
+  .prose-b4 > :where(p, ul, ol:not([data-prose-steps]), h2, h3, h4, header) {
     max-width: var(--prose-max);
   }
 

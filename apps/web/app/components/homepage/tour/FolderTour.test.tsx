@@ -26,9 +26,7 @@ it("server renders all seven stops in full, stacked and visible, before any scri
     expect(card?.querySelector("code")?.textContent).toBe(`src/app/hello/${stop.file}`)
     expect(card?.querySelector("h3")?.textContent).toBe(stop.title)
     expect(card?.textContent).toContain(stop.copy)
-    expect(card?.querySelector(`a[href="${stop.docsHref}"]`)?.textContent).toBe(
-      `${stop.docsLabel} →`,
-    )
+    expect(card?.querySelector(`a[href="${stop.docsHref}"]`)?.textContent).toBe(stop.docsLabel)
     // The panel shows the whole file: every non-blank line is on the page.
     const shown = card?.querySelector("pre")?.textContent ?? ""
     for (const line of tourSources[stop.id].split("\n").filter((text) => text.trim() !== "")) {

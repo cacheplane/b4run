@@ -3,6 +3,7 @@ import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } fro
 import type { Capture } from "../../../lib/turn-inspector/capture-types"
 import { getLesson } from "../../../lib/turn-inspector/lessons"
 import { readCaptureAsset } from "../../../lib/turn-inspector/load-capture"
+import { Button } from "../ui/Button"
 import { InspectorFallback } from "./InspectorFallback"
 import { useInspectorActions } from "./inspector-context"
 
@@ -118,9 +119,9 @@ function Loader({ lesson, standalone = false }: { lesson: string; standalone?: b
       <InspectorFallback lesson={entry} />
       {error && <p role="status">{error}</p>}
       {!capture && (
-        <button type="button" disabled={loading} onClick={load}>
+        <Button variant="secondary" disabled={loading} onClick={load}>
           {loading ? "Loading recording…" : error ? "Try again" : "Explore the recorded turn"}
-        </button>
+        </Button>
       )}
       {capture && (
         <Suspense fallback={<p role="status">Opening inspector…</p>}>

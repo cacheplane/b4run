@@ -1,6 +1,7 @@
 "use client"
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react"
 import { hangForHtml } from "../code-hang"
+import demo from "../demo.module.css"
 import { gsap, withMotion } from "../motion/gsap"
 import { routeShapes, SHAPE_PATH, type ShapeId } from "./route-shapes"
 import styles from "./shapes.module.css"
@@ -86,71 +87,79 @@ export function ShapeSwitcher({
 
   return (
     <div ref={rootRef} className={styles.switcher}>
-      <fieldset className={styles.options}>
-        <legend className={styles.legend}>Route shape</legend>
-        {routeShapes.map((shape) => (
-          <label key={shape.id} className={styles.option}>
-            <input
-              type="radio"
-              name={name}
-              value={shape.id}
-              checked={shape.id === active}
-              onChange={() => choose(shape.id)}
-            />
-            <span>{shape.id}</span>
-          </label>
-        ))}
-      </fieldset>
-      <div className={styles.panel}>
-        <p className={styles.path}>{SHAPE_PATH}</p>
-        <div className={styles.stage}>
-          {routeShapes.map((shape) => {
-            const on = shape.id === active
-            return (
-              <pre
-                key={shape.id}
-                className={styles.code}
-                data-shape={shape.id}
-                data-active={on}
-                aria-hidden={on ? undefined : true}
-                inert={on ? undefined : true}
-              >
-                <code>
-                  {code[shape.id].map((html, index) => {
-                    const lineKey = `${shape.id}:${index}`
-                    return (
-                      <span
-                        key={lineKey}
-                        className={styles.line}
-                        data-hang={hangForHtml(html)}
-                        // biome-ignore lint/security/noDangerouslySetInnerHtml: Only server-produced Shiki tokens; highlightCode escapes all source text.
-                        dangerouslySetInnerHTML={{ __html: html }}
-                      />
-                    )
-                  })}
-                </code>
-              </pre>
-            )
-          })}
+      <div className={`${demo.split} ${styles.split}`}>
+        <div className={`${demo.side} ${styles.side}`}>
+          <fieldset className={demo.picker}>
+            <legend className="sr-only">Route shape</legend>
+            {routeShapes.map((shape) => (
+              <label key={shape.id} className={demo.option}>
+                <input
+                  type="radio"
+                  name={name}
+                  value={shape.id}
+                  checked={shape.id === active}
+                  onChange={() => choose(shape.id)}
+                />
+                <span>{shape.id}</span>
+              </label>
+            ))}
+          </fieldset>
+          <div className={demo.stage}>
+            {routeShapes.map((shape) => {
+              const on = shape.id === active
+              return (
+                <div
+                  key={shape.id}
+                  className={styles.note}
+                  data-shape={shape.id}
+                  data-active={on}
+                  aria-hidden={on ? undefined : true}
+                  inert={on ? undefined : true}
+                >
+                  <code>{shape.export}</code>
+                  <p>{shape.strip}</p>
+                  <a data-ui="text-link" href={shape.docsHref}>
+                    {shape.docsLabel}
+                  </a>
+                </div>
+              )
+            })}
+          </div>
         </div>
-        <div className={styles.stage}>
-          {routeShapes.map((shape) => {
-            const on = shape.id === active
-            return (
-              <p
-                key={shape.id}
-                className={styles.strip}
-                data-shape={shape.id}
-                data-active={on}
-                aria-hidden={on ? undefined : true}
-                inert={on ? undefined : true}
-              >
-                <code>{shape.export}</code>
-                <span>{shape.strip}</span>
-                <a href={shape.docsHref}>{shape.docsLabel} →</a>
-              </p>
-            )
-          })}
+        <div data-code-frame className={demo.dark}>
+          <p data-code-header className={demo.path}>
+            {SHAPE_PATH}
+          </p>
+          <div className={demo.stage}>
+            {routeShapes.map((shape) => {
+              const on = shape.id === active
+              return (
+                <pre
+                  key={shape.id}
+                  className={demo.code}
+                  data-shape={shape.id}
+                  data-active={on}
+                  aria-hidden={on ? undefined : true}
+                  inert={on ? undefined : true}
+                >
+                  <code>
+                    {code[shape.id].map((html, index) => {
+                      const lineKey = `${shape.id}:${index}`
+                      return (
+                        <span
+                          key={lineKey}
+                          className={demo.line}
+                          data-hang={hangForHtml(html)}
+                          // biome-ignore lint/security/noDangerouslySetInnerHtml: Only server-produced Shiki tokens; highlightCode escapes all source text.
+                          dangerouslySetInnerHTML={{ __html: html }}
+                        />
+                      )
+                    })}
+                  </code>
+                </pre>
+              )
+            })}
+          </div>
         </div>
       </div>
       <p className="sr-only" aria-live="polite">

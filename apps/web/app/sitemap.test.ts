@@ -163,6 +163,7 @@ describe("sitemap documentation entries", () => {
     const resolvedPaths = entries.map((entry) => new URL(entry.url).pathname)
     const expectedPaths = [
       "/",
+      "/framework",
       "/docs",
       "/blog",
       "/privacy",
@@ -184,7 +185,7 @@ describe("sitemap documentation entries", () => {
     // Both posts are dated after the frozen as-of date.
     expect(resolvedPaths).not.toContain("/blog/build-a-code-fixing-agent-you-can-read")
     expect(resolvedPaths).not.toContain("/blog/what-is-a-software-factory")
-    expect(entries).toHaveLength(5 + ALL_DOCS_PAGES.length + posts.length + tags.length)
+    expect(entries).toHaveLength(6 + ALL_DOCS_PAGES.length + posts.length + tags.length)
   })
 
   it("keeps production post and tag static params aligned with the frozen sitemap inventory", async () => {

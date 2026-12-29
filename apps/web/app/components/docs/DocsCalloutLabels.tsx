@@ -3,9 +3,10 @@
 import { createContext, type ReactNode, useContext } from "react"
 
 /**
- * Docs pages label their untitled callouts ("Info", "Tip", …); the same
- * Callout elsewhere (blog, homepage) renders without one. The docs layout
- * mounts the provider, and Callout asks for the label.
+ * An untitled callout on a docs page is headed by its type ("Tip", "Warning"),
+ * so its meaning never rests on colour alone; a titled one shows only its
+ * title. The same Callout elsewhere (blog) gets no generic heading. The docs
+ * layout mounts the provider, and Callout asks for the label.
  */
 const DocsCalloutLabelsContext = createContext(false)
 

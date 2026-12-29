@@ -5,30 +5,24 @@ import { navFor } from "./nav"
 export function DocsNoScriptNav() {
   return (
     <noscript>
-      <details data-docs-noscript-nav className="md:hidden mb-6 rounded-card bg-surface">
-        <summary className="flex min-h-11 cursor-pointer items-center px-3">
-          Documentation menu
-        </summary>
+      <details data-docs-noscript-nav className="md:hidden mb-6 rounded-menu bg-surface">
+        <summary data-ui="nav-group">Documentation menu</summary>
         {DOCS_AREAS.map((area) => (
           <nav
             key={area.id}
             aria-label={`${area.label} documentation`}
-            className="border-t border-rule px-3 py-2"
+            className="border-t border-rule py-2"
           >
-            <a href={area.href} className="font-semibold">
+            <a href={area.href} data-ui="nav-group">
               {area.label}
             </a>
             {navFor(area.id).map((section) => (
               <div key={section.label} className="py-2">
-                <p className="text-sm font-semibold">{section.label}</p>
+                <p className="px-3 text-small font-semibold">{section.label}</p>
                 <ul>
                   {section.items.map((item) => (
                     <li key={item.href}>
-                      <a
-                        href={item.href}
-                        data-ui="nav-item"
-                        className="flex min-h-11 items-center px-3 text-sm"
-                      >
+                      <a href={item.href} data-ui="nav-item">
                         {item.label}
                       </a>
                     </li>

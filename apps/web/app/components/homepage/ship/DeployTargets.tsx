@@ -1,6 +1,7 @@
 "use client"
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react"
 import { hangFor, hangForHtml, keepContinuation, withPathBreaks } from "../code-hang"
+import demo from "../demo.module.css"
 import { gsap, withMotion } from "../motion/gsap"
 import styles from "./ship.module.css"
 import { buildFor, buildOutputs, deployTargets, describeTarget, type TargetId } from "./ship-data"
@@ -100,11 +101,11 @@ export function DeployTargets({
   }
 
   return (
-    <div ref={rootRef}>
-      <fieldset ref={optionsRef} className={styles.options}>
-        <legend className={styles.legend}>Deploy target</legend>
+    <div ref={rootRef} className={styles.island}>
+      <fieldset ref={optionsRef} className={`${demo.picker} ${styles.controls}`}>
+        <legend className="sr-only">Deploy target</legend>
         {deployTargets.map((target) => (
-          <label key={target.id} className={styles.option}>
+          <label key={target.id} className={demo.option}>
             <input
               type="radio"
               name={name}
@@ -116,7 +117,7 @@ export function DeployTargets({
           </label>
         ))}
       </fieldset>
-      <div className={styles.stage}>
+      <div data-code-frame className={`${demo.dark} ${demo.stage} ${styles.dark}`}>
         {deployTargets.map((target) => {
           const on = target.id === active
           const build = buildFor(target.build)
@@ -129,15 +130,17 @@ export function DeployTargets({
               aria-hidden={on ? undefined : true}
               inert={on ? undefined : true}
             >
-              <p className={styles.path}>b4.config.ts</p>
-              <pre className={styles.code}>
+              <p data-code-header className={demo.path}>
+                b4.config.ts
+              </p>
+              <pre className={demo.code}>
                 <code>
                   {code[target.id].map((html, index) => {
                     const lineKey = `${target.id}:config:${index}`
                     return (
                       <span
                         key={lineKey}
-                        className={styles.line}
+                        className={demo.line}
                         data-hang={hangForHtml(html)}
                         // biome-ignore lint/security/noDangerouslySetInnerHtml: Only server-produced Shiki tokens; highlightCode escapes all source text.
                         dangerouslySetInnerHTML={{ __html: html }}
@@ -146,14 +149,14 @@ export function DeployTargets({
                   })}
                 </code>
               </pre>
-              <pre className={styles.output}>
+              <pre className={`${demo.code} ${styles.output}`}>
                 <code>
                   {[buildOutputs.command, ...target.after].map((command, commandIndex) => (
                     <span key={command} className={styles.run}>
                       {command.split("\n").map((part, index) => {
                         const partKey = `${command}:${index}`
                         return (
-                          <span key={partKey} className={`${styles.line} ${styles.prompted}`}>
+                          <span key={partKey} className={`${demo.line} ${styles.prompted}`}>
                             <span className={styles.prompt} aria-hidden="true">
                               {index === 0 ? "$ " : "  "}
                             </span>
@@ -167,7 +170,7 @@ export function DeployTargets({
                         build.lines.map((line, index) => {
                           const lineKey = `${target.id}:out:${index}`
                           return (
-                            <span key={lineKey} className={styles.line} data-hang={hangFor(line)}>
+                            <span key={lineKey} className={demo.line} data-hang={hangFor(line)}>
                               {line}
                             </span>
                           )
@@ -179,7 +182,9 @@ export function DeployTargets({
               <div className={styles.note}>
                 <p className={styles.noteRow}>
                   <span>{target.summary}</span>
-                  <a href={target.docsHref}>{target.docsLabel} →</a>
+                  <a data-ui="text-link" href={target.docsHref}>
+                    {target.docsLabel}
+                  </a>
                 </p>
                 {target.requires ? <p className={styles.requires}>{target.requires}</p> : null}
               </div>

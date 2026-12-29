@@ -1,34 +1,24 @@
-import { Card } from "../ui/Card"
-import { Eyebrow } from "../ui/Eyebrow"
+import Link from "next/link"
 import styles from "./blog.module.css"
-import { AUTHORS, type Author, type Post } from "./post-index"
-
-function formatDate(iso: string): string {
-  return new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-US", {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-    timeZone: "UTC",
-  })
-}
+import { formatPostDate, postAuthor, postKind } from "./post-format"
+import type { Post } from "./post-index"
 
 export function FeaturedPostCard({ post }: { readonly post: Post }) {
-  const author: Author = AUTHORS[post.author] ?? {
-    name: "Brian Love",
-    avatar: "/brand/brian.jpg",
-    url: "https://github.com/blove",
-  }
   return (
-    <Card
+    <Link
       href={`/blog/${encodeURIComponent(post.slug)}`}
-      className={`${styles.card} ${styles.featured}`}
+      data-ui="panel"
+      data-tone="tint"
+      className={styles.featured}
     >
-      <Eyebrow tone="tint">Essay · {post.readingTimeMinutes} min read</Eyebrow>
-      <h2 className="text-h2 mt-2 mb-2">{post.title}</h2>
-      <p className="text-base mb-4 leading-relaxed">{post.description}</p>
-      <div className="text-xs">
-        {formatDate(post.date)} · {author.name}
-      </div>
-    </Card>
+      <h2>{post.title}</h2>
+      <p>{post.description}</p>
+      <p className={styles.meta}>
+        <time dateTime={post.date}>{formatPostDate(post.date)}</time>
+        <span>{postKind(post)}</span>
+        <span>{post.readingTimeMinutes} min read</span>
+        <span>{postAuthor(post).name}</span>
+      </p>
+    </Link>
   )
 }

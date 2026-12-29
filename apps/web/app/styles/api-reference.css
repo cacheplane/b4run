@@ -1,0 +1,428 @@
+/* apps/web/app/styles/api-reference.css — the package index (/docs/api) and the
+   package pages (/docs/api/*), scoped by the data-api-reference wrapper in
+   app/docs/api/layout.tsx, plus the generated error-code table. Headings, body
+   text, the left edge and the code frame come from prose.css and ui.css; this
+   file adds mono titles, hairline rows and the package links. Row layouts react
+   to the article column, not the viewport, because the sidebar takes its share. */
+
+@layer components {
+  [data-api-reference] {
+    container: api-reference / inline-size;
+  }
+
+  /* ---- Titles: a package page is named by its import path ---- */
+  [data-api-reference]:not(:has([data-api-catalog])) .prose-b4 > h1 {
+    margin-bottom: var(--space-4);
+    font-family: var(--font-mono);
+    font-size: var(--text-h2);
+    line-height: var(--text-h2--line-height);
+    overflow-wrap: anywhere;
+  }
+  [data-api-reference] h1 + p {
+    margin-bottom: var(--space-8);
+    font-size: var(--text-lede);
+    line-height: var(--text-lede--line-height);
+    color: var(--color-ink-muted);
+  }
+
+  /* ---- Install and import: compact code lines, the copy button beside them ---- */
+  [data-api-reference]
+    #install-and-import
+    ~ :is(#install-and-import + *, #install-and-import + * + *)[data-code-frame] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    background: var(--color-panel);
+  }
+  [data-api-reference]
+    #install-and-import
+    ~ :is(#install-and-import + *, #install-and-import + * + *)[data-code-frame]
+    > :first-child {
+    position: relative;
+    grid-area: 1 / 2;
+    align-self: start;
+  }
+  [data-api-reference]
+    #install-and-import
+    ~ :is(#install-and-import + *, #install-and-import + * + *)
+    [data-code-header] {
+    min-height: calc(2 * var(--space-4) + var(--text-code) * var(--text-code--line-height));
+    padding: 0 var(--space-3);
+    border: 0;
+    background: none;
+  }
+  [data-api-reference]
+    #install-and-import
+    ~ :is(#install-and-import + *, #install-and-import + * + *)[data-code-frame]
+    > :last-child {
+    grid-area: 1 / 1;
+    min-width: 0;
+  }
+  /* The label is one word the code already says; kept for screen readers. */
+  [data-api-reference]
+    #install-and-import
+    ~ :is(#install-and-import + *, #install-and-import + * + *)
+    [data-code-header]
+    > :first-child {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  [data-api-reference]
+    #install-and-import
+    ~ :is(#install-and-import + *, #install-and-import + * + *)
+    pre {
+    padding-block: var(--space-4);
+  }
+
+  /* ---- Hairline rows: exports and fields ---- */
+  [data-api-rows] {
+    container: api-rows / inline-size;
+    margin: var(--space-5) 0 var(--space-8);
+    border-bottom: 1px solid var(--color-rule);
+  }
+  [data-api-rows] > div {
+    padding-block: var(--space-4);
+    border-top: 1px solid var(--color-rule);
+  }
+  [data-api-rows] :is(dt, dd) {
+    min-width: 0;
+    margin: 0;
+    font-size: var(--text-small);
+    line-height: var(--text-small--line-height);
+  }
+  [data-api-rows] dd {
+    color: var(--color-ink-muted);
+    max-width: var(--prose-max);
+  }
+  :is([data-api-rows] dt, [data-api-type], [data-api-catalog], [data-api-surfaces])
+    .mdx-inline-code {
+    padding: 0;
+    border-radius: 0;
+    background: none;
+    font-size: var(--text-code);
+    line-height: var(--text-code--line-height);
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  [data-api-rows] dt .mdx-inline-code {
+    font-weight: 600;
+  }
+  [data-api-rows="exports"] dd {
+    margin-top: var(--space-1);
+  }
+  [data-api-rows="fields"] dt {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1) var(--space-3);
+  }
+  [data-api-rows="fields"] dd {
+    margin-top: var(--space-1);
+  }
+  [data-ui="api-chip"] {
+    padding: 0 var(--space-2);
+    border-radius: var(--radius-pill);
+    background: var(--color-surface-raised);
+    font-size: var(--text-micro);
+    line-height: var(--space-5);
+    color: var(--color-ink-muted);
+  }
+  [data-api-rows] [data-error-meaning] {
+    margin-top: var(--space-1);
+    color: var(--color-ink);
+  }
+  @container api-rows (min-width: 640px) {
+    [data-api-rows="errors"] > div {
+      display: grid;
+      grid-template-columns: 88px minmax(0, 5fr) minmax(0, 4fr);
+      column-gap: var(--space-6);
+    }
+    [data-api-rows="errors"] [data-error-meaning] {
+      margin-top: 0;
+    }
+    [data-api-rows="exports"] > div {
+      display: grid;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      column-gap: var(--space-6);
+    }
+    [data-api-rows="exports"] dd {
+      margin-top: 0;
+    }
+  }
+
+  /* ---- Compatibility table: columns when there is room, stacked when not ---- */
+  [data-api-surfaces] {
+    width: 100%;
+    margin: var(--space-5) 0 var(--space-8);
+    border-collapse: collapse;
+    font-size: var(--text-small);
+    line-height: var(--text-small--line-height);
+  }
+  [data-api-surfaces] :is(th, td) {
+    padding: var(--space-3) var(--space-4) var(--space-3) 0;
+    border-bottom: 1px solid var(--color-rule);
+    text-align: left;
+    vertical-align: baseline;
+  }
+  [data-api-surfaces] :is(th, td):last-child {
+    padding-right: 0;
+  }
+  [data-api-surfaces] th {
+    font-weight: 600;
+  }
+  [data-api-surfaces] td {
+    color: var(--color-ink-muted);
+  }
+  [data-api-surfaces] td:first-child .mdx-inline-code {
+    font-weight: 600;
+    color: var(--color-ink);
+  }
+  [data-api-surfaces] td:not(:first-child) {
+    white-space: nowrap;
+  }
+  @container api-reference (max-width: 639.98px) {
+    [data-api-surfaces],
+    [data-api-surfaces] tbody {
+      display: block;
+    }
+    [data-api-surfaces] thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    [data-api-surfaces] tbody tr {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-3) var(--space-4);
+      padding-block: var(--space-4);
+      border-top: 1px solid var(--color-rule);
+    }
+    [data-api-surfaces] tbody tr:last-child {
+      border-bottom: 1px solid var(--color-rule);
+    }
+    [data-api-surfaces] td {
+      padding: 0;
+      border: 0;
+    }
+    [data-api-surfaces] td:first-child {
+      grid-column: 1 / -1;
+    }
+    /* The header row is hidden here, but still read; the label is for the eye. */
+    [data-api-surfaces] td:not(:first-child)::before {
+      content: attr(data-label) / "";
+      display: block;
+      font-size: var(--text-micro);
+      line-height: var(--text-micro--line-height);
+      color: var(--color-ink);
+    }
+  }
+
+  /* ---- Package index ---- */
+  [data-api-catalog] {
+    margin-bottom: var(--space-10);
+  }
+  [data-api-catalog] > section > ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-bottom: 1px solid var(--color-rule);
+  }
+  [data-api-package] {
+    margin: 0;
+    border-top: 1px solid var(--color-rule);
+  }
+  [data-api-package-main] {
+    position: relative;
+    padding-block: var(--space-4) var(--space-1);
+  }
+  [data-api-package]:not(:has(details)) [data-api-package-main] {
+    padding-bottom: var(--space-4);
+  }
+  [data-api-package-main] p {
+    margin: var(--space-1) 0 0;
+    padding-right: var(--space-8);
+    color: var(--color-ink-muted);
+  }
+  [data-api-catalog] :is([data-ui="api-package-link"], [data-api-package-name]) .mdx-inline-code,
+  [data-api-catalog] [data-ui="api-package-link"] code {
+    font-family: var(--font-mono);
+    font-size: var(--text-control);
+    line-height: var(--text-control--line-height);
+    font-weight: 600;
+    color: var(--color-ink);
+  }
+  [data-ui="api-package-link"] {
+    text-decoration: none;
+  }
+  /* The whole name-and-purpose block is the target. */
+  [data-ui="api-package-link"]::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+  [data-ui="api-package-link"]::after {
+    content: "›" / "";
+    position: absolute;
+    top: 50%;
+    right: var(--space-2);
+    font-size: var(--text-h3);
+    line-height: 1;
+    color: var(--color-ink-muted);
+    transform: translateY(-50%);
+  }
+  [data-api-package-main]:hover [data-ui="api-package-link"] {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  [data-api-package-main]:hover [data-ui="api-package-link"]::after {
+    color: var(--color-ink);
+  }
+  [data-api-package] summary {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: var(--control-lg);
+    font-size: var(--text-small);
+    line-height: var(--text-small--line-height);
+    color: var(--color-ink-muted);
+    list-style: none;
+  }
+  [data-api-package] summary::-webkit-details-marker {
+    display: none;
+  }
+  [data-api-package] summary::before {
+    content: "+" / "";
+    width: var(--space-2);
+    font-family: var(--font-mono);
+  }
+  [data-api-package] details[open] summary::before {
+    content: "−" / "";
+  }
+  [data-api-package] summary:hover {
+    color: var(--color-ink);
+  }
+  [data-api-package] details > dl {
+    margin: 0;
+    padding: var(--space-4) var(--space-5);
+    border-radius: var(--radius-frame);
+    background: var(--color-surface);
+  }
+  [data-api-package] details > dl > div + div {
+    margin-top: var(--space-3);
+  }
+  [data-api-package] details dd {
+    margin: 0;
+    font-size: var(--text-small);
+    line-height: var(--text-small--line-height);
+    color: var(--color-ink-muted);
+  }
+  /* Boundary labels sit in a sentence: mono, but no chip and no size jump. */
+  [data-api-package] details dd .mdx-inline-code {
+    font-size: var(--text-micro);
+  }
+  [data-api-package-meta] {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 var(--space-5);
+    margin: 0;
+    padding-block: var(--space-2) var(--space-3);
+    font-size: var(--text-small);
+    line-height: var(--text-small--line-height);
+    color: var(--color-ink-muted);
+  }
+  [data-api-package-meta] a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--control-lg);
+  }
+
+  /* The index keeps one heading per symbol so links to the old single-page
+     reference still land. They are pointers, not sections: compact rows. */
+  [data-api-reference]:has([data-api-catalog]) .prose-b4 > h3 {
+    max-width: none;
+    margin: 0;
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--color-rule);
+    font-size: var(--text-body-docs);
+    line-height: var(--text-body-docs--line-height);
+    letter-spacing: 0;
+  }
+  [data-api-reference]:has([data-api-catalog]) .prose-b4 > h3 + p {
+    max-width: none;
+    padding-bottom: var(--space-3);
+    margin: 0;
+    font-size: var(--text-small);
+    line-height: var(--text-small--line-height);
+    color: var(--color-ink-muted);
+  }
+
+  /* A symbol in a heading is set in mono, without the inline-code chip. */
+  [data-api-reference] .prose-b4 :is(h2, h3, h4) .mdx-inline-code {
+    padding: 0;
+    border-radius: 0;
+    background: none;
+    font-size: 0.86em;
+    letter-spacing: -0.02em;
+    overflow-wrap: anywhere;
+  }
+
+  /* A symbol in a heading is set in mono, without the inline-code chip. */
+  [data-api-reference] .prose-b4 :is(h2, h3, h4) .mdx-inline-code {
+    padding: 0;
+    border-radius: 0;
+    background: none;
+    font-size: 0.86em;
+    letter-spacing: -0.02em;
+    overflow-wrap: anywhere;
+  }
+
+  /* ---- Previous / next package ---- */
+  [data-api-page-nav] {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-4);
+    margin-top: var(--space-16);
+  }
+  [data-api-page-nav] > a {
+    min-width: 0;
+    padding: var(--space-5);
+    border-radius: var(--radius-card);
+    background: var(--color-surface);
+    color: var(--color-ink);
+    text-decoration: none;
+    transition: background-color 150ms var(--ease-out);
+  }
+  [data-api-page-nav] > a:hover {
+    background: var(--color-surface-raised);
+  }
+  [data-api-page-nav] > a:last-child {
+    text-align: right;
+  }
+  [data-api-page-nav] span {
+    display: block;
+    margin-bottom: var(--space-1);
+    font-size: var(--text-small);
+    line-height: var(--text-small--line-height);
+    color: var(--color-ink-muted);
+  }
+  [data-api-page-nav] :is(code, strong) {
+    font-size: var(--text-control);
+    line-height: var(--text-control--line-height);
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+  @container api-reference (max-width: 479.98px) {
+    [data-api-page-nav] {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-3);
+    }
+    [data-api-page-nav] > a:last-child {
+      text-align: left;
+    }
+  }
+}

@@ -1,6 +1,8 @@
 "use client"
 import { type MouseEvent, useEffect, useLayoutEffect, useRef, useState } from "react"
+import { Button } from "../../ui/Button"
 import { hangFor, keepContinuation, withPathBreaks } from "../code-hang"
+import demo from "../demo.module.css"
 import { gsap, withMotion } from "../motion/gsap"
 import styles from "./ship.module.css"
 import { describeReplay, REPLAY_LABEL, type ReplayId, testReplay } from "./ship-data"
@@ -76,7 +78,13 @@ export function TestReplay() {
     streamRef.current = gsap.fromTo(
       lines,
       { opacity: 0 },
-      { opacity: 1, duration: 0.01, ease: "none", stagger: 0.08, clearProps: "opacity" },
+      {
+        opacity: 1,
+        duration: 0.01,
+        ease: "none",
+        stagger: 0.08,
+        clearProps: "opacity",
+      },
     )
   }, [replays, replaying])
 
@@ -93,12 +101,13 @@ export function TestReplay() {
   }
 
   return (
-    <div ref={rootRef}>
+    <div ref={rootRef} className={styles.island}>
       <div className={styles.controls}>
         {testReplay.runs.map((run) => (
-          <button
+          <Button
             key={run.id}
-            type="button"
+            variant="secondary"
+            size="md"
             data-replay={run.id}
             onClick={(event) => {
               keepFocus(event)
@@ -106,10 +115,11 @@ export function TestReplay() {
             }}
           >
             <span aria-hidden="true">▶ </span>Replay {REPLAY_LABEL[run.id]}
-          </button>
+          </Button>
         ))}
-        <button
-          type="button"
+        <Button
+          variant="ghost"
+          size="md"
           data-action="skip"
           onClick={(event) => {
             keepFocus(event)
@@ -117,12 +127,14 @@ export function TestReplay() {
           }}
         >
           Skip
-        </button>
+        </Button>
       </div>
-      <div className={styles.terminal}>
-        <p className={styles.bar}>{testReplay.app}</p>
+      <div data-code-frame className={`${demo.dark} ${styles.dark}`}>
+        <p data-code-header className={demo.path}>
+          {testReplay.app}
+        </p>
         <pre
-          className={styles.log}
+          className={demo.code}
           role="log"
           aria-live="off"
           aria-label={`Recorded output in ${testReplay.app}`}
@@ -130,7 +142,7 @@ export function TestReplay() {
           <code>
             {testReplay.runs.map((run) => (
               <span key={run.id} className={styles.run} data-run={run.id}>
-                <span className={`${styles.line} ${styles.prompted}`} data-replay-line="">
+                <span className={`${demo.line} ${styles.prompted}`} data-replay-line="">
                   <span className={styles.prompt} aria-hidden="true">
                     ${" "}
                   </span>
@@ -143,7 +155,7 @@ export function TestReplay() {
                   return (
                     <span
                       key={lineKey}
-                      className={styles.line}
+                      className={demo.line}
                       data-replay-line=""
                       data-hang={hangFor(line)}
                     >

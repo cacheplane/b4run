@@ -1,6 +1,7 @@
 import type { MDXComponents } from "mdx/types"
 import { type ComponentProps, isValidElement, type ReactNode } from "react"
 import { CopyPromptButton } from "./app/components/CopyPromptButton"
+import { renderApiTable } from "./app/components/docs/api/ApiTable"
 import { RelatedCards } from "./app/components/docs/RelatedCards"
 import { Callout } from "./app/components/mdx/Callout"
 import { InlineCode, Pre, RehypeFigure } from "./app/components/mdx/CodeBlock"
@@ -71,19 +72,21 @@ export function useMDXComponents(components: MDXComponents): MDXComponents {
     code: InlineCode,
     pre: Pre,
     figure: RehypeFigure,
-    table: ({ children }) => (
-      // A named, focusable region so keyboard users can scroll a wide table
-      // (axe scrollable-region-focusable).
-      <section
-        data-prose-table
-        aria-label="Table"
-        // biome-ignore lint/a11y/noNoninteractiveTabindex: a scrollable region must take focus to scroll by keyboard
-        tabIndex={0}
-        className="my-6"
-      >
-        <table>{children}</table>
-      </section>
-    ),
+    table: ({ children }) =>
+      // The API reference tables render as hairline rows (matched by header row).
+      renderApiTable(children) ?? (
+        // A named, focusable region so keyboard users can scroll a wide table
+        // (axe scrollable-region-focusable).
+        <section
+          data-prose-table
+          aria-label="Table"
+          // biome-ignore lint/a11y/noNoninteractiveTabindex: a scrollable region must take focus to scroll by keyboard
+          tabIndex={0}
+          className="my-6"
+        >
+          <table>{children}</table>
+        </section>
+      ),
     a: ({ children, href }) => <a href={href}>{children}</a>,
     ...components,
   }

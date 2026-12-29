@@ -1,29 +1,5 @@
-/* "The last mile" (#last-mile). Paper Relay tokens only (tokens.css). */
-.section {
-  padding: 56px 0;
-  border-bottom: 1px solid var(--color-rule);
-}
-.intro {
-  max-width: 640px;
-  margin-bottom: 32px;
-}
-.eyebrow {
-  margin: 0;
-}
-.intro h2 {
-  font-size: clamp(30px, 3.5vw, 43px);
-  font-weight: 500;
-  line-height: 1.08;
-  letter-spacing: -0.045em;
-  margin: 24px 0 16px;
-}
-.intro p:not([data-ui="eyebrow"]) {
-  font-size: 15px;
-  line-height: 1.8;
-  color: var(--color-ink-muted);
-  margin: 0;
-}
-
+/* "The last mile" (#last-mile): twelve quiet tiles. A tile is a heading that
+   turns over, the chore on one face and what handles it on the other. */
 .checklist {
   container-type: inline-size;
 }
@@ -34,99 +10,92 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 4px 16px;
-  margin: 0 0 16px;
-  font:
-    13px / 1.6 var(--font-mono),
-    monospace;
-  color: var(--color-ink);
+  gap: var(--space-1) var(--space-4);
+  margin: 0 0 var(--space-4);
+  font-size: var(--text-small);
+  line-height: var(--text-small--line-height);
+  color: var(--color-ink-muted);
 }
 .handled {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  color: var(--color-relay-ink);
+  gap: var(--space-2);
+  font-weight: 600;
+  color: var(--color-ink);
 }
 .handled:not([data-done="true"]) {
   visibility: hidden;
 }
 /* The Relay marker: decorative, a fill, never text. */
 .dot {
-  width: 10px;
-  height: 10px;
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
   background: var(--color-relay);
 }
 
-/* 2 columns on phones, 3 on tablets, 4 × 3 on desktop. */
+/* 1 column, then 2 on desktop. */
 .grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
   margin: 0;
   padding: 0;
   list-style: none;
 }
-@container (min-width: 560px) {
-  .grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-@container (min-width: 880px) {
-  .grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-}
-
 .tile {
   display: flex;
   flex-direction: column;
   min-width: 0;
-  border: 1px solid var(--color-rule-strong);
-  background: var(--color-page);
+  overflow: clip;
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
 }
 .tile[data-open="true"] {
-  border-color: var(--color-ink);
   background: var(--color-relay-tint);
 }
 .toggle {
   display: flex;
-  align-items: baseline;
-  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
   width: 100%;
-  min-height: 44px;
-  padding: 12px;
+  min-height: var(--space-14);
+  padding: var(--space-3) var(--space-5) 0;
   border: 0;
-  border-bottom: 1px solid var(--color-rule);
+  border-radius: var(--radius-card);
   background: transparent;
-  font:
-    500 14px / 1.35 var(--font-sans),
-    sans-serif;
+  font-family: inherit;
+  font-size: var(--text-body);
+  line-height: 1.4;
+  font-weight: 600;
   color: var(--color-ink);
   text-align: left;
-  cursor: pointer;
 }
-/* A hover cue: the rule under the title darkens to ink, a boundary well
-   above 3:1 on paper and on the opened tint. */
+/* The tile clips, so the ring is drawn inside it. */
+.toggle:focus-visible {
+  outline-offset: -4px;
+}
 @media (hover: hover) {
   .toggle:hover {
-    border-bottom-color: var(--color-ink);
+    text-decoration: underline;
+    text-underline-offset: 3px;
   }
 }
-.number {
-  font:
-    12px / 1.35 var(--font-mono),
-    monospace;
-  color: var(--color-ink-muted);
+.sign {
+  flex: none;
+  font-size: var(--text-h3);
+  line-height: 1;
+  font-weight: 400;
 }
 
 /* Both faces share one grid cell: the taller sets the tile's height, so a
    turn never moves the page. Only the active face is visible, and the other
    is aria-hidden and inert as well. The perspective lives here, once; the
-   clip keeps a mid-flip face inside the tile, and the 12px face padding
-   holds the docs link's focus ring (3px ring, 3px offset) inside it. */
+   clip keeps a mid-flip face inside the tile. */
 .faces {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   flex: 1;
   perspective: 800px;
   overflow: clip;
@@ -135,52 +104,81 @@
   grid-area: 1 / 1;
   min-width: 0;
   margin: 0;
-  padding: 12px;
+  padding: var(--space-1) var(--space-5) var(--space-3);
   backface-visibility: hidden;
+}
+p.face {
+  padding-bottom: var(--space-5);
+  font-size: var(--text-control);
+  line-height: 1.6;
+  color: var(--color-ink-muted);
 }
 .face:not([data-active="true"]) {
   visibility: hidden;
 }
-p.face {
-  font-size: 14px;
-  line-height: 1.55;
-  color: var(--color-ink-muted);
+div.face {
+  display: flex;
+  flex-direction: column;
 }
 .answer {
-  margin: 0 0 8px;
-  font-size: 14px;
-  line-height: 1.55;
-  color: var(--color-ink);
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-control);
+  line-height: 1.6;
   overflow-wrap: anywhere;
 }
-.file {
-  margin: 0 0 4px;
-  font:
-    12px / 1.5 var(--font-mono),
-    monospace;
-  color: var(--color-ink-muted);
-  overflow-wrap: anywhere;
-}
+/* The excerpt: one white inset holding the file name and the code. */
 .code {
-  margin: 0 0 4px;
-  font:
-    12px / 1.55 var(--font-mono),
-    monospace;
-  color: var(--color-relay-ink);
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-menu);
+  background: var(--color-page);
+  color: var(--color-ink);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
-.code code {
-  font: inherit;
+.file {
+  display: block;
+  margin-bottom: var(--space-1);
+  font-size: var(--text-micro);
+  line-height: var(--text-micro--line-height);
+  color: var(--color-ink-muted);
 }
 /* One block per excerpt line, so a wrapped line can hang (data-hang, ui.css). */
 .codeLine {
   display: block;
 }
-.face a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  font-size: 14px;
-  text-underline-offset: 5px;
+.face > a {
+  align-self: flex-start;
+  margin-top: auto;
+}
+
+/* One column: a closed tile takes only its own height, so twelve of them stay
+   short on a phone. The heading you press never moves. */
+@container (max-width: 899.99px) {
+  .face:not([data-active="true"]) {
+    display: none;
+  }
+}
+/* Wider: the answer beside its excerpt, so a tile's two faces are close in
+   height and a closed one holds little empty space. */
+@container (min-width: 600px) {
+  div.face {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    grid-template-rows: auto 1fr;
+    column-gap: var(--space-5);
+    padding-bottom: var(--space-5);
+  }
+  .answer {
+    margin: 0;
+  }
+  .code {
+    grid-area: 1 / 2 / 3 / 3;
+    align-self: start;
+  }
+}
+@container (min-width: 900px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }

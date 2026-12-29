@@ -1,27 +1,22 @@
 import type { ReactNode } from "react"
+import { TextPage } from "../components/TextPage"
 
 /** The site's reading column for the Agent Workspace pages. */
 export function AppPage({ children }: { readonly children: ReactNode }) {
   return (
-    <main
-      id="content"
-      tabIndex={-1}
-      className="min-w-0 px-6 md:px-12 py-12 max-w-[760px] mx-auto w-full"
-    >
+    <TextPage>
       <article className="prose-b4">{children}</article>
-    </main>
+    </TextPage>
   )
 }
 
 /** Marks a page whose copy the owner has not written or reviewed yet. */
 export function DraftBanner() {
   return (
-    <p
-      role="note"
-      data-draft-banner
-      className="rounded-card bg-warn-tint text-warn px-6 py-4 text-sm font-medium"
-    >
-      Draft: not yet reviewed
-    </p>
+    <div className="mb-8">
+      <p role="note" data-draft-banner data-callout-type="warn" className="text-warn">
+        <strong>Draft: not yet reviewed</strong>
+      </p>
+    </div>
   )
 }

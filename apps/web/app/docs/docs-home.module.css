@@ -1,0 +1,62 @@
+/* The docs landing: an introduction, two audience panels, then two hairline
+   lists on the same two columns. ui.css widens the article column for it. */
+.home {
+  display: grid;
+  gap: var(--space-12);
+}
+.intro > h1 {
+  max-width: 18ch;
+}
+.intro > p {
+  max-width: 48ch;
+  margin-top: var(--space-5);
+  color: var(--color-ink-muted);
+}
+.pair {
+  display: grid;
+  gap: var(--space-6);
+}
+.audience {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.audience > p {
+  max-width: 44ch;
+  margin-block: var(--space-4) var(--space-8);
+}
+/* Both actions sit on the panels' lower edge, whatever the copy length. */
+.audience > a {
+  margin-top: auto;
+}
+.links > li {
+  padding: 0;
+}
+.links > li:last-child {
+  border-bottom: 1px solid var(--color-rule);
+}
+.links a {
+  padding-block: var(--space-4);
+  text-decoration: none;
+}
+.links a:hover strong {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@media (max-width: 63.999rem) {
+  .pair + .pair {
+    gap: var(--space-12);
+  }
+}
+@media (min-width: 64rem) {
+  .home {
+    gap: var(--space-16);
+    padding-top: var(--space-8);
+  }
+  .pair {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .audience {
+    padding: var(--space-8);
+  }
+}

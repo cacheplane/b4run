@@ -1,4 +1,4 @@
-import { Card } from "../ui/Card"
+import Link from "next/link"
 import { Icon } from "../ui/Icon"
 
 export interface RelatedCardItem {
@@ -13,19 +13,13 @@ interface RelatedCardsProps {
 
 export function RelatedCards({ items }: RelatedCardsProps) {
   return (
-    <div data-related-cards className="not-prose grid grid-cols-1 md:grid-cols-2 gap-3 my-6">
+    <div data-related-cards className="my-6 grid grid-cols-1 gap-4 md:grid-cols-2">
       {items.map((item) => (
-        <Card key={item.href} href={item.href} className="group relative">
-          <span className="absolute top-[27px] right-5 text-ink-muted group-hover:text-ink transition-colors">
-            <Icon name="arrowRight" className="transition-transform group-hover:translate-x-0.5" />
-          </span>
-          <div className="pr-6">
-            <div className="text-base font-semibold text-ink">{item.title}</div>
-            {item.subtitle && (
-              <div className="mt-1 text-sm text-ink-muted leading-snug">{item.subtitle}</div>
-            )}
-          </div>
-        </Card>
+        <Link key={item.href} href={item.href} data-ui="card" data-link-card>
+          <strong>{item.title}</strong>
+          <Icon name="arrowRight" />
+          {item.subtitle ? <span data-card-note>{item.subtitle}</span> : null}
+        </Link>
       ))}
     </div>
   )

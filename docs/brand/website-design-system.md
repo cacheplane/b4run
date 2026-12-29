@@ -1,135 +1,312 @@
 # Website design system
 
-How b4.run (`apps/web`) is styled: one token file, four rule files, a handful of
-`data-ui` primitives, and a test that keeps it that way. The brand itself
-(logo, palette rationale, typography) is in [`guidelines.md`](./guidelines.md);
-this page is the implementation contract.
+How b4.run (`apps/web`) is styled, and how to add to it without breaking the
+alignment. The brand itself (logo, color roles, voice, the "never" list) is in
+[`guidelines.md`](./guidelines.md). This page is the implementation contract.
 
-## Where things live
+The rule behind every other rule: **one token per decision, one helper per
+layout job.** Pages choose from the system. They do not restate it.
+
+## File map
 
 | File | Holds |
 | --- | --- |
-| `apps/web/app/styles/tokens.css` | The one `@theme` block: every colour, type, radius and shadow token. The only stylesheet that may contain a colour value, with two exceptions the guard test names: the two Shiki-mirror diff colours in `ui.css` (`#c5d985`, `#f0ae95`) and `print.css`'s `black`. Outside CSS, hex also lives in the Shiki theme, `lib/design-tokens.ts`, the OG image route and `public/site.webmanifest`. |
-| `apps/web/app/styles/base.css` | `html`/`body`, `::selection`, the global `:focus-visible` ring, `text-wrap`, the skip link. |
-| `apps/web/app/styles/prose.css` | MDX prose: headings, the reading measure, links, inline code. Lives in `@layer components`, so a Tailwind utility on the same element wins. |
-| `apps/web/app/styles/ui.css` | `[data-ui="…"]` primitives, the dark code frame, callouts, tables/tabs/steps, docs-chrome one-offs (the search dialog keyed off `data-docs-search-dialog`, page-actions menu, sidebar marker), and the off-site link arrow. Lives in `@layer components`. |
-| `apps/web/app/styles/print.css` | Print only: chrome and controls hidden, code prints as a bordered block, off-site links show their URL inline. Imported last and unlayered, so its `:root :is(...)` rules outrank the `@layer components` files. |
-| `apps/web/lib/design-tokens.ts` | TS mirror of the colour roles (`COLOR`) for Satori OG images and `viewport.themeColor`, plus the Shiki foreground list. |
-| `apps/web/lib/shiki-theme.ts` | The single `paper-relay` syntax theme. |
-| `apps/web/lib/design-system-checks.ts` | The `themeTokens` (parses the `@theme` block) and `contrast` (WCAG luminance ratio) helpers the test imports. |
-| `apps/web/app/components/ui/` | `Eyebrow`, `Button`, `SiteLink`, `Card`, `Icon`, `CopyCommand`. |
-| `apps/web/app/styles/design-system.test.ts` | Pins token values, TS-mirror parity, contrast ratios; forbids the old palette and classes, hex and named/functional colours outside the files above, and a second `@theme`. |
+| `apps/web/app/globals.css` | Layer order and imports. Nothing else. |
+| `apps/web/app/styles/tokens.css` | The one `@theme static` block (color, type, radius), then `:root` for space, layout, controls, focus ring and easing, with their breakpoints. |
+| `apps/web/app/styles/base.css` | `html` and `body`, `::selection`, the global `:focus-visible` ring, text wrapping, the skip link. |
+| `apps/web/app/styles/ui.css` | Layout helpers and `data-ui` primitives, the code frame, callouts, tables, tabs, steps, docs chrome, the off-site arrow. In `@layer components`, so a Tailwind utility or a CSS module wins over a default. |
+| `apps/web/app/styles/prose.css` | MDX prose under `.prose-b4`: headings, lists, links, inline code, the reading measure. Also in `@layer components`. |
+| `apps/web/app/styles/api-reference.css` | The API reference pages. |
+| `apps/web/app/styles/syntax.css` | Generated syntax color classes. Do not edit. |
+| `apps/web/app/styles/print.css` | Print only. |
+| `apps/web/lib/design-tokens.ts` | `COLOR`, a TypeScript mirror of the color roles for places that cannot read CSS variables (Open Graph images, `viewport.themeColor`), and `SHIKI_FOREGROUNDS`. |
+| `apps/web/lib/shiki-theme.ts` | `b4-family`, the single syntax theme. |
+| `apps/web/lib/design-system-checks.ts` | `themeTokens` and `contrast`, used by the test. |
+| `apps/web/app/components/ui/` | `Button`, `Card`, `CopyCommand`, `Icon`, `SiteLink`. `Eyebrow` remains only until its last uses are gone. Do not add one. |
+| `apps/web/app/components/ReadingLayout.tsx` | The three-column docs and blog post shell. |
+| `apps/web/app/styles/design-system.test.ts` | The test that holds all of this in place. |
 
-CSS modules (`homepage.module.css`, `blog.module.css`, `header.module.css`)
-hold page layout only and consume tokens through `var(--color-*)`.
+CSS modules hold the layout of one component or page and read tokens through
+`var(--…)`.
 
 ## Tokens
 
-Names are roles. Tailwind exposes each `--color-x` as `bg-x`, `text-x`,
-`border-x`, `decoration-x`; each composite `--text-x` as `text-x`.
+Names are roles. Tailwind turns each `--color-x` into `bg-x`, `text-x`,
+`border-x` and `decoration-x`, each `--text-x` into `text-x` (size, line height,
+tracking and weight together), and each `--radius-x` into `rounded-x`.
 
-### Surfaces (5)
-
-| Token | Value | Use |
-| --- | --- | --- |
-| `page` | `#f5f4f0` | Paper. The body background and every card. |
-| `surface` | `#eeeee7` | Strips, table heads, the copy-command chip. |
-| `surface-sunk` | `#e8e8df` | Inline code. |
-| `rule` | `#d6d6cc` | Decorative rules. Never the only boundary of a control. |
-| `rule-strong` | `#75796a` | Control boundaries (4.1:1 on page). |
-
-### Ink (2)
-
-| Token | Value | Contrast on page |
-| --- | --- | --- |
-| `ink` | `#111111` | 17.2:1 |
-| `ink-muted` | `#595b53` | 6.3:1 — the only secondary text colour |
-
-### Accent (5)
+### Color
 
 | Token | Value | Use |
 | --- | --- | --- |
-| `relay` | `#b4ce37` | Fills only (1.6:1 on page). Never text on paper. |
-| `relay-tint` | `#e7edd1` | Selection, active nav, callout body, hover on cards. |
-| `relay-ink` | `#424d18` | Text on relay-tint (7.6:1). |
-| `olive` | `#627410` | Accent text and link underlines on page (4.7:1). |
-| `focus` | `#667811` | The focus ring on page (4.48:1; non-text, 3:1 required). |
+| `page` | `#ffffff` | Page |
+| `surface` | `#f7f7f8` | Cards, panels, docs sidebar |
+| `surface-raised` | `#ececee` | Chips, hover and pressed, inline code |
+| `rule` | `#e8e8e8` | Hairlines. Never a control boundary |
+| `rule-strong` | `#8a8a8e` | Input and control borders |
+| `ink` | `#0d0d0d` | Text, primary buttons |
+| `ink-muted` | `#5d5d5d` | Secondary text |
+| `focus` | `#0d0d0d` | Focus ring |
+| `relay` | `#b4ce37` | Lime. Fill only |
+| `relay-tint` | `#eef4d0` | Active nav, selected, tip |
+| `relay-ink` | `#2f3a0c` | Text on `relay-tint` |
+| `panel` | `#0d0d0d` | Code background |
+| `panel-strip` | `#161617` | Strip inside a code panel |
+| `panel-ink` | `#ececec` | Code text |
+| `panel-muted` | `#b8b8bc` | Labels, captions, punctuation |
+| `panel-dim` | `#9c9c9c` | Line numbers, comments, inactive tabs |
+| `panel-rule` | `#262628` | Rules inside a code panel |
+| `panel-accent` | `#b4ce37` | Keywords, highlighted line, copied state, focus |
+| `panel-removed` | `#f0ae95` | Removed lines, copy errors |
+| `ok`, `ok-tint` | `#1f6f3f`, `#e3efe4` | Status only |
+| `warn`, `warn-tint` | `#8a5100`, `#fff1ce` | Status only |
+| `danger`, `danger-tint` | `#962e1f`, `#fbe8e5` | Status only |
 
-### Dark code panel (7)
-
-| Token | Value | Use |
-| --- | --- | --- |
-| `panel` | `#17181b` | Code blocks, homepage panels, blog CTA. |
-| `panel-strip` | `#202226` | Header/footer strip inside a panel. |
-| `panel-ink` | `#f5f4f0` | Text (16.1:1). |
-| `panel-muted` | `#c4c8bc` | Labels, captions (10.4:1). |
-| `panel-dim` | `#a3aa99` | Line numbers, comments, inactive tabs (7.4:1). |
-| `panel-rule` | `#4d5148` | Rules inside the panel. |
-| `panel-accent` | `#b4ce37` | Active marker, highlighted line, copied state. Relay may be text here (10.0:1). |
-
-### Status (6)
-
-`ok #1f6f3f` (5.2:1 on `ok-tint #e3efe4`), `warn #8a5100` (5.8:1 on
-`warn-tint #fff1ce`), `danger #a12f25` (6.0:1 on `danger-tint #fbe8e5`).
+Contrast ratios for each pair are in
+[`guidelines.md`](./guidelines.md#contrast).
 
 ### Type
 
-`--font-sans` (Inter) and `--font-mono` (JetBrains Mono) from `next/font`.
-Composite tokens: `text-eyebrow` (12px/1.6, 500, 0.07em, mono, uppercase),
-`text-body` 16/1.65, `text-body-lg` 19/1.65, `text-code` 13/1.55,
-`text-h1` clamp(36–44)/1.1/600/−0.03em, `text-h2` 28/1.2/600, `text-h3`
-20/1.3/600, `text-display` clamp(44–88)/1.03/600/−0.055em.
+| Token | Size / line height | Tracking | Weight |
+| --- | --- | --- | --- |
+| `text-display` | `clamp(42px, 5vw, 64px)` / 1.04 | -0.035em | 600 |
+| `text-section` | `clamp(34px, 4vw, 48px)` / 1.08 | -0.035em | 600 |
+| `text-h1` | 44px / 1.08 (36px below 768px) | -0.035em | 600 |
+| `text-h2` | 30px / 1.2 (26px below 768px) | -0.025em | 600 |
+| `text-h3` | 22px / 1.3 (20px below 768px) | -0.02em | 600 |
+| `text-lede` | 19px / 1.55 | | |
+| `text-body` | 17px / 1.6 | | |
+| `text-body-docs` | 16px / 1.75 | | |
+| `text-control` | 15px / 1.4 | | |
+| `text-small` | 14px / 1.5 | | |
+| `text-code` | 13px / 1.65 | | |
+| `text-micro` | 12px / 1.5 | | |
 
-### Shape and layout
+`--font-sans` is Hanken Grotesk and `--font-mono` is JetBrains Mono, both loaded
+with `next/font/google` in `app/layout.tsx`.
 
-`--radius-*` and `--shadow-*` are reset to `initial`: corners are square and
-nothing casts a shadow. The only curves are the relay dots (`border-radius: 50%`).
-`:root` holds `--header-h 4.5rem`, `--ring-width 3px`, `--prose-max 56ch`,
-`--column-max 1280px`.
+### Radius, space and layout
+
+| Token | Value |
+| --- | --- |
+| `--radius-control` / `menu` / `frame` / `card` / `panel` / `pill` | 8 / 12 / 16 / 20 / 28 / 999px |
+| `--space-N` | N x 4px, for N = 1 to 12, 14, 16, 18, 20, 24 |
+| `--container-page` | 1180px, including gutters |
+| `--site-gutter` | 16px, 24px from 768px, 32px from 1024px |
+| `--site-section-gap` | 64px, 96px from 1024px |
+| `--header-h` | 64px, a 63px bar and a 1px rule |
+| `--sidebar-width` | 232px, 264px from 1024px |
+| `--toc-width` | 192px, shown from 1280px |
+| `--column-reading` | 760px |
+| `--prose-max` | 70ch |
+| `--control-sm` / `md` / `lg` | 32 / 36 / 44px |
+| `--ring-width`, `--ring-offset` | 2px, 2px |
+| `--ease-out` | `cubic-bezier(0.22, 1, 0.36, 1)` |
+
+`--app-*` holds Agent Workspace's own colors, for the redrawn app in
+`app/components/home/` only. The site never uses them for itself.
+
+Tailwind's own radius and shadow scales are reset to `initial`, so `rounded-md`
+or `shadow-sm` produces no CSS, and the test rejects it.
+
+## Layout helpers
+
+Plain attributes. No React wrapper is needed.
+
+| Attribute | Job |
+| --- | --- |
+| `data-ui="container"` | The page column. The header, every section and the footer use it. `data-size="reading"` narrows it to the article column. |
+| `data-ui="section"` | One section gap. Only the first of a run of siblings has top padding, so a gap never doubles. |
+| `data-ui="section-heading"` | An `h1` or `h2` at the `section` rank and an optional muted sentence. `data-align="center"` centers it. |
+| `data-ui="panel"` | Large borderless panel, 28px radius, padding 24, 40, then 48px. `data-tone="tint"` makes it lime. `data-flush` drops the bottom padding. |
+| `data-ui="frame"` | Screenshot or media frame, 16px radius. Its lower corners go square at the bottom of a flush panel. |
+| `data-ui="rows"` | A list with a hairline above each child. |
+| `data-ui="text-link"` | "Read the docs ›". CSS draws the chevron. |
+
+```tsx
+<section data-ui="section" aria-labelledby="sync">
+  <div data-ui="container">
+    <div data-ui="section-heading">
+      <h2 id="sync">An agent is a folder.</h2>
+      <p>One muted sentence.</p>
+    </div>
+    <div data-ui="panel" data-flush>
+      <a data-ui="text-link" href="/docs">
+        Read the docs
+      </a>
+      <div data-ui="frame">…</div>
+    </div>
+    <ul data-ui="rows">
+      <li>…</li>
+    </ul>
+  </div>
+</section>
+```
 
 ## Primitives
 
-| Component | Markup | Variants |
+| Component | Markup | Notes |
 | --- | --- | --- |
-| `Eyebrow` | `<p\|span data-ui="eyebrow" data-tone>` | tone `muted` (default), `olive`, `tint` (on relay-tint), `panel`; `as="p"` (default) or `"span"` where a `<p>` is invalid |
-| `Button` | `<button\|a data-ui="button" data-variant data-size>` | `primary` (relay fill, ink border), `secondary` (ink border), `ghost` (rule-strong border, muted text; ink on hover — the header and sidebar search triggers and the page-actions controls); `size="sm"` mono 2rem, `size="icon"` 44px square for an icon-only control. Forwards the rest of the anchor or button attributes, including `ref`. |
-| `SiteLink` | `next/link` or a plain `<a>` | `http(s)://` hrefs get `target="_blank" rel="noopener noreferrer"`; `mailto:`, `download`, or a caller-supplied `target` render a plain `<a>` with no injected target. Never writes ↗. |
-| `Card` | `<a\|div data-ui="card">` | Link cards get the relay-tint hover. |
-| `Icon` | `<svg data-ui="icon" data-size>` | names: `copy`, `check`, `search`, `menu`, `close`, `arrowRight`; `sm` 16px (default), `md` 20px, stroke 1.5 |
-| `CopyCommand` | `<span data-ui="copy-command" data-variant>` wrapping one `<button>` (the whole chip is the copy target) and a `role="status"` beneath it for the copy result | `light`, `dark` |
-| `data-ui="nav-item"` | docs sidebar and mobile nav links (`aria-current="page"`), desktop and mobile TOC links (`aria-current="location"`) | active = tint + ink left border + 600 |
-| `data-ui="icon-button"` | 44px icon controls | |
-| `data-ui="chip"` | blog tag filters | active (`aria-current="page"`) = relay fill + ink border |
-| `data-ui="kbd"` | ⌘K / ESC chips | |
+| `Button` | `data-ui="button"` with `data-variant` and `data-size` | `primary` (default, ink), `accent` (lime, the one download action), `secondary`, `ghost`. 44px high by default. `md` is 36px and `sm` 32px from 1024px, and both are 44px below it. `icon` is a 44px round. Renders an `<a>` when given `href`. |
+| `SiteLink` | `next/link` or `<a>` | Off-site links open a new tab. CSS adds the ↗, so markup never contains it. Icon-only links add `data-no-arrow`. |
+| `Card` | `data-ui="card"` | Surface, 20px radius. A link card goes to `surface-raised` on hover. |
+| `CopyCommand` | `data-ui="copy-command"` | The whole chip copies. `variant="dark"` inside a code panel. |
+| `Icon` | `data-ui="icon"` | 16px, or 20px with `size="md"`. 1.5 stroke. |
+| | `data-ui="chip"` | Filter pills. Active is `aria-current="page"`. |
+| | `data-ui="nav-item"` | Sidebar and outline rows. Active is `aria-current`, `relay-tint` and weight 600. |
+| | `data-ui="nav-group"` | The disclosure row that heads a sidebar group. |
+| | `data-ui="segmented"` | The App and Framework switch in the docs sidebar. |
+| | `data-link-card` | A card that is one link: title, muted line, arrow. |
+| | `data-ui="icon-button"` | 44px round control in the header and mobile menu. |
+| | `data-ui="kbd"` | Keycaps. |
 
-## Rules
+**Code.** `data-code-frame` is the one dark panel, shared by MDX fences and
+marketing pages. It restates `--color-ink`, `--color-ink-muted`, `--color-rule`,
+`--color-rule-strong` and `--color-focus`, so children that use the generic roles
+follow, and the focus ring inside it is lime.
 
-- Square corners, no shadows. The guard test fails on any `rounded-*` or `shadow-*` class.
-- Relay is a fill. Text on paper is ink, ink-muted or olive; on the panel it may be panel-accent.
-- ↗ means off-site. It is drawn by `a[href^="http"]::after` in `ui.css` (and, in print, spelled out as the URL by `print.css`); markup never contains the glyph. Icon-only links add `data-no-arrow`.
-- One eyebrow (`Eyebrow`), one focus ring (`:focus-visible` in base.css; the dark code frame restates `--color-focus` to `panel-accent`), one link style in prose (ink text, olive underline, 2px on hover).
-- Every small uppercase label is an `Eyebrow` (section headings, the homepage proof label, search result sections), with two deliberate exceptions that are different roles, not eyebrows: the callout label (`[data-callout-label]`, 600 weight, sans) and table `th`.
-- Prose text (and a blog post's `<header>`) stops at `--prose-max` (56ch ≈ 565px ≈ 70 average characters; `ch` is the "0" width, so 68 characters of prose is well under 68ch); code, tables, tabs and card grids keep the column.
-- Inline code inside a table never wraps; the table scrolls.
-- No hex outside `tokens.css`, `shiki-theme.ts`, `design-tokens.ts`, the OG route and `site.webmanifest`, except the two Shiki-mirror diff colours in `ui.css`. No named (`white`, `black`, …) or functional (`rgb()`, `hsl()`, `oklch()`) colour in any stylesheet but `tokens.css` and `print.css`.
+**Prose.** Wrap MDX in `.prose-b4`. Direct text children stop at `--prose-max`.
+Code, tables, callouts, steps, tabs and card grids fill the column, so every box
+shares both edges.
 
-## Adding a token
+**Callouts.** `data-callout-type` is `info`, `tip`, `warn` or `danger`, with a
+`data-callout-label` and a `data-callout-body`.
 
-1. Add it to the `@theme` block in `tokens.css` with a comment giving its contrast pair.
-2. Add it to `COLOR` in `lib/design-tokens.ts` (colours only).
-3. Add the value to the pinned list in `design-system.test.ts` and, if it is text, its pair to the contrast list (`contrast`/`themeTokens` live in `lib/design-system-checks.ts`).
-4. Add a row above.
+## Changing the syntax theme
 
-## Dark mode (not shipped)
+1. Edit `apps/web/lib/shiki-theme.ts`. Every foreground needs 4.5:1 on
+   `#0d0d0d`.
+2. List any new foreground in `SHIKI_FOREGROUNDS` in `lib/design-tokens.ts`.
+3. Regenerate `syntax.css` from the repository root:
 
-When it comes: add `[data-theme="dark"] { … }` to `tokens.css` and restate
-**every** `--color-*` with a dark value — alias nothing, so a paper-white
-`surface` cannot survive into dark by omission. Components already read roles
-only, and `[data-code-frame]` in `ui.css` shows the pattern (it restates
-`--color-ink`, `--color-ink-muted`, `--color-rule`, `--color-rule-strong` and
-`--color-focus` for the panel). Add `color-scheme: dark` in the same block and
-a second contrast table to the test.
+```sh
+pnpm --dir apps/web exec vitest --run -u app/components/docs/docs-syntax-theme.test.ts
+```
 
-## Documentation workbench exception
+## Open Graph images
 
-The November 6, 2026 approved inspector design adopts the shared LLA/Hashbrown workbench shape while retaining B4 colors. Only `components/turn-inspector/inspector.module.css` may use the four `--inspector-radius-*` tokens (frame 16px, panel 12px, control 8px, message 10px). Its light reading surface is `--color-inspector-surface`; ink contrast remains checked. These values live in `tokens.css`, with the color mirrored in `lib/design-tokens.ts`. The design guard enforces this exact scope and token set; other site surfaces retain the square shape contract.
+`app/opengraph-image.tsx`, `app/framework/opengraph-image.tsx`,
+`app/og/docs/docs-image.tsx` and `app/blog/[slug]/opengraph-image.tsx` render with
+`next/og`. They cannot read CSS
+variables, so colors come from `COLOR`. They cannot load web fonts either, so
+they read static font files from `public/brand/identity/fonts/`. If you change
+which font file or logo an image reads, change `outputFileTracingIncludes` in
+`next.config.ts` to match. Images are 1200 by 630.
+
+## Adding a page
+
+1. Render `<main id="content" tabIndex={-1}>`. The skip link targets it.
+2. Build the page from sibling `data-ui="section"` elements, each with one
+   `data-ui="container"` inside. Do not set a maximum width or side padding of
+   your own.
+3. Use one `h1`. The home page uses `text-display`. Other marketing pages use the
+   `section` rank through `section-heading`. Docs, blog and API pages use
+   `text-h1` through `.prose-b4`.
+4. Give each section an `h2` through `section-heading`, with one sentence below it
+   and nothing above it. Use `text-h3` inside panels.
+5. Space things with `--space-*` or the matching Tailwind step. In a CSS module,
+   use the variables.
+6. Add the route to the SEO registry (`app/seo/registry.ts`), and to the sitemap
+   if it should be indexed.
+7. Go through the checklist below.
+
+A docs page is an MDX file with a route wrapper, a `nav.ts` entry and an SEO
+entry. It gets its layout from `ReadingLayout`.
+
+## Alignment checklist
+
+- [ ] The left and right edges of the header, every section and the footer agree
+      within 1px.
+- [ ] The section gap appears once between sections, never twice and never zero.
+- [ ] Headings of the same rank have the same size, tracking and gap below on
+      every page.
+- [ ] In docs, prose, code, tables, cards and the previous and next links share
+      one left edge.
+- [ ] Paired cards have equal heights, and their actions sit on one line
+      (`margin-top: auto`).
+- [ ] Every padding, margin and gap is a multiple of 4px.
+- [ ] Controls get their height from `min-height`, not from vertical padding.
+- [ ] A radius is smaller than the radius it sits inside.
+- [ ] Nothing scrolls sideways except code and wide tables, inside themselves.
+
+## What the test enforces
+
+`app/styles/design-system.test.ts` reads the CSS and every non-test `.ts`,
+`.tsx`, `.css` and `.webmanifest` file in `app/` and `lib/`, plus
+`mdx-components.tsx` and `public/site.webmanifest`.
+
+It pins:
+
+- Every color value, and the number of color roles.
+- Every type rank: size, line height, tracking and weight, and the phone sizes.
+- The six radii, and that Tailwind's radius and shadow scales are reset.
+- That Hanken Grotesk and JetBrains Mono are the only `next/font/google` imports.
+- That each `--space-N` is N x 4px, and the container, gutters, section gap,
+  header, sidebar, outline, control heights and focus ring.
+- That the section gap is applied once between siblings.
+- That `COLOR` in `design-tokens.ts` matches the CSS exactly.
+- 4.5:1 for the listed text pairs and every syntax color, and 3:1 for focus rings
+  and control borders.
+
+It rejects:
+
+- Lime as a text color (`color: var(--color-relay)` or `text-relay`).
+- Hex values from the two earlier palettes, and retired token and class names.
+- Any `rounded-*` utility or `border-radius` that is not a radius role (`0` and
+  `50%` are allowed).
+- Shadows, backdrop filters and gradients.
+- Uppercase or positively letter-spaced labels. Open Graph images are exempt from
+  this one check.
+- A left border of 3px or more.
+- A hex color outside `tokens.css`, `syntax.css`, `shiki-theme.ts`,
+  `design-tokens.ts`, the Open Graph image files and `site.webmanifest`.
+- Named or functional colors (`white`, `rgb()`, `hsl()`, `oklch()`) in any
+  stylesheet except `tokens.css` and `print.css`.
+- A second `@theme` block.
+- A literal ↗ in markup, and `focus-visible:` ring or outline utilities.
+- A `var(--…)` or color utility that names a token nobody declared.
+
+It does not measure a rendered page. Alignment, overflow, target size and heading
+order need the checks below.
+
+## Checking your work
+
+Look at the page. Start the site with `pnpm --dir apps/web dev`, then take full
+page screenshots at **320, 375, 768, 1024, 1440 and 1920px** wide and read them.
+Then measure:
+
+- `document.documentElement.scrollWidth` is no larger than `clientWidth` at every
+  width.
+- Container edges agree, using `getBoundingClientRect()`.
+- Controls are at least 44px high below 1024px.
+- Tabbing through the page shows a ring on every stop, in reading order.
+- With reduced motion on, everything is visible and still.
+
+## Gates
+
+A change to the site needs these to pass. Run commands from the repository root.
+
+| Gate | Command |
+| --- | --- |
+| Design system | `pnpm --dir apps/web exec vitest --run app/styles/design-system.test.ts` |
+| Types | `pnpm --dir apps/web typecheck` |
+| Web tests | `pnpm --dir apps/web test` |
+| Lint | `pnpm lint`. Never run a bare `biome check --write` |
+| Docs and banned phrases | `node scripts/check-docs.mjs`, after `pnpm build` |
+| Retired product names | `test/security-dependencies/brand-migration.test.ts`, part of `pnpm test`. It reads every tracked text file, so do not inline base64 data |
+| SEO dates | Commit the content first, run `pnpm --dir apps/web seo:lastmod`, then commit `app/seo/lastmod.generated.json` |
+| Everything | `pnpm ci:validate` |
+
+## Changing a token
+
+1. Change it in `tokens.css`, with its contrast in the comment.
+2. For a color, change `COLOR` in `lib/design-tokens.ts`.
+3. Change the pinned value in `design-system.test.ts`. For a new color, raise the
+   role count and add its pair to the contrast list.
+4. Change the tables here and in [`guidelines.md`](./guidelines.md), the public
+   copy at `apps/web/public/brand/identity/guidelines.md`, the brand guide page
+   beside it and `apps/web/public/brand/assets.json`. Then rebuild the kit as
+   described in [`README.md`](./README.md#updating-the-kit).
+
+Before adding a token, check whether an existing role already means the same
+thing. It usually does.

@@ -1,0 +1,12 @@
+/* The demo recording (#demo). It is 16:9; the frame holds that before the poster
+   loads. */
+.figure {
+  margin: 0;
+}
+.video {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  background: var(--color-panel);
+}

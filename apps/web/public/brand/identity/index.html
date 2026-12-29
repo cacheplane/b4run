@@ -1,86 +1,441 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width,initial-scale=1">
-    <meta name="description" content="The b4.run Paper Relay identity: approved guidelines, D2.2 logo masters, typography, and small-size proofs.">
-    <title>b4.run — Paper Relay brand kit</title>
-    <style>
-      @font-face{font-family:Inter;src:url("fonts/Inter-400.ttf") format("truetype");font-weight:400;font-display:swap}
-      @font-face{font-family:Inter;src:url("fonts/Inter-600.ttf") format("truetype");font-weight:600;font-display:swap}
-      @font-face{font-family:"JetBrains Mono";src:url("fonts/JetBrainsMono-400.ttf") format("truetype");font-weight:400;font-display:swap}
-      :root{--paper:#f5f4f0;--ink:#111;--muted:#595b53;--relay:#b4ce37;--tint:#e7edd1;--dark:#17181b;--line:#d6d6cc}
-      *{box-sizing:border-box}html{scroll-padding-top:24px}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.75 Inter,Arial,sans-serif}
-      a{color:inherit;text-decoration-thickness:1px;text-underline-offset:4px}a:hover{text-decoration-thickness:2px}a:focus-visible,summary:focus-visible{outline:3px solid #667811;outline-offset:5px}
-      .skip{position:absolute;left:24px;top:-100px;background:var(--ink);color:white;padding:12px;z-index:2}.skip:focus{top:16px}
-      main{max-width:1200px;margin:auto;padding:0 48px}header{padding:32px 0;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:28px}
-      .logo{display:block;width:160px;height:auto}nav{display:flex;gap:22px;flex-wrap:wrap;font-size:13px}section{padding:48px 0;border-bottom:1px solid var(--line)}
-      h1,h2,h3{font-weight:600;line-height:1.15;letter-spacing:-.035em;margin:0 0 24px}h1{font-size:64px;max-width:850px;margin:22px 0}h2{font-size:32px}h3{font-size:21px;letter-spacing:-.02em;margin:0 0 12px}
-      p{margin:0 0 18px;max-width:74ch;color:var(--muted)}strong{font-weight:600;color:var(--ink)}.eyebrow{font:11px/1.6 "JetBrains Mono",monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
-      .dot{display:inline-block;width:.16em;height:.16em;border-radius:50%;background:var(--relay);margin-left:.07em}
-      .actions{display:flex;align-items:center;gap:20px;flex-wrap:wrap;margin-top:28px;font-size:14px}.primary{background:var(--relay);border:1px solid var(--ink);padding:11px 18px;text-decoration:none;font-weight:600}.primary:hover{background:#c3db4c;text-decoration:underline}
-      .summary-grid{display:grid;grid-template-columns:1fr 1fr;gap:40px}.swatches{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:28px 0}.swatch{border:1px solid var(--line);padding:16px;min-height:120px;display:flex;flex-direction:column;justify-content:space-between}.swatch span{font-size:13px}.swatch code{font:12px "JetBrains Mono",monospace}
-      .paper{background:var(--paper)}.ink{background:var(--ink);color:var(--paper);border-color:var(--ink)}.relay{background:var(--relay);border-color:var(--relay)}.dark{background:var(--dark);color:var(--paper);border-color:var(--dark)}
-      .note{padding:16px 20px;background:var(--tint);border-left:3px solid #718719;margin:24px 0;font-size:14px;color:#424d18}.note p{color:inherit;margin:0}.type-sample{font-size:40px;line-height:1.1;letter-spacing:-.04em;font-weight:600;margin:24px 0}
-      .mono-sample{padding:24px;background:var(--dark);color:var(--paper);font:14px/1.8 "JetBrains Mono",monospace;overflow-wrap:anywhere}.small{font-size:13px}
-      .sheet{display:block;width:100%;height:auto;border:1px solid var(--line);margin-top:28px}figure{margin:0}figcaption{font-size:13px;color:var(--muted);margin-top:14px}.downloads{display:flex;flex-wrap:wrap;gap:12px 24px;margin-top:22px;font-size:14px}
-      .proofs{display:flex;gap:24px;align-items:end;flex-wrap:wrap;margin:25px 0}.proof{display:flex;flex-direction:column;gap:12px;font:11px/1.5 "JetBrains Mono",monospace}.proof img{display:block;max-width:none}.wordmarks{align-items:start;gap:28px}.proof-panel{padding:24px;margin:20px 0}.proof-panel.dark a:focus-visible{outline-color:var(--relay)}
-      ul{padding-left:22px}li{margin-bottom:10px;color:var(--muted)}.filelinks{display:flex;gap:12px 24px;flex-wrap:wrap;font-size:14px}details{margin:24px 0}summary{cursor:pointer;font-weight:600}details>div{padding-top:20px}.archived{border-left:2px solid var(--line);padding-left:24px}
-      footer{padding:32px 0 48px;font-size:13px;color:var(--muted)}footer p{font-size:13px}.footer-links{display:flex;gap:20px;flex-wrap:wrap}
-      @media(max-width:760px){main{padding:0 24px}header{align-items:start;flex-direction:column;padding:25px 0}h1{font-size:44px}h2{font-size:28px}section{padding:36px 0}.summary-grid{grid-template-columns:1fr;gap:28px}.swatches{grid-template-columns:1fr 1fr}.type-sample{font-size:32px}.proof-panel{padding:16px}.proofs{gap:18px}.wordmarks{flex-direction:column}.archived{padding-left:16px}nav{gap:15px}.downloads{gap:14px}}
-      @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-    </style>
-  </head>
-  <body>
-    <a class="skip" href="#content">Skip to brand guidelines</a>
-    <main>
-      <header>
-        <img class="logo" src="logos/wordmark-ink.svg" width="522" height="115" alt="b4.run">
-        <nav aria-label="Brand reference"><a href="#rules">Guidelines</a><a href="#sheet">Usage sheet</a><a href="#proofs">Size proofs</a><a href="#archive">Archive</a></nav>
-      </header>
-      <section id="content">
-        <div class="eyebrow">D2.2 / Approved visual system / September 2026</div>
-        <h1>Paper Relay<span class="dot" aria-hidden="true"></span></h1>
-        <p>Paper surfaces. Ink typography. A deliberate yellow-green accent. The b4.run brand kit brings the approved visual system together with the original D2.2 masters.</p>
-        <div class="actions"><a class="primary" href="guidelines.md">Read the full guidelines</a><a href="usage-notes.md">Concise usage notes</a><a href="https://b4.run/brand/b4-run-brand-assets.zip">Download kit (online) ↗</a></div>
-      </section>
-      <section id="rules">
-        <div class="eyebrow">01 / Logo and space</div>
-        <h2 style="margin-top:16px">Keep the mark intact.</h2>
-        <div class="summary-grid"><div><p>The primary wordmark is <strong>b4.run</strong>; the separately proportioned compact is <strong>b4</strong>. Pronounce the name “bee-four dot run.” Both use custom vector geometry.</p><p>Preserve the Big Dot, raised stem of the 4, open counters, and letter spacing. Use one ink per logo, and keep taglines separate.</p></div><div><p>Allow <strong>one dot diameter</strong> of clear space around the visible wordmark: 34 master units, or about 10.4 px at a 160 px export width. The SVG padding is smaller than this margin.</p><p>Start at 160 px for the wordmark and 24 px for the compact. Allow roughly one-third of the compact’s visible letter height as clear space; favicons are a constrained exception.</p></div></div>
-        <div class="filelinks"><a href="logos/wordmark-ink.svg">Ink wordmark</a><a href="logos/wordmark-white.svg">White wordmark</a><a href="logos/compact-ink.svg">Ink compact</a><a href="logos/compact-white.svg">White compact</a></div>
-        <div class="note"><p>Use ink on paper, white, and Relay fields. Use white on dark fields. Never stretch, outline, redraw, recolor individual letters, or replace the period.</p></div>
-      </section>
-      <section>
-        <div class="eyebrow">02 / Color roles</div><h2 style="margin-top:16px">Paper leads. Relay emphasizes.</h2>
-        <div class="swatches" aria-label="Approved palette"><div class="swatch paper"><span>Paper / page</span><code>#F5F4F0</code></div><div class="swatch ink"><span>Ink / text</span><code>#111111</code></div><div class="swatch relay"><span>Relay / accent</span><code>#B4CE37</code></div><div class="swatch dark"><span>Dark / code</span><code>#17181B</code></div></div>
-        <p>Use Relay tint <strong>#E7EDD1</strong> for quiet selection and informational backgrounds. Keep body text neutral; dark ink on Relay has 10.63:1 contrast. Relay on paper has only 1.61:1 and is decorative there.</p>
-        <p>Normal text needs at least 4.5:1 contrast. Essential boundaries and focus indicators need at least 3:1. Verify real interaction states; palette choices alone do not establish interface accessibility.</p>
-      </section>
-      <section>
-        <div class="eyebrow">03 / Typography and rhythm</div><h2 style="margin-top:16px">One hierarchy across surfaces.</h2>
-        <div class="summary-grid"><div><h3>Inter</h3><div class="type-sample">Bold letters.<br>Room to breathe.</div><p>600–700 for headings; 400–500 for reading and controls. Start body text at 16 px with a 1.7–1.85 line height and a 60–75 character reading measure.</p></div><div><h3>JetBrains Mono</h3><div class="mono-sample">model: "gpt-5-mini"<br>src/app/support/index.ts</div><p style="margin-top:18px">Use for code, commands, paths, and short technical labels. Start code at 13–14 px, and let long lines scroll within their panel.</p><a class="small" href="fonts/README.md">Font sources and licenses</a></div></div>
-        <p>Spacing: <strong>8 / 16 / 24 / 32 / 48 / 72</strong>. Use generous margins, thin rules, and square panels. A separate dot may provide a graphic focal point; keep it clear of text and logo clear space.</p>
-      </section>
-      <section id="sheet">
-        <div class="eyebrow">04 / Visual reference</div><h2 style="margin-top:16px">The system on one sheet.</h2>
-        <p>Logo geometry, approved colors, clear space, typography, and dot graphics. This is a brand reference with neutral specimens, not proposed homepage messaging.</p>
-        <figure><img class="sheet" src="usage-sheet.svg" width="1200" height="1800" alt="Paper Relay brand sheet: D2.2 wordmark and compact, paper/ink/Relay/dark palette, one-dot clear space, Inter and JetBrains Mono specimens, and a separate circular graphic. The same rules are described above and in the full guidelines."><figcaption>1200 × 1800. Caption text is outlined for portable rendering; editable text and fonts are retained in the source SVG.</figcaption></figure>
-        <div class="downloads"><a href="usage-sheet.svg">Outlined SVG</a><a href="usage-sheet-source.svg">Editable text source</a><a href="usage-sheet.png">PNG usage sheet</a><a href="guidelines.md">Full text guidelines</a></div>
-      </section>
-      <section id="proofs">
-        <div class="eyebrow">05 / Actual-size proofs</div><h2 style="margin-top:16px">Check the size you use.</h2>
-        <p>These PNGs use fixed CSS dimensions at 100% browser zoom. A 120 px wordmark or 16 px icon is constrained use; verify legibility on the target display and in its actual surroundings.</p>
-        <h3>Wordmarks</h3><div class="proofs wordmarks"><div class="proof"><img src="previews/wordmark-ink-120.png" width="120" alt="Ink wordmark at 120 CSS pixels wide"><span>120 px / constrained</span></div><div class="proof"><img src="previews/wordmark-ink-160.png" width="160" alt="Ink wordmark at 160 CSS pixels wide"><span>160 px / starting width</span></div><div class="proof"><img src="previews/wordmark-ink-240.png" width="240" alt="Ink wordmark at 240 CSS pixels wide"><span>240 px</span></div></div>
-        <div class="proof-panel dark"><div class="proofs wordmarks"><div class="proof"><img src="previews/wordmark-white-120.png" width="120" alt="White wordmark at 120 CSS pixels wide"><span>120 px / constrained</span></div><div class="proof"><img src="previews/wordmark-white-160.png" width="160" alt="White wordmark at 160 CSS pixels wide"><span>160 px / starting width</span></div><div class="proof"><img src="previews/wordmark-white-240.png" width="240" alt="White wordmark at 240 CSS pixels wide"><span>240 px</span></div></div></div>
-        <h3>Relay and dark icons</h3><div class="proofs"><div class="proof"><img src="icons/icon-relay-16.png" width="16" height="16" alt="Relay icon at 16 pixels"><span>16 px / Relay</span></div><div class="proof"><img src="icons/icon-relay-24.png" width="24" height="24" alt="Relay icon at 24 pixels"><span>24 px / Relay</span></div><div class="proof"><img src="icons/icon-relay-32.png" width="32" height="32" alt="Relay icon at 32 pixels"><span>32 px / Relay</span></div><div class="proof"><img src="icons/icon-dark-16.png" width="16" height="16" alt="Dark icon at 16 pixels"><span>16 px / dark</span></div><div class="proof"><img src="icons/icon-dark-24.png" width="24" height="24" alt="Dark icon at 24 pixels"><span>24 px / dark</span></div><div class="proof"><img src="icons/icon-dark-32.png" width="32" height="32" alt="Dark icon at 32 pixels"><span>32 px / dark</span></div></div>
-      </section>
-      <section id="archive">
-        <div class="eyebrow">06 / Archived alternatives</div><h2 style="margin-top:16px">Tight Shift is retained as reference.</h2>
-        <p>Orange #ED5428 and tint #F9D7C8 remain at their existing URLs for compatibility. They are archived alternatives, not a second approved default.</p>
-        <details><summary>Show archived files and size proofs</summary><div class="archived"><div class="filelinks"><a href="logos/wordmark-tight-shift.svg">Archived wordmark</a><a href="logos/compact-tight-shift.svg">Archived compact</a><a href="icons/icon-tight-shift.svg">Archived icon SVG</a><a href="icons/favicon-tight-shift.ico">Archived ICO</a></div><div class="proofs"><div class="proof"><img src="icons/icon-tight-shift-16.png" width="16" height="16" alt="Archived Tight Shift icon at 16 pixels"><span>16 px / archived</span></div><div class="proof"><img src="icons/icon-tight-shift-24.png" width="24" height="24" alt="Archived Tight Shift icon at 24 pixels"><span>24 px / archived</span></div><div class="proof"><img src="icons/icon-tight-shift-32.png" width="32" height="32" alt="Archived Tight Shift icon at 32 pixels"><span>32 px / archived</span></div></div></div></details>
-      </section>
-      <footer><p>The homepage narrative and structure will be rebuilt separately. This kit establishes the visual identity; it does not prescribe a hero, slogan, or section order, or change production favicons and account avatars.</p><div class="footer-links"><a href="guidelines.md">Brand guidelines</a><a href="https://b4.run/brand/assets.json">Asset manifest (online) ↗</a><a href="https://github.com/cacheplane/b4run">Repository (online) ↗</a></div></footer>
-    </main>
-  </body>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#ffffff">
+<meta name="description" content="The b4.run brand guide: logos, colors, type, spacing, components and voice, with files to download.">
+<title>b4.run brand guide</title>
+<link rel="icon" href="icons/favicon-dark.ico">
+<style>
+@font-face{font-family:"Hanken Grotesk";font-weight:400;font-display:swap;src:url("fonts/HankenGrotesk-400.ttf") format("truetype")}
+@font-face{font-family:"Hanken Grotesk";font-weight:500;font-display:swap;src:url("fonts/HankenGrotesk-500.ttf") format("truetype")}
+@font-face{font-family:"Hanken Grotesk";font-weight:600;font-display:swap;src:url("fonts/HankenGrotesk-600.ttf") format("truetype")}
+@font-face{font-family:"JetBrains Mono";font-weight:400;font-display:swap;src:url("fonts/JetBrainsMono-400.ttf") format("truetype")}
+/* The values of apps/web/app/styles/tokens.css, copied so this page works offline. */
+:root{
+  --page:#ffffff;--surface:#f7f7f8;--raised:#ececee;--rule:#e8e8e8;--rule-strong:#8a8a8e;--ink:#0d0d0d;--muted:#5d5d5d;
+  --relay:#b4ce37;--tint:#eef4d0;--relay-ink:#2f3a0c;
+  --panel:#0d0d0d;--strip:#161617;--panel-ink:#ececec;--panel-muted:#b8b8bc;--panel-dim:#9c9c9c;--panel-rule:#262628;
+  --danger:#962e1f;--danger-tint:#fbe8e5;--warn:#8a5100;--warn-tint:#fff1ce;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  --gutter:16px;--gap:64px;--pad:24px
+}
+@media(min-width:768px){:root{--gutter:24px;--pad:40px}}
+@media(min-width:1024px){:root{--gutter:32px;--gap:96px;--pad:48px}}
+*{box-sizing:border-box}
+html{color-scheme:light;scroll-padding-top:80px;-webkit-text-size-adjust:100%}
+body{margin:0;overflow-x:clip;background:var(--page);color:var(--ink);font:400 17px/1.6 "Hanken Grotesk",ui-sans-serif,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+::selection{background:var(--tint)}
+h1,h2,h3,p,ul,ol,dl,dd,figure{margin:0}
+ul,ol{padding:0;list-style:none}
+h1,h2,h3{font-weight:600;text-wrap:balance}
+h1,h2{font-size:clamp(34px,4vw,48px);line-height:1.08;letter-spacing:-.035em}
+h1{font-size:clamp(42px,5vw,64px);line-height:1.04}
+h3{font-size:20px;line-height:1.3;letter-spacing:-.02em}
+@media(min-width:768px){h3{font-size:22px}}
+img{display:block;max-width:100%;height:auto}
+a{color:inherit;text-decoration-color:var(--rule-strong);text-decoration-thickness:1px;text-underline-offset:3px}
+a:hover{text-decoration-color:currentColor}
+code{font-family:var(--mono);font-size:13px;overflow-wrap:anywhere}
+.wrap{width:100%;max-width:1180px;margin-inline:auto;padding-inline:var(--gutter)}
+.skip{position:absolute;top:12px;left:var(--gutter);z-index:3;display:inline-flex;align-items:center;min-height:44px;padding-inline:20px;border-radius:999px;background:var(--ink);color:var(--page);font-size:15px;font-weight:600;text-decoration:none;transform:translateY(-72px)}
+.skip:focus{transform:none}
+.top{position:sticky;top:0;z-index:2;background:var(--page);border-bottom:1px solid var(--rule)}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:24px;height:63px}
+.home{display:inline-flex;align-items:center;min-height:44px}
+.nav{display:none;gap:24px;font-size:15px;font-weight:500}
+.nav a{display:inline-flex;align-items:center;min-height:44px;color:var(--muted);text-decoration:none}
+.nav a:hover{color:var(--ink)}
+@media(min-width:768px){.nav{display:flex}}
+section{padding-bottom:var(--gap)}
+.hero{padding-top:var(--gap)}
+.head{margin-bottom:32px}
+@media(min-width:768px){.head{margin-bottom:48px}}
+.lede{max-width:56ch;margin-top:20px;font-size:19px;line-height:1.55;color:var(--muted);text-wrap:pretty}
+.sub{margin:48px 0 20px}
+.note{max-width:70ch;margin-top:24px;color:var(--muted);text-wrap:pretty}
+.muted{color:var(--muted)}
+.small{font-size:14px;line-height:1.5}
+.actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;margin-top:32px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 20px;border:1px solid transparent;border-radius:999px;background:var(--ink);color:var(--page);font-size:15px;font-weight:600;line-height:1.2;text-decoration:none}
+.btn.lime{background:var(--relay);color:var(--ink)}
+.btn.clear{background:transparent;border-color:var(--rule-strong);color:var(--ink)}
+.btn.ghost{background:transparent;color:var(--muted);font-weight:500}
+a.btn:hover{background:color-mix(in srgb,var(--ink) 86%,var(--page))}
+a.btn.lime:hover{background:color-mix(in srgb,var(--relay) 88%,var(--ink))}
+.go{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-size:15px;font-weight:600;text-decoration:none}
+.go:hover{text-decoration:underline}
+.go::after{content:"›"/"";font-size:1.4em;line-height:1;font-weight:400}
+.panel{min-width:0;padding:var(--pad);border-radius:28px;background:var(--surface)}
+.panel.tint{background:var(--tint)}
+.grid{display:grid;gap:16px}
+@media(min-width:768px){.two{grid-template-columns:1fr 1fr}.three{grid-template-columns:repeat(3,1fr)}.logos{grid-template-columns:2fr 1fr 1fr}}
+.logo{display:grid;place-items:center;min-height:240px;padding:32px;border-radius:28px;background:var(--surface)}
+.logo.dark{background:var(--ink)}.logo.lime{background:var(--relay)}.logo.tint{background:var(--tint)}
+.logo svg{display:block;width:100%;max-width:420px;height:auto}
+.rows>*{padding-block:16px;border-top:1px solid var(--rule)}
+.files li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 24px;padding-block:8px}
+.files span{display:flex;gap:20px}
+.files a{display:inline-flex;align-items:center;min-height:44px;font-size:15px}
+.sizes{display:flex;flex-wrap:wrap;align-items:end;gap:32px 48px}
+.sizes img{max-width:none;margin-bottom:12px}
+.rules{display:grid;gap:16px}
+@media(min-width:768px){.rules{grid-template-columns:1fr 1fr}}
+.rules ul{margin-top:12px}
+.rules .rows li:last-child{padding-bottom:0}
+.swatches{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 16px}
+@media(min-width:768px){.swatches{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.chip{height:112px;margin-bottom:12px;border-radius:20px;border:1px solid transparent}
+.pair{overflow:clip}.pair i{display:block;width:50%;height:100%}
+.swatches b{display:block;font-weight:600}
+.swatches code{display:block;color:var(--muted)}
+.swatches p{margin-top:4px;font-size:14px;line-height:1.5;color:var(--muted)}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.6}
+th,td{padding:12px 16px 12px 0;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+th{font-weight:600;color:var(--muted);white-space:nowrap}
+.scale li{display:grid;gap:4px}
+.scale .meta{font-size:14px;line-height:1.5;color:var(--muted)}
+.scale .spec{overflow-wrap:break-word;min-width:0}
+@media(min-width:1024px){.scale li{grid-template-columns:minmax(0,1fr) 300px;gap:32px;align-items:center}}
+.t1{font-size:36px;line-height:1.08;letter-spacing:-.035em}.t2{font-size:26px;line-height:1.2;letter-spacing:-.025em}.t3{font-size:20px;line-height:1.3;letter-spacing:-.02em}
+@media(min-width:768px){.t1{font-size:44px}.t2{font-size:30px}.t3{font-size:22px}}
+.w6{font-weight:600}.w5{font-weight:500}
+.code{overflow:clip;border-radius:16px;background:var(--panel);color:var(--panel-ink)}
+.code .strip{padding:12px 20px;border-bottom:1px solid var(--panel-rule);background:var(--strip);color:var(--panel-muted);font:12px/1.5 var(--mono)}
+.code pre{margin:0;padding:20px;overflow-x:auto;font:13px/1.65 var(--mono);tab-size:2}
+.code pre:focus-visible{outline-color:var(--relay);outline-offset:-2px}
+.code pre code{overflow-wrap:normal}
+.k{color:var(--relay)}.s{color:#e5cb9b}.c{color:var(--panel-dim)}
+.steps li{display:grid;grid-template-columns:56px minmax(0,1fr);align-items:center;gap:16px;padding-block:4px;font-size:14px}
+.steps i{display:block;height:16px;border-radius:4px;background:var(--ink)}
+.radii{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+@media(min-width:1024px){.radii{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.radii div{display:flex;flex-direction:column;justify-content:end;height:112px;padding:16px 20px;border:1px solid var(--rule-strong);background:var(--page);font-size:14px;line-height:1.5}
+.demo{display:flex;flex-direction:column;gap:20px}
+.line{display:flex;flex-wrap:wrap;gap:8px}
+.pill{display:inline-flex;align-items:center;min-height:32px;padding:0 12px;border-radius:999px;background:var(--raised);color:var(--muted);font-size:14px}
+.pill.on{background:var(--tint);color:var(--relay-ink);font-weight:600}
+.call{padding:20px 24px;border-radius:20px;background:var(--page)}
+.call b{display:block;font-size:14px;font-weight:600}
+.call.tip{background:var(--tint)}.call.tip b{color:var(--relay-ink)}
+.call.warn{background:var(--warn-tint)}.call.warn b{color:var(--warn)}
+.call.danger{background:var(--danger-tint)}.call.danger b{color:var(--danger)}
+.field{font-size:15px;font-weight:500}
+.field span{display:flex;align-items:center;min-height:44px;margin-top:8px;padding:0 16px;border:1px solid var(--rule-strong);border-radius:8px;background:var(--page);font-size:17px;font-weight:400;color:var(--ink)}
+.sheet{border:1px solid var(--rule);border-radius:16px;overflow:clip}
+.accents{display:grid;gap:16px}
+@media(min-width:768px){.accents{grid-template-columns:repeat(3,1fr)}}
+.accents li{display:flex;align-items:center;gap:16px;font-size:15px}
+.accents i{flex:none;width:44px;height:44px;border-radius:12px}
+.accents b{display:block;font-weight:600}
+footer{border-top:1px solid var(--rule);font-size:14px;color:var(--muted)}
+footer .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 24px;padding-block:24px}
+footer ul{display:flex;flex-wrap:wrap;gap:0 24px}
+footer a{display:inline-flex;align-items:center;min-height:44px}
+@media print{.top,.skip,.actions{display:none}}
+</style>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="top">
+  <div class="wrap bar">
+    <a class="home" href="https://b4.run" aria-label="b4.run home"><img src="logos/wordmark-ink.svg" width="118" height="26" alt=""></a>
+    <nav class="nav" aria-label="Brand guide">
+      <a href="#logo">Logo</a><a href="#color">Color</a><a href="#type">Type</a><a href="#shape">Shape</a><a href="#components">Components</a><a href="#voice">Voice</a>
+    </nav>
+  </div>
+</header>
+
+<main id="content" tabindex="-1" style="outline:none">
+<section class="hero">
+  <div class="wrap">
+    <h1>One dot, one lime, and a lot of white.</h1>
+    <p class="lede">The brand guide for b4.run: Agent Workspace, and the TypeScript framework where an agent is a folder. Take the files, follow a few rules, and it will look right.</p>
+    <div class="actions">
+      <a class="btn lime" href="https://b4.run/brand/b4-run-brand-assets.zip">Download the brand kit</a>
+      <a class="go" href="guidelines.md">Read the full guidelines</a>
+    </div>
+  </div>
+</section>
+
+<section id="logo" aria-labelledby="logo-h">
+  <div class="wrap">
+    <div class="head">
+      <h2 id="logo-h">Logo</h2>
+      <p class="lede">A big round dot, a raised stem on the 4, and open counters. It is drawn, not typed. Say “bee-four dot run”.</p>
+    </div>
+    <div class="grid logos">
+      <div class="logo"><img src="logos/wordmark-ink.svg" width="420" height="93" alt="The b4.run wordmark in ink on light gray"></div>
+      <div class="logo dark"><img src="logos/compact-white.svg" width="120" height="73" alt="The compact b4 mark in white on ink"></div>
+      <div class="logo lime"><img src="logos/compact-ink.svg" width="120" height="73" alt="The compact b4 mark in ink on lime"></div>
+    </div>
+
+    <h3 class="sub">Files</h3>
+    <ul class="rows files">
+      <li>Wordmark, ink, for light backgrounds <span><a href="logos/wordmark-ink.svg" aria-label="Ink wordmark, SVG">SVG</a><a href="previews/wordmark-ink.png" aria-label="Ink wordmark, PNG">PNG</a></span></li>
+      <li>Wordmark, white, for dark backgrounds <span><a href="logos/wordmark-white.svg" aria-label="White wordmark, SVG">SVG</a><a href="previews/wordmark-white.png" aria-label="White wordmark, PNG">PNG</a></span></li>
+      <li>Compact mark, ink <span><a href="logos/compact-ink.svg" aria-label="Ink compact mark, SVG">SVG</a><a href="previews/compact-ink.png" aria-label="Ink compact mark, PNG">PNG</a></span></li>
+      <li>Compact mark, white <span><a href="logos/compact-white.svg" aria-label="White compact mark, SVG">SVG</a><a href="previews/compact-white.png" aria-label="White compact mark, PNG">PNG</a></span></li>
+      <li>App icon, white on dark <span><a href="icons/icon-dark.svg" aria-label="App icon, SVG">SVG</a><a href="icons/icon-dark-512.png" aria-label="App icon, 512 pixel PNG">PNG</a><a href="icons/favicon-dark.ico" aria-label="App icon, ICO">ICO</a></span></li>
+    </ul>
+
+    <h3 class="sub">Space and size</h3>
+    <div class="grid two">
+      <div class="logo tint">
+        <svg viewBox="-39 -39 590 183" role="img" aria-label="The wordmark with a dashed box one dot away from it on every side">
+          <image href="logos/wordmark-ink.svg" x="-5" y="-5" width="522" height="115"/>
+          <rect x="-34" y="-34" width="580" height="173" fill="none" stroke="#5d5d5d" stroke-width="1.5" stroke-dasharray="6 6"/>
+        </svg>
+      </div>
+      <div class="panel">
+        <p>Keep one dot free on every side of the wordmark. That is about 10.4px when the logo is 160px wide. Around the compact mark, keep a third of its height.</p>
+        <div class="sizes" style="margin-top:32px">
+          <div><img src="previews/wordmark-ink-160.png" width="160" alt="Wordmark at 160 pixels wide"><p class="small muted">160px, start here</p></div>
+          <div><img src="previews/wordmark-ink-120.png" width="120" alt="Wordmark at 120 pixels wide"><p class="small muted">120px, the floor</p></div>
+          <div><img src="logos/compact-ink.svg" width="40" height="24" alt="Compact mark at 24 pixels high"><p class="small muted">24px, start here</p></div>
+          <div><img src="logos/compact-ink.svg" width="26" height="16" alt="Compact mark at 16 pixels high"><p class="small muted">16px, the floor</p></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="rules" style="margin-top:16px">
+      <div class="panel"><h3>Do</h3><ul class="rows">
+        <li>Use ink on light and white on dark.</li>
+        <li>Use an ink mark on a lime field for an avatar.</li>
+        <li>Give it room, and leave it alone on its line.</li>
+        <li>Check small sizes where they will be used.</li></ul></div>
+      <div class="panel"><h3>Do not</h3><ul class="rows">
+        <li>Color it lime, or anything but ink or white.</li>
+        <li>Stretch, outline, rotate or animate it.</li>
+        <li>Move, recolor or replace the dot.</li>
+        <li>Type it in a font, or attach a tagline.</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section id="color" aria-labelledby="color-h">
+  <div class="wrap">
+    <div class="head">
+      <h2 id="color-h">Color</h2>
+      <p class="lede">White page, near-black ink, one accent. Lime is a fill and never text on a light surface.</p>
+    </div>
+    <h3 class="sub" style="margin-top:0">Surfaces and ink</h3>
+    <ul class="swatches">
+      <li><div class="chip" style="background:#ffffff;border-color:var(--rule)"></div><b>Page</b><code>#FFFFFF</code><p>The background.</p></li>
+      <li><div class="chip" style="background:#f7f7f8"></div><b>Surface</b><code>#F7F7F8</code><p>Panels and cards. Ink on it is 18.15:1.</p></li>
+      <li><div class="chip" style="background:#ececee"></div><b>Surface raised</b><code>#ECECEE</code><p>Hover, inline code. Ink on it is 16.47:1.</p></li>
+      <li><div class="chip" style="background:#e8e8e8"></div><b>Rule</b><code>#E8E8E8</code><p>Hairlines. Decoration only, 1.23:1 on white.</p></li>
+      <li><div class="chip" style="background:#8a8a8e"></div><b>Rule strong</b><code>#8A8A8E</code><p>Control borders, 3.44:1 on white.</p></li>
+      <li><div class="chip" style="background:#5d5d5d"></div><b>Muted ink</b><code>#5D5D5D</code><p>Second text, 6.58:1 on white.</p></li>
+      <li><div class="chip" style="background:#0d0d0d"></div><b>Ink</b><code>#0D0D0D</code><p>Text, buttons and focus, 19.44:1 on white.</p></li>
+    </ul>
+    <h3 class="sub">Accent</h3>
+    <ul class="swatches">
+      <li><div class="chip" style="background:#b4ce37"></div><b>Lime</b><code>#B4CE37</code><p>Fill only. Ink on it is 10.94:1. On white it is 1.78:1.</p></li>
+      <li><div class="chip" style="background:#eef4d0"></div><b>Lime tint</b><code>#EEF4D0</code><p>Selected, active, tips. Ink on it is 17.11:1.</p></li>
+      <li><div class="chip" style="background:#2f3a0c"></div><b>Lime ink</b><code>#2F3A0C</code><p>Text on the tint, 10.68:1.</p></li>
+    </ul>
+    <h3 class="sub">Code panel</h3>
+    <ul class="swatches">
+      <li><div class="chip" style="background:#0d0d0d"></div><b>Panel</b><code>#0D0D0D</code><p>The one dark surface. Lime may be text here, 10.94:1.</p></li>
+      <li><div class="chip" style="background:#161617"></div><b>Panel strip</b><code>#161617</code><p>File names and tabs.</p></li>
+      <li><div class="chip" style="background:#262628"></div><b>Panel rule</b><code>#262628</code><p>Hairlines inside the panel.</p></li>
+      <li><div class="chip" style="background:#ececec"></div><b>Panel ink</b><code>#ECECEC</code><p>Code, 16.45:1 on the panel.</p></li>
+      <li><div class="chip" style="background:#b8b8bc"></div><b>Panel muted</b><code>#B8B8BC</code><p>Labels, 9.83:1 on the panel.</p></li>
+      <li><div class="chip" style="background:#9c9c9c"></div><b>Panel dim</b><code>#9C9C9C</code><p>Comments and line numbers, 7.08:1.</p></li>
+      <li><div class="chip" style="background:#f0ae95"></div><b>Panel removed</b><code>#F0AE95</code><p>Removed lines, 10.36:1.</p></li>
+    </ul>
+    <h3 class="sub">Status</h3>
+    <ul class="swatches">
+      <li><div class="chip pair" style="background:#e3efe4"><i style="background:#1f6f3f"></i></div><b>OK</b><code>#1F6F3F on #E3EFE4</code><p>5.21:1.</p></li>
+      <li><div class="chip pair" style="background:#fff1ce"><i style="background:#8a5100"></i></div><b>Warning</b><code>#8A5100 on #FFF1CE</code><p>5.75:1.</p></li>
+      <li><div class="chip pair" style="background:#fbe8e5"><i style="background:#962e1f"></i></div><b>Danger</b><code>#962E1F on #FBE8E5</code><p>6.57:1.</p></li>
+    </ul>
+    <p class="note">Ratios use the WCAG 2 formula. Text needs 4.5:1. Control borders and focus rings need 3:1.</p>
+  </div>
+</section>
+
+<section id="type" aria-labelledby="type-h">
+  <div class="wrap">
+    <div class="head">
+      <h2 id="type-h">Type</h2>
+      <p class="lede">Hanken Grotesk for everything people read. JetBrains Mono for code, commands and paths. Weights are 400, 500 and 600.</p>
+    </div>
+    <ul class="rows scale">
+      <li><p class="spec w6" style="font-size:clamp(42px,5vw,64px);line-height:1.04;letter-spacing:-.035em">Dropbox for agents</p><p class="meta"><b class="w6">Display</b><br>42 to 64px / 1.04, -0.035em, 600</p></li>
+      <li><p class="spec w6" style="font-size:clamp(34px,4vw,48px);line-height:1.08;letter-spacing:-.035em">An agent is a folder</p><p class="meta"><b class="w6">Section</b><br>34 to 48px / 1.08, -0.035em, 600</p></li>
+      <li><p class="spec w6 t1">Agent Workspace</p><p class="meta"><b class="w6">Heading 1</b><br>44px / 1.08, -0.035em, 600. 36px on phones</p></li>
+      <li><p class="spec w6 t2">Ridiculous speed. Readable code.</p><p class="meta"><b class="w6">Heading 2</b><br>30px / 1.2, -0.025em, 600. 26px on phones</p></li>
+      <li><p class="spec w6 t3">See which agents need you</p><p class="meta"><b class="w6">Heading 3</b><br>22px / 1.3, -0.02em, 600. 20px on phones</p></li>
+      <li><p class="spec muted" style="font-size:19px;line-height:1.55">One muted sentence under a heading.</p><p class="meta"><b class="w6">Lede</b><br>19px / 1.55, 400</p></li>
+      <li><p class="spec">Marketing text, at a size that is easy to read.</p><p class="meta"><b class="w6">Body</b><br>17px / 1.6, 400</p></li>
+      <li><p class="spec" style="font-size:16px;line-height:1.75">Docs and blog text, with a little more room between lines.</p><p class="meta"><b class="w6">Body, docs</b><br>16px / 1.75, 400</p></li>
+      <li><p class="spec w6" style="font-size:15px;line-height:1.4">Download for Mac</p><p class="meta"><b class="w6">Control</b><br>15px / 1.4, 500 or 600</p></li>
+      <li><p class="spec" style="font-size:14px;line-height:1.5">Dates, captions and the footer</p><p class="meta"><b class="w6">Small</b><br>14px / 1.5, 400</p></li>
+      <li><p class="spec"><code>npm create b4-app@latest</code></p><p class="meta"><b class="w6">Code</b><br>13px / 1.65, JetBrains Mono 400</p></li>
+      <li><p class="spec"><code style="font-size:12px;line-height:1.5">index.ts</code></p><p class="meta"><b class="w6">Micro</b><br>12px / 1.5, keycaps and file names only</p></li>
+    </ul>
+    <p class="note">Sentence case, no uppercase labels, no wide letter-spacing, and no small label above a heading. Both fonts are free under the SIL Open Font License. <a href="fonts/README.md">Font files and licenses</a>.</p>
+  </div>
+</section>
+
+<section id="shape" aria-labelledby="shape-h">
+  <div class="wrap">
+    <div class="head">
+      <h2 id="shape-h">Space and shape</h2>
+      <p class="lede">A 4px grid, and corners that get smaller as they nest. Depth comes from light gray and hairlines, never from shadows.</p>
+    </div>
+    <div class="grid two">
+      <div class="panel">
+        <h3 style="margin-bottom:20px">Spacing</h3>
+        <ul class="steps">
+          <li>4px<i style="width:4px"></i></li><li>8px<i style="width:8px"></i></li><li>12px<i style="width:12px"></i></li><li>16px<i style="width:16px"></i></li><li>24px<i style="width:24px"></i></li><li>32px<i style="width:32px"></i></li><li>48px<i style="width:48px"></i></li><li>64px<i style="width:64px"></i></li><li>96px<i style="width:96px"></i></li>
+        </ul>
+        <p class="small muted" style="margin-top:20px">Also 20, 28, 36, 40, 44, 56, 72 and 80px.</p>
+      </div>
+      <div class="panel">
+        <h3 style="margin-bottom:20px">Corners</h3>
+        <div class="radii">
+          <div style="border-radius:28px"><b class="w6">28px</b>Panels</div>
+          <div style="border-radius:20px"><b class="w6">20px</b>Cards</div>
+          <div style="border-radius:16px"><b class="w6">16px</b>Code, media</div>
+          <div style="border-radius:12px"><b class="w6">12px</b>Menus</div>
+          <div style="border-radius:8px"><b class="w6">8px</b>Inputs</div>
+          <div style="border-radius:999px;padding-inline:36px;justify-content:center"><b class="w6">Pill</b>Buttons</div>
+        </div>
+      </div>
+    </div>
+    <div class="scroll" style="margin-top:32px" tabindex="0" role="region" aria-label="Layout measurements">
+      <table>
+        <thead><tr><th scope="col">Layout</th><th scope="col">Phone</th><th scope="col">768px</th><th scope="col">1024px and up</th></tr></thead>
+        <tbody>
+          <tr><td>Container</td><td>Full width</td><td>Full width</td><td>1180px, including gutters</td></tr>
+          <tr><td>Gutter</td><td>16px</td><td>24px</td><td>32px</td></tr>
+          <tr><td>Space between sections</td><td>64px</td><td>64px</td><td>96px</td></tr>
+          <tr><td>Header</td><td>64px</td><td>64px</td><td>64px</td></tr>
+          <tr><td>Smallest control</td><td>44px</td><td>44px</td><td>32px</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section id="components" aria-labelledby="components-h">
+  <div class="wrap">
+    <div class="head">
+      <h2 id="components-h">Components</h2>
+      <p class="lede">A small set, used everywhere. These are pictures of the parts, so they do not do anything here.</p>
+    </div>
+    <div class="grid two">
+      <div class="panel demo">
+        <h3>Buttons and links</h3>
+        <div class="line"><span class="btn">Primary</span><span class="btn lime">Download</span><span class="btn clear">Secondary</span><span class="btn ghost">Ghost</span></div>
+        <p class="muted">Pills, 44px high. The main action is ink. Lime is for the one download on a page.</p>
+        <p>A link in text is ink with a <span style="text-decoration:underline;text-decoration-color:var(--rule-strong);text-underline-offset:3px">quiet underline</span>.</p>
+        <span class="go">A link on its own</span>
+      </div>
+      <div class="panel demo">
+        <h3>Filters and fields</h3>
+        <div class="line"><span class="pill on">All posts</span><span class="pill">Releases</span><span class="pill">Guides</span></div>
+        <div class="field">Email<span>you@example.com</span></div>
+        <p class="muted">Labels are always visible. The border is dark enough to see at 3:1.</p>
+      </div>
+      <div class="panel demo">
+        <h3>Callouts</h3>
+        <div class="call"><b>Note</b>Something worth knowing.</div>
+        <div class="call tip"><b>Tip</b>A faster way to do it.</div>
+        <div class="call warn"><b>Warning</b>Check this first.</div>
+        <div class="call danger"><b>Danger</b>This cannot be undone.</div>
+      </div>
+      <div class="panel demo">
+        <h3>Code</h3>
+        <div class="code">
+          <p class="strip">terminal</p>
+<pre tabindex="0" aria-label="Example terminal commands"><code><span class="c"># make a folder, get an agent</span>
+<span class="k">npm</span> create b4-app@latest my-agent
+<span class="k">cd</span> my-agent
+<span class="k">npm</span> install</code></pre>
+        </div>
+        <p class="muted">One dark panel for the whole site, with a 16px corner. Lime is allowed as text in here. No window buttons.</p>
+      </div>
+    </div>
+    <div class="rules" style="margin-top:16px">
+      <div class="panel"><h3>Do</h3><ul class="rows">
+        <li>Line every section up on the same two edges.</li>
+        <li>Use rows with a hairline when the items are mostly words.</li>
+        <li>Show the real product before a drawing of it.</li>
+        <li>Show a 2px focus ring on everything you can reach by keyboard.</li></ul></div>
+      <div class="panel"><h3>Do not</h3><ul class="rows">
+        <li>Add shadows, gradients, glows or glass.</li>
+        <li>Put a small label above a heading.</li>
+        <li>Line up identical cards with an icon on each.</li>
+        <li>Put a colored bar down the side of a block.</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section id="voice" aria-labelledby="voice-h">
+  <div class="wrap">
+    <div class="head">
+      <h2 id="voice-h">Names and voice</h2>
+      <p class="lede">Say what it does, then stop. Short sentences, specific nouns, and only claims a reader can check.</p>
+    </div>
+    <div class="scroll" tabindex="0" role="region" aria-label="Names">
+      <table>
+        <thead><tr><th scope="col">Write</th><th scope="col">For</th></tr></thead>
+        <tbody>
+          <tr><td>B4.run</td><td>The brand and the TypeScript framework, in a sentence</td></tr>
+          <tr><td>Agent Workspace</td><td>The Mac app. The iPhone app is coming soon</td></tr>
+          <tr><td>Dropbox for agents.</td><td>The line that leads Agent Workspace</td></tr>
+          <tr><td>Ridiculous speed. Readable code.</td><td>The line that leads the framework</td></tr>
+          <tr><td>An agent is a folder.</td><td>A supporting line for either</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note small">Dropbox is a trademark of Dropbox, Inc. b4.run is not affiliated with Dropbox.</p>
+
+    <h3 class="sub">Family</h3>
+    <p class="muted" style="max-width:70ch">LiveLoveApp is the studio. Its products share type and geometry, and each keeps its own mark and accent. Do not mix them.</p>
+    <ul class="accents" style="margin-top:24px">
+      <li><i style="background:#b4ce37"></i><span><b>b4.run</b><code>#B4CE37</code></span></li>
+      <li><i style="background:#ffaf00"></i><span><b>Threadplane</b><code>#FFAF00</code></span></li>
+      <li><i style="background:#f9bb54"></i><span><b>hashbrown</b><code>#F9BB54</code></span></li>
+    </ul>
+  </div>
+</section>
+
+<section id="sheet" aria-labelledby="sheet-h">
+  <div class="wrap">
+    <div class="head">
+      <h2 id="sheet-h">Everything on one page</h2>
+      <p class="lede">The usage sheet, to print or to hand to someone in a hurry.</p>
+    </div>
+    <div class="grid two">
+      <figure><a href="usage-sheet.png" aria-label="Open the usage sheet"><img class="sheet" src="usage-sheet.png" width="1200" height="1800" loading="lazy" alt="Usage sheet with the logos, six main colors, clear space, the two typefaces, corner sizes and buttons. The same rules are on this page."></a></figure>
+      <div>
+        <ul class="rows files">
+          <li>Usage sheet <span><a href="usage-sheet.png" aria-label="Usage sheet, PNG">PNG</a><a href="usage-sheet.svg" aria-label="Usage sheet, SVG">SVG</a></span></li>
+          <li>Usage sheet, live text <span><a href="usage-sheet-source.svg" aria-label="Usage sheet with live text, SVG">SVG</a></span></li>
+          <li>Guidelines <span><a href="guidelines.md" aria-label="Guidelines, Markdown">Markdown</a></span></li>
+          <li>Usage notes <span><a href="usage-notes.md" aria-label="Usage notes, Markdown">Markdown</a></span></li>
+          <li>Asset manifest <span><a href="https://b4.run/brand/assets.json" aria-label="Asset manifest, JSON">JSON</a></span></li>
+          <li>Everything, with fonts <span><a href="https://b4.run/brand/b4-run-brand-assets.zip" aria-label="Brand kit, ZIP">ZIP</a></span></li>
+        </ul>
+        <p class="note small">Older lime and orange logos stay at their old addresses so links keep working. Please do not use them in new work.</p>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>B4 Family v2, December 2026. Built by <a style="min-height:0;display:inline" href="https://liveloveapp.com">LiveLoveApp</a>.</p>
+    <ul><li><a href="https://b4.run">b4.run</a></li><li><a href="https://github.com/cacheplane/b4run">GitHub</a></li></ul>
+  </div>
+</footer>
+</body>
 </html>

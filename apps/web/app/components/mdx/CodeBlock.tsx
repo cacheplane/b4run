@@ -135,21 +135,33 @@ function breakablePath(label: string): ReactNode {
   )
 }
 
+/** A file name: plain text for a single block, a pill tab when it has an `onClick`. */
 export function TabPill({
   label,
   active,
   onClick,
+  id,
+  controls,
 }: {
   readonly label: string
   readonly active: boolean
   readonly onClick?: () => void
+  readonly id?: string
+  readonly controls?: string
 }) {
-  const isButton = typeof onClick === "function"
-  if (isButton) {
+  if (onClick) {
     return (
-      <button type="button" onClick={onClick} data-code-tab role="tab" aria-selected={active}>
+      <button
+        type="button"
+        onClick={onClick}
+        data-code-tab
+        role="tab"
+        aria-selected={active}
+        tabIndex={active ? 0 : -1}
+        {...(id ? { id } : {})}
+        {...(controls ? { "aria-controls": controls } : {})}
+      >
         {breakablePath(label)}
-        {active ? <span aria-hidden data-code-active-marker /> : null}
       </button>
     )
   }

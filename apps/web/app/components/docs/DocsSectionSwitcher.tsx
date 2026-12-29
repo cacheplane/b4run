@@ -1,6 +1,7 @@
 import Link from "next/link"
 import { DOCS_AREAS, docsArea } from "./doc-sections"
 
+/** App | Framework: one pill track, the current audience raised on it. */
 export function DocsSectionSwitcher({
   pathname,
   onNavigate,
@@ -10,14 +11,13 @@ export function DocsSectionSwitcher({
 }) {
   const active = docsArea(pathname)
   return (
-    <nav aria-label="Documentation audience" className="mb-4 flex gap-1">
+    <nav aria-label="Documentation audience" data-ui="segmented" className="mb-4">
       {DOCS_AREAS.map((area) => (
         <Link
           key={area.id}
           href={area.href}
           {...(onNavigate ? { onClick: onNavigate } : {})}
           {...(active === area.id ? { "aria-current": "true" as const } : {})}
-          className={`inline-flex min-h-11 items-center rounded-control px-3 text-small font-semibold ${active === area.id ? "bg-relay-tint text-relay-ink" : "text-ink-muted hover:text-ink"}`}
         >
           {area.label}
         </Link>

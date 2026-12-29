@@ -64,6 +64,35 @@ describe("MDX hooks the CSS keys off", () => {
     expect(html).not.toContain("var a = 1")
   })
 
+  it("CodeGroup tabs move with the arrow keys and label their panel", async () => {
+    const container = document.createElement("div")
+    document.body.append(container)
+    const root = createRoot(container)
+    await act(async () =>
+      root.render(
+        <CodeGroup>
+          <pre data-language="ts">
+            <code>const a = 1</code>
+          </pre>
+          <pre data-language="js">
+            <code>var a = 1</code>
+          </pre>
+        </CodeGroup>,
+      ),
+    )
+    const tabs = [...container.querySelectorAll<HTMLElement>('[role="tab"]')]
+    expect(tabs.map((tab) => tab.tabIndex)).toEqual([0, -1])
+    tabs[0]?.focus()
+    await act(async () => {
+      tabs[0]?.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }))
+    })
+    expect(document.activeElement).toBe(tabs[1])
+    const panel = container.querySelector('[role="tabpanel"]')
+    expect(panel?.textContent).toContain("var a = 1")
+    expect(panel?.getAttribute("aria-labelledby")).toBe(tabs[1]?.id)
+    await act(async () => root.unmount())
+  })
+
   it("a code copy on /docs/* reports docs:copy_code_click with code_lang and not the code", async () => {
     history.replaceState(null, "", "/docs/x")
     Object.defineProperty(navigator, "clipboard", {

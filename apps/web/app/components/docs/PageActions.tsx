@@ -26,74 +26,6 @@ function aiPrompt(slug: string): string {
   return `Read this B4.run docs page and help me apply it to my project: ${pageUrl(slug)}`
 }
 
-function DotsIcon() {
-  return (
-    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-      <circle cx="3" cy="8" r="1.4" fill="currentColor" />
-      <circle cx="8" cy="8" r="1.4" fill="currentColor" />
-      <circle cx="13" cy="8" r="1.4" fill="currentColor" />
-    </svg>
-  )
-}
-
-function PageIcon() {
-  return (
-    <svg
-      width="14"
-      height="14"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-      <polyline points="14 2 14 8 20 8" />
-      <line x1="8" y1="13" x2="16" y2="13" />
-      <line x1="8" y1="17" x2="13" y2="17" />
-    </svg>
-  )
-}
-
-function ChatBubbleIcon() {
-  return (
-    <svg
-      width="14"
-      height="14"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
-    </svg>
-  )
-}
-
-function PencilIcon() {
-  return (
-    <svg
-      width="14"
-      height="14"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M12 20h9" />
-      <path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4z" />
-    </svg>
-  )
-}
-
 interface MenuItemBase {
   readonly key: string
   readonly icon: ReactNode
@@ -153,7 +85,7 @@ export function PageActions({ slug, promptBody }: PageActionsProps) {
     {
       kind: "link",
       key: "chatgpt",
-      icon: <ChatBubbleIcon />,
+      icon: <Icon name="chat" />,
       title: "Open in ChatGPT",
       subtitle: "Ask ChatGPT about this page",
       href: `https://chatgpt.com/?hints=search&q=${encodeURIComponent(aiPrompt(slug))}`,
@@ -161,7 +93,7 @@ export function PageActions({ slug, promptBody }: PageActionsProps) {
     {
       kind: "link",
       key: "claude",
-      icon: <ChatBubbleIcon />,
+      icon: <Icon name="chat" />,
       title: "Open in Claude",
       subtitle: "Ask Claude about this page",
       href: `https://claude.ai/new?q=${encodeURIComponent(aiPrompt(slug))}`,
@@ -169,7 +101,7 @@ export function PageActions({ slug, promptBody }: PageActionsProps) {
     {
       kind: "link",
       key: "github",
-      icon: <PencilIcon />,
+      icon: <Icon name="pencil" />,
       title: "Edit on GitHub",
       subtitle: "Suggest changes in a pull request",
       href: `${GITHUB_EDIT_BASE}/${sourceSlug(slug)}.mdx`,
@@ -249,13 +181,13 @@ export function PageActions({ slug, promptBody }: PageActionsProps) {
   function renderItem(item: MenuItem) {
     const body = (
       <>
-        <span className="mt-0.5 text-ink-muted shrink-0">{item.icon}</span>
+        <span className="flex h-5 items-center text-ink-muted shrink-0">{item.icon}</span>
         <span className="flex-1 min-w-0">
-          <span className="block text-sm font-medium text-ink">
+          <span className="block text-small font-medium text-ink">
             {item.title}
             {item.kind === "link" ? <span className="sr-only"> (opens in a new tab)</span> : null}
           </span>
-          <span className="block text-xs text-ink-muted leading-snug">{item.subtitle}</span>
+          <span className="block text-small text-ink-muted">{item.subtitle}</span>
         </span>
       </>
     )
@@ -293,12 +225,16 @@ export function PageActions({ slug, promptBody }: PageActionsProps) {
   }
 
   return (
-    <div data-page-actions ref={containerRef} className="relative flex items-center gap-2">
+    <div
+      data-page-actions
+      ref={containerRef}
+      className="relative -mr-3 flex shrink-0 items-center md:mr-0 md:gap-2"
+    >
       <CopyStatus
         state={state}
         messages={STATUS_MESSAGES[copied]}
         // Out of flow, so the result never shifts the buttons.
-        className="absolute right-0 top-full mt-1 text-xs text-ink-muted whitespace-nowrap"
+        className="absolute right-0 top-full mt-1 text-small text-ink-muted whitespace-nowrap"
       />
       <Button
         variant="ghost"
@@ -309,10 +245,10 @@ export function PageActions({ slug, promptBody }: PageActionsProps) {
           void copy(pageMarkdown(slug))
         }}
         title="Copy this page as Markdown, for pasting into an LLM"
-        className="shrink-0"
+        className="shrink-0 max-md:w-11 max-md:px-0"
       >
-        {state === "copied" && copied === "page" ? <Icon name="check" /> : <PageIcon />}
-        Copy page
+        <Icon name={state === "copied" && copied === "page" ? "check" : "page"} />
+        <span className="max-md:sr-only">Copy page</span>
       </Button>
 
       <Button
@@ -331,7 +267,7 @@ export function PageActions({ slug, promptBody }: PageActionsProps) {
         aria-label="More page actions"
         className="shrink-0 lg:min-h-8 lg:w-8"
       >
-        <DotsIcon />
+        <Icon name="more" />
       </Button>
 
       {open && (
@@ -341,7 +277,7 @@ export function PageActions({ slug, promptBody }: PageActionsProps) {
           role="menu"
           aria-labelledby={triggerId}
           onKeyDown={onMenuKeyDown}
-          className="absolute right-0 top-full mt-2 w-72 z-30 py-1"
+          className="absolute right-3 md:right-0 top-full mt-2 w-80 z-30"
         >
           {items.map(renderItem)}
         </div>

@@ -42,13 +42,25 @@ describe("docs-only callout labels, and the search dialog styled without a docs 
     const elsewhere = await render(<Callout type={type}>Keep this body</Callout>)
     expect(elsewhere.textContent).not.toContain(label)
   })
+  it("says a titled warning's tone to screen readers, and accepts the long spelling", async () => {
+    const container = await render(
+      <Callout type="warning" title="Not for navigation">
+        Body
+      </Callout>,
+    )
+    expect(container.querySelector('[data-callout-type="warn"]')).not.toBeNull()
+    expect(container.querySelector("[data-callout-label] .sr-only")?.textContent).toBe("Warning: ")
+  })
   it("keeps custom callout titles and hooks the site-wide search dialog to ui.css", async () => {
     const container = await render(
       <DocsCalloutLabelsProvider>
         <Callout title="Before you deploy">Body</Callout>
       </DocsCalloutLabelsProvider>,
     )
-    expect(container.textContent).toContain("Before you deploy")
+    // One heading: the title replaces the generic "Info" label.
+    expect(container.querySelectorAll("[data-callout-label]")).toHaveLength(1)
+    expect(container.querySelector("[data-callout-label]")?.textContent).toBe("Before you deploy")
+    expect(container.querySelector("[data-callout-icon] svg")).not.toBeNull()
     // The search dialog is mounted in the site header, outside any docs
     // layout; ui.css styles it through data-docs-search-dialog (the scrim on
     // the dialog, the panel as its first child), so no docs-only scope exists.

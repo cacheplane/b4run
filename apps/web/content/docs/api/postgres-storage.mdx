@@ -1,5 +1,7 @@
 # @b4run/postgres-storage
 
+Postgres persistence for checkpoints, threads, and permissions.
+
 ## Use this when
 
 Use this package when a deployed B4.run application needs shared durable checkpoints, Agent Protocol threads, and permission grants across instances. Each permissions-store instance caches grants and observes another instance's writes after its next `load()`. The root accepts a structural pool for Node or edge hosts. `/node` adds `pg` connection-string convenience.

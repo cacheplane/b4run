@@ -2,6 +2,7 @@
 
 import posthog from "posthog-js"
 import { type FormEvent, useState } from "react"
+import { Button } from "../components/ui/Button"
 import { track } from "../lib/analytics/client"
 import { SIGNAL_EVENTS } from "../lib/analytics/events"
 import {
@@ -78,10 +79,14 @@ export function FounderUpdatesForm() {
   }
 
   const field =
-    "w-full border border-ink-muted/40 bg-transparent px-3 py-2 text-ink focus:outline-none focus:ring-2"
+    "min-h-11 w-full rounded-control border border-rule-strong bg-page px-3 py-2 text-body-docs font-normal text-ink"
   return (
-    <form onSubmit={onSubmit} className="mt-8 flex flex-col gap-4">
-      <label className="flex flex-col gap-1 text-sm text-ink">
+    <form
+      onSubmit={onSubmit}
+      data-ui="panel"
+      className="mt-8 flex max-w-(--prose-max) flex-col gap-5"
+    >
+      <label className="flex flex-col gap-2 text-small font-semibold text-ink">
         Email
         <input
           type="email"
@@ -93,7 +98,7 @@ export function FounderUpdatesForm() {
           className={field}
         />
       </label>
-      <label className="flex flex-col gap-1 text-sm text-ink">
+      <label className="flex flex-col gap-2 text-small font-semibold text-ink">
         What are you building? (optional)
         <textarea
           name="message"
@@ -114,20 +119,20 @@ export function FounderUpdatesForm() {
         onChange={(event) => setTrap(event.target.value)}
         style={{ position: "absolute", left: "-10000px", width: 1, height: 1, opacity: 0 }}
       />
-      <div className="flex flex-col gap-3">
-        <button
-          type="submit"
-          disabled={state === "sending"}
-          className="self-start bg-ink px-4 py-2 text-sm font-medium text-page disabled:opacity-60"
-        >
+      <div className="flex flex-col gap-4">
+        <Button type="submit" disabled={state === "sending"} className="self-start">
           Send me updates
-        </button>
-        <p className="text-sm text-ink-muted">
-          {FOUNDER_UPDATES_DISCLOSURE} See the <a href="/privacy">privacy policy</a>.
+        </Button>
+        <p className="text-small text-ink-muted">
+          {FOUNDER_UPDATES_DISCLOSURE} See the{" "}
+          <a href="/privacy" className="text-ink underline underline-offset-3">
+            privacy policy
+          </a>
+          .
         </p>
       </div>
       {state === "failed" ? (
-        <p role="alert" className="text-sm text-ink">
+        <p role="alert" className="text-small text-danger">
           That did not go through. Please try again in a moment.
         </p>
       ) : null}

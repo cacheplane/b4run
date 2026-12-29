@@ -8,9 +8,8 @@ import styles from "./diagrams.module.css"
  * 1:1 on a desktop: boxes are 40, 56, 64 or 80 tall, gutters are 16, and a
  * box's text starts 16 in from its left edge.
  *
- * Boxes say what a part is: app code (paper), a B4.run package (relay tint
- * with a relay bar), an open-source library (sunk), an external service
- * (dashed), or a person's approval (warn).
+ * Boxes say what a part is: app code (white), a B4.run package (relay
+ * tint), an open-source library (raised grey), an external service (dashed), or a person's approval (warn).
  */
 
 type Kind = "app" | "b4" | "lib" | "ext" | "gate"
@@ -34,7 +33,6 @@ function Box({ x, y, w, h, kind, title, lines = [], mono = false }: BoxProps) {
     <g>
       {/* Half-pixel inset so a 1px stroke lands on whole pixels. */}
       <rect x={x + 0.5} y={y + 0.5} width={w - 1} height={h - 1} className={styles[kind]} />
-      {kind === "b4" ? <rect x={x} y={y} width={4} height={h} className={styles.accent} /> : null}
       <text x={x + 16} y={titleY} className={mono ? styles.code : styles.title}>
         {title}
       </text>
@@ -89,7 +87,6 @@ function Strip({
   return (
     <g>
       <rect x={x + 0.5} y={y + 0.5} width={w - 1} height={23} className={styles[kind]} />
-      {kind === "b4" ? <rect x={x} y={y} width={4} height={24} className={styles.accent} /> : null}
       <text
         x={x + 16}
         y={y + 16}
@@ -178,9 +175,6 @@ function Legend({ y, kinds }: { readonly y: number; readonly kinds: readonly Kin
         return (
           <g key={item.kind}>
             <rect x={x + 0.5} y={y + 0.5} width={15} height={15} className={styles[item.kind]} />
-            {item.kind === "b4" ? (
-              <rect x={x} y={y} width={4} height={16} className={styles.accent} />
-            ) : null}
             <text x={x + 24} y={y + 12} className={styles.legendText}>
               {item.label}
             </text>
@@ -787,9 +781,6 @@ export function NavlogFilesDiagram() {
               <>
                 <path d={`M${textEnd + 8} ${y + 16.5} H${360}`} className={styles.leader} />
                 <rect x={368.5} y={y + 4.5} width={279} height={23} className={styles[row.kind]} />
-                {row.kind === "b4" ? (
-                  <rect x={368} y={y + 4} width={4} height={24} className={styles.accent} />
-                ) : null}
                 <text x={384} y={y + 20} className={styles.label}>
                   {row.becomes}
                 </text>

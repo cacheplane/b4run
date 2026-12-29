@@ -2,12 +2,12 @@
   container-type: inline-size;
   --panel: var(--color-page);
   border: 1px solid var(--color-rule);
-  border-radius: var(--radius-frame);
+  border-radius: var(--radius-card);
   color: var(--color-ink);
   background: var(--color-surface);
   font-family: var(--font-sans);
-  font-size: 14px;
-  margin-block: 2rem;
+  font-size: var(--text-small);
+  margin-block: var(--space-8);
   min-width: 0;
   overflow: clip;
 }
@@ -26,7 +26,7 @@
 }
 .header h3 {
   margin: 0;
-  font-size: 16px;
+  font-size: var(--text-body-docs);
   font-weight: 600;
 }
 .header span,
@@ -38,13 +38,13 @@
 .detailFooter,
 .empty {
   color: var(--color-ink-muted);
-  font-size: 12px;
+  font-size: var(--text-micro);
 }
 .inspector button,
 .inspector select {
   min-height: 44px;
   border: 1px solid transparent;
-  border-radius: var(--radius-control);
+  border-radius: var(--radius-pill);
   padding: 8px 12px;
   color: var(--color-ink);
   background: transparent;
@@ -52,6 +52,7 @@
   cursor: pointer;
 }
 .inspector select {
+  border-radius: var(--radius-menu);
   border-color: var(--color-rule-strong);
   background: var(--panel);
   max-width: 100%;
@@ -112,7 +113,7 @@
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   overflow: auto;
-  font: 12px / 1.7 var(--font-mono);
+  font: var(--text-micro) / 1.7 var(--font-mono);
   color: var(--color-ink);
   background: transparent;
   margin: 0;
@@ -120,7 +121,7 @@
   border: 0;
 }
 .message .value {
-  font: 14px / 1.65 var(--font-sans);
+  font: var(--text-small) / 1.6 var(--font-sans);
   margin: 0;
 }
 
@@ -133,8 +134,9 @@
   display: flex;
   align-items: center;
   gap: 8px;
+  border-radius: var(--radius-control);
   text-align: left;
-  font-size: 12px;
+  font-size: var(--text-micro);
 }
 .itemState {
   margin-left: auto;
@@ -188,16 +190,16 @@
 }
 .detailHeading h4 {
   margin: 0;
-  font-size: 14px;
+  font-size: var(--text-small);
   font-weight: 600;
 }
 .segmented {
   display: flex;
-  border-radius: var(--radius-control);
+  border-radius: var(--radius-pill);
   background: var(--color-surface);
 }
 .segmented button {
-  font-size: 12px;
+  font-size: var(--text-micro);
 }
 .detailBody {
   flex: 1;
@@ -218,7 +220,7 @@
 }
 .treeBranch,
 .treeLeaf {
-  font: 12px / 1.8 var(--font-mono);
+  font: var(--text-micro) / 1.7 var(--font-mono);
 }
 .treeBranch summary {
   cursor: pointer;
@@ -226,7 +228,7 @@
   padding-block: 4px;
 }
 .treeChildren {
-  padding-left: 14px;
+  padding-left: 16px;
   border-left: 1px solid var(--color-rule);
   margin-left: 4px;
 }
@@ -269,7 +271,7 @@
   display: flex;
   justify-content: space-between;
   gap: 8px;
-  font-size: 12px;
+  font-size: var(--text-micro);
 }
 .scrubber {
   width: 100%;
@@ -282,7 +284,7 @@
   display: flex;
   gap: 4px;
   color: var(--color-ink-muted);
-  font-size: 11px;
+  font-size: var(--text-micro);
 }
 .turnSegments span {
   border-top: 2px solid var(--color-rule-strong);
@@ -295,7 +297,7 @@
   margin-top: 4px;
 }
 .moments button {
-  font-size: 12px;
+  font-size: var(--text-micro);
   padding-inline: 8px;
 }
 .momentName {
@@ -333,7 +335,7 @@
 .sourceCode {
   overflow: auto;
   max-height: 460px;
-  font: 12px / 1.7 var(--font-mono);
+  font: var(--text-micro) / 1.7 var(--font-mono);
   background: var(--panel);
   border: 1px solid var(--color-rule);
   border-radius: var(--radius-menu);
@@ -416,7 +418,7 @@
   min-height: 44px;
   display: inline-flex;
   align-items: center;
-  font-size: 12px;
+  font-size: var(--text-micro);
   text-underline-offset: 3px;
 }
 .controls {
@@ -435,10 +437,10 @@
 }
 @container (max-width: 400px) {
   .playerMeta {
-    font-size: 11px;
+    font-size: var(--text-micro);
   }
   .clock {
-    font-size: 10px;
+    font-size: var(--text-micro);
   }
   .transport button {
     width: 44px;
@@ -446,7 +448,7 @@
 }
 
 .turnHeading {
-  font-size: 12px;
+  font-size: var(--text-micro);
   color: var(--color-ink-muted);
   padding-block: 8px;
   border-bottom: 1px solid var(--color-rule);

@@ -11,6 +11,10 @@ export default function Page() {
   return (
     <AppPage>
       <h1>Agent Workspace on iPhone</h1>
+      <p>
+        The iPhone app is coming soon. Once it is on your iPhone, these steps connect it to your
+        Mac.
+      </p>
       <h2>Pair your iPhone</h2>
       <ol>
         <li>On your Mac, open Agent Workspace and choose "Add your iPhone".</li>

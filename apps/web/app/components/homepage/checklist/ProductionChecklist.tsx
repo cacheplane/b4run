@@ -32,9 +32,10 @@ export function ProductionChecklist() {
   const motionRef = useRef(false)
   const flipRef = useRef<Flip | null>(null)
   const [open, setOpen] = useState<ReadonlySet<ChecklistId>>(EVERY_ID)
-  const [turn, setTurn] = useState<{ readonly id: ChecklistId; readonly count: number } | null>(
-    null,
-  )
+  const [turn, setTurn] = useState<{
+    readonly id: ChecklistId
+    readonly count: number
+  } | null>(null)
   const [focusTarget, setFocusTarget] = useState<ChecklistId | null>(null)
   const [announcement, setAnnouncement] = useState("")
   const done = open.size === checklist.length
@@ -86,7 +87,12 @@ export function ProductionChecklist() {
     flipRef.current = gsap.fromTo(
       face,
       { rotateY: -90 },
-      { rotateY: 0, duration: 0.3, ease: "power2.out", clearProps: "transform" },
+      {
+        rotateY: 0,
+        duration: 0.3,
+        ease: "power2.out",
+        clearProps: "transform",
+      },
     )
   }, [turn])
 
@@ -129,7 +135,7 @@ export function ProductionChecklist() {
         </span>
       </p>
       <ol className={styles.grid}>
-        {checklist.map((item, index) => {
+        {checklist.map((item) => {
           const on = open.has(item.id)
           return (
             <li key={item.id} className={styles.tile} data-item={item.id} data-open={on}>
@@ -140,10 +146,10 @@ export function ProductionChecklist() {
                 aria-pressed={on}
                 onClick={() => toggle(item)}
               >
-                <span className={styles.number} aria-hidden="true">
-                  {String(index + 1).padStart(2, "0")}
-                </span>
                 <span>{item.title}</span>
+                <span className={styles.sign} aria-hidden="true">
+                  {on ? "−" : "+"}
+                </span>
               </button>
               <div className={styles.faces}>
                 <p
@@ -163,8 +169,8 @@ export function ProductionChecklist() {
                   inert={on ? undefined : true}
                 >
                   <p className={styles.answer}>{item.handledBy}</p>
-                  {item.file && <p className={styles.file}>{item.file}</p>}
                   <pre className={styles.code}>
+                    {item.file && <span className={styles.file}>{item.file}</span>}
                     <code>
                       {item.code.split("\n").map((line, lineIndex) => (
                         // biome-ignore lint/suspicious/noArrayIndexKey: An excerpt is static; a line's index is its identity.
@@ -177,7 +183,9 @@ export function ProductionChecklist() {
                       ))}
                     </code>
                   </pre>
-                  <a href={item.docsHref}>{item.docsLabel} →</a>
+                  <a data-ui="text-link" href={item.docsHref}>
+                    {item.docsLabel}
+                  </a>
                 </div>
               </div>
             </li>

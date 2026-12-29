@@ -1,69 +1,199 @@
-.card {
-  padding: 28px;
+/* Blog cards, post chrome and the closing panel. Sizes come from the type and
+   space tokens; the container, panel, card and chip come from ui.css. */
+
+/* The date, kind and length under a title: one muted line, dots between. */
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0;
+  font-size: var(--text-small);
+  line-height: var(--text-small--line-height);
+  color: var(--color-ink-muted);
+}
+.meta > * + *::before {
+  content: "·" / "";
+  margin-inline: var(--space-2);
+}
+
+/* ---- Index and tag pages ---- */
+.grid {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+@media (min-width: 48rem) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 64rem) {
+  .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.grid > li {
+  display: flex;
+}
+a.card {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+.card h2 {
+  margin: 0;
+  font-size: var(--text-lede);
+  line-height: var(--text-h3--line-height);
+  font-weight: 600;
+  letter-spacing: var(--text-h3--letter-spacing);
+}
+.card p {
+  margin: var(--space-3) 0 var(--space-6);
+  font-size: var(--text-small);
+  line-height: var(--text-small--line-height);
+  color: var(--color-ink-muted);
+}
+.card .meta {
+  margin: auto 0 0;
 }
 .featured {
-  padding: 36px;
-  margin-bottom: 24px;
-  background: var(--color-relay-tint);
-}
-/* Block-level so the badge is exactly as tall as the essay eyebrow (16px) and
-   titles in the same card row line up. */
-.version {
   display: block;
-  border-radius: var(--radius-pill);
-  width: fit-content;
-  font:
-    11px / 12px var(--font-mono),
-    monospace;
-  padding: 2px 8px;
+  margin-bottom: var(--space-4);
+  text-decoration: none;
+  transition: background-color 150ms var(--ease-out);
+}
+.featured:hover {
+  background: color-mix(in srgb, var(--color-relay-tint) 94%, var(--color-ink));
+}
+.featured h2 {
+  max-width: 24ch;
+  margin: 0;
+  font-size: var(--text-section);
+  line-height: var(--text-section--line-height);
+  font-weight: var(--text-section--font-weight);
+  letter-spacing: var(--text-section--letter-spacing);
+}
+.featured p {
+  max-width: 60ch;
+  margin: var(--space-5) 0 var(--space-8);
+  font-size: var(--text-lede);
+  line-height: var(--text-lede--line-height);
+  color: var(--color-relay-ink);
+}
+.featured .meta {
+  margin: 0;
+  font-size: var(--text-small);
+  line-height: var(--text-small--line-height);
+  color: var(--color-relay-ink);
+}
+
+/* ---- Post ---- */
+.postHeader {
+  max-width: none; /* the rule spans the column; the text inside keeps the measure */
+  margin-bottom: var(--space-10);
+  padding-bottom: var(--space-8);
+  border-bottom: 1px solid var(--color-rule);
+}
+.postHeader :is(h1, p) {
+  max-width: var(--prose-max);
+}
+.postHeader h1 {
+  margin-bottom: var(--space-4);
+}
+.postHeader p:not(.meta) {
+  margin-bottom: var(--space-4);
+  font-size: var(--text-lede);
+  line-height: var(--text-lede--line-height);
+  color: var(--color-ink-muted);
+}
+.postHeader .meta {
+  margin: 0;
+}
+.author {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.author img {
+  border-radius: 50%;
+}
+.author a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--control-lg);
+  text-decoration: underline;
+  text-decoration-color: var(--color-rule-strong);
+  text-underline-offset: 3px;
+}
+.author a:hover {
+  text-decoration-color: currentColor;
+}
+.rail {
+  font-size: var(--text-small);
+  line-height: var(--text-small--line-height);
+}
+.rail > dl {
+  display: grid;
+  gap: var(--space-6);
+  margin: 0;
+  padding: var(--space-6) var(--space-3) 0;
+}
+.rail dt {
+  color: var(--color-ink-muted);
+}
+.rail dd {
+  margin: 0;
+}
+.rail .tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+a.back {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--control-lg);
+  padding-inline: var(--space-3);
+}
+/* A surface chip would vanish on the surface-coloured rail. */
+.rail [data-ui="chip"] {
+  background: var(--color-surface-raised);
+}
+.rail [data-ui="chip"]:hover {
   background: var(--color-relay-tint);
   color: var(--color-relay-ink);
 }
-.cta {
-  padding: 64px 0;
-  background: var(--color-panel);
-  color: var(--color-panel-ink);
-  --color-focus: var(--color-panel-accent);
+.closing {
+  display: grid;
+  gap: var(--space-16);
+  margin-top: var(--space-16);
 }
-/* Same column as the blog index (max-w-[960px] px-6 md:px-8). */
-.ctaInner {
-  max-width: 960px;
-  margin: auto;
-  padding-inline: 24px;
-}
-@media (min-width: 48rem) {
-  .ctaInner {
-    padding-inline: 32px;
-  }
-}
+/* ---- Closing panel ---- */
 .cta h2 {
-  font:
-    600 clamp(32px, 5vw, 56px) / 1.1 var(--font-sans),
-    sans-serif;
-  letter-spacing: -0.04em;
+  margin: 0;
+  font-size: var(--text-h2);
+  line-height: var(--text-h2--line-height);
+  font-weight: var(--text-h2--font-weight);
+  letter-spacing: var(--text-h2--letter-spacing);
 }
 .cta p {
-  margin: 20px 0;
   max-width: 55ch;
-  color: var(--color-panel-muted);
+  margin: var(--space-3) 0 var(--space-6);
+  color: var(--color-ink-muted);
+}
+/* The command chip is surface-coloured by default; on this panel it is white. */
+.cta [data-ui="copy-command"] > button {
+  background: var(--color-page);
+}
+.cta [data-ui="copy-command"] > button:hover {
+  background: var(--color-surface-raised);
 }
 .ctaLinks {
   display: flex;
   flex-wrap: wrap;
-  gap: 20px;
-  align-items: center;
-}
-.ctaLinks > a {
-  display: inline-flex;
-  min-height: 44px;
-  align-items: center;
-  text-decoration: underline;
-  text-underline-offset: 4px;
-  text-decoration-color: var(--color-panel-accent);
-}
-@media (max-width: 600px) {
-  .card,
-  .featured {
-    padding: 24px;
-  }
+  gap: 0 var(--space-6);
+  margin-top: var(--space-3);
 }

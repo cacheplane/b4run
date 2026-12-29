@@ -13,7 +13,6 @@ import {
 } from "react"
 import { track } from "../../lib/analytics/client"
 import { SIGNAL_EVENTS } from "../../lib/analytics/events"
-import { Button } from "../ui/Button"
 import { Icon } from "../ui/Icon"
 import { type DocsArea, docsArea } from "./doc-sections"
 import {
@@ -69,22 +68,19 @@ const SHORTCUTS = "Meta+K Control+K /"
 /** The docs sidebar's full-width search field button. */
 export function DocsSearchTrigger() {
   return (
-    <Button
-      variant="secondary"
+    <button
+      type="button"
       onClick={openDocsSearch}
       onPointerEnter={() => void loadDocsSearchIndex().catch(() => {})}
       onFocus={() => void loadDocsSearchIndex().catch(() => {})}
       aria-haspopup="dialog"
       aria-keyshortcuts={SHORTCUTS}
       data-docs-search-trigger
-      className="w-full justify-between mb-4 bg-page font-normal"
     >
-      <span className="flex items-center gap-2">
-        <Icon name="search" />
-        Search docs
-      </span>
+      <Icon name="search" />
+      Search docs
       <SearchShortcutHint />
-    </Button>
+    </button>
   )
 }
 
@@ -336,7 +332,7 @@ export function DocsSearch() {
               setScope(event.target.value as DocsArea | "all")
               setActive(0)
             }}
-            className="min-h-11 rounded-control border border-rule-strong bg-page px-3"
+            className="min-h-11 rounded-control border border-rule-strong bg-page px-3 text-body-docs md:text-small"
           >
             <option value="app">App</option>
             <option value="framework">Framework</option>
@@ -392,7 +388,7 @@ export function DocsSearch() {
                   if (!selected) setActive(i)
                 }}
                 onClick={() => navigate(hit.href)}
-                className="cursor-pointer px-4 py-2.5"
+                className="cursor-pointer px-4 py-2"
               >
                 <span className="block whitespace-nowrap text-xs text-ink-muted">
                   {(hit.area ?? docsArea(hit.href)) === "app" ? "App" : "Framework"} · {hit.section}

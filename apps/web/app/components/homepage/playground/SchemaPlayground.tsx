@@ -1,6 +1,7 @@
 "use client"
 import { useState } from "react"
 import { hangForHtml } from "../code-hang"
+import demo from "../demo.module.css"
 import styles from "./playground.module.css"
 import type { PlaygroundVariant } from "./types"
 
@@ -44,7 +45,11 @@ export function SchemaPlayground({
 }: {
   readonly variants: readonly PlaygroundVariant[]
 }) {
-  const [flags, setFlags] = useState<Flags>({ formal: false, language: false, jsdoc: true })
+  const [flags, setFlags] = useState<Flags>({
+    formal: false,
+    language: false,
+    jsdoc: true,
+  })
   const [before, setBefore] = useState<readonly string[] | null>(null)
   const [announcement, setAnnouncement] = useState("")
   const variant = pick(variants, flags)
@@ -61,7 +66,7 @@ export function SchemaPlayground({
   }
 
   return (
-    <div className={styles.playground}>
+    <div data-code-frame className={styles.playground}>
       <fieldset className={styles.toggles} aria-label="Change greet.ts">
         {TOGGLES.map(({ flag, label }) => (
           <button
@@ -84,13 +89,13 @@ export function SchemaPlayground({
           {/* Every variant stays mounted, stacked in one grid cell, so the
               tallest one reserves the space and toggling never shifts layout.
               Only the active variant is visible or reachable. */}
-          <div className={styles.stage}>
+          <div className={demo.stage}>
             {variants.map((item) => {
               const active = item.id === variant.id
               return (
                 <pre
                   key={item.id}
-                  className={styles.code}
+                  className={`${demo.code} ${styles.code}`}
                   data-active={active}
                   aria-hidden={active ? undefined : true}
                   inert={active ? undefined : true}
@@ -117,13 +122,13 @@ export function SchemaPlayground({
         </section>
         <section className={styles.pane} aria-label="What the model sees">
           <p className={styles.paneLabel}>What the model sees</p>
-          <div className={styles.stage}>
+          <div className={demo.stage}>
             {variants.map((item) => {
               const active = item.id === variant.id
               return (
                 <pre
                   key={item.id}
-                  className={styles.code}
+                  className={`${demo.code} ${styles.code}`}
                   data-active={active}
                   aria-hidden={active ? undefined : true}
                   inert={active ? undefined : true}

@@ -1,20 +1,17 @@
 "use client"
 
 import { useEffect, useRef } from "react"
-import { docsArea } from "./doc-sections"
+import { Icon } from "../ui/Icon"
+import { DOCS_AREAS, docsArea } from "./doc-sections"
 import { IntentLink } from "./IntentLink"
 import { navFor } from "./nav"
 
 interface Props {
   readonly pathname: string
-  /** `sidebar`: the desktop rail; `menu`: the mobile menu sheet (44px rows). */
+  /** `sidebar`: the sticky rail; `menu`: the mobile menu sheet. Rows are sized in ui.css. */
   readonly variant: "sidebar" | "menu"
   readonly onNavigate?: () => void
 }
-
-// The focus ring is global (base.css); the marker is hidden so the › is the only glyph.
-const SUMMARY_CLASS =
-  "flex cursor-pointer list-none items-center justify-between rounded-control px-3 text-ink hover:bg-surface-raised transition-colors [&::-webkit-details-marker]:hidden"
 
 /** Scroll `item` into the middle third of its scrolling ancestor, if it is out of view. */
 function revealInScroller(item: HTMLElement) {
@@ -44,46 +41,45 @@ export function DocsNavGroups({ pathname, variant, onNavigate }: Props) {
     if (variant === "sidebar") revealInScroller(current)
   }, [pathname, variant])
 
-  const menu = variant === "menu"
   const area = docsArea(pathname)
+  const areas = DOCS_AREAS.filter(({ id }) => area === null || id === area)
   return (
-    <nav ref={navRef} aria-label="Documentation" className={menu ? "space-y-2" : "space-y-1 mt-2"}>
-      {(area ? navFor(area) : []).map((section) => {
-        const activeSection = section.items.some((item) => item.href === pathname)
-        return (
-          <details key={section.label} open={activeSection} className="group">
-            <summary className={`${SUMMARY_CLASS} ${menu ? "min-h-11 py-2" : "py-1.5"}`}>
-              <span className="text-small font-semibold">{section.label}</span>
-              <span aria-hidden className="text-xs transition-transform group-open:rotate-90">
-                ›
-              </span>
-            </summary>
-            <ul className={menu ? "mt-0.5 space-y-0.5" : "mt-0.5 mb-3 space-y-0.5"}>
-              {section.items.map((item) => {
-                const active = pathname === item.href
-                return (
-                  <li key={item.href}>
-                    <IntentLink
-                      href={item.href}
-                      {...(onNavigate ? { onClick: onNavigate } : {})}
-                      {...(active ? { "aria-current": "page" as const } : {})}
-                      {...(menu ? {} : { "data-docs-nav-item": "" })}
-                      data-ui="nav-item"
-                      className={
-                        menu
-                          ? "flex min-h-11 items-center text-small px-3 py-2"
-                          : "text-small px-3 py-1.5"
-                      }
-                    >
-                      {item.label}
-                    </IntentLink>
-                  </li>
-                )
-              })}
-            </ul>
-          </details>
-        )
-      })}
+    <nav ref={navRef} aria-label="Documentation" className="mt-4 space-y-1">
+      {areas.map(({ id, label }) => (
+        <div key={id} className="space-y-1">
+          {/* Outside both audiences (the docs landing) the rail lists each. */}
+          {area ? null : <p className="px-3 pt-4 text-small text-ink-muted">{label}</p>}
+          {navFor(id).map((section) => {
+            const activeSection = section.items.some((item) => item.href === pathname)
+            return (
+              <details key={section.label} open={activeSection}>
+                <summary data-ui="nav-group">
+                  <span>{section.label}</span>
+                  <Icon name="chevronRight" />
+                </summary>
+                <ul className="mb-4">
+                  {section.items.map((item) => {
+                    const active = pathname === item.href
+                    return (
+                      <li key={item.href}>
+                        <IntentLink
+                          href={item.href}
+                          {...(onNavigate ? { onClick: onNavigate } : {})}
+                          {...(active ? { "aria-current": "page" as const } : {})}
+                          {...(variant === "sidebar" ? { "data-docs-nav-item": "" } : {})}
+                          data-ui="nav-item"
+                        >
+                          {item.label}
+                        </IntentLink>
+                      </li>
+                    )
+                  })}
+                </ul>
+              </details>
+            )
+          })}
+        </div>
+      ))}
     </nav>
   )
 }

@@ -34,6 +34,9 @@ export const CTA_IDS = [
   "footer_updates",
   "footer_download",
   "footer_framework",
+  "home_download",
+  "home_app_docs",
+  "home_framework",
   "home_scaffold",
   "home_get_started",
   "home_github",
@@ -41,6 +44,8 @@ export const CTA_IDS = [
   "blog_cta_get_started",
   "blog_cta_updates",
   "docs_prompt_copy",
+  "download_mac_zip",
+  "download_beta_releases",
 ] as const
 
 export type CtaId = (typeof CTA_IDS)[number]

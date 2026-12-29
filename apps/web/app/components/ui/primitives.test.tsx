@@ -29,10 +29,9 @@ describe("primitive styles", () => {
   })
 
   it("compact button sizes apply only from 1024px, so touch targets stay 44px", () => {
-    const small = ui.indexOf("min-height: var(--control-sm)")
-    expect(ui.lastIndexOf("@media (min-width: 64rem)", small)).toBeGreaterThan(
-      ui.indexOf('[data-ui="button"][data-size="icon"]'),
-    )
+    const buttons = ui.indexOf('[data-ui="button"][data-size="icon"]')
+    const small = ui.indexOf("min-height: var(--control-sm)", buttons)
+    expect(ui.lastIndexOf("@media (min-width: 64rem)", small)).toBeGreaterThan(buttons)
   })
 
   it("cards and callouts are borderless tints", () => {

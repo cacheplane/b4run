@@ -17,7 +17,7 @@ export function HeadingAnchor({ id, label }: { readonly id: string; readonly lab
           void copy(`${window.location.origin}${window.location.pathname}#${id}`)
         }}
         // prose.css underlines links from @layer components, so the utility wins.
-        className="inline-flex h-7 w-7 items-center justify-center text-base font-normal text-ink-muted no-underline opacity-0 transition-opacity hover:text-ink focus-visible:opacity-100 group-hover/heading:opacity-100 [@media(hover:none)]:opacity-100"
+        className="inline-flex h-6 w-6 items-center justify-center text-base font-normal text-ink-muted no-underline opacity-0 transition-opacity hover:text-ink focus-visible:opacity-100 group-hover/heading:opacity-100 [@media(hover:none)]:opacity-100"
       >
         <span aria-hidden>#</span>
         <span className="sr-only">Copy link to section: {label}</span>

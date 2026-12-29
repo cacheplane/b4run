@@ -189,14 +189,19 @@
     align-items: center;
     justify-content: space-between;
     gap: var(--space-2);
-    min-height: var(--control-lg);
-    padding-inline: var(--space-5) var(--space-3);
+    min-height: var(--space-12);
+    padding-inline: var(--space-5) var(--space-2);
     background: var(--color-panel-strip);
     border-bottom: 1px solid var(--color-panel-rule);
   }
   /* Tabs wrap instead of scrolling (see CodeHeaderRow). */
   [data-code-header] > :first-child {
     min-width: 0;
+  }
+  /* A CodeGroup's tab pills sit 8px in, so their labels keep the text edge. */
+  [data-code-header]:has([role="tablist"]) {
+    padding-block: var(--space-1);
+    padding-inline-start: var(--space-2);
   }
   [data-code-header] > :last-child {
     display: inline-flex;
@@ -235,11 +240,20 @@
   [data-code-tab]:hover {
     color: var(--color-panel-ink);
   }
-  [data-code-active-marker] {
-    position: absolute;
-    inset: auto 0 -1px;
-    height: 2px;
-    background: var(--color-panel-accent);
+  [data-code-tab][role="tab"] {
+    padding-inline: var(--space-3);
+    border-radius: var(--radius-pill);
+    transition:
+      color 150ms var(--ease-out),
+      background-color 150ms var(--ease-out);
+  }
+  [data-code-tab][role="tab"][aria-selected="true"] {
+    background: var(--color-panel-rule);
+  }
+  @media (min-width: 64rem) {
+    [data-code-tab][role="tab"] {
+      min-height: var(--control-sm);
+    }
   }
   [data-code-copy] {
     position: relative;
@@ -431,36 +445,75 @@
     background: color-mix(in srgb, var(--color-panel-removed) 15%, transparent);
   }
 
-  /* ---- Callouts: a tinted card, no border, no accent bar ---- */
+  /* ---- Callouts: a tinted card, no border, no accent bar. The icon and the
+     title share the first line; the body hangs under the title. ---- */
   [data-callout-type] {
-    padding: var(--space-5) var(--space-6);
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: var(--space-3);
+    padding: var(--space-5);
     border-radius: var(--radius-card);
     background: var(--color-surface);
     color: var(--color-ink);
   }
-  [data-callout-label] {
-    margin: 0 0 var(--space-1);
-    font-size: var(--text-small);
-    line-height: var(--text-small--line-height);
+  /* The icon box is one text line high, so it centres on the first line. */
+  [data-callout-icon] {
+    display: inline-flex;
+    align-items: center;
+    height: calc(var(--text-body-docs) * var(--text-body-docs--line-height));
+    color: var(--color-ink-muted);
+  }
+  [data-callout-type] p[data-callout-label] {
+    margin: 0;
+    font-size: var(--text-body-docs);
+    line-height: var(--text-body-docs--line-height);
     font-weight: 600;
+  }
+  [data-callout-body] {
+    grid-column: 2;
+    max-width: var(--prose-max);
+  }
+  [data-callout-label] + [data-callout-body] {
+    margin-top: var(--space-1);
+  }
+  [data-callout-body] > :first-child {
+    margin-top: 0;
+  }
+  [data-callout-body] > :last-child {
+    margin-bottom: 0;
   }
   [data-callout-type="tip"] {
     background: var(--color-relay-tint);
   }
-  [data-callout-type="tip"] :is([data-callout-label], span[aria-hidden]) {
+  [data-callout-type="tip"] :is([data-callout-label], [data-callout-icon]) {
     color: var(--color-relay-ink);
   }
   [data-callout-type="warn"] {
     background: var(--color-warn-tint);
   }
-  [data-callout-type="warn"] :is([data-callout-label], span[aria-hidden]) {
+  [data-callout-type="warn"] :is([data-callout-label], [data-callout-icon]) {
     color: var(--color-warn);
   }
   [data-callout-type="danger"] {
     background: var(--color-danger-tint);
   }
-  [data-callout-type="danger"] :is([data-callout-label], span[aria-hidden]) {
+  [data-callout-type="danger"] :is([data-callout-label], [data-callout-icon]) {
     color: var(--color-danger);
+  }
+  /* On a phone the body runs the card's full width instead of hanging. */
+  @media (max-width: 47.999rem) {
+    [data-callout-label] + [data-callout-body] {
+      grid-column: 1 / -1;
+    }
+  }
+  /* The raised-grey chip muddies a coloured card; the page colour does not. */
+  [data-callout-type] .mdx-inline-code {
+    background: var(--color-page);
+  }
+  @media (min-width: 48rem) {
+    [data-callout-type] {
+      padding: var(--space-6);
+    }
   }
 
   /* ---- Tables, tabs, steps ---- */
@@ -473,28 +526,105 @@
     font-size: var(--text-small);
     line-height: 1.6;
   }
+  /* On a phone the wrapper scrolls; without a floor a prose column is squeezed
+     to a word per line first. */
+  @media (max-width: 47.999rem) {
+    [data-prose-table] :is(th, td) {
+      min-width: 144px;
+    }
+  }
   [data-prose-table] :is(th, td) {
     padding: var(--space-3) var(--space-4) var(--space-3) 0;
     border-bottom: 1px solid var(--color-rule);
     text-align: left;
     vertical-align: top;
   }
+  [data-prose-table] :is(th, td):last-child {
+    padding-right: 0;
+  }
   [data-prose-table] th {
+    padding-top: 0;
     font-weight: 600;
     color: var(--color-ink-muted);
   }
   [data-prose-tabs] {
+    padding: var(--space-2);
     border-radius: var(--radius-card);
     background: var(--color-surface);
   }
-  [data-prose-tabs] [aria-selected="true"] {
-    color: var(--color-ink);
-    border-bottom-color: var(--color-ink);
+  [data-prose-tabs] > [role="tablist"] {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1);
   }
-  [data-prose-steps] > li > span {
-    border-radius: var(--radius-control);
+  [data-prose-tabs] [role="tab"] {
+    min-height: var(--control-lg);
+    padding-inline: var(--space-4);
+    border-radius: var(--radius-pill);
+    font-size: var(--text-small);
+    font-weight: 500;
+    color: var(--color-ink-muted);
+  }
+  [data-prose-tabs] [role="tab"]:hover {
+    color: var(--color-ink);
+  }
+  [data-prose-tabs] [aria-selected="true"] {
+    background: var(--color-page);
+    color: var(--color-ink);
+  }
+  [data-prose-tabs] > [role="tabpanel"] {
+    padding: var(--space-4);
+  }
+  /* Numbered steps: a tint circle per step, joined by a hairline. */
+  [data-prose-steps] > li {
+    position: relative;
+    display: grid;
+    grid-template-columns: var(--space-8) minmax(0, 1fr);
+    column-gap: var(--space-3);
+    padding-bottom: var(--space-8);
+  }
+  [data-prose-steps] > li:last-child {
+    padding-bottom: 0;
+  }
+  [data-prose-steps] > li + li {
+    margin-top: 0;
+  }
+  [data-prose-steps] > li:not(:last-child)::before {
+    content: "";
+    position: absolute;
+    top: var(--space-10);
+    bottom: var(--space-2);
+    left: var(--space-4);
+    width: 1px;
+    background: var(--color-rule);
+  }
+  [data-step-number] {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--space-8);
+    height: var(--space-8);
+    border-radius: 50%;
     background: var(--color-relay-tint);
     color: var(--color-relay-ink);
+    font-size: var(--text-small);
+    font-weight: 600;
+  }
+  [data-prose-steps] p[data-step-title] {
+    margin: 0 0 var(--space-2);
+    font-weight: 600;
+    line-height: var(--space-8);
+  }
+  [data-step-body] > :is(p, ul, ol) {
+    max-width: var(--prose-max);
+  }
+  [data-step-body] > :last-child {
+    margin-bottom: 0;
+  }
+  @media (min-width: 48rem) {
+    [data-prose-steps] > li {
+      column-gap: var(--space-4);
+    }
   }
 
   /* A small muted label. The family has no eyebrows: nothing sits above a
@@ -705,14 +835,57 @@
     height: 1.25rem;
   }
 
-  /* Docs sidebar / mobile docs nav / TOC entries. */
-  [data-ui="nav-item"] {
-    display: block;
+  /* Docs sidebar / mobile docs nav / TOC entries, and the disclosure row that
+     heads each group: 44px on touch widths, 36px from 1024px. */
+  :is([data-ui="nav-item"], [data-ui="nav-group"]) {
+    display: flex;
+    align-items: center;
+    min-height: var(--control-lg);
+    padding: var(--space-1) var(--space-3);
     border-radius: var(--radius-control);
+    font-size: var(--text-small);
+    line-height: 1.4;
     color: var(--color-ink-muted);
+    overflow-wrap: anywhere;
     transition:
       color 150ms var(--ease-out),
       background-color 150ms var(--ease-out);
+  }
+  [data-ui="nav-item"][data-level="3"] {
+    padding-left: var(--space-6);
+  }
+  [data-ui="nav-group"] {
+    justify-content: space-between;
+    gap: var(--space-2);
+    list-style: none;
+    font-weight: 600;
+    color: var(--color-ink);
+  }
+  [data-ui="nav-group"]::-webkit-details-marker {
+    display: none;
+  }
+  [data-ui="nav-group"]:hover {
+    background: var(--color-surface-raised);
+  }
+  [data-ui="nav-group"] > [data-ui="icon"] {
+    color: var(--color-ink-muted);
+    transition: transform 150ms var(--ease-out);
+  }
+  [open] > [data-ui="nav-group"] > [data-ui="icon"] {
+    transform: rotate(90deg);
+  }
+  @media (min-width: 64rem) {
+    :is([data-ui="nav-item"], [data-ui="nav-group"]) {
+      min-height: var(--control-md);
+    }
+    [data-rail="toc"] [data-ui="nav-item"] {
+      min-height: var(--control-sm);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    [data-ui="nav-group"] > [data-ui="icon"] {
+      transition: none;
+    }
   }
   [data-ui="nav-item"]:hover {
     color: var(--color-ink);
@@ -838,7 +1011,127 @@
     }
   }
 
-  /* ---- Docs chrome: search dialog (the scrim is the dialog element, the
+  /* ---- Docs chrome: the App | Framework switch, the search field, cards that
+     link to other pages, the landing page. ---- */
+  [data-ui="segmented"] {
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    padding: var(--space-1);
+    border-radius: var(--radius-pill);
+    background: var(--color-surface-raised);
+  }
+  [data-ui="segmented"] > a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: var(--control-lg);
+    border-radius: var(--radius-pill);
+    font-size: var(--text-small);
+    font-weight: 600;
+    color: var(--color-ink-muted);
+    text-decoration: none;
+    transition: color 150ms var(--ease-out);
+  }
+  [data-ui="segmented"] > a:hover {
+    color: var(--color-ink);
+  }
+  [data-ui="segmented"] > a[aria-current] {
+    background: var(--color-page);
+    color: var(--color-ink);
+  }
+  [data-docs-search-trigger] {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    width: 100%;
+    min-height: var(--control-lg);
+    padding-inline: var(--space-3);
+    border: 1px solid var(--color-rule-strong);
+    border-radius: var(--radius-menu);
+    background: var(--color-page);
+    font-size: var(--text-small);
+    color: var(--color-ink-muted);
+    text-align: left;
+    transition: border-color 150ms var(--ease-out);
+  }
+  [data-docs-search-trigger]:hover {
+    border-color: var(--color-ink);
+  }
+  [data-docs-search-trigger] > kbd {
+    margin-left: auto;
+  }
+  @media (min-width: 64rem) {
+    [data-ui="segmented"] > a {
+      min-height: var(--control-md);
+    }
+  }
+  /* A card that is one link: title, a muted line, and an arrow on the title's
+     line. Cards in a grid stretch to one height. */
+  a[data-link-card] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-content: start;
+    gap: var(--space-1) var(--space-4);
+    font-size: var(--text-small);
+    line-height: var(--text-small--line-height);
+    color: var(--color-ink-muted);
+  }
+  [data-link-card] > strong {
+    font-size: var(--text-body-docs);
+    line-height: 1.5;
+    font-weight: 600;
+    color: var(--color-ink);
+  }
+  [data-link-card] > [data-ui="icon"] {
+    margin-top: var(--space-1);
+  }
+  [data-link-card]:hover > [data-ui="icon"] {
+    color: var(--color-ink);
+  }
+  [data-card-note] {
+    grid-column: 1 / -1;
+  }
+  /* Previous / next: the direction and its arrow, then the page title. */
+  [data-pager-label] {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-size: var(--text-small);
+    line-height: var(--text-small--line-height);
+    color: var(--color-ink-muted);
+  }
+  [data-pager-card] > strong {
+    display: block;
+    margin-top: var(--space-1);
+    font-size: var(--text-body-docs);
+    line-height: 1.5;
+    font-weight: 600;
+  }
+  @media (min-width: 48rem) {
+    [data-pager-card="next"] {
+      grid-column: 2;
+      text-align: right;
+    }
+    [data-pager-card="next"] > [data-pager-label] {
+      justify-content: flex-end;
+    }
+  }
+
+  /* The docs landing has no outline, so its column runs to the header's edge. */
+  [data-ui="reading-layout"] > main:has([data-docs-landing]) {
+    max-width: calc(var(--container-page) + 2 * var(--site-gutter));
+  }
+  @media (min-width: 80rem) {
+    [data-ui="reading-layout"] > main:has([data-docs-landing]) {
+      grid-column: 2 / -1;
+    }
+    [data-ui="reading-layout"]:has([data-docs-landing]) > aside[data-rail="toc"] {
+      display: none;
+    }
+  }
+
+  /* ---- Search dialog (the scrim is the dialog element, the
      panel its first child) and the page-actions menu. ---- */
   [data-docs-search-dialog] {
     background: color-mix(in srgb, var(--color-ink) 40%, transparent);
@@ -847,6 +1140,22 @@
     max-width: 640px;
     border-radius: var(--radius-card);
     background: var(--color-page);
+  }
+  /* The field spans the panel's header, so its focus shows on the header rule. */
+  [data-docs-search-dialog] input:focus-visible {
+    outline: none;
+  }
+  [data-docs-search-dialog] div:has(> input:focus-visible) {
+    border-bottom-color: var(--color-ink);
+  }
+  [data-docs-search-dialog] button[data-ui="kbd"] {
+    position: relative;
+  }
+  /* Grows the keycap's hit area to 44px. */
+  [data-docs-search-dialog] button[data-ui="kbd"]::after {
+    content: "";
+    position: absolute;
+    inset: -12px -4px;
   }
   [data-docs-search-dialog] [role="option"] {
     margin-inline: var(--space-2);

@@ -1,52 +1,39 @@
 import Image from "next/image"
 import Link from "next/link"
-import { Eyebrow } from "../ui/Eyebrow"
-import { AUTHORS, type Author, type Post } from "./post-index"
-
-function formatDate(iso: string): string {
-  return new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-US", {
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-    timeZone: "UTC",
-  })
-}
+import styles from "./blog.module.css"
+import { formatPostDate, postAuthor, postKind } from "./post-format"
+import type { Post } from "./post-index"
 
 export function PostHeader({ post }: { readonly post: Post }) {
-  const eyebrow =
-    post.type === "release"
-      ? `Release · v${post.version}`
-      : `Essay · ${post.readingTimeMinutes} min read`
-  const author: Author = AUTHORS[post.author] ?? {
-    name: "Brian Love",
-    avatar: "/brand/brian.jpg",
-    url: "https://github.com/blove",
-  }
+  const author = postAuthor(post)
   return (
-    <header className="mb-8 pb-8 border-b border-rule">
-      <div className="mb-2">
-        <Eyebrow>{eyebrow}</Eyebrow>
-      </div>
-      <h1 className="text-h1 text-ink mb-3">{post.title}</h1>
-      <p className="text-lg text-ink-muted leading-relaxed">{post.description}</p>
-      <div className="text-sm text-ink-muted mt-4">{formatDate(post.date)}</div>
+    <header className={styles.postHeader}>
+      <h1>{post.title}</h1>
+      <p>{post.description}</p>
+      <p className={styles.meta}>
+        <time dateTime={post.date}>{formatPostDate(post.date, "long")}</time>
+        <span>{postKind(post)}</span>
+        <span>{post.readingTimeMinutes} min read</span>
+      </p>
 
-      {/* Mobile-only: author byline + tags. Desktop sees these in the PostMeta left rail. */}
-      <div className="md:hidden mt-5 flex items-center gap-3">
-        <Image src={author.avatar} alt={author.name} width={28} height={28} />
-        <a href={author.url} target="_blank" rel="noopener noreferrer" className="text-sm">
-          {author.name}
-        </a>
-      </div>
-      {post.tags.length > 0 && (
-        <div className="md:hidden mt-3 flex flex-wrap gap-1.5">
-          {post.tags.map((tag) => (
-            <Link key={tag} href={`/blog/tags/${tag}`} data-ui="chip">
-              {tag}
-            </Link>
-          ))}
+      {/* Phones only: from 768px the PostMeta rail carries the author and tags. */}
+      <div className="mt-4 md:hidden">
+        <div className={styles.author}>
+          <Image src={author.avatar} alt="" width={32} height={32} />
+          <a href={author.url} target="_blank" rel="noopener noreferrer">
+            {author.name}
+          </a>
         </div>
-      )}
+        {post.tags.length > 0 && (
+          <div className="mt-2 flex flex-wrap gap-2">
+            {post.tags.map((tag) => (
+              <Link key={tag} href={`/blog/tags/${tag}`} data-ui="chip">
+                {tag}
+              </Link>
+            ))}
+          </div>
+        )}
+      </div>
     </header>
   )
 }

@@ -63,6 +63,14 @@ function filesUnder(directory, extension) {
 export function homepageSourceFiles(root = appRoot) {
   return [
     join(root, "app", "page.tsx"),
+    ...filesUnder(join(root, "app", "components", "home"), ".tsx"),
+  ]
+}
+
+/** /framework renders the sections under components/homepage. */
+export function frameworkSourceFiles(root = appRoot) {
+  return [
+    join(root, "app", "framework", "page.tsx"),
     ...filesUnder(join(root, "app", "components", "homepage"), ".tsx"),
   ]
 }
@@ -151,6 +159,7 @@ function sourcesByRouteFor(asOf) {
 
   const sourcesByRoute = new Map([
     ["/", homepageSourceFiles()],
+    ["/framework", frameworkSourceFiles()],
     ["/docs", [join(appRoot, "app", "docs", "page.tsx")]],
     ["/privacy", [join(appRoot, "app", "privacy", "page.tsx"), join(contentRoot, "privacy.mdx")]],
     [

@@ -1,6 +1,8 @@
 "use client"
 import { type KeyboardEvent, useEffect, useId, useLayoutEffect, useRef, useState } from "react"
+import { Button } from "../../ui/Button"
 import { hangForHtml } from "../code-hang"
+import demo from "../demo.module.css"
 import { gsap, withMotion } from "../motion/gsap"
 import {
   boardFor,
@@ -158,150 +160,160 @@ export function GateTracer({ files, whyLines }: GatesData) {
 
   return (
     <div ref={rootRef} className={styles.tracer}>
-      <fieldset
-        ref={callsRef}
-        className={styles.calls}
-        onKeyDown={trackArrows}
-        onKeyUp={trackArrows}
-      >
-        <legend className={styles.legend}>Pick a call the support agent makes</legend>
-        <div className={styles.callList}>
-          {gateScenarios.map((candidate) => (
-            <label key={candidate.id} className={styles.call}>
-              <input
-                type="radio"
-                name={name}
-                value={candidate.id}
-                checked={candidate.id === scenario}
-                onChange={() => pick(candidate.id)}
-              />
-              <code>{candidate.call}</code>
-            </label>
-          ))}
-        </div>
-      </fieldset>
-      <div className={styles.stage}>
-        {gateBoards.map((board) => {
-          const on = board.id === active
-          const call = gateScenarios.find((candidate) => candidate.id === board.scenario)?.call
-          return (
-            <div
-              key={board.id}
-              className={styles.board}
-              data-board={board.id}
-              data-active={on}
-              aria-hidden={on ? undefined : true}
-              inert={on ? undefined : true}
-            >
-              <ol className={styles.gates} aria-label={`The four checks for ${call}`}>
-                {board.steps.map((step, index) => (
-                  <li
-                    key={step.gate}
-                    className={styles.gate}
-                    data-gate={step.gate}
-                    data-state={step.state}
-                  >
-                    <span className={styles.gateName}>
-                      {index + 1} · {GATES[index]?.label}
-                    </span>
-                    <span className={styles.gateState}>
-                      <span aria-hidden="true">{STATE_GLYPH[step.state]}</span>{" "}
-                      {STATE_LABEL[step.state]}
-                    </span>
-                    <span className={styles.gateNote}>{step.note}</span>
-                  </li>
-                ))}
-              </ol>
-              <p className={styles.result} data-result="">
-                {board.result}
-              </p>
-              {pausesFor(board.scenario) && board.id === board.scenario && (
-                <div className={styles.actions}>
-                  <button
-                    type="button"
-                    data-decision="once"
-                    onClick={() => show(board.scenario, "once", "again")}
-                  >
-                    Allow once
-                  </button>
-                  <button
-                    type="button"
-                    data-decision="deny"
-                    onClick={() => show(board.scenario, "deny", "again")}
-                  >
-                    Deny
-                  </button>
-                </div>
-              )}
-              {pausesFor(board.scenario) && board.id !== board.scenario && (
-                <div className={styles.actions}>
-                  <button
-                    type="button"
-                    data-action="again"
-                    onClick={() => show(board.scenario, null, "decision")}
-                  >
-                    Ask again
-                  </button>
-                </div>
-              )}
+      <div className={`${demo.split} ${styles.split}`}>
+        <div className={demo.side}>
+          <fieldset
+            ref={callsRef}
+            className={styles.calls}
+            onKeyDown={trackArrows}
+            onKeyUp={trackArrows}
+          >
+            <legend className={styles.legend}>Pick a call the support agent makes</legend>
+            <div className={demo.picker}>
+              {gateScenarios.map((candidate) => (
+                <label key={candidate.id} className={demo.option}>
+                  <input
+                    type="radio"
+                    name={name}
+                    value={candidate.id}
+                    checked={candidate.id === scenario}
+                    onChange={() => pick(candidate.id)}
+                  />
+                  <code>{candidate.call}</code>
+                </label>
+              ))}
             </div>
-          )
-        })}
-      </div>
-      <div className={styles.panel}>
-        <div className={styles.stage}>
-          {FILE_IDS.map((id) => {
-            const on = id === file
-            return (
-              <div
-                key={id}
-                data-file={id}
-                data-active={on}
-                aria-hidden={on ? undefined : true}
-                inert={on ? undefined : true}
-              >
-                <p className={styles.path}>{files[id].path}</p>
-                <pre className={styles.code}>
-                  <code>
-                    {files[id].lines.map((html, index) => {
-                      const lineKey = `${id}:${index}`
-                      const why = on && whyLines[scenario].includes(index)
-                      return (
-                        <span key={lineKey} className={styles.line} data-why={why}>
-                          <span className={styles.gutter} aria-hidden="true">
-                            {why ? "›" : " "}
-                          </span>
-                          <span
-                            data-hang={hangForHtml(html)}
-                            // biome-ignore lint/security/noDangerouslySetInnerHtml: Only server-produced Shiki tokens; highlightCode escapes all source text.
-                            dangerouslySetInnerHTML={{ __html: html }}
-                          />
+          </fieldset>
+          <div className={demo.stage}>
+            {gateBoards.map((board) => {
+              const on = board.id === active
+              const call = gateScenarios.find((candidate) => candidate.id === board.scenario)?.call
+              return (
+                <div
+                  key={board.id}
+                  className={styles.board}
+                  data-board={board.id}
+                  data-active={on}
+                  aria-hidden={on ? undefined : true}
+                  inert={on ? undefined : true}
+                >
+                  <ol className={styles.gates} aria-label={`The four checks for ${call}`}>
+                    {board.steps.map((step, index) => (
+                      <li
+                        key={step.gate}
+                        className={styles.gate}
+                        data-gate={step.gate}
+                        data-state={step.state}
+                      >
+                        <span className={styles.gateName}>
+                          {index + 1} · {GATES[index]?.label}
                         </span>
-                      )
-                    })}
-                  </code>
-                </pre>
-              </div>
-            )
-          })}
+                        <span className={styles.gateState}>
+                          <span aria-hidden="true">{STATE_GLYPH[step.state]}</span>{" "}
+                          {STATE_LABEL[step.state]}
+                        </span>
+                        <span className={styles.gateNote}>{step.note}</span>
+                      </li>
+                    ))}
+                  </ol>
+                  <p className={styles.result} data-result="">
+                    {board.result}
+                  </p>
+                  {pausesFor(board.scenario) && board.id === board.scenario && (
+                    <div className={styles.actions}>
+                      <Button
+                        size="md"
+                        data-decision="once"
+                        onClick={() => show(board.scenario, "once", "again")}
+                      >
+                        Allow once
+                      </Button>
+                      <Button
+                        variant="secondary"
+                        size="md"
+                        data-decision="deny"
+                        onClick={() => show(board.scenario, "deny", "again")}
+                      >
+                        Deny
+                      </Button>
+                    </div>
+                  )}
+                  {pausesFor(board.scenario) && board.id !== board.scenario && (
+                    <div className={styles.actions}>
+                      <Button
+                        variant="secondary"
+                        size="md"
+                        data-action="again"
+                        onClick={() => show(board.scenario, null, "decision")}
+                      >
+                        Ask again
+                      </Button>
+                    </div>
+                  )}
+                </div>
+              )
+            })}
+          </div>
         </div>
-        <div className={styles.stage}>
-          {gateScenarios.map((candidate) => {
-            const on = candidate.id === scenario
-            return (
-              <p
-                key={candidate.id}
-                className={styles.explain}
-                data-scenario={candidate.id}
-                data-active={on}
-                aria-hidden={on ? undefined : true}
-                inert={on ? undefined : true}
-              >
-                <span>{candidate.explain}</span>
-                <a href={candidate.docsHref}>{candidate.docsLabel} →</a>
-              </p>
-            )
-          })}
+        <div data-code-frame className={demo.dark}>
+          <div className={demo.stage}>
+            {FILE_IDS.map((id) => {
+              const on = id === file
+              return (
+                <div
+                  key={id}
+                  data-file={id}
+                  data-active={on}
+                  aria-hidden={on ? undefined : true}
+                  inert={on ? undefined : true}
+                >
+                  <p data-code-header className={demo.path}>
+                    {files[id].path}
+                  </p>
+                  <pre className={`${demo.code} ${styles.code}`}>
+                    <code>
+                      {files[id].lines.map((html, index) => {
+                        const lineKey = `${id}:${index}`
+                        const why = on && whyLines[scenario].includes(index)
+                        return (
+                          <span key={lineKey} className={styles.line} data-why={why}>
+                            <span className={styles.gutter} aria-hidden="true">
+                              {why ? "›" : " "}
+                            </span>
+                            <span
+                              data-hang={hangForHtml(html)}
+                              // biome-ignore lint/security/noDangerouslySetInnerHtml: Only server-produced Shiki tokens; highlightCode escapes all source text.
+                              dangerouslySetInnerHTML={{ __html: html }}
+                            />
+                          </span>
+                        )
+                      })}
+                    </code>
+                  </pre>
+                </div>
+              )
+            })}
+          </div>
+          <div className={demo.stage}>
+            {gateScenarios.map((candidate) => {
+              const on = candidate.id === scenario
+              return (
+                <p
+                  key={candidate.id}
+                  className={styles.explain}
+                  data-scenario={candidate.id}
+                  data-active={on}
+                  aria-hidden={on ? undefined : true}
+                  inert={on ? undefined : true}
+                >
+                  <span>{candidate.explain}</span>
+                  <a data-ui="text-link" href={candidate.docsHref}>
+                    {candidate.docsLabel}
+                  </a>
+                </p>
+              )
+            })}
+          </div>
         </div>
       </div>
       <p className="sr-only" aria-live="polite">

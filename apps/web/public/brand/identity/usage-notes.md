@@ -1,65 +1,66 @@
-# b4.run — Paper Relay identity kit
+# b4.run usage notes
 
-Approved visual system · September 12, 2026 · D2.2 geometry
+B4 Family v2. December 28, 2026.
 
-Read the [full brand guidelines](guidelines.md) for normative rules. The
-[visual reference](index.html) includes editable assets and exact-size proofs.
+The short version. The [full guidelines](guidelines.md) have the reasons and the
+interface rules. The [brand guide page](index.html) shows everything on screen.
+
+## Names
+
+- `b4.run` is the logo. Say "bee-four dot run".
+- **B4.run** in prose, for the brand and the TypeScript framework.
+- **Agent Workspace** is the app.
+- "Dropbox for agents" leads the app. "Ridiculous speed. Readable code." leads the
+  framework. "An agent is a folder" supports both.
 
 ## Logo
 
-Pronounce the name “bee-four dot run.” Use the custom D2.2 vectors; the logo is
-not a font. Preserve the round period, raised stem of the `4`, open counters,
-proportions, and letter spacing. Use one ink per logo and keep taglines separate.
-Do not stretch, outline, redraw, or replace the period.
+- [Ink wordmark](logos/wordmark-ink.svg) on white, light gray, lime tint or lime.
+- [White wordmark](logos/wordmark-white.svg) on ink.
+- [Ink compact](logos/compact-ink.svg) and [white compact](logos/compact-white.svg)
+  for small and square spaces.
+- [Icons](icons/) as SVG, PNG and ICO.
 
-- [Ink wordmark](logos/wordmark-ink.svg): primary on paper, white, or Relay.
-- [White wordmark](logos/wordmark-white.svg): primary on dark surfaces.
-- [Ink compact](logos/compact-ink.svg) and [white compact](logos/compact-white.svg):
-  separately proportioned `b4` marks for small spaces.
-- [Icons](icons/): square SVG, PNG, and ICO exports at the supplied sizes.
+Keep one dot diameter free around the wordmark, about 10.4px at 160px wide. Start
+at 160px wide for the wordmark and 24px high for the compact mark. Ink or white
+only. Do not color, stretch, outline, animate or retype it, and do not move the
+dot.
 
-Allow one wordmark dot diameter of clear space around the visible artwork.
-The dot diameter is 34 master units; artwork is 512 × 105 inside a 522 × 115
-viewBox. At a 160 px export width, allow about 10.4 px per side of the artwork.
-The SVG padding does not provide the full clear space. For the compact, allow
-about one-third of its visible letter height. Favicons are a constrained exception.
-
-Start with a 160 px wordmark and a 24 px compact. The included 120 px wordmark
-and 16 px compact proofs demonstrate constrained use; inspect the actual context.
-These are starting points, not measured legibility guarantees.
-
-## Color and type
-
-Paper Relay is the approved default:
+## Color
 
 | Role | Value |
 | --- | --- |
-| Paper | `#F5F4F0` |
-| Ink | `#111111` |
-| Dark / code | `#17181B` |
-| Relay | `#B4CE37` |
-| Relay tint | `#E7EDD1` |
+| Page | `#FFFFFF` |
+| Surface | `#F7F7F8` |
+| Ink | `#0D0D0D` |
+| Muted ink | `#5D5D5D` |
+| Lime | `#B4CE37` |
+| Lime tint | `#EEF4D0` |
+| Hairline | `#E8E8E8` |
+| Code panel | `#0D0D0D` |
 
-Paper leads; Relay emphasizes a meaningful action or graphic. Use ink on Relay
-controls. Relay on paper has only 1.61:1 contrast: use it decoratively, not as
-reading text or an essential focus indicator. See the full guidelines for
-secondary colors, contrast pairs, and interaction requirements.
+Lime is a fill. On white it has 1.78:1 contrast, so never use it for text, links
+or focus there. Put ink on it: 10.94:1.
 
-Use Inter for headings, reading text, and controls; JetBrains Mono for code and
-technical labels. The [font directory](fonts/README.md) includes the reference's
-required fonts, original licenses, and provenance. Preserve those licenses when
-redistributing fonts. The logo masters have no font dependency.
+## Type
 
-The sheet captions are outlined for portable rendering. Its [text source](usage-sheet-source.svg)
-retains editable text and embedded fonts; the [outlined SVG](usage-sheet.svg) and
-[PNG](usage-sheet.png) are visual exports. Logo geometry remains native vectors.
+Hanken Grotesk at 400, 500 and 600 for everything people read. JetBrains Mono for
+code, commands and paths. Headings are 600 with tight tracking, in sentence case.
+No uppercase labels. Both fonts are in [`fonts/`](fonts/README.md) under the SIL
+Open Font License. Keep the license files with them.
 
-## Archived alternatives and scope
+## Shape
 
-Tight Shift orange `#ED5428` and tint `#F9D7C8` remain for compatibility and historical
-reference. Its [wordmark](logos/wordmark-tight-shift.svg), [compact](logos/compact-tight-shift.svg),
-and icon files are archived alternatives, not a second approved default.
+4px grid. Corners of 28, 20, 16, 12 and 8px that shrink as they nest. Buttons are
+pills. No shadows and no gradients.
 
-Specimens are not marketing copy. Homepage narrative and structure will be rebuilt
-separately; this kit prescribes no hero, slogan, section order, or product claim.
-Main-site styling, production favicons, and account avatars are separate rollout work.
+## Usage sheet
+
+[PNG](usage-sheet.png) for sharing, [SVG with outlined text](usage-sheet.svg) for
+print, and [SVG with live text](usage-sheet-source.svg) for editing. The live-text
+file loads its fonts from `fonts/`, so keep it in this folder.
+
+## Older files
+
+Lime logos, and the orange "Tight Shift" logos and icons, stay at their URLs so
+existing links work. Do not use them in new work.

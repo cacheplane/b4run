@@ -28,10 +28,13 @@ html {
 }
 
 /* One focus ring for the whole site: 2px ink, 2px off the control. Controls on
-   the dark panel restate --color-focus (see ui.css [data-code-frame]). */
-:focus-visible {
-  outline: var(--ring-width) solid var(--color-focus);
-  outline-offset: var(--ring-offset);
+   the dark panel restate --color-focus (see ui.css [data-code-frame]). In the
+   base layer, so ui.css can inset it where a frame would clip it. */
+@layer base {
+  :focus-visible {
+    outline: var(--ring-width) solid var(--color-focus);
+    outline-offset: var(--ring-offset);
+  }
 }
 
 /* The skip link focuses the main landmark programmatically; it is a target,

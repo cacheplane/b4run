@@ -1,0 +1,122 @@
+// @vitest-environment jsdom
+import { renderToString } from "react-dom/server"
+import { beforeAll, describe, expect, it, vi } from "vitest"
+import { CTA_IDS, SIGNAL_SURFACES } from "../../lib/analytics/events"
+import tourSources from "../homepage/tour/tour-sources.json"
+import { APP_WINDOW_LABEL } from "./AppWindow"
+import { capabilities, questions } from "./copy"
+import { Home } from "./Home"
+
+vi.mock("../../lib/analytics/client", () => ({ track: vi.fn() }))
+
+const page = document.createElement("div")
+beforeAll(async () => {
+  page.innerHTML = renderToString(await Home())
+})
+const texts = (selector: string) =>
+  [...page.querySelectorAll(selector)].map((node) => node.textContent)
+
+describe("home page", () => {
+  it("opens with one h1, the tagline", () => {
+    expect(texts("h1")).toEqual(["Dropbox for agents."])
+  })
+
+  it("orders its sections, each a sibling so the section gap is applied once", () => {
+    expect(texts("main > section h2")).toEqual([
+      "Save the folder. Follow the work.",
+      "Bring the agents you use.",
+      "An agent is a folder.",
+      "Your Mac does the work.",
+      "Good to know.",
+      "Notes from building it.",
+    ])
+    const sections = [...page.querySelectorAll("section[data-ui='section']")]
+    expect(sections).toHaveLength(8)
+    for (const section of sections) {
+      expect(section.parentElement?.tagName).toBe("MAIN")
+      const label = section.getAttribute("aria-labelledby")
+      const name = label
+        ? page.querySelector(`[id="${label}"]`)?.textContent
+        : section.getAttribute("aria-label")
+      expect(name).toBeTruthy()
+    }
+  })
+
+  it("offers the download, the app docs and the framework, with declared signals", () => {
+    const cta = (id: string) => page.querySelector(`[data-cta-id="${id}"]`)
+    expect(cta("home_download")?.getAttribute("href")).toBe("/app/download")
+    expect(cta("home_download")?.getAttribute("data-variant")).toBe("accent")
+    expect(cta("home_app_docs")?.getAttribute("href")).toBe("/docs/app")
+    expect(cta("home_framework")?.getAttribute("href")).toBe("/framework")
+    for (const node of page.querySelectorAll("[data-cta-id]"))
+      expect(CTA_IDS as readonly (string | null)[]).toContain(node.getAttribute("data-cta-id"))
+    for (const node of page.querySelectorAll("[data-signal-surface]"))
+      expect(SIGNAL_SURFACES as readonly (string | null)[]).toContain(
+        node.getAttribute("data-signal-surface"),
+      )
+  })
+
+  it("draws the app as named images with nothing focusable inside", () => {
+    const images = [...page.querySelectorAll("[role='img']")]
+    expect(images).toHaveLength(1 + capabilities.length)
+    expect(images[0]?.getAttribute("aria-label")).toBe(APP_WINDOW_LABEL)
+    for (const phrase of ["Need", "need you", "Allow once", "support-bot", "generation 12"])
+      expect(APP_WINDOW_LABEL.toLowerCase()).toContain(phrase.toLowerCase())
+    for (const image of images) {
+      expect(image.getAttribute("aria-label")?.length).toBeGreaterThan(80)
+      expect(image.querySelector("a, button, input, [tabindex]")).toBeNull()
+      expect([...image.children].every((c) => c.getAttribute("aria-hidden") === "true")).toBe(true)
+    }
+  })
+
+  it("shows tested source files, not retyped ones", () => {
+    expect(page.querySelector("[role='img'] pre")?.textContent).toBe(tourSources.greet.trimEnd())
+    const panel = page.querySelector("[data-code-frame]")
+    expect(panel?.textContent).toContain("src/app/hello/index.ts")
+    expect(panel?.textContent).toContain("export default agent({")
+  })
+
+  it("names what a B4 agent is made of, and the command that scaffolds one", () => {
+    const build = page.querySelector("[aria-labelledby='build-title']")?.textContent?.toLowerCase()
+    for (const word of [
+      "typescript",
+      "tools",
+      "planning",
+      "memory",
+      "skills",
+      "subagents",
+      "evals",
+    ])
+      expect(build).toContain(word)
+    expect(build).toContain("npm create b4-app@latest my-agent")
+  })
+
+  it("lists five capabilities and marks the iPhone app as coming soon wherever it is sold", () => {
+    expect(texts("article h3")).toEqual([
+      "Synced.",
+      "Versioned.",
+      "Previewed.",
+      "Attended.",
+      "Everywhere.",
+    ])
+    for (const node of page.querySelectorAll("article, li, details")) {
+      const text = node.textContent ?? ""
+      if (/iPhone app/.test(text)) expect(text).toMatch(/coming soon/i)
+    }
+    expect(texts("summary")).toEqual(questions.map(({ question }) => question))
+  })
+
+  it("makes no claim the app cannot keep, and uses no em dash", () => {
+    const text = page.textContent ?? ""
+    expect(text).not.toContain("—")
+    expect(text).not.toMatch(
+      /App Store|TestFlight|end-to-end|open source|in the cloud|your team|everything stays/i,
+    )
+  })
+
+  it("links the three latest posts", () => {
+    expect(
+      page.querySelectorAll("[aria-labelledby='articles-title'] li a[href^='/blog/']"),
+    ).toHaveLength(3)
+  })
+})

@@ -153,23 +153,21 @@ describe("keyboard-reachable scroll regions", () => {
   })
 })
 
-describe("homepage tokens", () => {
+describe("framework page tokens", () => {
   it("uses tokens for every colour", () => {
     const css = read("components/homepage/homepage.module.css")
     expect(css).not.toMatch(/#[0-9a-f]{3,6}\b/i)
   })
 
-  // jsdom has no layout, so this pins the rules that keep the one-column
-  // takeaway inside its panel at 375px (the one-line chip was 335px in a
-  // 295px content box and dragged the headline out with it).
-  it("lets the one-column takeaway shrink and wrap its chip, never the hero's", () => {
+  // jsdom has no layout, so this pins the rules that keep the closing panel
+  // inside its column at 375px (the one-line chip is wider than the panel).
+  it("lets the closing panel's chip wrap on a phone, and the hero's only below 368px", () => {
     const css = read("components/homepage/homepage.module.css")
-    const oneColumn = mediaBlocks(css, "(max-width: 760px)").join("\n")
-    expect(oneColumn).toMatch(/\.takeaway > div \{\s*min-width: 0;\s*\}/)
+    const oneColumn = mediaBlocks(css, "(max-width: 26rem)").join("\n")
     expect(oneColumn).toMatch(/\.takeaway \.command \{\s*white-space: normal;\s*\}/)
     const outsideMedia = mediaBlocks(css, "").reduce((rest, block) => rest.replace(block, ""), css)
-    expect(outsideMedia).toMatch(/\.home \.command \{[^}]*white-space: nowrap;/)
-    expect(outsideMedia).not.toMatch(/\.takeaway[^{]*\.command/)
+    expect(outsideMedia).toMatch(/\n\.command \{[^}]*white-space: nowrap;/)
+    expect(outsideMedia).not.toMatch(/\.takeaway[^{]*\.command \{/)
   })
 })
 

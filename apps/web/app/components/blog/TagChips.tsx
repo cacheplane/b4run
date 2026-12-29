@@ -6,7 +6,7 @@ interface TagChipsProps {
 }
 export function TagChips({ tags, activeTag }: TagChipsProps) {
   return (
-    <nav aria-label="Filter posts by tag" className="flex gap-2 flex-wrap mb-8">
+    <nav aria-label="Filter posts by tag" className="mb-8 flex flex-wrap gap-2">
       {[
         { label: "All", href: "/blog", active: !activeTag },
         ...tags.map((tag) => ({

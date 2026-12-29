@@ -3,11 +3,11 @@
    a narrow screen the figure scrolls sideways rather than shrinking its text. */
 
 .figure {
-  margin: 32px 0 40px;
+  margin: var(--space-8) 0 var(--space-10);
 }
 .scroll {
   overflow-x: auto;
-  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-frame);
   background: var(--color-surface);
 }
 .svg {
@@ -17,10 +17,10 @@
   height: auto;
 }
 .caption {
-  margin-top: 12px;
+  margin-top: var(--space-3);
   max-width: var(--prose-max);
-  font-size: 14px;
-  line-height: 1.55;
+  font-size: var(--text-small);
+  line-height: var(--text-small--line-height);
   color: var(--color-ink-muted);
 }
 .caption strong {
@@ -33,6 +33,7 @@
   fill: none;
   stroke: var(--color-rule-strong);
   stroke-width: 1;
+  rx: 12px;
 }
 .zoneLabel {
   font-family: var(--font-mono);
@@ -41,10 +42,14 @@
   fill: var(--color-ink-muted);
 }
 .zoneDot {
+  rx: 4px;
   fill: var(--color-relay);
 }
 
 /* Boxes: what a part is (see the legend on each diagram). */
+:is(.app, .b4, .lib, .ext, .gate) {
+  rx: 6px;
+}
 .app {
   fill: var(--color-page);
   stroke: var(--color-rule-strong);
@@ -61,9 +66,6 @@
   fill: var(--color-page);
   stroke: var(--color-ink-muted);
   stroke-dasharray: 4 4;
-}
-.accent {
-  fill: var(--color-relay);
 }
 .gate {
   fill: var(--color-warn-tint);

@@ -147,6 +147,18 @@
   --control-md: 36px;
   --control-lg: 44px; /* also the minimum touch target below 1024px */
 
+  /* Agent Workspace's own colours, for the redrawn app on the home page only
+     (components/home). The site never uses them for itself. */
+  --app-accent: #002fa7;
+  --app-card-rule: #dcdcde;
+  --app-code-keyword: #7f98e0;
+  --app-code-type: #a3b5ea;
+  --app-code-string: #d9c08a;
+  --app-code-comment: #8e8e93;
+  --app-light-close: #ff5f57;
+  --app-light-minimize: #febc2e;
+  --app-light-zoom: #28c840;
+
   --ring-width: 2px;
   --ring-offset: 2px;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);

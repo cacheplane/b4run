@@ -1,0 +1,348 @@
+/* The home page's layout. Type, colour and space come from the tokens; the
+   section rhythm and panels from ui.css. The window and the capability visuals
+   have their own modules. */
+.hero {
+  padding-block: var(--space-14) var(--space-10);
+  text-align: center;
+}
+.hero h1 {
+  margin: 0;
+  font-size: var(--text-display);
+  line-height: var(--text-display--line-height);
+  font-weight: var(--text-display--font-weight);
+  letter-spacing: var(--text-display--letter-spacing);
+  text-wrap: balance;
+}
+.lede {
+  max-width: 64ch;
+  margin: var(--space-5) auto 0;
+  font-size: var(--text-lede);
+  line-height: var(--text-lede--line-height);
+  color: var(--color-ink-muted);
+  text-wrap: balance;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2) var(--space-6);
+  margin-top: var(--space-8);
+}
+.requirement {
+  margin: var(--space-4) 0 0;
+  font-size: var(--text-small);
+  line-height: var(--text-small--line-height);
+  color: var(--color-ink-muted);
+}
+
+/* The hero's bottom padding is the gap above the window. */
+.windowSection {
+  padding-top: 0;
+}
+
+.centred p {
+  text-wrap: balance;
+}
+
+/* Capability cards: one grid and one type scale for all five. */
+.capabilities {
+  display: grid;
+  gap: var(--space-4);
+}
+.capability {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-6);
+  padding: var(--space-8) var(--space-4) var(--space-4);
+  border-radius: var(--radius-panel);
+  background: var(--color-surface);
+}
+.capabilityCopy {
+  min-width: 0;
+  padding-inline: var(--space-2);
+}
+.capabilityCopy h3 {
+  margin: 0 0 var(--space-4);
+  font-size: var(--text-h1);
+  line-height: var(--text-h1--line-height);
+  font-weight: var(--text-h1--font-weight);
+  letter-spacing: var(--text-h1--letter-spacing);
+}
+.capabilityCopy p {
+  max-width: 38ch;
+  margin: 0;
+  color: var(--color-ink-muted);
+}
+.capabilityCopy strong {
+  display: block;
+  margin-bottom: var(--space-1);
+  font-weight: 600;
+  color: var(--color-ink);
+}
+.capabilityCopy a {
+  margin-top: var(--space-3);
+}
+
+/* Heading left, list right: agents, questions and articles share the grid. */
+.split > [data-ui="section-heading"] {
+  margin-bottom: var(--space-8);
+}
+.split > [data-ui="section-heading"] a {
+  margin-top: var(--space-4);
+}
+.split h3 {
+  margin: 0;
+  font-size: var(--text-h3);
+  line-height: var(--text-h3--line-height);
+  font-weight: var(--text-h3--font-weight);
+  letter-spacing: var(--text-h3--letter-spacing);
+}
+.split li p {
+  margin: var(--space-1) 0 0;
+  color: var(--color-ink-muted);
+}
+.runtimes > li,
+.articles > li {
+  padding-block: var(--space-6);
+}
+.runtimes > li:last-child,
+.articles > li:last-child {
+  border-bottom: 1px solid var(--color-rule);
+}
+.runtimes a {
+  margin-top: var(--space-2);
+  white-space: nowrap;
+}
+.articles h3 a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--control-lg);
+  color: var(--color-ink);
+  text-decoration: none;
+}
+.articles h3 a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.articles time {
+  display: block;
+  margin-top: var(--space-2);
+  font-size: var(--text-small);
+  line-height: var(--text-small--line-height);
+  color: var(--color-ink-muted);
+}
+
+/* Framework panel: heading and actions, then a folder and a file, level. */
+.build {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-6);
+}
+.buildHeading[data-ui] {
+  margin: 0;
+}
+.buildActions {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.build [data-ui="copy-command"] > button {
+  background: var(--color-page);
+}
+.folder {
+  min-width: 0;
+  overflow: clip;
+  border-radius: var(--radius-frame);
+  background: var(--color-page);
+}
+.folder > p {
+  display: flex;
+  align-items: center;
+  min-height: var(--space-12);
+  margin: 0;
+  padding-inline: var(--space-5);
+  border-bottom: 1px solid var(--color-rule);
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
+}
+.folder ul {
+  margin: 0;
+  padding: var(--space-3) var(--space-5);
+  list-style: none;
+}
+.folder li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  min-height: var(--control-sm);
+  font-size: var(--text-small);
+  line-height: var(--text-small--line-height);
+}
+.folder code {
+  min-width: 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-code);
+}
+.folder li > span {
+  flex-shrink: 0;
+  color: var(--color-ink-muted);
+}
+
+/* Three places, one hairline through them. */
+.how {
+  display: grid;
+  gap: var(--space-10);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  text-align: center;
+}
+.how > li {
+  position: relative;
+}
+.art {
+  display: grid;
+  place-items: center;
+}
+.art svg {
+  width: 160px;
+  height: 112px;
+  fill: var(--color-page);
+  stroke: var(--color-ink);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.art [data-soft] {
+  stroke: var(--color-panel-muted);
+  stroke-width: 3;
+}
+.art [data-fill] {
+  fill: var(--color-relay);
+  stroke: none;
+}
+.how h3 {
+  margin: var(--space-6) 0 0;
+  font-size: var(--text-h3);
+  line-height: var(--text-h3--line-height);
+  font-weight: var(--text-h3--font-weight);
+  letter-spacing: var(--text-h3--letter-spacing);
+}
+.how p {
+  max-width: 34ch;
+  margin: var(--space-2) auto 0;
+  text-wrap: balance;
+  color: var(--color-ink-muted);
+}
+
+.questions {
+  border-bottom: 1px solid var(--color-rule);
+}
+.questions details {
+  border-top: 1px solid var(--color-rule);
+}
+.questions summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding-block: var(--space-5);
+  font-weight: 600;
+  list-style: none;
+}
+.questions summary::-webkit-details-marker {
+  display: none;
+}
+/* A chevron drawn from two hairlines; it turns when the answer is open. */
+.questions summary::after {
+  content: "";
+  flex-shrink: 0;
+  width: 8px;
+  height: 8px;
+  margin-right: var(--space-1);
+  border-right: 1.5px solid var(--color-ink);
+  border-bottom: 1.5px solid var(--color-ink);
+  transform: translateY(-2px) rotate(45deg);
+}
+.questions details[open] summary::after {
+  transform: translateY(2px) rotate(225deg);
+}
+.questions details > div {
+  padding-bottom: var(--space-6);
+}
+.questions details p {
+  max-width: 60ch;
+  margin: 0;
+  color: var(--color-ink-muted);
+}
+.questions details p + p {
+  margin-top: var(--space-3);
+}
+
+@media (min-width: 48rem) {
+  .hero {
+    padding-block: var(--space-20) var(--space-14);
+  }
+  .capability {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-8);
+    padding: var(--space-8);
+  }
+  .capabilityCopy {
+    padding-inline: 0;
+  }
+  .capability:nth-child(even) .capabilityCopy {
+    order: 2;
+  }
+  .runtimes > li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-6);
+  }
+  .runtimes a {
+    margin-top: 0;
+  }
+  .build {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-10) var(--space-6);
+  }
+  .buildActions {
+    align-self: end;
+    justify-self: end;
+  }
+  .how {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-6);
+  }
+  /* From the edge of one drawing to the next. */
+  .how > li + li::before {
+    content: "";
+    position: absolute;
+    top: 56px;
+    right: calc(50% + 92px);
+    width: calc(100% + var(--space-6) - 184px);
+    border-top: 1px solid var(--color-rule-strong);
+  }
+}
+@media (min-width: 64rem) {
+  .articles h3 a {
+    display: inline;
+  }
+  .capability {
+    gap: var(--space-12);
+    padding: var(--space-10) var(--space-12);
+  }
+  .split {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    gap: var(--space-16);
+  }
+  .split > [data-ui="section-heading"] {
+    margin-bottom: 0;
+  }
+}

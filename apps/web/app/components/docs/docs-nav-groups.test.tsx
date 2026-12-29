@@ -30,6 +30,15 @@ describe("desktop docs sidebar groups", () => {
     expect(markup.match(/data-docs-nav-item/g)).toHaveLength(DOCS_PAGES.length)
   })
 
+  it("lists both audiences on the docs landing, all collapsed", () => {
+    const markup = renderToStaticMarkup(
+      createElement(DocsNavGroups, { pathname: "/docs", variant: "sidebar" }),
+    )
+    expect(markup).toContain('href="/docs/app/install"')
+    expect(markup).toContain('href="/docs/tools"')
+    expect(markup).not.toMatch(/<details[^>]*\bopen/)
+  })
+
   it("reopens a collapsed current group and scrolls its link into the rail", async () => {
     const scroller = document.createElement("aside")
     scroller.setAttribute("data-docs-nav-scroller", "")

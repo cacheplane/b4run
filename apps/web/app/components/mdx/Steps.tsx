@@ -9,18 +9,17 @@ interface StepProps {
   readonly children: ReactNode
 }
 
+/** Numbered steps. The circle, the connecting hairline and spacing are in ui.css. */
 export function Steps({ children }: StepsProps) {
   const steps = Children.toArray(children).filter((child): child is ReactElement<StepProps> =>
     isValidElement(child),
   )
   return (
-    <ol data-prose-steps className="my-8 space-y-6 list-none pl-0">
+    <ol data-prose-steps className="my-8 list-none pl-0">
       {steps.map((step, i) => (
-        <li key={step.props.title ?? i} className="flex gap-5 items-start">
-          <span className="w-7 h-7 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">
-            {i + 1}
-          </span>
-          <div className="flex-1 min-w-0">{step}</div>
+        <li key={step.props.title ?? i}>
+          <span data-step-number>{i + 1}</span>
+          <div className="min-w-0">{step}</div>
         </li>
       ))}
     </ol>
@@ -30,10 +29,8 @@ export function Steps({ children }: StepsProps) {
 export function Step({ title, children }: StepProps) {
   return (
     <>
-      <p className="text-base font-semibold text-ink mb-2">{title}</p>
-      <div className="text-sm text-ink-muted leading-relaxed [&>p]:m-0 [&>p+*]:mt-3 [&>pre]:mt-3 [&>ul]:mt-3 [&>ol]:mt-3">
-        {children}
-      </div>
+      <p data-step-title>{title}</p>
+      <div data-step-body>{children}</div>
     </>
   )
 }

@@ -10,8 +10,8 @@ import type { TechArticleSeoPage } from "../../seo/types"
 // Same assets as the blog card, read at module load so the build prerenders
 // every page without a network fetch.
 const assetRoot = join(webContentRoot(), "..", "public", "brand", "identity")
-const titleFont = readFileSync(join(assetRoot, "fonts", "Inter-600.ttf"))
-const bodyFont = readFileSync(join(assetRoot, "fonts", "Inter-400.ttf"))
+const titleFont = readFileSync(join(assetRoot, "fonts", "HankenGrotesk-600.ttf"))
+const bodyFont = readFileSync(join(assetRoot, "fonts", "HankenGrotesk-400.ttf"))
 const wordmark = `data:image/svg+xml;base64,${readFileSync(join(assetRoot, "logos", "wordmark-ink.svg")).toString("base64")}`
 
 type DocsImagePage = Pick<TechArticleSeoPage, "path" | "title" | "description" | "breadcrumbs">
@@ -32,8 +32,8 @@ export function docsImagePageFor(slug: readonly string[]): DocsImagePage | undef
     : undefined
 }
 
-/** The crumb above the page: its nav section, or "API Reference" for a package page. */
-export function docsImageEyebrow(page: Pick<DocsImagePage, "breadcrumbs">): string {
+/** Where the page sits, on the card's lower edge: its nav section, or "API Reference" for a package page. */
+export function docsImageSection(page: Pick<DocsImagePage, "breadcrumbs">): string {
   const current = page.breadcrumbs.at(-1)?.label
   if (current === "App" || current === "Framework") return `Docs · ${current}`
   const parent = page.breadcrumbs.at(-2)?.label
@@ -60,27 +60,19 @@ export function renderDocsImage(page: DocsImagePage) {
         padding: "60px 72px",
         background: COLOR.page,
         color: COLOR.ink,
-        fontFamily: "Inter",
+        fontFamily: "Hanken Grotesk",
       }}
     >
-      <div
-        style={{
-          fontSize: 22,
-          fontWeight: 600,
-          letterSpacing: 0,
-          color: COLOR["ink-muted"],
-        }}
-      >
-        {docsImageEyebrow(page)}
-      </div>
+      {/* biome-ignore lint/performance/noImgElement: ImageResponse renders the supplied vector wordmark. */}
+      <img src={wordmark} width={190} height={42} alt="b4.run" />
       <div style={{ display: "flex", flexDirection: "column", maxWidth: "1040px" }}>
         <div
           style={{
             display: "flex",
             fontSize: docsTitleFontSize(page.title),
             fontWeight: 600,
-            lineHeight: 1.1,
-            letterSpacing: "-0.02em",
+            lineHeight: 1.08,
+            letterSpacing: "-0.035em",
             // No overflow clip: it cuts descenders. Titles are short enough
             // that two lines at the smallest size is the ceiling.
             wordBreak: "break-word",
@@ -112,10 +104,8 @@ export function renderDocsImage(page: DocsImagePage) {
           paddingTop: 24,
         }}
       >
-        {/* biome-ignore lint/performance/noImgElement: ImageResponse renders the supplied vector wordmark. */}
-        <img src={wordmark} width={172} height={38} alt="b4.run" />
-        <span style={{ fontSize: 22, fontWeight: 600, color: COLOR["ink-muted"] }}>
-          Documentation
+        <span style={{ fontSize: 24, fontWeight: 600, color: COLOR.ink }}>
+          {docsImageSection(page)}
         </span>
         <div
           style={{
@@ -131,8 +121,8 @@ export function renderDocsImage(page: DocsImagePage) {
     {
       ...SOCIAL_IMAGE_SIZE,
       fonts: [
-        { name: "Inter", data: titleFont, weight: 600, style: "normal" },
-        { name: "Inter", data: bodyFont, weight: 400, style: "normal" },
+        { name: "Hanken Grotesk", data: titleFont, weight: 600, style: "normal" },
+        { name: "Hanken Grotesk", data: bodyFont, weight: 400, style: "normal" },
       ],
     },
   )

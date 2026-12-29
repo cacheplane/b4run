@@ -22,6 +22,7 @@ function buildLlmsTxt(): string {
       "",
       "Use the app: https://b4.run/docs/app",
       "Build with the framework: https://b4.run/docs/getting-started",
+      "See what the framework does: https://b4.run/framework",
       "",
       "## Install and activate the default basic starter",
       "```",

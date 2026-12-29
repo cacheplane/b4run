@@ -99,6 +99,8 @@ export function buildSeoPageInventory(
 ): readonly SeoPage[] {
   const home = resolveStaticSeoPage("/")
   if (!home) throw new Error("Homepage SEO page is not registered")
+  const framework = resolveStaticSeoPage("/framework")
+  if (!framework) throw new Error("Framework SEO page is not registered")
   const privacy = resolveStaticSeoPage("/privacy")
   if (!privacy) throw new Error("Privacy SEO page is not registered")
   const updates = resolveStaticSeoPage("/updates")
@@ -109,6 +111,7 @@ export function buildSeoPageInventory(
 
   return [
     home,
+    framework,
     docsHome,
     resolveBlogIndexSeoPage(),
     privacy,

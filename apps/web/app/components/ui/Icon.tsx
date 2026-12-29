@@ -22,6 +22,46 @@ const GLYPHS = {
       <path d="m13 6 6 6-6 6" />
     </>
   ),
+  arrowLeft: (
+    <>
+      <path d="M19 12H5" />
+      <path d="m11 6-6 6 6 6" />
+    </>
+  ),
+  chevronRight: <path d="m9 6 6 6-6 6" />,
+  info: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 11v5M12 8h.01" />
+    </>
+  ),
+  tip: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="m8 12 3 3 5-6" />
+    </>
+  ),
+  warn: (
+    <>
+      <path d="M12 4 2.5 20h19Z" />
+      <path d="M12 10v4M12 17h.01" />
+    </>
+  ),
+  danger: (
+    <>
+      <path d="M8.3 3h7.4L21 8.3v7.4L15.7 21H8.3L3 15.7V8.3Z" />
+      <path d="M12 8v5M12 16h.01" />
+    </>
+  ),
+  more: <path strokeWidth="3" d="M5 12h.01M12 12h.01M19 12h.01" />,
+  page: (
+    <>
+      <path d="M14 3H6v18h12V7Z" />
+      <path d="M14 3v4h4M9 12h6M9 16h4" />
+    </>
+  ),
+  chat: <path d="M21 12a8 8 0 0 1-8 8H4l2-3.5A8 8 0 1 1 21 12Z" />,
+  pencil: <path d="m15 5 4 4L8 20H4v-4ZM12.5 7.5l4 4" />,
 } satisfies Record<string, ReactNode>
 
 export type IconName = keyof typeof GLYPHS

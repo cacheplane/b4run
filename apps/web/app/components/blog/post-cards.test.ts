@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, it } from "vitest"
 import { FeaturedPostCard } from "./FeaturedPostCard"
 import { PostCard } from "./PostCard"
+import { PostPrevNext } from "./PostPrevNext"
 import type { Post } from "./post-index"
 
 const validPost: Post = {
@@ -44,5 +45,21 @@ describe("blog post cards", () => {
 
     expect(href).toBe(`/blog/${encodeURIComponent(adversarialPost.slug)}`)
     expect(href?.match(/\//g)).toHaveLength(2)
+  })
+
+  it.each(cardCases)("titles the %s card with an h2 and puts the date below it", (_name, Card) => {
+    const markup = renderCard(Card, validPost)
+    expect(markup).toContain("<h2>A valid post</h2>")
+    expect(markup.indexOf("Aug 24, 2026")).toBeGreaterThan(markup.indexOf("</h2>"))
+    expect(markup).not.toContain("eyebrow")
+  })
+
+  it("links the older post as previous and the newer as next", () => {
+    const posts = ["new", "mid", "old"].map((slug) => ({ ...validPost, slug, title: slug }))
+    const nav = (slug: string) => renderToStaticMarkup(createElement(PostPrevNext, { slug, posts }))
+    expect(nav("mid")).toMatch(/href="\/blog\/old".*Previous.*href="\/blog\/new".*Next/)
+    expect(nav("new")).not.toContain("Next")
+    expect(nav("old")).not.toContain("Previous")
+    expect(nav("missing")).toBe("")
   })
 })
