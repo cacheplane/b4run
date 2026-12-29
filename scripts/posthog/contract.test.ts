@@ -4,6 +4,14 @@ import { CLI_EVENT_PROPERTIES } from "../../packages/cli/src/lib/signals/events.
 import { EVENT_CONTRACT, FORBIDDEN_PROPERTIES } from "./contract.ts"
 
 describe("EVENT_CONTRACT", () => {
+  it("recognizes the shared website metadata without accepting it for CLI events", () => {
+    for (const [event, contract] of Object.entries(EVENT_CONTRACT)) {
+      for (const field of ["project", "environment", "schema_version"]) {
+        expect(contract.allowedProperties.includes(field)).toBe(!event.startsWith("cli:"))
+      }
+    }
+  })
+
   it("covers exactly $pageview plus the signal events the site emits", () => {
     const keys = Object.keys(EVENT_CONTRACT).filter(
       (key) => key !== "$pageview" && !key.startsWith("cli:"),

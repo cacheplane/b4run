@@ -1,8 +1,10 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
-const { capture } = vi.hoisted(() => ({ capture: vi.fn() }))
-vi.mock("posthog-js", () => ({ default: { capture } }))
+const { capture, optedOut } = vi.hoisted(() => ({ capture: vi.fn(), optedOut: vi.fn(() => false) }))
+vi.mock("posthog-js", () => ({
+  default: { capture, __loaded: true, has_opted_out_capturing: optedOut },
+}))
 
 import { copyCodeEventFor, safeLabel, sourcePage, track } from "./client"
 import { SIGNAL_EVENTS, type SignalProperties } from "./events"
@@ -12,6 +14,12 @@ beforeEach(() => {
 })
 
 describe("track", () => {
+  it("skips custom events when the SDK has a stored opt-out", () => {
+    optedOut.mockReturnValueOnce(true)
+    track(SIGNAL_EVENTS.docsSearchOpen)
+    expect(capture).not.toHaveBeenCalled()
+  })
+
   it("adds source_page as a pathname and drops search and hash", () => {
     history.replaceState(null, "", "/docs/agents?x=1#top")
     track(SIGNAL_EVENTS.docsSearchOpen)

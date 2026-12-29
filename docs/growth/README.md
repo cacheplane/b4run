@@ -8,7 +8,7 @@ can and cannot tell you. The design lives in
 
 | Piece | Owner | Responsibility |
 |---|---|---|
-| `apps/web/app/lib/analytics/` | the site | Emits the eight typed site events to PostHog (US cloud, `b4run` project), behind a production-host gate. |
+| `apps/web/app/lib/analytics/` | the site | Emits typed site events to PostHog (US cloud, `b4run` project) on eligible hosts. |
 | `apps/web/app/api/signals/v1/cli/` | the site | Validates the `b4` CLI's usage signals and forwards accepted events to PostHog without the caller's IP or a person profile (`apps/web/app/lib/signals/cli-ingest.ts`). |
 | `scripts/posthog/` | operators | Defines the event contract (`contract.ts`), the insights (`insights/*.json`) and dashboards (`dashboards/*.json`), and the live quality check. |
 | `apps/web/app/lib/growth/` | the site | The Postgres contact control plane: contacts, stops, signed tokens, and webhook mapping. |
@@ -69,6 +69,42 @@ The scheduled workflow `.github/workflows/posthog-quality.yml` runs
 (inputs `days`, default 7, and `limit_per_event`, default 100). It uses the
 read-only key and never applies changes.
 
+## Website collection
+
+The browser SDK runs on `b4.run` and `www.b4.run`. Loopback development requires
+explicit opt-in. Preview domains stay disabled even with the old
+`NEXT_PUBLIC_POSTHOG_CAPTURE_ANYWHERE` flag. Website signals include
+`project=b4run`, `environment=production` or `local`, and `schema_version=2`.
+Filter by environment when checking local instrumentation.
+
+To exclude your own visits, open [Analytics preferences](https://b4.run/privacy/analytics)
+and choose **Exclude this browser** in each browser profile you use. Reload open
+B4run tabs after opting out. The `site_analytics_opt_out=1` cookie covers
+`b4.run` and `www.b4.run` for up to 400 days. Clearing cookies or using a new
+profile requires opting out again. To undo the exclusion, revisit the page
+or clear only this cookie. Other privacy choices still apply. Opting out
+leaves historical events intact.
+
+Do Not Track and Global Privacy Control prevent initialization and delivery.
+The browser checks this project's PostHog opt-out in local storage and cookies
+before initializing the SDK. If it cannot read storage, it skips initialization.
+The updates form still works when tracking is disabled. Its server route
+skips linking a PostHog ID and reporting acceptance if the ID is absent,
+the host is ineligible or the browser sends a privacy header or opt-out cookie.
+Session recording, surveys and feature flag requests are disabled. Flag
+requests would bypass event sanitization. Autocapture masks text and
+element attributes, and person profiles require identification. The
+[outbound filter](../../apps/web/app/lib/analytics/privacy.ts) strips query
+strings and fragments from URL fields and limits campaign attribution to
+short `utm_source`, `utm_medium` and `utm_campaign` labels.
+
+In schema version 2, `site:install_command_copy_click` records attempts
+and `site:install_command_copied` records successful writes. Earlier
+`site:install_command_copied` events counted attempts. Docs and blog
+`copy_code_click` events still measure attempts, and `docs:code_copied`
+and `blog:code_copied` confirm successful writes. These events never carry
+the clipboard contents.
+
 ## Traffic quality
 
 Use [Growth · Traffic quality](https://us.posthog.com/project/677869/dashboard/2576145)
@@ -101,7 +137,7 @@ equal raw views.
 |---|---|---|
 | `NEXT_PUBLIC_POSTHOG_KEY` | the site build, the CLI ingest route | Project capture key. Without it nothing is emitted. The ingest route reads it at runtime to forward CLI signals. |
 | `GROWTH_CLI_SIGNALS_ENABLED` | the CLI ingest route | Set to `true` to forward accepted CLI signals to PostHog. Any other value, or no project key, keeps the route dark: it still validates and replies, and forwards nothing. |
-| `NEXT_PUBLIC_POSTHOG_CAPTURE_ANYWHERE` | the site build | Escape hatch: bypasses the production-host gate so non-production hosts (for example local dev) emit. Leave unset in production. |
+| `NEXT_PUBLIC_POSTHOG_CAPTURE_LOCAL` | the site build | Set to `true` only for local analytics checks on localhost, 127.0.0.1 or ::1. |
 | `POSTHOG_PERSONAL_API_KEY` | `posthog:plan`, `posthog:apply`, `posthog:quality` | Personal API key. `apply` needs write scope; `plan` and `quality` only need read. |
 | `POSTHOG_PERSONAL_API_KEY_READONLY` | GitHub Actions secret | Read-only key; the workflow maps it to `POSTHOG_PERSONAL_API_KEY`. |
 | `POSTHOG_PROJECT_ID` | all `posthog:*` commands | Numeric project id. |

@@ -4,6 +4,7 @@ import posthog from "posthog-js"
 import { type FormEvent, useState } from "react"
 import { track } from "../lib/analytics/client"
 import { SIGNAL_EVENTS } from "../lib/analytics/events"
+import { privacyRequested } from "../lib/analytics/privacy"
 import {
   DISCLOSURE_VERSION,
   FOUNDER_UPDATES_DISCLOSURE,
@@ -15,7 +16,7 @@ const ENDPOINT = "/api/growth/forms/founder-updates"
 /** The PostHog id, only when the library is loaded and the visitor has not opted out. */
 function distinctId(): string | undefined {
   try {
-    return posthog.__loaded && !posthog.has_opted_out_capturing()
+    return !privacyRequested() && posthog.__loaded && !posthog.has_opted_out_capturing()
       ? posthog.get_distinct_id()
       : undefined
   } catch {
@@ -80,7 +81,7 @@ export function FounderUpdatesForm() {
   const field =
     "w-full border border-ink-muted/40 bg-transparent px-3 py-2 text-ink focus:outline-none focus:ring-2"
   return (
-    <form onSubmit={onSubmit} className="mt-8 flex flex-col gap-4">
+    <form onSubmit={onSubmit} className="ph-no-capture mt-8 flex flex-col gap-4">
       <label className="flex flex-col gap-1 text-sm text-ink">
         Email
         <input

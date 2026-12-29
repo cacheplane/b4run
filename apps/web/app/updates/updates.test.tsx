@@ -116,6 +116,20 @@ describe("founder updates form", () => {
       expect(await postedBody()).not.toHaveProperty("posthog_distinct_id")
     })
 
+    it("when the site excludes this browser after SDK initialization", async () => {
+      const cookie = vi.spyOn(document, "cookie", "get").mockReturnValue("site_analytics_opt_out=1")
+      try {
+        expect(await postedBody()).not.toHaveProperty("posthog_distinct_id")
+      } finally {
+        cookie.mockRestore()
+      }
+    })
+
+    it("when the browser has requested privacy", async () => {
+      vi.stubGlobal("navigator", { globalPrivacyControl: true })
+      expect(await postedBody()).not.toHaveProperty("posthog_distinct_id")
+    })
+
     it("when posthog-js is not loaded", async () => {
       ph.__loaded = false
       expect(await postedBody()).not.toHaveProperty("posthog_distinct_id")

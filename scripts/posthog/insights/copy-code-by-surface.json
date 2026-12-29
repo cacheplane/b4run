@@ -2,16 +2,24 @@
   "slug": "copy-code-by-surface",
   "posthog_id": 13246713,
   "kind": "trends",
-  "name": "Code copies by surface",
-  "description": "Copy clicks on code blocks in docs and blog posts. A copy is intent, not proof the code was run.",
+  "name": "Code copy attempts and successes",
+  "description": "Code block clicks and successful clipboard writes in docs and blog posts. Only schema version 2 records successful writes separately.",
   "events": [
     {
       "event": "docs:copy_code_click",
-      "name": "Docs code copied"
+      "name": "Docs attempts"
+    },
+    {
+      "event": "docs:code_copied",
+      "name": "Docs successes"
     },
     {
       "event": "blog:copy_code_click",
-      "name": "Blog code copied"
+      "name": "Blog attempts"
+    },
+    {
+      "event": "blog:code_copied",
+      "name": "Blog successes"
     }
   ],
   "interval": "day",
