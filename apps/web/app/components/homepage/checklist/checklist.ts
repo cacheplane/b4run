@@ -181,11 +181,7 @@ export const checklist: readonly ChecklistItem[] = [
   },
 ]
 
-/** What the live region says after a tile turns. The count always changes, so the text does. */
-export function describeToggle(item: ChecklistItem, open: boolean, opened: number): string {
-  const count = `${opened} of ${checklist.length} opened.`
-  const done = opened === checklist.length ? " Handled." : ""
-  return open
-    ? `${item.title}: ${item.handledBy} ${count}${done}`
-    : `${item.title} closed. ${count}`
+/** What the live region says after a tile turns. Open and closed read differently. */
+export function describeToggle(item: ChecklistItem, open: boolean): string {
+  return open ? `${item.title}: ${item.handledBy}` : `${item.title} closed.`
 }

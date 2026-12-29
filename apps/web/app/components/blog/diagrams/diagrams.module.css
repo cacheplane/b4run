@@ -1,6 +1,7 @@
-/* Blog architecture diagrams: inline SVG drawn on an 8px grid, 664 units wide
-   (the reading column's width, so a diagram renders at 1:1 on a desktop). On
-   a narrow screen the figure scrolls sideways rather than shrinking its text. */
+/* Blog architecture diagrams: inline SVG drawn on an 8px grid, 664 units wide,
+   scaled to fill the 760px reading column. On a narrow screen the figure scrolls
+   sideways instead of shrinking its text. Font sizes are
+   in the drawing's units. */
 
 .figure {
   margin: var(--space-8) 0 var(--space-10);
@@ -13,7 +14,7 @@
 .svg {
   display: block;
   width: 100%;
-  min-width: 600px;
+  min-width: 728px; /* 11 units of text stay at least 12px */
   height: auto;
 }
 .caption {

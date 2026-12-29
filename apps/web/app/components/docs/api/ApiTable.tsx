@@ -50,7 +50,7 @@ function ErrorRows({ rows }: Pick<TableParts, "rows">) {
           <dt>{code}</dt>
           <dd data-error-meaning>{meaning}</dd>
           {/* "None" fills an empty Markdown cell; a row needs no placeholder. */}
-          {hrefOf(docs) ? <dd>{docs}</dd> : null}
+          {hrefOf(docs) ? <dd data-error-docs>{docs}</dd> : null}
         </div>
       ))}
     </dl>
@@ -104,6 +104,9 @@ function StackingTable({
   readonly "data-api-surfaces"?: true
   readonly "data-prose-stack"?: true
 }) {
+  // Styled only where the table has columns (ui.css), so a stacked cell stays left.
+  const align = (index: number) =>
+    table.align[index] ? { "data-align": table.align[index] } : undefined
   return (
     // biome-ignore lint/a11y/noRedundantRoles: see above
     <table {...hook} role="table">
@@ -111,9 +114,9 @@ function StackingTable({
       <thead role="rowgroup">
         {/* biome-ignore lint/a11y/noRedundantRoles: see above */}
         <tr role="row">
-          {table.head.map((label) => (
+          {table.head.map((label, index) => (
             // biome-ignore lint/a11y/noRedundantRoles: see above
-            <th key={label} role="columnheader" scope="col">
+            <th key={label} role="columnheader" scope="col" {...align(index)}>
               {label}
             </th>
           ))}
@@ -126,8 +129,13 @@ function StackingTable({
           // biome-ignore lint/a11y/noRedundantRoles: see above
           <tr key={position} role="row">
             {row.map((cell, index) => (
-              // biome-ignore lint/a11y/noRedundantRoles: see above
-              <td key={table.head[index]} role="cell" data-label={table.head[index]}>
+              <td
+                key={table.head[index]}
+                // biome-ignore lint/a11y/noRedundantRoles: see above
+                role="cell"
+                data-label={table.head[index]}
+                {...align(index)}
+              >
                 {cell}
               </td>
             ))}

@@ -14,11 +14,13 @@
             module, reference the variables. Never restate a size.
    RADIUS   --radius-control 8 | menu 12 | frame 16 | card 20 | panel 28 | pill.
             Utilities: `rounded-card`, … Radius shrinks inward.
-   SPACE    --space-1 … --space-24: the number × 4px, the same steps as
-            Tailwind's p-1 … p-24.
-   LAYOUT   --container-page (includes gutters) | --site-gutter 16/24/32
+   SPACE    --space-1 … --space-24: the number × 4px, as in Tailwind's
+            p-1 … p-24. Only the steps in use are declared.
+   LAYOUT   --container-page (includes gutters) | --container-docs | --site-gutter 16/24/32
             --site-section-gap 64/96 | --header-h | --sidebar-width | --toc-width
             --prose-max | --column-reading
+            --panel-inset 24/40/48 | --panel-inset-half 24/32 | --card-inset 24
+            --tile-inset 20 | --card-gap 16
             --control-sm 32 | --control-md 36 | --control-lg 44
 
    Layout helpers (container, section, section-heading, panel, rows, frame,
@@ -122,19 +124,17 @@
   --space-4: 16px;
   --space-5: 20px;
   --space-6: 24px;
-  --space-7: 28px;
   --space-8: 32px;
   --space-9: 36px;
   --space-10: 40px;
-  --space-11: 44px;
   --space-12: 48px;
   --space-14: 56px;
   --space-16: 64px;
-  --space-18: 72px;
   --space-20: 80px;
   --space-24: 96px;
 
   --container-page: 1180px; /* including gutters: 1116px of content on desktop */
+  --container-docs: 1440px; /* docs shell: sidebar, article and outline */
   --site-gutter: var(--space-4);
   --site-section-gap: var(--space-16);
   --header-h: 64px; /* 63px bar + 1px rule; sticky offsets and anchor padding use it */
@@ -142,6 +142,15 @@
   --toc-width: 192px;
   --column-reading: 760px; /* article column: code, tables and cards fill it */
   --prose-max: 70ch; /* text blocks inside that column */
+
+  /* Surface insets and the gap between sibling surfaces. The inset follows the
+     surface's width: a full-width panel, one of two panels in a row, a card, a
+     small tile in a dense grid. */
+  --panel-inset: var(--space-6);
+  --panel-inset-half: var(--space-6);
+  --card-inset: var(--space-6);
+  --tile-inset: var(--space-5);
+  --card-gap: var(--space-4);
 
   --control-sm: 32px;
   --control-md: 36px;
@@ -174,12 +183,15 @@
 @media (min-width: 48rem) {
   :root {
     --site-gutter: var(--space-6);
+    --panel-inset: var(--space-10);
+    --panel-inset-half: var(--space-8);
   }
 }
 @media (min-width: 64rem) {
   :root {
     --site-gutter: var(--space-8);
     --site-section-gap: var(--space-24);
+    --panel-inset: var(--space-12);
     --sidebar-width: 264px;
   }
 }

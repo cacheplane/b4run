@@ -13,7 +13,7 @@ export interface DocsNavSection {
 
 export const DOCS_NAV = [
   {
-    label: "Get Started",
+    label: "Get started",
     items: [
       { label: "Getting Started", href: "/docs/getting-started" },
       { label: "Mental Model", href: "/docs/mental-model" },
@@ -33,7 +33,7 @@ export const DOCS_NAV = [
     ],
   },
   {
-    label: "Agent Capabilities",
+    label: "Agent capabilities",
     items: [
       { label: "Planning", href: "/docs/planning" },
       { label: "Skills", href: "/docs/skills" },
@@ -55,7 +55,7 @@ export const DOCS_NAV = [
     ],
   },
   {
-    label: "Connect Clients",
+    label: "Connect clients",
     items: [
       { label: "Agent Protocol", href: "/docs/dev-server/agent-protocol" },
       { label: "AG-UI and Web Clients", href: "/docs/ag-ui" },
@@ -63,7 +63,7 @@ export const DOCS_NAV = [
     ],
   },
   {
-    label: "Test and Evaluate",
+    label: "Test and evaluate",
     items: [
       { label: "Testing Overview", href: "/docs/testing-overview" },
       { label: "Scenario Testing", href: "/docs/testing" },

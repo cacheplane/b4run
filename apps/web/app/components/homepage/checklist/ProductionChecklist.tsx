@@ -44,7 +44,6 @@ export function ProductionChecklist() {
   } | null>(null)
   const [focusTarget, setFocusTarget] = useState<ChecklistId | null>(null)
   const [announcement, setAnnouncement] = useState("")
-  const done = open.size === checklist.length
 
   // Turn every tile face down once JavaScript runs, before the browser paints,
   // so a client navigation never shows a frame of open tiles. If focus is
@@ -125,21 +124,12 @@ export function ProductionChecklist() {
         (root.contains(focused) && !focused.matches("[data-toggle]")))
     setOpen(next)
     setTurn((previous) => ({ id: item.id, count: (previous?.count ?? 0) + 1 }))
-    setAnnouncement(describeToggle(item, nowOpen, next.size))
+    setAnnouncement(describeToggle(item, nowOpen))
     if (stranded) setFocusTarget(item.id)
   }
 
   return (
     <div ref={rootRef} className={styles.checklist}>
-      <p className={styles.counter}>
-        <span data-counter="">
-          {open.size} of {checklist.length} opened
-        </span>
-        <span className={styles.handled} data-done={done} aria-hidden={done ? undefined : true}>
-          <span className={styles.dot} aria-hidden="true" />
-          Handled.
-        </span>
-      </p>
       <div className={styles.grid}>
         {COLUMNS.map((column, columnIndex) => (
           <ol key={column[0]?.id} className={styles.column} start={columnIndex * HALF + 1}>

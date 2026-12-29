@@ -26,15 +26,19 @@ const jetbrainsMono = JetBrains_Mono({
   fallback: ["ui-monospace", "SFMono-Regular", "Menlo", "Consolas", "monospace"],
 })
 
+/** For pages without their own SEO entry: the home page's line, and both products. */
+const SITE_TITLE = "B4.run: Dropbox for agents"
+const SITE_DESCRIPTION =
+  "Agent Workspace runs Codex, Claude Code and your own B4 agents on your Mac, and shows which ones need you. Build your own with the B4.run TypeScript framework."
+
 export const metadata: Metadata = {
   metadataBase: new URL("https://b4.run"),
   applicationName: "B4.run",
   title: {
-    default: "B4.run: the TypeScript meta-framework for LangGraph.js",
+    default: SITE_TITLE,
     template: "%s | B4.run",
   },
-  description:
-    "B4.run adds file-system routing, route-local tools, generated types, and HMR to your LangGraph.js stack. You keep the runtime and skip the boilerplate.",
+  description: SITE_DESCRIPTION,
   manifest: "/site.webmanifest",
   icons: {
     icon: [
@@ -50,16 +54,14 @@ export const metadata: Metadata = {
     type: "website",
     url: "https://b4.run",
     siteName: SOCIAL_SITE_NAME,
-    title: "B4.run: the TypeScript meta-framework for LangGraph.js",
-    description:
-      "B4.run adds file-system routing, route-local tools, generated types, and HMR to your LangGraph.js stack. You keep the runtime and skip the boilerplate.",
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
     // Image is provided by app/opengraph-image.tsx (1200×630).
   },
   twitter: {
     card: SOCIAL_CARD,
-    title: "B4.run: the TypeScript meta-framework for LangGraph.js",
-    description:
-      "B4.run adds file-system routing, route-local tools, generated types, and HMR to your LangGraph.js stack. You keep the runtime and skip the boilerplate.",
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
     // No twitter-image route: Twitter falls back to the Open Graph image above.
   },
   appleWebApp: {

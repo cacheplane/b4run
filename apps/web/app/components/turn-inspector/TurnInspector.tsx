@@ -23,14 +23,21 @@ export function TurnInspector({
   sources = [],
   openHref,
   recordingLabel,
+  headingLevel = 3,
+  takeFocus = false,
 }: {
   capture: Capture
   openHref?: string
   recordingLabel?: string
+  /** One below the heading it sits under; the panes' own headings follow it. */
+  headingLevel?: 2 | 3
+  /** Moves focus to the inspector's heading when it mounts. */
+  takeFocus?: boolean
   sources?: LessonSource[]
   moment?: { id: string; request: number }
 }) {
   const id = useId()
+  const Heading = `h${headingLevel}` as const
   const [speed, setSpeed] = useState<0.5 | 1 | 2>(1)
   const [mode, setMode] = useState<"replay" | "source">("replay")
   const heading = useRef<HTMLHeadingElement>(null)
@@ -39,6 +46,10 @@ export function TurnInspector({
   const [pane, setPane] = useState<"conversation" | "details">("conversation")
   const [announcement, setAnnouncement] = useState("")
   const [follow, setFollow] = useState(true)
+  // biome-ignore lint/correctness/useExhaustiveDependencies: on mount only
+  useEffect(() => {
+    if (takeFocus) heading.current?.focus({ preventScroll: true })
+  }, [])
   const conversation = useRef<HTMLDivElement>(null)
   const details = useRef<HTMLElement>(null)
   const focusDetails = useRef(false)
@@ -118,9 +129,9 @@ export function TurnInspector({
   return (
     <section className={styles.inspector} aria-labelledby={`${id}-title`}>
       <header className={styles.header}>
-        <h3 ref={heading} id={`${id}-title`} tabIndex={-1}>
+        <Heading ref={heading} id={`${id}-title`} tabIndex={-1}>
           Turn inspector
-        </h3>
+        </Heading>
         <span>
           {capture.provenance === "synthetic"
             ? "Synthetic test recording"
@@ -212,6 +223,7 @@ export function TurnInspector({
               )}
               <ConversationPane
                 state={state}
+                headingLevel={headingLevel}
                 turnId={playback.selectedTurnId}
                 selectedId={playback.selectedItemId}
                 onSelect={(itemId) => {
@@ -239,7 +251,10 @@ export function TurnInspector({
               data-visible={pane === "details"}
               aria-label="Activity details"
             >
-              <ActivityDetails item={state.items.find((i) => i.id === playback.selectedItemId)} />
+              <ActivityDetails
+                item={state.items.find((i) => i.id === playback.selectedItemId)}
+                headingLevel={headingLevel}
+              />
             </aside>
           </div>
           <PlaybackControls

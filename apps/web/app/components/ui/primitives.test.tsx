@@ -5,7 +5,6 @@ import { describe, expect, it } from "vitest"
 import { Button } from "./Button"
 import { Card } from "./Card"
 import { CopyCommand } from "./CopyCommand"
-import { Eyebrow } from "./Eyebrow"
 import { ICON_NAMES, Icon } from "./Icon"
 import { SiteLink } from "./SiteLink"
 
@@ -42,6 +41,18 @@ describe("primitive styles", () => {
     }
   })
 
+  it("selected tabs and segments are outlined, not only filled", () => {
+    expect(rule('[data-prose-tabs] [aria-selected="true"]')).toContain(
+      "border-color: var(--color-ink)",
+    )
+    expect(rule('[data-ui="segmented"] > a[aria-current]')).toContain(
+      "border-color: var(--color-ink)",
+    )
+    expect(rule('[data-code-tab][role="tab"][aria-selected="true"]')).toContain(
+      "border-color: var(--color-panel-accent)",
+    )
+  })
+
   it("the container shares one width and one gutter", () => {
     const container = rule('[data-ui="container"]')
     expect(container).toContain("max-width: var(--container-page)")
@@ -50,24 +61,6 @@ describe("primitive styles", () => {
 })
 
 describe("primitives", () => {
-  it("Eyebrow renders a data-ui paragraph with a tone", () => {
-    expect(renderToStaticMarkup(<Eyebrow>Docs</Eyebrow>)).toBe(
-      '<p data-ui="eyebrow" data-tone="muted">Docs</p>',
-    )
-    expect(renderToStaticMarkup(<Eyebrow tone="tint">Essay</Eyebrow>)).toBe(
-      '<p data-ui="eyebrow" data-tone="tint">Essay</p>',
-    )
-    expect(renderToStaticMarkup(<Eyebrow tone="panel">Panel</Eyebrow>)).toBe(
-      '<p data-ui="eyebrow" data-tone="panel">Panel</p>',
-    )
-  })
-
-  it("Eyebrow renders a span when asked, for places a <p> is invalid", () => {
-    expect(renderToStaticMarkup(<Eyebrow as="span">On this page</Eyebrow>)).toBe(
-      '<span data-ui="eyebrow" data-tone="muted">On this page</span>',
-    )
-  })
-
   it("Button is a <button> without href and an <a> with one", () => {
     const button = renderToStaticMarkup(<Button>Go</Button>)
     expect(button).toMatch(/^<button [^>]*type="button"/)
@@ -144,7 +137,7 @@ describe("primitives", () => {
       <SiteLink href="https://github.com/cacheplane/b4run">GitHub</SiteLink>,
     )
     expect(external).toBe(
-      '<a href="https://github.com/cacheplane/b4run" target="_blank" rel="noopener noreferrer">GitHub</a>',
+      '<a href="https://github.com/cacheplane/b4run" target="_blank" rel="noopener noreferrer">GitHub<span class="sr-only"> (opens in a new tab)</span></a>',
     )
     const internal = renderToStaticMarkup(<SiteLink href="/docs/agents">Agents</SiteLink>)
     expect(internal).toBe('<a href="/docs/agents">Agents</a>')
@@ -169,12 +162,15 @@ describe("primitives", () => {
     )
     expect(self).toContain('target="_self"')
     expect(self).not.toContain('target="_blank"')
+    expect(self).not.toContain("new tab")
     const file = renderToStaticMarkup(
       <SiteLink href="/llms.txt" target="_blank">
         llms.txt
       </SiteLink>,
     )
-    expect(file).toBe('<a href="/llms.txt" target="_blank">llms.txt</a>')
+    expect(file).toBe(
+      '<a href="/llms.txt" target="_blank">llms.txt<span class="sr-only"> (opens in a new tab)</span></a>',
+    )
     expect(
       (SiteLink({ href: "/llms.txt", target: "_blank", children: "x" }) as { type: unknown }).type,
     ).toBe("a")

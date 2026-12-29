@@ -1,10 +1,10 @@
 import { AUTHORS, type Author, type Post } from "./post-index"
 
-/** "Oct 22, 2026", or "October 22, 2026" with `month: "long"`. */
-export function formatPostDate(iso: string, month: "short" | "long" = "short"): string {
+/** "Oct 22, 2026". */
+export function formatPostDate(iso: string): string {
   return new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-US", {
     year: "numeric",
-    month,
+    month: "short",
     day: "numeric",
     timeZone: "UTC",
   })

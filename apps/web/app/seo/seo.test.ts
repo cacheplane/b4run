@@ -44,7 +44,7 @@ const BLOG_INDEX_DESCRIPTION =
 const PRODUCTION_AS_OF = "2026-08-26"
 const HOME_TITLE = "B4.run: Dropbox for agents"
 const HOME_DESCRIPTION =
-  "Agent Workspace saves your agent project as you edit it, keeps every version, and shows which agents need you. For Codex, Claude Code and B4 on the Mac."
+  "Agent Workspace saves snapshots of your B4 project as you edit it. Run Codex, Claude Code and B4 agents on your Mac, and see which ones need you."
 const BLOG_CONTENT_DIRECTORY = resolve(seoDirectory, "../../content/blog")
 const REPO_ROOT = resolve(seoDirectory, "../../../..")
 

@@ -20,10 +20,12 @@ const wordmark =
 
 const row = { display: "flex", alignItems: "center" } as const
 const TILES = [
-  ["2", "Need you", COLOR.ink],
+  ["1", "Need you", COLOR.ink],
   ["2", "Working", COLOR.relay],
   ["1", "Finished", COLOR["rule-strong"]],
 ] as const
+
+const ROWS = ["Release checklist", "Pricing page research"] as const
 
 export default function OG() {
   return new ImageResponse(
@@ -121,7 +123,7 @@ export default function OG() {
             background: COLOR.page,
           }}
         >
-          <span style={{ fontSize: 26 }}>Approve the migration run</span>
+          <span style={{ fontSize: 26 }}>Run the migration</span>
           <span style={{ fontSize: 22, color: COLOR["ink-muted"] }}>Wants to run a command.</span>
           <div style={{ ...row, gap: 12, marginTop: 8, fontSize: 22 }}>
             <div
@@ -147,21 +149,27 @@ export default function OG() {
             </div>
           </div>
         </div>
-        <div
-          style={{
-            display: "flex",
-            flexDirection: "column",
-            gap: 4,
-            width: 440,
-            padding: 24,
-            borderRadius: 20,
-            color: COLOR["relay-ink"],
-            background: COLOR["relay-tint"],
-          }}
-        >
-          <span style={{ fontSize: 26 }}>support-bot</span>
-          <span style={{ fontSize: 22 }}>Saved · Generation 12</span>
-        </div>
+        {ROWS.map((title) => (
+          <div
+            key={title}
+            style={{
+              ...row,
+              justifyContent: "space-between",
+              width: 440,
+              padding: "0 8px",
+            }}
+          >
+            <span style={{ fontSize: 26 }}>{title}</span>
+            <div
+              style={{
+                width: 20,
+                height: 20,
+                borderRadius: 10,
+                background: COLOR.relay,
+              }}
+            />
+          </div>
+        ))}
       </div>
     </div>,
     {

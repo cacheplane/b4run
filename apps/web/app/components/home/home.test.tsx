@@ -60,13 +60,39 @@ describe("home page", () => {
     const images = [...page.querySelectorAll("[role='img']")]
     expect(images).toHaveLength(1 + capabilities.length)
     expect(images[0]?.getAttribute("aria-label")).toBe(APP_WINDOW_LABEL)
-    for (const phrase of ["Need", "need you", "Allow once", "support-bot", "generation 12"])
+    for (const phrase of ["Need", "need you", "Allow once", "support-bot", "step three of four"])
       expect(APP_WINDOW_LABEL.toLowerCase()).toContain(phrase.toLowerCase())
     for (const image of images) {
       expect(image.getAttribute("aria-label")?.length).toBeGreaterThan(80)
       expect(image.querySelector("a, button, input, [tabindex]")).toBeNull()
       expect([...image.children].every((c) => c.getAttribute("aria-hidden") === "true")).toBe(true)
     }
+  })
+
+  it("shows only what the app shows", () => {
+    const window = page.querySelector("[role='img']")?.textContent ?? ""
+    // b4app D-391 and D-399: no thread header or menu, no sync status, one plain field.
+    expect(window).not.toMatch(/Generation|Saved|···|Message Codex/)
+    expect(window).toContain("Message")
+    const visuals = [...page.querySelectorAll("article [role='img']")].map((v) => v.textContent)
+    // The restore form and the snapshot list are different screens.
+    expect(visuals[1]).toContain("Snapshot history")
+    expect(visuals[1]).not.toContain("Restore copy")
+    expect(visuals[2]).toContain("a grant from the Hub operator")
+    expect(visuals[4]).toContain("Message Codex")
+  })
+
+  it("states the limits of Project sync", () => {
+    const text = page.querySelector("[aria-labelledby='questions-title']")?.textContent ?? ""
+    for (const limit of [
+      "@langchain/langgraph-sdk",
+      "npm workspaces",
+      "middleware",
+      "package-lock.json",
+      "8 folders",
+    ])
+      expect(text).toContain(limit)
+    expect(page.textContent).not.toMatch(/every version|every save/i)
   })
 
   it("shows tested source files, not retyped ones", () => {

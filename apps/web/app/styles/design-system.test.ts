@@ -162,6 +162,22 @@ describe("geometry", () => {
       expect(rootDefaults).toContain(line)
   })
 
+  it("has one scale of surface insets and one gap", () => {
+    // Full-width panel 24 / 40 / 48, half panel 24 / 32, card 24, tile 20, gap 16.
+    for (const line of [
+      "--panel-inset: var(--space-6);",
+      "--panel-inset-half: var(--space-6);",
+      "--card-inset: var(--space-6);",
+      "--tile-inset: var(--space-5);",
+      "--card-gap: var(--space-4);",
+    ])
+      expect(rootDefaults).toContain(line)
+    const tablet = mediaBlock("min-width: 48rem")
+    expect(tablet).toContain("--panel-inset: var(--space-10);")
+    expect(tablet).toContain("--panel-inset-half: var(--space-8);")
+    expect(mediaBlock("min-width: 64rem")).toContain("--panel-inset: var(--space-12);")
+  })
+
   it("applies the section gap once between sections", () => {
     const ui = readFileSync(resolve(stylesDir, "ui.css"), "utf8")
     expect(ui).toMatch(/\[data-ui="section"\] \{\s*padding-block: var\(--site-section-gap\);/)
@@ -366,6 +382,104 @@ describe("guard: earlier palettes and banned effects stay gone", () => {
   })
 })
 
+describe("guard: sizes come from the scales", () => {
+  // Drawings, not text on the page: the redrawn Mac app on the home page, the
+  // blog's SVG diagrams (sizes are viewBox units), and Satori's Open Graph images.
+  const drawing =
+    /components\/home\/(?:app-ui|app-window|visuals)\.module\.css$|blog\/diagrams\/|opengraph-image\.tsx$|^app\/og\//
+  const styled = sources
+    .filter(({ path }) => /\.(css|tsx)$/.test(path) && !drawing.test(path))
+    .map(({ path, text }) => ({
+      path,
+      // Same length, so a match keeps its line number.
+      text: text
+        .replace(/\/\*[\s\S]*?\*\//g, (comment) => comment.replace(/[^\n]/g, " "))
+        .replace(/(^|[^:"'`])\/\/[^\n]*/g, "$1"),
+    }))
+  /** `path:line  match` for every match the test rejects. */
+  const find = (
+    pattern: RegExp,
+    rejects: (match: RegExpMatchArray, path: string) => boolean = () => true,
+  ) =>
+    styled.flatMap(({ path, text }) =>
+      [...text.matchAll(pattern)]
+        .filter((m) => rejects(m, path))
+        .map((m) => `${path}:${text.slice(0, m.index).split("\n").length} ${m[0].trim()}`),
+    )
+  const offGrid = (value: string) =>
+    [...value.matchAll(/(?<![\w.])(\d*\.?\d+)(px|rem)\b/g)].some(([, n, unit]) => {
+      const px = Number(n) * (unit === "rem" ? 16 : 1)
+      // 1px and 2px are hairline and optical corrections, not spacing.
+      return px > 2 && px % 4 !== 0
+    })
+
+  const fontSizes = () => [
+    ...find(/(?<=[\s;{])(?:font-size:|font:)\s*([^;}]+)/g, (m) =>
+      /(?<![\w-])\d*\.?\d+(?:px|rem|pt)\b/.test(m[1] as string),
+    ),
+    ...find(/(?<![\w-])text-\[(?:length:)?\d[^\]]*\]/g),
+    ...find(/\bfontSize:\s*["']?\d[\w.]*/g, (m) => !/\dem$/.test(m[0])),
+    ...find(/(?<![\w-])text-(?:xs|sm|base|lg|xl|\dxl)(?![\w-])/g),
+  ]
+  const spacing = () => [
+    ...find(/(?<![\w-])(?:(?:padding|margin)(?:-[a-z]+)*|(?:row-|column-)?gap):\s*([^;}]+)/g, (m) =>
+      offGrid(m[1] as string),
+    ),
+    // A Tailwind step is 4px, so a half step is 2px off the grid.
+    ...find(/(?<![\w-])-?(?:[pm][trblxyse]?|gap(?:-[xy])?|space-[xy])-[1-9]\d*\.5(?![\w-])/g),
+    ...find(/(?<![\w-])-?(?:[pm][trblxyse]?|gap(?:-[xy])?)-\[([^\]]+)\]/g, (m) =>
+      offGrid(m[1] as string),
+    ),
+  ]
+  /** 768, 1024 and 1280, and just below each. */
+  const BREAKPOINTS = new Set(["48", "47.999", "64", "63.999", "80", "79.999"])
+  /** Any other width, with the reason no layout step fits. */
+  const BREAKPOINT_EXCEPTIONS: Record<string, string> = {
+    "app/components/homepage/homepage.module.css@75":
+      "the folder tour pins from 1200px, the width TourClient.tsx starts ScrollTrigger at",
+  }
+  const breakpoints = () => [
+    ...find(/@media[^{]*/g, (m, path) =>
+      [...m[0].matchAll(/width[\s:<>=]*(\d*\.?\d+)(rem|px|em)\b/g)].some(([, n, unit]) => {
+        const rem = String(unit === "px" ? Number(n) / 16 : Number(n))
+        return !BREAKPOINTS.has(rem) && !BREAKPOINT_EXCEPTIONS[`${path}@${rem}`]
+      }),
+    ),
+    ...find(/(?<![\w-])(?:(?:max-)?(?:sm|2xl)|(?:min|max)-\[[^\]]+\]):(?=[\w-])/g),
+  ]
+
+  it("sets every font size with a type token, or relative to its text", () => {
+    expect(fontSizes()).toEqual([])
+  })
+  it("keeps padding, margin and gap on the 4px grid", () => {
+    expect(spacing()).toEqual([])
+  })
+  it("turns layouts only at the shared breakpoints", () => {
+    expect(breakpoints()).toEqual([])
+  })
+  it("catches a planted violation of each rule", () => {
+    styled.push({
+      path: "planted.css",
+      text: ".a { font-size: 11px; padding: 4px 6px; }\n@media (max-width: 26rem) {}",
+    })
+    styled.push({ path: "planted.tsx", text: '"text-xs p-1.5 gap-[7px] sm:flex"' })
+    const planted = (hits: readonly string[]) => hits.filter((hit) => hit.startsWith("planted"))
+    expect(planted(fontSizes())).toHaveLength(2)
+    expect(planted(spacing())).toHaveLength(3)
+    expect(planted(breakpoints())).toHaveLength(2)
+    styled.splice(-2)
+  })
+})
+
+describe("contract: print hides the site, not the page", () => {
+  it("names the site header and footer, so a page's own header still prints", () => {
+    const print = readFileSync(resolve(stylesDir, "print.css"), "utf8")
+    expect(print).toContain('[data-signal-surface="header"]')
+    expect(print).toContain("[data-site-footer]")
+    expect(print).not.toMatch(/^\s*(?:header|footer)\s*[,{]/m)
+  })
+})
+
 describe("contract: every referenced token is declared", () => {
   it("resolves every design variable (colour, type, font, radius, space, layout) to tokens.css", () => {
     const declared = new Set([
@@ -375,7 +489,7 @@ describe("contract: every referenced token is declared", () => {
     const missing = sources.flatMap(({ path, text }) =>
       [
         ...text.matchAll(
-          /var\((--(?:color|text|font|radius|space|site|control|container|ring)-[\w-]+)/g,
+          /var\((--(?:color|text|font|radius|space|site|control|container|ring|panel|card|tile)-[\w-]+)/g,
         ),
       ]
         .map((m) => m[1] as string)

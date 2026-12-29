@@ -23,8 +23,15 @@ it("server renders all seven stops in full, stacked and visible, before any scri
     expect(card?.getAttribute("style"), stop.id).toBeNull()
     expect(card?.getAttribute("role"), stop.id).toBeNull()
     expect(card?.getAttribute("tabindex"), stop.id).toBe("-1")
-    expect(card?.querySelector("code")?.textContent).toBe(`src/app/hello/${stop.file}`)
-    expect(card?.querySelector("h3")?.textContent).toBe(stop.title)
+    // The heading comes first; the path and where the file came from are the
+    // code panel's header, not a label above the heading.
+    const heading = card?.querySelector("h3")
+    expect(heading?.textContent).toBe(stop.title)
+    expect(heading?.parentElement?.firstElementChild).toBe(heading)
+    expect(card?.lastElementChild?.textContent).toContain(`src/app/hello/${stop.file}`)
+    expect(card?.querySelector("[data-state]")?.textContent).toBe(
+      stop.state === "added" ? "+ added" : "scaffolded",
+    )
     expect(card?.textContent).toContain(stop.copy)
     expect(card?.querySelector(`a[href="${stop.docsHref}"]`)?.textContent).toBe(stop.docsLabel)
     // The panel shows the whole file: every non-blank line is on the page.

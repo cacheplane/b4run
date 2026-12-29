@@ -62,7 +62,21 @@ describe("/app/download", () => {
     expect(out).not.toContain("latest/download")
   })
 
-  it("is noindex", () => {
+  it("shows the app and marks its own signal surface", async () => {
+    const out = await html("b4.run")
+    expect(out).toContain('data-signal-surface="download"')
+    expect(out).toContain('aria-label="Agent Workspace on a Mac.')
+    expect(out).toMatch(/<pre[^>]*tabindex="0"[^>]*role="region"/i)
+  })
+
+  it("is noindex, with its own sharing card", () => {
     expect(metadata.robots).toMatchObject({ index: false })
+    expect(metadata.openGraph).toMatchObject({
+      title: "Download Agent Workspace",
+    })
+    expect(metadata.twitter).toMatchObject({
+      title: "Download Agent Workspace",
+    })
+    expect(JSON.stringify(metadata)).not.toContain("LangGraph")
   })
 })

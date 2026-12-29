@@ -15,8 +15,9 @@ build with the system is in the
 
 ## The idea
 
-**Dropbox for agents.** Your agents live in a folder, and you can reach the
-folder, its history and every conversation from the devices you use.
+**Dropbox for agents.** Your agents live in a folder. Start Project sync, and
+Agent Workspace saves snapshots of that folder and lets another of your Macs
+restore a copy. It also syncs the conversations you have in the app.
 
 b4.run is one brand with two products:
 
@@ -35,7 +36,9 @@ Do not put both lead lines on one surface.
 
 Dropbox is a trademark of Dropbox, Inc. The tagline is a comparison, in words
 only. Never use their logo, colors or product names beside it, and never
-suggest a partnership.
+suggest a partnership. A page that shows the tagline also says "Dropbox is a
+trademark of Dropbox, Inc. B4.run is not affiliated with Dropbox." On the site
+the footer does this.
 
 ### Names
 
@@ -139,8 +142,12 @@ cannot carry a word, a link, an icon or a focus ring there. Ink on lime is
 10.94:1. On the dark code panel lime may be text.
 
 Lime appears in these places: the download button, the "working" mark in the app,
-an avatar field, and accents in a code panel. If two lime fills compete in one
-view, remove one.
+an avatar field, and accents in a code panel.
+
+**One lime button in a view.** It is the download button in the page's own
+content. The Download button in the header is ink on every page, because it is
+always in view. The full-screen phone menu covers the page, so its Download
+button is lime.
 
 ### Dark code panel
 
@@ -209,11 +216,11 @@ buttons and bold. Nothing is heavier than 600.
 
 | Rank | Size | Line height | Tracking | Weight | Use |
 | --- | --- | --- | --- | --- | --- |
-| `display` | 42 to 64px, `clamp(42px, 5vw, 64px)` | 1.04 | -0.035em | 600 | Home h1 only |
-| `section` | 34 to 48px, `clamp(34px, 4vw, 48px)` | 1.08 | -0.035em | 600 | Marketing h2, marketing page h1 |
-| `h1` | 44px, 36px on phones | 1.08 | -0.035em | 600 | Docs, blog, API |
-| `h2` | 30px, 26px on phones | 1.2 | -0.025em | 600 | |
-| `h3` | 22px, 20px on phones | 1.3 | -0.02em | 600 | |
+| `display` | 42 to 64px, `clamp(42px, 5vw, 64px)` | 1.04 | -0.035em | 600 | The hero h1 of a marketing page: home, `/framework`, `/app/download` |
+| `section` | 34 to 48px, `clamp(34px, 4vw, 48px)` | 1.08 | -0.035em | 600 | Marketing h2, and the h1 of a page without a hero, such as the blog index |
+| `h1` | 44px, 36px on phones | 1.08 | -0.035em | 600 | The title of a page to read: docs, API, a blog post, privacy |
+| `h2` | 30px, 26px on phones | 1.2 | -0.025em | 600 | Every h2 on a page to read |
+| `h3` | 22px, 20px on phones | 1.3 | -0.02em | 600 | Cards and panels |
 | `lede` | 19px | 1.55 | | 400 | One muted sentence under a heading |
 | `body` | 17px | 1.6 | | 400 | Marketing text |
 | `body-docs` | 16px | 1.75 | | 400 | Docs and blog text |
@@ -221,6 +228,10 @@ buttons and bold. Nothing is heavier than 600.
 | `small` | 14px | 1.5 | | 400 | Meta, captions, footer, tables |
 | `code` | 13px | 1.65 | | 400 | Code blocks |
 | `micro` | 12px | 1.5 | | 400 | Keycaps, code file names. Never a sentence |
+
+A heading is never larger than one that outranks it on the same page, at any
+width. On a blog post, "Related posts" and the closing panel use `h2`, so the
+title stays the largest.
 
 Headings are sentence case, and may be full sentences with a full stop. Keep
 section headings within 22 characters' width and body text within 70. A heading
@@ -232,11 +243,16 @@ Everything sits on a 4px grid.
 
 | Item | Value |
 | --- | --- |
-| Space steps | 4, 8, 12, 16, 20, 24, 28, 32, 36, 40, 44, 48, 56, 64, 72, 80, 96px |
+| Space steps | 4, 8, 12, 16, 20, 24, 32, 36, 40, 48, 56, 64, 80, 96px |
 | Container | 1180px including gutters, so 1116px of content on desktop |
 | Gutter | 16px, 24px from 768px, 32px from 1024px |
 | Section gap | 64px, 96px from 1024px, applied once between sections |
 | Header | 64px including its hairline |
+| Panel padding | 24px, 40px from 768px, 48px from 1024px |
+| Padding of two panels side by side | 24px, 32px from 768px |
+| Card padding | 24px. 20px for small tiles in a dense grid |
+| Gap between panels, cards or tiles | 16px |
+| Docs shell | Up to 1440px: sidebar, article and outline |
 | Docs sidebar | 232px, 264px from 1024px |
 | Docs outline | 192px, from 1280px |
 | Reading column | 760px, with text capped at 70ch |
@@ -263,7 +279,7 @@ Depth comes from the surface tint and hairlines. There are no shadows.
 | Variant | Look | Use |
 | --- | --- | --- |
 | Primary | Ink fill, white text | The main action |
-| Accent | Lime fill, ink text | The one download action |
+| Accent | Lime fill, ink text | The download action in a page's content |
 | Secondary | Clear, `rule-strong` border | The other action |
 | Ghost | Clear, muted text | Search, page tools |
 
@@ -271,10 +287,12 @@ Use at most one filled button in a group.
 
 **Links** in text are ink with a quiet underline that darkens on hover. A
 standalone link is ink at weight 600 with a `›` after it. A link that leaves the
-site gets a `↗`. Both glyphs are drawn by CSS, never typed.
+site gets a `↗`. Both glyphs are drawn by CSS, never typed. A link that opens a
+new tab says so to screen readers.
 
 **Panels** are borderless `surface` with a 28px radius. One panel per view may use
-the lime tint. A screenshot in a panel can sit flush on its lower edge.
+the lime tint. Copy and pictures in a panel share its padding, so their left
+edges match.
 
 **Capability cards** put copy beside a real piece of the product and alternate
 sides down the page. The heading states what you can do. Paired cards share row
@@ -286,6 +304,9 @@ cards when the items are mostly words.
 **Code panels** are dark, 16px radius, with an optional file-name strip, tabs and
 a copy button. There is one implementation for the whole site. Never add
 traffic lights to code.
+
+**Tabs and switches** are pills. The selected one has a 1px outline, ink on light
+and lime on a code panel. A change of fill alone is too faint to see.
 
 **Callouts** are tinted cards with a 20px radius: neutral for notes, lime tint for
 tips, amber and red tints for warnings and danger. Each has a word label. No bar
@@ -305,12 +326,19 @@ Blog, search, GitHub and a Download button. From 768px it is a bar. Below that i
 is a search button and a full-screen menu. The current section is marked.
 
 **Docs shell.** The page scrolls normally. The sidebar appears at 768px and the
-outline at 1280px, and both stick under the header and scroll on their own. The
-sidebar text lines up with the logo. Code and tables fill the column and text
+outline at 1280px, and both stick under the header and scroll on their own. Docs
+pages run from edge to edge with the header, and have no footer. The sidebar text
+lines up with the logo. Code and tables fill the column and text
 stays at a readable width.
 
+**Heading links.** In docs and posts, a `#` after each h2 and h3 links to the
+section and copies its address. It shows on hover and focus, and always on touch
+screens.
+
 **Focus.** Every interactive element shows a 2px ink ring, 2px off its edge. On a
-dark panel the ring is lime. Never remove it without a replacement.
+dark panel the ring is lime. Where a frame would clip it, it is drawn just inside
+the edge. A region that scrolls sideways takes focus too. Never remove the ring
+without a replacement.
 
 **Touch.** Targets are at least 44px below 1024px. Nothing depends on hover.
 
@@ -319,7 +347,8 @@ dark panel the ring is lime. Never remove it without a replacement.
 fades up on scroll and no number counts up. With reduced motion on, show the
 finished state.
 
-**Breakpoints.** 768, 1024 and 1280px. Check 320, 375, 768, 1024, 1440 and
+**Breakpoints.** 768, 1024 and 1280px. A component that depends on its own width
+uses a container query. Check 320, 375, 768, 1024, 1440 and
 1920px. A page never scrolls sideways. Code and wide tables scroll inside
 themselves.
 
@@ -358,15 +387,17 @@ specific nouns: approvals, snapshots, evals, LangGraph.js.
 ### Claims
 
 Every product claim must be true of something a reader can check. Describe a
-feature as available only when it is in the release people can download. Otherwise
-say "coming soon", or leave it out.
+feature as available only once it ships in the release the site launches with.
+Otherwise say "coming soon", or leave it out.
 
 These are safe to say about Agent Workspace:
 
 - It runs Codex, Claude Code and B4 agents on your Mac, with the logins you
   already have.
 - It shows which agents need you, which are working and which have finished.
-- Conversations sync through your account.
+- Conversations you have in the app sync through your account.
+- Once you start Project sync for a B4 project, it saves snapshots of the source,
+  and you can restore one as a copy on this Mac or another of yours.
 - It needs a Mac with Apple silicon and macOS 26 or later.
 
 These are not true today. Do not say or imply them:
@@ -377,7 +408,11 @@ These are not true today. Do not say or imply them:
 - It is end-to-end encrypted.
 - It is on the App Store, the Mac App Store or a public TestFlight.
 - The app is open source. The framework is, under the MIT license.
-- Everything stays on your Mac. Conversations go through the hub.
+- Everything stays on your Mac. Conversations go through the hub, and so do
+  project files if you start Project sync.
+- It keeps every version. Project sync saves snapshots, and quick saves can merge
+  into one.
+- A phone can open project history or restore a project. Only a Mac can.
 
 The iPhone app is "coming soon" wherever it appears.
 

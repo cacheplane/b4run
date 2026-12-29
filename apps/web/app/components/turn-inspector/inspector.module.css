@@ -24,11 +24,6 @@
   justify-content: space-between;
   border-bottom: 1px solid var(--color-rule);
 }
-.header h3 {
-  margin: 0;
-  font-size: var(--text-body-docs);
-  font-weight: 600;
-}
 .header span,
 .caption,
 .clock,
@@ -61,7 +56,9 @@
 .inspector button:hover {
   background: var(--color-surface-raised);
 }
+/* Outlined as well as tinted: the tint alone is 1.06:1 on the surface. */
 .inspector button[aria-pressed="true"] {
+  border-color: var(--color-ink);
   background: var(--color-relay-tint);
   color: var(--color-relay-ink);
 }
@@ -139,6 +136,11 @@
   margin-bottom: 16px;
   border-radius: var(--radius-control);
 }
+/* A selected message is outlined whole ([data-selected] below). */
+.item > button,
+.item > button[aria-pressed="true"] {
+  border-color: transparent;
+}
 .item > button {
   width: 100%;
   display: flex;
@@ -198,7 +200,7 @@
   justify-content: space-between;
   padding: 8px 12px;
 }
-.detailHeading h4 {
+.detailHeading :is(h3, h4) {
   margin: 0;
   font-size: var(--text-small);
   font-weight: 600;
@@ -316,7 +318,6 @@
   margin-left: -8px;
 }
 .moments button {
-  border: 0;
   font-size: var(--text-micro);
   padding-inline: 8px;
 }
@@ -439,7 +440,7 @@
   display: flex;
   gap: 4px;
 }
-.header h3 {
+.header :is(h2, h3) {
   position: absolute;
   width: 1px;
   height: 1px;

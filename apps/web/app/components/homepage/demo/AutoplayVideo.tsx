@@ -1,6 +1,8 @@
 "use client"
-import { type ReactNode, useEffect, useRef } from "react"
+import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react"
+import { Button } from "../../ui/Button"
 import { REDUCE } from "../motion/gsap"
+import styles from "./video.module.css"
 
 /** How much of the video has to be on screen before it plays. */
 const VISIBLE = 0.5
@@ -24,6 +26,10 @@ interface AutoplayVideoProps {
  * scrolling never starts it again, though the controls still do. Nothing
  * plays by itself under prefers-reduced-motion, and `preload="none"` keeps
  * the page to the poster until the video is first in view.
+ *
+ * Until it first plays, one Play button sits on the poster in place of the
+ * browser's controls, which shade the picture. They take over from then on;
+ * without JavaScript they are there from the start.
  */
 export function AutoplayVideo({
   className,
@@ -34,6 +40,29 @@ export function AutoplayVideo({
   children,
 }: AutoplayVideoProps) {
   const ref = useRef<HTMLVideoElement>(null)
+  const playRef = useRef<HTMLButtonElement>(null)
+  // Whether the Play button had focus when playback replaced it.
+  const refocusRef = useRef(false)
+  const [phase, setPhase] = useState<"server" | "poster" | "played">("server")
+
+  useLayoutEffect(() => {
+    const video = ref.current
+    if (video === null) return
+    const onPlay = () => {
+      refocusRef.current = playRef.current !== null && document.activeElement === playRef.current
+      setPhase("played")
+    }
+    setPhase(video.paused ? "poster" : "played")
+    video.addEventListener("play", onPlay)
+    return () => video.removeEventListener("play", onPlay)
+  }, [])
+
+  // Focus moves once the video has its controls and the button is gone.
+  useLayoutEffect(() => {
+    if (phase !== "played" || !refocusRef.current) return
+    refocusRef.current = false
+    ref.current?.focus()
+  }, [phase])
 
   useEffect(() => {
     const video = ref.current
@@ -80,19 +109,36 @@ export function AutoplayVideo({
   }, [])
 
   return (
-    <video
-      ref={ref}
-      className={className}
-      controls
-      muted
-      playsInline
-      preload="none"
-      poster={poster}
-      width={width}
-      height={height}
-      aria-label={ariaLabel}
-    >
-      {children}
-    </video>
+    <div className={styles.player}>
+      <video
+        ref={ref}
+        className={className}
+        controls={phase !== "poster"}
+        tabIndex={phase === "played" ? 0 : undefined}
+        muted
+        playsInline
+        preload="none"
+        poster={poster}
+        width={width}
+        height={height}
+        aria-label={ariaLabel}
+      >
+        {children}
+      </video>
+      {phase === "poster" ? (
+        <Button
+          ref={playRef}
+          className={styles.play ?? ""}
+          onClick={() => {
+            const video = ref.current
+            if (video === null) return
+            video.muted = true
+            video.play().catch(() => undefined)
+          }}
+        >
+          <span aria-hidden="true">▶ </span>Play the demo
+        </Button>
+      ) : null}
+    </div>
   )
 }

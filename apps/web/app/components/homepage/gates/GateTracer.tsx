@@ -1,10 +1,11 @@
 "use client"
 import { type KeyboardEvent, useEffect, useId, useLayoutEffect, useRef, useState } from "react"
 import { Button } from "../../ui/Button"
-import { hangForHtml } from "../code-hang"
+import { hangFor, hangForHtml, withPathBreaks } from "../code-hang"
 import demo from "../demo.module.css"
 import { gsap, withMotion } from "../motion/gsap"
 import {
+  BASH_COMMAND,
   boardFor,
   type ConfigFileId,
   type Decision,
@@ -45,8 +46,8 @@ const FILE_IDS: readonly ConfigFileId[] = ["route", "config"]
 /**
  * The four-gate call tracer. Picking a call sets every label, attribute and
  * the announcement at once; the GSAP timeline only walks the eye across the
- * gates, and the next pick kills it. Every board and file stays mounted; only
- * the active ones take space.
+ * gates, and the next pick kills it. Every board and file stays mounted in one
+ * cell, so the panel keeps one height; only the active ones are visible.
  */
 export function GateTracer({ files, whyLines }: GatesData) {
   const name = useId()
@@ -205,9 +206,7 @@ export function GateTracer({ files, whyLines }: GatesData) {
                         data-gate={step.gate}
                         data-state={step.state}
                       >
-                        <span className={styles.gateName}>
-                          {index + 1} · {GATES[index]?.label}
-                        </span>
+                        <span className={styles.gateName}>{GATES[index]?.label}</span>
                         <span className={styles.gateState}>
                           <span aria-hidden="true">{STATE_GLYPH[step.state]}</span>{" "}
                           {STATE_LABEL[step.state]}
@@ -262,6 +261,7 @@ export function GateTracer({ files, whyLines }: GatesData) {
               return (
                 <div
                   key={id}
+                  className={styles.file}
                   data-file={id}
                   data-active={on}
                   aria-hidden={on ? undefined : true}
@@ -290,27 +290,44 @@ export function GateTracer({ files, whyLines }: GatesData) {
                       })}
                     </code>
                   </pre>
+                  {id === "config" ? (
+                    // The pill shortens the command; this is the whole of it.
+                    <>
+                      <p data-code-header className={demo.path}>
+                        The command runBash gets
+                      </p>
+                      <pre className={demo.code}>
+                        <code>
+                          <span className={demo.line} data-hang={hangFor(BASH_COMMAND)}>
+                            {withPathBreaks(BASH_COMMAND)}
+                          </span>
+                        </code>
+                      </pre>
+                    </>
+                  ) : null}
+                  <div className={demo.stage}>
+                    {gateScenarios
+                      .filter((candidate) => candidate.file === id)
+                      .map((candidate) => {
+                        const chosen = candidate.id === scenario
+                        return (
+                          <p
+                            key={candidate.id}
+                            className={styles.explain}
+                            data-scenario={candidate.id}
+                            data-active={chosen}
+                            aria-hidden={chosen ? undefined : true}
+                            inert={chosen ? undefined : true}
+                          >
+                            <span>{candidate.explain}</span>
+                            <a data-ui="text-link" href={candidate.docsHref}>
+                              {candidate.docsLabel}
+                            </a>
+                          </p>
+                        )
+                      })}
+                  </div>
                 </div>
-              )
-            })}
-          </div>
-          <div className={demo.stage}>
-            {gateScenarios.map((candidate) => {
-              const on = candidate.id === scenario
-              return (
-                <p
-                  key={candidate.id}
-                  className={styles.explain}
-                  data-scenario={candidate.id}
-                  data-active={on}
-                  aria-hidden={on ? undefined : true}
-                  inert={on ? undefined : true}
-                >
-                  <span>{candidate.explain}</span>
-                  <a data-ui="text-link" href={candidate.docsHref}>
-                    {candidate.docsLabel}
-                  </a>
-                </p>
               )
             })}
           </div>

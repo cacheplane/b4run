@@ -8,7 +8,6 @@ interface Capability {
   readonly title: string
   readonly lead: string
   readonly copy: string
-  /** `label` is the accessible name; the visible text is "Learn more". */
   readonly link?: { readonly href: string; readonly label: string }
 }
 
@@ -17,26 +16,26 @@ export const capabilities = [
     id: "synced",
     title: "Synced.",
     lead: "Choose a folder once.",
-    copy: "Project sync saves your B4 project's source to your hub as you edit. Your .env files and installed packages stay on the Mac.",
+    copy: "As you edit, Project sync saves your B4 project’s source to your hub. The project has to stand alone and use npm. Your .env files and installed packages stay on the Mac.",
     link: {
-      href: "/docs/app/b4-agents",
-      label: "Learn more about B4 projects in the app",
+      href: "/docs/app/b4-agents#project-sync",
+      label: "Set up Project sync",
     },
   },
   {
     id: "versioned",
     title: "Versioned.",
-    lead: "Go back to an earlier save.",
-    copy: "Every save is a numbered generation. Open the history and restore one as a copy, in a new folder. The files you have now stay as they are.",
+    lead: "Go back to an earlier snapshot.",
+    copy: "Each snapshot has a generation number. Open the history and restore one as a copy, in a new folder. The files you have now stay as they are.",
   },
   {
     id: "previewed",
     title: "Previewed.",
     lead: "Try an edit before you publish it.",
-    copy: "Turn on previews and approved edits become private LangSmith deployments. LangSmith may charge for them. Publishing stays manual.",
+    copy: "If your hub’s operator allows previews for a project, approved edits can become private LangSmith deployments. Publishing stays manual.",
     link: {
       href: "/docs/deployment/langsmith",
-      label: "Learn more about LangSmith deployment",
+      label: "How B4 deploys to LangSmith",
     },
   },
   {
@@ -46,7 +45,7 @@ export const capabilities = [
     copy: "The sidebar counts the threads that are waiting, working and finished. Approve a command from its card, without opening the thread.",
     link: {
       href: "/docs/app/first-conversation#respond-when-the-agent-needs-you",
-      label: "Learn more about answering an agent",
+      label: "How to answer an agent",
     },
   },
   {
@@ -56,7 +55,7 @@ export const capabilities = [
     copy: "Conversations follow your account. The iPhone app is coming soon, so you can read a thread and answer it away from your desk.",
     link: {
       href: "/docs/app/iphone",
-      label: "Learn more about the iPhone app",
+      label: "About the iPhone app",
     },
   },
 ] as const satisfies readonly Capability[] as readonly (Capability & {
@@ -98,13 +97,13 @@ export const questions: readonly {
     question: "What leaves my Mac?",
     answer: [
       "Your agents send requests to their model providers, as they do in a terminal. Conversations in the app sync to the hub so your devices can show them.",
-      "Project files are only copied to the hub if you start Project sync for that folder.",
+      "Project files are only copied to the hub if you start Project sync for that folder. A conversation can still include file contents or command output.",
     ],
   },
   {
     question: "What is the account for?",
     answer: [
-      "It connects your devices and holds your conversations and project backups. You sign in with a passkey or your Apple Account. It is separate from your Codex and Claude logins, which stay with those tools.",
+      "It connects your devices and holds your conversations and project backups. You sign in with a passkey or your Apple ID. It is separate from your Codex and Claude logins, which stay with those tools.",
     ],
   },
   {
@@ -116,7 +115,15 @@ export const questions: readonly {
   {
     question: "What does Project sync copy?",
     answer: [
-      "Source, tests, project instructions, configuration and the npm lock file from a B4 project. Your .env files, installed packages and the agent's runtime workspace stay on the Mac. Check your source for secrets before you start.",
+      "Your src, test and tests folders, AGENTS.md, b4.config.ts, tsconfig.json, package.json and package-lock.json. From those folders it takes TypeScript, JavaScript, JSON, Markdown and text files. Anything else is left out, so a restored copy can be missing your README or images.",
+      "Your .env files, installed packages and the agent’s runtime workspace stay on the Mac. Check your source for secrets before you start.",
+    ],
+  },
+  {
+    question: "Which projects can I sync?",
+    answer: [
+      "Standalone B4 projects that use npm and list @langchain/langgraph-sdk in their dependencies. A new project from npm create b4-app does not list it yet, so add it first.",
+      "Another package manager’s lock file, npm workspaces, overrides, install scripts and a middleware file are not supported yet.",
       "You can sync up to 8 folders. Each can hold up to 1,000 files, 2 MiB per file and 8 MiB in total. One Mac saves each project. Another Mac on the same account can restore a copy.",
     ],
   },

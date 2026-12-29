@@ -4,10 +4,11 @@
 @media print {
   :root
     :is(
-      header,
-      footer,
+      [data-signal-surface="header"],
+      [data-site-footer],
       aside:not([data-callout-type]),
       [data-page-actions],
+      [data-heading-anchor],
       [data-mobile-docs-toc],
       button
     ) {

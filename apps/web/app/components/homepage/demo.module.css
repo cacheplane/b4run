@@ -16,7 +16,7 @@
 }
 .side {
   min-width: 0;
-  padding: var(--space-6);
+  padding: var(--panel-inset);
 }
 .dark {
   display: flex;
@@ -75,9 +75,9 @@
   color: var(--color-relay-ink);
 }
 
-/* Only the active variant takes space, so the panel is always the size of what
-   it shows and no state leaves an empty area. The controls sit above the stage
-   and never move under the pointer. */
+/* Every variant shares one cell, so the tallest sets the height and a pick never
+   moves the page below. The others are inert and invisible: not focusable, not
+   announced. */
 .stage {
   display: grid;
 }
@@ -86,7 +86,7 @@
   min-width: 0;
 }
 .stage > :not([data-active="true"]) {
-  display: none;
+  visibility: hidden;
 }
 
 /* A file name in the code frame's header strip (ui.css [data-code-header]). */
@@ -112,6 +112,22 @@
   min-height: 1lh;
 }
 
+/* A file name with a word about it; the word drops below when both cannot fit. */
+.fileLabel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--space-3);
+  min-width: 0;
+}
+/* In a header strip, a name and word on several lines keep clear of its edges. */
+[data-code-header] .fileLabel {
+  padding-block: var(--space-2);
+}
+[data-code-header] .fileLabel > [data-code-tab] {
+  min-height: 0;
+}
+
 .links {
   display: flex;
   flex-wrap: wrap;
@@ -119,18 +135,34 @@
   margin: var(--space-4) 0 0;
 }
 
+/* The narrowest phones: the longest call stays on one line. */
+@container (max-width: 320px) {
+  .split {
+    --code-inset: var(--space-4);
+  }
+  .side {
+    padding-inline: var(--space-4);
+  }
+  .option {
+    padding-inline: var(--space-2);
+    word-spacing: -4px;
+  }
+}
+/* Side by side, the copy is half of the panel and takes the half inset. */
+@container (min-width: 900px) {
+  .side {
+    padding: var(--panel-inset-half);
+  }
+}
 /* On a phone the longest call fits one line at the smaller size. */
-@media (max-width: 29.999rem) {
+@media (max-width: 47.999rem) {
   .option {
     font-size: var(--text-micro);
   }
 }
 @media (min-width: 48rem) {
   .split {
-    --code-inset: var(--space-10);
-  }
-  .side {
-    padding: var(--space-10);
+    --code-inset: var(--panel-inset);
   }
 }
 @media (min-width: 64rem) {

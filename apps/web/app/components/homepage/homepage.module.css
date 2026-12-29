@@ -11,6 +11,10 @@
   gap: var(--space-12);
   align-items: center;
 }
+.heroCopy,
+.closing {
+  container-type: inline-size;
+}
 .heroCopy {
   min-width: 0;
 }
@@ -65,28 +69,29 @@
   background: var(--color-surface-raised);
 }
 
-/* Where the chip is wider than its column it wraps, and the 29ch limit makes it
+/* A phone's own width decides these, so they follow the column, not the page.
+   Where the chip is wider than its column it wraps, and the 29ch limit makes it
    wrap at the space before the app name instead of inside `my-agent`. */
-@media (max-width: 22.999rem) {
-  .command {
-    white-space: normal;
+@container (max-width: 320px) {
+  /* "Ridiculous speed." on one line; still larger than a section heading. */
+  .heroCopy h1 {
+    font-size: 12.5cqi;
   }
-  .command > button > span:first-child {
-    max-width: 29ch;
-  }
-}
-/* The narrowest phones: just enough room for `npm create b4-app@latest`. */
-@media (max-width: 22.999rem) {
   .takeaway {
     padding-inline: var(--space-4);
   }
   .takeaway .command > button {
     gap: var(--space-1);
     padding-inline: var(--space-3) var(--space-1);
-    font-size: var(--text-micro);
+  }
+  .heroCopy .command {
+    white-space: normal;
+  }
+  .heroCopy .command > button > span:first-child {
+    max-width: 29ch;
   }
 }
-@media (max-width: 26rem) {
+@container (max-width: 384px) {
   .takeaway .command {
     white-space: normal;
   }

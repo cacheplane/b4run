@@ -82,6 +82,13 @@
   min-height: var(--control-lg);
   margin: 0;
 }
+/* The trademark notice: between its neighbours from 1024px, below them until
+   then, where the line is too long to share. */
+.base .notice {
+  order: 1;
+  flex-basis: 100%;
+  min-height: 0;
+}
 .base a {
   display: inline-flex;
   align-items: center;
@@ -107,6 +114,11 @@
   }
 }
 @media (min-width: 64rem) {
+  .base .notice {
+    order: 0;
+    flex-basis: auto;
+    min-height: var(--control-lg);
+  }
   .link {
     min-height: var(--control-sm);
   }

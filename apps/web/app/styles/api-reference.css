@@ -29,23 +29,29 @@
      beside them. Narrower, the ordinary frame, so code runs to its edge. ---- */
   @container api-reference (min-width: 640px) {
     [data-api-reference]
-      #install-and-import
-      ~ :is(#install-and-import + *, #install-and-import + * + *)[data-code-frame] {
+      :is(
+        [data-heading-row]:has(> #install-and-import) + *,
+        [data-heading-row]:has(> #install-and-import) + * + *
+      )[data-code-frame] {
       display: grid;
       grid-template-columns: minmax(0, 1fr) auto;
       background: var(--color-panel);
     }
     [data-api-reference]
-      #install-and-import
-      ~ :is(#install-and-import + *, #install-and-import + * + *)[data-code-frame]
+      :is(
+        [data-heading-row]:has(> #install-and-import) + *,
+        [data-heading-row]:has(> #install-and-import) + * + *
+      )[data-code-frame]
       > :first-child {
       position: relative;
       grid-area: 1 / 2;
       align-self: start;
     }
     [data-api-reference]
-      #install-and-import
-      ~ :is(#install-and-import + *, #install-and-import + * + *)
+      :is(
+        [data-heading-row]:has(> #install-and-import) + *,
+        [data-heading-row]:has(> #install-and-import) + * + *
+      )
       [data-code-header] {
       min-height: calc(2 * var(--space-4) + var(--text-code) * var(--text-code--line-height));
       padding: 0 var(--space-3);
@@ -53,16 +59,20 @@
       background: none;
     }
     [data-api-reference]
-      #install-and-import
-      ~ :is(#install-and-import + *, #install-and-import + * + *)[data-code-frame]
+      :is(
+        [data-heading-row]:has(> #install-and-import) + *,
+        [data-heading-row]:has(> #install-and-import) + * + *
+      )[data-code-frame]
       > :last-child {
       grid-area: 1 / 1;
       min-width: 0;
     }
     /* The label is one word the code already says; kept for screen readers. */
     [data-api-reference]
-      #install-and-import
-      ~ :is(#install-and-import + *, #install-and-import + * + *)
+      :is(
+        [data-heading-row]:has(> #install-and-import) + *,
+        [data-heading-row]:has(> #install-and-import) + * + *
+      )
       [data-code-header]
       > :first-child {
       position: absolute;
@@ -72,8 +82,10 @@
       clip-path: inset(50%);
     }
     [data-api-reference]
-      #install-and-import
-      ~ :is(#install-and-import + *, #install-and-import + * + *)
+      :is(
+        [data-heading-row]:has(> #install-and-import) + *,
+        [data-heading-row]:has(> #install-and-import) + * + *
+      )
       pre {
       padding-block: var(--space-4);
     }
@@ -136,6 +148,14 @@
     margin-top: var(--space-1);
     color: var(--color-ink);
   }
+  /* A row's guide link is its one action: a full target on touch widths. */
+  @media (max-width: 63.999rem) {
+    [data-error-docs] > a {
+      display: inline-flex;
+      align-items: center;
+      min-height: var(--control-lg);
+    }
+  }
   @container api-rows (min-width: 640px) {
     [data-api-rows="errors"] > div {
       display: grid;
@@ -174,13 +194,10 @@
   }
   [data-api-surfaces] th {
     font-weight: 600;
-  }
-  [data-api-surfaces] td {
     color: var(--color-ink-muted);
   }
   [data-api-surfaces] td:first-child .mdx-inline-code {
     font-weight: 600;
-    color: var(--color-ink);
   }
   [data-api-surfaces] td:not(:first-child) {
     white-space: nowrap;
@@ -220,7 +237,7 @@
       display: block;
       font-size: var(--text-micro);
       line-height: var(--text-micro--line-height);
-      color: var(--color-ink);
+      color: var(--color-ink-muted);
     }
   }
 
@@ -349,7 +366,7 @@
 
   /* The index keeps one heading per symbol so links to the old single-page
      reference still land. They are pointers, not sections: compact rows. */
-  [data-api-reference]:has([data-api-catalog]) .prose-b4 > h3 {
+  [data-api-reference]:has([data-api-catalog]) .prose-b4 > [data-heading-row="3"] {
     max-width: none;
     margin: 0;
     padding-top: var(--space-3);
@@ -358,7 +375,7 @@
     line-height: var(--text-body-docs--line-height);
     letter-spacing: 0;
   }
-  [data-api-reference]:has([data-api-catalog]) .prose-b4 > h3 + p {
+  [data-api-reference]:has([data-api-catalog]) .prose-b4 > [data-heading-row="3"] + p {
     max-width: none;
     padding-bottom: var(--space-3);
     margin: 0;

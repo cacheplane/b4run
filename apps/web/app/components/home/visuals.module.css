@@ -1,7 +1,7 @@
 /* The capability visuals: fragments of the app on a white frame. Sizes follow
    app-ui.module.css. All five share one height beside their copy, and each
-   composes itself by the frame's own width: `open` parts show from 440px,
-   `wide` from 400px (`size` with `open`), `roomy` and `second` from 300px. */
+   composes itself by the frame's own width: `wide` parts show from 400px, `size`
+   from 440px, and `open` parts, the phone beside the Mac, from 480px. */
 .visual {
   container-type: inline-size;
   display: grid;
@@ -20,9 +20,6 @@
 .size,
 .open {
   display: none;
-}
-.roomy {
-  display: contents;
 }
 .unit {
   white-space: nowrap;
@@ -59,23 +56,27 @@
   line-height: 16px;
   color: var(--color-ink-muted);
 }
-.project {
+.cards {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+.card {
   display: grid;
   gap: 4px;
-  padding: 16px;
+  padding: 12px 16px;
   border: 1px solid var(--color-rule);
-  border-radius: var(--radius-frame);
+  border-radius: var(--radius-menu);
   background: var(--color-surface);
 }
-.projectHead {
+.cardHead {
   display: flex;
   align-items: center;
   gap: 4px;
-  margin-bottom: 4px;
 }
-.projectName {
+.cardName {
+  min-width: 0;
   margin-right: auto;
-  white-space: nowrap;
   font-size: 15px;
   font-weight: 600;
   line-height: 20px;
@@ -91,37 +92,29 @@
   justify-content: flex-end;
   gap: 8px;
 }
-.sheetActions > :is(.muted, .wide) {
+.sheetActions > :is(.wide, .back) {
   margin-right: auto;
 }
-.snapshots {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 8px;
+.back {
+  font-weight: 500;
+  line-height: 24px;
+  color: var(--app-accent);
 }
-.snapshot {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 8px 16px;
-  border: 1px solid var(--color-rule);
-  border-radius: var(--radius-menu);
-  background: var(--color-surface);
-}
-.snapshot[data-selected] {
-  border-color: var(--color-ink);
-  background: var(--color-page);
-}
-.snapshot > :first-child,
-.toggle > :last-child {
+.folder {
   display: grid;
   gap: 4px;
-  min-width: 0;
+}
+.folder code {
+  font-size: 12px;
+  line-height: 16px;
 }
 .toggle {
-  display: flex;
+  grid-template-columns: 20px minmax(0, 1fr);
   gap: 12px;
+}
+.toggle > :last-child {
+  display: grid;
+  gap: 8px;
 }
 .checkbox {
   display: grid;
@@ -137,72 +130,25 @@
   width: 14px;
   height: 14px;
 }
-.steps {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-}
-.steps > span {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding-block: 12px;
-  border-top: 1px solid var(--color-rule);
-  font-weight: 500;
-  white-space: nowrap;
-}
-.steps .muted {
-  margin-left: auto;
-}
-
-/* Attended: the sidebar, and beside it the thread you never have to leave. */
+/* Attended: the sidebar on the white frame, running off its lower edge. Drawn a
+   size up from the window's, since it stands alone. */
 .attention {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  padding: 20px 24px 0;
 }
 .sidebar {
   display: grid;
-  align-content: space-between;
+  align-content: start;
   gap: 12px;
-  min-width: 0;
-  padding: 16px;
-  background: var(--color-surface);
-}
-.openThread {
-  display: none;
-  flex-direction: column;
-  gap: 16px;
-  min-width: 0;
-  padding: 16px;
-  border-left: 1px solid var(--color-rule);
-}
-.threadHead {
-  display: grid;
-  gap: 4px;
-  margin-inline: -16px;
-  padding: 0 16px 16px;
-  border-bottom: 1px solid var(--color-rule);
-}
-.bubble {
-  align-self: flex-end;
-  padding: 8px 12px;
-  border-radius: var(--radius-frame);
-  background: var(--color-surface);
-}
-.running {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 12px;
-}
-
-.threadField {
-  margin-top: auto;
-  padding: 8px 16px;
+  width: 100%;
+  max-width: 344px;
+  padding: 16px 16px 8px;
   border: 1px solid var(--color-rule);
-  border-radius: var(--radius-pill);
-  line-height: 16px;
-  color: var(--color-ink-muted);
+  border-bottom: 0;
+  border-radius: var(--radius-frame) var(--radius-frame) 0 0;
   background: var(--color-surface);
+  font-size: 15px;
 }
 
 /* Everywhere: the Mac window runs off the frame and the phone stands in front.
@@ -279,35 +225,53 @@
   margin-top: 0;
   background: var(--color-page);
 }
-.phoneField {
+.phoneActions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.deny {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--color-danger);
+}
+.phoneDock {
   display: none;
   align-items: center;
-  justify-content: space-between;
-  height: 32px;
+  gap: 4px;
   margin-top: auto;
-  padding-inline: 12px 4px;
+}
+.phoneField {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 4px;
+  height: 28px;
+  padding-inline: 8px 4px;
   border: 1px solid var(--color-rule);
   border-radius: var(--radius-pill);
-  font-size: 12px;
+  font-size: 11px;
+  white-space: nowrap;
   color: var(--color-ink-muted);
 }
 .phoneField > span {
   display: grid;
   place-items: center;
-  width: 24px;
-  height: 24px;
+  width: 20px;
+  height: 20px;
   border-radius: 50%;
-  background: var(--color-surface-raised);
 }
-.soon {
-  align-self: center;
-  padding: 4px 12px;
-  border-radius: var(--radius-pill);
-  font-size: 12px;
-  font-weight: 600;
-  line-height: 16px;
-  color: var(--color-relay-ink);
-  background: var(--color-relay-tint);
+.phoneStop {
+  margin-left: auto;
+  background: var(--color-ink);
+}
+.phoneStop > span {
+  width: 8px;
+  height: 8px;
+  background: var(--color-page);
+}
+.phoneSend {
+  background: var(--color-surface-raised);
 }
 
 @media (max-width: 47.999rem) {
@@ -319,34 +283,35 @@
   }
 }
 @container (max-width: 299px) {
-  .second,
   .roomy {
     display: none;
   }
+  .card {
+    padding: 12px;
+  }
   .sheet {
     padding: 16px;
+  }
+  .attention {
+    padding: 8px 8px 0;
+  }
+  .sidebar {
+    padding: 12px;
   }
 }
 @container (min-width: 400px) {
   .wide {
     display: revert;
   }
-  .snapshot {
-    padding-block: 12px;
-  }
 }
 @container (min-width: 440px) {
-  .open {
-    display: block;
-  }
   .size {
     display: inline;
   }
-  .attention {
-    grid-template-columns: 272px minmax(0, 1fr);
-  }
-  .openThread {
-    display: flex;
+}
+@container (min-width: 480px) {
+  .open {
+    display: block;
   }
   .mac {
     inset: 32px 0 0 32px;
@@ -356,17 +321,16 @@
     margin-bottom: 0;
   }
   .phone {
-    right: 32px;
+    right: 16px;
     bottom: 24px;
     left: auto;
-    width: 172px;
     height: 320px;
     margin-left: 0;
     padding: 16px 12px;
     border-bottom: 4px solid var(--color-ink);
     border-radius: var(--radius-panel);
   }
-  .phoneField {
+  .phoneDock {
     display: flex;
   }
 }

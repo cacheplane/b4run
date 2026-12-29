@@ -729,7 +729,7 @@ export const HOME_SEO_PAGE: StaticWebSeoPage = {
   canonical: "https://b4.run/",
   title: "B4.run: Dropbox for agents",
   description:
-    "Agent Workspace saves your agent project as you edit it, keeps every version, and shows which agents need you. For Codex, Claude Code and B4 on the Mac.",
+    "Agent Workspace saves snapshots of your B4 project as you edit it. Run Codex, Claude Code and B4 agents on your Mac, and see which ones need you.",
   kind: "WebPage",
   routeKind: "home",
   breadcrumbs: [],

@@ -4,8 +4,9 @@ import { CopyCommand } from "../ui/CopyCommand"
 import styles from "./blog.module.css"
 
 /** The closing panel of every blog page, in the page container: the copy on the
- *  left and what to do about it on the right, as on /framework. */
-export function BlogCta() {
+ *  left and what to do about it on the right, as on /framework. On a post its
+ *  heading takes the article's h2 rank, so the post title stays the largest. */
+export function BlogCta({ rank = "section" }: { readonly rank?: "section" | "h2" }) {
   return (
     <section
       data-ui="panel"
@@ -14,7 +15,7 @@ export function BlogCta() {
       aria-labelledby="blog-cta-title"
     >
       <div>
-        <h2 id="blog-cta-title" className="text-section">
+        <h2 id="blog-cta-title" className={rank === "h2" ? "text-h2" : "text-section"}>
           Build your own agent.
         </h2>
         <p>Scaffold a project and walk through every file it gives you.</p>

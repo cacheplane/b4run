@@ -14,11 +14,12 @@
                     must be siblings.
    section-heading  h2 (or h1) + optional p. data-align="center" to centre.
    panel            Large borderless surface card, 28px radius.
-                    data-tone="tint" is the lime emphasis surface;
-                    data-flush drops the bottom padding for a frame that sits
-                    on the panel's lower edge.
-   frame            Screenshot / media frame, 16px radius. Inside a flush
-                    panel its lower corners are square.
+                    data-tone="tint" is the lime emphasis surface, one per
+                    view; data-size="half" is one of two panels in a row.
+                    Insets and the 16px gap between surfaces are tokens:
+                    --panel-inset, --panel-inset-half, --card-inset,
+                    --tile-inset, --card-gap.
+   frame            Screenshot / media frame, 16px radius.
    rows             Hairline list: every child gets a rule above it.
    text-link        "Learn more ›"; the › is drawn here, never in markup.
 
@@ -85,10 +86,13 @@
 
   [data-ui="panel"] {
     min-width: 0;
-    padding: var(--space-6);
+    padding: var(--panel-inset);
     border-radius: var(--radius-panel);
     background: var(--color-surface);
     color: var(--color-ink);
+  }
+  [data-ui="panel"][data-size="half"] {
+    padding: var(--panel-inset-half);
   }
   [data-ui="panel"][data-tone="tint"] {
     background: var(--color-relay-tint);
@@ -97,18 +101,6 @@
     [data-ui="section-heading"] {
       margin-bottom: var(--space-12);
     }
-    [data-ui="panel"] {
-      padding: var(--space-10);
-    }
-  }
-  @media (min-width: 64rem) {
-    [data-ui="panel"] {
-      padding: var(--space-12);
-    }
-  }
-  [data-ui="panel"][data-flush] {
-    padding-bottom: 0;
-    overflow: clip;
   }
 
   [data-ui="frame"] {
@@ -117,10 +109,6 @@
     border: 1px solid var(--color-rule);
     border-radius: var(--radius-frame);
     background: var(--color-page);
-  }
-  [data-ui="panel"][data-flush] > [data-ui="frame"]:last-child {
-    border-bottom: 0;
-    border-radius: var(--radius-frame) var(--radius-frame) 0 0;
   }
 
   [data-ui="rows"] {
@@ -224,6 +212,8 @@
     text-decoration-color: var(--color-panel-accent);
     text-underline-offset: 3px;
   }
+  /* A selected tab or segment is outlined, everywhere on the site: ink on
+     light, lime on the dark panel. The fills alone differ by about 1.1:1. */
   /* A CodeGroup's tabs keep to one row that scrolls sideways. The selected tab
      is focusable, so the strip is reachable by keyboard. */
   [data-code-tabs] {
@@ -257,12 +247,14 @@
     flex-shrink: 0;
     padding-inline: var(--space-3);
     white-space: nowrap;
+    border: 1px solid transparent;
     border-radius: var(--radius-pill);
     transition:
       color 150ms var(--ease-out),
       background-color 150ms var(--ease-out);
   }
   [data-code-tab][role="tab"][aria-selected="true"] {
+    border-color: var(--color-panel-accent);
     background: var(--color-panel-rule);
   }
   /* The strip clips, so the ring is drawn inside the pill. */
@@ -551,6 +543,14 @@
     font-weight: 600;
     color: var(--color-ink-muted);
   }
+  @media (min-width: 48rem) {
+    [data-prose-table] [data-align="right"] {
+      text-align: right;
+    }
+    [data-prose-table] [data-align="center"] {
+      text-align: center;
+    }
+  }
   /* On a phone a table of three or more columns stacks: each row is a block
      and each cell after the first names its column (ApiTable's StackingTable). */
   @media (max-width: 47.999rem) {
@@ -612,6 +612,7 @@
   [data-prose-tabs] [role="tab"] {
     min-height: var(--control-lg);
     padding-inline: var(--space-4);
+    border: 1px solid transparent;
     border-radius: var(--radius-pill);
     font-size: var(--text-small);
     font-weight: 500;
@@ -621,6 +622,7 @@
     color: var(--color-ink);
   }
   [data-prose-tabs] [aria-selected="true"] {
+    border-color: var(--color-ink);
     background: var(--color-page);
     color: var(--color-ink);
   }
@@ -677,22 +679,6 @@
     [data-prose-steps] > li {
       column-gap: var(--space-4);
     }
-  }
-
-  /* A small muted label. The family has no eyebrows: nothing sits above a
-     heading, and no label is uppercase, letter-spaced or mono. Remaining uses
-     are being removed page by page; do not add one. */
-  [data-ui="eyebrow"] {
-    font-size: var(--text-small);
-    line-height: var(--text-small--line-height);
-    font-weight: 500;
-    color: var(--color-ink-muted);
-  }
-  [data-ui="eyebrow"][data-tone="tint"] {
-    color: var(--color-relay-ink);
-  }
-  [data-ui="eyebrow"][data-tone="panel"] {
-    color: var(--color-panel-muted);
   }
 
   /* ---- Controls ---- */
@@ -792,6 +778,12 @@
     background: var(--color-surface);
     transition: background-color 150ms var(--ease-out);
   }
+  /* The scaffold command fits one line of a phone at this size. */
+  @media (max-width: 47.999rem) {
+    [data-ui="copy-command"] > button {
+      font-size: var(--text-micro);
+    }
+  }
   [data-ui="copy-command"] > button:hover {
     background: var(--color-surface-raised);
   }
@@ -860,7 +852,7 @@
   }
   [data-ui="card"] {
     min-width: 0;
-    padding: var(--space-6);
+    padding: var(--card-inset);
     border-radius: var(--radius-card);
     background: var(--color-surface);
     color: inherit;
@@ -1051,15 +1043,15 @@
     padding: 0 var(--space-2);
     border-radius: var(--radius-control);
     font-family: var(--font-mono);
-    font-size: 11px;
-    line-height: 20px;
+    font-size: var(--text-micro);
+    line-height: var(--space-5);
     color: var(--color-ink-muted);
     background: var(--color-surface-raised);
   }
 
-  /* ---- Reading layout (docs and blog posts): full-bleed, a tinted rail on
-     the left from 768px, the article column, and the TOC from 1280px. The
-     rails stick below the header and scroll on their own. ---- */
+  /* ---- Reading layout (docs): full-bleed, a tinted rail on the left from
+     768px, the article column, and the TOC from 1280px. The rails stick below
+     the header and scroll on their own. ---- */
   [data-ui="reading-layout"] {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -1073,8 +1065,6 @@
     min-width: 0;
     max-width: calc(var(--column-reading) + 2 * var(--site-gutter));
     padding: var(--space-6) var(--site-gutter) var(--space-16);
-    /* A heading's hover link may reach past the column (prose.css). */
-    overflow-x: clip;
   }
   @media (min-width: 48rem) {
     [data-ui="reading-layout"] {
@@ -1099,7 +1089,9 @@
     }
   }
   @media (min-width: 80rem) {
+    /* On a wide screen the outline stays beside the article. */
     [data-ui="reading-layout"] {
+      max-width: var(--container-docs);
       grid-template-columns:
         var(--sidebar-width) minmax(0, 1fr)
         calc(var(--toc-width) + var(--site-gutter));
@@ -1125,6 +1117,7 @@
     align-items: center;
     justify-content: center;
     min-height: var(--control-lg);
+    border: 1px solid transparent;
     border-radius: var(--radius-pill);
     font-size: var(--text-small);
     font-weight: 600;
@@ -1136,6 +1129,7 @@
     color: var(--color-ink);
   }
   [data-ui="segmented"] > a[aria-current] {
+    border-color: var(--color-ink);
     background: var(--color-page);
     color: var(--color-ink);
   }
@@ -1240,12 +1234,15 @@
     border-radius: var(--radius-card);
     background: var(--color-page);
   }
-  /* The field spans the panel's header, so its focus shows on the header rule. */
+  /* The field spans the panel's header, so the header carries the ring. The
+     panel clips, so the ring is drawn inside it. */
   [data-docs-search-dialog] input:focus-visible {
     outline: none;
   }
   [data-docs-search-dialog] div:has(> input:focus-visible) {
-    border-bottom-color: var(--color-ink);
+    border-radius: var(--radius-card) var(--radius-card) 0 0;
+    outline: var(--ring-width) solid var(--color-focus);
+    outline-offset: calc(-1 * var(--ring-width));
   }
   [data-docs-search-dialog] button[data-ui="kbd"] {
     position: relative;

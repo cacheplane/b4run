@@ -144,6 +144,44 @@ describe("founder updates form", () => {
     ])
   })
 
+  it("moves focus to the live status message when the form goes away", async () => {
+    let finish: (value: unknown) => void = () => {}
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(() => new Promise((resolve) => (finish = resolve))),
+    )
+    await render()
+    const status = container.querySelector<HTMLElement>('[role="status"]')
+    // On the page before there is anything to say, so filling it is announced.
+    expect(status?.textContent).toBe("")
+    const button = container.querySelector<HTMLButtonElement>('button[type="submit"]')
+    button?.focus()
+    await fillAndSubmit("reader@example.com")
+    // While it sends, the button says so and keeps focus; a second press is ignored.
+    expect(button?.getAttribute("aria-disabled")).toBe("true")
+    expect(button?.disabled).toBe(false)
+    expect(document.activeElement).toBe(button)
+    await act(async () => button?.click())
+    expect(fetch).toHaveBeenCalledTimes(1)
+
+    await act(async () => finish({ ok: true, json: async () => ({ ok: true }) }))
+    expect(container.querySelector("form")).toBeNull()
+    expect(container.querySelector('[role="status"]')).toBe(status)
+    expect(status?.textContent).toBe("Thanks. Watch for a note from Brian.")
+    expect(document.activeElement).toBe(status)
+  })
+
+  it("keeps focus on the button when the submission fails, so it can be tried again", async () => {
+    stubFetch(500, { error: "server" })
+    await render()
+    const button = container.querySelector<HTMLButtonElement>('button[type="submit"]')
+    button?.focus()
+    await fillAndSubmit("reader@example.com")
+    expect(container.querySelector('[role="alert"]')).not.toBeNull()
+    expect(document.activeElement).toBe(button)
+    expect(button?.getAttribute("aria-disabled")).toBe("false")
+  })
+
   it("renders the disclosure text verbatim and links /privacy", async () => {
     await render()
     expect(container.textContent).toContain(FOUNDER_UPDATES_DISCLOSURE)

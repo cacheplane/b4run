@@ -20,6 +20,11 @@
   max-width: none;
 }
 
+/* The logo's link is as wide as its artwork, so its ring needs more air. */
+.bar > a:focus-visible {
+  outline-offset: 4px;
+}
+
 /* The desktop bar, from 768px. Nothing in it may wrap. Below 1024px the
    secondary items give way: search loses its label, GitHub is in the footer. */
 .nav {
@@ -127,4 +132,23 @@
 .menuLink[aria-current="page"] {
   text-decoration: underline;
   text-underline-offset: 4px;
+}
+/* Download, then the scaffold command, both as wide as the sheet. */
+.menuActions {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin-top: var(--space-6);
+}
+.menuCommand > button {
+  flex: 1;
+  justify-content: space-between;
+}
+/* Too narrow for one line: 29ch breaks the command at the space before the app
+   name, never inside `my-agent`. */
+@container (max-width: 20rem) {
+  .menuCommand > button > span:first-child {
+    max-width: 29ch;
+  }
 }

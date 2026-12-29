@@ -1,6 +1,7 @@
 import Image from "next/image"
 import Link from "next/link"
 import { Icon } from "../ui/Icon"
+import { SiteLink } from "../ui/SiteLink"
 import styles from "./blog.module.css"
 import { formatPostDate, postAuthor, postKind } from "./post-format"
 import type { Post } from "./post-index"
@@ -20,9 +21,7 @@ export function PostHeader({ post }: { readonly post: Post }) {
         <div className={styles.author}>
           <Image src={author.avatar} alt="" width={44} height={44} />
           <div>
-            <a href={author.url} target="_blank" rel="noopener noreferrer">
-              {author.name}
-            </a>
+            <SiteLink href={author.url}>{author.name}</SiteLink>
             <p className={styles.meta}>
               <time dateTime={post.date}>{formatPostDate(post.date)}</time>
               <span>{postKind(post)}</span>

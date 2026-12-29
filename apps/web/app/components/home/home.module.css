@@ -45,30 +45,30 @@
   text-wrap: balance;
 }
 
-/* Capability cards: one grid and one type scale for all five. */
+/* Capability cards: one grid and one type scale for all five. Their names are h2
+   rank, below the section heading at every width. */
 .capabilities {
   display: grid;
-  gap: var(--space-4);
+  gap: var(--card-gap);
 }
 .capability {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   align-items: center;
   gap: var(--space-6);
-  padding: var(--space-8) var(--space-4) var(--space-4);
+  padding: var(--panel-inset);
   border-radius: var(--radius-panel);
   background: var(--color-surface);
 }
 .capabilityCopy {
   min-width: 0;
-  padding-inline: var(--space-2);
 }
 .capabilityCopy h3 {
-  margin: 0 0 var(--space-4);
-  font-size: var(--text-h1);
-  line-height: var(--text-h1--line-height);
-  font-weight: var(--text-h1--font-weight);
-  letter-spacing: var(--text-h1--letter-spacing);
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-h2);
+  line-height: var(--text-h2--line-height);
+  font-weight: var(--text-h2--font-weight);
+  letter-spacing: var(--text-h2--letter-spacing);
 }
 .capabilityCopy p {
   max-width: 38ch;
@@ -149,6 +149,7 @@
   margin: 0;
 }
 .buildActions {
+  container-type: inline-size;
   display: grid;
   justify-items: start;
   gap: var(--space-2);
@@ -167,11 +168,11 @@
     max-width: 29ch;
   }
 }
-@media (max-width: 22.999rem) {
-  .build[data-ui] {
-    padding: var(--space-4);
-  }
+/* On the narrowest phones a tighter chip keeps the app name in one piece. */
+@container (max-width: 279px) {
   .build [data-ui="copy-command"] > button {
+    gap: var(--space-1);
+    padding-inline: var(--space-3);
     font-size: var(--text-micro);
   }
 }
@@ -318,10 +319,6 @@
   .capability {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--space-8);
-    padding: var(--space-8);
-  }
-  .capabilityCopy {
-    padding-inline: 0;
   }
   .capability:nth-child(even) .capabilityCopy {
     order: 2;
@@ -359,7 +356,6 @@
 @media (min-width: 64rem) {
   .capability {
     gap: var(--space-12);
-    padding: var(--space-10) var(--space-12);
   }
   .split {
     display: grid;

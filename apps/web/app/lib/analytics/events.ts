@@ -20,6 +20,7 @@ export const SIGNAL_SURFACES = [
   "mobile_nav",
   "footer",
   "home",
+  "download",
   "framework",
   "docs",
   "blog",
@@ -30,7 +31,6 @@ export type SignalSurface = (typeof SIGNAL_SURFACES)[number]
 export const CTA_IDS = [
   "header_get_started",
   "header_blog",
-  "header_live_demo",
   "header_github",
   "header_agent_workspace",
   "header_framework",

@@ -4,10 +4,10 @@
 .columns {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-6);
+  gap: var(--card-gap);
 }
 .column {
-  --inset: var(--space-6);
+  --inset: var(--panel-inset-half);
   --code-inset: var(--inset);
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -46,6 +46,13 @@
 .output {
   border-top: 1px solid var(--color-panel-rule);
   color: var(--color-panel-muted);
+}
+/* A panel with no config above its commands. */
+[data-code-header] + .output {
+  border-top: 0;
+}
+.comment {
+  color: var(--color-panel-dim);
 }
 .run {
   display: block;
@@ -86,11 +93,6 @@
   margin: 0 0 var(--space-2);
 }
 
-@media (min-width: 48rem) {
-  .column {
-    --inset: var(--space-8);
-  }
-}
 @media (min-width: 64rem) {
   .columns {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);

@@ -1,6 +1,6 @@
 "use client"
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react"
-import { hangFor, hangForHtml, keepContinuation, withPathBreaks } from "../code-hang"
+import { HANG_STEP, hangFor, hangForHtml, keepContinuation, withPathBreaks } from "../code-hang"
 import demo from "../demo.module.css"
 import { gsap, withMotion } from "../motion/gsap"
 import styles from "./ship.module.css"
@@ -21,9 +21,9 @@ function stopFade(fade: { current: Fade | null }) {
 /**
  * The deploy-target switcher: one radio per target, and for each the
  * b4.config.ts line that selects it and the recorded `b4 build` output. Every
- * target stays mounted and only the active one takes space. A target with its
- * own commands shows just the first line of the build, which its base target
- * lists in full.
+ * target stays mounted in one cell, so the panel keeps one height. Kubernetes
+ * uses the node target's config, so it names that tab in a shell comment instead
+ * of repeating the file, then shows the build and the commands that come after.
  */
 export function DeployTargets({
   code,
@@ -133,26 +133,33 @@ export function DeployTargets({
               inert={on ? undefined : true}
             >
               <p data-code-header className={demo.path}>
-                b4.config.ts
+                {target.sameConfigAs ? buildOutputs.app : "b4.config.ts"}
               </p>
-              <pre className={demo.code}>
-                <code>
-                  {code[target.id].map((html, index) => {
-                    const lineKey = `${target.id}:config:${index}`
-                    return (
-                      <span
-                        key={lineKey}
-                        className={demo.line}
-                        data-hang={hangForHtml(html)}
-                        // biome-ignore lint/security/noDangerouslySetInnerHtml: Only server-produced Shiki tokens; highlightCode escapes all source text.
-                        dangerouslySetInnerHTML={{ __html: html }}
-                      />
-                    )
-                  })}
-                </code>
-              </pre>
+              {target.sameConfigAs ? null : (
+                <pre className={demo.code}>
+                  <code>
+                    {code[target.id].map((html, index) => {
+                      const lineKey = `${target.id}:config:${index}`
+                      return (
+                        <span
+                          key={lineKey}
+                          className={demo.line}
+                          data-hang={hangForHtml(html)}
+                          // biome-ignore lint/security/noDangerouslySetInnerHtml: Only server-produced Shiki tokens; highlightCode escapes all source text.
+                          dangerouslySetInnerHTML={{ __html: html }}
+                        />
+                      )
+                    })}
+                  </code>
+                </pre>
+              )}
               <pre className={`${demo.code} ${styles.output}`}>
                 <code>
+                  {target.sameConfigAs ? (
+                    <span className={`${demo.line} ${styles.comment}`} data-hang={HANG_STEP}>
+                      {`# same b4.config.ts as ${target.sameConfigAs}`}
+                    </span>
+                  ) : null}
                   {[buildOutputs.command, ...target.after].map((command, commandIndex) => (
                     <span key={command} className={styles.run}>
                       {command.split("\n").map((part, index) => {
@@ -169,16 +176,14 @@ export function DeployTargets({
                         )
                       })}
                       {commandIndex === 0 &&
-                        (target.after.length > 0 ? build.lines.slice(0, 1) : build.lines).map(
-                          (line, index) => {
-                            const lineKey = `${target.id}:out:${index}`
-                            return (
-                              <span key={lineKey} className={demo.line} data-hang={hangFor(line)}>
-                                {withPathBreaks(line)}
-                              </span>
-                            )
-                          },
-                        )}
+                        build.lines.map((line, index) => {
+                          const lineKey = `${target.id}:out:${index}`
+                          return (
+                            <span key={lineKey} className={demo.line} data-hang={hangFor(line)}>
+                              {withPathBreaks(line)}
+                            </span>
+                          )
+                        })}
                     </span>
                   ))}
                 </code>

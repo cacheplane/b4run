@@ -97,10 +97,19 @@ it("credits LiveLoveApp and keeps the brand kit and legal links", async () => {
   const Footer = await loadFooter(true)
   const html = renderToStaticMarkup(<Footer />)
   expect(html).toContain("Built by <a")
-  expect(html).toContain(">LiveLoveApp</a>")
+  expect(html).toContain('>LiveLoveApp<span class="sr-only"> (opens in a new tab)</span></a>')
   anchor(html, "https://liveloveapp.com")
   expect(anchor(html, "/brand/b4-run-brand-assets.zip")).toContain("download")
   for (const file of ["LICENSE", "CODE_OF_CONDUCT.md", "SECURITY.md"])
     anchor(html, `https://github.com/cacheplane/b4run/blob/main/${file}`)
   expect(html).not.toContain("—")
+})
+
+it("says it is not affiliated with Dropbox wherever it shows the tagline", async () => {
+  const Footer = await loadFooter(true)
+  const html = renderToStaticMarkup(<Footer />)
+  expect(html).toContain("Dropbox for agents.")
+  expect(html).toContain(
+    "Dropbox is a trademark of Dropbox, Inc. B4.run is not affiliated with Dropbox.",
+  )
 })

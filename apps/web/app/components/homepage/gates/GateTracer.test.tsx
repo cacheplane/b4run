@@ -111,7 +111,12 @@ it("renders the section on the server with the first call traced and nothing ann
   expect([...container.querySelectorAll("[data-board]")]).toHaveLength(gateBoards.length)
   const shown = container.querySelector('[data-board][data-active="true"]')
   expect(shown?.getAttribute("data-board")).toBe("read")
-  expect(shown?.textContent).toContain("1 · Tool scope")
+  // The order is the list's own; the names carry no numbers.
+  expect(
+    [...(shown?.querySelectorAll("ol > li") ?? [])].map(
+      (gate) => gate.firstElementChild?.textContent,
+    ),
+  ).toEqual(["Tool scope", "Permission", "Sandbox", "Delegation"])
   expect(shown?.textContent).toContain("passed")
   expect(shown?.textContent).toContain("readFile runs inside the sandbox, and no one is asked.")
   expect(container.querySelector("[style]")).toBeNull()

@@ -38,6 +38,15 @@ describe("compact LLM documentation route", () => {
     expect(documentationMap).toContain("[Embed the Runtime](https://b4.run/docs/embedding)")
   })
 
+  it("opens by naming both products", async () => {
+    const body = await (await GET()).text()
+    const opening = body.slice(0, body.indexOf("\n## "))
+    expect(opening).toContain("Agent Workspace is a Mac app")
+    expect(opening).toContain("Agents run on that Mac, not in the cloud.")
+    expect(opening).toContain("The framework is a TypeScript-first meta-framework")
+    expect(body).toContain("https://b4.run/app/download")
+  })
+
   it("preserves the compact runtime exposure and cancellation warnings", async () => {
     const body = await (await GET()).text()
 

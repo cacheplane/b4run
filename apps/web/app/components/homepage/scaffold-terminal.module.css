@@ -1,5 +1,6 @@
 /* The hero's scaffold terminal, in the shared code frame (ui.css). */
 .terminal {
+  container-type: inline-size;
   margin: 0;
   font-family: var(--font-mono);
   font-size: var(--text-code);
@@ -87,8 +88,8 @@
   }
 }
 
-/* Narrow screens: each note drops under its file, indented past the glyphs. */
-@media (max-width: 479px) {
+/* A narrow terminal: each note drops under its file, indented past the glyphs. */
+@container (max-width: 448px) {
   .row {
     flex-direction: column;
     align-items: stretch;

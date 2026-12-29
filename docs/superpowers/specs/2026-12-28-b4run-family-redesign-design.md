@@ -170,7 +170,7 @@ All work happens in this worktree. Builders do not run git; the lead commits bet
 
 ## Known gates that must be rewritten or satisfied
 
-See `scratchpad/research/b4run-web.md` section 9. In short: design-system test, site-chrome font mock, homepage and header tests, SEO title and OG alt pins, `signal-attributes` CTA ids declared in `events.ts`, `nav.test.ts`, `check-docs.mjs` header and mobile-menu link checks, llms.txt pins, brand-reference-url test, OG render tests, the former-name scan (never name anything "dawn"), SEO lastmod.
+See `scratchpad/research/b4run-web.md` section 9. In short: design-system test, site-chrome font mock, homepage and header tests, SEO title and OG alt pins, `signal-attributes` CTA ids declared in `events.ts`, `nav.test.ts`, `check-docs.mjs` header and mobile-menu link checks, llms.txt pins, brand-reference-url test, OG render tests, the former-name scan (never use the retired product name or domain, even as a colour name), SEO lastmod.
 
 ## Before launch (Brian)
 

@@ -105,7 +105,7 @@ export default function DocsHome() {
       </header>
 
       <div className={styles.pair}>
-        <section data-ui="panel" data-tone="tint" className={styles.audience}>
+        <section data-ui="panel" data-size="half" data-tone="tint" className={styles.audience}>
           <h2 className="text-h2">Use the app</h2>
           <p>
             Run Codex, Claude Code and your own B4 agents side by side, and see which one needs you.
@@ -114,13 +114,13 @@ export default function DocsHome() {
             Read the app guides
           </Link>
         </section>
-        <section data-ui="panel" data-tone="tint" className={styles.audience}>
+        <section data-ui="panel" data-size="half" className={styles.audience}>
           <h2 className="text-h2">Build with B4</h2>
           <p>
             Write an agent as a folder of TypeScript files. Test it offline, then deploy it to a
             server you choose.
           </p>
-          <Link href="/docs/getting-started" data-ui="button">
+          <Link href="/docs/getting-started" data-ui="button" data-variant="secondary">
             Build your first agent
           </Link>
         </section>

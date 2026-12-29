@@ -1,6 +1,10 @@
 import { Children, isValidElement, type ReactElement, type ReactNode } from "react"
 
-type Element = ReactElement<{ readonly children?: ReactNode }>
+type Element = ReactElement<{
+  readonly children?: ReactNode
+  readonly align?: string
+  readonly style?: { readonly textAlign?: string }
+}>
 
 /** Child elements of one HTML type; MDX leaves newline strings between them. */
 export function childrenOf(node: ReactNode, ...types: readonly string[]): readonly Element[] {
@@ -19,6 +23,8 @@ export function textOf(node: ReactNode): string {
 
 export interface TableParts {
   readonly head: readonly string[]
+  /** Each column's Markdown alignment (`---:`), when it has one. */
+  readonly align: readonly (string | undefined)[]
   /** One entry per body row, holding each cell's children. */
   readonly rows: readonly (readonly ReactNode[])[]
 }
@@ -29,8 +35,10 @@ export function tableParts(children: ReactNode): TableParts {
   const [tbody] = childrenOf(children, "tbody")
   const cells = (row: Element) => childrenOf(row.props.children, "th", "td")
   const [headRow] = childrenOf(thead?.props.children, "tr")
+  const heads = headRow ? cells(headRow) : []
   return {
-    head: headRow ? cells(headRow).map((cell) => textOf(cell.props.children).trim()) : [],
+    head: heads.map((cell) => textOf(cell.props.children).trim()),
+    align: heads.map((cell) => cell.props.style?.textAlign ?? cell.props.align),
     rows: childrenOf(tbody?.props.children, "tr").map((row) =>
       cells(row).map((cell) => cell.props.children),
     ),

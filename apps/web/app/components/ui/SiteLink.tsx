@@ -24,7 +24,8 @@ function isExternalHref(href: string): boolean {
  * `target` (which wins over the injected `_blank`) or `download` forces a plain
  * anchor, as does `mailto:`, which gets no target: a blank tab would be left
  * behind when a desktop mail client handles it. The ↗ is drawn by ui.css from
- * the href, so this component never writes it.
+ * the href, so this component never writes it; what it does write is the
+ * visually hidden note that the link opens a new tab.
  */
 export function SiteLink({ href, children, ...rest }: SiteLinkProps) {
   const external = isExternalHref(href)
@@ -34,6 +35,7 @@ export function SiteLink({ href, children, ...rest }: SiteLinkProps) {
     rest.target !== undefined ||
     rest.download !== undefined
   ) {
+    const newTab = (rest.target ?? (external ? "_blank" : undefined)) === "_blank"
     return (
       <a
         href={href}
@@ -41,6 +43,7 @@ export function SiteLink({ href, children, ...rest }: SiteLinkProps) {
         {...rest}
       >
         {children}
+        {newTab ? <span className="sr-only"> (opens in a new tab)</span> : null}
       </a>
     )
   }

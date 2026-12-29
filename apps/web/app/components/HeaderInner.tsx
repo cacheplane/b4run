@@ -111,7 +111,7 @@ export function HeaderInner({ repoUrl }: HeaderInnerProps) {
             <span className={styles.secondary}>
               <SiteLink
                 href={repoUrl}
-                aria-label="GitHub"
+                aria-label="GitHub (opens in a new tab)"
                 data-cta-id="header_github"
                 data-no-arrow
                 data-ui="icon-button"
@@ -119,7 +119,9 @@ export function HeaderInner({ repoUrl }: HeaderInnerProps) {
                 <GitHubIcon />
               </SiteLink>
             </span>
-            <Button href={DOWNLOAD_PATH} variant="accent" size="md" data-cta-id="header_download">
+            {/* Ink on every page: lime belongs to the download button in a page's
+                own content, and this one is always in view beside it. */}
+            <Button href={DOWNLOAD_PATH} size="md" data-cta-id="header_download">
               Download
             </Button>
           </div>

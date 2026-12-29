@@ -17,7 +17,7 @@ export function BrandLogo({ className, imageClassName, variant = "light", onClic
   return (
     <Link
       href="/"
-      className={`inline-flex min-h-11 shrink-0 items-center text-ink ${className ?? ""}`}
+      className={`inline-flex min-h-11 shrink-0 items-center rounded-control text-ink ${className ?? ""}`}
       aria-label="B4.run home"
       {...(onClick ? { onClick } : {})}
     >

@@ -48,7 +48,7 @@ describe("documentation search index", () => {
     expect(expected).toContainEqual({
       href: "/docs/testing-agents/fixtures",
       title: "Fixtures and Recording",
-      section: "Test and Evaluate",
+      section: "Test and evaluate",
     })
     expect(expected).toContainEqual({
       href: "/docs/thread-access",

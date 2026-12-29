@@ -4,9 +4,8 @@ import styles from "./diagrams.module.css"
 /**
  * The navlog announcement's architecture diagrams, as inline SVG so they take
  * the site's tokens and fonts. Every coordinate sits on an 8px grid inside a
- * 664-unit-wide viewBox, the reading column's width, so a diagram renders at
- * 1:1 on a desktop: boxes are 40, 56, 64 or 80 tall, gutters are 16, and a
- * box's text starts 16 in from its left edge.
+ * 664-unit-wide viewBox that scales to the reading column: boxes are 40, 56, 64
+ * or 80 tall, gutters are 16, and a box's text starts 16 in from its left edge.
  *
  * Boxes say what a part is: app code (white), a B4.run package (relay
  * tint), an open-source library (raised grey), an external service (dashed), or a person's approval (warn).
@@ -202,7 +201,12 @@ function Figure({
 }) {
   return (
     <figure className={styles.figure}>
-      <div className={styles.scroll}>
+      <section
+        className={styles.scroll}
+        // biome-ignore lint/a11y/noNoninteractiveTabindex: on a phone the diagram scrolls sideways, so it must take focus to scroll by keyboard
+        tabIndex={0}
+        aria-label={`${title}, diagram`}
+      >
         <svg
           viewBox={`0 0 664 ${height}`}
           className={styles.svg}
@@ -216,7 +220,7 @@ function Figure({
           </defs>
           {children}
         </svg>
-      </div>
+      </section>
       <figcaption className={styles.caption}>{caption}</figcaption>
     </figure>
   )

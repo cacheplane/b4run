@@ -1,7 +1,8 @@
 "use client"
-import { useState } from "react"
+import { type ReactNode, useState } from "react"
 import { CodeHeaderRow, CopyButton, TabPill } from "../mdx/CodeBlock"
 import { hangForHtml } from "./code-hang"
+import demo from "./demo.module.css"
 import type { DisplayCode } from "./types"
 
 /**
@@ -12,9 +13,12 @@ import type { DisplayCode } from "./types"
 export function CodePanel({
   code,
   emphasis,
+  badge,
 }: {
   readonly code: DisplayCode
   readonly emphasis?: number
+  /** A word about the file, after its name in the header. */
+  readonly badge?: ReactNode
 }) {
   const [expanded, setExpanded] = useState(false)
   const { fold } = code
@@ -22,7 +26,16 @@ export function CodePanel({
   return (
     <section data-code-frame aria-label={code.label ?? code.path}>
       <CodeHeaderRow
-        left={<TabPill label={code.path} active />}
+        left={
+          badge ? (
+            <span className={demo.fileLabel}>
+              <TabPill label={code.path} active />
+              {badge}
+            </span>
+          ) : (
+            <TabPill label={code.path} active />
+          )
+        }
         right={
           <>
             {fold ? (

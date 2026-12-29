@@ -44,10 +44,11 @@
   stroke: var(--color-relay);
   stroke-width: 1.6;
 }
-/* The one moving thing in the window: the step the agent is on. */
+/* The one moving thing in the window: the step the agent is on. It turns three
+   times and rests, since nothing on the page can pause it (WCAG 2.2.2: 5s). */
 @media (prefers-reduced-motion: no-preference) {
   .mark[data-turning] {
-    animation: turn 1.6s linear infinite;
+    animation: turn 1.6s linear 3;
   }
 }
 @keyframes turn {

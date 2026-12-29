@@ -1,6 +1,15 @@
 "use client"
 
-import { Children, isValidElement, type ReactElement, type ReactNode, useId, useState } from "react"
+import {
+  Children,
+  isValidElement,
+  type ReactElement,
+  type ReactNode,
+  useId,
+  useRef,
+  useState,
+} from "react"
+import { useSectionName } from "./section-name"
 import { onTabListKeyDown } from "./tablist"
 
 interface TabsProps {
@@ -19,11 +28,18 @@ export function Tabs({ children }: TabsProps) {
   )
   const [active, setActive] = useState(0)
   const id = useId()
+  const list = useRef<HTMLDivElement>(null)
+  const name = useSectionName(list, "Options")
   if (tabs.length === 0) return null
 
   return (
     <div data-prose-tabs className="my-6">
-      <div role="tablist" onKeyDown={(event) => onTabListKeyDown(event, active, setActive)}>
+      <div
+        ref={list}
+        role="tablist"
+        aria-label={name}
+        onKeyDown={(event) => onTabListKeyDown(event, active, setActive)}
+      >
         {tabs.map((tab, i) => (
           <button
             key={tab.props.label}

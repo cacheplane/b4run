@@ -4,42 +4,12 @@
   container-type: inline-size;
 }
 
-/* The count is text. "Handled." keeps its space while hidden, so it never
-   moves anything when it appears. */
-.counter {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-1) var(--space-4);
-  margin: 0 0 var(--space-4);
-  font-size: var(--text-small);
-  line-height: var(--text-small--line-height);
-  color: var(--color-ink-muted);
-}
-.handled {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  font-weight: 600;
-  color: var(--color-ink);
-}
-.handled:not([data-done="true"]) {
-  visibility: hidden;
-}
-/* The Relay marker: decorative, a fill, never text. */
-.dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--color-relay);
-}
-
 /* 1 column, then 2 on desktop. Each column is its own list. */
 .grid,
 .column {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-3);
+  gap: var(--card-gap);
   align-content: start;
   align-items: start;
   margin: 0;
@@ -64,7 +34,7 @@
   gap: var(--space-3);
   width: 100%;
   min-height: var(--space-14);
-  padding: var(--space-3) var(--space-5) 0;
+  padding: var(--space-3) var(--tile-inset) 0;
   border: 0;
   border-radius: var(--radius-card);
   background: transparent;
@@ -107,11 +77,11 @@
   grid-area: 1 / 1;
   min-width: 0;
   margin: 0;
-  padding: var(--space-1) var(--space-5) var(--space-3);
+  padding: var(--space-1) var(--tile-inset) var(--space-3);
   backface-visibility: hidden;
 }
 p.face {
-  padding-bottom: var(--space-5);
+  padding-bottom: var(--tile-inset);
   font-size: var(--text-control);
   line-height: 1.6;
   color: var(--color-ink-muted);
@@ -162,7 +132,7 @@ div.face {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
     grid-template-rows: auto 1fr;
     column-gap: var(--space-5);
-    padding-bottom: var(--space-5);
+    padding-bottom: var(--tile-inset);
   }
   .answer {
     margin: 0;

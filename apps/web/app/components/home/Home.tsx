@@ -1,4 +1,5 @@
 import { Fragment, type ReactNode } from "react"
+import { formatPostDate } from "../blog/post-format"
 import { getAllPosts } from "../blog/post-index"
 import { CodePanel } from "../homepage/CodePanel"
 import { scaffoldTree } from "../homepage/scaffold-tree"
@@ -36,23 +37,14 @@ const PARTS: Record<(typeof tourStops)[number]["id"], string> = {
   eval: "evals",
 }
 
-function formatDate(iso: string): string {
-  return new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-US", {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-    timeZone: "UTC",
-  })
-}
-
 function Hero() {
   return (
     <section data-ui="section" className={styles.hero} aria-labelledby="home-title">
       <div data-ui="container">
         <h1 id="home-title">Dropbox for agents.</h1>
         <p className={styles.lede}>
-          Agent Workspace saves your agent project as you edit it. Go back to an earlier version,
-          and follow every agent from one Mac app.
+          Agent Workspace saves your B4 agent project as you edit it. Go back to an earlier
+          snapshot, and follow every agent from one Mac app.
         </p>
         <div className={styles.actions}>
           <Button href="/app/download" variant="accent" data-cta-id="home_download">
@@ -75,7 +67,8 @@ function Capabilities() {
         <div data-ui="section-heading" data-align="center" className={styles.centred}>
           <h2 id="capabilities-title">Save the folder. Follow the work.</h2>
           <p>
-            Choose a B4 project folder. The app keeps its versions and shows which agents need you.
+            Choose a B4 project folder. The app saves snapshots of it and shows which agents need
+            you.
           </p>
         </div>
         <div className={styles.capabilities}>
@@ -88,8 +81,8 @@ function Capabilities() {
                   {copy}
                 </p>
                 {link ? (
-                  <SiteLink href={link.href} data-ui="text-link" aria-label={link.label}>
-                    Learn more
+                  <SiteLink href={link.href} data-ui="text-link">
+                    {link.label}
                   </SiteLink>
                 ) : null}
               </div>
@@ -271,7 +264,7 @@ function RecentArticles() {
                   <SiteLink href={`/blog/${encodeURIComponent(post.slug)}`}>{post.title}</SiteLink>
                 </h3>
                 <p>{post.description}</p>
-                <time dateTime={post.date}>{formatDate(post.date)}</time>
+                <time dateTime={post.date}>{formatPostDate(post.date)}</time>
               </li>
             ))}
         </ul>

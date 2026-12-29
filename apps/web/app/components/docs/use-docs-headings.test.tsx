@@ -65,7 +65,7 @@ describe("docs on-this-page", () => {
   it("reads heading text without the copy-link affordance", async () => {
     location.pathname = "/docs/tools"
     setArticle(
-      '<h2 id="install">Install<span data-heading-anchor><a href="#install">#</a><span role="status">Link copied</span></span></h2>',
+      '<div data-heading-row="2"><h2 id="install">Install</h2><span data-heading-anchor><a href="#install">#</a><span role="status">Link copied</span></span></div>',
     )
     const container = document.createElement("div")
     document.body.append(container)

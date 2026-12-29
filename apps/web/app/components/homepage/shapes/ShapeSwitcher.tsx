@@ -3,7 +3,7 @@ import { useEffect, useId, useLayoutEffect, useRef, useState } from "react"
 import { hangForHtml } from "../code-hang"
 import demo from "../demo.module.css"
 import { gsap, withMotion } from "../motion/gsap"
-import { routeShapes, SHAPE_PATH, type ShapeId } from "./route-shapes"
+import { routeShapes, SHAPE_PATH, type ShapeId, TOOL_PATH } from "./route-shapes"
 import styles from "./shapes.module.css"
 
 type Fade = ReturnType<typeof gsap.fromTo>
@@ -24,15 +24,45 @@ export function describeShape(id: ShapeId): string {
   return `Showing ${SHAPE_PATH} as ${id === "agent" ? "an" : "a"} ${id}. ${shape?.strip ?? ""}`
 }
 
+/** One highlighted file under its name. */
+function SourceFile({ path, lines }: { readonly path: string; readonly lines: readonly string[] }) {
+  return (
+    <>
+      <p data-code-header className={demo.path}>
+        {path}
+      </p>
+      <pre className={demo.code}>
+        <code>
+          {lines.map((html, index) => {
+            const lineKey = `${path}:${index}`
+            return (
+              <span
+                key={lineKey}
+                className={demo.line}
+                data-hang={hangForHtml(html)}
+                // biome-ignore lint/security/noDangerouslySetInnerHtml: Only server-produced Shiki tokens; highlightCode escapes all source text.
+                dangerouslySetInnerHTML={{ __html: html }}
+              />
+            )
+          })}
+        </code>
+      </pre>
+    </>
+  )
+}
+
 /**
  * The route-shape switcher: one radio per shape, and the same hello route
- * written in that shape. Every variant stays mounted; only the active one takes
- * space, so the panel is the size of what it shows.
+ * written in that shape. The agent also shows the tool its prompt names. Every
+ * variant stays mounted in one cell, so the panel keeps one height.
  */
 export function ShapeSwitcher({
   code,
+  tool,
 }: {
   readonly code: Readonly<Record<ShapeId, readonly string[]>>
+  /** The hello route's tools/greet.ts, highlighted. */
+  readonly tool: readonly string[]
 }) {
   const name = useId()
   const rootRef = useRef<HTMLDivElement>(null)
@@ -127,36 +157,21 @@ export function ShapeSwitcher({
           </div>
         </div>
         <div data-code-frame className={demo.dark}>
-          <p data-code-header className={demo.path}>
-            {SHAPE_PATH}
-          </p>
           <div className={demo.stage}>
             {routeShapes.map((shape) => {
               const on = shape.id === active
               return (
-                <pre
+                <div
                   key={shape.id}
-                  className={demo.code}
+                  className={styles.files}
                   data-shape={shape.id}
                   data-active={on}
                   aria-hidden={on ? undefined : true}
                   inert={on ? undefined : true}
                 >
-                  <code>
-                    {code[shape.id].map((html, index) => {
-                      const lineKey = `${shape.id}:${index}`
-                      return (
-                        <span
-                          key={lineKey}
-                          className={demo.line}
-                          data-hang={hangForHtml(html)}
-                          // biome-ignore lint/security/noDangerouslySetInnerHtml: Only server-produced Shiki tokens; highlightCode escapes all source text.
-                          dangerouslySetInnerHTML={{ __html: html }}
-                        />
-                      )
-                    })}
-                  </code>
-                </pre>
+                  <SourceFile path={SHAPE_PATH} lines={code[shape.id]} />
+                  {shape.id === "agent" ? <SourceFile path={TOOL_PATH} lines={tool} /> : null}
+                </div>
               )
             })}
           </div>

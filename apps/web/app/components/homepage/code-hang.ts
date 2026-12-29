@@ -56,6 +56,26 @@ export function keepContinuation(line: string): string {
   return line.replace(/ ([\\.])$/, "\u00a0$1")
 }
 
+/**
+ * A browser may break a line after a hyphen, which leaves `--` alone at the end
+ * of one. Flags stay whole: `--reporter=verbose` as one piece when it is short,
+ * else just the name, so a long value can still wrap.
+ */
+export function keepFlags(text: string): ReactNode[] {
+  const nodes: ReactNode[] = []
+  let from = 0
+  for (const match of text.matchAll(/--[a-z][^\s]*/gi)) {
+    const name = /^--[\w-]+/.exec(match[0])?.[0] ?? match[0]
+    const kept = match[0].length <= 22 ? match[0] : name
+    nodes.push(
+      text.slice(from, match.index),
+      createElement("span", { key: match.index, className: "whitespace-nowrap" }, kept),
+    )
+    from = match.index + kept.length
+  }
+  return from === 0 ? [text] : [...nodes, text.slice(from)]
+}
+
 /** The path's last segment never breaks at its own hyphen (`charts/b4-app`). */
 function keepHead(part: string): ReactNode[] {
   const head = /^[^ ]+/.exec(part)?.[0] ?? ""
@@ -73,12 +93,12 @@ function keepHead(part: string): ReactNode[] {
  * zero-width space it adds nothing to the text a visitor selects or copies.
  */
 export function withPathBreaks(line: string): ReactNode {
-  if (!line.includes("/")) return line
+  if (!line.includes("/")) return line.includes("--") ? keepFlags(line) : line
   const parts = line.split("/")
   const last = parts.length - 1
   return parts.map((part, i) =>
     i < last
-      ? createElement(Fragment, { key: i }, `${part}/`, createElement("wbr"))
+      ? createElement(Fragment, { key: i }, ...keepFlags(`${part}/`), createElement("wbr"))
       : createElement(Fragment, { key: i }, ...keepHead(part)),
   )
 }

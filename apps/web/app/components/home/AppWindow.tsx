@@ -1,3 +1,4 @@
+import { Fragment } from "react"
 import sources from "../homepage/tour/tour-sources.json"
 import { ApprovalCard, CountTiles, QuestionCard, ThreadRow, TrafficLights } from "./app-parts"
 import ui from "./app-ui.module.css"
@@ -5,7 +6,7 @@ import styles from "./app-window.module.css"
 import { AppGlyph, StateMark } from "./marks"
 
 export const APP_WINDOW_LABEL =
-  "Agent Workspace on a Mac. The sidebar counts two threads that need you, two working and one finished. A card asks to run npm run migrate in the support-bot project, with Allow once and Deny. The open thread, Release checklist, runs on Codex: it has added a greeting tool and is on the third step of a four step plan. Project sync shows support-bot saved at generation 12. A Background panel lists a dev server at localhost:5173 and other running and ended tasks."
+  "Agent Workspace on a Mac. The sidebar counts two threads that need you, two working and one finished. A card asks to run npm run migrate in the support-bot project, with Allow once and Deny. In the open thread, Release checklist, the agent has added a greeting tool. A card over the message field shows its plan: it is on step three of four, running npm test. A Background panel lists a dev server at localhost:5173 and other running and ended tasks."
 
 /** The app's own code colours, applied to a tested source file. */
 const TOKEN =
@@ -46,7 +47,7 @@ function Sidebar() {
             <AppGlyph name="lines" />
           </span>
         </div>
-        <CountTiles />
+        <CountTiles needYou={2} />
         <ApprovalCard />
         <div className={styles.wideOnly}>
           <QuestionCard />
@@ -86,6 +87,7 @@ const PLAN = [
   { step: "Draft the release notes", state: "todo" },
 ] as const
 
+/** The open thread as the app draws it: its conversation, one card, one field. */
 function Thread() {
   return (
     <div className={styles.thread}>
@@ -99,77 +101,67 @@ function Thread() {
           </span>
         </span>
       </div>
-      <div className={styles.threadHeader}>
-        <div className={styles.threadTitle}>
-          <span>Release checklist</span>
-          <span className={styles.more}>···</span>
-        </div>
-        <span className={styles.runtime}>Codex · codex · ~/repos/support-bot</span>
-        <span className={styles.sync}>
-          <AppGlyph name="folder" />
-          Saved · Generation 12
-        </span>
-      </div>
       <div className={styles.transcript}>
-        <span className={styles.bubble}>Add a greeting tool, then get support-bot ready.</span>
-        <span className={styles.activity}>
-          <span>6 steps · 48s</span>
-          <span>Show</span>
-        </span>
-        <span className={styles.reply}>
-          The tool is in place. B4 reads its types, so the model gets a schema for it.
-        </span>
-        <div className={`${styles.code} ${styles.wideOnly}`}>
-          <span className={styles.codeHead}>
-            <span>typescript</span>
-            <span>Copy</span>
+        <div className={`${styles.turn} ${styles.earlier}`}>
+          <span className={styles.bubble}>What is left before the release?</span>
+          <span className={styles.reply}>A greeting tool, a full test run and the notes.</span>
+          <span className={styles.turnLine}>
+            <AppGlyph name="check" />3 steps · 12s
+            <AppGlyph name="forward" />
           </span>
-          <pre>
-            <AppCode code={sources.greet.trimEnd()} />
-          </pre>
         </div>
-        <div className={styles.plan}>
-          <span className={styles.planTitle}>Plan · 2 of 4</span>
-          {PLAN.map(({ step, state }) => (
-            <span key={step} className={styles.step} data-state={state}>
-              {state === "done" ? (
-                <AppGlyph name="check" />
-              ) : state === "running" ? (
-                <StateMark state="working" turning />
-              ) : (
-                <span className={styles.todo} />
-              )}
-              {step}
+        <div className={styles.turn}>
+          <span className={styles.bubble}>Add the tool, then get support-bot ready.</span>
+          <span className={styles.reply}>
+            The tool is in place. B4 reads its types, so the model gets a schema for it.
+          </span>
+          <div className={`${styles.code} ${styles.wideOnly}`}>
+            <span className={styles.codeHead}>
+              <span>typescript</span>
+              <span>Copy</span>
             </span>
+            <pre>
+              <AppCode code={sources.greet.trimEnd()} />
+            </pre>
+          </div>
+        </div>
+      </div>
+      <div className={styles.dock}>
+        <div className={styles.work}>
+          {PLAN.map(({ step, state }) => (
+            <Fragment key={step}>
+              <span className={styles.step} data-state={state}>
+                {state === "done" ? (
+                  <AppGlyph name="check" />
+                ) : state === "running" ? (
+                  <StateMark state="working" turning />
+                ) : (
+                  <span className={styles.todo} />
+                )}
+                {step}
+              </span>
+              {state === "running" ? (
+                <span className={styles.doing}>
+                  <code>npm test</code>
+                  <span>0:41</span>
+                </span>
+              ) : null}
+            </Fragment>
           ))}
         </div>
-        <span className={styles.running}>
-          <StateMark state="working" />
-          <code>npm test</code>
-          <span>0:41</span>
-          <span>Show</span>
-        </span>
-      </div>
-      <div className={styles.composer}>
         <span className={styles.field}>
-          <span>Message Codex</span>
-          <span className={styles.stop}>
-            <span />
-          </span>
-        </span>
-        <span className={styles.options}>
-          <span>
-            <AppGlyph name="terminal" />
-            Codex
-          </span>
-          <span>
+          <span>Message</span>
+          <span className={styles.picker}>
             Default model
             <AppGlyph name="chevron" />
           </span>
-          <span>
+          <span className={styles.picker}>
             <AppGlyph name="shield" />
-            Permissions
+            <span className={styles.permission}>Permissions</span>
             <AppGlyph name="chevron" />
+          </span>
+          <span className={styles.stop}>
+            <span />
           </span>
         </span>
       </div>
@@ -269,9 +261,10 @@ function Background() {
 
 /**
  * The Mac app, drawn from its own source: 240 / fluid / 300 columns, a 52px top
- * row, and its sizes and words (b4app docs/screenshots/mac-window-light.png).
- * One image to assistive technology; nothing inside is a control. The Project
- * sync line shows the words of the app's Project sync sheet beside the thread.
+ * row, and its sizes and words. The sidebar and Background follow b4app
+ * docs/screenshots/mac-window-light.png; the thread follows D-391, D-393 and
+ * D-399 (ThreadCardView, FieldPickers), which that screenshot predates.
+ * One image to assistive technology; nothing inside is a control.
  */
 export function AppWindow() {
   return (

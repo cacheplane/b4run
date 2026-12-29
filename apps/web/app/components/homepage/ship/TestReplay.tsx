@@ -1,7 +1,7 @@
 "use client"
 import { type MouseEvent, useEffect, useLayoutEffect, useRef, useState } from "react"
 import { Button } from "../../ui/Button"
-import { hangFor, keepContinuation, withPathBreaks } from "../code-hang"
+import { hangFor, keepContinuation, keepFlags, withPathBreaks } from "../code-hang"
 import demo from "../demo.module.css"
 import { gsap, withMotion } from "../motion/gsap"
 import styles from "./ship.module.css"
@@ -159,7 +159,7 @@ export function TestReplay() {
                       data-replay-line=""
                       data-hang={hangFor(line)}
                     >
-                      {line || " "}
+                      {keepFlags(line || " ")}
                     </span>
                   )
                 })}

@@ -142,7 +142,7 @@ export function MobileMenu() {
                 </SiteLink>
               </li>
             </ul>
-            <div className="mt-6 flex flex-col gap-3 *:w-full">
+            <div className={styles.menuActions}>
               <Button
                 href={DOWNLOAD_PATH}
                 variant="accent"
@@ -154,9 +154,7 @@ export function MobileMenu() {
               <CopyCommand
                 command="npm create b4-app@latest my-agent"
                 surface="mobile_nav"
-                // 29ch breaks the command at the space before the app name on
-                // the narrowest phones, never inside `my-agent`.
-                className="[&>button]:w-full [&>button]:justify-between max-[23rem]:[&>button>span:first-child]:max-w-[29ch]"
+                className={styles.menuCommand ?? ""}
               />
             </div>
 

@@ -98,8 +98,13 @@
     min-height: var(--control-sm);
   }
 }
+/* Stacked, the panes are the size of the schema they show: the toggles are an
+   editor, not a switcher. */
+.pane .variant:not([data-active="true"]) {
+  display: none;
+}
 /* Pinned, a taller variant would change the stage's height under the pin, so the
-   tallest one reserves the space there (demo.module.css .stage drops it). */
+   tallest one reserves the space there. */
 [data-pinned="true"] .pane .variant:not([data-active="true"]) {
   display: block;
   visibility: hidden;

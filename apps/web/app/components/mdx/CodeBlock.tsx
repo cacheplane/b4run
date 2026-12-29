@@ -3,6 +3,7 @@
 import {
   Children,
   createContext,
+  Fragment,
   type HTMLAttributes,
   isValidElement,
   type ReactNode,
@@ -11,7 +12,6 @@ import {
 } from "react"
 import { copyCodeEventFor, track } from "../../lib/analytics/client"
 import { CopyStatus, useCopyFeedback } from "../copy-feedback"
-import { breakable } from "../docs/breakable"
 import { Icon } from "../ui/Icon"
 
 interface PreProps extends HTMLAttributes<HTMLPreElement> {
@@ -143,7 +143,15 @@ export function TabPill({
   }
   return (
     <span data-code-tab data-active={active}>
-      {breakable(label)}
+      <span>
+        {label.split(/(?<=\/)/).map((part, i) => (
+          // biome-ignore lint/suspicious/noArrayIndexKey: segments are positional
+          <Fragment key={i}>
+            {i > 0 && <wbr />}
+            {part}
+          </Fragment>
+        ))}
+      </span>
     </span>
   )
 }
@@ -162,7 +170,7 @@ export function CopyButton({
   const copied = state === "copied"
   return (
     <span className="inline-flex items-center gap-2">
-      <CopyStatus state={state} className="text-xs text-ink-muted" />
+      <CopyStatus state={state} className="text-micro text-ink-muted" />
       <button
         type="button"
         onClick={() => {
@@ -291,9 +299,19 @@ function RehypeFigureHeader({
 export function InlineCode({
   children,
   className,
+  short = false,
 }: {
   readonly children?: ReactNode
   readonly className?: string
+  /** Stays on one line. Measured on the server (mdx-components.tsx). */
+  readonly short?: boolean
 }) {
-  return <code className={`mdx-inline-code ${className ?? ""}`}>{children}</code>
+  return (
+    <code
+      className={`mdx-inline-code ${className ?? ""}`}
+      {...(short ? { "data-short": true } : {})}
+    >
+      {children}
+    </code>
+  )
 }

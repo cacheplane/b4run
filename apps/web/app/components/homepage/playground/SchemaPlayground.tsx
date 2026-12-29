@@ -1,5 +1,5 @@
 "use client"
-import { useState } from "react"
+import { type ReactNode, useState } from "react"
 import { hangForHtml } from "../code-hang"
 import demo from "../demo.module.css"
 import styles from "./playground.module.css"
@@ -42,8 +42,11 @@ export function describeVariant(variant: PlaygroundVariant): string {
  */
 export function SchemaPlayground({
   variants,
+  badge,
 }: {
   readonly variants: readonly PlaygroundVariant[]
+  /** A word about greet.ts, after its name. */
+  readonly badge?: ReactNode
 }) {
   const [flags, setFlags] = useState<Flags>({
     formal: false,
@@ -85,7 +88,10 @@ export function SchemaPlayground({
       </fieldset>
       <div className={styles.panes}>
         <section className={styles.pane} aria-label="greet.ts source">
-          <p className={styles.paneLabel}>src/app/hello/tools/greet.ts</p>
+          <p className={`${styles.paneLabel} ${demo.fileLabel}`}>
+            <span>src/app/hello/tools/greet.ts</span>
+            {badge}
+          </p>
           {/* Every variant stays mounted, stacked in one grid cell, so the
               tallest one reserves the space while the tour is pinned. Only
               the active variant is visible or reachable. */}

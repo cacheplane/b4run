@@ -7,7 +7,7 @@ import { prepareGates } from "./gates/prepare"
 import styles from "./homepage.module.css"
 import { ScaffoldTerminal } from "./ScaffoldTerminal"
 import { scaffoldTree } from "./scaffold-tree"
-import { prepareRouteShapes } from "./shapes/prepare"
+import { prepareRouteShapes, prepareShapeTool } from "./shapes/prepare"
 import { RouteShapes } from "./shapes/RouteShapes"
 import { prepareDeployTargets } from "./ship/prepare"
 import { TestAndShip } from "./ship/TestAndShip"
@@ -18,10 +18,11 @@ const createCommand = scaffoldTree.command
 
 /** The framework landing page (/framework). */
 export async function DeveloperHome() {
-  const [tour, gates, shapes, targets] = await Promise.all([
+  const [tour, gates, shapes, shapeTool, targets] = await Promise.all([
     prepareFolderTour(),
     prepareGates(),
     prepareRouteShapes(),
+    prepareShapeTool(),
     prepareDeployTargets(),
   ])
   return (
@@ -36,7 +37,7 @@ export async function DeveloperHome() {
                 Readable code.
               </h1>
               <p className={`text-lede ${styles.lede}`}>
-                An agent framework, the way I'd build it. Write the agent in TypeScript, give it
+                An agent framework, the way I’d build it. Write the agent in TypeScript, give it
                 tools, and set its limits. You ship code you can actually read.
               </p>
               <p className={styles.runtime}>Runs on LangGraph.js. You keep the graph.</p>
@@ -59,12 +60,12 @@ export async function DeveloperHome() {
       </section>
       <FolderTour {...tour} />
       <Guardrails {...gates} />
-      <RouteShapes code={shapes} />
+      <RouteShapes code={shapes} tool={shapeTool} />
       <TestAndShip code={targets} />
       <LastMile />
       <DemoVideo />
       <section data-ui="section" aria-labelledby="run-title">
-        <div data-ui="container">
+        <div data-ui="container" className={styles.closing}>
           <div data-ui="panel" data-tone="tint" className={styles.takeaway}>
             <div>
               <h2 id="run-title" className="text-section">

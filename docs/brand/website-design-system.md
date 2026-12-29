@@ -22,7 +22,7 @@ layout job.** Pages choose from the system. They do not restate it.
 | `apps/web/lib/design-tokens.ts` | `COLOR`, a TypeScript mirror of the color roles for places that cannot read CSS variables (Open Graph images, `viewport.themeColor`), and `SHIKI_FOREGROUNDS`. |
 | `apps/web/lib/shiki-theme.ts` | `b4-family`, the single syntax theme. |
 | `apps/web/lib/design-system-checks.ts` | `themeTokens` and `contrast`, used by the test. |
-| `apps/web/app/components/ui/` | `Button`, `Card`, `CopyCommand`, `Icon`, `SiteLink`. `Eyebrow` remains only until its last uses are gone. Do not add one. |
+| `apps/web/app/components/ui/` | `Button`, `Card`, `CopyCommand`, `Icon`, `SiteLink`. |
 | `apps/web/app/components/ReadingLayout.tsx` | The three-column docs and blog post shell. |
 | `apps/web/app/styles/design-system.test.ts` | The test that holds all of this in place. |
 
@@ -90,10 +90,16 @@ with `next/font/google` in `app/layout.tsx`.
 | Token | Value |
 | --- | --- |
 | `--radius-control` / `menu` / `frame` / `card` / `panel` / `pill` | 8 / 12 / 16 / 20 / 28 / 999px |
-| `--space-N` | N x 4px, for N = 1 to 12, 14, 16, 18, 20, 24 |
+| `--space-N` | N x 4px, for N = 1 to 6, 8, 9, 10, 12, 14, 16, 20, 24. Only the steps in use are declared |
 | `--container-page` | 1180px, including gutters |
+| `--container-docs` | 1440px: the docs sidebar, article and outline |
 | `--site-gutter` | 16px, 24px from 768px, 32px from 1024px |
 | `--site-section-gap` | 64px, 96px from 1024px |
+| `--panel-inset` | 24px, 40px from 768px, 48px from 1024px. A panel as wide as the container |
+| `--panel-inset-half` | 24px, 32px from 768px. One of two panels in a row |
+| `--card-inset` | 24px |
+| `--tile-inset` | 20px. Small tiles in a dense grid |
+| `--card-gap` | 16px. Between sibling panels, cards and tiles, on both axes |
 | `--header-h` | 64px, a 63px bar and a 1px rule |
 | `--sidebar-width` | 232px, 264px from 1024px |
 | `--toc-width` | 192px, shown from 1280px |
@@ -118,8 +124,8 @@ Plain attributes. No React wrapper is needed.
 | `data-ui="container"` | The page column. The header, every section and the footer use it. `data-size="reading"` narrows it to the article column. |
 | `data-ui="section"` | One section gap. Only the first of a run of siblings has top padding, so a gap never doubles. |
 | `data-ui="section-heading"` | An `h1` or `h2` at the `section` rank and an optional muted sentence. `data-align="center"` centers it. |
-| `data-ui="panel"` | Large borderless panel, 28px radius, padding 24, 40, then 48px. `data-tone="tint"` makes it lime. `data-flush` drops the bottom padding. |
-| `data-ui="frame"` | Screenshot or media frame, 16px radius. Its lower corners go square at the bottom of a flush panel. |
+| `data-ui="panel"` | Large borderless panel, 28px radius, padded by `--panel-inset`. `data-size="half"` is for two panels in a row. `data-tone="tint"` makes it lime, once per view. |
+| `data-ui="frame"` | Screenshot or media frame, 16px radius. |
 | `data-ui="rows"` | A list with a hairline above each child. |
 | `data-ui="text-link"` | "Read the docs ›". CSS draws the chevron. |
 
@@ -130,7 +136,7 @@ Plain attributes. No React wrapper is needed.
       <h2 id="sync">An agent is a folder.</h2>
       <p>One muted sentence.</p>
     </div>
-    <div data-ui="panel" data-flush>
+    <div data-ui="panel">
       <a data-ui="text-link" href="/docs">
         Read the docs
       </a>
@@ -147,10 +153,10 @@ Plain attributes. No React wrapper is needed.
 
 | Component | Markup | Notes |
 | --- | --- | --- |
-| `Button` | `data-ui="button"` with `data-variant` and `data-size` | `primary` (default, ink), `accent` (lime, the one download action), `secondary`, `ghost`. 44px high by default. `md` is 36px and `sm` 32px from 1024px, and both are 44px below it. `icon` is a 44px round. Renders an `<a>` when given `href`. |
-| `SiteLink` | `next/link` or `<a>` | Off-site links open a new tab. CSS adds the ↗, so markup never contains it. Icon-only links add `data-no-arrow`. |
+| `Button` | `data-ui="button"` with `data-variant` and `data-size` | `primary` (default, ink), `accent` (lime, the one download action in a page's content), `secondary`, `ghost`. 44px high by default. `md` is 36px and `sm` 32px from 1024px, and both are 44px below it. `icon` is a 44px round. Renders an `<a>` when given `href`. |
+| `SiteLink` | `next/link` or `<a>` | Off-site links open a new tab, and a visually hidden note says so. CSS adds the ↗, so markup never contains it. Icon-only links add `data-no-arrow`. |
 | `Card` | `data-ui="card"` | Surface, 20px radius. A link card goes to `surface-raised` on hover. |
-| `CopyCommand` | `data-ui="copy-command"` | The whole chip copies. `variant="dark"` inside a code panel. |
+| `CopyCommand` | `data-ui="copy-command"` | The whole chip copies. The command is 13px, 12px below 768px. `variant="dark"` inside a code panel. |
 | `Icon` | `data-ui="icon"` | 16px, or 20px with `size="md"`. 1.5 stroke. |
 | | `data-ui="chip"` | Filter pills. Active is `aria-current="page"`. |
 | | `data-ui="nav-item"` | Sidebar and outline rows. Active is `aria-current`, `relay-tint` and weight 600. |
@@ -165,9 +171,22 @@ marketing pages. It restates `--color-ink`, `--color-ink-muted`, `--color-rule`,
 `--color-rule-strong` and `--color-focus`, so children that use the generic roles
 follow, and the focus ring inside it is lime.
 
+**Header.** The Download button is `primary` on every route, at the same size and
+place. A page's own content may then use one `accent` button. The phone menu is a
+view of its own, so its Download button is `accent`.
+
+**Selected state.** The selected tab in `data-prose-tabs`, `data-code-tab` and
+`data-ui="segmented"` has a 1px outline: ink on light, lime on the code panel.
+
 **Prose.** Wrap MDX in `.prose-b4`. Direct text children stop at `--prose-max`.
 Code, tables, callouts, steps, tabs and card grids fill the column, so every box
 shares both edges.
+
+**Headings in prose.** `mdx-components.tsx` wraps each `h2` and `h3` in a
+`data-heading-row`, with its self-link (`data-heading-anchor`) after the heading
+instead of inside it. The row carries the type and margins, so style the row to
+change the space around a heading. The `#` shows on hover and focus, and always
+where there is no hover.
 
 **Callouts.** `data-callout-type` is `info`, `tip`, `warn` or `danger`, with a
 `data-callout-label` and a `data-callout-body`.
@@ -199,13 +218,16 @@ which font file or logo an image reads, change `outputFileTracingIncludes` in
 2. Build the page from sibling `data-ui="section"` elements, each with one
    `data-ui="container"` inside. Do not set a maximum width or side padding of
    your own.
-3. Use one `h1`. The home page uses `text-display`. Other marketing pages use the
-   `section` rank through `section-heading`. Docs, blog and API pages use
+3. Use one `h1`. The hero of a marketing page uses `text-display`. An index or
+   utility page without a hero, such as the blog index and the 404, uses the
+   `section` rank. Docs, API pages, blog posts and other pages to read use
    `text-h1` through `.prose-b4`.
-4. Give each section an `h2` through `section-heading`, with one sentence below it
-   and nothing above it. Use `text-h3` inside panels.
+4. On a marketing page, give each section an `h2` through `section-heading`, with
+   one sentence below it and nothing above it. Use `text-h3` inside panels. On a
+   page to read every `h2` is `text-h2`, also below the article, so nothing is
+   larger than the title.
 5. Space things with `--space-*` or the matching Tailwind step. In a CSS module,
-   use the variables.
+   use the variables. Pad and separate surfaces with the inset and gap tokens.
 6. Add the route to the SEO registry (`app/seo/registry.ts`), and to the sitemap
    if it should be indexed.
 7. Go through the checklist below.
@@ -218,6 +240,8 @@ entry. It gets its layout from `ReadingLayout`.
 - [ ] The left and right edges of the header, every section and the footer agree
       within 1px.
 - [ ] The section gap appears once between sections, never twice and never zero.
+- [ ] No heading is larger than one that outranks it on the same page, at any width.
+- [ ] At most one lime button is in view.
 - [ ] Headings of the same rank have the same size, tracking and gap below on
       every page.
 - [ ] In docs, prose, code, tables, cards and the previous and next links share
@@ -243,6 +267,7 @@ It pins:
 - That Hanken Grotesk and JetBrains Mono are the only `next/font/google` imports.
 - That each `--space-N` is N x 4px, and the container, gutters, section gap,
   header, sidebar, outline, control heights and focus ring.
+- The panel, card and tile insets and the card gap, at each breakpoint.
 - That the section gap is applied once between siblings.
 - That `COLOR` in `design-tokens.ts` matches the CSS exactly.
 - 4.5:1 for the listed text pairs and every syntax color, and 3:1 for focus rings
@@ -262,6 +287,11 @@ It rejects:
   `design-tokens.ts`, the Open Graph image files and `site.webmanifest`.
 - Named or functional colors (`white`, `rgb()`, `hsl()`, `oklch()`) in any
   stylesheet except `tokens.css` and `print.css`.
+- A font size that is not a type token or relative to its text. The redrawn Mac
+  app, the blog's SVG diagrams and Open Graph images are exempt.
+- Padding, margin or gap off the 4px grid. 1px and 2px corrections are allowed.
+- A media query at any width but 768, 1024 or 1280px, and just below each.
+  Container queries are allowed. A new exception needs its reason in the test.
 - A second `@theme` block.
 - A literal ↗ in markup, and `focus-visible:` ring or outline utilities.
 - A `var(--…)` or color utility that names a token nobody declared.

@@ -20,6 +20,15 @@ html {
   summary {
     cursor: pointer;
   }
+  /* Code is read and copied character by character: `--`, `=>` and `===` stay
+     as typed. */
+  code,
+  pre,
+  kbd,
+  .font-mono,
+  [data-ui="copy-command"] {
+    font-variant-ligatures: none;
+  }
 }
 
 ::selection {

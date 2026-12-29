@@ -19,7 +19,9 @@ Codex and Claude Code retain their own runtime authentication. Signing in to Age
 
 The agents may send requests and relevant context to their configured providers. App-managed conversations sync to the hub so your connected devices can show them. This means the conversation is not confined to the Mac.
 
-The app's sync does not copy your entire project directory. An agent can include file contents or command output in a conversation or provider request, so consider the task and the runtime's permissions before sharing sensitive work.
+Conversation sync does not copy your project files. [Project sync](/docs/app/b4-agents#project-sync) is separate, and off until you start it for a B4 project. It copies eligible source, tests, instructions, configuration, and the npm lock file to your hub. Local `.env` files, installed packages, and the runtime workspace stay on the Mac.
+
+An agent can still include file contents or command output in a conversation or provider request, so consider the task and the runtime's permissions before sharing sensitive work.
 
 Endpoint credentials are stored through the app's secret store. Do not paste secrets into messages, screenshots, or a diagnostic report.
 

@@ -172,20 +172,30 @@ describe("framework page tokens", () => {
 
   // jsdom has no layout, so this pins the rules that keep the closing panel
   // inside its column at 375px (the one-line chip is wider than the panel).
-  it("lets the closing panel's chip wrap on a phone, and the hero's only below 368px", () => {
+  it("lets the closing panel's chip wrap in a narrow column, and the hero's only in a narrower one", () => {
     const css = read("components/homepage/homepage.module.css")
-    const oneColumn = mediaBlocks(css, "(max-width: 26rem)").join("\n")
-    expect(oneColumn).toMatch(/\.takeaway \.command \{\s*white-space: normal;\s*\}/)
-    const outsideMedia = mediaBlocks(css, "").reduce((rest, block) => rest.replace(block, ""), css)
-    expect(outsideMedia).toMatch(/\n\.command \{[^}]*white-space: nowrap;/)
-    expect(outsideMedia).not.toMatch(/\.takeaway[^{]*\.command \{/)
+    // The column's own width decides, so these are container queries.
+    const narrowColumn = atBlocks(css, "@container (max-width: 384px)").join("\n")
+    expect(narrowColumn).toMatch(/\.takeaway \.command \{\s*white-space: normal;\s*\}/)
+    expect(narrowColumn).not.toMatch(/\.heroCopy \.command \{/)
+    const narrowestColumn = atBlocks(css, "@container (max-width: 320px)").join("\n")
+    expect(narrowestColumn).toMatch(/\.heroCopy \.command \{\s*white-space: normal;\s*\}/)
+    const conditional = [...atBlocks(css, "@media "), ...atBlocks(css, "@container ")]
+    const unconditional = conditional.reduce((rest, block) => rest.replace(block, ""), css)
+    expect(unconditional).toMatch(/\n\.command \{[^}]*white-space: nowrap;/)
+    expect(unconditional).not.toMatch(/\.takeaway[^{]*\.command \{/)
   })
 })
 
 /** Every `@media <query>` block, whole (every block when query is ""). */
 function mediaBlocks(css: string, query: string): string[] {
+  return atBlocks(css, `@media ${query}`)
+}
+
+/** Every at-rule block that starts with `prefix`, whole. */
+function atBlocks(css: string, prefix: string): string[] {
   const blocks: string[] = []
-  let at = css.indexOf(`@media ${query}`)
+  let at = css.indexOf(prefix)
   while (at !== -1) {
     let depth = 0
     let end = css.indexOf("{", at)
@@ -195,7 +205,7 @@ function mediaBlocks(css: string, query: string): string[] {
       end += 1
     } while (depth > 0)
     blocks.push(css.slice(at, end))
-    at = css.indexOf(`@media ${query}`, end)
+    at = css.indexOf(prefix, end)
   }
   return blocks
 }

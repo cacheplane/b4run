@@ -5,7 +5,7 @@ import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, it, vi } from "vitest"
 import { API_REFERENCE_PAGES, PACKAGE_CATALOG } from "../api-reference"
 import { ApiPageNav } from "./ApiPageNav"
-import { renderApiTable } from "./ApiTable"
+import { renderApiTable, renderProseTable } from "./ApiTable"
 import { API_GROUPS, apiSiblingsFor, GENERATED_ROUTES_ENTRY, ORDERED_API_PAGES } from "./api-groups"
 
 let pathname = "/docs/api/sdk"
@@ -192,6 +192,30 @@ describe("API tables", () => {
     )
     expect(out).toContain('role="table"')
     expect(out).toMatch(/<td role="cell" data-label="Runtime">edge-safe<\/td>/)
+  })
+
+  it("carries a column's Markdown alignment into a stacking table", () => {
+    const out = html(
+      renderProseTable([
+        <thead key="head">
+          <tr>
+            <th>Signal</th>
+            <th style={{ textAlign: "right" }}>Weight</th>
+            <th>Use</th>
+          </tr>
+        </thead>,
+        <tbody key="body">
+          <tr>
+            <td>a</td>
+            <td style={{ textAlign: "right" }}>2</td>
+            <td>b</td>
+          </tr>
+        </tbody>,
+      ]),
+    )
+    expect(out).toContain('scope="col" data-align="right">Weight</th>')
+    expect(out).toContain('data-label="Weight" data-align="right">2</td>')
+    expect(out).toContain('data-label="Use">b</td>')
   })
 
   it("leaves other tables to the generic prose table", () => {

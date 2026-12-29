@@ -4,7 +4,7 @@ import { createRoot, type Root } from "react-dom/client"
 import { afterEach, beforeEach, expect, it, vi } from "vitest"
 import { DESKTOP, FULL, REDUCE, ScrollTrigger } from "../motion/gsap"
 import { type MediaStub, stubMatchMedia } from "../motion/media-stub"
-import { TourClient } from "./TourClient"
+import { stopAt, TourClient } from "./TourClient"
 import { tourStops } from "./tour-stops"
 
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
@@ -60,10 +60,11 @@ async function mount(matching: Readonly<Record<string, boolean>>) {
   root = createRoot(container)
   await act(async () =>
     root?.render(
-      <TourClient stops={stops}>
+      <TourClient stops={stops} heading={<h2>An agent is a folder.</h2>}>
         {stops.map((stop, index) => (
           <article key={stop.id} id={`tour-${stop.id}`} data-stop={index} tabIndex={-1}>
             <h3>{stop.file}</h3>
+            <a href={`/docs/${stop.id}`}>{stop.id}</a>
           </article>
         ))}
       </TourClient>,
@@ -133,13 +134,19 @@ it("pins only at desktop sizes with motion on, and lets go when motion is reduce
 
   await act(async () => media?.change({ [DESKTOP]: true }))
   expect(view.client?.dataset.pinned).toBe("true")
-  // Only the current card shows once the stage pins; the others do not overlap it.
+  // Only the current card shows once the stage pins. The others are clear, not
+  // hidden, so the keyboard can still reach what is in them.
   expect(
     view
       .cards()
       .slice(1)
-      .map((card) => card.style.visibility),
-  ).toEqual(Array(6).fill("hidden"))
+      .map((card) => card.style.opacity),
+  ).toEqual(Array(6).fill("0"))
+  expect(view.cards().map((card) => card.style.visibility)).toEqual(Array(7).fill(""))
+  expect(view.cards().map((card) => card.hasAttribute("data-current"))).toEqual([
+    true,
+    ...Array(6).fill(false),
+  ])
   // Each tab names the card it shows. The cards stay <article>s (tabpanel is not
   // an allowed role on <article>).
   expect(view.tabs.map((tab) => tab.getAttribute("aria-controls"))).toEqual(
@@ -150,10 +157,11 @@ it("pins only at desktop sizes with motion on, and lets go when motion is reduce
   expect(view.client?.dataset.pinned).toBeUndefined()
   // Nothing is left hidden or moved once the pin lets go.
   expect(view.cards().map((card) => card.getAttribute("style") ?? "")).toEqual(Array(7).fill(""))
+  expect(view.cards().some((card) => card.hasAttribute("data-current"))).toBe(false)
 })
 
 it("re-measures the pin once the web fonts have loaded", async () => {
-  // A font swap changes the tour's height, which moves the pin's start, end and snap points.
+  // A font swap changes the tour's height, which moves the pin's start and end.
   Object.defineProperty(document, "fonts", {
     configurable: true,
     value: { ready: Promise.resolve() },
@@ -279,5 +287,38 @@ it("holds the chosen tab while the pinned stage scrolls past the stops between",
   // Once the target stop arrives, scrolling drives the tabs again.
   await update(1)
   await update(3 / 6)
+  expect(selected()).toBe(3)
+})
+
+it("lets the page scroll freely while pinned, in equal stretches per file", async () => {
+  const create = vi.spyOn(ScrollTrigger, "create")
+  await mount({ [REDUCE]: false, [FULL]: true, [DESKTOP]: true })
+  const options = create.mock.calls.at(-1)?.[0]
+  // A snap carried keyboard focus and the wheel past a file.
+  expect(options?.snap).toBeUndefined()
+  const end = options?.end as (() => string) | undefined
+  const length = Number(end?.().slice(2)) / stops.length
+  expect(length).toBeGreaterThan(240)
+  expect([0, 0.14, 0.15, 0.5, 0.86, 1].map((progress) => stopAt(progress, 7))).toEqual([
+    0, 0, 1, 3, 6, 6,
+  ])
+})
+
+it("shows the card that takes focus while pinned, and Tab goes from a file to its own card", async () => {
+  const view = await mount({ [REDUCE]: false, [FULL]: true, [DESKTOP]: true })
+  const selected = () => view.tabs.findIndex((tab) => tab.getAttribute("aria-selected") === "true")
+  const link = (index: number) => view.cards()[index]?.querySelector("a")
+
+  // Forwards and backwards through the cards, as Tab and Shift+Tab move.
+  for (const index of [0, 1, 2, 6, 5]) {
+    await act(async () => link(index)?.focus())
+    expect(selected()).toBe(index)
+    expect(view.cards()[index]?.hasAttribute("data-current")).toBe(true)
+  }
+
+  view.tabs[3]?.focus()
+  await act(async () => view.tabs[3]?.click())
+  await view.key(view.tabs[3], "Tab")
+  expect(document.activeElement).toBe(link(3))
   expect(selected()).toBe(3)
 })

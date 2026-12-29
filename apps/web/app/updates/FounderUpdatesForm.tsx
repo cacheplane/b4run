@@ -1,7 +1,7 @@
 "use client"
 
 import posthog from "posthog-js"
-import { type FormEvent, useState } from "react"
+import { type FormEvent, useEffect, useRef, useState } from "react"
 import { Button } from "../components/ui/Button"
 import { track } from "../lib/analytics/client"
 import { SIGNAL_EVENTS } from "../lib/analytics/events"
@@ -46,6 +46,12 @@ export function FounderUpdatesForm() {
   const [message, setMessage] = useState("")
   const [trap, setTrap] = useState("")
   const [state, setState] = useState<"idle" | "sending" | "done" | "failed">("idle")
+  const statusRef = useRef<HTMLDivElement>(null)
+
+  // Success removes the form, and with it the button that had focus.
+  useEffect(() => {
+    if (state === "done") statusRef.current?.focus()
+  }, [state])
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -70,68 +76,79 @@ export function FounderUpdatesForm() {
     }
   }
 
-  if (state === "done") {
-    return (
-      <p role="status" data-ui="panel" className="mt-8">
-        Thanks. Watch for a note from Brian.
-      </p>
-    )
-  }
-
   const field =
     "min-h-11 w-full rounded-control border border-rule-strong bg-page px-3 py-2 text-body-docs font-normal text-ink"
+  // The live region is on the page from the start, so filling it is announced.
   return (
-    <form onSubmit={onSubmit} data-ui="panel" className="mt-8 flex flex-col gap-5">
-      <label className="flex flex-col gap-2 text-small font-semibold text-ink">
-        Email
-        <input
-          type="email"
-          name="email"
-          required
-          autoComplete="email"
-          value={email}
-          onChange={(event) => setEmail(event.target.value)}
-          className={field}
-        />
-      </label>
-      <label className="flex flex-col gap-2 text-small font-semibold text-ink">
-        What are you building? (optional)
-        <textarea
-          name="message"
-          maxLength={1000}
-          rows={4}
-          value={message}
-          onChange={(event) => setMessage(event.target.value)}
-          className={`${field} resize-y`}
-        />
-      </label>
-      <input
-        type="text"
-        name={HONEYPOT_FIELD}
+    <>
+      <div
+        ref={statusRef}
+        role="status"
         tabIndex={-1}
-        autoComplete="off"
-        aria-hidden="true"
-        value={trap}
-        onChange={(event) => setTrap(event.target.value)}
-        style={{ position: "absolute", left: "-10000px", width: 1, height: 1, opacity: 0 }}
-      />
-      <div className="flex flex-col gap-4">
-        <Button type="submit" disabled={state === "sending"} className="self-start">
-          Send me updates
-        </Button>
-        <p className="text-small text-ink-muted">
-          {FOUNDER_UPDATES_DISCLOSURE} See the{" "}
-          <a href="/privacy" className="text-ink underline underline-offset-3">
-            privacy policy
-          </a>
-          .
-        </p>
+        {...(state === "done" ? { "data-ui": "panel", className: "mt-8" } : {})}
+      >
+        {state === "done" ? "Thanks. Watch for a note from Brian." : null}
       </div>
-      {state === "failed" ? (
-        <p role="alert" className="text-small text-danger">
-          That did not go through. Please try again in a moment.
-        </p>
-      ) : null}
-    </form>
+      {state === "done" ? null : (
+        <form onSubmit={onSubmit} data-ui="panel" className="mt-8 flex flex-col gap-5">
+          <label className="flex flex-col gap-2 text-small font-semibold text-ink">
+            Email
+            <input
+              type="email"
+              name="email"
+              required
+              autoComplete="email"
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+              className={field}
+            />
+          </label>
+          <label className="flex flex-col gap-2 text-small font-semibold text-ink">
+            What are you building? (optional)
+            <textarea
+              name="message"
+              maxLength={1000}
+              rows={4}
+              value={message}
+              onChange={(event) => setMessage(event.target.value)}
+              className={`${field} resize-y`}
+            />
+          </label>
+          <input
+            type="text"
+            name={HONEYPOT_FIELD}
+            tabIndex={-1}
+            autoComplete="off"
+            aria-hidden="true"
+            value={trap}
+            onChange={(event) => setTrap(event.target.value)}
+            style={{ position: "absolute", left: "-10000px", width: 1, height: 1, opacity: 0 }}
+          />
+          <div className="flex flex-col gap-4">
+            {/* aria-disabled, not disabled: a disabled button drops keyboard focus.
+                onSubmit ignores a second press. */}
+            <Button
+              type="submit"
+              aria-disabled={state === "sending"}
+              className="self-start aria-disabled:opacity-50"
+            >
+              Send me updates
+            </Button>
+            <p className="text-small text-ink-muted">
+              {FOUNDER_UPDATES_DISCLOSURE} See the{" "}
+              <a href="/privacy" className="text-ink underline underline-offset-3">
+                privacy policy
+              </a>
+              .
+            </p>
+          </div>
+          {state === "failed" ? (
+            <p role="alert" className="text-small text-danger">
+              That did not go through. Please try again in a moment.
+            </p>
+          ) : null}
+        </form>
+      )}
+    </>
   )
 }

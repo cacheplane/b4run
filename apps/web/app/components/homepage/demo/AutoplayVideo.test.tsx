@@ -88,9 +88,12 @@ it("waits off screen, then plays muted once half of it is in view", async () => 
   const { video, scroll } = await mount()
   expect(FakeIntersectionObserver.latest?.options?.threshold).toBe(0.5)
   expect(video.getAttribute("preload")).toBe("none")
-  expect(video.hasAttribute("controls")).toBe(true)
+  // The poster stays clear of the browser's controls until the video plays.
+  expect(video.hasAttribute("controls")).toBe(false)
   expect(video.play).not.toHaveBeenCalled()
   await scroll(true)
+  expect(video.hasAttribute("controls")).toBe(true)
+  expect(video.parentElement?.querySelector("button")).toBeNull()
   expect(video.play).toHaveBeenCalledTimes(1)
   expect(video.muted).toBe(true)
 })
@@ -137,4 +140,17 @@ it("never plays by itself when the visitor prefers reduced motion", async () => 
   const { video } = await mount()
   expect(FakeIntersectionObserver.latest).toBeUndefined()
   expect(video.play).not.toHaveBeenCalled()
+})
+
+it("plays from its one button, then hands focus and the controls to the video", async () => {
+  reduced = true
+  const { video } = await mount()
+  const button = video.parentElement?.querySelector("button")
+  expect(button?.textContent).toContain("Play the demo")
+  button?.focus()
+  await act(async () => button?.click())
+  expect(video.play).toHaveBeenCalledTimes(1)
+  expect(video.hasAttribute("controls")).toBe(true)
+  expect(video.parentElement?.querySelector("button")).toBeNull()
+  expect(document.activeElement).toBe(video)
 })

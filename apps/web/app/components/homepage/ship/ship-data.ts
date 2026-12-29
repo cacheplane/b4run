@@ -66,6 +66,11 @@ export interface DeployTarget {
   readonly id: TargetId
   /** The recorded build this tab shows. Kubernetes runs the node build. */
   readonly build: BuildTargetName
+  /**
+   * Set when another tab shows this target's b4.config.ts: the panel names that
+   * tab in place of repeating the file, which leaves room for `after`.
+   */
+  readonly sameConfigAs?: BuildTargetName
   /** One sentence under the output. */
   readonly summary: string
   /**
@@ -124,6 +129,7 @@ export const deployTargets: readonly DeployTarget[] = [
   {
     id: "kubernetes",
     build: "node",
+    sameConfigAs: "node",
     summary:
       "The Node build in an image, pushed to a registry and installed with the b4-app Helm chart.",
     after: [

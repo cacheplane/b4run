@@ -155,47 +155,33 @@
   border-radius: var(--radius-control);
   font-size: 11px;
 }
-.threadHeader {
+.transcript {
   display: grid;
-  gap: 4px;
+  gap: 24px;
   padding: 16px;
-  border-bottom: 1px solid var(--color-rule);
 }
-.threadTitle {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  font-size: 22px;
-  font-weight: 600;
-  line-height: 32px;
-  letter-spacing: -0.02em;
+.turn {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
 }
-.more {
-  color: var(--color-ink-muted);
+/* The turn before scrolls out of view where the column is short. */
+.turn.earlier {
+  display: none;
 }
-.runtime {
-  line-height: 20px;
-  color: var(--color-ink-muted);
-}
-.sync {
+/* An ended turn: its reply, then one line for the work. */
+.turnLine {
   display: flex;
   align-items: center;
   gap: 8px;
-  justify-self: start;
-  margin-top: 8px;
-  min-height: 32px;
-  padding-inline: 12px 16px;
-  border-radius: var(--radius-pill);
-  font-size: 13px;
   font-weight: 500;
-  white-space: nowrap;
-  color: var(--color-relay-ink);
-  background: var(--color-relay-tint);
+  line-height: 20px;
+  color: var(--color-ink-muted);
 }
-.transcript {
-  display: grid;
-  gap: 16px;
-  padding: 16px;
+.turnLine svg,
+.step > svg {
+  width: 12px;
+  height: 12px;
 }
 .bubble {
   justify-self: end;
@@ -205,11 +191,6 @@
   font-size: 15px;
   line-height: 20px;
   background: var(--color-surface);
-}
-.activity {
-  display: flex;
-  justify-content: space-between;
-  color: var(--color-ink-muted);
 }
 .reply {
   text-wrap: pretty;
@@ -253,74 +234,104 @@
 .code [data-token="comment"] {
   color: var(--app-code-comment);
 }
-.plan {
+/* The card and the field, over the end of the conversation. */
+.dock {
   display: grid;
-  gap: 4px;
+  gap: 8px;
+  margin-top: auto;
+  padding: 8px 16px 16px;
 }
-.planTitle {
-  font-weight: 600;
-  line-height: 20px;
+.work {
+  display: grid;
+  padding: 12px 16px;
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-card);
 }
 .step {
   display: flex;
   align-items: center;
   gap: 8px;
+  min-height: 28px;
+  font-weight: 500;
   line-height: 20px;
   color: var(--color-ink-muted);
 }
 .step > :first-child {
+  flex-shrink: 0;
   width: 12px;
   height: 12px;
 }
 .step[data-state="running"] {
+  font-weight: 600;
   color: var(--color-ink);
 }
 .todo {
-  scale: 0.84;
-  border: 1px solid var(--color-ink-muted);
-  border-radius: 50%;
+  display: grid;
+  place-items: center;
 }
-.running {
+.todo::after {
+  content: "";
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--color-rule-strong);
+}
+.doing {
   display: flex;
-  align-items: center;
-  gap: 8px;
+  justify-content: space-between;
+  padding: 0 0 4px 20px;
   line-height: 20px;
   color: var(--color-ink-muted);
 }
-.running code {
-  margin-right: auto;
-  font-size: 12px;
-  color: var(--color-ink);
-}
-.running code + span {
-  margin-right: 4px;
-  font-family: var(--font-mono);
+.doing code {
   font-size: 12px;
 }
-.composer {
-  display: none;
-  gap: 8px;
-  margin-top: auto;
-  padding: 12px 24px 16px;
-  border-top: 1px solid var(--color-rule);
+.doing > span {
+  font-variant-numeric: tabular-nums;
 }
 .field {
+  container-type: inline-size;
   display: flex;
   align-items: center;
-  justify-content: space-between;
   height: 44px;
   padding-inline: 16px 4px;
   border: 1px solid var(--color-rule);
   border-radius: var(--radius-pill);
   font-size: 15px;
+  white-space: nowrap;
   color: var(--color-ink-muted);
   background: var(--color-surface);
+}
+.field > :first-child {
+  margin-right: auto;
+}
+.picker {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding-inline: 4px;
+  font-size: 13px;
+}
+.picker svg {
+  width: 12px;
+  height: 12px;
+}
+/* The app leaves the shield alone when the field is narrow. */
+.permission {
+  display: none;
+}
+@container (max-width: 259px) {
+  .picker:nth-child(2) {
+    display: none;
+  }
 }
 .stop {
   display: grid;
   place-items: center;
+  flex-shrink: 0;
   width: 32px;
   height: 32px;
+  margin-left: 8px;
   border-radius: 50%;
   background: var(--color-ink);
 }
@@ -328,23 +339,6 @@
   width: 10px;
   height: 10px;
   background: var(--color-page);
-}
-.options {
-  display: flex;
-  justify-content: flex-end;
-  gap: 12px;
-  padding-inline: 16px;
-  font-size: 13px;
-  color: var(--color-ink-muted);
-}
-.options > span {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-}
-.options svg {
-  width: 14px;
-  height: 14px;
 }
 
 /* Background */
@@ -485,32 +479,17 @@
   .searchRow {
     padding-inline: 24px;
   }
-  .wideOnly,
-  .composer {
+  .wideOnly {
     display: grid;
-  }
-  .threadHeader {
-    grid-template-columns: minmax(0, 1fr) auto;
-    column-gap: 16px;
-    padding: 12px 24px 16px;
-  }
-  .threadTitle {
-    font-size: 26px;
-  }
-  .sync {
-    grid-column: 2;
-    grid-row: 1 / 3;
-    align-self: center;
-    margin-top: 0;
   }
   .transcript {
     padding: 24px;
   }
+  .dock {
+    padding: 8px 24px 16px;
+  }
 }
 @media (min-width: 48rem) and (max-width: 63.999rem) {
-  .running {
-    display: none;
-  }
   .code pre {
     font-size: 11px;
   }
@@ -524,6 +503,12 @@
 @media (min-width: 64rem) {
   .columns {
     grid-template-columns: 240px minmax(0, 1fr) 160px;
+  }
+  .turn.earlier {
+    display: grid;
+  }
+  .permission {
+    display: inline;
   }
   .panel {
     display: flex;

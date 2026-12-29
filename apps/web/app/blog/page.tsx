@@ -27,7 +27,7 @@ export default function BlogIndexPage() {
           <div data-ui="container">
             <div data-ui="section-heading">
               <h1 id="blog-title">Notes on B4.run</h1>
-              <p>Writing on the agent stack, type-safety, and the tools we're building.</p>
+              <p>Writing on the agent stack, type-safety, and the tools we’re building.</p>
             </div>
             <TagChips tags={tags} />
             {featured && <FeaturedPostCard post={featured} />}

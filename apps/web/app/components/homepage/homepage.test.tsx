@@ -33,7 +33,7 @@ it("opens with the install command, then the tour, guardrails, route shapes, shi
     "Test it offline, then pick where it runs.",
   )
   expect(container.querySelector("#last-mile h2")?.textContent).toBe(
-    "The parts you'd write next are already here.",
+    "The parts you’d write next are already here.",
   )
   const order = [
     "framework-title",

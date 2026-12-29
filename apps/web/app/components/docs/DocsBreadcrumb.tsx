@@ -6,25 +6,22 @@ interface Props {
 }
 
 /**
- * One line at every width. Below 1024px a deep trail keeps only its links: the
- * page's own name repeats the h1 below it, and a nav section has no page to
- * link to. A phone also drops "Docs" from a trail that is still long after that
- * (the API packages).
+ * One line at every width. Below 1024px a deep trail drops the page's own name,
+ * which the h1 below repeats; a phone also drops "Docs".
  */
 export function DocsBreadcrumb({ href }: Props) {
   const crumbs = breadcrumbsFor(href)
   const deep = crumbs.length > 2
-  const dropsRoot = crumbs.filter((c) => c.href).length > 2
   return (
     <nav aria-label="Breadcrumb" className="min-w-0 text-small text-ink-muted">
       <ol className="flex items-center gap-2 whitespace-nowrap">
         {crumbs.map((c, i) => (
           <li
             key={c.href ?? c.label}
-            className={`flex items-center gap-2 ${deep && !c.href ? "max-lg:hidden" : ""} ${dropsRoot && i === 0 ? "max-md:hidden" : ""}`}
+            className={`flex items-center gap-2 ${deep && i === crumbs.length - 1 ? "max-lg:hidden" : ""} ${deep && i === 0 ? "max-md:hidden" : ""}`}
           >
             {i > 0 && (
-              <span aria-hidden className={dropsRoot && i === 1 ? "max-md:hidden" : ""}>
+              <span aria-hidden className={deep && i === 1 ? "max-md:hidden" : ""}>
                 /
               </span>
             )}

@@ -86,13 +86,23 @@ it("leads with the app, then the framework, docs and blog, and ends with Downloa
     ["Framework", "/framework"],
     ["Docs", "/docs"],
     ["Blog", "/blog"],
-    ["", "https://github.com/cacheplane/b4run"],
+    // An icon link: its aria-label names it (below), and SiteLink adds the note.
+    [" (opens in a new tab)", "https://github.com/cacheplane/b4run"],
     ["Download", "/app/download"],
   ])
   const download = links(bar("/")).at(-1)
-  expect(download?.attributes).toContain('data-variant="accent"')
   expect(download?.attributes).toContain('data-cta-id="header_download"')
 })
+
+it.each(["/", "/app/download", "/framework", "/docs/tools", "/blog"])(
+  "keeps Download ink on %s, so a page's own lime button is the only one",
+  (pathname) => {
+    const download = links(bar(pathname)).at(-1)
+    expect(download?.text).toBe("Download")
+    expect(download?.attributes).toContain('data-variant="primary"')
+    expect(bar(pathname)).not.toContain('data-variant="accent"')
+  },
+)
 
 it.each([
   ["/", []],
@@ -110,7 +120,7 @@ it.each([
 
 it("names the GitHub icon link and suppresses its ↗", () => {
   const github = links(bar("/")).find((link) => link.href?.includes("github.com"))
-  expect(github?.attributes).toContain('aria-label="GitHub"')
+  expect(github?.attributes).toContain('aria-label="GitHub (opens in a new tab)"')
   expect(github?.attributes).toContain("data-no-arrow")
 })
 
@@ -131,7 +141,9 @@ it("hides GitHub and the search label until 1024px, so the tablet bar fits", () 
     /@media \(min-width: 64rem\) \{[\s\S]*?\.secondary\s*\{\s*display:\s*inline-flex;/,
   )
   expect(bar("/")).toMatch(
-    new RegExp(`<span class="${styles.secondary}"><a[^>]*aria-label="GitHub"`),
+    new RegExp(
+      `<span class="${styles.secondary}"><a[^>]*aria-label="GitHub \\(opens in a new tab\\)"`,
+    ),
   )
   expect(bar("/")).toMatch(new RegExp(`<span class="${styles.secondary}">Search</span>`))
 })

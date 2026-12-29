@@ -79,6 +79,7 @@ const GLYPHS = {
     </>
   ),
   chevron: <path d="m4.5 6.5 3.5 3.5 3.5-3.5" />,
+  forward: <path d="m6.5 4.5 3.5 3.5-3.5 3.5" />,
   updown: <path d="m5 6 3-3 3 3M5 10l3 3 3-3" />,
   shield: <path d="M8 1.8 13 3.6v4c0 3.3-2.1 5.4-5 6.6-2.9-1.2-5-3.3-5-6.6v-4z" />,
   folder: (

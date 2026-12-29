@@ -21,6 +21,8 @@ export interface RouteShape {
 
 /** Where every shape's file would live in the scaffolded app. */
 export const SHAPE_PATH = "src/app/hello/index.ts"
+/** The tool the agent's prompt names, shown under its index.ts. */
+export const TOOL_PATH = "src/app/hello/tools/greet.ts"
 export const SHAPES_APP = "apps/web/app/components/homepage/shapes/fixtures/"
 
 /** The section's own links, below the switcher. */

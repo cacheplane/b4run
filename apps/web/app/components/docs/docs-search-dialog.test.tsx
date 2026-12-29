@@ -32,7 +32,7 @@ const INDEX: readonly DocsSearchEntry[] = [
     area: "framework",
     href: "/docs/retry",
     title: "Retry",
-    section: "Agent Capabilities",
+    section: "Agent capabilities",
     headings: [{ text: "Backoff", level: 2, anchor: "backoff" }],
     sections: [
       { anchor: null, text: "Retries transient model failures.", terms: [] },

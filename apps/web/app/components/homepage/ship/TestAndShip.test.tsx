@@ -8,7 +8,7 @@ import { FULL, gsap, REDUCE } from "../motion/gsap"
 import { type MediaStub, stubMatchMedia } from "../motion/media-stub"
 import { DeployTargets } from "./DeployTargets"
 import { prepareDeployTargets } from "./prepare"
-import { deployTargets, describeTarget, testReplay } from "./ship-data"
+import { buildFor, deployTargets, describeTarget, testReplay } from "./ship-data"
 import { TestAndShip } from "./TestAndShip"
 import { TestReplay } from "./TestReplay"
 
@@ -81,7 +81,12 @@ it("renders both halves complete on the server, with nothing announced", () => {
   )
   expect(panels[0]?.textContent).toContain('build: { targets: ["node"] },')
   expect(panels[0]?.textContent).toContain("wrote .b4/build/server.mjs")
-  expect(panels.at(-1)?.textContent).toContain("helm install b4-app")
+  // Kubernetes runs the node build: it names that tab for the config,
+  // and shows the recorded output whole.
+  const kubernetes = panels.at(-1)?.textContent
+  expect(kubernetes).toContain("# same b4.config.ts as node")
+  for (const line of buildFor("node").lines) expect(kubernetes).toContain(line)
+  expect(kubernetes).toContain("helm install b4-app")
   expect(panels.slice(1).every((panel) => panel.getAttribute("aria-hidden") === "true")).toBe(true)
   expect(container.textContent).toContain(
     "Defaults to node and langsmith until you set build.targets.",

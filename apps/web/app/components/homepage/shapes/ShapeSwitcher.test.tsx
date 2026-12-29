@@ -5,7 +5,7 @@ import { renderToString } from "react-dom/server"
 import { afterEach, expect, it, vi } from "vitest"
 import { FULL, gsap, REDUCE } from "../motion/gsap"
 import { type MediaStub, stubMatchMedia } from "../motion/media-stub"
-import { prepareRouteShapes } from "./prepare"
+import { prepareRouteShapes, prepareShapeTool } from "./prepare"
 import { RouteShapes } from "./RouteShapes"
 import { ShapeSwitcher } from "./ShapeSwitcher"
 
@@ -21,13 +21,14 @@ afterEach(async () => {
 })
 
 const code = await prepareRouteShapes()
+const tool = await prepareShapeTool()
 
 async function mount(reduce: boolean) {
   media = stubMatchMedia({ [REDUCE]: reduce, [FULL]: !reduce })
   const container = document.createElement("div")
   document.body.replaceChildren(container)
   root = createRoot(container)
-  await act(async () => root?.render(<ShapeSwitcher code={code} />))
+  await act(async () => root?.render(<ShapeSwitcher code={code} tool={tool} />))
   const radio = (id: string) => {
     const match = container.querySelector<HTMLInputElement>(`input[type="radio"][value="${id}"]`)
     if (!match) throw new Error(`No radio for ${id}`)
@@ -42,7 +43,7 @@ async function mount(reduce: boolean) {
     pick: (id: string) => act(async () => radio(id).click()),
     checked: () => container.querySelector<HTMLInputElement>("input:checked")?.value,
     visible,
-    code: () => container.querySelector('pre[data-active="true"]')?.textContent ?? "",
+    code: () => container.querySelector('[data-shape][data-active="true"] pre')?.textContent ?? "",
     hiddenAreInert: () =>
       [...container.querySelectorAll('[data-shape]:not([data-active="true"])')].every(
         (node) => node.getAttribute("aria-hidden") === "true" && node.hasAttribute("inert"),
@@ -56,7 +57,7 @@ async function mount(reduce: boolean) {
 }
 
 it("renders every shape on the server, with the agent showing and nothing announced", async () => {
-  const html = renderToString(<RouteShapes code={code} />)
+  const html = renderToString(<RouteShapes code={code} tool={tool} />)
   const container = document.createElement("div")
   container.innerHTML = html
   expect(container.querySelector("section#route-shapes")?.getAttribute("aria-labelledby")).toBe(
@@ -74,7 +75,7 @@ it("renders every shape on the server, with the agent showing and nothing announ
     ["graph", false],
     ["chain", false],
   ])
-  const pres = [...container.querySelectorAll("pre[data-shape]")]
+  const pres = [...container.querySelectorAll("[data-shape]:has(pre)")]
   expect(pres.map((pre) => pre.getAttribute("data-shape"))).toEqual([
     "agent",
     "workflow",
@@ -82,6 +83,10 @@ it("renders every shape on the server, with the agent showing and nothing announ
     "chain",
   ])
   expect(pres[0]?.textContent).toContain("export default agent({")
+  // The agent shows the tool its prompt names; the other shapes are one file.
+  expect(pres.map((pre) => pre.querySelectorAll("pre").length)).toEqual([2, 1, 1, 1])
+  expect(pres[0]?.textContent).toContain("src/app/hello/tools/greet.ts")
+  expect(pres[0]?.textContent).toContain("/** Greet someone by name. */")
   expect(pres[2]?.textContent).toContain("export const graph = new StateGraph(Hello)")
   // No element starts hidden by an inline style: the no-JS page is complete.
   expect(container.querySelector("[style]")).toBeNull()

@@ -10,3 +10,13 @@
   aspect-ratio: 16 / 9;
   background: var(--color-panel);
 }
+.player {
+  position: relative;
+}
+.player .play {
+  position: absolute;
+  inset: 0;
+  width: fit-content;
+  height: fit-content;
+  margin: auto;
+}

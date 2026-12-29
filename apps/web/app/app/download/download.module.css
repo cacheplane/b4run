@@ -1,5 +1,5 @@
-/* /app/download: the offer on the left, Homebrew on the right, then what you
-   need. The container, panel and rows come from ui.css. */
+/* /app/download: the offer on the left, Homebrew on the right, then the app and
+   what you need. The container, panel and rows come from ui.css. */
 .hero {
   display: grid;
   gap: var(--space-10);
@@ -14,11 +14,14 @@
   font-weight: var(--text-display--font-weight);
   letter-spacing: var(--text-display--letter-spacing);
 }
-/* The product's name stays on one line wherever it fits. */
-@media (min-width: 23.4375rem) {
-  .hero h1 span {
-    white-space: nowrap;
-  }
+/* The product's name moves to the next line whole, and wraps only where a line
+   cannot hold it. */
+.hero h1 span {
+  display: inline-block;
+}
+/* The page's top padding below the hero is the gap to the window. */
+.windowSection {
+  padding-top: 0;
 }
 .lede {
   max-width: 44ch;
@@ -97,7 +100,7 @@
     padding: var(--space-6);
   }
 }
-@media (min-width: 72rem) {
+@media (min-width: 80rem) {
   .hero {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }

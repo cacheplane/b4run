@@ -9,8 +9,10 @@ import { ShapeSwitcher } from "./ShapeSwitcher"
  */
 export function RouteShapes({
   code,
+  tool,
 }: {
   readonly code: Readonly<Record<ShapeId, readonly string[]>>
+  readonly tool: readonly string[]
 }) {
   return (
     <section id="route-shapes" data-ui="section" aria-labelledby="route-shapes-title">
@@ -22,7 +24,7 @@ export function RouteShapes({
             write the steps yourself as a workflow, a LangGraph graph or a chain.
           </p>
         </div>
-        <ShapeSwitcher code={code} />
+        <ShapeSwitcher code={code} tool={tool} />
         <p className={demo.links}>
           {shapeLinks.map((link) => (
             <a key={link.href} data-ui="text-link" href={link.href}>

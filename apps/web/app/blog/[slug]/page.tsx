@@ -82,9 +82,9 @@ export default async function BlogPostPage({ params }: PageProps) {
         {related.length > 0 && (
           <section data-ui="section" className="pt-0" aria-labelledby="related-title">
             <div data-ui="container">
-              <div data-ui="section-heading">
-                <h2 id="related-title">Related posts</h2>
-              </div>
+              <h2 id="related-title" className="mb-6 text-h2">
+                Related posts
+              </h2>
               <ul className={styles.grid}>
                 {related.map((p) => (
                   <li key={p.slug}>
@@ -97,7 +97,7 @@ export default async function BlogPostPage({ params }: PageProps) {
         )}
         <div data-ui="section" className="pt-0">
           <div data-ui="container">
-            <BlogCta />
+            <BlogCta rank="h2" />
           </div>
         </div>
       </main>

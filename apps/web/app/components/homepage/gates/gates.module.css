@@ -22,8 +22,11 @@
   display: flex;
   flex-direction: column;
 }
-/* The checks, one hairline row each: name and state, then the note. */
+/* The checks in the order a call meets them, one hairline row each: name and
+   state, then the note. The rows share any height a longer board needs. */
 .gates {
+  display: grid;
+  flex: 1;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -32,6 +35,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   gap: var(--space-1) var(--space-3);
+  align-content: center;
   align-items: center;
   padding-block: var(--space-3);
   border-top: 1px solid var(--color-rule);
@@ -87,6 +91,14 @@
    and the caption, and a wrapped line stays right of the gutter. */
 .code {
   padding-inline: 0;
+}
+/* A file with its caption, which sits on the panel's lower edge. */
+.file {
+  display: flex;
+  flex-direction: column;
+}
+.file > pre:last-of-type {
+  flex: 1;
 }
 .line {
   display: grid;
@@ -148,15 +160,9 @@
     flex: 1;
   }
   .gates {
-    display: grid;
-    flex: 1;
     grid-auto-rows: 1fr;
   }
-  .gate {
-    align-content: center;
-  }
-  /* The caption sits on the panel's lower edge. */
   .split > :last-child > :last-child {
-    margin-top: auto;
+    flex: 1;
   }
 }

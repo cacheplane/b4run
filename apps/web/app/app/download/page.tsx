@@ -1,16 +1,17 @@
-import type { Metadata } from "next"
 import { headers } from "next/headers"
-import { Fragment } from "react"
-import { Pre } from "../../components/mdx/CodeBlock"
+import { AppWindow } from "../../components/home/AppWindow"
 import { Button } from "../../components/ui/Button"
 import { flavourForHost, hostFromHeaders } from "../../lib/app-host"
+import { appMetadata } from "../metadata"
 import styles from "./download.module.css"
+import { Homebrew } from "./Homebrew"
 
-export const metadata: Metadata = {
+export const metadata = appMetadata({
+  path: "/app/download",
   title: "Download Agent Workspace",
-  description: "Download the notarized Agent Workspace app for the Mac.",
-  robots: { index: false, follow: false },
-}
+  description:
+    "Run Codex, Claude Code and your own B4 agents in one Mac app. Apple silicon, macOS 26 or later.",
+})
 
 // `latest/download` needs a fixed asset name; the release uploads this alias
 // beside the versioned zip.
@@ -18,17 +19,11 @@ const LATEST_ZIP =
   "https://github.com/cacheplane/b4app/releases/latest/download/Agent-Workspace.zip"
 const RELEASES = "https://github.com/cacheplane/b4app/releases"
 
-const HOMEBREW = [
-  "brew tap cacheplane/tap",
-  "brew trust --cask cacheplane/tap/agent-workspace",
-  "brew install --cask cacheplane/tap/agent-workspace",
-] as const
-
 export default async function Page() {
   const flavour = flavourForHost(hostFromHeaders(await headers())) ?? "prod"
   const beta = flavour === "beta"
   return (
-    <main id="content" tabIndex={-1}>
+    <main id="content" tabIndex={-1} data-signal-surface="download">
       <section data-ui="section" aria-labelledby="download-title">
         <div data-ui="container">
           <div className={styles.hero}>
@@ -74,6 +69,15 @@ export default async function Page() {
             </div>
             {beta ? null : <Homebrew />}
           </div>
+        </div>
+      </section>
+      <section
+        data-ui="section"
+        className={styles.windowSection}
+        aria-label="The Agent Workspace window"
+      >
+        <div data-ui="container">
+          <AppWindow />
         </div>
       </section>
       <section data-ui="section" aria-labelledby="needs-title">
@@ -123,28 +127,5 @@ export default async function Page() {
         </div>
       </section>
     </main>
-  )
-}
-
-function Homebrew() {
-  return (
-    <div data-ui="panel" className={styles.brew}>
-      {/* The other way to do what the button does, so a label and not a section heading. */}
-      <p className={styles.brewTitle}>Or use Homebrew</p>
-      <Pre data-language="bash">
-        <code>
-          {HOMEBREW.map((line, index) => (
-            <Fragment key={line}>
-              {index > 0 ? "\n" : null}
-              <span data-line="">{line}</span>
-            </Fragment>
-          ))}
-        </code>
-      </Pre>
-      <p className={styles.note}>
-        The second line trusts this one cask. Skip it if your version of Homebrew does not have the
-        command.
-      </p>
-    </div>
   )
 }

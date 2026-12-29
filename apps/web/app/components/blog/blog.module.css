@@ -29,7 +29,7 @@
 /* ---- Index and tag pages ---- */
 .grid {
   display: grid;
-  gap: var(--space-4);
+  gap: var(--card-gap);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -65,13 +65,17 @@ a.card {
   line-height: var(--text-small--line-height);
   color: var(--color-ink-muted);
 }
+/* The same foot on every card in a row: pinned down, under a hairline. The line's
+   clip-path cuts the border back to the text edge. */
 .card .meta {
   margin-top: auto;
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-rule);
 }
 .featured {
   display: grid;
   gap: var(--space-5) var(--space-16);
-  margin-bottom: var(--space-4);
+  margin-bottom: var(--card-gap);
   text-decoration: none;
   transition: background-color 150ms var(--ease-out);
 }
@@ -277,11 +281,19 @@ a.back {
 .cta .command > button:hover {
   background: var(--color-surface-raised);
 }
-/* Where the chip is wider than the panel, 29ch makes it wrap at the space before
-   the app name instead of inside `my-agent`. */
-@media (max-width: 26rem) {
+/* Where the panel is narrower than the one-line chip, 29ch makes it wrap at the
+   space before the app name instead of inside `my-agent`. */
+@media (max-width: 47.999rem) {
+  .ctaActions {
+    container-type: inline-size;
+  }
+}
+@container (max-width: 20rem) {
   .command {
     white-space: normal;
+  }
+  .command > button {
+    gap: var(--space-1);
   }
   .command > button > span:first-child {
     max-width: 29ch;

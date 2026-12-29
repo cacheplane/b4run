@@ -24,7 +24,10 @@ export function DocsTOC() {
 
   return (
     <nav ref={navRef} aria-label="On this page" className="hidden w-full xl:block">
-      <p className="mb-2 px-3 text-small font-semibold text-ink">On this page</p>
+      {/* As tall as the breadcrumb row beside it, so the two line up. */}
+      <p className="mb-1 flex min-h-8 items-center px-3 text-small font-semibold text-ink">
+        On this page
+      </p>
       <ul>
         {headings.map((h) => (
           <li key={h.id}>

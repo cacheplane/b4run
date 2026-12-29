@@ -10,6 +10,7 @@ import {
   useState,
 } from "react"
 import { CodeHeaderRow, CopyButton, HeadlessPreContext, TabPill, tabLabel } from "./CodeBlock"
+import { useSectionName } from "./section-name"
 import { onTabListKeyDown } from "./tablist"
 
 interface CodeGroupProps {
@@ -110,6 +111,7 @@ export function CodeGroup({ children }: CodeGroupProps) {
   const [active, setActive] = useState(0)
   const ref = useRef<HTMLDivElement>(null)
   const id = useId()
+  const name = useSectionName(ref, "Code examples")
 
   if (blocks.length === 0) return null
 
@@ -124,6 +126,7 @@ export function CodeGroup({ children }: CodeGroupProps) {
           // the strip is reachable by keyboard.
           <div
             role="tablist"
+            aria-label={name}
             data-code-tabs
             onKeyDown={(event) => onTabListKeyDown(event, active, setActive)}
           >

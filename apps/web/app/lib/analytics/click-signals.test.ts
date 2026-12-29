@@ -36,6 +36,10 @@ describe("classifyClick", () => {
     expect(classifyClick(document.getElementById("b"), ORIGIN)).toMatchObject({
       surface: "framework",
     })
+    window.history.pushState({}, "", "/app/download")
+    expect(classifyClick(document.getElementById("b"), ORIGIN)).toMatchObject({
+      surface: "download",
+    })
     window.history.pushState({}, "", "/")
     expect(classifyClick(document.getElementById("b"), ORIGIN)).toMatchObject({ surface: "home" })
   })

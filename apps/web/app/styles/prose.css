@@ -11,7 +11,7 @@
     line-height: var(--text-body-docs--line-height);
     color: var(--color-ink);
   }
-  .prose-b4 :is(h1, h2, h3, h4) {
+  .prose-b4 :is(h1, h2, h3, h4, [data-heading-row]) {
     font-weight: 600;
     color: var(--color-ink);
     text-wrap: balance;
@@ -22,13 +22,13 @@
     line-height: var(--text-h1--line-height);
     letter-spacing: var(--text-h1--letter-spacing);
   }
-  .prose-b4 h2 {
+  .prose-b4 :is(h2, [data-heading-row="2"]) {
     margin: var(--space-12) 0 var(--space-5);
     font-size: var(--text-h2);
     line-height: var(--text-h2--line-height);
     letter-spacing: var(--text-h2--letter-spacing);
   }
-  .prose-b4 h3 {
+  .prose-b4 :is(h3, [data-heading-row="3"]) {
     margin: var(--space-8) 0 var(--space-4);
     font-size: var(--text-h3);
     line-height: var(--text-h3--line-height);
@@ -81,7 +81,7 @@
      description) stop at --prose-max; every box (code, tables, callouts,
      quotes, steps, card grids) fills the column, so boxes share both edges and
      cap the text inside them. */
-  .prose-b4 > :where(p, ul, ol:not([data-prose-steps]), h2, h3, h4, header) {
+  .prose-b4 > :where(p, ul, ol:not([data-prose-steps]), h2, h3, h4, [data-heading-row], header) {
     max-width: var(--prose-max);
   }
 
@@ -99,71 +99,83 @@
     text-decoration-color: currentColor;
   }
 
-  /* The copy-link after an H2/H3 (HeadingAnchor.tsx), out of flow so it never
-     changes how the heading wraps. It follows the last word. */
-  .prose-b4 :is(h2, h3) {
+  /* An H2/H3 and its self-link (HeadingAnchor.tsx). The row carries the
+     heading's type and margins; the heading runs inline so the `#` follows its
+     last word, and the word joiner keeps the two on one line. The `#` always
+     holds its place, so showing it moves nothing. */
+  .prose-b4 [data-heading-row] {
     position: relative;
   }
+  .prose-b4 [data-heading-row] > :is(h2, h3) {
+    display: inline;
+    margin: 0;
+    font-size: inherit;
+    line-height: inherit;
+    letter-spacing: inherit;
+  }
+  .prose-b4 [data-heading-row] > :is(h2, h3)::after {
+    content: "\2060" / "";
+  }
   .prose-b4 [data-heading-anchor] {
-    position: absolute;
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-2);
-    /* The heading's own line, so the mark centres on its first line. */
-    height: 1lh;
     font-weight: 400;
     letter-spacing: 0;
-    white-space: nowrap;
     color: var(--color-ink-muted);
-  }
-  .prose-b4 [data-heading-anchor] [data-copy-status] {
-    font-size: var(--text-small);
+    user-select: none;
   }
   .prose-b4 [data-heading-anchor] a {
+    position: relative;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: var(--space-6);
-    height: var(--space-6);
-    margin-left: var(--space-1);
+    min-width: var(--space-8);
+    height: 1lh;
     border-radius: var(--radius-control);
-    font-size: var(--text-body-docs);
-    line-height: 1;
+    vertical-align: bottom;
+    font-size: inherit;
     color: inherit;
     text-decoration: none;
-    opacity: 0;
     transition: opacity 150ms var(--ease-out);
+  }
+  .prose-b4 [data-heading-anchor] a > span {
+    font-size: var(--text-body-docs);
+    line-height: 1;
   }
   .prose-b4 [data-heading-anchor] a:hover {
     color: var(--color-ink);
   }
-  .prose-b4 :is(:hover > [data-heading-anchor] a, [data-heading-anchor] a:focus-visible) {
-    opacity: 1;
-  }
-  /* Touch and phone widths: the invisible link covers the heading, at least
-     44px tall, and the result shows on the line below. */
-  @media (hover: none), (max-width: 47.999rem) {
-    .prose-b4 [data-heading-anchor] {
-      inset: 0;
-      height: auto;
-    }
+  @media (hover: hover) {
     .prose-b4 [data-heading-anchor] a {
+      margin-left: var(--space-2); /* Clear of the text when the focus ring shows. */
+      opacity: 0;
+    }
+    .prose-b4 [data-heading-row]:hover [data-heading-anchor] a,
+    .prose-b4 [data-heading-anchor] a:focus-visible {
+      opacity: 1;
+    }
+  }
+  /* Touch: a 44px target. It grows up and down into the heading's own margins,
+     which hold nothing to press. */
+  @media (hover: none) {
+    .prose-b4 [data-heading-anchor] a {
+      min-width: var(--control-lg);
+    }
+    .prose-b4 [data-heading-anchor] a::before {
+      content: "";
       position: absolute;
-      inset: calc(-1 * var(--space-3)) 0;
-      width: auto;
-      height: auto;
-      margin: 0;
+      inset: min(0px, (1lh - var(--control-lg)) / 2) 0;
     }
-    .prose-b4 [data-heading-anchor] a > [aria-hidden] {
-      display: none;
-    }
-    .prose-b4 [data-heading-anchor] [data-copy-status]:not(.sr-only) {
-      position: absolute;
-      top: 100%;
-      left: 0;
-      font-size: var(--text-micro);
-      line-height: var(--text-micro--line-height);
-    }
+  }
+  /* The copy result, out of flow, on the line below the heading. */
+  .prose-b4 [data-heading-anchor] [data-copy-status]:not(.sr-only) {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    z-index: 1;
+    padding-right: var(--space-2);
+    background: var(--color-page);
+    font-size: var(--text-micro);
+    line-height: var(--text-micro--line-height);
+    white-space: nowrap;
   }
 
   /* Inline code (rendered by InlineCode MDX override) */
@@ -174,12 +186,20 @@
     padding: 0.125em 0.375em;
     font-size: 0.85em;
     font-family: var(--font-mono);
-    /* Long signatures must wrap at every width, or they widen the page. */
+    /* Long signatures must wrap at every width, or they widen the page; each
+       piece keeps its corners and padding. */
     white-space: normal;
     overflow-wrap: break-word;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+  /* A short command or name (CodeBlock.tsx InlineCode) stays in one piece.
+     :where() adds no specificity, so the <pre> reset below still wins. */
+  .mdx-inline-code:where([data-short]) {
+    white-space: nowrap;
   }
   @media (max-width: 47.999rem) {
-    .mdx-inline-code {
+    .mdx-inline-code:where(:not([data-short])) {
       white-space: normal;
       overflow-wrap: anywhere;
     }
@@ -195,6 +215,7 @@
     background: none;
     font-size: 0.86em;
     letter-spacing: -0.02em;
+    white-space: normal;
     overflow-wrap: anywhere;
   }
   /* Block code (`<code>` inside `<pre>`) inherits the same MDX `code:` override and

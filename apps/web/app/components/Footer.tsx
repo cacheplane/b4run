@@ -97,6 +97,10 @@ export function Footer() {
         </div>
         <div className={styles.base}>
           <p>{`© ${new Date().getFullYear()} B4.run`}</p>
+          {/* The tagline above names another company's product. */}
+          <p className={styles.notice}>
+            Dropbox is a trademark of Dropbox, Inc. B4.run is not affiliated with Dropbox.
+          </p>
           <p>
             Built by <SiteLink href="https://liveloveapp.com">LiveLoveApp</SiteLink>
           </p>
