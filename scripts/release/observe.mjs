@@ -422,6 +422,18 @@ function reuseDiscoveryInventory(reader) {
   }
 }
 
+// Exact CI and analytics paths only. The workflow contract verifies that
+// none of these files enter the release graph.
+export const NON_RELEASE_CONTENT_PATHS = Object.freeze([
+  "scripts/test.mjs",
+  "scripts/test.test.mjs",
+  "scripts/test-protocol-postgres.mjs",
+  "scripts/posthog/contract.ts",
+  "scripts/posthog/contract.test.ts",
+  "scripts/posthog/insights/copy-code-by-surface.json",
+  "scripts/posthog/insights/install-command-copied-by-surface.json",
+])
+
 // Compare immutable first-parent trees, including modes and deletions. An
 // unavailable or malformed comparison never suppresses global reconciliation.
 async function unchangedReleaseMaintenanceInputs(git, ref) {
@@ -453,13 +465,8 @@ async function unchangedReleaseMaintenanceInputs(git, ref) {
         // Regular prose and pending changeset notes do not steer maintenance.
         // Executable/symlink Markdown remains an input, including mode changes.
         if (match[1] === "100644" && /^(?:[^/]+|\.changeset\/[^/]+)\.md$/u.test(path)) continue
-        // Ignore only the blob ID of these two non-release runners. Keep the
-        // path and mode so additions, deletions and executable changes still scan.
-        // The workflow contract checks neither file enters the release graph.
-        if (
-          match[1] === "100644" &&
-          (path === "scripts/test.mjs" || path === "scripts/test.test.mjs")
-        ) {
+        // Retain path and mode so additions, deletions and mode changes still scan.
+        if (match[1] === "100644" && NON_RELEASE_CONTENT_PATHS.includes(path)) {
           entries.push(`100644 blob\t${path}`)
           continue
         }

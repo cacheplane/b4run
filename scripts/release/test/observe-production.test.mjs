@@ -6237,21 +6237,36 @@ for (const mode of ["unavailable", "nonempty", "started", "retried", "completed"
     )
   })
 }
-test("only ordinary edits to existing test runners can skip release maintenance", async () => {
+test("only ordinary edits to audited non-release files can skip release maintenance", async () => {
   const entry = (path, sha, mode = "100644") => `${mode} blob ${sha}\t${path}\0`
   const root = entry("package.json", PARENT_SHA)
-  for (const path of ["scripts/test.mjs", "scripts/test.test.mjs"]) {
+  for (const path of [
+    "scripts/test.mjs",
+    "scripts/test.test.mjs",
+    "scripts/test-protocol-postgres.mjs",
+    "scripts/posthog/contract.ts",
+    "scripts/posthog/contract.test.ts",
+    "scripts/posthog/insights/copy-code-by-surface.json",
+    "scripts/posthog/insights/install-command-copied-by-surface.json",
+  ]) {
     const old = entry(path, PARENT_SHA)
     const edit = entry(path, COMMIT_SHA)
     for (const [before, after, expected] of [
       [old, edit, 0],
       ["", edit, 1],
       [old, "", 1],
+      [old, entry(`${path}.renamed`, COMMIT_SHA), 1],
       [old, entry(path, COMMIT_SHA, "100755"), 1],
       [old, entry(path, COMMIT_SHA, "120000"), 1],
       [entry(path, PARENT_SHA, "100755"), entry(path, COMMIT_SHA, "100755"), 1],
+      [entry(path, PARENT_SHA, "120000"), entry(path, COMMIT_SHA, "120000"), 1],
       [old, edit + entry("scripts/release/observe.mjs", COMMIT_SHA), 1],
       [old, edit + entry("scripts/test-helper.mjs", COMMIT_SHA), 1],
+      [
+        old + entry("scripts/posthog/package.json", PARENT_SHA),
+        edit + entry("scripts/posthog/package.json", COMMIT_SHA),
+        1,
+      ],
     ]) {
       let calls = 0
       await resolveProductionCandidate({
@@ -6276,6 +6291,9 @@ test("only ordinary edits to existing test runners can skip release maintenance"
 })
 
 for (const maintenancePath of [
+  "scripts/test-protocol-postgres.test.mjs",
+  "scripts/posthog/insights/other.json",
+  "scripts/posthog/sync.ts",
   "scripts/release/observe.mjs",
   "scripts/release/terminal-records/x.json",
   "scripts/release/recovery-adoptions/x.json",

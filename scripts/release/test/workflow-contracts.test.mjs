@@ -25,6 +25,7 @@ import { ARTIFACT_STORE_SPARSE_FILES } from "../artifact-store.mjs"
 import { readBoundedFixture, readBoundedFixtureBytes } from "../fixture-io.mjs"
 import { discoverHistoricalPublicationData } from "../historical-publication-data.mjs"
 import { HISTORICAL_PUBLICATION_RECORD_PATH } from "../historical-publication-record.mjs"
+import { NON_RELEASE_CONTENT_PATHS } from "../observe.mjs"
 import { PUBLISHER_OVERALL_TIMEOUT_MS, PUBLISHER_SPARSE_FILES } from "../publisher.mjs"
 import { REQUIRED_RELEASE_SMOKE_LANES } from "../smoke-result.mjs"
 import { factoryGuardProblems, pullRequestContext } from "./factory-guard.mjs"
@@ -156,8 +157,9 @@ const SCRIPT_PIN_PATH = path.join(ROOT, SCRIPT_PIN_FIXTURE)
 // Repinned for the three Agent Protocol SDK contract subpaths and packed asset inventory.
 // Repinned for the bounded snapshot of complete GitHub Release inventories.
 // Repinned for test-only push detection and fresh immutable publication audit batches.
+// Repinned for content-only edits to existing CI and analytics files.
 const STARTING_SCRIPT_PIN_SHA256 =
-  "cd802036fc17c6255f975293b2efa69bf7d1463d54bbcee2fcb1fe33ea8f5a49"
+  "32e3f2e8668d5299747a9c0c14a66d3ed86ef4cdfcfa68d34b0cd738c012b1f0"
 const SHA256_HEX = /^[0-9a-f]{64}$/u
 const workflowExpression = (value) => `\${{ ${value} }}`
 const SCRIPT_REFERENCE = /(?:^|[\s;&|"'(])(scripts\/[\w.-]+(?:\/[\w.-]+)*)/gu
@@ -4172,7 +4174,7 @@ test("all scripts reachable from final release ownership match audited content p
     Object.keys(pins.scripts),
   )
   assert.deepEqual(Object.keys(pins.scripts).sort(), reachable)
-  for (const file of ["scripts/test.mjs", "scripts/test.test.mjs"]) {
+  for (const file of NON_RELEASE_CONTENT_PATHS) {
     assert.ok(
       !reachable.includes(file),
       `Remove ${file} from the maintenance exception before release use`,
