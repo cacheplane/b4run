@@ -12,7 +12,7 @@ beforeEach(() => {
   init.mockClear()
   vi.resetModules()
   vi.stubEnv("NEXT_PUBLIC_POSTHOG_KEY", "phc_test")
-  vi.stubEnv("NEXT_PUBLIC_POSTHOG_CAPTURE_ANYWHERE", "")
+  vi.stubEnv("NEXT_PUBLIC_POSTHOG_CAPTURE_LOCAL", "")
 })
 
 afterEach(() => {
@@ -36,6 +36,12 @@ describe("instrumentation-client", () => {
       respect_dnt: true,
       disable_surveys: true,
       disable_session_recording: true,
+      advanced_disable_flags: true,
+      disable_capture_url_hashes: true,
+      mask_all_text: true,
+      mask_all_element_attributes: true,
+      mask_personal_data_properties: true,
+      before_send: expect.any(Function),
     })
   })
 
@@ -52,11 +58,38 @@ describe("instrumentation-client", () => {
     expect(init).not.toHaveBeenCalled()
   })
 
-  it("calls init on a preview host when capture-anywhere is set", async () => {
+  it("only enables localhost with the explicit local opt-in", async () => {
     setHost("localhost:3000")
-    vi.stubEnv("NEXT_PUBLIC_POSTHOG_CAPTURE_ANYWHERE", "true")
+    vi.stubEnv("NEXT_PUBLIC_POSTHOG_CAPTURE_LOCAL", "true")
     await import("../../../instrumentation-client")
     expect(init).toHaveBeenCalledTimes(1)
+  })
+
+  it("keeps previews dark even with both override flags", async () => {
+    setHost("preview.vercel.app")
+    vi.stubEnv("NEXT_PUBLIC_POSTHOG_CAPTURE_LOCAL", "true")
+    vi.stubEnv("NEXT_PUBLIC_POSTHOG_CAPTURE_ANYWHERE", "true")
+    await import("../../../instrumentation-client")
+    expect(init).not.toHaveBeenCalled()
+  })
+
+  it.each([
+    { doNotTrack: "1" },
+    { doNotTrack: "yes" },
+    { msDoNotTrack: "1" },
+    { globalPrivacyControl: true },
+  ])("honors browser privacy settings %o before init", async (settings) => {
+    setHost("b4.run")
+    vi.stubGlobal("navigator", settings)
+    await import("../../../instrumentation-client")
+    expect(init).not.toHaveBeenCalled()
+  })
+
+  it("honors window.doNotTrack before init", async () => {
+    setHost("b4.run")
+    vi.stubGlobal("doNotTrack", "1")
+    await import("../../../instrumentation-client")
+    expect(init).not.toHaveBeenCalled()
   })
 
   it("does not call init without a key", async () => {

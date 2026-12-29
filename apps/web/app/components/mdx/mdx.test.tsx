@@ -86,7 +86,18 @@ describe("MDX hooks the CSS keys off", () => {
     expect(track).toHaveBeenCalledWith("docs:copy_code_click", {
       code_lang: "ts",
     })
+    expect(track).toHaveBeenCalledWith("docs:code_copied", {
+      code_lang: "ts",
+      source_page: "/docs/x",
+    })
     expect(JSON.stringify(vi.mocked(track).mock.calls)).not.toContain("secret")
+
+    vi.mocked(track).mockClear()
+    Object.defineProperty(navigator, "clipboard", { configurable: true, value: undefined })
+    await act(async () =>
+      container.querySelector<HTMLButtonElement>("[aria-label='Copy code']")?.click(),
+    )
+    expect(vi.mocked(track).mock.calls).toEqual([["docs:copy_code_click", { code_lang: "ts" }]])
     await act(async () => root.unmount())
   })
 
@@ -113,8 +124,10 @@ describe("MDX hooks the CSS keys off", () => {
     await act(async () =>
       container.querySelector<HTMLButtonElement>("[aria-label='Copy code']")?.click(),
     )
-    if (event) expect(track).toHaveBeenCalledWith(event, { code_lang: "ts" })
-    else expect(track).not.toHaveBeenCalled()
+    if (event) {
+      expect(track).toHaveBeenCalledWith(event, { code_lang: "ts" })
+      expect(track).toHaveBeenCalledWith("blog:code_copied", { code_lang: "ts", source_page: path })
+    } else expect(track).not.toHaveBeenCalled()
     await act(async () => root.unmount())
   })
 })

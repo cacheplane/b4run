@@ -2,6 +2,7 @@
 
 import posthog from "posthog-js"
 import { SIGNAL_EVENTS, type SignalEventName, type SignalProperties } from "./events"
+import { privacyRequested } from "./privacy"
 
 const MAX_LABEL_LENGTH = 128
 
@@ -48,6 +49,7 @@ export function safeLabel(value: unknown): string | undefined {
 export function track(event: SignalEventName, properties: SignalProperties = {}): void {
   if (typeof window === "undefined") return
   try {
+    if (!posthog.__loaded || privacyRequested() || posthog.has_opted_out_capturing()) return
     const payload: Record<string, string | number> = {}
     for (const key of SIGNAL_PROPERTY_KEYS) {
       const value: unknown = properties[key]

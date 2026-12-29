@@ -116,6 +116,11 @@ describe("founder updates form", () => {
       expect(await postedBody()).not.toHaveProperty("posthog_distinct_id")
     })
 
+    it("when the browser has requested privacy", async () => {
+      vi.stubGlobal("navigator", { globalPrivacyControl: true })
+      expect(await postedBody()).not.toHaveProperty("posthog_distinct_id")
+    })
+
     it("when posthog-js is not loaded", async () => {
       ph.__loaded = false
       expect(await postedBody()).not.toHaveProperty("posthog_distinct_id")

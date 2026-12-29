@@ -3,7 +3,7 @@
   "posthog_id": 13246718,
   "kind": "trends",
   "name": "Install command copied by surface",
-  "description": "Copy clicks on the npm create command. A copy is intent, not an npm install.",
+  "description": "Successful clipboard writes by surface since schema version 2. Earlier events counted attempts. A successful copy does not establish an install.",
   "events": [
     {
       "event": "site:install_command_copied"

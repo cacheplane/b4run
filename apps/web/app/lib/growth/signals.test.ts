@@ -21,7 +21,7 @@ import { createPosthogServerClient, noopSignalClient } from "./signals"
 const input = {
   distinctId: "d1",
   event: "site:contact_accepted",
-  properties: { form: "founder_updates", email_kind: "work" },
+  properties: { form: "founder_updates", email_kind: "work", environment: "production" },
 } as const
 
 describe("createPosthogServerClient", () => {
@@ -46,6 +46,9 @@ describe("createPosthogServerClient", () => {
       properties: {
         form: "founder_updates",
         email_kind: "work",
+        project: "b4run",
+        environment: "production",
+        schema_version: 2,
         $process_person_profile: false,
       },
       disableGeoip: true,

@@ -27,9 +27,10 @@ export function CopyCommand({ command, variant = "light", className, surface }: 
     <span data-ui="copy-command" data-variant={variant} {...(className ? { className } : {})}>
       <button
         type="button"
-        onClick={() => {
-          void copy(command)
-          if (surface) track(SIGNAL_EVENTS.siteInstallCommandCopied, { surface })
+        onClick={async () => {
+          if (surface) track(SIGNAL_EVENTS.siteInstallCommandCopyClick, { surface })
+          if ((await copy(command)) && surface)
+            track(SIGNAL_EVENTS.siteInstallCommandCopied, { surface })
         }}
         data-copied={copied}
         aria-label={`Copy command: ${command}`}

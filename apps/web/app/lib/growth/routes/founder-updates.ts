@@ -1,3 +1,5 @@
+import { shouldCaptureSignals } from "../../analytics/capture-gate"
+import { analyticsEnvironment } from "../../analytics/privacy"
 import { acceptFounderUpdatesForm } from "../contacts"
 import type { SqlExecutor } from "../database"
 import { type GrowthEnv, loadGrowthEnv } from "../env"
@@ -15,7 +17,6 @@ export interface FounderUpdatesRouteDeps {
   createSignals(key: string | undefined): ServerSignalClient
   limiter: { allow(key: string): boolean }
   now(): Date
-  randomUUID(): string
 }
 
 function json(status: number, body: Record<string, unknown>): Response {
@@ -58,24 +59,35 @@ export async function handleFounderUpdatesPost(
   const submission = parsed.value
   try {
     const env = deps.loadEnv()
+    // Lack of a browser identifier can mean an SDK opt-out. Never mint a
+    // replacement or store an analytics link for an opted-out submission.
+    const host = new URL(request.url).host
+    const environment = analyticsEnvironment(host)
+    const allowAnalytics =
+      shouldCaptureSignals({
+        key: env.posthogKey,
+        host,
+        captureLocal: process.env.NEXT_PUBLIC_POSTHOG_CAPTURE_LOCAL === "true",
+      }) &&
+      !/^(1|yes)$/i.test(request.headers.get("dnt") ?? "") &&
+      request.headers.get("sec-gpc") !== "1"
+    const distinctId = allowAnalytics ? submission.posthogDistinctId : undefined
     const executor = deps.createExecutor(env.databaseUrl)
     const result = await acceptFounderUpdatesForm(executor, env.emailHmacSecret, {
       email: submission.email,
       ...(submission.message !== undefined ? { message: submission.message } : {}),
-      ...(submission.posthogDistinctId !== undefined
-        ? { posthogDistinctId: submission.posthogDistinctId }
-        : {}),
+      ...(distinctId ? { posthogDistinctId: distinctId } : {}),
       disclosureVersion: submission.disclosureVersion,
       submissionId: submission.submissionId,
       now: deps.now(),
     })
     // A conversion is a new, approved contact; re-submissions and stopped contacts emit nothing.
-    if (result.created && result.approved) {
+    if (distinctId && environment && result.created && result.approved) {
       try {
         await deps.createSignals(env.posthogKey).capture({
-          distinctId: submission.posthogDistinctId ?? deps.randomUUID(),
+          distinctId,
           event: "site:contact_accepted",
-          properties: { form: "founder_updates", email_kind: result.emailKind },
+          properties: { form: "founder_updates", email_kind: result.emailKind, environment },
         })
       } catch {
         // The contact is stored; a signal failure is not the visitor's problem.
@@ -106,6 +118,5 @@ export function defaultFounderUpdatesDeps(): FounderUpdatesRouteDeps {
     },
     limiter,
     now: () => new Date(),
-    randomUUID: () => crypto.randomUUID(),
   }
 }
