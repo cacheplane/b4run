@@ -10,7 +10,7 @@ import { join, resolve } from "node:path"
 import { bundle } from "@remotion/bundler"
 import { getCompositions, renderFrames } from "@remotion/renderer"
 
-const CRF = { wide: 28, tall: 26 }
+const CRF = { wide: 28, tall: 27 }
 const args = process.argv.slice(2)
 const proof = args.includes("--proof")
 const at = args.includes("--at") ? args[args.indexOf("--at") + 1].split(",").map(Number) : null

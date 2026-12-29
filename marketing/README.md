@@ -72,8 +72,9 @@ It times each cue from its word count, writes the narration and `film.json`, and
 each cue and how much time each shot has to spare. Then render the film again
 (`film/README.md`), because the picture follows the words, and restart the studio.
 `film.json` holds what it works from: `wpm`, `timing` (the lead, the breath between
-sentences and at a comma, the tail and the cue whose end is the poster), and for each shot the `cue`
-that opens it, the `pause` before that, and the seconds its picture `needs`.
+sentences and at a comma or colon, the tail and the cue whose end is the poster), and for
+each shot the `cue` that opens it, the `pause` before that, and the seconds its picture
+`needs`.
 
 ## Record another film
 

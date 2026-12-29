@@ -28,6 +28,8 @@ export const wide = {
   hub: { x: 468, y: 234, label: { x: 414, y: 324 } } as Station,
   preview: { x: 792, y: 234, label: { x: 696, y: 324 } } as Station,
   block: { width: 192, height: 108, columns: 6, rows: 3 },
+  /** The preview that is serving when the new one starts. */
+  old: { x: 792, y: 136, width: 192, height: 48 },
   /** The hub's sheet. */
   sheet: 108,
   /** Where the track leaves and meets each drawing. */
@@ -39,9 +41,10 @@ export const wide = {
   camera: {
     editor: { x: 168, y: 234, zoom: 4.3 },
     code: { x: 192, y: 220.5, zoom: 6.5 },
+    folder: { x: 168, y: 250, zoom: 3.4 },
     first: { x: 318, y: 258, zoom: 1.7 },
-    second: { x: 642, y: 258, zoom: 1.7 },
-    build: { x: 792, y: 262, zoom: 2.6 },
+    second: { x: 642, y: 244, zoom: 1.7 },
+    build: { x: 792, y: 234, zoom: 1.9 },
     whole: { x: 480, y: 258, zoom: 1.06 },
     status: { x: 168, y: 234, zoom: 4.3 },
     reply: { x: 168, y: 234, zoom: 4 },
@@ -59,6 +62,7 @@ export const tall: Layout = {
   hub: { x: 104, y: 273, label: { x: 188, y: 270 } },
   preview: { x: 104, y: 428, label: { x: 188, y: 412 } },
   block: { width: 128, height: 96, columns: 4, rows: 3 },
+  old: { x: 176, y: 516, width: 272, height: 48 },
   sheet: 88,
   track: [
     [148, 191],
@@ -68,9 +72,10 @@ export const tall: Layout = {
   camera: {
     editor: { x: 104, y: 81, zoom: 4 },
     code: { x: 105, y: 78.5, zoom: 4.5 },
+    folder: { x: 104, y: 90, zoom: 3.4 },
     first: { x: 176, y: 172, zoom: 1.35 },
-    second: { x: 176, y: 346, zoom: 1.24 },
-    build: { x: 176, y: 348, zoom: 1.3 },
+    second: { x: 176, y: 358, zoom: 1.2 },
+    build: { x: 176, y: 382, zoom: 1.3 },
     whole: { x: 176, y: 250, zoom: 1 },
     status: { x: 104, y: 81, zoom: 4 },
     reply: { x: 104, y: 81, zoom: 4.4 },

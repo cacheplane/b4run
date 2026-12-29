@@ -2,7 +2,7 @@
 
 The "save to running" film on the b4.run home page: an agent gets a
 new tool that needs approval, its snapshot reaches the hub, a private LangSmith preview
-builds, and the agent asks in Agent Workspace before it refunds an order. It is 47
+builds, and the agent asks in Agent Workspace before it refunds an order. It is 60
 seconds long and ends where it starts.
 
 This is not a workspace package. It has its own lockfile, and the website uses only

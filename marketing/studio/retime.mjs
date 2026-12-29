@@ -33,9 +33,9 @@ const ms = (seconds) => Math.ceil(seconds * 1000 - 1e-6);
 let at = ms(lead);
 const cues = lines.map((text, i) => {
   if (i) {
-    // A sentence split over two captions takes a short breath at a comma, else none.
-    const ends = lines[i - 1].match(/[.!?,](?=["”]?$)/)?.[0];
-    at += ms(opens.get(i)?.pause ?? (ends === ',' ? comma : ends ? breath : 0));
+    // A sentence split over two captions takes a short breath at a comma or colon, else none.
+    const ends = lines[i - 1].match(/[.!?,:](?=["”]?$)/)?.[0];
+    at += ms(opens.get(i)?.pause ?? (/[,:]/.test(ends) ? comma : ends ? breath : 0));
   }
   const start = at;
   at += ms(spoken(text, wpm));

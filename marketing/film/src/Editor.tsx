@@ -92,8 +92,8 @@ const cut = (parts: Row, count: number): Row => {
   })
 }
 
-/** The added line, which the snapshot is made from. */
-export const editedLine = (l: Layout) => {
+/** The added line. */
+const editedLine = (l: Layout) => {
   const c = code(l)
   return {
     x: c.left + 8,
@@ -321,8 +321,8 @@ export function Editor({ t, l }: { t: number; l: Layout }) {
       {caret && !finished ? (
         <rect x={caret.x} y={caret.y + 5} width={1.5} height={c.line - 10} fill={C.lime} />
       ) : null}
-      {/* Saving sweeps the line lime; the sheet then lifts off as the snapshot. */}
-      {covered > 0 && t < T.lift ? (
+      {/* Saving sweeps the line lime; the file then goes back to its row. */}
+      {covered > 0 ? (
         <g>
           <clipPath id={`saved-${l.id}`}>
             <rect
@@ -374,7 +374,7 @@ const KEYS = [
 
 /** Option, Command and S, going down together. */
 export function SaveKeys({ t, l }: { t: number; l: Layout }) {
-  const shown = during(t, T.keys, T.lift + 0.02, 0.06)
+  const shown = during(t, T.keys, T.folder - 0.1, 0.05)
   if (shown < 0.01) return null
   const down = settle(t, T.save - 0.06, 0.02) - settle(t, T.save + 0.08, 0.05)
   const c = code(l)

@@ -21,7 +21,7 @@ interface Row {
   readonly after?: number
   readonly folder?: "open" | "closed"
 }
-/** The layout `create b4-app` writes, plus the files the home page adds to it. */
+/** The layout `create b4-app` writes, plus the files the home page and the film add to it. */
 const ROWS: readonly Row[] = [
   { name: "AGENTS.md", kind: "Markdown", depth: 0 },
   { name: "b4.config.ts", kind: "TypeScript", depth: 0 },
@@ -33,10 +33,15 @@ const ROWS: readonly Row[] = [
   { name: "memory.ts", kind: "TypeScript", depth: 3, after: 2 },
   { name: "plan.md", kind: "Markdown", depth: 3, after: 2 },
   { name: "skills", kind: "Folder", depth: 3, after: 2, folder: "closed" },
-  { name: "tools", kind: "Folder", depth: 3, after: 2, folder: "closed" },
+  { name: "tools", kind: "Folder", depth: 3, after: 2, folder: "open" },
+  { name: "greet.ts", kind: "TypeScript", depth: 4, after: 3 },
+  { name: "refundOrder.ts", kind: "TypeScript", depth: 4, after: 3 },
   { name: "lib", kind: "Folder", depth: 1, after: 0, folder: "closed" },
 ]
 const FILE = 6
+const NEW = 12
+/** With tools open the list is taller than the window, so it stands a little scrolled. */
+const SCROLL = 72
 
 const metrics = (l: Layout) => {
   const wide = l.id === "wide"
@@ -57,13 +62,18 @@ const expand = (t: number, after: number | undefined) =>
 
 const rowTop = (t: number, l: Layout, index: number) => {
   const { row, top } = metrics(l)
-  return top + ROWS.slice(0, index).reduce((sum, { after }) => sum + expand(t, after), 0) * row
+  const scrolled = t >= (T.expand[3] ?? 0) && t < T.back ? SCROLL : 0
+  return top - scrolled + ROWS.slice(0, index).reduce((sum, { after }) => sum + expand(t, after), 0) * row
 }
 
-/** The selected file's row, which the editor grows out of. */
-export const fileRow = (l: Layout) => {
+/** The agent file's row, which the editor grows out of and goes back to. */
+export const fileRow = (l: Layout, t: number = T.edit) => rowAt(l, t, FILE)
+/** The two rows a save changed. */
+export const changedRows = (l: Layout) => [rowAt(l, T.lift, FILE), rowAt(l, T.lift, NEW)] as const
+
+function rowAt(l: Layout, t: number, index: number) {
   const { left, row } = metrics(l)
-  return { x: left + 8, y: rowTop(T.edit, l, FILE), width: l.window.width - left - 16, height: row }
+  return { x: left + 8, y: rowTop(t, l, index), width: l.window.width - left - 16, height: row }
 }
 
 const folderAt = (l: Layout, index: number) => {
@@ -102,7 +112,10 @@ export function Finder({ t, l }: { t: number; l: Layout }) {
   const { width, height } = l.window
   const opened = t >= T.back ? 0 : settle(t, T.open, 0.07)
   const picked = t >= T.back ? 0 : settle(t, T.select, 0.03)
-  const pickedFile = settle(t, T.selectFile, 0.03)
+  // The changes leave their rows for the snapshot.
+  const kept = t < T.lift ? 1 : 0
+  const lit = (i: number) =>
+    i === FILE ? settle(t, T.selectFile, 0.03) * kept : i === NEW ? settle(t, T.changed, 0.05) * kept : 0
   const from = folderAt(l, OPENED)
   const scale = l.id === "wide" ? 1.2 : 0.92
   return (
@@ -180,10 +193,10 @@ export function Finder({ t, l }: { t: number; l: Layout }) {
         <g opacity={approach(opened, 0.2, 0.12)}>
           {ROWS.map(({ name, kind, depth, after, folder }, i) => {
             const shown = expand(t, after)
-            if (shown < 0.02) return null
             const y = rowTop(t, l, i) + (1 - opened) * 16
+            if (shown < 0.02 || y < m.bar - 8) return null
             const x = m.left + (m.wide ? 40 : 32) + depth * (m.wide ? 24 : 20)
-            const chosen = i === FILE ? pickedFile : 0
+            const chosen = lit(i)
             const turn =
               folder === "open" ? settle(t, T.expand[depth] ?? 0, 0.05) * 90 : 0
             return (

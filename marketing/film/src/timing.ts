@@ -3,7 +3,7 @@ import narration from "../narration.vtt"
 
 /**
  * Every moment of the film, in seconds. One continuous shot: Finder, new tool,
- * approval, deploy, app. It ends in the pose it opens with.
+ * approval, sync, deploy, app. It ends in the pose it opens with.
  *
  * The words lead. `node marketing/studio/retime.mjs` times each cue at film.json's
  * pace, and the beats below hang on the words they show, so the picture follows
@@ -44,10 +44,12 @@ const edit = on("Let’s say") - 0.05
 const create = on("add a tool")
 const line = on("one line") - 0.3
 const save = on("save, and") + 0.1
-const snapshot = on("sends a snapshot")
+const folder = on("that’s it") + 0.1
+const lift = on("so my changes") - 0.1
+const hub = on("as a new snapshot")
 const preview = on("From there") + 0.1
-const build = on("a private LangSmith")
-const ready = on("builds.")
+const build = on("builds as a private")
+const verified = on("verified.")
 const back = on("Back on my Mac")
 const sent = after("for a refund") + 0.15
 const allow = on("it once") + 0.1
@@ -57,7 +59,8 @@ export const T = {
   reach: on("I build"),
   select: open - 0.25,
   open,
-  expand: [open + 0.4, open + 0.6, open + 0.8],
+  /** src, app, hello and, once the editor covers the list, tools. */
+  expand: [open + 0.4, open + 0.6, open + 0.8, create],
   reachFile: open + 1.1,
   selectFile: edit - 0.2,
   // Editor: the new tool
@@ -74,15 +77,23 @@ export const T = {
   approveKey: 0.022,
   keys: save - 0.8,
   save,
+  // The folder again, and its sync
+  folder,
+  changed: folder + 0.45,
+  watch: on("Project sync watches"),
+  lift,
+  pack: lift + 0.75,
   // Deploy
-  lift: save + 0.75,
-  toHub: snapshot,
-  hub: snapshot + 0.6,
+  toHub: hub - 0.7,
+  hub: hub - 0.1,
   toPreview: preview,
   split: build,
   build: build + 0.3,
-  ready,
-  whole: ready + 0.65,
+  /** Every block is in place. The old preview still serves until this one is checked. */
+  built: on("And the deploy"),
+  ready: verified,
+  retire: verified + 0.5,
+  whole: verified + 1.1,
   signal: back - 0.1,
   // App
   app: back + 0.45,

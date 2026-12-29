@@ -234,7 +234,10 @@ poster with its width and height, and plays muted only while a third of it shows
 visible tab. It has a Pause control, tells its story in a text label, and is the
 poster alone under reduced motion, without JavaScript, or when it cannot load. If type
 gets too small on a phone, render a taller cut. An app screen in a film shows the
-words that app shows, even where they are plain. The home film is in `marketing/film`.
+words that app shows, even where they are plain. What the film adds to explain it, such
+as the sync outline round the folder, stands outside the window, and never as a badge or
+state that app does not have. "Atomic" is said only of a private preview replacing the
+one before it; the redesign spec lists the source and the limits. The home film is in `marketing/film`.
 
 A narrated film is silent until the visitor asks for sound, and it speaks once. Sound
 never starts by itself. Subtitles are on by default, set in `lede` in a band under the
