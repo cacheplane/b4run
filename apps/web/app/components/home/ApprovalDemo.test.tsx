@@ -61,6 +61,7 @@ it("waits on one request, with buttons that work once it runs", async () => {
   expect(view.hiddenAreInert()).toBe(true)
   // Loading the page moves neither focus nor pixels.
   expect(document.activeElement).toBe(document.body)
+  expect(view.status()).toBe("")
   expect(animate.started).toEqual([])
 })
 

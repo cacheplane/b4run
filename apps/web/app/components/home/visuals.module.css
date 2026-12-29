@@ -151,8 +151,7 @@
   font-size: 15px;
 }
 
-/* The two visuals that move or answer carry a line under the frame: what it shows
-   now, and the control that runs it again. */
+/* The two visuals that move or answer carry a control under the frame. */
 .demo {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -161,31 +160,7 @@
 }
 .demoFoot {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-4);
-  min-height: var(--control-lg);
-  font-size: var(--text-small);
-  line-height: var(--text-small--line-height);
-}
-.lines {
-  display: grid;
-  align-items: center;
-  color: var(--color-ink-muted);
-}
-.lines > * {
-  grid-area: 1 / 1;
-  margin: 0;
-  text-wrap: balance;
-}
-.lines > span {
-  visibility: hidden;
-}
-.lines > span::before {
-  content: attr(data-text);
-}
-.demoFoot > button {
-  flex-shrink: 0;
+  justify-content: flex-end;
 }
 .demoFoot > button[data-idle] {
   visibility: hidden;

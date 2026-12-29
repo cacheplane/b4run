@@ -29,6 +29,8 @@ export interface Moment {
   readonly doing: Doing
   /** The agent has written its reply. */
   readonly replied: boolean
+  /** `npm test` has started, so it has a tile in Background. */
+  readonly tested: boolean
   /** "Run the migration" has stopped to ask. */
   readonly asked: boolean
 }
@@ -38,6 +40,7 @@ export const FINISHED: Moment = {
   step: 2,
   doing: { text: "npm test", seconds: 41, isCommand: true },
   replied: true,
+  tested: true,
   asked: true,
 }
 
@@ -72,14 +75,14 @@ function Sidebar({ moment }: { readonly moment: Moment }) {
           </span>
         </div>
         <CountTiles needYou={moment.asked ? 2 : 1} working={moment.asked ? 2 : 3} />
-        {moment.asked ? <ApprovalCard /> : null}
+        <ApprovalCard />
         <div className={styles.wideOnly} data-part="question">
           <QuestionCard />
         </div>
         <div className={`${styles.rows} ${styles.wideOnly}`}>
           <ThreadRow title="Hub retention question" state="finished" />
         </div>
-        <div className={styles.rows}>
+        <div className={`${styles.rows} ${styles.working}`}>
           {moment.asked ? null : <ThreadRow title={APPROVAL.thread} state="working" />}
           <ThreadRow title="Release checklist" state="working" selected />
           <ThreadRow title="Pricing page research" state="working" />
@@ -149,20 +152,16 @@ function Thread({ moment, code }: { readonly moment: Moment; readonly code: Reac
         </div>
         <div className={styles.turn}>
           <span className={styles.bubble}>Add the tool, then get support-bot ready.</span>
-          {moment.replied ? (
-            <>
-              <span className={styles.reply} data-part="reply">
-                The tool is in place. B4 reads its types, so the model gets a schema for it.
-              </span>
-              <div className={`${styles.code} ${styles.wideOnly}`} data-part="code">
-                <span className={styles.codeHead}>
-                  <span>typescript</span>
-                  <span>Copy</span>
-                </span>
-                <pre>{code}</pre>
-              </div>
-            </>
-          ) : null}
+          <span className={styles.reply} data-part="reply">
+            The tool is in place. B4 reads its types, so the model gets a schema for it.
+          </span>
+          <div className={`${styles.code} ${styles.wideOnly}`} data-part="code">
+            <span className={styles.codeHead}>
+              <span>typescript</span>
+              <span>Copy</span>
+            </span>
+            <pre>{code}</pre>
+          </div>
         </div>
       </div>
       <div className={styles.dock}>
@@ -242,21 +241,19 @@ const ENDED = [
 ] as const
 
 function Background({ moment }: { readonly moment: Moment }) {
-  // A task is here from the moment it starts.
-  const running = RUNNING.filter(({ seconds }) => seconds >= moment.before)
   return (
     <div className={styles.panel}>
       <div className={styles.topRow}>
         <span className={styles.panelTitle}>
-          Background<span>{` · ${running.length} running`}</span>
+          Background<span>{` · ${moment.tested ? 4 : 3} running`}</span>
         </span>
         <span className={styles.stopAll}>Stop all</span>
         <span className={styles.panelToggle}>
           <AppGlyph name="panel" />
         </span>
       </div>
-      <div className={styles.grid}>
-        {running.map((task) => (
+      <div className={`${styles.grid} ${styles.running}`}>
+        {RUNNING.map((task) => (
           <div key={task.command} className={styles.task} data-part={task.command}>
             <span className={styles.taskTop}>
               <StateMark state="working" />
@@ -264,7 +261,7 @@ function Background({ moment }: { readonly moment: Moment }) {
                 <span />
               </span>
             </span>
-            <span className={styles.clock}>{clock(task.seconds - moment.before)}</span>
+            <span className={styles.clock}>{clock(Math.max(0, task.seconds - moment.before))}</span>
             {"caption" in task ? <span className={styles.caption}>{task.caption}</span> : null}
             <span className={styles.taskLine}>{task.command}</span>
             {"url" in task ? (
@@ -299,7 +296,11 @@ function Background({ moment }: { readonly moment: Moment }) {
   )
 }
 
-/** The window at one moment. Each `data-part` is a piece ReplayWindow can move. */
+/**
+ * The window at one moment. What has not arrived keeps its place unseen, and the
+ * stylesheet moves the rest over it, so the finished picture's layout holds at
+ * every moment. Each `data-part` is a piece LiveWindow can animate.
+ */
 export function WindowPicture({
   moment = FINISHED,
   code,
@@ -309,7 +310,13 @@ export function WindowPicture({
 }) {
   return (
     <div role="img" aria-label={APP_WINDOW_LABEL} className={`${ui.app} ${styles.window}`}>
-      <div aria-hidden="true" className={styles.columns}>
+      <div
+        aria-hidden="true"
+        className={styles.columns}
+        {...(moment.replied ? {} : { "data-unreplied": "" })}
+        {...(moment.tested ? {} : { "data-untested": "" })}
+        {...(moment.asked ? {} : { "data-unasked": "" })}
+      >
         <Sidebar moment={moment} />
         <Thread moment={moment} code={code} />
         <Background moment={moment} />

@@ -1,5 +1,5 @@
 import sources from "../homepage/tour/tour-sources.json"
-import { ReplayWindow } from "./ReplayWindow"
+import { LiveWindow } from "./LiveWindow"
 import { WindowPicture } from "./WindowPicture"
 
 /** The app's own code colours, applied to a tested source file. */
@@ -30,9 +30,9 @@ function AppCode({ code }: { readonly code: string }) {
  * D-399 (ThreadCardView, FieldPickers), which that screenshot predates.
  * One image to assistive technology; nothing inside is a control.
  *
- * `replay` adds a control under it that plays the run which ends in this picture.
+ * `live` plays the run that ends in this picture, with a control to pause it.
  */
-export function AppWindow({ replay }: { readonly replay?: boolean }) {
+export function AppWindow({ live }: { readonly live?: boolean }) {
   const code = <AppCode code={sources.greet.trimEnd()} />
-  return replay ? <ReplayWindow code={code} /> : <WindowPicture code={code} />
+  return live ? <LiveWindow code={code} /> : <WindowPicture code={code} />
 }

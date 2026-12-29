@@ -73,13 +73,20 @@ describe("home page", () => {
     }
   })
 
-  it("offers one replay of the window's run, outside the picture and untracked", () => {
+  it("offers one pause for the window, outside the picture and untracked", () => {
     const section = page.querySelector("section[aria-label='The Agent Workspace window']")
     const buttons = [...(section?.querySelectorAll("button") ?? [])]
-    expect(buttons.map((button) => button.textContent)).toEqual(["Replay this run"])
+    expect(buttons.map((button) => button.getAttribute("aria-label"))).toEqual([
+      "Pause the animation",
+    ])
     expect(buttons[0]?.closest("[role='img']")).toBeNull()
     expect(buttons[0]?.hasAttribute("data-cta-id")).toBe(false)
-    expect(section?.querySelector("[role='status']")?.textContent).toBe("")
+    // The run repeats, so it is never read out.
+    expect(section?.querySelector("[role='status'], [aria-live]")).toBeNull()
+  })
+
+  it("does not narrate its own demos", () => {
+    expect(page.textContent).not.toMatch(/Try it|sample request\.|sped up|as generation 12\./)
   })
 
   it("names the request that can be answered as a group, with real buttons and a status", () => {

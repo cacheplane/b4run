@@ -13,24 +13,20 @@ const STEPS = [
   {
     status: "Saved · Generation\u00a011\u00a0· Backup only",
     message: "The Hub has this snapshot.",
-    caption: "The last save is generation 11.",
     hold: 1200,
   },
   {
     status: "Waiting to sync · Generation\u00a011\u00a0· Backup only",
     message: "Waiting for a stable project.",
-    caption: "You edit a file. The app waits a moment.",
     hold: 2000,
   },
   {
     status: "Saved · Generation\u00a012\u00a0· Backup only",
     message: "The Hub has this snapshot.",
-    caption: "Your edit is saved as generation 12.",
     hold: 0,
   },
 ] as const
 const LAST = STEPS.length - 1
-const CAPTIONS = STEPS.map(({ caption }) => caption)
 
 /** How much of the picture has to be on screen before it plays. */
 const VISIBLE = 0.5
@@ -125,7 +121,7 @@ export function SyncDemo() {
     if (!moved) return
     return play([
       {
-        targets: rootRef.current?.querySelectorAll(`[data-step="${step}"], [data-line]`) ?? [],
+        targets: rootRef.current?.querySelectorAll(`[data-step="${step}"]`) ?? [],
         from: { opacity: 0 },
         to: { opacity: 1 },
         duration: 240,
@@ -176,7 +172,7 @@ export function SyncDemo() {
           </span>
         </div>
       </Visual>
-      <DemoFoot text={CAPTIONS[step] ?? ""} texts={CAPTIONS}>
+      <DemoFoot>
         <Button variant="secondary" size="sm" data-action="replay" onClick={start}>
           Replay
         </Button>

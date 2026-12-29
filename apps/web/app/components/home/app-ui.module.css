@@ -44,8 +44,9 @@
   stroke: var(--color-relay);
   stroke-width: 1.6;
 }
-/* The one moving thing in the window: the step the agent is on. It turns three
-   times and rests, since nothing on the page can pause it (WCAG 2.2.2: 5s). */
+/* The step the agent is on. It turns three times and rests where nothing on the
+   page can pause it (WCAG 2.2.2: 5s). Home's window has a pause control, so there
+   it turns for as long as the run plays (app-window.module.css). */
 @media (prefers-reduced-motion: no-preference) {
   .mark[data-turning] {
     animation: turn 1.6s linear 3;

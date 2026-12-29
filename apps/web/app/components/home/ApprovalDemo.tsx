@@ -12,8 +12,9 @@ type State = "asking" | "allowed" | "denied" | "hidden"
 /* What b4app does with each answer. Allow once and Deny both end the wait: the
    card leaves and the thread goes back to working, since a denial is told to the
    agent, which carries on. Hide puts the card away and answers nothing. */
+/** Read out after a press, for a visitor who cannot see the card go. */
 const STATUS: Record<State, string> = {
-  asking: "Try it. This is a sample request.",
+  asking: "",
   allowed: "Allowed once. The agent runs the command.",
   denied: "Denied. The agent is told and carries on.",
   hidden: "Card hidden. The thread still needs you.",
@@ -207,7 +208,10 @@ export function ApprovalDemo() {
           </div>
         </div>
       </div>
-      <DemoFoot text={STATUS[state]} texts={Object.values(STATUS)} announce>
+      <p className="sr-only" role="status">
+        {STATUS[state]}
+      </p>
+      <DemoFoot>
         <Button
           variant="secondary"
           size="sm"

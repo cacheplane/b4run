@@ -183,4 +183,44 @@ test.describe("layout with motion", () => {
       expectNone(problems, "console errors")
     })
   }
+
+  // Home's window plays by itself once enough of it shows. Its steps come from a
+  // timer, so wait for the states and never for a time.
+  for (const width of [375, 1440]) {
+    test(`/ playing at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 })
+      const problems = await open(page, { path: "/" })
+      const section = page.getByRole("region", { name: "The Agent Workspace window" })
+      const picture = section.getByRole("img")
+      await picture.evaluate((node) => node.scrollIntoView({ block: "center" }))
+      const size = () =>
+        picture.evaluate((node) => [
+          node.clientWidth,
+          node.clientHeight,
+          document.documentElement.scrollHeight,
+        ])
+      const before = await size()
+
+      const early = section.locator("[data-unasked]")
+      await expect(early).toBeAttached()
+      expect(await size(), "window and page size during the run").toEqual(before)
+      expectNone(await overflow(page), "elements past the viewport's edge")
+      // To the finished picture, then round again.
+      await expect(early).not.toBeAttached({ timeout: 15_000 })
+      expect(await size(), "window and page size after the run").toEqual(before)
+      await expect(early).toBeAttached({ timeout: 15_000 })
+
+      await section.getByRole("button", { name: "Pause the animation" }).click()
+      await expect(section.getByRole("button", { name: "Play the animation" })).toBeVisible()
+      await expect(section.locator("[data-playing]")).not.toBeAttached()
+      const { violations } = await new AxeBuilder({ page })
+        .include('section[aria-label="The Agent Workspace window"]')
+        .analyze()
+      expectNone(
+        violations.map(({ id, impact }) => `${impact} ${id}`),
+        "axe violations while paused",
+      )
+      expectNone(problems, "console errors")
+    })
+  }
 })
