@@ -75,6 +75,17 @@
     max-width: 29ch;
   }
 }
+/* The narrowest phones: just enough room for `npm create b4-app@latest`. */
+@media (max-width: 22.999rem) {
+  .takeaway {
+    padding-inline: var(--space-4);
+  }
+  .takeaway .command > button {
+    gap: var(--space-1);
+    padding-inline: var(--space-3) var(--space-1);
+    font-size: var(--text-micro);
+  }
+}
 @media (max-width: 26rem) {
   .takeaway .command {
     white-space: normal;
@@ -87,10 +98,18 @@
   .hero {
     padding-top: var(--space-16);
   }
+  /* The copy column keeps the button and the command on one row. */
   .heroGrid {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 456px);
+    gap: var(--space-8);
   }
   .takeaway {
     grid-template-columns: minmax(0, 1fr) auto;
+  }
+}
+@media (min-width: 75rem) {
+  .heroGrid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--space-12);
   }
 }

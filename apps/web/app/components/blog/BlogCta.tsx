@@ -1,9 +1,10 @@
 import { UPDATES_FORM_ENABLED } from "../../lib/growth/updates-enabled"
+import { Button } from "../ui/Button"
 import { CopyCommand } from "../ui/CopyCommand"
 import styles from "./blog.module.css"
 
-/** The closing panel. It fills the column it is placed in: the page container
- *  on the index and tag pages, the article column on a post. */
+/** The closing panel of every blog page, in the page container: the copy on the
+ *  left and what to do about it on the right, as on /framework. */
 export function BlogCta() {
   return (
     <section
@@ -12,13 +13,21 @@ export function BlogCta() {
       data-signal-surface="blog"
       aria-labelledby="blog-cta-title"
     >
-      <h2 id="blog-cta-title">Build your own agent.</h2>
-      <p>Scaffold a project and walk through every file it gives you.</p>
-      <CopyCommand command="npm create b4-app@latest my-agent" surface="blog" />
-      <div className={styles.ctaLinks}>
-        <a data-ui="text-link" href="/docs/getting-started" data-cta-id="blog_cta_get_started">
+      <div>
+        <h2 id="blog-cta-title" className="text-section">
+          Build your own agent.
+        </h2>
+        <p>Scaffold a project and walk through every file it gives you.</p>
+      </div>
+      <div className={styles.ctaActions}>
+        <CopyCommand
+          command="npm create b4-app@latest my-agent"
+          surface="blog"
+          className={styles.command ?? ""}
+        />
+        <Button href="/docs/getting-started" data-cta-id="blog_cta_get_started">
           Read Getting Started
-        </a>
+        </Button>
         {UPDATES_FORM_ENABLED ? (
           <a data-ui="text-link" href="/updates" data-cta-id="blog_cta_updates">
             Get updates from Brian

@@ -30,6 +30,14 @@ describe("desktop docs sidebar groups", () => {
     expect(markup.match(/data-docs-nav-item/g)).toHaveLength(DOCS_PAGES.length)
   })
 
+  it("opens Reference and marks the API index on a package page", () => {
+    const markup = renderToStaticMarkup(
+      createElement(DocsNavGroups, { pathname: "/docs/api/sdk", variant: "sidebar" }),
+    )
+    expect(markup.match(/<details[^>]*\bopen/g)).toHaveLength(1)
+    expect(markup).toMatch(/<a(?=[^>]*href="\/docs\/api")(?=[^>]*aria-current="true")/)
+  })
+
   it("lists both audiences on the docs landing, all collapsed", () => {
     const markup = renderToStaticMarkup(
       createElement(DocsNavGroups, { pathname: "/docs", variant: "sidebar" }),

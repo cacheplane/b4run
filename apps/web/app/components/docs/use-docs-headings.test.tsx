@@ -74,4 +74,40 @@ describe("docs on-this-page", () => {
     await act(async () => root.render(<DocsTOC />))
     expect(tocLinks(container)).toEqual(["Install"])
   })
+
+  it("marks the section at the reading line after a jump, and the target one at the bottom", async () => {
+    location.pathname = "/docs/tools"
+    setArticle('<h2 id="one">One</h2><h2 id="two">Two</h2><h2 id="three">Three</h2>')
+    const container = document.createElement("div")
+    document.body.append(container)
+    const root = createRoot(container)
+    roots.push(root)
+    const tops: Record<string, number> = { one: 200, two: 900, three: 1000 }
+    let scrolled = 0
+    for (const el of document.querySelectorAll("h2"))
+      vi.spyOn(el, "getBoundingClientRect").mockImplementation(
+        () => ({ top: (tops[el.id] ?? 0) - scrolled }) as DOMRect,
+      )
+    vi.spyOn(document.documentElement, "scrollHeight", "get").mockReturnValue(1300)
+    vi.stubGlobal("innerHeight", 600)
+    const scrollTo = async (y: number, hash = "") => {
+      scrolled = y
+      vi.stubGlobal("scrollY", y)
+      history.replaceState(null, "", `/docs/tools${hash}`)
+      await act(async () => {
+        window.dispatchEvent(new Event("scroll"))
+        await new Promise((done) => requestAnimationFrame(done))
+      })
+      return container.querySelector('[aria-current="location"]')?.textContent
+    }
+    await act(async () => root.render(<DocsTOC />))
+    expect(await scrollTo(0)).toBeUndefined()
+    expect(await scrollTo(120)).toBe("One")
+    // The page ends before "Two" can reach the top.
+    expect(await scrollTo(700, "#two")).toBe("Two")
+    expect(await scrollTo(700)).toBe("Three")
+    vi.unstubAllGlobals()
+    vi.restoreAllMocks()
+    history.replaceState(null, "", "/")
+  })
 })

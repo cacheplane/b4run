@@ -16,7 +16,7 @@ export function PostPrevNext({
   const newer = posts[index - 1]
   if (!older && !newer) return null
   return (
-    <nav aria-label="More posts" className="grid grid-cols-1 gap-4 md:grid-cols-2">
+    <nav aria-label="More posts" data-pager className="grid grid-cols-1 gap-4 md:grid-cols-2">
       {older ? (
         <Link
           href={`/blog/${encodeURIComponent(older.slug)}`}

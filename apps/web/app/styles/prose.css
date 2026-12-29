@@ -53,13 +53,13 @@
     list-style: decimal;
   }
   .prose-b4 li + li {
-    margin-top: var(--space-1);
+    margin-top: var(--space-2);
   }
   .prose-b4 li::marker {
     color: var(--color-ink-muted);
   }
   .prose-b4 li > :is(ul, ol) {
-    margin: var(--space-1) 0 0;
+    margin: var(--space-2) 0 0;
   }
   .prose-b4 strong {
     font-weight: 600;
@@ -99,6 +99,73 @@
     text-decoration-color: currentColor;
   }
 
+  /* The copy-link after an H2/H3 (HeadingAnchor.tsx), out of flow so it never
+     changes how the heading wraps. It follows the last word. */
+  .prose-b4 :is(h2, h3) {
+    position: relative;
+  }
+  .prose-b4 [data-heading-anchor] {
+    position: absolute;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    /* The heading's own line, so the mark centres on its first line. */
+    height: 1lh;
+    font-weight: 400;
+    letter-spacing: 0;
+    white-space: nowrap;
+    color: var(--color-ink-muted);
+  }
+  .prose-b4 [data-heading-anchor] [data-copy-status] {
+    font-size: var(--text-small);
+  }
+  .prose-b4 [data-heading-anchor] a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--space-6);
+    height: var(--space-6);
+    margin-left: var(--space-1);
+    border-radius: var(--radius-control);
+    font-size: var(--text-body-docs);
+    line-height: 1;
+    color: inherit;
+    text-decoration: none;
+    opacity: 0;
+    transition: opacity 150ms var(--ease-out);
+  }
+  .prose-b4 [data-heading-anchor] a:hover {
+    color: var(--color-ink);
+  }
+  .prose-b4 :is(:hover > [data-heading-anchor] a, [data-heading-anchor] a:focus-visible) {
+    opacity: 1;
+  }
+  /* Touch and phone widths: the invisible link covers the heading, at least
+     44px tall, and the result shows on the line below. */
+  @media (hover: none), (max-width: 47.999rem) {
+    .prose-b4 [data-heading-anchor] {
+      inset: 0;
+      height: auto;
+    }
+    .prose-b4 [data-heading-anchor] a {
+      position: absolute;
+      inset: calc(-1 * var(--space-3)) 0;
+      width: auto;
+      height: auto;
+      margin: 0;
+    }
+    .prose-b4 [data-heading-anchor] a > [aria-hidden] {
+      display: none;
+    }
+    .prose-b4 [data-heading-anchor] [data-copy-status]:not(.sr-only) {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      font-size: var(--text-micro);
+      line-height: var(--text-micro--line-height);
+    }
+  }
+
   /* Inline code (rendered by InlineCode MDX override) */
   .mdx-inline-code {
     background: var(--color-surface-raised);
@@ -120,6 +187,15 @@
       white-space: inherit;
       overflow-wrap: normal;
     }
+  }
+  /* A symbol in a heading is set in mono, without the chip. */
+  .prose-b4 :is(h2, h3, h4) .mdx-inline-code {
+    padding: 0;
+    border-radius: 0;
+    background: none;
+    font-size: 0.86em;
+    letter-spacing: -0.02em;
+    overflow-wrap: anywhere;
   }
   /* Block code (`<code>` inside `<pre>`) inherits the same MDX `code:` override and
      therefore gets the .mdx-inline-code class. Strip the chip treatment when it's

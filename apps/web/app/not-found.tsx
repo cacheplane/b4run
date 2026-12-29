@@ -18,7 +18,7 @@ export default function NotFound() {
             The page may have moved, or the link you followed is out of date. Try one of these
             instead.
           </p>
-          <ul className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2">
+          <ul className="mt-8 flex flex-col items-start gap-x-6 gap-y-2 sm:flex-row sm:flex-wrap sm:items-center">
             <li>
               <Button href="/">Go to the home page</Button>
             </li>

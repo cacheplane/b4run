@@ -15,7 +15,7 @@ export const FULL = "(prefers-reduced-motion: no-preference)"
  * Where the folder tour pins: wide enough for the tree beside the panel, and
  * tall enough that the tallest stop fits under the header.
  */
-export const DESKTOP = "(min-width: 960px) and (min-height: 700px)"
+export const DESKTOP = "(min-width: 1200px) and (min-height: 700px)"
 
 /** Which named queries match, keyed as they were passed to `withMotion`. */
 export type MotionConditions = Readonly<Record<string, boolean>>

@@ -120,9 +120,11 @@ export function CodeGroup({ children }: CodeGroupProps) {
     <div data-code-frame className="my-6">
       <CodeHeaderRow
         left={
+          // One row that scrolls sideways; the selected tab is focusable, so
+          // the strip is reachable by keyboard.
           <div
             role="tablist"
-            className="flex min-w-0 flex-wrap items-center gap-1"
+            data-code-tabs
             onKeyDown={(event) => onTabListKeyDown(event, active, setActive)}
           >
             {blocks.map((b, i) => (

@@ -140,7 +140,7 @@ export const APP_DOCS_NAV = [
   {
     label: "Get started",
     items: [
-      { label: "What is b4app?", href: "/docs/app" },
+      { label: "What is Agent Workspace?", href: "/docs/app" },
       { label: "Install and sign in", href: "/docs/app/install" },
       { label: "Connect Codex", href: "/docs/app/codex" },
       { label: "Connect Claude Code", href: "/docs/app/claude-code" },
@@ -156,7 +156,7 @@ export const APP_DOCS_NAV = [
   {
     label: "iPhone",
     items: [
-      { label: "Use b4app on your iPhone", href: "/docs/app/iphone" },
+      { label: "Use Agent Workspace on your iPhone", href: "/docs/app/iphone" },
     ],
   },
   {

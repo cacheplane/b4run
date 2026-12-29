@@ -26,8 +26,8 @@ export function describeShape(id: ShapeId): string {
 
 /**
  * The route-shape switcher: one radio per shape, and the same hello route
- * written in that shape. Every variant stays mounted in one grid cell, so the
- * tallest reserves the space and switching never moves the page.
+ * written in that shape. Every variant stays mounted; only the active one takes
+ * space, so the panel is the size of what it shows.
  */
 export function ShapeSwitcher({
   code,

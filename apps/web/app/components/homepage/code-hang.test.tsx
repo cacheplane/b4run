@@ -190,7 +190,7 @@ describe("withPathBreaks", () => {
   it("adds a break opportunity after each slash, and nothing else", () => {
     const line = "helm install b4-app oci://ghcr.io/cacheplane/charts/b4-app \\"
     const html = renderToString(<code>{withPathBreaks(line)}</code>)
-    expect(html).toContain("charts/<wbr/>b4-app")
+    expect(html).toContain('charts/<wbr/><span class="whitespace-nowrap">b4-app</span>')
     expect(html.match(/<wbr\/>/g)).toHaveLength(line.split("/").length - 1)
     const node = document.createElement("div")
     node.innerHTML = html
@@ -205,6 +205,6 @@ describe("withPathBreaks", () => {
 
   it("breaks the kubernetes tab's registry URL at a slash", async () => {
     const html = renderToString(<DeployTargets code={await prepareDeployTargets()} />)
-    expect(html).toContain("charts/<wbr/>b4-app")
+    expect(html).toContain('charts/<wbr/><span class="whitespace-nowrap">b4-app\u00a0\\</span>')
   })
 })

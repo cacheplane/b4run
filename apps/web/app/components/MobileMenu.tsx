@@ -2,6 +2,7 @@
 
 import { usePathname } from "next/navigation"
 import { useEffect, useId, useRef, useState } from "react"
+import { BrandLogo } from "./BrandLogo"
 import { MobileDocsNav } from "./docs/MobileDocsNav"
 import styles from "./homepage/header.module.css"
 import { DOWNLOAD_PATH, siteNavFor } from "./site-links"
@@ -100,10 +101,10 @@ export function MobileMenu() {
         data-signal-surface="mobile_nav"
         className="md:hidden fixed inset-0 z-50 m-0 h-dvh max-h-none w-full max-w-none border-0 bg-page p-0"
       >
-        <div className="h-full overflow-y-auto">
+        <div className="h-full overflow-y-auto overscroll-contain">
           {/* Header strip: same bar as the site header, so × replaces ☰ in place */}
           <div data-ui="container" className={`${styles.bar} ${styles.menuBar}`}>
-            <p className="text-control font-semibold">Menu</p>
+            <BrandLogo variant="dark" onClick={() => setIsOpen(false)} />
             <button
               ref={closeRef}
               type="button"
@@ -153,7 +154,9 @@ export function MobileMenu() {
               <CopyCommand
                 command="npm create b4-app@latest my-agent"
                 surface="mobile_nav"
-                className="[&>button]:w-full [&>button]:justify-between"
+                // 29ch breaks the command at the space before the app name on
+                // the narrowest phones, never inside `my-agent`.
+                className="[&>button]:w-full [&>button]:justify-between max-[23rem]:[&>button>span:first-child]:max-w-[29ch]"
               />
             </div>
 

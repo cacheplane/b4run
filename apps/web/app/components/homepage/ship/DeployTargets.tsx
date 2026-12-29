@@ -21,7 +21,9 @@ function stopFade(fade: { current: Fade | null }) {
 /**
  * The deploy-target switcher: one radio per target, and for each the
  * b4.config.ts line that selects it and the recorded `b4 build` output. Every
- * target stays mounted in one grid cell, so the tallest reserves the space.
+ * target stays mounted and only the active one takes space. A target with its
+ * own commands shows just the first line of the build, which its base target
+ * lists in full.
  */
 export function DeployTargets({
   code,
@@ -167,14 +169,16 @@ export function DeployTargets({
                         )
                       })}
                       {commandIndex === 0 &&
-                        build.lines.map((line, index) => {
-                          const lineKey = `${target.id}:out:${index}`
-                          return (
-                            <span key={lineKey} className={demo.line} data-hang={hangFor(line)}>
-                              {line}
-                            </span>
-                          )
-                        })}
+                        (target.after.length > 0 ? build.lines.slice(0, 1) : build.lines).map(
+                          (line, index) => {
+                            const lineKey = `${target.id}:out:${index}`
+                            return (
+                              <span key={lineKey} className={demo.line} data-hang={hangFor(line)}>
+                                {withPathBreaks(line)}
+                              </span>
+                            )
+                          },
+                        )}
                     </span>
                   ))}
                 </code>

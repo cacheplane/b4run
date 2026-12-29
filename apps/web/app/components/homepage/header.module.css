@@ -14,9 +14,9 @@
   gap: var(--space-8);
   height: calc(var(--header-h) - 1px);
 }
-/* Docs and blog posts are full-bleed reading layouts: same gutter, no maximum,
-   so the logo sits over the sidebar's text. */
-[data-layout="reading"] .bar {
+/* Docs run edge to edge: same gutter, no maximum, so the logo sits over the
+   sidebar's text. Every other page keeps the container its footer uses. */
+[data-layout="docs"] .bar {
   max-width: none;
 }
 
@@ -58,6 +58,12 @@
 .link[aria-current="page"] {
   color: var(--color-ink);
 }
+/* An underline as well as the colour, as in the mobile menu. */
+.link[aria-current="page"] {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+}
 .secondary {
   display: none;
 }
@@ -92,14 +98,21 @@
   }
 }
 
-/* The mobile menu's rows: large type, a hairline between, at least 44px. */
+/* The mobile menu. Its bar is the header's, rule included, and stays put while
+   the sheet scrolls, so × replaces ☰ and the logo does not move. */
 .menuBar {
+  position: sticky;
+  top: 0;
+  z-index: 1;
   justify-content: space-between;
+  height: var(--header-h);
+  background: var(--color-page);
   border-bottom: 1px solid var(--color-rule);
 }
 .menuBar > :last-child {
   margin-right: calc(-1 * var(--space-3));
 }
+/* Rows: large type, a hairline between, at least 44px. */
 .menuLink {
   display: flex;
   align-items: center;

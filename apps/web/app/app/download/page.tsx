@@ -33,7 +33,9 @@ export default async function Page() {
         <div data-ui="container">
           <div className={styles.hero}>
             <div>
-              <h1 id="download-title">Download Agent Workspace</h1>
+              <h1 id="download-title">
+                Download <span>Agent Workspace</span>
+              </h1>
               <p className={styles.lede}>
                 Run Codex, Claude Code, and your own B4 agents side by side in one Mac app.
               </p>
@@ -96,7 +98,8 @@ export default async function Page() {
               <dd>
                 <a href="/docs/app/codex">Codex</a> or{" "}
                 <a href="/docs/app/claude-code">Claude Code</a>, installed and signed in on your
-                Mac, or a <a href="/docs/app/b4-agents">B4 project</a>.
+                Mac, or{"\u00a0"}a{"\u00a0"}
+                <a href="/docs/app/b4-agents">B4 project</a>.
               </dd>
             </div>
             <div>
@@ -126,7 +129,8 @@ export default async function Page() {
 function Homebrew() {
   return (
     <div data-ui="panel" className={styles.brew}>
-      <h2>Or use Homebrew</h2>
+      {/* The other way to do what the button does, so a label and not a section heading. */}
+      <p className={styles.brewTitle}>Or use Homebrew</p>
       <Pre data-language="bash">
         <code>
           {HOMEBREW.map((line, index) => (

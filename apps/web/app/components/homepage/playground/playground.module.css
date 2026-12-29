@@ -1,6 +1,8 @@
 /* The type-to-schema playground (the folder tour's tool stop), in the shared
    code frame. Shared pieces: ../demo.module.css. */
 .playground {
+  display: flex;
+  flex-direction: column;
   container-type: inline-size;
 }
 .toggles {
@@ -9,7 +11,7 @@
   gap: var(--space-2);
   min-inline-size: 0;
   margin: 0;
-  padding: var(--space-3) var(--space-5);
+  padding: var(--space-3) var(--code-inset, var(--space-5));
   border: 0;
   border-bottom: 1px solid var(--color-panel-rule);
   background: var(--color-panel-strip);
@@ -39,6 +41,7 @@
   color: var(--color-panel-accent);
 }
 .panes {
+  flex: 1;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
 }
@@ -51,7 +54,7 @@
 .paneLabel {
   margin: 0;
   font-family: var(--font-mono);
-  padding: var(--space-2) var(--space-5) 0;
+  padding: var(--space-2) var(--code-inset, var(--space-5)) 0;
   font-size: var(--text-micro);
   line-height: var(--text-micro--line-height);
   color: var(--color-panel-muted);
@@ -65,13 +68,19 @@
 .line {
   display: block;
 }
-/* A schema line is [2ch gutter][text], so a wrapped line's hang (data-hang,
-   ui.css) starts at the text, and the gutter keeps its own column. */
+/* A schema line's gutter is the inset itself, so the text shares its edge with
+   the label above, and a wrapped line's hang (data-hang, ui.css) starts at the
+   text. */
+.schema {
+  padding-inline: 0;
+}
 .guttered {
+  padding-right: var(--space-5);
   display: grid;
-  grid-template-columns: 2ch minmax(0, 1fr);
+  grid-template-columns: var(--code-inset, var(--space-5)) minmax(0, 1fr);
 }
 .gutter {
+  text-align: center;
   color: var(--color-panel-accent);
 }
 /* The text holds the hang; text-indent needs a block. */
@@ -89,9 +98,16 @@
     min-height: var(--control-sm);
   }
 }
-/* Source left, schema right, once the schema's longest line fits unwrapped. */
-@container (min-width: 820px) {
+/* Pinned, a taller variant would change the stage's height under the pin, so the
+   tallest one reserves the space there (demo.module.css .stage drops it). */
+[data-pinned="true"] .pane .variant:not([data-active="true"]) {
+  display: block;
+  visibility: hidden;
+}
+/* Source left, schema right, once both read well side by side. */
+@container (min-width: 760px) {
   .panes {
+    flex: 1;
     grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
   }
   .pane + .pane {

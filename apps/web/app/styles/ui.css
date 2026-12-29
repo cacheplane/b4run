@@ -35,7 +35,7 @@
 
    CONTROLS         button (data-variant primary | accent | secondary | ghost,
                     data-size md | sm | icon; React: ui/Button.tsx),
-                    icon-button, copy-command, card, chip, kbd, nav-item, icon.
+                    icon-button, select, copy-command, card, chip, kbd, nav-item, icon.
                     Every control is at least 44px tall below 1024px. */
 
 @layer components {
@@ -138,6 +138,7 @@
     align-items: center;
     gap: var(--space-2);
     min-height: var(--control-lg);
+    border-radius: var(--radius-control);
     font-size: var(--text-control);
     line-height: var(--text-control--line-height);
     font-weight: 600;
@@ -154,6 +155,8 @@
     font-size: 1.4em;
     line-height: 1;
     font-weight: 400;
+    /* The glyph sits low in its em box; this centres it on the letters. */
+    translate: 0 -0.08em;
   }
 
   /* Off-site links get the arrow from CSS, so an internal link can never carry one.
@@ -182,6 +185,7 @@
   }
   /* The frame clips, so a ring on a full-bleed child is drawn inside it. */
   [data-code-frame] pre:focus-visible {
+    border-radius: 0 0 var(--radius-frame) var(--radius-frame);
     outline-offset: -2px;
   }
   [data-code-header] {
@@ -194,8 +198,8 @@
     background: var(--color-panel-strip);
     border-bottom: 1px solid var(--color-panel-rule);
   }
-  /* Tabs wrap instead of scrolling (see CodeHeaderRow). */
   [data-code-header] > :first-child {
+    display: flex;
     min-width: 0;
   }
   /* A CodeGroup's tab pills sit 8px in, so their labels keep the text edge. */
@@ -220,8 +224,17 @@
     text-decoration-color: var(--color-panel-accent);
     text-underline-offset: 3px;
   }
-  /* A tab stays on one line until it alone is wider than the strip, then a
-     long file name breaks rather than overflowing the frame. */
+  /* A CodeGroup's tabs keep to one row that scrolls sideways. The selected tab
+     is focusable, so the strip is reachable by keyboard. */
+  [data-code-tabs] {
+    display: flex;
+    gap: var(--space-1);
+    min-width: 0;
+    overflow-x: auto;
+    border-radius: var(--radius-pill);
+    scrollbar-width: none;
+  }
+  /* A lone file name breaks after a slash before it overflows the frame. */
   [data-code-tab] {
     position: relative;
     display: inline-flex;
@@ -241,7 +254,9 @@
     color: var(--color-panel-ink);
   }
   [data-code-tab][role="tab"] {
+    flex-shrink: 0;
     padding-inline: var(--space-3);
+    white-space: nowrap;
     border-radius: var(--radius-pill);
     transition:
       color 150ms var(--ease-out),
@@ -249,6 +264,10 @@
   }
   [data-code-tab][role="tab"][aria-selected="true"] {
     background: var(--color-panel-rule);
+  }
+  /* The strip clips, so the ring is drawn inside the pill. */
+  [data-code-tab][role="tab"]:focus-visible {
+    outline-offset: -2px;
   }
   @media (min-width: 64rem) {
     [data-code-tab][role="tab"] {
@@ -283,21 +302,6 @@
   }
   [data-code-frame] [data-copy-status="error"] {
     color: var(--color-panel-removed);
-  }
-  /* A horizontally scrolling <pre> shows a hairline on the edge that hides
-     more code (CodeBlock's ScrollEdges). */
-  [data-code-edge] {
-    position: absolute;
-    inset-block: 0;
-    width: 1px;
-    background: var(--color-panel-dim);
-    pointer-events: none;
-  }
-  [data-code-edge="start"] {
-    left: 0;
-  }
-  [data-code-edge="end"] {
-    right: 0;
   }
   pre {
     font-family: var(--font-mono);
@@ -546,6 +550,54 @@
     padding-top: 0;
     font-weight: 600;
     color: var(--color-ink-muted);
+  }
+  /* On a phone a table of three or more columns stacks: each row is a block
+     and each cell after the first names its column (ApiTable's StackingTable). */
+  @media (max-width: 47.999rem) {
+    [data-prose-stack],
+    [data-prose-stack] tbody {
+      display: block;
+    }
+    [data-prose-stack] thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    [data-prose-stack] tbody tr {
+      display: grid;
+      gap: var(--space-2);
+      padding-block: var(--space-4);
+      border-bottom: 1px solid var(--color-rule);
+    }
+    [data-prose-stack] tbody tr:first-child {
+      border-top: 1px solid var(--color-rule);
+    }
+    [data-prose-table] [data-prose-stack] td {
+      min-width: 0;
+      padding: 0;
+      border: 0;
+      overflow-wrap: anywhere;
+    }
+    [data-prose-table] [data-prose-stack] .mdx-inline-code {
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+    [data-prose-stack] td:first-child {
+      font-weight: 600;
+    }
+    /* The header row is hidden here, but still read; the label is for the eye. */
+    [data-prose-stack] td:not(:first-child)::before {
+      content: attr(data-label) / "";
+      display: block;
+      font-size: var(--text-micro);
+      line-height: var(--text-micro--line-height);
+      color: var(--color-ink-muted);
+    }
+    [data-prose-stack] td:empty {
+      display: none;
+    }
   }
   [data-prose-tabs] {
     padding: var(--space-2);
@@ -835,6 +887,39 @@
     height: 1.25rem;
   }
 
+  /* A select in the site's own shape: the arrow is an icon laid over it. */
+  [data-ui="select"] {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    min-width: 0;
+    max-width: 100%;
+  }
+  [data-ui="select"] > select {
+    max-width: 100%;
+    min-height: var(--control-lg);
+    padding-inline: var(--space-3) var(--space-10);
+    border: 1px solid var(--color-rule-strong);
+    border-radius: var(--radius-menu);
+    background: var(--color-page);
+    font-size: var(--text-small);
+    color: var(--color-ink);
+    text-overflow: ellipsis;
+    appearance: none;
+  }
+  [data-ui="select"] > [data-ui="icon"] {
+    position: absolute;
+    right: var(--space-3);
+    rotate: 90deg;
+    pointer-events: none;
+  }
+  /* iOS zooms the page into a field set below 16px. */
+  @media (max-width: 47.999rem) {
+    [data-ui="select"] > select {
+      font-size: var(--text-body-docs);
+    }
+  }
+
   /* Docs sidebar / mobile docs nav / TOC entries, and the disclosure row that
      heads each group: 44px on touch widths, 36px from 1024px. */
   :is([data-ui="nav-item"], [data-ui="nav-group"]) {
@@ -851,6 +936,10 @@
       color 150ms var(--ease-out),
       background-color 150ms var(--ease-out);
   }
+  /* Rails and menus scroll, and would clip a ring drawn outside a full-width row. */
+  :is([data-ui="nav-item"], [data-ui="nav-group"]):focus-visible {
+    outline-offset: -2px;
+  }
   [data-ui="nav-item"][data-level="3"] {
     padding-left: var(--space-6);
   }
@@ -864,8 +953,11 @@
   [data-ui="nav-group"]::-webkit-details-marker {
     display: none;
   }
-  [data-ui="nav-group"]:hover {
-    background: var(--color-surface-raised);
+  /* Hover only where there is a pointer: a tapped row would stay grey. */
+  @media (hover: hover) {
+    [data-ui="nav-group"]:hover {
+      background: var(--color-surface-raised);
+    }
   }
   [data-ui="nav-group"] > [data-ui="icon"] {
     color: var(--color-ink-muted);
@@ -891,10 +983,15 @@
     color: var(--color-ink);
     background: var(--color-surface-raised);
   }
-  [data-ui="nav-item"]:is([aria-current="page"], [aria-current="location"]) {
+  [data-ui="nav-item"][aria-current] {
     background: var(--color-relay-tint);
     color: var(--color-relay-ink);
     font-weight: 600;
+  }
+
+  /* The phone and tablet outline: its one row rounds like the box it opens. */
+  [data-mobile-docs-toc] > [data-ui="nav-group"] {
+    border-radius: var(--radius-menu);
   }
 
   /* Icon buttons in the header and mobile menu (44px targets). */
@@ -976,6 +1073,8 @@
     min-width: 0;
     max-width: calc(var(--column-reading) + 2 * var(--site-gutter));
     padding: var(--space-6) var(--site-gutter) var(--space-16);
+    /* A heading's hover link may reach past the column (prose.css). */
+    overflow-x: clip;
   }
   @media (min-width: 48rem) {
     [data-ui="reading-layout"] {
@@ -1173,5 +1272,10 @@
   }
   [data-page-actions] [role="menuitem"] {
     border-radius: var(--radius-control);
+  }
+  [data-page-actions] a[role="menuitem"]::after {
+    font-size: var(--text-small);
+    line-height: var(--text-small--line-height);
+    color: var(--color-ink-muted);
   }
 }

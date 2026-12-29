@@ -185,5 +185,8 @@ describe("updates page", () => {
     const html = renderToStaticMarkup(<Page />)
     expect(html).not.toContain("<form")
     expect(html).toContain("Updates are not open yet. Check back soon.")
+    // Nothing on the page may ask for an email there is no field for.
+    expect(html).not.toMatch(/leave your email|email below/i)
+    expect(html).toContain('href="/blog"')
   })
 })

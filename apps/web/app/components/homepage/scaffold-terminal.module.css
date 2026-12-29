@@ -12,8 +12,11 @@
 .body {
   padding: var(--space-5);
 }
+/* A line that wraps hangs past its prompt. */
 .body p {
   margin: 0;
+  padding-left: var(--space-4);
+  text-indent: calc(-1 * var(--space-4));
 }
 .prompt {
   color: var(--color-panel-accent);
@@ -70,7 +73,8 @@
 }
 .next {
   margin: 0;
-  padding: var(--space-3) var(--space-5);
+  padding: var(--space-3) var(--space-5) var(--space-3) var(--space-9);
+  text-indent: calc(-1 * var(--space-4));
   border-top: 1px solid var(--color-panel-rule);
   background: var(--color-panel-strip);
   color: var(--color-panel-muted);

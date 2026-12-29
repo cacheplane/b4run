@@ -1,7 +1,8 @@
 /* The Agent Workspace window. See app-ui.module.css for the shared pieces.
    1152px and up: three columns, as the app opens. 1024 to 1151: the Background
    panel narrows to one column of tiles. 768 to 1023: the panel is closed, as a
-   smaller window would have it. Below 768: the sidebar, then the open thread. */
+   smaller window would have it. Below 768: the sidebar's first card and its
+   working threads, then the open thread. */
 .window {
   overflow: clip;
   border: 1px solid var(--color-rule);
@@ -70,7 +71,8 @@
 .rows + .rows {
   margin-top: 4px;
 }
-.quietRows {
+/* What a phone's width leaves out: the second card, the other threads, the code. */
+.wideOnly {
   display: none;
 }
 .profile {
@@ -181,18 +183,14 @@
   gap: 8px;
   justify-self: start;
   margin-top: 8px;
-  padding: 8px 12px;
-  border-radius: var(--radius-menu);
-  font-size: 12px;
-  line-height: 16px;
+  min-height: 32px;
+  padding-inline: 12px 16px;
+  border-radius: var(--radius-pill);
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
   color: var(--color-relay-ink);
   background: var(--color-relay-tint);
-}
-.sync > span {
-  display: grid;
-}
-.syncName {
-  font-weight: 600;
 }
 .transcript {
   display: grid;
@@ -214,6 +212,7 @@
   color: var(--color-ink-muted);
 }
 .reply {
+  text-wrap: pretty;
   font-size: 15px;
   line-height: 24px;
 }
@@ -280,6 +279,23 @@
   scale: 0.84;
   border: 1px solid var(--color-ink-muted);
   border-radius: 50%;
+}
+.running {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  line-height: 20px;
+  color: var(--color-ink-muted);
+}
+.running code {
+  margin-right: auto;
+  font-size: 12px;
+  color: var(--color-ink);
+}
+.running code + span {
+  margin-right: 4px;
+  font-family: var(--font-mono);
+  font-size: 12px;
 }
 .composer {
   display: none;
@@ -349,6 +365,21 @@
 .panelTitle > span {
   font-weight: 500;
   color: var(--color-ink-muted);
+}
+.panelToggle {
+  position: relative;
+  display: grid;
+}
+/* The app's mark for a task that failed. */
+.panelToggle::after {
+  content: "";
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--color-danger);
 }
 .stopAll {
   padding: 4px 12px;
@@ -454,7 +485,7 @@
   .searchRow {
     padding-inline: 24px;
   }
-  .quietRows,
+  .wideOnly,
   .composer {
     display: grid;
   }
@@ -473,21 +504,20 @@
     margin-top: 0;
   }
   .transcript {
-    padding: 20px 24px;
-  }
-}
-@media (max-width: 47.999rem) {
-  .code pre {
-    white-space: pre-wrap;
+    padding: 24px;
   }
 }
 @media (min-width: 48rem) and (max-width: 63.999rem) {
+  .running {
+    display: none;
+  }
   .code pre {
     font-size: 11px;
   }
 }
 @media (min-width: 64rem) and (max-width: 71.999rem) {
-  .task[data-outcome="failed"] {
+  .grid > :nth-child(n + 4),
+  .ended + .grid > :nth-child(n + 2) {
     display: none;
   }
 }
@@ -505,6 +535,9 @@
   }
 }
 @media (min-width: 72rem) {
+  .code pre {
+    font-size: 13px;
+  }
   .columns {
     grid-template-columns: 240px minmax(0, 1fr) 300px;
   }

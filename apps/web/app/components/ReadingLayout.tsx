@@ -10,7 +10,7 @@ interface ReadingLayoutProps {
 }
 
 /**
- * Docs and blog posts: a tinted left rail (from 768px), the article column,
+ * Docs: a tinted left rail (from 768px), the article column,
  * and the outline on the right (from 1280px). Geometry is in ui.css under
  * `[data-ui="reading-layout"]`.
  */

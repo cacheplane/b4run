@@ -35,6 +35,15 @@ html {
     outline: var(--ring-width) solid var(--color-focus);
     outline-offset: var(--ring-offset);
   }
+  /* A video fills a frame that clips, and its picture can be any colour, so the
+     frame carries the ring. */
+  video:focus-visible {
+    outline: none;
+  }
+  :has(> video:focus-visible) {
+    outline: var(--ring-width) solid var(--color-focus);
+    outline-offset: var(--ring-offset);
+  }
 }
 
 /* The skip link focuses the main landmark programmatically; it is a target,

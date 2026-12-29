@@ -45,7 +45,7 @@ export const checklist: readonly ChecklistItem[] = [
   {
     id: "schemas",
     title: "Tool schemas",
-    chore: "Describe every tool's input as JSON Schema, and keep it in step with the code.",
+    chore: "Write a JSON Schema for each tool, in step with its code.",
     handledBy: "b4 typegen reads the tool's TypeScript types and its doc comment.",
     file: "src/app/hello/tools/greet.ts",
     code: "/** Greet someone by name. */\nexport default async (input: { readonly name: string }) => {",
@@ -135,8 +135,7 @@ export const checklist: readonly ChecklistItem[] = [
   {
     id: "persistence",
     title: "Persistence",
-    chore:
-      "Share threads and checkpoints across servers, and keep them when a container is replaced.",
+    chore: "Share threads and checkpoints across servers and containers.",
     handledBy:
       "@b4run/postgres-storage gives you the checkpointer, the thread store and the permission store.",
     file: "b4.config.ts",

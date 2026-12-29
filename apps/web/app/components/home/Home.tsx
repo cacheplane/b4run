@@ -137,8 +137,8 @@ async function BuildYourOwn() {
           <div data-ui="section-heading" className={styles.buildHeading}>
             <h2 id="build-title">An agent is a folder.</h2>
             <p>
-              Build your own with B4, my TypeScript framework. Tools, planning, memory, skills,
-              subagents and evals are files you add to it.
+              Build your own with B4, a TypeScript framework. Each part, from tools to evals, is a
+              file you add.
             </p>
           </div>
           <div className={styles.buildActions}>
@@ -191,7 +191,7 @@ function HowItWorks() {
               </svg>
             </div>
             <h3>Your Mac runs the agents</h3>
-            <p>Codex, Claude Code and your B4 projects start here and work in your folders.</p>
+            <p>Codex, Claude Code and your B4 agents work in your folders.</p>
           </li>
           <li>
             <div className={styles.art}>
@@ -206,7 +206,7 @@ function HowItWorks() {
               </svg>
             </div>
             <h3>The hub stores and relays</h3>
-            <p>It keeps synced conversations and project snapshots. It never runs an agent.</p>
+            <p>It keeps conversations and project snapshots. It never runs an agent.</p>
           </li>
           <li>
             <div className={styles.art}>
@@ -219,9 +219,7 @@ function HowItWorks() {
               </svg>
             </div>
             <h3>Your phone shows and answers</h3>
-            <p>
-              The iPhone app is coming soon. It will show your threads and send answers to the Mac.
-            </p>
+            <p>An iPhone app, coming soon, to read threads and send your answers.</p>
           </li>
         </ol>
       </div>

@@ -73,7 +73,7 @@ function QuickLinks({
 }) {
   return (
     <section aria-labelledby={id}>
-      <h2 id={id} className="mb-4 text-h3">
+      <h2 id={id} className="mb-4 text-h2">
         {heading}
       </h2>
       <ul data-ui="rows" className={styles.links}>
@@ -97,7 +97,7 @@ export default function DocsHome() {
       <JsonLd data={webPageJsonLd(page)} />
       <JsonLd data={breadcrumbJsonLd(page)} />
       <header className={styles.intro}>
-        <h1 className="text-section">Use the app, or build your own agent.</h1>
+        <h1 className="text-h1">Use the app, or build your own agent.</h1>
         <p className="text-lede">
           Agent Workspace puts the agents on your Mac in one place. B4 is the TypeScript framework
           for building new ones.

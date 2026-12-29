@@ -54,6 +54,11 @@ describe("blog post cards", () => {
     expect(markup).not.toContain("eyebrow")
   })
 
+  it("titles a card with an h3 under a section heading", () => {
+    const markup = renderToStaticMarkup(createElement(PostCard, { post: validPost, heading: "h3" }))
+    expect(markup).toContain("<h3>A valid post</h3>")
+  })
+
   it("links the older post as previous and the newer as next", () => {
     const posts = ["new", "mid", "old"].map((slug) => ({ ...validPost, slug, title: slug }))
     const nav = (slug: string) => renderToStaticMarkup(createElement(PostPrevNext, { slug, posts }))

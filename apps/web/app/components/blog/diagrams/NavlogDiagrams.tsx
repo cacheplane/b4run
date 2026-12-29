@@ -363,7 +363,7 @@ export function NavlogStackDiagram() {
         h={80}
         kind="app"
         title="weather"
-        lines={["METAR · TAF", "winds · advisories"]}
+        lines={["METAR · TAF", "winds, advisories"]}
       />
       <Box
         x={COL[1]}
@@ -596,7 +596,7 @@ export function NavlogRunDiagram() {
         h={56}
         kind="app"
         title="getMetar · getTaf"
-        lines={["winds · advisories"]}
+        lines={["winds, advisories"]}
       />
       <Box
         x={LX[3] ?? 0}

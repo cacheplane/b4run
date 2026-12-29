@@ -3,18 +3,15 @@
 import {
   Children,
   createContext,
-  Fragment,
   type HTMLAttributes,
   isValidElement,
   type ReactNode,
-  type RefObject,
   useContext,
-  useEffect,
   useRef,
-  useState,
 } from "react"
 import { copyCodeEventFor, track } from "../../lib/analytics/client"
 import { CopyStatus, useCopyFeedback } from "../copy-feedback"
+import { breakable } from "../docs/breakable"
 import { Icon } from "../ui/Icon"
 
 interface PreProps extends HTMLAttributes<HTMLPreElement> {
@@ -68,11 +65,9 @@ export function Pre({ children, className, ...rest }: PreProps) {
 
   if (headless) {
     return (
-      <ScrollEdges scrollerRef={ref}>
-        <pre ref={ref} {...(className ? { className } : {})} {...rest}>
-          {children}
-        </pre>
-      </ScrollEdges>
+      <pre ref={ref} {...(className ? { className } : {})} {...rest}>
+        {children}
+      </pre>
     )
   }
 
@@ -89,11 +84,9 @@ export function Pre({ children, className, ...rest }: PreProps) {
           />
         }
       />
-      <ScrollEdges scrollerRef={ref}>
-        <pre ref={ref} {...(className ? { className } : {})} {...rest}>
-          {children}
-        </pre>
-      </ScrollEdges>
+      <pre ref={ref} {...(className ? { className } : {})} {...rest}>
+        {children}
+      </pre>
     </div>
   )
 }
@@ -112,26 +105,9 @@ export function CodeHeaderRow({
 }) {
   return (
     <div data-code-header>
-      {/* Tabs wrap onto a second row rather than scroll: a scrolling strip
-          is a keyboard-unreachable scroll region (axe scrollable-region-focusable). */}
-      <div className="flex min-w-0 flex-wrap items-center gap-x-4">{left}</div>
+      <div>{left}</div>
       <div>{right}</div>
     </div>
-  )
-}
-
-/** File paths may break after each "/" before any mid-name break. */
-function breakablePath(label: string): ReactNode {
-  const parts = label.split("/")
-  return parts.map((part, i) =>
-    i < parts.length - 1 ? (
-      // biome-ignore lint/suspicious/noArrayIndexKey: path segments are positional
-      <Fragment key={i}>
-        {part}/<wbr />
-      </Fragment>
-    ) : (
-      part
-    ),
   )
 }
 
@@ -161,13 +137,13 @@ export function TabPill({
         {...(id ? { id } : {})}
         {...(controls ? { "aria-controls": controls } : {})}
       >
-        {breakablePath(label)}
+        {label}
       </button>
     )
   }
   return (
     <span data-code-tab data-active={active}>
-      {breakablePath(label)}
+      {breakable(label)}
     </span>
   )
 }
@@ -201,46 +177,6 @@ export function CopyButton({
         <Icon name={copied ? "check" : "copy"} />
       </button>
     </span>
-  )
-}
-
-/**
- * Wraps a horizontally scrolling `<pre>` with a hairline on whichever edge has
- * more code beyond it, so clipped lines read as scrollable ([data-code-edge]
- * in ui.css).
- */
-function ScrollEdges({
-  scrollerRef,
-  children,
-}: {
-  readonly scrollerRef: RefObject<HTMLPreElement | null>
-  readonly children: ReactNode
-}) {
-  const [edges, setEdges] = useState({ start: false, end: false })
-  useEffect(() => {
-    const scroller = scrollerRef.current
-    if (!scroller) return
-    const update = () => {
-      const max = scroller.scrollWidth - scroller.clientWidth
-      const start = scroller.scrollLeft > 1
-      const end = max - scroller.scrollLeft > 1
-      setEdges((prev) => (prev.start === start && prev.end === end ? prev : { start, end }))
-    }
-    update()
-    scroller.addEventListener("scroll", update, { passive: true })
-    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(update)
-    observer?.observe(scroller)
-    return () => {
-      scroller.removeEventListener("scroll", update)
-      observer?.disconnect()
-    }
-  }, [scrollerRef])
-  return (
-    <div className="relative">
-      {children}
-      {edges.start ? <span aria-hidden data-code-edge="start" /> : null}
-      {edges.end ? <span aria-hidden data-code-edge="end" /> : null}
-    </div>
   )
 }
 

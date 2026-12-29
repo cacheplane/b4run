@@ -17,14 +17,20 @@ function stopFlip(flip: { current: Flip | null }) {
   gsap.set(targets, { clearProps: "opacity,transform" })
 }
 
+/**
+ * Two lists of six, one per desktop column, so opening a tile only moves the
+ * tiles below it and never stretches its neighbour.
+ */
+const HALF = checklist.length / 2
+const COLUMNS = [checklist.slice(0, HALF), checklist.slice(HALF)] as const
+
 const EVERY_ID: ReadonlySet<ChecklistId> = new Set(checklist.map((item) => item.id))
 
 /**
  * The production checklist: twelve tiles, each a toggle button that turns its
  * tile over to show what handles that part. The server renders every tile
  * turned over, so the answers are there without JavaScript; the island turns
- * them back once it runs. Each tile's two faces share one grid cell, so a
- * turn never moves the page. The state and the announcement change at once;
+ * them back once it runs. A tile is the height of the face it shows. The state and the announcement change at once;
  * the 300ms rotateY only moves pixels, and the next turn kills it.
  */
 export function ProductionChecklist() {
@@ -134,64 +140,68 @@ export function ProductionChecklist() {
           Handled.
         </span>
       </p>
-      <ol className={styles.grid}>
-        {checklist.map((item) => {
-          const on = open.has(item.id)
-          return (
-            <li key={item.id} className={styles.tile} data-item={item.id} data-open={on}>
-              <button
-                type="button"
-                className={styles.toggle}
-                data-toggle={item.id}
-                aria-pressed={on}
-                onClick={() => toggle(item)}
-              >
-                <span>{item.title}</span>
-                <span className={styles.sign} aria-hidden="true">
-                  {on ? "−" : "+"}
-                </span>
-              </button>
-              <div className={styles.faces}>
-                <p
-                  className={styles.face}
-                  data-face="chore"
-                  data-active={!on}
-                  aria-hidden={on ? true : undefined}
-                  inert={on ? true : undefined}
-                >
-                  {item.chore}
-                </p>
-                <div
-                  className={styles.face}
-                  data-face="handled"
-                  data-active={on}
-                  aria-hidden={on ? undefined : true}
-                  inert={on ? undefined : true}
-                >
-                  <p className={styles.answer}>{item.handledBy}</p>
-                  <pre className={styles.code}>
-                    {item.file && <span className={styles.file}>{item.file}</span>}
-                    <code>
-                      {item.code.split("\n").map((line, lineIndex) => (
-                        // biome-ignore lint/suspicious/noArrayIndexKey: An excerpt is static; a line's index is its identity.
-                        <Fragment key={lineIndex}>
-                          {lineIndex > 0 && "\n"}
-                          <span className={styles.codeLine} data-hang={hangFor(line)}>
-                            {line}
-                          </span>
-                        </Fragment>
-                      ))}
-                    </code>
-                  </pre>
-                  <a data-ui="text-link" href={item.docsHref}>
-                    {item.docsLabel}
-                  </a>
-                </div>
-              </div>
-            </li>
-          )
-        })}
-      </ol>
+      <div className={styles.grid}>
+        {COLUMNS.map((column, columnIndex) => (
+          <ol key={column[0]?.id} className={styles.column} start={columnIndex * HALF + 1}>
+            {column.map((item) => {
+              const on = open.has(item.id)
+              return (
+                <li key={item.id} className={styles.tile} data-item={item.id} data-open={on}>
+                  <button
+                    type="button"
+                    className={styles.toggle}
+                    data-toggle={item.id}
+                    aria-pressed={on}
+                    onClick={() => toggle(item)}
+                  >
+                    <span>{item.title}</span>
+                    <span className={styles.sign} aria-hidden="true">
+                      {on ? "−" : "+"}
+                    </span>
+                  </button>
+                  <div className={styles.faces}>
+                    <p
+                      className={styles.face}
+                      data-face="chore"
+                      data-active={!on}
+                      aria-hidden={on ? true : undefined}
+                      inert={on ? true : undefined}
+                    >
+                      {item.chore}
+                    </p>
+                    <div
+                      className={styles.face}
+                      data-face="handled"
+                      data-active={on}
+                      aria-hidden={on ? undefined : true}
+                      inert={on ? undefined : true}
+                    >
+                      <p className={styles.answer}>{item.handledBy}</p>
+                      <pre className={styles.code}>
+                        {item.file && <span className={styles.file}>{item.file}</span>}
+                        <code>
+                          {item.code.split("\n").map((line, lineIndex) => (
+                            // biome-ignore lint/suspicious/noArrayIndexKey: An excerpt is static; a line's index is its identity.
+                            <Fragment key={lineIndex}>
+                              {lineIndex > 0 && "\n"}
+                              <span className={styles.codeLine} data-hang={hangFor(line)}>
+                                {line}
+                              </span>
+                            </Fragment>
+                          ))}
+                        </code>
+                      </pre>
+                      <a data-ui="text-link" href={item.docsHref}>
+                        {item.docsLabel}
+                      </a>
+                    </div>
+                  </div>
+                </li>
+              )
+            })}
+          </ol>
+        ))}
+      </div>
       <p className="sr-only" aria-live="polite">
         {announcement}
       </p>

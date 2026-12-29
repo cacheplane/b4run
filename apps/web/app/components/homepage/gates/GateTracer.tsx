@@ -45,8 +45,8 @@ const FILE_IDS: readonly ConfigFileId[] = ["route", "config"]
 /**
  * The four-gate call tracer. Picking a call sets every label, attribute and
  * the announcement at once; the GSAP timeline only walks the eye across the
- * gates, and the next pick kills it. Every board and file stays mounted in one
- * grid cell, so nothing moves the page.
+ * gates, and the next pick kills it. Every board and file stays mounted; only
+ * the active ones take space.
  */
 export function GateTracer({ files, whyLines }: GatesData) {
   const name = useId()

@@ -24,6 +24,7 @@
 }
 @container (min-width: 900px) {
   .split {
+    --code-inset: var(--space-6);
     grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
   }
 }

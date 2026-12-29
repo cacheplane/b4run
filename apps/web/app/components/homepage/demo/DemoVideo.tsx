@@ -39,7 +39,7 @@ export function DemoVideo() {
             </AutoplayVideo>
           </div>
           <figcaption className={demo.links}>
-            <SiteLink data-ui="text-link" href={NAVLOG_DEMO_URL} data-cta-id="home_live_demo">
+            <SiteLink data-ui="text-link" href={NAVLOG_DEMO_URL} data-cta-id="framework_live_demo">
               Fly it live
             </SiteLink>
             <SiteLink data-ui="text-link" href="/blog/how-we-built-navlog">

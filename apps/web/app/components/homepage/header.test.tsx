@@ -39,11 +39,12 @@ it("aligns the header with each page's column", () => {
     const html = renderToString(<HeaderInner repoUrl="https://github.com/cacheplane/b4run" />)
     return /data-layout="([a-z]+)"/.exec(html)?.[1]
   }
-  expect(layout("/")).toBe("home")
+  expect(layout("/")).toBe("site")
   expect(layout("/blog")).toBe("site")
   expect(layout("/blog/tags/agents")).toBe("site")
-  expect(layout("/blog/why-we-built-b4")).toBe("reading")
-  expect(layout("/docs/getting-started")).toBe("reading")
+  // A post keeps the container, so its header, article and footer share an edge.
+  expect(layout("/blog/why-we-built-b4")).toBe("site")
+  expect(layout("/docs/getting-started")).toBe("docs")
 })
 
 it("labels the main nav and offers docs search on every page", () => {

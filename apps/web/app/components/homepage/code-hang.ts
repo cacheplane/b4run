@@ -48,12 +48,22 @@ export function hangForHtml(html: string): number {
 }
 
 /**
- * A shell command line ending in ` \` shows the space before the backslash
- * as a no-break space, so the `\` never wraps onto a line of its own. Display
+ * A shell command line ending in ` \` or ` .` shows the space before it as a
+ * no-break space, so the last character never wraps onto a line of its own. Display
  * only: the command text itself keeps its ordinary space.
  */
 export function keepContinuation(line: string): string {
-  return line.replace(/ \\$/, "\u00a0\\")
+  return line.replace(/ ([\\.])$/, "\u00a0$1")
+}
+
+/** The path's last segment never breaks at its own hyphen (`charts/b4-app`). */
+function keepHead(part: string): ReactNode[] {
+  const head = /^[^ ]+/.exec(part)?.[0] ?? ""
+  if (!head.includes("-") || head.length > 22) return [part]
+  return [
+    createElement("span", { key: "head", className: "whitespace-nowrap" }, head),
+    part.slice(head.length),
+  ]
 }
 
 /**
@@ -69,6 +79,6 @@ export function withPathBreaks(line: string): ReactNode {
   return parts.map((part, i) =>
     i < last
       ? createElement(Fragment, { key: i }, `${part}/`, createElement("wbr"))
-      : createElement(Fragment, { key: i }, part),
+      : createElement(Fragment, { key: i }, ...keepHead(part)),
   )
 }

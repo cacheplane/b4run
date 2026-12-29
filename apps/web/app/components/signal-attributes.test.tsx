@@ -7,6 +7,7 @@ import { track } from "../lib/analytics/client"
 import { CTA_IDS, SIGNAL_SURFACES } from "../lib/analytics/events"
 import { CopyPromptButton } from "./CopyPromptButton"
 import { HeaderInner } from "./HeaderInner"
+import { DeveloperHome } from "./homepage/DeveloperHome"
 import { MobileMenu } from "./MobileMenu"
 
 vi.mock("../lib/analytics/client", () => ({ track: vi.fn() }))
@@ -47,6 +48,20 @@ it.each([true, false])(
     for (const s of surfaces) expect(SIGNAL_SURFACES as readonly (string | null)[]).toContain(s)
   },
 )
+
+it("gives /framework its own surface and call-to-action ids", async () => {
+  document.body.innerHTML = renderToStaticMarkup(await DeveloperHome())
+  expect(document.querySelector("main")?.getAttribute("data-signal-surface")).toBe("framework")
+  const ids = [...document.querySelectorAll("[data-cta-id]")].map((e) =>
+    e.getAttribute("data-cta-id"),
+  )
+  expect(ids).toEqual([
+    "framework_get_started",
+    "framework_live_demo",
+    "framework_get_started_closing",
+  ])
+  for (const id of ids) expect(CTA_IDS as readonly (string | null)[]).toContain(id)
+})
 
 // The header renders the mobile menu, which holds its one install chip.
 it.each([

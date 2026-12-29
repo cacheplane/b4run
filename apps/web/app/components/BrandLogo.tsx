@@ -6,9 +6,10 @@ interface Props {
   readonly imageClassName?: string
   /** `dark` is the black logo for light surfaces; `light` (default) the white one for dark. */
   readonly variant?: "light" | "dark"
+  readonly onClick?: () => void
 }
 
-export function BrandLogo({ className, imageClassName, variant = "light" }: Props) {
+export function BrandLogo({ className, imageClassName, variant = "light", onClick }: Props) {
   const src =
     variant === "dark"
       ? "/brand/b4-logo-horizontal-black.svg"
@@ -18,6 +19,7 @@ export function BrandLogo({ className, imageClassName, variant = "light" }: Prop
       href="/"
       className={`inline-flex min-h-11 shrink-0 items-center text-ink ${className ?? ""}`}
       aria-label="B4.run home"
+      {...(onClick ? { onClick } : {})}
     >
       <Image
         src={src}

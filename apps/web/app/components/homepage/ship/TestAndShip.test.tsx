@@ -83,7 +83,9 @@ it("renders both halves complete on the server, with nothing announced", () => {
   expect(panels[0]?.textContent).toContain("wrote .b4/build/server.mjs")
   expect(panels.at(-1)?.textContent).toContain("helm install b4-app")
   expect(panels.slice(1).every((panel) => panel.getAttribute("aria-hidden") === "true")).toBe(true)
-  expect(container.textContent).toContain("Setting build.targets replaces them.")
+  expect(container.textContent).toContain(
+    "Defaults to node and langsmith until you set build.targets.",
+  )
   // No element starts hidden by an inline style: the no-JS page is complete.
   expect(container.querySelector("[style]")).toBeNull()
   // ui.css pads every `pre [data-line]` for docs code blocks; the log must not match it.

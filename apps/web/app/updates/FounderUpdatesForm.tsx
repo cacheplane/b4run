@@ -72,7 +72,7 @@ export function FounderUpdatesForm() {
 
   if (state === "done") {
     return (
-      <p role="status" className="mt-8 text-ink">
+      <p role="status" data-ui="panel" className="mt-8">
         Thanks. Watch for a note from Brian.
       </p>
     )
@@ -81,11 +81,7 @@ export function FounderUpdatesForm() {
   const field =
     "min-h-11 w-full rounded-control border border-rule-strong bg-page px-3 py-2 text-body-docs font-normal text-ink"
   return (
-    <form
-      onSubmit={onSubmit}
-      data-ui="panel"
-      className="mt-8 flex max-w-(--prose-max) flex-col gap-5"
-    >
+    <form onSubmit={onSubmit} data-ui="panel" className="mt-8 flex flex-col gap-5">
       <label className="flex flex-col gap-2 text-small font-semibold text-ink">
         Email
         <input
@@ -106,7 +102,7 @@ export function FounderUpdatesForm() {
           rows={4}
           value={message}
           onChange={(event) => setMessage(event.target.value)}
-          className={field}
+          className={`${field} resize-y`}
         />
       </label>
       <input

@@ -134,7 +134,7 @@ export function TestReplay() {
           {testReplay.app}
         </p>
         <pre
-          className={demo.code}
+          className={`${demo.code} ${styles.log}`}
           role="log"
           aria-live="off"
           aria-label={`Recorded output in ${testReplay.app}`}
@@ -167,6 +167,14 @@ export function TestReplay() {
             ))}
           </code>
         </pre>
+        <div className={styles.note}>
+          <p className={styles.noteRow}>
+            <span>Both runs answer from a scripted reply in the scaffold.</span>
+            <a data-ui="text-link" href="/docs/testing-agents#fixture-script">
+              script() fixtures
+            </a>
+          </p>
+        </div>
       </div>
       <p className="sr-only" aria-live="polite">
         {announcement}

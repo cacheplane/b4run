@@ -34,7 +34,7 @@ export function TestAndShip({
           <div className={styles.column}>
             <h3 className={`text-h3 ${styles.columnTitle}`}>b4 build</h3>
             <p className={styles.columnNote}>
-              node and langsmith are the defaults. Setting build.targets replaces them.
+              Defaults to node and langsmith until you set build.targets.
             </p>
             <DeployTargets code={code} />
           </div>

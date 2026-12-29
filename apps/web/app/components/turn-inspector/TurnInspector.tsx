@@ -9,6 +9,7 @@ import {
   playbackAction,
 } from "../../../lib/turn-inspector/playback"
 import { stateAt } from "../../../lib/turn-inspector/replay"
+import { Icon } from "../ui/Icon"
 import { ActivityDetails } from "./ActivityDetails"
 import { ConversationPane } from "./ConversationPane"
 import styles from "./inspector.module.css"
@@ -160,21 +161,24 @@ export function TurnInspector({
           <div className={styles.toolbar}>
             <strong>Conversation</strong>
             <label>
-              Turn{" "}
-              <select
-                value={playback.selectedTurnId ?? ""}
-                onChange={(e) => {
-                  if (e.target.value) dispatch({ type: "selectTurn", id: e.target.value })
-                  else setPlayback((p) => ({ ...p, selectedTurnId: null }))
-                }}
-              >
-                <option value="">All turns</option>
-                {state.turns.map((t) => (
-                  <option key={t.id} value={t.id}>
-                    {t.id}
-                  </option>
-                ))}
-              </select>
+              <span>Turn</span>{" "}
+              <span data-ui="select">
+                <select
+                  value={playback.selectedTurnId ?? ""}
+                  onChange={(e) => {
+                    if (e.target.value) dispatch({ type: "selectTurn", id: e.target.value })
+                    else setPlayback((p) => ({ ...p, selectedTurnId: null }))
+                  }}
+                >
+                  <option value="">All turns</option>
+                  {state.turns.map((t) => (
+                    <option key={t.id} value={t.id}>
+                      {t.id}
+                    </option>
+                  ))}
+                </select>
+                <Icon name="chevronRight" />
+              </span>
             </label>
             <fieldset className={styles.mobileTabs} aria-label="Inspector pane">
               <button
@@ -203,7 +207,9 @@ export function TurnInspector({
                 setFollow(el.scrollHeight - el.scrollTop - el.clientHeight < 24)
               }}
             >
-              {state.items.length === 0 && <p>Choose Next event to begin.</p>}
+              {state.items.length === 0 && (
+                <p className={styles.empty}>Choose Next event to begin.</p>
+              )}
               <ConversationPane
                 state={state}
                 turnId={playback.selectedTurnId}

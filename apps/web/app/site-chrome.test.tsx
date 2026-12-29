@@ -5,7 +5,8 @@ import type { ComponentType, ReactNode } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, it, vi } from "vitest"
 import { useMDXComponents } from "../mdx-components"
-import { CodeHeaderRow, TabPill } from "./components/mdx/CodeBlock"
+import { TabPill } from "./components/mdx/CodeBlock"
+import { CodeGroup } from "./components/mdx/CodeGroup"
 import { ReadingLayout } from "./components/ReadingLayout"
 import RootLayout from "./layout"
 
@@ -94,6 +95,7 @@ describe("skip link and landmarks", () => {
     for (const path of [
       "components/homepage/DeveloperHome.tsx",
       "blog/page.tsx",
+      "blog/[slug]/page.tsx",
       "blog/tags/[tag]/page.tsx",
       "not-found.tsx",
     ]) {
@@ -131,13 +133,22 @@ describe("keyboard-reachable scroll regions", () => {
     expect(wrapper?.getAttribute("tabindex")).toBe("0")
   })
 
-  it("wraps code tabs onto a new row instead of scrolling them", () => {
-    const html = renderToStaticMarkup(<CodeHeaderRow left={<span>a.ts</span>} right={null} />)
+  it("scrolls code tabs in one row that the selected, focusable tab makes reachable", () => {
+    const html = renderToStaticMarkup(
+      <CodeGroup>
+        <pre data-language="ts">
+          <code>const a = 1</code>
+        </pre>
+        <pre data-language="js">
+          <code>var a = 1</code>
+        </pre>
+      </CodeGroup>,
+    )
     const strip = new DOMParser()
       .parseFromString(html, "text/html")
-      .querySelector("[data-code-header] > div")
-    expect(strip?.className).toContain("flex-wrap")
-    expect(read("styles/prose.css")).not.toMatch(/\[data-code-header\][^{]*\{[^}]*overflow-x: auto/)
+      .querySelector("[data-code-tabs][role='tablist']")
+    expect(strip?.querySelectorAll('[role="tab"][tabindex="0"]')).toHaveLength(1)
+    expect(read("styles/ui.css")).toMatch(/\[data-code-tabs\] \{[^}]*overflow-x: auto/)
   })
 
   it("shows the source panel on marketing pages with the docs' code frame", () => {

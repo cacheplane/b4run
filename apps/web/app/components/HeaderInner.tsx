@@ -30,10 +30,6 @@ function GitHubIcon() {
   )
 }
 
-function isReadingLayout(pathname: string): boolean {
-  return pathname.startsWith("/docs") || /^\/blog\/(?!tags(\/|$))[^/]+\/?$/.test(pathname)
-}
-
 const preloadSearch = () => void loadDocsSearchIndex().catch(() => {})
 
 function MobileDocsSearchButton() {
@@ -96,9 +92,9 @@ export function HeaderInner({ repoUrl }: HeaderInnerProps) {
   const pathname = usePathname()
 
   // Same header everywhere; only its width tracks the page layout underneath:
-  // docs and blog posts are full-bleed reading layouts, everything else uses
-  // the shared container.
-  const layout = pathname === "/" ? "home" : isReadingLayout(pathname) ? "reading" : "site"
+  // docs run edge to edge beside their sidebar, everything else (the home page,
+  // the blog, the text pages) sits in the shared container with the footer.
+  const layout = pathname.startsWith("/docs") ? "docs" : "site"
 
   return (
     <header data-layout={layout} data-signal-surface="header" className={styles.header}>

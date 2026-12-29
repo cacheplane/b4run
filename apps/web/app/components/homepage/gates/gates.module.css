@@ -83,14 +83,15 @@
   margin-top: var(--space-4);
 }
 
-/* Gutter and code in two columns, so a wrapped line stays right of the gutter. */
+/* The gutter is the inset itself, so the code shares its edge with the file name
+   and the caption, and a wrapped line stays right of the gutter. */
 .code {
   padding-inline: 0;
 }
 .line {
   display: grid;
   padding-right: var(--space-5);
-  grid-template-columns: 3ch minmax(0, 1fr);
+  grid-template-columns: var(--code-inset) minmax(0, 1fr);
   min-height: 1lh;
 }
 .gutter {
@@ -104,7 +105,7 @@
 }
 .explain {
   margin: 0;
-  padding: var(--space-4) var(--space-5) var(--space-2);
+  padding: var(--space-4) var(--code-inset) var(--space-2);
   border-top: 1px solid var(--color-panel-rule);
   font-size: var(--text-small);
   line-height: var(--text-small--line-height);
@@ -115,9 +116,44 @@
   display: flex;
 }
 
+/* On the narrowest phones the longest state drops under its check. */
+@container (max-width: 300px) {
+  .gate {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .gateState {
+    justify-self: start;
+  }
+  .gate:not(
+      [data-state="passed"],
+      [data-state="contained"],
+      [data-state="waiting"],
+      [data-state="stopped"]
+    )
+    .gateState {
+    padding-left: 0;
+  }
+}
 @container (min-width: 900px) {
   .split {
+    --code-inset: var(--space-6);
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  /* The checks share the height the config sets, so the tinted side is full. */
+  .split > :first-child {
+    display: flex;
+    flex-direction: column;
+  }
+  .split > :first-child > :last-child {
+    flex: 1;
+  }
+  .gates {
+    display: grid;
+    flex: 1;
+    grid-auto-rows: 1fr;
+  }
+  .gate {
+    align-content: center;
   }
   /* The caption sits on the panel's lower edge. */
   .split > :last-child > :last-child {

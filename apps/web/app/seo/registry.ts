@@ -618,7 +618,7 @@ export const DOCS_SEO_ENTRIES = [
   },
   {
     path: "/docs/app",
-    title: "What is b4app?",
+    title: "What is Agent Workspace?",
     description:
       "Bring Codex, Claude Code, and B4 conversations into one workspace on your Mac, with projects and an iPhone companion.",
     sourcePath: "apps/web/content/docs/app/index.mdx",
@@ -634,56 +634,56 @@ export const DOCS_SEO_ENTRIES = [
     path: "/docs/app/codex",
     title: "Connect Codex",
     description:
-      "Connect the Codex runtime installed on your Mac to b4app, check its login, and choose a project for your first conversation.",
+      "Connect the Codex runtime installed on your Mac to Agent Workspace, check its login, and choose a project for your first conversation.",
     sourcePath: "apps/web/content/docs/app/codex.mdx",
   },
   {
     path: "/docs/app/claude-code",
     title: "Connect Claude Code",
     description:
-      "Connect your existing Claude Code installation to b4app and understand where runtime authentication and project access are managed.",
+      "Connect your existing Claude Code installation to Agent Workspace and understand where runtime authentication and project access are managed.",
     sourcePath: "apps/web/content/docs/app/claude-code.mdx",
   },
   {
     path: "/docs/app/first-conversation",
     title: "Your first conversation",
     description:
-      "Start a b4app conversation and follow your request through a turn, tool activity, an approval, and the agent response.",
+      "Start an Agent Workspace conversation and follow your request through a turn, tool activity, an approval, and the agent response.",
     sourcePath: "apps/web/content/docs/app/first-conversation.mdx",
   },
   {
     path: "/docs/app/manage-work",
     title: "Manage your work",
     description:
-      "Organize b4app projects and conversations so you can find work, follow its progress, and return to a thread with its context.",
+      "Organize Agent Workspace projects and conversations so you can find work, follow its progress, and return to a thread with its context.",
     sourcePath: "apps/web/content/docs/app/manage-work.mdx",
   },
   {
     path: "/docs/app/iphone",
-    title: "Use b4app on your iPhone",
+    title: "Use Agent Workspace on your iPhone",
     description:
-      "Understand how the b4app iPhone companion follows conversations running on your Mac, including pairing, sync, and availability.",
+      "Understand how the Agent Workspace iPhone companion follows conversations running on your Mac, including pairing, sync, and availability.",
     sourcePath: "apps/web/content/docs/app/iphone.mdx",
   },
   {
     path: "/docs/app/accounts-and-data",
     title: "Accounts, privacy, and sync",
     description:
-      "Understand the b4app account, provider credentials, local conversation data, and what sync means for your Mac and iPhone.",
+      "Understand the Agent Workspace account, provider credentials, local conversation data, and what sync means for your Mac and iPhone.",
     sourcePath: "apps/web/content/docs/app/accounts-and-data.mdx",
   },
   {
     path: "/docs/app/troubleshooting",
     title: "Troubleshooting",
     description:
-      "Match b4app connection, login, and conversation states to concrete recovery steps, starting with the runtime on your Mac.",
+      "Match Agent Workspace connection, login, and conversation states to concrete recovery steps, starting with the runtime on your Mac.",
     sourcePath: "apps/web/content/docs/app/troubleshooting.mdx",
   },
   {
     path: "/docs/app/b4-agents",
     title: "Use a B4 agent",
     description:
-      "Connect a B4 server to b4app, explore the maintained Navlog example, and continue into the framework guides for building agents.",
+      "Connect a B4 server to Agent Workspace, explore the maintained Navlog example, and continue into the framework guides for building agents.",
     sourcePath: "apps/web/content/docs/app/b4-agents.mdx",
   },
 ] as const satisfies readonly DocsSeoEntry[]

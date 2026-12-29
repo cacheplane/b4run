@@ -2,7 +2,7 @@ import type { ReactNode } from "react"
 import ui from "./app-ui.module.css"
 
 /** A thread's state, as Agent Workspace marks it. The shape carries the state. */
-export type MarkState = "approve" | "reply" | "failed" | "finished" | "working"
+export type MarkState = "approve" | "reply" | "failed" | "finished" | "working" | "stopped"
 
 const FIGURES: Record<MarkState, ReactNode> = {
   approve: (
@@ -29,6 +29,7 @@ const FIGURES: Record<MarkState, ReactNode> = {
       <path d="m4.1 6.1 1.3 1.3 2.5-2.7" className={ui.markLine} />
     </>
   ),
+  stopped: <path d="M3 6h6" className={ui.markLine} />,
   working: (
     <>
       <circle cx="6" cy="6" r="4.4" className={ui.markTrack} />

@@ -66,11 +66,11 @@
   --font-sans: var(--font-hanken), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-jetbrains-mono), ui-monospace, "SFMono-Regular", monospace;
 
-  --text-display: clamp(42px, 5vw, 64px); /* home h1 */
+  --text-display: clamp(42px, 5vw, 64px); /* marketing page h1: /, /framework, /app/download */
   --text-display--line-height: 1.04;
   --text-display--font-weight: 600;
   --text-display--letter-spacing: -0.035em;
-  --text-section: clamp(34px, 4vw, 48px); /* marketing section h2, marketing page h1 */
+  --text-section: clamp(34px, 4vw, 48px); /* marketing section h2 */
   --text-section--line-height: 1.08;
   --text-section--font-weight: 600;
   --text-section--letter-spacing: -0.035em;

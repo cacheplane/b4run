@@ -87,15 +87,15 @@ export function SchemaPlayground({
         <section className={styles.pane} aria-label="greet.ts source">
           <p className={styles.paneLabel}>src/app/hello/tools/greet.ts</p>
           {/* Every variant stays mounted, stacked in one grid cell, so the
-              tallest one reserves the space and toggling never shifts layout.
-              Only the active variant is visible or reachable. */}
+              tallest one reserves the space while the tour is pinned. Only
+              the active variant is visible or reachable. */}
           <div className={demo.stage}>
             {variants.map((item) => {
               const active = item.id === variant.id
               return (
                 <pre
                   key={item.id}
-                  className={`${demo.code} ${styles.code}`}
+                  className={`${demo.code} ${styles.code} ${styles.variant}`}
                   data-active={active}
                   aria-hidden={active ? undefined : true}
                   inert={active ? undefined : true}
@@ -128,7 +128,7 @@ export function SchemaPlayground({
               return (
                 <pre
                   key={item.id}
-                  className={`${demo.code} ${styles.code}`}
+                  className={`${demo.code} ${styles.code} ${styles.variant} ${styles.schema}`}
                   data-active={active}
                   aria-hidden={active ? undefined : true}
                   inert={active ? undefined : true}

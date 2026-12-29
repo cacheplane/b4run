@@ -41,11 +41,35 @@ export function collectDocsHeadings(root: ParentNode = document): {
   return { headings, elements }
 }
 
+/** Where a jump puts a heading: the page's scroll padding, plus rounding slack. */
+function readingLine(): number {
+  const padding = Number.parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop)
+  return (Number.isFinite(padding) ? padding : 80) + 8
+}
+
+/**
+ * The section being read: the last heading at or above the reading line. The
+ * final sections of a page can never scroll up to that line, so at the bottom
+ * the section named by the URL hash wins while it is on screen, then the last.
+ */
+function sectionInView(elements: readonly HTMLHeadingElement[]): string | null {
+  const line = readingLine()
+  const passed = elements.filter((el) => el.getBoundingClientRect().top <= line).length - 1
+  const { scrollHeight } = document.documentElement
+  const atBottom = window.scrollY > 0 && window.scrollY + window.innerHeight >= scrollHeight - 2
+  if (!atBottom) return elements[passed]?.id ?? null
+  const { hash } = window.location
+  const target = elements.findIndex(({ id }) => hash === `#${id}` || hash === `#${encodeURI(id)}`)
+  return elements[target > passed ? target : elements.length - 1]?.id ?? null
+}
+
 /**
  * The current docs page's headings plus the one being read. Re-collected on
  * every pathname change: the desktop TOC lives in the persistent docs layout,
  * so a mount-only read would keep showing the first page's outline after a
- * client-side navigation.
+ * client-side navigation. The section is measured from scroll position, so it
+ * is right after a jump of any length (an observer only reports headings that
+ * cross its band).
  */
 export function useDocsHeadings(): {
   readonly headings: readonly DocsHeading[]
@@ -57,25 +81,26 @@ export function useDocsHeadings(): {
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: pathname is the trigger; the DOM is read inside
   useEffect(() => {
-    setActiveId(null)
     const { headings: parsed, elements } = collectDocsHeadings()
     setHeadings(parsed)
-    if (elements.length === 0 || typeof IntersectionObserver === "undefined") return
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((e) => e.isIntersecting)
-          .sort(
-            (a, b) => a.target.getBoundingClientRect().top - b.target.getBoundingClientRect().top,
-          )
-        const first = visible[0]
-        if (first) setActiveId(first.target.id)
-      },
-      { rootMargin: "0px 0px -70% 0px", threshold: 1 },
-    )
-    for (const el of elements) observer.observe(el)
-    return () => observer.disconnect()
+    let frame = 0
+    const measure = () => {
+      frame = 0
+      setActiveId(sectionInView(elements))
+    }
+    const schedule = () => {
+      if (frame === 0) frame = requestAnimationFrame(measure)
+    }
+    measure()
+    window.addEventListener("scroll", schedule, { passive: true })
+    window.addEventListener("resize", schedule)
+    window.addEventListener("hashchange", schedule)
+    return () => {
+      cancelAnimationFrame(frame)
+      window.removeEventListener("scroll", schedule)
+      window.removeEventListener("resize", schedule)
+      window.removeEventListener("hashchange", schedule)
+    }
   }, [pathname])
 
   return { headings, activeId }

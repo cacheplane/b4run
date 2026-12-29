@@ -15,7 +15,15 @@ export const SIGNAL_EVENTS = {
 
 export type SignalEventName = (typeof SIGNAL_EVENTS)[keyof typeof SIGNAL_EVENTS]
 
-export const SIGNAL_SURFACES = ["header", "mobile_nav", "footer", "home", "docs", "blog"] as const
+export const SIGNAL_SURFACES = [
+  "header",
+  "mobile_nav",
+  "footer",
+  "home",
+  "framework",
+  "docs",
+  "blog",
+] as const
 
 export type SignalSurface = (typeof SIGNAL_SURFACES)[number]
 
@@ -37,10 +45,9 @@ export const CTA_IDS = [
   "home_download",
   "home_app_docs",
   "home_framework",
-  "home_scaffold",
-  "home_get_started",
-  "home_github",
-  "home_live_demo",
+  "framework_get_started",
+  "framework_get_started_closing",
+  "framework_live_demo",
   "blog_cta_get_started",
   "blog_cta_updates",
   "docs_prompt_copy",

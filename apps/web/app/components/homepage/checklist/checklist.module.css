@@ -34,11 +34,14 @@
   background: var(--color-relay);
 }
 
-/* 1 column, then 2 on desktop. */
-.grid {
+/* 1 column, then 2 on desktop. Each column is its own list. */
+.grid,
+.column {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--space-3);
+  align-content: start;
+  align-items: start;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -77,7 +80,7 @@
   outline-offset: -4px;
 }
 @media (hover: hover) {
-  .toggle:hover {
+  .toggle:hover > :first-child {
     text-decoration: underline;
     text-underline-offset: 3px;
   }
@@ -89,10 +92,10 @@
   font-weight: 400;
 }
 
-/* Both faces share one grid cell: the taller sets the tile's height, so a
-   turn never moves the page. Only the active face is visible, and the other
-   is aria-hidden and inert as well. The perspective lives here, once; the
-   clip keeps a mid-flip face inside the tile. */
+/* Only the active face takes space: twelve closed tiles are twelve even rows,
+   and the heading you press never moves. The other face is aria-hidden and
+   inert as well. The perspective lives here, once; the clip keeps a mid-flip
+   face inside the tile. */
 .faces {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -114,7 +117,7 @@ p.face {
   color: var(--color-ink-muted);
 }
 .face:not([data-active="true"]) {
-  visibility: hidden;
+  display: none;
 }
 div.face {
   display: flex;
@@ -152,16 +155,8 @@ div.face {
   margin-top: auto;
 }
 
-/* One column: a closed tile takes only its own height, so twelve of them stay
-   short on a phone. The heading you press never moves. */
-@container (max-width: 899.99px) {
-  .face:not([data-active="true"]) {
-    display: none;
-  }
-}
-/* Wider: the answer beside its excerpt, so a tile's two faces are close in
-   height and a closed one holds little empty space. */
-@container (min-width: 600px) {
+/* One wide column: the answer beside its excerpt. */
+@container (min-width: 600px) and (max-width: 899.99px) {
   div.face {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);

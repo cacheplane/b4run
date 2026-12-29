@@ -48,15 +48,18 @@ function Sidebar() {
         </div>
         <CountTiles />
         <ApprovalCard />
-        <QuestionCard />
-        <div className={styles.rows}>
+        <div className={styles.wideOnly}>
+          <QuestionCard />
+        </div>
+        <div className={`${styles.rows} ${styles.wideOnly}`}>
           <ThreadRow title="Hub retention question" state="finished" />
         </div>
         <div className={styles.rows}>
           <ThreadRow title="Release checklist" state="working" selected />
           <ThreadRow title="Pricing page research" state="working" />
         </div>
-        <div className={`${styles.rows} ${styles.quietRows}`}>
+        <div className={`${styles.rows} ${styles.wideOnly}`}>
+          <ThreadRow title="Flaky test triage" />
           <ThreadRow title="Landing copy pass" />
           <ThreadRow title="Scratch: regex help" />
         </div>
@@ -104,10 +107,7 @@ function Thread() {
         <span className={styles.runtime}>Codex · codex · ~/repos/support-bot</span>
         <span className={styles.sync}>
           <AppGlyph name="folder" />
-          <span>
-            <span className={styles.syncName}>support-bot</span>
-            <span>Saved · Generation 12</span>
-          </span>
+          Saved · Generation 12
         </span>
       </div>
       <div className={styles.transcript}>
@@ -119,7 +119,7 @@ function Thread() {
         <span className={styles.reply}>
           The tool is in place. B4 reads its types, so the model gets a schema for it.
         </span>
-        <div className={styles.code}>
+        <div className={`${styles.code} ${styles.wideOnly}`}>
           <span className={styles.codeHead}>
             <span>typescript</span>
             <span>Copy</span>
@@ -143,6 +143,12 @@ function Thread() {
             </span>
           ))}
         </div>
+        <span className={styles.running}>
+          <StateMark state="working" />
+          <code>npm test</code>
+          <span>0:41</span>
+          <span>Show</span>
+        </span>
       </div>
       <div className={styles.composer}>
         <span className={styles.field}>
@@ -175,6 +181,7 @@ const RUNNING = [
   { time: "2:06", command: "npm run…ort 5173", url: "localhost:5173" },
   { time: "0:41", command: "npm test" },
   { time: "1:02:06", caption: "Monitor", command: "gh run…it-status" },
+  { time: "12:48", command: "tail -f…stem.log" },
 ] as const
 
 const ENDED = [
@@ -190,6 +197,18 @@ const ENDED = [
     command: "npm run lint",
     lines: ["exit 1", "20 min. ago"],
   },
+  {
+    outcome: "Stopped",
+    mark: "stopped",
+    command: "python3…ver 8000",
+    lines: ["31 min. ago"],
+  },
+  {
+    outcome: "Completed",
+    mark: "finished",
+    command: "npm install",
+    lines: ["exit 0", "42 min. ago"],
+  },
 ] as const
 
 function Background() {
@@ -197,10 +216,12 @@ function Background() {
     <div className={styles.panel}>
       <div className={styles.topRow}>
         <span className={styles.panelTitle}>
-          Background<span> · 3 running</span>
+          Background<span> · 4 running</span>
         </span>
         <span className={styles.stopAll}>Stop all</span>
-        <AppGlyph name="panel" />
+        <span className={styles.panelToggle}>
+          <AppGlyph name="panel" />
+        </span>
       </div>
       <div className={styles.grid}>
         {RUNNING.map((task) => (
@@ -226,7 +247,7 @@ function Background() {
       <span className={styles.ended}>Ended</span>
       <div className={styles.grid}>
         {ENDED.map((task) => (
-          <div key={task.outcome} className={styles.task} data-outcome={task.mark}>
+          <div key={task.command} className={styles.task} data-outcome={task.mark}>
             <span className={styles.taskTop}>
               <StateMark state={task.mark} />
             </span>

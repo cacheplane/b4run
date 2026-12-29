@@ -18,62 +18,65 @@
     line-height: var(--text-h2--line-height);
     overflow-wrap: anywhere;
   }
-  [data-api-reference] h1 + p {
+  [data-api-reference] h1 + :where(p) {
     margin-bottom: var(--space-8);
     font-size: var(--text-lede);
     line-height: var(--text-lede--line-height);
     color: var(--color-ink-muted);
   }
 
-  /* ---- Install and import: compact code lines, the copy button beside them ---- */
-  [data-api-reference]
-    #install-and-import
-    ~ :is(#install-and-import + *, #install-and-import + * + *)[data-code-frame] {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    background: var(--color-panel);
-  }
-  [data-api-reference]
-    #install-and-import
-    ~ :is(#install-and-import + *, #install-and-import + * + *)[data-code-frame]
-    > :first-child {
-    position: relative;
-    grid-area: 1 / 2;
-    align-self: start;
-  }
-  [data-api-reference]
-    #install-and-import
-    ~ :is(#install-and-import + *, #install-and-import + * + *)
-    [data-code-header] {
-    min-height: calc(2 * var(--space-4) + var(--text-code) * var(--text-code--line-height));
-    padding: 0 var(--space-3);
-    border: 0;
-    background: none;
-  }
-  [data-api-reference]
-    #install-and-import
-    ~ :is(#install-and-import + *, #install-and-import + * + *)[data-code-frame]
-    > :last-child {
-    grid-area: 1 / 1;
-    min-width: 0;
-  }
-  /* The label is one word the code already says; kept for screen readers. */
-  [data-api-reference]
-    #install-and-import
-    ~ :is(#install-and-import + *, #install-and-import + * + *)
-    [data-code-header]
-    > :first-child {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
-  [data-api-reference]
-    #install-and-import
-    ~ :is(#install-and-import + *, #install-and-import + * + *)
-    pre {
-    padding-block: var(--space-4);
+  /* ---- Install and import: with room, compact code lines with the copy button
+     beside them. Narrower, the ordinary frame, so code runs to its edge. ---- */
+  @container api-reference (min-width: 640px) {
+    [data-api-reference]
+      #install-and-import
+      ~ :is(#install-and-import + *, #install-and-import + * + *)[data-code-frame] {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      background: var(--color-panel);
+    }
+    [data-api-reference]
+      #install-and-import
+      ~ :is(#install-and-import + *, #install-and-import + * + *)[data-code-frame]
+      > :first-child {
+      position: relative;
+      grid-area: 1 / 2;
+      align-self: start;
+    }
+    [data-api-reference]
+      #install-and-import
+      ~ :is(#install-and-import + *, #install-and-import + * + *)
+      [data-code-header] {
+      min-height: calc(2 * var(--space-4) + var(--text-code) * var(--text-code--line-height));
+      padding: 0 var(--space-3);
+      border: 0;
+      background: none;
+    }
+    [data-api-reference]
+      #install-and-import
+      ~ :is(#install-and-import + *, #install-and-import + * + *)[data-code-frame]
+      > :last-child {
+      grid-area: 1 / 1;
+      min-width: 0;
+    }
+    /* The label is one word the code already says; kept for screen readers. */
+    [data-api-reference]
+      #install-and-import
+      ~ :is(#install-and-import + *, #install-and-import + * + *)
+      [data-code-header]
+      > :first-child {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    [data-api-reference]
+      #install-and-import
+      ~ :is(#install-and-import + *, #install-and-import + * + *)
+      pre {
+      padding-block: var(--space-4);
+    }
   }
 
   /* ---- Hairline rows: exports and fields ---- */
@@ -231,7 +234,7 @@
     list-style: none;
     border-bottom: 1px solid var(--color-rule);
   }
-  [data-api-package] {
+  [data-api-catalog] li[data-api-package] {
     margin: 0;
     border-top: 1px solid var(--color-rule);
   }
@@ -245,6 +248,8 @@
   [data-api-package-main] p {
     margin: var(--space-1) 0 0;
     padding-right: var(--space-8);
+    font-size: var(--text-small);
+    line-height: var(--text-small--line-height);
     color: var(--color-ink-muted);
   }
   [data-api-catalog] :is([data-ui="api-package-link"], [data-api-package-name]) .mdx-inline-code,
@@ -272,7 +277,8 @@
     font-size: var(--text-h3);
     line-height: 1;
     color: var(--color-ink-muted);
-    transform: translateY(-50%);
+    /* 50%, less the glyph sitting low in its em box (see ui.css text-link). */
+    transform: translateY(calc(-50% - 0.08em));
   }
   [data-api-package-main]:hover [data-ui="api-package-link"] {
     text-decoration: underline;
@@ -359,70 +365,5 @@
     font-size: var(--text-small);
     line-height: var(--text-small--line-height);
     color: var(--color-ink-muted);
-  }
-
-  /* A symbol in a heading is set in mono, without the inline-code chip. */
-  [data-api-reference] .prose-b4 :is(h2, h3, h4) .mdx-inline-code {
-    padding: 0;
-    border-radius: 0;
-    background: none;
-    font-size: 0.86em;
-    letter-spacing: -0.02em;
-    overflow-wrap: anywhere;
-  }
-
-  /* A symbol in a heading is set in mono, without the inline-code chip. */
-  [data-api-reference] .prose-b4 :is(h2, h3, h4) .mdx-inline-code {
-    padding: 0;
-    border-radius: 0;
-    background: none;
-    font-size: 0.86em;
-    letter-spacing: -0.02em;
-    overflow-wrap: anywhere;
-  }
-
-  /* ---- Previous / next package ---- */
-  [data-api-page-nav] {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-4);
-    margin-top: var(--space-16);
-  }
-  [data-api-page-nav] > a {
-    min-width: 0;
-    padding: var(--space-5);
-    border-radius: var(--radius-card);
-    background: var(--color-surface);
-    color: var(--color-ink);
-    text-decoration: none;
-    transition: background-color 150ms var(--ease-out);
-  }
-  [data-api-page-nav] > a:hover {
-    background: var(--color-surface-raised);
-  }
-  [data-api-page-nav] > a:last-child {
-    text-align: right;
-  }
-  [data-api-page-nav] span {
-    display: block;
-    margin-bottom: var(--space-1);
-    font-size: var(--text-small);
-    line-height: var(--text-small--line-height);
-    color: var(--color-ink-muted);
-  }
-  [data-api-page-nav] :is(code, strong) {
-    font-size: var(--text-control);
-    line-height: var(--text-control--line-height);
-    font-weight: 600;
-    overflow-wrap: anywhere;
-  }
-  @container api-reference (max-width: 479.98px) {
-    [data-api-page-nav] {
-      grid-template-columns: minmax(0, 1fr);
-      gap: var(--space-3);
-    }
-    [data-api-page-nav] > a:last-child {
-      text-align: left;
-    }
   }
 }

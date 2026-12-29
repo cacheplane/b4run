@@ -25,7 +25,7 @@ export async function DeveloperHome() {
     prepareDeployTargets(),
   ])
   return (
-    <main id="content" tabIndex={-1}>
+    <main id="content" tabIndex={-1} data-signal-surface="framework">
       <section data-ui="section" className={styles.hero} aria-labelledby="framework-title">
         <div data-ui="container">
           <div className={styles.heroGrid}>
@@ -41,12 +41,12 @@ export async function DeveloperHome() {
               </p>
               <p className={styles.runtime}>Runs on LangGraph.js. You keep the graph.</p>
               <div className={styles.actions}>
-                <Button href="/docs/getting-started" data-cta-id="home_get_started">
+                <Button href="/docs/getting-started" data-cta-id="framework_get_started">
                   Get started
                 </Button>
                 <CopyCommand
                   command={createCommand}
-                  surface="home"
+                  surface="framework"
                   className={styles.command ?? ""}
                 />
               </div>
@@ -75,10 +75,12 @@ export async function DeveloperHome() {
             <div className={styles.actions}>
               <CopyCommand
                 command={createCommand}
-                surface="home"
+                surface="framework"
                 className={styles.command ?? ""}
               />
-              <Button href="/docs/getting-started">Get started</Button>
+              <Button href="/docs/getting-started" data-cta-id="framework_get_started_closing">
+                Get started
+              </Button>
             </div>
           </div>
         </div>

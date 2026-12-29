@@ -2,6 +2,7 @@
 
 import { useRef } from "react"
 import { Icon } from "../ui/Icon"
+import { breakable } from "./breakable"
 import { useDocsHeadings } from "./use-docs-headings"
 
 /**
@@ -36,7 +37,7 @@ export function MobileDocsTOC() {
                 data-ui="nav-item"
                 data-level={h.level}
               >
-                {h.text}
+                {breakable(h.text)}
               </a>
             </li>
           ))}

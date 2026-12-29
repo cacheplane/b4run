@@ -35,8 +35,7 @@
 .muted,
 .itemState,
 .detailNote,
-.detailFooter,
-.empty {
+.detailFooter {
   color: var(--color-ink-muted);
   font-size: var(--text-micro);
 }
@@ -55,6 +54,8 @@
   border-radius: var(--radius-menu);
   border-color: var(--color-rule-strong);
   background: var(--panel);
+  /* Room for the arrow ([data-ui="select"] in ui.css). */
+  padding-right: 40px;
   max-width: 100%;
 }
 .inspector button:hover {
@@ -80,6 +81,13 @@
 .toolbar {
   padding-block: 4px;
 }
+.toolbar label,
+.source label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+}
 .toolbar label {
   margin-left: auto;
 }
@@ -95,7 +103,7 @@
 .conversation,
 .details {
   min-width: 0;
-  height: 460px;
+  height: 400px;
   overflow: auto;
   overflow-wrap: anywhere;
   border: 1px solid var(--color-rule);
@@ -119,6 +127,8 @@
   margin: 0;
   padding: 0;
   border: 0;
+  /* A prose <pre> has a card's corners, which clip this one's first letters. */
+  border-radius: 0;
 }
 .message .value {
   font: var(--text-small) / 1.6 var(--font-sans);
@@ -215,8 +225,13 @@
   margin: 0 0 12px;
 }
 .empty {
+  margin: 0;
   padding: 16px;
+  color: var(--color-ink-muted);
   line-height: 1.6;
+}
+.conversation > .empty {
+  padding: 0;
 }
 .treeBranch,
 .treeLeaf {
@@ -294,9 +309,14 @@
   display: flex;
   flex-wrap: wrap;
   gap: 4px;
-  margin-top: 4px;
+  margin-top: 8px;
+}
+/* The first label sits on the player's left edge; the pill hangs outside it. */
+.moments {
+  margin-left: -8px;
 }
 .moments button {
+  border: 0;
   font-size: var(--text-micro);
   padding-inline: 8px;
 }
@@ -307,6 +327,9 @@
   display: flex;
   align-items: center;
   gap: 8px;
+}
+.playerMeta button {
+  min-width: 44px;
 }
 .clock {
   font-family: var(--font-mono);
@@ -329,10 +352,14 @@
   padding: 12px;
   min-width: 0;
 }
-.source select {
-  max-width: 100%;
+.sourceLabel {
+  flex: none;
+}
+.source p {
+  margin-block: 12px;
 }
 .sourceCode {
+  margin-block: 0;
   overflow: auto;
   max-height: 460px;
   font: var(--text-micro) / 1.7 var(--font-mono);
@@ -367,7 +394,25 @@
   .mobileTabs {
     display: flex;
     gap: 4px;
-    flex-basis: 100%;
+    padding: 0;
+  }
+  /* The tabs name both panes, and "All turns" names the select. */
+  .toolbar strong {
+    display: none;
+  }
+  .toolbar label > span:first-child {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .toolbar label {
+    order: 1;
+  }
+  .conversation,
+  .details {
+    height: 320px;
   }
   .panes [data-visible="false"] {
     display: none;
@@ -385,9 +430,6 @@
   }
   .transport button {
     width: 44px;
-  }
-  .header span {
-    flex-basis: 100%;
   }
 }
 
@@ -436,6 +478,12 @@
   justify-self: end;
 }
 @container (max-width: 400px) {
+  .source label {
+    flex-wrap: wrap;
+  }
+  .sourceLabel {
+    width: 100%;
+  }
   .playerMeta {
     font-size: var(--text-micro);
   }
@@ -466,5 +514,15 @@
   }
   .timeline {
     grid-row: 3;
+  }
+}
+@container (max-width: 640px) {
+  .header span {
+    order: 4;
+    flex-basis: 100%;
+    margin-left: 0;
+  }
+  .openLink {
+    margin-left: auto;
   }
 }

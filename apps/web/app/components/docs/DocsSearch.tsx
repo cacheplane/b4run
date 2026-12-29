@@ -88,7 +88,7 @@ function ResultBody({ hit }: { readonly hit: DocsSearchHit }) {
   const match = hit.match
   if (match?.kind === "alias") {
     return (
-      <span className="block text-xs text-ink-muted truncate" data-search-match="alias">
+      <span className="block text-micro text-ink-muted truncate" data-search-match="alias">
         <code className="font-mono text-ink-muted">{match.alias}</code>
         {match.surface ? <> in {match.surface}</> : null}
       </span>
@@ -96,14 +96,14 @@ function ResultBody({ hit }: { readonly hit: DocsSearchHit }) {
   }
   if (match?.kind === "code") {
     return (
-      <span className="block text-xs text-ink-muted truncate" data-search-match="code">
+      <span className="block text-micro text-ink-muted truncate" data-search-match="code">
         <code className="font-mono text-ink-muted">{match.term}</code> in code examples
       </span>
     )
   }
   if (match?.kind === "text") {
     return (
-      <span className="block text-xs text-ink-muted line-clamp-2" data-search-match="text">
+      <span className="block text-micro text-ink-muted line-clamp-2" data-search-match="text">
         {match.before}
         <mark className="bg-relay-tint text-ink">{match.match}</mark>
         {match.after}
@@ -295,7 +295,7 @@ export function DocsSearch() {
     >
       {/* The scrim and the panel are styled by ui.css ([data-docs-search-dialog]). */}
       <div className="w-full mx-4 overflow-hidden">
-        <div className="flex items-center gap-3 px-4 py-3 border-b border-rule">
+        <div className="flex items-center gap-3 border-b border-rule px-5 py-1">
           <Icon name="search" className="text-ink-muted" />
           <input
             ref={inputRef}
@@ -315,35 +315,53 @@ export function DocsSearch() {
               setActive(0)
             }}
             onKeyDown={onInputKey}
-            placeholder="Search B4.run docs..."
-            className="flex-1 min-w-0 bg-transparent rounded-control px-2 text-ink placeholder:text-ink-muted text-body-docs"
+            placeholder="Search docs"
+            className="min-h-11 min-w-0 flex-1 bg-transparent text-ink placeholder:text-ink-muted text-body-docs"
           />
-          <button type="button" onClick={close} aria-label="Close search" data-ui="kbd">
+          <button
+            type="button"
+            onClick={close}
+            aria-label="Close search"
+            data-ui="kbd"
+            className="max-md:hidden"
+          >
             ESC
+          </button>
+          {/* A phone has no Escape key to name. */}
+          <button
+            type="button"
+            onClick={close}
+            aria-label="Close search"
+            data-ui="icon-button"
+            className="-mr-3 md:hidden"
+          >
+            <Icon name="close" />
           </button>
         </div>
 
-        <label className="flex items-center gap-3 px-4 py-2 text-sm">
+        <label className="flex items-center gap-3 px-5 pt-3 pb-1 text-small text-ink-muted">
           Search in
-          <select
-            aria-label="Search audience"
-            value={scope}
-            onChange={(event) => {
-              setScope(event.target.value as DocsArea | "all")
-              setActive(0)
-            }}
-            className="min-h-11 rounded-control border border-rule-strong bg-page px-3 text-body-docs md:text-small"
-          >
-            <option value="app">App</option>
-            <option value="framework">Framework</option>
-            <option value="all">All docs</option>
-          </select>
+          <span data-ui="select">
+            <select
+              aria-label="Search audience"
+              value={scope}
+              onChange={(event) => {
+                setScope(event.target.value as DocsArea | "all")
+                setActive(0)
+              }}
+            >
+              <option value="app">App</option>
+              <option value="framework">Framework</option>
+              <option value="all">All docs</option>
+            </select>
+            <Icon name="chevronRight" />
+          </span>
         </label>
         <p role="status" aria-live="polite" className="sr-only" data-docs-search-status>
           {status}
         </p>
         {index.status === "ready" ? null : (
-          <p aria-hidden className="px-4 py-6 text-sm text-ink-muted text-center">
+          <p aria-hidden className="px-4 py-6 text-small text-ink-muted text-center">
             {index.status === "error" ? status : "Loading search…"}
           </p>
         )}
@@ -352,14 +370,14 @@ export function DocsSearch() {
             <button
               type="button"
               onClick={load}
-              className="text-sm text-ink underline underline-offset-2"
+              className="text-small text-ink underline underline-offset-2"
             >
               Try again
             </button>
           </div>
         ) : null}
         {index.status === "ready" && trimmed && results.length === 0 ? (
-          <p aria-hidden className="px-4 py-6 text-sm text-ink-muted text-center">
+          <p aria-hidden className="px-4 py-6 text-small text-ink-muted text-center">
             {status}
           </p>
         ) : null}
@@ -388,16 +406,16 @@ export function DocsSearch() {
                   if (!selected) setActive(i)
                 }}
                 onClick={() => navigate(hit.href)}
-                className="cursor-pointer px-4 py-2"
+                className="cursor-pointer px-3 py-2"
               >
-                <span className="block whitespace-nowrap text-xs text-ink-muted">
+                <span className="block whitespace-nowrap text-micro text-ink-muted">
                   {(hit.area ?? docsArea(hit.href)) === "app" ? "App" : "Framework"} · {hit.section}
                 </span>
-                <span className="block text-sm font-semibold text-ink">
+                <span className="block text-small font-semibold text-ink">
                   {hit.heading ? hit.heading.text : hit.title}
                 </span>
                 {hit.heading ? (
-                  <span className="block text-xs text-ink-muted truncate">in {hit.title}</span>
+                  <span className="block text-micro text-ink-muted truncate">in {hit.title}</span>
                 ) : null}
                 <ResultBody hit={hit} />
               </div>

@@ -116,11 +116,16 @@
   white-space: nowrap;
 }
 .articles h3 a {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--control-lg);
+  position: relative;
+  display: inline-block;
   color: var(--color-ink);
   text-decoration: none;
+}
+/* Grows a one-line title to a 44px target without moving the text. */
+.articles h3 a::after {
+  content: "";
+  position: absolute;
+  inset: calc(-1 * var(--space-3)) 0;
 }
 .articles h3 a:hover {
   text-decoration: underline;
@@ -152,6 +157,24 @@
 .build [data-ui="copy-command"] > button {
   background: var(--color-page);
 }
+.build [data-ui="copy-command"] > button:hover {
+  background: var(--color-surface-raised);
+}
+/* Where the chip is wider than its column it wraps, and the 29ch limit makes
+   it wrap at the space before the app name (as on /framework). */
+@media (max-width: 63.999rem) {
+  .build [data-ui="copy-command"] > button > span:first-child {
+    max-width: 29ch;
+  }
+}
+@media (max-width: 22.999rem) {
+  .build[data-ui] {
+    padding: var(--space-4);
+  }
+  .build [data-ui="copy-command"] > button {
+    font-size: var(--text-micro);
+  }
+}
 .folder {
   min-width: 0;
   overflow: clip;
@@ -179,6 +202,7 @@
   justify-content: space-between;
   gap: var(--space-4);
   min-height: var(--control-sm);
+  padding-block: var(--space-1);
   font-size: var(--text-small);
   line-height: var(--text-small--line-height);
 }
@@ -254,6 +278,10 @@
   font-weight: 600;
   list-style: none;
 }
+.questions summary:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 .questions summary::-webkit-details-marker {
   display: none;
 }
@@ -313,7 +341,6 @@
   }
   .buildActions {
     align-self: end;
-    justify-self: end;
   }
   .how {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -330,9 +357,6 @@
   }
 }
 @media (min-width: 64rem) {
-  .articles h3 a {
-    display: inline;
-  }
   .capability {
     gap: var(--space-12);
     padding: var(--space-10) var(--space-12);

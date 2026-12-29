@@ -80,12 +80,33 @@ function FieldRows({ rows }: Pick<TableParts, "rows">) {
   )
 }
 
+function SurfaceTable({ table }: { readonly table: TableParts }) {
+  return <StackingTable table={table} data-api-surfaces />
+}
+
+/**
+ * Any other table of three or more columns: on a phone its rows stack, so a
+ * wide last column never hides past the edge. Smaller tables stay as written.
+ */
+export function renderProseTable(children: ReactNode): ReactNode {
+  const table = tableParts(children)
+  if (table.head.length < 3 || table.rows.length === 0) return <table>{children}</table>
+  return <StackingTable table={table} data-prose-stack />
+}
+
 /** A real table when the column has room. When not, CSS stacks each row and labels its cells,
  *  so the table roles are stated: `display: block` would drop them. */
-function SurfaceTable({ table }: { readonly table: TableParts }) {
+function StackingTable({
+  table,
+  ...hook
+}: {
+  readonly table: TableParts
+  readonly "data-api-surfaces"?: true
+  readonly "data-prose-stack"?: true
+}) {
   return (
     // biome-ignore lint/a11y/noRedundantRoles: see above
-    <table data-api-surfaces role="table">
+    <table {...hook} role="table">
       {/* biome-ignore lint/a11y/noRedundantRoles: see above */}
       <thead role="rowgroup">
         {/* biome-ignore lint/a11y/noRedundantRoles: see above */}
@@ -100,9 +121,10 @@ function SurfaceTable({ table }: { readonly table: TableParts }) {
       </thead>
       {/* biome-ignore lint/a11y/noRedundantRoles: see above */}
       <tbody role="rowgroup">
-        {table.rows.map((row) => (
+        {table.rows.map((row, position) => (
+          // biome-ignore lint/suspicious/noArrayIndexKey: static rows; a first cell can repeat
           // biome-ignore lint/a11y/noRedundantRoles: see above
-          <tr key={textOf(row[0])} role="row">
+          <tr key={position} role="row">
             {row.map((cell, index) => (
               // biome-ignore lint/a11y/noRedundantRoles: see above
               <td key={table.head[index]} role="cell" data-label={table.head[index]}>

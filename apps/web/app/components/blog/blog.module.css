@@ -1,18 +1,29 @@
 /* Blog cards, post chrome and the closing panel. Sizes come from the type and
    space tokens; the container, panel, card and chip come from ui.css. */
 
-/* The date, kind and length under a title: one muted line, dots between. */
+/* The date, kind and length of a post: one muted line, dots between. Every item
+   carries its dot on the left and the line is shifted and clipped by that much,
+   so an item that wraps starts the next line without a stray dot. */
 .meta {
   display: flex;
   flex-wrap: wrap;
-  margin: 0;
+  margin: 0 0 0 calc(-1 * var(--space-5));
+  clip-path: inset(0 0 0 var(--space-5));
   font-size: var(--text-small);
   line-height: var(--text-small--line-height);
   color: var(--color-ink-muted);
 }
-.meta > * + *::before {
+.meta > * {
+  position: relative;
+  padding-left: var(--space-5);
+  white-space: nowrap;
+}
+.meta > *::before {
   content: "·" / "";
-  margin-inline: var(--space-2);
+  position: absolute;
+  left: 0;
+  width: var(--space-5);
+  text-align: center;
 }
 
 /* ---- Index and tag pages ---- */
@@ -41,24 +52,25 @@ a.card {
   flex: 1;
   flex-direction: column;
 }
-.card h2 {
+.card :is(h2, h3) {
   margin: 0;
-  font-size: var(--text-lede);
+  font-size: var(--text-h3);
   line-height: var(--text-h3--line-height);
-  font-weight: 600;
+  font-weight: var(--text-h3--font-weight);
   letter-spacing: var(--text-h3--letter-spacing);
 }
-.card p {
+.card p:not(.meta) {
   margin: var(--space-3) 0 var(--space-6);
-  font-size: var(--text-small);
+  font-size: var(--text-control);
   line-height: var(--text-small--line-height);
   color: var(--color-ink-muted);
 }
 .card .meta {
-  margin: auto 0 0;
+  margin-top: auto;
 }
 .featured {
-  display: block;
+  display: grid;
+  gap: var(--space-5) var(--space-16);
   margin-bottom: var(--space-4);
   text-decoration: none;
   transition: background-color 150ms var(--ease-out);
@@ -74,41 +86,103 @@ a.card {
   font-weight: var(--text-section--font-weight);
   letter-spacing: var(--text-section--letter-spacing);
 }
-.featured p {
+.featured p:not(.meta) {
   max-width: 60ch;
-  margin: var(--space-5) 0 var(--space-8);
+  margin: 0 0 var(--space-6);
   font-size: var(--text-lede);
   line-height: var(--text-lede--line-height);
   color: var(--color-relay-ink);
 }
 .featured .meta {
-  margin: 0;
-  font-size: var(--text-small);
-  line-height: var(--text-small--line-height);
   color: var(--color-relay-ink);
 }
+@media (min-width: 64rem) {
+  .featured {
+    grid-template-columns: minmax(0, 4fr) minmax(0, 3fr);
+    align-items: start;
+  }
+}
 
-/* ---- Post ---- */
+/* ---- Post ----
+   The article starts on the container's left edge, under the logo; the outline
+   ends on its right edge, under Download. The outline shows from 1024px; below
+   that the disclosure under the title replaces it. */
+.post {
+  padding-block: var(--space-6) var(--site-section-gap);
+}
+@media (min-width: 48rem) {
+  .post {
+    padding-top: var(--space-10);
+  }
+}
+@media (min-width: 64rem) {
+  .columns {
+    display: grid;
+    grid-template-columns: minmax(0, var(--column-reading)) 240px;
+    column-gap: var(--space-12);
+    justify-content: space-between;
+  }
+  .columns [data-mobile-docs-toc] {
+    display: none;
+  }
+}
+.article {
+  min-width: 0;
+}
+.article > article > :last-child {
+  margin-bottom: 0;
+}
+.outline {
+  display: none;
+}
+@media (min-width: 64rem) {
+  .outline {
+    display: block;
+    position: sticky;
+    top: var(--header-h);
+    align-self: start;
+    max-height: calc(100dvh - var(--header-h));
+    padding-block: var(--space-10);
+    margin-top: calc(-1 * var(--space-10));
+    overflow-y: auto;
+  }
+  .outline > nav {
+    display: block;
+  }
+  /* On the "All posts" row's centre line, beside it. */
+  .outline p {
+    padding-top: var(--space-2);
+  }
+}
 .postHeader {
   max-width: none; /* the rule spans the column; the text inside keeps the measure */
   margin-bottom: var(--space-10);
-  padding-bottom: var(--space-8);
+  padding-bottom: var(--space-6);
   border-bottom: 1px solid var(--color-rule);
 }
 .postHeader :is(h1, p) {
   max-width: var(--prose-max);
 }
 .postHeader h1 {
-  margin-bottom: var(--space-4);
+  margin-block: var(--space-4);
 }
-.postHeader p:not(.meta) {
-  margin-bottom: var(--space-4);
+.postHeader > p {
+  margin-bottom: var(--space-6);
   font-size: var(--text-lede);
   line-height: var(--text-lede--line-height);
   color: var(--color-ink-muted);
 }
-.postHeader .meta {
-  margin: 0;
+a.back {
+  display: inline-flex;
+  gap: var(--space-2);
+  margin-left: calc(-1 * var(--space-3));
+}
+.byline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-6);
 }
 .author {
   display: flex;
@@ -118,82 +192,98 @@ a.card {
 .author img {
   border-radius: 50%;
 }
+/* Text on the row's own line height; the pseudo-element is the 44px target. */
 .author a {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--control-lg);
-  text-decoration: underline;
-  text-decoration-color: var(--color-rule-strong);
-  text-underline-offset: 3px;
+  position: relative;
+  display: inline-block;
+  font-size: var(--text-control);
+  line-height: var(--text-control--line-height);
+  font-weight: 600;
 }
-.author a:hover {
-  text-decoration-color: currentColor;
+.author a::before {
+  content: "";
+  position: absolute;
+  inset: -20px 0 -4px;
 }
-.rail {
-  font-size: var(--text-small);
-  line-height: var(--text-small--line-height);
-}
-.rail > dl {
-  display: grid;
-  gap: var(--space-6);
-  margin: 0;
-  padding: var(--space-6) var(--space-3) 0;
-}
-.rail dt {
-  color: var(--color-ink-muted);
-}
-.rail dd {
-  margin: 0;
-}
-.rail .tags {
+.byline .tags {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
-  margin-top: var(--space-2);
-}
-a.back {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  min-height: var(--control-lg);
-  padding-inline: var(--space-3);
-}
-/* A surface chip would vanish on the surface-coloured rail. */
-.rail [data-ui="chip"] {
-  background: var(--color-surface-raised);
-}
-.rail [data-ui="chip"]:hover {
-  background: var(--color-relay-tint);
-  color: var(--color-relay-ink);
-}
-.closing {
-  display: grid;
-  gap: var(--space-16);
-  margin-top: var(--space-16);
-}
-/* ---- Closing panel ---- */
-.cta h2 {
   margin: 0;
-  font-size: var(--text-h2);
-  line-height: var(--text-h2--line-height);
-  font-weight: var(--text-h2--font-weight);
-  letter-spacing: var(--text-h2--letter-spacing);
+  padding: 0;
+  list-style: none;
 }
-.cta p {
-  max-width: 55ch;
-  margin: var(--space-3) 0 var(--space-6);
-  color: var(--color-ink-muted);
+.tags > li {
+  margin: 0;
 }
-/* The command chip is surface-coloured by default; on this panel it is white. */
-.cta [data-ui="copy-command"] > button {
+/* One width rule: like code and tables, a screenshot fills the column, framed.
+   A tall one stops at 720px and centres in its frame. */
+.article p:has(> img:only-child) {
+  max-width: none;
+  margin-block: var(--space-8);
+}
+.article p > img {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  max-height: 720px;
+  object-fit: contain;
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-frame);
   background: var(--color-page);
 }
-.cta [data-ui="copy-command"] > button:hover {
-  background: var(--color-surface-raised);
+.article [data-pager] {
+  margin-top: var(--space-16);
 }
-.ctaLinks {
+.article [data-pager] strong {
+  text-wrap: balance;
+}
+
+/* ---- Closing panel ---- */
+.cta {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-8);
+  align-items: center;
+}
+.cta h2 {
+  margin: 0;
+}
+.cta > div > p {
+  max-width: 55ch;
+  margin: var(--space-4) 0 0;
+  color: var(--color-ink-muted);
+}
+.ctaActions {
   display: flex;
   flex-wrap: wrap;
-  gap: 0 var(--space-6);
-  margin-top: var(--space-3);
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+}
+@media (min-width: 64rem) {
+  .cta {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+}
+/* The command chip is surface-coloured by default; on this panel it is white. */
+.command {
+  max-width: 100%;
+  white-space: nowrap;
+}
+.cta .command > button {
+  background: var(--color-page);
+}
+.cta .command > button:hover {
+  background: var(--color-surface-raised);
+}
+/* Where the chip is wider than the panel, 29ch makes it wrap at the space before
+   the app name instead of inside `my-agent`. */
+@media (max-width: 26rem) {
+  .command {
+    white-space: normal;
+  }
+  .command > button > span:first-child {
+    max-width: 29ch;
+  }
 }

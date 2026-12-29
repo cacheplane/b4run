@@ -4,7 +4,10 @@
 
 /* One 28px panel, tinted copy beside dark code. The code side runs flush to the
    panel's edges, so the frame inside it is square and the panel rounds it. */
+/* --code-inset is where text starts on the dark side. While the panel is stacked
+   it matches the copy's own padding, so both halves share one left edge. */
 .split {
+  --code-inset: var(--space-6);
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   overflow: clip;
@@ -72,8 +75,9 @@
   color: var(--color-relay-ink);
 }
 
-/* Every variant sits in the same grid cell: the tallest sets the height, so
-   switching never shifts the page. Only the active one is visible. */
+/* Only the active variant takes space, so the panel is always the size of what
+   it shows and no state leaves an empty area. The controls sit above the stage
+   and never move under the pointer. */
 .stage {
   display: grid;
 }
@@ -82,12 +86,13 @@
   min-width: 0;
 }
 .stage > :not([data-active="true"]) {
-  visibility: hidden;
+  display: none;
 }
 
 /* A file name in the code frame's header strip (ui.css [data-code-header]). */
 .path {
   margin: 0;
+  padding-inline-start: var(--code-inset, var(--space-5));
   font-family: var(--font-mono);
   font-size: var(--text-micro);
   line-height: var(--text-micro--line-height);
@@ -97,7 +102,7 @@
 /* Long lines wrap with a hanging indent (data-hang, ui.css). */
 .code {
   margin: 0;
-  padding: var(--space-5);
+  padding: var(--space-5) var(--code-inset, var(--space-5));
   overflow: visible;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -114,7 +119,16 @@
   margin: var(--space-4) 0 0;
 }
 
+/* On a phone the longest call fits one line at the smaller size. */
+@media (max-width: 29.999rem) {
+  .option {
+    font-size: var(--text-micro);
+  }
+}
 @media (min-width: 48rem) {
+  .split {
+    --code-inset: var(--space-10);
+  }
   .side {
     padding: var(--space-10);
   }

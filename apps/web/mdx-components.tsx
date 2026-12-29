@@ -1,7 +1,7 @@
 import type { MDXComponents } from "mdx/types"
 import { type ComponentProps, isValidElement, type ReactNode } from "react"
 import { CopyPromptButton } from "./app/components/CopyPromptButton"
-import { renderApiTable } from "./app/components/docs/api/ApiTable"
+import { renderApiTable, renderProseTable } from "./app/components/docs/api/ApiTable"
 import { RelatedCards } from "./app/components/docs/RelatedCards"
 import { Callout } from "./app/components/mdx/Callout"
 import { InlineCode, Pre, RehypeFigure } from "./app/components/mdx/CodeBlock"
@@ -84,7 +84,7 @@ export function useMDXComponents(components: MDXComponents): MDXComponents {
           tabIndex={0}
           className="my-6"
         >
-          <table>{children}</table>
+          {renderProseTable(children)}
         </section>
       ),
     a: ({ children, href }) => <a href={href}>{children}</a>,

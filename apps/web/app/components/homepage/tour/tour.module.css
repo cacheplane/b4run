@@ -1,5 +1,5 @@
 /* The folder tour (#first-agent). Stacked panels by default (no JS, reduced
-   motion, below 960px); TourClient sets [data-pinned="true"] on .client to pin
+   motion, below 1200px); TourClient sets [data-pinned="true"] on .client to pin
    the stage at desktop sizes. */
 
 /* The chip bar's sizes, on the island's root so the cards inside it inherit them. */
@@ -57,7 +57,10 @@
   grid-template-columns: minmax(0, 1fr);
   gap: var(--space-6);
 }
+/* --code-inset is where the dark side's text starts: the copy's own padding while
+   stacked, so both halves share one left edge. */
 .card {
+  --code-inset: var(--space-5);
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   overflow: clip;
@@ -69,7 +72,7 @@
 }
 .cardCopy {
   min-width: 0;
-  padding: var(--space-6) var(--space-6) var(--space-4);
+  padding: var(--space-6) var(--code-inset) var(--space-4);
 }
 .cardFile {
   display: flex;
@@ -114,6 +117,16 @@
 .cardPanel > * {
   border-radius: 0;
 }
+/* The file name and the line numbers start at the inset. */
+.cardPanel [data-code-header] {
+  padding-inline-start: var(--code-inset);
+}
+.cardPanel pre [data-line] {
+  padding-inline-start: var(--code-inset);
+}
+.cardPanel pre [data-line-number] {
+  text-align: left;
+}
 
 /* The file tree: a tablist, shown only while pinned. */
 .tree {
@@ -139,6 +152,8 @@
   position: absolute;
   top: 0;
   left: var(--space-3);
+  /* Above a row that is sliding into place. */
+  z-index: 1;
   width: 8px;
   height: 8px;
   border-radius: 50%;
@@ -149,9 +164,10 @@
 .tab {
   display: flex;
   align-items: center;
-  gap: var(--space-1);
+  justify-content: space-between;
+  gap: var(--space-2);
   width: 100%;
-  height: var(--space-8);
+  height: var(--space-10);
   padding: 0 var(--space-3) 0 var(--space-8);
   border: 0;
   border-radius: var(--radius-control);
@@ -161,6 +177,10 @@
   font-size: var(--text-code);
   line-height: 1;
   text-align: left;
+}
+/* The + of an added file sits at the row's end, so every name shares one edge. */
+.tab > [aria-hidden="true"] {
+  order: 1;
 }
 /* An added file is ghosted until its stop is reached. */
 .tab[data-settled="false"] {
@@ -173,12 +193,16 @@
 }
 
 @media (min-width: 48rem) {
+  .card {
+    --code-inset: var(--space-8);
+  }
   .cardCopy {
-    padding: var(--space-8) var(--space-10) var(--space-6);
+    padding: var(--space-8) var(--code-inset) var(--space-6);
   }
 }
 @media (min-width: 64rem) {
   .card {
+    --code-inset: var(--space-6);
     grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
   }
   .cardCopy {
@@ -193,20 +217,21 @@
   }
 }
 
-/* Pinned (desktop, motion on): one panel, the tree top-left, the current
-   card's copy under it and its file on the right. Cards share one grid cell;
-   TourClient fades between them. Subgrid lines each card up with the stage
-   columns, and the dark half is drawn once behind them so a fade never
-   flashes the tint. */
+/* Pinned (desktop, motion on): one panel. The tree and the current file share
+   the top row, and the card's copy runs under both, its title in the tree's
+   column and its text on the code's edge. Cards share one grid area; TourClient
+   fades between them. Subgrid lines each card up with the stage, and the dark
+   part is drawn once behind them so a fade never flashes the tint. */
 .client[data-pinned="true"] {
-  --tour-inset: var(--space-8);
+  --tour-inset: var(--space-6);
 }
 .client[data-pinned="true"] .chips {
   display: none;
 }
 .client[data-pinned="true"] .stage {
   display: grid;
-  grid-template-columns: 368px minmax(0, 1fr);
+  grid-template-columns: 336px minmax(0, 1fr);
+  grid-template-rows: auto auto;
   padding-top: var(--space-6);
   background: var(--color-page);
 }
@@ -216,11 +241,15 @@
   display: block;
   grid-area: 1 / 1;
   align-self: start;
-  padding: var(--space-6) var(--tour-inset) 0;
+  padding: var(--space-6) var(--tour-inset);
+}
+.client[data-pinned="true"] .treeRoot {
+  padding-left: var(--space-3);
 }
 .client[data-pinned="true"] .cards {
-  grid-area: 1 / 1 / 2 / 3;
+  grid-area: 1 / 1 / 3 / 3;
   grid-template-columns: subgrid;
+  grid-template-rows: subgrid;
   gap: 0;
   overflow: clip;
   border-radius: var(--radius-panel);
@@ -232,24 +261,38 @@
   background: var(--color-panel);
 }
 .client[data-pinned="true"] .card {
-  grid-area: 1 / 1 / 2 / 3;
+  grid-area: 1 / 1 / 3 / 3;
   grid-template-columns: subgrid;
+  grid-template-rows: subgrid;
   border-radius: 0;
   background: transparent;
 }
-/* Clears the tree: its padding, the root row and one row per stop. */
 .client[data-pinned="true"] .cardCopy {
-  grid-column: 1;
-  padding: calc(var(--space-6) + var(--space-8) + var(--stops) * var(--space-8) + var(--space-6))
-    var(--tour-inset) var(--space-4);
+  grid-area: 2 / 1 / 3 / 3;
+  display: grid;
+  grid-template-columns: subgrid;
+  grid-template-rows: auto 1fr;
+  padding: var(--space-6) 0 var(--space-4);
 }
 /* The tree already names the file and marks the added ones. */
 .client[data-pinned="true"] .cardFile {
   display: none;
 }
 .client[data-pinned="true"] .cardCopy h3 {
-  margin-top: 0;
+  grid-area: 1 / 1 / 3 / 2;
+  margin: 0;
+  padding: 0 var(--tour-inset) 0 calc(var(--tour-inset) + var(--space-3));
+  text-wrap: balance;
+}
+.client[data-pinned="true"] .cardCopy > :is(p, a) {
+  grid-column: 2;
+  justify-self: start;
+  margin-inline: var(--code-inset);
+}
+.client[data-pinned="true"] .cardCopy > p {
+  max-width: 68ch;
 }
 .client[data-pinned="true"] .cardPanel {
-  grid-column: 2;
+  display: grid;
+  grid-area: 1 / 2;
 }

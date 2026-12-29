@@ -6,6 +6,12 @@ import { DOCS_AREAS, docsArea } from "./doc-sections"
 import { IntentLink } from "./IntentLink"
 import { navFor } from "./nav"
 
+/** The nav row for this page: its own, or the API index for a package page. */
+function currentFor(href: string, pathname: string): "page" | "true" | undefined {
+  if (href === pathname) return "page"
+  return href === "/docs/api" && pathname.startsWith("/docs/api/") ? "true" : undefined
+}
+
 interface Props {
   readonly pathname: string
   /** `sidebar`: the sticky rail; `menu`: the mobile menu sheet. Rows are sized in ui.css. */
@@ -34,7 +40,7 @@ export function DocsNavGroups({ pathname, variant, onNavigate }: Props) {
   // open (the reader may have collapsed it) and its link is in view.
   // biome-ignore lint/correctness/useExhaustiveDependencies: pathname is the trigger; the DOM is read inside
   useEffect(() => {
-    const current = navRef.current?.querySelector<HTMLElement>('[aria-current="page"]')
+    const current = navRef.current?.querySelector<HTMLElement>("[aria-current]")
     if (!current) return
     const group = current.closest("details")
     if (group && !group.open) group.open = true
@@ -50,7 +56,7 @@ export function DocsNavGroups({ pathname, variant, onNavigate }: Props) {
           {/* Outside both audiences (the docs landing) the rail lists each. */}
           {area ? null : <p className="px-3 pt-4 text-small text-ink-muted">{label}</p>}
           {navFor(id).map((section) => {
-            const activeSection = section.items.some((item) => item.href === pathname)
+            const activeSection = section.items.some((item) => currentFor(item.href, pathname))
             return (
               <details key={section.label} open={activeSection}>
                 <summary data-ui="nav-group">
@@ -59,13 +65,13 @@ export function DocsNavGroups({ pathname, variant, onNavigate }: Props) {
                 </summary>
                 <ul className="mb-4">
                   {section.items.map((item) => {
-                    const active = pathname === item.href
+                    const current = currentFor(item.href, pathname)
                     return (
                       <li key={item.href}>
                         <IntentLink
                           href={item.href}
                           {...(onNavigate ? { onClick: onNavigate } : {})}
-                          {...(active ? { "aria-current": "page" as const } : {})}
+                          {...(current ? { "aria-current": current } : {})}
                           {...(variant === "sidebar" ? { "data-docs-nav-item": "" } : {})}
                           data-ui="nav-item"
                         >

@@ -1,14 +1,15 @@
+import type { MDXComponents } from "mdx/types"
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
+import type { ComponentType, ReactNode } from "react"
 import { BlogCta } from "../../components/blog/BlogCta"
 import styles from "../../components/blog/blog.module.css"
+import { PostCard } from "../../components/blog/PostCard"
 import { PostHeader } from "../../components/blog/PostHeader"
-import { PostMeta } from "../../components/blog/PostMeta"
 import { PostPrevNext } from "../../components/blog/PostPrevNext"
 import { getAllPosts, getPost, getRelatedPosts } from "../../components/blog/post-index"
 import { DocsTOC } from "../../components/docs/DocsTOC"
-import { RelatedCards } from "../../components/docs/RelatedCards"
-import { ReadingLayout } from "../../components/ReadingLayout"
+import { MobileDocsTOC } from "../../components/docs/MobileDocsTOC"
 import { JsonLd } from "../../seo/JsonLd"
 import { resolveBlogSeoPage, toMetadata } from "../../seo/resolve"
 import { blogPostingJsonLd, breadcrumbJsonLd } from "../../seo/structured-data"
@@ -36,44 +37,70 @@ export default async function BlogPostPage({ params }: PageProps) {
   // Dynamic import resolves at build time because generateStaticParams enumerates slugs.
   // post.sourceFile is the on-disk filename — authoritative even if frontmatter date drifts.
   const mod = (await import(`../../../content/blog/${post.sourceFile}`)) as {
-    default: React.ComponentType
+    default: ComponentType<{ readonly components?: MDXComponents }>
   }
   const MdxContent = mod.default
   const seoPage = resolveBlogSeoPage(post)
 
-  const related = getRelatedPosts(post.slug, 2).map((p) => ({
-    href: `/blog/${p.slug}`,
-    title: p.title,
-    subtitle: p.description,
-  }))
+  // The neighbours are linked under the article already.
+  const posts = getAllPosts()
+  const index = posts.findIndex((p) => p.slug === post.slug)
+  const neighbours = new Set([posts[index - 1]?.slug, posts[index + 1]?.slug])
+  const related = getRelatedPosts(post.slug, posts.length)
+    .filter((p) => !neighbours.has(p.slug))
+    .slice(0, 3)
+
+  // The header shows the description. A post that opens by repeating it word
+  // for word would say it twice in a row, so that paragraph is left out.
+  const components = {
+    p: ({ children }: { readonly children?: ReactNode }) =>
+      children === post.description ? null : <p>{children}</p>,
+  }
 
   return (
     <>
       <JsonLd data={blogPostingJsonLd(seoPage)} />
       <JsonLd data={breadcrumbJsonLd(seoPage)} />
-      <ReadingLayout
-        left={<PostMeta post={post} />}
-        leftLabel="Post details"
-        right={<DocsTOC />}
-        rightLabel="Page contents"
-      >
-        <article className="prose-b4">
-          <PostHeader post={post} />
-          <MdxContent />
-        </article>
-        <div className={styles.closing}>
-          {related.length > 0 && (
-            <section aria-labelledby="related-title">
-              <h2 id="related-title" className="mb-5 text-h2">
-                Related posts
-              </h2>
-              <RelatedCards items={related} />
-            </section>
-          )}
-          <PostPrevNext slug={post.slug} posts={getAllPosts()} />
-          <BlogCta />
+      <main id="content" tabIndex={-1}>
+        <div className={styles.post}>
+          <div data-ui="container">
+            <div className={styles.columns}>
+              <div className={styles.article}>
+                <article className="prose-b4">
+                  <PostHeader post={post} />
+                  <MobileDocsTOC />
+                  <MdxContent components={components} />
+                </article>
+                <PostPrevNext slug={post.slug} posts={posts} />
+              </div>
+              <div data-rail="toc" className={styles.outline}>
+                <DocsTOC />
+              </div>
+            </div>
+          </div>
         </div>
-      </ReadingLayout>
+        {related.length > 0 && (
+          <section data-ui="section" className="pt-0" aria-labelledby="related-title">
+            <div data-ui="container">
+              <div data-ui="section-heading">
+                <h2 id="related-title">Related posts</h2>
+              </div>
+              <ul className={styles.grid}>
+                {related.map((p) => (
+                  <li key={p.slug}>
+                    <PostCard post={p} heading="h3" />
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </section>
+        )}
+        <div data-ui="section" className="pt-0">
+          <div data-ui="container">
+            <BlogCta />
+          </div>
+        </div>
+      </main>
     </>
   )
 }

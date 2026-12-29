@@ -802,8 +802,7 @@ describe("static SEO pages", () => {
       const visibleBreadcrumbs = breadcrumbsFor(href)
       const visibleMarkup = renderToStaticMarkup(createElement(DocsBreadcrumb, { href }))
       const visibleLabels = [...visibleMarkup.matchAll(/<li[^>]*>([\s\S]*?)<\/li>/g)].map(
-        (match) =>
-          match[1]?.match(/<(?:a [^>]*|span class="text-ink-muted"[^>]*)>([^<]+)</)?.[1] ?? "",
+        (match) => match[1]?.match(/<(?:a [^>]*|span(?! aria-hidden)[^>]*)>([^<]+)</)?.[1] ?? "",
       )
       const breadcrumbItems = breadcrumbJsonLd(page).itemListElement
 

@@ -7,11 +7,18 @@
 }
 .hero h1 {
   max-width: 16ch;
+  text-wrap: balance;
   margin: 0;
   font-size: var(--text-display);
   line-height: var(--text-display--line-height);
   font-weight: var(--text-display--font-weight);
   letter-spacing: var(--text-display--letter-spacing);
+}
+/* The product's name stays on one line wherever it fits. */
+@media (min-width: 23.4375rem) {
+  .hero h1 span {
+    white-space: nowrap;
+  }
 }
 .lede {
   max-width: 44ch;
@@ -27,7 +34,7 @@
   line-height: var(--text-small--line-height);
   color: var(--color-ink-muted);
 }
-.brew h2 {
+.brewTitle {
   margin: 0;
   font-size: var(--text-h3);
   line-height: var(--text-h3--line-height);
@@ -51,9 +58,11 @@
 .needs dd {
   max-width: 56ch;
   margin: 0;
+  text-wrap: pretty;
   color: var(--color-ink-muted);
 }
 .needs a {
+  white-space: nowrap;
   color: var(--color-ink);
   text-decoration: underline;
   text-decoration-color: var(--color-rule-strong);
@@ -64,18 +73,35 @@
 }
 .links {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
+  align-items: flex-start;
   gap: 0 var(--space-8);
   padding-top: var(--space-4);
   border-top: 1px solid var(--color-rule);
 }
 @media (min-width: 48rem) {
+  .links {
+    flex-direction: row;
+  }
   .needs > div {
     grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    align-items: baseline;
   }
 }
 @media (min-width: 64rem) {
   .hero {
+    grid-template-columns: minmax(0, 1fr) 500px;
+  }
+  /* The commands fit without scrolling. */
+  .brew[data-ui] {
+    padding: var(--space-6);
+  }
+}
+@media (min-width: 72rem) {
+  .hero {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .brew[data-ui] {
+    padding: var(--space-12);
   }
 }

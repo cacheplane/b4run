@@ -78,7 +78,7 @@ export const runtimes = [
   },
   {
     name: "Your own B4 agents",
-    copy: "Attach a project folder, start its server and connect its agents.",
+    copy: "Attach a project folder and start its server.",
     href: "/docs/app/b4-agents",
     action: "Connect a B4 agent",
   },

@@ -74,7 +74,7 @@ export function PageActions({ slug, promptBody }: PageActionsProps) {
             key: "prompt",
             icon: <Icon name="copy" />,
             title: "Copy agent prompt",
-            subtitle: "Instructions to paste into your coding agent",
+            subtitle: "Paste it into your coding agent",
             onSelect: () => {
               setCopied("prompt")
               void copy(promptBody)

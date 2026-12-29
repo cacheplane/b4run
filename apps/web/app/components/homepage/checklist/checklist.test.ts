@@ -233,7 +233,7 @@ describe("the checklist shows real code", () => {
   it("underlines the toggle on hover, in ink that holds on the tile and on the opened tint", () => {
     const css = read("apps/web/app/components/homepage/checklist/checklist.module.css")
     expect(css).toMatch(
-      /@media \(hover: hover\) \{\s*\.toggle:hover \{\s*text-decoration: underline;/,
+      /@media \(hover: hover\) \{\s*\.toggle:hover > :first-child \{\s*text-decoration: underline;/,
     )
     for (const background of [COLOR.page, COLOR.surface, COLOR["relay-tint"]]) {
       expect(contrast(COLOR.ink, background)).toBeGreaterThanOrEqual(3)
