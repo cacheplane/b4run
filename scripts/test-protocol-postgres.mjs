@@ -3,7 +3,7 @@
 import assert from "node:assert/strict"
 import { execFileSync } from "node:child_process"
 import { mkdtempSync, readFileSync, rmSync } from "node:fs"
-import { tmpdir } from "node:os"
+import { availableParallelism, tmpdir } from "node:os"
 import { basename, join } from "node:path"
 
 // Minimum collected cases, including the ordinary cases in mixed suites.
@@ -18,6 +18,10 @@ const suites = new Map([
   ["protocol-temporary-retention.test.ts", 4],
   ["protocol-webhooks.test.ts", 6],
 ])
+// Each file owns its databases and listeners. Overlap startup on the Actions
+// runner, leaving headroom for Docker and the worker takeover subprocesses.
+// Keep local runs serial because concurrent startup can time out on busy Macs.
+const parallel = process.env.GITHUB_ACTIONS === "true" && availableParallelism() > 2
 const dir = mkdtempSync(join(tmpdir(), "protocol-pg-"))
 try {
   const report = join(dir, "results.json")
@@ -28,7 +32,7 @@ try {
       "@b4run/cli",
       "test",
       ...suites.keys(),
-      "--no-file-parallelism",
+      parallel ? "--maxWorkers=2" : "--no-file-parallelism",
       "--reporter=default",
       "--reporter=json",
       `--outputFile.json=${report}`,

@@ -5,7 +5,11 @@ export interface ServerSignalClient {
   capture(input: {
     distinctId: string
     event: "site:contact_accepted"
-    properties: { form: "founder_updates"; email_kind: EmailKind }
+    properties: {
+      form: "founder_updates"
+      email_kind: EmailKind
+      environment: "production" | "local"
+    }
   }): Promise<void>
 }
 
@@ -25,6 +29,9 @@ export function createPosthogServerClient(key: string): ServerSignalClient {
           properties: {
             form: properties.form,
             email_kind: properties.email_kind,
+            project: "b4run",
+            environment: properties.environment,
+            schema_version: 2,
             $process_person_profile: false,
           },
           disableGeoip: true,

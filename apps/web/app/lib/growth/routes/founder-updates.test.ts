@@ -16,8 +16,8 @@ const body = {
   posthog_distinct_id: "ph-1",
 }
 
-function post(payload: unknown, headers: Record<string, string> = {}): Request {
-  return new Request("http://localhost/api/growth/forms/founder-updates", {
+function post(payload: unknown, headers: Record<string, string> = {}, host = "b4.run"): Request {
+  return new Request(`https://${host}/api/growth/forms/founder-updates`, {
     method: "POST",
     headers: { "content-type": "application/json", ...headers },
     body: typeof payload === "string" ? payload : JSON.stringify(payload),
@@ -42,7 +42,6 @@ function setup(overrides: Partial<FounderUpdatesRouteDeps> = {}) {
     createSignals: () => ({ capture }),
     limiter: { allow: () => true },
     now: () => new Date("2026-10-21T00:00:00Z"),
-    randomUUID: () => "generated-uuid",
     ...overrides,
   }
   return { deps, capture, createExecutor }
@@ -59,7 +58,7 @@ describe("handleFounderUpdatesPost", () => {
     })
   })
 
-  it("accepts a valid submission, stores it, and emits site:contact_accepted with email_kind only", async () => {
+  it("accepts a valid submission, stores it, and emits the approved contact signal", async () => {
     const { deps, capture } = setup()
     const response = await handleFounderUpdatesPost(post(body), deps)
     expect(response.status).toBe(200)
@@ -72,18 +71,46 @@ describe("handleFounderUpdatesPost", () => {
     expect(sent?.properties).toEqual({
       form: "founder_updates",
       email_kind: "work",
+      environment: "production",
     })
     expect(JSON.stringify(capture.mock.calls)).not.toContain(body.email)
     expect(JSON.stringify(capture.mock.calls)).not.toContain(MESSAGE)
   })
 
-  it("uses a generated distinct id when the browser sent none", async () => {
+  it("skips analytics when the browser sent no identifier", async () => {
     const { deps, capture } = setup()
     const { posthog_distinct_id: _omit, ...rest } = body
-    await handleFounderUpdatesPost(post(rest), deps)
-    expect(capture.mock.calls[0]?.[0]).toMatchObject({
-      distinctId: "generated-uuid",
-    })
+    const response = await handleFounderUpdatesPost(post(rest), deps)
+    expect(response.status).toBe(200)
+    expect(capture).not.toHaveBeenCalled()
+  })
+
+  it.each([
+    ["b4.run", { DNT: "1" }],
+    ["www.b4.run", { DNT: "yes" }],
+    ["www.b4.run", { "Sec-GPC": "1" }],
+    ["b4.run", { cookie: "other=1; __ph_opt_in_out_k=0; theme=dark" }],
+    ["b4.run", { cookie: "__ph_opt_in_out_k=1; site_analytics_opt_out=1" }],
+    ["example.vercel.app", {}],
+    ["localhost:3000", {}],
+  ] as const)(
+    "stores a submission without a tracking id or server signal for %s %o",
+    async (host, headers) => {
+      const { deps, capture } = setup()
+      const response = await handleFounderUpdatesPost(post(body, headers, host), deps)
+      expect(response.status).toBe(200)
+      expect(accept.mock.calls[0]?.[2]).not.toHaveProperty("posthogDistinctId")
+      expect(capture).not.toHaveBeenCalled()
+    },
+  )
+
+  it("ignores opt-out cookies belonging to a different project", async () => {
+    const { deps, capture } = setup()
+    await handleFounderUpdatesPost(
+      post(body, { cookie: "__ph_opt_in_out_other=0; __ph_opt_in_out_k=1" }),
+      deps,
+    )
+    expect(capture).toHaveBeenCalledOnce()
   })
 
   it("returns 200 and skips the database for a honeypot hit", async () => {

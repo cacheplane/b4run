@@ -3,6 +3,7 @@ import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { describe, expect, it } from "vitest"
 import type { PosthogClient } from "./client.ts"
+import { InsightLocal } from "./schema.ts"
 import {
   applyPlan,
   computePlan,
@@ -13,6 +14,7 @@ import {
   toPostHogInsight,
   toSyncClient,
 } from "./sync.ts"
+import { trafficProperties } from "./traffic.ts"
 
 async function fixtureRoot(): Promise<string> {
   const dir = await mkdtemp(join(tmpdir(), "posthog-tools-"))
@@ -191,7 +193,7 @@ describe("applyPlan", () => {
     expect(await readFile(join(root, "insights/i.json"), "utf8")).toBe(before)
   })
 
-  it("preserves manual dashboard memberships when wiring", async () => {
+  it("reconciles stale managed tiles without removing manual dashboards or insights", async () => {
     const root = await fixtureRoot()
     await writeFile(
       join(root, "dashboards/d.json"),
@@ -204,6 +206,10 @@ describe("applyPlan", () => {
       }),
     )
     await writeFile(join(root, "insights/i.json"), insight({ posthog_id: 1 }))
+    await writeFile(
+      join(root, "insights/stale.json"),
+      insight({ slug: "stale", name: "Stale", posthog_id: 2 }),
+    )
     const writes: Array<[number, unknown]> = []
     const client: SyncClient = {
       ...fakeClient({
@@ -211,6 +217,8 @@ describe("applyPlan", () => {
         insights: [
           { id: 1, name: "I", dashboards: [99] },
           { id: 2, name: "Stale", dashboards: [10, 99] },
+          { id: 3, name: "Manual tile", dashboards: [10, 99] },
+          { id: 4, name: "Untracked" },
         ],
       }),
       updateInsight: async (id, body) => {
@@ -310,6 +318,132 @@ describe("applyPlan failure handling", () => {
 })
 
 describe("toPostHogInsight", () => {
+  const trend = { slug: "test", posthog_id: null, kind: "trends", name: "Test" }
+
+  it("scopes audience counts and checks versioned metadata only on production hosts", () => {
+    const host = "properties.$host IN ('b4.run', 'www.b4.run')"
+    expect(trafficProperties("$pageview", "production")[0]?.key).toBe(host)
+    expect(trafficProperties("$pageview", "audience")[0]?.key).toBe(
+      `${host} AND NOT (${trafficProperties("$pageview", "suspected")[0]?.key})`,
+    )
+    const current = trafficProperties("$pageview", "current")[0]?.key
+    const invalid = trafficProperties("$pageview", "invalid-context")[0]?.key
+    for (const filter of [current, invalid]) {
+      expect(filter).toContain(host)
+      expect(filter).toContain("properties.project = 'b4run'")
+      expect(filter).toContain("properties.environment = 'production'")
+      expect(filter).toContain("toString(properties.schema_version) = '2'")
+    }
+    expect(invalid).toContain("NOT coalesce(")
+    expect(invalid).toContain(
+      "isNotNull(properties.project) OR isNotNull(properties.environment) OR isNotNull(properties.schema_version)",
+    )
+  })
+
+  it("serializes the vital percentile, sample guard and host filter together", () => {
+    const metric = "$web_vitals_CLS_value"
+    const vital = {
+      event: "$web_vitals",
+      math: "p75",
+      math_property: metric,
+      properties: [{ key: metric, operator: "is_set" }],
+    }
+    const out = toPostHogInsight(
+      InsightLocal.parse({ ...trend, events: [{ ...vital, traffic: "production" }] }),
+    )
+    expect(out).toMatchObject({
+      query: {
+        source: {
+          series: [
+            {
+              ...vital,
+              properties: [
+                { type: "event", key: metric, operator: "is_set" },
+                { type: "hogql", key: "properties.$host IN ('b4.run', 'www.b4.run')" },
+              ],
+            },
+          ],
+        },
+      },
+    })
+  })
+
+  it("keeps the session safeguards in both exclusion rules and reports their complement", () => {
+    const google = trafficProperties("$pageview", "google")[0]?.key
+    const direct = trafficProperties("$pageview", "direct")[0]?.key
+    const suspected = trafficProperties("$pageview", "suspected")[0]?.key
+
+    for (const rule of [google, direct, suspected]) {
+      expect(rule).toContain("properties.$host IN ('b4.run', 'www.b4.run')")
+      expect(rule).toContain("countIf(event = '$pageview') = 1")
+      expect(rule).toContain("countIf(event NOT IN")
+      expect(rule).toContain("coalesce(properties.$session_id, '') != ''")
+    }
+    expect(google).toContain("uniqExact(properties.$pathname) >= 20")
+    expect(google).not.toContain("$direct")
+    expect(direct).toContain("$direct")
+    expect(direct).not.toContain("www.google.com")
+    expect(trafficProperties("$pageview")[0]?.key).toBe(`NOT (${suspected})`)
+  })
+
+  it("filters browser series individually and keeps existing filters, raw views and CLI data", () => {
+    const out = toPostHogInsight(
+      InsightLocal.parse({
+        ...trend,
+        events: [
+          { event: "$pageview" },
+          { event: "site:cta_click", properties: [{ key: "surface", value: "docs" }] },
+          { event: "docs:search_open" },
+          { event: "blog:copy_code_click" },
+          { event: "$pageview", traffic: "raw" },
+          { event: "cli:command_completed" },
+          { event: "cli:dev_first_run_completed" },
+        ],
+      }),
+    )
+
+    const filter = { type: "hogql", key: expect.stringContaining("$session_id") }
+    expect(out).toMatchObject({
+      query: {
+        source: {
+          series: [
+            { properties: [filter] },
+            { properties: [{ type: "event", key: "surface", value: "docs" }, filter] },
+            { properties: [filter] },
+            { properties: [filter] },
+            { properties: [] },
+            { properties: [] },
+            { properties: [] },
+          ],
+          trendsFilter: {},
+        },
+      },
+    })
+    expect(out).not.toHaveProperty("query.source.properties")
+  })
+
+  it("computes the automation percentage against the raw total", () => {
+    const out = toPostHogInsight(
+      InsightLocal.parse({
+        ...trend,
+        automation_percentage: true,
+        events: [
+          { event: "$pageview", traffic: "suspected" },
+          { event: "$pageview", traffic: "raw" },
+        ],
+      }),
+    )
+
+    expect(out).toMatchObject({
+      query: {
+        source: {
+          series: [{ properties: [{ type: "hogql" }] }, { properties: [] }],
+          trendsFilter: { formula: "100 * A / B" },
+        },
+      },
+    })
+  })
+
   it("maps a trends insight with a breakdown", () => {
     const out = toPostHogInsight({
       slug: "x",

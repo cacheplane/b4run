@@ -1,4 +1,6 @@
 import { z } from "zod"
+import { WEB_VITAL_KEYS } from "./contract.js"
+import { trafficModes } from "./traffic.js"
 
 const slug = z.string().regex(/^[a-z0-9-]+$/, "slug must be lowercase kebab-case")
 
@@ -23,6 +25,34 @@ const property = z
     "comparison filters require a value",
   )
 
+const series = z
+  .object({
+    event: z.string(),
+    name: z.string().optional(),
+    math: z.enum(["total", "dau", "unique_session", "p75"]).optional(),
+    math_property: z.enum(WEB_VITAL_KEYS).optional(),
+    traffic: z.enum(trafficModes).optional(),
+    properties: z.array(property).optional(),
+  })
+  .refine(
+    (s) =>
+      s.math === "p75"
+        ? s.event === "$web_vitals" && s.math_property !== undefined
+        : s.math_property === undefined,
+    { message: "Only p75 on $web_vitals takes a required Web Vitals metric" },
+  )
+  .refine(
+    (s) =>
+      s.event !== "$web_vitals" ||
+      (s.properties ?? []).every(
+        (p) =>
+          p.operator === "is_set" &&
+          WEB_VITAL_KEYS.some((key) => key === p.key) &&
+          (!s.math_property || p.key === s.math_property),
+      ),
+    { message: "Web Vitals filters must check for the selected metric with is_set" },
+  )
+
 export const InsightLocal = z
   .object({
     slug,
@@ -31,16 +61,8 @@ export const InsightLocal = z
     name: z.string().min(1),
     description: z.string().optional(),
     // trends-specific
-    events: z
-      .array(
-        z.object({
-          event: z.string(),
-          name: z.string().optional(),
-          math: z.enum(["total", "dau", "unique_session"]).optional(),
-          properties: z.array(property).optional(),
-        }),
-      )
-      .optional(),
+    events: z.array(series).optional(),
+    automation_percentage: z.boolean().optional(),
     breakdown: z.string().optional(),
     breakdown_limit: z.number().int().positive().optional(),
     interval: z.enum(["minute", "hour", "day", "week", "month"]).default("day"),
@@ -53,4 +75,17 @@ export const InsightLocal = z
     message: "funnel insights require non-empty steps",
     path: ["steps"],
   })
+  .refine(
+    (v) =>
+      !v.automation_percentage ||
+      (v.kind === "trends" &&
+        v.events?.length === 2 &&
+        v.events[0]?.traffic === "suspected" &&
+        v.events[1]?.traffic === "raw" &&
+        v.events.every((s) => s.event === "$pageview" && (s.math ?? "total") === "total")),
+    {
+      message: "automation percentage requires suspected then raw pageview totals",
+      path: ["events"],
+    },
+  )
 export type InsightLocal = z.infer<typeof InsightLocal>

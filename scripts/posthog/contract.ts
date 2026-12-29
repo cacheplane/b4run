@@ -21,7 +21,19 @@ export interface EventContract {
 
 export const MAX_LABEL_LENGTH = 128
 
-export const EVENT_CONTRACT: Readonly<Record<string, EventContract>> = {
+const copyCode: EventContract = {
+  requiredProperties: ["source_page"],
+  allowedProperties: ["source_page", "code_lang"],
+  allowedBreakdowns: ["code_lang", "source_page"],
+}
+
+const copyCommand: EventContract = {
+  requiredProperties: ["surface"],
+  allowedProperties: ["surface", "source_page"],
+  allowedBreakdowns: ["surface"],
+}
+
+const website: Record<string, EventContract> = {
   $pageview: {
     requiredProperties: [],
     allowedProperties: ["$pathname", "title"],
@@ -37,11 +49,8 @@ export const EVENT_CONTRACT: Readonly<Record<string, EventContract>> = {
     allowedProperties: ["destination_host", "surface", "source_page"],
     allowedBreakdowns: ["destination_host", "surface"],
   },
-  "site:install_command_copied": {
-    requiredProperties: ["surface"],
-    allowedProperties: ["surface", "source_page"],
-    allowedBreakdowns: ["surface"],
-  },
+  "site:install_command_copy_click": copyCommand,
+  "site:install_command_copied": copyCommand,
   "site:engaged_time": {
     requiredProperties: ["engaged_seconds"],
     allowedProperties: ["engaged_seconds", "source_page"],
@@ -57,16 +66,10 @@ export const EVENT_CONTRACT: Readonly<Record<string, EventContract>> = {
     allowedProperties: ["source_page"],
     allowedBreakdowns: ["source_page"],
   },
-  "docs:copy_code_click": {
-    requiredProperties: ["source_page"],
-    allowedProperties: ["source_page", "code_lang"],
-    allowedBreakdowns: ["code_lang", "source_page"],
-  },
-  "blog:copy_code_click": {
-    requiredProperties: ["source_page"],
-    allowedProperties: ["source_page", "code_lang"],
-    allowedBreakdowns: ["code_lang", "source_page"],
-  },
+  "docs:copy_code_click": copyCode,
+  "docs:code_copied": copyCode,
+  "blog:copy_code_click": copyCode,
+  "blog:code_copied": copyCode,
   "site:form_submit": {
     requiredProperties: ["form"],
     allowedProperties: ["form", "failure_reason", "source_page"],
@@ -87,6 +90,21 @@ export const EVENT_CONTRACT: Readonly<Record<string, EventContract>> = {
     allowedProperties: ["form", "email_kind", "failure_reason", "source_page"],
     allowedBreakdowns: ["form", "email_kind"],
   },
+}
+
+// Keep the labels optional so historical events remain valid during rollout.
+const context = ["project", "environment", "schema_version"]
+export const EVENT_CONTRACT: Readonly<Record<string, EventContract>> = {
+  ...Object.fromEntries(
+    Object.entries(website).map(([event, contract]) => [
+      event,
+      {
+        ...contract,
+        allowedProperties: [...contract.allowedProperties, ...context],
+        allowedBreakdowns: [...contract.allowedBreakdowns, ...context],
+      },
+    ]),
+  ),
   "cli:command_completed": {
     requiredProperties: [
       "command",
@@ -119,5 +137,27 @@ export const EVENT_CONTRACT: Readonly<Record<string, EventContract>> = {
     requiredProperties: ["cli_version", "route_kind"],
     allowedProperties: ["cli_version", "route_kind"],
     allowedBreakdowns: ["cli_version", "route_kind"],
+  },
+}
+
+export const WEB_VITAL_KEYS = [
+  "$web_vitals_LCP_value",
+  "$web_vitals_INP_value",
+  "$web_vitals_CLS_value",
+] as const
+
+// SDK signals can be charted without expanding the scheduled live event sample.
+export const DASHBOARD_CONTRACT: Readonly<Record<string, EventContract>> = {
+  ...EVENT_CONTRACT,
+  $pageview: {
+    requiredProperties: [],
+    allowedProperties: ["$pathname", "$referring_domain", "title", ...context],
+    allowedBreakdowns: ["$pathname", "$referring_domain", ...context],
+  },
+  $pageleave: { requiredProperties: [], allowedProperties: context, allowedBreakdowns: [] },
+  $web_vitals: {
+    requiredProperties: [],
+    allowedProperties: [...WEB_VITAL_KEYS, ...context],
+    allowedBreakdowns: [],
   },
 }

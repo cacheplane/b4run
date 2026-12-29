@@ -13,12 +13,18 @@ COPY package.json pnpm-workspace.yaml pnpm-lock.yaml .npmrc ./
 # The pinned imageContext contains only devkit's manifest and the full config-typescript
 # sibling under packages/. Match target:init's COPY so BuildKit can reuse the install below.
 COPY packages packages
-# The workspace uses the hoisted node_modules. Remove the build-only pnpm
-# store before Docker snapshots this layer, including its index and hardlinks.
-RUN pnpm install --frozen-lockfile --filter @b4run/devkit... --ignore-scripts --config.node-linker=hoisted \
+# The hoisted linker installs every lockfile importer. The isolated linker
+# honors the filter, and public hoisting exposes tools through the workspace's
+# single root node_modules link. Keep the build-only store out of the image.
+RUN pnpm install --frozen-lockfile --filter @b4run/devkit... --ignore-scripts --config.node-linker=isolated --config.shamefully-hoist=true \
     --store-dir=/root/b4-devkit-build-store \
  && rm -rf /root/b4-devkit-build-store \
  && chmod -R a+rX /opt/targets/devkit
+# Fail if a direct dependency would resolve differently via the workspace link.
+RUN for entry in packages/*/node_modules/* packages/*/node_modules/@*/*; do \
+      [ -L "$entry" ] || continue; \
+      [ "$entry" -ef "node_modules/${entry#*/node_modules/}" ] || { echo "Conflicting devkit dependency: $entry" >&2; exit 1; }; \
+    done
 # vite bundles a TypeScript config to a temp file under the NEAREST node_modules, which here
 # is the image's read-only one, and it only tolerates EACCES there. Point that one scratch
 # directory at /tmp, which the sandbox mounts as a writable tmpfs.

@@ -72,8 +72,20 @@ describe("copy feedback", () => {
 
   it("reports an install command copy with the surface and never the command", async () => {
     await renderChip("blog")
-    expect(track).toHaveBeenCalledWith("site:install_command_copied", { surface: "blog" })
+    expect(vi.mocked(track).mock.calls).toEqual([
+      ["site:install_command_copy_click", { surface: "blog" }],
+      ["site:install_command_copied", { surface: "blog" }],
+    ])
     expect(JSON.stringify(vi.mocked(track).mock.calls)).not.toContain("npm create")
+
+    vi.mocked(track).mockClear()
+    clipboard(async () => {
+      throw new Error("denied")
+    })
+    await act(async () => document.querySelector("button")?.click())
+    expect(vi.mocked(track).mock.calls).toEqual([
+      ["site:install_command_copy_click", { surface: "blog" }],
+    ])
   })
 
   it("a CopyCommand without a surface reports nothing", async () => {

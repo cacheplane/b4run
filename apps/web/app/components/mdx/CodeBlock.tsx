@@ -13,6 +13,7 @@ import {
   useState,
 } from "react"
 import { copyCodeEventFor, track } from "../../lib/analytics/client"
+import { SIGNAL_EVENTS } from "../../lib/analytics/events"
 import { CopyStatus, useCopyFeedback } from "../copy-feedback"
 import { Icon } from "../ui/Icon"
 import { type ScrollEdges, useScrollEdges } from "./use-scroll-edges"
@@ -250,10 +251,18 @@ export function CopyButton({
       <CopyStatus state={state} className="text-micro text-ink-muted" />
       <button
         type="button"
-        onClick={() => {
-          void copy(getText())
-          const event = copyCodeEventFor(window.location.pathname)
-          if (event) track(event, { ...(language ? { code_lang: language } : {}) })
+        onClick={async () => {
+          const source_page = window.location.pathname
+          const event = copyCodeEventFor(source_page)
+          const properties = language ? { code_lang: language } : {}
+          if (event) track(event, properties)
+          if ((await copy(getText())) && event) {
+            const success =
+              event === SIGNAL_EVENTS.docsCopyCodeClick
+                ? SIGNAL_EVENTS.docsCodeCopied
+                : SIGNAL_EVENTS.blogCodeCopied
+            track(success, { ...properties, source_page })
+          }
         }}
         aria-label="Copy code"
         data-code-copy

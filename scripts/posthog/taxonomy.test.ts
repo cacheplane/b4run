@@ -2,7 +2,7 @@ import { readdirSync, readFileSync } from "node:fs"
 import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
 import { describe, expect, it } from "vitest"
-import { EVENT_CONTRACT } from "./contract.ts"
+import { DASHBOARD_CONTRACT, EVENT_CONTRACT } from "./contract.ts"
 import { DashboardLocal, InsightLocal } from "./schema.ts"
 
 const root = dirname(fileURLToPath(import.meta.url))
@@ -20,9 +20,46 @@ const insights = load("insights", (json) => InsightLocal.parse(json))
 const dashboards = load("dashboards", (json) => DashboardLocal.parse(json))
 
 describe("insight and dashboard definitions", () => {
-  it("defines eleven insights and two dashboards", () => {
-    expect(insights).toHaveLength(11)
-    expect(dashboards).toHaveLength(2)
+  it("retains specialized dashboards alongside the two shared website dashboards", () => {
+    const boards = new Map(dashboards.map(({ data }) => [data.slug, data]))
+    expect(boards.size).toBe(5)
+    expect(new Set(insights.map(({ data }) => data.slug)).size).toBe(29)
+    for (const [slug, id, count] of [
+      ["cli-usage-and-activation", 2254717, 4],
+      ["site-and-docs-engagement", 2254718, 7],
+      ["data-quality", 2576145, 6],
+      ["website-overview", null, 6],
+      ["website-health", null, 6],
+    ] as const) {
+      const board = boards.get(slug)
+      if (id !== null) expect(board?.posthog_id, slug).toBe(id)
+      expect(new Set(board?.tiles.map((tile) => tile.insight)).size, slug).toBe(count)
+    }
+  })
+
+  it("keeps automatic SDK signals out of live event sampling", () => {
+    for (const name of ["$web_vitals", "$pageleave"]) {
+      expect(DASHBOARD_CONTRACT[name]).toBeDefined()
+      expect(EVENT_CONTRACT[name]).toBeUndefined()
+    }
+    expect(DASHBOARD_CONTRACT.$pageview?.allowedBreakdowns).toContain("$referring_domain")
+  })
+
+  it("uses matching production samples for every charted percentile", () => {
+    for (const metric of ["LCP", "INP", "CLS"]) {
+      const key = `$web_vitals_${metric}_value`
+      const selector = {
+        event: "$web_vitals",
+        traffic: "production",
+        properties: [{ key, operator: "is_set" }],
+      }
+      const chart = insights.find(({ data }) => data.slug === `health-${metric.toLowerCase()}`)
+      const samples = insights.find(({ data }) => data.slug === "health-samples")
+      expect(chart?.data.events).toMatchObject([{ ...selector, math: "p75", math_property: key }])
+      expect(samples?.data.events).toContainEqual(
+        expect.objectContaining({ ...selector, math: "total" }),
+      )
+    }
   })
 
   it("names the file after the slug", () => {
@@ -35,7 +72,7 @@ describe("insight and dashboard definitions", () => {
     for (const { file, data } of insights) {
       const names = [...(data.events ?? []), ...(data.steps ?? [])].map((e) => e.event)
       expect(names.length, file).toBeGreaterThan(0)
-      for (const name of names) expect(Object.keys(EVENT_CONTRACT), file).toContain(name)
+      for (const name of names) expect(Object.keys(DASHBOARD_CONTRACT), file).toContain(name)
     }
   })
 
@@ -43,7 +80,7 @@ describe("insight and dashboard definitions", () => {
     for (const { file, data } of insights) {
       if (data.breakdown === undefined) continue
       for (const { event } of data.events ?? []) {
-        expect(EVENT_CONTRACT[event]?.allowedBreakdowns, `${file} ${event}`).toContain(
+        expect(DASHBOARD_CONTRACT[event]?.allowedBreakdowns, `${file} ${event}`).toContain(
           data.breakdown,
         )
       }

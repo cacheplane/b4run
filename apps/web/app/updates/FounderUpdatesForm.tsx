@@ -5,6 +5,7 @@ import { type FormEvent, useEffect, useId, useRef, useState } from "react"
 import { Button } from "../components/ui/Button"
 import { track } from "../lib/analytics/client"
 import { SIGNAL_EVENTS } from "../lib/analytics/events"
+import { privacyRequested } from "../lib/analytics/privacy"
 import {
   DISCLOSURE_VERSION,
   FOUNDER_UPDATES_DISCLOSURE,
@@ -28,7 +29,7 @@ const FAILURE_FALLBACK = "That did not go through. Please try again in a moment.
 /** The PostHog id, only when the library is loaded and the visitor has not opted out. */
 function distinctId(): string | undefined {
   try {
-    return posthog.__loaded && !posthog.has_opted_out_capturing()
+    return !privacyRequested() && posthog.__loaded && !posthog.has_opted_out_capturing()
       ? posthog.get_distinct_id()
       : undefined
   } catch {
@@ -111,7 +112,11 @@ export function FounderUpdatesForm() {
         {state === "done" ? "Thanks. Watch for a note from Brian." : null}
       </div>
       {state === "done" ? null : (
-        <form onSubmit={onSubmit} data-ui="panel" className="mt-8 flex flex-col gap-5">
+        <form
+          onSubmit={onSubmit}
+          data-ui="panel"
+          className="ph-no-capture mt-8 flex flex-col gap-5"
+        >
           <label className="flex flex-col gap-2 text-small font-semibold text-ink">
             Email
             <input

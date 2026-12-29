@@ -3,6 +3,7 @@ import { join } from "node:path"
 import type { z } from "zod"
 import type { PosthogClient } from "./client.js"
 import { DashboardLocal, InsightLocal } from "./schema.js"
+import { percentageFilter, trafficProperties } from "./traffic.js"
 
 export interface RemoteDashboard {
   id: number
@@ -254,16 +255,20 @@ export function toPostHogInsight(local: InsightLocal): unknown {
       name: e.name ?? e.event,
       ...(e.name ? { custom_name: e.name } : {}),
       math: e.math ?? "total",
-      properties: (e.properties ?? []).map((p) => ({
-        key: p.key,
-        ...(p.value !== undefined ? { value: p.value } : {}),
-        operator: p.operator,
-        type: "event",
-      })),
+      ...(e.math_property ? { math_property: e.math_property } : {}),
+      properties: [
+        ...(e.properties ?? []).map((p) => ({
+          key: p.key,
+          ...(p.value !== undefined ? { value: p.value } : {}),
+          operator: p.operator,
+          type: "event",
+        })),
+        ...trafficProperties(e.event, e.traffic),
+      ],
     })),
     dateRange: { date_from: local.date_from },
     interval: local.interval,
-    trendsFilter: {},
+    trendsFilter: local.automation_percentage ? percentageFilter : {},
   }
   if (local.breakdown) {
     source["breakdownFilter"] = {
@@ -396,7 +401,9 @@ export async function applyPlan(options: ApplyOptions): Promise<ApplyResult> {
           current.set(id, { id, name: `insight ${id}`, dashboards: [] })
         }
       }
+      const managedInsights = new Set(insightSlugToId.values())
       for (const insight of current.values()) {
+        if (!managedInsights.has(insight.id)) continue
         if (!Array.isArray(insight.dashboards)) {
           throw new Error(`Cannot read memberships for insight ${insight.id}`)
         }
