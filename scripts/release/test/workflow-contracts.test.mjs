@@ -4596,6 +4596,8 @@ test("root scripts retain the controller surfaces without legacy publication com
       registrations.map((match) => match[1]),
       [index === 0 ? "before" : "after"],
     )
+    // Keep the two full real-fence passes on the shorter worker exactly once.
+    assert.equal(source.match(/^test\("real fence HTTP recovery includes/gmu)?.length ?? 0, index)
   }
   assert.equal(
     packageJson.scripts["test:release-fault-harness"],
