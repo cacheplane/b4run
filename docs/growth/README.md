@@ -78,9 +78,11 @@ explicit opt-in. Preview domains stay disabled even with the old
 Filter by environment when checking local instrumentation.
 
 Do Not Track and Global Privacy Control prevent initialization and delivery.
+The browser checks this project's PostHog opt-out in local storage and cookies
+before initializing the SDK. If it cannot read storage, it skips initialization.
 The updates form still works when tracking is disabled. Its server route
 skips linking a PostHog ID and reporting acceptance if the ID is absent,
-the host is ineligible or the browser sends a privacy header.
+the host is ineligible or the browser sends a privacy header or opt-out cookie.
 Session recording, surveys and feature flag requests are disabled. Flag
 requests would bypass event sanitization. Autocapture masks text and
 element attributes, and person profiles require identification. The

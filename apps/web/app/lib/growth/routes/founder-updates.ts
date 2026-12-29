@@ -1,5 +1,5 @@
 import { shouldCaptureSignals } from "../../analytics/capture-gate"
-import { analyticsEnvironment } from "../../analytics/privacy"
+import { analyticsEnvironment, requestOptedOut } from "../../analytics/privacy"
 import { acceptFounderUpdatesForm } from "../contacts"
 import type { SqlExecutor } from "../database"
 import { type GrowthEnv, loadGrowthEnv } from "../env"
@@ -68,9 +68,7 @@ export async function handleFounderUpdatesPost(
         key: env.posthogKey,
         host,
         captureLocal: process.env.NEXT_PUBLIC_POSTHOG_CAPTURE_LOCAL === "true",
-      }) &&
-      !/^(1|yes)$/i.test(request.headers.get("dnt") ?? "") &&
-      request.headers.get("sec-gpc") !== "1"
+      }) && !requestOptedOut(request.headers, env.posthogKey)
     const distinctId = allowAnalytics ? submission.posthogDistinctId : undefined
     const executor = deps.createExecutor(env.databaseUrl)
     const result = await acceptFounderUpdatesForm(executor, env.emailHmacSecret, {

@@ -8,8 +8,12 @@ export function analyticsEnvironment(host?: string) {
   return undefined
 }
 
+function optOutCookie(cookie: string, key: string) {
+  return cookie.split(";").some((item) => item.trim() === `${key}=0`)
+}
+
 /** Check preferences before SDK initialization and again before delivery. */
-export function privacyRequested(): boolean {
+export function privacyRequested(token?: string): boolean {
   const nav =
     typeof navigator === "undefined"
       ? undefined
@@ -19,12 +23,28 @@ export function privacyRequested(): boolean {
         })
   const win =
     typeof window === "undefined" ? undefined : (window as Window & { doNotTrack?: string })
-  return (
+  if (
     nav?.globalPrivacyControl === true ||
     [nav?.doNotTrack, nav?.msDoNotTrack, win?.doNotTrack].some((value) =>
       /^(1|yes)$/i.test(String(value)),
     )
   )
+    return true
+  if (!token || !win) return false
+
+  // Skip SDK extensions and asset requests before the SDK can apply consent.
+  const key = `__ph_opt_in_out_${token}`
+  try {
+    return win.localStorage.getItem(key) === "0" || optOutCookie(document.cookie, key)
+  } catch {
+    return true
+  }
+}
+
+/** Apply header and project cookie preferences to server-side website events. */
+export function requestOptedOut(headers: Headers, token?: string): boolean {
+  if (/^(1|yes)$/i.test(headers.get("dnt") ?? "") || headers.get("sec-gpc") === "1") return true
+  return !!token && optOutCookie(headers.get("cookie") ?? "", `__ph_opt_in_out_${token}`)
 }
 
 const privateField =

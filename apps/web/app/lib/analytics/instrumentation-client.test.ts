@@ -18,6 +18,8 @@ beforeEach(() => {
 afterEach(() => {
   vi.unstubAllEnvs()
   vi.unstubAllGlobals()
+  localStorage.removeItem("__ph_opt_in_out_phc_test")
+  vi.restoreAllMocks()
 })
 
 describe("instrumentation-client", () => {
@@ -88,6 +90,37 @@ describe("instrumentation-client", () => {
   it("honors window.doNotTrack before init", async () => {
     setHost("b4.run")
     vi.stubGlobal("doNotTrack", "1")
+    await import("../../../instrumentation-client")
+    expect(init).not.toHaveBeenCalled()
+  })
+
+  it.each(["localStorage", "cookie"])(
+    "skips SDK initialization for an opt-out in %s",
+    async (store) => {
+      setHost("b4.run")
+      if (store === "cookie")
+        vi.spyOn(document, "cookie", "get").mockReturnValue("__ph_opt_in_out_phc_test=0")
+      else localStorage.setItem("__ph_opt_in_out_phc_test", "0")
+      await import("../../../instrumentation-client")
+      expect(init).not.toHaveBeenCalled()
+    },
+  )
+
+  it("allows explicit opt-in while ignoring another project's opt-out", async () => {
+    setHost("b4.run")
+    localStorage.setItem("__ph_opt_in_out_phc_test", "1")
+    vi.spyOn(document, "cookie", "get").mockReturnValue("__ph_opt_in_out_other=0")
+    await import("../../../instrumentation-client")
+    expect(init).toHaveBeenCalledOnce()
+  })
+
+  it("fails closed when the browser blocks storage", async () => {
+    setHost("b4.run")
+    vi.stubGlobal("localStorage", {
+      getItem: () => {
+        throw new Error("blocked")
+      },
+    })
     await import("../../../instrumentation-client")
     expect(init).not.toHaveBeenCalled()
   })

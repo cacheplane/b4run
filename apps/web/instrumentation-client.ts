@@ -28,12 +28,12 @@ const key = process.env.NEXT_PUBLIC_POSTHOG_KEY
 if (
   typeof window !== "undefined" &&
   key &&
-  !privacyRequested() &&
   shouldCaptureSignals({
     key,
     host: window.location.host,
     captureLocal: process.env.NEXT_PUBLIC_POSTHOG_CAPTURE_LOCAL === "true",
-  })
+  }) &&
+  !privacyRequested(key)
 ) {
   posthog.init(key, POSTHOG_INIT_OPTIONS)
 }

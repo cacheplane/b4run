@@ -89,6 +89,7 @@ describe("handleFounderUpdatesPost", () => {
     ["b4.run", { DNT: "1" }],
     ["www.b4.run", { DNT: "yes" }],
     ["www.b4.run", { "Sec-GPC": "1" }],
+    ["b4.run", { cookie: "other=1; __ph_opt_in_out_k=0; theme=dark" }],
     ["example.vercel.app", {}],
     ["localhost:3000", {}],
   ] as const)(
@@ -101,6 +102,15 @@ describe("handleFounderUpdatesPost", () => {
       expect(capture).not.toHaveBeenCalled()
     },
   )
+
+  it("ignores opt-out cookies belonging to a different project", async () => {
+    const { deps, capture } = setup()
+    await handleFounderUpdatesPost(
+      post(body, { cookie: "__ph_opt_in_out_other=0; __ph_opt_in_out_k=1" }),
+      deps,
+    )
+    expect(capture).toHaveBeenCalledOnce()
+  })
 
   it("returns 200 and skips the database for a honeypot hit", async () => {
     const { deps, createExecutor, capture } = setup()
