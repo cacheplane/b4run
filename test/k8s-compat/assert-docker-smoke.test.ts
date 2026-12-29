@@ -95,6 +95,26 @@ const STUBBORN_PROVIDER_PROFILE = {
   SMOKE_SANDBOX_DELETE_POLL_ATTEMPTS: "2",
 } as const
 
+// Keep new fixture options on the standalone path until reviewed.
+const QUERY_SAFE_OPTIONS = new Set([
+  "configure",
+  "environment",
+  "signalOnRunWait",
+  "signalOnCreateOutput",
+])
+// These settings affect the smoke script or supervisor. The fake Docker
+// dispatcher only sees the resulting argv and its usual file-backed state.
+const QUERY_SAFE_OVERRIDES = new Set([
+  "SMOKE_COMMAND_TIMEOUT_SECONDS",
+  "SMOKE_COMMAND_TIMEOUT_MILLISECONDS",
+  "SMOKE_COMMAND_KILL_GRACE_SECONDS",
+  "SMOKE_COMMAND_KILL_GRACE_MILLISECONDS",
+  "SMOKE_SANDBOX_DELETE_POLL_ATTEMPTS",
+  "SMOKE_RUN_CURL_MAX_TIME_SECONDS",
+  "SMOKE_RUN_TIMEOUT_SECONDS",
+  "NET",
+])
+
 const SUPERVISOR_CONTROL_FAILURE_PROFILE = {
   SMOKE_SUPERVISOR_CONTROL_POLL_ATTEMPTS: "5",
   SMOKE_SUPERVISOR_CONTROL_POLL_SECONDS: "0.02",
@@ -1469,11 +1489,13 @@ async function runSmoke(options: SmokeFixtureOptions = {}): Promise<SmokeResult>
     FAKE_TRANSCRIPT: transcriptPath,
   }
   const docker = join(bin, "docker")
-  // Only plain state fixtures use the query client. Leave environment overrides,
-  // signals, supervisor faults, and intentionally slow or blocked queries alone.
+  // Signals during curl or create wait for markers from those standalone
+  // commands. Ordinary queries before and after them can use the client.
+  // Keep the full process boundary whenever the query itself is a target.
   const standalone =
     Object.hasOwn(process.env, "NODE_OPTIONS") ||
-    Object.keys(options).some((key) => key !== "configure") ||
+    Object.keys(options).some((key) => !QUERY_SAFE_OPTIONS.has(key)) ||
+    Object.keys(options.environment ?? {}).some((key) => !QUERY_SAFE_OVERRIDES.has(key)) ||
     state.options.hangSandboxIdInspect ||
     state.options.hangIdentityReadTarget ||
     state.options.commandDelays.length
