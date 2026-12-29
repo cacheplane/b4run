@@ -67,7 +67,7 @@ function stopped(child: ChildProcess) {
 }
 function worker(boot: Record<string, unknown>) {
   const child = fork(new URL("./fixtures/protocol-runtime-worker.ts", import.meta.url), [], {
-    execArgv: ["--import", "tsx"],
+    execArgv: [],
     stdio: ["ignore", "ignore", "pipe", "ipc"],
     env: { PATH: process.env.PATH ?? "", B4_TELEMETRY_DISABLED: "1" },
   })

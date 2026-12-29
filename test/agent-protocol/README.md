@@ -113,8 +113,11 @@ observer formats and HTTP 406, and marks the three thread operations
 [deprecated upstream](https://github.com/langchain-ai/agent-protocol/pull/114).
 The pinned upstream contract stays unchanged.
 
-The second command requires Docker. The PostgreSQL CI job runs the nine files
-serially with both storage and admission enabled. It checks the report for
+The second command requires Docker. It runs nine files with both storage and
+admission enabled. GitHub Actions runners with at least three available CPUs
+run up to two files at once. Local runs and smaller runners keep one file at
+a time to avoid competing for Docker during startup. Each file retains its own
+databases and runs its cases in sequence. The command checks the report for
 missing files, too few cases and any skipped or failed test. It includes
 worker startup, lease and generation races, permission receipt rollback and
 reconnection to another replica, worker takeover, quotas, retention and webhook recovery. Neither command produces a signed release
