@@ -223,4 +223,39 @@ test.describe("layout with motion", () => {
       expectNone(problems, "console errors")
     })
   }
+
+  // Not every Chromium build decodes H.264. One that cannot keeps the poster.
+  for (const width of [375, 1440]) {
+    test(`/ film at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 })
+      const problems = await open(page, { path: "/" })
+      const section = page.locator('section[aria-labelledby="film-title"]')
+      const frame = section.getByRole("img")
+      const size = () => frame.evaluate((node) => [node.clientWidth, node.clientHeight])
+      const before = await size()
+      await expect(section.locator("video")).not.toHaveAttribute("src")
+      await frame.evaluate((node) => node.scrollIntoView({ block: "center" }))
+
+      if (await page.evaluate(() => document.createElement("video").canPlayType("video/mp4"))) {
+        await expect(section.locator("video[data-ready]")).toBeAttached()
+        await section.getByRole("button", { name: "Pause the film" }).click()
+        await expect
+          .poll(() => section.locator("video").evaluate((v) => (v as HTMLVideoElement).paused))
+          .toBe(true)
+      } else {
+        await expect(section.locator("video")).not.toBeAttached()
+        await expect(section.locator("img")).toBeVisible()
+      }
+      expect(await size(), "frame size").toEqual(before)
+      expectNone(await overflow(page), "elements past the viewport's edge")
+      const { violations } = await new AxeBuilder({ page })
+        .include('section[aria-labelledby="film-title"]')
+        .analyze()
+      expectNone(
+        violations.map(({ id, impact }) => `${impact} ${id}`),
+        "axe violations",
+      )
+      expectNone(problems, "console errors")
+    })
+  }
 })

@@ -5,6 +5,7 @@ import { CTA_IDS, SIGNAL_SURFACES } from "../../lib/analytics/events"
 import tourSources from "../homepage/tour/tour-sources.json"
 import { capabilities, questions } from "./copy"
 import { Home } from "./Home"
+import { FILM_LABEL } from "./HomeFilm"
 import { APP_WINDOW_LABEL } from "./WindowPicture"
 
 vi.mock("../../lib/analytics/client", () => ({ track: vi.fn() }))
@@ -23,6 +24,7 @@ describe("home page", () => {
 
   it("orders its sections, each a sibling so the section gap is applied once", () => {
     expect(texts("main > section h2")).toEqual([
+      "From a saved file to a running agent.",
       "Save the folder. Follow the work.",
       "Bring the agents you use.",
       "An agent is a folder.",
@@ -32,7 +34,7 @@ describe("home page", () => {
       "Put your agents in one place.",
     ])
     const sections = [...page.querySelectorAll("section[data-ui='section']")]
-    expect(sections).toHaveLength(9)
+    expect(sections).toHaveLength(10)
     for (const section of sections) {
       expect(section.parentElement?.tagName).toBe("MAIN")
       const label = section.getAttribute("aria-labelledby")
@@ -61,8 +63,8 @@ describe("home page", () => {
 
   it("draws the app as named images with nothing focusable inside", () => {
     const images = [...page.querySelectorAll("[role='img']")]
-    // The window and every capability but Attended, whose request can be answered.
-    expect(images).toHaveLength(1 + capabilities.length - 1)
+    // The window, the film, and every capability but Attended, whose request can be answered.
+    expect(images).toHaveLength(2 + capabilities.length - 1)
     expect(images[0]?.getAttribute("aria-label")).toBe(APP_WINDOW_LABEL)
     for (const phrase of ["Need", "need you", "Allow once", "support-bot", "step three of four"])
       expect(APP_WINDOW_LABEL.toLowerCase()).toContain(phrase.toLowerCase())
@@ -83,6 +85,14 @@ describe("home page", () => {
     expect(buttons[0]?.hasAttribute("data-cta-id")).toBe(false)
     // The run repeats, so it is never read out.
     expect(section?.querySelector("[role='status'], [aria-live]")).toBeNull()
+  })
+
+  it("plays the film directly above Synced, and says what a preview needs", () => {
+    const section = page.querySelector("section[aria-labelledby='film-title']")
+    expect(section?.nextElementSibling?.querySelector("article h3")?.textContent).toBe("Synced.")
+    expect(section?.textContent).toContain("If its operator allows previews")
+    expect(section?.querySelector("[role='img']")?.getAttribute("aria-label")).toBe(FILM_LABEL)
+    expect(section?.querySelectorAll("button")).toHaveLength(1)
   })
 
   it("does not narrate its own demos", () => {

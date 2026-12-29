@@ -178,3 +178,25 @@ See `scratchpad/research/b4run-web.md` section 9. In short: design-system test, 
 - Write `/app/terms` and `/app/privacy`, then lift `noindex` on `/app/download`.
 - Decide on the "Dropbox" trademark question.
 - Threadplane's pricing page describes b4.run as "The agent side. A TypeScript framework on LangGraph.js"; update it to match if wanted.
+
+## Home film
+
+**Intent.** One continuous take, directly above "Synced", that shows what saving a file leads to. Source: `marketing/film`. Player: `apps/web/app/components/home/HomeFilm.tsx`.
+
+| Beat | Seconds | Shows |
+|---|---|---|
+| Finder | 0 to 2.65 | A folder of agents; `support-bot` opens to `src/app/hello/index.ts`. |
+| Editor | 2.65 to 5.15 | `systemPrompt` changes from English to French; unsaved mark, Command-S, saved. |
+| Deploy | 5.15 to 11.4 | The save becomes Generation 12, reaches the hub, and a private LangSmith preview goes queued, building, ready. |
+| App | 11.4 to 15.35 | Project sync reads "Last preview · ready"; the agent answers in a thread. The window then returns to Finder by 16. |
+
+**Accuracy.** Checked against b4app `main` on 2026-12-29.
+
+- The app shows an automatic preview only as text, in Project sync and Snapshot history. It cannot open the preview or run a thread against it. The film's reply comes from the project folder on the Mac, and the text alternative says so.
+- Previews need the hub operator's grant and approval on the Mac. The line above the film says so.
+- "Atomic" is not used. The hub advances a generation in one transaction, but nothing guarantees that for the LangSmith deployment, which is a separate new server.
+- Edits to `src/app/hello/index.ts` are the kind a preview grant can permit, so the film edits the agent file and not a tool.
+
+**Rendering again.** `marketing/film/README.md`. Two cuts, 1920 x 1080 and 1080 x 1350, with posters. The tall cut goes to phones held upright.
+
+**Builder's call.** The English to French edit, the pacing, the heading, and the poster frame (10.6 seconds, the whole path).

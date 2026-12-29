@@ -12,6 +12,7 @@ import { ApprovalDemo } from "./ApprovalDemo"
 import { AppWindow } from "./AppWindow"
 import { DevicesVisual, HistoryVisual, PreviewVisual } from "./CapabilityVisuals"
 import { ARTICLE_COUNT, capabilities, questions, runtimes } from "./copy"
+import { HomeFilm } from "./HomeFilm"
 import styles from "./home.module.css"
 import { SyncDemo } from "./SyncDemo"
 
@@ -53,6 +54,23 @@ function Hero() {
           </SiteLink>
         </div>
         <p className={styles.requirement}>{REQUIREMENT}</p>
+      </div>
+    </section>
+  )
+}
+
+function Film() {
+  return (
+    <section data-ui="section" aria-labelledby="film-title">
+      <div data-ui="container">
+        <div data-ui="section-heading" data-align="center" className={styles.centred}>
+          <h2 id="film-title">From a saved file to a running agent.</h2>
+          <p>
+            Project sync saves a snapshot to your hub. If its operator allows previews, a private
+            LangSmith preview builds from it.
+          </p>
+        </div>
+        <HomeFilm />
       </div>
     </section>
   )
@@ -313,6 +331,7 @@ export async function Home() {
           <AppWindow live />
         </div>
       </section>
+      <Film />
       <Capabilities />
       <BringYourAgents />
       {await BuildYourOwn()}

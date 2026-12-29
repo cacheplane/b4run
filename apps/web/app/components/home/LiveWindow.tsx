@@ -2,8 +2,8 @@
 import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react"
 import { type MotionStep, play } from "../homepage/motion/animate"
 import { REDUCE } from "../homepage/motion/media"
-import { Button } from "../ui/Button"
 import styles from "./app-window.module.css"
+import { isShowing, PauseControl, THRESHOLDS } from "./playback"
 import { FINISHED, type Moment, WindowPicture } from "./WindowPicture"
 
 interface Step extends Moment {
@@ -43,18 +43,6 @@ const LAST = RUN.length - 1
 /** How long the finished picture stands when the window comes into view. */
 export const LEAD = 800
 
-/** The window plays while this much of it shows, or it fills this much of the screen. */
-const VISIBLE = 1 / 3
-const THRESHOLDS = Array.from({ length: 21 }, (_, index) => index / 20)
-
-const isShowing = ({
-  intersectionRatio,
-  intersectionRect,
-  rootBounds,
-}: IntersectionObserverEntry) =>
-  intersectionRatio >= VISIBLE ||
-  (rootBounds !== null && intersectionRect.height >= rootBounds.height * VISIBLE)
-
 const PARTS = "[data-part], [data-thread], [data-card]"
 const nameOf = ({ dataset }: HTMLElement) => dataset.part ?? dataset.thread ?? "approval"
 
@@ -70,11 +58,6 @@ function places(root: HTMLElement) {
       }),
   )
 }
-
-const GLYPHS = {
-  pause: "M7 5.5h3.5v13H7zM13.5 5.5H17v13h-3.5z",
-  play: "M8 5.5v13l10.5-6.5Z",
-} as const
 
 /**
  * The app window, playing the run behind its picture over and over. The server
@@ -177,19 +160,7 @@ export function LiveWindow({ code }: { readonly code: ReactNode }) {
       <div ref={rootRef}>
         <WindowPicture moment={RUN[step] ?? FINISHED} code={code} />
       </div>
-      <div className={styles.control}>
-        <Button
-          variant="ghost"
-          size="icon"
-          data-action="pause"
-          aria-label={paused ? "Play the animation" : "Pause the animation"}
-          onClick={() => setPaused(!paused)}
-        >
-          <svg viewBox="0 0 24 24" data-ui="icon" aria-hidden="true">
-            <path fill="currentColor" d={GLYPHS[paused ? "play" : "pause"]} />
-          </svg>
-        </Button>
-      </div>
+      <PauseControl paused={paused} onToggle={() => setPaused(!paused)} />
     </div>
   )
 }

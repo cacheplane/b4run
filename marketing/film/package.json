@@ -1,0 +1,22 @@
+{
+  "name": "b4-film",
+  "version": "1.0.0",
+  "private": true,
+  "description": "The home page film, built from code with Remotion and Cinetic motion helpers.",
+  "scripts": {
+    "check": "tsc --noEmit",
+    "proof": "node render.mjs --proof",
+    "render": "node render.mjs"
+  },
+  "dependencies": {
+    "@remotion/bundler": "4.0.545",
+    "@remotion/renderer": "4.0.545",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remotion": "4.0.545"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.0",
+    "typescript": "5.9.3"
+  }
+}

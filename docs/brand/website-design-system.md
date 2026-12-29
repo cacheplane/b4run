@@ -225,6 +225,16 @@ where there is no hover.
 **Callouts.** `data-callout-type` is `info`, `tip`, `warn` or `danger`, with a
 `data-callout-label` and a `data-callout-body`.
 
+## Films
+
+A film is drawn on a fixed grid in the site's palette and type, on `surface`, with
+lime as a fill only and no logos of other companies. Moves settle without bounce, the
+camera holds while text is read, and the last frame is the first. Every film has a
+poster with its width and height, and plays muted only while a third of it shows in a
+visible tab. It has a Pause control, tells its story in a text label, and is the
+poster alone under reduced motion, without JavaScript, or when it cannot load. If type
+gets too small on a phone, render a taller cut. The home film is in `marketing/film`.
+
 ## Changing the syntax theme
 
 1. Edit `apps/web/lib/shiki-theme.ts`. Every foreground needs 4.5:1 on
