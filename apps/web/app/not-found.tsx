@@ -5,7 +5,7 @@ import { SiteLink } from "./components/ui/SiteLink"
 
 export const metadata: Metadata = {
   title: "Page not found",
-  description: "We couldn't find that page. Try the docs, blog, or the homepage.",
+  description: "We couldn’t find that page. Try the docs, blog, or the homepage.",
 }
 
 export default function NotFound() {

@@ -34,7 +34,8 @@ export function CopyCommand({ command, variant = "light", className, surface }: 
         data-copied={copied}
         aria-label={`Copy command: ${command}`}
       >
-        <span>
+        {/* It can scroll on a phone; -1 keeps it from becoming a second tab stop. */}
+        <span tabIndex={-1}>
           <span>$</span> {command}
         </span>
         <span aria-hidden>

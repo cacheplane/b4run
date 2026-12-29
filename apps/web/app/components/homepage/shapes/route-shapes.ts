@@ -43,7 +43,7 @@ export const routeShapes: readonly RouteShape[] = [
   {
     id: "workflow",
     export: "export async function workflow(input, ctx)",
-    strip: "You write the steps, and the route's tools are plain function calls.",
+    strip: "You write the steps, and the route’s tools are plain function calls.",
     docsHref: "/docs/routes#workflow",
     docsLabel: "Workflows",
     origin: `${SHAPES_APP}src/app/workflow/index.ts`,

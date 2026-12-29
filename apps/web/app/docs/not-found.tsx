@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 export default function DocsNotFound() {
   return (
     <div data-docs-not-found className="prose-b4">
-      <h1>We couldn't find that page.</h1>
+      <h1>We couldn’t find that page.</h1>
       <p>It may have moved when the docs were reorganized. Search the docs, or start here.</p>
       <RelatedCards
         items={[

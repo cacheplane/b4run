@@ -135,7 +135,6 @@
 }
 /* Download, then the scaffold command, both as wide as the sheet. */
 .menuActions {
-  container-type: inline-size;
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
@@ -144,11 +143,4 @@
 .menuCommand > button {
   flex: 1;
   justify-content: space-between;
-}
-/* Too narrow for one line: 29ch breaks the command at the space before the app
-   name, never inside `my-agent`. */
-@container (max-width: 20rem) {
-  .menuCommand > button > span:first-child {
-    max-width: 29ch;
-  }
 }

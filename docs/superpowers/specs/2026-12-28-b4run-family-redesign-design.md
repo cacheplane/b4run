@@ -22,7 +22,7 @@ The site also changes what it leads with. The new tagline is **"Dropbox for agen
 - **No dark mode.** No family site has one and the current site has none.
 - **Docs shell:** ordinary page scroll with sticky sidebar and TOC. Threadplane's locked-scroll shell exists for its Run and Code modes, which b4.run does not have.
 - **README, demo video and repository social card keep the framework headline** ("Ridiculous speed. Readable code."). They describe the framework repo. The website home changes; `/framework` keeps that headline.
-- **Docs content is restyled, not rewritten**, with two exceptions that would otherwise contradict the new home page: `/docs/app/install` (still says the download is coming) and the header/footer links.
+- **Docs content is restyled, not rewritten**, except where it would contradict the new home page: `/docs/app/install`, `/docs/app/accounts-and-data` and `/docs/app/b4-agents` (Project sync), the `/docs/app` pages that spoke of the iPhone app as available, and the header/footer links.
 - **"Dropbox" is another company's trademark.** Used as a comparative tagline here by Brian's decision; flagged for his legal judgement, not resolved in this PR.
 
 ## Goals
@@ -75,7 +75,7 @@ Hanken Grotesk for everything (400, 500, 600), JetBrains Mono for code, both thr
 
 | Rank | Size / line height | Tracking | Weight |
 |---|---|---|---|
-| display (home h1) | clamp(42px, 5vw, 64px) / 1.04 | -0.035em | 600 |
+| display (h1 of `/`, `/framework` and `/app/download`) | clamp(42px, 5vw, 64px) / 1.04 | -0.035em | 600 |
 | section h2 (marketing) | clamp(34px, 4vw, 48px) / 1.08 | -0.035em | 600 |
 | h1 (docs, blog, API) | 44px / 1.08 (36 phone) | -0.035em | 600 |
 | h2 | 30px / 1.2 (26 phone) | -0.025em | 600 |
@@ -112,7 +112,7 @@ Existing b4 wordmark and compact mark, unchanged, in ink. Footer adds "Built by 
 | `/` | New app-led home, "Dropbox for agents" |
 | `/framework` | New. The current home sections (folder tour, guardrails, route shapes, test and ship, checklist, demo), restyled, under "Ridiculous speed. Readable code." |
 | `/app/download` | Restyled as the download landing page; primary CTA target. Stays `noindex` until Brian lifts it (terms and privacy pages are still placeholders) |
-| `/docs`, `/docs/**` | New shell and prose styling; content unchanged except `/docs/app/install` |
+| `/docs`, `/docs/**` | New shell and prose styling; content unchanged except the `/docs/app` pages listed above |
 | `/docs/api`, `/docs/api/*` | Same shell; reference styling (mono titles, import line, hairline rows for export tables) |
 | `/blog`, `/blog/*`, `/updates`, `/privacy`, `/pair`, `/app/*`, 404 | Restyled through tokens and primitives |
 | OG images, manifest, favicons theme colour | Updated to the new palette |
@@ -123,11 +123,11 @@ Header: logo, Agent Workspace, Framework, Docs, Blog, search, GitHub, "Download"
 ## Home page
 
 1. **Hero.** h1 "Dropbox for agents." One sentence: your agents live in a folder; Agent Workspace keeps the folder, its history and every conversation in sync on your Mac and your phone. CTAs: "Download for Mac" (lime pill), "Read the docs ›". Requirement line: Apple silicon, macOS 26 or later. No eyebrow.
-2. **App window.** Full-container HTML/CSS rendering of the Mac window (sidebar with Need you / Working / Finished, approval card with Allow once, thread with a running plan, Background tiles, and a Project sync status). Built from `b4app/docs/screenshots/mac-window-light.png` and the tokens in the b4app research report. Traffic lights added. `role="img"` with a full text alternative; decorative internals hidden from assistive tech.
+2. **App window.** Full-container HTML/CSS rendering of the Mac window (sidebar with Need you / Working / Finished, approval card with Allow once, and a thread with a running plan). It shows no sync status: the real window has none, and Project sync is drawn in the capability visuals instead. Built from `b4app/docs/screenshots/mac-window-light.png` and the tokens in the b4app research report. Traffic lights added. `role="img"` with a full text alternative; decorative internals hidden from assistive tech.
 3. **Capabilities**, alternating copy and visual in surface cards:
    - Synced. A folder that syncs (choose folder, numbered snapshots).
    - Versioned. History and restore a copy.
-   - Previewed. A private preview after each save.
+   - Previewed. If the hub's operator allows it, approved edits become private previews.
    - Attended. See which agents need you; approve without opening the thread.
    - Everywhere. Mac today, iPhone marked "coming soon".
 4. **Bring your agents.** Codex, Claude Code, your own B4 agents; they run on your Mac with the logins you already have.
@@ -176,6 +176,5 @@ See `scratchpad/research/b4run-web.md` section 9. In short: design-system test, 
 
 - Ship the Agent Workspace release that contains Project sync first.
 - Write `/app/terms` and `/app/privacy`, then lift `noindex` on `/app/download`.
-- Reconcile `/docs/app/accounts-and-data` ("sync does not copy your entire project directory") with Project sync.
 - Decide on the "Dropbox" trademark question.
 - Threadplane's pricing page describes b4.run as "The agent side. A TypeScript framework on LangGraph.js"; update it to match if wanted.

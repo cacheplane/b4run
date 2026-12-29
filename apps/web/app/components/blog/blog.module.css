@@ -271,31 +271,9 @@ a.back {
   }
 }
 /* The command chip is surface-coloured by default; on this panel it is white. */
-.command {
-  max-width: 100%;
-  white-space: nowrap;
-}
 .cta .command > button {
   background: var(--color-page);
 }
 .cta .command > button:hover {
   background: var(--color-surface-raised);
-}
-/* Where the panel is narrower than the one-line chip, 29ch makes it wrap at the
-   space before the app name instead of inside `my-agent`. */
-@media (max-width: 47.999rem) {
-  .ctaActions {
-    container-type: inline-size;
-  }
-}
-@container (max-width: 20rem) {
-  .command {
-    white-space: normal;
-  }
-  .command > button {
-    gap: var(--space-1);
-  }
-  .command > button > span:first-child {
-    max-width: 29ch;
-  }
 }

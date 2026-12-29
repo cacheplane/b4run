@@ -170,37 +170,26 @@ describe("framework page tokens", () => {
     expect(css).not.toMatch(/#[0-9a-f]{3,6}\b/i)
   })
 
-  // jsdom has no layout, so this pins the rules that keep the closing panel
-  // inside its column at 375px (the one-line chip is wider than the panel).
-  it("lets the closing panel's chip wrap in a narrow column, and the hero's only in a narrower one", () => {
-    const css = read("components/homepage/homepage.module.css")
-    // The column's own width decides, so these are container queries.
-    const narrowColumn = atBlocks(css, "@container (max-width: 384px)").join("\n")
-    expect(narrowColumn).toMatch(/\.takeaway \.command \{\s*white-space: normal;\s*\}/)
-    expect(narrowColumn).not.toMatch(/\.heroCopy \.command \{/)
-    const narrowestColumn = atBlocks(css, "@container (max-width: 320px)").join("\n")
-    expect(narrowestColumn).toMatch(/\.heroCopy \.command \{\s*white-space: normal;\s*\}/)
-    const conditional = [...atBlocks(css, "@media "), ...atBlocks(css, "@container ")]
-    const unconditional = conditional.reduce((rest, block) => rest.replace(block, ""), css)
-    expect(unconditional).toMatch(/\n\.command \{[^}]*white-space: nowrap;/)
-    expect(unconditional).not.toMatch(/\.takeaway[^{]*\.command \{/)
+  // jsdom has no layout, so this pins the rules that keep the scaffold command on
+  // one line inside its column: it scrolls in the chip, and no page wraps it.
+  it("keeps the command chip on one line that scrolls inside its column", () => {
+    const ui = read("styles/ui.css")
+    expect(ui).toMatch(/\[data-ui="copy-command"\] \{[^}]*max-width: 100%;/)
+    const command = /\[data-ui="copy-command"\] > button > span:first-child \{([^}]*)\}/.exec(
+      ui,
+    )?.[1]
+    expect(command).toContain("min-width: 0;")
+    expect(command).toContain("overflow-x: auto;")
+    expect(command).toContain("white-space: nowrap;")
+    for (const path of [
+      "components/home/home.module.css",
+      "components/homepage/homepage.module.css",
+      "components/homepage/header.module.css",
+      "components/blog/blog.module.css",
+    ]) {
+      expect(read(path), path).not.toMatch(
+        /ommand[^{}]*\{[^}]*(?:white-space: normal|max-width: \d+ch)/,
+      )
+    }
   })
 })
-
-/** Every at-rule block that starts with `prefix`, whole. */
-function atBlocks(css: string, prefix: string): string[] {
-  const blocks: string[] = []
-  let at = css.indexOf(prefix)
-  while (at !== -1) {
-    let depth = 0
-    let end = css.indexOf("{", at)
-    do {
-      if (css[end] === "{") depth += 1
-      if (css[end] === "}") depth -= 1
-      end += 1
-    } while (depth > 0)
-    blocks.push(css.slice(at, end))
-    at = css.indexOf(prefix, end)
-  }
-  return blocks
-}

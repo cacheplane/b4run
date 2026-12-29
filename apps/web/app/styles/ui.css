@@ -122,9 +122,12 @@
   }
 
   [data-ui="text-link"] {
+    position: relative;
     display: inline-flex;
     align-items: center;
-    gap: var(--space-2);
+    /* Hugs its label in a grid or flex column too, so the glyph stays beside it. */
+    width: fit-content;
+    max-width: 100%;
     min-height: var(--control-lg);
     border-radius: var(--radius-control);
     font-size: var(--text-control);
@@ -136,6 +139,18 @@
   [data-ui="text-link"]:hover {
     text-decoration: underline;
     text-underline-offset: 3px;
+  }
+  /* The glyph is out of flow, in room the link keeps for it, so the hover
+     underline runs under the label only. */
+  [data-ui="text-link"]::after {
+    position: absolute;
+    right: 0;
+  }
+  [data-ui="text-link"]:not([href^="http"]) {
+    padding-inline-end: var(--space-3);
+  }
+  [data-ui="text-link"][href^="http"] {
+    padding-inline-end: var(--space-6);
   }
   /* The empty alternative text keeps the chevron out of the accessible name. */
   [data-ui="text-link"]:not([href^="http"])::after {
@@ -762,6 +777,8 @@
     display: inline-flex;
     max-width: 100%;
   }
+  /* One line everywhere. Where the chip is wider than its column the command
+     scrolls sideways inside it, beside the copy icon. */
   [data-ui="copy-command"] > button {
     display: inline-flex;
     align-items: center;
@@ -778,9 +795,17 @@
     background: var(--color-surface);
     transition: background-color 150ms var(--ease-out);
   }
-  /* The scaffold command fits one line of a phone at this size. */
+  [data-ui="copy-command"] > button > span:first-child {
+    min-width: 0;
+    overflow-x: auto;
+    white-space: nowrap;
+    scrollbar-width: none;
+  }
+  /* The scaffold command fits a 375px phone's panel at this size. */
   @media (max-width: 47.999rem) {
     [data-ui="copy-command"] > button {
+      gap: 0;
+      padding-inline: var(--space-3) var(--space-1);
       font-size: var(--text-micro);
     }
   }

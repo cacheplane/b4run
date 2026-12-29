@@ -20,7 +20,7 @@ export function RouteShapes({
         <div data-ui="section-heading">
           <h2 id="route-shapes-title">Pick the shape per route.</h2>
           <p>
-            A route's index.ts exports one of four shapes. Let the model drive with an agent, or
+            A route’s index.ts exports one of four shapes. Let the model drive with an agent, or
             write the steps yourself as a workflow, a LangGraph graph or a chain.
           </p>
         </div>

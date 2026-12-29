@@ -19,7 +19,7 @@ export function TestAndShip({
         <div data-ui="section-heading">
           <h2 id="test-and-ship-title">Test it offline, then pick where it runs.</h2>
           <p>
-            The scaffold's test and eval answer from script() fixtures instead of a model, so they
+            The scaffold’s test and eval answer from script() fixtures instead of a model, so they
             need no API key. One line of b4.config.ts picks what b4 build emits.
           </p>
         </div>

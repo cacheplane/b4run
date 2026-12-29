@@ -127,7 +127,7 @@ export const gateScenarios: readonly GateScenario[] = [
     explain:
       "deleteUser lives in src/tools/, which every route shares. This route denies it, so it never reaches the model.",
     docsHref: "/docs/tools#scoping-a-routes-tools",
-    docsLabel: "Scoping a route's tools",
+    docsLabel: "Scoping a route’s tools",
   },
   {
     id: "delegate",
@@ -151,7 +151,7 @@ export const gateBoards: readonly GateBoard[] = [
       {
         gate: "scope",
         state: "passed",
-        note: "readFile comes with the workspace, and deny doesn't name it.",
+        note: "readFile comes with the workspace, and deny doesn’t name it.",
       },
       {
         gate: "permission",
@@ -171,7 +171,7 @@ export const gateBoards: readonly GateBoard[] = [
     id: "refund",
     scenario: "refund",
     steps: [
-      { gate: "scope", state: "passed", note: "refund is one of this route's own tools." },
+      { gate: "scope", state: "passed", note: "refund is one of this route’s own tools." },
       { gate: "permission", state: "waiting", note: "approve names refund, so a person decides." },
       { gate: "sandbox", state: "unreached", note: "Nothing runs until someone answers." },
       { gate: "delegation", state: "unreached", note: "Nothing runs until someone answers." },
@@ -182,7 +182,7 @@ export const gateBoards: readonly GateBoard[] = [
     id: "refund-once",
     scenario: "refund",
     steps: [
-      { gate: "scope", state: "passed", note: "refund is one of this route's own tools." },
+      { gate: "scope", state: "passed", note: "refund is one of this route’s own tools." },
       { gate: "permission", state: "passed", note: "Allowed once. Nothing is saved." },
       {
         gate: "sandbox",
@@ -197,7 +197,7 @@ export const gateBoards: readonly GateBoard[] = [
     id: "refund-deny",
     scenario: "refund",
     steps: [
-      { gate: "scope", state: "passed", note: "refund is one of this route's own tools." },
+      { gate: "scope", state: "passed", note: "refund is one of this route’s own tools." },
       { gate: "permission", state: "stopped", note: "Denied. Nothing is saved." },
       { gate: "sandbox", state: "unreached", note: "The call never runs." },
       { gate: "delegation", state: "unreached", note: "The call never runs." },
@@ -234,7 +234,7 @@ export const gateBoards: readonly GateBoard[] = [
       { gate: "delegation", state: "skipped", note: onlyTask },
     ],
     result:
-      "The command runs inside the sandbox, where curl can't reach example.com, so the download fails.",
+      "The command runs inside the sandbox, where curl can’t reach example.com, so the download fails.",
   },
   {
     id: "bash-deny",
@@ -261,7 +261,7 @@ export const gateBoards: readonly GateBoard[] = [
       { gate: "sandbox", state: "unreached", note: "There is no call to check." },
       { gate: "delegation", state: "unreached", note: "There is no call to check." },
     ],
-    result: "The model can't call deleteUser from this route.",
+    result: "The model can’t call deleteUser from this route.",
   },
   {
     id: "delegate",
@@ -270,7 +270,7 @@ export const gateBoards: readonly GateBoard[] = [
       {
         gate: "scope",
         state: "skipped",
-        note: "task is internal, so tool scope doesn't apply to it.",
+        note: "task is internal, so tool scope doesn’t apply to it.",
       },
       { gate: "permission", state: "skipped", note: "No approval rule covers this dispatch." },
       { gate: "sandbox", state: "skipped", note: "Nothing has run yet." },

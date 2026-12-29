@@ -151,6 +151,7 @@
 .buildActions {
   container-type: inline-size;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   justify-items: start;
   gap: var(--space-2);
   min-width: 0;
@@ -161,18 +162,11 @@
 .build [data-ui="copy-command"] > button:hover {
   background: var(--color-surface-raised);
 }
-/* Where the chip is wider than its column it wraps, and the 29ch limit makes
-   it wrap at the space before the app name (as on /framework). */
-@media (max-width: 63.999rem) {
-  .build [data-ui="copy-command"] > button > span:first-child {
-    max-width: 29ch;
-  }
-}
-/* On the narrowest phones a tighter chip keeps the app name in one piece. */
-@container (max-width: 279px) {
+/* A tablet's half column takes the phone's tighter chip (ui.css). */
+@container (max-width: 332px) {
   .build [data-ui="copy-command"] > button {
-    gap: var(--space-1);
-    padding-inline: var(--space-3);
+    gap: 0;
+    padding-inline: var(--space-3) var(--space-1);
     font-size: var(--text-micro);
   }
 }

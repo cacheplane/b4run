@@ -151,6 +151,17 @@ export function TourClient({
   useEffect(() => {
     const root = rootRef.current
     if (!root || typeof IntersectionObserver === "undefined") return
+    const cards = cardsOf(root)
+    // Above the tour no card crosses that line, so the first card dropping below it
+    // (its region reaches up past the top of the page) resets the chip bar.
+    const start = new IntersectionObserver(
+      (entries) => {
+        if (pinnedRef.current || navigatingRef.current !== null) return
+        if (entries.at(-1)?.isIntersecting === false) moveTo(0)
+      },
+      { rootMargin: "1000000px 0px -55% 0px" },
+    )
+    if (cards[0]) start.observe(cards[0])
     const observer = new IntersectionObserver(
       (entries) => {
         if (pinnedRef.current) return
@@ -168,8 +179,9 @@ export function TourClient({
       },
       { rootMargin: "-40% 0px -55% 0px" },
     )
-    for (const card of cardsOf(root)) observer.observe(card)
+    for (const card of cards) observer.observe(card)
     return () => {
+      start.disconnect()
       observer.disconnect()
       clearTimeout(navigatingTimer.current)
     }
@@ -217,6 +229,8 @@ export function TourClient({
         : undefined
     return () => {
       for (const tween of [hide, show, slide, settle]) tween?.kill()
+      // A quick scroll ends the slide part-way: put the name back in line.
+      if (tab && settle) gsap.set(tab, { clearProps: "transform" })
     }
   }, [active, activeState, pinned])
 

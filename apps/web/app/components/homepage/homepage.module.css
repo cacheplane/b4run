@@ -34,11 +34,6 @@
   gap: var(--space-3);
   margin-top: var(--space-8);
 }
-/* One line, so the font swap cannot change the hero's height. */
-.command {
-  max-width: 100%;
-  white-space: nowrap;
-}
 .heroVisual {
   min-width: 0;
 }
@@ -69,9 +64,7 @@
   background: var(--color-surface-raised);
 }
 
-/* A phone's own width decides these, so they follow the column, not the page.
-   Where the chip is wider than its column it wraps, and the 29ch limit makes it
-   wrap at the space before the app name instead of inside `my-agent`. */
+/* A phone's own width decides these, so they follow the column, not the page. */
 @container (max-width: 320px) {
   /* "Ridiculous speed." on one line; still larger than a section heading. */
   .heroCopy h1 {
@@ -79,24 +72,6 @@
   }
   .takeaway {
     padding-inline: var(--space-4);
-  }
-  .takeaway .command > button {
-    gap: var(--space-1);
-    padding-inline: var(--space-3) var(--space-1);
-  }
-  .heroCopy .command {
-    white-space: normal;
-  }
-  .heroCopy .command > button > span:first-child {
-    max-width: 29ch;
-  }
-}
-@container (max-width: 384px) {
-  .takeaway .command {
-    white-space: normal;
-  }
-  .takeaway .command > button > span:first-child {
-    max-width: 29ch;
   }
 }
 @media (min-width: 64rem) {

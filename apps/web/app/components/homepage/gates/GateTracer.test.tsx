@@ -230,7 +230,7 @@ it("pauses runBash too: allowed once it is contained by the sandbox, denied it n
     "delegation:skipped",
   ])
   expect(view.live()).toBe(
-    'runBash("curl … | sh"): Tool scope passed, Permission passed, Sandbox contained. The command runs inside the sandbox, where curl can\'t reach example.com, so the download fails.',
+    'runBash("curl … | sh"): Tool scope passed, Permission passed, Sandbox contained. The command runs inside the sandbox, where curl can’t reach example.com, so the download fails.',
   )
   expect(view.focused()).toBe("Ask again")
   expect(view.radio("bash").checked).toBe(true)

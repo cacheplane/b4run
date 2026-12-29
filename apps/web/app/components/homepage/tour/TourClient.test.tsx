@@ -2,7 +2,7 @@
 import { act } from "react"
 import { createRoot, type Root } from "react-dom/client"
 import { afterEach, beforeEach, expect, it, vi } from "vitest"
-import { DESKTOP, FULL, REDUCE, ScrollTrigger } from "../motion/gsap"
+import { DESKTOP, FULL, gsap, REDUCE, ScrollTrigger } from "../motion/gsap"
 import { type MediaStub, stubMatchMedia } from "../motion/media-stub"
 import { stopAt, TourClient } from "./TourClient"
 import { tourStops } from "./tour-stops"
@@ -14,8 +14,14 @@ class FakeIntersectionObserver {
   static latest: FakeIntersectionObserver | undefined
   readonly callback: IntersectionObserverCallback
   readonly targets: Element[] = []
-  constructor(callback: IntersectionObserverCallback) {
+  /** The one watching the first card's crossing of the reading line. */
+  static start: FakeIntersectionObserver | undefined
+  constructor(callback: IntersectionObserverCallback, options?: IntersectionObserverInit) {
     this.callback = callback
+    if (options?.rootMargin?.startsWith("1000000px")) {
+      FakeIntersectionObserver.start = this
+      return
+    }
     FakeIntersectionObserver.latest = this
   }
   observe(target: Element) {
@@ -321,4 +327,40 @@ it("shows the card that takes focus while pinned, and Tab goes from a file to it
   await view.key(view.tabs[3], "Tab")
   expect(document.activeElement).toBe(link(3))
   expect(selected()).toBe(3)
+})
+
+it("puts an added file's name back in line when a quick scroll cuts its slide short", async () => {
+  const create = vi.spyOn(ScrollTrigger, "create")
+  const view = await mount({ [REDUCE]: false, [FULL]: true, [DESKTOP]: true })
+  const onUpdate = create.mock.calls.at(-1)?.[0].onUpdate
+  const update = (stop: number) =>
+    act(async () =>
+      onUpdate?.({ progress: (stop + 0.5) / stops.length } as unknown as ScrollTrigger),
+    )
+  const offsets = () => view.tabs.map((tab) => Number(gsap.getProperty(tab, "x")))
+
+  await update(2)
+  expect(offsets()[2]).toBeLessThan(0)
+  await update(0)
+  expect(offsets()).toEqual(Array(7).fill(0))
+})
+
+it("marks the first file again once the page is back above the tour", async () => {
+  const view = await mount({ [REDUCE]: true, [FULL]: false, [DESKTOP]: false })
+  const report = (observer: FakeIntersectionObserver | undefined, entry: object) =>
+    act(async () =>
+      observer?.callback(
+        [entry as IntersectionObserverEntry],
+        observer as unknown as IntersectionObserver,
+      ),
+    )
+  const { latest, start } = FakeIntersectionObserver
+  expect(start?.targets).toEqual([view.cards()[0]])
+  await report(latest, { isIntersecting: true, target: view.cards()[3] })
+  expect(view.live()).toBe("memory.ts, 4 of 7")
+  // Still at or below the first card: nothing changes.
+  await report(start, { isIntersecting: true, target: view.cards()[0] })
+  expect(view.live()).toBe("memory.ts, 4 of 7")
+  await report(start, { isIntersecting: false, target: view.cards()[0] })
+  expect(view.live()).toBe("index.ts, 1 of 7")
 })

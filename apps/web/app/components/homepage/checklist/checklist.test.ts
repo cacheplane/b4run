@@ -212,7 +212,7 @@ describe("the checklist shows real code", () => {
     const [first] = checklist
     if (!first) throw new Error("No items")
     expect(describeToggle(first, true)).toBe(
-      "Tool schemas: b4 typegen reads the tool's TypeScript types and its doc comment.",
+      "Tool schemas: b4 typegen reads the tool’s TypeScript types and its doc comment.",
     )
     expect(describeToggle(first, false)).toBe("Tool schemas closed.")
   })

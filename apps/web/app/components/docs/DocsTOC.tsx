@@ -10,10 +10,15 @@ export function DocsTOC() {
 
   // A long outline scrolls in its own rail: keep the current section in view.
   useEffect(() => {
-    if (!activeId) return
-    const current = navRef.current?.querySelector('[aria-current="location"]')
     const rail = navRef.current?.closest("aside")
-    if (!current || !rail) return
+    if (!rail) return
+    // Above the first section nothing is current: show the outline from its top.
+    if (!activeId) {
+      rail.scrollTop = 0
+      return
+    }
+    const current = navRef.current?.querySelector('[aria-current="location"]')
+    if (!current) return
     const view = rail.getBoundingClientRect()
     const box = current.getBoundingClientRect()
     if (box.top < view.top || box.bottom > view.bottom)
