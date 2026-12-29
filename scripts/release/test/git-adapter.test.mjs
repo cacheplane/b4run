@@ -312,6 +312,8 @@ test("production git byte decoding rejects invalid UTF-8 and preserves a UTF-8 B
   execFileSync("git", ["init", "-q", root])
   await writeFile(join(root, "invalid.txt"), Buffer.from([0xff]))
   await writeFile(join(root, "bom.txt"), Buffer.from([0xef, 0xbb, 0xbf, 0x61]))
+  await writeFile(join(root, "two words.txt"), "line 1\n☀️\nline 3\n")
+  await writeFile(join(root, "empty.txt"), "")
   execFileSync("git", ["-C", root, "add", "."])
   execFileSync("git", [
     "-C",
@@ -331,10 +333,97 @@ test("production git byte decoding rejects invalid UTF-8 and preserves a UTF-8 B
   )
   await assert.rejects(() => reader.showFile({ ref: "HEAD", path: "invalid.txt" }))
   assert.equal(await reader.showFile({ ref: "HEAD", path: "bom.txt" }), "\ufeffa")
+  const [ref] = await reader.listFirstParentHistory({ ref: "HEAD", maxCount: 1 })
+  const paths = ["two words.txt", "empty.txt", "bom.txt"]
+  assert.deepEqual(
+    await reader.showFiles({ ref, paths }),
+    await Promise.all(paths.map((path) => reader.showFile({ ref, path }))),
+  )
+  for (const path of ["invalid.txt", "missing.txt"]) {
+    await assert.rejects(reader.showFiles({ ref, paths: ["bom.txt", path] }), {
+      code: "MALFORMED_OUTPUT",
+    })
+  }
+  await assert.rejects(createGitReader({ root, maxOutputBytes: 32 }).showFiles({ ref, paths }), {
+    code: "OUTPUT_TOO_LARGE",
+  })
   await assert.rejects(
     () => reader.listFirstParentHistory({ ref: "not-found" }),
     (error) => error.code === "REF_NOT_FOUND",
   )
+})
+
+test("Git batches bound every input, preserve deadlines and require a stdin-capable runner", async () => {
+  const ref = "a".repeat(40)
+  const calls = []
+  const git = createGitReader({
+    root: "/repo",
+    run: assert.fail,
+    runBatch: async (...args) => {
+      calls.push(args)
+      return Buffer.from(`${"b".repeat(40)} blob 2\né\n`)
+    },
+  })
+  const paths = ["packages/a/package.json"]
+  assert.equal(createGitReader({ root: "/repo", run: assert.fail }).showFiles, undefined)
+  for (const badRef of ["HEAD", "main", ref.slice(1), `${ref}a`]) {
+    assert.throws(() => git.showFiles({ ref: badRef, paths }), stableInputError)
+  }
+  for (const badPaths of [[], Array(33).fill("a"), ["a", "bad\nname"], ["../path"], ["/a"]]) {
+    assert.throws(() => git.showFiles({ ref, paths: badPaths }), stableInputError)
+  }
+  assert.throws(() => git.showFiles({ ref, paths: ["a".repeat(4097)] }), inputTooLong)
+  assert.throws(() => git.showFiles({ ref, paths }, { timeoutMs: 0 }), /timeout/u)
+  assert.throws(() => git.showFiles({ ref, paths }, { signal: AbortSignal.abort() }), {
+    code: "ABORTED",
+  })
+  const signal = new AbortController().signal
+  assert.deepEqual(await git.showFiles({ ref, paths }, { signal, timeoutMs: 123 }), ["é"])
+  assert.deepEqual(calls, [
+    [
+      "git",
+      ["cat-file", "--batch"],
+      {
+        cwd: "/repo",
+        encoding: "buffer",
+        input: `${ref}:packages/a/package.json\n`,
+        shell: false,
+        timeout: 123,
+        maxBuffer: DEFAULT_GIT_MAX_OUTPUT_BYTES,
+        windowsHide: true,
+        signal,
+      },
+    ],
+  ])
+})
+
+test("Git batches reject malformed, truncated, missing and extra records without retrying", async () => {
+  const ref = "a".repeat(40)
+  const oid = "b".repeat(40)
+  const good = `${oid} blob 1\nx\n`
+  for (const bad of [
+    "",
+    `${ref}:secret missing\n`,
+    "not-an-oid blob 1\nx\n",
+    `${oid} tree 1\nx\n`,
+    `${oid} blob 01\nx\n`,
+    `${oid} blob 9007199254740992\nx\n`,
+    `${oid} blob 3\nx\n`,
+    `${oid} blob 1\nx`,
+    `${oid} blob 1\nx!`,
+    good + good,
+    `${good}\n`,
+  ]) {
+    const git = createGitReader({
+      root: "/repo",
+      run: assert.fail,
+      runBatch: async () => Buffer.from(good + bad),
+    })
+    await assert.rejects(git.showFiles({ ref, paths: ["first", "secret"] }), {
+      code: "MALFORMED_OUTPUT",
+      message: "Git read failed (MALFORMED_OUTPUT)",
+    })
+  }
 })
 
 test("mode-aware tree reader uses complete NUL-delimited output and bounded requests", async () => {

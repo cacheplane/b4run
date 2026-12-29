@@ -32,23 +32,52 @@ names, tags, or bodies. Independent inventory reads use bounded concurrency;
 successful inventory results can be reused within one discovery invocation.
 Mutation authorization continues to require fresh evidence.
 
+For an exact commit the production Git reader loads workspace manifests with
+`git cat-file --batch` in groups of up to 32. The workspace patterns still
+select the same paths. Each batch must fit the Git output limit (16 MiB by
+default) and contain one complete UTF-8 blob per requested path in order.
+Malformed, missing or extra records fail the inventory. Named refs and custom
+readers without batch support retain single-file reads.
+
 Release-asset downloads can retry a bounded number of settled transient server
 errors inside the original deadline and cumulative byte budget. Unsettled
 transport errors and invalid successful content remain failures. Signed-download
 requests do not receive GitHub credentials.
 
-## Test-runner edits and published package verification
+For an immutable published release, the observer checks all 45 base asset
+digests against the authenticated inventory before reading public bytes in
+pairs. It waits for both requests and verifies each size and digest in marker
+order before starting the next pair. A failed read blocks verification without
+switching sources. Draft assets continue to use authenticated reads.
 
-On a non-version push, the controller ignores content changes to the existing
-regular files `scripts/test.mjs` and `scripts/test.test.mjs` when comparing
-maintenance inputs. Both trees must show mode `100644`. Adding, removing,
-renaming or changing the mode of either file still triggers discovery. The
-workflow contract checks that neither file is reachable from a release workflow.
-Remove the exception before using either script in a release.
+## Test runner and analytics edits
+
+When exact discovery finds no candidate or conflict on a main push, the
+controller compares maintenance inputs against the first parent. Only the
+following files under `scripts/` can change content without triggering a scan.
+
+- `scripts/test.mjs`, `scripts/test.test.mjs` and `scripts/test-protocol-postgres.mjs`
+- `scripts/posthog/contract.ts` and `scripts/posthog/contract.test.ts`
+- `scripts/posthog/insights/copy-code-by-surface.json` and
+  `scripts/posthog/insights/install-command-copied-by-surface.json`
+
+Both trees must show mode `100644`. Additions, deletions, renames, mode changes,
+other maintenance changes and inconclusive comparisons still trigger discovery.
+The workflow contract checks every exception against the release graph.
+Remove a path from `NON_RELEASE_CONTENT_PATHS` before using it in a release.
+Scheduled scans and explicit release requests still reconcile globally.
+
+The Postgres runner edit in [#1245](https://github.com/cacheplane/b4run/pull/1245)
+and analytics edits in [#1248](https://github.com/cacheplane/b4run/pull/1248)
+qualify. The added analytics files in [#1247](https://github.com/cacheplane/b4run/pull/1247)
+still trigger a scan.
+
+## Published package verification
 
 The push for [#1193](https://github.com/cacheplane/b4run/pull/1193) changed
-both files. The previous blanket rule for `scripts/` routed it through global
-discovery. During that scan the controller could not establish npm proof for
+`scripts/test.mjs` and `scripts/test.test.mjs`. The earlier blanket rule
+for `scripts/` routed it through global discovery. During that scan the
+controller could not establish npm proof for
 three packages in v0.15.11. Without a complete set it could not reproduce the
 published receipt. The [second attempt](https://github.com/cacheplane/b4run/actions/runs/51878981857/attempts/2)
 found no candidate. The first report did not identify the underlying npm error.

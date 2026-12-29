@@ -3,6 +3,7 @@ import { isAbsolute } from "node:path"
 
 export const DEFAULT_GIT_TIMEOUT_MS = 15_000
 export const DEFAULT_GIT_MAX_OUTPUT_BYTES = 16 * 1024 * 1024
+export const MAX_GIT_BATCH_FILES = 32
 
 const MAX_GIT_TIMEOUT_MS = 300_000
 const MAX_GIT_OUTPUT_BYTES = 64 * 1024 * 1024
@@ -39,6 +40,8 @@ export class GitInputError extends GitReadError {
 export function createGitReader({
   root,
   run = runCommand,
+  // Custom runners (including recovery) may not support writing to stdin.
+  runBatch = run === runCommand ? runCommand : undefined,
   timeoutMs = DEFAULT_GIT_TIMEOUT_MS,
   maxOutputBytes = DEFAULT_GIT_MAX_OUTPUT_BYTES,
 }) {
@@ -46,7 +49,7 @@ export function createGitReader({
   if (typeof root !== "string" || !isAbsolute(root) || hasControlCharacters(root)) {
     throw new GitInputError("Git reader root must be an absolute path")
   }
-  if (typeof run !== "function") {
+  if (typeof run !== "function" || (runBatch !== undefined && typeof runBatch !== "function")) {
     throw new GitInputError("Git runner must be a function")
   }
   assertBoundedInteger(timeoutMs, 1, MAX_GIT_TIMEOUT_MS, "Git timeout")
@@ -81,7 +84,27 @@ export function createGitReader({
     }
     return overrides
   }
+  function showFiles({ ref, paths }, request = {}) {
+    assertValidRef(ref)
+    if (!/^[0-9a-f]{40}$/u.test(ref)) throw new GitInputError("Expected an exact Git commit")
+    if (!Array.isArray(paths) || paths.length === 0 || paths.length > MAX_GIT_BATCH_FILES) {
+      throw new GitInputError("Invalid Git batch size")
+    }
+    const count = paths.length
+    let input = ""
+    for (const path of paths) {
+      assertValidPath(path) // Rejects line breaks, so each path names exactly one object.
+      input += `${ref}:${path}\n`
+    }
+    return executeGit(
+      runBatch,
+      ["cat-file", "--batch"],
+      { ...options, ...requestOptions(request), encoding: "buffer", input },
+      maxOutputBytes,
+    ).then((output) => decodeBlobBatch(output, count))
+  }
   return {
+    ...(runBatch === undefined ? {} : { showFiles }),
     showFile({ ref, path }, request = {}) {
       assertValidRef(ref)
       assertValidPath(path)
@@ -231,13 +254,44 @@ function executeGit(run, args, options, maxOutputBytes) {
     )
 }
 
-function runCommand(command, args, options) {
+function decodeGitText(bytes) {
+  // Exact source hashing must not silently replace invalid UTF-8 or strip a BOM.
+  try {
+    return new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(bytes)
+  } catch {
+    throw gitFailure("MALFORMED_OUTPUT")
+  }
+}
+
+// cat-file --batch returns one record per input in order, including missing objects.
+// Frame by byte count before decoding so newlines and multibyte text are unambiguous.
+function decodeBlobBatch(output, count) {
+  const files = []
+  let cursor = 0
+  for (let index = 0; index < count; index++) {
+    const newline = output.indexOf(10, cursor)
+    if (newline < 0 || newline - cursor > 64) throw gitFailure("MALFORMED_OUTPUT")
+    const header = output.toString("latin1", cursor, newline)
+    const match = /^[0-9a-f]{40} blob (0|[1-9][0-9]*)$/u.exec(header)
+    if (!match) throw gitFailure("MALFORMED_OUTPUT")
+    const start = newline + 1
+    const end = start + Number(match[1])
+    if (!Number.isSafeInteger(end) || output[end] !== 10) throw gitFailure("MALFORMED_OUTPUT")
+    files.push(decodeGitText(output.subarray(start, end)))
+    cursor = end + 1
+  }
+  if (cursor !== output.length) throw gitFailure("MALFORMED_OUTPUT")
+  return files
+}
+
+function runCommand(command, args, { input, ...options }) {
   return new Promise((resolve, reject) => {
-    execFile(command, args, { ...options, encoding: "buffer" }, (error, stdout, stderr) => {
+    const childOptions = { ...options, encoding: "buffer" }
+    const child = execFile(command, args, childOptions, (error, stdout, stderr) => {
       if (error !== null) {
         if (Buffer.isBuffer(stderr)) {
           try {
-            error.stderr = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(stderr)
+            error.stderr = decodeGitText(stderr)
           } catch {
             error.stderr = null
           }
@@ -250,12 +304,15 @@ function runCommand(command, args, options) {
           resolve(stdout)
           return
         }
-        // Exact source hashing must not silently replace invalid UTF-8 or strip a BOM.
-        resolve(new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(stdout))
-      } catch {
-        reject(gitFailure("MALFORMED_OUTPUT"))
+        resolve(decodeGitText(stdout))
+      } catch (error) {
+        reject(error)
       }
     })
+    if (input !== undefined && child.stdin) {
+      child.stdin.on("error", reject)
+      child.stdin.end(input)
+    }
   })
 }
 
