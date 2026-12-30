@@ -145,11 +145,35 @@
   gap: 4px;
   min-width: 0;
   padding: 12px;
-  border: 1px solid color-mix(in srgb, var(--app-accent) 38%, var(--app-card-rule));
-  border-top-color: var(--app-accent);
-  border-bottom-color: color-mix(in srgb, var(--app-accent) 14%, var(--app-card-rule));
+  position: relative;
+  border: 1px solid var(--app-card-rule);
   border-radius: var(--radius-menu);
   background: var(--color-page);
+}
+.card::before,
+.edge::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  padding: 1px;
+  border-radius: inherit;
+  background:
+    radial-gradient(ellipse 48% 65% at 24% 0%, #6f93ff, transparent),
+    linear-gradient(#1746cf, rgb(23 70 207 / 38%), rgb(23 70 207 / 14%));
+  mask:
+    linear-gradient(black 0 0) content-box,
+    linear-gradient(black 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+}
+.card::after,
+.edge::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  box-shadow: 0 -3px 7px -2px rgb(54 103 255 / 32%);
+  pointer-events: none;
 }
 .cardTitle {
   font-weight: 500;

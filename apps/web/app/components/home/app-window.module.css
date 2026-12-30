@@ -617,3 +617,67 @@
     display: inline;
   }
 }
+
+.scene {
+  position: relative;
+}
+.pointer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  pointer-events: none;
+  filter: drop-shadow(0 1px 2px rgb(0 0 0 / 32%));
+  transition: transform 680ms cubic-bezier(0.42, 0, 0.2, 1);
+}
+.trace {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* The sidebar traces two laps before the steady edge takes over. */
+  .scene[data-started] .columns:not([data-unasked]) .trace {
+    display: block;
+    position: absolute;
+    inset: -0.5px;
+    width: calc(100% + 1px);
+    height: calc(100% + 1px);
+    overflow: visible;
+    pointer-events: none;
+    fill: none;
+    stroke: #416fff;
+    stroke-width: 1.6;
+    filter: drop-shadow(0 0 3px #6f93ff);
+    animation: laps 3500ms linear both;
+  }
+  .scene[data-started] .columns:not([data-unasked]) [data-card]::before,
+  .scene[data-started] .columns:not([data-unasked]) [data-card]::after {
+    animation: settle 800ms 2900ms both;
+  }
+  .live:not([data-playing]) .scene[data-started] .columns .trace,
+  .live:not([data-playing]) .scene[data-started] .columns [data-card]::before,
+  .live:not([data-playing]) .scene[data-started] .columns [data-card]::after {
+    animation-play-state: paused;
+  }
+}
+@keyframes laps {
+  from {
+    stroke-dashoffset: 12;
+    opacity: 0;
+  }
+  13%,
+  87% {
+    opacity: 1;
+  }
+  to {
+    stroke-dashoffset: -188;
+    opacity: 0;
+  }
+}
+@keyframes settle {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}

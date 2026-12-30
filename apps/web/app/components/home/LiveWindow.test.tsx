@@ -150,6 +150,23 @@ it("starts by itself, plays through, rests on the finished picture and starts ag
   expect(view.picture()).toBe(finished)
 })
 
+it("guides the run to the approval without adding a pointer to the still picture", async () => {
+  const view = await mount()
+  const pointer = () => document.querySelector<SVGSVGElement>("[data-started] > svg")
+  expect(pointer()).toBeNull()
+  await view.see(1)
+  await view.wait(LEAD)
+  expect(pointer()?.getAttribute("aria-hidden")).toBe("true")
+  const allow = document.querySelector('[data-card] [data-tone="ink"]')
+  if (!allow) throw new Error("Missing approval action")
+  vi.spyOn(allow, "getBoundingClientRect").mockReturnValue(new DOMRect(20, 30, 100, 40))
+  await view.run()
+  expect(pointer()?.style.transform).toBe("translate(94px, 60px)")
+  await view.press()
+  await view.wait(REST)
+  expect(pointer()?.style.transform).toBe("translate(94px, 60px)")
+})
+
 it("counts the threads and tasks it shows", async () => {
   const view = await mount()
   await view.see(1)
@@ -234,6 +251,7 @@ it("is still under reduced motion, and goes to the finished picture if it is swi
   expect(view.picture()).toBe(finished)
   expect(document.querySelector("[data-playing]")).toBeNull()
   expect(motion.live()).toHaveLength(0)
+  expect(document.querySelector("[data-started]")).toBeNull()
 })
 
 it("stops its timer, its motion and its observer when it unmounts", async () => {

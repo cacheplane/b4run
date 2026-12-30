@@ -46,6 +46,82 @@ export const LEAD = 800
 const PARTS = "[data-part], [data-thread], [data-card]"
 const nameOf = ({ dataset }: HTMLElement) => dataset.part ?? dataset.thread ?? "approval"
 
+/** Follow the existing run. Narrow windows omit the code and Background panel. */
+function cue(moment: Moment) {
+  if (moment.asked) return "approval"
+  if (moment.tested && moment.before <= 30) return "background"
+  if (moment.replied && !moment.tested) return "reply"
+  return moment.step
+}
+
+function Pointer({ target, playing }: { target: ReturnType<typeof cue>; playing: boolean }) {
+  const ref = useRef<SVGSVGElement>(null)
+  useLayoutEffect(() => {
+    const pointer = ref.current
+    const root = pointer?.parentElement
+    if (!root || !pointer) return
+    const position = () => {
+      const find = (selector: string) => root.querySelector<HTMLElement>(selector)
+      const visible = (selector: string) => {
+        const part = find(selector)
+        return part?.getClientRects().length ? part : null
+      }
+      const part =
+        target === "approval"
+          ? find('[data-card] [data-tone="ink"]')
+          : target === "reply"
+            ? (visible('[data-part="code"]') ?? find('[data-part="reply"]'))
+            : target === "background"
+              ? (visible('[data-part="npm test"]') ?? find('[data-state="running"]'))
+              : find('[data-state="running"]')
+      if (!part) return
+      const box = part.getBoundingClientRect()
+      const origin = root.getBoundingClientRect()
+      const x = target === "approval" ? box.width * 0.74 : Math.min(box.width - 26, 198)
+      const y =
+        target === "approval"
+          ? box.height * 0.75
+          : target === "reply"
+            ? part.dataset.part === "code"
+              ? 12
+              : box.height
+            : box.height * 0.55
+      pointer.style.transform = `translate(${box.left - origin.left + x}px, ${box.top - origin.top + y}px)`
+    }
+    position()
+    if (typeof ResizeObserver === "undefined") return
+    const observer = new ResizeObserver(position)
+    observer.observe(root)
+    return () => observer.disconnect()
+  }, [target])
+
+  useLayoutEffect(() => {
+    for (const move of ref.current?.getAnimations?.() ?? []) {
+      if (playing) move.play()
+      else move.pause()
+    }
+  }, [playing])
+
+  return (
+    <svg
+      ref={ref}
+      className={styles.pointer}
+      aria-hidden="true"
+      width="24"
+      height="31"
+      viewBox="0 0 24 31"
+    >
+      <path
+        d="M1 1v25l6.5-6.3 4.5 10 6-2.7-4.6-10H22Z"
+        fill="#111"
+        stroke="white"
+        strokeWidth="1.7"
+        strokeLinejoin="round"
+      />
+    </svg>
+  )
+}
+
 /** Where every piece in view is now, in the window's own terms. */
 function places(root: HTMLElement) {
   const origin = root.getBoundingClientRect()
@@ -73,6 +149,7 @@ export function LiveWindow({ code }: { readonly code: ReactNode }) {
   const fromRef = useRef<ReturnType<typeof places> | null>(null)
   const heldRef = useRef(true)
   const [step, setStep] = useState(LAST)
+  const [started, setStarted] = useState(false)
   const [showing, setShowing] = useState(false)
   const [paused, setPaused] = useState(false)
   const playing = showing && !paused
@@ -85,6 +162,7 @@ export function LiveWindow({ code }: { readonly code: ReactNode }) {
     const update = () => {
       setShowing(inView && !document.hidden && !reduce.matches)
       if (!reduce.matches) return
+      setStarted(false)
       fromRef.current = null
       setStep(LAST)
     }
@@ -114,6 +192,7 @@ export function LiveWindow({ code }: { readonly code: ReactNode }) {
     }
     const hold = step === LAST && heldRef.current ? LEAD : (RUN[step]?.hold ?? 0)
     const timer = setTimeout(() => {
+      setStarted(true)
       heldRef.current = false
       if (rootRef.current) fromRef.current = places(rootRef.current)
       setStep(step === LAST ? 0 : step + 1)
@@ -157,7 +236,8 @@ export function LiveWindow({ code }: { readonly code: ReactNode }) {
 
   return (
     <div className={styles.live} {...(playing ? { "data-playing": "" } : {})}>
-      <div ref={rootRef}>
+      <div ref={rootRef} className={styles.scene} data-started={started || undefined}>
+        {started && <Pointer target={cue(RUN[step] ?? FINISHED)} playing={playing} />}
         <WindowPicture moment={RUN[step] ?? FINISHED} code={code} />
       </div>
       <Controls>
