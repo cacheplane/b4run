@@ -10,7 +10,7 @@ export function LogoBand() {
         <h2 id="works-with-title" className="sr-only">
           What B4 works with
         </h2>
-        {LOGO_ROWS.map(({ label, note, items }) => {
+        {LOGO_ROWS.map(({ label, items }) => {
           const id = `works-with-${label.toLowerCase().replaceAll(" ", "-")}`
           return (
             <div key={label} className={styles.logoRow}>
@@ -23,7 +23,6 @@ export function LogoBand() {
                     </li>
                   ))}
                 </ul>
-                {note ? <p>{note}</p> : null}
               </div>
             </div>
           )

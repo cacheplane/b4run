@@ -14,7 +14,6 @@ export interface Logo {
 
 export interface LogoRow {
   readonly label: string
-  readonly note?: string
   readonly items: readonly Logo[]
 }
 
@@ -49,7 +48,6 @@ export const LOGO_ROWS: readonly LogoRow[] = [
   {
     // The built-in providers in packages/langchain/src/chat-model-factory.ts.
     label: "Models",
-    note: "OpenAI is included. The others are optional packages you install.",
     items: [
       { slug: "openai", name: "OpenAI", href: MODEL_PROVIDERS },
       { slug: "anthropic", name: "Anthropic", href: MODEL_PROVIDERS },
@@ -64,17 +62,18 @@ export const LOGO_ROWS: readonly LogoRow[] = [
   {
     label: "Clients",
     items: [
-      AGENT_PROTOCOL,
-      AG_UI,
-      { slug: "copilotkit", name: "CopilotKit", href: WEB_CLIENTS },
-      { slug: "react", name: "React", href: WEB_CLIENTS },
-      { slug: "angular", name: "Angular", href: "/docs/ag-ui#an-angular-client" },
       {
         slug: "agent-workspace",
         name: "Agent Workspace",
         href: "/docs/app/b4-agents#connect-an-existing-server",
         asSupplied: true,
       },
+      { slug: "threadplane", name: "Threadplane", href: "https://threadplane.ai" },
+      { slug: "react", name: "React", href: WEB_CLIENTS },
+      { slug: "angular", name: "Angular", href: "/docs/ag-ui#an-angular-client" },
+      AGENT_PROTOCOL,
+      AG_UI,
+      { slug: "copilotkit", name: "CopilotKit", href: WEB_CLIENTS },
     ],
   },
   {

@@ -71,6 +71,7 @@ export const CTA_IDS = [
   "framework_logo_ag_ui",
   "framework_logo_copilotkit",
   "framework_logo_react",
+  "framework_logo_threadplane",
   "framework_logo_angular",
   "framework_logo_agent_workspace",
   "framework_logo_sqlite",
