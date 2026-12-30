@@ -125,7 +125,7 @@
       "sha256": "d42bf04c988aa8d7a4a1f56daa18fa8c61e4fc8f85b9fd0905e1436a4417e814"
     },
     "scripts/release/observe.mjs": {
-      "sha256": "89bbe6c77ca65cb1e118c09c99e5ae1906c0dfb3fb5838f73251f61ede470823"
+      "sha256": "1b0da36d9ec00a52284ddf229a7fa856f375bb7b7072768bb986ef1484c3fcad"
     },
     "scripts/release/planner.mjs": {
       "sha256": "2e09281ff952da69e985de7802307b849b76525e838e4cab49516a3d05793433"
