@@ -327,6 +327,7 @@ export async function Home() {
       >
         <div data-ui="container">
           <AppDisplay />
+          <p className={styles.hubNote}>Self-host your hub · MIT-licensed framework</p>
         </div>
       </section>
       <FolderChapter />

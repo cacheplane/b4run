@@ -41,7 +41,7 @@ describe("home page", () => {
       ),
     ).toEqual([["Claude Code", "Codex", "Custom agents"], ["LangChain"], ["LangSmith"]])
     expect(hero?.querySelectorAll('dd img[alt=""]')).toHaveLength(5)
-    expect(hero?.nextElementSibling?.getAttribute("aria-label")).toBe("The Agent Workspace window")
+    expect(hero?.nextElementSibling?.getAttribute("aria-label")).toBe("The Agent Workspace app")
   })
 
   it("orders its sections, each a sibling so the section gap is applied once", () => {
@@ -72,7 +72,15 @@ describe("home page", () => {
     const cta = (id: string) => page.querySelector(`[data-cta-id="${id}"]`)
     expect(cta("home_download")?.getAttribute("href")).toBe("/app")
     expect(cta("home_download")?.getAttribute("data-variant")).toBe("accent")
-    expect(cta("home_app_docs")?.getAttribute("href")).toBe("/docs/app")
+    const hero = page.querySelector('section[aria-labelledby="home-title"]')
+    expect(hero?.querySelector('button[aria-expanded="false"]')?.textContent).toBe(
+      "Install with Homebrew",
+    )
+    expect(hero?.querySelector('a[href="/docs/app"]')).toBeNull()
+    expect(hero?.textContent).not.toContain("MIT-licensed framework")
+    expect(
+      page.querySelector('section[aria-label="The Agent Workspace app"]')?.textContent,
+    ).toContain("Self-host your hub · MIT-licensed framework")
     expect(cta("home_download_closing")?.getAttribute("href")).toBe("/app")
     expect(cta("home_app_docs_closing")?.getAttribute("href")).toBe("/docs/app")
     expect(cta("home_framework")?.getAttribute("href")).toBe("/framework")
