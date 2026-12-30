@@ -50,8 +50,8 @@ export const reasons = [
   },
   {
     id: "folders",
-    title: "From folder to LangSmith.",
-    copy: "Snapshots as you edit. Previews where your hub allows them.",
+    title: "Dropbox for agents.",
+    copy: "Your agent’s folder, saved as you edit. Preview an edit on LangSmith where your hub allows it.",
     href: "#capabilities-title",
   },
 ] as const

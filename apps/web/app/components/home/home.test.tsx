@@ -79,7 +79,7 @@ describe("home page", () => {
       "Answer from anywhere.",
       "Runs on your Mac.",
       "Self-host your hub.",
-      "From folder to LangSmith.",
+      "Dropbox for agents.",
     ])
     const targets = [...(why?.querySelectorAll("li > a") ?? [])].map((a) => a.getAttribute("href"))
     expect(targets).toEqual([
@@ -97,6 +97,14 @@ describe("home page", () => {
     expect(hub).toContain("helm install b4hub oci://ghcr.io/cacheplane/charts/b4hub")
     expect(hub).toContain("MIT licensed")
     expect(why?.querySelector("[data-tile='local']")?.textContent).toContain("Claude Code")
+    // The folder tile lists paths Project sync copies, one of them still on its way.
+    const files = [...(why?.querySelectorAll("[data-tile='folders'] code") ?? [])]
+    expect(files.map((file) => file.textContent)).toEqual(["src/", "AGENTS.md", "b4.config.ts"])
+    expect(files.map((file) => file.querySelector("i")?.getAttribute("data-state"))).toEqual([
+      "synced",
+      "synced",
+      "syncing",
+    ])
     // The pictures repeat what the chapters describe, so they are not announced twice.
     expect(why?.querySelectorAll("img:not([alt=''])")).toHaveLength(0)
   })

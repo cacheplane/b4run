@@ -641,7 +641,7 @@
 }
 .sceneAgents,
 .sceneHub,
-.sceneFlow {
+.sceneFolder {
   margin: var(--space-6) var(--space-6) 0;
 }
 .sceneAgents {
@@ -712,35 +712,96 @@
   font-weight: 600;
   color: var(--color-panel);
 }
-.sceneFlow {
-  display: flex;
-  align-items: center;
+/* A folder as Finder lists it, each file with the mark of a synced one. */
+.sceneFolder {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-3);
 }
-.sceneFlow > span {
+.sceneFolder > div {
   display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
   border-radius: var(--radius-menu);
   background: var(--color-page);
+  color: var(--color-ink);
 }
-.sceneFlow svg {
+.sceneFolder > div > span {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--color-rule);
+  font-size: var(--text-small);
+  line-height: var(--text-small--line-height);
+  font-weight: 600;
+}
+.sceneFolder > div > span svg {
+  width: 18px;
+  height: 15px;
+  fill: var(--color-ink);
+}
+.sceneFolder code {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-3);
+  font-size: var(--text-micro);
+  line-height: 1.6;
+}
+.sceneFolder code:last-child {
+  padding-bottom: var(--space-2);
+}
+/* A tick on a lime disc when a file is saved, an open ring while it is on its way. */
+.sceneFolder i {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background:
+    var(--color-relay) center / 9px no-repeat
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' fill='none' stroke='%230d0d0d' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 5.2l2 2 4-4.4'/%3E%3C/svg%3E");
+}
+.sceneFolder i[data-state="syncing"] {
+  border: 2px solid var(--color-relay);
+  border-top-color: transparent;
+  background: none;
+}
+.sceneFolder p {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  font-size: var(--text-micro);
+  line-height: 1.6;
+  color: var(--color-ink-muted);
+}
+.sceneFolder p svg {
   flex: 1;
-  height: 14px;
+  min-width: var(--space-4);
+  height: 10px;
   fill: none;
   stroke: var(--color-relay);
   stroke-width: 2;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.sceneFlow path {
+.sceneFolder p path {
   vector-effect: non-scaling-stroke;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sceneFolder i[data-state="syncing"] {
+    animation: syncing 1s linear infinite;
+  }
+}
+@keyframes syncing {
+  to {
+    transform: rotate(360deg);
+  }
 }
 @media (min-width: 48rem) {
   .sceneAgents,
   .sceneHub,
-  .sceneFlow {
+  .sceneFolder {
     margin: var(--space-8) var(--space-8) 0;
   }
 }
