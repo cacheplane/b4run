@@ -1,0 +1,43 @@
+/* A silent film over its poster, with its control in a row under the frame, as
+   the home film has. The ratio is set here, so nothing moves when the poster or
+   the film arrives. */
+.clip {
+  min-width: 0;
+}
+.film {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  background: var(--color-surface);
+}
+@media (min-width: 48rem) {
+  .film {
+    aspect-ratio: 16 / 10;
+  }
+}
+.poster,
+.video {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* Transparent until it plays, so the poster shows and the label is still read. */
+.video {
+  opacity: 0;
+}
+.video[data-ready] {
+  opacity: 1;
+}
+.controls {
+  display: flex;
+  justify-content: flex-end;
+  min-height: var(--control-lg);
+  margin-top: var(--space-3);
+}
+@media (scripting: none) {
+  .controls {
+    display: none;
+  }
+}

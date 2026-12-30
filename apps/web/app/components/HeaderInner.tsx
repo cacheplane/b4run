@@ -32,6 +32,8 @@ function GitHubIcon() {
 
 export function HeaderInner({ repoUrl }: { readonly repoUrl: string }) {
   const pathname = usePathname()
+  // /framework leads with its own "Get started", so the app's Download steps back there.
+  const download = pathname === "/framework" ? "ghost" : "primary"
   const [stars, setStars] = useState<string | null>(null)
   useEffect(() => {
     const controller = new AbortController()
@@ -75,14 +77,14 @@ export function HeaderInner({ repoUrl }: { readonly repoUrl: string }) {
               <GitHubIcon />
               {count}
             </SiteLink>
-            <Button href={DOWNLOAD_PATH} size="md" data-cta-id="header_download">
+            <Button href={DOWNLOAD_PATH} variant={download} size="md" data-cta-id="header_download">
               Download
             </Button>
           </div>
         </nav>
         <div className={styles.mobile}>
           <span className={styles.phoneDownload}>
-            <Button href={DOWNLOAD_PATH} size="md" data-cta-id="header_download">
+            <Button href={DOWNLOAD_PATH} variant={download} size="md" data-cta-id="header_download">
               Download
             </Button>
           </span>

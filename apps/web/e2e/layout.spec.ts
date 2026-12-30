@@ -49,10 +49,10 @@ const ROUTES: readonly Route[] = [
 const SCROLL_REGIONS = [
   "[data-prose-table]", // docs and blog tables
   "pre", // code blocks
+  'figure > section[aria-label$="Screenshot"]', // the framework page's captures, on a phone
   "[data-code-tabs]", // a code group's file tabs
   '[data-ui="copy-command"] > button > span', // a command stays on one line
   'figure > section[aria-label$=", diagram"]', // blog architecture diagrams
-  '[data-tour="chips"]', // the folder tour's chip bar
 ] as const
 
 /** Elements that may cross the viewport's edge outside a scroll region. */
@@ -189,20 +189,139 @@ test(`/ film as a list under reduced motion`, async ({ page }) => {
   expectNone(problems, "console errors")
 })
 
-// The folder tour pins and animates only on a wide screen with motion allowed,
-// which is what most visitors get and what the tests above turn off.
-test.describe("layout with motion", () => {
-  test.use({ contextOptions: { reducedMotion: "no-preference" } })
+test.describe("the framework page", () => {
+  test.use({ contextOptions: { reducedMotion: "reduce" } })
 
-  for (const width of [1440, 1920]) {
-    test(`/framework at ${width}px`, async ({ page }) => {
+  for (const width of [320, 375, 768, 1024, 1440]) {
+    test(`stays still and in bounds at ${width}px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 })
+      await page.addInitScript(() => {
+        const shifts: number[] = []
+        Object.assign(window, { shifts })
+        new PerformanceObserver((list) => {
+          for (const entry of list.getEntries())
+            shifts.push((entry as PerformanceEntry & { value: number }).value)
+        }).observe({ type: "layout-shift", buffered: true })
+      })
       const problems = await open(page, { path: "/framework" })
-      await expect(page.locator('[data-pinned="true"]')).toBeVisible()
+
+      // Bring every lazy image in before measuring.
+      await page.evaluate(async () => {
+        for (let y = 0; y < document.body.scrollHeight; y += 500) {
+          window.scrollTo(0, y)
+          await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))
+        }
+        window.scrollTo(0, 0)
+      })
+      const main = page.locator("main")
+      // Zero to two decimal places. What is left is the web font replacing its fallback in
+      // the header and the command chip, a few pixels sideways.
+      expect(
+        await page.evaluate(() =>
+          (window as unknown as { shifts: number[] }).shifts.reduce((a, b) => a + b, 0),
+        ),
+      ).toBeLessThan(0.0015)
       expectNone(await overflow(page), "elements past the viewport's edge")
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
+      if (width < 1024) {
+        expectNone(await main.evaluate(touchTargetViolations), "touch targets")
+      }
+      if (width === 375) {
+        expect(
+          await page.evaluate(() => document.documentElement.scrollHeight),
+        ).toBeLessThanOrEqual(12_500)
+      }
+      if (width === 1440) {
+        const film = await main
+          .locator("section")
+          .first()
+          .locator("img:visible")
+          .first()
+          .boundingBox()
+        expect(film && film.y + film.height).toBeLessThan(900)
+      }
       expectNone(problems, "console errors")
     })
   }
+
+  test("shows one view of each capability on a phone, and switches it", async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 })
+    await open(page, { path: "/framework" })
+    const cards = page.getByRole("article")
+    await expect(cards).toHaveCount(7)
+    for (const card of await cards.all()) {
+      await expect(card.locator("video")).toBeVisible()
+      await expect(card.locator("pre")).toBeHidden()
+      await card.getByRole("radio", { name: "Code" }).check()
+      await expect(card.locator("video")).toBeHidden()
+      await expect(card.locator("pre")).toBeVisible()
+    }
+    const guarded = page.getByRole("article", { name: "Guarded." })
+    await guarded.getByRole("radio", { name: "In Agent Workspace" }).check()
+    await expect(guarded.locator("pre")).toBeHidden()
+    await expect(guarded.getByRole("img", { name: /Allow once and Deny/ })).toBeVisible()
+    expectNone(await overflow(page), "elements past the viewport's edge")
+  })
+})
+
+test.describe("the framework page without JavaScript", () => {
+  test.use({ javaScriptEnabled: false })
+
+  test("reads in full and still switches views", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await page.goto("/framework")
+    await expect(page.getByRole("heading", { level: 3 }).first()).toBeVisible()
+    await expect(page.getByRole("article")).toHaveCount(7)
+    // The film never loads; its poster and its description are in the page.
+    const hero = page.locator("main > section").first()
+    await expect(hero.locator("img")).toBeVisible()
+    await expect(hero.locator('video[aria-label*="refundOrder.ts tool"]')).toHaveCount(1)
+    await expect(hero.locator("video[src]")).toHaveCount(0)
+    const visible = page.getByRole("article", { name: "Visible." })
+    const poster = visible.locator('img[src$="visible-wide.png"]')
+    await expect(poster).toBeVisible()
+    await visible.getByRole("radio", { name: "Code" }).check()
+    await expect(poster).toBeHidden()
+    await expect(visible.locator("pre")).toBeVisible()
+    await visible.getByRole("radio", { name: "In Agent Workspace" }).check()
+    await expect(visible.getByRole("img", { name: /2 steps/ })).toBeVisible()
+    await page.getByText("Can I keep my existing graph?").click()
+    await expect(page.getByText("move one graph at a time")).toBeVisible()
+  })
+})
+
+test.describe("layout with motion", () => {
+  test.use({ contextOptions: { reducedMotion: "no-preference" } })
+
+  test("/framework plays only the film in view, and never loads a hidden one", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await open(page, { path: "/framework" })
+    const durable = page.getByRole("article", { name: "Durable." })
+    // Chosen before the card comes near, so its film has nothing to fetch.
+    await durable.getByRole("radio", { name: "Code" }).evaluate((radio: HTMLInputElement) => {
+      radio.click()
+    })
+    const playing = () =>
+      page.evaluate(() =>
+        [...document.querySelectorAll("video")]
+          .filter((video) => !video.paused)
+          .map((video) => video.getAttribute("src")),
+      )
+    const files = page.getByRole("article", { name: "Files." })
+    const guarded = page.getByRole("article", { name: "Guarded." })
+    const centre = (node: Element) => node.scrollIntoView({ block: "center" })
+    await files.locator("video").evaluate(centre)
+    await expect.poll(playing).toEqual(["/media/framework/files-wide.mp4"])
+    await files.getByRole("radio", { name: "Code" }).check()
+    await expect.poll(playing).not.toContain("/media/framework/files-wide.mp4")
+    await guarded.locator("video").evaluate(centre)
+    await expect.poll(playing).toEqual(["/media/framework/guarded-wide.mp4"])
+    await durable.locator("pre").evaluate(centre)
+    await expect.poll(playing).not.toContain("/media/framework/guarded-wide.mp4")
+    await expect(durable.locator("video")).not.toHaveAttribute("src")
+    await durable.getByRole("radio", { name: "Film" }).check()
+    await expect.poll(playing).toEqual(["/media/framework/durable-wide.mp4"])
+  })
 
   // Home's window plays by itself once enough of it shows. Its steps come from a
   // timer, so wait for the states and never for a time.

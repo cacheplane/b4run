@@ -496,7 +496,8 @@ describe("generate-seo-lastmod", () => {
     ).toEqual(
       expect.arrayContaining([
         "app/framework/page.tsx",
-        "app/components/homepage/DeveloperHome.tsx",
+        "app/components/framework/FrameworkHome.tsx",
+        "app/components/framework/capabilities.ts",
       ]),
     )
     const home: readonly string[] = generatorModule

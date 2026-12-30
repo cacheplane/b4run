@@ -1,0 +1,21 @@
+{
+  "name": "tested",
+  "title": "Tested",
+  "fps": 30,
+  "duration": 12.6,
+  "poster": 318,
+  "publish": "../../../../apps/web/public/media/framework",
+  "cuts": ["wide", "tall"],
+  "crf": { "wide": 25, "tall": 25 },
+  "limit": 600,
+  "beats": {
+    "script": 1.0,
+    "expect": 3.3,
+    "terminal": 5.4,
+    "type": 5.9,
+    "run": 7.0,
+    "pass": 7.7,
+    "summary": 8.2,
+    "back": 11.8
+  }
+}

@@ -241,7 +241,7 @@ describe("framework SEO", () => {
     if (!page) throw new Error("Framework SEO page is not registered")
     expect(page).toMatchObject({
       canonical: "https://b4.run/framework",
-      title: "B4.run framework: Ridiculous speed. Readable code.",
+      title: "B4: the TypeScript framework for production agents",
       kind: "WebPage",
       breadcrumbs: [{ label: "Home", href: "/" }, { label: "Framework" }],
     })
@@ -255,17 +255,38 @@ describe("framework SEO", () => {
         url: "/framework/opengraph-image",
         width: 1200,
         height: 630,
-        alt: "B4.run framework: Ridiculous speed. Readable code.",
+        alt: "B4: the TypeScript framework for production agents",
       },
     ])
   })
 
   it("bases every snippet claim on visibly rendered sections", async () => {
-    const { DeveloperHome } = await import("../components/homepage/DeveloperHome")
-    const html = renderToStaticMarkup(await DeveloperHome()).toLowerCase()
-    for (const term of ["tools", "planning", "memory", "skills", "subagents", "evals"])
+    const { FrameworkHome } = await import("../components/framework/FrameworkHome")
+    const html = renderToStaticMarkup(await FrameworkHome())
+    for (const term of ["An agent is a folder", "LangGraph.js", "Agent Protocol", "AG-UI", "MIT"])
       expect(html).toContain(term)
-    expect(html).toContain("typescript")
+  })
+
+  it("describes the page, its breadcrumbs and the source code it is about", async () => {
+    const { default: FrameworkPage } = await import("../framework/page")
+    const { version } = JSON.parse(
+      readFileSync(resolve(seoDirectory, "../../../../packages/sdk/package.json"), "utf8"),
+    )
+    const nodes = (FrameworkPage().props.children as { props: { data?: unknown } }[]).flatMap(
+      ({ props }) => (props.data ? [props.data as Record<string, unknown>] : []),
+    )
+    expect(nodes.map((node) => node["@type"])).toEqual([
+      "WebPage",
+      "SoftwareSourceCode",
+      "BreadcrumbList",
+    ])
+    expect(nodes[1]).toMatchObject({
+      name: "B4.run",
+      codeRepository: "https://github.com/cacheplane/b4run",
+      programmingLanguage: "TypeScript",
+      license: "https://spdx.org/licenses/MIT.html",
+      version,
+    })
   })
 })
 

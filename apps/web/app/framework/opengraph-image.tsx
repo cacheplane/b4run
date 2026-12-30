@@ -12,7 +12,7 @@ const font = readFileSync(
 
 export const size = { width: 1200, height: 630 }
 export const contentType = "image/png"
-export const alt = "B4.run framework: Ridiculous speed. Readable code."
+export const alt = "B4: the TypeScript framework for production agents"
 
 // Supplied D2.2 wordmark, unchanged geometry; embedded for a network-free logo.
 const wordmark =
@@ -49,8 +49,8 @@ export default function OG() {
             letterSpacing: "-0.035em",
           }}
         >
-          <span>Ridiculous speed.</span>
-          <span>Readable code.</span>
+          <span>The TypeScript framework</span>
+          <span>for production agents.</span>
         </div>
       </div>
       <div
@@ -62,7 +62,7 @@ export default function OG() {
           fontSize: 22,
         }}
       >
-        <span>Write the agent in TypeScript. Ship code you can read.</span>
+        <span>An agent is a folder. B4 runs it on LangGraph.js.</span>
         <span style={{ color: COLOR["ink-muted"] }}>b4.run</span>
       </div>
     </div>,

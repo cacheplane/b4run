@@ -57,6 +57,10 @@
 .actions {
   gap: var(--space-6);
 }
+/* A quiet Download has no fill, so its word sits on the container's edge. */
+.actions > [data-variant="ghost"]:last-child {
+  margin-right: calc(-1 * var(--space-4));
+}
 .link,
 .github {
   min-height: var(--control-md);

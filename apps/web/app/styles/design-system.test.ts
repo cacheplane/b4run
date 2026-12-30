@@ -371,6 +371,8 @@ describe("guard: earlier palettes and banned effects stay gone", () => {
   it("rounds corners only with the radius roles (or a circle, or square)", () => {
     const role = "var\\(--radius-(?:control|menu|frame|card|panel|pill)\\)"
     const allowed = new RegExp(`^(?:(?:0|50%|${role})(?:\\s+|$))+$`)
+    // A 20px app icon with macOS corners: every role would turn it into a pebble.
+    const icon = "components/framework/logo-mark.module.css: border-radius: 4px;"
     const hits = sources
       .filter(({ path }) => path.endsWith(".css"))
       .flatMap(({ path, text }) =>
@@ -378,6 +380,7 @@ describe("guard: earlier palettes and banned effects stay gone", () => {
           .filter((m) => !allowed.test((m[1] as string).trim()))
           .map((m) => `${path}: ${m[0]}`),
       )
+      .filter((hit) => !hit.endsWith(icon))
     expect(hits).toEqual([])
   })
 })
@@ -434,10 +437,7 @@ describe("guard: sizes come from the scales", () => {
   /** 768, 1024 and 1280, and just below each. */
   const BREAKPOINTS = new Set(["48", "47.999", "64", "63.999", "80", "79.999"])
   /** Any other width, with the reason no layout step fits. */
-  const BREAKPOINT_EXCEPTIONS: Record<string, string> = {
-    "app/components/homepage/homepage.module.css@75":
-      "the folder tour pins from 1200px, the width TourClient.tsx starts ScrollTrigger at",
-  }
+  const BREAKPOINT_EXCEPTIONS: Record<string, string> = {}
   const breakpoints = () => [
     ...find(/@media[^{]*/g, (m, path) =>
       [...m[0].matchAll(/width[\s:<>=]*(\d*\.?\d+)(rem|px|em)\b/g)].some(([, n, unit]) => {

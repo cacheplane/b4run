@@ -11,6 +11,8 @@ import type { IconName } from "./ui/Icon"
  */
 export const NAVLOG_DEMO_URL = "https://navlog-web.vercel.app"
 
+export const REPOSITORY_URL = "https://github.com/cacheplane/b4run"
+
 /** The Agent Workspace landing page: where every "Download" goes. */
 export const DOWNLOAD_PATH = "/app/download"
 
