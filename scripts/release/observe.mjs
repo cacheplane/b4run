@@ -989,6 +989,10 @@ export async function observeProductionCandidate({
               ? null
               : { record: historicalRecord, assertions: historicalAssertions },
         }),
+      batchVerified
+        ? ({ expected }) =>
+            observedArtifactState.manifest.packages.find((pkg) => pkg.name === expected.name)?.size
+        : undefined,
     )
   } finally {
     if (npmAuditVerifier !== null) {
@@ -3154,6 +3158,19 @@ async function downloadReleaseBytes({ github, asset, diagnostics, publicTag = nu
     : null
 }
 
+// Only widen a pair when all response sizes are known and the group fits
+// within 4 MiB. Each request is still capped at its individual declared size.
+function boundedDownloadGroup(items, start, sizeOf) {
+  const group = items.slice(start, start + 4)
+  let remaining = 4 * 1024 * 1024
+  for (const item of group) {
+    const size = sizeOf(item)
+    if (!Number.isSafeInteger(size) || size < 1 || size > remaining) return group.slice(0, 2)
+    remaining -= size
+  }
+  return group
+}
+
 async function verifyDurableReleaseAttestation({
   publicTag = null,
   candidate,
@@ -3175,15 +3192,18 @@ async function verifyDurableReleaseAttestation({
     }
     return asset
   })
-  // Overlap only immutable public reads. Settle each pair and verify in marker
-  // order before issuing more requests. Never retry via a different source.
-  const width =
-    publicTag !== null && typeof github.downloadPublicReleaseAsset === "function" ? 2 : 1
+  // Verify the public record and manifest pair before fetching payloads.
+  // Authenticated reads stay serial. Never retry via a different source.
+  const usePublic = publicTag !== null && typeof github.downloadPublicReleaseAsset === "function"
   const bytesByName = new Map()
-  for (let start = 0; start < assets.length; start += width) {
+  for (let start = 0; start < assets.length; ) {
+    const group =
+      usePublic && start > 0
+        ? boundedDownloadGroup(assets, start, (asset) => asset.size)
+        : assets.slice(start, start + (usePublic ? 2 : 1))
     const reads = await timeDiscovery("assetReads", () =>
       Promise.allSettled(
-        assets.slice(start, start + width).map(async (asset) => {
+        group.map(async (asset) => {
           const issues = []
           const bytes = await downloadReleaseBytes({
             github,
@@ -3205,6 +3225,7 @@ async function verifyDurableReleaseAttestation({
       }
       bytesByName.set(descriptor.name, bytes)
     }
+    start += group.length
   }
   const anchor = bytesByName.get(marker.attestationSet.subjects[0].bundleName)
   if (
@@ -3850,16 +3871,19 @@ function productionRecovery({ candidate, artifactState, releaseState, npmEvidenc
 }
 
 // Bound network reads and keep both results and diagnostics in inventory order.
-// Settle both reads before starting another pair or disposing the audit verifier.
-async function readRegistryInOrder(items, paired, diagnostics, read) {
+// Only tarballs with a verified batch have a sealed response-size bound.
+async function readRegistryInOrder(items, concurrent, diagnostics, read, sizeOf) {
   const results = []
-  if (!paired) {
+  if (!concurrent) {
     for (const item of items) results.push(await read(item, diagnostics))
     return results
   }
-  for (let start = 0; start < items.length; start += 2) {
+  for (let start = 0; start < items.length; ) {
+    const group = sizeOf
+      ? boundedDownloadGroup(items, start, sizeOf)
+      : items.slice(start, start + 2)
     const reads = await Promise.allSettled(
-      items.slice(start, start + 2).map(async (item) => {
+      group.map(async (item) => {
         const issues = []
         return { result: await read(item, issues), issues }
       }),
@@ -3869,6 +3893,7 @@ async function readRegistryInOrder(items, paired, diagnostics, read) {
       diagnostics.push(...entry.value.issues)
       results.push(entry.value.result)
     }
+    start += group.length
   }
   return results
 }
