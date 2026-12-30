@@ -278,37 +278,177 @@
 .menuBar > :last-child {
   margin-right: calc(-1 * var(--space-3));
 }
-/* On a docs page the documentation comes first, then this. */
-.menuSite {
-  margin-top: var(--space-10);
+
+.sheet {
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  height: 100%;
 }
-/* Rows: large type, a hairline between, at least 44px. */
-.menuLink {
-  width: 100%;
-  gap: var(--space-2);
-  cursor: pointer;
+.scroll {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-bottom: var(--space-4);
+}
+.tabs {
   display: flex;
-  align-items: center;
-  min-height: var(--space-14);
-  border-bottom: 1px solid var(--color-rule);
-  font-size: var(--text-lede);
-  line-height: var(--text-lede--line-height);
+  margin-block: var(--space-4) var(--space-2);
+  background: var(--color-surface-raised);
+  border-radius: var(--radius-menu);
+  padding: var(--space-1);
+}
+.tabs button,
+.utilities a {
+  min-height: var(--control-lg);
+  font-size: var(--text-small);
   font-weight: 600;
   color: var(--color-ink);
+  cursor: pointer;
+}
+.tabs button {
+  flex: 1;
+  border-radius: var(--radius-control);
+}
+.tabs button[aria-selected="true"] {
+  background: var(--color-page);
+}
+.utilities,
+.utilities a {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.utilities {
+  justify-content: space-between;
+  margin-top: var(--space-4);
+}
+.utilities a {
+  min-width: var(--control-lg);
   text-decoration: none;
 }
-.menuLink[aria-current="page"] {
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-/* Download, then the scaffold command, both as wide as the sheet. */
 .menuActions {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-  margin-top: var(--space-6);
+  border-top: 1px solid var(--color-rule);
+  padding-block: var(--space-4) calc(var(--space-4) + env(safe-area-inset-bottom));
+}
+.menuActions a {
+  width: 100%;
+  min-height: var(--space-12);
+}
+.menuCommand {
+  max-width: 100%;
 }
 .menuCommand > button {
   flex: 1;
   justify-content: space-between;
+}
+.mobileChevron {
+  display: none;
+}
+.sheet .grid .mobileChevron {
+  display: flex;
+  margin-left: auto;
+  color: var(--color-ink-muted);
+}
+.sheet .item {
+  padding-inline: var(--space-1);
+  align-items: center;
+  min-height: var(--control-lg);
+}
+.sheet .grid strong {
+  font-size: var(--text-body-docs);
+}
+.sheet .column .description {
+  display: none;
+}
+.sheet .column .item {
+  padding-block: var(--space-1);
+}
+.sheet .column .chip {
+  background: transparent;
+  width: var(--space-6);
+}
+.sheet .panelFooter {
+  min-height: var(--control-lg);
+  padding: var(--space-3) var(--space-1);
+}
+.sheet .panelFooter .chip {
+  background: transparent;
+  width: auto;
+}
+.sheet .panel {
+  padding-block: var(--space-2);
+}
+.sheet .heading {
+  margin-inline: var(--space-1);
+  font: 600 var(--text-small) var(--font-sans);
+}
+
+.scroll:has(.searchBar) {
+  scroll-padding-top: var(--space-16);
+}
+.searchBar {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding-block: var(--space-2);
+  background: var(--color-page);
+}
+.menuSearch {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding-inline: var(--space-3);
+  background: var(--color-surface);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-menu);
+  color: var(--color-ink-muted);
+}
+.menuSearch input {
+  flex: 1;
+  min-width: 0;
+  min-height: var(--control-lg);
+  font-size: var(--text-body-docs);
+  color: var(--color-ink);
+}
+.menuResult span {
+  color: var(--color-ink-muted);
+  font-size: var(--text-small);
+}
+.sheet nav > div > p {
+  padding: var(--space-4) 0 var(--space-1);
+  font-weight: 600;
+}
+.sheet nav > div:first-child > p {
+  padding-top: 0;
+}
+.sheet details {
+  border-bottom: 1px solid var(--color-rule);
+}
+.sheet summary {
+  padding-inline: 0;
+  min-height: var(--space-12);
+}
+.sheet [data-topic-toggle]::before {
+  content: "+";
+  font-size: var(--text-body);
+}
+.sheet details[open] [data-topic-toggle]::before {
+  content: "−";
+}
+.sheet [data-ui="nav-item"][aria-current]::before {
+  content: "";
+  flex: none;
+  background: var(--color-relay);
+  width: var(--space-2);
+  height: var(--space-2);
+  border-radius: 50%;
+  margin-right: var(--space-2);
+}
+.menuResult {
+  display: grid;
+  padding-block: var(--space-3);
+  text-decoration: none;
+  font-size: var(--text-body-docs);
+  color: var(--color-ink);
+  border-bottom: 1px solid var(--color-rule);
+  overflow-wrap: anywhere;
 }

@@ -31,6 +31,11 @@ export function NavPanel({ panel, onNavigate }: { panel: NavPanelData; onNavigat
                   </strong>
                   <span className={styles.description}>{item.description}</span>
                 </span>
+                {!item.href.startsWith("https:") && (
+                  <span className={styles.mobileChevron}>
+                    <Icon name="chevronRight" />
+                  </span>
+                )}
               </SiteLink>
             ))}
           </div>
