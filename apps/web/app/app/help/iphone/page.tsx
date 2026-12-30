@@ -32,8 +32,7 @@ export default function Page() {
       </ol>
       <h2>Get the Mac app</h2>
       <p>
-        The iPhone app works with Agent Workspace on a Mac. <a href="/app/download">Download it</a>{" "}
-        first.
+        The iPhone app works with Agent Workspace on a Mac. <a href="/app">Download it</a> first.
       </p>
     </AppPage>
   )

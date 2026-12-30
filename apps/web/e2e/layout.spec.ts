@@ -26,8 +26,8 @@ interface Route {
 const ROUTES: readonly Route[] = [
   // Marketing and text pages, in the shared container.
   { path: "/" },
+  { path: "/app" },
   { path: "/framework" },
-  { path: "/app/download" },
   { path: "/blog" },
   { path: "/blog/first-class-copilotkit" }, // screenshots, code and a table
   { path: "/blog/how-we-built-navlog" }, // wide diagrams
@@ -191,10 +191,10 @@ test(`/ film as a list under reduced motion`, async ({ page }) => {
 
 /**
  * The two landing pages, and the tallest each may be on a 375px phone. Under
- * reduced motion the home page also lists its narrated film's 15 lines.
+ * reduced motion /app also lists the narrated film's 15 lines.
  */
 const LANDINGS = [
-  { path: "/", tallest: 14_000 },
+  { path: "/app", tallest: 14_000 },
   { path: "/framework", tallest: 12_500 },
 ] as const
 
@@ -256,12 +256,12 @@ for (const { path, tallest } of LANDINGS) {
   })
 }
 
-test.describe("the home page's capabilities", () => {
+test.describe("the Agent Workspace page's capabilities", () => {
   test.use({ contextOptions: { reducedMotion: "reduce" } })
 
   test("shows one view of each on a phone, and switches it", async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 })
-    const problems = await open(page, { path: "/" })
+    const problems = await open(page, { path: "/app" })
     const cards = page.getByRole("article")
     await expect(cards).toHaveCount(6)
     for (const card of await cards.all()) {
@@ -283,7 +283,7 @@ test.describe("the home page's capabilities", () => {
   })
 })
 
-test.describe("the home page's cards keep their height", () => {
+test.describe("the Agent Workspace page's cards keep their height", () => {
   test.use({ contextOptions: { reducedMotion: "reduce" } })
 
   // At 320px the capture stays about 600px wide to be read, and the demos wrap: taller than the film.
@@ -296,7 +296,7 @@ test.describe("the home page's cards keep their height", () => {
   ] as const) {
     test(`whichever view is chosen at ${width}px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 })
-      await open(page, { path: "/" })
+      await open(page, { path: "/app" })
       for (const card of await page.getByRole("article").all()) {
         const heights: number[] = []
         for (const radio of await card.getByRole("radio").all()) {
@@ -312,12 +312,12 @@ test.describe("the home page's cards keep their height", () => {
   }
 })
 
-test.describe("the home page without JavaScript", () => {
+test.describe("the Agent Workspace page without JavaScript", () => {
   test.use({ javaScriptEnabled: false })
 
   test("reads in full and still switches views", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 })
-    await page.goto("/")
+    await page.goto("/app")
     await expect(page.getByRole("article")).toHaveCount(6)
     const hero = page.locator("main > section").first()
     await expect(hero.locator("img")).toBeVisible()
@@ -415,9 +415,9 @@ test.describe("layout with motion", () => {
     await expect.poll(playing).toEqual(["/media/framework/durable-wide.mp4"])
   })
 
-  test("/ plays only the film in view, and never loads a hidden one", async ({ page }) => {
+  test("/app plays only the film in view, and never loads a hidden one", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 })
-    await open(page, { path: "/" })
+    await open(page, { path: "/app" })
     const playing = () =>
       page.evaluate(() =>
         [...document.querySelectorAll("video")]
@@ -432,14 +432,54 @@ test.describe("layout with motion", () => {
       radio.click()
     })
     await attended.locator("video").evaluate(centre)
-    await expect.poll(playing).toEqual(["/media/home/app-attended-wide.mp4"])
+    await expect.poll(playing).toEqual(["/media/app/app-attended-wide.mp4"])
     await attended.getByRole("radio", { name: "Try it" }).check()
-    await expect.poll(playing).not.toContain("/media/home/app-attended-wide.mp4")
+    await expect.poll(playing).not.toContain("/media/app/app-attended-wide.mp4")
     await saved.getByRole("img", { name: /Project sync sheet/ }).evaluate(centre)
     await expect(saved.locator("video")).not.toHaveAttribute("src")
     await saved.getByRole("radio", { name: "Film" }).check()
-    await expect.poll(playing).toEqual(["/media/home/app-saved-wide.mp4"])
+    await expect.poll(playing).toEqual(["/media/app/app-saved-wide.mp4"])
   })
+
+  // Home's window plays by itself once enough of it shows. Its steps come from a
+  // timer, so wait for the states and never for a time.
+  for (const width of [375, 1440]) {
+    test(`/ playing at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 })
+      const problems = await open(page, { path: "/" })
+      const section = page.getByRole("region", { name: "The Agent Workspace window" })
+      const picture = section.getByRole("img")
+      await picture.evaluate((node) => node.scrollIntoView({ block: "center" }))
+      const size = () =>
+        picture.evaluate((node) => [
+          node.clientWidth,
+          node.clientHeight,
+          document.documentElement.scrollHeight,
+        ])
+      const before = await size()
+
+      const early = section.locator("[data-unasked]")
+      await expect(early).toBeAttached()
+      expect(await size(), "window and page size during the run").toEqual(before)
+      expectNone(await overflow(page), "elements past the viewport's edge")
+      // To the finished picture, then round again.
+      await expect(early).not.toBeAttached({ timeout: 15_000 })
+      expect(await size(), "window and page size after the run").toEqual(before)
+      await expect(early).toBeAttached({ timeout: 15_000 })
+
+      await section.getByRole("button", { name: "Pause the animation" }).click()
+      await expect(section.getByRole("button", { name: "Play the animation" })).toBeVisible()
+      await expect(section.locator("[data-playing]")).not.toBeAttached()
+      const { violations } = await new AxeBuilder({ page })
+        .include('section[aria-label="The Agent Workspace window"]')
+        .analyze()
+      expectNone(
+        violations.map(({ id, impact }) => `${impact} ${id}`),
+        "axe violations while paused",
+      )
+      expectNone(problems, "console errors")
+    })
+  }
 
   // Not every Chromium build decodes H.264. One that cannot keeps the poster.
   for (const width of [375, 1440]) {

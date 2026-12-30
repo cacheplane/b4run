@@ -42,9 +42,9 @@ const GETTING_STARTED_DESCRIPTION =
 const BLOG_INDEX_DESCRIPTION =
   "Writing on the agent stack, type-safety, and the tools we're building."
 const PRODUCTION_AS_OF = "2026-08-26"
-const HOME_TITLE = "Agent Workspace: one Mac app for all your agents"
+const HOME_TITLE = "B4.run: Dropbox for agents"
 const HOME_DESCRIPTION =
-  "Follow Codex, Claude Code and your B4 agents in one window on your Mac, and answer the ones waiting on you. Free to download."
+  "Agent Workspace saves snapshots of your B4 project as you edit it. Run Codex, Claude Code and B4 agents on your Mac, and see which ones need you."
 const BLOG_CONTENT_DIRECTORY = resolve(seoDirectory, "../../content/blog")
 const REPO_ROOT = resolve(seoDirectory, "../../../..")
 
@@ -114,7 +114,7 @@ describe("homepage SEO", () => {
       breadcrumbs: [],
     })
     expect(new Date(page.lastModified).toISOString()).toBe(page.lastModified)
-    expect(HOME_TITLE).toMatch(/^Agent Workspace\b.*one Mac app for all your agents/)
+    expect(HOME_TITLE).toMatch(/^B4.run\b.*Dropbox for agents/)
     expect(HOME_TITLE.length).toBeLessThanOrEqual(60)
     expectValidDescription(page.description)
 
@@ -211,7 +211,50 @@ describe("homepage SEO", () => {
   it("bases every snippet claim on visibly rendered homepage sections", async () => {
     const { renderToStaticMarkup } = await import("react-dom/server")
     const { Home } = await import("../components/home/Home")
-    const html = renderToStaticMarkup(Home()).toLowerCase()
+    const html = renderToStaticMarkup(await Home()).toLowerCase()
+    for (const term of [
+      "agent workspace",
+      "codex",
+      "claude code",
+      "b4",
+      "mac",
+      "generation",
+      "need you",
+      "typescript",
+      "tools",
+      "planning",
+      "memory",
+      "skills",
+      "subagents",
+      "evals",
+    ])
+      expect(html).toContain(term)
+    expect(readFileSync(resolve(seoDirectory, "../layout.tsx"), "utf8")).not.toContain(
+      "webPageJsonLd",
+    )
+  })
+})
+
+describe("Agent Workspace SEO", () => {
+  it("describes the app, on its own page and in its metadata", async () => {
+    const page = resolveStaticSeoPage("/app")
+    if (!page) throw new Error("Agent Workspace SEO page is not registered")
+    expect(page).toMatchObject({
+      canonical: "https://b4.run/app",
+      title: "Agent Workspace: one Mac app for all your agents",
+      kind: "WebPage",
+      breadcrumbs: [{ label: "Home", href: "/" }, { label: "Agent Workspace" }],
+    })
+    expect(page.title.length).toBeLessThanOrEqual(60)
+    expectValidDescription(page.description)
+    const app = await import("../app/page")
+    expect(app.metadata).toEqual(toMetadata(page))
+    expect(app.metadata.robots).toBeUndefined()
+  })
+
+  it("bases every snippet claim on visibly rendered sections", async () => {
+    const { AppLanding } = await import("../components/app-landing/AppLanding")
+    const html = renderToStaticMarkup(AppLanding({})).toLowerCase()
     for (const term of [
       "agent workspace",
       "one mac app for all your agents",
@@ -222,9 +265,6 @@ describe("homepage SEO", () => {
       "free to download",
     ])
       expect(html).toContain(term)
-    expect(readFileSync(resolve(seoDirectory, "../layout.tsx"), "utf8")).not.toContain(
-      "webPageJsonLd",
-    )
   })
 })
 
@@ -403,6 +443,7 @@ describe("production SEO inventory", () => {
 
     expect(pages.map(({ path }) => path)).toEqual([
       "/",
+      "/app",
       "/framework",
       "/docs",
       "/blog",
@@ -423,6 +464,7 @@ describe("production SEO inventory", () => {
     ])
     expect(pages.map(({ routeKind }) => routeKind)).toEqual([
       "home",
+      "page",
       "page",
       "page",
       "blog-index",

@@ -13,13 +13,13 @@ Every film on b4.run, drawn in code and rendered to the website.
 | `visible` | Framework, "Visible" | `films/visible/film.json` | 13 s, silent |
 | `tested` | Framework, "Tested" | `films/tested/film.json` | 13 s, silent |
 | `shipped` | Framework, "Shipped" | `films/shipped/film.json` | 12 s, silent |
-| `app-hero` | Home, first screen | `films/app-hero/film.json` | 13 s, silent |
-| `app-together` | Home, "Together" | `films/app-together/film.json` | 13 s, silent |
-| `app-attended` | Home, "Attended" | `films/app-attended/film.json` | 11 s, silent |
-| `app-readable` | Home, "Readable" | `films/app-readable/film.json` | 13 s, silent |
-| `app-organized` | Home, "Organized" | `films/app-organized/film.json` | 13 s, silent |
-| `app-saved` | Home, "Saved" | `films/app-saved/film.json` | 14 s, silent |
-| `app-previewed` | Home, "Previewed" | `films/app-previewed/film.json` | 13 s, silent |
+| `app-hero` | Agent Workspace page (`/app`), first screen | `films/app-hero/film.json` | 13 s, silent |
+| `app-together` | Agent Workspace page, "Together" | `films/app-together/film.json` | 13 s, silent |
+| `app-attended` | Agent Workspace page, "Attended" | `films/app-attended/film.json` | 11 s, silent |
+| `app-readable` | Agent Workspace page, "Readable" | `films/app-readable/film.json` | 13 s, silent |
+| `app-organized` | Agent Workspace page, "Organized" | `films/app-organized/film.json` | 13 s, silent |
+| `app-saved` | Agent Workspace page, "Saved" | `films/app-saved/film.json` | 14 s, silent |
+| `app-previewed` | Agent Workspace page, "Previewed" | `films/app-previewed/film.json` | 13 s, silent |
 
 The home film shows an agent that gets a new tool that needs approval, its snapshot
 reaching the hub, a private LangSmith preview building, and the agent asking in Agent

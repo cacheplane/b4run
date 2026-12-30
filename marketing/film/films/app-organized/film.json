@@ -4,7 +4,7 @@
   "fps": 30,
   "duration": 13.2,
   "poster": 345,
-  "publish": "../../../../apps/web/public/media/home",
+  "publish": "../../../../apps/web/public/media/app",
   "cuts": ["wide", "tall"],
   "crf": { "wide": 25, "tall": 28 },
   "limit": 600,

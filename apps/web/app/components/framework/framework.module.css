@@ -1,5 +1,6 @@
-/* The landing pages' layout: /framework, and the parts of / that share it. Type, colour and space come from the tokens; the section
-   rhythm, panels, rows and buttons from ui.css. */
+/* The landing pages' layout: /framework, and the parts of /app that share it. Type,
+   colour and space come from the tokens; the section rhythm, panels, rows and buttons
+   from ui.css. */
 .hero {
   padding-bottom: var(--space-10);
 }

@@ -1,170 +1,405 @@
-/* What the home page does not share with /framework, whose stylesheet
-   (framework.module.css) lays out the rest. Type, colour and space come from the
-   tokens. */
-.page :is(h1 + p, [data-ui="section-heading"] p) {
+/* The home page's layout. Type, colour and space come from the tokens; the
+   section rhythm and panels from ui.css. The window and the capability visuals
+   have their own modules. */
+.hero {
+  padding-bottom: var(--space-10);
+}
+.hero h1 {
+  margin: 0;
+  font-size: var(--text-display);
+  line-height: var(--text-display--line-height);
+  font-weight: var(--text-display--font-weight);
+  letter-spacing: var(--text-display--letter-spacing);
   text-wrap: balance;
 }
-.build > a {
+.lede {
+  max-width: 64ch;
+  margin: var(--space-5) 0 0;
+  font-size: var(--text-lede);
+  line-height: var(--text-lede--line-height);
+  color: var(--color-ink-muted);
+  text-wrap: pretty;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-6);
+  margin-top: var(--space-8);
+}
+.requirement {
+  margin: var(--space-4) 0 0;
+  font-size: var(--text-small);
+  line-height: var(--text-small--line-height);
+  color: var(--color-ink-muted);
+}
+
+/* The hero's bottom padding is the gap above the window. */
+.windowSection {
+  padding-top: 0;
+}
+
+.centred p {
+  text-wrap: balance;
+}
+/* On a phone the hero and the intro under it run to several lines, so they start
+   from the left edge like the cards they lead to. */
+@media (max-width: 47.999rem) {
+  .intro[data-align] {
+    text-align: start;
+  }
+  .intro[data-align] > :is(h2, p) {
+    margin-inline: 0;
+  }
+}
+
+/* Capability cards: one grid and one type scale for all five. Their names are h2
+   rank, below the section heading at every width. */
+.capabilities {
+  display: grid;
+  gap: var(--card-gap);
+}
+.capability {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-6);
+  padding: var(--panel-inset);
+  border-radius: var(--radius-panel);
+  background: var(--color-surface);
+}
+.capabilityCopy {
+  min-width: 0;
+}
+.capabilityCopy h3 {
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-h2);
+  line-height: var(--text-h2--line-height);
+  font-weight: var(--text-h2--font-weight);
+  letter-spacing: var(--text-h2--letter-spacing);
+}
+.capabilityCopy p {
+  max-width: 38ch;
+  margin: 0;
+  color: var(--color-ink-muted);
+}
+.capabilityCopy strong {
+  display: block;
+  margin-bottom: var(--space-1);
+  font-weight: 600;
+  color: var(--color-ink);
+}
+.capabilityCopy a {
   margin-top: var(--space-3);
 }
 
-/* The hero without its film. */
-.bare {
-  display: grid;
-  gap: var(--space-6);
-}
-
-/* A capability's film, capture and demo share one box, the film's: 16 by 10, and
-   4 by 5 on a phone. Each has one row under it, so the card keeps its height when
-   the choice changes. The capture is fitted whole, at most at the window's size. */
-.level figure > section {
-  height: 62.5cqi;
-  background: var(--color-surface-raised);
-}
-.level figure img {
-  width: 100%;
-  height: 100%;
-  margin-inline: auto;
-  object-fit: contain;
-}
-.level figcaption {
-  min-height: var(--control-lg);
-}
-/* That row is mostly air, so it takes part of the card's own padding. */
-@media (scripting: enabled) {
-  .level [data-view] {
-    margin-bottom: calc(-1 * var(--space-4));
-  }
-}
-
-/* What it works with. Two rows by two once there is width for them. */
-@media (min-width: 64rem) {
-  .marks {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: var(--space-10);
-  }
-  .marks > :nth-last-child(2) {
-    border-bottom: 1px solid var(--color-rule);
-  }
-}
-
-/* Quick start. Three short steps in a row, then the first request beside the
-   Homebrew commands, so every row ends level. One column on a phone. */
-.start {
+/* The closing panel: what to do next on the left, the two ways on the right. */
+.closing {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--space-8);
-}
-.steps {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-8);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.steps > li,
-.brew {
-  min-width: 0;
-}
-.start h3 {
-  display: flex;
   align-items: center;
-  min-height: var(--control-sm);
-  gap: var(--space-3);
+}
+.closing h2 {
+  margin: 0;
+}
+.closing p {
+  margin: var(--space-4) 0 0;
+  color: var(--color-relay-ink);
+}
+.closing .actions {
+  margin-top: 0;
+}
+
+/* Heading left, list right: agents, questions and articles share the grid. */
+.split > [data-ui="section-heading"] {
+  margin-bottom: var(--space-8);
+}
+.split > [data-ui="section-heading"] a {
+  margin-top: var(--space-4);
+}
+.split h3 {
   margin: 0;
   font-size: var(--text-h3);
   line-height: var(--text-h3--line-height);
   font-weight: var(--text-h3--font-weight);
   letter-spacing: var(--text-h3--letter-spacing);
 }
-.start p {
-  max-width: 56ch;
-  margin: var(--space-2) 0 0;
+.split li p {
+  margin: var(--space-1) 0 0;
   color: var(--color-ink-muted);
-  text-wrap: pretty;
 }
-.start p code {
-  font-size: var(--text-control);
+.runtimes > li,
+.articles > li {
+  padding-block: var(--space-6);
+}
+.runtimes > li:last-child,
+.articles > li:last-child {
+  border-bottom: 1px solid var(--color-rule);
+}
+.runtimes a {
+  margin-top: var(--space-2);
   white-space: nowrap;
 }
-.steps > li:first-child > a,
-.start .brew > section {
-  margin-top: var(--space-4);
+.articles h3 a {
+  position: relative;
+  display: inline-block;
+  color: var(--color-ink);
+  text-decoration: none;
 }
-.steps blockquote {
-  margin: var(--space-4) 0;
-  padding: var(--space-4) var(--space-5);
-  border-radius: var(--radius-frame);
-  background: var(--color-surface);
+/* Grows a one-line title to a 44px target without moving the text. */
+.articles h3 a::after {
+  content: "";
+  position: absolute;
+  inset: calc(-1 * var(--space-3)) 0;
 }
-.links {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0 var(--space-6);
-}
-@media (forced-colors: active) {
-  .steps blockquote {
-    border: 1px solid CanvasText;
+@media (hover: hover) {
+  .articles h3 a:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
   }
+}
+.articles time {
+  display: block;
+  margin-top: var(--space-2);
+  font-size: var(--text-small);
+  line-height: var(--text-small--line-height);
+  color: var(--color-ink-muted);
 }
 
-@media (max-width: 47.999rem) {
-  /* The film's tall cut sets the box, and the window scrolls sideways in it. */
-  .level figure > section {
-    display: grid;
-    align-items: center;
-    height: auto;
-    min-height: 125cqi;
-  }
-  .level figure img {
-    /* As tall as the box on most phones, where a 16 by 10 window is about 600px
-       wide, and never too small to read. */
-    width: auto;
-    height: clamp(364px, calc(125cqi - 2px), 376px);
-  }
-  /* One step down for code, as on /framework. */
-  .brew pre {
-    font-size: var(--text-micro);
-    line-height: var(--text-micro--line-height);
+/* Framework panel: heading and actions, then a folder and a file, level. */
+.build {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-6);
+}
+.buildHeading[data-ui] {
+  margin: 0;
+}
+.buildActions {
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.build [data-ui="copy-command"] > button {
+  background: var(--color-page);
+}
+@media (hover: hover) {
+  .build [data-ui="copy-command"] > button:hover {
+    background: var(--color-surface-raised);
   }
 }
-/* Where the work happens: /framework's layers, three of them. */
+/* A tablet's half column takes the phone's tighter chip (ui.css). */
+@container (max-width: 332px) {
+  .build [data-ui="copy-command"] > button {
+    gap: 0;
+    padding-inline: var(--space-3) var(--space-1);
+    font-size: var(--text-micro);
+  }
+}
+.folder {
+  min-width: 0;
+  overflow: clip;
+  border-radius: var(--radius-frame);
+  background: var(--color-page);
+}
+.folder > p {
+  display: flex;
+  align-items: center;
+  min-height: var(--space-12);
+  margin: 0;
+  padding-inline: var(--space-5);
+  border-bottom: 1px solid var(--color-rule);
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
+}
+.folder ul {
+  margin: 0;
+  padding: var(--space-3) var(--space-5);
+  list-style: none;
+}
+.folder li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  min-height: var(--control-sm);
+  padding-block: var(--space-1);
+  font-size: var(--text-small);
+  line-height: var(--text-small--line-height);
+}
+.folder code {
+  min-width: 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-code);
+}
+.folder li > span {
+  flex-shrink: 0;
+  color: var(--color-ink-muted);
+}
+
+/* Three places, one hairline through them. */
+.how {
+  display: grid;
+  gap: var(--space-10);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  text-align: center;
+}
+.how > li {
+  position: relative;
+}
+.art {
+  display: grid;
+  place-items: center;
+}
+.art svg {
+  width: 160px;
+  height: 112px;
+  fill: var(--color-page);
+  stroke: var(--color-ink);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.art [data-soft] {
+  stroke: var(--color-panel-muted);
+  stroke-width: 3;
+}
+.art [data-fill] {
+  fill: var(--color-relay);
+  stroke: none;
+}
+.how h3 {
+  margin: var(--space-6) 0 0;
+  font-size: var(--text-h3);
+  line-height: var(--text-h3--line-height);
+  font-weight: var(--text-h3--font-weight);
+  letter-spacing: var(--text-h3--letter-spacing);
+}
+.how p {
+  max-width: 34ch;
+  margin: var(--space-2) auto 0;
+  text-wrap: balance;
+  color: var(--color-ink-muted);
+}
+
+.questions {
+  border-bottom: 1px solid var(--color-rule);
+}
+.questions details {
+  border-top: 1px solid var(--color-rule);
+}
+.questions summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding-block: var(--space-5);
+  font-weight: 600;
+  list-style: none;
+}
+@media (hover: hover) {
+  .questions summary:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+.questions summary::-webkit-details-marker {
+  display: none;
+}
+/* A chevron drawn from two hairlines; it turns when the answer is open. */
+.questions summary::after {
+  content: "";
+  flex-shrink: 0;
+  width: 8px;
+  height: 8px;
+  margin-right: var(--space-1);
+  border-right: 1.5px solid var(--color-ink);
+  border-bottom: 1.5px solid var(--color-ink);
+  transform: translateY(-2px) rotate(45deg);
+}
+.questions details[open] summary::after {
+  transform: translateY(2px) rotate(225deg);
+}
+.questions details > div {
+  padding-bottom: var(--space-6);
+}
+.questions details p {
+  max-width: 60ch;
+  margin: 0;
+  color: var(--color-ink-muted);
+}
+.questions details p + p {
+  margin-top: var(--space-3);
+}
+
 @media (min-width: 48rem) {
-  .places.places {
+  .hero {
+    padding-bottom: var(--space-14);
+    text-align: center;
+  }
+  .lede {
+    margin-inline: auto;
+    text-wrap: balance;
+  }
+  .hero .actions {
+    justify-content: center;
+  }
+  .capability {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-8);
+  }
+  .capability:nth-child(even) .capabilityCopy {
+    order: 2;
+  }
+  .runtimes > li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-6);
+  }
+  .runtimes a {
+    margin-top: 0;
+  }
+  .build {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-10) var(--space-6);
+  }
+  .buildActions {
+    align-self: end;
+  }
+  .how {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-6);
   }
-  .places.places > li:nth-child(3) {
-    grid-area: auto;
-  }
-  .places.places > li > span {
-    top: 52px;
-    left: calc(-1 * (var(--card-gap) + var(--space-8)) / 2);
-    rotate: none;
+  /* From the edge of one drawing to the next. */
+  .how > li + li::before {
+    content: "";
+    position: absolute;
+    top: 56px;
+    right: calc(50% + 92px);
+    width: calc(100% + var(--space-6) - 184px);
+    border-top: 1px solid var(--color-rule-strong);
   }
 }
 @media (min-width: 64rem) {
-  .start {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    gap: var(--space-10) var(--space-10);
+  .capability {
+    gap: var(--space-12);
   }
-  .steps {
-    display: contents;
+  .closing {
+    grid-template-columns: minmax(0, 1fr) auto;
   }
-  .steps > li {
-    grid-column: span 2;
+  .split {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    gap: var(--space-16);
   }
-  .steps > li:last-child,
-  .brew {
-    grid-column: span 3;
-  }
-  .steps > li:last-child {
-    display: flex;
-    flex-direction: column;
-  }
-  .steps blockquote {
-    flex: 1;
+  .split > [data-ui="section-heading"] {
+    margin-bottom: 0;
   }
 }

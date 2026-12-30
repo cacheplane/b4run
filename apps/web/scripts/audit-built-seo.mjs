@@ -407,6 +407,7 @@ export function sourceInventory(asOf) {
   const blog = sourceBlogInventory(asOf)
   const paths = [
     "/",
+    "/app",
     "/framework",
     "/docs",
     "/blog",
@@ -442,7 +443,7 @@ function parseSitemap(xml) {
 }
 
 export function typeForPath(path) {
-  if (["/", "/framework", "/docs", "/privacy", "/updates"].includes(path)) return "WebPage"
+  if (["/", "/app", "/framework", "/docs", "/privacy", "/updates"].includes(path)) return "WebPage"
   if (path === "/blog" || path.startsWith("/blog/tags/")) return "CollectionPage"
   if (path.startsWith("/blog/")) return "BlogPosting"
   return "TechArticle"

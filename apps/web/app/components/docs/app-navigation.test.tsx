@@ -43,7 +43,7 @@ describe("app documentation", () => {
     expect(docsArea("/docs/application")).toBe("framework")
     expect(docsArea("/docs/api/sdk")).toBe("framework")
     expect(docsArea("/docs")).toBeNull()
-    expect(docsArea("/app/download")).toBeNull()
+    expect(docsArea("/app")).toBeNull()
   })
   it("registers ten real app pages once and resolves directory indexes", () => {
     const pages = ALL_DOCS_PAGES.filter((p) => docsArea(p.href) === "app")

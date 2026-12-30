@@ -5,10 +5,10 @@ import { cutsExist } from "../framework/clips"
 import { captureSize, type ShotSize } from "../framework/shots"
 import type { CapabilityId } from "./copy"
 
-const DIRECTORY = join(webContentRoot(), "../public/media/home")
+const DIRECTORY = join(webContentRoot(), "../public/media/app")
 
-export const clipPath = (id: CapabilityId | "hero") => `/media/home/app-${id}`
-export const shotPath = (id: CapabilityId) => `/media/home/shot-${id}.png`
+export const clipPath = (id: CapabilityId | "hero") => `/media/app/app-${id}`
+export const shotPath = (id: CapabilityId) => `/media/app/shot-${id}.png`
 
 /** Both cuts of a film and their posters exist. Read when the site builds. */
 export const clipReady = (id: CapabilityId | "hero", directory = DIRECTORY): boolean =>

@@ -1,10 +1,15 @@
-# Agent Workspace landing page (`/`) design
+# Agent Workspace landing page (`/app`) design
 
-Rebuild the home page on the structure of the framework page (`/framework`,
+Give Agent Workspace its own landing page at `/app`, on the structure of the framework page (`/framework`,
 `docs/superpowers/specs/2026-12-29-framework-landing-design.md`): a headline
 that declares what the thing is, marks under the hero, one section per
 capability with a film and a real screenshot, a quick start, then how it works,
 ownership, questions, articles and a closing download.
+
+The home page (`/`) is unchanged but for where its download buttons go. There is no
+separate download page: `/app/download` is removed, without a redirect. Every
+"Agent Workspace" and "Download" link on the site goes to `/app`, and the lime buttons
+on `/app` are the download itself (the latest zip, or the pre-releases on test.b4.run).
 
 ## Owner decisions (2026-12-29)
 
@@ -56,12 +61,12 @@ ownership, questions, articles and a closing download.
    relays, the iPhone app (coming soon) shows and answers. The phone is
    described here only, with no film.
 7. **Yours.** What stays on the Mac, what syncs, the separate accounts.
-8. **Questions**, **articles**, **closing download**.
+8. **Questions** (five), **articles**, **closing download**.
 
 ## Films
 
 Seven clips, 10 to 14 s, 30 fps, wide 1600x1000 and tall 1000x1250, at most
-600 kB each, unbranded, no sound, published to `apps/web/public/media/home/` as
+600 kB each, unbranded, no sound, published to `apps/web/public/media/app/` as
 `app-<id>-{wide,tall}.{mp4,png}` with ids `hero`, `together`, `attended`,
 `readable`, `organized`, `saved`, `previewed`. Film names in `marketing/film`
 are `app-<id>`. Every screen drawn must match the real app (`~/repos/b4app`
@@ -75,9 +80,8 @@ sources) in layout, labels and behaviour.
   The app repo is public and has no license file, so the page says "source on
   GitHub", not "open source", until one is added.
 - The iPhone app is "coming soon" everywhere it is named.
-- The existing live window replay, capability visuals for devices and history,
-  and the tour code panel leave the page if nothing uses them; delete what is
-  orphaned.
+- The demos and the narrated film are the home page's components, imported and
+  styled from this page's own folder, `apps/web/app/components/app-landing/`.
 - Tests: page structure, exits with declared ids, truth pins on copy, clip
   availability, layout e2e at 320, 375, 768, 1024, 1440.
 

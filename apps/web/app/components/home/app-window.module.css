@@ -13,6 +13,30 @@
   grid-template-columns: minmax(0, 1fr);
 }
 
+/* Home's window plays, so it has a control to pause it, and nothing in it turns
+   while it is held. */
+.live[data-playing] .window [data-turning] {
+  animation-iteration-count: infinite;
+}
+.live:not([data-playing]) .window [data-turning] {
+  animation-play-state: paused;
+}
+.control {
+  display: flex;
+  justify-content: flex-end;
+}
+/* Nothing plays, so nothing offers to pause it. */
+@media (prefers-reduced-motion: reduce) {
+  .control {
+    display: none;
+  }
+}
+@media (scripting: none) {
+  .control {
+    display: none;
+  }
+}
+
 .topRow {
   display: flex;
   flex-shrink: 0;
@@ -249,7 +273,7 @@
   padding: 8px 16px 16px;
 }
 /* The line under the step at work is laid over room that is always there, and the
-   steps after it move down. */
+   steps after it move down: a tick changes no row's place in the layout. */
 .work {
   position: relative;
   padding: 12px 16px 36px;
@@ -476,6 +500,39 @@
   color: var(--color-danger);
 }
 
+/* Before the finished picture. Its layout stays; what has not come yet is unseen,
+   and what is under it stands where it did (`translate`, so `transform` is free
+   to animate). */
+.columns[data-unreplied] :is([data-part="reply"], [data-part="code"]),
+.columns[data-unasked] [data-card],
+.columns[data-untested] .running > :nth-child(2) {
+  visibility: hidden;
+}
+/* The approval card is 148px tall, with 8px under it. Its thread is a 30px row. */
+.columns[data-unasked] [data-card] ~ * {
+  translate: 0 -156px;
+}
+.columns[data-unasked] [data-card] ~ .working ~ * {
+  translate: 0 -126px;
+}
+.working {
+  position: relative;
+}
+.columns[data-unasked] .working > :first-child {
+  position: absolute;
+  inset: 0 0 auto;
+}
+.columns[data-unasked] .working > :not(:first-child) {
+  translate: 0 30px;
+}
+/* Tiles are 8px apart; the last two are one place further back. */
+.running {
+  position: relative;
+}
+.columns[data-untested] .running > :nth-child(3) {
+  translate: 0 calc(-100% - 8px);
+}
+
 @media (min-width: 48rem) {
   .columns {
     grid-template-columns: 240px minmax(0, 1fr);
@@ -513,6 +570,12 @@
   .ended + .grid > :nth-child(n + 2) {
     display: none;
   }
+  /* The fourth task has the third's place until the tests start. */
+  .columns[data-untested] .running > :nth-child(4) {
+    position: absolute;
+    inset: auto 12px 0;
+    display: flex;
+  }
 }
 @media (min-width: 64rem) {
   .columns {
@@ -542,6 +605,12 @@
   }
   .grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .columns[data-untested] .running > :nth-child(3) {
+    translate: calc(100% + 8px) calc(-100% - 8px);
+  }
+  .columns[data-untested] .running > :nth-child(4) {
+    translate: calc(-100% - 8px);
   }
   .stopAll,
   .panelTitle > span {

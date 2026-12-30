@@ -1,49 +1,98 @@
+import { Fragment, type ReactNode } from "react"
+import { formatPostDate } from "../blog/post-format"
 import { getAllPosts } from "../blog/post-index"
-import { Articles } from "../framework/Articles"
-import { ClosingPanel } from "../framework/Closing"
-import { currentArticles } from "../framework/current-articles"
-import landing from "../framework/framework.module.css"
-import { LogoBand } from "../framework/LogoBand"
-import type { Logo } from "../framework/logos"
-import { OwnershipPanel } from "../framework/Ownership"
-import { QuestionList } from "../framework/Questions"
+import { CodePanel } from "../homepage/CodePanel"
+import { scaffoldTree } from "../homepage/scaffold-tree"
+import { prepareTourCode } from "../homepage/tour/tour-sources"
+import { TOUR_ROOT, tourStops } from "../homepage/tour/tour-stops"
 import { Button } from "../ui/Button"
+import { CopyCommand } from "../ui/CopyCommand"
 import { SiteLink } from "../ui/SiteLink"
-import {
-  APP_REPOSITORY_URL,
-  capabilities,
-  ownership,
-  questions,
-  REQUIREMENT,
-  WORKS_WITH,
-} from "./copy"
+import { ApprovalDemo } from "./ApprovalDemo"
+import { AppWindow } from "./AppWindow"
+import { DevicesVisual, HistoryVisual, PreviewVisual } from "./CapabilityVisuals"
+import { ARTICLE_COUNT, capabilities, questions, runtimes } from "./copy"
 import { filmSource } from "./film-source"
-import { HomeCapabilityCard } from "./HomeCapabilityCard"
 import { HomeFilm } from "./HomeFilm"
-import { HomeHero } from "./HomeHero"
-import { HomeQuickStart } from "./HomeQuickStart"
 import styles from "./home.module.css"
-import { clipReady, shotFor } from "./media"
+import { SyncDemo } from "./SyncDemo"
 
-/** The click id of a mark, from the name it is shown with. Each is listed in `CTA_IDS`. */
-const markCtaId = ({ name }: Logo) => `home_logo_${name.toLowerCase().replaceAll(" ", "_")}`
+const visuals: Record<(typeof capabilities)[number]["id"], ReactNode> = {
+  synced: <SyncDemo />,
+  versioned: <HistoryVisual />,
+  previewed: <PreviewVisual />,
+  attended: <ApprovalDemo />,
+  everywhere: <DevicesVisual />,
+}
+
+const PARTS: Record<(typeof tourStops)[number]["id"], string> = {
+  index: "the agent",
+  greet: "tools",
+  plan: "planning",
+  memory: "memory",
+  skill: "skills",
+  subagent: "subagents",
+  eval: "evals",
+}
+
+const REQUIREMENT = "Apple silicon, macOS 26 or later."
+
+function Hero() {
+  return (
+    <section data-ui="section" className={styles.hero} aria-labelledby="home-title">
+      <div data-ui="container">
+        <h1 id="home-title">Dropbox for agents.</h1>
+        <p className={styles.lede}>
+          Agent Workspace saves your B4 agent project as you edit it. Go back to an earlier
+          snapshot, and follow every agent from one Mac app.
+        </p>
+        <div className={styles.actions}>
+          <Button href="/app" variant="accent" data-cta-id="home_download">
+            Download for Mac
+          </Button>
+          <SiteLink href="/docs/app" data-ui="text-link" data-cta-id="home_app_docs">
+            Read the docs
+          </SiteLink>
+        </div>
+        <p className={styles.requirement}>{REQUIREMENT}</p>
+      </div>
+    </section>
+  )
+}
 
 function Capabilities() {
   return (
     <section data-ui="section" aria-labelledby="capabilities-title">
       <div data-ui="container">
-        <div data-ui="section-heading">
-          <h2 id="capabilities-title">Every agent, one window.</h2>
-          <p>See what each one is doing, answer the ones that wait and read what they did.</p>
+        <div
+          data-ui="section-heading"
+          data-align="center"
+          className={`${styles.centred} ${styles.intro}`}
+        >
+          <h2 id="capabilities-title">Save the folder. Follow the work.</h2>
+          <p>
+            Choose a B4 project folder and keep working in it. The app saves snapshots as you edit,
+            and shows which agents need you.
+          </p>
         </div>
-        <div className={landing.capabilities}>
-          {capabilities.map((capability) => (
-            <HomeCapabilityCard
-              key={capability.id}
-              capability={capability}
-              filmReady={clipReady(capability.id)}
-              shotSize={shotFor(capability.id)}
-            />
+        <HomeFilm {...filmSource()} />
+        <div className={styles.capabilities}>
+          {capabilities.map(({ id, title, lead, copy, link }) => (
+            <article key={id} className={styles.capability}>
+              <div className={styles.capabilityCopy}>
+                <h3>{title}</h3>
+                <p>
+                  <strong>{lead}</strong>
+                  {copy}
+                </p>
+                {link ? (
+                  <SiteLink href={link.href} data-ui="text-link">
+                    {link.label}
+                  </SiteLink>
+                ) : null}
+              </div>
+              {visuals[id]}
+            </article>
           ))}
         </div>
       </div>
@@ -51,33 +100,73 @@ function Capabilities() {
   )
 }
 
-function BuildYourOwn() {
+function BringYourAgents() {
   return (
-    <section data-ui="section" aria-labelledby="build-title">
-      <div data-ui="container">
-        <div data-ui="section-heading" className={styles.build}>
-          <h2 id="build-title">An agent is a folder.</h2>
-          <p>
-            Build your own with B4, a TypeScript framework, and run it beside Codex and Claude Code.
-          </p>
-          <SiteLink href="/framework" data-ui="text-link" data-cta-id="home_framework">
-            Explore the framework
-          </SiteLink>
+    <section data-ui="section" aria-labelledby="agents-title">
+      <div data-ui="container" className={styles.split}>
+        <div data-ui="section-heading">
+          <h2 id="agents-title">Bring the agents you use.</h2>
+          <p>They run on your Mac, with the logins you already have.</p>
         </div>
-        <HomeFilm {...filmSource()} />
+        <ul data-ui="rows" className={styles.runtimes}>
+          {runtimes.map(({ name, copy, href, action }) => (
+            <li key={name}>
+              <div>
+                <h3>{name}</h3>
+                <p>{copy}</p>
+              </div>
+              <SiteLink href={href} data-ui="text-link">
+                {action}
+              </SiteLink>
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   )
 }
 
-/** On the gap between two places. What happens goes out, and your answers come back. */
-function BothWays() {
+async function BuildYourOwn() {
+  const code = await prepareTourCode()
   return (
-    <span className={landing.arrow}>
-      <svg data-ui="icon" viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M4 12h16M8 8l-4 4 4 4M16 8l4 4-4 4" />
-      </svg>
-    </span>
+    <section data-ui="section" aria-labelledby="build-title">
+      <div data-ui="container">
+        <div data-ui="panel" data-tone="tint" className={styles.build}>
+          <div data-ui="section-heading" className={styles.buildHeading}>
+            <h2 id="build-title">An agent is a folder.</h2>
+            <p>
+              Build your own with B4, a TypeScript framework. Each part, from tools to evals, is a
+              file you add.
+            </p>
+          </div>
+          <div className={styles.buildActions}>
+            <CopyCommand command={scaffoldTree.command} surface="home" />
+            <SiteLink href="/framework" data-ui="text-link" data-cta-id="home_framework">
+              Explore the framework
+            </SiteLink>
+          </div>
+          <div className={styles.folder}>
+            <p>{TOUR_ROOT}</p>
+            <ul>
+              {tourStops.map(({ id, file }) => (
+                <li key={id}>
+                  <code>
+                    {file.split(/(?<=\/)/).map((part) => (
+                      <Fragment key={part}>
+                        {part}
+                        <wbr />
+                      </Fragment>
+                    ))}
+                  </code>
+                  <span>{PARTS[id]}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <CodePanel code={code.index} />
+        </div>
+      </div>
+    </section>
   )
 }
 
@@ -85,46 +174,48 @@ function HowItWorks() {
   return (
     <section data-ui="section" aria-labelledby="how-title">
       <div data-ui="container">
-        <div data-ui="section-heading">
+        <div data-ui="section-heading" data-align="center" className={styles.centred}>
           <h2 id="how-title">Your Mac does the work.</h2>
           <p>Keep it awake and your agents keep running, even with the window closed.</p>
         </div>
-        <ol className={`${landing.layers} ${styles.places}`}>
-          <li data-own="">
-            <svg viewBox="0 0 128 88" aria-hidden="true">
-              <rect x="12" y="8" width="104" height="68" rx="8" />
-              <path d="M44 8v68M4 84h120" />
-              <path d="M20 24h16M20 34h12M20 44h14M54 24h34M54 34h50M54 44h42" data-soft="" />
-              <rect x="54" y="56" width="50" height="10" rx="5" data-fill="" />
-            </svg>
+        <ol className={styles.how}>
+          <li>
+            <div className={styles.art}>
+              <svg viewBox="0 0 128 88" aria-hidden="true">
+                <rect x="12" y="8" width="104" height="68" rx="8" />
+                <path d="M44 8v68M4 84h120" />
+                <path d="M20 24h16M20 34h12M20 44h14M54 24h34M54 34h50M54 44h42" data-soft="" />
+                <rect x="54" y="56" width="50" height="10" rx="5" data-fill="" />
+              </svg>
+            </div>
             <h3>Your Mac runs the agents</h3>
-            <p>
-              Codex and Claude Code work in your folders. A local B4 agent runs on its own server.
-            </p>
+            <p>Codex, Claude Code and your B4 agents work in your folders.</p>
           </li>
           <li>
-            <BothWays />
-            <svg viewBox="0 0 128 88" aria-hidden="true">
-              <rect x="20" y="10" width="88" height="20" rx="6" />
-              <rect x="20" y="34" width="88" height="20" rx="6" />
-              <rect x="20" y="58" width="88" height="20" rx="6" />
-              <path d="M46 20h40M46 44h50M46 68h34" data-soft="" />
-              <circle cx="33" cy="20" r="4" data-fill="" />
-              <circle cx="33" cy="44" r="4" data-fill="" />
-              <circle cx="33" cy="68" r="4" data-fill="" />
-            </svg>
+            <div className={styles.art}>
+              <svg viewBox="0 0 128 88" aria-hidden="true">
+                <rect x="20" y="10" width="88" height="20" rx="6" />
+                <rect x="20" y="34" width="88" height="20" rx="6" />
+                <rect x="20" y="58" width="88" height="20" rx="6" />
+                <path d="M46 20h40M46 44h50M46 68h34" data-soft="" />
+                <circle cx="33" cy="20" r="4" data-fill="" />
+                <circle cx="33" cy="44" r="4" data-fill="" />
+                <circle cx="33" cy="68" r="4" data-fill="" />
+              </svg>
+            </div>
             <h3>The hub stores and relays</h3>
             <p>It keeps conversations and project snapshots. It never runs an agent.</p>
           </li>
           <li>
-            <BothWays />
-            <svg viewBox="0 0 128 88" aria-hidden="true">
-              <rect x="42" y="4" width="44" height="80" rx="10" />
-              <path d="M52 20h24M52 30h18" data-soft="" />
-              <rect x="50" y="40" width="28" height="22" rx="5" />
-              <rect x="54" y="52" width="14" height="6" rx="3" data-fill="" />
-              <path d="M58 76h12" data-soft="" />
-            </svg>
+            <div className={styles.art}>
+              <svg viewBox="0 0 128 88" aria-hidden="true">
+                <rect x="42" y="4" width="44" height="80" rx="10" />
+                <path d="M52 20h24M52 30h18" data-soft="" />
+                <rect x="50" y="40" width="28" height="22" rx="5" />
+                <rect x="54" y="52" width="14" height="6" rx="3" data-fill="" />
+                <path d="M58 76h12" data-soft="" />
+              </svg>
+            </div>
             <h3>Your phone shows and answers</h3>
             <p>An iPhone app, coming soon, to read threads and send your answers.</p>
           </li>
@@ -134,63 +225,104 @@ function HowItWorks() {
   )
 }
 
-/** The Agent Workspace landing page (/). Its layout is /framework's (framework.module.css). */
-export function Home() {
+function Questions() {
   return (
-    <main id="content" tabIndex={-1} data-signal-surface="home" className={styles.page}>
-      <HomeHero filmReady={clipReady("hero")} />
-      <LogoBand
-        title="What Agent Workspace works with"
-        rows={WORKS_WITH}
-        ctaIdOf={markCtaId}
-        className={styles.marks}
-      />
-      <Capabilities />
-      <HomeQuickStart />
-      <BuildYourOwn />
-      <HowItWorks />
-      <OwnershipPanel
-        title="Know what goes where."
-        lead="What stays on your Mac, what syncs, and which account does what."
-        points={ownership}
+    <section data-ui="section" aria-labelledby="questions-title">
+      <div data-ui="container" className={styles.split}>
+        <div data-ui="section-heading">
+          <h2 id="questions-title">Good to know.</h2>
+          <p>Where things run, what is copied and what is not.</p>
+        </div>
+        <div className={styles.questions}>
+          {questions.map(({ question, answer }) => (
+            <details key={question}>
+              <summary>{question}</summary>
+              <div>
+                {answer.map((paragraph) => (
+                  <p key={paragraph}>{paragraph}</p>
+                ))}
+              </div>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}
+
+function RecentArticles() {
+  return (
+    <section data-ui="section" aria-labelledby="articles-title">
+      <div data-ui="container" className={styles.split}>
+        <div data-ui="section-heading">
+          <h2 id="articles-title">Notes from building it.</h2>
+          <SiteLink href="/blog" data-ui="text-link">
+            All articles
+          </SiteLink>
+        </div>
+        <ul data-ui="rows" className={styles.articles}>
+          {getAllPosts()
+            .slice(0, ARTICLE_COUNT)
+            .map((post) => (
+              <li key={post.slug}>
+                <h3>
+                  <SiteLink href={`/blog/${encodeURIComponent(post.slug)}`}>{post.title}</SiteLink>
+                </h3>
+                <p>{post.description}</p>
+                <time dateTime={post.date}>{formatPostDate(post.date)}</time>
+              </li>
+            ))}
+        </ul>
+      </div>
+    </section>
+  )
+}
+
+function Closing() {
+  return (
+    <section data-ui="section" aria-labelledby="download-title">
+      <div data-ui="container">
+        <div data-ui="panel" data-tone="tint" className={styles.closing}>
+          <div>
+            <h2 id="download-title" className="text-section">
+              Put your agents in one place.
+            </h2>
+            <p>{REQUIREMENT}</p>
+          </div>
+          <div className={styles.actions}>
+            <Button href="/app" variant="accent" data-cta-id="home_download_closing">
+              Download for Mac
+            </Button>
+            <SiteLink href="/docs/app" data-ui="text-link" data-cta-id="home_app_docs_closing">
+              Read the docs
+            </SiteLink>
+          </div>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+export async function Home() {
+  return (
+    <main id="content" tabIndex={-1} data-signal-surface="home">
+      <Hero />
+      <section
+        data-ui="section"
+        className={styles.windowSection}
+        aria-label="The Agent Workspace window"
       >
-        {/* A plain anchor: Button draws the pill, and ui.css the off-site arrow. */}
-        <Button
-          href={APP_REPOSITORY_URL}
-          variant="secondary"
-          target="_blank"
-          rel="noopener noreferrer"
-          data-cta-id="home_source_github"
-        >
-          Read the source
-          <span className="sr-only"> (opens in a new tab)</span>
-        </Button>
-        <SiteLink
-          href="/docs/app/accounts-and-data"
-          data-ui="text-link"
-          data-cta-id="home_accounts_and_data"
-        >
-          Accounts, privacy and sync
-        </SiteLink>
-      </OwnershipPanel>
-      <QuestionList
-        title="Good to know."
-        lead="What it works with, where it runs and what leaves your Mac."
-        all={{ label: "All app guides", href: "/docs/app", ctaId: "home_all_guides" }}
-        items={questions}
-      />
-      <Articles
-        posts={currentArticles(getAllPosts(), 3)}
-        ctaIds={{ article: "home_article", all: "home_all_articles" }}
-      />
-      <ClosingPanel title="Put your agents in one place." copy={`${REQUIREMENT}.`}>
-        <Button href="/app/download" variant="accent" data-cta-id="home_download_closing">
-          Download for Mac
-        </Button>
-        <SiteLink href="/docs/app" data-ui="text-link" data-cta-id="home_app_docs_closing">
-          Read the docs
-        </SiteLink>
-      </ClosingPanel>
+        <div data-ui="container">
+          <AppWindow live />
+        </div>
+      </section>
+      <Capabilities />
+      <BringYourAgents />
+      {await BuildYourOwn()}
+      <HowItWorks />
+      <Questions />
+      <RecentArticles />
+      <Closing />
     </main>
   )
 }

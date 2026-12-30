@@ -6,7 +6,7 @@ vi.mock("next/headers", () => ({
   headers: async () => new Headers(host === null ? {} : { host }),
 }))
 
-import { CTA_IDS } from "../../lib/analytics/events"
+import { CTA_IDS } from "../lib/analytics/events"
 import Page, { metadata } from "./page"
 
 async function html(forHost: string | null): Promise<string> {
@@ -18,7 +18,7 @@ beforeEach(() => {
   host = "b4.run"
 })
 
-describe("/app/download", () => {
+describe("/app", () => {
   it("links the latest notarized zip by its stable alias and shows the Homebrew line", async () => {
     const out = await html("b4.run")
     expect(out).toContain(
@@ -46,37 +46,53 @@ describe("/app/download", () => {
       "B4 project",
     ])
       expect(out).toContain(text)
-    expect(out).toContain("The iPhone app is coming soon.")
+    expect(out).toContain("The iPhone app is coming soon")
     expect(out).not.toMatch(/App Store|TestFlight|\b0\.\d+\.\d+/)
   })
 
-  it.each(["b4.run", "test.b4.run"])("uses one declared download action on %s", async (forHost) => {
-    const ids = [...(await html(forHost)).matchAll(/data-cta-id="([^"]+)"/g)].map((m) => m[1])
-    expect(ids).toHaveLength(1)
-    expect(CTA_IDS as readonly (string | undefined)[]).toContain(ids[0])
+  it.each(["b4.run", "test.b4.run"])(
+    "gives every download a declared id of its own on %s",
+    async (forHost) => {
+      const ids = [...(await html(forHost)).matchAll(/data-cta-id="([^"]+)"/g)].map((m) => m[1])
+      const beta = forHost === "test.b4.run"
+      expect(ids).toContain(beta ? "download_beta_releases" : "download_mac_zip")
+      expect(ids).not.toContain(beta ? "download_mac_zip" : "download_beta_releases")
+      for (const id of ["app_quickstart_download", "app_download_closing"])
+        expect(ids).toContain(id)
+      for (const id of ids) expect(CTA_IDS as readonly (string | undefined)[]).toContain(id)
+    },
+  )
+
+  it.each([
+    ["b4.run", "https://github.com/cacheplane/b4app/releases/latest/download/Agent-Workspace.zip"],
+    ["test.b4.run", "https://github.com/cacheplane/b4app/releases"],
+  ])("makes every lime button on %s the download itself", async (forHost, href) => {
+    const lime = (await html(forHost)).match(/<a [^>]*data-variant="accent"[^>]*>/g) ?? []
+    expect(lime).toHaveLength(3)
+    for (const button of lime) expect(button).toContain(`href="${href}"`)
   })
 
   it("links the pre-release page on test.b4.run", async () => {
     const out = await html("test.b4.run")
     expect(out).toContain('href="https://github.com/cacheplane/b4app/releases"')
     expect(out).not.toContain("latest/download")
+    expect(out).not.toContain("brew install")
   })
 
   it("shows the app and marks its own signal surface", async () => {
     const out = await html("b4.run")
-    expect(out).toContain('data-signal-surface="download"')
-    expect(out).toContain('aria-label="Agent Workspace on a Mac.')
-    expect(out).toMatch(/<pre[^>]*tabindex="0"[^>]*role="region"/i)
+    expect(out).toContain('data-signal-surface="app"')
+    expect(out).toContain("/media/app/app-hero-wide.png")
+    expect(out).toMatch(
+      /<section[^>]*aria-label="Homebrew commands"[^>]*>[\s\S]*<pre tabindex="0"/i,
+    )
   })
 
-  it("is noindex, with its own sharing card", () => {
-    expect(metadata.robots).toMatchObject({ index: false })
-    expect(metadata.openGraph).toMatchObject({
-      title: "Download Agent Workspace",
-    })
-    expect(metadata.twitter).toMatchObject({
-      title: "Download Agent Workspace",
-    })
+  it("can be indexed, under its own title", () => {
+    expect(metadata.robots).toBeUndefined()
+    const title = "Agent Workspace: one Mac app for all your agents"
+    expect(metadata.openGraph).toMatchObject({ title })
+    expect(metadata.twitter).toMatchObject({ title })
     expect(JSON.stringify(metadata)).not.toContain("LangGraph")
   })
 })

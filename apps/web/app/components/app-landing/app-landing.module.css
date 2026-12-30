@@ -1,0 +1,265 @@
+/* What /app does not share with /framework, whose stylesheet
+   (framework.module.css) lays out the rest. Type, colour and space come from the
+   tokens. */
+.page :is(h1 + p, [data-ui="section-heading"] p) {
+  text-wrap: balance;
+}
+.build > a {
+  margin-top: var(--space-3);
+}
+
+/* The hero without its film. */
+.bare {
+  display: grid;
+  gap: var(--space-6);
+}
+
+/* A capability's film, capture and demo share one box, the film's: 16 by 10, and
+   4 by 5 on a phone. Each has one row under it, so the card keeps its height when
+   the choice changes. The capture is fitted whole, at most at the window's size. */
+.level figure > section {
+  height: 62.5cqi;
+  background: var(--color-surface-raised);
+}
+.level figure img {
+  width: 100%;
+  height: 100%;
+  margin-inline: auto;
+  object-fit: contain;
+}
+.level figcaption {
+  min-height: var(--control-lg);
+}
+/* That row is mostly air, so it takes part of the card's own padding. */
+@media (scripting: enabled) {
+  .level [data-view] {
+    margin-bottom: calc(-1 * var(--space-4));
+  }
+}
+
+/* The demos are the home page's (components/home), sized here to the same box. Their
+   classes belong to that page, so these rules go by role and structure. */
+.level [data-view="demo"] :is([role="group"], [role="img"]) {
+  min-height: 62.5cqi;
+}
+.level [data-view="demo"] div:has(> [data-action]) {
+  align-items: start;
+  min-height: var(--control-lg);
+}
+/* The smallest type of the sidebar, a size up: the count's label, the command and its folder. */
+.answerable [role="group"] > div > div > div:first-child > div > span:last-child,
+.answerable [data-card] > code,
+.answerable [data-card] > code + span {
+  font-size: var(--text-micro);
+}
+/* Until there is an answer, a line stands where "Ask again" will be. */
+.answerable {
+  position: relative;
+}
+.answerable > p {
+  position: absolute;
+  inset: auto auto 0 0;
+  min-height: var(--control-lg);
+  margin: 0;
+  font-size: var(--text-small);
+  line-height: var(--text-small--line-height);
+  color: var(--color-ink-muted);
+}
+.answerable:not(:has([data-idle])) > p {
+  visibility: hidden;
+}
+@media (scripting: none) {
+  .answerable > p {
+    display: none;
+  }
+}
+
+/* The home page's film, with its sound control clear of the picture: a strip of its
+   own under it, and from 1280px the left end of the subtitles' band, which no line
+   reaches. */
+.film > div {
+  margin-bottom: 0;
+}
+.film [data-ui="frame"] {
+  position: relative;
+}
+.film [data-ui="frame"] > div:first-child {
+  position: static;
+}
+.film [data-ui="frame"] > div:first-child > div + div {
+  position: static;
+  padding: 0 var(--space-3) var(--space-1);
+}
+.film [data-ui="frame"] > div:first-child > div + div > button:not(:focus-visible) {
+  outline: 0;
+}
+@media (min-width: 80rem) {
+  .film [data-ui="frame"] > div:first-child > div + div {
+    position: absolute;
+    inset: auto auto 0 0;
+    padding: 0 var(--space-3) var(--space-3);
+  }
+}
+
+/* What it works with. Two rows by two once there is width for them. */
+@media (min-width: 64rem) {
+  .marks {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--space-10);
+  }
+  .marks > :nth-last-child(2) {
+    border-bottom: 1px solid var(--color-rule);
+  }
+}
+
+/* Quick start. Three short steps in a row, then the first request beside the
+   Homebrew commands, so every row ends level. One column on a phone. */
+.start {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-8);
+}
+.steps {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.steps > li,
+.brew {
+  min-width: 0;
+}
+.start h3 {
+  display: flex;
+  align-items: center;
+  min-height: var(--control-sm);
+  gap: var(--space-3);
+  margin: 0;
+  font-size: var(--text-h3);
+  line-height: var(--text-h3--line-height);
+  font-weight: var(--text-h3--font-weight);
+  letter-spacing: var(--text-h3--letter-spacing);
+}
+.start p {
+  max-width: 56ch;
+  margin: var(--space-2) 0 0;
+  color: var(--color-ink-muted);
+  text-wrap: pretty;
+}
+.start p > a,
+.places p > a {
+  color: var(--color-ink);
+  text-decoration: underline;
+  text-decoration-color: var(--color-rule-strong);
+  text-underline-offset: 3px;
+}
+@media (hover: hover) {
+  .start p > a:hover,
+  .places p > a:hover {
+    text-decoration-color: currentColor;
+  }
+}
+.start .brew p code {
+  font-size: var(--text-control);
+  white-space: nowrap;
+}
+.steps > li:first-child > a,
+.start .brew > section {
+  margin-top: var(--space-4);
+}
+.steps blockquote {
+  margin: var(--space-4) 0;
+  padding: var(--space-4) var(--space-5);
+  border-radius: var(--radius-frame);
+  background: var(--color-surface);
+}
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--space-6);
+}
+@media (forced-colors: active) {
+  .steps blockquote {
+    border: 1px solid CanvasText;
+  }
+}
+
+@media (max-width: 47.999rem) {
+  /* The film's tall cut sets the box, and the window scrolls sideways in it. */
+  .level figure > section {
+    display: grid;
+    align-items: center;
+    height: auto;
+    min-height: 125cqi;
+  }
+  .level figure img {
+    /* As tall as the box on most phones, where a 16 by 10 window is about 600px
+       wide, and never too small to read. */
+    width: auto;
+    height: clamp(364px, calc(125cqi - 2px), 376px);
+  }
+  .level [data-view="demo"] :is([role="group"], [role="img"]) {
+    min-height: 125cqi;
+  }
+  .answerable [role="group"] > div > div {
+    padding-bottom: 0;
+  }
+  /* One step down for code, as on /framework. */
+  .brew pre {
+    font-size: var(--text-micro);
+    line-height: var(--text-micro--line-height);
+  }
+}
+/* The smallest box: the sheet sits closer, and the sidebar runs on past the edge. */
+@media (min-width: 64rem) and (max-width: 79.999rem) {
+  .level [data-view="demo"] :is([role="group"], [role="img"]) {
+    height: 62.5cqi;
+  }
+  .level [data-view="demo"] [role="img"] > div > div {
+    padding: var(--space-4) var(--space-5);
+  }
+  .answerable [role="group"] > div {
+    padding-top: var(--space-3);
+  }
+}
+/* Where the work happens: /framework's layers, three of them. */
+@media (min-width: 48rem) {
+  .places.places {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .places.places > li:nth-child(3) {
+    grid-area: auto;
+  }
+  .places.places > li > span {
+    top: 52px;
+    left: calc(-1 * (var(--card-gap) + var(--space-8)) / 2);
+    rotate: none;
+  }
+}
+@media (min-width: 64rem) {
+  .start {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: var(--space-10) var(--space-10);
+  }
+  .steps {
+    display: contents;
+  }
+  .steps > li {
+    grid-column: span 2;
+  }
+  .steps > li:last-child,
+  .brew {
+    grid-column: span 3;
+  }
+  .steps > li:last-child {
+    display: flex;
+    flex-direction: column;
+  }
+  .steps blockquote {
+    flex: 1;
+  }
+}

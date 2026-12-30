@@ -24,7 +24,7 @@ function buildLlmsTxt(): string {
       "",
       "## Where to start",
       "",
-      "Download Agent Workspace: https://b4.run/app/download",
+      "See and download Agent Workspace: https://b4.run/app",
       "Use the app: https://b4.run/docs/app",
       "Build with the framework: https://b4.run/docs/getting-started",
       "See what the framework does: https://b4.run/framework",

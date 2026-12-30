@@ -1,4 +1,5 @@
 import sources from "../homepage/tour/tour-sources.json"
+import { LiveWindow } from "./LiveWindow"
 import { WindowPicture } from "./WindowPicture"
 
 /** The app's own code colours, applied to a tested source file. */
@@ -28,7 +29,10 @@ function AppCode({ code }: { readonly code: string }) {
  * docs/screenshots/mac-window-light.png; the thread follows D-391, D-393 and
  * D-399 (ThreadCardView, FieldPickers), which that screenshot predates.
  * One image to assistive technology; nothing inside is a control.
+ *
+ * `live` plays the run that ends in this picture, with a control to pause it.
  */
-export function AppWindow() {
-  return <WindowPicture code={<AppCode code={sources.greet.trimEnd()} />} />
+export function AppWindow({ live }: { readonly live?: boolean }) {
+  const code = <AppCode code={sources.greet.trimEnd()} />
+  return live ? <LiveWindow code={code} /> : <WindowPicture code={code} />
 }

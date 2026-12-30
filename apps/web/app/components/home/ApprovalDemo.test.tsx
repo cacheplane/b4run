@@ -59,9 +59,6 @@ it("waits on one request, with buttons that work once it runs", async () => {
   expect(view.tiles()).toEqual(["1Need you", "2Working", "1Finished"])
   expect(document.querySelector<HTMLButtonElement>('[data-answer="allow"]')?.disabled).toBe(false)
   expect(view.hiddenAreInert()).toBe(true)
-  // Nothing to ask again yet, so a line stands in the button's row.
-  expect(view.again()).toBeNull()
-  expect(document.body.textContent).toContain("Choose an answer")
   // Loading the page moves neither focus nor pixels.
   expect(document.activeElement).toBe(document.body)
   expect(view.status()).toBe("")

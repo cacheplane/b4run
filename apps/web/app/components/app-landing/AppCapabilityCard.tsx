@@ -2,24 +2,29 @@ import type { ReactNode } from "react"
 import { AppCapture, CapabilityCard, type View } from "../framework/CapabilityCard"
 import { ClipFilm } from "../framework/ClipFilm"
 import type { ShotSize } from "../framework/shots"
-import { ApprovalDemo } from "./ApprovalDemo"
-import type { CapabilityId, HomeCapability } from "./copy"
-import styles from "./home.module.css"
+import { ApprovalDemo } from "../home/ApprovalDemo"
+import { SyncDemo } from "../home/SyncDemo"
+import styles from "./app-landing.module.css"
+import type { AppCapability, CapabilityId } from "./copy"
 import { clipPath, shotPath } from "./media"
-import { SyncDemo } from "./SyncDemo"
 
 const demos: Partial<Record<CapabilityId, ReactNode>> = {
-  attended: <ApprovalDemo />,
+  attended: (
+    <div className={styles.answerable}>
+      <ApprovalDemo />
+      <p>Choose an answer to try it.</p>
+    </div>
+  ),
   saved: <SyncDemo />,
 }
 
 /** A capability of the app: its film, a capture and a demo, whichever there are, in that order. */
-export function HomeCapabilityCard({
+export function AppCapabilityCard({
   capability: { id, title, copy, film, shot, link },
   filmReady,
   shotSize,
 }: {
-  readonly capability: HomeCapability
+  readonly capability: AppCapability
   readonly filmReady: boolean
   readonly shotSize: ShotSize | null
 }) {
@@ -30,7 +35,7 @@ export function HomeCapabilityCard({
           {
             id: "film" as const,
             label: "Film",
-            content: <ClipFilm name={id} alt={film} file={clipPath(id)} surface="home" />,
+            content: <ClipFilm name={id} alt={film} file={clipPath(id)} surface="app" />,
           },
         ]
       : []),

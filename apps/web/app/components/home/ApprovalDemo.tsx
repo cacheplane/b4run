@@ -212,13 +212,15 @@ export function ApprovalDemo() {
         {STATUS[state]}
       </p>
       <DemoFoot>
-        {layer === "asking" ? (
-          <p>Choose an answer to try it.</p>
-        ) : (
-          <Button variant="secondary" size="sm" data-action="again" onClick={() => show("asking")}>
-            Ask again
-          </Button>
-        )}
+        <Button
+          variant="secondary"
+          size="sm"
+          data-action="again"
+          onClick={() => show("asking")}
+          {...(layer === "asking" ? { "data-idle": "" } : {})}
+        >
+          Ask again
+        </Button>
       </DemoFoot>
     </div>
   )

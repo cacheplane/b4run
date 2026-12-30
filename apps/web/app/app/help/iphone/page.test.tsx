@@ -6,6 +6,6 @@ it("explains pairing and downloading the Mac app", () => {
   const out = renderToStaticMarkup(<Page />)
   expect(out).toContain("Add your iPhone")
   expect(out).toMatch(/Camera/)
-  expect(out).toContain('href="/app/download"')
+  expect(out).toContain('href="/app"')
   expect(metadata.robots).toMatchObject({ index: false })
 })
