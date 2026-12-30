@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useId, useRef, useState } from "react"
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react"
 import styles from "./homepage/header.module.css"
 import { NavPanel } from "./NavPanel"
+import { BorderGlow, type GlowFrame, localSky } from "./SurfaceGlow"
 import { NAV_PANELS, type NavPanelData } from "./site-links"
 import { Icon } from "./ui/Icon"
 import { SiteLink } from "./ui/SiteLink"
@@ -83,27 +84,7 @@ export function DesktopLinks({ pathname }: { pathname: string }) {
               {panel.label}
               <Icon name="chevronRight" />
             </button>
-            {expanded && (
-              <div
-                id={id}
-                className={styles.shell}
-                data-columns={panel.columns.length}
-                ref={(node) => {
-                  if (!node) return
-                  const trigger = node.previousElementSibling
-                  if (!(trigger instanceof HTMLElement)) return
-                  const position = () =>
-                    node.style.setProperty("--trigger-left", `${trigger.offsetLeft}px`)
-                  position()
-                  const observer = new ResizeObserver(position)
-                  if (root.current) observer.observe(root.current)
-                  return () => observer.disconnect()
-                }}
-                onPointerEnter={cancel}
-              >
-                <NavPanel panel={panel} onNavigate={close} />
-              </div>
-            )}
+            {expanded && <DesktopPanel id={id} panel={panel} onEnter={cancel} onNavigate={close} />}
           </div>
         )
       })}
@@ -117,6 +98,58 @@ export function DesktopLinks({ pathname }: { pathname: string }) {
       >
         Blog
       </SiteLink>
+    </div>
+  )
+}
+
+function DesktopPanel({
+  id,
+  panel,
+  onEnter,
+  onNavigate,
+}: {
+  id: string
+  panel: NavPanelData
+  onEnter: () => void
+  onNavigate: () => void
+}) {
+  const shell = useRef<HTMLDivElement>(null)
+  const [frame, setFrame] = useState<GlowFrame | null>(null)
+  useLayoutEffect(() => {
+    const node = shell.current
+    const trigger = node?.previousElementSibling
+    const content = node?.firstElementChild
+    if (!node || !(trigger instanceof HTMLElement) || !content) return
+    const sky = localSky(new Date())
+    const position = () => {
+      const left = trigger.offsetLeft
+      node.style.setProperty("--trigger-left", `${left}px`)
+      const { width, height } = content.getBoundingClientRect()
+      if (!width || !height) return
+      setFrame({
+        width,
+        height,
+        anchor: left - node.offsetLeft + trigger.offsetWidth * sky.spot,
+        tone: sky.tone,
+      })
+    }
+    position()
+    const observer = new ResizeObserver(position)
+    observer.observe(content)
+    if (node.offsetParent) observer.observe(node.offsetParent)
+    if (node.parentElement) observer.observe(node.parentElement)
+    return () => observer.disconnect()
+  }, [])
+  return (
+    <div
+      id={id}
+      ref={shell}
+      className={styles.shell}
+      data-columns={panel.columns.length}
+      onPointerEnter={onEnter}
+    >
+      <NavPanel panel={panel} onNavigate={onNavigate} />
+      {frame && <BorderGlow {...frame} />}
     </div>
   )
 }

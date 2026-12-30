@@ -444,3 +444,17 @@ export function resultsForArea(
     ? results
     : results.filter((result) => (result.area ?? docsArea(result.href)) === area)
 }
+
+// Rank independently so one area cannot crowd the other out of the shortlist.
+// Fall back to partial matches only when neither area has a full match.
+export function groupedDocsSearch(query: string, results: readonly DocsSearchResult[]) {
+  const groups = (["app", "framework"] as const)
+    .map((area) => ({
+      area,
+      label: area === "app" ? "Workspace" : "Framework",
+      hits: filterDocsSearchResults(query, resultsForArea(results, area)).slice(0, 5),
+    }))
+    .filter((group) => group.hits.length > 0)
+  const full = groups.filter((group) => !group.hits[0]?.partial)
+  return full.length ? full : groups
+}

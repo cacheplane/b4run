@@ -10,6 +10,7 @@ import {
   useState,
 } from "react"
 import { CopyStatus, useCopyFeedback } from "../copy-feedback"
+import { SurfaceGlow } from "../SurfaceGlow"
 import { Button } from "../ui/Button"
 import { Icon } from "../ui/Icon"
 import { pageUrl, sourceSlug } from "./page-actions"
@@ -292,6 +293,7 @@ export function PageActions({ slug, promptBody }: PageActionsProps) {
           className="absolute right-3 md:right-0 top-full mt-2 w-80 z-30"
         >
           {items.map(renderItem)}
+          <SurfaceGlow surface="actions" />
         </div>
       )}
     </div>
