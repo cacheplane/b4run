@@ -63,8 +63,9 @@ describe("home page", () => {
 
   it("draws the app as named images with nothing focusable inside", () => {
     const images = [...page.querySelectorAll("[role='img']")]
-    // The window, the film, and every capability but Attended, whose request can be answered.
-    expect(images).toHaveLength(2 + capabilities.length - 1)
+    // The window, the film, and every capability but Attended, whose request can be
+    // answered, and Everywhere, which is a real screenshot.
+    expect(images).toHaveLength(2 + capabilities.length - 2)
     expect(images[0]?.getAttribute("aria-label")).toBe(APP_WINDOW_LABEL)
     for (const phrase of ["Need", "need you", "Allow once", "support-bot", "step three of four"])
       expect(APP_WINDOW_LABEL.toLowerCase()).toContain(phrase.toLowerCase())
@@ -147,12 +148,10 @@ describe("home page", () => {
     expect(visuals[1]).toContain("Snapshot history")
     expect(visuals[1]).not.toContain("Restore copy")
     expect(visuals[2]).toContain("a grant from the Hub operator")
-    // The drawn Mac asks what the iPhone screenshot beside it asks.
-    expect(visuals[3]).toContain("Run the checkout tests")
-    expect(visuals[3]).toContain("npm test -- checkout")
-    expect(visuals[3]).not.toContain("Run the migration")
-    const phone = page.querySelector("article [role='img'] img")
-    expect(phone?.getAttribute("src")).toContain("iphone-approval.png")
+    // Everywhere is the real iPhone screenshot, alone, with its own description.
+    const phone = page.querySelector("article img[src*='iphone-approval.png']")
+    expect(phone?.getAttribute("alt")?.length).toBeGreaterThan(40)
+    expect(phone?.closest("[role='img']")).toBeNull()
   })
 
   it("states the limits of Project sync", () => {

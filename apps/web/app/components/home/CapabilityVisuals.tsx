@@ -1,14 +1,6 @@
 import Image from "next/image"
 import { type PhoneShot, phoneShots } from "../phone/phone-shots"
-import {
-  ApprovalCard,
-  CountTiles,
-  PHONE_APPROVAL,
-  Pill,
-  SheetHead,
-  TrafficLights,
-  Visual,
-} from "./app-parts"
+import { Pill, SheetHead, Visual } from "./app-parts"
 import { AppGlyph } from "./marks"
 import v from "./visuals.module.css"
 
@@ -102,34 +94,17 @@ export function PreviewVisual() {
   )
 }
 
-/** One request on both devices: the Mac app drawn, the iPhone app as its real screenshot. */
+/** The iPhone app as its real screenshot, on the card itself: no frame and no drawn Mac. */
 export function DevicesVisual({ shot = phoneShots(["approval"])[0] }: { shot?: PhoneShot }) {
-  const { thread, command } = PHONE_APPROVAL
+  if (!shot) return null
   return (
-    <Visual
-      label={`The corner of the Mac app${shot ? " beside a screenshot of the iPhone app. Both show" : ", showing"} one request: ${thread} waits for approval of ${command}.`}
-    >
-      <div className={v.devices}>
-        <div className={v.mac}>
-          <span className={v.macTop}>
-            <TrafficLights />
-          </span>
-          <CountTiles needYou={1} working={1} finished={4} />
-          <div className={v.open}>
-            <ApprovalCard request={PHONE_APPROVAL} />
-          </div>
-        </div>
-        {shot ? (
-          <Image
-            className={v.phone}
-            src={shot.src}
-            alt=""
-            width={shot.width}
-            height={shot.height}
-            sizes="192px"
-          />
-        ) : null}
-      </div>
-    </Visual>
+    <Image
+      className={v.phone}
+      src={shot.src}
+      alt={shot.alt}
+      width={shot.width}
+      height={shot.height}
+      sizes="260px"
+    />
   )
 }

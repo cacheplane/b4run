@@ -55,16 +55,14 @@ export function Pill({ children, tone }: { children: ReactNode; tone?: "ink" | "
 export function CountTiles({
   needYou,
   working = 2,
-  finished = 1,
 }: {
   readonly needYou: number
   readonly working?: number
-  readonly finished?: number
 }) {
   const tiles: readonly { state: MarkState; count: number; label: string }[] = [
     { state: "approve", count: needYou, label: "Need you" },
     { state: "working", count: working, label: "Working" },
-    { state: "finished", count: finished, label: "Finished" },
+    { state: "finished", count: 1, label: "Finished" },
   ]
   return (
     <div className={ui.tiles}>
@@ -81,40 +79,20 @@ export function CountTiles({
   )
 }
 
-interface Request {
-  readonly thread: string
-  readonly command: string
-  readonly folder: string
-}
-
-/** The request the drawn Mac shows. */
-export const APPROVAL: Request = {
+/** The one request every picture shows, on the Mac and on the phone. */
+export const APPROVAL = {
   thread: "Run the migration",
   command: "npm run migrate",
-  folder: "/Users/sam/repos/support-bot",
-}
-
-/** The request in the iPhone screenshot, for the drawn Mac that stands beside it. */
-export const PHONE_APPROVAL: Request = {
-  thread: "Run the checkout tests",
-  command: "npm test -- checkout",
-  folder: "/tmp/demo/storefront",
-}
+} as const
 
 /** `actions` replaces the drawn buttons with working ones. */
-export function ApprovalCard({
-  actions,
-  request = APPROVAL,
-}: {
-  readonly actions?: ReactNode
-  readonly request?: Request
-}) {
+export function ApprovalCard({ actions }: { readonly actions?: ReactNode }) {
   return (
     <div className={ui.card} data-card="">
-      <span className={ui.cardTitle}>{request.thread}</span>
+      <span className={ui.cardTitle}>{APPROVAL.thread}</span>
       <span className={ui.cardAsk}>Wants to run a command.</span>
-      <code className={ui.command}>{request.command}</code>
-      <span className={ui.cardWhere}>in {request.folder}</span>
+      <code className={ui.command}>{APPROVAL.command}</code>
+      <span className={ui.cardWhere}>in /Users/sam/repos/support-bot</span>
       <span className={ui.cardActions}>
         {actions ?? (
           <>
