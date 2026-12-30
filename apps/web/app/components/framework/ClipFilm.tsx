@@ -1,12 +1,11 @@
 "use client"
 import { useEffect, useRef, useState } from "react"
 import { track } from "../../lib/analytics/client"
-import { SIGNAL_EVENTS } from "../../lib/analytics/events"
+import { SIGNAL_EVENTS, type SignalSurface } from "../../lib/analytics/events"
 import { Glyph, isShowing, THRESHOLDS } from "../home/playback"
 import { REDUCE } from "../homepage/motion/media"
 import { Button } from "../ui/Button"
 import styles from "./clip-film.module.css"
-import type { ClipName } from "./clips"
 
 /** Below 768px a film is its taller cut, whose type is larger on a small screen. */
 export const TALL = "(max-width: 47.999rem)"
@@ -24,7 +23,19 @@ const CUTS = {
  * reduced motion it is the poster until a visitor presses Play. Without
  * JavaScript, and when the film cannot load, it is the poster alone.
  */
-export function ClipFilm({ name, alt }: { readonly name: ClipName; readonly alt: string }) {
+export function ClipFilm({
+  name,
+  alt,
+  file = `/media/framework/${name}`,
+  surface = "framework",
+}: {
+  readonly name: string
+  readonly alt: string
+  /** The public path of its files, up to the cut's name. */
+  readonly file?: string
+  /** The page a play is reported from. */
+  readonly surface?: SignalSurface
+}) {
   const frameRef = useRef<HTMLDivElement>(null)
   const videoRef = useRef<HTMLVideoElement>(null)
   const countedRef = useRef(false)
@@ -39,7 +50,6 @@ export function ClipFilm({ name, alt }: { readonly name: ClipName; readonly alt:
   const wanted = choice === null ? !reduced : choice === "play"
   const playing = wanted && seen && !failed
   const cut = tall ? "tall" : "wide"
-  const file = `/media/framework/${name}`
   const src = near ? `${file}-${cut}.mp4` : null
 
   useEffect(() => {
@@ -110,8 +120,7 @@ export function ClipFilm({ name, alt }: { readonly name: ClipName; readonly alt:
     setReady(true)
     if (countedRef.current) return
     countedRef.current = true
-    const properties = { film: name, surface: "framework" } as const
-    track(SIGNAL_EVENTS.siteFilmPlay, properties)
+    track(SIGNAL_EVENTS.siteFilmPlay, { film: name, surface })
   }
 
   return (

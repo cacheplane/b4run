@@ -1,244 +1,74 @@
-/* The home page's layout. Type, colour and space come from the tokens; the
-   section rhythm and panels from ui.css. The window and the capability visuals
-   have their own modules. */
-.hero {
-  padding-bottom: var(--space-10);
-}
-.hero h1 {
-  margin: 0;
-  font-size: var(--text-display);
-  line-height: var(--text-display--line-height);
-  font-weight: var(--text-display--font-weight);
-  letter-spacing: var(--text-display--letter-spacing);
-  text-wrap: balance;
-}
-.lede {
-  max-width: 64ch;
-  margin: var(--space-5) 0 0;
-  font-size: var(--text-lede);
-  line-height: var(--text-lede--line-height);
-  color: var(--color-ink-muted);
-  text-wrap: pretty;
-}
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2) var(--space-6);
-  margin-top: var(--space-8);
-}
-.requirement {
-  margin: var(--space-4) 0 0;
-  font-size: var(--text-small);
-  line-height: var(--text-small--line-height);
-  color: var(--color-ink-muted);
-}
-
-/* The hero's bottom padding is the gap above the window. */
-.windowSection {
-  padding-top: 0;
-}
-
+/* What the home page does not share with /framework, whose stylesheet
+   (framework.module.css) lays out the rest. Type, colour and space come from the
+   tokens. */
 .centred p {
   text-wrap: balance;
 }
-/* On a phone the hero and the intro under it run to several lines, so they start
-   from the left edge like the cards they lead to. */
-@media (max-width: 47.999rem) {
-  .intro[data-align] {
-    text-align: start;
-  }
-  .intro[data-align] > :is(h2, p) {
-    margin-inline: 0;
-  }
-}
-
-/* Capability cards: one grid and one type scale for all five. Their names are h2
-   rank, below the section heading at every width. */
-.capabilities {
-  display: grid;
-  gap: var(--card-gap);
-}
-.capability {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  align-items: center;
-  gap: var(--space-6);
-  padding: var(--panel-inset);
-  border-radius: var(--radius-panel);
-  background: var(--color-surface);
-}
-.capabilityCopy {
-  min-width: 0;
-}
-.capabilityCopy h3 {
-  margin: 0 0 var(--space-3);
-  font-size: var(--text-h2);
-  line-height: var(--text-h2--line-height);
-  font-weight: var(--text-h2--font-weight);
-  letter-spacing: var(--text-h2--letter-spacing);
-}
-.capabilityCopy p {
-  max-width: 38ch;
-  margin: 0;
-  color: var(--color-ink-muted);
-}
-.capabilityCopy strong {
-  display: block;
-  margin-bottom: var(--space-1);
-  font-weight: 600;
-  color: var(--color-ink);
-}
-.capabilityCopy a {
+.build > a {
   margin-top: var(--space-3);
 }
 
-/* The closing panel: what to do next on the left, the two ways on the right. */
-.closing {
+/* The hero without its film. */
+.bare {
+  display: grid;
+  gap: var(--space-6);
+}
+
+/* Quick start. The download and its commands stand beside the three steps that
+   follow it, and above them on a phone. */
+.steps {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--space-8);
-  align-items: center;
-}
-.closing h2 {
   margin: 0;
+  padding: 0;
+  list-style: none;
 }
-.closing p {
-  margin: var(--space-4) 0 0;
-  color: var(--color-relay-ink);
+.steps > li {
+  min-width: 0;
 }
-.closing .actions {
-  margin-top: 0;
-}
-
-/* Heading left, list right: agents, questions and articles share the grid. */
-.split > [data-ui="section-heading"] {
-  margin-bottom: var(--space-8);
-}
-.split > [data-ui="section-heading"] a {
-  margin-top: var(--space-4);
-}
-.split h3 {
+.steps h3 {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
   margin: 0;
   font-size: var(--text-h3);
   line-height: var(--text-h3--line-height);
   font-weight: var(--text-h3--font-weight);
   letter-spacing: var(--text-h3--letter-spacing);
 }
-.split li p {
-  margin: var(--space-1) 0 0;
+.steps p {
+  max-width: 56ch;
+  margin: var(--space-2) 0 0;
   color: var(--color-ink-muted);
+  text-wrap: pretty;
 }
-.runtimes > li,
-.articles > li {
-  padding-block: var(--space-6);
-}
-.runtimes > li:last-child,
-.articles > li:last-child {
-  border-bottom: 1px solid var(--color-rule);
-}
-.runtimes a {
-  margin-top: var(--space-2);
+.steps p code {
+  font-size: var(--text-control);
   white-space: nowrap;
 }
-.articles h3 a {
-  position: relative;
-  display: inline-block;
-  color: var(--color-ink);
-  text-decoration: none;
+.steps > li:first-child > :is(a, section) {
+  margin-top: var(--space-4);
 }
-/* Grows a one-line title to a 44px target without moving the text. */
-.articles h3 a::after {
-  content: "";
-  position: absolute;
-  inset: calc(-1 * var(--space-3)) 0;
+.steps > li:first-child > a + p {
+  margin-top: var(--space-6);
 }
-@media (hover: hover) {
-  .articles h3 a:hover {
-    text-decoration: underline;
-    text-underline-offset: 3px;
-  }
-}
-.articles time {
-  display: block;
-  margin-top: var(--space-2);
-  font-size: var(--text-small);
-  line-height: var(--text-small--line-height);
-  color: var(--color-ink-muted);
-}
-
-/* Framework panel: heading and actions, then a folder and a file, level. */
-.build {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-6);
-}
-.buildHeading[data-ui] {
-  margin: 0;
-}
-.buildActions {
-  container-type: inline-size;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  justify-items: start;
-  gap: var(--space-2);
-  min-width: 0;
-}
-.build [data-ui="copy-command"] > button {
-  background: var(--color-page);
-}
-@media (hover: hover) {
-  .build [data-ui="copy-command"] > button:hover {
-    background: var(--color-surface-raised);
-  }
-}
-/* A tablet's half column takes the phone's tighter chip (ui.css). */
-@container (max-width: 332px) {
-  .build [data-ui="copy-command"] > button {
-    gap: 0;
-    padding-inline: var(--space-3) var(--space-1);
-    font-size: var(--text-micro);
-  }
-}
-.folder {
-  min-width: 0;
-  overflow: clip;
+.steps blockquote {
+  margin: var(--space-4) 0;
+  padding: var(--space-4) var(--space-5);
   border-radius: var(--radius-frame);
-  background: var(--color-page);
+  background: var(--color-surface);
 }
-.folder > p {
+.links {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  min-height: var(--space-12);
-  margin: 0;
-  padding-inline: var(--space-5);
-  border-bottom: 1px solid var(--color-rule);
-  font-family: var(--font-mono);
-  font-size: var(--text-micro);
+  gap: 0 var(--space-6);
 }
-.folder ul {
-  margin: 0;
-  padding: var(--space-3) var(--space-5);
-  list-style: none;
-}
-.folder li {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-4);
-  min-height: var(--control-sm);
-  padding-block: var(--space-1);
-  font-size: var(--text-small);
-  line-height: var(--text-small--line-height);
-}
-.folder code {
-  min-width: 0;
-  font-family: var(--font-mono);
-  font-size: var(--text-code);
-}
-.folder li > span {
-  flex-shrink: 0;
-  color: var(--color-ink-muted);
+@media (forced-colors: active) {
+  .steps blockquote {
+    border: 1px solid CanvasText;
+  }
 }
 
 /* Three places, one hairline through them. */
@@ -288,91 +118,14 @@
   color: var(--color-ink-muted);
 }
 
-.questions {
-  border-bottom: 1px solid var(--color-rule);
-}
-.questions details {
-  border-top: 1px solid var(--color-rule);
-}
-.questions summary {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-4);
-  padding-block: var(--space-5);
-  font-weight: 600;
-  list-style: none;
-}
-@media (hover: hover) {
-  .questions summary:hover {
-    text-decoration: underline;
-    text-underline-offset: 3px;
+@media (max-width: 47.999rem) {
+  /* One step down for code, as on /framework. */
+  .steps pre {
+    font-size: var(--text-micro);
+    line-height: var(--text-micro--line-height);
   }
 }
-.questions summary::-webkit-details-marker {
-  display: none;
-}
-/* A chevron drawn from two hairlines; it turns when the answer is open. */
-.questions summary::after {
-  content: "";
-  flex-shrink: 0;
-  width: 8px;
-  height: 8px;
-  margin-right: var(--space-1);
-  border-right: 1.5px solid var(--color-ink);
-  border-bottom: 1.5px solid var(--color-ink);
-  transform: translateY(-2px) rotate(45deg);
-}
-.questions details[open] summary::after {
-  transform: translateY(2px) rotate(225deg);
-}
-.questions details > div {
-  padding-bottom: var(--space-6);
-}
-.questions details p {
-  max-width: 60ch;
-  margin: 0;
-  color: var(--color-ink-muted);
-}
-.questions details p + p {
-  margin-top: var(--space-3);
-}
-
 @media (min-width: 48rem) {
-  .hero {
-    padding-bottom: var(--space-14);
-    text-align: center;
-  }
-  .lede {
-    margin-inline: auto;
-    text-wrap: balance;
-  }
-  .hero .actions {
-    justify-content: center;
-  }
-  .capability {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-8);
-  }
-  .capability:nth-child(even) .capabilityCopy {
-    order: 2;
-  }
-  .runtimes > li {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-6);
-  }
-  .runtimes a {
-    margin-top: 0;
-  }
-  .build {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-10) var(--space-6);
-  }
-  .buildActions {
-    align-self: end;
-  }
   .how {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: var(--space-6);
@@ -388,18 +141,12 @@
   }
 }
 @media (min-width: 64rem) {
-  .capability {
-    gap: var(--space-12);
+  .steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(3, auto);
+    gap: var(--space-8) var(--space-16);
   }
-  .closing {
-    grid-template-columns: minmax(0, 1fr) auto;
-  }
-  .split {
-    display: grid;
-    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
-    gap: var(--space-16);
-  }
-  .split > [data-ui="section-heading"] {
-    margin-bottom: 0;
+  .steps > li:first-child {
+    grid-row: 1 / -1;
   }
 }

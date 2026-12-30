@@ -727,9 +727,9 @@ export const DOCS_SEO_PAGES: DocsSeoRegistry = buildDocsSeoRegistry(DOCS_SEO_ENT
 export const HOME_SEO_PAGE: StaticWebSeoPage = {
   path: "/",
   canonical: "https://b4.run/",
-  title: "B4.run: Dropbox for agents",
+  title: "Agent Workspace: one Mac app for all your agents",
   description:
-    "Agent Workspace saves snapshots of your B4 project as you edit it. Run Codex, Claude Code and B4 agents on your Mac, and see which ones need you.",
+    "Follow Codex, Claude Code and your B4 agents in one window on your Mac, and answer the ones waiting on you. Free to download.",
   kind: "WebPage",
   routeKind: "home",
   breadcrumbs: [],

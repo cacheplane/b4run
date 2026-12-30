@@ -1,9 +1,6 @@
 /* The film over its poster, with its subtitles in a band under the picture. The
    poster and the longest subtitle size the frame, so nothing moves when the film
    arrives or a line changes. */
-.player {
-  margin-bottom: var(--space-10);
-}
 .stage {
   background: var(--color-surface);
 }
@@ -150,6 +147,22 @@
   .chapters {
     flex: 1;
     grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
+/* The controls that play it, at the frame's right edge. */
+.control {
+  display: flex;
+  justify-content: flex-end;
+}
+@media (prefers-reduced-motion: reduce) {
+  .control {
+    display: none;
+  }
+}
+@media (scripting: none) {
+  .control {
+    display: none;
   }
 }
 

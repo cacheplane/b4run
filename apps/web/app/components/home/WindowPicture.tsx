@@ -1,48 +1,11 @@
 import { Fragment, type ReactNode } from "react"
-import {
-  APPROVAL,
-  ApprovalCard,
-  CountTiles,
-  QuestionCard,
-  ThreadRow,
-  TrafficLights,
-} from "./app-parts"
+import { ApprovalCard, CountTiles, QuestionCard, ThreadRow, TrafficLights } from "./app-parts"
 import ui from "./app-ui.module.css"
 import styles from "./app-window.module.css"
 import { AppGlyph, StateMark } from "./marks"
 
 export const APP_WINDOW_LABEL =
   "Agent Workspace on a Mac. The sidebar counts two threads that need you, two working and one finished. A card asks to run npm run migrate in the support-bot project, with Allow once and Deny. In the open thread, Release checklist, the agent has added a greeting tool. A card over the message field shows its plan: it is on step three of four, running npm test. A Background panel lists a dev server at localhost:5173 and other running and ended tasks."
-
-interface Doing {
-  readonly text: string
-  readonly seconds?: number
-  readonly isCommand?: true
-}
-
-/** What the window shows at one moment of the run that ends in its finished picture. */
-export interface Moment {
-  /** Seconds until that picture. Every clock is set back by them. */
-  readonly before: number
-  /** The plan's step at work, from 0. */
-  readonly step: number
-  readonly doing: Doing
-  /** The agent has written its reply. */
-  readonly replied: boolean
-  /** `npm test` has started, so it has a tile in Background. */
-  readonly tested: boolean
-  /** "Run the migration" has stopped to ask. */
-  readonly asked: boolean
-}
-
-export const FINISHED: Moment = {
-  before: 0,
-  step: 2,
-  doing: { text: "npm test", seconds: 41, isCommand: true },
-  replied: true,
-  tested: true,
-  asked: true,
-}
 
 /** b4app ActivityTime.clock: 0:41, 12:48, 1:02:06. */
 function clock(seconds: number) {
@@ -54,7 +17,7 @@ function clock(seconds: number) {
     : `${Math.floor(minutes / 60)}:${two(minutes % 60)}:${tail}`
 }
 
-function Sidebar({ moment }: { readonly moment: Moment }) {
+function Sidebar() {
   return (
     <div className={styles.sidebar}>
       <div className={styles.topRow}>
@@ -74,16 +37,15 @@ function Sidebar({ moment }: { readonly moment: Moment }) {
             <AppGlyph name="lines" />
           </span>
         </div>
-        <CountTiles needYou={moment.asked ? 2 : 1} working={moment.asked ? 2 : 3} />
+        <CountTiles needYou={2} />
         <ApprovalCard />
-        <div className={styles.wideOnly} data-part="question">
+        <div className={styles.wideOnly}>
           <QuestionCard />
         </div>
         <div className={`${styles.rows} ${styles.wideOnly}`}>
           <ThreadRow title="Hub retention question" state="finished" />
         </div>
-        <div className={`${styles.rows} ${styles.working}`}>
-          {moment.asked ? null : <ThreadRow title={APPROVAL.thread} state="working" />}
+        <div className={styles.rows}>
           <ThreadRow title="Release checklist" state="working" selected />
           <ThreadRow title="Pricing page research" state="working" />
         </div>
@@ -114,19 +76,21 @@ const PLAN = [
   "Run the full test suite",
   "Draft the release notes",
 ] as const
+/** The plan's step at work, from 0. */
+const CURRENT = 2
 
-/** The line under the step at work: the command in progress and its clock, or a word. */
-function DoingRow({ text, seconds, isCommand }: Doing) {
+/** The line under the step at work: the command in progress and its clock. */
+function DoingRow() {
   return (
-    <span className={styles.doing} data-part={`doing ${text}`}>
-      {isCommand ? <code>{text}</code> : <span>{text}</span>}
-      {seconds === undefined ? null : <span>{clock(seconds)}</span>}
+    <span className={styles.doing}>
+      <code>npm test</code>
+      <span>{clock(41)}</span>
     </span>
   )
 }
 
 /** The open thread as the app draws it: its conversation, one card, one field. */
-function Thread({ moment, code }: { readonly moment: Moment; readonly code: ReactNode }) {
+function Thread({ code }: { readonly code: ReactNode }) {
   return (
     <div className={styles.thread}>
       <div className={`${styles.topRow} ${styles.searchRow}`}>
@@ -152,10 +116,10 @@ function Thread({ moment, code }: { readonly moment: Moment; readonly code: Reac
         </div>
         <div className={styles.turn}>
           <span className={styles.bubble}>Add the tool, then get support-bot ready.</span>
-          <span className={styles.reply} data-part="reply">
+          <span className={styles.reply}>
             The tool is in place. B4 reads its types, so the model gets a schema for it.
           </span>
-          <div className={`${styles.code} ${styles.wideOnly}`} data-part="code">
+          <div className={`${styles.code} ${styles.wideOnly}`}>
             <span className={styles.codeHead}>
               <span>typescript</span>
               <span>Copy</span>
@@ -167,10 +131,10 @@ function Thread({ moment, code }: { readonly moment: Moment; readonly code: Reac
       <div className={styles.dock}>
         <div className={styles.work}>
           {PLAN.map((step, index) => {
-            const state = index < moment.step ? "done" : index === moment.step ? "running" : "todo"
+            const state = index < CURRENT ? "done" : index === CURRENT ? "running" : "todo"
             return (
               <Fragment key={step}>
-                <span className={styles.step} data-state={state} data-part={step}>
+                <span className={styles.step} data-state={state}>
                   {state === "done" ? (
                     <AppGlyph name="check" />
                   ) : state === "running" ? (
@@ -180,7 +144,7 @@ function Thread({ moment, code }: { readonly moment: Moment; readonly code: Reac
                   )}
                   {step}
                 </span>
-                {state === "running" ? <DoingRow {...moment.doing} /> : null}
+                {state === "running" ? <DoingRow /> : null}
               </Fragment>
             )
           })}
@@ -205,7 +169,6 @@ function Thread({ moment, code }: { readonly moment: Moment; readonly code: Reac
   )
 }
 
-/* `seconds` is each clock in the finished picture. */
 const RUNNING = [
   { seconds: 126, command: "npm run…ort 5173", url: "localhost:5173" },
   { seconds: 41, command: "npm test" },
@@ -240,28 +203,28 @@ const ENDED = [
   },
 ] as const
 
-function Background({ moment }: { readonly moment: Moment }) {
+function Background() {
   return (
     <div className={styles.panel}>
       <div className={styles.topRow}>
         <span className={styles.panelTitle}>
-          Background<span>{` · ${moment.tested ? 4 : 3} running`}</span>
+          Background<span>{` · ${RUNNING.length} running`}</span>
         </span>
         <span className={styles.stopAll}>Stop all</span>
         <span className={styles.panelToggle}>
           <AppGlyph name="panel" />
         </span>
       </div>
-      <div className={`${styles.grid} ${styles.running}`}>
+      <div className={styles.grid}>
         {RUNNING.map((task) => (
-          <div key={task.command} className={styles.task} data-part={task.command}>
+          <div key={task.command} className={styles.task}>
             <span className={styles.taskTop}>
               <StateMark state="working" />
               <span className={styles.taskStop}>
                 <span />
               </span>
             </span>
-            <span className={styles.clock}>{clock(Math.max(0, task.seconds - moment.before))}</span>
+            <span className={styles.clock}>{clock(task.seconds)}</span>
             {"caption" in task ? <span className={styles.caption}>{task.caption}</span> : null}
             <span className={styles.taskLine}>{task.command}</span>
             {"url" in task ? (
@@ -296,30 +259,14 @@ function Background({ moment }: { readonly moment: Moment }) {
   )
 }
 
-/**
- * The window at one moment. What has not arrived keeps its place unseen, and the
- * stylesheet moves the rest over it, so the finished picture's layout holds at
- * every moment. Each `data-part` is a piece LiveWindow can animate.
- */
-export function WindowPicture({
-  moment = FINISHED,
-  code,
-}: {
-  readonly moment?: Moment
-  readonly code: ReactNode
-}) {
+/** The window, as the download page shows it. */
+export function WindowPicture({ code }: { readonly code: ReactNode }) {
   return (
     <div role="img" aria-label={APP_WINDOW_LABEL} className={`${ui.app} ${styles.window}`}>
-      <div
-        aria-hidden="true"
-        className={styles.columns}
-        {...(moment.replied ? {} : { "data-unreplied": "" })}
-        {...(moment.tested ? {} : { "data-untested": "" })}
-        {...(moment.asked ? {} : { "data-unasked": "" })}
-      >
-        <Sidebar moment={moment} />
-        <Thread moment={moment} code={code} />
-        <Background moment={moment} />
+      <div aria-hidden="true" className={styles.columns}>
+        <Sidebar />
+        <Thread code={code} />
+        <Background />
       </div>
     </div>
   )

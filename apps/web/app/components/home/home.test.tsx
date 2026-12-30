@@ -1,105 +1,363 @@
 // @vitest-environment jsdom
-import { renderToString } from "react-dom/server"
-import { beforeAll, describe, expect, it, vi } from "vitest"
-import { CTA_IDS, SIGNAL_SURFACES } from "../../lib/analytics/events"
-import tourSources from "../homepage/tour/tour-sources.json"
-import { capabilities, questions } from "./copy"
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import { tmpdir } from "node:os"
+import { join, resolve } from "node:path"
+import GithubSlugger from "github-slugger"
+import { act } from "react"
+import { createRoot, type Root } from "react-dom/client"
+import { renderToStaticMarkup } from "react-dom/server"
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest"
+import { track } from "../../lib/analytics/client"
+import { CTA_IDS } from "../../lib/analytics/events"
+import { getAllPosts } from "../blog/post-index"
+import { currentArticles } from "../framework/current-articles"
+import {
+  type CapabilityId,
+  capabilities,
+  FIRST_REQUEST,
+  HERO_FILM,
+  HOMEBREW,
+  questions,
+  WORKS_WITH,
+} from "./copy"
 import { filmSource } from "./film-source"
 import { Home } from "./Home"
+import { HomeCapabilityCard } from "./HomeCapabilityCard"
 import { FILM_LABEL } from "./HomeFilm"
-import { APP_WINDOW_LABEL } from "./WindowPicture"
+import { HomeHero } from "./HomeHero"
+import { HomeQuickStart } from "./HomeQuickStart"
+import { clipReady, shotFor } from "./media"
 
 vi.mock("../../lib/analytics/client", () => ({ track: vi.fn() }))
+vi.mock("next/navigation", () => ({ usePathname: () => "/" }))
+;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
 
-const page = document.createElement("div")
-beforeAll(async () => {
-  page.innerHTML = renderToString(await Home())
+const web = resolve(__dirname, "../../..")
+const doc = (path: string) =>
+  readFileSync(resolve(web, `content${path === "/docs/app" ? `${path}/index` : path}.mdx`), "utf8")
+
+let page: HTMLElement
+beforeAll(() => {
+  page = document.createElement("div")
+  page.innerHTML = renderToStaticMarkup(<Home />)
 })
-const texts = (selector: string) =>
-  [...page.querySelectorAll(selector)].map((node) => node.textContent)
+let root: Root | undefined
+afterEach(async () => {
+  await act(async () => root?.unmount())
+  root = undefined
+  vi.mocked(track).mockClear()
+})
 
-describe("home page", () => {
-  it("opens with one h1, the tagline", () => {
-    expect(texts("h1")).toEqual(["Dropbox for agents."])
-  })
+const all = (selector: string, within: Element = page) => [...within.querySelectorAll(selector)]
+const text = (element: Element | null | undefined) => element?.textContent?.trim() ?? ""
+const sections = () => all("main > section")
+const sectionNamed = (heading: string) => {
+  const found = sections().find((section) => text(section.querySelector("h1, h2")) === heading)
+  if (!found) throw new Error(`No section headed ${heading}`)
+  return found
+}
+const HERO = "One Mac app for all your agents."
 
-  it("orders its sections, each a sibling so the section gap is applied once", () => {
-    expect(texts("main > section h2")).toEqual([
-      "Save the folder. Follow the work.",
-      "Bring the agents you use.",
+describe("the page", () => {
+  it("runs from the headline to the download", () => {
+    expect(all("h1")).toHaveLength(1)
+    expect(sections().map((s) => text(s.querySelector("h1, h2")))).toEqual([
+      HERO,
+      "What Agent Workspace works with",
+      "Every agent, one window.",
+      "Set up in four steps.",
       "An agent is a folder.",
       "Your Mac does the work.",
+      "Know what goes where.",
       "Good to know.",
       "Notes from building it.",
       "Put your agents in one place.",
     ])
-    const sections = [...page.querySelectorAll("section[data-ui='section']")]
-    expect(sections).toHaveLength(9)
-    for (const section of sections) {
-      expect(section.parentElement?.tagName).toBe("MAIN")
-      const label = section.getAttribute("aria-labelledby")
-      const name = label
-        ? page.querySelector(`[id="${label}"]`)?.textContent
-        : section.getAttribute("aria-label")
-      expect(name).toBeTruthy()
-    }
   })
 
-  it("offers the download, the app docs and the framework, with declared signals", () => {
-    const cta = (id: string) => page.querySelector(`[data-cta-id="${id}"]`)
-    expect(cta("home_download")?.getAttribute("href")).toBe("/app/download")
-    expect(cta("home_download")?.getAttribute("data-variant")).toBe("accent")
-    expect(cta("home_app_docs")?.getAttribute("href")).toBe("/docs/app")
-    expect(cta("home_download_closing")?.getAttribute("href")).toBe("/app/download")
-    expect(cta("home_app_docs_closing")?.getAttribute("href")).toBe("/docs/app")
-    expect(cta("home_framework")?.getAttribute("href")).toBe("/framework")
-    for (const node of page.querySelectorAll("[data-cta-id]"))
-      expect(CTA_IDS as readonly (string | null)[]).toContain(node.getAttribute("data-cta-id"))
-    for (const node of page.querySelectorAll("[data-signal-surface]"))
-      expect(SIGNAL_SURFACES as readonly (string | null)[]).toContain(
-        node.getAttribute("data-signal-surface"),
-      )
+  it("never skips a heading level", () => {
+    const levels = all("h1, h2, h3, h4").map((h) => Number(h.tagName[1]))
+    for (const [index, level] of levels.entries())
+      expect(level - (levels[index - 1] ?? 0)).toBeLessThanOrEqual(1)
   })
 
-  it("draws the app as named images with nothing focusable inside", () => {
-    const images = [...page.querySelectorAll("[role='img']")]
-    // The window, the film, and every capability but Attended, whose request can be answered.
-    expect(images).toHaveLength(2 + capabilities.length - 1)
-    expect(images[0]?.getAttribute("aria-label")).toBe(APP_WINDOW_LABEL)
-    for (const phrase of ["Need", "need you", "Allow once", "support-bot", "step three of four"])
-      expect(APP_WINDOW_LABEL.toLowerCase()).toContain(phrase.toLowerCase())
-    for (const image of images) {
-      expect(image.getAttribute("aria-label")?.length).toBeGreaterThan(80)
-      expect(image.querySelector("a, button, input, [tabindex]")).toBeNull()
-      expect([...image.children].every((c) => c.getAttribute("aria-hidden") === "true")).toBe(true)
-    }
-  })
-
-  it("offers one pause for the window, outside the picture and untracked", () => {
-    const section = page.querySelector("section[aria-label='The Agent Workspace window']")
-    const buttons = [...(section?.querySelectorAll("button") ?? [])]
-    expect(buttons.map((button) => button.getAttribute("aria-label"))).toEqual([
-      "Pause the animation",
+  it("has at most one lime button in a section, and unique ids", () => {
+    const lime = sections().map((s) => all('[data-variant="accent"]', s).map(text))
+    expect(lime.filter((labels) => labels.length)).toEqual([
+      ["Download for Mac"],
+      ["Download for Mac"],
+      ["Download for Mac"],
     ])
-    expect(buttons[0]?.closest("[role='img']")).toBeNull()
-    expect(buttons[0]?.hasAttribute("data-cta-id")).toBe(false)
-    // The run repeats, so it is never read out.
-    expect(section?.querySelector("[role='status'], [aria-live]")).toBeNull()
+    for (const button of all('[data-variant="accent"]'))
+      expect(button.getAttribute("href")).toBe("/app/download")
+    const ids = all("[id]").map((element) => element.id)
+    expect(new Set(ids).size).toBe(ids.length)
+    for (const element of all("[aria-labelledby]"))
+      expect(ids).toContain(element.getAttribute("aria-labelledby"))
   })
 
-  it("plays the film between the heading and Synced, with no heading of its own", () => {
-    const section = page.querySelector("section[aria-labelledby='capabilities-title']")
-    const film = section?.querySelector("[role='group'][aria-label='Film']")
-    expect(film?.previousElementSibling?.querySelector("h2")?.id).toBe("capabilities-title")
-    expect(film?.nextElementSibling?.querySelector("article h3")?.textContent).toBe("Synced.")
-    expect(film?.querySelector("h1, h2, h3")).toBeNull()
-    expect(section?.querySelectorAll("h2")).toHaveLength(1)
-    expect(film?.querySelector("[role='img']")?.getAttribute("aria-label")).toBe(FILM_LABEL)
-    // Sound is offered once the narrated film is published (filmSource).
-    const { chapters, cues, narrated } = filmSource()
-    const names = [...(film?.querySelectorAll("button") ?? [])].map(
-      (b) => b.getAttribute("aria-label") ?? b.textContent,
+  it("reports every exit with a declared id", () => {
+    const ids = all("[data-cta-id]").map((e) => e.getAttribute("data-cta-id"))
+    for (const id of ids) expect(CTA_IDS as readonly (string | null)[]).toContain(id)
+    for (const link of all("main a"))
+      expect(link.getAttribute("data-cta-id"), link.outerHTML).toBeTruthy()
+    // Each id is one exit, but for the articles, which share theirs.
+    const single = ids.filter((id) => id !== "home_article")
+    expect(new Set(single).size).toBe(single.length)
+    // And no declared id is left without its exit.
+    for (const id of CTA_IDS.filter((name) => name.startsWith("home_"))) expect(ids).toContain(id)
+    expect(page.querySelector("main")?.getAttribute("data-signal-surface")).toBe("home")
+  })
+
+  it("links to docs pages and sections that exist", () => {
+    for (const link of all('main a[href^="/docs/app"]')) {
+      const [path = "", hash] = (link.getAttribute("href") ?? "").split("#")
+      const source = doc(path)
+      if (hash === undefined) continue
+      const slugger = new GithubSlugger()
+      const headings = [...source.matchAll(/^#{1,6} (.+)$/gm)].map((m) => slugger.slug(m[1] ?? ""))
+      expect(headings, link.outerHTML).toContain(hash)
+    }
+  })
+
+  it("makes no claim the app cannot keep, and has no dashes", () => {
+    const copy = text(page) + HERO_FILM + JSON.stringify(capabilities)
+    expect(copy).not.toContain("\u2014")
+    expect(copy).not.toMatch(
+      /App Store|TestFlight|end-to-end|open source|in the cloud|your team|everything stays|every version|every save|telemetry/i,
     )
+  })
+
+  it("says the iPhone app is coming soon wherever it is named", () => {
+    const places = all("article, li, details").filter((n) => /iPhone app/.test(text(n)))
+    expect(places.length).toBeGreaterThan(1)
+    for (const place of places) expect(text(place)).toMatch(/coming soon/i)
+  })
+})
+
+describe("the hero", () => {
+  const hero = (filmReady: boolean) => {
+    const element = document.createElement("div")
+    element.innerHTML = renderToStaticMarkup(<HomeHero filmReady={filmReady} />)
+    return element
+  }
+
+  it("says what the app is, where to get it and what it needs", () => {
+    const element = hero(false)
+    expect(text(element)).toContain(
+      "Dropbox for agents. Follow Codex, Claude Code and your B4 agents in one window, and answer the ones waiting on you.",
+    )
+    expect(all("a", element).map((a) => a.getAttribute("href"))).toEqual([
+      "/app/download",
+      "/docs/app",
+      "https://github.com/cacheplane/b4app",
+    ])
+    expect(text(element)).toContain("Free to download")
+    expect(text(element)).toContain("Apple silicon, macOS 26 or later")
+    expect(doc("/docs/app/install")).toContain("a Mac with Apple Silicon running macOS 26 or later")
+  })
+
+  it("has its film once there is one, and no gap for it before", () => {
+    expect(hero(false).querySelector("video, img")).toBeNull()
+    const film = hero(true)
+    expect(film.querySelector("video")?.getAttribute("aria-label")).toBe(HERO_FILM)
+    expect(film.querySelector("img")?.getAttribute("src")).toBe("/media/home/app-hero-wide.png")
+    // The page shows whichever is true of the files.
+    expect(sectionNamed(HERO).querySelector("video") !== null).toBe(clipReady("hero"))
+  })
+})
+
+describe("the marks", () => {
+  it("name the products, and draw only marks that have a file", () => {
+    const band = sectionNamed("What Agent Workspace works with")
+    expect(all("ul", band).map((list) => all("a", list).map(text))).toEqual([
+      ["Codex", "Claude Code", "B4"],
+      ["Passkey", "Apple"],
+      ["Direct download", "Homebrew"],
+      ["LangSmith"],
+    ])
+    for (const { slug, nameOnly } of WORKS_WITH.flatMap(({ items }) => items))
+      if (!nameOnly)
+        expect(readFileSync(resolve(web, `public/logos/${slug}.svg`), "utf8")).toContain("<svg")
+  })
+})
+
+describe("the capabilities", () => {
+  const size = { width: 1480, height: 1200, natural: 740 }
+  const card = (id: CapabilityId, filmReady: boolean, shot: boolean) => {
+    const capability = capabilities.find((c) => c.id === id)
+    if (!capability) throw new Error(id)
+    const element = document.createElement("div")
+    element.innerHTML = renderToStaticMarkup(
+      <HomeCapabilityCard
+        capability={capability}
+        filmReady={filmReady}
+        shotSize={shot ? size : null}
+      />,
+    )
+    const inputs = all("input", element) as HTMLInputElement[]
+    return {
+      element,
+      choices: inputs.map((input) => text(input.closest("label"))),
+      chosen: inputs.filter((i) => i.hasAttribute("checked")).map((i) => i.value),
+    }
+  }
+
+  it("each have a title, at most two sentences and their docs", () => {
+    expect(all("article h3").map(text)).toEqual([
+      "Together.",
+      "Attended.",
+      "Readable.",
+      "Organized.",
+      "Saved.",
+      "Previewed.",
+    ])
+    for (const { copy, link, film, shot } of capabilities) {
+      expect(copy.match(/\.(?= [A-Z]|$)/g)?.length).toBeLessThanOrEqual(2)
+      expect(link.href).toMatch(/^\/docs\/app/)
+      expect(film.length).toBeGreaterThan(80)
+      expect(shot.alt.length).toBeGreaterThan(40)
+    }
+  })
+
+  it("offer the film, the app and a demo, in that order, and open on the first", () => {
+    const full = card("attended", true, true)
+    expect(full.choices).toEqual(["Film", "In the app", "Try it"])
+    expect(full.chosen).toEqual(["film"])
+    expect(full.element.querySelector("video")?.getAttribute("aria-label")).toBe(
+      capabilities.find(({ id }) => id === "attended")?.film,
+    )
+    expect(full.element.querySelector("picture img")?.getAttribute("src")).toBe(
+      "/media/home/app-attended-wide.png",
+    )
+    const figure = full.element.querySelector("figure")
+    expect(figure?.getAttribute("style")).toBe("max-width:740px")
+    expect(figure?.querySelector("img")?.getAttribute("src")).toContain("shot-attended.png")
+    expect(card("together", true, true).choices).toEqual(["Film", "In the app"])
+  })
+
+  it("fall back to the next view that exists", () => {
+    const shot = card("saved", false, true)
+    expect(shot.choices).toEqual(["In the app", "Try it"])
+    expect(shot.chosen).toEqual(["shot"])
+    expect(shot.element.querySelector("video")).toBeNull()
+    // One view needs no switch, and no view leaves no empty box.
+    const demo = card("saved", false, false)
+    expect(demo.choices).toEqual([])
+    expect(text(demo.element)).toContain("Project sync")
+    expect(demo.element.querySelector('[data-action="replay"]')).not.toBeNull()
+    expect(card("together", false, false).element.querySelector("article")?.children).toHaveLength(
+      1,
+    )
+    expect(card("together", true, false).element.querySelector("fieldset")).toBeNull()
+  })
+
+  it("show on the page what is published, and nothing that is not", () => {
+    for (const { id } of capabilities) {
+      const article = page.querySelector(`[aria-labelledby="capability-${id}"]`)
+      expect(article?.querySelector("video") !== null, `${id} film`).toBe(clipReady(id))
+      const shot = shotFor(id)
+      expect(article?.querySelector("figure") !== null, `${id} capture`).toBe(shot !== null)
+      if (!shot) continue
+      const png = readFileSync(resolve(web, `public/media/home/shot-${id}.png`))
+      expect([png.readUInt32BE(16), png.readUInt32BE(20)], id).toEqual([shot.width, shot.height])
+    }
+  })
+
+  it("find a film only with all its files, and a capture only with its size", () => {
+    const directory = mkdtempSync(join(tmpdir(), "home-media-"))
+    try {
+      expect(shotFor("saved", directory)).toBeNull()
+      for (const file of ["wide.mp4", "tall.mp4", "wide.png"])
+        writeFileSync(join(directory, `app-saved-${file}`), "")
+      expect(clipReady("saved", directory)).toBe(false)
+      writeFileSync(join(directory, "app-saved-tall.png"), "")
+      expect(clipReady("saved", directory)).toBe(true)
+      writeFileSync(join(directory, "shot-saved.png"), "")
+      expect(shotFor("saved", directory)).toBeNull()
+      writeFileSync(
+        join(directory, "shots.json"),
+        JSON.stringify({ shots: { "shot-saved.png": { width: 1480, height: 1200, scale: 2 } } }),
+      )
+      expect(shotFor("saved", directory)).toEqual(size)
+      expect(shotFor("together", directory)).toBeNull()
+    } finally {
+      rmSync(directory, { recursive: true, force: true })
+    }
+  })
+
+  it("hide every view but the chosen one, the demo included", () => {
+    const css = readFileSync(resolve(__dirname, "../framework/framework.module.css"), "utf8")
+    expect(css).toContain(
+      '.views:has([value="demo"]:checked) > [data-view]:not([data-view="demo"])',
+    )
+  })
+
+  it("keep the request that can be answered as a group with real buttons and a status", () => {
+    const { element } = card("attended", false, false)
+    const group = element.querySelector("[role='group']")
+    expect(group?.getAttribute("aria-label")).toContain("sample request")
+    const buttons = all("button", group as Element) as HTMLButtonElement[]
+    expect(buttons.map(text)).toEqual(["Allow once", "Deny", "Hide"])
+    // Nothing answers before JavaScript runs, so nothing offers to.
+    expect(buttons.every(({ disabled }) => disabled)).toBe(true)
+    expect(all("[role='status']", element)).toHaveLength(1)
+  })
+
+  it("say what the docs say", () => {
+    const work = doc("/docs/app/manage-work")
+    expect(work).toContain("a title based on its first message")
+    expect(work).toContain("Use the command palette to search conversation titles")
+    const b4 = doc("/docs/app/b4-agents")
+    expect(b4).toContain("**Restore…** to copy one into a new folder")
+    expect(b4).toContain("If your hub's operator has granted previews for a project")
+    expect(b4).toContain("Publishing stays manual")
+  })
+})
+
+describe("the quick start", () => {
+  it("has four steps, in the words of the docs", () => {
+    const start = sectionNamed("Set up in four steps.")
+    expect(all("ol > li > h3", start).map((h) => text(h).replace(/^\d/, ""))).toEqual([
+      "Download the app",
+      "Sign in",
+      "Connect an agent",
+      "Send a first request",
+    ])
+    expect(text(start.querySelector("pre"))).toBe(HOMEBREW)
+    expect(doc("/docs/app/install")).toContain(`\`\`\`sh\n${HOMEBREW}\n\`\`\``)
+    expect(text(start.querySelector("blockquote"))).toBe(FIRST_REQUEST)
+    expect(doc("/docs/app/first-conversation")).toContain(`> ${FIRST_REQUEST}\n`)
+  })
+
+  it("copies the commands as an install signal from this page, and the request as it is", async () => {
+    const writeText = vi.fn(async () => {})
+    Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText } })
+    const container = document.createElement("div")
+    document.body.replaceChildren(container)
+    root = createRoot(container)
+    await act(async () => root?.render(<HomeQuickStart />))
+    await act(async () => container.querySelector<HTMLElement>("[data-code-copy]")?.click())
+    expect(writeText).toHaveBeenLastCalledWith(HOMEBREW)
+    expect(vi.mocked(track).mock.calls).toEqual([
+      ["site:install_command_copy_click", { surface: "home" }],
+      ["site:install_command_copied", { surface: "home" }],
+    ])
+    await act(async () =>
+      container.querySelector<HTMLElement>('[data-cta-id="home_copy_request"]')?.click(),
+    )
+    expect(writeText).toHaveBeenLastCalledWith(FIRST_REQUEST)
+  })
+})
+
+describe("the rest", () => {
+  it("plays the narrated film under Build your own, with its chapters and sound", () => {
+    const section = sectionNamed("An agent is a folder.")
+    const film = section.querySelector("[role='group'][aria-label='Film']")
+    expect(film?.querySelector("h1, h2, h3")).toBeNull()
+    expect(film?.querySelector("[role='img']")?.getAttribute("aria-label")).toBe(FILM_LABEL)
+    const { chapters, cues, narrated } = filmSource()
+    const names = all("button", film as Element).map((b) => b.getAttribute("aria-label") ?? text(b))
     expect(names).toEqual([
       ...(narrated ? ["Sound off · Turn on", "Play with sound"] : []),
       ...chapters.map(({ label }) => label),
@@ -107,51 +365,44 @@ describe("home page", () => {
       "Subtitles",
       ...(narrated ? ["Sound"] : []),
     ])
-    const lines = [...(film?.querySelectorAll("ol:last-child li") ?? [])].map(
-      (li) => li.textContent,
-    )
-    expect(lines).toEqual(cues.map(({ text }) => text))
-    // What a preview needs, in the film's own words.
+    const lines = all("ol:last-child li", film as Element).map(text)
+    expect(lines).toEqual(cues.map((cue) => cue.text))
     expect(lines.join(" ")).toContain("once the operator approves it")
-    expect(film?.querySelector("[data-current]")).toBeNull()
+    expect(section.querySelector('a[href="/framework"]')).not.toBeNull()
   })
 
-  it("does not narrate its own demos", () => {
-    expect(page.textContent).not.toMatch(/Try it|sample request\.|sped up|as generation 12\./)
+  it("says where the work runs", () => {
+    expect(all("ol > li h3", sectionNamed("Your Mac does the work.")).map(text)).toEqual([
+      "Your Mac runs the agents",
+      "The hub stores and relays",
+      "Your phone shows and answers",
+    ])
   })
 
-  it("names the request that can be answered as a group, with real buttons and a status", () => {
-    const group = page.querySelector("article [role='group']")
-    expect(group?.getAttribute("aria-label")).toContain("sample request")
-    const buttons = [...(group?.querySelectorAll("button") ?? [])]
-    expect(buttons.map((button) => button.textContent)).toEqual(["Allow once", "Deny", "Hide"])
-    // Nothing answers before JavaScript runs, so nothing offers to.
-    expect(buttons.every((button) => button.disabled)).toBe(true)
-    expect(page.querySelectorAll("article [role='status']")).toHaveLength(1)
-  })
-
-  it("links every capability to its own section of the app docs", () => {
-    for (const { id, link } of capabilities) expect(link?.href, id).toMatch(/^\/docs\/app\//)
-    expect(capabilities.find(({ id }) => id === "versioned")?.link?.href).toBe(
-      "/docs/app/b4-agents#history-and-restore",
+  it("says what stays, what syncs and which account is which", () => {
+    const yours = sectionNamed("Know what goes where.")
+    expect(all("li h3", yours).map(text)).toEqual([
+      "On your Mac.",
+      "On the hub.",
+      "In separate accounts.",
+    ])
+    expect(text(yours)).toContain("they can include file contents or command output")
+    expect(doc("/docs/app/accounts-and-data")).toContain(
+      "Conversation sync does not copy your project files",
     )
   })
 
-  it("shows only what the app shows", () => {
-    const window = page.querySelector("[role='img']")?.textContent ?? ""
-    // b4app D-391 and D-399: no thread header or menu, no sync status, one plain field.
-    expect(window).not.toMatch(/Generation|Saved|···|Message Codex/)
-    expect(window).toContain("Message")
-    const visuals = [...page.querySelectorAll("article [role='img']")].map((v) => v.textContent)
-    // The restore form and the snapshot list are different screens.
-    expect(visuals[1]).toContain("Snapshot history")
-    expect(visuals[1]).not.toContain("Restore copy")
-    expect(visuals[2]).toContain("a grant from the Hub operator")
-    expect(visuals[3]).toContain("Message Codex")
+  it("answers for someone with Codex or Claude Code first, then Project sync", () => {
+    expect(all("summary").map(text)).toEqual(questions.map(({ question }) => question))
+    expect(questions[0]?.question).toBe("Which agents work with it?")
+    expect(questions.slice(-2).every(({ link }) => link.ctaId.includes("sync"))).toBe(true)
+    expect(doc("/docs/app/codex")).toContain(
+      "do not expect your existing terminal conversations to be imported automatically",
+    )
   })
 
   it("states the limits of Project sync", () => {
-    const text = page.querySelector("[aria-labelledby='questions-title']")?.textContent ?? ""
+    const answers = text(sectionNamed("Good to know."))
     for (const limit of [
       "@langchain/langgraph-sdk",
       "npm workspaces",
@@ -159,58 +410,12 @@ describe("home page", () => {
       "package-lock.json",
       "8 folders",
     ])
-      expect(text).toContain(limit)
-    expect(page.textContent).not.toMatch(/every version|every save/i)
+      expect(answers).toContain(limit)
   })
 
-  it("shows tested source files, not retyped ones", () => {
-    expect(page.querySelector("[role='img'] pre")?.textContent).toBe(tourSources.greet.trimEnd())
-    const panel = page.querySelector("[data-code-frame]")
-    expect(panel?.textContent).toContain("src/app/hello/index.ts")
-    expect(panel?.textContent).toContain("export default agent({")
-  })
-
-  it("names what a B4 agent is made of, and the command that scaffolds one", () => {
-    const build = page.querySelector("[aria-labelledby='build-title']")?.textContent?.toLowerCase()
-    for (const word of [
-      "typescript",
-      "tools",
-      "planning",
-      "memory",
-      "skills",
-      "subagents",
-      "evals",
-    ])
-      expect(build).toContain(word)
-    expect(build).toContain("npm create b4-app@latest my-agent")
-  })
-
-  it("lists five capabilities and marks the iPhone app as coming soon wherever it is sold", () => {
-    expect(texts("article h3")).toEqual([
-      "Synced.",
-      "Versioned.",
-      "Previewed.",
-      "Attended.",
-      "Everywhere.",
-    ])
-    for (const node of page.querySelectorAll("article, li, details")) {
-      const text = node.textContent ?? ""
-      if (/iPhone app/.test(text)) expect(text).toMatch(/coming soon/i)
-    }
-    expect(texts("summary")).toEqual(questions.map(({ question }) => question))
-  })
-
-  it("makes no claim the app cannot keep, and uses no em dash", () => {
-    const text = page.textContent ?? ""
-    expect(text).not.toContain("—")
-    expect(text).not.toMatch(
-      /App Store|TestFlight|end-to-end|open source|in the cloud|your team|everything stays/i,
-    )
-  })
-
-  it("links the three latest posts", () => {
+  it("links the three newest current posts", () => {
     expect(
-      page.querySelectorAll("[aria-labelledby='articles-title'] li a[href^='/blog/']"),
-    ).toHaveLength(3)
+      all("h3 a", sectionNamed("Notes from building it.")).map((a) => a.getAttribute("href")),
+    ).toEqual(currentArticles(getAllPosts(), 3).map(({ slug }) => `/blog/${slug}`))
   })
 })

@@ -37,7 +37,18 @@ describe("logo data", () => {
         "Models",
         ["OpenAI", "Anthropic", "Google", "Mistral", "Groq", "xAI", "Ollama", "OpenRouter"],
       ],
-      ["Clients", ["Agent Workspace", "Threadplane", "React", "Angular", "Agent Protocol", "AG-UI", "CopilotKit"]],
+      [
+        "Clients",
+        [
+          "Agent Workspace",
+          "Threadplane",
+          "React",
+          "Angular",
+          "Agent Protocol",
+          "AG-UI",
+          "CopilotKit",
+        ],
+      ],
       ["Storage", ["SQLite", "Postgres", "pgvector"]],
       ["Runs on", ["LangSmith", "Node", "Hono", "Vercel", "Docker", "Kubernetes"]],
     ])

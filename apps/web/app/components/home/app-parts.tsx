@@ -4,10 +4,10 @@ import { type MarkState, StateMark } from "./marks"
 import v from "./visuals.module.css"
 
 /* Pieces of the Agent Workspace interface shared by the window and the
-   capability visuals. All of it is a picture, spans and never controls, except
+   two demos. All of it is a picture, spans and never controls, except
    what ApprovalDemo passes in. */
 
-/** A capability card's picture: one named image to assistive technology. */
+/** A demo's picture: one named image to assistive technology. */
 export function Visual({
   label,
   children,
@@ -79,7 +79,7 @@ export function CountTiles({
   )
 }
 
-/** The one request every picture shows, on the Mac and on the phone. */
+/** The one request every picture shows. */
 export const APPROVAL = {
   thread: "Run the migration",
   command: "npm run migrate",

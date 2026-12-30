@@ -1,27 +1,50 @@
+import type { CtaId } from "../../lib/analytics/events"
 import { SiteLink } from "../ui/SiteLink"
 import styles from "./framework.module.css"
 import { InlineCopy } from "./InlineCopy"
-import { questions } from "./question-list"
+import { type Question, questions } from "./question-list"
 
-export function Questions() {
+interface QuestionLink {
+  readonly label: string
+  readonly href: string
+  readonly ctaId: CtaId
+}
+
+/** Heading on the left, questions that open on the right. */
+export function QuestionList({
+  title,
+  lead,
+  all,
+  items,
+}: {
+  readonly title: string
+  readonly lead: string
+  readonly all: QuestionLink
+  /** An answer is one paragraph, or a few. */
+  readonly items: readonly (Omit<Question, "answer"> & {
+    readonly answer: string | readonly string[]
+  })[]
+}) {
   return (
     <section data-ui="section" aria-labelledby="questions-title">
       <div data-ui="container" className={styles.split}>
         <div data-ui="section-heading">
-          <h2 id="questions-title">Before you adopt it.</h2>
-          <p>How it fits with LangGraph, production and Agent Workspace.</p>
-          <SiteLink href="/docs/faq" data-ui="text-link" data-cta-id="framework_all_questions">
-            All questions
+          <h2 id="questions-title">{title}</h2>
+          <p>{lead}</p>
+          <SiteLink href={all.href} data-ui="text-link" data-cta-id={all.ctaId}>
+            {all.label}
           </SiteLink>
         </div>
         <div className={styles.questions}>
-          {questions.map(({ question, answer, link }) => (
+          {items.map(({ question, answer, link }) => (
             <details key={question}>
               <summary>{question}</summary>
               <div>
-                <p>
-                  <InlineCopy text={answer} />
-                </p>
+                {(typeof answer === "string" ? [answer] : answer).map((paragraph) => (
+                  <p key={paragraph}>
+                    <InlineCopy text={paragraph} />
+                  </p>
+                ))}
                 <SiteLink href={link.href} data-ui="text-link" data-cta-id={link.ctaId}>
                   {link.label}
                 </SiteLink>
@@ -31,5 +54,16 @@ export function Questions() {
         </div>
       </div>
     </section>
+  )
+}
+
+export function Questions() {
+  return (
+    <QuestionList
+      title="Before you adopt it."
+      lead="How it fits with LangGraph, production and Agent Workspace."
+      all={{ label: "All questions", href: "/docs/faq", ctaId: "framework_all_questions" }}
+      items={questions}
+    />
   )
 }

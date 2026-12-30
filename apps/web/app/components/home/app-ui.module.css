@@ -1,5 +1,5 @@
 /* Agent Workspace's interface, redrawn: the pieces shared by the window and
-   the capability visuals. Sizes are the app's own points (b4app
+   the two demos. Sizes are the app's own points (b4app
    Sources/WorkspaceUI/Theme and Sidebar), not this site's type ranks, so they
    are written here and nowhere else. Colours the site does not have are the
    --app-* tokens in styles/tokens.css. */
@@ -44,9 +44,8 @@
   stroke: var(--color-relay);
   stroke-width: 1.6;
 }
-/* The step the agent is on. It turns three times and rests where nothing on the
-   page can pause it (WCAG 2.2.2: 5s). Home's window has a pause control, so there
-   it turns for as long as the run plays (app-window.module.css). */
+/* The step the agent is on. It turns three times and rests, since nothing on the
+   page can pause it (WCAG 2.2.2: 5s). */
 @media (prefers-reduced-motion: no-preference) {
   .mark[data-turning] {
     animation: turn 1.6s linear 3;

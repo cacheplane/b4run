@@ -1,16 +1,24 @@
 import styles from "./framework.module.css"
 import { LogoMark } from "./LogoMark"
-import { LOGO_ROWS, logoCtaId } from "./logos"
+import { LOGO_ROWS, type Logo, type LogoRow, logoCtaId } from "./logos"
 
-/** What B4 works with, one row per kind. */
-export function LogoBand() {
+/** What the page's product works with, one row per kind. */
+export function LogoBand({
+  title = "What B4 works with",
+  rows = LOGO_ROWS,
+  ctaIdOf = (logo) => logoCtaId("logo", logo),
+}: {
+  readonly title?: string
+  readonly rows?: readonly LogoRow[]
+  readonly ctaIdOf?: (logo: Logo) => string
+}) {
   return (
     <section data-ui="section" aria-labelledby="works-with-title">
       <div data-ui="container">
         <h2 id="works-with-title" className="sr-only">
-          What B4 works with
+          {title}
         </h2>
-        {LOGO_ROWS.map(({ label, items }) => {
+        {rows.map(({ label, items }) => {
           const id = `works-with-${label.toLowerCase().replaceAll(" ", "-")}`
           return (
             <div key={label} className={styles.logoRow}>
@@ -19,7 +27,7 @@ export function LogoBand() {
                 <ul aria-labelledby={id}>
                   {items.map((logo) => (
                     <li key={logo.slug}>
-                      <LogoMark logo={logo} ctaId={logoCtaId("logo", logo)} />
+                      <LogoMark logo={logo} ctaId={ctaIdOf(logo)} />
                     </li>
                   ))}
                 </ul>

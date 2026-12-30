@@ -1,6 +1,6 @@
 import type { ReactNode } from "react"
 import { Button } from "../ui/Button"
-import styles from "./app-window.module.css"
+import styles from "./home-film.module.css"
 
 /** An animation plays while this much of it shows, or it fills this much of the screen. */
 const VISIBLE = 1 / 3

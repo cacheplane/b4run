@@ -49,7 +49,7 @@ const ROUTES: readonly Route[] = [
 const SCROLL_REGIONS = [
   "[data-prose-table]", // docs and blog tables
   "pre", // code blocks
-  'figure > section[aria-label$="Screenshot"]', // the framework page's captures, on a phone
+  'figure > section[aria-label$="Screenshot"]', // the landing pages' captures, on a phone
   "[data-code-tabs]", // a code group's file tabs
   '[data-ui="copy-command"] > button > span', // a command stays on one line
   'figure > section[aria-label$=", diagram"]', // blog architecture diagrams
@@ -189,60 +189,123 @@ test(`/ film as a list under reduced motion`, async ({ page }) => {
   expectNone(problems, "console errors")
 })
 
-test.describe("the framework page", () => {
+/**
+ * The two landing pages, and the tallest each may be on a 375px phone. Under
+ * reduced motion the home page also lists its narrated film's 15 lines.
+ */
+const LANDINGS = [
+  { path: "/", tallest: 14_000 },
+  { path: "/framework", tallest: 12_500 },
+] as const
+
+for (const { path, tallest } of LANDINGS) {
+  test.describe(`the landing page ${path}`, () => {
+    test.use({ contextOptions: { reducedMotion: "reduce" } })
+
+    for (const width of [320, 375, 768, 1024, 1440]) {
+      test(`stays still and in bounds at ${width}px`, async ({ page }) => {
+        await page.setViewportSize({ width, height: 900 })
+        await page.addInitScript(() => {
+          const shifts: number[] = []
+          Object.assign(window, { shifts })
+          new PerformanceObserver((list) => {
+            for (const entry of list.getEntries())
+              shifts.push((entry as PerformanceEntry & { value: number }).value)
+          }).observe({ type: "layout-shift", buffered: true })
+        })
+        const problems = await open(page, { path })
+
+        // Bring every lazy image in before measuring.
+        await page.evaluate(async () => {
+          for (let y = 0; y < document.body.scrollHeight; y += 500) {
+            window.scrollTo(0, y)
+            await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))
+          }
+          window.scrollTo(0, 0)
+        })
+        const main = page.locator("main")
+        // Zero to two decimal places. What is left is the web font replacing its fallback in
+        // the header and the command chip, a few pixels sideways.
+        expect(
+          await page.evaluate(() =>
+            (window as unknown as { shifts: number[] }).shifts.reduce((a, b) => a + b, 0),
+          ),
+        ).toBeLessThan(0.0015)
+        expectNone(await overflow(page), "elements past the viewport's edge")
+        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
+        if (width < 1024) {
+          expectNone(await main.evaluate(touchTargetViolations), "touch targets")
+        }
+        if (width === 375) {
+          expect(
+            await page.evaluate(() => document.documentElement.scrollHeight),
+          ).toBeLessThanOrEqual(tallest)
+        }
+        if (width === 1440) {
+          const film = await main
+            .locator("section")
+            .first()
+            .locator("img:visible")
+            .first()
+            .boundingBox()
+          expect(film && film.y + film.height).toBeLessThan(900)
+        }
+        expectNone(problems, "console errors")
+      })
+    }
+  })
+}
+
+test.describe("the home page's capabilities", () => {
   test.use({ contextOptions: { reducedMotion: "reduce" } })
 
-  for (const width of [320, 375, 768, 1024, 1440]) {
-    test(`stays still and in bounds at ${width}px`, async ({ page }) => {
-      await page.setViewportSize({ width, height: 900 })
-      await page.addInitScript(() => {
-        const shifts: number[] = []
-        Object.assign(window, { shifts })
-        new PerformanceObserver((list) => {
-          for (const entry of list.getEntries())
-            shifts.push((entry as PerformanceEntry & { value: number }).value)
-        }).observe({ type: "layout-shift", buffered: true })
-      })
-      const problems = await open(page, { path: "/framework" })
+  test("shows one view of each on a phone, and switches it", async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 })
+    const problems = await open(page, { path: "/" })
+    const cards = page.getByRole("article")
+    await expect(cards).toHaveCount(6)
+    for (const card of await cards.all()) {
+      const views = card.locator("[data-view]")
+      for (const radio of await card.getByRole("radio").all()) {
+        await radio.check()
+        await expect(views.filter({ visible: true })).toHaveCount(1)
+        await expect(
+          card.locator(`[data-view="${await radio.getAttribute("value")}"]`),
+        ).toBeVisible()
+        expectNone(await overflow(page), "elements past the viewport's edge")
+      }
+    }
+    const attended = page.getByRole("article", { name: "Attended." })
+    await attended.getByRole("radio", { name: "Try it" }).check()
+    await attended.getByRole("button", { name: "Allow once" }).click()
+    await expect(attended.getByRole("status")).toContainText("Allowed once.")
+    expectNone(problems, "console errors")
+  })
+})
 
-      // Bring every lazy image in before measuring.
-      await page.evaluate(async () => {
-        for (let y = 0; y < document.body.scrollHeight; y += 500) {
-          window.scrollTo(0, y)
-          await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))
-        }
-        window.scrollTo(0, 0)
-      })
-      const main = page.locator("main")
-      // Zero to two decimal places. What is left is the web font replacing its fallback in
-      // the header and the command chip, a few pixels sideways.
-      expect(
-        await page.evaluate(() =>
-          (window as unknown as { shifts: number[] }).shifts.reduce((a, b) => a + b, 0),
-        ),
-      ).toBeLessThan(0.0015)
-      expectNone(await overflow(page), "elements past the viewport's edge")
-      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
-      if (width < 1024) {
-        expectNone(await main.evaluate(touchTargetViolations), "touch targets")
-      }
-      if (width === 375) {
-        expect(
-          await page.evaluate(() => document.documentElement.scrollHeight),
-        ).toBeLessThanOrEqual(12_500)
-      }
-      if (width === 1440) {
-        const film = await main
-          .locator("section")
-          .first()
-          .locator("img:visible")
-          .first()
-          .boundingBox()
-        expect(film && film.y + film.height).toBeLessThan(900)
-      }
-      expectNone(problems, "console errors")
-    })
-  }
+test.describe("the home page without JavaScript", () => {
+  test.use({ javaScriptEnabled: false })
+
+  test("reads in full and still switches views", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await page.goto("/")
+    await expect(page.getByRole("article")).toHaveCount(6)
+    const hero = page.locator("main > section").first()
+    await expect(hero.locator("img")).toBeVisible()
+    await expect(hero.locator("video[src]")).toHaveCount(0)
+    const saved = page.getByRole("article", { name: "Saved." })
+    const poster = saved.locator('img[src$="app-saved-wide.png"]')
+    await expect(poster).toBeVisible()
+    await saved.getByRole("radio", { name: "Try it" }).check()
+    await expect(poster).toBeHidden()
+    await expect(saved.getByRole("img", { name: /Project sync sheet/ })).toBeVisible()
+    await page.getByText("Where do my agents run?").click()
+    await expect(page.getByText("so the Mac has to be awake")).toBeVisible()
+  })
+})
+
+test.describe("the framework page", () => {
+  test.use({ contextOptions: { reducedMotion: "reduce" } })
 
   test("shows one view of each capability on a phone, and switches it", async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 })
@@ -323,45 +386,31 @@ test.describe("layout with motion", () => {
     await expect.poll(playing).toEqual(["/media/framework/durable-wide.mp4"])
   })
 
-  // Home's window plays by itself once enough of it shows. Its steps come from a
-  // timer, so wait for the states and never for a time.
-  for (const width of [375, 1440]) {
-    test(`/ playing at ${width}px`, async ({ page }) => {
-      await page.setViewportSize({ width, height: 900 })
-      const problems = await open(page, { path: "/" })
-      const section = page.getByRole("region", { name: "The Agent Workspace window" })
-      const picture = section.getByRole("img")
-      await picture.evaluate((node) => node.scrollIntoView({ block: "center" }))
-      const size = () =>
-        picture.evaluate((node) => [
-          node.clientWidth,
-          node.clientHeight,
-          document.documentElement.scrollHeight,
-        ])
-      const before = await size()
-
-      const early = section.locator("[data-unasked]")
-      await expect(early).toBeAttached()
-      expect(await size(), "window and page size during the run").toEqual(before)
-      expectNone(await overflow(page), "elements past the viewport's edge")
-      // To the finished picture, then round again.
-      await expect(early).not.toBeAttached({ timeout: 15_000 })
-      expect(await size(), "window and page size after the run").toEqual(before)
-      await expect(early).toBeAttached({ timeout: 15_000 })
-
-      await section.getByRole("button", { name: "Pause the animation" }).click()
-      await expect(section.getByRole("button", { name: "Play the animation" })).toBeVisible()
-      await expect(section.locator("[data-playing]")).not.toBeAttached()
-      const { violations } = await new AxeBuilder({ page })
-        .include('section[aria-label="The Agent Workspace window"]')
-        .analyze()
-      expectNone(
-        violations.map(({ id, impact }) => `${impact} ${id}`),
-        "axe violations while paused",
+  test("/ plays only the film in view, and never loads a hidden one", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await open(page, { path: "/" })
+    const playing = () =>
+      page.evaluate(() =>
+        [...document.querySelectorAll("video")]
+          .filter((video) => !video.paused)
+          .map((video) => video.getAttribute("src")),
       )
-      expectNone(problems, "console errors")
+    const attended = page.getByRole("article", { name: "Attended." })
+    const saved = page.getByRole("article", { name: "Saved." })
+    const centre = (node: Element) => node.scrollIntoView({ block: "center" })
+    // Chosen before the card comes near, so its film has nothing to fetch.
+    await saved.getByRole("radio", { name: "Try it" }).evaluate((radio: HTMLInputElement) => {
+      radio.click()
     })
-  }
+    await attended.locator("video").evaluate(centre)
+    await expect.poll(playing).toEqual(["/media/home/app-attended-wide.mp4"])
+    await attended.getByRole("radio", { name: "Try it" }).check()
+    await expect.poll(playing).not.toContain("/media/home/app-attended-wide.mp4")
+    await saved.getByRole("img", { name: /Project sync sheet/ }).evaluate(centre)
+    await expect(saved.locator("video")).not.toHaveAttribute("src")
+    await saved.getByRole("radio", { name: "Film" }).check()
+    await expect.poll(playing).toEqual(["/media/home/app-saved-wide.mp4"])
+  })
 
   // Not every Chromium build decodes H.264. One that cannot keeps the poster.
   for (const width of [375, 1440]) {
