@@ -99,7 +99,7 @@ describe("sidebar labels", () => {
 describe("no-JS docs navigation", () => {
   it("renders every docs link inside a noscript disclosure", () => {
     const markup = renderToStaticMarkup(createElement(DocsNoScriptNav))
-    expect(markup).toMatch(/^<noscript><style>[^<]*<\/style><details[^>]*data-docs-noscript-nav/)
+    expect(markup).toMatch(/^<noscript><details[^>]*data-docs-noscript-nav/)
     for (const page of DOCS_PAGES) expect(markup).toContain(`href="${page.href}"`)
   })
 })

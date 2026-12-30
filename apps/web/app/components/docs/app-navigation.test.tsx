@@ -64,24 +64,24 @@ describe("app documentation", () => {
       href: "/docs/getting-started",
     })
   })
-  it("renders audience links and app-only navigation on desktop and mobile", () => {
+  it("keeps audience-specific links on desktop and combines topics on mobile", () => {
     const switcher = renderToStaticMarkup(
       createElement(DocsSectionSwitcher, { pathname: "/docs/app/install" }),
     )
     expect(switcher).toContain('href="/docs/app"')
     expect(switcher).toContain('aria-current="true"')
     expect(switcher).toContain('href="/docs/getting-started"')
-    for (const html of [
-      renderToStaticMarkup(
-        createElement(DocsNavGroups, { pathname: "/docs/app/install", variant: "sidebar" }),
-      ),
-      renderToStaticMarkup(
-        createElement(MobileDocsNav, { pathname: "/docs/app/install", onNavigate: () => {} }),
-      ),
-    ]) {
-      expect(html).toContain('href="/docs/app/install"')
-      expect(html).not.toContain('href="/docs/tools"')
-    }
+    const desktop = renderToStaticMarkup(
+      createElement(DocsNavGroups, { pathname: "/docs/app/install", variant: "sidebar" }),
+    )
+    expect(desktop).toContain('href="/docs/app/install"')
+    expect(desktop).not.toContain('href="/docs/tools"')
+    const mobile = renderToStaticMarkup(
+      createElement(MobileDocsNav, { pathname: "/docs/app/install", onNavigate: () => {} }),
+    )
+    expect(mobile).toContain('href="/docs/app/install"')
+    expect(mobile).toContain('href="/docs/tools"')
+    expect(mobile).not.toContain("Documentation audience")
     const fallback = renderToStaticMarkup(createElement(DocsNoScriptNav))
     expect(fallback).toContain('href="/docs/app/install"')
     expect(fallback).toContain('href="/docs/tools"')

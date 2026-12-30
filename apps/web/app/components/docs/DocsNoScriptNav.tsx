@@ -5,8 +5,6 @@ import { navFor, sidebarLabel } from "./nav"
 export function DocsNoScriptNav() {
   return (
     <noscript>
-      {/* Its links render on opening, which needs JavaScript. */}
-      <style>{"[data-docs-menu]{display:none}"}</style>
       <details data-docs-noscript-nav className="lg:hidden mb-6 rounded-menu bg-surface">
         <summary data-ui="nav-group">Documentation menu</summary>
         {DOCS_AREAS.map((area) => (
