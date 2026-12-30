@@ -127,6 +127,15 @@ describe("mdxToMarkdown", () => {
     expect(mdxToMarkdown(source)).toBe("## Install\n### npm\nnpm i\n### pnpm\npnpm add")
   })
 
+  it("keeps the coding instructions and prompt link without the panel markup", () => {
+    expect(
+      mdxToMarkdown(`<PromptPanel>
+Copy the prompt.
+<CopyPromptButton variant="docs" promptSlug="scaffold" />
+</PromptPanel>`),
+    ).toBe("Copy the prompt.\nCopy-ready prompt: https://b4.run/prompts/scaffold")
+  })
+
   it("turns CopyPromptButton into a prompt link", () => {
     expect(
       mdxToMarkdown('<CopyPromptButton variant="docs" label="Copy" promptSlug="scaffold" />'),

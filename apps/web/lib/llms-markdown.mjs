@@ -245,6 +245,7 @@ export function mdxToMarkdown(source, options = {}) {
       if (title !== undefined) subheading(title)
       continue
     }
+    if (trimmed === "<PromptPanel>" || trimmed === "</PromptPanel>") continue
     if (trimmed.startsWith("<CopyPromptButton")) {
       const slug = attribute(trimmed, "promptSlug")
       if (slug !== undefined) push(`Copy-ready prompt: ${SITE_ORIGIN}/prompts/${slug}`)
