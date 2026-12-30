@@ -150,30 +150,25 @@
   border-radius: var(--radius-menu);
   background: var(--color-page);
 }
-.card::before,
-.edge::before {
-  content: "";
-  position: absolute;
-  inset: -1px;
-  padding: 1px;
-  border-radius: inherit;
-  background:
-    radial-gradient(ellipse 48% 65% at 24% 0%, #6f93ff, transparent),
-    linear-gradient(#1746cf, rgb(23 70 207 / 38%), rgb(23 70 207 / 14%));
-  mask:
-    linear-gradient(black 0 0) content-box,
-    linear-gradient(black 0 0);
-  mask-composite: exclude;
-  pointer-events: none;
+.card,
+.edge {
+  border-color: color-mix(in srgb, var(--app-edge) 38%, var(--app-card-rule));
+  border-top-color: var(--app-edge);
+  border-bottom-color: color-mix(in srgb, var(--app-edge) 14%, var(--app-card-rule));
 }
 .card::after,
 .edge::after {
   content: "";
   position: absolute;
-  inset: -1px;
-  border-radius: inherit;
-  box-shadow: 0 -3px 7px -2px rgb(54 103 255 / 32%);
+  inset: -2px -1px 0;
+  border-top: 3px solid var(--app-highlight);
+  border-radius: var(--radius-menu);
+  opacity: 0.52;
+  filter: blur(3px);
   pointer-events: none;
+}
+.edge::after {
+  border-radius: var(--radius-card);
 }
 .cardTitle {
   font-weight: 500;

@@ -86,8 +86,8 @@ function Sidebar({ moment }: { readonly moment: Moment }) {
             >
               <path
                 d="M1 1v25l6.5-6.3 4.5 10 6-2.7-4.6-10H22Z"
-                fill="#111"
-                stroke="white"
+                fill="var(--color-ink)"
+                stroke="var(--color-page)"
                 strokeWidth="1.7"
                 strokeLinejoin="round"
               />

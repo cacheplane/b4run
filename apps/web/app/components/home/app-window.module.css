@@ -277,7 +277,8 @@
 .work {
   position: relative;
   padding: 12px 16px 36px;
-  border: 1px solid var(--color-rule);
+  border-width: 1px;
+  border-style: solid;
   border-radius: var(--radius-card);
 }
 .step {
@@ -635,7 +636,6 @@
     left: 72%;
     z-index: 1;
     pointer-events: none;
-    filter: drop-shadow(0 1px 2px rgb(0 0 0 / 32%));
     animation: approve 1300ms 2700ms both;
   }
   /* The sidebar traces two laps before the steady edge takes over. */
@@ -648,19 +648,20 @@
     overflow: visible;
     pointer-events: none;
     fill: none;
-    stroke: #416fff;
+    stroke: var(--app-trace);
     stroke-width: 1.6;
-    filter: drop-shadow(0 0 3px #6f93ff);
     animation: laps 3500ms linear both;
   }
-  .scene[data-approving] [data-card]::before,
+  .scene[data-approving] [data-card] {
+    animation: lightEdge 800ms 2900ms backwards;
+  }
   .scene[data-approving] [data-card]::after {
-    animation: settle 800ms 2900ms both;
+    animation: settle 800ms 2900ms backwards;
   }
   .live:not([data-playing]) .scene[data-approving] .pointer,
   .live:not([data-playing]) .scene[data-approving] [data-card] [data-tone="ink"],
   .live:not([data-playing]) .scene[data-approving] .trace,
-  .live:not([data-playing]) .scene[data-approving] [data-card]::before,
+  .live:not([data-playing]) .scene[data-approving] [data-card],
   .live:not([data-playing]) .scene[data-approving] [data-card]::after {
     animation-play-state: paused;
   }
@@ -679,12 +680,14 @@
     opacity: 0;
   }
 }
+@keyframes lightEdge {
+  from {
+    border-color: var(--app-card-rule);
+  }
+}
 @keyframes settle {
   from {
     opacity: 0;
-  }
-  to {
-    opacity: 1;
   }
 }
 
