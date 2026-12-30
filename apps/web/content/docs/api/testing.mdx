@@ -28,69 +28,9 @@ import { createAgentHarness, expectFinalMessage, script } from "@b4run/testing"
 
 ### `@b4run/testing`
 
-| Export | Responsibility |
-|---|---|
-| `Aimock` | Control an aimock server. |
-| `createAimock` | Start an aimock server. |
-| `runCheckpointerConformance` | Register checkpointer conformance tests. |
-| `fakeEmbedder` | Create deterministic test embeddings. |
-| `AimockFixture` | Describe one model fixture. |
-| `AimockResponse` | Describe a fixture response. |
-| `AimockToolCall` | Describe a fixture tool call. |
-| `FixtureSet` | Collect aimock fixtures. |
-| `ScriptBuilder` | Build fixtures fluently. |
-| `script` | Start a fixture script. |
-| `loadFixtures` | Load fixtures from disk. |
-| `writeFixtures` | Write fixtures to disk. |
-| `AgentHarness` | Drive an agent route in-process. |
-| `AgentHarnessOptions` | Configure an agent harness. |
-| `AgentHarnessMiddlewareContext` | Supply the middleware context as a value or per-turn factory. |
-| `AgentHarnessRunInfo` | Describe the turn a middleware context factory is evaluated for. |
-| `createAgentHarness` | Create an agent harness. |
-| `ThreadAccessCheckSpec` | Describe one thread-access case to exercise. |
-| `ThreadAccessHarness` | Drive a thread access policy in-process. |
-| `createThreadAccessHarness` | Create a thread access harness. |
-| `AgentProtocolInjector` | Drive Agent Protocol requests in-process. |
-| `createAgentProtocolInjector` | Create an Agent Protocol injector. |
-| `InjectResult` | Describe an injected response. |
-| `expectFinalMessage` | Assert final output. |
-| `expectInterrupt` | Assert an interrupt. |
-| `expectNoInterrupt` | Assert no interrupt. |
-| `expectNoToolErrors` | Assert successful tool results. |
-| `expectOffloaded` | Assert result offloading. |
-| `expectPlan` | Assert plan state. |
-| `expectState` | Assert route state. |
-| `expectStreamedTokens` | Assert token streaming. |
-| `expectSubagent` | Assert subagent behavior. |
-| `expectSystemPrompt` | Assert the effective system prompt. |
-| `expectToolCalled` | Assert a tool call. |
-| `expectToolSequence` | Assert tool-call order. |
-| `InterruptInfo` | Describe a collected interrupt. |
-| `SubagentEvent` | Describe a subagent event. |
-| `SubagentRun` | Describe a collected subagent run. |
-| `Todo` | Describe a collected plan item. |
-| `seedMemory` | Seed a memory store for a test. |
-| `runMemoryStoreConformance` | Register memory-store conformance tests. |
-| `createMiddlewareHarness` | Create a middleware harness. |
-| `MiddlewareHarness` | Drive middleware with real request shapes. |
-| `PermissionsStoreInit` | Configure permissions conformance setup. |
-| `runPermissionsStoreConformance` | Register permissions-store conformance tests. |
-| `RecordOptions` | Configure the standalone recorder. |
-| `record` | Spawn the aimock recording CLI. |
-| `AgentRunResult` | Describe one collected agent run. |
-| `collectRunResult` | Collect a runtime stream. |
-| `deriveToolResults` | Correlate tool results with calls. |
-| `ObservedToolCall` | Describe an observed tool call. |
-| `ObservedToolResult` | Describe an observed tool result. |
-| `createSubprocessApp` | Start a real B4.run dev subprocess. |
-| `SubprocessApp` | Control a B4.run subprocess. |
-| `runThreadsStoreConformance` | Register threads-store conformance tests. |
-| `createToolHarness` | Create a tool harness. |
-| `ToolHarness` | Invoke a tool with B4.run context. |
-| `ToolHarnessOptions` | Configure a tool harness. |
-| `createWorkspaceHarness` | Create a temporary workspace harness. |
-| `WorkspaceHarness` | Control a test workspace. |
-| `WorkspaceHarnessOptions` | Configure workspace permissions. |
+{/* api-exports: @b4run/testing */}
+
+[Browse exports](#api-exports)
 
 ## Key contracts
 

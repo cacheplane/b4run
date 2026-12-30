@@ -36,76 +36,9 @@ The runtime root is edge-safe for B4.run's emitted Hono/workerd target. The evid
 
 ### `@b4run/langchain`
 
-| Export | Responsibility |
-|---|---|
-| `AgentStreamChunk` | Describe streamed tokens, tool activity, interrupts, completion, and extensions. |
-| `AgentTurnResult` | Describe a settled agent turn's output and whether it parked on an interrupt. |
-| `B4ToolDefinition` | Describe a B4.run tool accepted by agent materialization. |
-| `__resetMaterializedAgentsForTests` | Reset the process-global materialized-agent cache for tests. |
-| `executeAgent` | Consume an agent stream and return its completed output. |
-| `executeAgentTurn` | Execute one materialized-agent turn and return its structured result. |
-| `materializeAgentGraph` | Compile a B4.run agent descriptor into a LangGraph graph. |
-| `streamAgent` | Stream normalized agent chunks. |
-| `chainAdapter` | Adapt a LangChain runnable to B4.run's chain backend contract. |
-| `BuiltInModelProviderId` | Re-export the SDK-owned built-in provider union. |
-| `ModelProviderId` | Re-export the SDK-owned provider identifier. |
-| `createChatModel` | Load and construct a selected provider chat model, optionally bound to a JSON-schema response format. |
-| `JsonSchemaResponseFormat` | Describe a JSON schema the root model's final message must match. |
-| `JSON_SCHEMA_RESPONSE_FORMAT_PROVIDERS` | List the providers whose schema-constrained output coexists with tool calls. |
-| `supportsJsonSchemaResponseFormat` | Report whether a provider can be bound to a JSON-schema response format. |
-| `unsupportedResponseFormatMessage` | Produce the rejection message for a provider that cannot. |
-| `ModalitySupport` | Describe which content parts a route's model takes, by modality and source. |
-| `DEFAULT_MODALITY_SUPPORT` | Supply the support assumed for a model with no profile: images inline and by URL. |
-| `resolveModalitySupport` | Read a model's LangChain profile and apply the provider's converter limits. |
-| `readModelProfile` | Read a model's LangChain profile off its provider class without constructing it; `undefined` when the provider package is not installed. |
-| `ConvertedContent` | Describe converted message content and the parts dropped from it. |
-| `LangChainContentBlock` | Describe one LangChain standard content block. |
-| `DroppedPart` | Describe one dropped part: its index, type, source and reason. |
-| `DropReason` | Name why a part was dropped. |
-| `DroppedPartsReport` | Describe the parts dropped from one message, with the model and route they were judged against. |
-| `toLangChainContent` | Convert content parts to LangChain content blocks, dropping what the model cannot take. |
-| `formatDroppedPartsWarning` | Format the server-log warning that announces dropped parts. |
-| `pickDroppedPartsReport` | Pick the report fields off a `content_parts_dropped` or `subagent.content_parts_dropped` chunk's data. |
-| `providerPackages` | Map built-in provider IDs to integration packages. |
-| `seedModelImporter` | Install the process-global fallback provider importer. |
-| `inferProvider` | Re-export SDK provider inference. |
-| `resolveProvider` | Resolve an explicit provider or infer one from a model ID. |
-| `modelMaxRetries` | Map an agent's `retry` to a chat model's `maxRetries` (`maxAttempts - 1`, default 2). |
-| `resolveReasoningConfig` | Check an agent's `reasoning` against its resolved provider and map it to the chat model's constructor options, reporting whether reasoning text will stream. |
-| `ResolvedReasoningConfig` | Describe the resolved reasoning controls: constructor options and the `streams` flag `GET /agents/:agent_id` advertises. |
-| `RetryOptions` | Configure retry attempts, backoff, cap, and cancellation. |
-| `isRetryableError` | Classify known transient error messages. |
-| `withRetry` | Retry transient async failures with jittered exponential backoff. |
-| `openaiEmbedder` | Construct the OpenAI-backed memory embedder. |
-| `OffloadStoreOptions` | Configure an offload store and its cleanup limits. |
-| `buildOffloadFileName` | Produce a sanitized deterministic output filename. |
-| `OffloadStore` | Persist tool output and perform throttled best-effort cleanup. |
-| `OffloadToolOutputCtx` | Configure one conditional tool-output offload. |
-| `offloadToolOutput` | Replace oversized output with a saved-file preview stub, or a bounded truncated preview when the write fails. |
-| `buildStub` | Format a human-readable offloaded-output stub. |
-| `OffloadFn` | Describe the tool converter's output-offload callback. |
-| `ToolResultModality` | Describe the root model's modality support, used to shape a tool's media result. |
-| `B4_CONTENT_PARTS_KEY` | Name the `ToolMessage` `additional_kwargs` key that keeps every part a tool returned, for the UI. |
-| `convertToolToLangChain` | Convert a B4.run tool into a LangChain structured tool. |
-| `executeWithToolLoop` | Invoke a chain and execute bounded tool-call rounds. |
-| `UnwrappedToolResult` | Describe agent-visible content and optional state updates. |
-| `unwrapToolResult` | Decode B4.run's strict `{ result, state? }` tool-return wrapper. |
-| `Command` | Re-export LangGraph's resume/state-update command. |
-| `materializeStateSchema` | Build a LangGraph annotation root from resolved state fields. |
-| `ResolvedSubagentGraph` | Describe a resolved child route graph. |
-| `SubagentResolver` | Resolve an allowed task request to a child graph or rejection. |
-| `convertSubagentTaskToLangChain` | Convert B4.run's task placeholder to a resumable LangChain tool. |
-| `RunningSummary` | Track summary text and covered message count. |
-| `TokenCounter` | Count text tokens synchronously or asynchronously. |
-| `SummarizeFn` | Describe the injected summarization operation. |
-| `ResolvedSummarizationConfig` | Hold resolved thresholds and summarization dependencies. |
-| `PreModelHookState` | Describe messages and the optional running summary. |
-| `PreModelHookResult` | Return a model-only message view and updated summary. |
-| `buildSummarizationHook` | Build the non-destructive pre-model summary hook. |
-| `splitForSummary` | Split aged messages from recent turns. |
-| `defaultSummarize` | Summarize messages with the selected chat model. |
-| `countMessagesTokens` | Count tokens across LangChain messages. |
-| `defaultTokenCounter` | Count tokens with the package tokenizer. |
+{/* api-exports: @b4run/langchain */}
+
+[Browse exports](#api-exports)
 
 `__resetMaterializedAgentsForTests` is public so the testing harness can reach it. It is for tests only: it mutates process-wide cache state and is not an application lifecycle API. Helpers that implementation modules export but the root barrel omits (such as `composePromptMessages`, `AgentOptions`, `ResolvedStateField`, `ExecuteWithToolLoopOptions`, `BuildStubArgs`, `jsonSchemaToZod`, warning/message helpers, and default importers) are not owned exports.
 

@@ -8,7 +8,12 @@ import {
   queryWords,
 } from "./docs-search-results"
 import { ALL_DOCS_PAGES, APP_DOCS_NAV, DOCS_NAV } from "./nav"
-import { DOCS_INDEX, extractSearchDocument, parsePublicExportAliases } from "./search-index"
+import {
+  API_SEARCH_INDEX,
+  DOCS_INDEX,
+  extractSearchDocument,
+  parsePublicExportAliases,
+} from "./search-index"
 
 const FINAL_PR2_API_HREFS = [
   "/docs/api/permissions",
@@ -20,6 +25,18 @@ const FINAL_PR2_API_HREFS = [
 ] as const
 
 describe("documentation search index", () => {
+  it("links global search directly to qualified exports and their members", () => {
+    const all = flattenDocsSearchIndex([...DOCS_INDEX, ...API_SEARCH_INDEX])
+    expect(filterDocsSearchResults("AgentConfig", all)[0]?.href).toBe("/docs/api/sdk/AgentConfig")
+    expect(
+      all.some(
+        (item) =>
+          item.href.startsWith("/docs/api/sdk/AgentConfig#") && item.heading?.text === "model",
+      ),
+    ).toBe(true)
+    expect(all.some((item) => item.href.includes("/~/internal"))).toBe(false)
+  })
+
   it("contains every registered page in exhaustive registry order", () => {
     const journeySectionByHref = new Map<string, string>(
       [...DOCS_NAV, ...APP_DOCS_NAV].flatMap((section) =>

@@ -67,6 +67,21 @@ Use this path only when you intentionally want the generated app wired to the lo
 - `pnpm ci:validate` runs the full repository validation sequence locally. CI runs source, controller, packaging, harness, and CopilotKit-runtime checks concurrently; the required `validate` check succeeds only when all five lanes succeed.
 - `pnpm verify:harness` runs the framework, runtime, and smoke harness reports together.
 - `node scripts/publish-smoke.mjs` runs the publish smoke check.
+- `pnpm --dir apps/web api:generate` refreshes the API snapshot after changing
+  a public declaration, source comment, entrypoint or supplemental summary.
+  Run it from the root before building. Review the files in
+  `apps/web/generated/api/` and commit them with the source. The web build
+  runs `pnpm --dir apps/web api:check` and rejects stale or orphaned records.
+  A failed extraction reports the affected import path. Check its manifest,
+  registry classification and source barrel before regenerating.
+- Keep API behavior examples, runtime boundaries and evidence in the package
+  notes under `apps/web/content/docs/api/`. Preserve the export markers and
+  legacy anchors. Edit `apps/web/content/api/supplements.json` for summaries
+  that have no source documentation. Link guides to the canonical symbol
+  URL in the generated index. The website, offline CLI topics and full LLM
+  reference consume the same snapshot. After committing content, regenerate
+  and commit `pnpm --dir apps/web seo:lastmod` output. To recover a failed
+  migration, restore the consumers, sources, snapshot and manifest together.
 - `node scripts/check-docs.mjs` checks that the website docs contain the required current-copy text.
 
 ## Brand assets

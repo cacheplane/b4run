@@ -11,6 +11,8 @@ import path from "node:path"
 import { createProcessor } from "@mdx-js/mdx"
 import GithubSlugger from "github-slugger"
 import remarkGfm from "remark-gfm"
+import { withOwnershipTables } from "../../../lib/api/markdown.mjs"
+import { readDetail, index as reference } from "../../../lib/api/read.mjs"
 import { webContentRoot } from "../../../lib/content-root"
 import { ARTIFACT_REGISTRY, PACKAGE_CATALOG } from "./api-reference"
 import { API_REFERENCE_PAGES } from "./api-reference-pages"
@@ -482,7 +484,7 @@ function buildEntry(
   const { headings, sections } = extractSearchDocument(mdx)
   const h1 = headings.find((h) => h.level === 1)
   const exportAliases = item.href.startsWith("/docs/api/")
-    ? parsePublicExportAliases(mdx, item.href, expectedOwnershipTables)
+    ? parsePublicExportAliases(withOwnershipTables(mdx), item.href, expectedOwnershipTables)
     : { aliases: [], canonicalAliases: [], aliasSurfaces: {} }
   const area = docsArea(item.href)
   if (!area) throw new Error(`Unscoped documentation page: ${item.href}`)
@@ -523,3 +525,27 @@ function buildIndex(): readonly DocsSearchEntry[] {
 }
 
 export const DOCS_INDEX: readonly DocsSearchEntry[] = buildIndex()
+
+// Keep generated destinations separate from the guide registry. Only public
+// names and addressable members travel in the on-demand global search index.
+export const API_SEARCH_INDEX: DocsSearchEntry[] = [
+  ...reference.entries
+    .filter((entry) => entry.href.includes("/~/"))
+    .map((entry) => ({ ...entry, name: entry.importPath, kind: "Import" })),
+  ...reference.symbols,
+].map(({ name, href, kind, importPath }) => ({
+  area: "framework",
+  title: name,
+  href,
+  section: `${kind} · ${importPath}`,
+  aliases: [],
+  canonicalAliases: [],
+  aliasSurfaces: {},
+  sections: [],
+  headings:
+    readDetail(href)?.members.map((member) => ({
+      level: 3 as const,
+      text: member.name,
+      anchor: member.anchor,
+    })) ?? [],
+}))

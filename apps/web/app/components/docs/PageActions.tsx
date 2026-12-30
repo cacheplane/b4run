@@ -110,15 +110,19 @@ export function PageActions({ slug, promptBody }: PageActionsProps) {
       subtitle: "Ask Claude about this page",
       href: `https://claude.ai/new?q=${encodeURIComponent(aiPrompt(slug))}`,
     },
-    {
+  ]
+
+  // Generated pages have no MDX edit destination.
+  if (!slug.startsWith("api/") || slug.split("/").length <= 2) {
+    items.push({
       kind: "link",
       key: "github",
       icon: <Icon name="pencil" />,
       title: "Edit on GitHub",
       subtitle: "Suggest changes in a pull request",
       href: `${GITHUB_EDIT_BASE}/${sourceSlug(slug)}.mdx`,
-    },
-  ]
+    })
+  }
 
   const menuItems = () => [
     ...(menuRef.current?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? []),

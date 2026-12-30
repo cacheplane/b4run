@@ -1,7 +1,9 @@
 import { Buffer } from "node:buffer"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import {
+  assertApiMetadata,
   assertExactRobots,
+  assertLegacyAnchors,
   auditBuiltSeo,
   canonicalForPath,
   compareOrderedInventory,
@@ -410,4 +412,43 @@ describe("built SEO audit parsing", () => {
 
     expect(escapedTargets).toEqual([])
   })
+})
+
+it("rejects API social titles and breadcrumb links that identify the wrong export", () => {
+  const doc = {
+    path: "/docs/api/sdk/agent",
+    title: "agent · @b4run/sdk",
+    ancestors: ["/", "/docs/api/sdk"],
+    label: "agent",
+  }
+  const parsed = {
+    openGraphTitles: [doc.title],
+    twitterTitles: [doc.title],
+    jsonLdEntities: [
+      { "@type": "TechArticle", headline: doc.title },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { item: "https://b4.run/" },
+          { item: "https://b4.run/docs/api/sdk" },
+          { name: "agent" },
+        ],
+      },
+    ],
+  }
+  expect(() => assertApiMetadata(doc, parsed)).not.toThrow()
+  expect(() => assertApiMetadata(doc, { ...parsed, twitterTitles: ["agent"] })).toThrow(
+    "title mismatch",
+  )
+  expect(() => assertApiMetadata({ ...doc, ancestors: ["/", "/docs/api/core"] }, parsed)).toThrow(
+    "breadcrumb mismatch",
+  )
+})
+
+it("requires exactly one rendered target per legacy anchor", () => {
+  const anchor = '<h2 id="agent-and-agentconfig">Agent</h2>'
+  const ids = ["agent-and-agentconfig"]
+  expect(assertLegacyAnchors(`${anchor}<script>${anchor}</script>`, ids)).toBe(1)
+  expect(() => assertLegacyAnchors(`<!--${anchor}-->`, ids)).toThrow("found 0")
+  expect(() => assertLegacyAnchors(anchor + anchor, ids)).toThrow("found 2")
 })

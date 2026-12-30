@@ -64,6 +64,15 @@ describe("markdown route", () => {
     }
   })
 
+  it("serves generated symbols and subpaths only by registered URL", async () => {
+    const result = await getMarkdown(["api", "sdk", "agent"])
+    expect(result.headers.get("content-type")).toContain("text/markdown")
+    expect(await result.text()).toContain("AgentConfig")
+    expect(await (await getMarkdown(["api", "sdk", "~", "testing"])).text()).toContain("scenarios")
+    expect((await getMarkdown(["api", "sdk", "~", "internal"])).status).toBe(404)
+    expect((await getMarkdown(["api", "sdk", "..", "testing"])).status).toBe(400)
+  })
+
   it("rejects an empty slug", async () => {
     expect((await getMarkdown([])).status).toBe(400)
   })

@@ -1,8 +1,9 @@
 import Link from "next/link"
-import { breadcrumbsFor } from "./nav"
+import { breadcrumbsFor, type DocsCrumb } from "./nav"
 
 interface Props {
   readonly href: string
+  readonly crumbs?: readonly DocsCrumb[]
 }
 
 /**
@@ -10,8 +11,7 @@ interface Props {
  * which the h1 below repeats; a phone shows only the two levels above it. A label
  * that still does not fit ends in an ellipsis.
  */
-export function DocsBreadcrumb({ href }: Props) {
-  const crumbs = breadcrumbsFor(href)
+export function DocsBreadcrumb({ href, crumbs = breadcrumbsFor(href) }: Props) {
   const deep = crumbs.length > 2
   // The first level a phone shows.
   const first = deep ? Math.max(1, crumbs.length - 3) : 0
@@ -26,7 +26,7 @@ export function DocsBreadcrumb({ href }: Props) {
         {crumbs.map((c, i) => (
           <li
             key={c.href ?? c.label}
-            className={`flex items-center gap-2 ${i < crumbs.length - 2 ? "shrink-0" : "min-w-0"} ${deep && i === crumbs.length - 1 ? "max-lg:hidden" : ""} ${hiddenBelow(i)}`}
+            className={`flex items-center gap-2 ${i < crumbs.length - 2 && !c.label.startsWith("@") ? "shrink-0" : "min-w-0"} ${deep && i === crumbs.length - 1 ? "max-lg:hidden" : ""} ${hiddenBelow(i)}`}
           >
             {i > 0 && (
               <span aria-hidden className={deep ? hiddenBelow(i - 1) : ""}>

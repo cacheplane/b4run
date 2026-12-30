@@ -30,101 +30,17 @@ The root's emitted subpath graph has no runtime package or Node built-in depende
 
 ### `@b4run/workspace`
 
-| Export | Responsibility |
-|---|---|
-| `compose` | Compose backend middleware right-to-left. |
-| `inspectWorkspace` | Inspect a bounded text inventory through author filesystem APIs, a sandbox handle, or a read-only workspace reader. |
-| `InspectWorkspaceOptions` | Set byte and entry limits, cancellation, omitted directories, and required root links. |
-| `WorkspaceInspection` | Return relative-path text files, validated links, byte count, and entry count. |
-| `WorkspaceInspectionError` | A named inspection refusal: `invalid_options`, `root_missing`, `refused`, `changed`. |
-| `isWorkspaceInspectionError` | Recognize an inspection refusal by name and code, including one thrown by a second copy of the package. |
-| `WorkspaceInspectionErrorCode` | Name why an inspection refused. |
-| `WorkspaceInspectionErrorDetail` | Carry the refused `root` and whether it was absent or not a directory. |
-| `WorkspaceReadLimitError` | A bounded read found more bytes than its limit; thrown by B4.run's backends. |
-| `isWorkspaceReadLimitError` | Recognize a read-limit refusal by name, including one thrown by a second copy of the package. |
-| `isCanonicalWorkspaceRoot` | Check an inspection root: relative leaf names with no empty, `.`, `..`, backslash or control-character segment. |
-| `WorkspaceDefinition` | Declare initial source, immutable environment links, and an optional Git baseline. |
-| `CapturedWorkspaceDefinition` | Hold a verified source bundle and canonical creation options. |
-| `StagedWorkspaceReference` | Name an uploaded source by digest, with the links and baseline a thread is created with (`sandbox.stagedWorkspaces`). |
-| `WorkspaceResolver` | Decide one thread's initial workspace from its id and client metadata, once, at first admission. |
-| `WorkspaceResolverInput` | What a resolver is told: the thread id, its stored client metadata with the reserved key stripped, the admitting run's abort signal, and `staged`, the verified workspace the thread was created with under `sandbox.stagedWorkspaces`. |
-| `ThreadSandboxResolver` | Decide one thread's workspace, image, policy and permissions from its id and client metadata, once, at first admission. |
-| `ThreadSandbox` | Declare one thread's workspace, an optional provider-interpreted image, optional policy overrides, and optional permission lists. |
-| `ThreadSandboxPolicy` | Name the network, environment and resource fields a thread may set for itself. |
-| `ThreadSandboxPermissions` | Describe one thread's own allow and deny lists. |
-| `ThreadSandboxRecord` | Hold the image reference, policy and permission lists B4.run recorded for a thread at its first admission. |
-| `WorkspaceEnvironment` | Bind an immutable environment identity to provider, account, and scope. |
-| `WorkspaceCreateIntent` | Persist an operation identity and complete creation digest before provider mutation. |
-| `WorkspaceReference` | Identify provider resources without credentials or executable configuration. |
-| `WorkspaceProvenance` | Record trusted source, environment, baseline, and retention information. |
-| `ReadyWorkspace` | Pair a durable provider reference with verified provenance. |
-| `WorkspaceSessionReference` | Name one compute incarnation of a durable workspace. |
-| `WorkspaceSession` | Expose filesystem and command backends for one admitted incarnation. |
-| `CreationStatus` | Distinguish absent, pending, ready, failed, and unknown creation outcomes. |
-| `WorkspaceDeletionTarget` | Clean up a persisted creation operation, including one with no ready reference. |
-| `ManagedWorkspaceProvider` | Own physical workspace creation, inspection, reconnection, release, destruction, optional reads, and optional per-thread images. |
-| `WorkspaceLifecycleErrorCode` | Classify lost, expired, conflicting, unsupported, retryable, and uncertain operations. |
-| `WorkspaceLifecycleError` | Report a typed workspace lifecycle failure. |
-| `SourceBundle` | Describe immutable canonical source content and its digest. |
-| `SourceFileInput` | Supply exact file bytes and executable metadata. |
-| `WorkspaceSourceDefinition` | Declare the source directory, exact inventory, exclusions, and additional files. |
-| `LocalExecOptions` | Configure the local command backend without importing its runtime. |
-| `LocalFilesystemOptions` | Configure the local filesystem backend without importing its runtime. |
-| `SandboxConfig` | Configure provider selection and lifecycle policy, including `workspaceRead: "http"`, which serves a thread's workspace over the Agent Protocol, and `stagedWorkspaces`, which accepts one at thread creation. |
-| `SandboxHandle` | Describe one acquired sandbox. |
-| `SandboxPolicy` | Describe per-thread network, environment, resource, and security policy. |
-| `SandboxProvider` | Define sandbox acquisition, release, destruction, and optional workspace reads. |
-| `SandboxSecurityPolicy` | Describe provider-agnostic hardening intent. |
-| `OpenWorkspaceReaderInput` | Name the thread to read, its cancellation signal, and the identity the reader runs as. |
-| `OpenManagedWorkspaceReaderInput` | Name the published managed workspace to read, its cancellation signal, and the identity the reader runs as. |
-| `SandboxWorkspaceReader` | Read one thread's workspace storage, with no write and no command surface. |
-| `ReadOnlyFilesystemBackend` | Define the read half of a filesystem, with inspection metadata required. |
-| `WorkspaceReadSource` | Describe the minimum a workspace inspector consumes. |
-| `withWorkspaceReader` | Open a thread's workspace reader, hand it to an operation, and always close it. |
-| `scopedWorkspaceReader` | Run an operation over any opened workspace reader and always close it. |
-| `BackendContext` | Carry cancellation and the active workspace root. |
-| `ExecBackend` | Define shell-command execution. |
-| `ExecMiddleware` | Wrap an execution backend. |
-| `FilesystemBackend` | Define text, binary, directory, canonicalization, and optional file operations. |
-| `WalkedEntry` | Describe one entry of a batched tree walk. |
-| `FilesystemMiddleware` | Wrap a filesystem backend. |
-| `LoggingOptions` | Configure backend log delivery. |
-| `withExecLogging` | Log command calls around an execution backend. |
-| `withFilesystemLogging` | Log public filesystem calls while preserving optional capabilities. |
+{/* api-exports: @b4run/workspace */}
+
+[Browse exports](#api-exports)
 
 ### `@b4run/workspace/node`
 
 The `/node` entry owns the exports below. Its types are also exported from the dependency-free root. Its runtime functions are only in `/node`.
 
-| Export | Responsibility |
-|---|---|
-| `LocalExecOptions` | Configure timeout and command allowlisting. |
-| `localExec` | Create the Node shell-command backend. |
-| `LocalFilesystemOptions` | Configure the default file-size limit. |
-| `localFilesystem` | Create the Node filesystem backend. |
-| `SourceBundle` | Describe immutable canonical source content and its digest. |
-| `SourceFileInput` | Supply exact file bytes and executable metadata. |
-| `WorkspaceSourceDefinition` | Declare source files to capture from an application tree. |
-| `createSourceBundle` | Construct a canonical bundle from explicit binary file inputs. |
-| `verifySourceBundle` | Validate bundle shape, encoding, paths, limits, and digest. |
-| `readSourceFile` | Read initial bytes into independently owned memory. |
-| `captureWorkspaceSource` | Capture the declared application source into a verified bundle. |
-| `captureWorkspaceDefinition` | Capture declared source and validate creation options. |
-| `verifyCapturedWorkspaceDefinition` | Validate and freeze a captured definition. |
-| `verifyStagedWorkspaceReference` | Validate and normalize a staged workspace reference: a bare digest, checked and sorted links, and only a `"git"` baseline. |
-| `stagedWorkspaceDefinition` | Build the captured definition a staged reference names over the held source, verifying it once and refusing a source that is not the one named. |
-| `stagedWorkspaceFits` | Check a staged reference's links and baseline against a source's recorded file paths, without its bytes. |
-| `createWorkspaceIntent` | Create a canonical immutable intent bound to operation and environment. |
-| `verifyWorkspaceIntent` | Validate the persisted intent and digest. |
-| `verifyReadyWorkspace` | Verify provider readiness against its persisted intent. |
-| `verifyCreationStatus` | Validate every provider inspection outcome before acting on it. |
-| `verifyImageReference` | Validate an image reference a thread names; flag-like references are refused. |
-| `verifyThreadSandbox` | Validate what a thread-sandbox resolver returned, refusing unknown keys by name. |
-| `verifyThreadSandboxPolicy` | Validate and normalize a thread's policy overrides. |
-| `verifyThreadSandboxPermissions` | Validate and normalize a thread's permission lists; empty patterns are refused. |
-| `verifyThreadSandboxRecord` | Validate and normalize a stored thread-sandbox record. |
-| `MAX_THREAD_SANDBOX_RECORD_BYTES` | Bound a thread-sandbox record's stored size; a larger record is refused at first admission. |
-| `threadSandboxRecordBytes` | Measure a verified thread-sandbox record as it is stored. |
+{/* api-exports: @b4run/workspace/node */}
+
+[Browse exports](/docs/api/workspace/~/node)
 
 ## Key contracts
 

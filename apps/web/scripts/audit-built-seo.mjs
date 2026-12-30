@@ -4,6 +4,8 @@ import { dirname, join, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 import { isDeepStrictEqual } from "node:util"
 import matter from "gray-matter"
+import legacy from "../content/api/legacy.json" with { type: "json" }
+import { topicMarkdown } from "../lib/api/markdown.mjs"
 import { llmsDocSection } from "../lib/llms-markdown.mjs"
 
 const scriptFile = realpathSync(fileURLToPath(import.meta.url))
@@ -137,6 +139,8 @@ export function extractPageMetadata(html) {
     jsonLdScriptCount,
     openGraphDescription,
     openGraphImages,
+    openGraphTitles: metaValues(metaTags, "property", "og:title"),
+    twitterTitles: metaValues(metaTags, "name", "twitter:title"),
     twitterDescription,
     visibleText,
   }
@@ -345,7 +349,30 @@ function sourceDocsInventory() {
   if (unclaimed.length > 0) {
     throw new Error(`Docs pages missing from the source inventory: ${unclaimed.join(", ")}`)
   }
-  return records
+  const { entries, symbols } = JSON.parse(
+    readFileSync(join(appRoot, "generated/api/index.json"), "utf8"),
+  )
+  const generated = [...entries.filter((entry) => entry.href.includes("/~/")), ...symbols].map(
+    (record) => {
+      const entry = entries.find((entry) => entry.importPath === record.importPath)
+      const parent = api.find((page) => page.label === entry.packageName)
+      if (!parent) throw new Error(`No package landing for ${record.href}`)
+      return {
+        path: record.href,
+        title: record.name ? `${record.name} · ${record.importPath}` : record.importPath,
+        ancestors: [
+          "/",
+          "/docs",
+          "/docs/getting-started",
+          "/docs/api",
+          parent.path,
+          ...(record.name && entry.href !== parent.path ? [entry.href] : []),
+        ],
+        label: record.name ?? record.importPath,
+      }
+    },
+  )
+  return [...records, ...generated]
 }
 
 function sourceBlogInventory(asOf) {
@@ -492,6 +519,45 @@ function assertSiteEntities(entities) {
   }
   if (!isDeepStrictEqual(website, expectedWebsite)) {
     throw new Error("WebSite JSON-LD differs from the constrained site identity")
+  }
+}
+
+export function assertLegacyAnchors(html, expected) {
+  const ids = new Map()
+  const markup = html.replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1\s*>|<!--[\s\S]*?-->/gi, "")
+  for (const match of markup.matchAll(/<[a-z][\w-]*\b([^>]*)>/gi)) {
+    const id = attributesFor(match[1]).get("id")
+    if (id !== undefined) ids.set(id, (ids.get(id) ?? 0) + 1)
+  }
+  for (const id of expected) {
+    const count = ids.get(id) ?? 0
+    if (count !== 1) throw new Error(`expected exactly one legacy anchor #${id}, found ${count}`)
+  }
+  return expected.length
+}
+
+export function assertApiMetadata(doc, parsed) {
+  const article = exactEntity(parsed.jsonLdEntities, "TechArticle", "API JSON-LD")
+  if (
+    article.headline !== doc.title ||
+    exactNonempty(parsed.openGraphTitles, "og:title") !== doc.title ||
+    exactNonempty(parsed.twitterTitles, "twitter:title") !== doc.title
+  ) {
+    throw new Error(`API title mismatch: expected ${doc.title}`)
+  }
+  const crumbs = exactEntity(
+    parsed.jsonLdEntities,
+    "BreadcrumbList",
+    "API breadcrumbs",
+  ).itemListElement
+  if (
+    crumbs.at(-1)?.name !== doc.label ||
+    !isDeepStrictEqual(
+      crumbs.slice(0, -1).map((crumb) => crumb.item),
+      doc.ancestors.map((href) => new URL(href, productionOrigin).href),
+    )
+  ) {
+    throw new Error(`API breadcrumb mismatch for ${doc.path}`)
   }
 }
 
@@ -645,6 +711,7 @@ export async function auditBuiltSeo({ asOf, baseUrl }) {
     llms: 0,
     llmsDocs: 0,
     docsOgImages: 0,
+    legacyAnchors: 0,
     ogImages: 0,
     ogNegative404s: 0,
     posts: inventory.visiblePosts.length,
@@ -704,8 +771,13 @@ export async function auditBuiltSeo({ asOf, baseUrl }) {
       if (!response.headers.get("content-type")?.toLowerCase().startsWith("text/html")) {
         throw new Error(`returned unexpected content type: ${response.headers.get("content-type")}`)
       }
-      parsed = extractPageMetadata(await response.text())
+      const html = await response.text()
+      parsed = extractPageMetadata(html)
+      if (Object.hasOwn(legacy, path.slice(1)))
+        summary.legacyAnchors += assertLegacyAnchors(html, legacy[path.slice(1)])
       assertPage(path, parsed)
+      const doc = inventory.docs.find((doc) => doc.path === path)
+      if (doc?.ancestors) assertApiMetadata(doc, parsed)
       summary.html += 1
       summary.jsonLd += parsed.jsonLdEntities.length
     } catch (error) {
@@ -713,6 +785,10 @@ export async function auditBuiltSeo({ asOf, baseUrl }) {
     }
     return { parsed, path }
   })
+
+  const expectedAnchors = Object.values(legacy).flat().length
+  if (summary.legacyAnchors !== expectedAnchors)
+    failures.push(`verified ${summary.legacyAnchors} of ${expectedAnchors} legacy API anchors`)
 
   try {
     const response = await fetchResponse(new URL("/robots.txt", baseUrl))
@@ -745,7 +821,9 @@ export async function auditBuiltSeo({ asOf, baseUrl }) {
 
       if (path === "/llms-full.txt") {
         for (const doc of inventory.docs) {
-          const source = readFileSync(doc.sourcePath, "utf8")
+          // A generated leaf appears inside its package topic, once per import.
+          if (!doc.sourcePath) continue
+          const source = topicMarkdown(doc.path, readFileSync(doc.sourcePath, "utf8"))
           if (docSectionOccurrences(body, doc, source) !== 1) {
             throw new Error(`${doc.path} exact authored section is not present exactly once`)
           }
@@ -851,7 +929,7 @@ function printResult(options, result) {
     `sitemap=${result.summary.sitemap} lastmodDates=${result.summary.lastmodDates} html=${result.summary.html} jsonLdEntities=${result.summary.jsonLd}`,
   )
   console.log(
-    `robotsGroups=${result.summary.robotsGroups} llms=${result.summary.llms} llmsDocs=${result.summary.llmsDocs} ogImages=${result.summary.ogImages} docsOgImages=${result.summary.docsOgImages} og404s=${result.summary.ogNegative404s}`,
+    `robotsGroups=${result.summary.robotsGroups} llms=${result.summary.llms} llmsDocs=${result.summary.llmsDocs} ogImages=${result.summary.ogImages} docsOgImages=${result.summary.docsOgImages} legacyAnchors=${result.summary.legacyAnchors} og404s=${result.summary.ogNegative404s}`,
   )
   console.log(`failures=${result.failures.length}`)
   for (const failure of result.failures) console.error(`FAIL ${failure}`)

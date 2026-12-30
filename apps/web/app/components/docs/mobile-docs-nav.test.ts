@@ -12,7 +12,7 @@ describe("MobileDocsNav", () => {
     ["/docs/app/install", "Install and connect agents"],
     ["/docs/getting-started", "Build your first agent"],
     ["/docs/testing", "Test and evaluate"],
-    ["/docs/api/sdk", "API packages"],
+    ["/docs/api/sdk", "@b4run/sdk"],
     ["/docs/configuration", "CLI and configuration"],
   ])("opens only the active topic on %s", (pathname, topic) => {
     const markup = render(pathname)

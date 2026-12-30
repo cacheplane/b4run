@@ -4,7 +4,7 @@ An agent is a route where the model decides which tools to call. It's the route 
 
 ## A minimal agent
 
-A route's `index.ts` default-exports `agent({ model, systemPrompt })`. B4.run finds the tools in the route's `tools/` directory and wires them into the generated graph:
+A route's `index.ts` default-exports [`agent()`](/docs/api/sdk/agent) with a model and system prompt. See [`AgentConfig`](/docs/api/sdk/AgentConfig) for the full set of options. B4.run finds the tools in the route's `tools/` directory and wires them into the generated graph:
 
 <CodeGroup>
 ```ts title="src/app/(public)/research/index.ts"

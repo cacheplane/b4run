@@ -622,3 +622,38 @@ describe("generate-seo-lastmod", () => {
     expect(beforeJune.stderr).toContain("SEO last-modified manifest is stale")
   })
 })
+
+it("dates API member changes locally and summary changes on their listing pages", () => {
+  const dir = mkdtempSync(join(tmpdir(), "b4-api-lastmod-"))
+  temporaryDirectories.push(dir)
+  const href = "/docs/api/sdk/~/testing"
+  const entry = { href, importPath: "@b4run/sdk/testing" }
+  const symbol = {
+    href: `${href}/scenarios`,
+    file: "detail.json",
+    importPath: entry.importPath,
+    summary: "Scenarios",
+  }
+  const other = { ...symbol, href: `${href}/another`, file: "another.json" }
+  writeFileSync(join(dir, other.file), "{}")
+  const digests = (summary: string, signature: string) => {
+    writeFileSync(
+      join(dir, "index.json"),
+      JSON.stringify({
+        entries: [entry],
+        symbols: [{ ...symbol, summary }, other],
+      }),
+    )
+    writeFileSync(join(dir, symbol.file), JSON.stringify({ members: [{ signature }] }))
+    const sources = new Map()
+    generatorModule.addApiSources(sources, dir)
+    return new Map(
+      [...sources].map(([route, files]) => [route, generatorModule.sourceDigest(files, dir)]),
+    )
+  }
+  const original = digests("One", "a")
+  const changed = (next: typeof original) =>
+    [...original.keys()].filter((route) => original.get(route) !== next.get(route)).sort()
+  expect(changed(digests("One", "b"))).toEqual([symbol.href])
+  expect(changed(digests("Two", "a"))).toEqual(["/docs/api", "/docs/api/sdk", href, symbol.href])
+})

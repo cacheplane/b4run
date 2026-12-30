@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
 import { describe, expect, it } from "vitest"
+import { topicMarkdown } from "../../lib/api/markdown.mjs"
 import { webContentRoot } from "../../lib/content-root"
 import { llmsDocSection } from "../../lib/llms-markdown.mjs"
 import { ALL_DOCS_PAGES } from "../components/docs/nav"
@@ -30,7 +31,7 @@ const MDX_COMPONENTS = [
 function sourceFor(href: string): string {
   const slug = href.replace(/^\/docs\//, "")
   const file = slug === "recipes" || slug === "app" ? `${slug}/index.mdx` : `${slug}.mdx`
-  return readFileSync(join(CONTENT_ROOT, "docs", file), "utf8")
+  return topicMarkdown(href, readFileSync(join(CONTENT_ROOT, "docs", file), "utf8"))
 }
 
 /** Lines outside fenced code blocks. */

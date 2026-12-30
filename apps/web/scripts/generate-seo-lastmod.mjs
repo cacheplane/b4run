@@ -111,13 +111,22 @@ function readPost(source) {
   }
 }
 
-function sourceDigest(sources, root = repoRoot) {
+// A shared index contributes just the portion rendered on this URL. Git
+// still dates it by the actual tracked file, like any other source.
+function sourcePath(source) {
+  return typeof source === "string" ? source : source.path
+}
+
+export function sourceDigest(sources, root = repoRoot) {
   const hash = createHash("sha256")
-  const sortedSources = [...sources].sort(compareCodePoints)
+  const sortedSources = [...sources].sort((a, b) => compareCodePoints(sourcePath(a), sourcePath(b)))
 
   for (const source of sortedSources) {
-    const relativeSource = normalizeRelativePath(relative(root, source))
-    const content = readFileSync(source)
+    const relativeSource = normalizeRelativePath(relative(root, sourcePath(source)))
+    const content =
+      typeof source === "string"
+        ? readFileSync(source)
+        : Buffer.from(JSON.stringify(source.content))
     hash.update(`${relativeSource.length}:${relativeSource}:${content.length}:`)
     hash.update(content)
   }
@@ -164,6 +173,39 @@ export function selectLastModified(
     : currentLastModified
 }
 
+export function addApiSources(sources, directory) {
+  const path = join(directory, "index.json")
+  const { entries, symbols } = JSON.parse(readFileSync(path, "utf8"))
+  const groups = new Map([["/docs/api", { entries, symbols }]])
+  const byImport = new Map()
+  for (const entry of entries) {
+    byImport.set(entry.importPath, entry)
+    for (const href of new Set([entry.href.split("/~/")[0], entry.href])) {
+      const group = groups.get(href) ?? { entries: [], symbols: [] }
+      group.entries.push(entry)
+      groups.set(href, group)
+    }
+  }
+  for (const symbol of symbols) {
+    const entry = byImport.get(symbol.importPath)
+    if (!entry) throw new Error(`Unknown API entry for ${symbol.href}`)
+    for (const href of new Set([entry.href.split("/~/")[0], entry.href])) {
+      groups.get(href).symbols.push(symbol)
+    }
+    if (sources.has(symbol.href) || groups.has(symbol.href))
+      throw new Error(`Duplicate API URL ${symbol.href}`)
+    // Symbol pages display the declaration and link to their import and guide.
+    // Changes to a package card's purpose or a listing badge stay local.
+    sources.set(symbol.href, [
+      join(directory, symbol.file),
+      { path, content: { href: entry.href, guide: entry.guide, symbol } },
+    ])
+  }
+  for (const [href, content] of groups) {
+    sources.set(href, [...(sources.get(href) ?? []), { path, content }])
+  }
+}
+
 function sourcesByRouteFor(asOf) {
   const docs = filesUnder(join(contentRoot, "docs"), ".mdx")
   const posts = filesUnder(join(contentRoot, "blog"), ".mdx").map(readPost)
@@ -194,6 +236,7 @@ function sourcesByRouteFor(asOf) {
     )
   }
 
+  addApiSources(sourcesByRoute, join(appRoot, "generated", "api"))
   return sourcesByRoute
 }
 
@@ -248,7 +291,18 @@ export function readGitHistory(root, relativePaths) {
     return result.error || result.status !== 0 ? undefined : result.stdout
   }
 
-  const paths = [...new Set(relativePaths)].sort(compareCodePoints)
+  // One directory pathspec avoids making Git compare every historical change
+  // against thousands of individual declarations. Both queries still return
+  // file paths, so committedLastModified can date each symbol independently.
+  const paths = [
+    ...new Set(
+      relativePaths.map((path) =>
+        root === repoRoot && path.startsWith("apps/web/generated/api/")
+          ? "apps/web/generated/api"
+          : path,
+      ),
+    ),
+  ].sort(compareCodePoints)
   if (paths.length === 0) return { dates: new Map(), dirty: new Set() }
 
   const shallowPath = git(["rev-parse", "--git-path", "shallow"])
@@ -359,7 +413,7 @@ export function generateManifest({
   check = false,
   generationTimestamp,
 }) {
-  const toRelative = (source) => normalizeRelativePath(relative(root, source))
+  const toRelative = (source) => normalizeRelativePath(relative(root, sourcePath(source)))
   const existingEntries = existingManifestEntries(existingContent)
   const sortedRoutes = [...sourcesByRoute.entries()].sort(([left], [right]) =>
     compareCodePoints(left, right),

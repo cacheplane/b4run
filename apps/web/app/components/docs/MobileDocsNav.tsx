@@ -1,8 +1,10 @@
 "use client"
 
+import { ApiNavigation } from "./api/ApiNavigation"
+
 import { API_REFERENCE_PAGES } from "./api-reference-pages"
 import { DocsNavGroups, type DocsNavSectionGroup } from "./DocsNavGroups"
-import { APP_DOCS_NAV, DOCS_NAV } from "./nav"
+import { APP_DOCS_NAV, DOCS_NAV, isApiPath } from "./nav"
 
 // Reuse the registered pages and their order within each topic. These tuples
 // mirror the two sidebar inventories. The coverage test checks every href.
@@ -59,6 +61,8 @@ export function MobileDocsNav({
   readonly pathname: string
   readonly onNavigate: () => void
 }) {
+  if (isApiPath(pathname))
+    return <ApiNavigation key={pathname} pathname={pathname} onNavigate={onNavigate} />
   return (
     <DocsNavGroups variant="menu" pathname={pathname} onNavigate={onNavigate} groups={topics} />
   )

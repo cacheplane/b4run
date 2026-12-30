@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises"
 import path, { join } from "node:path"
 import { NextResponse } from "next/server"
 import { PROMPTS } from "../../content/prompts"
+import { topicMarkdown } from "../../lib/api/markdown.mjs"
 import { webContentRoot } from "../../lib/content-root"
 import { fencedVerbatim, llmsDocSection, mdxToMarkdown } from "../../lib/llms-markdown.mjs"
 import { getAllPosts } from "../components/blog/post-index"
@@ -51,7 +52,7 @@ async function buildLlmsFull(): Promise<string> {
 
   for (const page of ALL_DOCS_PAGES) {
     const source = await readContent(docHrefToContentPath(page.href))
-    sections.push(llmsDocSection(page, source), "", "---", "")
+    sections.push(llmsDocSection(page, topicMarkdown(page.href, source)), "", "---", "")
   }
 
   sections.push("## Task-Specific Prompts", "")

@@ -83,7 +83,10 @@ const nextConfig: NextConfig = {
       "./public/brand/identity/logos/wordmark-ink.svg",
     ],
     "/opengraph-image": ["./public/brand/identity/fonts/HankenGrotesk-600.ttf"],
-    "/og/docs/*": [
+    "/api/markdown/**": ["./generated/api/**/*.json", "./content/docs/**/*.mdx"],
+    "/llms-full.txt": ["./generated/api/**/*.json", "./content/docs/**/*.mdx"],
+    "/og/docs/**": [
+      "./generated/api/index.json",
       "./public/brand/identity/fonts/HankenGrotesk-600.ttf",
       "./public/brand/identity/fonts/HankenGrotesk-400.ttf",
       "./public/brand/identity/logos/wordmark-ink.svg",

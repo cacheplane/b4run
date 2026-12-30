@@ -31,38 +31,17 @@ The root keeps Node filesystem APIs out of its import graph. The `/node` store r
 
 ### `@b4run/permissions`
 
-| Export | Responsibility |
-|---|---|
-| `matchPermission` | Match one candidate against allow and deny pattern maps. |
-| `subagentPermissionPattern` | Serialize a parent-route and subagent-name identity. |
-| `suggestedCommandPattern` | Suggest the first two command tokens. |
-| `suggestedMemoryPattern` | Suggest a terminated workspace-and-route namespace prefix. |
-| `suggestedPathPattern` | Suggest a path's parent directory prefix. |
-| `CommandDetail` | Describe a command permission request. |
-| `MemoryDetail` | Describe a memory supersede request. |
-| `PathDetail` | Describe a filesystem permission request. |
-| `PermissionDecision` | Name an interrupt resume decision. |
-| `PermissionMode` | Name the active permission mode. |
-| `PermissionRequest` | Describe the discriminated interrupt payload. |
-| `PermissionsFile` | Describe config and runtime permission maps. |
-| `PermissionsStore` | Define permission loading, matching, persistence, and optional conditional remembered-rule intents. |
-| `PermissionRule` | Describe a server-selected tool and pattern in the configured scope. |
-| `RememberedRuleIntent` | Retain operation identity, original scope/revision, and a rule batch for conditional application. |
-| `RememberedRuleCoordinator` | Prepare and idempotently apply remembered rules in their own persistence domain. |
-| `createThreadPermissionsStore` | Build one thread's store over the app's: the app's mode and denials, the thread's allow-list, grants kept in the thread's record. |
-| `ThreadPermissions` | Describe one thread's allow and deny lists. |
-| `ThreadPermissionGrants` | List and add one thread's recorded "Always" grants. |
-| `MAX_THREAD_GRANT_LENGTH` | Bound a thread grant's tool and pattern; a longer "Always" is allowed once and not recorded. |
-| `SubagentDetail` | Describe a subagent dispatch request. |
-| `ToolDetail` | Describe an arbitrary tool request. |
+{/* api-exports: @b4run/permissions */}
+
+[Browse exports](#api-exports)
 
 ### `@b4run/permissions/node`
 
 The `/node` entry does not re-export the root. Import shared types and matching helpers from `@b4run/permissions` independently.
 
-| Export | Responsibility |
-|---|---|
-| `createPermissionsStore` | Create the application-local disk-backed store. |
+{/* api-exports: @b4run/permissions/node */}
+
+[Browse exports](/docs/api/permissions/~/node)
 
 ## Key contracts
 
