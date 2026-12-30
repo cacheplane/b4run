@@ -41,6 +41,8 @@ for (const width of [320, 390, 1366]) {
 test.describe("No JavaScript", () => {
   test.use({ javaScriptEnabled: false })
   test("ordinary links and legacy anchors work without JavaScript", async ({ page }) => {
+    await page.goto("/docs/api#b4runsdk")
+    await expect(page.locator("details[data-legacy-api] #b4runsdk")).toBeVisible()
     await page.goto("/docs/api/sdk#agent-and-agentconfig")
     await expect(page.locator("#agent-and-agentconfig")).toHaveCount(1)
     await expect(page.locator('article a[href="/docs/api/sdk/agent"]').first()).toHaveCount(1)
