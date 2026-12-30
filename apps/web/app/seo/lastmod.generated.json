@@ -2,9 +2,9 @@
   "version": 2,
   "routes": {
     "/": {
-      "lastModified": "2026-12-30T05:28:27.000Z",
-      "sourceDigest": "786e93aa937546439a50039fb829e381cb0728991a0d6eb8afded5908ba0c240",
-      "recordDigest": "6713e5695ca16c1ecfdfbada577a42a441e0eb0fa29269a55e8a92d24439ae41"
+      "lastModified": "2026-12-30T05:38:01.000Z",
+      "sourceDigest": "20fb1d67afb6169e3cf27211f5d4a566e37540db72b29bcf416a08e662922a6f",
+      "recordDigest": "b7abe1965d16b4892899da9112061171c7e1c24393fd9852646d1cfd777ef981"
     },
     "/blog": {
       "lastModified": "2026-10-22T22:54:39.000Z",
