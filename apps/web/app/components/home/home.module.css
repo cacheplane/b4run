@@ -383,41 +383,12 @@
   color: var(--color-ink-muted);
 }
 .runtimes > li,
-.articles > li {
-  padding-block: var(--space-6);
-}
-.runtimes > li:last-child,
-.articles > li:last-child {
+.runtimes > li:last-child {
   border-bottom: 1px solid var(--color-rule);
 }
 .runtimes a {
   margin-top: var(--space-2);
   white-space: nowrap;
-}
-.articles h3 a {
-  position: relative;
-  display: inline-block;
-  color: var(--color-ink);
-  text-decoration: none;
-}
-/* Grows a one-line title to a 44px target without moving the text. */
-.articles h3 a::after {
-  content: "";
-  position: absolute;
-  inset: calc(-1 * var(--space-3)) 0;
-}
-@media (hover: hover) {
-  .articles h3 a:hover {
-    text-decoration: underline;
-    text-underline-offset: 3px;
-  }
-}
-.articles time {
-  display: block;
-  margin-top: var(--space-2);
-  font-size: var(--text-small);
-  line-height: var(--text-small--line-height);
-  color: var(--color-ink-muted);
 }
 
 /* Framework panel: heading and actions, then a folder and a file, level. */
@@ -492,6 +463,110 @@
 .folder li > span {
   flex-shrink: 0;
   color: var(--color-ink-muted);
+}
+
+/* Articles: the newest on a dark tile that fills the left, two more stacked on the right. */
+.postsHeading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+.posts {
+  display: grid;
+  gap: var(--card-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.posts > li {
+  display: grid;
+  border-radius: var(--radius-panel);
+  background: var(--color-surface);
+}
+.posts a {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-8);
+  padding: var(--space-6);
+  border-radius: var(--radius-panel);
+  color: var(--color-ink-muted);
+  text-decoration: none;
+}
+.posts h3 {
+  margin: 0;
+  font-size: var(--text-h3);
+  line-height: var(--text-h3--line-height);
+  font-weight: var(--text-h3--font-weight);
+  letter-spacing: var(--text-h3--letter-spacing);
+  text-wrap: balance;
+  color: var(--color-ink);
+}
+.posts p {
+  margin: var(--space-2) 0 0;
+  text-wrap: pretty;
+}
+.posts .postMeta {
+  font-size: var(--text-small);
+  line-height: var(--text-small--line-height);
+}
+.postTop {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-4);
+  min-height: var(--space-6);
+}
+.postKind {
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--color-relay-tint);
+  font-size: var(--text-small);
+  line-height: var(--text-small--line-height);
+  font-weight: 600;
+  color: var(--color-relay-ink);
+}
+.postVersion {
+  font-size: calc(2 * var(--text-display));
+  line-height: 0.85;
+  font-weight: 700;
+  letter-spacing: -0.05em;
+  color: var(--color-panel-accent);
+}
+.posts > li:first-child {
+  background: var(--color-panel);
+}
+.posts > li:first-child a {
+  color: var(--color-panel-muted);
+}
+.posts > li:first-child a:focus-visible {
+  outline-color: var(--color-panel-accent);
+}
+.posts > li:first-child h3 {
+  font-size: var(--text-h2);
+  line-height: var(--text-h2--line-height);
+  letter-spacing: var(--text-h2--letter-spacing);
+  color: var(--color-panel-ink);
+}
+@media (hover: hover) {
+  .posts a:hover h3 {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+@media (min-width: 48rem) {
+  .posts {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+  }
+  .posts > li:first-child {
+    grid-row: span 2;
+    min-height: 26rem;
+  }
+  .posts a {
+    padding: var(--space-8);
+  }
 }
 
 /* Why: tiles of two sizes. The first two carry the app itself; the rest are words. */

@@ -256,26 +256,42 @@ function Questions() {
   )
 }
 
+/** The newest post large and dark, the two before it beside it. A release's version is its picture. */
 function RecentArticles() {
   return (
     <section data-ui="section" aria-labelledby="articles-title">
-      <div data-ui="container" className={styles.split}>
-        <div data-ui="section-heading">
+      <div data-ui="container">
+        <div data-ui="section-heading" className={styles.postsHeading}>
           <h2 id="articles-title">Notes from building it.</h2>
           <SiteLink href="/blog" data-ui="text-link">
             All articles
           </SiteLink>
         </div>
-        <ul data-ui="rows" className={styles.articles}>
+        <ul className={styles.posts}>
           {getAllPosts()
             .slice(0, ARTICLE_COUNT)
-            .map((post) => (
+            .map((post, index) => (
               <li key={post.slug}>
-                <h3>
-                  <SiteLink href={`/blog/${encodeURIComponent(post.slug)}`}>{post.title}</SiteLink>
-                </h3>
-                <p>{post.description}</p>
-                <time dateTime={post.date}>{formatPostDate(post.date)}</time>
+                <SiteLink href={`/blog/${encodeURIComponent(post.slug)}`}>
+                  <div className={styles.postTop}>
+                    {post.type === "release" ? (
+                      <span className={styles.postKind}>Release</span>
+                    ) : null}
+                    {index === 0 && post.version ? (
+                      <span className={styles.postVersion} aria-hidden="true">
+                        {post.version.split(".").slice(0, 2).join(".")}
+                      </span>
+                    ) : null}
+                  </div>
+                  <div>
+                    <h3>{post.title}</h3>
+                    {index === 0 ? <p>{post.description}</p> : null}
+                    <p className={styles.postMeta}>
+                      <time dateTime={post.date}>{formatPostDate(post.date)}</time>
+                      {` · ${post.readingTimeMinutes} min read`}
+                    </p>
+                  </div>
+                </SiteLink>
               </li>
             ))}
         </ul>

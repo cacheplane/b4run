@@ -466,6 +466,18 @@ describe("home page", () => {
     )
   })
 
+  it("leads with the newest post, with its description, and the two before it beside it", () => {
+    const tiles = [...page.querySelectorAll("[aria-labelledby='articles-title'] li")]
+    expect(tiles).toHaveLength(3)
+    // Only the lead has room for its description; each has its date.
+    expect(tiles.map((tile) => tile.querySelectorAll("p").length)).toEqual([2, 1, 1])
+    for (const tile of tiles)
+      expect(tile.querySelector("time")?.getAttribute("dateTime")).toBeTruthy()
+    // A version drawn large repeats the title, so it is not read out.
+    for (const art of tiles[0]?.querySelectorAll("[aria-hidden='true']") ?? [])
+      expect(tiles[0]?.querySelector("h3")?.textContent).toContain(art.textContent)
+  })
+
   it("links the three latest posts", () => {
     expect(
       page.querySelectorAll("[aria-labelledby='articles-title'] li a[href^='/blog/']"),
