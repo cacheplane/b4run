@@ -61,7 +61,13 @@ describe("home page", () => {
     const cta = (id: string) => page.querySelector(`[data-cta-id="${id}"]`)
     expect(cta("home_download")?.getAttribute("href")).toBe("/app/download")
     expect(cta("home_download")?.getAttribute("data-variant")).toBe("accent")
-    expect(cta("home_app_docs")?.getAttribute("href")).toBe("/docs/app")
+    const hero = page.querySelector('section[aria-labelledby="home-title"]')
+    expect(hero?.querySelector('button[aria-expanded="false"]')?.textContent).toBe(
+      "Install with Homebrew",
+    )
+    expect(hero?.querySelector('a[href="/docs/app"]')).toBeNull()
+    expect(hero?.textContent).toContain("in parallel")
+    expect(hero?.textContent).toContain("MIT-licensed framework")
     expect(cta("home_download_closing")?.getAttribute("href")).toBe("/app/download")
     expect(cta("home_app_docs_closing")?.getAttribute("href")).toBe("/docs/app")
     expect(cta("home_framework")?.getAttribute("href")).toBe("/framework")

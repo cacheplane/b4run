@@ -148,6 +148,40 @@
     height: 24px;
   }
 }
+.subheading {
+  margin: var(--space-6) auto 0;
+  text-wrap: balance;
+  font-size: var(--text-lede);
+  line-height: var(--text-lede--line-height);
+}
+.subheading span {
+  display: block;
+  color: var(--color-ink-muted);
+  font-size: var(--text-body);
+  margin-top: var(--space-1);
+}
+.install {
+  min-width: 0;
+  flex-basis: 100%;
+  text-align: start;
+  margin-top: var(--space-3);
+}
+.install > div {
+  max-width: 32rem;
+  margin-inline: auto;
+}
+.install [data-line] {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  padding-left: calc(var(--space-5) + 2ch);
+  text-indent: -2ch;
+}
+.homebrew svg {
+  transform: rotate(90deg);
+}
+.homebrew[aria-expanded="true"] svg {
+  transform: rotate(-90deg);
+}
 .actions {
   display: flex;
   flex-wrap: wrap;
@@ -156,6 +190,8 @@
   margin-top: var(--space-8);
 }
 .hero .actions {
+  gap: var(--space-2) var(--space-3);
+  margin-top: var(--space-5);
   justify-content: center;
 }
 .requirement {

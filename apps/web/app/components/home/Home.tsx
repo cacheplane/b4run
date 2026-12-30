@@ -14,6 +14,7 @@ import { AppWindow } from "./AppWindow"
 import { DevicesVisual, HistoryVisual, PreviewVisual } from "./CapabilityVisuals"
 import { ARTICLE_COUNT, capabilities, questions, runtimes } from "./copy"
 import { filmSource } from "./film-source"
+import { HomebrewInstall } from "./HomebrewInstall"
 import { HomeFilm } from "./HomeFilm"
 import styles from "./home.module.css"
 import { SyncDemo } from "./SyncDemo"
@@ -82,13 +83,15 @@ function Hero() {
             </div>
           </dl>
         </div>
+        <p className={styles.subheading}>
+          Run Claude Code, Codex, and your own agents in parallel.
+          <span>Deploy to LangSmith · Self-host your hub · MIT-licensed framework</span>
+        </p>
         <div className={styles.actions}>
           <Button href="/app/download" variant="accent" data-cta-id="home_download">
             Download for Mac
           </Button>
-          <SiteLink href="/docs/app" data-ui="text-link" data-cta-id="home_app_docs">
-            Read the docs
-          </SiteLink>
+          <HomebrewInstall />
         </div>
         <p className={styles.requirement}>{REQUIREMENT}</p>
       </div>
