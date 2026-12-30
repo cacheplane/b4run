@@ -246,7 +246,7 @@
   }
 }
 
-/* A chapter's cards: one grid and one type scale for all three chapters. Their names are h2
+/* A chapter's cards: one grid and one type scale for every chapter. Their names are h2
    rank, below the section heading at every width. */
 .capabilities {
   display: grid;
@@ -282,8 +282,49 @@
   font-weight: 600;
   color: var(--color-ink);
 }
+.capabilityCopy p + p {
+  margin-top: var(--space-3);
+}
+.capabilityCopy code {
+  overflow-wrap: anywhere;
+  font-family: var(--font-mono);
+  font-size: var(--text-code);
+  color: var(--color-ink);
+}
 .capabilityCopy a {
   margin-top: var(--space-3);
+}
+.capabilityCopy a:not(:last-child) {
+  margin-right: var(--space-6);
+}
+
+/* The hub's commands wrap, so all of each is read without scrolling. */
+.hubPanels {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.hubPanels > * {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+.hubPanels > [data-active="false"] {
+  visibility: hidden;
+}
+.hubPanels [data-line] {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  padding-left: calc(var(--space-5) + 2ch);
+  text-indent: -2ch;
+}
+.flag {
+  white-space: nowrap;
+}
+.hubPanels p {
+  margin: 0;
+  padding: 0 var(--space-5) var(--space-5);
+  font-size: var(--text-small);
+  line-height: var(--text-small--line-height);
+  color: var(--color-ink-muted);
 }
 
 /* The Mac app at 16 by 10, at every width: its films have one cut. */
@@ -342,41 +383,12 @@
   color: var(--color-ink-muted);
 }
 .runtimes > li,
-.articles > li {
-  padding-block: var(--space-6);
-}
-.runtimes > li:last-child,
-.articles > li:last-child {
+.runtimes > li:last-child {
   border-bottom: 1px solid var(--color-rule);
 }
 .runtimes a {
   margin-top: var(--space-2);
   white-space: nowrap;
-}
-.articles h3 a {
-  position: relative;
-  display: inline-block;
-  color: var(--color-ink);
-  text-decoration: none;
-}
-/* Grows a one-line title to a 44px target without moving the text. */
-.articles h3 a::after {
-  content: "";
-  position: absolute;
-  inset: calc(-1 * var(--space-3)) 0;
-}
-@media (hover: hover) {
-  .articles h3 a:hover {
-    text-decoration: underline;
-    text-underline-offset: 3px;
-  }
-}
-.articles time {
-  display: block;
-  margin-top: var(--space-2);
-  font-size: var(--text-small);
-  line-height: var(--text-small--line-height);
-  color: var(--color-ink-muted);
 }
 
 /* Framework panel: heading and actions, then a folder and a file, level. */
@@ -453,51 +465,217 @@
   color: var(--color-ink-muted);
 }
 
-/* Three places, one hairline through them. */
-.how {
+/* Articles: the newest on a dark tile that fills the left, two more stacked on the right. */
+.postsHeading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+.posts {
   display: grid;
-  gap: var(--space-10);
+  gap: var(--card-gap);
   margin: 0;
   padding: 0;
   list-style: none;
-  text-align: center;
 }
-.how > li {
-  position: relative;
-}
-.art {
+.posts > li {
   display: grid;
-  place-items: center;
+  border-radius: var(--radius-panel);
+  background: var(--color-surface);
 }
-.art svg {
-  width: 160px;
-  height: 112px;
-  fill: var(--color-page);
-  stroke: var(--color-ink);
-  stroke-width: 1.5;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+.posts a {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-8);
+  padding: var(--space-6);
+  border-radius: var(--radius-panel);
+  color: var(--color-ink-muted);
+  text-decoration: none;
 }
-.art [data-soft] {
-  stroke: var(--color-panel-muted);
-  stroke-width: 3;
-}
-.art [data-fill] {
-  fill: var(--color-relay);
-  stroke: none;
-}
-.how h3 {
-  margin: var(--space-6) 0 0;
+.posts h3 {
+  margin: 0;
   font-size: var(--text-h3);
   line-height: var(--text-h3--line-height);
   font-weight: var(--text-h3--font-weight);
   letter-spacing: var(--text-h3--letter-spacing);
-}
-.how p {
-  max-width: 34ch;
-  margin: var(--space-2) auto 0;
   text-wrap: balance;
+  color: var(--color-ink);
+}
+.posts p {
+  margin: var(--space-2) 0 0;
+  text-wrap: pretty;
+}
+.posts .postMeta {
+  font-size: var(--text-small);
+  line-height: var(--text-small--line-height);
+}
+.postTop {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-4);
+  min-height: var(--space-6);
+}
+.postKind {
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--color-relay-tint);
+  font-size: var(--text-small);
+  line-height: var(--text-small--line-height);
+  font-weight: 600;
+  color: var(--color-relay-ink);
+}
+.postVersion {
+  font-size: calc(2 * var(--text-display));
+  line-height: 0.85;
+  font-weight: 700;
+  letter-spacing: -0.05em;
+  color: var(--color-panel-accent);
+}
+.posts > li:first-child {
+  background: var(--color-panel);
+}
+.posts > li:first-child a {
+  color: var(--color-panel-muted);
+}
+.posts > li:first-child a:focus-visible {
+  outline-color: var(--color-panel-accent);
+}
+.posts > li:first-child h3 {
+  font-size: var(--text-h2);
+  line-height: var(--text-h2--line-height);
+  letter-spacing: var(--text-h2--letter-spacing);
+  color: var(--color-panel-ink);
+}
+@media (hover: hover) {
+  .posts a:hover h3 {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+@media (min-width: 48rem) {
+  .posts {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+  }
+  .posts > li:first-child {
+    grid-row: span 2;
+    min-height: 26rem;
+  }
+  .posts a {
+    padding: var(--space-8);
+  }
+}
+
+/* Why: tiles of two sizes. The first two carry the app itself; the rest are words. */
+.why {
+  display: grid;
+  gap: var(--card-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.why > li {
+  display: grid;
+  overflow: hidden;
+  border-radius: var(--radius-panel);
+  background: var(--color-surface);
+}
+.why a {
+  display: flex;
+  flex-direction: column;
+  color: inherit;
+  text-decoration: none;
+}
+.whyCopy {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-6);
   color: var(--color-ink-muted);
+}
+.whyCopy p {
+  margin: 0;
+  text-wrap: pretty;
+}
+.why h3 {
+  margin: 0;
+  font-size: var(--text-h3);
+  line-height: var(--text-h3--line-height);
+  font-weight: var(--text-h3--font-weight);
+  letter-spacing: var(--text-h3--letter-spacing);
+  text-wrap: balance;
+  color: var(--color-ink);
+}
+.why > [data-tile="together"],
+.why > [data-tile="hub"] {
+  background: var(--color-panel);
+}
+.why > :is([data-tile="together"], [data-tile="hub"]) .whyCopy {
+  color: var(--color-panel-muted);
+}
+.why > :is([data-tile="together"], [data-tile="hub"]) h3 {
+  color: var(--color-panel-ink);
+}
+.why > :is([data-tile="together"], [data-tile="hub"]) a:focus-visible {
+  outline-color: var(--color-panel-accent);
+}
+.why > [data-tile="anywhere"] {
+  background: var(--color-relay);
+}
+.why > [data-tile="anywhere"] .whyCopy {
+  color: var(--color-ink);
+  text-align: center;
+}
+.why > :is([data-tile="together"], [data-tile="anywhere"]) h3 {
+  font-size: var(--text-h2);
+  line-height: var(--text-h2--line-height);
+  letter-spacing: var(--text-h2--letter-spacing);
+}
+/* The window runs off the tile's right and lower edges. */
+.whyWindow {
+  display: block;
+  flex: 1;
+  min-height: 220px;
+  margin-left: var(--space-6);
+  overflow: hidden;
+  border-top-left-radius: var(--radius-menu);
+}
+.whyWindow img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: left top;
+}
+.whyPhone {
+  display: block;
+  width: 180px;
+  margin: auto auto 0;
+  padding-bottom: var(--space-6);
+}
+.whyPhone img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+@media (min-width: 48rem) {
+  .why {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .why > li {
+    grid-column: span 2;
+  }
+  .why > [data-tile="together"] {
+    grid-column: span 4;
+  }
+  .whyCopy {
+    padding: var(--space-8);
+  }
+  .whyWindow {
+    margin-left: var(--space-8);
+  }
 }
 
 .questions {
@@ -582,19 +760,6 @@
   }
   .buildActions {
     align-self: end;
-  }
-  .how {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--space-6);
-  }
-  /* From the edge of one drawing to the next. */
-  .how > li + li::before {
-    content: "";
-    position: absolute;
-    top: 56px;
-    right: calc(50% + 92px);
-    width: calc(100% + var(--space-6) - 184px);
-    border-top: 1px solid var(--color-rule-strong);
   }
 }
 @media (min-width: 64rem) {

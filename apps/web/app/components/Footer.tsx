@@ -46,6 +46,14 @@ const COLUMNS: readonly Column[] = [
     ],
   },
   {
+    heading: "Open source family",
+    items: [
+      { label: "Threadplane", href: "https://threadplane.ai", ctaId: "footer_threadplane" },
+      { label: "Hashbrown", href: "https://hashbrown.dev", ctaId: "footer_hashbrown" },
+      { label: "Pretable", href: "https://pretable.ai", ctaId: "footer_pretable" },
+    ],
+  },
+  {
     heading: "Legal",
     items: [
       { label: "Privacy", href: "/privacy" },

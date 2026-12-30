@@ -9,10 +9,13 @@ import tourSources from "../homepage/tour/tour-sources.json"
 import { type PhoneClipId, phoneMedia } from "../phone/phone-clips"
 import { PHONE_SHOTS } from "../phone/phone-shots"
 import { AppDisplay } from "./AppDisplay"
-import { capabilities, iphoneSections, macSections, questions } from "./copy"
+import { capabilities, hubSections, iphoneSections, macSections, questions } from "./copy"
 import { filmSource } from "./film-source"
 import { Home } from "./Home"
 import { FILM_LABEL } from "./HomeFilm"
+import { HUB_ARCHITECTURE_LABEL } from "./HubArchitecture"
+import { HUB_DIAGRAM_LABEL } from "./HubDiagram"
+import { HUB_SETUPS } from "./hub-setup"
 import { IphoneChapter } from "./IphoneChapter"
 import { MacChapter } from "./MacChapter"
 import { MAC_CLIPS, macMedia } from "./mac-clips"
@@ -46,18 +49,19 @@ describe("home page", () => {
 
   it("orders its sections, each a sibling so the section gap is applied once", () => {
     expect(texts("main > section h2")).toEqual([
-      "From your agent’s folder to LangSmith.",
-      "Follow your agents from your iPhone.",
+      "Built for people who run more than one agent.",
       "Your agents in one Mac app.",
+      "Follow your agents from your iPhone.",
+      "One hub between your Mac and iPhone.",
+      "From your agent’s folder to LangSmith.",
       "Bring the agents you use.",
       "An agent is a folder.",
-      "Your Mac does the work.",
       "Good to know.",
       "Notes from building it.",
       "Put your agents in one place.",
     ])
     const sections = [...page.querySelectorAll("section[data-ui='section']")]
-    expect(sections).toHaveLength(11)
+    expect(sections).toHaveLength(12)
     for (const section of sections) {
       expect(section.parentElement?.tagName).toBe("MAIN")
       const label = section.getAttribute("aria-labelledby")
@@ -66,6 +70,29 @@ describe("home page", () => {
         : section.getAttribute("aria-label")
       expect(name).toBeTruthy()
     }
+  })
+
+  it("says why in five tiles, each leading to the section that shows it", () => {
+    const why = page.querySelector("[aria-labelledby='why-title']")
+    expect(texts("[aria-labelledby='why-title'] h3")).toEqual([
+      "Three agents. One window.",
+      "Answer from anywhere.",
+      "Runs on your Mac.",
+      "Your hub, if you want it.",
+      "From folder to LangSmith.",
+    ])
+    const targets = [...(why?.querySelectorAll("li > a") ?? [])].map((a) => a.getAttribute("href"))
+    expect(targets).toEqual([
+      "#mac-title",
+      "#iphone-title",
+      "#agents-title",
+      "#hub-title",
+      "#capabilities-title",
+    ])
+    for (const target of targets)
+      expect(page.querySelector(`[id="${target?.slice(1)}"]`)).not.toBeNull()
+    // The pictures repeat what the chapters describe, so they are not announced twice.
+    expect(why?.querySelectorAll("img:not([alt=''])")).toHaveLength(0)
   })
 
   it("offers the download, the app docs and the framework, with declared signals", () => {
@@ -94,8 +121,8 @@ describe("home page", () => {
 
   it("draws the app as named images with nothing focusable inside", () => {
     const images = [...page.querySelectorAll("[role='img']")]
-    // The window, the film, and the folder chapter's three.
-    expect(images).toHaveLength(2 + capabilities.length)
+    // The window, the film, the folder chapter's three and the hub's two diagrams.
+    expect(images).toHaveLength(2 + capabilities.length + 2)
     expect(images[0]?.getAttribute("aria-label")).toBe(APP_WINDOW_LABEL)
     for (const phrase of ["Need", "need you", "Allow once", "support-bot", "step three of four"])
       expect(APP_WINDOW_LABEL.toLowerCase()).toContain(phrase.toLowerCase())
@@ -207,7 +234,9 @@ describe("home page", () => {
     // b4app D-391 and D-399: no thread header or menu, no sync status, one plain field.
     expect(window).not.toMatch(/Generation|Saved|···|Message Codex/)
     expect(window).toContain("Message")
-    const visuals = [...page.querySelectorAll("article [role='img']")].map((v) => v.textContent)
+    const visuals = [
+      ...page.querySelectorAll("[aria-labelledby='capabilities-title'] article [role='img']"),
+    ].map((v) => v.textContent)
     // The restore form and the snapshot list are different screens.
     expect(visuals[1]).toContain("Snapshot history")
     expect(visuals[1]).not.toContain("Restore copy")
@@ -329,6 +358,54 @@ describe("home page", () => {
     }
   })
 
+  it("says what the hub does, how to run one and what B4 hosts", () => {
+    const chapter = page.querySelector("[aria-labelledby='hub-title']")
+    const text = chapter?.textContent ?? ""
+    expect(text).toContain("It never runs your agents.")
+    const [what, built, run, cloud] = [...(chapter?.querySelectorAll("article") ?? [])]
+    expect(what?.querySelector("[role='img']")?.getAttribute("aria-label")).toBe(HUB_DIAGRAM_LABEL)
+    for (const word of ["Agents run here", "Conversations", "Answers and edits", "Notifications"])
+      expect(what?.querySelector("[role='img']")?.textContent).toContain(word)
+    const exits = [...(chapter?.querySelectorAll("a") ?? [])]
+    expect(exits.map((a) => [a.getAttribute("href"), a.getAttribute("data-cta-id")])).toEqual([
+      ["/docs/app/accounts-and-data#what-leaves-the-mac", "home_hub_data"],
+      ["https://github.com/cacheplane/b4app/blob/main/Hub/API.md", "home_hub_api"],
+      [
+        "https://github.com/cacheplane/b4app/blob/main/Hub/deploy/compose/README.md",
+        "home_hub_compose",
+      ],
+      ["https://github.com/cacheplane/b4app/blob/main/Hub/chart/b4hub/README.md", "home_hub_helm"],
+    ])
+    expect(built?.querySelector("[role='img']")?.getAttribute("aria-label")).toBe(
+      HUB_ARCHITECTURE_LABEL,
+    )
+    for (const word of ["Rust", "b4hub-db", "b4hub-core", "PostgreSQL"])
+      expect(built?.querySelector("[role='img']")?.textContent).toContain(word)
+    expect(built?.textContent).toContain("written in Rust")
+    // Neither the image nor its guides include these (hubSections).
+    expect(run?.textContent).toContain("Neither turns on notifications or Project sync.")
+    expect(run?.textContent).toContain("Sign-up is closed by default")
+    expect(run?.textContent).toContain("agent-workspace hub join <url>")
+    // All that is decided about the cloud, and nothing to fill in or follow.
+    expect(cloud?.textContent).toBe(
+      "Cloud.The app signs in to the hub B4 hosts by default, free. A managed cloud plan for teams is coming.",
+    )
+    expect(cloud?.querySelector("a, button, form, input")).toBeNull()
+  })
+
+  it("shows the hub's commands as its guides have them", () => {
+    const panels = [...page.querySelectorAll("[aria-labelledby='hub-title'] [role='tabpanel']")]
+    expect(panels.map((panel) => panel.querySelector("pre")?.textContent)).toEqual(
+      HUB_SETUPS.map(({ commands }) => commands.join("\n")),
+    )
+    expect(HUB_SETUPS.flatMap(({ commands }) => commands)).toEqual([
+      "docker compose --profile tls up -d",
+      'docker compose run --rm migrate seed --org acme --org-name Acme --user you --name "Your Name" --email you@example.com',
+      "docker compose run --rm migrate enroll --user you",
+      "helm install b4hub oci://ghcr.io/cacheplane/charts/b4hub --version <v> -f values.yaml",
+    ])
+  })
+
   it("states the limits of Project sync", () => {
     const text = page.querySelector("[aria-labelledby='questions-title']")?.textContent ?? ""
     for (const limit of [
@@ -344,7 +421,7 @@ describe("home page", () => {
 
   it("shows tested source files, not retyped ones", () => {
     expect(page.querySelector("[role='img'] pre")?.textContent).toBe(tourSources.greet.trimEnd())
-    const panel = page.querySelector("[data-code-frame]")
+    const panel = page.querySelector("[aria-labelledby='build-title'] [data-code-frame]")
     expect(panel?.textContent).toContain("src/app/hello/index.ts")
     expect(panel?.textContent).toContain("export default agent({")
   })
@@ -366,17 +443,17 @@ describe("home page", () => {
 
   it("lists what each chapter shows, in order, and says the iPhone app is on the App Store", () => {
     expect(texts("article h3")).toEqual([
-      "Synced.",
-      "Versioned.",
-      "Previewed.",
-      ...iphoneSections.map(({ title }) => title),
       "Together.",
       "Attended.",
       "Readable.",
+      ...iphoneSections.map(({ title }) => title),
+      ...hubSections.map(({ title }) => title),
+      "Synced.",
+      "Versioned.",
+      "Previewed.",
     ])
     expect(page.textContent).not.toContain("Everywhere.")
     expect(page.textContent).not.toMatch(/coming soon|iPhone soon/i)
-    expect(page.textContent).toContain("An iPhone app, on the App Store, to read threads")
     expect(page.textContent).toContain("Yes. It is on the App Store, for iOS 26 or later.")
     expect(texts("summary")).toEqual(questions.map(({ question }) => question))
   })
@@ -387,6 +464,18 @@ describe("home page", () => {
     expect(text).not.toMatch(
       /Mac App Store|TestFlight|end-to-end|open source|in the cloud|your team|everything stays/i,
     )
+  })
+
+  it("leads with the newest post, with its description, and the two before it beside it", () => {
+    const tiles = [...page.querySelectorAll("[aria-labelledby='articles-title'] li")]
+    expect(tiles).toHaveLength(3)
+    // Only the lead has room for its description; each has its date.
+    expect(tiles.map((tile) => tile.querySelectorAll("p").length)).toEqual([2, 1, 1])
+    for (const tile of tiles)
+      expect(tile.querySelector("time")?.getAttribute("dateTime")).toBeTruthy()
+    // A version drawn large repeats the title, so it is not read out.
+    for (const art of tiles[0]?.querySelectorAll("[aria-hidden='true']") ?? [])
+      expect(tiles[0]?.querySelector("h3")?.textContent).toContain(art.textContent)
   })
 
   it("links the three latest posts", () => {

@@ -36,17 +36,6 @@
   padding: 0;
   list-style: none;
 }
-/* Below 768px the last column spans both, its links in the same two columns. */
-@media (max-width: 47.999rem) {
-  .column:last-child {
-    grid-column: 1 / -1;
-  }
-  .column:last-child ul {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: var(--space-4);
-  }
-}
 .link {
   display: flex;
   align-items: center;
@@ -110,7 +99,7 @@
     padding-top: var(--space-20);
   }
   .grid {
-    grid-template-columns: 1.4fr repeat(3, minmax(0, 1fr));
+    grid-template-columns: 1.4fr repeat(4, minmax(0, 1fr));
     gap: var(--space-8);
   }
   .brand {
