@@ -175,13 +175,7 @@ it("opens one panel at a time and restores trigger focus on Escape", async () =>
   try {
     await act(() => root.render(<DesktopLinks pathname="/" />))
     const destinations = [
-      [
-        "/app",
-        "/app#capabilities-title",
-        "/docs/app/install",
-        "/docs/app/iphone",
-        "/docs/app",
-      ],
+      ["/app", "/app#capabilities-title", "/docs/app/install", "/docs/app/iphone", "/docs/app"],
       [
         "/framework",
         "/framework#first-agent",
