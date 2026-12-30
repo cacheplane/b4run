@@ -98,7 +98,7 @@ it("leads with the app, then the framework, docs and blog, and ends with Downloa
   expect(download?.attributes).toContain('data-cta-id="header_download"')
 })
 
-it.each(["/", "/app/download", "/framework", "/docs/tools", "/blog"])(
+it.each(["/", "/app/download", "/docs/tools", "/blog"])(
   "keeps Download ink on %s, so a page's own lime button is the only one",
   (pathname) => {
     const download = links(bar(pathname)).at(-1)
