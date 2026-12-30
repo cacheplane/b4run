@@ -75,7 +75,42 @@ function Sidebar({ moment }: { readonly moment: Moment }) {
           </span>
         </div>
         <CountTiles needYou={moment.asked ? 2 : 1} working={moment.asked ? 2 : 3} />
-        <ApprovalCard />
+        <ApprovalCard
+          pointer={
+            <svg
+              className={styles.pointer}
+              aria-hidden="true"
+              width="24"
+              height="31"
+              viewBox="0 0 24 31"
+            >
+              <path
+                d="M1 1v25l6.5-6.3 4.5 10 6-2.7-4.6-10H22Z"
+                fill="var(--color-ink)"
+                stroke="var(--color-page)"
+                strokeWidth="1.7"
+                strokeLinejoin="round"
+              />
+            </svg>
+          }
+        >
+          <svg className={styles.trace} aria-hidden="true">
+            {Array.from({ length: 16 }, (_, i) => {
+              const gap = i * 0.75
+              return (
+                <rect
+                  key={gap}
+                  width="100%"
+                  height="100%"
+                  rx="12"
+                  pathLength="100"
+                  strokeDasharray={`0 ${gap} 0.76 ${99.24 - gap}`}
+                  opacity={(i + 1) / 16}
+                />
+              )
+            })}
+          </svg>
+        </ApprovalCard>
         <div className={styles.wideOnly} data-part="question">
           <QuestionCard />
         </div>
@@ -165,7 +200,7 @@ function Thread({ moment, code }: { readonly moment: Moment; readonly code: Reac
         </div>
       </div>
       <div className={styles.dock}>
-        <div className={styles.work}>
+        <div className={`${styles.work} ${ui.edge}`}>
           {PLAN.map((step, index) => {
             const state = index < moment.step ? "done" : index === moment.step ? "running" : "todo"
             return (

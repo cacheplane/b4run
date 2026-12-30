@@ -71,8 +71,9 @@ export function LiveWindow({ code }: { readonly code: ReactNode }) {
   const rootRef = useRef<HTMLDivElement>(null)
   // Where the pieces were before the step on screen; null until one has moved.
   const fromRef = useRef<ReturnType<typeof places> | null>(null)
-  const heldRef = useRef(true)
+  const remaining = useRef<number | null>(null)
   const [step, setStep] = useState(LAST)
+  const [started, setStarted] = useState(false)
   const [showing, setShowing] = useState(false)
   const [paused, setPaused] = useState(false)
   const playing = showing && !paused
@@ -85,6 +86,8 @@ export function LiveWindow({ code }: { readonly code: ReactNode }) {
     const update = () => {
       setShowing(inView && !document.hidden && !reduce.matches)
       if (!reduce.matches) return
+      remaining.current = null
+      setStarted(false)
       fromRef.current = null
       setStep(LAST)
     }
@@ -108,18 +111,24 @@ export function LiveWindow({ code }: { readonly code: ReactNode }) {
   }, [])
 
   useEffect(() => {
-    if (!playing) {
-      heldRef.current = true
-      return
-    }
-    const hold = step === LAST && heldRef.current ? LEAD : (RUN[step]?.hold ?? 0)
+    if (!playing) return
+    // Keep the approval timer aligned with the paused CSS click animation.
+    const hold = remaining.current ?? (started ? (RUN[step]?.hold ?? 0) : LEAD)
+    const end = performance.now() + hold
+    let completed = false
     const timer = setTimeout(() => {
-      heldRef.current = false
+      completed = true
+      remaining.current = null
+      setStarted(true)
       if (rootRef.current) fromRef.current = places(rootRef.current)
       setStep(step === LAST ? 0 : step + 1)
     }, hold)
-    return () => clearTimeout(timer)
-  }, [playing, step])
+    return () => {
+      clearTimeout(timer)
+      if (!completed && !window.matchMedia(REDUCE).matches)
+        remaining.current = Math.max(0, end - performance.now())
+    }
+  }, [playing, step, started])
 
   // As in the app: what stays slides to its new place, what is new fades in, and
   // what is gone is gone at once.
@@ -157,7 +166,11 @@ export function LiveWindow({ code }: { readonly code: ReactNode }) {
 
   return (
     <div className={styles.live} {...(playing ? { "data-playing": "" } : {})}>
-      <div ref={rootRef}>
+      <div
+        ref={rootRef}
+        className={styles.scene}
+        data-approving={(started && step === LAST) || undefined}
+      >
         <WindowPicture moment={RUN[step] ?? FINISHED} code={code} />
       </div>
       <Controls>

@@ -159,6 +159,9 @@
   /* Agent Workspace's own colours, for the redrawn app on the home page only
      (components/home). The site never uses them for itself. */
   --app-accent: #002fa7;
+  --app-edge: #1746cf;
+  --app-highlight: #6f93ff;
+  --app-trace: #416fff;
   --app-card-rule: #dcdcde;
   --app-code-keyword: #7f98e0;
   --app-code-type: #a3b5ea;

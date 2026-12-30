@@ -86,9 +86,18 @@ export const APPROVAL = {
 } as const
 
 /** `actions` replaces the drawn buttons with working ones. */
-export function ApprovalCard({ actions }: { readonly actions?: ReactNode }) {
+export function ApprovalCard({
+  actions,
+  pointer,
+  children,
+}: {
+  readonly pointer?: ReactNode
+  readonly actions?: ReactNode
+  readonly children?: ReactNode
+}) {
   return (
     <div className={ui.card} data-card="">
+      {children}
       <span className={ui.cardTitle}>{APPROVAL.thread}</span>
       <span className={ui.cardAsk}>Wants to run a command.</span>
       <code className={ui.command}>{APPROVAL.command}</code>
@@ -96,7 +105,7 @@ export function ApprovalCard({ actions }: { readonly actions?: ReactNode }) {
       <span className={ui.cardActions}>
         {actions ?? (
           <>
-            <Pill tone="ink">Allow once</Pill>
+            <Pill tone="ink">Allow once{pointer}</Pill>
             <Pill>Deny</Pill>
             <span className={ui.hide}>Hide</span>
           </>

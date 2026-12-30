@@ -277,7 +277,8 @@
 .work {
   position: relative;
   padding: 12px 16px 36px;
-  border: 1px solid var(--color-rule);
+  border-width: 1px;
+  border-style: solid;
   border-radius: var(--radius-card);
 }
 .step {
@@ -615,5 +616,100 @@
   .stopAll,
   .panelTitle > span {
     display: inline;
+  }
+}
+
+.pointer,
+.trace {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* The request stays for four seconds. Click just as the blue edge settles. */
+  .scene[data-approving] [data-card] [data-tone="ink"] {
+    position: relative;
+    animation: press 200ms 3600ms both;
+  }
+  .scene[data-approving] .pointer {
+    display: block;
+    position: absolute;
+    top: 68%;
+    left: 72%;
+    z-index: 1;
+    pointer-events: none;
+    animation: approve 1300ms 2700ms both;
+  }
+  /* The sidebar traces two laps before the steady edge takes over. */
+  .scene[data-approving] .trace {
+    display: block;
+    position: absolute;
+    inset: -0.5px;
+    width: calc(100% + 1px);
+    height: calc(100% + 1px);
+    overflow: visible;
+    pointer-events: none;
+    fill: none;
+    stroke: var(--app-trace);
+    stroke-width: 1.6;
+    animation: laps 3500ms linear both;
+  }
+  .scene[data-approving] [data-card] {
+    animation: lightEdge 800ms 2900ms backwards;
+  }
+  .scene[data-approving] [data-card]::after {
+    animation: settle 800ms 2900ms backwards;
+  }
+  .live:not([data-playing]) .scene[data-approving] .pointer,
+  .live:not([data-playing]) .scene[data-approving] [data-card] [data-tone="ink"],
+  .live:not([data-playing]) .scene[data-approving] .trace,
+  .live:not([data-playing]) .scene[data-approving] [data-card],
+  .live:not([data-playing]) .scene[data-approving] [data-card]::after {
+    animation-play-state: paused;
+  }
+}
+@keyframes laps {
+  from {
+    stroke-dashoffset: 12;
+    opacity: 0;
+  }
+  13%,
+  87% {
+    opacity: 1;
+  }
+  to {
+    stroke-dashoffset: -188;
+    opacity: 0;
+  }
+}
+@keyframes lightEdge {
+  from {
+    border-color: var(--app-card-rule);
+  }
+}
+@keyframes settle {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes approve {
+  from {
+    opacity: 0;
+    transform: translate(120px, 54px);
+  }
+  22% {
+    opacity: 1;
+  }
+  60%,
+  85% {
+    opacity: 1;
+    transform: translate(0, 0);
+  }
+  to {
+    opacity: 0;
+  }
+}
+@keyframes press {
+  50% {
+    transform: scale(0.92);
   }
 }
