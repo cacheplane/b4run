@@ -1,6 +1,6 @@
 import { parse } from "yaml"
 
-import { createGitReader } from "./adapters/git.mjs"
+import { createGitReader, MAX_GIT_BATCH_FILES } from "./adapters/git.mjs"
 
 export async function readReleaseInventory({
   root,
@@ -24,12 +24,21 @@ export async function readReleaseInventory({
     )
   }
   const manifestPaths = findWorkspaceManifestPaths(workspaceConfig?.packages, treeSource)
-  const workspacePackages = await Promise.all(
-    manifestPaths.map(async (path) => ({
-      ...parseJsonAtRef(await git.showFile({ ref, path }), path, ref),
-      path,
-    })),
-  )
+  const workspacePackages = []
+  const batch =
+    typeof ref === "string" && /^[0-9a-f]{40}$/u.test(ref) && typeof git.showFiles === "function"
+  for (let i = 0; i < manifestPaths.length; i += MAX_GIT_BATCH_FILES) {
+    const paths = manifestPaths.slice(i, i + MAX_GIT_BATCH_FILES)
+    const sources = batch
+      ? await git.showFiles({ ref, paths })
+      : await Promise.all(paths.map((path) => git.showFile({ ref, path })))
+    if (!Array.isArray(sources) || sources.length !== paths.length) {
+      throw new ReleaseInventoryConfigError(`Invalid workspace manifest count at ${ref}`)
+    }
+    for (const [index, path] of paths.entries()) {
+      workspacePackages.push({ ...parseJsonAtRef(sources[index], path, ref), path })
+    }
+  }
 
   return {
     fixedGroups: changesetConfig.fixed,

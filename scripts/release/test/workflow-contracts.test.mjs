@@ -25,6 +25,7 @@ import { ARTIFACT_STORE_SPARSE_FILES } from "../artifact-store.mjs"
 import { readBoundedFixture, readBoundedFixtureBytes } from "../fixture-io.mjs"
 import { discoverHistoricalPublicationData } from "../historical-publication-data.mjs"
 import { HISTORICAL_PUBLICATION_RECORD_PATH } from "../historical-publication-record.mjs"
+import { NON_RELEASE_CONTENT_PATHS } from "../observe.mjs"
 import { PUBLISHER_OVERALL_TIMEOUT_MS, PUBLISHER_SPARSE_FILES } from "../publisher.mjs"
 import { REQUIRED_RELEASE_SMOKE_LANES } from "../smoke-result.mjs"
 import { factoryGuardProblems, pullRequestContext } from "./factory-guard.mjs"
@@ -156,8 +157,11 @@ const SCRIPT_PIN_PATH = path.join(ROOT, SCRIPT_PIN_FIXTURE)
 // Repinned for the three Agent Protocol SDK contract subpaths and packed asset inventory.
 // Repinned for the bounded snapshot of complete GitHub Release inventories.
 // Repinned for test-only push detection and fresh immutable publication audit batches.
+// Repinned for content-only edits to existing CI and analytics files.
+// Repinned for paired public reads of immutable release assets.
+// Repinned for bounded Git batches for exact-commit workspace inventories.
 const STARTING_SCRIPT_PIN_SHA256 =
-  "cd802036fc17c6255f975293b2efa69bf7d1463d54bbcee2fcb1fe33ea8f5a49"
+  "f7b8fea8f550140a535a692ed21faa4f99f0e2ba268118cccbf62e3ff7f5fabe"
 const SHA256_HEX = /^[0-9a-f]{64}$/u
 const workflowExpression = (value) => `\${{ ${value} }}`
 const SCRIPT_REFERENCE = /(?:^|[\s;&|"'(])(scripts\/[\w.-]+(?:\/[\w.-]+)*)/gu
@@ -2199,7 +2203,7 @@ test("dependency-security-browser has one exact isolated read-only descriptor", 
         classification: "safe",
         descriptor: {
           name: "Install Chromium",
-          run: "pnpm exec playwright install --with-deps chromium",
+          run: "pnpm exec playwright install --with-deps --only-shell chromium",
         },
       },
       {
@@ -2407,10 +2411,16 @@ test("dependency security workflow mutations fail closed", async (t) => {
       (source) =>
         mutateBrowser(source, (job) =>
           job.replace(
-            "pnpm exec playwright install --with-deps chromium",
-            "pnpm exec playwright install --with-deps chromium && echo bypass",
+            "pnpm exec playwright install --with-deps --only-shell chromium",
+            "pnpm exec playwright install --with-deps --only-shell chromium && echo bypass",
           ),
         ),
+    ],
+    [
+      "browser install without system dependencies",
+      "ci.yml",
+      (source) =>
+        mutateBrowser(source, (job) => job.replace("--with-deps --only-shell", "--only-shell")),
     ],
     [
       "broadened Windows test command",
@@ -4172,7 +4182,7 @@ test("all scripts reachable from final release ownership match audited content p
     Object.keys(pins.scripts),
   )
   assert.deepEqual(Object.keys(pins.scripts).sort(), reachable)
-  for (const file of ["scripts/test.mjs", "scripts/test.test.mjs"]) {
+  for (const file of NON_RELEASE_CONTENT_PATHS) {
     assert.ok(
       !reachable.includes(file),
       `Remove ${file} from the maintenance exception before release use`,

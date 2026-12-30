@@ -206,6 +206,55 @@ test("readReleaseInventory follows positive and negative workspace patterns at t
   assert.ok(calls.every((call) => call.ref === "release-ref"))
 })
 
+test("exact commit inventories batch all matching manifests in order with single-read parity", async () => {
+  const ref = "a".repeat(40)
+  const names = Array.from({ length: 33 }, (_, i) => `pkg-${String(i).padStart(2, "0")}`)
+  const paths = names.map((name) => `packages/${name}/package.json`)
+  const files = new Map([
+    [".changeset/config.json", JSON.stringify({ fixed: [names] })],
+    ["pnpm-workspace.yaml", "packages:\n  - packages/*\n  - '!packages/excluded'\n"],
+    ["packages/excluded/package.json", "malformed but excluded"],
+    ...paths.map((path, i) => [path, JSON.stringify({ name: names[i], version: "1.0.0" })]),
+  ])
+  const singles = []
+  const batches = []
+  const git = {
+    async showFile({ path }) {
+      singles.push(path)
+      return files.get(path)
+    },
+    async listTree() {
+      return [...files.keys()].reverse().join("\n")
+    },
+  }
+  const expected = await readReleaseInventory({ ref, git })
+  assert.deepEqual(assertValidReleaseInventory(expected).packages, names)
+  git.showFiles = async (request) => {
+    batches.push(request)
+    return request.paths.map((path) => files.get(path))
+  }
+  assert.deepEqual(await readReleaseInventory({ ref: "main", git }), expected)
+  assert.deepEqual(batches, [])
+  singles.length = 0
+  assert.deepEqual(await readReleaseInventory({ ref, git }), expected)
+  assert.deepEqual(singles, [".changeset/config.json", "pnpm-workspace.yaml"])
+  assert.deepEqual(batches, [
+    { ref, paths: paths.slice(0, 32) },
+    { ref, paths: paths.slice(32) },
+  ])
+  files.set(paths[32], "{")
+  await assert.rejects(
+    readReleaseInventory({ ref, git }),
+    /Invalid packages\/pkg-32\/package\.json/u,
+  )
+  git.showFiles = async () => []
+  await assert.rejects(readReleaseInventory({ ref, git }), /Invalid workspace manifest count/u)
+  git.showFiles = async () => {
+    throw new Error("batch read failed")
+  }
+  await assert.rejects(readReleaseInventory({ ref, git }), /batch read failed/u)
+})
+
 test("readReleaseInventory rejects unsupported brace, character-class, question-mark, and backslash globs", async () => {
   for (const pattern of [
     "packages/{a,b}",
@@ -328,6 +377,11 @@ test("check-inventory prints JSON success and categorized ref-specific failures"
     await writeFile(
       resolve(root, ".changeset/config.json"),
       JSON.stringify({ fixed: [["working-tree-only"]] }),
+    )
+    const ref = runGit(root, ["rev-parse", "HEAD"]).trim()
+    assert.deepEqual(
+      await readReleaseInventory({ root, ref }),
+      await readReleaseInventory({ root, ref: "HEAD" }),
     )
     const success = spawnSync(process.execPath, [script, "--ref", "HEAD", "--json"], {
       cwd: root,
