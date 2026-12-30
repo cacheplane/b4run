@@ -7,6 +7,7 @@ import path from "node:path"
 import { pathToFileURL } from "node:url"
 
 import { isUnstartedFirstAttempt } from "./adapter-normalize.mjs"
+import { timeDiscovery, withDiscoveryTimings } from "./discovery-timing.mjs"
 import { parseSmokeResult, REQUIRED_RELEASE_SMOKE_LANES } from "./smoke-result.mjs"
 
 const COMMANDS = Object.freeze({
@@ -328,7 +329,7 @@ async function runObserve(options, runtime) {
   let observationRecovery = null
   let historicalPublication = null
   try {
-    selection = await resolveCandidate({
+    selection = await timeDiscovery("resolution", resolveCandidate, {
       event,
       inventory,
       git,
@@ -361,7 +362,7 @@ async function runObserve(options, runtime) {
     selection.candidate !== null &&
     selection.disposition === "selected"
   ) {
-    const ci = await waitForRequiredCi({
+    const ci = await timeDiscovery("requiredCi", waitForRequiredCi, {
       sha: selection.candidate.commitSha,
       github,
       // 100 x 30 s = 50 min: must exceed ci.yml's 45-minute validate budget plus queueing.
@@ -404,7 +405,7 @@ async function runObserve(options, runtime) {
         }
       }
       try {
-        const result = await observeCandidate({
+        const result = await timeDiscovery("selectedCandidate", observeCandidate, {
           candidate: selection.candidate,
           inventory: immutableInventory,
           marker,
@@ -3006,14 +3007,20 @@ const FAILURE_DETAIL_REDACTIONS = Object.freeze([
 
 const executedPath =
   process.argv[1] === undefined ? null : pathToFileURL(path.resolve(process.argv[1])).href
-if (executedPath === import.meta.url) {
+async function main(argv) {
   try {
-    await runReleaseCli(process.argv.slice(2))
+    await runReleaseCli(argv)
   } catch (error) {
     process.stderr.write(`release CLI failed: ${safeCode(error)}\n`)
     process.stderr.write(`release CLI failure detail: ${safeDetail(error)}\n`)
     process.exitCode = 1
   }
+}
+
+if (executedPath === import.meta.url) {
+  const argv = process.argv.slice(2)
+  if (argv[0] === "observe") await withDiscoveryTimings(() => main(argv))
+  else await main(argv)
 }
 
 function safeCode(error) {

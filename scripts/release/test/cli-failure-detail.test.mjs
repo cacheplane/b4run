@@ -228,6 +228,30 @@ test("safeDetail substitutes the placeholder for whitespace-only messages", () =
   assert.equal(safeDetail({ message: "outer", cause: { message: "  " } }), "outer <- (no message)")
 })
 
+test("the observe entrypoint emits one numeric timing line after the original error", async () => {
+  const error = await execFile(
+    process.execPath,
+    [
+      CLI_PATH,
+      "observe",
+      "--event",
+      "does-not-exist/event",
+      "--report",
+      "does-not-exist/report",
+      "--github-output",
+      "does-not-exist/output",
+    ],
+    { cwd: ROOT, encoding: "utf8" },
+  ).catch((error) => error)
+  assert.equal(error.code, 1)
+  assert.equal(error.stdout, "")
+  const lines = error.stderr.trim().split("\n")
+  assert.equal(lines.length, 3)
+  assert.match(lines[0], /^release CLI failed: /u)
+  assert.match(lines[1], /^release CLI failure detail: /u)
+  assert.match(lines[2], /^release-discovery-timing \{"totalMs":\d+,"phases":\{\}\}$/u)
+})
+
 test("the CLI entrypoint prints the code line first and a sanitized detail line second", async () => {
   const token = "ghp_notarealtoken_000000000000000000000000"
   const result = await execFile(

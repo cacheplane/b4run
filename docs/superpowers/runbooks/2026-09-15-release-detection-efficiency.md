@@ -104,6 +104,35 @@ the original report. One batch took 13.5 seconds versus 93.7 seconds across
 21 individual commands. All 21 proof objects matched. This sample measures
 only the npm commands and consumer setup. Registry latency varies.
 
+## Reading discovery timings
+
+In the Release workflow, open the `detect` job and search the **Observe one
+production transition** step for `release-discovery-timing`. The CLI writes
+one JSON summary to stderr when the command settles, including blocked
+observations. A hard cancellation can prevent the summary. The canonical
+report and GitHub outputs contain no timing fields.
+
+Compare `totalMs` with the step duration. Each phase records its invocation
+count (`calls`), cumulative elapsed milliseconds (`ms`) and slowest invocation
+(`maxMs`). Times include child operations. Compare siblings and drill into the
+largest one. Adding all phases would count nested work multiple times.
+
+| Phase | What to look for |
+| --- | --- |
+| `resolution` | Includes `globalScan` when arbitration runs and `selectedRecoveryRouting` when the selected candidate needs a fresh recovery check. A successful no-candidate push without `globalScan` took the shortcut. |
+| `globalScan` | Compare `listTagsAndReleases`, `tagResolution`, `managedReleases` and `mainHistory`. Early returns can omit the history walk. |
+| `mainHistory` | Compare `historyMarker` with `historyCandidate` for first-parent marker reads and candidate checks including Git inventory. Use counts to compare scans of different depths. |
+| `managedReleases` | Compare `recoveryInventory`, `recoveryRouting` and `terminalPublication`. The last includes a fresh observer pass for each eligible immutable publication. |
+| `requiredCi` and `selectedCandidate` | Time spent waiting for the selected commit's CI and observing it after resolution. These are separate from global discovery. |
+| Observer operations | Compare `githubSnapshot`, `actionsArtifacts`, `releaseEvidence`, `npmMetadata`, `npmBatchAudit`, `npmPackages` and `publisherHistory`. Counts include historical and selected candidate observations in this invocation. |
+| `releaseEvidence` | Includes `assetReads`, `attestation`, `smokeReceipts` and `terminalReceipts`. An asset read measures one settled group of downloads, which can contain a pair. |
+
+The npm timers measure metadata, fresh batch signature verification, and
+package verification including tarballs and any individual proofs. The
+metadata and package timers each cover an inventory pass. Their elapsed
+time includes overlapping requests only once. Compare full scans with
+similar counts. A `noop` alone does not identify the work performed.
+
 ## Local ordinary-push check
 
 Using the real Git and inventory readers, historical source merge

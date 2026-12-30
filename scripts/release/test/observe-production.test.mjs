@@ -9,6 +9,7 @@ import { Worker } from "node:worker_threads"
 import { canonicalAbandonmentBytes, canonicalAbandonmentReleaseBody } from "../abandonment.mjs"
 import { authorizeAuditExecutor } from "../audit-executor.mjs"
 import { runReleaseCli } from "../cli.mjs"
+import { timeDiscovery, withDiscoveryTimings } from "../discovery-timing.mjs"
 import {
   CANONICAL_RELEASE_PACKAGE_ORDER,
   canonicalManifestBytes,
@@ -3461,6 +3462,113 @@ test("production observation requires complete verified escrow for attested aban
   }
 })
 
+test("discovery timing isolates concurrent scans, aggregates failures and never logs input", async () => {
+  const failure = new Error("private-url")
+  const lines = []
+  const capture = (line) => lines.push(line)
+  const tagged = withDiscoveryTimings(async () => {
+    await timeDiscovery("tagResolution", async () => "private-tag")
+    await timeDiscovery("private-key", async () => null)
+    return timeDiscovery("tagResolution", async () => {
+      throw failure
+    })
+  }, capture)
+  const empty = withDiscoveryTimings(async () => "private-result", capture)
+  assert.equal(await empty, "private-result")
+  await assert.rejects(tagged, (error) => error === failure)
+  assert.equal(lines.length, 2)
+  const summaries = lines.map(parseTimings)
+  assert.deepEqual(
+    summaries.map(({ phases }) => Object.keys(phases)),
+    [[], ["tagResolution"]],
+  )
+  assert.equal(summaries[1].phases.tagResolution.calls, 2)
+  assert.doesNotMatch(lines.join(""), /private/)
+  assert.equal(
+    await withDiscoveryTimings(
+      async () => 42,
+      () => {
+        throw failure
+      },
+    ),
+    42,
+  )
+})
+
+function parseTimings(line) {
+  assert.match(line, /^release-discovery-timing \{[^\n]+\}$/u)
+  const summary = JSON.parse(line.slice("release-discovery-timing ".length))
+  assert.deepEqual(Object.keys(summary).sort(), ["phases", "totalMs"])
+  assert.ok(Number.isSafeInteger(summary.totalMs) && summary.totalMs >= 0)
+  for (const entry of Object.values(summary.phases)) {
+    assert.deepEqual(Object.keys(entry).sort(), ["calls", "maxMs", "ms"])
+    assert.ok(Object.values(entry).every((n) => Number.isSafeInteger(n) && n >= 0))
+    assert.ok(entry.calls > 0 && entry.ms >= entry.maxMs)
+  }
+  return summary
+}
+
+test("timings distinguish global discovery, the push shortcut and a blocked inventory", async () => {
+  const directory = await mkdtemp(path.join(os.tmpdir(), "b4-discovery-timing-"))
+  try {
+    const event = path.join(directory, "event.json")
+    for (const scenario of ["scheduled", "shortcut", "blocked"]) {
+      const blocked = scenario === "blocked"
+      const shortcut = scenario === "shortcut"
+      await writeFile(
+        event,
+        JSON.stringify(
+          shortcut ? { ref: "refs/heads/main", after: COMMIT_SHA } : { schedule: "17 7 * * *" },
+        ),
+      )
+      const dependencies = cliCandidateDependencies(directory)
+      dependencies.git.listTreeEntries = async () =>
+        `100644 blob ${PARENT_SHA}\tscripts/release/observe.mjs\0`
+      dependencies.githubReader.listTagRefs = async () => present("tag-refs", [])
+      dependencies.githubReader.listReleases = async () => {
+        if (blocked) throw new Error("private-token")
+        return present("releases", [])
+      }
+      dependencies.inventory.read = async () => inventory()
+      const run = async (suffix) => {
+        const report = path.join(directory, `${suffix}.json`)
+        const output = path.join(directory, `${suffix}.out`)
+        await writeFile(output, "")
+        const result = await runReleaseCli(
+          ["observe", "--event", event, "--report", report, "--github-output", output],
+          dependencies,
+        )
+        assert.equal(result.before.plan.disposition, blocked ? "blocked" : "noop")
+        return [await readFile(report, "utf8"), await readFile(output, "utf8")]
+      }
+      const lines = []
+      const baseline = await run(`baseline-${scenario}`)
+      const timed = await withDiscoveryTimings(
+        () => run(`timed-${scenario}`),
+        (line) => lines.push(line),
+      )
+      assert.deepEqual(timed, baseline)
+      assert.equal(lines.length, 1)
+      assert.doesNotMatch(lines[0], /private-token/)
+      const { phases } = parseTimings(lines[0])
+      assert.equal(phases.resolution.calls, 1)
+      assert.equal(phases.globalScan?.calls, shortcut ? undefined : 1)
+      assert.equal(phases.listTagsAndReleases?.calls, shortcut ? undefined : 1)
+      for (const name of [
+        "mainHistory",
+        "historyMarker",
+        "historyCandidate",
+        "recoveryInventory",
+      ]) {
+        assert.equal(phases[name]?.calls, scenario === "scheduled" ? 1 : undefined, name)
+      }
+      assert.equal(phases.requiredCi, undefined)
+    }
+  } finally {
+    await rm(directory, { recursive: true, force: true })
+  }
+})
+
 test("observe CLI resolves the immutable candidate and writes canonical outputs accepted by the strict preparation handoff", async () => {
   const directory = await mkdtemp(path.join(os.tmpdir(), "b4-observe-cli-"))
   try {
@@ -3501,18 +3609,32 @@ test("observe CLI resolves the immutable candidate and writes canonical outputs 
       },
     }
 
-    const result = await runReleaseCli(
-      ["observe", "--event", eventPath, "--report", reportPath, "--github-output", outputPath],
-      {
-        cwd: directory,
-        git,
-        inventory: immutableInventory,
-        githubReader: githubReader(),
-        npm: npmReader(),
-        attestations: attestationVerifier([]),
-        controllerMarker: MARKER,
-      },
+    const lines = []
+    const result = await withDiscoveryTimings(
+      () =>
+        runReleaseCli(
+          ["observe", "--event", eventPath, "--report", reportPath, "--github-output", outputPath],
+          {
+            cwd: directory,
+            git,
+            inventory: immutableInventory,
+            githubReader: githubReader(),
+            npm: npmReader(),
+            attestations: attestationVerifier([]),
+            controllerMarker: MARKER,
+          },
+        ),
+      (line) => lines.push(line),
     )
+    const { phases } = parseTimings(lines[0])
+    for (const name of [
+      "selectedRecoveryRouting",
+      "requiredCi",
+      "selectedCandidate",
+      "githubSnapshot",
+    ]) {
+      assert.equal(phases[name]?.calls, 1, name)
+    }
 
     assert.equal(result.candidate.version, VERSION)
     assert.equal(result.before.plan.state, "CANDIDATE_TAGGED")
@@ -6808,7 +6930,24 @@ test("immutable publication requires one fresh, exact audit batch and every tarb
   for (let i = 1; i <= 2; i++) {
     versions.groups.length = 0
     downloads.groups.length = 0
-    assert.deepEqual(await observeProductionCandidate(options), original)
+    const lines = []
+    const measured = await withDiscoveryTimings(
+      () => observeProductionCandidate(options),
+      (line) => lines.push(line),
+    )
+    assert.deepEqual(measured, original)
+    const { phases } = parseTimings(lines[0])
+    for (const name of [
+      "releaseEvidence",
+      "attestation",
+      "npmMetadata",
+      "npmBatchAudit",
+      "npmPackages",
+      "publisherHistory",
+    ]) {
+      assert.equal(phases[name]?.calls, 1, name)
+    }
+    assert.ok(phases.assetReads.calls > 1)
     assert.equal(batches, i)
     assert.equal(tarballs, i * fixture.manifest.packages.length)
     assert.deepEqual(versions.groups, [...Array(10).fill(2), 1])

@@ -65,10 +65,10 @@
       "sha256": "29c5d3cb5f9981a5f15bbbbd14ca816ecc2a1f40a26e56cfdaa702ae6b4e35cc"
     },
     "scripts/release/candidate.mjs": {
-      "sha256": "f36c50870089f50ac15b5f7e985cd7ba005c784a9090e88ae6ff317b69599d13"
+      "sha256": "f34846905b19b54797422ec1a0d37330d9a4c595b397ef8e0a5db4cfc3f5c84f"
     },
     "scripts/release/cli.mjs": {
-      "sha256": "340089812b57eb5949723491b6ebc5b89565bd6ae6bf8624a4cacaae6b13f422"
+      "sha256": "f57872cd328190cff0a31485c2d4a679a71b9326fae4d19c1fcbf1497c4a3e73"
     },
     "scripts/release/conflicts.mjs": {
       "sha256": "01c5552f2d74b0fde8a891277865f706e9a4c50ac4fd68608648ea174d922ce0"
@@ -78,6 +78,9 @@
     },
     "scripts/release/controller.mjs": {
       "sha256": "01fed2681f86b452ec5f2323190e0cbfdce2ce265c62c185ca802464f3e8a2fb"
+    },
+    "scripts/release/discovery-timing.mjs": {
+      "sha256": "280a6d180659a23998c0781b2b4864b4e61c6b845b3051669cd214eac5d83d69"
     },
     "scripts/release/evidence.mjs": {
       "sha256": "23d82d6a9cfa5ea6029bd0eccefed30c6d5963b0fee799afe718766268f90eeb"
@@ -122,7 +125,7 @@
       "sha256": "d42bf04c988aa8d7a4a1f56daa18fa8c61e4fc8f85b9fd0905e1436a4417e814"
     },
     "scripts/release/observe.mjs": {
-      "sha256": "08b9341e5e2d22a44e4c62f72a43956b2f4bc4cb69447b81c60dba2b5bda8733"
+      "sha256": "89bbe6c77ca65cb1e118c09c99e5ae1906c0dfb3fb5838f73251f61ede470823"
     },
     "scripts/release/planner.mjs": {
       "sha256": "2e09281ff952da69e985de7802307b849b76525e838e4cab49516a3d05793433"

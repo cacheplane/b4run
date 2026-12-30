@@ -12,6 +12,7 @@ import {
   discoverScheduledCandidate,
   FAILED_0159_SHA,
 } from "./candidate.mjs"
+import { timeDiscovery } from "./discovery-timing.mjs"
 import {
   authenticateHistoricalOriginalEvidence,
   createHistoricalCompletion,
@@ -309,7 +310,9 @@ export async function resolveProductionCandidate({
   let globallySelected = false
   if (invocation.kind === "scheduled") {
     globallySelected = true
-    normalized = normalizeProductionCandidateSelection(await discoverScheduled())
+    normalized = normalizeProductionCandidateSelection(
+      await timeDiscovery("globalScan", discoverScheduled),
+    )
   } else {
     const exact = normalizeProductionCandidateSelection(
       await discovery.discoverManagedCandidate({
@@ -331,7 +334,9 @@ export async function resolveProductionCandidate({
       (await unchangedReleaseMaintenanceInputs(git, invocation.ref))
     )
       return deepFreeze(exact)
-    const global = normalizeProductionCandidateSelection(await discoverScheduled())
+    const global = normalizeProductionCandidateSelection(
+      await timeDiscovery("globalScan", discoverScheduled),
+    )
     if (
       invocation.expectedVersion !== null &&
       global.candidate !== null &&
@@ -379,7 +384,7 @@ export async function resolveProductionCandidate({
     scheduledDiscovery === discoverScheduledCandidate &&
     ["RECOVERY_REQUIRED", "RECOVERY_COMPLETE"].includes(normalized.state)
   if (normalized.candidate !== null && !recoveryAlreadyObserved) {
-    const recovery = await routeRecoveryCandidate({
+    const recovery = await timeDiscovery("selectedRecoveryRouting", routeRecoveryCandidate, {
       candidate: normalized.candidate,
       git,
       github,
@@ -704,8 +709,8 @@ export async function observeProductionCandidate({
     terminalRecordMismatch = true
     addDiagnostic(diagnostics, "git", "terminal-record", "AMBIGUOUS", "TERMINAL_RECORD_FOREIGN")
   }
-  const [ciResult, ciWorkflowResult, tagRefsResult, releasesResult, artifactResult, publisherRuns] =
-    await Promise.all([
+  const readSnapshot = () =>
+    Promise.all([
       observeAdapter(() => github.getCommitCheckRuns({ commitSha: identity.commitSha }), {
         source: "github",
         operation: "commit-check-runs",
@@ -760,6 +765,8 @@ export async function observeProductionCandidate({
         },
       ),
     ])
+  const [ciResult, ciWorkflowResult, tagRefsResult, releasesResult, artifactResult, publisherRuns] =
+    await timeDiscovery("githubSnapshot", readSnapshot)
 
   if (committedTerminalRecord?.schemaVersion === 2) {
     const refs =
@@ -798,7 +805,7 @@ export async function observeProductionCandidate({
     }
   }
   const latestCi = mapCi(ciResult, ciWorkflowResult, identity, diagnostics)
-  const preparedArtifactState = await mapProductionArtifacts({
+  const preparedArtifactState = await timeDiscovery("actionsArtifacts", mapProductionArtifacts, {
     result: artifactResult,
     inventory: managedInventory,
     candidate: identity,
@@ -806,7 +813,7 @@ export async function observeProductionCandidate({
     diagnostics,
   })
   const artifactState = preparedArtifactState
-  const releaseState = await mapProductionRelease({
+  const releaseState = await timeDiscovery("releaseEvidence", mapProductionRelease, {
     git,
     result: releasesResult,
     candidate: identity,
@@ -880,7 +887,9 @@ export async function observeProductionCandidate({
     releaseState.release.immutable === true &&
     identity.version !== HISTORICAL_0155_INCIDENT.version &&
     observedArtifactState.manifest !== null
-  const registryResults = await readRegistryInOrder(
+  const registryResults = await timeDiscovery(
+    "npmMetadata",
+    readRegistryInOrder,
     observedInventory.packages,
     immutablePublication,
     diagnostics,
@@ -937,7 +946,9 @@ export async function observeProductionCandidate({
       typeof npmAuditVerifier?.verifyPackages === "function"
     ) {
       try {
-        packageVerifier = await publishedPackageVerifier(
+        packageVerifier = await timeDiscovery(
+          "npmBatchAudit",
+          publishedPackageVerifier,
           npmAuditVerifier,
           observedArtifactState.manifest.packages,
           identity,
@@ -957,7 +968,9 @@ export async function observeProductionCandidate({
     }
     // Only an accepted batch supplies read-only proofs. Never run individual
     // audit commands or the historical incident verifier concurrently.
-    registryPackages = await readRegistryInOrder(
+    registryPackages = await timeDiscovery(
+      "npmPackages",
+      readRegistryInOrder,
       registryResults,
       batchVerified,
       diagnostics,
@@ -1027,13 +1040,17 @@ export async function observeProductionCandidate({
     registryPackages,
     publishedImmutable: release.status === "published" && release.immutable === true,
   })
-  const publicationHistory = await observeProductionPublicationHistory({
-    result: publisherRuns,
-    candidate: identity,
-    github,
-    diagnostics,
-    currentPublisherRun: currentRun,
-  })
+  const publicationHistory = await timeDiscovery(
+    "publisherHistory",
+    observeProductionPublicationHistory,
+    {
+      result: publisherRuns,
+      candidate: identity,
+      github,
+      diagnostics,
+      currentPublisherRun: currentRun,
+    },
+  )
   if (publicationHistory.ambiguous) {
     registryPackages = registryPackages.map((pkg) => ambiguousRegistryPackage(pkg.name))
   }
@@ -2352,7 +2369,7 @@ async function mapProductionRelease({
       attestations,
       diagnostics,
     })
-    const smokeEvidence = await observeDurableSmokeReceipts({
+    const smokeEvidence = await timeDiscovery("smokeReceipts", observeDurableSmokeReceipts, {
       marker: releaseMarker,
       candidate,
       github,
@@ -2404,7 +2421,7 @@ async function mapProductionRelease({
             actual.sha256 === expected.sha256,
         ),
       )
-    const terminal = await observeReleaseTerminal({
+    const terminal = await timeDiscovery("terminalReceipts", observeReleaseTerminal, {
       git,
       candidate,
       controllerMarker,
@@ -3164,12 +3181,19 @@ async function verifyDurableReleaseAttestation({
     publicTag !== null && typeof github.downloadPublicReleaseAsset === "function" ? 2 : 1
   const bytesByName = new Map()
   for (let start = 0; start < assets.length; start += width) {
-    const reads = await Promise.allSettled(
-      assets.slice(start, start + width).map(async (asset) => {
-        const issues = []
-        const bytes = await downloadReleaseBytes({ github, asset, diagnostics: issues, publicTag })
-        return { bytes, issues }
-      }),
+    const reads = await timeDiscovery("assetReads", () =>
+      Promise.allSettled(
+        assets.slice(start, start + width).map(async (asset) => {
+          const issues = []
+          const bytes = await downloadReleaseBytes({
+            github,
+            asset,
+            diagnostics: issues,
+            publicTag,
+          })
+          return { bytes, issues }
+        }),
+      ),
     )
     for (const [offset, read] of reads.entries()) {
       if (read.status === "rejected") throw read.reason
@@ -3190,7 +3214,7 @@ async function verifyDurableReleaseAttestation({
   ) {
     throw observationError("RELEASE_ATTESTATION_BUNDLE_SET_MIXED")
   }
-  const verified = await verifyReleaseAttestationAnchor({
+  const verified = await timeDiscovery("attestation", verifyReleaseAttestationAnchor, {
     candidate,
     record,
     artifact: {

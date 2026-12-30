@@ -5,6 +5,7 @@ import {
   parseAbandonmentReleaseBody,
   parseAnyAbandonmentRecord,
 } from "./abandonment.mjs"
+import { timeDiscovery } from "./discovery-timing.mjs"
 import { HISTORICAL_0155_INCIDENT } from "./historical-publication-record.mjs"
 import { assertPayloadByteLength, RELEASE_PAYLOAD_LIMITS } from "./limits.mjs"
 import { CANONICAL_RELEASE_PACKAGE_ORDER, HISTORICAL_RELEASE_PACKAGE_NAMES } from "./manifest.mjs"
@@ -267,13 +268,18 @@ export async function discoverScheduledCandidate({
       })(input)
     }
   }
-  const [tagResult, releaseResult] = await Promise.all([
-    github.listTagRefs(),
-    github.listReleases(),
-  ])
+  const [tagResult, releaseResult] = await timeDiscovery("listTagsAndReleases", () =>
+    Promise.all([github.listTagRefs(), github.listReleases()]),
+  )
   const tagRecords = presentList(tagResult, "managed tag refs")
   const releaseRecords = presentList(releaseResult, "GitHub Releases")
-  const allTags = await normalizeManagedTags(tagRecords, git, github)
+  const allTags = await timeDiscovery(
+    "tagResolution",
+    normalizeManagedTags,
+    tagRecords,
+    git,
+    github,
+  )
   const tags = allTags.filter((tag) => !isBelowReleaseFloor(tag.tag, releaseFloorVersion))
   const tagsByName = new Map(tags.map((tag) => [tag.tag, tag]))
   // Committed terminal records are authoritative for their version regardless of
@@ -297,23 +303,27 @@ export async function discoverScheduledCandidate({
     }
     recorded.set(tag.tag, terminalRecord)
   }
-  const { releases, failedDraftVerified } = await inspectManagedReleases({
-    releaseFloorVersion,
-    records: releaseRecords,
-    tagsByName,
-    recorded,
-    inventory,
-    git,
-    github,
-    marker,
-    verifyTerminalAbandonment,
-    verifyTerminalPublication,
-    terminalRecordRef,
-    npm,
-    npmAuditFactory,
-    attestations,
-    recoveryGit: terminalRecordReader,
-  })
+  const { releases, failedDraftVerified } = await timeDiscovery(
+    "managedReleases",
+    inspectManagedReleases,
+    {
+      releaseFloorVersion,
+      records: releaseRecords,
+      tagsByName,
+      recorded,
+      inventory,
+      git,
+      github,
+      marker,
+      verifyTerminalAbandonment,
+      verifyTerminalPublication,
+      terminalRecordRef,
+      npm,
+      npmAuditFactory,
+      attestations,
+      recoveryGit: terminalRecordReader,
+    },
+  )
   if ((tagsByName.has("v0.15.9") || tagsByName.has("v0.15.10")) && !failedDraftVerified)
     throw new Error("Missing or conflicting failed 0.15.9 evidence")
   const releasesByTag = new Map(releases.map((release) => [release.tag, release]))
@@ -391,29 +401,11 @@ export async function discoverScheduledCandidate({
     })
   }
 
-  const history = await git.listFirstParentHistory({
-    ref: PRODUCTION_MAIN_REF,
-    maxCount: 1000,
+  const versionCandidates = await timeDiscovery("mainHistory", scanMainHistory, {
+    git,
+    inventory,
+    marker,
   })
-  if (!Array.isArray(history) || !history.every(isSha)) {
-    throw new TypeError("First-parent main history is malformed")
-  }
-  const versionCandidates = []
-  let activeEpochStarted = false
-  for (const sha of history) {
-    if (!(await commitHasActiveMarker({ commitSha: sha, git, marker }))) {
-      if (activeEpochStarted) break
-      continue
-    }
-    activeEpochStarted = true
-    const discovery = await discoverManagedCandidate({
-      ref: sha,
-      inventory,
-      git,
-      marker,
-    })
-    if (discovery.state === ReleaseState.CANDIDATE_VALIDATED) versionCandidates.push(discovery)
-  }
   versionCandidates.sort((left, right) => {
     const comparison = compareSemver(right.candidate.version, left.candidate.version)
     return comparison === 0
@@ -440,6 +432,39 @@ export async function discoverScheduledCandidate({
     managedReleases: tagged,
     registryLatest: [],
   })
+}
+
+async function scanMainHistory({ git, inventory, marker }) {
+  const history = await git.listFirstParentHistory({
+    ref: PRODUCTION_MAIN_REF,
+    maxCount: 1000,
+  })
+  if (!Array.isArray(history) || !history.every(isSha)) {
+    throw new TypeError("First-parent main history is malformed")
+  }
+  const versionCandidates = []
+  let activeEpochStarted = false
+  for (const sha of history) {
+    if (
+      !(await timeDiscovery("historyMarker", commitHasActiveMarker, {
+        commitSha: sha,
+        git,
+        marker,
+      }))
+    ) {
+      if (activeEpochStarted) break
+      continue
+    }
+    activeEpochStarted = true
+    const discovery = await timeDiscovery("historyCandidate", discoverManagedCandidate, {
+      ref: sha,
+      inventory,
+      git,
+      marker,
+    })
+    if (discovery.state === ReleaseState.CANDIDATE_VALIDATED) versionCandidates.push(discovery)
+  }
+  return versionCandidates
 }
 
 export async function waitForRequiredCi({ sha, github, attempts, delayMs, delay = wait }) {
@@ -646,7 +671,10 @@ async function inspectManagedReleases({
     recoverySubjects.set(c.tag, { version: c.version, commitSha: c.candidateSha, tag: c.tag })
   }
   for (const c of (
-    await discoverRecoveryReleaseCandidates({ github, releaseRecords: routingRecords })
+    await timeDiscovery("recoveryInventory", discoverRecoveryReleaseCandidates, {
+      github,
+      releaseRecords: routingRecords,
+    })
   ).values()) {
     if (isForeignRecoverySubject(c)) continue
     const existing = recoverySubjects.get(c.tag)
@@ -656,7 +684,7 @@ async function inspectManagedReleases({
   }
   for (const tag of recoverySubjects.values()) {
     if (recorded.has(tag.tag)) continue
-    const routed = await routeRecoveryCandidate({
+    const routed = await timeDiscovery("recoveryRouting", routeRecoveryCandidate, {
       candidate: candidateIdentity(tag.version, tag.commitSha),
       git: recoveryGit,
       github,
@@ -802,7 +830,7 @@ async function inspectManagedReleases({
         // Only the full observer can prove terminal smoke, audit, and Release
         // authority. A receipt alone must never let a newer candidate proceed.
         if (
-          (await verifyTerminalPublication({
+          (await timeDiscovery("terminalPublication", verifyTerminalPublication, {
             candidate: discovery.candidate,
             release,
             releaseRecord: record,
