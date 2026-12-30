@@ -2,9 +2,9 @@
   "version": 2,
   "routes": {
     "/": {
-      "lastModified": "2026-12-30T04:17:38.000Z",
-      "sourceDigest": "bbfce7f999faeaf16ec3d21519936866dc59167d92a462ca6f56cf59dd3847fc",
-      "recordDigest": "8ad673bc31a1f7949188093d0735a5ec4254cba0de1761a242c65f8f9e60a540"
+      "lastModified": "2026-12-30T04:27:35.000Z",
+      "sourceDigest": "94df9cc7259010b59ab3f7995dcf8ceec30b2107446cf6bbbc3c7dd160447b1d",
+      "recordDigest": "35f85dbb477843b242fc105df28d0fc3f14da9a474c045fdf6ec8f0370dcb0f0"
     },
     "/app": {
       "lastModified": "2026-12-30T04:17:38.000Z",
@@ -182,9 +182,9 @@
       "recordDigest": "8127bfd0bf6201e599ae425759ba4d50819fc865999e6580adf935322587508b"
     },
     "/docs/app/iphone": {
-      "lastModified": "2026-12-30T04:17:38.000Z",
-      "sourceDigest": "2a5cf6cfeeeebb188b5d47bd20e4f79cd8318d564425cb814aa2952bc40b1267",
-      "recordDigest": "39b149cc712ba78ca7428873611ac3724cc5424835fbe87e423dddfef1d7c081"
+      "lastModified": "2026-12-30T04:27:35.000Z",
+      "sourceDigest": "99a6cd72f403c8082cb8a4c5cb42dbd8b89db9b2e9a4441bc6004c9b875e4451",
+      "recordDigest": "4f3706b27e3110706a466a3f37b48a9389f4607ea58ea3dd38f72603c156e13f"
     },
     "/docs/app/manage-work": {
       "lastModified": "2026-11-06T05:09:32.087Z",
