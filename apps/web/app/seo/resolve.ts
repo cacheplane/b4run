@@ -25,7 +25,7 @@ import type {
 
 const SITE_URL = "https://b4.run"
 const BLOG_INDEX_DESCRIPTION =
-  "Writing on the agent stack, type-safety, and the tools we're building."
+  "Notes from building B4.run: releases, how the framework works, and what we learned building agents with it."
 
 export function resolveStaticSeoPage(path: DocsPageHref): TechArticleSeoPage
 export function resolveStaticSeoPage(path: string): SeoPage | undefined

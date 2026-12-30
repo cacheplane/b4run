@@ -97,6 +97,23 @@ export function webPageJsonLd(page: WebPageSeoPage) {
   } as const
 }
 
+/** Agent Workspace, beside the page about it: a free Mac app, as the page says. */
+export function softwareApplicationJsonLd(page: WebPageSeoPage) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "@id": `${page.canonical}#app`,
+    name: "Agent Workspace",
+    description: page.description,
+    url: page.canonical,
+    applicationCategory: "DeveloperApplication",
+    operatingSystem: "macOS 26",
+    offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+    publisher: { "@id": ORGANIZATION_ID },
+    mainEntityOfPage: { "@id": `${page.canonical}#webpage` },
+  } as const
+}
+
 /** The framework itself, beside the page about it. `version` is the published packages'. */
 export function softwareSourceCodeJsonLd(page: WebPageSeoPage, version: string) {
   return {

@@ -43,7 +43,9 @@ describe("compact LLM documentation route", () => {
     const opening = body.slice(0, body.indexOf("\n## "))
     expect(opening).toContain("Agent Workspace is a Mac app")
     expect(opening).toContain("Agents run on that Mac, not in the cloud.")
-    expect(opening).toContain("The framework is a TypeScript-first meta-framework")
+    expect(opening).toContain("The framework is a TypeScript framework for production agents")
+    expect(opening).toContain("A hub stores your conversations")
+    expect(opening).toContain("run your own with Docker Compose or a Helm chart")
     expect(body).toContain("Agent Workspace: https://b4.run/app\n")
   })
 

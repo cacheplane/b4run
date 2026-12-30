@@ -4,7 +4,7 @@ import { flavourForHost, hostFromHeaders } from "../lib/app-host"
 import { JsonLd } from "../seo/JsonLd"
 import { APP_SEO_PAGE } from "../seo/registry"
 import { toMetadata } from "../seo/resolve"
-import { breadcrumbJsonLd, webPageJsonLd } from "../seo/structured-data"
+import { breadcrumbJsonLd, softwareApplicationJsonLd, webPageJsonLd } from "../seo/structured-data"
 
 export const metadata = toMetadata(APP_SEO_PAGE)
 
@@ -14,6 +14,7 @@ export default async function AgentWorkspacePage() {
   return (
     <>
       <JsonLd data={webPageJsonLd(APP_SEO_PAGE)} />
+      <JsonLd data={softwareApplicationJsonLd(APP_SEO_PAGE)} />
       <JsonLd data={breadcrumbJsonLd(APP_SEO_PAGE)} />
       <AppLanding beta={beta} />
     </>

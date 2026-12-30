@@ -63,7 +63,9 @@ export default function OG() {
           <span>Dropbox</span>
           <span>for agents.</span>
         </div>
-        <span style={{ fontSize: 26, color: COLOR["ink-muted"] }}>Agent Workspace for the Mac</span>
+        <span style={{ fontSize: 26, color: COLOR["ink-muted"] }}>
+          Agent Workspace for Mac and iPhone
+        </span>
       </div>
       {/* The app's sidebar, running off the lower right corner. */}
       <div
