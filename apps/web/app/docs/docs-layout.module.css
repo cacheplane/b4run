@@ -1,3 +1,8 @@
+/* Search supplies its own top inset and covers links scrolling beneath it. */
+.layout > [data-ui="reading-layout"] > aside[data-rail="nav"] {
+  padding-top: 0;
+}
+
 /* Between 768 and 1023px the sidebar would leave the article under 500px, too
    narrow for code and tables, so it waits for 1024px. Below that width the global menu holds the guide. */
 @media (min-width: 48rem) and (max-width: 63.999rem) {
