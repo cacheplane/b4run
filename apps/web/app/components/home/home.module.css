@@ -246,7 +246,7 @@
   }
 }
 
-/* A chapter's cards: one grid and one type scale for all three chapters. Their names are h2
+/* A chapter's cards: one grid and one type scale for every chapter. Their names are h2
    rank, below the section heading at every width. */
 .capabilities {
   display: grid;
@@ -282,8 +282,49 @@
   font-weight: 600;
   color: var(--color-ink);
 }
+.capabilityCopy p + p {
+  margin-top: var(--space-3);
+}
+.capabilityCopy code {
+  overflow-wrap: anywhere;
+  font-family: var(--font-mono);
+  font-size: var(--text-code);
+  color: var(--color-ink);
+}
 .capabilityCopy a {
   margin-top: var(--space-3);
+}
+.capabilityCopy a:not(:last-child) {
+  margin-right: var(--space-6);
+}
+
+/* The hub's commands wrap, so all of each is read without scrolling. */
+.hubPanels {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.hubPanels > * {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+.hubPanels > [data-active="false"] {
+  visibility: hidden;
+}
+.hubPanels [data-line] {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  padding-left: calc(var(--space-5) + 2ch);
+  text-indent: -2ch;
+}
+.flag {
+  white-space: nowrap;
+}
+.hubPanels p {
+  margin: 0;
+  padding: 0 var(--space-5) var(--space-5);
+  font-size: var(--text-small);
+  line-height: var(--text-small--line-height);
+  color: var(--color-ink-muted);
 }
 
 /* The Mac app at 16 by 10, at every width: its films have one cut. */

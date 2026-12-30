@@ -3,7 +3,7 @@ import type { CtaId } from "../../lib/analytics/events"
 import { SiteLink } from "../ui/SiteLink"
 import styles from "./home.module.css"
 
-/** One of the three chapters under the hero: a heading, a lead and what follows them. */
+/** One of the chapters under the hero: a heading, a lead and what follows them. */
 export function Chapter({
   id,
   title,
@@ -40,20 +40,29 @@ export function ChapterCards({ children }: { readonly children: ReactNode }) {
   return <div className={styles.capabilities}>{children}</div>
 }
 
+interface CardLink {
+  readonly href: string
+  readonly label: string
+  readonly ctaId?: CtaId
+}
+
 /** Without a picture, the words have the card. */
 export function ChapterCard({
   id,
   title,
   lead,
   copy,
-  link,
+  detail,
+  link = [],
   children,
 }: {
   readonly id: string
   readonly title: string
   readonly lead?: string
-  readonly copy: string
-  readonly link: { readonly href: string; readonly label: string; readonly ctaId?: CtaId }
+  readonly copy: ReactNode
+  /** A second paragraph. */
+  readonly detail?: ReactNode
+  readonly link?: CardLink | readonly CardLink[]
   readonly children: ReactNode
 }) {
   return (
@@ -64,13 +73,17 @@ export function ChapterCard({
           {lead ? <strong>{lead}</strong> : null}
           {copy}
         </p>
-        <SiteLink
-          href={link.href}
-          data-ui="text-link"
-          {...(link.ctaId ? { "data-cta-id": link.ctaId } : {})}
-        >
-          {link.label}
-        </SiteLink>
+        {detail ? <p>{detail}</p> : null}
+        {[link].flat().map(({ href, label, ctaId }) => (
+          <SiteLink
+            key={href}
+            href={href}
+            data-ui="text-link"
+            {...(ctaId ? { "data-cta-id": ctaId } : {})}
+          >
+            {label}
+          </SiteLink>
+        ))}
       </div>
       {children}
     </article>

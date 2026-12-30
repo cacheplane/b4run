@@ -105,6 +105,12 @@ and `site:install_command_copied` records successful writes. Earlier
 and `blog:code_copied` confirm successful writes. These events never carry
 the clipboard contents.
 
+The home page's hub commands are not an install of the app or the framework, so
+their copy buttons report `site:cta_click` with `cta_id` `home_hub_copy_compose` or
+`home_hub_copy_helm`. A click is an attempt; there is no event for a successful write.
+The links beside them are `home_hub_compose` and `home_hub_helm`, and the link under
+the hub diagram is `home_hub_data`.
+
 `site:film_play` records the first time a silent film on `/`, `/app` or `/framework` plays
 during a page visit, with the film's name in `film` and its `surface`. Films
 start by themselves in view, so a play is not a click.

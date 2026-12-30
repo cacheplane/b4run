@@ -17,6 +17,7 @@ import { ARTICLE_COUNT, capabilities, folders, questions, runtimes } from "./cop
 import { filmSource } from "./film-source"
 import { HomebrewInstall } from "./HomebrewInstall"
 import { HomeFilm } from "./HomeFilm"
+import { HubChapter } from "./HubChapter"
 import styles from "./home.module.css"
 import { IphoneChapter } from "./IphoneChapter"
 import { MacChapter } from "./MacChapter"
@@ -333,6 +334,7 @@ export async function Home() {
       <FolderChapter />
       <IphoneChapter />
       <MacChapter />
+      <HubChapter />
       <BringYourAgents />
       {await BuildYourOwn()}
       <HowItWorks />

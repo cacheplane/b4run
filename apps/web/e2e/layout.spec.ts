@@ -263,7 +263,7 @@ test(`/ film as a list under reduced motion`, async ({ page }) => {
  * is words alone, and its window comes after it.
  */
 const LANDINGS = [
-  { path: "/", tallest: 17_000, heroFilm: false },
+  { path: "/", tallest: 19_000, heroFilm: false },
   { path: "/app", tallest: 15_000, heroFilm: true },
   { path: "/framework", tallest: 12_500, heroFilm: true },
 ] as const
@@ -590,6 +590,40 @@ test.describe("layout with motion", () => {
       expectNone(problems, "console errors")
     })
   }
+
+  test("/ hub commands change without moving the page", async ({ page }) => {
+    for (const width of [320, 768, 1440]) {
+      await page.setViewportSize({ width, height: 900 })
+      const problems = await open(page, { path: "/" })
+      const chapter = page.getByRole("region", { name: "One hub between your Mac and iPhone." })
+      const height = () => chapter.evaluate((node) => node.clientHeight)
+      const before = await height()
+      await chapter.getByRole("tab", { name: "Helm" }).click()
+      await expect(chapter.getByRole("tabpanel")).toHaveCount(1)
+      await expect(chapter.getByRole("tabpanel")).toContainText("helm install b4hub")
+      expect(await height(), `chapter height at ${width}px`).toBe(before)
+      // Every word of the diagram is inside its own box.
+      expect(
+        await chapter
+          .getByRole("img")
+          .evaluate(
+            (node) =>
+              [...node.querySelectorAll("span")].filter((s) => s.scrollWidth > s.clientWidth + 1)
+                .length,
+          ),
+      ).toBe(0)
+      expectNone(await overflow(page), "elements past the viewport's edge")
+      if (width < 1024) expectNone(await chapter.evaluate(touchTargetViolations), "touch targets")
+      const { violations } = await new AxeBuilder({ page })
+        .include('section[aria-labelledby="hub-title"]')
+        .analyze()
+      expectNone(
+        violations.map(({ id, impact }) => `${impact} ${id}`),
+        "axe violations",
+      )
+      expectNone(problems, "console errors")
+    }
+  })
 
   // Home's window plays by itself once enough of it shows. Its steps come from a
   // timer, so wait for the states and never for a time.

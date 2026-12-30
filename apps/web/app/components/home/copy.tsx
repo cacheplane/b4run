@@ -1,8 +1,10 @@
 /* Home page copy. Claims follow the b4app source; keep its limits and words in
    step. A .tsx file so the lastmod script counts it as home page content. */
 
+import type { ReactNode } from "react"
 import type { CtaId } from "../../lib/analytics/events"
 import type { PhoneClipId } from "../phone/phone-clips"
+import { HUB_SETUPS } from "./hub-setup"
 import type { MacClipId } from "./mac-clips"
 
 export const ARTICLE_COUNT = 3
@@ -161,6 +163,64 @@ export const macSections: readonly MacSection[] = [
       label: "How a turn works",
       ctaId: "home_mac_readable",
     },
+  },
+]
+
+interface HubSection {
+  readonly id: "what" | "run" | "cloud"
+  readonly title: string
+  readonly lead?: string
+  readonly copy: ReactNode
+  readonly detail?: ReactNode
+  readonly link?:
+    | { readonly href: string; readonly label: string; readonly ctaId: CtaId }
+    | readonly { readonly href: string; readonly label: string; readonly ctaId: CtaId }[]
+}
+
+export const hub = {
+  title: "One hub between your Mac and iPhone.",
+  lead: "The hub stores your conversations and relays between your devices. It never runs your agents. Use the one B4 hosts, or run your own.",
+} as const
+
+/* From b4app's README ("Hub (optional)"), docs/deployment-architecture.md and the two
+   guides in HUB_SETUPS. Project sync is a separate service beside the hub
+   (Preview/hub/README.md), and neither guide sets up a push sender (Hub/API.md, "Senders"). */
+export const hubSections: readonly HubSection[] = [
+  {
+    id: "what",
+    title: "What it does.",
+    lead: "It stores and relays.",
+    copy: "Your conversations go from the Mac to the iPhone, and your answers and edits come back. It can notify your iPhone when a thread needs you. A hub with Project sync set up also keeps snapshots of your B4 projects.",
+    link: {
+      href: "/docs/app/accounts-and-data#what-leaves-the-mac",
+      label: "What leaves the Mac",
+      ctaId: "home_hub_data",
+    },
+  },
+  {
+    id: "run",
+    title: "Run your own.",
+    lead: "One container image, on PostgreSQL.",
+    copy: (
+      <>
+        Start <code>ghcr.io/cacheplane/b4hub</code> with Docker Compose, and Caddy for TLS if you
+        want it. Or install the Helm chart on Kubernetes 1.29 or newer, with your own PostgreSQL 17.
+        Neither turns on notifications or Project sync.
+      </>
+    ),
+    detail: (
+      <>
+        Sign-up is closed by default: you add each user and give out one-time enrollment codes. The
+        Mac joins with <code>agent-workspace hub join &lt;url&gt;</code>, the iPhone with “Use an
+        enrollment code”. Both need your hub on https.
+      </>
+    ),
+    link: HUB_SETUPS.map(({ guide }) => guide),
+  },
+  {
+    id: "cloud",
+    title: "Cloud.",
+    copy: "The app signs in to the hub B4 hosts by default, free. A managed cloud plan for teams is coming.",
   },
 ]
 

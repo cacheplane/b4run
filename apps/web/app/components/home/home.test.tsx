@@ -9,10 +9,12 @@ import tourSources from "../homepage/tour/tour-sources.json"
 import { type PhoneClipId, phoneMedia } from "../phone/phone-clips"
 import { PHONE_SHOTS } from "../phone/phone-shots"
 import { AppDisplay } from "./AppDisplay"
-import { capabilities, iphoneSections, macSections, questions } from "./copy"
+import { capabilities, hubSections, iphoneSections, macSections, questions } from "./copy"
 import { filmSource } from "./film-source"
 import { Home } from "./Home"
 import { FILM_LABEL } from "./HomeFilm"
+import { HUB_DIAGRAM_LABEL } from "./HubDiagram"
+import { HUB_SETUPS } from "./hub-setup"
 import { IphoneChapter } from "./IphoneChapter"
 import { MacChapter } from "./MacChapter"
 import { MAC_CLIPS, macMedia } from "./mac-clips"
@@ -49,6 +51,7 @@ describe("home page", () => {
       "From your agent’s folder to LangSmith.",
       "Follow your agents from your iPhone.",
       "Your agents in one Mac app.",
+      "One hub between your Mac and iPhone.",
       "Bring the agents you use.",
       "An agent is a folder.",
       "Your Mac does the work.",
@@ -57,7 +60,7 @@ describe("home page", () => {
       "Put your agents in one place.",
     ])
     const sections = [...page.querySelectorAll("section[data-ui='section']")]
-    expect(sections).toHaveLength(11)
+    expect(sections).toHaveLength(12)
     for (const section of sections) {
       expect(section.parentElement?.tagName).toBe("MAIN")
       const label = section.getAttribute("aria-labelledby")
@@ -94,8 +97,8 @@ describe("home page", () => {
 
   it("draws the app as named images with nothing focusable inside", () => {
     const images = [...page.querySelectorAll("[role='img']")]
-    // The window, the film, and the folder chapter's three.
-    expect(images).toHaveLength(2 + capabilities.length)
+    // The window, the film, the folder chapter's three and the hub's diagram.
+    expect(images).toHaveLength(2 + capabilities.length + 1)
     expect(images[0]?.getAttribute("aria-label")).toBe(APP_WINDOW_LABEL)
     for (const phrase of ["Need", "need you", "Allow once", "support-bot", "step three of four"])
       expect(APP_WINDOW_LABEL.toLowerCase()).toContain(phrase.toLowerCase())
@@ -329,6 +332,47 @@ describe("home page", () => {
     }
   })
 
+  it("says what the hub does, how to run one and what B4 hosts", () => {
+    const chapter = page.querySelector("[aria-labelledby='hub-title']")
+    const text = chapter?.textContent ?? ""
+    expect(text).toContain("It never runs your agents.")
+    const [what, run, cloud] = [...(chapter?.querySelectorAll("article") ?? [])]
+    expect(what?.querySelector("[role='img']")?.getAttribute("aria-label")).toBe(HUB_DIAGRAM_LABEL)
+    for (const word of ["Agents run here", "Conversations", "Answers and edits", "Notifications"])
+      expect(what?.querySelector("[role='img']")?.textContent).toContain(word)
+    const exits = [...(chapter?.querySelectorAll("a") ?? [])]
+    expect(exits.map((a) => [a.getAttribute("href"), a.getAttribute("data-cta-id")])).toEqual([
+      ["/docs/app/accounts-and-data#what-leaves-the-mac", "home_hub_data"],
+      [
+        "https://github.com/cacheplane/b4app/blob/main/Hub/deploy/compose/README.md",
+        "home_hub_compose",
+      ],
+      ["https://github.com/cacheplane/b4app/blob/main/Hub/chart/b4hub/README.md", "home_hub_helm"],
+    ])
+    // Neither the image nor its guides include these (hubSections).
+    expect(run?.textContent).toContain("Neither turns on notifications or Project sync.")
+    expect(run?.textContent).toContain("Sign-up is closed by default")
+    expect(run?.textContent).toContain("agent-workspace hub join <url>")
+    // All that is decided about the cloud, and nothing to fill in or follow.
+    expect(cloud?.textContent).toBe(
+      "Cloud.The app signs in to the hub B4 hosts by default, free. A managed cloud plan for teams is coming.",
+    )
+    expect(cloud?.querySelector("a, button, form, input")).toBeNull()
+  })
+
+  it("shows the hub's commands as its guides have them", () => {
+    const panels = [...page.querySelectorAll("[aria-labelledby='hub-title'] [role='tabpanel']")]
+    expect(panels.map((panel) => panel.querySelector("pre")?.textContent)).toEqual(
+      HUB_SETUPS.map(({ commands }) => commands.join("\n")),
+    )
+    expect(HUB_SETUPS.flatMap(({ commands }) => commands)).toEqual([
+      "docker compose --profile tls up -d",
+      'docker compose run --rm migrate seed --org acme --org-name Acme --user you --name "Your Name" --email you@example.com',
+      "docker compose run --rm migrate enroll --user you",
+      "helm install b4hub oci://ghcr.io/cacheplane/charts/b4hub --version <v> -f values.yaml",
+    ])
+  })
+
   it("states the limits of Project sync", () => {
     const text = page.querySelector("[aria-labelledby='questions-title']")?.textContent ?? ""
     for (const limit of [
@@ -344,7 +388,7 @@ describe("home page", () => {
 
   it("shows tested source files, not retyped ones", () => {
     expect(page.querySelector("[role='img'] pre")?.textContent).toBe(tourSources.greet.trimEnd())
-    const panel = page.querySelector("[data-code-frame]")
+    const panel = page.querySelector("[aria-labelledby='build-title'] [data-code-frame]")
     expect(panel?.textContent).toContain("src/app/hello/index.ts")
     expect(panel?.textContent).toContain("export default agent({")
   })
@@ -373,6 +417,7 @@ describe("home page", () => {
       "Together.",
       "Attended.",
       "Readable.",
+      ...hubSections.map(({ title }) => title),
     ])
     expect(page.textContent).not.toContain("Everywhere.")
     expect(page.textContent).not.toMatch(/coming soon|iPhone soon/i)
