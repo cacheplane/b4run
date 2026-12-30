@@ -163,8 +163,9 @@ const SCRIPT_PIN_PATH = path.join(ROOT, SCRIPT_PIN_FIXTURE)
 // Repinned for bounded registry reads of immutable published releases.
 // Repinned for per-operation release discovery timings.
 // Repinned for bounded groups of immutable asset and verified npm tarball downloads.
+// Repinned for paired managed tag checks and immutable smoke receipt downloads.
 const STARTING_SCRIPT_PIN_SHA256 =
-  "0966a85c10b71ed8297f0404575a4324cbe5a7352bab9fcd65fe7090c9d96d41"
+  "0016533ab2e84bc0fb33f278a5a4e6f2926a13dca414278ee7922a931131c29e"
 const SHA256_HEX = /^[0-9a-f]{64}$/u
 const workflowExpression = (value) => `\${{ ${value} }}`
 const SCRIPT_REFERENCE = /(?:^|[\s;&|"'(])(scripts\/[\w.-]+(?:\/[\w.-]+)*)/gu

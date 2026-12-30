@@ -32,6 +32,12 @@ names, tags, or bodies. Independent inventory reads use bounded concurrency;
 successful inventory results can be reused within one discovery invocation.
 Mutation authorization continues to require fresh evidence.
 
+Global discovery verifies two independent managed tags at a time, including
+tags below the release floor. For each tag it still reads the exact GitHub
+ref, checks the annotated tag object and compares the local commit in that
+order. Both checks settle before another pair starts. Failures are reported
+in inventory order.
+
 For an exact commit the production Git reader loads workspace manifests with
 `git cat-file --batch` in groups of up to 32. The workspace patterns still
 select the same paths. Each batch must fit the Git output limit (16 MiB by
@@ -52,6 +58,13 @@ It waits for the entire group and verifies each size and digest in marker
 order before starting the next group. A failed read blocks verification
 without switching sources. Draft assets continue to use serial authenticated
 reads for this verification.
+
+For published immutable releases with smoke receipts bound to the marker,
+the production observer checks the complete receipt inventory first. It
+downloads the authenticated receipts in pairs and verifies them in inventory
+order before starting another pair. Any mismatch still blocks verification.
+Drafts, unbound observations and direct receipt readers stay serial. The
+workflow attempt and executor authorization checks remain separate and fresh.
 
 ## Test runner and analytics edits
 

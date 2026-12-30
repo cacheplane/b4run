@@ -65,7 +65,7 @@
       "sha256": "29c5d3cb5f9981a5f15bbbbd14ca816ecc2a1f40a26e56cfdaa702ae6b4e35cc"
     },
     "scripts/release/candidate.mjs": {
-      "sha256": "f34846905b19b54797422ec1a0d37330d9a4c595b397ef8e0a5db4cfc3f5c84f"
+      "sha256": "75c3ebf37549f93e4ce691f4c88bffe6c3a10ba1efc35725f32867ed4fb2fc53"
     },
     "scripts/release/cli.mjs": {
       "sha256": "f57872cd328190cff0a31485c2d4a679a71b9326fae4d19c1fcbf1497c4a3e73"
@@ -125,7 +125,7 @@
       "sha256": "d42bf04c988aa8d7a4a1f56daa18fa8c61e4fc8f85b9fd0905e1436a4417e814"
     },
     "scripts/release/observe.mjs": {
-      "sha256": "1b0da36d9ec00a52284ddf229a7fa856f375bb7b7072768bb986ef1484c3fcad"
+      "sha256": "7fcfdd44b6a6cb142e743c651b372495802d9a28958608e89060129b12fe7615"
     },
     "scripts/release/planner.mjs": {
       "sha256": "2e09281ff952da69e985de7802307b849b76525e838e4cab49516a3d05793433"
