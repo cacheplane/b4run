@@ -12,7 +12,7 @@ export function HomebrewInstall() {
   return (
     <>
       <Button
-        variant="secondary"
+        variant="ghost"
         className={styles.homebrew ?? ""}
         aria-expanded={open}
         aria-controls={id}

@@ -47,7 +47,7 @@ function Hero() {
           <h1 id="home-title">Dropbox for agents.</h1>
           <dl className={styles.integrations}>
             <div className={styles.agents}>
-              <dt>Run side by side</dt>
+              <dt>Run in parallel</dt>
               <dd>
                 <Image src="/integrations/claude-color.svg" width={30} height={30} alt="" />
                 Claude Code
@@ -83,10 +83,6 @@ function Hero() {
             </div>
           </dl>
         </div>
-        <p className={styles.subheading}>
-          Run Claude Code, Codex, and your own agents in parallel.
-          <span>Deploy to LangSmith · Self-host your hub · MIT-licensed framework</span>
-        </p>
         <div className={styles.actions}>
           <Button href="/app/download" variant="accent" data-cta-id="home_download">
             Download for Mac
@@ -353,6 +349,7 @@ export async function Home() {
       >
         <div data-ui="container">
           <AppWindow live />
+          <p className={styles.hubNote}>Self-host your hub · MIT-licensed framework</p>
         </div>
       </section>
       <Capabilities />

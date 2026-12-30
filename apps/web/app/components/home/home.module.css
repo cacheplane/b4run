@@ -2,7 +2,7 @@
    section rhythm and panels from ui.css. The window and the capability visuals
    have their own modules. */
 .hero {
-  padding-bottom: var(--space-10);
+  padding-block: var(--space-12);
   text-align: center;
 }
 .hero h1 {
@@ -14,15 +14,15 @@
   text-wrap: balance;
 }
 .pitch {
-  position: relative;
-  text-align: center;
+  display: grid;
+  row-gap: var(--space-8);
 }
 .integrations {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: var(--space-6);
-  margin: var(--space-6) 0 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-8) var(--space-4);
+  width: min(100%, 32rem);
+  margin: 0 auto;
 }
 .integrations dt {
   color: var(--color-ink-muted);
@@ -52,14 +52,15 @@
   background: var(--color-relay);
 }
 .agents {
-  display: flex;
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-4) var(--space-2);
   justify-content: center;
-  flex-wrap: wrap;
-  gap: var(--space-5) var(--space-3);
-  width: 100%;
 }
 .agents dt {
-  width: 100%;
+  grid-column: 1 / -1;
+  font-size: var(--text-body);
 }
 .agents dd,
 .buildWith,
@@ -78,65 +79,26 @@
 .buildWith,
 .deploy {
   display: grid;
-  gap: var(--space-3);
-  padding: var(--space-4);
-  width: 202px;
+  align-content: center;
+  gap: var(--space-2);
+  padding: var(--space-4) var(--space-2);
+  width: min(100%, 12.5rem);
 }
 .buildWith {
-  transform: rotate(-10deg);
+  justify-self: end;
+  transform: rotate(-5deg);
 }
 .deploy {
-  transform: rotate(10deg);
-}
-/* Flank the title only when all three groups fit across the page. */
-@media (min-width: 64rem) {
-  .buildWith,
-  .deploy {
-    position: absolute;
-    top: var(--space-10);
-    width: 18%;
-  }
-  .buildWith {
-    left: 1%;
-  }
-  .deploy {
-    right: 1%;
-  }
-  .agents dd {
-    white-space: nowrap;
-  }
+  justify-self: start;
+  transform: rotate(5deg);
 }
 @media (max-width: 47.999rem) {
-  .integrations {
-    gap: var(--space-5) var(--space-3);
-  }
   .integrations dd {
     font-size: var(--text-small);
   }
-  .buildWith,
-  .deploy {
-    width: min(46%, 180px);
-    padding: var(--space-3) var(--space-1);
-    gap: var(--space-2);
-  }
-  .buildWith {
-    transform: rotate(-5deg);
-  }
-  .deploy {
-    transform: rotate(5deg);
-  }
-  .agents {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--space-3) var(--space-2);
-    max-width: 440px;
-  }
-  .agents dt {
-    grid-column: 1 / -1;
-  }
   .agents dd {
     flex-direction: column;
-    padding: var(--space-3) var(--space-1);
+    padding-inline: var(--space-1);
     text-wrap: balance;
     transform: rotate(-2deg);
   }
@@ -144,21 +106,65 @@
     transform: rotate(2deg);
   }
   .integrations img {
-    width: 24px;
-    height: 24px;
+    width: var(--space-6);
+    height: var(--space-6);
   }
 }
-.subheading {
-  margin: var(--space-6) auto 0;
-  text-wrap: balance;
-  font-size: var(--text-lede);
-  line-height: var(--text-lede--line-height);
+@media (min-width: 48rem) {
+  .agents {
+    grid-template-columns: 1fr max-content 1fr;
+    width: max-content;
+    justify-self: center;
+    gap: var(--space-5) var(--space-4);
+  }
+  .integrations {
+    column-gap: var(--space-8);
+  }
 }
-.subheading span {
-  display: block;
+/* The side cards span the title and agents together. Both share the
+   same centerline even as the type scales with the viewport. */
+@media (min-width: 64rem) {
+  .pitch {
+    grid-template-columns: 1fr 54% 1fr;
+    column-gap: var(--space-6);
+  }
+  .hero h1 {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .integrations {
+    grid-area: 1 / 1 / 3 / -1;
+    grid-template-columns: subgrid;
+    grid-template-rows: subgrid;
+    align-items: center;
+    width: 100%;
+    gap: inherit;
+  }
+  .agents {
+    grid-area: 2 / 2;
+  }
+  .buildWith,
+  .deploy {
+    grid-row: 1 / 3;
+    justify-self: center;
+    padding-block: var(--space-5);
+    gap: var(--space-3);
+  }
+  .buildWith {
+    grid-column: 1;
+    transform: rotate(-9deg);
+  }
+  .deploy {
+    grid-column: 3;
+    transform: rotate(9deg);
+  }
+}
+.hubNote {
+  margin: var(--space-4) 0 0;
   color: var(--color-ink-muted);
-  font-size: var(--text-body);
-  margin-top: var(--space-1);
+  font-size: var(--text-control);
+  text-align: center;
+  text-wrap: balance;
 }
 .install {
   min-width: 0;
@@ -176,6 +182,9 @@
   padding-left: calc(var(--space-5) + 2ch);
   text-indent: -2ch;
 }
+.homebrew {
+  padding-inline: var(--space-2);
+}
 .homebrew svg {
   transform: rotate(90deg);
 }
@@ -190,8 +199,7 @@
   margin-top: var(--space-8);
 }
 .hero .actions {
-  gap: var(--space-2) var(--space-3);
-  margin-top: var(--space-5);
+  gap: var(--space-2) var(--space-4);
   justify-content: center;
 }
 .requirement {
@@ -506,7 +514,7 @@
 
 @media (min-width: 48rem) {
   .hero {
-    padding-bottom: var(--space-14);
+    padding-block: var(--space-20);
   }
 
   .capability {

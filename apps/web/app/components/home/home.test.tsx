@@ -25,7 +25,7 @@ describe("home page", () => {
 
   it("groups the five integrations by role above the running app", () => {
     const hero = page.querySelector('section[aria-labelledby="home-title"]')
-    expect(texts("#home-title + dl dt")).toEqual(["Run side by side", "Build with", "Deploy to"])
+    expect(texts("#home-title + dl dt")).toEqual(["Run in parallel", "Build with", "Deploy to"])
     expect(
       [...page.querySelectorAll("#home-title + dl > div")].map((group) =>
         [...group.querySelectorAll("dd")].map((item) => item.textContent),
@@ -66,8 +66,10 @@ describe("home page", () => {
       "Install with Homebrew",
     )
     expect(hero?.querySelector('a[href="/docs/app"]')).toBeNull()
-    expect(hero?.textContent).toContain("in parallel")
-    expect(hero?.textContent).toContain("MIT-licensed framework")
+    expect(hero?.textContent).not.toContain("MIT-licensed framework")
+    expect(
+      page.querySelector('section[aria-label="The Agent Workspace window"]')?.textContent,
+    ).toContain("Self-host your hub · MIT-licensed framework")
     expect(cta("home_download_closing")?.getAttribute("href")).toBe("/app/download")
     expect(cta("home_app_docs_closing")?.getAttribute("href")).toBe("/docs/app")
     expect(cta("home_framework")?.getAttribute("href")).toBe("/framework")
