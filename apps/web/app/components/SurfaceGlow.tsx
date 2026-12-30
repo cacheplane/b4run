@@ -10,7 +10,7 @@ export function localSky(date: Date) {
   const spot = 0.5 + Math.max(-0.3, Math.min(0.3, (hour - 12) / 20)) * daylight
   let tone = "day"
   if (distance >= 7.5) tone = "night"
-  else if (distance >= 6.5) tone = hour < 12 ? "dawn" : "dusk"
+  else if (distance >= 6.5) tone = hour < 12 ? "early-morning" : "dusk"
   else if (distance >= 5.5) tone = hour < 12 ? "sunrise" : "sunset"
   else if (distance >= 4) tone = "gold"
   return { spot, tone }
