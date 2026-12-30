@@ -67,8 +67,10 @@ const COLUMNS: readonly Column[] = [
   },
 ]
 
-/* Whose the marks on the site are. The first sentence stands as it was when it stood alone. */
+/* Whose the marks on the site are: B4.run's own first, then the others'. The Dropbox
+   sentence stands as it was when it stood alone. */
 const TRADEMARKS = [
+  "B4.run is a trademark of LiveLoveApp, LLC.",
   "Dropbox is a trademark of Dropbox, Inc. B4.run is not affiliated with Dropbox.",
   "Claude and Claude Code are trademarks of Anthropic, PBC.",
   "OpenAI, ChatGPT and Codex are trademarks of OpenAI.",
