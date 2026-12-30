@@ -5,7 +5,8 @@
   container-type: inline-size;
   display: grid;
   min-width: 0;
-  min-height: 368px;
+  /* The film's box (home.module.css, .level), so a card keeps its height. */
+  min-height: 62.5cqi;
   overflow: clip;
   border: 1px solid var(--color-rule);
   border-radius: var(--radius-frame);
@@ -104,6 +105,7 @@
   border-radius: var(--radius-frame) var(--radius-frame) 0 0;
   background: var(--color-surface);
   font-size: 15px;
+  --app-fine: var(--text-micro);
 }
 
 /* The two visuals that move or answer carry a control under the frame. */
@@ -115,10 +117,15 @@
 }
 .demoFoot {
   display: flex;
+  align-items: start;
   justify-content: flex-end;
+  min-height: var(--control-lg);
 }
-.demoFoot > button[data-idle] {
-  visibility: hidden;
+.demoFoot > p {
+  margin: 0 auto 0 0;
+  font-size: var(--text-small);
+  line-height: var(--text-small--line-height);
+  color: var(--color-ink-muted);
 }
 /* Without JavaScript nothing answers, so nothing offers to. */
 @media (scripting: none) {
@@ -203,7 +210,19 @@
 
 @media (max-width: 47.999rem) {
   .visual {
-    min-height: 0;
+    min-height: 125cqi;
+  }
+}
+/* The smallest box: the sheet sits closer, and the sidebar runs on past the edge. */
+@media (min-width: 64rem) and (max-width: 79.999rem) {
+  .visual {
+    height: 62.5cqi;
+  }
+  .sheet {
+    padding: 16px 20px;
+  }
+  .attention {
+    padding-top: 12px;
   }
 }
 @container (max-width: 299px) {
@@ -220,7 +239,7 @@
     padding: 8px 8px 0;
   }
   .sidebar {
-    padding: 12px;
+    padding: 12px 12px 0;
   }
 }
 @container (min-width: 400px) {

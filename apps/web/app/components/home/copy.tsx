@@ -156,7 +156,7 @@ export const capabilities: readonly HomeCapability[] = [
     copy: "Start Project sync, and a B4 project is saved to your hub as you edit it. Restore a snapshot as a copy in a new folder, and the files you have now stay as they are.",
     film: "A file in a B4 project is edited. Project sync goes from waiting to saved, with a new generation number. An earlier snapshot is then restored as a copy in a new folder.",
     shot: {
-      alt: "Snapshot history in Agent Workspace, with two saved generations and a Restore button on each.",
+      alt: "Snapshot history in Agent Workspace, listing saved generations, each with a Restore button.",
       caption: "Snapshot history for a synced project.",
     },
     link: {
@@ -171,7 +171,7 @@ export const capabilities: readonly HomeCapability[] = [
     copy: "If your hub’s operator allows previews for a B4 project, and you approve them on your Mac, edits to the agent files it lists can become private LangSmith deployments. Publishing stays manual.",
     film: "Private previews are turned on for a B4 project. An edit to its agent is built and becomes a private LangSmith deployment. Nothing is published.",
     shot: {
-      alt: "Project sync in Agent Workspace. One project has a private preview queued, and another is backup only.",
+      alt: "Project sync in Agent Workspace, with one project saved to the hub and its private preview queued.",
       caption: "A private preview, queued.",
     },
     link: {
@@ -263,42 +263,6 @@ export const questions: readonly HomeQuestion[] = [
       label: "Your app account",
       href: "/docs/app/accounts-and-data#your-app-account",
       ctaId: "home_question_account",
-    },
-  },
-  {
-    question: "Is there an iPhone app?",
-    answer: [
-      "It is coming soon, for iOS 26 or later. It will show your threads and send your answers to the Mac. The agents still run on the Mac.",
-    ],
-    link: {
-      label: "About the iPhone app",
-      href: "/docs/app/iphone",
-      ctaId: "home_question_iphone",
-    },
-  },
-  {
-    question: "What does Project sync copy?",
-    answer: [
-      "Your src, test and tests folders, AGENTS.md, b4.config.ts, tsconfig.json, package.json and package-lock.json. From those folders it takes TypeScript, JavaScript, JSON, Markdown and text files. Anything else is left out, so a restored copy can be missing your README or images.",
-      "Your .env files, installed packages and the agent’s runtime workspace stay on the Mac. Check your source for secrets before you start.",
-    ],
-    link: {
-      label: "What it copies",
-      href: "/docs/app/b4-agents#what-it-copies",
-      ctaId: "home_question_sync_files",
-    },
-  },
-  {
-    question: "Which projects can I sync?",
-    answer: [
-      "Standalone B4 projects that use npm and list @langchain/langgraph-sdk in their dependencies. A new project from npm create b4-app does not list it yet, so add it first.",
-      "Another package manager’s lock file, npm workspaces, overrides, install scripts and a middleware file are not supported yet.",
-      "You can sync up to 8 folders. Each can hold up to 1,000 files, 2 MiB per file and 8 MiB in total. One Mac saves each project. Another Mac on the same account can restore a copy.",
-    ],
-    link: {
-      label: "What it refuses",
-      href: "/docs/app/b4-agents#what-it-refuses",
-      ctaId: "home_question_sync_projects",
     },
   },
 ]

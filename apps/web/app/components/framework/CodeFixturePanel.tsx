@@ -1,6 +1,6 @@
 "use client"
 
-import type { ReactNode } from "react"
+import { type ReactNode, useSyncExternalStore } from "react"
 import type { SignalSurface } from "../../lib/analytics/events"
 import {
   CodeBody,
@@ -10,6 +10,14 @@ import {
   useCodeWrap,
   WrapButton,
 } from "../mdx/CodeBlock"
+
+const PHONE = "(max-width: 47.999rem)"
+const watchPhone = (onChange: () => void) => {
+  const phone = window.matchMedia?.(PHONE)
+  phone?.addEventListener("change", onChange)
+  return () => phone?.removeEventListener("change", onChange)
+}
+const isPhone = () => window.matchMedia?.(PHONE).matches ?? false
 
 /** The frame around a fixture's server-rendered lines: file name, wrap and copy. */
 export function CodeFixturePanel({
@@ -26,11 +34,12 @@ export function CodeFixturePanel({
   readonly language: string
   readonly copyText: string
   readonly installSurface?: SignalSurface
-  /** Long lines wrap from the start, for a file wider than its column. */
-  readonly wrapped?: boolean
+  /** Long lines wrap from the start, for a file wider than its column: everywhere, or on a phone. */
+  readonly wrapped?: boolean | "phone"
   readonly children: ReactNode
 }) {
-  const wrap = useCodeWrap({ initial: wrapped })
+  const phone = useSyncExternalStore(watchPhone, isPhone, () => false)
+  const wrap = useCodeWrap({ initial: wrapped === "phone" ? phone : wrapped })
   return (
     <section data-code-frame aria-label={label}>
       <CodeHeaderRow

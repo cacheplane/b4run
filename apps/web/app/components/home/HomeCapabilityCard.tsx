@@ -4,6 +4,7 @@ import { ClipFilm } from "../framework/ClipFilm"
 import type { ShotSize } from "../framework/shots"
 import { ApprovalDemo } from "./ApprovalDemo"
 import type { CapabilityId, HomeCapability } from "./copy"
+import styles from "./home.module.css"
 import { clipPath, shotPath } from "./media"
 import { SyncDemo } from "./SyncDemo"
 
@@ -38,11 +39,20 @@ export function HomeCapabilityCard({
           {
             id: "shot" as const,
             label: "In the app",
-            content: <AppCapture src={shotPath(id)} {...shot} size={shotSize} />,
+            content: <AppCapture src={shotPath(id)} {...shot} size={shotSize} boxed />,
           },
         ]
       : []),
     ...(demo ? [{ id: "demo" as const, label: "Try it", content: demo }] : []),
   ]
-  return <CapabilityCard id={id} title={title} copy={copy} links={[link]} views={views} />
+  return (
+    <CapabilityCard
+      id={id}
+      title={title}
+      copy={copy}
+      links={[link]}
+      views={views}
+      mediaClassName={styles.level}
+    />
+  )
 }

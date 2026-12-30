@@ -7,14 +7,16 @@ export function LogoBand({
   title = "What B4 works with",
   rows = LOGO_ROWS,
   ctaIdOf = (logo) => logoCtaId("logo", logo),
+  className,
 }: {
   readonly title?: string
   readonly rows?: readonly LogoRow[]
   readonly ctaIdOf?: (logo: Logo) => string
+  readonly className?: string | undefined
 }) {
   return (
     <section data-ui="section" aria-labelledby="works-with-title">
-      <div data-ui="container">
+      <div data-ui="container" className={className}>
         <h2 id="works-with-title" className="sr-only">
           {title}
         </h2>

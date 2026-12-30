@@ -70,52 +70,61 @@ function BuildYourOwn() {
   )
 }
 
+/** On the gap between two places. What happens goes out, and your answers come back. */
+function BothWays() {
+  return (
+    <span className={landing.arrow}>
+      <svg data-ui="icon" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M4 12h16M8 8l-4 4 4 4M16 8l4 4-4 4" />
+      </svg>
+    </span>
+  )
+}
+
 function HowItWorks() {
   return (
     <section data-ui="section" aria-labelledby="how-title">
       <div data-ui="container">
-        <div data-ui="section-heading" data-align="center" className={styles.centred}>
+        <div data-ui="section-heading">
           <h2 id="how-title">Your Mac does the work.</h2>
           <p>Keep it awake and your agents keep running, even with the window closed.</p>
         </div>
-        <ol className={styles.how}>
-          <li>
-            <div className={styles.art}>
-              <svg viewBox="0 0 128 88" aria-hidden="true">
-                <rect x="12" y="8" width="104" height="68" rx="8" />
-                <path d="M44 8v68M4 84h120" />
-                <path d="M20 24h16M20 34h12M20 44h14M54 24h34M54 34h50M54 44h42" data-soft="" />
-                <rect x="54" y="56" width="50" height="10" rx="5" data-fill="" />
-              </svg>
-            </div>
+        <ol className={`${landing.layers} ${styles.places}`}>
+          <li data-own="">
+            <svg viewBox="0 0 128 88" aria-hidden="true">
+              <rect x="12" y="8" width="104" height="68" rx="8" />
+              <path d="M44 8v68M4 84h120" />
+              <path d="M20 24h16M20 34h12M20 44h14M54 24h34M54 34h50M54 44h42" data-soft="" />
+              <rect x="54" y="56" width="50" height="10" rx="5" data-fill="" />
+            </svg>
             <h3>Your Mac runs the agents</h3>
-            <p>Codex and Claude Code work in your folders. A local B4 agent runs on its own server.</p>
+            <p>
+              Codex and Claude Code work in your folders. A local B4 agent runs on its own server.
+            </p>
           </li>
           <li>
-            <div className={styles.art}>
-              <svg viewBox="0 0 128 88" aria-hidden="true">
-                <rect x="20" y="10" width="88" height="20" rx="6" />
-                <rect x="20" y="34" width="88" height="20" rx="6" />
-                <rect x="20" y="58" width="88" height="20" rx="6" />
-                <path d="M46 20h40M46 44h50M46 68h34" data-soft="" />
-                <circle cx="33" cy="20" r="4" data-fill="" />
-                <circle cx="33" cy="44" r="4" data-fill="" />
-                <circle cx="33" cy="68" r="4" data-fill="" />
-              </svg>
-            </div>
+            <BothWays />
+            <svg viewBox="0 0 128 88" aria-hidden="true">
+              <rect x="20" y="10" width="88" height="20" rx="6" />
+              <rect x="20" y="34" width="88" height="20" rx="6" />
+              <rect x="20" y="58" width="88" height="20" rx="6" />
+              <path d="M46 20h40M46 44h50M46 68h34" data-soft="" />
+              <circle cx="33" cy="20" r="4" data-fill="" />
+              <circle cx="33" cy="44" r="4" data-fill="" />
+              <circle cx="33" cy="68" r="4" data-fill="" />
+            </svg>
             <h3>The hub stores and relays</h3>
             <p>It keeps conversations and project snapshots. It never runs an agent.</p>
           </li>
           <li>
-            <div className={styles.art}>
-              <svg viewBox="0 0 128 88" aria-hidden="true">
-                <rect x="42" y="4" width="44" height="80" rx="10" />
-                <path d="M52 20h24M52 30h18" data-soft="" />
-                <rect x="50" y="40" width="28" height="22" rx="5" />
-                <rect x="54" y="52" width="14" height="6" rx="3" data-fill="" />
-                <path d="M58 76h12" data-soft="" />
-              </svg>
-            </div>
+            <BothWays />
+            <svg viewBox="0 0 128 88" aria-hidden="true">
+              <rect x="42" y="4" width="44" height="80" rx="10" />
+              <path d="M52 20h24M52 30h18" data-soft="" />
+              <rect x="50" y="40" width="28" height="22" rx="5" />
+              <rect x="54" y="52" width="14" height="6" rx="3" data-fill="" />
+              <path d="M58 76h12" data-soft="" />
+            </svg>
             <h3>Your phone shows and answers</h3>
             <p>An iPhone app, coming soon, to read threads and send your answers.</p>
           </li>
@@ -128,9 +137,14 @@ function HowItWorks() {
 /** The Agent Workspace landing page (/). Its layout is /framework's (framework.module.css). */
 export function Home() {
   return (
-    <main id="content" tabIndex={-1} data-signal-surface="home">
+    <main id="content" tabIndex={-1} data-signal-surface="home" className={styles.page}>
       <HomeHero filmReady={clipReady("hero")} />
-      <LogoBand title="What Agent Workspace works with" rows={WORKS_WITH} ctaIdOf={markCtaId} />
+      <LogoBand
+        title="What Agent Workspace works with"
+        rows={WORKS_WITH}
+        ctaIdOf={markCtaId}
+        className={styles.marks}
+      />
       <Capabilities />
       <HomeQuickStart />
       <BuildYourOwn />
@@ -161,7 +175,7 @@ export function Home() {
       </OwnershipPanel>
       <QuestionList
         title="Good to know."
-        lead="What it works with, where things run and what is copied."
+        lead="What it works with, where it runs and what leaves your Mac."
         all={{ label: "All app guides", href: "/docs/app", ctaId: "home_all_guides" }}
         items={questions}
       />

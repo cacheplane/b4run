@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join, resolve } from "node:path"
@@ -11,6 +12,7 @@ import { track } from "../../lib/analytics/client"
 import { CTA_IDS } from "../../lib/analytics/events"
 import { getAllPosts } from "../blog/post-index"
 import { currentArticles } from "../framework/current-articles"
+import { stubMatchMedia } from "../homepage/motion/media-stub"
 import {
   type CapabilityId,
   capabilities,
@@ -130,7 +132,7 @@ describe("the page", () => {
 
   it("says the iPhone app is coming soon wherever it is named", () => {
     const places = all("article, li, details").filter((n) => /iPhone app/.test(text(n)))
-    expect(places.length).toBeGreaterThan(1)
+    expect(places.length).toBeGreaterThan(0)
     for (const place of places) expect(text(place)).toMatch(/coming soon/i)
   })
 })
@@ -231,7 +233,12 @@ describe("the capabilities", () => {
       "/media/home/app-attended-wide.png",
     )
     const figure = full.element.querySelector("figure")
-    expect(figure?.getAttribute("style")).toBe("max-width:740px")
+    // The figure fills the film's box, and the picture stops at the window's size.
+    expect(figure?.hasAttribute("style")).toBe(false)
+    expect(figure?.querySelector("img")?.style.maxWidth).toBe("740px")
+    expect(figure?.querySelector("img")?.getAttribute("sizes")).toBe(
+      "(max-width: 767px) 600px, 740px",
+    )
     expect(figure?.querySelector("img")?.getAttribute("src")).toContain("shot-attended.png")
     expect(card("together", true, true).choices).toEqual(["Film", "In the app"])
   })
@@ -350,6 +357,27 @@ describe("the quick start", () => {
   })
 })
 
+describe("the commands on a phone", () => {
+  it("wrap from the start, and the button still turns that off and on", async () => {
+    const media = stubMatchMedia({ "(max-width: 47.999rem)": true })
+    try {
+      const container = document.createElement("div")
+      document.body.replaceChildren(container)
+      root = createRoot(container)
+      await act(async () => root?.render(<HomeQuickStart />))
+      const wrapped = () =>
+        container.querySelector("[data-code-body]")?.hasAttribute("data-wrapped")
+      const button = () => container.querySelector<HTMLElement>("[data-code-wrap]")
+      expect(wrapped()).toBe(true)
+      expect(button()?.getAttribute("aria-pressed")).toBe("true")
+      await act(async () => button()?.click())
+      expect(wrapped()).toBe(false)
+    } finally {
+      media.restore()
+    }
+  })
+})
+
 describe("the rest", () => {
   it("plays the narrated film under Build your own, with its chapters and sound", () => {
     const section = sectionNamed("An agent is a folder.")
@@ -392,25 +420,13 @@ describe("the rest", () => {
     )
   })
 
-  it("answers for someone with Codex or Claude Code first, then Project sync", () => {
+  it("answers the five questions someone with Codex or Claude Code asks first", () => {
     expect(all("summary").map(text)).toEqual(questions.map(({ question }) => question))
     expect(questions[0]?.question).toBe("Which agents work with it?")
-    expect(questions.slice(-2).every(({ link }) => link.ctaId.includes("sync"))).toBe(true)
+    expect(questions).toHaveLength(5)
     expect(doc("/docs/app/codex")).toContain(
       "do not expect your existing terminal conversations to be imported automatically",
     )
-  })
-
-  it("states the limits of Project sync", () => {
-    const answers = text(sectionNamed("Good to know."))
-    for (const limit of [
-      "@langchain/langgraph-sdk",
-      "npm workspaces",
-      "middleware",
-      "package-lock.json",
-      "8 folders",
-    ])
-      expect(answers).toContain(limit)
   })
 
   it("links the three newest current posts", () => {

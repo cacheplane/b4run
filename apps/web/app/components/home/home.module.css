@@ -1,7 +1,7 @@
 /* What the home page does not share with /framework, whose stylesheet
    (framework.module.css) lays out the rest. Type, colour and space come from the
    tokens. */
-.centred p {
+.page :is(h1 + p, [data-ui="section-heading"] p) {
   text-wrap: balance;
 }
 .build > a {
@@ -14,8 +14,48 @@
   gap: var(--space-6);
 }
 
-/* Quick start. The download and its commands stand beside the three steps that
-   follow it, and above them on a phone. */
+/* A capability's film, capture and demo share one box, the film's: 16 by 10, and
+   4 by 5 on a phone. Each has one row under it, so the card keeps its height when
+   the choice changes. The capture is fitted whole, at most at the window's size. */
+.level figure > section {
+  height: 62.5cqi;
+  background: var(--color-surface-raised);
+}
+.level figure img {
+  width: 100%;
+  height: 100%;
+  margin-inline: auto;
+  object-fit: contain;
+}
+.level figcaption {
+  min-height: var(--control-lg);
+}
+/* That row is mostly air, so it takes part of the card's own padding. */
+@media (scripting: enabled) {
+  .level [data-view] {
+    margin-bottom: calc(-1 * var(--space-4));
+  }
+}
+
+/* What it works with. Two rows by two once there is width for them. */
+@media (min-width: 64rem) {
+  .marks {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--space-10);
+  }
+  .marks > :nth-last-child(2) {
+    border-bottom: 1px solid var(--color-rule);
+  }
+}
+
+/* Quick start. Three short steps in a row, then the first request beside the
+   Homebrew commands, so every row ends level. One column on a phone. */
+.start {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-8);
+}
 .steps {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -24,12 +64,14 @@
   padding: 0;
   list-style: none;
 }
-.steps > li {
+.steps > li,
+.brew {
   min-width: 0;
 }
-.steps h3 {
+.start h3 {
   display: flex;
   align-items: center;
+  min-height: var(--control-sm);
   gap: var(--space-3);
   margin: 0;
   font-size: var(--text-h3);
@@ -37,21 +79,19 @@
   font-weight: var(--text-h3--font-weight);
   letter-spacing: var(--text-h3--letter-spacing);
 }
-.steps p {
+.start p {
   max-width: 56ch;
   margin: var(--space-2) 0 0;
   color: var(--color-ink-muted);
   text-wrap: pretty;
 }
-.steps p code {
+.start p code {
   font-size: var(--text-control);
   white-space: nowrap;
 }
-.steps > li:first-child > :is(a, section) {
+.steps > li:first-child > a,
+.start .brew > section {
   margin-top: var(--space-4);
-}
-.steps > li:first-child > a + p {
-  margin-top: var(--space-6);
 }
 .steps blockquote {
   margin: var(--space-4) 0;
@@ -71,82 +111,60 @@
   }
 }
 
-/* Three places, one hairline through them. */
-.how {
-  display: grid;
-  gap: var(--space-10);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  text-align: center;
-}
-.how > li {
-  position: relative;
-}
-.art {
-  display: grid;
-  place-items: center;
-}
-.art svg {
-  width: 160px;
-  height: 112px;
-  fill: var(--color-page);
-  stroke: var(--color-ink);
-  stroke-width: 1.5;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.art [data-soft] {
-  stroke: var(--color-panel-muted);
-  stroke-width: 3;
-}
-.art [data-fill] {
-  fill: var(--color-relay);
-  stroke: none;
-}
-.how h3 {
-  margin: var(--space-6) 0 0;
-  font-size: var(--text-h3);
-  line-height: var(--text-h3--line-height);
-  font-weight: var(--text-h3--font-weight);
-  letter-spacing: var(--text-h3--letter-spacing);
-}
-.how p {
-  max-width: 34ch;
-  margin: var(--space-2) auto 0;
-  text-wrap: balance;
-  color: var(--color-ink-muted);
-}
-
 @media (max-width: 47.999rem) {
+  /* The film's tall cut sets the box, and the window scrolls sideways in it. */
+  .level figure > section {
+    display: grid;
+    align-items: center;
+    height: auto;
+    min-height: 125cqi;
+  }
+  .level figure img {
+    /* As tall as the box on most phones, where a 16 by 10 window is about 600px
+       wide, and never too small to read. */
+    width: auto;
+    height: clamp(364px, calc(125cqi - 2px), 376px);
+  }
   /* One step down for code, as on /framework. */
-  .steps pre {
+  .brew pre {
     font-size: var(--text-micro);
     line-height: var(--text-micro--line-height);
   }
 }
+/* Where the work happens: /framework's layers, three of them. */
 @media (min-width: 48rem) {
-  .how {
+  .places.places {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--space-6);
   }
-  /* From the edge of one drawing to the next. */
-  .how > li + li::before {
-    content: "";
-    position: absolute;
-    top: 56px;
-    right: calc(50% + 92px);
-    width: calc(100% + var(--space-6) - 184px);
-    border-top: 1px solid var(--color-rule-strong);
+  .places.places > li:nth-child(3) {
+    grid-area: auto;
+  }
+  .places.places > li > span {
+    top: 52px;
+    left: calc(-1 * (var(--card-gap) + var(--space-8)) / 2);
+    rotate: none;
   }
 }
 @media (min-width: 64rem) {
-  .steps {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-template-rows: repeat(3, auto);
-    gap: var(--space-8) var(--space-16);
+  .start {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: var(--space-10) var(--space-10);
   }
-  .steps > li:first-child {
-    grid-row: 1 / -1;
+  .steps {
+    display: contents;
+  }
+  .steps > li {
+    grid-column: span 2;
+  }
+  .steps > li:last-child,
+  .brew {
+    grid-column: span 3;
+  }
+  .steps > li:last-child {
+    display: flex;
+    flex-direction: column;
+  }
+  .steps blockquote {
+    flex: 1;
   }
 }

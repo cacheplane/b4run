@@ -283,6 +283,35 @@ test.describe("the home page's capabilities", () => {
   })
 })
 
+test.describe("the home page's cards keep their height", () => {
+  test.use({ contextOptions: { reducedMotion: "reduce" } })
+
+  // At 320px the capture stays about 600px wide to be read, and the demos wrap: taller than the film.
+  for (const [width, most] of [
+    [320, 90],
+    [375, 4],
+    [768, 4],
+    [1024, 4],
+    [1440, 4],
+  ] as const) {
+    test(`whichever view is chosen at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 })
+      await open(page, { path: "/" })
+      for (const card of await page.getByRole("article").all()) {
+        const heights: number[] = []
+        for (const radio of await card.getByRole("radio").all()) {
+          await radio.check()
+          heights.push((await card.boundingBox())?.height ?? 0)
+        }
+        expect(
+          Math.max(...heights) - Math.min(...heights),
+          `${await card.getByRole("heading").textContent()} ${heights.join(", ")}`,
+        ).toBeLessThan(most)
+      }
+    })
+  }
+})
+
 test.describe("the home page without JavaScript", () => {
   test.use({ javaScriptEnabled: false })
 

@@ -130,7 +130,7 @@
   color: var(--color-ink-muted);
 }
 .tileLabel {
-  font-size: 11px;
+  font-size: var(--app-fine, 11px);
   line-height: 14px;
   color: var(--color-ink-muted);
   white-space: nowrap;
@@ -164,12 +164,12 @@
   margin-top: 4px;
   padding: 4px 8px;
   border-radius: var(--radius-control);
-  font-size: 11px;
+  font-size: var(--app-fine, 11px);
   line-height: 16px;
   background: var(--color-surface);
 }
 .cardWhere {
-  font-size: 11px;
+  font-size: var(--app-fine, 11px);
   line-height: 16px;
   color: var(--color-ink-muted);
 }

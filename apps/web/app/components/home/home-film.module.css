@@ -2,9 +2,9 @@
    poster and the longest subtitle size the frame, so nothing moves when the film
    arrives or a line changes. */
 .stage {
+  position: relative;
   background: var(--color-surface);
 }
-.picture,
 .film {
   position: relative;
 }
@@ -28,9 +28,8 @@
   opacity: 1;
 }
 
-/* Sound, on the picture: over the empty corner of the wide cut. The tall cut
-   fills its frame, so there it has a strip of its own under the picture. The
-   white edge holds it apart from dark frames. */
+/* Sound, clear of the picture: a strip of its own under it, and from 1280px the
+   left end of the subtitles' band, which no line reaches. */
 .sound {
   display: flex;
   padding: 0 var(--space-3) var(--space-1);
@@ -38,17 +37,13 @@
 .sound .pill {
   gap: var(--space-2);
   border: 0;
-  outline: 2px solid var(--color-page);
   white-space: nowrap;
 }
-.sound .pill:focus-visible {
-  outline-color: var(--color-focus);
-}
-@media not all and (orientation: portrait) and (max-width: 47.999rem) {
+@media (min-width: 80rem) {
   .sound {
     position: absolute;
     inset: auto auto 0 0;
-    padding: var(--space-3);
+    padding: 0 var(--space-3) var(--space-3);
   }
 }
 

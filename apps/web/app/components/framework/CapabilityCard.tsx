@@ -47,24 +47,36 @@ function Views({
   )
 }
 
-/** A real capture of Agent Workspace, never wider than the window it shows. */
+/**
+ * A real capture of Agent Workspace, never wider than the window it shows. `boxed`
+ * is for a page whose own box sets the height: there the picture keeps to the
+ * window's size inside it, and a phone shows it 600px wide.
+ */
 export function AppCapture({
   src,
   alt,
   caption,
   size: { natural, ...size },
+  boxed = false,
 }: {
   readonly src: string
   readonly alt: string
   readonly caption: string
   readonly size: ShotSize
+  readonly boxed?: boolean
 }) {
   return (
-    <figure style={{ maxWidth: natural }}>
+    <figure {...(boxed ? {} : { style: { maxWidth: natural } })}>
       {/* A phone shows the window at a size you can read, and it scrolls sideways. */}
       {/* biome-ignore lint/a11y/noNoninteractiveTabindex: keyboard users scroll this named region */}
       <section className={styles.shot} aria-label={`${caption} Screenshot`} tabIndex={0}>
-        <Image src={src} alt={alt} {...size} sizes={`(max-width: 767px) 440px, ${natural}px`} />
+        <Image
+          src={src}
+          alt={alt}
+          {...size}
+          sizes={`(max-width: 767px) ${boxed ? 600 : 440}px, ${natural}px`}
+          {...(boxed ? { style: { maxWidth: natural } } : {})}
+        />
       </section>
       <figcaption>{caption}</figcaption>
     </figure>
@@ -78,6 +90,7 @@ export function CapabilityCard({
   copy,
   links,
   views,
+  mediaClassName,
 }: {
   readonly id: string
   readonly title: string
@@ -89,6 +102,7 @@ export function CapabilityCard({
     readonly ctaId: CtaId
   }[]
   readonly views: readonly View[]
+  readonly mediaClassName?: string | undefined
 }) {
   return (
     <article data-ui="panel" className={styles.capability} aria-labelledby={`capability-${id}`}>
@@ -108,7 +122,7 @@ export function CapabilityCard({
         </ul>
       </div>
       {views.length > 0 ? (
-        <div className={styles.media}>
+        <div className={mediaClassName ? `${styles.media} ${mediaClassName}` : styles.media}>
           <Views id={id} title={title} views={views} />
         </div>
       ) : null}
