@@ -73,7 +73,8 @@ Regenerate from the repository root with installed dependencies:
 node apps/web/scripts/export-repository-social.mjs
 ```
 
-The renderer uses the checked-in Hanken Grotesk fonts through an isolated font configuration.
+The PNG is drawn by the renderer the site's social cards use, with the checked-in
+Hanken Grotesk font embedded, so it does not depend on installed fonts.
 The assets are committed here; GitHub's repository social-preview setting is a
 separate upload in repository settings. This script does not change that setting.
 
