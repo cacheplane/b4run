@@ -39,19 +39,19 @@ export const reasons = [
   {
     id: "local",
     title: "Runs on your Mac.",
-    copy: "Your agents work on your machine, in your folders, with the logins they already have.",
+    copy: "In your folders, with the logins they already have.",
     href: "#agents-title",
   },
   {
     id: "hub",
-    title: "Your hub, if you want it.",
-    copy: "Use the one B4 hosts, or run your own.",
+    title: "Self-host your hub.",
+    copy: "Docker Compose, or one Helm chart.",
     href: "#hub-title",
   },
   {
     id: "folders",
-    title: "From folder to LangSmith.",
-    copy: "Snapshots of your B4 project as you edit. Previews where your hub allows them.",
+    title: "Dropbox for agents.",
+    copy: "Your agent’s folder, saved as you edit. Preview an edit on LangSmith where your hub allows it.",
     href: "#capabilities-title",
   },
 ] as const

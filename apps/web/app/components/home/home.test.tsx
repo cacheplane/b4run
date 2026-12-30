@@ -78,8 +78,8 @@ describe("home page", () => {
       "Three agents. One window.",
       "Answer from anywhere.",
       "Runs on your Mac.",
-      "Your hub, if you want it.",
-      "From folder to LangSmith.",
+      "Self-host your hub.",
+      "Dropbox for agents.",
     ])
     const targets = [...(why?.querySelectorAll("li > a") ?? [])].map((a) => a.getAttribute("href"))
     expect(targets).toEqual([
@@ -91,6 +91,20 @@ describe("home page", () => {
     ])
     for (const target of targets)
       expect(page.querySelector(`[id="${target?.slice(1)}"]`)).not.toBeNull()
+    // The hub tile shows the first command of each guide, and how the hub is licensed.
+    const hub = why?.querySelector("[data-tile='hub']")?.textContent ?? ""
+    expect(hub).toContain("docker compose --profile tls up -d")
+    expect(hub).toContain("helm install b4hub oci://ghcr.io/cacheplane/charts/b4hub")
+    expect(hub).toContain("MIT licensed")
+    expect(why?.querySelector("[data-tile='local']")?.textContent).toContain("Claude Code")
+    // The folder tile lists paths Project sync copies, one of them still on its way.
+    const files = [...(why?.querySelectorAll("[data-tile='folders'] code") ?? [])]
+    expect(files.map((file) => file.textContent)).toEqual(["src/", "AGENTS.md", "b4.config.ts"])
+    expect(files.map((file) => file.querySelector("i")?.getAttribute("data-state"))).toEqual([
+      "synced",
+      "synced",
+      "syncing",
+    ])
     // The pictures repeat what the chapters describe, so they are not announced twice.
     expect(why?.querySelectorAll("img:not([alt=''])")).toHaveLength(0)
   })

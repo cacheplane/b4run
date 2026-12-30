@@ -73,13 +73,6 @@
   min-height: var(--control-lg);
   margin: 0;
 }
-/* The trademark notice: between its neighbours from 1024px, below them until
-   then, where the line is too long to share. */
-.base .notice {
-  order: 1;
-  flex-basis: 100%;
-  min-height: 0;
-}
 .base a {
   display: inline-flex;
   align-items: center;
@@ -88,6 +81,15 @@
   text-decoration: underline;
   text-decoration-color: var(--color-rule-strong);
   text-underline-offset: 3px;
+}
+/* Whose marks these are: under everything else, smaller and greyer, still 6.6:1 on the page. */
+.legal {
+  max-width: 96ch;
+  margin: var(--space-4) 0 0;
+  font-size: var(--text-micro);
+  line-height: 1.6;
+  text-wrap: pretty;
+  color: var(--color-ink-muted);
 }
 @media (hover: hover) {
   .base a:hover {
@@ -107,11 +109,6 @@
   }
 }
 @media (min-width: 64rem) {
-  .base .notice {
-    order: 0;
-    flex-basis: auto;
-    min-height: var(--control-lg);
-  }
   .link {
     min-height: var(--control-sm);
   }

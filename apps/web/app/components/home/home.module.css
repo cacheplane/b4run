@@ -579,6 +579,7 @@
 }
 .why > li {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   overflow: hidden;
   border-radius: var(--radius-panel);
   background: var(--color-surface);
@@ -632,6 +633,177 @@
   font-size: var(--text-h2);
   line-height: var(--text-h2--line-height);
   letter-spacing: var(--text-h2--letter-spacing);
+}
+/* The small tiles: a picture made of marks above, the words at the foot. */
+.why > :is([data-tile="local"], [data-tile="hub"], [data-tile="folders"]) a {
+  height: 100%;
+  justify-content: space-between;
+}
+.sceneAgents,
+.sceneHub,
+.sceneFolder {
+  margin: var(--space-6) var(--space-6) 0;
+}
+.sceneAgents {
+  display: grid;
+  gap: var(--space-2);
+}
+.sceneAgents > span {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-menu);
+  background: var(--color-page);
+  font-size: var(--text-small);
+  line-height: var(--text-small--line-height);
+  font-weight: 600;
+  color: var(--color-ink);
+}
+.sceneAgents i {
+  width: 8px;
+  height: 8px;
+  margin-left: auto;
+  border-radius: 50%;
+  background: var(--color-relay);
+}
+.sceneHub {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+}
+.sceneHub code {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  gap: var(--space-1);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-panel-rule);
+  border-radius: var(--radius-menu);
+  background: var(--color-panel-strip);
+  font-size: var(--text-micro);
+  line-height: 1.6;
+  color: var(--color-panel-ink);
+  overflow-wrap: break-word;
+}
+.sceneHub code span::before {
+  content: "$ ";
+  color: var(--color-panel-accent);
+}
+.sceneHub > div {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.sceneMark {
+  width: 26px;
+  height: 26px;
+  background: var(--color-panel-ink);
+  mask-position: center;
+  mask-repeat: no-repeat;
+  mask-size: contain;
+}
+.sceneHub b {
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--color-panel-accent);
+  font-size: var(--text-small);
+  line-height: var(--text-small--line-height);
+  font-weight: 600;
+  color: var(--color-panel);
+}
+/* A folder as Finder lists it, each file with the mark of a synced one. */
+.sceneFolder {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+}
+.sceneFolder > div {
+  display: grid;
+  border-radius: var(--radius-menu);
+  background: var(--color-page);
+  color: var(--color-ink);
+}
+.sceneFolder > div > span {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--color-rule);
+  font-size: var(--text-small);
+  line-height: var(--text-small--line-height);
+  font-weight: 600;
+}
+.sceneFolder > div > span svg {
+  width: 18px;
+  height: 15px;
+  fill: var(--color-ink);
+}
+.sceneFolder code {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-3);
+  font-size: var(--text-micro);
+  line-height: 1.6;
+}
+.sceneFolder code:last-child {
+  padding-bottom: var(--space-2);
+}
+/* A tick on a lime disc when a file is saved, an open ring while it is on its way. */
+.sceneFolder i {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background:
+    var(--color-relay) center / 9px no-repeat
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' fill='none' stroke='%230d0d0d' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 5.2l2 2 4-4.4'/%3E%3C/svg%3E");
+}
+.sceneFolder i[data-state="syncing"] {
+  border: 2px solid var(--color-relay);
+  border-top-color: transparent;
+  background: none;
+}
+.sceneFolder p {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  font-size: var(--text-micro);
+  line-height: 1.6;
+  color: var(--color-ink-muted);
+}
+.sceneFolder p svg {
+  flex: 1;
+  min-width: var(--space-4);
+  height: 10px;
+  fill: none;
+  stroke: var(--color-relay);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.sceneFolder p path {
+  vector-effect: non-scaling-stroke;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sceneFolder i[data-state="syncing"] {
+    animation: syncing 1s linear infinite;
+  }
+}
+@keyframes syncing {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (min-width: 48rem) {
+  .sceneAgents,
+  .sceneHub,
+  .sceneFolder {
+    margin: var(--space-8) var(--space-8) 0;
+  }
 }
 /* The window runs off the tile's right and lower edges. */
 .whyWindow {

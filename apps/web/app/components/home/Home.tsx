@@ -22,6 +22,7 @@ import styles from "./home.module.css"
 import { IphoneChapter } from "./IphoneChapter"
 import { MacChapter } from "./MacChapter"
 import { SyncDemo } from "./SyncDemo"
+import { WHY_SCENES } from "./WhyScenes"
 
 const visuals: Record<(typeof capabilities)[number]["id"], ReactNode> = {
   synced: <SyncDemo />,
@@ -109,6 +110,7 @@ function Why() {
           {reasons.map(({ id, title, copy, href }) => (
             <li key={id} data-tile={id}>
               <a href={href}>
+                {id === "local" || id === "hub" || id === "folders" ? WHY_SCENES[id] : null}
                 <div className={styles.whyCopy}>
                   <h3>{title}</h3>
                   <p>{copy}</p>
