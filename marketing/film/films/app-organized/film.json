@@ -1,0 +1,27 @@
+{
+  "name": "app-organized",
+  "title": "Organized",
+  "fps": 30,
+  "duration": 13.2,
+  "poster": 345,
+  "publish": "../../../../apps/web/public/media/home",
+  "cuts": ["wide", "tall"],
+  "crf": { "wide": 25, "tall": 28 },
+  "limit": 600,
+  "beats": {
+    "type": 0.5,
+    "send": 2.1,
+    "renameMenu": 3.3,
+    "rename": 3.9,
+    "name": 4.5,
+    "renamed": 5.7,
+    "pinMenu": 6.6,
+    "pin": 7.1,
+    "archiveMenu": 8.0,
+    "archive": 8.5,
+    "keys": 9.2,
+    "palette": 9.5,
+    "query": 9.8,
+    "back": 12.3
+  }
+}

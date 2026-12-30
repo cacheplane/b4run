@@ -1,0 +1,20 @@
+{
+  "name": "app-readable",
+  "title": "Readable",
+  "fps": 30,
+  "duration": 12.6,
+  "poster": 180,
+  "publish": "../../../../apps/web/public/media/home",
+  "cuts": ["wide", "tall"],
+  "crf": { "wide": 23, "tall": 23 },
+  "limit": 600,
+  "beats": {
+    "done": 2.0,
+    "open": 3.1,
+    "detail": 4.3,
+    "shut": 7.2,
+    "answer": 7.8,
+    "end": 9.2,
+    "back": 12.0
+  }
+}

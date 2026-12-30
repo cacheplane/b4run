@@ -1,0 +1,27 @@
+{
+  "name": "app-saved",
+  "title": "Saved",
+  "fps": 30,
+  "duration": 13.8,
+  "poster": 366,
+  "publish": "../../../../apps/web/public/media/home",
+  "cuts": ["wide", "tall"],
+  "crf": { "wide": 27, "tall": 26 },
+  "limit": 600,
+  "beats": {
+    "pick": 0.7,
+    "edit": 1.1,
+    "type": 1.7,
+    "save": 2.8,
+    "sync": 3.3,
+    "sending": 3.9,
+    "saved": 4.4,
+    "history": 5.6,
+    "restore": 7.2,
+    "choose": 7.9,
+    "copy": 8.8,
+    "restored": 9.1,
+    "compare": 10.4,
+    "back": 13.0
+  }
+}
