@@ -204,5 +204,5 @@ it("writes the App Store in words and drops the iPhone screenshots", () => {
   expect(mdxToMarkdown("The iPhone app is on the <AppStore />.")).toBe(
     "The iPhone app is on the App Store.",
   )
-  expect(mdxToMarkdown('<PhoneShots ids={["pair"]} />')).toBe("")
+  expect(mdxToMarkdown('<PhoneShots ids={["threads"]} />')).toBe("")
 })

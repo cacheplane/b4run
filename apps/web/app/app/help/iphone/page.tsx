@@ -32,7 +32,8 @@ export default function Page() {
           your Mac for a new one if it has expired.
         </li>
       </ol>
-      <PhoneShots ids={["pair"]} />
+      <p>Once it is paired, the iPhone shows the threads on your Mac.</p>
+      <PhoneShots ids={["threads"]} />
       <h2>Get the Mac app</h2>
       <p>
         The iPhone app works with Agent Workspace on a Mac. <a href="/app">Download it</a> first.

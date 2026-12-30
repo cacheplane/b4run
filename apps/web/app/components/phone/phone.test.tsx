@@ -32,11 +32,11 @@ describe("the iPhone screenshots", () => {
   })
 
   it("show one on its own, with its size and its words", () => {
-    publish("pair")
+    publish("thread")
     const out = html()
     expect(out).toContain('width="1206" height="2622"')
-    expect(out).toContain("iphone-pair.png")
-    expect(out).toContain(PHONE_SHOTS.pair.caption)
+    expect(out).toContain("iphone-thread.png")
+    expect(out).toContain(PHONE_SHOTS.thread.caption)
     expect(out).not.toContain("tabindex")
   })
 

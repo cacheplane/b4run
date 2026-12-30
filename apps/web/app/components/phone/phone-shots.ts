@@ -8,7 +8,7 @@ import { captureSize, type ShotSize } from "../framework/shots"
 
 const DIRECTORY = join(webContentRoot(), "../public/media/app")
 
-export type PhoneShotId = "threads" | "thread" | "approval" | "pair" | "widget"
+export type PhoneShotId = "threads" | "thread" | "approval"
 
 export const PHONE_SHOTS: Readonly<
   Record<PhoneShotId, { readonly alt: string; readonly caption: string }>
@@ -24,14 +24,6 @@ export const PHONE_SHOTS: Readonly<
   approval: {
     alt: "A thread in the iPhone app where the agent wants to run a command and waits for an answer, with buttons to allow it or deny it.",
     caption: "A request, waiting",
-  },
-  pair: {
-    alt: "The iPhone app's screen for connecting to a Mac.",
-    caption: "Connecting to a Mac",
-  },
-  widget: {
-    alt: "The Threads widget on an iPhone, listing threads.",
-    caption: "The Threads widget",
   },
 }
 

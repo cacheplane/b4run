@@ -27,6 +27,7 @@ const ROUTES: readonly Route[] = [
   // Marketing and text pages, in the shared container.
   { path: "/" },
   { path: "/app" },
+  { path: "/app/help/iphone" },
   { path: "/framework" },
   { path: "/blog" },
   { path: "/blog/first-class-copilotkit" }, // screenshots, code and a table
@@ -40,6 +41,7 @@ const ROUTES: readonly Route[] = [
   { path: "/docs/ag-ui" }, // long guide with ten tables, one of them the widest
   { path: "/docs/recipes/flight-planner" },
   { path: "/docs/app/install" },
+  { path: "/docs/app/iphone" }, // three iPhone screenshots in a row
   { path: "/docs/api" },
   { path: "/docs/api/sdk" },
   { path: "/docs/api/ag-ui" },
@@ -50,6 +52,7 @@ const SCROLL_REGIONS = [
   "[data-prose-table]", // docs and blog tables
   "pre", // code blocks
   'figure > section[aria-label$="Screenshot"]', // the landing pages' captures, on a phone
+  'section[aria-label="iPhone app screenshots"]', // three phones in a row, on a phone
   "[data-code-tabs]", // a code group's file tabs
   '[data-ui="copy-command"] > button > span', // a command stays on one line
   'figure > section[aria-label$=", diagram"]', // blog architecture diagrams
@@ -318,7 +321,7 @@ test.describe("the Agent Workspace page without JavaScript", () => {
   test("reads in full and still switches views", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 })
     await page.goto("/app")
-    await expect(page.getByRole("article")).toHaveCount(6)
+    await expect(page.getByRole("article")).toHaveCount(7)
     const hero = page.locator("main > section").first()
     await expect(hero.locator("img")).toBeVisible()
     await expect(hero.locator("video[src]")).toHaveCount(0)

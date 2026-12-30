@@ -1,7 +1,6 @@
 import type { Metadata } from "next"
 import { headers } from "next/headers"
 import { AppPage } from "../app/AppPage"
-import { PhoneShots } from "../components/phone/PhoneShots"
 import { APP_STORE_URL } from "../components/site-links"
 import { Button } from "../components/ui/Button"
 import { flavourForHost, hostFromHeaders } from "../lib/app-host"
@@ -37,7 +36,6 @@ export default async function Page() {
       ) : (
         <p>Agent Workspace for iPhone is on the App Store.</p>
       )}
-      <PhoneShots ids={["pair"]} />
     </AppPage>
   )
 }

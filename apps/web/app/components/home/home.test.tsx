@@ -147,7 +147,12 @@ describe("home page", () => {
     expect(visuals[1]).toContain("Snapshot history")
     expect(visuals[1]).not.toContain("Restore copy")
     expect(visuals[2]).toContain("a grant from the Hub operator")
-    expect(visuals[3]).toContain("Message Codex")
+    // The drawn Mac asks what the iPhone screenshot beside it asks.
+    expect(visuals[3]).toContain("Run the checkout tests")
+    expect(visuals[3]).toContain("npm test -- checkout")
+    expect(visuals[3]).not.toContain("Run the migration")
+    const phone = page.querySelector("article [role='img'] img")
+    expect(phone?.getAttribute("src")).toContain("iphone-approval.png")
   })
 
   it("states the limits of Project sync", () => {
