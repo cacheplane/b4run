@@ -158,6 +158,34 @@ test.describe("layout", () => {
     }
   }
 
+  test("mobile search results and Download fit above the phone keyboard", async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 })
+    await open(page, { path: "/docs/configuration" })
+    await page.getByRole("button", { name: "Open menu" }).click()
+    const menu = page.getByRole("dialog", { name: "Site menu" })
+    await menu.getByRole("searchbox").fill("agent")
+    const last = menu.locator('a[href^="/docs/"]').last()
+    await expect(last).toBeVisible()
+    await page.evaluate(() => {
+      const viewport = window.visualViewport
+      if (!viewport) throw new Error("Missing visual viewport")
+      Object.defineProperties(viewport, { height: { value: 460 }, offsetTop: { value: 20 } })
+      viewport.dispatchEvent(new Event("resize"))
+    })
+    await last.scrollIntoViewIfNeeded()
+    const download = menu.getByRole("link", { name: "Download", exact: true })
+    const footer = await download.evaluate((el) => el.getBoundingClientRect().toJSON())
+    expect(footer.bottom).toBeLessThanOrEqual(480)
+    expect(await last.evaluate((el) => el.getBoundingClientRect().bottom)).toBeLessThanOrEqual(
+      footer.top,
+    )
+    expect(
+      await menu
+        .getByRole("button", { name: "Close menu" })
+        .evaluate((el) => el.getBoundingClientRect().top),
+    ).toBeGreaterThanOrEqual(20)
+  })
+
   for (const path of ["/", "/docs/configuration", "/docs/api/sdk"]) {
     for (const width of [320, 375]) {
       test(`mobile menu on ${path} at ${width}px`, async ({ page }) => {

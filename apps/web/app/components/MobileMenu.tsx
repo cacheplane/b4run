@@ -13,6 +13,7 @@ import { Button } from "./ui/Button"
 import { CopyCommand } from "./ui/CopyCommand"
 import { Icon } from "./ui/Icon"
 import { SiteLink } from "./ui/SiteLink"
+import { useDialogViewport } from "./use-dialog-viewport"
 
 function initialTab(pathname: string) {
   return (
@@ -69,6 +70,8 @@ export function MobileMenu({ count }: { count?: ReactNode }) {
     if (isOpen && !dialog.open) dialog.showModal()
     if (!isOpen && dialog.open) dialog.close()
   }, [isOpen])
+
+  useDialogViewport(dialogRef, isOpen)
 
   // Do not leave an active modal hidden by the lg:hidden breakpoint.
   useEffect(() => {

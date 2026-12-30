@@ -1,6 +1,6 @@
 /* The search dialog's geometry. Colours and corners are in ui.css under
    [data-docs-search-dialog]. The panel takes the space that is really visible:
-   --visible-top and --visible-bottom (DocsSearch.tsx) are what a phone keyboard
+   --visible-top and --visible-bottom (useDialogViewport) are what a phone keyboard
    or a panned page covers, which 100dvh does not know about on iOS. */
 .dialog {
   --inset: var(--space-4);

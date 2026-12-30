@@ -14,6 +14,7 @@ import {
 import { track } from "../../lib/analytics/client"
 import { SIGNAL_EVENTS } from "../../lib/analytics/events"
 import { Icon } from "../ui/Icon"
+import { useDialogViewport } from "../use-dialog-viewport"
 import { DOCS_AREAS, type DocsArea, docsArea } from "./doc-sections"
 import styles from "./docs-search.module.css"
 import {
@@ -226,27 +227,7 @@ export function DocsSearch() {
     }
   }, [open])
 
-  // A phone keyboard covers the page without shrinking it: iOS reports the part
-  // still visible only through visualViewport.
-  useEffect(() => {
-    const dialog = dialogRef.current
-    const viewport = window.visualViewport
-    if (!open || !dialog || !viewport) return
-    const measure = () => {
-      // Pinched in, the reader has chosen what to look at.
-      if (viewport.scale !== 1) return
-      const covered = dialog.clientHeight - viewport.offsetTop - viewport.height
-      dialog.style.setProperty("--visible-top", `${Math.max(0, viewport.offsetTop)}px`)
-      dialog.style.setProperty("--visible-bottom", `${Math.max(0, covered)}px`)
-    }
-    measure()
-    viewport.addEventListener("resize", measure)
-    viewport.addEventListener("scroll", measure)
-    return () => {
-      viewport.removeEventListener("resize", measure)
-      viewport.removeEventListener("scroll", measure)
-    }
-  }, [open])
+  useDialogViewport(dialogRef, open)
 
   // Global shortcuts: Cmd/Ctrl-K anywhere, "/" when not typing.
   useEffect(() => {
