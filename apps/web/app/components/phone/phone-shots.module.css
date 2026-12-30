@@ -1,4 +1,4 @@
-/* Real screenshots in a quiet rounded frame: a hairline, no drawn phone. */
+/* Real screenshots, each in an iPhone (PhoneFrame), side by side. */
 .row {
   display: grid;
   grid-auto-flow: column;
@@ -13,14 +13,6 @@
   min-width: 0;
   margin: 0;
   scroll-snap-align: start;
-}
-.phone img {
-  display: block;
-  width: 100%;
-  height: auto;
-  border: 1px solid var(--color-rule);
-  border-radius: var(--radius-panel);
-  background: var(--color-page);
 }
 .phone figcaption {
   margin-top: var(--space-3);

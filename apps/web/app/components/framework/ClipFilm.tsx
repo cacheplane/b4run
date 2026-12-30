@@ -1,11 +1,12 @@
 "use client"
-import { useEffect, useRef, useState } from "react"
+import { type ComponentType, Fragment, type ReactNode, useEffect, useRef, useState } from "react"
 import { track } from "../../lib/analytics/client"
 import { SIGNAL_EVENTS, type SignalSurface } from "../../lib/analytics/events"
 import { Glyph, isShowing, THRESHOLDS } from "../home/playback"
 import { REDUCE } from "../homepage/motion/media"
 import { Button } from "../ui/Button"
 import styles from "./clip-film.module.css"
+import { PhonePicture } from "./PhonePicture"
 
 /** Below 768px a film is its taller cut, whose type is larger on a small screen. */
 export const TALL = "(max-width: 47.999rem)"
@@ -34,6 +35,8 @@ export function ClipFilm({
   label = name,
   size,
   className,
+  frame: Frame = Fragment,
+  phoneOnly = false,
 }: {
   readonly name: string
   readonly alt: string
@@ -46,6 +49,10 @@ export function ClipFilm({
   readonly size?: { readonly width: number; readonly height: number }
   /** For the frame, whose ratio a film with one cut sets. */
   readonly className?: string | undefined
+  /** What stands around the film, with its button outside. */
+  readonly frame?: ComponentType<{ readonly children: ReactNode }> | typeof Fragment
+  /** The page shows it below 768px only, so there its poster loads at once. */
+  readonly phoneOnly?: boolean
 }) {
   const frameRef = useRef<HTMLDivElement>(null)
   const videoRef = useRef<HTMLVideoElement>(null)
@@ -134,43 +141,54 @@ export function ClipFilm({
     track(SIGNAL_EVENTS.siteFilmPlay, { film: name, surface })
   }
 
+  const poster = (
+    // biome-ignore lint/performance/noImgElement: Its files are made at the size they are shown, and it stands in a <picture>.
+    <img
+      className={styles.poster}
+      src={size ? `${file}.png` : `${file}-wide.png`}
+      {...(size ?? CUTS.wide)}
+      // The film over it carries the description while there is one.
+      alt={failed ? alt : ""}
+      loading={name === "hero" || phoneOnly ? "eager" : "lazy"}
+      decoding="async"
+    />
+  )
+
   return (
     <div className={styles.clip}>
-      <div
-        ref={frameRef}
-        data-ui="frame"
-        className={className ? `${styles.film} ${className}` : styles.film}
-      >
-        <picture>
-          {size ? null : <source media={TALL} srcSet={`${file}-tall.png`} {...CUTS.tall} />}
-          <img
-            className={styles.poster}
-            src={size ? `${file}.png` : `${file}-wide.png`}
-            {...(size ?? CUTS.wide)}
-            // The film over it carries the description while there is one.
-            alt={failed ? alt : ""}
-            loading={name === "hero" ? "eager" : "lazy"}
-            decoding="async"
-          />
-        </picture>
-        {failed ? null : (
-          <video
-            ref={videoRef}
-            className={styles.video}
-            aria-label={alt}
-            {...(src ? { src } : {})}
-            {...(size ?? CUTS[cut])}
-            {...(ready && (!reduced || choice !== null) ? { "data-ready": "" } : {})}
-            muted
-            loop
-            playsInline
-            preload="none"
-            onLoadStart={() => setReady(false)}
-            onPlaying={handlePlaying}
-            onError={() => setFailed(true)}
-          />
-        )}
-      </div>
+      <Frame>
+        <div
+          ref={frameRef}
+          data-ui="frame"
+          className={className ? `${styles.film} ${className}` : styles.film}
+        >
+          {phoneOnly ? (
+            <PhonePicture>{poster}</PhonePicture>
+          ) : (
+            <picture>
+              {size ? null : <source media={TALL} srcSet={`${file}-tall.png`} {...CUTS.tall} />}
+              {poster}
+            </picture>
+          )}
+          {failed ? null : (
+            <video
+              ref={videoRef}
+              className={styles.video}
+              aria-label={alt}
+              {...(src ? { src } : {})}
+              {...(size ?? CUTS[cut])}
+              {...(ready && (!reduced || choice !== null) ? { "data-ready": "" } : {})}
+              muted
+              loop
+              playsInline
+              preload="none"
+              onLoadStart={() => setReady(false)}
+              onPlaying={handlePlaying}
+              onError={() => setFailed(true)}
+            />
+          )}
+        </div>
+      </Frame>
       {/* The row keeps its height when the film fails, so nothing under it moves. */}
       <div className={styles.controls}>
         {failed ? null : (

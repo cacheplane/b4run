@@ -198,7 +198,7 @@ test(`/ film as a list under reduced motion`, async ({ page }) => {
  * is words alone, and its window comes after it.
  */
 const LANDINGS = [
-  { path: "/", tallest: 16_000, heroFilm: false },
+  { path: "/", tallest: 17_000, heroFilm: false },
   { path: "/app", tallest: 15_000, heroFilm: true },
   { path: "/framework", tallest: 12_500, heroFilm: true },
 ] as const
@@ -446,30 +446,53 @@ test.describe("layout with motion", () => {
     await expect.poll(playing).toEqual(["/media/app/app-saved-wide.mp4"])
   })
 
-  test("/ plays only the iPhone recording in view, and pauses it", async ({ page }) => {
-    await page.setViewportSize({ width: 1440, height: 900 })
-    await open(page, { path: "/" })
-    const chapter = page.getByRole("region", { name: "Follow your agents from your iPhone." })
-    const films = chapter.locator("video")
-    // The chapter shows screenshots until its recordings are published.
-    test.skip((await films.count()) === 0, "no iPhone recording is published")
-    const playing = () =>
-      films.evaluateAll((videos) =>
-        (videos as HTMLVideoElement[]).filter((v) => !v.paused).map((v) => v.getAttribute("src")),
-      )
-    for (const film of await films.all()) await expect(film).not.toHaveAttribute("src")
-    for (const film of await films.all()) {
-      await film.evaluate((node) => node.scrollIntoView({ block: "center" }))
-      await expect(film).toHaveAttribute("src", /^\/media\/app\/iphone-clip-\w+\.mp4$/)
-      await expect.poll(playing).toEqual([await film.getAttribute("src")])
-    }
-    await films.first().evaluate((node) => node.scrollIntoView({ block: "center" }))
-    await chapter
-      .getByRole("button", { name: /^Pause the/ })
-      .first()
-      .click()
-    await expect.poll(playing).toEqual([])
-  })
+  for (const { chapter: name, file } of [
+    { chapter: "Follow your agents from your iPhone.", file: "iphone" },
+    { chapter: "Your agents in one Mac app.", file: "mac" },
+  ])
+    test(`/ plays only the ${file} recording in view, and pauses it`, async ({ page }) => {
+      await page.setViewportSize({ width: 1440, height: 900 })
+      await open(page, { path: "/" })
+      const chapter = page.getByRole("region", { name })
+      const films = chapter.locator("video")
+      // The chapter shows screenshots until its recordings are published.
+      test.skip((await films.count()) === 0, `no ${file} recording is published`)
+      const playing = () =>
+        page
+          .locator("main video")
+          .evaluateAll((videos) =>
+            (videos as HTMLVideoElement[])
+              .filter((v) => !v.paused)
+              .map((v) => v.getAttribute("src")),
+          )
+      for (const film of await films.all()) await expect(film).not.toHaveAttribute("src")
+      for (const film of await films.all()) {
+        await film.evaluate((node) => node.scrollIntoView({ block: "center" }))
+        await expect(film).toHaveAttribute(
+          "src",
+          new RegExp(`^/media/app/${file}-clip-\\w+\\.mp4$`),
+        )
+        // Two of the Mac's cards fit on a screen; what plays is always in view.
+        await expect.poll(playing).toContain(await film.getAttribute("src"))
+        const hidden = await page.locator("main video").evaluateAll((videos) =>
+          (videos as HTMLVideoElement[])
+            .filter((video) => {
+              const { top, bottom } = video.getBoundingClientRect()
+              return !video.paused && (bottom <= 0 || top >= window.innerHeight)
+            })
+            .map((video) => video.getAttribute("src")),
+        )
+        expect(hidden).toEqual([])
+      }
+      const first = films.first()
+      await first.evaluate((node) => node.scrollIntoView({ block: "center" }))
+      await expect.poll(playing).toContain(await first.getAttribute("src"))
+      await chapter
+        .getByRole("button", { name: /^Pause the/ })
+        .first()
+        .click()
+      await expect.poll(playing).not.toContain(await first.getAttribute("src"))
+    })
 
   for (const width of [320, 375, 767]) {
     test(`/ shows the iPhone app in place of the window at ${width}px`, async ({ page }) => {
@@ -479,7 +502,7 @@ test.describe("layout with motion", () => {
       const mac = section.locator('[data-display="mac"]')
       const phone = section.locator('[data-display="phone"]')
       await expect(mac).toBeHidden()
-      const picture = phone.locator("img")
+      const picture = phone.locator("[data-phone-frame]")
       // A recording has the description, and its poster is decoration.
       const described = phone.locator('video[aria-label*="iPhone"], img[alt*="iPhone"]')
       await expect(described).toHaveCount(1)
@@ -512,6 +535,14 @@ test.describe("layout with motion", () => {
       const section = page.getByRole("region", { name: "The Agent Workspace app" })
       await expect(section.locator('[data-display="phone"]')).toBeHidden()
       await expect(section.locator("video[src]")).not.toBeAttached()
+      // Nor is the hidden phone's poster fetched, though a phone loads it at once.
+      expect(
+        await section
+          .locator('[data-display="phone"] img')
+          .evaluateAll((all) =>
+            all.map((img) => (img as HTMLImageElement).currentSrc.slice(0, 10)),
+          ),
+      ).toEqual(["data:image"])
       const picture = section.getByRole("img")
       await picture.evaluate((node) => node.scrollIntoView({ block: "center" }))
       const size = () =>

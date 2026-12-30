@@ -10,20 +10,20 @@ import { Button } from "../ui/Button"
 import { CopyCommand } from "../ui/CopyCommand"
 import { SiteLink } from "../ui/SiteLink"
 import { AppDisplay } from "./AppDisplay"
-import { ApprovalDemo } from "./ApprovalDemo"
 import { HistoryVisual, PreviewVisual } from "./CapabilityVisuals"
-import { ARTICLE_COUNT, capabilities, questions, runtimes } from "./copy"
+import { Chapter, ChapterCard, ChapterCards } from "./Chapter"
+import { ARTICLE_COUNT, capabilities, folders, questions, runtimes } from "./copy"
 import { filmSource } from "./film-source"
 import { HomeFilm } from "./HomeFilm"
 import styles from "./home.module.css"
 import { IphoneChapter } from "./IphoneChapter"
+import { MacChapter } from "./MacChapter"
 import { SyncDemo } from "./SyncDemo"
 
 const visuals: Record<(typeof capabilities)[number]["id"], ReactNode> = {
   synced: <SyncDemo />,
   versioned: <HistoryVisual />,
   previewed: <PreviewVisual />,
-  attended: <ApprovalDemo />,
 }
 
 const PARTS: Record<(typeof tourStops)[number]["id"], string> = {
@@ -61,43 +61,18 @@ function Hero() {
   )
 }
 
-function Capabilities() {
+function FolderChapter() {
   return (
-    <section data-ui="section" aria-labelledby="capabilities-title">
-      <div data-ui="container">
-        <div
-          data-ui="section-heading"
-          data-align="center"
-          className={`${styles.centred} ${styles.intro}`}
-        >
-          <h2 id="capabilities-title">Save the folder. Follow the work.</h2>
-          <p>
-            Choose a B4 project folder and keep working in it. The app saves snapshots as you edit,
-            and shows which agents need you.
-          </p>
-        </div>
-        <HomeFilm {...filmSource()} />
-        <div className={styles.capabilities}>
-          {capabilities.map(({ id, title, lead, copy, link }) => (
-            <article key={id} className={styles.capability}>
-              <div className={styles.capabilityCopy}>
-                <h3>{title}</h3>
-                <p>
-                  <strong>{lead}</strong>
-                  {copy}
-                </p>
-                {link ? (
-                  <SiteLink href={link.href} data-ui="text-link">
-                    {link.label}
-                  </SiteLink>
-                ) : null}
-              </div>
-              {visuals[id]}
-            </article>
-          ))}
-        </div>
-      </div>
-    </section>
+    <Chapter id="capabilities" {...folders}>
+      <HomeFilm {...filmSource()} />
+      <ChapterCards>
+        {capabilities.map(({ id, ...capability }) => (
+          <ChapterCard key={id} id={`capability-${id}`} {...capability}>
+            {visuals[id]}
+          </ChapterCard>
+        ))}
+      </ChapterCards>
+    </Chapter>
   )
 }
 
@@ -319,8 +294,9 @@ export async function Home() {
           <AppDisplay />
         </div>
       </section>
-      <Capabilities />
+      <FolderChapter />
       <IphoneChapter />
+      <MacChapter />
       <BringYourAgents />
       {await BuildYourOwn()}
       <HowItWorks />

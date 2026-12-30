@@ -23,10 +23,7 @@
     "shot-together.png": {
       "trueWindowCapture": true,
       "scale": 2,
-      "windowPoints": [
-        856,
-        535
-      ],
+      "windowPoints": [856, 535],
       "date": "2026-12-29",
       "state": "Settings, Connections page. One B4 agent (named Support bot), one Codex and one Claude Code connection.",
       "note": "The account emails, the plan and the usage figures come from the scripted stand-ins, not from an account. The B4 connection is labelled Agent Protocol by the app.",
@@ -37,10 +34,7 @@
     "shot-attended.png": {
       "trueWindowCapture": true,
       "scale": 2,
-      "windowPoints": [
-        960,
-        600
-      ],
+      "windowPoints": [960, 600],
       "date": "2026-12-29",
       "state": "Sidebar open. The tiles read Need you 1, Working 1, Finished 4. The card asks to run npm test -- checkout in a Codex thread and can be answered in the sidebar while another thread is open.",
       "note": "The five other threads are two Codex, two Claude Code and one B4. The sidebar does not name the kind of agent on a row.",
@@ -51,10 +45,7 @@
     "shot-readable.png": {
       "trueWindowCapture": true,
       "scale": 2,
-      "windowPoints": [
-        960,
-        600
-      ],
+      "windowPoints": [960, 600],
       "date": "2026-12-29",
       "state": "A finished Claude Code thread with its one step opened to Input and Output.",
       "note": "The command really ran in the sample folder and the output is what it printed. B4 threads show only a tool's name and status when opened, so this shot is not a B4 thread.",
@@ -65,10 +56,7 @@
     "shot-organized.png": {
       "trueWindowCapture": true,
       "scale": 2,
-      "windowPoints": [
-        1000,
-        625
-      ],
+      "windowPoints": [1000, 625],
       "date": "2026-12-29",
       "state": "The command palette over an empty new thread, with \"guide\" typed. Three titles match: one renamed and pinned, one working, one archived.",
       "note": "The palette marks the archived thread. It does not mark the renamed or pinned one.",
@@ -79,10 +67,7 @@
     "shot-saved.png": {
       "trueWindowCapture": true,
       "scale": 2,
-      "windowPoints": [
-        604,
-        520
-      ],
+      "windowPoints": [604, 520],
       "date": "2026-12-29",
       "state": "The Project sync sheet on its own, showing Snapshot history of a B4 project after two edits. Generations 3 and 2 are in view, each with Restore.",
       "note": "Snapshots were made by the app's own watcher after real edits to the sample project. Backup only, so each row says Private preview, disabled.",
@@ -93,10 +78,7 @@
     "shot-previewed.png": {
       "trueWindowCapture": true,
       "scale": 2,
-      "windowPoints": [
-        604,
-        520
-      ],
+      "windowPoints": [604, 520],
       "date": "2026-12-29",
       "state": "The Project sync sheet on its own. One project, changelog-bot, started with private previews requested. It reads Last preview, queued.",
       "note": "The hub queued the request. No preview worker ran and nothing was built or deployed to LangSmith.",
@@ -143,5 +125,9 @@
       "iphone-clip-read",
       "iphone-clip-notified"
     ]
+  },
+  "macClips": {
+    "howProduced": "Screen recordings of the real Mac app's window, built from commit 82882a70869245fc92fe6dd4abac8b90b7d4fd53 and run by its own smoke-test harness on a demo account, with scripted stand-ins for the Codex and Claude Code replies; the commands in the steps really ran. Recorded with ScreenCaptureKit at 2x and 30 fps, cropped to the window with every other app excluded. Clicks were sent to the app's own windows, so no pointer is shown. The harness, not the app, was changed for recording: it takes those clicks, ignores the real pointer, and puts a plain white window behind the app so the rounded corners sit on white. Trimmed and scaled to 1600x1000; nothing drawn over them. Each PNG is a frame of its clip with a reduced palette.",
+    "files": ["mac-clip-together", "mac-clip-attended", "mac-clip-readable"]
   }
 }

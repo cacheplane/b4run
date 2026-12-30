@@ -1,4 +1,5 @@
 import Image from "next/image"
+import { PhoneFrame } from "./PhoneFrame"
 import { type PhoneShotId, phoneShots } from "./phone-shots"
 import styles from "./phone-shots.module.css"
 
@@ -16,7 +17,9 @@ export function PhoneShots({
   if (shots.length === 0) return null
   const figures = shots.map(({ id, src, alt, caption, width, height }) => (
     <figure key={id} className={styles.phone}>
-      <Image src={src} alt={alt} width={width} height={height} sizes="240px" />
+      <PhoneFrame>
+        <Image src={src} alt={alt} width={width} height={height} sizes="240px" />
+      </PhoneFrame>
       <figcaption>{caption}</figcaption>
     </figure>
   ))

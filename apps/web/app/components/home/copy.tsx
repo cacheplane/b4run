@@ -3,6 +3,7 @@
 
 import type { CtaId } from "../../lib/analytics/events"
 import type { PhoneClipId } from "../phone/phone-clips"
+import type { MacClipId } from "./mac-clips"
 
 export const ARTICLE_COUNT = 3
 
@@ -11,8 +12,13 @@ interface Capability {
   readonly title: string
   readonly lead: string
   readonly copy: string
-  readonly link?: { readonly href: string; readonly label: string }
+  readonly link: { readonly href: string; readonly label: string }
 }
+
+export const folders = {
+  title: "From your agent’s folder to LangSmith.",
+  lead: "Keep working in your B4 project folder. The app saves snapshots to your hub as you edit. If your hub’s operator allows previews, approved edits can become private LangSmith deployments.",
+} as const
 
 export const capabilities = [
   {
@@ -45,18 +51,8 @@ export const capabilities = [
       label: "How private previews work",
     },
   },
-  {
-    id: "attended",
-    title: "Attended.",
-    lead: "See which agents need you.",
-    copy: "The sidebar counts the threads that are waiting, working and finished. Approve a command from its card, without opening the thread.",
-    link: {
-      href: "/docs/app/first-conversation#respond-when-the-agent-needs-you",
-      label: "How to answer an agent",
-    },
-  },
 ] as const satisfies readonly Capability[] as readonly (Capability & {
-  readonly id: "synced" | "versioned" | "previewed" | "attended"
+  readonly id: "synced" | "versioned" | "previewed"
 })[]
 
 interface PhoneSection {
@@ -112,6 +108,58 @@ export const iphoneSections: readonly PhoneSection[] = [
       href: "/docs/app/iphone#when-the-mac-is-unavailable",
       label: "How notifications work",
       ctaId: "home_iphone_notified",
+    },
+  },
+]
+
+interface MacSection {
+  /** Its recording and the fallback for it: MAC_CLIPS. */
+  readonly id: MacClipId
+  readonly title: string
+  readonly lead: string
+  readonly copy: string
+  readonly link: { readonly href: string; readonly label: string; readonly ctaId: CtaId }
+}
+
+export const mac = {
+  title: "Your agents in one Mac app.",
+  lead: "See what each agent is doing, answer the ones that are waiting, and read the work behind an answer.",
+  link: { href: "/app", label: "See more of the Mac app", ctaId: "home_mac_app" },
+} as const
+
+/** The Mac chapter, a card each. Its claims are those of the same cards on /app. */
+export const macSections: readonly MacSection[] = [
+  {
+    id: "together",
+    title: "Together.",
+    lead: "Codex, Claude Code and B4 in one sidebar.",
+    copy: "Codex and Claude Code run with the installs and logins already on your Mac. Your B4 agents sit beside them.",
+    link: {
+      href: "/docs/app#start-with-your-agent",
+      label: "Start with your agent",
+      ctaId: "home_mac_together",
+    },
+  },
+  {
+    id: "attended",
+    title: "Attended.",
+    lead: "See which agents need you.",
+    copy: "The sidebar counts the threads that need you, are working or have finished. Approve a short Codex or Claude Code command from its card, without opening the thread.",
+    link: {
+      href: "/docs/app/first-conversation#respond-when-the-agent-needs-you",
+      label: "How to answer an agent",
+      ctaId: "home_mac_attended",
+    },
+  },
+  {
+    id: "readable",
+    title: "Readable.",
+    lead: "Each turn keeps its tool calls with its answer.",
+    copy: "Open a Codex or Claude Code call to see what it was asked and what came back, and stop a run from the thread.",
+    link: {
+      href: "/docs/app/first-conversation#understand-a-turn",
+      label: "How a turn works",
+      ctaId: "home_mac_readable",
     },
   },
 ]

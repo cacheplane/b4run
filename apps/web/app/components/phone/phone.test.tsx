@@ -83,6 +83,23 @@ describe("a phone screen", () => {
     expect(out).toContain('aria-label="Pause the approval film"')
   })
 
+  it("puts the phone around the screen alone: no button inside, nothing over it", () => {
+    record("answer", "mp4")
+    record("answer", "png")
+    publish("thread")
+    for (const id of ["answer", "read"] as const) {
+      const media = phoneMedia(id, directory)
+      if (!media) throw new Error("no media")
+      const out = renderToStaticMarkup(<PhoneScreen media={media} surface="home" />)
+      expect(out.match(/data-phone-frame/g)).toHaveLength(1)
+      expect(out.match(/data-button="[\w-]+" aria-hidden="true"/g)).toHaveLength(4)
+      // The frame's four closing tags come before the film's button.
+      if (id === "answer") expect(out.indexOf("</video>")).toBeLessThan(out.indexOf("<button"))
+      expect(out).not.toMatch(/data-phone-frame.*<button.*<video/)
+    }
+    expect(html().match(/data-phone-frame/g)).toHaveLength(1)
+  })
+
   it("holds the screenshot's size too", () => {
     publish("thread")
     const media = phoneMedia("read", directory)

@@ -1,7 +1,6 @@
 /* The capability visuals: fragments of the app on a white frame. Sizes follow
-   app-ui.module.css. All five share one height beside their copy, and each
-   composes itself by the frame's own width: `wide` parts show from 400px, `size`
-   from 440px, and `open` parts, the phone beside the Mac, from 480px. */
+   app-ui.module.css. All share one height beside their copy, and each composes
+   itself by the frame's own width: `wide` parts show from 400px, `size` from 440px. */
 .visual {
   container-type: inline-size;
   display: grid;
@@ -17,8 +16,7 @@
   min-width: 0;
 }
 .wide,
-.size,
-.open {
+.size {
   display: none;
 }
 .unit {
@@ -272,11 +270,6 @@
 @container (min-width: 440px) {
   .size {
     display: inline;
-  }
-}
-@container (min-width: 480px) {
-  .open {
-    display: block;
   }
 }
 /* Forced colours drop the fills, which leaves nothing to say these are buttons. */
