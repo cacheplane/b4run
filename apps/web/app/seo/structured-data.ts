@@ -1,3 +1,4 @@
+import { REPOSITORY_URL } from "../components/site-links"
 import { docsSocialImagePath } from "./social"
 import type {
   BlogPostingSeoPage,
@@ -93,6 +94,25 @@ export function webPageJsonLd(page: WebPageSeoPage) {
     description: page.description,
     isPartOf: { "@id": WEBSITE_ID },
     publisher: { "@id": ORGANIZATION_ID },
+  } as const
+}
+
+/** The framework itself, beside the page about it. `version` is the published packages'. */
+export function softwareSourceCodeJsonLd(page: WebPageSeoPage, version: string) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "SoftwareSourceCode",
+    "@id": `${page.canonical}#source`,
+    name: "B4.run",
+    description: page.description,
+    url: page.canonical,
+    codeRepository: REPOSITORY_URL,
+    programmingLanguage: "TypeScript",
+    runtimePlatform: "Node.js",
+    license: "https://spdx.org/licenses/MIT.html",
+    version,
+    author: { "@id": ORGANIZATION_ID },
+    mainEntityOfPage: { "@id": `${page.canonical}#webpage` },
   } as const
 }
 

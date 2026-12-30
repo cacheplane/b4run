@@ -1,0 +1,43 @@
+/* A mark and its name, as one link. */
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: var(--control-lg);
+  min-height: var(--control-lg);
+  font-size: var(--text-control);
+  line-height: var(--text-control--line-height);
+  color: var(--color-ink);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.mark,
+.image {
+  flex: none;
+  width: 20px;
+  height: 20px;
+}
+/* The SVG is a mask, so the mark takes the color of the name. */
+.mark {
+  background: currentColor;
+  mask-position: center;
+  mask-repeat: no-repeat;
+  mask-size: contain;
+}
+/* The app icon is a full square. */
+.image {
+  object-fit: contain;
+  border-radius: 4px;
+}
+@media (hover: hover) {
+  .link:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+}
+@media (forced-colors: active) {
+  .mark {
+    background: LinkText;
+    forced-color-adjust: none;
+  }
+}

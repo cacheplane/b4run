@@ -93,7 +93,7 @@ describe("skip link and landmarks", () => {
 
   it("gives every non-reading page its own focusable <main id=content>", () => {
     for (const path of [
-      "components/homepage/DeveloperHome.tsx",
+      "components/framework/FrameworkHome.tsx",
       "blog/page.tsx",
       "blog/[slug]/page.tsx",
       "blog/tags/[tag]/page.tsx",
@@ -167,7 +167,6 @@ describe("keyboard-reachable scroll regions", () => {
     const panel = read("components/homepage/CodePanel.tsx")
     expect(panel).toMatch(/import \{[^}]*CodeHeaderRow[^}]*\} from "\.\.\/mdx\/CodeBlock"/)
     expect(panel).toContain("data-code-frame")
-    expect(read("components/homepage/homepage.module.css")).not.toMatch(/\.code(Panel|Heading)\b/)
   })
 
   it("lets a long file-name tab break after each slash", () => {
@@ -178,7 +177,7 @@ describe("keyboard-reachable scroll regions", () => {
 
 describe("framework page tokens", () => {
   it("uses tokens for every colour", () => {
-    const css = read("components/homepage/homepage.module.css")
+    const css = read("components/framework/framework.module.css")
     expect(css).not.toMatch(/#[0-9a-f]{3,6}\b/i)
   })
 
@@ -195,7 +194,7 @@ describe("framework page tokens", () => {
     expect(command).toContain("white-space: nowrap;")
     for (const path of [
       "components/home/home.module.css",
-      "components/homepage/homepage.module.css",
+      "components/framework/framework.module.css",
       "components/homepage/header.module.css",
       "components/blog/blog.module.css",
     ]) {

@@ -19,7 +19,7 @@ function surfaceFor(element: Element): SignalSurface {
   if (path === "/docs" || path.startsWith("/docs/")) return "docs"
   if (path === "/blog" || path.startsWith("/blog/")) return "blog"
   if (path === "/framework") return "framework"
-  if (path === "/app/download") return "download"
+  if (path === "/app") return "app"
   return "home"
 }
 

@@ -214,10 +214,29 @@
   padding-top: 0;
 }
 
+/* The iPhone app below 768px, where the window has one column left. */
+.onPhone {
+  display: none;
+}
+@media (max-width: 47.999rem) {
+  .onMac {
+    display: none;
+  }
+  .onPhone {
+    display: block;
+  }
+}
+
 .centred p {
   text-wrap: balance;
 }
-/* On phones align the intro with the cards it leads to. */
+.centred > .note {
+  margin-top: var(--space-4);
+  font-size: var(--text-small);
+  line-height: var(--text-small--line-height);
+}
+/* On a phone the hero and the intro under it run to several lines, so they start
+   from the left edge like the cards they lead to. */
 @media (max-width: 47.999rem) {
   .intro[data-align] {
     text-align: start;
@@ -227,7 +246,7 @@
   }
 }
 
-/* Capability cards: one grid and one type scale for all five. Their names are h2
+/* A chapter's cards: one grid and one type scale for all three chapters. Their names are h2
    rank, below the section heading at every width. */
 .capabilities {
   display: grid;
@@ -265,6 +284,25 @@
 }
 .capabilityCopy a {
   margin-top: var(--space-3);
+}
+
+/* The Mac app at 16 by 10, at every width: its films have one cut. */
+.capability .macFilm {
+  aspect-ratio: 16 / 10;
+}
+.macShot img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.exit {
+  margin: var(--space-8) 0 0;
+  text-align: center;
+}
+@media (max-width: 47.999rem) {
+  .exit {
+    text-align: start;
+  }
 }
 
 /* The closing panel: what to do next on the left, the two ways on the right. */
@@ -523,6 +561,11 @@
   }
   .capability:nth-child(even) .capabilityCopy {
     order: 2;
+  }
+  /* With nothing to show, the words have the card. */
+  .capability > .capabilityCopy:only-child {
+    grid-column: 1 / -1;
+    order: 0;
   }
   .runtimes > li {
     display: flex;

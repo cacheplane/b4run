@@ -1,3 +1,5 @@
+import { AppStore } from "../../../components/phone/AppStore"
+import { PhoneShots } from "../../../components/phone/PhoneShots"
 import { AppPage } from "../../AppPage"
 import { appMetadata } from "../../metadata"
 
@@ -12,7 +14,7 @@ export default function Page() {
     <AppPage>
       <h1>Agent Workspace on iPhone</h1>
       <p>
-        The iPhone app is coming soon. Once it is on your iPhone, these steps connect it to your
+        The iPhone app is on the <AppStore />, for iOS 26 or later. These steps connect it to your
         Mac.
       </p>
       <h2>Pair your iPhone</h2>
@@ -30,10 +32,11 @@ export default function Page() {
           your Mac for a new one if it has expired.
         </li>
       </ol>
+      <p>Once it is paired, the iPhone shows the threads on your Mac.</p>
+      <PhoneShots ids={["threads"]} />
       <h2>Get the Mac app</h2>
       <p>
-        The iPhone app works with Agent Workspace on a Mac. <a href="/app/download">Download it</a>{" "}
-        first.
+        The iPhone app works with Agent Workspace on a Mac. <a href="/app">Download it</a> first.
       </p>
     </AppPage>
   )

@@ -1,5 +1,4 @@
-import { useEffect, useState } from "react"
-import { cancelRender, continueRender, delayRender, staticFile, useCurrentFrame, useVideoConfig } from "remotion"
+import { useCurrentFrame, useVideoConfig } from "remotion"
 import { AgentWorkspace, AllowPointer } from "./AgentWorkspace"
 import { Editor, SaveKeys } from "./Editor"
 import { fileRow, Finder, FinderPointer } from "./Finder"
@@ -7,6 +6,7 @@ import { C, paint } from "./kit"
 import { type Camera, type Layout, ZOOM } from "./layout"
 import { approach, clamp, logMix, mix, settle } from "./motion"
 import { Hub, Mac, Preview, Signal, Snapshot, Tracks } from "./Pipeline"
+import { Stage } from "./Stage"
 import { T } from "./timing"
 
 /** From one framing to another, about the point both share. */
@@ -88,7 +88,7 @@ function MacWindow({ t, l }: { t: number; l: Layout }) {
               )}
             </clipPath>
             <g clipPath={`url(#app-${id})`}>
-              <AgentWorkspace t={t} l={l} />
+              <AgentWorkspace t={t} l={l} T={T} />
             </g>
           </>
         ) : null}
@@ -96,36 +96,19 @@ function MacWindow({ t, l }: { t: number; l: Layout }) {
       <rect width={width} height={height} rx={16} fill="none" stroke={C.edge} />
       <SaveKeys t={t} l={l} />
       <FinderPointer t={t} l={l} />
-      <AllowPointer t={t} l={l} />
+      <AllowPointer t={t} l={l} T={T} />
     </g>
   )
 }
 
 export function Film({ l }: { l: Layout }) {
-  const [handle] = useState(() => delayRender("fonts"))
-  useEffect(() => {
-    Promise.all([document.fonts.load("500 16px Hanken"), document.fonts.load("400 16px Mono")])
-      .then(() => continueRender(handle))
-      .catch(cancelRender)
-  }, [handle])
   const frame = useCurrentFrame()
   const { fps } = useVideoConfig()
   const t = frame / fps
   const { width, height } = l.frame
   const camera = cameraAt(t, l)
-  const face = (family: string, file: string) =>
-    `@font-face{font-family:${family};src:url("${staticFile(file)}") format("truetype");font-weight:100 900}`
   return (
-    <svg
-      width="100%"
-      height="100%"
-      viewBox={`0 0 ${width} ${height}`}
-      textRendering="geometricPrecision"
-      role="img"
-      aria-label="Film"
-    >
-      <style>{face("Hanken", "HankenGrotesk.ttf") + face("Mono", "JetBrainsMono.ttf")}</style>
-      <rect width={width} height={height} fill={C.surface} />
+    <Stage width={width} height={height}>
       <g
         transform={`translate(${width / 2} ${height / 2}) scale(${camera.zoom}) translate(${-camera.x} ${-camera.y})`}
       >
@@ -141,6 +124,6 @@ export function Film({ l }: { l: Layout }) {
         <Snapshot t={t} l={l} />
         <Signal t={t} l={l} />
       </g>
-    </svg>
+    </Stage>
   )
 }

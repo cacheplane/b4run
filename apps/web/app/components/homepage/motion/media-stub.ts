@@ -1,6 +1,6 @@
 /**
- * A controllable `window.matchMedia` for tests. jsdom has none, and GSAP's
- * `matchMedia()` needs one. Not used by the site.
+ * A controllable `window.matchMedia` for tests, because jsdom has none. Not used
+ * by the site.
  */
 export interface MediaStub {
   /** Sets which queries match, then notifies listeners the way a browser does. */
@@ -32,8 +32,6 @@ export function stubMatchMedia(initial: Readonly<Record<string, boolean>>): Medi
   })
   return {
     async change(next) {
-      // GSAP ignores media changes that arrive within 2ms of the last one.
-      await new Promise((resolve) => setTimeout(resolve, 5))
       for (const [query, matches] of Object.entries(next)) matching.set(query, matches)
       for (const listener of [...listeners]) listener()
     },

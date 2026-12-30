@@ -6,10 +6,10 @@ Checked November 5, 2026 (America/Los_Angeles). Website base: c1e179655. App sou
 
 | Claim | Evidence | Status |
 | --- | --- | --- |
-| Product name is Agent Workspace | b4app `docs/release.md`, cask template, website `/app/download` | Source verified |
+| Product name is Agent Workspace | b4app `docs/release.md`, cask template, website `/app/download` (moved to `/app` on December 29, 2026) | Source verified |
 | Production Mac package exists | `gh release list --repo cacheplane/b4app`: hub-v0.1.0 through hub-v0.5.0 only | Pending publication: no Mac release |
 | Homebrew installation works | GitHub contents API for cacheplane/homebrew-tap/Casks/agent-workspace.rb returned 404, repository empty | Pending publication: no published cask |
-| Website download entry responds | HTTPS HEAD `/app/download` returned 200 | Reachability verified; linked asset not qualified |
+| Website download entry responds | HTTPS HEAD `/app/download` returned 200 (moved to `/app` on December 29, 2026) | Reachability verified; linked asset not qualified |
 | Minimum platform | b4app project.yml macOS 26.0 / iOS 26.0; README Apple Silicon prerequisite | Source verified; package install pending |
 | App distribution on iPhone | No App Store or TestFlight link identified in checked source | Pending release link; placeholder authorized |
 | Runtime versions | b4app `docs/compatibility.md`; runtime-specific fixture/live statuses must remain distinct | Needs released-build check |

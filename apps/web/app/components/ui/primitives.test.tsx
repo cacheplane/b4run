@@ -82,13 +82,11 @@ describe("primitives", () => {
   it("Button renders the lime accent variant and the 36px size", () => {
     expect(
       renderToStaticMarkup(
-        <Button href="/app/download" variant="accent" size="md">
+        <Button href="/app" variant="accent" size="md">
           Download
         </Button>,
       ),
-    ).toBe(
-      '<a data-ui="button" data-variant="accent" data-size="md" href="/app/download">Download</a>',
-    )
+    ).toBe('<a data-ui="button" data-variant="accent" data-size="md" href="/app">Download</a>')
   })
 
   it("Button forwards button attributes and lets type override the default", () => {

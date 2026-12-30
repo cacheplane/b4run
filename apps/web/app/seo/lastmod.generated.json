@@ -2,9 +2,14 @@
   "version": 2,
   "routes": {
     "/": {
-      "lastModified": "2026-12-30T07:02:42.000Z",
-      "sourceDigest": "90d5ce557b08c918f0753ce304c2734d913a09e1b1ce89106a698cd459f460a4",
-      "recordDigest": "34ff8fe3c3cedf6a05c8da4d1def6ed401bbf7dccdf40531b1a2bac46900ce0e"
+      "lastModified": "2026-12-30T06:50:27.000Z",
+      "sourceDigest": "5270c0bae68813caa8f9780e6286182e2439ca0376f1173341ffc91c71db23e2",
+      "recordDigest": "2954dfcedf67d35f60fe8f149d8a711dd03d550e815eb5be4736bc278d467148"
+    },
+    "/app": {
+      "lastModified": "2026-12-30T04:17:38.000Z",
+      "sourceDigest": "576c6ffb491eb1de2ed0451c67c75e7c761384a68884038963555ba32126d131",
+      "recordDigest": "205cbcdcaa270c147094993641c02104c1b3bcc545624200d2ce5105c439b66e"
     },
     "/blog": {
       "lastModified": "2026-10-22T22:54:39.000Z",
@@ -142,14 +147,14 @@
       "recordDigest": "513b6404859ed7f35718accf2c168ca9f0dce99165b98703906d34960398569d"
     },
     "/docs/app": {
-      "lastModified": "2026-12-29T09:17:53.000Z",
-      "sourceDigest": "2fa1597223d3610a21a4f8730c0f5ea7faf9c58394d42b6d9c04f9332724459e",
-      "recordDigest": "fff551c3ea5ac21cab02a66bd8bce9a336b9d94ff752ab175a211202472b3e2b"
+      "lastModified": "2026-12-30T04:17:38.000Z",
+      "sourceDigest": "ead46f1c5a004b61ab11f4513a27b64261f2170b53caee1b4b60a24f86048b85",
+      "recordDigest": "66ce0bf66c8306f897e9743a3a667eaf7412cf3833656058e10b3aff90d0e61e"
     },
     "/docs/app/accounts-and-data": {
-      "lastModified": "2026-12-29T09:17:53.000Z",
-      "sourceDigest": "973bbd3c2a826b61d7257557eee06c086dc116fc224caf947a89a7a4191182ad",
-      "recordDigest": "4a8c2be8424a4320af11e28abde26ab22dc522c92bbc27d4433bd93e0aab8155"
+      "lastModified": "2026-12-30T04:17:38.000Z",
+      "sourceDigest": "5241367d690a7e6c325ee3826f184ee0489321fe7bb44f980e1e0ee7ba99bf58",
+      "recordDigest": "50265314c03b57b70c8c1f1160913f5814242327b59d7e6c7cef03a0e0869c3e"
     },
     "/docs/app/b4-agents": {
       "lastModified": "2026-12-29T08:32:16.000Z",
@@ -172,14 +177,14 @@
       "recordDigest": "8340aa79c174f51bb6b0fdbd3e4d2e1e86ce81137c3a32227f35b534de976cfb"
     },
     "/docs/app/install": {
-      "lastModified": "2026-12-29T06:12:29.000Z",
-      "sourceDigest": "443d700e7d34b0c0611490919c95b9861352a2700cd2861cb32efa169a36f1e4",
-      "recordDigest": "2bf4be0b3fb30504755152cdcd6699863ed1cf0edea83bd9dd41117c6f438239"
+      "lastModified": "2026-12-30T04:17:38.000Z",
+      "sourceDigest": "c99feb2fe66466af26c7ee1f561094cfd463438deadfdeb9edb7af2bb39c6ca3",
+      "recordDigest": "8127bfd0bf6201e599ae425759ba4d50819fc865999e6580adf935322587508b"
     },
     "/docs/app/iphone": {
-      "lastModified": "2026-12-29T09:17:53.000Z",
-      "sourceDigest": "fdc831dc872da3b74042e3a035b3d23de533b58e05087061fdcace2b91fd1351",
-      "recordDigest": "5b3cac1c661cd267af573978e3ba6595a65b782445636dfd9b64333f2e87fb89"
+      "lastModified": "2026-12-30T04:27:35.000Z",
+      "sourceDigest": "99a6cd72f403c8082cb8a4c5cb42dbd8b89db9b2e9a4441bc6004c9b875e4451",
+      "recordDigest": "4f3706b27e3110706a466a3f37b48a9389f4607ea58ea3dd38f72603c156e13f"
     },
     "/docs/app/manage-work": {
       "lastModified": "2026-11-06T05:09:32.087Z",
@@ -187,9 +192,9 @@
       "recordDigest": "f6ef434a01460b07f6332be4cd1b7de41cf1eaa35610122153437826c4672e74"
     },
     "/docs/app/troubleshooting": {
-      "lastModified": "2026-12-29T09:17:53.000Z",
-      "sourceDigest": "6356e5befa1a40bdd490122676157beb1f25461a30678f76133acaad710cd91a",
-      "recordDigest": "8643b3c330c1ca6351d6a75a96d735c9da019bae1ec8e1dfd67bc993eb08d798"
+      "lastModified": "2026-12-30T04:17:38.000Z",
+      "sourceDigest": "f44fbd8216e1b4d42009a37919ba29eb2f59ac9dd4260c5c0a8685daca93883f",
+      "recordDigest": "bee12b50baebaef50a23f78a8fa8511642e6b914b3dd7073b6431dbf3bafb3fa"
     },
     "/docs/approval-grants": {
       "lastModified": "2026-12-13T23:12:10.039Z",
@@ -337,9 +342,9 @@
       "recordDigest": "469a26742d5ce45700de275fa7ffab78deb29e29c17b905a659973f196e152eb"
     },
     "/docs/permissions": {
-      "lastModified": "2026-12-24T06:08:09.000Z",
-      "sourceDigest": "a0064cdbe3d5b4e55fd2cf211277b87a34901486eeefd68ddcad8d89e7c87688",
-      "recordDigest": "00528716c32eab430edb7105692624612516ee7ab79a61c96294c8671230946a"
+      "lastModified": "2026-12-29T22:35:41.000Z",
+      "sourceDigest": "f7582e4e87c3482d0307b36460e17ebf0957c333bd35b0cdb14e626ff8bb3814",
+      "recordDigest": "03ca0c7b90df33da7609d0bc4ac2ec1510ffb5eec71f138f2b41f732070625b5"
     },
     "/docs/persistence": {
       "lastModified": "2026-12-14T23:40:25.000Z",
@@ -502,9 +507,9 @@
       "recordDigest": "90a2ce6f7143e3d62b70acbe5c8e8199d9c9f885a9eeb8b0962a96b0e2113c9a"
     },
     "/framework": {
-      "lastModified": "2026-12-30T03:24:46.000Z",
-      "sourceDigest": "e7047324c02e38077936b75714872bfdd141a903a5e1f5d2938c9b84cca9721f",
-      "recordDigest": "8762ddae1851b4acd0a0962664dd96b8c2d72867b03ae2d3a2b8768f8b0d2fbe"
+      "lastModified": "2026-12-30T06:34:35.000Z",
+      "sourceDigest": "8770c7b89e8281af57645295a7e0a67be747a08870a3ed58db0da27e60bf5d45",
+      "recordDigest": "26f209cc4d4d5f6e970f5b9a965c143f6ee4af43ecd735a38119d3d53c8b4552"
     },
     "/privacy": {
       "lastModified": "2026-12-29T06:12:29.000Z",

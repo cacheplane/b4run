@@ -44,6 +44,11 @@ const website: Record<string, EventContract> = {
     allowedProperties: ["cta_id", "surface", "destination_url", "source_page"],
     allowedBreakdowns: ["cta_id", "surface", "source_page"],
   },
+  "site:film_play": {
+    requiredProperties: ["film", "surface"],
+    allowedProperties: ["film", "surface", "source_page"],
+    allowedBreakdowns: ["film", "surface"],
+  },
   "site:external_link_click": {
     requiredProperties: ["destination_host", "surface"],
     allowedProperties: ["destination_host", "surface", "source_page"],

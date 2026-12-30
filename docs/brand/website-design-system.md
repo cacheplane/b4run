@@ -176,7 +176,8 @@ marketing pages. It restates `--color-ink`, `--color-ink-muted`, `--color-rule`,
 follow, and the focus ring inside it is lime.
 
 **Header.** The Download button is `primary` on every route, at the same size and
-place. A page's own content may then use one `accent` button. The phone menu is a
+place, except on `/framework`, where it is `ghost` so it does not compete with that
+page's own "Get started". A page's own content may then use one `accent` button. The phone menu is a
 view of its own, so its Download button is `accent`. On phones the bar shows the
 ink Download button from 360px. A narrower bar has no room for it beside the logo
 and two 44px icons, so there it is in the menu only. On a docs page the phone menu

@@ -1,0 +1,78 @@
+import type { ReactNode } from "react"
+import type { CtaId } from "../../lib/analytics/events"
+import { SiteLink } from "../ui/SiteLink"
+import styles from "./home.module.css"
+
+/** One of the three chapters under the hero: a heading, a lead and what follows them. */
+export function Chapter({
+  id,
+  title,
+  lead,
+  note,
+  children,
+}: {
+  readonly id: string
+  readonly title: string
+  readonly lead: string
+  readonly note?: ReactNode
+  readonly children: ReactNode
+}) {
+  return (
+    <section data-ui="section" aria-labelledby={`${id}-title`}>
+      <div data-ui="container">
+        <div
+          data-ui="section-heading"
+          data-align="center"
+          className={`${styles.centred} ${styles.intro}`}
+        >
+          <h2 id={`${id}-title`}>{title}</h2>
+          <p>{lead}</p>
+          {note ? <p className={styles.note}>{note}</p> : null}
+        </div>
+        {children}
+      </div>
+    </section>
+  )
+}
+
+/** The cards of a chapter: words and a picture, which change sides from one to the next. */
+export function ChapterCards({ children }: { readonly children: ReactNode }) {
+  return <div className={styles.capabilities}>{children}</div>
+}
+
+/** Without a picture, the words have the card. */
+export function ChapterCard({
+  id,
+  title,
+  lead,
+  copy,
+  link,
+  children,
+}: {
+  readonly id: string
+  readonly title: string
+  readonly lead?: string
+  readonly copy: string
+  readonly link: { readonly href: string; readonly label: string; readonly ctaId?: CtaId }
+  readonly children: ReactNode
+}) {
+  return (
+    <article className={styles.capability} aria-labelledby={id}>
+      <div className={styles.capabilityCopy}>
+        <h3 id={id}>{title}</h3>
+        <p>
+          {lead ? <strong>{lead}</strong> : null}
+          {copy}
+        </p>
+        <SiteLink
+          href={link.href}
+          data-ui="text-link"
+          {...(link.ctaId ? { "data-cta-id": link.ctaId } : {})}
+        >
+          {link.label}
+        </SiteLink>
+      </div>
+      {children}
+    </article>
+  )
+}

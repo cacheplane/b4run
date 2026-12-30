@@ -67,11 +67,23 @@ export function homepageSourceFiles(root = appRoot) {
   ]
 }
 
-/** /framework renders the sections under components/homepage. */
+/** /app renders components/app-landing: its sections and their copy. */
+export function appSourceFiles(root = appRoot) {
+  return [
+    join(root, "app", "app", "page.tsx"),
+    ...[".tsx", ".ts"].flatMap((extension) =>
+      filesUnder(join(root, "app", "components", "app-landing"), extension),
+    ),
+  ]
+}
+
+/** /framework renders components/framework: its sections, and the copy and code they show. */
 export function frameworkSourceFiles(root = appRoot) {
   return [
     join(root, "app", "framework", "page.tsx"),
-    ...filesUnder(join(root, "app", "components", "homepage"), ".tsx"),
+    ...[".tsx", ".ts"].flatMap((extension) =>
+      filesUnder(join(root, "app", "components", "framework"), extension),
+    ),
   ]
 }
 
@@ -159,6 +171,7 @@ function sourcesByRouteFor(asOf) {
 
   const sourcesByRoute = new Map([
     ["/", homepageSourceFiles()],
+    ["/app", appSourceFiles()],
     ["/framework", frameworkSourceFiles()],
     ["/docs", [join(appRoot, "app", "docs", "page.tsx")]],
     ["/privacy", [join(appRoot, "app", "privacy", "page.tsx"), join(contentRoot, "privacy.mdx")]],

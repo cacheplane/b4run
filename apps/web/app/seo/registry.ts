@@ -736,12 +736,24 @@ export const HOME_SEO_PAGE: StaticWebSeoPage = {
   lastModified: requireValidLastModified(STATIC_LASTMOD, "/"),
   sourcePath: "apps/web/app/page.tsx",
 }
+export const APP_SEO_PAGE: StaticWebSeoPage = {
+  path: "/app",
+  canonical: "https://b4.run/app",
+  title: "Agent Workspace: one Mac app for all your agents",
+  description:
+    "Follow Codex, Claude Code and your B4 agents in one window on your Mac, and answer the ones waiting on you. Free to download.",
+  kind: "WebPage",
+  routeKind: "page",
+  breadcrumbs: [{ label: "Home", href: "/" }, { label: "Agent Workspace" }],
+  lastModified: requireValidLastModified(STATIC_LASTMOD, "/app"),
+  sourcePath: "apps/web/app/app/page.tsx",
+}
 export const FRAMEWORK_SEO_PAGE: StaticWebSeoPage = {
   path: "/framework",
   canonical: "https://b4.run/framework",
-  title: "B4.run framework: Ridiculous speed. Readable code.",
+  title: "B4: the TypeScript framework for production agents",
   description:
-    "Build TypeScript agents where files are features: tools, planning, memory, skills, subagents and evals. Scaffold your own app with one command.",
+    "Build an agent as a folder of TypeScript files. B4 runs it on LangGraph.js and serves it over Agent Protocol and AG-UI. MIT licensed.",
   kind: "WebPage",
   routeKind: "page",
   breadcrumbs: [{ label: "Home", href: "/" }, { label: "Framework" }],
@@ -786,6 +798,7 @@ export const DOCS_HOME_SEO_PAGE: StaticWebSeoPage = {
 }
 export const STATIC_SEO_PAGES: Readonly<Record<string, SeoPage>> = {
   [HOME_SEO_PAGE.path]: HOME_SEO_PAGE,
+  [APP_SEO_PAGE.path]: APP_SEO_PAGE,
   [FRAMEWORK_SEO_PAGE.path]: FRAMEWORK_SEO_PAGE,
   [DOCS_HOME_SEO_PAGE.path]: DOCS_HOME_SEO_PAGE,
   [PRIVACY_SEO_PAGE.path]: PRIVACY_SEO_PAGE,

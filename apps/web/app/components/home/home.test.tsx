@@ -1,12 +1,21 @@
 // @vitest-environment jsdom
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs"
+import { tmpdir } from "node:os"
+import { join } from "node:path"
 import { renderToString } from "react-dom/server"
 import { beforeAll, describe, expect, it, vi } from "vitest"
 import { CTA_IDS, SIGNAL_SURFACES } from "../../lib/analytics/events"
 import tourSources from "../homepage/tour/tour-sources.json"
-import { capabilities, questions } from "./copy"
+import { type PhoneClipId, phoneMedia } from "../phone/phone-clips"
+import { PHONE_SHOTS } from "../phone/phone-shots"
+import { AppDisplay } from "./AppDisplay"
+import { capabilities, iphoneSections, macSections, questions } from "./copy"
 import { filmSource } from "./film-source"
 import { Home } from "./Home"
 import { FILM_LABEL } from "./HomeFilm"
+import { IphoneChapter } from "./IphoneChapter"
+import { MacChapter } from "./MacChapter"
+import { MAC_CLIPS, macMedia } from "./mac-clips"
 import { APP_WINDOW_LABEL } from "./WindowPicture"
 
 vi.mock("../../lib/analytics/client", () => ({ track: vi.fn() }))
@@ -32,12 +41,14 @@ describe("home page", () => {
       ),
     ).toEqual([["Claude Code", "Codex", "Custom agents"], ["LangChain"], ["LangSmith"]])
     expect(hero?.querySelectorAll('dd img[alt=""]')).toHaveLength(5)
-    expect(hero?.nextElementSibling?.getAttribute("aria-label")).toBe("The Agent Workspace window")
+    expect(hero?.nextElementSibling?.getAttribute("aria-label")).toBe("The Agent Workspace app")
   })
 
   it("orders its sections, each a sibling so the section gap is applied once", () => {
     expect(texts("main > section h2")).toEqual([
-      "Save the folder. Follow the work.",
+      "From your agent’s folder to LangSmith.",
+      "Follow your agents from your iPhone.",
+      "Your agents in one Mac app.",
       "Bring the agents you use.",
       "An agent is a folder.",
       "Your Mac does the work.",
@@ -46,7 +57,7 @@ describe("home page", () => {
       "Put your agents in one place.",
     ])
     const sections = [...page.querySelectorAll("section[data-ui='section']")]
-    expect(sections).toHaveLength(9)
+    expect(sections).toHaveLength(11)
     for (const section of sections) {
       expect(section.parentElement?.tagName).toBe("MAIN")
       const label = section.getAttribute("aria-labelledby")
@@ -59,7 +70,7 @@ describe("home page", () => {
 
   it("offers the download, the app docs and the framework, with declared signals", () => {
     const cta = (id: string) => page.querySelector(`[data-cta-id="${id}"]`)
-    expect(cta("home_download")?.getAttribute("href")).toBe("/app/download")
+    expect(cta("home_download")?.getAttribute("href")).toBe("/app")
     expect(cta("home_download")?.getAttribute("data-variant")).toBe("accent")
     const hero = page.querySelector('section[aria-labelledby="home-title"]')
     expect(hero?.querySelector('button[aria-expanded="false"]')?.textContent).toBe(
@@ -68,9 +79,9 @@ describe("home page", () => {
     expect(hero?.querySelector('a[href="/docs/app"]')).toBeNull()
     expect(hero?.textContent).not.toContain("MIT-licensed framework")
     expect(
-      page.querySelector('section[aria-label="The Agent Workspace window"]')?.textContent,
+      page.querySelector('section[aria-label="The Agent Workspace app"]')?.textContent,
     ).toContain("Self-host your hub · MIT-licensed framework")
-    expect(cta("home_download_closing")?.getAttribute("href")).toBe("/app/download")
+    expect(cta("home_download_closing")?.getAttribute("href")).toBe("/app")
     expect(cta("home_app_docs_closing")?.getAttribute("href")).toBe("/docs/app")
     expect(cta("home_framework")?.getAttribute("href")).toBe("/framework")
     for (const node of page.querySelectorAll("[data-cta-id]"))
@@ -83,8 +94,8 @@ describe("home page", () => {
 
   it("draws the app as named images with nothing focusable inside", () => {
     const images = [...page.querySelectorAll("[role='img']")]
-    // The window, the film, and every capability but Attended, whose request can be answered.
-    expect(images).toHaveLength(2 + capabilities.length - 1)
+    // The window, the film, and the folder chapter's three.
+    expect(images).toHaveLength(2 + capabilities.length)
     expect(images[0]?.getAttribute("aria-label")).toBe(APP_WINDOW_LABEL)
     for (const phrase of ["Need", "need you", "Allow once", "support-bot", "step three of four"])
       expect(APP_WINDOW_LABEL.toLowerCase()).toContain(phrase.toLowerCase())
@@ -95,8 +106,40 @@ describe("home page", () => {
     }
   })
 
+  it("has the iPhone app ready for phones, and the window alone when there is nothing to show", () => {
+    const draw = (phone: Parameters<typeof AppDisplay>[0]["phone"]) => {
+      const element = document.createElement("div")
+      element.innerHTML = renderToString(<AppDisplay {...(phone === undefined ? {} : { phone })} />)
+      return element
+    }
+    const film = draw({ kind: "film", id: "follow", file: "/media/app/iphone-clip-follow" })
+    const [mac, phone] = [...film.children]
+    expect(mac?.querySelector("[role='img']")?.getAttribute("aria-label")).toBe(APP_WINDOW_LABEL)
+    expect(phone?.querySelector("video")?.hasAttribute("src")).toBe(false)
+    // At once on a phone, and nothing at all from 768px up, where it is hidden.
+    const poster = phone?.querySelector("picture")
+    expect(poster?.querySelector("img")?.getAttribute("loading")).toBe("eager")
+    expect(poster?.querySelector("source")?.getAttribute("media")).toBe("(min-width: 48rem)")
+    expect(poster?.querySelector("source")?.getAttribute("srcset")).toMatch(/^data:image/)
+    const still = { ...PHONE_SHOTS.threads, id: "threads", src: "/media/app/x.png" } as const
+    const shot = draw({ kind: "shot", shot: { ...still, width: 1206, height: 2622 } })
+    expect(shot.querySelector("[data-display='phone'] source")).not.toBeNull()
+    expect(shot.querySelector("[data-display='phone'] img")?.getAttribute("loading")).toBe("eager")
+    expect(phone?.querySelector("button")?.getAttribute("aria-label")).toBe(
+      "Pause the iPhone app film",
+    )
+    expect(draw(null).querySelector("[data-display]")).toBeNull()
+    expect(draw(null).querySelectorAll("[role='img']")).toHaveLength(1)
+    // The page shows whatever is published.
+    const section = page.querySelector("section[aria-label='The Agent Workspace app']")
+    expect(section?.querySelector("[data-display='phone']") !== null).toBe(
+      phoneMedia("follow") !== null,
+    )
+  })
+
   it("offers one pause for the window, outside the picture and untracked", () => {
-    const section = page.querySelector("section[aria-label='The Agent Workspace window']")
+    const app = page.querySelector("section[aria-label='The Agent Workspace app']")
+    const section = app?.querySelector("[data-display='mac']") ?? app
     const buttons = [...(section?.querySelectorAll("button") ?? [])]
     expect(buttons.map((button) => button.getAttribute("aria-label"))).toEqual([
       "Pause the animation",
@@ -141,6 +184,8 @@ describe("home page", () => {
   })
 
   it("names the request that can be answered as a group, with real buttons and a status", () => {
+    const page = document.createElement("div")
+    page.innerHTML = renderToString(<MacChapter mediaFor={() => null} />)
     const group = page.querySelector("article [role='group']")
     expect(group?.getAttribute("aria-label")).toContain("sample request")
     const buttons = [...(group?.querySelectorAll("button") ?? [])]
@@ -167,7 +212,121 @@ describe("home page", () => {
     expect(visuals[1]).toContain("Snapshot history")
     expect(visuals[1]).not.toContain("Restore copy")
     expect(visuals[2]).toContain("a grant from the Hub operator")
-    expect(visuals[3]).toContain("Message Codex")
+  })
+
+  it("gives the iPhone a chapter: its heading, the App Store and a card for each thing it does", () => {
+    const chapter = page.querySelector("[aria-labelledby='iphone-title']")
+    expect(chapter?.textContent).toContain("On the App Store, for iOS 26 or later.")
+    const cards = [...(chapter?.querySelectorAll("article") ?? [])]
+    expect(cards.map((card) => card.querySelector("h3")?.textContent)).toEqual(
+      iphoneSections.map(({ title }) => title),
+    )
+    for (const [index, { link }] of iphoneSections.entries()) {
+      const exits = [...(cards[index]?.querySelectorAll("a") ?? [])]
+      expect(exits.map((a) => [a.getAttribute("href"), a.getAttribute("data-cta-id")])).toEqual([
+        [link.href, link.ctaId],
+      ])
+    }
+    // Whatever is published.
+    for (const [index, { id }] of iphoneSections.entries()) {
+      const media = phoneMedia(id)
+      expect(cards[index]?.querySelector("video") !== null, id).toBe(media?.kind === "film")
+      expect(cards[index]?.querySelector("img") !== null, id).toBe(media !== null)
+    }
+    expect(chapter?.querySelector("[role='img']")).toBeNull()
+  })
+
+  it("shows a recording, else a screenshot, else the words of each iPhone card", () => {
+    const chapter = (mediaFor: typeof phoneMedia) => {
+      const element = document.createElement("div")
+      element.innerHTML = renderToString(<IphoneChapter mediaFor={mediaFor} />)
+      const cards = [...element.querySelectorAll("article")]
+      expect(cards).toHaveLength(iphoneSections.length)
+      return cards
+    }
+    const film = (id: PhoneClipId) => ({ kind: "film", id, file: `/media/app/${id}` }) as const
+    const shot = { id: "thread", src: "/media/app/x.png", width: 1206, height: 2622 } as const
+    for (const card of chapter(film)) {
+      expect(card.querySelectorAll("video, button")).toHaveLength(2)
+      expect(card.firstElementChild?.querySelector("h3")).not.toBeNull()
+    }
+    for (const card of chapter(() => ({
+      kind: "shot",
+      shot: { ...PHONE_SHOTS.thread, ...shot },
+    }))) {
+      expect(card.querySelector("video")).toBeNull()
+      expect(card.querySelector("img")?.getAttribute("alt")).toBe(PHONE_SHOTS.thread.alt)
+    }
+    for (const card of chapter(() => null)) expect(card.children).toHaveLength(1)
+  })
+
+  it("gives the Mac app a chapter: a card for each thing it does, and the rest on /app", () => {
+    const chapter = page.querySelector("[aria-labelledby='mac-title']")
+    const exits = [...(chapter?.querySelectorAll("a") ?? [])]
+    expect(exits.map((a) => [a.getAttribute("href"), a.getAttribute("data-cta-id")])).toEqual([
+      ...macSections.map(({ link }) => [link.href, link.ctaId]),
+      ["/app", "home_mac_app"],
+    ])
+    const cards = [...(chapter?.querySelectorAll("article") ?? [])]
+    for (const [index, { id }] of macSections.entries()) {
+      const film = macMedia(id)?.kind === "film"
+      expect(cards[index]?.querySelector("video") !== null, id).toBe(film)
+    }
+  })
+
+  it("shows a recording, else a screenshot, else the words of each Mac card", () => {
+    const chapter = (mediaFor: typeof macMedia) => {
+      const element = document.createElement("div")
+      element.innerHTML = renderToString(<MacChapter mediaFor={mediaFor} />)
+      return Object.fromEntries(
+        [...element.querySelectorAll("article")].map((card) => [
+          card.getAttribute("aria-labelledby")?.replace("mac-", ""),
+          card,
+        ]),
+      )
+    }
+    const film = (id: keyof typeof MAC_CLIPS) =>
+      ({ kind: "film", id, file: `/media/app/mac-clip-${id}` }) as const
+    const size = { width: 1712, height: 1070, natural: 856 }
+    const shot = { kind: "shot", src: "/media/app/x.png", alt: "The window", size } as const
+    const all = chapter(film)
+    for (const { id } of macSections) {
+      expect(all[id]?.querySelector("video")?.getAttribute("aria-label")).toBe(MAC_CLIPS[id].alt)
+      expect(all[id]?.querySelector("[role='group']")).toBeNull()
+    }
+    // Some: only Together is published.
+    const some = chapter((id) => (id === "together" ? film(id) : shot))
+    expect(some.together?.querySelector("video")).not.toBeNull()
+    expect(some.attended?.querySelector("[role='group'] button")).not.toBeNull()
+    expect(some.attended?.querySelector("img")).toBeNull()
+    expect(some.readable?.querySelector("img")?.getAttribute("alt")).toBe("The window")
+    const none = chapter(() => null)
+    expect(none.together?.children).toHaveLength(1)
+    expect(none.attended?.querySelector("[role='group'] button")).not.toBeNull()
+    expect(none.readable?.children).toHaveLength(1)
+  })
+
+  it("finds a Mac recording once both its files are published, and its screenshot until then", () => {
+    const directory = mkdtempSync(join(tmpdir(), "mac-clips-"))
+    try {
+      expect(macMedia("together", directory)).toBeNull()
+      writeFileSync(join(directory, "shot-together.png"), "")
+      const shots = { "shot-together.png": { width: 1712, height: 1070, scale: 2 } }
+      writeFileSync(join(directory, "shots.json"), JSON.stringify({ shots }))
+      writeFileSync(join(directory, "mac-clip-together.mp4"), "")
+      expect(macMedia("together", directory)).toMatchObject({
+        kind: "shot",
+        src: "/media/app/shot-together.png",
+      })
+      writeFileSync(join(directory, "mac-clip-together.png"), "")
+      expect(macMedia("together", directory)).toEqual({
+        kind: "film",
+        id: "together",
+        file: "/media/app/mac-clip-together",
+      })
+    } finally {
+      rmSync(directory, { recursive: true, force: true })
+    }
   })
 
   it("states the limits of Project sync", () => {
@@ -205,18 +364,20 @@ describe("home page", () => {
     expect(build).toContain("npm create b4-app@latest my-agent")
   })
 
-  it("lists five capabilities and marks the iPhone app as coming soon wherever it is sold", () => {
+  it("lists what each chapter shows, in order, and says the iPhone app is on the App Store", () => {
     expect(texts("article h3")).toEqual([
       "Synced.",
       "Versioned.",
       "Previewed.",
+      ...iphoneSections.map(({ title }) => title),
+      "Together.",
       "Attended.",
-      "Everywhere.",
+      "Readable.",
     ])
-    for (const node of page.querySelectorAll("article, li, details")) {
-      const text = node.textContent ?? ""
-      if (/iPhone app/.test(text)) expect(text).toMatch(/coming soon/i)
-    }
+    expect(page.textContent).not.toContain("Everywhere.")
+    expect(page.textContent).not.toMatch(/coming soon|iPhone soon/i)
+    expect(page.textContent).toContain("An iPhone app, on the App Store, to read threads")
+    expect(page.textContent).toContain("Yes. It is on the App Store, for iOS 26 or later.")
     expect(texts("summary")).toEqual(questions.map(({ question }) => question))
   })
 
@@ -224,7 +385,7 @@ describe("home page", () => {
     const text = page.textContent ?? ""
     expect(text).not.toContain("—")
     expect(text).not.toMatch(
-      /App Store|TestFlight|end-to-end|open source|in the cloud|your team|everything stays/i,
+      /Mac App Store|TestFlight|end-to-end|open source|in the cloud|your team|everything stays/i,
     )
   })
 

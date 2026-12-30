@@ -1,0 +1,24 @@
+{
+  "name": "durable",
+  "title": "Durable",
+  "fps": 30,
+  "duration": 13,
+  "poster": 222,
+  "publish": "../../../../apps/web/public/media/framework",
+  "cuts": ["wide", "tall"],
+  "crf": { "wide": 25, "tall": 25 },
+  "limit": 600,
+  "beats": {
+    "wait": 1.3,
+    "stop": 3.3,
+    "type": 3.9,
+    "run": 4.9,
+    "boot": 5.3,
+    "ready": 5.7,
+    "again": 6.3,
+    "answer": 8.2,
+    "send": 8.8,
+    "done": 9.7,
+    "back": 12.2
+  }
+}

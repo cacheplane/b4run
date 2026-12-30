@@ -1,0 +1,27 @@
+{
+  "name": "hero",
+  "title": "Framework hero",
+  "fps": 30,
+  "duration": 12.6,
+  "poster": 324,
+  "publish": "../../../../apps/web/public/media/framework",
+  "cuts": ["wide", "tall"],
+  "crf": { "wide": 26, "tall": 26 },
+  "limit": 600,
+  "beats": {
+    "open": 0.5,
+    "pick": 1.0,
+    "terminal": 2.0,
+    "type": 2.5,
+    "run": 3.6,
+    "boot": 4.1,
+    "ready": 4.5,
+    "serve": 5.85,
+    "request": 5.9,
+    "send": 7.4,
+    "arrive": 8.0,
+    "reply": 8.6,
+    "end": 10.1,
+    "back": 11.8
+  }
+}

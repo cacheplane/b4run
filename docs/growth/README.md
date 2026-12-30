@@ -105,6 +105,10 @@ and `site:install_command_copied` records successful writes. Earlier
 and `blog:code_copied` confirm successful writes. These events never carry
 the clipboard contents.
 
+`site:film_play` records the first time a silent film on `/`, `/app` or `/framework` plays
+during a page visit, with the film's name in `film` and its `surface`. Films
+start by themselves in view, so a play is not a click.
+
 ## Website dashboards and monitoring
 
 [Website overview](https://us.posthog.com/project/677869/dashboard/2577158) shows production pageviews,

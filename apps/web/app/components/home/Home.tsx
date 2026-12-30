@@ -6,25 +6,26 @@ import { CodePanel } from "../homepage/CodePanel"
 import { scaffoldTree } from "../homepage/scaffold-tree"
 import { prepareTourCode } from "../homepage/tour/tour-sources"
 import { TOUR_ROOT, tourStops } from "../homepage/tour/tour-stops"
+import { AppStore } from "../phone/AppStore"
 import { Button } from "../ui/Button"
 import { CopyCommand } from "../ui/CopyCommand"
 import { SiteLink } from "../ui/SiteLink"
-import { ApprovalDemo } from "./ApprovalDemo"
-import { AppWindow } from "./AppWindow"
-import { DevicesVisual, HistoryVisual, PreviewVisual } from "./CapabilityVisuals"
-import { ARTICLE_COUNT, capabilities, questions, runtimes } from "./copy"
+import { AppDisplay } from "./AppDisplay"
+import { HistoryVisual, PreviewVisual } from "./CapabilityVisuals"
+import { Chapter, ChapterCard, ChapterCards } from "./Chapter"
+import { ARTICLE_COUNT, capabilities, folders, questions, runtimes } from "./copy"
 import { filmSource } from "./film-source"
 import { HomebrewInstall } from "./HomebrewInstall"
 import { HomeFilm } from "./HomeFilm"
 import styles from "./home.module.css"
+import { IphoneChapter } from "./IphoneChapter"
+import { MacChapter } from "./MacChapter"
 import { SyncDemo } from "./SyncDemo"
 
 const visuals: Record<(typeof capabilities)[number]["id"], ReactNode> = {
   synced: <SyncDemo />,
   versioned: <HistoryVisual />,
   previewed: <PreviewVisual />,
-  attended: <ApprovalDemo />,
-  everywhere: <DevicesVisual />,
 }
 
 const PARTS: Record<(typeof tourStops)[number]["id"], string> = {
@@ -84,7 +85,7 @@ function Hero() {
           </dl>
         </div>
         <div className={styles.actions}>
-          <Button href="/app/download" variant="accent" data-cta-id="home_download">
+          <Button href="/app" variant="accent" data-cta-id="home_download">
             Download for Mac
           </Button>
           <HomebrewInstall />
@@ -95,43 +96,18 @@ function Hero() {
   )
 }
 
-function Capabilities() {
+function FolderChapter() {
   return (
-    <section data-ui="section" aria-labelledby="capabilities-title">
-      <div data-ui="container">
-        <div
-          data-ui="section-heading"
-          data-align="center"
-          className={`${styles.centred} ${styles.intro}`}
-        >
-          <h2 id="capabilities-title">Save the folder. Follow the work.</h2>
-          <p>
-            Choose a B4 project folder and keep working in it. The app saves snapshots as you edit,
-            and shows which agents need you.
-          </p>
-        </div>
-        <HomeFilm {...filmSource()} />
-        <div className={styles.capabilities}>
-          {capabilities.map(({ id, title, lead, copy, link }) => (
-            <article key={id} className={styles.capability}>
-              <div className={styles.capabilityCopy}>
-                <h3>{title}</h3>
-                <p>
-                  <strong>{lead}</strong>
-                  {copy}
-                </p>
-                {link ? (
-                  <SiteLink href={link.href} data-ui="text-link">
-                    {link.label}
-                  </SiteLink>
-                ) : null}
-              </div>
-              {visuals[id]}
-            </article>
-          ))}
-        </div>
-      </div>
-    </section>
+    <Chapter id="capabilities" {...folders}>
+      <HomeFilm {...filmSource()} />
+      <ChapterCards>
+        {capabilities.map(({ id, ...capability }) => (
+          <ChapterCard key={id} id={`capability-${id}`} {...capability}>
+            {visuals[id]}
+          </ChapterCard>
+        ))}
+      </ChapterCards>
+    </Chapter>
   )
 }
 
@@ -252,7 +228,9 @@ function HowItWorks() {
               </svg>
             </div>
             <h3>Your phone shows and answers</h3>
-            <p>An iPhone app, coming soon, to read threads and send your answers.</p>
+            <p>
+              An iPhone app, on the <AppStore />, to read threads and send your answers.
+            </p>
           </li>
         </ol>
       </div>
@@ -325,7 +303,7 @@ function Closing() {
             <p>{REQUIREMENT}</p>
           </div>
           <div className={styles.actions}>
-            <Button href="/app/download" variant="accent" data-cta-id="home_download_closing">
+            <Button href="/app" variant="accent" data-cta-id="home_download_closing">
               Download for Mac
             </Button>
             <SiteLink href="/docs/app" data-ui="text-link" data-cta-id="home_app_docs_closing">
@@ -345,14 +323,16 @@ export async function Home() {
       <section
         data-ui="section"
         className={styles.windowSection}
-        aria-label="The Agent Workspace window"
+        aria-label="The Agent Workspace app"
       >
         <div data-ui="container">
-          <AppWindow live />
+          <AppDisplay />
           <p className={styles.hubNote}>Self-host your hub · MIT-licensed framework</p>
         </div>
       </section>
-      <Capabilities />
+      <FolderChapter />
+      <IphoneChapter />
+      <MacChapter />
       <BringYourAgents />
       {await BuildYourOwn()}
       <HowItWorks />

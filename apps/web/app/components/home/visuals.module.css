@@ -1,7 +1,6 @@
 /* The capability visuals: fragments of the app on a white frame. Sizes follow
-   app-ui.module.css. All five share one height beside their copy, and each
-   composes itself by the frame's own width: `wide` parts show from 400px, `size`
-   from 440px, and `open` parts, the phone beside the Mac, from 480px. */
+   app-ui.module.css. All share one height beside their copy, and each composes
+   itself by the frame's own width: `wide` parts show from 400px, `size` from 440px. */
 .visual {
   container-type: inline-size;
   display: grid;
@@ -17,8 +16,7 @@
   min-width: 0;
 }
 .wide,
-.size,
-.open {
+.size {
   display: none;
 }
 .unit {
@@ -44,10 +42,6 @@
   font-weight: 600;
   line-height: 24px;
   letter-spacing: -0.02em;
-}
-.strong {
-  font-weight: 600;
-  line-height: 20px;
 }
 .muted {
   text-wrap: pretty;
@@ -246,135 +240,9 @@
   }
 }
 
-/* Everywhere: the Mac window runs off the frame and the phone stands in front.
-   In a narrow frame the phone rises from the lower edge instead, below the rows
-   of the Mac, so it never covers half a word. */
-.devices {
-  position: relative;
-}
-.mac {
-  position: absolute;
-  inset: 16px 0 0 16px;
-  display: grid;
-  align-content: start;
-  gap: 12px;
-  padding: 0 16px;
-  border: 1px solid var(--color-rule);
-  border-right: 0;
-  border-bottom: 0;
-  border-radius: var(--radius-menu) 0 0 0;
-  background: var(--color-surface);
-}
-.macTop {
-  display: flex;
-  align-items: center;
-  height: 40px;
-  margin-bottom: -12px;
-}
-.phone {
-  position: absolute;
-  bottom: 0;
-  left: 50%;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  width: 200px;
-  height: 232px;
-  margin-left: -100px;
-  padding: 12px 12px 0;
-  border: 4px solid var(--color-ink);
-  border-bottom: 0;
-  border-radius: var(--radius-panel) var(--radius-panel) 0 0;
-  background: var(--color-page);
-}
-.phoneTop {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  white-space: nowrap;
-  font-size: 12px;
-}
-.round {
-  display: grid;
-  place-items: center;
-  width: 24px;
-  height: 24px;
-  border: 1px solid var(--color-rule);
-  border-radius: 50%;
-}
-.round svg,
-.phoneField svg {
-  width: 12px;
-  height: 12px;
-}
-.phoneCard {
-  display: grid;
-  justify-items: start;
-  gap: 8px;
-  padding: 12px;
-  border: 1px solid var(--color-rule);
-  border-radius: var(--radius-menu);
-  background: var(--color-surface);
-}
-.phoneCard code {
-  margin-top: 0;
-  background: var(--color-page);
-}
-.phoneActions {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-.deny {
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--color-danger);
-}
-.phoneDock {
-  display: none;
-  align-items: center;
-  gap: 4px;
-  margin-top: auto;
-}
-.phoneField {
-  display: flex;
-  flex: 1;
-  align-items: center;
-  gap: 4px;
-  height: 28px;
-  padding-inline: 8px 4px;
-  border: 1px solid var(--color-rule);
-  border-radius: var(--radius-pill);
-  font-size: 11px;
-  white-space: nowrap;
-  color: var(--color-ink-muted);
-}
-.phoneField > span {
-  display: grid;
-  place-items: center;
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-}
-.phoneStop {
-  margin-left: auto;
-  background: var(--color-ink);
-}
-.phoneStop > span {
-  width: 8px;
-  height: 8px;
-  background: var(--color-page);
-}
-.phoneSend {
-  background: var(--color-surface-raised);
-}
-
 @media (max-width: 47.999rem) {
   .visual {
     min-height: 0;
-  }
-  .devices {
-    min-height: 368px;
   }
 }
 @container (max-width: 299px) {
@@ -402,31 +270,6 @@
 @container (min-width: 440px) {
   .size {
     display: inline;
-  }
-}
-@container (min-width: 480px) {
-  .open {
-    display: block;
-  }
-  .mac {
-    inset: 32px 0 0 32px;
-    padding-right: calc(100% - 264px);
-  }
-  .macTop {
-    margin-bottom: 0;
-  }
-  .phone {
-    right: 16px;
-    bottom: 24px;
-    left: auto;
-    height: 320px;
-    margin-left: 0;
-    padding: 16px 12px;
-    border-bottom: 4px solid var(--color-ink);
-    border-radius: var(--radius-panel);
-  }
-  .phoneDock {
-    display: flex;
   }
 }
 /* Forced colours drop the fills, which leaves nothing to say these are buttons. */

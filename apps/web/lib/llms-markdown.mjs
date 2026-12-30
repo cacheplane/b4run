@@ -108,7 +108,7 @@ export function mdxToMarkdown(source, options = {}) {
   }
 
   for (let index = 0; index < lines.length; index += 1) {
-    const raw = lines[index] ?? ""
+    const raw = (lines[index] ?? "").replaceAll("<AppStore />", "App Store")
     const line = calloutDepth > 0 ? raw.replace(/^ {2}/, "") : raw
 
     if (fence !== undefined) {
@@ -140,6 +140,8 @@ export function mdxToMarkdown(source, options = {}) {
       continue
     }
 
+    // Pictures of the iPhone app: the text around them says what they show.
+    if (trimmed.startsWith("<PhoneShots")) continue
     if (trimmed.startsWith("<DocsVideo")) {
       push(
         "[Watch the captioned Navlog demo and read its transcript](https://b4.run/docs/app/first-conversation)",

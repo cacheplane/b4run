@@ -23,7 +23,7 @@ b4.run is one brand with two products:
 
 | Product | What it is | Lead line |
 | --- | --- | --- |
-| Agent Workspace | The Mac app for running Codex, Claude Code and B4 agents in one place. The iPhone app is coming soon. | Dropbox for agents. |
+| Agent Workspace | The Mac app for running Codex, Claude Code and B4 agents in one place, and the iPhone app for following them. | Dropbox for agents. |
 | B4.run, the framework | A TypeScript framework on LangGraph.js. Tools, planning, memory, skills, subagents and evals live in the agent's folder. | Ridiculous speed. Readable code. |
 
 "An agent is a folder" joins the two. It explains the framework to a developer,
@@ -216,7 +216,7 @@ buttons and bold. Nothing is heavier than 600.
 
 | Rank | Size | Line height | Tracking | Weight | Use |
 | --- | --- | --- | --- | --- | --- |
-| `display` | 42 to 64px, `clamp(42px, 5vw, 64px)` | 1.04 | -0.035em | 600 | The hero h1 of a marketing page: home, `/framework`, `/app/download` |
+| `display` | 42 to 64px, `clamp(42px, 5vw, 64px)` | 1.04 | -0.035em | 600 | The hero h1 of a marketing page: home, `/framework`, `/app` |
 | `section` | 34 to 48px, `clamp(34px, 4vw, 48px)` | 1.08 | -0.035em | 600 | Marketing h2, and the h1 of a page without a hero, such as the blog index |
 | `h1` | 44px, 36px on phones | 1.08 | -0.035em | 600 | The title of a page to read: docs, API, a blog post, privacy |
 | `h2` | 30px, 26px on phones | 1.2 | -0.025em | 600 | Every h2 on a page to read |
@@ -406,7 +406,8 @@ These are not true today. Do not say or imply them:
 - It keeps working with the laptop closed or asleep.
 - It shares agents with a team.
 - It is end-to-end encrypted.
-- It is on the App Store, the Mac App Store or a public TestFlight.
+- The Mac app is on the Mac App Store, or either app is on a public TestFlight.
+- Agents run on the iPhone.
 - The app is open source. The framework is, under the MIT license.
 - Everything stays on your Mac. Conversations go through the hub, and so do
   project files if you start Project sync.
@@ -414,7 +415,10 @@ These are not true today. Do not say or imply them:
   into one.
 - A phone can open project history or restore a project. Only a Mac can.
 
-The iPhone app is "coming soon" wherever it appears.
+**The iPhone app is on the App Store.** The owner decided this wording on 2026-12-29.
+Write about the app in the present tense, and do not say "coming soon". Name the App
+Store in words. Give a link only once `APP_STORE_URL` in `site-links.ts` is set, and
+use no badge. The phone shows synced conversations and sends answers to the Mac.
 
 ## Accessibility
 

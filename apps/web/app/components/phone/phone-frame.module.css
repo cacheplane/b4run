@@ -1,0 +1,58 @@
+/* An iPhone around a full-screen capture, whose own corners are square. Whatever the
+   phone's width, its edges are whole pixels: 1px dark and 2px light metal, then a 6px
+   band. The screen's corner is 13% of its width, and each layer outside it adds its
+   own thickness, so every corner has one centre. design-system.test.ts lists these
+   three radii as an exception to the roles.
+   The buttons stand in the 2px kept free at each side, inside the phone's own box. */
+.device {
+  --screen-corner: calc(0.13 * (100cqi - 18px));
+  container-type: inline-size;
+  padding-inline: 2px;
+}
+.body {
+  position: relative;
+  padding: 2px;
+  border: 1px solid color-mix(in srgb, var(--color-rule-strong) 65%, var(--color-ink));
+  border-radius: calc(var(--screen-corner) + 9px);
+  background: color-mix(in srgb, var(--color-rule-strong) 45%, var(--color-rule));
+}
+.band {
+  border: 6px solid var(--color-ink);
+  border-radius: calc(var(--screen-corner) + 6px);
+  background: var(--color-ink);
+}
+/* The capture, or the frame of a recording. */
+.band > * {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: clip;
+  border: 0;
+  border-radius: var(--screen-corner);
+}
+.body > [data-button] {
+  position: absolute;
+  left: -3px;
+  width: 2px;
+  border-radius: var(--radius-control) 0 0 var(--radius-control);
+  background: color-mix(in srgb, var(--color-rule-strong) 65%, var(--color-ink));
+}
+.body > [data-button="action"] {
+  top: 17%;
+  height: 4%;
+}
+.body > [data-button="volume-up"] {
+  top: 24%;
+  height: 7%;
+}
+.body > [data-button="volume-down"] {
+  top: 33%;
+  height: 7%;
+}
+.body > [data-button="power"] {
+  top: 27%;
+  right: -3px;
+  left: auto;
+  height: 11%;
+  border-radius: 0 var(--radius-control) var(--radius-control) 0;
+}

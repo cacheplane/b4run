@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 import { headers } from "next/headers"
 import { AppPage } from "../app/AppPage"
+import { APP_STORE_URL } from "../components/site-links"
 import { Button } from "../components/ui/Button"
 import { flavourForHost, hostFromHeaders } from "../lib/app-host"
 
@@ -10,10 +11,6 @@ export const metadata: Metadata = {
     "Open this link on an iPhone with Agent Workspace installed to pair it with your Mac.",
   robots: { index: false, follow: false },
 }
-
-// TODO(owner): set this to the Agent Workspace App Store URL once the app is listed.
-// While it is null the page says "Coming soon to the App Store".
-export const APP_STORE_URL: string | null = null
 
 // The pairing secret travels in the URL fragment. A fragment never reaches a
 // server, and this page ships no script and does not read it. The installed
@@ -37,7 +34,7 @@ export default async function Page() {
           <Button href={APP_STORE_URL}>Get Agent Workspace on the App Store</Button>
         </p>
       ) : (
-        <p>Coming soon to the App Store</p>
+        <p>Agent Workspace for iPhone is on the App Store.</p>
       )}
     </AppPage>
   )
