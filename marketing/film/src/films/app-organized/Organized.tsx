@@ -324,7 +324,7 @@ function Main({ t }: { t: number }) {
       <g transform={`translate(${left} ${field})`}>
         <rect width={width} height={46} rx={23} fill={C.surface} stroke={C.rule} />
         <Text x={18} y={28} size={14.5} fill={typed && sent < 0.5 ? C.ink : C.muted}>
-          {typed && sent < 0.5 ? typed : "Message Codex"}
+          {sent > 0.5 ? "Message" : typed || "Message Codex"}
         </Text>
         <circle cx={width - 23} cy={23} r={15} fill={ready ? C.ink : C.raised} />
         {sent > 0.5 ? (

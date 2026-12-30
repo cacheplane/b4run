@@ -9,6 +9,7 @@ Paths are in the app's repository, under `Sources/`, unless they say otherwise.
 | Name, "Coordinator connected" | `WorkspaceUI/ProfileMenu.swift`, `linkStatusText` |
 | "Search" with ⌘ K in a narrow column | `WorkspaceUI/Palette/CommandCenter.swift`, `CommandCenterButton` |
 | "Let's get started", "Message Codex", folder, provider, model | `WorkspaceUI/NewThread/NewThreadView.swift`, `ComposerChoices.swift`, `ComposerChoicesRow.swift` |
+| "Message" in an open thread's field | `WorkspaceUI/ComposerView.swift`, `placeholder` (macOS) |
 | The title is the first line of the first message | `WorkspaceProtocol/ThreadTitle.swift` |
 | Rename…, Pin, Mark as Unread, Archive, Delete… and when each is offered | `ThreadRowActions.swift`; `WorkspaceModel+Sidebar.swift` |
 | "Rename thread", its message, Cancel, Rename | `ThreadRowActions.swift` |

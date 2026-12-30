@@ -89,7 +89,7 @@ function HowItWorks() {
               </svg>
             </div>
             <h3>Your Mac runs the agents</h3>
-            <p>Codex, Claude Code and your B4 agents work in your folders.</p>
+            <p>Codex and Claude Code work in your folders. A local B4 agent runs on its own server.</p>
           </li>
           <li>
             <div className={styles.art}>

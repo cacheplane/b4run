@@ -94,10 +94,10 @@ export const capabilities: readonly HomeCapability[] = [
     id: "together",
     title: "Together.",
     copy: "Codex, Claude Code and your B4 agents share one sidebar. Codex and Claude Code run with the installs and logins already on your Mac.",
-    film: "The Agent Workspace sidebar fills with threads from Codex, Claude Code and a B4 agent. Opening one shows its conversation in the same window.",
+    film: "Settings lists three connections: a B4 agent, Codex and Claude Code. Back in the window, the pointer rests on three threads in the sidebar, and a panel names the agent behind each.",
     shot: {
-      alt: "The Agent Workspace window, with threads from more than one agent in its sidebar and one of them open.",
-      caption: "Agent Workspace with threads from several agents.",
+      alt: "The Connections page in Agent Workspace settings, listing a B4 agent, Codex and Claude Code, signed in to a sample account.",
+      caption: "Three connections in Agent Workspace, on a sample account.",
     },
     link: {
       label: "Start with your agent",
@@ -108,7 +108,7 @@ export const capabilities: readonly HomeCapability[] = [
   {
     id: "attended",
     title: "Attended.",
-    copy: "The sidebar counts the threads that need you, are working or have finished. Approve a command from its card, without opening the thread.",
+    copy: "The sidebar counts the threads that need you, are working or have finished. Approve a short Codex or Claude Code command from its card, without opening the thread.",
     film: "The sidebar counts one thread that needs you. Its card asks to run a command. Allow once is chosen, the card leaves, and the thread is counted as working.",
     shot: {
       alt: "The Agent Workspace window. A card in the sidebar asks to run a command, with buttons to allow it once or deny it.",
@@ -124,7 +124,7 @@ export const capabilities: readonly HomeCapability[] = [
     id: "readable",
     title: "Readable.",
     copy: "Each turn keeps its tool calls with its answer. Open a Codex or Claude Code call to see what it was asked and what came back, and stop a run from the thread.",
-    film: "In one thread, an agent works through its tool calls and then answers. A call is opened to show what it was asked and what came back.",
+    film: "In one thread, an agent runs a command. The call is opened to show what it was asked and what came back, and then the agent answers.",
     shot: {
       alt: "The Agent Workspace window, open on a thread that shows a turn's tool calls with its answer.",
       caption: "Agent Workspace on a turn and its tool calls.",
@@ -139,7 +139,7 @@ export const capabilities: readonly HomeCapability[] = [
     id: "organized",
     title: "Organized.",
     copy: "A conversation takes its title from your first message. Rename it, pin it or archive it, and search titles from the command palette.",
-    film: "A new thread takes its title from the first message. It is renamed and pinned, another is archived, and the command palette finds a thread by its title.",
+    film: "A new thread takes its title from the first message. It is renamed, another thread is pinned, a finished one is archived, and the command palette finds a thread by its title.",
     shot: {
       alt: "The Agent Workspace window with the command palette open over the threads.",
       caption: "Agent Workspace searching threads by title.",
@@ -156,8 +156,8 @@ export const capabilities: readonly HomeCapability[] = [
     copy: "Start Project sync, and a B4 project is saved to your hub as you edit it. Restore a snapshot as a copy in a new folder, and the files you have now stay as they are.",
     film: "A file in a B4 project is edited. Project sync goes from waiting to saved, with a new generation number. An earlier snapshot is then restored as a copy in a new folder.",
     shot: {
-      alt: "Project sync in Agent Workspace, with a synced B4 project and its latest saved generation.",
-      caption: "Project sync in Agent Workspace.",
+      alt: "Snapshot history in Agent Workspace, with two saved generations and a Restore button on each.",
+      caption: "Snapshot history for a synced project.",
     },
     link: {
       label: "Set up Project sync",
@@ -168,11 +168,11 @@ export const capabilities: readonly HomeCapability[] = [
   {
     id: "previewed",
     title: "Previewed.",
-    copy: "If your hub’s operator allows previews for a B4 project, the edits you approve can become private LangSmith deployments. Publishing stays manual.",
-    film: "Private previews are turned on for a B4 project and approved on the Mac. An approved edit is built and becomes a private LangSmith deployment. Nothing is published.",
+    copy: "If your hub’s operator allows previews for a B4 project, and you approve them on your Mac, edits to the agent files it lists can become private LangSmith deployments. Publishing stays manual.",
+    film: "Private previews are turned on for a B4 project. An edit to its agent is built and becomes a private LangSmith deployment. Nothing is published.",
     shot: {
-      alt: "Project sync settings in Agent Workspace, with the option to request automatic private LangSmith previews.",
-      caption: "Asking for private previews in Agent Workspace.",
+      alt: "Project sync in Agent Workspace. One project has a private preview queued, and another is backup only.",
+      caption: "A private preview, queued.",
     },
     link: {
       label: "How private previews work",
@@ -194,7 +194,7 @@ export const FIRST_REQUEST =
 export const ownership = [
   {
     title: "On your Mac.",
-    copy: "Your agents run here, in your folders. Your project files are not copied to the hub unless you start Project sync, which leaves .env files out.",
+    copy: "Codex and Claude Code run here, in your folders. A B4 agent runs on its own server, on this Mac or elsewhere. Your project files are not copied to the hub unless you start Project sync, which leaves .env files out.",
   },
   {
     title: "On the hub.",
