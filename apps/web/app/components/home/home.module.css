@@ -633,6 +633,113 @@
   line-height: var(--text-h2--line-height);
   letter-spacing: var(--text-h2--letter-spacing);
 }
+/* The small tiles: a picture made of marks above, the words at the foot. */
+.why > :is([data-tile="local"], [data-tile="hub"], [data-tile="folders"]) a {
+  height: 100%;
+  justify-content: space-between;
+}
+.sceneAgents,
+.sceneHub,
+.sceneFlow {
+  margin: var(--space-6) var(--space-6) 0;
+}
+.sceneAgents {
+  display: grid;
+  gap: var(--space-2);
+}
+.sceneAgents > span {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-menu);
+  background: var(--color-page);
+  font-size: var(--text-small);
+  line-height: var(--text-small--line-height);
+  font-weight: 600;
+  color: var(--color-ink);
+}
+.sceneAgents i {
+  width: 8px;
+  height: 8px;
+  margin-left: auto;
+  border-radius: 50%;
+  background: var(--color-relay);
+}
+.sceneHub {
+  display: grid;
+  gap: var(--space-4);
+}
+.sceneHub code {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-panel-rule);
+  border-radius: var(--radius-menu);
+  background: var(--color-panel-strip);
+  font-size: var(--text-micro);
+  line-height: 1.6;
+  color: var(--color-panel-ink);
+  overflow-wrap: break-word;
+}
+.sceneHub code span::before {
+  content: "$ ";
+  color: var(--color-panel-accent);
+}
+.sceneHub > div {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.sceneMark {
+  width: 26px;
+  height: 26px;
+  background: var(--color-panel-ink);
+  mask-position: center;
+  mask-repeat: no-repeat;
+  mask-size: contain;
+}
+.sceneHub b {
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--color-panel-accent);
+  font-size: var(--text-small);
+  line-height: var(--text-small--line-height);
+  font-weight: 600;
+  color: var(--color-panel);
+}
+.sceneFlow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.sceneFlow > span {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-menu);
+  background: var(--color-page);
+}
+.sceneFlow svg {
+  flex: 1;
+  height: 14px;
+  fill: none;
+  stroke: var(--color-relay);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.sceneFlow path {
+  vector-effect: non-scaling-stroke;
+}
+@media (min-width: 48rem) {
+  .sceneAgents,
+  .sceneHub,
+  .sceneFlow {
+    margin: var(--space-8) var(--space-8) 0;
+  }
+}
 /* The window runs off the tile's right and lower edges. */
 .whyWindow {
   display: block;

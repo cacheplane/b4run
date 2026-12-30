@@ -78,7 +78,7 @@ describe("home page", () => {
       "Three agents. One window.",
       "Answer from anywhere.",
       "Runs on your Mac.",
-      "Your hub, if you want it.",
+      "Self-host your hub.",
       "From folder to LangSmith.",
     ])
     const targets = [...(why?.querySelectorAll("li > a") ?? [])].map((a) => a.getAttribute("href"))
@@ -91,6 +91,12 @@ describe("home page", () => {
     ])
     for (const target of targets)
       expect(page.querySelector(`[id="${target?.slice(1)}"]`)).not.toBeNull()
+    // The hub tile shows the first command of each guide, and how the hub is licensed.
+    const hub = why?.querySelector("[data-tile='hub']")?.textContent ?? ""
+    expect(hub).toContain("docker compose --profile tls up -d")
+    expect(hub).toContain("helm install b4hub oci://ghcr.io/cacheplane/charts/b4hub")
+    expect(hub).toContain("MIT licensed")
+    expect(why?.querySelector("[data-tile='local']")?.textContent).toContain("Claude Code")
     // The pictures repeat what the chapters describe, so they are not announced twice.
     expect(why?.querySelectorAll("img:not([alt=''])")).toHaveLength(0)
   })
