@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react"
 import { Icon } from "../ui/Icon"
 import { DOCS_AREAS, docsArea } from "./doc-sections"
 import { IntentLink } from "./IntentLink"
-import { navFor, sidebarLabel } from "./nav"
+import { type DocsNavSection, navFor, sidebarLabel } from "./nav"
 
 /** The nav row for this page: its own, or the API index for a package page. */
 function currentFor(href: string, pathname: string): "page" | "true" | undefined {
@@ -12,7 +12,13 @@ function currentFor(href: string, pathname: string): "page" | "true" | undefined
   return href === "/docs/api" && pathname.startsWith("/docs/api/") ? "true" : undefined
 }
 
+export interface DocsNavSectionGroup {
+  readonly label: string
+  readonly sections: readonly DocsNavSection[]
+}
+
 interface Props {
+  readonly groups?: readonly DocsNavSectionGroup[]
   readonly pathname: string
   /** `sidebar`: the sticky rail; `menu`: the mobile menu sheet. Rows are sized in ui.css. */
   readonly variant: "sidebar" | "menu"
@@ -33,7 +39,7 @@ function revealInScroller(item: HTMLElement) {
  * The documentation nav as native disclosures, one per section, with only the
  * current page's section open. Native `<details>` works without JavaScript.
  */
-export function DocsNavGroups({ pathname, variant, onNavigate }: Props) {
+export function DocsNavGroups({ pathname, variant, onNavigate, groups }: Props) {
   const navRef = useRef<HTMLElement>(null)
 
   // On load and after each navigation, make sure the current page's group is
@@ -44,28 +50,41 @@ export function DocsNavGroups({ pathname, variant, onNavigate }: Props) {
     if (!current) return
     const group = current.closest("details")
     if (group && !group.open) group.open = true
-    if (variant === "sidebar") revealInScroller(current)
+    if (variant === "sidebar") return revealInScroller(current)
+    // The parent dialog opens in an effect. Wait for its first layout.
+    const frame = requestAnimationFrame(() => revealInScroller(current))
+    return () => cancelAnimationFrame(frame)
   }, [pathname, variant])
 
   const area = docsArea(pathname)
-  const areas = DOCS_AREAS.filter(({ id }) => area === null || id === area)
+  const areas =
+    groups ??
+    DOCS_AREAS.filter(({ id }) => area === null || id === area).map(({ id, label }) => ({
+      label,
+      sections: navFor(id),
+    }))
+  const currentForPage = (href: string) =>
+    variant === "menu" ? (href === pathname ? "page" : undefined) : currentFor(href, pathname)
   return (
     <nav ref={navRef} aria-label="Documentation" className="mt-4 space-y-1">
-      {areas.map(({ id, label }) => (
-        <div key={id} className="space-y-1">
-          {/* Outside both audiences (the docs landing) the rail lists each. */}
-          {area ? null : <p className="px-3 pt-4 text-small text-ink-muted">{label}</p>}
-          {navFor(id).map((section) => {
-            const activeSection = section.items.some((item) => currentFor(item.href, pathname))
+      {areas.map(({ label, sections }) => (
+        <div key={label} className="space-y-1">
+          {area && !groups ? null : <p className="px-3 pt-4 text-small text-ink-muted">{label}</p>}
+          {sections.map((section) => {
+            const activeSection = section.items.some((item) => currentForPage(item.href))
             return (
               <details key={section.label} open={activeSection}>
                 <summary data-ui="nav-group">
                   <span>{section.label}</span>
-                  <Icon name="chevronRight" />
+                  {variant === "menu" ? (
+                    <span aria-hidden="true" data-topic-toggle="" />
+                  ) : (
+                    <Icon name="chevronRight" />
+                  )}
                 </summary>
                 <ul className="mb-4">
                   {section.items.map((item) => {
-                    const current = currentFor(item.href, pathname)
+                    const current = currentForPage(item.href)
                     return (
                       <li key={item.href}>
                         <IntentLink
@@ -75,7 +94,7 @@ export function DocsNavGroups({ pathname, variant, onNavigate }: Props) {
                           {...(variant === "sidebar" ? { "data-docs-nav-item": "" } : {})}
                           data-ui="nav-item"
                         >
-                          {sidebarLabel(item.label)}
+                          {item.label.startsWith("@") ? item.label : sidebarLabel(item.label)}
                         </IntentLink>
                       </li>
                     )

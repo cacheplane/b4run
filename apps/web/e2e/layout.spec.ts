@@ -158,7 +158,35 @@ test.describe("layout", () => {
     }
   }
 
-  for (const path of ["/", "/docs/configuration"]) {
+  test("mobile search results and Download fit above the phone keyboard", async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 })
+    await open(page, { path: "/docs/configuration" })
+    await page.getByRole("button", { name: "Open menu" }).click()
+    const menu = page.getByRole("dialog", { name: "Site menu" })
+    await menu.getByRole("searchbox").fill("agent")
+    const last = menu.locator('a[href^="/docs/"]').last()
+    await expect(last).toBeVisible()
+    await page.evaluate(() => {
+      const viewport = window.visualViewport
+      if (!viewport) throw new Error("Missing visual viewport")
+      Object.defineProperties(viewport, { height: { value: 460 }, offsetTop: { value: 20 } })
+      viewport.dispatchEvent(new Event("resize"))
+    })
+    await last.scrollIntoViewIfNeeded()
+    const download = menu.getByRole("link", { name: "Download", exact: true })
+    const footer = await download.evaluate((el) => el.getBoundingClientRect().toJSON())
+    expect(footer.bottom).toBeLessThanOrEqual(480)
+    expect(await last.evaluate((el) => el.getBoundingClientRect().bottom)).toBeLessThanOrEqual(
+      footer.top,
+    )
+    expect(
+      await menu
+        .getByRole("button", { name: "Close menu" })
+        .evaluate((el) => el.getBoundingClientRect().top),
+    ).toBeGreaterThanOrEqual(20)
+  })
+
+  for (const path of ["/", "/docs/configuration", "/docs/api/sdk"]) {
     for (const width of [320, 375]) {
       test(`mobile menu on ${path} at ${width}px`, async ({ page }) => {
         await page.setViewportSize({ width, height: 812 })
@@ -168,7 +196,44 @@ test.describe("layout", () => {
         await expect(menu).toBeVisible()
 
         expectNone(await overflow(page), "elements past the viewport's edge")
-        expectNone(await menu.evaluate(touchTargetViolations), "menu touch targets")
+        const tabs = menu.getByRole("tab")
+        await expect(tabs).toHaveText(["Workspace", "Framework", "Docs"])
+        await expect(menu.getByRole("tab", { selected: true })).toHaveText(
+          path === "/" ? "Workspace" : "Docs",
+        )
+        for (const tab of await tabs.all()) {
+          await tab.click()
+          await expect(menu.getByRole("link", { name: "Download", exact: true })).toBeInViewport()
+          expectNone(await menu.evaluate(touchTargetViolations), "menu touch targets")
+        }
+        await expect(menu.getByRole("tab")).toHaveCount(3)
+        await expect(menu.getByRole("button", { name: /^(App|Framework) docs$/ })).toHaveCount(0)
+        if (path !== "/") {
+          await expect(menu.locator('[aria-current="page"]')).toHaveAttribute("href", path)
+          await expect(menu.getByText("On this page", { exact: true })).toHaveCount(0)
+          await expect(menu.getByText("Page actions", { exact: true })).toHaveCount(0)
+        }
+        await menu.getByText("Install and connect agents", { exact: true }).click()
+        await expect(menu.getByText("Install and sign in")).toBeVisible()
+        await menu.getByText("Routes and tools", { exact: true }).click()
+        await expect(menu.getByRole("link", { name: "Tools", exact: true })).toBeVisible()
+        expect(new URL(page.url()).pathname).toBe(path)
+        await tabs.last().focus()
+        await page.keyboard.press("ArrowRight")
+        await expect(tabs.first()).toBeFocused()
+        await expect(tabs.first()).toHaveAttribute("aria-selected", "true")
+        await page.keyboard.press("Escape")
+        await expect(menu).toBeHidden()
+        if (path !== "/") {
+          await expect(page.locator("main [data-mobile-docs-toc]")).toBeHidden()
+          await expect(page.locator("main [data-copy-page]")).toBeVisible()
+          await page.getByRole("button", { name: "More page actions" }).click()
+          await expect(page.getByRole("menuitem", { name: /View as Markdown/ })).toHaveAttribute(
+            "href",
+            path.replace("/docs/", "/api/markdown/"),
+          )
+          await page.keyboard.press("Escape")
+        }
         expectNone(problems, "console errors")
       })
     }

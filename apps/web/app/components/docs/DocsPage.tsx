@@ -35,7 +35,9 @@ export function DocsPage({ href, Content, promptSlug }: Props) {
         <DocsBreadcrumb href={href} />
         <PageActions slug={slug} {...(prompt?.body ? { promptBody: prompt.body } : {})} />
       </div>
-      <MobileDocsTOC />
+      <div className="hidden lg:block xl:hidden">
+        <MobileDocsTOC />
+      </div>
       <article className="prose-b4">
         <LegacyAnchorRedirect redirects={legacyRedirectsFor(href)} />
         <InspectorProvider>
