@@ -23,6 +23,18 @@ describe("home page", () => {
     expect(texts("h1")).toEqual(["Dropbox for agents."])
   })
 
+  it("groups the five integrations by role above the running app", () => {
+    const hero = page.querySelector('section[aria-labelledby="home-title"]')
+    expect(texts("#home-title + dl dt")).toEqual(["Run in parallel", "Build with", "Deploy to"])
+    expect(
+      [...page.querySelectorAll("#home-title + dl > div")].map((group) =>
+        [...group.querySelectorAll("dd")].map((item) => item.textContent),
+      ),
+    ).toEqual([["Claude Code", "Codex", "Custom agents"], ["LangChain"], ["LangSmith"]])
+    expect(hero?.querySelectorAll('dd img[alt=""]')).toHaveLength(5)
+    expect(hero?.nextElementSibling?.getAttribute("aria-label")).toBe("The Agent Workspace window")
+  })
+
   it("orders its sections, each a sibling so the section gap is applied once", () => {
     expect(texts("main > section h2")).toEqual([
       "Save the folder. Follow the work.",
@@ -49,7 +61,15 @@ describe("home page", () => {
     const cta = (id: string) => page.querySelector(`[data-cta-id="${id}"]`)
     expect(cta("home_download")?.getAttribute("href")).toBe("/app/download")
     expect(cta("home_download")?.getAttribute("data-variant")).toBe("accent")
-    expect(cta("home_app_docs")?.getAttribute("href")).toBe("/docs/app")
+    const hero = page.querySelector('section[aria-labelledby="home-title"]')
+    expect(hero?.querySelector('button[aria-expanded="false"]')?.textContent).toBe(
+      "Install with Homebrew",
+    )
+    expect(hero?.querySelector('a[href="/docs/app"]')).toBeNull()
+    expect(hero?.textContent).not.toContain("MIT-licensed framework")
+    expect(
+      page.querySelector('section[aria-label="The Agent Workspace window"]')?.textContent,
+    ).toContain("Self-host your hub · MIT-licensed framework")
     expect(cta("home_download_closing")?.getAttribute("href")).toBe("/app/download")
     expect(cta("home_app_docs_closing")?.getAttribute("href")).toBe("/docs/app")
     expect(cta("home_framework")?.getAttribute("href")).toBe("/framework")

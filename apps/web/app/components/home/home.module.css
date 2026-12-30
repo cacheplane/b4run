@@ -2,7 +2,8 @@
    section rhythm and panels from ui.css. The window and the capability visuals
    have their own modules. */
 .hero {
-  padding-bottom: var(--space-10);
+  padding-block: var(--space-12);
+  text-align: center;
 }
 .hero h1 {
   margin: 0;
@@ -12,13 +13,183 @@
   letter-spacing: var(--text-display--letter-spacing);
   text-wrap: balance;
 }
-.lede {
-  max-width: 64ch;
-  margin: var(--space-5) 0 0;
-  font-size: var(--text-lede);
-  line-height: var(--text-lede--line-height);
+.pitch {
+  display: grid;
+  row-gap: var(--space-8);
+}
+.integrations {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-8) var(--space-4);
+  width: min(100%, 32rem);
+  margin: 0 auto;
+}
+.integrations dt {
   color: var(--color-ink-muted);
-  text-wrap: pretty;
+  font-size: var(--text-control);
+  font-weight: 500;
+  line-height: 1.2;
+}
+.integrations dd {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  margin: 0;
+  font-weight: 650;
+  font-size: var(--text-body);
+  line-height: 1.2;
+}
+.integrations img {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+}
+.custom {
+  padding: var(--space-1);
+  border-radius: var(--radius-control);
+  background: var(--color-relay);
+}
+.agents {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-4) var(--space-2);
+  justify-content: center;
+}
+.agents dt {
+  grid-column: 1 / -1;
+  font-size: var(--text-body);
+}
+.agents dd,
+.buildWith,
+.deploy {
+  border: 1px solid var(--color-rule);
+  background: var(--color-page);
+  border-radius: var(--radius-frame);
+}
+.agents dd {
+  padding: var(--space-3) var(--space-4);
+  transform: rotate(-5deg);
+}
+.agents dd:nth-of-type(2) {
+  transform: rotate(5deg);
+}
+.buildWith,
+.deploy {
+  display: grid;
+  align-content: center;
+  gap: var(--space-2);
+  padding: var(--space-4) var(--space-2);
+  width: min(100%, 12.5rem);
+}
+.buildWith {
+  justify-self: end;
+  transform: rotate(-5deg);
+}
+.deploy {
+  justify-self: start;
+  transform: rotate(5deg);
+}
+@media (max-width: 47.999rem) {
+  .integrations dd {
+    font-size: var(--text-small);
+  }
+  .agents dd {
+    flex-direction: column;
+    padding-inline: var(--space-1);
+    text-wrap: balance;
+    transform: rotate(-2deg);
+  }
+  .agents dd:nth-of-type(2) {
+    transform: rotate(2deg);
+  }
+  .integrations img {
+    width: var(--space-6);
+    height: var(--space-6);
+  }
+}
+@media (min-width: 48rem) {
+  .agents {
+    grid-template-columns: 1fr max-content 1fr;
+    width: max-content;
+    justify-self: center;
+    gap: var(--space-5) var(--space-4);
+  }
+  .integrations {
+    column-gap: var(--space-8);
+  }
+}
+/* The side cards span the title and agents together. Both share the
+   same centerline even as the type scales with the viewport. */
+@media (min-width: 64rem) {
+  .pitch {
+    grid-template-columns: 1fr 54% 1fr;
+    column-gap: var(--space-6);
+  }
+  .hero h1 {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .integrations {
+    grid-area: 1 / 1 / 3 / -1;
+    grid-template-columns: subgrid;
+    grid-template-rows: subgrid;
+    align-items: center;
+    width: 100%;
+    gap: inherit;
+  }
+  .agents {
+    grid-area: 2 / 2;
+  }
+  .buildWith,
+  .deploy {
+    grid-row: 1 / 3;
+    justify-self: center;
+    padding-block: var(--space-5);
+    gap: var(--space-3);
+  }
+  .buildWith {
+    grid-column: 1;
+    transform: rotate(-9deg);
+  }
+  .deploy {
+    grid-column: 3;
+    transform: rotate(9deg);
+  }
+}
+.hubNote {
+  margin: var(--space-4) 0 0;
+  color: var(--color-ink-muted);
+  font-size: var(--text-control);
+  text-align: center;
+  text-wrap: balance;
+}
+.install {
+  min-width: 0;
+  flex-basis: 100%;
+  text-align: start;
+  margin-top: var(--space-3);
+}
+.install > div {
+  max-width: 32rem;
+  margin-inline: auto;
+}
+.install [data-line] {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  padding-left: calc(var(--space-5) + 2ch);
+  text-indent: -2ch;
+}
+.homebrew {
+  padding-inline: var(--space-2);
+}
+.homebrew svg {
+  transform: rotate(90deg);
+}
+.homebrew[aria-expanded="true"] svg {
+  transform: rotate(-90deg);
 }
 .actions {
   display: flex;
@@ -26,6 +197,10 @@
   align-items: center;
   gap: var(--space-2) var(--space-6);
   margin-top: var(--space-8);
+}
+.hero .actions {
+  gap: var(--space-2) var(--space-4);
+  justify-content: center;
 }
 .requirement {
   margin: var(--space-4) 0 0;
@@ -42,8 +217,7 @@
 .centred p {
   text-wrap: balance;
 }
-/* On a phone the hero and the intro under it run to several lines, so they start
-   from the left edge like the cards they lead to. */
+/* On phones align the intro with the cards it leads to. */
 @media (max-width: 47.999rem) {
   .intro[data-align] {
     text-align: start;
@@ -340,16 +514,9 @@
 
 @media (min-width: 48rem) {
   .hero {
-    padding-bottom: var(--space-14);
-    text-align: center;
+    padding-block: var(--space-20);
   }
-  .lede {
-    margin-inline: auto;
-    text-wrap: balance;
-  }
-  .hero .actions {
-    justify-content: center;
-  }
+
   .capability {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--space-8);
