@@ -17,36 +17,42 @@ interface Capability {
   readonly link: { readonly href: string; readonly label: string }
 }
 
-/* Why the app exists, in the owner's words: a problem for each chapter below, in their order. */
+/* Why the app exists, as the owner put it: Claude Code, Codex and your own agents on one Mac,
+   and the iPhone for when you are away. A claim a tile, each leading to where the page shows it. */
 export const why = {
-  title: "Why we built it.",
-  lead: "Coding agents do real work now. Keeping up with several of them is the hard part.",
+  title: "Built for people who run more than one agent.",
 } as const
 
 export const reasons = [
   {
-    id: "scattered",
-    title: "Agents everywhere.",
-    copy: "One in a terminal tab, one in an editor, one in a project folder. It is hard to tell which is doing what.",
-    link: { href: "#mac-title", label: "One Mac app" },
+    id: "together",
+    title: "Three agents. One window.",
+    copy: "Claude Code, Codex and the agents you build, side by side.",
+    href: "#mac-title",
   },
   {
-    id: "waiting",
-    title: "Waiting on you.",
-    copy: "An agent stops to ask before it runs a command. If you have left your desk, it waits until you are back.",
-    link: { href: "#iphone-title", label: "Answer from your iPhone" },
+    id: "anywhere",
+    title: "Answer from anywhere.",
+    copy: "Approve a command from your iPhone.",
+    href: "#iphone-title",
   },
   {
-    id: "stuck",
-    title: "Stuck on one machine.",
-    copy: "A conversation lives on the Mac that ran it, so nothing else can show it to you.",
-    link: { href: "#hub-title", label: "A hub between your devices" },
+    id: "local",
+    title: "Runs on your Mac.",
+    copy: "Your agents work on your machine, in your folders, with the logins they already have.",
+    href: "#agents-title",
   },
   {
-    id: "unversioned",
-    title: "No way back.",
-    copy: "An agent you build is a folder. An edit that makes it worse is hard to undo, and hard to try before you publish it.",
-    link: { href: "#capabilities-title", label: "Snapshots and previews" },
+    id: "hub",
+    title: "Your hub, if you want it.",
+    copy: "Use the one B4 hosts, or run your own.",
+    href: "#hub-title",
+  },
+  {
+    id: "folders",
+    title: "From folder to LangSmith.",
+    copy: "Snapshots of your B4 project as you edit. Previews where your hub allows them.",
+    href: "#capabilities-title",
   },
 ] as const
 

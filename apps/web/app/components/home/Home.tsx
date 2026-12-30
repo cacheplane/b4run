@@ -7,6 +7,7 @@ import { scaffoldTree } from "../homepage/scaffold-tree"
 import { prepareTourCode } from "../homepage/tour/tour-sources"
 import { TOUR_ROOT, tourStops } from "../homepage/tour/tour-stops"
 import { AppStore } from "../phone/AppStore"
+import { PhoneFrame } from "../phone/PhoneFrame"
 import { Button } from "../ui/Button"
 import { CopyCommand } from "../ui/CopyCommand"
 import { SiteLink } from "../ui/SiteLink"
@@ -97,26 +98,46 @@ function Hero() {
   )
 }
 
-/** The problems the chapters below answer, each linking down to its chapter. */
+/** Why, as a grid of claims: the two the owner leads with drawn large over the real app. */
 function Why() {
   return (
     <section data-ui="section" aria-labelledby="why-title">
       <div data-ui="container">
-        <div
-          data-ui="section-heading"
-          data-align="center"
-          className={`${styles.centred} ${styles.intro}`}
-        >
+        <div data-ui="section-heading" data-align="center" className={styles.centred}>
           <h2 id="why-title">{why.title}</h2>
-          <p>{why.lead}</p>
         </div>
         <ul className={styles.why}>
-          {reasons.map(({ id, title, copy, link }) => (
-            <li key={id}>
-              <h3>{title}</h3>
-              <p>{copy}</p>
-              <a href={link.href} data-ui="text-link">
-                {link.label}
+          {reasons.map(({ id, title, copy, href }) => (
+            <li key={id} data-tile={id}>
+              <a href={href}>
+                <div className={styles.whyCopy}>
+                  <h3>{title}</h3>
+                  <p>{copy}</p>
+                </div>
+                {id === "together" ? (
+                  <span className={styles.whyWindow} aria-hidden="true">
+                    <Image
+                      src="/media/app/mac-clip-together.png"
+                      width={1600}
+                      height={1000}
+                      sizes="(min-width: 48rem) 720px, 100vw"
+                      alt=""
+                    />
+                  </span>
+                ) : null}
+                {id === "anywhere" ? (
+                  <span className={styles.whyPhone} aria-hidden="true">
+                    <PhoneFrame>
+                      <Image
+                        src="/media/app/iphone-clip-answer.png"
+                        width={600}
+                        height={1304}
+                        sizes="180px"
+                        alt=""
+                      />
+                    </PhoneFrame>
+                  </span>
+                ) : null}
               </a>
             </li>
           ))}

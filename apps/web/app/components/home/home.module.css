@@ -541,7 +541,7 @@
   color: var(--color-ink-muted);
 }
 
-/* Why: a card for each problem, with the way down to the chapter that answers it. */
+/* Why: tiles of two sizes. The first two carry the app itself; the rest are words. */
 .why {
   display: grid;
   gap: var(--card-gap);
@@ -550,11 +550,26 @@
   list-style: none;
 }
 .why > li {
+  display: grid;
+  overflow: hidden;
+  border-radius: var(--radius-panel);
+  background: var(--color-surface);
+}
+.why a {
   display: flex;
   flex-direction: column;
+  color: inherit;
+  text-decoration: none;
+}
+.whyCopy {
+  display: grid;
+  gap: var(--space-2);
   padding: var(--space-6);
-  border-radius: var(--radius-card);
-  background: var(--color-surface);
+  color: var(--color-ink-muted);
+}
+.whyCopy p {
+  margin: 0;
+  text-wrap: pretty;
 }
 .why h3 {
   margin: 0;
@@ -562,24 +577,76 @@
   line-height: var(--text-h3--line-height);
   font-weight: var(--text-h3--font-weight);
   letter-spacing: var(--text-h3--letter-spacing);
+  text-wrap: balance;
+  color: var(--color-ink);
 }
-.why p {
-  margin: var(--space-2) 0 var(--space-4);
-  text-wrap: pretty;
-  color: var(--color-ink-muted);
+.why > [data-tile="together"],
+.why > [data-tile="hub"] {
+  background: var(--color-panel);
 }
-.why a {
-  margin-top: auto;
-  align-self: start;
+.why > :is([data-tile="together"], [data-tile="hub"]) .whyCopy {
+  color: var(--color-panel-muted);
+}
+.why > :is([data-tile="together"], [data-tile="hub"]) h3 {
+  color: var(--color-panel-ink);
+}
+.why > :is([data-tile="together"], [data-tile="hub"]) a:focus-visible {
+  outline-color: var(--color-panel-accent);
+}
+.why > [data-tile="anywhere"] {
+  background: var(--color-relay);
+}
+.why > [data-tile="anywhere"] .whyCopy {
+  color: var(--color-ink);
+  text-align: center;
+}
+.why > :is([data-tile="together"], [data-tile="anywhere"]) h3 {
+  font-size: var(--text-h2);
+  line-height: var(--text-h2--line-height);
+  letter-spacing: var(--text-h2--letter-spacing);
+}
+/* The window runs off the tile's right and lower edges. */
+.whyWindow {
+  display: block;
+  flex: 1;
+  min-height: 220px;
+  margin-left: var(--space-6);
+  overflow: hidden;
+  border-top-left-radius: var(--radius-menu);
+}
+.whyWindow img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: left top;
+}
+.whyPhone {
+  display: block;
+  width: 180px;
+  margin: auto auto 0;
+  padding-bottom: var(--space-6);
+}
+.whyPhone img {
+  display: block;
+  width: 100%;
+  height: auto;
 }
 @media (min-width: 48rem) {
   .why {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(6, minmax(0, 1fr));
   }
-}
-@media (min-width: 64rem) {
-  .why {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+  .why > li {
+    grid-column: span 2;
+  }
+  .why > [data-tile="together"] {
+    grid-column: span 4;
+  }
+  .whyCopy {
+    padding: var(--space-8);
+  }
+  .whyWindow {
+    margin-left: var(--space-8);
   }
 }
 

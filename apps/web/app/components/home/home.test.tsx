@@ -49,7 +49,7 @@ describe("home page", () => {
 
   it("orders its sections, each a sibling so the section gap is applied once", () => {
     expect(texts("main > section h2")).toEqual([
-      "Why we built it.",
+      "Built for people who run more than one agent.",
       "Your agents in one Mac app.",
       "Follow your agents from your iPhone.",
       "One hub between your Mac and iPhone.",
@@ -73,14 +73,27 @@ describe("home page", () => {
     }
   })
 
-  it("gives a problem for each chapter, in the chapters' order, linking down to it", () => {
-    const links = [...page.querySelectorAll("[aria-labelledby='why-title'] li a")]
-    const targets = links.map((a) => a.getAttribute("href"))
-    expect(targets).toEqual(["#mac-title", "#iphone-title", "#hub-title", "#capabilities-title"])
+  it("says why in five tiles, each leading to the section that shows it", () => {
+    const why = page.querySelector("[aria-labelledby='why-title']")
+    expect(texts("[aria-labelledby='why-title'] h3")).toEqual([
+      "Three agents. One window.",
+      "Answer from anywhere.",
+      "Runs on your Mac.",
+      "Your hub, if you want it.",
+      "From folder to LangSmith.",
+    ])
+    const targets = [...(why?.querySelectorAll("li > a") ?? [])].map((a) => a.getAttribute("href"))
+    expect(targets).toEqual([
+      "#mac-title",
+      "#iphone-title",
+      "#agents-title",
+      "#hub-title",
+      "#capabilities-title",
+    ])
     for (const target of targets)
       expect(page.querySelector(`[id="${target?.slice(1)}"]`)).not.toBeNull()
-    const chapters = [...page.querySelectorAll("main > section h2")].map((h) => `#${h.id}`)
-    expect(chapters.slice(1, 5)).toEqual(targets)
+    // The pictures repeat what the chapters describe, so they are not announced twice.
+    expect(why?.querySelectorAll("img:not([alt=''])")).toHaveLength(0)
   })
 
   it("offers the download, the app docs and the framework, with declared signals", () => {
