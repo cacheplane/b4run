@@ -75,7 +75,25 @@ function Sidebar({ moment }: { readonly moment: Moment }) {
           </span>
         </div>
         <CountTiles needYou={moment.asked ? 2 : 1} working={moment.asked ? 2 : 3} />
-        <ApprovalCard>
+        <ApprovalCard
+          pointer={
+            <svg
+              className={styles.pointer}
+              aria-hidden="true"
+              width="24"
+              height="31"
+              viewBox="0 0 24 31"
+            >
+              <path
+                d="M1 1v25l6.5-6.3 4.5 10 6-2.7-4.6-10H22Z"
+                fill="#111"
+                stroke="white"
+                strokeWidth="1.7"
+                strokeLinejoin="round"
+              />
+            </svg>
+          }
+        >
           <svg className={styles.trace} aria-hidden="true">
             {Array.from({ length: 16 }, (_, i) => {
               const gap = i * 0.75

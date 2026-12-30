@@ -88,8 +88,10 @@ export const APPROVAL = {
 /** `actions` replaces the drawn buttons with working ones. */
 export function ApprovalCard({
   actions,
+  pointer,
   children,
 }: {
+  readonly pointer?: ReactNode
   readonly actions?: ReactNode
   readonly children?: ReactNode
 }) {
@@ -103,7 +105,7 @@ export function ApprovalCard({
       <span className={ui.cardActions}>
         {actions ?? (
           <>
-            <Pill tone="ink">Allow once</Pill>
+            <Pill tone="ink">Allow once{pointer}</Pill>
             <Pill>Deny</Pill>
             <span className={ui.hide}>Hide</span>
           </>

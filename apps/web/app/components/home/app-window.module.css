@@ -618,24 +618,28 @@
   }
 }
 
-.scene {
-  position: relative;
-}
-.pointer {
-  position: absolute;
-  top: 0;
-  left: 0;
-  z-index: 1;
-  pointer-events: none;
-  filter: drop-shadow(0 1px 2px rgb(0 0 0 / 32%));
-  transition: transform 680ms cubic-bezier(0.42, 0, 0.2, 1);
-}
+.pointer,
 .trace {
   display: none;
 }
 @media (prefers-reduced-motion: no-preference) {
+  /* The request stays for four seconds. Click just as the blue edge settles. */
+  .scene[data-approving] [data-card] [data-tone="ink"] {
+    position: relative;
+    animation: press 200ms 3600ms both;
+  }
+  .scene[data-approving] .pointer {
+    display: block;
+    position: absolute;
+    top: 68%;
+    left: 72%;
+    z-index: 1;
+    pointer-events: none;
+    filter: drop-shadow(0 1px 2px rgb(0 0 0 / 32%));
+    animation: approve 1300ms 2700ms both;
+  }
   /* The sidebar traces two laps before the steady edge takes over. */
-  .scene[data-started] .columns:not([data-unasked]) .trace {
+  .scene[data-approving] .trace {
     display: block;
     position: absolute;
     inset: -0.5px;
@@ -649,13 +653,15 @@
     filter: drop-shadow(0 0 3px #6f93ff);
     animation: laps 3500ms linear both;
   }
-  .scene[data-started] .columns:not([data-unasked]) [data-card]::before,
-  .scene[data-started] .columns:not([data-unasked]) [data-card]::after {
+  .scene[data-approving] [data-card]::before,
+  .scene[data-approving] [data-card]::after {
     animation: settle 800ms 2900ms both;
   }
-  .live:not([data-playing]) .scene[data-started] .columns .trace,
-  .live:not([data-playing]) .scene[data-started] .columns [data-card]::before,
-  .live:not([data-playing]) .scene[data-started] .columns [data-card]::after {
+  .live:not([data-playing]) .scene[data-approving] .pointer,
+  .live:not([data-playing]) .scene[data-approving] [data-card] [data-tone="ink"],
+  .live:not([data-playing]) .scene[data-approving] .trace,
+  .live:not([data-playing]) .scene[data-approving] [data-card]::before,
+  .live:not([data-playing]) .scene[data-approving] [data-card]::after {
     animation-play-state: paused;
   }
 }
@@ -679,5 +685,28 @@
   }
   to {
     opacity: 1;
+  }
+}
+
+@keyframes approve {
+  from {
+    opacity: 0;
+    transform: translate(120px, 54px);
+  }
+  22% {
+    opacity: 1;
+  }
+  60%,
+  85% {
+    opacity: 1;
+    transform: translate(0, 0);
+  }
+  to {
+    opacity: 0;
+  }
+}
+@keyframes press {
+  50% {
+    transform: scale(0.92);
   }
 }
