@@ -3,6 +3,7 @@
    have their own modules. */
 .hero {
   padding-bottom: var(--space-10);
+  text-align: center;
 }
 .hero h1 {
   margin: 0;
@@ -12,13 +13,140 @@
   letter-spacing: var(--text-display--letter-spacing);
   text-wrap: balance;
 }
-.lede {
-  max-width: 64ch;
-  margin: var(--space-5) 0 0;
-  font-size: var(--text-lede);
-  line-height: var(--text-lede--line-height);
+.pitch {
+  position: relative;
+  text-align: center;
+}
+.integrations {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-6);
+  margin: var(--space-6) 0 0;
+}
+.integrations dt {
   color: var(--color-ink-muted);
-  text-wrap: pretty;
+  font-size: var(--text-control);
+  font-weight: 500;
+  line-height: 1.2;
+}
+.integrations dd {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  margin: 0;
+  font-weight: 650;
+  font-size: var(--text-body);
+  line-height: 1.2;
+}
+.integrations img {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+}
+.custom {
+  padding: var(--space-1);
+  border-radius: var(--radius-control);
+  background: var(--color-relay);
+}
+.agents {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: var(--space-5) var(--space-3);
+  width: 100%;
+}
+.agents dt {
+  width: 100%;
+}
+.agents dd,
+.buildWith,
+.deploy {
+  border: 1px solid var(--color-rule);
+  background: var(--color-page);
+  border-radius: var(--radius-frame);
+}
+.agents dd {
+  padding: var(--space-3) var(--space-4);
+  transform: rotate(-5deg);
+}
+.agents dd:nth-of-type(2) {
+  transform: rotate(5deg);
+}
+.buildWith,
+.deploy {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  width: 202px;
+}
+.buildWith {
+  transform: rotate(-10deg);
+}
+.deploy {
+  transform: rotate(10deg);
+}
+/* Flank the title only when all three groups fit across the page. */
+@media (min-width: 64rem) {
+  .buildWith,
+  .deploy {
+    position: absolute;
+    top: var(--space-10);
+    width: 18%;
+  }
+  .buildWith {
+    left: 1%;
+  }
+  .deploy {
+    right: 1%;
+  }
+  .agents dd {
+    white-space: nowrap;
+  }
+}
+@media (max-width: 47.999rem) {
+  .integrations {
+    gap: var(--space-5) var(--space-3);
+  }
+  .integrations dd {
+    font-size: var(--text-small);
+  }
+  .buildWith,
+  .deploy {
+    width: min(46%, 180px);
+    padding: var(--space-3) var(--space-1);
+    gap: var(--space-2);
+  }
+  .buildWith {
+    transform: rotate(-5deg);
+  }
+  .deploy {
+    transform: rotate(5deg);
+  }
+  .agents {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-3) var(--space-2);
+    max-width: 440px;
+  }
+  .agents dt {
+    grid-column: 1 / -1;
+  }
+  .agents dd {
+    flex-direction: column;
+    padding: var(--space-3) var(--space-1);
+    text-wrap: balance;
+    transform: rotate(-2deg);
+  }
+  .agents dd:nth-of-type(2) {
+    transform: rotate(2deg);
+  }
+  .integrations img {
+    width: 24px;
+    height: 24px;
+  }
 }
 .actions {
   display: flex;
@@ -26,6 +154,9 @@
   align-items: center;
   gap: var(--space-2) var(--space-6);
   margin-top: var(--space-8);
+}
+.hero .actions {
+  justify-content: center;
 }
 .requirement {
   margin: var(--space-4) 0 0;
@@ -42,8 +173,7 @@
 .centred p {
   text-wrap: balance;
 }
-/* On a phone the hero and the intro under it run to several lines, so they start
-   from the left edge like the cards they lead to. */
+/* On phones align the intro with the cards it leads to. */
 @media (max-width: 47.999rem) {
   .intro[data-align] {
     text-align: start;
@@ -341,15 +471,8 @@
 @media (min-width: 48rem) {
   .hero {
     padding-bottom: var(--space-14);
-    text-align: center;
   }
-  .lede {
-    margin-inline: auto;
-    text-wrap: balance;
-  }
-  .hero .actions {
-    justify-content: center;
-  }
+
   .capability {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--space-8);
