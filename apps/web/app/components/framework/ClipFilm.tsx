@@ -19,7 +19,8 @@ const CUTS = {
 
 /**
  * A short silent film (marketing/film) over its poster. It plays, looping, only
- * while a third of it shows in a visible tab and has not been paused. Under
+ * while a third of it shows in a visible tab and has not been paused, so never
+ * while another view of its card is chosen. Under
  * reduced motion it is the poster until a visitor presses Play. Without
  * JavaScript, and when the film cannot load, it is the poster alone.
  */
@@ -65,7 +66,8 @@ export function ClipFilm({ name, alt }: { readonly name: ClipName; readonly alt:
       (entries) => {
         const entry = entries.at(-1)
         if (!entry) return
-        inView = isShowing(entry)
+        // A film whose view is hidden reports a root of no height, which it would "fill".
+        inView = entry.isIntersecting && isShowing(entry)
         update()
       },
       { threshold: THRESHOLDS },

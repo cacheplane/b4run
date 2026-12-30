@@ -1,0 +1,22 @@
+{
+  "name": "files",
+  "title": "Files",
+  "fps": 30,
+  "duration": 12.4,
+  "poster": 315,
+  "publish": "../../../../apps/web/public/media/framework",
+  "cuts": ["wide", "tall"],
+  "crf": { "wide": 25, "tall": 25 },
+  "limit": 600,
+  "beats": {
+    "route": 0.5,
+    "tools": 1.4,
+    "pick": 2.0,
+    "edit": 2.6,
+    "card": 3.1,
+    "name": 4.2,
+    "comment": 5.7,
+    "type": 7.2,
+    "back": 11.6
+  }
+}

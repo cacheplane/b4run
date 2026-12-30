@@ -95,10 +95,17 @@ describe("fixtures", () => {
     const langsmith = target("langsmith")
     const paths = (note: string) =>
       BUILD_FILES.files.filter((file) => file.note === note).map(({ path }) => path)
-    expect(paths("Node")).toEqual(["Dockerfile", ".b4/build/server.mjs", ".b4/build/modules.mjs"])
+    expect(paths("Node")).toEqual([
+      "Dockerfile",
+      ".b4/build/server.mjs",
+      ".b4/build/modules.mjs",
+      ".b4/build/workspace.json",
+    ])
     for (const path of paths("Node")) {
-      expect(docs("deployment/node.mdx")).toContain(`\`${path}\``)
       expect(node).toContain(`"${path.replace(".b4/build/", "")}"`)
+      // The guide leaves out workspace.json, which the server reads for its workspace.
+      if (!path.endsWith("workspace.json"))
+        expect(docs("deployment/node.mdx")).toContain(`\`${path}\``)
     }
     // One entry per route, named for it.
     expect(paths("LangSmith")).toEqual([".b4/build/langgraph.json", ".b4/build/support-bot.ts"])
@@ -106,7 +113,7 @@ describe("fixtures", () => {
       "`.b4/build/langgraph.json` and one `.b4/build/<route-slug>.ts` entry per discovered route",
     )
     expect(langsmith).toContain('"langgraph.json"')
-    expect(BUILD_FILES.files).toHaveLength(5)
+    expect(BUILD_FILES.files).toHaveLength(6)
   })
 
   it("lists only documented endpoints", () => {

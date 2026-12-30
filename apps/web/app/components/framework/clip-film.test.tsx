@@ -83,9 +83,20 @@ async function mount() {
   const see = (ratio: number) =>
     act(async () =>
       observer()?.send({
+        isIntersecting: ratio > 0,
         intersectionRatio: ratio,
         intersectionRect: { height: ratio * 600 } as DOMRectReadOnly,
         rootBounds: { height: 900 } as DOMRectReadOnly,
+      }),
+    )
+  /** What Chromium sends when the film becomes `display: none`: everything is zero. */
+  const hide = () =>
+    act(async () =>
+      observer()?.send({
+        isIntersecting: false,
+        intersectionRatio: 0,
+        intersectionRect: { height: 0 } as DOMRectReadOnly,
+        rootBounds: { height: 0 } as DOMRectReadOnly,
       }),
     )
   return {
@@ -93,6 +104,7 @@ async function mount() {
     video,
     approach,
     see,
+    hide,
     label: () => button()?.getAttribute("aria-label"),
     press: () => act(async () => button()?.click()),
     fire: (type: string) => act(async () => video()?.dispatchEvent(new Event(type))),
@@ -195,6 +207,15 @@ it("plays, muted, while a third of it shows in a visible tab", async () => {
   await setHidden(true)
   expect(playing).toBe(false)
   await setHidden(false)
+  expect(playing).toBe(true)
+})
+
+it("pauses while another view of its card is chosen", async () => {
+  const film = await mountInView()
+  expect(playing).toBe(true)
+  await film.hide()
+  expect(playing).toBe(false)
+  await film.see(1)
   expect(playing).toBe(true)
 })
 

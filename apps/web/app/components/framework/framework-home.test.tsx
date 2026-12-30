@@ -14,6 +14,7 @@ import { capabilities } from "./capabilities"
 import { clipAvailable } from "./clips"
 import { currentArticles, isCurrentArticle } from "./current-articles"
 import { FrameworkHome } from "./FrameworkHome"
+import { BUILD_FILES, ROUTE_FILES } from "./file-lists"
 import { fixture } from "./fixtures"
 import { questions } from "./question-list"
 import { shotSize } from "./shots"
@@ -150,25 +151,73 @@ describe("the capabilities", () => {
     }
   })
 
-  it("show a film only where one exists, and nothing in its place where none does", async () => {
-    expect(
-      capabilities.filter(({ id, film }) => clipAvailable(id) && !film).map(({ id }) => id),
-      "a published film needs a description in capabilities.ts",
-    ).toEqual([])
-    const guarded = capabilities.find(({ id }) => id === "guarded")
-    if (!guarded) throw new Error("no guarded capability")
-    const code = await CodeFixture({ id: "approval" })
-    const media = (filmReady: boolean) => {
-      const card = document.createElement("div")
-      card.innerHTML = renderToStaticMarkup(
-        <CapabilitySection capability={guarded} code={code} filmReady={filmReady} />,
+  it("each open on their film, with the code and any capture one choice away", () => {
+    const views = Object.fromEntries(
+      capabilities.map(({ id }) => {
+        const inputs = all(`input[name="${id}-view"]`)
+        expect(
+          inputs
+            .filter((input) => input.hasAttribute("checked"))
+            .map((i) => i.getAttribute("value")),
+          id,
+        ).toEqual(["film"])
+        return [id, inputs.map((input) => text(input.closest("label")))]
+      }),
+    )
+    const two = ["Film", "Code"]
+    const three = [...two, "In Agent Workspace"]
+    expect(views).toEqual({
+      files: two,
+      guarded: three,
+      durable: two,
+      protocols: three,
+      visible: three,
+      tested: two,
+      shipped: two,
+    })
+    for (const { id, film } of capabilities) {
+      expect(clipAvailable(id), id).toBe(true)
+      const labels = all(`article [data-view="film"] video`).map((v) =>
+        v.getAttribute("aria-label"),
       )
-      return card
+      expect(labels).toContain(film)
+      expect(film).not.toContain("\u2014")
     }
-    expect(media(true).querySelector("video")).not.toBeNull()
-    const without = media(false)
-    expect(without.querySelector("video")).toBeNull()
-    expect(without.querySelector("pre")).not.toBeNull()
+  })
+
+  it("keep a folder's files with its code", () => {
+    const trees = all('[data-view="code"] ul').map((list) => all("li code", list).map(text))
+    expect(trees).toEqual(
+      [ROUTE_FILES, BUILD_FILES].map(({ files }) => files.map(({ path }) => path)),
+    )
+  })
+
+  it("open on the code, with no film to choose, until a film is published", async () => {
+    const card = (id: string) => {
+      const capability = capabilities.find((c) => c.id === id)
+      if (!capability) throw new Error(id)
+      const element = document.createElement("div")
+      element.innerHTML = renderToStaticMarkup(
+        <CapabilitySection capability={capability} code={<pre>code</pre>} filmReady={false} />,
+      )
+      expect(element.querySelector("video")).toBeNull()
+      return element
+    }
+    const choices = [...card("guarded").querySelectorAll("input")]
+    expect(choices.map((i) => [i.value, i.hasAttribute("checked")])).toEqual([
+      ["code", true],
+      ["shot", false],
+    ])
+    expect(card("tested").querySelector("input")).toBeNull()
+    expect(card("tested").querySelector("pre")).not.toBeNull()
+  })
+
+  it("hide every view but the chosen one, so a hidden film can't load or play", () => {
+    const css = readFileSync(resolve(__dirname, "framework.module.css"), "utf8")
+    for (const view of ["film", "code", "shot"])
+      expect(css).toContain(
+        `.views:has([value="${view}"]:checked) > [data-view]:not([data-view="${view}"])`,
+      )
   })
 
   it("show the app only in captures of what it does", () => {
@@ -196,18 +245,6 @@ describe("the capabilities", () => {
       ])
       expect(figure?.getAttribute("style")).toBe(`max-width:${natural}px`)
     }
-  })
-
-  it("open on the app, or on the code where a film already shows the app", () => {
-    const first = Object.fromEntries(
-      capabilities
-        .filter(({ shot }) => shot)
-        .map(({ id }) => [
-          id,
-          page.querySelector(`input[name="${id}-view"][checked]`)?.getAttribute("value"),
-        ]),
-    )
-    expect(first).toEqual({ guarded: "code", protocols: "shot", visible: "shot" })
   })
 })
 

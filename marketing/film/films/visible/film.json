@@ -1,0 +1,17 @@
+{
+  "name": "visible",
+  "title": "Visible",
+  "fps": 30,
+  "duration": 12.6,
+  "poster": 324,
+  "publish": "../../../../apps/web/public/media/framework",
+  "cuts": ["wide", "tall"],
+  "crf": { "wide": 25, "tall": 25 },
+  "limit": 600,
+  "beats": {
+    "events": [1.0, 2.9, 4.2, 6.1, 7.6],
+    "reply": 8.2,
+    "end": 9.0,
+    "back": 11.8
+  }
+}

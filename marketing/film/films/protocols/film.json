@@ -1,0 +1,22 @@
+{
+  "name": "protocols",
+  "title": "Open protocols",
+  "fps": 30,
+  "duration": 12.6,
+  "poster": 330,
+  "publish": "../../../../apps/web/public/media/framework",
+  "cuts": ["wide", "tall"],
+  "crf": { "wide": 25, "tall": 25 },
+  "limit": 600,
+  "beats": {
+    "first": 0.2,
+    "firstSend": 0.8,
+    "firstEvents": 1.5,
+    "firstEnd": 4.6,
+    "second": 5.2,
+    "secondSend": 5.7,
+    "secondEvents": 6.4,
+    "secondEnd": 9.3,
+    "back": 11.8
+  }
+}

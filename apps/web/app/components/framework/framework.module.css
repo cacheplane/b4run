@@ -141,9 +141,6 @@
 }
 .media {
   container-type: inline-size;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-4);
   min-width: 0;
 }
 .media figure {
@@ -215,7 +212,7 @@
   color: var(--color-ink-muted);
 }
 
-/* Code or the app. Radios, so it works before or without JavaScript. */
+/* The film, the code or the app. Radios, so it works before or without JavaScript. */
 .views {
   min-width: 0;
 }
@@ -229,22 +226,12 @@
   border-radius: var(--radius-pill);
   background: var(--color-surface-raised);
 }
-/* Under a film the choice shares the row its control is in. */
-@media (scripting: enabled) {
-  @container (min-width: 294px) {
-    .media > * + .views {
-      margin-top: calc(-1 * (var(--control-lg) + var(--space-4)));
-      pointer-events: none; /* The film's control lies under this box. */
-    }
-    .media > * + .views > * {
-      pointer-events: auto;
-    }
-  }
-}
 .viewPicker label {
   position: relative;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
+  min-width: var(--control-lg);
   min-height: var(--control-lg);
   padding-inline: var(--space-4);
   border-radius: var(--radius-pill);
@@ -278,9 +265,41 @@
     color: var(--color-ink);
   }
 }
-.views:has([value="shot"]:checked) [data-view="code"],
-.views:has([value="code"]:checked) [data-view="shot"] {
+.views:has([value="film"]:checked) > [data-view]:not([data-view="film"]),
+.views:has([value="code"]:checked) > [data-view]:not([data-view="code"]),
+.views:has([value="shot"]:checked) > [data-view]:not([data-view="shot"]) {
   display: none;
+}
+/* The control's row is mostly air, so it takes part of the card's own padding. */
+@media (scripting: enabled) {
+  .views > [data-view="film"] {
+    margin-bottom: calc(-1 * var(--space-4));
+  }
+}
+.codeView {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+}
+/* All three choices stay on one row in the narrowest card. */
+@container (max-width: 319px) {
+  .viewPicker label {
+    padding-inline: var(--space-3);
+  }
+}
+@container (max-width: 279px) {
+  .viewPicker {
+    gap: 0;
+  }
+  .viewPicker label {
+    padding-inline: var(--space-2);
+    font-size: var(--text-small);
+  }
+  .viewIn {
+    position: absolute;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
 }
 
 /* Quick start: three numbered steps, the middle one wider for its file. */
@@ -558,6 +577,9 @@
   }
   .capability {
     gap: var(--space-4);
+  }
+  .viewPicker {
+    margin-bottom: var(--space-3);
   }
   /* One step down for code, so a line shows about 35 characters. */
   .media pre,

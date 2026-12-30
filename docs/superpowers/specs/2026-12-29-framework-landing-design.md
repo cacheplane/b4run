@@ -41,7 +41,8 @@ have piled up around the agent. They give the page about 30 seconds.
 - Every claim is proved on the page by code or a recording of the real thing.
 - The page is the hub for the framework: each capability links to its doc page
   and, where one exists and is accurate, one blog post.
-- Phone height at 375px at most 9,000px (today 15,517px).
+- Phone height at 375px at most 12,500px (15,517px before). The limit was 9,000px; it was
+  raised because readable films and code on a phone matter more than the shorter page.
 
 ## Non-goals
 
@@ -227,6 +228,10 @@ PRs, both required for "done":
    without a film yet show their code panel full width. This PR may go live;
    the page must read as complete without the other films.
 2. **Films:** the remaining six films.
+
+Update, 2026-12-29: all eight films ship in one PR. Each capability has one place
+for its proof, with a switch: the film first, then the code and, where there is one,
+the Agent Workspace capture.
 
 ## Code and screenshots
 

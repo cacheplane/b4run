@@ -20,7 +20,7 @@ export interface Capability {
   /** 1-based lines to highlight. */
   readonly lines?: readonly number[]
   /** What the film shows. Read once the film exists (clips.ts). */
-  readonly film?: string
+  readonly film: string
   readonly shot?: Shot
   /** Files shown with the code, above it or below. */
   readonly files?: { readonly place: "above" | "below"; readonly list: FileList }
@@ -37,6 +37,7 @@ export const capabilities: readonly Capability[] = [
     title: "Files.",
     copy: "A folder is a route. A file in `tools/` is a tool: its name, comment and type are what the model sees.",
     code: "tool",
+    film: "The support-bot folder opens to tools/refundOrder.ts. The file's name, its comment and its input type move into a list headed What the model sees, as the tool's name, description and parameters.",
     files: { place: "above", list: ROUTE_FILES },
     links: [
       { label: "Routes", href: "/docs/routes", ctaId: "framework_files_routes" },
@@ -73,6 +74,7 @@ export const capabilities: readonly Capability[] = [
     title: "Durable.",
     copy: "Threads and checkpoints persist in SQLite by default, or in Postgres, and long-term memory is its own typed store. A run waiting on a tool approval survives a server restart when its stores do, and resumes when you answer.",
     code: "memory",
+    film: "Asked to refund order 1042, a run stops for approval. The server is stopped and started again with npx b4 start. The same request is still waiting. It is answered once, and the run ends with $48.00 refunded.",
     links: [
       { label: "Persistence", href: "/docs/persistence", ctaId: "framework_durable_persistence" },
       {
@@ -87,6 +89,7 @@ export const capabilities: readonly Capability[] = [
     title: "Open protocols.",
     copy: "Your agent speaks Agent Protocol and AG-UI under `b4 dev`, `b4 start` and the Node build, so a client of either one can drive it. Other targets serve less.",
     code: "protocol",
+    film: "One support-bot server answers the same question twice. First it streams events over Agent Protocol, then over AG-UI, and both end with the same reply.",
     shot: {
       file: "shot-thread.png",
       alt: "The Agent Workspace window. Asked whether three orders have shipped, the agent has listed two as sent and one as still being packed, and its reply is part way through. A box under it says Working, lookupOrder.",
@@ -111,6 +114,7 @@ export const capabilities: readonly Capability[] = [
     title: "Visible.",
     copy: "Over AG-UI, every tool call streams as a typed step, so a client can show the work. On routes that allow it, a client can ask an OpenAI or Anthropic model for a reply that matches its JSON Schema.",
     code: "reply",
+    film: "Asked to refund order 1042, a run streams b4.step events. lookupOrder, then refundOrder, go from running to completed, and the reply fills the two fields of the requested schema.",
     shot: {
       file: "shot-steps.png",
       alt: "The Agent Workspace window. The agent has checked and refunded order 1042. Under its reply, a list headed 2 steps names lookupOrder and refundOrder, each with a check mark.",
@@ -135,6 +139,7 @@ export const capabilities: readonly Capability[] = [
     title: "Tested.",
     copy: "Tests and evals replay saved model replies, scripted or recorded, instead of calling a model. Your tools really run, and a live run is a local opt-in.",
     code: "test",
+    film: "A test scripts the model's reply and expects the run to stop for approval. npx vitest run passes it in 347 milliseconds.",
     links: [
       { label: "Testing agents", href: "/docs/testing-agents", ctaId: "framework_tested_tests" },
       { label: "Evals", href: "/docs/evals", ctaId: "framework_tested_evals" },
@@ -145,6 +150,7 @@ export const capabilities: readonly Capability[] = [
     title: "Shipped.",
     copy: "One build writes a Node server and the files LangSmith deploys. Name Hono or Vercel in `build.targets` to build for those instead.",
     code: "build",
+    film: "npx b4 build finishes, and its files appear: three for Node and two for LangSmith.",
     files: { place: "below", list: BUILD_FILES },
     links: [
       {

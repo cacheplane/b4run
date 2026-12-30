@@ -7,6 +7,12 @@ Every film on b4.run, drawn in code and rendered to the website.
 | `save-to-running` | Home | `film.json` | 60 s, narrated |
 | `hero` | Framework, first screen | `films/hero/film.json` | 13 s, silent |
 | `guarded` | Framework, "Guarded" | `films/guarded/film.json` | 12 s, silent |
+| `files` | Framework, "Files" | `films/files/film.json` | 12 s, silent |
+| `durable` | Framework, "Durable" | `films/durable/film.json` | 13 s, silent |
+| `protocols` | Framework, "Open protocols" | `films/protocols/film.json` | 13 s, silent |
+| `visible` | Framework, "Visible" | `films/visible/film.json` | 13 s, silent |
+| `tested` | Framework, "Tested" | `films/tested/film.json` | 13 s, silent |
+| `shipped` | Framework, "Shipped" | `films/shipped/film.json` | 12 s, silent |
 
 The home film shows an agent that gets a new tool that needs approval, its snapshot
 reaching the hub, a private LangSmith preview building, and the agent asking in Agent
@@ -56,6 +62,7 @@ real run, copied as they are. When those change, change the film.
   in `packages/cli/src/lib/dev`. `--port 3000` is there because `b4 dev` alone picks a free port.
 - `guarded`: `src/AgentWorkspace.tsx`, the home film's own thread and approval card, given
   this film's times.
+- The other six: `SOURCES.md` in each film's `src/films` folder.
 
 ## The home film
 

@@ -1,0 +1,19 @@
+{
+  "name": "shipped",
+  "title": "Shipped",
+  "fps": 30,
+  "duration": 12,
+  "poster": 288,
+  "publish": "../../../../apps/web/public/media/framework",
+  "cuts": ["wide", "tall"],
+  "crf": { "wide": 25, "tall": 25 },
+  "limit": 600,
+  "beats": {
+    "type": 0.6,
+    "run": 1.7,
+    "built": 2.3,
+    "files": 4.0,
+    "fileGap": 0.45,
+    "back": 11.2
+  }
+}
