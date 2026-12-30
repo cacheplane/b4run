@@ -14,15 +14,15 @@ export const PHONE_SHOTS: Readonly<
   Record<PhoneShotId, { readonly alt: string; readonly caption: string }>
 > = {
   threads: {
-    alt: "The iPhone app's list of threads, with the state of each one.",
+    alt: "The iPhone app's list of threads. One needs you, one is working and four have finished. The one that needs you asks to run a command, with buttons to allow it once or deny it.",
     caption: "Your threads",
   },
   thread: {
-    alt: "A thread open in the iPhone app, with a message and the agent's answer.",
+    alt: "A thread open in the iPhone app. Its one step is opened to show the command it ran and what came back, above the agent's answer.",
     caption: "One thread",
   },
   approval: {
-    alt: "A thread in the iPhone app where the agent is waiting for an answer to a request.",
+    alt: "A thread in the iPhone app where the agent wants to run a command and waits for an answer, with buttons to allow it or deny it.",
     caption: "A request, waiting",
   },
   pair: {

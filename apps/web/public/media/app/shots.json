@@ -23,7 +23,10 @@
     "shot-together.png": {
       "trueWindowCapture": true,
       "scale": 2,
-      "windowPoints": [856, 535],
+      "windowPoints": [
+        856,
+        535
+      ],
       "date": "2026-12-29",
       "state": "Settings, Connections page. One B4 agent (named Support bot), one Codex and one Claude Code connection.",
       "note": "The account emails, the plan and the usage figures come from the scripted stand-ins, not from an account. The B4 connection is labelled Agent Protocol by the app.",
@@ -34,7 +37,10 @@
     "shot-attended.png": {
       "trueWindowCapture": true,
       "scale": 2,
-      "windowPoints": [960, 600],
+      "windowPoints": [
+        960,
+        600
+      ],
       "date": "2026-12-29",
       "state": "Sidebar open. The tiles read Need you 1, Working 1, Finished 4. The card asks to run npm test -- checkout in a Codex thread and can be answered in the sidebar while another thread is open.",
       "note": "The five other threads are two Codex, two Claude Code and one B4. The sidebar does not name the kind of agent on a row.",
@@ -45,7 +51,10 @@
     "shot-readable.png": {
       "trueWindowCapture": true,
       "scale": 2,
-      "windowPoints": [960, 600],
+      "windowPoints": [
+        960,
+        600
+      ],
       "date": "2026-12-29",
       "state": "A finished Claude Code thread with its one step opened to Input and Output.",
       "note": "The command really ran in the sample folder and the output is what it printed. B4 threads show only a tool's name and status when opened, so this shot is not a B4 thread.",
@@ -56,7 +65,10 @@
     "shot-organized.png": {
       "trueWindowCapture": true,
       "scale": 2,
-      "windowPoints": [1000, 625],
+      "windowPoints": [
+        1000,
+        625
+      ],
       "date": "2026-12-29",
       "state": "The command palette over an empty new thread, with \"guide\" typed. Three titles match: one renamed and pinned, one working, one archived.",
       "note": "The palette marks the archived thread. It does not mark the renamed or pinned one.",
@@ -67,7 +79,10 @@
     "shot-saved.png": {
       "trueWindowCapture": true,
       "scale": 2,
-      "windowPoints": [604, 520],
+      "windowPoints": [
+        604,
+        520
+      ],
       "date": "2026-12-29",
       "state": "The Project sync sheet on its own, showing Snapshot history of a B4 project after two edits. Generations 3 and 2 are in view, each with Restore.",
       "note": "Snapshots were made by the app's own watcher after real edits to the sample project. Backup only, so each row says Private preview, disabled.",
@@ -78,13 +93,46 @@
     "shot-previewed.png": {
       "trueWindowCapture": true,
       "scale": 2,
-      "windowPoints": [604, 520],
+      "windowPoints": [
+        604,
+        520
+      ],
       "date": "2026-12-29",
       "state": "The Project sync sheet on its own. One project, changelog-bot, started with private previews requested. It reads Last preview, queued.",
       "note": "The hub queued the request. No preview worker ran and nothing was built or deployed to LangSmith.",
       "appCommit": "82882a70869245fc92fe6dd4abac8b90b7d4fd53",
       "width": 1208,
       "height": 1040
+    },
+    "iphone-threads.png": {
+      "trueScreenCapture": true,
+      "device": "iPhone 17 Pro simulator, iOS 26.5",
+      "date": "2026-12-29",
+      "state": "The thread list after pairing. Tiles read Need you 1, Working 1, Finished 4. A Codex thread asks to run a command, with Allow once and Deny on its card.",
+      "note": "The iOS app built unmodified from b4app and paired by link to the same local hub, demo account and scripted stand-ins as the Mac captures. Full screen from simctl, status bar set to 9:41. Nothing drawn or cropped.",
+      "appCommit": "2cea3dfd3413d5e88d658591cbbcbc20fd0c8378",
+      "width": 1206,
+      "height": 2622
+    },
+    "iphone-thread.png": {
+      "trueScreenCapture": true,
+      "device": "iPhone 17 Pro simulator, iOS 26.5",
+      "date": "2026-12-29",
+      "state": "A finished Claude Code thread, with its one step opened to Input and Output above the answer.",
+      "note": "The iOS app built unmodified from b4app and paired by link to the same local hub, demo account and scripted stand-ins as the Mac captures. Full screen from simctl, status bar set to 9:41. Nothing drawn or cropped.",
+      "appCommit": "2cea3dfd3413d5e88d658591cbbcbc20fd0c8378",
+      "width": 1206,
+      "height": 2622
+    },
+    "iphone-approval.png": {
+      "trueScreenCapture": true,
+      "device": "iPhone 17 Pro simulator, iOS 26.5",
+      "date": "2026-12-29",
+      "state": "A Codex thread waiting for an answer: The agent wants to run a command, with Allow once, Allow for session (cut short by the app) and Deny.",
+      "note": "The iOS app built unmodified from b4app and paired by link to the same local hub, demo account and scripted stand-ins as the Mac captures. Full screen from simctl, status bar set to 9:41. Nothing drawn or cropped.",
+      "appCommit": "2cea3dfd3413d5e88d658591cbbcbc20fd0c8378",
+      "width": 1206,
+      "height": 2622
     }
   }
 }
