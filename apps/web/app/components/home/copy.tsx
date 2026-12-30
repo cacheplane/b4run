@@ -144,7 +144,7 @@ export const macSections: readonly MacSection[] = [
     id: "attended",
     title: "Attended.",
     lead: "See which agents need you.",
-    copy: "The sidebar counts the threads that need you, are working or have finished. Approve a short Codex or Claude Code command from its card, without opening the thread.",
+    copy: "The sidebar counts the threads that need you, are working or have finished. Approve a Codex or Claude Code command from its card in the sidebar, or in the thread itself.",
     link: {
       href: "/docs/app/first-conversation#respond-when-the-agent-needs-you",
       label: "How to answer an agent",
