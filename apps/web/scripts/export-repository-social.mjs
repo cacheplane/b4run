@@ -16,17 +16,17 @@ const logo = await readFile(
 const logoBody = logo.slice(logo.indexOf(">") + 1, logo.lastIndexOf("</svg>"))
 const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="0 0 1280 640" role="img" aria-labelledby="title desc">
 <title id="title">B4.run: Ridiculous speed. Readable code.</title>
-<desc id="desc">An agent framework, the way I'd build it. Paper Relay repository social card.</desc>
-<rect width="1280" height="640" fill="#f5f4f0"/>
+<desc id="desc">An agent framework, the way I'd build it. Repository social card.</desc>
+<rect width="1280" height="640" fill="#ffffff"/>
 <svg x="72" y="56" width="194" height="43" viewBox="-5 -5 522 115">${logoBody}</svg>
-<g font-family="Inter, sans-serif" font-weight="600" fill="#111111">
+<g font-family="Hanken Grotesk, sans-serif" font-weight="600" fill="#111111">
 <text x="72" y="270" font-size="88" letter-spacing="-4">Ridiculous speed.</text>
 <text x="72" y="365" font-size="88" letter-spacing="-4">Readable code.</text>
 <text x="72" y="556" font-size="24">An agent framework, the way I'd build it.</text>
-<text x="1100" y="556" font-size="24">b4.run</text>
+<text x="1208" y="556" font-size="24" text-anchor="end" fill="#5d5d5d">b4.run</text>
 </g>
 <circle cx="1124" cy="280" r="54" fill="#b4ce37"/>
-<path d="M72 510H1208" stroke="#d6d6cc"/>
+<path d="M72 510H1208" stroke="#e8e8e8"/>
 </svg>\n`
 try {
   // Use the checked-in fonts, not whichever fonts happen to be installed locally.

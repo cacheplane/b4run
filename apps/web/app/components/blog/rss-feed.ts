@@ -57,7 +57,7 @@ export function buildRssFeed(posts: readonly Post[], opts: BuildOpts): string {
     <title>B4.run</title>
     <link>${siteUrl}/blog</link>
     <atom:link href="${siteUrl}/blog/rss.xml" rel="self" type="application/rss+xml"/>
-    <description>Writing on the agent stack, type-safety, and the tools we're building.</description>
+    <description>Notes from building B4.run: releases, how the framework works, and what we learned building agents with it.</description>
     <language>en</language>
 ${items}
   </channel>

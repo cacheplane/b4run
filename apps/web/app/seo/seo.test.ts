@@ -40,7 +40,7 @@ const GETTING_STARTED_PATH = "/docs/getting-started"
 const GETTING_STARTED_DESCRIPTION =
   "Build your first B4.run agent: scaffold the basic template, write a typed tool, run it with a real model, and test it offline."
 const BLOG_INDEX_DESCRIPTION =
-  "Writing on the agent stack, type-safety, and the tools we're building."
+  "Notes from building B4.run: releases, how the framework works, and what we learned building agents with it."
 const PRODUCTION_AS_OF = "2026-08-26"
 const HOME_TITLE = "B4.run: Dropbox for agents"
 const HOME_DESCRIPTION =

@@ -97,6 +97,12 @@ export default agent({
 })
 ```
 
+## Run your agents in Agent Workspace
+
+[Agent Workspace](https://b4.run/app) is the Mac app for B4.run. It runs the
+agents you build here beside Codex and Claude Code, and shows which ones need
+you. An iPhone app follows them when you are away from the Mac.
+
 ## How B4.run fits
 
 | Layer | Role |
