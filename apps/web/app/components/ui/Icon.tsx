@@ -1,6 +1,27 @@
 import type { ReactNode, SVGProps } from "react"
 
 const GLYPHS = {
+  window: <path d="M3 4h18v16H3zM3 9h18M9 9v11" />,
+  agents: (
+    <>
+      <circle cx="8" cy="8" r="4" />
+      <path d="M1 21v-2a6 5 0 0 1 6-5h2a6 5 0 0 1 6 5v2M16 4a4 4 0 0 1 0 8m2 2a6 5 0 0 1 5 5v2" />
+    </>
+  ),
+  download: <path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5" />,
+  upload: <path d="M12 15V3M7 8l5-5 5 5M4 16v5h16v-5" />,
+  phone: (
+    <>
+      <rect x="6" y="2" width="12" height="20" rx="2" />
+      <path d="M11 18h2" />
+    </>
+  ),
+  code: <path d="m6 7-5 5 5 5m12-10 5 5-5 5M14 4l-4 16" />,
+  folder: <path d="M2 5h8l2 3h10v12H2z" />,
+  terminal: <path d="m4 6 6 6-6 6m9 0h7" />,
+  settings: <path d="M3 7h4m4 0h10M3 17h10m4 0h4M7 5h4v4H7zM13 15h4v4h-4z" />,
+  star: <path d="m12 2 3 6.5 7 1-5 5 1.2 7L12 18l-6.2 3.5 1.2-7-5-5 7-1z" />,
+
   copy: (
     <>
       <rect x="9" y="9" width="13" height="13" />

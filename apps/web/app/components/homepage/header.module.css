@@ -9,6 +9,7 @@
   border-bottom: 1px solid var(--color-rule);
 }
 .bar {
+  position: relative;
   display: flex;
   align-items: center;
   gap: var(--space-8);
@@ -29,60 +30,199 @@
   outline-offset: 4px;
 }
 
-/* The desktop bar, from 768px. Nothing in it may wrap. Below 1024px the
-   secondary items give way: search loses its label, GitHub is in the footer. */
 .nav {
   display: none;
   flex: 1;
+  align-self: stretch;
   align-items: center;
   justify-content: space-between;
   white-space: nowrap;
 }
 .links,
-.actions {
+.actions,
+.group,
+.github,
+.link,
+.panelFooter,
+.chip,
+.item strong {
   display: flex;
   align-items: center;
 }
-.links {
-  gap: var(--space-5);
+.links,
+.group {
+  align-self: stretch;
 }
+.links,
 .actions {
-  gap: var(--space-2);
+  gap: var(--space-6);
 }
-.link {
-  display: inline-flex;
-  align-items: center;
+.link,
+.github {
   min-height: var(--control-md);
-  /* Room for the focus ring, cancelled so the text stays on the grid. */
-  margin-inline: calc(-1 * var(--space-2));
-  padding-inline: var(--space-2);
-  border-radius: var(--radius-control);
-  font-size: var(--text-control);
-  font-weight: 500;
+  gap: var(--space-1);
   color: var(--color-ink-muted);
+  font-size: var(--text-control);
+  font-weight: 600;
+  border-radius: var(--radius-control);
   text-decoration: none;
-  transition: color 150ms var(--ease-out);
+  cursor: pointer;
 }
-.link[aria-current="page"] {
+.github {
+  font-variant-numeric: tabular-nums;
   color: var(--color-ink);
 }
-@media (hover: hover) {
-  .link:hover {
-    color: var(--color-ink);
+.github svg:first-child {
+  margin-right: var(--space-1);
+}
+.link svg {
+  rotate: 90deg;
+  transition: rotate 140ms ease-out;
+}
+.link[aria-expanded="true"] svg {
+  rotate: 270deg;
+}
+.link[aria-expanded="true"],
+.link[data-active],
+.link[aria-current] {
+  color: var(--color-ink);
+}
+.link[data-active],
+.link[aria-current] {
+  text-decoration: underline;
+  text-underline-offset: 6px;
+  text-decoration-thickness: 2px;
+  text-decoration-color: var(--color-relay);
+}
+/* Trigger and panel share the bar as their offset parent. Bridge the
+   bottom of the row so slow diagonal pointer movements stay inside. */
+.shell {
+  --width: 38rem;
+  position: absolute;
+  top: calc(100% - var(--space-3));
+  padding-top: var(--space-3);
+  width: var(--width);
+  left: min(var(--trigger-left), 100% - var(--site-gutter) - var(--width));
+  white-space: normal;
+}
+.shell[data-columns="3"] {
+  --width: 56rem;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .panel {
+    animation: arrive 140ms ease-out;
+  }
+  @keyframes arrive {
+    from {
+      opacity: 0;
+      transform: translateY(-4px);
+    }
   }
 }
-/* An underline as well as the colour, as in the mobile menu. */
-.link[aria-current="page"] {
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 6px;
+@media (min-width: 64rem) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .columns {
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+  }
 }
-.secondary {
-  display: none;
+@media (max-width: 63.999rem) {
+  .panel {
+    padding-block: var(--space-4) var(--space-8);
+  }
 }
-/* On a phone Download shows where the bar has room for it beside the logo and two
-   44px icons (a 360px screen); on a narrower one it is in the menu. A container
-   query, because it is the bar's room that decides. */
+.shell .panel {
+  max-height: calc(100dvh - var(--header-h) - var(--space-4));
+  overflow: auto;
+  background: var(--color-page);
+  border: 1px solid var(--color-rule-strong);
+  border-radius: var(--radius-menu);
+  padding: var(--space-4);
+}
+.columns,
+.grid,
+.column {
+  display: grid;
+  gap: var(--space-1);
+  align-content: start;
+}
+.columns {
+  gap: var(--space-4);
+}
+.heading {
+  margin: var(--space-2) var(--space-3);
+  font: 600 var(--text-micro) var(--font-mono);
+  color: var(--color-ink-muted);
+}
+.item {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border-radius: var(--radius-control);
+  text-decoration: none;
+  color: var(--color-ink);
+  font-size: var(--text-small);
+  line-height: var(--text-small--line-height);
+}
+.item strong {
+  gap: var(--space-1);
+  flex-wrap: wrap;
+}
+.item small {
+  background: var(--color-relay-tint);
+  color: var(--color-relay-ink);
+  padding-inline: var(--space-1);
+  border-radius: var(--radius-control);
+  font-size: var(--text-micro);
+}
+.chip {
+  justify-content: center;
+  background: var(--color-surface);
+  color: var(--color-ink);
+  flex: none;
+  width: var(--space-8);
+  height: var(--space-8);
+  border-radius: var(--radius-control);
+}
+.description {
+  display: block;
+  color: var(--color-ink-muted);
+}
+.panelFooter {
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-3) 0;
+  margin-top: var(--space-3);
+  border-top: 1px solid var(--color-rule);
+  font-size: var(--text-small);
+  font-weight: 600;
+  color: var(--color-ink);
+  text-decoration: none;
+}
+.panelFooter .chip {
+  background: var(--color-relay);
+}
+.item:focus-visible {
+  background: var(--color-relay-tint);
+}
+@media (hover: hover) {
+  .item:hover {
+    background: var(--color-relay-tint);
+  }
+  .item:hover .chip {
+    background: var(--color-page);
+  }
+  .link:hover,
+  .github:hover {
+    color: var(--color-ink);
+  }
+  .github:hover,
+  .panelFooter:hover {
+    text-decoration: underline;
+  }
+}
 .phoneDownload {
   display: none;
   margin-right: var(--space-1);
@@ -112,13 +252,7 @@
      not the target's, sits on the gutter. */
   margin-right: calc(-1 * var(--space-3));
 }
-/* Tablets are touch screens: the full 44px target until 1024px. */
-@media (max-width: 63.999rem) {
-  .link {
-    min-height: var(--control-lg);
-  }
-}
-@media (min-width: 48rem) {
+@media (min-width: 64rem) {
   .nav {
     display: flex;
   }
@@ -126,15 +260,6 @@
     display: none;
   }
 }
-@media (min-width: 64rem) {
-  .links {
-    gap: var(--space-6);
-  }
-  .secondary {
-    display: inline-flex;
-  }
-}
-
 /* The mobile menu. Its bar is the header's, rule included, and stays put while
    the sheet scrolls, so × replaces ☰ and the logo does not move. */
 .menuBar {
@@ -155,6 +280,9 @@
 }
 /* Rows: large type, a hairline between, at least 44px. */
 .menuLink {
+  width: 100%;
+  gap: var(--space-2);
+  cursor: pointer;
   display: flex;
   align-items: center;
   min-height: var(--space-14);

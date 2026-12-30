@@ -1,13 +1,13 @@
 "use client"
 
-import Link from "next/link"
 import { usePathname } from "next/navigation"
+import { useEffect, useState } from "react"
 import { BrandLogo } from "./BrandLogo"
-import { DocsSearch, SearchShortcutHint } from "./docs/DocsSearch"
-import { loadDocsSearchIndex, openDocsSearch } from "./docs/docs-search-events"
+import { DesktopLinks } from "./DesktopLinks"
+import { DocsSearch } from "./docs/DocsSearch"
 import styles from "./homepage/header.module.css"
 import { MobileMenu } from "./MobileMenu"
-import { DOWNLOAD_PATH, type SiteNavLink, siteNavFor } from "./site-links"
+import { DOWNLOAD_PATH } from "./site-links"
 import { Button } from "./ui/Button"
 import { Icon } from "./ui/Icon"
 import { SiteLink } from "./ui/SiteLink"
@@ -30,97 +30,51 @@ function GitHubIcon() {
   )
 }
 
-const preloadSearch = () => void loadDocsSearchIndex().catch(() => {})
-
-function MobileDocsSearchButton() {
-  return (
-    <button
-      type="button"
-      onClick={openDocsSearch}
-      onPointerEnter={preloadSearch}
-      onFocus={preloadSearch}
-      aria-label="Search docs"
-      aria-haspopup="dialog"
-      aria-keyshortcuts="Meta+K Control+K /"
-      data-mobile-docs-search
-      data-ui="icon-button"
-    >
-      <Icon name="search" size="md" />
-    </button>
-  )
-}
-
-/** Desktop header search, for pages without the docs sidebar's search field. */
-function HeaderSearchButton() {
-  return (
-    <Button
-      variant="ghost"
-      size="md"
-      onClick={openDocsSearch}
-      onPointerEnter={preloadSearch}
-      onFocus={preloadSearch}
-      aria-haspopup="dialog"
-      aria-keyshortcuts="Meta+K Control+K /"
-      data-header-docs-search
-    >
-      <Icon name="search" />
-      {/* The label is the button's name, so below 1024px it is hidden from view only. */}
-      <span className="max-lg:sr-only">Search docs</span>
-      <SearchShortcutHint className={styles.secondary ?? ""} />
-    </Button>
-  )
-}
-
-function NavLink({ link }: { readonly link: SiteNavLink }) {
-  return (
-    <Link
-      href={link.href}
-      data-cta-id={link.headerCtaId}
-      className={styles.link}
-      {...(link.active ? { "aria-current": "page" as const } : {})}
-    >
-      {link.label}
-    </Link>
-  )
-}
-
-interface HeaderInnerProps {
-  readonly repoUrl: string
-}
-
-export function HeaderInner({ repoUrl }: HeaderInnerProps) {
+export function HeaderInner({ repoUrl }: { readonly repoUrl: string }) {
   const pathname = usePathname()
-
-  // Same header everywhere; only its width tracks the page layout underneath:
-  // docs run edge to edge beside their sidebar, everything else (the home page,
-  // the blog, the text pages) sits in the shared container with the footer.
-  const layout = pathname.startsWith("/docs") ? "docs" : "site"
-
+  const [stars, setStars] = useState<string | null>(null)
+  useEffect(() => {
+    const controller = new AbortController()
+    void fetch("/api/github-stars", { signal: controller.signal })
+      .then((response) => response.json())
+      .then(({ stars }) => {
+        if (Number.isSafeInteger(stars) && stars >= 0) setStars(stars.toLocaleString("en-US"))
+      })
+      .catch(() => {})
+    return () => controller.abort()
+  }, [])
+  const count =
+    stars !== null ? (
+      <>
+        <Icon name="star" />
+        {stars}
+      </>
+    ) : null
   return (
-    <header data-layout={layout} data-signal-surface="header" className={styles.header}>
+    <header
+      data-layout={pathname.startsWith("/docs") ? "docs" : "site"}
+      data-signal-surface="header"
+      className={styles.header}
+    >
       <div data-ui="container" className={styles.bar}>
         <BrandLogo variant="dark" />
         <nav aria-label="Main" className={styles.nav}>
-          <div className={styles.links}>
-            {siteNavFor(pathname).map((link) => (
-              <NavLink key={link.label} link={link} />
-            ))}
-          </div>
+          <DesktopLinks key={pathname} pathname={pathname} />
           <div className={styles.actions}>
-            {pathname.startsWith("/docs") ? null : <HeaderSearchButton />}
-            <span className={styles.secondary}>
-              <SiteLink
-                href={repoUrl}
-                aria-label="GitHub (opens in a new tab)"
-                data-cta-id="header_github"
-                data-no-arrow
-                data-ui="icon-button"
-              >
-                <GitHubIcon />
-              </SiteLink>
-            </span>
-            {/* Ink on every page: lime belongs to the download button in a page's
-                own content, and this one is always in view beside it. */}
+            <SiteLink
+              href={repoUrl}
+              aria-label={
+                stars === null
+                  ? "GitHub (opens in a new tab)"
+                  : `GitHub, ${stars} stars (opens in a new tab)`
+              }
+              data-cta-id="header_github"
+              data-no-arrow
+              className={styles.github}
+            >
+              <GitHubIcon />
+              {count}
+            </SiteLink>
             <Button href={DOWNLOAD_PATH} size="md" data-cta-id="header_download">
               Download
             </Button>
@@ -132,12 +86,9 @@ export function HeaderInner({ repoUrl }: HeaderInnerProps) {
               Download
             </Button>
           </span>
-          <MobileDocsSearchButton />
-          <MobileMenu />
+          <MobileMenu count={count} />
         </div>
       </div>
-      {/* One search dialog for the whole site: Cmd/Ctrl-K and "/" work on
-          every page, and every trigger above opens this instance. */}
       <DocsSearch />
     </header>
   )
