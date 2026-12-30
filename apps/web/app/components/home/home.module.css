@@ -579,6 +579,7 @@
 }
 .why > li {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   overflow: hidden;
   border-radius: var(--radius-panel);
   background: var(--color-surface);
@@ -668,10 +669,13 @@
 }
 .sceneHub {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-4);
 }
 .sceneHub code {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
   gap: var(--space-1);
   padding: var(--space-3) var(--space-4);
   border: 1px solid var(--color-panel-rule);
