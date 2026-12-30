@@ -9,7 +9,7 @@ describe("MobileMenu modal behavior", () => {
     expect(source).toContain(".showModal()")
     expect(source).toContain("onCancel=")
     expect(source).toContain("triggerRef.current?.focus()")
-    expect(source).toContain('matchMedia("(min-width: 48rem)")')
+    expect(source).toContain('matchMedia("(min-width: 64rem)")')
     expect(source).toContain('addEventListener("change"')
     expect(source).not.toContain("opacity-0 pointer-events-none")
   })
@@ -19,11 +19,11 @@ describe("MobileMenu content", () => {
   it("puts the documentation before the site links, for a reader already in the docs", () => {
     const docs = source.indexOf("<MobileDocsNav")
     expect(docs).toBeGreaterThan(0)
-    expect(docs).toBeLessThan(source.indexOf("siteNavFor(pathname).map"))
+    expect(docs).toBeLessThan(source.indexOf("NAV_PANELS.map"))
   })
 
   it("shares the header's links and adds Download and the scaffold command", () => {
-    expect(source).toContain("siteNavFor(pathname)")
+    expect(source).toContain("NAV_PANELS")
     expect(source).toContain('data-cta-id="header_download"')
     expect(source).toContain('command="npm create b4-app@latest my-agent"')
   })

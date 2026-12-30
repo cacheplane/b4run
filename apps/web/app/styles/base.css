@@ -102,10 +102,9 @@ body:has([data-docs-layout]) [data-site-footer] {
   transform: none;
 }
 
-/* A keyboard hint means nothing on a touch screen. Unlayered, so it also beats
-   the header's CSS module. */
+/* A keyboard hint means nothing on a touch screen. */
 @media (pointer: coarse) {
-  :is([data-docs-search-trigger], [data-header-docs-search]) kbd {
+  [data-docs-search-trigger] kbd {
     display: none;
   }
 }

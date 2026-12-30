@@ -160,8 +160,9 @@ const SCRIPT_PIN_PATH = path.join(ROOT, SCRIPT_PIN_FIXTURE)
 // Repinned for content-only edits to existing CI and analytics files.
 // Repinned for paired public reads of immutable release assets.
 // Repinned for bounded Git batches for exact-commit workspace inventories.
+// Repinned for bounded registry reads of immutable published releases.
 const STARTING_SCRIPT_PIN_SHA256 =
-  "f7b8fea8f550140a535a692ed21faa4f99f0e2ba268118cccbf62e3ff7f5fabe"
+  "201c34621197c12d4ca9c1856906db66a6269818a6bc86c28621764f4d95436b"
 const SHA256_HEX = /^[0-9a-f]{64}$/u
 const workflowExpression = (value) => `\${{ ${value} }}`
 const SCRIPT_REFERENCE = /(?:^|[\s;&|"'(])(scripts\/[\w.-]+(?:\/[\w.-]+)*)/gu
@@ -4596,6 +4597,8 @@ test("root scripts retain the controller surfaces without legacy publication com
       registrations.map((match) => match[1]),
       [index === 0 ? "before" : "after"],
     )
+    // Keep the two full real-fence passes on the shorter worker exactly once.
+    assert.equal(source.match(/^test\("real fence HTTP recovery includes/gmu)?.length ?? 0, index)
   }
   assert.equal(
     packageJson.scripts["test:release-fault-harness"],

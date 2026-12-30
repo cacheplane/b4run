@@ -40,8 +40,8 @@ export function createNpmReader(options = {}) {
       assertExactVersion(version)
       return observePackageVersion({ ...context, name, version, signal })
     },
-    downloadRegistryTarball({ tarballUrl, signal }) {
-      return downloadRegistryTarball({ ...context, tarballUrl, signal })
+    downloadRegistryTarball({ tarballUrl, signal, maximumBytes }) {
+      return downloadRegistryTarball({ ...context, tarballUrl, signal, maximumBytes })
     },
   }
 }
@@ -306,7 +306,7 @@ function assertExactVersion(version) {
   }
 }
 
-async function downloadRegistryTarball({ registry, http, tarballUrl, signal }) {
+async function downloadRegistryTarball({ registry, http, tarballUrl, signal, maximumBytes }) {
   assertInputByteLength(tarballUrl, MAX_REGISTRY_URL_BYTES, "npm registry tarball URL")
   const url = sameOriginUrl(tarballUrl, registry)
   if (url === null) {
@@ -315,6 +315,7 @@ async function downloadRegistryTarball({ registry, http, tarballUrl, signal }) {
   const response = await http.getBinary({
     url,
     headers: { Accept: "application/octet-stream" },
+    ...(maximumBytes === undefined ? {} : { maxResponseBytes: maximumBytes }),
     ...(signal === undefined ? {} : { signal }),
   })
   if (response.status !== "OK" && response.status !== "HTTP_ERROR") {

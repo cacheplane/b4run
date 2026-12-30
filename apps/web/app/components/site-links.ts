@@ -1,4 +1,5 @@
 import type { CtaId } from "../lib/analytics/events"
+import type { IconName } from "./ui/Icon"
 
 /**
  * Destinations the site links to from more than one place, and the primary
@@ -17,24 +18,168 @@ export const DOWNLOAD_PATH = "/app/download"
 
 export const BRAND_KIT_PATH = "/brand/b4-run-brand-assets.zip"
 
-export interface SiteNavLink {
-  readonly label: string
-  readonly href: string
-  readonly headerCtaId: CtaId
-  readonly active: boolean
+interface NavItem {
+  label: string
+  description: string
+  href: string
+  icon: IconName
+  soon?: boolean
+  cta?: CtaId
 }
-
-const SITE_NAV = [
-  { label: "Agent Workspace", href: DOWNLOAD_PATH, headerCtaId: "header_agent_workspace" },
-  { label: "Framework", href: "/framework", headerCtaId: "header_framework" },
-  { label: "Docs", href: "/docs", headerCtaId: "header_get_started" },
-  { label: "Blog", href: "/blog", headerCtaId: "header_blog" },
-] as const
-
-/** The primary links, with the one covering `pathname` marked active. */
-export function siteNavFor(pathname: string): readonly SiteNavLink[] {
-  return SITE_NAV.map((link) => ({
-    ...link,
-    active: pathname === link.href || pathname.startsWith(`${link.href}/`),
-  }))
+export interface NavPanelData {
+  label: string
+  path: string
+  columns: { heading?: string; items: NavItem[] }[]
+  footer: { label: string; href: string; cta?: CtaId }
 }
+export const NAV_PANELS: NavPanelData[] = [
+  {
+    label: "Agent Workspace",
+    path: "/app",
+    columns: [
+      {
+        items: [
+          {
+            label: "Overview",
+            href: "/#capabilities-title",
+            icon: "window",
+            description: "See Agent Workspace in action.",
+            cta: "header_agent_workspace",
+          },
+          {
+            label: "Supported agents",
+            href: "/#agents-title",
+            icon: "agents",
+            description: "Codex, Claude Code and B4.",
+          },
+          {
+            label: "Install and sign in",
+            href: "/docs/app/install",
+            icon: "download",
+            description: "Set up your Mac and account.",
+          },
+          {
+            label: "iPhone companion",
+            href: "/docs/app/iphone",
+            icon: "phone",
+            description: "Follow work on the go.",
+            soon: true,
+          },
+        ],
+      },
+    ],
+    footer: { label: "Workspace docs", href: "/docs/app" },
+  },
+  {
+    label: "Framework",
+    path: "/framework",
+    columns: [
+      {
+        items: [
+          {
+            label: "Overview",
+            href: "/framework",
+            icon: "code",
+            description: "Build agents in TypeScript.",
+            cta: "header_framework",
+          },
+          {
+            label: "Agent tour",
+            href: "/framework#first-agent",
+            icon: "folder",
+            description: "Explore an agent folder, file by file.",
+          },
+          {
+            label: "Examples",
+            href: "https://github.com/cacheplane/b4run/tree/main/examples",
+            icon: "copy",
+            description: "Browse projects on GitHub.",
+          },
+          {
+            label: "Live demo",
+            href: NAVLOG_DEMO_URL,
+            icon: "play",
+            description: "Try the Navlog flight planner.",
+          },
+        ],
+      },
+    ],
+    footer: { label: "Get started", href: "/docs/getting-started" },
+  },
+  {
+    label: "Docs",
+    path: "/docs",
+    columns: [
+      {
+        heading: "Agent Workspace",
+        items: [
+          {
+            label: "Workspace guide",
+            href: "/docs/app",
+            icon: "window",
+            description: "Learn how the Mac app works.",
+          },
+          {
+            label: "First conversation",
+            href: "/docs/app/first-conversation",
+            icon: "chat",
+            description: "Send a message to an agent.",
+          },
+          {
+            label: "Troubleshooting",
+            href: "/docs/app/troubleshooting",
+            icon: "info",
+            description: "Fix common setup issues.",
+          },
+        ],
+      },
+      {
+        heading: "Framework",
+        items: [
+          {
+            label: "Framework quickstart",
+            href: "/docs/getting-started",
+            icon: "play",
+            description: "Run your first TypeScript agent.",
+          },
+          {
+            label: "Recipes",
+            href: "/docs/recipes",
+            icon: "page",
+            description: "Follow step-by-step examples.",
+          },
+          {
+            label: "Deployment",
+            href: "/docs/deployment",
+            icon: "upload",
+            description: "Compare hosting options.",
+          },
+        ],
+      },
+      {
+        heading: "Reference",
+        items: [
+          {
+            label: "API reference",
+            href: "/docs/api",
+            icon: "code",
+            description: "Look up packages and exports.",
+          },
+          {
+            label: "CLI reference",
+            href: "/docs/cli",
+            icon: "terminal",
+            description: "Find commands and flags.",
+          },
+          {
+            label: "Configuration",
+            href: "/docs/configuration",
+            icon: "settings",
+            description: "Check settings and defaults.",
+          },
+        ],
+      },
+    ],
+    footer: { label: "All documentation", href: "/docs", cta: "header_get_started" },
+  },
+]
