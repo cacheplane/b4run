@@ -1,5 +1,18 @@
 # @dawn-example/research-server
 
+## 0.0.53
+
+### Patch Changes
+
+- Updated dependencies [48bef64]
+  - @b4run/cli@0.15.19
+  - @b4run/memory-pgvector@0.15.19
+  - @b4run/postgres-storage@0.15.19
+  - @b4run/core@0.15.19
+  - @b4run/langchain@0.15.19
+  - @b4run/sdk@0.15.19
+  - @b4run/workspace@0.15.19
+
 ## 0.0.52
 
 ### Patch Changes

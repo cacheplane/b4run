@@ -1,5 +1,12 @@
 # @b4run/postgres-storage
 
+## 0.15.19
+
+### Patch Changes
+
+- @b4run/permissions@0.15.19
+- @b4run/sdk@0.15.19
+
 ## 0.15.18
 
 ### Patch Changes

@@ -1,5 +1,15 @@
 # @b4-example/software-factory-controller
 
+## 0.0.28
+
+### Patch Changes
+
+- Updated dependencies [48bef64]
+  - @b4run/cli@0.15.19
+  - @b4run/sandbox@0.15.19
+  - @b4run/sdk@0.15.19
+  - @b4run/workspace@0.15.19
+
 ## 0.0.27
 
 ### Patch Changes
