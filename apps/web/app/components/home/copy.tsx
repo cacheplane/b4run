@@ -123,7 +123,7 @@ export const capabilities: readonly HomeCapability[] = [
   {
     id: "readable",
     title: "Readable.",
-    copy: "Each turn keeps its tool calls with its answer. Open a call to see what it was asked and what came back, and stop a run from the thread.",
+    copy: "Each turn keeps its tool calls with its answer. Open a Codex or Claude Code call to see what it was asked and what came back, and stop a run from the thread.",
     film: "In one thread, an agent works through its tool calls and then answers. A call is opened to show what it was asked and what came back.",
     shot: {
       alt: "The Agent Workspace window, open on a thread that shows a turn's tool calls with its answer.",
