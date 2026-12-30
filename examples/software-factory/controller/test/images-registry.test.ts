@@ -3,7 +3,7 @@ import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { DatabaseSync } from "node:sqlite"
 import { setTimeout as sleep } from "node:timers/promises"
-import { afterEach, beforeEach, describe, expect, it } from "vitest"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { tagFor } from "../src/lib/targets/catalog.ts"
 import {
   type EnsureOptions,
@@ -47,6 +47,25 @@ const ensure = (
 ) => registry.ensure(recipe, { signal: AbortSignal.timeout(10_000), ...extra })
 
 describe("the image registry", () => {
+  it("allows for lock contention before opening the shared registry in WAL mode", () => {
+    const exec = DatabaseSync.prototype.exec
+    let timeoutAtWal: unknown
+    const spy = vi.spyOn(DatabaseSync.prototype, "exec").mockImplementation(function (
+      this: DatabaseSync,
+      sql: string,
+    ) {
+      if (sql === "PRAGMA journal_mode = WAL")
+        timeoutAtWal = this.prepare("PRAGMA busy_timeout").get()?.timeout
+      return exec.call(this, sql)
+    })
+    try {
+      open(fakeImageBuilder())
+      expect(timeoutAtWal).toBe(5000)
+    } finally {
+      spy.mockRestore()
+    }
+  })
+
   it("builds on first need, records the image, and answers the next need from the record", async () => {
     const builder = fakeImageBuilder()
     const registry = open(builder)
