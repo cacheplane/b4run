@@ -263,7 +263,7 @@ test(`/ film as a list under reduced motion`, async ({ page }) => {
  * is words alone, and its window comes after it.
  */
 const LANDINGS = [
-  { path: "/", tallest: 19_000, heroFilm: false },
+  { path: "/", tallest: 20_000, heroFilm: false },
   { path: "/app", tallest: 15_000, heroFilm: true },
   { path: "/framework", tallest: 12_500, heroFilm: true },
 ] as const
@@ -602,14 +602,16 @@ test.describe("layout with motion", () => {
       await expect(chapter.getByRole("tabpanel")).toHaveCount(1)
       await expect(chapter.getByRole("tabpanel")).toContainText("helm install b4hub")
       expect(await height(), `chapter height at ${width}px`).toBe(before)
-      // Every word of the diagram is inside its own box.
+      // Every word of the two diagrams is inside its own box.
+      await expect(chapter.getByRole("img")).toHaveCount(2)
       expect(
         await chapter
           .getByRole("img")
-          .evaluate(
-            (node) =>
-              [...node.querySelectorAll("span")].filter((s) => s.scrollWidth > s.clientWidth + 1)
-                .length,
+          .evaluateAll(
+            (nodes) =>
+              nodes
+                .flatMap((node) => [...node.querySelectorAll("span, code")])
+                .filter((s) => s.scrollWidth > s.clientWidth + 1).length,
           ),
       ).toBe(0)
       expectNone(await overflow(page), "elements past the viewport's edge")
