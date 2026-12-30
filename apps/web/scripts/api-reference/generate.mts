@@ -163,6 +163,17 @@ function listing({
   }
 }
 
+export function containsLocalPath(json: string, directory: string) {
+  // Compare whole path components. A checkout at /work must allow /workspace.
+  const normalized = directory.replaceAll("\\", "/")
+  const text = json.replaceAll("\\\\", "/")
+  return (
+    text.includes(JSON.stringify(normalized)) ||
+    text.includes(JSON.stringify(`${normalized}/`).slice(1, -1)) ||
+    text.includes("node_modules/")
+  )
+}
+
 function snapshot(entries: Entry[], bindings: Binding[]) {
   const index: ApiIndex = {
     schemaVersion: 1,
@@ -181,8 +192,7 @@ function snapshot(entries: Entry[], bindings: Binding[]) {
     )
       throw new Error(`Invalid API record ${detail.id}`)
     const json = `${JSON.stringify(detail, null, 2)}\n`
-    if (json.includes(root) || json.includes("node_modules/"))
-      throw new Error(`Local path leaked in ${detail.id}`)
+    if (containsLocalPath(json, root)) throw new Error(`Local path leaked in ${detail.id}`)
     records.set(detail.file, json)
   }
   return records

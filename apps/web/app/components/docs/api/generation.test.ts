@@ -5,9 +5,18 @@ import ts from "typescript6"
 import { expect, it } from "vitest"
 import { docs } from "../../../../scripts/api-reference/docs.mjs"
 import { extract } from "../../../../scripts/api-reference/extract.mjs"
-import { bind, publish } from "../../../../scripts/api-reference/generate.mjs"
+import { bind, containsLocalPath, publish } from "../../../../scripts/api-reference/generate.mjs"
 import { link } from "../../../../scripts/api-reference/links.mjs"
 import { registry, root as repository } from "../../../../scripts/api-reference/registry.mjs"
+
+it("distinguishes a checkout path from a public URL with a similar name", () => {
+  const record = (text: string) => JSON.stringify({ text })
+  expect(containsLocalPath(record("/docs/api/workspace/FilesystemBackend"), "/work")).toBe(false)
+  expect(containsLocalPath(record("C:\\work\\sdk.ts"), "C:\\work")).toBe(true)
+  expect(containsLocalPath(record("/work"), "/work")).toBe(true)
+  expect(containsLocalPath(record("import('/work/packages/sdk')"), "/work")).toBe(true)
+  expect(containsLocalPath(record("node_modules/lib/index.d.ts"), "/work")).toBe(true)
+})
 
 it("parses examples and deprecations as data, excluding private notes and unsafe links", () => {
   const parsed = docs(`/** Public {@link javascript:alert(1) | click}
