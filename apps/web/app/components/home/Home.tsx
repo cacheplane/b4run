@@ -13,7 +13,7 @@ import { SiteLink } from "../ui/SiteLink"
 import { AppDisplay } from "./AppDisplay"
 import { HistoryVisual, PreviewVisual } from "./CapabilityVisuals"
 import { Chapter, ChapterCard, ChapterCards } from "./Chapter"
-import { ARTICLE_COUNT, capabilities, folders, questions, runtimes } from "./copy"
+import { ARTICLE_COUNT, capabilities, folders, questions, reasons, runtimes, why } from "./copy"
 import { filmSource } from "./film-source"
 import { HomebrewInstall } from "./HomebrewInstall"
 import { HomeFilm } from "./HomeFilm"
@@ -92,6 +92,35 @@ function Hero() {
           <HomebrewInstall />
         </div>
         <p className={styles.requirement}>{REQUIREMENT}</p>
+      </div>
+    </section>
+  )
+}
+
+/** The problems the chapters below answer, each linking down to its chapter. */
+function Why() {
+  return (
+    <section data-ui="section" aria-labelledby="why-title">
+      <div data-ui="container">
+        <div
+          data-ui="section-heading"
+          data-align="center"
+          className={`${styles.centred} ${styles.intro}`}
+        >
+          <h2 id="why-title">{why.title}</h2>
+          <p>{why.lead}</p>
+        </div>
+        <ul className={styles.why}>
+          {reasons.map(({ id, title, copy, link }) => (
+            <li key={id}>
+              <h3>{title}</h3>
+              <p>{copy}</p>
+              <a href={link.href} data-ui="text-link">
+                {link.label}
+              </a>
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   )
@@ -331,10 +360,11 @@ export async function Home() {
           <p className={styles.hubNote}>Self-host your hub · MIT-licensed framework</p>
         </div>
       </section>
-      <FolderChapter />
-      <IphoneChapter />
+      <Why />
       <MacChapter />
+      <IphoneChapter />
       <HubChapter />
+      <FolderChapter />
       <BringYourAgents />
       {await BuildYourOwn()}
       <HowItWorks />

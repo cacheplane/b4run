@@ -17,6 +17,39 @@ interface Capability {
   readonly link: { readonly href: string; readonly label: string }
 }
 
+/* Why the app exists, in the owner's words: a problem for each chapter below, in their order. */
+export const why = {
+  title: "Why we built it.",
+  lead: "Coding agents do real work now. Keeping up with several of them is the hard part.",
+} as const
+
+export const reasons = [
+  {
+    id: "scattered",
+    title: "Agents everywhere.",
+    copy: "One in a terminal tab, one in an editor, one in a project folder. It is hard to tell which is doing what.",
+    link: { href: "#mac-title", label: "One Mac app" },
+  },
+  {
+    id: "waiting",
+    title: "Waiting on you.",
+    copy: "An agent stops to ask before it runs a command. If you have left your desk, it waits until you are back.",
+    link: { href: "#iphone-title", label: "Answer from your iPhone" },
+  },
+  {
+    id: "stuck",
+    title: "Stuck on one machine.",
+    copy: "A conversation lives on the Mac that ran it, so nothing else can show it to you.",
+    link: { href: "#hub-title", label: "A hub between your devices" },
+  },
+  {
+    id: "unversioned",
+    title: "No way back.",
+    copy: "An agent you build is a folder. An edit that makes it worse is hard to undo, and hard to try before you publish it.",
+    link: { href: "#capabilities-title", label: "Snapshots and previews" },
+  },
+] as const
+
 export const folders = {
   title: "From your agent’s folder to LangSmith.",
   lead: "Keep working in your B4 project folder. The app saves snapshots to your hub as you edit. If your hub’s operator allows previews, approved edits can become private LangSmith deployments.",

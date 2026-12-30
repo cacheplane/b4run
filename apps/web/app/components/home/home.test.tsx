@@ -49,10 +49,11 @@ describe("home page", () => {
 
   it("orders its sections, each a sibling so the section gap is applied once", () => {
     expect(texts("main > section h2")).toEqual([
-      "From your agent’s folder to LangSmith.",
-      "Follow your agents from your iPhone.",
+      "Why we built it.",
       "Your agents in one Mac app.",
+      "Follow your agents from your iPhone.",
       "One hub between your Mac and iPhone.",
+      "From your agent’s folder to LangSmith.",
       "Bring the agents you use.",
       "An agent is a folder.",
       "Your Mac does the work.",
@@ -61,7 +62,7 @@ describe("home page", () => {
       "Put your agents in one place.",
     ])
     const sections = [...page.querySelectorAll("section[data-ui='section']")]
-    expect(sections).toHaveLength(12)
+    expect(sections).toHaveLength(13)
     for (const section of sections) {
       expect(section.parentElement?.tagName).toBe("MAIN")
       const label = section.getAttribute("aria-labelledby")
@@ -70,6 +71,16 @@ describe("home page", () => {
         : section.getAttribute("aria-label")
       expect(name).toBeTruthy()
     }
+  })
+
+  it("gives a problem for each chapter, in the chapters' order, linking down to it", () => {
+    const links = [...page.querySelectorAll("[aria-labelledby='why-title'] li a")]
+    const targets = links.map((a) => a.getAttribute("href"))
+    expect(targets).toEqual(["#mac-title", "#iphone-title", "#hub-title", "#capabilities-title"])
+    for (const target of targets)
+      expect(page.querySelector(`[id="${target?.slice(1)}"]`)).not.toBeNull()
+    const chapters = [...page.querySelectorAll("main > section h2")].map((h) => `#${h.id}`)
+    expect(chapters.slice(1, 5)).toEqual(targets)
   })
 
   it("offers the download, the app docs and the framework, with declared signals", () => {
@@ -211,7 +222,9 @@ describe("home page", () => {
     // b4app D-391 and D-399: no thread header or menu, no sync status, one plain field.
     expect(window).not.toMatch(/Generation|Saved|···|Message Codex/)
     expect(window).toContain("Message")
-    const visuals = [...page.querySelectorAll("article [role='img']")].map((v) => v.textContent)
+    const visuals = [
+      ...page.querySelectorAll("[aria-labelledby='capabilities-title'] article [role='img']"),
+    ].map((v) => v.textContent)
     // The restore form and the snapshot list are different screens.
     expect(visuals[1]).toContain("Snapshot history")
     expect(visuals[1]).not.toContain("Restore copy")
@@ -418,14 +431,14 @@ describe("home page", () => {
 
   it("lists what each chapter shows, in order, and says the iPhone app is on the App Store", () => {
     expect(texts("article h3")).toEqual([
-      "Synced.",
-      "Versioned.",
-      "Previewed.",
-      ...iphoneSections.map(({ title }) => title),
       "Together.",
       "Attended.",
       "Readable.",
+      ...iphoneSections.map(({ title }) => title),
       ...hubSections.map(({ title }) => title),
+      "Synced.",
+      "Versioned.",
+      "Previewed.",
     ])
     expect(page.textContent).not.toContain("Everywhere.")
     expect(page.textContent).not.toMatch(/coming soon|iPhone soon/i)
