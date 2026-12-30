@@ -167,7 +167,7 @@ export const macSections: readonly MacSection[] = [
 ]
 
 interface HubSection {
-  readonly id: "what" | "run" | "cloud"
+  readonly id: "what" | "built" | "run" | "cloud"
   readonly title: string
   readonly lead?: string
   readonly copy: ReactNode
@@ -195,6 +195,19 @@ export const hubSections: readonly HubSection[] = [
       href: "/docs/app/accounts-and-data#what-leaves-the-mac",
       label: "What leaves the Mac",
       ctaId: "home_hub_data",
+    },
+  },
+  {
+    id: "built",
+    title: "How it’s built.",
+    lead: "One service, written in Rust.",
+    copy: "Unsafe code is forbidden in all three of its crates. It speaks JSON over HTTP, holds a WebSocket link to each device for the live relay, and keeps its data in PostgreSQL.",
+    detail:
+      "A device signs in with a token, and the hub stores only that token’s SHA-256. Every response carries a request id that its logs name too.",
+    link: {
+      href: "https://github.com/cacheplane/b4app/blob/main/Hub/API.md",
+      label: "Read the hub’s API",
+      ctaId: "home_hub_api",
     },
   },
   {

@@ -178,6 +178,49 @@
   gap: 4px;
   line-height: 16px;
 }
+/* How the hub is built: a mark and a name, then a row for each crate. */
+.built {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-menu);
+  background: var(--color-surface);
+}
+.builtHead {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  column-gap: 12px;
+  align-items: center;
+  padding: 0 4px 4px;
+}
+.builtHead[data-alone] {
+  padding: 12px 16px;
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-menu);
+  background: var(--color-surface);
+}
+.mark {
+  grid-row: span 2;
+  width: 32px;
+  height: 32px;
+  background: var(--color-ink);
+  mask-position: center;
+  mask-repeat: no-repeat;
+  mask-size: contain;
+}
+.crate {
+  display: grid;
+  gap: 2px;
+  padding: 8px 12px;
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-control);
+}
+.crate code {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 18px;
+}
 /* Attended: the sidebar on the white frame, running off its lower edge. Drawn a
    size up from the window's, since it stands alone. */
 .attention {

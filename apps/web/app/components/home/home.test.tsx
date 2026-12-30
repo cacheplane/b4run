@@ -13,6 +13,7 @@ import { capabilities, hubSections, iphoneSections, macSections, questions } fro
 import { filmSource } from "./film-source"
 import { Home } from "./Home"
 import { FILM_LABEL } from "./HomeFilm"
+import { HUB_ARCHITECTURE_LABEL } from "./HubArchitecture"
 import { HUB_DIAGRAM_LABEL } from "./HubDiagram"
 import { HUB_SETUPS } from "./hub-setup"
 import { IphoneChapter } from "./IphoneChapter"
@@ -97,8 +98,8 @@ describe("home page", () => {
 
   it("draws the app as named images with nothing focusable inside", () => {
     const images = [...page.querySelectorAll("[role='img']")]
-    // The window, the film, the folder chapter's three and the hub's diagram.
-    expect(images).toHaveLength(2 + capabilities.length + 1)
+    // The window, the film, the folder chapter's three and the hub's two diagrams.
+    expect(images).toHaveLength(2 + capabilities.length + 2)
     expect(images[0]?.getAttribute("aria-label")).toBe(APP_WINDOW_LABEL)
     for (const phrase of ["Need", "need you", "Allow once", "support-bot", "step three of four"])
       expect(APP_WINDOW_LABEL.toLowerCase()).toContain(phrase.toLowerCase())
@@ -336,19 +337,26 @@ describe("home page", () => {
     const chapter = page.querySelector("[aria-labelledby='hub-title']")
     const text = chapter?.textContent ?? ""
     expect(text).toContain("It never runs your agents.")
-    const [what, run, cloud] = [...(chapter?.querySelectorAll("article") ?? [])]
+    const [what, built, run, cloud] = [...(chapter?.querySelectorAll("article") ?? [])]
     expect(what?.querySelector("[role='img']")?.getAttribute("aria-label")).toBe(HUB_DIAGRAM_LABEL)
     for (const word of ["Agents run here", "Conversations", "Answers and edits", "Notifications"])
       expect(what?.querySelector("[role='img']")?.textContent).toContain(word)
     const exits = [...(chapter?.querySelectorAll("a") ?? [])]
     expect(exits.map((a) => [a.getAttribute("href"), a.getAttribute("data-cta-id")])).toEqual([
       ["/docs/app/accounts-and-data#what-leaves-the-mac", "home_hub_data"],
+      ["https://github.com/cacheplane/b4app/blob/main/Hub/API.md", "home_hub_api"],
       [
         "https://github.com/cacheplane/b4app/blob/main/Hub/deploy/compose/README.md",
         "home_hub_compose",
       ],
       ["https://github.com/cacheplane/b4app/blob/main/Hub/chart/b4hub/README.md", "home_hub_helm"],
     ])
+    expect(built?.querySelector("[role='img']")?.getAttribute("aria-label")).toBe(
+      HUB_ARCHITECTURE_LABEL,
+    )
+    for (const word of ["Rust", "b4hub-db", "b4hub-core", "PostgreSQL"])
+      expect(built?.querySelector("[role='img']")?.textContent).toContain(word)
+    expect(built?.textContent).toContain("written in Rust")
     // Neither the image nor its guides include these (hubSections).
     expect(run?.textContent).toContain("Neither turns on notifications or Project sync.")
     expect(run?.textContent).toContain("Sign-up is closed by default")

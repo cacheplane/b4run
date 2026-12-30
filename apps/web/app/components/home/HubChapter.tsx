@@ -1,11 +1,13 @@
 import type { ReactNode } from "react"
 import { Chapter, ChapterCard, ChapterCards } from "./Chapter"
 import { hub, hubSections } from "./copy"
+import { HubArchitecture } from "./HubArchitecture"
 import { HubCommands } from "./HubCommands"
 import { HubDiagram } from "./HubDiagram"
 
 const visuals: Record<(typeof hubSections)[number]["id"], ReactNode> = {
   what: <HubDiagram />,
+  built: <HubArchitecture />,
   run: <HubCommands />,
   cloud: null,
 }

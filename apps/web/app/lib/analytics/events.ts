@@ -60,6 +60,7 @@ export const CTA_IDS = [
   "home_mac_readable",
   "home_mac_app",
   "home_hub_data",
+  "home_hub_api",
   "home_hub_compose",
   "home_hub_helm",
   "home_hub_copy_compose",
