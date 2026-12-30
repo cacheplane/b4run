@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server"
 import { getAllPosts } from "../components/blog/post-index"
+import { APP_STORE_URL } from "../components/site-links"
 
 // Rendered once at build time and served from the CDN; rebuilt every deploy.
 export const dynamic = "force-static"
@@ -18,7 +19,7 @@ function buildLlmsTxt(): string {
       "",
       "B4.run is two products that meet in a folder. Agent Workspace is a Mac app for running Codex, Claude Code and B4 agents side by side: it shows which agents need you, and syncs the conversations you have in the app through your account. The B4.run framework is how you build an agent of your own. The rest of this file is about the framework.",
       "",
-      "Agent Workspace needs a Mac with Apple silicon and macOS 26 or later. Agents run on that Mac, not in the cloud. The iPhone app is coming soon.",
+      `Agent Workspace needs a Mac with Apple silicon and macOS 26 or later. Agents run on that Mac, not in the cloud. The iPhone app is on the App Store${APP_STORE_URL ? ` (${APP_STORE_URL})` : ""}, for iOS 26 or later: it shows your synced conversations and sends your answers to the Mac.`,
       "",
       "The framework is a TypeScript-first meta-framework for building graph-based AI agents with the ergonomics of Next.js: file-system routing, shared and route-local tools with inferred types, scenario testing, route-level agent features, durable threads, and B4.run HTTP runtimes for development and deployment.",
       "",

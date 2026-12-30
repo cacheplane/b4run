@@ -263,3 +263,16 @@
     flex: 1;
   }
 }
+
+/* The iPhone's screenshots stand in the middle of their column, and on a phone the
+   row runs to the card's edge. */
+.phones.phones > * {
+  justify-content: center;
+  margin-block: 0;
+}
+@media (max-width: 47.999rem) {
+  .phones.phones > section {
+    justify-content: start;
+    margin-right: calc(-1 * var(--panel-inset));
+  }
+}

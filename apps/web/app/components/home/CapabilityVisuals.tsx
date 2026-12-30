@@ -1,3 +1,5 @@
+import Image from "next/image"
+import { type PhoneShot, phoneShots } from "../phone/phone-shots"
 import {
   APPROVAL,
   ApprovalCard,
@@ -101,20 +103,44 @@ export function PreviewVisual() {
   )
 }
 
-/** One request, waiting on both devices. */
-export function DevicesVisual() {
+function MacCorner() {
   return (
-    <Visual label="The corner of the Mac app beside an iPhone. Both show the same thread, Run the migration, waiting for approval of npm run migrate. The iPhone app is coming soon.">
-      <div className={v.devices}>
-        <div className={v.mac}>
-          <span className={v.macTop}>
-            <TrafficLights />
-          </span>
-          <CountTiles needYou={1} />
-          <div className={v.open}>
-            <ApprovalCard />
-          </div>
+    <div className={v.mac}>
+      <span className={v.macTop}>
+        <TrafficLights />
+      </span>
+      <CountTiles needYou={1} />
+      <div className={v.open}>
+        <ApprovalCard />
+      </div>
+    </div>
+  )
+}
+
+/** The Mac app with the real iPhone app in front of it, once its screenshot is published. */
+export function DevicesVisual({ shot = phoneShots(["approval"])[0] }: { shot?: PhoneShot }) {
+  if (shot)
+    return (
+      <Visual
+        label={`The corner of the Mac app, where Run the migration waits for approval of npm run migrate, beside a screenshot of the iPhone app. ${shot.alt}`}
+      >
+        <div className={`${v.devices} ${v.real}`}>
+          <MacCorner />
+          <Image
+            className={v.phoneShot}
+            src={shot.src}
+            alt=""
+            width={shot.width}
+            height={shot.height}
+            sizes="200px"
+          />
         </div>
+      </Visual>
+    )
+  return (
+    <Visual label="The corner of the Mac app beside an iPhone. Both show the same thread, Run the migration, waiting for approval of npm run migrate.">
+      <div className={v.devices}>
+        <MacCorner />
         <div className={v.phone}>
           <span className={v.phoneTop}>
             <span className={v.round}>

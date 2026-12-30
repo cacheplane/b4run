@@ -194,7 +194,7 @@ test(`/ film as a list under reduced motion`, async ({ page }) => {
  * reduced motion /app also lists the narrated film's 15 lines.
  */
 const LANDINGS = [
-  { path: "/app", tallest: 14_000 },
+  { path: "/app", tallest: 15_000 },
   { path: "/framework", tallest: 12_500 },
 ] as const
 
@@ -263,7 +263,7 @@ test.describe("the Agent Workspace page's capabilities", () => {
     await page.setViewportSize({ width: 375, height: 812 })
     const problems = await open(page, { path: "/app" })
     const cards = page.getByRole("article")
-    await expect(cards).toHaveCount(6)
+    await expect(cards).toHaveCount(7)
     for (const card of await cards.all()) {
       const views = card.locator("[data-view]")
       for (const radio of await card.getByRole("radio").all()) {

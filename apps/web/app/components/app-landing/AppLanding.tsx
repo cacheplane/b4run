@@ -9,6 +9,7 @@ import { OwnershipPanel } from "../framework/Ownership"
 import { QuestionList } from "../framework/Questions"
 import { filmSource } from "../home/film-source"
 import { HomeFilm } from "../home/HomeFilm"
+import { AppStore } from "../phone/AppStore"
 import { Button } from "../ui/Button"
 import { SiteLink } from "../ui/SiteLink"
 import { AppCapabilityCard } from "./AppCapabilityCard"
@@ -129,7 +130,10 @@ function HowItWorks() {
               <path d="M58 76h12" data-soft="" />
             </svg>
             <h3>Your phone shows and answers</h3>
-            <p>The iPhone app is coming soon, to read threads and send your answers.</p>
+            <p>
+              The iPhone app shows your threads and sends your answers to the Mac. It is on the{" "}
+              <AppStore />.
+            </p>
             <SiteLink href="/app/help/iphone" data-ui="text-link" data-cta-id="app_iphone_help">
               Help for iPhone
             </SiteLink>

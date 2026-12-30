@@ -55,8 +55,8 @@ export const capabilities = [
   {
     id: "everywhere",
     title: "Everywhere.",
-    lead: "On your Mac today. On your iPhone soon.",
-    copy: "Conversations follow your account. The iPhone app is coming soon, so you can read a thread and answer it away from your desk.",
+    lead: "On your Mac and your iPhone.",
+    copy: "Conversations follow your account. Read a thread on your iPhone, and answer it away from your desk.",
     link: {
       href: "/docs/app/iphone",
       label: "About the iPhone app",
@@ -134,7 +134,7 @@ export const questions: readonly {
   {
     question: "Is there an iPhone app?",
     answer: [
-      "It is coming soon, for iOS 26 or later. It will show your threads and send your answers to the Mac. The agents still run on the Mac.",
+      "Yes. It is on the App Store, for iOS 26 or later. It shows your threads and sends your answers to the Mac. The agents still run on the Mac.",
     ],
   },
 ]

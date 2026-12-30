@@ -7,7 +7,8 @@ vi.mock("next/headers", () => ({
   headers: async () => new Headers(host === null ? {} : { host }),
 }))
 
-import Page, { APP_STORE_URL, metadata } from "./page"
+import { APP_STORE_URL } from "../components/site-links"
+import Page, { metadata } from "./page"
 
 async function html(forHost: string | null): Promise<string> {
   host = forHost
@@ -29,10 +30,11 @@ describe("/pair", () => {
     expect(metadata.robots).toMatchObject({ index: false })
   })
 
-  it("renders Coming soon while the App Store URL is unset", async () => {
+  it("says the app is on the App Store, without a link while there is no address", async () => {
     expect(APP_STORE_URL).toBeNull()
     const out = await html("b4.run")
-    expect(out).toContain("Coming soon to the App Store")
+    expect(out).toContain("Agent Workspace for iPhone is on the App Store.")
+    expect(out).not.toMatch(/coming soon/i)
     expect(out).not.toContain("apps.apple.com")
   })
 
@@ -40,7 +42,7 @@ describe("/pair", () => {
     const out = await html("test.b4.run")
     expect(out).toMatch(/TestFlight/)
     expect(out).toMatch(/invitation/)
-    expect(out).not.toContain("Coming soon to the App Store")
+    expect(out).not.toContain("App Store")
   })
 
   it("never reads or forwards the URL fragment", () => {

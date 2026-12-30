@@ -5,6 +5,7 @@ import { CodePanel } from "../homepage/CodePanel"
 import { scaffoldTree } from "../homepage/scaffold-tree"
 import { prepareTourCode } from "../homepage/tour/tour-sources"
 import { TOUR_ROOT, tourStops } from "../homepage/tour/tour-stops"
+import { AppStore } from "../phone/AppStore"
 import { Button } from "../ui/Button"
 import { CopyCommand } from "../ui/CopyCommand"
 import { SiteLink } from "../ui/SiteLink"
@@ -217,7 +218,9 @@ function HowItWorks() {
               </svg>
             </div>
             <h3>Your phone shows and answers</h3>
-            <p>An iPhone app, coming soon, to read threads and send your answers.</p>
+            <p>
+              An iPhone app, on the <AppStore />, to read threads and send your answers.
+            </p>
           </li>
         </ol>
       </div>

@@ -35,7 +35,7 @@ on `/app` are the download itself (the latest zip, or the pre-releases on test.b
    B4), sign-in (passkey, Apple), install (direct download, Homebrew), previews
    (LangSmith). Reuse marks already in `public/logos`; anything without a file
    is shown as a name. No new marks are fetched.
-3. **Capabilities.** Heading "Every agent, one window." Six cards, each with
+3. **Capabilities.** Heading "Every agent, one window." Seven cards, each with
    copy, a docs link and one media slot with a no-JS switch: Film (default), In
    the app (real screenshot, where one exists), Try it (the existing
    interactive demo, where one exists).
@@ -58,8 +58,8 @@ on `/app` are the download itself (the latest zip, or the pre-releases on test.b
    (save, sync, preview, run) with its chapter and sound controls, and a link
    to `/framework`.
 6. **How it works.** "Your Mac does the work": Mac runs agents, hub stores and
-   relays, the iPhone app (coming soon) shows and answers. The phone is
-   described here only, with no film.
+   relays, the iPhone app shows and answers. The phone
+   also has a capability card with screenshots, and no film.
 7. **Yours.** What stays on the Mac, what syncs, the separate accounts.
 8. **Questions** (five), **articles**, **closing download**.
 
@@ -79,7 +79,10 @@ sources) in layout, labels and behaviour.
 - Every claim follows `apps/web/content/docs/app/*.mdx` and the app source.
   The app repo is public and has no license file, so the page says "source on
   GitHub", not "open source", until one is added.
-- The iPhone app is "coming soon" everywhere it is named.
+- The iPhone app is written about in the present tense, as on the App Store (owner's
+  decision, 2026-12-29). The words carry no link until `APP_STORE_URL` in
+  `site-links.ts` is set, and there is no badge. Its card, "Everywhere.", shows real
+  iPhone screenshots in place of a film.
 - The demos and the narrated film are the home page's components, imported and
   styled from this page's own folder, `apps/web/app/components/app-landing/`.
 - Tests: page structure, exits with declared ids, truth pins on copy, clip

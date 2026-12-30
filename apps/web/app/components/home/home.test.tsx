@@ -185,7 +185,7 @@ describe("home page", () => {
     expect(build).toContain("npm create b4-app@latest my-agent")
   })
 
-  it("lists five capabilities and marks the iPhone app as coming soon wherever it is sold", () => {
+  it("lists five capabilities and says the iPhone app is on the App Store", () => {
     expect(texts("article h3")).toEqual([
       "Synced.",
       "Versioned.",
@@ -193,10 +193,9 @@ describe("home page", () => {
       "Attended.",
       "Everywhere.",
     ])
-    for (const node of page.querySelectorAll("article, li, details")) {
-      const text = node.textContent ?? ""
-      if (/iPhone app/.test(text)) expect(text).toMatch(/coming soon/i)
-    }
+    expect(page.textContent).not.toMatch(/coming soon|iPhone soon/i)
+    expect(page.textContent).toContain("An iPhone app, on the App Store, to read threads")
+    expect(page.textContent).toContain("Yes. It is on the App Store, for iOS 26 or later.")
     expect(texts("summary")).toEqual(questions.map(({ question }) => question))
   })
 
@@ -204,7 +203,7 @@ describe("home page", () => {
     const text = page.textContent ?? ""
     expect(text).not.toContain("—")
     expect(text).not.toMatch(
-      /App Store|TestFlight|end-to-end|open source|in the cloud|your team|everything stays/i,
+      /Mac App Store|TestFlight|end-to-end|open source|in the cloud|your team|everything stays/i,
     )
   })
 

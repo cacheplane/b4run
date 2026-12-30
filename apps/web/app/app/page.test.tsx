@@ -34,7 +34,7 @@ describe("/app", () => {
     expect(at).toEqual([...at].sort((a, b) => a - b))
   })
 
-  it("states the requirements and promises no version or iPhone release", async () => {
+  it("states the requirements and names the iPhone app without a version or a made-up link", async () => {
     const out = await html("b4.run")
     for (const text of [
       "Apple silicon",
@@ -46,8 +46,8 @@ describe("/app", () => {
       "B4 project",
     ])
       expect(out).toContain(text)
-    expect(out).toContain("The iPhone app is coming soon")
-    expect(out).not.toMatch(/App Store|TestFlight|\b0\.\d+\.\d+/)
+    expect(out).toContain("It is on the App Store.")
+    expect(out).not.toMatch(/coming soon|apps\.apple\.com|TestFlight|\b0\.\d+\.\d+/)
   })
 
   it.each(["b4.run", "test.b4.run"])(

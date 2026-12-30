@@ -199,3 +199,10 @@ it("preserves the video transcript route in Markdown exports", () => {
     "[Watch the captioned Navlog demo and read its transcript](https://b4.run/docs/app/first-conversation)",
   )
 })
+
+it("writes the App Store in words and drops the iPhone screenshots", () => {
+  expect(mdxToMarkdown("The iPhone app is on the <AppStore />.")).toBe(
+    "The iPhone app is on the App Store.",
+  )
+  expect(mdxToMarkdown('<PhoneShots ids={["pair"]} />')).toBe("")
+})

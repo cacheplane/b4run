@@ -129,7 +129,8 @@ Header: logo, Agent Workspace, Framework, Docs, Blog, search, GitHub, "Download"
    - Versioned. History and restore a copy.
    - Previewed. If the hub's operator allows it, approved edits become private previews.
    - Attended. See which agents need you; approve without opening the thread.
-   - Everywhere. Mac today, iPhone marked "coming soon".
+   - Everywhere. Mac today, iPhone marked "coming soon" (until
+     2026-12-29, when the owner chose to write it as on the App Store).
 4. **Bring your agents.** Codex, Claude Code, your own B4 agents; they run on your Mac with the logins you already have.
 5. **Build your own.** Framework panel: "An agent is a folder." Folder tree and a real fixture snippet; names TypeScript, tools, planning, memory, skills, subagents, evals (an SEO test requires them visible on `/`); `npm create b4-app@latest` copy command; link to `/framework`.
 6. **How it works.** Three steps: your Mac runs the agents; the hub stores and relays; your phone shows and answers.

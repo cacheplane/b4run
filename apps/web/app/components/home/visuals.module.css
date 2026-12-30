@@ -287,6 +287,21 @@
   border-radius: var(--radius-panel) var(--radius-panel) 0 0;
   background: var(--color-page);
 }
+/* The real screenshot, whole, so this frame is taller than the others. */
+.devices.real {
+  min-height: 544px;
+}
+.phoneShot {
+  position: absolute;
+  bottom: 16px;
+  left: 50%;
+  width: 180px;
+  height: auto;
+  margin-left: -90px;
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-panel);
+  background: var(--color-page);
+}
 .phoneTop {
   display: flex;
   align-items: center;
@@ -427,6 +442,16 @@
   }
   .phoneDock {
     display: flex;
+  }
+  .devices.real {
+    min-height: 484px;
+  }
+  .phoneShot {
+    right: 16px;
+    bottom: 24px;
+    left: auto;
+    width: 200px;
+    margin-left: 0;
   }
 }
 /* Forced colours drop the fills, which leaves nothing to say these are buttons. */

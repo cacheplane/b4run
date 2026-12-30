@@ -15,6 +15,7 @@ import { currentArticles } from "../framework/current-articles"
 import { filmSource } from "../home/film-source"
 import { FILM_LABEL } from "../home/HomeFilm"
 import { stubMatchMedia } from "../homepage/motion/media-stub"
+import { phoneShots } from "../phone/phone-shots"
 import { AppCapabilityCard } from "./AppCapabilityCard"
 import { AppHero } from "./AppHero"
 import { AppLanding } from "./AppLanding"
@@ -128,14 +129,17 @@ describe("the page", () => {
     const copy = text(page) + HERO_FILM + JSON.stringify(capabilities)
     expect(copy).not.toContain("\u2014")
     expect(copy).not.toMatch(
-      /App Store|TestFlight|end-to-end|open source|in the cloud|your team|everything stays|every version|every save|telemetry/i,
+      /Mac App Store|TestFlight|end-to-end|open source|in the cloud|your team|everything stays|every version|every save|telemetry/i,
     )
   })
 
-  it("says the iPhone app is coming soon wherever it is named", () => {
-    const places = all("article, li, details").filter((n) => /iPhone app/.test(text(n)))
-    expect(places.length).toBeGreaterThan(0)
-    for (const place of places) expect(text(place)).toMatch(/coming soon/i)
+  it("writes about the iPhone app as it is: on the App Store, and never an agent's home", () => {
+    expect(text(page)).not.toMatch(/coming soon/i)
+    const phone = all("li").find((n) => /Your phone shows and answers/.test(text(n)))
+    expect(text(phone)).toContain(
+      "The iPhone app shows your threads and sends your answers to the Mac. It is on the App Store.",
+    )
+    expect(doc("/docs/app/iphone")).toContain("The agents still run on the Mac or their B4 server")
   })
 })
 
@@ -177,7 +181,7 @@ describe("the marks", () => {
     expect(all("ul", band).map((list) => all("a", list).map(text))).toEqual([
       ["Codex", "Claude Code", "B4"],
       ["Passkey", "Apple"],
-      ["Direct download", "Homebrew"],
+      ["Direct download", "Homebrew", "iPhone app"],
       ["LangSmith"],
     ])
     for (const { slug, nameOnly } of WORKS_WITH.flatMap(({ items }) => items))
@@ -215,12 +219,14 @@ describe("the capabilities", () => {
       "Organized.",
       "Saved.",
       "Previewed.",
+      "Everywhere.",
     ])
-    for (const { copy, link, film, shot } of capabilities) {
+    for (const { copy, link, film, shot, phone } of capabilities) {
       expect(copy.match(/\.(?= [A-Z]|$)/g)?.length).toBeLessThanOrEqual(2)
       expect(link.href).toMatch(/^\/docs\/app/)
-      expect(film.length).toBeGreaterThan(80)
-      expect(shot.alt.length).toBeGreaterThan(40)
+      if (phone) continue
+      expect(film?.length).toBeGreaterThan(80)
+      expect(shot?.alt.length).toBeGreaterThan(40)
     }
   })
 
@@ -262,7 +268,7 @@ describe("the capabilities", () => {
   })
 
   it("show on the page what is published, and nothing that is not", () => {
-    for (const { id } of capabilities) {
+    for (const { id } of capabilities.filter(({ phone }) => !phone)) {
       const article = page.querySelector(`[aria-labelledby="capability-${id}"]`)
       expect(article?.querySelector("video") !== null, `${id} film`).toBe(clipReady(id))
       const shot = shotFor(id)
@@ -271,6 +277,16 @@ describe("the capabilities", () => {
       const png = readFileSync(resolve(web, `public/media/app/shot-${id}.png`))
       expect([png.readUInt32BE(16), png.readUInt32BE(20)], id).toEqual([shot.width, shot.height])
     }
+  })
+
+  it("show the iPhone screenshots that are published, and only the words before", () => {
+    const ids = ["threads", "thread", "approval"] as const
+    expect(capabilities.find(({ id }) => id === "everywhere")?.phone).toEqual(ids)
+    const article = page.querySelector('[aria-labelledby="capability-everywhere"]')
+    expect(all("figure img", article as Element).map((i) => i.getAttribute("alt"))).toEqual(
+      phoneShots(ids).map(({ alt }) => alt),
+    )
+    expect(article?.querySelector("fieldset")).toBeNull()
   })
 
   it("find a film only with all its files, and a capture only with its size", () => {

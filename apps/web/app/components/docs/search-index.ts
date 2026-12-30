@@ -349,6 +349,7 @@ function proseText(line: string): string {
   if (/^\|?[\s:|-]+\|?$/.test(trimmed) && trimmed.includes("-")) return ""
   return trimmed
     .replace(/\{\/\*[\s\S]*?\*\/\}/g, " ")
+    .replace(/<AppStore \/>/g, "App Store")
     .replace(/<\/?[A-Za-z][^>]*>/g, " ")
     .replace(/!\[([^\]]*)\]\([^)]*\)/g, "$1")
     .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")

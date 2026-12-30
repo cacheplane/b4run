@@ -63,6 +63,7 @@ export const CTA_IDS = [
   "app_logo_apple",
   "app_logo_direct_download",
   "app_logo_homebrew",
+  "app_logo_iphone_app",
   "app_logo_langsmith",
   "app_together_docs",
   "app_attended_docs",
@@ -70,6 +71,7 @@ export const CTA_IDS = [
   "app_organized_docs",
   "app_saved_docs",
   "app_previewed_docs",
+  "app_everywhere_docs",
   "app_quickstart_download",
   "app_quickstart_sign_in",
   "app_quickstart_codex",
@@ -150,6 +152,7 @@ export const CTA_IDS = [
   "blog_cta_get_started",
   "blog_cta_updates",
   "docs_prompt_copy",
+  "iphone_app_store",
   "download_mac_zip",
   "download_beta_releases",
 ] as const

@@ -1,5 +1,6 @@
 import type { CtaId } from "../../lib/analytics/events"
 import type { LogoRow } from "../framework/logos"
+import type { PhoneShotId } from "../phone/phone-shots"
 
 /* The copy of /app. Claims follow content/docs/app and the b4app source; keep its
    limits and words in step. */
@@ -60,6 +61,7 @@ export const WORKS_WITH: readonly LogoRow[] = [
         href: "/docs/app/install#install-with-homebrew",
         nameOnly: true,
       },
+      { slug: "iphone-app", name: "iPhone app", href: "/docs/app/iphone", nameOnly: true },
     ],
   },
   {
@@ -75,6 +77,7 @@ export type CapabilityId =
   | "organized"
   | "saved"
   | "previewed"
+  | "everywhere"
 
 export interface AppCapability {
   readonly id: CapabilityId
@@ -82,9 +85,11 @@ export interface AppCapability {
   /** At most two sentences. */
   readonly copy: string
   /** What the film shows, read once the film exists. */
-  readonly film: string
+  readonly film?: string
   /** What the capture shows, read once shot-<id>.png exists. */
-  readonly shot: { readonly alt: string; readonly caption: string }
+  readonly shot?: { readonly alt: string; readonly caption: string }
+  /** Screenshots of the iPhone app, in place of the two above. */
+  readonly phone?: readonly PhoneShotId[]
   readonly link: CopyLink
 }
 
@@ -177,6 +182,17 @@ export const capabilities: readonly AppCapability[] = [
       label: "How private previews work",
       href: "/docs/app/b4-agents#private-previews",
       ctaId: "app_previewed_docs",
+    },
+  },
+  {
+    id: "everywhere",
+    title: "Everywhere.",
+    copy: "Follow your Mac’s agents from your iPhone. Read a thread there, and answer the one that is waiting for you.",
+    phone: ["threads", "thread", "approval"],
+    link: {
+      label: "How the iPhone app works",
+      href: "/docs/app/iphone",
+      ctaId: "app_everywhere_docs",
     },
   },
 ]
