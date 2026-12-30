@@ -13,7 +13,7 @@ const COMMANDS = [
   "brew install --cask cacheplane/tap/agent-workspace",
 ] as const
 
-export function HomebrewCommands({ surface }: { readonly surface: "home" | "download" }) {
+export function HomebrewCommands({ surface }: { readonly surface: "home" | "app" }) {
   const { state, copy } = useCopyFeedback()
   const copied = state === "copied"
   return (

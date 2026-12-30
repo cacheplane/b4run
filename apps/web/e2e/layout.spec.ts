@@ -26,8 +26,9 @@ interface Route {
 const ROUTES: readonly Route[] = [
   // Marketing and text pages, in the shared container.
   { path: "/" },
+  { path: "/app" },
+  { path: "/app/help/iphone" },
   { path: "/framework" },
-  { path: "/app/download" },
   { path: "/blog" },
   { path: "/blog/first-class-copilotkit" }, // screenshots, code and a table
   { path: "/blog/how-we-built-navlog" }, // wide diagrams
@@ -40,6 +41,7 @@ const ROUTES: readonly Route[] = [
   { path: "/docs/ag-ui" }, // long guide with ten tables, one of them the widest
   { path: "/docs/recipes/flight-planner" },
   { path: "/docs/app/install" },
+  { path: "/docs/app/iphone" }, // three iPhone screenshots in a row
   { path: "/docs/api" },
   { path: "/docs/api/sdk" },
   { path: "/docs/api/ag-ui" },
@@ -49,7 +51,8 @@ const ROUTES: readonly Route[] = [
 const SCROLL_REGIONS = [
   "[data-prose-table]", // docs and blog tables
   "pre", // code blocks
-  'figure > section[aria-label$="Screenshot"]', // the framework page's captures, on a phone
+  'figure > section[aria-label$="Screenshot"]', // the landing pages' captures, on a phone
+  'section[aria-label="iPhone app screenshots"]', // three phones in a row, on a phone
   "[data-code-tabs]", // a code group's file tabs
   '[data-ui="copy-command"] > button > span', // a command stays on one line
   'figure > section[aria-label$=", diagram"]', // blog architecture diagrams
@@ -189,60 +192,154 @@ test(`/ film as a list under reduced motion`, async ({ page }) => {
   expectNone(problems, "console errors")
 })
 
-test.describe("the framework page", () => {
+/**
+ * The landing pages, and the tallest each may be on a 375px phone. Under reduced
+ * motion / and /app also list the narrated film's 15 lines. The home page's hero
+ * is words alone, and its window comes after it.
+ */
+const LANDINGS = [
+  { path: "/", tallest: 17_000, heroFilm: false },
+  { path: "/app", tallest: 15_000, heroFilm: true },
+  { path: "/framework", tallest: 12_500, heroFilm: true },
+] as const
+
+for (const { path, tallest, heroFilm } of LANDINGS) {
+  test.describe(`the landing page ${path}`, () => {
+    test.use({ contextOptions: { reducedMotion: "reduce" } })
+
+    for (const width of [320, 375, 768, 1024, 1440]) {
+      test(`stays still and in bounds at ${width}px`, async ({ page }) => {
+        await page.setViewportSize({ width, height: 900 })
+        await page.addInitScript(() => {
+          const shifts: number[] = []
+          Object.assign(window, { shifts })
+          new PerformanceObserver((list) => {
+            for (const entry of list.getEntries())
+              shifts.push((entry as PerformanceEntry & { value: number }).value)
+          }).observe({ type: "layout-shift", buffered: true })
+        })
+        const problems = await open(page, { path })
+
+        // Bring every lazy image in before measuring.
+        await page.evaluate(async () => {
+          for (let y = 0; y < document.body.scrollHeight; y += 500) {
+            window.scrollTo(0, y)
+            await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))
+          }
+          window.scrollTo(0, 0)
+        })
+        const main = page.locator("main")
+        // Zero to two decimal places. What is left is the web font replacing its fallback in
+        // the header and the command chip, a few pixels sideways.
+        expect(
+          await page.evaluate(() =>
+            (window as unknown as { shifts: number[] }).shifts.reduce((a, b) => a + b, 0),
+          ),
+        ).toBeLessThan(0.0015)
+        expectNone(await overflow(page), "elements past the viewport's edge")
+        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
+        if (width < 1024) {
+          expectNone(await main.evaluate(touchTargetViolations), "touch targets")
+        }
+        if (width === 375) {
+          expect(
+            await page.evaluate(() => document.documentElement.scrollHeight),
+          ).toBeLessThanOrEqual(tallest)
+        }
+        if (width === 1440 && heroFilm) {
+          const film = await main
+            .locator("section")
+            .first()
+            .locator("img:visible")
+            .first()
+            .boundingBox()
+          expect(film && film.y + film.height).toBeLessThan(900)
+        }
+        expectNone(problems, "console errors")
+      })
+    }
+  })
+}
+
+test.describe("the Agent Workspace page's capabilities", () => {
   test.use({ contextOptions: { reducedMotion: "reduce" } })
 
-  for (const width of [320, 375, 768, 1024, 1440]) {
-    test(`stays still and in bounds at ${width}px`, async ({ page }) => {
-      await page.setViewportSize({ width, height: 900 })
-      await page.addInitScript(() => {
-        const shifts: number[] = []
-        Object.assign(window, { shifts })
-        new PerformanceObserver((list) => {
-          for (const entry of list.getEntries())
-            shifts.push((entry as PerformanceEntry & { value: number }).value)
-        }).observe({ type: "layout-shift", buffered: true })
-      })
-      const problems = await open(page, { path: "/framework" })
+  test("shows one view of each on a phone, and switches it", async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 })
+    const problems = await open(page, { path: "/app" })
+    const cards = page.getByRole("article")
+    await expect(cards).toHaveCount(7)
+    for (const card of await cards.all()) {
+      const views = card.locator("[data-view]")
+      for (const radio of await card.getByRole("radio").all()) {
+        await radio.check()
+        await expect(views.filter({ visible: true })).toHaveCount(1)
+        await expect(
+          card.locator(`[data-view="${await radio.getAttribute("value")}"]`),
+        ).toBeVisible()
+        expectNone(await overflow(page), "elements past the viewport's edge")
+      }
+    }
+    const attended = page.getByRole("article", { name: "Attended." })
+    await attended.getByRole("radio", { name: "Try it" }).check()
+    await attended.getByRole("button", { name: "Allow once" }).click()
+    await expect(attended.getByRole("status")).toContainText("Allowed once.")
+    expectNone(problems, "console errors")
+  })
+})
 
-      // Bring every lazy image in before measuring.
-      await page.evaluate(async () => {
-        for (let y = 0; y < document.body.scrollHeight; y += 500) {
-          window.scrollTo(0, y)
-          await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))
+test.describe("the Agent Workspace page's cards keep their height", () => {
+  test.use({ contextOptions: { reducedMotion: "reduce" } })
+
+  // At 320px the capture stays about 600px wide to be read, and the demos wrap: taller than the film.
+  for (const [width, most] of [
+    [320, 90],
+    [375, 4],
+    [768, 4],
+    [1024, 4],
+    [1440, 4],
+  ] as const) {
+    test(`whichever view is chosen at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 })
+      await open(page, { path: "/app" })
+      for (const card of await page.getByRole("article").all()) {
+        const heights: number[] = []
+        for (const radio of await card.getByRole("radio").all()) {
+          await radio.check()
+          heights.push((await card.boundingBox())?.height ?? 0)
         }
-        window.scrollTo(0, 0)
-      })
-      const main = page.locator("main")
-      // Zero to two decimal places. What is left is the web font replacing its fallback in
-      // the header and the command chip, a few pixels sideways.
-      expect(
-        await page.evaluate(() =>
-          (window as unknown as { shifts: number[] }).shifts.reduce((a, b) => a + b, 0),
-        ),
-      ).toBeLessThan(0.0015)
-      expectNone(await overflow(page), "elements past the viewport's edge")
-      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
-      if (width < 1024) {
-        expectNone(await main.evaluate(touchTargetViolations), "touch targets")
-      }
-      if (width === 375) {
         expect(
-          await page.evaluate(() => document.documentElement.scrollHeight),
-        ).toBeLessThanOrEqual(12_500)
+          Math.max(...heights) - Math.min(...heights),
+          `${await card.getByRole("heading").textContent()} ${heights.join(", ")}`,
+        ).toBeLessThan(most)
       }
-      if (width === 1440) {
-        const film = await main
-          .locator("section")
-          .first()
-          .locator("img:visible")
-          .first()
-          .boundingBox()
-        expect(film && film.y + film.height).toBeLessThan(900)
-      }
-      expectNone(problems, "console errors")
     })
   }
+})
+
+test.describe("the Agent Workspace page without JavaScript", () => {
+  test.use({ javaScriptEnabled: false })
+
+  test("reads in full and still switches views", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await page.goto("/app")
+    await expect(page.getByRole("article")).toHaveCount(7)
+    const hero = page.locator("main > section").first()
+    await expect(hero.locator("img")).toBeVisible()
+    await expect(hero.locator("video[src]")).toHaveCount(0)
+    const saved = page.getByRole("article", { name: "Saved." })
+    const poster = saved.locator('img[src$="app-saved-wide.png"]')
+    await expect(poster).toBeVisible()
+    await saved.getByRole("radio", { name: "Try it" }).check()
+    await expect(poster).toBeHidden()
+    await expect(saved.getByRole("img", { name: /Project sync sheet/ })).toBeVisible()
+    await page.getByText("Where do my agents run?").click()
+    await expect(page.getByText("so the Mac has to be awake")).toBeVisible()
+  })
+})
+
+test.describe("the framework page", () => {
+  test.use({ contextOptions: { reducedMotion: "reduce" } })
 
   test("shows one view of each capability on a phone, and switches it", async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 })
@@ -323,13 +420,129 @@ test.describe("layout with motion", () => {
     await expect.poll(playing).toEqual(["/media/framework/durable-wide.mp4"])
   })
 
+  test("/app plays only the film in view, and never loads a hidden one", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await open(page, { path: "/app" })
+    const playing = () =>
+      page.evaluate(() =>
+        [...document.querySelectorAll("video")]
+          .filter((video) => !video.paused)
+          .map((video) => video.getAttribute("src")),
+      )
+    const attended = page.getByRole("article", { name: "Attended." })
+    const saved = page.getByRole("article", { name: "Saved." })
+    const centre = (node: Element) => node.scrollIntoView({ block: "center" })
+    // Chosen before the card comes near, so its film has nothing to fetch.
+    await saved.getByRole("radio", { name: "Try it" }).evaluate((radio: HTMLInputElement) => {
+      radio.click()
+    })
+    await attended.locator("video").evaluate(centre)
+    await expect.poll(playing).toEqual(["/media/app/app-attended-wide.mp4"])
+    await attended.getByRole("radio", { name: "Try it" }).check()
+    await expect.poll(playing).not.toContain("/media/app/app-attended-wide.mp4")
+    await saved.getByRole("img", { name: /Project sync sheet/ }).evaluate(centre)
+    await expect(saved.locator("video")).not.toHaveAttribute("src")
+    await saved.getByRole("radio", { name: "Film" }).check()
+    await expect.poll(playing).toEqual(["/media/app/app-saved-wide.mp4"])
+  })
+
+  for (const { chapter: name, file } of [
+    { chapter: "Follow your agents from your iPhone.", file: "iphone" },
+    { chapter: "Your agents in one Mac app.", file: "mac" },
+  ])
+    test(`/ plays only the ${file} recording in view, and pauses it`, async ({ page }) => {
+      await page.setViewportSize({ width: 1440, height: 900 })
+      await open(page, { path: "/" })
+      const chapter = page.getByRole("region", { name })
+      const films = chapter.locator("video")
+      // The chapter shows screenshots until its recordings are published.
+      test.skip((await films.count()) === 0, `no ${file} recording is published`)
+      const playing = () =>
+        page
+          .locator("main video")
+          .evaluateAll((videos) =>
+            (videos as HTMLVideoElement[])
+              .filter((v) => !v.paused)
+              .map((v) => v.getAttribute("src")),
+          )
+      for (const film of await films.all()) await expect(film).not.toHaveAttribute("src")
+      for (const film of await films.all()) {
+        await film.evaluate((node) => node.scrollIntoView({ block: "center" }))
+        await expect(film).toHaveAttribute(
+          "src",
+          new RegExp(`^/media/app/${file}-clip-\\w+\\.mp4$`),
+        )
+        // Two of the Mac's cards fit on a screen; what plays is always in view.
+        await expect.poll(playing).toContain(await film.getAttribute("src"))
+        const hidden = await page.locator("main video").evaluateAll((videos) =>
+          (videos as HTMLVideoElement[])
+            .filter((video) => {
+              const { top, bottom } = video.getBoundingClientRect()
+              return !video.paused && (bottom <= 0 || top >= window.innerHeight)
+            })
+            .map((video) => video.getAttribute("src")),
+        )
+        expect(hidden).toEqual([])
+      }
+      const first = films.first()
+      await first.evaluate((node) => node.scrollIntoView({ block: "center" }))
+      await expect.poll(playing).toContain(await first.getAttribute("src"))
+      await chapter
+        .getByRole("button", { name: /^Pause the/ })
+        .first()
+        .click()
+      await expect.poll(playing).not.toContain(await first.getAttribute("src"))
+    })
+
+  for (const width of [320, 375, 767]) {
+    test(`/ shows the iPhone app in place of the window at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 812 })
+      const problems = await open(page, { path: "/" })
+      const section = page.getByRole("region", { name: "The Agent Workspace app" })
+      const mac = section.locator('[data-display="mac"]')
+      const phone = section.locator('[data-display="phone"]')
+      await expect(mac).toBeHidden()
+      const picture = phone.locator("[data-phone-frame]")
+      // A recording has the description, and its poster is decoration.
+      const described = phone.locator('video[aria-label*="iPhone"], img[alt*="iPhone"]')
+      await expect(described).toHaveCount(1)
+      const box = await picture.boundingBox()
+      expect(box?.width).toBeGreaterThanOrEqual(260)
+      expect(box?.width).toBeLessThanOrEqual(280)
+      expect(Math.abs((box?.x ?? 0) + (box?.width ?? 0) / 2 - width / 2)).toBeLessThan(1)
+      // The top of the phone is on the first screen, under the words and the button.
+      if (width === 375) expect(box?.y).toBeLessThan(812 - 44)
+
+      await picture.evaluate((node) => node.scrollIntoView({ block: "center" }))
+      if ((await phone.locator("video").count()) > 0)
+        await expect(phone.locator("video[data-ready]")).toBeAttached()
+      // Longer than the window waits before it starts.
+      await page.waitForTimeout(1500)
+      await expect(mac.locator("[data-playing], [data-unasked]")).toHaveCount(0)
+      await expect(section.getByRole("button", { name: /the animation$/ })).toHaveCount(0)
+      expect((await picture.boundingBox())?.height).toBe(box?.height)
+      expectNone(await overflow(page), "elements past the viewport's edge")
+      expectNone(problems, "console errors")
+    })
+  }
+
   // Home's window plays by itself once enough of it shows. Its steps come from a
   // timer, so wait for the states and never for a time.
-  for (const width of [375, 1440]) {
+  for (const width of [768, 1440]) {
     test(`/ playing at ${width}px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 })
       const problems = await open(page, { path: "/" })
-      const section = page.getByRole("region", { name: "The Agent Workspace window" })
+      const section = page.getByRole("region", { name: "The Agent Workspace app" })
+      await expect(section.locator('[data-display="phone"]')).toBeHidden()
+      await expect(section.locator("video[src]")).not.toBeAttached()
+      // Nor is the hidden phone's poster fetched, though a phone loads it at once.
+      expect(
+        await section
+          .locator('[data-display="phone"] img')
+          .evaluateAll((all) =>
+            all.map((img) => (img as HTMLImageElement).currentSrc.slice(0, 10)),
+          ),
+      ).toEqual(["data:image"])
       const picture = section.getByRole("img")
       await picture.evaluate((node) => node.scrollIntoView({ block: "center" }))
       const size = () =>
@@ -353,7 +566,7 @@ test.describe("layout with motion", () => {
       await expect(section.getByRole("button", { name: "Play the animation" })).toBeVisible()
       await expect(section.locator("[data-playing]")).not.toBeAttached()
       const { violations } = await new AxeBuilder({ page })
-        .include('section[aria-label="The Agent Workspace window"]')
+        .include('section[aria-label="The Agent Workspace app"]')
         .analyze()
       expectNone(
         violations.map(({ id, impact }) => `${impact} ${id}`),

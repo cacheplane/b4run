@@ -66,8 +66,7 @@ afterEach(async () => {
   vi.restoreAllMocks()
 })
 
-async function mount() {
-  const film = <ClipFilm name="guarded" alt={ALT} />
+async function mount(film = <ClipFilm name="guarded" alt={ALT} />) {
   const container = document.createElement("div")
   container.innerHTML = renderToString(film)
   document.body.replaceChildren(container)
@@ -233,6 +232,27 @@ it("plays the tall cut below 768px, and changes with the width", async () => {
   await act(async () => media.change({ [TALL]: false }))
   expect(film.video()?.getAttribute("src")).toBe(WIDE)
   expect(playing).toBe(true)
+})
+
+it("has one cut at every width when it is given a size", async () => {
+  await media.change({ [TALL]: true })
+  const film = await mount(
+    <ClipFilm
+      name="iphone-read"
+      label="thread"
+      alt={ALT}
+      file="/media/app/iphone-clip-read"
+      size={{ width: 600, height: 1304 }}
+      surface="home"
+    />,
+  )
+  await film.approach()
+  await film.see(1)
+  expect(film.container.querySelector("source")).toBeNull()
+  expect(film.video()?.getAttribute("src")).toBe("/media/app/iphone-clip-read.mp4")
+  expect(film.label()).toBe("Pause the thread film")
+  await film.fire("playing")
+  expect(track.mock.calls).toEqual([["site:film_play", { film: "iphone-read", surface: "home" }]])
 })
 
 it("stays paused until it is played again", async () => {

@@ -1,0 +1,27 @@
+/* Real screenshots, each in an iPhone (PhoneFrame), side by side. */
+.row {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 220px;
+  justify-content: start;
+  gap: var(--space-4);
+  margin-block: var(--space-6);
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+}
+.row .phone {
+  min-width: 0;
+  margin: 0;
+  scroll-snap-align: start;
+}
+.phone figcaption {
+  margin-top: var(--space-3);
+  font-size: var(--text-small);
+  line-height: var(--text-small--line-height);
+  color: var(--color-ink-muted);
+}
+@media (min-width: 48rem) {
+  .row {
+    grid-auto-columns: minmax(0, 220px);
+  }
+}

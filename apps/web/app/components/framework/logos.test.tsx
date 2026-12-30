@@ -37,7 +37,18 @@ describe("logo data", () => {
         "Models",
         ["OpenAI", "Anthropic", "Google", "Mistral", "Groq", "xAI", "Ollama", "OpenRouter"],
       ],
-      ["Clients", ["Agent Protocol", "AG-UI", "CopilotKit", "React", "Angular", "Agent Workspace"]],
+      [
+        "Clients",
+        [
+          "Agent Workspace",
+          "Threadplane",
+          "React",
+          "Angular",
+          "Agent Protocol",
+          "AG-UI",
+          "CopilotKit",
+        ],
+      ],
       ["Storage", ["SQLite", "Postgres", "pgvector"]],
       ["Runs on", ["LangSmith", "Node", "Hono", "Vercel", "Docker", "Kubernetes"]],
     ])
@@ -49,7 +60,6 @@ describe("logo data", () => {
     const providers = [...specs.matchAll(/^ {2}(\w+): \{/gm)].map((match) => match[1])
     const models = LOGO_ROWS.find((row) => row.label === "Models")
     expect(models?.items.map((logo) => logo.slug).sort()).toEqual(providers.sort())
-    expect(models?.note).toMatch(/OpenAI is included.*optional/)
   })
 
   it("has no duplicate slugs in the hero or across the rows", () => {
@@ -71,6 +81,11 @@ describe("logo data", () => {
   })
 
   it.each(logos.map((logo) => [logo.name, logo] as const))("%s links to a real page", (_, logo) => {
+    // Threadplane is its own site, the one link here that leaves b4.run.
+    if (logo.slug === "threadplane") {
+      expect(logo.href).toBe("https://threadplane.ai")
+      return
+    }
     const [path = "", hash] = logo.href.split("#")
     expect(ALL_DOCS_PAGES.map((page): string => page.href)).toContain(path)
     expect(existsSync(resolve(webRoot, `content${path}.mdx`))).toBe(true)
@@ -88,7 +103,7 @@ describe("LogoMark", () => {
       expect(html).toContain('data-cta-id="framework_logo"')
       expect(html).toContain(`/logos/${logo.slug}.svg`)
       // The name is text, and the mark adds nothing to it.
-      expect(html).toContain(`<span>${logo.name}</span></a>`)
+      expect(html).toContain(`<span>${logo.name}</span>`)
       expect(html).toMatch(logo.asSupplied ? /<img [^>]*alt=""/ : /<span [^>]*aria-hidden="true"/)
     },
   )

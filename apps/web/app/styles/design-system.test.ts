@@ -373,6 +373,9 @@ describe("guard: earlier palettes and banned effects stay gone", () => {
     const allowed = new RegExp(`^(?:(?:0|50%|${role})(?:\\s+|$))+$`)
     // A 20px app icon with macOS corners: every role would turn it into a pebble.
     const icon = "components/framework/logo-mark.module.css: border-radius: 4px;"
+    // The iPhone's corners are in proportion to its width, and share one centre.
+    const phone =
+      /^components\/phone\/phone-frame\.module\.css: border-radius: (?:var\(--screen-corner\)|calc\(var\(--screen-corner\) \+ [69]px\));$/
     const hits = sources
       .filter(({ path }) => path.endsWith(".css"))
       .flatMap(({ path, text }) =>
@@ -380,7 +383,7 @@ describe("guard: earlier palettes and banned effects stay gone", () => {
           .filter((m) => !allowed.test((m[1] as string).trim()))
           .map((m) => `${path}: ${m[0]}`),
       )
-      .filter((hit) => !hit.endsWith(icon))
+      .filter((hit) => !hit.endsWith(icon) && !phone.test(hit.replace(/^app\//, "")))
     expect(hits).toEqual([])
   })
 })

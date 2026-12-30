@@ -235,6 +235,39 @@ describe("homepage SEO", () => {
   })
 })
 
+describe("Agent Workspace SEO", () => {
+  it("describes the app, on its own page and in its metadata", async () => {
+    const page = resolveStaticSeoPage("/app")
+    if (!page) throw new Error("Agent Workspace SEO page is not registered")
+    expect(page).toMatchObject({
+      canonical: "https://b4.run/app",
+      title: "Agent Workspace: one Mac app for all your agents",
+      kind: "WebPage",
+      breadcrumbs: [{ label: "Home", href: "/" }, { label: "Agent Workspace" }],
+    })
+    expect(page.title.length).toBeLessThanOrEqual(60)
+    expectValidDescription(page.description)
+    const app = await import("../app/page")
+    expect(app.metadata).toEqual(toMetadata(page))
+    expect(app.metadata.robots).toBeUndefined()
+  })
+
+  it("bases every snippet claim on visibly rendered sections", async () => {
+    const { AppLanding } = await import("../components/app-landing/AppLanding")
+    const html = renderToStaticMarkup(AppLanding({})).toLowerCase()
+    for (const term of [
+      "agent workspace",
+      "one mac app for all your agents",
+      "codex",
+      "claude code",
+      "your b4 agents in one window",
+      "answer the ones waiting on you",
+      "free to download",
+    ])
+      expect(html).toContain(term)
+  })
+})
+
 describe("framework SEO", () => {
   it("keeps the framework headline, the framework description and its own card", async () => {
     const page = resolveStaticSeoPage("/framework")
@@ -410,6 +443,7 @@ describe("production SEO inventory", () => {
 
     expect(pages.map(({ path }) => path)).toEqual([
       "/",
+      "/app",
       "/framework",
       "/docs",
       "/blog",
@@ -430,6 +464,7 @@ describe("production SEO inventory", () => {
     ])
     expect(pages.map(({ routeKind }) => routeKind)).toEqual([
       "home",
+      "page",
       "page",
       "page",
       "blog-index",

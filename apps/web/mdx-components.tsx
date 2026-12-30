@@ -11,6 +11,8 @@ import { HeadingAnchor } from "./app/components/mdx/HeadingAnchor"
 import { Step, Steps } from "./app/components/mdx/Steps"
 import { TableRegion } from "./app/components/mdx/TableRegion"
 import { Tab, Tabs } from "./app/components/mdx/Tabs"
+import { AppStore } from "./app/components/phone/AppStore"
+import { PhoneShots } from "./app/components/phone/PhoneShots"
 import { DocsVideo } from "./app/components/turn-inspector/DocsVideo"
 import { InspectMoment } from "./app/components/turn-inspector/InspectMoment"
 import { InspectorLoader } from "./app/components/turn-inspector/InspectorLoader"
@@ -55,6 +57,8 @@ export function useMDXComponents(components: MDXComponents): MDXComponents {
   return {
     Callout,
     DocsVideo,
+    AppStore: () => <AppStore />,
+    PhoneShots,
     TurnInspector: InspectorLoader,
     InspectMoment,
     CodeGroup,

@@ -1,0 +1,32 @@
+/* One phone, at one of three widths. PhoneFrame draws the device. */
+.phone {
+  width: min(240px, 100%);
+  min-width: 0;
+  margin-inline: auto;
+}
+.phone img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+/* The recording's own ratio, over the wide and tall ones of the site's other films. */
+.phone .film {
+  aspect-ratio: 600 / 1304;
+}
+.phone .film img {
+  height: 100%;
+}
+.phone[data-hero] {
+  width: min(272px, 100%);
+}
+/* The row with the button is mostly air, so it takes part of the card's own padding. */
+@media (scripting: enabled) {
+  .phone[data-film]:not([data-hero]) {
+    margin-bottom: calc(-1 * var(--space-4));
+  }
+}
+@media (min-width: 48rem) {
+  .phone {
+    width: min(300px, 100%);
+  }
+}

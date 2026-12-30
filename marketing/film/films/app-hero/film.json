@@ -1,0 +1,23 @@
+{
+  "name": "app-hero",
+  "title": "Agent Workspace",
+  "fps": 30,
+  "duration": 12.6,
+  "poster": 192,
+  "publish": "../../../../apps/web/public/media/app",
+  "cuts": ["wide", "tall"],
+  "crf": { "wide": 23, "tall": 23 },
+  "limit": 600,
+  "beats": {
+    "pointer": 0.4,
+    "codex": 0.9,
+    "claude": 2.1,
+    "b4": 3.3,
+    "close": 4.4,
+    "asks": 5.2,
+    "press": 7.2,
+    "goes": 7.6,
+    "done": 9.4,
+    "back": 12.1
+  }
+}

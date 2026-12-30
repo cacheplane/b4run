@@ -1,5 +1,6 @@
-/* /framework's layout. Type, colour and space come from the tokens; the section
-   rhythm, panels, rows and buttons from ui.css. */
+/* The landing pages' layout: /framework, and the parts of /app that share it. Type,
+   colour and space come from the tokens; the section rhythm, panels, rows and buttons
+   from ui.css. */
 .hero {
   padding-bottom: var(--space-10);
 }
@@ -212,7 +213,7 @@
   color: var(--color-ink-muted);
 }
 
-/* The film, the code or the app. Radios, so it works before or without JavaScript. */
+/* The film, the code, the app or a demo. Radios, so it works before or without JavaScript. */
 .views {
   min-width: 0;
 }
@@ -267,7 +268,8 @@
 }
 .views:has([value="film"]:checked) > [data-view]:not([data-view="film"]),
 .views:has([value="code"]:checked) > [data-view]:not([data-view="code"]),
-.views:has([value="shot"]:checked) > [data-view]:not([data-view="shot"]) {
+.views:has([value="shot"]:checked) > [data-view]:not([data-view="shot"]),
+.views:has([value="demo"]:checked) > [data-view]:not([data-view="demo"]) {
   display: none;
 }
 /* The control's row is mostly air, so it takes part of the card's own padding. */
@@ -532,7 +534,7 @@
   margin: 0;
   color: var(--color-ink-muted);
 }
-.questions details a {
+.questions details :is(p + p, a) {
   margin-top: var(--space-3);
 }
 
@@ -730,6 +732,10 @@
   }
   .capability:nth-child(even) .capabilityCopy {
     order: 2;
+  }
+  /* With no film, capture or code to show yet, the words have the card. */
+  .capability:not(:has(> .media)) {
+    grid-template-columns: minmax(0, 60ch);
   }
   .viewPicker label {
     min-height: var(--control-md);

@@ -1,0 +1,23 @@
+{
+  "name": "app-previewed",
+  "title": "Previewed",
+  "fps": 30,
+  "duration": 13,
+  "poster": 330,
+  "publish": "../../../../apps/web/public/media/app",
+  "cuts": ["wide", "tall"],
+  "crf": { "wide": 25, "tall": 25 },
+  "limit": 600,
+  "beats": {
+    "check": 0.9,
+    "start": 3.2,
+    "edit": 3.5,
+    "type": 4.1,
+    "save": 5.1,
+    "status": 5.6,
+    "building": 7.0,
+    "submitting": 8.4,
+    "ready": 9.3,
+    "back": 12.2
+  }
+}

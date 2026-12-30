@@ -92,13 +92,13 @@ it("leads with the app, then the framework, docs and blog, and ends with Downloa
     ["Blog", "/blog"],
     // An icon link: its aria-label names it (below), and SiteLink adds the note.
     [" (opens in a new tab)", "https://github.com/cacheplane/b4run"],
-    ["Download", "/app/download"],
+    ["Download", "/app"],
   ])
   const download = links(bar("/")).at(-1)
   expect(download?.attributes).toContain('data-cta-id="header_download"')
 })
 
-it.each(["/", "/app/download", "/docs/tools", "/blog"])(
+it.each(["/", "/app", "/docs/tools", "/blog"])(
   "keeps Download ink on %s, so a page's own lime button is the only one",
   (pathname) => {
     const download = links(bar(pathname)).at(-1)
@@ -131,8 +131,8 @@ it("offers Download in ink on a phone wide enough for it, before the menu", () =
 })
 
 it.each([
-  ["/", "Agent Workspace"],
-  ["/app/download", "Agent Workspace"],
+  ["/app", "Agent Workspace"],
+  ["/app/help/iphone", "Agent Workspace"],
   ["/framework", "Framework"],
   ["/docs/tools", "Docs"],
   ["/blog/tags/agents", "Blog"],
@@ -175,13 +175,7 @@ it("opens one panel at a time and restores trigger focus on Escape", async () =>
   try {
     await act(() => root.render(<DesktopLinks pathname="/" />))
     const destinations = [
-      [
-        "/#capabilities-title",
-        "/#agents-title",
-        "/docs/app/install",
-        "/docs/app/iphone",
-        "/docs/app",
-      ],
+      ["/app", "/app#capabilities-title", "/docs/app/install", "/docs/app/iphone", "/docs/app"],
       [
         "/framework",
         "/framework#first-agent",

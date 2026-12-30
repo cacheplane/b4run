@@ -13,8 +13,14 @@ export const NAVLOG_DEMO_URL = "https://navlog-web.vercel.app"
 
 export const REPOSITORY_URL = "https://github.com/cacheplane/b4run"
 
-/** The Agent Workspace landing page: where every "Download" goes. */
-export const DOWNLOAD_PATH = "/app/download"
+/** The Agent Workspace landing page, which has the download: where every "Download" goes. */
+export const DOWNLOAD_PATH = "/app"
+
+/**
+ * The iPhone app's App Store page. TODO(owner): set it once Apple gives the listing
+ * an address. While it is null the site says "App Store" in words, without a link.
+ */
+export const APP_STORE_URL: string | null = null
 
 export const BRAND_KIT_PATH = "/brand/b4-run-brand-assets.zip"
 
@@ -41,14 +47,14 @@ export const NAV_PANELS: NavPanelData[] = [
         items: [
           {
             label: "Overview",
-            href: "/#capabilities-title",
+            href: "/app",
             icon: "window",
             description: "See Agent Workspace in action.",
             cta: "header_agent_workspace",
           },
           {
             label: "Supported agents",
-            href: "/#agents-title",
+            href: "/app#capabilities-title",
             icon: "agents",
             description: "Codex, Claude Code and B4.",
           },
@@ -63,7 +69,6 @@ export const NAV_PANELS: NavPanelData[] = [
             href: "/docs/app/iphone",
             icon: "phone",
             description: "Follow work on the go.",
-            soon: true,
           },
         ],
       },

@@ -35,6 +35,7 @@ that marks may be subject to trademark.
 | `hono.svg` | Simple Icons 16.42.0, slug `hono` | Simple Icons (CC0-1.0 for the file; the mark belongs to its owner) | Title removed, fill set to `currentColor` |
 | `docker.svg` | Simple Icons 16.42.0, slug `docker` | Simple Icons (CC0-1.0 for the file; the mark belongs to its owner) | Title removed, fill set to `currentColor` |
 | `kubernetes.svg` | Simple Icons 16.42.0, slug `kubernetes` | Simple Icons (CC0-1.0 for the file; the mark belongs to its owner) | Title removed, fill set to `currentColor` |
+| `threadplane.svg` | Threadplane `apps/website/public/brand/mark.svg`, read at commit `7a104d8a9` | Threadplane's own mark | `role` and `aria-label` removed, since the page names it in text |
 
 ## Placeholders
 

@@ -1,6 +1,6 @@
 import type { CtaId } from "../../lib/analytics/events"
 
-interface Question {
+export interface Question {
   readonly question: string
   /** At most three sentences, from content/docs/faq.mdx and the positioning doc. */
   readonly answer: string

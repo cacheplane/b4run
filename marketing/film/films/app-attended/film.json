@@ -1,0 +1,20 @@
+{
+  "name": "app-attended",
+  "title": "Attended",
+  "fps": 30,
+  "duration": 11.2,
+  "poster": 120,
+  "publish": "../../../../apps/web/public/media/app",
+  "cuts": ["wide", "tall"],
+  "crf": { "wide": 23, "tall": 23 },
+  "limit": 600,
+  "beats": {
+    "first": 1.4,
+    "asks": 3.0,
+    "pointer": 4.2,
+    "press": 5.6,
+    "goes": 6.1,
+    "done": 8.0,
+    "back": 10.7
+  }
+}

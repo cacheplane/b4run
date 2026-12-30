@@ -1,19 +1,10 @@
-import {
-  APPROVAL,
-  ApprovalCard,
-  CountTiles,
-  Pill,
-  SheetHead,
-  TrafficLights,
-  Visual,
-} from "./app-parts"
-import ui from "./app-ui.module.css"
+import { Pill, SheetHead, Visual } from "./app-parts"
 import { AppGlyph } from "./marks"
 import v from "./visuals.module.css"
 
 /* Fragments of the app for the capability cards. Each shows one screen that
-   exists in b4app: ProjectHistoryView's list, the folder setup in
-   ProjectSyncView, and a thread on the iPhone. The words are the app's; project
+   exists in b4app: ProjectHistoryView's list and the folder setup
+   in ProjectSyncView. The words are the app's; project
    ids and digests are left out. Pictures, not controls. Project sync and the
    sidebar have files of their own, since they move: SyncDemo and ApprovalDemo. */
 
@@ -96,55 +87,6 @@ export function PreviewVisual() {
           <Pill>Done</Pill>
           <Pill tone="ink">Start sync…</Pill>
         </span>
-      </div>
-    </Visual>
-  )
-}
-
-/** One request, waiting on both devices. */
-export function DevicesVisual() {
-  return (
-    <Visual label="The corner of the Mac app beside an iPhone. Both show the same thread, Run the migration, waiting for approval of npm run migrate. The iPhone app is coming soon.">
-      <div className={v.devices}>
-        <div className={v.mac}>
-          <span className={v.macTop}>
-            <TrafficLights />
-          </span>
-          <CountTiles needYou={1} />
-          <div className={v.open}>
-            <ApprovalCard />
-          </div>
-        </div>
-        <div className={v.phone}>
-          <span className={v.phoneTop}>
-            <span className={v.round}>
-              <AppGlyph name="back" />
-            </span>
-            <span className={v.strong}>{APPROVAL.thread}</span>
-          </span>
-          <span className={v.phoneCard}>
-            <span className={v.strong}>The agent wants to run a command</span>
-            <code className={ui.command}>{APPROVAL.command}</code>
-            <span className={v.phoneActions}>
-              <Pill tone="ink">Allow once</Pill>
-              <span className={v.deny}>Deny</span>
-            </span>
-          </span>
-          <span className={v.phoneDock}>
-            <span className={v.round}>
-              <AppGlyph name="plus" />
-            </span>
-            <span className={v.phoneField}>
-              Message Codex
-              <span className={v.phoneStop}>
-                <span />
-              </span>
-              <span className={v.phoneSend}>
-                <AppGlyph name="up" />
-              </span>
-            </span>
-          </span>
-        </div>
       </div>
     </Visual>
   )

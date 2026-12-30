@@ -488,7 +488,18 @@ describe("generate-seo-lastmod", () => {
     )
   })
 
-  it("derives home and framework metadata from their own component trees", () => {
+  it("derives home, app and framework metadata from their own component trees", () => {
+    expect(
+      generatorModule
+        .appSourceFiles(appRoot)
+        .map((source: string) => source.slice(appRoot.length + 1)),
+    ).toEqual(
+      expect.arrayContaining([
+        "app/app/page.tsx",
+        "app/components/app-landing/AppLanding.tsx",
+        "app/components/app-landing/copy.tsx",
+      ]),
+    )
     expect(
       generatorModule
         .frameworkSourceFiles(appRoot)

@@ -39,7 +39,7 @@ it("opens same-origin files in a new tab as plain anchors, off-site links with r
   const github = anchor(html, "https://github.com/cacheplane/b4run")
   expect(github).toContain('target="_blank"')
   expect(github).toContain('rel="noopener noreferrer"')
-  for (const href of ["/app/download", "/framework", "/docs", "/blog", "/privacy"]) {
+  for (const href of ["/app", "/framework", "/docs", "/blog", "/privacy"]) {
     const tag = anchor(html, href)
     expect(tag).not.toContain("target=")
     expect(tag).not.toContain("rel=")
@@ -62,7 +62,7 @@ it("tags its calls to action and marks the footer surface", async () => {
     ["https://www.npmjs.com/org/b4run", "footer_npm"],
     [NAVLOG_DEMO_URL, "footer_live_demo"],
     ["/blog/rss.xml", "footer_rss"],
-    ["/app/download", "footer_download"],
+    ["/app", "footer_download"],
     ["/framework", "footer_framework"],
   ]
   for (const [href, id] of cases) expect(anchor(html, href)).toContain(`data-cta-id="${id}"`)

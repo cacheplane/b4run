@@ -18,6 +18,20 @@ import { Tested } from "./films/tested/Tested"
 import tested from "../films/tested/film.json"
 import { Shipped } from "./films/shipped/Shipped"
 import shipped from "../films/shipped/film.json"
+import { AppHero } from "./films/app-hero/AppHero"
+import appHero from "../films/app-hero/film.json"
+import { AppAttended } from "./films/app-attended/AppAttended"
+import appAttended from "../films/app-attended/film.json"
+import { Organized } from "./films/app-organized/Organized"
+import organized from "../films/app-organized/film.json"
+import { Saved } from "./films/app-saved/Saved"
+import saved from "../films/app-saved/film.json"
+import { Previewed } from "./films/app-previewed/Previewed"
+import previewed from "../films/app-previewed/film.json"
+import { AppTogether } from "./films/app-together/AppTogether"
+import appTogether from "../films/app-together/film.json"
+import { AppReadable } from "./films/app-readable/AppReadable"
+import appReadable from "../films/app-readable/film.json"
 import { DURATION, FPS } from "./timing"
 
 registerRoot(() => (
@@ -42,6 +56,13 @@ registerRoot(() => (
       { film: visible, Clip: Visible },
       { film: tested, Clip: Tested },
       { film: shipped, Clip: Shipped },
+      { film: organized, Clip: Organized },
+      { film: saved, Clip: Saved },
+      { film: previewed, Clip: Previewed },
+      { film: appHero, Clip: AppHero },
+      { film: appTogether, Clip: AppTogether },
+      { film: appAttended, Clip: AppAttended },
+      { film: appReadable, Clip: AppReadable },
     ].flatMap(({ film, Clip }) =>
       clips.map((l) => (
         <Composition

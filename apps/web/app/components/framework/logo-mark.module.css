@@ -3,6 +3,7 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
+  min-width: var(--control-lg);
   min-height: var(--control-lg);
   font-size: var(--text-control);
   line-height: var(--text-control--line-height);

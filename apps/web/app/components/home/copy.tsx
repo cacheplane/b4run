@@ -1,6 +1,10 @@
 /* Home page copy. Claims follow the b4app source; keep its limits and words in
    step. A .tsx file so the lastmod script counts it as home page content. */
 
+import type { CtaId } from "../../lib/analytics/events"
+import type { PhoneClipId } from "../phone/phone-clips"
+import type { MacClipId } from "./mac-clips"
+
 export const ARTICLE_COUNT = 3
 
 interface Capability {
@@ -8,8 +12,13 @@ interface Capability {
   readonly title: string
   readonly lead: string
   readonly copy: string
-  readonly link?: { readonly href: string; readonly label: string }
+  readonly link: { readonly href: string; readonly label: string }
 }
+
+export const folders = {
+  title: "From your agent’s folder to LangSmith.",
+  lead: "Keep working in your B4 project folder. The app saves snapshots to your hub as you edit. If your hub’s operator allows previews, approved edits can become private LangSmith deployments.",
+} as const
 
 export const capabilities = [
   {
@@ -42,29 +51,118 @@ export const capabilities = [
       label: "How private previews work",
     },
   },
+] as const satisfies readonly Capability[] as readonly (Capability & {
+  readonly id: "synced" | "versioned" | "previewed"
+})[]
+
+interface PhoneSection {
+  /** Its recording and the fallback for it: PHONE_CLIPS in components/phone. */
+  readonly id: PhoneClipId
+  readonly title: string
+  readonly copy: string
+  readonly link: { readonly href: string; readonly label: string; readonly ctaId: CtaId }
+}
+
+export const iphone = {
+  title: "Follow your agents from your iPhone.",
+  lead: "Your agents keep working on your Mac. The iPhone app shows you what they are doing, and sends your answers back.",
+} as const
+
+/** The iPhone chapter, a card each. Copy says only what the recordings show. */
+export const iphoneSections: readonly PhoneSection[] = [
+  {
+    id: "follow",
+    title: "Follow every thread.",
+    copy: "The threads on your Mac, on your phone. See at a glance which ones need you, which are working and which have finished.",
+    link: {
+      href: "/docs/app/iphone",
+      label: "How the iPhone app works",
+      ctaId: "home_iphone_follow",
+    },
+  },
+  {
+    id: "answer",
+    title: "Answer what’s waiting.",
+    copy: "When an agent asks to run a command, read it and allow it once, allow it for the session, or deny it. Your answer goes to the Mac and the agent carries on.",
+    link: {
+      href: "/docs/app/first-conversation#respond-when-the-agent-needs-you",
+      label: "How to answer an agent",
+      ctaId: "home_iphone_answer",
+    },
+  },
+  {
+    id: "read",
+    title: "Read the work.",
+    copy: "Open any step to see the command the agent ran and what came back, then its answer. Check the result before you reply.",
+    link: {
+      href: "/docs/app/first-conversation#understand-a-turn",
+      label: "How a turn works",
+      ctaId: "home_iphone_read",
+    },
+  },
+  {
+    id: "notified",
+    title: "Know when you’re needed.",
+    copy: "A notification tells you when a thread is waiting for your approval. Tap it to open the thread and answer.",
+    link: {
+      href: "/docs/app/iphone#when-the-mac-is-unavailable",
+      label: "How notifications work",
+      ctaId: "home_iphone_notified",
+    },
+  },
+]
+
+interface MacSection {
+  /** Its recording and the fallback for it: MAC_CLIPS. */
+  readonly id: MacClipId
+  readonly title: string
+  readonly lead: string
+  readonly copy: string
+  readonly link: { readonly href: string; readonly label: string; readonly ctaId: CtaId }
+}
+
+export const mac = {
+  title: "Your agents in one Mac app.",
+  lead: "See what each agent is doing, answer the ones that are waiting, and read the work behind an answer.",
+  link: { href: "/app", label: "See more of the Mac app", ctaId: "home_mac_app" },
+} as const
+
+/** The Mac chapter, a card each. Its claims are those of the same cards on /app. */
+export const macSections: readonly MacSection[] = [
+  {
+    id: "together",
+    title: "Together.",
+    lead: "Codex, Claude Code and B4 in one sidebar.",
+    copy: "Codex and Claude Code run with the installs and logins already on your Mac. Your B4 agents sit beside them.",
+    link: {
+      href: "/docs/app#start-with-your-agent",
+      label: "Start with your agent",
+      ctaId: "home_mac_together",
+    },
+  },
   {
     id: "attended",
     title: "Attended.",
     lead: "See which agents need you.",
-    copy: "The sidebar counts the threads that are waiting, working and finished. Approve a command from its card, without opening the thread.",
+    copy: "The sidebar counts the threads that need you, are working or have finished. Approve a Codex or Claude Code command from its card in the sidebar, or in the thread itself.",
     link: {
       href: "/docs/app/first-conversation#respond-when-the-agent-needs-you",
       label: "How to answer an agent",
+      ctaId: "home_mac_attended",
     },
   },
   {
-    id: "everywhere",
-    title: "Everywhere.",
-    lead: "On your Mac today. On your iPhone soon.",
-    copy: "Conversations follow your account. The iPhone app is coming soon, so you can read a thread and answer it away from your desk.",
+    id: "readable",
+    title: "Readable.",
+    lead: "Each turn keeps its tool calls with its answer.",
+    copy: "Open a Codex or Claude Code call to see what it was asked and what came back, and stop a run from the thread.",
     link: {
-      href: "/docs/app/iphone",
-      label: "About the iPhone app",
+      href: "/docs/app/first-conversation#understand-a-turn",
+      label: "How a turn works",
+      ctaId: "home_mac_readable",
     },
   },
-] as const satisfies readonly Capability[] as readonly (Capability & {
-  readonly id: "synced" | "versioned" | "previewed" | "attended" | "everywhere"
-})[]
+]
 
 export const runtimes = [
   {
@@ -134,7 +232,7 @@ export const questions: readonly {
   {
     question: "Is there an iPhone app?",
     answer: [
-      "It is coming soon, for iOS 26 or later. It will show your threads and send your answers to the Mac. The agents still run on the Mac.",
+      "Yes. It is on the App Store, for iOS 26 or later. It shows your threads and sends your answers to the Mac. The agents still run on the Mac.",
     ],
   },
 ]

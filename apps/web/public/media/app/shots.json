@@ -1,0 +1,133 @@
+{
+  "app": {
+    "name": "Agent Workspace (macOS)",
+    "repo": "cacheplane/b4app",
+    "commit": "82882a70869245fc92fe6dd4abac8b90b7d4fd53"
+  },
+  "runtime": {
+    "b4run": "Unreleased: workspace build of the B4 packages on blove/agent-workspace-landing at 5faffea3ff41c27f7ef1b8826c780a73d2f5f127.",
+    "command": "b4 start",
+    "route": "/support-bot#agent"
+  },
+  "howProduced": [
+    "Real windows captured with screencapture -l at 2x, without the shadow, then converted from the display profile to sRGB. Nothing was drawn, cropped or composited.",
+    "The windows are the app's own WorkspaceRootView and WorkspaceSettingsView in the b4app macOS smoke-test harness (Tests/macOSSmoke), not the packaged Agent Workspace.app, so no real account or data was open. It ran in the background, so the window controls are grey.",
+    "Behind it: the real coordinator with a throwaway database, joined with a one-time code to a real hub (b4hub and the Preview/hub project sync service) running on this Mac with a made-up Demo account.",
+    "No Codex or Claude Code login or model provider was used. Both connections are copies of the b4app test stand-ins, fake-codex.py and fake-claude.py, which speak the same protocols. Prompts and replies are scripted. The commands shown as finished steps really ran in small sample folders.",
+    "The B4 thread comes from a real b4 start server running the support-bot fixture, with model replies scripted with aimock.",
+    "The synced projects are copies of the sample in b4app's Preview/example/project. The project storage service ran over a local folder instead of S3.",
+    "Edits, in a scratch copy only: a host that joins the hub and sends the coordinator's own commands, the shipped app's Settings scene added to the harness, local Agent Protocol execution turned on as the shipped local build does, the Mac owner prompt for Project sync answered automatically as the app's tests do, and clicks and typing sent to the app's own windows.",
+    "The main window is 960x600 points (600 is its minimum height), or 1000x625 for shot-organized so the palette covers no window control. The Settings window is 856x535. All of these are 16:10. Project sync is a sheet with a fixed size of 604x520, so shot-saved and shot-previewed are not 16:10. The sheet is a window of its own and was captured without the Settings window it is attached to (screencapture -a), so the dimming behind it is not in the picture."
+  ],
+  "shots": {
+    "shot-together.png": {
+      "trueWindowCapture": true,
+      "scale": 2,
+      "windowPoints": [856, 535],
+      "date": "2026-12-29",
+      "state": "Settings, Connections page. One B4 agent (named Support bot), one Codex and one Claude Code connection.",
+      "note": "The account emails, the plan and the usage figures come from the scripted stand-ins, not from an account. The B4 connection is labelled Agent Protocol by the app.",
+      "appCommit": "82882a70869245fc92fe6dd4abac8b90b7d4fd53",
+      "width": 1712,
+      "height": 1070
+    },
+    "shot-attended.png": {
+      "trueWindowCapture": true,
+      "scale": 2,
+      "windowPoints": [960, 600],
+      "date": "2026-12-29",
+      "state": "Sidebar open. The tiles read Need you 1, Working 1, Finished 4. The card asks to run npm test -- checkout in a Codex thread and can be answered in the sidebar while another thread is open.",
+      "note": "The five other threads are two Codex, two Claude Code and one B4. The sidebar does not name the kind of agent on a row.",
+      "appCommit": "82882a70869245fc92fe6dd4abac8b90b7d4fd53",
+      "width": 1920,
+      "height": 1200
+    },
+    "shot-readable.png": {
+      "trueWindowCapture": true,
+      "scale": 2,
+      "windowPoints": [960, 600],
+      "date": "2026-12-29",
+      "state": "A finished Claude Code thread with its one step opened to Input and Output.",
+      "note": "The command really ran in the sample folder and the output is what it printed. B4 threads show only a tool's name and status when opened, so this shot is not a B4 thread.",
+      "appCommit": "82882a70869245fc92fe6dd4abac8b90b7d4fd53",
+      "width": 1920,
+      "height": 1200
+    },
+    "shot-organized.png": {
+      "trueWindowCapture": true,
+      "scale": 2,
+      "windowPoints": [1000, 625],
+      "date": "2026-12-29",
+      "state": "The command palette over an empty new thread, with \"guide\" typed. Three titles match: one renamed and pinned, one working, one archived.",
+      "note": "The palette marks the archived thread. It does not mark the renamed or pinned one.",
+      "appCommit": "82882a70869245fc92fe6dd4abac8b90b7d4fd53",
+      "width": 2000,
+      "height": 1250
+    },
+    "shot-saved.png": {
+      "trueWindowCapture": true,
+      "scale": 2,
+      "windowPoints": [604, 520],
+      "date": "2026-12-29",
+      "state": "The Project sync sheet on its own, showing Snapshot history of a B4 project after two edits. Generations 3 and 2 are in view, each with Restore.",
+      "note": "Snapshots were made by the app's own watcher after real edits to the sample project. Backup only, so each row says Private preview, disabled.",
+      "appCommit": "82882a70869245fc92fe6dd4abac8b90b7d4fd53",
+      "width": 1208,
+      "height": 1040
+    },
+    "shot-previewed.png": {
+      "trueWindowCapture": true,
+      "scale": 2,
+      "windowPoints": [604, 520],
+      "date": "2026-12-29",
+      "state": "The Project sync sheet on its own. One project, changelog-bot, started with private previews requested. It reads Last preview, queued.",
+      "note": "The hub queued the request. No preview worker ran and nothing was built or deployed to LangSmith.",
+      "appCommit": "82882a70869245fc92fe6dd4abac8b90b7d4fd53",
+      "width": 1208,
+      "height": 1040
+    },
+    "iphone-threads.png": {
+      "trueScreenCapture": true,
+      "device": "iPhone 17 Pro simulator, iOS 26.5",
+      "date": "2026-12-29",
+      "state": "The thread list after pairing. Tiles read Need you 1, Working 1, Finished 4. A Codex thread asks to run a command, with Allow once and Deny on its card.",
+      "note": "The iOS app built unmodified from b4app and paired by link to the same local hub, demo account and scripted stand-ins as the Mac captures. Full screen from simctl, status bar set to 9:41. Nothing drawn or cropped.",
+      "appCommit": "2cea3dfd3413d5e88d658591cbbcbc20fd0c8378",
+      "width": 1206,
+      "height": 2622
+    },
+    "iphone-thread.png": {
+      "trueScreenCapture": true,
+      "device": "iPhone 17 Pro simulator, iOS 26.5",
+      "date": "2026-12-29",
+      "state": "A finished Claude Code thread, with its one step opened to Input and Output above the answer.",
+      "note": "The iOS app built unmodified from b4app and paired by link to the same local hub, demo account and scripted stand-ins as the Mac captures. Full screen from simctl, status bar set to 9:41. Nothing drawn or cropped.",
+      "appCommit": "2cea3dfd3413d5e88d658591cbbcbc20fd0c8378",
+      "width": 1206,
+      "height": 2622
+    },
+    "iphone-approval.png": {
+      "trueScreenCapture": true,
+      "device": "iPhone 17 Pro simulator, iOS 26.5",
+      "date": "2026-12-29",
+      "state": "A Codex thread waiting for an answer: The agent wants to run a command, with Allow once, Allow for session (cut short by the app) and Deny.",
+      "note": "The iOS app built unmodified from b4app and paired by link to the same local hub, demo account and scripted stand-ins as the Mac captures. Full screen from simctl, status bar set to 9:41. Nothing drawn or cropped.",
+      "appCommit": "2cea3dfd3413d5e88d658591cbbcbc20fd0c8378",
+      "width": 1206,
+      "height": 2622
+    }
+  },
+  "clips": {
+    "howProduced": "Screen recordings of the unmodified iPhone app in the iOS Simulator (iPhone 17 Pro, iOS 26.5), paired with a local hub and a Mac coordinator running scripted stand-ins for Codex and Claude Code on a demo account. Trimmed and scaled to 600x1304; nothing drawn over them. The notification in iphone-clip-notified is the payload the local hub wrote, delivered with `xcrun simctl push` rather than by Apple's servers.",
+    "files": [
+      "iphone-clip-follow",
+      "iphone-clip-answer",
+      "iphone-clip-read",
+      "iphone-clip-notified"
+    ]
+  },
+  "macClips": {
+    "howProduced": "Screen recordings of the real Mac app's window, built from commit 82882a70869245fc92fe6dd4abac8b90b7d4fd53 and run by its own smoke-test harness on a demo account, with scripted stand-ins for the Codex and Claude Code replies; the commands in the steps really ran. Recorded with ScreenCaptureKit at 2x and 30 fps, cropped to the window with every other app excluded. Clicks were sent to the app's own windows, so no pointer is shown. The harness, not the app, was changed for recording: it takes those clicks, ignores the real pointer, and puts a plain white window behind the app so the rounded corners sit on white. Trimmed and scaled to 1600x1000; nothing drawn over them. Each PNG is a frame of its clip with a reduced palette.",
+    "files": ["mac-clip-together", "mac-clip-attended", "mac-clip-readable"]
+  }
+}

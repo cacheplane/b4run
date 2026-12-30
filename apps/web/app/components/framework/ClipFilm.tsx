@@ -1,12 +1,12 @@
 "use client"
-import { useEffect, useRef, useState } from "react"
+import { type ComponentType, Fragment, type ReactNode, useEffect, useRef, useState } from "react"
 import { track } from "../../lib/analytics/client"
-import { SIGNAL_EVENTS } from "../../lib/analytics/events"
+import { SIGNAL_EVENTS, type SignalSurface } from "../../lib/analytics/events"
 import { Glyph, isShowing, THRESHOLDS } from "../home/playback"
 import { REDUCE } from "../homepage/motion/media"
 import { Button } from "../ui/Button"
 import styles from "./clip-film.module.css"
-import type { ClipName } from "./clips"
+import { PhonePicture } from "./PhonePicture"
 
 /** Below 768px a film is its taller cut, whose type is larger on a small screen. */
 export const TALL = "(max-width: 47.999rem)"
@@ -23,8 +23,37 @@ const CUTS = {
  * while another view of its card is chosen. Under
  * reduced motion it is the poster until a visitor presses Play. Without
  * JavaScript, and when the film cannot load, it is the poster alone.
+ *
+ * A film normally has a wide and a tall cut. With `size` it has one, at every width:
+ * its files are `file`.mp4 and `file`.png.
  */
-export function ClipFilm({ name, alt }: { readonly name: ClipName; readonly alt: string }) {
+export function ClipFilm({
+  name,
+  alt,
+  file = `/media/framework/${name}`,
+  surface = "framework",
+  label = name,
+  size,
+  className,
+  frame: Frame = Fragment,
+  phoneOnly = false,
+}: {
+  readonly name: string
+  readonly alt: string
+  /** The public path of its files, up to the cut's name. */
+  readonly file?: string
+  /** The page a play is reported from. */
+  readonly surface?: SignalSurface
+  /** What its button calls it. */
+  readonly label?: string
+  readonly size?: { readonly width: number; readonly height: number }
+  /** For the frame, whose ratio a film with one cut sets. */
+  readonly className?: string | undefined
+  /** What stands around the film, with its button outside. */
+  readonly frame?: ComponentType<{ readonly children: ReactNode }> | typeof Fragment
+  /** The page shows it below 768px only, so there its poster loads at once. */
+  readonly phoneOnly?: boolean
+}) {
   const frameRef = useRef<HTMLDivElement>(null)
   const videoRef = useRef<HTMLVideoElement>(null)
   const countedRef = useRef(false)
@@ -39,8 +68,7 @@ export function ClipFilm({ name, alt }: { readonly name: ClipName; readonly alt:
   const wanted = choice === null ? !reduced : choice === "play"
   const playing = wanted && seen && !failed
   const cut = tall ? "tall" : "wide"
-  const file = `/media/framework/${name}`
-  const src = near ? `${file}-${cut}.mp4` : null
+  const src = near ? `${size ? file : `${file}-${cut}`}.mp4` : null
 
   useEffect(() => {
     const frame = frameRef.current
@@ -110,50 +138,64 @@ export function ClipFilm({ name, alt }: { readonly name: ClipName; readonly alt:
     setReady(true)
     if (countedRef.current) return
     countedRef.current = true
-    const properties = { film: name, surface: "framework" } as const
-    track(SIGNAL_EVENTS.siteFilmPlay, properties)
+    track(SIGNAL_EVENTS.siteFilmPlay, { film: name, surface })
   }
+
+  const poster = (
+    // biome-ignore lint/performance/noImgElement: Its files are made at the size they are shown, and it stands in a <picture>.
+    <img
+      className={styles.poster}
+      src={size ? `${file}.png` : `${file}-wide.png`}
+      {...(size ?? CUTS.wide)}
+      // The film over it carries the description while there is one.
+      alt={failed ? alt : ""}
+      loading={name === "hero" || phoneOnly ? "eager" : "lazy"}
+      decoding="async"
+    />
+  )
 
   return (
     <div className={styles.clip}>
-      <div ref={frameRef} data-ui="frame" className={styles.film}>
-        <picture>
-          <source media={TALL} srcSet={`${file}-tall.png`} {...CUTS.tall} />
-          <img
-            className={styles.poster}
-            src={`${file}-wide.png`}
-            {...CUTS.wide}
-            // The film over it carries the description while there is one.
-            alt={failed ? alt : ""}
-            loading={name === "hero" ? "eager" : "lazy"}
-            decoding="async"
-          />
-        </picture>
-        {failed ? null : (
-          <video
-            ref={videoRef}
-            className={styles.video}
-            aria-label={alt}
-            {...(src ? { src } : {})}
-            {...CUTS[cut]}
-            {...(ready && (!reduced || choice !== null) ? { "data-ready": "" } : {})}
-            muted
-            loop
-            playsInline
-            preload="none"
-            onLoadStart={() => setReady(false)}
-            onPlaying={handlePlaying}
-            onError={() => setFailed(true)}
-          />
-        )}
-      </div>
+      <Frame>
+        <div
+          ref={frameRef}
+          data-ui="frame"
+          className={className ? `${styles.film} ${className}` : styles.film}
+        >
+          {phoneOnly ? (
+            <PhonePicture>{poster}</PhonePicture>
+          ) : (
+            <picture>
+              {size ? null : <source media={TALL} srcSet={`${file}-tall.png`} {...CUTS.tall} />}
+              {poster}
+            </picture>
+          )}
+          {failed ? null : (
+            <video
+              ref={videoRef}
+              className={styles.video}
+              aria-label={alt}
+              {...(src ? { src } : {})}
+              {...(size ?? CUTS[cut])}
+              {...(ready && (!reduced || choice !== null) ? { "data-ready": "" } : {})}
+              muted
+              loop
+              playsInline
+              preload="none"
+              onLoadStart={() => setReady(false)}
+              onPlaying={handlePlaying}
+              onError={() => setFailed(true)}
+            />
+          )}
+        </div>
+      </Frame>
       {/* The row keeps its height when the film fails, so nothing under it moves. */}
       <div className={styles.controls}>
         {failed ? null : (
           <Button
             variant="ghost"
             size="icon"
-            aria-label={`${wanted ? "Pause" : "Play"} the ${name} film`}
+            aria-label={`${wanted ? "Pause" : "Play"} the ${label} film`}
             onClick={() => setChoice(wanted ? "pause" : "play")}
           >
             <Glyph name={wanted ? "pause" : "play"} />
