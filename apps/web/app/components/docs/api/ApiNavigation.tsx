@@ -103,7 +103,7 @@ export function ApiNavigation(props: Props) {
   const { pathname, onNavigate } = props
   const events = onNavigate ? { onClick: onNavigate } : {}
   return (
-    <nav data-api-tree aria-label="Documentation" className="mt-4">
+    <nav data-api-tree aria-label="API reference" className="mt-4">
       <IntentLink href="/docs/getting-started" data-ui="nav-item" {...events}>
         <Icon name="arrowLeft" /> Guides
       </IntentLink>

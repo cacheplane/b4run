@@ -25,6 +25,13 @@ describe("MobileDocsNav", () => {
     expect(markup.match(/aria-current=/g)).toHaveLength(1)
   })
 
+  it("keeps the guide topics reachable while browsing API symbols", () => {
+    const markup = render("/docs/api/sdk/agent")
+    expect(markup).toContain("Install and connect agents")
+    expect(markup).toContain("Routes and tools")
+    expect(markup.match(/href="\/docs\/api\/sdk"/g)).toHaveLength(1)
+  })
+
   it("offers every guide and package once without selecting a product", () => {
     const markup = render("/")
     expect(markup).toContain('<nav aria-label="Documentation"')

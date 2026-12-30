@@ -54,6 +54,16 @@ const topics: readonly DocsNavSectionGroup[] = [
   },
 ]
 
+// Preserve guide browsing from reference pages. The API tree already lists
+// every package and the index, so omit those duplicate links here.
+const guides = topics.map((topic) => ({
+  ...topic,
+  sections: topic.sections.flatMap((section) => {
+    const items = section.items.filter(({ href }) => !isApiPath(href))
+    return items.length ? [{ ...section, items }] : []
+  }),
+}))
+
 export function MobileDocsNav({
   pathname,
   onNavigate,
@@ -62,7 +72,12 @@ export function MobileDocsNav({
   readonly onNavigate: () => void
 }) {
   if (isApiPath(pathname))
-    return <ApiNavigation key={pathname} pathname={pathname} onNavigate={onNavigate} />
+    return (
+      <>
+        <ApiNavigation key={pathname} pathname={pathname} onNavigate={onNavigate} />
+        <DocsNavGroups variant="menu" pathname={pathname} onNavigate={onNavigate} groups={guides} />
+      </>
+    )
   return (
     <DocsNavGroups variant="menu" pathname={pathname} onNavigate={onNavigate} groups={topics} />
   )
