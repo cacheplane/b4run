@@ -193,15 +193,17 @@ test(`/ film as a list under reduced motion`, async ({ page }) => {
 })
 
 /**
- * The two landing pages, and the tallest each may be on a 375px phone. Under
- * reduced motion /app also lists the narrated film's 15 lines.
+ * The landing pages, and the tallest each may be on a 375px phone. Under reduced
+ * motion / and /app also list the narrated film's 15 lines. The home page's hero
+ * is words alone, and its window comes after it.
  */
 const LANDINGS = [
-  { path: "/app", tallest: 15_000 },
-  { path: "/framework", tallest: 12_500 },
+  { path: "/", tallest: 16_000, heroFilm: false },
+  { path: "/app", tallest: 15_000, heroFilm: true },
+  { path: "/framework", tallest: 12_500, heroFilm: true },
 ] as const
 
-for (const { path, tallest } of LANDINGS) {
+for (const { path, tallest, heroFilm } of LANDINGS) {
   test.describe(`the landing page ${path}`, () => {
     test.use({ contextOptions: { reducedMotion: "reduce" } })
 
@@ -244,7 +246,7 @@ for (const { path, tallest } of LANDINGS) {
             await page.evaluate(() => document.documentElement.scrollHeight),
           ).toBeLessThanOrEqual(tallest)
         }
-        if (width === 1440) {
+        if (width === 1440 && heroFilm) {
           const film = await main
             .locator("section")
             .first()
@@ -444,13 +446,72 @@ test.describe("layout with motion", () => {
     await expect.poll(playing).toEqual(["/media/app/app-saved-wide.mp4"])
   })
 
+  test("/ plays only the iPhone recording in view, and pauses it", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await open(page, { path: "/" })
+    const chapter = page.getByRole("region", { name: "Follow your agents from your iPhone." })
+    const films = chapter.locator("video")
+    // The chapter shows screenshots until its recordings are published.
+    test.skip((await films.count()) === 0, "no iPhone recording is published")
+    const playing = () =>
+      films.evaluateAll((videos) =>
+        (videos as HTMLVideoElement[]).filter((v) => !v.paused).map((v) => v.getAttribute("src")),
+      )
+    for (const film of await films.all()) await expect(film).not.toHaveAttribute("src")
+    for (const film of await films.all()) {
+      await film.evaluate((node) => node.scrollIntoView({ block: "center" }))
+      await expect(film).toHaveAttribute("src", /^\/media\/app\/iphone-clip-\w+\.mp4$/)
+      await expect.poll(playing).toEqual([await film.getAttribute("src")])
+    }
+    await films.first().evaluate((node) => node.scrollIntoView({ block: "center" }))
+    await chapter
+      .getByRole("button", { name: /^Pause the/ })
+      .first()
+      .click()
+    await expect.poll(playing).toEqual([])
+  })
+
+  for (const width of [320, 375, 767]) {
+    test(`/ shows the iPhone app in place of the window at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 812 })
+      const problems = await open(page, { path: "/" })
+      const section = page.getByRole("region", { name: "The Agent Workspace app" })
+      const mac = section.locator('[data-display="mac"]')
+      const phone = section.locator('[data-display="phone"]')
+      await expect(mac).toBeHidden()
+      const picture = phone.locator("img")
+      // A recording has the description, and its poster is decoration.
+      const described = phone.locator('video[aria-label*="iPhone"], img[alt*="iPhone"]')
+      await expect(described).toHaveCount(1)
+      const box = await picture.boundingBox()
+      expect(box?.width).toBeGreaterThanOrEqual(260)
+      expect(box?.width).toBeLessThanOrEqual(280)
+      expect(Math.abs((box?.x ?? 0) + (box?.width ?? 0) / 2 - width / 2)).toBeLessThan(1)
+      // The top of the phone is on the first screen, under the words and the button.
+      if (width === 375) expect(box?.y).toBeLessThan(812 - 44)
+
+      await picture.evaluate((node) => node.scrollIntoView({ block: "center" }))
+      if ((await phone.locator("video").count()) > 0)
+        await expect(phone.locator("video[data-ready]")).toBeAttached()
+      // Longer than the window waits before it starts.
+      await page.waitForTimeout(1500)
+      await expect(mac.locator("[data-playing], [data-unasked]")).toHaveCount(0)
+      await expect(section.getByRole("button", { name: /the animation$/ })).toHaveCount(0)
+      expect((await picture.boundingBox())?.height).toBe(box?.height)
+      expectNone(await overflow(page), "elements past the viewport's edge")
+      expectNone(problems, "console errors")
+    })
+  }
+
   // Home's window plays by itself once enough of it shows. Its steps come from a
   // timer, so wait for the states and never for a time.
-  for (const width of [375, 1440]) {
+  for (const width of [768, 1440]) {
     test(`/ playing at ${width}px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 })
       const problems = await open(page, { path: "/" })
-      const section = page.getByRole("region", { name: "The Agent Workspace window" })
+      const section = page.getByRole("region", { name: "The Agent Workspace app" })
+      await expect(section.locator('[data-display="phone"]')).toBeHidden()
+      await expect(section.locator("video[src]")).not.toBeAttached()
       const picture = section.getByRole("img")
       await picture.evaluate((node) => node.scrollIntoView({ block: "center" }))
       const size = () =>
@@ -474,7 +535,7 @@ test.describe("layout with motion", () => {
       await expect(section.getByRole("button", { name: "Play the animation" })).toBeVisible()
       await expect(section.locator("[data-playing]")).not.toBeAttached()
       const { violations } = await new AxeBuilder({ page })
-        .include('section[aria-label="The Agent Workspace window"]')
+        .include('section[aria-label="The Agent Workspace app"]')
         .analyze()
       expectNone(
         violations.map(({ id, impact }) => `${impact} ${id}`),

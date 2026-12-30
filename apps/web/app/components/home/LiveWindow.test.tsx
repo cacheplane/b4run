@@ -75,6 +75,16 @@ async function mount() {
     run: async () => {
       for (const hold of HOLDS) await wait(hold)
     },
+    /** As Chromium reports an element that is `display: none`. */
+    hide: () =>
+      act(async () => {
+        const observer = FakeIntersectionObserver.latest
+        const entry = { intersectionRatio: 0, intersectionRect: { height: 0 } }
+        observer?.callback(
+          [{ ...entry, rootBounds: { height: 0 } } as IntersectionObserverEntry],
+          observer as unknown as IntersectionObserver,
+        )
+      }),
     see: (ratio: number) =>
       act(async () => {
         const observer = FakeIntersectionObserver.latest
@@ -118,6 +128,14 @@ it("opens on the picture the download page shows, which has no control", async (
   await view.wait(60_000)
   expect(view.shown().missing).toEqual([])
   expect(motion.started).toHaveLength(0)
+})
+
+it("does nothing while the page shows something else in its place", async () => {
+  const view = await mount()
+  await view.hide()
+  await view.wait(60_000)
+  expect(view.shown().missing).toEqual([])
+  expect(document.querySelector("[data-playing]")).toBeNull()
 })
 
 it("starts by itself, plays through, rests on the finished picture and starts again", async () => {

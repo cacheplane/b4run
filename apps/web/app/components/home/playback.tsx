@@ -6,13 +6,17 @@ import styles from "./app-window.module.css"
 const VISIBLE = 1 / 3
 export const THRESHOLDS = Array.from({ length: 21 }, (_, index) => index / 20)
 
+/* What is `display: none` has no height, and Chromium then gives the screen none
+   either, so no height never counts as filling it. */
 export const isShowing = ({
   intersectionRatio,
   intersectionRect,
   rootBounds,
 }: IntersectionObserverEntry) =>
   intersectionRatio >= VISIBLE ||
-  (rootBounds !== null && intersectionRect.height >= rootBounds.height * VISIBLE)
+  (rootBounds !== null &&
+    intersectionRect.height > 0 &&
+    intersectionRect.height >= rootBounds.height * VISIBLE)
 
 const SPEAKER = <path fill="currentColor" d="M4 9.5v5h3.5L12 18.5V5.5L7.5 9.5z" />
 const GLYPHS = {

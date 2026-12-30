@@ -242,16 +242,6 @@
   }
 }
 
-/* Everywhere: the real iPhone screenshot alone, on the card. */
-.phone {
-  display: block;
-  width: min(260px, 100%);
-  height: auto;
-  margin-inline: auto;
-  border: 1px solid var(--color-rule);
-  border-radius: var(--radius-panel);
-}
-
 @media (max-width: 47.999rem) {
   .visual {
     min-height: 0;

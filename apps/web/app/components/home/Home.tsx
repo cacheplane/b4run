@@ -9,13 +9,14 @@ import { AppStore } from "../phone/AppStore"
 import { Button } from "../ui/Button"
 import { CopyCommand } from "../ui/CopyCommand"
 import { SiteLink } from "../ui/SiteLink"
+import { AppDisplay } from "./AppDisplay"
 import { ApprovalDemo } from "./ApprovalDemo"
-import { AppWindow } from "./AppWindow"
-import { DevicesVisual, HistoryVisual, PreviewVisual } from "./CapabilityVisuals"
+import { HistoryVisual, PreviewVisual } from "./CapabilityVisuals"
 import { ARTICLE_COUNT, capabilities, questions, runtimes } from "./copy"
 import { filmSource } from "./film-source"
 import { HomeFilm } from "./HomeFilm"
 import styles from "./home.module.css"
+import { IphoneChapter } from "./IphoneChapter"
 import { SyncDemo } from "./SyncDemo"
 
 const visuals: Record<(typeof capabilities)[number]["id"], ReactNode> = {
@@ -23,7 +24,6 @@ const visuals: Record<(typeof capabilities)[number]["id"], ReactNode> = {
   versioned: <HistoryVisual />,
   previewed: <PreviewVisual />,
   attended: <ApprovalDemo />,
-  everywhere: <DevicesVisual />,
 }
 
 const PARTS: Record<(typeof tourStops)[number]["id"], string> = {
@@ -313,13 +313,14 @@ export async function Home() {
       <section
         data-ui="section"
         className={styles.windowSection}
-        aria-label="The Agent Workspace window"
+        aria-label="The Agent Workspace app"
       >
         <div data-ui="container">
-          <AppWindow live />
+          <AppDisplay />
         </div>
       </section>
       <Capabilities />
+      <IphoneChapter />
       <BringYourAgents />
       {await BuildYourOwn()}
       <HowItWorks />

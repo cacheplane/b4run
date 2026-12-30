@@ -134,5 +134,14 @@
       "width": 1206,
       "height": 2622
     }
+  },
+  "clips": {
+    "howProduced": "Screen recordings of the unmodified iPhone app in the iOS Simulator (iPhone 17 Pro, iOS 26.5), paired with a local hub and a Mac coordinator running scripted stand-ins for Codex and Claude Code on a demo account. Trimmed and scaled to 600x1304; nothing drawn over them. The notification in iphone-clip-notified is the payload the local hub wrote, delivered with `xcrun simctl push` rather than by Apple's servers.",
+    "files": [
+      "iphone-clip-follow",
+      "iphone-clip-answer",
+      "iphone-clip-read",
+      "iphone-clip-notified"
+    ]
   }
 }

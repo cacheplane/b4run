@@ -22,12 +22,18 @@ const CUTS = {
  * while another view of its card is chosen. Under
  * reduced motion it is the poster until a visitor presses Play. Without
  * JavaScript, and when the film cannot load, it is the poster alone.
+ *
+ * A film normally has a wide and a tall cut. With `size` it has one, at every width:
+ * its files are `file`.mp4 and `file`.png.
  */
 export function ClipFilm({
   name,
   alt,
   file = `/media/framework/${name}`,
   surface = "framework",
+  label = name,
+  size,
+  className,
 }: {
   readonly name: string
   readonly alt: string
@@ -35,6 +41,11 @@ export function ClipFilm({
   readonly file?: string
   /** The page a play is reported from. */
   readonly surface?: SignalSurface
+  /** What its button calls it. */
+  readonly label?: string
+  readonly size?: { readonly width: number; readonly height: number }
+  /** For the frame, whose ratio a film with one cut sets. */
+  readonly className?: string | undefined
 }) {
   const frameRef = useRef<HTMLDivElement>(null)
   const videoRef = useRef<HTMLVideoElement>(null)
@@ -50,7 +61,7 @@ export function ClipFilm({
   const wanted = choice === null ? !reduced : choice === "play"
   const playing = wanted && seen && !failed
   const cut = tall ? "tall" : "wide"
-  const src = near ? `${file}-${cut}.mp4` : null
+  const src = near ? `${size ? file : `${file}-${cut}`}.mp4` : null
 
   useEffect(() => {
     const frame = frameRef.current
@@ -125,13 +136,17 @@ export function ClipFilm({
 
   return (
     <div className={styles.clip}>
-      <div ref={frameRef} data-ui="frame" className={styles.film}>
+      <div
+        ref={frameRef}
+        data-ui="frame"
+        className={className ? `${styles.film} ${className}` : styles.film}
+      >
         <picture>
-          <source media={TALL} srcSet={`${file}-tall.png`} {...CUTS.tall} />
+          {size ? null : <source media={TALL} srcSet={`${file}-tall.png`} {...CUTS.tall} />}
           <img
             className={styles.poster}
-            src={`${file}-wide.png`}
-            {...CUTS.wide}
+            src={size ? `${file}.png` : `${file}-wide.png`}
+            {...(size ?? CUTS.wide)}
             // The film over it carries the description while there is one.
             alt={failed ? alt : ""}
             loading={name === "hero" ? "eager" : "lazy"}
@@ -144,7 +159,7 @@ export function ClipFilm({
             className={styles.video}
             aria-label={alt}
             {...(src ? { src } : {})}
-            {...CUTS[cut]}
+            {...(size ?? CUTS[cut])}
             {...(ready && (!reduced || choice !== null) ? { "data-ready": "" } : {})}
             muted
             loop
@@ -162,7 +177,7 @@ export function ClipFilm({
           <Button
             variant="ghost"
             size="icon"
-            aria-label={`${wanted ? "Pause" : "Play"} the ${name} film`}
+            aria-label={`${wanted ? "Pause" : "Play"} the ${label} film`}
             onClick={() => setChoice(wanted ? "pause" : "play")}
           >
             <Glyph name={wanted ? "pause" : "play"} />

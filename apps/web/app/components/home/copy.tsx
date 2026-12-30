@@ -1,6 +1,9 @@
 /* Home page copy. Claims follow the b4app source; keep its limits and words in
    step. A .tsx file so the lastmod script counts it as home page content. */
 
+import type { CtaId } from "../../lib/analytics/events"
+import type { PhoneClipId } from "../phone/phone-clips"
+
 export const ARTICLE_COUNT = 3
 
 interface Capability {
@@ -52,19 +55,66 @@ export const capabilities = [
       label: "How to answer an agent",
     },
   },
+] as const satisfies readonly Capability[] as readonly (Capability & {
+  readonly id: "synced" | "versioned" | "previewed" | "attended"
+})[]
+
+interface PhoneSection {
+  /** Its recording and the fallback for it: PHONE_CLIPS in components/phone. */
+  readonly id: PhoneClipId
+  readonly title: string
+  readonly copy: string
+  readonly link: { readonly href: string; readonly label: string; readonly ctaId: CtaId }
+}
+
+export const iphone = {
+  title: "Follow your agents from your iPhone.",
+  lead: "Your agents keep working on your Mac. The iPhone app shows you what they are doing, and sends your answers back.",
+} as const
+
+/** The iPhone chapter, a card each. Copy says only what the recordings show. */
+export const iphoneSections: readonly PhoneSection[] = [
   {
-    id: "everywhere",
-    title: "Everywhere.",
-    lead: "On your Mac and your iPhone.",
-    copy: "Conversations follow your account. Read a thread on your iPhone, and answer it away from your desk.",
+    id: "follow",
+    title: "Follow every thread.",
+    copy: "The threads on your Mac, on your phone. See at a glance which ones need you, which are working and which have finished.",
     link: {
       href: "/docs/app/iphone",
-      label: "About the iPhone app",
+      label: "How the iPhone app works",
+      ctaId: "home_iphone_follow",
     },
   },
-] as const satisfies readonly Capability[] as readonly (Capability & {
-  readonly id: "synced" | "versioned" | "previewed" | "attended" | "everywhere"
-})[]
+  {
+    id: "answer",
+    title: "Answer what’s waiting.",
+    copy: "When an agent asks to run a command, read it and allow it once, allow it for the session, or deny it. Your answer goes to the Mac and the agent carries on.",
+    link: {
+      href: "/docs/app/first-conversation#respond-when-the-agent-needs-you",
+      label: "How to answer an agent",
+      ctaId: "home_iphone_answer",
+    },
+  },
+  {
+    id: "read",
+    title: "Read the work.",
+    copy: "Open any step to see the command the agent ran and what came back, then its answer. Check the result before you reply.",
+    link: {
+      href: "/docs/app/first-conversation#understand-a-turn",
+      label: "How a turn works",
+      ctaId: "home_iphone_read",
+    },
+  },
+  {
+    id: "notified",
+    title: "Know when you’re needed.",
+    copy: "A notification tells you when a thread is waiting for your approval. Tap it to open the thread and answer.",
+    link: {
+      href: "/docs/app/iphone#when-the-mac-is-unavailable",
+      label: "How notifications work",
+      ctaId: "home_iphone_notified",
+    },
+  },
+]
 
 export const runtimes = [
   {

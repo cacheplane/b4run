@@ -39,8 +39,26 @@
   padding-top: 0;
 }
 
+/* The iPhone app below 768px, where the window has one column left. */
+.onPhone {
+  display: none;
+}
+@media (max-width: 47.999rem) {
+  .onMac {
+    display: none;
+  }
+  .onPhone {
+    display: block;
+  }
+}
+
 .centred p {
   text-wrap: balance;
+}
+.centred > .store {
+  margin-top: var(--space-4);
+  font-size: var(--text-small);
+  line-height: var(--text-small--line-height);
 }
 /* On a phone the hero and the intro under it run to several lines, so they start
    from the left edge like the cards they lead to. */
@@ -53,7 +71,8 @@
   }
 }
 
-/* Capability cards: one grid and one type scale for all five. Their names are h2
+/* Capability cards: one grid and one type scale, for
+   the Mac's four and the iPhone chapter's. Their names are h2
    rank, below the section heading at every width. */
 .capabilities {
   display: grid;
@@ -356,6 +375,11 @@
   }
   .capability:nth-child(even) .capabilityCopy {
     order: 2;
+  }
+  /* With nothing to show, the words have the card. */
+  .capability > .capabilityCopy:only-child {
+    grid-column: 1 / -1;
+    order: 0;
   }
   .runtimes > li {
     display: flex;

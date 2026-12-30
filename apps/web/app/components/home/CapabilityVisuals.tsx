@@ -1,12 +1,10 @@
-import Image from "next/image"
-import { type PhoneShot, phoneShots } from "../phone/phone-shots"
 import { Pill, SheetHead, Visual } from "./app-parts"
 import { AppGlyph } from "./marks"
 import v from "./visuals.module.css"
 
 /* Fragments of the app for the capability cards. Each shows one screen that
-   exists in b4app: ProjectHistoryView's list, the folder setup in
-   ProjectSyncView, and a thread on the iPhone. The words are the app's; project
+   exists in b4app: ProjectHistoryView's list and the folder setup
+   in ProjectSyncView. The words are the app's; project
    ids and digests are left out. Pictures, not controls. Project sync and the
    sidebar have files of their own, since they move: SyncDemo and ApprovalDemo. */
 
@@ -91,20 +89,5 @@ export function PreviewVisual() {
         </span>
       </div>
     </Visual>
-  )
-}
-
-/** The iPhone app as its real screenshot, on the card itself: no frame and no drawn Mac. */
-export function DevicesVisual({ shot = phoneShots(["approval"])[0] }: { shot?: PhoneShot }) {
-  if (!shot) return null
-  return (
-    <Image
-      className={v.phone}
-      src={shot.src}
-      alt={shot.alt}
-      width={shot.width}
-      height={shot.height}
-      sizes="260px"
-    />
   )
 }

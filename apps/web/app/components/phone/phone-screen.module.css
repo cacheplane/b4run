@@ -1,0 +1,33 @@
+/* One phone, bare, in a hairline frame with the panel radius. */
+.phone {
+  width: min(240px, 100%);
+  min-width: 0;
+  margin-inline: auto;
+}
+.shot {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-panel);
+  background: var(--color-page);
+}
+/* The recording's own ratio, over the wide and tall ones of the site's other films. */
+.phone .film {
+  aspect-ratio: 600 / 1304;
+  border-radius: var(--radius-panel);
+}
+.phone[data-hero] {
+  width: min(272px, 100%);
+}
+/* The row with the button is mostly air, so it takes part of the card's own padding. */
+@media (scripting: enabled) {
+  .phone[data-film]:not([data-hero]) {
+    margin-bottom: calc(-1 * var(--space-4));
+  }
+}
+@media (min-width: 48rem) {
+  .phone {
+    width: min(300px, 100%);
+  }
+}
