@@ -161,8 +161,9 @@ const SCRIPT_PIN_PATH = path.join(ROOT, SCRIPT_PIN_FIXTURE)
 // Repinned for paired public reads of immutable release assets.
 // Repinned for bounded Git batches for exact-commit workspace inventories.
 // Repinned for bounded registry reads of immutable published releases.
+// Repinned for per-operation release discovery timings.
 const STARTING_SCRIPT_PIN_SHA256 =
-  "201c34621197c12d4ca9c1856906db66a6269818a6bc86c28621764f4d95436b"
+  "348571681a15322fb1e8cb5bba351848e5511ffbb5550ace7c776191a51a864a"
 const SHA256_HEX = /^[0-9a-f]{64}$/u
 const workflowExpression = (value) => `\${{ ${value} }}`
 const SCRIPT_REFERENCE = /(?:^|[\s;&|"'(])(scripts\/[\w.-]+(?:\/[\w.-]+)*)/gu
