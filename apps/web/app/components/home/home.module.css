@@ -494,53 +494,6 @@
   color: var(--color-ink-muted);
 }
 
-/* Three places, one hairline through them. */
-.how {
-  display: grid;
-  gap: var(--space-10);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  text-align: center;
-}
-.how > li {
-  position: relative;
-}
-.art {
-  display: grid;
-  place-items: center;
-}
-.art svg {
-  width: 160px;
-  height: 112px;
-  fill: var(--color-page);
-  stroke: var(--color-ink);
-  stroke-width: 1.5;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.art [data-soft] {
-  stroke: var(--color-panel-muted);
-  stroke-width: 3;
-}
-.art [data-fill] {
-  fill: var(--color-relay);
-  stroke: none;
-}
-.how h3 {
-  margin: var(--space-6) 0 0;
-  font-size: var(--text-h3);
-  line-height: var(--text-h3--line-height);
-  font-weight: var(--text-h3--font-weight);
-  letter-spacing: var(--text-h3--letter-spacing);
-}
-.how p {
-  max-width: 34ch;
-  margin: var(--space-2) auto 0;
-  text-wrap: balance;
-  color: var(--color-ink-muted);
-}
-
 /* Why: tiles of two sizes. The first two carry the app itself; the rest are words. */
 .why {
   display: grid;
@@ -732,19 +685,6 @@
   }
   .buildActions {
     align-self: end;
-  }
-  .how {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--space-6);
-  }
-  /* From the edge of one drawing to the next. */
-  .how > li + li::before {
-    content: "";
-    position: absolute;
-    top: 56px;
-    right: calc(50% + 92px);
-    width: calc(100% + var(--space-6) - 184px);
-    border-top: 1px solid var(--color-rule-strong);
   }
 }
 @media (min-width: 64rem) {

@@ -56,13 +56,12 @@ describe("home page", () => {
       "From your agent’s folder to LangSmith.",
       "Bring the agents you use.",
       "An agent is a folder.",
-      "Your Mac does the work.",
       "Good to know.",
       "Notes from building it.",
       "Put your agents in one place.",
     ])
     const sections = [...page.querySelectorAll("section[data-ui='section']")]
-    expect(sections).toHaveLength(13)
+    expect(sections).toHaveLength(12)
     for (const section of sections) {
       expect(section.parentElement?.tagName).toBe("MAIN")
       const label = section.getAttribute("aria-labelledby")
@@ -455,7 +454,6 @@ describe("home page", () => {
     ])
     expect(page.textContent).not.toContain("Everywhere.")
     expect(page.textContent).not.toMatch(/coming soon|iPhone soon/i)
-    expect(page.textContent).toContain("An iPhone app, on the App Store, to read threads")
     expect(page.textContent).toContain("Yes. It is on the App Store, for iOS 26 or later.")
     expect(texts("summary")).toEqual(questions.map(({ question }) => question))
   })

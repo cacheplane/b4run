@@ -6,7 +6,6 @@ import { CodePanel } from "../homepage/CodePanel"
 import { scaffoldTree } from "../homepage/scaffold-tree"
 import { prepareTourCode } from "../homepage/tour/tour-sources"
 import { TOUR_ROOT, tourStops } from "../homepage/tour/tour-stops"
-import { AppStore } from "../phone/AppStore"
 import { PhoneFrame } from "../phone/PhoneFrame"
 import { Button } from "../ui/Button"
 import { CopyCommand } from "../ui/CopyCommand"
@@ -232,63 +231,6 @@ async function BuildYourOwn() {
   )
 }
 
-function HowItWorks() {
-  return (
-    <section data-ui="section" aria-labelledby="how-title">
-      <div data-ui="container">
-        <div data-ui="section-heading" data-align="center" className={styles.centred}>
-          <h2 id="how-title">Your Mac does the work.</h2>
-          <p>Keep it awake and your agents keep running, even with the window closed.</p>
-        </div>
-        <ol className={styles.how}>
-          <li>
-            <div className={styles.art}>
-              <svg viewBox="0 0 128 88" aria-hidden="true">
-                <rect x="12" y="8" width="104" height="68" rx="8" />
-                <path d="M44 8v68M4 84h120" />
-                <path d="M20 24h16M20 34h12M20 44h14M54 24h34M54 34h50M54 44h42" data-soft="" />
-                <rect x="54" y="56" width="50" height="10" rx="5" data-fill="" />
-              </svg>
-            </div>
-            <h3>Your Mac runs the agents</h3>
-            <p>Codex, Claude Code and your B4 agents work in your folders.</p>
-          </li>
-          <li>
-            <div className={styles.art}>
-              <svg viewBox="0 0 128 88" aria-hidden="true">
-                <rect x="20" y="10" width="88" height="20" rx="6" />
-                <rect x="20" y="34" width="88" height="20" rx="6" />
-                <rect x="20" y="58" width="88" height="20" rx="6" />
-                <path d="M46 20h40M46 44h50M46 68h34" data-soft="" />
-                <circle cx="33" cy="20" r="4" data-fill="" />
-                <circle cx="33" cy="44" r="4" data-fill="" />
-                <circle cx="33" cy="68" r="4" data-fill="" />
-              </svg>
-            </div>
-            <h3>The hub stores and relays</h3>
-            <p>It keeps conversations and project snapshots. It never runs an agent.</p>
-          </li>
-          <li>
-            <div className={styles.art}>
-              <svg viewBox="0 0 128 88" aria-hidden="true">
-                <rect x="42" y="4" width="44" height="80" rx="10" />
-                <path d="M52 20h24M52 30h18" data-soft="" />
-                <rect x="50" y="40" width="28" height="22" rx="5" />
-                <rect x="54" y="52" width="14" height="6" rx="3" data-fill="" />
-                <path d="M58 76h12" data-soft="" />
-              </svg>
-            </div>
-            <h3>Your phone shows and answers</h3>
-            <p>
-              An iPhone app, on the <AppStore />, to read threads and send your answers.
-            </p>
-          </li>
-        </ol>
-      </div>
-    </section>
-  )
-}
-
 function Questions() {
   return (
     <section data-ui="section" aria-labelledby="questions-title">
@@ -388,7 +330,6 @@ export async function Home() {
       <FolderChapter />
       <BringYourAgents />
       {await BuildYourOwn()}
-      <HowItWorks />
       <Questions />
       <RecentArticles />
       <Closing />

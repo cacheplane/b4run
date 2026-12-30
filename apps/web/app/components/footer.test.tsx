@@ -64,6 +64,9 @@ it("tags its calls to action and marks the footer surface", async () => {
     ["/blog/rss.xml", "footer_rss"],
     ["/app", "footer_download"],
     ["/framework", "footer_framework"],
+    ["https://threadplane.ai", "footer_threadplane"],
+    ["https://hashbrown.dev", "footer_hashbrown"],
+    ["https://pretable.ai", "footer_pretable"],
   ]
   for (const [href, id] of cases) expect(anchor(html, href)).toContain(`data-cta-id="${id}"`)
 })
@@ -82,12 +85,13 @@ it("omits the Updates link when the form is not enabled", async () => {
   expect(html).toContain('href="/blog"')
 })
 
-it("groups the links under Product, Resources and Legal headings", async () => {
+it("groups the links under Product, Resources, family and Legal headings", async () => {
   const Footer = await loadFooter(true)
   const html = renderToStaticMarkup(<Footer />)
   expect([...html.matchAll(/<h2>([^<]+)<\/h2>/g)].map((m) => m[1])).toEqual([
     "Product",
     "Resources",
+    "Open source family",
     "Legal",
   ])
   expect(html).toContain('data-ui="container"')
