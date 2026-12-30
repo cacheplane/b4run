@@ -1321,15 +1321,12 @@
     border-radius: var(--radius-card);
     background: var(--color-page);
   }
-  /* The field spans the panel's header, so the header carries the ring. The
-     panel clips, so the ring is drawn inside it. */
+  /* Keep the focus indicator below the input, clear of the top edge glow. */
   [data-docs-search-dialog] input:focus-visible {
     outline: none;
   }
   [data-docs-search-dialog] div:has(> input:focus-visible) {
-    border-radius: var(--radius-card) var(--radius-card) 0 0;
-    outline: var(--ring-width) solid var(--color-focus);
-    outline-offset: calc(-1 * var(--ring-width));
+    border-bottom-color: var(--color-focus);
   }
   [data-docs-search-dialog] button[data-ui="kbd"] {
     position: relative;

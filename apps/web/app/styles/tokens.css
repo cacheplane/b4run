@@ -156,6 +156,15 @@
   --control-md: 36px;
   --control-lg: 44px; /* also the minimum touch target below 1024px */
 
+  /* Desktop menu light, from the Workspace horizon with the blue daytime trace. */
+  --menu-night: #5a55b8;
+  --menu-early-morning: #8a5bb0;
+  --menu-sunrise: #e88a4a;
+  --menu-gold: #d9b26a;
+  --menu-day: #3869ff;
+  --menu-sunset: #d9628f;
+  --menu-dusk: #7e54b8;
+
   /* Agent Workspace's own colours, for the redrawn app on the home page only
      (components/home). The site never uses them for itself. */
   --app-accent: #002fa7;
