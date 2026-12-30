@@ -118,7 +118,9 @@ export function Footer() {
         <div className={styles.base}>
           <p>{`© ${new Date().getFullYear()} B4.run`}</p>
           <p>
-            Built by <SiteLink href="https://liveloveapp.com">LiveLoveApp</SiteLink>
+            <SiteLink href="https://github.com/cacheplane/b4run/blob/main/LICENSE">
+              MIT license
+            </SiteLink>
           </p>
         </div>
         {/* The tagline names another company's product, and the pages show other owners' marks. */}

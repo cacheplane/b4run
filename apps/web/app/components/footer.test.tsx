@@ -97,12 +97,11 @@ it("groups the links under Product, Resources, family and Legal headings", async
   expect(html).toContain('data-ui="container"')
 })
 
-it("credits LiveLoveApp and keeps the brand kit and legal links", async () => {
+it("names the license beside the copyright and keeps the brand kit and legal links", async () => {
   const Footer = await loadFooter(true)
   const html = renderToStaticMarkup(<Footer />)
-  expect(html).toContain("Built by <a")
-  expect(html).toContain('>LiveLoveApp<span class="sr-only"> (opens in a new tab)</span></a>')
-  anchor(html, "https://liveloveapp.com")
+  expect(html).not.toMatch(/Built by|LiveLoveApp/)
+  expect(html).toContain('>MIT license<span class="sr-only"> (opens in a new tab)</span></a>')
   expect(anchor(html, "/brand/b4-run-brand-assets.zip")).toContain("download")
   for (const file of ["LICENSE", "CODE_OF_CONDUCT.md", "SECURITY.md"])
     anchor(html, `https://github.com/cacheplane/b4run/blob/main/${file}`)
