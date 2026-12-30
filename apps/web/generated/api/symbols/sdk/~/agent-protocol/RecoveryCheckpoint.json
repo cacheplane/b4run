@@ -1,0 +1,48 @@
+{
+  "id": "@b4run/sdk/agent-protocol#RecoveryCheckpoint",
+  "name": "RecoveryCheckpoint",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/~/agent-protocol/RecoveryCheckpoint",
+  "file": "symbols/sdk/~/agent-protocol/RecoveryCheckpoint.json",
+  "source": "packages/sdk/src/agent-protocol/metadata.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { RecoveryCheckpoint } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export interface RecoveryCheckpoint {\n  readonly [key: string]: unknown;\n  readonly checkpoint_id: CanonicalId;\n  readonly namespace: Namespace;\n  readonly parent_checkpoint_id?: CanonicalId;\n}"
+  ],
+  "links": {
+    "CanonicalId": "/docs/api/sdk/~/agent-protocol/CanonicalId",
+    "Namespace": "/docs/api/sdk/~/agent-protocol/Namespace"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "IndexSignature",
+      "anchor": "member-IndexSignature",
+      "signature": "readonly [key: string]: unknown;",
+      "description": ""
+    },
+    {
+      "name": "checkpoint_id",
+      "anchor": "member-checkpoint_5fid",
+      "signature": "readonly checkpoint_id: CanonicalId;",
+      "description": ""
+    },
+    {
+      "name": "namespace",
+      "anchor": "member-namespace",
+      "signature": "readonly namespace: Namespace;",
+      "description": ""
+    },
+    {
+      "name": "parent_checkpoint_id",
+      "anchor": "member-parent_5fcheckpoint_5fid",
+      "signature": "readonly parent_checkpoint_id?: CanonicalId;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

@@ -1,0 +1,84 @@
+{
+  "id": "@b4run/postgres-storage/node#InterruptGrantRecord",
+  "name": "InterruptGrantRecord",
+  "importPath": "@b4run/postgres-storage/node",
+  "kind": "Interface",
+  "href": "/docs/api/postgres-storage/~/node/InterruptGrantRecord",
+  "file": "symbols/postgres-storage/~/node/InterruptGrantRecord.json",
+  "source": "packages/postgres-storage/src/interrupt-grants.ts",
+  "summary": "The approval-grant contract, declared structurally here rather than imported from @b4run/sdk. Identical shape — deliberately, member for member — so a store built here satisfies @b4run/sdk's InterruptGrantStore and vice versa. The duplication follows the same rule ThreadsStore in threads.ts follows: this package's emitted .d.ts must not drag a consumer into another workspace package to obtain its types, and adding a runtime dependency to get a type-only import would do exactly that. Change one, change the other; the structural assignability is what catches a drift, at the wiring site that passes this store where an InterruptGrantStore is expected. See packages/sdk/src/interrupt-grants.ts for the design rationale behind every field — in particular why checkpointNs is stored rather than the resume_key/checkpoint_id pair the design names.",
+  "typeOnly": true,
+  "importStatement": "import type { InterruptGrantRecord } from \"@b4run/postgres-storage/node\"",
+  "signatures": [
+    "export interface InterruptGrantRecord {\n  readonly checkpointNs: string;\n  readonly consumedAt: string | null;\n  readonly consumedBy: string | null;\n  readonly consumedDecision: string | null;\n  readonly expiresAt: string | null;\n  readonly interruptId: string;\n  readonly issuedAt: string;\n  readonly threadId: string;\n  readonly tokenHash: string;\n  readonly voidedAt: string | null;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "checkpointNs",
+      "anchor": "member-checkpointNs",
+      "signature": "readonly checkpointNs: string;",
+      "description": "LangGraph's checkpoint namespace for the parked task, verbatim."
+    },
+    {
+      "name": "consumedAt",
+      "anchor": "member-consumedAt",
+      "signature": "readonly consumedAt: string | null;",
+      "description": ""
+    },
+    {
+      "name": "consumedBy",
+      "anchor": "member-consumedBy",
+      "signature": "readonly consumedBy: string | null;",
+      "description": "The `id` of the principal that answered; `null` until consumed and for an\nanonymous answer. Audit only: no check reads it."
+    },
+    {
+      "name": "consumedDecision",
+      "anchor": "member-consumedDecision",
+      "signature": "readonly consumedDecision: string | null;",
+      "description": "`\"once\" | \"always\" | \"deny\"` when consumed, else `null`."
+    },
+    {
+      "name": "expiresAt",
+      "anchor": "member-expiresAt",
+      "signature": "readonly expiresAt: string | null;",
+      "description": "ISO-8601, or `null` for no TTL — a human approval may sit overnight."
+    },
+    {
+      "name": "interruptId",
+      "anchor": "member-interruptId",
+      "signature": "readonly interruptId: string;",
+      "description": ""
+    },
+    {
+      "name": "issuedAt",
+      "anchor": "member-issuedAt",
+      "signature": "readonly issuedAt: string;",
+      "description": ""
+    },
+    {
+      "name": "threadId",
+      "anchor": "member-threadId",
+      "signature": "readonly threadId: string;",
+      "description": ""
+    },
+    {
+      "name": "tokenHash",
+      "anchor": "member-tokenHash",
+      "signature": "readonly tokenHash: string;",
+      "description": "Lowercase hex SHA-256 of the plaintext grant. Never the grant."
+    },
+    {
+      "name": "voidedAt",
+      "anchor": "member-voidedAt",
+      "signature": "readonly voidedAt: string | null;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": [],
+  "aliases": [
+    "/docs/api/postgres-storage/InterruptGrantRecord"
+  ]
+}

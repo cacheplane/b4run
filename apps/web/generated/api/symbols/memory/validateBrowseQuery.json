@@ -1,0 +1,39 @@
+{
+  "id": "@b4run/memory#validateBrowseQuery",
+  "name": "validateBrowseQuery",
+  "importPath": "@b4run/memory",
+  "kind": "Function",
+  "href": "/docs/api/memory/validateBrowseQuery",
+  "file": "symbols/memory/validateBrowseQuery.json",
+  "source": "packages/memory/src/browse-validate.ts",
+  "summary": "The single reading of \"is this browse query legal\". Runs at the Inspector HTTP boundary (mapped to 400) and defensively inside every store (thrown). Pass maxLimit at untrusted boundaries only — see BROWSE_MAX_LIMIT. The empty set is spelled two ways and they do NOT mean the same thing. The shorthand status: [] / kind: [] is legal and means \"match nothing\" (see BrowseQuery), while filters: [{ field: \"status\", op: \"in\", values: [] }] is rejected: a filter entry exists only because a caller constructed one, so an empty value list is a construction bug rather than a narrowing. A caller translating UI state must use the shorthand to say \"narrowed to nothing\".",
+  "typeOnly": false,
+  "importStatement": "import { validateBrowseQuery } from \"@b4run/memory\"",
+  "signatures": [
+    "export declare function validateBrowseQuery(query: BrowseQuery, opts?: {\n    readonly maxLimit?: number;\n}): void;"
+  ],
+  "links": {
+    "BrowseQuery": "/docs/api/memory/BrowseQuery"
+  },
+  "parameters": [
+    {
+      "name": "query",
+      "optional": false,
+      "type": "BrowseQuery",
+      "description": ""
+    },
+    {
+      "name": "opts",
+      "optional": true,
+      "type": "{\n    readonly maxLimit?: number;\n}",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "void",
+  "examples": [],
+  "throws": [],
+  "aliases": [
+    "/docs/api/memory/~/browse/validateBrowseQuery"
+  ]
+}

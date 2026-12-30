@@ -1,0 +1,54 @@
+{
+  "id": "@b4run/sdk/agent-protocol#OperationLookupSelectors",
+  "name": "OperationLookupSelectors",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/~/agent-protocol/OperationLookupSelectors",
+  "file": "symbols/sdk/~/agent-protocol/OperationLookupSelectors.json",
+  "source": "packages/sdk/src/agent-protocol/metadata.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { OperationLookupSelectors } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export interface OperationLookupSelectors {\n  readonly \"b4.operationThreadId\"?: CanonicalId;\n  readonly \"b4.submissionId\": string;\n  readonly \"b4.submissionKind\": SubmissionKind;\n  readonly \"b4.targetRunId\"?: CanonicalId;\n  readonly [key: string]: unknown;\n}"
+  ],
+  "links": {
+    "SubmissionKind": "/docs/api/sdk/~/agent-protocol/SubmissionKind",
+    "CanonicalId": "/docs/api/sdk/~/agent-protocol/CanonicalId"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "\"b4.operationThreadId\"",
+      "anchor": "member-_22b4_2eoperationThreadId_22",
+      "signature": "readonly \"b4.operationThreadId\"?: CanonicalId;",
+      "description": ""
+    },
+    {
+      "name": "\"b4.submissionId\"",
+      "anchor": "member-_22b4_2esubmissionId_22",
+      "signature": "readonly \"b4.submissionId\": string;",
+      "description": ""
+    },
+    {
+      "name": "\"b4.submissionKind\"",
+      "anchor": "member-_22b4_2esubmissionKind_22",
+      "signature": "readonly \"b4.submissionKind\": SubmissionKind;",
+      "description": ""
+    },
+    {
+      "name": "\"b4.targetRunId\"",
+      "anchor": "member-_22b4_2etargetRunId_22",
+      "signature": "readonly \"b4.targetRunId\"?: CanonicalId;",
+      "description": ""
+    },
+    {
+      "name": "IndexSignature",
+      "anchor": "member-IndexSignature",
+      "signature": "readonly [key: string]: unknown;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

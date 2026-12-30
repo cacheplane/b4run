@@ -1,0 +1,41 @@
+{
+  "id": "@b4run/sdk/agent-protocol#RunStreamCustom",
+  "name": "RunStreamCustom",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/~/agent-protocol/RunStreamCustom",
+  "file": "symbols/sdk/~/agent-protocol/RunStreamCustom.json",
+  "source": "packages/sdk/src/agent-protocol/metadata.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { RunStreamCustom } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export interface RunStreamCustom {\n  readonly name?: string;\n  readonly namespace: Namespace;\n  readonly payload: unknown;\n}"
+  ],
+  "links": {
+    "Namespace": "/docs/api/sdk/~/agent-protocol/Namespace"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "name",
+      "anchor": "member-name",
+      "signature": "readonly name?: string;",
+      "description": ""
+    },
+    {
+      "name": "namespace",
+      "anchor": "member-namespace",
+      "signature": "readonly namespace: Namespace;",
+      "description": ""
+    },
+    {
+      "name": "payload",
+      "anchor": "member-payload",
+      "signature": "readonly payload: unknown;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

@@ -1,0 +1,29 @@
+{
+  "id": "@b4run/core#ClientToolResumeValue",
+  "name": "ClientToolResumeValue",
+  "importPath": "@b4run/core",
+  "kind": "Interface",
+  "href": "/docs/api/core/ClientToolResumeValue",
+  "file": "symbols/core/ClientToolResumeValue.json",
+  "source": "packages/core/src/capabilities/client-tools.ts",
+  "summary": "What the internal resume delivers to a parked client tool call.",
+  "typeOnly": true,
+  "importStatement": "import type { ClientToolResumeValue } from \"@b4run/core\"",
+  "signatures": [
+    "export interface ClientToolResumeValue {\n  readonly clientToolResult: B4MessageContent;\n}"
+  ],
+  "links": {
+    "B4MessageContent": "/docs/api/sdk/B4MessageContent"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "clientToolResult",
+      "anchor": "member-clientToolResult",
+      "signature": "readonly clientToolResult: B4MessageContent;",
+      "description": "The client's answer as it sent it: text, or its content parts."
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

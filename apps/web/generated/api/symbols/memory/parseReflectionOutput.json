@@ -1,0 +1,30 @@
+{
+  "id": "@b4run/memory#parseReflectionOutput",
+  "name": "parseReflectionOutput",
+  "importPath": "@b4run/memory",
+  "kind": "Function",
+  "href": "/docs/api/memory/parseReflectionOutput",
+  "file": "symbols/memory/parseReflectionOutput.json",
+  "source": "packages/memory/src/distill.ts",
+  "summary": "Deliberate leniency asymmetry: a missing/garbage confidence falls back to 0.5 and non-string tags are dropped (cosmetic fields — don't fail a whole batch over them), while a missing insight throws (that IS the payload).",
+  "typeOnly": false,
+  "importStatement": "import { parseReflectionOutput } from \"@b4run/memory\"",
+  "signatures": [
+    "export declare function parseReflectionOutput(raw: string): {\n    insights: ReflectionInsight[];\n};"
+  ],
+  "links": {
+    "ReflectionInsight": "/docs/api/memory/ReflectionInsight"
+  },
+  "parameters": [
+    {
+      "name": "raw",
+      "optional": false,
+      "type": "string",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "{\n    insights: ReflectionInsight[];\n}",
+  "examples": [],
+  "throws": []
+}

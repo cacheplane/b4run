@@ -1,0 +1,55 @@
+{
+  "id": "@b4run/ag-ui/angular/events#B4TurnsOptions",
+  "name": "B4TurnsOptions",
+  "importPath": "@b4run/ag-ui/angular/events",
+  "kind": "Interface",
+  "href": "/docs/api/ag-ui/~/angular__events/B4TurnsOptions",
+  "file": "symbols/ag-ui/~/angular__events/B4TurnsOptions.json",
+  "source": "packages/ag-ui/src/angular/events/turns-store.ts",
+  "summary": "The store's options: events$, hiddenTools, labels, renderStep and the clock.",
+  "typeOnly": true,
+  "importStatement": "import type { B4TurnsOptions } from \"@b4run/ag-ui/angular/events\"",
+  "signatures": [
+    "export interface B4TurnsOptions {\n  readonly events$?: B4EventStream | undefined;\n  readonly hiddenTools?: readonly string[] | undefined;\n  readonly labels?: StepLabelOverrides | undefined;\n  readonly now?: (() => number) | undefined;\n  readonly renderStep?: StepRenderers | undefined;\n}"
+  ],
+  "links": {
+    "B4EventStream": "/docs/api/ag-ui/~/angular__events/B4EventStream",
+    "StepLabelOverrides": "/docs/api/ag-ui/~/view/StepLabelOverrides",
+    "StepRenderers": "/docs/api/ag-ui/~/angular/StepRenderers"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "events$",
+      "anchor": "member-events_24",
+      "signature": "readonly events$?: B4EventStream | undefined;",
+      "description": "The thread's events, live and replayed, in order. Without it, call `connect` or `apply`."
+    },
+    {
+      "name": "hiddenTools",
+      "anchor": "member-hiddenTools",
+      "signature": "readonly hiddenTools?: readonly string[] | undefined;",
+      "description": "Tools whose frames the view drops entirely (`ReduceTurnsOptions.hiddenTools`)."
+    },
+    {
+      "name": "labels",
+      "anchor": "member-labels",
+      "signature": "readonly labels?: StepLabelOverrides | undefined;",
+      "description": "Per-tool label overrides; the components read them from the store."
+    },
+    {
+      "name": "now",
+      "anchor": "member-now",
+      "signature": "readonly now?: (() => number) | undefined;",
+      "description": "The clock for events that carry no `timestamp` (live events); defaults to\n`Date.now`. An event with a numeric `timestamp` (a replay) is folded at\nthat time instead. Inject in tests."
+    },
+    {
+      "name": "renderStep",
+      "anchor": "member-renderStep",
+      "signature": "readonly renderStep?: StepRenderers | undefined;",
+      "description": "Per-tool step components; the components read them from the store."
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

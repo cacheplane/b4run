@@ -1,0 +1,33 @@
+{
+  "id": "@b4run/sdk#ContinueResult",
+  "name": "ContinueResult",
+  "importPath": "@b4run/sdk",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/ContinueResult",
+  "file": "symbols/sdk/ContinueResult.json",
+  "source": "packages/sdk/src/middleware.ts",
+  "summary": "Continue middleware execution with optional context.",
+  "typeOnly": true,
+  "importStatement": "import type { ContinueResult } from \"@b4run/sdk\"",
+  "signatures": [
+    "export interface ContinueResult {\n  readonly action: \"continue\";\n  readonly context?: Record<string, unknown>;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "action",
+      "anchor": "member-action",
+      "signature": "readonly action: \"continue\";",
+      "description": ""
+    },
+    {
+      "name": "context",
+      "anchor": "member-context",
+      "signature": "readonly context?: Record<string, unknown>;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

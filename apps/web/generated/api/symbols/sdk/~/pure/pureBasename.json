@@ -1,0 +1,28 @@
+{
+  "id": "@b4run/sdk/pure#pureBasename",
+  "name": "pureBasename",
+  "importPath": "@b4run/sdk/pure",
+  "kind": "Function",
+  "href": "/docs/api/sdk/~/pure/pureBasename",
+  "file": "symbols/sdk/~/pure/pureBasename.json",
+  "source": "packages/sdk/src/pure/path.ts",
+  "summary": "path.posix.basename parity (no-suffix form).",
+  "typeOnly": false,
+  "importStatement": "import { pureBasename } from \"@b4run/sdk/pure\"",
+  "signatures": [
+    "export declare function pureBasename(path: string): string;"
+  ],
+  "links": {},
+  "parameters": [
+    {
+      "name": "path",
+      "optional": false,
+      "type": "string",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "string",
+  "examples": [],
+  "throws": []
+}

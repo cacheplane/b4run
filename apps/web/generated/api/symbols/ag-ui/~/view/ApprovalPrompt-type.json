@@ -1,0 +1,39 @@
+{
+  "id": "@b4run/ag-ui/view#ApprovalPrompt",
+  "name": "ApprovalPrompt",
+  "importPath": "@b4run/ag-ui/view",
+  "kind": "Interface",
+  "href": "/docs/api/ag-ui/~/view/ApprovalPrompt-type",
+  "file": "symbols/ag-ui/~/view/ApprovalPrompt-type.json",
+  "source": "packages/ag-ui/src/view/activity-lookup.ts",
+  "summary": "Who an approval card names and what they want: \"{agent} wants to {label}\".",
+  "typeOnly": true,
+  "importStatement": "import type { ApprovalPrompt } from \"@b4run/ag-ui/view\"",
+  "signatures": [
+    "export interface ApprovalPrompt {\n  readonly agent: string;\n  readonly fields?: Readonly<Record<string, string>>;\n  readonly label: string;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "agent",
+      "anchor": "member-agent",
+      "signature": "readonly agent: string;",
+      "description": ""
+    },
+    {
+      "name": "fields",
+      "anchor": "member-fields",
+      "signature": "readonly fields?: Readonly<Record<string, string>>;",
+      "description": "The gated tool's `fields` override, for the card's argument rows."
+    },
+    {
+      "name": "label",
+      "anchor": "member-label",
+      "signature": "readonly label: string;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

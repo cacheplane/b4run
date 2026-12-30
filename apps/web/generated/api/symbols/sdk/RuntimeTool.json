@@ -1,0 +1,23 @@
+{
+  "id": "@b4run/sdk#RuntimeTool",
+  "name": "RuntimeTool",
+  "importPath": "@b4run/sdk",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/RuntimeTool",
+  "file": "symbols/sdk/RuntimeTool.json",
+  "source": "packages/sdk/src/runtime-context.ts",
+  "summary": "Describe a runtime tool callable.",
+  "typeOnly": true,
+  "importStatement": "import type { RuntimeTool } from \"@b4run/sdk\"",
+  "signatures": [
+    "export type RuntimeTool<TInput = unknown, TOutput = unknown> = (input: TInput) => Promise<TOutput> | TOutput;"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": [],
+  "aliases": [
+    "/docs/api/langgraph/RuntimeTool"
+  ]
+}

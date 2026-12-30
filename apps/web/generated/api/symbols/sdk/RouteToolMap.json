@@ -1,0 +1,20 @@
+{
+  "id": "@b4run/sdk#RouteToolMap",
+  "name": "RouteToolMap",
+  "importPath": "@b4run/sdk",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/RouteToolMap",
+  "file": "symbols/sdk/RouteToolMap.json",
+  "source": "packages/sdk/src/route-types.ts",
+  "summary": "Open interface for codegen to augment with per-route tool type information. Populated by .b4/b4.generated.d.ts at typegen/build time.",
+  "typeOnly": true,
+  "importStatement": "import type { RouteToolMap } from \"@b4run/sdk\"",
+  "signatures": [
+    "export interface RouteToolMap {\n\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

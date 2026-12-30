@@ -1,0 +1,50 @@
+{
+  "id": "@b4run/memory#ApproveResult",
+  "name": "ApproveResult",
+  "importPath": "@b4run/memory",
+  "kind": "Interface",
+  "href": "/docs/api/memory/ApproveResult",
+  "file": "symbols/memory/ApproveResult.json",
+  "source": "packages/memory/src/approval.ts",
+  "summary": "Describe reconciliation approval.",
+  "typeOnly": true,
+  "importStatement": "import type { ApproveResult } from \"@b4run/memory\"",
+  "signatures": [
+    "export interface ApproveResult {\n  readonly action: \"activated\" | \"superseded\" | \"deduped\";\n  readonly approved: MemoryRecord;\n  readonly identityKeys: readonly string[];\n  readonly superseded: readonly MemoryRecord[];\n}"
+  ],
+  "links": {
+    "MemoryRecord": "/docs/api/memory/MemoryRecord"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "action",
+      "anchor": "member-action",
+      "signature": "readonly action: \"activated\" | \"superseded\" | \"deduped\";",
+      "description": ""
+    },
+    {
+      "name": "approved",
+      "anchor": "member-approved",
+      "signature": "readonly approved: MemoryRecord;",
+      "description": ""
+    },
+    {
+      "name": "identityKeys",
+      "anchor": "member-identityKeys",
+      "signature": "readonly identityKeys: readonly string[];",
+      "description": ""
+    },
+    {
+      "name": "superseded",
+      "anchor": "member-superseded",
+      "signature": "readonly superseded: readonly MemoryRecord[];",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": [],
+  "aliases": [
+    "/docs/api/memory/~/reconcile/ApproveResult"
+  ]
+}

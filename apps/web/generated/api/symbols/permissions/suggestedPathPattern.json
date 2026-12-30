@@ -1,0 +1,28 @@
+{
+  "id": "@b4run/permissions#suggestedPathPattern",
+  "name": "suggestedPathPattern",
+  "importPath": "@b4run/permissions",
+  "kind": "Function",
+  "href": "/docs/api/permissions/suggestedPathPattern",
+  "file": "symbols/permissions/suggestedPathPattern.json",
+  "source": "packages/permissions/src/suggested-pattern.ts",
+  "summary": "Default suggested pattern for a filesystem path. Returns the parent directory with trailing slash.",
+  "typeOnly": false,
+  "importStatement": "import { suggestedPathPattern } from \"@b4run/permissions\"",
+  "signatures": [
+    "export declare function suggestedPathPattern(path: string): string;"
+  ],
+  "links": {},
+  "parameters": [
+    {
+      "name": "path",
+      "optional": false,
+      "type": "string",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "string",
+  "examples": [],
+  "throws": []
+}

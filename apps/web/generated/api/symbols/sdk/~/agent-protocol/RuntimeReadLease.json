@@ -1,0 +1,35 @@
+{
+  "id": "@b4run/sdk/agent-protocol#RuntimeReadLease",
+  "name": "RuntimeReadLease",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/~/agent-protocol/RuntimeReadLease",
+  "file": "symbols/sdk/~/agent-protocol/RuntimeReadLease.json",
+  "source": "packages/sdk/src/agent-protocol/storage.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { RuntimeReadLease } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export interface RuntimeReadLease {\n  readonly leaseId: string;\n  readonly snapshot: RuntimeSnapshot;\n}"
+  ],
+  "links": {
+    "RuntimeSnapshot": "/docs/api/sdk/~/agent-protocol/RuntimeSnapshot"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "leaseId",
+      "anchor": "member-leaseId",
+      "signature": "readonly leaseId: string;",
+      "description": ""
+    },
+    {
+      "name": "snapshot",
+      "anchor": "member-snapshot",
+      "signature": "readonly snapshot: RuntimeSnapshot;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

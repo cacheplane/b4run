@@ -1,0 +1,20 @@
+{
+  "id": "@b4run/core#MemoryWritesMode",
+  "name": "MemoryWritesMode",
+  "importPath": "@b4run/core",
+  "kind": "TypeAlias",
+  "href": "/docs/api/core/MemoryWritesMode",
+  "file": "symbols/core/MemoryWritesMode.json",
+  "source": "packages/core/src/capabilities/types.ts",
+  "summary": "Memory write-governance mode. \"ask\" = auto's exact write semantics, except SUPERSEDEs (same identity, different value) pass a HITL gate first — a supervision affordance, not a security boundary (headless ≡ auto).",
+  "typeOnly": true,
+  "importStatement": "import type { MemoryWritesMode } from \"@b4run/core\"",
+  "signatures": [
+    "export type MemoryWritesMode = \"off\" | \"candidate\" | \"auto\" | \"ask\";"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

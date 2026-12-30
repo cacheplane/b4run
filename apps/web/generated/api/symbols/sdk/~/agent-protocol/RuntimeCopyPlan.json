@@ -1,0 +1,51 @@
+{
+  "id": "@b4run/sdk/agent-protocol#RuntimeCopyPlan",
+  "name": "RuntimeCopyPlan",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/~/agent-protocol/RuntimeCopyPlan",
+  "file": "symbols/sdk/~/agent-protocol/RuntimeCopyPlan.json",
+  "source": "packages/sdk/src/agent-protocol/storage.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { RuntimeCopyPlan } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export interface RuntimeCopyPlan {\n  readonly checkpoints: readonly {\n          readonly sourceCheckpointId: string;\n          readonly destinationCheckpointId: string;\n      }[];\n  readonly destinationGeneration: string;\n  readonly destinationThreadId: string;\n  readonly sourceRevision: number;\n  readonly throughSeq: number;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "checkpoints",
+      "anchor": "member-checkpoints",
+      "signature": "readonly checkpoints: readonly {\n        readonly sourceCheckpointId: string;\n        readonly destinationCheckpointId: string;\n    }[];",
+      "description": "Allocate once, persist idempotently, and include full selected ancestry."
+    },
+    {
+      "name": "destinationGeneration",
+      "anchor": "member-destinationGeneration",
+      "signature": "readonly destinationGeneration: string;",
+      "description": ""
+    },
+    {
+      "name": "destinationThreadId",
+      "anchor": "member-destinationThreadId",
+      "signature": "readonly destinationThreadId: string;",
+      "description": "Must be among the destinations pre-authorized by the internal factory.\nSupplying a UUID does not grant access; recheck source/destination authority."
+    },
+    {
+      "name": "sourceRevision",
+      "anchor": "member-sourceRevision",
+      "signature": "readonly sourceRevision: number;",
+      "description": ""
+    },
+    {
+      "name": "throughSeq",
+      "anchor": "member-throughSeq",
+      "signature": "readonly throughSeq: number;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

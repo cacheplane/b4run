@@ -1,0 +1,27 @@
+{
+  "id": "@b4run/sdk#CooperativeStopError",
+  "name": "CooperativeStopError",
+  "importPath": "@b4run/sdk",
+  "kind": "Class",
+  "href": "/docs/api/sdk/CooperativeStopError",
+  "file": "symbols/sdk/CooperativeStopError.json",
+  "source": "packages/sdk/src/cooperative-stop.ts",
+  "summary": "A run observed an owned cooperative Stop after its active work settled.",
+  "typeOnly": false,
+  "importStatement": "import { CooperativeStopError } from \"@b4run/sdk\"",
+  "signatures": [
+    "export declare class CooperativeStopError extends Error {\n  constructor(reason?: string);\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "constructor",
+      "anchor": "member-constructor",
+      "signature": "constructor(reason?: string);",
+      "description": "Constructs a new instance of the `CooperativeStopError` class"
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

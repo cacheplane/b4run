@@ -1,0 +1,33 @@
+{
+  "id": "@b4run/workspace#WorkspaceInspectionErrorDetail",
+  "name": "WorkspaceInspectionErrorDetail",
+  "importPath": "@b4run/workspace",
+  "kind": "Interface",
+  "href": "/docs/api/workspace/WorkspaceInspectionErrorDetail",
+  "file": "symbols/workspace/WorkspaceInspectionErrorDetail.json",
+  "source": "packages/workspace/src/inspection-errors.ts",
+  "summary": "Carry the refused root and whether it was absent or not a directory.",
+  "typeOnly": true,
+  "importStatement": "import type { WorkspaceInspectionErrorDetail } from \"@b4run/workspace\"",
+  "signatures": [
+    "export interface WorkspaceInspectionErrorDetail {\n  readonly kind?: \"absent\" | \"not_directory\";\n  readonly root?: string;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "kind",
+      "anchor": "member-kind",
+      "signature": "readonly kind?: \"absent\" | \"not_directory\";",
+      "description": ""
+    },
+    {
+      "name": "root",
+      "anchor": "member-root",
+      "signature": "readonly root?: string;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

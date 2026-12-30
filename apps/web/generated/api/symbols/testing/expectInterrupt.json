@@ -1,0 +1,30 @@
+{
+  "id": "@b4run/testing#expectInterrupt",
+  "name": "expectInterrupt",
+  "importPath": "@b4run/testing",
+  "kind": "Function",
+  "href": "/docs/api/testing/expectInterrupt",
+  "file": "symbols/testing/expectInterrupt.json",
+  "source": "packages/testing/src/matchers.ts",
+  "summary": "Assert an interrupt.",
+  "typeOnly": false,
+  "importStatement": "import { expectInterrupt } from \"@b4run/testing\"",
+  "signatures": [
+    "export declare function expectInterrupt(run: AgentRunResult): {\n    ofKind(kind: string): /*elided*/ any;\n    withDetail(partial: Record<string, unknown>): /*elided*/ any;\n};"
+  ],
+  "links": {
+    "AgentRunResult": "/docs/api/testing/AgentRunResult"
+  },
+  "parameters": [
+    {
+      "name": "run",
+      "optional": false,
+      "type": "AgentRunResult",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "{\n    ofKind(kind: string): /*elided*/ any;\n    withDetail(partial: Record<string, unknown>): /*elided*/ any;\n}",
+  "examples": [],
+  "throws": []
+}

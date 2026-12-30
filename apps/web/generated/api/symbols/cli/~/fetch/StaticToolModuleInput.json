@@ -1,0 +1,48 @@
+{
+  "id": "@b4run/cli/fetch#StaticToolModuleInput",
+  "name": "StaticToolModuleInput",
+  "importPath": "@b4run/cli/fetch",
+  "kind": "Interface",
+  "href": "/docs/api/cli/~/fetch/StaticToolModuleInput",
+  "file": "symbols/cli/~/fetch/StaticToolModuleInput.json",
+  "source": "packages/cli/src/lib/runtime/static-modules-core.ts",
+  "summary": "One statically-imported tool module plus its build-time-known identity.",
+  "typeOnly": true,
+  "importStatement": "import type { StaticToolModuleInput } from \"@b4run/cli/fetch\"",
+  "signatures": [
+    "export interface StaticToolModuleInput {\n  readonly filePath: string;\n  readonly module: unknown;\n  readonly name: string;\n  readonly scope: ToolScope;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "filePath",
+      "anchor": "member-filePath",
+      "signature": "readonly filePath: string;",
+      "description": "Absolute tool file path at runtime (resolved from `import.meta.url`)."
+    },
+    {
+      "name": "module",
+      "anchor": "member-module",
+      "signature": "readonly module: unknown;",
+      "description": "The tool module's full namespace object (from `import * as`)."
+    },
+    {
+      "name": "name",
+      "anchor": "member-name",
+      "signature": "readonly name: string;",
+      "description": "Tool name — the build-time `basename(filePath, \".ts\")`."
+    },
+    {
+      "name": "scope",
+      "anchor": "member-scope",
+      "signature": "readonly scope: ToolScope;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": [],
+  "aliases": [
+    "/docs/api/cli/~/runtime/StaticToolModuleInput"
+  ]
+}

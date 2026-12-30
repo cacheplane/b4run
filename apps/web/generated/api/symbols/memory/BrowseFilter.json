@@ -1,0 +1,26 @@
+{
+  "id": "@b4run/memory#BrowseFilter",
+  "name": "BrowseFilter",
+  "importPath": "@b4run/memory",
+  "kind": "TypeAlias",
+  "href": "/docs/api/memory/BrowseFilter",
+  "file": "symbols/memory/BrowseFilter.json",
+  "source": "packages/memory/src/types.ts",
+  "summary": "One normalized predicate. AND-combined with the other filters and with the top-level shorthand fields. At most ONE filter per field (mirrors the one-filter-per-column model of the grid that drives this API), rejected by validateBrowseQuery rather than last-one-wins; within-field multi-value exists only through in/notIn.",
+  "typeOnly": true,
+  "importStatement": "import type { BrowseFilter } from \"@b4run/memory\"",
+  "signatures": [
+    "export type BrowseFilter = {\n    readonly field: \"status\";\n    readonly op: \"in\" | \"notIn\";\n    readonly values: readonly MemoryStatus[];\n} | {\n    readonly field: \"kind\";\n    readonly op: \"in\" | \"notIn\";\n    readonly values: readonly MemoryKind[];\n} | {\n    readonly field: \"content\";\n    readonly op: \"contains\" | \"notContains\" | \"equals\" | \"notEquals\" | \"startsWith\" | \"endsWith\";\n    readonly value: string;\n} | {\n    readonly field: \"namespace\";\n    readonly op: \"equals\" | \"startsWith\";\n    readonly value: string;\n} | {\n    readonly field: \"confidence\";\n    readonly op: \"eq\" | \"neq\" | \"gt\" | \"gte\" | \"lt\" | \"lte\";\n    readonly value: number;\n} | {\n    readonly field: \"confidence\";\n    readonly op: \"between\";\n    readonly min: number;\n    readonly max: number;\n} | {\n    readonly field: \"updatedAt\";\n    readonly op: \"onDay\" | \"beforeDay\" | \"afterDay\";\n    readonly day: string;\n} | {\n    readonly field: \"updatedAt\";\n    readonly op: \"betweenDays\";\n    readonly fromDay: string;\n    readonly untilDay: string;\n};"
+  ],
+  "links": {
+    "MemoryStatus": "/docs/api/memory/MemoryStatus",
+    "MemoryKind": "/docs/api/memory/MemoryKind"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": [],
+  "aliases": [
+    "/docs/api/memory/~/browse/BrowseFilter"
+  ]
+}

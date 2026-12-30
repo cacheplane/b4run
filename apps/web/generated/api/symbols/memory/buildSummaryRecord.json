@@ -1,0 +1,49 @@
+{
+  "id": "@b4run/memory#buildSummaryRecord",
+  "name": "buildSummaryRecord",
+  "importPath": "@b4run/memory",
+  "kind": "Function",
+  "href": "/docs/api/memory/buildSummaryRecord",
+  "file": "symbols/memory/buildSummaryRecord.json",
+  "source": "packages/memory/src/distill.ts",
+  "summary": "One summary per batch: the id is derived, not random, so re-consolidating the SAME batch overwrites its own summary instead of piling up duplicates — the idempotency the engine relies on. The source ids are part of the hash because (namespace, period) alone is NOT unique: when every record in a namespace-week shares an exactly equal event time (bulk import, backfill) and maxBatchSize splits them, each chunk derives the same since/until (t and t+1ms) — two distinct batches, one id, and the second summary would silently overwrite the first. Hashing the chunk's own record ids disambiguates them and still yields a stable id for an identical re-run. Covered by \"gives same-period chunks distinct summary ids\".",
+  "typeOnly": false,
+  "importStatement": "import { buildSummaryRecord } from \"@b4run/memory\"",
+  "signatures": [
+    "export declare function buildSummaryRecord(batch: ConsolidationBatch, summary: string, now: string, opts?: {\n    readonly ttlMs?: number;\n}): MemoryRecord;"
+  ],
+  "links": {
+    "ConsolidationBatch": "/docs/api/memory/ConsolidationBatch",
+    "MemoryRecord": "/docs/api/memory/MemoryRecord"
+  },
+  "parameters": [
+    {
+      "name": "batch",
+      "optional": false,
+      "type": "ConsolidationBatch",
+      "description": ""
+    },
+    {
+      "name": "summary",
+      "optional": false,
+      "type": "string",
+      "description": ""
+    },
+    {
+      "name": "now",
+      "optional": false,
+      "type": "string",
+      "description": ""
+    },
+    {
+      "name": "opts",
+      "optional": true,
+      "type": "{\n    readonly ttlMs?: number;\n}",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "MemoryRecord",
+  "examples": [],
+  "throws": []
+}

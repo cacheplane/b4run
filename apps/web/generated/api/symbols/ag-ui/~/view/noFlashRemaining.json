@@ -1,0 +1,34 @@
+{
+  "id": "@b4run/ag-ui/view#noFlashRemaining",
+  "name": "noFlashRemaining",
+  "importPath": "@b4run/ag-ui/view",
+  "kind": "Function",
+  "href": "/docs/api/ag-ui/~/view/noFlashRemaining",
+  "file": "symbols/ag-ui/~/view/noFlashRemaining.json",
+  "source": "packages/ag-ui/src/view/activity-timing.ts",
+  "summary": "Milliseconds until a step started at startedAt may show its running treatment, at time now; 0 once it may.",
+  "typeOnly": false,
+  "importStatement": "import { noFlashRemaining } from \"@b4run/ag-ui/view\"",
+  "signatures": [
+    "export declare function noFlashRemaining(startedAt: number, now: number): number;"
+  ],
+  "links": {},
+  "parameters": [
+    {
+      "name": "startedAt",
+      "optional": false,
+      "type": "number",
+      "description": ""
+    },
+    {
+      "name": "now",
+      "optional": false,
+      "type": "number",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "number",
+  "examples": [],
+  "throws": []
+}

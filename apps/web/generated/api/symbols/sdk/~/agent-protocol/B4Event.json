@@ -1,0 +1,23 @@
+{
+  "id": "@b4run/sdk/agent-protocol#B4Event",
+  "name": "B4Event",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/B4Event",
+  "file": "symbols/sdk/~/agent-protocol/B4Event.json",
+  "source": "packages/sdk/src/agent-protocol/metadata.ts",
+  "summary": "Custom names are open in this DTO; the B4Event schema validates reserved payloads. Use B4CustomData when constructing those typed custom facts.",
+  "typeOnly": true,
+  "importStatement": "import type { B4Event } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type B4Event = AspEvent & {\n    readonly eventId: string;\n    readonly seq: number;\n    readonly b4: EventCorrelationV1;\n};"
+  ],
+  "links": {
+    "AspEvent": "/docs/api/sdk/~/agent-protocol/AspEvent",
+    "EventCorrelationV1": "/docs/api/sdk/~/agent-protocol/EventCorrelationV1"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

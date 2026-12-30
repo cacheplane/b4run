@@ -1,0 +1,87 @@
+{
+  "id": "@b4run/workspace#ManagedWorkspaceProvider",
+  "name": "ManagedWorkspaceProvider",
+  "importPath": "@b4run/workspace",
+  "kind": "Interface",
+  "href": "/docs/api/workspace/ManagedWorkspaceProvider",
+  "file": "symbols/workspace/ManagedWorkspaceProvider.json",
+  "source": "packages/workspace/src/managed-workspace.ts",
+  "summary": "Own physical workspace creation, inspection, reconnection, release, destruction, optional reads, and optional per-thread images.",
+  "typeOnly": true,
+  "importStatement": "import type { ManagedWorkspaceProvider } from \"@b4run/workspace\"",
+  "signatures": [
+    "export interface ManagedWorkspaceProvider {\n  create(intent: WorkspaceCreateIntent, source: SourceBundle, signal: AbortSignal): Promise<ReadyWorkspace>;\n  destroy(target: WorkspaceDeletionTarget, signal: AbortSignal): Promise<void>;\n  inspectCreation(intent: WorkspaceCreateIntent, signal: AbortSignal): Promise<CreationStatus>;\n  readonly name: string;\n  openWorkspaceReader?(input: OpenManagedWorkspaceReaderInput): Promise<SandboxWorkspaceReader>;\n  reconnect(workspace: ReadyWorkspace, policy: SandboxPolicy, signal: AbortSignal): Promise<WorkspaceSession>;\n  release(session: WorkspaceSessionReference, signal: AbortSignal): Promise<void>;\n  resolveEnvironment(signal: AbortSignal): Promise<WorkspaceEnvironment>;\n  resolveImageEnvironment?(image: string, signal: AbortSignal): Promise<WorkspaceEnvironment>;\n}"
+  ],
+  "links": {
+    "WorkspaceEnvironment": "/docs/api/workspace/WorkspaceEnvironment",
+    "WorkspaceCreateIntent": "/docs/api/workspace/WorkspaceCreateIntent",
+    "SourceBundle": "/docs/api/workspace/SourceBundle",
+    "ReadyWorkspace": "/docs/api/workspace/ReadyWorkspace",
+    "CreationStatus": "/docs/api/workspace/CreationStatus",
+    "SandboxPolicy": "/docs/api/workspace/SandboxPolicy",
+    "WorkspaceSession": "/docs/api/workspace/WorkspaceSession",
+    "WorkspaceSessionReference": "/docs/api/workspace/WorkspaceSessionReference",
+    "WorkspaceDeletionTarget": "/docs/api/workspace/WorkspaceDeletionTarget",
+    "OpenManagedWorkspaceReaderInput": "/docs/api/workspace/OpenManagedWorkspaceReaderInput",
+    "SandboxWorkspaceReader": "/docs/api/workspace/SandboxWorkspaceReader"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "create",
+      "anchor": "member-create",
+      "signature": "create(intent: WorkspaceCreateIntent, source: SourceBundle, signal: AbortSignal): Promise<ReadyWorkspace>;",
+      "description": "Small-source transport retains verified immutable exact bytes in a SourceBundle."
+    },
+    {
+      "name": "destroy",
+      "anchor": "member-destroy",
+      "signature": "destroy(target: WorkspaceDeletionTarget, signal: AbortSignal): Promise<void>;",
+      "description": ""
+    },
+    {
+      "name": "inspectCreation",
+      "anchor": "member-inspectCreation",
+      "signature": "inspectCreation(intent: WorkspaceCreateIntent, signal: AbortSignal): Promise<CreationStatus>;",
+      "description": ""
+    },
+    {
+      "name": "name",
+      "anchor": "member-name",
+      "signature": "readonly name: string;",
+      "description": ""
+    },
+    {
+      "name": "openWorkspaceReader",
+      "anchor": "member-openWorkspaceReader",
+      "signature": "openWorkspaceReader?(input: OpenManagedWorkspaceReaderInput): Promise<SandboxWorkspaceReader>;",
+      "description": "OPTIONAL capability with the contract of `SandboxProvider.openWorkspaceReader`:\na read-only view of the workspace's storage for a trusted, co-located host\nprocess that never creates, starts, stops or replaces a session, makes\nwrites impossible, and rejects (never returns an empty view) when the\nworkspace is gone. Presence of the method is the capability probe. Not an\nauthorization boundary."
+    },
+    {
+      "name": "reconnect",
+      "anchor": "member-reconnect",
+      "signature": "reconnect(workspace: ReadyWorkspace, policy: SandboxPolicy, signal: AbortSignal): Promise<WorkspaceSession>;",
+      "description": ""
+    },
+    {
+      "name": "release",
+      "anchor": "member-release",
+      "signature": "release(session: WorkspaceSessionReference, signal: AbortSignal): Promise<void>;",
+      "description": ""
+    },
+    {
+      "name": "resolveEnvironment",
+      "anchor": "member-resolveEnvironment",
+      "signature": "resolveEnvironment(signal: AbortSignal): Promise<WorkspaceEnvironment>;",
+      "description": ""
+    },
+    {
+      "name": "resolveImageEnvironment",
+      "anchor": "member-resolveImageEnvironment",
+      "signature": "resolveImageEnvironment?(image: string, signal: AbortSignal): Promise<WorkspaceEnvironment>;",
+      "description": "OPTIONAL capability: the environment for a thread that names its own image\n(`SandboxConfig.thread` returning `environment.image`). Presence of the\nmethod IS the capability probe: B4.run refuses a per-thread image on a\nprovider without it rather than run the thread in the default image. An\nimplementation MUST refuse, before any side effect, an image its operator\ndid not allow."
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

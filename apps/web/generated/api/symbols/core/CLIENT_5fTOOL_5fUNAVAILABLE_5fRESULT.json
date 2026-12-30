@@ -1,0 +1,20 @@
+{
+  "id": "@b4run/core#CLIENT_TOOL_UNAVAILABLE_RESULT",
+  "name": "CLIENT_TOOL_UNAVAILABLE_RESULT",
+  "importPath": "@b4run/core",
+  "kind": "Variable",
+  "href": "/docs/api/core/CLIENT_5fTOOL_5fUNAVAILABLE_5fRESULT",
+  "file": "symbols/core/CLIENT_5fTOOL_5fUNAVAILABLE_5fRESULT.json",
+  "source": "packages/core/src/capabilities/client-tools.ts",
+  "summary": "Tool result for a new call to a replay-only stub: the tool was not offered on this run.",
+  "typeOnly": false,
+  "importStatement": "import { CLIENT_TOOL_UNAVAILABLE_RESULT } from \"@b4run/core\"",
+  "signatures": [
+    "export declare const CLIENT_TOOL_UNAVAILABLE_RESULT = \"[client tool unavailable] This client tool was not offered on this run.\";"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

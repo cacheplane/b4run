@@ -1,0 +1,22 @@
+{
+  "id": "@b4run/langchain#DEFAULT_MODALITY_SUPPORT",
+  "name": "DEFAULT_MODALITY_SUPPORT",
+  "importPath": "@b4run/langchain",
+  "kind": "Variable",
+  "href": "/docs/api/langchain/DEFAULT_5fMODALITY_5fSUPPORT",
+  "file": "symbols/langchain/DEFAULT_5fMODALITY_5fSUPPORT.json",
+  "source": "packages/langchain/src/chat-model-factory.ts",
+  "summary": "Images inline or by URL, and nothing else. This is what every provider's converter handles only together with the conversion module's mapping: the ollama and mistral converters accept just the legacy image_url block, and toLangChainContent emits that for them.",
+  "typeOnly": false,
+  "importStatement": "import { DEFAULT_MODALITY_SUPPORT } from \"@b4run/langchain\"",
+  "signatures": [
+    "export declare const DEFAULT_MODALITY_SUPPORT: ModalitySupport;"
+  ],
+  "links": {
+    "ModalitySupport": "/docs/api/langchain/ModalitySupport"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

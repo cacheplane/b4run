@@ -1,0 +1,33 @@
+{
+  "id": "@b4run/sdk#NormalizedApproveEntry",
+  "name": "NormalizedApproveEntry",
+  "importPath": "@b4run/sdk",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/NormalizedApproveEntry",
+  "file": "symbols/sdk/NormalizedApproveEntry.json",
+  "source": "packages/sdk/src/agent.ts",
+  "summary": "A tools.approve entry in its one normalized shape.",
+  "typeOnly": true,
+  "importStatement": "import type { NormalizedApproveEntry } from \"@b4run/sdk\"",
+  "signatures": [
+    "export interface NormalizedApproveEntry {\n  readonly allowAlways: boolean;\n  readonly tool: string;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "allowAlways",
+      "anchor": "member-allowAlways",
+      "signature": "readonly allowAlways: boolean;",
+      "description": "`false` only for an entry written `{ tool, allowAlways: false }`."
+    },
+    {
+      "name": "tool",
+      "anchor": "member-tool",
+      "signature": "readonly tool: string;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

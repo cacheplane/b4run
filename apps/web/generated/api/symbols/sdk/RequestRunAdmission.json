@@ -1,0 +1,39 @@
+{
+  "id": "@b4run/sdk#RequestRunAdmission",
+  "name": "RequestRunAdmission",
+  "importPath": "@b4run/sdk",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/RequestRunAdmission",
+  "file": "symbols/sdk/RequestRunAdmission.json",
+  "source": "packages/sdk/src/run-admission.ts",
+  "summary": "Request-scoped ownership of at most one thread's runtime writes.",
+  "typeOnly": true,
+  "importStatement": "import type { RequestRunAdmission } from \"@b4run/sdk\"",
+  "signatures": [
+    "export interface RequestRunAdmission {\n  release(): Promise<void>;\n  readonly signal: AbortSignal;\n  tryAcquire(threadId: string): Promise<boolean>;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "release",
+      "anchor": "member-release",
+      "signature": "release(): Promise<void>;",
+      "description": "End ownership permanently; repeated calls await the same cleanup."
+    },
+    {
+      "name": "signal",
+      "anchor": "member-signal",
+      "signature": "readonly signal: AbortSignal;",
+      "description": "Aborted when ownership is lost, fails, or is released."
+    },
+    {
+      "name": "tryAcquire",
+      "anchor": "member-tryAcquire",
+      "signature": "tryAcquire(threadId: string): Promise<boolean>;",
+      "description": "Claim a thread, returning false while another request owns it."
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

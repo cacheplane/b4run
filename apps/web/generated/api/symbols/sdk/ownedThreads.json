@@ -1,0 +1,33 @@
+{
+  "id": "@b4run/sdk#ownedThreads",
+  "name": "ownedThreads",
+  "importPath": "@b4run/sdk",
+  "kind": "Function",
+  "href": "/docs/api/sdk/ownedThreads",
+  "file": "symbols/sdk/ownedThreads.json",
+  "source": "packages/sdk/src/thread-access.ts",
+  "summary": "The common thread policy as a value: each caller reaches only the threads it created, and adminsRead principals may also read the rest. - **Create** (POST /threads, and a run endpoint naming an id with no row) permits a caller with a principal and stamps the thread { ownerId }. The stamp is stored under a reserved key no client can write, and it is what every later request is checked against — never thread.metadata, which is client-supplied. - **Every other action** denies an anonymous caller, and denies a request for a thread with no row *before* any admin branch, so \"not yours\" and \"never existed\" stay the same answer. Then: the owner is allowed; an admin may read; everyone else is denied. A thread with no stamp (created before the app had a policy) is readable by admins only. Ownership of a client-chosen thread id is first come, first served: a caller can claim an unused id by naming it. Mint standard Thread ids with POST /threads. Give AG-UI a fresh client-generated id.",
+  "typeOnly": false,
+  "importStatement": "import { ownedThreads } from \"@b4run/sdk\"",
+  "signatures": [
+    "export declare function ownedThreads<P extends B4PrincipalShape = B4Principal>(options?: OwnedThreadsOptions<P>): ThreadAccessPolicy;"
+  ],
+  "links": {
+    "B4PrincipalShape": "/docs/api/sdk/B4PrincipalShape",
+    "B4Principal": "/docs/api/sdk/B4Principal",
+    "OwnedThreadsOptions": "/docs/api/sdk/OwnedThreadsOptions-type",
+    "ThreadAccessPolicy": "/docs/api/sdk/ThreadAccessPolicy"
+  },
+  "parameters": [
+    {
+      "name": "options",
+      "optional": true,
+      "type": "OwnedThreadsOptions<P>",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "ThreadAccessPolicy",
+  "examples": [],
+  "throws": []
+}

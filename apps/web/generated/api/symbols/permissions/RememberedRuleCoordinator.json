@@ -1,0 +1,36 @@
+{
+  "id": "@b4run/permissions#RememberedRuleCoordinator",
+  "name": "RememberedRuleCoordinator",
+  "importPath": "@b4run/permissions",
+  "kind": "Interface",
+  "href": "/docs/api/permissions/RememberedRuleCoordinator",
+  "file": "symbols/permissions/RememberedRuleCoordinator.json",
+  "source": "packages/permissions/src/rule-intents.ts",
+  "summary": "Prepare and idempotently apply remembered rules in their own persistence domain.",
+  "typeOnly": true,
+  "importStatement": "import type { RememberedRuleCoordinator } from \"@b4run/permissions\"",
+  "signatures": [
+    "export interface RememberedRuleCoordinator {\n  apply(intent: RememberedRuleIntent): Promise<\"applied\" | \"superseded\">;\n  prepare(operationId: string, rules: readonly PermissionRule[]): Promise<RememberedRuleIntent>;\n}"
+  ],
+  "links": {
+    "PermissionRule": "/docs/api/permissions/PermissionRule",
+    "RememberedRuleIntent": "/docs/api/permissions/RememberedRuleIntent"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "apply",
+      "anchor": "member-apply",
+      "signature": "apply(intent: RememberedRuleIntent): Promise<\"applied\" | \"superseded\">;",
+      "description": "Rule mutation and operation receipt must commit together in this domain.\nA later explicit rule edit fences an older unapplied intent."
+    },
+    {
+      "name": "prepare",
+      "anchor": "member-prepare",
+      "signature": "prepare(operationId: string, rules: readonly PermissionRule[]): Promise<RememberedRuleIntent>;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

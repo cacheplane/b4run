@@ -1,0 +1,62 @@
+{
+  "id": "@b4run/sqlite-storage#WorkspaceAssociationStore",
+  "name": "WorkspaceAssociationStore",
+  "importPath": "@b4run/sqlite-storage",
+  "kind": "Interface",
+  "href": "/docs/api/sqlite-storage/WorkspaceAssociationStore",
+  "file": "symbols/sqlite-storage/WorkspaceAssociationStore.json",
+  "source": "packages/sqlite-storage/src/workspace/association-store.ts",
+  "summary": "Insert source-backed intents, with an optional thread sandbox record in the same transaction, and transition associations by revision.",
+  "typeOnly": true,
+  "importStatement": "import type { WorkspaceAssociationStore } from \"@b4run/sqlite-storage\"",
+  "signatures": [
+    "export interface WorkspaceAssociationStore {\n  beginDelete(threadId: string): WorkspaceAssociation | undefined;\n  completeDelete(threadId: string, revision: number): WorkspaceAssociation;\n  create(intent: WorkspaceCreateIntent, sandbox?: ThreadSandboxRecord): WorkspaceAssociation;\n  get(threadId: string): WorkspaceAssociation | undefined;\n  list(): readonly WorkspaceAssociation[];\n  markReady(threadId: string, revision: number, ready: ReadyWorkspace): WorkspaceAssociation;\n}"
+  ],
+  "links": {
+    "WorkspaceAssociation": "/docs/api/sqlite-storage/WorkspaceAssociation",
+    "WorkspaceCreateIntent": "/docs/api/workspace/WorkspaceCreateIntent",
+    "ThreadSandboxRecord": "/docs/api/workspace/ThreadSandboxRecord",
+    "ReadyWorkspace": "/docs/api/workspace/ReadyWorkspace"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "beginDelete",
+      "anchor": "member-beginDelete",
+      "signature": "beginDelete(threadId: string): WorkspaceAssociation | undefined;",
+      "description": ""
+    },
+    {
+      "name": "completeDelete",
+      "anchor": "member-completeDelete",
+      "signature": "completeDelete(threadId: string, revision: number): WorkspaceAssociation;",
+      "description": ""
+    },
+    {
+      "name": "create",
+      "anchor": "member-create",
+      "signature": "create(intent: WorkspaceCreateIntent, sandbox?: ThreadSandboxRecord): WorkspaceAssociation;",
+      "description": "With `sandbox`, the thread's sandbox record is written in the same transaction."
+    },
+    {
+      "name": "get",
+      "anchor": "member-get",
+      "signature": "get(threadId: string): WorkspaceAssociation | undefined;",
+      "description": ""
+    },
+    {
+      "name": "list",
+      "anchor": "member-list",
+      "signature": "list(): readonly WorkspaceAssociation[];",
+      "description": ""
+    },
+    {
+      "name": "markReady",
+      "anchor": "member-markReady",
+      "signature": "markReady(threadId: string, revision: number, ready: ReadyWorkspace): WorkspaceAssociation;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

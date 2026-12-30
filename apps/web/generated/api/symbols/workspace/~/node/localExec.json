@@ -1,0 +1,31 @@
+{
+  "id": "@b4run/workspace/node#localExec",
+  "name": "localExec",
+  "importPath": "@b4run/workspace/node",
+  "kind": "Function",
+  "href": "/docs/api/workspace/~/node/localExec",
+  "file": "symbols/workspace/~/node/localExec.json",
+  "source": "packages/workspace/src/local-exec.ts",
+  "summary": "Create the Node shell-command backend.",
+  "typeOnly": false,
+  "importStatement": "import { localExec } from \"@b4run/workspace/node\"",
+  "signatures": [
+    "export declare function localExec(opts?: LocalExecOptions): ExecBackend;"
+  ],
+  "links": {
+    "LocalExecOptions": "/docs/api/workspace/~/node/LocalExecOptions",
+    "ExecBackend": "/docs/api/workspace/ExecBackend"
+  },
+  "parameters": [
+    {
+      "name": "opts",
+      "optional": true,
+      "type": "LocalExecOptions",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "ExecBackend",
+  "examples": [],
+  "throws": []
+}

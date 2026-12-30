@@ -1,0 +1,31 @@
+{
+  "id": "@b4run/core#loadB4Config",
+  "name": "loadB4Config",
+  "importPath": "@b4run/core",
+  "kind": "Function",
+  "href": "/docs/api/core/loadB4Config",
+  "file": "symbols/core/loadB4Config.json",
+  "source": "packages/core/src/config.ts",
+  "summary": "Loads the config for the given appRoot through the registered loader, memoized for the lifetime of the process. Config edits during b4 dev are picked up because the dev loop restarts the child process on config changes — a fresh process means a fresh (empty) cache.",
+  "typeOnly": false,
+  "importStatement": "import { loadB4Config } from \"@b4run/core\"",
+  "signatures": [
+    "export declare function loadB4Config(options: LoadB4ConfigOptions): Promise<LoadedB4Config>;"
+  ],
+  "links": {
+    "LoadB4ConfigOptions": "/docs/api/core/LoadB4ConfigOptions",
+    "LoadedB4Config": "/docs/api/core/LoadedB4Config"
+  },
+  "parameters": [
+    {
+      "name": "options",
+      "optional": false,
+      "type": "LoadB4ConfigOptions",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "Promise<LoadedB4Config>",
+  "examples": [],
+  "throws": []
+}

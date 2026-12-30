@@ -1,0 +1,31 @@
+{
+  "id": "@b4run/sdk#defineMemory",
+  "name": "defineMemory",
+  "importPath": "@b4run/sdk",
+  "kind": "Function",
+  "href": "/docs/api/sdk/defineMemory",
+  "file": "symbols/sdk/defineMemory.json",
+  "source": "packages/sdk/src/memory.ts",
+  "summary": "Declare a route's typed long-term memory. Place in memory.ts next to index.ts.",
+  "typeOnly": false,
+  "importStatement": "import { defineMemory } from \"@b4run/sdk\"",
+  "signatures": [
+    "export declare function defineMemory<S extends z.ZodTypeAny>(def: {\n    kind: DefinedMemory[\"kind\"];\n    scope: readonly MemoryScopeDimension[];\n    schema: S;\n    identity?: readonly string[];\n}): DefinedMemory<S>;"
+  ],
+  "links": {
+    "DefinedMemory": "/docs/api/sdk/DefinedMemory",
+    "MemoryScopeDimension": "/docs/api/sdk/MemoryScopeDimension"
+  },
+  "parameters": [
+    {
+      "name": "def",
+      "optional": false,
+      "type": "{\n    kind: DefinedMemory[\"kind\"];\n    scope: readonly MemoryScopeDimension[];\n    schema: S;\n    identity?: readonly string[];\n}",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "DefinedMemory<S>",
+  "examples": [],
+  "throws": []
+}

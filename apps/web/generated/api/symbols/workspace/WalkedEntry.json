@@ -1,0 +1,51 @@
+{
+  "id": "@b4run/workspace#WalkedEntry",
+  "name": "WalkedEntry",
+  "importPath": "@b4run/workspace",
+  "kind": "Interface",
+  "href": "/docs/api/workspace/WalkedEntry",
+  "file": "symbols/workspace/WalkedEntry.json",
+  "source": "packages/workspace/src/types.ts",
+  "summary": "One entry of a FilesystemBackend.walkTree result.",
+  "typeOnly": true,
+  "importStatement": "import type { WalkedEntry } from \"@b4run/workspace\"",
+  "signatures": [
+    "export interface WalkedEntry {\n  readonly executable: boolean;\n  readonly kind: \"file\" | \"directory\" | \"symlink\" | \"other\";\n  readonly path: string;\n  readonly size: number;\n  readonly target?: string;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "executable",
+      "anchor": "member-executable",
+      "signature": "readonly executable: boolean;",
+      "description": ""
+    },
+    {
+      "name": "kind",
+      "anchor": "member-kind",
+      "signature": "readonly kind: \"file\" | \"directory\" | \"symlink\" | \"other\";",
+      "description": ""
+    },
+    {
+      "name": "path",
+      "anchor": "member-path",
+      "signature": "readonly path: string;",
+      "description": "`/`-separated path relative to the walked directory, e.g. `src/index.ts`."
+    },
+    {
+      "name": "size",
+      "anchor": "member-size",
+      "signature": "readonly size: number;",
+      "description": ""
+    },
+    {
+      "name": "target",
+      "anchor": "member-target",
+      "signature": "readonly target?: string;",
+      "description": "The unnormalized link text, for a symlink."
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

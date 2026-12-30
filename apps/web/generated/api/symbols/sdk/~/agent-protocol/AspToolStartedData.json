@@ -1,0 +1,20 @@
+{
+  "id": "@b4run/sdk/agent-protocol#AspToolStartedData",
+  "name": "AspToolStartedData",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/AspToolStartedData",
+  "file": "symbols/sdk/~/agent-protocol/AspToolStartedData.json",
+  "source": "packages/sdk/src/agent-protocol/types.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { AspToolStartedData } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type AspToolStartedData = {\n    readonly event: \"tool-started\";\n    readonly toolCallId: string;\n    readonly toolName: string;\n    readonly input?: unknown;\n    readonly [key: string]: unknown;\n};"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

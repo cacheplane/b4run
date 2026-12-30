@@ -1,0 +1,33 @@
+{
+  "id": "@b4run/cli/fetch#WsProxyTarget",
+  "name": "WsProxyTarget",
+  "importPath": "@b4run/cli/fetch",
+  "kind": "Interface",
+  "href": "/docs/api/cli/~/fetch/WsProxyTarget",
+  "file": "symbols/cli/~/fetch/WsProxyTarget.json",
+  "source": "packages/cli/src/lib/runtime/postgres-driver.ts",
+  "summary": "A normalised B4_PG_WS_PROXY: what the neon driver dials, and over what.",
+  "typeOnly": true,
+  "importStatement": "import type { WsProxyTarget } from \"@b4run/cli/fetch\"",
+  "signatures": [
+    "export interface WsProxyTarget {\n  readonly address: string;\n  readonly secure: boolean;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "address",
+      "anchor": "member-address",
+      "signature": "readonly address: string;",
+      "description": "`host:port` (or bare `host`) with no scheme — the form the driver prefixes itself."
+    },
+    {
+      "name": "secure",
+      "anchor": "member-secure",
+      "signature": "readonly secure: boolean;",
+      "description": "`wss://` keeps TLS on the WebSocket; bare and `ws://` values turn it off."
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

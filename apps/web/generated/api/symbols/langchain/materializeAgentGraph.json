@@ -1,0 +1,39 @@
+{
+  "id": "@b4run/langchain#materializeAgentGraph",
+  "name": "materializeAgentGraph",
+  "importPath": "@b4run/langchain",
+  "kind": "Function",
+  "href": "/docs/api/langchain/materializeAgentGraph",
+  "file": "symbols/langchain/materializeAgentGraph.json",
+  "source": "packages/langchain/src/agent-adapter.ts",
+  "summary": "Compile a B4.run agent descriptor into a LangGraph graph.",
+  "typeOnly": false,
+  "importStatement": "import { materializeAgentGraph } from \"@b4run/langchain\"",
+  "signatures": [
+    "export declare function materializeAgentGraph(options: {\n    readonly activeInput?: BackendActiveInput;\n    readonly bypassCache?: boolean;\n    readonly checkpointer?: BaseCheckpointSaver;\n    readonly descriptor: B4Agent;\n    readonly middlewareContext?: Readonly<Record<string, unknown>>;\n    readonly principal?: B4Principal;\n    readonly offload?: OffloadFn;\n    readonly routeParamNames?: readonly string[];\n    readonly tools?: readonly B4ToolDefinition[];\n    readonly stateFields?: readonly ResolvedStateField[];\n    readonly streamTransformers?: readonly StreamTransformer[];\n    readonly promptFragments?: readonly PromptFragment[];\n    readonly summarization?: ResolvedSummarizationConfig;\n    readonly responseFormat?: JsonSchemaResponseFormat;\n    readonly subagentResolver?: SubagentResolver;\n    readonly sandboxed?: boolean;\n}): Promise<unknown>;"
+  ],
+  "links": {
+    "BackendActiveInput": "/docs/api/sdk/BackendActiveInput",
+    "B4Agent": "/docs/api/sdk/B4Agent",
+    "B4Principal": "/docs/api/sdk/B4Principal",
+    "OffloadFn": "/docs/api/langchain/OffloadFn",
+    "B4ToolDefinition": "/docs/api/langchain/B4ToolDefinition",
+    "StreamTransformer": "/docs/api/core/StreamTransformer",
+    "PromptFragment": "/docs/api/core/PromptFragment",
+    "ResolvedSummarizationConfig": "/docs/api/langchain/ResolvedSummarizationConfig",
+    "JsonSchemaResponseFormat": "/docs/api/langchain/JsonSchemaResponseFormat",
+    "SubagentResolver": "/docs/api/langchain/SubagentResolver"
+  },
+  "parameters": [
+    {
+      "name": "options",
+      "optional": false,
+      "type": "{\n    readonly activeInput?: BackendActiveInput;\n    readonly bypassCache?: boolean;\n    readonly checkpointer?: BaseCheckpointSaver;\n    readonly descriptor: B4Agent;\n    readonly middlewareContext?: Readonly<Record<string, unknown>>;\n    readonly principal?: B4Principal;\n    readonly offload?: OffloadFn;\n    readonly routeParamNames?: readonly string[];\n    readonly tools?: readonly B4ToolDefinition[];\n    readonly stateFields?: readonly ResolvedStateField[];\n    readonly streamTransformers?: readonly StreamTransformer[];\n    readonly promptFragments?: readonly PromptFragment[];\n    readonly summarization?: ResolvedSummarizationConfig;\n    readonly responseFormat?: JsonSchemaResponseFormat;\n    readonly subagentResolver?: SubagentResolver;\n    readonly sandboxed?: boolean;\n}",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "Promise<unknown>",
+  "examples": [],
+  "throws": []
+}

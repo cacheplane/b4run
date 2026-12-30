@@ -1,0 +1,30 @@
+{
+  "id": "@b4run/ag-ui/view#groupMeta",
+  "name": "groupMeta",
+  "importPath": "@b4run/ag-ui/view",
+  "kind": "Function",
+  "href": "/docs/api/ag-ui/~/view/groupMeta",
+  "file": "symbols/ag-ui/~/view/groupMeta.json",
+  "source": "packages/ag-ui/src/view/activity-format.ts",
+  "summary": "A merged group's muted tail: the sources its calls cite, when any.",
+  "typeOnly": false,
+  "importStatement": "import { groupMeta } from \"@b4run/ag-ui/view\"",
+  "signatures": [
+    "export declare function groupMeta(group: StepGroup): string;"
+  ],
+  "links": {
+    "StepGroup": "/docs/api/ag-ui/~/view/StepGroup"
+  },
+  "parameters": [
+    {
+      "name": "group",
+      "optional": false,
+      "type": "StepGroup",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "string",
+  "examples": [],
+  "throws": []
+}

@@ -1,0 +1,31 @@
+{
+  "id": "@b4run/sdk/agent-protocol#NativeAgentCapabilities",
+  "name": "NativeAgentCapabilities",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/NativeAgentCapabilities",
+  "file": "symbols/sdk/~/agent-protocol/NativeAgentCapabilities.json",
+  "source": "packages/sdk/src/agent-protocol/types.ts",
+  "summary": "Native capability DTOs: AG-UI 08eae9dc13546e91272efb2d0ef863e21acc6ee3.",
+  "typeOnly": true,
+  "importStatement": "import type { NativeAgentCapabilities } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type NativeAgentCapabilities = {\n    readonly identity?: NativeIdentityCapabilities;\n    readonly transport?: NativeTransportCapabilities;\n    readonly tools?: NativeToolsCapabilities;\n    readonly output?: NativeOutputCapabilities;\n    readonly state?: NativeStateCapabilities;\n    readonly multiAgent?: NativeMultiAgentCapabilities;\n    readonly reasoning?: NativeReasoningCapabilities;\n    readonly multimodal?: NativeMultimodalCapabilities;\n    readonly execution?: NativeExecutionCapabilities;\n    readonly humanInTheLoop?: NativeHumanInTheLoopCapabilities;\n    readonly custom?: {\n        readonly [key: string]: unknown;\n    };\n};"
+  ],
+  "links": {
+    "NativeIdentityCapabilities": "/docs/api/sdk/~/agent-protocol/NativeIdentityCapabilities",
+    "NativeTransportCapabilities": "/docs/api/sdk/~/agent-protocol/NativeTransportCapabilities",
+    "NativeToolsCapabilities": "/docs/api/sdk/~/agent-protocol/NativeToolsCapabilities",
+    "NativeOutputCapabilities": "/docs/api/sdk/~/agent-protocol/NativeOutputCapabilities",
+    "NativeStateCapabilities": "/docs/api/sdk/~/agent-protocol/NativeStateCapabilities",
+    "NativeMultiAgentCapabilities": "/docs/api/sdk/~/agent-protocol/NativeMultiAgentCapabilities",
+    "NativeReasoningCapabilities": "/docs/api/sdk/~/agent-protocol/NativeReasoningCapabilities",
+    "NativeMultimodalCapabilities": "/docs/api/sdk/~/agent-protocol/NativeMultimodalCapabilities",
+    "NativeExecutionCapabilities": "/docs/api/sdk/~/agent-protocol/NativeExecutionCapabilities",
+    "NativeHumanInTheLoopCapabilities": "/docs/api/sdk/~/agent-protocol/NativeHumanInTheLoopCapabilities"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

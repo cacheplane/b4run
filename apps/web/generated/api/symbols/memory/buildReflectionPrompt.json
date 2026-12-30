@@ -1,0 +1,30 @@
+{
+  "id": "@b4run/memory#buildReflectionPrompt",
+  "name": "buildReflectionPrompt",
+  "importPath": "@b4run/memory",
+  "kind": "Function",
+  "href": "/docs/api/memory/buildReflectionPrompt",
+  "file": "symbols/memory/buildReflectionPrompt.json",
+  "source": "packages/memory/src/distill.ts",
+  "summary": "Build a reflection prompt.",
+  "typeOnly": false,
+  "importStatement": "import { buildReflectionPrompt } from \"@b4run/memory\"",
+  "signatures": [
+    "export declare function buildReflectionPrompt(input: ReflectionInput): string;"
+  ],
+  "links": {
+    "ReflectionInput": "/docs/api/memory/ReflectionInput"
+  },
+  "parameters": [
+    {
+      "name": "input",
+      "optional": false,
+      "type": "ReflectionInput",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "string",
+  "examples": [],
+  "throws": []
+}

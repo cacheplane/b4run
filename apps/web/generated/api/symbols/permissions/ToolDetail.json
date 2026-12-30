@@ -1,0 +1,39 @@
+{
+  "id": "@b4run/permissions#ToolDetail",
+  "name": "ToolDetail",
+  "importPath": "@b4run/permissions",
+  "kind": "Interface",
+  "href": "/docs/api/permissions/ToolDetail",
+  "file": "symbols/permissions/ToolDetail.json",
+  "source": "packages/permissions/src/types.ts",
+  "summary": "Describe an arbitrary tool request.",
+  "typeOnly": true,
+  "importStatement": "import type { ToolDetail } from \"@b4run/permissions\"",
+  "signatures": [
+    "export interface ToolDetail {\n  readonly argsPreview: string;\n  readonly suggestedPattern: string;\n  readonly toolName: string;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "argsPreview",
+      "anchor": "member-argsPreview",
+      "signature": "readonly argsPreview: string;",
+      "description": "JSON.stringify(input) truncated (~500 chars). Shown in the prompt; never matched or persisted."
+    },
+    {
+      "name": "suggestedPattern",
+      "anchor": "member-suggestedPattern",
+      "signature": "readonly suggestedPattern: string;",
+      "description": "The tool name — approval decisions persist name-level under the reserved \"tool\" key."
+    },
+    {
+      "name": "toolName",
+      "anchor": "member-toolName",
+      "signature": "readonly toolName: string;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

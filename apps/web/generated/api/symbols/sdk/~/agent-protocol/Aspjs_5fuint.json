@@ -1,0 +1,20 @@
+{
+  "id": "@b4run/sdk/agent-protocol#Aspjs_uint",
+  "name": "Aspjs_uint",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/Aspjs_5fuint",
+  "file": "symbols/sdk/~/agent-protocol/Aspjs_5fuint.json",
+  "source": "packages/sdk/src/agent-protocol/types.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { Aspjs_uint } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type Aspjs_uint = number;"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

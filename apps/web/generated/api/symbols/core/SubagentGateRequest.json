@@ -1,0 +1,63 @@
+{
+  "id": "@b4run/core#SubagentGateRequest",
+  "name": "SubagentGateRequest",
+  "importPath": "@b4run/core",
+  "kind": "Interface",
+  "href": "/docs/api/core/SubagentGateRequest",
+  "file": "symbols/core/SubagentGateRequest.json",
+  "source": "packages/core/src/capabilities/permission-gate.ts",
+  "summary": "Describe a gated subagent operation.",
+  "typeOnly": true,
+  "importStatement": "import type { SubagentGateRequest } from \"@b4run/core\"",
+  "signatures": [
+    "export interface SubagentGateRequest {\n  readonly callId: string;\n  readonly input: string;\n  readonly parentRouteId: string;\n  readonly reason?: string;\n  readonly subagentName: string;\n  readonly subagentRouteId: string;\n  readonly threadId?: string;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "callId",
+      "anchor": "member-callId",
+      "signature": "readonly callId: string;",
+      "description": ""
+    },
+    {
+      "name": "input",
+      "anchor": "member-input",
+      "signature": "readonly input: string;",
+      "description": ""
+    },
+    {
+      "name": "parentRouteId",
+      "anchor": "member-parentRouteId",
+      "signature": "readonly parentRouteId: string;",
+      "description": ""
+    },
+    {
+      "name": "reason",
+      "anchor": "member-reason",
+      "signature": "readonly reason?: string;",
+      "description": ""
+    },
+    {
+      "name": "subagentName",
+      "anchor": "member-subagentName",
+      "signature": "readonly subagentName: string;",
+      "description": ""
+    },
+    {
+      "name": "subagentRouteId",
+      "anchor": "member-subagentRouteId",
+      "signature": "readonly subagentRouteId: string;",
+      "description": ""
+    },
+    {
+      "name": "threadId",
+      "anchor": "member-threadId",
+      "signature": "readonly threadId?: string;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

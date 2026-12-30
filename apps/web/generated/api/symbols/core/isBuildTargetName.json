@@ -1,0 +1,30 @@
+{
+  "id": "@b4run/core#isBuildTargetName",
+  "name": "isBuildTargetName",
+  "importPath": "@b4run/core",
+  "kind": "Function",
+  "href": "/docs/api/core/isBuildTargetName",
+  "file": "symbols/core/isBuildTargetName.json",
+  "source": "packages/core/src/build-targets.ts",
+  "summary": "Runtime narrowing for names that arrive untyped — a b4.config.js author or a JSON config has no compiler to catch \"vercell\", so the CLI still validates the list and reports the known names.",
+  "typeOnly": false,
+  "importStatement": "import { isBuildTargetName } from \"@b4run/core\"",
+  "signatures": [
+    "export declare function isBuildTargetName(name: string): name is BuildTargetName;"
+  ],
+  "links": {
+    "BuildTargetName": "/docs/api/core/BuildTargetName"
+  },
+  "parameters": [
+    {
+      "name": "name",
+      "optional": false,
+      "type": "string",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "name is BuildTargetName",
+  "examples": [],
+  "throws": []
+}

@@ -1,0 +1,34 @@
+{
+  "id": "@b4run/ag-ui/react#useElapsed",
+  "name": "useElapsed",
+  "importPath": "@b4run/ag-ui/react",
+  "kind": "Function",
+  "href": "/docs/api/ag-ui/~/react/useElapsed",
+  "file": "symbols/ag-ui/~/react/useElapsed.json",
+  "source": "packages/ag-ui/src/react/activity/useLive.ts",
+  "summary": "now() re-sampled once a second while active; the last sample otherwise.",
+  "typeOnly": false,
+  "importStatement": "import { useElapsed } from \"@b4run/ag-ui/react\"",
+  "signatures": [
+    "export declare function useElapsed(active: boolean, now: () => number): number;"
+  ],
+  "links": {},
+  "parameters": [
+    {
+      "name": "active",
+      "optional": false,
+      "type": "boolean",
+      "description": ""
+    },
+    {
+      "name": "now",
+      "optional": false,
+      "type": "() => number",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "number",
+  "examples": [],
+  "throws": []
+}

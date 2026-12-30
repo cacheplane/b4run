@@ -1,0 +1,34 @@
+{
+  "id": "@b4run/cli#isExecutedAsMain",
+  "name": "isExecutedAsMain",
+  "importPath": "@b4run/cli",
+  "kind": "Function",
+  "href": "/docs/api/cli/isExecutedAsMain",
+  "file": "symbols/cli/isExecutedAsMain.json",
+  "source": "packages/cli/src/index.ts",
+  "summary": "Detect direct executable invocation.",
+  "typeOnly": false,
+  "importStatement": "import { isExecutedAsMain } from \"@b4run/cli\"",
+  "signatures": [
+    "export declare function isExecutedAsMain(importMetaUrl: string, argv1?: string | undefined): boolean;"
+  ],
+  "links": {},
+  "parameters": [
+    {
+      "name": "importMetaUrl",
+      "optional": false,
+      "type": "string",
+      "description": ""
+    },
+    {
+      "name": "argv1",
+      "optional": true,
+      "type": "string | undefined",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "boolean",
+  "examples": [],
+  "throws": []
+}

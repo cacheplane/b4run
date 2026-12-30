@@ -1,0 +1,22 @@
+{
+  "id": "@b4run/sdk/agent-protocol#SearchItemsResponse",
+  "name": "SearchItemsResponse",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/SearchItemsResponse",
+  "file": "symbols/sdk/~/agent-protocol/SearchItemsResponse.json",
+  "source": "packages/sdk/src/agent-protocol/types.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { SearchItemsResponse } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type SearchItemsResponse = {\n    readonly items: readonly Item[];\n    readonly [key: string]: unknown;\n};"
+  ],
+  "links": {
+    "Item": "/docs/api/sdk/~/agent-protocol/Item"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

@@ -1,0 +1,71 @@
+{
+  "id": "@b4run/sdk/agent-protocol#RuntimeThreadRecord",
+  "name": "RuntimeThreadRecord",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/~/agent-protocol/RuntimeThreadRecord",
+  "file": "symbols/sdk/~/agent-protocol/RuntimeThreadRecord.json",
+  "source": "packages/sdk/src/agent-protocol/storage.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { RuntimeThreadRecord } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export interface RuntimeThreadRecord {\n  readonly cleanupIntent?: {\n          readonly intentId: string;\n          readonly onCompletion: \"delete\" | \"keep\";\n      };\n  readonly currentRunId: string | null;\n  readonly generation: string;\n  readonly headCheckpointId: string | null;\n  readonly pausedGeneration: string | null;\n  readonly protectedMetadata: Readonly<Record<string, unknown>>;\n  readonly revision: number;\n  readonly thread: Thread;\n}"
+  ],
+  "links": {
+    "Thread": "/docs/api/sdk/~/agent-protocol/Thread"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "cleanupIntent",
+      "anchor": "member-cleanupIntent",
+      "signature": "readonly cleanupIntent?: {\n        readonly intentId: string;\n        readonly onCompletion: \"delete\" | \"keep\";\n    };",
+      "description": "Binding-owned intent; REST creation replaces it, continuation preserves it."
+    },
+    {
+      "name": "currentRunId",
+      "anchor": "member-currentRunId",
+      "signature": "readonly currentRunId: string | null;",
+      "description": ""
+    },
+    {
+      "name": "generation",
+      "anchor": "member-generation",
+      "signature": "readonly generation: string;",
+      "description": ""
+    },
+    {
+      "name": "headCheckpointId",
+      "anchor": "member-headCheckpointId",
+      "signature": "readonly headCheckpointId: string | null;",
+      "description": ""
+    },
+    {
+      "name": "pausedGeneration",
+      "anchor": "member-pausedGeneration",
+      "signature": "readonly pausedGeneration: string | null;",
+      "description": ""
+    },
+    {
+      "name": "protectedMetadata",
+      "anchor": "member-protectedMetadata",
+      "signature": "readonly protectedMetadata: Readonly<Record<string, unknown>>;",
+      "description": "Protected host lineage/access stamp, opaque to storage. Never client metadata."
+    },
+    {
+      "name": "revision",
+      "anchor": "member-revision",
+      "signature": "readonly revision: number;",
+      "description": ""
+    },
+    {
+      "name": "thread",
+      "anchor": "member-thread",
+      "signature": "readonly thread: Thread;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

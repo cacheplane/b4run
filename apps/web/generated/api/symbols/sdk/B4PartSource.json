@@ -1,0 +1,24 @@
+{
+  "id": "@b4run/sdk#B4PartSource",
+  "name": "B4PartSource",
+  "importPath": "@b4run/sdk",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/B4PartSource",
+  "file": "symbols/sdk/B4PartSource.json",
+  "source": "packages/sdk/src/content-parts.ts",
+  "summary": "Describe where a media part's bytes come from: inline data, a URL, or a provider file handle.",
+  "typeOnly": true,
+  "importStatement": "import type { B4PartSource } from \"@b4run/sdk\"",
+  "signatures": [
+    "export type B4PartSource = B4DataSource | B4UrlSource | B4FileSource;"
+  ],
+  "links": {
+    "B4DataSource": "/docs/api/sdk/B4DataSource",
+    "B4UrlSource": "/docs/api/sdk/B4UrlSource",
+    "B4FileSource": "/docs/api/sdk/B4FileSource"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

@@ -1,0 +1,36 @@
+{
+  "id": "@b4run/core#ApplyResult",
+  "name": "ApplyResult",
+  "importPath": "@b4run/core",
+  "kind": "Interface",
+  "href": "/docs/api/core/ApplyResult",
+  "file": "symbols/core/ApplyResult.json",
+  "source": "packages/core/src/capabilities/registry.ts",
+  "summary": "Return contributions and capability errors.",
+  "typeOnly": true,
+  "importStatement": "import type { ApplyResult } from \"@b4run/core\"",
+  "signatures": [
+    "export interface ApplyResult {\n  readonly contributions: ReadonlyArray<AppliedContribution>;\n  readonly errors: ReadonlyArray<CapabilityError>;\n}"
+  ],
+  "links": {
+    "AppliedContribution": "/docs/api/core/AppliedContribution",
+    "CapabilityError": "/docs/api/core/CapabilityError"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "contributions",
+      "anchor": "member-contributions",
+      "signature": "readonly contributions: ReadonlyArray<AppliedContribution>;",
+      "description": ""
+    },
+    {
+      "name": "errors",
+      "anchor": "member-errors",
+      "signature": "readonly errors: ReadonlyArray<CapabilityError>;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

@@ -1,0 +1,30 @@
+{
+  "id": "@b4run/workspace/node#verifySourceBundle",
+  "name": "verifySourceBundle",
+  "importPath": "@b4run/workspace/node",
+  "kind": "Function",
+  "href": "/docs/api/workspace/~/node/verifySourceBundle",
+  "file": "symbols/workspace/~/node/verifySourceBundle.json",
+  "source": "packages/workspace/src/source-bundle.ts",
+  "summary": "Validate bundle shape, encoding, paths, limits, and digest.",
+  "typeOnly": false,
+  "importStatement": "import { verifySourceBundle } from \"@b4run/workspace/node\"",
+  "signatures": [
+    "export declare function verifySourceBundle(value: unknown): SourceBundle;"
+  ],
+  "links": {
+    "SourceBundle": "/docs/api/workspace/~/node/SourceBundle"
+  },
+  "parameters": [
+    {
+      "name": "value",
+      "optional": false,
+      "type": "unknown",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "SourceBundle",
+  "examples": [],
+  "throws": []
+}

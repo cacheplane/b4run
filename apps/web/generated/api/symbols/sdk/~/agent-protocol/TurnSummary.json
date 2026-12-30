@@ -1,0 +1,61 @@
+{
+  "id": "@b4run/sdk/agent-protocol#TurnSummary",
+  "name": "TurnSummary",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/~/agent-protocol/TurnSummary",
+  "file": "symbols/sdk/~/agent-protocol/TurnSummary.json",
+  "source": "packages/sdk/src/agent-protocol/metadata.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { TurnSummary } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export interface TurnSummary {\n  readonly [key: string]: unknown;\n  readonly continuation: Continuation;\n  readonly currentRunId: CanonicalId;\n  readonly reason?: RunReason;\n  readonly state: \"running\" | \"waiting\" | \"completed\" | \"stopped\" | \"error\" | \"timeout\";\n  readonly turnId: CanonicalId;\n}"
+  ],
+  "links": {
+    "CanonicalId": "/docs/api/sdk/~/agent-protocol/CanonicalId",
+    "Continuation": "/docs/api/sdk/~/agent-protocol/Continuation",
+    "RunReason": "/docs/api/sdk/~/agent-protocol/RunReason"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "IndexSignature",
+      "anchor": "member-IndexSignature",
+      "signature": "readonly [key: string]: unknown;",
+      "description": ""
+    },
+    {
+      "name": "continuation",
+      "anchor": "member-continuation",
+      "signature": "readonly continuation: Continuation;",
+      "description": ""
+    },
+    {
+      "name": "currentRunId",
+      "anchor": "member-currentRunId",
+      "signature": "readonly currentRunId: CanonicalId;",
+      "description": ""
+    },
+    {
+      "name": "reason",
+      "anchor": "member-reason",
+      "signature": "readonly reason?: RunReason;",
+      "description": ""
+    },
+    {
+      "name": "state",
+      "anchor": "member-state",
+      "signature": "readonly state: \"running\" | \"waiting\" | \"completed\" | \"stopped\" | \"error\" | \"timeout\";",
+      "description": ""
+    },
+    {
+      "name": "turnId",
+      "anchor": "member-turnId",
+      "signature": "readonly turnId: CanonicalId;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

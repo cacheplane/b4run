@@ -1,0 +1,33 @@
+{
+  "id": "@b4run/core#RouteStateFields",
+  "name": "RouteStateFields",
+  "importPath": "@b4run/core",
+  "kind": "Interface",
+  "href": "/docs/api/core/RouteStateFields",
+  "file": "symbols/core/RouteStateFields.json",
+  "source": "packages/core/src/typegen/render-state-types.ts",
+  "summary": "Describe generated state fields for one route.",
+  "typeOnly": true,
+  "importStatement": "import type { RouteStateFields } from \"@b4run/core\"",
+  "signatures": [
+    "export interface RouteStateFields {\n  readonly fields: readonly {\n          readonly name: string;\n          readonly type: string;\n      }[];\n  readonly pathname: string;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "fields",
+      "anchor": "member-fields",
+      "signature": "readonly fields: readonly {\n        readonly name: string;\n        readonly type: string;\n    }[];",
+      "description": ""
+    },
+    {
+      "name": "pathname",
+      "anchor": "member-pathname",
+      "signature": "readonly pathname: string;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

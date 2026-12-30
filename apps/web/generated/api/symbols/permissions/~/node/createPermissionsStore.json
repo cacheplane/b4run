@@ -1,0 +1,30 @@
+{
+  "id": "@b4run/permissions/node#createPermissionsStore",
+  "name": "createPermissionsStore",
+  "importPath": "@b4run/permissions/node",
+  "kind": "Function",
+  "href": "/docs/api/permissions/~/node/createPermissionsStore",
+  "file": "symbols/permissions/~/node/createPermissionsStore.json",
+  "source": "packages/permissions/src/node.ts",
+  "summary": "Create the application-local disk-backed store.",
+  "typeOnly": false,
+  "importStatement": "import { createPermissionsStore } from \"@b4run/permissions/node\"",
+  "signatures": [
+    "export declare function createPermissionsStore(opts: CreateOptions): PermissionsStore;"
+  ],
+  "links": {
+    "PermissionsStore": "/docs/api/permissions/PermissionsStore"
+  },
+  "parameters": [
+    {
+      "name": "opts",
+      "optional": false,
+      "type": "CreateOptions",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "PermissionsStore",
+  "examples": [],
+  "throws": []
+}

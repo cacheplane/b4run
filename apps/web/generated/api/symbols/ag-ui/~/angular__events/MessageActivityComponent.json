@@ -1,0 +1,42 @@
+{
+  "id": "@b4run/ag-ui/angular/events#MessageActivityComponent",
+  "name": "MessageActivityComponent",
+  "importPath": "@b4run/ag-ui/angular/events",
+  "kind": "Class",
+  "href": "/docs/api/ag-ui/~/angular__events/MessageActivityComponent",
+  "file": "symbols/ag-ui/~/angular__events/MessageActivityComponent.json",
+  "source": "packages/ag-ui/src/angular/events/message-activity.component.ts",
+  "summary": "The activity for the turn an assistant message belongs to, for a chat with one slot per message: rendered on the turn's first assistant message only (nothing on the others, user messages or subagent messages), so each turn shows one <b4-turn-activity>. The turn is found as turnForMessage (@b4run/ag-ui/view) finds it: by the tool calls of the message's run, else by position from the end of the thread. html <b4-message-activity [messageId]=\"message.id\" [messages]=\"messages()\" />",
+  "typeOnly": false,
+  "importStatement": "import { MessageActivityComponent } from \"@b4run/ag-ui/angular/events\"",
+  "signatures": [
+    "export declare class MessageActivityComponent {\n  readonly messageId: import(\"@angular/core\").InputSignal<string>;\n  readonly messages: import(\"@angular/core\").InputSignal<readonly TranscriptMessage[]>;\n  readonly storeInput: import(\"@angular/core\").InputSignal<B4TurnsStore | undefined>;\n}"
+  ],
+  "links": {
+    "TranscriptMessage": "/docs/api/ag-ui/~/view/TranscriptMessage",
+    "B4TurnsStore": "/docs/api/ag-ui/~/angular__events/B4TurnsStore"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "messageId",
+      "anchor": "member-messageId",
+      "signature": "readonly messageId: import(\"@angular/core\").InputSignal<string>;",
+      "description": "The id of the message this slot renders."
+    },
+    {
+      "name": "messages",
+      "anchor": "member-messages",
+      "signature": "readonly messages: import(\"@angular/core\").InputSignal<readonly TranscriptMessage[]>;",
+      "description": "The host's transcript, in order: AG-UI `Message`s, or any message with an\nid, a role and either `toolCalls: { id }[]` or `toolCallIds: string[]`."
+    },
+    {
+      "name": "storeInput",
+      "anchor": "member-storeInput",
+      "signature": "readonly storeInput: import(\"@angular/core\").InputSignal<B4TurnsStore | undefined>;",
+      "description": "The turns; defaults to the injected `B4TurnsStore`."
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

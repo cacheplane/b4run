@@ -1,0 +1,45 @@
+{
+  "id": "@b4run/ag-ui#B4ResumeRequest",
+  "name": "B4ResumeRequest",
+  "importPath": "@b4run/ag-ui",
+  "kind": "Interface",
+  "href": "/docs/api/ag-ui/B4ResumeRequest",
+  "file": "symbols/ag-ui/B4ResumeRequest.json",
+  "source": "packages/ag-ui/src/interrupts.ts",
+  "summary": "A resume instruction addressed to one open B4.run interrupt.",
+  "typeOnly": true,
+  "importStatement": "import type { B4ResumeRequest } from \"@b4run/ag-ui\"",
+  "signatures": [
+    "export interface B4ResumeRequest {\n  readonly grant?: string;\n  readonly interruptId: string;\n  readonly payload?: unknown;\n  readonly status: \"resolved\" | \"cancelled\";\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "grant",
+      "anchor": "member-grant",
+      "signature": "readonly grant?: string;",
+      "description": "The single-use approval grant the parked prompt carried, echoed back\nopaquely. The client never constructs it and authors nothing about the\ndecision beyond `status`/`payload`.\n\nRead from the AG-UI entry's `metadata.grant`; see `fromAguiResume`."
+    },
+    {
+      "name": "interruptId",
+      "anchor": "member-interruptId",
+      "signature": "readonly interruptId: string;",
+      "description": ""
+    },
+    {
+      "name": "payload",
+      "anchor": "member-payload",
+      "signature": "readonly payload?: unknown;",
+      "description": ""
+    },
+    {
+      "name": "status",
+      "anchor": "member-status",
+      "signature": "readonly status: \"resolved\" | \"cancelled\";",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

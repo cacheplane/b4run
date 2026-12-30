@@ -1,0 +1,68 @@
+{
+  "id": "@b4run/cli/fetch#RequestStores",
+  "name": "RequestStores",
+  "importPath": "@b4run/cli/fetch",
+  "kind": "Interface",
+  "href": "/docs/api/cli/~/fetch/RequestStores",
+  "file": "symbols/cli/~/fetch/RequestStores.json",
+  "source": "packages/cli/src/lib/dev/runtime-server.ts",
+  "summary": "Per-request store overrides, plus the teardown for whatever they hold open. Every field is optional: whatever a factory omits falls through to the boot-resolved store (or fails loudly, if this runtime has neither).",
+  "typeOnly": true,
+  "importStatement": "import type { RequestStores } from \"@b4run/cli/fetch\"",
+  "signatures": [
+    "export interface RequestStores {\n  readonly checkpointer?: BaseCheckpointSaver;\n  readonly clientToolStore?: ClientToolCallStore;\n  readonly dispose?: () => Promise<void>;\n  readonly memoryStore?: MemoryStore;\n  readonly permissionsStore?: PermissionsStore;\n  readonly runAdmission?: RequestRunAdmission;\n  readonly threadsStore?: ThreadsStore;\n}"
+  ],
+  "links": {
+    "RequestRunAdmission": "/docs/api/sdk/RequestRunAdmission",
+    "PermissionsStore": "/docs/api/permissions/PermissionsStore",
+    "MemoryStore": "/docs/api/memory/MemoryStore",
+    "ClientToolCallStore": "/docs/api/sdk/ClientToolCallStore"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "checkpointer",
+      "anchor": "member-checkpointer",
+      "signature": "readonly checkpointer?: BaseCheckpointSaver;",
+      "description": ""
+    },
+    {
+      "name": "clientToolStore",
+      "anchor": "member-clientToolStore",
+      "signature": "readonly clientToolStore?: ClientToolCallStore;",
+      "description": "Durable client-tool calls, held open through the request's run lifetime."
+    },
+    {
+      "name": "dispose",
+      "anchor": "member-dispose",
+      "signature": "readonly dispose?: () => Promise<void>;",
+      "description": "Called once BOTH the response body has settled and any run the request\nstarted has released its slot — never mid-stream, and never while route\nwork that outlived the response (an aborted stream, an abandoned\n`/runs/wait`) is still writing through these stores."
+    },
+    {
+      "name": "memoryStore",
+      "anchor": "member-memoryStore",
+      "signature": "readonly memoryStore?: MemoryStore;",
+      "description": ""
+    },
+    {
+      "name": "permissionsStore",
+      "anchor": "member-permissionsStore",
+      "signature": "readonly permissionsStore?: PermissionsStore;",
+      "description": ""
+    },
+    {
+      "name": "runAdmission",
+      "anchor": "member-runAdmission",
+      "signature": "readonly runAdmission?: RequestRunAdmission;",
+      "description": "Shared request-owned admission; release follows actual execution, not headers."
+    },
+    {
+      "name": "threadsStore",
+      "anchor": "member-threadsStore",
+      "signature": "readonly threadsStore?: ThreadsStore;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

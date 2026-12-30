@@ -1,0 +1,35 @@
+{
+  "id": "@b4run/langchain#UnwrappedToolResult",
+  "name": "UnwrappedToolResult",
+  "importPath": "@b4run/langchain",
+  "kind": "Interface",
+  "href": "/docs/api/langchain/UnwrappedToolResult",
+  "file": "symbols/langchain/UnwrappedToolResult.json",
+  "source": "packages/langchain/src/unwrap-tool-result.ts",
+  "summary": "Result of unwrapping a tool's return value. - content is what becomes the ToolMessage content the agent sees: a string, or the ordered content parts the tool returned. Built rules: • A branded denial (toolDenial(reason) from a permission or constraint wrapper) is the reason string verbatim; the brand is for the converter (isToolDenial), never for the model. • A non-empty content-part array (returned plainly, or as a wrapped result) is kept as parts. An empty array is JSON [], as before. • If the tool returned a wrapped {result} shape and result is a string, content is that string verbatim (no JSON quoting). • If result is any other value, content is JSON.stringify(result). • If the tool returned a plain value (no wrapper), content is JSON.stringify(value). - stateUpdates is the partial state-channel update object to apply, or undefined if the tool didn't request any state mutation.",
+  "typeOnly": true,
+  "importStatement": "import type { UnwrappedToolResult } from \"@b4run/langchain\"",
+  "signatures": [
+    "export interface UnwrappedToolResult {\n  readonly content: string | readonly B4ContentPart[];\n  readonly stateUpdates: Record<string, unknown> | undefined;\n}"
+  ],
+  "links": {
+    "B4ContentPart": "/docs/api/sdk/B4ContentPart"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "content",
+      "anchor": "member-content",
+      "signature": "readonly content: string | readonly B4ContentPart[];",
+      "description": ""
+    },
+    {
+      "name": "stateUpdates",
+      "anchor": "member-stateUpdates",
+      "signature": "readonly stateUpdates: Record<string, unknown> | undefined;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

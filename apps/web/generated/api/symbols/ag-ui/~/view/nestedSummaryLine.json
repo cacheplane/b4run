@@ -1,0 +1,51 @@
+{
+  "id": "@b4run/ag-ui/view#nestedSummaryLine",
+  "name": "nestedSummaryLine",
+  "importPath": "@b4run/ag-ui/view",
+  "kind": "Function",
+  "href": "/docs/api/ag-ui/~/view/nestedSummaryLine",
+  "file": "symbols/ag-ui/~/view/nestedSummaryLine.json",
+  "source": "packages/ag-ui/src/view/activity-format.ts",
+  "summary": "The summary of a subagent's own turn. While the subagent runs it reads like any turn (spec §3.1: the active step's label, the elapsed tick); once it pauses or settles it names the subagent: \"researcher · paused\", \"Asked researcher · 5 steps\", \"Asked researcher · failed · boom\".",
+  "typeOnly": false,
+  "importStatement": "import { nestedSummaryLine } from \"@b4run/ag-ui/view\"",
+  "signatures": [
+    "export declare function nestedSummaryLine(turn: TurnView, nested: NestedTurn, now: number, labels?: StepLabelOverrides | undefined): SummaryLine;"
+  ],
+  "links": {
+    "TurnView": "/docs/api/ag-ui/~/view/TurnView",
+    "NestedTurn": "/docs/api/ag-ui/~/view/NestedTurn",
+    "StepLabelOverrides": "/docs/api/ag-ui/~/view/StepLabelOverrides",
+    "SummaryLine": "/docs/api/ag-ui/~/view/SummaryLine-type"
+  },
+  "parameters": [
+    {
+      "name": "turn",
+      "optional": false,
+      "type": "TurnView",
+      "description": ""
+    },
+    {
+      "name": "nested",
+      "optional": false,
+      "type": "NestedTurn",
+      "description": ""
+    },
+    {
+      "name": "now",
+      "optional": false,
+      "type": "number",
+      "description": ""
+    },
+    {
+      "name": "labels",
+      "optional": true,
+      "type": "StepLabelOverrides | undefined",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "SummaryLine",
+  "examples": [],
+  "throws": []
+}

@@ -1,0 +1,46 @@
+{
+  "id": "@b4run/memory/browse#decodeBrowseCursor",
+  "name": "decodeBrowseCursor",
+  "importPath": "@b4run/memory/browse",
+  "kind": "Function",
+  "href": "/docs/api/memory/~/browse/decodeBrowseCursor",
+  "file": "symbols/memory/~/browse/decodeBrowseCursor.json",
+  "source": "packages/memory/src/browse-cursor.ts",
+  "summary": "Decode a continuation and check it against the request's OWN parameters.",
+  "typeOnly": false,
+  "importStatement": "import { decodeBrowseCursor } from \"@b4run/memory/browse\"",
+  "signatures": [
+    "export declare function decodeBrowseCursor(cursor: string, fingerprint: string, order: readonly ResolvedBrowseSort[]): BrowseCursorPayload;"
+  ],
+  "links": {
+    "ResolvedBrowseSort": "/docs/api/memory/~/browse/ResolvedBrowseSort",
+    "BrowseCursorPayload": "/docs/api/memory/~/browse/BrowseCursorPayload"
+  },
+  "parameters": [
+    {
+      "name": "cursor",
+      "optional": false,
+      "type": "string",
+      "description": ""
+    },
+    {
+      "name": "fingerprint",
+      "optional": false,
+      "type": "string",
+      "description": ""
+    },
+    {
+      "name": "order",
+      "optional": false,
+      "type": "readonly ResolvedBrowseSort[]",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "BrowseCursorPayload",
+  "examples": [],
+  "throws": [],
+  "aliases": [
+    "/docs/api/memory/decodeBrowseCursor"
+  ]
+}

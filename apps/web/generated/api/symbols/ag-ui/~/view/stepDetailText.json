@@ -1,0 +1,34 @@
+{
+  "id": "@b4run/ag-ui/view#stepDetailText",
+  "name": "stepDetailText",
+  "importPath": "@b4run/ag-ui/view",
+  "kind": "Function",
+  "href": "/docs/api/ag-ui/~/view/stepDetailText",
+  "file": "symbols/ag-ui/~/view/stepDetailText.json",
+  "source": "packages/ag-ui/src/view/activity-format.ts",
+  "summary": "A step's input and result pretty-printed and capped (the \"Show raw\" text); empty strings when absent.",
+  "typeOnly": false,
+  "importStatement": "import { stepDetailText } from \"@b4run/ag-ui/view\"",
+  "signatures": [
+    "export declare function stepDetailText(args: string, result: string | undefined): {\n    readonly inputs: string;\n    readonly output: string;\n    readonly empty: boolean;\n};"
+  ],
+  "links": {},
+  "parameters": [
+    {
+      "name": "args",
+      "optional": false,
+      "type": "string",
+      "description": ""
+    },
+    {
+      "name": "result",
+      "optional": false,
+      "type": "string | undefined",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "{\n    readonly inputs: string;\n    readonly output: string;\n    readonly empty: boolean;\n}",
+  "examples": [],
+  "throws": []
+}

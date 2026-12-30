@@ -1,0 +1,28 @@
+{
+  "id": "@b4run/sdk#describeToolDisplayProblem",
+  "name": "describeToolDisplayProblem",
+  "importPath": "@b4run/sdk",
+  "kind": "Function",
+  "href": "/docs/api/sdk/describeToolDisplayProblem",
+  "file": "symbols/sdk/describeToolDisplayProblem.json",
+  "source": "packages/sdk/src/tool-display.ts",
+  "summary": "The first thing wrong with a display export, as a sentence, or undefined when it is valid. Used by b4 check and the runtime's tool normalizer, so a bad export fails at discovery rather than on the first call.",
+  "typeOnly": false,
+  "importStatement": "import { describeToolDisplayProblem } from \"@b4run/sdk\"",
+  "signatures": [
+    "export declare function describeToolDisplayProblem(value: unknown): string | undefined;"
+  ],
+  "links": {},
+  "parameters": [
+    {
+      "name": "value",
+      "optional": false,
+      "type": "unknown",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "string | undefined",
+  "examples": [],
+  "throws": []
+}

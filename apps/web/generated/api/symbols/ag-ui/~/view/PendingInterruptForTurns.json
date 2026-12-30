@@ -1,0 +1,39 @@
+{
+  "id": "@b4run/ag-ui/view#PendingInterruptForTurns",
+  "name": "PendingInterruptForTurns",
+  "importPath": "@b4run/ag-ui/view",
+  "kind": "Interface",
+  "href": "/docs/api/ag-ui/~/view/PendingInterruptForTurns",
+  "file": "symbols/ag-ui/~/view/PendingInterruptForTurns.json",
+  "source": "packages/ag-ui/src/view/turns-from-state.ts",
+  "summary": "A parked interrupt as recorded in the native checkpoint.",
+  "typeOnly": true,
+  "importStatement": "import type { PendingInterruptForTurns } from \"@b4run/ag-ui/view\"",
+  "signatures": [
+    "export interface PendingInterruptForTurns {\n  readonly grant?: string;\n  readonly interruptId: string;\n  readonly value?: unknown;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "grant",
+      "anchor": "member-grant",
+      "signature": "readonly grant?: string;",
+      "description": "The single-use approval grant, when the runtime minted one; re-readable on purpose."
+    },
+    {
+      "name": "interruptId",
+      "anchor": "member-interruptId",
+      "signature": "readonly interruptId: string;",
+      "description": ""
+    },
+    {
+      "name": "value",
+      "anchor": "member-value",
+      "signature": "readonly value?: unknown;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

@@ -1,0 +1,31 @@
+{
+  "id": "@b4run/testing#createAimock",
+  "name": "createAimock",
+  "importPath": "@b4run/testing",
+  "kind": "Function",
+  "href": "/docs/api/testing/createAimock",
+  "file": "symbols/testing/createAimock.json",
+  "source": "packages/testing/src/aimock-runner.ts",
+  "summary": "Start an aimock server.",
+  "typeOnly": false,
+  "importStatement": "import { createAimock } from \"@b4run/testing\"",
+  "signatures": [
+    "export declare function createAimock(opts: {\n    readonly fixtures: readonly AimockFixture[];\n    readonly proxy?: {\n        openai: string;\n    };\n    readonly record?: boolean;\n}): Promise<Aimock>;"
+  ],
+  "links": {
+    "AimockFixture": "/docs/api/testing/AimockFixture",
+    "Aimock": "/docs/api/testing/Aimock"
+  },
+  "parameters": [
+    {
+      "name": "opts",
+      "optional": false,
+      "type": "{\n    readonly fixtures: readonly AimockFixture[];\n    readonly proxy?: {\n        openai: string;\n    };\n    readonly record?: boolean;\n}",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "Promise<Aimock>",
+  "examples": [],
+  "throws": []
+}

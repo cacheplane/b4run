@@ -1,0 +1,22 @@
+{
+  "id": "@b4run/sdk/agent-protocol#AspContentBlockStartData",
+  "name": "AspContentBlockStartData",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/AspContentBlockStartData",
+  "file": "symbols/sdk/~/agent-protocol/AspContentBlockStartData.json",
+  "source": "packages/sdk/src/agent-protocol/types.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { AspContentBlockStartData } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type AspContentBlockStartData = {\n    readonly event: \"content-block-start\";\n    readonly index: number;\n    readonly content: AspContentBlock;\n    readonly [key: string]: unknown;\n};"
+  ],
+  "links": {
+    "AspContentBlock": "/docs/api/sdk/~/agent-protocol/AspContentBlock"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

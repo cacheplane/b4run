@@ -1,0 +1,59 @@
+{
+  "id": "@b4run/langchain#DroppedPartsReport",
+  "name": "DroppedPartsReport",
+  "importPath": "@b4run/langchain",
+  "kind": "Interface",
+  "href": "/docs/api/langchain/DroppedPartsReport",
+  "file": "symbols/langchain/DroppedPartsReport.json",
+  "source": "packages/langchain/src/content-parts.ts",
+  "summary": "Describe the parts dropped from one message, with the model and route they were judged against.",
+  "typeOnly": true,
+  "importStatement": "import type { DroppedPartsReport } from \"@b4run/langchain\"",
+  "signatures": [
+    "export interface DroppedPartsReport {\n  readonly messageId?: string;\n  readonly model?: string;\n  readonly parts: readonly DroppedPart[];\n  readonly provider?: string;\n  readonly routeId?: string;\n  readonly toolCallId?: string;\n}"
+  ],
+  "links": {
+    "DroppedPart": "/docs/api/langchain/DroppedPart"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "messageId",
+      "anchor": "member-messageId",
+      "signature": "readonly messageId?: string;",
+      "description": ""
+    },
+    {
+      "name": "model",
+      "anchor": "member-model",
+      "signature": "readonly model?: string;",
+      "description": ""
+    },
+    {
+      "name": "parts",
+      "anchor": "member-parts",
+      "signature": "readonly parts: readonly DroppedPart[];",
+      "description": ""
+    },
+    {
+      "name": "provider",
+      "anchor": "member-provider",
+      "signature": "readonly provider?: string;",
+      "description": ""
+    },
+    {
+      "name": "routeId",
+      "anchor": "member-routeId",
+      "signature": "readonly routeId?: string;",
+      "description": ""
+    },
+    {
+      "name": "toolCallId",
+      "anchor": "member-toolCallId",
+      "signature": "readonly toolCallId?: string;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

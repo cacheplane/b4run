@@ -1,0 +1,20 @@
+{
+  "id": "@b4run/ag-ui/view#NO_FLASH_MS",
+  "name": "NO_FLASH_MS",
+  "importPath": "@b4run/ag-ui/view",
+  "kind": "Variable",
+  "href": "/docs/api/ag-ui/~/view/NO_5fFLASH_5fMS",
+  "file": "symbols/ag-ui/~/view/NO_5fFLASH_5fMS.json",
+  "source": "packages/ag-ui/src/view/activity-timing.ts",
+  "summary": "A step settling within this window never shows its running treatment (spec §3.1).",
+  "typeOnly": false,
+  "importStatement": "import { NO_FLASH_MS } from \"@b4run/ag-ui/view\"",
+  "signatures": [
+    "export declare const NO_FLASH_MS = 300;"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

@@ -1,0 +1,20 @@
+{
+  "id": "@b4run/core#MemoryKindLike",
+  "name": "MemoryKindLike",
+  "importPath": "@b4run/core",
+  "kind": "TypeAlias",
+  "href": "/docs/api/core/MemoryKindLike",
+  "file": "symbols/core/MemoryKindLike.json",
+  "source": "packages/core/src/capabilities/types.ts",
+  "summary": "Name memory kinds at the Core boundary.",
+  "typeOnly": true,
+  "importStatement": "import type { MemoryKindLike } from \"@b4run/core\"",
+  "signatures": [
+    "export type MemoryKindLike = \"semantic\" | \"episodic\" | \"procedural\" | \"reflection\";"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

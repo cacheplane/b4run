@@ -1,0 +1,27 @@
+{
+  "id": "@b4run/ag-ui/angular#ChecklistComponent",
+  "name": "ChecklistComponent",
+  "importPath": "@b4run/ag-ui/angular",
+  "kind": "Class",
+  "href": "/docs/api/ag-ui/~/angular/ChecklistComponent",
+  "file": "symbols/ag-ui/~/angular/ChecklistComponent.json",
+  "source": "packages/ag-ui/src/angular/lib/checklist.component.ts",
+  "summary": "The plan's checklist: SVG boxes, done items struck through by CSS.",
+  "typeOnly": false,
+  "importStatement": "import { ChecklistComponent } from \"@b4run/ag-ui/angular\"",
+  "signatures": [
+    "export declare class ChecklistComponent {\n  readonly todos: import(\"@angular/core\").InputSignal<readonly {\n          readonly content: string;\n          readonly status: \"pending\" | \"in_progress\" | \"completed\";\n      }[]>;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "todos",
+      "anchor": "member-todos",
+      "signature": "readonly todos: import(\"@angular/core\").InputSignal<readonly {\n        readonly content: string;\n        readonly status: \"pending\" | \"in_progress\" | \"completed\";\n    }[]>;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

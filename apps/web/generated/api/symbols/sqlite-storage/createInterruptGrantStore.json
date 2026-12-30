@@ -1,0 +1,31 @@
+{
+  "id": "@b4run/sqlite-storage#createInterruptGrantStore",
+  "name": "createInterruptGrantStore",
+  "importPath": "@b4run/sqlite-storage",
+  "kind": "Function",
+  "href": "/docs/api/sqlite-storage/createInterruptGrantStore",
+  "file": "symbols/sqlite-storage/createInterruptGrantStore.json",
+  "source": "packages/sqlite-storage/src/interrupt-grants/index.ts",
+  "summary": "Open (creating if needed) the durable approval-grant store for one app. SQLite is the local-dev default, so this is the store b4 dev binds when approvals.grants is anything but \"off\".",
+  "typeOnly": false,
+  "importStatement": "import { createInterruptGrantStore } from \"@b4run/sqlite-storage\"",
+  "signatures": [
+    "export declare function createInterruptGrantStore(options: InterruptGrantStoreOptions): InterruptGrantStore;"
+  ],
+  "links": {
+    "InterruptGrantStoreOptions": "/docs/api/sqlite-storage/InterruptGrantStoreOptions",
+    "InterruptGrantStore": "/docs/api/sqlite-storage/InterruptGrantStore"
+  },
+  "parameters": [
+    {
+      "name": "options",
+      "optional": false,
+      "type": "InterruptGrantStoreOptions",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "InterruptGrantStore",
+  "examples": [],
+  "throws": []
+}

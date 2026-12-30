@@ -1,0 +1,51 @@
+{
+  "id": "@b4run/core/node#ExtractToolTypesOptions",
+  "name": "ExtractToolTypesOptions",
+  "importPath": "@b4run/core/node",
+  "kind": "Interface",
+  "href": "/docs/api/core/~/node/ExtractToolTypesOptions",
+  "file": "symbols/core/~/node/ExtractToolTypesOptions.json",
+  "source": "packages/core/src/typegen/extract-tool-types.ts",
+  "summary": "Configure compiler-backed type extraction; accepts the same appRoot and tsconfig options.",
+  "typeOnly": true,
+  "importStatement": "import type { ExtractToolTypesOptions } from \"@b4run/core/node\"",
+  "signatures": [
+    "export interface ExtractToolTypesOptions {\n  readonly appRoot?: string;\n  readonly routeDir: string;\n  readonly sharedToolsDir: string | undefined;\n  readonly tsconfig?: string;\n  readonly typeReferenceFileName?: string;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "appRoot",
+      "anchor": "member-appRoot",
+      "signature": "readonly appRoot?: string;",
+      "description": "The app root the nearest `tsconfig.json` is searched up from, so aliased\nimports (`paths`, `baseUrl`, `extends`) resolve the way they do for the\napp's own compiler. Defaults to `routeDir`."
+    },
+    {
+      "name": "routeDir",
+      "anchor": "member-routeDir",
+      "signature": "readonly routeDir: string;",
+      "description": ""
+    },
+    {
+      "name": "sharedToolsDir",
+      "anchor": "member-sharedToolsDir",
+      "signature": "readonly sharedToolsDir: string | undefined;",
+      "description": ""
+    },
+    {
+      "name": "tsconfig",
+      "anchor": "member-tsconfig",
+      "signature": "readonly tsconfig?: string;",
+      "description": "An explicit tsconfig to build the tool program with, instead of searching."
+    },
+    {
+      "name": "typeReferenceFileName",
+      "anchor": "member-typeReferenceFileName",
+      "signature": "readonly typeReferenceFileName?: string;",
+      "description": "Declaration location used as the base for emitted type references."
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

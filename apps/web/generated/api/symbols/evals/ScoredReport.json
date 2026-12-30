@@ -1,0 +1,48 @@
+{
+  "id": "@b4run/evals#ScoredReport",
+  "name": "ScoredReport",
+  "importPath": "@b4run/evals",
+  "kind": "Interface",
+  "href": "/docs/api/evals/ScoredReport",
+  "file": "symbols/evals/ScoredReport.json",
+  "source": "packages/evals/src/types.ts",
+  "summary": "Pre-gate report fed to gate policies.",
+  "typeOnly": true,
+  "importStatement": "import type { ScoredReport } from \"@b4run/evals\"",
+  "signatures": [
+    "export interface ScoredReport {\n  readonly byScorer: readonly ScorerAggregate[];\n  readonly cases: readonly CaseResult[];\n  readonly mean: number;\n  readonly name: string;\n}"
+  ],
+  "links": {
+    "CaseResult": "/docs/api/evals/CaseResult",
+    "ScorerAggregate": "/docs/api/evals/ScorerAggregate"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "byScorer",
+      "anchor": "member-byScorer",
+      "signature": "readonly byScorer: readonly ScorerAggregate[];",
+      "description": ""
+    },
+    {
+      "name": "cases",
+      "anchor": "member-cases",
+      "signature": "readonly cases: readonly CaseResult[];",
+      "description": ""
+    },
+    {
+      "name": "mean",
+      "anchor": "member-mean",
+      "signature": "readonly mean: number;",
+      "description": ""
+    },
+    {
+      "name": "name",
+      "anchor": "member-name",
+      "signature": "readonly name: string;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

@@ -1,0 +1,23 @@
+{
+  "id": "@b4run/ag-ui/react/copilotkit#useB4ChatSlots",
+  "name": "useB4ChatSlots",
+  "importPath": "@b4run/ag-ui/react/copilotkit",
+  "kind": "Function",
+  "href": "/docs/api/ag-ui/~/react__copilotkit/useB4ChatSlots",
+  "file": "symbols/ag-ui/~/react__copilotkit/useB4ChatSlots.json",
+  "source": "packages/ag-ui/src/react/copilotkit/useB4ChatSlots.tsx",
+  "summary": "Props to spread onto <CopilotChat> inside <B4Activity>: one tool row per turn, rendered as TurnActivity; no toolbar under tool-only rows; no separate reasoning row for a turn whose activity shows that reasoning. The slot objects are module-level constants, so the slot identity never changes; the turns reach the components through B4Activity's context. tsx <B4Activity><Chat /></B4Activity> function Chat() { return <CopilotChat {...useB4ChatSlots()} /> }",
+  "typeOnly": false,
+  "importStatement": "import { useB4ChatSlots } from \"@b4run/ag-ui/react/copilotkit\"",
+  "signatures": [
+    "export declare function useB4ChatSlots(): B4ChatSlots;"
+  ],
+  "links": {
+    "B4ChatSlots": "/docs/api/ag-ui/~/react__copilotkit/B4ChatSlots"
+  },
+  "parameters": [],
+  "members": [],
+  "returns": "B4ChatSlots",
+  "examples": [],
+  "throws": []
+}

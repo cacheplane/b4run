@@ -1,0 +1,30 @@
+{
+  "id": "@b4run/workspace/node#verifyThreadSandboxRecord",
+  "name": "verifyThreadSandboxRecord",
+  "importPath": "@b4run/workspace/node",
+  "kind": "Function",
+  "href": "/docs/api/workspace/~/node/verifyThreadSandboxRecord",
+  "file": "symbols/workspace/~/node/verifyThreadSandboxRecord.json",
+  "source": "packages/workspace/src/thread-sandbox.ts",
+  "summary": "The stored record, normalized so JSON.stringify of it is its one canonical text.",
+  "typeOnly": false,
+  "importStatement": "import { verifyThreadSandboxRecord } from \"@b4run/workspace/node\"",
+  "signatures": [
+    "export declare function verifyThreadSandboxRecord(value: unknown): ThreadSandboxRecord;"
+  ],
+  "links": {
+    "ThreadSandboxRecord": "/docs/api/workspace/ThreadSandboxRecord"
+  },
+  "parameters": [
+    {
+      "name": "value",
+      "optional": false,
+      "type": "unknown",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "ThreadSandboxRecord",
+  "examples": [],
+  "throws": []
+}

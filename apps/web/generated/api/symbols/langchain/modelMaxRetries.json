@@ -1,0 +1,30 @@
+{
+  "id": "@b4run/langchain#modelMaxRetries",
+  "name": "modelMaxRetries",
+  "importPath": "@b4run/langchain",
+  "kind": "Function",
+  "href": "/docs/api/langchain/modelMaxRetries",
+  "file": "symbols/langchain/modelMaxRetries.json",
+  "source": "packages/langchain/src/model-call-retry.ts",
+  "summary": "The maxRetries for a chat model B4.run builds from a retry config: maxAttempts - 1, with maxAttempts defaulting to 3. Throws on an invalid retry, like the route itself. Used for the models B4 builds besides the route's own: the summarizer, which gets its route's retry, and the b4 memory consolidate/reflect distillation model, which has no route and gets { maxAttempts } from b4.config.ts's memory.distill.retry (validated by the CLI; unset means 3 attempts). maxRetries only reaches models whose requests go through @langchain/core's AsyncCaller. ChatOllama's chat requests bypass it, so on an Ollama model this has no effect.",
+  "typeOnly": false,
+  "importStatement": "import { modelMaxRetries } from \"@b4run/langchain\"",
+  "signatures": [
+    "export declare function modelMaxRetries(retry: RetryConfig | undefined): number;"
+  ],
+  "links": {
+    "RetryConfig": "/docs/api/sdk/RetryConfig"
+  },
+  "parameters": [
+    {
+      "name": "retry",
+      "optional": false,
+      "type": "RetryConfig | undefined",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "number",
+  "examples": [],
+  "throws": []
+}

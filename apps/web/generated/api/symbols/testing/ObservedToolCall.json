@@ -1,0 +1,39 @@
+{
+  "id": "@b4run/testing#ObservedToolCall",
+  "name": "ObservedToolCall",
+  "importPath": "@b4run/testing",
+  "kind": "Interface",
+  "href": "/docs/api/testing/ObservedToolCall",
+  "file": "symbols/testing/ObservedToolCall.json",
+  "source": "packages/testing/src/run-result.ts",
+  "summary": "Describe an observed tool call.",
+  "typeOnly": true,
+  "importStatement": "import type { ObservedToolCall } from \"@b4run/testing\"",
+  "signatures": [
+    "export interface ObservedToolCall {\n  readonly args: unknown;\n  readonly id?: string;\n  readonly name: string;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "args",
+      "anchor": "member-args",
+      "signature": "readonly args: unknown;",
+      "description": ""
+    },
+    {
+      "name": "id",
+      "anchor": "member-id",
+      "signature": "readonly id?: string;",
+      "description": ""
+    },
+    {
+      "name": "name",
+      "anchor": "member-name",
+      "signature": "readonly name: string;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

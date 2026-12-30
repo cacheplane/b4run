@@ -1,0 +1,42 @@
+{
+  "id": "@b4run/ag-ui/view#SummaryLine",
+  "name": "SummaryLine",
+  "importPath": "@b4run/ag-ui/view",
+  "kind": "Interface",
+  "href": "/docs/api/ag-ui/~/view/SummaryLine-type",
+  "file": "symbols/ag-ui/~/view/SummaryLine-type.json",
+  "source": "packages/ag-ui/src/view/activity-format.ts",
+  "summary": "A summary line: its text, its muted meta, and whether it shows the running treatment.",
+  "typeOnly": true,
+  "importStatement": "import type { SummaryLine } from \"@b4run/ag-ui/view\"",
+  "signatures": [
+    "export interface SummaryLine {\n  readonly live: boolean;\n  readonly meta: string;\n  readonly text: string;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "live",
+      "anchor": "member-live",
+      "signature": "readonly live: boolean;",
+      "description": "Whether the text is the running treatment (shimmer) — only while working."
+    },
+    {
+      "name": "meta",
+      "anchor": "member-meta",
+      "signature": "readonly meta: string;",
+      "description": "The muted tail (\"· 12s\", \"· 9 steps · 3 sources · 1 failed\"), possibly empty."
+    },
+    {
+      "name": "text",
+      "anchor": "member-text",
+      "signature": "readonly text: string;",
+      "description": "The sentence (\"Searching the corpus\", \"Worked for 1m 12s\")."
+    }
+  ],
+  "examples": [],
+  "throws": [],
+  "aliases": [
+    "/docs/api/ag-ui/~/react/SummaryLine-type"
+  ]
+}

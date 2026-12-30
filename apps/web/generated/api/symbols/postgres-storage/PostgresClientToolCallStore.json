@@ -1,0 +1,38 @@
+{
+  "id": "@b4run/postgres-storage#PostgresClientToolCallStore",
+  "name": "PostgresClientToolCallStore",
+  "importPath": "@b4run/postgres-storage",
+  "kind": "Interface",
+  "href": "/docs/api/postgres-storage/PostgresClientToolCallStore",
+  "file": "symbols/postgres-storage/PostgresClientToolCallStore.json",
+  "source": "packages/postgres-storage/src/client-tool-calls.ts",
+  "summary": "A client-tool-call store that also owns Postgres lifecycle.",
+  "typeOnly": true,
+  "importStatement": "import type { PostgresClientToolCallStore } from \"@b4run/postgres-storage\"",
+  "signatures": [
+    "export interface PostgresClientToolCallStore extends ClientToolCallStore {\n  close(): Promise<void>;\n  ready(): Promise<void>;\n}"
+  ],
+  "links": {
+    "ClientToolCallStore": "/docs/api/postgres-storage/ClientToolCallStore"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "close",
+      "anchor": "member-close",
+      "signature": "close(): Promise<void>;",
+      "description": "Close the pool if this store owns it (`ownsPool`); otherwise a no-op."
+    },
+    {
+      "name": "ready",
+      "anchor": "member-ready",
+      "signature": "ready(): Promise<void>;",
+      "description": "Apply migrations. Idempotent and memoized; call at boot to migrate eagerly."
+    }
+  ],
+  "examples": [],
+  "throws": [],
+  "aliases": [
+    "/docs/api/postgres-storage/~/node/PostgresClientToolCallStore"
+  ]
+}

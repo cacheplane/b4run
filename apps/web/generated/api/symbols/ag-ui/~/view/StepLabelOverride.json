@@ -1,0 +1,51 @@
+{
+  "id": "@b4run/ag-ui/view#StepLabelOverride",
+  "name": "StepLabelOverride",
+  "importPath": "@b4run/ag-ui/view",
+  "kind": "Interface",
+  "href": "/docs/api/ag-ui/~/view/StepLabelOverride",
+  "file": "symbols/ag-ui/~/view/StepLabelOverride.json",
+  "source": "packages/ag-ui/src/view/labels.ts",
+  "summary": "Client-side wording for a tool: reword, localize, or label a group.",
+  "typeOnly": true,
+  "importStatement": "import type { StepLabelOverride } from \"@b4run/ag-ui/view\"",
+  "signatures": [
+    "export interface StepLabelOverride {\n  readonly done?: (args: unknown, result: string | undefined) => string;\n  readonly fields?: Readonly<Record<string, string>>;\n  readonly group?: (count: number) => string;\n  readonly icon?: string;\n  readonly running?: (args: unknown) => string;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "done",
+      "anchor": "member-done",
+      "signature": "readonly done?: (args: unknown, result: string | undefined) => string;",
+      "description": "Also runs for a failed step, with the error text as `result`. Never runs\nfor a denied or cancelled step: the call did nothing to describe."
+    },
+    {
+      "name": "fields",
+      "anchor": "member-fields",
+      "signature": "readonly fields?: Readonly<Record<string, string>>;",
+      "description": "Readable names for the call's argument keys, where a card or the step's\ndetail lists them as rows: `{ item7: \"Aircraft ID\" }`. A nested row\n(`flightPlan.item7`) takes its own entry, else its inner key's. A key\nwith no entry shows as it is."
+    },
+    {
+      "name": "group",
+      "anchor": "member-group",
+      "signature": "readonly group?: (count: number) => string;",
+      "description": ""
+    },
+    {
+      "name": "icon",
+      "anchor": "member-icon",
+      "signature": "readonly icon?: string;",
+      "description": "Passed through to renderers; the view core itself does not read it."
+    },
+    {
+      "name": "running",
+      "anchor": "member-running",
+      "signature": "readonly running?: (args: unknown) => string;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

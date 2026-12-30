@@ -1,0 +1,35 @@
+{
+  "id": "@b4run/workspace#WorkspaceReadSource",
+  "name": "WorkspaceReadSource",
+  "importPath": "@b4run/workspace",
+  "kind": "Interface",
+  "href": "/docs/api/workspace/WorkspaceReadSource",
+  "file": "symbols/workspace/WorkspaceReadSource.json",
+  "source": "packages/workspace/src/sandbox-types.ts",
+  "summary": "The minimum a workspace inspector consumes. SandboxHandle satisfies it, and so does a read-only reader that has no exec backend at all.",
+  "typeOnly": true,
+  "importStatement": "import type { WorkspaceReadSource } from \"@b4run/workspace\"",
+  "signatures": [
+    "export interface WorkspaceReadSource {\n  readonly filesystem: Pick<FilesystemBackend, \"lstat\" | \"readBinaryFile\" | \"listDir\" | \"walkTree\" | \"readBinaryFiles\">;\n  readonly workspaceRoot: string;\n}"
+  ],
+  "links": {
+    "FilesystemBackend": "/docs/api/workspace/FilesystemBackend"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "filesystem",
+      "anchor": "member-filesystem",
+      "signature": "readonly filesystem: Pick<FilesystemBackend, \"lstat\" | \"readBinaryFile\" | \"listDir\" | \"walkTree\" | \"readBinaryFiles\">;",
+      "description": ""
+    },
+    {
+      "name": "workspaceRoot",
+      "anchor": "member-workspaceRoot",
+      "signature": "readonly workspaceRoot: string;",
+      "description": "Absolute path of the workspace root INSIDE the sandbox, e.g. \"/workspace\"."
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

@@ -1,0 +1,36 @@
+{
+  "id": "@b4run/sdk#OwnedThreadsOptions",
+  "name": "OwnedThreadsOptions",
+  "importPath": "@b4run/sdk",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/OwnedThreadsOptions-type",
+  "file": "symbols/sdk/OwnedThreadsOptions-type.json",
+  "source": "packages/sdk/src/thread-access.ts",
+  "summary": "What ownedThreads takes.",
+  "typeOnly": true,
+  "importStatement": "import type { OwnedThreadsOptions } from \"@b4run/sdk\"",
+  "signatures": [
+    "export interface OwnedThreadsOptions<P extends B4PrincipalShape = B4Principal> {\n  readonly adminsRead?: (principal: P) => boolean;\n  readonly owner?: (principal: P) => string;\n}"
+  ],
+  "links": {
+    "B4PrincipalShape": "/docs/api/sdk/B4PrincipalShape",
+    "B4Principal": "/docs/api/sdk/B4Principal"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "adminsRead",
+      "anchor": "member-adminsRead",
+      "signature": "readonly adminsRead?: (principal: P) => boolean;",
+      "description": "Whether a principal may read every thread, and a thread created before the\napp had a policy. Default: nobody. Admins never update or delete another\ncaller's thread."
+    },
+    {
+      "name": "owner",
+      "anchor": "member-owner",
+      "signature": "readonly owner?: (principal: P) => string;",
+      "description": "The owner id a thread is stamped with and checked against. Default: `principal.id`."
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

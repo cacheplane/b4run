@@ -1,0 +1,22 @@
+{
+  "id": "@b4run/sdk#StoreItemPredicate",
+  "name": "StoreItemPredicate",
+  "importPath": "@b4run/sdk",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/StoreItemPredicate",
+  "file": "symbols/sdk/StoreItemPredicate.json",
+  "source": "packages/sdk/src/store.ts",
+  "summary": "Server-owned predicate applied to each complete item before collection processing.",
+  "typeOnly": true,
+  "importStatement": "import type { StoreItemPredicate } from \"@b4run/sdk\"",
+  "signatures": [
+    "export type StoreItemPredicate = (item: Item) => boolean;"
+  ],
+  "links": {
+    "Item": "/docs/api/sdk/~/agent-protocol/Item"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

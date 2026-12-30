@@ -1,0 +1,20 @@
+{
+  "id": "@b4run/sdk/agent-protocol#NativeOutputCapabilities",
+  "name": "NativeOutputCapabilities",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/NativeOutputCapabilities",
+  "file": "symbols/sdk/~/agent-protocol/NativeOutputCapabilities.json",
+  "source": "packages/sdk/src/agent-protocol/types.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { NativeOutputCapabilities } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type NativeOutputCapabilities = {\n    readonly structuredOutput?: boolean;\n    readonly supportedMimeTypes?: readonly string[];\n};"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

@@ -1,0 +1,20 @@
+{
+  "id": "@b4run/sdk#ApprovalGrantMode",
+  "name": "ApprovalGrantMode",
+  "importPath": "@b4run/sdk",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/ApprovalGrantMode",
+  "file": "symbols/sdk/ApprovalGrantMode.json",
+  "source": "packages/sdk/src/interrupt-grants.ts",
+  "summary": "How strictly the runtime requires a grant on resume. Configured as approvals.grants in b4.config.ts. - \"off\" — grants are neither minted nor required. The pre-grant behavior, exactly. This is the default, and it is what every existing app gets. A DELIBERATE deviation from the design (§6), which made \"off\" mint and disclose grants while never requiring them. Two reasons for the narrower reading: a mode called \"off\" that still opens a store and writes a row per park is not off, and an app that never enables the feature should not grow a database file. The cost, stated: flipping \"off\" → \"required\" strands prompts parked while it was off — they answer 409 grant_unavailable and must be re-parked. Step through \"optional\" instead, which mints without requiring and is the migration window the design wanted \"off\" to be. - \"optional\" — grants are minted and disclosed, and an interrupt that HAS a grant row REQUIRES its grant. An interrupt with no grant row — one parked before the migration, or while the mode was \"off\" — resumes as before. The softness is per-interrupt-age, not per-request: without that rule \"optional\" would be a bypass (omit the grant, get the old path). - \"required\" — a resume with no grant is refused, and — the load-bearing half — a park with no way to mint a grant is refused too. See ApprovalGrantMinter.",
+  "typeOnly": true,
+  "importStatement": "import type { ApprovalGrantMode } from \"@b4run/sdk\"",
+  "signatures": [
+    "export type ApprovalGrantMode = \"off\" | \"optional\" | \"required\";"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

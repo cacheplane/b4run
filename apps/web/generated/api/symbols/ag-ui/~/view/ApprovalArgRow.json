@@ -1,0 +1,45 @@
+{
+  "id": "@b4run/ag-ui/view#ApprovalArgRow",
+  "name": "ApprovalArgRow",
+  "importPath": "@b4run/ag-ui/view",
+  "kind": "Interface",
+  "href": "/docs/api/ag-ui/~/view/ApprovalArgRow",
+  "file": "symbols/ag-ui/~/view/ApprovalArgRow.json",
+  "source": "packages/ag-ui/src/view/activity-approval.ts",
+  "summary": "One argument of a gated tool call, as the approval card lists it.",
+  "typeOnly": true,
+  "importStatement": "import type { ApprovalArgRow } from \"@b4run/ag-ui/view\"",
+  "signatures": [
+    "export interface ApprovalArgRow {\n  readonly full?: string;\n  readonly key: string;\n  readonly label?: string;\n  readonly value: string;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "full",
+      "anchor": "member-full",
+      "signature": "readonly full?: string;",
+      "description": "The whole value, only when `value` is cut: the card shows it on expand."
+    },
+    {
+      "name": "key",
+      "anchor": "member-key",
+      "signature": "readonly key: string;",
+      "description": "The argument's name; a nested object's keys read `parent.key`."
+    },
+    {
+      "name": "label",
+      "anchor": "member-label",
+      "signature": "readonly label?: string;",
+      "description": "The key's readable name from the tool's `fields` override, when it has one."
+    },
+    {
+      "name": "value",
+      "anchor": "member-value",
+      "signature": "readonly value: string;",
+      "description": "The value on one line, cut at `MAX_APPROVAL_ARG_CHARS` with an ellipsis."
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

@@ -1,0 +1,33 @@
+{
+  "id": "@b4run/cli/runtime#normalizeAuthModule",
+  "name": "normalizeAuthModule",
+  "importPath": "@b4run/cli/runtime",
+  "kind": "Function",
+  "href": "/docs/api/cli/~/runtime/normalizeAuthModule",
+  "file": "symbols/cli/~/runtime/normalizeAuthModule.json",
+  "source": "packages/cli/src/lib/runtime/static-modules-core.ts",
+  "summary": "Runtime companion for the manifest's auth entry: the same rule the dynamic probe (loadAuth) applies — the default export must come from defineAuth. Throws when it does not, at manifest link time, for the reason normalizeThreadAccessModule throws: the emitter only writes this call for an app that HAS an auth file, so binding nothing would serve every request anonymously while claiming the app authenticates.",
+  "typeOnly": false,
+  "importStatement": "import { normalizeAuthModule } from \"@b4run/cli/runtime\"",
+  "signatures": [
+    "export declare function normalizeAuthModule(mod: unknown): AuthDefinition;"
+  ],
+  "links": {
+    "AuthDefinition": "/docs/api/sdk/AuthDefinition"
+  },
+  "parameters": [
+    {
+      "name": "mod",
+      "optional": false,
+      "type": "unknown",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "AuthDefinition",
+  "examples": [],
+  "throws": [],
+  "aliases": [
+    "/docs/api/cli/~/fetch/normalizeAuthModule"
+  ]
+}

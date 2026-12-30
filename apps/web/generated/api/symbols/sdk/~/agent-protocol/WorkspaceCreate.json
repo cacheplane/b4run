@@ -1,0 +1,39 @@
+{
+  "id": "@b4run/sdk/agent-protocol#WorkspaceCreate",
+  "name": "WorkspaceCreate",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/~/agent-protocol/WorkspaceCreate",
+  "file": "symbols/sdk/~/agent-protocol/WorkspaceCreate.json",
+  "source": "packages/sdk/src/agent-protocol/metadata.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { WorkspaceCreate } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export interface WorkspaceCreate {\n  readonly baseline?: \"git\";\n  readonly environmentLinks?: readonly {\n          readonly path: string;\n          readonly target: string;\n      }[];\n  readonly sourceDigest: string;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "baseline",
+      "anchor": "member-baseline",
+      "signature": "readonly baseline?: \"git\";",
+      "description": ""
+    },
+    {
+      "name": "environmentLinks",
+      "anchor": "member-environmentLinks",
+      "signature": "readonly environmentLinks?: readonly {\n        readonly path: string;\n        readonly target: string;\n    }[];",
+      "description": ""
+    },
+    {
+      "name": "sourceDigest",
+      "anchor": "member-sourceDigest",
+      "signature": "readonly sourceDigest: string;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

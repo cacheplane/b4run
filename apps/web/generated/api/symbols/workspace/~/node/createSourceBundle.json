@@ -1,0 +1,31 @@
+{
+  "id": "@b4run/workspace/node#createSourceBundle",
+  "name": "createSourceBundle",
+  "importPath": "@b4run/workspace/node",
+  "kind": "Function",
+  "href": "/docs/api/workspace/~/node/createSourceBundle",
+  "file": "symbols/workspace/~/node/createSourceBundle.json",
+  "source": "packages/workspace/src/source-bundle.ts",
+  "summary": "Construct a canonical bundle from explicit binary file inputs.",
+  "typeOnly": false,
+  "importStatement": "import { createSourceBundle } from \"@b4run/workspace/node\"",
+  "signatures": [
+    "export declare function createSourceBundle(files: readonly SourceFileInput[]): SourceBundle;"
+  ],
+  "links": {
+    "SourceFileInput": "/docs/api/workspace/~/node/SourceFileInput",
+    "SourceBundle": "/docs/api/workspace/~/node/SourceBundle"
+  },
+  "parameters": [
+    {
+      "name": "files",
+      "optional": false,
+      "type": "readonly SourceFileInput[]",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "SourceBundle",
+  "examples": [],
+  "throws": []
+}

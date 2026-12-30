@@ -1,0 +1,43 @@
+{
+  "id": "@b4run/core#gateSubagentOp",
+  "name": "gateSubagentOp",
+  "importPath": "@b4run/core",
+  "kind": "Function",
+  "href": "/docs/api/core/gateSubagentOp",
+  "file": "symbols/core/gateSubagentOp.json",
+  "source": "packages/core/src/capabilities/permission-gate.ts",
+  "summary": "Approval gate for one exact parent-route/subagent-name delegation edge.",
+  "typeOnly": false,
+  "importStatement": "import { gateSubagentOp } from \"@b4run/core\"",
+  "signatures": [
+    "export declare function gateSubagentOp(permissions: PermissionsStore | undefined, request: SubagentGateRequest, opts: {\n    readonly interruptCapable: boolean;\n}): Promise<GateResult>;"
+  ],
+  "links": {
+    "PermissionsStore": "/docs/api/permissions/PermissionsStore",
+    "SubagentGateRequest": "/docs/api/core/SubagentGateRequest"
+  },
+  "parameters": [
+    {
+      "name": "permissions",
+      "optional": false,
+      "type": "PermissionsStore | undefined",
+      "description": ""
+    },
+    {
+      "name": "request",
+      "optional": false,
+      "type": "SubagentGateRequest",
+      "description": ""
+    },
+    {
+      "name": "opts",
+      "optional": false,
+      "type": "{\n    readonly interruptCapable: boolean;\n}",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "Promise<GateResult>",
+  "examples": [],
+  "throws": []
+}

@@ -1,0 +1,115 @@
+{
+  "id": "@b4run/sdk/agent-protocol#RecoveryV1",
+  "name": "RecoveryV1",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/~/agent-protocol/RecoveryV1",
+  "file": "symbols/sdk/~/agent-protocol/RecoveryV1.json",
+  "source": "packages/sdk/src/agent-protocol/metadata.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { RecoveryV1 } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export interface RecoveryV1 {\n  readonly [key: string]: unknown;\n  readonly activity: readonly Activity[];\n  readonly checkpoint?: RecoveryCheckpoint;\n  readonly eventId: string | null;\n  readonly generation: CanonicalId;\n  readonly history: HistoryCoverage;\n  readonly maintenance: Maintenance | null;\n  readonly pending: readonly PendingInput[];\n  readonly retention: Retention;\n  readonly revision: string;\n  readonly run: RunSummary | null;\n  readonly throughSeq: number;\n  readonly turn: TurnSummary | null;\n  readonly v: 1;\n}"
+  ],
+  "links": {
+    "CanonicalId": "/docs/api/sdk/~/agent-protocol/CanonicalId",
+    "RecoveryCheckpoint": "/docs/api/sdk/~/agent-protocol/RecoveryCheckpoint",
+    "HistoryCoverage": "/docs/api/sdk/~/agent-protocol/HistoryCoverage",
+    "TurnSummary": "/docs/api/sdk/~/agent-protocol/TurnSummary",
+    "RunSummary": "/docs/api/sdk/~/agent-protocol/RunSummary",
+    "PendingInput": "/docs/api/sdk/~/agent-protocol/PendingInput",
+    "Activity": "/docs/api/sdk/~/agent-protocol/Activity",
+    "Maintenance": "/docs/api/sdk/~/agent-protocol/Maintenance",
+    "Retention": "/docs/api/sdk/~/agent-protocol/Retention"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "IndexSignature",
+      "anchor": "member-IndexSignature",
+      "signature": "readonly [key: string]: unknown;",
+      "description": ""
+    },
+    {
+      "name": "activity",
+      "anchor": "member-activity",
+      "signature": "readonly activity: readonly Activity[];",
+      "description": ""
+    },
+    {
+      "name": "checkpoint",
+      "anchor": "member-checkpoint",
+      "signature": "readonly checkpoint?: RecoveryCheckpoint;",
+      "description": ""
+    },
+    {
+      "name": "eventId",
+      "anchor": "member-eventId",
+      "signature": "readonly eventId: string | null;",
+      "description": ""
+    },
+    {
+      "name": "generation",
+      "anchor": "member-generation",
+      "signature": "readonly generation: CanonicalId;",
+      "description": ""
+    },
+    {
+      "name": "history",
+      "anchor": "member-history",
+      "signature": "readonly history: HistoryCoverage;",
+      "description": ""
+    },
+    {
+      "name": "maintenance",
+      "anchor": "member-maintenance",
+      "signature": "readonly maintenance: Maintenance | null;",
+      "description": ""
+    },
+    {
+      "name": "pending",
+      "anchor": "member-pending",
+      "signature": "readonly pending: readonly PendingInput[];",
+      "description": ""
+    },
+    {
+      "name": "retention",
+      "anchor": "member-retention",
+      "signature": "readonly retention: Retention;",
+      "description": ""
+    },
+    {
+      "name": "revision",
+      "anchor": "member-revision",
+      "signature": "readonly revision: string;",
+      "description": ""
+    },
+    {
+      "name": "run",
+      "anchor": "member-run",
+      "signature": "readonly run: RunSummary | null;",
+      "description": ""
+    },
+    {
+      "name": "throughSeq",
+      "anchor": "member-throughSeq",
+      "signature": "readonly throughSeq: number;",
+      "description": ""
+    },
+    {
+      "name": "turn",
+      "anchor": "member-turn",
+      "signature": "readonly turn: TurnSummary | null;",
+      "description": ""
+    },
+    {
+      "name": "v",
+      "anchor": "member-v",
+      "signature": "readonly v: 1;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

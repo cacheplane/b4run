@@ -1,0 +1,22 @@
+{
+  "id": "@b4run/sdk/agent-protocol#AspGoto",
+  "name": "AspGoto",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/AspGoto",
+  "file": "symbols/sdk/~/agent-protocol/AspGoto.json",
+  "source": "packages/sdk/src/agent-protocol/types.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { AspGoto } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type AspGoto = string | AspRunSend | readonly (string | AspRunSend)[];"
+  ],
+  "links": {
+    "AspRunSend": "/docs/api/sdk/~/agent-protocol/AspRunSend"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

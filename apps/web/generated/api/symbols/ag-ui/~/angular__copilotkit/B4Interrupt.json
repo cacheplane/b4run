@@ -1,0 +1,20 @@
+{
+  "id": "@b4run/ag-ui/angular/copilotkit#B4Interrupt",
+  "name": "B4Interrupt",
+  "importPath": "@b4run/ag-ui/angular/copilotkit",
+  "kind": "TypeAlias",
+  "href": "/docs/api/ag-ui/~/angular__copilotkit/B4Interrupt",
+  "file": "symbols/ag-ui/~/angular__copilotkit/B4Interrupt.json",
+  "source": "packages/ag-ui/src/angular/copilotkit/activity-store.ts",
+  "summary": "A parked interrupt, as CopilotKit's interrupt controller holds it.",
+  "typeOnly": true,
+  "importStatement": "import type { B4Interrupt } from \"@b4run/ag-ui/angular/copilotkit\"",
+  "signatures": [
+    "export type B4Interrupt = ReturnType<InterruptController[\"interrupts\"]>[number];"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

@@ -1,0 +1,35 @@
+{
+  "id": "@b4run/ag-ui/view#MessageTurn",
+  "name": "MessageTurn",
+  "importPath": "@b4run/ag-ui/view",
+  "kind": "Interface",
+  "href": "/docs/api/ag-ui/~/view/MessageTurn",
+  "file": "symbols/ag-ui/~/view/MessageTurn.json",
+  "source": "packages/ag-ui/src/view/activity-lookup.ts",
+  "summary": "The turn an assistant message belongs to, and whether it is that turn's first assistant message.",
+  "typeOnly": true,
+  "importStatement": "import type { MessageTurn } from \"@b4run/ag-ui/view\"",
+  "signatures": [
+    "export interface MessageTurn {\n  readonly first: boolean;\n  readonly turn: TurnView;\n}"
+  ],
+  "links": {
+    "TurnView": "/docs/api/ag-ui/~/view/TurnView"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "first",
+      "anchor": "member-first",
+      "signature": "readonly first: boolean;",
+      "description": ""
+    },
+    {
+      "name": "turn",
+      "anchor": "member-turn",
+      "signature": "readonly turn: TurnView;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

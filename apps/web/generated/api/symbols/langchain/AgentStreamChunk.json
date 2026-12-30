@@ -1,0 +1,39 @@
+{
+  "id": "@b4run/langchain#AgentStreamChunk",
+  "name": "AgentStreamChunk",
+  "importPath": "@b4run/langchain",
+  "kind": "Interface",
+  "href": "/docs/api/langchain/AgentStreamChunk",
+  "file": "symbols/langchain/AgentStreamChunk.json",
+  "source": "packages/langchain/src/agent-adapter.ts",
+  "summary": "An agent event; text tokens may identify their originating model invocation.",
+  "typeOnly": true,
+  "importStatement": "import type { AgentStreamChunk } from \"@b4run/langchain\"",
+  "signatures": [
+    "export interface AgentStreamChunk {\n  readonly data: unknown;\n  readonly messageId?: string;\n  readonly type: \"token\" | \"tool_call\" | \"tool_call_args\" | \"tool_result\" | \"interrupt\" | \"done\" | (string & {});\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "data",
+      "anchor": "member-data",
+      "signature": "readonly data: unknown;",
+      "description": ""
+    },
+    {
+      "name": "messageId",
+      "anchor": "member-messageId",
+      "signature": "readonly messageId?: string;",
+      "description": "Model invocation identity for text tokens, scoped to this stream."
+    },
+    {
+      "name": "type",
+      "anchor": "member-type",
+      "signature": "readonly type: \"token\" | \"tool_call\" | \"tool_call_args\" | \"tool_result\" | \"interrupt\" | \"done\" | (string & {});",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

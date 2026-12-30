@@ -1,0 +1,22 @@
+{
+  "id": "@b4run/sdk#GoogleCodeExecutionOptions",
+  "name": "GoogleCodeExecutionOptions",
+  "importPath": "@b4run/sdk",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/GoogleCodeExecutionOptions",
+  "file": "symbols/sdk/GoogleCodeExecutionOptions.json",
+  "source": "packages/sdk/src/built-in-tools.ts",
+  "summary": "Google hosted code execution configuration.",
+  "typeOnly": true,
+  "importStatement": "import type { GoogleCodeExecutionOptions } from \"@b4run/sdk\"",
+  "signatures": [
+    "export interface GoogleCodeExecutionOptions extends NativeBuiltInToolOptions {\n\n}"
+  ],
+  "links": {
+    "NativeBuiltInToolOptions": "/docs/api/sdk/NativeBuiltInToolOptions"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

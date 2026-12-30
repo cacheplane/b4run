@@ -1,0 +1,35 @@
+{
+  "id": "@b4run/core#B4AppError",
+  "name": "B4AppError",
+  "importPath": "@b4run/core",
+  "kind": "Class",
+  "href": "/docs/api/core/B4AppError",
+  "file": "symbols/core/B4AppError.json",
+  "source": "packages/core/src/discovery/b4-app-error.ts",
+  "summary": "A failure in the B4.run app ON DISK — the app root, its package.json, or a route entry — that carries a registry code so the CLI can render the [B4_Exxxx] See <docs> footer. Discovery throws plain Errors for the cases with no registry entry; this class is for the ones that have one.",
+  "typeOnly": false,
+  "importStatement": "import { B4AppError } from \"@b4run/core\"",
+  "signatures": [
+    "export declare class B4AppError extends Error {\n  constructor(message: string, code: B4ErrorCode, options?: {\n          readonly cause?: unknown;\n      });\n  readonly code: B4ErrorCode;\n}"
+  ],
+  "links": {
+    "B4ErrorCode": "/docs/api/sdk/B4ErrorCode"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "constructor",
+      "anchor": "member-constructor",
+      "signature": "constructor(message: string, code: B4ErrorCode, options?: {\n        readonly cause?: unknown;\n    });",
+      "description": "Constructs a new instance of the `B4AppError` class"
+    },
+    {
+      "name": "code",
+      "anchor": "member-code",
+      "signature": "readonly code: B4ErrorCode;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

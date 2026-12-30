@@ -1,0 +1,25 @@
+{
+  "id": "@b4run/postgres-storage#ClientToolCallAnswer",
+  "name": "ClientToolCallAnswer",
+  "importPath": "@b4run/postgres-storage",
+  "kind": "TypeAlias",
+  "href": "/docs/api/postgres-storage/ClientToolCallAnswer",
+  "file": "symbols/postgres-storage/ClientToolCallAnswer.json",
+  "source": "packages/postgres-storage/src/client-tool-calls.ts",
+  "summary": "Describe an answer attempt's outcome.",
+  "typeOnly": true,
+  "importStatement": "import type { ClientToolCallAnswer } from \"@b4run/postgres-storage\"",
+  "signatures": [
+    "export type ClientToolCallAnswer = {\n    readonly outcome: \"answered\";\n    readonly record: ClientToolCallRecord;\n} | {\n    readonly outcome: \"already_answered\";\n    readonly record: ClientToolCallRecord;\n} | {\n    readonly outcome: \"voided\";\n    readonly record: ClientToolCallRecord;\n} | {\n    readonly outcome: \"missing\";\n};"
+  ],
+  "links": {
+    "ClientToolCallRecord": "/docs/api/postgres-storage/ClientToolCallRecord"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": [],
+  "aliases": [
+    "/docs/api/postgres-storage/~/node/ClientToolCallAnswer"
+  ]
+}

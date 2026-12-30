@@ -1,0 +1,41 @@
+{
+  "id": "@b4run/core#NormalizedRouteModule",
+  "name": "NormalizedRouteModule",
+  "importPath": "@b4run/core",
+  "kind": "Interface",
+  "href": "/docs/api/core/NormalizedRouteModule",
+  "file": "symbols/core/NormalizedRouteModule.json",
+  "source": "packages/core/src/types.ts",
+  "summary": "Describe a normalized route module.",
+  "typeOnly": true,
+  "importStatement": "import type { NormalizedRouteModule } from \"@b4run/core\"",
+  "signatures": [
+    "export interface NormalizedRouteModule {\n  readonly config: Record<string, unknown>;\n  readonly entry: unknown;\n  readonly kind: RouteKind;\n}"
+  ],
+  "links": {
+    "RouteKind": "/docs/api/core/RouteKind"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "config",
+      "anchor": "member-config",
+      "signature": "readonly config: Record<string, unknown>;",
+      "description": ""
+    },
+    {
+      "name": "entry",
+      "anchor": "member-entry",
+      "signature": "readonly entry: unknown;",
+      "description": ""
+    },
+    {
+      "name": "kind",
+      "anchor": "member-kind",
+      "signature": "readonly kind: RouteKind;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

@@ -1,0 +1,20 @@
+{
+  "id": "@b4run/cli/runtime#LANGSMITH_OWNER_KEY",
+  "name": "LANGSMITH_OWNER_KEY",
+  "importPath": "@b4run/cli/runtime",
+  "kind": "Variable",
+  "href": "/docs/api/cli/~/runtime/LANGSMITH_5fOWNER_5fKEY",
+  "file": "symbols/cli/~/runtime/LANGSMITH_5fOWNER_5fKEY.json",
+  "source": "packages/cli/src/lib/runtime/langsmith-auth.ts",
+  "summary": "The thread metadata key an ownedThreads policy stamps and filters on, on LangSmith.",
+  "typeOnly": false,
+  "importStatement": "import { LANGSMITH_OWNER_KEY } from \"@b4run/cli/runtime\"",
+  "signatures": [
+    "export declare const LANGSMITH_OWNER_KEY = \"b4:owner\";"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

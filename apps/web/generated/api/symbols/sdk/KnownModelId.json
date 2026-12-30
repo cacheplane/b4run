@@ -1,0 +1,25 @@
+{
+  "id": "@b4run/sdk#KnownModelId",
+  "name": "KnownModelId",
+  "importPath": "@b4run/sdk",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/KnownModelId",
+  "file": "symbols/sdk/KnownModelId.json",
+  "source": "packages/sdk/src/known-model-ids.ts",
+  "summary": "Offer curated model autocomplete while accepting custom string IDs.",
+  "typeOnly": true,
+  "importStatement": "import type { KnownModelId } from \"@b4run/sdk\"",
+  "signatures": [
+    "export type KnownModelId = OpenAiModelId | GoogleModelId | AnthropicModelId | XaiModelId | (string & {});"
+  ],
+  "links": {
+    "OpenAiModelId": "/docs/api/sdk/OpenAiModelId",
+    "GoogleModelId": "/docs/api/sdk/GoogleModelId",
+    "AnthropicModelId": "/docs/api/sdk/AnthropicModelId",
+    "XaiModelId": "/docs/api/sdk/XaiModelId"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

@@ -1,0 +1,31 @@
+{
+  "id": "@b4run/sdk#createStoreAdapter",
+  "name": "createStoreAdapter",
+  "importPath": "@b4run/sdk",
+  "kind": "Function",
+  "href": "/docs/api/sdk/createStoreAdapter",
+  "file": "symbols/sdk/createStoreAdapter.json",
+  "source": "packages/sdk/src/store.ts",
+  "summary": "Shared generic CRUD, document equality and live page semantics.",
+  "typeOnly": false,
+  "importStatement": "import { createStoreAdapter } from \"@b4run/sdk\"",
+  "signatures": [
+    "export declare function createStoreAdapter(backend: StorePersistence): StoreAdapter;"
+  ],
+  "links": {
+    "StorePersistence": "/docs/api/sdk/StorePersistence",
+    "StoreAdapter": "/docs/api/sdk/StoreAdapter"
+  },
+  "parameters": [
+    {
+      "name": "backend",
+      "optional": false,
+      "type": "StorePersistence",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "StoreAdapter",
+  "examples": [],
+  "throws": []
+}

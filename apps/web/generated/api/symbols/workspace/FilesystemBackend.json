@@ -1,0 +1,96 @@
+{
+  "id": "@b4run/workspace#FilesystemBackend",
+  "name": "FilesystemBackend",
+  "importPath": "@b4run/workspace",
+  "kind": "Interface",
+  "href": "/docs/api/workspace/FilesystemBackend",
+  "file": "symbols/workspace/FilesystemBackend.json",
+  "source": "packages/workspace/src/types.ts",
+  "summary": "Define text, binary, directory, canonicalization, and optional file operations.",
+  "typeOnly": true,
+  "importStatement": "import type { FilesystemBackend } from \"@b4run/workspace\"",
+  "signatures": [
+    "export interface FilesystemBackend {\n  listDir(path: string, ctx: BackendContext): Promise<readonly string[]>;\n  lstat?(path: string, ctx: BackendContext): Promise<{\n          readonly kind: \"file\" | \"directory\" | \"symlink\" | \"other\";\n          readonly size: number;\n          readonly executable: boolean;\n          readonly target?: string;\n      }>;\n  mkdir?(path: string, ctx: BackendContext): Promise<void>;\n  readBinaryFile?(path: string, ctx: BackendContext, opts?: {\n          readonly maxBytes?: number;\n      }): Promise<Uint8Array>;\n  readBinaryFiles?(requests: readonly {\n          readonly path: string;\n          readonly maxBytes: number;\n      }[], ctx: BackendContext): Promise<readonly Uint8Array[]>;\n  readFile(path: string, ctx: BackendContext, opts?: {\n          readonly maxBytes?: number;\n      }): Promise<string>;\n  realPath(path: string, ctx: BackendContext): Promise<string>;\n  removeFile?(path: string, ctx: BackendContext): Promise<void>;\n  statFile?(path: string, ctx: BackendContext): Promise<{\n          readonly size: number;\n          readonly mtimeMs: number;\n      }>;\n  touchFile?(path: string, ctx: BackendContext): Promise<void>;\n  walkTree?(path: string, ctx: BackendContext, opts: {\n          readonly maxEntries: number;\n          readonly prune?: readonly string[];\n      }): Promise<readonly WalkedEntry[]>;\n  writeFile(path: string, content: string, ctx: BackendContext): Promise<{\n          readonly bytesWritten: number;\n      }>;\n}"
+  ],
+  "links": {
+    "BackendContext": "/docs/api/workspace/BackendContext",
+    "WalkedEntry": "/docs/api/workspace/WalkedEntry"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "listDir",
+      "anchor": "member-listDir",
+      "signature": "listDir(path: string, ctx: BackendContext): Promise<readonly string[]>;",
+      "description": "List entries in a directory. Returns leaf names (not full paths)."
+    },
+    {
+      "name": "lstat",
+      "anchor": "member-lstat",
+      "signature": "lstat?(path: string, ctx: BackendContext): Promise<{\n        readonly kind: \"file\" | \"directory\" | \"symlink\" | \"other\";\n        readonly size: number;\n        readonly executable: boolean;\n        readonly target?: string;\n    }>;",
+      "description": "Inspect the leaf entry without following a symlink."
+    },
+    {
+      "name": "mkdir",
+      "anchor": "member-mkdir",
+      "signature": "mkdir?(path: string, ctx: BackendContext): Promise<void>;",
+      "description": "Create a directory (recursive). Optional — offloading uses it to ensure the tool-outputs/ dir exists."
+    },
+    {
+      "name": "readBinaryFile",
+      "anchor": "member-readBinaryFile",
+      "signature": "readBinaryFile?(path: string, ctx: BackendContext, opts?: {\n        readonly maxBytes?: number;\n    }): Promise<Uint8Array>;",
+      "description": "Read a file's raw bytes. Like `readFile`, `path` is an already-resolved\nabsolute path inside `ctx.workspaceRoot` — the capability has done the\npath-jail. No decoding is applied. `opts.maxBytes` overrides the\nbackend's default size cap for this single call (same semantics as\n`readFile`).\n\nOptional — backends that omit it provide no binary read; callers must\nhandle absence with a clear error (mirror how offload GC handles a\nmissing `statFile`)."
+    },
+    {
+      "name": "readBinaryFiles",
+      "anchor": "member-readBinaryFiles",
+      "signature": "readBinaryFiles?(requests: readonly {\n        readonly path: string;\n        readonly maxBytes: number;\n    }[], ctx: BackendContext): Promise<readonly Uint8Array[]>;",
+      "description": "`readBinaryFile` for many files in as few round trips as the backend can\nmanage. Results are in request order. Each request's `maxBytes` has the\nsame meaning as `readBinaryFile`'s: a file larger than it throws. Paths are\nalready-resolved absolute paths inside `ctx.workspaceRoot`. Optional."
+    },
+    {
+      "name": "readFile",
+      "anchor": "member-readFile",
+      "signature": "readFile(path: string, ctx: BackendContext, opts?: {\n        readonly maxBytes?: number;\n    }): Promise<string>;",
+      "description": "Read a UTF-8 file. `path` is an already-resolved absolute path\ninside `ctx.workspaceRoot` — the capability has done the path-jail.\nPass `opts.maxBytes` to override the backend's default size cap for\nthis single call (e.g. use `Number.POSITIVE_INFINITY` for uncapped reads\nof offloaded tool outputs)."
+    },
+    {
+      "name": "realPath",
+      "anchor": "member-realPath",
+      "signature": "realPath(path: string, ctx: BackendContext): Promise<string>;",
+      "description": "Canonicalize an already-resolved absolute path — resolving symlinks and\n`..` to a real target location — so the permission gate compares true\nlocations, not lexical strings. Must tolerate a path that does not exist\nyet (e.g. a writeFile target): resolve the deepest existing ancestor and\nre-append the non-existent tail. Backends with no symlink concept\n(in-memory, remote) may return the path unchanged."
+    },
+    {
+      "name": "removeFile",
+      "anchor": "member-removeFile",
+      "signature": "removeFile?(path: string, ctx: BackendContext): Promise<void>;",
+      "description": "Delete a file. Optional — required for offload GC eviction."
+    },
+    {
+      "name": "statFile",
+      "anchor": "member-statFile",
+      "signature": "statFile?(path: string, ctx: BackendContext): Promise<{\n        readonly size: number;\n        readonly mtimeMs: number;\n    }>;",
+      "description": "Stat a file. Optional — backends that omit it disable offload GC."
+    },
+    {
+      "name": "touchFile",
+      "anchor": "member-touchFile",
+      "signature": "touchFile?(path: string, ctx: BackendContext): Promise<void>;",
+      "description": "Bump a file's mtime to now (LRU-by-access). Optional."
+    },
+    {
+      "name": "walkTree",
+      "anchor": "member-walkTree",
+      "signature": "walkTree?(path: string, ctx: BackendContext, opts: {\n        readonly maxEntries: number;\n        readonly prune?: readonly string[];\n    }): Promise<readonly WalkedEntry[]>;",
+      "description": "Walk a directory tree in one backend round trip: every entry below `path`\n(not `path` itself), with the metadata `lstat` would report, without\nfollowing symlinks. `path` is an already-resolved absolute directory\ninside `ctx.workspaceRoot`.\n\n`opts.prune` names entries directly below `path` that are reported but\nwhose subtrees are not walked. A walk that finds more than\n`opts.maxEntries` entries throws; it never returns a truncated tree.\n\nOptional, and only a batch form of `listDir` plus `lstat`: backends where\neach call is a round trip (a container exec, a remote API) implement it so\na whole-tree inspection costs one call instead of one per entry."
+    },
+    {
+      "name": "writeFile",
+      "anchor": "member-writeFile",
+      "signature": "writeFile(path: string, content: string, ctx: BackendContext): Promise<{\n        readonly bytesWritten: number;\n    }>;",
+      "description": "Write a UTF-8 file. Returns the byte count of `content`."
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

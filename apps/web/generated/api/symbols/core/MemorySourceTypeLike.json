@@ -1,0 +1,20 @@
+{
+  "id": "@b4run/core#MemorySourceTypeLike",
+  "name": "MemorySourceTypeLike",
+  "importPath": "@b4run/core",
+  "kind": "TypeAlias",
+  "href": "/docs/api/core/MemorySourceTypeLike",
+  "file": "symbols/core/MemorySourceTypeLike.json",
+  "source": "packages/core/src/capabilities/types.ts",
+  "summary": "Name memory source types.",
+  "typeOnly": true,
+  "importStatement": "import type { MemorySourceTypeLike } from \"@b4run/core\"",
+  "signatures": [
+    "export type MemorySourceTypeLike = \"run\" | \"user\" | \"tool\" | \"eval\" | \"human\";"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

@@ -1,0 +1,42 @@
+{
+  "id": "@b4run/ag-ui/angular/events#ApprovalsComponent",
+  "name": "ApprovalsComponent",
+  "importPath": "@b4run/ag-ui/angular/events",
+  "kind": "Class",
+  "href": "/docs/api/ag-ui/~/angular__events/ApprovalsComponent",
+  "file": "symbols/ag-ui/~/angular__events/ApprovalsComponent.json",
+  "source": "packages/ag-ui/src/angular/events/approvals.component.ts",
+  "summary": "One <b4-approval-card> per parked interrupt of the thread, read from the turns (pendingApprovals): every awaiting step of the last turn, nested subagents included, then the interrupts that named no step. The host sends the resume; the cards go away when the resumed run starts. The resume contract: on a click the component calls markResuming() on the store, so the resumed run's RUN_STARTED continues the awaiting turn, then emits (decide). With [resume], it also calls that function and awaits it: a throw or rejection calls clearResuming() and shows on the card, which offers the buttons again. A host that resumes from (decide) alone must call the store's clearResuming() itself when its resume fails. once and always resolve the interrupt with that value; deny cancels it. B4.run resumes only when every parked interrupt is answered, so a host collects the decisions and builds the resume with toResumeEntries, which also echoes each interrupt's approval grant: ts const decisions: B4ApprovalDecision[] = [] const resume = async (decision: B4ApprovalDecision) => { decisions.push(decision) const parked = pendingApprovals(store.turns(), store.labels).map((card) => card.approval) const result = toResumeEntries(decisions, parked) if (result.ok) await agent.runAgent({ resume: result.entries }) }",
+  "typeOnly": false,
+  "importStatement": "import { ApprovalsComponent } from \"@b4run/ag-ui/angular/events\"",
+  "signatures": [
+    "export declare class ApprovalsComponent {\n  readonly decide: import(\"@angular/core\").OutputEmitterRef<InterruptDecision>;\n  readonly resume: import(\"@angular/core\").InputSignal<((decision: B4ApprovalDecision) => Promise<void> | void) | undefined>;\n  readonly storeInput: import(\"@angular/core\").InputSignal<B4TurnsStore | undefined>;\n}"
+  ],
+  "links": {
+    "B4TurnsStore": "/docs/api/ag-ui/~/angular__events/B4TurnsStore",
+    "B4ApprovalDecision": "/docs/api/ag-ui/~/angular__events/B4ApprovalDecision"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "decide",
+      "anchor": "member-decide",
+      "signature": "readonly decide: import(\"@angular/core\").OutputEmitterRef<InterruptDecision>;",
+      "description": "A decision, after `markResuming()`."
+    },
+    {
+      "name": "resume",
+      "anchor": "member-resume",
+      "signature": "readonly resume: import(\"@angular/core\").InputSignal<((decision: B4ApprovalDecision) => Promise<void> | void) | undefined>;",
+      "description": "Sends the resume; a throw or rejection shows on the card."
+    },
+    {
+      "name": "storeInput",
+      "anchor": "member-storeInput",
+      "signature": "readonly storeInput: import(\"@angular/core\").InputSignal<B4TurnsStore | undefined>;",
+      "description": "The turns; defaults to the injected `B4TurnsStore`."
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

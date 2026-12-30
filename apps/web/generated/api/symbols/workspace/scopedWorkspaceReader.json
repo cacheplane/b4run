@@ -1,0 +1,36 @@
+{
+  "id": "@b4run/workspace#scopedWorkspaceReader",
+  "name": "scopedWorkspaceReader",
+  "importPath": "@b4run/workspace",
+  "kind": "Function",
+  "href": "/docs/api/workspace/scopedWorkspaceReader",
+  "file": "symbols/workspace/scopedWorkspaceReader.json",
+  "source": "packages/workspace/src/with-workspace-reader.ts",
+  "summary": "The lifetime rule behind withWorkspaceReader, for any way of opening a reader (provider storage by thread id, managed storage by published record): open, run, always close, and never let a close failure hide a body failure.",
+  "typeOnly": false,
+  "importStatement": "import { scopedWorkspaceReader } from \"@b4run/workspace\"",
+  "signatures": [
+    "export declare function scopedWorkspaceReader<T>(open: () => Promise<SandboxWorkspaceReader>, operation: (reader: SandboxWorkspaceReader) => Promise<T>): Promise<T>;"
+  ],
+  "links": {
+    "SandboxWorkspaceReader": "/docs/api/workspace/SandboxWorkspaceReader"
+  },
+  "parameters": [
+    {
+      "name": "open",
+      "optional": false,
+      "type": "() => Promise<SandboxWorkspaceReader>",
+      "description": ""
+    },
+    {
+      "name": "operation",
+      "optional": false,
+      "type": "(reader: SandboxWorkspaceReader) => Promise<T>",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "Promise<T>",
+  "examples": [],
+  "throws": []
+}

@@ -1,0 +1,24 @@
+{
+  "id": "@b4run/sdk/agent-protocol#AspSubscriptionResult",
+  "name": "AspSubscriptionResult",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/AspSubscriptionResult",
+  "file": "symbols/sdk/~/agent-protocol/AspSubscriptionResult.json",
+  "source": "packages/sdk/src/agent-protocol/types.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { AspSubscriptionResult } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type AspSubscriptionResult = AspSubscribeResult | AspReconnectResult | AspEmptyResult;"
+  ],
+  "links": {
+    "AspSubscribeResult": "/docs/api/sdk/~/agent-protocol/AspSubscribeResult",
+    "AspReconnectResult": "/docs/api/sdk/~/agent-protocol/AspReconnectResult",
+    "AspEmptyResult": "/docs/api/sdk/~/agent-protocol/AspEmptyResult"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

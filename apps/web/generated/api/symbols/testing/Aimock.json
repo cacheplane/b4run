@@ -1,0 +1,89 @@
+{
+  "id": "@b4run/testing#Aimock",
+  "name": "Aimock",
+  "importPath": "@b4run/testing",
+  "kind": "Interface",
+  "href": "/docs/api/testing/Aimock",
+  "file": "symbols/testing/Aimock.json",
+  "source": "packages/testing/src/aimock-runner.ts",
+  "summary": "Control an aimock server.",
+  "typeOnly": true,
+  "importStatement": "import type { Aimock } from \"@b4run/testing\"",
+  "signatures": [
+    "export interface Aimock {\n  [Symbol.asyncDispose](): Promise<void>;\n  addFixtures(fixtures: readonly AimockFixture[]): void;\n  readonly baseUrl: string;\n  clearFixtures(): void;\n  close(): Promise<void>;\n  getFixtureCount(): number;\n  getRecordings(): readonly Recording[];\n  getRecordingsSince(journalStart: number, fixtureStart: number): readonly Recording[];\n  getRequests(): ReadonlyArray<{\n          body: {\n              messages?: Array<{\n                  role: string;\n                  content: unknown;\n              }>;\n              tools?: Array<{\n                  type?: string;\n                  function?: {\n                      name?: string;\n                  };\n              }>;\n          } | null;\n      }>;\n  readonly port: number;\n  settled(timeoutMs?: number): Promise<void>;\n}"
+  ],
+  "links": {
+    "AimockFixture": "/docs/api/testing/AimockFixture"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "[Symbol.asyncDispose]",
+      "anchor": "member-_5bSymbol_2easyncDispose_5d",
+      "signature": "[Symbol.asyncDispose](): Promise<void>;",
+      "description": ""
+    },
+    {
+      "name": "addFixtures",
+      "anchor": "member-addFixtures",
+      "signature": "addFixtures(fixtures: readonly AimockFixture[]): void;",
+      "description": "Append more fixtures onto the live mock without restarting it."
+    },
+    {
+      "name": "baseUrl",
+      "anchor": "member-baseUrl",
+      "signature": "readonly baseUrl: string;",
+      "description": "Base URL with the `/v1` suffix the OpenAI SDK expects."
+    },
+    {
+      "name": "clearFixtures",
+      "anchor": "member-clearFixtures",
+      "signature": "clearFixtures(): void;",
+      "description": "Remove all registered fixtures (the mock keeps running)."
+    },
+    {
+      "name": "close",
+      "anchor": "member-close",
+      "signature": "close(): Promise<void>;",
+      "description": ""
+    },
+    {
+      "name": "getFixtureCount",
+      "anchor": "member-getFixtureCount",
+      "signature": "getFixtureCount(): number;",
+      "description": "Current count of registered fixtures (snapshot point for getRecordingsSince)."
+    },
+    {
+      "name": "getRecordings",
+      "anchor": "member-getRecordings",
+      "signature": "getRecordings(): readonly Recording[];",
+      "description": "Ordered recordings (request + baked response) for proxied calls captured in record mode."
+    },
+    {
+      "name": "getRecordingsSince",
+      "anchor": "member-getRecordingsSince",
+      "signature": "getRecordingsSince(journalStart: number, fixtureStart: number): readonly Recording[];",
+      "description": "Recordings captured since the given journal length and fixture count — pairs\nproxied journal entries (request) with newly-recorded fixtures (response),\nboth windowed to a single run so multi-run reuse can't cross-align."
+    },
+    {
+      "name": "getRequests",
+      "anchor": "member-getRequests",
+      "signature": "getRequests(): ReadonlyArray<{\n        body: {\n            messages?: Array<{\n                role: string;\n                content: unknown;\n            }>;\n            tools?: Array<{\n                type?: string;\n                function?: {\n                    name?: string;\n                };\n            }>;\n        } | null;\n    }>;",
+      "description": "All requests the mock has received (aimock's journal)."
+    },
+    {
+      "name": "port",
+      "anchor": "member-port",
+      "signature": "readonly port: number;",
+      "description": ""
+    },
+    {
+      "name": "settled",
+      "anchor": "member-settled",
+      "signature": "settled(timeoutMs?: number): Promise<void>;",
+      "description": "Resolve once every request the mock has received is in its journal. A\nproxied response reaches the client as the upstream streams it, and aimock\nrecords the fixture and journals the request only when the upstream ends,\nso a run can finish before its own last call is recorded."
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

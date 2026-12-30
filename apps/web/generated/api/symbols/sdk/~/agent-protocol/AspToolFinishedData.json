@@ -1,0 +1,20 @@
+{
+  "id": "@b4run/sdk/agent-protocol#AspToolFinishedData",
+  "name": "AspToolFinishedData",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/AspToolFinishedData",
+  "file": "symbols/sdk/~/agent-protocol/AspToolFinishedData.json",
+  "source": "packages/sdk/src/agent-protocol/types.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { AspToolFinishedData } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type AspToolFinishedData = {\n    readonly event: \"tool-finished\";\n    readonly toolCallId: string;\n    readonly output: unknown;\n    readonly [key: string]: unknown;\n};"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

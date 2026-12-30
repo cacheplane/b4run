@@ -1,0 +1,24 @@
+{
+  "id": "@b4run/sdk/agent-protocol#B4RunWaitResponse",
+  "name": "B4RunWaitResponse",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/B4RunWaitResponse",
+  "file": "symbols/sdk/~/agent-protocol/B4RunWaitResponse.json",
+  "source": "packages/sdk/src/agent-protocol/metadata.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { B4RunWaitResponse } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type B4RunWaitResponse = import(\"./types.js\").RunWaitResponse & {\n    readonly run?: B4Run;\n    readonly messages?: readonly B4Message[];\n};"
+  ],
+  "links": {
+    "RunWaitResponse": "/docs/api/sdk/~/agent-protocol/RunWaitResponse",
+    "B4Run": "/docs/api/sdk/~/agent-protocol/B4Run",
+    "B4Message": "/docs/api/sdk/~/agent-protocol/B4Message"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

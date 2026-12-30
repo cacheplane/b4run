@@ -1,0 +1,41 @@
+{
+  "id": "@b4run/workspace#ThreadSandboxPolicy",
+  "name": "ThreadSandboxPolicy",
+  "importPath": "@b4run/workspace",
+  "kind": "Interface",
+  "href": "/docs/api/workspace/ThreadSandboxPolicy",
+  "file": "symbols/workspace/ThreadSandboxPolicy.json",
+  "source": "packages/workspace/src/sandbox-types.ts",
+  "summary": "The part of a SandboxPolicy one thread may set for itself. resources merge over the app's key by key, env replaces the app's whole, and network may only keep or narrow the app's: a thread may not open a network the app's policy denies. security is always the app's.",
+  "typeOnly": true,
+  "importStatement": "import type { ThreadSandboxPolicy } from \"@b4run/workspace\"",
+  "signatures": [
+    "export interface ThreadSandboxPolicy {\n  readonly env?: SandboxPolicy[\"env\"];\n  readonly network?: SandboxPolicy[\"network\"];\n  readonly resources?: Omit<NonNullable<SandboxPolicy[\"resources\"]>, \"diskGb\">;\n}"
+  ],
+  "links": {
+    "SandboxPolicy": "/docs/api/workspace/SandboxPolicy"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "env",
+      "anchor": "member-env",
+      "signature": "readonly env?: SandboxPolicy[\"env\"];",
+      "description": ""
+    },
+    {
+      "name": "network",
+      "anchor": "member-network",
+      "signature": "readonly network?: SandboxPolicy[\"network\"];",
+      "description": ""
+    },
+    {
+      "name": "resources",
+      "anchor": "member-resources",
+      "signature": "readonly resources?: Omit<NonNullable<SandboxPolicy[\"resources\"]>, \"diskGb\">;",
+      "description": "Merged over the app's key by key. `diskGb` is not settable per thread: managed workspaces ignore it."
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

@@ -1,0 +1,20 @@
+{
+  "id": "@b4run/sdk/agent-protocol#ThreadStatus",
+  "name": "ThreadStatus",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/ThreadStatus",
+  "file": "symbols/sdk/~/agent-protocol/ThreadStatus.json",
+  "source": "packages/sdk/src/agent-protocol/types.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { ThreadStatus } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type ThreadStatus = \"idle\" | \"busy\" | \"interrupted\" | \"error\";"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

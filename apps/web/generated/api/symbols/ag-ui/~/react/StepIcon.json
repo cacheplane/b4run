@@ -1,0 +1,34 @@
+{
+  "id": "@b4run/ag-ui/react#StepIcon",
+  "name": "StepIcon",
+  "importPath": "@b4run/ag-ui/react",
+  "kind": "Function",
+  "href": "/docs/api/ag-ui/~/react/StepIcon",
+  "file": "symbols/ag-ui/~/react/StepIcon.json",
+  "source": "packages/ag-ui/src/react/activity/icons.tsx",
+  "summary": "A step's glyph (stepGlyph): 16×16, currentColor, 1.3 stroke. Unknown names, Object.prototype keys included, draw the generic tool glyph.",
+  "typeOnly": false,
+  "importStatement": "import { StepIcon } from \"@b4run/ag-ui/react\"",
+  "signatures": [
+    "export declare function StepIcon(input: {\n    readonly name: string | undefined;\n}): ReactElement;"
+  ],
+  "links": {},
+  "parameters": [
+    {
+      "name": "{ name }",
+      "optional": false,
+      "type": "",
+      "description": ""
+    },
+    {
+      "name": "input",
+      "optional": false,
+      "type": "{\n    readonly name: string | undefined;\n}",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "ReactElement",
+  "examples": [],
+  "throws": []
+}

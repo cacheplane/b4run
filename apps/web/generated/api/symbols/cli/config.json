@@ -1,0 +1,33 @@
+{
+  "id": "@b4run/cli#config",
+  "name": "config",
+  "importPath": "@b4run/cli",
+  "kind": "Function",
+  "href": "/docs/api/cli/config",
+  "file": "symbols/cli/config.json",
+  "source": "packages/core/src/config-helper.ts",
+  "summary": "Typed identity helper for b4.config.ts. Purely for IntelliSense — the loader reads export default, so export default config({...}) and a bare export default {...} are equivalent at runtime.",
+  "typeOnly": false,
+  "importStatement": "import { config } from \"@b4run/cli\"",
+  "signatures": [
+    "export declare function config(c: B4Config): B4Config;"
+  ],
+  "links": {
+    "B4Config": "/docs/api/cli/B4Config"
+  },
+  "parameters": [
+    {
+      "name": "c",
+      "optional": false,
+      "type": "B4Config",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "B4Config",
+  "examples": [],
+  "throws": [],
+  "aliases": [
+    "/docs/api/core/config"
+  ]
+}

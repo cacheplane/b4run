@@ -1,0 +1,24 @@
+{
+  "id": "@b4run/sdk#DelegationConstraintPredicate",
+  "name": "DelegationConstraintPredicate",
+  "importPath": "@b4run/sdk",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/DelegationConstraintPredicate",
+  "file": "symbols/sdk/DelegationConstraintPredicate.json",
+  "source": "packages/sdk/src/agent.ts",
+  "summary": "Validate a delegated request.",
+  "typeOnly": true,
+  "importStatement": "import type { DelegationConstraintPredicate } from \"@b4run/sdk\"",
+  "signatures": [
+    "export type DelegationConstraintPredicate = (request: DelegationRequest, context: DelegationContext) => DelegationVerdict | Promise<DelegationVerdict>;"
+  ],
+  "links": {
+    "DelegationRequest": "/docs/api/sdk/DelegationRequest",
+    "DelegationContext": "/docs/api/sdk/DelegationContext",
+    "DelegationVerdict": "/docs/api/sdk/DelegationVerdict"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

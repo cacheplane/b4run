@@ -1,0 +1,35 @@
+{
+  "id": "@b4run/langchain#PreModelHookResult",
+  "name": "PreModelHookResult",
+  "importPath": "@b4run/langchain",
+  "kind": "Interface",
+  "href": "/docs/api/langchain/PreModelHookResult",
+  "file": "symbols/langchain/PreModelHookResult.json",
+  "source": "packages/langchain/src/summarization/hook.ts",
+  "summary": "Return a model-only message view and updated summary.",
+  "typeOnly": true,
+  "importStatement": "import type { PreModelHookResult } from \"@b4run/langchain\"",
+  "signatures": [
+    "export interface PreModelHookResult {\n  llmInputMessages?: BaseMessage[];\n  runningSummary?: RunningSummary;\n}"
+  ],
+  "links": {
+    "RunningSummary": "/docs/api/langchain/RunningSummary"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "llmInputMessages",
+      "anchor": "member-llmInputMessages",
+      "signature": "llmInputMessages?: BaseMessage[];",
+      "description": ""
+    },
+    {
+      "name": "runningSummary",
+      "anchor": "member-runningSummary",
+      "signature": "runningSummary?: RunningSummary;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

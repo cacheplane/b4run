@@ -1,0 +1,20 @@
+{
+  "id": "@b4run/sdk#ConstraintVerdict",
+  "name": "ConstraintVerdict",
+  "importPath": "@b4run/sdk",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/ConstraintVerdict",
+  "file": "symbols/sdk/ConstraintVerdict.json",
+  "source": "packages/sdk/src/agent.ts",
+  "summary": "Express a constraint decision.",
+  "typeOnly": true,
+  "importStatement": "import type { ConstraintVerdict } from \"@b4run/sdk\"",
+  "signatures": [
+    "export type ConstraintVerdict = true | string | {\n    readonly approve: true;\n    readonly reason?: string;\n};"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

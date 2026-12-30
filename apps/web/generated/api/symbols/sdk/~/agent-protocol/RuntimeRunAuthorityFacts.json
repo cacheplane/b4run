@@ -1,0 +1,61 @@
+{
+  "id": "@b4run/sdk/agent-protocol#RuntimeRunAuthorityFacts",
+  "name": "RuntimeRunAuthorityFacts",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/~/agent-protocol/RuntimeRunAuthorityFacts",
+  "file": "symbols/sdk/~/agent-protocol/RuntimeRunAuthorityFacts.json",
+  "source": "packages/sdk/src/agent-protocol/storage.ts",
+  "summary": "Immutable private authorization discovery, derived from the exact Run and its canonical permission-response receipts in one committed native snapshot. Raw Agent facts are validated by the common service, never caller metadata.",
+  "typeOnly": true,
+  "importStatement": "import type { RuntimeRunAuthorityFacts } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export interface RuntimeRunAuthorityFacts {\n  readonly inputInjections: readonly {\n          readonly runId: string;\n          readonly turnId: string;\n          readonly operationThreadId: string;\n          readonly targetRunId: string;\n          readonly permissionAgents: unknown;\n          readonly namespace: unknown;\n          readonly namespaceGeneration: unknown;\n          readonly injectionAgent: unknown;\n      }[];\n  readonly nativeNamespaces: readonly (Pick<RuntimeNamespaceRecord, \"v\" | \"kind\" | \"runId\" | \"namespace\" | \"agentId\" | \"namespaceGeneration\" | \"parentCheckpointId\"> & {\n          readonly source: RuntimeNamespaceSourceReference | null;\n      })[];\n  readonly permissionResponses: readonly {\n          readonly runId: string;\n          readonly turnId: string;\n          readonly operationThreadId: string;\n          readonly targetRunId: string;\n          readonly permissionAgents: unknown;\n      }[];\n  readonly previousRunId: string | null;\n  readonly protectedSource: {\n          readonly reference: unknown;\n          readonly records: readonly RuntimeProtectedSourceRecord[];\n      };\n  readonly turnId: string;\n}"
+  ],
+  "links": {
+    "RuntimeProtectedSourceRecord": "/docs/api/sdk/~/agent-protocol/RuntimeProtectedSourceRecord",
+    "RuntimeNamespaceRecord": "/docs/api/sdk/~/agent-protocol/RuntimeNamespaceRecord",
+    "RuntimeNamespaceSourceReference": "/docs/api/sdk/~/agent-protocol/RuntimeNamespaceSourceReference"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "inputInjections",
+      "anchor": "member-inputInjections",
+      "signature": "readonly inputInjections: readonly {\n        readonly runId: string;\n        readonly turnId: string;\n        readonly operationThreadId: string;\n        readonly targetRunId: string;\n        readonly permissionAgents: unknown;\n        readonly namespace: unknown;\n        readonly namespaceGeneration: unknown;\n        readonly injectionAgent: unknown;\n    }[];",
+      "description": ""
+    },
+    {
+      "name": "nativeNamespaces",
+      "anchor": "member-nativeNamespaces",
+      "signature": "readonly nativeNamespaces: readonly (Pick<RuntimeNamespaceRecord, \"v\" | \"kind\" | \"runId\" | \"namespace\" | \"agentId\" | \"namespaceGeneration\" | \"parentCheckpointId\"> & {\n        readonly source: RuntimeNamespaceSourceReference | null;\n    })[];",
+      "description": ""
+    },
+    {
+      "name": "permissionResponses",
+      "anchor": "member-permissionResponses",
+      "signature": "readonly permissionResponses: readonly {\n        readonly runId: string;\n        readonly turnId: string;\n        readonly operationThreadId: string;\n        readonly targetRunId: string;\n        readonly permissionAgents: unknown;\n    }[];",
+      "description": ""
+    },
+    {
+      "name": "previousRunId",
+      "anchor": "member-previousRunId",
+      "signature": "readonly previousRunId: string | null;",
+      "description": ""
+    },
+    {
+      "name": "protectedSource",
+      "anchor": "member-protectedSource",
+      "signature": "readonly protectedSource: {\n        readonly reference: unknown;\n        readonly records: readonly RuntimeProtectedSourceRecord[];\n    };",
+      "description": ""
+    },
+    {
+      "name": "turnId",
+      "anchor": "member-turnId",
+      "signature": "readonly turnId: string;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

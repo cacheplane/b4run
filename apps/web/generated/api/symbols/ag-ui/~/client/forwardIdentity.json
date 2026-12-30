@@ -1,0 +1,33 @@
+{
+  "id": "@b4run/ag-ui/client#forwardIdentity",
+  "name": "forwardIdentity",
+  "importPath": "@b4run/ag-ui/client",
+  "kind": "Function",
+  "href": "/docs/api/ag-ui/~/client/forwardIdentity",
+  "file": "symbols/ag-ui/~/client/forwardIdentity.json",
+  "source": "packages/ag-ui/src/forward-identity.ts",
+  "summary": "A fetch that strips the declared identity headers and sets the current caller's.",
+  "typeOnly": false,
+  "importStatement": "import { forwardIdentity } from \"@b4run/ag-ui/client\"",
+  "signatures": [
+    "export declare function forwardIdentity(options: ForwardIdentityOptions): typeof fetch;"
+  ],
+  "links": {
+    "ForwardIdentityOptions": "/docs/api/ag-ui/~/client/ForwardIdentityOptions"
+  },
+  "parameters": [
+    {
+      "name": "options",
+      "optional": false,
+      "type": "ForwardIdentityOptions",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "typeof fetch",
+  "examples": [],
+  "throws": [],
+  "aliases": [
+    "/docs/api/ag-ui/~/copilotkit-runtime/forwardIdentity"
+  ]
+}

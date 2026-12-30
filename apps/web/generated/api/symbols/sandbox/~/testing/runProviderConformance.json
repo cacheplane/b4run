@@ -1,0 +1,28 @@
+{
+  "id": "@b4run/sandbox/testing#runProviderConformance",
+  "name": "runProviderConformance",
+  "importPath": "@b4run/sandbox/testing",
+  "kind": "Function",
+  "href": "/docs/api/sandbox/~/testing/runProviderConformance",
+  "file": "symbols/sandbox/~/testing/runProviderConformance.json",
+  "source": "packages/sandbox/src/testing/conformance.ts",
+  "summary": "The contract every SandboxProvider must satisfy. Reused by fakeSandbox (CI) and dockerSandbox (gated Docker lane) so the fake cannot drift from reality. Pass vitest's describe so the kit can group under any runner.",
+  "typeOnly": false,
+  "importStatement": "import { runProviderConformance } from \"@b4run/sandbox/testing\"",
+  "signatures": [
+    "export declare function runProviderConformance(opts: {\n    readonly name: string;\n    readonly makeProvider: () => SandboxProvider;\n    readonly describe: (name: string, fn: () => void) => void;\n    readonly workspaceReads?: boolean;\n}): void;"
+  ],
+  "links": {},
+  "parameters": [
+    {
+      "name": "opts",
+      "optional": false,
+      "type": "{\n    readonly name: string;\n    readonly makeProvider: () => SandboxProvider;\n    readonly describe: (name: string, fn: () => void) => void;\n    readonly workspaceReads?: boolean;\n}",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "void",
+  "examples": [],
+  "throws": []
+}

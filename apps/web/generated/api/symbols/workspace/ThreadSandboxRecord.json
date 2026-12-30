@@ -1,0 +1,48 @@
+{
+  "id": "@b4run/workspace#ThreadSandboxRecord",
+  "name": "ThreadSandboxRecord",
+  "importPath": "@b4run/workspace",
+  "kind": "Interface",
+  "href": "/docs/api/workspace/ThreadSandboxRecord",
+  "file": "symbols/workspace/ThreadSandboxRecord.json",
+  "source": "packages/workspace/src/sandbox-types.ts",
+  "summary": "What B4.run keeps for a thread whose sandbox was resolved per thread. Written once, with the association.",
+  "typeOnly": true,
+  "importStatement": "import type { ThreadSandboxRecord } from \"@b4run/workspace\"",
+  "signatures": [
+    "export interface ThreadSandboxRecord {\n  readonly image?: string;\n  readonly permissions?: ThreadSandboxPermissions;\n  readonly policy?: ThreadSandboxPolicy;\n  readonly version: 1;\n}"
+  ],
+  "links": {
+    "ThreadSandboxPolicy": "/docs/api/workspace/ThreadSandboxPolicy",
+    "ThreadSandboxPermissions": "/docs/api/workspace/ThreadSandboxPermissions"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "image",
+      "anchor": "member-image",
+      "signature": "readonly image?: string;",
+      "description": "The reference the resolver named. Its immutable identity is in the thread's intent."
+    },
+    {
+      "name": "permissions",
+      "anchor": "member-permissions",
+      "signature": "readonly permissions?: ThreadSandboxPermissions;",
+      "description": ""
+    },
+    {
+      "name": "policy",
+      "anchor": "member-policy",
+      "signature": "readonly policy?: ThreadSandboxPolicy;",
+      "description": ""
+    },
+    {
+      "name": "version",
+      "anchor": "member-version",
+      "signature": "readonly version: 1;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

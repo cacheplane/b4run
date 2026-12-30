@@ -1,0 +1,33 @@
+{
+  "id": "@b4run/sdk/agent-protocol#ReadinessResponse",
+  "name": "ReadinessResponse",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/~/agent-protocol/ReadinessResponse",
+  "file": "symbols/sdk/~/agent-protocol/ReadinessResponse.json",
+  "source": "packages/sdk/src/agent-protocol/metadata.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { ReadinessResponse } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export interface ReadinessResponse {\n  readonly checks: Readonly<Record<string, {\n          readonly status: \"ready\" | \"not_ready\";\n          readonly code?: string;\n      }>>;\n  readonly status: \"ready\" | \"not_ready\";\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "checks",
+      "anchor": "member-checks",
+      "signature": "readonly checks: Readonly<Record<string, {\n        readonly status: \"ready\" | \"not_ready\";\n        readonly code?: string;\n    }>>;",
+      "description": ""
+    },
+    {
+      "name": "status",
+      "anchor": "member-status",
+      "signature": "readonly status: \"ready\" | \"not_ready\";",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

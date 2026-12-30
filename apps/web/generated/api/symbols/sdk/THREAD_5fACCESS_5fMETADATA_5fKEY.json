@@ -1,0 +1,20 @@
+{
+  "id": "@b4run/sdk#THREAD_ACCESS_METADATA_KEY",
+  "name": "THREAD_ACCESS_METADATA_KEY",
+  "importPath": "@b4run/sdk",
+  "kind": "Variable",
+  "href": "/docs/api/sdk/THREAD_5fACCESS_5fMETADATA_5fKEY",
+  "file": "symbols/sdk/THREAD_5fACCESS_5fMETADATA_5fKEY.json",
+  "source": "packages/sdk/src/thread-access.ts",
+  "summary": "The reserved thread-metadata key B4.run owns. A colon makes it un-typable as a JS identifier and effectively absent from real app metadata, so stripping it unconditionally on every create path breaks nobody. Exported for store migrations, for the b4 memory / inspector surfaces, and for the operator backfill script the docs carry — apps read the stamp through ThreadSubject.access and never need this constant.",
+  "typeOnly": false,
+  "importStatement": "import { THREAD_ACCESS_METADATA_KEY } from \"@b4run/sdk\"",
+  "signatures": [
+    "export declare const THREAD_ACCESS_METADATA_KEY = \"b4:access\";"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

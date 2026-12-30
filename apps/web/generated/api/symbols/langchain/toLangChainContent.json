@@ -1,0 +1,51 @@
+{
+  "id": "@b4run/langchain#toLangChainContent",
+  "name": "toLangChainContent",
+  "importPath": "@b4run/langchain",
+  "kind": "Function",
+  "href": "/docs/api/langchain/toLangChainContent",
+  "file": "symbols/langchain/toLangChainContent.json",
+  "source": "packages/langchain/src/content-parts.ts",
+  "summary": "Convert content parts to LangChain content blocks, dropping what the model cannot take.",
+  "typeOnly": false,
+  "importStatement": "import { toLangChainContent } from \"@b4run/langchain\"",
+  "signatures": [
+    "export declare function toLangChainContent(content: B4MessageContent, support: ModalitySupport, provider: BuiltInModelProviderId | undefined, position: \"user\" | \"tool\"): ConvertedContent;"
+  ],
+  "links": {
+    "B4MessageContent": "/docs/api/sdk/B4MessageContent",
+    "ModalitySupport": "/docs/api/langchain/ModalitySupport",
+    "BuiltInModelProviderId": "/docs/api/langchain/BuiltInModelProviderId",
+    "ConvertedContent": "/docs/api/langchain/ConvertedContent"
+  },
+  "parameters": [
+    {
+      "name": "content",
+      "optional": false,
+      "type": "B4MessageContent",
+      "description": ""
+    },
+    {
+      "name": "support",
+      "optional": false,
+      "type": "ModalitySupport",
+      "description": ""
+    },
+    {
+      "name": "provider",
+      "optional": false,
+      "type": "BuiltInModelProviderId | undefined",
+      "description": ""
+    },
+    {
+      "name": "position",
+      "optional": false,
+      "type": "\"user\" | \"tool\"",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "ConvertedContent",
+  "examples": [],
+  "throws": []
+}

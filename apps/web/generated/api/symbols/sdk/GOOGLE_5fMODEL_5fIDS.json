@@ -1,0 +1,20 @@
+{
+  "id": "@b4run/sdk#GOOGLE_MODEL_IDS",
+  "name": "GOOGLE_MODEL_IDS",
+  "importPath": "@b4run/sdk",
+  "kind": "Variable",
+  "href": "/docs/api/sdk/GOOGLE_5fMODEL_5fIDS",
+  "file": "symbols/sdk/GOOGLE_5fMODEL_5fIDS.json",
+  "source": "packages/sdk/src/known-model-ids.ts",
+  "summary": "List curated Google model IDs.",
+  "typeOnly": false,
+  "importStatement": "import { GOOGLE_MODEL_IDS } from \"@b4run/sdk\"",
+  "signatures": [
+    "export declare const GOOGLE_MODEL_IDS: readonly [\"gemini-3.1-pro-preview\", \"gemini-3-flash-preview\", \"gemini-2.5-pro\", \"gemini-2.5-flash\", \"gemini-2.5-flash-lite\"];"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

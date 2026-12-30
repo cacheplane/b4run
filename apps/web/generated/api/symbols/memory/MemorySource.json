@@ -1,0 +1,36 @@
+{
+  "id": "@b4run/memory#MemorySource",
+  "name": "MemorySource",
+  "importPath": "@b4run/memory",
+  "kind": "Interface",
+  "href": "/docs/api/memory/MemorySource",
+  "file": "symbols/memory/MemorySource.json",
+  "source": "packages/memory/src/types.ts",
+  "summary": "Describe record provenance.",
+  "typeOnly": true,
+  "importStatement": "import type { MemorySource } from \"@b4run/memory\"",
+  "signatures": [
+    "export interface MemorySource {\n  readonly id: string;\n  readonly type: \"run\" | \"user\" | \"tool\" | \"eval\" | \"human\";\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "id",
+      "anchor": "member-id",
+      "signature": "readonly id: string;",
+      "description": ""
+    },
+    {
+      "name": "type",
+      "anchor": "member-type",
+      "signature": "readonly type: \"run\" | \"user\" | \"tool\" | \"eval\" | \"human\";",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": [],
+  "aliases": [
+    "/docs/api/memory/~/browse/MemorySource"
+  ]
+}

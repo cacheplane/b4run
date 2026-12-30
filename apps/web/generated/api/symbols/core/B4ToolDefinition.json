@@ -1,0 +1,76 @@
+{
+  "id": "@b4run/core#B4ToolDefinition",
+  "name": "B4ToolDefinition",
+  "importPath": "@b4run/core",
+  "kind": "Interface",
+  "href": "/docs/api/core/B4ToolDefinition",
+  "file": "symbols/core/B4ToolDefinition.json",
+  "source": "packages/core/src/capabilities/types.ts",
+  "summary": "Describe a contributed B4.run tool.",
+  "typeOnly": true,
+  "importStatement": "import type { B4ToolDefinition } from \"@b4run/core\"",
+  "signatures": [
+    "export interface B4ToolDefinition {\n  readonly b4ExecutionGated?: true;\n  readonly clientTool?: true;\n  readonly description?: string;\n  readonly display?: import(\"@b4run/sdk\").ToolDisplay;\n  readonly name: string;\n  readonly returnDirect?: boolean;\n  readonly run: (input: unknown, context: {\n          readonly middleware?: Readonly<Record<string, unknown>>;\n          readonly principal?: import(\"@b4run/sdk\").B4Principal;\n          readonly signal: AbortSignal;\n          readonly fs?: WorkspaceFs;\n          readonly workspace?: import(\"@b4run/sdk\").WorkspaceContext;\n          readonly threadId?: string;\n          readonly params?: Readonly<Record<string, string>>;\n          readonly toolCallId?: string;\n          readonly step?: {\n              readonly icon?: import(\"@b4run/sdk\").ToolDisplayIcon;\n              readonly label?: string;\n          };\n          readonly onGateDecision?: (decision: GateDecision) => void;\n          readonly onExecutionStart?: () => Promise<void>;\n      }) => Promise<unknown> | unknown;\n  readonly schema?: unknown;\n}"
+  ],
+  "links": {
+    "B4Principal": "/docs/api/sdk/B4Principal",
+    "WorkspaceFs": "/docs/api/sdk/WorkspaceFs",
+    "WorkspaceContext": "/docs/api/sdk/WorkspaceContext",
+    "ToolDisplayIcon": "/docs/api/sdk/ToolDisplayIcon",
+    "GateDecision": "/docs/api/sdk/GateDecision",
+    "ToolDisplay": "/docs/api/sdk/ToolDisplay"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "b4ExecutionGated",
+      "anchor": "member-b4ExecutionGated",
+      "signature": "readonly b4ExecutionGated?: true;",
+      "description": "Internal: permission wrappers defer execution-start reporting until their checks pass."
+    },
+    {
+      "name": "clientTool",
+      "anchor": "member-clientTool",
+      "signature": "readonly clientTool?: true;",
+      "description": "Set by `createClientToolStub` only. The tool is the server-side stub of a\nclient-provided tool: it writes its own (client-kind) row in the tool-call\nrecord before it parks, so a backend adapter must NOT issue a server-kind\nrow for it. Never set this on an authored or capability tool."
+    },
+    {
+      "name": "description",
+      "anchor": "member-description",
+      "signature": "readonly description?: string;",
+      "description": ""
+    },
+    {
+      "name": "display",
+      "anchor": "member-display",
+      "signature": "readonly display?: import(\"@b4run/sdk\").ToolDisplay;",
+      "description": "How a call of this tool reads to a person; see `ToolDisplay` in `@b4run/sdk`."
+    },
+    {
+      "name": "name",
+      "anchor": "member-name",
+      "signature": "readonly name: string;",
+      "description": ""
+    },
+    {
+      "name": "returnDirect",
+      "anchor": "member-returnDirect",
+      "signature": "readonly returnDirect?: boolean;",
+      "description": "End the run on this tool's successful result instead of handing control\nback to the model for another turn. For an agent whose answer is what the\ntool produced, this skips a model turn whose only job would be to say so.\nA failed call (the tool threw, or its arguments failed the schema) goes\nback to the model like any other tool error, so it can retry."
+    },
+    {
+      "name": "run",
+      "anchor": "member-run",
+      "signature": "readonly run: (input: unknown, context: {\n        readonly middleware?: Readonly<Record<string, unknown>>;\n        readonly principal?: import(\"@b4run/sdk\").B4Principal;\n        readonly signal: AbortSignal;\n        readonly fs?: WorkspaceFs;\n        readonly workspace?: import(\"@b4run/sdk\").WorkspaceContext;\n        readonly threadId?: string;\n        readonly params?: Readonly<Record<string, string>>;\n        readonly toolCallId?: string;\n        readonly step?: {\n            readonly icon?: import(\"@b4run/sdk\").ToolDisplayIcon;\n            readonly label?: string;\n        };\n        readonly onGateDecision?: (decision: GateDecision) => void;\n        readonly onExecutionStart?: () => Promise<void>;\n    }) => Promise<unknown> | unknown;",
+      "description": ""
+    },
+    {
+      "name": "schema",
+      "anchor": "member-schema",
+      "signature": "readonly schema?: unknown;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

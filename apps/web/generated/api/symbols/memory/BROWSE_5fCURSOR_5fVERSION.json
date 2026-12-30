@@ -1,0 +1,23 @@
+{
+  "id": "@b4run/memory#BROWSE_CURSOR_VERSION",
+  "name": "BROWSE_CURSOR_VERSION",
+  "importPath": "@b4run/memory",
+  "kind": "Variable",
+  "href": "/docs/api/memory/BROWSE_5fCURSOR_5fVERSION",
+  "file": "symbols/memory/BROWSE_5fCURSOR_5fVERSION.json",
+  "source": "packages/memory/src/browse-cursor.ts",
+  "summary": "Identify the cursor format.",
+  "typeOnly": false,
+  "importStatement": "import { BROWSE_CURSOR_VERSION } from \"@b4run/memory\"",
+  "signatures": [
+    "export declare const BROWSE_CURSOR_VERSION = 1;"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": [],
+  "aliases": [
+    "/docs/api/memory/~/browse/BROWSE_5fCURSOR_5fVERSION"
+  ]
+}

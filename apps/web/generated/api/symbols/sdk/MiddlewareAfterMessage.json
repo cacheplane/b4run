@@ -1,0 +1,41 @@
+{
+  "id": "@b4run/sdk#MiddlewareAfterMessage",
+  "name": "MiddlewareAfterMessage",
+  "importPath": "@b4run/sdk",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/MiddlewareAfterMessage",
+  "file": "symbols/sdk/MiddlewareAfterMessage.json",
+  "source": "packages/sdk/src/middleware.ts",
+  "summary": "One message of the conversation a run was started with, as the client sent it.",
+  "typeOnly": true,
+  "importStatement": "import type { MiddlewareAfterMessage } from \"@b4run/sdk\"",
+  "signatures": [
+    "export interface MiddlewareAfterMessage {\n  readonly content: B4MessageContent;\n  readonly id?: string;\n  readonly role: string;\n}"
+  ],
+  "links": {
+    "B4MessageContent": "/docs/api/sdk/B4MessageContent"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "content",
+      "anchor": "member-content",
+      "signature": "readonly content: B4MessageContent;",
+      "description": "What the client sent: text, or AG-UI 1.0 content parts."
+    },
+    {
+      "name": "id",
+      "anchor": "member-id",
+      "signature": "readonly id?: string;",
+      "description": ""
+    },
+    {
+      "name": "role",
+      "anchor": "member-role",
+      "signature": "readonly role: string;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

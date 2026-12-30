@@ -1,0 +1,31 @@
+{
+  "id": "@b4run/cli/fetch#selectPostgresDriver",
+  "name": "selectPostgresDriver",
+  "importPath": "@b4run/cli/fetch",
+  "kind": "Function",
+  "href": "/docs/api/cli/~/fetch/selectPostgresDriver",
+  "file": "symbols/cli/~/fetch/selectPostgresDriver.json",
+  "source": "packages/cli/src/lib/runtime/postgres-driver.ts",
+  "summary": "Decide which driver the generated stores open their pool with. On vercel (a Node function with real TCP): 1. B4_PG_DRIVER wins when set; 2. otherwise a configured B4_PG_WS_PROXY means the neon driver — the proxy exists only for it, and a working proxy setup keeps working; 3. otherwise a *.neon.tech host uses the neon driver and everything else (local Postgres, RDS, Supabase, …) gets a pooled pg connection, which is the only one of the two that can reach a plain Postgres at all. On hono (workerd, no TCP) the neon driver is the only option, so asking for pg is an error rather than a silent downgrade.",
+  "typeOnly": false,
+  "importStatement": "import { selectPostgresDriver } from \"@b4run/cli/fetch\"",
+  "signatures": [
+    "export declare function selectPostgresDriver(input: SelectPostgresDriverInput): PostgresDriverSelection;"
+  ],
+  "links": {
+    "SelectPostgresDriverInput": "/docs/api/cli/~/fetch/SelectPostgresDriverInput",
+    "PostgresDriverSelection": "/docs/api/cli/~/fetch/PostgresDriverSelection"
+  },
+  "parameters": [
+    {
+      "name": "input",
+      "optional": false,
+      "type": "SelectPostgresDriverInput",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "PostgresDriverSelection",
+  "examples": [],
+  "throws": []
+}

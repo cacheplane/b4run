@@ -1,0 +1,96 @@
+{
+  "id": "@b4run/core#CapabilityMarkerContext",
+  "name": "CapabilityMarkerContext",
+  "importPath": "@b4run/core",
+  "kind": "Interface",
+  "href": "/docs/api/core/CapabilityMarkerContext",
+  "file": "symbols/core/CapabilityMarkerContext.json",
+  "source": "packages/core/src/capabilities/types.ts",
+  "summary": "Provide capability marker context.",
+  "typeOnly": true,
+  "importStatement": "import type { CapabilityMarkerContext } from \"@b4run/core\"",
+  "signatures": [
+    "export interface CapabilityMarkerContext {\n  readonly agentsMd?: {\n          readonly writable: boolean;\n      };\n  readonly appRoot: string;\n  readonly backendFactories?: {\n          readonly filesystem?: () => FilesystemBackend;\n          readonly exec?: () => ExecBackend;\n      };\n  readonly backends?: {\n          readonly filesystem?: FilesystemBackend;\n          readonly exec?: ExecBackend;\n      };\n  readonly descriptor: B4Agent | undefined;\n  readonly markerFs?: MarkerFs;\n  readonly memory?: MemoryContext;\n  readonly permissions?: PermissionsStore;\n  readonly routeManifest: RouteManifest;\n  readonly subagentRegistry?: readonly ResolvedSubagent[];\n  readonly workspaceRoot?: string;\n}"
+  ],
+  "links": {
+    "RouteManifest": "/docs/api/core/RouteManifest",
+    "B4Agent": "/docs/api/sdk/B4Agent",
+    "ResolvedSubagent": "/docs/api/core/ResolvedSubagent",
+    "FilesystemBackend": "/docs/api/workspace/FilesystemBackend",
+    "ExecBackend": "/docs/api/workspace/ExecBackend",
+    "MarkerFs": "/docs/api/core/MarkerFs",
+    "PermissionsStore": "/docs/api/permissions/PermissionsStore",
+    "MemoryContext": "/docs/api/core/MemoryContext"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "agentsMd",
+      "anchor": "member-agentsMd",
+      "signature": "readonly agentsMd?: {\n        readonly writable: boolean;\n    };",
+      "description": "The app's resolved `agentsMd` config (see `B4Config.agentsMd`). Absent\nmeans the default: `workspace/AGENTS.md` is injected as writable memory.\n`writable: false` makes the agents-md marker inject it as read-only\nguidance instead."
+    },
+    {
+      "name": "appRoot",
+      "anchor": "member-appRoot",
+      "signature": "readonly appRoot: string;",
+      "description": "Absolute path to the B4.run app root. Capabilities should resolve app-relative paths (e.g. workspace/) against this, NOT process.cwd()."
+    },
+    {
+      "name": "backendFactories",
+      "anchor": "member-backendFactories",
+      "signature": "readonly backendFactories?: {\n        readonly filesystem?: () => FilesystemBackend;\n        readonly exec?: () => ExecBackend;\n    };",
+      "description": "How to construct a backend when no instance was supplied above. Core owns\nno node backend of its own — `localExec`/`localFilesystem` live in\n`@b4run/workspace/node` and would drag `node:child_process`, `node:fs`\nand friends into every graph that imports a capability marker. The node\nruntime (`@b4run/cli`'s boot fallbacks) supplies them here; an edge\nruntime supplies `backends` instead, or neither — in which case a\nworkspace tool invocation fails loudly rather than silently reaching for\na filesystem that is not there. Called at most once per contribution, and\nonly when a tool that needs that backend actually runs."
+    },
+    {
+      "name": "backends",
+      "anchor": "member-backends",
+      "signature": "readonly backends?: {\n        readonly filesystem?: FilesystemBackend;\n        readonly exec?: ExecBackend;\n    };",
+      "description": "Already-constructed backends for this run (a sandbox's, or the app's\n`config.backends`). Takes precedence over `backendFactories`."
+    },
+    {
+      "name": "descriptor",
+      "anchor": "member-descriptor",
+      "signature": "readonly descriptor: B4Agent | undefined;",
+      "description": ""
+    },
+    {
+      "name": "markerFs",
+      "anchor": "member-markerFs",
+      "signature": "readonly markerFs?: MarkerFs;",
+      "description": "Sync fs facade for marker detect/load/render file access. Absent on\nruntimes with no filesystem (edge) — markers MUST treat absence as\n\"no marker files exist\". Always the HOST filesystem, even when the route\nruns with sandbox backends — markers that must respect a sandbox should\nconsult `workspaceRoot` (this preserves current behavior: markers have\nalways read host files). Paths are caller-trusted and never\nmodel-controlled — no path-jail is applied (contrast with\n`FilesystemBackend`'s jailed contract)."
+    },
+    {
+      "name": "memory",
+      "anchor": "member-memory",
+      "signature": "readonly memory?: MemoryContext;",
+      "description": ""
+    },
+    {
+      "name": "permissions",
+      "anchor": "member-permissions",
+      "signature": "readonly permissions?: PermissionsStore;",
+      "description": ""
+    },
+    {
+      "name": "routeManifest",
+      "anchor": "member-routeManifest",
+      "signature": "readonly routeManifest: RouteManifest;",
+      "description": ""
+    },
+    {
+      "name": "subagentRegistry",
+      "anchor": "member-subagentRegistry",
+      "signature": "readonly subagentRegistry?: readonly ResolvedSubagent[];",
+      "description": ""
+    },
+    {
+      "name": "workspaceRoot",
+      "anchor": "member-workspaceRoot",
+      "signature": "readonly workspaceRoot?: string;",
+      "description": "When set, the workspace root path INSIDE a sandbox (e.g. \"/workspace\").\nCapabilities use this in place of `<appRoot>/workspace` and skip the host\n`existsSync` gate, since the directory lives in the sandbox, not on the host."
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

@@ -1,0 +1,35 @@
+{
+  "id": "@b4run/sqlite-storage#WorkspaceSourceStore",
+  "name": "WorkspaceSourceStore",
+  "importPath": "@b4run/sqlite-storage",
+  "kind": "Interface",
+  "href": "/docs/api/sqlite-storage/WorkspaceSourceStore",
+  "file": "symbols/sqlite-storage/WorkspaceSourceStore.json",
+  "source": "packages/sqlite-storage/src/workspace/source-store.ts",
+  "summary": "Persist and retrieve verified source bundles.",
+  "typeOnly": true,
+  "importStatement": "import type { WorkspaceSourceStore } from \"@b4run/sqlite-storage\"",
+  "signatures": [
+    "export interface WorkspaceSourceStore {\n  get(digest: string): SourceBundle | undefined;\n  put(bundle: SourceBundle): void;\n}"
+  ],
+  "links": {
+    "SourceBundle": "/docs/api/workspace/SourceBundle"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "get",
+      "anchor": "member-get",
+      "signature": "get(digest: string): SourceBundle | undefined;",
+      "description": ""
+    },
+    {
+      "name": "put",
+      "anchor": "member-put",
+      "signature": "put(bundle: SourceBundle): void;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

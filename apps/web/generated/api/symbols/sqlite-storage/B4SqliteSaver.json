@@ -1,0 +1,63 @@
+{
+  "id": "@b4run/sqlite-storage#B4SqliteSaver",
+  "name": "B4SqliteSaver",
+  "importPath": "@b4run/sqlite-storage",
+  "kind": "Class",
+  "href": "/docs/api/sqlite-storage/B4SqliteSaver",
+  "file": "symbols/sqlite-storage/B4SqliteSaver.json",
+  "source": "packages/sqlite-storage/src/checkpointer/saver.ts",
+  "summary": "Implement the LangGraph checkpoint saver methods.",
+  "typeOnly": false,
+  "importStatement": "import { B4SqliteSaver } from \"@b4run/sqlite-storage\"",
+  "signatures": [
+    "export declare class B4SqliteSaver extends BaseCheckpointSaver {\n  constructor(db: Db);\n  deleteThread(threadId: string): Promise<void>;\n  getTuple(config: RunnableConfig): Promise<CheckpointTuple | undefined>;\n  list(config: RunnableConfig, options?: CheckpointListOptions): AsyncGenerator<CheckpointTuple>;\n  listNamespaces(threadId: string): Promise<readonly string[]>;\n  put(config: RunnableConfig, checkpoint: Checkpoint, metadata: CheckpointMetadata, _newVersions: Record<string, string | number>): Promise<RunnableConfig>;\n  putWrites(config: RunnableConfig, writes: [string, unknown][], taskId: string): Promise<void>;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "constructor",
+      "anchor": "member-constructor",
+      "signature": "constructor(db: Db);",
+      "description": "Constructs a new instance of the `B4SqliteSaver` class"
+    },
+    {
+      "name": "deleteThread",
+      "anchor": "member-deleteThread",
+      "signature": "deleteThread(threadId: string): Promise<void>;",
+      "description": ""
+    },
+    {
+      "name": "getTuple",
+      "anchor": "member-getTuple",
+      "signature": "getTuple(config: RunnableConfig): Promise<CheckpointTuple | undefined>;",
+      "description": ""
+    },
+    {
+      "name": "list",
+      "anchor": "member-list",
+      "signature": "list(config: RunnableConfig, options?: CheckpointListOptions): AsyncGenerator<CheckpointTuple>;",
+      "description": ""
+    },
+    {
+      "name": "listNamespaces",
+      "anchor": "member-listNamespaces",
+      "signature": "listNamespaces(threadId: string): Promise<readonly string[]>;",
+      "description": "Every `checkpoint_ns` this thread has checkpoints in, root (`\"\"`) first, then byte order."
+    },
+    {
+      "name": "put",
+      "anchor": "member-put",
+      "signature": "put(config: RunnableConfig, checkpoint: Checkpoint, metadata: CheckpointMetadata, _newVersions: Record<string, string | number>): Promise<RunnableConfig>;",
+      "description": ""
+    },
+    {
+      "name": "putWrites",
+      "anchor": "member-putWrites",
+      "signature": "putWrites(config: RunnableConfig, writes: [string, unknown][], taskId: string): Promise<void>;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

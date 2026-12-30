@@ -1,0 +1,30 @@
+{
+  "id": "@b4run/workspace/node#verifyStagedWorkspaceReference",
+  "name": "verifyStagedWorkspaceReference",
+  "importPath": "@b4run/workspace/node",
+  "kind": "Function",
+  "href": "/docs/api/workspace/~/node/verifyStagedWorkspaceReference",
+  "file": "symbols/workspace/~/node/verifyStagedWorkspaceReference.json",
+  "source": "packages/workspace/src/managed-workspace-node.ts",
+  "summary": "A staged workspace reference, strictly: own keys only, a bare 64-hex digest, links checked and sorted, baseline only \"git\" (and then no link at .git). Says nothing about whether the source is held: see stagedWorkspaceDefinition.",
+  "typeOnly": false,
+  "importStatement": "import { verifyStagedWorkspaceReference } from \"@b4run/workspace/node\"",
+  "signatures": [
+    "export declare function verifyStagedWorkspaceReference(value: unknown): StagedWorkspaceReference;"
+  ],
+  "links": {
+    "StagedWorkspaceReference": "/docs/api/workspace/StagedWorkspaceReference"
+  },
+  "parameters": [
+    {
+      "name": "value",
+      "optional": false,
+      "type": "unknown",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "StagedWorkspaceReference",
+  "examples": [],
+  "throws": []
+}

@@ -1,0 +1,41 @@
+{
+  "id": "@b4run/core#ResolvedStateField",
+  "name": "ResolvedStateField",
+  "importPath": "@b4run/core",
+  "kind": "Interface",
+  "href": "/docs/api/core/ResolvedStateField",
+  "file": "symbols/core/ResolvedStateField.json",
+  "source": "packages/core/src/types.ts",
+  "summary": "Describe a normalized state field.",
+  "typeOnly": true,
+  "importStatement": "import type { ResolvedStateField } from \"@b4run/core\"",
+  "signatures": [
+    "export interface ResolvedStateField {\n  readonly default: unknown;\n  readonly name: string;\n  readonly reducer: StateFieldReducer | ((current: unknown, incoming: unknown) => unknown);\n}"
+  ],
+  "links": {
+    "StateFieldReducer": "/docs/api/core/StateFieldReducer"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "default",
+      "anchor": "member-default",
+      "signature": "readonly default: unknown;",
+      "description": ""
+    },
+    {
+      "name": "name",
+      "anchor": "member-name",
+      "signature": "readonly name: string;",
+      "description": ""
+    },
+    {
+      "name": "reducer",
+      "anchor": "member-reducer",
+      "signature": "readonly reducer: StateFieldReducer | ((current: unknown, incoming: unknown) => unknown);",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

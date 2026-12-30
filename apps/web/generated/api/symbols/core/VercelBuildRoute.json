@@ -1,0 +1,20 @@
+{
+  "id": "@b4run/core#VercelBuildRoute",
+  "name": "VercelBuildRoute",
+  "importPath": "@b4run/core",
+  "kind": "TypeAlias",
+  "href": "/docs/api/core/VercelBuildRoute",
+  "file": "symbols/core/VercelBuildRoute.json",
+  "source": "packages/core/src/types.ts",
+  "summary": "One route of a Vercel Build Output config.json; src is required.",
+  "typeOnly": true,
+  "importStatement": "import type { VercelBuildRoute } from \"@b4run/core\"",
+  "signatures": [
+    "export type VercelBuildRoute = Readonly<Record<string, unknown>> & {\n    readonly src: string;\n};"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

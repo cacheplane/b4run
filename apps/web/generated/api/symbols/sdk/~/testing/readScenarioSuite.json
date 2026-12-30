@@ -1,0 +1,30 @@
+{
+  "id": "@b4run/sdk/testing#readScenarioSuite",
+  "name": "readScenarioSuite",
+  "importPath": "@b4run/sdk/testing",
+  "kind": "Function",
+  "href": "/docs/api/sdk/~/testing/readScenarioSuite",
+  "file": "symbols/sdk/~/testing/readScenarioSuite.json",
+  "source": "packages/sdk/src/testing/scenario-builder.ts",
+  "summary": "Read a scenario suite descriptor.",
+  "typeOnly": false,
+  "importStatement": "import { readScenarioSuite } from \"@b4run/sdk/testing\"",
+  "signatures": [
+    "export declare function readScenarioSuite(value: unknown): ScenarioSuiteDescriptor;"
+  ],
+  "links": {
+    "ScenarioSuiteDescriptor": "/docs/api/sdk/~/testing/ScenarioSuiteDescriptor"
+  },
+  "parameters": [
+    {
+      "name": "value",
+      "optional": false,
+      "type": "unknown",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "ScenarioSuiteDescriptor",
+  "examples": [],
+  "throws": []
+}

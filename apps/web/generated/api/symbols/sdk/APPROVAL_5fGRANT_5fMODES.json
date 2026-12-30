@@ -1,0 +1,22 @@
+{
+  "id": "@b4run/sdk#APPROVAL_GRANT_MODES",
+  "name": "APPROVAL_GRANT_MODES",
+  "importPath": "@b4run/sdk",
+  "kind": "Variable",
+  "href": "/docs/api/sdk/APPROVAL_5fGRANT_5fMODES",
+  "file": "symbols/sdk/APPROVAL_5fGRANT_5fMODES.json",
+  "source": "packages/sdk/src/interrupt-grants.ts",
+  "summary": "Every mode, for validation and for exhaustive iteration in tests.",
+  "typeOnly": false,
+  "importStatement": "import { APPROVAL_GRANT_MODES } from \"@b4run/sdk\"",
+  "signatures": [
+    "export declare const APPROVAL_GRANT_MODES: readonly ApprovalGrantMode[];"
+  ],
+  "links": {
+    "ApprovalGrantMode": "/docs/api/sdk/ApprovalGrantMode"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

@@ -1,0 +1,33 @@
+{
+  "id": "@b4run/sdk#OpenAIReasoningConfig",
+  "name": "OpenAIReasoningConfig",
+  "importPath": "@b4run/sdk",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/OpenAIReasoningConfig",
+  "file": "symbols/sdk/OpenAIReasoningConfig.json",
+  "source": "packages/sdk/src/agent.ts",
+  "summary": "OpenAI reasoning controls, applied when the route resolves to the openai provider. effort is the request's reasoning effort. summary asks the Responses API to stream a summary of the model's reasoning; setting it switches the route to the Responses API and is what makes reasoning text reach clients (AG-UI REASONING_*). Supported effort values (per OpenAI docs): - \"none\" — disable reasoning entirely (gpt-5.1+ only) - \"minimal\" — fastest, smallest reasoning budget - \"low\" — light reasoning - \"medium\" — default for models before gpt-5.1 - \"high\" — deeper reasoning; recommended for tool-use-heavy agents - \"xhigh\" — gpt-5.1-codex-max and later only",
+  "typeOnly": true,
+  "importStatement": "import type { OpenAIReasoningConfig } from \"@b4run/sdk\"",
+  "signatures": [
+    "export interface OpenAIReasoningConfig {\n  readonly effort?: \"none\" | \"minimal\" | \"low\" | \"medium\" | \"high\" | \"xhigh\";\n  readonly summary?: \"auto\" | \"concise\" | \"detailed\";\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "effort",
+      "anchor": "member-effort",
+      "signature": "readonly effort?: \"none\" | \"minimal\" | \"low\" | \"medium\" | \"high\" | \"xhigh\";",
+      "description": ""
+    },
+    {
+      "name": "summary",
+      "anchor": "member-summary",
+      "signature": "readonly summary?: \"auto\" | \"concise\" | \"detailed\";",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

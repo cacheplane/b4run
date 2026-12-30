@@ -1,0 +1,27 @@
+{
+  "id": "@b4run/sdk/agent-protocol#AspResultData",
+  "name": "AspResultData",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/AspResultData",
+  "file": "symbols/sdk/~/agent-protocol/AspResultData.json",
+  "source": "packages/sdk/src/agent-protocol/types.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { AspResultData } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type AspResultData = AspRunResult | AspSubscriptionResult | AspAgentResult | AspInputResult | AspStateResult | AspEmptyResult;"
+  ],
+  "links": {
+    "AspRunResult": "/docs/api/sdk/~/agent-protocol/AspRunResult",
+    "AspSubscriptionResult": "/docs/api/sdk/~/agent-protocol/AspSubscriptionResult",
+    "AspAgentResult": "/docs/api/sdk/~/agent-protocol/AspAgentResult",
+    "AspInputResult": "/docs/api/sdk/~/agent-protocol/AspInputResult",
+    "AspStateResult": "/docs/api/sdk/~/agent-protocol/AspStateResult",
+    "AspEmptyResult": "/docs/api/sdk/~/agent-protocol/AspEmptyResult"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

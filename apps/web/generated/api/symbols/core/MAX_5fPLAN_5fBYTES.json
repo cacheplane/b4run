@@ -1,0 +1,20 @@
+{
+  "id": "@b4run/core#MAX_PLAN_BYTES",
+  "name": "MAX_PLAN_BYTES",
+  "importPath": "@b4run/core",
+  "kind": "Variable",
+  "href": "/docs/api/core/MAX_5fPLAN_5fBYTES",
+  "file": "symbols/core/MAX_5fPLAN_5fBYTES.json",
+  "source": "packages/core/src/capabilities/built-in/planning.ts",
+  "summary": "Cap the size of a route plan.md.",
+  "typeOnly": false,
+  "importStatement": "import { MAX_PLAN_BYTES } from \"@b4run/core\"",
+  "signatures": [
+    "export declare const MAX_PLAN_BYTES: number;"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

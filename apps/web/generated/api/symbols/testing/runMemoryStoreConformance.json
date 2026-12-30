@@ -1,0 +1,30 @@
+{
+  "id": "@b4run/testing#runMemoryStoreConformance",
+  "name": "runMemoryStoreConformance",
+  "importPath": "@b4run/testing",
+  "kind": "Function",
+  "href": "/docs/api/testing/runMemoryStoreConformance",
+  "file": "symbols/testing/runMemoryStoreConformance.json",
+  "source": "packages/testing/src/memory-conformance.ts",
+  "summary": "The contract every MemoryStore must satisfy. Run against sqlite (in-process, always) and pgvector (real Postgres, gated) so backends cannot drift. Pass vitest's describe; makeStore returns a FRESH empty store per call.",
+  "typeOnly": false,
+  "importStatement": "import { runMemoryStoreConformance } from \"@b4run/testing\"",
+  "signatures": [
+    "export declare function runMemoryStoreConformance(opts: {\n    readonly name: string;\n    readonly makeStore: () => Promise<MemoryStore> | MemoryStore;\n    readonly describe: (name: string, fn: () => void) => void;\n    readonly close?: (store: MemoryStore) => Promise<void> | void;\n}): void;"
+  ],
+  "links": {
+    "MemoryStore": "/docs/api/memory/MemoryStore"
+  },
+  "parameters": [
+    {
+      "name": "opts",
+      "optional": false,
+      "type": "{\n    readonly name: string;\n    readonly makeStore: () => Promise<MemoryStore> | MemoryStore;\n    readonly describe: (name: string, fn: () => void) => void;\n    readonly close?: (store: MemoryStore) => Promise<void> | void;\n}",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "void",
+  "examples": [],
+  "throws": []
+}

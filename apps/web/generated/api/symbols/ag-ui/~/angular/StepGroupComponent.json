@@ -1,0 +1,47 @@
+{
+  "id": "@b4run/ag-ui/angular#StepGroupComponent",
+  "name": "StepGroupComponent",
+  "importPath": "@b4run/ag-ui/angular",
+  "kind": "Class",
+  "href": "/docs/api/ag-ui/~/angular/StepGroupComponent",
+  "file": "symbols/ag-ui/~/angular/StepGroupComponent.json",
+  "source": "packages/ag-ui/src/angular/lib/step-group.component.ts",
+  "summary": "Consecutive done calls of one tool, merged (\"Searched the corpus 2 times\"); the meta counts the merged sources, and the row opens to the individual steps. Attaches to the contract's li: <li b4-step-group [group]=\"…\">.",
+  "typeOnly": false,
+  "importStatement": "import { StepGroupComponent } from \"@b4run/ag-ui/angular\"",
+  "signatures": [
+    "export declare class StepGroupComponent {\n  readonly group: import(\"@angular/core\").InputSignal<StepGroup>;\n  readonly labels: import(\"@angular/core\").InputSignal<Readonly<Record<string, import(\"@b4run/ag-ui/view\").StepLabelOverride>> | undefined>;\n  readonly now: import(\"@angular/core\").InputSignal<() => number>;\n  readonly renderStep: import(\"@angular/core\").InputSignal<Readonly<Record<string, import(\"@angular/core\").Type<unknown>>> | undefined>;\n}"
+  ],
+  "links": {
+    "StepGroup": "/docs/api/ag-ui/~/view/StepGroup"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "group",
+      "anchor": "member-group",
+      "signature": "readonly group: import(\"@angular/core\").InputSignal<StepGroup>;",
+      "description": ""
+    },
+    {
+      "name": "labels",
+      "anchor": "member-labels",
+      "signature": "readonly labels: import(\"@angular/core\").InputSignal<Readonly<Record<string, import(\"@b4run/ag-ui/view\").StepLabelOverride>> | undefined>;",
+      "description": ""
+    },
+    {
+      "name": "now",
+      "anchor": "member-now",
+      "signature": "readonly now: import(\"@angular/core\").InputSignal<() => number>;",
+      "description": ""
+    },
+    {
+      "name": "renderStep",
+      "anchor": "member-renderStep",
+      "signature": "readonly renderStep: import(\"@angular/core\").InputSignal<Readonly<Record<string, import(\"@angular/core\").Type<unknown>>> | undefined>;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

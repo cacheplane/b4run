@@ -1,0 +1,36 @@
+{
+  "id": "@b4run/ag-ui/react#ApprovalCard",
+  "name": "ApprovalCard",
+  "importPath": "@b4run/ag-ui/react",
+  "kind": "Function",
+  "href": "/docs/api/ag-ui/~/react/ApprovalCard",
+  "file": "symbols/ag-ui/~/react/ApprovalCard.json",
+  "source": "packages/ag-ui/src/react/activity/ApprovalCard.tsx",
+  "summary": "The approval card (spec §3.2): one per pending interrupt, after the turn's activity.",
+  "typeOnly": false,
+  "importStatement": "import { ApprovalCard } from \"@b4run/ag-ui/react\"",
+  "signatures": [
+    "export declare function ApprovalCard(input: ApprovalCardProps): ReactElement;"
+  ],
+  "links": {
+    "ApprovalCardProps": "/docs/api/ag-ui/~/react/ApprovalCardProps"
+  },
+  "parameters": [
+    {
+      "name": "{ approval, agent, label, fields, onDecide, }",
+      "optional": false,
+      "type": "",
+      "description": ""
+    },
+    {
+      "name": "input",
+      "optional": false,
+      "type": "ApprovalCardProps",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "ReactElement",
+  "examples": [],
+  "throws": []
+}

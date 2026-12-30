@@ -1,0 +1,39 @@
+{
+  "id": "@b4run/ag-ui/angular#StepDetailComponent",
+  "name": "StepDetailComponent",
+  "importPath": "@b4run/ag-ui/angular",
+  "kind": "Class",
+  "href": "/docs/api/ag-ui/~/angular/StepDetailComponent",
+  "file": "symbols/ag-ui/~/angular/StepDetailComponent.json",
+  "source": "packages/ag-ui/src/angular/lib/step-detail.component.ts",
+  "summary": "A step's input and result, readable first (stepDetailView): rows for an object, a group of rows per object in a short list, plain text for a string, pretty JSON for anything deeper. When rows reshaped a value, \"Show raw\" opens the originals.",
+  "typeOnly": false,
+  "importStatement": "import { StepDetailComponent } from \"@b4run/ag-ui/angular\"",
+  "signatures": [
+    "export declare class StepDetailComponent {\n  readonly args: import(\"@angular/core\").InputSignal<string>;\n  readonly fields: import(\"@angular/core\").InputSignal<Readonly<Record<string, string>> | undefined>;\n  readonly result: import(\"@angular/core\").InputSignal<string | undefined>;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "args",
+      "anchor": "member-args",
+      "signature": "readonly args: import(\"@angular/core\").InputSignal<string>;",
+      "description": ""
+    },
+    {
+      "name": "fields",
+      "anchor": "member-fields",
+      "signature": "readonly fields: import(\"@angular/core\").InputSignal<Readonly<Record<string, string>> | undefined>;",
+      "description": "The tool's `fields` override: readable names for the input's rows."
+    },
+    {
+      "name": "result",
+      "anchor": "member-result",
+      "signature": "readonly result: import(\"@angular/core\").InputSignal<string | undefined>;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

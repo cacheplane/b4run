@@ -1,0 +1,30 @@
+{
+  "id": "@b4run/sdk#isContentPartArray",
+  "name": "isContentPartArray",
+  "importPath": "@b4run/sdk",
+  "kind": "Function",
+  "href": "/docs/api/sdk/isContentPartArray",
+  "file": "symbols/sdk/isContentPartArray.json",
+  "source": "packages/sdk/src/content-parts.ts",
+  "summary": "Structural guard for an unvalidated content array; an empty array is a (text-less) part list.",
+  "typeOnly": false,
+  "importStatement": "import { isContentPartArray } from \"@b4run/sdk\"",
+  "signatures": [
+    "export declare function isContentPartArray(value: unknown): value is readonly B4ContentPart[];"
+  ],
+  "links": {
+    "B4ContentPart": "/docs/api/sdk/B4ContentPart"
+  },
+  "parameters": [
+    {
+      "name": "value",
+      "optional": false,
+      "type": "unknown",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "value is readonly B4ContentPart[]",
+  "examples": [],
+  "throws": []
+}

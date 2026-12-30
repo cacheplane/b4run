@@ -1,0 +1,30 @@
+{
+  "id": "@b4run/langchain#openaiEmbedder",
+  "name": "openaiEmbedder",
+  "importPath": "@b4run/langchain",
+  "kind": "Function",
+  "href": "/docs/api/langchain/openaiEmbedder",
+  "file": "symbols/langchain/openaiEmbedder.json",
+  "source": "packages/langchain/src/openai-embedder.ts",
+  "summary": "OpenAI embedder over the shared OPENAI_BASE_URL seam (aimock-mockable).",
+  "typeOnly": false,
+  "importStatement": "import { openaiEmbedder } from \"@b4run/langchain\"",
+  "signatures": [
+    "export declare function openaiEmbedder(opts?: {\n    readonly model?: string;\n    readonly importer?: (s: string) => Promise<Record<string, unknown>>;\n}): Embedder;"
+  ],
+  "links": {
+    "Embedder": "/docs/api/core/Embedder"
+  },
+  "parameters": [
+    {
+      "name": "opts",
+      "optional": true,
+      "type": "{\n    readonly model?: string;\n    readonly importer?: (s: string) => Promise<Record<string, unknown>>;\n}",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "Embedder",
+  "examples": [],
+  "throws": []
+}

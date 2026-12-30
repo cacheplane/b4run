@@ -1,0 +1,22 @@
+{
+  "id": "@b4run/sdk/agent-protocol#AspInvalidToolCall",
+  "name": "AspInvalidToolCall",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/AspInvalidToolCall",
+  "file": "symbols/sdk/~/agent-protocol/AspInvalidToolCall.json",
+  "source": "packages/sdk/src/agent-protocol/types.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { AspInvalidToolCall } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type AspInvalidToolCall = {\n    readonly type: \"invalid_tool_call\";\n    readonly id: string | null;\n    readonly name: string | null;\n    readonly args: string | null;\n    readonly error: string | null;\n    readonly index?: AspBlockIndex;\n    readonly [key: string]: unknown;\n};"
+  ],
+  "links": {
+    "AspBlockIndex": "/docs/api/sdk/~/agent-protocol/AspBlockIndex"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

@@ -1,0 +1,20 @@
+{
+  "id": "@b4run/ag-ui#B4_CONTENT_PARTS_DROPPED_EVENT",
+  "name": "B4_CONTENT_PARTS_DROPPED_EVENT",
+  "importPath": "@b4run/ag-ui",
+  "kind": "Variable",
+  "href": "/docs/api/ag-ui/B4_5fCONTENT_5fPARTS_5fDROPPED_5fEVENT",
+  "file": "symbols/ag-ui/B4_5fCONTENT_5fPARTS_5fDROPPED_5fEVENT.json",
+  "source": "packages/ag-ui/src/outbound.ts",
+  "summary": "The CUSTOM event name for the spec's lossy-downgrade warning.",
+  "typeOnly": false,
+  "importStatement": "import { B4_CONTENT_PARTS_DROPPED_EVENT } from \"@b4run/ag-ui\"",
+  "signatures": [
+    "export declare const B4_CONTENT_PARTS_DROPPED_EVENT = \"b4.content_parts_dropped\";"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

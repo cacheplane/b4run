@@ -1,0 +1,20 @@
+{
+  "id": "@b4run/sdk/agent-protocol#AGENT_PROTOCOL_VERSIONS",
+  "name": "AGENT_PROTOCOL_VERSIONS",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "Variable",
+  "href": "/docs/api/sdk/~/agent-protocol/AGENT_5fPROTOCOL_5fVERSIONS",
+  "file": "symbols/sdk/~/agent-protocol/AGENT_5fPROTOCOL_5fVERSIONS.json",
+  "source": "packages/sdk/src/agent-protocol/metadata.ts",
+  "summary": "",
+  "typeOnly": false,
+  "importStatement": "import { AGENT_PROTOCOL_VERSIONS } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export declare const AGENT_PROTOCOL_VERSIONS: {\n    readonly openapi: \"0.1.6\";\n    readonly cddl: \"0.0.20\";\n    readonly b4: 1;\n};"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

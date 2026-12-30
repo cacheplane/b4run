@@ -1,0 +1,38 @@
+{
+  "id": "@b4run/postgres-storage/node#PostgresRunAdmissionOptions",
+  "name": "PostgresRunAdmissionOptions",
+  "importPath": "@b4run/postgres-storage/node",
+  "kind": "Interface",
+  "href": "/docs/api/postgres-storage/~/node/PostgresRunAdmissionOptions",
+  "file": "symbols/postgres-storage/~/node/PostgresRunAdmissionOptions.json",
+  "source": "packages/postgres-storage/src/run-admission.ts",
+  "summary": "Postgres admission settings. Durations are measured against the database clock.",
+  "typeOnly": true,
+  "importStatement": "import type { PostgresRunAdmissionOptions } from \"@b4run/postgres-storage/node\"",
+  "signatures": [
+    "export interface PostgresRunAdmissionOptions extends PostgresStoreOptions {\n  readonly heartbeatIntervalMs?: number;\n  readonly leaseDurationMs?: number;\n}"
+  ],
+  "links": {
+    "PostgresStoreOptions": "/docs/api/postgres-storage/~/node/PostgresStoreOptions"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "heartbeatIntervalMs",
+      "anchor": "member-heartbeatIntervalMs",
+      "signature": "readonly heartbeatIntervalMs?: number;",
+      "description": "Renewal interval in milliseconds; defaults to one third of the lease."
+    },
+    {
+      "name": "leaseDurationMs",
+      "anchor": "member-leaseDurationMs",
+      "signature": "readonly leaseDurationMs?: number;",
+      "description": "Lease lifetime in milliseconds; defaults to 30 seconds."
+    }
+  ],
+  "examples": [],
+  "throws": [],
+  "aliases": [
+    "/docs/api/postgres-storage/PostgresRunAdmissionOptions"
+  ]
+}

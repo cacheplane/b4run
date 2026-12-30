@@ -1,0 +1,20 @@
+{
+  "id": "@b4run/sdk/agent-protocol#AspInputMessage",
+  "name": "AspInputMessage",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/AspInputMessage",
+  "file": "symbols/sdk/~/agent-protocol/AspInputMessage.json",
+  "source": "packages/sdk/src/agent-protocol/types.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { AspInputMessage } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type AspInputMessage = {\n    readonly role: \"user\" | \"system\";\n    readonly content: string;\n    readonly name?: string;\n    readonly [key: string]: unknown;\n};"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

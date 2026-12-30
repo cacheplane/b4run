@@ -1,0 +1,37 @@
+{
+  "id": "@b4run/cli/workspace#withManagedWorkspaceReader",
+  "name": "withManagedWorkspaceReader",
+  "importPath": "@b4run/cli/workspace",
+  "kind": "Function",
+  "href": "/docs/api/cli/~/workspace/withManagedWorkspaceReader",
+  "file": "symbols/cli/~/workspace/withManagedWorkspaceReader.json",
+  "source": "packages/cli/src/lib/runtime/managed-workspace-reader.ts",
+  "summary": "openManagedWorkspaceReader with the always-close lifetime of withWorkspaceReader.",
+  "typeOnly": false,
+  "importStatement": "import { withManagedWorkspaceReader } from \"@b4run/cli/workspace\"",
+  "signatures": [
+    "export declare function withManagedWorkspaceReader<T>(options: ManagedWorkspaceReadOptions, operation: (reader: SandboxWorkspaceReader) => Promise<T>): Promise<T>;"
+  ],
+  "links": {
+    "ManagedWorkspaceReadOptions": "/docs/api/cli/~/workspace/ManagedWorkspaceReadOptions",
+    "SandboxWorkspaceReader": "/docs/api/workspace/SandboxWorkspaceReader"
+  },
+  "parameters": [
+    {
+      "name": "options",
+      "optional": false,
+      "type": "ManagedWorkspaceReadOptions",
+      "description": ""
+    },
+    {
+      "name": "operation",
+      "optional": false,
+      "type": "(reader: SandboxWorkspaceReader) => Promise<T>",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "Promise<T>",
+  "examples": [],
+  "throws": []
+}

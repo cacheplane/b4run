@@ -1,0 +1,23 @@
+{
+  "id": "@b4run/sdk/agent-protocol#RuntimeStorageFactory",
+  "name": "RuntimeStorageFactory",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/RuntimeStorageFactory",
+  "file": "symbols/sdk/~/agent-protocol/RuntimeStorageFactory.json",
+  "source": "packages/sdk/src/agent-protocol/storage.ts",
+  "summary": "Trusted boot wiring only. Public requests never receive this registration callback or its storage hooks. A registration is not a policy decision.",
+  "typeOnly": true,
+  "importStatement": "import type { RuntimeStorageFactory } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type RuntimeStorageFactory = (register: RuntimeStorageRegistration) => RuntimeStorageInstallation | Promise<RuntimeStorageInstallation>;"
+  ],
+  "links": {
+    "RuntimeStorageRegistration": "/docs/api/sdk/~/agent-protocol/RuntimeStorageRegistration",
+    "RuntimeStorageInstallation": "/docs/api/sdk/~/agent-protocol/RuntimeStorageInstallation"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

@@ -1,0 +1,51 @@
+{
+  "id": "@b4run/sdk#StoreRow",
+  "name": "StoreRow",
+  "importPath": "@b4run/sdk",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/StoreRow",
+  "file": "symbols/sdk/StoreRow.json",
+  "source": "packages/sdk/src/store.ts",
+  "summary": "Encoded JSON [namespace, key] tuple and object value. Use exact text comparisons, including on databases with a locale-dependent collation.",
+  "typeOnly": true,
+  "importStatement": "import type { StoreRow } from \"@b4run/sdk\"",
+  "signatures": [
+    "export interface StoreRow {\n  readonly address: string;\n  readonly created_at: string;\n  readonly revision: string;\n  readonly updated_at: string;\n  readonly value: string;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "address",
+      "anchor": "member-address",
+      "signature": "readonly address: string;",
+      "description": ""
+    },
+    {
+      "name": "created_at",
+      "anchor": "member-created_5fat",
+      "signature": "readonly created_at: string;",
+      "description": ""
+    },
+    {
+      "name": "revision",
+      "anchor": "member-revision",
+      "signature": "readonly revision: string;",
+      "description": "Private, monotonically allocated by the database, including after deletion."
+    },
+    {
+      "name": "updated_at",
+      "anchor": "member-updated_5fat",
+      "signature": "readonly updated_at: string;",
+      "description": ""
+    },
+    {
+      "name": "value",
+      "anchor": "member-value",
+      "signature": "readonly value: string;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

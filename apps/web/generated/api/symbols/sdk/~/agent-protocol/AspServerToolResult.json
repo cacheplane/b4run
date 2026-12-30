@@ -1,0 +1,22 @@
+{
+  "id": "@b4run/sdk/agent-protocol#AspServerToolResult",
+  "name": "AspServerToolResult",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/AspServerToolResult",
+  "file": "symbols/sdk/~/agent-protocol/AspServerToolResult.json",
+  "source": "packages/sdk/src/agent-protocol/types.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { AspServerToolResult } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type AspServerToolResult = {\n    readonly type: \"server_tool_result\";\n    readonly toolCallId: string;\n    readonly status: \"success\" | \"error\";\n    readonly id?: string;\n    readonly output?: unknown;\n    readonly index?: AspBlockIndex;\n    readonly [key: string]: unknown;\n};"
+  ],
+  "links": {
+    "AspBlockIndex": "/docs/api/sdk/~/agent-protocol/AspBlockIndex"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

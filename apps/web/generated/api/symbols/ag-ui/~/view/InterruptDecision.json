@@ -1,0 +1,35 @@
+{
+  "id": "@b4run/ag-ui/view#InterruptDecision",
+  "name": "InterruptDecision",
+  "importPath": "@b4run/ag-ui/view",
+  "kind": "Interface",
+  "href": "/docs/api/ag-ui/~/view/InterruptDecision",
+  "file": "symbols/ag-ui/~/view/InterruptDecision.json",
+  "source": "packages/ag-ui/src/view/resume.ts",
+  "summary": "A decision on one parked interrupt, as an approval card reports it.",
+  "typeOnly": true,
+  "importStatement": "import type { InterruptDecision } from \"@b4run/ag-ui/view\"",
+  "signatures": [
+    "export interface InterruptDecision {\n  readonly decision: ApprovalDecision;\n  readonly interruptId: string;\n}"
+  ],
+  "links": {
+    "ApprovalDecision": "/docs/api/ag-ui/~/view/ApprovalDecision"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "decision",
+      "anchor": "member-decision",
+      "signature": "readonly decision: ApprovalDecision;",
+      "description": ""
+    },
+    {
+      "name": "interruptId",
+      "anchor": "member-interruptId",
+      "signature": "readonly interruptId: string;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

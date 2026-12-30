@@ -1,0 +1,20 @@
+{
+  "id": "@b4run/ag-ui#B4AguiInterrupt",
+  "name": "B4AguiInterrupt",
+  "importPath": "@b4run/ag-ui",
+  "kind": "TypeAlias",
+  "href": "/docs/api/ag-ui/B4AguiInterrupt",
+  "file": "symbols/ag-ui/B4AguiInterrupt.json",
+  "source": "packages/ag-ui/src/interrupts.ts",
+  "summary": "AG-UI's Interrupt, as B4.run emits it. The single-use approval grant, when the runtime minted one, is at metadata.grant — and only there. metadata is schema-defined on Interrupt, so it survives a 1.0 client's enforcement stage; a top-level grant would be stripped with a warning on every prompt. The grant is deliberately RE-READABLE: a client that reattaches after a reload must be able to get it again. Single-use is a property of CONSUMPTION, not of disclosure.",
+  "typeOnly": true,
+  "importStatement": "import type { B4AguiInterrupt } from \"@b4run/ag-ui\"",
+  "signatures": [
+    "export type B4AguiInterrupt = Interrupt;"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

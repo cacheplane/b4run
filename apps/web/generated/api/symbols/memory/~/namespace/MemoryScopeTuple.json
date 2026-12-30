@@ -1,0 +1,54 @@
+{
+  "id": "@b4run/memory/namespace#MemoryScopeTuple",
+  "name": "MemoryScopeTuple",
+  "importPath": "@b4run/memory/namespace",
+  "kind": "Interface",
+  "href": "/docs/api/memory/~/namespace/MemoryScopeTuple",
+  "file": "symbols/memory/~/namespace/MemoryScopeTuple.json",
+  "source": "packages/memory/src/namespace.ts",
+  "summary": "Describe ordered namespace dimensions.",
+  "typeOnly": true,
+  "importStatement": "import type { MemoryScopeTuple } from \"@b4run/memory/namespace\"",
+  "signatures": [
+    "export interface MemoryScopeTuple {\n  readonly agent?: string;\n  readonly route?: string;\n  readonly tenant?: string;\n  readonly user?: string;\n  readonly workspace?: string;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "agent",
+      "anchor": "member-agent",
+      "signature": "readonly agent?: string;",
+      "description": ""
+    },
+    {
+      "name": "route",
+      "anchor": "member-route",
+      "signature": "readonly route?: string;",
+      "description": ""
+    },
+    {
+      "name": "tenant",
+      "anchor": "member-tenant",
+      "signature": "readonly tenant?: string;",
+      "description": ""
+    },
+    {
+      "name": "user",
+      "anchor": "member-user",
+      "signature": "readonly user?: string;",
+      "description": ""
+    },
+    {
+      "name": "workspace",
+      "anchor": "member-workspace",
+      "signature": "readonly workspace?: string;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": [],
+  "aliases": [
+    "/docs/api/memory/MemoryScopeTuple"
+  ]
+}

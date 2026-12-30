@@ -1,0 +1,31 @@
+{
+  "id": "@b4run/ag-ui/view#formatDuration",
+  "name": "formatDuration",
+  "importPath": "@b4run/ag-ui/view",
+  "kind": "Function",
+  "href": "/docs/api/ag-ui/~/view/formatDuration",
+  "file": "symbols/ag-ui/~/view/formatDuration.json",
+  "source": "packages/ag-ui/src/view/activity-format.ts",
+  "summary": "<1s, Ns, Nm Ms (the host chat's format). Undefined for an unknown or negative duration: the UI then drops the time rather than claiming <1s.",
+  "typeOnly": false,
+  "importStatement": "import { formatDuration } from \"@b4run/ag-ui/view\"",
+  "signatures": [
+    "export declare function formatDuration(ms: number): string | undefined;"
+  ],
+  "links": {},
+  "parameters": [
+    {
+      "name": "ms",
+      "optional": false,
+      "type": "number",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "string | undefined",
+  "examples": [],
+  "throws": [],
+  "aliases": [
+    "/docs/api/ag-ui/~/react/formatDuration"
+  ]
+}

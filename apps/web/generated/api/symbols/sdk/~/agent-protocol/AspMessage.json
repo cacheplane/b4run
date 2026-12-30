@@ -1,0 +1,24 @@
+{
+  "id": "@b4run/sdk/agent-protocol#AspMessage",
+  "name": "AspMessage",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/AspMessage",
+  "file": "symbols/sdk/~/agent-protocol/AspMessage.json",
+  "source": "packages/sdk/src/agent-protocol/types.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { AspMessage } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type AspMessage = AspCommandResponse | AspErrorResponse | AspEvent;"
+  ],
+  "links": {
+    "AspCommandResponse": "/docs/api/sdk/~/agent-protocol/AspCommandResponse",
+    "AspErrorResponse": "/docs/api/sdk/~/agent-protocol/AspErrorResponse",
+    "AspEvent": "/docs/api/sdk/~/agent-protocol/AspEvent"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

@@ -1,0 +1,33 @@
+{
+  "id": "@b4run/permissions#ThreadPermissions",
+  "name": "ThreadPermissions",
+  "importPath": "@b4run/permissions",
+  "kind": "Interface",
+  "href": "/docs/api/permissions/ThreadPermissions",
+  "file": "symbols/permissions/ThreadPermissions.json",
+  "source": "packages/permissions/src/thread-store.ts",
+  "summary": "One thread's own lists, in the vocabulary of permissions.allow and permissions.deny.",
+  "typeOnly": true,
+  "importStatement": "import type { ThreadPermissions } from \"@b4run/permissions\"",
+  "signatures": [
+    "export interface ThreadPermissions {\n  readonly allow?: PatternMap;\n  readonly deny?: PatternMap;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "allow",
+      "anchor": "member-allow",
+      "signature": "readonly allow?: PatternMap;",
+      "description": ""
+    },
+    {
+      "name": "deny",
+      "anchor": "member-deny",
+      "signature": "readonly deny?: PatternMap;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

@@ -1,0 +1,44 @@
+{
+  "id": "@b4run/workspace#withWorkspaceReader",
+  "name": "withWorkspaceReader",
+  "importPath": "@b4run/workspace",
+  "kind": "Function",
+  "href": "/docs/api/workspace/withWorkspaceReader",
+  "file": "symbols/workspace/withWorkspaceReader.json",
+  "source": "packages/workspace/src/with-workspace-reader.ts",
+  "summary": "Open a thread's read-only workspace view, hand it to operation, and close it whatever happens. A close failure is never allowed to swallow a body failure: both surface, aggregated. Throws when the provider has no openWorkspaceReader capability — the check is here so every caller gets the same message instead of inventing one.",
+  "typeOnly": false,
+  "importStatement": "import { withWorkspaceReader } from \"@b4run/workspace\"",
+  "signatures": [
+    "export declare function withWorkspaceReader<T>(provider: SandboxProvider, input: OpenWorkspaceReaderInput, operation: (reader: SandboxWorkspaceReader) => Promise<T>): Promise<T>;"
+  ],
+  "links": {
+    "SandboxProvider": "/docs/api/workspace/SandboxProvider",
+    "OpenWorkspaceReaderInput": "/docs/api/workspace/OpenWorkspaceReaderInput",
+    "SandboxWorkspaceReader": "/docs/api/workspace/SandboxWorkspaceReader"
+  },
+  "parameters": [
+    {
+      "name": "provider",
+      "optional": false,
+      "type": "SandboxProvider",
+      "description": ""
+    },
+    {
+      "name": "input",
+      "optional": false,
+      "type": "OpenWorkspaceReaderInput",
+      "description": ""
+    },
+    {
+      "name": "operation",
+      "optional": false,
+      "type": "(reader: SandboxWorkspaceReader) => Promise<T>",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "Promise<T>",
+  "examples": [],
+  "throws": []
+}

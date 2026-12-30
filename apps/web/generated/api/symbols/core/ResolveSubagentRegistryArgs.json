@@ -1,0 +1,62 @@
+{
+  "id": "@b4run/core#ResolveSubagentRegistryArgs",
+  "name": "ResolveSubagentRegistryArgs",
+  "importPath": "@b4run/core",
+  "kind": "Interface",
+  "href": "/docs/api/core/ResolveSubagentRegistryArgs",
+  "file": "symbols/core/ResolveSubagentRegistryArgs.json",
+  "source": "packages/core/src/subagents/registry.ts",
+  "summary": "Configure subagent registry resolution.",
+  "typeOnly": true,
+  "importStatement": "import type { ResolveSubagentRegistryArgs } from \"@b4run/core\"",
+  "signatures": [
+    "export interface ResolveSubagentRegistryArgs {\n  readonly descriptor: B4Agent | undefined;\n  readonly descriptorRouteIndex: DescriptorRouteIndex;\n  readonly loadDescription: (route: RouteDefinition) => Promise<string>;\n  readonly parentRouteDir: string;\n  readonly parentRouteId: string;\n  readonly routeManifest: RouteManifest;\n}"
+  ],
+  "links": {
+    "B4Agent": "/docs/api/sdk/B4Agent",
+    "DescriptorRouteIndex": "/docs/api/core/DescriptorRouteIndex",
+    "RouteManifest": "/docs/api/core/RouteManifest",
+    "RouteDefinition": "/docs/api/core/RouteDefinition"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "descriptor",
+      "anchor": "member-descriptor",
+      "signature": "readonly descriptor: B4Agent | undefined;",
+      "description": ""
+    },
+    {
+      "name": "descriptorRouteIndex",
+      "anchor": "member-descriptorRouteIndex",
+      "signature": "readonly descriptorRouteIndex: DescriptorRouteIndex;",
+      "description": ""
+    },
+    {
+      "name": "loadDescription",
+      "anchor": "member-loadDescription",
+      "signature": "readonly loadDescription: (route: RouteDefinition) => Promise<string>;",
+      "description": ""
+    },
+    {
+      "name": "parentRouteDir",
+      "anchor": "member-parentRouteDir",
+      "signature": "readonly parentRouteDir: string;",
+      "description": ""
+    },
+    {
+      "name": "parentRouteId",
+      "anchor": "member-parentRouteId",
+      "signature": "readonly parentRouteId: string;",
+      "description": ""
+    },
+    {
+      "name": "routeManifest",
+      "anchor": "member-routeManifest",
+      "signature": "readonly routeManifest: RouteManifest;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

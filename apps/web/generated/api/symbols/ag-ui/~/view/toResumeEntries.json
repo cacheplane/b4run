@@ -1,0 +1,38 @@
+{
+  "id": "@b4run/ag-ui/view#toResumeEntries",
+  "name": "toResumeEntries",
+  "importPath": "@b4run/ag-ui/view",
+  "kind": "Function",
+  "href": "/docs/api/ag-ui/~/view/toResumeEntries",
+  "file": "symbols/ag-ui/~/view/toResumeEntries.json",
+  "source": "packages/ag-ui/src/view/resume.ts",
+  "summary": "The AG-UI 1.0 resume entries for a set of approval decisions, exactly as B4.run's resume expects them and as the CopilotKit connectors send them: once and always resolve the interrupt with that payload, deny cancels it (no payload), and the interrupt's single-use approval grant, when it carries one, is echoed at metadata.grant. Entries follow the order of interrupts. Pure: it reads nothing but its arguments. Every parked interrupt must be decided — a resume that leaves one out is refused — so until all are, the result is { ok: false, reason: \"undecided\" } naming the rest. A later decision for the same interrupt replaces an earlier one. ts const result = toResumeEntries(decisions, interrupts) if (result.ok) agent.runAgent({ resume: result.entries })",
+  "typeOnly": false,
+  "importStatement": "import { toResumeEntries } from \"@b4run/ag-ui/view\"",
+  "signatures": [
+    "export declare function toResumeEntries(decisions: readonly InterruptDecision[], interrupts: readonly ResumableInterrupt[]): ResumeEntriesResult;"
+  ],
+  "links": {
+    "InterruptDecision": "/docs/api/ag-ui/~/view/InterruptDecision",
+    "ResumableInterrupt": "/docs/api/ag-ui/~/view/ResumableInterrupt",
+    "ResumeEntriesResult": "/docs/api/ag-ui/~/view/ResumeEntriesResult"
+  },
+  "parameters": [
+    {
+      "name": "decisions",
+      "optional": false,
+      "type": "readonly InterruptDecision[]",
+      "description": ""
+    },
+    {
+      "name": "interrupts",
+      "optional": false,
+      "type": "readonly ResumableInterrupt[]",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "ResumeEntriesResult",
+  "examples": [],
+  "throws": []
+}

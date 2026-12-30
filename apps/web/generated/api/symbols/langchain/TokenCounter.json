@@ -1,0 +1,20 @@
+{
+  "id": "@b4run/langchain#TokenCounter",
+  "name": "TokenCounter",
+  "importPath": "@b4run/langchain",
+  "kind": "TypeAlias",
+  "href": "/docs/api/langchain/TokenCounter",
+  "file": "symbols/langchain/TokenCounter.json",
+  "source": "packages/langchain/src/summarization/hook.ts",
+  "summary": "Count text tokens synchronously or asynchronously.",
+  "typeOnly": true,
+  "importStatement": "import type { TokenCounter } from \"@b4run/langchain\"",
+  "signatures": [
+    "export type TokenCounter = (text: string) => number | Promise<number>;"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

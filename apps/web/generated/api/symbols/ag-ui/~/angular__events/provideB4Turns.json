@@ -1,0 +1,30 @@
+{
+  "id": "@b4run/ag-ui/angular/events#provideB4Turns",
+  "name": "provideB4Turns",
+  "importPath": "@b4run/ag-ui/angular/events",
+  "kind": "Function",
+  "href": "/docs/api/ag-ui/~/angular__events/provideB4Turns",
+  "file": "symbols/ag-ui/~/angular__events/provideB4Turns.json",
+  "source": "packages/ag-ui/src/angular/events/turns-store.ts",
+  "summary": "Provides a B4TurnsStore to a component's subtree (providers of the chat component), a route or an application. options may be a function, called in the injection context, so it can inject() the service that owns the stream.",
+  "typeOnly": false,
+  "importStatement": "import { provideB4Turns } from \"@b4run/ag-ui/angular/events\"",
+  "signatures": [
+    "export declare function provideB4Turns(options?: B4TurnsOptions | (() => B4TurnsOptions)): Provider;"
+  ],
+  "links": {
+    "B4TurnsOptions": "/docs/api/ag-ui/~/angular__events/B4TurnsOptions"
+  },
+  "parameters": [
+    {
+      "name": "options",
+      "optional": true,
+      "type": "B4TurnsOptions | (() => B4TurnsOptions)",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "Provider",
+  "examples": [],
+  "throws": []
+}

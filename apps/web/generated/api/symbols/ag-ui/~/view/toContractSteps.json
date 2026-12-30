@@ -1,0 +1,31 @@
+{
+  "id": "@b4run/ag-ui/view#toContractSteps",
+  "name": "toContractSteps",
+  "importPath": "@b4run/ag-ui/view",
+  "kind": "Function",
+  "href": "/docs/api/ag-ui/~/view/toContractSteps",
+  "file": "symbols/ag-ui/~/view/toContractSteps.json",
+  "source": "packages/ag-ui/src/view/tool-steps.ts",
+  "summary": "Every tool step of a thread view in b4.step contract shape, keyed by tool call id, nested subagent turns included. Statuses map to contract terms: pending, running and awaiting read running, done reads completed, and failed, denied and cancelled read as themselves. A failed step without a producer error carries the contract's default error. Times are the view's clock (epoch ms by default).",
+  "typeOnly": false,
+  "importStatement": "import { toContractSteps } from \"@b4run/ag-ui/view\"",
+  "signatures": [
+    "export declare function toContractSteps(view: TurnsView): Record<string, B4ToolStep>;"
+  ],
+  "links": {
+    "TurnsView": "/docs/api/ag-ui/~/view/TurnsView",
+    "B4ToolStep": "/docs/api/sdk/B4ToolStep"
+  },
+  "parameters": [
+    {
+      "name": "view",
+      "optional": false,
+      "type": "TurnsView",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "Record<string, B4ToolStep>",
+  "examples": [],
+  "throws": []
+}

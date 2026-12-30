@@ -1,0 +1,29 @@
+{
+  "id": "@b4run/testing#WorkspaceHarnessOptions",
+  "name": "WorkspaceHarnessOptions",
+  "importPath": "@b4run/testing",
+  "kind": "Interface",
+  "href": "/docs/api/testing/WorkspaceHarnessOptions",
+  "file": "symbols/testing/WorkspaceHarnessOptions.json",
+  "source": "packages/testing/src/workspace-harness.ts",
+  "summary": "Configure workspace permissions.",
+  "typeOnly": true,
+  "importStatement": "import type { WorkspaceHarnessOptions } from \"@b4run/testing\"",
+  "signatures": [
+    "export interface WorkspaceHarnessOptions {\n  readonly permissions?: PermissionsStore;\n}"
+  ],
+  "links": {
+    "PermissionsStore": "/docs/api/permissions/PermissionsStore"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "permissions",
+      "anchor": "member-permissions",
+      "signature": "readonly permissions?: PermissionsStore;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

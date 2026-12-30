@@ -1,0 +1,47 @@
+{
+  "id": "@b4run/permissions#RememberedRuleIntent",
+  "name": "RememberedRuleIntent",
+  "importPath": "@b4run/permissions",
+  "kind": "Interface",
+  "href": "/docs/api/permissions/RememberedRuleIntent",
+  "file": "symbols/permissions/RememberedRuleIntent.json",
+  "source": "packages/permissions/src/rule-intents.ts",
+  "summary": "Private runtime intent payload; never permission authority or caller config.",
+  "typeOnly": true,
+  "importStatement": "import type { RememberedRuleIntent } from \"@b4run/permissions\"",
+  "signatures": [
+    "export interface RememberedRuleIntent {\n  readonly operationId: string;\n  readonly revision: string;\n  readonly rules: readonly PermissionRule[];\n  readonly scopeId: string;\n}"
+  ],
+  "links": {
+    "PermissionRule": "/docs/api/permissions/PermissionRule"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "operationId",
+      "anchor": "member-operationId",
+      "signature": "readonly operationId: string;",
+      "description": ""
+    },
+    {
+      "name": "revision",
+      "anchor": "member-revision",
+      "signature": "readonly revision: string;",
+      "description": ""
+    },
+    {
+      "name": "rules",
+      "anchor": "member-rules",
+      "signature": "readonly rules: readonly PermissionRule[];",
+      "description": ""
+    },
+    {
+      "name": "scopeId",
+      "anchor": "member-scopeId",
+      "signature": "readonly scopeId: string;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

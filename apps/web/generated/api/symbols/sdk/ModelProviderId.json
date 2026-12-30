@@ -1,0 +1,25 @@
+{
+  "id": "@b4run/sdk#ModelProviderId",
+  "name": "ModelProviderId",
+  "importPath": "@b4run/sdk",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/ModelProviderId",
+  "file": "symbols/sdk/ModelProviderId.json",
+  "source": "packages/sdk/src/model-provider.ts",
+  "summary": "Name a built-in or custom model provider.",
+  "typeOnly": true,
+  "importStatement": "import type { ModelProviderId } from \"@b4run/sdk\"",
+  "signatures": [
+    "export type ModelProviderId = BuiltInModelProviderId | (string & {});"
+  ],
+  "links": {
+    "BuiltInModelProviderId": "/docs/api/sdk/BuiltInModelProviderId"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": [],
+  "aliases": [
+    "/docs/api/langchain/ModelProviderId"
+  ]
+}

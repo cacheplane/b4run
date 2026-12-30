@@ -1,0 +1,20 @@
+{
+  "id": "@b4run/sdk#MemoryScopeDimension",
+  "name": "MemoryScopeDimension",
+  "importPath": "@b4run/sdk",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/MemoryScopeDimension",
+  "file": "symbols/sdk/MemoryScopeDimension.json",
+  "source": "packages/sdk/src/memory.ts",
+  "summary": "Define one typed memory namespace dimension.",
+  "typeOnly": true,
+  "importStatement": "import type { MemoryScopeDimension } from \"@b4run/sdk\"",
+  "signatures": [
+    "export type MemoryScopeDimension = \"workspace\" | \"route\" | \"tenant\" | \"user\" | \"agent\";"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

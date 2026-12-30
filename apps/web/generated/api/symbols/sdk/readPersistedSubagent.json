@@ -1,0 +1,30 @@
+{
+  "id": "@b4run/sdk#readPersistedSubagent",
+  "name": "readPersistedSubagent",
+  "importPath": "@b4run/sdk",
+  "kind": "Function",
+  "href": "/docs/api/sdk/readPersistedSubagent",
+  "file": "symbols/sdk/readPersistedSubagent.json",
+  "source": "packages/sdk/src/persisted-turn.ts",
+  "summary": "A b4_subagent stamp, or undefined when any required field is missing or malformed.",
+  "typeOnly": false,
+  "importStatement": "import { readPersistedSubagent } from \"@b4run/sdk\"",
+  "signatures": [
+    "export declare function readPersistedSubagent(value: unknown): PersistedSubagent | undefined;"
+  ],
+  "links": {
+    "PersistedSubagent": "/docs/api/sdk/PersistedSubagent"
+  },
+  "parameters": [
+    {
+      "name": "value",
+      "optional": false,
+      "type": "unknown",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "PersistedSubagent | undefined",
+  "examples": [],
+  "throws": []
+}

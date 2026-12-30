@@ -1,0 +1,20 @@
+{
+  "id": "@b4run/sdk/agent-protocol#AspToolCallDelta",
+  "name": "AspToolCallDelta",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/AspToolCallDelta",
+  "file": "symbols/sdk/~/agent-protocol/AspToolCallDelta.json",
+  "source": "packages/sdk/src/agent-protocol/types.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { AspToolCallDelta } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type AspToolCallDelta = {\n    readonly type: \"tool-call-delta\";\n    readonly args: string;\n    readonly [key: string]: unknown;\n};"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

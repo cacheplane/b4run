@@ -1,0 +1,32 @@
+{
+  "id": "@b4run/langgraph/route-module#assertExactlyOneEntry",
+  "name": "assertExactlyOneEntry",
+  "importPath": "@b4run/langgraph/route-module",
+  "kind": "Function",
+  "href": "/docs/api/langgraph/~/route-module/assertExactlyOneEntry",
+  "file": "symbols/langgraph/~/route-module/assertExactlyOneEntry.json",
+  "source": "packages/langgraph/src/route-module.ts",
+  "summary": "Assert the runtime graph/workflow exclusivity rule.",
+  "typeOnly": false,
+  "importStatement": "import { assertExactlyOneEntry } from \"@b4run/langgraph/route-module\"",
+  "signatures": [
+    "export declare function assertExactlyOneEntry<TEntry>(module: RouteModule<TEntry> | (GraphRouteModule<TEntry> & WorkflowRouteModule<TEntry>)): asserts module is RouteModule<TEntry>;"
+  ],
+  "links": {
+    "RouteModule": "/docs/api/langgraph/~/route-module/RouteModule",
+    "GraphRouteModule": "/docs/api/langgraph/~/route-module/GraphRouteModule",
+    "WorkflowRouteModule": "/docs/api/langgraph/~/route-module/WorkflowRouteModule"
+  },
+  "parameters": [
+    {
+      "name": "module",
+      "optional": false,
+      "type": "RouteModule<TEntry> | (GraphRouteModule<TEntry> & WorkflowRouteModule<TEntry>)",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "asserts module is RouteModule<TEntry>",
+  "examples": [],
+  "throws": []
+}

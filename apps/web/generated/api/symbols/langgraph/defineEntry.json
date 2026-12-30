@@ -1,0 +1,33 @@
+{
+  "id": "@b4run/langgraph#defineEntry",
+  "name": "defineEntry",
+  "importPath": "@b4run/langgraph",
+  "kind": "Function",
+  "href": "/docs/api/langgraph/defineEntry",
+  "file": "symbols/langgraph/defineEntry.json",
+  "source": "packages/langgraph/src/define-entry.ts",
+  "summary": "Validate and return a graph-or-workflow route module unchanged.",
+  "typeOnly": false,
+  "importStatement": "import { defineEntry } from \"@b4run/langgraph\"",
+  "signatures": [
+    "export declare function defineEntry<TEntry, TModule extends RouteModule<TEntry>>(module: TModule): TModule;"
+  ],
+  "links": {
+    "RouteModule": "/docs/api/langgraph/RouteModule"
+  },
+  "parameters": [
+    {
+      "name": "module",
+      "optional": false,
+      "type": "TModule",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "TModule",
+  "examples": [],
+  "throws": [],
+  "aliases": [
+    "/docs/api/langgraph/~/define-entry/defineEntry"
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "id": "@b4run/sdk#B4MessageContent",
+  "name": "B4MessageContent",
+  "importPath": "@b4run/sdk",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/B4MessageContent",
+  "file": "symbols/sdk/B4MessageContent.json",
+  "source": "packages/sdk/src/content-parts.ts",
+  "summary": "What a user or tool message carries: plain text, or an ordered list of parts. A consumer handing parts to the protocol or to LangChain should copy the readonly array ([...parts]) rather than cast it.",
+  "typeOnly": true,
+  "importStatement": "import type { B4MessageContent } from \"@b4run/sdk\"",
+  "signatures": [
+    "export type B4MessageContent = string | readonly B4ContentPart[];"
+  ],
+  "links": {
+    "B4ContentPart": "/docs/api/sdk/B4ContentPart"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

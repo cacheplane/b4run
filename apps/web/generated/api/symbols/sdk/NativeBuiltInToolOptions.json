@@ -1,0 +1,27 @@
+{
+  "id": "@b4run/sdk#NativeBuiltInToolOptions",
+  "name": "NativeBuiltInToolOptions",
+  "importPath": "@b4run/sdk",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/NativeBuiltInToolOptions",
+  "file": "symbols/sdk/NativeBuiltInToolOptions.json",
+  "source": "packages/sdk/src/built-in-tools.ts",
+  "summary": "Additional provider-native options, forwarded unchanged as vendors extend their APIs.",
+  "typeOnly": true,
+  "importStatement": "import type { NativeBuiltInToolOptions } from \"@b4run/sdk\"",
+  "signatures": [
+    "export interface NativeBuiltInToolOptions {\n  readonly [option: string]: unknown;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "IndexSignature",
+      "anchor": "member-IndexSignature",
+      "signature": "readonly [option: string]: unknown;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

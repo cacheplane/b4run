@@ -1,0 +1,40 @@
+{
+  "id": "@b4run/langchain#buildOffloadFileName",
+  "name": "buildOffloadFileName",
+  "importPath": "@b4run/langchain",
+  "kind": "Function",
+  "href": "/docs/api/langchain/buildOffloadFileName",
+  "file": "symbols/langchain/buildOffloadFileName.json",
+  "source": "packages/langchain/src/offload/offload-store.ts",
+  "summary": "Deterministic offload filename. Keyed on the tool_call_id when present (unique per call in production; fixture-controlled in replay tests). Falls back to a content hash when no id is available — still deterministic and reproducible, since the caller controls the content.",
+  "typeOnly": false,
+  "importStatement": "import { buildOffloadFileName } from \"@b4run/langchain\"",
+  "signatures": [
+    "export declare function buildOffloadFileName(toolName: string, content: string, toolCallId?: string): string;"
+  ],
+  "links": {},
+  "parameters": [
+    {
+      "name": "toolName",
+      "optional": false,
+      "type": "string",
+      "description": ""
+    },
+    {
+      "name": "content",
+      "optional": false,
+      "type": "string",
+      "description": ""
+    },
+    {
+      "name": "toolCallId",
+      "optional": true,
+      "type": "string",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "string",
+  "examples": [],
+  "throws": []
+}

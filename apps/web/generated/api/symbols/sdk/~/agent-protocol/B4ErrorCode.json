@@ -1,0 +1,22 @@
+{
+  "id": "@b4run/sdk/agent-protocol#B4ErrorCode",
+  "name": "B4ErrorCode",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/B4ErrorCode",
+  "file": "symbols/sdk/~/agent-protocol/B4ErrorCode.json",
+  "source": "packages/sdk/src/agent-protocol/errors.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { B4ErrorCode } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type B4ErrorCode = (typeof B4_ERROR_CODES)[number];"
+  ],
+  "links": {
+    "B4_ERROR_CODES": "/docs/api/sdk/~/agent-protocol/B4_5fERROR_5fCODES"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

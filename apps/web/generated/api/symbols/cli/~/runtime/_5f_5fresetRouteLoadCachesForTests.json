@@ -1,0 +1,21 @@
+{
+  "id": "@b4run/cli/runtime#__resetRouteLoadCachesForTests",
+  "name": "__resetRouteLoadCachesForTests",
+  "importPath": "@b4run/cli/runtime",
+  "kind": "Function",
+  "href": "/docs/api/cli/~/runtime/_5f_5fresetRouteLoadCachesForTests",
+  "file": "symbols/cli/~/runtime/_5f_5fresetRouteLoadCachesForTests.json",
+  "source": "packages/cli/src/lib/runtime/execute-route.ts",
+  "summary": "Reset route-loader caches in tests.",
+  "typeOnly": false,
+  "importStatement": "import { __resetRouteLoadCachesForTests } from \"@b4run/cli/runtime\"",
+  "signatures": [
+    "export declare function __resetRouteLoadCachesForTests(): void;"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "returns": "void",
+  "examples": [],
+  "throws": []
+}

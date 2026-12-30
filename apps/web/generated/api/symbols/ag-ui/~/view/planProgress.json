@@ -1,0 +1,30 @@
+{
+  "id": "@b4run/ag-ui/view#planProgress",
+  "name": "planProgress",
+  "importPath": "@b4run/ag-ui/view",
+  "kind": "Function",
+  "href": "/docs/api/ag-ui/~/view/planProgress",
+  "file": "symbols/ag-ui/~/view/planProgress.json",
+  "source": "packages/ag-ui/src/view/activity-format.ts",
+  "summary": "How many plan items are done, of how many.",
+  "typeOnly": false,
+  "importStatement": "import { planProgress } from \"@b4run/ag-ui/view\"",
+  "signatures": [
+    "export declare function planProgress(todos: B4PlanActivityContent[\"todos\"]): {\n    done: number;\n    total: number;\n};"
+  ],
+  "links": {
+    "B4PlanActivityContent": "/docs/api/ag-ui/B4PlanActivityContent"
+  },
+  "parameters": [
+    {
+      "name": "todos",
+      "optional": false,
+      "type": "B4PlanActivityContent[\"todos\"]",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "{\n    done: number;\n    total: number;\n}",
+  "examples": [],
+  "throws": []
+}

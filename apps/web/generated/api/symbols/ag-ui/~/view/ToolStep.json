@@ -1,0 +1,141 @@
+{
+  "id": "@b4run/ag-ui/view#ToolStep",
+  "name": "ToolStep",
+  "importPath": "@b4run/ag-ui/view",
+  "kind": "Interface",
+  "href": "/docs/api/ag-ui/~/view/ToolStep",
+  "file": "symbols/ag-ui/~/view/ToolStep.json",
+  "source": "packages/ag-ui/src/view/turns.ts",
+  "summary": "One tool call with its streamed args, result text, non-text result parts (an image a tool rendered, live or restored), b4.step icon, label, sources and contract fields (toolKind, builtin, provider, queries, error, decision), timing and approval.",
+  "typeOnly": true,
+  "importStatement": "import type { ToolStep } from \"@b4run/ag-ui/view\"",
+  "signatures": [
+    "export interface ToolStep {\n  readonly approval?: ApprovalView;\n  readonly args: string;\n  readonly builtin?: string;\n  readonly decision?: B4ToolStep[\"decision\"];\n  readonly error?: NonNullable<B4ToolStep[\"error\"]>;\n  readonly icon?: string;\n  readonly id: string;\n  readonly kind: \"tool\";\n  readonly label?: string;\n  readonly name: string;\n  readonly parts?: readonly B4MediaPart[];\n  readonly provider?: string;\n  readonly queries?: readonly string[];\n  readonly result?: string;\n  readonly settledAt?: number;\n  readonly sources?: readonly StepSource[];\n  readonly startedAt: number;\n  readonly status: StepStatus;\n  readonly toolKind?: B4ToolStep[\"kind\"];\n}"
+  ],
+  "links": {
+    "StepStatus": "/docs/api/ag-ui/~/view/StepStatus",
+    "B4MediaPart": "/docs/api/sdk/B4MediaPart",
+    "StepSource": "/docs/api/ag-ui/~/view/StepSource",
+    "B4ToolStep": "/docs/api/sdk/B4ToolStep",
+    "ApprovalView": "/docs/api/ag-ui/~/view/ApprovalView"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "approval",
+      "anchor": "member-approval",
+      "signature": "readonly approval?: ApprovalView;",
+      "description": ""
+    },
+    {
+      "name": "args",
+      "anchor": "member-args",
+      "signature": "readonly args: string;",
+      "description": "The arguments text streamed so far."
+    },
+    {
+      "name": "builtin",
+      "anchor": "member-builtin",
+      "signature": "readonly builtin?: string;",
+      "description": "The provider built-in the call is (`web_search`, …), from `b4.step`."
+    },
+    {
+      "name": "decision",
+      "anchor": "member-decision",
+      "signature": "readonly decision?: B4ToolStep[\"decision\"];",
+      "description": "The approval decision that settled the call, from `b4.step`."
+    },
+    {
+      "name": "error",
+      "anchor": "member-error",
+      "signature": "readonly error?: NonNullable<B4ToolStep[\"error\"]>;",
+      "description": "The producer's error for a failed step, when it sent one."
+    },
+    {
+      "name": "icon",
+      "anchor": "member-icon",
+      "signature": "readonly icon?: string;",
+      "description": ""
+    },
+    {
+      "name": "id",
+      "anchor": "member-id",
+      "signature": "readonly id: string;",
+      "description": ""
+    },
+    {
+      "name": "kind",
+      "anchor": "member-kind",
+      "signature": "readonly kind: \"tool\";",
+      "description": ""
+    },
+    {
+      "name": "label",
+      "anchor": "member-label",
+      "signature": "readonly label?: string;",
+      "description": "The server's `b4.step` label, when one arrived; a client falls back on the tool name."
+    },
+    {
+      "name": "name",
+      "anchor": "member-name",
+      "signature": "readonly name: string;",
+      "description": ""
+    },
+    {
+      "name": "parts",
+      "anchor": "member-parts",
+      "signature": "readonly parts?: readonly B4MediaPart[];",
+      "description": "The result's non-text parts (an image a chart tool rendered), in order;\npresent only when the result carried any, live or restored."
+    },
+    {
+      "name": "provider",
+      "anchor": "member-provider",
+      "signature": "readonly provider?: string;",
+      "description": "The model provider that ran a `provider` call (`openai`, …), from `b4.step`."
+    },
+    {
+      "name": "queries",
+      "anchor": "member-queries",
+      "signature": "readonly queries?: readonly string[];",
+      "description": "The queries the call ran, from `b4.step`."
+    },
+    {
+      "name": "result",
+      "anchor": "member-result",
+      "signature": "readonly result?: string;",
+      "description": "The result's text: a string result, or the text parts of a part list joined."
+    },
+    {
+      "name": "settledAt",
+      "anchor": "member-settledAt",
+      "signature": "readonly settledAt?: number;",
+      "description": ""
+    },
+    {
+      "name": "sources",
+      "anchor": "member-sources",
+      "signature": "readonly sources?: readonly StepSource[];",
+      "description": ""
+    },
+    {
+      "name": "startedAt",
+      "anchor": "member-startedAt",
+      "signature": "readonly startedAt: number;",
+      "description": ""
+    },
+    {
+      "name": "status",
+      "anchor": "member-status",
+      "signature": "readonly status: StepStatus;",
+      "description": ""
+    },
+    {
+      "name": "toolKind",
+      "anchor": "member-toolKind",
+      "signature": "readonly toolKind?: B4ToolStep[\"kind\"];",
+      "description": "`provider` when the model provider ran the call (a built-in web search); absent for the agent's own tools."
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

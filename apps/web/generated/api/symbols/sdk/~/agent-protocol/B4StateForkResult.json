@@ -1,0 +1,35 @@
+{
+  "id": "@b4run/sdk/agent-protocol#B4StateForkResult",
+  "name": "B4StateForkResult",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/~/agent-protocol/B4StateForkResult",
+  "file": "symbols/sdk/~/agent-protocol/B4StateForkResult.json",
+  "source": "packages/sdk/src/agent-protocol/metadata.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { B4StateForkResult } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export interface B4StateForkResult {\n  readonly runId: CanonicalId;\n  readonly threadId: CanonicalId;\n}"
+  ],
+  "links": {
+    "CanonicalId": "/docs/api/sdk/~/agent-protocol/CanonicalId"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "runId",
+      "anchor": "member-runId",
+      "signature": "readonly runId: CanonicalId;",
+      "description": ""
+    },
+    {
+      "name": "threadId",
+      "anchor": "member-threadId",
+      "signature": "readonly threadId: CanonicalId;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

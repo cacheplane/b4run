@@ -1,0 +1,29 @@
+{
+  "id": "@b4run/postgres-storage/node#NodePostgresRunAdmissionOptions",
+  "name": "NodePostgresRunAdmissionOptions",
+  "importPath": "@b4run/postgres-storage/node",
+  "kind": "Interface",
+  "href": "/docs/api/postgres-storage/~/node/NodePostgresRunAdmissionOptions",
+  "file": "symbols/postgres-storage/~/node/NodePostgresRunAdmissionOptions.json",
+  "source": "packages/postgres-storage/src/node.ts",
+  "summary": "Admission options with a Node connection-string convenience.",
+  "typeOnly": true,
+  "importStatement": "import type { NodePostgresRunAdmissionOptions } from \"@b4run/postgres-storage/node\"",
+  "signatures": [
+    "export interface NodePostgresRunAdmissionOptions extends PostgresRunAdmissionOptions {\n  readonly connectionString?: string;\n}"
+  ],
+  "links": {
+    "PostgresRunAdmissionOptions": "/docs/api/postgres-storage/~/node/PostgresRunAdmissionOptions"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "connectionString",
+      "anchor": "member-connectionString",
+      "signature": "readonly connectionString?: string;",
+      "description": "Connection string used only when no pool is supplied."
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

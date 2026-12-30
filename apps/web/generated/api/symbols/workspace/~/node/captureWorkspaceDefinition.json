@@ -1,0 +1,43 @@
+{
+  "id": "@b4run/workspace/node#captureWorkspaceDefinition",
+  "name": "captureWorkspaceDefinition",
+  "importPath": "@b4run/workspace/node",
+  "kind": "Function",
+  "href": "/docs/api/workspace/~/node/captureWorkspaceDefinition",
+  "file": "symbols/workspace/~/node/captureWorkspaceDefinition.json",
+  "source": "packages/workspace/src/managed-workspace-node.ts",
+  "summary": "Capture declared source and validate creation options.",
+  "typeOnly": false,
+  "importStatement": "import { captureWorkspaceDefinition } from \"@b4run/workspace/node\"",
+  "signatures": [
+    "export declare function captureWorkspaceDefinition(appRoot: string, definition: WorkspaceDefinition, options?: {\n    readonly signal?: AbortSignal;\n}): Promise<CapturedWorkspaceDefinition>;"
+  ],
+  "links": {
+    "WorkspaceDefinition": "/docs/api/workspace/WorkspaceDefinition",
+    "CapturedWorkspaceDefinition": "/docs/api/workspace/CapturedWorkspaceDefinition"
+  },
+  "parameters": [
+    {
+      "name": "appRoot",
+      "optional": false,
+      "type": "string",
+      "description": ""
+    },
+    {
+      "name": "definition",
+      "optional": false,
+      "type": "WorkspaceDefinition",
+      "description": ""
+    },
+    {
+      "name": "options",
+      "optional": true,
+      "type": "{\n    readonly signal?: AbortSignal;\n}",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "Promise<CapturedWorkspaceDefinition>",
+  "examples": [],
+  "throws": []
+}

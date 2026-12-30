@@ -1,0 +1,31 @@
+{
+  "id": "@b4run/postgres-storage/node#createPostgresRunAdmission",
+  "name": "createPostgresRunAdmission",
+  "importPath": "@b4run/postgres-storage/node",
+  "kind": "Function",
+  "href": "/docs/api/postgres-storage/~/node/createPostgresRunAdmission",
+  "file": "symbols/postgres-storage/~/node/createPostgresRunAdmission.json",
+  "source": "packages/postgres-storage/src/node.ts",
+  "summary": "Build shared request ownership, optionally from a connection string.",
+  "typeOnly": false,
+  "importStatement": "import { createPostgresRunAdmission } from \"@b4run/postgres-storage/node\"",
+  "signatures": [
+    "export declare function createPostgresRunAdmission(options?: NodePostgresRunAdmissionOptions): PostgresRunAdmission;"
+  ],
+  "links": {
+    "NodePostgresRunAdmissionOptions": "/docs/api/postgres-storage/~/node/NodePostgresRunAdmissionOptions",
+    "PostgresRunAdmission": "/docs/api/postgres-storage/~/node/PostgresRunAdmission"
+  },
+  "parameters": [
+    {
+      "name": "options",
+      "optional": true,
+      "type": "NodePostgresRunAdmissionOptions",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "PostgresRunAdmission",
+  "examples": [],
+  "throws": []
+}

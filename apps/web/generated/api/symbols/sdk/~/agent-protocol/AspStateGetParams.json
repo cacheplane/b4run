@@ -1,0 +1,22 @@
+{
+  "id": "@b4run/sdk/agent-protocol#AspStateGetParams",
+  "name": "AspStateGetParams",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/AspStateGetParams",
+  "file": "symbols/sdk/~/agent-protocol/AspStateGetParams.json",
+  "source": "packages/sdk/src/agent-protocol/types.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { AspStateGetParams } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type AspStateGetParams = {\n    readonly namespace: AspNamespace;\n    readonly keys?: readonly string[];\n};"
+  ],
+  "links": {
+    "AspNamespace": "/docs/api/sdk/~/agent-protocol/AspNamespace"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

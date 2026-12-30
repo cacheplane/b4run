@@ -1,0 +1,48 @@
+{
+  "id": "@b4run/sdk#settleOpenSteps",
+  "name": "settleOpenSteps",
+  "importPath": "@b4run/sdk",
+  "kind": "Function",
+  "href": "/docs/api/sdk/settleOpenSteps",
+  "file": "symbols/sdk/settleOpenSteps.json",
+  "source": "packages/sdk/src/tool-step.ts",
+  "summary": "Settles every open (running) step at the end of a run: failed on a run error, cancelled on a cancelled or interrupted run. Ids in keepOpen (the pending tool calls of an interrupt) stay running. Returns a new record.",
+  "typeOnly": false,
+  "importStatement": "import { settleOpenSteps } from \"@b4run/sdk\"",
+  "signatures": [
+    "export declare function settleOpenSteps(steps: Readonly<Record<string, B4ToolStep>>, outcome: \"failed\" | \"cancelled\", keepOpen: ReadonlySet<string>, at: number): Record<string, B4ToolStep>;"
+  ],
+  "links": {
+    "B4ToolStep": "/docs/api/sdk/B4ToolStep"
+  },
+  "parameters": [
+    {
+      "name": "steps",
+      "optional": false,
+      "type": "Readonly<Record<string, B4ToolStep>>",
+      "description": ""
+    },
+    {
+      "name": "outcome",
+      "optional": false,
+      "type": "\"failed\" | \"cancelled\"",
+      "description": ""
+    },
+    {
+      "name": "keepOpen",
+      "optional": false,
+      "type": "ReadonlySet<string>",
+      "description": ""
+    },
+    {
+      "name": "at",
+      "optional": false,
+      "type": "number",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "Record<string, B4ToolStep>",
+  "examples": [],
+  "throws": []
+}

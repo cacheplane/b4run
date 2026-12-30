@@ -1,0 +1,22 @@
+{
+  "id": "@b4run/workspace#ReadOnlyFilesystemBackend",
+  "name": "ReadOnlyFilesystemBackend",
+  "importPath": "@b4run/workspace",
+  "kind": "TypeAlias",
+  "href": "/docs/api/workspace/ReadOnlyFilesystemBackend",
+  "file": "symbols/workspace/ReadOnlyFilesystemBackend.json",
+  "source": "packages/workspace/src/sandbox-types.ts",
+  "summary": "The read-only projection of a workspace filesystem. lstat, readBinaryFile and statFile are REQUIRED here, unlike on FilesystemBackend: a surface built for inspection has no reason to omit the metadata inspection needs, so inspectWorkspace can never fail against one for a missing capability.",
+  "typeOnly": true,
+  "importStatement": "import type { ReadOnlyFilesystemBackend } from \"@b4run/workspace\"",
+  "signatures": [
+    "export type ReadOnlyFilesystemBackend = Readonly<Pick<Required<FilesystemBackend>, \"lstat\" | \"readFile\" | \"readBinaryFile\" | \"listDir\" | \"statFile\"> & Pick<FilesystemBackend, \"walkTree\" | \"readBinaryFiles\">>;"
+  ],
+  "links": {
+    "FilesystemBackend": "/docs/api/workspace/FilesystemBackend"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

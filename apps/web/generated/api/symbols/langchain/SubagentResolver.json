@@ -1,0 +1,22 @@
+{
+  "id": "@b4run/langchain#SubagentResolver",
+  "name": "SubagentResolver",
+  "importPath": "@b4run/langchain",
+  "kind": "TypeAlias",
+  "href": "/docs/api/langchain/SubagentResolver",
+  "file": "symbols/langchain/SubagentResolver.json",
+  "source": "packages/langchain/src/subagent-tool-bridge.ts",
+  "summary": "Resolve an allowed task request to a child graph or rejection.",
+  "typeOnly": true,
+  "importStatement": "import type { SubagentResolver } from \"@b4run/langchain\"",
+  "signatures": [
+    "export type SubagentResolver = (request: {\n    readonly callId: string;\n    readonly name: string;\n    readonly input: string;\n    readonly config: RunnableConfig;\n}) => Promise<{\n    readonly ok: true;\n    readonly child: ResolvedSubagentGraph;\n} | {\n    readonly ok: false;\n    readonly message: string;\n}>;"
+  ],
+  "links": {
+    "ResolvedSubagentGraph": "/docs/api/langchain/ResolvedSubagentGraph"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

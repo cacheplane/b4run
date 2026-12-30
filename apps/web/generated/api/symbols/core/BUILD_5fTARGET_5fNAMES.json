@@ -1,0 +1,20 @@
+{
+  "id": "@b4run/core#BUILD_TARGET_NAMES",
+  "name": "BUILD_TARGET_NAMES",
+  "importPath": "@b4run/core",
+  "kind": "Variable",
+  "href": "/docs/api/core/BUILD_5fTARGET_5fNAMES",
+  "file": "symbols/core/BUILD_5fTARGET_5fNAMES.json",
+  "source": "packages/core/src/build-targets.ts",
+  "summary": "The names b4 build accepts in config.build.targets. This tuple is the single source of truth for the target names: the BuildTargetName union that types B4Config.build.targets is derived from it, and the CLI's target registry is typed as a Record over that union, so adding a target to one side without the other is a compile error rather than a drift that surfaces at build time.",
+  "typeOnly": false,
+  "importStatement": "import { BUILD_TARGET_NAMES } from \"@b4run/core\"",
+  "signatures": [
+    "export declare const BUILD_TARGET_NAMES: readonly [\"node\", \"langsmith\", \"hono\", \"vercel\"];"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

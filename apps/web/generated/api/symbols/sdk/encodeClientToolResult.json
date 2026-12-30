@@ -1,0 +1,30 @@
+{
+  "id": "@b4run/sdk#encodeClientToolResult",
+  "name": "encodeClientToolResult",
+  "importPath": "@b4run/sdk",
+  "kind": "Function",
+  "href": "/docs/api/sdk/encodeClientToolResult",
+  "file": "symbols/sdk/encodeClientToolResult.json",
+  "source": "packages/sdk/src/client-tool-calls.ts",
+  "summary": "How a store keeps a part-list result in its text column: a self-describing JSON envelope. Text is stored as itself, so rows written before parts existed need nothing. Decoding admits only an envelope whose parts is a structurally valid list; anything else is the text it is.",
+  "typeOnly": false,
+  "importStatement": "import { encodeClientToolResult } from \"@b4run/sdk\"",
+  "signatures": [
+    "export declare function encodeClientToolResult(result: B4MessageContent): string;"
+  ],
+  "links": {
+    "B4MessageContent": "/docs/api/sdk/B4MessageContent"
+  },
+  "parameters": [
+    {
+      "name": "result",
+      "optional": false,
+      "type": "B4MessageContent",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "string",
+  "examples": [],
+  "throws": []
+}

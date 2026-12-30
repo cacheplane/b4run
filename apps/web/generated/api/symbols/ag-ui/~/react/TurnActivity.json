@@ -1,0 +1,36 @@
+{
+  "id": "@b4run/ag-ui/react#TurnActivity",
+  "name": "TurnActivity",
+  "importPath": "@b4run/ag-ui/react",
+  "kind": "Function",
+  "href": "/docs/api/ag-ui/~/react/TurnActivity",
+  "file": "symbols/ag-ui/~/react/TurnActivity.json",
+  "source": "packages/ag-ui/src/react/activity/TurnActivity.tsx",
+  "summary": "The summary line plus the step list for one turn (spec §3 TurnActivity).",
+  "typeOnly": false,
+  "importStatement": "import { TurnActivity } from \"@b4run/ag-ui/react\"",
+  "signatures": [
+    "export declare function TurnActivity(input: TurnActivityProps): ReactElement;"
+  ],
+  "links": {
+    "TurnActivityProps": "/docs/api/ag-ui/~/react/TurnActivityProps"
+  },
+  "parameters": [
+    {
+      "name": "{ turn, labels, renderStep, now, nested, }",
+      "optional": false,
+      "type": "",
+      "description": ""
+    },
+    {
+      "name": "input",
+      "optional": false,
+      "type": "TurnActivityProps",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "ReactElement",
+  "examples": [],
+  "throws": []
+}

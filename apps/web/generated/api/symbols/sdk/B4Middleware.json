@@ -1,0 +1,23 @@
+{
+  "id": "@b4run/sdk#B4Middleware",
+  "name": "B4Middleware",
+  "importPath": "@b4run/sdk",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/B4Middleware",
+  "file": "symbols/sdk/B4Middleware.json",
+  "source": "packages/sdk/src/middleware.ts",
+  "summary": "A middleware export: either the plain handler function or a MiddlewareDefinition with lifecycle hooks.",
+  "typeOnly": true,
+  "importStatement": "import type { B4Middleware } from \"@b4run/sdk\"",
+  "signatures": [
+    "export type B4Middleware = MiddlewareHandler | MiddlewareDefinition;"
+  ],
+  "links": {
+    "MiddlewareHandler": "/docs/api/sdk/MiddlewareHandler",
+    "MiddlewareDefinition": "/docs/api/sdk/MiddlewareDefinition"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

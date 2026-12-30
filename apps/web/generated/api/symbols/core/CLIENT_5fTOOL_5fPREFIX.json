@@ -1,0 +1,20 @@
+{
+  "id": "@b4run/core#CLIENT_TOOL_PREFIX",
+  "name": "CLIENT_TOOL_PREFIX",
+  "importPath": "@b4run/core",
+  "kind": "Variable",
+  "href": "/docs/api/core/CLIENT_5fTOOL_5fPREFIX",
+  "file": "symbols/core/CLIENT_5fTOOL_5fPREFIX.json",
+  "source": "packages/core/src/capabilities/client-tools.ts",
+  "summary": "Model-visible prefix for every client tool: foo becomes client_foo.",
+  "typeOnly": false,
+  "importStatement": "import { CLIENT_TOOL_PREFIX } from \"@b4run/core\"",
+  "signatures": [
+    "export declare const CLIENT_TOOL_PREFIX = \"client_\";"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

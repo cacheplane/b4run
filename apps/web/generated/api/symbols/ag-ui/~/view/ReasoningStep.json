@@ -1,0 +1,63 @@
+{
+  "id": "@b4run/ag-ui/view#ReasoningStep",
+  "name": "ReasoningStep",
+  "importPath": "@b4run/ag-ui/view",
+  "kind": "Interface",
+  "href": "/docs/api/ag-ui/~/view/ReasoningStep",
+  "file": "symbols/ag-ui/~/view/ReasoningStep.json",
+  "source": "packages/ag-ui/src/view/turns.ts",
+  "summary": "One reasoning span and its text, streaming or done.",
+  "typeOnly": true,
+  "importStatement": "import type { ReasoningStep } from \"@b4run/ag-ui/view\"",
+  "signatures": [
+    "export interface ReasoningStep {\n  readonly id: string;\n  readonly kind: \"reasoning\";\n  readonly messageId?: string;\n  readonly settledAt?: number;\n  readonly startedAt: number;\n  readonly status: \"streaming\" | \"done\";\n  readonly text: string;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "id",
+      "anchor": "member-id",
+      "signature": "readonly id: string;",
+      "description": "The span's id (`REASONING_START`), or the message's when no span framed it."
+    },
+    {
+      "name": "kind",
+      "anchor": "member-kind",
+      "signature": "readonly kind: \"reasoning\";",
+      "description": ""
+    },
+    {
+      "name": "messageId",
+      "anchor": "member-messageId",
+      "signature": "readonly messageId?: string;",
+      "description": "The reasoning message currently streaming inside the span, when it has\nits own id. Routing only; renderers should ignore it. Overwritten when a\nspan carries a second message."
+    },
+    {
+      "name": "settledAt",
+      "anchor": "member-settledAt",
+      "signature": "readonly settledAt?: number;",
+      "description": "When the span ended. Absent while streaming, and for a span that started\nand ended at the same instant: a restored thread replays each span at its\nmessage's checkpoint time, so its length is unknown, not zero."
+    },
+    {
+      "name": "startedAt",
+      "anchor": "member-startedAt",
+      "signature": "readonly startedAt: number;",
+      "description": ""
+    },
+    {
+      "name": "status",
+      "anchor": "member-status",
+      "signature": "readonly status: \"streaming\" | \"done\";",
+      "description": ""
+    },
+    {
+      "name": "text",
+      "anchor": "member-text",
+      "signature": "readonly text: string;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

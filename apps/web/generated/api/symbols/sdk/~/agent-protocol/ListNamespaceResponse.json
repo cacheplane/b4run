@@ -1,0 +1,20 @@
+{
+  "id": "@b4run/sdk/agent-protocol#ListNamespaceResponse",
+  "name": "ListNamespaceResponse",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/ListNamespaceResponse",
+  "file": "symbols/sdk/~/agent-protocol/ListNamespaceResponse.json",
+  "source": "packages/sdk/src/agent-protocol/types.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { ListNamespaceResponse } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type ListNamespaceResponse = readonly (readonly string[])[];"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

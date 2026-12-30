@@ -1,0 +1,30 @@
+{
+  "id": "@b4run/ag-ui#fromRunAgentInput",
+  "name": "fromRunAgentInput",
+  "importPath": "@b4run/ag-ui",
+  "kind": "Function",
+  "href": "/docs/api/ag-ui/fromRunAgentInput",
+  "file": "symbols/ag-ui/fromRunAgentInput.json",
+  "source": "packages/ag-ui/src/inbound.ts",
+  "summary": "Map an AG-UI RunAgentInput to a B4.run run input. Messages are translated structurally (reasoning/activity history is dropped, not replayed as assistant speech); a resume array becomes vocabulary-agnostic B4.run resume requests (see fromAguiResume). tools/state/context are not interpreted in v1 - reach them via raw.",
+  "typeOnly": false,
+  "importStatement": "import { fromRunAgentInput } from \"@b4run/ag-ui\"",
+  "signatures": [
+    "export declare function fromRunAgentInput(input: RunAgentInput): B4RunInput;"
+  ],
+  "links": {
+    "B4RunInput": "/docs/api/ag-ui/B4RunInput"
+  },
+  "parameters": [
+    {
+      "name": "input",
+      "optional": false,
+      "type": "RunAgentInput",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "B4RunInput",
+  "examples": [],
+  "throws": []
+}

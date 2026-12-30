@@ -1,0 +1,22 @@
+{
+  "id": "@b4run/sdk/agent-protocol#AGENT_PROTOCOL_DEFINITIONS",
+  "name": "AGENT_PROTOCOL_DEFINITIONS",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "Variable",
+  "href": "/docs/api/sdk/~/agent-protocol/AGENT_5fPROTOCOL_5fDEFINITIONS",
+  "file": "symbols/sdk/~/agent-protocol/AGENT_5fPROTOCOL_5fDEFINITIONS.json",
+  "source": "packages/sdk/src/agent-protocol/schema.ts",
+  "summary": "",
+  "typeOnly": false,
+  "importStatement": "import { AGENT_PROTOCOL_DEFINITIONS } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export declare const AGENT_PROTOCOL_DEFINITIONS: Readonly<Record<string, ContractSchema>>;"
+  ],
+  "links": {
+    "ContractSchema": "/docs/api/sdk/~/agent-protocol/ContractSchema"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

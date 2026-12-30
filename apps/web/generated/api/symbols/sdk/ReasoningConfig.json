@@ -1,0 +1,36 @@
+{
+  "id": "@b4run/sdk#ReasoningConfig",
+  "name": "ReasoningConfig",
+  "importPath": "@b4run/sdk",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/ReasoningConfig",
+  "file": "symbols/sdk/ReasoningConfig.json",
+  "source": "packages/sdk/src/agent.ts",
+  "summary": "Reasoning controls, keyed by provider. Only the sub-object for the route's resolved provider is read; a sub-object for another provider fails the route when its model is built, so a misplaced setting is never silently ignored.",
+  "typeOnly": true,
+  "importStatement": "import type { ReasoningConfig } from \"@b4run/sdk\"",
+  "signatures": [
+    "export interface ReasoningConfig {\n  readonly anthropic?: AnthropicReasoningConfig;\n  readonly openai?: OpenAIReasoningConfig;\n}"
+  ],
+  "links": {
+    "OpenAIReasoningConfig": "/docs/api/sdk/OpenAIReasoningConfig",
+    "AnthropicReasoningConfig": "/docs/api/sdk/AnthropicReasoningConfig"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "anthropic",
+      "anchor": "member-anthropic",
+      "signature": "readonly anthropic?: AnthropicReasoningConfig;",
+      "description": ""
+    },
+    {
+      "name": "openai",
+      "anchor": "member-openai",
+      "signature": "readonly openai?: OpenAIReasoningConfig;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

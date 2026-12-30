@@ -1,0 +1,20 @@
+{
+  "id": "@b4run/sdk#B4MediaPartType",
+  "name": "B4MediaPartType",
+  "importPath": "@b4run/sdk",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/B4MediaPartType",
+  "file": "symbols/sdk/B4MediaPartType.json",
+  "source": "packages/sdk/src/content-parts.ts",
+  "summary": "Name the four media part types.",
+  "typeOnly": true,
+  "importStatement": "import type { B4MediaPartType } from \"@b4run/sdk\"",
+  "signatures": [
+    "export type B4MediaPartType = \"image\" | \"audio\" | \"video\" | \"document\";"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

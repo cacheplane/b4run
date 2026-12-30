@@ -1,0 +1,23 @@
+{
+  "id": "@b4run/sdk#B4Principal",
+  "name": "B4Principal",
+  "importPath": "@b4run/sdk",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/B4Principal",
+  "file": "symbols/sdk/B4Principal.json",
+  "source": "packages/sdk/src/auth.ts",
+  "summary": "The app's principal type: from B4Register when typegen has declared it, else B4PrincipalShape.",
+  "typeOnly": true,
+  "importStatement": "import type { B4Principal } from \"@b4run/sdk\"",
+  "signatures": [
+    "export type B4Principal = B4Register extends {\n    readonly principal: infer P;\n} ? P : B4PrincipalShape;"
+  ],
+  "links": {
+    "B4Register": "/docs/api/sdk/B4Register",
+    "B4PrincipalShape": "/docs/api/sdk/B4PrincipalShape"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

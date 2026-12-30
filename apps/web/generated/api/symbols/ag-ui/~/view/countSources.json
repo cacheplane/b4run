@@ -1,0 +1,30 @@
+{
+  "id": "@b4run/ag-ui/view#countSources",
+  "name": "countSources",
+  "importPath": "@b4run/ag-ui/view",
+  "kind": "Function",
+  "href": "/docs/api/ag-ui/~/view/countSources",
+  "file": "symbols/ag-ui/~/view/countSources.json",
+  "source": "packages/ag-ui/src/view/activity-format.ts",
+  "summary": "Sources cited by this turn's tool steps and every nested subagent turn's.",
+  "typeOnly": false,
+  "importStatement": "import { countSources } from \"@b4run/ag-ui/view\"",
+  "signatures": [
+    "export declare function countSources(turn: TurnView): number;"
+  ],
+  "links": {
+    "TurnView": "/docs/api/ag-ui/~/view/TurnView"
+  },
+  "parameters": [
+    {
+      "name": "turn",
+      "optional": false,
+      "type": "TurnView",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "number",
+  "examples": [],
+  "throws": []
+}

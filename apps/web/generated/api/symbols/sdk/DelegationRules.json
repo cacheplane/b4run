@@ -1,0 +1,22 @@
+{
+  "id": "@b4run/sdk#DelegationRules",
+  "name": "DelegationRules",
+  "importPath": "@b4run/sdk",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/DelegationRules",
+  "file": "symbols/sdk/DelegationRules.json",
+  "source": "packages/sdk/src/agent.ts",
+  "summary": "Map subagent names to delegation policy.",
+  "typeOnly": true,
+  "importStatement": "import type { DelegationRules } from \"@b4run/sdk\"",
+  "signatures": [
+    "export type DelegationRules<Name extends string> = [Name] extends [never] ? Readonly<Record<string, never>> : Partial<Record<Name, DelegationRule>>;"
+  ],
+  "links": {
+    "DelegationRule": "/docs/api/sdk/DelegationRule"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

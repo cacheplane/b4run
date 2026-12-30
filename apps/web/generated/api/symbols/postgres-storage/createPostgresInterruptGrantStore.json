@@ -1,0 +1,31 @@
+{
+  "id": "@b4run/postgres-storage#createPostgresInterruptGrantStore",
+  "name": "createPostgresInterruptGrantStore",
+  "importPath": "@b4run/postgres-storage",
+  "kind": "Function",
+  "href": "/docs/api/postgres-storage/createPostgresInterruptGrantStore",
+  "file": "symbols/postgres-storage/createPostgresInterruptGrantStore.json",
+  "source": "packages/postgres-storage/src/interrupt-grants.ts",
+  "summary": "A Postgres-backed interrupt-grant store. The whole point of this implementation over the in-process memory store is that the atomicity is the DATABASE's. createMemoryInterruptGrantStore gets single-use for free from the JS event loop, which buys nothing the moment there are two instances or one restart; here consume is a conditional UPDATE … WHERE consumed_at IS NULL AND voided_at IS NULL, and the row count that statement returns IS the answer to \"did I win\". There is deliberately no read-before-write anywhere in consume: a SELECT that decided the winner would be a check-then-act with a window between the two halves, which is precisely the replay this store exists to refuse. The re-SELECT that follows a zero-row UPDATE is not that check. It runs only after the decision has already been made against this caller, and it exists solely to tell a LOSER *why* it lost — \"already_consumed\" (with the recorded decision, so a double-submitting UI can render \"already approved\" rather than re-prompting), \"voided\", or \"missing\".",
+  "typeOnly": false,
+  "importStatement": "import { createPostgresInterruptGrantStore } from \"@b4run/postgres-storage\"",
+  "signatures": [
+    "export declare function createPostgresInterruptGrantStore(options?: PostgresInterruptGrantStoreOptions): PostgresInterruptGrantStore;"
+  ],
+  "links": {
+    "PostgresInterruptGrantStoreOptions": "/docs/api/postgres-storage/PostgresInterruptGrantStoreOptions",
+    "PostgresInterruptGrantStore": "/docs/api/postgres-storage/PostgresInterruptGrantStore"
+  },
+  "parameters": [
+    {
+      "name": "options",
+      "optional": true,
+      "type": "PostgresInterruptGrantStoreOptions",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "PostgresInterruptGrantStore",
+  "examples": [],
+  "throws": []
+}

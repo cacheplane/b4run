@@ -1,0 +1,31 @@
+{
+  "id": "@b4run/memory/browse#utcDayAfter",
+  "name": "utcDayAfter",
+  "importPath": "@b4run/memory/browse",
+  "kind": "Function",
+  "href": "/docs/api/memory/~/browse/utcDayAfter",
+  "file": "symbols/memory/~/browse/utcDayAfter.json",
+  "source": "packages/memory/src/browse-range.ts",
+  "summary": "EXCLUSIVE upper bound of a UTC day — the next day's start. UTC has no DST, so adding 24h is exact.",
+  "typeOnly": false,
+  "importStatement": "import { utcDayAfter } from \"@b4run/memory/browse\"",
+  "signatures": [
+    "export declare function utcDayAfter(day: string): string;"
+  ],
+  "links": {},
+  "parameters": [
+    {
+      "name": "day",
+      "optional": false,
+      "type": "string",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "string",
+  "examples": [],
+  "throws": [],
+  "aliases": [
+    "/docs/api/memory/utcDayAfter"
+  ]
+}

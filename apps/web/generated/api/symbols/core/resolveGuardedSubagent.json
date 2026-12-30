@@ -1,0 +1,31 @@
+{
+  "id": "@b4run/core#resolveGuardedSubagent",
+  "name": "resolveGuardedSubagent",
+  "importPath": "@b4run/core",
+  "kind": "Function",
+  "href": "/docs/api/core/resolveGuardedSubagent",
+  "file": "symbols/core/resolveGuardedSubagent.json",
+  "source": "packages/core/src/subagents/policy.ts",
+  "summary": "Resolve a subagent under policy.",
+  "typeOnly": false,
+  "importStatement": "import { resolveGuardedSubagent } from \"@b4run/core\"",
+  "signatures": [
+    "export declare function resolveGuardedSubagent<T>(args: ResolveGuardedSubagentArgs<T>): Promise<GuardedSubagentResult<T>>;"
+  ],
+  "links": {
+    "ResolveGuardedSubagentArgs": "/docs/api/core/ResolveGuardedSubagentArgs",
+    "GuardedSubagentResult": "/docs/api/core/GuardedSubagentResult"
+  },
+  "parameters": [
+    {
+      "name": "args",
+      "optional": false,
+      "type": "ResolveGuardedSubagentArgs<T>",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "Promise<GuardedSubagentResult<T>>",
+  "examples": [],
+  "throws": []
+}

@@ -1,0 +1,33 @@
+{
+  "id": "@b4run/testing#Todo",
+  "name": "Todo",
+  "importPath": "@b4run/testing",
+  "kind": "Interface",
+  "href": "/docs/api/testing/Todo",
+  "file": "symbols/testing/Todo.json",
+  "source": "packages/testing/src/run-result.ts",
+  "summary": "Describe a collected plan item.",
+  "typeOnly": true,
+  "importStatement": "import type { Todo } from \"@b4run/testing\"",
+  "signatures": [
+    "export interface Todo {\n  readonly content: string;\n  readonly status: string;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "content",
+      "anchor": "member-content",
+      "signature": "readonly content: string;",
+      "description": ""
+    },
+    {
+      "name": "status",
+      "anchor": "member-status",
+      "signature": "readonly status: string;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

@@ -1,0 +1,31 @@
+{
+  "id": "@b4run/cli/fetch#seedModelImporter",
+  "name": "seedModelImporter",
+  "importPath": "@b4run/cli/fetch",
+  "kind": "Function",
+  "href": "/docs/api/cli/~/fetch/seedModelImporter",
+  "file": "symbols/cli/~/fetch/seedModelImporter.json",
+  "source": "packages/langchain/src/chat-model-factory.ts",
+  "summary": "Install the process-wide fallback importer. Last call wins.",
+  "typeOnly": false,
+  "importStatement": "import { seedModelImporter } from \"@b4run/cli/fetch\"",
+  "signatures": [
+    "export declare function seedModelImporter(importer: Importer): void;"
+  ],
+  "links": {},
+  "parameters": [
+    {
+      "name": "importer",
+      "optional": false,
+      "type": "Importer",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "void",
+  "examples": [],
+  "throws": [],
+  "aliases": [
+    "/docs/api/langchain/seedModelImporter"
+  ]
+}

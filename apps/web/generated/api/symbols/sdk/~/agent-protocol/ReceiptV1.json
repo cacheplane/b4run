@@ -1,0 +1,79 @@
+{
+  "id": "@b4run/sdk/agent-protocol#ReceiptV1",
+  "name": "ReceiptV1",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/~/agent-protocol/ReceiptV1",
+  "file": "symbols/sdk/~/agent-protocol/ReceiptV1.json",
+  "source": "packages/sdk/src/agent-protocol/metadata.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { ReceiptV1 } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export interface ReceiptV1 {\n  readonly acceptedAt: string;\n  readonly disposition: ReceiptDisposition;\n  readonly inputId?: CanonicalId;\n  readonly reason?: string;\n  readonly replayed: boolean;\n  readonly runId: CanonicalId;\n  readonly submissionId: string;\n  readonly submissionKind: SubmissionKind;\n  readonly turnId: CanonicalId;\n}"
+  ],
+  "links": {
+    "SubmissionKind": "/docs/api/sdk/~/agent-protocol/SubmissionKind",
+    "CanonicalId": "/docs/api/sdk/~/agent-protocol/CanonicalId",
+    "ReceiptDisposition": "/docs/api/sdk/~/agent-protocol/ReceiptDisposition"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "acceptedAt",
+      "anchor": "member-acceptedAt",
+      "signature": "readonly acceptedAt: string;",
+      "description": ""
+    },
+    {
+      "name": "disposition",
+      "anchor": "member-disposition",
+      "signature": "readonly disposition: ReceiptDisposition;",
+      "description": ""
+    },
+    {
+      "name": "inputId",
+      "anchor": "member-inputId",
+      "signature": "readonly inputId?: CanonicalId;",
+      "description": ""
+    },
+    {
+      "name": "reason",
+      "anchor": "member-reason",
+      "signature": "readonly reason?: string;",
+      "description": ""
+    },
+    {
+      "name": "replayed",
+      "anchor": "member-replayed",
+      "signature": "readonly replayed: boolean;",
+      "description": ""
+    },
+    {
+      "name": "runId",
+      "anchor": "member-runId",
+      "signature": "readonly runId: CanonicalId;",
+      "description": ""
+    },
+    {
+      "name": "submissionId",
+      "anchor": "member-submissionId",
+      "signature": "readonly submissionId: string;",
+      "description": ""
+    },
+    {
+      "name": "submissionKind",
+      "anchor": "member-submissionKind",
+      "signature": "readonly submissionKind: SubmissionKind;",
+      "description": ""
+    },
+    {
+      "name": "turnId",
+      "anchor": "member-turnId",
+      "signature": "readonly turnId: CanonicalId;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

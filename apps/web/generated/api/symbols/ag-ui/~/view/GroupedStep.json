@@ -1,0 +1,23 @@
+{
+  "id": "@b4run/ag-ui/view#GroupedStep",
+  "name": "GroupedStep",
+  "importPath": "@b4run/ag-ui/view",
+  "kind": "TypeAlias",
+  "href": "/docs/api/ag-ui/~/view/GroupedStep",
+  "file": "symbols/ag-ui/~/view/GroupedStep.json",
+  "source": "packages/ag-ui/src/view/labels.ts",
+  "summary": "A step or a group.",
+  "typeOnly": true,
+  "importStatement": "import type { GroupedStep } from \"@b4run/ag-ui/view\"",
+  "signatures": [
+    "export type GroupedStep = StepView | StepGroup;"
+  ],
+  "links": {
+    "StepView": "/docs/api/ag-ui/~/view/StepView",
+    "StepGroup": "/docs/api/ag-ui/~/view/StepGroup"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

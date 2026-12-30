@@ -1,0 +1,28 @@
+{
+  "id": "@b4run/ag-ui/view#isSubagentMessage",
+  "name": "isSubagentMessage",
+  "importPath": "@b4run/ag-ui/view",
+  "kind": "Function",
+  "href": "/docs/api/ag-ui/~/view/isSubagentMessage",
+  "file": "symbols/ag-ui/~/view/isSubagentMessage.json",
+  "source": "packages/ag-ui/src/view/messages.ts",
+  "summary": "Narrow a transcript message to one a subagent produced.",
+  "typeOnly": false,
+  "importStatement": "import { isSubagentMessage } from \"@b4run/ag-ui/view\"",
+  "signatures": [
+    "export declare function isSubagentMessage(message: Message): message is Message & {\n    subagentRunId: string;\n};"
+  ],
+  "links": {},
+  "parameters": [
+    {
+      "name": "message",
+      "optional": false,
+      "type": "Message",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "message is Message & {\n    subagentRunId: string;\n}",
+  "examples": [],
+  "throws": []
+}

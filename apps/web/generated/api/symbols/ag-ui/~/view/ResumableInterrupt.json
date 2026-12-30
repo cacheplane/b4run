@@ -1,0 +1,22 @@
+{
+  "id": "@b4run/ag-ui/view#ResumableInterrupt",
+  "name": "ResumableInterrupt",
+  "importPath": "@b4run/ag-ui/view",
+  "kind": "TypeAlias",
+  "href": "/docs/api/ag-ui/~/view/ResumableInterrupt",
+  "file": "symbols/ag-ui/~/view/ResumableInterrupt.json",
+  "source": "packages/ag-ui/src/view/resume.ts",
+  "summary": "A parked interrupt to answer: AG-UI's Interrupt (from RUN_FINISHED's interrupt outcome, grant at metadata.grant) or an ApprovalView (from pendingApprovals, grant at grant).",
+  "typeOnly": true,
+  "importStatement": "import type { ResumableInterrupt } from \"@b4run/ag-ui/view\"",
+  "signatures": [
+    "export type ResumableInterrupt = Pick<Interrupt, \"id\" | \"metadata\"> | Pick<ApprovalView, \"interruptId\" | \"grant\">;"
+  ],
+  "links": {
+    "ApprovalView": "/docs/api/ag-ui/~/view/ApprovalView"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

@@ -1,0 +1,53 @@
+{
+  "id": "@b4run/ag-ui/angular#ApprovalCardComponent",
+  "name": "ApprovalCardComponent",
+  "importPath": "@b4run/ag-ui/angular",
+  "kind": "Class",
+  "href": "/docs/api/ag-ui/~/angular/ApprovalCardComponent",
+  "file": "symbols/ag-ui/~/angular/ApprovalCardComponent.json",
+  "source": "packages/ag-ui/src/angular/lib/approval-card.component.ts",
+  "summary": "The approval card (spec §3.2): one per pending interrupt, after the turn's activity. \"{agent} wants to {label}\", the reason, the payload (a tool call's arguments as rows when they are a JSON object), Allow once / Always allow / Deny on one row, and the scope line. onDecide runs on the click; when it throws or rejects, the card says so and offers the buttons again.",
+  "typeOnly": false,
+  "importStatement": "import { ApprovalCardComponent } from \"@b4run/ag-ui/angular\"",
+  "signatures": [
+    "export declare class ApprovalCardComponent {\n  readonly agent: import(\"@angular/core\").InputSignal<string>;\n  readonly approval: import(\"@angular/core\").InputSignal<ApprovalView>;\n  readonly fields: import(\"@angular/core\").InputSignal<Readonly<Record<string, string>> | undefined>;\n  readonly label: import(\"@angular/core\").InputSignal<string>;\n  readonly onDecide: import(\"@angular/core\").InputSignal<(decision: ApprovalDecision) => Promise<void> | void>;\n}"
+  ],
+  "links": {
+    "ApprovalView": "/docs/api/ag-ui/~/view/ApprovalView"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "agent",
+      "anchor": "member-agent",
+      "signature": "readonly agent: import(\"@angular/core\").InputSignal<string>;",
+      "description": "\"The agent\" for the root run, the subagent's name otherwise."
+    },
+    {
+      "name": "approval",
+      "anchor": "member-approval",
+      "signature": "readonly approval: import(\"@angular/core\").InputSignal<ApprovalView>;",
+      "description": ""
+    },
+    {
+      "name": "fields",
+      "anchor": "member-fields",
+      "signature": "readonly fields: import(\"@angular/core\").InputSignal<Readonly<Record<string, string>> | undefined>;",
+      "description": "The gated tool's `fields` override (`ApprovalPrompt.fields`): readable argument names."
+    },
+    {
+      "name": "label",
+      "anchor": "member-label",
+      "signature": "readonly label: import(\"@angular/core\").InputSignal<string>;",
+      "description": "The gated step's running label, lower-cased by the caller: \"run a command\"."
+    },
+    {
+      "name": "onDecide",
+      "anchor": "member-onDecide",
+      "signature": "readonly onDecide: import(\"@angular/core\").InputSignal<(decision: ApprovalDecision) => Promise<void> | void>;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

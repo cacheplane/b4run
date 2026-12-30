@@ -1,0 +1,39 @@
+{
+  "id": "@b4run/ag-ui/view#DetailField",
+  "name": "DetailField",
+  "importPath": "@b4run/ag-ui/view",
+  "kind": "Interface",
+  "href": "/docs/api/ag-ui/~/view/DetailField",
+  "file": "symbols/ag-ui/~/view/DetailField.json",
+  "source": "packages/ag-ui/src/view/activity-format.ts",
+  "summary": "One key value row of a readable detail block.",
+  "typeOnly": true,
+  "importStatement": "import type { DetailField } from \"@b4run/ag-ui/view\"",
+  "signatures": [
+    "export interface DetailField {\n  readonly key: string;\n  readonly label?: string;\n  readonly value: string;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "key",
+      "anchor": "member-key",
+      "signature": "readonly key: string;",
+      "description": ""
+    },
+    {
+      "name": "label",
+      "anchor": "member-label",
+      "signature": "readonly label?: string;",
+      "description": "The key's readable name from the tool's `fields` override, when it has one."
+    },
+    {
+      "name": "value",
+      "anchor": "member-value",
+      "signature": "readonly value: string;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

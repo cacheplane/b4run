@@ -1,0 +1,20 @@
+{
+  "id": "@b4run/sdk#ThreadOperation",
+  "name": "ThreadOperation",
+  "importPath": "@b4run/sdk",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/ThreadOperation",
+  "file": "symbols/sdk/ThreadOperation.json",
+  "source": "packages/sdk/src/thread-access.ts",
+  "summary": "Which endpoint asked, for policies that need finer grain than action. Standard search operations authorize each contributing row before pagination. Source copy/fork reads and destination creates require separate decisions; receipt disclosure always rechecks current authority. run.rollback and run.delete use delete; privileged injection uses input.inject.system separately from ordinary input.inject. Stored provenance remains protected even after a copied source is deleted. Thread creation asks for create and then update on the newly stamped subject. A duplicate Thread id requires read before disclosing the existing row or reporting a conflict. PATCH asks for update. Thread search, GET, history and stream requests ask for read. The standard Runs endpoints use run.create for admission. This asks for update on existing Threads, with a preceding create when making a new Thread. Waiting for results and streaming use run.wait and run.stream read checks. Answering a pending input uses input.respond. Native AG-UI turns use run.agui and may also create a new Thread. The managed workspace extensions authorize inspection with thread.workspace and staging with workspace.source.put.",
+  "typeOnly": true,
+  "importStatement": "import type { ThreadOperation } from \"@b4run/sdk\"",
+  "signatures": [
+    "export type ThreadOperation = \"thread.search\" | \"thread.patch\" | \"thread.history\" | \"thread.stream\" | \"thread.copy.source\" | \"thread.copy.destination\" | \"run.create\" | \"run.search\" | \"run.get\" | \"run.cancel\" | \"run.rollback\" | \"run.delete\" | \"run.receipt\" | \"input.respond\" | \"input.inject\" | \"input.inject.system\" | \"state.get\" | \"state.listCheckpoints\" | \"state.fork.source\" | \"state.fork.destination\" | \"state.update\" | \"subscription.subscribe\" | \"subscription.unsubscribe\" | \"subscription.reconnect\" | \"agent.getTree\" | \"thread.create\" | \"thread.get\" | \"thread.delete\" | \"run.stream\" | \"run.wait\" | \"run.agui\"\n/**\n * `POST /threads/:id/workspace/inspect`: a read of every file under the\n * requested root of the thread's workspace. A denial defaults to the same\n * 404 a missing thread returns. Served only when the app sets\n * `sandbox.workspaceRead: \"http\"`, which B4.run refuses without a policy.\n */\n | \"thread.workspace\"\n/**\n * `PUT /workspace/sources/:digest`: an upload of a workspace's files, which a\n * later `thread.create` may name. Arrives as a `create` with no thread and\n * `requestedWorkspace: { sourceDigest }`, so a policy's `create` handler\n * decides it. A stamp returned here is not a thread's: it is kept with the\n * upload as its uploader, and handed to the policy as\n * `requestedWorkspace.uploadedBy` on a create that names it. Served only when the app sets\n * `sandbox.stagedWorkspaces`, which B4.run refuses without a policy.\n */\n | \"workspace.source.put\";"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

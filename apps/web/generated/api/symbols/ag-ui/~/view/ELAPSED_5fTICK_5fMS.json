@@ -1,0 +1,20 @@
+{
+  "id": "@b4run/ag-ui/view#ELAPSED_TICK_MS",
+  "name": "ELAPSED_TICK_MS",
+  "importPath": "@b4run/ag-ui/view",
+  "kind": "Variable",
+  "href": "/docs/api/ag-ui/~/view/ELAPSED_5fTICK_5fMS",
+  "file": "symbols/ag-ui/~/view/ELAPSED_5fTICK_5fMS.json",
+  "source": "packages/ag-ui/src/view/activity-timing.ts",
+  "summary": "How often a live turn's elapsed time is re-sampled.",
+  "typeOnly": false,
+  "importStatement": "import { ELAPSED_TICK_MS } from \"@b4run/ag-ui/view\"",
+  "signatures": [
+    "export declare const ELAPSED_TICK_MS = 1000;"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

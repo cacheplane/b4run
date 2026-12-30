@@ -1,0 +1,22 @@
+{
+  "id": "@b4run/sdk/agent-protocol#NativeIdentityCapabilities",
+  "name": "NativeIdentityCapabilities",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/NativeIdentityCapabilities",
+  "file": "symbols/sdk/~/agent-protocol/NativeIdentityCapabilities.json",
+  "source": "packages/sdk/src/agent-protocol/types.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { NativeIdentityCapabilities } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type NativeIdentityCapabilities = {\n    readonly name?: string;\n    readonly type?: string;\n    readonly description?: string;\n    readonly version?: string;\n    readonly provider?: string;\n    readonly documentationUrl?: string;\n    readonly metadata?: NativeMetadata;\n};"
+  ],
+  "links": {
+    "NativeMetadata": "/docs/api/sdk/~/agent-protocol/NativeMetadata"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

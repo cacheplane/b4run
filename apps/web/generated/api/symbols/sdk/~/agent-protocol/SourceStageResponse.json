@@ -1,0 +1,33 @@
+{
+  "id": "@b4run/sdk/agent-protocol#SourceStageResponse",
+  "name": "SourceStageResponse",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/~/agent-protocol/SourceStageResponse",
+  "file": "symbols/sdk/~/agent-protocol/SourceStageResponse.json",
+  "source": "packages/sdk/src/agent-protocol/metadata.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { SourceStageResponse } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export interface SourceStageResponse {\n  readonly digest: string;\n  readonly status: \"created\" | \"held\";\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "digest",
+      "anchor": "member-digest",
+      "signature": "readonly digest: string;",
+      "description": ""
+    },
+    {
+      "name": "status",
+      "anchor": "member-status",
+      "signature": "readonly status: \"created\" | \"held\";",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

@@ -1,0 +1,30 @@
+{
+  "id": "@b4run/workspace#LocalFilesystemOptions",
+  "name": "LocalFilesystemOptions",
+  "importPath": "@b4run/workspace",
+  "kind": "Interface",
+  "href": "/docs/api/workspace/LocalFilesystemOptions",
+  "file": "symbols/workspace/LocalFilesystemOptions.json",
+  "source": "packages/workspace/src/local-filesystem.ts",
+  "summary": "Configure the local filesystem backend without importing its runtime.",
+  "typeOnly": true,
+  "importStatement": "import type { LocalFilesystemOptions } from \"@b4run/workspace\"",
+  "signatures": [
+    "export interface LocalFilesystemOptions {\n  readonly maxFileBytes?: number;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "maxFileBytes",
+      "anchor": "member-maxFileBytes",
+      "signature": "readonly maxFileBytes?: number;",
+      "description": "Reject `readFile` when the target file exceeds this size.\nDefault: 256 KiB."
+    }
+  ],
+  "examples": [],
+  "throws": [],
+  "aliases": [
+    "/docs/api/workspace/~/node/LocalFilesystemOptions"
+  ]
+}

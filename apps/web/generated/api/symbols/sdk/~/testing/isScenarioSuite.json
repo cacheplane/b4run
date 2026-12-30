@@ -1,0 +1,30 @@
+{
+  "id": "@b4run/sdk/testing#isScenarioSuite",
+  "name": "isScenarioSuite",
+  "importPath": "@b4run/sdk/testing",
+  "kind": "Function",
+  "href": "/docs/api/sdk/~/testing/isScenarioSuite",
+  "file": "symbols/sdk/~/testing/isScenarioSuite.json",
+  "source": "packages/sdk/src/testing/scenario-builder.ts",
+  "summary": "Test whether a value is a scenario suite.",
+  "typeOnly": false,
+  "importStatement": "import { isScenarioSuite } from \"@b4run/sdk/testing\"",
+  "signatures": [
+    "export declare function isScenarioSuite(value: unknown): value is ScenarioSuiteBuilder<Record<never, never>>;"
+  ],
+  "links": {
+    "ScenarioSuiteBuilder": "/docs/api/sdk/~/testing/ScenarioSuiteBuilder"
+  },
+  "parameters": [
+    {
+      "name": "value",
+      "optional": false,
+      "type": "unknown",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "value is ScenarioSuiteBuilder<Record<never, never>>",
+  "examples": [],
+  "throws": []
+}

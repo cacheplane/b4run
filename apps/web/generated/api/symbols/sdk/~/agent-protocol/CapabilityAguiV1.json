@@ -1,0 +1,41 @@
+{
+  "id": "@b4run/sdk/agent-protocol#CapabilityAguiV1",
+  "name": "CapabilityAguiV1",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/~/agent-protocol/CapabilityAguiV1",
+  "file": "symbols/sdk/~/agent-protocol/CapabilityAguiV1.json",
+  "source": "packages/sdk/src/agent-protocol/metadata.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { CapabilityAguiV1 } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export interface CapabilityAguiV1 {\n  readonly capabilities: NativeAgentCapabilities;\n  readonly path: string;\n  readonly v: 1;\n}"
+  ],
+  "links": {
+    "NativeAgentCapabilities": "/docs/api/sdk/~/agent-protocol/NativeAgentCapabilities"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "capabilities",
+      "anchor": "member-capabilities",
+      "signature": "readonly capabilities: NativeAgentCapabilities;",
+      "description": ""
+    },
+    {
+      "name": "path",
+      "anchor": "member-path",
+      "signature": "readonly path: string;",
+      "description": ""
+    },
+    {
+      "name": "v",
+      "anchor": "member-v",
+      "signature": "readonly v: 1;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

@@ -1,0 +1,22 @@
+{
+  "id": "@b4run/sdk/agent-protocol#AspStateGetResult",
+  "name": "AspStateGetResult",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/AspStateGetResult",
+  "file": "symbols/sdk/~/agent-protocol/AspStateGetResult.json",
+  "source": "packages/sdk/src/agent-protocol/types.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { AspStateGetResult } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type AspStateGetResult = {\n    readonly values: {\n        readonly [key: string]: unknown;\n    };\n    readonly checkpoint?: AspCheckpointRef;\n};"
+  ],
+  "links": {
+    "AspCheckpointRef": "/docs/api/sdk/~/agent-protocol/AspCheckpointRef"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

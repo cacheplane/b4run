@@ -1,0 +1,20 @@
+{
+  "id": "@b4run/sdk#ANTHROPIC_MODEL_IDS",
+  "name": "ANTHROPIC_MODEL_IDS",
+  "importPath": "@b4run/sdk",
+  "kind": "Variable",
+  "href": "/docs/api/sdk/ANTHROPIC_5fMODEL_5fIDS",
+  "file": "symbols/sdk/ANTHROPIC_5fMODEL_5fIDS.json",
+  "source": "packages/sdk/src/known-model-ids.ts",
+  "summary": "List curated Anthropic model IDs.",
+  "typeOnly": false,
+  "importStatement": "import { ANTHROPIC_MODEL_IDS } from \"@b4run/sdk\"",
+  "signatures": [
+    "export declare const ANTHROPIC_MODEL_IDS: readonly [\"claude-fable-5-2\", \"claude-opus-5-6\", \"claude-sonnet-5-6\", \"claude-haiku-5-5\", \"claude-fable-5\", \"claude-opus-4-8\", \"claude-sonnet-4-6\", \"claude-haiku-4-5\", \"claude-haiku-4-5-20251001\"];"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

@@ -1,0 +1,30 @@
+{
+  "id": "@b4run/testing#expectNoToolErrors",
+  "name": "expectNoToolErrors",
+  "importPath": "@b4run/testing",
+  "kind": "Function",
+  "href": "/docs/api/testing/expectNoToolErrors",
+  "file": "symbols/testing/expectNoToolErrors.json",
+  "source": "packages/testing/src/matchers.ts",
+  "summary": "Assert no tool returned an error result. A HITL permission interrupt is NOT a tool error — it produces no ToolMessage, so it never appears in toolResults.",
+  "typeOnly": false,
+  "importStatement": "import { expectNoToolErrors } from \"@b4run/testing\"",
+  "signatures": [
+    "export declare function expectNoToolErrors(run: AgentRunResult): void;"
+  ],
+  "links": {
+    "AgentRunResult": "/docs/api/testing/AgentRunResult"
+  },
+  "parameters": [
+    {
+      "name": "run",
+      "optional": false,
+      "type": "AgentRunResult",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "void",
+  "examples": [],
+  "throws": []
+}

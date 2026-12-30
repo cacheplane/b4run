@@ -1,0 +1,54 @@
+{
+  "id": "@b4run/sdk/agent-protocol#StoreApprovalResponse",
+  "name": "StoreApprovalResponse",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/~/agent-protocol/StoreApprovalResponse",
+  "file": "symbols/sdk/~/agent-protocol/StoreApprovalResponse.json",
+  "source": "packages/sdk/src/agent-protocol/metadata.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { StoreApprovalResponse } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export interface StoreApprovalResponse {\n  readonly action: \"activated\" | \"superseded\" | \"deduped\";\n  readonly item: Item;\n  readonly removed: readonly {\n          readonly namespace: Namespace;\n          readonly key: string;\n      }[];\n  readonly replayed: boolean;\n  readonly superseded: readonly Item[];\n}"
+  ],
+  "links": {
+    "Item": "/docs/api/sdk/~/agent-protocol/Item",
+    "Namespace": "/docs/api/sdk/~/agent-protocol/Namespace"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "action",
+      "anchor": "member-action",
+      "signature": "readonly action: \"activated\" | \"superseded\" | \"deduped\";",
+      "description": ""
+    },
+    {
+      "name": "item",
+      "anchor": "member-item",
+      "signature": "readonly item: Item;",
+      "description": ""
+    },
+    {
+      "name": "removed",
+      "anchor": "member-removed",
+      "signature": "readonly removed: readonly {\n        readonly namespace: Namespace;\n        readonly key: string;\n    }[];",
+      "description": ""
+    },
+    {
+      "name": "replayed",
+      "anchor": "member-replayed",
+      "signature": "readonly replayed: boolean;",
+      "description": ""
+    },
+    {
+      "name": "superseded",
+      "anchor": "member-superseded",
+      "signature": "readonly superseded: readonly Item[];",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

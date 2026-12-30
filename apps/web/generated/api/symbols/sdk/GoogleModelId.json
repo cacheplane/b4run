@@ -1,0 +1,22 @@
+{
+  "id": "@b4run/sdk#GoogleModelId",
+  "name": "GoogleModelId",
+  "importPath": "@b4run/sdk",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/GoogleModelId",
+  "file": "symbols/sdk/GoogleModelId.json",
+  "source": "packages/sdk/src/known-model-ids.ts",
+  "summary": "Name a curated Google model.",
+  "typeOnly": true,
+  "importStatement": "import type { GoogleModelId } from \"@b4run/sdk\"",
+  "signatures": [
+    "export type GoogleModelId = (typeof GOOGLE_MODEL_IDS)[number];"
+  ],
+  "links": {
+    "GOOGLE_MODEL_IDS": "/docs/api/sdk/GOOGLE_5fMODEL_5fIDS"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

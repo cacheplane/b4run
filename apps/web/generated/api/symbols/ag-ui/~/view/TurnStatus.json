@@ -1,0 +1,20 @@
+{
+  "id": "@b4run/ag-ui/view#TurnStatus",
+  "name": "TurnStatus",
+  "importPath": "@b4run/ag-ui/view",
+  "kind": "TypeAlias",
+  "href": "/docs/api/ag-ui/~/view/TurnStatus",
+  "file": "symbols/ag-ui/~/view/TurnStatus.json",
+  "source": "packages/ag-ui/src/view/turns.ts",
+  "summary": "working, awaiting, done, failed or stopped.",
+  "typeOnly": true,
+  "importStatement": "import type { TurnStatus } from \"@b4run/ag-ui/view\"",
+  "signatures": [
+    "export type TurnStatus = \"working\" | \"awaiting\" | \"done\" | \"failed\" | \"stopped\";"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

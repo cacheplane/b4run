@@ -1,0 +1,65 @@
+{
+  "id": "@b4run/langchain#OffloadToolOutputCtx",
+  "name": "OffloadToolOutputCtx",
+  "importPath": "@b4run/langchain",
+  "kind": "Interface",
+  "href": "/docs/api/langchain/OffloadToolOutputCtx",
+  "file": "symbols/langchain/OffloadToolOutputCtx.json",
+  "source": "packages/langchain/src/offload/offload-tool-output.ts",
+  "summary": "Configure one conditional tool-output offload.",
+  "typeOnly": true,
+  "importStatement": "import type { OffloadToolOutputCtx } from \"@b4run/langchain\"",
+  "signatures": [
+    "export interface OffloadToolOutputCtx {\n  readonly onError?: (message: string) => void;\n  readonly previewLines: number;\n  readonly signal?: AbortSignal;\n  readonly store: Pick<OffloadStore, \"write\">;\n  readonly thresholdChars: number;\n  readonly toolCallId?: string;\n  readonly toolName: string;\n}"
+  ],
+  "links": {
+    "OffloadStore": "/docs/api/langchain/OffloadStore"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "onError",
+      "anchor": "member-onError",
+      "signature": "readonly onError?: (message: string) => void;",
+      "description": "Told when the offload write fails, with the sanitized error message (the\nsame text the stub carries). The caller decides how to surface it."
+    },
+    {
+      "name": "previewLines",
+      "anchor": "member-previewLines",
+      "signature": "readonly previewLines: number;",
+      "description": ""
+    },
+    {
+      "name": "signal",
+      "anchor": "member-signal",
+      "signature": "readonly signal?: AbortSignal;",
+      "description": ""
+    },
+    {
+      "name": "store",
+      "anchor": "member-store",
+      "signature": "readonly store: Pick<OffloadStore, \"write\">;",
+      "description": ""
+    },
+    {
+      "name": "thresholdChars",
+      "anchor": "member-thresholdChars",
+      "signature": "readonly thresholdChars: number;",
+      "description": ""
+    },
+    {
+      "name": "toolCallId",
+      "anchor": "member-toolCallId",
+      "signature": "readonly toolCallId?: string;",
+      "description": ""
+    },
+    {
+      "name": "toolName",
+      "anchor": "member-toolName",
+      "signature": "readonly toolName: string;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

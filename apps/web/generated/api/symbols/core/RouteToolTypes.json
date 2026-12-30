@@ -1,0 +1,35 @@
+{
+  "id": "@b4run/core#RouteToolTypes",
+  "name": "RouteToolTypes",
+  "importPath": "@b4run/core",
+  "kind": "Interface",
+  "href": "/docs/api/core/RouteToolTypes",
+  "file": "symbols/core/RouteToolTypes.json",
+  "source": "packages/core/src/types.ts",
+  "summary": "Group extracted tool types by route.",
+  "typeOnly": true,
+  "importStatement": "import type { RouteToolTypes } from \"@b4run/core\"",
+  "signatures": [
+    "export interface RouteToolTypes {\n  readonly pathname: string;\n  readonly tools: readonly ExtractedToolType[];\n}"
+  ],
+  "links": {
+    "ExtractedToolType": "/docs/api/core/ExtractedToolType"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "pathname",
+      "anchor": "member-pathname",
+      "signature": "readonly pathname: string;",
+      "description": ""
+    },
+    {
+      "name": "tools",
+      "anchor": "member-tools",
+      "signature": "readonly tools: readonly ExtractedToolType[];",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

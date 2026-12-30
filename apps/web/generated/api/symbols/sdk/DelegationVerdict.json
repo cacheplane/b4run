@@ -1,0 +1,20 @@
+{
+  "id": "@b4run/sdk#DelegationVerdict",
+  "name": "DelegationVerdict",
+  "importPath": "@b4run/sdk",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/DelegationVerdict",
+  "file": "symbols/sdk/DelegationVerdict.json",
+  "source": "packages/sdk/src/agent.ts",
+  "summary": "Express a delegation constraint decision.",
+  "typeOnly": true,
+  "importStatement": "import type { DelegationVerdict } from \"@b4run/sdk\"",
+  "signatures": [
+    "export type DelegationVerdict = true | string | {\n    readonly approve: true;\n    readonly reason?: string;\n};"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

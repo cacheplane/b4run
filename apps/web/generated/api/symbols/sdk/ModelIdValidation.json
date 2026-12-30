@@ -1,0 +1,20 @@
+{
+  "id": "@b4run/sdk#ModelIdValidation",
+  "name": "ModelIdValidation",
+  "importPath": "@b4run/sdk",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/ModelIdValidation",
+  "file": "symbols/sdk/ModelIdValidation.json",
+  "source": "packages/sdk/src/validate-model-id.ts",
+  "summary": "Represent advisory model-ID validation.",
+  "typeOnly": true,
+  "importStatement": "import type { ModelIdValidation } from \"@b4run/sdk\"",
+  "signatures": [
+    "export type ModelIdValidation = {\n    readonly ok: true;\n} | {\n    readonly ok: false;\n    readonly provider: string;\n    readonly suggestions: readonly string[];\n};"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

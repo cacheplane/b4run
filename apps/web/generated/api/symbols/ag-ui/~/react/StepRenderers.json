@@ -1,0 +1,22 @@
+{
+  "id": "@b4run/ag-ui/react#StepRenderers",
+  "name": "StepRenderers",
+  "importPath": "@b4run/ag-ui/react",
+  "kind": "TypeAlias",
+  "href": "/docs/api/ag-ui/~/react/StepRenderers",
+  "file": "symbols/ag-ui/~/react/StepRenderers.json",
+  "source": "packages/ag-ui/src/react/activity/Step.tsx",
+  "summary": "Step renderers keyed by tool name.",
+  "typeOnly": true,
+  "importStatement": "import type { StepRenderers } from \"@b4run/ag-ui/react\"",
+  "signatures": [
+    "export type StepRenderers = Readonly<Record<string, StepRenderer>>;"
+  ],
+  "links": {
+    "StepRenderer": "/docs/api/ag-ui/~/react/StepRenderer"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

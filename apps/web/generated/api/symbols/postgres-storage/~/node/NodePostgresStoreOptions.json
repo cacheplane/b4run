@@ -1,0 +1,29 @@
+{
+  "id": "@b4run/postgres-storage/node#NodePostgresStoreOptions",
+  "name": "NodePostgresStoreOptions",
+  "importPath": "@b4run/postgres-storage/node",
+  "kind": "Interface",
+  "href": "/docs/api/postgres-storage/~/node/NodePostgresStoreOptions",
+  "file": "symbols/postgres-storage/~/node/NodePostgresStoreOptions.json",
+  "source": "packages/postgres-storage/src/node.ts",
+  "summary": "Main-entry options plus the connection string this entry can act on.",
+  "typeOnly": true,
+  "importStatement": "import type { NodePostgresStoreOptions } from \"@b4run/postgres-storage/node\"",
+  "signatures": [
+    "export interface NodePostgresStoreOptions extends PostgresStoreOptions {\n  readonly connectionString?: string;\n}"
+  ],
+  "links": {
+    "PostgresStoreOptions": "/docs/api/postgres-storage/~/node/PostgresStoreOptions"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "connectionString",
+      "anchor": "member-connectionString",
+      "signature": "readonly connectionString?: string;",
+      "description": "Postgres connection string; used to build an owned pool when `pool` is absent."
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

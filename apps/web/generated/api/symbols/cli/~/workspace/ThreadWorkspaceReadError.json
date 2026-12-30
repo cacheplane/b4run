@@ -1,0 +1,45 @@
+{
+  "id": "@b4run/cli/workspace#ThreadWorkspaceReadError",
+  "name": "ThreadWorkspaceReadError",
+  "importPath": "@b4run/cli/workspace",
+  "kind": "Class",
+  "href": "/docs/api/cli/~/workspace/ThreadWorkspaceReadError",
+  "file": "symbols/cli/~/workspace/ThreadWorkspaceReadError.json",
+  "source": "packages/cli/src/lib/runtime/read-thread-workspace.ts",
+  "summary": "A read that did not produce a verified inventory. status is the HTTP status (0 for a local refusal of the answer); code is the worker's (workspace_root_missing, thread_busy, workspace_changed, ...) or the client's own (source_mismatch, thread_mismatch, root_mismatch, malformed_response, response_too_large).",
+  "typeOnly": false,
+  "importStatement": "import { ThreadWorkspaceReadError } from \"@b4run/cli/workspace\"",
+  "signatures": [
+    "export declare class ThreadWorkspaceReadError extends Error {\n  constructor(status: number, code: string | undefined, message: string, details?: Readonly<Record<string, unknown>>);\n  readonly code: string | undefined;\n  readonly details: Readonly<Record<string, unknown>>;\n  readonly status: number;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "constructor",
+      "anchor": "member-constructor",
+      "signature": "constructor(status: number, code: string | undefined, message: string, details?: Readonly<Record<string, unknown>>);",
+      "description": "Constructs a new instance of the `ThreadWorkspaceReadError` class"
+    },
+    {
+      "name": "code",
+      "anchor": "member-code",
+      "signature": "readonly code: string | undefined;",
+      "description": ""
+    },
+    {
+      "name": "details",
+      "anchor": "member-details",
+      "signature": "readonly details: Readonly<Record<string, unknown>>;",
+      "description": ""
+    },
+    {
+      "name": "status",
+      "anchor": "member-status",
+      "signature": "readonly status: number;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

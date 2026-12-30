@@ -1,0 +1,22 @@
+{
+  "id": "@b4run/langchain#chainAdapter",
+  "name": "chainAdapter",
+  "importPath": "@b4run/langchain",
+  "kind": "Variable",
+  "href": "/docs/api/langchain/chainAdapter",
+  "file": "symbols/langchain/chainAdapter.json",
+  "source": "packages/langchain/src/chain-adapter.ts",
+  "summary": "Adapt a LangChain runnable to B4.run's chain backend contract.",
+  "typeOnly": false,
+  "importStatement": "import { chainAdapter } from \"@b4run/langchain\"",
+  "signatures": [
+    "export declare const chainAdapter: BackendAdapter;"
+  ],
+  "links": {
+    "BackendAdapter": "/docs/api/sdk/BackendAdapter"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

@@ -1,0 +1,42 @@
+{
+  "id": "@b4run/ag-ui#B4RunInput",
+  "name": "B4RunInput",
+  "importPath": "@b4run/ag-ui",
+  "kind": "Interface",
+  "href": "/docs/api/ag-ui/B4RunInput",
+  "file": "symbols/ag-ui/B4RunInput.json",
+  "source": "packages/ag-ui/src/inbound.ts",
+  "summary": "Describe normalized B4.run run input.",
+  "typeOnly": true,
+  "importStatement": "import type { B4RunInput } from \"@b4run/ag-ui\"",
+  "signatures": [
+    "export interface B4RunInput {\n  readonly messages: B4Message[];\n  readonly raw: RunAgentInput;\n  readonly resume?: B4ResumeRequest[];\n}"
+  ],
+  "links": {
+    "B4Message": "/docs/api/ag-ui/B4Message",
+    "B4ResumeRequest": "/docs/api/ag-ui/B4ResumeRequest"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "messages",
+      "anchor": "member-messages",
+      "signature": "readonly messages: B4Message[];",
+      "description": ""
+    },
+    {
+      "name": "raw",
+      "anchor": "member-raw",
+      "signature": "readonly raw: RunAgentInput;",
+      "description": "The untouched AG-UI input, so a consumer can reach tools/state/context."
+    },
+    {
+      "name": "resume",
+      "anchor": "member-resume",
+      "signature": "readonly resume?: B4ResumeRequest[];",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

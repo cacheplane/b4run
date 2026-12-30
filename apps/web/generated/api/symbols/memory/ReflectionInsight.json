@@ -1,0 +1,39 @@
+{
+  "id": "@b4run/memory#ReflectionInsight",
+  "name": "ReflectionInsight",
+  "importPath": "@b4run/memory",
+  "kind": "Interface",
+  "href": "/docs/api/memory/ReflectionInsight",
+  "file": "symbols/memory/ReflectionInsight.json",
+  "source": "packages/memory/src/distill.ts",
+  "summary": "Describe a parsed insight.",
+  "typeOnly": true,
+  "importStatement": "import type { ReflectionInsight } from \"@b4run/memory\"",
+  "signatures": [
+    "export interface ReflectionInsight {\n  readonly confidence: number;\n  readonly insight: string;\n  readonly tags: readonly string[];\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "confidence",
+      "anchor": "member-confidence",
+      "signature": "readonly confidence: number;",
+      "description": ""
+    },
+    {
+      "name": "insight",
+      "anchor": "member-insight",
+      "signature": "readonly insight: string;",
+      "description": ""
+    },
+    {
+      "name": "tags",
+      "anchor": "member-tags",
+      "signature": "readonly tags: readonly string[];",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

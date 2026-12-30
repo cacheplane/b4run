@@ -1,0 +1,20 @@
+{
+  "id": "@b4run/ag-ui/view#ResumeEntriesResult",
+  "name": "ResumeEntriesResult",
+  "importPath": "@b4run/ag-ui/view",
+  "kind": "TypeAlias",
+  "href": "/docs/api/ag-ui/~/view/ResumeEntriesResult",
+  "file": "symbols/ag-ui/~/view/ResumeEntriesResult.json",
+  "source": "packages/ag-ui/src/view/resume.ts",
+  "summary": "What toResumeEntries returns: the entries for RunAgentInput.resume, or why there are none yet. - undecided: some parked interrupts have no decision (interruptIds). B4.run resumes a thread only when every parked interrupt is answered at once, so collect the rest first. - unknown_interrupt: decisions name interrupts that are not parked (interruptIds) — stale cards from an earlier park. - no_interrupts: nothing is parked; there is nothing to resume.",
+  "typeOnly": true,
+  "importStatement": "import type { ResumeEntriesResult } from \"@b4run/ag-ui/view\"",
+  "signatures": [
+    "export type ResumeEntriesResult = {\n    readonly ok: true;\n    readonly entries: ResumeEntry[];\n} | {\n    readonly ok: false;\n    readonly reason: \"undecided\" | \"unknown_interrupt\" | \"no_interrupts\";\n    readonly interruptIds: readonly string[];\n};"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

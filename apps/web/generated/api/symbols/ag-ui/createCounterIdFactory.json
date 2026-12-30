@@ -1,0 +1,23 @@
+{
+  "id": "@b4run/ag-ui#createCounterIdFactory",
+  "name": "createCounterIdFactory",
+  "importPath": "@b4run/ag-ui",
+  "kind": "Function",
+  "href": "/docs/api/ag-ui/createCounterIdFactory",
+  "file": "symbols/ag-ui/createCounterIdFactory.json",
+  "source": "packages/ag-ui/src/ids.ts",
+  "summary": "Deterministic, monotonically-increasing factory for tests: msg-1, tc-1, tr-1, ... Each kind has an independent counter.",
+  "typeOnly": false,
+  "importStatement": "import { createCounterIdFactory } from \"@b4run/ag-ui\"",
+  "signatures": [
+    "export declare function createCounterIdFactory(): IdFactory;"
+  ],
+  "links": {
+    "IdFactory": "/docs/api/ag-ui/IdFactory"
+  },
+  "parameters": [],
+  "members": [],
+  "returns": "IdFactory",
+  "examples": [],
+  "throws": []
+}

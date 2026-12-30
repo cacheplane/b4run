@@ -1,0 +1,31 @@
+{
+  "id": "@b4run/sdk#describeError",
+  "name": "describeError",
+  "importPath": "@b4run/sdk",
+  "kind": "Function",
+  "href": "/docs/api/sdk/describeError",
+  "file": "symbols/sdk/describeError.json",
+  "source": "packages/sdk/src/errors.ts",
+  "summary": "Look up the descriptor for a registered code.",
+  "typeOnly": false,
+  "importStatement": "import { describeError } from \"@b4run/sdk\"",
+  "signatures": [
+    "export declare function describeError(code: B4ErrorCode): B4ErrorDescriptor;"
+  ],
+  "links": {
+    "B4ErrorCode": "/docs/api/sdk/B4ErrorCode",
+    "B4ErrorDescriptor": "/docs/api/sdk/B4ErrorDescriptor"
+  },
+  "parameters": [
+    {
+      "name": "code",
+      "optional": false,
+      "type": "B4ErrorCode",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "B4ErrorDescriptor",
+  "examples": [],
+  "throws": []
+}

@@ -1,0 +1,59 @@
+{
+  "id": "@b4run/sdk/agent-protocol#RuntimeTemporaryCleanupPlan",
+  "name": "RuntimeTemporaryCleanupPlan",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/~/agent-protocol/RuntimeTemporaryCleanupPlan",
+  "file": "symbols/sdk/~/agent-protocol/RuntimeTemporaryCleanupPlan.json",
+  "source": "packages/sdk/src/agent-protocol/storage.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { RuntimeTemporaryCleanupPlan } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export interface RuntimeTemporaryCleanupPlan {\n  readonly cleanupIntentId: string;\n  readonly generation: string;\n  readonly headCheckpointId: string | null;\n  readonly provider: RuntimeProviderTeardownPlan;\n  readonly runId: string;\n  readonly threadId: string;\n}"
+  ],
+  "links": {
+    "RuntimeProviderTeardownPlan": "/docs/api/sdk/~/agent-protocol/RuntimeProviderTeardownPlan"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "cleanupIntentId",
+      "anchor": "member-cleanupIntentId",
+      "signature": "readonly cleanupIntentId: string;",
+      "description": ""
+    },
+    {
+      "name": "generation",
+      "anchor": "member-generation",
+      "signature": "readonly generation: string;",
+      "description": ""
+    },
+    {
+      "name": "headCheckpointId",
+      "anchor": "member-headCheckpointId",
+      "signature": "readonly headCheckpointId: string | null;",
+      "description": ""
+    },
+    {
+      "name": "provider",
+      "anchor": "member-provider",
+      "signature": "readonly provider: RuntimeProviderTeardownPlan;",
+      "description": ""
+    },
+    {
+      "name": "runId",
+      "anchor": "member-runId",
+      "signature": "readonly runId: string;",
+      "description": ""
+    },
+    {
+      "name": "threadId",
+      "anchor": "member-threadId",
+      "signature": "readonly threadId: string;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

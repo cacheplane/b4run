@@ -1,0 +1,20 @@
+{
+  "id": "@b4run/sdk#B4_TURN_METADATA_KEY",
+  "name": "B4_TURN_METADATA_KEY",
+  "importPath": "@b4run/sdk",
+  "kind": "Variable",
+  "href": "/docs/api/sdk/B4_5fTURN_5fMETADATA_5fKEY",
+  "file": "symbols/sdk/B4_5fTURN_5fMETADATA_5fKEY.json",
+  "source": "packages/sdk/src/persisted-turn.ts",
+  "summary": "Checkpoint-metadata key: how and when the turn that owns this checkpoint ended.",
+  "typeOnly": false,
+  "importStatement": "import { B4_TURN_METADATA_KEY } from \"@b4run/sdk\"",
+  "signatures": [
+    "export declare const B4_TURN_METADATA_KEY = \"b4:turn\";"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

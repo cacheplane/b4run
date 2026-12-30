@@ -1,0 +1,31 @@
+{
+  "id": "@b4run/ag-ui/react#approvalPayload",
+  "name": "approvalPayload",
+  "importPath": "@b4run/ag-ui/react",
+  "kind": "Function",
+  "href": "/docs/api/ag-ui/~/react/approvalPayload",
+  "file": "symbols/ag-ui/~/react/approvalPayload.json",
+  "source": "packages/ag-ui/src/view/activity-approval.ts",
+  "summary": "detail.argsPreview, else the command, else a subagent gate's name, input and reason, else the detail as JSON without the scope hint; \"No details\" when nothing is left or it cannot be serialised.",
+  "typeOnly": false,
+  "importStatement": "import { approvalPayload } from \"@b4run/ag-ui/react\"",
+  "signatures": [
+    "export declare function approvalPayload(detail: Readonly<Record<string, unknown>>): string;"
+  ],
+  "links": {},
+  "parameters": [
+    {
+      "name": "detail",
+      "optional": false,
+      "type": "Readonly<Record<string, unknown>>",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "string",
+  "examples": [],
+  "throws": [],
+  "aliases": [
+    "/docs/api/ag-ui/~/view/approvalPayload"
+  ]
+}

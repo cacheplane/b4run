@@ -1,0 +1,35 @@
+{
+  "id": "@b4run/sdk#BackendActiveInput",
+  "name": "BackendActiveInput",
+  "importPath": "@b4run/sdk",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/BackendActiveInput",
+  "file": "symbols/sdk/BackendActiveInput.json",
+  "source": "packages/sdk/src/backend-adapter.ts",
+  "summary": "Invocation-local owner bridge. Never supplied through graph input/config.",
+  "typeOnly": true,
+  "importStatement": "import type { BackendActiveInput } from \"@b4run/sdk\"",
+  "signatures": [
+    "export interface BackendActiveInput {\n  beforeModel(): Promise<{\n          readonly messages: readonly B4Message[];\n          readonly inputIds: readonly string[];\n      } | undefined>;\n  readonly stoppedResponses?: ReadonlyMap<string, string>;\n}"
+  ],
+  "links": {
+    "B4Message": "/docs/api/sdk/~/agent-protocol/B4Message"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "beforeModel",
+      "anchor": "member-beforeModel",
+      "signature": "beforeModel(): Promise<{\n        readonly messages: readonly B4Message[];\n        readonly inputIds: readonly string[];\n    } | undefined>;",
+      "description": ""
+    },
+    {
+      "name": "stoppedResponses",
+      "anchor": "member-stoppedResponses",
+      "signature": "readonly stoppedResponses?: ReadonlyMap<string, string>;",
+      "description": "Visible interrupted prose by preceding message ID. Model context only."
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

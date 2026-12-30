@@ -1,0 +1,20 @@
+{
+  "id": "@b4run/sdk#Prettify",
+  "name": "Prettify",
+  "importPath": "@b4run/sdk",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/Prettify",
+  "file": "symbols/sdk/Prettify.json",
+  "source": "packages/sdk/src/types.ts",
+  "summary": "Resolves complex intersection/mapped types into a flat object shape. Makes IDE hovers show the actual resolved type instead of type algebra.",
+  "typeOnly": true,
+  "importStatement": "import type { Prettify } from \"@b4run/sdk\"",
+  "signatures": [
+    "export type Prettify<T> = {\n    [K in keyof T]: T[K];\n} & {};"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

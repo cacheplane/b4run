@@ -1,0 +1,22 @@
+{
+  "id": "@b4run/sdk/agent-protocol#Aspsubscription_subscribe",
+  "name": "Aspsubscription_subscribe",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/Aspsubscription_5fsubscribe",
+  "file": "symbols/sdk/~/agent-protocol/Aspsubscription_5fsubscribe.json",
+  "source": "packages/sdk/src/agent-protocol/types.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { Aspsubscription_subscribe } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type Aspsubscription_subscribe = {\n    readonly method: \"subscription.subscribe\";\n    readonly params: AspSubscribeParams;\n};"
+  ],
+  "links": {
+    "AspSubscribeParams": "/docs/api/sdk/~/agent-protocol/AspSubscribeParams"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

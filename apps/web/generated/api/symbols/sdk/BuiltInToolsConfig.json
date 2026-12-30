@@ -1,0 +1,47 @@
+{
+  "id": "@b4run/sdk#BuiltInToolsConfig",
+  "name": "BuiltInToolsConfig",
+  "importPath": "@b4run/sdk",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/BuiltInToolsConfig",
+  "file": "symbols/sdk/BuiltInToolsConfig.json",
+  "source": "packages/sdk/src/built-in-tools.ts",
+  "summary": "Provider-managed capabilities; true selects the default native configuration.",
+  "typeOnly": true,
+  "importStatement": "import type { BuiltInToolsConfig } from \"@b4run/sdk\"",
+  "signatures": [
+    "export interface BuiltInToolsConfig {\n  readonly anthropic?: {\n          readonly webSearch?: true | AnthropicWebSearchOptions;\n      };\n  readonly google?: {\n          readonly webSearch?: true | GoogleWebSearchOptions;\n          readonly webFetch?: true | GoogleWebFetchOptions;\n          readonly codeExecution?: true | GoogleCodeExecutionOptions;\n      };\n  readonly openai?: {\n          readonly webSearch?: true | OpenAIWebSearchOptions;\n          readonly codeExecution?: true | OpenAICodeExecutionOptions;\n          readonly imageGeneration?: true | OpenAIImageGenerationOptions;\n      };\n}"
+  ],
+  "links": {
+    "OpenAIWebSearchOptions": "/docs/api/sdk/OpenAIWebSearchOptions",
+    "OpenAICodeExecutionOptions": "/docs/api/sdk/OpenAICodeExecutionOptions",
+    "OpenAIImageGenerationOptions": "/docs/api/sdk/OpenAIImageGenerationOptions",
+    "AnthropicWebSearchOptions": "/docs/api/sdk/AnthropicWebSearchOptions",
+    "GoogleWebSearchOptions": "/docs/api/sdk/GoogleWebSearchOptions",
+    "GoogleWebFetchOptions": "/docs/api/sdk/GoogleWebFetchOptions",
+    "GoogleCodeExecutionOptions": "/docs/api/sdk/GoogleCodeExecutionOptions"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "anthropic",
+      "anchor": "member-anthropic",
+      "signature": "readonly anthropic?: {\n        readonly webSearch?: true | AnthropicWebSearchOptions;\n    };",
+      "description": ""
+    },
+    {
+      "name": "google",
+      "anchor": "member-google",
+      "signature": "readonly google?: {\n        readonly webSearch?: true | GoogleWebSearchOptions;\n        readonly webFetch?: true | GoogleWebFetchOptions;\n        readonly codeExecution?: true | GoogleCodeExecutionOptions;\n    };",
+      "description": ""
+    },
+    {
+      "name": "openai",
+      "anchor": "member-openai",
+      "signature": "readonly openai?: {\n        readonly webSearch?: true | OpenAIWebSearchOptions;\n        readonly codeExecution?: true | OpenAICodeExecutionOptions;\n        readonly imageGeneration?: true | OpenAIImageGenerationOptions;\n    };",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

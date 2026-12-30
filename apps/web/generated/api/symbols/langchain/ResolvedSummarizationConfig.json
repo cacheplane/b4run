@@ -1,0 +1,54 @@
+{
+  "id": "@b4run/langchain#ResolvedSummarizationConfig",
+  "name": "ResolvedSummarizationConfig",
+  "importPath": "@b4run/langchain",
+  "kind": "Interface",
+  "href": "/docs/api/langchain/ResolvedSummarizationConfig",
+  "file": "symbols/langchain/ResolvedSummarizationConfig.json",
+  "source": "packages/langchain/src/summarization/hook.ts",
+  "summary": "Hold resolved thresholds and summarization dependencies.",
+  "typeOnly": true,
+  "importStatement": "import type { ResolvedSummarizationConfig } from \"@b4run/langchain\"",
+  "signatures": [
+    "export interface ResolvedSummarizationConfig {\n  readonly keepRecentTurns: number;\n  readonly maxTokens: number;\n  readonly model: string;\n  readonly summarize: SummarizeFn;\n  readonly tokenCounter: TokenCounter;\n}"
+  ],
+  "links": {
+    "TokenCounter": "/docs/api/langchain/TokenCounter",
+    "SummarizeFn": "/docs/api/langchain/SummarizeFn"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "keepRecentTurns",
+      "anchor": "member-keepRecentTurns",
+      "signature": "readonly keepRecentTurns: number;",
+      "description": ""
+    },
+    {
+      "name": "maxTokens",
+      "anchor": "member-maxTokens",
+      "signature": "readonly maxTokens: number;",
+      "description": ""
+    },
+    {
+      "name": "model",
+      "anchor": "member-model",
+      "signature": "readonly model: string;",
+      "description": ""
+    },
+    {
+      "name": "summarize",
+      "anchor": "member-summarize",
+      "signature": "readonly summarize: SummarizeFn;",
+      "description": ""
+    },
+    {
+      "name": "tokenCounter",
+      "anchor": "member-tokenCounter",
+      "signature": "readonly tokenCounter: TokenCounter;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

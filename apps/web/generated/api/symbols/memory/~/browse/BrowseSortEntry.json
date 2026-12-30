@@ -1,0 +1,38 @@
+{
+  "id": "@b4run/memory/browse#BrowseSortEntry",
+  "name": "BrowseSortEntry",
+  "importPath": "@b4run/memory/browse",
+  "kind": "Interface",
+  "href": "/docs/api/memory/~/browse/BrowseSortEntry",
+  "file": "symbols/memory/~/browse/BrowseSortEntry.json",
+  "source": "packages/memory/src/types.ts",
+  "summary": "Describe one sort entry.",
+  "typeOnly": true,
+  "importStatement": "import type { BrowseSortEntry } from \"@b4run/memory/browse\"",
+  "signatures": [
+    "export interface BrowseSortEntry {\n  readonly dir: \"asc\" | \"desc\";\n  readonly field: BrowseSortField;\n}"
+  ],
+  "links": {
+    "BrowseSortField": "/docs/api/memory/~/browse/BrowseSortField"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "dir",
+      "anchor": "member-dir",
+      "signature": "readonly dir: \"asc\" | \"desc\";",
+      "description": ""
+    },
+    {
+      "name": "field",
+      "anchor": "member-field",
+      "signature": "readonly field: BrowseSortField;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": [],
+  "aliases": [
+    "/docs/api/memory/BrowseSortEntry"
+  ]
+}

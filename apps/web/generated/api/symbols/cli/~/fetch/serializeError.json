@@ -1,0 +1,30 @@
+{
+  "id": "@b4run/cli/fetch#serializeError",
+  "name": "serializeError",
+  "importPath": "@b4run/cli/fetch",
+  "kind": "Function",
+  "href": "/docs/api/cli/~/fetch/serializeError",
+  "file": "symbols/cli/~/fetch/serializeError.json",
+  "source": "packages/cli/src/lib/dev/runtime-error-report.ts",
+  "summary": "Read the message, code and nested cause chain off anything that was thrown. Never throws itself, and never returns [object ...] for a thrown object.",
+  "typeOnly": false,
+  "importStatement": "import { serializeError } from \"@b4run/cli/fetch\"",
+  "signatures": [
+    "export declare function serializeError(error: unknown): SerializedError;"
+  ],
+  "links": {
+    "SerializedError": "/docs/api/cli/~/fetch/SerializedError"
+  },
+  "parameters": [
+    {
+      "name": "error",
+      "optional": false,
+      "type": "unknown",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "SerializedError",
+  "examples": [],
+  "throws": []
+}

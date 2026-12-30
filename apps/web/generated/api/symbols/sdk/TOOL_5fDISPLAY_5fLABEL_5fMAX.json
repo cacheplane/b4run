@@ -1,0 +1,20 @@
+{
+  "id": "@b4run/sdk#TOOL_DISPLAY_LABEL_MAX",
+  "name": "TOOL_DISPLAY_LABEL_MAX",
+  "importPath": "@b4run/sdk",
+  "kind": "Variable",
+  "href": "/docs/api/sdk/TOOL_5fDISPLAY_5fLABEL_5fMAX",
+  "file": "symbols/sdk/TOOL_5fDISPLAY_5fLABEL_5fMAX.json",
+  "source": "packages/sdk/src/tool-display.ts",
+  "summary": "Cap a step label's length.",
+  "typeOnly": false,
+  "importStatement": "import { TOOL_DISPLAY_LABEL_MAX } from \"@b4run/sdk\"",
+  "signatures": [
+    "export declare const TOOL_DISPLAY_LABEL_MAX = 120;"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

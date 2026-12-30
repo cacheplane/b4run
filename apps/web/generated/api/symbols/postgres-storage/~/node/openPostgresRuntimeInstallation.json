@@ -1,0 +1,31 @@
+{
+  "id": "@b4run/postgres-storage/node#openPostgresRuntimeInstallation",
+  "name": "openPostgresRuntimeInstallation",
+  "importPath": "@b4run/postgres-storage/node",
+  "kind": "Function",
+  "href": "/docs/api/postgres-storage/~/node/openPostgresRuntimeInstallation",
+  "file": "symbols/postgres-storage/~/node/openPostgresRuntimeInstallation.json",
+  "source": "packages/postgres-storage/src/runtime/node.ts",
+  "summary": "Install/validate the Node Postgres persistence domain. Scope authority is minted only by internal host plumbing after C5; no handlers are activated.",
+  "typeOnly": false,
+  "importStatement": "import { openPostgresRuntimeInstallation } from \"@b4run/postgres-storage/node\"",
+  "signatures": [
+    "export declare function openPostgresRuntimeInstallation(options: PostgresRuntimeOptions): Promise<PostgresRuntimeInstallation>;"
+  ],
+  "links": {
+    "PostgresRuntimeOptions": "/docs/api/postgres-storage/~/node/PostgresRuntimeOptions",
+    "PostgresRuntimeInstallation": "/docs/api/postgres-storage/~/node/PostgresRuntimeInstallation"
+  },
+  "parameters": [
+    {
+      "name": "options",
+      "optional": false,
+      "type": "PostgresRuntimeOptions",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "Promise<PostgresRuntimeInstallation>",
+  "examples": [],
+  "throws": []
+}

@@ -1,0 +1,27 @@
+{
+  "id": "@b4run/ag-ui/client#B4HttpAgentConfig",
+  "name": "B4HttpAgentConfig",
+  "importPath": "@b4run/ag-ui/client",
+  "kind": "Interface",
+  "href": "/docs/api/ag-ui/~/client/B4HttpAgentConfig",
+  "file": "symbols/ag-ui/~/client/B4HttpAgentConfig.json",
+  "source": "packages/ag-ui/src/client.ts",
+  "summary": "HttpAgent's config plus the run's optional response schema.",
+  "typeOnly": true,
+  "importStatement": "import type { B4HttpAgentConfig } from \"@b4run/ag-ui/client\"",
+  "signatures": [
+    "export interface B4HttpAgentConfig extends HttpAgentConfig {\n  readonly responseSchema?: Readonly<Record<string, unknown>>;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "responseSchema",
+      "anchor": "member-responseSchema",
+      "signature": "readonly responseSchema?: Readonly<Record<string, unknown>>;",
+      "description": "A JSON Schema the route's final assistant message must match. Sent on\nevery run as `forwardedProps.responseSchema`, alongside any other\n`forwardedProps` the run carries, which B4.run binds on the root model as\nthe provider's structured output. Tool-calling turns are unaffected."
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

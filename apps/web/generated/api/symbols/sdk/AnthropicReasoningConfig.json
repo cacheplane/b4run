@@ -1,0 +1,27 @@
+{
+  "id": "@b4run/sdk#AnthropicReasoningConfig",
+  "name": "AnthropicReasoningConfig",
+  "importPath": "@b4run/sdk",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/AnthropicReasoningConfig",
+  "file": "symbols/sdk/AnthropicReasoningConfig.json",
+  "source": "packages/sdk/src/agent.ts",
+  "summary": "Anthropic extended thinking, applied when the route resolves to the anthropic provider. budgetTokens (a whole number of at least 1024) enables thinking with that budget; the thinking text streams to clients.",
+  "typeOnly": true,
+  "importStatement": "import type { AnthropicReasoningConfig } from \"@b4run/sdk\"",
+  "signatures": [
+    "export interface AnthropicReasoningConfig {\n  readonly budgetTokens: number;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "budgetTokens",
+      "anchor": "member-budgetTokens",
+      "signature": "readonly budgetTokens: number;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

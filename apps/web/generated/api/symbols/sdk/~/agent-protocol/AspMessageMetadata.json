@@ -1,0 +1,22 @@
+{
+  "id": "@b4run/sdk/agent-protocol#AspMessageMetadata",
+  "name": "AspMessageMetadata",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/AspMessageMetadata",
+  "file": "symbols/sdk/~/agent-protocol/AspMessageMetadata.json",
+  "source": "packages/sdk/src/agent-protocol/types.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { AspMessageMetadata } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type AspMessageMetadata = {\n    readonly provider?: string;\n    readonly model?: string;\n    readonly modelType?: string;\n    readonly runId?: string;\n    readonly threadId?: string;\n    readonly systemFingerprint?: string;\n    readonly serviceTier?: string;\n} & {\n    readonly [key: string]: AspMetadataScalar;\n};"
+  ],
+  "links": {
+    "AspMetadataScalar": "/docs/api/sdk/~/agent-protocol/AspMetadataScalar"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

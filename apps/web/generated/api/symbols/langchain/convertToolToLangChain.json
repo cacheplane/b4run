@@ -1,0 +1,69 @@
+{
+  "id": "@b4run/langchain#convertToolToLangChain",
+  "name": "convertToolToLangChain",
+  "importPath": "@b4run/langchain",
+  "kind": "Function",
+  "href": "/docs/api/langchain/convertToolToLangChain",
+  "file": "symbols/langchain/convertToolToLangChain.json",
+  "source": "packages/langchain/src/tool-converter.ts",
+  "summary": "Convert a B4.run tool into a LangChain structured tool.",
+  "typeOnly": false,
+  "importStatement": "import { convertToolToLangChain } from \"@b4run/langchain\"",
+  "signatures": [
+    "export declare function convertToolToLangChain(tool: B4ToolDefinition, middlewareContext?: Readonly<Record<string, unknown>>, offload?: OffloadFn, routeParamNames?: readonly string[], streamTransformers?: readonly StreamTransformer[], modality?: ToolResultModality, principal?: B4Principal): DynamicStructuredTool;"
+  ],
+  "links": {
+    "OffloadFn": "/docs/api/langchain/OffloadFn",
+    "StreamTransformer": "/docs/api/core/StreamTransformer",
+    "ToolResultModality": "/docs/api/langchain/ToolResultModality",
+    "B4Principal": "/docs/api/sdk/B4Principal"
+  },
+  "parameters": [
+    {
+      "name": "tool",
+      "optional": false,
+      "type": "B4ToolDefinition",
+      "description": ""
+    },
+    {
+      "name": "middlewareContext",
+      "optional": true,
+      "type": "Readonly<Record<string, unknown>>",
+      "description": ""
+    },
+    {
+      "name": "offload",
+      "optional": true,
+      "type": "OffloadFn",
+      "description": ""
+    },
+    {
+      "name": "routeParamNames",
+      "optional": true,
+      "type": "readonly string[]",
+      "description": ""
+    },
+    {
+      "name": "streamTransformers",
+      "optional": true,
+      "type": "readonly StreamTransformer[]",
+      "description": ""
+    },
+    {
+      "name": "modality",
+      "optional": true,
+      "type": "ToolResultModality",
+      "description": ""
+    },
+    {
+      "name": "principal",
+      "optional": true,
+      "type": "B4Principal",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "DynamicStructuredTool",
+  "examples": [],
+  "throws": []
+}

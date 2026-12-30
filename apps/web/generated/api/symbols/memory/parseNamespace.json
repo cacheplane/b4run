@@ -1,0 +1,33 @@
+{
+  "id": "@b4run/memory#parseNamespace",
+  "name": "parseNamespace",
+  "importPath": "@b4run/memory",
+  "kind": "Function",
+  "href": "/docs/api/memory/parseNamespace",
+  "file": "symbols/memory/parseNamespace.json",
+  "source": "packages/memory/src/namespace.ts",
+  "summary": "Inverse of serializeNamespace. Unknown keys are ignored.",
+  "typeOnly": false,
+  "importStatement": "import { parseNamespace } from \"@b4run/memory\"",
+  "signatures": [
+    "export declare function parseNamespace(namespace: string): MemoryScopeTuple;"
+  ],
+  "links": {
+    "MemoryScopeTuple": "/docs/api/memory/MemoryScopeTuple"
+  },
+  "parameters": [
+    {
+      "name": "namespace",
+      "optional": false,
+      "type": "string",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "MemoryScopeTuple",
+  "examples": [],
+  "throws": [],
+  "aliases": [
+    "/docs/api/memory/~/namespace/parseNamespace"
+  ]
+}

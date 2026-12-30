@@ -1,0 +1,33 @@
+{
+  "id": "@b4run/memory/namespace#serializeNamespace",
+  "name": "serializeNamespace",
+  "importPath": "@b4run/memory/namespace",
+  "kind": "Function",
+  "href": "/docs/api/memory/~/namespace/serializeNamespace",
+  "file": "symbols/memory/~/namespace/serializeNamespace.json",
+  "source": "packages/memory/src/namespace.ts",
+  "summary": "Serialize a scope tuple to a stable namespace string. Fail-closed on empty.",
+  "typeOnly": false,
+  "importStatement": "import { serializeNamespace } from \"@b4run/memory/namespace\"",
+  "signatures": [
+    "export declare function serializeNamespace(tuple: MemoryScopeTuple): string;"
+  ],
+  "links": {
+    "MemoryScopeTuple": "/docs/api/memory/~/namespace/MemoryScopeTuple"
+  },
+  "parameters": [
+    {
+      "name": "tuple",
+      "optional": false,
+      "type": "MemoryScopeTuple",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "string",
+  "examples": [],
+  "throws": [],
+  "aliases": [
+    "/docs/api/memory/serializeNamespace"
+  ]
+}

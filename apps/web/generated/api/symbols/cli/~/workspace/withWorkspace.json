@@ -1,0 +1,39 @@
+{
+  "id": "@b4run/cli/workspace#withWorkspace",
+  "name": "withWorkspace",
+  "importPath": "@b4run/cli/workspace",
+  "kind": "Function",
+  "href": "/docs/api/cli/~/workspace/withWorkspace",
+  "file": "symbols/cli/~/workspace/withWorkspace.json",
+  "source": "packages/cli/src/lib/runtime/with-workspace.ts",
+  "summary": "Run host-authored work in a fresh workspace; recover and remove prior unfinished work first.",
+  "typeOnly": false,
+  "importStatement": "import { withWorkspace } from \"@b4run/cli/workspace\"",
+  "signatures": [
+    "export declare function withWorkspace<T>(options: WithWorkspaceOptions, operation: (handle: SandboxHandle) => Promise<T>): Promise<T>;"
+  ],
+  "links": {
+    "WithWorkspaceOptions": "/docs/api/cli/~/workspace/WithWorkspaceOptions"
+  },
+  "parameters": [
+    {
+      "name": "options",
+      "optional": false,
+      "type": "WithWorkspaceOptions",
+      "description": ""
+    },
+    {
+      "name": "operation",
+      "optional": false,
+      "type": "(handle: SandboxHandle) => Promise<T>",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "Promise<T>",
+  "examples": [],
+  "throws": [],
+  "aliases": [
+    "/docs/api/cli/withWorkspace"
+  ]
+}

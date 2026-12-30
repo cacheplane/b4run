@@ -1,0 +1,23 @@
+{
+  "id": "@b4run/sdk/agent-protocol#B4EventStreamRequest",
+  "name": "B4EventStreamRequest",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/B4EventStreamRequest",
+  "file": "symbols/sdk/~/agent-protocol/B4EventStreamRequest.json",
+  "source": "packages/sdk/src/agent-protocol/metadata.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { B4EventStreamRequest } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type B4EventStreamRequest = AspEventStreamRequest & {\n    readonly b4?: ReplayRequestV1;\n};"
+  ],
+  "links": {
+    "AspEventStreamRequest": "/docs/api/sdk/~/agent-protocol/AspEventStreamRequest",
+    "ReplayRequestV1": "/docs/api/sdk/~/agent-protocol/ReplayRequestV1"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

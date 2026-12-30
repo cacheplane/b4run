@@ -1,0 +1,42 @@
+{
+  "id": "@b4run/langchain#ToolResultModality",
+  "name": "ToolResultModality",
+  "importPath": "@b4run/langchain",
+  "kind": "Interface",
+  "href": "/docs/api/langchain/ToolResultModality",
+  "file": "symbols/langchain/ToolResultModality.json",
+  "source": "packages/langchain/src/tool-converter.ts",
+  "summary": "The root model's modality, for shaping a tool's media result.",
+  "typeOnly": true,
+  "importStatement": "import type { ToolResultModality } from \"@b4run/langchain\"",
+  "signatures": [
+    "export interface ToolResultModality {\n  readonly model: string | undefined;\n  readonly provider: BuiltInModelProviderId | undefined;\n  readonly support: ModalitySupport;\n}"
+  ],
+  "links": {
+    "ModalitySupport": "/docs/api/langchain/ModalitySupport",
+    "BuiltInModelProviderId": "/docs/api/langchain/BuiltInModelProviderId"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "model",
+      "anchor": "member-model",
+      "signature": "readonly model: string | undefined;",
+      "description": ""
+    },
+    {
+      "name": "provider",
+      "anchor": "member-provider",
+      "signature": "readonly provider: BuiltInModelProviderId | undefined;",
+      "description": ""
+    },
+    {
+      "name": "support",
+      "anchor": "member-support",
+      "signature": "readonly support: ModalitySupport;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

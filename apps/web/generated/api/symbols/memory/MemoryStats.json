@@ -1,0 +1,51 @@
+{
+  "id": "@b4run/memory#MemoryStats",
+  "name": "MemoryStats",
+  "importPath": "@b4run/memory",
+  "kind": "Interface",
+  "href": "/docs/api/memory/MemoryStats",
+  "file": "symbols/memory/MemoryStats.json",
+  "source": "packages/memory/src/types.ts",
+  "summary": "Describe store statistics.",
+  "typeOnly": true,
+  "importStatement": "import type { MemoryStats } from \"@b4run/memory\"",
+  "signatures": [
+    "export interface MemoryStats {\n  readonly byKind: Readonly<Record<string, number>>;\n  readonly byNamespace: Readonly<Record<string, number>>;\n  readonly bySourceType: Readonly<Record<string, number>>;\n  readonly byStatus: Readonly<Record<string, number>>;\n  readonly total: number;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "byKind",
+      "anchor": "member-byKind",
+      "signature": "readonly byKind: Readonly<Record<string, number>>;",
+      "description": ""
+    },
+    {
+      "name": "byNamespace",
+      "anchor": "member-byNamespace",
+      "signature": "readonly byNamespace: Readonly<Record<string, number>>;",
+      "description": ""
+    },
+    {
+      "name": "bySourceType",
+      "anchor": "member-bySourceType",
+      "signature": "readonly bySourceType: Readonly<Record<string, number>>;",
+      "description": ""
+    },
+    {
+      "name": "byStatus",
+      "anchor": "member-byStatus",
+      "signature": "readonly byStatus: Readonly<Record<string, number>>;",
+      "description": ""
+    },
+    {
+      "name": "total",
+      "anchor": "member-total",
+      "signature": "readonly total: number;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

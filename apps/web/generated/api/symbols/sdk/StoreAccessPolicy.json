@@ -1,0 +1,23 @@
+{
+  "id": "@b4run/sdk#StoreAccessPolicy",
+  "name": "StoreAccessPolicy",
+  "importPath": "@b4run/sdk",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/StoreAccessPolicy",
+  "file": "symbols/sdk/StoreAccessPolicy.json",
+  "source": "packages/sdk/src/store.ts",
+  "summary": "Generic documents only. Deny the operation, allow it in full, or restrict an authorized collection to the items selected by a server predicate.",
+  "typeOnly": true,
+  "importStatement": "import type { StoreAccessPolicy } from \"@b4run/sdk\"",
+  "signatures": [
+    "export type StoreAccessPolicy = (request: StoreAccessRequest) => boolean | StoreItemPredicate | Promise<boolean | StoreItemPredicate>;"
+  ],
+  "links": {
+    "StoreAccessRequest": "/docs/api/sdk/StoreAccessRequest",
+    "StoreItemPredicate": "/docs/api/sdk/StoreItemPredicate"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

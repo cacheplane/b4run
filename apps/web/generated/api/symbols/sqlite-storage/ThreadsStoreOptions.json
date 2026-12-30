@@ -1,0 +1,27 @@
+{
+  "id": "@b4run/sqlite-storage#ThreadsStoreOptions",
+  "name": "ThreadsStoreOptions",
+  "importPath": "@b4run/sqlite-storage",
+  "kind": "Interface",
+  "href": "/docs/api/sqlite-storage/ThreadsStoreOptions",
+  "file": "symbols/sqlite-storage/ThreadsStoreOptions.json",
+  "source": "packages/sqlite-storage/src/threads/index.ts",
+  "summary": "Select the thread database path.",
+  "typeOnly": true,
+  "importStatement": "import type { ThreadsStoreOptions } from \"@b4run/sqlite-storage\"",
+  "signatures": [
+    "export interface ThreadsStoreOptions {\n  readonly path: string;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "path",
+      "anchor": "member-path",
+      "signature": "readonly path: string;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

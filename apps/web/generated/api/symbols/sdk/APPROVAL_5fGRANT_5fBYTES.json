@@ -1,0 +1,20 @@
+{
+  "id": "@b4run/sdk#APPROVAL_GRANT_BYTES",
+  "name": "APPROVAL_GRANT_BYTES",
+  "importPath": "@b4run/sdk",
+  "kind": "Variable",
+  "href": "/docs/api/sdk/APPROVAL_5fGRANT_5fBYTES",
+  "file": "symbols/sdk/APPROVAL_5fGRANT_5fBYTES.json",
+  "source": "packages/sdk/src/interrupt-grants.ts",
+  "summary": "Bytes of randomness per grant. 32, per the design.",
+  "typeOnly": false,
+  "importStatement": "import { APPROVAL_GRANT_BYTES } from \"@b4run/sdk\"",
+  "signatures": [
+    "export declare const APPROVAL_GRANT_BYTES = 32;"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

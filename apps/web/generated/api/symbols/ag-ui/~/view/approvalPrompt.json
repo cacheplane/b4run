@@ -1,0 +1,44 @@
+{
+  "id": "@b4run/ag-ui/view#approvalPrompt",
+  "name": "approvalPrompt",
+  "importPath": "@b4run/ag-ui/view",
+  "kind": "Function",
+  "href": "/docs/api/ag-ui/~/view/approvalPrompt",
+  "file": "symbols/ag-ui/~/view/approvalPrompt.json",
+  "source": "packages/ag-ui/src/view/activity-lookup.ts",
+  "summary": "The card's \"{agent} wants to {label}\" for a parked interrupt: the gated step's running label (approvalLabel) and the subagent it sits in, at any depth, else \"The agent\" and \"continue\" for an interrupt that names no step.",
+  "typeOnly": false,
+  "importStatement": "import { approvalPrompt } from \"@b4run/ag-ui/view\"",
+  "signatures": [
+    "export declare function approvalPrompt(turns: TurnsView, interrupt: Pick<Interrupt, \"toolCallId\" | \"subagentRunId\" | \"metadata\">, labels: StepLabelOverrides | undefined): ApprovalPrompt;"
+  ],
+  "links": {
+    "TurnsView": "/docs/api/ag-ui/~/view/TurnsView",
+    "StepLabelOverrides": "/docs/api/ag-ui/~/view/StepLabelOverrides",
+    "ApprovalPrompt": "/docs/api/ag-ui/~/view/ApprovalPrompt-type"
+  },
+  "parameters": [
+    {
+      "name": "turns",
+      "optional": false,
+      "type": "TurnsView",
+      "description": ""
+    },
+    {
+      "name": "interrupt",
+      "optional": false,
+      "type": "Pick<Interrupt, \"toolCallId\" | \"subagentRunId\" | \"metadata\">",
+      "description": ""
+    },
+    {
+      "name": "labels",
+      "optional": false,
+      "type": "StepLabelOverrides | undefined",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "ApprovalPrompt",
+  "examples": [],
+  "throws": []
+}

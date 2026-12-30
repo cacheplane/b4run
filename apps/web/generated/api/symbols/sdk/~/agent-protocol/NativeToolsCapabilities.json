@@ -1,0 +1,22 @@
+{
+  "id": "@b4run/sdk/agent-protocol#NativeToolsCapabilities",
+  "name": "NativeToolsCapabilities",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/NativeToolsCapabilities",
+  "file": "symbols/sdk/~/agent-protocol/NativeToolsCapabilities.json",
+  "source": "packages/sdk/src/agent-protocol/types.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { NativeToolsCapabilities } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type NativeToolsCapabilities = {\n    readonly supported?: boolean;\n    readonly items?: readonly NativeTool[];\n    readonly parallelCalls?: boolean;\n    readonly clientProvided?: boolean;\n};"
+  ],
+  "links": {
+    "NativeTool": "/docs/api/sdk/~/agent-protocol/NativeTool"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

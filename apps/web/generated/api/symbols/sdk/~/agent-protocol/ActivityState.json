@@ -1,0 +1,20 @@
+{
+  "id": "@b4run/sdk/agent-protocol#ActivityState",
+  "name": "ActivityState",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/ActivityState",
+  "file": "symbols/sdk/~/agent-protocol/ActivityState.json",
+  "source": "packages/sdk/src/agent-protocol/metadata.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { ActivityState } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type ActivityState = \"open\" | \"completed\" | \"interrupted\" | \"failed\" | \"denied\" | \"cancelled\" | \"historical\";"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

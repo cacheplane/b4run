@@ -1,0 +1,33 @@
+{
+  "id": "@b4run/workspace#ThreadSandboxPermissions",
+  "name": "ThreadSandboxPermissions",
+  "importPath": "@b4run/workspace",
+  "kind": "Interface",
+  "href": "/docs/api/workspace/ThreadSandboxPermissions",
+  "file": "symbols/workspace/ThreadSandboxPermissions.json",
+  "source": "packages/workspace/src/sandbox-types.ts",
+  "summary": "One thread's permission lists, in the vocabulary of permissions.allow and permissions.deny.",
+  "typeOnly": true,
+  "importStatement": "import type { ThreadSandboxPermissions } from \"@b4run/workspace\"",
+  "signatures": [
+    "export interface ThreadSandboxPermissions {\n  readonly allow?: Readonly<Record<string, readonly string[]>>;\n  readonly deny?: Readonly<Record<string, readonly string[]>>;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "allow",
+      "anchor": "member-allow",
+      "signature": "readonly allow?: Readonly<Record<string, readonly string[]>>;",
+      "description": ""
+    },
+    {
+      "name": "deny",
+      "anchor": "member-deny",
+      "signature": "readonly deny?: Readonly<Record<string, readonly string[]>>;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

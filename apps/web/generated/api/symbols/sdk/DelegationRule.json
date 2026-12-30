@@ -1,0 +1,22 @@
+{
+  "id": "@b4run/sdk#DelegationRule",
+  "name": "DelegationRule",
+  "importPath": "@b4run/sdk",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/DelegationRule",
+  "file": "symbols/sdk/DelegationRule.json",
+  "source": "packages/sdk/src/agent.ts",
+  "summary": "Express one named delegation policy.",
+  "typeOnly": true,
+  "importStatement": "import type { DelegationRule } from \"@b4run/sdk\"",
+  "signatures": [
+    "export type DelegationRule = {\n    readonly action: \"allow\";\n} | {\n    readonly action: \"deny\";\n    readonly reason?: string;\n} | {\n    readonly action: \"approve\";\n    readonly reason?: string;\n} | {\n    readonly action: \"constrain\";\n    readonly predicate: DelegationConstraintPredicate;\n};"
+  ],
+  "links": {
+    "DelegationConstraintPredicate": "/docs/api/sdk/DelegationConstraintPredicate"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

@@ -1,0 +1,34 @@
+{
+  "id": "@b4run/langchain#countMessagesTokens",
+  "name": "countMessagesTokens",
+  "importPath": "@b4run/langchain",
+  "kind": "Function",
+  "href": "/docs/api/langchain/countMessagesTokens",
+  "file": "symbols/langchain/countMessagesTokens.json",
+  "source": "packages/langchain/src/summarization/token-counter.ts",
+  "summary": "Sum a (possibly async) token counter across a message list. Media blocks are counted as their placeholder text plus MEDIA_TOKEN_ESTIMATE each.",
+  "typeOnly": false,
+  "importStatement": "import { countMessagesTokens } from \"@b4run/langchain\"",
+  "signatures": [
+    "export declare function countMessagesTokens(messages: readonly BaseMessage[], counter: (text: string) => number | Promise<number>): Promise<number>;"
+  ],
+  "links": {},
+  "parameters": [
+    {
+      "name": "messages",
+      "optional": false,
+      "type": "readonly BaseMessage[]",
+      "description": ""
+    },
+    {
+      "name": "counter",
+      "optional": false,
+      "type": "(text: string) => number | Promise<number>",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "Promise<number>",
+  "examples": [],
+  "throws": []
+}

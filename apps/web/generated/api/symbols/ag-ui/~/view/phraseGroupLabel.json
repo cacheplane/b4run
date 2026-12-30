@@ -1,0 +1,28 @@
+{
+  "id": "@b4run/ag-ui/view#phraseGroupLabel",
+  "name": "phraseGroupLabel",
+  "importPath": "@b4run/ag-ui/view",
+  "kind": "Function",
+  "href": "/docs/api/ag-ui/~/view/phraseGroupLabel",
+  "file": "symbols/ag-ui/~/view/phraseGroupLabel.json",
+  "source": "packages/ag-ui/src/view/labels.ts",
+  "summary": "A group label phrased from its steps' own labels, when they read as one verb phrase over different names: \"Looked up KSTP\" and \"Looked up KRST\" become \"Looked up KSTP and KRST\"; three read \"Looked up KSTP, KRST and KMSP\"; more name the first two and count the rest (\"… KRST and 2 more\"). Every label must share the leading words and differ only in a short trailing subject — at most four words, no ,, ; or :, not cut short — after dropping a trailing parenthetical (\"Looked up KSTP (St Paul Downtown)\" reads as \"KSTP\"). Repeated subjects are named once; a single distinct subject is not a list. Undefined when the labels do not fit: the caller falls back to \"Used X n times\".",
+  "typeOnly": false,
+  "importStatement": "import { phraseGroupLabel } from \"@b4run/ag-ui/view\"",
+  "signatures": [
+    "export declare function phraseGroupLabel(labels: readonly string[]): string | undefined;"
+  ],
+  "links": {},
+  "parameters": [
+    {
+      "name": "labels",
+      "optional": false,
+      "type": "readonly string[]",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "string | undefined",
+  "examples": [],
+  "throws": []
+}

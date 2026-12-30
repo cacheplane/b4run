@@ -1,0 +1,33 @@
+{
+  "id": "@b4run/memory/browse#browseQueryFingerprint",
+  "name": "browseQueryFingerprint",
+  "importPath": "@b4run/memory/browse",
+  "kind": "Function",
+  "href": "/docs/api/memory/~/browse/browseQueryFingerprint",
+  "file": "symbols/memory/~/browse/browseQueryFingerprint.json",
+  "source": "packages/memory/src/browse-cursor.ts",
+  "summary": "Fingerprint of the query's DATASET IDENTITY — every field that changes which rows match or in what order, and nothing else. limit/offset/cursor are paging, not identity. Encoded into every cursor so a continuation can never smuggle its own query into a different request.",
+  "typeOnly": false,
+  "importStatement": "import { browseQueryFingerprint } from \"@b4run/memory/browse\"",
+  "signatures": [
+    "export declare function browseQueryFingerprint(query: BrowseQuery): string;"
+  ],
+  "links": {
+    "BrowseQuery": "/docs/api/memory/~/browse/BrowseQuery"
+  },
+  "parameters": [
+    {
+      "name": "query",
+      "optional": false,
+      "type": "BrowseQuery",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "string",
+  "examples": [],
+  "throws": [],
+  "aliases": [
+    "/docs/api/memory/browseQueryFingerprint"
+  ]
+}

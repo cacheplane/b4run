@@ -1,0 +1,125 @@
+{
+  "id": "@b4run/sdk/agent-protocol#RunMetadataV1",
+  "name": "RunMetadataV1",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/~/agent-protocol/RunMetadataV1",
+  "file": "symbols/sdk/~/agent-protocol/RunMetadataV1.json",
+  "source": "packages/sdk/src/agent-protocol/metadata.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { RunMetadataV1 } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export interface RunMetadataV1 {\n  readonly [key: string]: unknown;\n  readonly acceptedAt: string;\n  readonly continuation: Continuation;\n  readonly effectsUncertain: boolean;\n  readonly generation: CanonicalId;\n  readonly lookup?: OperationLookupV1;\n  readonly phase: RunPhase;\n  readonly previousRunId?: CanonicalId;\n  readonly reason?: RunReason;\n  readonly settledAt?: string;\n  readonly startedAt?: string;\n  readonly submissionId?: string;\n  readonly submissionKind?: SubmissionKind;\n  readonly turnId: CanonicalId;\n  readonly v: 1;\n  readonly webhook?: WebhookDeliverySummary;\n}"
+  ],
+  "links": {
+    "CanonicalId": "/docs/api/sdk/~/agent-protocol/CanonicalId",
+    "RunPhase": "/docs/api/sdk/~/agent-protocol/RunPhase",
+    "RunReason": "/docs/api/sdk/~/agent-protocol/RunReason",
+    "Continuation": "/docs/api/sdk/~/agent-protocol/Continuation",
+    "SubmissionKind": "/docs/api/sdk/~/agent-protocol/SubmissionKind",
+    "WebhookDeliverySummary": "/docs/api/sdk/~/agent-protocol/WebhookDeliverySummary",
+    "OperationLookupV1": "/docs/api/sdk/~/agent-protocol/OperationLookupV1"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "IndexSignature",
+      "anchor": "member-IndexSignature",
+      "signature": "readonly [key: string]: unknown;",
+      "description": ""
+    },
+    {
+      "name": "acceptedAt",
+      "anchor": "member-acceptedAt",
+      "signature": "readonly acceptedAt: string;",
+      "description": ""
+    },
+    {
+      "name": "continuation",
+      "anchor": "member-continuation",
+      "signature": "readonly continuation: Continuation;",
+      "description": ""
+    },
+    {
+      "name": "effectsUncertain",
+      "anchor": "member-effectsUncertain",
+      "signature": "readonly effectsUncertain: boolean;",
+      "description": ""
+    },
+    {
+      "name": "generation",
+      "anchor": "member-generation",
+      "signature": "readonly generation: CanonicalId;",
+      "description": ""
+    },
+    {
+      "name": "lookup",
+      "anchor": "member-lookup",
+      "signature": "readonly lookup?: OperationLookupV1;",
+      "description": ""
+    },
+    {
+      "name": "phase",
+      "anchor": "member-phase",
+      "signature": "readonly phase: RunPhase;",
+      "description": ""
+    },
+    {
+      "name": "previousRunId",
+      "anchor": "member-previousRunId",
+      "signature": "readonly previousRunId?: CanonicalId;",
+      "description": ""
+    },
+    {
+      "name": "reason",
+      "anchor": "member-reason",
+      "signature": "readonly reason?: RunReason;",
+      "description": ""
+    },
+    {
+      "name": "settledAt",
+      "anchor": "member-settledAt",
+      "signature": "readonly settledAt?: string;",
+      "description": ""
+    },
+    {
+      "name": "startedAt",
+      "anchor": "member-startedAt",
+      "signature": "readonly startedAt?: string;",
+      "description": ""
+    },
+    {
+      "name": "submissionId",
+      "anchor": "member-submissionId",
+      "signature": "readonly submissionId?: string;",
+      "description": ""
+    },
+    {
+      "name": "submissionKind",
+      "anchor": "member-submissionKind",
+      "signature": "readonly submissionKind?: SubmissionKind;",
+      "description": ""
+    },
+    {
+      "name": "turnId",
+      "anchor": "member-turnId",
+      "signature": "readonly turnId: CanonicalId;",
+      "description": ""
+    },
+    {
+      "name": "v",
+      "anchor": "member-v",
+      "signature": "readonly v: 1;",
+      "description": ""
+    },
+    {
+      "name": "webhook",
+      "anchor": "member-webhook",
+      "signature": "readonly webhook?: WebhookDeliverySummary;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

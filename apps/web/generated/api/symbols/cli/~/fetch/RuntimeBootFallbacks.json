@@ -1,0 +1,176 @@
+{
+  "id": "@b4run/cli/fetch#RuntimeBootFallbacks",
+  "name": "RuntimeBootFallbacks",
+  "importPath": "@b4run/cli/fetch",
+  "kind": "Interface",
+  "href": "/docs/api/cli/~/fetch/RuntimeBootFallbacks",
+  "file": "symbols/cli/~/fetch/RuntimeBootFallbacks.json",
+  "source": "packages/cli/src/lib/runtime/execute-route-core.ts",
+  "summary": "The filesystem-backed resolutions the request path falls back to when an instance was not supplied. Implemented once, in execute-route.ts, as nodeBootFallbacks; never imported from here (that would put node:sqlite, tsx and node:fs back in the fetch graph). An edge runtime passes none and supplies instances instead.",
+  "typeOnly": true,
+  "importStatement": "import type { RuntimeBootFallbacks } from \"@b4run/cli/fetch\"",
+  "signatures": [
+    "export interface RuntimeBootFallbacks {\n  readonly buildPermissionsStore: (appRoot: string, permissions: B4Config[\"permissions\"] | undefined) => Promise<PermissionsStore>;\n  readonly defaultCheckpointer: (appRoot: string) => BaseCheckpointSaver;\n  readonly defaultExec: () => ExecBackend;\n  readonly defaultFilesystem: () => FilesystemBackend;\n  readonly defaultThreadsStore: (appRoot: string) => ThreadsStore;\n  readonly descriptorRouteIndex: (manifest: RouteManifest) => Promise<DescriptorRouteIndex>;\n  readonly discoverRouteManifest: (appRoot: string) => Promise<RouteManifest>;\n  readonly hasWorkspaceDir: (appRoot: string) => boolean;\n  readonly loadAuth?: (appRoot: string) => Promise<AuthDefinition | undefined>;\n  readonly loadConfig: (appRoot: string) => Promise<B4Config | undefined>;\n  readonly loadMiddleware: (appRoot: string) => Promise<B4Middleware | undefined>;\n  readonly loadRouteModules: (options: {\n          readonly appRoot: string;\n          readonly routeFile: string;\n          readonly routeId: string;\n      }) => Promise<PreparedRouteModules>;\n  readonly loadSubagentDescription: (route: RouteDefinition) => Promise<string>;\n  readonly loadThreadAccess?: (appRoot: string) => Promise<ThreadAccessPolicy | undefined>;\n  readonly markerFs: MarkerFs;\n  readonly resolveCheckpointer: (appRoot: string) => Promise<BaseCheckpointSaver>;\n  readonly resolveClientToolCallStore?: (appRoot: string) => Promise<ClientToolCallStore | undefined>;\n  readonly resolveInterruptGrantStore?: (appRoot: string) => Promise<InterruptGrantStore | undefined>;\n  readonly resolveMemoryStore: (appRoot: string) => Promise<MemoryStoreLike>;\n  readonly resolveMemoryWrites: (appRoot: string) => Promise<MemoryWritesMode>;\n  readonly resolvePermissionsStore: (appRoot: string) => Promise<PermissionsStore>;\n  readonly resolveSandboxManager: (appRoot: string, options?: {\n          built?: boolean;\n          artifact?: unknown;\n      }) => Promise<SandboxManager | undefined>;\n  readonly resolveThreadsStore: (appRoot: string) => Promise<ThreadsStore>;\n}"
+  ],
+  "links": {
+    "B4Middleware": "/docs/api/sdk/B4Middleware",
+    "ThreadAccessPolicy": "/docs/api/sdk/ThreadAccessPolicy",
+    "AuthDefinition": "/docs/api/sdk/AuthDefinition",
+    "PreparedRouteModules": "/docs/api/cli/~/runtime/PreparedRouteModules",
+    "RouteManifest": "/docs/api/core/RouteManifest",
+    "DescriptorRouteIndex": "/docs/api/core/DescriptorRouteIndex",
+    "RouteDefinition": "/docs/api/core/RouteDefinition",
+    "InterruptGrantStore": "/docs/api/sdk/InterruptGrantStore",
+    "ClientToolCallStore": "/docs/api/sdk/ClientToolCallStore",
+    "PermissionsStore": "/docs/api/permissions/PermissionsStore",
+    "MemoryStoreLike": "/docs/api/core/MemoryStoreLike",
+    "MemoryWritesMode": "/docs/api/core/MemoryWritesMode",
+    "SandboxManager": "/docs/api/cli/~/runtime/SandboxManager",
+    "FilesystemBackend": "/docs/api/workspace/FilesystemBackend",
+    "ExecBackend": "/docs/api/workspace/ExecBackend",
+    "MarkerFs": "/docs/api/core/MarkerFs"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "buildPermissionsStore",
+      "anchor": "member-buildPermissionsStore",
+      "signature": "readonly buildPermissionsStore: (appRoot: string, permissions: B4Config[\"permissions\"] | undefined) => Promise<PermissionsStore>;",
+      "description": "Config + env mode + one `.b4/permissions.json` `load()`."
+    },
+    {
+      "name": "defaultCheckpointer",
+      "anchor": "member-defaultCheckpointer",
+      "signature": "readonly defaultCheckpointer: (appRoot: string) => BaseCheckpointSaver;",
+      "description": "Default sqlite checkpointer at `<appRoot>/.b4/checkpoints.sqlite`."
+    },
+    {
+      "name": "defaultExec",
+      "anchor": "member-defaultExec",
+      "signature": "readonly defaultExec: () => ExecBackend;",
+      "description": "Process-shared `localExec()` — the workspace capability's `runBash`."
+    },
+    {
+      "name": "defaultFilesystem",
+      "anchor": "member-defaultFilesystem",
+      "signature": "readonly defaultFilesystem: () => FilesystemBackend;",
+      "description": "Process-shared `localFilesystem()`."
+    },
+    {
+      "name": "defaultThreadsStore",
+      "anchor": "member-defaultThreadsStore",
+      "signature": "readonly defaultThreadsStore: (appRoot: string) => ThreadsStore;",
+      "description": "Default sqlite threads store at `<appRoot>/.b4/threads.sqlite`."
+    },
+    {
+      "name": "descriptorRouteIndex",
+      "anchor": "member-descriptorRouteIndex",
+      "signature": "readonly descriptorRouteIndex: (manifest: RouteManifest) => Promise<DescriptorRouteIndex>;",
+      "description": "Canonical descriptor→routeIds multimap built from every route entry file."
+    },
+    {
+      "name": "discoverRouteManifest",
+      "anchor": "member-discoverRouteManifest",
+      "signature": "readonly discoverRouteManifest: (appRoot: string) => Promise<RouteManifest>;",
+      "description": "`discoverRoutes` walk, memoized per appRoot."
+    },
+    {
+      "name": "hasWorkspaceDir",
+      "anchor": "member-hasWorkspaceDir",
+      "signature": "readonly hasWorkspaceDir: (appRoot: string) => boolean;",
+      "description": "`<appRoot>/workspace` existence probe (gates tool-output offloading)."
+    },
+    {
+      "name": "loadAuth",
+      "anchor": "member-loadAuth",
+      "signature": "readonly loadAuth?: (appRoot: string) => Promise<AuthDefinition | undefined>;",
+      "description": "Dynamic `src/auth.ts` probe. Optional for the same reason as\n`loadThreadAccess`; an absent auth file resolves to undefined, and a\npresent one that cannot be bound throws B4_E3005."
+    },
+    {
+      "name": "loadConfig",
+      "anchor": "member-loadConfig",
+      "signature": "readonly loadConfig: (appRoot: string) => Promise<B4Config | undefined>;",
+      "description": "`loadB4Config` — reads (or returns the memo for) `b4.config.ts`."
+    },
+    {
+      "name": "loadMiddleware",
+      "anchor": "member-loadMiddleware",
+      "signature": "readonly loadMiddleware: (appRoot: string) => Promise<B4Middleware | undefined>;",
+      "description": "The `src/middleware.ts` probe."
+    },
+    {
+      "name": "loadRouteModules",
+      "anchor": "member-loadRouteModules",
+      "signature": "readonly loadRouteModules: (options: {\n        readonly appRoot: string;\n        readonly routeFile: string;\n        readonly routeId: string;\n    }) => Promise<PreparedRouteModules>;",
+      "description": "Per-route disk load: route module, tools, state fields, memory.ts."
+    },
+    {
+      "name": "loadSubagentDescription",
+      "anchor": "member-loadSubagentDescription",
+      "signature": "readonly loadSubagentDescription: (route: RouteDefinition) => Promise<string>;",
+      "description": "Loads a child route's model-facing description from its entry module."
+    },
+    {
+      "name": "loadThreadAccess",
+      "anchor": "member-loadThreadAccess",
+      "signature": "readonly loadThreadAccess?: (appRoot: string) => Promise<ThreadAccessPolicy | undefined>;",
+      "description": "The `src/thread-access.ts` probe.\n\nOPTIONAL, unlike `loadMiddleware`, because this interface is exported: an\nexternal embedder constructing the bag as an object literal would fail to\ntypecheck against a new required member. The cost is a silent-ungating\nvector — `fallbacks` present, this absent, no disk probe, no manifest and\nno error — which is paid for by the one boot line naming the resolution\nsource."
+    },
+    {
+      "name": "markerFs",
+      "anchor": "member-markerFs",
+      "signature": "readonly markerFs: MarkerFs;",
+      "description": "Node `MarkerFs` for the capability markers (AGENTS.md, skills, …)."
+    },
+    {
+      "name": "resolveCheckpointer",
+      "anchor": "member-resolveCheckpointer",
+      "signature": "readonly resolveCheckpointer: (appRoot: string) => Promise<BaseCheckpointSaver>;",
+      "description": "Config checkpointer, else the default sqlite saver (boot-level resolution)."
+    },
+    {
+      "name": "resolveClientToolCallStore",
+      "anchor": "member-resolveClientToolCallStore",
+      "signature": "readonly resolveClientToolCallStore?: (appRoot: string) => Promise<ClientToolCallStore | undefined>;",
+      "description": "Where outstanding client tool calls are recorded (cacheplane/b4run#743).\n\nOPTIONAL for the same exported-interface reason as\n`resolveInterruptGrantStore`. Absence is not an ungating: the AG-UI\nhandler answers `503 client_tool_store_unavailable` to any run that sends\nclient tools or answers a parked one, rather than parking a call nobody\ncould match. Returns `undefined` when no route opts in to client tools."
+    },
+    {
+      "name": "resolveInterruptGrantStore",
+      "anchor": "member-resolveInterruptGrantStore",
+      "signature": "readonly resolveInterruptGrantStore?: (appRoot: string) => Promise<InterruptGrantStore | undefined>;",
+      "description": "Where approval grants record that they were consumed.\n\nOPTIONAL, like `loadThreadAccess` and for the same reason: this interface\nis exported, and an external embedder constructing the bag as an object\nliteral must not fail to typecheck against a new required member. Absence\nis NOT a silent ungating here — the park site fails closed under\n`approvals.grants: \"required\"` whatever this returns, and the resume\nendpoint answers `409 grant_unavailable` rather than falling through to\nthe pre-grant path."
+    },
+    {
+      "name": "resolveMemoryStore",
+      "anchor": "member-resolveMemoryStore",
+      "signature": "readonly resolveMemoryStore: (appRoot: string) => Promise<MemoryStoreLike>;",
+      "description": "Config store, else the default sqlite store at `<appRoot>/.b4/memory.sqlite`."
+    },
+    {
+      "name": "resolveMemoryWrites",
+      "anchor": "member-resolveMemoryWrites",
+      "signature": "readonly resolveMemoryWrites: (appRoot: string) => Promise<MemoryWritesMode>;",
+      "description": "Memory write-governance mode from `b4.config.ts`."
+    },
+    {
+      "name": "resolvePermissionsStore",
+      "anchor": "member-resolvePermissionsStore",
+      "signature": "readonly resolvePermissionsStore: (appRoot: string) => Promise<PermissionsStore>;",
+      "description": "Config permissions + `.b4/permissions.json` (boot-level resolution)."
+    },
+    {
+      "name": "resolveSandboxManager",
+      "anchor": "member-resolveSandboxManager",
+      "signature": "readonly resolveSandboxManager: (appRoot: string, options?: {\n        built?: boolean;\n        artifact?: unknown;\n    }) => Promise<SandboxManager | undefined>;",
+      "description": "The per-server SandboxManager built from `config.sandbox`."
+    },
+    {
+      "name": "resolveThreadsStore",
+      "anchor": "member-resolveThreadsStore",
+      "signature": "readonly resolveThreadsStore: (appRoot: string) => Promise<ThreadsStore>;",
+      "description": "Config threads store, else the default sqlite store (boot-level resolution)."
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

@@ -1,0 +1,47 @@
+{
+  "id": "@b4run/cli/runtime#RuntimeRegistry",
+  "name": "RuntimeRegistry",
+  "importPath": "@b4run/cli/runtime",
+  "kind": "Interface",
+  "href": "/docs/api/cli/~/runtime/RuntimeRegistry",
+  "file": "symbols/cli/~/runtime/RuntimeRegistry.json",
+  "source": "packages/cli/src/lib/dev/runtime-registry-core.ts",
+  "summary": "Resolve materialized routes.",
+  "typeOnly": true,
+  "importStatement": "import type { RuntimeRegistry } from \"@b4run/cli/runtime\"",
+  "signatures": [
+    "export interface RuntimeRegistry {\n  readonly appRoot: string;\n  readonly entries: readonly RuntimeRegistryEntry[];\n  readonly lookup: (assistantId: string) => RuntimeRegistryEntry | null;\n  readonly manifest?: RouteManifest;\n}"
+  ],
+  "links": {
+    "RouteManifest": "/docs/api/core/RouteManifest"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "appRoot",
+      "anchor": "member-appRoot",
+      "signature": "readonly appRoot: string;",
+      "description": ""
+    },
+    {
+      "name": "entries",
+      "anchor": "member-entries",
+      "signature": "readonly entries: readonly RuntimeRegistryEntry[];",
+      "description": ""
+    },
+    {
+      "name": "lookup",
+      "anchor": "member-lookup",
+      "signature": "readonly lookup: (assistantId: string) => RuntimeRegistryEntry | null;",
+      "description": ""
+    },
+    {
+      "name": "manifest",
+      "anchor": "member-manifest",
+      "signature": "readonly manifest?: RouteManifest;",
+      "description": "The boot-time route manifest the entries were derived from. The HTTP\nhandlers thread this into route execution (`routeManifest`) so no request\never re-walks the route tree, and so the manifest's stable object\nidentity keeps identity-keyed caches (descriptor route map) warm.\nOptional so hand-rolled test registries stay valid."
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

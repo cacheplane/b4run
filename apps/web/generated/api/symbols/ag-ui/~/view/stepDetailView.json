@@ -1,0 +1,42 @@
+{
+  "id": "@b4run/ag-ui/view#stepDetailView",
+  "name": "stepDetailView",
+  "importPath": "@b4run/ag-ui/view",
+  "kind": "Function",
+  "href": "/docs/api/ag-ui/~/view/stepDetailView",
+  "file": "symbols/ag-ui/~/view/stepDetailView.json",
+  "source": "packages/ag-ui/src/view/activity-format.ts",
+  "summary": "A step's input and result, readable first (spec §3 StepDetail): an object becomes key/value rows, a short list of objects one group of rows each, a string or scalar plain text, and anything deeper stays pretty JSON. When rows shortened or reshaped a side, raw carries its original for a \"Show raw\" toggle. fields (the tool's override) names the input's rows. Never throws.",
+  "typeOnly": false,
+  "importStatement": "import { stepDetailView } from \"@b4run/ag-ui/view\"",
+  "signatures": [
+    "export declare function stepDetailView(args: string, result: string | undefined, fields?: Readonly<Record<string, string>> | undefined): StepDetailView;"
+  ],
+  "links": {
+    "StepDetailView": "/docs/api/ag-ui/~/view/StepDetailView-type"
+  },
+  "parameters": [
+    {
+      "name": "args",
+      "optional": false,
+      "type": "string",
+      "description": ""
+    },
+    {
+      "name": "result",
+      "optional": false,
+      "type": "string | undefined",
+      "description": ""
+    },
+    {
+      "name": "fields",
+      "optional": true,
+      "type": "Readonly<Record<string, string>> | undefined",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "StepDetailView",
+  "examples": [],
+  "throws": []
+}

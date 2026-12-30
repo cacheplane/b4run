@@ -1,0 +1,81 @@
+{
+  "id": "@b4run/sdk#InterruptGrantRecord",
+  "name": "InterruptGrantRecord",
+  "importPath": "@b4run/sdk",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/InterruptGrantRecord",
+  "file": "symbols/sdk/InterruptGrantRecord.json",
+  "source": "packages/sdk/src/interrupt-grants.ts",
+  "summary": "A grant row as stored. Never carries the plaintext grant.",
+  "typeOnly": true,
+  "importStatement": "import type { InterruptGrantRecord } from \"@b4run/sdk\"",
+  "signatures": [
+    "export interface InterruptGrantRecord {\n  readonly checkpointNs: string;\n  readonly consumedAt: string | null;\n  readonly consumedBy: string | null;\n  readonly consumedDecision: string | null;\n  readonly expiresAt: string | null;\n  readonly interruptId: string;\n  readonly issuedAt: string;\n  readonly threadId: string;\n  readonly tokenHash: string;\n  readonly voidedAt: string | null;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "checkpointNs",
+      "anchor": "member-checkpointNs",
+      "signature": "readonly checkpointNs: string;",
+      "description": "LangGraph's checkpoint namespace for the parked task, verbatim.\n\nThe design (§1) binds a grant to `(thread_id, interrupt_id, resume_key,\ncheckpoint_id)`. Two of those four do not exist at the park site: inside\nthe `interrupt()` throw, `config.configurable.checkpoint_id` is\n`undefined` (the parked checkpoint has not been written yet) and\n`resume_key` is LangGraph's XXH3-128 of this namespace, computed when the\nwrite is persisted, by a hasher LangGraph does not export.\n\nSo the binding is kept, and moved to where it can be enforced:\n`checkpointNs` records the graph position the park site does know, and the\n`resume_key`/`checkpoint_id` halves are enforced against the LIVE\ncheckpoint at resume time (the interrupt must still be pending) plus\nInterruptGrantStore.voidOutstanding when the thread moves on.\nThe checkpoint is a strictly fresher authority than a copy of its id\nwould have been."
+    },
+    {
+      "name": "consumedAt",
+      "anchor": "member-consumedAt",
+      "signature": "readonly consumedAt: string | null;",
+      "description": ""
+    },
+    {
+      "name": "consumedBy",
+      "anchor": "member-consumedBy",
+      "signature": "readonly consumedBy: string | null;",
+      "description": "The `id` of the principal that answered, from the app's `src/auth.ts`;\n`null` until consumed, and for an anonymous answer. Audit only: grants are\nnot bound to a caller, and no check reads this field."
+    },
+    {
+      "name": "consumedDecision",
+      "anchor": "member-consumedDecision",
+      "signature": "readonly consumedDecision: string | null;",
+      "description": "`\"once\" | \"always\" | \"deny\"` when consumed, else `null`."
+    },
+    {
+      "name": "expiresAt",
+      "anchor": "member-expiresAt",
+      "signature": "readonly expiresAt: string | null;",
+      "description": "ISO-8601, or `null` for no TTL — a human approval may sit overnight."
+    },
+    {
+      "name": "interruptId",
+      "anchor": "member-interruptId",
+      "signature": "readonly interruptId: string;",
+      "description": ""
+    },
+    {
+      "name": "issuedAt",
+      "anchor": "member-issuedAt",
+      "signature": "readonly issuedAt: string;",
+      "description": ""
+    },
+    {
+      "name": "threadId",
+      "anchor": "member-threadId",
+      "signature": "readonly threadId: string;",
+      "description": ""
+    },
+    {
+      "name": "tokenHash",
+      "anchor": "member-tokenHash",
+      "signature": "readonly tokenHash: string;",
+      "description": "Lowercase hex SHA-256 of the plaintext grant. Never the grant."
+    },
+    {
+      "name": "voidedAt",
+      "anchor": "member-voidedAt",
+      "signature": "readonly voidedAt: string | null;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

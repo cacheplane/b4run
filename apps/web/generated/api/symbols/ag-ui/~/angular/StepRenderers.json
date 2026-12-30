@@ -1,0 +1,20 @@
+{
+  "id": "@b4run/ag-ui/angular#StepRenderers",
+  "name": "StepRenderers",
+  "importPath": "@b4run/ag-ui/angular",
+  "kind": "TypeAlias",
+  "href": "/docs/api/ag-ui/~/angular/StepRenderers",
+  "file": "symbols/ag-ui/~/angular/StepRenderers.json",
+  "source": "packages/ag-ui/src/angular/lib/step.component.ts",
+  "summary": "Per-tool views that replace a step's b4-step-detail (spec §3.1 \"Per-tool views\"): a component per tool name, given the step as its step input. The sentence line stays.",
+  "typeOnly": true,
+  "importStatement": "import type { StepRenderers } from \"@b4run/ag-ui/angular\"",
+  "signatures": [
+    "export type StepRenderers = Readonly<Record<string, Type<unknown>>>;"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

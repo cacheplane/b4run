@@ -1,0 +1,35 @@
+{
+  "id": "@b4run/ag-ui/angular#SourceChipsComponent",
+  "name": "SourceChipsComponent",
+  "importPath": "@b4run/ag-ui/angular",
+  "kind": "Class",
+  "href": "/docs/api/ag-ui/~/angular/SourceChipsComponent",
+  "file": "symbols/ag-ui/~/angular/SourceChipsComponent.json",
+  "source": "packages/ag-ui/src/angular/lib/source-chips.component.ts",
+  "summary": "File or URL chips from a step's sources, with \"+N\" overflow. Sources come off the wire: only web, mail and same-origin paths (isSafeHref) become links.",
+  "typeOnly": false,
+  "importStatement": "import { SourceChipsComponent } from \"@b4run/ag-ui/angular\"",
+  "signatures": [
+    "export declare class SourceChipsComponent {\n  readonly limit: import(\"@angular/core\").InputSignal<number>;\n  readonly sources: import(\"@angular/core\").InputSignal<readonly StepSource[]>;\n}"
+  ],
+  "links": {
+    "StepSource": "/docs/api/ag-ui/~/view/StepSource"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "limit",
+      "anchor": "member-limit",
+      "signature": "readonly limit: import(\"@angular/core\").InputSignal<number>;",
+      "description": "Chips shown before the \"+N\" overflow chip."
+    },
+    {
+      "name": "sources",
+      "anchor": "member-sources",
+      "signature": "readonly sources: import(\"@angular/core\").InputSignal<readonly StepSource[]>;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

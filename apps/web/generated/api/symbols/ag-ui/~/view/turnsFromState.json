@@ -1,0 +1,31 @@
+{
+  "id": "@b4run/ag-ui/view#turnsFromState",
+  "name": "turnsFromState",
+  "importPath": "@b4run/ag-ui/view",
+  "kind": "Function",
+  "href": "/docs/api/ag-ui/~/view/turnsFromState",
+  "file": "symbols/ag-ui/~/view/turnsFromState.json",
+  "source": "packages/ag-ui/src/view/turns-from-state.ts",
+  "summary": "The turns of a thread, rebuilt from its checkpoint chain (spec §3): the events eventsFromState synthesises, folded through the unchanged reduceTurns with the clock driven by each event's timestamp. Stamps that are missing or malformed are ignored and named in warnings; the function never throws.",
+  "typeOnly": false,
+  "importStatement": "import { turnsFromState } from \"@b4run/ag-ui/view\"",
+  "signatures": [
+    "export declare function turnsFromState(input: ThreadStateForTurns): TurnsFromStateResult;"
+  ],
+  "links": {
+    "ThreadStateForTurns": "/docs/api/ag-ui/~/view/ThreadStateForTurns",
+    "TurnsFromStateResult": "/docs/api/ag-ui/~/view/TurnsFromStateResult"
+  },
+  "parameters": [
+    {
+      "name": "input",
+      "optional": false,
+      "type": "ThreadStateForTurns",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "TurnsFromStateResult",
+  "examples": [],
+  "throws": []
+}

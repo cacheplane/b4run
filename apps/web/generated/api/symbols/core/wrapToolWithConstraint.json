@@ -1,0 +1,49 @@
+{
+  "id": "@b4run/core#wrapToolWithConstraint",
+  "name": "wrapToolWithConstraint",
+  "importPath": "@b4run/core",
+  "kind": "Function",
+  "href": "/docs/api/core/wrapToolWithConstraint",
+  "file": "symbols/core/wrapToolWithConstraint.json",
+  "source": "packages/core/src/capabilities/permission-gate.ts",
+  "summary": "Wrap a tool so each call is first evaluated by an argument-constraint predicate (tools.constrain). The predicate returns true (allow), a string (deny — the string is returned as the tool result, matching wrapToolWithApproval's return-not-throw contract), or { approve: true } (escalate to the HITL gate via gateToolOp). A predicate that throws OR returns any off-contract value (false, undefined, { approve: false }, …) fails closed (deny) — a broken policy never silently allows. Per-call identity (signal/threadId/params) is read from the LIVE run context, never closed over, so the wrapper is safe inside the per-descriptor-cached agent. routeId and predicate are stable per descriptor and closed over.",
+  "typeOnly": false,
+  "importStatement": "import { wrapToolWithConstraint } from \"@b4run/core\"",
+  "signatures": [
+    "export declare function wrapToolWithConstraint<C extends {\n    readonly signal: AbortSignal;\n    readonly threadId?: string;\n    readonly params?: Readonly<Record<string, string>>;\n}, T extends {\n    readonly name: string;\n    readonly run: (input: unknown, context: C) => Promise<unknown> | unknown;\n}>(tool: T, predicate: ConstraintPredicate, permissions: PermissionsStore | undefined, routeId: string): T;"
+  ],
+  "links": {
+    "ConstraintPredicate": "/docs/api/sdk/ConstraintPredicate",
+    "PermissionsStore": "/docs/api/permissions/PermissionsStore"
+  },
+  "parameters": [
+    {
+      "name": "tool",
+      "optional": false,
+      "type": "T",
+      "description": ""
+    },
+    {
+      "name": "predicate",
+      "optional": false,
+      "type": "ConstraintPredicate",
+      "description": ""
+    },
+    {
+      "name": "permissions",
+      "optional": false,
+      "type": "PermissionsStore | undefined",
+      "description": ""
+    },
+    {
+      "name": "routeId",
+      "optional": false,
+      "type": "string",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "T",
+  "examples": [],
+  "throws": []
+}

@@ -1,0 +1,50 @@
+{
+  "id": "@b4run/workspace#SandboxPolicy",
+  "name": "SandboxPolicy",
+  "importPath": "@b4run/workspace",
+  "kind": "Interface",
+  "href": "/docs/api/workspace/SandboxPolicy",
+  "file": "symbols/workspace/SandboxPolicy.json",
+  "source": "packages/workspace/src/sandbox-types.ts",
+  "summary": "Describe per-thread network, environment, resource, and security policy.",
+  "typeOnly": true,
+  "importStatement": "import type { SandboxPolicy } from \"@b4run/workspace\"",
+  "signatures": [
+    "export interface SandboxPolicy {\n  readonly env?: Readonly<Record<string, string>>;\n  readonly network: {\n          readonly mode: \"allow\";\n          readonly denylist?: readonly string[];\n      } | {\n          readonly mode: \"deny\";\n          readonly allowlist?: readonly string[];\n      };\n  readonly resources?: {\n          readonly memoryMb?: number;\n          readonly cpus?: number;\n          readonly timeoutMs?: number;\n          readonly diskGb?: number;\n      };\n  readonly security?: SandboxSecurityPolicy;\n}"
+  ],
+  "links": {
+    "SandboxSecurityPolicy": "/docs/api/workspace/SandboxSecurityPolicy"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "env",
+      "anchor": "member-env",
+      "signature": "readonly env?: Readonly<Record<string, string>>;",
+      "description": "Explicit env injected into the sandbox. The host env is NEVER inherited."
+    },
+    {
+      "name": "network",
+      "anchor": "member-network",
+      "signature": "readonly network: {\n        readonly mode: \"allow\";\n        readonly denylist?: readonly string[];\n    } | {\n        readonly mode: \"deny\";\n        readonly allowlist?: readonly string[];\n    };",
+      "description": "Network intent. Enforcement is the provider's: the reference Docker and\nKubernetes providers ignore an allow-mode `denylist`, so `allow` is open\negress, cloud metadata endpoint included. Docker also ignores a deny-mode\n`allowlist` (`--network none`)."
+    },
+    {
+      "name": "resources",
+      "anchor": "member-resources",
+      "signature": "readonly resources?: {\n        readonly memoryMb?: number;\n        readonly cpus?: number;\n        readonly timeoutMs?: number;\n        readonly diskGb?: number;\n    };",
+      "description": ""
+    },
+    {
+      "name": "security",
+      "anchor": "member-security",
+      "signature": "readonly security?: SandboxSecurityPolicy;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": [],
+  "aliases": [
+    "/docs/api/sandbox/SandboxPolicy"
+  ]
+}

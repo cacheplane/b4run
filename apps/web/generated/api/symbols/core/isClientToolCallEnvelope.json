@@ -1,0 +1,30 @@
+{
+  "id": "@b4run/core#isClientToolCallEnvelope",
+  "name": "isClientToolCallEnvelope",
+  "importPath": "@b4run/core",
+  "kind": "Function",
+  "href": "/docs/api/core/isClientToolCallEnvelope",
+  "file": "symbols/core/isClientToolCallEnvelope.json",
+  "source": "packages/core/src/capabilities/client-tools.ts",
+  "summary": "Narrow an interrupt value to a client tool call envelope.",
+  "typeOnly": false,
+  "importStatement": "import { isClientToolCallEnvelope } from \"@b4run/core\"",
+  "signatures": [
+    "export declare function isClientToolCallEnvelope(value: unknown): value is ClientToolCallEnvelope;"
+  ],
+  "links": {
+    "ClientToolCallEnvelope": "/docs/api/core/ClientToolCallEnvelope"
+  },
+  "parameters": [
+    {
+      "name": "value",
+      "optional": false,
+      "type": "unknown",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "value is ClientToolCallEnvelope",
+  "examples": [],
+  "throws": []
+}

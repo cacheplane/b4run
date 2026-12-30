@@ -1,0 +1,36 @@
+{
+  "id": "@b4run/testing#expectToolCalled",
+  "name": "expectToolCalled",
+  "importPath": "@b4run/testing",
+  "kind": "Function",
+  "href": "/docs/api/testing/expectToolCalled",
+  "file": "symbols/testing/expectToolCalled.json",
+  "source": "packages/testing/src/matchers.ts",
+  "summary": "Assert a tool call.",
+  "typeOnly": false,
+  "importStatement": "import { expectToolCalled } from \"@b4run/testing\"",
+  "signatures": [
+    "export declare function expectToolCalled(run: AgentRunResult, name: string): {\n    withArgs(partial: Record<string, unknown>): void;\n    times(n: number): void;\n    never(): never;\n};"
+  ],
+  "links": {
+    "AgentRunResult": "/docs/api/testing/AgentRunResult"
+  },
+  "parameters": [
+    {
+      "name": "run",
+      "optional": false,
+      "type": "AgentRunResult",
+      "description": ""
+    },
+    {
+      "name": "name",
+      "optional": false,
+      "type": "string",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "{\n    withArgs(partial: Record<string, unknown>): void;\n    times(n: number): void;\n    never(): never;\n}",
+  "examples": [],
+  "throws": []
+}

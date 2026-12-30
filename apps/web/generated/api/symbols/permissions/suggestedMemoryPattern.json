@@ -1,0 +1,28 @@
+{
+  "id": "@b4run/permissions#suggestedMemoryPattern",
+  "name": "suggestedMemoryPattern",
+  "importPath": "@b4run/permissions",
+  "kind": "Function",
+  "href": "/docs/api/permissions/suggestedMemoryPattern",
+  "file": "symbols/permissions/suggestedMemoryPattern.json",
+  "source": "packages/permissions/src/suggested-pattern.ts",
+  "summary": "Default suggested pattern for a memory-write approval: the namespace's workspace+route prefix, with a trailing \"|\" terminator so prefix matching cannot collide across sibling routes (route=/a vs route=/ab). Callers match candidates as namespace + \"|\" for the same reason.",
+  "typeOnly": false,
+  "importStatement": "import { suggestedMemoryPattern } from \"@b4run/permissions\"",
+  "signatures": [
+    "export declare function suggestedMemoryPattern(namespace: string): string;"
+  ],
+  "links": {},
+  "parameters": [
+    {
+      "name": "namespace",
+      "optional": false,
+      "type": "string",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "string",
+  "examples": [],
+  "throws": []
+}

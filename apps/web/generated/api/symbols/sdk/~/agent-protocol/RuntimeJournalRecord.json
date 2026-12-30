@@ -1,0 +1,60 @@
+{
+  "id": "@b4run/sdk/agent-protocol#RuntimeJournalRecord",
+  "name": "RuntimeJournalRecord",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/~/agent-protocol/RuntimeJournalRecord",
+  "file": "symbols/sdk/~/agent-protocol/RuntimeJournalRecord.json",
+  "source": "packages/sdk/src/agent-protocol/storage.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { RuntimeJournalRecord } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export interface RuntimeJournalRecord {\n  readonly event: AspEvent;\n  readonly eventId: string;\n  readonly namespace: Namespace;\n  readonly ownerRunId: string | null;\n  readonly recordedAt?: number;\n  readonly seq: number;\n}"
+  ],
+  "links": {
+    "Namespace": "/docs/api/sdk/~/agent-protocol/Namespace",
+    "AspEvent": "/docs/api/sdk/~/agent-protocol/AspEvent"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "event",
+      "anchor": "member-event",
+      "signature": "readonly event: AspEvent;",
+      "description": ""
+    },
+    {
+      "name": "eventId",
+      "anchor": "member-eventId",
+      "signature": "readonly eventId: string;",
+      "description": ""
+    },
+    {
+      "name": "namespace",
+      "anchor": "member-namespace",
+      "signature": "readonly namespace: Namespace;",
+      "description": ""
+    },
+    {
+      "name": "ownerRunId",
+      "anchor": "member-ownerRunId",
+      "signature": "readonly ownerRunId: string | null;",
+      "description": ""
+    },
+    {
+      "name": "recordedAt",
+      "anchor": "member-recordedAt",
+      "signature": "readonly recordedAt?: number;",
+      "description": "Storage clock in milliseconds, independent of event timestamps."
+    },
+    {
+      "name": "seq",
+      "anchor": "member-seq",
+      "signature": "readonly seq: number;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

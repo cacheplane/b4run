@@ -1,0 +1,21 @@
+{
+  "id": "@b4run/core#__resetApprovalGrantsForTests",
+  "name": "__resetApprovalGrantsForTests",
+  "importPath": "@b4run/core",
+  "kind": "Function",
+  "href": "/docs/api/core/_5f_5fresetApprovalGrantsForTests",
+  "file": "symbols/core/_5f_5fresetApprovalGrantsForTests.json",
+  "source": "packages/core/src/capabilities/approval-grants.ts",
+  "summary": "Test-only: drop the latch so a suite can exercise every mode in isolation.",
+  "typeOnly": false,
+  "importStatement": "import { __resetApprovalGrantsForTests } from \"@b4run/core\"",
+  "signatures": [
+    "export declare function __resetApprovalGrantsForTests(): void;"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "returns": "void",
+  "examples": [],
+  "throws": []
+}

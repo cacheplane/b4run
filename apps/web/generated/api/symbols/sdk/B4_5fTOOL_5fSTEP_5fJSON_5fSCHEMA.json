@@ -1,0 +1,20 @@
+{
+  "id": "@b4run/sdk#B4_TOOL_STEP_JSON_SCHEMA",
+  "name": "B4_TOOL_STEP_JSON_SCHEMA",
+  "importPath": "@b4run/sdk",
+  "kind": "Variable",
+  "href": "/docs/api/sdk/B4_5fTOOL_5fSTEP_5fJSON_5fSCHEMA",
+  "file": "symbols/sdk/B4_5fTOOL_5fSTEP_5fJSON_5fSCHEMA.json",
+  "source": "packages/sdk/src/tool-step.ts",
+  "summary": "JSON Schema (draft 2020-12) for B4ToolStep. Unknown fields are allowed.",
+  "typeOnly": false,
+  "importStatement": "import { B4_TOOL_STEP_JSON_SCHEMA } from \"@b4run/sdk\"",
+  "signatures": [
+    "export declare const B4_TOOL_STEP_JSON_SCHEMA: {\n    readonly $schema: \"https://json-schema.org/draft/2020-12/schema\";\n    readonly title: \"B4ToolStep\";\n    readonly type: \"object\";\n    readonly required: readonly [\"v\", \"kind\", \"status\"];\n    readonly properties: {\n        readonly v: {\n            readonly const: 1;\n        };\n        readonly toolCallId: {\n            readonly type: \"string\";\n        };\n        readonly kind: {\n            readonly enum: readonly [\"server\", \"provider\"];\n        };\n        readonly builtin: {\n            readonly type: \"string\";\n        };\n        readonly provider: {\n            readonly type: \"string\";\n        };\n        readonly status: {\n            readonly enum: readonly [\"running\", \"completed\", \"failed\", \"denied\", \"cancelled\"];\n        };\n        readonly label: {\n            readonly type: \"string\";\n            readonly maxLength: 120;\n        };\n        readonly icon: {\n            readonly type: \"string\";\n        };\n        readonly queries: {\n            readonly type: \"array\";\n            readonly items: {\n                readonly type: \"string\";\n            };\n        };\n        readonly sources: {\n            readonly type: \"array\";\n            readonly items: {\n                readonly type: \"object\";\n                readonly required: readonly [\"id\", \"kind\", \"title\"];\n                readonly properties: {\n                    readonly id: {\n                        readonly type: \"string\";\n                    };\n                    readonly kind: {\n                        readonly enum: readonly [\"url\", \"file\", \"document\", \"record\"];\n                    };\n                    readonly title: {\n                        readonly type: \"string\";\n                    };\n                    readonly href: {\n                        readonly type: \"string\";\n                    };\n                    readonly snippet: {\n                        readonly type: \"string\";\n                    };\n                    readonly fileId: {\n                        readonly type: \"string\";\n                    };\n                    readonly containerId: {\n                        readonly type: \"string\";\n                    };\n                    readonly cited: {\n                        readonly type: \"boolean\";\n                    };\n                };\n                readonly additionalProperties: true;\n            };\n        };\n        readonly startedAt: {\n            readonly type: \"number\";\n        };\n        readonly settledAt: {\n            readonly type: \"number\";\n        };\n        readonly parentToolCallId: {\n            readonly type: \"string\";\n        };\n        readonly error: {\n            readonly type: \"object\";\n            readonly required: readonly [\"message\"];\n            readonly properties: {\n                readonly message: {\n                    readonly type: \"string\";\n                };\n                readonly code: {\n                    readonly type: \"string\";\n                };\n            };\n        };\n        readonly decision: {\n            readonly enum: readonly [\"once\", \"always\", \"deny\"];\n        };\n    };\n    readonly additionalProperties: true;\n};"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

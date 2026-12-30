@@ -1,0 +1,30 @@
+{
+  "id": "@b4run/sdk#isToolDenial",
+  "name": "isToolDenial",
+  "importPath": "@b4run/sdk",
+  "kind": "Function",
+  "href": "/docs/api/sdk/isToolDenial",
+  "file": "symbols/sdk/isToolDenial.json",
+  "source": "packages/sdk/src/tool-denial.ts",
+  "summary": "Whether a tool's return value is a branded denial.",
+  "typeOnly": false,
+  "importStatement": "import { isToolDenial } from \"@b4run/sdk\"",
+  "signatures": [
+    "export declare function isToolDenial(value: unknown): value is ToolDenial;"
+  ],
+  "links": {
+    "ToolDenial": "/docs/api/sdk/ToolDenial-type"
+  },
+  "parameters": [
+    {
+      "name": "value",
+      "optional": false,
+      "type": "unknown",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "value is ToolDenial",
+  "examples": [],
+  "throws": []
+}

@@ -1,0 +1,20 @@
+{
+  "id": "@b4run/sdk/agent-protocol#NativeTransportCapabilities",
+  "name": "NativeTransportCapabilities",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/NativeTransportCapabilities",
+  "file": "symbols/sdk/~/agent-protocol/NativeTransportCapabilities.json",
+  "source": "packages/sdk/src/agent-protocol/types.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { NativeTransportCapabilities } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type NativeTransportCapabilities = {\n    readonly streaming?: boolean;\n    readonly websocket?: boolean;\n    readonly httpBinary?: boolean;\n    readonly pushNotifications?: boolean;\n    readonly resumable?: boolean;\n};"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

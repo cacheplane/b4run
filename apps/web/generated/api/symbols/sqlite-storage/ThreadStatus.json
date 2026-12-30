@@ -1,0 +1,20 @@
+{
+  "id": "@b4run/sqlite-storage#ThreadStatus",
+  "name": "ThreadStatus",
+  "importPath": "@b4run/sqlite-storage",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sqlite-storage/ThreadStatus",
+  "file": "symbols/sqlite-storage/ThreadStatus.json",
+  "source": "packages/sqlite-storage/src/threads/store.ts",
+  "summary": "Restrict status to idle, busy, or interrupted.",
+  "typeOnly": true,
+  "importStatement": "import type { ThreadStatus } from \"@b4run/sqlite-storage\"",
+  "signatures": [
+    "export type ThreadStatus = \"idle\" | \"busy\" | \"interrupted\";"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

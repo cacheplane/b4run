@@ -1,0 +1,33 @@
+{
+  "id": "@b4run/permissions#PermissionRule",
+  "name": "PermissionRule",
+  "importPath": "@b4run/permissions",
+  "kind": "Interface",
+  "href": "/docs/api/permissions/PermissionRule",
+  "file": "symbols/permissions/PermissionRule.json",
+  "source": "packages/permissions/src/rule-intents.ts",
+  "summary": "Server-selected rule in the store's existing configured scope.",
+  "typeOnly": true,
+  "importStatement": "import type { PermissionRule } from \"@b4run/permissions\"",
+  "signatures": [
+    "export interface PermissionRule {\n  readonly pattern: string;\n  readonly tool: string;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "pattern",
+      "anchor": "member-pattern",
+      "signature": "readonly pattern: string;",
+      "description": ""
+    },
+    {
+      "name": "tool",
+      "anchor": "member-tool",
+      "signature": "readonly tool: string;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

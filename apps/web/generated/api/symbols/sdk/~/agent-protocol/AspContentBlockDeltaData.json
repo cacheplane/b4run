@@ -1,0 +1,22 @@
+{
+  "id": "@b4run/sdk/agent-protocol#AspContentBlockDeltaData",
+  "name": "AspContentBlockDeltaData",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/AspContentBlockDeltaData",
+  "file": "symbols/sdk/~/agent-protocol/AspContentBlockDeltaData.json",
+  "source": "packages/sdk/src/agent-protocol/types.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { AspContentBlockDeltaData } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type AspContentBlockDeltaData = {\n    readonly event: \"content-block-delta\";\n    readonly index: number;\n    readonly delta: AspContentBlockDelta;\n    readonly [key: string]: unknown;\n};"
+  ],
+  "links": {
+    "AspContentBlockDelta": "/docs/api/sdk/~/agent-protocol/AspContentBlockDelta"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

@@ -1,0 +1,41 @@
+{
+  "id": "@b4run/sqlite-storage#WorkspaceInstallationReader",
+  "name": "WorkspaceInstallationReader",
+  "importPath": "@b4run/sqlite-storage",
+  "kind": "Interface",
+  "href": "/docs/api/sqlite-storage/WorkspaceInstallationReader",
+  "file": "symbols/sqlite-storage/WorkspaceInstallationReader.json",
+  "source": "packages/sqlite-storage/src/workspace/installation.ts",
+  "summary": "A read-only view of an installation another process owns. Takes no admission transaction, so it coexists with the live owner; never creates a directory or database, so \"the worker has never run here\" stays an error.",
+  "typeOnly": true,
+  "importStatement": "import type { WorkspaceInstallationReader } from \"@b4run/sqlite-storage\"",
+  "signatures": [
+    "export interface WorkspaceInstallationReader {\n  readonly associations: Pick<WorkspaceAssociationStore, \"get\" | \"list\">;\n  close(): void;\n  readonly installationId: string;\n}"
+  ],
+  "links": {
+    "WorkspaceAssociationStore": "/docs/api/sqlite-storage/WorkspaceAssociationStore"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "associations",
+      "anchor": "member-associations",
+      "signature": "readonly associations: Pick<WorkspaceAssociationStore, \"get\" | \"list\">;",
+      "description": ""
+    },
+    {
+      "name": "close",
+      "anchor": "member-close",
+      "signature": "close(): void;",
+      "description": ""
+    },
+    {
+      "name": "installationId",
+      "anchor": "member-installationId",
+      "signature": "readonly installationId: string;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

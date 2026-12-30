@@ -1,0 +1,28 @@
+{
+  "id": "@b4run/sandbox/testing#fakeSandbox",
+  "name": "fakeSandbox",
+  "importPath": "@b4run/sandbox/testing",
+  "kind": "Function",
+  "href": "/docs/api/sandbox/~/testing/fakeSandbox",
+  "file": "symbols/sandbox/~/testing/fakeSandbox.json",
+  "source": "packages/sandbox/src/testing/fake-sandbox.ts",
+  "summary": "In-memory SandboxProvider for unit + wiring tests. No Docker.",
+  "typeOnly": false,
+  "importStatement": "import { fakeSandbox } from \"@b4run/sandbox/testing\"",
+  "signatures": [
+    "export declare function fakeSandbox(opts?: {\n    readonly exec?: ExecFn;\n}): SandboxProvider;"
+  ],
+  "links": {},
+  "parameters": [
+    {
+      "name": "opts",
+      "optional": true,
+      "type": "{\n    readonly exec?: ExecFn;\n}",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "SandboxProvider",
+  "examples": [],
+  "throws": []
+}

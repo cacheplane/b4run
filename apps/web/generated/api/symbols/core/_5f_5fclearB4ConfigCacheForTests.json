@@ -1,0 +1,21 @@
+{
+  "id": "@b4run/core#__clearB4ConfigCacheForTests",
+  "name": "__clearB4ConfigCacheForTests",
+  "importPath": "@b4run/core",
+  "kind": "Function",
+  "href": "/docs/api/core/_5f_5fclearB4ConfigCacheForTests",
+  "file": "symbols/core/_5f_5fclearB4ConfigCacheForTests.json",
+  "source": "packages/core/src/config.ts",
+  "summary": "Test-only: clear the memo so fixtures can reload a mutated config.",
+  "typeOnly": false,
+  "importStatement": "import { __clearB4ConfigCacheForTests } from \"@b4run/core\"",
+  "signatures": [
+    "export declare function __clearB4ConfigCacheForTests(): void;"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "returns": "void",
+  "examples": [],
+  "throws": []
+}

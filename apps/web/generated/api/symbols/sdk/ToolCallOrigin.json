@@ -1,0 +1,33 @@
+{
+  "id": "@b4run/sdk#ToolCallOrigin",
+  "name": "ToolCallOrigin",
+  "importPath": "@b4run/sdk",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/ToolCallOrigin",
+  "file": "symbols/sdk/ToolCallOrigin.json",
+  "source": "packages/sdk/src/client-tool-calls.ts",
+  "summary": "Where a server call was issued from, when not at the root: supplied by the writer.",
+  "typeOnly": true,
+  "importStatement": "import type { ToolCallOrigin } from \"@b4run/sdk\"",
+  "signatures": [
+    "export interface ToolCallOrigin {\n  readonly parentToolCallId: string;\n  readonly routeId: string;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "parentToolCallId",
+      "anchor": "member-parentToolCallId",
+      "signature": "readonly parentToolCallId: string;",
+      "description": "The enclosing `task` call's provider id."
+    },
+    {
+      "name": "routeId",
+      "anchor": "member-routeId",
+      "signature": "readonly routeId: string;",
+      "description": "The issuing route's key (`<routeId>#<mode>`)."
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

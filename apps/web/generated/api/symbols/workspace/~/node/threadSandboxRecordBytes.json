@@ -1,0 +1,30 @@
+{
+  "id": "@b4run/workspace/node#threadSandboxRecordBytes",
+  "name": "threadSandboxRecordBytes",
+  "importPath": "@b4run/workspace/node",
+  "kind": "Function",
+  "href": "/docs/api/workspace/~/node/threadSandboxRecordBytes",
+  "file": "symbols/workspace/~/node/threadSandboxRecordBytes.json",
+  "source": "packages/workspace/src/thread-sandbox.ts",
+  "summary": "The size JSON.stringify of a verified record takes when stored.",
+  "typeOnly": false,
+  "importStatement": "import { threadSandboxRecordBytes } from \"@b4run/workspace/node\"",
+  "signatures": [
+    "export declare function threadSandboxRecordBytes(record: ThreadSandboxRecord): number;"
+  ],
+  "links": {
+    "ThreadSandboxRecord": "/docs/api/workspace/ThreadSandboxRecord"
+  },
+  "parameters": [
+    {
+      "name": "record",
+      "optional": false,
+      "type": "ThreadSandboxRecord",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "number",
+  "examples": [],
+  "throws": []
+}

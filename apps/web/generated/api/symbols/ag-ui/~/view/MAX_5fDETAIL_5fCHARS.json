@@ -1,0 +1,20 @@
+{
+  "id": "@b4run/ag-ui/view#MAX_DETAIL_CHARS",
+  "name": "MAX_DETAIL_CHARS",
+  "importPath": "@b4run/ag-ui/view",
+  "kind": "Variable",
+  "href": "/docs/api/ag-ui/~/view/MAX_5fDETAIL_5fCHARS",
+  "file": "symbols/ag-ui/~/view/MAX_5fDETAIL_5fCHARS.json",
+  "source": "packages/ag-ui/src/view/activity-format.ts",
+  "summary": "A step's inputs or output longer than this is cut; a tool can return megabytes.",
+  "typeOnly": false,
+  "importStatement": "import { MAX_DETAIL_CHARS } from \"@b4run/ag-ui/view\"",
+  "signatures": [
+    "export declare const MAX_DETAIL_CHARS = 20000;"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

@@ -1,0 +1,22 @@
+{
+  "id": "@b4run/sdk/agent-protocol#AspInputAnsweredEvent",
+  "name": "AspInputAnsweredEvent",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/AspInputAnsweredEvent",
+  "file": "symbols/sdk/~/agent-protocol/AspInputAnsweredEvent.json",
+  "source": "packages/sdk/src/agent-protocol/types.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { AspInputAnsweredEvent } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type AspInputAnsweredEvent = {\n    readonly method: \"input.answered\";\n    readonly params: {\n        readonly namespace: readonly [];\n        readonly timestamp: AspTimestamp;\n        readonly data: {\n            readonly interruptIds: readonly [string, ...string[]];\n        };\n    };\n};"
+  ],
+  "links": {
+    "AspTimestamp": "/docs/api/sdk/~/agent-protocol/AspTimestamp"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

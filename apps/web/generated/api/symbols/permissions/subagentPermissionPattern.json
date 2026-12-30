@@ -1,0 +1,34 @@
+{
+  "id": "@b4run/permissions#subagentPermissionPattern",
+  "name": "subagentPermissionPattern",
+  "importPath": "@b4run/permissions",
+  "kind": "Function",
+  "href": "/docs/api/permissions/subagentPermissionPattern",
+  "file": "symbols/permissions/subagentPermissionPattern.json",
+  "source": "packages/permissions/src/suggested-pattern.ts",
+  "summary": "Serialize a parent-route and subagent-name identity.",
+  "typeOnly": false,
+  "importStatement": "import { subagentPermissionPattern } from \"@b4run/permissions\"",
+  "signatures": [
+    "export declare function subagentPermissionPattern(parentRouteId: string, subagentName: string): string;"
+  ],
+  "links": {},
+  "parameters": [
+    {
+      "name": "parentRouteId",
+      "optional": false,
+      "type": "string",
+      "description": ""
+    },
+    {
+      "name": "subagentName",
+      "optional": false,
+      "type": "string",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "string",
+  "examples": [],
+  "throws": []
+}

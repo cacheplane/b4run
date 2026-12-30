@@ -1,0 +1,30 @@
+{
+  "id": "@b4run/ag-ui/view#countSteps",
+  "name": "countSteps",
+  "importPath": "@b4run/ag-ui/view",
+  "kind": "Function",
+  "href": "/docs/api/ag-ui/~/view/countSteps",
+  "file": "symbols/ag-ui/~/view/countSteps.json",
+  "source": "packages/ag-ui/src/view/activity-format.ts",
+  "summary": "Steps in this turn and every nested subagent turn (a subagent counts as one step too).",
+  "typeOnly": false,
+  "importStatement": "import { countSteps } from \"@b4run/ag-ui/view\"",
+  "signatures": [
+    "export declare function countSteps(turn: TurnView): number;"
+  ],
+  "links": {
+    "TurnView": "/docs/api/ag-ui/~/view/TurnView"
+  },
+  "parameters": [
+    {
+      "name": "turn",
+      "optional": false,
+      "type": "TurnView",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "number",
+  "examples": [],
+  "throws": []
+}

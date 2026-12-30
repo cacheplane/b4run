@@ -1,0 +1,50 @@
+{
+  "id": "@b4run/postgres-storage/node#PostgresRuntimeOptions",
+  "name": "PostgresRuntimeOptions",
+  "importPath": "@b4run/postgres-storage/node",
+  "kind": "Interface",
+  "href": "/docs/api/postgres-storage/~/node/PostgresRuntimeOptions",
+  "file": "symbols/postgres-storage/~/node/PostgresRuntimeOptions.json",
+  "source": "packages/postgres-storage/src/options.ts",
+  "summary": "Fresh coordinated namespace, installed atomically; no legacy migration flag. Node host plumbing only. This does not activate a protocol HTTP binding.",
+  "typeOnly": true,
+  "importStatement": "import type { PostgresRuntimeOptions } from \"@b4run/postgres-storage/node\"",
+  "signatures": [
+    "export interface PostgresRuntimeOptions {\n  readonly ownsPool?: boolean;\n  readonly pool: SqlPool;\n  readonly schema?: string;\n  readonly tablePrefix?: string;\n}"
+  ],
+  "links": {
+    "SqlPool": "/docs/api/postgres-storage/~/node/SqlPool"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "ownsPool",
+      "anchor": "member-ownsPool",
+      "signature": "readonly ownsPool?: boolean;",
+      "description": ""
+    },
+    {
+      "name": "pool",
+      "anchor": "member-pool",
+      "signature": "readonly pool: SqlPool;",
+      "description": ""
+    },
+    {
+      "name": "schema",
+      "anchor": "member-schema",
+      "signature": "readonly schema?: string;",
+      "description": ""
+    },
+    {
+      "name": "tablePrefix",
+      "anchor": "member-tablePrefix",
+      "signature": "readonly tablePrefix?: string;",
+      "description": "Defaults to b4_ap_v1; every generated identifier is checked before SQL."
+    }
+  ],
+  "examples": [],
+  "throws": [],
+  "aliases": [
+    "/docs/api/postgres-storage/PostgresRuntimeOptions"
+  ]
+}

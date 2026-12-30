@@ -1,0 +1,74 @@
+{
+  "id": "@b4run/sdk/agent-protocol#RuntimeCheckpointRecord",
+  "name": "RuntimeCheckpointRecord",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/~/agent-protocol/RuntimeCheckpointRecord",
+  "file": "symbols/sdk/~/agent-protocol/RuntimeCheckpointRecord.json",
+  "source": "packages/sdk/src/agent-protocol/storage.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { RuntimeCheckpointRecord } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export interface RuntimeCheckpointRecord {\n  readonly lineage: readonly RuntimeCheckpointLineage[];\n  readonly masked: boolean;\n  readonly namespace: Namespace;\n  readonly ownerRunId: string | null;\n  readonly parentCheckpointId: string | null;\n  readonly payload: unknown;\n  readonly projection?: {\n          readonly agentId: string;\n          readonly sourceThreadId?: string;\n          readonly sourceCheckpointId?: string;\n          readonly originRunId?: string;\n          readonly unresolvedTask?: true;\n          readonly activity?: readonly Activity[];\n      };\n  readonly state: ThreadState;\n}"
+  ],
+  "links": {
+    "ThreadState": "/docs/api/sdk/~/agent-protocol/ThreadState",
+    "Activity": "/docs/api/sdk/~/agent-protocol/Activity",
+    "Namespace": "/docs/api/sdk/~/agent-protocol/Namespace",
+    "RuntimeCheckpointLineage": "/docs/api/sdk/~/agent-protocol/RuntimeCheckpointLineage"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "lineage",
+      "anchor": "member-lineage",
+      "signature": "readonly lineage: readonly RuntimeCheckpointLineage[];",
+      "description": ""
+    },
+    {
+      "name": "masked",
+      "anchor": "member-masked",
+      "signature": "readonly masked: boolean;",
+      "description": ""
+    },
+    {
+      "name": "namespace",
+      "anchor": "member-namespace",
+      "signature": "readonly namespace: Namespace;",
+      "description": ""
+    },
+    {
+      "name": "ownerRunId",
+      "anchor": "member-ownerRunId",
+      "signature": "readonly ownerRunId: string | null;",
+      "description": "Canonical owner; null for non-executing state revisions."
+    },
+    {
+      "name": "parentCheckpointId",
+      "anchor": "member-parentCheckpointId",
+      "signature": "readonly parentCheckpointId: string | null;",
+      "description": ""
+    },
+    {
+      "name": "payload",
+      "anchor": "member-payload",
+      "signature": "readonly payload: unknown;",
+      "description": "Adapter serialization, never a pool, checkpointer or live sandbox handle."
+    },
+    {
+      "name": "projection",
+      "anchor": "member-projection",
+      "signature": "readonly projection?: {\n        readonly agentId: string;\n        readonly sourceThreadId?: string;\n        readonly sourceCheckpointId?: string;\n        readonly originRunId?: string;\n        readonly unresolvedTask?: true;\n        readonly activity?: readonly Activity[];\n    };",
+      "description": "Protected descriptive facts. Copies retain display lineage without\ntreating a source Run as an executable destination resource."
+    },
+    {
+      "name": "state",
+      "anchor": "member-state",
+      "signature": "readonly state: ThreadState;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

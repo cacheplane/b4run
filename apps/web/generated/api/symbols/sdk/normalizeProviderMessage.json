@@ -1,0 +1,36 @@
+{
+  "id": "@b4run/sdk#normalizeProviderMessage",
+  "name": "normalizeProviderMessage",
+  "importPath": "@b4run/sdk",
+  "kind": "Function",
+  "href": "/docs/api/sdk/normalizeProviderMessage",
+  "file": "symbols/sdk/normalizeProviderMessage.json",
+  "source": "packages/sdk/src/provider-tool-steps.ts",
+  "summary": "Projects native provider activity without importing LangChain or modifying replay data. Native v0 payloads take precedence over standardized v1 server-tool blocks. Missing terminal evidence leaves calls running, including at model EOF.",
+  "typeOnly": false,
+  "importStatement": "import { normalizeProviderMessage } from \"@b4run/sdk\"",
+  "signatures": [
+    "export declare function normalizeProviderMessage(message: unknown, options: {\n    readonly provider?: string;\n    readonly messageId: string;\n}): ProviderMessageProjection;"
+  ],
+  "links": {
+    "ProviderMessageProjection": "/docs/api/sdk/ProviderMessageProjection"
+  },
+  "parameters": [
+    {
+      "name": "message",
+      "optional": false,
+      "type": "unknown",
+      "description": ""
+    },
+    {
+      "name": "options",
+      "optional": false,
+      "type": "{\n    readonly provider?: string;\n    readonly messageId: string;\n}",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "ProviderMessageProjection",
+  "examples": [],
+  "throws": []
+}

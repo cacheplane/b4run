@@ -1,0 +1,23 @@
+{
+  "id": "@b4run/sdk/agent-protocol#OperationLookupV1",
+  "name": "OperationLookupV1",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/OperationLookupV1",
+  "file": "symbols/sdk/~/agent-protocol/OperationLookupV1.json",
+  "source": "packages/sdk/src/agent-protocol/metadata.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { OperationLookupV1 } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type OperationLookupV1 = {\n    readonly submissionId: string;\n    readonly submissionKind: SubmissionKind;\n} & ({\n    readonly state: \"accepted\";\n    readonly receipt: ReceiptV1;\n} | {\n    readonly state: \"expired\";\n    readonly receipt?: never;\n});"
+  ],
+  "links": {
+    "SubmissionKind": "/docs/api/sdk/~/agent-protocol/SubmissionKind",
+    "ReceiptV1": "/docs/api/sdk/~/agent-protocol/ReceiptV1"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

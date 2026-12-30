@@ -1,0 +1,23 @@
+{
+  "id": "@b4run/sdk/agent-protocol#AspInputCommand",
+  "name": "AspInputCommand",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/AspInputCommand",
+  "file": "symbols/sdk/~/agent-protocol/AspInputCommand.json",
+  "source": "packages/sdk/src/agent-protocol/types.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { AspInputCommand } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type AspInputCommand = Aspinput_respond | Aspinput_inject;"
+  ],
+  "links": {
+    "Aspinput_respond": "/docs/api/sdk/~/agent-protocol/Aspinput_5frespond",
+    "Aspinput_inject": "/docs/api/sdk/~/agent-protocol/Aspinput_5finject"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

@@ -1,0 +1,31 @@
+{
+  "id": "@b4run/workspace/node#localFilesystem",
+  "name": "localFilesystem",
+  "importPath": "@b4run/workspace/node",
+  "kind": "Function",
+  "href": "/docs/api/workspace/~/node/localFilesystem",
+  "file": "symbols/workspace/~/node/localFilesystem.json",
+  "source": "packages/workspace/src/local-filesystem.ts",
+  "summary": "Create the Node filesystem backend.",
+  "typeOnly": false,
+  "importStatement": "import { localFilesystem } from \"@b4run/workspace/node\"",
+  "signatures": [
+    "export declare function localFilesystem(opts?: LocalFilesystemOptions): FilesystemBackend;"
+  ],
+  "links": {
+    "LocalFilesystemOptions": "/docs/api/workspace/~/node/LocalFilesystemOptions",
+    "FilesystemBackend": "/docs/api/workspace/FilesystemBackend"
+  },
+  "parameters": [
+    {
+      "name": "opts",
+      "optional": true,
+      "type": "LocalFilesystemOptions",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "FilesystemBackend",
+  "examples": [],
+  "throws": []
+}

@@ -1,0 +1,45 @@
+{
+  "id": "@b4run/langchain#RetryOptions",
+  "name": "RetryOptions",
+  "importPath": "@b4run/langchain",
+  "kind": "Interface",
+  "href": "/docs/api/langchain/RetryOptions",
+  "file": "symbols/langchain/RetryOptions.json",
+  "source": "packages/langchain/src/retry.ts",
+  "summary": "Retry with exponential backoff for transient LLM and tool failures.",
+  "typeOnly": true,
+  "importStatement": "import type { RetryOptions } from \"@b4run/langchain\"",
+  "signatures": [
+    "export interface RetryOptions {\n  readonly baseDelayMs?: number;\n  readonly maxAttempts?: number;\n  readonly maxDelayMs?: number;\n  readonly signal?: AbortSignal;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "baseDelayMs",
+      "anchor": "member-baseDelayMs",
+      "signature": "readonly baseDelayMs?: number;",
+      "description": "Base delay in ms before first retry (default: 1000)"
+    },
+    {
+      "name": "maxAttempts",
+      "anchor": "member-maxAttempts",
+      "signature": "readonly maxAttempts?: number;",
+      "description": "Maximum number of retry attempts (default: 3)"
+    },
+    {
+      "name": "maxDelayMs",
+      "anchor": "member-maxDelayMs",
+      "signature": "readonly maxDelayMs?: number;",
+      "description": "Maximum delay in ms (default: 10000)"
+    },
+    {
+      "name": "signal",
+      "anchor": "member-signal",
+      "signature": "readonly signal?: AbortSignal;",
+      "description": "Abort signal to cancel retries"
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

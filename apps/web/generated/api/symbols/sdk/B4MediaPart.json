@@ -1,0 +1,48 @@
+{
+  "id": "@b4run/sdk#B4MediaPart",
+  "name": "B4MediaPart",
+  "importPath": "@b4run/sdk",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/B4MediaPart",
+  "file": "symbols/sdk/B4MediaPart.json",
+  "source": "packages/sdk/src/content-parts.ts",
+  "summary": "Describe an image, audio, video or document part and its source.",
+  "typeOnly": true,
+  "importStatement": "import type { B4MediaPart } from \"@b4run/sdk\"",
+  "signatures": [
+    "export interface B4MediaPart {\n  readonly id?: string;\n  readonly metadata?: unknown;\n  readonly source: B4PartSource;\n  readonly type: B4MediaPartType;\n}"
+  ],
+  "links": {
+    "B4MediaPartType": "/docs/api/sdk/B4MediaPartType",
+    "B4PartSource": "/docs/api/sdk/B4PartSource"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "id",
+      "anchor": "member-id",
+      "signature": "readonly id?: string;",
+      "description": ""
+    },
+    {
+      "name": "metadata",
+      "anchor": "member-metadata",
+      "signature": "readonly metadata?: unknown;",
+      "description": "Any non-null value; the protocol rejects `null`."
+    },
+    {
+      "name": "source",
+      "anchor": "member-source",
+      "signature": "readonly source: B4PartSource;",
+      "description": ""
+    },
+    {
+      "name": "type",
+      "anchor": "member-type",
+      "signature": "readonly type: B4MediaPartType;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

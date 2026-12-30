@@ -1,0 +1,39 @@
+{
+  "id": "@b4run/sdk/testing#ScenarioToolCallRecord",
+  "name": "ScenarioToolCallRecord",
+  "importPath": "@b4run/sdk/testing",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/~/testing/ScenarioToolCallRecord",
+  "file": "symbols/sdk/~/testing/ScenarioToolCallRecord.json",
+  "source": "packages/sdk/src/testing/scenario-types.ts",
+  "summary": "Record an observed tool call.",
+  "typeOnly": true,
+  "importStatement": "import type { ScenarioToolCallRecord } from \"@b4run/sdk/testing\"",
+  "signatures": [
+    "export interface ScenarioToolCallRecord {\n  readonly args: unknown;\n  readonly name: string;\n  readonly sequence: number;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "args",
+      "anchor": "member-args",
+      "signature": "readonly args: unknown;",
+      "description": ""
+    },
+    {
+      "name": "name",
+      "anchor": "member-name",
+      "signature": "readonly name: string;",
+      "description": ""
+    },
+    {
+      "name": "sequence",
+      "anchor": "member-sequence",
+      "signature": "readonly sequence: number;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

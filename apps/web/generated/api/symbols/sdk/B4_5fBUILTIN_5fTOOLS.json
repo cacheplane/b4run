@@ -1,0 +1,20 @@
+{
+  "id": "@b4run/sdk#B4_BUILTIN_TOOLS",
+  "name": "B4_BUILTIN_TOOLS",
+  "importPath": "@b4run/sdk",
+  "kind": "Variable",
+  "href": "/docs/api/sdk/B4_5fBUILTIN_5fTOOLS",
+  "file": "symbols/sdk/B4_5fBUILTIN_5fTOOLS.json",
+  "source": "packages/sdk/src/tool-step.ts",
+  "summary": "Recommended builtin values. The field itself stays an open string.",
+  "typeOnly": false,
+  "importStatement": "import { B4_BUILTIN_TOOLS } from \"@b4run/sdk\"",
+  "signatures": [
+    "export declare const B4_BUILTIN_TOOLS: readonly [\"web_search\", \"web_fetch\", \"code_execution\", \"file_search\", \"mcp\", \"grounding\", \"tool_search\", \"image_generation\"];"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

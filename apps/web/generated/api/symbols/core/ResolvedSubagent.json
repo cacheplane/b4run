@@ -1,0 +1,53 @@
+{
+  "id": "@b4run/core#ResolvedSubagent",
+  "name": "ResolvedSubagent",
+  "importPath": "@b4run/core",
+  "kind": "Interface",
+  "href": "/docs/api/core/ResolvedSubagent",
+  "file": "symbols/core/ResolvedSubagent.json",
+  "source": "packages/core/src/subagents/types.ts",
+  "summary": "Represent one resolved subagent.",
+  "typeOnly": true,
+  "importStatement": "import type { ResolvedSubagent } from \"@b4run/core\"",
+  "signatures": [
+    "export interface ResolvedSubagent {\n  readonly description: string;\n  readonly name: string;\n  readonly routeId: string;\n  readonly rule: ResolvedDelegationRule;\n  readonly source: \"convention\" | \"explicit\";\n}"
+  ],
+  "links": {
+    "ResolvedDelegationRule": "/docs/api/core/ResolvedDelegationRule"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "description",
+      "anchor": "member-description",
+      "signature": "readonly description: string;",
+      "description": ""
+    },
+    {
+      "name": "name",
+      "anchor": "member-name",
+      "signature": "readonly name: string;",
+      "description": ""
+    },
+    {
+      "name": "routeId",
+      "anchor": "member-routeId",
+      "signature": "readonly routeId: string;",
+      "description": ""
+    },
+    {
+      "name": "rule",
+      "anchor": "member-rule",
+      "signature": "readonly rule: ResolvedDelegationRule;",
+      "description": ""
+    },
+    {
+      "name": "source",
+      "anchor": "member-source",
+      "signature": "readonly source: \"convention\" | \"explicit\";",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

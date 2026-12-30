@@ -1,0 +1,114 @@
+{
+  "id": "@b4run/sdk#B4ToolStep",
+  "name": "B4ToolStep",
+  "importPath": "@b4run/sdk",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/B4ToolStep",
+  "file": "symbols/sdk/B4ToolStep.json",
+  "source": "packages/sdk/src/tool-step.ts",
+  "summary": "One tool call's human-readable, versioned step (b4.step).",
+  "typeOnly": true,
+  "importStatement": "import type { B4ToolStep } from \"@b4run/sdk\"",
+  "signatures": [
+    "export interface B4ToolStep {\n  readonly builtin?: string;\n  readonly decision?: \"once\" | \"always\" | \"deny\";\n  readonly error?: {\n          readonly message: string;\n          readonly code?: string;\n      };\n  readonly icon?: string;\n  readonly kind: \"server\" | \"provider\";\n  readonly label?: string;\n  readonly parentToolCallId?: string;\n  readonly provider?: string;\n  readonly queries?: readonly string[];\n  readonly settledAt?: number;\n  readonly sources?: readonly B4StepSource[];\n  readonly startedAt?: number;\n  readonly status: B4ToolStepStatus;\n  readonly toolCallId?: string;\n  readonly v: 1;\n}"
+  ],
+  "links": {
+    "B4ToolStepStatus": "/docs/api/sdk/B4ToolStepStatus",
+    "B4StepSource": "/docs/api/sdk/B4StepSource"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "builtin",
+      "anchor": "member-builtin",
+      "signature": "readonly builtin?: string;",
+      "description": ""
+    },
+    {
+      "name": "decision",
+      "anchor": "member-decision",
+      "signature": "readonly decision?: \"once\" | \"always\" | \"deny\";",
+      "description": ""
+    },
+    {
+      "name": "error",
+      "anchor": "member-error",
+      "signature": "readonly error?: {\n        readonly message: string;\n        readonly code?: string;\n    };",
+      "description": "Present iff `status === \"failed\"`."
+    },
+    {
+      "name": "icon",
+      "anchor": "member-icon",
+      "signature": "readonly icon?: string;",
+      "description": ""
+    },
+    {
+      "name": "kind",
+      "anchor": "member-kind",
+      "signature": "readonly kind: \"server\" | \"provider\";",
+      "description": "Agent/app server vs model provider."
+    },
+    {
+      "name": "label",
+      "anchor": "member-label",
+      "signature": "readonly label?: string;",
+      "description": "Plain text, at most 120 code points."
+    },
+    {
+      "name": "parentToolCallId",
+      "anchor": "member-parentToolCallId",
+      "signature": "readonly parentToolCallId?: string;",
+      "description": ""
+    },
+    {
+      "name": "provider",
+      "anchor": "member-provider",
+      "signature": "readonly provider?: string;",
+      "description": ""
+    },
+    {
+      "name": "queries",
+      "anchor": "member-queries",
+      "signature": "readonly queries?: readonly string[];",
+      "description": ""
+    },
+    {
+      "name": "settledAt",
+      "anchor": "member-settledAt",
+      "signature": "readonly settledAt?: number;",
+      "description": "Epoch ms."
+    },
+    {
+      "name": "sources",
+      "anchor": "member-sources",
+      "signature": "readonly sources?: readonly B4StepSource[];",
+      "description": ""
+    },
+    {
+      "name": "startedAt",
+      "anchor": "member-startedAt",
+      "signature": "readonly startedAt?: number;",
+      "description": "Epoch ms, producer clock, execution start."
+    },
+    {
+      "name": "status",
+      "anchor": "member-status",
+      "signature": "readonly status: B4ToolStepStatus;",
+      "description": ""
+    },
+    {
+      "name": "toolCallId",
+      "anchor": "member-toolCallId",
+      "signature": "readonly toolCallId?: string;",
+      "description": "Required on the CUSTOM event only."
+    },
+    {
+      "name": "v",
+      "anchor": "member-v",
+      "signature": "readonly v: 1;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

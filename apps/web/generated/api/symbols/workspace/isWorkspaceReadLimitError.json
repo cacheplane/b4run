@@ -1,0 +1,30 @@
+{
+  "id": "@b4run/workspace#isWorkspaceReadLimitError",
+  "name": "isWorkspaceReadLimitError",
+  "importPath": "@b4run/workspace",
+  "kind": "Function",
+  "href": "/docs/api/workspace/isWorkspaceReadLimitError",
+  "file": "symbols/workspace/isWorkspaceReadLimitError.json",
+  "source": "packages/workspace/src/inspection-errors.ts",
+  "summary": "Recognize a read-limit refusal by name, including one thrown by a second copy of the package.",
+  "typeOnly": false,
+  "importStatement": "import { isWorkspaceReadLimitError } from \"@b4run/workspace\"",
+  "signatures": [
+    "export declare function isWorkspaceReadLimitError(error: unknown): error is WorkspaceReadLimitError;"
+  ],
+  "links": {
+    "WorkspaceReadLimitError": "/docs/api/workspace/WorkspaceReadLimitError"
+  },
+  "parameters": [
+    {
+      "name": "error",
+      "optional": false,
+      "type": "unknown",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "error is WorkspaceReadLimitError",
+  "examples": [],
+  "throws": []
+}

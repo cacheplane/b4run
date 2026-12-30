@@ -1,0 +1,30 @@
+{
+  "id": "@b4run/ag-ui/view#toolCallIdsOf",
+  "name": "toolCallIdsOf",
+  "importPath": "@b4run/ag-ui/view",
+  "kind": "Function",
+  "href": "/docs/api/ag-ui/~/view/toolCallIdsOf",
+  "file": "symbols/ag-ui/~/view/toolCallIdsOf.json",
+  "source": "packages/ag-ui/src/view/activity-lookup.ts",
+  "summary": "A transcript message's tool call ids: toolCalls' ids, else toolCallIds, else none.",
+  "typeOnly": false,
+  "importStatement": "import { toolCallIdsOf } from \"@b4run/ag-ui/view\"",
+  "signatures": [
+    "export declare function toolCallIdsOf(message: TranscriptMessage): readonly string[];"
+  ],
+  "links": {
+    "TranscriptMessage": "/docs/api/ag-ui/~/view/TranscriptMessage"
+  },
+  "parameters": [
+    {
+      "name": "message",
+      "optional": false,
+      "type": "TranscriptMessage",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "readonly string[]",
+  "examples": [],
+  "throws": []
+}

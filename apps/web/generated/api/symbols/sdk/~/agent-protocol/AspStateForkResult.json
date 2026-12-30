@@ -1,0 +1,20 @@
+{
+  "id": "@b4run/sdk/agent-protocol#AspStateForkResult",
+  "name": "AspStateForkResult",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/AspStateForkResult",
+  "file": "symbols/sdk/~/agent-protocol/AspStateForkResult.json",
+  "source": "packages/sdk/src/agent-protocol/types.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { AspStateForkResult } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type AspStateForkResult = {\n    readonly runId: string;\n    readonly threadId: string;\n};"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

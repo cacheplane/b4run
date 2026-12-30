@@ -1,0 +1,31 @@
+{
+  "id": "@b4run/postgres-storage#createPostgresStore",
+  "name": "createPostgresStore",
+  "importPath": "@b4run/postgres-storage",
+  "kind": "Function",
+  "href": "/docs/api/postgres-storage/createPostgresStore",
+  "file": "symbols/postgres-storage/createPostgresStore.json",
+  "source": "packages/postgres-storage/src/store/index.ts",
+  "summary": "Create a generic Store with an existing SQL pool.",
+  "typeOnly": false,
+  "importStatement": "import { createPostgresStore } from \"@b4run/postgres-storage\"",
+  "signatures": [
+    "export declare function createPostgresStore(options?: PostgresStoreOptions): StoreAdapter;"
+  ],
+  "links": {
+    "PostgresStoreOptions": "/docs/api/postgres-storage/PostgresStoreOptions",
+    "StoreAdapter": "/docs/api/sdk/StoreAdapter"
+  },
+  "parameters": [
+    {
+      "name": "options",
+      "optional": true,
+      "type": "PostgresStoreOptions",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "StoreAdapter",
+  "examples": [],
+  "throws": []
+}

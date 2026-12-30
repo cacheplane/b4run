@@ -1,0 +1,29 @@
+{
+  "id": "@b4run/ag-ui/angular/events#B4EventStream",
+  "name": "B4EventStream",
+  "importPath": "@b4run/ag-ui/angular/events",
+  "kind": "Interface",
+  "href": "/docs/api/ag-ui/~/angular__events/B4EventStream",
+  "file": "symbols/ag-ui/~/angular__events/B4EventStream.json",
+  "source": "packages/ag-ui/src/angular/events/turns-store.ts",
+  "summary": "A stream of AG-UI events: an RxJS Observable<BaseEvent> fits, and so does anything with the same subscribe.",
+  "typeOnly": true,
+  "importStatement": "import type { B4EventStream } from \"@b4run/ag-ui/angular/events\"",
+  "signatures": [
+    "export interface B4EventStream {\n  subscribe(observer: {\n          next: (event: B4TurnEvent) => void;\n      }): {\n          unsubscribe(): void;\n      };\n}"
+  ],
+  "links": {
+    "B4TurnEvent": "/docs/api/ag-ui/~/angular__events/B4TurnEvent"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "subscribe",
+      "anchor": "member-subscribe",
+      "signature": "subscribe(observer: {\n        next: (event: B4TurnEvent) => void;\n    }): {\n        unsubscribe(): void;\n    };",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

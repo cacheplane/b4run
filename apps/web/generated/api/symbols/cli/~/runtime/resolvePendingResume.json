@@ -1,0 +1,38 @@
+{
+  "id": "@b4run/cli/runtime#resolvePendingResume",
+  "name": "resolvePendingResume",
+  "importPath": "@b4run/cli/runtime",
+  "kind": "Function",
+  "href": "/docs/api/cli/~/runtime/resolvePendingResume",
+  "file": "symbols/cli/~/runtime/resolvePendingResume.json",
+  "source": "packages/cli/src/lib/dev/pending-interrupts.ts",
+  "summary": "Resolve submitted interrupt decisions.",
+  "typeOnly": false,
+  "importStatement": "import { resolvePendingResume } from \"@b4run/cli/runtime\"",
+  "signatures": [
+    "export declare function resolvePendingResume(resume: readonly B4ResumeEntry[] | undefined, snapshot: PendingInterruptSnapshot): ResumeResolution;"
+  ],
+  "links": {
+    "B4ResumeEntry": "/docs/api/cli/~/runtime/B4ResumeEntry",
+    "PendingInterruptSnapshot": "/docs/api/cli/~/runtime/PendingInterruptSnapshot",
+    "ResumeResolution": "/docs/api/cli/~/runtime/ResumeResolution"
+  },
+  "parameters": [
+    {
+      "name": "resume",
+      "optional": false,
+      "type": "readonly B4ResumeEntry[] | undefined",
+      "description": ""
+    },
+    {
+      "name": "snapshot",
+      "optional": false,
+      "type": "PendingInterruptSnapshot",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "ResumeResolution",
+  "examples": [],
+  "throws": []
+}

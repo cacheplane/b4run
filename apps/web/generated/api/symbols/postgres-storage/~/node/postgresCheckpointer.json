@@ -1,0 +1,31 @@
+{
+  "id": "@b4run/postgres-storage/node#postgresCheckpointer",
+  "name": "postgresCheckpointer",
+  "importPath": "@b4run/postgres-storage/node",
+  "kind": "Function",
+  "href": "/docs/api/postgres-storage/~/node/postgresCheckpointer",
+  "file": "symbols/postgres-storage/~/node/postgresCheckpointer.json",
+  "source": "packages/postgres-storage/src/node.ts",
+  "summary": "Build a Postgres-backed LangGraph checkpointer, optionally from a connection string.",
+  "typeOnly": false,
+  "importStatement": "import { postgresCheckpointer } from \"@b4run/postgres-storage/node\"",
+  "signatures": [
+    "export declare function postgresCheckpointer(options?: NodePostgresStoreOptions): B4PostgresSaver;"
+  ],
+  "links": {
+    "NodePostgresStoreOptions": "/docs/api/postgres-storage/~/node/NodePostgresStoreOptions",
+    "B4PostgresSaver": "/docs/api/postgres-storage/~/node/B4PostgresSaver"
+  },
+  "parameters": [
+    {
+      "name": "options",
+      "optional": true,
+      "type": "NodePostgresStoreOptions",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "B4PostgresSaver",
+  "examples": [],
+  "throws": []
+}

@@ -1,0 +1,20 @@
+{
+  "id": "@b4run/sdk/pure#POSIX_SEP",
+  "name": "POSIX_SEP",
+  "importPath": "@b4run/sdk/pure",
+  "kind": "Variable",
+  "href": "/docs/api/sdk/~/pure/POSIX_5fSEP",
+  "file": "symbols/sdk/~/pure/POSIX_5fSEP.json",
+  "source": "packages/sdk/src/pure/path.ts",
+  "summary": "The POSIX separator, so containment checks never reach for path.sep.",
+  "typeOnly": false,
+  "importStatement": "import { POSIX_SEP } from \"@b4run/sdk/pure\"",
+  "signatures": [
+    "export declare const POSIX_SEP = \"/\";"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

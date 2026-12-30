@@ -1,0 +1,38 @@
+{
+  "id": "@b4run/ag-ui/view#groupSteps",
+  "name": "groupSteps",
+  "importPath": "@b4run/ag-ui/view",
+  "kind": "Function",
+  "href": "/docs/api/ag-ui/~/view/groupSteps",
+  "file": "symbols/ag-ui/~/view/groupSteps.json",
+  "source": "packages/ag-ui/src/view/labels.ts",
+  "summary": "Consecutive done calls of one tool, two or more, folded into a group with a summary label. The label is the app's group override, else B4.run's wording for a built-in tool (\"Read 2 files\"), else one phrased from the steps' own labels when they share a verb phrase (\"Looked up KSTP and KRST\", see phraseGroupLabel), else \"Used X n times\". Running, failed, denied, cancelled and awaiting steps never join a group, and task/writeTodos never do. A group override that throws or returns nothing falls back to the next wording. Steps that are not grouped are returned as the same objects they came in as.",
+  "typeOnly": false,
+  "importStatement": "import { groupSteps } from \"@b4run/ag-ui/view\"",
+  "signatures": [
+    "export declare function groupSteps(steps: readonly StepView[], overrides?: StepLabelOverrides): readonly GroupedStep[];"
+  ],
+  "links": {
+    "StepView": "/docs/api/ag-ui/~/view/StepView",
+    "StepLabelOverrides": "/docs/api/ag-ui/~/view/StepLabelOverrides",
+    "GroupedStep": "/docs/api/ag-ui/~/view/GroupedStep"
+  },
+  "parameters": [
+    {
+      "name": "steps",
+      "optional": false,
+      "type": "readonly StepView[]",
+      "description": ""
+    },
+    {
+      "name": "overrides",
+      "optional": true,
+      "type": "StepLabelOverrides",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "readonly GroupedStep[]",
+  "examples": [],
+  "throws": []
+}

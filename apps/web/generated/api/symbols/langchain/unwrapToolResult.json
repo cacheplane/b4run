@@ -1,0 +1,30 @@
+{
+  "id": "@b4run/langchain#unwrapToolResult",
+  "name": "unwrapToolResult",
+  "importPath": "@b4run/langchain",
+  "kind": "Function",
+  "href": "/docs/api/langchain/unwrapToolResult",
+  "file": "symbols/langchain/unwrapToolResult.json",
+  "source": "packages/langchain/src/unwrap-tool-result.ts",
+  "summary": "Detect whether a tool's return value uses the B4.run wrapper shape {result, state?} and split it into the agent-facing content and the optional stateUpdates for the route's state channels. The wrapper shape is recognized strictly: the value must be a non-null plain object whose own enumerable keys are exactly result, or exactly result and state. Any other shape (including objects with extra keys, missing result, or arrays) falls through to plain-return handling. Edge case: if a tool returns {result: undefined}, the wrapper IS detected structurally but the resulting content would be the string \"undefined\" (JSON.stringify(undefined) === undefined). We treat this as plain — capability authors should never return undefined as the agent-facing result.",
+  "typeOnly": false,
+  "importStatement": "import { unwrapToolResult } from \"@b4run/langchain\"",
+  "signatures": [
+    "export declare function unwrapToolResult(value: unknown): UnwrappedToolResult;"
+  ],
+  "links": {
+    "UnwrappedToolResult": "/docs/api/langchain/UnwrappedToolResult"
+  },
+  "parameters": [
+    {
+      "name": "value",
+      "optional": false,
+      "type": "unknown",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "UnwrappedToolResult",
+  "examples": [],
+  "throws": []
+}

@@ -1,0 +1,53 @@
+{
+  "id": "@b4run/core#ClientToolCallEnvelope",
+  "name": "ClientToolCallEnvelope",
+  "importPath": "@b4run/core",
+  "kind": "Interface",
+  "href": "/docs/api/core/ClientToolCallEnvelope",
+  "file": "symbols/core/ClientToolCallEnvelope.json",
+  "source": "packages/core/src/capabilities/client-tools.ts",
+  "summary": "Describe the interrupt envelope a parked client tool call leaves in the checkpoint.",
+  "typeOnly": true,
+  "importStatement": "import type { ClientToolCallEnvelope } from \"@b4run/core\"",
+  "signatures": [
+    "export interface ClientToolCallEnvelope {\n  readonly input: unknown;\n  readonly interruptId: string;\n  readonly name: string;\n  readonly toolCallId: string;\n  readonly type: typeof CLIENT_TOOL_CALL_TYPE;\n}"
+  ],
+  "links": {
+    "CLIENT_TOOL_CALL_TYPE": "/docs/api/core/CLIENT_5fTOOL_5fCALL_5fTYPE"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "input",
+      "anchor": "member-input",
+      "signature": "readonly input: unknown;",
+      "description": ""
+    },
+    {
+      "name": "interruptId",
+      "anchor": "member-interruptId",
+      "signature": "readonly interruptId: string;",
+      "description": ""
+    },
+    {
+      "name": "name",
+      "anchor": "member-name",
+      "signature": "readonly name: string;",
+      "description": ""
+    },
+    {
+      "name": "toolCallId",
+      "anchor": "member-toolCallId",
+      "signature": "readonly toolCallId: string;",
+      "description": ""
+    },
+    {
+      "name": "type",
+      "anchor": "member-type",
+      "signature": "readonly type: typeof CLIENT_TOOL_CALL_TYPE;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

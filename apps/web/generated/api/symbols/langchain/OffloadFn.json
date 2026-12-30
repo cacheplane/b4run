@@ -1,0 +1,20 @@
+{
+  "id": "@b4run/langchain#OffloadFn",
+  "name": "OffloadFn",
+  "importPath": "@b4run/langchain",
+  "kind": "TypeAlias",
+  "href": "/docs/api/langchain/OffloadFn",
+  "file": "symbols/langchain/OffloadFn.json",
+  "source": "packages/langchain/src/tool-converter.ts",
+  "summary": "Describe the tool converter's output-offload callback.",
+  "typeOnly": true,
+  "importStatement": "import type { OffloadFn } from \"@b4run/langchain\"",
+  "signatures": [
+    "export type OffloadFn = (content: string, toolName: string, toolCallId?: string, signal?: AbortSignal) => Promise<string>;"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

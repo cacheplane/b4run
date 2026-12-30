@@ -1,0 +1,22 @@
+{
+  "id": "@b4run/sdk/agent-protocol#AspReconnectResult",
+  "name": "AspReconnectResult",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/AspReconnectResult",
+  "file": "symbols/sdk/~/agent-protocol/AspReconnectResult.json",
+  "source": "packages/sdk/src/agent-protocol/types.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { AspReconnectResult } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type AspReconnectResult = {\n    readonly restored: boolean;\n    readonly missedEvents?: number;\n    readonly currentNamespaces?: readonly AspAgentStatusEntry[];\n    readonly [key: string]: unknown;\n};"
+  ],
+  "links": {
+    "AspAgentStatusEntry": "/docs/api/sdk/~/agent-protocol/AspAgentStatusEntry"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

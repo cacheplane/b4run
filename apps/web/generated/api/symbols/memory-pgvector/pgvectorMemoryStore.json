@@ -1,0 +1,32 @@
+{
+  "id": "@b4run/memory-pgvector#pgvectorMemoryStore",
+  "name": "pgvectorMemoryStore",
+  "importPath": "@b4run/memory-pgvector",
+  "kind": "Function",
+  "href": "/docs/api/memory-pgvector/pgvectorMemoryStore",
+  "file": "symbols/memory-pgvector/pgvectorMemoryStore.json",
+  "source": "packages/memory-pgvector/src/pgvector-store.ts",
+  "summary": "Create a Postgres and pgvector memory store.",
+  "typeOnly": false,
+  "importStatement": "import { pgvectorMemoryStore } from \"@b4run/memory-pgvector\"",
+  "signatures": [
+    "export declare function pgvectorMemoryStore(opts: {\n    connectionString?: string;\n    pool?: Pool;\n    dimensions: number;\n    index?: {\n        m?: number;\n        efConstruction?: number;\n        efSearch?: number;\n    };\n    schema?: string;\n    tablePrefix?: string;\n    recall?: RecallRankingOptions;\n    vector?: VectorRankingOptions;\n}): PgvectorMemoryStore;"
+  ],
+  "links": {
+    "RecallRankingOptions": "/docs/api/memory/RecallRankingOptions",
+    "VectorRankingOptions": "/docs/api/memory/VectorRankingOptions",
+    "PgvectorMemoryStore": "/docs/api/memory-pgvector/PgvectorMemoryStore-type"
+  },
+  "parameters": [
+    {
+      "name": "opts",
+      "optional": false,
+      "type": "{\n    connectionString?: string;\n    pool?: Pool;\n    dimensions: number;\n    index?: {\n        m?: number;\n        efConstruction?: number;\n        efSearch?: number;\n    };\n    schema?: string;\n    tablePrefix?: string;\n    recall?: RecallRankingOptions;\n    vector?: VectorRankingOptions;\n}",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "PgvectorMemoryStore",
+  "examples": [],
+  "throws": []
+}

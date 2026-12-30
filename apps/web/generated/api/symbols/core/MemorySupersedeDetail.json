@@ -1,0 +1,63 @@
+{
+  "id": "@b4run/core#MemorySupersedeDetail",
+  "name": "MemorySupersedeDetail",
+  "importPath": "@b4run/core",
+  "kind": "Interface",
+  "href": "/docs/api/core/MemorySupersedeDetail",
+  "file": "symbols/core/MemorySupersedeDetail.json",
+  "source": "packages/core/src/capabilities/permission-gate.ts",
+  "summary": "Describe a gated memory supersede.",
+  "typeOnly": true,
+  "importStatement": "import type { MemorySupersedeDetail } from \"@b4run/core\"",
+  "signatures": [
+    "export interface MemorySupersedeDetail {\n  readonly identity: string;\n  readonly namespace: string;\n  readonly newContent: string;\n  readonly oldContent: string;\n  readonly oldId: string;\n  readonly proposal?: string;\n  readonly replayable?: boolean;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "identity",
+      "anchor": "member-identity",
+      "signature": "readonly identity: string;",
+      "description": ""
+    },
+    {
+      "name": "namespace",
+      "anchor": "member-namespace",
+      "signature": "readonly namespace: string;",
+      "description": ""
+    },
+    {
+      "name": "newContent",
+      "anchor": "member-newContent",
+      "signature": "readonly newContent: string;",
+      "description": ""
+    },
+    {
+      "name": "oldContent",
+      "anchor": "member-oldContent",
+      "signature": "readonly oldContent: string;",
+      "description": ""
+    },
+    {
+      "name": "oldId",
+      "anchor": "member-oldId",
+      "signature": "readonly oldId: string;",
+      "description": ""
+    },
+    {
+      "name": "proposal",
+      "anchor": "member-proposal",
+      "signature": "readonly proposal?: string;",
+      "description": ""
+    },
+    {
+      "name": "replayable",
+      "anchor": "member-replayable",
+      "signature": "readonly replayable?: boolean;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

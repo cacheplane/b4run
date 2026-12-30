@@ -1,0 +1,39 @@
+{
+  "id": "@b4run/memory#encodeBrowseCursor",
+  "name": "encodeBrowseCursor",
+  "importPath": "@b4run/memory",
+  "kind": "Function",
+  "href": "/docs/api/memory/encodeBrowseCursor",
+  "file": "symbols/memory/encodeBrowseCursor.json",
+  "source": "packages/memory/src/browse-cursor.ts",
+  "summary": "Encode a browse cursor.",
+  "typeOnly": false,
+  "importStatement": "import { encodeBrowseCursor } from \"@b4run/memory\"",
+  "signatures": [
+    "export declare function encodeBrowseCursor(fingerprint: string, payload: BrowseCursorPayload): string;"
+  ],
+  "links": {
+    "BrowseCursorPayload": "/docs/api/memory/BrowseCursorPayload"
+  },
+  "parameters": [
+    {
+      "name": "fingerprint",
+      "optional": false,
+      "type": "string",
+      "description": ""
+    },
+    {
+      "name": "payload",
+      "optional": false,
+      "type": "BrowseCursorPayload",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "string",
+  "examples": [],
+  "throws": [],
+  "aliases": [
+    "/docs/api/memory/~/browse/encodeBrowseCursor"
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "id": "@b4run/sdk/agent-protocol#AspCommandResponse",
+  "name": "AspCommandResponse",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/AspCommandResponse",
+  "file": "symbols/sdk/~/agent-protocol/AspCommandResponse.json",
+  "source": "packages/sdk/src/agent-protocol/types.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { AspCommandResponse } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type AspCommandResponse = {\n    readonly type: \"success\";\n    readonly id: Aspjs_uint;\n    readonly result: AspResultData;\n    readonly meta?: AspResponseMeta;\n    readonly [key: string]: unknown;\n};"
+  ],
+  "links": {
+    "Aspjs_uint": "/docs/api/sdk/~/agent-protocol/Aspjs_5fuint",
+    "AspResultData": "/docs/api/sdk/~/agent-protocol/AspResultData",
+    "AspResponseMeta": "/docs/api/sdk/~/agent-protocol/AspResponseMeta"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

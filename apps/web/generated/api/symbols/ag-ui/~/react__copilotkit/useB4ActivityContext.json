@@ -1,0 +1,23 @@
+{
+  "id": "@b4run/ag-ui/react/copilotkit#useB4ActivityContext",
+  "name": "useB4ActivityContext",
+  "importPath": "@b4run/ag-ui/react/copilotkit",
+  "kind": "Function",
+  "href": "/docs/api/ag-ui/~/react__copilotkit/useB4ActivityContext",
+  "file": "symbols/ag-ui/~/react__copilotkit/useB4ActivityContext.json",
+  "source": "packages/ag-ui/src/react/copilotkit/B4Activity.tsx",
+  "summary": "The turns, labels, renderStep and clock B4Activity provides, for host UI outside the chat (a map, a sheet); throws outside B4Activity.",
+  "typeOnly": false,
+  "importStatement": "import { useB4ActivityContext } from \"@b4run/ag-ui/react/copilotkit\"",
+  "signatures": [
+    "export declare function useB4ActivityContext(): B4ActivityContextValue;"
+  ],
+  "links": {
+    "B4ActivityContextValue": "/docs/api/ag-ui/~/react__copilotkit/B4ActivityContextValue"
+  },
+  "parameters": [],
+  "members": [],
+  "returns": "B4ActivityContextValue",
+  "examples": [],
+  "throws": []
+}

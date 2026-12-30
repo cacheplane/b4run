@@ -1,0 +1,36 @@
+{
+  "id": "@b4run/ag-ui/view#initialDisclosure",
+  "name": "initialDisclosure",
+  "importPath": "@b4run/ag-ui/view",
+  "kind": "Function",
+  "href": "/docs/api/ag-ui/~/view/initialDisclosure",
+  "file": "symbols/ag-ui/~/view/initialDisclosure.json",
+  "source": "packages/ag-ui/src/view/activity-disclosure.ts",
+  "summary": "The memory of a disclosure first seen with this live and resetKey.",
+  "typeOnly": false,
+  "importStatement": "import { initialDisclosure } from \"@b4run/ag-ui/view\"",
+  "signatures": [
+    "export declare function initialDisclosure(live: boolean, resetKey?: unknown): DisclosureMemory;"
+  ],
+  "links": {
+    "DisclosureMemory": "/docs/api/ag-ui/~/view/DisclosureMemory"
+  },
+  "parameters": [
+    {
+      "name": "live",
+      "optional": false,
+      "type": "boolean",
+      "description": ""
+    },
+    {
+      "name": "resetKey",
+      "optional": true,
+      "type": "unknown",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "DisclosureMemory",
+  "examples": [],
+  "throws": []
+}

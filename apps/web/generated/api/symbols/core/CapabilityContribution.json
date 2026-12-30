@@ -1,0 +1,57 @@
+{
+  "id": "@b4run/core#CapabilityContribution",
+  "name": "CapabilityContribution",
+  "importPath": "@b4run/core",
+  "kind": "Interface",
+  "href": "/docs/api/core/CapabilityContribution",
+  "file": "symbols/core/CapabilityContribution.json",
+  "source": "packages/core/src/capabilities/types.ts",
+  "summary": "Describe capability-provided runtime features.",
+  "typeOnly": true,
+  "importStatement": "import type { CapabilityContribution } from \"@b4run/core\"",
+  "signatures": [
+    "export interface CapabilityContribution {\n  readonly promptFragment?: PromptFragment;\n  readonly stateFields?: ReadonlyArray<ResolvedStateField>;\n  readonly streamTransformers?: ReadonlyArray<StreamTransformer>;\n  readonly subagentRegistry?: readonly ResolvedSubagent[];\n  readonly tools?: ReadonlyArray<B4ToolDefinition>;\n}"
+  ],
+  "links": {
+    "B4ToolDefinition": "/docs/api/core/B4ToolDefinition",
+    "ResolvedStateField": "/docs/api/core/ResolvedStateField",
+    "PromptFragment": "/docs/api/core/PromptFragment",
+    "StreamTransformer": "/docs/api/core/StreamTransformer",
+    "ResolvedSubagent": "/docs/api/core/ResolvedSubagent"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "promptFragment",
+      "anchor": "member-promptFragment",
+      "signature": "readonly promptFragment?: PromptFragment;",
+      "description": ""
+    },
+    {
+      "name": "stateFields",
+      "anchor": "member-stateFields",
+      "signature": "readonly stateFields?: ReadonlyArray<ResolvedStateField>;",
+      "description": ""
+    },
+    {
+      "name": "streamTransformers",
+      "anchor": "member-streamTransformers",
+      "signature": "readonly streamTransformers?: ReadonlyArray<StreamTransformer>;",
+      "description": ""
+    },
+    {
+      "name": "subagentRegistry",
+      "anchor": "member-subagentRegistry",
+      "signature": "readonly subagentRegistry?: readonly ResolvedSubagent[];",
+      "description": ""
+    },
+    {
+      "name": "tools",
+      "anchor": "member-tools",
+      "signature": "readonly tools?: ReadonlyArray<B4ToolDefinition>;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

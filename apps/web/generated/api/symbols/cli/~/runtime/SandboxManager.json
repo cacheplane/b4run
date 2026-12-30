@@ -1,0 +1,143 @@
+{
+  "id": "@b4run/cli/runtime#SandboxManager",
+  "name": "SandboxManager",
+  "importPath": "@b4run/cli/runtime",
+  "kind": "Class",
+  "href": "/docs/api/cli/~/runtime/SandboxManager",
+  "file": "symbols/cli/~/runtime/SandboxManager.json",
+  "source": "packages/cli/src/lib/runtime/sandbox-manager.ts",
+  "summary": "Owns the per-thread sandbox lifecycle. One instance per server process. - getForThread: create-or-reuse the thread's handle (concurrent acquires deduped). - reapIdle: release() warm compute for threads idle past idleTimeoutMs (volume kept). - destroyThread: full teardown (volume removed) — thread delete. - releaseAll: shutdown — release() everything (volume kept).",
+  "typeOnly": true,
+  "importStatement": "import type { SandboxManager } from \"@b4run/cli/runtime\"",
+  "signatures": [
+    "export declare class SandboxManager {\n  constructor(opts: {\n          provider: SandboxProvider;\n          policy: SandboxPolicy;\n          idleTimeoutMs: number;\n          clock?: () => number;\n          managed?: ManagedWorkspaceManager;\n          workspaceProtocol?: WorkspaceProtocolSettings;\n      });\n  attachStagedWorkspace(threadId: string, reference: StagedWorkspaceReference): StagedWorkspaceAttach;\n  checkStagedWorkspace(value: unknown): StagedWorkspaceCheck;\n  completeDelete(threadId: string): void;\n  destroyThread(threadId: string): Promise<void>;\n  forgetStagedWorkspace(threadId: string): void;\n  getForThread(threadId: string, signal: AbortSignal, context?: WorkspaceAdmissionContext): Promise<SandboxHandle>;\n  getWorkspace(threadId: string): AdmittedWorkspace | undefined;\n  inspectThread(threadId: string, request: ThreadWorkspaceInspectRequest, signal: AbortSignal, track?: (work: Promise<unknown>) => void): Promise<ThreadWorkspaceInspectOutcome>;\n  get managed(): boolean;\n  reapIdle(): Promise<void>;\n  reconcileDeletions(cleanup: (threadId: string) => Promise<void>, include?: (id: string) => boolean): Promise<void>;\n  releaseAll(): Promise<void>;\n  retain(threadId: string): () => void;\n  settle(threadId: string, signal: AbortSignal | undefined): Promise<void>;\n  stagedUploaders(digest: string): readonly Readonly<Record<string, unknown>>[];\n  stageSource(value: unknown, digest: string, uploader?: Readonly<Record<string, unknown>>): StageSourceOutcome;\n  sweepStagedThreads(exists: (threadId: string) => Promise<boolean>): Promise<readonly string[]>;\n  threadPermissions(threadId: string): {\n          readonly permissions: import(\"@b4run/workspace\").ThreadSandboxPermissions;\n          readonly grants: import(\"@b4run/permissions\").ThreadPermissionGrants;\n      } | undefined;\n  get workspaceProtocol(): WorkspaceProtocolSettings;\n}"
+  ],
+  "links": {
+    "StagedWorkspaceReference": "/docs/api/workspace/StagedWorkspaceReference"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "constructor",
+      "anchor": "member-constructor",
+      "signature": "constructor(opts: {\n        provider: SandboxProvider;\n        policy: SandboxPolicy;\n        idleTimeoutMs: number;\n        clock?: () => number;\n        managed?: ManagedWorkspaceManager;\n        workspaceProtocol?: WorkspaceProtocolSettings;\n    });",
+      "description": "Constructs a new instance of the `SandboxManager` class"
+    },
+    {
+      "name": "attachStagedWorkspace",
+      "anchor": "member-attachStagedWorkspace",
+      "signature": "attachStagedWorkspace(threadId: string, reference: StagedWorkspaceReference): StagedWorkspaceAttach;",
+      "description": "See `ManagedWorkspaceManager.attachStagedWorkspace`."
+    },
+    {
+      "name": "checkStagedWorkspace",
+      "anchor": "member-checkStagedWorkspace",
+      "signature": "checkStagedWorkspace(value: unknown): StagedWorkspaceCheck;",
+      "description": "See `ManagedWorkspaceManager.checkStagedWorkspace`."
+    },
+    {
+      "name": "completeDelete",
+      "anchor": "member-completeDelete",
+      "signature": "completeDelete(threadId: string): void;",
+      "description": ""
+    },
+    {
+      "name": "destroyThread",
+      "anchor": "member-destroyThread",
+      "signature": "destroyThread(threadId: string): Promise<void>;",
+      "description": ""
+    },
+    {
+      "name": "forgetStagedWorkspace",
+      "anchor": "member-forgetStagedWorkspace",
+      "signature": "forgetStagedWorkspace(threadId: string): void;",
+      "description": "Forget a thread's staged workspace. No option check: cleanup must work after it is turned off."
+    },
+    {
+      "name": "getForThread",
+      "anchor": "member-getForThread",
+      "signature": "getForThread(threadId: string, signal: AbortSignal, context?: WorkspaceAdmissionContext): Promise<SandboxHandle>;",
+      "description": ""
+    },
+    {
+      "name": "getWorkspace",
+      "anchor": "member-getWorkspace",
+      "signature": "getWorkspace(threadId: string): AdmittedWorkspace | undefined;",
+      "description": ""
+    },
+    {
+      "name": "inspectThread",
+      "anchor": "member-inspectThread",
+      "signature": "inspectThread(threadId: string, request: ThreadWorkspaceInspectRequest, signal: AbortSignal, track?: (work: Promise<unknown>) => void): Promise<ThreadWorkspaceInspectOutcome>;",
+      "description": "See `ManagedWorkspaceManager.inspectThread`. Only a managed app with `workspaceRead` serves it."
+    },
+    {
+      "name": "managed",
+      "anchor": "member-managed",
+      "signature": "get managed(): boolean;",
+      "description": ""
+    },
+    {
+      "name": "reapIdle",
+      "anchor": "member-reapIdle",
+      "signature": "reapIdle(): Promise<void>;",
+      "description": ""
+    },
+    {
+      "name": "reconcileDeletions",
+      "anchor": "member-reconcileDeletions",
+      "signature": "reconcileDeletions(cleanup: (threadId: string) => Promise<void>, include?: (id: string) => boolean): Promise<void>;",
+      "description": ""
+    },
+    {
+      "name": "releaseAll",
+      "anchor": "member-releaseAll",
+      "signature": "releaseAll(): Promise<void>;",
+      "description": ""
+    },
+    {
+      "name": "retain",
+      "anchor": "member-retain",
+      "signature": "retain(threadId: string): () => void;",
+      "description": ""
+    },
+    {
+      "name": "settle",
+      "anchor": "member-settle",
+      "signature": "settle(threadId: string, signal: AbortSignal | undefined): Promise<void>;",
+      "description": ""
+    },
+    {
+      "name": "stagedUploaders",
+      "anchor": "member-stagedUploaders",
+      "signature": "stagedUploaders(digest: string): readonly Readonly<Record<string, unknown>>[];",
+      "description": "See `ManagedWorkspaceManager.stagedUploaders`."
+    },
+    {
+      "name": "stageSource",
+      "anchor": "member-stageSource",
+      "signature": "stageSource(value: unknown, digest: string, uploader?: Readonly<Record<string, unknown>>): StageSourceOutcome;",
+      "description": "See `ManagedWorkspaceManager.stageSource`. Only a managed app with `stagedWorkspaces` serves it."
+    },
+    {
+      "name": "sweepStagedThreads",
+      "anchor": "member-sweepStagedThreads",
+      "signature": "sweepStagedThreads(exists: (threadId: string) => Promise<boolean>): Promise<readonly string[]>;",
+      "description": "Boot sweep of staged references whose thread rows are gone."
+    },
+    {
+      "name": "threadPermissions",
+      "anchor": "member-threadPermissions",
+      "signature": "threadPermissions(threadId: string): {\n        readonly permissions: import(\"@b4run/workspace\").ThreadSandboxPermissions;\n        readonly grants: import(\"@b4run/permissions\").ThreadPermissionGrants;\n    } | undefined;",
+      "description": "A thread's own permissions and grants, when its sandbox was resolved with them."
+    },
+    {
+      "name": "workspaceProtocol",
+      "anchor": "member-workspaceProtocol",
+      "signature": "get workspaceProtocol(): WorkspaceProtocolSettings;",
+      "description": "Which workspace endpoints this app serves. Always off without managed workspaces."
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

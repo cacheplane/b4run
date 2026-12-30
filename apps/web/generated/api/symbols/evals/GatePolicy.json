@@ -1,0 +1,23 @@
+{
+  "id": "@b4run/evals#GatePolicy",
+  "name": "GatePolicy",
+  "importPath": "@b4run/evals",
+  "kind": "TypeAlias",
+  "href": "/docs/api/evals/GatePolicy",
+  "file": "symbols/evals/GatePolicy.json",
+  "source": "packages/evals/src/types.ts",
+  "summary": "Define report pass policy.",
+  "typeOnly": true,
+  "importStatement": "import type { GatePolicy } from \"@b4run/evals\"",
+  "signatures": [
+    "export type GatePolicy = (report: ScoredReport) => GateResult;"
+  ],
+  "links": {
+    "ScoredReport": "/docs/api/evals/ScoredReport",
+    "GateResult": "/docs/api/evals/GateResult"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

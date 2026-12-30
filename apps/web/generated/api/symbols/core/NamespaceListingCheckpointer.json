@@ -1,0 +1,27 @@
+{
+  "id": "@b4run/core#NamespaceListingCheckpointer",
+  "name": "NamespaceListingCheckpointer",
+  "importPath": "@b4run/core",
+  "kind": "Interface",
+  "href": "/docs/api/core/NamespaceListingCheckpointer",
+  "file": "symbols/core/NamespaceListingCheckpointer.json",
+  "source": "packages/core/src/checkpointer-namespaces.ts",
+  "summary": "A checkpointer that can enumerate a thread's namespaces (B4's SQLite and Postgres savers do).",
+  "typeOnly": true,
+  "importStatement": "import type { NamespaceListingCheckpointer } from \"@b4run/core\"",
+  "signatures": [
+    "export interface NamespaceListingCheckpointer extends BaseCheckpointSaver {\n  listNamespaces(threadId: string): Promise<readonly string[]>;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "listNamespaces",
+      "anchor": "member-listNamespaces",
+      "signature": "listNamespaces(threadId: string): Promise<readonly string[]>;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

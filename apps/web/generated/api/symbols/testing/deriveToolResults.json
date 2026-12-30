@@ -1,0 +1,30 @@
+{
+  "id": "@b4run/testing#deriveToolResults",
+  "name": "deriveToolResults",
+  "importPath": "@b4run/testing",
+  "kind": "Function",
+  "href": "/docs/api/testing/deriveToolResults",
+  "file": "symbols/testing/deriveToolResults.json",
+  "source": "packages/testing/src/run-result.ts",
+  "summary": "Extract tool results from final conversation messages. Handles two shapes: - Serialized LangChain format: { lc:1, type:\"constructor\", id:[...,\"ToolMessage\"], kwargs:{name,status,content} } - Live LangChain instance format: { type:\"tool\", name, status, content, ... }",
+  "typeOnly": false,
+  "importStatement": "import { deriveToolResults } from \"@b4run/testing\"",
+  "signatures": [
+    "export declare function deriveToolResults(messages: ReadonlyArray<Record<string, unknown>>): ObservedToolResult[];"
+  ],
+  "links": {
+    "ObservedToolResult": "/docs/api/testing/ObservedToolResult"
+  },
+  "parameters": [
+    {
+      "name": "messages",
+      "optional": false,
+      "type": "ReadonlyArray<Record<string, unknown>>",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "ObservedToolResult[]",
+  "examples": [],
+  "throws": []
+}

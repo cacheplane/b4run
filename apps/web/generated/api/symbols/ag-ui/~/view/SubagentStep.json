@@ -1,0 +1,83 @@
+{
+  "id": "@b4run/ag-ui/view#SubagentStep",
+  "name": "SubagentStep",
+  "importPath": "@b4run/ag-ui/view",
+  "kind": "Interface",
+  "href": "/docs/api/ag-ui/~/view/SubagentStep",
+  "file": "symbols/ag-ui/~/view/SubagentStep.json",
+  "source": "packages/ag-ui/src/view/turns.ts",
+  "summary": "A subagent invocation holding its nested turn.",
+  "typeOnly": true,
+  "importStatement": "import type { SubagentStep } from \"@b4run/ag-ui/view\"",
+  "signatures": [
+    "export interface SubagentStep {\n  readonly description?: string;\n  readonly error?: string;\n  readonly id: string;\n  readonly kind: \"subagent\";\n  readonly name: string;\n  readonly result?: unknown;\n  readonly settledAt?: number;\n  readonly startedAt: number;\n  readonly status: \"running\" | \"paused\" | \"done\" | \"failed\";\n  readonly turn: TurnView;\n}"
+  ],
+  "links": {
+    "TurnView": "/docs/api/ag-ui/~/view/TurnView"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "description",
+      "anchor": "member-description",
+      "signature": "readonly description?: string;",
+      "description": ""
+    },
+    {
+      "name": "error",
+      "anchor": "member-error",
+      "signature": "readonly error?: string;",
+      "description": ""
+    },
+    {
+      "name": "id",
+      "anchor": "member-id",
+      "signature": "readonly id: string;",
+      "description": "The `subagentRunId`, which is also the `task` call it replaced."
+    },
+    {
+      "name": "kind",
+      "anchor": "member-kind",
+      "signature": "readonly kind: \"subagent\";",
+      "description": ""
+    },
+    {
+      "name": "name",
+      "anchor": "member-name",
+      "signature": "readonly name: string;",
+      "description": ""
+    },
+    {
+      "name": "result",
+      "anchor": "member-result",
+      "signature": "readonly result?: unknown;",
+      "description": ""
+    },
+    {
+      "name": "settledAt",
+      "anchor": "member-settledAt",
+      "signature": "readonly settledAt?: number;",
+      "description": ""
+    },
+    {
+      "name": "startedAt",
+      "anchor": "member-startedAt",
+      "signature": "readonly startedAt: number;",
+      "description": ""
+    },
+    {
+      "name": "status",
+      "anchor": "member-status",
+      "signature": "readonly status: \"running\" | \"paused\" | \"done\" | \"failed\";",
+      "description": ""
+    },
+    {
+      "name": "turn",
+      "anchor": "member-turn",
+      "signature": "readonly turn: TurnView;",
+      "description": "The child's own turn: its steps, text and approvals."
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

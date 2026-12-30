@@ -1,0 +1,65 @@
+{
+  "id": "@b4run/core#VercelBuildConfig",
+  "name": "VercelBuildConfig",
+  "importPath": "@b4run/core",
+  "kind": "Interface",
+  "href": "/docs/api/core/VercelBuildConfig",
+  "file": "symbols/core/VercelBuildConfig.json",
+  "source": "packages/core/src/types.ts",
+  "summary": "build.vercel — see B4Config.build. Paths resolve from the app root.",
+  "typeOnly": true,
+  "importStatement": "import type { VercelBuildConfig } from \"@b4run/core\"",
+  "signatures": [
+    "export interface VercelBuildConfig {\n  readonly functionName?: string;\n  readonly functions?: Readonly<Record<string, {\n          readonly entry: string;\n          readonly runtime?: string;\n          readonly maxDuration?: number;\n          readonly supportsResponseStreaming?: boolean;\n      }>>;\n  readonly maxDuration?: number;\n  readonly outDir?: string;\n  readonly reconcileVercelJson?: boolean;\n  readonly routes?: readonly VercelBuildRoute[];\n  readonly static?: {\n          readonly dir: string;\n          readonly spaFallback?: string;\n      };\n}"
+  ],
+  "links": {
+    "VercelBuildRoute": "/docs/api/core/VercelBuildRoute"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "functionName",
+      "anchor": "member-functionName",
+      "signature": "readonly functionName?: string;",
+      "description": "Name of the runtime function (`functions/<name>.func`). Defaults to\n`\"b4\"`, never `\"index\"`: a function named `index` is also served at `/`,\nwhere it would shadow `static/index.html`. Combining `\"index\"` with\n{@link static} fails the build."
+    },
+    {
+      "name": "functions",
+      "anchor": "member-functions",
+      "signature": "readonly functions?: Readonly<Record<string, {\n        readonly entry: string;\n        readonly runtime?: string;\n        readonly maxDuration?: number;\n        readonly supportsResponseStreaming?: boolean;\n    }>>;",
+      "description": "Additional Node functions, each bundled from `entry` with esbuild into\n`functions/<name>.func/index.mjs`. Route to one with\n`{ src: \"/api/(.*)\", dest: \"/api\" }` in routes."
+    },
+    {
+      "name": "maxDuration",
+      "anchor": "member-maxDuration",
+      "signature": "readonly maxDuration?: number;",
+      "description": "`maxDuration` for the runtime function, in positive integer seconds.\nOmitted leaves the property off `.vc-config.json` and Vercel applies the\nproject default. The runtime function runs the agent, so it is the one a\nlong tool-using run outgrows; composed functions set their own."
+    },
+    {
+      "name": "outDir",
+      "anchor": "member-outDir",
+      "signature": "readonly outDir?: string;",
+      "description": "Where the `\"vercel\"` target publishes its Build Output API tree.\nResolved relative to the app root; defaults to `.vercel/output`, the\ndirectory Vercel deploys from. `b4 build --out-dir <dir>` overrides it\nper run. The directory must not contain the app root itself."
+    },
+    {
+      "name": "reconcileVercelJson",
+      "anchor": "member-reconcileVercelJson",
+      "signature": "readonly reconcileVercelJson?: boolean;",
+      "description": "Whether `b4 build` reconciles the app-root `vercel.json` with the\ntarget's lifecycle contract (a `buildCommand` that runs `b4 build`\nand `fluid: true`): it writes the recommended file when none\nexists, warns when an authored file does not establish the\ncontract, and fails on `fluid: false`.\n\nSet to `false` for a prebuilt flow (`vercel deploy --prebuilt` from\nCI, no Vercel Git integration): Vercel never runs `buildCommand`\nthere, so the target neither requires nor touches a committed\n`vercel.json`. Fluid compute still matters for the deployed\nproject — keep it enabled in the project settings.\n\nDefaults to `true`."
+    },
+    {
+      "name": "routes",
+      "anchor": "member-routes",
+      "signature": "readonly routes?: readonly VercelBuildRoute[];",
+      "description": "Routes placed before the filesystem phase. `b4 build` appends\n`{ handle: \"filesystem\" }`, the runtime route, and the SPA fallback itself;\na `handle` entry here is rejected."
+    },
+    {
+      "name": "static",
+      "anchor": "member-static",
+      "signature": "readonly static?: {\n        readonly dir: string;\n        readonly spaFallback?: string;\n    };",
+      "description": "A directory copied verbatim into `static/`, with an optional SPA document."
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

@@ -1,0 +1,30 @@
+{
+  "id": "@b4run/sdk#isAuthDefinition",
+  "name": "isAuthDefinition",
+  "importPath": "@b4run/sdk",
+  "kind": "Function",
+  "href": "/docs/api/sdk/isAuthDefinition",
+  "file": "symbols/sdk/isAuthDefinition.json",
+  "source": "packages/sdk/src/auth.ts",
+  "summary": "Whether value came from defineAuth.",
+  "typeOnly": false,
+  "importStatement": "import { isAuthDefinition } from \"@b4run/sdk\"",
+  "signatures": [
+    "export declare function isAuthDefinition(value: unknown): value is AuthDefinition;"
+  ],
+  "links": {
+    "AuthDefinition": "/docs/api/sdk/AuthDefinition"
+  },
+  "parameters": [
+    {
+      "name": "value",
+      "optional": false,
+      "type": "unknown",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "value is AuthDefinition",
+  "examples": [],
+  "throws": []
+}

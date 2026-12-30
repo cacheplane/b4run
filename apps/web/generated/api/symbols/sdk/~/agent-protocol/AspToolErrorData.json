@@ -1,0 +1,20 @@
+{
+  "id": "@b4run/sdk/agent-protocol#AspToolErrorData",
+  "name": "AspToolErrorData",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/AspToolErrorData",
+  "file": "symbols/sdk/~/agent-protocol/AspToolErrorData.json",
+  "source": "packages/sdk/src/agent-protocol/types.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { AspToolErrorData } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type AspToolErrorData = {\n    readonly event: \"tool-error\";\n    readonly toolCallId: string;\n    readonly message: string;\n    readonly code?: string;\n    readonly [key: string]: unknown;\n};"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

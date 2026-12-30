@@ -1,0 +1,54 @@
+{
+  "id": "@b4run/ag-ui/angular#TurnActivityComponent",
+  "name": "TurnActivityComponent",
+  "importPath": "@b4run/ag-ui/angular",
+  "kind": "Class",
+  "href": "/docs/api/ag-ui/~/angular/TurnActivityComponent",
+  "file": "symbols/ag-ui/~/angular/TurnActivityComponent.json",
+  "source": "packages/ag-ui/src/angular/lib/turn-activity.component.ts",
+  "summary": "The summary line plus the step list for one turn (or one subagent run, nested): working, awaiting, done, failed or stopped. Give it a TurnView from reduceTurns (@b4run/ag-ui/view) and it renders the turn. Open while live, folded once settled; a turn settled when it first renders (\"restored\") starts folded.",
+  "typeOnly": false,
+  "importStatement": "import { TurnActivityComponent } from \"@b4run/ag-ui/angular\"",
+  "signatures": [
+    "export declare class TurnActivityComponent {\n  readonly labels: import(\"@angular/core\").InputSignal<Readonly<Record<string, import(\"@b4run/ag-ui/view\").StepLabelOverride>> | undefined>;\n  readonly nested: import(\"@angular/core\").InputSignal<NestedTurn | undefined>;\n  readonly now: import(\"@angular/core\").InputSignal<() => number>;\n  readonly renderStep: import(\"@angular/core\").InputSignal<Readonly<Record<string, import(\"@angular/core\").Type<unknown>>> | undefined>;\n  readonly turn: import(\"@angular/core\").InputSignal<TurnView>;\n}"
+  ],
+  "links": {
+    "TurnView": "/docs/api/ag-ui/~/view/TurnView",
+    "NestedTurn": "/docs/api/ag-ui/~/view/NestedTurn"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "labels",
+      "anchor": "member-labels",
+      "signature": "readonly labels: import(\"@angular/core\").InputSignal<Readonly<Record<string, import(\"@b4run/ag-ui/view\").StepLabelOverride>> | undefined>;",
+      "description": ""
+    },
+    {
+      "name": "nested",
+      "anchor": "member-nested",
+      "signature": "readonly nested: import(\"@angular/core\").InputSignal<NestedTurn | undefined>;",
+      "description": "Set when this is a subagent's turn: the summary names the subagent instead."
+    },
+    {
+      "name": "now",
+      "anchor": "member-now",
+      "signature": "readonly now: import(\"@angular/core\").InputSignal<() => number>;",
+      "description": "The clock; defaults to `Date.now`. Inject in tests."
+    },
+    {
+      "name": "renderStep",
+      "anchor": "member-renderStep",
+      "signature": "readonly renderStep: import(\"@angular/core\").InputSignal<Readonly<Record<string, import(\"@angular/core\").Type<unknown>>> | undefined>;",
+      "description": ""
+    },
+    {
+      "name": "turn",
+      "anchor": "member-turn",
+      "signature": "readonly turn: import(\"@angular/core\").InputSignal<TurnView>;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

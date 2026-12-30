@@ -1,0 +1,28 @@
+{
+  "id": "@b4run/ag-ui/react/copilotkit#mergeTurnMessages",
+  "name": "mergeTurnMessages",
+  "importPath": "@b4run/ag-ui/react/copilotkit",
+  "kind": "Function",
+  "href": "/docs/api/ag-ui/~/react__copilotkit/mergeTurnMessages",
+  "file": "symbols/ag-ui/~/react__copilotkit/mergeTurnMessages.json",
+  "source": "packages/ag-ui/src/react/copilotkit/messages.ts",
+  "summary": "messageView.transformMessages for <CopilotChat>: one activity row per turn — the turn's first assistant message that carries tool calls, which TurnActivity renders on — holding the union of every tool call in that turn, in order. B4.run files each call under the model message that announced it (parentMessageId), so a row may carry the model's text too: a later message's text is kept without its calls, a later tool-only message is dropped. Tool results and prose are kept; subagent messages are dropped (their text lives inside the nested turn). A turn is the run of messages after each user message. Returns the input array when nothing changes.",
+  "typeOnly": false,
+  "importStatement": "import { mergeTurnMessages } from \"@b4run/ag-ui/react/copilotkit\"",
+  "signatures": [
+    "export declare function mergeTurnMessages(messages: Message[]): Message[];"
+  ],
+  "links": {},
+  "parameters": [
+    {
+      "name": "messages",
+      "optional": false,
+      "type": "Message[]",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "Message[]",
+  "examples": [],
+  "throws": []
+}

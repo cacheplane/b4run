@@ -1,0 +1,23 @@
+{
+  "id": "@b4run/cli/runtime#StreamChunk",
+  "name": "StreamChunk",
+  "importPath": "@b4run/cli/runtime",
+  "kind": "TypeAlias",
+  "href": "/docs/api/cli/~/runtime/StreamChunk",
+  "file": "symbols/cli/~/runtime/StreamChunk.json",
+  "source": "packages/cli/src/lib/runtime/stream-types.ts",
+  "summary": "Represent one stream chunk.",
+  "typeOnly": true,
+  "importStatement": "import type { StreamChunk } from \"@b4run/cli/runtime\"",
+  "signatures": [
+    "export type StreamChunk = {\n    readonly type: \"chunk\";\n    readonly data: unknown;\n    readonly messageId?: string;\n} | {\n    readonly type: \"tool_call\";\n    readonly id?: string;\n    readonly name: string;\n    readonly input: unknown;\n    readonly messageId?: string;\n    readonly replayed?: boolean;\n} | {\n    readonly type: \"tool_result\";\n    readonly id?: string;\n    readonly name: string;\n    readonly output: unknown;\n} | {\n    readonly type: \"done\";\n    readonly output: unknown;\n} | {\n    readonly type: string;\n    readonly data: unknown;\n};"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": [],
+  "aliases": [
+    "/docs/api/cli/~/fetch/StreamChunk"
+  ]
+}

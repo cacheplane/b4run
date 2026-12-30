@@ -1,0 +1,29 @@
+{
+  "id": "@b4run/langgraph/ui#ToolStepMiddlewareOptions",
+  "name": "ToolStepMiddlewareOptions",
+  "importPath": "@b4run/langgraph/ui",
+  "kind": "Interface",
+  "href": "/docs/api/langgraph/~/ui/ToolStepMiddlewareOptions",
+  "file": "symbols/langgraph/~/ui/ToolStepMiddlewareOptions.json",
+  "source": "packages/langgraph/src/tool-step-middleware.ts",
+  "summary": "Options for plain LangChain tool activity middleware.",
+  "typeOnly": true,
+  "importStatement": "import type { ToolStepMiddlewareOptions } from \"@b4run/langgraph/ui\"",
+  "signatures": [
+    "export interface ToolStepMiddlewareOptions {\n  readonly display?: Readonly<Record<string, ToolStepDisplay>>;\n}"
+  ],
+  "links": {
+    "ToolStepDisplay": "/docs/api/langgraph/~/ui/ToolStepDisplay"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "display",
+      "anchor": "member-display",
+      "signature": "readonly display?: Readonly<Record<string, ToolStepDisplay>>;",
+      "description": "Optional display behavior by tool name; omitted tools still emit bare steps."
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

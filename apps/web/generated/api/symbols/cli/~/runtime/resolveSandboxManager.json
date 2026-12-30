@@ -1,0 +1,36 @@
+{
+  "id": "@b4run/cli/runtime#resolveSandboxManager",
+  "name": "resolveSandboxManager",
+  "importPath": "@b4run/cli/runtime",
+  "kind": "Function",
+  "href": "/docs/api/cli/~/runtime/resolveSandboxManager",
+  "file": "symbols/cli/~/runtime/resolveSandboxManager.json",
+  "source": "packages/cli/src/lib/runtime/resolve-sandbox.ts",
+  "summary": "Build the per-server SandboxManager from b4.config.ts, or undefined if unconfigured.",
+  "typeOnly": false,
+  "importStatement": "import { resolveSandboxManager } from \"@b4run/cli/runtime\"",
+  "signatures": [
+    "export declare function resolveSandboxManager(appRoot: string, options?: {\n    built?: boolean;\n    artifact?: unknown;\n}): Promise<SandboxManager | undefined>;"
+  ],
+  "links": {
+    "SandboxManager": "/docs/api/cli/~/runtime/SandboxManager"
+  },
+  "parameters": [
+    {
+      "name": "appRoot",
+      "optional": false,
+      "type": "string",
+      "description": ""
+    },
+    {
+      "name": "options",
+      "optional": true,
+      "type": "{\n    built?: boolean;\n    artifact?: unknown;\n}",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "Promise<SandboxManager | undefined>",
+  "examples": [],
+  "throws": []
+}

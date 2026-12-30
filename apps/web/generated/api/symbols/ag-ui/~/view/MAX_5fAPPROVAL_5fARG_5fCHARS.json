@@ -1,0 +1,20 @@
+{
+  "id": "@b4run/ag-ui/view#MAX_APPROVAL_ARG_CHARS",
+  "name": "MAX_APPROVAL_ARG_CHARS",
+  "importPath": "@b4run/ag-ui/view",
+  "kind": "Variable",
+  "href": "/docs/api/ag-ui/~/view/MAX_5fAPPROVAL_5fARG_5fCHARS",
+  "file": "symbols/ag-ui/~/view/MAX_5fAPPROVAL_5fARG_5fCHARS.json",
+  "source": "packages/ag-ui/src/view/activity-approval.ts",
+  "summary": "An argument value longer than this, or spanning lines, is cut; the card offers the rest.",
+  "typeOnly": false,
+  "importStatement": "import { MAX_APPROVAL_ARG_CHARS } from \"@b4run/ag-ui/view\"",
+  "signatures": [
+    "export declare const MAX_APPROVAL_ARG_CHARS = 80;"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

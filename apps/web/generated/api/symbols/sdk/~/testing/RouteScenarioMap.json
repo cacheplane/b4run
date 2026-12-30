@@ -1,0 +1,20 @@
+{
+  "id": "@b4run/sdk/testing#RouteScenarioMap",
+  "name": "RouteScenarioMap",
+  "importPath": "@b4run/sdk/testing",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/~/testing/RouteScenarioMap",
+  "file": "symbols/sdk/~/testing/RouteScenarioMap.json",
+  "source": "packages/sdk/src/testing/index.ts",
+  "summary": "Receive generated route-to-tool augmentation.",
+  "typeOnly": true,
+  "importStatement": "import type { RouteScenarioMap } from \"@b4run/sdk/testing\"",
+  "signatures": [
+    "export interface RouteScenarioMap {\n\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

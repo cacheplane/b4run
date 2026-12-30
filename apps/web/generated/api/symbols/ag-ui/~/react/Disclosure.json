@@ -1,0 +1,30 @@
+{
+  "id": "@b4run/ag-ui/react#Disclosure",
+  "name": "Disclosure",
+  "importPath": "@b4run/ag-ui/react",
+  "kind": "Function",
+  "href": "/docs/api/ag-ui/~/react/Disclosure",
+  "file": "symbols/ag-ui/~/react/Disclosure.json",
+  "source": "packages/ag-ui/src/react/activity/Disclosure.tsx",
+  "summary": "A controlled <button aria-expanded> plus its panel; 24px+ tall through CSS (spec §5.5). The parent owns open (see useDisclosure) so its data-expanded and this button never disagree, even for one commit.",
+  "typeOnly": false,
+  "importStatement": "import { Disclosure } from \"@b4run/ag-ui/react\"",
+  "signatures": [
+    "export declare function Disclosure(props: DisclosureProps): ReactElement;"
+  ],
+  "links": {
+    "DisclosureProps": "/docs/api/ag-ui/~/react/DisclosureProps"
+  },
+  "parameters": [
+    {
+      "name": "props",
+      "optional": false,
+      "type": "DisclosureProps",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "ReactElement",
+  "examples": [],
+  "throws": []
+}

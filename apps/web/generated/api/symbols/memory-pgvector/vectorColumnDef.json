@@ -1,0 +1,28 @@
+{
+  "id": "@b4run/memory-pgvector#vectorColumnDef",
+  "name": "vectorColumnDef",
+  "importPath": "@b4run/memory-pgvector",
+  "kind": "Function",
+  "href": "/docs/api/memory-pgvector/vectorColumnDef",
+  "file": "symbols/memory-pgvector/vectorColumnDef.json",
+  "source": "packages/memory-pgvector/src/schema.ts",
+  "summary": "pgvector index dimension ceilings: plain vector ≤2000, halfvec ≤4000.",
+  "typeOnly": false,
+  "importStatement": "import { vectorColumnDef } from \"@b4run/memory-pgvector\"",
+  "signatures": [
+    "export declare function vectorColumnDef(dimensions: number): {\n    type: string;\n    ops: string;\n};"
+  ],
+  "links": {},
+  "parameters": [
+    {
+      "name": "dimensions",
+      "optional": false,
+      "type": "number",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "{\n    type: string;\n    ops: string;\n}",
+  "examples": [],
+  "throws": []
+}

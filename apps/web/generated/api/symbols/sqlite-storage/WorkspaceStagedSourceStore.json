@@ -1,0 +1,78 @@
+{
+  "id": "@b4run/sqlite-storage#WorkspaceStagedSourceStore",
+  "name": "WorkspaceStagedSourceStore",
+  "importPath": "@b4run/sqlite-storage",
+  "kind": "Interface",
+  "href": "/docs/api/sqlite-storage/WorkspaceStagedSourceStore",
+  "file": "symbols/sqlite-storage/WorkspaceStagedSourceStore.json",
+  "source": "packages/sqlite-storage/src/workspace/staged-source-store.ts",
+  "summary": "Uploaded sources and the workspace each thread was created with (sandbox.stagedWorkspaces). The bundles themselves live in the content store (workspace_sources), beside every source an admission stored; this keeps which of them were UPLOADED (when, their size and file paths, and who uploaded them) and which thread names which, in the same database, so a reclaim sees every reference at once. Only an uploaded source is stageable: a source an admission stored for another thread is never offered to a create, though its digest is public.",
+  "typeOnly": true,
+  "importStatement": "import type { WorkspaceStagedSourceStore } from \"@b4run/sqlite-storage\"",
+  "signatures": [
+    "export interface WorkspaceStagedSourceStore {\n  attach(threadId: string, reference: StagedWorkspaceReference): void;\n  detach(threadId: string): void;\n  files(digest: string): readonly string[] | undefined;\n  get(threadId: string): StagedWorkspaceReference | undefined;\n  holds(digest: string): boolean;\n  reclaim(uploadedBefore: number, referenced: ReadonlySet<string>): readonly string[];\n  threads(): readonly string[];\n  upload(bundle: SourceBundle, now: number, maxStagedBytes: number, uploader?: Readonly<Record<string, unknown>>): \"created\" | \"held\";\n  uploaders(digest: string): readonly Readonly<Record<string, unknown>>[];\n}"
+  ],
+  "links": {
+    "SourceBundle": "/docs/api/workspace/SourceBundle",
+    "StagedWorkspaceReference": "/docs/api/workspace/StagedWorkspaceReference"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "attach",
+      "anchor": "member-attach",
+      "signature": "attach(threadId: string, reference: StagedWorkspaceReference): void;",
+      "description": "Record the workspace a new thread was created with. Refuses a source not uploaded, and a second record."
+    },
+    {
+      "name": "detach",
+      "anchor": "member-detach",
+      "signature": "detach(threadId: string): void;",
+      "description": "Forget a thread's staged reference. Idempotent."
+    },
+    {
+      "name": "files",
+      "anchor": "member-files",
+      "signature": "files(digest: string): readonly string[] | undefined;",
+      "description": "The file paths of an uploaded source, recorded when it was verified; undefined when not uploaded."
+    },
+    {
+      "name": "get",
+      "anchor": "member-get",
+      "signature": "get(threadId: string): StagedWorkspaceReference | undefined;",
+      "description": ""
+    },
+    {
+      "name": "holds",
+      "anchor": "member-holds",
+      "signature": "holds(digest: string): boolean;",
+      "description": "Whether this digest was uploaded and is kept (cheap: no payload is read)."
+    },
+    {
+      "name": "reclaim",
+      "anchor": "member-reclaim",
+      "signature": "reclaim(uploadedBefore: number, referenced: ReadonlySet<string>): readonly string[];",
+      "description": "Delete every held source nothing references: not in `referenced` (the\ncaller's associations and static definition), not named by a thread here,\nand not uploaded at or after `uploadedBefore`. A source never uploaded (an\norphan admission row) has no upload time, so it goes at once when\nunreferenced. Returns the digests removed."
+    },
+    {
+      "name": "threads",
+      "anchor": "member-threads",
+      "signature": "threads(): readonly string[];",
+      "description": "Every thread with a staged reference, in id order, for the boot sweep of deleted threads."
+    },
+    {
+      "name": "upload",
+      "anchor": "member-upload",
+      "signature": "upload(bundle: SourceBundle, now: number, maxStagedBytes: number, uploader?: Readonly<Record<string, unknown>>): \"created\" | \"held\";",
+      "description": "Keep an uploaded bundle the caller verified (`verifySourceBundle`), with the\npaths of its files, its stored size, and optionally the principal that\nuploaded it (the stamp the policy returned). `held` when these bytes were\nuploaded already: the digest covers every path, byte and mode, so nothing is\nrewritten or re-parsed then. New bytes are verified again by the content\nstore before they are written, so what is stored is always what its key\nnames. A first upload of bytes the content store keeps for another reason (an\nadmission) is a new upload: counted against the quota, and only then\nstageable. Refreshes the upload time either way. Refuses (`quota_exceeded`)\nan upload that would take the uploaded sources past `maxStagedBytes`, and a\n65th distinct uploader of one source."
+    },
+    {
+      "name": "uploaders",
+      "anchor": "member-uploaders",
+      "signature": "uploaders(digest: string): readonly Readonly<Record<string, unknown>>[];",
+      "description": "The principals whose uploads of this source were allowed with a stamp, in the\norder they first uploaded it: frozen copies of the stamps. Empty when none was."
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

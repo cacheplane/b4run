@@ -1,0 +1,32 @@
+{
+  "id": "@b4run/permissions#createThreadPermissionsStore",
+  "name": "createThreadPermissionsStore",
+  "importPath": "@b4run/permissions",
+  "kind": "Function",
+  "href": "/docs/api/permissions/createThreadPermissionsStore",
+  "file": "symbols/permissions/createThreadPermissionsStore.json",
+  "source": "packages/permissions/src/thread-store.ts",
+  "summary": "The store one thread's permission gates consult when its sandbox was resolved with its own permissions. The mode is the app's. A candidate is denied when the thread's deny or the app's store denies it; otherwise allowed when the thread's allow, or in interactive mode a grant the thread recorded, matches; otherwise unknown. The app's allow-lists (config and runtime) are not consulted: another thread's \"Always\" must not reach this one. addAllow writes to the thread's grants only. A grant the thread's record cannot keep (an empty, whitespace-only or NUL-bearing pattern, or one longer than MAX_THREAD_GRANT_LENGTH) is not recorded and not remembered: the gate still allows the call it was asked about, so the \"Always\" answer degrades to \"once\" with a warning instead of failing the run.",
+  "typeOnly": false,
+  "importStatement": "import { createThreadPermissionsStore } from \"@b4run/permissions\"",
+  "signatures": [
+    "export declare function createThreadPermissionsStore(options: {\n    readonly base: PermissionsStore;\n    readonly permissions: ThreadPermissions;\n    readonly grants: ThreadPermissionGrants;\n}): PermissionsStore;"
+  ],
+  "links": {
+    "PermissionsStore": "/docs/api/permissions/PermissionsStore",
+    "ThreadPermissions": "/docs/api/permissions/ThreadPermissions",
+    "ThreadPermissionGrants": "/docs/api/permissions/ThreadPermissionGrants"
+  },
+  "parameters": [
+    {
+      "name": "options",
+      "optional": false,
+      "type": "{\n    readonly base: PermissionsStore;\n    readonly permissions: ThreadPermissions;\n    readonly grants: ThreadPermissionGrants;\n}",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "PermissionsStore",
+  "examples": [],
+  "throws": []
+}

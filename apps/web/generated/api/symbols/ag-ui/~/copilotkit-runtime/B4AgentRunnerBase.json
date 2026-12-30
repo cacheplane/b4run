@@ -1,0 +1,33 @@
+{
+  "id": "@b4run/ag-ui/copilotkit-runtime#B4AgentRunnerBase",
+  "name": "B4AgentRunnerBase",
+  "importPath": "@b4run/ag-ui/copilotkit-runtime",
+  "kind": "Interface",
+  "href": "/docs/api/ag-ui/~/copilotkit-runtime/B4AgentRunnerBase",
+  "file": "symbols/ag-ui/~/copilotkit-runtime/B4AgentRunnerBase.json",
+  "source": "packages/ag-ui/src/copilotkit-runtime/createB4AgentRunner.ts",
+  "summary": "The runner createB4AgentRunner extends, by shape: CopilotKit's InMemoryAgentRunner (from @copilotkit/runtime/v2) fits it. Only connect is overridden; run, stop, isRunning and the local-thread methods stay the base runner's.",
+  "typeOnly": true,
+  "importStatement": "import type { B4AgentRunnerBase } from \"@b4run/ag-ui/copilotkit-runtime\"",
+  "signatures": [
+    "export interface B4AgentRunnerBase {\n  connect(request: B4RunnerConnectRequest): {\n          subscribe(observer: B4RunnerObserver): B4RunnerSubscription;\n      };\n  isRunning(request: {\n          readonly threadId: string;\n      }): Promise<boolean>;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "connect",
+      "anchor": "member-connect",
+      "signature": "connect(request: B4RunnerConnectRequest): {\n        subscribe(observer: B4RunnerObserver): B4RunnerSubscription;\n    };",
+      "description": ""
+    },
+    {
+      "name": "isRunning",
+      "anchor": "member-isRunning",
+      "signature": "isRunning(request: {\n        readonly threadId: string;\n    }): Promise<boolean>;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

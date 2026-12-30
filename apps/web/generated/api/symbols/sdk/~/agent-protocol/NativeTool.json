@@ -1,0 +1,22 @@
+{
+  "id": "@b4run/sdk/agent-protocol#NativeTool",
+  "name": "NativeTool",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/NativeTool",
+  "file": "symbols/sdk/~/agent-protocol/NativeTool.json",
+  "source": "packages/sdk/src/agent-protocol/types.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { NativeTool } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type NativeTool = {\n    readonly name: string;\n    readonly description: string;\n    readonly parameters?: unknown;\n    readonly metadata?: NativeMetadata;\n};"
+  ],
+  "links": {
+    "NativeMetadata": "/docs/api/sdk/~/agent-protocol/NativeMetadata"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

@@ -1,0 +1,106 @@
+{
+  "id": "@b4run/ag-ui/angular/events#B4TurnsStore",
+  "name": "B4TurnsStore",
+  "importPath": "@b4run/ag-ui/angular/events",
+  "kind": "Class",
+  "href": "/docs/api/ag-ui/~/angular__events/B4TurnsStore",
+  "file": "symbols/ag-ui/~/angular__events/B4TurnsStore.json",
+  "source": "packages/ag-ui/src/angular/events/turns-store.ts",
+  "summary": "A thread's turns, kept current from its AG-UI event stream: the Angular counterpart of the React connector's useB4Turns, with no chat framework. Each event is folded through reduceTurns into the turns signal; an event with a numeric timestamp (a restored thread's replay) is folded at that time, so a restored turn keeps its real durations. Create one per chat with createB4Turns or provideB4Turns; the ./events components inject it.",
+  "typeOnly": false,
+  "importStatement": "import { B4TurnsStore } from \"@b4run/ag-ui/angular/events\"",
+  "signatures": [
+    "export declare class B4TurnsStore {\n  constructor(options?: B4TurnsOptions);\n  apply(event: B4TurnEvent): void;\n  clearResuming(): void;\n  connect(events$: B4EventStream): void;\n  destroy(): void;\n  disconnect(): void;\n  readonly hiddenTools: readonly string[] | undefined;\n  readonly labels: StepLabelOverrides | undefined;\n  markResuming(): void;\n  readonly now: () => number;\n  readonly renderStep: StepRenderers | undefined;\n  reset(turns?: TurnsView): void;\n  readonly turns: Signal<TurnsView>;\n}"
+  ],
+  "links": {
+    "TurnsView": "/docs/api/ag-ui/~/view/TurnsView",
+    "StepLabelOverrides": "/docs/api/ag-ui/~/view/StepLabelOverrides",
+    "StepRenderers": "/docs/api/ag-ui/~/angular/StepRenderers",
+    "B4TurnsOptions": "/docs/api/ag-ui/~/angular__events/B4TurnsOptions",
+    "B4EventStream": "/docs/api/ag-ui/~/angular__events/B4EventStream",
+    "B4TurnEvent": "/docs/api/ag-ui/~/angular__events/B4TurnEvent"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "constructor",
+      "anchor": "member-constructor",
+      "signature": "constructor(options?: B4TurnsOptions);",
+      "description": "Constructs a new instance of the `B4TurnsStore` class"
+    },
+    {
+      "name": "apply",
+      "anchor": "member-apply",
+      "signature": "apply(event: B4TurnEvent): void;",
+      "description": "Fold one event, for a host that pushes events instead of handing over a stream."
+    },
+    {
+      "name": "clearResuming",
+      "anchor": "member-clearResuming",
+      "signature": "clearResuming(): void;",
+      "description": "Forget a `markResuming()` whose resume never went out (the request failed)."
+    },
+    {
+      "name": "connect",
+      "anchor": "member-connect",
+      "signature": "connect(events$: B4EventStream): void;",
+      "description": "Follow `events$` instead of the current stream: the view starts over\nfrom empty (a new stream replays the thread from its start)."
+    },
+    {
+      "name": "destroy",
+      "anchor": "member-destroy",
+      "signature": "destroy(): void;",
+      "description": "Stop following the stream. `createB4Turns` and `provideB4Turns` call this on destroy."
+    },
+    {
+      "name": "disconnect",
+      "anchor": "member-disconnect",
+      "signature": "disconnect(): void;",
+      "description": "Stop following the current stream; the turns stay as they are."
+    },
+    {
+      "name": "hiddenTools",
+      "anchor": "member-hiddenTools",
+      "signature": "readonly hiddenTools: readonly string[] | undefined;",
+      "description": ""
+    },
+    {
+      "name": "labels",
+      "anchor": "member-labels",
+      "signature": "readonly labels: StepLabelOverrides | undefined;",
+      "description": ""
+    },
+    {
+      "name": "markResuming",
+      "anchor": "member-markResuming",
+      "signature": "markResuming(): void;",
+      "description": "Call right before sending a resume: the next `RUN_STARTED` then continues\nthe awaiting turn instead of guessing (`ReduceTurnsOptions.resuming`)."
+    },
+    {
+      "name": "now",
+      "anchor": "member-now",
+      "signature": "readonly now: () => number;",
+      "description": ""
+    },
+    {
+      "name": "renderStep",
+      "anchor": "member-renderStep",
+      "signature": "readonly renderStep: StepRenderers | undefined;",
+      "description": ""
+    },
+    {
+      "name": "reset",
+      "anchor": "member-reset",
+      "signature": "reset(turns?: TurnsView): void;",
+      "description": "Replace the turns: empty by default, or a view restored some other way\n(`turnsFromState`, `GET /threads/:id/turns`). The stream, if any, keeps\nfolding onto it."
+    },
+    {
+      "name": "turns",
+      "anchor": "member-turns",
+      "signature": "readonly turns: Signal<TurnsView>;",
+      "description": "The thread as turns."
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

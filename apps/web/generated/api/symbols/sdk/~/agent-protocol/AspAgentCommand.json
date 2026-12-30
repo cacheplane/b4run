@@ -1,0 +1,22 @@
+{
+  "id": "@b4run/sdk/agent-protocol#AspAgentCommand",
+  "name": "AspAgentCommand",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/AspAgentCommand",
+  "file": "symbols/sdk/~/agent-protocol/AspAgentCommand.json",
+  "source": "packages/sdk/src/agent-protocol/types.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { AspAgentCommand } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type AspAgentCommand = Aspagent_getTree;"
+  ],
+  "links": {
+    "Aspagent_getTree": "/docs/api/sdk/~/agent-protocol/Aspagent_5fgetTree"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

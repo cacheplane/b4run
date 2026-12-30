@@ -1,0 +1,31 @@
+{
+  "id": "@b4run/postgres-storage#postgresCheckpointer",
+  "name": "postgresCheckpointer",
+  "importPath": "@b4run/postgres-storage",
+  "kind": "Function",
+  "href": "/docs/api/postgres-storage/postgresCheckpointer",
+  "file": "symbols/postgres-storage/postgresCheckpointer.json",
+  "source": "packages/postgres-storage/src/checkpointer.ts",
+  "summary": "Build a Postgres-backed LangGraph checkpointer. Migrations run lazily.",
+  "typeOnly": false,
+  "importStatement": "import { postgresCheckpointer } from \"@b4run/postgres-storage\"",
+  "signatures": [
+    "export declare function postgresCheckpointer(options?: PostgresCheckpointerOptions): B4PostgresSaver;"
+  ],
+  "links": {
+    "PostgresCheckpointerOptions": "/docs/api/postgres-storage/PostgresCheckpointerOptions",
+    "B4PostgresSaver": "/docs/api/postgres-storage/B4PostgresSaver"
+  },
+  "parameters": [
+    {
+      "name": "options",
+      "optional": true,
+      "type": "PostgresCheckpointerOptions",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "B4PostgresSaver",
+  "examples": [],
+  "throws": []
+}

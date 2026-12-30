@@ -1,0 +1,78 @@
+{
+  "id": "@b4run/workspace#WorkspaceCreateIntent",
+  "name": "WorkspaceCreateIntent",
+  "importPath": "@b4run/workspace",
+  "kind": "Interface",
+  "href": "/docs/api/workspace/WorkspaceCreateIntent",
+  "file": "symbols/workspace/WorkspaceCreateIntent.json",
+  "source": "packages/workspace/src/managed-workspace.ts",
+  "summary": "Persist an operation identity and complete creation digest before provider mutation.",
+  "typeOnly": true,
+  "importStatement": "import type { WorkspaceCreateIntent } from \"@b4run/workspace\"",
+  "signatures": [
+    "export interface WorkspaceCreateIntent {\n  readonly baseline?: \"git\";\n  readonly digest: string;\n  readonly environment: WorkspaceEnvironment;\n  readonly environmentLinks: CapturedWorkspaceDefinition[\"environmentLinks\"];\n  readonly installationId: string;\n  readonly operationId: string;\n  readonly sourceDigest: string;\n  readonly threadId: string;\n  readonly version: 1;\n}"
+  ],
+  "links": {
+    "WorkspaceEnvironment": "/docs/api/workspace/WorkspaceEnvironment",
+    "CapturedWorkspaceDefinition": "/docs/api/workspace/CapturedWorkspaceDefinition"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "baseline",
+      "anchor": "member-baseline",
+      "signature": "readonly baseline?: \"git\";",
+      "description": ""
+    },
+    {
+      "name": "digest",
+      "anchor": "member-digest",
+      "signature": "readonly digest: string;",
+      "description": ""
+    },
+    {
+      "name": "environment",
+      "anchor": "member-environment",
+      "signature": "readonly environment: WorkspaceEnvironment;",
+      "description": ""
+    },
+    {
+      "name": "environmentLinks",
+      "anchor": "member-environmentLinks",
+      "signature": "readonly environmentLinks: CapturedWorkspaceDefinition[\"environmentLinks\"];",
+      "description": ""
+    },
+    {
+      "name": "installationId",
+      "anchor": "member-installationId",
+      "signature": "readonly installationId: string;",
+      "description": ""
+    },
+    {
+      "name": "operationId",
+      "anchor": "member-operationId",
+      "signature": "readonly operationId: string;",
+      "description": ""
+    },
+    {
+      "name": "sourceDigest",
+      "anchor": "member-sourceDigest",
+      "signature": "readonly sourceDigest: string;",
+      "description": ""
+    },
+    {
+      "name": "threadId",
+      "anchor": "member-threadId",
+      "signature": "readonly threadId: string;",
+      "description": ""
+    },
+    {
+      "name": "version",
+      "anchor": "member-version",
+      "signature": "readonly version: 1;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

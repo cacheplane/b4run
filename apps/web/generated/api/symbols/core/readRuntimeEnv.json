@@ -1,0 +1,31 @@
+{
+  "id": "@b4run/core#readRuntimeEnv",
+  "name": "readRuntimeEnv",
+  "importPath": "@b4run/core",
+  "kind": "Function",
+  "href": "/docs/api/core/readRuntimeEnv",
+  "file": "symbols/core/readRuntimeEnv.json",
+  "source": "packages/core/src/runtime-env.ts",
+  "summary": "Read an environment variable, preferring the real process.env and falling back to whatever seedRuntimeEnv installed. Returns undefined when neither source has it — the same answer process.env[name] gives for an unset name.",
+  "typeOnly": false,
+  "importStatement": "import { readRuntimeEnv } from \"@b4run/core\"",
+  "signatures": [
+    "export declare function readRuntimeEnv(name: string): string | undefined;"
+  ],
+  "links": {},
+  "parameters": [
+    {
+      "name": "name",
+      "optional": false,
+      "type": "string",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "string | undefined",
+  "examples": [],
+  "throws": [],
+  "aliases": [
+    "/docs/api/cli/~/fetch/readRuntimeEnv"
+  ]
+}

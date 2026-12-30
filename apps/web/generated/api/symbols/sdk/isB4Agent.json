@@ -1,0 +1,30 @@
+{
+  "id": "@b4run/sdk#isB4Agent",
+  "name": "isB4Agent",
+  "importPath": "@b4run/sdk",
+  "kind": "Function",
+  "href": "/docs/api/sdk/isB4Agent",
+  "file": "symbols/sdk/isB4Agent.json",
+  "source": "packages/sdk/src/agent.ts",
+  "summary": "Test whether a value is an authored B4.run agent.",
+  "typeOnly": false,
+  "importStatement": "import { isB4Agent } from \"@b4run/sdk\"",
+  "signatures": [
+    "export declare function isB4Agent(value: unknown): value is B4Agent;"
+  ],
+  "links": {
+    "B4Agent": "/docs/api/sdk/B4Agent"
+  },
+  "parameters": [
+    {
+      "name": "value",
+      "optional": false,
+      "type": "unknown",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "value is B4Agent",
+  "examples": [],
+  "throws": []
+}

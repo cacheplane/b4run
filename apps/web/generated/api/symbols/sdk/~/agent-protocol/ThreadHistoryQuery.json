@@ -1,0 +1,39 @@
+{
+  "id": "@b4run/sdk/agent-protocol#ThreadHistoryQuery",
+  "name": "ThreadHistoryQuery",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/~/agent-protocol/ThreadHistoryQuery",
+  "file": "symbols/sdk/~/agent-protocol/ThreadHistoryQuery.json",
+  "source": "packages/sdk/src/agent-protocol/metadata.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { ThreadHistoryQuery } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export interface ThreadHistoryQuery {\n  readonly [key: string]: unknown;\n  readonly before?: string;\n  readonly limit?: number;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "IndexSignature",
+      "anchor": "member-IndexSignature",
+      "signature": "readonly [key: string]: unknown;",
+      "description": ""
+    },
+    {
+      "name": "before",
+      "anchor": "member-before",
+      "signature": "readonly before?: string;",
+      "description": ""
+    },
+    {
+      "name": "limit",
+      "anchor": "member-limit",
+      "signature": "readonly limit?: number;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

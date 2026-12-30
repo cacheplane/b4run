@@ -1,0 +1,30 @@
+{
+  "id": "@b4run/langchain#formatDroppedPartsWarning",
+  "name": "formatDroppedPartsWarning",
+  "importPath": "@b4run/langchain",
+  "kind": "Function",
+  "href": "/docs/api/langchain/formatDroppedPartsWarning",
+  "file": "symbols/langchain/formatDroppedPartsWarning.json",
+  "source": "packages/langchain/src/content-parts.ts",
+  "summary": "The spec's developer warning: what was dropped, why, on which route, and from which tool result.",
+  "typeOnly": false,
+  "importStatement": "import { formatDroppedPartsWarning } from \"@b4run/langchain\"",
+  "signatures": [
+    "export declare function formatDroppedPartsWarning(report: DroppedPartsReport): string;"
+  ],
+  "links": {
+    "DroppedPartsReport": "/docs/api/langchain/DroppedPartsReport"
+  },
+  "parameters": [
+    {
+      "name": "report",
+      "optional": false,
+      "type": "DroppedPartsReport",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "string",
+  "examples": [],
+  "throws": []
+}

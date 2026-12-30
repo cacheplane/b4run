@@ -1,0 +1,39 @@
+{
+  "id": "@b4run/workspace#StagedWorkspaceReference",
+  "name": "StagedWorkspaceReference",
+  "importPath": "@b4run/workspace",
+  "kind": "Interface",
+  "href": "/docs/api/workspace/StagedWorkspaceReference",
+  "file": "symbols/workspace/StagedWorkspaceReference.json",
+  "source": "packages/workspace/src/managed-workspace.ts",
+  "summary": "What POST /threads names to give a new thread a workspace staged with PUT /workspace/sources/:digest (sandbox.stagedWorkspaces). The files are the held source, addressed by its digest; the links and baseline, which the source digest does not cover, travel here.",
+  "typeOnly": true,
+  "importStatement": "import type { StagedWorkspaceReference } from \"@b4run/workspace\"",
+  "signatures": [
+    "export interface StagedWorkspaceReference {\n  readonly baseline?: \"git\";\n  readonly environmentLinks?: readonly {\n          readonly path: string;\n          readonly target: string;\n      }[];\n  readonly sourceDigest: string;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "baseline",
+      "anchor": "member-baseline",
+      "signature": "readonly baseline?: \"git\";",
+      "description": ""
+    },
+    {
+      "name": "environmentLinks",
+      "anchor": "member-environmentLinks",
+      "signature": "readonly environmentLinks?: readonly {\n        readonly path: string;\n        readonly target: string;\n    }[];",
+      "description": ""
+    },
+    {
+      "name": "sourceDigest",
+      "anchor": "member-sourceDigest",
+      "signature": "readonly sourceDigest: string;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

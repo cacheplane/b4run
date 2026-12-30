@@ -1,0 +1,30 @@
+{
+  "id": "@b4run/sdk#allow",
+  "name": "allow",
+  "importPath": "@b4run/sdk",
+  "kind": "Function",
+  "href": "/docs/api/sdk/allow",
+  "file": "symbols/sdk/allow.json",
+  "source": "packages/sdk/src/middleware.ts",
+  "summary": "Continue middleware execution.",
+  "typeOnly": false,
+  "importStatement": "import { allow } from \"@b4run/sdk\"",
+  "signatures": [
+    "export declare function allow(context?: Record<string, unknown>): ContinueResult;"
+  ],
+  "links": {
+    "ContinueResult": "/docs/api/sdk/ContinueResult"
+  },
+  "parameters": [
+    {
+      "name": "context",
+      "optional": true,
+      "type": "Record<string, unknown>",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "ContinueResult",
+  "examples": [],
+  "throws": []
+}

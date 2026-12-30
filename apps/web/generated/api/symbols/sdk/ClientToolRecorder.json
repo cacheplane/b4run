@@ -1,0 +1,47 @@
+{
+  "id": "@b4run/sdk#ClientToolRecorder",
+  "name": "ClientToolRecorder",
+  "importPath": "@b4run/sdk",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/ClientToolRecorder",
+  "file": "symbols/sdk/ClientToolRecorder.json",
+  "source": "packages/sdk/src/client-tool-calls.ts",
+  "summary": "What the writers call to maintain the record. The client stub in @b4run/core writes client rows (has/record) before it parks; the LangChain tool converter and subagent bridge write server rows (issue/settle, via recordToolCall) around each server tool call. Per-run: it closes over the thread and run whose AG-UI endpoint will receive the answer. A recorder always carries has/record; it carries issue/settle only on runs that record server calls.",
+  "typeOnly": true,
+  "importStatement": "import type { ClientToolRecorder } from \"@b4run/sdk\"",
+  "signatures": [
+    "export interface ClientToolRecorder {\n  has(toolCallId: string): Promise<boolean>;\n  issue?(call: {\n          readonly toolCallId: string;\n          readonly toolName: string;\n          readonly origin?: ToolCallOrigin;\n      }): Promise<void>;\n  record(call: {\n          readonly toolCallId: string;\n          readonly interruptId: string;\n          readonly toolName: string;\n      }): Promise<void>;\n  settle?(toolCallId: string): Promise<void>;\n}"
+  ],
+  "links": {
+    "ToolCallOrigin": "/docs/api/sdk/ToolCallOrigin"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "has",
+      "anchor": "member-has",
+      "signature": "has(toolCallId: string): Promise<boolean>;",
+      "description": "Whether this run's thread already recorded the call — true on LangGraph's\nreplay of a parked stub. The stub takes its permission decision and writes\nthe record only when this is false, so both happen once, before the park."
+    },
+    {
+      "name": "issue",
+      "anchor": "member-issue",
+      "signature": "issue?(call: {\n        readonly toolCallId: string;\n        readonly toolName: string;\n        readonly origin?: ToolCallOrigin;\n    }): Promise<void>;",
+      "description": "Writes a server row for one of the server's own tool calls, before it\nruns. Idempotent on the id. `origin` is where the call was issued from\nwhen inside a subagent; absent at the root, and the recorder then uses the\nrun's route key with no parent. Absent when the runtime does not record\nserver calls (no route opted into client tools and no configured store);\na writer that finds it absent records nothing."
+    },
+    {
+      "name": "record",
+      "anchor": "member-record",
+      "signature": "record(call: {\n        readonly toolCallId: string;\n        readonly interruptId: string;\n        readonly toolName: string;\n    }): Promise<void>;",
+      "description": ""
+    },
+    {
+      "name": "settle",
+      "anchor": "member-settle",
+      "signature": "settle?(toolCallId: string): Promise<void>;",
+      "description": "Stamps the server row once the tool returned or threw. Idempotent. Absent together with `issue`."
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

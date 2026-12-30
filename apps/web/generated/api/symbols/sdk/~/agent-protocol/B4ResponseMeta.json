@@ -1,0 +1,25 @@
+{
+  "id": "@b4run/sdk/agent-protocol#B4ResponseMeta",
+  "name": "B4ResponseMeta",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/B4ResponseMeta",
+  "file": "symbols/sdk/~/agent-protocol/B4ResponseMeta.json",
+  "source": "packages/sdk/src/agent-protocol/metadata.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { B4ResponseMeta } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type B4ResponseMeta = AspResponseMeta & {\n    readonly b4?: ReceiptResponseMetaV1 | ResyncRequiredV1 | B4DiagnosticV1;\n};"
+  ],
+  "links": {
+    "AspResponseMeta": "/docs/api/sdk/~/agent-protocol/AspResponseMeta",
+    "ReceiptResponseMetaV1": "/docs/api/sdk/~/agent-protocol/ReceiptResponseMetaV1",
+    "ResyncRequiredV1": "/docs/api/sdk/~/agent-protocol/ResyncRequiredV1",
+    "B4DiagnosticV1": "/docs/api/sdk/~/agent-protocol/B4DiagnosticV1"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

@@ -1,0 +1,30 @@
+{
+  "id": "@b4run/langchain#streamAgent",
+  "name": "streamAgent",
+  "importPath": "@b4run/langchain",
+  "kind": "Function",
+  "href": "/docs/api/langchain/streamAgent",
+  "file": "symbols/langchain/streamAgent.json",
+  "source": "packages/langchain/src/agent-adapter.ts",
+  "summary": "Stream normalized agent chunks.",
+  "typeOnly": false,
+  "importStatement": "import { streamAgent } from \"@b4run/langchain\"",
+  "signatures": [
+    "export declare function streamAgent(options: AgentOptions): AsyncGenerator<AgentStreamChunk>;"
+  ],
+  "links": {
+    "AgentStreamChunk": "/docs/api/langchain/AgentStreamChunk"
+  },
+  "parameters": [
+    {
+      "name": "options",
+      "optional": false,
+      "type": "AgentOptions",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "AsyncGenerator<AgentStreamChunk>",
+  "examples": [],
+  "throws": []
+}

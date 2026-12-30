@@ -1,0 +1,38 @@
+{
+  "id": "@b4run/postgres-storage#PostgresInterruptGrantStore",
+  "name": "PostgresInterruptGrantStore",
+  "importPath": "@b4run/postgres-storage",
+  "kind": "Interface",
+  "href": "/docs/api/postgres-storage/PostgresInterruptGrantStore",
+  "file": "symbols/postgres-storage/PostgresInterruptGrantStore.json",
+  "source": "packages/postgres-storage/src/interrupt-grants.ts",
+  "summary": "An interrupt-grant store that also owns Postgres lifecycle.",
+  "typeOnly": true,
+  "importStatement": "import type { PostgresInterruptGrantStore } from \"@b4run/postgres-storage\"",
+  "signatures": [
+    "export interface PostgresInterruptGrantStore extends InterruptGrantStore {\n  close(): Promise<void>;\n  ready(): Promise<void>;\n}"
+  ],
+  "links": {
+    "InterruptGrantStore": "/docs/api/postgres-storage/InterruptGrantStore"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "close",
+      "anchor": "member-close",
+      "signature": "close(): Promise<void>;",
+      "description": "Close the pool if this store owns it (`ownsPool`); otherwise a no-op."
+    },
+    {
+      "name": "ready",
+      "anchor": "member-ready",
+      "signature": "ready(): Promise<void>;",
+      "description": "Apply migrations. Idempotent and memoized; call at boot to migrate eagerly."
+    }
+  ],
+  "examples": [],
+  "throws": [],
+  "aliases": [
+    "/docs/api/postgres-storage/~/node/PostgresInterruptGrantStore"
+  ]
+}

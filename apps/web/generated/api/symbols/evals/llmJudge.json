@@ -1,0 +1,31 @@
+{
+  "id": "@b4run/evals#llmJudge",
+  "name": "llmJudge",
+  "importPath": "@b4run/evals",
+  "kind": "Function",
+  "href": "/docs/api/evals/llmJudge",
+  "file": "symbols/evals/llmJudge.json",
+  "source": "packages/evals/src/llm-judge.ts",
+  "summary": "Build an LLM-judged scorer.",
+  "typeOnly": false,
+  "importStatement": "import { llmJudge } from \"@b4run/evals\"",
+  "signatures": [
+    "export declare function llmJudge(opts: LlmJudgeOptions): Scorer;"
+  ],
+  "links": {
+    "LlmJudgeOptions": "/docs/api/evals/LlmJudgeOptions",
+    "Scorer": "/docs/api/evals/Scorer"
+  },
+  "parameters": [
+    {
+      "name": "opts",
+      "optional": false,
+      "type": "LlmJudgeOptions",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "Scorer",
+  "examples": [],
+  "throws": []
+}

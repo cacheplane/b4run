@@ -1,0 +1,30 @@
+{
+  "id": "@b4run/sdk#readAnswerAnnotations",
+  "name": "readAnswerAnnotations",
+  "importPath": "@b4run/sdk",
+  "kind": "Function",
+  "href": "/docs/api/sdk/readAnswerAnnotations",
+  "file": "symbols/sdk/readAnswerAnnotations.json",
+  "source": "packages/sdk/src/tool-step.ts",
+  "summary": "Reads b4.answer annotations, or undefined for a non-record or another major version.",
+  "typeOnly": false,
+  "importStatement": "import { readAnswerAnnotations } from \"@b4run/sdk\"",
+  "signatures": [
+    "export declare function readAnswerAnnotations(value: unknown): B4AnswerAnnotations | undefined;"
+  ],
+  "links": {
+    "B4AnswerAnnotations": "/docs/api/sdk/B4AnswerAnnotations"
+  },
+  "parameters": [
+    {
+      "name": "value",
+      "optional": false,
+      "type": "unknown",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "B4AnswerAnnotations | undefined",
+  "examples": [],
+  "throws": []
+}

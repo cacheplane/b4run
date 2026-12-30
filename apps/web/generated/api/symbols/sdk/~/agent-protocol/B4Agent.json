@@ -1,0 +1,24 @@
+{
+  "id": "@b4run/sdk/agent-protocol#B4Agent",
+  "name": "B4Agent",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/B4Agent",
+  "file": "symbols/sdk/~/agent-protocol/B4Agent.json",
+  "source": "packages/sdk/src/agent-protocol/metadata.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { B4Agent } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type B4Agent = Agent & {\n    readonly metadata: Readonly<Record<string, unknown>> & {\n        readonly b4: AgentMetadataV1;\n    };\n    readonly capabilities: B4AgentCapabilities;\n};"
+  ],
+  "links": {
+    "Agent": "/docs/api/sdk/~/agent-protocol/Agent",
+    "AgentMetadataV1": "/docs/api/sdk/~/agent-protocol/AgentMetadataV1",
+    "B4AgentCapabilities": "/docs/api/sdk/~/agent-protocol/B4AgentCapabilities"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

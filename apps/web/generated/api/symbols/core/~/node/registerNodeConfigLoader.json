@@ -1,0 +1,21 @@
+{
+  "id": "@b4run/core/node#registerNodeConfigLoader",
+  "name": "registerNodeConfigLoader",
+  "importPath": "@b4run/core/node",
+  "kind": "Function",
+  "href": "/docs/api/core/~/node/registerNodeConfigLoader",
+  "file": "symbols/core/~/node/registerNodeConfigLoader.json",
+  "source": "packages/core/src/config-node.ts",
+  "summary": "Point loadB4Config at the disk loader. Idempotent.",
+  "typeOnly": false,
+  "importStatement": "import { registerNodeConfigLoader } from \"@b4run/core/node\"",
+  "signatures": [
+    "export declare function registerNodeConfigLoader(): void;"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "returns": "void",
+  "examples": [],
+  "throws": []
+}

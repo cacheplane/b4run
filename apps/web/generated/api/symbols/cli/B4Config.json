@@ -1,0 +1,132 @@
+{
+  "id": "@b4run/cli#B4Config",
+  "name": "B4Config",
+  "importPath": "@b4run/cli",
+  "kind": "Interface",
+  "href": "/docs/api/cli/B4Config",
+  "file": "symbols/cli/B4Config.json",
+  "source": "packages/core/src/types.ts",
+  "summary": "Re-export the [@b4run/core configuration type](/docs/api/core#b4runcore), so an app that depends only on @b4run/cli can name it.",
+  "typeOnly": true,
+  "importStatement": "import type { B4Config } from \"@b4run/cli\"",
+  "signatures": [
+    "export interface B4Config {\n  readonly agentsMd?: {\n          readonly writable?: boolean;\n      };\n  readonly appDir?: string;\n  readonly approvals?: {\n          readonly grants?: ApprovalGrantMode;\n          readonly grantTtlMs?: number;\n          readonly grantRetentionMs?: number;\n          readonly grantStore?: InterruptGrantStore;\n      };\n  readonly backends?: {\n          readonly filesystem?: FilesystemBackend;\n          readonly exec?: ExecBackend;\n      };\n  readonly build?: {\n          readonly targets?: readonly BuildTargetName[];\n          readonly vercel?: VercelBuildConfig;\n      };\n  readonly checkpointer?: BaseCheckpointSaver;\n  readonly env?: string;\n  readonly memory?: {\n          readonly enabled?: boolean;\n          readonly store?: import(\"./capabilities/types.js\").MemoryStoreLike;\n          readonly writes?: \"off\" | \"candidate\" | \"auto\" | \"ask\";\n          readonly indexMaxEntries?: number;\n          readonly recall?: {\n              readonly weights?: {\n                  readonly relevance?: number;\n                  readonly recency?: number;\n                  readonly confidence?: number;\n              };\n              readonly recencyHalfLifeMs?: number;\n              readonly candidatePool?: number;\n          };\n          readonly vector?: {\n              readonly embedder: import(\"./capabilities/types.js\").Embedder;\n              readonly weights?: {\n                  readonly keyword?: number;\n                  readonly vector?: number;\n              };\n              readonly rrfK?: number;\n              readonly vectorK?: number;\n              readonly recencyWeight?: number;\n              readonly confidenceWeight?: number;\n          };\n          readonly episodes?: {\n              readonly enabled?: boolean;\n              readonly ttlMs?: number;\n              readonly cap?: number;\n              readonly includeFailedRuns?: boolean;\n              readonly embed?: boolean;\n          };\n          readonly distill?: {\n              readonly model?: string;\n              readonly provider?: ModelProviderId;\n              readonly maxBatches?: number;\n              readonly retry?: {\n                  readonly maxAttempts?: number;\n              };\n              readonly consolidate?: {\n                  readonly olderThanMs?: number;\n                  readonly minBatchSize?: number;\n                  readonly maxBatchSize?: number;\n                  readonly ttlMs?: number;\n                  readonly sourceTtlMs?: number;\n              };\n              readonly reflect?: {\n                  readonly minNewRecords?: number;\n                  readonly maxRecords?: number;\n                  readonly writes?: \"candidate\" | \"auto\";\n              };\n          };\n          readonly resolveScope?: (ctx: {\n              readonly routePath: string;\n              readonly appRoot: string;\n              readonly principal: B4Principal | undefined;\n          }) => Record<string, string>;\n      };\n  readonly permissions?: {\n          readonly mode?: PermissionMode;\n          readonly allow?: Readonly<Record<string, readonly string[]>>;\n          readonly deny?: Readonly<Record<string, readonly string[]>>;\n          readonly store?: PermissionsStore;\n      };\n  readonly runtimeStorage?: RuntimeStorageFactory;\n  readonly sandbox?: SandboxConfig;\n  readonly server?: {\n          readonly agentProtocol?: {\n              readonly defaultAgentId?: string;\n              readonly webhooks?: {\n                  readonly authorize: (input: {\n                      readonly principal: B4Principal | undefined;\n                      readonly destination: string;\n                  }) => boolean | Promise<boolean>;\n                  readonly allowPrivate?: (url: URL, address: string) => boolean;\n                  readonly maxPending?: number;\n              };\n              readonly limits?: {\n                  readonly requestBytes?: number;\n                  readonly pendingPrompts?: number;\n                  readonly snapshotBytes?: number;\n                  readonly eventBytes?: number;\n                  readonly inbox?: {\n                      readonly entries?: number;\n                      readonly bytes?: number;\n                      readonly textBytes?: number;\n                  };\n                  readonly viewer?: {\n                      readonly events?: number;\n                      readonly bytes?: number;\n                  };\n              };\n              readonly store?: {\n                  readonly adapter?: import(\"@b4run/sdk\").StoreAdapter;\n                  readonly access?: import(\"@b4run/sdk\").StoreAccessPolicy;\n                  readonly securityDomain?: string;\n                  readonly policyVersion?: string;\n                  readonly receiptRetentionMs?: number;\n                  readonly candidateWrite?: (input: {\n                      readonly principal: B4Principal | undefined;\n                      readonly current: import(\"./capabilities/types.js\").MemoryRecordLike;\n                      readonly value: Readonly<Record<string, unknown>>;\n                  }) => boolean | Promise<boolean>;\n              };\n          };\n          readonly cors?: CorsConfig;\n          readonly agui?: {\n              readonly clientTools?: readonly string[];\n              readonly clientForwardedProps?: readonly string[] | Readonly<Record<string, true | readonly string[]>>;\n              readonly clientToolTtlMs?: number;\n              readonly clientToolRetentionMs?: number;\n              readonly clientToolStore?: ClientToolCallStore;\n          };\n      };\n  readonly summarization?: {\n          readonly enabled?: boolean;\n          readonly maxTokens?: number;\n          readonly keepRecentTurns?: number;\n          readonly model?: string;\n          readonly tokenCounter?: (text: string) => number | Promise<number>;\n          readonly summarize?: (args: {\n              readonly messages: readonly unknown[];\n              readonly model: string;\n              readonly previousSummary?: string;\n              readonly signal: AbortSignal;\n          }) => Promise<string>;\n      };\n  readonly threadsStore?: ThreadsStore;\n  readonly toolOutput?: {\n          readonly offloadThresholdChars?: number;\n          readonly previewLines?: number;\n          readonly maxBytes?: number;\n          readonly ttlMs?: number;\n          readonly gcThrottleMs?: number;\n          readonly noOffloadTools?: readonly string[];\n      };\n}"
+  ],
+  "links": {
+    "RuntimeStorageFactory": "/docs/api/sdk/~/agent-protocol/RuntimeStorageFactory",
+    "FilesystemBackend": "/docs/api/workspace/FilesystemBackend",
+    "ExecBackend": "/docs/api/workspace/ExecBackend",
+    "PermissionMode": "/docs/api/permissions/PermissionMode",
+    "PermissionsStore": "/docs/api/permissions/PermissionsStore",
+    "ApprovalGrantMode": "/docs/api/sdk/ApprovalGrantMode",
+    "InterruptGrantStore": "/docs/api/sdk/InterruptGrantStore",
+    "BuildTargetName": "/docs/api/core/BuildTargetName",
+    "VercelBuildConfig": "/docs/api/core/VercelBuildConfig",
+    "B4Principal": "/docs/api/sdk/B4Principal",
+    "StoreAdapter": "/docs/api/sdk/StoreAdapter",
+    "StoreAccessPolicy": "/docs/api/sdk/StoreAccessPolicy",
+    "MemoryRecordLike": "/docs/api/core/MemoryRecordLike",
+    "CorsConfig": "/docs/api/core/CorsConfig",
+    "ClientToolCallStore": "/docs/api/sdk/ClientToolCallStore",
+    "MemoryStoreLike": "/docs/api/core/MemoryStoreLike",
+    "Embedder": "/docs/api/core/Embedder"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "agentsMd",
+      "anchor": "member-agentsMd",
+      "signature": "readonly agentsMd?: {\n        readonly writable?: boolean;\n    };",
+      "description": "How `workspace/AGENTS.md` is presented to agent routes. The built-in\nagents-md capability injects the file into the system prompt every turn."
+    },
+    {
+      "name": "appDir",
+      "anchor": "member-appDir",
+      "signature": "readonly appDir?: string;",
+      "description": ""
+    },
+    {
+      "name": "approvals",
+      "anchor": "member-approvals",
+      "signature": "readonly approvals?: {\n        readonly grants?: ApprovalGrantMode;\n        readonly grantTtlMs?: number;\n        readonly grantRetentionMs?: number;\n        readonly grantStore?: InterruptGrantStore;\n    };",
+      "description": "Human-in-the-loop approvals. See the approval-grants docs."
+    },
+    {
+      "name": "backends",
+      "anchor": "member-backends",
+      "signature": "readonly backends?: {\n        readonly filesystem?: FilesystemBackend;\n        readonly exec?: ExecBackend;\n    };",
+      "description": ""
+    },
+    {
+      "name": "build",
+      "anchor": "member-build",
+      "signature": "readonly build?: {\n        readonly targets?: readonly BuildTargetName[];\n        readonly vercel?: VercelBuildConfig;\n    };",
+      "description": "Deployment build configuration for `b4 build`."
+    },
+    {
+      "name": "checkpointer",
+      "anchor": "member-checkpointer",
+      "signature": "readonly checkpointer?: BaseCheckpointSaver;",
+      "description": ""
+    },
+    {
+      "name": "env",
+      "anchor": "member-env",
+      "signature": "readonly env?: string;",
+      "description": "Path to the env file loaded for local `b4 dev` / `b4 verify`,\nrelative to the app root. Defaults to \"./.env\". Does NOT affect the\ndeploy artifact (langgraph.json env is detected separately)."
+    },
+    {
+      "name": "memory",
+      "anchor": "member-memory",
+      "signature": "readonly memory?: {\n        readonly enabled?: boolean;\n        readonly store?: import(\"./capabilities/types.js\").MemoryStoreLike;\n        readonly writes?: \"off\" | \"candidate\" | \"auto\" | \"ask\";\n        readonly indexMaxEntries?: number;\n        readonly recall?: {\n            readonly weights?: {\n                readonly relevance?: number;\n                readonly recency?: number;\n                readonly confidence?: number;\n            };\n            readonly recencyHalfLifeMs?: number;\n            readonly candidatePool?: number;\n        };\n        readonly vector?: {\n            readonly embedder: import(\"./capabilities/types.js\").Embedder;\n            readonly weights?: {\n                readonly keyword?: number;\n                readonly vector?: number;\n            };\n            readonly rrfK?: number;\n            readonly vectorK?: number;\n            readonly recencyWeight?: number;\n            readonly confidenceWeight?: number;\n        };\n        readonly episodes?: {\n            readonly enabled?: boolean;\n            readonly ttlMs?: number;\n            readonly cap?: number;\n            readonly includeFailedRuns?: boolean;\n            readonly embed?: boolean;\n        };\n        readonly distill?: {\n            readonly model?: string;\n            readonly provider?: ModelProviderId;\n            readonly maxBatches?: number;\n            readonly retry?: {\n                readonly maxAttempts?: number;\n            };\n            readonly consolidate?: {\n                readonly olderThanMs?: number;\n                readonly minBatchSize?: number;\n                readonly maxBatchSize?: number;\n                readonly ttlMs?: number;\n                readonly sourceTtlMs?: number;\n            };\n            readonly reflect?: {\n                readonly minNewRecords?: number;\n                readonly maxRecords?: number;\n                readonly writes?: \"candidate\" | \"auto\";\n            };\n        };\n        readonly resolveScope?: (ctx: {\n            readonly routePath: string;\n            readonly appRoot: string;\n            readonly principal: B4Principal | undefined;\n        }) => Record<string, string>;\n    };",
+      "description": ""
+    },
+    {
+      "name": "permissions",
+      "anchor": "member-permissions",
+      "signature": "readonly permissions?: {\n        readonly mode?: PermissionMode;\n        readonly allow?: Readonly<Record<string, readonly string[]>>;\n        readonly deny?: Readonly<Record<string, readonly string[]>>;\n        readonly store?: PermissionsStore;\n    };",
+      "description": ""
+    },
+    {
+      "name": "runtimeStorage",
+      "anchor": "member-runtimeStorage",
+      "signature": "readonly runtimeStorage?: RuntimeStorageFactory;",
+      "description": "Coordinated runtime storage factory. Registered once by the runtime host;\nindependent checkpointer/threadsStore objects do not imply this capability.\nStandard binding activation is performed by the shared runtime host."
+    },
+    {
+      "name": "sandbox",
+      "anchor": "member-sandbox",
+      "signature": "readonly sandbox?: SandboxConfig;",
+      "description": ""
+    },
+    {
+      "name": "server",
+      "anchor": "member-server",
+      "signature": "readonly server?: {\n        readonly agentProtocol?: {\n            readonly defaultAgentId?: string;\n            readonly webhooks?: {\n                readonly authorize: (input: {\n                    readonly principal: B4Principal | undefined;\n                    readonly destination: string;\n                }) => boolean | Promise<boolean>;\n                readonly allowPrivate?: (url: URL, address: string) => boolean;\n                readonly maxPending?: number;\n            };\n            readonly limits?: {\n                readonly requestBytes?: number;\n                readonly pendingPrompts?: number;\n                readonly snapshotBytes?: number;\n                readonly eventBytes?: number;\n                readonly inbox?: {\n                    readonly entries?: number;\n                    readonly bytes?: number;\n                    readonly textBytes?: number;\n                };\n                readonly viewer?: {\n                    readonly events?: number;\n                    readonly bytes?: number;\n                };\n            };\n            readonly store?: {\n                readonly adapter?: import(\"@b4run/sdk\").StoreAdapter;\n                readonly access?: import(\"@b4run/sdk\").StoreAccessPolicy;\n                readonly securityDomain?: string;\n                readonly policyVersion?: string;\n                readonly receiptRetentionMs?: number;\n                readonly candidateWrite?: (input: {\n                    readonly principal: B4Principal | undefined;\n                    readonly current: import(\"./capabilities/types.js\").MemoryRecordLike;\n                    readonly value: Readonly<Record<string, unknown>>;\n                }) => boolean | Promise<boolean>;\n            };\n        };\n        readonly cors?: CorsConfig;\n        readonly agui?: {\n            readonly clientTools?: readonly string[];\n            readonly clientForwardedProps?: readonly string[] | Readonly<Record<string, true | readonly string[]>>;\n            readonly clientToolTtlMs?: number;\n            readonly clientToolRetentionMs?: number;\n            readonly clientToolStore?: ClientToolCallStore;\n        };\n    };",
+      "description": "How the B4.run HTTP runtime itself behaves — as opposed to what the agent\ndoes. Everything here is off unless configured."
+    },
+    {
+      "name": "summarization",
+      "anchor": "member-summarization",
+      "signature": "readonly summarization?: {\n        readonly enabled?: boolean;\n        readonly maxTokens?: number;\n        readonly keepRecentTurns?: number;\n        readonly model?: string;\n        readonly tokenCounter?: (text: string) => number | Promise<number>;\n        readonly summarize?: (args: {\n            readonly messages: readonly unknown[];\n            readonly model: string;\n            readonly previousSummary?: string;\n            readonly signal: AbortSignal;\n        }) => Promise<string>;\n    };",
+      "description": ""
+    },
+    {
+      "name": "threadsStore",
+      "anchor": "member-threadsStore",
+      "signature": "readonly threadsStore?: ThreadsStore;",
+      "description": ""
+    },
+    {
+      "name": "toolOutput",
+      "anchor": "member-toolOutput",
+      "signature": "readonly toolOutput?: {\n        readonly offloadThresholdChars?: number;\n        readonly previewLines?: number;\n        readonly maxBytes?: number;\n        readonly ttlMs?: number;\n        readonly gcThrottleMs?: number;\n        readonly noOffloadTools?: readonly string[];\n    };",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": [],
+  "aliases": [
+    "/docs/api/core/B4Config"
+  ]
+}

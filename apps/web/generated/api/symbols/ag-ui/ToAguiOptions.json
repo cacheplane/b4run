@@ -1,0 +1,41 @@
+{
+  "id": "@b4run/ag-ui#ToAguiOptions",
+  "name": "ToAguiOptions",
+  "importPath": "@b4run/ag-ui",
+  "kind": "Interface",
+  "href": "/docs/api/ag-ui/ToAguiOptions",
+  "file": "symbols/ag-ui/ToAguiOptions.json",
+  "source": "packages/ag-ui/src/outbound.ts",
+  "summary": "Configure outbound event IDs, the cancelled outcome, and pending client tool calls.",
+  "typeOnly": true,
+  "importStatement": "import type { ToAguiOptions } from \"@b4run/ag-ui\"",
+  "signatures": [
+    "export interface ToAguiOptions {\n  readonly cancelled?: () => boolean;\n  readonly idFactory?: IdFactory;\n  readonly pendingToolCallIds?: () => readonly string[] | Promise<readonly string[]>;\n}"
+  ],
+  "links": {
+    "IdFactory": "/docs/api/ag-ui/IdFactory"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "cancelled",
+      "anchor": "member-cancelled",
+      "signature": "readonly cancelled?: () => boolean;",
+      "description": "Asked once, when the upstream stream throws: `true` means whoever was\nrunning the turn stopped it (a cancel endpoint, a server shutdown), and\nthe run ends `RUN_FINISHED { outcome: cancelled }` — stopped, not failed,\nnothing to resume. `false` or absent: the throw is a failure, `RUN_ERROR`."
+    },
+    {
+      "name": "idFactory",
+      "anchor": "member-idFactory",
+      "signature": "readonly idFactory?: IdFactory;",
+      "description": ""
+    },
+    {
+      "name": "pendingToolCallIds",
+      "anchor": "member-pendingToolCallIds",
+      "signature": "readonly pendingToolCallIds?: () => readonly string[] | Promise<readonly string[]>;",
+      "description": "Asked when the run ends in success: the client-provided tool calls this\nturn left parked, awaiting the client's results. 1.0 ends such a turn as\nsuccess with `pendingToolCallIds`, never as an interrupt. Absent or empty\nmeans none, and the key is then omitted (never `[]`). May be asynchronous:\nthe runtime reads them from its tool-call record.\nA rejection ends the run as RUN_ERROR rather than reporting nothing pending."
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

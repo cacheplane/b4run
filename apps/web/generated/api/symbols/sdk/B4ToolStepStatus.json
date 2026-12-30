@@ -1,0 +1,22 @@
+{
+  "id": "@b4run/sdk#B4ToolStepStatus",
+  "name": "B4ToolStepStatus",
+  "importPath": "@b4run/sdk",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/B4ToolStepStatus",
+  "file": "symbols/sdk/B4ToolStepStatus.json",
+  "source": "packages/sdk/src/tool-step.ts",
+  "summary": "A step's status: running until it settles as completed, failed, denied (a gate or policy refused it) or cancelled (the run stopped it first). Readers tolerate a status they do not know by leaving status out and using the lifecycle the events give.",
+  "typeOnly": true,
+  "importStatement": "import type { B4ToolStepStatus } from \"@b4run/sdk\"",
+  "signatures": [
+    "export type B4ToolStepStatus = (typeof B4_TOOL_STEP_STATUSES)[number];"
+  ],
+  "links": {
+    "B4_TOOL_STEP_STATUSES": "/docs/api/sdk/B4_5fTOOL_5fSTEP_5fSTATUSES"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

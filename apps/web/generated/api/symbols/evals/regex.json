@@ -1,0 +1,36 @@
+{
+  "id": "@b4run/evals#regex",
+  "name": "regex",
+  "importPath": "@b4run/evals",
+  "kind": "Function",
+  "href": "/docs/api/evals/regex",
+  "file": "symbols/evals/regex.json",
+  "source": "packages/evals/src/scorers.ts",
+  "summary": "Score a final-message regular expression.",
+  "typeOnly": false,
+  "importStatement": "import { regex } from \"@b4run/evals\"",
+  "signatures": [
+    "export declare function regex(re: RegExp, opts?: {\n    threshold?: number;\n}): Scorer;"
+  ],
+  "links": {
+    "Scorer": "/docs/api/evals/Scorer"
+  },
+  "parameters": [
+    {
+      "name": "re",
+      "optional": false,
+      "type": "RegExp",
+      "description": ""
+    },
+    {
+      "name": "opts",
+      "optional": true,
+      "type": "{\n    threshold?: number;\n}",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "Scorer",
+  "examples": [],
+  "throws": []
+}

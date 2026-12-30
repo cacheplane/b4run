@@ -1,0 +1,40 @@
+{
+  "id": "@b4run/memory#recencyDecay",
+  "name": "recencyDecay",
+  "importPath": "@b4run/memory",
+  "kind": "Function",
+  "href": "/docs/api/memory/recencyDecay",
+  "file": "symbols/memory/recencyDecay.json",
+  "source": "packages/memory/src/score.ts",
+  "summary": "Exponential recency decay in (0, 1]. age = referenceMs − updatedMs, clamped ≥ 0; invalid/absent timestamps degrade to age 0 (decay 1). Non-positive/non-finite halfLife falls back to the default.",
+  "typeOnly": false,
+  "importStatement": "import { recencyDecay } from \"@b4run/memory\"",
+  "signatures": [
+    "export declare function recencyDecay(updatedAt: string, referenceNow: string, halfLifeMs?: number): number;"
+  ],
+  "links": {},
+  "parameters": [
+    {
+      "name": "updatedAt",
+      "optional": false,
+      "type": "string",
+      "description": ""
+    },
+    {
+      "name": "referenceNow",
+      "optional": false,
+      "type": "string",
+      "description": ""
+    },
+    {
+      "name": "halfLifeMs",
+      "optional": true,
+      "type": "number",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "number",
+  "examples": [],
+  "throws": []
+}

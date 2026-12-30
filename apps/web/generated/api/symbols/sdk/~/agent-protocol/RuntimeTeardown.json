@@ -1,0 +1,35 @@
+{
+  "id": "@b4run/sdk/agent-protocol#RuntimeTeardown",
+  "name": "RuntimeTeardown",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/~/agent-protocol/RuntimeTeardown",
+  "file": "symbols/sdk/~/agent-protocol/RuntimeTeardown.json",
+  "source": "packages/sdk/src/agent-protocol/storage.ts",
+  "summary": "A durable teardown obligation for an already revoked generation. CAS compares the exact serialized maintenance record, including its lease.",
+  "typeOnly": true,
+  "importStatement": "import type { RuntimeTeardown } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export interface RuntimeTeardown {\n  due(now: number): Promise<readonly {\n          generation: string;\n          jobId: string;\n          token: string;\n      }[]>;\n  replace(generation: string, jobId: string, token: string, next: RuntimeMaintenanceRecord): Promise<boolean>;\n}"
+  ],
+  "links": {
+    "RuntimeMaintenanceRecord": "/docs/api/sdk/~/agent-protocol/RuntimeMaintenanceRecord"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "due",
+      "anchor": "member-due",
+      "signature": "due(now: number): Promise<readonly {\n        generation: string;\n        jobId: string;\n        token: string;\n    }[]>;",
+      "description": ""
+    },
+    {
+      "name": "replace",
+      "anchor": "member-replace",
+      "signature": "replace(generation: string, jobId: string, token: string, next: RuntimeMaintenanceRecord): Promise<boolean>;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

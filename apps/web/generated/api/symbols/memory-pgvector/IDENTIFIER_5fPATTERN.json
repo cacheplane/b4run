@@ -1,0 +1,20 @@
+{
+  "id": "@b4run/memory-pgvector#IDENTIFIER_PATTERN",
+  "name": "IDENTIFIER_PATTERN",
+  "importPath": "@b4run/memory-pgvector",
+  "kind": "Variable",
+  "href": "/docs/api/memory-pgvector/IDENTIFIER_5fPATTERN",
+  "file": "symbols/memory-pgvector/IDENTIFIER_5fPATTERN.json",
+  "source": "packages/memory-pgvector/src/schema.ts",
+  "summary": "The one shape a schema or table prefix may take. Deliberately identical to @b4run/postgres-storage's IDENTIFIER_PATTERN. The two packages keep separate copies because this one depends on @b4run/memory, not on the agent-state stores, and a dependency edge purely to share four lines would drag that package's LangGraph peers in with it. Change one, change the other.",
+  "typeOnly": false,
+  "importStatement": "import { IDENTIFIER_PATTERN } from \"@b4run/memory-pgvector\"",
+  "signatures": [
+    "export declare const IDENTIFIER_PATTERN: RegExp;"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

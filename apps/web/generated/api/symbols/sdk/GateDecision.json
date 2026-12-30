@@ -1,0 +1,20 @@
+{
+  "id": "@b4run/sdk#GateDecision",
+  "name": "GateDecision",
+  "importPath": "@b4run/sdk",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/GateDecision",
+  "file": "symbols/sdk/GateDecision.json",
+  "source": "packages/sdk/src/persisted-turn.ts",
+  "summary": "How a permission gate was answered for a call.",
+  "typeOnly": true,
+  "importStatement": "import type { GateDecision } from \"@b4run/sdk\"",
+  "signatures": [
+    "export type GateDecision = \"once\" | \"always\" | \"deny\";"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

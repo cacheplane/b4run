@@ -1,0 +1,33 @@
+{
+  "id": "@b4run/ag-ui/angular#SvgAttrsDirective",
+  "name": "SvgAttrsDirective",
+  "importPath": "@b4run/ag-ui/angular",
+  "kind": "Class",
+  "href": "/docs/api/ag-ui/~/angular/SvgAttrsDirective",
+  "file": "symbols/ag-ui/~/angular/SvgAttrsDirective.json",
+  "source": "packages/ag-ui/src/angular/lib/svg.ts",
+  "summary": "Sets an SVG shape's attributes from a shared glyph (@b4run/ag-ui/view's GlyphShape.attrs), in order, and removes the ones a new glyph drops.",
+  "typeOnly": false,
+  "importStatement": "import { SvgAttrsDirective } from \"@b4run/ag-ui/angular\"",
+  "signatures": [
+    "export declare class SvgAttrsDirective {\n  constructor();\n  readonly b4SvgAttrs: import(\"@angular/core\").InputSignal<Readonly<Record<string, string>>>;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "constructor",
+      "anchor": "member-constructor",
+      "signature": "constructor();",
+      "description": "Constructs a new instance of the `SvgAttrsDirective` class"
+    },
+    {
+      "name": "b4SvgAttrs",
+      "anchor": "member-b4SvgAttrs",
+      "signature": "readonly b4SvgAttrs: import(\"@angular/core\").InputSignal<Readonly<Record<string, string>>>;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

@@ -1,0 +1,25 @@
+{
+  "id": "@b4run/ag-ui/view#StepView",
+  "name": "StepView",
+  "importPath": "@b4run/ag-ui/view",
+  "kind": "TypeAlias",
+  "href": "/docs/api/ag-ui/~/view/StepView",
+  "file": "symbols/ag-ui/~/view/StepView.json",
+  "source": "packages/ag-ui/src/view/turns.ts",
+  "summary": "A tool, plan, reasoning or subagent step.",
+  "typeOnly": true,
+  "importStatement": "import type { StepView } from \"@b4run/ag-ui/view\"",
+  "signatures": [
+    "export type StepView = ToolStep | PlanStep | ReasoningStep | SubagentStep;"
+  ],
+  "links": {
+    "ToolStep": "/docs/api/ag-ui/~/view/ToolStep",
+    "PlanStep": "/docs/api/ag-ui/~/view/PlanStep",
+    "ReasoningStep": "/docs/api/ag-ui/~/view/ReasoningStep",
+    "SubagentStep": "/docs/api/ag-ui/~/view/SubagentStep"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

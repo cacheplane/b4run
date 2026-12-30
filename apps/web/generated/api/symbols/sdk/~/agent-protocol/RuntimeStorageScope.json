@@ -1,0 +1,39 @@
+{
+  "id": "@b4run/sdk/agent-protocol#RuntimeStorageScope",
+  "name": "RuntimeStorageScope",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/~/agent-protocol/RuntimeStorageScope",
+  "file": "symbols/sdk/~/agent-protocol/RuntimeStorageScope.json",
+  "source": "packages/sdk/src/agent-protocol/storage.ts",
+  "summary": "Host/backend-selected identity, never derived from public config/metadata. An implementation binds this scope only after the shared authority gate and durable ownership checks. These values alone are NOT authority tokens.",
+  "typeOnly": true,
+  "importStatement": "import type { RuntimeStorageScope } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export interface RuntimeStorageScope {\n  readonly fence: number;\n  readonly generation: string;\n  readonly threadId: string;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "fence",
+      "anchor": "member-fence",
+      "signature": "readonly fence: number;",
+      "description": ""
+    },
+    {
+      "name": "generation",
+      "anchor": "member-generation",
+      "signature": "readonly generation: string;",
+      "description": ""
+    },
+    {
+      "name": "threadId",
+      "anchor": "member-threadId",
+      "signature": "readonly threadId: string;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

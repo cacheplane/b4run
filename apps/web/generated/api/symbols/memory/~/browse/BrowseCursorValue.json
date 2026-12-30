@@ -1,0 +1,23 @@
+{
+  "id": "@b4run/memory/browse#BrowseCursorValue",
+  "name": "BrowseCursorValue",
+  "importPath": "@b4run/memory/browse",
+  "kind": "TypeAlias",
+  "href": "/docs/api/memory/~/browse/BrowseCursorValue",
+  "file": "symbols/memory/~/browse/BrowseCursorValue.json",
+  "source": "packages/memory/src/browse-cursor.ts",
+  "summary": "Describe one cursor sort value.",
+  "typeOnly": true,
+  "importStatement": "import type { BrowseCursorValue } from \"@b4run/memory/browse\"",
+  "signatures": [
+    "export type BrowseCursorValue = string | number;"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": [],
+  "aliases": [
+    "/docs/api/memory/BrowseCursorValue"
+  ]
+}

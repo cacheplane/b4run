@@ -1,0 +1,45 @@
+{
+  "id": "@b4run/core#PromptFragment",
+  "name": "PromptFragment",
+  "importPath": "@b4run/core",
+  "kind": "Interface",
+  "href": "/docs/api/core/PromptFragment",
+  "file": "symbols/core/PromptFragment.json",
+  "source": "packages/core/src/capabilities/types.ts",
+  "summary": "Describe capability prompt text.",
+  "typeOnly": true,
+  "importStatement": "import type { PromptFragment } from \"@b4run/core\"",
+  "signatures": [
+    "export interface PromptFragment {\n  readonly cacheKey?: string;\n  readonly placement: \"after_user_prompt\";\n  readonly render: (state: Readonly<Record<string, unknown>>) => string;\n  readonly renderAsync?: (state: Readonly<Record<string, unknown>>) => Promise<string>;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "cacheKey",
+      "anchor": "member-cacheKey",
+      "signature": "readonly cacheKey?: string;",
+      "description": "Fingerprint of load-time data captured by the render closure."
+    },
+    {
+      "name": "placement",
+      "anchor": "member-placement",
+      "signature": "readonly placement: \"after_user_prompt\";",
+      "description": ""
+    },
+    {
+      "name": "render",
+      "anchor": "member-render",
+      "signature": "readonly render: (state: Readonly<Record<string, unknown>>) => string;",
+      "description": "Render this fragment given the current state of the agent's channels.\nCalled every model turn so the rendered text can reflect live state\n(e.g., the current todos list is re-injected each turn)."
+    },
+    {
+      "name": "renderAsync",
+      "anchor": "member-renderAsync",
+      "signature": "readonly renderAsync?: (state: Readonly<Record<string, unknown>>) => Promise<string>;",
+      "description": "Optional live renderer used by async agent prompt composition."
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

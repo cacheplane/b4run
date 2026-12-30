@@ -1,0 +1,22 @@
+{
+  "id": "@b4run/core#ResolvedDelegationRule",
+  "name": "ResolvedDelegationRule",
+  "importPath": "@b4run/core",
+  "kind": "TypeAlias",
+  "href": "/docs/api/core/ResolvedDelegationRule",
+  "file": "symbols/core/ResolvedDelegationRule.json",
+  "source": "packages/core/src/subagents/types.ts",
+  "summary": "Represent a resolved delegation rule.",
+  "typeOnly": true,
+  "importStatement": "import type { ResolvedDelegationRule } from \"@b4run/core\"",
+  "signatures": [
+    "export type ResolvedDelegationRule = {\n    readonly action: \"allow\";\n} | {\n    readonly action: \"deny\";\n    readonly reason?: string;\n} | {\n    readonly action: \"approve\";\n    readonly reason?: string;\n} | {\n    readonly action: \"constrain\";\n    readonly predicate: DelegationConstraintPredicate;\n};"
+  ],
+  "links": {
+    "DelegationConstraintPredicate": "/docs/api/sdk/DelegationConstraintPredicate"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

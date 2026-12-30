@@ -1,0 +1,49 @@
+{
+  "id": "@b4run/ag-ui/react#StepGroupProps",
+  "name": "StepGroupProps",
+  "importPath": "@b4run/ag-ui/react",
+  "kind": "Interface",
+  "href": "/docs/api/ag-ui/~/react/StepGroupProps",
+  "file": "symbols/ag-ui/~/react/StepGroupProps.json",
+  "source": "packages/ag-ui/src/react/activity/StepGroup.tsx",
+  "summary": "Props for StepGroup: the group, label overrides, step renderers and the clock.",
+  "typeOnly": true,
+  "importStatement": "import type { StepGroupProps } from \"@b4run/ag-ui/react\"",
+  "signatures": [
+    "export interface StepGroupProps {\n  readonly group: StepGroupView;\n  readonly labels?: StepLabelOverrides | undefined;\n  readonly now: () => number;\n  readonly renderStep?: StepRenderers | undefined;\n}"
+  ],
+  "links": {
+    "StepGroupView": "/docs/api/ag-ui/~/view/StepGroup",
+    "StepLabelOverrides": "/docs/api/ag-ui/~/view/StepLabelOverrides",
+    "StepRenderers": "/docs/api/ag-ui/~/react/StepRenderers"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "group",
+      "anchor": "member-group",
+      "signature": "readonly group: StepGroupView;",
+      "description": ""
+    },
+    {
+      "name": "labels",
+      "anchor": "member-labels",
+      "signature": "readonly labels?: StepLabelOverrides | undefined;",
+      "description": ""
+    },
+    {
+      "name": "now",
+      "anchor": "member-now",
+      "signature": "readonly now: () => number;",
+      "description": ""
+    },
+    {
+      "name": "renderStep",
+      "anchor": "member-renderStep",
+      "signature": "readonly renderStep?: StepRenderers | undefined;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

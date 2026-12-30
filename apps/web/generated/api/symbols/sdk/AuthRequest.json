@@ -1,0 +1,39 @@
+{
+  "id": "@b4run/sdk#AuthRequest",
+  "name": "AuthRequest",
+  "importPath": "@b4run/sdk",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/AuthRequest",
+  "file": "symbols/sdk/AuthRequest.json",
+  "source": "packages/sdk/src/auth.ts",
+  "summary": "What authenticate receives.",
+  "typeOnly": true,
+  "importStatement": "import type { AuthRequest } from \"@b4run/sdk\"",
+  "signatures": [
+    "export interface AuthRequest {\n  readonly headers: Readonly<Record<string, string>>;\n  readonly method: string;\n  readonly url: string;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "headers",
+      "anchor": "member-headers",
+      "signature": "readonly headers: Readonly<Record<string, string>>;",
+      "description": "Lowercase keys, repeated headers joined with \", \". Compare with STRICT\nEQUALITY: `X-User-Id: victim` plus `X-User-Id: attacker` arrives as the one\nstring `\"victim, attacker\"`, which `includes`/`startsWith`/`split(\",\")`\ncomparisons get wrong and `===` gets right."
+    },
+    {
+      "name": "method",
+      "anchor": "member-method",
+      "signature": "readonly method: string;",
+      "description": ""
+    },
+    {
+      "name": "url",
+      "anchor": "member-url",
+      "signature": "readonly url: string;",
+      "description": "Path + query, e.g. `\"/runs/stream\"`."
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

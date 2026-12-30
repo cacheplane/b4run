@@ -1,0 +1,47 @@
+{
+  "id": "@b4run/workspace#WorkspaceProvenance",
+  "name": "WorkspaceProvenance",
+  "importPath": "@b4run/workspace",
+  "kind": "Interface",
+  "href": "/docs/api/workspace/WorkspaceProvenance",
+  "file": "symbols/workspace/WorkspaceProvenance.json",
+  "source": "packages/workspace/src/managed-workspace.ts",
+  "summary": "Record trusted source, environment, baseline, and retention information.",
+  "typeOnly": true,
+  "importStatement": "import type { WorkspaceProvenance } from \"@b4run/workspace\"",
+  "signatures": [
+    "export interface WorkspaceProvenance {\n  readonly baselineCommit?: string;\n  readonly environment: WorkspaceEnvironment;\n  readonly retention: {\n          readonly filesystem: \"until-destroy\" | \"expires\";\n          readonly expiresAt?: string;\n          readonly memory: \"discarded\" | \"retained\";\n      };\n  readonly sourceDigest: string;\n}"
+  ],
+  "links": {
+    "WorkspaceEnvironment": "/docs/api/workspace/WorkspaceEnvironment"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "baselineCommit",
+      "anchor": "member-baselineCommit",
+      "signature": "readonly baselineCommit?: string;",
+      "description": ""
+    },
+    {
+      "name": "environment",
+      "anchor": "member-environment",
+      "signature": "readonly environment: WorkspaceEnvironment;",
+      "description": ""
+    },
+    {
+      "name": "retention",
+      "anchor": "member-retention",
+      "signature": "readonly retention: {\n        readonly filesystem: \"until-destroy\" | \"expires\";\n        readonly expiresAt?: string;\n        readonly memory: \"discarded\" | \"retained\";\n    };",
+      "description": ""
+    },
+    {
+      "name": "sourceDigest",
+      "anchor": "member-sourceDigest",
+      "signature": "readonly sourceDigest: string;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

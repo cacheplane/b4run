@@ -1,0 +1,28 @@
+{
+  "id": "@b4run/cli/fetch#errorStackOf",
+  "name": "errorStackOf",
+  "importPath": "@b4run/cli/fetch",
+  "kind": "Function",
+  "href": "/docs/api/cli/~/fetch/errorStackOf",
+  "file": "symbols/cli/~/fetch/errorStackOf.json",
+  "source": "packages/cli/src/lib/dev/runtime-error-report.ts",
+  "summary": "The first stack trace anywhere in the chain. An ErrorEvent has none of its own; the Error it wraps does, and that is the one worth printing.",
+  "typeOnly": false,
+  "importStatement": "import { errorStackOf } from \"@b4run/cli/fetch\"",
+  "signatures": [
+    "export declare function errorStackOf(error: unknown): string | undefined;"
+  ],
+  "links": {},
+  "parameters": [
+    {
+      "name": "error",
+      "optional": false,
+      "type": "unknown",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "string | undefined",
+  "examples": [],
+  "throws": []
+}

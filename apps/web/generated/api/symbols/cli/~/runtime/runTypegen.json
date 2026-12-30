@@ -1,0 +1,30 @@
+{
+  "id": "@b4run/cli/runtime#runTypegen",
+  "name": "runTypegen",
+  "importPath": "@b4run/cli/runtime",
+  "kind": "Function",
+  "href": "/docs/api/cli/~/runtime/runTypegen",
+  "file": "symbols/cli/~/runtime/runTypegen.json",
+  "source": "packages/cli/src/lib/typegen/run-typegen.ts",
+  "summary": "Generate application route declarations.",
+  "typeOnly": false,
+  "importStatement": "import { runTypegen } from \"@b4run/cli/runtime\"",
+  "signatures": [
+    "export declare function runTypegen(options: {\n    readonly appRoot: string;\n    readonly manifest: RouteManifest;\n}): Promise<TypegenResult>;"
+  ],
+  "links": {
+    "RouteManifest": "/docs/api/core/RouteManifest"
+  },
+  "parameters": [
+    {
+      "name": "options",
+      "optional": false,
+      "type": "{\n    readonly appRoot: string;\n    readonly manifest: RouteManifest;\n}",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "Promise<TypegenResult>",
+  "examples": [],
+  "throws": []
+}

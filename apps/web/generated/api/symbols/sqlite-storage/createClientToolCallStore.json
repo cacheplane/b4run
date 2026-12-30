@@ -1,0 +1,31 @@
+{
+  "id": "@b4run/sqlite-storage#createClientToolCallStore",
+  "name": "createClientToolCallStore",
+  "importPath": "@b4run/sqlite-storage",
+  "kind": "Function",
+  "href": "/docs/api/sqlite-storage/createClientToolCallStore",
+  "file": "symbols/sqlite-storage/createClientToolCallStore.json",
+  "source": "packages/sqlite-storage/src/client-tool-calls/index.ts",
+  "summary": "Open (creating if needed) the durable client tool call store for one app. SQLite is the local-dev default, so this is what b4 dev binds.",
+  "typeOnly": false,
+  "importStatement": "import { createClientToolCallStore } from \"@b4run/sqlite-storage\"",
+  "signatures": [
+    "export declare function createClientToolCallStore(options: ClientToolCallStoreOptions): ClientToolCallStore;"
+  ],
+  "links": {
+    "ClientToolCallStoreOptions": "/docs/api/sqlite-storage/ClientToolCallStoreOptions",
+    "ClientToolCallStore": "/docs/api/sqlite-storage/ClientToolCallStore"
+  },
+  "parameters": [
+    {
+      "name": "options",
+      "optional": false,
+      "type": "ClientToolCallStoreOptions",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "ClientToolCallStore",
+  "examples": [],
+  "throws": []
+}

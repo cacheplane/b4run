@@ -1,0 +1,59 @@
+{
+  "id": "@b4run/sandbox#KubernetesSandboxOptions",
+  "name": "KubernetesSandboxOptions",
+  "importPath": "@b4run/sandbox",
+  "kind": "Interface",
+  "href": "/docs/api/sandbox/KubernetesSandboxOptions",
+  "file": "symbols/sandbox/KubernetesSandboxOptions.json",
+  "source": "packages/sandbox/src/kubernetes/kube-sandbox.ts",
+  "summary": "Configure the Kubernetes image, namespace, storage class, timeout, and client seam.",
+  "typeOnly": true,
+  "importStatement": "import type { KubernetesSandboxOptions } from \"@b4run/sandbox\"",
+  "signatures": [
+    "export interface KubernetesSandboxOptions {\n  readonly client?: KubeClient;\n  readonly image: string;\n  readonly namespace?: string;\n  readonly scope: string;\n  readonly startupTimeoutMs?: number;\n  readonly storageClass?: string;\n}"
+  ],
+  "links": {
+    "KubeClient": "/docs/api/sandbox/KubeClient"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "client",
+      "anchor": "member-client",
+      "signature": "readonly client?: KubeClient;",
+      "description": "Injected for tests; defaults to the real @kubernetes/client-node impl (later task)."
+    },
+    {
+      "name": "image",
+      "anchor": "member-image",
+      "signature": "readonly image: string;",
+      "description": ""
+    },
+    {
+      "name": "namespace",
+      "anchor": "member-namespace",
+      "signature": "readonly namespace?: string;",
+      "description": ""
+    },
+    {
+      "name": "scope",
+      "anchor": "member-scope",
+      "signature": "readonly scope: string;",
+      "description": "Stable application/environment identity. Changing it selects different storage."
+    },
+    {
+      "name": "startupTimeoutMs",
+      "anchor": "member-startupTimeoutMs",
+      "signature": "readonly startupTimeoutMs?: number;",
+      "description": ""
+    },
+    {
+      "name": "storageClass",
+      "anchor": "member-storageClass",
+      "signature": "readonly storageClass?: string;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

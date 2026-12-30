@@ -1,0 +1,61 @@
+{
+  "id": "@b4run/sdk#B4ToolContext",
+  "name": "B4ToolContext",
+  "importPath": "@b4run/sdk",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/B4ToolContext",
+  "file": "symbols/sdk/B4ToolContext.json",
+  "source": "packages/sdk/src/workspace-fs.ts",
+  "summary": "The context argument B4.run passes to a route tool's function.",
+  "typeOnly": true,
+  "importStatement": "import type { B4ToolContext } from \"@b4run/sdk\"",
+  "signatures": [
+    "export interface B4ToolContext {\n  readonly fs: WorkspaceFs;\n  readonly middleware?: Readonly<Record<string, unknown>>;\n  readonly principal?: B4Principal;\n  readonly signal: AbortSignal;\n  readonly threadId?: string;\n  readonly workspace?: WorkspaceContext;\n}"
+  ],
+  "links": {
+    "WorkspaceContext": "/docs/api/sdk/WorkspaceContext",
+    "B4Principal": "/docs/api/sdk/B4Principal",
+    "WorkspaceFs": "/docs/api/sdk/WorkspaceFs"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "fs",
+      "anchor": "member-fs",
+      "signature": "readonly fs: WorkspaceFs;",
+      "description": ""
+    },
+    {
+      "name": "middleware",
+      "anchor": "member-middleware",
+      "signature": "readonly middleware?: Readonly<Record<string, unknown>>;",
+      "description": ""
+    },
+    {
+      "name": "principal",
+      "anchor": "member-principal",
+      "signature": "readonly principal?: B4Principal;",
+      "description": "Who started this run, as `src/auth.ts` resolved it for the request. Absent\nwhen the app has no auth file or the request was anonymous. A resumed run\ncarries the resumer's principal."
+    },
+    {
+      "name": "signal",
+      "anchor": "member-signal",
+      "signature": "readonly signal: AbortSignal;",
+      "description": ""
+    },
+    {
+      "name": "threadId",
+      "anchor": "member-threadId",
+      "signature": "readonly threadId?: string;",
+      "description": "Conversation thread identity supplied by the runtime when available.\nNot an authenticated principal, authorization decision, or globally scoped\nsandbox resource identifier. May be absent outside a threaded invocation."
+    },
+    {
+      "name": "workspace",
+      "anchor": "member-workspace",
+      "signature": "readonly workspace?: WorkspaceContext;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

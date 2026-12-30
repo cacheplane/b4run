@@ -1,0 +1,31 @@
+{
+  "id": "@b4run/testing#createThreadAccessHarness",
+  "name": "createThreadAccessHarness",
+  "importPath": "@b4run/testing",
+  "kind": "Function",
+  "href": "/docs/api/testing/createThreadAccessHarness",
+  "file": "symbols/testing/createThreadAccessHarness.json",
+  "source": "packages/testing/src/thread-access-harness.ts",
+  "summary": "Unit-test a thread access policy without booting a server. createAgentHarness is blind to policies by construction — it drives streamResolvedRoute directly, takes no run slot and writes no threads-store row — so this and createAgentProtocolInjector({ threadAccess }) are the two surfaces that make a policy testable.",
+  "typeOnly": false,
+  "importStatement": "import { createThreadAccessHarness } from \"@b4run/testing\"",
+  "signatures": [
+    "export declare function createThreadAccessHarness(options: {\n    readonly policy: ThreadAccessPolicy;\n}): ThreadAccessHarness;"
+  ],
+  "links": {
+    "ThreadAccessPolicy": "/docs/api/sdk/ThreadAccessPolicy",
+    "ThreadAccessHarness": "/docs/api/testing/ThreadAccessHarness"
+  },
+  "parameters": [
+    {
+      "name": "options",
+      "optional": false,
+      "type": "{\n    readonly policy: ThreadAccessPolicy;\n}",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "ThreadAccessHarness",
+  "examples": [],
+  "throws": []
+}

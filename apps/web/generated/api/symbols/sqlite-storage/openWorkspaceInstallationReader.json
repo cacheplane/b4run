@@ -1,0 +1,30 @@
+{
+  "id": "@b4run/sqlite-storage#openWorkspaceInstallationReader",
+  "name": "openWorkspaceInstallationReader",
+  "importPath": "@b4run/sqlite-storage",
+  "kind": "Function",
+  "href": "/docs/api/sqlite-storage/openWorkspaceInstallationReader",
+  "file": "symbols/sqlite-storage/openWorkspaceInstallationReader.json",
+  "source": "packages/sqlite-storage/src/workspace/installation.ts",
+  "summary": "Open a read-only view of an installation another process owns, without its admission lock.",
+  "typeOnly": false,
+  "importStatement": "import { openWorkspaceInstallationReader } from \"@b4run/sqlite-storage\"",
+  "signatures": [
+    "export declare function openWorkspaceInstallationReader(appRoot: string): WorkspaceInstallationReader;"
+  ],
+  "links": {
+    "WorkspaceInstallationReader": "/docs/api/sqlite-storage/WorkspaceInstallationReader"
+  },
+  "parameters": [
+    {
+      "name": "appRoot",
+      "optional": false,
+      "type": "string",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "WorkspaceInstallationReader",
+  "examples": [],
+  "throws": []
+}

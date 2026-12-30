@@ -1,0 +1,23 @@
+{
+  "id": "@b4run/sdk#MiddlewareAfterHook",
+  "name": "MiddlewareAfterHook",
+  "importPath": "@b4run/sdk",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/MiddlewareAfterHook",
+  "file": "symbols/sdk/MiddlewareAfterHook.json",
+  "source": "packages/sdk/src/middleware.ts",
+  "summary": "The final-message decision: see MiddlewareDefinition.after.",
+  "typeOnly": true,
+  "importStatement": "import type { MiddlewareAfterHook } from \"@b4run/sdk\"",
+  "signatures": [
+    "export type MiddlewareAfterHook = (run: MiddlewareAfterRun) => Promise<MiddlewareAfterResult | void> | MiddlewareAfterResult | void;"
+  ],
+  "links": {
+    "MiddlewareAfterRun": "/docs/api/sdk/MiddlewareAfterRun",
+    "MiddlewareAfterResult": "/docs/api/sdk/MiddlewareAfterResult"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

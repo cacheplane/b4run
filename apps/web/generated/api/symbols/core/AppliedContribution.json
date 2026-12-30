@@ -1,0 +1,35 @@
+{
+  "id": "@b4run/core#AppliedContribution",
+  "name": "AppliedContribution",
+  "importPath": "@b4run/core",
+  "kind": "Interface",
+  "href": "/docs/api/core/AppliedContribution",
+  "file": "symbols/core/AppliedContribution.json",
+  "source": "packages/core/src/capabilities/registry.ts",
+  "summary": "Record an applied capability contribution.",
+  "typeOnly": true,
+  "importStatement": "import type { AppliedContribution } from \"@b4run/core\"",
+  "signatures": [
+    "export interface AppliedContribution {\n  readonly contribution: CapabilityContribution;\n  readonly markerName: string;\n}"
+  ],
+  "links": {
+    "CapabilityContribution": "/docs/api/core/CapabilityContribution"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "contribution",
+      "anchor": "member-contribution",
+      "signature": "readonly contribution: CapabilityContribution;",
+      "description": ""
+    },
+    {
+      "name": "markerName",
+      "anchor": "member-markerName",
+      "signature": "readonly markerName: string;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

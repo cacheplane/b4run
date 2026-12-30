@@ -1,0 +1,24 @@
+{
+  "id": "@b4run/sdk/agent-protocol#AspLifecycleData",
+  "name": "AspLifecycleData",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/AspLifecycleData",
+  "file": "symbols/sdk/~/agent-protocol/AspLifecycleData.json",
+  "source": "packages/sdk/src/agent-protocol/types.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { AspLifecycleData } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type AspLifecycleData = {\n    readonly event: AspAgentStatus;\n    readonly graphName?: string;\n    readonly cause?: AspLifecycleCause;\n    readonly error?: string;\n    readonly checkpoint?: AspCheckpointRef;\n};"
+  ],
+  "links": {
+    "AspAgentStatus": "/docs/api/sdk/~/agent-protocol/AspAgentStatus",
+    "AspLifecycleCause": "/docs/api/sdk/~/agent-protocol/AspLifecycleCause",
+    "AspCheckpointRef": "/docs/api/sdk/~/agent-protocol/AspCheckpointRef"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

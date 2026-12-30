@@ -1,0 +1,33 @@
+{
+  "id": "@b4run/sdk/testing#ScenarioToolMockDescriptor",
+  "name": "ScenarioToolMockDescriptor",
+  "importPath": "@b4run/sdk/testing",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/~/testing/ScenarioToolMockDescriptor",
+  "file": "symbols/sdk/~/testing/ScenarioToolMockDescriptor.json",
+  "source": "packages/sdk/src/testing/scenario-types.ts",
+  "summary": "Describe a mocked tool response.",
+  "typeOnly": true,
+  "importStatement": "import type { ScenarioToolMockDescriptor } from \"@b4run/sdk/testing\"",
+  "signatures": [
+    "export interface ScenarioToolMockDescriptor {\n  readonly implementation: (input: unknown) => unknown;\n  readonly name: string;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "implementation",
+      "anchor": "member-implementation",
+      "signature": "readonly implementation: (input: unknown) => unknown;",
+      "description": ""
+    },
+    {
+      "name": "name",
+      "anchor": "member-name",
+      "signature": "readonly name: string;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

@@ -1,0 +1,31 @@
+{
+  "id": "@b4run/memory#normalizeSetFilter",
+  "name": "normalizeSetFilter",
+  "importPath": "@b4run/memory",
+  "kind": "Function",
+  "href": "/docs/api/memory/normalizeSetFilter",
+  "file": "symbols/memory/normalizeSetFilter.json",
+  "source": "packages/memory/src/browse-filter.ts",
+  "summary": "Normalise a BrowseQuery filter that accepts either one value or a set. Returns undefined when the caller did not filter on the field at all, and an array otherwise — including the empty array, which is a filter that matches nothing rather than an absent one. Backends must keep that distinction: IN () is false, while \"no clause\" is true for every row. Exported so the sqlite and Postgres stores share one reading of the contract instead of each interpreting the union themselves.",
+  "typeOnly": false,
+  "importStatement": "import { normalizeSetFilter } from \"@b4run/memory\"",
+  "signatures": [
+    "export declare function normalizeSetFilter<T extends string>(value: T | readonly T[] | undefined): readonly T[] | undefined;"
+  ],
+  "links": {},
+  "parameters": [
+    {
+      "name": "value",
+      "optional": false,
+      "type": "T | readonly T[] | undefined",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "readonly T[] | undefined",
+  "examples": [],
+  "throws": [],
+  "aliases": [
+    "/docs/api/memory/~/browse/normalizeSetFilter"
+  ]
+}

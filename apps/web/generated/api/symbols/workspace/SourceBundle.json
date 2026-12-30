@@ -1,0 +1,42 @@
+{
+  "id": "@b4run/workspace#SourceBundle",
+  "name": "SourceBundle",
+  "importPath": "@b4run/workspace",
+  "kind": "Interface",
+  "href": "/docs/api/workspace/SourceBundle",
+  "file": "symbols/workspace/SourceBundle.json",
+  "source": "packages/workspace/src/source-bundle.ts",
+  "summary": "Describe immutable canonical source content and its digest.",
+  "typeOnly": true,
+  "importStatement": "import type { SourceBundle } from \"@b4run/workspace\"",
+  "signatures": [
+    "export interface SourceBundle {\n  readonly digest: string;\n  readonly files: readonly {\n          readonly path: string;\n          readonly base64: string;\n          readonly executable: boolean;\n      }[];\n  readonly version: 1;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "digest",
+      "anchor": "member-digest",
+      "signature": "readonly digest: string;",
+      "description": ""
+    },
+    {
+      "name": "files",
+      "anchor": "member-files",
+      "signature": "readonly files: readonly {\n        readonly path: string;\n        readonly base64: string;\n        readonly executable: boolean;\n    }[];",
+      "description": ""
+    },
+    {
+      "name": "version",
+      "anchor": "member-version",
+      "signature": "readonly version: 1;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": [],
+  "aliases": [
+    "/docs/api/workspace/~/node/SourceBundle"
+  ]
+}

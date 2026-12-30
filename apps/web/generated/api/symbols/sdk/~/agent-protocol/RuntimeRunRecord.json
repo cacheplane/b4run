@@ -1,0 +1,100 @@
+{
+  "id": "@b4run/sdk/agent-protocol#RuntimeRunRecord",
+  "name": "RuntimeRunRecord",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/~/agent-protocol/RuntimeRunRecord",
+  "file": "symbols/sdk/~/agent-protocol/RuntimeRunRecord.json",
+  "source": "packages/sdk/src/agent-protocol/storage.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { RuntimeRunRecord } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export interface RuntimeRunRecord {\n  readonly deleted?: true;\n  readonly execution?: {\n          readonly ownerId: string;\n          readonly fence: number;\n      };\n  readonly metadata: RunMetadataV1;\n  readonly middlewareContext?: Readonly<Record<string, unknown>>;\n  readonly namespace: Namespace;\n  readonly ownershipLoss?: {\n          readonly detectedAt: string;\n          readonly ownerId: string;\n          readonly fence: number;\n          readonly effectsUncertain: true;\n      };\n  readonly preRunCheckpointId: string | null;\n  readonly preRunState?: Pick<Thread, \"status\" | \"values\" | \"messages\"> & {\n          readonly currentRunId: string | null;\n          readonly cleanupIntent?: NonNullable<RuntimeThreadRecord[\"cleanupIntent\"]>;\n      };\n  readonly principal?: {\n          readonly id: string;\n      };\n  readonly result: RunWaitResponse | null;\n  readonly run: Run;\n  readonly unwoundAt?: string;\n}"
+  ],
+  "links": {
+    "Run": "/docs/api/sdk/~/agent-protocol/Run",
+    "RunMetadataV1": "/docs/api/sdk/~/agent-protocol/RunMetadataV1",
+    "Namespace": "/docs/api/sdk/~/agent-protocol/Namespace",
+    "Thread": "/docs/api/sdk/~/agent-protocol/Thread",
+    "RuntimeThreadRecord": "/docs/api/sdk/~/agent-protocol/RuntimeThreadRecord",
+    "RunWaitResponse": "/docs/api/sdk/~/agent-protocol/RunWaitResponse"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "deleted",
+      "anchor": "member-deleted",
+      "signature": "readonly deleted?: true;",
+      "description": "Result removed. Only checkpoint ownership and access evidence survive."
+    },
+    {
+      "name": "execution",
+      "anchor": "member-execution",
+      "signature": "readonly execution?: {\n        readonly ownerId: string;\n        readonly fence: number;\n    };",
+      "description": "Private execution identity; never projected as caller metadata."
+    },
+    {
+      "name": "metadata",
+      "anchor": "member-metadata",
+      "signature": "readonly metadata: RunMetadataV1;",
+      "description": ""
+    },
+    {
+      "name": "middlewareContext",
+      "anchor": "member-middlewareContext",
+      "signature": "readonly middlewareContext?: Readonly<Record<string, unknown>>;",
+      "description": "Selected route middleware context, private and JSON-durable for dispatch."
+    },
+    {
+      "name": "namespace",
+      "anchor": "member-namespace",
+      "signature": "readonly namespace: Namespace;",
+      "description": ""
+    },
+    {
+      "name": "ownershipLoss",
+      "anchor": "member-ownershipLoss",
+      "signature": "readonly ownershipLoss?: {\n        readonly detectedAt: string;\n        readonly ownerId: string;\n        readonly fence: number;\n        readonly effectsUncertain: true;\n    };",
+      "description": "Current ownership reconciliation; historical settled outcome stays intact."
+    },
+    {
+      "name": "preRunCheckpointId",
+      "anchor": "member-preRunCheckpointId",
+      "signature": "readonly preRunCheckpointId: string | null;",
+      "description": ""
+    },
+    {
+      "name": "preRunState",
+      "anchor": "member-preRunState",
+      "signature": "readonly preRunState?: Pick<Thread, \"status\" | \"values\" | \"messages\"> & {\n        readonly currentRunId: string | null;\n        readonly cleanupIntent?: NonNullable<RuntimeThreadRecord[\"cleanupIntent\"]>;\n    };",
+      "description": "Private state at admission, before any Run-owned message or checkpoint."
+    },
+    {
+      "name": "principal",
+      "anchor": "member-principal",
+      "signature": "readonly principal?: {\n        readonly id: string;\n    };",
+      "description": "Trusted execution context. Never part of the public Run or its config."
+    },
+    {
+      "name": "result",
+      "anchor": "member-result",
+      "signature": "readonly result: RunWaitResponse | null;",
+      "description": ""
+    },
+    {
+      "name": "run",
+      "anchor": "member-run",
+      "signature": "readonly run: Run;",
+      "description": ""
+    },
+    {
+      "name": "unwoundAt",
+      "anchor": "member-unwoundAt",
+      "signature": "readonly unwoundAt?: string;",
+      "description": "Observed invocation/required-write settlement or proven never-started\nretirement. Hard-aborted work may still have uncertain raw/remote effects;\nthis timestamp is not a primitive-quiescence proof."
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

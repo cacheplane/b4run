@@ -1,0 +1,34 @@
+{
+  "id": "@b4run/ag-ui/react#StatusText",
+  "name": "StatusText",
+  "importPath": "@b4run/ag-ui/react",
+  "kind": "Function",
+  "href": "/docs/api/ag-ui/~/react/StatusText",
+  "file": "symbols/ag-ui/~/react/StatusText.json",
+  "source": "packages/ag-ui/src/react/activity/StatusText.tsx",
+  "summary": "The muted \"· …\" fragment after a sentence. Renders nothing for empty content.",
+  "typeOnly": false,
+  "importStatement": "import { StatusText } from \"@b4run/ag-ui/react\"",
+  "signatures": [
+    "export declare function StatusText(input: {\n    readonly children: ReactNode;\n}): ReactElement | null;"
+  ],
+  "links": {},
+  "parameters": [
+    {
+      "name": "{ children }",
+      "optional": false,
+      "type": "",
+      "description": ""
+    },
+    {
+      "name": "input",
+      "optional": false,
+      "type": "{\n    readonly children: ReactNode;\n}",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "ReactElement | null",
+  "examples": [],
+  "throws": []
+}

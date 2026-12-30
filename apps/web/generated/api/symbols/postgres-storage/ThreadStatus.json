@@ -1,0 +1,23 @@
+{
+  "id": "@b4run/postgres-storage#ThreadStatus",
+  "name": "ThreadStatus",
+  "importPath": "@b4run/postgres-storage",
+  "kind": "TypeAlias",
+  "href": "/docs/api/postgres-storage/ThreadStatus",
+  "file": "symbols/postgres-storage/ThreadStatus.json",
+  "source": "packages/postgres-storage/src/threads.ts",
+  "summary": "Name thread runtime status.",
+  "typeOnly": true,
+  "importStatement": "import type { ThreadStatus } from \"@b4run/postgres-storage\"",
+  "signatures": [
+    "export type ThreadStatus = \"idle\" | \"busy\" | \"interrupted\";"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": [],
+  "aliases": [
+    "/docs/api/postgres-storage/~/node/ThreadStatus"
+  ]
+}

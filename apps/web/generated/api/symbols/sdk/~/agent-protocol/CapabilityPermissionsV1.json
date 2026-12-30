@@ -1,0 +1,57 @@
+{
+  "id": "@b4run/sdk/agent-protocol#CapabilityPermissionsV1",
+  "name": "CapabilityPermissionsV1",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/~/agent-protocol/CapabilityPermissionsV1",
+  "file": "symbols/sdk/~/agent-protocol/CapabilityPermissionsV1.json",
+  "source": "packages/sdk/src/agent-protocol/metadata.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { CapabilityPermissionsV1 } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export interface CapabilityPermissionsV1 {\n  readonly allowAlways: boolean;\n  readonly completeSet: true;\n  readonly decisions: readonly [\"once\", \"always\", \"deny\"];\n  readonly grants: \"off\" | \"optional\" | \"required\";\n  readonly responseSchema: Readonly<Record<string, unknown>>;\n  readonly v: 1;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "allowAlways",
+      "anchor": "member-allowAlways",
+      "signature": "readonly allowAlways: boolean;",
+      "description": ""
+    },
+    {
+      "name": "completeSet",
+      "anchor": "member-completeSet",
+      "signature": "readonly completeSet: true;",
+      "description": ""
+    },
+    {
+      "name": "decisions",
+      "anchor": "member-decisions",
+      "signature": "readonly decisions: readonly [\"once\", \"always\", \"deny\"];",
+      "description": ""
+    },
+    {
+      "name": "grants",
+      "anchor": "member-grants",
+      "signature": "readonly grants: \"off\" | \"optional\" | \"required\";",
+      "description": ""
+    },
+    {
+      "name": "responseSchema",
+      "anchor": "member-responseSchema",
+      "signature": "readonly responseSchema: Readonly<Record<string, unknown>>;",
+      "description": ""
+    },
+    {
+      "name": "v",
+      "anchor": "member-v",
+      "signature": "readonly v: 1;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

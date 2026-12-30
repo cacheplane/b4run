@@ -1,0 +1,23 @@
+{
+  "id": "@b4run/core#createSkillsMarker",
+  "name": "createSkillsMarker",
+  "importPath": "@b4run/core",
+  "kind": "Function",
+  "href": "/docs/api/core/createSkillsMarker",
+  "file": "symbols/core/createSkillsMarker.json",
+  "source": "packages/core/src/capabilities/built-in/skills.ts",
+  "summary": "Create the skills capability marker.",
+  "typeOnly": false,
+  "importStatement": "import { createSkillsMarker } from \"@b4run/core\"",
+  "signatures": [
+    "export declare function createSkillsMarker(): CapabilityMarker;"
+  ],
+  "links": {
+    "CapabilityMarker": "/docs/api/core/CapabilityMarker"
+  },
+  "parameters": [],
+  "members": [],
+  "returns": "CapabilityMarker",
+  "examples": [],
+  "throws": []
+}

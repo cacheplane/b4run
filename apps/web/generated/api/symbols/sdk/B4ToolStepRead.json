@@ -1,0 +1,23 @@
+{
+  "id": "@b4run/sdk#B4ToolStepRead",
+  "name": "B4ToolStepRead",
+  "importPath": "@b4run/sdk",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/B4ToolStepRead",
+  "file": "symbols/sdk/B4ToolStepRead.json",
+  "source": "packages/sdk/src/tool-step.ts",
+  "summary": "What readToolStep returns: a step whose status may be absent because the producer sent one this reader does not know. The caller falls back to the lifecycle the events give; a merge never changes status for it.",
+  "typeOnly": true,
+  "importStatement": "import type { B4ToolStepRead } from \"@b4run/sdk\"",
+  "signatures": [
+    "export type B4ToolStepRead = Omit<B4ToolStep, \"status\"> & {\n    readonly status?: B4ToolStepStatus;\n};"
+  ],
+  "links": {
+    "B4ToolStep": "/docs/api/sdk/B4ToolStep",
+    "B4ToolStepStatus": "/docs/api/sdk/B4ToolStepStatus"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

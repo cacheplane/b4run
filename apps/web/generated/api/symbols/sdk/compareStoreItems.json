@@ -1,0 +1,36 @@
+{
+  "id": "@b4run/sdk#compareStoreItems",
+  "name": "compareStoreItems",
+  "importPath": "@b4run/sdk",
+  "kind": "Function",
+  "href": "/docs/api/sdk/compareStoreItems",
+  "file": "symbols/sdk/compareStoreItems.json",
+  "source": "packages/sdk/src/store.ts",
+  "summary": "Most recently updated items first, breaking ties by namespace and key.",
+  "typeOnly": false,
+  "importStatement": "import { compareStoreItems } from \"@b4run/sdk\"",
+  "signatures": [
+    "export declare function compareStoreItems(a: Item, b: Item): number;"
+  ],
+  "links": {
+    "Item": "/docs/api/sdk/~/agent-protocol/Item"
+  },
+  "parameters": [
+    {
+      "name": "a",
+      "optional": false,
+      "type": "Item",
+      "description": ""
+    },
+    {
+      "name": "b",
+      "optional": false,
+      "type": "Item",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "number",
+  "examples": [],
+  "throws": []
+}

@@ -1,0 +1,51 @@
+{
+  "id": "@b4run/sdk#WorkspaceFs",
+  "name": "WorkspaceFs",
+  "importPath": "@b4run/sdk",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/WorkspaceFs",
+  "file": "symbols/sdk/WorkspaceFs.json",
+  "source": "packages/sdk/src/workspace-fs.ts",
+  "summary": "Sandboxed filesystem handle scoped to the route's workspace/ directory. Relative paths resolve against the workspace root. Every call is permission-gated with the same rules as the agent-facing workspace tools: paths inside workspace/ are always allowed; paths outside consult the permissions store (interactive prompt where available, fail-closed otherwise).",
+  "typeOnly": true,
+  "importStatement": "import type { WorkspaceFs } from \"@b4run/sdk\"",
+  "signatures": [
+    "export interface WorkspaceFs {\n  listDir(path?: string): Promise<readonly string[]>;\n  readBinaryFile(path: string, opts?: {\n          readonly maxBytes?: number;\n      }): Promise<Uint8Array>;\n  readFile(path: string, opts?: {\n          readonly maxBytes?: number;\n      }): Promise<string>;\n  stat?(path: string): Promise<{\n          readonly kind: \"file\" | \"directory\" | \"symlink\" | \"other\";\n          readonly size: number;\n          readonly executable: boolean;\n          readonly target?: string;\n      }>;\n  writeFile(path: string, content: string): Promise<{\n          readonly bytesWritten: number;\n      }>;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "listDir",
+      "anchor": "member-listDir",
+      "signature": "listDir(path?: string): Promise<readonly string[]>;",
+      "description": "List entries (leaf names). Defaults to the workspace root."
+    },
+    {
+      "name": "readBinaryFile",
+      "anchor": "member-readBinaryFile",
+      "signature": "readBinaryFile(path: string, opts?: {\n        readonly maxBytes?: number;\n    }): Promise<Uint8Array>;",
+      "description": "Read raw bytes (images, PDFs, …). Throws a descriptive error when the\nconfigured filesystem backend does not implement binary reads."
+    },
+    {
+      "name": "readFile",
+      "anchor": "member-readFile",
+      "signature": "readFile(path: string, opts?: {\n        readonly maxBytes?: number;\n    }): Promise<string>;",
+      "description": "Read a UTF-8 file."
+    },
+    {
+      "name": "stat",
+      "anchor": "member-stat",
+      "signature": "stat?(path: string): Promise<{\n        readonly kind: \"file\" | \"directory\" | \"symlink\" | \"other\";\n        readonly size: number;\n        readonly executable: boolean;\n        readonly target?: string;\n    }>;",
+      "description": "Inspect the leaf entry without following its symlink; uses read permissions."
+    },
+    {
+      "name": "writeFile",
+      "anchor": "member-writeFile",
+      "signature": "writeFile(path: string, content: string): Promise<{\n        readonly bytesWritten: number;\n    }>;",
+      "description": "Write a UTF-8 file. localFilesystem creates missing parent directories."
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

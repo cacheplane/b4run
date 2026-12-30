@@ -1,0 +1,22 @@
+{
+  "id": "@b4run/ag-ui/react#StepRenderer",
+  "name": "StepRenderer",
+  "importPath": "@b4run/ag-ui/react",
+  "kind": "TypeAlias",
+  "href": "/docs/api/ag-ui/~/react/StepRenderer",
+  "file": "symbols/ag-ui/~/react/StepRenderer.json",
+  "source": "packages/ag-ui/src/react/activity/Step.tsx",
+  "summary": "An app view that replaces a step's StepDetail (spec §3.1 \"Per-tool views\").",
+  "typeOnly": true,
+  "importStatement": "import type { StepRenderer } from \"@b4run/ag-ui/react\"",
+  "signatures": [
+    "export type StepRenderer = (props: {\n    readonly step: ToolStep;\n}) => ReactNode;"
+  ],
+  "links": {
+    "ToolStep": "/docs/api/ag-ui/~/view/ToolStep"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

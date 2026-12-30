@@ -1,0 +1,30 @@
+{
+  "id": "@b4run/testing#loadFixtures",
+  "name": "loadFixtures",
+  "importPath": "@b4run/testing",
+  "kind": "Function",
+  "href": "/docs/api/testing/loadFixtures",
+  "file": "symbols/testing/loadFixtures.json",
+  "source": "packages/testing/src/fixture-file.ts",
+  "summary": "Load a FixtureSet from a JSON file. Accepts { \"fixtures\": [...] } (wrapped) or a bare array. Throws a clear error if the file is missing or the JSON is not a fixture set.",
+  "typeOnly": false,
+  "importStatement": "import { loadFixtures } from \"@b4run/testing\"",
+  "signatures": [
+    "export declare function loadFixtures(path: string): FixtureSet;"
+  ],
+  "links": {
+    "FixtureSet": "/docs/api/testing/FixtureSet"
+  },
+  "parameters": [
+    {
+      "name": "path",
+      "optional": false,
+      "type": "string",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "FixtureSet",
+  "examples": [],
+  "throws": []
+}

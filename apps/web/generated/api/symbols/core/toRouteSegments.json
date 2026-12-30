@@ -1,0 +1,30 @@
+{
+  "id": "@b4run/core#toRouteSegments",
+  "name": "toRouteSegments",
+  "importPath": "@b4run/core",
+  "kind": "Function",
+  "href": "/docs/api/core/toRouteSegments",
+  "file": "symbols/core/toRouteSegments.json",
+  "source": "packages/core/src/discovery/route-segments.ts",
+  "summary": "Parse filesystem route segments.",
+  "typeOnly": false,
+  "importStatement": "import { toRouteSegments } from \"@b4run/core\"",
+  "signatures": [
+    "export declare function toRouteSegments(routeSegments: readonly string[]): RouteSegment[];"
+  ],
+  "links": {
+    "RouteSegment": "/docs/api/core/RouteSegment"
+  },
+  "parameters": [
+    {
+      "name": "routeSegments",
+      "optional": false,
+      "type": "readonly string[]",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "RouteSegment[]",
+  "examples": [],
+  "throws": []
+}

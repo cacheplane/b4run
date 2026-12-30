@@ -1,0 +1,36 @@
+{
+  "id": "@b4run/langchain#buildSummarizationHook",
+  "name": "buildSummarizationHook",
+  "importPath": "@b4run/langchain",
+  "kind": "Function",
+  "href": "/docs/api/langchain/buildSummarizationHook",
+  "file": "symbols/langchain/buildSummarizationHook.json",
+  "source": "packages/langchain/src/summarization/hook.ts",
+  "summary": "options.maxRetries is handed to every summarize call; see SummarizeFn.",
+  "typeOnly": false,
+  "importStatement": "import { buildSummarizationHook } from \"@b4run/langchain\"",
+  "signatures": [
+    "export declare function buildSummarizationHook(cfg: ResolvedSummarizationConfig, options?: {\n    readonly maxRetries?: number;\n}): (state: PreModelHookState, nodeConfig?: {\n    readonly signal?: AbortSignal;\n}) => Promise<PreModelHookResult>;"
+  ],
+  "links": {
+    "ResolvedSummarizationConfig": "/docs/api/langchain/ResolvedSummarizationConfig"
+  },
+  "parameters": [
+    {
+      "name": "cfg",
+      "optional": false,
+      "type": "ResolvedSummarizationConfig",
+      "description": ""
+    },
+    {
+      "name": "options",
+      "optional": true,
+      "type": "{\n    readonly maxRetries?: number;\n}",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "(state: PreModelHookState, nodeConfig?: {\n    readonly signal?: AbortSignal;\n}) => Promise<PreModelHookResult>",
+  "examples": [],
+  "throws": []
+}

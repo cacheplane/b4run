@@ -1,0 +1,39 @@
+{
+  "id": "@b4run/ag-ui/view#ReduceTurnsOptions",
+  "name": "ReduceTurnsOptions",
+  "importPath": "@b4run/ag-ui/view",
+  "kind": "Interface",
+  "href": "/docs/api/ag-ui/~/view/ReduceTurnsOptions",
+  "file": "symbols/ag-ui/~/view/ReduceTurnsOptions.json",
+  "source": "packages/ag-ui/src/view/turns.ts",
+  "summary": "Inject the clock, name tools whose frames the view drops, and say whether a same-thread run resumes the awaiting turn (resuming).",
+  "typeOnly": true,
+  "importStatement": "import type { ReduceTurnsOptions } from \"@b4run/ag-ui/view\"",
+  "signatures": [
+    "export interface ReduceTurnsOptions {\n  readonly hiddenTools?: readonly string[];\n  readonly now?: () => number;\n  readonly resuming?: boolean;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "hiddenTools",
+      "anchor": "member-hiddenTools",
+      "signature": "readonly hiddenTools?: readonly string[];",
+      "description": "Tools whose frames the view drops entirely (in addition to `writeTodos`, which becomes the plan)."
+    },
+    {
+      "name": "now",
+      "anchor": "member-now",
+      "signature": "readonly now?: () => number;",
+      "description": "The clock; injected so the reducer stays a pure function in tests."
+    },
+    {
+      "name": "resuming",
+      "anchor": "member-resuming",
+      "signature": "readonly resuming?: boolean;",
+      "description": "Whether a same-thread `RUN_STARTED` continues the last turn. The wire\ncarries no resume signal, so a connector that knows (it just sent a\n`resume`) should say: `true` glues the run onto the awaiting turn, `false`\nnever glues and appends a turn. Undefined falls back on the heuristic:\nglue when the last turn is `awaiting`."
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

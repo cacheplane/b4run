@@ -1,0 +1,31 @@
+{
+  "id": "@b4run/evals#normalizeScore",
+  "name": "normalizeScore",
+  "importPath": "@b4run/evals",
+  "kind": "Function",
+  "href": "/docs/api/evals/normalizeScore",
+  "file": "symbols/evals/normalizeScore.json",
+  "source": "packages/evals/src/score.ts",
+  "summary": "Clamp a score into the report shape.",
+  "typeOnly": false,
+  "importStatement": "import { normalizeScore } from \"@b4run/evals\"",
+  "signatures": [
+    "export declare function normalizeScore(raw: Score): NormalizedScore;"
+  ],
+  "links": {
+    "Score": "/docs/api/evals/Score",
+    "NormalizedScore": "/docs/api/evals/NormalizedScore"
+  },
+  "parameters": [
+    {
+      "name": "raw",
+      "optional": false,
+      "type": "Score",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "NormalizedScore",
+  "examples": [],
+  "throws": []
+}

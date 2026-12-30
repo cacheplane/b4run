@@ -1,0 +1,45 @@
+{
+  "id": "@b4run/core#createClientToolStub",
+  "name": "createClientToolStub",
+  "importPath": "@b4run/core",
+  "kind": "Function",
+  "href": "/docs/api/core/createClientToolStub",
+  "file": "symbols/core/createClientToolStub.json",
+  "source": "packages/core/src/capabilities/client-tools.ts",
+  "summary": "The stub tool for one client tool. Its body is the park: gate, record, interrupt(). LangGraph re-executes it from the top on resume, so the gate and the record sit behind recorder.has(): the permission decision is taken once, before the park, and a deny added while the call is parked cannot discard a result the client already produced (its side effect happened). A resume value that is not { clientToolResult: text | parts } is never handed to the model as a successful empty result; it reads as abandoned.",
+  "typeOnly": false,
+  "importStatement": "import { createClientToolStub } from \"@b4run/core\"",
+  "signatures": [
+    "export declare function createClientToolStub(definition: ClientToolDefinition, permissions: PermissionsStore | undefined, options?: ClientToolStubOptions): B4ToolDefinition;"
+  ],
+  "links": {
+    "ClientToolDefinition": "/docs/api/core/ClientToolDefinition",
+    "PermissionsStore": "/docs/api/permissions/PermissionsStore",
+    "ClientToolStubOptions": "/docs/api/core/ClientToolStubOptions",
+    "B4ToolDefinition": "/docs/api/core/B4ToolDefinition"
+  },
+  "parameters": [
+    {
+      "name": "definition",
+      "optional": false,
+      "type": "ClientToolDefinition",
+      "description": ""
+    },
+    {
+      "name": "permissions",
+      "optional": false,
+      "type": "PermissionsStore | undefined",
+      "description": ""
+    },
+    {
+      "name": "options",
+      "optional": true,
+      "type": "ClientToolStubOptions",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "B4ToolDefinition",
+  "examples": [],
+  "throws": []
+}

@@ -1,0 +1,24 @@
+{
+  "id": "@b4run/sdk/agent-protocol#AspErrorResponse",
+  "name": "AspErrorResponse",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/AspErrorResponse",
+  "file": "symbols/sdk/~/agent-protocol/AspErrorResponse.json",
+  "source": "packages/sdk/src/agent-protocol/types.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { AspErrorResponse } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type AspErrorResponse = {\n    readonly type: \"error\";\n    readonly id: Aspjs_uint | null;\n    readonly error: AspErrorCode;\n    readonly message: string;\n    readonly stacktrace?: string;\n    readonly meta?: AspResponseMeta;\n    readonly [key: string]: unknown;\n};"
+  ],
+  "links": {
+    "Aspjs_uint": "/docs/api/sdk/~/agent-protocol/Aspjs_5fuint",
+    "AspErrorCode": "/docs/api/sdk/~/agent-protocol/AspErrorCode",
+    "AspResponseMeta": "/docs/api/sdk/~/agent-protocol/AspResponseMeta"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

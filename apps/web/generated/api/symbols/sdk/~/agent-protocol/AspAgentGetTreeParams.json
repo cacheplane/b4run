@@ -1,0 +1,20 @@
+{
+  "id": "@b4run/sdk/agent-protocol#AspAgentGetTreeParams",
+  "name": "AspAgentGetTreeParams",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/AspAgentGetTreeParams",
+  "file": "symbols/sdk/~/agent-protocol/AspAgentGetTreeParams.json",
+  "source": "packages/sdk/src/agent-protocol/types.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { AspAgentGetTreeParams } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type AspAgentGetTreeParams = {\n    readonly runId?: string;\n};"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

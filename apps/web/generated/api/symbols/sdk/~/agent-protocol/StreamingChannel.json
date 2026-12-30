@@ -1,0 +1,20 @@
+{
+  "id": "@b4run/sdk/agent-protocol#StreamingChannel",
+  "name": "StreamingChannel",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/StreamingChannel",
+  "file": "symbols/sdk/~/agent-protocol/StreamingChannel.json",
+  "source": "packages/sdk/src/agent-protocol/types.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { StreamingChannel } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type StreamingChannel = \"values\" | \"updates\" | \"messages\" | \"tools\" | \"lifecycle\" | \"input\" | \"checkpoints\" | \"tasks\" | \"custom\" | `custom:${string}`;"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

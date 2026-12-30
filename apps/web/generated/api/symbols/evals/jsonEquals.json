@@ -1,0 +1,31 @@
+{
+  "id": "@b4run/evals#jsonEquals",
+  "name": "jsonEquals",
+  "importPath": "@b4run/evals",
+  "kind": "Function",
+  "href": "/docs/api/evals/jsonEquals",
+  "file": "symbols/evals/jsonEquals.json",
+  "source": "packages/evals/src/scorers.ts",
+  "summary": "Deep-equals case.expected against parsed finalMessage (default) or a selector.",
+  "typeOnly": false,
+  "importStatement": "import { jsonEquals } from \"@b4run/evals\"",
+  "signatures": [
+    "export declare function jsonEquals(opts?: {\n    threshold?: number;\n    select?: (run: AgentRunResult) => unknown;\n}): Scorer;"
+  ],
+  "links": {
+    "AgentRunResult": "/docs/api/testing/AgentRunResult",
+    "Scorer": "/docs/api/evals/Scorer"
+  },
+  "parameters": [
+    {
+      "name": "opts",
+      "optional": true,
+      "type": "{\n    threshold?: number;\n    select?: (run: AgentRunResult) => unknown;\n}",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "Scorer",
+  "examples": [],
+  "throws": []
+}

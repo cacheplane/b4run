@@ -1,0 +1,39 @@
+{
+  "id": "@b4run/core#StreamTransformerInput",
+  "name": "StreamTransformerInput",
+  "importPath": "@b4run/core",
+  "kind": "Interface",
+  "href": "/docs/api/core/StreamTransformerInput",
+  "file": "symbols/core/StreamTransformerInput.json",
+  "source": "packages/core/src/capabilities/types.ts",
+  "summary": "Describe a stream-transform input.",
+  "typeOnly": true,
+  "importStatement": "import type { StreamTransformerInput } from \"@b4run/core\"",
+  "signatures": [
+    "export interface StreamTransformerInput {\n  readonly toolCallId?: string;\n  readonly toolName: string;\n  readonly toolOutput: unknown;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "toolCallId",
+      "anchor": "member-toolCallId",
+      "signature": "readonly toolCallId?: string;",
+      "description": "Model/provider tool-call id (logical identity) of the execution that\nproduced `toolOutput`, when the runtime has one — the same id the root\nAG-UI `TOOL_CALL_*` events are keyed by, never the adapter's internal\nexecution run id (e.g. LangChain's `run_id`). Optional: adapters omit\nthe field rather than passing an empty string when they cannot supply\none, and consumers should treat an empty string as absent too, the same\nas a missing field — a transformer that reads this must tolerate both."
+    },
+    {
+      "name": "toolName",
+      "anchor": "member-toolName",
+      "signature": "readonly toolName: string;",
+      "description": ""
+    },
+    {
+      "name": "toolOutput",
+      "anchor": "member-toolOutput",
+      "signature": "readonly toolOutput: unknown;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

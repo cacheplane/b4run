@@ -1,0 +1,26 @@
+{
+  "id": "@b4run/permissions#PermissionRequest",
+  "name": "PermissionRequest",
+  "importPath": "@b4run/permissions",
+  "kind": "TypeAlias",
+  "href": "/docs/api/permissions/PermissionRequest",
+  "file": "symbols/permissions/PermissionRequest.json",
+  "source": "packages/permissions/src/types.ts",
+  "summary": "Describe the discriminated interrupt payload.",
+  "typeOnly": true,
+  "importStatement": "import type { PermissionRequest } from \"@b4run/permissions\"",
+  "signatures": [
+    "export type PermissionRequest = PermissionRequestBase & ({\n    readonly kind: \"command\";\n    readonly detail: CommandDetail;\n} | {\n    readonly kind: \"path\";\n    readonly detail: PathDetail;\n} | {\n    readonly kind: \"tool\";\n    readonly detail: ToolDetail;\n} | {\n    readonly kind: \"memory\";\n    readonly detail: MemoryDetail;\n} | {\n    readonly kind: \"subagent\";\n    readonly detail: SubagentDetail;\n});"
+  ],
+  "links": {
+    "CommandDetail": "/docs/api/permissions/CommandDetail",
+    "PathDetail": "/docs/api/permissions/PathDetail",
+    "ToolDetail": "/docs/api/permissions/ToolDetail",
+    "MemoryDetail": "/docs/api/permissions/MemoryDetail",
+    "SubagentDetail": "/docs/api/permissions/SubagentDetail"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

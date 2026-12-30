@@ -1,0 +1,20 @@
+{
+  "id": "@b4run/sdk/agent-protocol#Agent",
+  "name": "Agent",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/Agent",
+  "file": "symbols/sdk/~/agent-protocol/Agent.json",
+  "source": "packages/sdk/src/agent-protocol/types.ts",
+  "summary": "Pure wire DTOs. REST: pinned OpenAPI 0.1.6 (reviewed RunStream correction). ASP: pinned CDDL 0.0.20. Runtime identity/closed-map constraints are in the schemas. Unknown application payloads stay opaque; these types do not grant authority.",
+  "typeOnly": true,
+  "importStatement": "import type { Agent } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type Agent = {\n    readonly agent_id: string;\n    readonly name: string;\n    readonly description?: string;\n    readonly metadata?: {\n        readonly [key: string]: unknown;\n    };\n    readonly capabilities: {\n        readonly \"ap.io.messages\"?: boolean;\n        readonly \"ap.io.streaming\"?: boolean;\n        readonly [key: string]: unknown;\n    };\n    readonly [key: string]: unknown;\n};"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

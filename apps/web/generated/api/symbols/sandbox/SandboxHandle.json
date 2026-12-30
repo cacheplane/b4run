@@ -1,0 +1,51 @@
+{
+  "id": "@b4run/sandbox#SandboxHandle",
+  "name": "SandboxHandle",
+  "importPath": "@b4run/sandbox",
+  "kind": "Interface",
+  "href": "/docs/api/sandbox/SandboxHandle",
+  "file": "symbols/sandbox/SandboxHandle.json",
+  "source": "packages/workspace/src/sandbox-types.ts",
+  "summary": "Re-export the portable acquired-handle contract from Workspace.",
+  "typeOnly": true,
+  "importStatement": "import type { SandboxHandle } from \"@b4run/sandbox\"",
+  "signatures": [
+    "export interface SandboxHandle {\n  readonly exec: ExecBackend;\n  readonly filesystem: FilesystemBackend;\n  readonly threadId: string;\n  readonly workspaceRoot: string;\n}"
+  ],
+  "links": {
+    "FilesystemBackend": "/docs/api/workspace/FilesystemBackend",
+    "ExecBackend": "/docs/api/workspace/ExecBackend"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "exec",
+      "anchor": "member-exec",
+      "signature": "readonly exec: ExecBackend;",
+      "description": ""
+    },
+    {
+      "name": "filesystem",
+      "anchor": "member-filesystem",
+      "signature": "readonly filesystem: FilesystemBackend;",
+      "description": ""
+    },
+    {
+      "name": "threadId",
+      "anchor": "member-threadId",
+      "signature": "readonly threadId: string;",
+      "description": ""
+    },
+    {
+      "name": "workspaceRoot",
+      "anchor": "member-workspaceRoot",
+      "signature": "readonly workspaceRoot: string;",
+      "description": "Absolute path of the workspace root INSIDE the sandbox, e.g. \"/workspace\"."
+    }
+  ],
+  "examples": [],
+  "throws": [],
+  "aliases": [
+    "/docs/api/workspace/SandboxHandle"
+  ]
+}

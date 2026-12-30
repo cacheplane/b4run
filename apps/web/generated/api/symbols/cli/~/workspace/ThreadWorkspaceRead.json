@@ -1,0 +1,53 @@
+{
+  "id": "@b4run/cli/workspace#ThreadWorkspaceRead",
+  "name": "ThreadWorkspaceRead",
+  "importPath": "@b4run/cli/workspace",
+  "kind": "Interface",
+  "href": "/docs/api/cli/~/workspace/ThreadWorkspaceRead",
+  "file": "symbols/cli/~/workspace/ThreadWorkspaceRead.json",
+  "source": "packages/cli/src/lib/runtime/read-thread-workspace.ts",
+  "summary": "Return the thread id, its recorded source and intent digests, the root, and the inspection.",
+  "typeOnly": true,
+  "importStatement": "import type { ThreadWorkspaceRead } from \"@b4run/cli/workspace\"",
+  "signatures": [
+    "export interface ThreadWorkspaceRead {\n  readonly inspection: WorkspaceInspection;\n  readonly intentDigest: string;\n  readonly root?: string;\n  readonly sourceDigest: string;\n  readonly threadId: string;\n}"
+  ],
+  "links": {
+    "WorkspaceInspection": "/docs/api/workspace/WorkspaceInspection"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "inspection",
+      "anchor": "member-inspection",
+      "signature": "readonly inspection: WorkspaceInspection;",
+      "description": ""
+    },
+    {
+      "name": "intentDigest",
+      "anchor": "member-intentDigest",
+      "signature": "readonly intentDigest: string;",
+      "description": ""
+    },
+    {
+      "name": "root",
+      "anchor": "member-root",
+      "signature": "readonly root?: string;",
+      "description": ""
+    },
+    {
+      "name": "sourceDigest",
+      "anchor": "member-sourceDigest",
+      "signature": "readonly sourceDigest: string;",
+      "description": "The source the thread's workspace was created from, as the worker recorded it."
+    },
+    {
+      "name": "threadId",
+      "anchor": "member-threadId",
+      "signature": "readonly threadId: string;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

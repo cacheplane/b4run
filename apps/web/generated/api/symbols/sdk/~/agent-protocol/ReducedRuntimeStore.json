@@ -1,0 +1,36 @@
+{
+  "id": "@b4run/sdk/agent-protocol#ReducedRuntimeStore",
+  "name": "ReducedRuntimeStore",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/~/agent-protocol/ReducedRuntimeStore",
+  "file": "symbols/sdk/~/agent-protocol/ReducedRuntimeStore.json",
+  "source": "packages/sdk/src/agent-protocol/storage.ts",
+  "summary": "Deliberately cannot advertise coordinated recovery or mutation controls.",
+  "typeOnly": true,
+  "importStatement": "import type { ReducedRuntimeStore } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export interface ReducedRuntimeStore {\n  readonly checkpoints: Pick<RuntimeRecords<RuntimeCheckpointRecord>, \"get\" | \"put\">;\n  readonly profile: \"reduced\";\n}"
+  ],
+  "links": {
+    "RuntimeRecords": "/docs/api/sdk/~/agent-protocol/RuntimeRecords",
+    "RuntimeCheckpointRecord": "/docs/api/sdk/~/agent-protocol/RuntimeCheckpointRecord"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "checkpoints",
+      "anchor": "member-checkpoints",
+      "signature": "readonly checkpoints: Pick<RuntimeRecords<RuntimeCheckpointRecord>, \"get\" | \"put\">;",
+      "description": ""
+    },
+    {
+      "name": "profile",
+      "anchor": "member-profile",
+      "signature": "readonly profile: \"reduced\";",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

@@ -1,0 +1,22 @@
+{
+  "id": "@b4run/core/node#nodeMarkerFs",
+  "name": "nodeMarkerFs",
+  "importPath": "@b4run/core/node",
+  "kind": "Variable",
+  "href": "/docs/api/core/~/node/nodeMarkerFs",
+  "file": "symbols/core/~/node/nodeMarkerFs.json",
+  "source": "packages/core/src/node-marker-fs.ts",
+  "summary": "The Node implementation of the capability-marker fs facade. Lives in core behind the explicitly node-only \"@b4run/core/node\" subpath (NOT the \".\" barrel) so every node-side consumer shares one implementation while node:fs stays out of the default import graph — edge entries never import this subpath.",
+  "typeOnly": false,
+  "importStatement": "import { nodeMarkerFs } from \"@b4run/core/node\"",
+  "signatures": [
+    "export declare const nodeMarkerFs: MarkerFs;"
+  ],
+  "links": {
+    "MarkerFs": "/docs/api/core/MarkerFs"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

@@ -1,0 +1,47 @@
+{
+  "id": "@b4run/testing#ScriptBuilder",
+  "name": "ScriptBuilder",
+  "importPath": "@b4run/testing",
+  "kind": "Interface",
+  "href": "/docs/api/testing/ScriptBuilder",
+  "file": "symbols/testing/ScriptBuilder.json",
+  "source": "packages/testing/src/fixture-builder.ts",
+  "summary": "Build fixtures fluently.",
+  "typeOnly": true,
+  "importStatement": "import type { ScriptBuilder } from \"@b4run/testing\"",
+  "signatures": [
+    "export interface ScriptBuilder {\n  build(): FixtureSet;\n  callsTool(name: string, args: Record<string, unknown>, opts?: {\n          id?: string;\n      }): ScriptBuilder;\n  replies(content: string): ScriptBuilder;\n  user(text: string): ScriptBuilder;\n}"
+  ],
+  "links": {
+    "FixtureSet": "/docs/api/testing/FixtureSet"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "build",
+      "anchor": "member-build",
+      "signature": "build(): FixtureSet;",
+      "description": ""
+    },
+    {
+      "name": "callsTool",
+      "anchor": "member-callsTool",
+      "signature": "callsTool(name: string, args: Record<string, unknown>, opts?: {\n        id?: string;\n    }): ScriptBuilder;",
+      "description": ""
+    },
+    {
+      "name": "replies",
+      "anchor": "member-replies",
+      "signature": "replies(content: string): ScriptBuilder;",
+      "description": ""
+    },
+    {
+      "name": "user",
+      "anchor": "member-user",
+      "signature": "user(text: string): ScriptBuilder;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

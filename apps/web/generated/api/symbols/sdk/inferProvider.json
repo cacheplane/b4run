@@ -1,0 +1,33 @@
+{
+  "id": "@b4run/sdk#inferProvider",
+  "name": "inferProvider",
+  "importPath": "@b4run/sdk",
+  "kind": "Function",
+  "href": "/docs/api/sdk/inferProvider",
+  "file": "symbols/sdk/inferProvider.json",
+  "source": "packages/sdk/src/model-provider.ts",
+  "summary": "Infer a provider from a model ID.",
+  "typeOnly": false,
+  "importStatement": "import { inferProvider } from \"@b4run/sdk\"",
+  "signatures": [
+    "export declare function inferProvider(model: string): BuiltInModelProviderId | undefined;"
+  ],
+  "links": {
+    "BuiltInModelProviderId": "/docs/api/sdk/BuiltInModelProviderId"
+  },
+  "parameters": [
+    {
+      "name": "model",
+      "optional": false,
+      "type": "string",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "BuiltInModelProviderId | undefined",
+  "examples": [],
+  "throws": [],
+  "aliases": [
+    "/docs/api/langchain/inferProvider"
+  ]
+}

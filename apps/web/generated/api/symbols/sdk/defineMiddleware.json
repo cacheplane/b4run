@@ -1,0 +1,30 @@
+{
+  "id": "@b4run/sdk#defineMiddleware",
+  "name": "defineMiddleware",
+  "importPath": "@b4run/sdk",
+  "kind": "Function",
+  "href": "/docs/api/sdk/defineMiddleware",
+  "file": "symbols/sdk/defineMiddleware.json",
+  "source": "packages/sdk/src/middleware.ts",
+  "summary": "Type-preserving identity: a plain handler stays a handler, a lifecycle definition stays a definition. Exists for editor inference.",
+  "typeOnly": false,
+  "importStatement": "import { defineMiddleware } from \"@b4run/sdk\"",
+  "signatures": [
+    "export declare function defineMiddleware<T extends B4Middleware>(middleware: T): T;"
+  ],
+  "links": {
+    "B4Middleware": "/docs/api/sdk/B4Middleware"
+  },
+  "parameters": [
+    {
+      "name": "middleware",
+      "optional": false,
+      "type": "T",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "T",
+  "examples": [],
+  "throws": []
+}

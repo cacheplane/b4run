@@ -1,0 +1,33 @@
+{
+  "id": "@b4run/langchain#AgentTurnResult",
+  "name": "AgentTurnResult",
+  "importPath": "@b4run/langchain",
+  "kind": "Interface",
+  "href": "/docs/api/langchain/AgentTurnResult",
+  "file": "symbols/langchain/AgentTurnResult.json",
+  "source": "packages/langchain/src/agent-adapter.ts",
+  "summary": "The settled shape of one non-streaming agent turn.",
+  "typeOnly": true,
+  "importStatement": "import type { AgentTurnResult } from \"@b4run/langchain\"",
+  "signatures": [
+    "export interface AgentTurnResult {\n  readonly output: unknown;\n  readonly parked: boolean;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "output",
+      "anchor": "member-output",
+      "signature": "readonly output: unknown;",
+      "description": "Payload of the turn's `done` chunk — the graph's final state."
+    },
+    {
+      "name": "parked",
+      "anchor": "member-parked",
+      "signature": "readonly parked: boolean;",
+      "description": "True when the turn PARKED on a HITL interrupt instead of completing. A\nparked turn ran no further model work: the human's decision arrives on a\nlater resume invocation, which settles the run."
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

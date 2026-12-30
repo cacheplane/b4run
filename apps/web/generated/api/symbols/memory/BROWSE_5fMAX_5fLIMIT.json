@@ -1,0 +1,23 @@
+{
+  "id": "@b4run/memory#BROWSE_MAX_LIMIT",
+  "name": "BROWSE_MAX_LIMIT",
+  "importPath": "@b4run/memory",
+  "kind": "Variable",
+  "href": "/docs/api/memory/BROWSE_5fMAX_5fLIMIT",
+  "file": "symbols/memory/BROWSE_5fMAX_5fLIMIT.json",
+  "source": "packages/memory/src/browse-validate.ts",
+  "summary": "Largest limit the UNTRUSTED boundary accepts. Enforced only when a caller passes maxLimit — in-process callers (the CLI's 10 000-row consolidation scan) are trusted and exempt; the HTTP route is not.",
+  "typeOnly": false,
+  "importStatement": "import { BROWSE_MAX_LIMIT } from \"@b4run/memory\"",
+  "signatures": [
+    "export declare const BROWSE_MAX_LIMIT = 1000;"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": [],
+  "aliases": [
+    "/docs/api/memory/~/browse/BROWSE_5fMAX_5fLIMIT"
+  ]
+}

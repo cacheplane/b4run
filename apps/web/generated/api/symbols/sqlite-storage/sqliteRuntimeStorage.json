@@ -1,0 +1,36 @@
+{
+  "id": "@b4run/sqlite-storage#sqliteRuntimeStorage",
+  "name": "sqliteRuntimeStorage",
+  "importPath": "@b4run/sqlite-storage",
+  "kind": "Function",
+  "href": "/docs/api/sqlite-storage/sqliteRuntimeStorage",
+  "file": "symbols/sqlite-storage/sqliteRuntimeStorage.json",
+  "source": "packages/sqlite-storage/src/runtime/host.ts",
+  "summary": "One installation registered with a trusted execution host at boot. No package-exported scope binder and no request-controlled authorization hook.",
+  "typeOnly": false,
+  "importStatement": "import { sqliteRuntimeStorage } from \"@b4run/sqlite-storage\"",
+  "signatures": [
+    "export declare function sqliteRuntimeStorage(appRoot: string, options?: {\n    readonly replicas?: number;\n    readonly workers?: number;\n}): RuntimeStorageFactory;"
+  ],
+  "links": {
+    "RuntimeStorageFactory": "/docs/api/sdk/~/agent-protocol/RuntimeStorageFactory"
+  },
+  "parameters": [
+    {
+      "name": "appRoot",
+      "optional": false,
+      "type": "string",
+      "description": ""
+    },
+    {
+      "name": "options",
+      "optional": true,
+      "type": "{\n    readonly replicas?: number;\n    readonly workers?: number;\n}",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "RuntimeStorageFactory",
+  "examples": [],
+  "throws": []
+}

@@ -1,0 +1,43 @@
+{
+  "id": "@b4run/sdk/testing#ToolStepFixture",
+  "name": "ToolStepFixture",
+  "importPath": "@b4run/sdk/testing",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/~/testing/ToolStepFixture",
+  "file": "symbols/sdk/~/testing/ToolStepFixture.json",
+  "source": "packages/sdk/src/testing/tool-step-fixtures.ts",
+  "summary": "One contract fixture: an AG-UI event stream paired with the per-call step view (and answer annotations) a conforming consumer must end with.",
+  "typeOnly": true,
+  "importStatement": "import type { ToolStepFixture } from \"@b4run/sdk/testing\"",
+  "signatures": [
+    "export interface ToolStepFixture {\n  readonly events: readonly ToolStepFixtureEvent[];\n  readonly expected: {\n          readonly steps: Readonly<Record<string, B4ToolStep>>;\n          readonly answers?: Readonly<Record<string, B4AnswerAnnotations>>;\n      };\n  readonly name: string;\n}"
+  ],
+  "links": {
+    "ToolStepFixtureEvent": "/docs/api/sdk/~/testing/ToolStepFixtureEvent",
+    "B4ToolStep": "/docs/api/sdk/B4ToolStep",
+    "B4AnswerAnnotations": "/docs/api/sdk/B4AnswerAnnotations"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "events",
+      "anchor": "member-events",
+      "signature": "readonly events: readonly ToolStepFixtureEvent[];",
+      "description": ""
+    },
+    {
+      "name": "expected",
+      "anchor": "member-expected",
+      "signature": "readonly expected: {\n        readonly steps: Readonly<Record<string, B4ToolStep>>;\n        readonly answers?: Readonly<Record<string, B4AnswerAnnotations>>;\n    };",
+      "description": ""
+    },
+    {
+      "name": "name",
+      "anchor": "member-name",
+      "signature": "readonly name: string;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

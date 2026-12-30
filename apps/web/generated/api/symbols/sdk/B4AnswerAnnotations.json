@@ -1,0 +1,47 @@
+{
+  "id": "@b4run/sdk#B4AnswerAnnotations",
+  "name": "B4AnswerAnnotations",
+  "importPath": "@b4run/sdk",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/B4AnswerAnnotations",
+  "file": "symbols/sdk/B4AnswerAnnotations.json",
+  "source": "packages/sdk/src/tool-step.ts",
+  "summary": "Annotations on a final answer (b4.answer).",
+  "typeOnly": true,
+  "importStatement": "import type { B4AnswerAnnotations } from \"@b4run/sdk\"",
+  "signatures": [
+    "export interface B4AnswerAnnotations {\n  readonly attribution?: ReadonlyArray<{\n          readonly provider: \"google\";\n          readonly kind: \"search-suggestions\" | \"maps\";\n          readonly html?: string;\n          readonly widgetToken?: string;\n          readonly mustRender: true;\n      }>;\n  readonly citations?: ReadonlyArray<{\n          readonly sourceId: string;\n          readonly quote?: string;\n          readonly block?: number;\n          readonly start?: number;\n          readonly end?: number;\n      }>;\n  readonly sources?: readonly B4StepSource[];\n  readonly v: 1;\n}"
+  ],
+  "links": {
+    "B4StepSource": "/docs/api/sdk/B4StepSource"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "attribution",
+      "anchor": "member-attribution",
+      "signature": "readonly attribution?: ReadonlyArray<{\n        readonly provider: \"google\";\n        readonly kind: \"search-suggestions\" | \"maps\";\n        readonly html?: string;\n        readonly widgetToken?: string;\n        readonly mustRender: true;\n    }>;",
+      "description": ""
+    },
+    {
+      "name": "citations",
+      "anchor": "member-citations",
+      "signature": "readonly citations?: ReadonlyArray<{\n        readonly sourceId: string;\n        readonly quote?: string;\n        readonly block?: number;\n        readonly start?: number;\n        readonly end?: number;\n    }>;",
+      "description": ""
+    },
+    {
+      "name": "sources",
+      "anchor": "member-sources",
+      "signature": "readonly sources?: readonly B4StepSource[];",
+      "description": "Grounding that comes with no tool call (Gemini, Nova)."
+    },
+    {
+      "name": "v",
+      "anchor": "member-v",
+      "signature": "readonly v: 1;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

@@ -1,0 +1,21 @@
+{
+  "id": "@b4run/sdk#createApprovalGrant",
+  "name": "createApprovalGrant",
+  "importPath": "@b4run/sdk",
+  "kind": "Function",
+  "href": "/docs/api/sdk/createApprovalGrant",
+  "file": "symbols/sdk/createApprovalGrant.json",
+  "source": "packages/sdk/src/interrupt-grants.ts",
+  "summary": "Mint one grant: 32 CSPRNG bytes, base64url, prefixed. Returns plaintext + hash.",
+  "typeOnly": false,
+  "importStatement": "import { createApprovalGrant } from \"@b4run/sdk\"",
+  "signatures": [
+    "export declare function createApprovalGrant(): Promise<{\n    readonly grant: string;\n    readonly tokenHash: string;\n}>;"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "returns": "Promise<{\n    readonly grant: string;\n    readonly tokenHash: string;\n}>",
+  "examples": [],
+  "throws": []
+}

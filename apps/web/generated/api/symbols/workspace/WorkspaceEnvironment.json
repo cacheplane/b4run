@@ -1,0 +1,33 @@
+{
+  "id": "@b4run/workspace#WorkspaceEnvironment",
+  "name": "WorkspaceEnvironment",
+  "importPath": "@b4run/workspace",
+  "kind": "Interface",
+  "href": "/docs/api/workspace/WorkspaceEnvironment",
+  "file": "symbols/workspace/WorkspaceEnvironment.json",
+  "source": "packages/workspace/src/managed-workspace.ts",
+  "summary": "Bind an immutable environment identity to provider, account, and scope.",
+  "typeOnly": true,
+  "importStatement": "import type { WorkspaceEnvironment } from \"@b4run/workspace\"",
+  "signatures": [
+    "export interface WorkspaceEnvironment {\n  readonly binding: {\n          readonly provider: string;\n          readonly scope: string;\n          readonly account: string;\n      };\n  readonly identity: string;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "binding",
+      "anchor": "member-binding",
+      "signature": "readonly binding: {\n        readonly provider: string;\n        readonly scope: string;\n        readonly account: string;\n    };",
+      "description": ""
+    },
+    {
+      "name": "identity",
+      "anchor": "member-identity",
+      "signature": "readonly identity: string;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

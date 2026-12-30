@@ -1,0 +1,35 @@
+{
+  "id": "@b4run/sdk#GoogleWebSearchOptions",
+  "name": "GoogleWebSearchOptions",
+  "importPath": "@b4run/sdk",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/GoogleWebSearchOptions",
+  "file": "symbols/sdk/GoogleWebSearchOptions.json",
+  "source": "packages/sdk/src/built-in-tools.ts",
+  "summary": "Google Search grounding configuration in Google's native camelCase form. Applications must render returned Search Suggestions HTML unchanged beside the full answer, at full width, without tracking or modifying its links.",
+  "typeOnly": true,
+  "importStatement": "import type { GoogleWebSearchOptions } from \"@b4run/sdk\"",
+  "signatures": [
+    "export interface GoogleWebSearchOptions extends NativeBuiltInToolOptions {\n  readonly excludeDomains?: readonly string[];\n  readonly timeRangeFilter?: {\n          readonly startTime?: string;\n          readonly endTime?: string;\n      };\n}"
+  ],
+  "links": {
+    "NativeBuiltInToolOptions": "/docs/api/sdk/NativeBuiltInToolOptions"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "excludeDomains",
+      "anchor": "member-excludeDomains",
+      "signature": "readonly excludeDomains?: readonly string[];",
+      "description": ""
+    },
+    {
+      "name": "timeRangeFilter",
+      "anchor": "member-timeRangeFilter",
+      "signature": "readonly timeRangeFilter?: {\n        readonly startTime?: string;\n        readonly endTime?: string;\n    };",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

@@ -1,0 +1,31 @@
+{
+  "id": "@b4run/postgres-storage#createPostgresPermissionsStore",
+  "name": "createPostgresPermissionsStore",
+  "importPath": "@b4run/postgres-storage",
+  "kind": "Function",
+  "href": "/docs/api/postgres-storage/createPostgresPermissionsStore",
+  "file": "symbols/postgres-storage/createPostgresPermissionsStore.json",
+  "source": "packages/postgres-storage/src/permissions.ts",
+  "summary": "A Postgres-backed permissions store. PermissionsStore.match() is SYNCHRONOUS — it is called from inside tool execution and cannot await a query — so this store is a cache with async hydration: load() pulls the runtime grants into memory, match() reads memory and delegates the decision to matchPermission (the same function the file store uses, so deny-wins / prefix-except-\"tool\" semantics cannot drift), and addAllow writes the row and updates the map in the same call. The row-per-grant insert is atomic, so the file store's in-process write queue disappears; and because grants live in a shared table, a second instance sees them after its next load() — the thing a per-process permissions.json cannot do.",
+  "typeOnly": false,
+  "importStatement": "import { createPostgresPermissionsStore } from \"@b4run/postgres-storage\"",
+  "signatures": [
+    "export declare function createPostgresPermissionsStore(options?: PostgresPermissionsStoreOptions): PostgresPermissionsStore;"
+  ],
+  "links": {
+    "PostgresPermissionsStoreOptions": "/docs/api/postgres-storage/PostgresPermissionsStoreOptions",
+    "PostgresPermissionsStore": "/docs/api/postgres-storage/PostgresPermissionsStore"
+  },
+  "parameters": [
+    {
+      "name": "options",
+      "optional": true,
+      "type": "PostgresPermissionsStoreOptions",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "PostgresPermissionsStore",
+  "examples": [],
+  "throws": []
+}

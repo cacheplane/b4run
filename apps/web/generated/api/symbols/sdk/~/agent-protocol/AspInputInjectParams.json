@@ -1,0 +1,23 @@
+{
+  "id": "@b4run/sdk/agent-protocol#AspInputInjectParams",
+  "name": "AspInputInjectParams",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/AspInputInjectParams",
+  "file": "symbols/sdk/~/agent-protocol/AspInputInjectParams.json",
+  "source": "packages/sdk/src/agent-protocol/types.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { AspInputInjectParams } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type AspInputInjectParams = {\n    readonly namespace: AspNamespace;\n    readonly message: AspInputMessage;\n};"
+  ],
+  "links": {
+    "AspNamespace": "/docs/api/sdk/~/agent-protocol/AspNamespace",
+    "AspInputMessage": "/docs/api/sdk/~/agent-protocol/AspInputMessage"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

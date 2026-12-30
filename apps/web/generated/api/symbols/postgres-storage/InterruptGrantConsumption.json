@@ -1,0 +1,25 @@
+{
+  "id": "@b4run/postgres-storage#InterruptGrantConsumption",
+  "name": "InterruptGrantConsumption",
+  "importPath": "@b4run/postgres-storage",
+  "kind": "TypeAlias",
+  "href": "/docs/api/postgres-storage/InterruptGrantConsumption",
+  "file": "symbols/postgres-storage/InterruptGrantConsumption.json",
+  "source": "packages/postgres-storage/src/interrupt-grants.ts",
+  "summary": "The outcome of a conditional consume. See PostgresInterruptGrantStore.consume.",
+  "typeOnly": true,
+  "importStatement": "import type { InterruptGrantConsumption } from \"@b4run/postgres-storage\"",
+  "signatures": [
+    "export type InterruptGrantConsumption = {\n    readonly outcome: \"consumed\";\n    readonly record: InterruptGrantRecord;\n} | {\n    readonly outcome: \"already_consumed\";\n    readonly record: InterruptGrantRecord;\n} | {\n    readonly outcome: \"voided\";\n    readonly record: InterruptGrantRecord;\n} | {\n    readonly outcome: \"missing\";\n};"
+  ],
+  "links": {
+    "InterruptGrantRecord": "/docs/api/postgres-storage/InterruptGrantRecord"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": [],
+  "aliases": [
+    "/docs/api/postgres-storage/~/node/InterruptGrantConsumption"
+  ]
+}

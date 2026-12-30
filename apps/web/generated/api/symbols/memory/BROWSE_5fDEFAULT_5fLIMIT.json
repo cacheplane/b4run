@@ -1,0 +1,23 @@
+{
+  "id": "@b4run/memory#BROWSE_DEFAULT_LIMIT",
+  "name": "BROWSE_DEFAULT_LIMIT",
+  "importPath": "@b4run/memory",
+  "kind": "Variable",
+  "href": "/docs/api/memory/BROWSE_5fDEFAULT_5fLIMIT",
+  "file": "symbols/memory/BROWSE_5fDEFAULT_5fLIMIT.json",
+  "source": "packages/memory/src/browse-validate.ts",
+  "summary": "Applied by the stores when limit is absent.",
+  "typeOnly": false,
+  "importStatement": "import { BROWSE_DEFAULT_LIMIT } from \"@b4run/memory\"",
+  "signatures": [
+    "export declare const BROWSE_DEFAULT_LIMIT = 50;"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": [],
+  "aliases": [
+    "/docs/api/memory/~/browse/BROWSE_5fDEFAULT_5fLIMIT"
+  ]
+}

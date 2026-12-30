@@ -1,0 +1,23 @@
+{
+  "id": "@b4run/sdk#MiddlewareHandler",
+  "name": "MiddlewareHandler",
+  "importPath": "@b4run/sdk",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/MiddlewareHandler",
+  "file": "symbols/sdk/MiddlewareHandler.json",
+  "source": "packages/sdk/src/middleware.ts",
+  "summary": "The per-request decision: the function form of a middleware.",
+  "typeOnly": true,
+  "importStatement": "import type { MiddlewareHandler } from \"@b4run/sdk\"",
+  "signatures": [
+    "export type MiddlewareHandler = (req: MiddlewareRequest) => Promise<MiddlewareResult> | MiddlewareResult;"
+  ],
+  "links": {
+    "MiddlewareRequest": "/docs/api/sdk/MiddlewareRequest",
+    "MiddlewareResult": "/docs/api/sdk/MiddlewareResult"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

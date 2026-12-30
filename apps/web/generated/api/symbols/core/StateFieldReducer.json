@@ -1,0 +1,20 @@
+{
+  "id": "@b4run/core#StateFieldReducer",
+  "name": "StateFieldReducer",
+  "importPath": "@b4run/core",
+  "kind": "TypeAlias",
+  "href": "/docs/api/core/StateFieldReducer",
+  "file": "symbols/core/StateFieldReducer.json",
+  "source": "packages/core/src/types.ts",
+  "summary": "Name a built-in state reducer.",
+  "typeOnly": true,
+  "importStatement": "import type { StateFieldReducer } from \"@b4run/core\"",
+  "signatures": [
+    "export type StateFieldReducer = \"append\" | \"replace\";"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

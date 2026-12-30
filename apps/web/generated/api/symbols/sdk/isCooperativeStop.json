@@ -1,0 +1,30 @@
+{
+  "id": "@b4run/sdk#isCooperativeStop",
+  "name": "isCooperativeStop",
+  "importPath": "@b4run/sdk",
+  "kind": "Function",
+  "href": "/docs/api/sdk/isCooperativeStop",
+  "file": "symbols/sdk/isCooperativeStop.json",
+  "source": "packages/sdk/src/cooperative-stop.ts",
+  "summary": "Distinguish the owned Stop outcome from an independent error.",
+  "typeOnly": false,
+  "importStatement": "import { isCooperativeStop } from \"@b4run/sdk\"",
+  "signatures": [
+    "export declare function isCooperativeStop(error: unknown): error is CooperativeStopError;"
+  ],
+  "links": {
+    "CooperativeStopError": "/docs/api/sdk/CooperativeStopError"
+  },
+  "parameters": [
+    {
+      "name": "error",
+      "optional": false,
+      "type": "unknown",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "error is CooperativeStopError",
+  "examples": [],
+  "throws": []
+}

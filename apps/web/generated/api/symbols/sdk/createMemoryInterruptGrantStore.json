@@ -1,0 +1,23 @@
+{
+  "id": "@b4run/sdk#createMemoryInterruptGrantStore",
+  "name": "createMemoryInterruptGrantStore",
+  "importPath": "@b4run/sdk",
+  "kind": "Function",
+  "href": "/docs/api/sdk/createMemoryInterruptGrantStore",
+  "file": "symbols/sdk/createMemoryInterruptGrantStore.json",
+  "source": "packages/sdk/src/interrupt-grants.ts",
+  "summary": "In-process InterruptGrantStore. Not a mock: it enforces the same atomicity the SQL stores do (single-threaded JS gives it for free) and answers the same conformance suite. Used by the testing harness and by any runtime with no durable store configured.",
+  "typeOnly": false,
+  "importStatement": "import { createMemoryInterruptGrantStore } from \"@b4run/sdk\"",
+  "signatures": [
+    "export declare function createMemoryInterruptGrantStore(): InterruptGrantStore;"
+  ],
+  "links": {
+    "InterruptGrantStore": "/docs/api/sdk/InterruptGrantStore"
+  },
+  "parameters": [],
+  "members": [],
+  "returns": "InterruptGrantStore",
+  "examples": [],
+  "throws": []
+}

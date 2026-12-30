@@ -1,0 +1,42 @@
+{
+  "id": "@b4run/workspace#SourceFileInput",
+  "name": "SourceFileInput",
+  "importPath": "@b4run/workspace",
+  "kind": "Interface",
+  "href": "/docs/api/workspace/SourceFileInput",
+  "file": "symbols/workspace/SourceFileInput.json",
+  "source": "packages/workspace/src/source-bundle.ts",
+  "summary": "Supply exact file bytes and executable metadata.",
+  "typeOnly": true,
+  "importStatement": "import type { SourceFileInput } from \"@b4run/workspace\"",
+  "signatures": [
+    "export interface SourceFileInput {\n  readonly bytes: Uint8Array;\n  readonly executable: boolean;\n  readonly path: string;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "bytes",
+      "anchor": "member-bytes",
+      "signature": "readonly bytes: Uint8Array;",
+      "description": ""
+    },
+    {
+      "name": "executable",
+      "anchor": "member-executable",
+      "signature": "readonly executable: boolean;",
+      "description": ""
+    },
+    {
+      "name": "path",
+      "anchor": "member-path",
+      "signature": "readonly path: string;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": [],
+  "aliases": [
+    "/docs/api/workspace/~/node/SourceFileInput"
+  ]
+}

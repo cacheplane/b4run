@@ -1,0 +1,23 @@
+{
+  "id": "@b4run/testing#script",
+  "name": "script",
+  "importPath": "@b4run/testing",
+  "kind": "Function",
+  "href": "/docs/api/testing/script",
+  "file": "symbols/testing/script.json",
+  "source": "packages/testing/src/fixture-builder.ts",
+  "summary": "Start a fixture script.",
+  "typeOnly": false,
+  "importStatement": "import { script } from \"@b4run/testing\"",
+  "signatures": [
+    "export declare function script(): ScriptBuilder;"
+  ],
+  "links": {
+    "ScriptBuilder": "/docs/api/testing/ScriptBuilder"
+  },
+  "parameters": [],
+  "members": [],
+  "returns": "ScriptBuilder",
+  "examples": [],
+  "throws": []
+}

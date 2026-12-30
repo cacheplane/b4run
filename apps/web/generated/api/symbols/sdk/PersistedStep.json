@@ -1,0 +1,68 @@
+{
+  "id": "@b4run/sdk#PersistedStep",
+  "name": "PersistedStep",
+  "importPath": "@b4run/sdk",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/PersistedStep",
+  "file": "symbols/sdk/PersistedStep.json",
+  "source": "packages/sdk/src/persisted-turn.ts",
+  "summary": "The step a ToolMessage carries for a restored thread (spec §2.1). Times are ISO strings. denied is a call a gate blocked, persisted on a success ToolMessage: not a failure, never a success label.",
+  "deprecated": "Use `B4ToolStep` and read it with `readToolStep`.",
+  "typeOnly": true,
+  "importStatement": "import type { PersistedStep } from \"@b4run/sdk\"",
+  "signatures": [
+    "export interface PersistedStep {\n  readonly decision?: GateDecision;\n  readonly icon?: ToolDisplayIcon;\n  readonly label?: string;\n  readonly settledAt: string;\n  readonly sources?: readonly ToolDisplaySource[];\n  readonly startedAt: string;\n  readonly status: \"completed\" | \"failed\" | \"denied\";\n}"
+  ],
+  "links": {
+    "ToolDisplayIcon": "/docs/api/sdk/ToolDisplayIcon",
+    "ToolDisplaySource": "/docs/api/sdk/ToolDisplaySource",
+    "GateDecision": "/docs/api/sdk/GateDecision"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "decision",
+      "anchor": "member-decision",
+      "signature": "readonly decision?: GateDecision;",
+      "description": ""
+    },
+    {
+      "name": "icon",
+      "anchor": "member-icon",
+      "signature": "readonly icon?: ToolDisplayIcon;",
+      "description": ""
+    },
+    {
+      "name": "label",
+      "anchor": "member-label",
+      "signature": "readonly label?: string;",
+      "description": ""
+    },
+    {
+      "name": "settledAt",
+      "anchor": "member-settledAt",
+      "signature": "readonly settledAt: string;",
+      "description": ""
+    },
+    {
+      "name": "sources",
+      "anchor": "member-sources",
+      "signature": "readonly sources?: readonly ToolDisplaySource[];",
+      "description": ""
+    },
+    {
+      "name": "startedAt",
+      "anchor": "member-startedAt",
+      "signature": "readonly startedAt: string;",
+      "description": ""
+    },
+    {
+      "name": "status",
+      "anchor": "member-status",
+      "signature": "readonly status: \"completed\" | \"failed\" | \"denied\";",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

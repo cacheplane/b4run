@@ -1,0 +1,20 @@
+{
+  "id": "@b4run/sdk#ThreadAccessRequestedWorkspace",
+  "name": "ThreadAccessRequestedWorkspace",
+  "importPath": "@b4run/sdk",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/ThreadAccessRequestedWorkspace",
+  "file": "symbols/sdk/ThreadAccessRequestedWorkspace.json",
+  "source": "packages/sdk/src/thread-access.ts",
+  "summary": "A workspace a request stages or chooses: see ThreadAccessRequest.requestedWorkspace.",
+  "typeOnly": true,
+  "importStatement": "import type { ThreadAccessRequestedWorkspace } from \"@b4run/sdk\"",
+  "signatures": [
+    "export type ThreadAccessRequestedWorkspace = Readonly<{\n    sourceDigest: string;\n    environmentLinks?: readonly Readonly<{\n        path: string;\n        target: string;\n    }>[];\n    baseline?: \"git\";\n    uploadedBy?: readonly Readonly<Record<string, unknown>>[];\n}>;"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

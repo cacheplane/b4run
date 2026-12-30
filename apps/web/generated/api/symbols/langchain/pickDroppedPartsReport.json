@@ -1,0 +1,30 @@
+{
+  "id": "@b4run/langchain#pickDroppedPartsReport",
+  "name": "pickDroppedPartsReport",
+  "importPath": "@b4run/langchain",
+  "kind": "Function",
+  "href": "/docs/api/langchain/pickDroppedPartsReport",
+  "file": "symbols/langchain/pickDroppedPartsReport.json",
+  "source": "packages/langchain/src/content-parts.ts",
+  "summary": "The report fields of a content_parts_dropped or subagent.content_parts_dropped chunk's data. A subagent's chunk carries the child's identity fields (call_id, subagent, route_id, depth) beside the report, so only the report's own fields are picked out. Every caller that logs a drop goes through this, so the paths cannot drift. Undefined when the data carries no parts list.",
+  "typeOnly": false,
+  "importStatement": "import { pickDroppedPartsReport } from \"@b4run/langchain\"",
+  "signatures": [
+    "export declare function pickDroppedPartsReport(data: unknown): Omit<DroppedPartsReport, \"routeId\"> | undefined;"
+  ],
+  "links": {
+    "DroppedPartsReport": "/docs/api/langchain/DroppedPartsReport"
+  },
+  "parameters": [
+    {
+      "name": "data",
+      "optional": false,
+      "type": "unknown",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "Omit<DroppedPartsReport, \"routeId\"> | undefined",
+  "examples": [],
+  "throws": []
+}

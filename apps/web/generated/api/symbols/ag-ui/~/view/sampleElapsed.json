@@ -1,0 +1,34 @@
+{
+  "id": "@b4run/ag-ui/view#sampleElapsed",
+  "name": "sampleElapsed",
+  "importPath": "@b4run/ag-ui/view",
+  "kind": "Function",
+  "href": "/docs/api/ag-ui/~/view/sampleElapsed",
+  "file": "symbols/ag-ui/~/view/sampleElapsed.json",
+  "source": "packages/ag-ui/src/view/activity-timing.ts",
+  "summary": "Samples now() into onSample immediately and then once a second until the returned function stops it. The summary line's elapsed time ticks on this.",
+  "typeOnly": false,
+  "importStatement": "import { sampleElapsed } from \"@b4run/ag-ui/view\"",
+  "signatures": [
+    "export declare function sampleElapsed(now: () => number, onSample: (time: number) => void): () => void;"
+  ],
+  "links": {},
+  "parameters": [
+    {
+      "name": "now",
+      "optional": false,
+      "type": "() => number",
+      "description": ""
+    },
+    {
+      "name": "onSample",
+      "optional": false,
+      "type": "(time: number) => void",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "() => void",
+  "examples": [],
+  "throws": []
+}

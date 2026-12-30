@@ -1,0 +1,28 @@
+{
+  "id": "@b4run/core#mintGrantForPark",
+  "name": "mintGrantForPark",
+  "importPath": "@b4run/core",
+  "kind": "Function",
+  "href": "/docs/api/core/mintGrantForPark",
+  "file": "symbols/core/mintGrantForPark.json",
+  "source": "packages/core/src/capabilities/approval-grants.ts",
+  "summary": "Mint the grant for a park, if this run can. Returns the plaintext grant to place in the interrupt envelope, or undefined when grants are off or unavailable under a mode that tolerates their absence. Throws MissingApprovalGrantMinterError under \"required\" with no minter — the fail-closed rule.",
+  "typeOnly": false,
+  "importStatement": "import { mintGrantForPark } from \"@b4run/core\"",
+  "signatures": [
+    "export declare function mintGrantForPark(interruptId: string): Promise<string | undefined>;"
+  ],
+  "links": {},
+  "parameters": [
+    {
+      "name": "interruptId",
+      "optional": false,
+      "type": "string",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "Promise<string | undefined>",
+  "examples": [],
+  "throws": []
+}

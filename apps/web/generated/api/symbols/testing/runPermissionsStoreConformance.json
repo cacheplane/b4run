@@ -1,0 +1,31 @@
+{
+  "id": "@b4run/testing#runPermissionsStoreConformance",
+  "name": "runPermissionsStoreConformance",
+  "importPath": "@b4run/testing",
+  "kind": "Function",
+  "href": "/docs/api/testing/runPermissionsStoreConformance",
+  "file": "symbols/testing/runPermissionsStoreConformance.json",
+  "source": "packages/testing/src/permissions-conformance.ts",
+  "summary": "The contract every PermissionsStore must satisfy. Run against the file-backed node store (tmpdir, always) and any other backend (e.g. Postgres, gated) so they cannot drift. Pass vitest's describe; makeStore returns a FRESH store — no config entries beyond init.config, no prior runtime grants. Runtime grants are seeded through addAllow rather than by writing the backing store directly: that is the only portable way to reach the \"runtime\" half of the state machine, since where those entries live (a JSON file, a table) is exactly what differs between backends.",
+  "typeOnly": false,
+  "importStatement": "import { runPermissionsStoreConformance } from \"@b4run/testing\"",
+  "signatures": [
+    "export declare function runPermissionsStoreConformance(opts: {\n    readonly name: string;\n    readonly makeStore: (init: PermissionsStoreInit) => Promise<PermissionsStore> | PermissionsStore;\n    readonly describe: (name: string, fn: () => void) => void;\n    readonly close?: (store: PermissionsStore) => Promise<void> | void;\n}): void;"
+  ],
+  "links": {
+    "PermissionsStoreInit": "/docs/api/testing/PermissionsStoreInit",
+    "PermissionsStore": "/docs/api/permissions/PermissionsStore"
+  },
+  "parameters": [
+    {
+      "name": "opts",
+      "optional": false,
+      "type": "{\n    readonly name: string;\n    readonly makeStore: (init: PermissionsStoreInit) => Promise<PermissionsStore> | PermissionsStore;\n    readonly describe: (name: string, fn: () => void) => void;\n    readonly close?: (store: PermissionsStore) => Promise<void> | void;\n}",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "void",
+  "examples": [],
+  "throws": []
+}

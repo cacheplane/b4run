@@ -1,0 +1,73 @@
+{
+  "id": "@b4run/core#ResolveGuardedSubagentArgs",
+  "name": "ResolveGuardedSubagentArgs",
+  "importPath": "@b4run/core",
+  "kind": "Interface",
+  "href": "/docs/api/core/ResolveGuardedSubagentArgs",
+  "file": "symbols/core/ResolveGuardedSubagentArgs.json",
+  "source": "packages/core/src/subagents/policy.ts",
+  "summary": "Configure guarded subagent resolution.",
+  "typeOnly": true,
+  "importStatement": "import type { ResolveGuardedSubagentArgs } from \"@b4run/core\"",
+  "signatures": [
+    "export interface ResolveGuardedSubagentArgs<T> {\n  readonly callId: string;\n  readonly input: string;\n  readonly interruptCapable: boolean;\n  readonly name: string;\n  readonly permissions?: PermissionsStore;\n  readonly registry: readonly ResolvedSubagent[];\n  readonly resolve: (entry: ResolvedSubagent) => Promise<T>;\n  readonly runtime: Omit<DelegationContext, \"subagentName\" | \"subagentRouteId\">;\n}"
+  ],
+  "links": {
+    "ResolvedSubagent": "/docs/api/core/ResolvedSubagent",
+    "DelegationContext": "/docs/api/sdk/DelegationContext",
+    "PermissionsStore": "/docs/api/permissions/PermissionsStore"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "callId",
+      "anchor": "member-callId",
+      "signature": "readonly callId: string;",
+      "description": ""
+    },
+    {
+      "name": "input",
+      "anchor": "member-input",
+      "signature": "readonly input: string;",
+      "description": ""
+    },
+    {
+      "name": "interruptCapable",
+      "anchor": "member-interruptCapable",
+      "signature": "readonly interruptCapable: boolean;",
+      "description": ""
+    },
+    {
+      "name": "name",
+      "anchor": "member-name",
+      "signature": "readonly name: string;",
+      "description": ""
+    },
+    {
+      "name": "permissions",
+      "anchor": "member-permissions",
+      "signature": "readonly permissions?: PermissionsStore;",
+      "description": ""
+    },
+    {
+      "name": "registry",
+      "anchor": "member-registry",
+      "signature": "readonly registry: readonly ResolvedSubagent[];",
+      "description": ""
+    },
+    {
+      "name": "resolve",
+      "anchor": "member-resolve",
+      "signature": "readonly resolve: (entry: ResolvedSubagent) => Promise<T>;",
+      "description": ""
+    },
+    {
+      "name": "runtime",
+      "anchor": "member-runtime",
+      "signature": "readonly runtime: Omit<DelegationContext, \"subagentName\" | \"subagentRouteId\">;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

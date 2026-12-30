@@ -1,0 +1,42 @@
+{
+  "id": "@b4run/ag-ui/copilotkit-runtime#ForwardIdentityOptions",
+  "name": "ForwardIdentityOptions",
+  "importPath": "@b4run/ag-ui/copilotkit-runtime",
+  "kind": "Interface",
+  "href": "/docs/api/ag-ui/~/copilotkit-runtime/ForwardIdentityOptions",
+  "file": "symbols/ag-ui/~/copilotkit-runtime/ForwardIdentityOptions.json",
+  "source": "packages/ag-ui/src/forward-identity.ts",
+  "summary": "Forward the current caller to a B4.run server from a server-side AG-UI client: a CopilotKit runtime route, or any proxy that talks to B4.run on a browser's behalf. The hop from that route to B4.run is server-to-server, so the route can vouch for who the browser is: it sends the caller's identity in headers it alone sets (alongside a shared secret, typically), and the B4.run app's src/auth.ts checks the secret and reads the identity. Two things make that safe, and this wrapper does both on every upstream call: - **Strip.** CopilotKit copies the browser's authorization and x-* headers onto the agent for a run, so a browser could send the identity headers itself. Every declared header is deleted from whatever the call carried before anything is set. - **Set.** resolve() supplies the current request's values. It is called per upstream call, because the agent and runner are shared across requests: read the caller from request-scoped state, such as an AsyncLocalStorage the route's handler runs inside. Hand the returned fetch to both B4HttpAgent (runs) and createB4AgentRunner (thread replay), so neither path can forget it.",
+  "typeOnly": true,
+  "importStatement": "import type { ForwardIdentityOptions } from \"@b4run/ag-ui/copilotkit-runtime\"",
+  "signatures": [
+    "export interface ForwardIdentityOptions {\n  readonly fetch?: typeof fetch;\n  readonly headers: readonly string[];\n  readonly resolve: () => Readonly<Record<string, string>> | undefined;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "fetch",
+      "anchor": "member-fetch",
+      "signature": "readonly fetch?: typeof fetch;",
+      "description": "The fetch to wrap. Defaults to `globalThis.fetch`."
+    },
+    {
+      "name": "headers",
+      "anchor": "member-headers",
+      "signature": "readonly headers: readonly string[];",
+      "description": "The header names this forwarding owns, case-insensitive. Each is always\nstripped from what the call carried, whether or not `resolve` sets it.\n\nOn a LangSmith deployment, do not use `x-*` names for a secret: LangGraph\ncopies `x-*` request headers into the stored thread config."
+    },
+    {
+      "name": "resolve",
+      "anchor": "member-resolve",
+      "signature": "readonly resolve: () => Readonly<Record<string, string>> | undefined;",
+      "description": "The current caller's header values, or `undefined` to send none (the\nB4.run app then sees an anonymous request). Every key must be one of\n`headers`."
+    }
+  ],
+  "examples": [],
+  "throws": [],
+  "aliases": [
+    "/docs/api/ag-ui/~/client/ForwardIdentityOptions"
+  ]
+}

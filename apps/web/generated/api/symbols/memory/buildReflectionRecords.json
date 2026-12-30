@@ -1,0 +1,50 @@
+{
+  "id": "@b4run/memory#buildReflectionRecords",
+  "name": "buildReflectionRecords",
+  "importPath": "@b4run/memory",
+  "kind": "Function",
+  "href": "/docs/api/memory/buildReflectionRecords",
+  "file": "symbols/memory/buildReflectionRecords.json",
+  "source": "packages/memory/src/distill.ts",
+  "summary": "The id hashes (namespace, coveredUntil, insight) — so the SAME insight text in the SAME pass is one record, not two (the engine's put dedupes it), while a later pass with a newer watermark restates it as a distinct record.",
+  "typeOnly": false,
+  "importStatement": "import { buildReflectionRecords } from \"@b4run/memory\"",
+  "signatures": [
+    "export declare function buildReflectionRecords(input: ReflectionInput, insights: readonly ReflectionInsight[], now: string, opts: {\n    readonly status: \"candidate\" | \"active\";\n}): MemoryRecord[];"
+  ],
+  "links": {
+    "ReflectionInput": "/docs/api/memory/ReflectionInput",
+    "ReflectionInsight": "/docs/api/memory/ReflectionInsight",
+    "MemoryRecord": "/docs/api/memory/MemoryRecord"
+  },
+  "parameters": [
+    {
+      "name": "input",
+      "optional": false,
+      "type": "ReflectionInput",
+      "description": ""
+    },
+    {
+      "name": "insights",
+      "optional": false,
+      "type": "readonly ReflectionInsight[]",
+      "description": ""
+    },
+    {
+      "name": "now",
+      "optional": false,
+      "type": "string",
+      "description": ""
+    },
+    {
+      "name": "opts",
+      "optional": false,
+      "type": "{\n    readonly status: \"candidate\" | \"active\";\n}",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "MemoryRecord[]",
+  "examples": [],
+  "throws": []
+}

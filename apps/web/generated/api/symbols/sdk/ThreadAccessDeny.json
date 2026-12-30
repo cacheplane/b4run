@@ -1,0 +1,39 @@
+{
+  "id": "@b4run/sdk#ThreadAccessDeny",
+  "name": "ThreadAccessDeny",
+  "importPath": "@b4run/sdk",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/ThreadAccessDeny",
+  "file": "symbols/sdk/ThreadAccessDeny.json",
+  "source": "packages/sdk/src/thread-access.ts",
+  "summary": "Express a deny decision with an optional status and body.",
+  "typeOnly": true,
+  "importStatement": "import type { ThreadAccessDeny } from \"@b4run/sdk\"",
+  "signatures": [
+    "export interface ThreadAccessDeny {\n  readonly body?: unknown;\n  readonly decision: \"deny\";\n  readonly status?: 403 | 404;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "body",
+      "anchor": "member-body",
+      "signature": "readonly body?: unknown;",
+      "description": "Native response body. Standard endpoints ignore it to conceal denials.\nThere is deliberately no present-but-undefined distinction: `undefined`\ncannot be serialized (`Response.json(undefined)` throws), so the only thing\nsuch a distinction could express is a 500."
+    },
+    {
+      "name": "decision",
+      "anchor": "member-decision",
+      "signature": "readonly decision: \"deny\";",
+      "description": ""
+    },
+    {
+      "name": "status",
+      "anchor": "member-status",
+      "signature": "readonly status?: 403 | 404;",
+      "description": "Native status override. Standard endpoints conceal policy denials as 404."
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

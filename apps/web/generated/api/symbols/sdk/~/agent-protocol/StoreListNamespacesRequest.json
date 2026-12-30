@@ -1,0 +1,20 @@
+{
+  "id": "@b4run/sdk/agent-protocol#StoreListNamespacesRequest",
+  "name": "StoreListNamespacesRequest",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/StoreListNamespacesRequest",
+  "file": "symbols/sdk/~/agent-protocol/StoreListNamespacesRequest.json",
+  "source": "packages/sdk/src/agent-protocol/types.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { StoreListNamespacesRequest } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type StoreListNamespacesRequest = {\n    readonly prefix?: readonly string[];\n    readonly suffix?: readonly string[];\n    readonly max_depth?: number;\n    readonly limit?: number;\n    readonly offset?: number;\n    readonly [key: string]: unknown;\n};"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

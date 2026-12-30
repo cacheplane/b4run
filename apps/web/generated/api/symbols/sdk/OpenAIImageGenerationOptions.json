@@ -1,0 +1,77 @@
+{
+  "id": "@b4run/sdk#OpenAIImageGenerationOptions",
+  "name": "OpenAIImageGenerationOptions",
+  "importPath": "@b4run/sdk",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/OpenAIImageGenerationOptions",
+  "file": "symbols/sdk/OpenAIImageGenerationOptions.json",
+  "source": "packages/sdk/src/built-in-tools.ts",
+  "summary": "OpenAI Responses image generation options. Images are generated on the provider.",
+  "typeOnly": true,
+  "importStatement": "import type { OpenAIImageGenerationOptions } from \"@b4run/sdk\"",
+  "signatures": [
+    "export interface OpenAIImageGenerationOptions extends NativeBuiltInToolOptions {\n  readonly background?: \"transparent\" | \"opaque\" | \"auto\";\n  readonly model?: string;\n  readonly moderation?: \"auto\" | \"low\";\n  readonly output_compression?: number;\n  readonly output_format?: \"png\" | \"jpeg\" | \"webp\";\n  readonly partial_images?: number;\n  readonly quality?: \"low\" | \"medium\" | \"high\" | \"auto\";\n  readonly size?: \"1024x1024\" | \"1024x1536\" | \"1536x1024\" | \"auto\";\n  readonly type?: \"image_generation\";\n}"
+  ],
+  "links": {
+    "NativeBuiltInToolOptions": "/docs/api/sdk/NativeBuiltInToolOptions"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "background",
+      "anchor": "member-background",
+      "signature": "readonly background?: \"transparent\" | \"opaque\" | \"auto\";",
+      "description": ""
+    },
+    {
+      "name": "model",
+      "anchor": "member-model",
+      "signature": "readonly model?: string;",
+      "description": ""
+    },
+    {
+      "name": "moderation",
+      "anchor": "member-moderation",
+      "signature": "readonly moderation?: \"auto\" | \"low\";",
+      "description": ""
+    },
+    {
+      "name": "output_compression",
+      "anchor": "member-output_5fcompression",
+      "signature": "readonly output_compression?: number;",
+      "description": ""
+    },
+    {
+      "name": "output_format",
+      "anchor": "member-output_5fformat",
+      "signature": "readonly output_format?: \"png\" | \"jpeg\" | \"webp\";",
+      "description": ""
+    },
+    {
+      "name": "partial_images",
+      "anchor": "member-partial_5fimages",
+      "signature": "readonly partial_images?: number;",
+      "description": ""
+    },
+    {
+      "name": "quality",
+      "anchor": "member-quality",
+      "signature": "readonly quality?: \"low\" | \"medium\" | \"high\" | \"auto\";",
+      "description": ""
+    },
+    {
+      "name": "size",
+      "anchor": "member-size",
+      "signature": "readonly size?: \"1024x1024\" | \"1024x1536\" | \"1536x1024\" | \"auto\";",
+      "description": ""
+    },
+    {
+      "name": "type",
+      "anchor": "member-type",
+      "signature": "readonly type?: \"image_generation\";",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

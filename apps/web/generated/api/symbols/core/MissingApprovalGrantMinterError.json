@@ -1,0 +1,33 @@
+{
+  "id": "@b4run/core#MissingApprovalGrantMinterError",
+  "name": "MissingApprovalGrantMinterError",
+  "importPath": "@b4run/core",
+  "kind": "Class",
+  "href": "/docs/api/core/MissingApprovalGrantMinterError",
+  "file": "symbols/core/MissingApprovalGrantMinterError.json",
+  "source": "packages/core/src/capabilities/approval-grants.ts",
+  "summary": "Thrown at the park site when grants are required and no minter reached this run. Never caught by B4.run: it aborts the turn instead of parking, so the operator sees the misconfiguration rather than an approval prompt that cannot be answered safely.",
+  "typeOnly": false,
+  "importStatement": "import { MissingApprovalGrantMinterError } from \"@b4run/core\"",
+  "signatures": [
+    "export declare class MissingApprovalGrantMinterError extends Error {\n  constructor(interruptId: string);\n  readonly code = \"approval_grant_minter_missing\";\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "constructor",
+      "anchor": "member-constructor",
+      "signature": "constructor(interruptId: string);",
+      "description": "Constructs a new instance of the `MissingApprovalGrantMinterError` class"
+    },
+    {
+      "name": "code",
+      "anchor": "member-code",
+      "signature": "readonly code = \"approval_grant_minter_missing\";",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

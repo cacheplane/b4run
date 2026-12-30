@@ -1,0 +1,33 @@
+{
+  "id": "@b4run/ag-ui#RunContext",
+  "name": "RunContext",
+  "importPath": "@b4run/ag-ui",
+  "kind": "Interface",
+  "href": "/docs/api/ag-ui/RunContext",
+  "file": "symbols/ag-ui/RunContext.json",
+  "source": "packages/ag-ui/src/types.ts",
+  "summary": "Run identity the consumer supplies; never synthesized by the mapper.",
+  "typeOnly": true,
+  "importStatement": "import type { RunContext } from \"@b4run/ag-ui\"",
+  "signatures": [
+    "export interface RunContext {\n  readonly runId: string;\n  readonly threadId: string;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "runId",
+      "anchor": "member-runId",
+      "signature": "readonly runId: string;",
+      "description": ""
+    },
+    {
+      "name": "threadId",
+      "anchor": "member-threadId",
+      "signature": "readonly threadId: string;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

@@ -1,0 +1,23 @@
+{
+  "id": "@b4run/core#createMemoryMarker",
+  "name": "createMemoryMarker",
+  "importPath": "@b4run/core",
+  "kind": "Function",
+  "href": "/docs/api/core/createMemoryMarker",
+  "file": "symbols/core/createMemoryMarker.json",
+  "source": "packages/core/src/capabilities/built-in/memory.ts",
+  "summary": "Long-term memory (L3): contributes recall and remember tools backed by a typed, namespaced memory store, plus a memory-index prompt fragment listing the in-scope memories the agent can recall. Activated only when the CLI supplies context.memory (i.e. the route has a memory.ts). Deterministic: no Date.now()/new Date(); timestamps come from context.memory.now().",
+  "typeOnly": false,
+  "importStatement": "import { createMemoryMarker } from \"@b4run/core\"",
+  "signatures": [
+    "export declare function createMemoryMarker(): CapabilityMarker;"
+  ],
+  "links": {
+    "CapabilityMarker": "/docs/api/core/CapabilityMarker"
+  },
+  "parameters": [],
+  "members": [],
+  "returns": "CapabilityMarker",
+  "examples": [],
+  "throws": []
+}

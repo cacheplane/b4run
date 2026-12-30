@@ -1,0 +1,20 @@
+{
+  "id": "@b4run/sdk/agent-protocol#AspCheckpointRef",
+  "name": "AspCheckpointRef",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/AspCheckpointRef",
+  "file": "symbols/sdk/~/agent-protocol/AspCheckpointRef.json",
+  "source": "packages/sdk/src/agent-protocol/types.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { AspCheckpointRef } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type AspCheckpointRef = {\n    readonly id: string;\n    readonly ns?: string;\n};"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

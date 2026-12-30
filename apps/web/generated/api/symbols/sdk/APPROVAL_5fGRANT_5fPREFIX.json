@@ -1,0 +1,20 @@
+{
+  "id": "@b4run/sdk#APPROVAL_GRANT_PREFIX",
+  "name": "APPROVAL_GRANT_PREFIX",
+  "importPath": "@b4run/sdk",
+  "kind": "Variable",
+  "href": "/docs/api/sdk/APPROVAL_5fGRANT_5fPREFIX",
+  "file": "symbols/sdk/APPROVAL_5fGRANT_5fPREFIX.json",
+  "source": "packages/sdk/src/interrupt-grants.ts",
+  "summary": "Grants are prefixed so one is recognizable in a log or a bug report.",
+  "typeOnly": false,
+  "importStatement": "import { APPROVAL_GRANT_PREFIX } from \"@b4run/sdk\"",
+  "signatures": [
+    "export declare const APPROVAL_GRANT_PREFIX = \"b4ag_\";"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

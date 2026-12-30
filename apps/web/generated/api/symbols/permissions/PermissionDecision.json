@@ -1,0 +1,20 @@
+{
+  "id": "@b4run/permissions#PermissionDecision",
+  "name": "PermissionDecision",
+  "importPath": "@b4run/permissions",
+  "kind": "TypeAlias",
+  "href": "/docs/api/permissions/PermissionDecision",
+  "file": "symbols/permissions/PermissionDecision.json",
+  "source": "packages/permissions/src/types.ts",
+  "summary": "Name an interrupt resume decision.",
+  "typeOnly": true,
+  "importStatement": "import type { PermissionDecision } from \"@b4run/permissions\"",
+  "signatures": [
+    "export type PermissionDecision = \"once\" | \"always\" | \"deny\";"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

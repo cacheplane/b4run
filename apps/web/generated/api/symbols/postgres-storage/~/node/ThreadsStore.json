@@ -1,0 +1,64 @@
+{
+  "id": "@b4run/postgres-storage/node#ThreadsStore",
+  "name": "ThreadsStore",
+  "importPath": "@b4run/postgres-storage/node",
+  "kind": "Interface",
+  "href": "/docs/api/postgres-storage/~/node/ThreadsStore",
+  "file": "symbols/postgres-storage/~/node/ThreadsStore.json",
+  "source": "packages/postgres-storage/src/threads.ts",
+  "summary": "The threads contract, declared structurally here rather than imported from @b4run/sqlite-storage. Identical shape, so either store satisfies the other's type — but this package's emitted .d.ts must not point published consumers at a Node-only sqlite package to get its types.",
+  "typeOnly": true,
+  "importStatement": "import type { ThreadsStore } from \"@b4run/postgres-storage/node\"",
+  "signatures": [
+    "export interface ThreadsStore {\n  createThread(input: CreateThreadInput): Promise<Thread>;\n  deleteThread(threadId: string): Promise<void>;\n  getThread(threadId: string): Promise<Thread | undefined>;\n  listThreads(): Promise<Thread[]>;\n  updateMetadata(threadId: string, patch: Record<string, unknown>): Promise<void>;\n  updateStatus(threadId: string, status: ThreadStatus): Promise<void>;\n}"
+  ],
+  "links": {
+    "CreateThreadInput": "/docs/api/postgres-storage/~/node/CreateThreadInput",
+    "Thread": "/docs/api/postgres-storage/~/node/Thread",
+    "ThreadStatus": "/docs/api/postgres-storage/~/node/ThreadStatus"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "createThread",
+      "anchor": "member-createThread",
+      "signature": "createThread(input: CreateThreadInput): Promise<Thread>;",
+      "description": ""
+    },
+    {
+      "name": "deleteThread",
+      "anchor": "member-deleteThread",
+      "signature": "deleteThread(threadId: string): Promise<void>;",
+      "description": ""
+    },
+    {
+      "name": "getThread",
+      "anchor": "member-getThread",
+      "signature": "getThread(threadId: string): Promise<Thread | undefined>;",
+      "description": ""
+    },
+    {
+      "name": "listThreads",
+      "anchor": "member-listThreads",
+      "signature": "listThreads(): Promise<Thread[]>;",
+      "description": ""
+    },
+    {
+      "name": "updateMetadata",
+      "anchor": "member-updateMetadata",
+      "signature": "updateMetadata(threadId: string, patch: Record<string, unknown>): Promise<void>;",
+      "description": "Shallow-merge `patch` into the thread's existing metadata. No-op if the\nthread does not exist."
+    },
+    {
+      "name": "updateStatus",
+      "anchor": "member-updateStatus",
+      "signature": "updateStatus(threadId: string, status: ThreadStatus): Promise<void>;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": [],
+  "aliases": [
+    "/docs/api/postgres-storage/ThreadsStore"
+  ]
+}

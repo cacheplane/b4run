@@ -1,0 +1,28 @@
+{
+  "id": "@b4run/langchain#materializeStateSchema",
+  "name": "materializeStateSchema",
+  "importPath": "@b4run/langchain",
+  "kind": "Function",
+  "href": "/docs/api/langchain/materializeStateSchema",
+  "file": "symbols/langchain/materializeStateSchema.json",
+  "source": "packages/langchain/src/state-adapter.ts",
+  "summary": "Build a LangGraph annotation root from resolved state fields.",
+  "typeOnly": false,
+  "importStatement": "import { materializeStateSchema } from \"@b4run/langchain\"",
+  "signatures": [
+    "export declare function materializeStateSchema(fields: readonly ResolvedStateField[]): import(\"@langchain/langgraph\").AnnotationRoot<any>;"
+  ],
+  "links": {},
+  "parameters": [
+    {
+      "name": "fields",
+      "optional": false,
+      "type": "readonly ResolvedStateField[]",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "import(\"@langchain/langgraph\").AnnotationRoot<any>",
+  "examples": [],
+  "throws": []
+}

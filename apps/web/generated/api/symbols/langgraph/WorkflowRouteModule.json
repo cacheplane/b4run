@@ -1,0 +1,44 @@
+{
+  "id": "@b4run/langgraph#WorkflowRouteModule",
+  "name": "WorkflowRouteModule",
+  "importPath": "@b4run/langgraph",
+  "kind": "Interface",
+  "href": "/docs/api/langgraph/WorkflowRouteModule",
+  "file": "symbols/langgraph/WorkflowRouteModule.json",
+  "source": "packages/langgraph/src/route-module.ts",
+  "summary": "Describe a module with a workflow entry.",
+  "typeOnly": true,
+  "importStatement": "import type { WorkflowRouteModule } from \"@b4run/langgraph\"",
+  "signatures": [
+    "export interface WorkflowRouteModule<TEntry = unknown> {\n  readonly config?: RouteConfig;\n  readonly graph?: never;\n  readonly workflow: TEntry;\n}"
+  ],
+  "links": {
+    "RouteConfig": "/docs/api/langgraph/RouteConfig"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "config",
+      "anchor": "member-config",
+      "signature": "readonly config?: RouteConfig;",
+      "description": ""
+    },
+    {
+      "name": "graph",
+      "anchor": "member-graph",
+      "signature": "readonly graph?: never;",
+      "description": ""
+    },
+    {
+      "name": "workflow",
+      "anchor": "member-workflow",
+      "signature": "readonly workflow: TEntry;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": [],
+  "aliases": [
+    "/docs/api/langgraph/~/route-module/WorkflowRouteModule"
+  ]
+}

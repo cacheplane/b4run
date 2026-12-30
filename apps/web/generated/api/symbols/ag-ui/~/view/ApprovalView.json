@@ -1,0 +1,57 @@
+{
+  "id": "@b4run/ag-ui/view#ApprovalView",
+  "name": "ApprovalView",
+  "importPath": "@b4run/ag-ui/view",
+  "kind": "Interface",
+  "href": "/docs/api/ag-ui/~/view/ApprovalView",
+  "file": "symbols/ag-ui/~/view/ApprovalView.json",
+  "source": "packages/ag-ui/src/view/turns.ts",
+  "summary": "A parked interrupt, as a chat shows it.",
+  "typeOnly": true,
+  "importStatement": "import type { ApprovalView } from \"@b4run/ag-ui/view\"",
+  "signatures": [
+    "export interface ApprovalView {\n  readonly detail: Readonly<Record<string, unknown>>;\n  readonly grant?: string;\n  readonly interruptId: string;\n  readonly kind: string;\n  readonly message?: string;\n  readonly offersAlways: boolean;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "detail",
+      "anchor": "member-detail",
+      "signature": "readonly detail: Readonly<Record<string, unknown>>;",
+      "description": ""
+    },
+    {
+      "name": "grant",
+      "anchor": "member-grant",
+      "signature": "readonly grant?: string;",
+      "description": "The single-use grant to echo back on resume, when the runtime minted one."
+    },
+    {
+      "name": "interruptId",
+      "anchor": "member-interruptId",
+      "signature": "readonly interruptId: string;",
+      "description": ""
+    },
+    {
+      "name": "kind",
+      "anchor": "member-kind",
+      "signature": "readonly kind: string;",
+      "description": "The interrupt's `reason`: a permission kind (`command`, `tool`, …) or the producer's own word."
+    },
+    {
+      "name": "message",
+      "anchor": "member-message",
+      "signature": "readonly message?: string;",
+      "description": ""
+    },
+    {
+      "name": "offersAlways",
+      "anchor": "member-offersAlways",
+      "signature": "readonly offersAlways: boolean;",
+      "description": "Whether \"Always allow\" is an answer here (from the interrupt's `responseSchema`)."
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

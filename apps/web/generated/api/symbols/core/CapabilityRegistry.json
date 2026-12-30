@@ -1,0 +1,29 @@
+{
+  "id": "@b4run/core#CapabilityRegistry",
+  "name": "CapabilityRegistry",
+  "importPath": "@b4run/core",
+  "kind": "Interface",
+  "href": "/docs/api/core/CapabilityRegistry",
+  "file": "symbols/core/CapabilityRegistry.json",
+  "source": "packages/core/src/capabilities/registry.ts",
+  "summary": "Hold capability markers.",
+  "typeOnly": true,
+  "importStatement": "import type { CapabilityRegistry } from \"@b4run/core\"",
+  "signatures": [
+    "export interface CapabilityRegistry {\n  readonly markers: ReadonlyArray<CapabilityMarker>;\n}"
+  ],
+  "links": {
+    "CapabilityMarker": "/docs/api/core/CapabilityMarker"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "markers",
+      "anchor": "member-markers",
+      "signature": "readonly markers: ReadonlyArray<CapabilityMarker>;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

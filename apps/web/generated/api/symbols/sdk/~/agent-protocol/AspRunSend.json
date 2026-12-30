@@ -1,0 +1,20 @@
+{
+  "id": "@b4run/sdk/agent-protocol#AspRunSend",
+  "name": "AspRunSend",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/AspRunSend",
+  "file": "symbols/sdk/~/agent-protocol/AspRunSend.json",
+  "source": "packages/sdk/src/agent-protocol/types.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { AspRunSend } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type AspRunSend = {\n    readonly node: string;\n    readonly input?: unknown;\n};"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

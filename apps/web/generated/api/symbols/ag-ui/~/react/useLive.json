@@ -1,0 +1,36 @@
+{
+  "id": "@b4run/ag-ui/react#useLive",
+  "name": "useLive",
+  "importPath": "@b4run/ag-ui/react",
+  "kind": "Function",
+  "href": "/docs/api/ag-ui/~/react/useLive",
+  "file": "symbols/ag-ui/~/react/useLive.json",
+  "source": "packages/ag-ui/src/react/activity/useLive.ts",
+  "summary": "Whether a tool step shows as running: running for at least NO_FLASH_MS.",
+  "typeOnly": false,
+  "importStatement": "import { useLive } from \"@b4run/ag-ui/react\"",
+  "signatures": [
+    "export declare function useLive(step: Pick<ToolStep, \"status\" | \"startedAt\">, now: () => number): boolean;"
+  ],
+  "links": {
+    "ToolStep": "/docs/api/ag-ui/~/view/ToolStep"
+  },
+  "parameters": [
+    {
+      "name": "step",
+      "optional": false,
+      "type": "Pick<ToolStep, \"status\" | \"startedAt\">",
+      "description": ""
+    },
+    {
+      "name": "now",
+      "optional": false,
+      "type": "() => number",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "boolean",
+  "examples": [],
+  "throws": []
+}

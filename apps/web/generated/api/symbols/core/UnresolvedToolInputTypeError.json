@@ -1,0 +1,35 @@
+{
+  "id": "@b4run/core#UnresolvedToolInputTypeError",
+  "name": "UnresolvedToolInputTypeError",
+  "importPath": "@b4run/core",
+  "kind": "Class",
+  "href": "/docs/api/core/UnresolvedToolInputTypeError",
+  "file": "symbols/core/UnresolvedToolInputTypeError.json",
+  "source": "packages/core/src/compiler/errors.ts",
+  "summary": "A tool declares an input type, but the compiler could not resolve it into an object shape — typically an import through a tsconfig paths alias the tool program does not know about. Without this the schema silently derives to { properties: {} } and the model is told the tool takes no arguments.",
+  "typeOnly": false,
+  "importStatement": "import { UnresolvedToolInputTypeError } from \"@b4run/core\"",
+  "signatures": [
+    "export declare class UnresolvedToolInputTypeError extends Error {\n  constructor(details: UnresolvedToolInputTypeDetails);\n  readonly details: UnresolvedToolInputTypeDetails;\n}"
+  ],
+  "links": {
+    "UnresolvedToolInputTypeDetails": "/docs/api/core/UnresolvedToolInputTypeDetails"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "constructor",
+      "anchor": "member-constructor",
+      "signature": "constructor(details: UnresolvedToolInputTypeDetails);",
+      "description": "Constructs a new instance of the `UnresolvedToolInputTypeError` class"
+    },
+    {
+      "name": "details",
+      "anchor": "member-details",
+      "signature": "readonly details: UnresolvedToolInputTypeDetails;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

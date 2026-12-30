@@ -1,0 +1,20 @@
+{
+  "id": "@b4run/sdk#B4_STEP_METADATA_KEY",
+  "name": "B4_STEP_METADATA_KEY",
+  "importPath": "@b4run/sdk",
+  "kind": "Variable",
+  "href": "/docs/api/sdk/B4_5fSTEP_5fMETADATA_5fKEY",
+  "file": "symbols/sdk/B4_5fSTEP_5fMETADATA_5fKEY.json",
+  "source": "packages/sdk/src/tool-step.ts",
+  "summary": "Message-metadata key a tool call's step travels under.",
+  "typeOnly": false,
+  "importStatement": "import { B4_STEP_METADATA_KEY } from \"@b4run/sdk\"",
+  "signatures": [
+    "export declare const B4_STEP_METADATA_KEY = \"b4.step\";"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

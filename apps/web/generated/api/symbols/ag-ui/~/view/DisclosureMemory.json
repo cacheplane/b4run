@@ -1,0 +1,39 @@
+{
+  "id": "@b4run/ag-ui/view#DisclosureMemory",
+  "name": "DisclosureMemory",
+  "importPath": "@b4run/ag-ui/view",
+  "kind": "Interface",
+  "href": "/docs/api/ag-ui/~/view/DisclosureMemory",
+  "file": "symbols/ag-ui/~/view/DisclosureMemory.json",
+  "source": "packages/ag-ui/src/view/activity-disclosure.ts",
+  "summary": "The open/closed rule of every activity disclosure (spec §3.1) as a pure reducer, so the React hook and the Angular signal wrapper are one rule: automation decides until the user toggles, and the user's choice holds until the item becomes live again — where \"again\" means a *different* presentation of it. With a resetKey (a step's startedAt) a call that goes awaiting → running under the same key never closes what the user opened; the choice is cleared only when the item is live under a key it has not been live under before. Without a key, every rise of live clears it.",
+  "typeOnly": true,
+  "importStatement": "import type { DisclosureMemory } from \"@b4run/ag-ui/view\"",
+  "signatures": [
+    "export interface DisclosureMemory {\n  readonly lastKey: unknown;\n  readonly manual: boolean | undefined;\n  readonly wasLive: boolean;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "lastKey",
+      "anchor": "member-lastKey",
+      "signature": "readonly lastKey: unknown;",
+      "description": ""
+    },
+    {
+      "name": "manual",
+      "anchor": "member-manual",
+      "signature": "readonly manual: boolean | undefined;",
+      "description": "The user's choice, or undefined while automation decides."
+    },
+    {
+      "name": "wasLive",
+      "anchor": "member-wasLive",
+      "signature": "readonly wasLive: boolean;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

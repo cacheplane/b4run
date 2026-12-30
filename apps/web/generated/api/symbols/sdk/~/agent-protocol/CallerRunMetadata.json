@@ -1,0 +1,22 @@
+{
+  "id": "@b4run/sdk/agent-protocol#CallerRunMetadata",
+  "name": "CallerRunMetadata",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/CallerRunMetadata",
+  "file": "symbols/sdk/~/agent-protocol/CallerRunMetadata.json",
+  "source": "packages/sdk/src/agent-protocol/metadata.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { CallerRunMetadata } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type CallerRunMetadata = CallerAnnotations & {\n    readonly b4?: RequestMetadataV1;\n};"
+  ],
+  "links": {
+    "RequestMetadataV1": "/docs/api/sdk/~/agent-protocol/RequestMetadataV1"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

@@ -1,0 +1,28 @@
+{
+  "id": "@b4run/postgres-storage/node#createPostgresPool",
+  "name": "createPostgresPool",
+  "importPath": "@b4run/postgres-storage/node",
+  "kind": "Function",
+  "href": "/docs/api/postgres-storage/~/node/createPostgresPool",
+  "file": "symbols/postgres-storage/~/node/createPostgresPool.json",
+  "source": "packages/postgres-storage/src/node.ts",
+  "summary": "Build the pg pool this package builds for itself, with its 'error' listener already attached (see poolFor for why that listener is not optional). Public so a generated deployment entry — the CLI's Vercel stores.mjs — can open a TCP pool for a non-Neon DATABASE_URL through THIS package's declared pg dependency, rather than importing pg by a bare specifier the app itself never declared (which resolves under a hoisting layout and fails under pnpm's strict one). The caller owns the returned pool and ends it.",
+  "typeOnly": false,
+  "importStatement": "import { createPostgresPool } from \"@b4run/postgres-storage/node\"",
+  "signatures": [
+    "export declare function createPostgresPool(config?: PoolConfig): Pool;"
+  ],
+  "links": {},
+  "parameters": [
+    {
+      "name": "config",
+      "optional": true,
+      "type": "PoolConfig",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "Pool",
+  "examples": [],
+  "throws": []
+}

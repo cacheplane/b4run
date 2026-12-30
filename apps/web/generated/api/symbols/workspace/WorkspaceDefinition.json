@@ -1,0 +1,41 @@
+{
+  "id": "@b4run/workspace#WorkspaceDefinition",
+  "name": "WorkspaceDefinition",
+  "importPath": "@b4run/workspace",
+  "kind": "Interface",
+  "href": "/docs/api/workspace/WorkspaceDefinition",
+  "file": "symbols/workspace/WorkspaceDefinition.json",
+  "source": "packages/workspace/src/managed-workspace.ts",
+  "summary": "Declare initial source, immutable environment links, and an optional Git baseline.",
+  "typeOnly": true,
+  "importStatement": "import type { WorkspaceDefinition } from \"@b4run/workspace\"",
+  "signatures": [
+    "export interface WorkspaceDefinition {\n  readonly baseline?: \"git\";\n  readonly environmentLinks?: readonly {\n          readonly path: string;\n          readonly target: string;\n      }[];\n  readonly source: WorkspaceSourceDefinition;\n}"
+  ],
+  "links": {
+    "WorkspaceSourceDefinition": "/docs/api/workspace/WorkspaceSourceDefinition"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "baseline",
+      "anchor": "member-baseline",
+      "signature": "readonly baseline?: \"git\";",
+      "description": ""
+    },
+    {
+      "name": "environmentLinks",
+      "anchor": "member-environmentLinks",
+      "signature": "readonly environmentLinks?: readonly {\n        readonly path: string;\n        readonly target: string;\n    }[];",
+      "description": ""
+    },
+    {
+      "name": "source",
+      "anchor": "member-source",
+      "signature": "readonly source: WorkspaceSourceDefinition;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

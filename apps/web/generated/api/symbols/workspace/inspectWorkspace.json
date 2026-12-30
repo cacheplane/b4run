@@ -1,0 +1,39 @@
+{
+  "id": "@b4run/workspace#inspectWorkspace",
+  "name": "inspectWorkspace",
+  "importPath": "@b4run/workspace",
+  "kind": "Function",
+  "href": "/docs/api/workspace/inspectWorkspace",
+  "file": "symbols/workspace/inspectWorkspace.json",
+  "source": "packages/workspace/src/inspect-workspace.ts",
+  "summary": "Inspect text without shell execution, preserving BOM bytes and rejecting unsupported entries. Metadata and raw reads are mandatory. This is not an atomic snapshot: callers must quiesce writers or revalidate before acting on the inventory. Refusals are WorkspaceInspectionErrors; a backend's own failure is rethrown as it was thrown.",
+  "typeOnly": false,
+  "importStatement": "import { inspectWorkspace } from \"@b4run/workspace\"",
+  "signatures": [
+    "export declare function inspectWorkspace(source: WorkspaceFs | WorkspaceReadSource, options?: InspectWorkspaceOptions): Promise<WorkspaceInspection>;"
+  ],
+  "links": {
+    "WorkspaceFs": "/docs/api/sdk/WorkspaceFs",
+    "WorkspaceReadSource": "/docs/api/workspace/WorkspaceReadSource",
+    "InspectWorkspaceOptions": "/docs/api/workspace/InspectWorkspaceOptions",
+    "WorkspaceInspection": "/docs/api/workspace/WorkspaceInspection"
+  },
+  "parameters": [
+    {
+      "name": "source",
+      "optional": false,
+      "type": "WorkspaceFs | WorkspaceReadSource",
+      "description": ""
+    },
+    {
+      "name": "options",
+      "optional": true,
+      "type": "InspectWorkspaceOptions",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "Promise<WorkspaceInspection>",
+  "examples": [],
+  "throws": []
+}

@@ -1,0 +1,27 @@
+{
+  "id": "@b4run/sqlite-storage#InterruptGrantStoreOptions",
+  "name": "InterruptGrantStoreOptions",
+  "importPath": "@b4run/sqlite-storage",
+  "kind": "Interface",
+  "href": "/docs/api/sqlite-storage/InterruptGrantStoreOptions",
+  "file": "symbols/sqlite-storage/InterruptGrantStoreOptions.json",
+  "source": "packages/sqlite-storage/src/interrupt-grants/index.ts",
+  "summary": "Select the approval-grant database path.",
+  "typeOnly": true,
+  "importStatement": "import type { InterruptGrantStoreOptions } from \"@b4run/sqlite-storage\"",
+  "signatures": [
+    "export interface InterruptGrantStoreOptions {\n  readonly path: string;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "path",
+      "anchor": "member-path",
+      "signature": "readonly path: string;",
+      "description": "Path to the SQLite file. Own file, own `schema_version` — the same shape\nas `createThreadsStore` and `sqliteCheckpointer`, and the reason this\npackage's migration sets can each start at version 1 without colliding."
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

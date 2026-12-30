@@ -1,0 +1,20 @@
+{
+  "id": "@b4run/ag-ui#B4_PLAN_ACTIVITY_TYPE",
+  "name": "B4_PLAN_ACTIVITY_TYPE",
+  "importPath": "@b4run/ag-ui",
+  "kind": "Variable",
+  "href": "/docs/api/ag-ui/B4_5fPLAN_5fACTIVITY_5fTYPE",
+  "file": "symbols/ag-ui/B4_5fPLAN_5fACTIVITY_5fTYPE.json",
+  "source": "packages/ag-ui/src/activities.ts",
+  "summary": "Identify B4.run plan activity snapshots as b4.plan.",
+  "typeOnly": false,
+  "importStatement": "import { B4_PLAN_ACTIVITY_TYPE } from \"@b4run/ag-ui\"",
+  "signatures": [
+    "export declare const B4_PLAN_ACTIVITY_TYPE = \"b4.plan\";"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

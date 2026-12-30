@@ -1,0 +1,22 @@
+{
+  "id": "@b4run/sdk/agent-protocol#AspToolCallChunk",
+  "name": "AspToolCallChunk",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/AspToolCallChunk",
+  "file": "symbols/sdk/~/agent-protocol/AspToolCallChunk.json",
+  "source": "packages/sdk/src/agent-protocol/types.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { AspToolCallChunk } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type AspToolCallChunk = {\n    readonly type: \"tool_call_chunk\";\n    readonly id: string | null;\n    readonly name: string | null;\n    readonly args: string | null;\n    readonly index?: AspBlockIndex;\n    readonly [key: string]: unknown;\n};"
+  ],
+  "links": {
+    "AspBlockIndex": "/docs/api/sdk/~/agent-protocol/AspBlockIndex"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

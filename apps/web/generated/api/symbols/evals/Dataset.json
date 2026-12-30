@@ -1,0 +1,22 @@
+{
+  "id": "@b4run/evals#Dataset",
+  "name": "Dataset",
+  "importPath": "@b4run/evals",
+  "kind": "TypeAlias",
+  "href": "/docs/api/evals/Dataset",
+  "file": "symbols/evals/Dataset.json",
+  "source": "packages/evals/src/types.ts",
+  "summary": "Inline cases, a path to a committed .json/.jsonl, or a (sync/async) factory.",
+  "typeOnly": true,
+  "importStatement": "import type { Dataset } from \"@b4run/evals\"",
+  "signatures": [
+    "export type Dataset = readonly EvalCase[] | string | (() => EvalCase[] | Promise<EvalCase[]>);"
+  ],
+  "links": {
+    "EvalCase": "/docs/api/evals/EvalCase"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

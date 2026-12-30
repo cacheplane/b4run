@@ -1,0 +1,35 @@
+{
+  "id": "@b4run/sdk#ToolDenial",
+  "name": "ToolDenial",
+  "importPath": "@b4run/sdk",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/ToolDenial-type",
+  "file": "symbols/sdk/ToolDenial-type.json",
+  "source": "packages/sdk/src/tool-denial.ts",
+  "summary": "A denied tool call's result: the text the model receives, branded.",
+  "typeOnly": true,
+  "importStatement": "import type { ToolDenial } from \"@b4run/sdk\"",
+  "signatures": [
+    "export interface ToolDenial {\n  readonly [TOOL_DENIAL]: true;\n  readonly result: string;\n}"
+  ],
+  "links": {
+    "TOOL_DENIAL": "/docs/api/sdk/TOOL_5fDENIAL"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "[TOOL_DENIAL]",
+      "anchor": "member-_5bTOOL_5fDENIAL_5d",
+      "signature": "readonly [TOOL_DENIAL]: true;",
+      "description": ""
+    },
+    {
+      "name": "result",
+      "anchor": "member-result",
+      "signature": "readonly result: string;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

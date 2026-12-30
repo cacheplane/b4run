@@ -1,0 +1,30 @@
+{
+  "id": "@b4run/ag-ui/angular/copilotkit#provideB4Activity",
+  "name": "provideB4Activity",
+  "importPath": "@b4run/ag-ui/angular/copilotkit",
+  "kind": "Function",
+  "href": "/docs/api/ag-ui/~/angular__copilotkit/provideB4Activity",
+  "file": "symbols/ag-ui/~/angular__copilotkit/provideB4Activity.json",
+  "source": "packages/ag-ui/src/angular/copilotkit/activity-store.ts",
+  "summary": "Provides a B4ActivityStore (and its turns as B4TurnsStore) to a component's subtree. Add it to the providers of the component that renders <copilot-chat>, inside the app's provideCopilotKit, and inject the store there: Angular creates a provider when something first injects it, and the store sees only the events after it exists (the chat's own slots render only once messages arrive, mid-run). ts @Component({ imports: [CopilotChat], providers: [provideB4Activity({ agentId: \"navlog\" })], template: <copilot-chat agentId=\"navlog\" [assistantMessageComponent]=\"assistant\" [messageViewChildrenComponent]=\"approvals\" />, }) export class ChatComponent { readonly activity = inject(B4ActivityStore) // follows the agent from now on readonly assistant = B4ActivityAssistantMessageComponent readonly approvals = B4ActivityApprovalsComponent }",
+  "typeOnly": false,
+  "importStatement": "import { provideB4Activity } from \"@b4run/ag-ui/angular/copilotkit\"",
+  "signatures": [
+    "export declare function provideB4Activity(options?: B4ActivityOptions): Provider[];"
+  ],
+  "links": {
+    "B4ActivityOptions": "/docs/api/ag-ui/~/angular__copilotkit/B4ActivityOptions"
+  },
+  "parameters": [
+    {
+      "name": "options",
+      "optional": true,
+      "type": "B4ActivityOptions",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "Provider[]",
+  "examples": [],
+  "throws": []
+}

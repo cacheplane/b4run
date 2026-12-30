@@ -1,0 +1,20 @@
+{
+  "id": "@b4run/sandbox#KubePermission",
+  "name": "KubePermission",
+  "importPath": "@b4run/sandbox",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sandbox/KubePermission",
+  "file": "symbols/sandbox/KubePermission.json",
+  "source": "packages/sandbox/src/kubernetes/kube-client.ts",
+  "summary": "Describe one Kubernetes authorization check used by the public client seam.",
+  "typeOnly": true,
+  "importStatement": "import type { KubePermission } from \"@b4run/sandbox\"",
+  "signatures": [
+    "export type KubePermission = {\n    readonly apiGroup: \"\";\n    readonly resource: \"pods\";\n    readonly subresource?: never;\n    readonly verb: \"create\" | \"get\" | \"delete\";\n} | {\n    readonly apiGroup: \"\";\n    readonly resource: \"pods\";\n    readonly subresource: \"exec\";\n    readonly verb: \"create\" | \"get\";\n} | {\n    readonly apiGroup: \"\";\n    readonly resource: \"persistentvolumeclaims\";\n    readonly subresource?: never;\n    readonly verb: \"create\" | \"get\" | \"delete\";\n} | {\n    readonly apiGroup: \"networking.k8s.io\";\n    readonly resource: \"networkpolicies\";\n    readonly subresource?: never;\n    readonly verb: \"create\" | \"get\" | \"list\" | \"update\" | \"delete\";\n};"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

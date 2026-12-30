@@ -1,0 +1,55 @@
+{
+  "id": "@b4run/sdk/agent-protocol#RuntimeStore",
+  "name": "RuntimeStore",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/~/agent-protocol/RuntimeStore",
+  "file": "symbols/sdk/~/agent-protocol/RuntimeStore.json",
+  "source": "packages/sdk/src/agent-protocol/storage.ts",
+  "summary": "Internally created, already authorized source/generation/owner binding. It is not an endpoint, and a public principal, config or arbitrary store object is never accepted as authority. Factories and backends must enforce this at runtime; this interface alone cannot establish trust or conformance.",
+  "typeOnly": true,
+  "importStatement": "import type { RuntimeStore } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export interface RuntimeStore {\n  copyThread?<T>(destinationThreadId: string, callback: (source: RuntimeTransaction, destination: RuntimeTransaction) => Promise<T>): Promise<T>;\n  readonly profile: \"coordinated\";\n  snapshot(): Promise<RuntimeSnapshot>;\n  transaction<T>(callback: (tx: RuntimeTransaction) => Promise<T>): Promise<T>;\n  withReadLease<T>(callback: (lease: RuntimeReadLease) => Promise<T>): Promise<T>;\n}"
+  ],
+  "links": {
+    "RuntimeTransaction": "/docs/api/sdk/~/agent-protocol/RuntimeTransaction",
+    "RuntimeSnapshot": "/docs/api/sdk/~/agent-protocol/RuntimeSnapshot",
+    "RuntimeReadLease": "/docs/api/sdk/~/agent-protocol/RuntimeReadLease"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "copyThread",
+      "anchor": "member-copyThread",
+      "signature": "copyThread?<T>(destinationThreadId: string, callback: (source: RuntimeTransaction, destination: RuntimeTransaction) => Promise<T>): Promise<T>;",
+      "description": "For a pre-authorized new destination only. Both scopes share one commit\nand fence validation. A collision or rejected callback exposes no copy."
+    },
+    {
+      "name": "profile",
+      "anchor": "member-profile",
+      "signature": "readonly profile: \"coordinated\";",
+      "description": ""
+    },
+    {
+      "name": "snapshot",
+      "anchor": "member-snapshot",
+      "signature": "snapshot(): Promise<RuntimeSnapshot>;",
+      "description": ""
+    },
+    {
+      "name": "transaction",
+      "anchor": "member-transaction",
+      "signature": "transaction<T>(callback: (tx: RuntimeTransaction) => Promise<T>): Promise<T>;",
+      "description": "Await the entire callback, including async rejection, before COMMIT. Reject\non any error and roll back every enlisted mutation before resolving."
+    },
+    {
+      "name": "withReadLease",
+      "anchor": "member-withReadLease",
+      "signature": "withReadLease<T>(callback: (lease: RuntimeReadLease) => Promise<T>): Promise<T>;",
+      "description": "Hold exclusion against copy/edit/delete/cleanup until callback settlement,\nincluding the invocation and its required writes. Always release on success or rejection."
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

@@ -1,0 +1,51 @@
+{
+  "id": "@b4run/cli#ServeOptions",
+  "name": "ServeOptions",
+  "importPath": "@b4run/cli",
+  "kind": "Interface",
+  "href": "/docs/api/cli/ServeOptions",
+  "file": "symbols/cli/ServeOptions.json",
+  "source": "packages/cli/src/lib/dev/serve.ts",
+  "summary": "Configure a composed server.",
+  "typeOnly": true,
+  "importStatement": "import type { ServeOptions } from \"@b4run/cli\"",
+  "signatures": [
+    "export interface ServeOptions extends StartRuntimeServerOptions {\n  readonly fallback?: ServeFallback;\n  readonly guard?: ServeGuard;\n  readonly installSignalHandlers?: boolean;\n  readonly onListening?: (url: string) => void;\n}"
+  ],
+  "links": {
+    "ServeFallback": "/docs/api/cli/ServeFallback",
+    "ServeGuard": "/docs/api/cli/ServeGuard"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "fallback",
+      "anchor": "member-fallback",
+      "signature": "readonly fallback?: ServeFallback;",
+      "description": "Everything the runtime does not own.\n\nAn app that serves its own HTTP surfaces beside the agent passes its\nhandler here — a framework handler, an Express/Hono adapter, a static file\nserver. Omitted, the runtime answers every path (and 404s what it does not\nrecognise), which is the right shape for an app that serves nothing of its\nown."
+    },
+    {
+      "name": "guard",
+      "anchor": "member-guard",
+      "signature": "readonly guard?: ServeGuard;",
+      "description": "Runs ahead of the runtime/fallback split for every request.\n\nThe place for what the whole process requires of a caller before any\nroute runs: an internal token the proxy in front injects, an origin\ncheck, a rate limit. Health checks included — to exempt the health path,\ncompare the parsed pathname exactly\n(`new URL(request.url ?? \"/\", \"http://localhost\").pathname === \"/healthz\"`),\nnever with a prefix match on the raw url: the runtime routes on the\nnormalized path, and `/healthz/../threads` normalizes to `/threads`. A guard that\nthrows answers 500 and the request goes no further."
+    },
+    {
+      "name": "installSignalHandlers",
+      "anchor": "member-installSignalHandlers",
+      "signature": "readonly installSignalHandlers?: boolean;",
+      "description": "Handle SIGINT and SIGTERM by running the ordered shutdown. Defaults to\n`true`: this is an entry point, not a component embedded in a larger host.\nA host that owns signals passes `false` and calls `close()` itself."
+    },
+    {
+      "name": "onListening",
+      "anchor": "member-onListening",
+      "signature": "readonly onListening?: (url: string) => void;",
+      "description": "Called once with the listening URL. Defaults to a `console.log` line."
+    }
+  ],
+  "examples": [],
+  "throws": [],
+  "aliases": [
+    "/docs/api/cli/~/runtime/ServeOptions"
+  ]
+}

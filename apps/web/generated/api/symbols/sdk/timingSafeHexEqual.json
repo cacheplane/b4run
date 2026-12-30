@@ -1,0 +1,34 @@
+{
+  "id": "@b4run/sdk#timingSafeHexEqual",
+  "name": "timingSafeHexEqual",
+  "importPath": "@b4run/sdk",
+  "kind": "Function",
+  "href": "/docs/api/sdk/timingSafeHexEqual",
+  "file": "symbols/sdk/timingSafeHexEqual.json",
+  "source": "packages/sdk/src/interrupt-grants.ts",
+  "summary": "Constant-time comparison of two hex digests. Both operands are already SHA-256 outputs of fixed length, so this is belt and braces rather than the load-bearing defense — but a byte-at-a-time === on a secret-derived value is the kind of thing that gets copied, and the fixed-length || accumulation costs nothing.",
+  "typeOnly": false,
+  "importStatement": "import { timingSafeHexEqual } from \"@b4run/sdk\"",
+  "signatures": [
+    "export declare function timingSafeHexEqual(a: string, b: string): boolean;"
+  ],
+  "links": {},
+  "parameters": [
+    {
+      "name": "a",
+      "optional": false,
+      "type": "string",
+      "description": ""
+    },
+    {
+      "name": "b",
+      "optional": false,
+      "type": "string",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "boolean",
+  "examples": [],
+  "throws": []
+}

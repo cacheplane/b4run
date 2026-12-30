@@ -1,0 +1,37 @@
+{
+  "id": "@b4run/ag-ui/view#stepMeta",
+  "name": "stepMeta",
+  "importPath": "@b4run/ag-ui/view",
+  "kind": "Function",
+  "href": "/docs/api/ag-ui/~/view/stepMeta",
+  "file": "symbols/ag-ui/~/view/stepMeta.json",
+  "source": "packages/ag-ui/src/view/activity-format.ts",
+  "summary": "A tool step's muted tail: awaiting approval, denied, cancelled, or failed with no error text to open — unless its sentence already says it failed (the \"X failed\" fallback). Pass the same labels the step's sentence uses.",
+  "typeOnly": false,
+  "importStatement": "import { stepMeta } from \"@b4run/ag-ui/view\"",
+  "signatures": [
+    "export declare function stepMeta(step: ToolStep, labels?: StepLabelOverrides | undefined): string;"
+  ],
+  "links": {
+    "ToolStep": "/docs/api/ag-ui/~/view/ToolStep",
+    "StepLabelOverrides": "/docs/api/ag-ui/~/view/StepLabelOverrides"
+  },
+  "parameters": [
+    {
+      "name": "step",
+      "optional": false,
+      "type": "ToolStep",
+      "description": ""
+    },
+    {
+      "name": "labels",
+      "optional": true,
+      "type": "StepLabelOverrides | undefined",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "string",
+  "examples": [],
+  "throws": []
+}

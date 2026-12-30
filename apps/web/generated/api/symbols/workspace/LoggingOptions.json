@@ -1,0 +1,27 @@
+{
+  "id": "@b4run/workspace#LoggingOptions",
+  "name": "LoggingOptions",
+  "importPath": "@b4run/workspace",
+  "kind": "Interface",
+  "href": "/docs/api/workspace/LoggingOptions",
+  "file": "symbols/workspace/LoggingOptions.json",
+  "source": "packages/workspace/src/with-logging.ts",
+  "summary": "Configure backend log delivery.",
+  "typeOnly": true,
+  "importStatement": "import type { LoggingOptions } from \"@b4run/workspace\"",
+  "signatures": [
+    "export interface LoggingOptions {\n  readonly destination?: (entry: {\n          method: string;\n          args: unknown[];\n      }) => void;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "destination",
+      "anchor": "member-destination",
+      "signature": "readonly destination?: (entry: {\n        method: string;\n        args: unknown[];\n    }) => void;",
+      "description": "Where to send log lines. Default: `console.error`.\n\nPass a function for structured logging. The argument is\n`{ method, args }` so the function can format however it wants."
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

@@ -1,0 +1,51 @@
+{
+  "id": "@b4run/langgraph#RuntimeContext",
+  "name": "RuntimeContext",
+  "importPath": "@b4run/langgraph",
+  "kind": "Interface",
+  "href": "/docs/api/langgraph/RuntimeContext",
+  "file": "symbols/langgraph/RuntimeContext.json",
+  "source": "packages/sdk/src/runtime-context.ts",
+  "summary": "Re-export the [SDK-owned runtime context](/docs/api/sdk).",
+  "typeOnly": true,
+  "importStatement": "import type { RuntimeContext } from \"@b4run/langgraph\"",
+  "signatures": [
+    "export interface RuntimeContext<TTools extends ToolRegistry = ToolRegistry> {\n  readonly fs: WorkspaceFs;\n  readonly signal: AbortSignal;\n  readonly stopSignal?: AbortSignal;\n  readonly tools: TTools;\n}"
+  ],
+  "links": {
+    "ToolRegistry": "/docs/api/sdk/ToolRegistry",
+    "WorkspaceFs": "/docs/api/sdk/WorkspaceFs"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "fs",
+      "anchor": "member-fs",
+      "signature": "readonly fs: WorkspaceFs;",
+      "description": ""
+    },
+    {
+      "name": "signal",
+      "anchor": "member-signal",
+      "signature": "readonly signal: AbortSignal;",
+      "description": ""
+    },
+    {
+      "name": "stopSignal",
+      "anchor": "member-stopSignal",
+      "signature": "readonly stopSignal?: AbortSignal;",
+      "description": "Cooperative request at an opaque invocation boundary; hard signal stays live."
+    },
+    {
+      "name": "tools",
+      "anchor": "member-tools",
+      "signature": "readonly tools: TTools;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": [],
+  "aliases": [
+    "/docs/api/sdk/RuntimeContext"
+  ]
+}

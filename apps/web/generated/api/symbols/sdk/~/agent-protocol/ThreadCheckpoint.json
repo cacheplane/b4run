@@ -1,0 +1,20 @@
+{
+  "id": "@b4run/sdk/agent-protocol#ThreadCheckpoint",
+  "name": "ThreadCheckpoint",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/ThreadCheckpoint",
+  "file": "symbols/sdk/~/agent-protocol/ThreadCheckpoint.json",
+  "source": "packages/sdk/src/agent-protocol/types.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { ThreadCheckpoint } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type ThreadCheckpoint = {\n    readonly checkpoint_id: string;\n    readonly [key: string]: unknown;\n};"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

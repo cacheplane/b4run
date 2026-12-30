@@ -1,0 +1,20 @@
+{
+  "id": "@b4run/sdk/agent-protocol#RunStatus",
+  "name": "RunStatus",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/RunStatus",
+  "file": "symbols/sdk/~/agent-protocol/RunStatus.json",
+  "source": "packages/sdk/src/agent-protocol/types.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { RunStatus } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type RunStatus = \"pending\" | \"error\" | \"success\" | \"timeout\" | \"interrupted\";"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}
