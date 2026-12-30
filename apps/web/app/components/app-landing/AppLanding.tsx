@@ -129,13 +129,10 @@ function HowItWorks() {
               <path d="M58 76h12" data-soft="" />
             </svg>
             <h3>Your phone shows and answers</h3>
-            <p>
-              The iPhone app is coming soon, to read threads and send your answers. See{" "}
-              <SiteLink href="/app/help/iphone" data-cta-id="app_iphone_help">
-                help for iPhone
-              </SiteLink>
-              .
-            </p>
+            <p>The iPhone app is coming soon, to read threads and send your answers.</p>
+            <SiteLink href="/app/help/iphone" data-ui="text-link" data-cta-id="app_iphone_help">
+              Help for iPhone
+            </SiteLink>
           </li>
         </ol>
       </div>

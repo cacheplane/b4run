@@ -66,11 +66,7 @@ export function AppQuickStart({ beta = false }: { readonly beta?: boolean }) {
             <Step number={3} title="Connect an agent">
               <p>
                 Open Settings, then Connections, and add Codex or Claude Code. The app uses the one
-                installed and signed in on your Mac. A{" "}
-                <SiteLink href="/docs/app/b4-agents" data-cta-id="app_quickstart_b4">
-                  B4 project
-                </SiteLink>{" "}
-                works too.
+                installed and signed in on your Mac. A B4 project works too.
               </p>
               <div className={styles.links}>
                 <SiteLink
@@ -86,6 +82,13 @@ export function AppQuickStart({ beta = false }: { readonly beta?: boolean }) {
                   data-cta-id="app_quickstart_claude_code"
                 >
                   Connect Claude Code
+                </SiteLink>
+                <SiteLink
+                  href="/docs/app/b4-agents"
+                  data-ui="text-link"
+                  data-cta-id="app_quickstart_b4"
+                >
+                  Connect a B4 agent
                 </SiteLink>
               </div>
             </Step>
