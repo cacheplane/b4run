@@ -105,6 +105,25 @@ The repo uses a layered verification model:
 
 Treat these lanes as distinct: package tests prove package behavior, harness lanes prove repo-level runtime behavior, and publish smoke proves the distribution surface.
 
+### Diagnosing slow API compatibility checks on macOS
+
+The CLI compatibility tests bundle imports from a temporary app. A very large
+system temporary directory can slow package resolution enough for the LangGraph
+check to time out. To test this with the original deadlines, run validation
+with a fresh temporary directory outside that directory tree.
+
+```sh
+validation_tmp=$(mktemp -d /private/tmp/b4-validation.XXXXXXXX) &&
+  chgrp "$(id -gn)" "$validation_tmp" &&
+  TMPDIR="$validation_tmp" pnpm ci:validate
+```
+
+The group change lets release tests set the setgid bit on fixture files even
+when the new directory inherits the system group `wheel`. The `TMPDIR` setting
+applies only to the validation command and its children. If other
+suites time out while the machine is busy, use `pnpm test --maxWorkers=2`
+with the same `TMPDIR` to check for contention.
+
 ## Release Integrity Coverage
 
 `pnpm test:release-controller` pins the release path. It is worth knowing exactly how far that pin reaches, because the answer is narrower than "the release is pinned":
