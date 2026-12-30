@@ -116,4 +116,9 @@ it("says it is not affiliated with Dropbox wherever it shows the tagline", async
   expect(html).toContain(
     "Dropbox is a trademark of Dropbox, Inc. B4.run is not affiliated with Dropbox.",
   )
+  // The other marks the pages show, in one notice after everything else.
+  const legal = html.slice(html.lastIndexOf("<p"))
+  for (const owner of ["Anthropic, PBC", "OpenAI", "LangChain, Inc.", "Apple Inc.", "Docker, Inc."])
+    expect(legal).toContain(owner)
+  expect(legal).toContain("not affiliated with, or endorsed by, any of them.")
 })
