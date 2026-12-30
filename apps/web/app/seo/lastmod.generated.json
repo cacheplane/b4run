@@ -2,9 +2,9 @@
   "version": 2,
   "routes": {
     "/": {
-      "lastModified": "2026-12-30T05:40:00.000Z",
-      "sourceDigest": "7669b31dce5f47bcaa7c59b97600a7c3010f21b5f7ada05241f0e759a79fd897",
-      "recordDigest": "4e478d9fb56d5e0d62025f856c418c6b1cdc367ce89621a5ad0806b7f7a7d032"
+      "lastModified": "2026-12-30T06:08:21.000Z",
+      "sourceDigest": "7869e1d585df6adc963a4fc93812ebcb0485efea9aaf0327733c64680933e584",
+      "recordDigest": "66c18093442f842ede9fbf5f9c72d4b4e37efcfb63028b35556660329e442898"
     },
     "/app": {
       "lastModified": "2026-12-30T04:17:38.000Z",
@@ -507,9 +507,9 @@
       "recordDigest": "90a2ce6f7143e3d62b70acbe5c8e8199d9c9f885a9eeb8b0962a96b0e2113c9a"
     },
     "/framework": {
-      "lastModified": "2026-12-30T02:42:55.000Z",
-      "sourceDigest": "54f054b1001f05a8ce9f9e61b51815e62994ec23983cacc4074142bb93832a0c",
-      "recordDigest": "af1789064958aa7494b57efef8f1d2aa3a4b4e9529afdd063801d633bbf7886c"
+      "lastModified": "2026-12-30T06:08:21.000Z",
+      "sourceDigest": "e07d9f2b3d479b5f7ad19b99dfdffbfb6b97aec6dfa8a3ce710ae83413c1440a",
+      "recordDigest": "b05f47a75229a69ac209d31b163c6b3fcf575715133ff7936f744ac9861826c3"
     },
     "/privacy": {
       "lastModified": "2026-12-29T06:12:29.000Z",
