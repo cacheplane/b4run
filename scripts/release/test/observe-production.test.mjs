@@ -6713,6 +6713,29 @@ test("direct observation cannot prepare the held incident without its committed 
   assert.ok(diagnostics.some((entry) => entry.code === "TAGGED_0153_RECOVERY_PENDING"))
 })
 
+// Record groups without wall-clock assertions. Let the first read in each pair
+// finish last so a premature third read or completion-order output is visible.
+function trackRegistryReads(read) {
+  const groups = []
+  let active = 0
+  return {
+    groups,
+    async run(input) {
+      if (active === 0) groups.push(0)
+      const first = active === 0
+      groups[groups.length - 1]++
+      active++
+      try {
+        await new Promise((resolve) => setImmediate(resolve))
+        if (first) await new Promise((resolve) => setImmediate(resolve))
+        return await read(input)
+      } finally {
+        active--
+      }
+    },
+  }
+}
+
 test("immutable publication requires one fresh, exact audit batch and every tarball", async () => {
   const fixture = auditedReleaseFixture()
   const { npm, npmAuditFactory } = publishedNpmFixture(fixture.manifest)
@@ -6754,9 +6777,16 @@ test("immutable publication requires one fresh, exact audit batch and every tarb
   let singles = 0
   let disposed = 0
   let tarballs = 0
-  const download = npm.downloadRegistryTarball
+  const versions = trackRegistryReads(npm.observePackageVersion)
+  const downloads = trackRegistryReads(npm.downloadRegistryTarball)
+  npm.observePackageVersion = versions.run
+  const download = downloads.run
   npm.downloadRegistryTarball = async (input) => {
     tarballs++
+    const entry = fixture.manifest.packages.find(
+      (pkg) => npmTarballUrl(pkg.name, pkg.version) === input.tarballUrl,
+    )
+    assert.equal(input.maximumBytes, entry.size)
     return download(input)
   }
   let transform = (rows) => rows
@@ -6776,9 +6806,13 @@ test("immutable publication requires one fresh, exact audit batch and every tarb
     },
   })
   for (let i = 1; i <= 2; i++) {
+    versions.groups.length = 0
+    downloads.groups.length = 0
     assert.deepEqual(await observeProductionCandidate(options), original)
     assert.equal(batches, i)
     assert.equal(tarballs, i * fixture.manifest.packages.length)
+    assert.deepEqual(versions.groups, [...Array(10).fill(2), 1])
+    assert.deepEqual(downloads.groups, [...Array(10).fill(2), 1])
   }
   for (const corrupt of [
     (rows) => rows.slice(1),
@@ -6798,8 +6832,10 @@ test("immutable publication requires one fresh, exact audit batch and every tarb
   ]) {
     transform = corrupt
     const before = batches
+    const previousTarballs = tarballs
     const observed = await observeProductionCandidate(options)
     assert.equal(batches, before + 1)
+    assert.equal(tarballs, previousTarballs)
     assert.equal(observed.recovery.npmEvidence, null)
     assert.ok(observed.diagnostics.some(({ operation }) => operation === "audit-signatures"))
     assert.equal(
@@ -6822,6 +6858,54 @@ test("immutable publication requires one fresh, exact audit batch and every tarb
   assert.ok(tampered.diagnostics.some(({ code }) => code === "NPM_BYTES_MISMATCH"))
   assert.equal(singles, 0)
   assert.equal(disposed, batches)
+
+  const beforePartial = batches
+  const first = original.observation.registry.packages[0].name
+  npm.observePackageVersion = async (input) =>
+    input.name === first
+      ? envelope("AMBIGUOUS", "package-version", null, "TIMEOUT")
+      : versions.run(input)
+  downloads.groups.length = 0
+  npm.downloadRegistryTarball = download
+  const partial = await observeProductionCandidate(options)
+  assert.equal(batches, beforePartial)
+  assert.equal(singles, 20)
+  assert.deepEqual(downloads.groups, Array(20).fill(1))
+  assert.equal(partial.recovery.npmEvidence, null)
+  assert.ok(partial.diagnostics.some((d) => d.code === "TIMEOUT"))
+  assert.equal(
+    planRelease({ candidate: candidate(), observation: partial.observation, mode: "controller" })
+      .disposition,
+    "blocked",
+  )
+})
+
+test("draft registry reads stay serial and keep individual npm audits", async () => {
+  const fixture = npmCompletedReleaseFixture()
+  const { npm, npmAuditFactory } = publishedNpmFixture(fixture.manifest)
+  const versions = trackRegistryReads(npm.observePackageVersion)
+  const downloads = trackRegistryReads(npm.downloadRegistryTarball)
+  const verifier = await npmAuditFactory.create()
+  const singles = trackRegistryReads(verifier.verifyPackage)
+  let batches = 0
+  await observeProductionCandidate({
+    candidate: candidate(),
+    inventory: inventory(),
+    marker: MARKER,
+    terminalRecordRef: "HEAD",
+    git: gitReader(),
+    github: releaseFixtureReader(fixture),
+    npm: { observePackageVersion: versions.run, downloadRegistryTarball: downloads.run },
+    npmAuditFactory: {
+      async create() {
+        return { ...verifier, verifyPackage: singles.run, verifyPackages: () => batches++ }
+      },
+    },
+    attestations: attestationVerifier([]),
+  })
+  assert.equal(batches, 0)
+  for (const reads of [versions, downloads, singles])
+    assert.deepEqual(reads.groups, Array(21).fill(1))
 })
 
 test("ordinary production observation never consumes incident-only proofs or invents signature authority", async () => {
