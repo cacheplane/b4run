@@ -1,5 +1,11 @@
 # @b4run/evals
 
+## 0.15.19
+
+### Patch Changes
+
+- @b4run/testing@0.15.19
+
 ## 0.15.18
 
 ### Patch Changes

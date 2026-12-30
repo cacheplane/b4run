@@ -1,5 +1,20 @@
 # @b4run/cli
 
+## 0.15.19
+
+### Patch Changes
+
+- 48bef64: Honor `allowAlways: false` on a `tools.approve` entry over Agent Protocol and AG-UI. The Agent Protocol prompt now offers only `once` and `deny`, and an `always` answer sent anyway counts as `once`. Before, that answer stored an allow rule for the tool name, which could approve a tool with the same name on another route. If you answered "Always" to such a prompt, remove the tool from `allow.tool` in `.b4/permissions.json`, or from your configured permissions store.
+  - @b4run/ag-ui@0.15.19
+  - @b4run/core@0.15.19
+  - @b4run/langchain@0.15.19
+  - @b4run/langgraph@0.15.19
+  - @b4run/memory@0.15.19
+  - @b4run/permissions@0.15.19
+  - @b4run/sdk@0.15.19
+  - @b4run/sqlite-storage@0.15.19
+  - @b4run/workspace@0.15.19
+
 ## 0.15.18
 
 ### Patch Changes
