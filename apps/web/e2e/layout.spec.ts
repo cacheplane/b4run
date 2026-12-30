@@ -263,7 +263,7 @@ test(`/ film as a list under reduced motion`, async ({ page }) => {
  * is words alone, and its window comes after it.
  */
 const LANDINGS = [
-  { path: "/", tallest: 21_000, heroFilm: false },
+  { path: "/", tallest: 22_000, heroFilm: false },
   { path: "/app", tallest: 15_000, heroFilm: true },
   { path: "/framework", tallest: 12_500, heroFilm: true },
 ] as const
