@@ -7,6 +7,7 @@
   "file": "symbols/memory/BrowseSortField.json",
   "source": "packages/memory/src/types.ts",
   "summary": "Sortable browse fields. A CLOSED whitelist: these are the only names that ever reach a SQL identifier position (see browse-order.ts).",
+  "usage": "Name a sortable field.",
   "typeOnly": true,
   "importStatement": "import type { BrowseSortField } from \"@b4run/memory\"",
   "signatures": [

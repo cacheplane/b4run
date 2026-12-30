@@ -7,6 +7,7 @@
   "file": "symbols/sqlite-storage/WorkspaceStagedSourceError.json",
   "source": "packages/sqlite-storage/src/workspace/staged-source-store.ts",
   "summary": "A staging request the store refuses: the source is not uploaded, the thread already has one, or a bound is reached.",
+  "usage": "Refuse a staging request by code: `not_held`, `already_staged`, `quota_exceeded`, or `uploader_invalid`.",
   "typeOnly": false,
   "importStatement": "import { WorkspaceStagedSourceError } from \"@b4run/sqlite-storage\"",
   "signatures": [

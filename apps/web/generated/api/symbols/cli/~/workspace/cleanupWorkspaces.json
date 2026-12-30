@@ -7,6 +7,7 @@
   "file": "symbols/cli/~/workspace/cleanupWorkspaces.json",
   "source": "packages/cli/src/lib/runtime/cleanup-workspaces.ts",
   "summary": "Remove every managed workspace in a dedicated, inactive app installation. Acquires exclusive installation ownership; interrupted cleanup resumes on retry. Deletion remains journaled until runtime boot also cleans thread/checkpoint metadata.",
+  "usage": "Remove managed workspaces from an inactive, dedicated app installation with exclusive ownership and retryable deletion.",
   "typeOnly": false,
   "importStatement": "import { cleanupWorkspaces } from \"@b4run/cli/workspace\"",
   "signatures": [

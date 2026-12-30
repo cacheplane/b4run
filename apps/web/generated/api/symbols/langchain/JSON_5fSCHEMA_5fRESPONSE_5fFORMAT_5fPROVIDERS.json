@@ -7,6 +7,7 @@
   "file": "symbols/langchain/JSON_5fSCHEMA_5fRESPONSE_5fFORMAT_5fPROVIDERS.json",
   "source": "packages/langchain/src/chat-model-factory.ts",
   "summary": "Providers whose chat model accepts a JSON-schema output format ALONGSIDE bound tools, so an agent loop can keep calling tools and still have its final message constrained: - openai: response_format: { type: \"json_schema\", ... } is a call option @langchain/openai forwards on both the Chat Completions and Responses paths, and the API accepts it together with tools — a turn that calls tools returns tool calls, a turn that answers returns JSON. - anthropic: outputConfig.format = { type: \"json_schema\", ... } is the call option withStructuredOutput({ method: \"jsonSchema\" }) itself binds. Every other provider is REJECTED when a response format is requested rather than silently run unconstrained: from the client's side an ignored schema and an honored one look identical until a reply fails to parse. Gemini in particular refuses responseSchema combined with function declarations, and the OpenAI-compatible gateways (xai, openrouter, groq) honor response_format only for some upstream models, which is exactly the silent no-op this exists to prevent.",
+  "usage": "List the providers whose schema-constrained output coexists with tool calls.",
   "typeOnly": false,
   "importStatement": "import { JSON_SCHEMA_RESPONSE_FORMAT_PROVIDERS } from \"@b4run/langchain\"",
   "signatures": [

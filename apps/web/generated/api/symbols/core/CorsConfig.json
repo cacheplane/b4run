@@ -7,6 +7,7 @@
   "file": "symbols/core/CorsConfig.json",
   "source": "packages/core/src/types.ts",
   "summary": "Cross-origin policy for the B4.run runtime (server.cors). Presence of this object is what turns CORS on; there is no enabled flag.",
+  "usage": "Configure cross-origin access to the runtime.",
   "typeOnly": true,
   "importStatement": "import type { CorsConfig } from \"@b4run/core\"",
   "signatures": [

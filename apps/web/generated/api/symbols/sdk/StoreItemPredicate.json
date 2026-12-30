@@ -7,6 +7,7 @@
   "file": "symbols/sdk/StoreItemPredicate.json",
   "source": "packages/sdk/src/store.ts",
   "summary": "Server-owned predicate applied to each complete item before collection processing.",
+  "usage": "Select visible items before applying filters or pagination.",
   "typeOnly": true,
   "importStatement": "import type { StoreItemPredicate } from \"@b4run/sdk\"",
   "signatures": [

@@ -7,6 +7,7 @@
   "file": "symbols/memory/~/browse/browseQueryFingerprint.json",
   "source": "packages/memory/src/browse-cursor.ts",
   "summary": "Fingerprint of the query's DATASET IDENTITY — every field that changes which rows match or in what order, and nothing else. limit/offset/cursor are paging, not identity. Encoded into every cursor so a continuation can never smuggle its own query into a different request.",
+  "usage": "Bind a cursor to query inputs.",
   "typeOnly": false,
   "importStatement": "import { browseQueryFingerprint } from \"@b4run/memory/browse\"",
   "signatures": [

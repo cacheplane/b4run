@@ -7,6 +7,7 @@
   "file": "symbols/sdk/B4_5fTOOL_5fSTEP_5fJSON_5fSCHEMA.json",
   "source": "packages/sdk/src/tool-step.ts",
   "summary": "JSON Schema (draft 2020-12) for B4ToolStep. Unknown fields are allowed.",
+  "usage": "The JSON Schema for a `b4.step` value.",
   "typeOnly": false,
   "importStatement": "import { B4_TOOL_STEP_JSON_SCHEMA } from \"@b4run/sdk\"",
   "signatures": [

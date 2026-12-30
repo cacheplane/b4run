@@ -7,6 +7,7 @@
   "file": "symbols/ag-ui/~/angular__copilotkit/B4ActivityAssistantMessageComponent.json",
   "source": "packages/ag-ui/src/angular/copilotkit/assistant-message.component.ts",
   "summary": "<copilot-chat>'s assistant message ([assistantMessageComponent]): the message's text through CopilotKit's own <copilot-chat-assistant-message> (markdown and toolbar), without CopilotKit's tool-call rows, then — on the turn's first assistant message only — one <b4-turn-activity> for the turn. A tool-only message renders nothing of its own, and a subagent's message nothing at all (its text lives inside the nested turn), so each turn shows one activity block where React's mergeTurnMessages puts it. The turn is found by turnForMessage (@b4run/ag-ui/view). Its inputs are the ones <copilot-chat> binds on the slot. Needs provideB4Activity above it.",
+  "usage": "`<copilot-chat>`'s assistant message: the message's text through CopilotKit's own assistant message, then the turn's `<b4-turn-activity>` on the turn's first assistant message.",
   "typeOnly": false,
   "importStatement": "import { B4ActivityAssistantMessageComponent } from \"@b4run/ag-ui/angular/copilotkit\"",
   "signatures": [

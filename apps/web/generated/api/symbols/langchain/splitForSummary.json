@@ -7,6 +7,7 @@
   "file": "symbols/langchain/splitForSummary.json",
   "source": "packages/langchain/src/summarization/split.ts",
   "summary": "Split into { toSummarize, recent }, keeping the last keepRecentTurns turns verbatim. A turn begins at a HumanMessage; slicing on a HumanMessage boundary keeps every tool round (AIMessage-with-tool_calls + its ToolMessages) intact, so recent never starts mid-round. Fewer turns than requested -> all recent.",
+  "usage": "Split aged messages from recent turns.",
   "typeOnly": false,
   "importStatement": "import { splitForSummary } from \"@b4run/langchain\"",
   "signatures": [

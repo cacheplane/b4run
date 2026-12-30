@@ -7,6 +7,7 @@
   "file": "symbols/core/ClientToolResumeValue.json",
   "source": "packages/core/src/capabilities/client-tools.ts",
   "summary": "What the internal resume delivers to a parked client tool call.",
+  "usage": "Describe the value the internal resume delivers to a parked client tool call.",
   "typeOnly": true,
   "importStatement": "import type { ClientToolResumeValue } from \"@b4run/core\"",
   "signatures": [

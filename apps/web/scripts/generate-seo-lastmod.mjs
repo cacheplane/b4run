@@ -237,6 +237,9 @@ function sourcesByRouteFor(asOf) {
   }
 
   addApiSources(sourcesByRoute, join(appRoot, "generated", "api"))
+  sourcesByRoute
+    .get("/docs/api/generated-routes")
+    ?.push(join(appRoot, "generated", "api", "routes.json"))
   return sourcesByRoute
 }
 

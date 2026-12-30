@@ -7,6 +7,7 @@
   "file": "symbols/workspace/ExecMiddleware.json",
   "source": "packages/workspace/src/types.ts",
   "summary": "See FilesystemMiddleware.",
+  "usage": "Wrap an execution backend.",
   "typeOnly": true,
   "importStatement": "import type { ExecMiddleware } from \"@b4run/workspace\"",
   "signatures": [

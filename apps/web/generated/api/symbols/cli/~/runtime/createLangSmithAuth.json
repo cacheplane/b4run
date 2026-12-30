@@ -7,6 +7,7 @@
   "file": "symbols/cli/~/runtime/createLangSmithAuth.json",
   "source": "packages/cli/src/lib/runtime/langsmith-auth.ts",
   "summary": "Build the LangGraph Auth for an app's src/auth.ts and, optionally, its ownedThreads policy.",
+  "usage": "Build LangGraph's `Auth` for an app's `src/auth.ts` and an optional `ownedThreads` policy, given the `Auth` and `HTTPException` classes from `@langchain/langgraph-sdk/auth`. The `langsmith` build target's generated `.b4/build/auth.ts` calls it.",
   "typeOnly": false,
   "importStatement": "import { createLangSmithAuth } from \"@b4run/cli/runtime\"",
   "signatures": [

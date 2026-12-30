@@ -7,6 +7,7 @@
   "file": "symbols/ag-ui/~/view/stepDetailText.json",
   "source": "packages/ag-ui/src/view/activity-format.ts",
   "summary": "A step's input and result pretty-printed and capped (the \"Show raw\" text); empty strings when absent.",
+  "usage": "A step's input and result pretty-printed and capped, the text \"Show raw\" opens, and whether both are empty.",
   "typeOnly": false,
   "importStatement": "import { stepDetailText } from \"@b4run/ag-ui/view\"",
   "signatures": [

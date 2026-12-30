@@ -7,6 +7,7 @@
   "file": "symbols/postgres-storage/~/node/createPostgresRunAdmission.json",
   "source": "packages/postgres-storage/src/node.ts",
   "summary": "Build shared request ownership, optionally from a connection string.",
+  "usage": "Create admission with an existing pool or an owned Node pool.",
   "typeOnly": false,
   "importStatement": "import { createPostgresRunAdmission } from \"@b4run/postgres-storage/node\"",
   "signatures": [

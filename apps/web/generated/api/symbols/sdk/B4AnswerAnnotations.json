@@ -7,6 +7,7 @@
   "file": "symbols/sdk/B4AnswerAnnotations.json",
   "source": "packages/sdk/src/tool-step.ts",
   "summary": "Annotations on a final answer (b4.answer).",
+  "usage": "The `b4.answer` annotations on a final answer: citations, uncited sources, attribution.",
   "typeOnly": true,
   "importStatement": "import type { B4AnswerAnnotations } from \"@b4run/sdk\"",
   "signatures": [

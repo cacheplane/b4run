@@ -7,6 +7,7 @@
   "file": "symbols/ag-ui/~/view/PendingInterruptForTurns.json",
   "source": "packages/ag-ui/src/view/turns-from-state.ts",
   "summary": "A parked interrupt as recorded in the native checkpoint.",
+  "usage": "A parked interrupt as `/pending_interrupts` returns it, with its grant.",
   "typeOnly": true,
   "importStatement": "import type { PendingInterruptForTurns } from \"@b4run/ag-ui/view\"",
   "signatures": [

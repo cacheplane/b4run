@@ -7,6 +7,7 @@
   "file": "symbols/sdk/ProviderMessageProjection.json",
   "source": "packages/sdk/src/provider-tool-steps.ts",
   "summary": "Provider activity and answer annotations projected from one assistant message.",
+  "usage": "Provider calls and optional answer annotations normalized from one native or serialized assistant message.",
   "typeOnly": true,
   "importStatement": "import type { ProviderMessageProjection } from \"@b4run/sdk\"",
   "signatures": [

@@ -7,6 +7,7 @@
   "file": "symbols/sdk/InterruptGrantStore.json",
   "source": "packages/sdk/src/interrupt-grants.ts",
   "summary": "Durable record of which parked approvals have been answered. Deliberately NOT the checkpointer's writes blob: that is LangGraph's, it is returned to clients, and it is deleted on LangGraph's schedule rather than ours — we would lose the consumption record at exactly the moment we need it to answer a replay.",
+  "usage": "Define the durable record of which parked approvals have been answered.",
   "typeOnly": true,
   "importStatement": "import type { InterruptGrantStore } from \"@b4run/sdk\"",
   "signatures": [

@@ -7,6 +7,7 @@
   "file": "symbols/langchain/RetryOptions.json",
   "source": "packages/langchain/src/retry.ts",
   "summary": "Retry with exponential backoff for transient LLM and tool failures.",
+  "usage": "Configure retry attempts, backoff, cap, and cancellation.",
   "typeOnly": true,
   "importStatement": "import type { RetryOptions } from \"@b4run/langchain\"",
   "signatures": [

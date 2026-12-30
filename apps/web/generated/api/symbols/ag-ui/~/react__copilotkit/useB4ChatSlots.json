@@ -6,7 +6,8 @@
   "href": "/docs/api/ag-ui/~/react__copilotkit/useB4ChatSlots",
   "file": "symbols/ag-ui/~/react__copilotkit/useB4ChatSlots.json",
   "source": "packages/ag-ui/src/react/copilotkit/useB4ChatSlots.tsx",
-  "summary": "Props to spread onto <CopilotChat> inside <B4Activity>: one tool row per turn, rendered as TurnActivity; no toolbar under tool-only rows; no separate reasoning row for a turn whose activity shows that reasoning. The slot objects are module-level constants, so the slot identity never changes; the turns reach the components through B4Activity's context. tsx <B4Activity><Chat /></B4Activity> function Chat() { return <CopilotChat {...useB4ChatSlots()} /> }",
+  "summary": "Props to spread onto <CopilotChat> inside <B4Activity>: one tool row per turn, rendered as TurnActivity; no toolbar under tool-only rows; no separate reasoning row for a turn whose activity shows that reasoning. The slot objects are module-level constants, so the slot identity never changes; the turns reach the components through B4Activity's context.",
+  "usage": "Props to spread onto `<CopilotChat>`: one tool row per turn rendered as `TurnActivity`, no toolbar under tool-only rows, and no separate reasoning row for a turn whose `TurnActivity` already shows that reasoning (a turn with a tool or subagent step). A turn that only reasoned and answered keeps CopilotKit's reasoning row.",
   "typeOnly": false,
   "importStatement": "import { useB4ChatSlots } from \"@b4run/ag-ui/react/copilotkit\"",
   "signatures": [
@@ -18,6 +19,8 @@
   "parameters": [],
   "members": [],
   "returns": "B4ChatSlots",
-  "examples": [],
+  "examples": [
+    "<B4Activity><Chat /></B4Activity>\nfunction Chat() { return <CopilotChat {...useB4ChatSlots()} /> }"
+  ],
   "throws": []
 }

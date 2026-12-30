@@ -7,6 +7,7 @@
   "file": "symbols/postgres-storage/~/node/PostgresRunAdmission.json",
   "source": "packages/postgres-storage/src/run-admission.ts",
   "summary": "A single request's lease and the pool used by its runtime stores.",
+  "usage": "Re-export the admission contract.",
   "typeOnly": true,
   "importStatement": "import type { PostgresRunAdmission } from \"@b4run/postgres-storage/node\"",
   "signatures": [

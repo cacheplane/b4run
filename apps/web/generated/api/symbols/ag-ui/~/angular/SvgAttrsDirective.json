@@ -7,6 +7,7 @@
   "file": "symbols/ag-ui/~/angular/SvgAttrsDirective.json",
   "source": "packages/ag-ui/src/angular/lib/svg.ts",
   "summary": "Sets an SVG shape's attributes from a shared glyph (@b4run/ag-ui/view's GlyphShape.attrs), in order, and removes the ones a new glyph drops.",
+  "usage": "`[b4SvgAttrs]`: sets an SVG shape's attributes from a shared glyph.",
   "typeOnly": false,
   "importStatement": "import { SvgAttrsDirective } from \"@b4run/ag-ui/angular\"",
   "signatures": [

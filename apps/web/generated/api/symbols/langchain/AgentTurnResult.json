@@ -7,6 +7,7 @@
   "file": "symbols/langchain/AgentTurnResult.json",
   "source": "packages/langchain/src/agent-adapter.ts",
   "summary": "The settled shape of one non-streaming agent turn.",
+  "usage": "Describe a settled agent turn's output and whether it parked on an interrupt.",
   "typeOnly": true,
   "importStatement": "import type { AgentTurnResult } from \"@b4run/langchain\"",
   "signatures": [

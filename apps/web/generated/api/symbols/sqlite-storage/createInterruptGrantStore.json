@@ -7,6 +7,7 @@
   "file": "symbols/sqlite-storage/createInterruptGrantStore.json",
   "source": "packages/sqlite-storage/src/interrupt-grants/index.ts",
   "summary": "Open (creating if needed) the durable approval-grant store for one app. SQLite is the local-dev default, so this is the store b4 dev binds when approvals.grants is anything but \"off\".",
+  "usage": "Open, migrate, and return an approval-grant store.",
   "typeOnly": false,
   "importStatement": "import { createInterruptGrantStore } from \"@b4run/sqlite-storage\"",
   "signatures": [

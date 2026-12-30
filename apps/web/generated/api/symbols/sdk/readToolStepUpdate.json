@@ -7,6 +7,7 @@
   "file": "symbols/sdk/readToolStepUpdate.json",
   "source": "packages/sdk/src/tool-step.ts",
   "summary": "Like readToolStep, but leaves kind out when the source states none. Use it for the next argument of mergeToolStep, so a sparse legacy value cannot turn a stored provider step into a server one. Like readToolStep, it returns undefined for a v other than 1.",
+  "usage": "Like `readToolStep`, but `kind` stays absent when the source did not state it, so a merge keeps the stored kind.",
   "typeOnly": false,
   "importStatement": "import { readToolStepUpdate } from \"@b4run/sdk\"",
   "signatures": [

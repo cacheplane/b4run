@@ -7,6 +7,7 @@
   "file": "symbols/sdk/isApprovalGrantShape.json",
   "source": "packages/sdk/src/interrupt-grants.ts",
   "summary": "Shape check for a grant arriving on the wire, before it is hashed.",
+  "usage": "Check a grant arriving on the wire before it is hashed.",
   "typeOnly": false,
   "importStatement": "import { isApprovalGrantShape } from \"@b4run/sdk\"",
   "signatures": [

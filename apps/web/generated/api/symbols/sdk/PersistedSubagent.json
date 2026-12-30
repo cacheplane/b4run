@@ -7,6 +7,7 @@
   "file": "symbols/sdk/PersistedSubagent.json",
   "source": "packages/sdk/src/persisted-turn.ts",
   "summary": "The subagent a task call launched, on its ToolMessage (spec §2.1).",
+  "usage": "The subagent a `task` call launched: name, route, description, depth, child checkpoint namespace, outcome and error.",
   "typeOnly": true,
   "importStatement": "import type { PersistedSubagent } from \"@b4run/sdk\"",
   "signatures": [

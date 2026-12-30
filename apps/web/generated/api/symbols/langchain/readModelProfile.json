@@ -7,6 +7,7 @@
   "file": "symbols/langchain/readModelProfile.json",
   "source": "packages/langchain/src/chat-model-factory.ts",
   "summary": "A model's LangChain profile read off its class, without constructing it: every provider package's profile getter is a static per-id table that reads only this.model (verified against the installed openai, anthropic, google, groq, xai and openrouter packages; @langchain/core's base getter returns {}), and most constructors throw without a credential, which a capability document must not depend on. undefined when the provider package is not installed (the route could not run either) — the caller advertises nothing rather than guessing. A class without its own getter (ollama, mistral) yields an empty profile, so the provider fallback applies, exactly as at run time.",
+  "usage": "Read a model's LangChain profile off its provider class without constructing it; `undefined` when the provider package is not installed.",
   "typeOnly": false,
   "importStatement": "import { readModelProfile } from \"@b4run/langchain\"",
   "signatures": [

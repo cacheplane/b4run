@@ -7,6 +7,7 @@
   "file": "symbols/ag-ui/~/angular/StepDetailComponent.json",
   "source": "packages/ag-ui/src/angular/lib/step-detail.component.ts",
   "summary": "A step's input and result, readable first (stepDetailView): rows for an object, a group of rows per object in a short list, plain text for a string, pretty JSON for anything deeper. When rows reshaped a value, \"Show raw\" opens the originals.",
+  "usage": "`<b4-step-detail [args] [result]>`: a step's input and result: rows, a group of rows per object, plain text or pretty JSON, with \"Show raw\" for a side shown as rows.",
   "typeOnly": false,
   "importStatement": "import { StepDetailComponent } from \"@b4run/ag-ui/angular\"",
   "signatures": [

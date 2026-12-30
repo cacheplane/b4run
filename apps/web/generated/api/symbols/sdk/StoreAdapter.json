@@ -7,6 +7,7 @@
   "file": "symbols/sdk/StoreAdapter.json",
   "source": "packages/sdk/src/store.ts",
   "summary": "The server resolves access before dispatch. A condition is a strong ETag from get() or \"*\" for any existing item. No condition means unconditional.",
+  "usage": "Read, conditionally write, search and list generic documents.",
   "typeOnly": true,
   "importStatement": "import type { StoreAdapter } from \"@b4run/sdk\"",
   "signatures": [

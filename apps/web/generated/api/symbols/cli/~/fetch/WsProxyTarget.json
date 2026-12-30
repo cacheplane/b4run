@@ -7,6 +7,7 @@
   "file": "symbols/cli/~/fetch/WsProxyTarget.json",
   "source": "packages/cli/src/lib/runtime/postgres-driver.ts",
   "summary": "A normalised B4_PG_WS_PROXY: what the neon driver dials, and over what.",
+  "usage": "Carry a normalized proxy address and whether the WebSocket stays secure.",
   "typeOnly": true,
   "importStatement": "import type { WsProxyTarget } from \"@b4run/cli/fetch\"",
   "signatures": [

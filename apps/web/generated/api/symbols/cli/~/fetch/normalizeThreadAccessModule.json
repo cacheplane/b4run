@@ -7,6 +7,7 @@
   "file": "symbols/cli/~/fetch/normalizeThreadAccessModule.json",
   "source": "packages/cli/src/lib/runtime/static-modules-core.ts",
   "summary": "Runtime companion for the manifest's thread-access entry: pick the policy out of the statically-imported import * as namespace using the SAME selection rule the dynamic probe (loadThreadAccess) applies — default first, then the named threadAccess export — and validate it with the same shape check. Deliberately NOT normalizeMiddlewareModule's ending: that one returns undefined when a middleware file binds nothing, because dev ignores such a file too. Here, \"binds nothing\" THROWS, for the reason loadThreadAccess throws on it: the emitter only ever writes this call for an app that has a policy file, so a selection that comes back empty means the built app would serve every thread endpoint ungated while logging that it has no policy — degrading to undefined would make that failure indistinguishable from an app that never had a policy at all. Throwing here also runs at manifest LINK time, on both targets: the edge flavor is imported directly by the generated app.mjs, never through loadStaticModules, so this is the only seam a bundled deploy passes.",
+  "usage": "Normalize generated thread-access policy exports.",
   "typeOnly": false,
   "importStatement": "import { normalizeThreadAccessModule } from \"@b4run/cli/fetch\"",
   "signatures": [

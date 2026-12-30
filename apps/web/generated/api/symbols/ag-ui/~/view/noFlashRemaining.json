@@ -7,6 +7,7 @@
   "file": "symbols/ag-ui/~/view/noFlashRemaining.json",
   "source": "packages/ag-ui/src/view/activity-timing.ts",
   "summary": "Milliseconds until a step started at startedAt may show its running treatment, at time now; 0 once it may.",
+  "usage": "Milliseconds until a running step may show its running treatment.",
   "typeOnly": false,
   "importStatement": "import { noFlashRemaining } from \"@b4run/ag-ui/view\"",
   "signatures": [

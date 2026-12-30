@@ -7,6 +7,7 @@
   "file": "symbols/sdk/B4ErrorCode.json",
   "source": "packages/sdk/src/errors.ts",
   "summary": "The union of all registered error codes. Producers cannot invent codes.",
+  "usage": "Name a registered B4.run error.",
   "typeOnly": true,
   "importStatement": "import type { B4ErrorCode } from \"@b4run/sdk\"",
   "signatures": [

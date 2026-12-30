@@ -7,6 +7,7 @@
   "file": "symbols/sdk/GateDecision.json",
   "source": "packages/sdk/src/persisted-turn.ts",
   "summary": "How a permission gate was answered for a call.",
+  "usage": "How a permission gate was answered: `once`, `always` or `deny`.",
   "typeOnly": true,
   "importStatement": "import type { GateDecision } from \"@b4run/sdk\"",
   "signatures": [

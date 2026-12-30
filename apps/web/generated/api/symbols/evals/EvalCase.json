@@ -7,6 +7,7 @@
   "file": "symbols/evals/EvalCase.json",
   "source": "packages/evals/src/types.ts",
   "summary": "One dataset row. input is the user message for agent routes (v1).",
+  "usage": "Describe one dataset row.",
   "typeOnly": true,
   "importStatement": "import type { EvalCase } from \"@b4run/evals\"",
   "signatures": [

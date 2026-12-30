@@ -7,6 +7,7 @@
   "file": "symbols/sdk/InterruptGrantRecord.json",
   "source": "packages/sdk/src/interrupt-grants.ts",
   "summary": "A grant row as stored. Never carries the plaintext grant.",
+  "usage": "Describe a stored grant row, which holds the hash and never the grant.",
   "typeOnly": true,
   "importStatement": "import type { InterruptGrantRecord } from \"@b4run/sdk\"",
   "signatures": [

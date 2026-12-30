@@ -7,6 +7,7 @@
   "file": "symbols/core/ClientToolDefinition.json",
   "source": "packages/core/src/capabilities/client-tools.ts",
   "summary": "A client tool definition after envelope validation.",
+  "usage": "Describe a client-provided tool definition after envelope validation.",
   "typeOnly": true,
   "importStatement": "import type { ClientToolDefinition } from \"@b4run/core\"",
   "signatures": [

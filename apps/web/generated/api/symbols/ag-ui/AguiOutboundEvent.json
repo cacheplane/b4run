@@ -7,6 +7,7 @@
   "file": "symbols/ag-ui/AguiOutboundEvent.json",
   "source": "packages/ag-ui/src/outbound.ts",
   "summary": "The AG-UI events this mapper can emit.",
+  "usage": "Name events emitted by the outbound mapper.",
   "typeOnly": true,
   "importStatement": "import type { AguiOutboundEvent } from \"@b4run/ag-ui\"",
   "signatures": [

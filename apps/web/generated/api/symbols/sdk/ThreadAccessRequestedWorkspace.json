@@ -7,6 +7,7 @@
   "file": "symbols/sdk/ThreadAccessRequestedWorkspace.json",
   "source": "packages/sdk/src/thread-access.ts",
   "summary": "A workspace a request stages or chooses: see ThreadAccessRequest.requestedWorkspace.",
+  "usage": "Describe the workspace an upload stages or a create chooses: the source digest, and on a create its links, baseline and `uploadedBy`, the stamps its uploads were allowed with.",
   "typeOnly": true,
   "importStatement": "import type { ThreadAccessRequestedWorkspace } from \"@b4run/sdk\"",
   "signatures": [

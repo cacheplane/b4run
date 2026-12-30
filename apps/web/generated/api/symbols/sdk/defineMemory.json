@@ -7,6 +7,7 @@
   "file": "symbols/sdk/defineMemory.json",
   "source": "packages/sdk/src/memory.ts",
   "summary": "Declare a route's typed long-term memory. Place in memory.ts next to index.ts.",
+  "usage": "Declare a typed long-term memory schema.",
   "typeOnly": false,
   "importStatement": "import { defineMemory } from \"@b4run/sdk\"",
   "signatures": [

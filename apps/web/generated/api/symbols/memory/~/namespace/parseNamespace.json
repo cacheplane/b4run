@@ -7,6 +7,7 @@
   "file": "symbols/memory/~/namespace/parseNamespace.json",
   "source": "packages/memory/src/namespace.ts",
   "summary": "Inverse of serializeNamespace. Unknown keys are ignored.",
+  "usage": "Parse a serialized namespace.",
   "typeOnly": false,
   "importStatement": "import { parseNamespace } from \"@b4run/memory/namespace\"",
   "signatures": [

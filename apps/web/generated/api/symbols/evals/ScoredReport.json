@@ -7,6 +7,7 @@
   "file": "symbols/evals/ScoredReport.json",
   "source": "packages/evals/src/types.ts",
   "summary": "Pre-gate report fed to gate policies.",
+  "usage": "Describe data passed to a gate.",
   "typeOnly": true,
   "importStatement": "import type { ScoredReport } from \"@b4run/evals\"",
   "signatures": [

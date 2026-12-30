@@ -7,6 +7,7 @@
   "file": "symbols/permissions/MAX_5fTHREAD_5fGRANT_5fLENGTH.json",
   "source": "packages/permissions/src/thread-store.ts",
   "summary": "The longest tool name or pattern a thread's grant store keeps (the SQLite installation store refuses anything longer, and anything empty, whitespace-only or containing NUL).",
+  "usage": "Bound a thread grant's tool and pattern; a longer \"Always\" is allowed once and not recorded.",
   "typeOnly": false,
   "importStatement": "import { MAX_THREAD_GRANT_LENGTH } from \"@b4run/permissions\"",
   "signatures": [

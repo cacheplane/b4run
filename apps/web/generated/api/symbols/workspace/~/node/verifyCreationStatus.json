@@ -7,6 +7,7 @@
   "file": "symbols/workspace/~/node/verifyCreationStatus.json",
   "source": "packages/workspace/src/managed-workspace-node.ts",
   "summary": "Validate untrusted provider inspection output before persisting lifecycle state.",
+  "usage": "Validate every provider inspection outcome before acting on it.",
   "typeOnly": false,
   "importStatement": "import { verifyCreationStatus } from \"@b4run/workspace/node\"",
   "signatures": [

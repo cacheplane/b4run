@@ -7,6 +7,7 @@
   "file": "symbols/sdk/ThreadSubject.json",
   "source": "packages/sdk/src/thread-access.ts",
   "summary": "The persisted thread as the policy sees it: the stored row, plus the server stamp lifted out of the reserved metadata key.",
+  "usage": "Describe the thread a decision is made about.",
   "typeOnly": true,
   "importStatement": "import type { ThreadSubject } from \"@b4run/sdk\"",
   "signatures": [

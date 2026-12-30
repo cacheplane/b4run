@@ -7,6 +7,7 @@
   "file": "symbols/ag-ui/~/view/DetailBlock.json",
   "source": "packages/ag-ui/src/view/activity-format.ts",
   "summary": "A step's input or result as the detail panel shows it: fields for an object (one row per key, one nested level as dotted keys), records for a short list of such objects, text for a plain string or scalar, code for anything deeper, pretty-printed.",
+  "usage": "One side of a step's detail: `fields`, `records`, `text` or `code`.",
   "typeOnly": true,
   "importStatement": "import type { DetailBlock } from \"@b4run/ag-ui/view\"",
   "signatures": [

@@ -7,6 +7,7 @@
   "file": "symbols/core/~/node/registerNodeConfigLoader.json",
   "source": "packages/core/src/config-node.ts",
   "summary": "Point loadB4Config at the disk loader. Idempotent.",
+  "usage": "Register the disk-backed config loader.",
   "typeOnly": false,
   "importStatement": "import { registerNodeConfigLoader } from \"@b4run/core/node\"",
   "signatures": [

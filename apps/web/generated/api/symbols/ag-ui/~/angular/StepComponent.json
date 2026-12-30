@@ -7,6 +7,7 @@
   "file": "symbols/ag-ui/~/angular/StepComponent.json",
   "source": "packages/ag-ui/src/angular/lib/step.component.ts",
   "summary": "One tool call as a sentence; opens to its inputs and output. Attaches to the contract's own li (<li b4-step [step]=\"…\">), so the list keeps its ol > li structure.",
+  "usage": "`<li b4-step [step]>`: one tool call as a sentence; opens to its inputs and output.",
   "typeOnly": false,
   "importStatement": "import { StepComponent } from \"@b4run/ag-ui/angular\"",
   "signatures": [

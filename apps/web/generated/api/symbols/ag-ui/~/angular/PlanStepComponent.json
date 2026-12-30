@@ -7,6 +7,7 @@
   "file": "symbols/ag-ui/~/angular/PlanStepComponent.json",
   "source": "packages/ag-ui/src/angular/lib/plan-step.component.ts",
   "summary": "\"Made a plan · 2 of 4 done\" with the checklist; updates in place, running only while the owning turn works. Attaches to the contract's li: <li b4-plan-step [step]=\"…\" [live]=\"…\">.",
+  "usage": "`<li b4-plan-step [step] [live]>`: \"Made a plan · 2 of 4 done\" with the checklist.",
   "typeOnly": false,
   "importStatement": "import { PlanStepComponent } from \"@b4run/ag-ui/angular\"",
   "signatures": [

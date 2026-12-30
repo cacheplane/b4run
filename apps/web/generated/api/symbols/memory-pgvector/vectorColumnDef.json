@@ -7,6 +7,7 @@
   "file": "symbols/memory-pgvector/vectorColumnDef.json",
   "source": "packages/memory-pgvector/src/schema.ts",
   "summary": "pgvector index dimension ceilings: plain vector ≤2000, halfvec ≤4000.",
+  "usage": "Select vector storage and operator class by dimensions.",
   "typeOnly": false,
   "importStatement": "import { vectorColumnDef } from \"@b4run/memory-pgvector\"",
   "signatures": [

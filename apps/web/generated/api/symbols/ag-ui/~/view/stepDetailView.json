@@ -7,6 +7,7 @@
   "file": "symbols/ag-ui/~/view/stepDetailView.json",
   "source": "packages/ag-ui/src/view/activity-format.ts",
   "summary": "A step's input and result, readable first (spec §3 StepDetail): an object becomes key/value rows, a short list of objects one group of rows each, a string or scalar plain text, and anything deeper stays pretty JSON. When rows shortened or reshaped a side, raw carries its original for a \"Show raw\" toggle. fields (the tool's override) names the input's rows. Never throws.",
+  "usage": "A step's input and result as the detail panel shows them: rows for an object (one nested level as dotted keys), a group of rows per object in a short list, plain text for a string or scalar, pretty JSON for anything deeper, plus the raw original of each side shown as rows; an optional `fields` names the input's rows.",
   "typeOnly": false,
   "importStatement": "import { stepDetailView } from \"@b4run/ag-ui/view\"",
   "signatures": [

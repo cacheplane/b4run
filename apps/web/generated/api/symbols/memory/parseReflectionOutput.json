@@ -7,6 +7,7 @@
   "file": "symbols/memory/parseReflectionOutput.json",
   "source": "packages/memory/src/distill.ts",
   "summary": "Deliberate leniency asymmetry: a missing/garbage confidence falls back to 0.5 and non-string tags are dropped (cosmetic fields — don't fail a whole batch over them), while a missing insight throws (that IS the payload).",
+  "usage": "Parse reflection model output.",
   "typeOnly": false,
   "importStatement": "import { parseReflectionOutput } from \"@b4run/memory\"",
   "signatures": [

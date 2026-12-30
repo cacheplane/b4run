@@ -7,6 +7,7 @@
   "file": "symbols/ag-ui/createCounterIdFactory.json",
   "source": "packages/ag-ui/src/ids.ts",
   "summary": "Deterministic, monotonically-increasing factory for tests: msg-1, tc-1, tr-1, ... Each kind has an independent counter.",
+  "usage": "Create deterministic IDs for tests and reproducible adapters.",
   "typeOnly": false,
   "importStatement": "import { createCounterIdFactory } from \"@b4run/ag-ui\"",
   "signatures": [

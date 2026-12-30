@@ -7,6 +7,7 @@
   "file": "symbols/sdk/B4ToolContext.json",
   "source": "packages/sdk/src/workspace-fs.ts",
   "summary": "The context argument B4.run passes to a route tool's function.",
+  "usage": "Provide context to a B4.run tool.",
   "typeOnly": true,
   "importStatement": "import type { B4ToolContext } from \"@b4run/sdk\"",
   "signatures": [

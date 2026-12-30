@@ -7,6 +7,7 @@
   "file": "symbols/langchain/ConvertedContent.json",
   "source": "packages/langchain/src/content-parts.ts",
   "summary": "Hand block content to LangChain as content: together with response_metadata: V1_RESPONSE_METADATA. @langchain/core recognises only legacy source_type blocks unless the message is marked v1, and the v1 mark is what makes the provider converters translate these blocks. Not contentBlocks: — that form serializes without kwargs.content. A string content needs no mark.",
+  "usage": "Describe converted message content and the parts dropped from it.",
   "typeOnly": true,
   "importStatement": "import type { ConvertedContent } from \"@b4run/langchain\"",
   "signatures": [

@@ -7,6 +7,7 @@
   "file": "symbols/memory/eventTimeOf.json",
   "source": "packages/memory/src/distill.ts",
   "summary": "Event time for distillation ordering/grouping: when it happened, not when the row moved.",
+  "usage": "Resolve a record's event time.",
   "typeOnly": false,
   "importStatement": "import { eventTimeOf } from \"@b4run/memory\"",
   "signatures": [

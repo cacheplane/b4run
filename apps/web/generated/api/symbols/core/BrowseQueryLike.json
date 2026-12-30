@@ -7,6 +7,7 @@
   "file": "symbols/core/BrowseQueryLike.json",
   "source": "packages/core/src/capabilities/types.ts",
   "summary": "Structural mirror of @b4run/memory's BrowseQuery. Named (not inlined on MemoryStoreLike.browse) so drift is a one-line diff instead of an invisible parameter tweak, and so the parity tripwire can compare it directly — see packages/testing/test/memory-contract-parity.contract.ts for why comparing the STORE types is not enough. Keep in lockstep with packages/memory/src/types.ts.",
+  "usage": "Define a memory browse query boundary.",
   "typeOnly": true,
   "importStatement": "import type { BrowseQueryLike } from \"@b4run/core\"",
   "signatures": [

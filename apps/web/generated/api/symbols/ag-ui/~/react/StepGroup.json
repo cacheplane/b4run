@@ -7,6 +7,7 @@
   "file": "symbols/ag-ui/~/react/StepGroup.json",
   "source": "packages/ag-ui/src/react/activity/StepGroup.tsx",
   "summary": "Consecutive done calls of one tool, merged (spec §3 StepGroup). The label already carries the count, so the meta shows the merged sources count when any; the row opens to the individual steps.",
+  "usage": "Consecutive done calls of one tool, merged; opens to the individual steps.",
   "typeOnly": false,
   "importStatement": "import { StepGroup } from \"@b4run/ag-ui/react\"",
   "signatures": [

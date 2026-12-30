@@ -7,6 +7,7 @@
   "file": "symbols/ag-ui/~/client/B4SubmissionAcceptedError.json",
   "source": "packages/ag-ui/src/client.ts",
   "summary": "A previous POST was accepted. Reconcile these identifiers on the same server.",
+  "usage": "A verified duplicate submission. Use `threadId` and `runId` to reconcile the receipt on the same server.",
   "typeOnly": false,
   "importStatement": "import { B4SubmissionAcceptedError } from \"@b4run/ag-ui/client\"",
   "signatures": [

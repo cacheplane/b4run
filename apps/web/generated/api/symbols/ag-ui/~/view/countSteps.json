@@ -7,6 +7,7 @@
   "file": "symbols/ag-ui/~/view/countSteps.json",
   "source": "packages/ag-ui/src/view/activity-format.ts",
   "summary": "Steps in this turn and every nested subagent turn (a subagent counts as one step too).",
+  "usage": "Steps in a turn and its nested subagent turns; a subagent counts as one step too.",
   "typeOnly": false,
   "importStatement": "import { countSteps } from \"@b4run/ag-ui/view\"",
   "signatures": [

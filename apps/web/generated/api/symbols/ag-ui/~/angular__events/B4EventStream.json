@@ -7,6 +7,7 @@
   "file": "symbols/ag-ui/~/angular__events/B4EventStream.json",
   "source": "packages/ag-ui/src/angular/events/turns-store.ts",
   "summary": "A stream of AG-UI events: an RxJS Observable<BaseEvent> fits, and so does anything with the same subscribe.",
+  "usage": "A stream of AG-UI events: an RxJS `Observable<BaseEvent>`, or anything with the same `subscribe`.",
   "typeOnly": true,
   "importStatement": "import type { B4EventStream } from \"@b4run/ag-ui/angular/events\"",
   "signatures": [

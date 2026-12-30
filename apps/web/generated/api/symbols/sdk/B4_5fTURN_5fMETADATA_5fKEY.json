@@ -7,6 +7,7 @@
   "file": "symbols/sdk/B4_5fTURN_5fMETADATA_5fKEY.json",
   "source": "packages/sdk/src/persisted-turn.ts",
   "summary": "Checkpoint-metadata key: how and when the turn that owns this checkpoint ended.",
+  "usage": "The checkpoint-metadata key under which the runtime stamps how a turn ended (`b4:turn`).",
   "typeOnly": false,
   "importStatement": "import { B4_TURN_METADATA_KEY } from \"@b4run/sdk\"",
   "signatures": [

@@ -7,6 +7,7 @@
   "file": "symbols/permissions/PermissionRule.json",
   "source": "packages/permissions/src/rule-intents.ts",
   "summary": "Server-selected rule in the store's existing configured scope.",
+  "usage": "Describe a server-selected tool and pattern in the configured scope.",
   "typeOnly": true,
   "importStatement": "import type { PermissionRule } from \"@b4run/permissions\"",
   "signatures": [

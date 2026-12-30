@@ -7,6 +7,7 @@
   "file": "symbols/ag-ui/~/view/ThreadStateForTurns.json",
   "source": "packages/ag-ui/src/view/turns-from-state.ts",
   "summary": "What GET /threads/:id/turns assembles (spec §3); plain JSON, never class instances.",
+  "usage": "The input to `turnsFromState` and `eventsFromState`. It includes thread ID and status, root history, child namespaces and parked interrupts.",
   "typeOnly": true,
   "importStatement": "import type { ThreadStateForTurns } from \"@b4run/ag-ui/view\"",
   "signatures": [

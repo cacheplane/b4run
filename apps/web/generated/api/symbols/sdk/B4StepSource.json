@@ -7,6 +7,7 @@
   "file": "symbols/sdk/B4StepSource.json",
   "source": "packages/sdk/src/tool-step.ts",
   "summary": "A file, URL, document or record a step or answer drew on.",
+  "usage": "A file, URL, document or record a step or answer drew on, with a stable id.",
   "typeOnly": true,
   "importStatement": "import type { B4StepSource } from \"@b4run/sdk\"",
   "signatures": [

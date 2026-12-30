@@ -7,6 +7,7 @@
   "file": "symbols/sdk/createApprovalGrant.json",
   "source": "packages/sdk/src/interrupt-grants.ts",
   "summary": "Mint one grant: 32 CSPRNG bytes, base64url, prefixed. Returns plaintext + hash.",
+  "usage": "Mint one grant and return its plaintext and hash.",
   "typeOnly": false,
   "importStatement": "import { createApprovalGrant } from \"@b4run/sdk\"",
   "signatures": [

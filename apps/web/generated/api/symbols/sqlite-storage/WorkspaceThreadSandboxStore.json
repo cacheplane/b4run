@@ -7,6 +7,7 @@
   "file": "symbols/sqlite-storage/WorkspaceThreadSandboxStore.json",
   "source": "packages/sqlite-storage/src/workspace/thread-sandbox-store.ts",
   "summary": "A thread's sandbox record: written once, with its association, and read on every admission.",
+  "usage": "Read a thread's sandbox, retain its grants, and conditionally prepare/apply rule intents in the native grant transaction.",
   "typeOnly": true,
   "importStatement": "import type { WorkspaceThreadSandboxStore } from \"@b4run/sqlite-storage\"",
   "signatures": [

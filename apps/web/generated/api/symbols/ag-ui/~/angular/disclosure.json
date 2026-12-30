@@ -7,6 +7,7 @@
   "file": "symbols/ag-ui/~/angular/disclosure.json",
   "source": "packages/ag-ui/src/angular/lib/state.ts",
   "summary": "The open/closed rule (observeDisclosure in @b4run/ag-ui/view, the same reducer React's useDisclosure runs) over signals: automation (autoOpen) decides until the user toggles, and the user's choice holds until the item is live again under a resetKey it has not been live under before. Without a key, every rise of live clears the choice. Needs no injection context.",
+  "usage": "The open/closed rule over signals: automation decides until the user toggles; the user's choice holds until the item is live again.",
   "typeOnly": false,
   "importStatement": "import { disclosure } from \"@b4run/ag-ui/angular\"",
   "signatures": [

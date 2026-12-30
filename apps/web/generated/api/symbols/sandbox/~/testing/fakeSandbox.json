@@ -7,6 +7,7 @@
   "file": "symbols/sandbox/~/testing/fakeSandbox.json",
   "source": "packages/sandbox/src/testing/fake-sandbox.ts",
   "summary": "In-memory SandboxProvider for unit + wiring tests. No Docker.",
+  "usage": "Create an in-memory provider for unit and wiring tests.",
   "typeOnly": false,
   "importStatement": "import { fakeSandbox } from \"@b4run/sandbox/testing\"",
   "signatures": [

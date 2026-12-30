@@ -11,6 +11,7 @@ import {
 import { tmpdir } from "node:os"
 import { dirname, relative, resolve } from "node:path"
 import ts from "typescript6"
+import { routeExample } from "../../../../scripts/lib/api-route-example.mjs"
 import { publicExportNames } from "../../../../scripts/lib/docs-api-inventory.mjs"
 import { ARTIFACT_REGISTRY } from "../../app/components/docs/api-reference"
 import {
@@ -111,6 +112,9 @@ export function normalize(
     ),
   ].join("\n")
   const kinds = [...new Set(models.map((m) => m.kind))]
+  const plain = (value: string) => value.replaceAll("`", "").replace(/\s+/g, " ").trim()
+  const usage =
+    summary && comment.summary && plain(comment.summary) !== plain(summary) ? summary : ""
   return {
     id: `${importPath}#${name}`,
     name,
@@ -119,7 +123,8 @@ export function normalize(
     href,
     file: `${href.replace("/docs/api/", "symbols/")}.json`,
     source,
-    summary: (comment.summary || summary).replaceAll("`", "").replace(/\s+/g, " ").trim(),
+    summary: plain(comment.summary || summary),
+    ...(usage ? { usage } : {}),
     ...(comment.deprecated ? { deprecated: comment.deprecated } : {}),
     typeOnly,
     importStatement: `import ${typeOnly ? "type " : ""}${imported} from "${importPath}"`,
@@ -316,7 +321,15 @@ export async function generate(check: boolean) {
       bindings.push(...bind(entry, symbols, checker, read(entry), supplements[importPath]))
     }
     link(bindings, checker)
-    publish(snapshot(entries, bindings), output, check)
+    const records = snapshot(entries, bindings)
+    const { renderB4Types } = await import(
+      resolve(root, "packages/core/src/typegen/render-route-types.ts")
+    )
+    records.set(
+      "routes.json",
+      JSON.stringify({ declarations: routeExample(renderB4Types) }, null, 2) + "\n",
+    )
+    publish(records, output, check)
     console.log(
       `${check ? "Checked" : "Generated"} ${bindings.length} symbols across ${entries.length} entrypoints`,
     )

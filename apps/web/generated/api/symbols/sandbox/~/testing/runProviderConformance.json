@@ -7,6 +7,7 @@
   "file": "symbols/sandbox/~/testing/runProviderConformance.json",
   "source": "packages/sandbox/src/testing/conformance.ts",
   "summary": "The contract every SandboxProvider must satisfy. Reused by fakeSandbox (CI) and dockerSandbox (gated Docker lane) so the fake cannot drift from reality. Pass vitest's describe so the kit can group under any runner.",
+  "usage": "Register Vitest cases for persistence, isolation, and execution behavior.",
   "typeOnly": false,
   "importStatement": "import { runProviderConformance } from \"@b4run/sandbox/testing\"",
   "signatures": [

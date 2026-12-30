@@ -7,6 +7,7 @@
   "file": "symbols/ag-ui/~/react/TurnActivity.json",
   "source": "packages/ag-ui/src/react/activity/TurnActivity.tsx",
   "summary": "The summary line plus the step list for one turn (spec §3 TurnActivity).",
+  "usage": "The summary line plus the step list for one turn, nested for subagents: working, awaiting, done, failed or stopped.",
   "typeOnly": false,
   "importStatement": "import { TurnActivity } from \"@b4run/ag-ui/react\"",
   "signatures": [

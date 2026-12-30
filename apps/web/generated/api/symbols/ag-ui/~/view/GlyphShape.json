@@ -7,6 +7,7 @@
   "file": "symbols/ag-ui/~/view/GlyphShape.json",
   "source": "packages/ag-ui/src/view/activity-glyphs.ts",
   "summary": "One SVG shape: its element name and DOM attributes (stroke-width, not strokeWidth).",
+  "usage": "One SVG shape: its element name and DOM attributes.",
   "typeOnly": true,
   "importStatement": "import type { GlyphShape } from \"@b4run/ag-ui/view\"",
   "signatures": [

@@ -7,6 +7,7 @@
   "file": "symbols/sdk/RequestRunAdmission.json",
   "source": "packages/sdk/src/run-admission.ts",
   "summary": "Request-scoped ownership of at most one thread's runtime writes.",
+  "usage": "Coordinate one request's shared thread ownership, loss signal, and asynchronous release.",
   "typeOnly": true,
   "importStatement": "import type { RequestRunAdmission } from \"@b4run/sdk\"",
   "signatures": [

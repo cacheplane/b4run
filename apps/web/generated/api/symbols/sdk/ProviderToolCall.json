@@ -7,6 +7,7 @@
   "file": "symbols/sdk/ProviderToolCall.json",
   "source": "packages/sdk/src/provider-tool-steps.ts",
   "summary": "A provider-owned call; its native AIMessage remains the replay unit.",
+  "usage": "One normalized provider call: stable id, name, native input, current step and an optional readable result. Its original AIMessage remains the model replay unit.",
   "typeOnly": true,
   "importStatement": "import type { ProviderToolCall } from \"@b4run/sdk\"",
   "signatures": [

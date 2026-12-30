@@ -7,6 +7,7 @@
   "file": "symbols/cli/~/fetch/RequestStores.json",
   "source": "packages/cli/src/lib/dev/runtime-server.ts",
   "summary": "Per-request store overrides, plus the teardown for whatever they hold open. Every field is optional: whatever a factory omits falls through to the boot-resolved store (or fails loudly, if this runtime has neither).",
+  "usage": "Supply request-scoped durable stores.",
   "typeOnly": true,
   "importStatement": "import type { RequestStores } from \"@b4run/cli/fetch\"",
   "signatures": [

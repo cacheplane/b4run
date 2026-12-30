@@ -7,6 +7,7 @@
   "file": "symbols/core/readRuntimeEnv.json",
   "source": "packages/core/src/runtime-env.ts",
   "summary": "Read an environment variable, preferring the real process.env and falling back to whatever seedRuntimeEnv installed. Returns undefined when neither source has it — the same answer process.env[name] gives for an unset name.",
+  "usage": "Read process or seeded environment values.",
   "typeOnly": false,
   "importStatement": "import { readRuntimeEnv } from \"@b4run/core\"",
   "signatures": [

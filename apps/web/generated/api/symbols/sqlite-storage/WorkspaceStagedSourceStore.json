@@ -7,6 +7,7 @@
   "file": "symbols/sqlite-storage/WorkspaceStagedSourceStore.json",
   "source": "packages/sqlite-storage/src/workspace/staged-source-store.ts",
   "summary": "Uploaded sources and the workspace each thread was created with (sandbox.stagedWorkspaces). The bundles themselves live in the content store (workspace_sources), beside every source an admission stored; this keeps which of them were UPLOADED (when, their size and file paths, and who uploaded them) and which thread names which, in the same database, so a reclaim sees every reference at once. Only an uploaded source is stageable: a source an admission stored for another thread is never offered to a create, though its digest is public.",
+  "usage": "Keep uploaded sources with their file paths and uploaders, and each thread's staged reference, and reclaim sources nothing references.",
   "typeOnly": true,
   "importStatement": "import type { WorkspaceStagedSourceStore } from \"@b4run/sqlite-storage\"",
   "signatures": [

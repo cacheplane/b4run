@@ -7,6 +7,7 @@
   "file": "symbols/core/MissingApprovalGrantMinterError.json",
   "source": "packages/core/src/capabilities/approval-grants.ts",
   "summary": "Thrown at the park site when grants are required and no minter reached this run. Never caught by B4.run: it aborts the turn instead of parking, so the operator sees the misconfiguration rather than an approval prompt that cannot be answered safely.",
+  "usage": "Report a required grant that no minter could issue.",
   "typeOnly": false,
   "importStatement": "import { MissingApprovalGrantMinterError } from \"@b4run/core\"",
   "signatures": [

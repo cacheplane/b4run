@@ -7,6 +7,7 @@
   "file": "symbols/testing/PermissionsStoreInit.json",
   "source": "packages/testing/src/permissions-conformance.ts",
   "summary": "What a backend needs in order to build a store: the config-seeded lists plus the resolved mode.",
+  "usage": "Configure permissions conformance setup.",
   "typeOnly": true,
   "importStatement": "import type { PermissionsStoreInit } from \"@b4run/testing\"",
   "signatures": [

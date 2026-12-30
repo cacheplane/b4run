@@ -20,15 +20,25 @@ export function docs(comment = "") {
       .trim()
   const custom = (tag: string) =>
     doc.customBlocks.filter((b) => b.blockTag.tagName === tag).map((b) => block(b.content))
+  const fenced: string[] = []
+  const summary = block(doc.summarySection)
+    .replace(/^```[\w-]*[ \t]*\n([\s\S]*?)\n```[ \t]*$/gm, (_, code: string) => {
+      fenced.push(code)
+      return ""
+    })
+    .trim()
   return {
-    summary: block(doc.summarySection),
+    summary,
     remarks: [
       block(doc.remarksBlock?.content),
       ...custom("@defaultValue").map((x) => `Default: ${x}`),
     ]
       .filter(Boolean)
       .join("\n\n"),
-    examples: custom("@example").map((e) => e.replace(/^```\w*\s*\n([\s\S]*?)\n```$/, "$1")),
+    examples: [
+      ...fenced,
+      ...custom("@example").map((e) => e.replace(/^```\w*\s*\n([\s\S]*?)\n```$/, "$1")),
+    ],
     deprecated: block(doc.deprecatedBlock?.content),
     throws: custom("@throws"),
     params: new Map(doc.params.blocks.map((item) => [item.parameterName, block(item.content)])),

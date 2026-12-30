@@ -7,6 +7,7 @@
   "file": "symbols/sdk/ToolDisplay.json",
   "source": "packages/sdk/src/tool-display.ts",
   "summary": "How a tool call reads to a person. A tool file exports display next to description; the runtime evaluates it per call and streams the result as an AG-UI CUSTOM event named b4.step, so a chat UI can say \"Searched the corpus for “agents”\" instead of searchCorpus. Every field is optional. Without running/done/failed a client falls back to \"Using <tool>…\" / \"Used <tool>\" / \"<tool> failed\". Labels are plain text; the runtime truncates them at TOOL_DISPLAY_LABEL_MAX characters.",
+  "usage": "Describe how a tool call reads to a person (icon, running/done/failed labels, sources).",
   "typeOnly": true,
   "importStatement": "import type { ToolDisplay } from \"@b4run/sdk\"",
   "signatures": [

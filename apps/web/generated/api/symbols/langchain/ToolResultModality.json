@@ -7,6 +7,7 @@
   "file": "symbols/langchain/ToolResultModality.json",
   "source": "packages/langchain/src/tool-converter.ts",
   "summary": "The root model's modality, for shaping a tool's media result.",
+  "usage": "Describe the root model's modality support, used to shape a tool's media result.",
   "typeOnly": true,
   "importStatement": "import type { ToolResultModality } from \"@b4run/langchain\"",
   "signatures": [

@@ -7,6 +7,7 @@
   "file": "symbols/cli/~/workspace/ReadThreadWorkspaceOptions.json",
   "source": "packages/cli/src/lib/runtime/read-thread-workspace.ts",
   "summary": "The options POST /threads/:thread_id/workspace/inspect accepts.",
+  "usage": "Name the root, omitted directories, required links, ignored prefixes, and limits of an HTTP workspace read.",
   "typeOnly": true,
   "importStatement": "import type { ReadThreadWorkspaceOptions } from \"@b4run/cli/workspace\"",
   "signatures": [

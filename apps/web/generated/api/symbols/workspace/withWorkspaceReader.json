@@ -7,6 +7,7 @@
   "file": "symbols/workspace/withWorkspaceReader.json",
   "source": "packages/workspace/src/with-workspace-reader.ts",
   "summary": "Open a thread's read-only workspace view, hand it to operation, and close it whatever happens. A close failure is never allowed to swallow a body failure: both surface, aggregated. Throws when the provider has no openWorkspaceReader capability — the check is here so every caller gets the same message instead of inventing one.",
+  "usage": "Open a thread's workspace reader, hand it to an operation, and always close it.",
   "typeOnly": false,
   "importStatement": "import { withWorkspaceReader } from \"@b4run/workspace\"",
   "signatures": [

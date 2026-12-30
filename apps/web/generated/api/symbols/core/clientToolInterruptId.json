@@ -7,6 +7,7 @@
   "file": "symbols/core/clientToolInterruptId.json",
   "source": "packages/core/src/capabilities/client-tools.ts",
   "summary": "Stable across LangGraph's re-execution of the tool node on resume, unlike the permission park's time-derived id: the provider's tool-call id is.",
+  "usage": "Derive the stable interrupt id of a client tool call from its provider tool-call id.",
   "typeOnly": false,
   "importStatement": "import { clientToolInterruptId } from \"@b4run/core\"",
   "signatures": [

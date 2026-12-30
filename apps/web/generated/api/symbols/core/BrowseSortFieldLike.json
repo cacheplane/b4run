@@ -7,6 +7,7 @@
   "file": "symbols/core/BrowseSortFieldLike.json",
   "source": "packages/core/src/capabilities/types.ts",
   "summary": "Mirror of @b4run/memory's BrowseSortField.",
+  "usage": "Name memory browse sort fields.",
   "typeOnly": true,
   "importStatement": "import type { BrowseSortFieldLike } from \"@b4run/core\"",
   "signatures": [

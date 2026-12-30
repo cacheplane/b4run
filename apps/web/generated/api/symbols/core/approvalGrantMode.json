@@ -7,6 +7,7 @@
   "file": "symbols/core/approvalGrantMode.json",
   "source": "packages/core/src/capabilities/approval-grants.ts",
   "summary": "The mode currently in force in this process.",
+  "usage": "Read the approval-grant mode in force in this process.",
   "typeOnly": false,
   "importStatement": "import { approvalGrantMode } from \"@b4run/core\"",
   "signatures": [

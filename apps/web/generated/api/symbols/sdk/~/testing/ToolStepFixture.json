@@ -7,6 +7,7 @@
   "file": "symbols/sdk/~/testing/ToolStepFixture.json",
   "source": "packages/sdk/src/testing/tool-step-fixtures.ts",
   "summary": "One contract fixture: an AG-UI event stream paired with the per-call step view (and answer annotations) a conforming consumer must end with.",
+  "usage": "Describe one fixture: its name, events and expected result.",
   "typeOnly": true,
   "importStatement": "import type { ToolStepFixture } from \"@b4run/sdk/testing\"",
   "signatures": [

@@ -7,6 +7,7 @@
   "file": "symbols/sdk/ApprovalGrantMinter.json",
   "source": "packages/sdk/src/interrupt-grants.ts",
   "summary": "Mints one grant for one park. Constructed per run by the layer that owns storage (the CLI runtime), closed over the thread whose resume endpoint will answer this interrupt, and injected into config.configurable. Injection through the run config is **optional by construction** — pre-wrap and legacy invokers omit it, exactly as they omit threadId. That absence must fail closed at the park site: under \"required\", a park with no minter is a loud runtime fault, never a park without a grant. The park site is the one place that knows a grant is about to be needed, so it is the one place that can refuse.",
+  "usage": "Mint one single-use approval grant for one parked interrupt.",
   "typeOnly": true,
   "importStatement": "import type { ApprovalGrantMinter } from \"@b4run/sdk\"",
   "signatures": [

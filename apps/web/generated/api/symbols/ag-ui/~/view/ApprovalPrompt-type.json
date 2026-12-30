@@ -7,6 +7,7 @@
   "file": "symbols/ag-ui/~/view/ApprovalPrompt-type.json",
   "source": "packages/ag-ui/src/view/activity-lookup.ts",
   "summary": "Who an approval card names and what they want: \"{agent} wants to {label}\".",
+  "usage": "An approval card's agent and label, and the gated tool's `fields` override when it has one.",
   "typeOnly": true,
   "importStatement": "import type { ApprovalPrompt } from \"@b4run/ag-ui/view\"",
   "signatures": [

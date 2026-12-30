@@ -7,6 +7,7 @@
   "file": "symbols/langchain/openaiEmbedder.json",
   "source": "packages/langchain/src/openai-embedder.ts",
   "summary": "OpenAI embedder over the shared OPENAI_BASE_URL seam (aimock-mockable).",
+  "usage": "Construct the OpenAI-backed memory embedder.",
   "typeOnly": false,
   "importStatement": "import { openaiEmbedder } from \"@b4run/langchain\"",
   "signatures": [

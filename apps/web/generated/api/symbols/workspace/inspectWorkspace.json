@@ -7,6 +7,7 @@
   "file": "symbols/workspace/inspectWorkspace.json",
   "source": "packages/workspace/src/inspect-workspace.ts",
   "summary": "Inspect text without shell execution, preserving BOM bytes and rejecting unsupported entries. Metadata and raw reads are mandatory. This is not an atomic snapshot: callers must quiesce writers or revalidate before acting on the inventory. Refusals are WorkspaceInspectionErrors; a backend's own failure is rethrown as it was thrown.",
+  "usage": "Inspect a bounded text inventory through author filesystem APIs, a sandbox handle, or a read-only workspace reader.",
   "typeOnly": false,
   "importStatement": "import { inspectWorkspace } from \"@b4run/workspace\"",
   "signatures": [

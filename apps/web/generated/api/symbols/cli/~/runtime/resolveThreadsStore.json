@@ -7,6 +7,7 @@
   "file": "symbols/cli/~/runtime/resolveThreadsStore.json",
   "source": "packages/cli/src/lib/runtime/execute-route.ts",
   "summary": "Resolves the ThreadsStore for the given appRoot. Uses config.threadsStore if the user's b4.config.ts provides one; otherwise falls back to the default SQLite-backed store at <appRoot>/.b4/threads.sqlite. Exported so the HTTP server layer can obtain the same store instance independently of route execution.",
+  "usage": "Resolve the configured thread store.",
   "typeOnly": false,
   "importStatement": "import { resolveThreadsStore } from \"@b4run/cli/runtime\"",
   "signatures": [

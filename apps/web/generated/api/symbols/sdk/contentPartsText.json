@@ -7,6 +7,7 @@
   "file": "symbols/sdk/contentPartsText.json",
   "source": "packages/sdk/src/content-parts.ts",
   "summary": "The text of a message: a string as is; a part list's text parts, in order; media contributes nothing.",
+  "usage": "Read a message's text: a string as is, or a part list's text parts in order.",
   "typeOnly": false,
   "importStatement": "import { contentPartsText } from \"@b4run/sdk\"",
   "signatures": [

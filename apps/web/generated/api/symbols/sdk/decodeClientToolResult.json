@@ -7,6 +7,7 @@
   "file": "symbols/sdk/decodeClientToolResult.json",
   "source": "packages/sdk/src/client-tool-calls.ts",
   "summary": "Inverse of encodeClientToolResult; null stays null. A plain-text answer that is itself a valid envelope decodes as parts — harmless, since the client could have sent those parts directly.",
+  "usage": "Decode a stored client tool result: an envelope back to its parts, anything else as the text it is.",
   "typeOnly": false,
   "importStatement": "import { decodeClientToolResult } from \"@b4run/sdk\"",
   "signatures": [

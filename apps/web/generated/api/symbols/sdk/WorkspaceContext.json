@@ -7,6 +7,7 @@
   "file": "symbols/sdk/WorkspaceContext.json",
   "source": "packages/sdk/src/workspace-fs.ts",
   "summary": "Trusted provenance of the managed workspace admitted for this invocation.",
+  "usage": "Supply trusted managed workspace identity, provenance, and permission-bound initial reads.",
   "typeOnly": true,
   "importStatement": "import type { WorkspaceContext } from \"@b4run/sdk\"",
   "signatures": [

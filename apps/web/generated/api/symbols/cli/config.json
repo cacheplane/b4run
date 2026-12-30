@@ -7,6 +7,7 @@
   "file": "symbols/cli/config.json",
   "source": "packages/core/src/config-helper.ts",
   "summary": "Typed identity helper for b4.config.ts. Purely for IntelliSense — the loader reads export default, so export default config({...}) and a bare export default {...} are equivalent at runtime.",
+  "usage": "Re-export [`@b4run/core` configuration typing](/docs/api/core#b4runcore).",
   "typeOnly": false,
   "importStatement": "import { config } from \"@b4run/cli\"",
   "signatures": [

@@ -7,6 +7,7 @@
   "file": "symbols/core/BrowseFilterLike.json",
   "source": "packages/core/src/capabilities/types.ts",
   "summary": "Mirror of @b4run/memory's BrowseFilter.",
+  "usage": "Define a memory browse filter boundary.",
   "typeOnly": true,
   "importStatement": "import type { BrowseFilterLike } from \"@b4run/core\"",
   "signatures": [

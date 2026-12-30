@@ -7,6 +7,7 @@
   "file": "symbols/postgres-storage/createPostgresRunAdmission.json",
   "source": "packages/postgres-storage/src/run-admission.ts",
   "summary": "Create request-scoped shared run ownership and a fenced runtime-store pool.",
+  "usage": "Create shared admission over a structural SQL pool.",
   "typeOnly": false,
   "importStatement": "import { createPostgresRunAdmission } from \"@b4run/postgres-storage\"",
   "signatures": [

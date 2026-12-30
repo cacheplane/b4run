@@ -7,6 +7,7 @@
   "file": "symbols/ag-ui/~/react/summaryLine.json",
   "source": "packages/ag-ui/src/view/activity-format.ts",
   "summary": "The summary line for a turn at time now (spec §3.1).",
+  "usage": "The summary sentence and meta for a turn at a given time.",
   "typeOnly": false,
   "importStatement": "import { summaryLine } from \"@b4run/ag-ui/react\"",
   "signatures": [

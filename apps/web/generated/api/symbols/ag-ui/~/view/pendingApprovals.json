@@ -7,6 +7,7 @@
   "file": "symbols/ag-ui/~/view/pendingApprovals.json",
   "source": "packages/ag-ui/src/view/activity-lookup.ts",
   "summary": "The approval cards an awaiting thread shows, read from the turns alone (for a host whose chat framework has no interrupt API): every awaiting step's approval in the last turn and its paused subagents, in step order, then the interrupts that named no step. Empty unless the last turn is awaiting.",
+  "usage": "The approval cards an awaiting thread shows, read from its turns alone: every awaiting step's approval in the last turn and its paused subagents, then the interrupts that named no step.",
   "typeOnly": false,
   "importStatement": "import { pendingApprovals } from \"@b4run/ag-ui/view\"",
   "signatures": [

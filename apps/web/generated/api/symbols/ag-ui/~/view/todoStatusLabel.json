@@ -7,6 +7,7 @@
   "file": "symbols/ag-ui/~/view/todoStatusLabel.json",
   "source": "packages/ag-ui/src/view/activity-format.ts",
   "summary": "A plan item's status as the visually hidden text after it: \" (done)\".",
+  "usage": "A plan item's status as the visually hidden text after it.",
   "typeOnly": false,
   "importStatement": "import { todoStatusLabel } from \"@b4run/ag-ui/view\"",
   "signatures": [

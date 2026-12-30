@@ -7,6 +7,7 @@
   "file": "symbols/cli/~/runtime/StaticToolModuleInput.json",
   "source": "packages/cli/src/lib/runtime/static-modules-core.ts",
   "summary": "One statically-imported tool module plus its build-time-known identity.",
+  "usage": "Describe a tool-module input.",
   "typeOnly": true,
   "importStatement": "import type { StaticToolModuleInput } from \"@b4run/cli/runtime\"",
   "signatures": [

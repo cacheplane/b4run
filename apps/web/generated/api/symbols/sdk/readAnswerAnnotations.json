@@ -7,6 +7,7 @@
   "file": "symbols/sdk/readAnswerAnnotations.json",
   "source": "packages/sdk/src/tool-step.ts",
   "summary": "Reads b4.answer annotations, or undefined for a non-record or another major version.",
+  "usage": "Normalize `b4.answer` annotations.",
   "typeOnly": false,
   "importStatement": "import { readAnswerAnnotations } from \"@b4run/sdk\"",
   "signatures": [

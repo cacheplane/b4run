@@ -7,6 +7,7 @@
   "file": "symbols/memory/routeNamespaceKey.json",
   "source": "packages/memory/src/namespace.ts",
   "summary": "Normalize a route path to a clean namespace key. Converts a route FILE path like \"src/app/memory-chat/index.ts\" → \"/memory-chat\" (and \".../support/[tenant]/index.ts\" → \"/support/[tenant]\"); leaves an already-clean URL path like \"/chat\" unchanged.",
+  "usage": "Normalize a route path for namespacing.",
   "typeOnly": false,
   "importStatement": "import { routeNamespaceKey } from \"@b4run/memory\"",
   "signatures": [

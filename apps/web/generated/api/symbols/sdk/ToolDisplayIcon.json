@@ -7,6 +7,7 @@
   "file": "symbols/sdk/ToolDisplayIcon.json",
   "source": "packages/sdk/src/tool-display.ts",
   "summary": "An opaque icon name; recommended names retain editor autocomplete.",
+  "usage": "Name an opaque icon string, with recommended names offered in autocomplete.",
   "typeOnly": true,
   "importStatement": "import type { ToolDisplayIcon } from \"@b4run/sdk\"",
   "signatures": [

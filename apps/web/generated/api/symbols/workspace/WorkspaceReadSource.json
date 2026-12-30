@@ -7,6 +7,7 @@
   "file": "symbols/workspace/WorkspaceReadSource.json",
   "source": "packages/workspace/src/sandbox-types.ts",
   "summary": "The minimum a workspace inspector consumes. SandboxHandle satisfies it, and so does a read-only reader that has no exec backend at all.",
+  "usage": "Describe the minimum a workspace inspector consumes.",
   "typeOnly": true,
   "importStatement": "import type { WorkspaceReadSource } from \"@b4run/workspace\"",
   "signatures": [

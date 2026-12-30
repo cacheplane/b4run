@@ -7,6 +7,7 @@
   "file": "symbols/sdk/MiddlewareSetupContext.json",
   "source": "packages/sdk/src/middleware.ts",
   "summary": "What setup receives. Deliberately small; see MiddlewareDefinition.setup.",
+  "usage": "Describe what `setup` receives.",
   "typeOnly": true,
   "importStatement": "import type { MiddlewareSetupContext } from \"@b4run/sdk\"",
   "signatures": [

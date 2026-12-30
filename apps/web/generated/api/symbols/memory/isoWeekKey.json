@@ -7,6 +7,7 @@
   "file": "symbols/memory/isoWeekKey.json",
   "source": "packages/memory/src/distill.ts",
   "summary": "ISO-week key (UTC): \"<isoYear>-W<isoWeek>\", so a batch is one namespace-week.",
+  "usage": "Group an instant by ISO week.",
   "typeOnly": false,
   "importStatement": "import { isoWeekKey } from \"@b4run/memory\"",
   "signatures": [

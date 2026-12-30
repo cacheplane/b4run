@@ -7,6 +7,7 @@
   "file": "symbols/ag-ui/~/react__copilotkit/useB4ActivityContext.json",
   "source": "packages/ag-ui/src/react/copilotkit/B4Activity.tsx",
   "summary": "The turns, labels, renderStep and clock B4Activity provides, for host UI outside the chat (a map, a sheet); throws outside B4Activity.",
+  "usage": "The turns, labels and `renderStep` `B4Activity` provides, for host UI outside the chat (a map, a sheet); throws outside `B4Activity`.",
   "typeOnly": false,
   "importStatement": "import { useB4ActivityContext } from \"@b4run/ag-ui/react/copilotkit\"",
   "signatures": [

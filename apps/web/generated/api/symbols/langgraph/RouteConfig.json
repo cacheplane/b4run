@@ -7,6 +7,7 @@
   "file": "symbols/langgraph/RouteConfig.json",
   "source": "packages/sdk/src/route-config.ts",
   "summary": "Optional metadata a route's index.ts may export as config alongside its entry. **Reserved. B4.run reads none of these fields today.** The shape is accepted, type-checked, normalized onto the route module and carried into the static build manifest — and then nothing branches on it. Exporting a config is therefore inert: it will not change how a route builds, deploys, streams, or is displayed. It is kept rather than deleted because removing a published field from a public interface breaks every app that set one, to no one's benefit. Treat it as forward-declared surface: if these gain behavior, it will be additive and announced. Until then, do not reach for them expecting an effect.",
+  "usage": "Re-export the [SDK-owned route configuration](/docs/api/sdk#routeconfig).",
   "typeOnly": true,
   "importStatement": "import type { RouteConfig } from \"@b4run/langgraph\"",
   "signatures": [

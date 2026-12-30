@@ -7,6 +7,7 @@
   "file": "symbols/testing/runMemoryStoreConformance.json",
   "source": "packages/testing/src/memory-conformance.ts",
   "summary": "The contract every MemoryStore must satisfy. Run against sqlite (in-process, always) and pgvector (real Postgres, gated) so backends cannot drift. Pass vitest's describe; makeStore returns a FRESH empty store per call.",
+  "usage": "Register memory-store conformance tests.",
   "typeOnly": false,
   "importStatement": "import { runMemoryStoreConformance } from \"@b4run/testing\"",
   "signatures": [

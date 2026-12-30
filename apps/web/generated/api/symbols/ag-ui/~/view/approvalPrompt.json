@@ -7,6 +7,7 @@
   "file": "symbols/ag-ui/~/view/approvalPrompt.json",
   "source": "packages/ag-ui/src/view/activity-lookup.ts",
   "summary": "The card's \"{agent} wants to {label}\" for a parked interrupt: the gated step's running label (approvalLabel) and the subagent it sits in, at any depth, else \"The agent\" and \"continue\" for an interrupt that names no step.",
+  "usage": "The card's title, `{agent} wants to {label}`, for a parked interrupt: the gated step's running label and the subagent it sits in, else \"The agent\" and \"continue\".",
   "typeOnly": false,
   "importStatement": "import { approvalPrompt } from \"@b4run/ag-ui/view\"",
   "signatures": [

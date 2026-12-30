@@ -7,6 +7,7 @@
   "file": "symbols/sdk/StoreRow.json",
   "source": "packages/sdk/src/store.ts",
   "summary": "Encoded JSON [namespace, key] tuple and object value. Use exact text comparisons, including on databases with a locale-dependent collation.",
+  "usage": "Represent a private stored tuple with its generation and timestamps.",
   "typeOnly": true,
   "importStatement": "import type { StoreRow } from \"@b4run/sdk\"",
   "signatures": [

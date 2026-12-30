@@ -7,6 +7,7 @@
   "file": "symbols/ag-ui/~/sse/encodeAgUiEvent.json",
   "source": "packages/ag-ui/src/sse.ts",
   "summary": "One AG-UI event as the bytes of the binding accept selects.",
+  "usage": "Encode one AG-UI event as the bytes of the binding `accept` selects: an SSE frame, or a length-prefixed protobuf frame.",
   "typeOnly": false,
   "importStatement": "import { encodeAgUiEvent } from \"@b4run/ag-ui/sse\"",
   "signatures": [

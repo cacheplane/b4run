@@ -7,6 +7,7 @@
   "file": "symbols/ag-ui/~/copilotkit-runtime/forwardIdentity.json",
   "source": "packages/ag-ui/src/forward-identity.ts",
   "summary": "A fetch that strips the declared identity headers and sets the current caller's.",
+  "usage": "The same helper as on `./client`, re-exported so a runtime route can import it beside `createB4AgentRunner`.",
   "typeOnly": false,
   "importStatement": "import { forwardIdentity } from \"@b4run/ag-ui/copilotkit-runtime\"",
   "signatures": [

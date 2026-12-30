@@ -7,6 +7,7 @@
   "file": "symbols/sdk/PersistedStep.json",
   "source": "packages/sdk/src/persisted-turn.ts",
   "summary": "The step a ToolMessage carries for a restored thread (spec §2.1). Times are ISO strings. denied is a call a gate blocked, persisted on a success ToolMessage: not a failure, never a success label.",
+  "usage": "Deprecated: use `B4ToolStep`. The step a ToolMessage persists: status (`completed`, `failed` or `denied`), icon, label, sources, start and settle times, and the gate decision.",
   "deprecated": "Use `B4ToolStep` and read it with `readToolStep`.",
   "typeOnly": true,
   "importStatement": "import type { PersistedStep } from \"@b4run/sdk\"",

@@ -7,6 +7,7 @@
   "file": "symbols/memory/~/reconcile/memoryCoordinator.json",
   "source": "packages/memory/src/mutation-coordinator.ts",
   "summary": "Trusted domain port. Callers must authorize each operation (including retries) and supply server-resolved policy, time and reviewer scope.",
+  "usage": "Coordinate revision-aware mutations and approval receipts under a resolved policy.",
   "typeOnly": false,
   "importStatement": "import { memoryCoordinator } from \"@b4run/memory/reconcile\"",
   "signatures": [

@@ -7,6 +7,7 @@
   "file": "symbols/ag-ui/~/angular/elapsedSignal.json",
   "source": "packages/ag-ui/src/angular/lib/state.ts",
   "summary": "now() re-sampled once a second while active (sampleElapsed); the last sample otherwise. Call in an injection context (a field initializer): the timer is an effect, cleared with the component.",
+  "usage": "A clock re-sampled once a second while active; call in an injection context.",
   "typeOnly": false,
   "importStatement": "import { elapsedSignal } from \"@b4run/ag-ui/angular\"",
   "signatures": [

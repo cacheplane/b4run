@@ -7,6 +7,7 @@
   "file": "symbols/sdk/B4DataSource.json",
   "source": "packages/sdk/src/content-parts.ts",
   "summary": "Message content parts, structurally identical to AG-UI 1.0's ContentPart (@ag-ui/core), declared here so tools, middleware and the langchain adapter never import the protocol package. packages/ag-ui pins the two shapes to each other at compile time. A media part's source says where its bytes are: carried inline (data), fetchable by URL (url) — B4.run never fetches it; the provider does — or already at the model provider under a handle it issued (file).",
+  "usage": "Describe inline base64 bytes with their `mimeType`.",
   "typeOnly": true,
   "importStatement": "import type { B4DataSource } from \"@b4run/sdk\"",
   "signatures": [

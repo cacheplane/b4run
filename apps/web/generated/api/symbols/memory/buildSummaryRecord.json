@@ -7,6 +7,7 @@
   "file": "symbols/memory/buildSummaryRecord.json",
   "source": "packages/memory/src/distill.ts",
   "summary": "One summary per batch: the id is derived, not random, so re-consolidating the SAME batch overwrites its own summary instead of piling up duplicates — the idempotency the engine relies on. The source ids are part of the hash because (namespace, period) alone is NOT unique: when every record in a namespace-week shares an exactly equal event time (bulk import, backfill) and maxBatchSize splits them, each chunk derives the same since/until (t and t+1ms) — two distinct batches, one id, and the second summary would silently overwrite the first. Hashing the chunk's own record ids disambiguates them and still yields a stable id for an identical re-run. Covered by \"gives same-period chunks distinct summary ids\".",
+  "usage": "Materialize a summary record.",
   "typeOnly": false,
   "importStatement": "import { buildSummaryRecord } from \"@b4run/memory\"",
   "signatures": [

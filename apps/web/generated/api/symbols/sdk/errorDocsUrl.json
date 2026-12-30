@@ -7,6 +7,7 @@
   "file": "symbols/sdk/errorDocsUrl.json",
   "source": "packages/sdk/src/errors.ts",
   "summary": "The canonical docs URL for a code, or undefined when the code has no docsPath (still a valid, searchable code).",
+  "usage": "Build the documentation URL for an error code.",
   "typeOnly": false,
   "importStatement": "import { errorDocsUrl } from \"@b4run/sdk\"",
   "signatures": [

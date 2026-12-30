@@ -7,6 +7,7 @@
   "file": "symbols/sqlite-storage/InterruptGrantStore.json",
   "source": "packages/sqlite-storage/src/interrupt-grants/types.ts",
   "summary": "Durable record of which parked approvals have been answered.",
+  "usage": "Define the approval-grant store contract.",
   "typeOnly": true,
   "importStatement": "import type { InterruptGrantStore } from \"@b4run/sqlite-storage\"",
   "signatures": [

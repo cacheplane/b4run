@@ -7,6 +7,7 @@
   "file": "symbols/postgres-storage/~/node/NodePostgresRunAdmissionOptions.json",
   "source": "packages/postgres-storage/src/node.ts",
   "summary": "Admission options with a Node connection-string convenience.",
+  "usage": "Add connection-string convenience for request-owned admission.",
   "typeOnly": true,
   "importStatement": "import type { NodePostgresRunAdmissionOptions } from \"@b4run/postgres-storage/node\"",
   "signatures": [

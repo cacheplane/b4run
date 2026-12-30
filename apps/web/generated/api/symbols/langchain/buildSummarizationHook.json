@@ -7,6 +7,7 @@
   "file": "symbols/langchain/buildSummarizationHook.json",
   "source": "packages/langchain/src/summarization/hook.ts",
   "summary": "options.maxRetries is handed to every summarize call; see SummarizeFn.",
+  "usage": "Build the non-destructive pre-model summary hook.",
   "typeOnly": false,
   "importStatement": "import { buildSummarizationHook } from \"@b4run/langchain\"",
   "signatures": [

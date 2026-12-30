@@ -1,0 +1,3 @@
+{
+  "declarations": "/// <reference path=\"./scenarios.generated.d.ts\" />\n\ndeclare module \"b4:routes\" {\n  export type B4RoutePath = \"/hello/[tenant]\";\n\n  export interface B4RouteParams {\n  \"/hello/[tenant]\": { tenant: string };\n  }\n\n  export interface B4RouteTools {\n    \"/hello/[tenant]\": {\n      readonly greet: () => Promise<string>;\n    };\n  }\n\n  export type RouteTools<P extends B4RoutePath> = B4RouteTools[P];\n\n  export interface B4RouteState {\n    \"/hello/[tenant]\": {\n      readonly status: \"ready\";\n    };\n  }\n\n  export type RouteState<P extends B4RoutePath> = B4RouteState[P];\n}\n"
+}

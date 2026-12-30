@@ -7,6 +7,7 @@
   "file": "symbols/postgres-storage/PostgresRuntimeOptions.json",
   "source": "packages/postgres-storage/src/options.ts",
   "summary": "Fresh coordinated namespace, installed atomically; no legacy migration flag. Node host plumbing only. This does not activate a protocol HTTP binding.",
+  "usage": "Configure the fresh coordinated runtime namespace and explicit pool ownership.",
   "typeOnly": true,
   "importStatement": "import type { PostgresRuntimeOptions } from \"@b4run/postgres-storage\"",
   "signatures": [

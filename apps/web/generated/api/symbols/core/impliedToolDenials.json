@@ -7,6 +7,7 @@
   "file": "symbols/core/impliedToolDenials.json",
   "source": "packages/core/src/tool-scope.ts",
   "summary": "Tools withheld only because deny names a tool that implies them.",
+  "usage": "List tools a scope withholds through an implied deny.",
   "typeOnly": false,
   "importStatement": "import { impliedToolDenials } from \"@b4run/core\"",
   "signatures": [

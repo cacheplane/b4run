@@ -7,6 +7,7 @@
   "file": "symbols/memory/fuseHybrid.json",
   "source": "packages/memory/src/hybrid.ts",
   "summary": "Fuse a keyword-ranked list and a vector-ranked list (already cosine-sorted and sliced to vectorK by the store) via co-equal RRF, then a bounded recency/ confidence second stage. Returns the fused sorted records (caller pages + tag-filters). options.recencyHalfLifeMs should be pre-resolved by the caller (the pure fn cannot see recall config).",
+  "usage": "Fuse keyword and vector candidates.",
   "typeOnly": false,
   "importStatement": "import { fuseHybrid } from \"@b4run/memory\"",
   "signatures": [

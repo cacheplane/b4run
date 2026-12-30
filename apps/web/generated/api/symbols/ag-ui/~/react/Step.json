@@ -7,6 +7,7 @@
   "file": "symbols/ag-ui/~/react/Step.json",
   "source": "packages/ag-ui/src/react/activity/Step.tsx",
   "summary": "One tool call as a sentence; opens to its inputs and output (spec §3 Step).",
+  "usage": "One tool call as a sentence with its icon and meta; opens to `StepDetail`.",
   "typeOnly": false,
   "importStatement": "import { Step } from \"@b4run/ag-ui/react\"",
   "signatures": [

@@ -7,6 +7,7 @@
   "file": "symbols/cli/~/workspace/openManagedWorkspaceReader.json",
   "source": "packages/cli/src/lib/runtime/managed-workspace-reader.ts",
   "summary": "Open a read-only view of a MANAGED workspace — one an app created through sandbox.workspace or sandbox.thread, whose image is read from the thread's own record — for a trusted, co-located host process. A managed workspace is addressed by its published record, not by its thread id, so the thread id is resolved through the worker's own installation store first, read-only and without taking the owner's admission lock. There is deliberately no fallback to provider.openWorkspaceReader(threadId): an app with a workspace definition has no provider storage for its threads, and a helper that tried it anyway would answer \"no such thread\" with someone else's bytes. This is addressing, not authorization: gate access to the calling process.",
+  "usage": "Resolve a thread to its published managed workspace through the worker's installation store and open it read-only.",
   "typeOnly": false,
   "importStatement": "import { openManagedWorkspaceReader } from \"@b4run/cli/workspace\"",
   "signatures": [

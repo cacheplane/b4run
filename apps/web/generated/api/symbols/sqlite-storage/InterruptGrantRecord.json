@@ -7,6 +7,7 @@
   "file": "symbols/sqlite-storage/InterruptGrantRecord.json",
   "source": "packages/sqlite-storage/src/interrupt-grants/types.ts",
   "summary": "The approval-grant contract, declared structurally here rather than imported from @b4run/sdk. Identical shape — deliberately, member for member — so a store built here satisfies @b4run/sdk's InterruptGrantStore and vice versa. The duplication follows the same rule ThreadsStore in threads/store.ts follows: this package's emitted .d.ts must not drag a consumer into another workspace package to obtain its types, and adding a runtime dependency to get a type-only import would do exactly that. Change one, change the other; the structural assignability is what catches a drift, at the wiring site that passes this store where an InterruptGrantStore is expected. See packages/sdk/src/interrupt-grants.ts for the design rationale behind every field — in particular why checkpointNs is stored rather than the resume_key/checkpoint_id pair the design names.",
+  "usage": "Describe a stored approval-grant row.",
   "typeOnly": true,
   "importStatement": "import type { InterruptGrantRecord } from \"@b4run/sqlite-storage\"",
   "signatures": [

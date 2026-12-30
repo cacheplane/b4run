@@ -7,6 +7,7 @@
   "file": "symbols/sdk/readPersistedSubagent.json",
   "source": "packages/sdk/src/persisted-turn.ts",
   "summary": "A b4_subagent stamp, or undefined when any required field is missing or malformed.",
+  "usage": "Validate a `b4_subagent` value.",
   "typeOnly": false,
   "importStatement": "import { readPersistedSubagent } from \"@b4run/sdk\"",
   "signatures": [

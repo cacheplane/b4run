@@ -7,6 +7,7 @@
   "file": "symbols/langchain/isRetryableError.json",
   "source": "packages/langchain/src/retry.ts",
   "summary": "Returns true if the error is transient and the operation should be retried. Retries on: rate limits (429), server errors (5xx), network errors, timeouts.",
+  "usage": "Classify known transient error messages.",
   "typeOnly": false,
   "importStatement": "import { isRetryableError } from \"@b4run/langchain\"",
   "signatures": [

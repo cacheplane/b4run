@@ -7,6 +7,7 @@
   "file": "symbols/sdk/readPersistedTurnEnd.json",
   "source": "packages/sdk/src/persisted-turn.ts",
   "summary": "A b4:turn stamp, or undefined when malformed.",
+  "usage": "Validate a `b4:turn` value.",
   "typeOnly": false,
   "importStatement": "import { readPersistedTurnEnd } from \"@b4run/sdk\"",
   "signatures": [

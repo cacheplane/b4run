@@ -7,6 +7,7 @@
   "file": "symbols/sdk/AuthSetupContext.json",
   "source": "packages/sdk/src/auth.ts",
   "summary": "What setup receives.",
+  "usage": "Describe what an auth `setup` hook receives.",
   "typeOnly": true,
   "importStatement": "import type { AuthSetupContext } from \"@b4run/sdk\"",
   "signatures": [

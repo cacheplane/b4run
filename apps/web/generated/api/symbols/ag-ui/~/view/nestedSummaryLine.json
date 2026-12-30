@@ -7,6 +7,7 @@
   "file": "symbols/ag-ui/~/view/nestedSummaryLine.json",
   "source": "packages/ag-ui/src/view/activity-format.ts",
   "summary": "The summary of a subagent's own turn. While the subagent runs it reads like any turn (spec §3.1: the active step's label, the elapsed tick); once it pauses or settles it names the subagent: \"researcher · paused\", \"Asked researcher · 5 steps\", \"Asked researcher · failed · boom\".",
+  "usage": "The summary of a subagent's own turn: like any turn while it runs, then \"researcher · paused\", \"Asked researcher · 5 steps\" or \"Asked researcher · failed · boom\".",
   "typeOnly": false,
   "importStatement": "import { nestedSummaryLine } from \"@b4run/ag-ui/view\"",
   "signatures": [

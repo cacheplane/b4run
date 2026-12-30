@@ -7,6 +7,7 @@
   "file": "symbols/ag-ui/B4ResumeRequest.json",
   "source": "packages/ag-ui/src/interrupts.ts",
   "summary": "A resume instruction addressed to one open B4.run interrupt.",
+  "usage": "Describe one resume decision.",
   "typeOnly": true,
   "importStatement": "import type { B4ResumeRequest } from \"@b4run/ag-ui\"",
   "signatures": [

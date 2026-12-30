@@ -7,6 +7,7 @@
   "file": "symbols/core/createMemoryMdMarker.json",
   "source": "packages/core/src/capabilities/built-in/memory-md.ts",
   "summary": "Injects <routeDir>/memory.md into the system prompt under a \"# Route Memory\" heading. Opt-in by file presence; re-read every turn (through the injected MarkerFs). Route-scoped profile memory — distinct from the global workspace AGENTS.md (agents-md.ts). With no MarkerFs (edge runtimes) the marker detects false — same as when the file does not exist.",
+  "usage": "Create the memory.md capability marker.",
   "typeOnly": false,
   "importStatement": "import { createMemoryMdMarker } from \"@b4run/core\"",
   "signatures": [

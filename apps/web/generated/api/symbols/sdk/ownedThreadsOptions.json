@@ -7,6 +7,7 @@
   "file": "symbols/sdk/ownedThreadsOptions.json",
   "source": "packages/sdk/src/thread-access.ts",
   "summary": "The options an ownedThreads policy was built from, or undefined for any other policy.",
+  "usage": "Read back the options an `ownedThreads` policy was built from, or `undefined` for any other policy.",
   "typeOnly": false,
   "importStatement": "import { ownedThreadsOptions } from \"@b4run/sdk\"",
   "signatures": [

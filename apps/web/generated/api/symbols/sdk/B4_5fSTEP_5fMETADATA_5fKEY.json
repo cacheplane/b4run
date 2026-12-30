@@ -7,6 +7,7 @@
   "file": "symbols/sdk/B4_5fSTEP_5fMETADATA_5fKEY.json",
   "source": "packages/sdk/src/tool-step.ts",
   "summary": "Message-metadata key a tool call's step travels under.",
+  "usage": "The message-metadata key a tool call's step travels under (`b4.step`).",
   "typeOnly": false,
   "importStatement": "import { B4_STEP_METADATA_KEY } from \"@b4run/sdk\"",
   "signatures": [

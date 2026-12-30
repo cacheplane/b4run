@@ -7,6 +7,7 @@
   "file": "symbols/core/configureApprovalGrants.json",
   "source": "packages/core/src/capabilities/approval-grants.ts",
   "summary": "Raise the process-wide approval-grant mode to at least next. **Monotonic, deliberately.** The latch ratchets up and never down. One process can prepare routes for more than one app root (the dev server does, and so does a test suite), and a second config with a weaker setting must not be able to weaken a stricter one that is already in force — that would be a downgrade attack expressible as an ordinary config file. The cost is stated rather than hidden: two app roots in one process share the strictest mode either of them asks for. A process that needs two different modes needs two processes.",
+  "usage": "Raise the process-wide approval-grant mode.",
   "typeOnly": false,
   "importStatement": "import { configureApprovalGrants } from \"@b4run/core\"",
   "signatures": [

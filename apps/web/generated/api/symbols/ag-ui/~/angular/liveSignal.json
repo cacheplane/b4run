@@ -7,6 +7,7 @@
   "file": "symbols/ag-ui/~/angular/liveSignal.json",
   "source": "packages/ag-ui/src/angular/lib/state.ts",
   "summary": "Whether a tool step shows as running: running for at least NO_FLASH_MS (noFlashRemaining), so a call that settles fast never flashes a spinner. Call in an injection context: the timeout is an effect.",
+  "usage": "Whether a running step shows its running treatment (after 300 ms); call in an injection context.",
   "typeOnly": false,
   "importStatement": "import { liveSignal } from \"@b4run/ag-ui/angular\"",
   "signatures": [

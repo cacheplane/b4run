@@ -7,6 +7,7 @@
   "file": "symbols/postgres-storage/~/node/createPostgresThreadsStore.json",
   "source": "packages/postgres-storage/src/node.ts",
   "summary": "Build a Postgres-backed threads store, optionally from a connection string.",
+  "usage": "Create a Node threads store.",
   "typeOnly": false,
   "importStatement": "import { createPostgresThreadsStore } from \"@b4run/postgres-storage/node\"",
   "signatures": [

@@ -7,6 +7,7 @@
   "file": "symbols/sdk/B4_5fSTEP_5fEVENT_5fNAME.json",
   "source": "packages/sdk/src/tool-step.ts",
   "summary": "The AG-UI CUSTOM event name a live step travels as.",
+  "usage": "The AG-UI `CUSTOM` event name a live step travels as (`b4.step`).",
   "typeOnly": false,
   "importStatement": "import { B4_STEP_EVENT_NAME } from \"@b4run/sdk\"",
   "signatures": [

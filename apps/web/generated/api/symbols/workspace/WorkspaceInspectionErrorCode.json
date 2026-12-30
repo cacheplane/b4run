@@ -7,6 +7,7 @@
   "file": "symbols/workspace/WorkspaceInspectionErrorCode.json",
   "source": "packages/workspace/src/inspection-errors.ts",
   "summary": "Why inspectWorkspace refused, as data: - invalid_options: the caller's options (a limit, a root, a policy name) are malformed. Nothing was read. - root_missing: root names nothing, or names something that is not a directory (detail.kind). The workspace was reached. - refused: the workspace holds something the inspection does not admit (a limit, an executable, binary or non-UTF-8 file, an unexpected link). - changed: the workspace changed while it was being read. Retry once the writer is quiet. Anything else a backend throws is left as it was thrown.",
+  "usage": "Name why an inspection refused.",
   "typeOnly": true,
   "importStatement": "import type { WorkspaceInspectionErrorCode } from \"@b4run/workspace\"",
   "signatures": [

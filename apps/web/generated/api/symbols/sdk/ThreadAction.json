@@ -7,6 +7,7 @@
   "file": "symbols/sdk/ThreadAction.json",
   "source": "packages/sdk/src/thread-access.ts",
   "summary": "Shared thread authorization actions, including standard protocol resources.",
+  "usage": "Name the coarse thread action being authorized.",
   "typeOnly": true,
   "importStatement": "import type { ThreadAction } from \"@b4run/sdk\"",
   "signatures": [

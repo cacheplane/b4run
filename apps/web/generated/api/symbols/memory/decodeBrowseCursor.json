@@ -7,6 +7,7 @@
   "file": "symbols/memory/decodeBrowseCursor.json",
   "source": "packages/memory/src/browse-cursor.ts",
   "summary": "Decode a continuation and check it against the request's OWN parameters.",
+  "usage": "Decode and validate cursor structure.",
   "typeOnly": false,
   "importStatement": "import { decodeBrowseCursor } from \"@b4run/memory\"",
   "signatures": [

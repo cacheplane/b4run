@@ -7,6 +7,7 @@
   "file": "symbols/testing/seedMemory.json",
   "source": "packages/testing/src/memory.ts",
   "summary": "Seed memory rows into a store (or a sqlite path) with sensible defaults for tests.",
+  "usage": "Seed a memory store for a test.",
   "typeOnly": false,
   "importStatement": "import { seedMemory } from \"@b4run/testing\"",
   "signatures": [

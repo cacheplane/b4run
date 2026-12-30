@@ -7,6 +7,7 @@
   "file": "symbols/testing/deriveToolResults.json",
   "source": "packages/testing/src/run-result.ts",
   "summary": "Extract tool results from final conversation messages. Handles two shapes: - Serialized LangChain format: { lc:1, type:\"constructor\", id:[...,\"ToolMessage\"], kwargs:{name,status,content} } - Live LangChain instance format: { type:\"tool\", name, status, content, ... }",
+  "usage": "Correlate tool results with calls.",
   "typeOnly": false,
   "importStatement": "import { deriveToolResults } from \"@b4run/testing\"",
   "signatures": [

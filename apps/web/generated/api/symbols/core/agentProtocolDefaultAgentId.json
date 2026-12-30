@@ -7,6 +7,7 @@
   "file": "symbols/core/agentProtocolDefaultAgentId.json",
   "source": "packages/core/src/config.ts",
   "summary": "Validate the author setting; route existence is checked against the registry.",
+  "usage": "Read and validate the optional Agent Protocol default ID's syntax. Check, build and boot validate route existence separately.",
   "typeOnly": false,
   "importStatement": "import { agentProtocolDefaultAgentId } from \"@b4run/core\"",
   "signatures": [

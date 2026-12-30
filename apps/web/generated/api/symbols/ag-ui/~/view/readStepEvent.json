@@ -7,6 +7,7 @@
   "file": "symbols/ag-ui/~/view/readStepEvent.json",
   "source": "packages/ag-ui/src/view/step.ts",
   "summary": "The b4.step value an event carries in the legacy shape, or undefined for any other event or a malformed identity (a non-empty string toolCallId and a legacy status: running, completed, failed or denied). Reads through readToolStep, so v1 values are accepted too and narrowed back: icon must be a non-empty string, label a non-empty string, and sources keep only title and href.",
+  "usage": "Deprecated: use `readToolStep` from `@b4run/sdk`. The `b4.step` value an event carries in the legacy shape, or undefined for any other event or a malformed one; nonempty icon strings are preserved and invalid optional fields are dropped.",
   "deprecated": "Read `CustomEvent.value` with `readToolStep` from `@b4run/sdk`,\nwhich returns the v1 `B4ToolStep` (and knows `cancelled`).",
   "typeOnly": false,
   "importStatement": "import { readStepEvent } from \"@b4run/ag-ui/view\"",

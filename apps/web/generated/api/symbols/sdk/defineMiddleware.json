@@ -7,6 +7,7 @@
   "file": "symbols/sdk/defineMiddleware.json",
   "source": "packages/sdk/src/middleware.ts",
   "summary": "Type-preserving identity: a plain handler stays a handler, a lifecycle definition stays a definition. Exists for editor inference.",
+  "usage": "Preserve types for a middleware function or lifecycle definition.",
   "typeOnly": false,
   "importStatement": "import { defineMiddleware } from \"@b4run/sdk\"",
   "signatures": [

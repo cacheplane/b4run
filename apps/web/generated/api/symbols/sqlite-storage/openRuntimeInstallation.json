@@ -7,6 +7,7 @@
   "file": "symbols/sqlite-storage/openRuntimeInstallation.json",
   "source": "packages/sqlite-storage/src/runtime/index.ts",
   "summary": "Node trusted-host installation only. Does not bind a caller scope, activate HTTP handlers or advertise protocol capabilities.",
+  "usage": "Acquire a single Node execution owner and open a fresh Agent Protocol SQLite installation; does not activate existing CLI handlers.",
   "typeOnly": false,
   "importStatement": "import { openRuntimeInstallation } from \"@b4run/sqlite-storage\"",
   "signatures": [

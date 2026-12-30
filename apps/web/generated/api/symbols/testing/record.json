@@ -7,6 +7,7 @@
   "file": "symbols/testing/record.json",
   "source": "packages/testing/src/record.ts",
   "summary": "Records a real provider interaction into an aimock fixture file. LOCAL ONLY — requires a real OPENAI_API_KEY in env. Never run in CI (CI replays strict read-only). Throws on a non-zero recorder exit.",
+  "usage": "Spawn the aimock recording CLI.",
   "typeOnly": false,
   "importStatement": "import { record } from \"@b4run/testing\"",
   "signatures": [

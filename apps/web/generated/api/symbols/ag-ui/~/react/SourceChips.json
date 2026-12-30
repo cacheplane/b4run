@@ -7,6 +7,7 @@
   "file": "symbols/ag-ui/~/react/SourceChips.json",
   "source": "packages/ag-ui/src/react/activity/SourceChips.tsx",
   "summary": "File or URL chips from a step's sources (spec §3), with \"+N\" overflow.",
+  "usage": "File or URL chips from a step's sources, with \"+N\" overflow.",
   "typeOnly": false,
   "importStatement": "import { SourceChips } from \"@b4run/ag-ui/react\"",
   "signatures": [

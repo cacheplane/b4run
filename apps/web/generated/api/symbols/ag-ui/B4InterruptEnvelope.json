@@ -7,6 +7,7 @@
   "file": "symbols/ag-ui/B4InterruptEnvelope.json",
   "source": "packages/ag-ui/src/interrupts.ts",
   "summary": "The interrupt envelope B4.run's capabilities emit inside an interrupt chunk (entry.value from LangGraph). Always carries interruptId; other keys are capability-specific and preserved verbatim.",
+  "usage": "Describe a B4.run interrupt payload.",
   "typeOnly": true,
   "importStatement": "import type { B4InterruptEnvelope } from \"@b4run/ag-ui\"",
   "signatures": [

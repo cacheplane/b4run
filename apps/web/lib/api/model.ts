@@ -38,6 +38,7 @@ export interface Detail extends Listing {
   signatures: string[]
   links: Record<string, string>
   remarks?: string
+  usage?: string
   examples: string[]
   parameters: { name: string; type: string; description: string; optional: boolean }[]
   returns?: string

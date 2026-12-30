@@ -7,6 +7,7 @@
   "file": "symbols/ag-ui/~/angular/SourceChipsComponent.json",
   "source": "packages/ag-ui/src/angular/lib/source-chips.component.ts",
   "summary": "File or URL chips from a step's sources, with \"+N\" overflow. Sources come off the wire: only web, mail and same-origin paths (isSafeHref) become links.",
+  "usage": "`<b4-source-chips [sources] [limit]>`: file or URL chips with \"+N\" overflow.",
   "typeOnly": false,
   "importStatement": "import { SourceChipsComponent } from \"@b4run/ag-ui/angular\"",
   "signatures": [

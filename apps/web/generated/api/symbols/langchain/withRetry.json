@@ -7,6 +7,7 @@
   "file": "symbols/langchain/withRetry.json",
   "source": "packages/langchain/src/retry.ts",
   "summary": "Execute an async function with retry and exponential backoff. Only retries on transient errors (rate limits, server errors, network issues).",
+  "usage": "Retry transient async failures with jittered exponential backoff.",
   "typeOnly": false,
   "importStatement": "import { withRetry } from \"@b4run/langchain\"",
   "signatures": [

@@ -7,6 +7,7 @@
   "file": "symbols/core/BrowseSortEntryLike.json",
   "source": "packages/core/src/capabilities/types.ts",
   "summary": "Mirror of @b4run/memory's BrowseSortEntry.",
+  "usage": "Define a memory sort entry boundary.",
   "typeOnly": true,
   "importStatement": "import type { BrowseSortEntryLike } from \"@b4run/core\"",
   "signatures": [

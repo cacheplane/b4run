@@ -7,6 +7,7 @@
   "file": "symbols/ag-ui/~/react/SubagentStep.json",
   "source": "packages/ag-ui/src/react/activity/SubagentStep.tsx",
   "summary": "\"Asked researcher\", its description as a muted line beneath while it runs, with the child's own activity nested (spec §3 SubagentStep); once it settles the row keeps that sentence with \"· 5 steps\" or \"· failed\". Descriptions are third-person summaries (\"Briefs the weather …\"), so they are never spliced into the sentence. A settled child that took no steps has nothing to open, so its line is a plain span rather than a button.",
+  "usage": "\"Asked researcher\", its description as a muted line beneath while it runs, with the child's own activity nested; folds to \"Asked researcher · N steps\" or \"· failed\".",
   "typeOnly": false,
   "importStatement": "import { SubagentStep } from \"@b4run/ag-ui/react\"",
   "signatures": [

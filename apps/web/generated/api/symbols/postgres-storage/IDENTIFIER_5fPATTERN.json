@@ -7,6 +7,7 @@
   "file": "symbols/postgres-storage/IDENTIFIER_5fPATTERN.json",
   "source": "packages/postgres-storage/src/schema.ts",
   "summary": "The one shape a schema or table prefix may take. Exported so generated wiring can reuse it. @b4run/memory-pgvector keeps a deliberate copy of this, for the same reason and enforcing the same rule — it interpolates unquoted too, but depends on @b4run/memory rather than on this package. Change one, change the other.",
+  "usage": "Expose the lowercase identifier pattern `assertIdentifier` enforces.",
   "typeOnly": false,
   "importStatement": "import { IDENTIFIER_PATTERN } from \"@b4run/postgres-storage\"",
   "signatures": [

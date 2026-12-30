@@ -7,6 +7,7 @@
   "file": "symbols/permissions/ThreadPermissionGrants.json",
   "source": "packages/permissions/src/thread-store.ts",
   "summary": "Where a thread's \"Always\" grants live: the thread's own record, never .b4/permissions.json.",
+  "usage": "List and add one thread's recorded \"Always\" grants.",
   "typeOnly": true,
   "importStatement": "import type { ThreadPermissionGrants } from \"@b4run/permissions\"",
   "signatures": [

@@ -7,6 +7,7 @@
   "file": "symbols/workspace/~/node/threadSandboxRecordBytes.json",
   "source": "packages/workspace/src/thread-sandbox.ts",
   "summary": "The size JSON.stringify of a verified record takes when stored.",
+  "usage": "Measure a verified thread-sandbox record as it is stored.",
   "typeOnly": false,
   "importStatement": "import { threadSandboxRecordBytes } from \"@b4run/workspace/node\"",
   "signatures": [

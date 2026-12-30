@@ -7,6 +7,7 @@
   "file": "symbols/memory/~/browse/BrowseFilter.json",
   "source": "packages/memory/src/types.ts",
   "summary": "One normalized predicate. AND-combined with the other filters and with the top-level shorthand fields. At most ONE filter per field (mirrors the one-filter-per-column model of the grid that drives this API), rejected by validateBrowseQuery rather than last-one-wins; within-field multi-value exists only through in/notIn.",
+  "usage": "Describe one filter.",
   "typeOnly": true,
   "importStatement": "import type { BrowseFilter } from \"@b4run/memory/browse\"",
   "signatures": [

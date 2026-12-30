@@ -7,6 +7,7 @@
   "file": "symbols/ag-ui/~/react/useDisclosure.json",
   "source": "packages/ag-ui/src/react/activity/Disclosure.tsx",
   "summary": "Open/closed per spec §3.1, the shared rule in @b4run/ag-ui/view (observeDisclosure): automation decides until the user toggles, and the user's choice holds until the item becomes live again — where \"again\" means a *different* presentation of it. Pass resetKey (a step's startedAt) so a call that goes awaiting → running under the same key never closes what the user opened. Without a key, every rise of live clears the choice.",
+  "usage": "The open/closed rule: automation decides until the user toggles; the user wins until the item is live again.",
   "typeOnly": false,
   "importStatement": "import { useDisclosure } from \"@b4run/ag-ui/react\"",
   "signatures": [

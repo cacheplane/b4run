@@ -7,6 +7,7 @@
   "file": "symbols/sdk/StorePersistence.json",
   "source": "packages/sdk/src/store.ts",
   "summary": "Backend port for createStoreAdapter. Serialize even absent addresses, then read, decide and apply the change in one transaction. An omitted write is a no-op, null deletes, and replacement allocates a fresh revision.",
+  "usage": "Provide atomic mutation and durable reads to a generic adapter.",
   "typeOnly": true,
   "importStatement": "import type { StorePersistence } from \"@b4run/sdk\"",
   "signatures": [

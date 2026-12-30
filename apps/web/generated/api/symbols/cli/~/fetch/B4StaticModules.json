@@ -7,6 +7,7 @@
   "file": "symbols/cli/~/fetch/B4StaticModules.json",
   "source": "packages/cli/src/lib/runtime/static-modules-core.ts",
   "summary": "The full build-time module manifest for an app: one entry per discovered route. Threaded through StartRuntimeServerOptions.modules (PR 2's seam); when present, createRuntimeRegistry and the per-route prepared-modules cache are seeded from it and no filesystem discovery happens at boot or per request.",
+  "usage": "Map generated route modules.",
   "typeOnly": true,
   "importStatement": "import type { B4StaticModules } from \"@b4run/cli/fetch\"",
   "signatures": [

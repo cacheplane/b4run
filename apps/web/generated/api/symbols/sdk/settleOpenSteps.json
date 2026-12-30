@@ -7,6 +7,7 @@
   "file": "symbols/sdk/settleOpenSteps.json",
   "source": "packages/sdk/src/tool-step.ts",
   "summary": "Settles every open (running) step at the end of a run: failed on a run error, cancelled on a cancelled or interrupted run. Ids in keepOpen (the pending tool calls of an interrupt) stay running. Returns a new record.",
+  "usage": "Settle running steps at a run's end: `failed` after an error, `cancelled` after a cancel or interrupt, sparing the interrupt's open calls.",
   "typeOnly": false,
   "importStatement": "import { settleOpenSteps } from \"@b4run/sdk\"",
   "signatures": [

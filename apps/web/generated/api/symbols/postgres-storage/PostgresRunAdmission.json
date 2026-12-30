@@ -7,6 +7,7 @@
   "file": "symbols/postgres-storage/PostgresRunAdmission.json",
   "source": "packages/postgres-storage/src/run-admission.ts",
   "summary": "A single request's lease and the pool used by its runtime stores.",
+  "usage": "Hold request-owned thread execution and expose its fenced pool.",
   "typeOnly": true,
   "importStatement": "import type { PostgresRunAdmission } from \"@b4run/postgres-storage\"",
   "signatures": [

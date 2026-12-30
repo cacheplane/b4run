@@ -7,6 +7,7 @@
   "file": "symbols/sdk/~/pure/pureJoin.json",
   "source": "packages/sdk/src/pure/path.ts",
   "summary": "path.posix.join parity: concatenate non-empty parts, then normalize.",
+  "usage": "Join path segments without Node dependencies.",
   "typeOnly": false,
   "importStatement": "import { pureJoin } from \"@b4run/sdk/pure\"",
   "signatures": [

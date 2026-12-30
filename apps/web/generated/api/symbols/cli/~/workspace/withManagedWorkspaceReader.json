@@ -7,6 +7,7 @@
   "file": "symbols/cli/~/workspace/withManagedWorkspaceReader.json",
   "source": "packages/cli/src/lib/runtime/managed-workspace-reader.ts",
   "summary": "openManagedWorkspaceReader with the always-close lifetime of withWorkspaceReader.",
+  "usage": "Open a managed workspace reader for a thread, hand it to an operation, and always close it.",
   "typeOnly": false,
   "importStatement": "import { withManagedWorkspaceReader } from \"@b4run/cli/workspace\"",
   "signatures": [

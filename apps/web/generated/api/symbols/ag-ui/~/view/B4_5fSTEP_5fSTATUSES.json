@@ -7,6 +7,7 @@
   "file": "symbols/ag-ui/~/view/B4_5fSTEP_5fSTATUSES.json",
   "source": "packages/ag-ui/src/step.ts",
   "summary": "The statuses a step can carry.",
+  "usage": "Deprecated: use `B4_TOOL_STEP_STATUSES` from `@b4run/sdk`. The legacy statuses a step can carry.",
   "deprecated": "Use `B4_TOOL_STEP_STATUSES` from `@b4run/sdk`.",
   "typeOnly": false,
   "importStatement": "import { B4_STEP_STATUSES } from \"@b4run/ag-ui/view\"",

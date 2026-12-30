@@ -7,6 +7,7 @@
   "file": "symbols/core/Embedder.json",
   "source": "packages/core/src/capabilities/types.ts",
   "summary": "Pluggable text embedder for opt-in vector/semantic recall. Structural — the concrete implementations (openaiEmbedder, fakeEmbedder) live outside core.",
+  "usage": "Define the memory embedding seam.",
   "typeOnly": true,
   "importStatement": "import type { Embedder } from \"@b4run/core\"",
   "signatures": [

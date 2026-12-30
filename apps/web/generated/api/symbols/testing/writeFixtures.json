@@ -7,6 +7,7 @@
   "file": "symbols/testing/writeFixtures.json",
   "source": "packages/testing/src/fixture-file.ts",
   "summary": "Write a FixtureSet (or ScriptBuilder) to a JSON file. The file is written as { \"fixtures\": [...] } (pretty-printed, 2-space indent). Parent directories are created automatically.",
+  "usage": "Write fixtures to disk.",
   "typeOnly": false,
   "importStatement": "import { writeFixtures } from \"@b4run/testing\"",
   "signatures": [

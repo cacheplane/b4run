@@ -7,6 +7,7 @@
   "file": "symbols/testing/AgentHarnessRunInfo.json",
   "source": "packages/testing/src/harness.ts",
   "summary": "The turn a harness is about to drive; passed to a middlewareContext factory.",
+  "usage": "Describe the turn a middleware context factory is evaluated for.",
   "typeOnly": true,
   "importStatement": "import type { AgentHarnessRunInfo } from \"@b4run/testing\"",
   "signatures": [

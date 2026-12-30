@@ -7,6 +7,7 @@
   "file": "symbols/ag-ui/~/copilotkit-runtime/B4AgentRunnerBase.json",
   "source": "packages/ag-ui/src/copilotkit-runtime/createB4AgentRunner.ts",
   "summary": "The runner createB4AgentRunner extends, by shape: CopilotKit's InMemoryAgentRunner (from @copilotkit/runtime/v2) fits it. Only connect is overridden; run, stop, isRunning and the local-thread methods stay the base runner's.",
+  "usage": "The shape `createB4AgentRunner` extends: a class whose instances have `connect` (returning an observable of events) and `isRunning`. CopilotKit's `InMemoryAgentRunner` fits it; the returned runner has the base class's type.",
   "typeOnly": true,
   "importStatement": "import type { B4AgentRunnerBase } from \"@b4run/ag-ui/copilotkit-runtime\"",
   "signatures": [

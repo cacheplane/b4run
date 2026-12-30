@@ -7,6 +7,7 @@
   "file": "symbols/ag-ui/~/client/B4HttpAgentConfig.json",
   "source": "packages/ag-ui/src/client.ts",
   "summary": "HttpAgent's config plus the run's optional response schema.",
+  "usage": "`HttpAgentConfig` plus an optional `responseSchema`, the JSON Schema the route's final assistant message must match.",
   "typeOnly": true,
   "importStatement": "import type { B4HttpAgentConfig } from \"@b4run/ag-ui/client\"",
   "signatures": [

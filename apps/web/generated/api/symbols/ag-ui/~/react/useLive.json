@@ -7,6 +7,7 @@
   "file": "symbols/ag-ui/~/react/useLive.json",
   "source": "packages/ag-ui/src/react/activity/useLive.ts",
   "summary": "Whether a tool step shows as running: running for at least NO_FLASH_MS.",
+  "usage": "Whether a running step shows its running treatment (after 300 ms).",
   "typeOnly": false,
   "importStatement": "import { useLive } from \"@b4run/ag-ui/react\"",
   "signatures": [

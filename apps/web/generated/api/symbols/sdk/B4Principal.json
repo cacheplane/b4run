@@ -7,6 +7,7 @@
   "file": "symbols/sdk/B4Principal.json",
   "source": "packages/sdk/src/auth.ts",
   "summary": "The app's principal type: from B4Register when typegen has declared it, else B4PrincipalShape.",
+  "usage": "Name the app's principal type, as `b4 typegen` declares it from `src/auth.ts`.",
   "typeOnly": true,
   "importStatement": "import type { B4Principal } from \"@b4run/sdk\"",
   "signatures": [

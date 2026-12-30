@@ -7,6 +7,7 @@
   "file": "symbols/sdk/B4_5fTOOL_5fSTEP_5fSTATUSES.json",
   "source": "packages/sdk/src/tool-step.ts",
   "summary": "Every step status. A consumer treats an unknown string as \"use the event lifecycle\".",
+  "usage": "List every step status.",
   "typeOnly": false,
   "importStatement": "import { B4_TOOL_STEP_STATUSES } from \"@b4run/sdk\"",
   "signatures": [

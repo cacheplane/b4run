@@ -7,6 +7,7 @@
   "file": "symbols/sdk/toolDenial.json",
   "source": "packages/sdk/src/tool-denial.ts",
   "summary": "Brand a denial reason as a tool result.",
+  "usage": "Brand a denial reason as a tool result; the model still reads the reason as plain text.",
   "typeOnly": false,
   "importStatement": "import { toolDenial } from \"@b4run/sdk\"",
   "signatures": [

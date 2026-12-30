@@ -7,6 +7,7 @@
   "file": "symbols/core/BrowsePageLike.json",
   "source": "packages/core/src/capabilities/types.ts",
   "summary": "Structural mirror of @b4run/memory's BrowsePage. See BrowseQueryLike.",
+  "usage": "Define a memory browse page boundary.",
   "typeOnly": true,
   "importStatement": "import type { BrowsePageLike } from \"@b4run/core\"",
   "signatures": [

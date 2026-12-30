@@ -7,6 +7,7 @@
   "file": "symbols/memory/utcDayStart.json",
   "source": "packages/memory/src/browse-range.ts",
   "summary": "Inclusive lower bound of a UTC day, in the stored full-ISO-Z form.",
+  "usage": "Normalize a UTC day start.",
   "typeOnly": false,
   "importStatement": "import { utcDayStart } from \"@b4run/memory\"",
   "signatures": [

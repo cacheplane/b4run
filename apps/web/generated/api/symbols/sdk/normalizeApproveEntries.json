@@ -7,6 +7,7 @@
   "file": "symbols/sdk/normalizeApproveEntries.json",
   "source": "packages/sdk/src/agent.ts",
   "summary": "Normalize tools.approve entries (bare names and { tool, allowAlways }) to one shape. Only allowAlways: false, exactly, opts out of standing approvals; any other object keeps today's behavior.",
+  "usage": "Normalize `tools.approve` entries to `{ tool, allowAlways }`.",
   "typeOnly": false,
   "importStatement": "import { normalizeApproveEntries } from \"@b4run/sdk\"",
   "signatures": [

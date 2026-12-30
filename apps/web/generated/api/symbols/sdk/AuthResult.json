@@ -7,6 +7,7 @@
   "file": "symbols/sdk/AuthResult.json",
   "source": "packages/sdk/src/auth.ts",
   "summary": "What authenticate may return: the principal, undefined for an anonymous request, or reject(...) to answer the request before any endpoint runs.",
+  "usage": "Express what `authenticate` returns: a principal, `undefined` for anonymous, or a rejection.",
   "typeOnly": true,
   "importStatement": "import type { AuthResult } from \"@b4run/sdk\"",
   "signatures": [

@@ -7,6 +7,7 @@
   "file": "symbols/postgres-storage/~/node/postgresCheckpointer.json",
   "source": "packages/postgres-storage/src/node.ts",
   "summary": "Build a Postgres-backed LangGraph checkpointer, optionally from a connection string.",
+  "usage": "Create a Node checkpointer.",
   "typeOnly": false,
   "importStatement": "import { postgresCheckpointer } from \"@b4run/postgres-storage/node\"",
   "signatures": [

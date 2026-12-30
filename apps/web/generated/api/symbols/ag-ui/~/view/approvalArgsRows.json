@@ -7,6 +7,7 @@
   "file": "symbols/ag-ui/~/view/approvalArgsRows.json",
   "source": "packages/ag-ui/src/view/activity-approval.ts",
   "summary": "A gated tool call's arguments as rows (key, value), when the card shows them: the detail's argsPreview is what the card would print (it wins over command and a subagent gate's lines, as in approvalPayload) and it is a JSON object with at least one key. A nested object's keys become one row each, parent.key; anything deeper is compact JSON. When the args hold exactly one top-level key and its value is a non-empty plain object (the fileFlightPlan({ flightPlan: {...} }) shape), that wrapper is dropped: the object's keys are the rows, unprefixed. A long value is cut, with the whole of it in full. fields (the tool's override) names the rows: a row whose key it lists carries that label. Undefined otherwise — a preview the server cut short is no longer JSON — and the card prints approvalPayload.",
+  "usage": "A tool call's arguments as the approval card's rows, when the args preview is a JSON object: one row per key, a nested object's keys as `parent.key` (or, when the preview holds a single object-valued key, that object's keys with no prefix), anything deeper as compact JSON, and a value past 80 characters cut with the whole of it in `full`; an optional `fields` gives each row it lists a `label`. Undefined otherwise; the card then prints `approvalPayload`.",
   "typeOnly": false,
   "importStatement": "import { approvalArgsRows } from \"@b4run/ag-ui/view\"",
   "signatures": [

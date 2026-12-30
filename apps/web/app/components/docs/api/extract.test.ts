@@ -11,6 +11,9 @@ it("extracts generic and re-exported APIs including Angular secondary entrypoint
     if (!item) throw new Error(`missing ${name}`)
     return JSON.parse(readFileSync(resolve(root, item.file), "utf8"))
   }
+  const resume = details("@b4run/ag-ui/view", "toResumeEntries")
+  expect(resume.examples[0]).toContain("const result = toResumeEntries")
+  expect(resume.summary).not.toContain("const result")
   const agent = details("@b4run/sdk", "agent")
   expect(agent.signatures.join("")).toMatch(/agent</)
   expect(agent.examples[0]).toContain("export default agent(")

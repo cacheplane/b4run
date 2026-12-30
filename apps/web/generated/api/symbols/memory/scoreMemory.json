@@ -7,6 +7,7 @@
   "file": "symbols/memory/scoreMemory.json",
   "source": "packages/memory/src/score.ts",
   "summary": "Composite recall score: wRel·relevance + wRec·recency + wConf·confidence. relevance = Σ idf(matched query tokens) / Σ idf(all query tokens) — the fraction of the query's information this memory matches (0..1). Query tokens matching nothing inflate only the shared denominator, so relative ordering is unaffected. recency = 2^(−age / halfLife), age measured from referenceNow back to updatedAt, clamped ≥ 0. Invalid timestamps degrade to age 0. A non-positive or non-finite halfLifeMs falls back to the default. queryTokens are expected to be deduplicated, as produced by tokenize().",
+  "usage": "Score one memory candidate.",
   "typeOnly": false,
   "importStatement": "import { scoreMemory } from \"@b4run/memory\"",
   "signatures": [

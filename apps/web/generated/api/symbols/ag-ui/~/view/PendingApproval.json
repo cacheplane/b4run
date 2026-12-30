@@ -7,6 +7,7 @@
   "file": "symbols/ag-ui/~/view/PendingApproval.json",
   "source": "packages/ag-ui/src/view/activity-lookup.ts",
   "summary": "One approval card to show: the parked interrupt and its prompt.",
+  "usage": "One card to show: the `ApprovalView` and its prompt.",
   "typeOnly": true,
   "importStatement": "import type { PendingApproval } from \"@b4run/ag-ui/view\"",
   "signatures": [

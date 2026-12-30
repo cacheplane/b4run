@@ -7,6 +7,7 @@
   "file": "symbols/postgres-storage/InterruptGrantConsumption.json",
   "source": "packages/postgres-storage/src/interrupt-grants.ts",
   "summary": "The outcome of a conditional consume. See PostgresInterruptGrantStore.consume.",
+  "usage": "Describe a conditional consume's outcome.",
   "typeOnly": true,
   "importStatement": "import type { InterruptGrantConsumption } from \"@b4run/postgres-storage\"",
   "signatures": [

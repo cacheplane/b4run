@@ -7,6 +7,7 @@
   "file": "symbols/ag-ui/~/view/NestedTurn.json",
   "source": "packages/ag-ui/src/view/activity-format.ts",
   "summary": "Where a subagent's own turn stands, as its parent row sees it.",
+  "usage": "A subagent's name and status, as its nested turn's summary needs them.",
   "typeOnly": true,
   "importStatement": "import type { NestedTurn } from \"@b4run/ag-ui/view\"",
   "signatures": [

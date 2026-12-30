@@ -7,6 +7,7 @@
   "file": "symbols/sdk/CooperativeStopError.json",
   "source": "packages/sdk/src/cooperative-stop.ts",
   "summary": "A run observed an owned cooperative Stop after its active work settled.",
+  "usage": "Represent an explicitly observed cooperative Stop after owned work settles.",
   "typeOnly": false,
   "importStatement": "import { CooperativeStopError } from \"@b4run/sdk\"",
   "signatures": [

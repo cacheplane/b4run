@@ -7,6 +7,7 @@
   "file": "symbols/cli/~/workspace/readThreadWorkspace.json",
   "source": "packages/cli/src/lib/runtime/read-thread-workspace.ts",
   "summary": "Read a thread's workspace from a worker that serves sandbox.workspaceRead: \"http\", authorized by whatever init.headers carry. The worker runs the read in a separate, networkless, read-only container; this only transports and verifies the answer. Nothing it returns is trusted beyond its shape: diff and verify the bytes before acting on them.",
+  "usage": "Read a thread's workspace over a worker's Agent Protocol port (`sandbox.workspaceRead: \"http\"`) and verify the answer.",
   "typeOnly": false,
   "importStatement": "import { readThreadWorkspace } from \"@b4run/cli/workspace\"",
   "signatures": [

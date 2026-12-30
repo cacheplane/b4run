@@ -6,7 +6,8 @@
   "href": "/docs/api/ag-ui/~/view/toResumeEntries",
   "file": "symbols/ag-ui/~/view/toResumeEntries.json",
   "source": "packages/ag-ui/src/view/resume.ts",
-  "summary": "The AG-UI 1.0 resume entries for a set of approval decisions, exactly as B4.run's resume expects them and as the CopilotKit connectors send them: once and always resolve the interrupt with that payload, deny cancels it (no payload), and the interrupt's single-use approval grant, when it carries one, is echoed at metadata.grant. Entries follow the order of interrupts. Pure: it reads nothing but its arguments. Every parked interrupt must be decided — a resume that leaves one out is refused — so until all are, the result is { ok: false, reason: \"undecided\" } naming the rest. A later decision for the same interrupt replaces an earlier one. ts const result = toResumeEntries(decisions, interrupts) if (result.ok) agent.runAgent({ resume: result.entries })",
+  "summary": "The AG-UI 1.0 resume entries for a set of approval decisions, exactly as B4.run's resume expects them and as the CopilotKit connectors send them: once and always resolve the interrupt with that payload, deny cancels it (no payload), and the interrupt's single-use approval grant, when it carries one, is echoed at metadata.grant. Entries follow the order of interrupts. Pure: it reads nothing but its arguments. Every parked interrupt must be decided — a resume that leaves one out is refused — so until all are, the result is { ok: false, reason: \"undecided\" } naming the rest. A later decision for the same interrupt replaces an earlier one.",
+  "usage": "The AG-UI `resume` entries for approval decisions: `once`/`always` resolve with that payload, `deny` cancels, each interrupt's grant rides at `metadata.grant`, in the parked interrupts' order. Every parked interrupt must be decided first: until then it returns `{ ok: false, reason: \"undecided\" }` naming the rest (`unknown_interrupt` for a decision on an interrupt that is not parked, `no_interrupts` when nothing is). Pure.",
   "typeOnly": false,
   "importStatement": "import { toResumeEntries } from \"@b4run/ag-ui/view\"",
   "signatures": [
@@ -33,6 +34,8 @@
   ],
   "members": [],
   "returns": "ResumeEntriesResult",
-  "examples": [],
+  "examples": [
+    "const result = toResumeEntries(decisions, interrupts)\nif (result.ok) agent.runAgent({ resume: result.entries })"
+  ],
   "throws": []
 }

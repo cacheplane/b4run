@@ -7,6 +7,7 @@
   "file": "symbols/ag-ui/RunContext.json",
   "source": "packages/ag-ui/src/types.ts",
   "summary": "Run identity the consumer supplies; never synthesized by the mapper.",
+  "usage": "Supply thread and run IDs for outbound events.",
   "typeOnly": true,
   "importStatement": "import type { RunContext } from \"@b4run/ag-ui\"",
   "signatures": [

@@ -7,6 +7,7 @@
   "file": "symbols/testing/AgentHarnessMiddlewareContext.json",
   "source": "packages/testing/src/harness.ts",
   "summary": "The context a route's middleware.ts would have produced via allow(context), either as a fixed value or as a factory evaluated once per run()/resume(). Tools read it as ctx.middleware.",
+  "usage": "Supply the middleware context as a value or per-turn factory.",
   "typeOnly": true,
   "importStatement": "import type { AgentHarnessMiddlewareContext } from \"@b4run/testing\"",
   "signatures": [

@@ -7,6 +7,7 @@
   "file": "symbols/sdk/B4ToolStepUpdate.json",
   "source": "packages/sdk/src/tool-step.ts",
   "summary": "What readToolStepUpdate returns: like B4ToolStepRead, but kind is absent when the source did not state it, so a merge keeps the stored kind. B4ToolStepRead is assignable to it.",
+  "usage": "A partial step for `mergeToolStep`; `status` and `kind` may be absent.",
   "typeOnly": true,
   "importStatement": "import type { B4ToolStepUpdate } from \"@b4run/sdk\"",
   "signatures": [

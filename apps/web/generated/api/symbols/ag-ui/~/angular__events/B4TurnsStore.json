@@ -7,6 +7,7 @@
   "file": "symbols/ag-ui/~/angular__events/B4TurnsStore.json",
   "source": "packages/ag-ui/src/angular/events/turns-store.ts",
   "summary": "A thread's turns, kept current from its AG-UI event stream: the Angular counterpart of the React connector's useB4Turns, with no chat framework. Each event is folded through reduceTurns into the turns signal; an event with a numeric timestamp (a restored thread's replay) is folded at that time, so a restored turn keeps its real durations. Create one per chat with createB4Turns or provideB4Turns; the ./events components inject it.",
+  "usage": "The thread as a `turns` signal, folded by `reduceTurns`: `connect(events$)`, `apply(event)`, `reset(turns?)` for a restored view, `markResuming()`/`clearResuming()`, `destroy()`. An event with a numeric `timestamp` (a replay) is folded at that time.",
   "typeOnly": false,
   "importStatement": "import { B4TurnsStore } from \"@b4run/ag-ui/angular/events\"",
   "signatures": [

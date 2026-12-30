@@ -7,6 +7,7 @@
   "file": "symbols/core/_5f_5fclearSeededRuntimeEnvForTests.json",
   "source": "packages/core/src/runtime-env.ts",
   "summary": "Drop the seeded fallback. Exported for tests; not part of the runtime flow.",
+  "usage": "Clear seeded environment values in tests.",
   "typeOnly": false,
   "importStatement": "import { __clearSeededRuntimeEnvForTests } from \"@b4run/core\"",
   "signatures": [

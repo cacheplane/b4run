@@ -7,6 +7,7 @@
   "file": "symbols/postgres-storage/SqlResult.json",
   "source": "packages/postgres-storage/src/sql.ts",
   "summary": "The minimal Postgres driver surface these stores actually use. Typed structurally rather than as pg.Pool so an edge deploy can pass @neondatabase/serverless's WebSocket pool with no driver abstraction and no extra dependency here. The narrowness is deliberate and load-bearing: neon()'s HTTP function exposes no connect(), so it fails to satisfy SqlPool at compile time — which is exactly right, because it has no sessions and therefore cannot serve the checkpointer's BEGIN/COMMIT. Verified 2026-08-07 against pg 8.22.0 and @neondatabase/serverless 1.1.0; test/driver-structural.test.ts pins it so a driver bump cannot drift it.",
+  "usage": "Describe a structural query result.",
   "typeOnly": true,
   "importStatement": "import type { SqlResult } from \"@b4run/postgres-storage\"",
   "signatures": [

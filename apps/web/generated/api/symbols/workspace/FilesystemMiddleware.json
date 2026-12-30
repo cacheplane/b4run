@@ -7,6 +7,7 @@
   "file": "symbols/workspace/FilesystemMiddleware.json",
   "source": "packages/workspace/src/types.ts",
   "summary": "A filesystem middleware is a function that wraps a backend to add cross-cutting behavior (logging, caching, etc.). Compose multiple middlewares via compose().",
+  "usage": "Wrap a filesystem backend.",
   "typeOnly": true,
   "importStatement": "import type { FilesystemMiddleware } from \"@b4run/workspace\"",
   "signatures": [

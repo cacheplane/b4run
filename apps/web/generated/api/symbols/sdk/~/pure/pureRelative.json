@@ -7,6 +7,7 @@
   "file": "symbols/sdk/~/pure/pureRelative.json",
   "source": "packages/sdk/src/pure/path.ts",
   "summary": "path.posix.relative parity. Both operands must be absolute (they run through pureResolve, which throws otherwise) — node would resolve a relative operand against the cwd this module does not have.",
+  "usage": "Compute one portable relative path.",
   "typeOnly": false,
   "importStatement": "import { pureRelative } from \"@b4run/sdk/pure\"",
   "signatures": [

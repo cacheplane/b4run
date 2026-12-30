@@ -7,6 +7,7 @@
   "file": "symbols/sdk/hashApprovalGrant.json",
   "source": "packages/sdk/src/interrupt-grants.ts",
   "summary": "Hash a grant for storage and comparison. Lowercase hex SHA-256. Only the hash is stored, for the same reason a password is not stored: an operator with read access to the database, or a leaked backup, must not thereby be able to answer approval prompts.",
+  "usage": "Hash a grant for storage and comparison.",
   "typeOnly": false,
   "importStatement": "import { hashApprovalGrant } from \"@b4run/sdk\"",
   "signatures": [

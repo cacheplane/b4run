@@ -7,6 +7,7 @@
   "file": "symbols/sdk/B4_5fBUILTIN_5fTOOLS.json",
   "source": "packages/sdk/src/tool-step.ts",
   "summary": "Recommended builtin values. The field itself stays an open string.",
+  "usage": "List the recommended `builtin` values for provider tools; the field stays an open string.",
   "typeOnly": false,
   "importStatement": "import { B4_BUILTIN_TOOLS } from \"@b4run/sdk\"",
   "signatures": [

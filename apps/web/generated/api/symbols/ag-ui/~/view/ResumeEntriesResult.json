@@ -7,6 +7,7 @@
   "file": "symbols/ag-ui/~/view/ResumeEntriesResult.json",
   "source": "packages/ag-ui/src/view/resume.ts",
   "summary": "What toResumeEntries returns: the entries for RunAgentInput.resume, or why there are none yet. - undecided: some parked interrupts have no decision (interruptIds). B4.run resumes a thread only when every parked interrupt is answered at once, so collect the rest first. - unknown_interrupt: decisions name interrupts that are not parked (interruptIds) — stale cards from an earlier park. - no_interrupts: nothing is parked; there is nothing to resume.",
+  "usage": "What `toResumeEntries` returns: `{ ok: true, entries }`, or `{ ok: false, reason, interruptIds }`.",
   "typeOnly": true,
   "importStatement": "import type { ResumeEntriesResult } from \"@b4run/ag-ui/view\"",
   "signatures": [

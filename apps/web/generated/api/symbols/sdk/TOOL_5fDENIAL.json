@@ -7,6 +7,7 @@
   "file": "symbols/sdk/TOOL_5fDENIAL.json",
   "source": "packages/sdk/src/tool-denial.ts",
   "summary": "The brand a permission or constraint wrapper puts on a denied tool call. A denied call still RETURNS its reason as the tool result (the model reads it as a regular result and adapts), but the runtime needs to tell a denial from a result that happens to be a string: a tool's display.done must not describe a denial as a success, and a step must not claim the call did its work. The brand is a symbol key, so the value still has exactly one enumerable key, result, and any consumer that only knows the {result} wrapper shape reads the same string. Symbol.for keeps the brand stable across duplicate copies of this module.",
+  "usage": "Name the symbol key that brands a denied tool call's result.",
   "typeOnly": false,
   "importStatement": "import { TOOL_DENIAL } from \"@b4run/sdk\"",
   "signatures": [

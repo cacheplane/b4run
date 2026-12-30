@@ -7,6 +7,7 @@
   "file": "symbols/sdk/AnthropicReasoningConfig.json",
   "source": "packages/sdk/src/agent.ts",
   "summary": "Anthropic extended thinking, applied when the route resolves to the anthropic provider. budgetTokens (a whole number of at least 1024) enables thinking with that budget; the thinking text streams to clients.",
+  "usage": "Configure Anthropic extended thinking.",
   "typeOnly": true,
   "importStatement": "import type { AnthropicReasoningConfig } from \"@b4run/sdk\"",
   "signatures": [

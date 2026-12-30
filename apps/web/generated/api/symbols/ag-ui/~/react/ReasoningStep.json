@@ -7,6 +7,7 @@
   "file": "symbols/ag-ui/~/react/ReasoningStep.json",
   "source": "packages/ag-ui/src/react/activity/ReasoningStep.tsx",
   "summary": "A reasoning span (spec §3 ReasoningStep): opens to its text while streaming and on demand once done; an encrypted span (done with no text) is not openable, so its line is a plain span rather than a button.",
+  "usage": "\"Thinking…\", \"Thought for 4s\" or \"Show reasoning\"; opens to the text.",
   "typeOnly": false,
   "importStatement": "import { ReasoningStep } from \"@b4run/ag-ui/react\"",
   "signatures": [

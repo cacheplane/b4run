@@ -7,6 +7,7 @@
   "file": "symbols/sdk/isToolDisplayIcon.json",
   "source": "packages/sdk/src/tool-display.ts",
   "summary": "Tests membership in the recommended built-in glyph names, not validity of an authored icon.",
+  "usage": "Test and narrow to a recommended built-in glyph name; custom names return false.",
   "typeOnly": false,
   "importStatement": "import { isToolDisplayIcon } from \"@b4run/sdk\"",
   "signatures": [

@@ -7,6 +7,7 @@
   "file": "symbols/sdk/defineAuth.json",
   "source": "packages/sdk/src/auth.ts",
   "summary": "Declare the app's authentication. src/auth.ts must default-export the result: a missing or plain-object default is a boot and build error, because an auth.ts the runtime silently ignored would leave every endpoint open.",
+  "usage": "Declare and brand the app's authentication for `src/auth.ts`.",
   "typeOnly": false,
   "importStatement": "import { defineAuth } from \"@b4run/sdk\"",
   "signatures": [

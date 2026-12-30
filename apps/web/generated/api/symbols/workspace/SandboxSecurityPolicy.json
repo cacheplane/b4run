@@ -7,6 +7,7 @@
   "file": "symbols/workspace/SandboxSecurityPolicy.json",
   "source": "packages/workspace/src/sandbox-types.ts",
   "summary": "Provider-agnostic hardening intent. Each provider translates these to its own mechanism; a field left unset means the provider applies its SECURE default (all of these default ON/hardened at the Docker provider). Authors relax explicitly. See the sandbox-hardening spec.",
+  "usage": "Describe provider-agnostic hardening intent.",
   "typeOnly": true,
   "importStatement": "import type { SandboxSecurityPolicy } from \"@b4run/workspace\"",
   "signatures": [

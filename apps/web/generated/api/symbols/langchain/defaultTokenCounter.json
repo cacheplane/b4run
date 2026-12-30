@@ -7,6 +7,7 @@
   "file": "symbols/langchain/defaultTokenCounter.json",
   "source": "packages/langchain/src/summarization/token-counter.ts",
   "summary": "Default token counter. Lazily imports a single gpt-tokenizer encoding (o200k_base — current OpenAI models) so apps that don't enable summarization never load the large encoding tables. Async because of the lazy import.",
+  "usage": "Count tokens with the package tokenizer.",
   "typeOnly": false,
   "importStatement": "import { defaultTokenCounter } from \"@b4run/langchain\"",
   "signatures": [

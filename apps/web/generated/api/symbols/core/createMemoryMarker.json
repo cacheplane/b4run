@@ -7,6 +7,7 @@
   "file": "symbols/core/createMemoryMarker.json",
   "source": "packages/core/src/capabilities/built-in/memory.ts",
   "summary": "Long-term memory (L3): contributes recall and remember tools backed by a typed, namespaced memory store, plus a memory-index prompt fragment listing the in-scope memories the agent can recall. Activated only when the CLI supplies context.memory (i.e. the route has a memory.ts). Deterministic: no Date.now()/new Date(); timestamps come from context.memory.now().",
+  "usage": "Create the typed-memory capability marker.",
   "typeOnly": false,
   "importStatement": "import { createMemoryMarker } from \"@b4run/core\"",
   "signatures": [

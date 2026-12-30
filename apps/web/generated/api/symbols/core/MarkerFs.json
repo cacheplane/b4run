@@ -7,6 +7,7 @@
   "file": "symbols/core/MarkerFs.json",
   "source": "packages/core/src/capabilities/types.ts",
   "summary": "Minimal SYNC filesystem facade for capability markers. Sync because promptFragment.render() is synchronous (called per model turn) — the async FilesystemBackend cannot serve it. The node implementation lives in the cli layer so that markers can drop their own node:fs imports (keeping node:fs OUT of @b4run/core's capability graph so edge bundles stay clean); edge entries simply omit it, and markers must detect-false / render-empty when it is absent.",
+  "usage": "Define capability filesystem operations.",
   "typeOnly": true,
   "importStatement": "import type { MarkerFs } from \"@b4run/core\"",
   "signatures": [

@@ -7,6 +7,7 @@
   "file": "symbols/langgraph/~/ui/ToolStepDisplay.json",
   "source": "packages/langgraph/src/tool-step-middleware.ts",
   "summary": "Display callbacks receive tool arguments and the actual matching result message.",
+  "usage": "Describe optional labels, icon and sources.",
   "typeOnly": true,
   "importStatement": "import type { ToolStepDisplay } from \"@b4run/langgraph/ui\"",
   "signatures": [

@@ -7,6 +7,7 @@
   "file": "symbols/memory/idf.json",
   "source": "packages/memory/src/score.ts",
   "summary": "BM25-smoothed inverse document frequency. Always positive — a token present in every memory (df = corpusSize) still carries a small weight rather than zeroing out or going negative (as unsmoothed idf would).",
+  "usage": "Compute inverse document frequency.",
   "typeOnly": false,
   "importStatement": "import { idf } from \"@b4run/memory\"",
   "signatures": [

@@ -7,6 +7,7 @@
   "file": "symbols/memory/~/browse/browseCursorKey.json",
   "source": "packages/memory/src/browse-cursor.ts",
   "summary": "The raw stored values of record for the ordered fields, in order.",
+  "usage": "Build a cursor comparison key.",
   "typeOnly": false,
   "importStatement": "import { browseCursorKey } from \"@b4run/memory/browse\"",
   "signatures": [

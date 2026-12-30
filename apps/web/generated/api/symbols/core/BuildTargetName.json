@@ -7,6 +7,7 @@
   "file": "symbols/core/BuildTargetName.json",
   "source": "packages/core/src/build-targets.ts",
   "summary": "A known b4 build target name. See BUILD_TARGET_NAMES.",
+  "usage": "Name the known `b4 build` targets as a union (`\"node\" | \"langsmith\" | \"hono\" | \"vercel\"`); types `build.targets`.",
   "typeOnly": true,
   "importStatement": "import type { BuildTargetName } from \"@b4run/core\"",
   "signatures": [

@@ -7,6 +7,7 @@
   "file": "symbols/sqlite-storage/InterruptGrantConsumption.json",
   "source": "packages/sqlite-storage/src/interrupt-grants/types.ts",
   "summary": "The outcome of a conditional consume. See InterruptGrantStore.consume.",
+  "usage": "Describe a conditional consume's outcome.",
   "typeOnly": true,
   "importStatement": "import type { InterruptGrantConsumption } from \"@b4run/sqlite-storage\"",
   "signatures": [

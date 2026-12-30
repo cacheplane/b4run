@@ -7,6 +7,7 @@
   "file": "symbols/core/gateSubagentOp.json",
   "source": "packages/core/src/capabilities/permission-gate.ts",
   "summary": "Approval gate for one exact parent-route/subagent-name delegation edge.",
+  "usage": "Gate a subagent operation.",
   "typeOnly": false,
   "importStatement": "import { gateSubagentOp } from \"@b4run/core\"",
   "signatures": [

@@ -7,6 +7,7 @@
   "file": "symbols/testing/expectNoToolErrors.json",
   "source": "packages/testing/src/matchers.ts",
   "summary": "Assert no tool returned an error result. A HITL permission interrupt is NOT a tool error — it produces no ToolMessage, so it never appears in toolResults.",
+  "usage": "Assert successful tool results.",
   "typeOnly": false,
   "importStatement": "import { expectNoToolErrors } from \"@b4run/testing\"",
   "signatures": [

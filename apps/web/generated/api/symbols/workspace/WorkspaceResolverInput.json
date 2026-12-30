@@ -7,6 +7,7 @@
   "file": "symbols/workspace/WorkspaceResolverInput.json",
   "source": "packages/workspace/src/sandbox-types.ts",
   "summary": "What a WorkspaceResolver is told about the thread it is deciding for. metadata is the client-supplied thread metadata as stored, with B4.run's reserved key stripped. It is client input: a resolver validates it and decides from it, it never trusts it.",
+  "usage": "What a resolver is told: the thread id, its stored client metadata with the reserved key stripped, the admitting run's abort signal, and `staged`, the verified workspace the thread was created with under `sandbox.stagedWorkspaces`.",
   "typeOnly": true,
   "importStatement": "import type { WorkspaceResolverInput } from \"@b4run/workspace\"",
   "signatures": [

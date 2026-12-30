@@ -7,6 +7,7 @@
   "file": "symbols/memory/cosineSimilarity.json",
   "source": "packages/memory/src/vector.ts",
   "summary": "Raw cosine similarity in [-1, 1]. Zero-norm, length-mismatch, or non-finite result → 0 (never NaN/throw).",
+  "usage": "Compare vector direction.",
   "typeOnly": false,
   "importStatement": "import { cosineSimilarity } from \"@b4run/memory\"",
   "signatures": [

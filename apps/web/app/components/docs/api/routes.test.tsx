@@ -6,6 +6,9 @@ import { ApiSymbol } from "./ApiSymbol"
 
 const render = (path = "") => renderToStaticMarkup(<ApiPage href={`/docs/api${path}`} />)
 describe("API page content before hydration", () => {
+  it("preserves package notes alongside longer source documentation", () => {
+    expect(render("/ag-ui/~/view/approvalArgsRows")).toContain("80 characters")
+  })
   it("links packages, entrypoints and exports without scripts", () => {
     expect(render()).toContain('href="/docs/api/sdk"')
     const sdk = render("/sdk")
@@ -14,7 +17,7 @@ describe("API page content before hydration", () => {
     const testing = render("/sdk/~/testing")
     expect(testing).toContain('href="/docs/api/sdk/~/testing/scenarios"')
     expect(testing).not.toContain('href="/docs/api/sdk/agent"')
-    expect(render("/generated-routes")).toContain("b4:routes")
+    expect(render("/generated-routes")).toContain("B4RouteParams")
   })
   it("links signature types and source, with type-only imports and member anchors", () => {
     const agent = render("/sdk/agent")

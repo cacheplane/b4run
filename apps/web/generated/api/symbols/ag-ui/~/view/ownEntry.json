@@ -7,6 +7,7 @@
   "file": "symbols/ag-ui/~/view/ownEntry.json",
   "source": "packages/ag-ui/src/view/activity-format.ts",
   "summary": "An own-key lookup: tool names come off the wire, so a per-tool table must not find toString on Object.prototype.",
+  "usage": "An own-key lookup in a per-tool table, so a wire name like `toString` never finds `Object.prototype`.",
   "typeOnly": false,
   "importStatement": "import { ownEntry } from \"@b4run/ag-ui/view\"",
   "signatures": [

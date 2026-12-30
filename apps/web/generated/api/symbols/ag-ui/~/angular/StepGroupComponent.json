@@ -7,6 +7,7 @@
   "file": "symbols/ag-ui/~/angular/StepGroupComponent.json",
   "source": "packages/ag-ui/src/angular/lib/step-group.component.ts",
   "summary": "Consecutive done calls of one tool, merged (\"Searched the corpus 2 times\"); the meta counts the merged sources, and the row opens to the individual steps. Attaches to the contract's li: <li b4-step-group [group]=\"…\">.",
+  "usage": "`<li b4-step-group [group]>`: consecutive done calls of one tool, merged.",
   "typeOnly": false,
   "importStatement": "import { StepGroupComponent } from \"@b4run/ag-ui/angular\"",
   "signatures": [

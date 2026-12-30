@@ -1,4 +1,5 @@
 import supplements from "../../content/api/supplements.json" with { type: "json" }
+import example from "../../generated/api/routes.json" with { type: "json" }
 import { contractLink } from "./contracts.mjs"
 import { index, readDetail } from "./read.mjs"
 
@@ -22,6 +23,7 @@ function symbolMarkdown(detail, level) {
     fence(detail.importStatement),
     ...detail.signatures.map(fence),
     detail.remarks,
+    detail.usage,
   ]
   if (detail.parameters.length)
     parts.push(
@@ -60,6 +62,10 @@ export function pageMarkdown(href) {
 
 // Preserve one CLI and llms-full topic per package, including secondary imports.
 export function topicMarkdown(href, source) {
+  if (href === "/docs/api/generated-routes")
+    return (
+      [source, "## Example generated declarations", fence(example.declarations)].join("\n\n") + "\n"
+    )
   if (!href.startsWith("/docs/api/")) return source
   const entries = index.entries.filter((e) => e.href === href || e.href.startsWith(`${href}/~/`))
   if (!entries.length) return source

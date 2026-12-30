@@ -7,6 +7,7 @@
   "file": "symbols/ag-ui/~/view/nativeThreadUUID.json",
   "source": "packages/ag-ui/src/view/native-thread.ts",
   "summary": "Stable UUIDv8 address for an arbitrary native AG-UI thread id. The address alone is never an identity proof. The native reader also compares the exact original id and reauthorizes its caller before returning a snapshot.",
+  "usage": "Return a promise for a native thread's canonical UUID address. A lowercase UUID passes through unchanged. Other IDs map to UUIDv8 using SHA-256. Send the original ID in `B4-Native-Thread-Id` using `encodeURIComponent` (4096 encoded bytes maximum).",
   "typeOnly": false,
   "importStatement": "import { nativeThreadUUID } from \"@b4run/ag-ui/view\"",
   "signatures": [

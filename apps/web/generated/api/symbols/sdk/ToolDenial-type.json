@@ -7,6 +7,7 @@
   "file": "symbols/sdk/ToolDenial-type.json",
   "source": "packages/sdk/src/tool-denial.ts",
   "summary": "A denied tool call's result: the text the model receives, branded.",
+  "usage": "Describe a denied tool call's result: the reason the model receives, branded.",
   "typeOnly": true,
   "importStatement": "import type { ToolDenial } from \"@b4run/sdk\"",
   "signatures": [

@@ -7,6 +7,7 @@
   "file": "symbols/langgraph/~/ui/emitToolStep.json",
   "source": "packages/langgraph/src/tool-step.ts",
   "summary": "Emits a normalized b4.step LangChain custom event from a Node server. Pass the runnable's config explicitly, or pass undefined to use Node's active runnable context. Consumers receive it through streamEvents v2. Without a listening callback there is no live event; outside an active runnable, missing callback context is ignored. Dispatch failures are secondary and never replace the tool's result. Detached background callback errors follow LangChain's own callback policy. Both awaitHandlers: true and raiseError: true are needed for listener errors to reject this dispatch promise; default handlers log and swallow errors upstream. This does not checkpoint progress or emit standard AG-UI tool lifecycle frames.",
+  "usage": "Dispatch a normalized v1 `b4.step` custom event.",
   "typeOnly": false,
   "importStatement": "import { emitToolStep } from \"@b4run/langgraph/ui\"",
   "signatures": [

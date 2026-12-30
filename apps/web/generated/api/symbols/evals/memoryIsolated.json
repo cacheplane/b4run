@@ -7,6 +7,7 @@
   "file": "symbols/evals/memoryIsolated.json",
   "source": "packages/evals/src/scorers.ts",
   "summary": "Score 1 if forbidden does NOT appear in any recall tool output or finalMessage (no cross-namespace leak); score 0 if it leaks.",
+  "usage": "Score absence of forbidden memory text.",
   "typeOnly": false,
   "importStatement": "import { memoryIsolated } from \"@b4run/evals\"",
   "signatures": [

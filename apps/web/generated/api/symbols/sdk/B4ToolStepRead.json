@@ -7,6 +7,7 @@
   "file": "symbols/sdk/B4ToolStepRead.json",
   "source": "packages/sdk/src/tool-step.ts",
   "summary": "What readToolStep returns: a step whose status may be absent because the producer sent one this reader does not know. The caller falls back to the lifecycle the events give; a merge never changes status for it.",
+  "usage": "A step read from the wire, whose `status` is absent when the producer sent one this reader does not know.",
   "typeOnly": true,
   "importStatement": "import type { B4ToolStepRead } from \"@b4run/sdk\"",
   "signatures": [

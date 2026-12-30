@@ -7,6 +7,7 @@
   "file": "symbols/cli/~/fetch/serializeError.json",
   "source": "packages/cli/src/lib/dev/runtime-error-report.ts",
   "summary": "Read the message, code and nested cause chain off anything that was thrown. Never throws itself, and never returns [object ...] for a thrown object.",
+  "usage": "Read the message, code and nested cause off any thrown value, including an `ErrorEvent`.",
   "typeOnly": false,
   "importStatement": "import { serializeError } from \"@b4run/cli/fetch\"",
   "signatures": [

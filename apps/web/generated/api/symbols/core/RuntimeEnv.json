@@ -7,6 +7,7 @@
   "file": "symbols/core/RuntimeEnv.json",
   "source": "packages/core/src/runtime-env.ts",
   "summary": "A read-only view of environment variables.",
+  "usage": "Describe seeded runtime environment values.",
   "typeOnly": true,
   "importStatement": "import type { RuntimeEnv } from \"@b4run/core\"",
   "signatures": [

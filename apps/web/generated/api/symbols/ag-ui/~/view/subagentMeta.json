@@ -7,6 +7,7 @@
   "file": "symbols/ag-ui/~/view/subagentMeta.json",
   "source": "packages/ag-ui/src/view/activity-format.ts",
   "summary": "A subagent row's muted tail: \"failed\" and the error once failed, the step count once done.",
+  "usage": "A subagent row's muted tail: the error once failed, the step count once done.",
   "typeOnly": false,
   "importStatement": "import { subagentMeta } from \"@b4run/ag-ui/view\"",
   "signatures": [

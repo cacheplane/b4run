@@ -7,6 +7,7 @@
   "file": "symbols/memory/prepareMemoryBatch.json",
   "source": "packages/memory/src/derived.ts",
   "summary": "Capture source generations before inference. The returned function commits the entire result only if the exact input set is still current.",
+  "usage": "Capture source versions and commit derived records after inference.",
   "typeOnly": false,
   "importStatement": "import { prepareMemoryBatch } from \"@b4run/memory\"",
   "signatures": [

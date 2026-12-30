@@ -7,6 +7,7 @@
   "file": "symbols/cli/~/fetch/selectPostgresDriver.json",
   "source": "packages/cli/src/lib/runtime/postgres-driver.ts",
   "summary": "Decide which driver the generated stores open their pool with. On vercel (a Node function with real TCP): 1. B4_PG_DRIVER wins when set; 2. otherwise a configured B4_PG_WS_PROXY means the neon driver — the proxy exists only for it, and a working proxy setup keeps working; 3. otherwise a *.neon.tech host uses the neon driver and everything else (local Postgres, RDS, Supabase, …) gets a pooled pg connection, which is the only one of the two that can reach a plain Postgres at all. On hono (workerd, no TCP) the neon driver is the only option, so asking for pg is an error rather than a silent downgrade.",
+  "usage": "Decide per request which driver talks to `DATABASE_URL` on the `hono` or `vercel` target; see [Edge and Hono](/docs/deployment/edge#database-drivers-and-b4_pg_ws_proxy).",
   "typeOnly": false,
   "importStatement": "import { selectPostgresDriver } from \"@b4run/cli/fetch\"",
   "signatures": [

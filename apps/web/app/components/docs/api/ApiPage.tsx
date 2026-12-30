@@ -1,6 +1,8 @@
 import { notFound } from "next/navigation"
 import legacy from "../../../../content/api/legacy.json"
+import example from "../../../../generated/api/routes.json"
 import { index, packageVersion, readDetail } from "../../../../lib/api/read.mjs"
+import { ApiCode } from "./ApiCode"
 import { ApiFilters } from "./ApiFilters"
 import { ApiSymbol } from "./ApiSymbol"
 import { GENERATED_ROUTES_ENTRY, ORDERED_API_PAGES } from "./api-groups"
@@ -56,6 +58,10 @@ export function ApiPage({ href }: { href: string }) {
       <>
         <h1 id={id}>{GENERATED_ROUTES_ENTRY.name}</h1>
         <p>{GENERATED_ROUTES_ENTRY.purpose}</p>
+        <details>
+          <summary>Example generated declarations for a route with a tenant parameter</summary>
+          <ApiCode code={example.declarations} title="b4:routes" />
+        </details>
       </>
     )
   const pkg = packages.find((p) => href === p.href || href.startsWith(`${p.href}/`))

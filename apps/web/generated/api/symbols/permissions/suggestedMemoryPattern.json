@@ -7,6 +7,7 @@
   "file": "symbols/permissions/suggestedMemoryPattern.json",
   "source": "packages/permissions/src/suggested-pattern.ts",
   "summary": "Default suggested pattern for a memory-write approval: the namespace's workspace+route prefix, with a trailing \"|\" terminator so prefix matching cannot collide across sibling routes (route=/a vs route=/ab). Callers match candidates as namespace + \"|\" for the same reason.",
+  "usage": "Suggest a terminated workspace-and-route namespace prefix.",
   "typeOnly": false,
   "importStatement": "import { suggestedMemoryPattern } from \"@b4run/permissions\"",
   "signatures": [

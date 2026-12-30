@@ -7,6 +7,7 @@
   "file": "symbols/postgres-storage/postgresCheckpointer.json",
   "source": "packages/postgres-storage/src/checkpointer.ts",
   "summary": "Build a Postgres-backed LangGraph checkpointer. Migrations run lazily.",
+  "usage": "Create a Postgres checkpointer.",
   "typeOnly": false,
   "importStatement": "import { postgresCheckpointer } from \"@b4run/postgres-storage\"",
   "signatures": [

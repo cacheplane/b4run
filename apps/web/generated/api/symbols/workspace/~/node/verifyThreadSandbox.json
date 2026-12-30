@@ -7,6 +7,7 @@
   "file": "symbols/workspace/~/node/verifyThreadSandbox.json",
   "source": "packages/workspace/src/thread-sandbox.ts",
   "summary": "What a ThreadSandboxResolver returned, checked. The workspace is left as returned: the caller captures a WorkspaceDefinition or verifies a CapturedWorkspaceDefinition with the functions that own those shapes.",
+  "usage": "Validate what a thread-sandbox resolver returned, refusing unknown keys by name.",
   "typeOnly": false,
   "importStatement": "import { verifyThreadSandbox } from \"@b4run/workspace/node\"",
   "signatures": [

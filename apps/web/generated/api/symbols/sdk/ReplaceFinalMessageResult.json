@@ -7,6 +7,7 @@
   "file": "symbols/sdk/ReplaceFinalMessageResult.json",
   "source": "packages/sdk/src/middleware.ts",
   "summary": "Replace the final assistant message. An empty string suppresses it.",
+  "usage": "Replace the final assistant message from `after`.",
   "typeOnly": true,
   "importStatement": "import type { ReplaceFinalMessageResult } from \"@b4run/sdk\"",
   "signatures": [

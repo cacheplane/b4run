@@ -7,6 +7,7 @@
   "file": "symbols/sdk/normalizeProviderMessage.json",
   "source": "packages/sdk/src/provider-tool-steps.ts",
   "summary": "Projects native provider activity without importing LangChain or modifying replay data. Native v0 payloads take precedence over standardized v1 server-tool blocks. Missing terminal evidence leaves calls running, including at model EOF.",
+  "usage": "Read native provider activity and answer annotations without importing LangChain or modifying its messages. Pass the canonical assistant `messageId`, plus `provider` when known. Raw provider status and citation details take precedence over lossy standardized blocks.",
   "typeOnly": false,
   "importStatement": "import { normalizeProviderMessage } from \"@b4run/sdk\"",
   "signatures": [

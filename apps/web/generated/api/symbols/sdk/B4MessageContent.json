@@ -7,6 +7,7 @@
   "file": "symbols/sdk/B4MessageContent.json",
   "source": "packages/sdk/src/content-parts.ts",
   "summary": "What a user or tool message carries: plain text, or an ordered list of parts. A consumer handing parts to the protocol or to LangChain should copy the readonly array ([...parts]) rather than cast it.",
+  "usage": "Describe what a user or tool message carries: a string or an ordered list of content parts.",
   "typeOnly": true,
   "importStatement": "import type { B4MessageContent } from \"@b4run/sdk\"",
   "signatures": [

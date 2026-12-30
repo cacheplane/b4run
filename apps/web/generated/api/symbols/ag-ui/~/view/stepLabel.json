@@ -7,6 +7,7 @@
   "file": "symbols/ag-ui/~/view/stepLabel.json",
   "source": "packages/ag-ui/src/view/labels.ts",
   "summary": "The sentence for a tool step: the app's override for that tool (given parsed args) wins, else the server's b4.step label, else \"Using X…\" / \"Used X\" / \"X failed\". A denied step reads \"Denied X\" and a cancelled one \"Cancelled X\" unless the server labelled it: no override runs, because the call did nothing an override could describe. Client wording wins so an app can reword or localize a label a built-in tool ships with. Never throws, never echoes raw arguments, and never returns more than 120 characters.",
+  "usage": "The sentence for a tool step: the app's override for that tool, else the server's `b4.step` label, else \"Using X…\"/\"Used X\"/\"X failed\"; never throws, never echoes raw arguments, at most 120 characters.",
   "typeOnly": false,
   "importStatement": "import { stepLabel } from \"@b4run/ag-ui/view\"",
   "signatures": [

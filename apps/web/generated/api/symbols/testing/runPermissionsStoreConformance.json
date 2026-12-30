@@ -7,6 +7,7 @@
   "file": "symbols/testing/runPermissionsStoreConformance.json",
   "source": "packages/testing/src/permissions-conformance.ts",
   "summary": "The contract every PermissionsStore must satisfy. Run against the file-backed node store (tmpdir, always) and any other backend (e.g. Postgres, gated) so they cannot drift. Pass vitest's describe; makeStore returns a FRESH store — no config entries beyond init.config, no prior runtime grants. Runtime grants are seeded through addAllow rather than by writing the backing store directly: that is the only portable way to reach the \"runtime\" half of the state machine, since where those entries live (a JSON file, a table) is exactly what differs between backends.",
+  "usage": "Register permissions-store conformance tests.",
   "typeOnly": false,
   "importStatement": "import { runPermissionsStoreConformance } from \"@b4run/testing\"",
   "signatures": [

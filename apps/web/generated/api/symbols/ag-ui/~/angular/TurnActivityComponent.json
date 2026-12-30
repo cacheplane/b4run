@@ -7,6 +7,7 @@
   "file": "symbols/ag-ui/~/angular/TurnActivityComponent.json",
   "source": "packages/ag-ui/src/angular/lib/turn-activity.component.ts",
   "summary": "The summary line plus the step list for one turn (or one subagent run, nested): working, awaiting, done, failed or stopped. Give it a TurnView from reduceTurns (@b4run/ag-ui/view) and it renders the turn. Open while live, folded once settled; a turn settled when it first renders (\"restored\") starts folded.",
+  "usage": "`<b4-turn-activity [turn]>`: the summary line plus the step list for one turn, nested for subagents. Inputs: `turn`, `labels`, `renderStep`, `now`, `nested`.",
   "typeOnly": false,
   "importStatement": "import { TurnActivityComponent } from \"@b4run/ag-ui/angular\"",
   "signatures": [

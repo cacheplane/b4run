@@ -7,6 +7,7 @@
   "file": "symbols/postgres-storage/~/node/B4PostgresSaver.json",
   "source": "packages/postgres-storage/src/checkpointer.ts",
   "summary": "A LangGraph checkpointer backed by Postgres, storing the serialized checkpoint, metadata and pending-write values as opaque BYTEA. BYTEA rather than jsonb is the whole design: B4.run's payloads reach Postgres carrying raw model and tool output, and jsonb rejects a NUL byte (22P05) and a lone surrogate (22P02) outright. Bytes produced by the inherited JsonPlusSerializer round-trip losslessly, matching the SQLite saver.",
+  "usage": "Re-export the saver class.",
   "typeOnly": false,
   "importStatement": "import { B4PostgresSaver } from \"@b4run/postgres-storage/node\"",
   "signatures": [

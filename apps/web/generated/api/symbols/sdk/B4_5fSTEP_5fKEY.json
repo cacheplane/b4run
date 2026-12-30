@@ -7,6 +7,7 @@
   "file": "symbols/sdk/B4_5fSTEP_5fKEY.json",
   "source": "packages/sdk/src/persisted-turn.ts",
   "summary": "additional_kwargs key: the step a ToolMessage persists (every tool, display or not).",
+  "usage": "The `additional_kwargs` key under which every ToolMessage persists its v1 `B4ToolStep` (`b4_step`); read old and new values with `readToolStep`.",
   "typeOnly": false,
   "importStatement": "import { B4_STEP_KEY } from \"@b4run/sdk\"",
   "signatures": [

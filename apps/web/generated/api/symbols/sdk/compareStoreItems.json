@@ -7,6 +7,7 @@
   "file": "symbols/sdk/compareStoreItems.json",
   "source": "packages/sdk/src/store.ts",
   "summary": "Most recently updated items first, breaking ties by namespace and key.",
+  "usage": "Sort by most recent update, then namespace and key.",
   "typeOnly": false,
   "importStatement": "import { compareStoreItems } from \"@b4run/sdk\"",
   "signatures": [

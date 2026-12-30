@@ -53,6 +53,7 @@ export function ApiSymbol({
     examples,
     aliases,
   } = detail
+  const [returnType, ...returnNotes] = returns?.split(" — ") ?? []
   const guideTitle = DOCS_PAGES.find((page) => page.href === guide)?.label ?? "Read the guide"
   const alternates = aliases?.flatMap((href) => index.symbols.filter((s) => s.href === href))
   return (
@@ -118,8 +119,13 @@ export function ApiSymbol({
         <>
           <h2 id="returns">Returns</h2>
           <code>
-            <ApiTokens code={returns} links={links} />
+            <ApiTokens code={returnType ?? returns} links={links} />
           </code>
+          {returnNotes.length > 0 && (
+            <p>
+              <Description text={returnNotes.join(" — ")} />
+            </p>
+          )}
         </>
       )}
       {members.length > 0 && (
@@ -178,6 +184,14 @@ export function ApiSymbol({
           ))}
         </>
       ) : null}
+      {detail.usage && (
+        <details className="api-member">
+          <summary>Package notes</summary>
+          <p>
+            <Description text={detail.usage} />
+          </p>
+        </details>
+      )}
       <h2 id="related-guides">Related guides</h2>
       <a href={guide}>{guideTitle} →</a>
     </div>

@@ -7,6 +7,7 @@
   "file": "symbols/ag-ui/~/view/sampleElapsed.json",
   "source": "packages/ag-ui/src/view/activity-timing.ts",
   "summary": "Samples now() into onSample immediately and then once a second until the returned function stops it. The summary line's elapsed time ticks on this.",
+  "usage": "Sample a clock now and once a second until stopped.",
   "typeOnly": false,
   "importStatement": "import { sampleElapsed } from \"@b4run/ag-ui/view\"",
   "signatures": [

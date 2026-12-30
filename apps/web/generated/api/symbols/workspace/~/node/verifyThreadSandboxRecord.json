@@ -7,6 +7,7 @@
   "file": "symbols/workspace/~/node/verifyThreadSandboxRecord.json",
   "source": "packages/workspace/src/thread-sandbox.ts",
   "summary": "The stored record, normalized so JSON.stringify of it is its one canonical text.",
+  "usage": "Validate and normalize a stored thread-sandbox record.",
   "typeOnly": false,
   "importStatement": "import { verifyThreadSandboxRecord } from \"@b4run/workspace/node\"",
   "signatures": [

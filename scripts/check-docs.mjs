@@ -5,6 +5,7 @@ import { basename, dirname, join, relative, resolve } from "node:path"
 import { pathToFileURL } from "node:url"
 import { withOwnershipTables } from "../apps/web/lib/api/markdown.mjs"
 import { index as apiIndex } from "../apps/web/lib/api/read.mjs"
+import { routeExample } from "./lib/api-route-example.mjs"
 import {
   resolvePublicPackageTiers,
   validatePackageReadme,
@@ -1678,36 +1679,11 @@ async function analyzeDetailedApiReferences() {
       sourceInventory.files[file] = readFileSync(resolve(repoRoot, file), "utf8")
     }
   }
-  const generatedManifest = {
-    appRoot: "/fixture/app",
-    routes: [
-      {
-        id: "/hello/[tenant]",
-        pathname: "/hello/[tenant]",
-        kind: "workflow",
-        entryFile: "/fixture/app/hello/[tenant].ts",
-        routeDir: "/fixture/app/hello/[tenant]",
-        segments: [
-          { kind: "static", raw: "hello" },
-          { kind: "dynamic", name: "tenant", raw: "[tenant]" },
-        ],
-      },
-    ],
-  }
   const { renderB4Types } = await tsImport(
     pathToFileURL(resolve(repoRoot, "packages/core/src/typegen/render-route-types.ts")).href,
     import.meta.url,
   )
-  const generatedDeclarations = renderB4Types(
-    generatedManifest,
-    [
-      {
-        pathname: "/hello/[tenant]",
-        tools: [{ name: "greet", description: "Greet", inputType: "void", outputType: "string" }],
-      },
-    ],
-    [{ pathname: "/hello/[tenant]", fields: [{ name: "status", type: '"ready"' }] }],
-  )
+  const generatedDeclarations = routeExample(renderB4Types)
   const [analysis] = analyzeApiInventoryBatch([
     {
       name: "foundational-api-references",

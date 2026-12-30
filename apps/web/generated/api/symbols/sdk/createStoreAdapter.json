@@ -7,6 +7,7 @@
   "file": "symbols/sdk/createStoreAdapter.json",
   "source": "packages/sdk/src/store.ts",
   "summary": "Shared generic CRUD, document equality and live page semantics.",
+  "usage": "Apply literal addressing and live pagination to a persistence provider.",
   "typeOnly": false,
   "importStatement": "import { createStoreAdapter } from \"@b4run/sdk\"",
   "signatures": [

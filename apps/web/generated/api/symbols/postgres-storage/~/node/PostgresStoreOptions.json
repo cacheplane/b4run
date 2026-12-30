@@ -7,6 +7,7 @@
   "file": "symbols/postgres-storage/~/node/PostgresStoreOptions.json",
   "source": "packages/postgres-storage/src/options.ts",
   "summary": "Connection + table-naming options shared by every store in this package. The three stores are configured identically at the Postgres level, so the checkpointer's and the threads store's option types are aliases of this and the permissions store's extends it. Keeping one declaration is what makes \"share one pool across all three\" a single documented rule rather than three copies that can drift.",
+  "usage": "Re-export root store options.",
   "typeOnly": true,
   "importStatement": "import type { PostgresStoreOptions } from \"@b4run/postgres-storage/node\"",
   "signatures": [

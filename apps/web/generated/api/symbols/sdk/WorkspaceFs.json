@@ -7,6 +7,7 @@
   "file": "symbols/sdk/WorkspaceFs.json",
   "source": "packages/sdk/src/workspace-fs.ts",
   "summary": "Sandboxed filesystem handle scoped to the route's workspace/ directory. Relative paths resolve against the workspace root. Every call is permission-gated with the same rules as the agent-facing workspace tools: paths inside workspace/ are always allowed; paths outside consult the permissions store (interactive prompt where available, fail-closed otherwise).",
+  "usage": "Define the workspace filesystem contract exposed to tools.",
   "typeOnly": true,
   "importStatement": "import type { WorkspaceFs } from \"@b4run/sdk\"",
   "signatures": [

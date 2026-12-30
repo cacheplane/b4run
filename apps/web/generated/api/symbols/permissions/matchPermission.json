@@ -7,6 +7,7 @@
   "file": "symbols/permissions/matchPermission.json",
   "source": "packages/permissions/src/pattern-matching.ts",
   "summary": "Match a tool+candidate against allow + deny pattern maps. Semantics: - deny wins over allow - prefix matching: candidate.startsWith(pattern) for all other keys - EXCEPT the reserved \"tool\", \"subagent\" and \"clientTool\" keys, which use exact equality: tool names and serialized subagent identities must not prefix-match, and clientTool candidates are caller-authored names, so a prefix match would let allow: clientTool:open admit openEverything - no entries for tool → \"unknown\"",
+  "usage": "Match one candidate against allow and deny pattern maps.",
   "typeOnly": false,
   "importStatement": "import { matchPermission } from \"@b4run/permissions\"",
   "signatures": [

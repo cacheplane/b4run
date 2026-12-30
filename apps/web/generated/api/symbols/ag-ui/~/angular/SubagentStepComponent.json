@@ -7,6 +7,7 @@
   "file": "symbols/ag-ui/~/angular/SubagentStepComponent.json",
   "source": "packages/ag-ui/src/angular/lib/subagent-step.component.ts",
   "summary": "\"Asked researcher\", its description as a muted line beneath while it runs, with the child's own activity nested; once settled the row keeps that sentence and folds to \"Asked researcher · 5 steps\" or \"· failed\". Descriptions are third-person summaries, so they are never spliced into the sentence. A settled child that took no steps has nothing to open, so its line is a plain span. Attaches to the contract's li: <li b4-subagent-step [step]=\"…\">.",
+  "usage": "`<li b4-subagent-step [step]>`: \"Asked researcher\" with the child's activity nested.",
   "typeOnly": false,
   "importStatement": "import { SubagentStepComponent } from \"@b4run/ag-ui/angular\"",
   "signatures": [

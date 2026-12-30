@@ -7,6 +7,7 @@
   "file": "symbols/cli/~/fetch/StaticRouteModuleInput.json",
   "source": "packages/cli/src/lib/runtime/static-modules-core.ts",
   "summary": "The plain inputs a generated modules.mjs hands buildStaticRouteModule per route: live module namespaces (route index, tools, memory, reducers) plus inlined build-time literals (identity, tools.json schemas, state defaults). Everything shape-dependent is normalized at RUNTIME by the same code the dynamic path uses — codegen stays dumb imports + literals.",
+  "usage": "Describe a generated route-module input.",
   "typeOnly": true,
   "importStatement": "import type { StaticRouteModuleInput } from \"@b4run/cli/fetch\"",
   "signatures": [

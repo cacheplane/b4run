@@ -7,6 +7,7 @@
   "file": "symbols/ag-ui/~/view/countSources.json",
   "source": "packages/ag-ui/src/view/activity-format.ts",
   "summary": "Sources cited by this turn's tool steps and every nested subagent turn's.",
+  "usage": "Sources cited by a turn's tool steps and its nested subagent turns.",
   "typeOnly": false,
   "importStatement": "import { countSources } from \"@b4run/ag-ui/view\"",
   "signatures": [

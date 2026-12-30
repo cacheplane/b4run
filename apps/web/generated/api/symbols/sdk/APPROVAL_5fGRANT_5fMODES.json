@@ -7,6 +7,7 @@
   "file": "symbols/sdk/APPROVAL_5fGRANT_5fMODES.json",
   "source": "packages/sdk/src/interrupt-grants.ts",
   "summary": "Every mode, for validation and for exhaustive iteration in tests.",
+  "usage": "List every approval-grant mode.",
   "typeOnly": false,
   "importStatement": "import { APPROVAL_GRANT_MODES } from \"@b4run/sdk\"",
   "signatures": [

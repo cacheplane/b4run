@@ -7,6 +7,7 @@
   "file": "symbols/sdk/~/testing/ToolStepFixtureEvent.json",
   "source": "packages/sdk/src/testing/fold-tool-step-events.ts",
   "summary": "A structural subset of an AG-UI event: a type string plus the fields the tool-step contract reads. Declared here so the SDK needs no @ag-ui/core.",
+  "usage": "Describe one AG-UI event in a fixture.",
   "typeOnly": true,
   "importStatement": "import type { ToolStepFixtureEvent } from \"@b4run/sdk/testing\"",
   "signatures": [

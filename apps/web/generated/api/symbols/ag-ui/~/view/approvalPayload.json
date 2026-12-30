@@ -7,6 +7,7 @@
   "file": "symbols/ag-ui/~/view/approvalPayload.json",
   "source": "packages/ag-ui/src/view/activity-approval.ts",
   "summary": "detail.argsPreview, else the command, else a subagent gate's name, input and reason, else the detail as JSON without the scope hint; \"No details\" when nothing is left or it cannot be serialised.",
+  "usage": "The payload an approval card shows: args preview, command, a subagent gate's name, input and reason, or detail JSON.",
   "typeOnly": false,
   "importStatement": "import { approvalPayload } from \"@b4run/ag-ui/view\"",
   "signatures": [

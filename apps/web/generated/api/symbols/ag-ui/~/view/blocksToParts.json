@@ -7,6 +7,7 @@
   "file": "symbols/ag-ui/~/view/blocksToParts.json",
   "source": "packages/ag-ui/src/view/parts.ts",
   "summary": "A checkpointed message's content as AG-UI content parts. A string is one text part (none when empty). An array holds the blocks toLangChainContent writes: {type:\"text\",text}, {type:\"image\"|\"audio\"|\"video\"|\"file\", data|url|fileId, mimeType} (a PDF document is stored as file), and the legacy image_url block for ollama/mistral; an entry that already is an AG-UI part is kept. Anything else (a provider-specific block, a block missing its source) is skipped rather than guessed at. Never throws.",
+  "usage": "A checkpointed message's LangChain content blocks mapped back to AG-UI content parts (text, image, audio, video, document; the legacy `image_url` block too), the reverse of what the runtime hands the model. `eventsFromState` uses it so a restored user attachment replays as parts. Never throws.",
   "typeOnly": false,
   "importStatement": "import { blocksToParts } from \"@b4run/ag-ui/view\"",
   "signatures": [

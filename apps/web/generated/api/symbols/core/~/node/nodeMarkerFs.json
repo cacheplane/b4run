@@ -7,6 +7,7 @@
   "file": "symbols/core/~/node/nodeMarkerFs.json",
   "source": "packages/core/src/node-marker-fs.ts",
   "summary": "The Node implementation of the capability-marker fs facade. Lives in core behind the explicitly node-only \"@b4run/core/node\" subpath (NOT the \".\" barrel) so every node-side consumer shares one implementation while node:fs stays out of the default import graph — edge entries never import this subpath.",
+  "usage": "Provide Node filesystem operations to capability markers.",
   "typeOnly": false,
   "importStatement": "import { nodeMarkerFs } from \"@b4run/core/node\"",
   "signatures": [

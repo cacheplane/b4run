@@ -7,6 +7,7 @@
   "file": "symbols/ag-ui/~/view/MessageTurn.json",
   "source": "packages/ag-ui/src/view/activity-lookup.ts",
   "summary": "The turn an assistant message belongs to, and whether it is that turn's first assistant message.",
+  "usage": "A message's turn and whether the message is the turn's first assistant message.",
   "typeOnly": true,
   "importStatement": "import type { MessageTurn } from \"@b4run/ag-ui/view\"",
   "signatures": [

@@ -7,6 +7,7 @@
   "file": "symbols/sdk/APPROVAL_5fGRANT_5fBYTES.json",
   "source": "packages/sdk/src/interrupt-grants.ts",
   "summary": "Bytes of randomness per grant. 32, per the design.",
+  "usage": "Expose the randomness, in bytes, behind one grant.",
   "typeOnly": false,
   "importStatement": "import { APPROVAL_GRANT_BYTES } from \"@b4run/sdk\"",
   "signatures": [

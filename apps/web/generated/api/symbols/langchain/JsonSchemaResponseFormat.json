@@ -7,6 +7,7 @@
   "file": "symbols/langchain/JsonSchemaResponseFormat.json",
   "source": "packages/langchain/src/chat-model-factory.ts",
   "summary": "A JSON Schema the model's final text message must conform to, applied as the provider's native schema-constrained output mode. Sent by AG-UI clients that render the assistant's reply, as forwardedProps.responseSchema, and bound on the ROOT model only: subagents, summarization and the memory extractor construct their own models and never see it.",
+  "usage": "Describe a JSON schema the root model's final message must match.",
   "typeOnly": true,
   "importStatement": "import type { JsonSchemaResponseFormat } from \"@b4run/langchain\"",
   "signatures": [

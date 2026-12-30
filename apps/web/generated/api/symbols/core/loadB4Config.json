@@ -7,6 +7,7 @@
   "file": "symbols/core/loadB4Config.json",
   "source": "packages/core/src/config.ts",
   "summary": "Loads the config for the given appRoot through the registered loader, memoized for the lifetime of the process. Config edits during b4 dev are picked up because the dev loop restarts the child process on config changes — a fresh process means a fresh (empty) cache.",
+  "usage": "Load or read a memoized app configuration.",
   "typeOnly": false,
   "importStatement": "import { loadB4Config } from \"@b4run/core\"",
   "signatures": [

@@ -7,6 +7,7 @@
   "file": "symbols/sdk/~/pure/pureDirname.json",
   "source": "packages/sdk/src/pure/path.ts",
   "summary": "path.posix.dirname parity.",
+  "usage": "Read the parent path.",
   "typeOnly": false,
   "importStatement": "import { pureDirname } from \"@b4run/sdk/pure\"",
   "signatures": [

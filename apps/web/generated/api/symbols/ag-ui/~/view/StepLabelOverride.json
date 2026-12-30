@@ -7,6 +7,7 @@
   "file": "symbols/ag-ui/~/view/StepLabelOverride.json",
   "source": "packages/ag-ui/src/view/labels.ts",
   "summary": "Client-side wording for a tool: reword, localize, or label a group.",
+  "usage": "Client-side wording for one tool: reword, localize, label a group, or name its argument keys (`fields`) for the approval card and step detail rows.",
   "typeOnly": true,
   "importStatement": "import type { StepLabelOverride } from \"@b4run/ag-ui/view\"",
   "signatures": [

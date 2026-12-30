@@ -7,6 +7,7 @@
   "file": "symbols/sdk/OpenAICodeExecutionOptions.json",
   "source": "packages/sdk/src/built-in-tools.ts",
   "summary": "OpenAI's hosted code interpreter. Defaults to an automatically created container.",
+  "usage": "Native code-interpreter container and memory configuration.",
   "typeOnly": true,
   "importStatement": "import type { OpenAICodeExecutionOptions } from \"@b4run/sdk\"",
   "signatures": [

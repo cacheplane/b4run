@@ -7,6 +7,7 @@
   "file": "symbols/ag-ui/B4UsageData.json",
   "source": "packages/ag-ui/src/types.ts",
   "summary": "One finished model call's token accounting, as the langchain adapter reports it: the provider's own LangChain usage_metadata plus optional labels. The mapper applies the protocol's rules; this package never invents a count.",
+  "usage": "Describe one model call's token usage as the `usage` chunk carries it.",
   "typeOnly": true,
   "importStatement": "import type { B4UsageData } from \"@b4run/ag-ui\"",
   "signatures": [

@@ -7,6 +7,7 @@
   "file": "symbols/sqlite-storage/sqliteRuntimeStorage.json",
   "source": "packages/sqlite-storage/src/runtime/host.ts",
   "summary": "One installation registered with a trusted execution host at boot. No package-exported scope binder and no request-controlled authorization hook.",
+  "usage": "Return a one-time shared-host runtime storage factory with private scoped binding and indexed receipts; existing handlers remain staged.",
   "typeOnly": false,
   "importStatement": "import { sqliteRuntimeStorage } from \"@b4run/sqlite-storage\"",
   "signatures": [

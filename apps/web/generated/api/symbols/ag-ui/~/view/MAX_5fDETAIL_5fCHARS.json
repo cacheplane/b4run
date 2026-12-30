@@ -7,6 +7,7 @@
   "file": "symbols/ag-ui/~/view/MAX_5fDETAIL_5fCHARS.json",
   "source": "packages/ag-ui/src/view/activity-format.ts",
   "summary": "A step's inputs or output longer than this is cut; a tool can return megabytes.",
+  "usage": "The longest inputs or output a detail panel shows, 20,000 characters.",
   "typeOnly": false,
   "importStatement": "import { MAX_DETAIL_CHARS } from \"@b4run/ag-ui/view\"",
   "signatures": [

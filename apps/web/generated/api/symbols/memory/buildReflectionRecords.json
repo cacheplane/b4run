@@ -7,6 +7,7 @@
   "file": "symbols/memory/buildReflectionRecords.json",
   "source": "packages/memory/src/distill.ts",
   "summary": "The id hashes (namespace, coveredUntil, insight) — so the SAME insight text in the SAME pass is one record, not two (the engine's put dedupes it), while a later pass with a newer watermark restates it as a distinct record.",
+  "usage": "Materialize reflection records.",
   "typeOnly": false,
   "importStatement": "import { buildReflectionRecords } from \"@b4run/memory\"",
   "signatures": [

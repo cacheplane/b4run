@@ -7,6 +7,7 @@
   "file": "symbols/sdk/PersistedTurnEnd.json",
   "source": "packages/sdk/src/persisted-turn.ts",
   "summary": "How a turn ended, stamped on the head checkpoint's metadata when the run ends (spec §2.2).",
+  "usage": "How and when a turn ended, stamped on the head checkpoint's metadata.",
   "typeOnly": true,
   "importStatement": "import type { PersistedTurnEnd } from \"@b4run/sdk\"",
   "signatures": [

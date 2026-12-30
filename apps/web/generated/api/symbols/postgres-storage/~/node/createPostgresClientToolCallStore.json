@@ -7,6 +7,7 @@
   "file": "symbols/postgres-storage/~/node/createPostgresClientToolCallStore.json",
   "source": "packages/postgres-storage/src/node.ts",
   "summary": "Build a Postgres-backed client tool call store, optionally from a connection string.",
+  "usage": "Create a Node client tool call store.",
   "typeOnly": false,
   "importStatement": "import { createPostgresClientToolCallStore } from \"@b4run/postgres-storage/node\"",
   "signatures": [

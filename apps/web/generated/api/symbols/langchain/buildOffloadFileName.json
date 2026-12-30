@@ -7,6 +7,7 @@
   "file": "symbols/langchain/buildOffloadFileName.json",
   "source": "packages/langchain/src/offload/offload-store.ts",
   "summary": "Deterministic offload filename. Keyed on the tool_call_id when present (unique per call in production; fixture-controlled in replay tests). Falls back to a content hash when no id is available — still deterministic and reproducible, since the caller controls the content.",
+  "usage": "Produce a sanitized deterministic output filename.",
   "typeOnly": false,
   "importStatement": "import { buildOffloadFileName } from \"@b4run/langchain\"",
   "signatures": [

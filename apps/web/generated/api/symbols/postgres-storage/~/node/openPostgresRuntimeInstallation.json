@@ -7,6 +7,7 @@
   "file": "symbols/postgres-storage/~/node/openPostgresRuntimeInstallation.json",
   "source": "packages/postgres-storage/src/runtime/node.ts",
   "summary": "Install/validate the Node Postgres persistence domain. Scope authority is minted only by internal host plumbing after C5; no handlers are activated.",
+  "usage": "Install or validate the fresh coordinated Node runtime domain using an injected pool.",
   "typeOnly": false,
   "importStatement": "import { openPostgresRuntimeInstallation } from \"@b4run/postgres-storage/node\"",
   "signatures": [

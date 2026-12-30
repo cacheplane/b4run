@@ -7,6 +7,7 @@
   "file": "symbols/testing/ThreadAccessCheckSpec.json",
   "source": "packages/testing/src/thread-access-harness.ts",
   "summary": "A partial ThreadAccessRequest: only action is required.",
+  "usage": "Describe one thread-access case to exercise.",
   "typeOnly": true,
   "importStatement": "import type { ThreadAccessCheckSpec } from \"@b4run/testing\"",
   "signatures": [

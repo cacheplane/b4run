@@ -7,6 +7,7 @@
   "file": "symbols/postgres-storage/~/node/PostgresClientToolCallStore.json",
   "source": "packages/postgres-storage/src/client-tool-calls.ts",
   "summary": "A client-tool-call store that also owns Postgres lifecycle.",
+  "usage": "Re-export the client tool call store type.",
   "typeOnly": true,
   "importStatement": "import type { PostgresClientToolCallStore } from \"@b4run/postgres-storage/node\"",
   "signatures": [

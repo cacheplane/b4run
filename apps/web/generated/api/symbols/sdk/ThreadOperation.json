@@ -7,6 +7,7 @@
   "file": "symbols/sdk/ThreadOperation.json",
   "source": "packages/sdk/src/thread-access.ts",
   "summary": "Which endpoint asked, for policies that need finer grain than action. Standard search operations authorize each contributing row before pagination. Source copy/fork reads and destination creates require separate decisions; receipt disclosure always rechecks current authority. run.rollback and run.delete use delete; privileged injection uses input.inject.system separately from ordinary input.inject. Stored provenance remains protected even after a copied source is deleted. Thread creation asks for create and then update on the newly stamped subject. A duplicate Thread id requires read before disclosing the existing row or reporting a conflict. PATCH asks for update. Thread search, GET, history and stream requests ask for read. The standard Runs endpoints use run.create for admission. This asks for update on existing Threads, with a preceding create when making a new Thread. Waiting for results and streaming use run.wait and run.stream read checks. Answering a pending input uses input.respond. Native AG-UI turns use run.agui and may also create a new Thread. The managed workspace extensions authorize inspection with thread.workspace and staging with workspace.source.put.",
+  "usage": "Name the specific endpoint operation being authorized.",
   "typeOnly": true,
   "importStatement": "import type { ThreadOperation } from \"@b4run/sdk\"",
   "signatures": [

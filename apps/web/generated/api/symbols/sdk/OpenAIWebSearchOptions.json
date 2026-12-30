@@ -7,6 +7,7 @@
   "file": "symbols/sdk/OpenAIWebSearchOptions.json",
   "source": "packages/sdk/src/built-in-tools.ts",
   "summary": "OpenAI Responses web search options, using the provider's native field names.",
+  "usage": "Native web-search type, context, domain and approximate-location options.",
   "typeOnly": true,
   "importStatement": "import type { OpenAIWebSearchOptions } from \"@b4run/sdk\"",
   "signatures": [

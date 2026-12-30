@@ -7,6 +7,7 @@
   "file": "symbols/sdk/~/pure/POSIX_5fSEP.json",
   "source": "packages/sdk/src/pure/path.ts",
   "summary": "The POSIX separator, so containment checks never reach for path.sep.",
+  "usage": "Expose the portable path separator.",
   "typeOnly": false,
   "importStatement": "import { POSIX_SEP } from \"@b4run/sdk/pure\"",
   "signatures": [

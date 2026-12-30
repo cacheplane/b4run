@@ -7,6 +7,7 @@
   "file": "symbols/memory/InspectedMemory.json",
   "source": "packages/memory/src/approval.ts",
   "summary": "A private snapshot used only between trusted inspection and mutation.",
+  "usage": "Pair a record with its observed generation.",
   "typeOnly": true,
   "importStatement": "import type { InspectedMemory } from \"@b4run/memory\"",
   "signatures": [

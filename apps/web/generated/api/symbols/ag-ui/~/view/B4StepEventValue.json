@@ -7,6 +7,7 @@
   "file": "symbols/ag-ui/~/view/B4StepEventValue.json",
   "source": "packages/ag-ui/src/step.ts",
   "summary": "CustomEvent.value for b4.step.",
+  "usage": "Deprecated: use `B4ToolStep` from `@b4run/sdk`. A legacy `b4.step` event's value: `toolCallId`, `status`, `icon`, `label`, `sources`.",
   "deprecated": "Use `B4ToolStep` from `@b4run/sdk`.",
   "typeOnly": true,
   "importStatement": "import type { B4StepEventValue } from \"@b4run/ag-ui/view\"",

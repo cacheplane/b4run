@@ -7,6 +7,7 @@
   "file": "symbols/cli/~/runtime/StaticRouteModule.json",
   "source": "packages/cli/src/lib/runtime/static-modules-core.ts",
   "summary": "A single route's build-time-resolved payload — everything prepareRouteExecution would otherwise load from disk on that route's first request (see PreparedRouteModules in execute-route.ts), plus the identity fields the runtime registry derives from a discovered RouteDefinition. Deliberately mirrors PreparedRouteModules's { module, tools, stateFields, memory } shape exactly (same field names, same optionality) so consuming a StaticRouteModule is a straight pick into the per-route prepared-modules cache — no shape translation, no second code path in prepareRouteExecution. No toolSchemas field: PreparedRouteModules.tools already carries DiscoveredToolDefinitions with generated tools.json schemas injected (injectGeneratedSchemas runs before the value is cached — see loadPreparedRouteModules). A build-time generator inlines schemas onto each tool's schema field the same way; a separate toolSchemas map would duplicate data already present on tools[].schema and nothing would ever read it.",
+  "usage": "Describe a generated route module.",
   "typeOnly": true,
   "importStatement": "import type { StaticRouteModule } from \"@b4run/cli/runtime\"",
   "signatures": [

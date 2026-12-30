@@ -7,6 +7,7 @@
   "file": "symbols/cli/~/fetch/seedModelImporter.json",
   "source": "packages/langchain/src/chat-model-factory.ts",
   "summary": "Install the process-wide fallback importer. Last call wins.",
+  "usage": "Re-export the `@b4run/langchain` static importer seam; its deep reference is deferred.",
   "typeOnly": false,
   "importStatement": "import { seedModelImporter } from \"@b4run/cli/fetch\"",
   "signatures": [

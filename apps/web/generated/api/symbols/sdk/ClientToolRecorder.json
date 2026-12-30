@@ -7,6 +7,7 @@
   "file": "symbols/sdk/ClientToolRecorder.json",
   "source": "packages/sdk/src/client-tool-calls.ts",
   "summary": "What the writers call to maintain the record. The client stub in @b4run/core writes client rows (has/record) before it parks; the LangChain tool converter and subagent bridge write server rows (issue/settle, via recordToolCall) around each server tool call. Per-run: it closes over the thread and run whose AG-UI endpoint will receive the answer. A recorder always carries has/record; it carries issue/settle only on runs that record server calls.",
+  "usage": "Record a tool call before it runs or its turn parks, and settle a server call afterward.",
   "typeOnly": true,
   "importStatement": "import type { ClientToolRecorder } from \"@b4run/sdk\"",
   "signatures": [

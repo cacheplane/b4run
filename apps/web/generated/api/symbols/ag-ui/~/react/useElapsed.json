@@ -7,6 +7,7 @@
   "file": "symbols/ag-ui/~/react/useElapsed.json",
   "source": "packages/ag-ui/src/react/activity/useLive.ts",
   "summary": "now() re-sampled once a second while active; the last sample otherwise.",
+  "usage": "A clock re-sampled once a second while active.",
   "typeOnly": false,
   "importStatement": "import { useElapsed } from \"@b4run/ag-ui/react\"",
   "signatures": [

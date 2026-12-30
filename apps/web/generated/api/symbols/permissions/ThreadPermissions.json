@@ -7,6 +7,7 @@
   "file": "symbols/permissions/ThreadPermissions.json",
   "source": "packages/permissions/src/thread-store.ts",
   "summary": "One thread's own lists, in the vocabulary of permissions.allow and permissions.deny.",
+  "usage": "Describe one thread's allow and deny lists.",
   "typeOnly": true,
   "importStatement": "import type { ThreadPermissions } from \"@b4run/permissions\"",
   "signatures": [

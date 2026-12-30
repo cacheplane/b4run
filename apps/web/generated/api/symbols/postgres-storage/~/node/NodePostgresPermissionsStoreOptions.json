@@ -7,6 +7,7 @@
   "file": "symbols/postgres-storage/~/node/NodePostgresPermissionsStoreOptions.json",
   "source": "packages/postgres-storage/src/node.ts",
   "summary": "Permissions-store options plus the connection string this entry can act on.",
+  "usage": "Add connection-string convenience for permissions.",
   "typeOnly": true,
   "importStatement": "import type { NodePostgresPermissionsStoreOptions } from \"@b4run/postgres-storage/node\"",
   "signatures": [

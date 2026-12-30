@@ -7,6 +7,7 @@
   "file": "symbols/core/mintGrantForPark.json",
   "source": "packages/core/src/capabilities/approval-grants.ts",
   "summary": "Mint the grant for a park, if this run can. Returns the plaintext grant to place in the interrupt envelope, or undefined when grants are off or unavailable under a mode that tolerates their absence. Throws MissingApprovalGrantMinterError under \"required\" with no minter — the fail-closed rule.",
+  "usage": "Mint the grant for a park, or fail closed when one is required.",
   "typeOnly": false,
   "importStatement": "import { mintGrantForPark } from \"@b4run/core\"",
   "signatures": [

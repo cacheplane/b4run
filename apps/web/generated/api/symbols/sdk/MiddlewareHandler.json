@@ -7,6 +7,7 @@
   "file": "symbols/sdk/MiddlewareHandler.json",
   "source": "packages/sdk/src/middleware.ts",
   "summary": "The per-request decision: the function form of a middleware.",
+  "usage": "Define the per-request middleware function.",
   "typeOnly": true,
   "importStatement": "import type { MiddlewareHandler } from \"@b4run/sdk\"",
   "signatures": [

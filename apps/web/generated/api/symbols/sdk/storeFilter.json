@@ -7,6 +7,7 @@
   "file": "symbols/sdk/storeFilter.json",
   "source": "packages/sdk/src/store.ts",
   "summary": "Validate once, then match top-level fields by exact JSON equality.",
+  "usage": "Create a predicate for exact equality on top-level value fields.",
   "typeOnly": false,
   "importStatement": "import { storeFilter } from \"@b4run/sdk\"",
   "signatures": [

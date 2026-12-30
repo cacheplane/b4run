@@ -7,6 +7,7 @@
   "file": "symbols/ag-ui/~/view/reasoningInActivity.json",
   "source": "packages/ag-ui/src/view/activity-lookup.ts",
   "summary": "Whether the reasoning message id already shows as a reasoning step in its turn's activity: the turn has a tool or subagent step, which is what gives a turn its activity block (turnForToolCalls). A turn that only reasoned and answered has no activity block, so its reasoning stays the chat's own row. A chat's reasoning-message slot renders nothing when this is true, so the same span does not read \"Thought for 40 seconds\" twice.",
+  "usage": "Whether a reasoning message or span already shows as a reasoning step in its turn's activity: the turn has a tool or subagent step, nested subagent reasoning included. A chat's reasoning-message slot renders nothing when it is true.",
   "typeOnly": false,
   "importStatement": "import { reasoningInActivity } from \"@b4run/ag-ui/view\"",
   "signatures": [

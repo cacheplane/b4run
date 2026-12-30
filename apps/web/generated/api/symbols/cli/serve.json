@@ -7,6 +7,7 @@
   "file": "symbols/cli/serve.json",
   "source": "packages/cli/src/lib/dev/serve.ts",
   "summary": "Serve the B4.run runtime and an application's own routes from one port. The runtime's surfaces are B4's to know, not the app's: serve routes them from the single definition in lib/runtime-routes.ts — the same one the Vercel target's route table is built from — and hands every other request to fallback. A host that hand-writes that split drifts the moment the runtime grows a surface, serving 404s (or, behind a SPA fallback, HTML) for endpoints B4 provides. Every other option is startRuntimeServer's, passed through untouched.",
+  "usage": "Serve the runtime's routes beside an application handler.",
   "typeOnly": false,
   "importStatement": "import { serve } from \"@b4run/cli\"",
   "signatures": [

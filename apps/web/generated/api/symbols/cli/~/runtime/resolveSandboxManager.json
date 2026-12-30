@@ -7,6 +7,7 @@
   "file": "symbols/cli/~/runtime/resolveSandboxManager.json",
   "source": "packages/cli/src/lib/runtime/resolve-sandbox.ts",
   "summary": "Build the per-server SandboxManager from b4.config.ts, or undefined if unconfigured.",
+  "usage": "Resolve the server sandbox manager.",
   "typeOnly": false,
   "importStatement": "import { resolveSandboxManager } from \"@b4run/cli/runtime\"",
   "signatures": [

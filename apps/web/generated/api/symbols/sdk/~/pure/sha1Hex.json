@@ -7,6 +7,7 @@
   "file": "symbols/sdk/~/pure/sha1Hex.json",
   "source": "packages/sdk/src/pure/hash.ts",
   "summary": "SHA-1 of the UTF-8 encoding of input, as 40 lowercase hex characters.",
+  "usage": "Compute a SHA-1 hexadecimal digest.",
   "typeOnly": false,
   "importStatement": "import { sha1Hex } from \"@b4run/sdk/pure\"",
   "signatures": [

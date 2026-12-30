@@ -7,6 +7,7 @@
   "file": "symbols/permissions/PermissionMode.json",
   "source": "packages/permissions/src/types.ts",
   "summary": "Public types for the B4.run HITL permissions system. The workspace capability calls into a PermissionsStore before invoking its filesystem/exec backends. The store consults the runtime file at .b4/permissions.json plus the config-seeded allow/deny lists and returns one of three decisions: \"allow\", \"deny\", or \"unknown\". On \"unknown\" in interactive mode the capability emits LangGraph's interrupt() with a PermissionRequest payload; the resume mechanism returns a PermissionDecision.",
+  "usage": "Name the active permission mode.",
   "typeOnly": true,
   "importStatement": "import type { PermissionMode } from \"@b4run/permissions\"",
   "signatures": [

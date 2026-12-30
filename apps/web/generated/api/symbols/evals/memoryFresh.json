@@ -7,6 +7,7 @@
   "file": "symbols/evals/memoryFresh.json",
   "source": "packages/evals/src/scorers.ts",
   "summary": "Score 1 if run.finalMessage contains expectedValue (freshness check — the newer value surfaced in the response); else 0.",
+  "usage": "Score expected fresh memory text.",
   "typeOnly": false,
   "importStatement": "import { memoryFresh } from \"@b4run/evals\"",
   "signatures": [

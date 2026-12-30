@@ -7,6 +7,7 @@
   "file": "symbols/ag-ui/~/angular/DisclosureState.json",
   "source": "packages/ag-ui/src/angular/lib/state.ts",
   "summary": "A disclosure's open state and its toggle.",
+  "usage": "What `disclosure` returns: the open state and its toggle.",
   "typeOnly": true,
   "importStatement": "import type { DisclosureState } from \"@b4run/ag-ui/angular\"",
   "signatures": [

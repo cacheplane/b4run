@@ -7,6 +7,7 @@
   "file": "symbols/sdk/AnthropicWebSearchOptions.json",
   "source": "packages/sdk/src/built-in-tools.ts",
   "summary": "Anthropic server web search, including native version and usage/domain controls.",
+  "usage": "Native web-search version, domain, location and usage controls.",
   "typeOnly": true,
   "importStatement": "import type { AnthropicWebSearchOptions } from \"@b4run/sdk\"",
   "signatures": [

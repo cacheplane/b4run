@@ -7,6 +7,7 @@
   "file": "symbols/cli/~/workspace/ThreadWorkspaceReadError.json",
   "source": "packages/cli/src/lib/runtime/read-thread-workspace.ts",
   "summary": "A read that did not produce a verified inventory. status is the HTTP status (0 for a local refusal of the answer); code is the worker's (workspace_root_missing, thread_busy, workspace_changed, ...) or the client's own (source_mismatch, thread_mismatch, root_mismatch, malformed_response, response_too_large).",
+  "usage": "Report a refused or unverifiable read with the worker's status, code, and details.",
   "typeOnly": false,
   "importStatement": "import { ThreadWorkspaceReadError } from \"@b4run/cli/workspace\"",
   "signatures": [

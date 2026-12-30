@@ -7,6 +7,7 @@
   "file": "symbols/memory/memoryCoordinator.json",
   "source": "packages/memory/src/mutation-coordinator.ts",
   "summary": "Trusted domain port. Callers must authorize each operation (including retries) and supply server-resolved policy, time and reviewer scope.",
+  "usage": "Read revisions, propose candidates, conditionally delete and review under a resolved policy.",
   "typeOnly": false,
   "importStatement": "import { memoryCoordinator } from \"@b4run/memory\"",
   "signatures": [

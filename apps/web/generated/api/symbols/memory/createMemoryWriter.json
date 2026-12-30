@@ -7,6 +7,7 @@
   "file": "symbols/memory/createMemoryWriter.json",
   "source": "packages/memory/src/runtime-writer.ts",
   "summary": "Implement the structural writer port without importing a database into core. Each pass is a short transaction. Provider and permission calls run between passes. A parked tool replays its original prompt sequence to consume native interrupt answers in order, then checks the protected proposal again.",
+  "usage": "Bind runtime writes to a transactional store.",
   "typeOnly": false,
   "importStatement": "import { createMemoryWriter } from \"@b4run/memory\"",
   "signatures": [

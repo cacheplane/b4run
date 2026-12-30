@@ -7,6 +7,7 @@
   "file": "symbols/ag-ui/~/angular__events/createB4Turns.json",
   "source": "packages/ag-ui/src/angular/events/turns-store.ts",
   "summary": "A B4TurnsStore that stops following its stream when the calling context is destroyed. Call it in an injection context (a component's field or constructor), or pass injector.",
+  "usage": "A store that stops following its stream when the calling injection context is destroyed (or pass `injector`).",
   "typeOnly": false,
   "importStatement": "import { createB4Turns } from \"@b4run/ag-ui/angular/events\"",
   "signatures": [

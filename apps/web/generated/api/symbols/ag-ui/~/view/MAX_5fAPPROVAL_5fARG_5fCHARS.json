@@ -7,6 +7,7 @@
   "file": "symbols/ag-ui/~/view/MAX_5fAPPROVAL_5fARG_5fCHARS.json",
   "source": "packages/ag-ui/src/view/activity-approval.ts",
   "summary": "An argument value longer than this, or spanning lines, is cut; the card offers the rest.",
+  "usage": "The longest argument value a row shows (80 characters) before it is cut.",
   "typeOnly": false,
   "importStatement": "import { MAX_APPROVAL_ARG_CHARS } from \"@b4run/ag-ui/view\"",
   "signatures": [

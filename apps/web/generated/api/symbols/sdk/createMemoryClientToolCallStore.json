@@ -7,6 +7,7 @@
   "file": "symbols/sdk/createMemoryClientToolCallStore.json",
   "source": "packages/sdk/src/client-tool-calls.ts",
   "summary": "In-process store for tests and embedders. Not durable.",
+  "usage": "Create the in-process client tool call store used by tests and embedders.",
   "typeOnly": false,
   "importStatement": "import { createMemoryClientToolCallStore } from \"@b4run/sdk\"",
   "signatures": [

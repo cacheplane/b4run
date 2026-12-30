@@ -7,6 +7,7 @@
   "file": "symbols/langchain/seedModelImporter.json",
   "source": "packages/langchain/src/chat-model-factory.ts",
   "summary": "Install the process-wide fallback importer. Last call wins.",
+  "usage": "Install the process-global fallback provider importer.",
   "typeOnly": false,
   "importStatement": "import { seedModelImporter } from \"@b4run/langchain\"",
   "signatures": [

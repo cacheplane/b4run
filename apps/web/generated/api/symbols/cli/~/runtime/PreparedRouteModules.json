@@ -7,6 +7,7 @@
   "file": "symbols/cli/~/runtime/PreparedRouteModules.json",
   "source": "packages/cli/src/lib/runtime/execute-route-core.ts",
   "summary": "The per-route module payload: everything prepareRouteExecution loads from disk that is stable for the process lifetime. Loaded lazily on a route's first request and cached per process; the dev child restart (tool/state/ reducer/route edits) is the invalidation. PR 2 (static wiring) pre-seeds this cache from a generated manifest via seedPreparedRouteModules — a fully-populated entry short-circuits every dynamic load below.",
+  "usage": "Hold prepared modules for a route.",
   "typeOnly": true,
   "importStatement": "import type { PreparedRouteModules } from \"@b4run/cli/runtime\"",
   "signatures": [

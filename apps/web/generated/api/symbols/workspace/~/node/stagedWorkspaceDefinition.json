@@ -7,6 +7,7 @@
   "file": "symbols/workspace/~/node/stagedWorkspaceDefinition.json",
   "source": "packages/workspace/src/managed-workspace-node.ts",
   "summary": "The definition a staged reference names, over the source the worker holds: verified byte for byte (the bundle against its own digest, which must be the one named) and as a whole (no link colliding with a file or with .git).",
+  "usage": "Build the captured definition a staged reference names over the held source, verifying it once and refusing a source that is not the one named.",
   "typeOnly": false,
   "importStatement": "import { stagedWorkspaceDefinition } from \"@b4run/workspace/node\"",
   "signatures": [

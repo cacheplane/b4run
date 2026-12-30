@@ -7,6 +7,7 @@
   "file": "symbols/ag-ui/~/angular/ApprovalCardComponent.json",
   "source": "packages/ag-ui/src/angular/lib/approval-card.component.ts",
   "summary": "The approval card (spec §3.2): one per pending interrupt, after the turn's activity. \"{agent} wants to {label}\", the reason, the payload (a tool call's arguments as rows when they are a JSON object), Allow once / Always allow / Deny on one row, and the scope line. onDecide runs on the click; when it throws or rejects, the card says so and offers the buttons again.",
+  "usage": "`<b4-approval-card [approval] [agent] [label] [onDecide]>`: a parked interrupt with Allow once / Always allow / Deny and the scope line; a throw or rejection from `onDecide` shows inline and re-enables the buttons.",
   "typeOnly": false,
   "importStatement": "import { ApprovalCardComponent } from \"@b4run/ag-ui/angular\"",
   "signatures": [

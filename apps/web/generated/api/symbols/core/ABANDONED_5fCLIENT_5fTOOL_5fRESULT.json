@@ -7,6 +7,7 @@
   "file": "symbols/core/ABANDONED_5fCLIENT_5fTOOL_5fRESULT.json",
   "source": "packages/core/src/capabilities/client-tools.ts",
   "summary": "Tool result recorded for a call the client never answered.",
+  "usage": "The tool result recorded for a client tool call the client never answered.",
   "typeOnly": false,
   "importStatement": "import { ABANDONED_CLIENT_TOOL_RESULT } from \"@b4run/core\"",
   "signatures": [

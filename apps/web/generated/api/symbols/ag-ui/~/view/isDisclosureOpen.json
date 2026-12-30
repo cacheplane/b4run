@@ -7,6 +7,7 @@
   "file": "symbols/ag-ui/~/view/isDisclosureOpen.json",
   "source": "packages/ag-ui/src/view/activity-disclosure.ts",
   "summary": "Whether the disclosure is open: the user's choice, else automation's autoOpen.",
+  "usage": "Whether a disclosure is open: the user's choice, else automation's.",
   "typeOnly": false,
   "importStatement": "import { isDisclosureOpen } from \"@b4run/ag-ui/view\"",
   "signatures": [

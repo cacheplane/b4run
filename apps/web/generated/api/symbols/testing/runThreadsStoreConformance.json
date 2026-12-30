@@ -7,6 +7,7 @@
   "file": "symbols/testing/runThreadsStoreConformance.json",
   "source": "packages/testing/src/threads-conformance.ts",
   "summary": "The contract every ThreadsStore must satisfy. Run against the sqlite store (in-process, always) and any other backend (e.g. Postgres, gated) so they cannot drift. Pass vitest's describe; makeStore returns a FRESH empty store per call. Everything here goes through the public interface — never the tables — so a backend is free to choose its own column types (sqlite keeps metadata as a TEXT blob, Postgres as jsonb) as long as the observable behavior matches.",
+  "usage": "Register threads-store conformance tests.",
   "typeOnly": false,
   "importStatement": "import { runThreadsStoreConformance } from \"@b4run/testing\"",
   "signatures": [

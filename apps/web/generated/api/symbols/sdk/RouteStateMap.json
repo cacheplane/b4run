@@ -7,6 +7,7 @@
   "file": "symbols/sdk/RouteStateMap.json",
   "source": "packages/sdk/src/route-types.ts",
   "summary": "Open interface for codegen to augment with per-route state type information. Populated by .b4/b4.generated.d.ts at typegen/build time.",
+  "usage": "Expose an open compatibility interface for route state.",
   "typeOnly": true,
   "importStatement": "import type { RouteStateMap } from \"@b4run/sdk\"",
   "signatures": [

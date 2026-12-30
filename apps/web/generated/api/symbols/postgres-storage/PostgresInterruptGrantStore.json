@@ -7,6 +7,7 @@
   "file": "symbols/postgres-storage/PostgresInterruptGrantStore.json",
   "source": "packages/postgres-storage/src/interrupt-grants.ts",
   "summary": "An interrupt-grant store that also owns Postgres lifecycle.",
+  "usage": "Define a durable approval-grant store.",
   "typeOnly": true,
   "importStatement": "import type { PostgresInterruptGrantStore } from \"@b4run/postgres-storage\"",
   "signatures": [

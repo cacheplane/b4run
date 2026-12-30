@@ -7,6 +7,7 @@
   "file": "symbols/sdk/ToolDisplaySource.json",
   "source": "packages/sdk/src/tool-display.ts",
   "summary": "A file, URL or record a call drew on; shown as a chip under the step.",
+  "usage": "Describe a file, URL or record a call drew on.",
   "typeOnly": true,
   "importStatement": "import type { ToolDisplaySource } from \"@b4run/sdk\"",
   "signatures": [

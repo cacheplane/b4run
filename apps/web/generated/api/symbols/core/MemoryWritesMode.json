@@ -7,6 +7,7 @@
   "file": "symbols/core/MemoryWritesMode.json",
   "source": "packages/core/src/capabilities/types.ts",
   "summary": "Memory write-governance mode. \"ask\" = auto's exact write semantics, except SUPERSEDEs (same identity, different value) pass a HITL gate first — a supervision affordance, not a security boundary (headless ≡ auto).",
+  "usage": "Configure runtime memory writes.",
   "typeOnly": true,
   "importStatement": "import type { MemoryWritesMode } from \"@b4run/core\"",
   "signatures": [

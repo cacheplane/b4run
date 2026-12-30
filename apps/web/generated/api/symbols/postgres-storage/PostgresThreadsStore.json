@@ -7,6 +7,7 @@
   "file": "symbols/postgres-storage/PostgresThreadsStore.json",
   "source": "packages/postgres-storage/src/threads.ts",
   "summary": "A threads store that also owns Postgres lifecycle.",
+  "usage": "Define a durable threads store.",
   "typeOnly": true,
   "importStatement": "import type { PostgresThreadsStore } from \"@b4run/postgres-storage\"",
   "signatures": [

@@ -7,6 +7,7 @@
   "file": "symbols/ag-ui/B4AgentStreamChunk.json",
   "source": "packages/ag-ui/src/types.ts",
   "summary": "Structural B4.run agent stream shape consumed by the canonical AG-UI mapper. The final member permits capability-contributed chunks without coupling this package to B4.run core.",
+  "usage": "Describe accepted B4.run stream chunks.",
   "typeOnly": true,
   "importStatement": "import type { B4AgentStreamChunk } from \"@b4run/ag-ui\"",
   "signatures": [

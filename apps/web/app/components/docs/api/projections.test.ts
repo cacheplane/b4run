@@ -8,6 +8,7 @@ describe("API projections", () => {
     expect(readDetail("/docs/api/sdk/../../package.json")).toBeUndefined()
     expect(pageMarkdown("/docs/api/sdk/~/testing")).toContain("scenarios")
     expect(pageMarkdown("/docs/api/sdk/agent")).toContain("AgentConfig")
+    expect(pageMarkdown("/docs/api/ag-ui/~/view/approvalArgsRows")).toContain("80 characters")
   })
   it("folds public subpaths into one offline topic", () => {
     const sdk = topicMarkdown("/docs/api/sdk", "# @b4run/sdk")

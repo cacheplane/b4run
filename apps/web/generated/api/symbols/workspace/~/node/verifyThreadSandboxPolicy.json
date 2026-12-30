@@ -7,6 +7,7 @@
   "file": "symbols/workspace/~/node/verifyThreadSandboxPolicy.json",
   "source": "packages/workspace/src/thread-sandbox.ts",
   "summary": "A thread's policy overrides, normalized: fixed key order, sorted env names, frozen.",
+  "usage": "Validate and normalize a thread's policy overrides.",
   "typeOnly": false,
   "importStatement": "import { verifyThreadSandboxPolicy } from \"@b4run/workspace/node\"",
   "signatures": [

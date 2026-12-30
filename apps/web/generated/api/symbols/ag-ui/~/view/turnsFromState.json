@@ -7,6 +7,7 @@
   "file": "symbols/ag-ui/~/view/turnsFromState.json",
   "source": "packages/ag-ui/src/view/turns-from-state.ts",
   "summary": "The turns of a thread, rebuilt from its checkpoint chain (spec §3): the events eventsFromState synthesises, folded through the unchanged reduceTurns with the clock driven by each event's timestamp. Stamps that are missing or malformed are ignored and named in warnings; the function never throws.",
+  "usage": "Rebuild a thread's turns from its checkpoint history and parked interrupts: the AG-UI events the stream would have carried are synthesised and folded through `reduceTurns`, so a restored view matches a live one. Never throws; ignored or missing stamps are named in `warnings`.",
   "typeOnly": false,
   "importStatement": "import { turnsFromState } from \"@b4run/ag-ui/view\"",
   "signatures": [

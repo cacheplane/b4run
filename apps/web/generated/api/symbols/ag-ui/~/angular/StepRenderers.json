@@ -7,6 +7,7 @@
   "file": "symbols/ag-ui/~/angular/StepRenderers.json",
   "source": "packages/ag-ui/src/angular/lib/step.component.ts",
   "summary": "Per-tool views that replace a step's b4-step-detail (spec §3.1 \"Per-tool views\"): a component per tool name, given the step as its step input. The sentence line stays.",
+  "usage": "Per-tool components keyed by tool name that replace a step's detail panel; each receives the step as its `step` input.",
   "typeOnly": true,
   "importStatement": "import type { StepRenderers } from \"@b4run/ag-ui/angular\"",
   "signatures": [

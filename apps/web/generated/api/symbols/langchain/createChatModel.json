@@ -7,6 +7,7 @@
   "file": "symbols/langchain/createChatModel.json",
   "source": "packages/langchain/src/chat-model-factory.ts",
   "summary": "Construct a provider chat model with validated reasoning, built-ins, and response constraints.",
+  "usage": "Load and construct a selected provider chat model, optionally bound to a JSON-schema response format.",
   "typeOnly": false,
   "importStatement": "import { createChatModel } from \"@b4run/langchain\"",
   "signatures": [

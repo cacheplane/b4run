@@ -7,6 +7,7 @@
   "file": "symbols/evals/resolveGate.json",
   "source": "packages/evals/src/gate.ts",
   "summary": "gate wins; else threshold → mean(threshold); else informational (always passes).",
+  "usage": "Resolve explicit, threshold, or informational policy.",
   "typeOnly": false,
   "importStatement": "import { resolveGate } from \"@b4run/evals\"",
   "signatures": [

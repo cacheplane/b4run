@@ -7,6 +7,7 @@
   "file": "symbols/cli/~/fetch/seedRuntimeEnv.json",
   "source": "packages/core/src/runtime-env.ts",
   "summary": "Install the process-wide fallback environment. Last call wins. Seeded, not injected, for the same reason seedB4Config and seedModelImporter are: the readers sit far below route execution and threading a value down to them would touch every layer in between. Called by a build-emitted edge entry point, which is the only place that knows the deployment's bindings; never called on a Node path.",
+  "usage": "Re-export [`@b4run/core` environment seeding](/docs/api/core#b4runcore).",
   "typeOnly": false,
   "importStatement": "import { seedRuntimeEnv } from \"@b4run/cli/fetch\"",
   "signatures": [

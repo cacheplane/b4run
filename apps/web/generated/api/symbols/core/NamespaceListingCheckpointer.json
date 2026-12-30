@@ -7,6 +7,7 @@
   "file": "symbols/core/NamespaceListingCheckpointer.json",
   "source": "packages/core/src/checkpointer-namespaces.ts",
   "summary": "A checkpointer that can enumerate a thread's namespaces (B4's SQLite and Postgres savers do).",
+  "usage": "A checkpointer that enumerates a thread's checkpoint namespaces; B4's savers implement it.",
   "typeOnly": true,
   "importStatement": "import type { NamespaceListingCheckpointer } from \"@b4run/core\"",
   "signatures": [

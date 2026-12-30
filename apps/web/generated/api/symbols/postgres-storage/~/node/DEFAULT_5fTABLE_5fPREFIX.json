@@ -7,6 +7,7 @@
   "file": "symbols/postgres-storage/~/node/DEFAULT_5fTABLE_5fPREFIX.json",
   "source": "packages/postgres-storage/src/schema.ts",
   "summary": "Default table/index prefix. Two apps can share one database by varying it.",
+  "usage": "Re-export the default table prefix.",
   "typeOnly": false,
   "importStatement": "import { DEFAULT_TABLE_PREFIX } from \"@b4run/postgres-storage/node\"",
   "signatures": [

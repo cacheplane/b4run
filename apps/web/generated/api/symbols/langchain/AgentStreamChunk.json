@@ -7,6 +7,7 @@
   "file": "symbols/langchain/AgentStreamChunk.json",
   "source": "packages/langchain/src/agent-adapter.ts",
   "summary": "An agent event; text tokens may identify their originating model invocation.",
+  "usage": "Describe streamed tokens, tool activity, interrupts, completion, and extensions.",
   "typeOnly": true,
   "importStatement": "import type { AgentStreamChunk } from \"@b4run/langchain\"",
   "signatures": [

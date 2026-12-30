@@ -7,6 +7,7 @@
   "file": "symbols/sdk/Prettify.json",
   "source": "packages/sdk/src/types.ts",
   "summary": "Resolves complex intersection/mapped types into a flat object shape. Makes IDE hovers show the actual resolved type instead of type algebra.",
+  "usage": "Flatten an object type for editor display.",
   "typeOnly": true,
   "importStatement": "import type { Prettify } from \"@b4run/sdk\"",
   "signatures": [

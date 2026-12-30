@@ -7,6 +7,7 @@
   "file": "symbols/evals/Score.json",
   "source": "packages/evals/src/types.ts",
   "summary": "A scorer may return a 0..1 number, a boolean, or a rich verdict.",
+  "usage": "Name accepted scorer output.",
   "typeOnly": true,
   "importStatement": "import type { Score } from \"@b4run/evals\"",
   "signatures": [

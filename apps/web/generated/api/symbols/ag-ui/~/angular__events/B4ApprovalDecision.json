@@ -7,6 +7,7 @@
   "file": "symbols/ag-ui/~/angular__events/B4ApprovalDecision.json",
   "source": "packages/ag-ui/src/angular/events/approvals.component.ts",
   "summary": "A decision on one parked interrupt: toResumeEntries (@b4run/ag-ui/view) turns the decisions on every parked interrupt into the run's resume.",
+  "usage": "A decision on one parked interrupt: its id and `once`, `always` or `deny` (the view's `InterruptDecision`); `toResumeEntries` turns the decisions on every parked interrupt into the run's `resume`.",
   "typeOnly": true,
   "importStatement": "import type { B4ApprovalDecision } from \"@b4run/ag-ui/angular/events\"",
   "signatures": [

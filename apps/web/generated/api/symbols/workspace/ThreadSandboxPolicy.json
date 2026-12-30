@@ -7,6 +7,7 @@
   "file": "symbols/workspace/ThreadSandboxPolicy.json",
   "source": "packages/workspace/src/sandbox-types.ts",
   "summary": "The part of a SandboxPolicy one thread may set for itself. resources merge over the app's key by key, env replaces the app's whole, and network may only keep or narrow the app's: a thread may not open a network the app's policy denies. security is always the app's.",
+  "usage": "Name the network, environment and resource fields a thread may set for itself.",
   "typeOnly": true,
   "importStatement": "import type { ThreadSandboxPolicy } from \"@b4run/workspace\"",
   "signatures": [

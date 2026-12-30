@@ -7,6 +7,7 @@
   "file": "symbols/ag-ui/~/view/subagentSettledText.json",
   "source": "packages/ag-ui/src/view/activity-format.ts",
   "summary": "A subagent row's sentence, live or settled: \"Asked researcher\". The row keeps the sentence it ran with, past tense like every other step; whether it finished or failed is in subagentMeta.",
+  "usage": "A subagent row's sentence, live or settled: \"Asked researcher\"; how it ended is in `subagentMeta` (\"· 5 steps\", \"· failed · boom\").",
   "typeOnly": false,
   "importStatement": "import { subagentSettledText } from \"@b4run/ag-ui/view\"",
   "signatures": [

@@ -7,6 +7,7 @@
   "file": "symbols/sdk/MiddlewareAfterRun.json",
   "source": "packages/sdk/src/middleware.ts",
   "summary": "What after receives: the finished run, before the client sees its final message.",
+  "usage": "Describe what `after` receives: the final message and the allowed context.",
   "typeOnly": true,
   "importStatement": "import type { MiddlewareAfterRun } from \"@b4run/sdk\"",
   "signatures": [

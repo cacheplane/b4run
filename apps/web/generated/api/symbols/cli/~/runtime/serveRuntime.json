@@ -7,6 +7,7 @@
   "file": "symbols/cli/~/runtime/serveRuntime.json",
   "source": "packages/cli/src/lib/dev/serve-runtime.ts",
   "summary": "Boot the B4.run runtime HTTP server for production use (b4 serve). Hands off directly to startRuntimeServer, the single assembly point (runtime registry + threads store + checkpointer + sandbox manager + HTTP listener) that b4 dev also uses in its child process. Unlike b4 dev, serveRuntime never watches the filesystem or restarts — it starts once and stays up. Coordinated protocol activation must assemble one RuntimeStorageHost and ExecutionHost in startRuntimeServer, retire the legacy mutable execution owners, and bind the shared adapter there. The staged R5 executor is not independently activated by this entrypoint. Deliberately does NOT run typegen at boot. The host b4 build already generated .b4/* (COPY'd into the image), and the runtime's schema injection is best-effort with a fallback to discovered tools when those artifacts are absent. Running typegen here would WRITE .b4/*, crashing a read-only-rootfs production container with EROFS — see PR #339 review.",
+  "usage": "Start the production runtime server.",
   "typeOnly": false,
   "importStatement": "import { serveRuntime } from \"@b4run/cli/runtime\"",
   "signatures": [

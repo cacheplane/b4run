@@ -7,6 +7,7 @@
   "file": "symbols/memory/fuseRRF.json",
   "source": "packages/memory/src/vector.ts",
   "summary": "Reciprocal Rank Fusion. score(id) = Σ_lists weight / (k + rank). An id absent from a list contributes 0 (RRF subsumes the union of the lists). Rank-based, so it is immune to the score-scale incompatibility between IDF and cosine.",
+  "usage": "Fuse ranked lists by reciprocal rank.",
   "typeOnly": false,
   "importStatement": "import { fuseRRF } from \"@b4run/memory\"",
   "signatures": [

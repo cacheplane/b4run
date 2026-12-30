@@ -7,6 +7,7 @@
   "file": "symbols/sdk/agent.json",
   "source": "packages/sdk/src/agent.ts",
   "summary": "Define an agent route with a model and a system prompt.",
+  "usage": "Declare an agent route.",
   "typeOnly": false,
   "importStatement": "import { agent } from \"@b4run/sdk\"",
   "signatures": [

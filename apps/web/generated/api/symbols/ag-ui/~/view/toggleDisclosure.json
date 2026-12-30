@@ -7,6 +7,7 @@
   "file": "symbols/ag-ui/~/view/toggleDisclosure.json",
   "source": "packages/ag-ui/src/view/activity-disclosure.ts",
   "summary": "The memory after the user toggles a disclosure that automation would hold at autoOpen.",
+  "usage": "The memory after the user toggles.",
   "typeOnly": false,
   "importStatement": "import { toggleDisclosure } from \"@b4run/ag-ui/view\"",
   "signatures": [

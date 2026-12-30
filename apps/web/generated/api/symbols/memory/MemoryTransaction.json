@@ -7,6 +7,7 @@
   "file": "symbols/memory/MemoryTransaction.json",
   "source": "packages/memory/src/types.ts",
   "summary": "A synchronous decision made under the backend's namespace lock. No provider or human I/O may occur here. The backend commits all effects together.",
+  "usage": "Describe a synchronous decision over locked records.",
   "typeOnly": true,
   "importStatement": "import type { MemoryTransaction } from \"@b4run/memory\"",
   "signatures": [

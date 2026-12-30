@@ -7,6 +7,7 @@
   "file": "symbols/memory/recencyDecay.json",
   "source": "packages/memory/src/score.ts",
   "summary": "Exponential recency decay in (0, 1]. age = referenceMs − updatedMs, clamped ≥ 0; invalid/absent timestamps degrade to age 0 (decay 1). Non-positive/non-finite halfLife falls back to the default.",
+  "usage": "Compute recency contribution.",
   "typeOnly": false,
   "importStatement": "import { recencyDecay } from \"@b4run/memory\"",
   "signatures": [

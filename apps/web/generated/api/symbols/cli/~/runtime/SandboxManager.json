@@ -7,6 +7,7 @@
   "file": "symbols/cli/~/runtime/SandboxManager.json",
   "source": "packages/cli/src/lib/runtime/sandbox-manager.ts",
   "summary": "Owns the per-thread sandbox lifecycle. One instance per server process. - getForThread: create-or-reuse the thread's handle (concurrent acquires deduped). - reapIdle: release() warm compute for threads idle past idleTimeoutMs (volume kept). - destroyThread: full teardown (volume removed) — thread delete. - releaseAll: shutdown — release() everything (volume kept).",
+  "usage": "Manage runtime sandboxes.",
   "typeOnly": true,
   "importStatement": "import type { SandboxManager } from \"@b4run/cli/runtime\"",
   "signatures": [

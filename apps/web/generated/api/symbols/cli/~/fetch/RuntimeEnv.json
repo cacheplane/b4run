@@ -7,6 +7,7 @@
   "file": "symbols/cli/~/fetch/RuntimeEnv.json",
   "source": "packages/core/src/runtime-env.ts",
   "summary": "A read-only view of environment variables.",
+  "usage": "Re-export the [`@b4run/core` runtime environment type](/docs/api/core#b4runcore).",
   "typeOnly": true,
   "importStatement": "import type { RuntimeEnv } from \"@b4run/cli/fetch\"",
   "signatures": [

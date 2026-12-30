@@ -7,6 +7,7 @@
   "file": "symbols/evals/memoryRecalled.json",
   "source": "packages/evals/src/scorers.ts",
   "summary": "Score 1 if every id in expectedIds appears in at least one recall tool result string; score 0 with a reason listing missing ids.",
+  "usage": "Score expected recalled IDs.",
   "typeOnly": false,
   "importStatement": "import { memoryRecalled } from \"@b4run/evals\"",
   "signatures": [

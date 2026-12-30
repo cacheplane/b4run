@@ -7,6 +7,7 @@
   "file": "symbols/ag-ui/~/view/groupMeta.json",
   "source": "packages/ag-ui/src/view/activity-format.ts",
   "summary": "A merged group's muted tail: the sources its calls cite, when any.",
+  "usage": "A merged group's muted tail: how many sources its calls cite.",
   "typeOnly": false,
   "importStatement": "import { groupMeta } from \"@b4run/ag-ui/view\"",
   "signatures": [

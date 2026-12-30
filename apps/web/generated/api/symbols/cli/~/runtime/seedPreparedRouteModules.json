@@ -7,6 +7,7 @@
   "file": "symbols/cli/~/runtime/seedPreparedRouteModules.json",
   "source": "packages/cli/src/lib/runtime/execute-route-core.ts",
   "summary": "Pre-populate the per-route module cache — the PR 2 static-wiring seam. A build-time generator hands the runtime fully-loaded entries (keyed by absolute route entry file) before any request; every dynamic load in prepareRouteExecution is then skipped for the seeded routes.",
+  "usage": "Seed prepared route modules.",
   "typeOnly": false,
   "importStatement": "import { seedPreparedRouteModules } from \"@b4run/cli/runtime\"",
   "signatures": [

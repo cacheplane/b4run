@@ -7,6 +7,7 @@
   "file": "symbols/ag-ui/~/view/InterruptDecision.json",
   "source": "packages/ag-ui/src/view/resume.ts",
   "summary": "A decision on one parked interrupt, as an approval card reports it.",
+  "usage": "A decision on one parked interrupt: its id and `once`, `always` or `deny`.",
   "typeOnly": true,
   "importStatement": "import type { InterruptDecision } from \"@b4run/ag-ui/view\"",
   "signatures": [

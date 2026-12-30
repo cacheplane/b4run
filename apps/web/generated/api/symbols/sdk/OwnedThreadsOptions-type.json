@@ -7,6 +7,7 @@
   "file": "symbols/sdk/OwnedThreadsOptions-type.json",
   "source": "packages/sdk/src/thread-access.ts",
   "summary": "What ownedThreads takes.",
+  "usage": "Configure `ownedThreads`: `owner` (the id a thread is stamped with; default `principal.id`) and `adminsRead`.",
   "typeOnly": true,
   "importStatement": "import type { OwnedThreadsOptions } from \"@b4run/sdk\"",
   "signatures": [

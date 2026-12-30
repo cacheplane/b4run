@@ -7,6 +7,7 @@
   "file": "symbols/ag-ui/~/view/stepGlyph.json",
   "source": "packages/ag-ui/src/view/activity-glyphs.ts",
   "summary": "A step's glyph. Unknown names draw the generic tool glyph; the own-key lookup keeps a wire name like constructor off Object.prototype.",
+  "usage": "A step's glyph by icon name; unknown names draw the generic `tool` glyph.",
   "typeOnly": false,
   "importStatement": "import { stepGlyph } from \"@b4run/ag-ui/view\"",
   "signatures": [

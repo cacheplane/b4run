@@ -7,6 +7,7 @@
   "file": "symbols/ag-ui/~/view/capDetail.json",
   "source": "packages/ag-ui/src/view/activity-format.ts",
   "summary": "text, or its first MAX_DETAIL_CHARS characters followed by a \"… (truncated)\" line.",
+  "usage": "A detail text cut at `MAX_DETAIL_CHARS` with a \"… (truncated)\" line.",
   "typeOnly": false,
   "importStatement": "import { capDetail } from \"@b4run/ag-ui/view\"",
   "signatures": [

@@ -7,6 +7,7 @@
   "file": "symbols/sdk/MiddlewareDefinition.json",
   "source": "packages/sdk/src/middleware.ts",
   "summary": "The lifecycle form of a middleware: a handle plus optional setup and dispose hooks for resources that outlive one request, such as a database pool. Keep the resource in a module-scope variable; setup opens it and dispose releases it.",
+  "usage": "Define middleware with `setup`, `dispose`, `handle`, and `after`.",
   "typeOnly": true,
   "importStatement": "import type { MiddlewareDefinition } from \"@b4run/sdk\"",
   "signatures": [

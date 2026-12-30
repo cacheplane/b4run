@@ -7,6 +7,7 @@
   "file": "symbols/sdk/RetryConfig.json",
   "source": "packages/sdk/src/agent.ts",
   "summary": "How an agent route retries a failed model call. Each model call in the tool loop retries on its own; B4.run never restarts the run, so tools don't run twice and streamed tokens are never sent again. See docs/retry.",
+  "usage": "Configure model-call retry attempts and delay.",
   "typeOnly": true,
   "importStatement": "import type { RetryConfig } from \"@b4run/sdk\"",
   "signatures": [

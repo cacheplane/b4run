@@ -7,6 +7,7 @@
   "file": "symbols/ag-ui/~/view/turnForToolCalls.json",
   "source": "packages/ag-ui/src/view/activity-lookup.ts",
   "summary": "The turn that owns any of these tool call ids, searching nested turns.",
+  "usage": "The turn that owns any of these tool call ids, nested subagent calls included.",
   "typeOnly": false,
   "importStatement": "import { turnForToolCalls } from \"@b4run/ag-ui/view\"",
   "signatures": [

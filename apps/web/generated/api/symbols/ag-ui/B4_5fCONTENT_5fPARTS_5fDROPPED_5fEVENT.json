@@ -7,6 +7,7 @@
   "file": "symbols/ag-ui/B4_5fCONTENT_5fPARTS_5fDROPPED_5fEVENT.json",
   "source": "packages/ag-ui/src/outbound.ts",
   "summary": "The CUSTOM event name for the spec's lossy-downgrade warning.",
+  "usage": "The `CUSTOM` event name (`b4.content_parts_dropped`) that announces parts the model could not use.",
   "typeOnly": false,
   "importStatement": "import { B4_CONTENT_PARTS_DROPPED_EVENT } from \"@b4run/ag-ui\"",
   "signatures": [

@@ -7,6 +7,7 @@
   "file": "symbols/sdk/B4Middleware.json",
   "source": "packages/sdk/src/middleware.ts",
   "summary": "A middleware export: either the plain handler function or a MiddlewareDefinition with lifecycle hooks.",
+  "usage": "Define the middleware export contract: a handler or a lifecycle definition.",
   "typeOnly": true,
   "importStatement": "import type { B4Middleware } from \"@b4run/sdk\"",
   "signatures": [

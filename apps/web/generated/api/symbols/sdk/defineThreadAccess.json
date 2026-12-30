@@ -7,6 +7,7 @@
   "file": "symbols/sdk/defineThreadAccess.json",
   "source": "packages/sdk/src/thread-access.ts",
   "summary": "Identity helper — runtime no-op, exists for inference. Mirrors defineMiddleware.",
+  "usage": "Preserve types for a thread access policy.",
   "typeOnly": false,
   "importStatement": "import { defineThreadAccess } from \"@b4run/sdk\"",
   "signatures": [

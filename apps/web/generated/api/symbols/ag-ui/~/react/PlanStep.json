@@ -7,6 +7,7 @@
   "file": "symbols/ag-ui/~/react/PlanStep.json",
   "source": "packages/ag-ui/src/react/activity/PlanStep.tsx",
   "summary": "\"Made a plan · 2 of 4 done\" with the checklist (spec §3 PlanStep). Updates in place.",
+  "usage": "\"Made a plan · 2 of 4 done\" with the checklist; updates in place.",
   "typeOnly": false,
   "importStatement": "import { PlanStep } from \"@b4run/ag-ui/react\"",
   "signatures": [

@@ -7,6 +7,7 @@
   "file": "symbols/core/B4ConfigLoader.json",
   "source": "packages/core/src/config.ts",
   "summary": "How a config is materialized for an appRoot. The only implementation B4.run ships reads b4.config.ts from disk through the tsx loader and lives in config-node.ts (@b4run/core/node) — this module stays free of node: imports so the request path never drags the filesystem or a TS loader in.",
+  "usage": "Define the configuration loader seam.",
   "typeOnly": true,
   "importStatement": "import type { B4ConfigLoader } from \"@b4run/core\"",
   "signatures": [

@@ -7,6 +7,7 @@
   "file": "symbols/core/VercelBuildConfig.json",
   "source": "packages/core/src/types.ts",
   "summary": "build.vercel — see B4Config.build. Paths resolve from the app root.",
+  "usage": "Describe the `vercel` target's static assets, extra functions, and routes (`build.vercel`).",
   "typeOnly": true,
   "importStatement": "import type { VercelBuildConfig } from \"@b4run/core\"",
   "signatures": [

@@ -7,6 +7,7 @@
   "file": "symbols/langchain/executeAgentTurn.json",
   "source": "packages/langchain/src/agent-adapter.ts",
   "summary": "Run an agent turn to settlement and report BOTH its final output and whether it parked. streamAgent yields done unconditionally at the end of its event stream — including for a parked turn — so done alone is not completion. On this path a pending interrupt surfaces ONLY as an interrupt chunk: LangGraph's streamEvents final output carries no __interrupt__ key (that key appears only on the invoke/stream return value), so a caller that keeps just the done payload cannot tell a parked turn from a finished one. Callers that must distinguish them — the episode recorder, thread status — use this instead of executeAgent.",
+  "usage": "Execute one materialized-agent turn and return its structured result.",
   "typeOnly": false,
   "importStatement": "import { executeAgentTurn } from \"@b4run/langchain\"",
   "signatures": [

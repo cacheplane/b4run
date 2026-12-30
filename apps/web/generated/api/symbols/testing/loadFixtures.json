@@ -7,6 +7,7 @@
   "file": "symbols/testing/loadFixtures.json",
   "source": "packages/testing/src/fixture-file.ts",
   "summary": "Load a FixtureSet from a JSON file. Accepts { \"fixtures\": [...] } (wrapped) or a bare array. Throws a clear error if the file is missing or the JSON is not a fixture set.",
+  "usage": "Load fixtures from disk.",
   "typeOnly": false,
   "importStatement": "import { loadFixtures } from \"@b4run/testing\"",
   "signatures": [

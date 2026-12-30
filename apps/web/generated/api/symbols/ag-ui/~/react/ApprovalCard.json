@@ -7,6 +7,7 @@
   "file": "symbols/ag-ui/~/react/ApprovalCard.json",
   "source": "packages/ag-ui/src/react/activity/ApprovalCard.tsx",
   "summary": "The approval card (spec §3.2): one per pending interrupt, after the turn's activity.",
+  "usage": "A parked interrupt: who wants what, why, the payload, Allow once / Always allow / Deny on one row, and the scope line. `fields` (from `approvalPrompt`) names the argument rows.",
   "typeOnly": false,
   "importStatement": "import { ApprovalCard } from \"@b4run/ag-ui/react\"",
   "signatures": [

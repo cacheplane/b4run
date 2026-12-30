@@ -7,6 +7,7 @@
   "file": "symbols/workspace/ReadOnlyFilesystemBackend.json",
   "source": "packages/workspace/src/sandbox-types.ts",
   "summary": "The read-only projection of a workspace filesystem. lstat, readBinaryFile and statFile are REQUIRED here, unlike on FilesystemBackend: a surface built for inspection has no reason to omit the metadata inspection needs, so inspectWorkspace can never fail against one for a missing capability.",
+  "usage": "Define the read half of a filesystem, with inspection metadata required.",
   "typeOnly": true,
   "importStatement": "import type { ReadOnlyFilesystemBackend } from \"@b4run/workspace\"",
   "signatures": [

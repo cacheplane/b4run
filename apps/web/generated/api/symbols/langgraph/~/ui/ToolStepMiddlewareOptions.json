@@ -7,6 +7,7 @@
   "file": "symbols/langgraph/~/ui/ToolStepMiddlewareOptions.json",
   "source": "packages/langgraph/src/tool-step-middleware.ts",
   "summary": "Options for plain LangChain tool activity middleware.",
+  "usage": "Map tool names to display callbacks.",
   "typeOnly": true,
   "importStatement": "import type { ToolStepMiddlewareOptions } from \"@b4run/langgraph/ui\"",
   "signatures": [

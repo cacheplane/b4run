@@ -7,6 +7,7 @@
   "file": "symbols/memory/serializeNamespace.json",
   "source": "packages/memory/src/namespace.ts",
   "summary": "Serialize a scope tuple to a stable namespace string. Fail-closed on empty.",
+  "usage": "Serialize namespace dimensions.",
   "typeOnly": false,
   "importStatement": "import { serializeNamespace } from \"@b4run/memory\"",
   "signatures": [

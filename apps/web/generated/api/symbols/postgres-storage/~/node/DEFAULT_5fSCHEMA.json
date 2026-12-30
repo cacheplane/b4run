@@ -7,6 +7,7 @@
   "file": "symbols/postgres-storage/~/node/DEFAULT_5fSCHEMA.json",
   "source": "packages/postgres-storage/src/schema.ts",
   "summary": "Default Postgres schema the stores create their tables in.",
+  "usage": "Re-export the default schema.",
   "typeOnly": false,
   "importStatement": "import { DEFAULT_SCHEMA } from \"@b4run/postgres-storage/node\"",
   "signatures": [

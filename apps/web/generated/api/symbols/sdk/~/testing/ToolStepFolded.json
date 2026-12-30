@@ -7,6 +7,7 @@
   "file": "symbols/sdk/~/testing/ToolStepFolded.json",
   "source": "packages/sdk/src/testing/fold-tool-step-events.ts",
   "summary": "The per-call view a fixture expects after folding its events.",
+  "usage": "Describe the steps and answers a fold produces.",
   "typeOnly": true,
   "importStatement": "import type { ToolStepFolded } from \"@b4run/sdk/testing\"",
   "signatures": [

@@ -7,6 +7,7 @@
   "file": "symbols/evals/exactMatch.json",
   "source": "packages/evals/src/scorers.ts",
   "summary": "finalMessage === case.expected (string compare).",
+  "usage": "Score exact final-message equality.",
   "typeOnly": false,
   "importStatement": "import { exactMatch } from \"@b4run/evals\"",
   "signatures": [

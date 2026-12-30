@@ -7,6 +7,7 @@
   "file": "symbols/ag-ui/fromRunAgentInput.json",
   "source": "packages/ag-ui/src/inbound.ts",
   "summary": "Map an AG-UI RunAgentInput to a B4.run run input. Messages are translated structurally (reasoning/activity history is dropped, not replayed as assistant speech); a resume array becomes vocabulary-agnostic B4.run resume requests (see fromAguiResume). tools/state/context are not interpreted in v1 - reach them via raw.",
+  "usage": "Translate AG-UI run input to B4.run input.",
   "typeOnly": false,
   "importStatement": "import { fromRunAgentInput } from \"@b4run/ag-ui\"",
   "signatures": [

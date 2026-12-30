@@ -7,6 +7,7 @@
   "file": "symbols/postgres-storage/PostgresPermissionsStore.json",
   "source": "packages/postgres-storage/src/permissions.ts",
   "summary": "A permissions store that also owns Postgres lifecycle.",
+  "usage": "Define the durable permissions store.",
   "typeOnly": true,
   "importStatement": "import type { PostgresPermissionsStore } from \"@b4run/postgres-storage\"",
   "signatures": [

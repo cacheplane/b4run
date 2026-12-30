@@ -7,6 +7,7 @@
   "file": "symbols/memory/resolveSemanticIdentity.json",
   "source": "packages/memory/src/namespace.ts",
   "summary": "Resolve one policy for an inspected semantic namespace. A shared scope can have multiple declaring routes. Never let discovery order break ties.",
+  "usage": "Resolve the semantic identity keys shared by matching routes.",
   "typeOnly": false,
   "importStatement": "import { resolveSemanticIdentity } from \"@b4run/memory\"",
   "signatures": [

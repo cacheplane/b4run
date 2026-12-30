@@ -7,6 +7,7 @@
   "file": "symbols/sdk/GoogleWebSearchOptions.json",
   "source": "packages/sdk/src/built-in-tools.ts",
   "summary": "Google Search grounding configuration in Google's native camelCase form. Applications must render returned Search Suggestions HTML unchanged beside the full answer, at full width, without tracking or modifying its links.",
+  "usage": "Native Google Search options; applications must render the supplied Search Suggestions unchanged.",
   "typeOnly": true,
   "importStatement": "import type { GoogleWebSearchOptions } from \"@b4run/sdk\"",
   "signatures": [

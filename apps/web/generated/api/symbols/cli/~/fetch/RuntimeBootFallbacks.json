@@ -7,6 +7,7 @@
   "file": "symbols/cli/~/fetch/RuntimeBootFallbacks.json",
   "source": "packages/cli/src/lib/runtime/execute-route-core.ts",
   "summary": "The filesystem-backed resolutions the request path falls back to when an instance was not supplied. Implemented once, in execute-route.ts, as nodeBootFallbacks; never imported from here (that would put node:sqlite, tsx and node:fs back in the fetch graph). An edge runtime passes none and supplies instances instead.",
+  "usage": "Define optional runtime boot fallbacks.",
   "typeOnly": true,
   "importStatement": "import type { RuntimeBootFallbacks } from \"@b4run/cli/fetch\"",
   "signatures": [

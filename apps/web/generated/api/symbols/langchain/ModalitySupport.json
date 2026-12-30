@@ -7,6 +7,7 @@
   "file": "symbols/langchain/ModalitySupport.json",
   "source": "packages/langchain/src/chat-model-factory.ts",
   "summary": "What a route's model can take, as a content part: the one judgment behind both the run-time drop decision (toLangChainContent) and the capability document, once sub-project 3's PR 2 adds the multimodal section. Read off LangChain's per-model profile (@langchain/core ModelProfile), every flag defaulting to false; a model with no profile — every ollama and mistral model, an unknown id elsewhere — falls back to a conservative per-provider table. file is a provider fact, not a profile one: whether its converter maps a fileId. Provider overrides (converter limits the profile does not know about) apply after the profile, on both the profile and the fallback path.",
+  "usage": "Describe which content parts a route's model takes, by modality and source.",
   "typeOnly": true,
   "importStatement": "import type { ModalitySupport } from \"@b4run/langchain\"",
   "signatures": [

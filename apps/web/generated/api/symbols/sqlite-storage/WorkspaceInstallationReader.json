@@ -7,6 +7,7 @@
   "file": "symbols/sqlite-storage/WorkspaceInstallationReader.json",
   "source": "packages/sqlite-storage/src/workspace/installation.ts",
   "summary": "A read-only view of an installation another process owns. Takes no admission transaction, so it coexists with the live owner; never creates a directory or database, so \"the worker has never run here\" stays an error.",
+  "usage": "Hold installation identity, read-only association lookups, and close.",
   "typeOnly": true,
   "importStatement": "import type { WorkspaceInstallationReader } from \"@b4run/sqlite-storage\"",
   "signatures": [

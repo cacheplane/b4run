@@ -7,6 +7,7 @@
   "file": "symbols/workspace/ThreadSandbox.json",
   "source": "packages/workspace/src/sandbox-types.ts",
   "summary": "One thread's whole sandbox, as a ThreadSandboxResolver decides it.",
+  "usage": "Declare one thread's workspace, an optional provider-interpreted image, optional policy overrides, and optional permission lists.",
   "typeOnly": true,
   "importStatement": "import type { ThreadSandbox } from \"@b4run/workspace\"",
   "signatures": [

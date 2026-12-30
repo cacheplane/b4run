@@ -7,6 +7,7 @@
   "file": "symbols/workspace/OpenManagedWorkspaceReaderInput.json",
   "source": "packages/workspace/src/managed-workspace.ts",
   "summary": "Addresses a managed workspace by its PUBLISHED record, never by a thread id: the provider's storage is named by the intent (installation, operation, binding), which no function of the thread id can reproduce.",
+  "usage": "Name the published managed workspace to read, its cancellation signal, and the identity the reader runs as.",
   "typeOnly": true,
   "importStatement": "import type { OpenManagedWorkspaceReaderInput } from \"@b4run/workspace\"",
   "signatures": [

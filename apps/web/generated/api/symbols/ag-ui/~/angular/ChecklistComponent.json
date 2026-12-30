@@ -7,6 +7,7 @@
   "file": "symbols/ag-ui/~/angular/ChecklistComponent.json",
   "source": "packages/ag-ui/src/angular/lib/checklist.component.ts",
   "summary": "The plan's checklist: SVG boxes, done items struck through by CSS.",
+  "usage": "`<b4-checklist [todos]>`: the plan's SVG checklist.",
   "typeOnly": false,
   "importStatement": "import { ChecklistComponent } from \"@b4run/ag-ui/angular\"",
   "signatures": [

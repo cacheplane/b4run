@@ -7,6 +7,7 @@
   "file": "symbols/langchain/ResolvedReasoningConfig.json",
   "source": "packages/langchain/src/reasoning-config.ts",
   "summary": "What the route's resolved provider is told, and whether reasoning text will stream.",
+  "usage": "Describe the resolved reasoning controls: constructor options and the `streams` flag `GET /agents/:agent_id` advertises.",
   "typeOnly": true,
   "importStatement": "import type { ResolvedReasoningConfig } from \"@b4run/langchain\"",
   "signatures": [

@@ -7,6 +7,7 @@
   "file": "symbols/sdk/BackendActiveInput.json",
   "source": "packages/sdk/src/backend-adapter.ts",
   "summary": "Invocation-local owner bridge. Never supplied through graph input/config.",
+  "usage": "Describe the invocation-local runtime bridge that selects accepted messages before a model step; it is never caller-supplied graph input or config.",
   "typeOnly": true,
   "importStatement": "import type { BackendActiveInput } from \"@b4run/sdk\"",
   "signatures": [

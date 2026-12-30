@@ -7,6 +7,7 @@
   "file": "symbols/ag-ui/~/view/reasoningLabel.json",
   "source": "packages/ag-ui/src/view/activity-format.ts",
   "summary": "\"Thinking…\", \"Thought for 4s\", or \"Show reasoning\" when the duration is unknown (spec §3).",
+  "usage": "\"Thinking…\", \"Thought for 4s\", or \"Show reasoning\" when the duration is unknown.",
   "typeOnly": false,
   "importStatement": "import { reasoningLabel } from \"@b4run/ag-ui/view\"",
   "signatures": [

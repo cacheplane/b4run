@@ -7,6 +7,7 @@
   "file": "symbols/sqlite-storage/createClientToolCallStore.json",
   "source": "packages/sqlite-storage/src/client-tool-calls/index.ts",
   "summary": "Open (creating if needed) the durable client tool call store for one app. SQLite is the local-dev default, so this is what b4 dev binds.",
+  "usage": "Open, migrate, and return a client tool call store.",
   "typeOnly": false,
   "importStatement": "import { createClientToolCallStore } from \"@b4run/sqlite-storage\"",
   "signatures": [

@@ -7,6 +7,7 @@
   "file": "symbols/ag-ui/~/view/stepMeta.json",
   "source": "packages/ag-ui/src/view/activity-format.ts",
   "summary": "A tool step's muted tail: awaiting approval, denied, cancelled, or failed with no error text to open — unless its sentence already says it failed (the \"X failed\" fallback). Pass the same labels the step's sentence uses.",
+  "usage": "A tool step's muted tail: awaiting approval, denied, or failed with no error text, unless its sentence is already the \"X failed\" fallback; pass the same `labels` the sentence uses.",
   "typeOnly": false,
   "importStatement": "import { stepMeta } from \"@b4run/ag-ui/view\"",
   "signatures": [

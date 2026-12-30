@@ -7,6 +7,7 @@
   "file": "symbols/sqlite-storage/openWorkspaceInstallation.json",
   "source": "packages/sqlite-storage/src/workspace/installation.ts",
   "summary": "Local trusted-host owner. The admission writer transaction lasts until close().",
+  "usage": "Own a local installation's durable source and association storage.",
   "typeOnly": false,
   "importStatement": "import { openWorkspaceInstallation } from \"@b4run/sqlite-storage\"",
   "signatures": [

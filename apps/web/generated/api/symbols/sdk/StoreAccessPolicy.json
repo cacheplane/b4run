@@ -7,6 +7,7 @@
   "file": "symbols/sdk/StoreAccessPolicy.json",
   "source": "packages/sdk/src/store.ts",
   "summary": "Generic documents only. Deny the operation, allow it in full, or restrict an authorized collection to the items selected by a server predicate.",
+  "usage": "Authorize a generic Store operation or constrain collection access.",
   "typeOnly": true,
   "importStatement": "import type { StoreAccessPolicy } from \"@b4run/sdk\"",
   "signatures": [

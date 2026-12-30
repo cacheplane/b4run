@@ -7,6 +7,7 @@
   "file": "symbols/ag-ui/~/angular/ReasoningStepComponent.json",
   "source": "packages/ag-ui/src/angular/lib/reasoning-step.component.ts",
   "summary": "A reasoning span: \"Thinking…\", \"Thought for 4s\" or \"Show reasoning\"; opens to its text while streaming and on demand once done. An encrypted span (done with no text) is not openable, so its line is a plain span. Attaches to the contract's li: <li b4-reasoning-step [step]=\"…\">.",
+  "usage": "`<li b4-reasoning-step [step]>`: \"Thinking…\", \"Thought for 4s\" or \"Show reasoning\".",
   "typeOnly": false,
   "importStatement": "import { ReasoningStepComponent } from \"@b4run/ag-ui/angular\"",
   "signatures": [

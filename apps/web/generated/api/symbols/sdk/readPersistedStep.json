@@ -7,6 +7,7 @@
   "file": "symbols/sdk/readPersistedStep.json",
   "source": "packages/sdk/src/persisted-turn.ts",
   "summary": "A b4_step stamp, or undefined when its identity fields are missing. Nonempty icon names are preserved; invalid optional fields are dropped.",
+  "usage": "Deprecated: use `readToolStep`. Validate a `b4_step` value; invalid optional fields are dropped, a missing identity returns undefined.",
   "deprecated": "Use `readToolStep`, which also reads this shape.",
   "typeOnly": false,
   "importStatement": "import { readPersistedStep } from \"@b4run/sdk\"",

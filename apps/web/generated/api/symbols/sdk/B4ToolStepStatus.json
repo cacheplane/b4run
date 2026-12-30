@@ -7,6 +7,7 @@
   "file": "symbols/sdk/B4ToolStepStatus.json",
   "source": "packages/sdk/src/tool-step.ts",
   "summary": "A step's status: running until it settles as completed, failed, denied (a gate or policy refused it) or cancelled (the run stopped it first). Readers tolerate a status they do not know by leaving status out and using the lifecycle the events give.",
+  "usage": "Name a step status: `running`, `completed`, `failed`, `denied` or `cancelled`.",
   "typeOnly": true,
   "importStatement": "import type { B4ToolStepStatus } from \"@b4run/sdk\"",
   "signatures": [

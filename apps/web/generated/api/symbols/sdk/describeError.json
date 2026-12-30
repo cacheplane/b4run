@@ -7,6 +7,7 @@
   "file": "symbols/sdk/describeError.json",
   "source": "packages/sdk/src/errors.ts",
   "summary": "Look up the descriptor for a registered code.",
+  "usage": "Look up an error descriptor.",
   "typeOnly": false,
   "importStatement": "import { describeError } from \"@b4run/sdk\"",
   "signatures": [

@@ -7,6 +7,7 @@
   "file": "symbols/ag-ui/~/view/turnForMessage.json",
   "source": "packages/ag-ui/src/view/activity-lookup.ts",
   "summary": "The turn the assistant message messageId belongs to. A turn is the run of messages after a user message; subagent messages are skipped (their text lives inside the nested turn). The turn is found by the tool calls of every assistant message in that run (turnForToolCalls), else by position counted from the end of the thread — the newest run of messages is the newest turn — skipping a trailing user message whose run has not started yet. first marks the run's first assistant message: a chat with one activity slot per message renders the turn's activity there, and nowhere else, so each turn shows one activity block. Undefined for a message that is not an assistant message of messages, or when no turn matches.",
+  "usage": "The turn an assistant message belongs to, by the tool calls of its run of messages, else by position from the end of the thread; `first` marks the run's first assistant message, where a chat with one slot per message renders the turn's activity.",
   "typeOnly": false,
   "importStatement": "import { turnForMessage } from \"@b4run/ag-ui/view\"",
   "signatures": [

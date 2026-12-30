@@ -7,6 +7,7 @@
   "file": "symbols/langchain/countMessagesTokens.json",
   "source": "packages/langchain/src/summarization/token-counter.ts",
   "summary": "Sum a (possibly async) token counter across a message list. Media blocks are counted as their placeholder text plus MEDIA_TOKEN_ESTIMATE each.",
+  "usage": "Count tokens across LangChain messages.",
   "typeOnly": false,
   "importStatement": "import { countMessagesTokens } from \"@b4run/langchain\"",
   "signatures": [

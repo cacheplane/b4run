@@ -7,6 +7,7 @@
   "file": "symbols/memory/selectConsolidationBatches.json",
   "source": "packages/memory/src/distill.ts",
   "summary": "Group active episodic records into per-(namespace, ISO week) batches, ordered by event time; groups below minBatchSize are dropped (summarizing 2 runs is noise), groups above maxBatchSize are chunked. Pure: the caller filters by age/status.",
+  "usage": "Select deterministic consolidation work.",
   "typeOnly": false,
   "importStatement": "import { selectConsolidationBatches } from \"@b4run/memory\"",
   "signatures": [

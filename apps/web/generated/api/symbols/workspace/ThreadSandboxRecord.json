@@ -7,6 +7,7 @@
   "file": "symbols/workspace/ThreadSandboxRecord.json",
   "source": "packages/workspace/src/sandbox-types.ts",
   "summary": "What B4.run keeps for a thread whose sandbox was resolved per thread. Written once, with the association.",
+  "usage": "Hold the image reference, policy and permission lists B4.run recorded for a thread at its first admission.",
   "typeOnly": true,
   "importStatement": "import type { ThreadSandboxRecord } from \"@b4run/workspace\"",
   "signatures": [

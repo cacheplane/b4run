@@ -7,6 +7,7 @@
   "file": "symbols/sdk/ReasoningConfig.json",
   "source": "packages/sdk/src/agent.ts",
   "summary": "Reasoning controls, keyed by provider. Only the sub-object for the route's resolved provider is read; a sub-object for another provider fails the route when its model is built, so a misplaced setting is never silently ignored.",
+  "usage": "Configure model reasoning per provider.",
   "typeOnly": true,
   "importStatement": "import type { ReasoningConfig } from \"@b4run/sdk\"",
   "signatures": [

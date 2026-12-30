@@ -7,6 +7,7 @@
   "file": "symbols/ag-ui/~/angular__copilotkit/B4ActivityStore.json",
   "source": "packages/ag-ui/src/angular/copilotkit/activity-store.ts",
   "summary": "The B4.run activity for one CopilotKit chat: the agent's thread as turns (a B4TurnsStore following the agent from injectAgentStore, replayed events folded at their timestamp) and its parked interrupts (from injectInterrupt). Create it with provideB4Activity in the providers of the component that renders <copilot-chat>; the connector's components inject it. Grants: CopilotKit's resolve(payload) carries only the decision, so an interrupt's grant (ApprovalView.grant) is never echoed on resume. The connector supports approvals.grants: \"off\" today; with \"optional\" or \"required\" the server answers the resume with 409.",
+  "usage": "Follows the chat's agent into `turns` and CopilotKit's parked interrupts into `interrupts`; `decide(interruptId, decision)` marks the resume, then resolves or cancels through CopilotKit. Supports `approvals.grants: \"off\"` today.",
   "typeOnly": false,
   "importStatement": "import { B4ActivityStore } from \"@b4run/ag-ui/angular/copilotkit\"",
   "signatures": [

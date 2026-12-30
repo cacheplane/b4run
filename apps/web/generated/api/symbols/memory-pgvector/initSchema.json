@@ -7,6 +7,7 @@
   "file": "symbols/memory-pgvector/initSchema.json",
   "source": "packages/memory-pgvector/src/schema.ts",
   "summary": "Idempotent, concurrency-safe schema init. IF NOT EXISTS makes each statement idempotent but NOT safe to run concurrently: two sessions executing the same one race on the catalog and the loser raises 23505 rather than a no-op — pg_extension for the extension, pg_namespace for the schema, pg_type for a table, pg_class for an index. A serverless deploy scaling 0→N cold-starts N isolates that all run this against an uninitialized database, and the memoization in pgvector-store.ts covers one process only. So the whole pass runs in ONE transaction holding pg_advisory_xact_lock shared across prefixes since the vector extension is database-wide. Every one after the first finds the work done and no-ops through it. @b4run/postgres-storage carried the same defect as issue #709.",
+  "usage": "Initialize pgvector storage schema.",
   "typeOnly": false,
   "importStatement": "import { initSchema } from \"@b4run/memory-pgvector\"",
   "signatures": [
