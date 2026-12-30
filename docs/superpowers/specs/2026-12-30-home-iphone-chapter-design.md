@@ -53,3 +53,27 @@ with the real app in motion.
 - Clip files: `apps/web/public/media/app/iphone-clip-<id>.{mp4,png}` with ids
   `follow`, `answer`, `read`, `notified`, 600x1304.
 - Review before any PR.
+
+## Addendum: three chapters and the iPhone frame (owner decisions, 2026-12-30)
+
+- **Hero on phones:** below 48rem the hero shows the iPhone app instead of the
+  Mac window.
+- **Section 4** covers notifications only; the widget was not seen working.
+- **iPhone frame:** the screen was hard to tell from the card. Options shown:
+  hairline (as built), device bezel, ink stage, lime stage, darker inset. Chosen:
+  a device bezel that looks like a current iPhone (thin dark band around the
+  screen inside a metal edge, corners concentric with the screen, side buttons),
+  not a generic outline. Drawn in CSS around the real recording; nothing is
+  drawn over the screen. Used wherever the site shows the iPhone app.
+- **Three chapters under the hero**, each with a heading and lead, in this
+  order:
+  1. **Agent folders sync to LangSmith:** the existing Synced, Versioned and
+     Previewed cards and the narrated film.
+  2. **The iPhone app:** the four sections above.
+  3. **The Mac app (new):** three sections, each a silent recording of the real
+     Mac app: all your agents in one window, answering a request, reading a
+     turn's steps. Ends with a link to `/app` for the rest. Files:
+     `apps/web/public/media/app/mac-clip-<id>.{mp4,png}`, ids `together`,
+     `attended`, `readable`, 16:10. A section falls back to its Mac screenshot
+     (`shot-<id>.png`); the Attended section falls back to the existing
+     clickable approval demo.
