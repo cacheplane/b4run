@@ -2373,14 +2373,19 @@ async function mapProductionRelease({
       attestations,
       diagnostics,
     })
-    const smokeEvidence = await timeDiscovery("smokeReceipts", observeDurableSmokeReceipts, {
-      marker: releaseMarker,
-      candidate,
-      github,
-      git,
-      rawAssets: assetsResult.value,
-      diagnostics,
-    })
+    const smokeEvidence = await timeDiscovery(
+      "smokeReceipts",
+      observeSmokeReceipts,
+      {
+        marker: releaseMarker,
+        candidate,
+        github,
+        git,
+        rawAssets: assetsResult.value,
+        diagnostics,
+      },
+      release.immutable && !release.draft,
+    )
     if (smokeEvidence === null) {
       throw observationError("SMOKE_RECEIPT_EVIDENCE_INVALID")
     }
@@ -4655,14 +4660,14 @@ function expectedReleaseAssets(inventory, marker) {
   ]
 }
 
-export async function observeDurableSmokeReceipts({
-  git,
-  marker,
-  candidate,
-  github,
-  rawAssets,
-  diagnostics = [],
-}) {
+export async function observeDurableSmokeReceipts(input) {
+  return observeSmokeReceipts(input, false)
+}
+
+async function observeSmokeReceipts(
+  { git, marker, candidate, github, rawAssets, diagnostics = [] },
+  immutablePublication,
+) {
   if (!Array.isArray(rawAssets) || !Array.isArray(diagnostics)) {
     throw new TypeError("Durable smoke observation inputs are invalid")
   }
@@ -4749,24 +4754,33 @@ export async function observeDurableSmokeReceipts({
     }
   }
   const parsedReceipts = []
-  for (const { asset, identity } of smokeAssets) {
+  const download = async ({ asset }) =>
+    github.downloadReleaseAsset({ assetId: asset.id, maximumBytes: asset.size })
+  let pair
+  for (const [index, entry] of smokeAssets.entries()) {
+    const { asset, identity } = entry
     const digest = normalizeAssetDigest(asset.digest)
     if (digest === null) {
       observed.set(String(asset.id), { status: "ambiguous", sha256: null })
       continue
     }
     try {
-      const envelope = normalizeAdapterEnvelope(
-        await github.downloadReleaseAsset({
-          assetId: asset.id,
-          maximumBytes: asset.size,
-        }),
-        {
-          source: "github",
-          operation: "release-asset-download",
-          payloadKey: "contentBase64",
-        },
-      )
+      let result
+      if (immutablePublication && markerBound) {
+        // Drain both authenticated reads, then verify in inventory order before starting more.
+        if (index % 2 === 0)
+          pair = await Promise.allSettled(smokeAssets.slice(index, index + 2).map(download))
+        const read = pair[index % 2]
+        if (read.status === "rejected") throw read.reason
+        result = read.value
+      } else {
+        result = await download(entry)
+      }
+      const envelope = normalizeAdapterEnvelope(result, {
+        source: "github",
+        operation: "release-asset-download",
+        payloadKey: "contentBase64",
+      })
       if (envelope.status !== "PRESENT" || typeof envelope.contentBase64 !== "string") {
         throw new Error("Smoke receipt download is not exact")
       }

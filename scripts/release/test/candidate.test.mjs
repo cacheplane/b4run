@@ -5,6 +5,7 @@ import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
 import test from "node:test"
+import { setImmediate as nextTurn } from "node:timers/promises"
 import { canonicalAbandonmentBytes, canonicalAbandonmentReleaseBody } from "../abandonment.mjs"
 import { createGitReader } from "../adapters/git.mjs"
 import {
@@ -200,6 +201,116 @@ test("scheduled arbitration rejects a lightweight managed tag before terminal se
     }),
     /annotated/u,
   )
+})
+
+function pairedTagFixture() {
+  const { git, inventory } = repositoryFixture([
+    commit(BASE_SHA, "0.8.20", { marker: true }),
+    commit(SHA_21, "0.8.21", { parent: BASE_SHA, marker: true }),
+    commit(SHA_22, "0.8.22", { parent: SHA_21, marker: true }),
+    commit(SHA_23, "0.8.23", { parent: SHA_22, marker: true }),
+  ])
+  const tags = [
+    tagRef("0.8.21", SHA_21),
+    { ref: "refs/tags/unmanaged", object: { type: "commit", sha: OTHER_SHA } },
+    tagRef("0.8.22", SHA_22),
+    tagRef("0.8.23", SHA_23),
+  ]
+  const github = githubFixture({ tags })
+  const discover = () =>
+    discoverScheduledCandidate({
+      terminalRecordRef: RECORD_REF,
+      inventory,
+      git,
+      github,
+      marker: ACTIVE_MARKER,
+      releaseFloorVersion: "0.8.23",
+    })
+  return { git, github, tags, discover }
+}
+
+test("managed tag checks overlap in settled pairs including tags below the release floor", async () => {
+  const { git, github, discover } = pairedTagFixture()
+  const events = []
+  const { getRef, getGitTag } = github
+  const { resolveTag } = git
+  github.getRef = async (input) => {
+    events.push(input.ref)
+    if (input.ref === "tags/v0.8.21") await nextTurn()
+    return getRef(input)
+  }
+  github.getGitTag = async (input) => {
+    events.push(input.tagSha)
+    return getGitTag(input)
+  }
+  git.resolveTag = async (input) => {
+    events.push(input.tag)
+    return resolveTag(input)
+  }
+  assert.deepEqual(await discover(), selectedCandidate("0.8.23", SHA_23, "CANDIDATE_TAGGED"))
+  assert.deepEqual(events, [
+    "tags/v0.8.21",
+    "tags/v0.8.22",
+    tagObjectSha("0.8.22"),
+    "v0.8.22",
+    tagObjectSha("0.8.21"),
+    "v0.8.21",
+    "tags/v0.8.23",
+    tagObjectSha("0.8.23"),
+    "v0.8.23",
+  ])
+})
+
+test("tag failures settle both chains, report in inventory order and stop before the next pair", async () => {
+  for (const firstFailsEarly of [true, false]) {
+    const { git, github, discover } = pairedTagFixture()
+    const { getRef } = github
+    const changed = firstFailsEarly ? "tags/v0.8.21" : "tags/v0.8.22"
+    github.getRef = async (input) => {
+      const result = await getRef(input)
+      if (input.ref === changed) result.value.ref = "refs/tags/changed"
+      return result
+    }
+    const completed = []
+    git.resolveTag = async ({ tag }) => {
+      await nextTurn()
+      completed.push(tag)
+      return OTHER_SHA
+    }
+    await assert.rejects(
+      discover(),
+      firstFailsEarly
+        ? /v0\.8\.21 changed during arbitration/u
+        : /v0\.8\.21 conflicts with local tag identity/u,
+    )
+    assert.deepEqual(completed, [firstFailsEarly ? "v0.8.22" : "v0.8.21"])
+    assert.deepEqual(
+      github.calls.filter(([op]) => op === "getRef"),
+      [
+        ["getRef", "tags/v0.8.21"],
+        ["getRef", "tags/v0.8.22"],
+      ],
+    )
+  }
+})
+
+test("a malformed second peel below the release floor blocks the next pair", async () => {
+  const { github, tags, discover } = pairedTagFixture()
+  tags[2].peeledCommitSha = null
+  await assert.rejects(discover(), /v0\.8\.22 does not peel to one exact commit/u)
+  assert.ok(!github.calls.some(([op, ref]) => op === "getRef" && ref === "tags/v0.8.23"))
+})
+
+test("duplicate managed tags fail within and across pairs without a second ref read", async () => {
+  for (const index of [2, 3]) {
+    const { github, tags, discover } = pairedTagFixture()
+    tags[index] = tags[0]
+    await assert.rejects(discover(), /v0\.8\.21 is duplicated/u)
+    assert.equal(
+      github.calls.filter(([op, ref]) => op === "getRef" && ref === "tags/v0.8.21").length,
+      1,
+    )
+  }
 })
 
 test("scheduled discovery enumerates managed Releases and standalone tags before choosing the oldest incomplete tag", async () => {
