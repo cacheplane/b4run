@@ -1,18 +1,19 @@
 "use client"
 
 import { usePathname } from "next/navigation"
-import { useEffect, useId, useRef, useState } from "react"
+import { type ReactNode, useEffect, useId, useRef, useState } from "react"
 import { BrandLogo } from "./BrandLogo"
 import { MobileDocsNav } from "./docs/MobileDocsNav"
 import styles from "./homepage/header.module.css"
-import { DOWNLOAD_PATH, siteNavFor } from "./site-links"
+import { NavPanel } from "./NavPanel"
+import { DOWNLOAD_PATH, NAV_PANELS, type NavPanelData } from "./site-links"
 import { Button } from "./ui/Button"
 import { CopyCommand } from "./ui/CopyCommand"
 import { Icon } from "./ui/Icon"
 import { SiteLink } from "./ui/SiteLink"
 
 /**
- * Full-screen mobile menu. Visible only below the md breakpoint.
+ * Full-screen mobile menu. Visible only below the lg breakpoint.
  *
  * Trigger: hamburger button in the header.
  * Overlay: a full-viewport sheet with the header's links, the Download
@@ -20,9 +21,20 @@ import { SiteLink } from "./ui/SiteLink"
  *          documentation nav comes first.
  * Close: × button, Esc, or tapping any link.
  */
-export function MobileMenu() {
-  const pathname = usePathname()
+export function MobileMenu({ count }: { count?: ReactNode }) {
   const [isOpen, setIsOpen] = useState(false)
+  const [panel, setPanel] = useState<NavPanelData | null>(null)
+  const back = useRef<HTMLButtonElement>(null)
+  const previous = useRef<HTMLButtonElement | null>(null)
+  useEffect(() => {
+    if (!isOpen) {
+      setPanel(null)
+      previous.current = null
+    } else if (panel) back.current?.focus()
+    else previous.current?.focus()
+  }, [panel, isOpen])
+  const pathname = usePathname()
+
   const triggerRef = useRef<HTMLButtonElement>(null)
   const closeRef = useRef<HTMLButtonElement>(null)
   const dialogRef = useRef<HTMLDialogElement>(null)
@@ -40,9 +52,9 @@ export function MobileMenu() {
     if (!isOpen && dialog.open) dialog.close()
   }, [isOpen])
 
-  // Do not leave an active modal hidden by the md:hidden breakpoint.
+  // Do not leave an active modal hidden by the lg:hidden breakpoint.
   useEffect(() => {
-    const desktop = window.matchMedia("(min-width: 48rem)")
+    const desktop = window.matchMedia("(min-width: 64rem)")
     const closeAtDesktop = (event: MediaQueryListEvent) => {
       if (event.matches) setIsOpen(false)
     }
@@ -99,7 +111,7 @@ export function MobileMenu() {
         }}
         onClose={() => setIsOpen(false)}
         data-signal-surface="mobile_nav"
-        className="md:hidden fixed inset-0 z-50 m-0 h-dvh max-h-none w-full max-w-none border-0 bg-page p-0"
+        className="lg:hidden fixed inset-0 z-50 m-0 h-dvh max-h-none w-full max-w-none border-0 bg-page p-0"
       >
         <div className="h-full overflow-y-auto overscroll-contain">
           {/* Header strip: same bar as the site header, so × replaces ☰ in place */}
@@ -116,7 +128,26 @@ export function MobileMenu() {
             </button>
           </div>
 
-          <div data-ui="container" className={isDocsPage ? "pt-6 pb-10" : "pt-2 pb-10"}>
+          {panel && (
+            <div data-ui="container">
+              <button
+                type="button"
+                ref={back}
+                className={styles.menuLink}
+                onClick={() => setPanel(null)}
+              >
+                <Icon name="arrowLeft" />
+                Back
+              </button>
+              <h2 className="mt-4 text-h3">{panel.label}</h2>
+              <NavPanel panel={panel} onNavigate={() => setIsOpen(false)} />
+            </div>
+          )}
+          <div
+            hidden={!!panel}
+            data-ui="container"
+            className={isDocsPage ? "pt-6 pb-10" : "pt-2 pb-10"}
+          >
             {/* Someone opening the menu in the docs usually wants another docs page. */}
             {isDocsPage && (
               <>
@@ -127,19 +158,32 @@ export function MobileMenu() {
             <div {...(isDocsPage ? { className: styles.menuSite } : {})}>
               {isDocsPage && <h2 className="mb-1 text-h3">B4.run</h2>}
               <ul>
-                {siteNavFor(pathname).map((link) => (
-                  <li key={link.label}>
-                    <SiteLink
-                      href={link.href}
-                      data-cta-id={link.headerCtaId}
-                      onClick={() => setIsOpen(false)}
+                {NAV_PANELS.map((item) => (
+                  <li key={item.path}>
+                    <button
                       className={styles.menuLink}
-                      {...(link.active ? { "aria-current": "page" as const } : {})}
+                      type="button"
+                      onClick={(event) => {
+                        previous.current = event.currentTarget
+                        setPanel(item)
+                        dialogRef.current?.firstElementChild?.scrollTo(0, 0)
+                      }}
                     >
-                      {link.label}
-                    </SiteLink>
+                      {item.label}
+                      <Icon name="chevronRight" className="ml-auto" />
+                    </button>
                   </li>
                 ))}
+                <li>
+                  <SiteLink
+                    className={styles.menuLink}
+                    href="/blog"
+                    data-cta-id="header_blog"
+                    onClick={() => setIsOpen(false)}
+                  >
+                    Blog
+                  </SiteLink>
+                </li>
                 <li>
                   <SiteLink
                     href="https://github.com/cacheplane/b4run"
@@ -147,7 +191,7 @@ export function MobileMenu() {
                     onClick={() => setIsOpen(false)}
                     className={styles.menuLink}
                   >
-                    GitHub
+                    GitHub {count}
                   </SiteLink>
                 </li>
               </ul>

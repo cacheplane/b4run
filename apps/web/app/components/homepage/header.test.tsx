@@ -1,8 +1,11 @@
 // @vitest-environment jsdom
 import { readFileSync } from "node:fs"
 import { resolve } from "node:path"
+import { act } from "react"
+import { createRoot } from "react-dom/client"
 import { renderToString } from "react-dom/server"
 import { expect, it, vi } from "vitest"
+import { DesktopLinks } from "../DesktopLinks"
 import { HeaderInner } from "../HeaderInner"
 import styles from "./header.module.css"
 
@@ -26,7 +29,7 @@ it("renders the same header on every page", () => {
   const strip = (html: string) =>
     html
       .split("<dialog")[0]
-      ?.replace(/<button[^>]*data-header-docs-search[\s\S]*?<\/button>/, "")
+      ?.replace(/ data-active="true"/g, "")
       .replace(/ aria-current="page"/g, "")
       .replace(/ data-layout="[a-z]+"/, "")
   expect(strip(render("/docs/getting-started"))).toBe(strip(home))
@@ -47,25 +50,16 @@ it("aligns the header with each page's column", () => {
   expect(layout("/docs/getting-started")).toBe("docs")
 })
 
-it("labels the main nav and offers docs search on every page", () => {
-  const render = (pathname: string) => {
+it.each(["/", "/blog", "/docs/tools"])(
+  "keeps shortcut search without navbar triggers on %s",
+  (pathname) => {
     location.pathname = pathname
-    return renderToString(<HeaderInner repoUrl="https://github.com/cacheplane/b4run" />)
-  }
-  const docs = render("/docs/tools")
-  expect(docs).toContain('aria-label="Main"')
-  expect(docs).toMatch(
-    /<button(?=[^>]*data-mobile-docs-search)(?=[^>]*aria-label="Search docs")(?=[^>]*data-ui="icon-button")/,
-  )
-  for (const pathname of ["/", "/blog"]) {
-    const html = render(pathname)
-    expect(html).toContain("data-mobile-docs-search")
-    // Pages without the docs sidebar get the desktop search button instead.
-    expect(html).toMatch(/<button(?=[^>]*data-header-docs-search)(?=[^>]*aria-haspopup="dialog")/)
+    const html = renderToString(<HeaderInner repoUrl="https://github.com/cacheplane/b4run" />)
+    expect(html).toContain('aria-label="Main"')
     expect(html).toContain("data-docs-search-dialog")
-  }
-  expect(docs).not.toContain("data-header-docs-search")
-})
+    expect(html).not.toMatch(/data-(mobile|header)-docs-search/)
+  },
+)
 
 const bar = (pathname: string) => {
   location.pathname = pathname
@@ -90,10 +84,11 @@ const links = (html: string) =>
   }))
 
 it("leads with the app, then the framework, docs and blog, and ends with Download", () => {
+  const doc = new DOMParser().parseFromString(bar("/"), "text/html")
+  expect(
+    [...doc.querySelectorAll('button[aria-expanded="false"]')].map((b) => b.textContent),
+  ).toEqual(["Agent Workspace", "Framework", "Docs"])
   expect(links(bar("/")).map(({ text, href }) => [text, href])).toEqual([
-    ["Agent Workspace", "/app"],
-    ["Framework", "/framework"],
-    ["Docs", "/docs"],
     ["Blog", "/blog"],
     // An icon link: its aria-label names it (below), and SiteLink adds the note.
     [" (opens in a new tab)", "https://github.com/cacheplane/b4run"],
@@ -122,32 +117,28 @@ it("keeps Download quiet on /framework, where the page leads with Get started", 
   expect(visible).not.toMatch(/data-variant="(primary|accent)"/)
 })
 
-it("offers Download in ink on a phone wide enough for it, before search and the menu", () => {
+it("offers Download in ink on a phone wide enough for it, before the menu", () => {
   location.pathname = "/"
   const html = renderToString(<HeaderInner repoUrl="https://github.com/cacheplane/b4run" />)
   const phone = html.split("</nav>")[1]?.split("<dialog")[0] ?? ""
   expect(phone).toMatch(
     /<a data-ui="button" data-variant="primary"[^>]*data-cta-id="header_download"[^>]*>Download<\/a>/,
   )
-  expect(phone.indexOf("Download")).toBeLessThan(phone.indexOf("data-mobile-docs-search"))
+  expect(phone.indexOf("Download")).toBeLessThan(phone.indexOf("Open menu"))
   const css = readFileSync(resolve(__dirname, "header.module.css"), "utf8")
   expect(css).toMatch(/\n\.phoneDownload \{\s*display: none;/)
   expect(css).toMatch(/@container site-bar \(min-width: 328px\) \{\s*\.phoneDownload/)
 })
 
 it.each([
-  ["/", []],
-  ["/app", ["Agent Workspace"]],
-  ["/app/help/iphone", ["Agent Workspace"]],
-  ["/framework", ["Framework"]],
-  ["/docs/tools", ["Docs"]],
-  ["/blog/tags/agents", ["Blog"]],
-])("on %s marks %j as the current page", (pathname, current) => {
-  expect(
-    links(bar(pathname))
-      .filter((link) => link.current)
-      .map((link) => link.text),
-  ).toEqual(current)
+  ["/app", "Agent Workspace"],
+  ["/app/help/iphone", "Agent Workspace"],
+  ["/framework", "Framework"],
+  ["/docs/tools", "Docs"],
+  ["/blog/tags/agents", "Blog"],
+])("marks the current section on %s", (pathname, current) => {
+  const doc = new DOMParser().parseFromString(bar(pathname), "text/html")
+  expect(doc.querySelector("[data-active], [aria-current]")?.textContent).toBe(current)
 })
 
 it("names the GitHub icon link and suppresses its ↗", () => {
@@ -168,20 +159,66 @@ it("sits in the shared container, exactly --header-h tall, and never wraps", () 
   expect(css).toMatch(/\.nav\s*\{[^}]*white-space:\s*nowrap/)
 })
 
-it("hides GitHub and the search label from view until 1024px, so the tablet bar fits", () => {
-  // Off by default; the 64rem block turns them on.
-  const css = readFileSync(resolve(__dirname, "header.module.css"), "utf8")
-  expect(css).toMatch(/\n\.secondary\s*\{\s*display:\s*none;/)
-  expect(css).toMatch(
-    /@media \(min-width: 64rem\) \{[\s\S]*?\.secondary\s*\{\s*display:\s*inline-flex;/,
+it("opens one panel at a time and restores trigger focus on Escape", async () => {
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true)
+  vi.stubGlobal(
+    "ResizeObserver",
+    class {
+      observe() {}
+      disconnect() {}
+    },
   )
-  expect(bar("/")).toMatch(
-    new RegExp(
-      `<span class="${styles.secondary}"><a[^>]*aria-label="GitHub \\(opens in a new tab\\)"`,
-    ),
-  )
-  // The visible label is the accessible name: no aria-label says something else.
-  const search = /<button[^>]*data-header-docs-search[\s\S]*?<\/button>/.exec(bar("/"))?.[0]
-  expect(search).toContain('<span class="max-lg:sr-only">Search docs</span>')
-  expect(search).not.toContain("aria-label")
+  vi.stubGlobal("matchMedia", () => ({ addEventListener: vi.fn(), removeEventListener: vi.fn() }))
+  const host = document.createElement("div")
+  document.body.append(host)
+  const root = createRoot(host)
+  try {
+    await act(() => root.render(<DesktopLinks pathname="/" />))
+    const destinations = [
+      [
+        "/app",
+        "/app#capabilities-title",
+        "/docs/app/install",
+        "/docs/app/iphone",
+        "/docs/app",
+      ],
+      [
+        "/framework",
+        "/framework#first-agent",
+        "https://github.com/cacheplane/b4run/tree/main/examples",
+        "https://navlog-web.vercel.app",
+        "/docs/getting-started",
+      ],
+      [
+        "/docs/app",
+        "/docs/app/first-conversation",
+        "/docs/app/troubleshooting",
+        "/docs/getting-started",
+        "/docs/recipes",
+        "/docs/deployment",
+        "/docs/api",
+        "/docs/cli",
+        "/docs/configuration",
+        "/docs",
+      ],
+    ]
+    for (const [index, button] of [...host.querySelectorAll("button")].entries()) {
+      await act(() => button.click())
+      expect(host.querySelectorAll('[aria-expanded="true"]')).toHaveLength(1)
+      const panel = document.getElementById(button.getAttribute("aria-controls") ?? "")
+      expect([...(panel?.querySelectorAll("a") ?? [])].map((a) => a.getAttribute("href"))).toEqual(
+        destinations[index],
+      )
+    }
+    host.querySelector<HTMLAnchorElement>("[data-columns] a")?.focus()
+    await act(() => {
+      document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }))
+    })
+    expect(host.querySelector("[data-columns]")).toBeNull()
+    expect(document.activeElement?.textContent).toBe("Docs")
+  } finally {
+    await act(() => root.unmount())
+    host.remove()
+    vi.unstubAllGlobals()
+  }
 })

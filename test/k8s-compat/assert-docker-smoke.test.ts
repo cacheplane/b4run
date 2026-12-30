@@ -1366,10 +1366,9 @@ async function runSupervisor(options: {
     }
     const resultCode = Number(fields[2])
     await request.write("STOP\n")
-    const stoppedResponse = await nextResponse()
-    if (stoppedResponse !== "STOPPED") {
-      throw new Error(`unexpected bounded server shutdown response: ${stoppedResponse}`)
-    }
+    // STOPPED is the last write. The child can close before the reader
+    // drains the FIFO. An incomplete line still fails on EOF.
+    expect(await readFifoLine(response)).toBe("STOPPED")
     await request.close()
     request = undefined
     await response.close()
@@ -3433,11 +3432,8 @@ describe("bounded supervisor protocol", () => {
       expect(await readFile(join(directory, "call.1/stdout"), "utf8")).toBe("normal-out")
       expect(await readFile(join(directory, "call.3/stdout"), "utf8")).toBe("spaces and\nnewlines")
       await request.write("STOP\n")
-      expect(await nextResponse()).toBe("STOPPED")
-      await request.close()
-      requestClosed = true
-      await response.close()
-      responseClosed = true
+      // Exercise a slow reader deterministically. The final line must still
+      // be available when the server has already exited successfully.
       const stoppedOutcome = await Promise.race([
         outcome,
         wait(500).then(() => ({ code: child.exitCode, signal: child.signalCode, timedOut: true })),
@@ -3446,6 +3442,11 @@ describe("bounded supervisor protocol", () => {
         code: 0,
         signal: null,
       })
+      expect(await readFifoLine(response)).toBe("STOPPED")
+      await request.close()
+      requestClosed = true
+      await response.close()
+      responseClosed = true
       expect(watchdogFired).toBe(false)
       expect(Buffer.concat(helperStdout).toString("utf8")).toBe("")
       expect(Buffer.concat(helperStderr).toString("utf8")).toBe("")
