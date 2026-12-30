@@ -1,3 +1,4 @@
+import Image from "next/image"
 import { Fragment, type ReactNode } from "react"
 import { formatPostDate } from "../blog/post-format"
 import { getAllPosts } from "../blog/post-index"
@@ -14,6 +15,7 @@ import { HistoryVisual, PreviewVisual } from "./CapabilityVisuals"
 import { Chapter, ChapterCard, ChapterCards } from "./Chapter"
 import { ARTICLE_COUNT, capabilities, folders, questions, runtimes } from "./copy"
 import { filmSource } from "./film-source"
+import { HomebrewInstall } from "./HomebrewInstall"
 import { HomeFilm } from "./HomeFilm"
 import styles from "./home.module.css"
 import { IphoneChapter } from "./IphoneChapter"
@@ -42,18 +44,51 @@ function Hero() {
   return (
     <section data-ui="section" className={styles.hero} aria-labelledby="home-title">
       <div data-ui="container">
-        <h1 id="home-title">Dropbox for agents.</h1>
-        <p className={styles.lede}>
-          Agent Workspace saves your B4 agent project as you edit it. Go back to an earlier
-          snapshot, and follow every agent from one Mac app.
-        </p>
+        <div className={styles.pitch}>
+          <h1 id="home-title">Dropbox for agents.</h1>
+          <dl className={styles.integrations}>
+            <div className={styles.agents}>
+              <dt>Run in parallel</dt>
+              <dd>
+                <Image src="/integrations/claude-color.svg" width={30} height={30} alt="" />
+                Claude Code
+              </dd>
+              <dd>
+                <Image src="/integrations/codex-color.svg" width={30} height={30} alt="" />
+                Codex
+              </dd>
+              <dd>
+                <Image
+                  className={styles.custom}
+                  src="/brand/b4-icon-black.svg"
+                  width={30}
+                  height={30}
+                  alt=""
+                />
+                Custom agents
+              </dd>
+            </div>
+            <div className={styles.buildWith}>
+              <dt>Build with</dt>
+              <dd>
+                <Image src="/integrations/langchain.svg" width={30} height={30} alt="" />
+                LangChain
+              </dd>
+            </div>
+            <div className={styles.deploy}>
+              <dt>Deploy to</dt>
+              <dd>
+                <Image src="/integrations/langsmith.svg" width={30} height={30} alt="" />
+                LangSmith
+              </dd>
+            </div>
+          </dl>
+        </div>
         <div className={styles.actions}>
           <Button href="/app" variant="accent" data-cta-id="home_download">
             Download for Mac
           </Button>
-          <SiteLink href="/docs/app" data-ui="text-link" data-cta-id="home_app_docs">
-            Read the docs
-          </SiteLink>
+          <HomebrewInstall />
         </div>
         <p className={styles.requirement}>{REQUIREMENT}</p>
       </div>

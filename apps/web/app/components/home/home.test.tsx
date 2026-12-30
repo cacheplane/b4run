@@ -32,6 +32,18 @@ describe("home page", () => {
     expect(texts("h1")).toEqual(["Dropbox for agents."])
   })
 
+  it("groups the five integrations by role above the running app", () => {
+    const hero = page.querySelector('section[aria-labelledby="home-title"]')
+    expect(texts("#home-title + dl dt")).toEqual(["Run in parallel", "Build with", "Deploy to"])
+    expect(
+      [...page.querySelectorAll("#home-title + dl > div")].map((group) =>
+        [...group.querySelectorAll("dd")].map((item) => item.textContent),
+      ),
+    ).toEqual([["Claude Code", "Codex", "Custom agents"], ["LangChain"], ["LangSmith"]])
+    expect(hero?.querySelectorAll('dd img[alt=""]')).toHaveLength(5)
+    expect(hero?.nextElementSibling?.getAttribute("aria-label")).toBe("The Agent Workspace window")
+  })
+
   it("orders its sections, each a sibling so the section gap is applied once", () => {
     expect(texts("main > section h2")).toEqual([
       "From your agent’s folder to LangSmith.",
