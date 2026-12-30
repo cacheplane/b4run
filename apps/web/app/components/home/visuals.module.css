@@ -242,24 +242,22 @@
   }
 }
 
-/* Everywhere: the Mac window runs off the frame and the phone stands in front.
-   In a narrow frame the phone rises from the lower edge instead, below the rows
-   of the Mac, so it never covers half a word. */
+/* Everywhere: the Mac window beside the phone, each in its own outline. */
 .devices {
   position: relative;
-  min-height: 544px;
+  min-height: 576px;
 }
+/* In a narrow frame the window is a short strip above the phone, closed on every
+   side, so the phone is never drawn inside it. */
 .mac {
   position: absolute;
-  inset: 16px 0 0 16px;
+  inset: 16px 16px auto 16px;
   display: grid;
   align-content: start;
   gap: 12px;
-  padding: 0 16px;
+  padding: 0 16px 16px;
   border: 1px solid var(--color-rule);
-  border-right: 0;
-  border-bottom: 0;
-  border-radius: var(--radius-menu) 0 0 0;
+  border-radius: var(--radius-menu);
   background: var(--color-surface);
 }
 .macTop {
@@ -268,7 +266,8 @@
   height: 40px;
   margin-bottom: -12px;
 }
-/* The real screenshot, whole, so this frame is taller than the others. */
+/* The real screenshot, whole, so this frame is taller than the others. Its ink
+   edge is the phone's body, which keeps it from reading as part of the window. */
 .phone {
   position: absolute;
   bottom: 16px;
@@ -276,8 +275,8 @@
   width: 180px;
   height: auto;
   margin-left: -90px;
-  border: 1px solid var(--color-rule);
-  border-radius: var(--radius-panel);
+  border: 4px solid var(--color-ink);
+  border-radius: 28px;
   background: var(--color-page);
 }
 
@@ -317,9 +316,12 @@
   .open {
     display: block;
   }
+  /* The window ends before the phone, so the phone stands beside it, not in it. */
   .mac {
-    inset: 32px 0 0 32px;
-    padding-right: calc(100% - 264px);
+    inset: 32px 248px 0 32px;
+    padding-bottom: 0;
+    border-bottom: 0;
+    border-radius: var(--radius-menu) var(--radius-menu) 0 0;
   }
   .macTop {
     margin-bottom: 0;
@@ -328,7 +330,7 @@
     min-height: 484px;
   }
   .phone {
-    right: 16px;
+    right: 28px;
     bottom: 24px;
     left: auto;
     width: 192px;
