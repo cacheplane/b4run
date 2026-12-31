@@ -1,0 +1,273 @@
+{
+  "prompt": "Plan KPAO to KSBA and file it",
+  "labels": {
+    "withoutDisplay": [
+      {
+        "row": "Used lookupAirport 2 times",
+        "status": "done",
+        "steps": [
+          {
+            "tool": "lookupAirport",
+            "status": "done",
+            "row": "Used lookupAirport",
+            "fields": [{ "key": "id", "value": "KPAO" }]
+          },
+          {
+            "tool": "lookupAirport",
+            "status": "done",
+            "row": "Used lookupAirport",
+            "fields": [{ "key": "id", "value": "KSBA" }]
+          }
+        ]
+      }
+    ],
+    "withDisplay": [
+      {
+        "row": "Looked up KPAO and KSBA",
+        "status": "done",
+        "steps": [
+          {
+            "tool": "lookupAirport",
+            "status": "done",
+            "row": "Looked up KPAO (Palo Alto, field elevation 7 ft)",
+            "fields": [{ "key": "id", "value": "KPAO" }]
+          },
+          {
+            "tool": "lookupAirport",
+            "status": "done",
+            "row": "Looked up KSBA (Santa Barbara, field elevation 14 ft)",
+            "fields": [{ "key": "id", "value": "KSBA" }]
+          }
+        ]
+      }
+    ]
+  },
+  "moments": [
+    {
+      "id": "looking",
+      "received": 5,
+      "events": [
+        { "type": "RUN_STARTED", "detail": [] },
+        { "type": "CUSTOM", "detail": ["b4.step", "running", "Looking up KPAO"] }
+      ],
+      "chat": {
+        "items": [
+          {
+            "tool": "lookupAirport",
+            "status": "running",
+            "row": "Looking up KPAO",
+            "fields": [{ "key": "id", "value": "KPAO" }],
+            "steps": []
+          }
+        ],
+        "reply": ""
+      }
+    },
+    {
+      "id": "looked",
+      "received": 7,
+      "events": [
+        {
+          "type": "CUSTOM",
+          "detail": ["b4.step", "completed", "Looked up KPAO (Palo Alto, field elevation 7 ft)"]
+        },
+        { "type": "CUSTOM", "detail": ["b4.step", "running", "Looking up KSBA"] },
+        {
+          "type": "CUSTOM",
+          "detail": [
+            "b4.step",
+            "completed",
+            "Looked up KSBA (Santa Barbara, field elevation 14 ft)"
+          ]
+        }
+      ],
+      "chat": {
+        "items": [
+          {
+            "row": "Looked up KPAO and KSBA",
+            "status": "done",
+            "steps": [
+              {
+                "tool": "lookupAirport",
+                "status": "done",
+                "row": "Looked up KPAO (Palo Alto, field elevation 7 ft)",
+                "fields": [{ "key": "id", "value": "KPAO" }]
+              },
+              {
+                "tool": "lookupAirport",
+                "status": "done",
+                "row": "Looked up KSBA (Santa Barbara, field elevation 14 ft)",
+                "fields": [{ "key": "id", "value": "KSBA" }]
+              }
+            ]
+          }
+        ],
+        "reply": ""
+      }
+    },
+    {
+      "id": "asking",
+      "received": 6,
+      "events": [
+        { "type": "CUSTOM", "detail": ["b4.step", "running", "File N734ST from KPAO to KSBA"] },
+        { "type": "RUN_FINISHED", "detail": ["interrupt"] }
+      ],
+      "chat": {
+        "items": [
+          {
+            "row": "Looked up KPAO and KSBA",
+            "status": "done",
+            "steps": [
+              {
+                "tool": "lookupAirport",
+                "status": "done",
+                "row": "Looked up KPAO (Palo Alto, field elevation 7 ft)",
+                "fields": [{ "key": "id", "value": "KPAO" }]
+              },
+              {
+                "tool": "lookupAirport",
+                "status": "done",
+                "row": "Looked up KSBA (Santa Barbara, field elevation 14 ft)",
+                "fields": [{ "key": "id", "value": "KSBA" }]
+              }
+            ]
+          },
+          {
+            "tool": "fileFlightPlan",
+            "status": "awaiting",
+            "row": "File N734ST from KPAO to KSBA",
+            "fields": [
+              { "key": "aircraft", "value": "N734ST" },
+              { "key": "from", "value": "KPAO" },
+              { "key": "to", "value": "KSBA" }
+            ],
+            "steps": []
+          }
+        ],
+        "approval": {
+          "title": "The agent wants to file N734ST from KPAO to KSBA",
+          "rows": [
+            { "key": "aircraft", "value": "N734ST" },
+            { "key": "from", "value": "KPAO" },
+            { "key": "to", "value": "KSBA" }
+          ],
+          "offersAlways": false
+        },
+        "reply": ""
+      }
+    },
+    { "id": "reloaded", "received": 0, "events": [], "chat": { "items": [], "reply": "" } },
+    {
+      "id": "restored",
+      "received": 16,
+      "events": [
+        { "type": "RUN_STARTED", "detail": [] },
+        {
+          "type": "CUSTOM",
+          "detail": ["b4.step", "completed", "Looked up KPAO (Palo Alto, field elevation 7 ft)"]
+        },
+        {
+          "type": "CUSTOM",
+          "detail": [
+            "b4.step",
+            "completed",
+            "Looked up KSBA (Santa Barbara, field elevation 14 ft)"
+          ]
+        },
+        { "type": "CUSTOM", "detail": ["b4.step", "running", "File N734ST from KPAO to KSBA"] },
+        { "type": "RUN_FINISHED", "detail": ["interrupt"] }
+      ],
+      "chat": {
+        "items": [
+          {
+            "row": "Looked up KPAO and KSBA",
+            "status": "done",
+            "steps": [
+              {
+                "tool": "lookupAirport",
+                "status": "done",
+                "row": "Looked up KPAO (Palo Alto, field elevation 7 ft)",
+                "fields": [{ "key": "id", "value": "KPAO" }]
+              },
+              {
+                "tool": "lookupAirport",
+                "status": "done",
+                "row": "Looked up KSBA (Santa Barbara, field elevation 14 ft)",
+                "fields": [{ "key": "id", "value": "KSBA" }]
+              }
+            ]
+          },
+          {
+            "tool": "fileFlightPlan",
+            "status": "awaiting",
+            "row": "File N734ST from KPAO to KSBA",
+            "fields": [
+              { "key": "aircraft", "value": "N734ST" },
+              { "key": "from", "value": "KPAO" },
+              { "key": "to", "value": "KSBA" }
+            ],
+            "steps": []
+          }
+        ],
+        "approval": {
+          "title": "The agent wants to file N734ST from KPAO to KSBA",
+          "rows": [
+            { "key": "aircraft", "value": "N734ST" },
+            { "key": "from", "value": "KPAO" },
+            { "key": "to", "value": "KSBA" }
+          ],
+          "offersAlways": false
+        },
+        "reply": ""
+      }
+    },
+    {
+      "id": "allowed",
+      "received": 11,
+      "events": [
+        { "type": "RUN_STARTED", "detail": [] },
+        { "type": "CUSTOM", "detail": ["b4.step", "running", "File N734ST from KPAO to KSBA"] },
+        {
+          "type": "CUSTOM",
+          "detail": ["b4.step", "completed", "Recorded N734ST from KPAO to KSBA"]
+        },
+        { "type": "TEXT_MESSAGE_CONTENT", "detail": ["The flight plan is recorded."] },
+        { "type": "RUN_FINISHED", "detail": ["success"] }
+      ],
+      "chat": {
+        "items": [
+          {
+            "row": "Looked up KPAO and KSBA",
+            "status": "done",
+            "steps": [
+              {
+                "tool": "lookupAirport",
+                "status": "done",
+                "row": "Looked up KPAO (Palo Alto, field elevation 7 ft)",
+                "fields": [{ "key": "id", "value": "KPAO" }]
+              },
+              {
+                "tool": "lookupAirport",
+                "status": "done",
+                "row": "Looked up KSBA (Santa Barbara, field elevation 14 ft)",
+                "fields": [{ "key": "id", "value": "KSBA" }]
+              }
+            ]
+          },
+          {
+            "tool": "fileFlightPlan",
+            "status": "done",
+            "row": "Recorded N734ST from KPAO to KSBA",
+            "fields": [
+              { "key": "aircraft", "value": "N734ST" },
+              { "key": "from", "value": "KPAO" },
+              { "key": "to", "value": "KSBA" }
+            ],
+            "steps": []
+          }
+        ],
+        "reply": "The flight plan is recorded."
+      }
+    }
+  ]
+}

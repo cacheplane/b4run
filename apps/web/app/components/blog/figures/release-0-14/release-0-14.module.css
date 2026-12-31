@@ -1,0 +1,96 @@
+/* The calls behind a merged line. */
+.calls {
+  display: grid;
+  gap: var(--space-2);
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+/* `ul` and `ol` outrank the article's own list spacing. */
+ul.calls > li,
+ol.events > li {
+  margin: 0;
+}
+.calls small,
+.events,
+.counted {
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
+  line-height: var(--text-micro--line-height);
+}
+.calls small {
+  display: block;
+  color: var(--color-ink-muted);
+}
+
+/* Every moment shares one cell, which is as tall as the tallest. */
+.moments {
+  display: grid;
+}
+/* A grid too, so a shorter moment's panes fill it. */
+.moments > div {
+  display: grid;
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+.moments > [data-hidden] {
+  visibility: hidden;
+}
+
+.events {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.events b {
+  font-weight: 500;
+}
+
+.counted {
+  margin: var(--space-3) 0 0;
+  color: var(--color-ink-muted);
+}
+.empty {
+  margin: 0;
+  color: var(--color-ink-muted);
+}
+
+.chat {
+  display: grid;
+  gap: var(--space-2);
+}
+.chat p {
+  margin: 0;
+}
+
+/* The approval card, as a picture. */
+.approval {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 1px solid var(--color-relay);
+  border-radius: var(--radius-control);
+  background: var(--color-relay-tint);
+  color: var(--color-relay-ink);
+}
+.approval b {
+  color: inherit;
+}
+.approval > dl {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
+  line-height: var(--text-micro--line-height);
+}
+.approval > dl > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-3);
+}
+.approval dd {
+  margin: 0;
+}
