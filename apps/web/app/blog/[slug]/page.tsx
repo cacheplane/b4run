@@ -38,7 +38,11 @@ export default async function BlogPostPage({ params }: PageProps) {
 
   // Dynamic import resolves at build time because generateStaticParams enumerates slugs.
   // post.sourceFile is the on-disk filename — authoritative even if frontmatter date drifts.
-  const mod = (await import(`../../../content/blog/${post.sourceFile}`)) as {
+  // The literal extension keeps the bundler to posts: it compiles every file the
+  // pattern matches, and the folder also holds AGENTS.md.
+  const mod = (await import(
+    `../../../content/blog/${post.sourceFile.replace(/\.mdx$/, "")}.mdx`
+  )) as {
     default: ComponentType<{ readonly components?: MDXComponents }>
   }
   const MdxContent = mod.default
