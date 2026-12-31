@@ -843,9 +843,15 @@ importers:
       '@types/ws':
         specifier: 8.18.1
         version: 8.18.1
+      axios:
+        specifier: 1.20.0
+        version: 1.20.0
       langchain:
         specifier: 1.5.12
         version: 1.5.12(@langchain/core@1.2.18(@opentelemetry/api@1.9.1)(openai@7.22.0(undici@8.12.2)(ws@8.21.0)(zod@4.6.6))(ws@8.21.0))(@opentelemetry/api@1.9.1)(openai@7.22.0(undici@8.12.2)(ws@8.21.0)(zod@4.6.6))(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(ws@8.21.0)
+      openapi-client-axios:
+        specifier: 7.9.1
+        version: 7.9.1(axios@1.20.0)(js-yaml@4.3.2)
       pg:
         specifier: ^8.22.0
         version: 8.22.0
@@ -6653,6 +6659,9 @@ packages:
     engines: {node: '>=6.0.0'}
     hasBin: true
 
+  bath-es5@3.0.3:
+    resolution: {integrity: sha512-PdCioDToH3t84lP40kUFCKWCOCH389Dl1kbC8FGoqOwamxsmqxxnJSXdkTOsPoNHXjem4+sJ+bbNoQm5zeCqxg==}
+
   bcrypt-pbkdf@1.0.2:
     resolution: {integrity: sha512-qeFIXtP4MSoi6NLqO12WfqARWWuCKi2Rn/9hJLEmtB5yTNr9DqFWkJRCf2qShWzPeAMRnOgCrq0sg/KLv5ES9w==}
 
@@ -7295,6 +7304,9 @@ packages:
   dequal@2.0.3:
     resolution: {integrity: sha512-0je+qPKHEMohvfRTCEo3CrPG6cAzAYgmzKyxRiYSSDkS6eGJdyVJm7WaYA5ECaAD9wLB2T4EEeymA5aFVcYXCA==}
     engines: {node: '>=6'}
+
+  dereference-json-schema@0.2.3:
+    resolution: {integrity: sha512-CBVoEuf2tKhqnUhoKjvX4wo5NVxDSHxInqwExQfUNEK67aX+LPC27Vg+6CApi+KRebABJZAWhHBVoNpKfhMssg==}
 
   destroy@1.2.0:
     resolution: {integrity: sha512-2sJGJTaXIIaR1w4iJSNoN0hnMY7Gpc/n8D4qSCJw8QqFWXf7cuAgnEHxBpweaVcPevC2l3KpjYCx3NypQQgaJg==}
@@ -9496,6 +9508,15 @@ packages:
         optional: true
       zod:
         optional: true
+
+  openapi-client-axios@7.9.1:
+    resolution: {integrity: sha512-T8BqBwXJvJIV6afVWPV2/WRUe19hf/uBye/8ceuxOCCxPANhFYVbdOKBFJjrdmpm4lKDt3guosAuAVoJXujuCA==}
+    peerDependencies:
+      axios: '>=0.25.0'
+      js-yaml: 4.3.2
+
+  openapi-types@12.1.3:
+    resolution: {integrity: sha512-N4YtSYJqghVu4iek2ZUvcN/0aqH1kRDuNqzcycDxhOUpg7GdvLa2F3DgS6yBNhInhv2r/6I0Flkn7CqL8+nIcw==}
 
   openid-client@6.8.4:
     resolution: {integrity: sha512-QSw0BA08piujetEwfZsHoTrDpMEha7GDZDicQqVwX4u0ChCjefvjDB++TZ8BTg76UpwhzIQgdvvfgfl3HpCSAw==}
@@ -16893,6 +16914,8 @@ snapshots:
 
   baseline-browser-mapping@2.11.22: {}
 
+  bath-es5@3.0.3: {}
+
   bcrypt-pbkdf@1.0.2:
     dependencies:
       tweetnacl: 0.14.5
@@ -17532,6 +17555,8 @@ snapshots:
     optional: true
 
   dequal@2.0.3: {}
+
+  dereference-json-schema@0.2.3: {}
 
   destroy@1.2.0: {}
 
@@ -20341,6 +20366,16 @@ snapshots:
       undici: 8.12.2
       ws: 8.21.0
       zod: 4.6.6
+
+  openapi-client-axios@7.9.1(axios@1.20.0)(js-yaml@4.3.2):
+    dependencies:
+      axios: 1.20.0
+      bath-es5: 3.0.3
+      dereference-json-schema: 0.2.3
+      js-yaml: 4.3.2
+      openapi-types: 12.1.3
+
+  openapi-types@12.1.3: {}
 
   openid-client@6.8.4:
     dependencies:

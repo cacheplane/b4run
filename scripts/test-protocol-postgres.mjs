@@ -8,6 +8,7 @@ import { basename, join } from "node:path"
 
 // Minimum collected cases, including the ordinary cases in mixed suites.
 const suites = new Map([
+  ["protocol-conformance.test.ts", 5],
   ["protocol-native-permission-storage.test.ts", 1],
   ["protocol-native-queue.test.ts", 9],
   ["protocol-permissions-postgres.test.ts", 1],
@@ -46,6 +47,14 @@ try {
   for (const [file, minimum] of suites) {
     const results = testResults.find((suite) => basename(suite.name) === file)?.assertionResults
     assert(results?.length >= minimum, `Expected at least ${minimum} cases in ${file}`)
+    if (file === "protocol-conformance.test.ts") {
+      assert(
+        results.some((test) =>
+          test.fullName.includes("every pinned operation against a live PostgreSQL host"),
+        ),
+        "PostgreSQL conformance must not fall back to the SQLite test profile",
+      )
+    }
     for (const test of results) assert.equal(test.status, "passed", `${file}: ${test.fullName}`)
     console.log(`${file}: ${results.length} passed, zero skipped`)
   }
