@@ -1,0 +1,33 @@
+{
+  "id": "@b4run/sandbox#KubeAuthorizationReviewError",
+  "name": "KubeAuthorizationReviewError",
+  "importPath": "@b4run/sandbox",
+  "kind": "Class",
+  "href": "/docs/api/sandbox/KubeAuthorizationReviewError",
+  "file": "symbols/sandbox/KubeAuthorizationReviewError.json",
+  "source": "packages/sandbox/src/kubernetes/kube-client.ts",
+  "summary": "Preserve API-versus-transport failure classification from custom Kubernetes clients.",
+  "typeOnly": false,
+  "importStatement": "import { KubeAuthorizationReviewError } from \"@b4run/sandbox\"",
+  "signatures": [
+    "export declare class KubeAuthorizationReviewError extends Error {\n  constructor(kind: \"api\" | \"transport\", message: string, options?: ErrorOptions);\n  readonly kind: \"api\" | \"transport\";\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "constructor",
+      "anchor": "member-constructor",
+      "signature": "constructor(kind: \"api\" | \"transport\", message: string, options?: ErrorOptions);",
+      "description": "Constructs a new instance of the `KubeAuthorizationReviewError` class"
+    },
+    {
+      "name": "kind",
+      "anchor": "member-kind",
+      "signature": "readonly kind: \"api\" | \"transport\";",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

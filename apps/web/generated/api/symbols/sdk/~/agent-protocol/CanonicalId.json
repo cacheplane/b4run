@@ -1,0 +1,20 @@
+{
+  "id": "@b4run/sdk/agent-protocol#CanonicalId",
+  "name": "CanonicalId",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/CanonicalId",
+  "file": "symbols/sdk/~/agent-protocol/CanonicalId.json",
+  "source": "packages/sdk/src/agent-protocol/metadata.ts",
+  "summary": "Canonical lowercase UUID at the wire boundary; validate with CanonicalId schema.",
+  "typeOnly": true,
+  "importStatement": "import type { CanonicalId } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type CanonicalId = string;"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

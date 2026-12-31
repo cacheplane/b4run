@@ -1,0 +1,27 @@
+{
+  "id": "@b4run/sdk/testing#ScenarioSuiteBuilder",
+  "name": "ScenarioSuiteBuilder",
+  "importPath": "@b4run/sdk/testing",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/~/testing/ScenarioSuiteBuilder",
+  "file": "symbols/sdk/~/testing/ScenarioSuiteBuilder.json",
+  "source": "packages/sdk/src/testing/scenario-types.ts",
+  "summary": "Build route-scoped scenarios fluently.",
+  "typeOnly": true,
+  "importStatement": "import type { ScenarioSuiteBuilder } from \"@b4run/sdk/testing\"",
+  "signatures": [
+    "export interface ScenarioSuiteBuilder<TTools> {\n  scenario(name: string, configure: (builder: ScenarioBuilder<TTools>) => CompletedScenarioBuilder): ScenarioSuiteBuilder<TTools>;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "scenario",
+      "anchor": "member-scenario",
+      "signature": "scenario(name: string, configure: (builder: ScenarioBuilder<TTools>) => CompletedScenarioBuilder): ScenarioSuiteBuilder<TTools>;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

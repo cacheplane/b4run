@@ -1,0 +1,24 @@
+{
+  "id": "@b4run/cli/runtime#ServeFallback",
+  "name": "ServeFallback",
+  "importPath": "@b4run/cli/runtime",
+  "kind": "TypeAlias",
+  "href": "/docs/api/cli/~/runtime/ServeFallback",
+  "file": "symbols/cli/~/runtime/ServeFallback.json",
+  "source": "packages/cli/src/lib/dev/serve.ts",
+  "summary": "A Node request handler, i.e. what createServer takes. The fallback may receive a request.url that does not parse as a URL (for example //), since the runtime split degrades to the raw target rather than rejecting it.",
+  "usage": "Handle requests the runtime does not own.",
+  "typeOnly": true,
+  "importStatement": "import type { ServeFallback } from \"@b4run/cli/runtime\"",
+  "signatures": [
+    "export type ServeFallback = (request: IncomingMessage, response: ServerResponse) => void | Promise<void>;"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": [],
+  "aliases": [
+    "/docs/api/cli/ServeFallback"
+  ]
+}

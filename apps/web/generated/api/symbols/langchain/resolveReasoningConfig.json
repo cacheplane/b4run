@@ -1,0 +1,39 @@
+{
+  "id": "@b4run/langchain#resolveReasoningConfig",
+  "name": "resolveReasoningConfig",
+  "importPath": "@b4run/langchain",
+  "kind": "Function",
+  "href": "/docs/api/langchain/resolveReasoningConfig",
+  "file": "symbols/langchain/resolveReasoningConfig.json",
+  "source": "packages/langchain/src/reasoning-config.ts",
+  "summary": "The route's reasoning controls, checked against its RESOLVED provider. Throws on a value that cannot mean anything — a sub-object for another provider, an unknown key such as the 0.13 flat effort, a budget the API would reject — so a misplaced or misspelled setting fails the route when its model is built instead of silently running at the provider's default (the same posture as resolveModelRetryPolicy).",
+  "usage": "Check an agent's `reasoning` against its resolved provider and map it to the chat model's constructor options, reporting whether reasoning text will stream.",
+  "typeOnly": false,
+  "importStatement": "import { resolveReasoningConfig } from \"@b4run/langchain\"",
+  "signatures": [
+    "export declare function resolveReasoningConfig(provider: BuiltInModelProviderId, reasoning: ReasoningConfig | undefined): ResolvedReasoningConfig;"
+  ],
+  "links": {
+    "BuiltInModelProviderId": "/docs/api/langchain/BuiltInModelProviderId",
+    "ReasoningConfig": "/docs/api/sdk/ReasoningConfig",
+    "ResolvedReasoningConfig": "/docs/api/langchain/ResolvedReasoningConfig"
+  },
+  "parameters": [
+    {
+      "name": "provider",
+      "optional": false,
+      "type": "BuiltInModelProviderId",
+      "description": ""
+    },
+    {
+      "name": "reasoning",
+      "optional": false,
+      "type": "ReasoningConfig | undefined",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "ResolvedReasoningConfig",
+  "examples": [],
+  "throws": []
+}

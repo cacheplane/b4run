@@ -1,0 +1,20 @@
+{
+  "id": "@b4run/langchain#DropReason",
+  "name": "DropReason",
+  "importPath": "@b4run/langchain",
+  "kind": "TypeAlias",
+  "href": "/docs/api/langchain/DropReason",
+  "file": "symbols/langchain/DropReason.json",
+  "source": "packages/langchain/src/content-parts.ts",
+  "summary": "Name why a part was dropped.",
+  "typeOnly": true,
+  "importStatement": "import type { DropReason } from \"@b4run/langchain\"",
+  "signatures": [
+    "export type DropReason = \"modality_unsupported\" | \"url_source_unsupported\" | \"file_source_unsupported\" | \"foreign_file_provider\" | \"document_not_pdf\" | \"tool_result_media_unsupported\"\n/**\n * The entry is not a structurally valid part; the AG-UI handler's schema parse\n * rejects these with a 400 before they get here, so this is reached only from\n * the Agent Protocol path or a direct caller.\n */\n | \"malformed_part\";"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

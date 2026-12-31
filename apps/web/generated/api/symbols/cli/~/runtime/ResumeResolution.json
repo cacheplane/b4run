@@ -1,0 +1,22 @@
+{
+  "id": "@b4run/cli/runtime#ResumeResolution",
+  "name": "ResumeResolution",
+  "importPath": "@b4run/cli/runtime",
+  "kind": "TypeAlias",
+  "href": "/docs/api/cli/~/runtime/ResumeResolution",
+  "file": "symbols/cli/~/runtime/ResumeResolution.json",
+  "source": "packages/cli/src/lib/dev/pending-interrupts.ts",
+  "summary": "Represent resolved resume input.",
+  "typeOnly": true,
+  "importStatement": "import type { ResumeResolution } from \"@b4run/cli/runtime\"",
+  "signatures": [
+    "export type ResumeResolution = {\n    readonly ok: true;\n    readonly mode: \"turn\";\n} | {\n    readonly ok: true;\n    readonly mode: \"resume\";\n    readonly resume: Readonly<Record<string, PermissionDecision>>;\n} | {\n    readonly ok: false;\n    readonly status: 400 | 409;\n    readonly code: \"interrupt_set_mismatch\" | \"invalid_resume_payload\" | \"malformed_checkpoint\" | \"resume_required\" | \"stale_interrupt\";\n    readonly message: string;\n};"
+  ],
+  "links": {
+    "PermissionDecision": "/docs/api/cli/~/runtime/PermissionDecision"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

@@ -1,0 +1,22 @@
+{
+  "id": "@b4run/sdk/agent-protocol#Aspinput_respond",
+  "name": "Aspinput_respond",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/Aspinput_5frespond",
+  "file": "symbols/sdk/~/agent-protocol/Aspinput_5frespond.json",
+  "source": "packages/sdk/src/agent-protocol/types.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { Aspinput_respond } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type Aspinput_respond = {\n    readonly method: \"input.respond\";\n    readonly params: AspInputRespondParams;\n};"
+  ],
+  "links": {
+    "AspInputRespondParams": "/docs/api/sdk/~/agent-protocol/AspInputRespondParams"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

@@ -1,0 +1,30 @@
+{
+  "id": "@b4run/cli/runtime#materializeResolvedRouteGraph",
+  "name": "materializeResolvedRouteGraph",
+  "importPath": "@b4run/cli/runtime",
+  "kind": "Function",
+  "href": "/docs/api/cli/~/runtime/materializeResolvedRouteGraph",
+  "file": "symbols/cli/~/runtime/materializeResolvedRouteGraph.json",
+  "source": "packages/cli/src/lib/runtime/execute-route.ts",
+  "summary": "Materialize a resolved graph.",
+  "typeOnly": false,
+  "importStatement": "import { materializeResolvedRouteGraph } from \"@b4run/cli/runtime\"",
+  "signatures": [
+    "export declare function materializeResolvedRouteGraph(options: MaterializeResolvedRouteGraphOptions): Promise<unknown>;"
+  ],
+  "links": {
+    "MaterializeResolvedRouteGraphOptions": "/docs/api/cli/~/runtime/MaterializeResolvedRouteGraphOptions"
+  },
+  "parameters": [
+    {
+      "name": "options",
+      "optional": false,
+      "type": "MaterializeResolvedRouteGraphOptions",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "Promise<unknown>",
+  "examples": [],
+  "throws": []
+}

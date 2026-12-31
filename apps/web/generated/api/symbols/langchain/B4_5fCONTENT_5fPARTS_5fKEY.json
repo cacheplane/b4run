@@ -1,0 +1,21 @@
+{
+  "id": "@b4run/langchain#B4_CONTENT_PARTS_KEY",
+  "name": "B4_CONTENT_PARTS_KEY",
+  "importPath": "@b4run/langchain",
+  "kind": "Variable",
+  "href": "/docs/api/langchain/B4_5fCONTENT_5fPARTS_5fKEY",
+  "file": "symbols/langchain/B4_5fCONTENT_5fPARTS_5fKEY.json",
+  "source": "packages/langchain/src/tool-converter.ts",
+  "summary": "The additional_kwargs key under which a ToolMessage keeps every part the tool returned, for the UI.",
+  "usage": "Name the `ToolMessage` `additional_kwargs` key that keeps every part a tool returned, for the UI.",
+  "typeOnly": false,
+  "importStatement": "import { B4_CONTENT_PARTS_KEY } from \"@b4run/langchain\"",
+  "signatures": [
+    "export declare const B4_CONTENT_PARTS_KEY = \"b4_content_parts\";"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

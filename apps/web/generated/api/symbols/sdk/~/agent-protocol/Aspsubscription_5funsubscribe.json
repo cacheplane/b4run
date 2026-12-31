@@ -1,0 +1,22 @@
+{
+  "id": "@b4run/sdk/agent-protocol#Aspsubscription_unsubscribe",
+  "name": "Aspsubscription_unsubscribe",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/Aspsubscription_5funsubscribe",
+  "file": "symbols/sdk/~/agent-protocol/Aspsubscription_5funsubscribe.json",
+  "source": "packages/sdk/src/agent-protocol/types.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { Aspsubscription_unsubscribe } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type Aspsubscription_unsubscribe = {\n    readonly method: \"subscription.unsubscribe\";\n    readonly params: AspUnsubscribeParams;\n};"
+  ],
+  "links": {
+    "AspUnsubscribeParams": "/docs/api/sdk/~/agent-protocol/AspUnsubscribeParams"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

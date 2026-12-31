@@ -1,0 +1,27 @@
+{
+  "id": "@b4run/sdk/agent-protocol#AspContentBlock",
+  "name": "AspContentBlock",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/AspContentBlock",
+  "file": "symbols/sdk/~/agent-protocol/AspContentBlock.json",
+  "source": "packages/sdk/src/agent-protocol/types.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { AspContentBlock } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type AspContentBlock = AspTextContentBlock | AspInvalidToolCall | AspReasoningContentBlock | AspNonStandardContentBlock | AspDataContentBlock | AspToolContentBlock;"
+  ],
+  "links": {
+    "AspTextContentBlock": "/docs/api/sdk/~/agent-protocol/AspTextContentBlock",
+    "AspInvalidToolCall": "/docs/api/sdk/~/agent-protocol/AspInvalidToolCall",
+    "AspReasoningContentBlock": "/docs/api/sdk/~/agent-protocol/AspReasoningContentBlock",
+    "AspNonStandardContentBlock": "/docs/api/sdk/~/agent-protocol/AspNonStandardContentBlock",
+    "AspDataContentBlock": "/docs/api/sdk/~/agent-protocol/AspDataContentBlock",
+    "AspToolContentBlock": "/docs/api/sdk/~/agent-protocol/AspToolContentBlock"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

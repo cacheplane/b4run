@@ -1,0 +1,33 @@
+{
+  "id": "@b4run/core#FindB4AppOptions",
+  "name": "FindB4AppOptions",
+  "importPath": "@b4run/core",
+  "kind": "Interface",
+  "href": "/docs/api/core/FindB4AppOptions",
+  "file": "symbols/core/FindB4AppOptions.json",
+  "source": "packages/core/src/types.ts",
+  "summary": "Configure application-root discovery.",
+  "typeOnly": true,
+  "importStatement": "import type { FindB4AppOptions } from \"@b4run/core\"",
+  "signatures": [
+    "export interface FindB4AppOptions {\n  readonly appRoot?: string;\n  readonly cwd?: string;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "appRoot",
+      "anchor": "member-appRoot",
+      "signature": "readonly appRoot?: string;",
+      "description": ""
+    },
+    {
+      "name": "cwd",
+      "anchor": "member-cwd",
+      "signature": "readonly cwd?: string;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

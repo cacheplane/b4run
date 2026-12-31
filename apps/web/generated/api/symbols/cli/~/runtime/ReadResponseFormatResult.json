@@ -1,0 +1,22 @@
+{
+  "id": "@b4run/cli/runtime#ReadResponseFormatResult",
+  "name": "ReadResponseFormatResult",
+  "importPath": "@b4run/cli/runtime",
+  "kind": "TypeAlias",
+  "href": "/docs/api/cli/~/runtime/ReadResponseFormatResult",
+  "file": "symbols/cli/~/runtime/ReadResponseFormatResult.json",
+  "source": "packages/cli/src/lib/dev/response-schema.ts",
+  "summary": "Represent a parsed or rejected client response schema.",
+  "typeOnly": true,
+  "importStatement": "import type { ReadResponseFormatResult } from \"@b4run/cli/runtime\"",
+  "signatures": [
+    "export type ReadResponseFormatResult = {\n    readonly ok: true;\n    readonly responseFormat: JsonSchemaResponseFormat | undefined;\n} | ResponseSchemaRejection;"
+  ],
+  "links": {
+    "JsonSchemaResponseFormat": "/docs/api/langchain/JsonSchemaResponseFormat"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

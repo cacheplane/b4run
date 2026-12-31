@@ -1,0 +1,20 @@
+{
+  "id": "@b4run/sdk/agent-protocol#StorePutRequest",
+  "name": "StorePutRequest",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/StorePutRequest",
+  "file": "symbols/sdk/~/agent-protocol/StorePutRequest.json",
+  "source": "packages/sdk/src/agent-protocol/types.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { StorePutRequest } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type StorePutRequest = {\n    readonly namespace: readonly string[];\n    readonly key: string;\n    readonly value: {\n        readonly [key: string]: unknown;\n    };\n    readonly [key: string]: unknown;\n};"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

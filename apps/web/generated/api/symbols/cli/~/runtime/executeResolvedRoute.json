@@ -1,0 +1,30 @@
+{
+  "id": "@b4run/cli/runtime#executeResolvedRoute",
+  "name": "executeResolvedRoute",
+  "importPath": "@b4run/cli/runtime",
+  "kind": "Function",
+  "href": "/docs/api/cli/~/runtime/executeResolvedRoute",
+  "file": "symbols/cli/~/runtime/executeResolvedRoute.json",
+  "source": "packages/cli/src/lib/runtime/execute-route.ts",
+  "summary": "Execute a resolved route.",
+  "typeOnly": false,
+  "importStatement": "import { executeResolvedRoute } from \"@b4run/cli/runtime\"",
+  "signatures": [
+    "export declare function executeResolvedRoute(options: Parameters<typeof executeResolvedRouteCore>[0]): Promise<RuntimeExecutionResult>;"
+  ],
+  "links": {
+    "RuntimeExecutionResult": "/docs/api/sdk/~/testing/RuntimeExecutionResult"
+  },
+  "parameters": [
+    {
+      "name": "options",
+      "optional": false,
+      "type": "Parameters<typeof executeResolvedRouteCore>[0]",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "Promise<RuntimeExecutionResult>",
+  "examples": [],
+  "throws": []
+}

@@ -1,0 +1,31 @@
+{
+  "id": "@b4run/ag-ui/view#approvalFromInterrupt",
+  "name": "approvalFromInterrupt",
+  "importPath": "@b4run/ag-ui/view",
+  "kind": "Function",
+  "href": "/docs/api/ag-ui/~/view/approvalFromInterrupt",
+  "file": "symbols/ag-ui/~/view/approvalFromInterrupt.json",
+  "source": "packages/ag-ui/src/view/activity-lookup.ts",
+  "summary": "A parked interrupt as an approval card shows it: its kind (metadata.kind, else the interrupt's reason), detail, message, the grant to echo, and whether \"Always allow\" is offered (the response schema's enum).",
+  "usage": "A parked AG-UI interrupt as an `ApprovalView`: kind, detail, message, grant, and whether \"Always allow\" is offered.",
+  "typeOnly": false,
+  "importStatement": "import { approvalFromInterrupt } from \"@b4run/ag-ui/view\"",
+  "signatures": [
+    "export declare function approvalFromInterrupt(interrupt: Interrupt): ApprovalView;"
+  ],
+  "links": {
+    "ApprovalView": "/docs/api/ag-ui/~/view/ApprovalView"
+  },
+  "parameters": [
+    {
+      "name": "interrupt",
+      "optional": false,
+      "type": "Interrupt",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "ApprovalView",
+  "examples": [],
+  "throws": []
+}

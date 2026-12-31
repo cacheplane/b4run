@@ -1,0 +1,31 @@
+{
+  "id": "@b4run/core/node#extractToolSchemasForRoute",
+  "name": "extractToolSchemasForRoute",
+  "importPath": "@b4run/core/node",
+  "kind": "Function",
+  "href": "/docs/api/core/~/node/extractToolSchemasForRoute",
+  "file": "symbols/core/~/node/extractToolSchemasForRoute.json",
+  "source": "packages/core/src/typegen/extract-tool-schema.ts",
+  "summary": "Extract tool schemas for a route. Throws UnresolvedToolInputTypeError when a declared input type resolves to any/unknown.",
+  "typeOnly": false,
+  "importStatement": "import { extractToolSchemasForRoute } from \"@b4run/core/node\"",
+  "signatures": [
+    "export declare function extractToolSchemasForRoute(options: ExtractToolSchemasOptions): Promise<readonly ExtractedToolSchema[]>;"
+  ],
+  "links": {
+    "ExtractToolSchemasOptions": "/docs/api/core/~/node/ExtractToolSchemasOptions",
+    "ExtractedToolSchema": "/docs/api/core/ExtractedToolSchema"
+  },
+  "parameters": [
+    {
+      "name": "options",
+      "optional": false,
+      "type": "ExtractToolSchemasOptions",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "Promise<readonly ExtractedToolSchema[]>",
+  "examples": [],
+  "throws": []
+}

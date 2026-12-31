@@ -1,0 +1,45 @@
+{
+  "id": "@b4run/core#DiscoveredB4App",
+  "name": "DiscoveredB4App",
+  "importPath": "@b4run/core",
+  "kind": "Interface",
+  "href": "/docs/api/core/DiscoveredB4App",
+  "file": "symbols/core/DiscoveredB4App.json",
+  "source": "packages/core/src/types.ts",
+  "summary": "Describe a located B4.run application.",
+  "typeOnly": true,
+  "importStatement": "import type { DiscoveredB4App } from \"@b4run/core\"",
+  "signatures": [
+    "export interface DiscoveredB4App {\n  readonly appRoot: string;\n  readonly b4Dir: string;\n  readonly configPath: string;\n  readonly routesDir: string;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "appRoot",
+      "anchor": "member-appRoot",
+      "signature": "readonly appRoot: string;",
+      "description": ""
+    },
+    {
+      "name": "b4Dir",
+      "anchor": "member-b4Dir",
+      "signature": "readonly b4Dir: string;",
+      "description": ""
+    },
+    {
+      "name": "configPath",
+      "anchor": "member-configPath",
+      "signature": "readonly configPath: string;",
+      "description": ""
+    },
+    {
+      "name": "routesDir",
+      "anchor": "member-routesDir",
+      "signature": "readonly routesDir: string;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

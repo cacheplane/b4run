@@ -1,0 +1,35 @@
+{
+  "id": "@b4run/sdk#compareStorePaths",
+  "name": "compareStorePaths",
+  "importPath": "@b4run/sdk",
+  "kind": "Function",
+  "href": "/docs/api/sdk/compareStorePaths",
+  "file": "symbols/sdk/compareStorePaths.json",
+  "source": "packages/sdk/src/store.ts",
+  "summary": "Order namespace segments by UTF-8 bytes, with a prefix before its descendants.",
+  "usage": "Order literal namespace components by UTF-8 bytes, parents first.",
+  "typeOnly": false,
+  "importStatement": "import { compareStorePaths } from \"@b4run/sdk\"",
+  "signatures": [
+    "export declare function compareStorePaths(left: readonly string[], right: readonly string[]): number;"
+  ],
+  "links": {},
+  "parameters": [
+    {
+      "name": "left",
+      "optional": false,
+      "type": "readonly string[]",
+      "description": ""
+    },
+    {
+      "name": "right",
+      "optional": false,
+      "type": "readonly string[]",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "number",
+  "examples": [],
+  "throws": []
+}

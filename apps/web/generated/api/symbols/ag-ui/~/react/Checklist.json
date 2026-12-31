@@ -1,0 +1,37 @@
+{
+  "id": "@b4run/ag-ui/react#Checklist",
+  "name": "Checklist",
+  "importPath": "@b4run/ag-ui/react",
+  "kind": "Function",
+  "href": "/docs/api/ag-ui/~/react/Checklist",
+  "file": "symbols/ag-ui/~/react/Checklist.json",
+  "source": "packages/ag-ui/src/react/activity/PlanStep.tsx",
+  "summary": "The plan's checklist (spec §3 PlanStep): SVG boxes, done items struck through by CSS.",
+  "usage": "The plan's SVG checklist.",
+  "typeOnly": false,
+  "importStatement": "import { Checklist } from \"@b4run/ag-ui/react\"",
+  "signatures": [
+    "export declare function Checklist(input: {\n    readonly todos: B4PlanActivityContent[\"todos\"];\n}): ReactElement;"
+  ],
+  "links": {
+    "B4PlanActivityContent": "/docs/api/ag-ui/B4PlanActivityContent"
+  },
+  "parameters": [
+    {
+      "name": "{ todos, }",
+      "optional": false,
+      "type": "",
+      "description": ""
+    },
+    {
+      "name": "input",
+      "optional": false,
+      "type": "{\n    readonly todos: B4PlanActivityContent[\"todos\"];\n}",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "ReactElement",
+  "examples": [],
+  "throws": []
+}

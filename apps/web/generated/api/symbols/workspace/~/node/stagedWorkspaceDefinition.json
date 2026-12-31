@@ -1,0 +1,39 @@
+{
+  "id": "@b4run/workspace/node#stagedWorkspaceDefinition",
+  "name": "stagedWorkspaceDefinition",
+  "importPath": "@b4run/workspace/node",
+  "kind": "Function",
+  "href": "/docs/api/workspace/~/node/stagedWorkspaceDefinition",
+  "file": "symbols/workspace/~/node/stagedWorkspaceDefinition.json",
+  "source": "packages/workspace/src/managed-workspace-node.ts",
+  "summary": "The definition a staged reference names, over the source the worker holds: verified byte for byte (the bundle against its own digest, which must be the one named) and as a whole (no link colliding with a file or with .git).",
+  "usage": "Build the captured definition a staged reference names over the held source, verifying it once and refusing a source that is not the one named.",
+  "typeOnly": false,
+  "importStatement": "import { stagedWorkspaceDefinition } from \"@b4run/workspace/node\"",
+  "signatures": [
+    "export declare function stagedWorkspaceDefinition(reference: StagedWorkspaceReference, source: SourceBundle): CapturedWorkspaceDefinition;"
+  ],
+  "links": {
+    "StagedWorkspaceReference": "/docs/api/workspace/StagedWorkspaceReference",
+    "SourceBundle": "/docs/api/workspace/~/node/SourceBundle",
+    "CapturedWorkspaceDefinition": "/docs/api/workspace/CapturedWorkspaceDefinition"
+  },
+  "parameters": [
+    {
+      "name": "reference",
+      "optional": false,
+      "type": "StagedWorkspaceReference",
+      "description": ""
+    },
+    {
+      "name": "source",
+      "optional": false,
+      "type": "SourceBundle",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "CapturedWorkspaceDefinition",
+  "examples": [],
+  "throws": []
+}

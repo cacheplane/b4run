@@ -1,0 +1,24 @@
+{
+  "id": "@b4run/sdk/agent-protocol#B4Run",
+  "name": "B4Run",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/B4Run",
+  "file": "symbols/sdk/~/agent-protocol/B4Run.json",
+  "source": "packages/sdk/src/agent-protocol/metadata.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { B4Run } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type B4Run = Run & {\n    readonly messages?: readonly B4Message[];\n    readonly metadata: Readonly<Record<string, unknown>> & {\n        readonly b4: RunMetadataV1;\n    };\n};"
+  ],
+  "links": {
+    "Run": "/docs/api/sdk/~/agent-protocol/Run",
+    "B4Message": "/docs/api/sdk/~/agent-protocol/B4Message",
+    "RunMetadataV1": "/docs/api/sdk/~/agent-protocol/RunMetadataV1"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

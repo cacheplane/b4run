@@ -1,0 +1,31 @@
+{
+  "id": "@b4run/core/node#discoverRoutes",
+  "name": "discoverRoutes",
+  "importPath": "@b4run/core/node",
+  "kind": "Function",
+  "href": "/docs/api/core/~/node/discoverRoutes",
+  "file": "symbols/core/~/node/discoverRoutes.json",
+  "source": "packages/core/src/discovery/discover-routes.ts",
+  "summary": "Discover filesystem routes.",
+  "typeOnly": false,
+  "importStatement": "import { discoverRoutes } from \"@b4run/core/node\"",
+  "signatures": [
+    "export declare function discoverRoutes(options?: DiscoverRoutesOptions): Promise<RouteManifest>;"
+  ],
+  "links": {
+    "DiscoverRoutesOptions": "/docs/api/core/DiscoverRoutesOptions",
+    "RouteManifest": "/docs/api/core/RouteManifest"
+  },
+  "parameters": [
+    {
+      "name": "options",
+      "optional": true,
+      "type": "DiscoverRoutesOptions",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "Promise<RouteManifest>",
+  "examples": [],
+  "throws": []
+}

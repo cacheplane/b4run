@@ -1,0 +1,26 @@
+{
+  "id": "@b4run/sdk/agent-protocol#AspToolContentBlock",
+  "name": "AspToolContentBlock",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/AspToolContentBlock",
+  "file": "symbols/sdk/~/agent-protocol/AspToolContentBlock.json",
+  "source": "packages/sdk/src/agent-protocol/types.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { AspToolContentBlock } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type AspToolContentBlock = AspToolCall | AspToolCallChunk | AspServerToolCall | AspServerToolCallChunk | AspServerToolResult;"
+  ],
+  "links": {
+    "AspToolCall": "/docs/api/sdk/~/agent-protocol/AspToolCall",
+    "AspToolCallChunk": "/docs/api/sdk/~/agent-protocol/AspToolCallChunk",
+    "AspServerToolCall": "/docs/api/sdk/~/agent-protocol/AspServerToolCall",
+    "AspServerToolCallChunk": "/docs/api/sdk/~/agent-protocol/AspServerToolCallChunk",
+    "AspServerToolResult": "/docs/api/sdk/~/agent-protocol/AspServerToolResult"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

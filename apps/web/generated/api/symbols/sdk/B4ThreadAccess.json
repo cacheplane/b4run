@@ -1,0 +1,24 @@
+{
+  "id": "@b4run/sdk#B4ThreadAccess",
+  "name": "B4ThreadAccess",
+  "importPath": "@b4run/sdk",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/B4ThreadAccess",
+  "file": "symbols/sdk/B4ThreadAccess.json",
+  "source": "packages/sdk/src/thread-access.ts",
+  "summary": "One action's handler. Sync-or-async on purpose: a handler that returns a plain object is resolved by the runtime with no microtask boundary, so a header-only policy costs nothing on the hot path. An async handler is equally correct — the runtime awaits it — and every gated endpoint is ordered so that awaiting here is safe.",
+  "usage": "Define one thread-access action handler.",
+  "typeOnly": true,
+  "importStatement": "import type { B4ThreadAccess } from \"@b4run/sdk\"",
+  "signatures": [
+    "export type B4ThreadAccess = (req: ThreadAccessRequest) => Promise<ThreadAccessResult> | ThreadAccessResult;"
+  ],
+  "links": {
+    "ThreadAccessRequest": "/docs/api/sdk/ThreadAccessRequest",
+    "ThreadAccessResult": "/docs/api/sdk/ThreadAccessResult"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

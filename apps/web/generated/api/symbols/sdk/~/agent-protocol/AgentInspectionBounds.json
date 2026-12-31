@@ -1,0 +1,45 @@
+{
+  "id": "@b4run/sdk/agent-protocol#AgentInspectionBounds",
+  "name": "AgentInspectionBounds",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/~/agent-protocol/AgentInspectionBounds",
+  "file": "symbols/sdk/~/agent-protocol/AgentInspectionBounds.json",
+  "source": "packages/sdk/src/agent-protocol/metadata.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { AgentInspectionBounds } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export interface AgentInspectionBounds {\n  readonly [key: string]: unknown;\n  readonly maxEntries: number;\n  readonly maxFileBytes: number;\n  readonly maxTotalBytes: number;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "IndexSignature",
+      "anchor": "member-IndexSignature",
+      "signature": "readonly [key: string]: unknown;",
+      "description": ""
+    },
+    {
+      "name": "maxEntries",
+      "anchor": "member-maxEntries",
+      "signature": "readonly maxEntries: number;",
+      "description": ""
+    },
+    {
+      "name": "maxFileBytes",
+      "anchor": "member-maxFileBytes",
+      "signature": "readonly maxFileBytes: number;",
+      "description": ""
+    },
+    {
+      "name": "maxTotalBytes",
+      "anchor": "member-maxTotalBytes",
+      "signature": "readonly maxTotalBytes: number;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

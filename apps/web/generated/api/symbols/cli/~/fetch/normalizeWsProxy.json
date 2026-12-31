@@ -1,0 +1,31 @@
+{
+  "id": "@b4run/cli/fetch#normalizeWsProxy",
+  "name": "normalizeWsProxy",
+  "importPath": "@b4run/cli/fetch",
+  "kind": "Function",
+  "href": "/docs/api/cli/~/fetch/normalizeWsProxy",
+  "file": "symbols/cli/~/fetch/normalizeWsProxy.json",
+  "source": "packages/cli/src/lib/runtime/postgres-driver.ts",
+  "summary": "Normalise a B4_PG_WS_PROXY value. @neondatabase/serverless builds the proxy URL itself — scheme from useSecureWebSocket, path from wsProxy(host, port) — so the value it needs is a bare host:port. People reasonably write ws://host:port, which used to fail deep inside the driver with a message that named neither the variable nor the format. Both spellings are accepted here; anything the driver would append itself (a path, a query) is rejected up front. An empty or whitespace-only value is \"unset\", which is what an empty B4_PG_WS_PROXY= line in an env file means in practice.",
+  "usage": "Normalize a `B4_PG_WS_PROXY` value (`host:port`, `ws://`, or `wss://`) into the address and TLS flag the neon driver needs.",
+  "typeOnly": false,
+  "importStatement": "import { normalizeWsProxy } from \"@b4run/cli/fetch\"",
+  "signatures": [
+    "export declare function normalizeWsProxy(value: string | undefined): WsProxyTarget | undefined;"
+  ],
+  "links": {
+    "WsProxyTarget": "/docs/api/cli/~/fetch/WsProxyTarget"
+  },
+  "parameters": [
+    {
+      "name": "value",
+      "optional": false,
+      "type": "string | undefined",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "WsProxyTarget | undefined",
+  "examples": [],
+  "throws": []
+}

@@ -1,0 +1,46 @@
+{
+  "id": "@b4run/cli/fetch#SerializedError",
+  "name": "SerializedError",
+  "importPath": "@b4run/cli/fetch",
+  "kind": "Interface",
+  "href": "/docs/api/cli/~/fetch/SerializedError",
+  "file": "symbols/cli/~/fetch/SerializedError.json",
+  "source": "packages/cli/src/lib/dev/runtime-error-report.ts",
+  "summary": "Operator-facing error reporting for the runtime's stderr lines. Every store failure on an edge or Vercel deploy reaches the same catch-all, and not every one of them is an Error. @neondatabase/serverless rejects a failed WebSocket connect with the socket's ErrorEvent: the message, the driver's code and the underlying Error (ECONNREFUSED, ENOTFOUND, a TLS failure) all live on properties — message, error — that String(event) never reads. What reached the log was [object ErrorEvent], and the only way to learn which host refused was to reproduce locally (#689). serializeError reads those properties off anything thrown — an Error, an ErrorEvent, a plain object, a primitive — and follows the nested chain (cause first, the DOM error property second) so a wrapped failure names its root. formatErrorChain renders that as one log line per link. Edge-safe on purpose: no node: import, nothing that needs a process global, so the generated stores.mjs can use it through @b4run/cli/fetch.",
+  "usage": "Describe one serialized error and its cause chain.",
+  "typeOnly": true,
+  "importStatement": "import type { SerializedError } from \"@b4run/cli/fetch\"",
+  "signatures": [
+    "export interface SerializedError {\n  readonly cause?: SerializedError;\n  readonly code?: string;\n  readonly message: string;\n  readonly name?: string;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "cause",
+      "anchor": "member-cause",
+      "signature": "readonly cause?: SerializedError;",
+      "description": ""
+    },
+    {
+      "name": "code",
+      "anchor": "member-code",
+      "signature": "readonly code?: string;",
+      "description": "A string or numeric `code` property, as the drivers set them."
+    },
+    {
+      "name": "message",
+      "anchor": "member-message",
+      "signature": "readonly message: string;",
+      "description": ""
+    },
+    {
+      "name": "name",
+      "anchor": "member-name",
+      "signature": "readonly name?: string;",
+      "description": "The constructor or `name`, omitted for a plain `Error` or plain object."
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

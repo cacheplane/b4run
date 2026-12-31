@@ -1,0 +1,35 @@
+{
+  "id": "@b4run/sdk/pure#pureRelative",
+  "name": "pureRelative",
+  "importPath": "@b4run/sdk/pure",
+  "kind": "Function",
+  "href": "/docs/api/sdk/~/pure/pureRelative",
+  "file": "symbols/sdk/~/pure/pureRelative.json",
+  "source": "packages/sdk/src/pure/path.ts",
+  "summary": "path.posix.relative parity. Both operands must be absolute (they run through pureResolve, which throws otherwise) — node would resolve a relative operand against the cwd this module does not have.",
+  "usage": "Compute one portable relative path.",
+  "typeOnly": false,
+  "importStatement": "import { pureRelative } from \"@b4run/sdk/pure\"",
+  "signatures": [
+    "export declare function pureRelative(from: string, to: string): string;"
+  ],
+  "links": {},
+  "parameters": [
+    {
+      "name": "from",
+      "optional": false,
+      "type": "string",
+      "description": ""
+    },
+    {
+      "name": "to",
+      "optional": false,
+      "type": "string",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "string",
+  "examples": [],
+  "throws": []
+}

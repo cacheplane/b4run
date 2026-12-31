@@ -1,0 +1,93 @@
+{
+  "id": "@b4run/ag-ui/view#TurnView",
+  "name": "TurnView",
+  "importPath": "@b4run/ag-ui/view",
+  "kind": "Interface",
+  "href": "/docs/api/ag-ui/~/view/TurnView",
+  "file": "symbols/ag-ui/~/view/TurnView.json",
+  "source": "packages/ag-ui/src/view/turns.ts",
+  "summary": "One turn: its run id, status, timing, steps, prose, unattached approvals, error and failure count (nested subagents included).",
+  "typeOnly": true,
+  "importStatement": "import type { TurnView } from \"@b4run/ag-ui/view\"",
+  "signatures": [
+    "export interface TurnView {\n  readonly answers?: Readonly<Record<string, B4AnswerAnnotations>>;\n  readonly approvals: readonly ApprovalView[];\n  readonly endedAt?: number;\n  readonly error?: string;\n  readonly failed: number;\n  readonly pendingSteps?: Readonly<Record<string, readonly B4ToolStepUpdate[]>>;\n  readonly runId: string;\n  readonly startedAt: number;\n  readonly status: TurnStatus;\n  readonly steps: readonly StepView[];\n  readonly text: string;\n}"
+  ],
+  "links": {
+    "B4AnswerAnnotations": "/docs/api/sdk/B4AnswerAnnotations",
+    "TurnStatus": "/docs/api/ag-ui/~/view/TurnStatus",
+    "StepView": "/docs/api/ag-ui/~/view/StepView",
+    "ApprovalView": "/docs/api/ag-ui/~/view/ApprovalView",
+    "B4ToolStepUpdate": "/docs/api/sdk/B4ToolStepUpdate"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "answers",
+      "anchor": "member-answers",
+      "signature": "readonly answers?: Readonly<Record<string, B4AnswerAnnotations>>;",
+      "description": "Answer annotations keyed by assistant message id; offsets remain message-local."
+    },
+    {
+      "name": "approvals",
+      "anchor": "member-approvals",
+      "signature": "readonly approvals: readonly ApprovalView[];",
+      "description": "Interrupts that named no step."
+    },
+    {
+      "name": "endedAt",
+      "anchor": "member-endedAt",
+      "signature": "readonly endedAt?: number;",
+      "description": ""
+    },
+    {
+      "name": "error",
+      "anchor": "member-error",
+      "signature": "readonly error?: string;",
+      "description": ""
+    },
+    {
+      "name": "failed",
+      "anchor": "member-failed",
+      "signature": "readonly failed: number;",
+      "description": "How many steps failed, nested subagents included."
+    },
+    {
+      "name": "pendingSteps",
+      "anchor": "member-pendingSteps",
+      "signature": "readonly pendingSteps?: Readonly<Record<string, readonly B4ToolStepUpdate[]>>;",
+      "description": "Internal: `b4.step` updates for calls this turn has not seen start, keyed\nby tool call id and applied in order at the call's `TOOL_CALL_START`.\nRenderers should ignore it."
+    },
+    {
+      "name": "runId",
+      "anchor": "member-runId",
+      "signature": "readonly runId: string;",
+      "description": "The run this turn is on; a resumed turn takes the resuming run's id."
+    },
+    {
+      "name": "startedAt",
+      "anchor": "member-startedAt",
+      "signature": "readonly startedAt: number;",
+      "description": ""
+    },
+    {
+      "name": "status",
+      "anchor": "member-status",
+      "signature": "readonly status: TurnStatus;",
+      "description": ""
+    },
+    {
+      "name": "steps",
+      "anchor": "member-steps",
+      "signature": "readonly steps: readonly StepView[];",
+      "description": ""
+    },
+    {
+      "name": "text",
+      "anchor": "member-text",
+      "signature": "readonly text: string;",
+      "description": "The assistant's prose for this turn (root) or the child's (nested), as a\nplain-text summary input — not a transcript. Messages are concatenated;\na message that begins after an earlier one (the translator starts a new\nmessage at each tool call) is separated from it by one `\"\\n\"`."
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

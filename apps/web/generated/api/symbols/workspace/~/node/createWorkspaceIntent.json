@@ -1,0 +1,32 @@
+{
+  "id": "@b4run/workspace/node#createWorkspaceIntent",
+  "name": "createWorkspaceIntent",
+  "importPath": "@b4run/workspace/node",
+  "kind": "Function",
+  "href": "/docs/api/workspace/~/node/createWorkspaceIntent",
+  "file": "symbols/workspace/~/node/createWorkspaceIntent.json",
+  "source": "packages/workspace/src/managed-workspace-node.ts",
+  "summary": "Create a canonical immutable intent bound to operation and environment.",
+  "typeOnly": false,
+  "importStatement": "import { createWorkspaceIntent } from \"@b4run/workspace/node\"",
+  "signatures": [
+    "export declare function createWorkspaceIntent(input: {\n    readonly operationId: string;\n    readonly installationId: string;\n    readonly threadId: string;\n    readonly definition: CapturedWorkspaceDefinition;\n    readonly environment: WorkspaceEnvironment;\n}): WorkspaceCreateIntent;"
+  ],
+  "links": {
+    "CapturedWorkspaceDefinition": "/docs/api/workspace/CapturedWorkspaceDefinition",
+    "WorkspaceEnvironment": "/docs/api/workspace/WorkspaceEnvironment",
+    "WorkspaceCreateIntent": "/docs/api/workspace/WorkspaceCreateIntent"
+  },
+  "parameters": [
+    {
+      "name": "input",
+      "optional": false,
+      "type": "{\n    readonly operationId: string;\n    readonly installationId: string;\n    readonly threadId: string;\n    readonly definition: CapturedWorkspaceDefinition;\n    readonly environment: WorkspaceEnvironment;\n}",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "WorkspaceCreateIntent",
+  "examples": [],
+  "throws": []
+}

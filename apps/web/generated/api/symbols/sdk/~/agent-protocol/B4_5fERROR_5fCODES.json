@@ -1,0 +1,20 @@
+{
+  "id": "@b4run/sdk/agent-protocol#B4_ERROR_CODES",
+  "name": "B4_ERROR_CODES",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "Variable",
+  "href": "/docs/api/sdk/~/agent-protocol/B4_5fERROR_5fCODES",
+  "file": "symbols/sdk/~/agent-protocol/B4_5fERROR_5fCODES.json",
+  "source": "packages/sdk/src/agent-protocol/errors.ts",
+  "summary": "Known B4 REST diagnostics; retained workspace/Store domain codes remain valid.",
+  "typeOnly": false,
+  "importStatement": "import { B4_ERROR_CODES } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export declare const B4_ERROR_CODES: readonly [\"malformed_json\", \"invalid_argument\", \"auth_required\", \"permission_denied\", \"not_found\", \"thread_exists\", \"thread_busy\", \"stale_generation\", \"incomplete_responses\", \"grant_invalid\", \"grant_expired\", \"approval_changed\", \"not_supported\", \"resync_required\", \"history_changed\", \"history_expired\", \"result_expired\", \"submission_conflict\", \"receipt_expired\", \"capacity_exceeded\", \"storage_unavailable\", \"submission_ambiguous\", \"submission_target_gone\", \"submission_already_accepted\", \"agent_required\", \"item_changed\", \"not_candidate\", \"memory_invariant_conflict\", \"idempotency_conflict\", \"precondition_failed\"];"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

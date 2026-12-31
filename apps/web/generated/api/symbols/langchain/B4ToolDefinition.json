@@ -1,0 +1,53 @@
+{
+  "id": "@b4run/langchain#B4ToolDefinition",
+  "name": "B4ToolDefinition",
+  "importPath": "@b4run/langchain",
+  "kind": "Interface",
+  "href": "/docs/api/langchain/B4ToolDefinition",
+  "file": "symbols/langchain/B4ToolDefinition.json",
+  "source": "packages/langchain/src/agent-adapter.ts",
+  "summary": "Describe a B4.run tool accepted by agent materialization.",
+  "typeOnly": true,
+  "importStatement": "import type { B4ToolDefinition } from \"@b4run/langchain\"",
+  "signatures": [
+    "export interface B4ToolDefinition {\n  readonly description?: string;\n  readonly name: string;\n  readonly returnDirect?: boolean;\n  readonly run: (input: unknown, context: {\n          readonly middleware?: Readonly<Record<string, unknown>>;\n          readonly principal?: import(\"@b4run/sdk\").B4Principal;\n          readonly signal: AbortSignal;\n          readonly toolCallId?: string;\n      }) => Promise<unknown> | unknown;\n  readonly schema?: unknown;\n}"
+  ],
+  "links": {
+    "B4Principal": "/docs/api/sdk/B4Principal"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "description",
+      "anchor": "member-description",
+      "signature": "readonly description?: string;",
+      "description": ""
+    },
+    {
+      "name": "name",
+      "anchor": "member-name",
+      "signature": "readonly name: string;",
+      "description": ""
+    },
+    {
+      "name": "returnDirect",
+      "anchor": "member-returnDirect",
+      "signature": "readonly returnDirect?: boolean;",
+      "description": "End the run on this tool's successful result; see the core `B4ToolDefinition`."
+    },
+    {
+      "name": "run",
+      "anchor": "member-run",
+      "signature": "readonly run: (input: unknown, context: {\n        readonly middleware?: Readonly<Record<string, unknown>>;\n        readonly principal?: import(\"@b4run/sdk\").B4Principal;\n        readonly signal: AbortSignal;\n        readonly toolCallId?: string;\n    }) => Promise<unknown> | unknown;",
+      "description": ""
+    },
+    {
+      "name": "schema",
+      "anchor": "member-schema",
+      "signature": "readonly schema?: unknown;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

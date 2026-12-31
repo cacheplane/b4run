@@ -1,0 +1,40 @@
+{
+  "id": "@b4run/cli/runtime#runMemoryCommand",
+  "name": "runMemoryCommand",
+  "importPath": "@b4run/cli/runtime",
+  "kind": "Function",
+  "href": "/docs/api/cli/~/runtime/runMemoryCommand",
+  "file": "symbols/cli/~/runtime/runMemoryCommand.json",
+  "source": "packages/cli/src/commands/memory.ts",
+  "summary": "Run the low-level memory command implementation.",
+  "typeOnly": false,
+  "importStatement": "import { runMemoryCommand } from \"@b4run/cli/runtime\"",
+  "signatures": [
+    "export declare function runMemoryCommand(argv: readonly string[], options: MemoryOptions, io: CommandIo): Promise<void>;"
+  ],
+  "links": {},
+  "parameters": [
+    {
+      "name": "argv",
+      "optional": false,
+      "type": "readonly string[]",
+      "description": ""
+    },
+    {
+      "name": "options",
+      "optional": false,
+      "type": "MemoryOptions",
+      "description": ""
+    },
+    {
+      "name": "io",
+      "optional": false,
+      "type": "CommandIo",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "Promise<void>",
+  "examples": [],
+  "throws": []
+}

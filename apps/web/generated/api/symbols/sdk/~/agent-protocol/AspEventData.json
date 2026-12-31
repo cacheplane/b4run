@@ -1,0 +1,31 @@
+{
+  "id": "@b4run/sdk/agent-protocol#AspEventData",
+  "name": "AspEventData",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/AspEventData",
+  "file": "symbols/sdk/~/agent-protocol/AspEventData.json",
+  "source": "packages/sdk/src/agent-protocol/types.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { AspEventData } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type AspEventData = AspLifecycleEvent | AspMessagesEvent | AspToolsEvent | AspInputEvent | AspInputAnsweredEvent | AspValuesEvent | AspUpdatesEvent | AspCheckpointsEvent | AspCustomEvent | AspTasksEvent;"
+  ],
+  "links": {
+    "AspLifecycleEvent": "/docs/api/sdk/~/agent-protocol/AspLifecycleEvent",
+    "AspMessagesEvent": "/docs/api/sdk/~/agent-protocol/AspMessagesEvent",
+    "AspToolsEvent": "/docs/api/sdk/~/agent-protocol/AspToolsEvent",
+    "AspInputEvent": "/docs/api/sdk/~/agent-protocol/AspInputEvent",
+    "AspInputAnsweredEvent": "/docs/api/sdk/~/agent-protocol/AspInputAnsweredEvent",
+    "AspValuesEvent": "/docs/api/sdk/~/agent-protocol/AspValuesEvent",
+    "AspUpdatesEvent": "/docs/api/sdk/~/agent-protocol/AspUpdatesEvent",
+    "AspCheckpointsEvent": "/docs/api/sdk/~/agent-protocol/AspCheckpointsEvent",
+    "AspCustomEvent": "/docs/api/sdk/~/agent-protocol/AspCustomEvent",
+    "AspTasksEvent": "/docs/api/sdk/~/agent-protocol/AspTasksEvent"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

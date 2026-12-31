@@ -1,0 +1,22 @@
+{
+  "id": "@b4run/ag-ui/view#Glyph",
+  "name": "Glyph",
+  "importPath": "@b4run/ag-ui/view",
+  "kind": "TypeAlias",
+  "href": "/docs/api/ag-ui/~/view/Glyph",
+  "file": "symbols/ag-ui/~/view/Glyph.json",
+  "source": "packages/ag-ui/src/view/activity-glyphs.ts",
+  "summary": "A glyph: a list of shapes.",
+  "typeOnly": true,
+  "importStatement": "import type { Glyph } from \"@b4run/ag-ui/view\"",
+  "signatures": [
+    "export type Glyph = readonly GlyphShape[];"
+  ],
+  "links": {
+    "GlyphShape": "/docs/api/ag-ui/~/view/GlyphShape"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

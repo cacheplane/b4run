@@ -1,0 +1,24 @@
+{
+  "id": "@b4run/sdk#createMemoryClientToolCallStore",
+  "name": "createMemoryClientToolCallStore",
+  "importPath": "@b4run/sdk",
+  "kind": "Function",
+  "href": "/docs/api/sdk/createMemoryClientToolCallStore",
+  "file": "symbols/sdk/createMemoryClientToolCallStore.json",
+  "source": "packages/sdk/src/client-tool-calls.ts",
+  "summary": "In-process store for tests and embedders. Not durable.",
+  "usage": "Create the in-process client tool call store used by tests and embedders.",
+  "typeOnly": false,
+  "importStatement": "import { createMemoryClientToolCallStore } from \"@b4run/sdk\"",
+  "signatures": [
+    "export declare function createMemoryClientToolCallStore(): ClientToolCallStore;"
+  ],
+  "links": {
+    "ClientToolCallStore": "/docs/api/sdk/ClientToolCallStore"
+  },
+  "parameters": [],
+  "members": [],
+  "returns": "ClientToolCallStore",
+  "examples": [],
+  "throws": []
+}

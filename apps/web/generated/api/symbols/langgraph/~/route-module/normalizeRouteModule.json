@@ -1,0 +1,36 @@
+{
+  "id": "@b4run/langgraph/route-module#normalizeRouteModule",
+  "name": "normalizeRouteModule",
+  "importPath": "@b4run/langgraph/route-module",
+  "kind": "Function",
+  "href": "/docs/api/langgraph/~/route-module/normalizeRouteModule",
+  "file": "symbols/langgraph/~/route-module/normalizeRouteModule.json",
+  "source": "packages/langgraph/src/route-module.ts",
+  "summary": "Produce a normalized route module.",
+  "typeOnly": false,
+  "importStatement": "import { normalizeRouteModule } from \"@b4run/langgraph/route-module\"",
+  "signatures": [
+    "export declare function normalizeRouteModule<TEntry>(module: RouteModule<TEntry> | (GraphRouteModule<TEntry> & WorkflowRouteModule<TEntry>)): NormalizedRouteModule<TEntry>;"
+  ],
+  "links": {
+    "RouteModule": "/docs/api/langgraph/~/route-module/RouteModule",
+    "GraphRouteModule": "/docs/api/langgraph/~/route-module/GraphRouteModule",
+    "WorkflowRouteModule": "/docs/api/langgraph/~/route-module/WorkflowRouteModule",
+    "NormalizedRouteModule": "/docs/api/langgraph/~/route-module/NormalizedRouteModule"
+  },
+  "parameters": [
+    {
+      "name": "module",
+      "optional": false,
+      "type": "RouteModule<TEntry> | (GraphRouteModule<TEntry> & WorkflowRouteModule<TEntry>)",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "NormalizedRouteModule<TEntry>",
+  "examples": [],
+  "throws": [],
+  "aliases": [
+    "/docs/api/langgraph/normalizeRouteModule"
+  ]
+}

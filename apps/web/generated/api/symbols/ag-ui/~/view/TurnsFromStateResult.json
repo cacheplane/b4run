@@ -1,0 +1,35 @@
+{
+  "id": "@b4run/ag-ui/view#TurnsFromStateResult",
+  "name": "TurnsFromStateResult",
+  "importPath": "@b4run/ag-ui/view",
+  "kind": "Interface",
+  "href": "/docs/api/ag-ui/~/view/TurnsFromStateResult",
+  "file": "symbols/ag-ui/~/view/TurnsFromStateResult.json",
+  "source": "packages/ag-ui/src/view/turns-from-state.ts",
+  "summary": "The rebuilt TurnsView plus warnings.",
+  "typeOnly": true,
+  "importStatement": "import type { TurnsFromStateResult } from \"@b4run/ag-ui/view\"",
+  "signatures": [
+    "export interface TurnsFromStateResult {\n  readonly turns: TurnsView;\n  readonly warnings: readonly string[];\n}"
+  ],
+  "links": {
+    "TurnsView": "/docs/api/ag-ui/~/view/TurnsView"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "turns",
+      "anchor": "member-turns",
+      "signature": "readonly turns: TurnsView;",
+      "description": ""
+    },
+    {
+      "name": "warnings",
+      "anchor": "member-warnings",
+      "signature": "readonly warnings: readonly string[];",
+      "description": "One line per reason: an unattached or missing child namespace, a malformed\nmessage, stamp or turn end, a clamped clock, a rejected input shape — and\none aggregated line per reason for the tool calls whose `b4_step` was\nmissing or malformed."
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

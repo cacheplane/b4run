@@ -1,0 +1,26 @@
+{
+  "id": "@b4run/cli/runtime#MaterializeResolvedRouteGraphOptions",
+  "name": "MaterializeResolvedRouteGraphOptions",
+  "importPath": "@b4run/cli/runtime",
+  "kind": "TypeAlias",
+  "href": "/docs/api/cli/~/runtime/MaterializeResolvedRouteGraphOptions",
+  "file": "symbols/cli/~/runtime/MaterializeResolvedRouteGraphOptions.json",
+  "source": "packages/cli/src/lib/runtime/execute-route-core.ts",
+  "summary": "Configure route graph materialization.",
+  "typeOnly": true,
+  "importStatement": "import type { MaterializeResolvedRouteGraphOptions } from \"@b4run/cli/runtime\"",
+  "signatures": [
+    "export type MaterializeResolvedRouteGraphOptions = Omit<BootResolvedInstances, \"checkpointer\"> & {\n    readonly responseFormat?: JsonSchemaResponseFormat;\n    readonly appRoot: string;\n    readonly checkpointer?: BaseCheckpointSaver;\n    readonly middlewareContext?: Readonly<Record<string, unknown>>;\n    readonly principal?: B4Principal;\n    readonly routeFile: string;\n    readonly routeId: string;\n    readonly routePath: string;\n    readonly sandboxManager?: SandboxManager;\n    readonly sandboxThreadId?: string;\n    readonly signal?: AbortSignal;\n    readonly stopSignal?: AbortSignal;\n    readonly threadId?: string;\n    readonly clientTools?: readonly ClientToolDefinition[];\n};"
+  ],
+  "links": {
+    "BootResolvedInstances": "/docs/api/cli/~/fetch/BootResolvedInstances",
+    "JsonSchemaResponseFormat": "/docs/api/langchain/JsonSchemaResponseFormat",
+    "B4Principal": "/docs/api/sdk/B4Principal",
+    "SandboxManager": "/docs/api/cli/~/runtime/SandboxManager",
+    "ClientToolDefinition": "/docs/api/core/ClientToolDefinition"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

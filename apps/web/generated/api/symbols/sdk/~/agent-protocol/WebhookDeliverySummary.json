@@ -1,0 +1,33 @@
+{
+  "id": "@b4run/sdk/agent-protocol#WebhookDeliverySummary",
+  "name": "WebhookDeliverySummary",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/~/agent-protocol/WebhookDeliverySummary",
+  "file": "symbols/sdk/~/agent-protocol/WebhookDeliverySummary.json",
+  "source": "packages/sdk/src/agent-protocol/metadata.ts",
+  "summary": "Counts durably reserved/started attempts, including in-flight work, from zero to five. Omitted when no callback was accepted or its delivery record has expired.",
+  "typeOnly": true,
+  "importStatement": "import type { WebhookDeliverySummary } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export interface WebhookDeliverySummary {\n  readonly attempts: number;\n  readonly state: \"pending\" | \"delivered\" | \"failed\";\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "attempts",
+      "anchor": "member-attempts",
+      "signature": "readonly attempts: number;",
+      "description": ""
+    },
+    {
+      "name": "state",
+      "anchor": "member-state",
+      "signature": "readonly state: \"pending\" | \"delivered\" | \"failed\";",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

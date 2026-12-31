@@ -1,0 +1,21 @@
+{
+  "id": "@b4run/workspace/node#MAX_THREAD_SANDBOX_RECORD_BYTES",
+  "name": "MAX_THREAD_SANDBOX_RECORD_BYTES",
+  "importPath": "@b4run/workspace/node",
+  "kind": "Variable",
+  "href": "/docs/api/workspace/~/node/MAX_5fTHREAD_5fSANDBOX_5fRECORD_5fBYTES",
+  "file": "symbols/workspace/~/node/MAX_5fTHREAD_5fSANDBOX_5fRECORD_5fBYTES.json",
+  "source": "packages/workspace/src/thread-sandbox.ts",
+  "summary": "The largest a thread's stored record may be, as UTF-8 JSON. A policy can pass every per-field bound (256 variables of 32768 characters) and still exceed it, so the manager checks the resolved record against this before any provider call, and the store refuses anything larger.",
+  "usage": "Bound a thread-sandbox record's stored size; a larger record is refused at first admission.",
+  "typeOnly": false,
+  "importStatement": "import { MAX_THREAD_SANDBOX_RECORD_BYTES } from \"@b4run/workspace/node\"",
+  "signatures": [
+    "export declare const MAX_THREAD_SANDBOX_RECORD_BYTES: number;"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

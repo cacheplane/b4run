@@ -1,0 +1,50 @@
+{
+  "id": "@b4run/sdk#MiddlewareDefinition",
+  "name": "MiddlewareDefinition",
+  "importPath": "@b4run/sdk",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/MiddlewareDefinition",
+  "file": "symbols/sdk/MiddlewareDefinition.json",
+  "source": "packages/sdk/src/middleware.ts",
+  "summary": "The lifecycle form of a middleware: a handle plus optional setup and dispose hooks for resources that outlive one request, such as a database pool. Keep the resource in a module-scope variable; setup opens it and dispose releases it.",
+  "usage": "Define middleware with `setup`, `dispose`, `handle`, and `after`.",
+  "typeOnly": true,
+  "importStatement": "import type { MiddlewareDefinition } from \"@b4run/sdk\"",
+  "signatures": [
+    "export interface MiddlewareDefinition {\n  readonly after?: MiddlewareAfterHook;\n  readonly dispose?: () => Promise<void> | void;\n  readonly handle: MiddlewareHandler;\n  readonly setup?: (ctx: MiddlewareSetupContext) => Promise<void> | void;\n}"
+  ],
+  "links": {
+    "MiddlewareSetupContext": "/docs/api/sdk/MiddlewareSetupContext",
+    "MiddlewareHandler": "/docs/api/sdk/MiddlewareHandler",
+    "MiddlewareAfterHook": "/docs/api/sdk/MiddlewareAfterHook"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "after",
+      "anchor": "member-after",
+      "signature": "readonly after?: MiddlewareAfterHook;",
+      "description": "Runs once per AG-UI run (`POST /agui/:routeId`), after the agent's final\nassistant message is known and before the client sees it: the final\nmessage's `TEXT_MESSAGE_*` events and `RUN_FINISHED` are emitted only once\nthe hook has answered. It receives the context `handle` allowed for the\nrequest, so validation that used to live in a tool can run on the model's\nactual final message instead. Return nothing to keep the message, a\n`{ finalMessage }` to replace it, or `reject(...)` to end the run with a\n`RUN_ERROR` (code `middleware_rejected`). A thrown error also ends the run\nwith a `RUN_ERROR` carrying its message.\n\nThe trade-off: with this hook defined, the final assistant message is\nbuffered on the server and delivered whole rather than token by token.\nText the model emits before a tool call still streams live, because a\ntool call proves it was not the final message. A run that parks on a\nhuman-in-the-loop interrupt does not run the hook; the resume that\ncompletes it does."
+    },
+    {
+      "name": "dispose",
+      "anchor": "member-dispose",
+      "signature": "readonly dispose?: () => Promise<void> | void;",
+      "description": "Runs once from the runtime's shutdown path (`SIGTERM`/`SIGINT` on the Node\ntargets), after in-flight requests have drained. Invoked when there is no\n`setup`, or after a `setup` that completed successfully; never for a\n`setup` that did not run or only ever failed. Edge/Hono builds have no\nshutdown hook, so it is not invoked there."
+    },
+    {
+      "name": "handle",
+      "anchor": "member-handle",
+      "signature": "readonly handle: MiddlewareHandler;",
+      "description": "The per-request decision."
+    },
+    {
+      "name": "setup",
+      "anchor": "member-setup",
+      "signature": "readonly setup?: (ctx: MiddlewareSetupContext) => Promise<void> | void;",
+      "description": "Runs at most once per runtime, lazily, before the first request this\nmiddleware gates. Concurrent first requests share one in-flight call. A\nrejection fails only the request that awaited it and is retried by the\nnext one, so a transient outage never poisons the process. `handle` is\nnever called before `setup` has succeeded."
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

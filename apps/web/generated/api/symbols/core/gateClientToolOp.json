@@ -1,0 +1,37 @@
+{
+  "id": "@b4run/core#gateClientToolOp",
+  "name": "gateClientToolOp",
+  "importPath": "@b4run/core",
+  "kind": "Function",
+  "href": "/docs/api/core/gateClientToolOp",
+  "file": "symbols/core/gateClientToolOp.json",
+  "source": "packages/core/src/capabilities/client-tools.ts",
+  "summary": "Allow unless the operator said otherwise under the clientTool key. Deliberately not gateToolOp: that matches tool:<name>, and a caller-named tool must never inherit an approval granted to the server's own tool of the same name. always is never offered: its pattern would be a caller-authored string persisted into the operator's permissions. Mode: bypass allows. non-interactive also allows an unmatched name — unlike gateToolOp, which fails closed there, this gate never prompts, so there is no prompt whose absence could fail closed; only an explicit deny refuses.",
+  "usage": "Gate a client tool call under the `clientTool` permission key.",
+  "typeOnly": false,
+  "importStatement": "import { gateClientToolOp } from \"@b4run/core\"",
+  "signatures": [
+    "export declare function gateClientToolOp(permissions: PermissionsStore | undefined, name: string): Promise<GateResult>;"
+  ],
+  "links": {
+    "PermissionsStore": "/docs/api/permissions/PermissionsStore"
+  },
+  "parameters": [
+    {
+      "name": "permissions",
+      "optional": false,
+      "type": "PermissionsStore | undefined",
+      "description": ""
+    },
+    {
+      "name": "name",
+      "optional": false,
+      "type": "string",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "Promise<GateResult>",
+  "examples": [],
+  "throws": []
+}

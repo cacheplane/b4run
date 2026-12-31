@@ -1,0 +1,23 @@
+{
+  "id": "@b4run/core#createSubagentsMarker",
+  "name": "createSubagentsMarker",
+  "importPath": "@b4run/core",
+  "kind": "Function",
+  "href": "/docs/api/core/createSubagentsMarker",
+  "file": "symbols/core/createSubagentsMarker.json",
+  "source": "packages/core/src/capabilities/built-in/subagents.ts",
+  "summary": "Create the subagents capability marker.",
+  "typeOnly": false,
+  "importStatement": "import { createSubagentsMarker } from \"@b4run/core\"",
+  "signatures": [
+    "export declare function createSubagentsMarker(): CapabilityMarker;"
+  ],
+  "links": {
+    "CapabilityMarker": "/docs/api/core/CapabilityMarker"
+  },
+  "parameters": [],
+  "members": [],
+  "returns": "CapabilityMarker",
+  "examples": [],
+  "throws": []
+}

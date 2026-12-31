@@ -1,0 +1,42 @@
+{
+  "id": "@b4run/memory#MemoryMutationError",
+  "name": "MemoryMutationError",
+  "importPath": "@b4run/memory",
+  "kind": "Class",
+  "href": "/docs/api/memory/MemoryMutationError",
+  "file": "symbols/memory/MemoryMutationError.json",
+  "source": "packages/memory/src/approval.ts",
+  "summary": "Report a domain error code and status.",
+  "typeOnly": false,
+  "importStatement": "import { MemoryMutationError } from \"@b4run/memory\"",
+  "signatures": [
+    "export declare class MemoryMutationError extends Error {\n  constructor(status: number, code: string, message: string);\n  readonly code: string;\n  readonly status: number;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "constructor",
+      "anchor": "member-constructor",
+      "signature": "constructor(status: number, code: string, message: string);",
+      "description": "Constructs a new instance of the `MemoryMutationError` class"
+    },
+    {
+      "name": "code",
+      "anchor": "member-code",
+      "signature": "readonly code: string;",
+      "description": ""
+    },
+    {
+      "name": "status",
+      "anchor": "member-status",
+      "signature": "readonly status: number;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": [],
+  "aliases": [
+    "/docs/api/memory/~/reconcile/MemoryMutationError"
+  ]
+}

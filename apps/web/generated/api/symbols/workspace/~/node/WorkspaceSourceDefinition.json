@@ -1,0 +1,48 @@
+{
+  "id": "@b4run/workspace/node#WorkspaceSourceDefinition",
+  "name": "WorkspaceSourceDefinition",
+  "importPath": "@b4run/workspace/node",
+  "kind": "Interface",
+  "href": "/docs/api/workspace/~/node/WorkspaceSourceDefinition",
+  "file": "symbols/workspace/~/node/WorkspaceSourceDefinition.json",
+  "source": "packages/workspace/src/source-capture.ts",
+  "summary": "Declare source files to capture from an application tree.",
+  "typeOnly": true,
+  "importStatement": "import type { WorkspaceSourceDefinition } from \"@b4run/workspace/node\"",
+  "signatures": [
+    "export interface WorkspaceSourceDefinition {\n  readonly directory: string;\n  readonly excludeDirectories?: readonly string[];\n  readonly files?: readonly ({\n          readonly path: string;\n          readonly file: string;\n      } | {\n          readonly path: string;\n          readonly text: string;\n          readonly executable?: boolean;\n      })[];\n  readonly include: readonly string[];\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "directory",
+      "anchor": "member-directory",
+      "signature": "readonly directory: string;",
+      "description": ""
+    },
+    {
+      "name": "excludeDirectories",
+      "anchor": "member-excludeDirectories",
+      "signature": "readonly excludeDirectories?: readonly string[];",
+      "description": ""
+    },
+    {
+      "name": "files",
+      "anchor": "member-files",
+      "signature": "readonly files?: readonly ({\n        readonly path: string;\n        readonly file: string;\n    } | {\n        readonly path: string;\n        readonly text: string;\n        readonly executable?: boolean;\n    })[];",
+      "description": ""
+    },
+    {
+      "name": "include",
+      "anchor": "member-include",
+      "signature": "readonly include: readonly string[];",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": [],
+  "aliases": [
+    "/docs/api/workspace/WorkspaceSourceDefinition"
+  ]
+}

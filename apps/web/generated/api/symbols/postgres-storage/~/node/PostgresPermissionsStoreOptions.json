@@ -1,0 +1,40 @@
+{
+  "id": "@b4run/postgres-storage/node#PostgresPermissionsStoreOptions",
+  "name": "PostgresPermissionsStoreOptions",
+  "importPath": "@b4run/postgres-storage/node",
+  "kind": "Interface",
+  "href": "/docs/api/postgres-storage/~/node/PostgresPermissionsStoreOptions",
+  "file": "symbols/postgres-storage/~/node/PostgresPermissionsStoreOptions.json",
+  "source": "packages/postgres-storage/src/permissions.ts",
+  "summary": "Re-export permissions options.",
+  "typeOnly": true,
+  "importStatement": "import type { PostgresPermissionsStoreOptions } from \"@b4run/postgres-storage/node\"",
+  "signatures": [
+    "export interface PostgresPermissionsStoreOptions extends PostgresStoreOptions {\n  readonly config?: PermissionsFile;\n  readonly mode?: PermissionMode;\n}"
+  ],
+  "links": {
+    "PostgresStoreOptions": "/docs/api/postgres-storage/~/node/PostgresStoreOptions",
+    "PermissionsFile": "/docs/api/permissions/PermissionsFile",
+    "PermissionMode": "/docs/api/permissions/PermissionMode"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "config",
+      "anchor": "member-config",
+      "signature": "readonly config?: PermissionsFile;",
+      "description": "Config-seeded allow/deny lists (from `b4.config.ts`). Applied in memory\non every construction and NEVER written to Postgres — config is the source\nof truth for itself, exactly as in the file-backed store."
+    },
+    {
+      "name": "mode",
+      "anchor": "member-mode",
+      "signature": "readonly mode?: PermissionMode;",
+      "description": "Resolved permission mode. Defaults to `interactive`."
+    }
+  ],
+  "examples": [],
+  "throws": [],
+  "aliases": [
+    "/docs/api/postgres-storage/PostgresPermissionsStoreOptions"
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "id": "@b4run/sdk/agent-protocol#RunCancelQuery",
+  "name": "RunCancelQuery",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/~/agent-protocol/RunCancelQuery",
+  "file": "symbols/sdk/~/agent-protocol/RunCancelQuery.json",
+  "source": "packages/sdk/src/agent-protocol/metadata.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { RunCancelQuery } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export interface RunCancelQuery {\n  readonly [key: string]: unknown;\n  readonly action?: \"interrupt\" | \"rollback\";\n  readonly wait?: boolean;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "IndexSignature",
+      "anchor": "member-IndexSignature",
+      "signature": "readonly [key: string]: unknown;",
+      "description": ""
+    },
+    {
+      "name": "action",
+      "anchor": "member-action",
+      "signature": "readonly action?: \"interrupt\" | \"rollback\";",
+      "description": ""
+    },
+    {
+      "name": "wait",
+      "anchor": "member-wait",
+      "signature": "readonly wait?: boolean;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

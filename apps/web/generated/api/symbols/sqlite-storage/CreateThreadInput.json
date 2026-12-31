@@ -1,0 +1,33 @@
+{
+  "id": "@b4run/sqlite-storage#CreateThreadInput",
+  "name": "CreateThreadInput",
+  "importPath": "@b4run/sqlite-storage",
+  "kind": "Interface",
+  "href": "/docs/api/sqlite-storage/CreateThreadInput",
+  "file": "symbols/sqlite-storage/CreateThreadInput.json",
+  "source": "packages/sqlite-storage/src/threads/store.ts",
+  "summary": "Supply an optional thread ID and metadata.",
+  "typeOnly": true,
+  "importStatement": "import type { CreateThreadInput } from \"@b4run/sqlite-storage\"",
+  "signatures": [
+    "export interface CreateThreadInput {\n  readonly metadata?: Record<string, unknown>;\n  readonly thread_id?: string;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "metadata",
+      "anchor": "member-metadata",
+      "signature": "readonly metadata?: Record<string, unknown>;",
+      "description": ""
+    },
+    {
+      "name": "thread_id",
+      "anchor": "member-thread_5fid",
+      "signature": "readonly thread_id?: string;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

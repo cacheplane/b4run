@@ -1,0 +1,20 @@
+{
+  "id": "@b4run/sdk/agent-protocol#AspTextDelta",
+  "name": "AspTextDelta",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/AspTextDelta",
+  "file": "symbols/sdk/~/agent-protocol/AspTextDelta.json",
+  "source": "packages/sdk/src/agent-protocol/types.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { AspTextDelta } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type AspTextDelta = {\n    readonly type: \"text-delta\";\n    readonly text: string;\n    readonly [key: string]: unknown;\n};"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

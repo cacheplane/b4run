@@ -1,0 +1,29 @@
+{
+  "id": "@b4run/cli/fetch#formatErrorChain",
+  "name": "formatErrorChain",
+  "importPath": "@b4run/cli/fetch",
+  "kind": "Function",
+  "href": "/docs/api/cli/~/fetch/formatErrorChain",
+  "file": "symbols/cli/~/fetch/formatErrorChain.json",
+  "source": "packages/cli/src/lib/dev/runtime-error-report.ts",
+  "summary": "One line for the failure, then one indented caused by: line per link of the chain, so the operator sees the root — the refused host, the DNS failure — under the wrapper that surfaced it.",
+  "usage": "Render a thrown value and its cause chain as operator-readable log lines.",
+  "typeOnly": false,
+  "importStatement": "import { formatErrorChain } from \"@b4run/cli/fetch\"",
+  "signatures": [
+    "export declare function formatErrorChain(error: unknown): string;"
+  ],
+  "links": {},
+  "parameters": [
+    {
+      "name": "error",
+      "optional": false,
+      "type": "unknown",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "string",
+  "examples": [],
+  "throws": []
+}

@@ -1,0 +1,39 @@
+{
+  "id": "@b4run/ag-ui/view#pendingApprovals",
+  "name": "pendingApprovals",
+  "importPath": "@b4run/ag-ui/view",
+  "kind": "Function",
+  "href": "/docs/api/ag-ui/~/view/pendingApprovals",
+  "file": "symbols/ag-ui/~/view/pendingApprovals.json",
+  "source": "packages/ag-ui/src/view/activity-lookup.ts",
+  "summary": "The approval cards an awaiting thread shows, read from the turns alone (for a host whose chat framework has no interrupt API): every awaiting step's approval in the last turn and its paused subagents, in step order, then the interrupts that named no step. Empty unless the last turn is awaiting.",
+  "usage": "The approval cards an awaiting thread shows, read from its turns alone: every awaiting step's approval in the last turn and its paused subagents, then the interrupts that named no step.",
+  "typeOnly": false,
+  "importStatement": "import { pendingApprovals } from \"@b4run/ag-ui/view\"",
+  "signatures": [
+    "export declare function pendingApprovals(turns: TurnsView, labels: StepLabelOverrides | undefined): readonly PendingApproval[];"
+  ],
+  "links": {
+    "TurnsView": "/docs/api/ag-ui/~/view/TurnsView",
+    "StepLabelOverrides": "/docs/api/ag-ui/~/view/StepLabelOverrides",
+    "PendingApproval": "/docs/api/ag-ui/~/view/PendingApproval"
+  },
+  "parameters": [
+    {
+      "name": "turns",
+      "optional": false,
+      "type": "TurnsView",
+      "description": ""
+    },
+    {
+      "name": "labels",
+      "optional": false,
+      "type": "StepLabelOverrides | undefined",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "readonly PendingApproval[]",
+  "examples": [],
+  "throws": []
+}

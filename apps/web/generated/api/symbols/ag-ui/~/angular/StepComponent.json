@@ -1,0 +1,48 @@
+{
+  "id": "@b4run/ag-ui/angular#StepComponent",
+  "name": "StepComponent",
+  "importPath": "@b4run/ag-ui/angular",
+  "kind": "Class",
+  "href": "/docs/api/ag-ui/~/angular/StepComponent",
+  "file": "symbols/ag-ui/~/angular/StepComponent.json",
+  "source": "packages/ag-ui/src/angular/lib/step.component.ts",
+  "summary": "One tool call as a sentence; opens to its inputs and output. Attaches to the contract's own li (<li b4-step [step]=\"…\">), so the list keeps its ol > li structure.",
+  "usage": "`<li b4-step [step]>`: one tool call as a sentence; opens to its inputs and output.",
+  "typeOnly": false,
+  "importStatement": "import { StepComponent } from \"@b4run/ag-ui/angular\"",
+  "signatures": [
+    "export declare class StepComponent {\n  readonly labels: import(\"@angular/core\").InputSignal<Readonly<Record<string, import(\"@b4run/ag-ui/view\").StepLabelOverride>> | undefined>;\n  readonly now: import(\"@angular/core\").InputSignal<() => number>;\n  readonly renderStep: import(\"@angular/core\").InputSignal<Readonly<Record<string, Type<unknown>>> | undefined>;\n  readonly step: import(\"@angular/core\").InputSignal<ToolStep>;\n}"
+  ],
+  "links": {
+    "ToolStep": "/docs/api/ag-ui/~/view/ToolStep"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "labels",
+      "anchor": "member-labels",
+      "signature": "readonly labels: import(\"@angular/core\").InputSignal<Readonly<Record<string, import(\"@b4run/ag-ui/view\").StepLabelOverride>> | undefined>;",
+      "description": ""
+    },
+    {
+      "name": "now",
+      "anchor": "member-now",
+      "signature": "readonly now: import(\"@angular/core\").InputSignal<() => number>;",
+      "description": "The clock; defaults to `Date.now`. Inject in tests."
+    },
+    {
+      "name": "renderStep",
+      "anchor": "member-renderStep",
+      "signature": "readonly renderStep: import(\"@angular/core\").InputSignal<Readonly<Record<string, Type<unknown>>> | undefined>;",
+      "description": ""
+    },
+    {
+      "name": "step",
+      "anchor": "member-step",
+      "signature": "readonly step: import(\"@angular/core\").InputSignal<ToolStep>;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

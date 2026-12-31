@@ -1,0 +1,23 @@
+{
+  "id": "@b4run/core#BuildTargetName",
+  "name": "BuildTargetName",
+  "importPath": "@b4run/core",
+  "kind": "TypeAlias",
+  "href": "/docs/api/core/BuildTargetName",
+  "file": "symbols/core/BuildTargetName.json",
+  "source": "packages/core/src/build-targets.ts",
+  "summary": "A known b4 build target name. See BUILD_TARGET_NAMES.",
+  "usage": "Name the known `b4 build` targets as a union (`\"node\" | \"langsmith\" | \"hono\" | \"vercel\"`); types `build.targets`.",
+  "typeOnly": true,
+  "importStatement": "import type { BuildTargetName } from \"@b4run/core\"",
+  "signatures": [
+    "export type BuildTargetName = (typeof BUILD_TARGET_NAMES)[number];"
+  ],
+  "links": {
+    "BUILD_TARGET_NAMES": "/docs/api/core/BUILD_5fTARGET_5fNAMES"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

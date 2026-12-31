@@ -1,0 +1,31 @@
+{
+  "id": "@b4run/ag-ui/view#subagentRowState",
+  "name": "subagentRowState",
+  "importPath": "@b4run/ag-ui/view",
+  "kind": "Function",
+  "href": "/docs/api/ag-ui/~/view/subagentRowState",
+  "file": "symbols/ag-ui/~/view/subagentRowState.json",
+  "source": "packages/ag-ui/src/view/activity-format.ts",
+  "summary": "The data-state of a subagent's row.",
+  "usage": "A subagent row's `data-state`; a paused subagent reads as awaiting.",
+  "typeOnly": false,
+  "importStatement": "import { subagentRowState } from \"@b4run/ag-ui/view\"",
+  "signatures": [
+    "export declare function subagentRowState(status: SubagentStep[\"status\"]): (typeof SUBAGENT_ROW_STATE)[keyof typeof SUBAGENT_ROW_STATE];"
+  ],
+  "links": {
+    "SubagentStep": "/docs/api/ag-ui/~/view/SubagentStep"
+  },
+  "parameters": [
+    {
+      "name": "status",
+      "optional": false,
+      "type": "SubagentStep[\"status\"]",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "(typeof SUBAGENT_ROW_STATE)[keyof typeof SUBAGENT_ROW_STATE]",
+  "examples": [],
+  "throws": []
+}

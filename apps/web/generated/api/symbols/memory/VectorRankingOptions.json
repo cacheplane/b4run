@@ -1,0 +1,57 @@
+{
+  "id": "@b4run/memory#VectorRankingOptions",
+  "name": "VectorRankingOptions",
+  "importPath": "@b4run/memory",
+  "kind": "Interface",
+  "href": "/docs/api/memory/VectorRankingOptions",
+  "file": "symbols/memory/VectorRankingOptions.json",
+  "source": "packages/memory/src/types.ts",
+  "summary": "Configure vector recall.",
+  "typeOnly": true,
+  "importStatement": "import type { VectorRankingOptions } from \"@b4run/memory\"",
+  "signatures": [
+    "export interface VectorRankingOptions {\n  readonly confidenceWeight?: number;\n  readonly recencyHalfLifeMs?: number;\n  readonly recencyWeight?: number;\n  readonly rrfK?: number;\n  readonly vectorK?: number;\n  readonly weights?: {\n          readonly keyword?: number;\n          readonly vector?: number;\n      };\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "confidenceWeight",
+      "anchor": "member-confidenceWeight",
+      "signature": "readonly confidenceWeight?: number;",
+      "description": ""
+    },
+    {
+      "name": "recencyHalfLifeMs",
+      "anchor": "member-recencyHalfLifeMs",
+      "signature": "readonly recencyHalfLifeMs?: number;",
+      "description": ""
+    },
+    {
+      "name": "recencyWeight",
+      "anchor": "member-recencyWeight",
+      "signature": "readonly recencyWeight?: number;",
+      "description": ""
+    },
+    {
+      "name": "rrfK",
+      "anchor": "member-rrfK",
+      "signature": "readonly rrfK?: number;",
+      "description": ""
+    },
+    {
+      "name": "vectorK",
+      "anchor": "member-vectorK",
+      "signature": "readonly vectorK?: number;",
+      "description": ""
+    },
+    {
+      "name": "weights",
+      "anchor": "member-weights",
+      "signature": "readonly weights?: {\n        readonly keyword?: number;\n        readonly vector?: number;\n    };",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

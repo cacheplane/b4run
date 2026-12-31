@@ -1,0 +1,23 @@
+{
+  "id": "@b4run/sdk/agent-protocol#AspMessageStartData",
+  "name": "AspMessageStartData",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/AspMessageStartData",
+  "file": "symbols/sdk/~/agent-protocol/AspMessageStartData.json",
+  "source": "packages/sdk/src/agent-protocol/types.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { AspMessageStartData } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type AspMessageStartData = {\n    readonly event: \"message-start\";\n    readonly role: AspMessageRole;\n    readonly id: string;\n    readonly metadata?: AspMessageMetadata;\n    readonly [key: string]: unknown;\n};"
+  ],
+  "links": {
+    "AspMessageRole": "/docs/api/sdk/~/agent-protocol/AspMessageRole",
+    "AspMessageMetadata": "/docs/api/sdk/~/agent-protocol/AspMessageMetadata"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

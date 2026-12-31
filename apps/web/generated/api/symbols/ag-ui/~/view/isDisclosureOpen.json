@@ -1,0 +1,37 @@
+{
+  "id": "@b4run/ag-ui/view#isDisclosureOpen",
+  "name": "isDisclosureOpen",
+  "importPath": "@b4run/ag-ui/view",
+  "kind": "Function",
+  "href": "/docs/api/ag-ui/~/view/isDisclosureOpen",
+  "file": "symbols/ag-ui/~/view/isDisclosureOpen.json",
+  "source": "packages/ag-ui/src/view/activity-disclosure.ts",
+  "summary": "Whether the disclosure is open: the user's choice, else automation's autoOpen.",
+  "usage": "Whether a disclosure is open: the user's choice, else automation's.",
+  "typeOnly": false,
+  "importStatement": "import { isDisclosureOpen } from \"@b4run/ag-ui/view\"",
+  "signatures": [
+    "export declare function isDisclosureOpen(memory: DisclosureMemory, autoOpen: boolean): boolean;"
+  ],
+  "links": {
+    "DisclosureMemory": "/docs/api/ag-ui/~/view/DisclosureMemory"
+  },
+  "parameters": [
+    {
+      "name": "memory",
+      "optional": false,
+      "type": "DisclosureMemory",
+      "description": ""
+    },
+    {
+      "name": "autoOpen",
+      "optional": false,
+      "type": "boolean",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "boolean",
+  "examples": [],
+  "throws": []
+}

@@ -1,0 +1,40 @@
+{
+  "id": "@b4run/cli/testing#expectMeta",
+  "name": "expectMeta",
+  "importPath": "@b4run/cli/testing",
+  "kind": "Function",
+  "href": "/docs/api/cli/~/testing/expectMeta",
+  "file": "symbols/cli/~/testing/expectMeta.json",
+  "source": "packages/sdk/src/testing/index.ts",
+  "summary": "Deprecated alias of @b4run/sdk/testing expectMeta.",
+  "typeOnly": false,
+  "importStatement": "import { expectMeta } from \"@b4run/cli/testing\"",
+  "signatures": [
+    "export declare function expectMeta(result: RuntimeExecutionResult, expected: RuntimeMetaExpectation): void;"
+  ],
+  "links": {
+    "RuntimeExecutionResult": "/docs/api/sdk/~/testing/RuntimeExecutionResult",
+    "RuntimeMetaExpectation": "/docs/api/sdk/~/testing/RuntimeMetaExpectation"
+  },
+  "parameters": [
+    {
+      "name": "result",
+      "optional": false,
+      "type": "RuntimeExecutionResult",
+      "description": ""
+    },
+    {
+      "name": "expected",
+      "optional": false,
+      "type": "RuntimeMetaExpectation",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "void",
+  "examples": [],
+  "throws": [],
+  "aliases": [
+    "/docs/api/sdk/~/testing/expectMeta"
+  ]
+}

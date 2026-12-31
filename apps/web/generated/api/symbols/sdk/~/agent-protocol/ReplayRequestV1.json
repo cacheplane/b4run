@@ -1,0 +1,35 @@
+{
+  "id": "@b4run/sdk/agent-protocol#ReplayRequestV1",
+  "name": "ReplayRequestV1",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/~/agent-protocol/ReplayRequestV1",
+  "file": "symbols/sdk/~/agent-protocol/ReplayRequestV1.json",
+  "source": "packages/sdk/src/agent-protocol/metadata.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { ReplayRequestV1 } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export interface ReplayRequestV1 {\n  readonly generation: CanonicalId;\n  readonly v: 1;\n}"
+  ],
+  "links": {
+    "CanonicalId": "/docs/api/sdk/~/agent-protocol/CanonicalId"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "generation",
+      "anchor": "member-generation",
+      "signature": "readonly generation: CanonicalId;",
+      "description": ""
+    },
+    {
+      "name": "v",
+      "anchor": "member-v",
+      "signature": "readonly v: 1;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

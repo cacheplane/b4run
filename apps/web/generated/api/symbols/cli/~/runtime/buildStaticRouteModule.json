@@ -1,0 +1,35 @@
+{
+  "id": "@b4run/cli/runtime#buildStaticRouteModule",
+  "name": "buildStaticRouteModule",
+  "importPath": "@b4run/cli/runtime",
+  "kind": "Function",
+  "href": "/docs/api/cli/~/runtime/buildStaticRouteModule",
+  "file": "symbols/cli/~/runtime/buildStaticRouteModule.json",
+  "source": "packages/cli/src/lib/runtime/static-modules-core.ts",
+  "summary": "Runtime companion to the build-time generator: turn a generated modules.mjs route entry (live imports + inlined literals) into a full StaticRouteModule by running the SAME normalization the dynamic path uses — normalizeRouteModuleObject for the route, normalizeToolModule + injectGeneratedSchemas for tools, resolveStateFields for state, and normalizeRouteMemoryExport for memory. Codegen can therefore never drift from the runtime's normalization rules.",
+  "usage": "Build a static route module.",
+  "typeOnly": false,
+  "importStatement": "import { buildStaticRouteModule } from \"@b4run/cli/runtime\"",
+  "signatures": [
+    "export declare function buildStaticRouteModule(input: StaticRouteModuleInput): StaticRouteModule;"
+  ],
+  "links": {
+    "StaticRouteModuleInput": "/docs/api/cli/~/runtime/StaticRouteModuleInput",
+    "StaticRouteModule": "/docs/api/cli/~/runtime/StaticRouteModule"
+  },
+  "parameters": [
+    {
+      "name": "input",
+      "optional": false,
+      "type": "StaticRouteModuleInput",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "StaticRouteModule",
+  "examples": [],
+  "throws": [],
+  "aliases": [
+    "/docs/api/cli/~/fetch/buildStaticRouteModule"
+  ]
+}

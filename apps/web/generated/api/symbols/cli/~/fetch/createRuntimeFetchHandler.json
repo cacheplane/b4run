@@ -1,0 +1,32 @@
+{
+  "id": "@b4run/cli/fetch#createRuntimeFetchHandler",
+  "name": "createRuntimeFetchHandler",
+  "importPath": "@b4run/cli/fetch",
+  "kind": "Function",
+  "href": "/docs/api/cli/~/fetch/createRuntimeFetchHandler",
+  "file": "symbols/cli/~/fetch/createRuntimeFetchHandler.json",
+  "source": "packages/cli/src/lib/dev/runtime-fetch-core.ts",
+  "summary": "Assemble a web-standard request handler.",
+  "typeOnly": false,
+  "importStatement": "import { createRuntimeFetchHandler } from \"@b4run/cli/fetch\"",
+  "signatures": [
+    "export declare function createRuntimeFetchHandler(options: StartRuntimeServerOptions & {\n    readonly drainDeadlineMs?: number;\n    readonly nodeLifetime?: boolean;\n    readonly webhookTransport?: typeof import(\"../runtime/webhook-transport.js\").createWebhookTransport;\n    readonly defaultStore?: () => import(\"@b4run/sdk\").StoreAdapter;\n    readonly loadStoreMemory?: (entryFile: string) => Promise<import(\"../runtime/route-memory-shape.js\").LoadedRouteMemory | null>;\n    readonly deferEmptyProtocolStorage?: boolean;\n    readonly apSseHeartbeatIntervalMs?: number;\n    readonly apAttachDigestMaxBytes?: number;\n    readonly apAttachMaxViewers?: number;\n}): Promise<RuntimeFetchHandler>;"
+  ],
+  "links": {
+    "StartRuntimeServerOptions": "/docs/api/cli/~/fetch/StartRuntimeServerOptions",
+    "StoreAdapter": "/docs/api/sdk/StoreAdapter",
+    "RuntimeFetchHandler": "/docs/api/cli/~/fetch/RuntimeFetchHandler"
+  },
+  "parameters": [
+    {
+      "name": "options",
+      "optional": false,
+      "type": "StartRuntimeServerOptions & {\n    readonly drainDeadlineMs?: number;\n    readonly nodeLifetime?: boolean;\n    readonly webhookTransport?: typeof import(\"../runtime/webhook-transport.js\").createWebhookTransport;\n    readonly defaultStore?: () => import(\"@b4run/sdk\").StoreAdapter;\n    readonly loadStoreMemory?: (entryFile: string) => Promise<import(\"../runtime/route-memory-shape.js\").LoadedRouteMemory | null>;\n    readonly deferEmptyProtocolStorage?: boolean;\n    readonly apSseHeartbeatIntervalMs?: number;\n    readonly apAttachDigestMaxBytes?: number;\n    readonly apAttachMaxViewers?: number;\n}",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "Promise<RuntimeFetchHandler>",
+  "examples": [],
+  "throws": []
+}

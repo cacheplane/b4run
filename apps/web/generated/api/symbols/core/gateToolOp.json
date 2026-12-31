@@ -1,0 +1,48 @@
+{
+  "id": "@b4run/core#gateToolOp",
+  "name": "gateToolOp",
+  "importPath": "@b4run/core",
+  "kind": "Function",
+  "href": "/docs/api/core/gateToolOp",
+  "file": "symbols/core/gateToolOp.json",
+  "source": "packages/core/src/capabilities/permission-gate.ts",
+  "summary": "Gate a tool operation.",
+  "typeOnly": false,
+  "importStatement": "import { gateToolOp } from \"@b4run/core\"",
+  "signatures": [
+    "export declare function gateToolOp(permissions: PermissionsStore | undefined, toolName: string, argsPreview: string, opts?: ToolGateOptions): Promise<GateResult>;"
+  ],
+  "links": {
+    "PermissionsStore": "/docs/api/permissions/PermissionsStore"
+  },
+  "parameters": [
+    {
+      "name": "permissions",
+      "optional": false,
+      "type": "PermissionsStore | undefined",
+      "description": ""
+    },
+    {
+      "name": "toolName",
+      "optional": false,
+      "type": "string",
+      "description": ""
+    },
+    {
+      "name": "argsPreview",
+      "optional": false,
+      "type": "string",
+      "description": ""
+    },
+    {
+      "name": "opts",
+      "optional": true,
+      "type": "ToolGateOptions",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "Promise<GateResult>",
+  "examples": [],
+  "throws": []
+}

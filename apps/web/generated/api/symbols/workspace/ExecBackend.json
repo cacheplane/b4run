@@ -1,0 +1,29 @@
+{
+  "id": "@b4run/workspace#ExecBackend",
+  "name": "ExecBackend",
+  "importPath": "@b4run/workspace",
+  "kind": "Interface",
+  "href": "/docs/api/workspace/ExecBackend",
+  "file": "symbols/workspace/ExecBackend.json",
+  "source": "packages/workspace/src/types.ts",
+  "summary": "Define shell-command execution.",
+  "typeOnly": true,
+  "importStatement": "import type { ExecBackend } from \"@b4run/workspace\"",
+  "signatures": [
+    "export interface ExecBackend {\n  runCommand(args: {\n          readonly command: string;\n          readonly cwd?: string;\n          readonly env?: Readonly<Record<string, string>>;\n      }, ctx: BackendContext): Promise<{\n          readonly stdout: string;\n          readonly stderr: string;\n          readonly exitCode: number;\n      }>;\n}"
+  ],
+  "links": {
+    "BackendContext": "/docs/api/workspace/BackendContext"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "runCommand",
+      "anchor": "member-runCommand",
+      "signature": "runCommand(args: {\n        readonly command: string;\n        readonly cwd?: string;\n        readonly env?: Readonly<Record<string, string>>;\n    }, ctx: BackendContext): Promise<{\n        readonly stdout: string;\n        readonly stderr: string;\n        readonly exitCode: number;\n    }>;",
+      "description": "Run a shell command. `args.cwd`, if provided, is already-resolved\nto an absolute path inside `ctx.workspaceRoot`."
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

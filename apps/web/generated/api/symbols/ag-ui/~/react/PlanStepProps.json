@@ -1,0 +1,35 @@
+{
+  "id": "@b4run/ag-ui/react#PlanStepProps",
+  "name": "PlanStepProps",
+  "importPath": "@b4run/ag-ui/react",
+  "kind": "Interface",
+  "href": "/docs/api/ag-ui/~/react/PlanStepProps",
+  "file": "symbols/ag-ui/~/react/PlanStepProps.json",
+  "source": "packages/ag-ui/src/react/activity/PlanStep.tsx",
+  "summary": "Props for PlanStep: the plan step and whether the owning turn is live.",
+  "typeOnly": true,
+  "importStatement": "import type { PlanStepProps } from \"@b4run/ag-ui/react\"",
+  "signatures": [
+    "export interface PlanStepProps {\n  readonly live: boolean;\n  readonly step: PlanStepView;\n}"
+  ],
+  "links": {
+    "PlanStepView": "/docs/api/ag-ui/~/view/PlanStep"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "live",
+      "anchor": "member-live",
+      "signature": "readonly live: boolean;",
+      "description": "Whether the owning turn is still working; the plan is running only then (spec §3)."
+    },
+    {
+      "name": "step",
+      "anchor": "member-step",
+      "signature": "readonly step: PlanStepView;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

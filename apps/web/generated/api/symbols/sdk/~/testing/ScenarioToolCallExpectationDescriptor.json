@@ -1,0 +1,39 @@
+{
+  "id": "@b4run/sdk/testing#ScenarioToolCallExpectationDescriptor",
+  "name": "ScenarioToolCallExpectationDescriptor",
+  "importPath": "@b4run/sdk/testing",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/~/testing/ScenarioToolCallExpectationDescriptor",
+  "file": "symbols/sdk/~/testing/ScenarioToolCallExpectationDescriptor.json",
+  "source": "packages/sdk/src/testing/scenario-types.ts",
+  "summary": "Describe an expected tool call.",
+  "typeOnly": true,
+  "importStatement": "import type { ScenarioToolCallExpectationDescriptor } from \"@b4run/sdk/testing\"",
+  "signatures": [
+    "export interface ScenarioToolCallExpectationDescriptor {\n  readonly argumentMatchers: readonly unknown[];\n  readonly count?: {\n          readonly kind: \"at-least\";\n          readonly value: 1;\n      } | {\n          readonly kind: \"exact\";\n          readonly value: number;\n      };\n  readonly name: string;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "argumentMatchers",
+      "anchor": "member-argumentMatchers",
+      "signature": "readonly argumentMatchers: readonly unknown[];",
+      "description": ""
+    },
+    {
+      "name": "count",
+      "anchor": "member-count",
+      "signature": "readonly count?: {\n        readonly kind: \"at-least\";\n        readonly value: 1;\n    } | {\n        readonly kind: \"exact\";\n        readonly value: number;\n    };",
+      "description": ""
+    },
+    {
+      "name": "name",
+      "anchor": "member-name",
+      "signature": "readonly name: string;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

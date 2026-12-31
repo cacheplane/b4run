@@ -1,0 +1,36 @@
+{
+  "id": "@b4run/workspace#WorkspaceDeletionTarget",
+  "name": "WorkspaceDeletionTarget",
+  "importPath": "@b4run/workspace",
+  "kind": "Interface",
+  "href": "/docs/api/workspace/WorkspaceDeletionTarget",
+  "file": "symbols/workspace/WorkspaceDeletionTarget.json",
+  "source": "packages/workspace/src/managed-workspace.ts",
+  "summary": "Clean up a persisted creation operation, including one with no ready reference.",
+  "typeOnly": true,
+  "importStatement": "import type { WorkspaceDeletionTarget } from \"@b4run/workspace\"",
+  "signatures": [
+    "export interface WorkspaceDeletionTarget {\n  readonly intent: WorkspaceCreateIntent;\n  readonly reference?: WorkspaceReference;\n}"
+  ],
+  "links": {
+    "WorkspaceCreateIntent": "/docs/api/workspace/WorkspaceCreateIntent",
+    "WorkspaceReference": "/docs/api/workspace/WorkspaceReference"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "intent",
+      "anchor": "member-intent",
+      "signature": "readonly intent: WorkspaceCreateIntent;",
+      "description": ""
+    },
+    {
+      "name": "reference",
+      "anchor": "member-reference",
+      "signature": "readonly reference?: WorkspaceReference;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

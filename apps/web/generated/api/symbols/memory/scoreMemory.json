@@ -1,0 +1,31 @@
+{
+  "id": "@b4run/memory#scoreMemory",
+  "name": "scoreMemory",
+  "importPath": "@b4run/memory",
+  "kind": "Function",
+  "href": "/docs/api/memory/scoreMemory",
+  "file": "symbols/memory/scoreMemory.json",
+  "source": "packages/memory/src/score.ts",
+  "summary": "Composite recall score: wRel·relevance + wRec·recency + wConf·confidence. relevance = Σ idf(matched query tokens) / Σ idf(all query tokens) — the fraction of the query's information this memory matches (0..1). Query tokens matching nothing inflate only the shared denominator, so relative ordering is unaffected. recency = 2^(−age / halfLife), age measured from referenceNow back to updatedAt, clamped ≥ 0. Invalid timestamps degrade to age 0. A non-positive or non-finite halfLifeMs falls back to the default. queryTokens are expected to be deduplicated, as produced by tokenize().",
+  "usage": "Score one memory candidate.",
+  "typeOnly": false,
+  "importStatement": "import { scoreMemory } from \"@b4run/memory\"",
+  "signatures": [
+    "export declare function scoreMemory(args: {\n    readonly memoryTokens: ReadonlySet<string>;\n    readonly queryTokens: readonly string[];\n    readonly dfByToken: ReadonlyMap<string, number>;\n    readonly corpusSize: number;\n    readonly updatedAt: string;\n    readonly confidence: number;\n    readonly referenceNow: string;\n    readonly options?: RecallRankingOptions;\n}): number;"
+  ],
+  "links": {
+    "RecallRankingOptions": "/docs/api/memory/RecallRankingOptions"
+  },
+  "parameters": [
+    {
+      "name": "args",
+      "optional": false,
+      "type": "{\n    readonly memoryTokens: ReadonlySet<string>;\n    readonly queryTokens: readonly string[];\n    readonly dfByToken: ReadonlyMap<string, number>;\n    readonly corpusSize: number;\n    readonly updatedAt: string;\n    readonly confidence: number;\n    readonly referenceNow: string;\n    readonly options?: RecallRankingOptions;\n}",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "number",
+  "examples": [],
+  "throws": []
+}

@@ -1,0 +1,60 @@
+{
+  "id": "@b4run/testing#MiddlewareHarness",
+  "name": "MiddlewareHarness",
+  "importPath": "@b4run/testing",
+  "kind": "Interface",
+  "href": "/docs/api/testing/MiddlewareHarness",
+  "file": "symbols/testing/MiddlewareHarness.json",
+  "source": "packages/testing/src/middleware-harness.ts",
+  "summary": "Drive middleware with real request shapes.",
+  "typeOnly": true,
+  "importStatement": "import type { MiddlewareHarness } from \"@b4run/testing\"",
+  "signatures": [
+    "export interface MiddlewareHarness {\n  [Symbol.asyncDispose](): Promise<void>;\n  assertForwardsAll(): void;\n  readonly backend: FilesystemBackend;\n  close(): Promise<void>;\n  readonly ctx: BackendContext;\n  readonly dir: string;\n}"
+  ],
+  "links": {
+    "FilesystemBackend": "/docs/api/workspace/FilesystemBackend",
+    "BackendContext": "/docs/api/workspace/BackendContext"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "[Symbol.asyncDispose]",
+      "anchor": "member-_5bSymbol_2easyncDispose_5d",
+      "signature": "[Symbol.asyncDispose](): Promise<void>;",
+      "description": ""
+    },
+    {
+      "name": "assertForwardsAll",
+      "anchor": "member-assertForwardsAll",
+      "signature": "assertForwardsAll(): void;",
+      "description": ""
+    },
+    {
+      "name": "backend",
+      "anchor": "member-backend",
+      "signature": "readonly backend: FilesystemBackend;",
+      "description": ""
+    },
+    {
+      "name": "close",
+      "anchor": "member-close",
+      "signature": "close(): Promise<void>;",
+      "description": ""
+    },
+    {
+      "name": "ctx",
+      "anchor": "member-ctx",
+      "signature": "readonly ctx: BackendContext;",
+      "description": ""
+    },
+    {
+      "name": "dir",
+      "anchor": "member-dir",
+      "signature": "readonly dir: string;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

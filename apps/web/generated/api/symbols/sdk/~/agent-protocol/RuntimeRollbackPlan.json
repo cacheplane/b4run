@@ -1,0 +1,45 @@
+{
+  "id": "@b4run/sdk/agent-protocol#RuntimeRollbackPlan",
+  "name": "RuntimeRollbackPlan",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/~/agent-protocol/RuntimeRollbackPlan",
+  "file": "symbols/sdk/~/agent-protocol/RuntimeRollbackPlan.json",
+  "source": "packages/sdk/src/agent-protocol/storage.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { RuntimeRollbackPlan } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export interface RuntimeRollbackPlan {\n  readonly expectedRevision: number;\n  readonly maintenanceJobId: string;\n  readonly preRunCheckpointId: string | null;\n  readonly runId: string;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "expectedRevision",
+      "anchor": "member-expectedRevision",
+      "signature": "readonly expectedRevision: number;",
+      "description": ""
+    },
+    {
+      "name": "maintenanceJobId",
+      "anchor": "member-maintenanceJobId",
+      "signature": "readonly maintenanceJobId: string;",
+      "description": ""
+    },
+    {
+      "name": "preRunCheckpointId",
+      "anchor": "member-preRunCheckpointId",
+      "signature": "readonly preRunCheckpointId: string | null;",
+      "description": ""
+    },
+    {
+      "name": "runId",
+      "anchor": "member-runId",
+      "signature": "readonly runId: string;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

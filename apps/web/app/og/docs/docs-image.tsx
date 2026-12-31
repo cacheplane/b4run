@@ -3,7 +3,7 @@ import { join } from "node:path"
 import { ImageResponse } from "next/og"
 import { webContentRoot } from "../../../lib/content-root"
 import { COLOR } from "../../../lib/design-tokens"
-import { DOCS_SEO_PAGES } from "../../seo/registry"
+import { ALL_DOCS_SEO_PAGES } from "../../seo/registry"
 import { SOCIAL_IMAGE_SIZE } from "../../seo/social"
 import type { TechArticleSeoPage } from "../../seo/types"
 
@@ -22,14 +22,15 @@ export function docsImageSlug(path: string): readonly string[] {
 }
 
 export function docsImageParams(): { slug: string[] }[] {
-  return Object.keys(DOCS_SEO_PAGES).map((path) => ({ slug: [...docsImageSlug(path)] }))
+  return Object.keys(ALL_DOCS_SEO_PAGES).map((path) => ({
+    slug: [...docsImageSlug(path)],
+  }))
 }
 
 export function docsImagePageFor(slug: readonly string[]): DocsImagePage | undefined {
+  if (slug.some((part) => part.includes("/"))) return undefined
   const path = `/docs/${slug.join("/")}`
-  return Object.hasOwn(DOCS_SEO_PAGES, path)
-    ? DOCS_SEO_PAGES[path as keyof typeof DOCS_SEO_PAGES]
-    : undefined
+  return Object.hasOwn(ALL_DOCS_SEO_PAGES, path) ? ALL_DOCS_SEO_PAGES[path] : undefined
 }
 
 /** Where the page sits, on the card's lower edge: its nav section, or "API Reference" for a package page. */
@@ -45,7 +46,7 @@ export function docsImageSection(page: Pick<DocsImagePage, "breadcrumbs">): stri
 export function docsTitleFontSize(title: string): number {
   if (title.length <= 20) return 84
   if (title.length <= 32) return 76
-  return 64
+  return /\S{31}/.test(title) ? 52 : 64
 }
 
 export function renderDocsImage(page: DocsImagePage) {
@@ -92,7 +93,8 @@ export function renderDocsImage(page: DocsImagePage) {
             maxWidth: "980px",
           }}
         >
-          {page.description}
+          {/* Hanken Grotesk lacks these math glyphs. Keep the card offline. */}
+          {page.description.replaceAll("Σ", "sum").replaceAll("≡", "equivalent to")}
         </div>
       </div>
       <div

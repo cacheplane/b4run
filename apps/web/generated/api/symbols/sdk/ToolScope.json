@@ -1,0 +1,48 @@
+{
+  "id": "@b4run/sdk#ToolScope",
+  "name": "ToolScope",
+  "importPath": "@b4run/sdk",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/ToolScope",
+  "file": "symbols/sdk/ToolScope.json",
+  "source": "packages/sdk/src/agent.ts",
+  "summary": "Select and gate route tools.",
+  "typeOnly": true,
+  "importStatement": "import type { ToolScope } from \"@b4run/sdk\"",
+  "signatures": [
+    "export interface ToolScope {\n  readonly allow?: readonly string[];\n  readonly approve?: readonly ApproveEntry[];\n  readonly constrain?: Readonly<Record<string, ConstraintPredicate>>;\n  readonly deny?: readonly string[];\n}"
+  ],
+  "links": {
+    "ApproveEntry": "/docs/api/sdk/ApproveEntry",
+    "ConstraintPredicate": "/docs/api/sdk/ConstraintPredicate"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "allow",
+      "anchor": "member-allow",
+      "signature": "readonly allow?: readonly string[];",
+      "description": ""
+    },
+    {
+      "name": "approve",
+      "anchor": "member-approve",
+      "signature": "readonly approve?: readonly ApproveEntry[];",
+      "description": "Tools that require human approval per call (HITL interrupt) unless\npre-approved via permissions allow.tool or a persisted \"always\" decision.\nName-level: the prompt shows the call's args, but the decision covers the\ntool name. Write `{ tool: \"name\", allowAlways: false }` instead of the\nbare name to require approval on EVERY call: allow rules are ignored for\nit, the prompt offers only \"once\"/\"deny\", and an \"always\" answer counts\nas \"once\" and persists nothing. See docs/permissions."
+    },
+    {
+      "name": "constrain",
+      "anchor": "member-constrain",
+      "signature": "readonly constrain?: Readonly<Record<string, ConstraintPredicate>>;",
+      "description": "Per-call argument constraints: a predicate per tool name, run at call time\nagainst the model's arguments. Return `true` to allow, a string to deny\n(returned as the tool result), or `{ approve: true }` to escalate to a HITL\napproval prompt. Predicate bodies are not statically validated — only the\ntool names are. See docs/permissions."
+    },
+    {
+      "name": "deny",
+      "anchor": "member-deny",
+      "signature": "readonly deny?: readonly string[];",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

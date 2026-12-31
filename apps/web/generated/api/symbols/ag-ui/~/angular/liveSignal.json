@@ -1,0 +1,35 @@
+{
+  "id": "@b4run/ag-ui/angular#liveSignal",
+  "name": "liveSignal",
+  "importPath": "@b4run/ag-ui/angular",
+  "kind": "Function",
+  "href": "/docs/api/ag-ui/~/angular/liveSignal",
+  "file": "symbols/ag-ui/~/angular/liveSignal.json",
+  "source": "packages/ag-ui/src/angular/lib/state.ts",
+  "summary": "Whether a tool step shows as running: running for at least NO_FLASH_MS (noFlashRemaining), so a call that settles fast never flashes a spinner. Call in an injection context: the timeout is an effect.",
+  "usage": "Whether a running step shows its running treatment (after 300 ms); call in an injection context.",
+  "typeOnly": false,
+  "importStatement": "import { liveSignal } from \"@b4run/ag-ui/angular\"",
+  "signatures": [
+    "export declare function liveSignal(step: () => {\n    readonly status: string;\n    readonly startedAt: number;\n}, now: () => number): Signal<boolean>;"
+  ],
+  "links": {},
+  "parameters": [
+    {
+      "name": "step",
+      "optional": false,
+      "type": "() => {\n    readonly status: string;\n    readonly startedAt: number;\n}",
+      "description": ""
+    },
+    {
+      "name": "now",
+      "optional": false,
+      "type": "() => number",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "Signal<boolean>",
+  "examples": [],
+  "throws": []
+}

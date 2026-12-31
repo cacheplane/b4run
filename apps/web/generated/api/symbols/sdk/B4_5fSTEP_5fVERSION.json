@@ -1,0 +1,21 @@
+{
+  "id": "@b4run/sdk#B4_STEP_VERSION",
+  "name": "B4_STEP_VERSION",
+  "importPath": "@b4run/sdk",
+  "kind": "Variable",
+  "href": "/docs/api/sdk/B4_5fSTEP_5fVERSION",
+  "file": "symbols/sdk/B4_5fSTEP_5fVERSION.json",
+  "source": "packages/sdk/src/tool-step.ts",
+  "summary": "The contract's major version. Additive changes never bump it.",
+  "usage": "The contract's major version (`1`). Additive changes never bump it.",
+  "typeOnly": false,
+  "importStatement": "import { B4_STEP_VERSION } from \"@b4run/sdk\"",
+  "signatures": [
+    "export declare const B4_STEP_VERSION = 1;"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

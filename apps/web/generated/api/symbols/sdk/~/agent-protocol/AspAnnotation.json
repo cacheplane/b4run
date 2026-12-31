@@ -1,0 +1,23 @@
+{
+  "id": "@b4run/sdk/agent-protocol#AspAnnotation",
+  "name": "AspAnnotation",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/AspAnnotation",
+  "file": "symbols/sdk/~/agent-protocol/AspAnnotation.json",
+  "source": "packages/sdk/src/agent-protocol/types.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { AspAnnotation } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type AspAnnotation = AspCitation | AspNonStandardAnnotation;"
+  ],
+  "links": {
+    "AspCitation": "/docs/api/sdk/~/agent-protocol/AspCitation",
+    "AspNonStandardAnnotation": "/docs/api/sdk/~/agent-protocol/AspNonStandardAnnotation"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

@@ -1,0 +1,21 @@
+{
+  "id": "@b4run/ag-ui#IdFactory",
+  "name": "IdFactory",
+  "importPath": "@b4run/ag-ui",
+  "kind": "TypeAlias",
+  "href": "/docs/api/ag-ui/IdFactory",
+  "file": "symbols/ag-ui/IdFactory.json",
+  "source": "packages/ag-ui/src/ids.ts",
+  "summary": "Generates ids for AG-UI events. runId/threadId never flow through here (the consumer owns run identity via RunContext); a tool call's toolCallId normally comes from the upstream chunk and only falls back to \"toolCall\".",
+  "usage": "Define event-ID generation.",
+  "typeOnly": true,
+  "importStatement": "import type { IdFactory } from \"@b4run/ag-ui\"",
+  "signatures": [
+    "export type IdFactory = (kind: \"message\" | \"toolCall\" | \"toolResult\" | \"reasoning\" | \"reasoningSpan\") => string;"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

@@ -23,7 +23,9 @@ export function collectDocsHeadings(root: ParentNode = document): {
 } {
   const article = root.querySelector("article.prose-b4")
   if (!article) return { headings: [], elements: [] }
-  const elements = Array.from(article.querySelectorAll<HTMLHeadingElement>("h2, h3"))
+  const elements = Array.from(article.querySelectorAll<HTMLHeadingElement>("h2, h3")).filter(
+    (element) => !element.closest("[data-legacy-api]"),
+  )
   const headings = elements.map((el) => {
     const text = el.textContent?.trim() ?? ""
     const id = el.id || slugify(text)

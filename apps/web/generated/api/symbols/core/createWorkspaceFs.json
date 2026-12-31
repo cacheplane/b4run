@@ -1,0 +1,31 @@
+{
+  "id": "@b4run/core#createWorkspaceFs",
+  "name": "createWorkspaceFs",
+  "importPath": "@b4run/core",
+  "kind": "Function",
+  "href": "/docs/api/core/createWorkspaceFs",
+  "file": "symbols/core/createWorkspaceFs.json",
+  "source": "packages/core/src/capabilities/workspace-fs.ts",
+  "summary": "Create a workspace filesystem facade.",
+  "typeOnly": false,
+  "importStatement": "import { createWorkspaceFs } from \"@b4run/core\"",
+  "signatures": [
+    "export declare function createWorkspaceFs(opts: CreateWorkspaceFsOptions): WorkspaceFs;"
+  ],
+  "links": {
+    "CreateWorkspaceFsOptions": "/docs/api/core/CreateWorkspaceFsOptions",
+    "WorkspaceFs": "/docs/api/sdk/WorkspaceFs"
+  },
+  "parameters": [
+    {
+      "name": "opts",
+      "optional": false,
+      "type": "CreateWorkspaceFsOptions",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "WorkspaceFs",
+  "examples": [],
+  "throws": []
+}

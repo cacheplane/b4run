@@ -1,0 +1,60 @@
+{
+  "id": "@b4run/sdk/testing#RuntimeExecutionBaseResult",
+  "name": "RuntimeExecutionBaseResult",
+  "importPath": "@b4run/sdk/testing",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/~/testing/RuntimeExecutionBaseResult",
+  "file": "symbols/sdk/~/testing/RuntimeExecutionBaseResult.json",
+  "source": "packages/sdk/src/runtime-result.ts",
+  "summary": "Share fields across scenario execution results.",
+  "typeOnly": true,
+  "importStatement": "import type { RuntimeExecutionBaseResult } from \"@b4run/sdk/testing\"",
+  "signatures": [
+    "export interface RuntimeExecutionBaseResult extends RuntimeExecutionTiming {\n  readonly appRoot: string | null;\n  readonly diagnostics?: Record<string, unknown>;\n  readonly executionSource: \"in-process\" | \"server\";\n  readonly mode: RuntimeExecutionMode | null;\n  readonly routeId: string | null;\n  readonly routePath: string | null;\n}"
+  ],
+  "links": {
+    "RuntimeExecutionTiming": "/docs/api/sdk/~/testing/RuntimeExecutionTiming",
+    "RuntimeExecutionMode": "/docs/api/sdk/~/testing/RuntimeExecutionMode"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "appRoot",
+      "anchor": "member-appRoot",
+      "signature": "readonly appRoot: string | null;",
+      "description": ""
+    },
+    {
+      "name": "diagnostics",
+      "anchor": "member-diagnostics",
+      "signature": "readonly diagnostics?: Record<string, unknown>;",
+      "description": ""
+    },
+    {
+      "name": "executionSource",
+      "anchor": "member-executionSource",
+      "signature": "readonly executionSource: \"in-process\" | \"server\";",
+      "description": ""
+    },
+    {
+      "name": "mode",
+      "anchor": "member-mode",
+      "signature": "readonly mode: RuntimeExecutionMode | null;",
+      "description": ""
+    },
+    {
+      "name": "routeId",
+      "anchor": "member-routeId",
+      "signature": "readonly routeId: string | null;",
+      "description": ""
+    },
+    {
+      "name": "routePath",
+      "anchor": "member-routePath",
+      "signature": "readonly routePath: string | null;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

@@ -1,0 +1,29 @@
+{
+  "id": "@b4run/sdk/pure#pureDirname",
+  "name": "pureDirname",
+  "importPath": "@b4run/sdk/pure",
+  "kind": "Function",
+  "href": "/docs/api/sdk/~/pure/pureDirname",
+  "file": "symbols/sdk/~/pure/pureDirname.json",
+  "source": "packages/sdk/src/pure/path.ts",
+  "summary": "path.posix.dirname parity.",
+  "usage": "Read the parent path.",
+  "typeOnly": false,
+  "importStatement": "import { pureDirname } from \"@b4run/sdk/pure\"",
+  "signatures": [
+    "export declare function pureDirname(path: string): string;"
+  ],
+  "links": {},
+  "parameters": [
+    {
+      "name": "path",
+      "optional": false,
+      "type": "string",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "string",
+  "examples": [],
+  "throws": []
+}

@@ -1,0 +1,54 @@
+{
+  "id": "@b4run/permissions#PermissionsStore",
+  "name": "PermissionsStore",
+  "importPath": "@b4run/permissions",
+  "kind": "Interface",
+  "href": "/docs/api/permissions/PermissionsStore",
+  "file": "symbols/permissions/PermissionsStore.json",
+  "source": "packages/permissions/src/types.ts",
+  "summary": "Define permission loading, matching, persistence, and optional conditional remembered-rule intents.",
+  "typeOnly": true,
+  "importStatement": "import type { PermissionsStore } from \"@b4run/permissions\"",
+  "signatures": [
+    "export interface PermissionsStore {\n  addAllow(tool: string, pattern: string): Promise<void>;\n  load(): Promise<void>;\n  match(tool: string, candidate: string): \"allow\" | \"deny\" | \"unknown\";\n  readonly mode: PermissionMode;\n  readonly rememberedRules?: RememberedRuleCoordinator;\n}"
+  ],
+  "links": {
+    "RememberedRuleCoordinator": "/docs/api/permissions/RememberedRuleCoordinator",
+    "PermissionMode": "/docs/api/permissions/PermissionMode"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "addAllow",
+      "anchor": "member-addAllow",
+      "signature": "addAllow(tool: string, pattern: string): Promise<void>;",
+      "description": "Persists an allow entry to disk and updates the in-memory cache."
+    },
+    {
+      "name": "load",
+      "anchor": "member-load",
+      "signature": "load(): Promise<void>;",
+      "description": "Refresh the current configured store before synchronous matching."
+    },
+    {
+      "name": "match",
+      "anchor": "member-match",
+      "signature": "match(tool: string, candidate: string): \"allow\" | \"deny\" | \"unknown\";",
+      "description": ""
+    },
+    {
+      "name": "mode",
+      "anchor": "member-mode",
+      "signature": "readonly mode: PermissionMode;",
+      "description": "Active mode (resolved from config + env at construction)."
+    },
+    {
+      "name": "rememberedRules",
+      "anchor": "member-rememberedRules",
+      "signature": "readonly rememberedRules?: RememberedRuleCoordinator;",
+      "description": "Optional conditional/idempotent writer for durable runtime Always intents.\nUnsupported custom stores refuse Always before runtime acceptance."
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

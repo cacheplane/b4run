@@ -225,6 +225,22 @@ export interface AgentConfig<Subagents extends SubagentMap = {}> {
   readonly systemPrompt: string
 }
 
+/**
+ * Define an agent route with a model and a system prompt.
+ *
+ * @param config - Set the model and system prompt, then optionally configure tools, retries or subagents.
+ * @returns The agent definition to export from the route's `index.ts` file.
+ * @throws An error if `maxOutputTokens` is not a positive safe integer.
+ * @example
+ * ```ts
+ * import { agent } from "@b4run/sdk"
+ *
+ * export default agent({
+ *   model: "gpt-5.4-mini",
+ *   systemPrompt: "Cite your sources when answering research questions.",
+ * })
+ * ```
+ */
 // biome-ignore lint/complexity/noBannedTypes: {} preserves the no-registry key set as never.
 export function agent<const Subagents extends SubagentMap = {}>(
   config: AgentConfig<Subagents>,

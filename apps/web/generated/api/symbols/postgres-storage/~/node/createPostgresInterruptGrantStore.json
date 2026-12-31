@@ -1,0 +1,32 @@
+{
+  "id": "@b4run/postgres-storage/node#createPostgresInterruptGrantStore",
+  "name": "createPostgresInterruptGrantStore",
+  "importPath": "@b4run/postgres-storage/node",
+  "kind": "Function",
+  "href": "/docs/api/postgres-storage/~/node/createPostgresInterruptGrantStore",
+  "file": "symbols/postgres-storage/~/node/createPostgresInterruptGrantStore.json",
+  "source": "packages/postgres-storage/src/node.ts",
+  "summary": "Build a Postgres-backed interrupt-grant store, optionally from a connection string.",
+  "usage": "Create a Node approval-grant store.",
+  "typeOnly": false,
+  "importStatement": "import { createPostgresInterruptGrantStore } from \"@b4run/postgres-storage/node\"",
+  "signatures": [
+    "export declare function createPostgresInterruptGrantStore(options?: NodePostgresStoreOptions): PostgresInterruptGrantStore;"
+  ],
+  "links": {
+    "NodePostgresStoreOptions": "/docs/api/postgres-storage/~/node/NodePostgresStoreOptions",
+    "PostgresInterruptGrantStore": "/docs/api/postgres-storage/~/node/PostgresInterruptGrantStore"
+  },
+  "parameters": [
+    {
+      "name": "options",
+      "optional": true,
+      "type": "NodePostgresStoreOptions",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "PostgresInterruptGrantStore",
+  "examples": [],
+  "throws": []
+}

@@ -1,0 +1,53 @@
+{
+  "id": "@b4run/ag-ui/view#PlanStep",
+  "name": "PlanStep",
+  "importPath": "@b4run/ag-ui/view",
+  "kind": "Interface",
+  "href": "/docs/api/ag-ui/~/view/PlanStep",
+  "file": "symbols/ag-ui/~/view/PlanStep.json",
+  "source": "packages/ag-ui/src/view/turns.ts",
+  "summary": "The plan as its latest snapshot of todos.",
+  "typeOnly": true,
+  "importStatement": "import type { PlanStep } from \"@b4run/ag-ui/view\"",
+  "signatures": [
+    "export interface PlanStep {\n  readonly id: string;\n  readonly kind: \"plan\";\n  readonly startedAt: number;\n  readonly todos: B4PlanActivityContent[\"todos\"];\n  readonly updatedAt: number;\n}"
+  ],
+  "links": {
+    "B4PlanActivityContent": "/docs/api/ag-ui/B4PlanActivityContent"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "id",
+      "anchor": "member-id",
+      "signature": "readonly id: string;",
+      "description": ""
+    },
+    {
+      "name": "kind",
+      "anchor": "member-kind",
+      "signature": "readonly kind: \"plan\";",
+      "description": ""
+    },
+    {
+      "name": "startedAt",
+      "anchor": "member-startedAt",
+      "signature": "readonly startedAt: number;",
+      "description": ""
+    },
+    {
+      "name": "todos",
+      "anchor": "member-todos",
+      "signature": "readonly todos: B4PlanActivityContent[\"todos\"];",
+      "description": ""
+    },
+    {
+      "name": "updatedAt",
+      "anchor": "member-updatedAt",
+      "signature": "readonly updatedAt: number;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

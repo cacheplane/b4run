@@ -1,0 +1,42 @@
+{
+  "id": "@b4run/core#CapabilityMarker",
+  "name": "CapabilityMarker",
+  "importPath": "@b4run/core",
+  "kind": "Interface",
+  "href": "/docs/api/core/CapabilityMarker",
+  "file": "symbols/core/CapabilityMarker.json",
+  "source": "packages/core/src/capabilities/types.ts",
+  "summary": "Define capability detection and loading.",
+  "typeOnly": true,
+  "importStatement": "import type { CapabilityMarker } from \"@b4run/core\"",
+  "signatures": [
+    "export interface CapabilityMarker {\n  readonly detect: (routeDir: string, context: CapabilityMarkerContext) => Promise<boolean>;\n  readonly load: (routeDir: string, context: CapabilityMarkerContext) => Promise<CapabilityContribution>;\n  readonly name: string;\n}"
+  ],
+  "links": {
+    "CapabilityMarkerContext": "/docs/api/core/CapabilityMarkerContext",
+    "CapabilityContribution": "/docs/api/core/CapabilityContribution"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "detect",
+      "anchor": "member-detect",
+      "signature": "readonly detect: (routeDir: string, context: CapabilityMarkerContext) => Promise<boolean>;",
+      "description": ""
+    },
+    {
+      "name": "load",
+      "anchor": "member-load",
+      "signature": "readonly load: (routeDir: string, context: CapabilityMarkerContext) => Promise<CapabilityContribution>;",
+      "description": ""
+    },
+    {
+      "name": "name",
+      "anchor": "member-name",
+      "signature": "readonly name: string;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

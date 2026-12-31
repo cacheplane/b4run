@@ -1,0 +1,31 @@
+{
+  "id": "@b4run/cli/runtime#createRuntimeFetchHandler",
+  "name": "createRuntimeFetchHandler",
+  "importPath": "@b4run/cli/runtime",
+  "kind": "Function",
+  "href": "/docs/api/cli/~/runtime/createRuntimeFetchHandler",
+  "file": "symbols/cli/~/runtime/createRuntimeFetchHandler.json",
+  "source": "packages/cli/src/lib/dev/runtime-fetch-handler.ts",
+  "summary": "Assemble the Node fetch handler.",
+  "typeOnly": false,
+  "importStatement": "import { createRuntimeFetchHandler } from \"@b4run/cli/runtime\"",
+  "signatures": [
+    "export declare function createRuntimeFetchHandler(options: Parameters<typeof createRuntimeFetchHandlerCore>[0]): Promise<RuntimeFetchHandler>;"
+  ],
+  "links": {
+    "createRuntimeFetchHandlerCore": "/docs/api/cli/~/fetch/createRuntimeFetchHandler",
+    "RuntimeFetchHandler": "/docs/api/cli/~/runtime/RuntimeFetchHandler"
+  },
+  "parameters": [
+    {
+      "name": "options",
+      "optional": false,
+      "type": "Parameters<typeof createRuntimeFetchHandlerCore>[0]",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "Promise<RuntimeFetchHandler>",
+  "examples": [],
+  "throws": []
+}

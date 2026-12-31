@@ -1,0 +1,32 @@
+{
+  "id": "@b4run/sdk/testing#foldToolStepEvents",
+  "name": "foldToolStepEvents",
+  "importPath": "@b4run/sdk/testing",
+  "kind": "Function",
+  "href": "/docs/api/sdk/~/testing/foldToolStepEvents",
+  "file": "symbols/sdk/~/testing/foldToolStepEvents.json",
+  "source": "packages/sdk/src/testing/fold-tool-step-events.ts",
+  "summary": "The reference semantics of the tool-step contract. Folds an AG-UI event stream into the per-call step view and the per-message answer annotations. - The frames supply the lifecycle: TOOL_CALL_START through TOOL_CALL_RESULT is running, and the result makes it completed. - b4.step metadata (call frames merge as the call, the result as the message) and CUSTOM b4.step events merge with mergeToolStep. Updates are read with readToolStepUpdate, so a legacy value never overwrites a stored provider kind. - A CUSTOM step for an id not yet started is held until its START. - RUN_ERROR settles open steps as failed. A RUN_FINISHED with a cancelled outcome settles every open step as cancelled; with an interrupt outcome it does the same except calls named by interrupts[].toolCallId or pendingToolCallIds. A success outcome, or none, settles nothing. - A TOOL_CALL_RESULT that carries a top-level error string fails the step with error: { message }, even one a call-carrier step already called completed (failed wins; the move drops the label and sources). ag-ui-langgraph's bare \"error\" sentinel reads { message: \"error\" }. - A TOOL_CALL_RESULT without an error completes a step that is still running; the running label goes and the sources stay. - A TOOL_CALL_START for a cancelled step (a call the resume re-runs) reopens it as running, without its label or settledAt; a late TOOL_CALL_RESULT with no new START leaves it cancelled. - Steps held for calls not yet started are dropped at RUN_FINISHED and RUN_ERROR: they never cross runs. - The settle time is event.timestamp ?? 0. Real reducers use the current time where this reference fold uses 0; every fixture supplies timestamps. - A TOOL_CALL_RESULT for a call with no step gives it the frames' step, { v: 1, kind: \"server\", status: \"completed\" } (failed, with the result's error, when it carries one). A step that arrives later merges onto it by the usual rules: running cannot lift it, a different bad status replaces it. - A call with no step at all becomes { v: 1, kind: \"server\", status }. - toolCallId is the record key, so it is left off the stored steps. Pure: it does not mutate its input.",
+  "usage": "Fold fixture events into steps and answers; a reference implementation for a client's own reducer.",
+  "typeOnly": false,
+  "importStatement": "import { foldToolStepEvents } from \"@b4run/sdk/testing\"",
+  "signatures": [
+    "export declare function foldToolStepEvents(events: readonly ToolStepFixtureEvent[]): ToolStepFolded;"
+  ],
+  "links": {
+    "ToolStepFixtureEvent": "/docs/api/sdk/~/testing/ToolStepFixtureEvent",
+    "ToolStepFolded": "/docs/api/sdk/~/testing/ToolStepFolded"
+  },
+  "parameters": [
+    {
+      "name": "events",
+      "optional": false,
+      "type": "readonly ToolStepFixtureEvent[]",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "ToolStepFolded",
+  "examples": [],
+  "throws": []
+}

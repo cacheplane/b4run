@@ -1,0 +1,29 @@
+{
+  "id": "@b4run/cli/runtime#createLangSmithAuth",
+  "name": "createLangSmithAuth",
+  "importPath": "@b4run/cli/runtime",
+  "kind": "Function",
+  "href": "/docs/api/cli/~/runtime/createLangSmithAuth",
+  "file": "symbols/cli/~/runtime/createLangSmithAuth.json",
+  "source": "packages/cli/src/lib/runtime/langsmith-auth.ts",
+  "summary": "Build the LangGraph Auth for an app's src/auth.ts and, optionally, its ownedThreads policy.",
+  "usage": "Build LangGraph's `Auth` for an app's `src/auth.ts` and an optional `ownedThreads` policy, given the `Auth` and `HTTPException` classes from `@langchain/langgraph-sdk/auth`. The `langsmith` build target's generated `.b4/build/auth.ts` calls it.",
+  "typeOnly": false,
+  "importStatement": "import { createLangSmithAuth } from \"@b4run/cli/runtime\"",
+  "signatures": [
+    "export declare function createLangSmithAuth<A extends LangGraphAuthLike>(options: LangGraphAuthClasses<A> & {\n    readonly auth: unknown;\n    readonly threadAccess?: unknown;\n}): A;"
+  ],
+  "links": {},
+  "parameters": [
+    {
+      "name": "options",
+      "optional": false,
+      "type": "LangGraphAuthClasses<A> & {\n    readonly auth: unknown;\n    readonly threadAccess?: unknown;\n}",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "A",
+  "examples": [],
+  "throws": []
+}

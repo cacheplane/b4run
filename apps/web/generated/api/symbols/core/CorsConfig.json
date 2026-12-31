@@ -1,0 +1,58 @@
+{
+  "id": "@b4run/core#CorsConfig",
+  "name": "CorsConfig",
+  "importPath": "@b4run/core",
+  "kind": "Interface",
+  "href": "/docs/api/core/CorsConfig",
+  "file": "symbols/core/CorsConfig.json",
+  "source": "packages/core/src/types.ts",
+  "summary": "Cross-origin policy for the B4.run runtime (server.cors). Presence of this object is what turns CORS on; there is no enabled flag.",
+  "usage": "Configure cross-origin access to the runtime.",
+  "typeOnly": true,
+  "importStatement": "import type { CorsConfig } from \"@b4run/core\"",
+  "signatures": [
+    "export interface CorsConfig {\n  readonly credentials?: boolean;\n  readonly exposeHeaders?: readonly string[];\n  readonly headers?: readonly string[];\n  readonly maxAgeSeconds?: number;\n  readonly methods?: readonly string[];\n  readonly origins: readonly string[] | \"*\";\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "credentials",
+      "anchor": "member-credentials",
+      "signature": "readonly credentials?: boolean;",
+      "description": "Allow cookies and `Authorization` cross-origin. Default false."
+    },
+    {
+      "name": "exposeHeaders",
+      "anchor": "member-exposeHeaders",
+      "signature": "readonly exposeHeaders?: readonly string[];",
+      "description": "Response headers a browser script may read. Default none."
+    },
+    {
+      "name": "headers",
+      "anchor": "member-headers",
+      "signature": "readonly headers?: readonly string[];",
+      "description": "Request headers advertised in a preflight. Default: echo whatever the\nbrowser asked for, so an app can add an auth header without touching\nserver config."
+    },
+    {
+      "name": "maxAgeSeconds",
+      "anchor": "member-maxAgeSeconds",
+      "signature": "readonly maxAgeSeconds?: number;",
+      "description": "How long a browser may cache a preflight, in seconds. Default 600."
+    },
+    {
+      "name": "methods",
+      "anchor": "member-methods",
+      "signature": "readonly methods?: readonly string[];",
+      "description": "Methods advertised in a preflight. Default: GET, POST, PUT, DELETE, OPTIONS."
+    },
+    {
+      "name": "origins",
+      "anchor": "member-origins",
+      "signature": "readonly origins: readonly string[] | \"*\";",
+      "description": "Origins allowed to read responses — an explicit list (compared exactly,\nafter normalizing case and a trailing slash) or `\"*\"` for any origin.\n\n`\"*\"` with `credentials: true` is rejected at boot: browsers refuse a\nwildcard allow-origin on a credentialed request, so accepting it would\nproduce a server that looks configured and fails only in the console."
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

@@ -1,0 +1,30 @@
+{
+  "id": "@b4run/testing#createSubprocessApp",
+  "name": "createSubprocessApp",
+  "importPath": "@b4run/testing",
+  "kind": "Function",
+  "href": "/docs/api/testing/createSubprocessApp",
+  "file": "symbols/testing/createSubprocessApp.json",
+  "source": "packages/testing/src/subprocess.ts",
+  "summary": "Start a real B4.run dev subprocess.",
+  "typeOnly": false,
+  "importStatement": "import { createSubprocessApp } from \"@b4run/testing\"",
+  "signatures": [
+    "export declare function createSubprocessApp(opts: {\n    readonly appRoot: string;\n    readonly env?: Record<string, string>;\n    readonly port?: number;\n    readonly readyTimeoutMs?: number;\n}): Promise<SubprocessApp>;"
+  ],
+  "links": {
+    "SubprocessApp": "/docs/api/testing/SubprocessApp"
+  },
+  "parameters": [
+    {
+      "name": "opts",
+      "optional": false,
+      "type": "{\n    readonly appRoot: string;\n    readonly env?: Record<string, string>;\n    readonly port?: number;\n    readonly readyTimeoutMs?: number;\n}",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "Promise<SubprocessApp>",
+  "examples": [],
+  "throws": []
+}

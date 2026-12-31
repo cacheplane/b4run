@@ -1,0 +1,30 @@
+{
+  "id": "@b4run/core#renderStateTypes",
+  "name": "renderStateTypes",
+  "importPath": "@b4run/core",
+  "kind": "Function",
+  "href": "/docs/api/core/renderStateTypes",
+  "file": "symbols/core/renderStateTypes.json",
+  "source": "packages/core/src/typegen/render-state-types.ts",
+  "summary": "Render route state types.",
+  "typeOnly": false,
+  "importStatement": "import { renderStateTypes } from \"@b4run/core\"",
+  "signatures": [
+    "export declare function renderStateTypes(routeStates: readonly RouteStateFields[]): string;"
+  ],
+  "links": {
+    "RouteStateFields": "/docs/api/core/RouteStateFields"
+  },
+  "parameters": [
+    {
+      "name": "routeStates",
+      "optional": false,
+      "type": "readonly RouteStateFields[]",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "string",
+  "examples": [],
+  "throws": []
+}

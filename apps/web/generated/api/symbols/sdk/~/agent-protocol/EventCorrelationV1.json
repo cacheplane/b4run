@@ -1,0 +1,22 @@
+{
+  "id": "@b4run/sdk/agent-protocol#EventCorrelationV1",
+  "name": "EventCorrelationV1",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/EventCorrelationV1",
+  "file": "symbols/sdk/~/agent-protocol/EventCorrelationV1.json",
+  "source": "packages/sdk/src/agent-protocol/metadata.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { EventCorrelationV1 } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type EventCorrelationV1 = {\n    readonly v: 1;\n    readonly generation: CanonicalId;\n    readonly [key: string]: unknown;\n} & ({\n    readonly runId: CanonicalId;\n    readonly turnId: CanonicalId;\n} | {\n    readonly runId?: never;\n    readonly turnId?: never;\n});"
+  ],
+  "links": {
+    "CanonicalId": "/docs/api/sdk/~/agent-protocol/CanonicalId"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

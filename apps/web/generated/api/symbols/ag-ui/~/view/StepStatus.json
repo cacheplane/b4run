@@ -1,0 +1,21 @@
+{
+  "id": "@b4run/ag-ui/view#StepStatus",
+  "name": "StepStatus",
+  "importPath": "@b4run/ag-ui/view",
+  "kind": "TypeAlias",
+  "href": "/docs/api/ag-ui/~/view/StepStatus",
+  "file": "symbols/ag-ui/~/view/StepStatus.json",
+  "source": "packages/ag-ui/src/view/turns.ts",
+  "summary": "A tool step's status. cancelled is a call the run stopped before it finished (a cancelled run, or an interrupt that parked other calls); like denied, it is not a failure.",
+  "usage": "`pending`, `running`, `done`, `failed`, `denied`, `cancelled` or `awaiting`.",
+  "typeOnly": true,
+  "importStatement": "import type { StepStatus } from \"@b4run/ag-ui/view\"",
+  "signatures": [
+    "export type StepStatus = \"pending\" | \"running\" | \"done\" | \"failed\" | \"denied\" | \"cancelled\" | \"awaiting\";"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

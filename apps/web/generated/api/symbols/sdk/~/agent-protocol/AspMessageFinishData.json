@@ -1,0 +1,22 @@
+{
+  "id": "@b4run/sdk/agent-protocol#AspMessageFinishData",
+  "name": "AspMessageFinishData",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/AspMessageFinishData",
+  "file": "symbols/sdk/~/agent-protocol/AspMessageFinishData.json",
+  "source": "packages/sdk/src/agent-protocol/types.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { AspMessageFinishData } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type AspMessageFinishData = {\n    readonly event: \"message-finish\";\n    readonly finishReason?: string;\n    readonly normalizedFinishReason?: \"stop\" | \"length\" | \"tool_call\" | \"content_filter\" | \"refusal\" | \"context_exceeded\" | \"error\" | \"other\";\n    readonly finishState?: \"complete\" | \"suspended\";\n    readonly usage?: AspUsageInfo;\n    readonly [key: string]: unknown;\n};"
+  ],
+  "links": {
+    "AspUsageInfo": "/docs/api/sdk/~/agent-protocol/AspUsageInfo"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

@@ -1,0 +1,20 @@
+{
+  "id": "@b4run/sdk/agent-protocol#StreamingSuccessResponse",
+  "name": "StreamingSuccessResponse",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/StreamingSuccessResponse",
+  "file": "symbols/sdk/~/agent-protocol/StreamingSuccessResponse.json",
+  "source": "packages/sdk/src/agent-protocol/types.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { StreamingSuccessResponse } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type StreamingSuccessResponse = {\n    readonly type: \"success\";\n    readonly id: number;\n    readonly result: {\n        readonly [key: string]: unknown;\n    };\n    readonly meta?: {\n        readonly appliedThroughSeq?: number;\n        readonly [key: string]: unknown;\n    };\n    readonly [key: string]: unknown;\n};"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

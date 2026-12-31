@@ -1,0 +1,46 @@
+{
+  "id": "@b4run/memory#deleteInspectedMemory",
+  "name": "deleteInspectedMemory",
+  "importPath": "@b4run/memory",
+  "kind": "Function",
+  "href": "/docs/api/memory/deleteInspectedMemory",
+  "file": "symbols/memory/deleteInspectedMemory.json",
+  "source": "packages/memory/src/approval.ts",
+  "summary": "Remove a record only if its generation still matches.",
+  "typeOnly": false,
+  "importStatement": "import { deleteInspectedMemory } from \"@b4run/memory\"",
+  "signatures": [
+    "export declare function deleteInspectedMemory(store: MemoryStore, inspected: InspectedMemory, options: {\n    candidateOnly: boolean;\n}): Promise<void>;"
+  ],
+  "links": {
+    "MemoryStore": "/docs/api/memory/MemoryStore",
+    "InspectedMemory": "/docs/api/memory/InspectedMemory"
+  },
+  "parameters": [
+    {
+      "name": "store",
+      "optional": false,
+      "type": "MemoryStore",
+      "description": ""
+    },
+    {
+      "name": "inspected",
+      "optional": false,
+      "type": "InspectedMemory",
+      "description": ""
+    },
+    {
+      "name": "options",
+      "optional": false,
+      "type": "{\n    candidateOnly: boolean;\n}",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "Promise<void>",
+  "examples": [],
+  "throws": [],
+  "aliases": [
+    "/docs/api/memory/~/reconcile/deleteInspectedMemory"
+  ]
+}

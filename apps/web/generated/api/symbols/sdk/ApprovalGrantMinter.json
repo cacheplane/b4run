@@ -1,0 +1,28 @@
+{
+  "id": "@b4run/sdk#ApprovalGrantMinter",
+  "name": "ApprovalGrantMinter",
+  "importPath": "@b4run/sdk",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/ApprovalGrantMinter",
+  "file": "symbols/sdk/ApprovalGrantMinter.json",
+  "source": "packages/sdk/src/interrupt-grants.ts",
+  "summary": "Mints one grant for one park. Constructed per run by the layer that owns storage (the CLI runtime), closed over the thread whose resume endpoint will answer this interrupt, and injected into config.configurable. Injection through the run config is **optional by construction** — pre-wrap and legacy invokers omit it, exactly as they omit threadId. That absence must fail closed at the park site: under \"required\", a park with no minter is a loud runtime fault, never a park without a grant. The park site is the one place that knows a grant is about to be needed, so it is the one place that can refuse.",
+  "usage": "Mint one single-use approval grant for one parked interrupt.",
+  "typeOnly": true,
+  "importStatement": "import type { ApprovalGrantMinter } from \"@b4run/sdk\"",
+  "signatures": [
+    "export interface ApprovalGrantMinter {\n  mint(args: {\n          readonly interruptId: string;\n          readonly checkpointNs: string;\n      }): Promise<string>;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "mint",
+      "anchor": "member-mint",
+      "signature": "mint(args: {\n        readonly interruptId: string;\n        readonly checkpointNs: string;\n    }): Promise<string>;",
+      "description": "Record a grant for `interruptId` and return its plaintext. The plaintext\nis returned exactly once, to the park site; the store keeps only the hash.\n\n`checkpointNs` is LangGraph's namespace for the parked task, read from the\nambient run config. It is the preimage of the `resumeKey` the client sees\n(LangGraph hashes it with XXH3-128 when it persists the write), so it is\nthe same binding to graph position expressed in the one encoding the park\nsite actually has. See the note on InterruptGrantRecord.checkpointNs."
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

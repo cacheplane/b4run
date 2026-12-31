@@ -1,0 +1,64 @@
+{
+  "id": "@b4run/core#ThreadsStore",
+  "name": "ThreadsStore",
+  "importPath": "@b4run/core",
+  "kind": "Interface",
+  "href": "/docs/api/core/ThreadsStore",
+  "file": "symbols/core/ThreadsStore.json",
+  "source": "packages/sqlite-storage/src/threads/store.ts",
+  "summary": "Re-export the @b4run/sqlite-storage thread-store contract; its deep reference is deferred.",
+  "typeOnly": true,
+  "importStatement": "import type { ThreadsStore } from \"@b4run/core\"",
+  "signatures": [
+    "export interface ThreadsStore {\n  createThread(input: CreateThreadInput): Promise<Thread>;\n  deleteThread(threadId: string): Promise<void>;\n  getThread(threadId: string): Promise<Thread | undefined>;\n  listThreads(): Promise<Thread[]>;\n  updateMetadata(threadId: string, patch: Record<string, unknown>): Promise<void>;\n  updateStatus(threadId: string, status: ThreadStatus): Promise<void>;\n}"
+  ],
+  "links": {
+    "CreateThreadInput": "/docs/api/sqlite-storage/CreateThreadInput",
+    "Thread": "/docs/api/sqlite-storage/Thread",
+    "ThreadStatus": "/docs/api/sqlite-storage/ThreadStatus"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "createThread",
+      "anchor": "member-createThread",
+      "signature": "createThread(input: CreateThreadInput): Promise<Thread>;",
+      "description": ""
+    },
+    {
+      "name": "deleteThread",
+      "anchor": "member-deleteThread",
+      "signature": "deleteThread(threadId: string): Promise<void>;",
+      "description": ""
+    },
+    {
+      "name": "getThread",
+      "anchor": "member-getThread",
+      "signature": "getThread(threadId: string): Promise<Thread | undefined>;",
+      "description": ""
+    },
+    {
+      "name": "listThreads",
+      "anchor": "member-listThreads",
+      "signature": "listThreads(): Promise<Thread[]>;",
+      "description": ""
+    },
+    {
+      "name": "updateMetadata",
+      "anchor": "member-updateMetadata",
+      "signature": "updateMetadata(threadId: string, patch: Record<string, unknown>): Promise<void>;",
+      "description": "Shallow-merge `patch` into the thread's existing metadata. No-op if the\nthread does not exist. Used to persist durable per-thread runtime facts\n(e.g. the last route key) so they survive a server restart."
+    },
+    {
+      "name": "updateStatus",
+      "anchor": "member-updateStatus",
+      "signature": "updateStatus(threadId: string, status: ThreadStatus): Promise<void>;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": [],
+  "aliases": [
+    "/docs/api/sqlite-storage/ThreadsStore"
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "id": "@b4run/sdk/agent-protocol#Maintenance",
+  "name": "Maintenance",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/~/agent-protocol/Maintenance",
+  "file": "symbols/sdk/~/agent-protocol/Maintenance.json",
+  "source": "packages/sdk/src/agent-protocol/metadata.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { Maintenance } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export interface Maintenance {\n  readonly [key: string]: unknown;\n  readonly operationId: CanonicalId;\n  readonly state: \"requested\" | \"draining\" | \"cleaning\" | \"failed\";\n  readonly targetRunId?: CanonicalId;\n  readonly type: \"rollback\" | \"delete\";\n}"
+  ],
+  "links": {
+    "CanonicalId": "/docs/api/sdk/~/agent-protocol/CanonicalId"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "IndexSignature",
+      "anchor": "member-IndexSignature",
+      "signature": "readonly [key: string]: unknown;",
+      "description": ""
+    },
+    {
+      "name": "operationId",
+      "anchor": "member-operationId",
+      "signature": "readonly operationId: CanonicalId;",
+      "description": ""
+    },
+    {
+      "name": "state",
+      "anchor": "member-state",
+      "signature": "readonly state: \"requested\" | \"draining\" | \"cleaning\" | \"failed\";",
+      "description": ""
+    },
+    {
+      "name": "targetRunId",
+      "anchor": "member-targetRunId",
+      "signature": "readonly targetRunId?: CanonicalId;",
+      "description": ""
+    },
+    {
+      "name": "type",
+      "anchor": "member-type",
+      "signature": "readonly type: \"rollback\" | \"delete\";",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

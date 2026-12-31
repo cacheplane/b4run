@@ -1,0 +1,30 @@
+{
+  "id": "@b4run/testing#expectSystemPrompt",
+  "name": "expectSystemPrompt",
+  "importPath": "@b4run/testing",
+  "kind": "Function",
+  "href": "/docs/api/testing/expectSystemPrompt",
+  "file": "symbols/testing/expectSystemPrompt.json",
+  "source": "packages/testing/src/matchers.ts",
+  "summary": "Assert the effective system prompt.",
+  "typeOnly": false,
+  "importStatement": "import { expectSystemPrompt } from \"@b4run/testing\"",
+  "signatures": [
+    "export declare function expectSystemPrompt(run: AgentRunResult): {\n    toContain(text: string): void;\n    toMatch(re: RegExp): void;\n};"
+  ],
+  "links": {
+    "AgentRunResult": "/docs/api/testing/AgentRunResult"
+  },
+  "parameters": [
+    {
+      "name": "run",
+      "optional": false,
+      "type": "AgentRunResult",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "{\n    toContain(text: string): void;\n    toMatch(re: RegExp): void;\n}",
+  "examples": [],
+  "throws": []
+}

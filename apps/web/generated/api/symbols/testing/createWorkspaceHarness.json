@@ -1,0 +1,31 @@
+{
+  "id": "@b4run/testing#createWorkspaceHarness",
+  "name": "createWorkspaceHarness",
+  "importPath": "@b4run/testing",
+  "kind": "Function",
+  "href": "/docs/api/testing/createWorkspaceHarness",
+  "file": "symbols/testing/createWorkspaceHarness.json",
+  "source": "packages/testing/src/workspace-harness.ts",
+  "summary": "Create a temporary workspace harness.",
+  "typeOnly": false,
+  "importStatement": "import { createWorkspaceHarness } from \"@b4run/testing\"",
+  "signatures": [
+    "export declare function createWorkspaceHarness(opts?: WorkspaceHarnessOptions): Promise<WorkspaceHarness>;"
+  ],
+  "links": {
+    "WorkspaceHarnessOptions": "/docs/api/testing/WorkspaceHarnessOptions",
+    "WorkspaceHarness": "/docs/api/testing/WorkspaceHarness"
+  },
+  "parameters": [
+    {
+      "name": "opts",
+      "optional": true,
+      "type": "WorkspaceHarnessOptions",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "Promise<WorkspaceHarness>",
+  "examples": [],
+  "throws": []
+}

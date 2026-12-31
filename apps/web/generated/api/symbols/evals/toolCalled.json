@@ -1,0 +1,36 @@
+{
+  "id": "@b4run/evals#toolCalled",
+  "name": "toolCalled",
+  "importPath": "@b4run/evals",
+  "kind": "Function",
+  "href": "/docs/api/evals/toolCalled",
+  "file": "symbols/evals/toolCalled.json",
+  "source": "packages/evals/src/scorers.ts",
+  "summary": "Score whether a tool was called.",
+  "typeOnly": false,
+  "importStatement": "import { toolCalled } from \"@b4run/evals\"",
+  "signatures": [
+    "export declare function toolCalled(name: string, opts?: {\n    withArgs?: Record<string, unknown>;\n    threshold?: number;\n}): Scorer;"
+  ],
+  "links": {
+    "Scorer": "/docs/api/evals/Scorer"
+  },
+  "parameters": [
+    {
+      "name": "name",
+      "optional": false,
+      "type": "string",
+      "description": ""
+    },
+    {
+      "name": "opts",
+      "optional": true,
+      "type": "{\n    withArgs?: Record<string, unknown>;\n    threshold?: number;\n}",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "Scorer",
+  "examples": [],
+  "throws": []
+}

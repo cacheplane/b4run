@@ -1,0 +1,37 @@
+{
+  "id": "@b4run/sdk/testing#ToolStepFolded",
+  "name": "ToolStepFolded",
+  "importPath": "@b4run/sdk/testing",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/~/testing/ToolStepFolded",
+  "file": "symbols/sdk/~/testing/ToolStepFolded.json",
+  "source": "packages/sdk/src/testing/fold-tool-step-events.ts",
+  "summary": "The per-call view a fixture expects after folding its events.",
+  "usage": "Describe the steps and answers a fold produces.",
+  "typeOnly": true,
+  "importStatement": "import type { ToolStepFolded } from \"@b4run/sdk/testing\"",
+  "signatures": [
+    "export interface ToolStepFolded {\n  readonly answers?: Readonly<Record<string, B4AnswerAnnotations>>;\n  readonly steps: Readonly<Record<string, B4ToolStep>>;\n}"
+  ],
+  "links": {
+    "B4ToolStep": "/docs/api/sdk/B4ToolStep",
+    "B4AnswerAnnotations": "/docs/api/sdk/B4AnswerAnnotations"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "answers",
+      "anchor": "member-answers",
+      "signature": "readonly answers?: Readonly<Record<string, B4AnswerAnnotations>>;",
+      "description": ""
+    },
+    {
+      "name": "steps",
+      "anchor": "member-steps",
+      "signature": "readonly steps: Readonly<Record<string, B4ToolStep>>;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

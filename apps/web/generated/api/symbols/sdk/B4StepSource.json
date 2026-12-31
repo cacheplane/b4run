@@ -1,0 +1,70 @@
+{
+  "id": "@b4run/sdk#B4StepSource",
+  "name": "B4StepSource",
+  "importPath": "@b4run/sdk",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/B4StepSource",
+  "file": "symbols/sdk/B4StepSource.json",
+  "source": "packages/sdk/src/tool-step.ts",
+  "summary": "A file, URL, document or record a step or answer drew on.",
+  "usage": "A file, URL, document or record a step or answer drew on, with a stable id.",
+  "typeOnly": true,
+  "importStatement": "import type { B4StepSource } from \"@b4run/sdk\"",
+  "signatures": [
+    "export interface B4StepSource {\n  readonly cited?: boolean;\n  readonly containerId?: string;\n  readonly fileId?: string;\n  readonly href?: string;\n  readonly id: string;\n  readonly kind: \"url\" | \"file\" | \"document\" | \"record\";\n  readonly snippet?: string;\n  readonly title: string;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "cited",
+      "anchor": "member-cited",
+      "signature": "readonly cited?: boolean;",
+      "description": "E.g. OpenAI lists uncited URLs too."
+    },
+    {
+      "name": "containerId",
+      "anchor": "member-containerId",
+      "signature": "readonly containerId?: string;",
+      "description": ""
+    },
+    {
+      "name": "fileId",
+      "anchor": "member-fileId",
+      "signature": "readonly fileId?: string;",
+      "description": ""
+    },
+    {
+      "name": "href",
+      "anchor": "member-href",
+      "signature": "readonly href?: string;",
+      "description": ""
+    },
+    {
+      "name": "id",
+      "anchor": "member-id",
+      "signature": "readonly id: string;",
+      "description": "Stable within the thread; citations reference it."
+    },
+    {
+      "name": "kind",
+      "anchor": "member-kind",
+      "signature": "readonly kind: \"url\" | \"file\" | \"document\" | \"record\";",
+      "description": ""
+    },
+    {
+      "name": "snippet",
+      "anchor": "member-snippet",
+      "signature": "readonly snippet?: string;",
+      "description": ""
+    },
+    {
+      "name": "title",
+      "anchor": "member-title",
+      "signature": "readonly title: string;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

@@ -1,0 +1,20 @@
+{
+  "id": "@b4run/core#SCENARIO_TYPES_FILE",
+  "name": "SCENARIO_TYPES_FILE",
+  "importPath": "@b4run/core",
+  "kind": "Variable",
+  "href": "/docs/api/core/SCENARIO_5fTYPES_5fFILE",
+  "file": "symbols/core/SCENARIO_5fTYPES_5fFILE.json",
+  "source": "packages/core/src/typegen/render-scenario-types.ts",
+  "summary": "Name the generated scenario declaration file.",
+  "typeOnly": false,
+  "importStatement": "import { SCENARIO_TYPES_FILE } from \"@b4run/core\"",
+  "signatures": [
+    "export declare const SCENARIO_TYPES_FILE = \"scenarios.generated.d.ts\";"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

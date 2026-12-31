@@ -1,0 +1,23 @@
+{
+  "id": "@b4run/sdk/agent-protocol#Run",
+  "name": "Run",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/Run",
+  "file": "symbols/sdk/~/agent-protocol/Run.json",
+  "source": "packages/sdk/src/agent-protocol/types.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { Run } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type Run = RunStream & {\n    readonly run_id: string;\n    readonly created_at: string;\n    readonly updated_at: string;\n    readonly status: RunStatus;\n    readonly metadata: Readonly<Record<string, unknown>>;\n};"
+  ],
+  "links": {
+    "RunStream": "/docs/api/sdk/~/agent-protocol/RunStream",
+    "RunStatus": "/docs/api/sdk/~/agent-protocol/RunStatus"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

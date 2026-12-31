@@ -1,0 +1,64 @@
+{
+  "id": "@b4run/sdk#PersistedSubagent",
+  "name": "PersistedSubagent",
+  "importPath": "@b4run/sdk",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/PersistedSubagent",
+  "file": "symbols/sdk/PersistedSubagent.json",
+  "source": "packages/sdk/src/persisted-turn.ts",
+  "summary": "The subagent a task call launched, on its ToolMessage (spec §2.1).",
+  "usage": "The subagent a `task` call launched: name, route, description, depth, child checkpoint namespace, outcome and error.",
+  "typeOnly": true,
+  "importStatement": "import type { PersistedSubagent } from \"@b4run/sdk\"",
+  "signatures": [
+    "export interface PersistedSubagent {\n  readonly checkpointNs: string;\n  readonly depth: number;\n  readonly description?: string;\n  readonly error?: string;\n  readonly name: string;\n  readonly outcome: \"done\" | \"failed\" | \"suspended\";\n  readonly routeId: string;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "checkpointNs",
+      "anchor": "member-checkpointNs",
+      "signature": "readonly checkpointNs: string;",
+      "description": "The child's LangGraph checkpoint namespace, e.g. `tools:<task id>`."
+    },
+    {
+      "name": "depth",
+      "anchor": "member-depth",
+      "signature": "readonly depth: number;",
+      "description": ""
+    },
+    {
+      "name": "description",
+      "anchor": "member-description",
+      "signature": "readonly description?: string;",
+      "description": ""
+    },
+    {
+      "name": "error",
+      "anchor": "member-error",
+      "signature": "readonly error?: string;",
+      "description": ""
+    },
+    {
+      "name": "name",
+      "anchor": "member-name",
+      "signature": "readonly name: string;",
+      "description": ""
+    },
+    {
+      "name": "outcome",
+      "anchor": "member-outcome",
+      "signature": "readonly outcome: \"done\" | \"failed\" | \"suspended\";",
+      "description": ""
+    },
+    {
+      "name": "routeId",
+      "anchor": "member-routeId",
+      "signature": "readonly routeId: string;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

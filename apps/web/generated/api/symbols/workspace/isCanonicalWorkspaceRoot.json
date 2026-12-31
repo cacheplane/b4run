@@ -1,0 +1,29 @@
+{
+  "id": "@b4run/workspace#isCanonicalWorkspaceRoot",
+  "name": "isCanonicalWorkspaceRoot",
+  "importPath": "@b4run/workspace",
+  "kind": "Function",
+  "href": "/docs/api/workspace/isCanonicalWorkspaceRoot",
+  "file": "symbols/workspace/isCanonicalWorkspaceRoot.json",
+  "source": "packages/workspace/src/inspection-errors.ts",
+  "summary": "The one rule for an inspection root: relative, /-separated leaf names, none empty, ., .., containing \\\\ or a control character. Shared by inspectWorkspace and by the HTTP endpoint, which refuses a bad root before it starts a reader.",
+  "usage": "Check an inspection root: relative leaf names with no empty, `.`, `..`, backslash or control-character segment.",
+  "typeOnly": false,
+  "importStatement": "import { isCanonicalWorkspaceRoot } from \"@b4run/workspace\"",
+  "signatures": [
+    "export declare function isCanonicalWorkspaceRoot(root: string): boolean;"
+  ],
+  "links": {},
+  "parameters": [
+    {
+      "name": "root",
+      "optional": false,
+      "type": "string",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "boolean",
+  "examples": [],
+  "throws": []
+}

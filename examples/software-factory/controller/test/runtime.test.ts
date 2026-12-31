@@ -76,6 +76,7 @@ describe("controller runtime", () => {
     }
     const runtime = createControllerRuntime(env, {
       captureBuilderHandoff: fakeBuilderHandoff,
+      images: staticImageRegistry(),
     })
     expect(runtime.config.builder).toEqual({ url: fake.baseUrl, route: "/fix#agent" })
     const factory = await runtime.factory()

@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url"
 import { Children, createElement, isValidElement } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, it, vi } from "vitest"
+import { index } from "../../lib/api/read.mjs"
 import { AUTHORS, loadPostsFromDir, type Post } from "../components/blog/post-index"
 import { DocsBreadcrumb } from "../components/docs/DocsBreadcrumb"
 import { DocsPage } from "../components/docs/DocsPage"
@@ -34,6 +35,8 @@ import {
   structuredBreadcrumbs,
   techArticleJsonLd,
 } from "./structured-data"
+
+const generated = [...index.entries.filter((entry) => entry.href.includes("/~/")), ...index.symbols]
 
 const seoDirectory = dirname(fileURLToPath(import.meta.url))
 const GETTING_STARTED_PATH = "/docs/getting-started"
@@ -449,7 +452,7 @@ describe("production SEO inventory", () => {
       "/blog",
       "/privacy",
       "/updates",
-      ...ALL_DOCS_PAGES.map(({ href }) => href),
+      ...[...ALL_DOCS_PAGES, ...generated].map(({ href }) => href),
       "/blog/b4-0-8-framework-around-the-agent",
       "/blog/b4-at-the-edge",
       "/blog/eve-validates-the-shape",
@@ -470,7 +473,7 @@ describe("production SEO inventory", () => {
       "blog-index",
       "legal",
       "page",
-      ...ALL_DOCS_PAGES.map(() => "docs"),
+      ...[...ALL_DOCS_PAGES, ...generated].map(() => "docs"),
       ...Array.from({ length: 6 }, () => "blog-post"),
       ...Array.from({ length: 5 }, () => "blog-tag"),
     ])
@@ -1104,4 +1107,27 @@ describe("article structured data completeness", () => {
     }
     expect(siteJsonLd()["@graph"][0]["@id"]).toBe("https://b4.run/#organization")
   })
+})
+
+it("qualifies API exports by import path in metadata and structured breadcrumbs", () => {
+  const symbol = index.symbols.find((item) => item.href.includes("/~/"))
+  if (!symbol) throw new Error("Expected a public subpath export")
+  const entry = index.entries.find((entry) => entry.importPath === symbol.importPath)
+  const page = seoResolvers.resolveApiSeoPage(symbol.href)
+  if (!page || !entry) throw new Error("Missing generated API metadata")
+  expect(page.canonical).toBe(`https://b4.run${symbol.href}`)
+  expect(page.title).toBe(`${symbol.name} · ${symbol.importPath}`)
+  expect(toMetadata(page).openGraph?.title).toBe(page.title)
+  expect(techArticleJsonLd(page).headline).toBe(page.title)
+  expect(
+    breadcrumbJsonLd(page)
+      .itemListElement.slice(-3)
+      .map(({ name, item }) => [name, item]),
+  ).toEqual([
+    [entry.packageName, `https://b4.run${entry.href.split("/~/")[0]}`],
+    [entry.importPath, `https://b4.run${entry.href}`],
+    [symbol.name, undefined],
+  ])
+  expect(seoResolvers.resolveApiSeoPage(`${symbol.href}/unknown`)).toBeUndefined()
+  expect(seoResolvers.resolveApiSeoPage("/docs/routes")).toBeUndefined()
 })

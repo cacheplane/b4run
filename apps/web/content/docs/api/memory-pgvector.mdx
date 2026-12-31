@@ -28,14 +28,9 @@ The store uses `pg`, initializes the pgvector extension and its tables lazily, a
 
 ### `@b4run/memory-pgvector`
 
-| Export | Responsibility |
-|---|---|
-| `PgvectorMemoryStore` | Extend `MemoryStore` with pool lifecycle. |
-| `pgvectorMemoryStore` | Create a Postgres and pgvector memory store. |
-| `assertIdentifier` | Reject unsafe SQL identifiers. |
-| `IDENTIFIER_PATTERN` | Expose the lowercase identifier pattern `assertIdentifier` enforces. |
-| `initSchema` | Initialize pgvector storage schema. |
-| `vectorColumnDef` | Select vector storage and operator class by dimensions. |
+{/* api-exports: @b4run/memory-pgvector */}
+
+[Browse exports](#api-exports)
 
 ## Key contracts
 

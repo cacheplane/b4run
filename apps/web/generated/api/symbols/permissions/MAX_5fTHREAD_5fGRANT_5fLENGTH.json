@@ -1,0 +1,21 @@
+{
+  "id": "@b4run/permissions#MAX_THREAD_GRANT_LENGTH",
+  "name": "MAX_THREAD_GRANT_LENGTH",
+  "importPath": "@b4run/permissions",
+  "kind": "Variable",
+  "href": "/docs/api/permissions/MAX_5fTHREAD_5fGRANT_5fLENGTH",
+  "file": "symbols/permissions/MAX_5fTHREAD_5fGRANT_5fLENGTH.json",
+  "source": "packages/permissions/src/thread-store.ts",
+  "summary": "The longest tool name or pattern a thread's grant store keeps (the SQLite installation store refuses anything longer, and anything empty, whitespace-only or containing NUL).",
+  "usage": "Bound a thread grant's tool and pattern; a longer \"Always\" is allowed once and not recorded.",
+  "typeOnly": false,
+  "importStatement": "import { MAX_THREAD_GRANT_LENGTH } from \"@b4run/permissions\"",
+  "signatures": [
+    "export declare const MAX_THREAD_GRANT_LENGTH = 4096;"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

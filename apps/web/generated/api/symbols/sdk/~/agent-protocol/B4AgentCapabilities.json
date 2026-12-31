@@ -1,0 +1,89 @@
+{
+  "id": "@b4run/sdk/agent-protocol#B4AgentCapabilities",
+  "name": "B4AgentCapabilities",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/~/agent-protocol/B4AgentCapabilities",
+  "file": "symbols/sdk/~/agent-protocol/B4AgentCapabilities.json",
+  "source": "packages/sdk/src/agent-protocol/metadata.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { B4AgentCapabilities } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export interface B4AgentCapabilities {\n  readonly \"ap.io.messages\"?: boolean;\n  readonly \"ap.io.streaming\"?: boolean;\n  readonly \"run.b4.agui\"?: CapabilityAguiV1;\n  readonly \"run.b4.controls\"?: CapabilityControlsV1;\n  readonly \"run.b4.permissions\"?: CapabilityPermissionsV1;\n  readonly \"run.b4.protocol\"?: CapabilityProtocolV1;\n  readonly \"run.b4.recovery\"?: CapabilityRecoveryV1;\n  readonly \"run.b4.store\"?: CapabilityStoreV1;\n  readonly \"run.b4.workspace\"?: CapabilityWorkspaceV1;\n  readonly [key: string]: unknown;\n}"
+  ],
+  "links": {
+    "CapabilityProtocolV1": "/docs/api/sdk/~/agent-protocol/CapabilityProtocolV1",
+    "CapabilityRecoveryV1": "/docs/api/sdk/~/agent-protocol/CapabilityRecoveryV1",
+    "CapabilityPermissionsV1": "/docs/api/sdk/~/agent-protocol/CapabilityPermissionsV1",
+    "CapabilityControlsV1": "/docs/api/sdk/~/agent-protocol/CapabilityControlsV1",
+    "CapabilityAguiV1": "/docs/api/sdk/~/agent-protocol/CapabilityAguiV1",
+    "CapabilityWorkspaceV1": "/docs/api/sdk/~/agent-protocol/CapabilityWorkspaceV1",
+    "CapabilityStoreV1": "/docs/api/sdk/~/agent-protocol/CapabilityStoreV1"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "\"ap.io.messages\"",
+      "anchor": "member-_22ap_2eio_2emessages_22",
+      "signature": "readonly \"ap.io.messages\"?: boolean;",
+      "description": ""
+    },
+    {
+      "name": "\"ap.io.streaming\"",
+      "anchor": "member-_22ap_2eio_2estreaming_22",
+      "signature": "readonly \"ap.io.streaming\"?: boolean;",
+      "description": ""
+    },
+    {
+      "name": "\"run.b4.agui\"",
+      "anchor": "member-_22run_2eb4_2eagui_22",
+      "signature": "readonly \"run.b4.agui\"?: CapabilityAguiV1;",
+      "description": ""
+    },
+    {
+      "name": "\"run.b4.controls\"",
+      "anchor": "member-_22run_2eb4_2econtrols_22",
+      "signature": "readonly \"run.b4.controls\"?: CapabilityControlsV1;",
+      "description": ""
+    },
+    {
+      "name": "\"run.b4.permissions\"",
+      "anchor": "member-_22run_2eb4_2epermissions_22",
+      "signature": "readonly \"run.b4.permissions\"?: CapabilityPermissionsV1;",
+      "description": ""
+    },
+    {
+      "name": "\"run.b4.protocol\"",
+      "anchor": "member-_22run_2eb4_2eprotocol_22",
+      "signature": "readonly \"run.b4.protocol\"?: CapabilityProtocolV1;",
+      "description": ""
+    },
+    {
+      "name": "\"run.b4.recovery\"",
+      "anchor": "member-_22run_2eb4_2erecovery_22",
+      "signature": "readonly \"run.b4.recovery\"?: CapabilityRecoveryV1;",
+      "description": ""
+    },
+    {
+      "name": "\"run.b4.store\"",
+      "anchor": "member-_22run_2eb4_2estore_22",
+      "signature": "readonly \"run.b4.store\"?: CapabilityStoreV1;",
+      "description": ""
+    },
+    {
+      "name": "\"run.b4.workspace\"",
+      "anchor": "member-_22run_2eb4_2eworkspace_22",
+      "signature": "readonly \"run.b4.workspace\"?: CapabilityWorkspaceV1;",
+      "description": ""
+    },
+    {
+      "name": "IndexSignature",
+      "anchor": "member-IndexSignature",
+      "signature": "readonly [key: string]: unknown;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

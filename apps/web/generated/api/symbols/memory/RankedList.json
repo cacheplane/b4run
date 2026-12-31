@@ -1,0 +1,33 @@
+{
+  "id": "@b4run/memory#RankedList",
+  "name": "RankedList",
+  "importPath": "@b4run/memory",
+  "kind": "Interface",
+  "href": "/docs/api/memory/RankedList",
+  "file": "symbols/memory/RankedList.json",
+  "source": "packages/memory/src/vector.ts",
+  "summary": "Describe a ranked list.",
+  "typeOnly": true,
+  "importStatement": "import type { RankedList } from \"@b4run/memory\"",
+  "signatures": [
+    "export interface RankedList {\n  readonly ids: readonly string[];\n  readonly weight?: number;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "ids",
+      "anchor": "member-ids",
+      "signature": "readonly ids: readonly string[];",
+      "description": "Ids ordered best → worst. Rank is the 1-based index. Ids within a single\nlist are expected to be unique; duplicates accumulate score."
+    },
+    {
+      "name": "weight",
+      "anchor": "member-weight",
+      "signature": "readonly weight?: number;",
+      "description": "Per-list weight in the fusion; default 1 (co-equal)."
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

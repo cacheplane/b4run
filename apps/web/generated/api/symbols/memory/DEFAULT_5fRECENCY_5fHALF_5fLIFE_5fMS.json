@@ -1,0 +1,20 @@
+{
+  "id": "@b4run/memory#DEFAULT_RECENCY_HALF_LIFE_MS",
+  "name": "DEFAULT_RECENCY_HALF_LIFE_MS",
+  "importPath": "@b4run/memory",
+  "kind": "Variable",
+  "href": "/docs/api/memory/DEFAULT_5fRECENCY_5fHALF_5fLIFE_5fMS",
+  "file": "symbols/memory/DEFAULT_5fRECENCY_5fHALF_5fLIFE_5fMS.json",
+  "source": "packages/memory/src/score.ts",
+  "summary": "Expose default recency decay.",
+  "typeOnly": false,
+  "importStatement": "import { DEFAULT_RECENCY_HALF_LIFE_MS } from \"@b4run/memory\"",
+  "signatures": [
+    "export declare const DEFAULT_RECENCY_HALF_LIFE_MS: number;"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

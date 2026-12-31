@@ -1,0 +1,74 @@
+{
+  "id": "@b4run/sdk/agent-protocol#RuntimeTemporaryStorage",
+  "name": "RuntimeTemporaryStorage",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/~/agent-protocol/RuntimeTemporaryStorage",
+  "file": "symbols/sdk/~/agent-protocol/RuntimeTemporaryStorage.json",
+  "source": "packages/sdk/src/agent-protocol/storage.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { RuntimeTemporaryStorage } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export interface RuntimeTemporaryStorage {\n  candidates(): Promise<readonly Omit<RuntimeTemporaryCleanupPlan, \"provider\">[]>;\n  deleteRun?(target: {\n          readonly threadId: string;\n          readonly generation: string;\n          readonly runId: string;\n      }): Promise<boolean>;\n  expire?(now: string): Promise<boolean | void>;\n  finalize(plan: RuntimeTemporaryCleanupPlan): Promise<boolean>;\n  listRuns(): Promise<readonly RuntimeRetainedRun[]>;\n  readJournal?(target: {\n          readonly threadId: string;\n          readonly generation: string;\n          readonly runId: string;\n          readonly afterSeq: number;\n          readonly limit: number;\n      }): Promise<readonly RuntimeJournalRecord[] | null | undefined>;\n  readOperation(query: {\n          readonly threadId: string;\n          readonly generation: string;\n          readonly receiptId: string;\n      }): Promise<RuntimeRetainedOperation | undefined>;\n  readRun(runId: string): Promise<RuntimeRetainedRun | undefined>;\n}"
+  ],
+  "links": {
+    "RuntimeTemporaryCleanupPlan": "/docs/api/sdk/~/agent-protocol/RuntimeTemporaryCleanupPlan",
+    "RuntimeJournalRecord": "/docs/api/sdk/~/agent-protocol/RuntimeJournalRecord",
+    "RuntimeRetainedRun": "/docs/api/sdk/~/agent-protocol/RuntimeRetainedRun",
+    "RuntimeRetainedOperation": "/docs/api/sdk/~/agent-protocol/RuntimeRetainedOperation"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "candidates",
+      "anchor": "member-candidates",
+      "signature": "candidates(): Promise<readonly Omit<RuntimeTemporaryCleanupPlan, \"provider\">[]>;",
+      "description": ""
+    },
+    {
+      "name": "deleteRun",
+      "anchor": "member-deleteRun",
+      "signature": "deleteRun?(target: {\n        readonly threadId: string;\n        readonly generation: string;\n        readonly runId: string;\n    }): Promise<boolean>;",
+      "description": "Atomically remove one immutable retained Run/result without retiring\nits original subject, contributor authority or spent submission token."
+    },
+    {
+      "name": "expire",
+      "anchor": "member-expire",
+      "signature": "expire?(now: string): Promise<boolean | void>;",
+      "description": ""
+    },
+    {
+      "name": "finalize",
+      "anchor": "member-finalize",
+      "signature": "finalize(plan: RuntimeTemporaryCleanupPlan): Promise<boolean>;",
+      "description": ""
+    },
+    {
+      "name": "listRuns",
+      "anchor": "member-listRuns",
+      "signature": "listRuns(): Promise<readonly RuntimeRetainedRun[]>;",
+      "description": ""
+    },
+    {
+      "name": "readJournal",
+      "anchor": "member-readJournal",
+      "signature": "readJournal?(target: {\n        readonly threadId: string;\n        readonly generation: string;\n        readonly runId: string;\n        readonly afterSeq: number;\n        readonly limit: number;\n    }): Promise<readonly RuntimeJournalRecord[] | null | undefined>;",
+      "description": "Bounded replay of an independent Run after temporary Thread cleanup.\nReturns null for expired replay and undefined if the exact Run no longer exists."
+    },
+    {
+      "name": "readOperation",
+      "anchor": "member-readOperation",
+      "signature": "readOperation(query: {\n        readonly threadId: string;\n        readonly generation: string;\n        readonly receiptId: string;\n    }): Promise<RuntimeRetainedOperation | undefined>;",
+      "description": "One immutable committed cut, only after current original-subject authority."
+    },
+    {
+      "name": "readRun",
+      "anchor": "member-readRun",
+      "signature": "readRun(runId: string): Promise<RuntimeRetainedRun | undefined>;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

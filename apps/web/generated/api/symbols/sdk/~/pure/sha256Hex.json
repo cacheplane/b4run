@@ -1,0 +1,29 @@
+{
+  "id": "@b4run/sdk/pure#sha256Hex",
+  "name": "sha256Hex",
+  "importPath": "@b4run/sdk/pure",
+  "kind": "Function",
+  "href": "/docs/api/sdk/~/pure/sha256Hex",
+  "file": "symbols/sdk/~/pure/sha256Hex.json",
+  "source": "packages/sdk/src/pure/hash.ts",
+  "summary": "SHA-256 of the UTF-8 encoding of input, as 64 lowercase hex characters — the pure counterpart of createHash(\"sha256\"), pinned to it by test/pure-hash.test.ts.",
+  "usage": "Compute a SHA-256 hexadecimal digest.",
+  "typeOnly": false,
+  "importStatement": "import { sha256Hex } from \"@b4run/sdk/pure\"",
+  "signatures": [
+    "export declare function sha256Hex(input: string): string;"
+  ],
+  "links": {},
+  "parameters": [
+    {
+      "name": "input",
+      "optional": false,
+      "type": "string",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "string",
+  "examples": [],
+  "throws": []
+}

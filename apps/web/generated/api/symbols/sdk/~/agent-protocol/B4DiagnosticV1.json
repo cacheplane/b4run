@@ -1,0 +1,39 @@
+{
+  "id": "@b4run/sdk/agent-protocol#B4DiagnosticV1",
+  "name": "B4DiagnosticV1",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/~/agent-protocol/B4DiagnosticV1",
+  "file": "symbols/sdk/~/agent-protocol/B4DiagnosticV1.json",
+  "source": "packages/sdk/src/agent-protocol/errors.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { B4DiagnosticV1 } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export interface B4DiagnosticV1 {\n  readonly [key: string]: unknown;\n  readonly code: string;\n  readonly v: 1;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "IndexSignature",
+      "anchor": "member-IndexSignature",
+      "signature": "readonly [key: string]: unknown;",
+      "description": ""
+    },
+    {
+      "name": "code",
+      "anchor": "member-code",
+      "signature": "readonly code: string;",
+      "description": ""
+    },
+    {
+      "name": "v",
+      "anchor": "member-v",
+      "signature": "readonly v: 1;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

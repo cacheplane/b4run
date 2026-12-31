@@ -1,0 +1,116 @@
+{
+  "id": "@b4run/sdk/agent-protocol#RuntimeSnapshot",
+  "name": "RuntimeSnapshot",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/~/agent-protocol/RuntimeSnapshot",
+  "file": "symbols/sdk/~/agent-protocol/RuntimeSnapshot.json",
+  "source": "packages/sdk/src/agent-protocol/storage.ts",
+  "summary": "One committed cut: every field reflects the same generation, revision and journal H. Pending/open sets are complete; capacity errors must not truncate. Retention must preserve a leased cut and the durable tail after H.",
+  "typeOnly": true,
+  "importStatement": "import type { RuntimeSnapshot } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export interface RuntimeSnapshot {\n  readonly checkpoints: readonly RuntimeCheckpointRecord[];\n  readonly compactedThroughSeq?: number;\n  readonly grants: readonly RuntimeGrantRecord[];\n  readonly inbox: readonly RuntimeInboxRecord[];\n  readonly maintenance: readonly RuntimeMaintenanceRecord[];\n  readonly missingThroughSeq?: number;\n  readonly pending: readonly RuntimePendingRecord[];\n  readonly receipts: readonly RuntimeReceiptRecord[];\n  readonly recovery: RecoveryV1 | undefined;\n  readonly revision: number;\n  readonly runs: readonly RuntimeRunRecord[];\n  readonly scope: RuntimeStorageScope;\n  readonly thread: RuntimeThreadRecord | undefined;\n  readonly throughSeq: number;\n}"
+  ],
+  "links": {
+    "RuntimeStorageScope": "/docs/api/sdk/~/agent-protocol/RuntimeStorageScope",
+    "RuntimeThreadRecord": "/docs/api/sdk/~/agent-protocol/RuntimeThreadRecord",
+    "RecoveryV1": "/docs/api/sdk/~/agent-protocol/RecoveryV1",
+    "RuntimeRunRecord": "/docs/api/sdk/~/agent-protocol/RuntimeRunRecord",
+    "RuntimeCheckpointRecord": "/docs/api/sdk/~/agent-protocol/RuntimeCheckpointRecord",
+    "RuntimePendingRecord": "/docs/api/sdk/~/agent-protocol/RuntimePendingRecord",
+    "RuntimeGrantRecord": "/docs/api/sdk/~/agent-protocol/RuntimeGrantRecord",
+    "RuntimeReceiptRecord": "/docs/api/sdk/~/agent-protocol/RuntimeReceiptRecord",
+    "RuntimeInboxRecord": "/docs/api/sdk/~/agent-protocol/RuntimeInboxRecord",
+    "RuntimeMaintenanceRecord": "/docs/api/sdk/~/agent-protocol/RuntimeMaintenanceRecord"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "checkpoints",
+      "anchor": "member-checkpoints",
+      "signature": "readonly checkpoints: readonly RuntimeCheckpointRecord[];",
+      "description": ""
+    },
+    {
+      "name": "compactedThroughSeq",
+      "anchor": "member-compactedThroughSeq",
+      "signature": "readonly compactedThroughSeq?: number;",
+      "description": ""
+    },
+    {
+      "name": "grants",
+      "anchor": "member-grants",
+      "signature": "readonly grants: readonly RuntimeGrantRecord[];",
+      "description": ""
+    },
+    {
+      "name": "inbox",
+      "anchor": "member-inbox",
+      "signature": "readonly inbox: readonly RuntimeInboxRecord[];",
+      "description": ""
+    },
+    {
+      "name": "maintenance",
+      "anchor": "member-maintenance",
+      "signature": "readonly maintenance: readonly RuntimeMaintenanceRecord[];",
+      "description": ""
+    },
+    {
+      "name": "missingThroughSeq",
+      "anchor": "member-missingThroughSeq",
+      "signature": "readonly missingThroughSeq?: number;",
+      "description": "Legacy gap that cannot be hydrated from materialized history."
+    },
+    {
+      "name": "pending",
+      "anchor": "member-pending",
+      "signature": "readonly pending: readonly RuntimePendingRecord[];",
+      "description": ""
+    },
+    {
+      "name": "receipts",
+      "anchor": "member-receipts",
+      "signature": "readonly receipts: readonly RuntimeReceiptRecord[];",
+      "description": ""
+    },
+    {
+      "name": "recovery",
+      "anchor": "member-recovery",
+      "signature": "readonly recovery: RecoveryV1 | undefined;",
+      "description": ""
+    },
+    {
+      "name": "revision",
+      "anchor": "member-revision",
+      "signature": "readonly revision: number;",
+      "description": ""
+    },
+    {
+      "name": "runs",
+      "anchor": "member-runs",
+      "signature": "readonly runs: readonly RuntimeRunRecord[];",
+      "description": ""
+    },
+    {
+      "name": "scope",
+      "anchor": "member-scope",
+      "signature": "readonly scope: RuntimeStorageScope;",
+      "description": ""
+    },
+    {
+      "name": "thread",
+      "anchor": "member-thread",
+      "signature": "readonly thread: RuntimeThreadRecord | undefined;",
+      "description": ""
+    },
+    {
+      "name": "throughSeq",
+      "anchor": "member-throughSeq",
+      "signature": "readonly throughSeq: number;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

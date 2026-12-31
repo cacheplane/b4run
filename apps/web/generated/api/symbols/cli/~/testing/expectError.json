@@ -1,0 +1,40 @@
+{
+  "id": "@b4run/cli/testing#expectError",
+  "name": "expectError",
+  "importPath": "@b4run/cli/testing",
+  "kind": "Function",
+  "href": "/docs/api/cli/~/testing/expectError",
+  "file": "symbols/cli/~/testing/expectError.json",
+  "source": "packages/sdk/src/testing/index.ts",
+  "summary": "Deprecated alias of @b4run/sdk/testing expectError.",
+  "typeOnly": false,
+  "importStatement": "import { expectError } from \"@b4run/cli/testing\"",
+  "signatures": [
+    "export declare function expectError(result: RuntimeExecutionResult, expected: RuntimeErrorExpectation): void;"
+  ],
+  "links": {
+    "RuntimeExecutionResult": "/docs/api/sdk/~/testing/RuntimeExecutionResult",
+    "RuntimeErrorExpectation": "/docs/api/sdk/~/testing/RuntimeErrorExpectation"
+  },
+  "parameters": [
+    {
+      "name": "result",
+      "optional": false,
+      "type": "RuntimeExecutionResult",
+      "description": ""
+    },
+    {
+      "name": "expected",
+      "optional": false,
+      "type": "RuntimeErrorExpectation",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "void",
+  "examples": [],
+  "throws": [],
+  "aliases": [
+    "/docs/api/sdk/~/testing/expectError"
+  ]
+}

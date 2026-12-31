@@ -1,0 +1,42 @@
+{
+  "id": "@b4run/core#BrowsePageLike",
+  "name": "BrowsePageLike",
+  "importPath": "@b4run/core",
+  "kind": "Interface",
+  "href": "/docs/api/core/BrowsePageLike",
+  "file": "symbols/core/BrowsePageLike.json",
+  "source": "packages/core/src/capabilities/types.ts",
+  "summary": "Structural mirror of @b4run/memory's BrowsePage. See BrowseQueryLike.",
+  "usage": "Define a memory browse page boundary.",
+  "typeOnly": true,
+  "importStatement": "import type { BrowsePageLike } from \"@b4run/core\"",
+  "signatures": [
+    "export interface BrowsePageLike {\n  readonly continuation: string | null;\n  readonly records: readonly MemoryRecordLike[];\n  readonly total: number;\n}"
+  ],
+  "links": {
+    "MemoryRecordLike": "/docs/api/core/MemoryRecordLike"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "continuation",
+      "anchor": "member-continuation",
+      "signature": "readonly continuation: string | null;",
+      "description": "Opaque keyset continuation, or null when this window did not fill `limit`. Issued\n whenever the page filled, so the last one may return zero rows."
+    },
+    {
+      "name": "records",
+      "anchor": "member-records",
+      "signature": "readonly records: readonly MemoryRecordLike[];",
+      "description": ""
+    },
+    {
+      "name": "total",
+      "anchor": "member-total",
+      "signature": "readonly total: number;",
+      "description": "Exact count of the whole matching set. Rows and total are two separate statements\n in both in-repo stores today, so a concurrent write can momentarily skew them."
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

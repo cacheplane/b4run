@@ -146,9 +146,14 @@ describe("API tables", () => {
 
   it("renders exports, fields and errors as definition rows", () => {
     const exports = html(
-      renderApiTable(table(["Export", "Responsibility"], ["agent", "Describe an agent."])),
+      renderApiTable(
+        table(
+          ["Generated export", "Responsibility"],
+          ["B4RoutePath", "Union of discovered route pathnames."],
+        ),
+      ),
     )
-    expect(exports).toContain("<dt>agent</dt><dd>Describe an agent.</dd>")
+    expect(exports).toContain("<dt>B4RoutePath</dt><dd>Union of discovered route pathnames.</dd>")
     const fields = html(
       renderApiTable(
         table(
@@ -242,7 +247,16 @@ describe("API tables", () => {
         (match[1] ?? "").split("|").map((cell) => cell.trim()),
       ),
     )
-    expect(heads.length).toBeGreaterThan(80)
+    expect(new Set(heads.map((head) => head.join("|")))).toEqual(
+      new Set([
+        "Package|Purpose|Audience|Stability|Surfaces|Artifact boundaries|README|Reference|Guide",
+        "Code|Meaning|Docs",
+        "Surface|Runtime|Purity|Audience|Stability",
+        "Field|Type|Required|Description",
+        "Surface|Kind|Audience|Stability",
+        "Generated export|Responsibility",
+      ]),
+    )
     for (const head of heads) expect(renderApiTable(table(head)), head.join("|")).not.toBeNull()
   })
 })

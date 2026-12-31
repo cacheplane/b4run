@@ -1,7 +1,10 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest"
+import { index } from "../../../lib/api/read.mjs"
 import { ALL_DOCS_PAGES } from "../../components/docs/nav"
 import { DOCS_SEO_PAGES } from "../../seo/registry"
-import { toMetadata } from "../../seo/resolve"
+import { resolveStaticSeoPage, toMetadata } from "../../seo/resolve"
+
+const generated = [...index.entries.filter((entry) => entry.href.includes("/~/")), ...index.symbols]
 
 type RouteModule = typeof import("./[...slug]/route")
 type ImageModule = typeof import("./docs-image")
@@ -58,7 +61,9 @@ describe("docs Open Graph images", () => {
     expect(route.dynamicParams).toBe(false)
 
     const paths = route.generateStaticParams().map(({ slug }) => `/docs/${slug.join("/")}`)
-    expect([...paths].sort()).toEqual(ALL_DOCS_PAGES.map(({ href }) => href).sort())
+    expect([...paths].sort()).toEqual(
+      [...ALL_DOCS_PAGES, ...generated].map(({ href }) => href).sort(),
+    )
   })
 
   it("serves each param at the URL the page's metadata advertises", () => {
@@ -66,8 +71,9 @@ describe("docs Open Graph images", () => {
       const page = image.docsImagePageFor(slug)
       expect(page, slug.join("/")).toBeDefined()
       if (!page) continue
-      const [ogImage] = (toMetadata(DOCS_SEO_PAGES[page.path as keyof typeof DOCS_SEO_PAGES])
-        .openGraph?.images ?? []) as { url: string }[]
+      const [ogImage] = (toMetadata(resolveStaticSeoPage(page.path)).openGraph?.images ?? []) as {
+        url: string
+      }[]
       expect(ogImage?.url).toBe(`/og/docs/${slug.join("/")}`)
     }
   })
@@ -83,6 +89,7 @@ describe("docs Open Graph images", () => {
     ["unknown", ["not-a-b4-page"]],
     ["partial", ["memory", "long-term", "extra"]],
     ["prototype key", ["constructor"]],
+    ["encoded slash", ["api", "sdk/agent"]],
   ])("returns 404 for an %s slug", async (_kind, slug) => {
     expect((await get(slug)).status).toBe(404)
   })
@@ -108,6 +115,7 @@ describe("docs Open Graph images", () => {
 
     const title = "Persist Tenant-Scoped Threads Across Durable Postgres Deployments Everywhere"
     expect(image.docsTitleFontSize(title)).toBe(64)
+    expect(image.docsTitleFontSize("B4ActivityAssistantMessageComponent · @b4run/ag-ui")).toBe(52)
     await expectPng(image.renderDocsImage({ ...longest, title }), "synthetic long title")
   })
 })

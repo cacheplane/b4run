@@ -1,0 +1,39 @@
+{
+  "id": "@b4run/postgres-storage/node#PostgresPermissionsStore",
+  "name": "PostgresPermissionsStore",
+  "importPath": "@b4run/postgres-storage/node",
+  "kind": "Interface",
+  "href": "/docs/api/postgres-storage/~/node/PostgresPermissionsStore",
+  "file": "symbols/postgres-storage/~/node/PostgresPermissionsStore.json",
+  "source": "packages/postgres-storage/src/permissions.ts",
+  "summary": "A permissions store that also owns Postgres lifecycle.",
+  "usage": "Re-export the permissions store type.",
+  "typeOnly": true,
+  "importStatement": "import type { PostgresPermissionsStore } from \"@b4run/postgres-storage/node\"",
+  "signatures": [
+    "export interface PostgresPermissionsStore extends PermissionsStore {\n  close(): Promise<void>;\n  ready(): Promise<void>;\n}"
+  ],
+  "links": {
+    "PermissionsStore": "/docs/api/permissions/PermissionsStore"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "close",
+      "anchor": "member-close",
+      "signature": "close(): Promise<void>;",
+      "description": "Close the pool if this store owns it (`ownsPool`); otherwise a no-op."
+    },
+    {
+      "name": "ready",
+      "anchor": "member-ready",
+      "signature": "ready(): Promise<void>;",
+      "description": "Apply migrations. Idempotent and memoized; call at boot to migrate eagerly."
+    }
+  ],
+  "examples": [],
+  "throws": [],
+  "aliases": [
+    "/docs/api/postgres-storage/PostgresPermissionsStore"
+  ]
+}

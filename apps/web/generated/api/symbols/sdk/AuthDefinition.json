@@ -1,0 +1,50 @@
+{
+  "id": "@b4run/sdk#AuthDefinition",
+  "name": "AuthDefinition",
+  "importPath": "@b4run/sdk",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/AuthDefinition",
+  "file": "symbols/sdk/AuthDefinition.json",
+  "source": "packages/sdk/src/auth.ts",
+  "summary": "Declare the app's authentication: authenticate, plus optional setup, dispose and canReviewMemory.",
+  "typeOnly": true,
+  "importStatement": "import type { AuthDefinition } from \"@b4run/sdk\"",
+  "signatures": [
+    "export interface AuthDefinition<P extends B4PrincipalShape = B4PrincipalShape> {\n  readonly authenticate: (req: AuthRequest) => Promise<AuthResult<P>> | AuthResult<P>;\n  canReviewMemory?(principal: P): boolean | Promise<boolean>;\n  readonly dispose?: () => Promise<void> | void;\n  readonly setup?: (ctx: AuthSetupContext) => Promise<void> | void;\n}"
+  ],
+  "links": {
+    "B4PrincipalShape": "/docs/api/sdk/B4PrincipalShape",
+    "AuthRequest": "/docs/api/sdk/AuthRequest",
+    "AuthResult": "/docs/api/sdk/AuthResult",
+    "AuthSetupContext": "/docs/api/sdk/AuthSetupContext"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "authenticate",
+      "anchor": "member-authenticate",
+      "signature": "readonly authenticate: (req: AuthRequest) => Promise<AuthResult<P>> | AuthResult<P>;",
+      "description": "Resolve the caller. Called once per request, for every runtime endpoint\nexcept `/healthz`, `/readyz` and CORS preflight.\n\n- A principal (an object with a string `id`) is passed to every consumer.\n- `undefined` makes the request anonymous: `principal` is `undefined`, and\n middleware, the thread-access policy and tools each decide what that\n means.\n- `reject(status, body)` answers the request with that response.\n- A throw, or a return that is none of these, fails the request with a\n 500. It is never downgraded to anonymous.\n\nStandard Agent Protocol Runs retain the principal privately for durable\nexecution. A resumed Run uses the resumer's principal. Return only the\nJSON identity fields needed for authorization and execution. Omit secrets."
+    },
+    {
+      "name": "canReviewMemory",
+      "anchor": "member-canReviewMemory",
+      "signature": "canReviewMemory?(principal: P): boolean | Promise<boolean>;",
+      "description": "Whether `principal` may review managed memory in every namespace through\nStore. This grants no generic document access. Without it, or when\nit answers false, a caller sees and acts on candidates only in its own\nnamespaces — the ones `memory.resolveScope` gives its principal — and an\nanonymous caller only on shared ones. Use it for an admin or a demo owner."
+    },
+    {
+      "name": "dispose",
+      "anchor": "member-dispose",
+      "signature": "readonly dispose?: () => Promise<void> | void;",
+      "description": "Runs once from the runtime's shutdown path, after a successful `setup`."
+    },
+    {
+      "name": "setup",
+      "anchor": "member-setup",
+      "signature": "readonly setup?: (ctx: AuthSetupContext) => Promise<void> | void;",
+      "description": "Runs at most once per runtime, lazily, before the first request.\nConcurrent first requests share one in-flight call, and a rejection fails\nonly the requests that awaited it and is retried by the next one. Same\nsemantics as `MiddlewareDefinition.setup`."
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

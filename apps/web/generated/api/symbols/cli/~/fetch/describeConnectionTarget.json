@@ -1,0 +1,29 @@
+{
+  "id": "@b4run/cli/fetch#describeConnectionTarget",
+  "name": "describeConnectionTarget",
+  "importPath": "@b4run/cli/fetch",
+  "kind": "Function",
+  "href": "/docs/api/cli/~/fetch/describeConnectionTarget",
+  "file": "symbols/cli/~/fetch/describeConnectionTarget.json",
+  "source": "packages/cli/src/lib/dev/runtime-error-report.ts",
+  "summary": "The part of a connection string that is safe to log: scheme, host, port and database. The user, the password and every query parameter (which is where ?password= and ?sslrootcert= travel) are dropped, and a string the URL parser rejects — a libpq host=… password=… keyword string, a typo — is not echoed at all, because its unparsed form is exactly where a credential would be.",
+  "usage": "Reduce a connection string to its scheme, host, port and database for logging.",
+  "typeOnly": false,
+  "importStatement": "import { describeConnectionTarget } from \"@b4run/cli/fetch\"",
+  "signatures": [
+    "export declare function describeConnectionTarget(connectionString: string): string;"
+  ],
+  "links": {},
+  "parameters": [
+    {
+      "name": "connectionString",
+      "optional": false,
+      "type": "string",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "string",
+  "examples": [],
+  "throws": []
+}

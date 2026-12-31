@@ -1,0 +1,42 @@
+{
+  "id": "@b4run/permissions#ThreadPermissionGrants",
+  "name": "ThreadPermissionGrants",
+  "importPath": "@b4run/permissions",
+  "kind": "Interface",
+  "href": "/docs/api/permissions/ThreadPermissionGrants",
+  "file": "symbols/permissions/ThreadPermissionGrants.json",
+  "source": "packages/permissions/src/thread-store.ts",
+  "summary": "Where a thread's \"Always\" grants live: the thread's own record, never .b4/permissions.json.",
+  "usage": "List and add one thread's recorded \"Always\" grants.",
+  "typeOnly": true,
+  "importStatement": "import type { ThreadPermissionGrants } from \"@b4run/permissions\"",
+  "signatures": [
+    "export interface ThreadPermissionGrants {\n  add(tool: string, pattern: string): void | Promise<void>;\n  list(): PatternMap;\n  readonly rememberedRules?: import(\"./rule-intents.js\").RememberedRuleCoordinator;\n}"
+  ],
+  "links": {
+    "RememberedRuleCoordinator": "/docs/api/permissions/RememberedRuleCoordinator"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "add",
+      "anchor": "member-add",
+      "signature": "add(tool: string, pattern: string): void | Promise<void>;",
+      "description": ""
+    },
+    {
+      "name": "list",
+      "anchor": "member-list",
+      "signature": "list(): PatternMap;",
+      "description": ""
+    },
+    {
+      "name": "rememberedRules",
+      "anchor": "member-rememberedRules",
+      "signature": "readonly rememberedRules?: import(\"./rule-intents.js\").RememberedRuleCoordinator;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

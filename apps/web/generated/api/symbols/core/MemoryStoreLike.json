@@ -1,0 +1,99 @@
+{
+  "id": "@b4run/core#MemoryStoreLike",
+  "name": "MemoryStoreLike",
+  "importPath": "@b4run/core",
+  "kind": "Interface",
+  "href": "/docs/api/core/MemoryStoreLike",
+  "file": "symbols/core/MemoryStoreLike.json",
+  "source": "packages/core/src/capabilities/types.ts",
+  "summary": "Define the runtime memory-store boundary.",
+  "typeOnly": true,
+  "importStatement": "import type { MemoryStoreLike } from \"@b4run/core\"",
+  "signatures": [
+    "export interface MemoryStoreLike {\n  browse(q?: BrowseQueryLike): Promise<BrowsePageLike>;\n  readonly coordinatedPrune?: true;\n  delete(id: string): Promise<void>;\n  get(id: string): Promise<MemoryRecordLike | null>;\n  listCandidates(namespacePrefix: string): Promise<readonly MemoryRecordLike[]>;\n  prune(opts: {\n          readonly now: string;\n          readonly namespace?: string;\n          readonly namespacePrefix?: string;\n          readonly cap?: number;\n      }): Promise<{\n          readonly deletedExpired: number;\n          readonly deletedOverCap: number;\n      }>;\n  put(rec: MemoryRecordLike, opts?: {\n          embedding?: Float32Array;\n          embeddingModel?: string;\n      }): Promise<void>;\n  remember?(record: MemoryRecordLike, options: {\n          readonly identityKeys: readonly string[];\n          readonly operationId?: string;\n          readonly embed?: () => Promise<{\n              embedding: Float32Array;\n              embeddingModel: string;\n          } | undefined>;\n          readonly authorize?: (previous: MemoryRecordLike, proposal: string) => Promise<{\n              allowed: true;\n          } | {\n              allowed: false;\n              reason: string;\n          }>;\n      }): Promise<{\n          action: \"stored\" | \"candidate\" | \"already_active\" | \"updated\";\n          id: string;\n      } | {\n          action: \"superseded\";\n          id: string;\n          previousId: string;\n      } | {\n          action: \"denied\";\n          id: string;\n          content: string;\n          reason: string;\n      }>;\n  search(q: {\n          namespace: string;\n          query?: string;\n          kind?: MemoryKindLike;\n          tags?: readonly string[];\n          status?: MemoryStatusLike;\n          limit?: number;\n          now?: string;\n          since?: string;\n          until?: string;\n          queryEmbedding?: Float32Array;\n          embedderId?: string;\n          vector?: unknown;\n      }): Promise<readonly MemoryRecordLike[]>;\n  stats(opts?: {\n          readonly namespacePrefix?: string;\n      }): Promise<{\n          readonly total: number;\n          readonly byStatus: Readonly<Record<string, number>>;\n          readonly byKind: Readonly<Record<string, number>>;\n          readonly byNamespace: Readonly<Record<string, number>>;\n          readonly bySourceType: Readonly<Record<string, number>>;\n      }>;\n  supersede(id: string, bySupersedingId: string): Promise<void>;\n  update(id: string, patch: Partial<MemoryRecordLike>): Promise<void>;\n}"
+  ],
+  "links": {
+    "MemoryRecordLike": "/docs/api/core/MemoryRecordLike",
+    "MemoryKindLike": "/docs/api/core/MemoryKindLike",
+    "MemoryStatusLike": "/docs/api/core/MemoryStatusLike",
+    "BrowseQueryLike": "/docs/api/core/BrowseQueryLike",
+    "BrowsePageLike": "/docs/api/core/BrowsePageLike"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "browse",
+      "anchor": "member-browse",
+      "signature": "browse(q?: BrowseQueryLike): Promise<BrowsePageLike>;",
+      "description": "Cross-namespace/status listing for inspection UIs. Ordered updated_at DESC, id ASC."
+    },
+    {
+      "name": "coordinatedPrune",
+      "anchor": "member-coordinatedPrune",
+      "signature": "readonly coordinatedPrune?: true;",
+      "description": "Prune serializes with managed writes and supports exact namespace retention."
+    },
+    {
+      "name": "delete",
+      "anchor": "member-delete",
+      "signature": "delete(id: string): Promise<void>;",
+      "description": ""
+    },
+    {
+      "name": "get",
+      "anchor": "member-get",
+      "signature": "get(id: string): Promise<MemoryRecordLike | null>;",
+      "description": ""
+    },
+    {
+      "name": "listCandidates",
+      "anchor": "member-listCandidates",
+      "signature": "listCandidates(namespacePrefix: string): Promise<readonly MemoryRecordLike[]>;",
+      "description": ""
+    },
+    {
+      "name": "prune",
+      "anchor": "member-prune",
+      "signature": "prune(opts: {\n        readonly now: string;\n        readonly namespace?: string;\n        readonly namespacePrefix?: string;\n        readonly cap?: number;\n    }): Promise<{\n        readonly deletedExpired: number;\n        readonly deletedOverCap: number;\n    }>;",
+      "description": "Delete (a) rows of any kind with expiresAt <= now, and (b) when cap is\n set, the oldest episodic rows beyond `cap` per namespace (ordered by\n COALESCE(effectiveAt, createdAt), id tiebreak)."
+    },
+    {
+      "name": "put",
+      "anchor": "member-put",
+      "signature": "put(rec: MemoryRecordLike, opts?: {\n        embedding?: Float32Array;\n        embeddingModel?: string;\n    }): Promise<void>;",
+      "description": ""
+    },
+    {
+      "name": "remember",
+      "anchor": "member-remember",
+      "signature": "remember?(record: MemoryRecordLike, options: {\n        readonly identityKeys: readonly string[];\n        readonly operationId?: string;\n        readonly embed?: () => Promise<{\n            embedding: Float32Array;\n            embeddingModel: string;\n        } | undefined>;\n        readonly authorize?: (previous: MemoryRecordLike, proposal: string) => Promise<{\n            allowed: true;\n        } | {\n            allowed: false;\n            reason: string;\n        }>;\n    }): Promise<{\n        action: \"stored\" | \"candidate\" | \"already_active\" | \"updated\";\n        id: string;\n    } | {\n        action: \"superseded\";\n        id: string;\n        previousId: string;\n    } | {\n        action: \"denied\";\n        id: string;\n        content: string;\n        reason: string;\n    }>;",
+      "description": "Optional transactional writer. Read-only adapters can still serve recall."
+    },
+    {
+      "name": "search",
+      "anchor": "member-search",
+      "signature": "search(q: {\n        namespace: string;\n        query?: string;\n        kind?: MemoryKindLike;\n        tags?: readonly string[];\n        status?: MemoryStatusLike;\n        limit?: number;\n        now?: string;\n        since?: string;\n        until?: string;\n        queryEmbedding?: Float32Array;\n        embedderId?: string;\n        vector?: unknown;\n    }): Promise<readonly MemoryRecordLike[]>;",
+      "description": ""
+    },
+    {
+      "name": "stats",
+      "anchor": "member-stats",
+      "signature": "stats(opts?: {\n        readonly namespacePrefix?: string;\n    }): Promise<{\n        readonly total: number;\n        readonly byStatus: Readonly<Record<string, number>>;\n        readonly byKind: Readonly<Record<string, number>>;\n        readonly byNamespace: Readonly<Record<string, number>>;\n        readonly bySourceType: Readonly<Record<string, number>>;\n    }>;",
+      "description": "Aggregate counts for facet UIs."
+    },
+    {
+      "name": "supersede",
+      "anchor": "member-supersede",
+      "signature": "supersede(id: string, bySupersedingId: string): Promise<void>;",
+      "description": ""
+    },
+    {
+      "name": "update",
+      "anchor": "member-update",
+      "signature": "update(id: string, patch: Partial<MemoryRecordLike>): Promise<void>;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

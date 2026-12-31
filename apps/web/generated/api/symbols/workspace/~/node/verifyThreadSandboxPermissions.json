@@ -1,0 +1,31 @@
+{
+  "id": "@b4run/workspace/node#verifyThreadSandboxPermissions",
+  "name": "verifyThreadSandboxPermissions",
+  "importPath": "@b4run/workspace/node",
+  "kind": "Function",
+  "href": "/docs/api/workspace/~/node/verifyThreadSandboxPermissions",
+  "file": "symbols/workspace/~/node/verifyThreadSandboxPermissions.json",
+  "source": "packages/workspace/src/thread-sandbox.ts",
+  "summary": "A thread's own permission lists, normalized: fixed key order, sorted tool names, frozen.",
+  "usage": "Validate and normalize a thread's permission lists; empty patterns are refused.",
+  "typeOnly": false,
+  "importStatement": "import { verifyThreadSandboxPermissions } from \"@b4run/workspace/node\"",
+  "signatures": [
+    "export declare function verifyThreadSandboxPermissions(value: unknown): ThreadSandboxPermissions;"
+  ],
+  "links": {
+    "ThreadSandboxPermissions": "/docs/api/workspace/ThreadSandboxPermissions"
+  },
+  "parameters": [
+    {
+      "name": "value",
+      "optional": false,
+      "type": "unknown",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "ThreadSandboxPermissions",
+  "examples": [],
+  "throws": []
+}

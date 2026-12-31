@@ -1,0 +1,66 @@
+{
+  "id": "@b4run/ag-ui/react/copilotkit#B4ActivityProps",
+  "name": "B4ActivityProps",
+  "importPath": "@b4run/ag-ui/react/copilotkit",
+  "kind": "Interface",
+  "href": "/docs/api/ag-ui/~/react__copilotkit/B4ActivityProps",
+  "file": "symbols/ag-ui/~/react__copilotkit/B4ActivityProps.json",
+  "source": "packages/ag-ui/src/react/copilotkit/B4Activity.tsx",
+  "summary": "Props for B4Activity: the agent id, per-tool labels, hiddenTools, per-tool renderStep, renderInChat, the clock and children.",
+  "typeOnly": true,
+  "importStatement": "import type { B4ActivityProps } from \"@b4run/ag-ui/react/copilotkit\"",
+  "signatures": [
+    "export interface B4ActivityProps {\n  readonly agentId?: string | undefined;\n  readonly children?: ReactNode;\n  readonly hiddenTools?: readonly string[] | undefined;\n  readonly labels?: StepLabelOverrides | undefined;\n  readonly now?: (() => number) | undefined;\n  readonly renderInChat?: boolean | undefined;\n  readonly renderStep?: StepRenderers | undefined;\n}"
+  ],
+  "links": {
+    "StepLabelOverrides": "/docs/api/ag-ui/~/view/StepLabelOverrides",
+    "StepRenderers": "/docs/api/ag-ui/~/react/StepRenderers"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "agentId",
+      "anchor": "member-agentId",
+      "signature": "readonly agentId?: string | undefined;",
+      "description": "The CopilotKit agent to follow; defaults to the configured chat agent."
+    },
+    {
+      "name": "children",
+      "anchor": "member-children",
+      "signature": "readonly children?: ReactNode;",
+      "description": ""
+    },
+    {
+      "name": "hiddenTools",
+      "anchor": "member-hiddenTools",
+      "signature": "readonly hiddenTools?: readonly string[] | undefined;",
+      "description": "Tools whose frames the view drops entirely."
+    },
+    {
+      "name": "labels",
+      "anchor": "member-labels",
+      "signature": "readonly labels?: StepLabelOverrides | undefined;",
+      "description": "Per-tool label overrides (`stepLabel`); client wording wins over the server's."
+    },
+    {
+      "name": "now",
+      "anchor": "member-now",
+      "signature": "readonly now?: (() => number) | undefined;",
+      "description": "The clock; defaults to `Date.now`. Inject in tests."
+    },
+    {
+      "name": "renderInChat",
+      "anchor": "member-renderInChat",
+      "signature": "readonly renderInChat?: boolean | undefined;",
+      "description": "`true` (default): CopilotKit places the approval cards inside\n`<CopilotChat>`, after the messages. `false`: the cards render here,\nafter `children`, for a host with its own transcript and no `<CopilotChat>`."
+    },
+    {
+      "name": "renderStep",
+      "anchor": "member-renderStep",
+      "signature": "readonly renderStep?: StepRenderers | undefined;",
+      "description": "Per-tool step renderers (`Step`'s `renderStep`)."
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

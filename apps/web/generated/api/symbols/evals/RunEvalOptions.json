@@ -1,0 +1,36 @@
+{
+  "id": "@b4run/evals#RunEvalOptions",
+  "name": "RunEvalOptions",
+  "importPath": "@b4run/evals",
+  "kind": "Interface",
+  "href": "/docs/api/evals/RunEvalOptions",
+  "file": "symbols/evals/RunEvalOptions.json",
+  "source": "packages/evals/src/run-eval.ts",
+  "summary": "Configure case execution and dataset paths.",
+  "typeOnly": true,
+  "importStatement": "import type { RunEvalOptions } from \"@b4run/evals\"",
+  "signatures": [
+    "export interface RunEvalOptions {\n  readonly baseDir?: string;\n  readonly runCase: (testCase: EvalCase) => Promise<AgentRunResult>;\n}"
+  ],
+  "links": {
+    "EvalCase": "/docs/api/evals/EvalCase",
+    "AgentRunResult": "/docs/api/testing/AgentRunResult"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "baseDir",
+      "anchor": "member-baseDir",
+      "signature": "readonly baseDir?: string;",
+      "description": "Base dir for resolving a string dataset path (the eval file's directory)."
+    },
+    {
+      "name": "runCase",
+      "anchor": "member-runCase",
+      "signature": "readonly runCase: (testCase: EvalCase) => Promise<AgentRunResult>;",
+      "description": "Executes one case and returns its run result (replay or live; injected by the CLI)."
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

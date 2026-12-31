@@ -1,0 +1,99 @@
+{
+  "id": "@b4run/sdk#ThreadAccessRequest",
+  "name": "ThreadAccessRequest",
+  "importPath": "@b4run/sdk",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/ThreadAccessRequest",
+  "file": "symbols/sdk/ThreadAccessRequest.json",
+  "source": "packages/sdk/src/thread-access.ts",
+  "summary": "Describe the thread request being authorized.",
+  "typeOnly": true,
+  "importStatement": "import type { ThreadAccessRequest } from \"@b4run/sdk\"",
+  "signatures": [
+    "export interface ThreadAccessRequest {\n  readonly action: ThreadAction;\n  readonly context?: ThreadAccessContext;\n  readonly method: string;\n  readonly operation: ThreadOperation;\n  readonly principal: B4Principal | undefined;\n  readonly provenance?: ThreadAccessProvenance;\n  readonly requestedMetadata: Readonly<Record<string, unknown>> | undefined;\n  readonly requestedWorkspace: ThreadAccessRequestedWorkspace | undefined;\n  readonly resuming: boolean;\n  readonly thread: ThreadSubject | undefined;\n  readonly threadId: string | undefined;\n  readonly url: string;\n}"
+  ],
+  "links": {
+    "ThreadAction": "/docs/api/sdk/ThreadAction",
+    "ThreadOperation": "/docs/api/sdk/ThreadOperation",
+    "ThreadSubject": "/docs/api/sdk/ThreadSubject",
+    "B4Principal": "/docs/api/sdk/B4Principal",
+    "ThreadAccessRequestedWorkspace": "/docs/api/sdk/ThreadAccessRequestedWorkspace"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "action",
+      "anchor": "member-action",
+      "signature": "readonly action: ThreadAction;",
+      "description": ""
+    },
+    {
+      "name": "context",
+      "anchor": "member-context",
+      "signature": "readonly context?: ThreadAccessContext;",
+      "description": ""
+    },
+    {
+      "name": "method",
+      "anchor": "member-method",
+      "signature": "readonly method: string;",
+      "description": ""
+    },
+    {
+      "name": "operation",
+      "anchor": "member-operation",
+      "signature": "readonly operation: ThreadOperation;",
+      "description": ""
+    },
+    {
+      "name": "principal",
+      "anchor": "member-principal",
+      "signature": "readonly principal: B4Principal | undefined;",
+      "description": "Who is calling, as `src/auth.ts` resolved it for this request. `undefined`\nwhen the app has no auth file or the request is anonymous. There is no\n`headers` field: identity comes from the one resolver, so a policy cannot\ngrow a second header parser that disagrees with it."
+    },
+    {
+      "name": "provenance",
+      "anchor": "member-provenance",
+      "signature": "readonly provenance?: ThreadAccessProvenance;",
+      "description": ""
+    },
+    {
+      "name": "requestedMetadata",
+      "anchor": "member-requestedMetadata",
+      "signature": "readonly requestedMetadata: Readonly<Record<string, unknown>> | undefined;",
+      "description": "Public Thread metadata supplied for creation or PATCH. The standard\nendpoints reject reserved keys before policy evaluation. The create\nrecheck receives the stored metadata on `thread` instead."
+    },
+    {
+      "name": "requestedWorkspace",
+      "anchor": "member-requestedWorkspace",
+      "signature": "readonly requestedWorkspace: ThreadAccessRequestedWorkspace | undefined;",
+      "description": "The workspace this request stages or chooses (`sandbox.stagedWorkspaces`):\non `workspace.source.put`, `{ sourceDigest }` of the upload; on a\n`thread.create` whose body names a `workspace`, the whole reference it names\n(digest, links, baseline) and `uploadedBy`, who uploaded that source. `undefined` on every other request, on a create\nwithout one, and on the create's `update` recheck. One rule in a policy\n(`if (req.requestedWorkspace)`) therefore covers both staging a workspace\nand choosing one, and lets a caller create threads without choosing what\nthey run on. Shape-checked, not yet verified against held bytes. Enabling\n`stagedWorkspaces` means auditing your `create` handler: one written\nbefore it admits both unless it checks this field."
+    },
+    {
+      "name": "resuming",
+      "anchor": "member-resuming",
+      "signature": "readonly resuming: boolean;",
+      "description": "True when the caller is attempting to continue a parked turn. Use\nthis to require extra approval for `input.respond` and for `run.agui`\nrequests carrying a resume. An ordinary turn has `resuming: false`."
+    },
+    {
+      "name": "thread",
+      "anchor": "member-thread",
+      "signature": "readonly thread: ThreadSubject | undefined;",
+      "description": "The persisted subject, absent on the first create check and on a\nlookup that finds no row. Deny missing subjects outside create to\nkeep unauthorized and missing resources indistinguishable."
+    },
+    {
+      "name": "threadId",
+      "anchor": "member-threadId",
+      "signature": "readonly threadId: string | undefined;",
+      "description": "The requested or allocated id. Workspace source uploads have no Thread\nyet, so the policy receives `undefined` when authorizing them."
+    },
+    {
+      "name": "url",
+      "anchor": "member-url",
+      "signature": "readonly url: string;",
+      "description": "Request path and query string, e.g. `\"/threads/search\"`."
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

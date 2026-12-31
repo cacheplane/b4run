@@ -28,40 +28,9 @@ The root reads JSON and JSONL datasets from disk, so it is a Node testing surfac
 
 ### `@b4run/evals`
 
-| Export | Responsibility |
-|---|---|
-| `defineEval` | Validate and preserve an eval definition. |
-| `gate` | Build report gate policies. |
-| `resolveGate` | Resolve explicit, threshold, or informational policy. |
-| `LlmJudgeOptions` | Configure an LLM judge. |
-| `llmJudge` | Build an LLM-judged scorer. |
-| `resolveDataset` | Resolve inline, JSON, JSONL, or factory data. |
-| `RunEvalOptions` | Configure case execution and dataset paths. |
-| `runEval` | Run and score an eval definition. |
-| `NormalizedScore` | Describe a normalized verdict. |
-| `normalizeScore` | Clamp a score into the report shape. |
-| `contains` | Score final-message substring presence. |
-| `custom` | Wrap an application scorer. |
-| `exactMatch` | Score exact final-message equality. |
-| `jsonEquals` | Score JSON serialization equality. |
-| `memoryFresh` | Score expected fresh memory text. |
-| `memoryIsolated` | Score absence of forbidden memory text. |
-| `memoryRecalled` | Score expected recalled IDs. |
-| `regex` | Score a final-message regular expression. |
-| `tokensUnder` | Score a strict collected-stream-delta budget. |
-| `toolCalled` | Score whether a tool was called. |
-| `CaseResult` | Describe scores for one case. |
-| `CaseScore` | Describe one case-scorer result. |
-| `Dataset` | Name accepted dataset sources. |
-| `EvalCase` | Describe one dataset row. |
-| `EvalDefinition` | Configure an evaluation. |
-| `EvalReport` | Describe the complete report. |
-| `GatePolicy` | Define report pass policy. |
-| `GateResult` | Describe a gate decision. |
-| `Score` | Name accepted scorer output. |
-| `ScoredReport` | Describe data passed to a gate. |
-| `Scorer` | Define one scoring function. |
-| `ScorerAggregate` | Describe one scorer's aggregate. |
+{/* api-exports: @b4run/evals */}
+
+[Browse exports](#api-exports)
 
 ## Key contracts
 

@@ -1,0 +1,36 @@
+{
+  "id": "@b4run/workspace/node#LocalExecOptions",
+  "name": "LocalExecOptions",
+  "importPath": "@b4run/workspace/node",
+  "kind": "Interface",
+  "href": "/docs/api/workspace/~/node/LocalExecOptions",
+  "file": "symbols/workspace/~/node/LocalExecOptions.json",
+  "source": "packages/workspace/src/local-exec.ts",
+  "summary": "Configure timeout and command allowlisting.",
+  "typeOnly": true,
+  "importStatement": "import type { LocalExecOptions } from \"@b4run/workspace/node\"",
+  "signatures": [
+    "export interface LocalExecOptions {\n  readonly allowedCommands?: readonly RegExp[];\n  readonly timeout?: number;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "allowedCommands",
+      "anchor": "member-allowedCommands",
+      "signature": "readonly allowedCommands?: readonly RegExp[];",
+      "description": "Optional allowlist of command-line patterns. When non-empty, every\ncommand must match at least one regex or `runCommand` throws before\nspawning anything. Use to deny dangerous commands in production."
+    },
+    {
+      "name": "timeout",
+      "anchor": "member-timeout",
+      "signature": "readonly timeout?: number;",
+      "description": "Kill the command if it runs longer than this. Default 30 seconds."
+    }
+  ],
+  "examples": [],
+  "throws": [],
+  "aliases": [
+    "/docs/api/workspace/LocalExecOptions"
+  ]
+}

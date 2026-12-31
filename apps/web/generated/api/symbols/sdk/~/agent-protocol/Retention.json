@@ -1,0 +1,63 @@
+{
+  "id": "@b4run/sdk/agent-protocol#Retention",
+  "name": "Retention",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/~/agent-protocol/Retention",
+  "file": "symbols/sdk/~/agent-protocol/Retention.json",
+  "source": "packages/sdk/src/agent-protocol/metadata.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { Retention } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export interface Retention {\n  readonly [key: string]: unknown;\n  readonly latestSeq: number;\n  readonly oldestSeq: number;\n  readonly receiptSecondsAfterSettlement: number;\n  readonly replayBytes: number;\n  readonly replaySeconds: number;\n  readonly resultExpiresAt?: string;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "IndexSignature",
+      "anchor": "member-IndexSignature",
+      "signature": "readonly [key: string]: unknown;",
+      "description": ""
+    },
+    {
+      "name": "latestSeq",
+      "anchor": "member-latestSeq",
+      "signature": "readonly latestSeq: number;",
+      "description": ""
+    },
+    {
+      "name": "oldestSeq",
+      "anchor": "member-oldestSeq",
+      "signature": "readonly oldestSeq: number;",
+      "description": ""
+    },
+    {
+      "name": "receiptSecondsAfterSettlement",
+      "anchor": "member-receiptSecondsAfterSettlement",
+      "signature": "readonly receiptSecondsAfterSettlement: number;",
+      "description": ""
+    },
+    {
+      "name": "replayBytes",
+      "anchor": "member-replayBytes",
+      "signature": "readonly replayBytes: number;",
+      "description": ""
+    },
+    {
+      "name": "replaySeconds",
+      "anchor": "member-replaySeconds",
+      "signature": "readonly replaySeconds: number;",
+      "description": ""
+    },
+    {
+      "name": "resultExpiresAt",
+      "anchor": "member-resultExpiresAt",
+      "signature": "readonly resultExpiresAt?: string;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

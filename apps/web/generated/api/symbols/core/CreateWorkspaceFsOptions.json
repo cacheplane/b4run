@@ -1,0 +1,66 @@
+{
+  "id": "@b4run/core#CreateWorkspaceFsOptions",
+  "name": "CreateWorkspaceFsOptions",
+  "importPath": "@b4run/core",
+  "kind": "Interface",
+  "href": "/docs/api/core/CreateWorkspaceFsOptions",
+  "file": "symbols/core/CreateWorkspaceFsOptions.json",
+  "source": "packages/core/src/capabilities/workspace-fs.ts",
+  "summary": "Configure workspace filesystem creation.",
+  "typeOnly": true,
+  "importStatement": "import type { CreateWorkspaceFsOptions } from \"@b4run/core\"",
+  "signatures": [
+    "export interface CreateWorkspaceFsOptions {\n  readonly backend: FilesystemBackend | (() => FilesystemBackend);\n  readonly interruptCapable: boolean;\n  readonly permissions: PermissionsStore | undefined;\n  readonly signal: AbortSignal;\n  readonly step?: GateStepDisplay | undefined;\n  readonly toolCallId?: string | undefined;\n  readonly workspaceRoot: string;\n}"
+  ],
+  "links": {
+    "FilesystemBackend": "/docs/api/workspace/FilesystemBackend",
+    "PermissionsStore": "/docs/api/permissions/PermissionsStore"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "backend",
+      "anchor": "member-backend",
+      "signature": "readonly backend: FilesystemBackend | (() => FilesystemBackend);",
+      "description": "The backend, or a thunk resolved (and memoized) at the FIRST filesystem\noperation. The thunk form exists for hosts that cannot know at handle-\nconstruction time whether a backend is obtainable — an edge runtime with no\nfilesystem at all. Such a host passes a thunk that throws, and the throw\nlands on the operation that actually needed a filesystem instead of on\nevery route execution, including the overwhelming majority that never\ntouch `ctx.fs`. It is deliberately NOT a way to make a missing backend\nsilent: the thunk still throws, by name, at first use."
+    },
+    {
+      "name": "interruptCapable",
+      "anchor": "member-interruptCapable",
+      "signature": "readonly interruptCapable: boolean;",
+      "description": "Whether this execution context can surface the interactive LangGraph\npermission interrupt (true inside agent-route tool execution; false for\nworkflow/graph entries, which run outside the graph)."
+    },
+    {
+      "name": "permissions",
+      "anchor": "member-permissions",
+      "signature": "readonly permissions: PermissionsStore | undefined;",
+      "description": ""
+    },
+    {
+      "name": "signal",
+      "anchor": "member-signal",
+      "signature": "readonly signal: AbortSignal;",
+      "description": ""
+    },
+    {
+      "name": "step",
+      "anchor": "member-step",
+      "signature": "readonly step?: GateStepDisplay | undefined;",
+      "description": "That call's running display (its tool's `display.running` label and\nicon), which a parked path approval carries so a restored thread shows\nthe same label as the live run."
+    },
+    {
+      "name": "toolCallId",
+      "anchor": "member-toolCallId",
+      "signature": "readonly toolCallId?: string | undefined;",
+      "description": "The model's id for the tool call this handle serves, when it serves one.\nA path gate that parks for approval puts it on the interrupt, so an AG-UI\nclient can attach the approval to the call's step (the command, tool and\nmemory gates already do). A handle outside a tool call has none."
+    },
+    {
+      "name": "workspaceRoot",
+      "anchor": "member-workspaceRoot",
+      "signature": "readonly workspaceRoot: string;",
+      "description": "POSIX-normalized ABSOLUTE path. Containment is decided with pure path\narithmetic, which has no cwd to resolve a relative root against and throws\nrather than guess; node callers get this for free (the CLI normalizes at\nits boundary), and sandbox handles already report absolute in-container\nroots."
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

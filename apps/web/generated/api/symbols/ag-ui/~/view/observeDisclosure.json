@@ -1,0 +1,43 @@
+{
+  "id": "@b4run/ag-ui/view#observeDisclosure",
+  "name": "observeDisclosure",
+  "importPath": "@b4run/ag-ui/view",
+  "kind": "Function",
+  "href": "/docs/api/ag-ui/~/view/observeDisclosure",
+  "file": "symbols/ag-ui/~/view/observeDisclosure.json",
+  "source": "packages/ag-ui/src/view/activity-disclosure.ts",
+  "summary": "The memory after observing live and resetKey again. Returns memory itself when nothing changed, so callers can skip an update.",
+  "usage": "The open/closed rule: automation decides until the user toggles; the user wins until the item is live again under a new key.",
+  "typeOnly": false,
+  "importStatement": "import { observeDisclosure } from \"@b4run/ag-ui/view\"",
+  "signatures": [
+    "export declare function observeDisclosure(memory: DisclosureMemory, live: boolean, resetKey?: unknown): DisclosureMemory;"
+  ],
+  "links": {
+    "DisclosureMemory": "/docs/api/ag-ui/~/view/DisclosureMemory"
+  },
+  "parameters": [
+    {
+      "name": "memory",
+      "optional": false,
+      "type": "DisclosureMemory",
+      "description": ""
+    },
+    {
+      "name": "live",
+      "optional": false,
+      "type": "boolean",
+      "description": ""
+    },
+    {
+      "name": "resetKey",
+      "optional": true,
+      "type": "unknown",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "DisclosureMemory",
+  "examples": [],
+  "throws": []
+}

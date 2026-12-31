@@ -1,0 +1,64 @@
+{
+  "id": "@b4run/cli/workspace#ReadThreadWorkspaceOptions",
+  "name": "ReadThreadWorkspaceOptions",
+  "importPath": "@b4run/cli/workspace",
+  "kind": "Interface",
+  "href": "/docs/api/cli/~/workspace/ReadThreadWorkspaceOptions",
+  "file": "symbols/cli/~/workspace/ReadThreadWorkspaceOptions.json",
+  "source": "packages/cli/src/lib/runtime/read-thread-workspace.ts",
+  "summary": "The options POST /threads/:thread_id/workspace/inspect accepts.",
+  "usage": "Name the root, omitted directories, required links, ignored prefixes, and limits of an HTTP workspace read.",
+  "typeOnly": true,
+  "importStatement": "import type { ReadThreadWorkspaceOptions } from \"@b4run/cli/workspace\"",
+  "signatures": [
+    "export interface ReadThreadWorkspaceOptions {\n  readonly excludeRootDirectories?: readonly string[];\n  readonly expectedRootSymlinks?: Readonly<Record<string, string>>;\n  readonly ignorePrefixes?: readonly string[];\n  readonly maxEntries?: number;\n  readonly maxFileBytes?: number;\n  readonly maxTotalBytes?: number;\n  readonly root?: string;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "excludeRootDirectories",
+      "anchor": "member-excludeRootDirectories",
+      "signature": "readonly excludeRootDirectories?: readonly string[];",
+      "description": ""
+    },
+    {
+      "name": "expectedRootSymlinks",
+      "anchor": "member-expectedRootSymlinks",
+      "signature": "readonly expectedRootSymlinks?: Readonly<Record<string, string>>;",
+      "description": ""
+    },
+    {
+      "name": "ignorePrefixes",
+      "anchor": "member-ignorePrefixes",
+      "signature": "readonly ignorePrefixes?: readonly string[];",
+      "description": "Keys under these prefixes (relative to `root`) are left out of the answer."
+    },
+    {
+      "name": "maxEntries",
+      "anchor": "member-maxEntries",
+      "signature": "readonly maxEntries?: number;",
+      "description": ""
+    },
+    {
+      "name": "maxFileBytes",
+      "anchor": "member-maxFileBytes",
+      "signature": "readonly maxFileBytes?: number;",
+      "description": ""
+    },
+    {
+      "name": "maxTotalBytes",
+      "anchor": "member-maxTotalBytes",
+      "signature": "readonly maxTotalBytes?: number;",
+      "description": ""
+    },
+    {
+      "name": "root",
+      "anchor": "member-root",
+      "signature": "readonly root?: string;",
+      "description": "Start the inspection here (e.g. `\"draft\"`); keys come back relative to it."
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

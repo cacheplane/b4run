@@ -1,0 +1,29 @@
+{
+  "id": "@b4run/sdk/pure#pureResolve",
+  "name": "pureResolve",
+  "importPath": "@b4run/sdk/pure",
+  "kind": "Function",
+  "href": "/docs/api/sdk/~/pure/pureResolve",
+  "file": "symbols/sdk/~/pure/pureResolve.json",
+  "source": "packages/sdk/src/pure/path.ts",
+  "summary": "path.posix.resolve parity for absolute bases, WITH the security-critical rule intact: an absolute later segment DISCARDS everything before it, so pureResolve(\"/app/workspace\", \"/etc/passwd\") is /etc/passwd, not /app/workspace/etc/passwd. A containment check fed the latter would pass a path that escapes the jail. Deliberate contract difference from node: node falls back to process.cwd() when no segment is absolute. There is no cwd here, so a non-absolute first segment THROWS rather than silently producing a relative result that a caller might then treat as rooted.",
+  "usage": "Resolve portable path segments.",
+  "typeOnly": false,
+  "importStatement": "import { pureResolve } from \"@b4run/sdk/pure\"",
+  "signatures": [
+    "export declare function pureResolve(...segments: readonly string[]): string;"
+  ],
+  "links": {},
+  "parameters": [
+    {
+      "name": "segments",
+      "optional": false,
+      "type": "readonly string[]",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "string",
+  "examples": [],
+  "throws": []
+}

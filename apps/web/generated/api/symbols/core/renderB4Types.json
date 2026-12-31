@@ -1,0 +1,44 @@
+{
+  "id": "@b4run/core#renderB4Types",
+  "name": "renderB4Types",
+  "importPath": "@b4run/core",
+  "kind": "Function",
+  "href": "/docs/api/core/renderB4Types",
+  "file": "symbols/core/renderB4Types.json",
+  "source": "packages/core/src/typegen/render-route-types.ts",
+  "summary": "Render the complete generated route module.",
+  "typeOnly": false,
+  "importStatement": "import { renderB4Types } from \"@b4run/core\"",
+  "signatures": [
+    "export declare function renderB4Types(manifest: RouteManifest, toolTypes: readonly RouteToolTypes[], stateTypes?: readonly RouteStateFields[]): string;"
+  ],
+  "links": {
+    "RouteManifest": "/docs/api/core/RouteManifest",
+    "RouteToolTypes": "/docs/api/core/RouteToolTypes",
+    "RouteStateFields": "/docs/api/core/RouteStateFields"
+  },
+  "parameters": [
+    {
+      "name": "manifest",
+      "optional": false,
+      "type": "RouteManifest",
+      "description": ""
+    },
+    {
+      "name": "toolTypes",
+      "optional": false,
+      "type": "readonly RouteToolTypes[]",
+      "description": ""
+    },
+    {
+      "name": "stateTypes",
+      "optional": true,
+      "type": "readonly RouteStateFields[]",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "string",
+  "examples": [],
+  "throws": []
+}

@@ -1,0 +1,26 @@
+{
+  "id": "@b4run/sdk#StoreAccessRequest",
+  "name": "StoreAccessRequest",
+  "importPath": "@b4run/sdk",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/StoreAccessRequest",
+  "file": "symbols/sdk/StoreAccessRequest.json",
+  "source": "packages/sdk/src/store.ts",
+  "summary": "Describe the principal and complete generic operation.",
+  "typeOnly": true,
+  "importStatement": "import type { StoreAccessRequest } from \"@b4run/sdk\"",
+  "signatures": [
+    "export type StoreAccessRequest = {\n    readonly principal: B4Principal | undefined;\n} & ({\n    readonly operation: \"read\" | \"delete\";\n    readonly address: Pick<Item, \"namespace\" | \"key\">;\n} | {\n    readonly operation: \"write\";\n    readonly request: StorePutRequest;\n} | {\n    readonly operation: \"search\";\n    readonly query: StoreSearchRequest;\n} | {\n    readonly operation: \"namespaces\";\n    readonly query: StoreListNamespacesRequest;\n});"
+  ],
+  "links": {
+    "B4Principal": "/docs/api/sdk/B4Principal",
+    "Item": "/docs/api/sdk/~/agent-protocol/Item",
+    "StorePutRequest": "/docs/api/sdk/~/agent-protocol/StorePutRequest",
+    "StoreSearchRequest": "/docs/api/sdk/~/agent-protocol/StoreSearchRequest",
+    "StoreListNamespacesRequest": "/docs/api/sdk/~/agent-protocol/StoreListNamespacesRequest"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

@@ -1,0 +1,31 @@
+{
+  "id": "@b4run/langgraph/ui#toolStepMiddleware",
+  "name": "toolStepMiddleware",
+  "importPath": "@b4run/langgraph/ui",
+  "kind": "Function",
+  "href": "/docs/api/langgraph/~/ui/toolStepMiddleware",
+  "file": "symbols/langgraph/~/ui/toolStepMiddleware.json",
+  "source": "packages/langgraph/src/tool-step-middleware.ts",
+  "summary": "Emits live running/settled steps and persists settled steps on ToolMessages. Place this middleware inside approval/gating wrappers so running means actual execution has started. Display failures are secondary. Commands without one unambiguous matching ToolMessage pass through without invented settlement. Interrupts remain unsettled; aborts emit live cancellation and preserve the original abort reason, without fabricating checkpoint results. This Node helper uses active runnable context; no listener means no live event.",
+  "usage": "Wrap tool execution and persist its settled step.",
+  "typeOnly": false,
+  "importStatement": "import { toolStepMiddleware } from \"@b4run/langgraph/ui\"",
+  "signatures": [
+    "export declare function toolStepMiddleware(options?: ToolStepMiddlewareOptions): AgentMiddleware;"
+  ],
+  "links": {
+    "ToolStepMiddlewareOptions": "/docs/api/langgraph/~/ui/ToolStepMiddlewareOptions"
+  },
+  "parameters": [
+    {
+      "name": "options",
+      "optional": true,
+      "type": "ToolStepMiddlewareOptions",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "AgentMiddleware",
+  "examples": [],
+  "throws": []
+}

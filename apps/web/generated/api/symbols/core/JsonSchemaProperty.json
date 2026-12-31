@@ -1,0 +1,69 @@
+{
+  "id": "@b4run/core#JsonSchemaProperty",
+  "name": "JsonSchemaProperty",
+  "importPath": "@b4run/core",
+  "kind": "Interface",
+  "href": "/docs/api/core/JsonSchemaProperty",
+  "file": "symbols/core/JsonSchemaProperty.json",
+  "source": "packages/core/src/types.ts",
+  "summary": "Describe a JSON Schema property.",
+  "typeOnly": true,
+  "importStatement": "import type { JsonSchemaProperty } from \"@b4run/core\"",
+  "signatures": [
+    "export interface JsonSchemaProperty {\n  readonly additionalProperties?: boolean | JsonSchemaProperty;\n  readonly anyOf?: readonly JsonSchemaProperty[];\n  readonly description?: string;\n  readonly enum?: readonly string[];\n  readonly items?: JsonSchemaProperty;\n  readonly properties?: Record<string, JsonSchemaProperty>;\n  readonly required?: readonly string[];\n  readonly type?: string;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "additionalProperties",
+      "anchor": "member-additionalProperties",
+      "signature": "readonly additionalProperties?: boolean | JsonSchemaProperty;",
+      "description": ""
+    },
+    {
+      "name": "anyOf",
+      "anchor": "member-anyOf",
+      "signature": "readonly anyOf?: readonly JsonSchemaProperty[];",
+      "description": ""
+    },
+    {
+      "name": "description",
+      "anchor": "member-description",
+      "signature": "readonly description?: string;",
+      "description": ""
+    },
+    {
+      "name": "enum",
+      "anchor": "member-enum",
+      "signature": "readonly enum?: readonly string[];",
+      "description": ""
+    },
+    {
+      "name": "items",
+      "anchor": "member-items",
+      "signature": "readonly items?: JsonSchemaProperty;",
+      "description": ""
+    },
+    {
+      "name": "properties",
+      "anchor": "member-properties",
+      "signature": "readonly properties?: Record<string, JsonSchemaProperty>;",
+      "description": ""
+    },
+    {
+      "name": "required",
+      "anchor": "member-required",
+      "signature": "readonly required?: readonly string[];",
+      "description": ""
+    },
+    {
+      "name": "type",
+      "anchor": "member-type",
+      "signature": "readonly type?: string;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

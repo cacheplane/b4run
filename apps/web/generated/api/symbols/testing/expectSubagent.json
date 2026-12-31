@@ -1,0 +1,36 @@
+{
+  "id": "@b4run/testing#expectSubagent",
+  "name": "expectSubagent",
+  "importPath": "@b4run/testing",
+  "kind": "Function",
+  "href": "/docs/api/testing/expectSubagent",
+  "file": "symbols/testing/expectSubagent.json",
+  "source": "packages/testing/src/matchers.ts",
+  "summary": "Assert subagent behavior.",
+  "typeOnly": false,
+  "importStatement": "import { expectSubagent } from \"@b4run/testing\"",
+  "signatures": [
+    "export declare function expectSubagent(run: AgentRunResult, name: string): {\n    called(): /*elided*/ any;\n    calledTool(toolName: string): /*elided*/ any;\n    finalMessageContains(text: string): /*elided*/ any;\n};"
+  ],
+  "links": {
+    "AgentRunResult": "/docs/api/testing/AgentRunResult"
+  },
+  "parameters": [
+    {
+      "name": "run",
+      "optional": false,
+      "type": "AgentRunResult",
+      "description": ""
+    },
+    {
+      "name": "name",
+      "optional": false,
+      "type": "string",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "{\n    called(): /*elided*/ any;\n    calledTool(toolName: string): /*elided*/ any;\n    finalMessageContains(text: string): /*elided*/ any;\n}",
+  "examples": [],
+  "throws": []
+}

@@ -1,0 +1,20 @@
+{
+  "id": "@b4run/testing#InterruptInfo",
+  "name": "InterruptInfo",
+  "importPath": "@b4run/testing",
+  "kind": "TypeAlias",
+  "href": "/docs/api/testing/InterruptInfo",
+  "file": "symbols/testing/InterruptInfo.json",
+  "source": "packages/testing/src/run-result.ts",
+  "summary": "Describe a collected interrupt.",
+  "typeOnly": true,
+  "importStatement": "import type { InterruptInfo } from \"@b4run/testing\"",
+  "signatures": [
+    "export type InterruptInfo = InterruptInfoBase & ({\n    readonly kind: \"command\";\n    readonly detail: CommandInterruptDetail;\n} | {\n    readonly kind: \"path\";\n    readonly detail: PathInterruptDetail;\n} | {\n    readonly kind: \"tool\";\n    readonly detail: ToolInterruptDetail;\n} | {\n    readonly kind: \"memory\";\n    readonly detail: MemoryInterruptDetail;\n} | {\n    readonly kind: \"subagent\";\n    readonly detail: SubagentInterruptDetail;\n});"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

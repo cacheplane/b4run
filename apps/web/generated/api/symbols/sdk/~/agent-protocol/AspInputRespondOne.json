@@ -1,0 +1,23 @@
+{
+  "id": "@b4run/sdk/agent-protocol#AspInputRespondOne",
+  "name": "AspInputRespondOne",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/AspInputRespondOne",
+  "file": "symbols/sdk/~/agent-protocol/AspInputRespondOne.json",
+  "source": "packages/sdk/src/agent-protocol/types.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { AspInputRespondOne } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type AspInputRespondOne = {\n    readonly namespace: AspNamespace;\n    readonly interruptId: string;\n    readonly response: unknown;\n    readonly update?: {\n        readonly [key: string]: unknown;\n    };\n    readonly goto?: AspGoto;\n    readonly config?: {\n        readonly [key: string]: unknown;\n    };\n    readonly metadata?: {\n        readonly [key: string]: unknown;\n    };\n};"
+  ],
+  "links": {
+    "AspNamespace": "/docs/api/sdk/~/agent-protocol/AspNamespace",
+    "AspGoto": "/docs/api/sdk/~/agent-protocol/AspGoto"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

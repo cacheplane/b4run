@@ -1,0 +1,31 @@
+{
+  "id": "@b4run/workspace#withExecLogging",
+  "name": "withExecLogging",
+  "importPath": "@b4run/workspace",
+  "kind": "Function",
+  "href": "/docs/api/workspace/withExecLogging",
+  "file": "symbols/workspace/withExecLogging.json",
+  "source": "packages/workspace/src/with-logging.ts",
+  "summary": "Log command calls around an execution backend.",
+  "typeOnly": false,
+  "importStatement": "import { withExecLogging } from \"@b4run/workspace\"",
+  "signatures": [
+    "export declare function withExecLogging(opts?: LoggingOptions): ExecMiddleware;"
+  ],
+  "links": {
+    "LoggingOptions": "/docs/api/workspace/LoggingOptions",
+    "ExecMiddleware": "/docs/api/workspace/ExecMiddleware"
+  },
+  "parameters": [
+    {
+      "name": "opts",
+      "optional": true,
+      "type": "LoggingOptions",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "ExecMiddleware",
+  "examples": [],
+  "throws": []
+}

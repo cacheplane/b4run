@@ -1,0 +1,40 @@
+{
+  "id": "@b4run/sdk#PersistedTurnEnd",
+  "name": "PersistedTurnEnd",
+  "importPath": "@b4run/sdk",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/PersistedTurnEnd",
+  "file": "symbols/sdk/PersistedTurnEnd.json",
+  "source": "packages/sdk/src/persisted-turn.ts",
+  "summary": "How a turn ended, stamped on the head checkpoint's metadata when the run ends (spec §2.2).",
+  "usage": "How and when a turn ended, stamped on the head checkpoint's metadata.",
+  "typeOnly": true,
+  "importStatement": "import type { PersistedTurnEnd } from \"@b4run/sdk\"",
+  "signatures": [
+    "export interface PersistedTurnEnd {\n  readonly endedAt: string;\n  readonly error?: string;\n  readonly status: \"done\" | \"failed\" | \"stopped\";\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "endedAt",
+      "anchor": "member-endedAt",
+      "signature": "readonly endedAt: string;",
+      "description": ""
+    },
+    {
+      "name": "error",
+      "anchor": "member-error",
+      "signature": "readonly error?: string;",
+      "description": ""
+    },
+    {
+      "name": "status",
+      "anchor": "member-status",
+      "signature": "readonly status: \"done\" | \"failed\" | \"stopped\";",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

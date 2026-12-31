@@ -1,0 +1,23 @@
+{
+  "id": "@b4run/sdk/agent-protocol#AspAgentTreeNode",
+  "name": "AspAgentTreeNode",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/AspAgentTreeNode",
+  "file": "symbols/sdk/~/agent-protocol/AspAgentTreeNode.json",
+  "source": "packages/sdk/src/agent-protocol/types.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { AspAgentTreeNode } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type AspAgentTreeNode = {\n    readonly namespace: AspNamespace;\n    readonly status: AspAgentStatus;\n    readonly graphName: string;\n    readonly children?: readonly AspAgentTreeNode[];\n    readonly metadata?: {\n        readonly [key: string]: unknown;\n    };\n};"
+  ],
+  "links": {
+    "AspNamespace": "/docs/api/sdk/~/agent-protocol/AspNamespace",
+    "AspAgentStatus": "/docs/api/sdk/~/agent-protocol/AspAgentStatus"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

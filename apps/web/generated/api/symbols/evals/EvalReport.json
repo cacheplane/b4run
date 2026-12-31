@@ -1,0 +1,41 @@
+{
+  "id": "@b4run/evals#EvalReport",
+  "name": "EvalReport",
+  "importPath": "@b4run/evals",
+  "kind": "Interface",
+  "href": "/docs/api/evals/EvalReport",
+  "file": "symbols/evals/EvalReport.json",
+  "source": "packages/evals/src/types.ts",
+  "summary": "Describe the complete report.",
+  "typeOnly": true,
+  "importStatement": "import type { EvalReport } from \"@b4run/evals\"",
+  "signatures": [
+    "export interface EvalReport extends ScoredReport {\n  readonly gated: boolean;\n  readonly passed: boolean;\n  readonly reason?: string;\n}"
+  ],
+  "links": {
+    "ScoredReport": "/docs/api/evals/ScoredReport"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "gated",
+      "anchor": "member-gated",
+      "signature": "readonly gated: boolean;",
+      "description": "Whether a gate/threshold was configured (informational evals are false)."
+    },
+    {
+      "name": "passed",
+      "anchor": "member-passed",
+      "signature": "readonly passed: boolean;",
+      "description": ""
+    },
+    {
+      "name": "reason",
+      "anchor": "member-reason",
+      "signature": "readonly reason?: string;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

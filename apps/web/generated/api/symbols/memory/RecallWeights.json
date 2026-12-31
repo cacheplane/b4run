@@ -1,0 +1,39 @@
+{
+  "id": "@b4run/memory#RecallWeights",
+  "name": "RecallWeights",
+  "importPath": "@b4run/memory",
+  "kind": "Interface",
+  "href": "/docs/api/memory/RecallWeights",
+  "file": "symbols/memory/RecallWeights.json",
+  "source": "packages/memory/src/score.ts",
+  "summary": "Configure ranking weights.",
+  "typeOnly": true,
+  "importStatement": "import type { RecallWeights } from \"@b4run/memory\"",
+  "signatures": [
+    "export interface RecallWeights {\n  readonly confidence?: number;\n  readonly recency?: number;\n  readonly relevance?: number;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "confidence",
+      "anchor": "member-confidence",
+      "signature": "readonly confidence?: number;",
+      "description": ""
+    },
+    {
+      "name": "recency",
+      "anchor": "member-recency",
+      "signature": "readonly recency?: number;",
+      "description": ""
+    },
+    {
+      "name": "relevance",
+      "anchor": "member-relevance",
+      "signature": "readonly relevance?: number;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

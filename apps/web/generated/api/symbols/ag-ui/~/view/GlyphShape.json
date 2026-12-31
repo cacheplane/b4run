@@ -1,0 +1,34 @@
+{
+  "id": "@b4run/ag-ui/view#GlyphShape",
+  "name": "GlyphShape",
+  "importPath": "@b4run/ag-ui/view",
+  "kind": "Interface",
+  "href": "/docs/api/ag-ui/~/view/GlyphShape",
+  "file": "symbols/ag-ui/~/view/GlyphShape.json",
+  "source": "packages/ag-ui/src/view/activity-glyphs.ts",
+  "summary": "One SVG shape: its element name and DOM attributes (stroke-width, not strokeWidth).",
+  "usage": "One SVG shape: its element name and DOM attributes.",
+  "typeOnly": true,
+  "importStatement": "import type { GlyphShape } from \"@b4run/ag-ui/view\"",
+  "signatures": [
+    "export interface GlyphShape {\n  readonly attrs: Readonly<Record<string, string>>;\n  readonly tag: \"path\" | \"circle\" | \"rect\";\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "attrs",
+      "anchor": "member-attrs",
+      "signature": "readonly attrs: Readonly<Record<string, string>>;",
+      "description": ""
+    },
+    {
+      "name": "tag",
+      "anchor": "member-tag",
+      "signature": "readonly tag: \"path\" | \"circle\" | \"rect\";",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

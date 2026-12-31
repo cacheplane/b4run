@@ -1,0 +1,90 @@
+{
+  "id": "@b4run/sdk/agent-protocol#InputDispositionV1",
+  "name": "InputDispositionV1",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/~/agent-protocol/InputDispositionV1",
+  "file": "symbols/sdk/~/agent-protocol/InputDispositionV1.json",
+  "source": "packages/sdk/src/agent-protocol/metadata.ts",
+  "summary": "Public injection disposition. No grant, token, receipt or injected message text. runId is the exact target; reason is a sanitized public explanation.",
+  "typeOnly": true,
+  "importStatement": "import type { InputDispositionV1 } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export interface InputDispositionV1 {\n  readonly [key: string]: unknown;\n  readonly disposition: ReceiptDisposition;\n  readonly grant?: never;\n  readonly inputId: CanonicalId;\n  readonly message?: never;\n  readonly reason?: string;\n  readonly receipt?: never;\n  readonly runId: CanonicalId;\n  readonly submissionId?: never;\n  readonly turnId: CanonicalId;\n  readonly v: 1;\n}"
+  ],
+  "links": {
+    "CanonicalId": "/docs/api/sdk/~/agent-protocol/CanonicalId",
+    "ReceiptDisposition": "/docs/api/sdk/~/agent-protocol/ReceiptDisposition"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "IndexSignature",
+      "anchor": "member-IndexSignature",
+      "signature": "readonly [key: string]: unknown;",
+      "description": ""
+    },
+    {
+      "name": "disposition",
+      "anchor": "member-disposition",
+      "signature": "readonly disposition: ReceiptDisposition;",
+      "description": ""
+    },
+    {
+      "name": "grant",
+      "anchor": "member-grant",
+      "signature": "readonly grant?: never;",
+      "description": ""
+    },
+    {
+      "name": "inputId",
+      "anchor": "member-inputId",
+      "signature": "readonly inputId: CanonicalId;",
+      "description": ""
+    },
+    {
+      "name": "message",
+      "anchor": "member-message",
+      "signature": "readonly message?: never;",
+      "description": ""
+    },
+    {
+      "name": "reason",
+      "anchor": "member-reason",
+      "signature": "readonly reason?: string;",
+      "description": ""
+    },
+    {
+      "name": "receipt",
+      "anchor": "member-receipt",
+      "signature": "readonly receipt?: never;",
+      "description": ""
+    },
+    {
+      "name": "runId",
+      "anchor": "member-runId",
+      "signature": "readonly runId: CanonicalId;",
+      "description": ""
+    },
+    {
+      "name": "submissionId",
+      "anchor": "member-submissionId",
+      "signature": "readonly submissionId?: never;",
+      "description": ""
+    },
+    {
+      "name": "turnId",
+      "anchor": "member-turnId",
+      "signature": "readonly turnId: CanonicalId;",
+      "description": ""
+    },
+    {
+      "name": "v",
+      "anchor": "member-v",
+      "signature": "readonly v: 1;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

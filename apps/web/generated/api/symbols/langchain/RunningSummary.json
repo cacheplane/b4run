@@ -1,0 +1,33 @@
+{
+  "id": "@b4run/langchain#RunningSummary",
+  "name": "RunningSummary",
+  "importPath": "@b4run/langchain",
+  "kind": "Interface",
+  "href": "/docs/api/langchain/RunningSummary",
+  "file": "symbols/langchain/RunningSummary.json",
+  "source": "packages/langchain/src/summarization/hook.ts",
+  "summary": "Track summary text and covered message count.",
+  "typeOnly": true,
+  "importStatement": "import type { RunningSummary } from \"@b4run/langchain\"",
+  "signatures": [
+    "export interface RunningSummary {\n  readonly coveredCount: number;\n  readonly summary: string;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "coveredCount",
+      "anchor": "member-coveredCount",
+      "signature": "readonly coveredCount: number;",
+      "description": ""
+    },
+    {
+      "name": "summary",
+      "anchor": "member-summary",
+      "signature": "readonly summary: string;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

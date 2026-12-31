@@ -1,0 +1,39 @@
+{
+  "id": "@b4run/sdk/testing#RuntimeExecutionTiming",
+  "name": "RuntimeExecutionTiming",
+  "importPath": "@b4run/sdk/testing",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/~/testing/RuntimeExecutionTiming",
+  "file": "symbols/sdk/~/testing/RuntimeExecutionTiming.json",
+  "source": "packages/sdk/src/runtime-result.ts",
+  "summary": "Describe execution timing.",
+  "typeOnly": true,
+  "importStatement": "import type { RuntimeExecutionTiming } from \"@b4run/sdk/testing\"",
+  "signatures": [
+    "export interface RuntimeExecutionTiming {\n  readonly durationMs: number;\n  readonly finishedAt: string;\n  readonly startedAt: string;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "durationMs",
+      "anchor": "member-durationMs",
+      "signature": "readonly durationMs: number;",
+      "description": ""
+    },
+    {
+      "name": "finishedAt",
+      "anchor": "member-finishedAt",
+      "signature": "readonly finishedAt: string;",
+      "description": ""
+    },
+    {
+      "name": "startedAt",
+      "anchor": "member-startedAt",
+      "signature": "readonly startedAt: string;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

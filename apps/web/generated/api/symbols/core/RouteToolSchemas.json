@@ -1,0 +1,35 @@
+{
+  "id": "@b4run/core#RouteToolSchemas",
+  "name": "RouteToolSchemas",
+  "importPath": "@b4run/core",
+  "kind": "Interface",
+  "href": "/docs/api/core/RouteToolSchemas",
+  "file": "symbols/core/RouteToolSchemas.json",
+  "source": "packages/core/src/types.ts",
+  "summary": "Group extracted schemas by route.",
+  "typeOnly": true,
+  "importStatement": "import type { RouteToolSchemas } from \"@b4run/core\"",
+  "signatures": [
+    "export interface RouteToolSchemas {\n  readonly pathname: string;\n  readonly tools: readonly ExtractedToolSchema[];\n}"
+  ],
+  "links": {
+    "ExtractedToolSchema": "/docs/api/core/ExtractedToolSchema"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "pathname",
+      "anchor": "member-pathname",
+      "signature": "readonly pathname: string;",
+      "description": ""
+    },
+    {
+      "name": "tools",
+      "anchor": "member-tools",
+      "signature": "readonly tools: readonly ExtractedToolSchema[];",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

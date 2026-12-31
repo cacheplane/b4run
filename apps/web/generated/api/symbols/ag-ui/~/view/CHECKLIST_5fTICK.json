@@ -1,0 +1,22 @@
+{
+  "id": "@b4run/ag-ui/view#CHECKLIST_TICK",
+  "name": "CHECKLIST_TICK",
+  "importPath": "@b4run/ag-ui/view",
+  "kind": "Variable",
+  "href": "/docs/api/ag-ui/~/view/CHECKLIST_5fTICK",
+  "file": "symbols/ag-ui/~/view/CHECKLIST_5fTICK.json",
+  "source": "packages/ag-ui/src/view/activity-glyphs.ts",
+  "summary": "The tick drawn over a done plan item's box.",
+  "typeOnly": false,
+  "importStatement": "import { CHECKLIST_TICK } from \"@b4run/ag-ui/view\"",
+  "signatures": [
+    "export declare const CHECKLIST_TICK: GlyphShape;"
+  ],
+  "links": {
+    "GlyphShape": "/docs/api/ag-ui/~/view/GlyphShape"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

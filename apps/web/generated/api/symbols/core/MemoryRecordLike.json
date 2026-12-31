@@ -1,0 +1,109 @@
+{
+  "id": "@b4run/core#MemoryRecordLike",
+  "name": "MemoryRecordLike",
+  "importPath": "@b4run/core",
+  "kind": "Interface",
+  "href": "/docs/api/core/MemoryRecordLike",
+  "file": "symbols/core/MemoryRecordLike.json",
+  "source": "packages/core/src/capabilities/types.ts",
+  "summary": "Describe a memory record at the Core boundary.",
+  "typeOnly": true,
+  "importStatement": "import type { MemoryRecordLike } from \"@b4run/core\"",
+  "signatures": [
+    "export interface MemoryRecordLike {\n  readonly confidence: number;\n  readonly content: string;\n  readonly createdAt: string;\n  readonly data: Record<string, unknown>;\n  readonly effectiveAt?: string;\n  readonly expiresAt?: string;\n  readonly id: string;\n  readonly kind: MemoryKindLike;\n  readonly namespace: string;\n  readonly source: {\n          readonly type: MemorySourceTypeLike;\n          readonly id: string;\n      };\n  readonly status: MemoryStatusLike;\n  readonly supersedes?: readonly string[];\n  readonly tags: readonly string[];\n  readonly updatedAt: string;\n}"
+  ],
+  "links": {
+    "MemoryKindLike": "/docs/api/core/MemoryKindLike",
+    "MemorySourceTypeLike": "/docs/api/core/MemorySourceTypeLike",
+    "MemoryStatusLike": "/docs/api/core/MemoryStatusLike"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "confidence",
+      "anchor": "member-confidence",
+      "signature": "readonly confidence: number;",
+      "description": ""
+    },
+    {
+      "name": "content",
+      "anchor": "member-content",
+      "signature": "readonly content: string;",
+      "description": ""
+    },
+    {
+      "name": "createdAt",
+      "anchor": "member-createdAt",
+      "signature": "readonly createdAt: string;",
+      "description": ""
+    },
+    {
+      "name": "data",
+      "anchor": "member-data",
+      "signature": "readonly data: Record<string, unknown>;",
+      "description": ""
+    },
+    {
+      "name": "effectiveAt",
+      "anchor": "member-effectiveAt",
+      "signature": "readonly effectiveAt?: string;",
+      "description": "When the remembered event actually happened (episodic); defaults to createdAt."
+    },
+    {
+      "name": "expiresAt",
+      "anchor": "member-expiresAt",
+      "signature": "readonly expiresAt?: string;",
+      "description": "When the row stops being recallable (with `now` supplied) and becomes prunable."
+    },
+    {
+      "name": "id",
+      "anchor": "member-id",
+      "signature": "readonly id: string;",
+      "description": ""
+    },
+    {
+      "name": "kind",
+      "anchor": "member-kind",
+      "signature": "readonly kind: MemoryKindLike;",
+      "description": ""
+    },
+    {
+      "name": "namespace",
+      "anchor": "member-namespace",
+      "signature": "readonly namespace: string;",
+      "description": ""
+    },
+    {
+      "name": "source",
+      "anchor": "member-source",
+      "signature": "readonly source: {\n        readonly type: MemorySourceTypeLike;\n        readonly id: string;\n    };",
+      "description": ""
+    },
+    {
+      "name": "status",
+      "anchor": "member-status",
+      "signature": "readonly status: MemoryStatusLike;",
+      "description": ""
+    },
+    {
+      "name": "supersedes",
+      "anchor": "member-supersedes",
+      "signature": "readonly supersedes?: readonly string[];",
+      "description": ""
+    },
+    {
+      "name": "tags",
+      "anchor": "member-tags",
+      "signature": "readonly tags: readonly string[];",
+      "description": ""
+    },
+    {
+      "name": "updatedAt",
+      "anchor": "member-updatedAt",
+      "signature": "readonly updatedAt: string;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

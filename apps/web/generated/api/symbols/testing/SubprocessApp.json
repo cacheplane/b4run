@@ -1,0 +1,39 @@
+{
+  "id": "@b4run/testing#SubprocessApp",
+  "name": "SubprocessApp",
+  "importPath": "@b4run/testing",
+  "kind": "Interface",
+  "href": "/docs/api/testing/SubprocessApp",
+  "file": "symbols/testing/SubprocessApp.json",
+  "source": "packages/testing/src/subprocess.ts",
+  "summary": "Control a B4.run subprocess.",
+  "typeOnly": true,
+  "importStatement": "import type { SubprocessApp } from \"@b4run/testing\"",
+  "signatures": [
+    "export interface SubprocessApp {\n  [Symbol.asyncDispose](): Promise<void>;\n  readonly baseUrl: string;\n  close(): Promise<void>;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "[Symbol.asyncDispose]",
+      "anchor": "member-_5bSymbol_2easyncDispose_5d",
+      "signature": "[Symbol.asyncDispose](): Promise<void>;",
+      "description": ""
+    },
+    {
+      "name": "baseUrl",
+      "anchor": "member-baseUrl",
+      "signature": "readonly baseUrl: string;",
+      "description": ""
+    },
+    {
+      "name": "close",
+      "anchor": "member-close",
+      "signature": "close(): Promise<void>;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

@@ -1,0 +1,29 @@
+{
+  "id": "@b4run/ag-ui/view#approvalErrorLine",
+  "name": "approvalErrorLine",
+  "importPath": "@b4run/ag-ui/view",
+  "kind": "Function",
+  "href": "/docs/api/ag-ui/~/view/approvalErrorLine",
+  "file": "symbols/ag-ui/~/view/approvalErrorLine.json",
+  "source": "packages/ag-ui/src/view/activity-approval.ts",
+  "summary": "The line a card shows when its decision could not be sent, given the failure's message.",
+  "usage": "The line an approval card shows when its decision could not be sent.",
+  "typeOnly": false,
+  "importStatement": "import { approvalErrorLine } from \"@b4run/ag-ui/view\"",
+  "signatures": [
+    "export declare function approvalErrorLine(message: string): string;"
+  ],
+  "links": {},
+  "parameters": [
+    {
+      "name": "message",
+      "optional": false,
+      "type": "string",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "string",
+  "examples": [],
+  "throws": []
+}

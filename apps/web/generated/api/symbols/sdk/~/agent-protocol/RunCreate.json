@@ -1,0 +1,22 @@
+{
+  "id": "@b4run/sdk/agent-protocol#RunCreate",
+  "name": "RunCreate",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/RunCreate",
+  "file": "symbols/sdk/~/agent-protocol/RunCreate.json",
+  "source": "packages/sdk/src/agent-protocol/types.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { RunCreate } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type RunCreate = {\n    readonly thread_id?: string;\n    readonly agent_id?: string;\n    readonly input?: {\n        readonly [key: string]: unknown;\n    } | readonly unknown[] | string | number | boolean | null;\n    readonly messages?: readonly Message[];\n    readonly metadata?: {\n        readonly [key: string]: unknown;\n    };\n    readonly config?: {\n        readonly tags?: readonly string[];\n        readonly recursion_limit?: number;\n        readonly configurable?: {\n            readonly [key: string]: unknown;\n        };\n        readonly [key: string]: unknown;\n    };\n    readonly webhook?: string;\n    readonly on_completion?: \"delete\" | \"keep\";\n    readonly on_disconnect?: \"cancel\" | \"continue\";\n    readonly if_not_exists?: \"create\" | \"reject\";\n    readonly [key: string]: unknown;\n};"
+  ],
+  "links": {
+    "Message": "/docs/api/sdk/~/agent-protocol/Message"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

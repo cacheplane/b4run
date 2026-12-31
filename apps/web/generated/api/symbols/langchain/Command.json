@@ -1,0 +1,20 @@
+{
+  "id": "@b4run/langchain#Command",
+  "name": "Command",
+  "importPath": "@b4run/langchain",
+  "kind": "Class",
+  "href": "/docs/api/langchain/Command",
+  "file": "symbols/langchain/Command.json",
+  "source": "packages/langchain/src/index.ts",
+  "summary": "Re-export LangGraph's resume/state-update command.",
+  "typeOnly": false,
+  "importStatement": "import { Command } from \"@b4run/langchain\"",
+  "signatures": [
+    "export { Command } from \"@langchain/langgraph\""
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

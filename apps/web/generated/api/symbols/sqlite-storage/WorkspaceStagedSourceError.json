@@ -1,0 +1,34 @@
+{
+  "id": "@b4run/sqlite-storage#WorkspaceStagedSourceError",
+  "name": "WorkspaceStagedSourceError",
+  "importPath": "@b4run/sqlite-storage",
+  "kind": "Class",
+  "href": "/docs/api/sqlite-storage/WorkspaceStagedSourceError",
+  "file": "symbols/sqlite-storage/WorkspaceStagedSourceError.json",
+  "source": "packages/sqlite-storage/src/workspace/staged-source-store.ts",
+  "summary": "A staging request the store refuses: the source is not uploaded, the thread already has one, or a bound is reached.",
+  "usage": "Refuse a staging request by code: `not_held`, `already_staged`, `quota_exceeded`, or `uploader_invalid`.",
+  "typeOnly": false,
+  "importStatement": "import { WorkspaceStagedSourceError } from \"@b4run/sqlite-storage\"",
+  "signatures": [
+    "export declare class WorkspaceStagedSourceError extends Error {\n  constructor(code: \"not_held\" | \"already_staged\" | \"quota_exceeded\" | \"uploader_invalid\", message: string);\n  readonly code: \"not_held\" | \"already_staged\" | \"quota_exceeded\" | \"uploader_invalid\";\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "constructor",
+      "anchor": "member-constructor",
+      "signature": "constructor(code: \"not_held\" | \"already_staged\" | \"quota_exceeded\" | \"uploader_invalid\", message: string);",
+      "description": "Constructs a new instance of the `WorkspaceStagedSourceError` class"
+    },
+    {
+      "name": "code",
+      "anchor": "member-code",
+      "signature": "readonly code: \"not_held\" | \"already_staged\" | \"quota_exceeded\" | \"uploader_invalid\";",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

@@ -1,0 +1,39 @@
+{
+  "id": "@b4run/evals#NormalizedScore",
+  "name": "NormalizedScore",
+  "importPath": "@b4run/evals",
+  "kind": "Interface",
+  "href": "/docs/api/evals/NormalizedScore",
+  "file": "symbols/evals/NormalizedScore.json",
+  "source": "packages/evals/src/score.ts",
+  "summary": "Describe a normalized verdict.",
+  "typeOnly": true,
+  "importStatement": "import type { NormalizedScore } from \"@b4run/evals\"",
+  "signatures": [
+    "export interface NormalizedScore {\n  readonly label?: string;\n  readonly reason?: string;\n  readonly score: number;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "label",
+      "anchor": "member-label",
+      "signature": "readonly label?: string;",
+      "description": ""
+    },
+    {
+      "name": "reason",
+      "anchor": "member-reason",
+      "signature": "readonly reason?: string;",
+      "description": ""
+    },
+    {
+      "name": "score",
+      "anchor": "member-score",
+      "signature": "readonly score: number;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

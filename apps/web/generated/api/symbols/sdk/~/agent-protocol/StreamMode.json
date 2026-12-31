@@ -1,0 +1,20 @@
+{
+  "id": "@b4run/sdk/agent-protocol#StreamMode",
+  "name": "StreamMode",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/StreamMode",
+  "file": "symbols/sdk/~/agent-protocol/StreamMode.json",
+  "source": "packages/sdk/src/agent-protocol/types.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { StreamMode } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type StreamMode = \"values\" | \"messages\" | \"updates\" | \"custom\";"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

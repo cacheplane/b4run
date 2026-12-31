@@ -1,0 +1,28 @@
+{
+  "id": "@b4run/ag-ui/view#isSafeHref",
+  "name": "isSafeHref",
+  "importPath": "@b4run/ag-ui/view",
+  "kind": "Function",
+  "href": "/docs/api/ag-ui/~/view/isSafeHref",
+  "file": "symbols/ag-ui/~/view/isSafeHref.json",
+  "source": "packages/ag-ui/src/view/activity-format.ts",
+  "summary": "Whether a source's link may render as a link: web, mail and same-origin paths only.",
+  "typeOnly": false,
+  "importStatement": "import { isSafeHref } from \"@b4run/ag-ui/view\"",
+  "signatures": [
+    "isSafeHref: (href: string) => boolean"
+  ],
+  "links": {},
+  "parameters": [
+    {
+      "name": "href",
+      "optional": false,
+      "type": "string",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "boolean",
+  "examples": [],
+  "throws": []
+}

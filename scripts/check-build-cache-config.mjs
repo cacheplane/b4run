@@ -156,6 +156,9 @@ if (cliBuildTask === undefined) {
   const requiredInputs = [
     ...listMdxFiles(docsSourceRoot),
     docsNavPath,
+    join(repoRoot, "apps/web/generated/api/index.json"),
+    join(repoRoot, "apps/web/lib/api/markdown.mjs"),
+    join(repoRoot, "apps/web/lib/api/read.mjs"),
     join(cliRoot, "src/index.ts"),
   ].map(toRepoRelativePath)
 

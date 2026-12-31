@@ -1,0 +1,21 @@
+{
+  "id": "@b4run/sdk#CLIENT_TOOL_RECORDER_KEY",
+  "name": "CLIENT_TOOL_RECORDER_KEY",
+  "importPath": "@b4run/sdk",
+  "kind": "Variable",
+  "href": "/docs/api/sdk/CLIENT_5fTOOL_5fRECORDER_5fKEY",
+  "file": "symbols/sdk/CLIENT_5fTOOL_5fRECORDER_5fKEY.json",
+  "source": "packages/sdk/src/client-tool-calls.ts",
+  "summary": "config.configurable key the adapter injects the per-run recorder under.",
+  "usage": "Name the run-config key the per-run client tool recorder travels under.",
+  "typeOnly": false,
+  "importStatement": "import { CLIENT_TOOL_RECORDER_KEY } from \"@b4run/sdk\"",
+  "signatures": [
+    "export declare const CLIENT_TOOL_RECORDER_KEY = \"__b4ClientToolRecorder\";"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

@@ -1,0 +1,31 @@
+{
+  "id": "@b4run/cli/runtime#readResponseFormat",
+  "name": "readResponseFormat",
+  "importPath": "@b4run/cli/runtime",
+  "kind": "Function",
+  "href": "/docs/api/cli/~/runtime/readResponseFormat",
+  "file": "symbols/cli/~/runtime/readResponseFormat.json",
+  "source": "packages/cli/src/lib/dev/response-schema.ts",
+  "summary": "Read forwardedProps.responseSchema off the raw run body. undefined when the envelope carries no forwardedProps or no schema; a rejection when what is there is not a schema.",
+  "usage": "Parse a run body's `forwardedProps.responseSchema` into a bound response format.",
+  "typeOnly": false,
+  "importStatement": "import { readResponseFormat } from \"@b4run/cli/runtime\"",
+  "signatures": [
+    "export declare function readResponseFormat(body: unknown): ReadResponseFormatResult;"
+  ],
+  "links": {
+    "ReadResponseFormatResult": "/docs/api/cli/~/runtime/ReadResponseFormatResult"
+  },
+  "parameters": [
+    {
+      "name": "body",
+      "optional": false,
+      "type": "unknown",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "ReadResponseFormatResult",
+  "examples": [],
+  "throws": []
+}

@@ -1,0 +1,21 @@
+{
+  "id": "@b4run/core#StaticMarkerFiles",
+  "name": "StaticMarkerFiles",
+  "importPath": "@b4run/core",
+  "kind": "TypeAlias",
+  "href": "/docs/api/core/StaticMarkerFiles",
+  "file": "symbols/core/StaticMarkerFiles.json",
+  "source": "packages/core/src/static-marker-fs.ts",
+  "summary": "Absolute namespace paths to UTF-8 contents. Keys are the same strings the capability markers compute with pureJoin(routeDir, …), where routeDir is pureDirname(routeFile) — on an edge manifest an opaque /<app-name>/… namespace, never a build-machine path. If two keys normalize to the same path (e.g. a trailing slash), the later one in Object.entries order wins.",
+  "usage": "Describe bundled marker file bodies.",
+  "typeOnly": true,
+  "importStatement": "import type { StaticMarkerFiles } from \"@b4run/core\"",
+  "signatures": [
+    "export type StaticMarkerFiles = Readonly<Record<string, string>>;"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

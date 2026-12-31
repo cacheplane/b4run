@@ -1,0 +1,35 @@
+{
+  "id": "@b4run/sdk/agent-protocol#RuntimeRetainedSubject",
+  "name": "RuntimeRetainedSubject",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/~/agent-protocol/RuntimeRetainedSubject",
+  "file": "symbols/sdk/~/agent-protocol/RuntimeRetainedSubject.json",
+  "source": "packages/sdk/src/agent-protocol/storage.ts",
+  "summary": "Private policy subject after automatic cleanup, never a public ghost Thread.",
+  "typeOnly": true,
+  "importStatement": "import type { RuntimeRetainedSubject } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export interface RuntimeRetainedSubject {\n  readonly protectedMetadata: Readonly<Record<string, unknown>>;\n  readonly thread: Pick<Thread, \"thread_id\" | \"created_at\" | \"updated_at\" | \"status\" | \"metadata\">;\n}"
+  ],
+  "links": {
+    "Thread": "/docs/api/sdk/~/agent-protocol/Thread"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "protectedMetadata",
+      "anchor": "member-protectedMetadata",
+      "signature": "readonly protectedMetadata: Readonly<Record<string, unknown>>;",
+      "description": ""
+    },
+    {
+      "name": "thread",
+      "anchor": "member-thread",
+      "signature": "readonly thread: Pick<Thread, \"thread_id\" | \"created_at\" | \"updated_at\" | \"status\" | \"metadata\">;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

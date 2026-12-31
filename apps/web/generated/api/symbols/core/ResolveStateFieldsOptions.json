@@ -1,0 +1,33 @@
+{
+  "id": "@b4run/core#ResolveStateFieldsOptions",
+  "name": "ResolveStateFieldsOptions",
+  "importPath": "@b4run/core",
+  "kind": "Interface",
+  "href": "/docs/api/core/ResolveStateFieldsOptions",
+  "file": "symbols/core/ResolveStateFieldsOptions.json",
+  "source": "packages/core/src/state/resolve-state-fields.ts",
+  "summary": "Configure state-field resolution.",
+  "typeOnly": true,
+  "importStatement": "import type { ResolveStateFieldsOptions } from \"@b4run/core\"",
+  "signatures": [
+    "export interface ResolveStateFieldsOptions {\n  readonly defaults: ReadonlyMap<string, unknown>;\n  readonly reducerOverrides: ReadonlyMap<string, (current: unknown, incoming: unknown) => unknown>;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "defaults",
+      "anchor": "member-defaults",
+      "signature": "readonly defaults: ReadonlyMap<string, unknown>;",
+      "description": ""
+    },
+    {
+      "name": "reducerOverrides",
+      "anchor": "member-reducerOverrides",
+      "signature": "readonly reducerOverrides: ReadonlyMap<string, (current: unknown, incoming: unknown) => unknown>;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

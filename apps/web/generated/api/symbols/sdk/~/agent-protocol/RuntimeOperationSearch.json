@@ -1,0 +1,57 @@
+{
+  "id": "@b4run/sdk/agent-protocol#RuntimeOperationSearch",
+  "name": "RuntimeOperationSearch",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/~/agent-protocol/RuntimeOperationSearch",
+  "file": "symbols/sdk/~/agent-protocol/RuntimeOperationSearch.json",
+  "source": "packages/sdk/src/agent-protocol/storage.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { RuntimeOperationSearch } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export interface RuntimeOperationSearch {\n  readonly method?: string;\n  readonly operationThreadId?: string;\n  readonly scopeKey: string;\n  readonly submissionId: string;\n  readonly submissionKind: \"b4\" | \"agui\";\n  readonly targetRunId?: string;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "method",
+      "anchor": "member-method",
+      "signature": "readonly method?: string;",
+      "description": ""
+    },
+    {
+      "name": "operationThreadId",
+      "anchor": "member-operationThreadId",
+      "signature": "readonly operationThreadId?: string;",
+      "description": ""
+    },
+    {
+      "name": "scopeKey",
+      "anchor": "member-scopeKey",
+      "signature": "readonly scopeKey: string;",
+      "description": ""
+    },
+    {
+      "name": "submissionId",
+      "anchor": "member-submissionId",
+      "signature": "readonly submissionId: string;",
+      "description": ""
+    },
+    {
+      "name": "submissionKind",
+      "anchor": "member-submissionKind",
+      "signature": "readonly submissionKind: \"b4\" | \"agui\";",
+      "description": ""
+    },
+    {
+      "name": "targetRunId",
+      "anchor": "member-targetRunId",
+      "signature": "readonly targetRunId?: string;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

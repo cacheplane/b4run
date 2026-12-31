@@ -1,0 +1,45 @@
+{
+  "id": "@b4run/sqlite-storage#RuntimeInstallation",
+  "name": "RuntimeInstallation",
+  "importPath": "@b4run/sqlite-storage",
+  "kind": "Interface",
+  "href": "/docs/api/sqlite-storage/RuntimeInstallation",
+  "file": "symbols/sqlite-storage/RuntimeInstallation.json",
+  "source": "packages/sqlite-storage/src/runtime/index.ts",
+  "summary": "Hold the runtime path, installation UUID, observed SQLite settings, and explicit close.",
+  "typeOnly": true,
+  "importStatement": "import type { RuntimeInstallation } from \"@b4run/sqlite-storage\"",
+  "signatures": [
+    "export interface RuntimeInstallation {\n  close(): void;\n  readonly installationId: string;\n  readonly path: string;\n  readonly settings: {\n          readonly journalMode: string;\n          readonly synchronous: number;\n          readonly foreignKeys: number;\n      };\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "close",
+      "anchor": "member-close",
+      "signature": "close(): void;",
+      "description": ""
+    },
+    {
+      "name": "installationId",
+      "anchor": "member-installationId",
+      "signature": "readonly installationId: string;",
+      "description": ""
+    },
+    {
+      "name": "path",
+      "anchor": "member-path",
+      "signature": "readonly path: string;",
+      "description": ""
+    },
+    {
+      "name": "settings",
+      "anchor": "member-settings",
+      "signature": "readonly settings: {\n        readonly journalMode: string;\n        readonly synchronous: number;\n        readonly foreignKeys: number;\n    };",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

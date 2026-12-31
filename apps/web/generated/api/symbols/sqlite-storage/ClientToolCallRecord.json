@@ -1,0 +1,107 @@
+{
+  "id": "@b4run/sqlite-storage#ClientToolCallRecord",
+  "name": "ClientToolCallRecord",
+  "importPath": "@b4run/sqlite-storage",
+  "kind": "Interface",
+  "href": "/docs/api/sqlite-storage/ClientToolCallRecord",
+  "file": "symbols/sqlite-storage/ClientToolCallRecord.json",
+  "source": "packages/sqlite-storage/src/client-tool-calls/types.ts",
+  "summary": "Describe a stored client tool call row.",
+  "typeOnly": true,
+  "importStatement": "import type { ClientToolCallRecord } from \"@b4run/sqlite-storage\"",
+  "signatures": [
+    "export interface ClientToolCallRecord {\n  readonly answeredAt: string | null;\n  readonly expiresAt: string | null;\n  readonly interruptId: string;\n  readonly issuedAt: string;\n  readonly kind: ToolCallRecordKind;\n  readonly parentToolCallId: string | null;\n  readonly result: B4MessageContent | null;\n  readonly routeId: string;\n  readonly runId: string;\n  readonly settledAt: string | null;\n  readonly threadId: string;\n  readonly toolCallId: string;\n  readonly toolName: string;\n  readonly voidedAt: string | null;\n}"
+  ],
+  "links": {
+    "B4MessageContent": "/docs/api/sdk/B4MessageContent"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "answeredAt",
+      "anchor": "member-answeredAt",
+      "signature": "readonly answeredAt: string | null;",
+      "description": "Client rows only."
+    },
+    {
+      "name": "expiresAt",
+      "anchor": "member-expiresAt",
+      "signature": "readonly expiresAt: string | null;",
+      "description": "ISO time after which a client call is abandoned; `null` means no expiry. Always `null` on a server row."
+    },
+    {
+      "name": "interruptId",
+      "anchor": "member-interruptId",
+      "signature": "readonly interruptId: string;",
+      "description": "The park this call's result answers (`client-${toolCallId}`); `\"\"` on a server row."
+    },
+    {
+      "name": "issuedAt",
+      "anchor": "member-issuedAt",
+      "signature": "readonly issuedAt: string;",
+      "description": ""
+    },
+    {
+      "name": "kind",
+      "anchor": "member-kind",
+      "signature": "readonly kind: ToolCallRecordKind;",
+      "description": "`client`: a parked client tool call. `server`: one of the server's own tool calls, identity only."
+    },
+    {
+      "name": "parentToolCallId",
+      "anchor": "member-parentToolCallId",
+      "signature": "readonly parentToolCallId: string | null;",
+      "description": "The nearest enclosing `task` call's provider tool-call id — the call that\nlaunched the subagent this row was issued from; `null` for a root call.\nMay name a row that does not exist when that `task` ran under the bridge's\nrandom fallback id; siblings still group."
+    },
+    {
+      "name": "result",
+      "anchor": "member-result",
+      "signature": "readonly result: B4MessageContent | null;",
+      "description": "The client's result — text, or an ordered part list — set together with\n`answeredAt`. Client rows only."
+    },
+    {
+      "name": "routeId",
+      "anchor": "member-routeId",
+      "signature": "readonly routeId: string;",
+      "description": "The route that ISSUED the call, as a route key (`<routeId>#<mode>`): the\nAG-UI run's route for a root call, the child route for a subagent's call.\nClient rows are only ever issued by the root route, so for them this is\nalso the route that may answer or resume the park."
+    },
+    {
+      "name": "runId",
+      "anchor": "member-runId",
+      "signature": "readonly runId: string;",
+      "description": ""
+    },
+    {
+      "name": "settledAt",
+      "anchor": "member-settledAt",
+      "signature": "readonly settledAt: string | null;",
+      "description": "Server rows only: when the tool returned or threw."
+    },
+    {
+      "name": "threadId",
+      "anchor": "member-threadId",
+      "signature": "readonly threadId: string;",
+      "description": ""
+    },
+    {
+      "name": "toolCallId",
+      "anchor": "member-toolCallId",
+      "signature": "readonly toolCallId: string;",
+      "description": "The provider's tool-call id — what the client echoes back as `toolCallId`."
+    },
+    {
+      "name": "toolName",
+      "anchor": "member-toolName",
+      "signature": "readonly toolName: string;",
+      "description": "The un-prefixed name the client registered, or the server tool's name."
+    },
+    {
+      "name": "voidedAt",
+      "anchor": "member-voidedAt",
+      "signature": "readonly voidedAt: string | null;",
+      "description": "Client rows only."
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

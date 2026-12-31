@@ -1,0 +1,43 @@
+{
+  "id": "@b4run/sdk#StorePersistence",
+  "name": "StorePersistence",
+  "importPath": "@b4run/sdk",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/StorePersistence",
+  "file": "symbols/sdk/StorePersistence.json",
+  "source": "packages/sdk/src/store.ts",
+  "summary": "Backend port for createStoreAdapter. Serialize even absent addresses, then read, decide and apply the change in one transaction. An omitted write is a no-op, null deletes, and replacement allocates a fresh revision.",
+  "usage": "Provide atomic mutation and durable reads to a generic adapter.",
+  "typeOnly": true,
+  "importStatement": "import type { StorePersistence } from \"@b4run/sdk\"",
+  "signatures": [
+    "export interface StorePersistence extends Pick<StoreAdapter, \"ready\" | \"close\"> {\n  mutate<T>(address: string, decide: (current: StoreRow | undefined) => {\n          readonly result: T;\n          readonly write?: Omit<StoreRow, \"revision\"> | null;\n      }): Promise<T>;\n  read(address: string): Promise<StoreRow | undefined>;\n  scan(): Promise<readonly StoreRow[]>;\n}"
+  ],
+  "links": {
+    "StoreAdapter": "/docs/api/sdk/StoreAdapter",
+    "StoreRow": "/docs/api/sdk/StoreRow"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "mutate",
+      "anchor": "member-mutate",
+      "signature": "mutate<T>(address: string, decide: (current: StoreRow | undefined) => {\n        readonly result: T;\n        readonly write?: Omit<StoreRow, \"revision\"> | null;\n    }): Promise<T>;",
+      "description": ""
+    },
+    {
+      "name": "read",
+      "anchor": "member-read",
+      "signature": "read(address: string): Promise<StoreRow | undefined>;",
+      "description": ""
+    },
+    {
+      "name": "scan",
+      "anchor": "member-scan",
+      "signature": "scan(): Promise<readonly StoreRow[]>;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

@@ -1,0 +1,22 @@
+{
+  "id": "@b4run/sdk#SubagentMap",
+  "name": "SubagentMap",
+  "importPath": "@b4run/sdk",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/SubagentMap",
+  "file": "symbols/sdk/SubagentMap.json",
+  "source": "packages/sdk/src/agent.ts",
+  "summary": "Map local subagent names to agents.",
+  "typeOnly": true,
+  "importStatement": "import type { SubagentMap } from \"@b4run/sdk\"",
+  "signatures": [
+    "export type SubagentMap = Readonly<Record<string, B4Agent>>;"
+  ],
+  "links": {
+    "B4Agent": "/docs/api/sdk/B4Agent"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

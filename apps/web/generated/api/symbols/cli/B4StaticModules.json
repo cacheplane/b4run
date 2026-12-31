@@ -1,0 +1,61 @@
+{
+  "id": "@b4run/cli#B4StaticModules",
+  "name": "B4StaticModules",
+  "importPath": "@b4run/cli",
+  "kind": "Interface",
+  "href": "/docs/api/cli/B4StaticModules",
+  "file": "symbols/cli/B4StaticModules.json",
+  "source": "packages/cli/src/lib/runtime/static-modules-core.ts",
+  "summary": "The full build-time module manifest for an app: one entry per discovered route. Threaded through StartRuntimeServerOptions.modules (PR 2's seam); when present, createRuntimeRegistry and the per-route prepared-modules cache are seeded from it and no filesystem discovery happens at boot or per request.",
+  "usage": "Map generated route modules for runtime boot.",
+  "typeOnly": true,
+  "importStatement": "import type { B4StaticModules } from \"@b4run/cli\"",
+  "signatures": [
+    "export interface B4StaticModules {\n  readonly auth?: AuthDefinition;\n  readonly middleware?: B4Middleware;\n  readonly routes: readonly StaticRouteModule[];\n  readonly threadAccess?: ThreadAccessPolicy;\n  readonly workspace?: unknown;\n}"
+  ],
+  "links": {
+    "B4Middleware": "/docs/api/sdk/B4Middleware",
+    "ThreadAccessPolicy": "/docs/api/sdk/ThreadAccessPolicy",
+    "AuthDefinition": "/docs/api/sdk/AuthDefinition",
+    "StaticRouteModule": "/docs/api/cli/StaticRouteModule"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "auth",
+      "anchor": "member-auth",
+      "signature": "readonly auth?: AuthDefinition;",
+      "description": "The app's `src/auth.ts` (`defineAuth`), bound from the manifest's static\nimport when the app has an auth file. Emitted as\n`auth: normalizeAuthModule(...)`, which throws at link time when the file\nbinds no auth, and re-validated on the boot path."
+    },
+    {
+      "name": "middleware",
+      "anchor": "member-middleware",
+      "signature": "readonly middleware?: B4Middleware;",
+      "description": "App-level middleware bound from the manifest's static import, when the\napp has a middleware file. `undefined` also covers a middleware file with\nno usable export — the dynamic probe ignores such a file too."
+    },
+    {
+      "name": "routes",
+      "anchor": "member-routes",
+      "signature": "readonly routes: readonly StaticRouteModule[];",
+      "description": ""
+    },
+    {
+      "name": "threadAccess",
+      "anchor": "member-threadAccess",
+      "signature": "readonly threadAccess?: ThreadAccessPolicy;",
+      "description": "App-level thread access policy bound from the manifest's static import,\nwhen the app has a policy file.\n\nEmitted by the web build targets (`modules-emitter.ts` writes\n`threadAccess: normalizeThreadAccessModule(...)` into the manifest) and\nre-validated on the boot path (`static-modules.ts` runs\n`validateThreadAccessPolicy` because types are erased across the manifest\nboundary). A hand-rolled edge embed that constructs `B4StaticModules`\nitself can also populate it directly."
+    },
+    {
+      "name": "workspace",
+      "anchor": "member-workspace",
+      "signature": "readonly workspace?: unknown;",
+      "description": "Verified by Node sandbox resolution; null means no managed workspace at build."
+    }
+  ],
+  "examples": [],
+  "throws": [],
+  "aliases": [
+    "/docs/api/cli/~/fetch/B4StaticModules",
+    "/docs/api/cli/~/runtime/B4StaticModules"
+  ]
+}

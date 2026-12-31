@@ -1,0 +1,30 @@
+{
+  "id": "@b4run/cli/runtime#startRuntimeServer",
+  "name": "startRuntimeServer",
+  "importPath": "@b4run/cli/runtime",
+  "kind": "Function",
+  "href": "/docs/api/cli/~/runtime/startRuntimeServer",
+  "file": "symbols/cli/~/runtime/startRuntimeServer.json",
+  "source": "packages/cli/src/lib/dev/runtime-server.ts",
+  "summary": "Assemble and start the Node server.",
+  "typeOnly": false,
+  "importStatement": "import { startRuntimeServer } from \"@b4run/cli/runtime\"",
+  "signatures": [
+    "export declare function startRuntimeServer(options: StartRuntimeServerOptions): Promise<RuntimeServer>;"
+  ],
+  "links": {
+    "StartRuntimeServerOptions": "/docs/api/cli/~/runtime/StartRuntimeServerOptions"
+  },
+  "parameters": [
+    {
+      "name": "options",
+      "optional": false,
+      "type": "StartRuntimeServerOptions",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "Promise<RuntimeServer>",
+  "examples": [],
+  "throws": []
+}

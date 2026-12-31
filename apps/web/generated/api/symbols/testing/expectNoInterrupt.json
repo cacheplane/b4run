@@ -1,0 +1,30 @@
+{
+  "id": "@b4run/testing#expectNoInterrupt",
+  "name": "expectNoInterrupt",
+  "importPath": "@b4run/testing",
+  "kind": "Function",
+  "href": "/docs/api/testing/expectNoInterrupt",
+  "file": "symbols/testing/expectNoInterrupt.json",
+  "source": "packages/testing/src/matchers.ts",
+  "summary": "Assert no interrupt.",
+  "typeOnly": false,
+  "importStatement": "import { expectNoInterrupt } from \"@b4run/testing\"",
+  "signatures": [
+    "export declare function expectNoInterrupt(run: AgentRunResult): void;"
+  ],
+  "links": {
+    "AgentRunResult": "/docs/api/testing/AgentRunResult"
+  },
+  "parameters": [
+    {
+      "name": "run",
+      "optional": false,
+      "type": "AgentRunResult",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "void",
+  "examples": [],
+  "throws": []
+}

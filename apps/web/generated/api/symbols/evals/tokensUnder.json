@@ -1,0 +1,36 @@
+{
+  "id": "@b4run/evals#tokensUnder",
+  "name": "tokensUnder",
+  "importPath": "@b4run/evals",
+  "kind": "Function",
+  "href": "/docs/api/evals/tokensUnder",
+  "file": "symbols/evals/tokensUnder.json",
+  "source": "packages/evals/src/scorers.ts",
+  "summary": "Score a strict collected-stream-delta budget.",
+  "typeOnly": false,
+  "importStatement": "import { tokensUnder } from \"@b4run/evals\"",
+  "signatures": [
+    "export declare function tokensUnder(budget: number, opts?: {\n    threshold?: number;\n}): Scorer;"
+  ],
+  "links": {
+    "Scorer": "/docs/api/evals/Scorer"
+  },
+  "parameters": [
+    {
+      "name": "budget",
+      "optional": false,
+      "type": "number",
+      "description": ""
+    },
+    {
+      "name": "opts",
+      "optional": true,
+      "type": "{\n    threshold?: number;\n}",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "Scorer",
+  "examples": [],
+  "throws": []
+}

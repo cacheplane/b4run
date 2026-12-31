@@ -1,0 +1,32 @@
+{
+  "id": "@b4run/cli#cleanupWorkspaces",
+  "name": "cleanupWorkspaces",
+  "importPath": "@b4run/cli",
+  "kind": "Function",
+  "href": "/docs/api/cli/cleanupWorkspaces",
+  "file": "symbols/cli/cleanupWorkspaces.json",
+  "source": "packages/cli/src/lib/runtime/cleanup-workspaces.ts",
+  "summary": "Remove every managed workspace in a dedicated, inactive app installation. Acquires exclusive installation ownership; interrupted cleanup resumes on retry. Deletion remains journaled until runtime boot also cleans thread/checkpoint metadata.",
+  "usage": "Remove managed workspaces from an inactive, dedicated app installation with exclusive ownership and retryable deletion.",
+  "typeOnly": false,
+  "importStatement": "import { cleanupWorkspaces } from \"@b4run/cli\"",
+  "signatures": [
+    "export declare function cleanupWorkspaces(options: {\n    readonly appRoot: string;\n    readonly provider: SandboxProvider;\n}): Promise<void>;"
+  ],
+  "links": {},
+  "parameters": [
+    {
+      "name": "options",
+      "optional": false,
+      "type": "{\n    readonly appRoot: string;\n    readonly provider: SandboxProvider;\n}",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "Promise<void>",
+  "examples": [],
+  "throws": [],
+  "aliases": [
+    "/docs/api/cli/~/workspace/cleanupWorkspaces"
+  ]
+}

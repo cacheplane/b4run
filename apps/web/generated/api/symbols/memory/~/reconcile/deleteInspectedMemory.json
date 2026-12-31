@@ -1,0 +1,46 @@
+{
+  "id": "@b4run/memory/reconcile#deleteInspectedMemory",
+  "name": "deleteInspectedMemory",
+  "importPath": "@b4run/memory/reconcile",
+  "kind": "Function",
+  "href": "/docs/api/memory/~/reconcile/deleteInspectedMemory",
+  "file": "symbols/memory/~/reconcile/deleteInspectedMemory.json",
+  "source": "packages/memory/src/approval.ts",
+  "summary": "Remove a record only if its generation still matches.",
+  "typeOnly": false,
+  "importStatement": "import { deleteInspectedMemory } from \"@b4run/memory/reconcile\"",
+  "signatures": [
+    "export declare function deleteInspectedMemory(store: MemoryStore, inspected: InspectedMemory, options: {\n    candidateOnly: boolean;\n}): Promise<void>;"
+  ],
+  "links": {
+    "MemoryStore": "/docs/api/memory/MemoryStore",
+    "InspectedMemory": "/docs/api/memory/~/reconcile/InspectedMemory"
+  },
+  "parameters": [
+    {
+      "name": "store",
+      "optional": false,
+      "type": "MemoryStore",
+      "description": ""
+    },
+    {
+      "name": "inspected",
+      "optional": false,
+      "type": "InspectedMemory",
+      "description": ""
+    },
+    {
+      "name": "options",
+      "optional": false,
+      "type": "{\n    candidateOnly: boolean;\n}",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "Promise<void>",
+  "examples": [],
+  "throws": [],
+  "aliases": [
+    "/docs/api/memory/deleteInspectedMemory"
+  ]
+}

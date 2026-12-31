@@ -1,0 +1,22 @@
+{
+  "id": "@b4run/sdk/agent-protocol#AspAgentResult",
+  "name": "AspAgentResult",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/AspAgentResult",
+  "file": "symbols/sdk/~/agent-protocol/AspAgentResult.json",
+  "source": "packages/sdk/src/agent-protocol/types.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { AspAgentResult } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type AspAgentResult = {\n    readonly tree: AspAgentTreeNode;\n};"
+  ],
+  "links": {
+    "AspAgentTreeNode": "/docs/api/sdk/~/agent-protocol/AspAgentTreeNode"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

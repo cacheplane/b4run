@@ -1,0 +1,22 @@
+{
+  "id": "@b4run/sdk#AnthropicModelId",
+  "name": "AnthropicModelId",
+  "importPath": "@b4run/sdk",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/AnthropicModelId",
+  "file": "symbols/sdk/AnthropicModelId.json",
+  "source": "packages/sdk/src/known-model-ids.ts",
+  "summary": "Name a curated Anthropic model.",
+  "typeOnly": true,
+  "importStatement": "import type { AnthropicModelId } from \"@b4run/sdk\"",
+  "signatures": [
+    "export type AnthropicModelId = (typeof ANTHROPIC_MODEL_IDS)[number];"
+  ],
+  "links": {
+    "ANTHROPIC_MODEL_IDS": "/docs/api/sdk/ANTHROPIC_5fMODEL_5fIDS"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

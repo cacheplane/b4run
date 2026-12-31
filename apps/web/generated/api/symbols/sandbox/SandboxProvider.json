@@ -1,0 +1,72 @@
+{
+  "id": "@b4run/sandbox#SandboxProvider",
+  "name": "SandboxProvider",
+  "importPath": "@b4run/sandbox",
+  "kind": "Interface",
+  "href": "/docs/api/sandbox/SandboxProvider",
+  "file": "symbols/sandbox/SandboxProvider.json",
+  "source": "packages/workspace/src/sandbox-types.ts",
+  "summary": "Re-export the portable provider lifecycle contract from Workspace, including the optional workspace read capability.",
+  "typeOnly": true,
+  "importStatement": "import type { SandboxProvider } from \"@b4run/sandbox\"",
+  "signatures": [
+    "export interface SandboxProvider {\n  acquire(input: {\n          readonly threadId: string;\n          readonly policy: SandboxPolicy;\n          readonly signal: AbortSignal;\n      }): Promise<SandboxHandle>;\n  destroy(threadId: string): Promise<void>;\n  readonly name: string;\n  openWorkspaceReader?(input: OpenWorkspaceReaderInput): Promise<SandboxWorkspaceReader>;\n  preflight?(): Promise<{\n          readonly ok: boolean;\n          readonly detail?: string;\n          readonly warnings?: readonly string[];\n      }>;\n  release(threadId: string): Promise<void>;\n  readonly workspaces?: ManagedWorkspaceProvider;\n}"
+  ],
+  "links": {
+    "ManagedWorkspaceProvider": "/docs/api/workspace/ManagedWorkspaceProvider",
+    "SandboxPolicy": "/docs/api/sandbox/SandboxPolicy",
+    "SandboxHandle": "/docs/api/sandbox/SandboxHandle",
+    "OpenWorkspaceReaderInput": "/docs/api/workspace/OpenWorkspaceReaderInput",
+    "SandboxWorkspaceReader": "/docs/api/workspace/SandboxWorkspaceReader"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "acquire",
+      "anchor": "member-acquire",
+      "signature": "acquire(input: {\n        readonly threadId: string;\n        readonly policy: SandboxPolicy;\n        readonly signal: AbortSignal;\n    }): Promise<SandboxHandle>;",
+      "description": "Create-or-reattach the thread's sandbox. Idempotent per threadId: called at\nthe start of every turn; returns the same live sandbox across turns until\nrelease()/destroy(). Reattaches an existing workspace volume by deterministic\nname after a restart or container reap rather than starting empty."
+    },
+    {
+      "name": "destroy",
+      "anchor": "member-destroy",
+      "signature": "destroy(threadId: string): Promise<void>;",
+      "description": "Destroy the sandbox AND its workspace volume (thread delete)."
+    },
+    {
+      "name": "name",
+      "anchor": "member-name",
+      "signature": "readonly name: string;",
+      "description": ""
+    },
+    {
+      "name": "openWorkspaceReader",
+      "anchor": "member-openWorkspaceReader",
+      "signature": "openWorkspaceReader?(input: OpenWorkspaceReaderInput): Promise<SandboxWorkspaceReader>;",
+      "description": "OPTIONAL capability: open a read-only view of one thread's workspace\nstorage for a trusted, co-located host process — after the thread's turn\nends, while it sits idle between turns, or after `release()` dropped its\ncompute and kept the volume.\n\nPresence of this method IS the capability probe. Providers whose storage\ncannot be attached twice (a ReadWriteOnce PVC, say) must omit it rather\nthan ship an implementation that works only by accident of scheduling.\n\nAn implementation MUST NOT create, replace, start, stop or otherwise\ndisturb the thread's sandbox, MUST make writes impossible rather than\nmerely undocumented, and MUST reject rather than return an empty view when\nthe thread has no workspace storage — \"produced nothing\" and \"does not\nexist\" are different facts to a verifier.\n\nThis is NOT an authorization boundary. The caller already holds the\nprovider, and naming a thread id is not a claim of ownership. Gate access\nto the calling process, not here."
+    },
+    {
+      "name": "preflight",
+      "anchor": "member-preflight",
+      "signature": "preflight?(): Promise<{\n        readonly ok: boolean;\n        readonly detail?: string;\n        readonly warnings?: readonly string[];\n    }>;",
+      "description": "Optional availability probe surfaced by `b4 check`. `warnings` are non-fatal notes (e.g. best-effort enforcement)."
+    },
+    {
+      "name": "release",
+      "anchor": "member-release",
+      "signature": "release(threadId: string): Promise<void>;",
+      "description": "Drop warm compute but KEEP the workspace volume (idle-reap + shutdown)."
+    },
+    {
+      "name": "workspaces",
+      "anchor": "member-workspaces",
+      "signature": "readonly workspaces?: ManagedWorkspaceProvider;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": [],
+  "aliases": [
+    "/docs/api/workspace/SandboxProvider"
+  ]
+}

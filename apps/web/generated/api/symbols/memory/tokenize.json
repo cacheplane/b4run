@@ -1,0 +1,29 @@
+{
+  "id": "@b4run/memory#tokenize",
+  "name": "tokenize",
+  "importPath": "@b4run/memory",
+  "kind": "Function",
+  "href": "/docs/api/memory/tokenize",
+  "file": "symbols/memory/tokenize.json",
+  "source": "packages/memory/src/tokenize.ts",
+  "summary": "Lowercase, split on non-alphanumerics, drop 1-char tokens, dedupe (insertion order).",
+  "usage": "Tokenize text for keyword recall.",
+  "typeOnly": false,
+  "importStatement": "import { tokenize } from \"@b4run/memory\"",
+  "signatures": [
+    "export declare function tokenize(text: string): string[];"
+  ],
+  "links": {},
+  "parameters": [
+    {
+      "name": "text",
+      "optional": false,
+      "type": "string",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "string[]",
+  "examples": [],
+  "throws": []
+}

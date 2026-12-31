@@ -1,0 +1,40 @@
+{
+  "id": "@b4run/cli#run",
+  "name": "run",
+  "importPath": "@b4run/cli",
+  "kind": "Function",
+  "href": "/docs/api/cli/run",
+  "file": "symbols/cli/run.json",
+  "source": "packages/cli/src/index.ts",
+  "summary": "Run the command program with explicit arguments.",
+  "typeOnly": false,
+  "importStatement": "import { run } from \"@b4run/cli\"",
+  "signatures": [
+    "export declare function run(argv: readonly string[], io?: CommandIo, options?: RunOptions): Promise<number>;"
+  ],
+  "links": {},
+  "parameters": [
+    {
+      "name": "argv",
+      "optional": false,
+      "type": "readonly string[]",
+      "description": ""
+    },
+    {
+      "name": "io",
+      "optional": true,
+      "type": "CommandIo",
+      "description": ""
+    },
+    {
+      "name": "options",
+      "optional": true,
+      "type": "RunOptions",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "Promise<number>",
+  "examples": [],
+  "throws": []
+}

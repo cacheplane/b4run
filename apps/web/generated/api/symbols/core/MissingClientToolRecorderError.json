@@ -1,0 +1,27 @@
+{
+  "id": "@b4run/core#MissingClientToolRecorderError",
+  "name": "MissingClientToolRecorderError",
+  "importPath": "@b4run/core",
+  "kind": "Class",
+  "href": "/docs/api/core/MissingClientToolRecorderError",
+  "file": "symbols/core/MissingClientToolRecorderError.json",
+  "source": "packages/core/src/capabilities/client-tools.ts",
+  "summary": "Thrown when a client tool call would park with no recorder to answer it.",
+  "typeOnly": false,
+  "importStatement": "import { MissingClientToolRecorderError } from \"@b4run/core\"",
+  "signatures": [
+    "export declare class MissingClientToolRecorderError extends Error {\n  constructor();\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "constructor",
+      "anchor": "member-constructor",
+      "signature": "constructor();",
+      "description": "Constructs a new instance of the `MissingClientToolRecorderError` class"
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

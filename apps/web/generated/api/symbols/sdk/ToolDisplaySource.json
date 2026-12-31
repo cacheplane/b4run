@@ -1,0 +1,34 @@
+{
+  "id": "@b4run/sdk#ToolDisplaySource",
+  "name": "ToolDisplaySource",
+  "importPath": "@b4run/sdk",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/ToolDisplaySource",
+  "file": "symbols/sdk/ToolDisplaySource.json",
+  "source": "packages/sdk/src/tool-display.ts",
+  "summary": "A file, URL or record a call drew on; shown as a chip under the step.",
+  "usage": "Describe a file, URL or record a call drew on.",
+  "typeOnly": true,
+  "importStatement": "import type { ToolDisplaySource } from \"@b4run/sdk\"",
+  "signatures": [
+    "export interface ToolDisplaySource {\n  readonly href?: string;\n  readonly title: string;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "href",
+      "anchor": "member-href",
+      "signature": "readonly href?: string;",
+      "description": ""
+    },
+    {
+      "name": "title",
+      "anchor": "member-title",
+      "signature": "readonly title: string;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

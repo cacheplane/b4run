@@ -1,0 +1,36 @@
+{
+  "id": "@b4run/cli/fetch#PostgresDriverSelection",
+  "name": "PostgresDriverSelection",
+  "importPath": "@b4run/cli/fetch",
+  "kind": "Interface",
+  "href": "/docs/api/cli/~/fetch/PostgresDriverSelection",
+  "file": "symbols/cli/~/fetch/PostgresDriverSelection.json",
+  "source": "packages/cli/src/lib/runtime/postgres-driver.ts",
+  "summary": "Describe the driver decision and optional proxy target for one request.",
+  "typeOnly": true,
+  "importStatement": "import type { PostgresDriverSelection } from \"@b4run/cli/fetch\"",
+  "signatures": [
+    "export interface PostgresDriverSelection {\n  readonly driver: PostgresDriver;\n  readonly wsProxy?: WsProxyTarget;\n}"
+  ],
+  "links": {
+    "PostgresDriver": "/docs/api/cli/~/fetch/PostgresDriver",
+    "WsProxyTarget": "/docs/api/cli/~/fetch/WsProxyTarget"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "driver",
+      "anchor": "member-driver",
+      "signature": "readonly driver: PostgresDriver;",
+      "description": ""
+    },
+    {
+      "name": "wsProxy",
+      "anchor": "member-wsProxy",
+      "signature": "readonly wsProxy?: WsProxyTarget;",
+      "description": "Present only when the neon driver is to dial a proxy."
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

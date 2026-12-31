@@ -1,0 +1,56 @@
+{
+  "id": "@b4run/sdk/agent-protocol#PendingInput",
+  "name": "PendingInput",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/~/agent-protocol/PendingInput",
+  "file": "symbols/sdk/~/agent-protocol/PendingInput.json",
+  "source": "packages/sdk/src/agent-protocol/metadata.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { PendingInput } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export interface PendingInput {\n  readonly [key: string]: unknown;\n  readonly data: AspInputRequestedData & {\n          readonly b4: PendingMetadataV1;\n      };\n  readonly namespace: Namespace;\n  readonly runId: CanonicalId;\n  readonly turnId: CanonicalId;\n}"
+  ],
+  "links": {
+    "Namespace": "/docs/api/sdk/~/agent-protocol/Namespace",
+    "CanonicalId": "/docs/api/sdk/~/agent-protocol/CanonicalId",
+    "AspInputRequestedData": "/docs/api/sdk/~/agent-protocol/AspInputRequestedData",
+    "PendingMetadataV1": "/docs/api/sdk/~/agent-protocol/PendingMetadataV1"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "IndexSignature",
+      "anchor": "member-IndexSignature",
+      "signature": "readonly [key: string]: unknown;",
+      "description": ""
+    },
+    {
+      "name": "data",
+      "anchor": "member-data",
+      "signature": "readonly data: AspInputRequestedData & {\n        readonly b4: PendingMetadataV1;\n    };",
+      "description": ""
+    },
+    {
+      "name": "namespace",
+      "anchor": "member-namespace",
+      "signature": "readonly namespace: Namespace;",
+      "description": ""
+    },
+    {
+      "name": "runId",
+      "anchor": "member-runId",
+      "signature": "readonly runId: CanonicalId;",
+      "description": ""
+    },
+    {
+      "name": "turnId",
+      "anchor": "member-turnId",
+      "signature": "readonly turnId: CanonicalId;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

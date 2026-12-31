@@ -1,0 +1,35 @@
+{
+  "id": "@b4run/langchain#splitForSummary",
+  "name": "splitForSummary",
+  "importPath": "@b4run/langchain",
+  "kind": "Function",
+  "href": "/docs/api/langchain/splitForSummary",
+  "file": "symbols/langchain/splitForSummary.json",
+  "source": "packages/langchain/src/summarization/split.ts",
+  "summary": "Split into { toSummarize, recent }, keeping the last keepRecentTurns turns verbatim. A turn begins at a HumanMessage; slicing on a HumanMessage boundary keeps every tool round (AIMessage-with-tool_calls + its ToolMessages) intact, so recent never starts mid-round. Fewer turns than requested -> all recent.",
+  "usage": "Split aged messages from recent turns.",
+  "typeOnly": false,
+  "importStatement": "import { splitForSummary } from \"@b4run/langchain\"",
+  "signatures": [
+    "export declare function splitForSummary(messages: readonly BaseMessage[], keepRecentTurns: number): {\n    toSummarize: BaseMessage[];\n    recent: BaseMessage[];\n};"
+  ],
+  "links": {},
+  "parameters": [
+    {
+      "name": "messages",
+      "optional": false,
+      "type": "readonly BaseMessage[]",
+      "description": ""
+    },
+    {
+      "name": "keepRecentTurns",
+      "optional": false,
+      "type": "number",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "{\n    toSummarize: BaseMessage[];\n    recent: BaseMessage[];\n}",
+  "examples": [],
+  "throws": []
+}

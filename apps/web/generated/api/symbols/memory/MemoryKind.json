@@ -1,0 +1,23 @@
+{
+  "id": "@b4run/memory#MemoryKind",
+  "name": "MemoryKind",
+  "importPath": "@b4run/memory",
+  "kind": "TypeAlias",
+  "href": "/docs/api/memory/MemoryKind",
+  "file": "symbols/memory/MemoryKind.json",
+  "source": "packages/memory/src/types.ts",
+  "summary": "Name a memory kind.",
+  "typeOnly": true,
+  "importStatement": "import type { MemoryKind } from \"@b4run/memory\"",
+  "signatures": [
+    "export type MemoryKind = \"semantic\" | \"episodic\" | \"procedural\" | \"reflection\";"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": [],
+  "aliases": [
+    "/docs/api/memory/~/browse/MemoryKind"
+  ]
+}

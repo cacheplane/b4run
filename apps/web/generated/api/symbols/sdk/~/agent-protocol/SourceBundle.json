@@ -1,0 +1,39 @@
+{
+  "id": "@b4run/sdk/agent-protocol#SourceBundle",
+  "name": "SourceBundle",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/~/agent-protocol/SourceBundle",
+  "file": "symbols/sdk/~/agent-protocol/SourceBundle.json",
+  "source": "packages/sdk/src/agent-protocol/metadata.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { SourceBundle } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export interface SourceBundle {\n  readonly digest: string;\n  readonly files: readonly {\n          readonly path: string;\n          readonly base64: string;\n          readonly executable: boolean;\n      }[];\n  readonly version: 1;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "digest",
+      "anchor": "member-digest",
+      "signature": "readonly digest: string;",
+      "description": ""
+    },
+    {
+      "name": "files",
+      "anchor": "member-files",
+      "signature": "readonly files: readonly {\n        readonly path: string;\n        readonly base64: string;\n        readonly executable: boolean;\n    }[];",
+      "description": ""
+    },
+    {
+      "name": "version",
+      "anchor": "member-version",
+      "signature": "readonly version: 1;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

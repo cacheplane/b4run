@@ -1,0 +1,28 @@
+{
+  "id": "@b4run/memory#parseConsolidationOutput",
+  "name": "parseConsolidationOutput",
+  "importPath": "@b4run/memory",
+  "kind": "Function",
+  "href": "/docs/api/memory/parseConsolidationOutput",
+  "file": "symbols/memory/parseConsolidationOutput.json",
+  "source": "packages/memory/src/distill.ts",
+  "summary": "Parse consolidation model output.",
+  "typeOnly": false,
+  "importStatement": "import { parseConsolidationOutput } from \"@b4run/memory\"",
+  "signatures": [
+    "export declare function parseConsolidationOutput(raw: string): {\n    summary: string;\n};"
+  ],
+  "links": {},
+  "parameters": [
+    {
+      "name": "raw",
+      "optional": false,
+      "type": "string",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "{\n    summary: string;\n}",
+  "examples": [],
+  "throws": []
+}

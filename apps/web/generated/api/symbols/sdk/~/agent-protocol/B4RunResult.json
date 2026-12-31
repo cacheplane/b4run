@@ -1,0 +1,29 @@
+{
+  "id": "@b4run/sdk/agent-protocol#B4RunResult",
+  "name": "B4RunResult",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/~/agent-protocol/B4RunResult",
+  "file": "symbols/sdk/~/agent-protocol/B4RunResult.json",
+  "source": "packages/sdk/src/agent-protocol/metadata.ts",
+  "summary": "B4 promises canonical returned IDs; the generic pinned CDDL remains separate.",
+  "typeOnly": true,
+  "importStatement": "import type { B4RunResult } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export interface B4RunResult {\n  readonly runId: CanonicalId;\n}"
+  ],
+  "links": {
+    "CanonicalId": "/docs/api/sdk/~/agent-protocol/CanonicalId"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "runId",
+      "anchor": "member-runId",
+      "signature": "readonly runId: CanonicalId;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

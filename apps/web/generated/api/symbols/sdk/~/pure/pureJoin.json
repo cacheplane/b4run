@@ -1,0 +1,29 @@
+{
+  "id": "@b4run/sdk/pure#pureJoin",
+  "name": "pureJoin",
+  "importPath": "@b4run/sdk/pure",
+  "kind": "Function",
+  "href": "/docs/api/sdk/~/pure/pureJoin",
+  "file": "symbols/sdk/~/pure/pureJoin.json",
+  "source": "packages/sdk/src/pure/path.ts",
+  "summary": "path.posix.join parity: concatenate non-empty parts, then normalize.",
+  "usage": "Join path segments without Node dependencies.",
+  "typeOnly": false,
+  "importStatement": "import { pureJoin } from \"@b4run/sdk/pure\"",
+  "signatures": [
+    "export declare function pureJoin(...parts: readonly string[]): string;"
+  ],
+  "links": {},
+  "parameters": [
+    {
+      "name": "parts",
+      "optional": false,
+      "type": "readonly string[]",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "string",
+  "examples": [],
+  "throws": []
+}

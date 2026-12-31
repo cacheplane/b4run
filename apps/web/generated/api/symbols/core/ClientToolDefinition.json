@@ -1,0 +1,46 @@
+{
+  "id": "@b4run/core#ClientToolDefinition",
+  "name": "ClientToolDefinition",
+  "importPath": "@b4run/core",
+  "kind": "Interface",
+  "href": "/docs/api/core/ClientToolDefinition",
+  "file": "symbols/core/ClientToolDefinition.json",
+  "source": "packages/core/src/capabilities/client-tools.ts",
+  "summary": "A client tool definition after envelope validation.",
+  "usage": "Describe a client-provided tool definition after envelope validation.",
+  "typeOnly": true,
+  "importStatement": "import type { ClientToolDefinition } from \"@b4run/core\"",
+  "signatures": [
+    "export interface ClientToolDefinition {\n  readonly description: string;\n  readonly name: string;\n  readonly parameters: Record<string, unknown>;\n  readonly replayOnly?: boolean;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "description",
+      "anchor": "member-description",
+      "signature": "readonly description: string;",
+      "description": ""
+    },
+    {
+      "name": "name",
+      "anchor": "member-name",
+      "signature": "readonly name: string;",
+      "description": "As the client registered it; the model sees `client_<name>`."
+    },
+    {
+      "name": "parameters",
+      "anchor": "member-parameters",
+      "signature": "readonly parameters: Record<string, unknown>;",
+      "description": "Caller-authored JSON Schema, already bounded by envelope validation."
+    },
+    {
+      "name": "replayOnly",
+      "anchor": "member-replayOnly",
+      "signature": "readonly replayOnly?: boolean;",
+      "description": "Set by the runtime — never read from a client — for a stub rebuilt only so\na parked call can replay: see `ClientToolStubOptions.replayOnly`."
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

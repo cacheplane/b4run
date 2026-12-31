@@ -1,0 +1,23 @@
+{
+  "id": "@b4run/sdk#BuiltInModelProviderId",
+  "name": "BuiltInModelProviderId",
+  "importPath": "@b4run/sdk",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/BuiltInModelProviderId",
+  "file": "symbols/sdk/BuiltInModelProviderId.json",
+  "source": "packages/sdk/src/model-provider.ts",
+  "summary": "Name a built-in model provider.",
+  "typeOnly": true,
+  "importStatement": "import type { BuiltInModelProviderId } from \"@b4run/sdk\"",
+  "signatures": [
+    "export type BuiltInModelProviderId = \"openai\" | \"anthropic\" | \"google\" | \"mistral\" | \"groq\" | \"ollama\" | \"xai\" | \"openrouter\";"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": [],
+  "aliases": [
+    "/docs/api/langchain/BuiltInModelProviderId"
+  ]
+}

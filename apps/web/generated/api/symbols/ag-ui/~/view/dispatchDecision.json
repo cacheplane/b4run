@@ -1,0 +1,35 @@
+{
+  "id": "@b4run/ag-ui/view#dispatchDecision",
+  "name": "dispatchDecision",
+  "importPath": "@b4run/ag-ui/view",
+  "kind": "Function",
+  "href": "/docs/api/ag-ui/~/view/dispatchDecision",
+  "file": "symbols/ag-ui/~/view/dispatchDecision.json",
+  "source": "packages/ag-ui/src/view/activity-approval.ts",
+  "summary": "Runs decide on the click itself (the executor is synchronous) and reports a synchronous throw or a rejection, as the message to show, through onError.",
+  "usage": "Run an approval decision on the click itself and report a throw or a rejection as a message.",
+  "typeOnly": false,
+  "importStatement": "import { dispatchDecision } from \"@b4run/ag-ui/view\"",
+  "signatures": [
+    "export declare function dispatchDecision(decide: () => Promise<void> | void, onError: (message: string) => void): void;"
+  ],
+  "links": {},
+  "parameters": [
+    {
+      "name": "decide",
+      "optional": false,
+      "type": "() => Promise<void> | void",
+      "description": ""
+    },
+    {
+      "name": "onError",
+      "optional": false,
+      "type": "(message: string) => void",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "void",
+  "examples": [],
+  "throws": []
+}

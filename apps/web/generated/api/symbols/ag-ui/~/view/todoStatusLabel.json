@@ -1,0 +1,31 @@
+{
+  "id": "@b4run/ag-ui/view#todoStatusLabel",
+  "name": "todoStatusLabel",
+  "importPath": "@b4run/ag-ui/view",
+  "kind": "Function",
+  "href": "/docs/api/ag-ui/~/view/todoStatusLabel",
+  "file": "symbols/ag-ui/~/view/todoStatusLabel.json",
+  "source": "packages/ag-ui/src/view/activity-format.ts",
+  "summary": "A plan item's status as the visually hidden text after it: \" (done)\".",
+  "usage": "A plan item's status as the visually hidden text after it.",
+  "typeOnly": false,
+  "importStatement": "import { todoStatusLabel } from \"@b4run/ag-ui/view\"",
+  "signatures": [
+    "export declare function todoStatusLabel(status: B4PlanActivityContent[\"todos\"][number][\"status\"]): string;"
+  ],
+  "links": {
+    "B4PlanActivityContent": "/docs/api/ag-ui/B4PlanActivityContent"
+  },
+  "parameters": [
+    {
+      "name": "status",
+      "optional": false,
+      "type": "B4PlanActivityContent[\"todos\"][number][\"status\"]",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "string",
+  "examples": [],
+  "throws": []
+}

@@ -1,0 +1,21 @@
+{
+  "id": "@b4run/core#BUILT_IN_TOOL_NAMES",
+  "name": "BUILT_IN_TOOL_NAMES",
+  "importPath": "@b4run/core",
+  "kind": "Variable",
+  "href": "/docs/api/core/BUILT_5fIN_5fTOOL_5fNAMES",
+  "file": "symbols/core/BUILT_5fIN_5fTOOL_5fNAMES.json",
+  "source": "packages/core/src/capabilities/built-in-tool-names.ts",
+  "summary": "Names of tools any built-in capability may contribute. Used by b4 check to validate a route's tools scope against the universe of names it could reference (route-local tools + these). Keep in sync with the built-in capability markers under capabilities/built-in/.",
+  "usage": "List built-in capability tool names.",
+  "typeOnly": false,
+  "importStatement": "import { BUILT_IN_TOOL_NAMES } from \"@b4run/core\"",
+  "signatures": [
+    "export declare const BUILT_IN_TOOL_NAMES: readonly string[];"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

@@ -1,0 +1,36 @@
+{
+  "id": "@b4run/ag-ui/view#NestedTurn",
+  "name": "NestedTurn",
+  "importPath": "@b4run/ag-ui/view",
+  "kind": "Interface",
+  "href": "/docs/api/ag-ui/~/view/NestedTurn",
+  "file": "symbols/ag-ui/~/view/NestedTurn.json",
+  "source": "packages/ag-ui/src/view/activity-format.ts",
+  "summary": "Where a subagent's own turn stands, as its parent row sees it.",
+  "usage": "A subagent's name and status, as its nested turn's summary needs them.",
+  "typeOnly": true,
+  "importStatement": "import type { NestedTurn } from \"@b4run/ag-ui/view\"",
+  "signatures": [
+    "export interface NestedTurn {\n  readonly name: string;\n  readonly status: SubagentStep[\"status\"];\n}"
+  ],
+  "links": {
+    "SubagentStep": "/docs/api/ag-ui/~/view/SubagentStep"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "name",
+      "anchor": "member-name",
+      "signature": "readonly name: string;",
+      "description": ""
+    },
+    {
+      "name": "status",
+      "anchor": "member-status",
+      "signature": "readonly status: SubagentStep[\"status\"];",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

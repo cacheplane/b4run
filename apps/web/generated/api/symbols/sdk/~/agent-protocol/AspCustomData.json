@@ -1,0 +1,20 @@
+{
+  "id": "@b4run/sdk/agent-protocol#AspCustomData",
+  "name": "AspCustomData",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/AspCustomData",
+  "file": "symbols/sdk/~/agent-protocol/AspCustomData.json",
+  "source": "packages/sdk/src/agent-protocol/types.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { AspCustomData } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type AspCustomData = {\n    readonly name?: string;\n    readonly payload: unknown;\n    readonly [key: string]: unknown;\n};"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

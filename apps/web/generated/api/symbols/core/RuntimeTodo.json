@@ -1,0 +1,33 @@
+{
+  "id": "@b4run/core#RuntimeTodo",
+  "name": "RuntimeTodo",
+  "importPath": "@b4run/core",
+  "kind": "Interface",
+  "href": "/docs/api/core/RuntimeTodo",
+  "file": "symbols/core/RuntimeTodo.json",
+  "source": "packages/core/src/capabilities/built-in/planning.ts",
+  "summary": "Describe one runtime plan item.",
+  "typeOnly": true,
+  "importStatement": "import type { RuntimeTodo } from \"@b4run/core\"",
+  "signatures": [
+    "export interface RuntimeTodo {\n  readonly content: string;\n  readonly status: \"pending\" | \"in_progress\" | \"completed\";\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "content",
+      "anchor": "member-content",
+      "signature": "readonly content: string;",
+      "description": ""
+    },
+    {
+      "name": "status",
+      "anchor": "member-status",
+      "signature": "readonly status: \"pending\" | \"in_progress\" | \"completed\";",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

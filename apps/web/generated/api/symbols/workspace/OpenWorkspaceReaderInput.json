@@ -1,0 +1,41 @@
+{
+  "id": "@b4run/workspace#OpenWorkspaceReaderInput",
+  "name": "OpenWorkspaceReaderInput",
+  "importPath": "@b4run/workspace",
+  "kind": "Interface",
+  "href": "/docs/api/workspace/OpenWorkspaceReaderInput",
+  "file": "symbols/workspace/OpenWorkspaceReaderInput.json",
+  "source": "packages/workspace/src/sandbox-types.ts",
+  "summary": "Name the thread to read, its cancellation signal, and the identity the reader runs as.",
+  "typeOnly": true,
+  "importStatement": "import type { OpenWorkspaceReaderInput } from \"@b4run/workspace\"",
+  "signatures": [
+    "export interface OpenWorkspaceReaderInput {\n  readonly runAsNonRoot?: SandboxSecurityPolicy[\"runAsNonRoot\"];\n  readonly signal: AbortSignal;\n  readonly threadId: string;\n}"
+  ],
+  "links": {
+    "SandboxSecurityPolicy": "/docs/api/workspace/SandboxSecurityPolicy"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "runAsNonRoot",
+      "anchor": "member-runAsNonRoot",
+      "signature": "readonly runAsNonRoot?: SandboxSecurityPolicy[\"runAsNonRoot\"];",
+      "description": "Identity the reader runs as, in the same vocabulary as\n`SandboxSecurityPolicy.runAsNonRoot`. Defaults to the provider's secure\ndefault (uid/gid 1000:1000 on Docker), which is the owner of a workspace\nproduced under the default policy. Mirror the thread's own policy when it\nrelaxed that default, or restrictive modes on root-owned files are\nunreadable."
+    },
+    {
+      "name": "signal",
+      "anchor": "member-signal",
+      "signature": "readonly signal: AbortSignal;",
+      "description": ""
+    },
+    {
+      "name": "threadId",
+      "anchor": "member-threadId",
+      "signature": "readonly threadId: string;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

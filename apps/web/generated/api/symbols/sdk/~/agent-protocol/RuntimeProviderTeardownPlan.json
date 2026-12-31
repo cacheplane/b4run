@@ -1,0 +1,20 @@
+{
+  "id": "@b4run/sdk/agent-protocol#RuntimeProviderTeardownPlan",
+  "name": "RuntimeProviderTeardownPlan",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/RuntimeProviderTeardownPlan",
+  "file": "symbols/sdk/~/agent-protocol/RuntimeProviderTeardownPlan.json",
+  "source": "packages/sdk/src/agent-protocol/storage.ts",
+  "summary": "Trusted server-prepared ownership facts. No provider work runs in a runtime TX.",
+  "typeOnly": true,
+  "importStatement": "import type { RuntimeProviderTeardownPlan } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type RuntimeProviderTeardownPlan = {\n    readonly installationId: string;\n    readonly threadId: string;\n    readonly generation: string;\n} & ({\n    readonly kind: \"none\";\n} | {\n    readonly kind: \"owned\";\n    readonly resources: readonly {\n        readonly associationId: string;\n        readonly revision: string;\n        readonly reference: string;\n        readonly exclusiveOwnershipProof: string;\n    }[];\n});"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

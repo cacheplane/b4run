@@ -1,0 +1,22 @@
+{
+  "id": "@b4run/sdk/agent-protocol#Aspinput_inject",
+  "name": "Aspinput_inject",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/Aspinput_5finject",
+  "file": "symbols/sdk/~/agent-protocol/Aspinput_5finject.json",
+  "source": "packages/sdk/src/agent-protocol/types.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { Aspinput_inject } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type Aspinput_inject = {\n    readonly method: \"input.inject\";\n    readonly params: AspInputInjectParams;\n};"
+  ],
+  "links": {
+    "AspInputInjectParams": "/docs/api/sdk/~/agent-protocol/AspInputInjectParams"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

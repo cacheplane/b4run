@@ -1,0 +1,37 @@
+{
+  "id": "@b4run/core#resolveSubagentRegistry",
+  "name": "resolveSubagentRegistry",
+  "importPath": "@b4run/core",
+  "kind": "Function",
+  "href": "/docs/api/core/resolveSubagentRegistry",
+  "file": "symbols/core/resolveSubagentRegistry.json",
+  "source": "packages/core/src/subagents/registry.ts",
+  "summary": "Resolve local and conventional subagents.",
+  "typeOnly": false,
+  "importStatement": "import { resolveSubagentRegistry } from \"@b4run/core\"",
+  "signatures": [
+    "export declare function resolveSubagentRegistry(input: ResolveSubagentRegistryArgs): Promise<readonly ResolvedSubagent[]>;"
+  ],
+  "links": {
+    "ResolveSubagentRegistryArgs": "/docs/api/core/ResolveSubagentRegistryArgs",
+    "ResolvedSubagent": "/docs/api/core/ResolvedSubagent"
+  },
+  "parameters": [
+    {
+      "name": "{ descriptor, descriptorRouteIndex, parentRouteDir, parentRouteId, routeManifest, loadDescription, }",
+      "optional": false,
+      "type": "",
+      "description": ""
+    },
+    {
+      "name": "input",
+      "optional": false,
+      "type": "ResolveSubagentRegistryArgs",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "Promise<readonly ResolvedSubagent[]>",
+  "examples": [],
+  "throws": []
+}

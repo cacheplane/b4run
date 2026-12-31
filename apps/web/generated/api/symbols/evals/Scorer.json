@@ -1,0 +1,43 @@
+{
+  "id": "@b4run/evals#Scorer",
+  "name": "Scorer",
+  "importPath": "@b4run/evals",
+  "kind": "Interface",
+  "href": "/docs/api/evals/Scorer",
+  "file": "symbols/evals/Scorer.json",
+  "source": "packages/evals/src/types.ts",
+  "summary": "Define one scoring function.",
+  "typeOnly": true,
+  "importStatement": "import type { Scorer } from \"@b4run/evals\"",
+  "signatures": [
+    "export interface Scorer {\n  readonly name: string;\n  readonly score: (run: AgentRunResult, testCase: EvalCase) => Score | Promise<Score>;\n  readonly threshold?: number;\n}"
+  ],
+  "links": {
+    "AgentRunResult": "/docs/api/testing/AgentRunResult",
+    "EvalCase": "/docs/api/evals/EvalCase",
+    "Score": "/docs/api/evals/Score"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "name",
+      "anchor": "member-name",
+      "signature": "readonly name: string;",
+      "description": ""
+    },
+    {
+      "name": "score",
+      "anchor": "member-score",
+      "signature": "readonly score: (run: AgentRunResult, testCase: EvalCase) => Score | Promise<Score>;",
+      "description": ""
+    },
+    {
+      "name": "threshold",
+      "anchor": "member-threshold",
+      "signature": "readonly threshold?: number;",
+      "description": "This scorer's own pass bar (used by gate.perScorer and case-pass)."
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

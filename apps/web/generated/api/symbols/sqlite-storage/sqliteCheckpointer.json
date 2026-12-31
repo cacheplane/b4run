@@ -1,0 +1,31 @@
+{
+  "id": "@b4run/sqlite-storage#sqliteCheckpointer",
+  "name": "sqliteCheckpointer",
+  "importPath": "@b4run/sqlite-storage",
+  "kind": "Function",
+  "href": "/docs/api/sqlite-storage/sqliteCheckpointer",
+  "file": "symbols/sqlite-storage/sqliteCheckpointer.json",
+  "source": "packages/sqlite-storage/src/checkpointer/index.ts",
+  "summary": "Open, migrate, and return a checkpoint saver.",
+  "typeOnly": false,
+  "importStatement": "import { sqliteCheckpointer } from \"@b4run/sqlite-storage\"",
+  "signatures": [
+    "export declare function sqliteCheckpointer(options: SqliteCheckpointerOptions): B4SqliteSaver;"
+  ],
+  "links": {
+    "SqliteCheckpointerOptions": "/docs/api/sqlite-storage/SqliteCheckpointerOptions",
+    "B4SqliteSaver": "/docs/api/sqlite-storage/B4SqliteSaver"
+  },
+  "parameters": [
+    {
+      "name": "options",
+      "optional": false,
+      "type": "SqliteCheckpointerOptions",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "B4SqliteSaver",
+  "examples": [],
+  "throws": []
+}

@@ -1,0 +1,28 @@
+{
+  "id": "@b4run/langchain#buildStub",
+  "name": "buildStub",
+  "importPath": "@b4run/langchain",
+  "kind": "Function",
+  "href": "/docs/api/langchain/buildStub",
+  "file": "symbols/langchain/buildStub.json",
+  "source": "packages/langchain/src/offload/stub.ts",
+  "summary": "Format a human-readable offloaded-output stub.",
+  "typeOnly": false,
+  "importStatement": "import { buildStub } from \"@b4run/langchain\"",
+  "signatures": [
+    "export declare function buildStub(args: BuildStubArgs): string;"
+  ],
+  "links": {},
+  "parameters": [
+    {
+      "name": "args",
+      "optional": false,
+      "type": "BuildStubArgs",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "string",
+  "examples": [],
+  "throws": []
+}

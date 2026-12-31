@@ -1,0 +1,38 @@
+{
+  "id": "@b4run/testing#writeFixtures",
+  "name": "writeFixtures",
+  "importPath": "@b4run/testing",
+  "kind": "Function",
+  "href": "/docs/api/testing/writeFixtures",
+  "file": "symbols/testing/writeFixtures.json",
+  "source": "packages/testing/src/fixture-file.ts",
+  "summary": "Write a FixtureSet (or ScriptBuilder) to a JSON file. The file is written as { \"fixtures\": [...] } (pretty-printed, 2-space indent). Parent directories are created automatically.",
+  "usage": "Write fixtures to disk.",
+  "typeOnly": false,
+  "importStatement": "import { writeFixtures } from \"@b4run/testing\"",
+  "signatures": [
+    "export declare function writeFixtures(path: string, fixtures: FixtureSet | ScriptBuilder): void;"
+  ],
+  "links": {
+    "FixtureSet": "/docs/api/testing/FixtureSet",
+    "ScriptBuilder": "/docs/api/testing/ScriptBuilder"
+  },
+  "parameters": [
+    {
+      "name": "path",
+      "optional": false,
+      "type": "string",
+      "description": ""
+    },
+    {
+      "name": "fixtures",
+      "optional": false,
+      "type": "FixtureSet | ScriptBuilder",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "void",
+  "examples": [],
+  "throws": []
+}

@@ -1,0 +1,23 @@
+{
+  "id": "@b4run/core#createPlanningMarker",
+  "name": "createPlanningMarker",
+  "importPath": "@b4run/core",
+  "kind": "Function",
+  "href": "/docs/api/core/createPlanningMarker",
+  "file": "symbols/core/createPlanningMarker.json",
+  "source": "packages/core/src/capabilities/built-in/planning.ts",
+  "summary": "Create the planning capability marker.",
+  "typeOnly": false,
+  "importStatement": "import { createPlanningMarker } from \"@b4run/core\"",
+  "signatures": [
+    "export declare function createPlanningMarker(): CapabilityMarker;"
+  ],
+  "links": {
+    "CapabilityMarker": "/docs/api/core/CapabilityMarker"
+  },
+  "parameters": [],
+  "members": [],
+  "returns": "CapabilityMarker",
+  "examples": [],
+  "throws": []
+}

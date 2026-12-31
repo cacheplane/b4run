@@ -1,0 +1,23 @@
+{
+  "id": "@b4run/sdk/testing#RuntimeExecutionResult",
+  "name": "RuntimeExecutionResult",
+  "importPath": "@b4run/sdk/testing",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/testing/RuntimeExecutionResult",
+  "file": "symbols/sdk/~/testing/RuntimeExecutionResult.json",
+  "source": "packages/sdk/src/runtime-result.ts",
+  "summary": "Represent either execution outcome.",
+  "typeOnly": true,
+  "importStatement": "import type { RuntimeExecutionResult } from \"@b4run/sdk/testing\"",
+  "signatures": [
+    "export type RuntimeExecutionResult = RuntimeExecutionSuccessResult | RuntimeExecutionFailureResult;"
+  ],
+  "links": {
+    "RuntimeExecutionSuccessResult": "/docs/api/sdk/~/testing/RuntimeExecutionSuccessResult",
+    "RuntimeExecutionFailureResult": "/docs/api/sdk/~/testing/RuntimeExecutionFailureResult"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

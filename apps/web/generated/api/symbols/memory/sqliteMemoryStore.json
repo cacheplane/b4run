@@ -1,0 +1,32 @@
+{
+  "id": "@b4run/memory#sqliteMemoryStore",
+  "name": "sqliteMemoryStore",
+  "importPath": "@b4run/memory",
+  "kind": "Function",
+  "href": "/docs/api/memory/sqliteMemoryStore",
+  "file": "symbols/memory/sqliteMemoryStore.json",
+  "source": "packages/memory/src/sqlite-store.ts",
+  "summary": "Create a SQLite memory store.",
+  "typeOnly": false,
+  "importStatement": "import { sqliteMemoryStore } from \"@b4run/memory\"",
+  "signatures": [
+    "export declare function sqliteMemoryStore(opts: {\n    path: string;\n    recall?: RecallRankingOptions;\n    vector?: VectorRankingOptions;\n}): MemoryStore;"
+  ],
+  "links": {
+    "RecallRankingOptions": "/docs/api/memory/RecallRankingOptions",
+    "VectorRankingOptions": "/docs/api/memory/VectorRankingOptions",
+    "MemoryStore": "/docs/api/memory/MemoryStore"
+  },
+  "parameters": [
+    {
+      "name": "opts",
+      "optional": false,
+      "type": "{\n    path: string;\n    recall?: RecallRankingOptions;\n    vector?: VectorRankingOptions;\n}",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "MemoryStore",
+  "examples": [],
+  "throws": []
+}

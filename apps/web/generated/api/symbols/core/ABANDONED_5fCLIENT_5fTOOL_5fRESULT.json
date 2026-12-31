@@ -1,0 +1,21 @@
+{
+  "id": "@b4run/core#ABANDONED_CLIENT_TOOL_RESULT",
+  "name": "ABANDONED_CLIENT_TOOL_RESULT",
+  "importPath": "@b4run/core",
+  "kind": "Variable",
+  "href": "/docs/api/core/ABANDONED_5fCLIENT_5fTOOL_5fRESULT",
+  "file": "symbols/core/ABANDONED_5fCLIENT_5fTOOL_5fRESULT.json",
+  "source": "packages/core/src/capabilities/client-tools.ts",
+  "summary": "Tool result recorded for a call the client never answered.",
+  "usage": "The tool result recorded for a client tool call the client never answered.",
+  "typeOnly": false,
+  "importStatement": "import { ABANDONED_CLIENT_TOOL_RESULT } from \"@b4run/core\"",
+  "signatures": [
+    "export declare const ABANDONED_CLIENT_TOOL_RESULT = \"The client did not return a result for this tool call.\";"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

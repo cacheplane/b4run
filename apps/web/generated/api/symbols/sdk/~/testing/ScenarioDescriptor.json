@@ -1,0 +1,87 @@
+{
+  "id": "@b4run/sdk/testing#ScenarioDescriptor",
+  "name": "ScenarioDescriptor",
+  "importPath": "@b4run/sdk/testing",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/~/testing/ScenarioDescriptor",
+  "file": "symbols/sdk/~/testing/ScenarioDescriptor.json",
+  "source": "packages/sdk/src/testing/scenario-types.ts",
+  "summary": "Represent one authored scenario.",
+  "typeOnly": true,
+  "importStatement": "import type { ScenarioDescriptor } from \"@b4run/sdk/testing\"",
+  "signatures": [
+    "export interface ScenarioDescriptor {\n  readonly assert?: (result: RuntimeExecutionResult) => unknown | Promise<unknown>;\n  readonly execution: \"in-process\" | {\n          readonly serverUrl: string;\n      };\n  readonly expectedError?: RuntimeErrorExpectation;\n  readonly expectedMeta?: RuntimeMetaExpectation;\n  readonly expectedOutput?: unknown;\n  readonly expectedStatus: \"failed\" | \"passed\";\n  readonly input: unknown;\n  readonly name: string;\n  readonly toolCallExpectations: readonly ScenarioToolCallExpectationDescriptor[];\n  readonly toolMocks: readonly ScenarioToolMockDescriptor[];\n}"
+  ],
+  "links": {
+    "RuntimeExecutionResult": "/docs/api/sdk/~/testing/RuntimeExecutionResult",
+    "RuntimeErrorExpectation": "/docs/api/sdk/~/testing/RuntimeErrorExpectation",
+    "RuntimeMetaExpectation": "/docs/api/sdk/~/testing/RuntimeMetaExpectation",
+    "ScenarioToolCallExpectationDescriptor": "/docs/api/sdk/~/testing/ScenarioToolCallExpectationDescriptor",
+    "ScenarioToolMockDescriptor": "/docs/api/sdk/~/testing/ScenarioToolMockDescriptor"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "assert",
+      "anchor": "member-assert",
+      "signature": "readonly assert?: (result: RuntimeExecutionResult) => unknown | Promise<unknown>;",
+      "description": ""
+    },
+    {
+      "name": "execution",
+      "anchor": "member-execution",
+      "signature": "readonly execution: \"in-process\" | {\n        readonly serverUrl: string;\n    };",
+      "description": ""
+    },
+    {
+      "name": "expectedError",
+      "anchor": "member-expectedError",
+      "signature": "readonly expectedError?: RuntimeErrorExpectation;",
+      "description": ""
+    },
+    {
+      "name": "expectedMeta",
+      "anchor": "member-expectedMeta",
+      "signature": "readonly expectedMeta?: RuntimeMetaExpectation;",
+      "description": ""
+    },
+    {
+      "name": "expectedOutput",
+      "anchor": "member-expectedOutput",
+      "signature": "readonly expectedOutput?: unknown;",
+      "description": ""
+    },
+    {
+      "name": "expectedStatus",
+      "anchor": "member-expectedStatus",
+      "signature": "readonly expectedStatus: \"failed\" | \"passed\";",
+      "description": ""
+    },
+    {
+      "name": "input",
+      "anchor": "member-input",
+      "signature": "readonly input: unknown;",
+      "description": ""
+    },
+    {
+      "name": "name",
+      "anchor": "member-name",
+      "signature": "readonly name: string;",
+      "description": ""
+    },
+    {
+      "name": "toolCallExpectations",
+      "anchor": "member-toolCallExpectations",
+      "signature": "readonly toolCallExpectations: readonly ScenarioToolCallExpectationDescriptor[];",
+      "description": ""
+    },
+    {
+      "name": "toolMocks",
+      "anchor": "member-toolMocks",
+      "signature": "readonly toolMocks: readonly ScenarioToolMockDescriptor[];",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

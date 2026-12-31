@@ -1,0 +1,34 @@
+{
+  "id": "@b4run/cli/fetch#normalizeMiddlewareModule",
+  "name": "normalizeMiddlewareModule",
+  "importPath": "@b4run/cli/fetch",
+  "kind": "Function",
+  "href": "/docs/api/cli/~/fetch/normalizeMiddlewareModule",
+  "file": "symbols/cli/~/fetch/normalizeMiddlewareModule.json",
+  "source": "packages/cli/src/lib/runtime/static-modules-core.ts",
+  "summary": "Runtime companion for the manifest's middleware entry: pick the middleware function out of the statically-imported import * as namespace using the SAME selection rule the dynamic probe (loadMiddleware) applies — default first, then the named middleware export. Returns undefined when neither is a function (a middleware file with no usable export — dev ignores it).",
+  "usage": "Normalize generated middleware exports.",
+  "typeOnly": false,
+  "importStatement": "import { normalizeMiddlewareModule } from \"@b4run/cli/fetch\"",
+  "signatures": [
+    "export declare function normalizeMiddlewareModule(mod: unknown): B4Middleware | undefined;"
+  ],
+  "links": {
+    "B4Middleware": "/docs/api/sdk/B4Middleware"
+  },
+  "parameters": [
+    {
+      "name": "mod",
+      "optional": false,
+      "type": "unknown",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "B4Middleware | undefined",
+  "examples": [],
+  "throws": [],
+  "aliases": [
+    "/docs/api/cli/~/runtime/normalizeMiddlewareModule"
+  ]
+}

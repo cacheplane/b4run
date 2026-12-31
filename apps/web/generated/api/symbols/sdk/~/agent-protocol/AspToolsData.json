@@ -1,0 +1,25 @@
+{
+  "id": "@b4run/sdk/agent-protocol#AspToolsData",
+  "name": "AspToolsData",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/AspToolsData",
+  "file": "symbols/sdk/~/agent-protocol/AspToolsData.json",
+  "source": "packages/sdk/src/agent-protocol/types.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { AspToolsData } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type AspToolsData = AspToolStartedData | AspToolOutputDeltaData | AspToolFinishedData | AspToolErrorData;"
+  ],
+  "links": {
+    "AspToolStartedData": "/docs/api/sdk/~/agent-protocol/AspToolStartedData",
+    "AspToolOutputDeltaData": "/docs/api/sdk/~/agent-protocol/AspToolOutputDeltaData",
+    "AspToolFinishedData": "/docs/api/sdk/~/agent-protocol/AspToolFinishedData",
+    "AspToolErrorData": "/docs/api/sdk/~/agent-protocol/AspToolErrorData"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

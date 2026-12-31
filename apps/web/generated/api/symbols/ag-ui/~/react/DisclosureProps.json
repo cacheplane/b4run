@@ -1,0 +1,57 @@
+{
+  "id": "@b4run/ag-ui/react#DisclosureProps",
+  "name": "DisclosureProps",
+  "importPath": "@b4run/ag-ui/react",
+  "kind": "Interface",
+  "href": "/docs/api/ag-ui/~/react/DisclosureProps",
+  "file": "symbols/ag-ui/~/react/DisclosureProps.json",
+  "source": "packages/ag-ui/src/react/activity/Disclosure.tsx",
+  "summary": "Props for Disclosure: open state, toggle, the button class, the summary and the panel.",
+  "typeOnly": true,
+  "importStatement": "import type { DisclosureProps } from \"@b4run/ag-ui/react\"",
+  "signatures": [
+    "export interface DisclosureProps {\n  readonly children: ReactNode;\n  readonly className: string;\n  readonly onToggle: () => void;\n  readonly open: boolean;\n  readonly panelClassName?: string;\n  readonly summary: ReactNode;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "children",
+      "anchor": "member-children",
+      "signature": "readonly children: ReactNode;",
+      "description": "Rendered only while open."
+    },
+    {
+      "name": "className",
+      "anchor": "member-className",
+      "signature": "readonly className: string;",
+      "description": "Class of the toggle button (`b4-turn__summary`, `b4-step__line`)."
+    },
+    {
+      "name": "onToggle",
+      "anchor": "member-onToggle",
+      "signature": "readonly onToggle: () => void;",
+      "description": ""
+    },
+    {
+      "name": "open",
+      "anchor": "member-open",
+      "signature": "readonly open: boolean;",
+      "description": ""
+    },
+    {
+      "name": "panelClassName",
+      "anchor": "member-panelClassName",
+      "signature": "readonly panelClassName?: string;",
+      "description": "Wrapper around the panel (`b4-step__detail`, `b4-step__children`); defaults to a fragment."
+    },
+    {
+      "name": "summary",
+      "anchor": "member-summary",
+      "signature": "readonly summary: ReactNode;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

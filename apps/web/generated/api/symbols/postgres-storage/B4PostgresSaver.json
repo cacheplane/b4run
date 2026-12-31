@@ -1,0 +1,81 @@
+{
+  "id": "@b4run/postgres-storage#B4PostgresSaver",
+  "name": "B4PostgresSaver",
+  "importPath": "@b4run/postgres-storage",
+  "kind": "Class",
+  "href": "/docs/api/postgres-storage/B4PostgresSaver",
+  "file": "symbols/postgres-storage/B4PostgresSaver.json",
+  "source": "packages/postgres-storage/src/checkpointer.ts",
+  "summary": "A LangGraph checkpointer backed by Postgres, storing the serialized checkpoint, metadata and pending-write values as opaque BYTEA. BYTEA rather than jsonb is the whole design: B4.run's payloads reach Postgres carrying raw model and tool output, and jsonb rejects a NUL byte (22P05) and a lone surrogate (22P02) outright. Bytes produced by the inherited JsonPlusSerializer round-trip losslessly, matching the SQLite saver.",
+  "usage": "Implement LangGraph checkpoint persistence.",
+  "typeOnly": false,
+  "importStatement": "import { B4PostgresSaver } from \"@b4run/postgres-storage\"",
+  "signatures": [
+    "export declare class B4PostgresSaver extends BaseCheckpointSaver {\n  constructor(options?: PostgresCheckpointerOptions);\n  close(): Promise<void>;\n  deleteThread(threadId: string): Promise<void>;\n  getTuple(config: RunnableConfig): Promise<CheckpointTuple | undefined>;\n  list(config: RunnableConfig, options?: CheckpointListOptions): AsyncGenerator<CheckpointTuple>;\n  listNamespaces(threadId: string): Promise<readonly string[]>;\n  put(config: RunnableConfig, checkpoint: Checkpoint, metadata: CheckpointMetadata, _newVersions: ChannelVersions): Promise<RunnableConfig>;\n  putWrites(config: RunnableConfig, writes: [string, unknown][], taskId: string): Promise<void>;\n  ready(): Promise<void>;\n}"
+  ],
+  "links": {
+    "PostgresCheckpointerOptions": "/docs/api/postgres-storage/PostgresCheckpointerOptions"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "constructor",
+      "anchor": "member-constructor",
+      "signature": "constructor(options?: PostgresCheckpointerOptions);",
+      "description": "Constructs a new instance of the `B4PostgresSaver` class"
+    },
+    {
+      "name": "close",
+      "anchor": "member-close",
+      "signature": "close(): Promise<void>;",
+      "description": "Close the pool if this store owns it (`ownsPool`); otherwise a no-op."
+    },
+    {
+      "name": "deleteThread",
+      "anchor": "member-deleteThread",
+      "signature": "deleteThread(threadId: string): Promise<void>;",
+      "description": ""
+    },
+    {
+      "name": "getTuple",
+      "anchor": "member-getTuple",
+      "signature": "getTuple(config: RunnableConfig): Promise<CheckpointTuple | undefined>;",
+      "description": ""
+    },
+    {
+      "name": "list",
+      "anchor": "member-list",
+      "signature": "list(config: RunnableConfig, options?: CheckpointListOptions): AsyncGenerator<CheckpointTuple>;",
+      "description": ""
+    },
+    {
+      "name": "listNamespaces",
+      "anchor": "member-listNamespaces",
+      "signature": "listNamespaces(threadId: string): Promise<readonly string[]>;",
+      "description": "Every `checkpoint_ns` this thread has checkpoints in, root (`\"\"`) first, then byte order."
+    },
+    {
+      "name": "put",
+      "anchor": "member-put",
+      "signature": "put(config: RunnableConfig, checkpoint: Checkpoint, metadata: CheckpointMetadata, _newVersions: ChannelVersions): Promise<RunnableConfig>;",
+      "description": ""
+    },
+    {
+      "name": "putWrites",
+      "anchor": "member-putWrites",
+      "signature": "putWrites(config: RunnableConfig, writes: [string, unknown][], taskId: string): Promise<void>;",
+      "description": ""
+    },
+    {
+      "name": "ready",
+      "anchor": "member-ready",
+      "signature": "ready(): Promise<void>;",
+      "description": "Apply migrations once per process; every method awaits this first. Call it\ndirectly to migrate at boot instead of on the first checkpoint. Concurrent\ncallers share the single in-flight promise, and cross-process concurrency\nis handled by the advisory lock inside `runMigrations`."
+    }
+  ],
+  "examples": [],
+  "throws": [],
+  "aliases": [
+    "/docs/api/postgres-storage/~/node/B4PostgresSaver"
+  ]
+}

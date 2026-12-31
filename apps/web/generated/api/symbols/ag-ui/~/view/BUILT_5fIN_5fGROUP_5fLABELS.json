@@ -1,0 +1,20 @@
+{
+  "id": "@b4run/ag-ui/view#BUILT_IN_GROUP_LABELS",
+  "name": "BUILT_IN_GROUP_LABELS",
+  "importPath": "@b4run/ag-ui/view",
+  "kind": "Variable",
+  "href": "/docs/api/ag-ui/~/view/BUILT_5fIN_5fGROUP_5fLABELS",
+  "file": "symbols/ag-ui/~/view/BUILT_5fIN_5fGROUP_5fLABELS.json",
+  "source": "packages/ag-ui/src/view/labels.ts",
+  "summary": "Group wording for B4.run's built-in tools; apps extend it through overrides.",
+  "typeOnly": false,
+  "importStatement": "import { BUILT_IN_GROUP_LABELS } from \"@b4run/ag-ui/view\"",
+  "signatures": [
+    "export declare const BUILT_IN_GROUP_LABELS: Readonly<Record<string, (count: number) => string>>;"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

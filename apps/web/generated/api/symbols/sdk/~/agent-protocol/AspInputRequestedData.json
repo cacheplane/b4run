@@ -1,0 +1,20 @@
+{
+  "id": "@b4run/sdk/agent-protocol#AspInputRequestedData",
+  "name": "AspInputRequestedData",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/AspInputRequestedData",
+  "file": "symbols/sdk/~/agent-protocol/AspInputRequestedData.json",
+  "source": "packages/sdk/src/agent-protocol/types.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { AspInputRequestedData } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type AspInputRequestedData = {\n    readonly interruptId: string;\n    readonly payload: unknown;\n    readonly [key: string]: unknown;\n};"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

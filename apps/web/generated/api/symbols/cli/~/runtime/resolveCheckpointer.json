@@ -1,0 +1,29 @@
+{
+  "id": "@b4run/cli/runtime#resolveCheckpointer",
+  "name": "resolveCheckpointer",
+  "importPath": "@b4run/cli/runtime",
+  "kind": "Function",
+  "href": "/docs/api/cli/~/runtime/resolveCheckpointer",
+  "file": "symbols/cli/~/runtime/resolveCheckpointer.json",
+  "source": "packages/cli/src/lib/runtime/execute-route.ts",
+  "summary": "Resolves the checkpointer for the given appRoot. Uses config.checkpointer if the user's b4.config.ts provides one; otherwise falls back to the default SQLite-backed saver at <appRoot>/.b4/checkpoints.sqlite. Exported so the HTTP server layer can obtain a checkpointer independently of route execution (e.g. for the GET /threads/:id/state endpoint).",
+  "usage": "Resolve the configured checkpointer.",
+  "typeOnly": false,
+  "importStatement": "import { resolveCheckpointer } from \"@b4run/cli/runtime\"",
+  "signatures": [
+    "export declare function resolveCheckpointer(appRoot: string): Promise<BaseCheckpointSaver>;"
+  ],
+  "links": {},
+  "parameters": [
+    {
+      "name": "appRoot",
+      "optional": false,
+      "type": "string",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "Promise<BaseCheckpointSaver>",
+  "examples": [],
+  "throws": []
+}

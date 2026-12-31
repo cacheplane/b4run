@@ -1,0 +1,31 @@
+{
+  "id": "@b4run/core#agentProtocolDefaultAgentId",
+  "name": "agentProtocolDefaultAgentId",
+  "importPath": "@b4run/core",
+  "kind": "Function",
+  "href": "/docs/api/core/agentProtocolDefaultAgentId",
+  "file": "symbols/core/agentProtocolDefaultAgentId.json",
+  "source": "packages/core/src/config.ts",
+  "summary": "Validate the author setting; route existence is checked against the registry.",
+  "usage": "Read and validate the optional Agent Protocol default ID's syntax. Check, build and boot validate route existence separately.",
+  "typeOnly": false,
+  "importStatement": "import { agentProtocolDefaultAgentId } from \"@b4run/core\"",
+  "signatures": [
+    "export declare function agentProtocolDefaultAgentId(config: B4Config | undefined): string | undefined;"
+  ],
+  "links": {
+    "B4Config": "/docs/api/core/B4Config"
+  },
+  "parameters": [
+    {
+      "name": "config",
+      "optional": false,
+      "type": "B4Config | undefined",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "string | undefined",
+  "examples": [],
+  "throws": []
+}

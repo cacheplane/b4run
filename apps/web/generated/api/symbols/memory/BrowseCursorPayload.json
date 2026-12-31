@@ -1,0 +1,38 @@
+{
+  "id": "@b4run/memory#BrowseCursorPayload",
+  "name": "BrowseCursorPayload",
+  "importPath": "@b4run/memory",
+  "kind": "Interface",
+  "href": "/docs/api/memory/BrowseCursorPayload",
+  "file": "symbols/memory/BrowseCursorPayload.json",
+  "source": "packages/memory/src/browse-cursor.ts",
+  "summary": "Describe decoded browse cursor metadata.",
+  "typeOnly": true,
+  "importStatement": "import type { BrowseCursorPayload } from \"@b4run/memory\"",
+  "signatures": [
+    "export interface BrowseCursorPayload {\n  readonly id: string;\n  readonly key: readonly BrowseCursorValue[];\n}"
+  ],
+  "links": {
+    "BrowseCursorValue": "/docs/api/memory/BrowseCursorValue"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "id",
+      "anchor": "member-id",
+      "signature": "readonly id: string;",
+      "description": ""
+    },
+    {
+      "name": "key",
+      "anchor": "member-key",
+      "signature": "readonly key: readonly BrowseCursorValue[];",
+      "description": "Raw stored sort-key values, one per ordered field, in order."
+    }
+  ],
+  "examples": [],
+  "throws": [],
+  "aliases": [
+    "/docs/api/memory/~/browse/BrowseCursorPayload"
+  ]
+}

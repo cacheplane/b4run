@@ -3,6 +3,9 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs"
 import { createRequire } from "node:module"
 import { basename, dirname, join, relative, resolve } from "node:path"
 import { pathToFileURL } from "node:url"
+import { withOwnershipTables } from "../apps/web/lib/api/markdown.mjs"
+import { index as apiIndex } from "../apps/web/lib/api/read.mjs"
+import { routeExample } from "./lib/api-route-example.mjs"
 import {
   resolvePublicPackageTiers,
   validatePackageReadme,
@@ -1662,7 +1665,9 @@ async function analyzeDetailedApiReferences() {
   const documents = registeredOwnerPages.map(({ href }) => ({
     href,
     path: docHrefToContentPath(href),
-    source: readFileSync(resolve(repoRoot, docHrefToContentPath(href)), "utf8"),
+    source: withOwnershipTables(
+      readFileSync(resolve(repoRoot, docHrefToContentPath(href)), "utf8"),
+    ),
   }))
   const authorityFiles = new Set(
     detailedRegistry.API_BEHAVIOR_CONTRACTS.flatMap(({ authorities }) =>
@@ -1674,36 +1679,11 @@ async function analyzeDetailedApiReferences() {
       sourceInventory.files[file] = readFileSync(resolve(repoRoot, file), "utf8")
     }
   }
-  const generatedManifest = {
-    appRoot: "/fixture/app",
-    routes: [
-      {
-        id: "/hello/[tenant]",
-        pathname: "/hello/[tenant]",
-        kind: "workflow",
-        entryFile: "/fixture/app/hello/[tenant].ts",
-        routeDir: "/fixture/app/hello/[tenant]",
-        segments: [
-          { kind: "static", raw: "hello" },
-          { kind: "dynamic", name: "tenant", raw: "[tenant]" },
-        ],
-      },
-    ],
-  }
   const { renderB4Types } = await tsImport(
     pathToFileURL(resolve(repoRoot, "packages/core/src/typegen/render-route-types.ts")).href,
     import.meta.url,
   )
-  const generatedDeclarations = renderB4Types(
-    generatedManifest,
-    [
-      {
-        pathname: "/hello/[tenant]",
-        tools: [{ name: "greet", description: "Greet", inputType: "void", outputType: "string" }],
-      },
-    ],
-    [{ pathname: "/hello/[tenant]", fields: [{ name: "status", type: '"ready"' }] }],
-  )
+  const generatedDeclarations = routeExample(renderB4Types)
   const [analysis] = analyzeApiInventoryBatch([
     {
       name: "foundational-api-references",
@@ -1744,7 +1724,10 @@ const { MDX_REHYPE_PLUGINS, MDX_REMARK_PLUGINS } = await tsImport(
 )
 const markdownRemarkPlugins = await resolveMdxPlugins(MDX_REMARK_PLUGINS, requireFromWeb)
 const markdownRehypePlugins = await resolveMdxPlugins(
-  MDX_REHYPE_PLUGINS.filter(([name]) => name !== "rehype-pretty-code"),
+  // Capture the source H1 as well. ApiPage renders that ID above the notes.
+  MDX_REHYPE_PLUGINS.filter(
+    ([name]) => name !== "rehype-pretty-code" && !name.endsWith("/rehype-api-notes.mjs"),
+  ),
   requireFromWeb,
 )
 function createMarkdownAnalysisProcessor(format) {
@@ -5367,6 +5350,8 @@ for (const root of userFacingRoots) {
 }
 
 const knownDocHrefs = new Set([
+  ...apiIndex.entries.map((item) => item.href),
+  ...apiIndex.symbols.map((item) => item.href),
   ...uniqueNavDocHrefs,
   ...(apiReferenceRegistry?.API_REFERENCE_PAGES.map(({ href }) => href) ?? []),
 ])

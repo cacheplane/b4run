@@ -1,0 +1,36 @@
+{
+  "id": "@b4run/workspace#WorkspaceSession",
+  "name": "WorkspaceSession",
+  "importPath": "@b4run/workspace",
+  "kind": "Interface",
+  "href": "/docs/api/workspace/WorkspaceSession",
+  "file": "symbols/workspace/WorkspaceSession.json",
+  "source": "packages/workspace/src/managed-workspace.ts",
+  "summary": "Expose filesystem and command backends for one admitted incarnation.",
+  "typeOnly": true,
+  "importStatement": "import type { WorkspaceSession } from \"@b4run/workspace\"",
+  "signatures": [
+    "export interface WorkspaceSession {\n  readonly handle: SandboxHandle;\n  readonly reference: WorkspaceSessionReference;\n}"
+  ],
+  "links": {
+    "WorkspaceSessionReference": "/docs/api/workspace/WorkspaceSessionReference",
+    "SandboxHandle": "/docs/api/workspace/SandboxHandle"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "handle",
+      "anchor": "member-handle",
+      "signature": "readonly handle: SandboxHandle;",
+      "description": ""
+    },
+    {
+      "name": "reference",
+      "anchor": "member-reference",
+      "signature": "readonly reference: WorkspaceSessionReference;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

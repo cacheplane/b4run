@@ -1,0 +1,114 @@
+{
+  "id": "@b4run/cli/runtime#ServeRuntimeOptions",
+  "name": "ServeRuntimeOptions",
+  "importPath": "@b4run/cli/runtime",
+  "kind": "Interface",
+  "href": "/docs/api/cli/~/runtime/ServeRuntimeOptions",
+  "file": "symbols/cli/~/runtime/ServeRuntimeOptions.json",
+  "source": "packages/cli/src/lib/dev/serve-runtime.ts",
+  "summary": "Configure production server boot.",
+  "typeOnly": true,
+  "importStatement": "import type { ServeRuntimeOptions } from \"@b4run/cli/runtime\"",
+  "signatures": [
+    "export interface ServeRuntimeOptions {\n  readonly appRoot: string;\n  readonly authExpected?: boolean;\n  readonly checkpointer?: BaseCheckpointSaver;\n  readonly config?: B4Config;\n  readonly host?: string;\n  readonly installSignalHandlers?: boolean;\n  readonly memoryStore?: () => Promise<MemoryStore>;\n  readonly middleware?: B4Middleware;\n  readonly modules?: B4StaticModules;\n  readonly permissionsStore?: PermissionsStore | (() => Promise<PermissionsStore>);\n  readonly port?: number;\n  readonly runtimeStorage?: import(\"@b4run/sdk/agent-protocol\").RuntimeStorageFactory;\n  readonly threadAccessExpected?: boolean;\n  readonly threadsStore?: ThreadsStore;\n}"
+  ],
+  "links": {
+    "RuntimeStorageFactory": "/docs/api/sdk/~/agent-protocol/RuntimeStorageFactory",
+    "B4StaticModules": "/docs/api/cli/~/runtime/B4StaticModules",
+    "PermissionsStore": "/docs/api/permissions/PermissionsStore",
+    "MemoryStore": "/docs/api/memory/MemoryStore",
+    "B4Middleware": "/docs/api/sdk/B4Middleware"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "appRoot",
+      "anchor": "member-appRoot",
+      "signature": "readonly appRoot: string;",
+      "description": ""
+    },
+    {
+      "name": "authExpected",
+      "anchor": "member-authExpected",
+      "signature": "readonly authExpected?: boolean;",
+      "description": "The build saw a `src/auth.ts` — see `StartRuntimeServerOptions.authExpected`."
+    },
+    {
+      "name": "checkpointer",
+      "anchor": "member-checkpointer",
+      "signature": "readonly checkpointer?: BaseCheckpointSaver;",
+      "description": "Boot-resolved checkpointer — see `StartRuntimeServerOptions.checkpointer`."
+    },
+    {
+      "name": "config",
+      "anchor": "member-config",
+      "signature": "readonly config?: B4Config;",
+      "description": "An already-constructed B4Config — see `StartRuntimeServerOptions.config`."
+    },
+    {
+      "name": "host",
+      "anchor": "member-host",
+      "signature": "readonly host?: string;",
+      "description": ""
+    },
+    {
+      "name": "installSignalHandlers",
+      "anchor": "member-installSignalHandlers",
+      "signature": "readonly installSignalHandlers?: boolean;",
+      "description": ""
+    },
+    {
+      "name": "memoryStore",
+      "anchor": "member-memoryStore",
+      "signature": "readonly memoryStore?: () => Promise<MemoryStore>;",
+      "description": "Lazy memory-store thunk — see `StartRuntimeServerOptions.memoryStore`."
+    },
+    {
+      "name": "middleware",
+      "anchor": "member-middleware",
+      "signature": "readonly middleware?: B4Middleware;",
+      "description": "Pre-loaded middleware — see `StartRuntimeServerOptions.middleware`."
+    },
+    {
+      "name": "modules",
+      "anchor": "member-modules",
+      "signature": "readonly modules?: B4StaticModules;",
+      "description": "A build-time-generated module manifest — see `StartRuntimeServerOptions.modules`."
+    },
+    {
+      "name": "permissionsStore",
+      "anchor": "member-permissionsStore",
+      "signature": "readonly permissionsStore?: PermissionsStore | (() => Promise<PermissionsStore>);",
+      "description": "Boot-resolved permissions store (instance or factory). When provided it\nwins regardless of the \"boot\" permissionsMode this entry point sets —\nsee `StartRuntimeServerOptions.permissionsStore`."
+    },
+    {
+      "name": "port",
+      "anchor": "member-port",
+      "signature": "readonly port?: number;",
+      "description": ""
+    },
+    {
+      "name": "runtimeStorage",
+      "anchor": "member-runtimeStorage",
+      "signature": "readonly runtimeStorage?: import(\"@b4run/sdk/agent-protocol\").RuntimeStorageFactory;",
+      "description": "Coordinated backend for standard protocol operations."
+    },
+    {
+      "name": "threadAccessExpected",
+      "anchor": "member-threadAccessExpected",
+      "signature": "readonly threadAccessExpected?: boolean;",
+      "description": "The build saw a thread access policy — see\n`StartRuntimeServerOptions.threadAccessExpected`. Set by the node target's\ngenerated `server.mjs`, so a `modules` manifest with no `threadAccess` key\nfails the boot instead of serving every thread endpoint open."
+    },
+    {
+      "name": "threadsStore",
+      "anchor": "member-threadsStore",
+      "signature": "readonly threadsStore?: ThreadsStore;",
+      "description": "Boot-resolved threads store — see `StartRuntimeServerOptions.threadsStore`."
+    }
+  ],
+  "examples": [],
+  "throws": [],
+  "aliases": [
+    "/docs/api/cli/ServeRuntimeOptions"
+  ]
+}

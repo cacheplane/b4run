@@ -1,0 +1,20 @@
+{
+  "id": "@b4run/cli/runtime#PermissionDecision",
+  "name": "PermissionDecision",
+  "importPath": "@b4run/cli/runtime",
+  "kind": "TypeAlias",
+  "href": "/docs/api/cli/~/runtime/PermissionDecision",
+  "file": "symbols/cli/~/runtime/PermissionDecision.json",
+  "source": "packages/cli/src/lib/dev/pending-interrupts.ts",
+  "summary": "Represent a human permission decision.",
+  "typeOnly": true,
+  "importStatement": "import type { PermissionDecision } from \"@b4run/cli/runtime\"",
+  "signatures": [
+    "export type PermissionDecision = \"once\" | \"always\" | \"deny\";"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

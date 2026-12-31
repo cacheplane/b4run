@@ -1,0 +1,23 @@
+{
+  "id": "@b4run/workspace#ExecMiddleware",
+  "name": "ExecMiddleware",
+  "importPath": "@b4run/workspace",
+  "kind": "TypeAlias",
+  "href": "/docs/api/workspace/ExecMiddleware",
+  "file": "symbols/workspace/ExecMiddleware.json",
+  "source": "packages/workspace/src/types.ts",
+  "summary": "See FilesystemMiddleware.",
+  "usage": "Wrap an execution backend.",
+  "typeOnly": true,
+  "importStatement": "import type { ExecMiddleware } from \"@b4run/workspace\"",
+  "signatures": [
+    "export type ExecMiddleware = (next: ExecBackend) => ExecBackend;"
+  ],
+  "links": {
+    "ExecBackend": "/docs/api/workspace/ExecBackend"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

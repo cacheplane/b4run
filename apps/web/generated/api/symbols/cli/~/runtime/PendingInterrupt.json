@@ -1,0 +1,45 @@
+{
+  "id": "@b4run/cli/runtime#PendingInterrupt",
+  "name": "PendingInterrupt",
+  "importPath": "@b4run/cli/runtime",
+  "kind": "Interface",
+  "href": "/docs/api/cli/~/runtime/PendingInterrupt",
+  "file": "symbols/cli/~/runtime/PendingInterrupt.json",
+  "source": "packages/cli/src/lib/dev/pending-interrupts.ts",
+  "summary": "Describe a pending human decision.",
+  "typeOnly": true,
+  "importStatement": "import type { PendingInterrupt } from \"@b4run/cli/runtime\"",
+  "signatures": [
+    "export interface PendingInterrupt {\n  readonly aliases: readonly string[];\n  readonly interruptId: string;\n  readonly resumeKey: string | null;\n  readonly value?: unknown;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "aliases",
+      "anchor": "member-aliases",
+      "signature": "readonly aliases: readonly string[];",
+      "description": ""
+    },
+    {
+      "name": "interruptId",
+      "anchor": "member-interruptId",
+      "signature": "readonly interruptId: string;",
+      "description": ""
+    },
+    {
+      "name": "resumeKey",
+      "anchor": "member-resumeKey",
+      "signature": "readonly resumeKey: string | null;",
+      "description": ""
+    },
+    {
+      "name": "value",
+      "anchor": "member-value",
+      "signature": "readonly value?: unknown;",
+      "description": "The `__interrupt__` write's own `value` payload, verbatim — for a\npermission prompt, `{ interruptId, type, kind, detail }`. This is the\nrenderable content a client that reloaded needs to put the prompt back on\nscreen from durable state alone; parsing it for ids and then discarding it\nis what made a parked prompt undisplayable after a reconnect. `undefined`\nwhen the write carries no `value` key at all.\n\nNot narrowed to a record: a payload that is not one (`null`, a string, an\narray) is still listed here verbatim, and only sets the snapshot's\n`malformed` flag. Since a malformed set is still listed and `malformed` is\nnot on the wire, such a payload does reach the client — dropping it would\nbe a wire change, so it is pinned by test rather than left incidental.\n\nOptional because this interface is public API (`@b4run/cli/runtime`): a\nrequired field would stop external code from constructing the literal. The\nparse always sets the key, so `Object.hasOwn(i, \"value\")` is always true."
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

@@ -1,0 +1,68 @@
+{
+  "id": "@b4run/sdk/agent-protocol#RuntimeOperationCandidate",
+  "name": "RuntimeOperationCandidate",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/~/agent-protocol/RuntimeOperationCandidate",
+  "file": "symbols/sdk/~/agent-protocol/RuntimeOperationCandidate.json",
+  "source": "packages/sdk/src/agent-protocol/storage.ts",
+  "summary": "Private coherent discovery cut. Authorize current root, canonical saved children and original Thread before explicit full operation reads.",
+  "typeOnly": true,
+  "importStatement": "import type { RuntimeOperationCandidate } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export interface RuntimeOperationCandidate {\n  readonly agentId?: string;\n  readonly operationAuthority: RuntimeOperationAuthorityFacts;\n  readonly provenance?: Readonly<Record<string, unknown>>;\n  readonly receiptId: string;\n  readonly retainedSubject?: RuntimeRetainedSubject;\n  readonly scope: RuntimeStorageScope;\n  readonly thread: RuntimeThreadRecord | undefined;\n}"
+  ],
+  "links": {
+    "RuntimeStorageScope": "/docs/api/sdk/~/agent-protocol/RuntimeStorageScope",
+    "RuntimeThreadRecord": "/docs/api/sdk/~/agent-protocol/RuntimeThreadRecord",
+    "RuntimeOperationAuthorityFacts": "/docs/api/sdk/~/agent-protocol/RuntimeOperationAuthorityFacts",
+    "RuntimeRetainedSubject": "/docs/api/sdk/~/agent-protocol/RuntimeRetainedSubject"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "agentId",
+      "anchor": "member-agentId",
+      "signature": "readonly agentId?: string;",
+      "description": ""
+    },
+    {
+      "name": "operationAuthority",
+      "anchor": "member-operationAuthority",
+      "signature": "readonly operationAuthority: RuntimeOperationAuthorityFacts;",
+      "description": ""
+    },
+    {
+      "name": "provenance",
+      "anchor": "member-provenance",
+      "signature": "readonly provenance?: Readonly<Record<string, unknown>>;",
+      "description": ""
+    },
+    {
+      "name": "receiptId",
+      "anchor": "member-receiptId",
+      "signature": "readonly receiptId: string;",
+      "description": ""
+    },
+    {
+      "name": "retainedSubject",
+      "anchor": "member-retainedSubject",
+      "signature": "readonly retainedSubject?: RuntimeRetainedSubject;",
+      "description": ""
+    },
+    {
+      "name": "scope",
+      "anchor": "member-scope",
+      "signature": "readonly scope: RuntimeStorageScope;",
+      "description": ""
+    },
+    {
+      "name": "thread",
+      "anchor": "member-thread",
+      "signature": "readonly thread: RuntimeThreadRecord | undefined;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

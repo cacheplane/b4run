@@ -1,0 +1,20 @@
+{
+  "id": "@b4run/sdk/agent-protocol#AspMessageRole",
+  "name": "AspMessageRole",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/AspMessageRole",
+  "file": "symbols/sdk/~/agent-protocol/AspMessageRole.json",
+  "source": "packages/sdk/src/agent-protocol/types.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { AspMessageRole } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type AspMessageRole = \"ai\" | \"human\" | \"system\";"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

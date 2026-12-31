@@ -1,0 +1,51 @@
+{
+  "id": "@b4run/testing#SubagentRun",
+  "name": "SubagentRun",
+  "importPath": "@b4run/testing",
+  "kind": "Interface",
+  "href": "/docs/api/testing/SubagentRun",
+  "file": "symbols/testing/SubagentRun.json",
+  "source": "packages/testing/src/run-result.ts",
+  "summary": "Describe a collected subagent run.",
+  "typeOnly": true,
+  "importStatement": "import type { SubagentRun } from \"@b4run/testing\"",
+  "signatures": [
+    "export interface SubagentRun {\n  readonly callId: string;\n  readonly error?: string;\n  readonly finalMessage?: string;\n  readonly name: string;\n  readonly toolCalls: ReadonlyArray<SubagentToolCall>;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "callId",
+      "anchor": "member-callId",
+      "signature": "readonly callId: string;",
+      "description": ""
+    },
+    {
+      "name": "error",
+      "anchor": "member-error",
+      "signature": "readonly error?: string;",
+      "description": ""
+    },
+    {
+      "name": "finalMessage",
+      "anchor": "member-finalMessage",
+      "signature": "readonly finalMessage?: string;",
+      "description": ""
+    },
+    {
+      "name": "name",
+      "anchor": "member-name",
+      "signature": "readonly name: string;",
+      "description": ""
+    },
+    {
+      "name": "toolCalls",
+      "anchor": "member-toolCalls",
+      "signature": "readonly toolCalls: ReadonlyArray<SubagentToolCall>;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

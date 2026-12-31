@@ -1,0 +1,20 @@
+{
+  "id": "@b4run/sdk/agent-protocol#AspBlockDeltaFields",
+  "name": "AspBlockDeltaFields",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/AspBlockDeltaFields",
+  "file": "symbols/sdk/~/agent-protocol/AspBlockDeltaFields.json",
+  "source": "packages/sdk/src/agent-protocol/types.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { AspBlockDeltaFields } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type AspBlockDeltaFields = {\n    readonly type: string;\n    readonly [key: string]: unknown;\n};"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

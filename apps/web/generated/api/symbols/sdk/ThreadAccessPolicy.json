@@ -1,0 +1,54 @@
+{
+  "id": "@b4run/sdk#ThreadAccessPolicy",
+  "name": "ThreadAccessPolicy",
+  "importPath": "@b4run/sdk",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/ThreadAccessPolicy",
+  "file": "symbols/sdk/ThreadAccessPolicy.json",
+  "source": "packages/sdk/src/thread-access.ts",
+  "summary": "The policy object. Per-action handlers mirror LangGraph's @auth.on.threads.* split; fallback is REQUIRED so \"I forgot to handle delete\" is a type error rather than a silent allow or a silent deny on every request of that action.",
+  "usage": "Declare per-action thread authorization handlers.",
+  "typeOnly": true,
+  "importStatement": "import type { ThreadAccessPolicy } from \"@b4run/sdk\"",
+  "signatures": [
+    "export interface ThreadAccessPolicy {\n  readonly create?: B4ThreadAccess;\n  readonly delete?: B4ThreadAccess;\n  readonly fallback: B4ThreadAccess;\n  readonly read?: B4ThreadAccess;\n  readonly update?: B4ThreadAccess;\n}"
+  ],
+  "links": {
+    "B4ThreadAccess": "/docs/api/sdk/B4ThreadAccess"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "create",
+      "anchor": "member-create",
+      "signature": "readonly create?: B4ThreadAccess;",
+      "description": ""
+    },
+    {
+      "name": "delete",
+      "anchor": "member-delete",
+      "signature": "readonly delete?: B4ThreadAccess;",
+      "description": ""
+    },
+    {
+      "name": "fallback",
+      "anchor": "member-fallback",
+      "signature": "readonly fallback: B4ThreadAccess;",
+      "description": "Covers every action with no handler of its own. Required."
+    },
+    {
+      "name": "read",
+      "anchor": "member-read",
+      "signature": "readonly read?: B4ThreadAccess;",
+      "description": ""
+    },
+    {
+      "name": "update",
+      "anchor": "member-update",
+      "signature": "readonly update?: B4ThreadAccess;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

@@ -1,0 +1,30 @@
+{
+  "id": "@b4run/memory#buildConsolidationPrompt",
+  "name": "buildConsolidationPrompt",
+  "importPath": "@b4run/memory",
+  "kind": "Function",
+  "href": "/docs/api/memory/buildConsolidationPrompt",
+  "file": "symbols/memory/buildConsolidationPrompt.json",
+  "source": "packages/memory/src/distill.ts",
+  "summary": "Build a consolidation prompt.",
+  "typeOnly": false,
+  "importStatement": "import { buildConsolidationPrompt } from \"@b4run/memory\"",
+  "signatures": [
+    "export declare function buildConsolidationPrompt(batch: ConsolidationBatch): string;"
+  ],
+  "links": {
+    "ConsolidationBatch": "/docs/api/memory/ConsolidationBatch"
+  },
+  "parameters": [
+    {
+      "name": "batch",
+      "optional": false,
+      "type": "ConsolidationBatch",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "string",
+  "examples": [],
+  "throws": []
+}

@@ -1,0 +1,20 @@
+{
+  "id": "@b4run/sdk/agent-protocol#AspTimestamp",
+  "name": "AspTimestamp",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/AspTimestamp",
+  "file": "symbols/sdk/~/agent-protocol/AspTimestamp.json",
+  "source": "packages/sdk/src/agent-protocol/types.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { AspTimestamp } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type AspTimestamp = number;"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

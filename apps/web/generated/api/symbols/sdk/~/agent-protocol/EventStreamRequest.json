@@ -1,0 +1,23 @@
+{
+  "id": "@b4run/sdk/agent-protocol#EventStreamRequest",
+  "name": "EventStreamRequest",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/EventStreamRequest",
+  "file": "symbols/sdk/~/agent-protocol/EventStreamRequest.json",
+  "source": "packages/sdk/src/agent-protocol/types.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { EventStreamRequest } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type EventStreamRequest = {\n    readonly channels: readonly StreamingChannel[];\n    readonly namespaces?: readonly StreamingNamespace[];\n    readonly depth?: number;\n    readonly since?: number;\n    readonly [key: string]: unknown;\n};"
+  ],
+  "links": {
+    "StreamingChannel": "/docs/api/sdk/~/agent-protocol/StreamingChannel",
+    "StreamingNamespace": "/docs/api/sdk/~/agent-protocol/StreamingNamespace"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

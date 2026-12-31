@@ -1,0 +1,36 @@
+{
+  "id": "@b4run/langchain#offloadToolOutput",
+  "name": "offloadToolOutput",
+  "importPath": "@b4run/langchain",
+  "kind": "Function",
+  "href": "/docs/api/langchain/offloadToolOutput",
+  "file": "symbols/langchain/offloadToolOutput.json",
+  "source": "packages/langchain/src/offload/offload-tool-output.ts",
+  "summary": "Replace oversized output with a saved-file preview stub, or a bounded truncated preview when the write fails.",
+  "typeOnly": false,
+  "importStatement": "import { offloadToolOutput } from \"@b4run/langchain\"",
+  "signatures": [
+    "export declare function offloadToolOutput(content: string, ctx: OffloadToolOutputCtx): Promise<string>;"
+  ],
+  "links": {
+    "OffloadToolOutputCtx": "/docs/api/langchain/OffloadToolOutputCtx"
+  },
+  "parameters": [
+    {
+      "name": "content",
+      "optional": false,
+      "type": "string",
+      "description": ""
+    },
+    {
+      "name": "ctx",
+      "optional": false,
+      "type": "OffloadToolOutputCtx",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "Promise<string>",
+  "examples": [],
+  "throws": []
+}

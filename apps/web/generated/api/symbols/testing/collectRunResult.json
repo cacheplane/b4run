@@ -1,0 +1,36 @@
+{
+  "id": "@b4run/testing#collectRunResult",
+  "name": "collectRunResult",
+  "importPath": "@b4run/testing",
+  "kind": "Function",
+  "href": "/docs/api/testing/collectRunResult",
+  "file": "symbols/testing/collectRunResult.json",
+  "source": "packages/testing/src/run-result.ts",
+  "summary": "Collect a runtime stream.",
+  "typeOnly": false,
+  "importStatement": "import { collectRunResult } from \"@b4run/testing\"",
+  "signatures": [
+    "export declare function collectRunResult(stream: AsyncIterable<StreamChunk>, threadId: string): Promise<AgentRunResult>;"
+  ],
+  "links": {
+    "AgentRunResult": "/docs/api/testing/AgentRunResult"
+  },
+  "parameters": [
+    {
+      "name": "stream",
+      "optional": false,
+      "type": "AsyncIterable<StreamChunk>",
+      "description": ""
+    },
+    {
+      "name": "threadId",
+      "optional": false,
+      "type": "string",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "Promise<AgentRunResult>",
+  "examples": [],
+  "throws": []
+}

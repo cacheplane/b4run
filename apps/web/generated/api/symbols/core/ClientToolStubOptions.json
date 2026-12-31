@@ -1,0 +1,27 @@
+{
+  "id": "@b4run/core#ClientToolStubOptions",
+  "name": "ClientToolStubOptions",
+  "importPath": "@b4run/core",
+  "kind": "Interface",
+  "href": "/docs/api/core/ClientToolStubOptions",
+  "file": "symbols/core/ClientToolStubOptions.json",
+  "source": "packages/core/src/capabilities/client-tools.ts",
+  "summary": "Options for createClientToolStub, such as a replay-only stub.",
+  "typeOnly": true,
+  "importStatement": "import type { ClientToolStubOptions } from \"@b4run/core\"",
+  "signatures": [
+    "export interface ClientToolStubOptions {\n  readonly replayOnly?: boolean;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "replayOnly",
+      "anchor": "member-replayOnly",
+      "signature": "readonly replayOnly?: boolean;",
+      "description": "The stub exists only to replay a call that already parked, because this\nrun's request did not offer the tool. A NEW call to it (nothing recorded\nfor its tool-call id) is refused with CLIENT_TOOL_UNAVAILABLE_RESULT\n— no gate, no record, no park — since the client never offered the tool\non this run and could not answer it."
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

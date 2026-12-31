@@ -1,0 +1,32 @@
+{
+  "id": "@b4run/memory#namespacePrefixUpperBound",
+  "name": "namespacePrefixUpperBound",
+  "importPath": "@b4run/memory",
+  "kind": "Function",
+  "href": "/docs/api/memory/namespacePrefixUpperBound",
+  "file": "symbols/memory/namespacePrefixUpperBound.json",
+  "source": "packages/memory/src/browse-range.ts",
+  "summary": "Smallest string strictly greater than every string starting with prefix, so a prefix match becomes the sargable range col >= prefix AND col < succ(prefix). Strip trailing maximal code points, increment the last remaining one; an all-maximal prefix has no upper bound (undefined = omit the clause). Defined over CODE POINTS, which is order-equivalent to UTF-8 byte order — the order SQLite's BINARY collation and Postgres's COLLATE \"C\" both use.",
+  "usage": "Compute a half-open namespace-prefix bound.",
+  "typeOnly": false,
+  "importStatement": "import { namespacePrefixUpperBound } from \"@b4run/memory\"",
+  "signatures": [
+    "export declare function namespacePrefixUpperBound(prefix: string): string | undefined;"
+  ],
+  "links": {},
+  "parameters": [
+    {
+      "name": "prefix",
+      "optional": false,
+      "type": "string",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "string | undefined",
+  "examples": [],
+  "throws": [],
+  "aliases": [
+    "/docs/api/memory/~/browse/namespacePrefixUpperBound"
+  ]
+}

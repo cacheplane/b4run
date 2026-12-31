@@ -1,0 +1,95 @@
+{
+  "id": "@b4run/cli/fetch#BootResolvedInstances",
+  "name": "BootResolvedInstances",
+  "importPath": "@b4run/cli/fetch",
+  "kind": "Interface",
+  "href": "/docs/api/cli/~/fetch/BootResolvedInstances",
+  "file": "symbols/cli/~/fetch/BootResolvedInstances.json",
+  "source": "packages/cli/src/lib/runtime/execute-route-core.ts",
+  "summary": "Boot-resolved instances (optional, additive). When the HTTP layer passes them, prepareRouteExecution skips its per-request fallback constructions (sqlite opens) and its per-request permissions load(). When absent, behavior is exactly as before — the testing harness drives streamResolvedRoute directly with no stores and must stay unchanged. permissionsStore accepts either a loaded store (production: one boot-time read) or an async factory (dev: re-load .b4/permissions.json on every request so HITL \"Always\" grants written mid-process still apply — the one deliberate per-request read kept). memoryStore is a lazy, memoized thunk (not an instance): the fetch handler builds one getMemoryStore() at boot, shared by the /store/items* HTTP routes and, when threaded down here, by the memory capability — so the store opens at most once per process, on first use, instead of once at boot (unconditionally) plus once per request. routeManifest is the boot-time manifest (the runtime registry's). When threaded, no request re-walks the route tree, and the manifest's stable object identity keeps the descriptor-route-map WeakMap warm. When absent (harness direct-call path), a per-appRoot process-lifetime memo performs the walk once instead of once per request. staticModules is the build-time module manifest, when the server booted from one. When threaded, the subagents descriptor maps are derived from it with zero entry-file imports (getCachedStaticDescriptorMaps) — the static path's replacement for buildDescriptorRouteMap's per-route dynamic imports. Subagent turns inherit these instances from the dispatching turn: whatever the HTTP layer resolved at boot is what every child preparation uses too. In particular, under permissionsMode: \"boot\" the parent and its subagents share ONE mutable PermissionsStore — a child's addAllow (\"Always\" grant) is immediately visible to the parent and its later turns. That sharing is deliberate: it matches the process-wide .b4/permissions.json semantics the per-request path has always had, without the per-child re-read. A thread whose sandbox carries its own permissions is the exception: each preparation (the parent's and every child's) builds its own thread-scoped store over the app's, so a child's \"Always\" goes to the thread's record and the parent sees it at its next preparation, not immediately. config is an already-constructed B4Config. When present it IS the config — b4.config.ts is never read (and no memo consulted). bootFallbacks is the node filesystem fallback bag. execute-route.ts supplies it on every node call path; an edge runtime supplies none and gets a clear error instead of a silent disk/sqlite access. It rides in this interface so subagent re-entries inherit it with the rest of the boot state.",
+  "usage": "Hold stores resolved before request handling.",
+  "typeOnly": true,
+  "importStatement": "import type { BootResolvedInstances } from \"@b4run/cli/fetch\"",
+  "signatures": [
+    "export interface BootResolvedInstances {\n  readonly activeInput?: BackendActiveInput;\n  readonly bootFallbacks?: RuntimeBootFallbacks;\n  readonly checkpointer?: BaseCheckpointSaver;\n  readonly config?: B4Config;\n  readonly executionHost?: ExecutionHost;\n  readonly memoryStore?: () => Promise<MemoryStoreLike>;\n  readonly permissionsStore?: PermissionsStore | (() => Promise<PermissionsStore>);\n  readonly routeManifest?: RouteManifest;\n  readonly runtimeStorage?: RuntimeStorageHost;\n  readonly staticModules?: B4StaticModules;\n  readonly threadsStore?: ThreadsStore;\n}"
+  ],
+  "links": {
+    "BackendActiveInput": "/docs/api/sdk/BackendActiveInput",
+    "PermissionsStore": "/docs/api/permissions/PermissionsStore",
+    "MemoryStoreLike": "/docs/api/core/MemoryStoreLike",
+    "RouteManifest": "/docs/api/core/RouteManifest",
+    "B4StaticModules": "/docs/api/cli/~/fetch/B4StaticModules",
+    "RuntimeBootFallbacks": "/docs/api/cli/~/fetch/RuntimeBootFallbacks"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "activeInput",
+      "anchor": "member-activeInput",
+      "signature": "readonly activeInput?: BackendActiveInput;",
+      "description": "Trusted invocation-local owner boundary, never request config/input."
+    },
+    {
+      "name": "bootFallbacks",
+      "anchor": "member-bootFallbacks",
+      "signature": "readonly bootFallbacks?: RuntimeBootFallbacks;",
+      "description": ""
+    },
+    {
+      "name": "checkpointer",
+      "anchor": "member-checkpointer",
+      "signature": "readonly checkpointer?: BaseCheckpointSaver;",
+      "description": ""
+    },
+    {
+      "name": "config",
+      "anchor": "member-config",
+      "signature": "readonly config?: B4Config;",
+      "description": ""
+    },
+    {
+      "name": "executionHost",
+      "anchor": "member-executionHost",
+      "signature": "readonly executionHost?: ExecutionHost;",
+      "description": "Shared boot-owned dispatch service. R8 binds safe adapter execution before\nstandard/native bindings replace the legacy execution owners."
+    },
+    {
+      "name": "memoryStore",
+      "anchor": "member-memoryStore",
+      "signature": "readonly memoryStore?: () => Promise<MemoryStoreLike>;",
+      "description": ""
+    },
+    {
+      "name": "permissionsStore",
+      "anchor": "member-permissionsStore",
+      "signature": "readonly permissionsStore?: PermissionsStore | (() => Promise<PermissionsStore>);",
+      "description": ""
+    },
+    {
+      "name": "routeManifest",
+      "anchor": "member-routeManifest",
+      "signature": "readonly routeManifest?: RouteManifest;",
+      "description": ""
+    },
+    {
+      "name": "runtimeStorage",
+      "anchor": "member-runtimeStorage",
+      "signature": "readonly runtimeStorage?: RuntimeStorageHost;",
+      "description": "Registered shared-runtime installation. Staged until the ExecutionHost\nreplaces legacy Node owners; independent legacy stores never fill it."
+    },
+    {
+      "name": "staticModules",
+      "anchor": "member-staticModules",
+      "signature": "readonly staticModules?: B4StaticModules;",
+      "description": ""
+    },
+    {
+      "name": "threadsStore",
+      "anchor": "member-threadsStore",
+      "signature": "readonly threadsStore?: ThreadsStore;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

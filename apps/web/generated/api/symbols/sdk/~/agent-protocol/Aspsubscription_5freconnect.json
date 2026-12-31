@@ -1,0 +1,22 @@
+{
+  "id": "@b4run/sdk/agent-protocol#Aspsubscription_reconnect",
+  "name": "Aspsubscription_reconnect",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/Aspsubscription_5freconnect",
+  "file": "symbols/sdk/~/agent-protocol/Aspsubscription_5freconnect.json",
+  "source": "packages/sdk/src/agent-protocol/types.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { Aspsubscription_reconnect } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type Aspsubscription_reconnect = {\n    readonly method: \"subscription.reconnect\";\n    readonly params: AspReconnectParams;\n};"
+  ],
+  "links": {
+    "AspReconnectParams": "/docs/api/sdk/~/agent-protocol/AspReconnectParams"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

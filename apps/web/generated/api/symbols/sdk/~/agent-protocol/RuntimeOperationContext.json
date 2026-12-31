@@ -1,0 +1,83 @@
+{
+  "id": "@b4run/sdk/agent-protocol#RuntimeOperationContext",
+  "name": "RuntimeOperationContext",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/~/agent-protocol/RuntimeOperationContext",
+  "file": "symbols/sdk/~/agent-protocol/RuntimeOperationContext.json",
+  "source": "packages/sdk/src/agent-protocol/storage.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { RuntimeOperationContext } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export interface RuntimeOperationContext {\n  readonly binding?: {\n          readonly kind: \"background\" | \"rest_creation\" | \"native_creation\";\n          readonly onDisconnect: \"cancel\" | \"continue\";\n      };\n  readonly method: string;\n  readonly normalization: {\n          readonly messages: boolean;\n          readonly mechanicalDefaults: Readonly<Record<string, unknown>>;\n          readonly configDefaults: Readonly<Record<string, unknown>>;\n      };\n  readonly operationThreadId: string;\n  readonly permissionBindings?: readonly RuntimeAcceptedPermissionBinding[];\n  readonly protectedSource?: {\n          readonly aliasId: string;\n          readonly digest: string;\n      } | null;\n  readonly provenance: Readonly<Record<string, unknown>>;\n  readonly resolved: Readonly<Record<string, unknown>>;\n  readonly scopeKey: string;\n  readonly targetRunId: string;\n}"
+  ],
+  "links": {
+    "RuntimeAcceptedPermissionBinding": "/docs/api/sdk/~/agent-protocol/RuntimeAcceptedPermissionBinding"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "binding",
+      "anchor": "member-binding",
+      "signature": "readonly binding?: {\n        readonly kind: \"background\" | \"rest_creation\" | \"native_creation\";\n        readonly onDisconnect: \"cancel\" | \"continue\";\n    };",
+      "description": "Trusted server entrypoint provenance, excluded from caller fingerprints."
+    },
+    {
+      "name": "method",
+      "anchor": "member-method",
+      "signature": "readonly method: string;",
+      "description": ""
+    },
+    {
+      "name": "normalization",
+      "anchor": "member-normalization",
+      "signature": "readonly normalization: {\n        readonly messages: boolean;\n        readonly mechanicalDefaults: Readonly<Record<string, unknown>>;\n        readonly configDefaults: Readonly<Record<string, unknown>>;\n    };",
+      "description": "Original pure protocol normalization/default facts, not executable route\nschema/reducer callbacks. Missing facts cannot authorize a fresh retry."
+    },
+    {
+      "name": "operationThreadId",
+      "anchor": "member-operationThreadId",
+      "signature": "readonly operationThreadId: string;",
+      "description": ""
+    },
+    {
+      "name": "permissionBindings",
+      "anchor": "member-permissionBindings",
+      "signature": "readonly permissionBindings?: readonly RuntimeAcceptedPermissionBinding[];",
+      "description": "Exact immutable native permission acceptance cut; never a reusable grant."
+    },
+    {
+      "name": "protectedSource",
+      "anchor": "member-protectedSource",
+      "signature": "readonly protectedSource?: {\n        readonly aliasId: string;\n        readonly digest: string;\n    } | null;",
+      "description": "Immutable server-captured authority of the selected pre-run root head."
+    },
+    {
+      "name": "provenance",
+      "anchor": "member-provenance",
+      "signature": "readonly provenance: Readonly<Record<string, unknown>>;",
+      "description": ""
+    },
+    {
+      "name": "resolved",
+      "anchor": "member-resolved",
+      "signature": "readonly resolved: Readonly<Record<string, unknown>>;",
+      "description": "Original execution input/config after adapter schema/reducer processing.\nReceipt identity is the pure protocol fingerprint, not a rehash of this."
+    },
+    {
+      "name": "scopeKey",
+      "anchor": "member-scopeKey",
+      "signature": "readonly scopeKey: string;",
+      "description": ""
+    },
+    {
+      "name": "targetRunId",
+      "anchor": "member-targetRunId",
+      "signature": "readonly targetRunId: string;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

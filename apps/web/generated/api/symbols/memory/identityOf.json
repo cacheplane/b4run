@@ -1,0 +1,34 @@
+{
+  "id": "@b4run/memory#identityOf",
+  "name": "identityOf",
+  "importPath": "@b4run/memory",
+  "kind": "Function",
+  "href": "/docs/api/memory/identityOf",
+  "file": "symbols/memory/identityOf.json",
+  "source": "packages/memory/src/approval.ts",
+  "summary": "Encode configured identity values for matching within a scope and kind.",
+  "typeOnly": false,
+  "importStatement": "import { identityOf } from \"@b4run/memory\"",
+  "signatures": [
+    "export declare function identityOf(data: Record<string, unknown>, keys: readonly string[]): string;"
+  ],
+  "links": {},
+  "parameters": [
+    {
+      "name": "data",
+      "optional": false,
+      "type": "Record<string, unknown>",
+      "description": ""
+    },
+    {
+      "name": "keys",
+      "optional": false,
+      "type": "readonly string[]",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "string",
+  "examples": [],
+  "throws": []
+}

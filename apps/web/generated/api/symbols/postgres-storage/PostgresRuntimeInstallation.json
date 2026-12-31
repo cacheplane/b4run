@@ -1,0 +1,48 @@
+{
+  "id": "@b4run/postgres-storage#PostgresRuntimeInstallation",
+  "name": "PostgresRuntimeInstallation",
+  "importPath": "@b4run/postgres-storage",
+  "kind": "Interface",
+  "href": "/docs/api/postgres-storage/PostgresRuntimeInstallation",
+  "file": "symbols/postgres-storage/PostgresRuntimeInstallation.json",
+  "source": "packages/postgres-storage/src/runtime/index.ts",
+  "summary": "Hold installation UUID, schema/prefix and asynchronous close; does not mint request authority.",
+  "typeOnly": true,
+  "importStatement": "import type { PostgresRuntimeInstallation } from \"@b4run/postgres-storage\"",
+  "signatures": [
+    "export interface PostgresRuntimeInstallation {\n  close(): Promise<void>;\n  readonly installationId: string;\n  readonly schema: string;\n  readonly tablePrefix: string;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "close",
+      "anchor": "member-close",
+      "signature": "close(): Promise<void>;",
+      "description": ""
+    },
+    {
+      "name": "installationId",
+      "anchor": "member-installationId",
+      "signature": "readonly installationId: string;",
+      "description": ""
+    },
+    {
+      "name": "schema",
+      "anchor": "member-schema",
+      "signature": "readonly schema: string;",
+      "description": ""
+    },
+    {
+      "name": "tablePrefix",
+      "anchor": "member-tablePrefix",
+      "signature": "readonly tablePrefix: string;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": [],
+  "aliases": [
+    "/docs/api/postgres-storage/~/node/PostgresRuntimeInstallation"
+  ]
+}

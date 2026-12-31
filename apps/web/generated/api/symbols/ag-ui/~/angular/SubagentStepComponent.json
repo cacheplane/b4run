@@ -1,0 +1,48 @@
+{
+  "id": "@b4run/ag-ui/angular#SubagentStepComponent",
+  "name": "SubagentStepComponent",
+  "importPath": "@b4run/ag-ui/angular",
+  "kind": "Class",
+  "href": "/docs/api/ag-ui/~/angular/SubagentStepComponent",
+  "file": "symbols/ag-ui/~/angular/SubagentStepComponent.json",
+  "source": "packages/ag-ui/src/angular/lib/subagent-step.component.ts",
+  "summary": "\"Asked researcher\", its description as a muted line beneath while it runs, with the child's own activity nested; once settled the row keeps that sentence and folds to \"Asked researcher · 5 steps\" or \"· failed\". Descriptions are third-person summaries, so they are never spliced into the sentence. A settled child that took no steps has nothing to open, so its line is a plain span. Attaches to the contract's li: <li b4-subagent-step [step]=\"…\">.",
+  "usage": "`<li b4-subagent-step [step]>`: \"Asked researcher\" with the child's activity nested.",
+  "typeOnly": false,
+  "importStatement": "import { SubagentStepComponent } from \"@b4run/ag-ui/angular\"",
+  "signatures": [
+    "export declare class SubagentStepComponent {\n  readonly labels: import(\"@angular/core\").InputSignal<Readonly<Record<string, import(\"@b4run/ag-ui/view\").StepLabelOverride>> | undefined>;\n  readonly now: import(\"@angular/core\").InputSignal<() => number>;\n  readonly renderStep: import(\"@angular/core\").InputSignal<Readonly<Record<string, import(\"@angular/core\").Type<unknown>>> | undefined>;\n  readonly step: import(\"@angular/core\").InputSignal<SubagentStep>;\n}"
+  ],
+  "links": {
+    "SubagentStep": "/docs/api/ag-ui/~/view/SubagentStep"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "labels",
+      "anchor": "member-labels",
+      "signature": "readonly labels: import(\"@angular/core\").InputSignal<Readonly<Record<string, import(\"@b4run/ag-ui/view\").StepLabelOverride>> | undefined>;",
+      "description": ""
+    },
+    {
+      "name": "now",
+      "anchor": "member-now",
+      "signature": "readonly now: import(\"@angular/core\").InputSignal<() => number>;",
+      "description": ""
+    },
+    {
+      "name": "renderStep",
+      "anchor": "member-renderStep",
+      "signature": "readonly renderStep: import(\"@angular/core\").InputSignal<Readonly<Record<string, import(\"@angular/core\").Type<unknown>>> | undefined>;",
+      "description": ""
+    },
+    {
+      "name": "step",
+      "anchor": "member-step",
+      "signature": "readonly step: import(\"@angular/core\").InputSignal<SubagentStep>;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

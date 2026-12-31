@@ -1,0 +1,30 @@
+{
+  "id": "@b4run/langchain#unsupportedResponseFormatMessage",
+  "name": "unsupportedResponseFormatMessage",
+  "importPath": "@b4run/langchain",
+  "kind": "Function",
+  "href": "/docs/api/langchain/unsupportedResponseFormatMessage",
+  "file": "symbols/langchain/unsupportedResponseFormatMessage.json",
+  "source": "packages/langchain/src/chat-model-factory.ts",
+  "summary": "Produce the rejection message for a provider that cannot.",
+  "typeOnly": false,
+  "importStatement": "import { unsupportedResponseFormatMessage } from \"@b4run/langchain\"",
+  "signatures": [
+    "export declare function unsupportedResponseFormatMessage(provider: BuiltInModelProviderId): string;"
+  ],
+  "links": {
+    "BuiltInModelProviderId": "/docs/api/langchain/BuiltInModelProviderId"
+  },
+  "parameters": [
+    {
+      "name": "provider",
+      "optional": false,
+      "type": "BuiltInModelProviderId",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "string",
+  "examples": [],
+  "throws": []
+}

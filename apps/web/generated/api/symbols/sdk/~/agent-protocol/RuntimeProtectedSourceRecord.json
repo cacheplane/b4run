@@ -1,0 +1,113 @@
+{
+  "id": "@b4run/sdk/agent-protocol#RuntimeProtectedSourceRecord",
+  "name": "RuntimeProtectedSourceRecord",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/~/agent-protocol/RuntimeProtectedSourceRecord",
+  "file": "symbols/sdk/~/agent-protocol/RuntimeProtectedSourceRecord.json",
+  "source": "packages/sdk/src/agent-protocol/storage.ts",
+  "summary": "Immutable selected-head source identity, retained independently of payloads.",
+  "typeOnly": true,
+  "importStatement": "import type { RuntimeProtectedSourceRecord } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export interface RuntimeProtectedSourceRecord {\n  readonly agents: readonly string[];\n  readonly aliasId: string;\n  readonly checkpointOwnerRunId: string;\n  readonly digest: string;\n  readonly generation: string;\n  readonly kind: \"protected_source\";\n  readonly preRunCheckpointId: string;\n  readonly runId: string;\n  readonly sourceCheckpointId: string;\n  readonly sourceDigest: string | null;\n  readonly sourceRunId: string;\n  readonly sourceRunIds: readonly string[];\n  readonly stoppedSource: RuntimeStoppedSourceProof | null;\n  readonly threadId: string;\n  readonly v: 1;\n}"
+  ],
+  "links": {
+    "RuntimeStoppedSourceProof": "/docs/api/sdk/~/agent-protocol/RuntimeStoppedSourceProof"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "agents",
+      "anchor": "member-agents",
+      "signature": "readonly agents: readonly string[];",
+      "description": ""
+    },
+    {
+      "name": "aliasId",
+      "anchor": "member-aliasId",
+      "signature": "readonly aliasId: string;",
+      "description": ""
+    },
+    {
+      "name": "checkpointOwnerRunId",
+      "anchor": "member-checkpointOwnerRunId",
+      "signature": "readonly checkpointOwnerRunId: string;",
+      "description": ""
+    },
+    {
+      "name": "digest",
+      "anchor": "member-digest",
+      "signature": "readonly digest: string;",
+      "description": ""
+    },
+    {
+      "name": "generation",
+      "anchor": "member-generation",
+      "signature": "readonly generation: string;",
+      "description": ""
+    },
+    {
+      "name": "kind",
+      "anchor": "member-kind",
+      "signature": "readonly kind: \"protected_source\";",
+      "description": ""
+    },
+    {
+      "name": "preRunCheckpointId",
+      "anchor": "member-preRunCheckpointId",
+      "signature": "readonly preRunCheckpointId: string;",
+      "description": ""
+    },
+    {
+      "name": "runId",
+      "anchor": "member-runId",
+      "signature": "readonly runId: string;",
+      "description": ""
+    },
+    {
+      "name": "sourceCheckpointId",
+      "anchor": "member-sourceCheckpointId",
+      "signature": "readonly sourceCheckpointId: string;",
+      "description": ""
+    },
+    {
+      "name": "sourceDigest",
+      "anchor": "member-sourceDigest",
+      "signature": "readonly sourceDigest: string | null;",
+      "description": ""
+    },
+    {
+      "name": "sourceRunId",
+      "anchor": "member-sourceRunId",
+      "signature": "readonly sourceRunId: string;",
+      "description": ""
+    },
+    {
+      "name": "sourceRunIds",
+      "anchor": "member-sourceRunIds",
+      "signature": "readonly sourceRunIds: readonly string[];",
+      "description": ""
+    },
+    {
+      "name": "stoppedSource",
+      "anchor": "member-stoppedSource",
+      "signature": "readonly stoppedSource: RuntimeStoppedSourceProof | null;",
+      "description": ""
+    },
+    {
+      "name": "threadId",
+      "anchor": "member-threadId",
+      "signature": "readonly threadId: string;",
+      "description": ""
+    },
+    {
+      "name": "v",
+      "anchor": "member-v",
+      "signature": "readonly v: 1;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

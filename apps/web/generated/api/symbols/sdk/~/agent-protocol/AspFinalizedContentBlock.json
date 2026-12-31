@@ -1,0 +1,29 @@
+{
+  "id": "@b4run/sdk/agent-protocol#AspFinalizedContentBlock",
+  "name": "AspFinalizedContentBlock",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/AspFinalizedContentBlock",
+  "file": "symbols/sdk/~/agent-protocol/AspFinalizedContentBlock.json",
+  "source": "packages/sdk/src/agent-protocol/types.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { AspFinalizedContentBlock } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type AspFinalizedContentBlock = AspTextContentBlock | AspReasoningContentBlock | AspToolCall | AspInvalidToolCall | AspServerToolCall | AspServerToolResult | AspDataContentBlock | AspNonStandardContentBlock;"
+  ],
+  "links": {
+    "AspTextContentBlock": "/docs/api/sdk/~/agent-protocol/AspTextContentBlock",
+    "AspReasoningContentBlock": "/docs/api/sdk/~/agent-protocol/AspReasoningContentBlock",
+    "AspToolCall": "/docs/api/sdk/~/agent-protocol/AspToolCall",
+    "AspInvalidToolCall": "/docs/api/sdk/~/agent-protocol/AspInvalidToolCall",
+    "AspServerToolCall": "/docs/api/sdk/~/agent-protocol/AspServerToolCall",
+    "AspServerToolResult": "/docs/api/sdk/~/agent-protocol/AspServerToolResult",
+    "AspDataContentBlock": "/docs/api/sdk/~/agent-protocol/AspDataContentBlock",
+    "AspNonStandardContentBlock": "/docs/api/sdk/~/agent-protocol/AspNonStandardContentBlock"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

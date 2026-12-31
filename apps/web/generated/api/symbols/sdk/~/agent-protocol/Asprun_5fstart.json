@@ -1,0 +1,22 @@
+{
+  "id": "@b4run/sdk/agent-protocol#Asprun_start",
+  "name": "Asprun_start",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/Asprun_5fstart",
+  "file": "symbols/sdk/~/agent-protocol/Asprun_5fstart.json",
+  "source": "packages/sdk/src/agent-protocol/types.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { Asprun_start } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type Asprun_start = {\n    readonly method: \"run.start\";\n    readonly params: AspRunStartParams;\n};"
+  ],
+  "links": {
+    "AspRunStartParams": "/docs/api/sdk/~/agent-protocol/AspRunStartParams"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

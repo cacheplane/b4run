@@ -1,0 +1,26 @@
+{
+  "id": "@b4run/sdk/agent-protocol#B4CustomData",
+  "name": "B4CustomData",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/B4CustomData",
+  "file": "symbols/sdk/~/agent-protocol/B4CustomData.json",
+  "source": "packages/sdk/src/agent-protocol/metadata.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { B4CustomData } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type B4CustomData = {\n    readonly name: \"b4.input\";\n    readonly payload: InputDispositionV1;\n} | {\n    readonly name: \"b4.run\";\n    readonly payload: RunSummary & {\n        readonly v: 1;\n    };\n} | {\n    readonly name: \"b4.turn\";\n    readonly payload: TurnSummary & {\n        readonly v: 1;\n    };\n} | {\n    readonly name: \"b4.activity\";\n    readonly payload: Activity & {\n        readonly v: 1;\n    };\n} | {\n    readonly name: \"b4.history\";\n    readonly payload: {\n        readonly v: 1;\n        readonly revision: string;\n        readonly reason: \"rollback\" | \"state_edit\";\n        readonly removedRunIds: readonly CanonicalId[];\n    };\n};"
+  ],
+  "links": {
+    "InputDispositionV1": "/docs/api/sdk/~/agent-protocol/InputDispositionV1",
+    "RunSummary": "/docs/api/sdk/~/agent-protocol/RunSummary",
+    "TurnSummary": "/docs/api/sdk/~/agent-protocol/TurnSummary",
+    "Activity": "/docs/api/sdk/~/agent-protocol/Activity",
+    "CanonicalId": "/docs/api/sdk/~/agent-protocol/CanonicalId"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

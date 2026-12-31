@@ -1,0 +1,38 @@
+{
+  "id": "@b4run/memory#prepareMemoryBatch",
+  "name": "prepareMemoryBatch",
+  "importPath": "@b4run/memory",
+  "kind": "Function",
+  "href": "/docs/api/memory/prepareMemoryBatch",
+  "file": "symbols/memory/prepareMemoryBatch.json",
+  "source": "packages/memory/src/derived.ts",
+  "summary": "Capture source generations before inference. The returned function commits the entire result only if the exact input set is still current.",
+  "usage": "Capture source versions and commit derived records after inference.",
+  "typeOnly": false,
+  "importStatement": "import { prepareMemoryBatch } from \"@b4run/memory\"",
+  "signatures": [
+    "export declare function prepareMemoryBatch(store: MemoryStore, records: readonly MemoryRecord[]): Promise<(outputs: readonly MemoryRecord[], sourceExpiresAt?: string) => Promise<void>>;"
+  ],
+  "links": {
+    "MemoryStore": "/docs/api/memory/MemoryStore",
+    "MemoryRecord": "/docs/api/memory/MemoryRecord"
+  },
+  "parameters": [
+    {
+      "name": "store",
+      "optional": false,
+      "type": "MemoryStore",
+      "description": ""
+    },
+    {
+      "name": "records",
+      "optional": false,
+      "type": "readonly MemoryRecord[]",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "Promise<(outputs: readonly MemoryRecord[], sourceExpiresAt?: string) => Promise<void>>",
+  "examples": [],
+  "throws": []
+}

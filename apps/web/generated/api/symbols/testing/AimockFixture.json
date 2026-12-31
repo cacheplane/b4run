@@ -1,0 +1,35 @@
+{
+  "id": "@b4run/testing#AimockFixture",
+  "name": "AimockFixture",
+  "importPath": "@b4run/testing",
+  "kind": "Interface",
+  "href": "/docs/api/testing/AimockFixture",
+  "file": "symbols/testing/AimockFixture.json",
+  "source": "packages/testing/src/fixture-builder.ts",
+  "summary": "Describe one model fixture.",
+  "typeOnly": true,
+  "importStatement": "import type { AimockFixture } from \"@b4run/testing\"",
+  "signatures": [
+    "export interface AimockFixture {\n  readonly match: {\n          readonly userMessage?: string;\n          readonly turnIndex?: number;\n          readonly hasToolResult?: boolean;\n          readonly toolName?: string;\n          readonly toolCallId?: string;\n      };\n  readonly response: AimockResponse;\n}"
+  ],
+  "links": {
+    "AimockResponse": "/docs/api/testing/AimockResponse"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "match",
+      "anchor": "member-match",
+      "signature": "readonly match: {\n        readonly userMessage?: string;\n        readonly turnIndex?: number;\n        readonly hasToolResult?: boolean;\n        readonly toolName?: string;\n        readonly toolCallId?: string;\n    };",
+      "description": ""
+    },
+    {
+      "name": "response",
+      "anchor": "member-response",
+      "signature": "readonly response: AimockResponse;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

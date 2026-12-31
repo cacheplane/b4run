@@ -1,0 +1,81 @@
+{
+  "id": "@b4run/sdk/agent-protocol#RuntimeNamespaceSourceReference",
+  "name": "RuntimeNamespaceSourceReference",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/~/agent-protocol/RuntimeNamespaceSourceReference",
+  "file": "symbols/sdk/~/agent-protocol/RuntimeNamespaceSourceReference.json",
+  "source": "packages/sdk/src/agent-protocol/storage.ts",
+  "summary": "Immutable selected native source for an explicitly accepted continuation.",
+  "typeOnly": true,
+  "importStatement": "import type { RuntimeNamespaceSourceReference } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export interface RuntimeNamespaceSourceReference {\n  readonly aliasId: string;\n  readonly checkpointId: string;\n  readonly generation: string;\n  readonly kind: \"permission_continuation\";\n  readonly namespaceGeneration: string;\n  readonly parentCheckpointId: string;\n  readonly receiptId: string;\n  readonly runId: string;\n  readonly threadId: string;\n  readonly v: 1;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "aliasId",
+      "anchor": "member-aliasId",
+      "signature": "readonly aliasId: string;",
+      "description": ""
+    },
+    {
+      "name": "checkpointId",
+      "anchor": "member-checkpointId",
+      "signature": "readonly checkpointId: string;",
+      "description": ""
+    },
+    {
+      "name": "generation",
+      "anchor": "member-generation",
+      "signature": "readonly generation: string;",
+      "description": ""
+    },
+    {
+      "name": "kind",
+      "anchor": "member-kind",
+      "signature": "readonly kind: \"permission_continuation\";",
+      "description": ""
+    },
+    {
+      "name": "namespaceGeneration",
+      "anchor": "member-namespaceGeneration",
+      "signature": "readonly namespaceGeneration: string;",
+      "description": ""
+    },
+    {
+      "name": "parentCheckpointId",
+      "anchor": "member-parentCheckpointId",
+      "signature": "readonly parentCheckpointId: string;",
+      "description": ""
+    },
+    {
+      "name": "receiptId",
+      "anchor": "member-receiptId",
+      "signature": "readonly receiptId: string;",
+      "description": ""
+    },
+    {
+      "name": "runId",
+      "anchor": "member-runId",
+      "signature": "readonly runId: string;",
+      "description": ""
+    },
+    {
+      "name": "threadId",
+      "anchor": "member-threadId",
+      "signature": "readonly threadId: string;",
+      "description": ""
+    },
+    {
+      "name": "v",
+      "anchor": "member-v",
+      "signature": "readonly v: 1;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

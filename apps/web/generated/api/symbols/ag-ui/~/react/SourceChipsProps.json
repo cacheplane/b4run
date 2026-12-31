@@ -1,0 +1,35 @@
+{
+  "id": "@b4run/ag-ui/react#SourceChipsProps",
+  "name": "SourceChipsProps",
+  "importPath": "@b4run/ag-ui/react",
+  "kind": "Interface",
+  "href": "/docs/api/ag-ui/~/react/SourceChipsProps",
+  "file": "symbols/ag-ui/~/react/SourceChipsProps.json",
+  "source": "packages/ag-ui/src/react/activity/SourceChips.tsx",
+  "summary": "Props for SourceChips: the sources and the chip limit before overflow.",
+  "typeOnly": true,
+  "importStatement": "import type { SourceChipsProps } from \"@b4run/ag-ui/react\"",
+  "signatures": [
+    "export interface SourceChipsProps {\n  readonly limit?: number;\n  readonly sources: readonly StepSource[];\n}"
+  ],
+  "links": {
+    "StepSource": "/docs/api/ag-ui/~/view/StepSource"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "limit",
+      "anchor": "member-limit",
+      "signature": "readonly limit?: number;",
+      "description": "Chips shown before the \"+N\" overflow chip."
+    },
+    {
+      "name": "sources",
+      "anchor": "member-sources",
+      "signature": "readonly sources: readonly StepSource[];",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

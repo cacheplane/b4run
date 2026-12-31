@@ -1,0 +1,43 @@
+{
+  "id": "@b4run/testing#expectToolSequence",
+  "name": "expectToolSequence",
+  "importPath": "@b4run/testing",
+  "kind": "Function",
+  "href": "/docs/api/testing/expectToolSequence",
+  "file": "symbols/testing/expectToolSequence.json",
+  "source": "packages/testing/src/matchers.ts",
+  "summary": "Assert the named tools were called IN ORDER. By default a subsequence (other tool calls may appear between them); { strict: true } requires them to be contiguous.",
+  "usage": "Assert tool-call order.",
+  "typeOnly": false,
+  "importStatement": "import { expectToolSequence } from \"@b4run/testing\"",
+  "signatures": [
+    "export declare function expectToolSequence(run: AgentRunResult, names: readonly string[], opts?: {\n    readonly strict?: boolean;\n}): void;"
+  ],
+  "links": {
+    "AgentRunResult": "/docs/api/testing/AgentRunResult"
+  },
+  "parameters": [
+    {
+      "name": "run",
+      "optional": false,
+      "type": "AgentRunResult",
+      "description": ""
+    },
+    {
+      "name": "names",
+      "optional": false,
+      "type": "readonly string[]",
+      "description": ""
+    },
+    {
+      "name": "opts",
+      "optional": true,
+      "type": "{\n    readonly strict?: boolean;\n}",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "void",
+  "examples": [],
+  "throws": []
+}

@@ -1,0 +1,36 @@
+{
+  "id": "@b4run/cli/runtime#ServeRuntimeHandle",
+  "name": "ServeRuntimeHandle",
+  "importPath": "@b4run/cli/runtime",
+  "kind": "Interface",
+  "href": "/docs/api/cli/~/runtime/ServeRuntimeHandle",
+  "file": "symbols/cli/~/runtime/ServeRuntimeHandle.json",
+  "source": "packages/cli/src/lib/dev/serve-runtime.ts",
+  "summary": "Control a running server.",
+  "typeOnly": true,
+  "importStatement": "import type { ServeRuntimeHandle } from \"@b4run/cli/runtime\"",
+  "signatures": [
+    "export interface ServeRuntimeHandle {\n  readonly close: () => Promise<void>;\n  readonly url: string;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "close",
+      "anchor": "member-close",
+      "signature": "readonly close: () => Promise<void>;",
+      "description": ""
+    },
+    {
+      "name": "url",
+      "anchor": "member-url",
+      "signature": "readonly url: string;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": [],
+  "aliases": [
+    "/docs/api/cli/ServeRuntimeHandle"
+  ]
+}

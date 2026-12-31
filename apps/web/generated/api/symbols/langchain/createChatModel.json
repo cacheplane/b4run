@@ -1,0 +1,34 @@
+{
+  "id": "@b4run/langchain#createChatModel",
+  "name": "createChatModel",
+  "importPath": "@b4run/langchain",
+  "kind": "Function",
+  "href": "/docs/api/langchain/createChatModel",
+  "file": "symbols/langchain/createChatModel.json",
+  "source": "packages/langchain/src/chat-model-factory.ts",
+  "summary": "Construct a provider chat model with validated reasoning, built-ins, and response constraints.",
+  "usage": "Load and construct a selected provider chat model, optionally bound to a JSON-schema response format.",
+  "typeOnly": false,
+  "importStatement": "import { createChatModel } from \"@b4run/langchain\"",
+  "signatures": [
+    "export declare function createChatModel(options: {\n    readonly model: string;\n    readonly provider: BuiltInModelProviderId;\n    readonly maxOutputTokens?: number;\n    readonly builtInTools?: BuiltInToolsConfig;\n    readonly reasoning?: ReasoningConfig;\n    readonly importer?: Importer;\n    readonly responseFormat?: JsonSchemaResponseFormat;\n    readonly maxRetries?: number;\n}): Promise<unknown>;"
+  ],
+  "links": {
+    "BuiltInModelProviderId": "/docs/api/langchain/BuiltInModelProviderId",
+    "BuiltInToolsConfig": "/docs/api/sdk/BuiltInToolsConfig",
+    "ReasoningConfig": "/docs/api/sdk/ReasoningConfig",
+    "JsonSchemaResponseFormat": "/docs/api/langchain/JsonSchemaResponseFormat"
+  },
+  "parameters": [
+    {
+      "name": "options",
+      "optional": false,
+      "type": "{\n    readonly model: string;\n    readonly provider: BuiltInModelProviderId;\n    readonly maxOutputTokens?: number;\n    readonly builtInTools?: BuiltInToolsConfig;\n    readonly reasoning?: ReasoningConfig;\n    readonly importer?: Importer;\n    readonly responseFormat?: JsonSchemaResponseFormat;\n    readonly maxRetries?: number;\n}",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "Promise<unknown>",
+  "examples": [],
+  "throws": []
+}

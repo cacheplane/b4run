@@ -1,0 +1,36 @@
+{
+  "id": "@b4run/workspace#ReadyWorkspace",
+  "name": "ReadyWorkspace",
+  "importPath": "@b4run/workspace",
+  "kind": "Interface",
+  "href": "/docs/api/workspace/ReadyWorkspace",
+  "file": "symbols/workspace/ReadyWorkspace.json",
+  "source": "packages/workspace/src/managed-workspace.ts",
+  "summary": "Pair a durable provider reference with verified provenance.",
+  "typeOnly": true,
+  "importStatement": "import type { ReadyWorkspace } from \"@b4run/workspace\"",
+  "signatures": [
+    "export interface ReadyWorkspace {\n  readonly provenance: WorkspaceProvenance;\n  readonly reference: WorkspaceReference;\n}"
+  ],
+  "links": {
+    "WorkspaceReference": "/docs/api/workspace/WorkspaceReference",
+    "WorkspaceProvenance": "/docs/api/workspace/WorkspaceProvenance"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "provenance",
+      "anchor": "member-provenance",
+      "signature": "readonly provenance: WorkspaceProvenance;",
+      "description": ""
+    },
+    {
+      "name": "reference",
+      "anchor": "member-reference",
+      "signature": "readonly reference: WorkspaceReference;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

@@ -1,0 +1,47 @@
+{
+  "id": "@b4run/memory/reconcile#approveWithReconcile",
+  "name": "approveWithReconcile",
+  "importPath": "@b4run/memory/reconcile",
+  "kind": "Function",
+  "href": "/docs/api/memory/~/reconcile/approveWithReconcile",
+  "file": "symbols/memory/~/reconcile/approveWithReconcile.json",
+  "source": "packages/memory/src/approval.ts",
+  "summary": "Approve with deterministic reconciliation.",
+  "typeOnly": false,
+  "importStatement": "import { approveWithReconcile } from \"@b4run/memory/reconcile\"",
+  "signatures": [
+    "export declare function approveWithReconcile(store: MemoryStore, id: string, opts: {\n    readonly identityKeys: readonly string[];\n    readonly now: string;\n    readonly inspected?: InspectedMemory;\n}): Promise<ApproveResult>;"
+  ],
+  "links": {
+    "MemoryStore": "/docs/api/memory/MemoryStore",
+    "InspectedMemory": "/docs/api/memory/~/reconcile/InspectedMemory",
+    "ApproveResult": "/docs/api/memory/~/reconcile/ApproveResult"
+  },
+  "parameters": [
+    {
+      "name": "store",
+      "optional": false,
+      "type": "MemoryStore",
+      "description": ""
+    },
+    {
+      "name": "id",
+      "optional": false,
+      "type": "string",
+      "description": ""
+    },
+    {
+      "name": "opts",
+      "optional": false,
+      "type": "{\n    readonly identityKeys: readonly string[];\n    readonly now: string;\n    readonly inspected?: InspectedMemory;\n}",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "Promise<ApproveResult>",
+  "examples": [],
+  "throws": [],
+  "aliases": [
+    "/docs/api/memory/approveWithReconcile"
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "id": "@b4run/sdk#MiddlewareResult",
+  "name": "MiddlewareResult",
+  "importPath": "@b4run/sdk",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/MiddlewareResult",
+  "file": "symbols/sdk/MiddlewareResult.json",
+  "source": "packages/sdk/src/middleware.ts",
+  "summary": "Express a middleware decision.",
+  "typeOnly": true,
+  "importStatement": "import type { MiddlewareResult } from \"@b4run/sdk\"",
+  "signatures": [
+    "export type MiddlewareResult = ContinueResult | RejectResult;"
+  ],
+  "links": {
+    "ContinueResult": "/docs/api/sdk/ContinueResult",
+    "RejectResult": "/docs/api/sdk/RejectResult"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

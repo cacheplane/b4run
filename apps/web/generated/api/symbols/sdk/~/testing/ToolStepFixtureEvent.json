@@ -1,0 +1,94 @@
+{
+  "id": "@b4run/sdk/testing#ToolStepFixtureEvent",
+  "name": "ToolStepFixtureEvent",
+  "importPath": "@b4run/sdk/testing",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/~/testing/ToolStepFixtureEvent",
+  "file": "symbols/sdk/~/testing/ToolStepFixtureEvent.json",
+  "source": "packages/sdk/src/testing/fold-tool-step-events.ts",
+  "summary": "A structural subset of an AG-UI event: a type string plus the fields the tool-step contract reads. Declared here so the SDK needs no @ag-ui/core.",
+  "usage": "Describe one AG-UI event in a fixture.",
+  "typeOnly": true,
+  "importStatement": "import type { ToolStepFixtureEvent } from \"@b4run/sdk/testing\"",
+  "signatures": [
+    "export interface ToolStepFixtureEvent {\n  readonly content?: string;\n  readonly error?: string;\n  readonly messageId?: string;\n  readonly metadata?: Readonly<Record<string, unknown>>;\n  readonly name?: string;\n  readonly outcome?: string | {\n          readonly type: string;\n          readonly interrupts?: readonly {\n              readonly id: string;\n              readonly reason?: string;\n              readonly toolCallId?: string;\n          }[];\n          readonly pendingToolCallIds?: readonly string[];\n      };\n  readonly pendingToolCallIds?: readonly string[];\n  readonly timestamp?: number;\n  readonly toolCallId?: string;\n  readonly toolCallName?: string;\n  readonly type: string;\n  readonly value?: unknown;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "content",
+      "anchor": "member-content",
+      "signature": "readonly content?: string;",
+      "description": ""
+    },
+    {
+      "name": "error",
+      "anchor": "member-error",
+      "signature": "readonly error?: string;",
+      "description": "`TOOL_CALL_RESULT` error text: the call threw."
+    },
+    {
+      "name": "messageId",
+      "anchor": "member-messageId",
+      "signature": "readonly messageId?: string;",
+      "description": ""
+    },
+    {
+      "name": "metadata",
+      "anchor": "member-metadata",
+      "signature": "readonly metadata?: Readonly<Record<string, unknown>>;",
+      "description": "Tool-call and message metadata, keyed by `b4.step` / `b4.answer`."
+    },
+    {
+      "name": "name",
+      "anchor": "member-name",
+      "signature": "readonly name?: string;",
+      "description": "`CUSTOM` event name."
+    },
+    {
+      "name": "outcome",
+      "anchor": "member-outcome",
+      "signature": "readonly outcome?: string | {\n        readonly type: string;\n        readonly interrupts?: readonly {\n            readonly id: string;\n            readonly reason?: string;\n            readonly toolCallId?: string;\n        }[];\n        readonly pendingToolCallIds?: readonly string[];\n    };",
+      "description": "`RUN_FINISHED` outcome, as a type string or `{ type, interrupts?, pendingToolCallIds? }`."
+    },
+    {
+      "name": "pendingToolCallIds",
+      "anchor": "member-pendingToolCallIds",
+      "signature": "readonly pendingToolCallIds?: readonly string[];",
+      "description": "Calls still waiting on an interrupt; they stay open when the run finishes."
+    },
+    {
+      "name": "timestamp",
+      "anchor": "member-timestamp",
+      "signature": "readonly timestamp?: number;",
+      "description": "Epoch ms; the settle time for `RUN_ERROR` and `RUN_FINISHED`."
+    },
+    {
+      "name": "toolCallId",
+      "anchor": "member-toolCallId",
+      "signature": "readonly toolCallId?: string;",
+      "description": ""
+    },
+    {
+      "name": "toolCallName",
+      "anchor": "member-toolCallName",
+      "signature": "readonly toolCallName?: string;",
+      "description": ""
+    },
+    {
+      "name": "type",
+      "anchor": "member-type",
+      "signature": "readonly type: string;",
+      "description": ""
+    },
+    {
+      "name": "value",
+      "anchor": "member-value",
+      "signature": "readonly value?: unknown;",
+      "description": "`CUSTOM` event value."
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

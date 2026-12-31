@@ -1,0 +1,34 @@
+{
+  "id": "@b4run/memory#resolveBrowseOrder",
+  "name": "resolveBrowseOrder",
+  "importPath": "@b4run/memory",
+  "kind": "Function",
+  "href": "/docs/api/memory/resolveBrowseOrder",
+  "file": "symbols/memory/resolveBrowseOrder.json",
+  "source": "packages/memory/src/browse-order.ts",
+  "summary": "Normalize requested browse ordering.",
+  "typeOnly": false,
+  "importStatement": "import { resolveBrowseOrder } from \"@b4run/memory\"",
+  "signatures": [
+    "export declare function resolveBrowseOrder(orderBy?: readonly BrowseSortEntry[]): readonly ResolvedBrowseSort[];"
+  ],
+  "links": {
+    "BrowseSortEntry": "/docs/api/memory/BrowseSortEntry",
+    "ResolvedBrowseSort": "/docs/api/memory/ResolvedBrowseSort"
+  },
+  "parameters": [
+    {
+      "name": "orderBy",
+      "optional": true,
+      "type": "readonly BrowseSortEntry[]",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "readonly ResolvedBrowseSort[]",
+  "examples": [],
+  "throws": [],
+  "aliases": [
+    "/docs/api/memory/~/browse/resolveBrowseOrder"
+  ]
+}

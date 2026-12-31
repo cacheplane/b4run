@@ -1,0 +1,37 @@
+{
+  "id": "@b4run/ag-ui/react#SourceChips",
+  "name": "SourceChips",
+  "importPath": "@b4run/ag-ui/react",
+  "kind": "Function",
+  "href": "/docs/api/ag-ui/~/react/SourceChips",
+  "file": "symbols/ag-ui/~/react/SourceChips.json",
+  "source": "packages/ag-ui/src/react/activity/SourceChips.tsx",
+  "summary": "File or URL chips from a step's sources (spec §3), with \"+N\" overflow.",
+  "usage": "File or URL chips from a step's sources, with \"+N\" overflow.",
+  "typeOnly": false,
+  "importStatement": "import { SourceChips } from \"@b4run/ag-ui/react\"",
+  "signatures": [
+    "export declare function SourceChips(input: SourceChipsProps): ReactElement | null;"
+  ],
+  "links": {
+    "SourceChipsProps": "/docs/api/ag-ui/~/react/SourceChipsProps"
+  },
+  "parameters": [
+    {
+      "name": "{ sources, limit }",
+      "optional": false,
+      "type": "",
+      "description": ""
+    },
+    {
+      "name": "input",
+      "optional": false,
+      "type": "SourceChipsProps",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "ReactElement | null",
+  "examples": [],
+  "throws": []
+}

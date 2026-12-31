@@ -1,0 +1,28 @@
+{
+  "id": "@b4run/core#isRouteGroupSegment",
+  "name": "isRouteGroupSegment",
+  "importPath": "@b4run/core",
+  "kind": "Function",
+  "href": "/docs/api/core/isRouteGroupSegment",
+  "file": "symbols/core/isRouteGroupSegment.json",
+  "source": "packages/core/src/discovery/route-segments.ts",
+  "summary": "Test whether a route segment is a group.",
+  "typeOnly": false,
+  "importStatement": "import { isRouteGroupSegment } from \"@b4run/core\"",
+  "signatures": [
+    "export declare function isRouteGroupSegment(segment: string): boolean;"
+  ],
+  "links": {},
+  "parameters": [
+    {
+      "name": "segment",
+      "optional": false,
+      "type": "string",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "boolean",
+  "examples": [],
+  "throws": []
+}

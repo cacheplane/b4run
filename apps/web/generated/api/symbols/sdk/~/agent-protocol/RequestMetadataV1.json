@@ -1,0 +1,41 @@
+{
+  "id": "@b4run/sdk/agent-protocol#RequestMetadataV1",
+  "name": "RequestMetadataV1",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/~/agent-protocol/RequestMetadataV1",
+  "file": "symbols/sdk/~/agent-protocol/RequestMetadataV1.json",
+  "source": "packages/sdk/src/agent-protocol/metadata.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { RequestMetadataV1 } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export interface RequestMetadataV1 {\n  readonly expected?: {\n          readonly generation?: CanonicalId;\n          readonly runId?: CanonicalId;\n          readonly pausedGeneration?: CanonicalId;\n      };\n  readonly submissionId?: CanonicalId;\n  readonly v: 1;\n}"
+  ],
+  "links": {
+    "CanonicalId": "/docs/api/sdk/~/agent-protocol/CanonicalId"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "expected",
+      "anchor": "member-expected",
+      "signature": "readonly expected?: {\n        readonly generation?: CanonicalId;\n        readonly runId?: CanonicalId;\n        readonly pausedGeneration?: CanonicalId;\n    };",
+      "description": ""
+    },
+    {
+      "name": "submissionId",
+      "anchor": "member-submissionId",
+      "signature": "readonly submissionId?: CanonicalId;",
+      "description": ""
+    },
+    {
+      "name": "v",
+      "anchor": "member-v",
+      "signature": "readonly v: 1;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

@@ -1,0 +1,20 @@
+{
+  "id": "@b4run/sdk/agent-protocol#AspAgentStatus",
+  "name": "AspAgentStatus",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/AspAgentStatus",
+  "file": "symbols/sdk/~/agent-protocol/AspAgentStatus.json",
+  "source": "packages/sdk/src/agent-protocol/types.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { AspAgentStatus } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type AspAgentStatus = \"started\" | \"running\" | \"completed\" | \"failed\" | \"interrupted\";"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

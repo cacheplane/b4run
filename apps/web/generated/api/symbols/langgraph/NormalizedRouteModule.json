@@ -1,0 +1,45 @@
+{
+  "id": "@b4run/langgraph#NormalizedRouteModule",
+  "name": "NormalizedRouteModule",
+  "importPath": "@b4run/langgraph",
+  "kind": "Interface",
+  "href": "/docs/api/langgraph/NormalizedRouteModule",
+  "file": "symbols/langgraph/NormalizedRouteModule.json",
+  "source": "packages/langgraph/src/route-module.ts",
+  "summary": "Describe the normalized kind, entry, and config.",
+  "typeOnly": true,
+  "importStatement": "import type { NormalizedRouteModule } from \"@b4run/langgraph\"",
+  "signatures": [
+    "export interface NormalizedRouteModule<TEntry = unknown> {\n  readonly config: RouteConfig;\n  readonly entry: TEntry;\n  readonly kind: RouteKind;\n}"
+  ],
+  "links": {
+    "RouteKind": "/docs/api/langgraph/RouteKind",
+    "RouteConfig": "/docs/api/langgraph/RouteConfig"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "config",
+      "anchor": "member-config",
+      "signature": "readonly config: RouteConfig;",
+      "description": ""
+    },
+    {
+      "name": "entry",
+      "anchor": "member-entry",
+      "signature": "readonly entry: TEntry;",
+      "description": ""
+    },
+    {
+      "name": "kind",
+      "anchor": "member-kind",
+      "signature": "readonly kind: RouteKind;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": [],
+  "aliases": [
+    "/docs/api/langgraph/~/route-module/NormalizedRouteModule"
+  ]
+}

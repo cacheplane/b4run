@@ -1,0 +1,22 @@
+{
+  "id": "@b4run/core#GuardedSubagentResult",
+  "name": "GuardedSubagentResult",
+  "importPath": "@b4run/core",
+  "kind": "TypeAlias",
+  "href": "/docs/api/core/GuardedSubagentResult",
+  "file": "symbols/core/GuardedSubagentResult.json",
+  "source": "packages/core/src/subagents/policy.ts",
+  "summary": "Represent a gated subagent result.",
+  "typeOnly": true,
+  "importStatement": "import type { GuardedSubagentResult } from \"@b4run/core\"",
+  "signatures": [
+    "export type GuardedSubagentResult<T> = {\n    readonly ok: true;\n    readonly entry: ResolvedSubagent;\n    readonly value: T;\n} | {\n    readonly ok: false;\n    readonly code: \"B4_E3002\" | \"B4_E5003\";\n    readonly message: string;\n};"
+  ],
+  "links": {
+    "ResolvedSubagent": "/docs/api/core/ResolvedSubagent"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

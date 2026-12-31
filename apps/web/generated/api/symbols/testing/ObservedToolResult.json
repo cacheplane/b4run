@@ -1,0 +1,45 @@
+{
+  "id": "@b4run/testing#ObservedToolResult",
+  "name": "ObservedToolResult",
+  "importPath": "@b4run/testing",
+  "kind": "Interface",
+  "href": "/docs/api/testing/ObservedToolResult",
+  "file": "symbols/testing/ObservedToolResult.json",
+  "source": "packages/testing/src/run-result.ts",
+  "summary": "Describe an observed tool result.",
+  "typeOnly": true,
+  "importStatement": "import type { ObservedToolResult } from \"@b4run/testing\"",
+  "signatures": [
+    "export interface ObservedToolResult {\n  readonly content: unknown;\n  readonly isError: boolean;\n  readonly name: string;\n  readonly status?: \"error\" | \"success\";\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "content",
+      "anchor": "member-content",
+      "signature": "readonly content: unknown;",
+      "description": "The tool result content (string when the tool returned text/JSON)."
+    },
+    {
+      "name": "isError",
+      "anchor": "member-isError",
+      "signature": "readonly isError: boolean;",
+      "description": "True when the tool reported an error (status === \"error\")."
+    },
+    {
+      "name": "name",
+      "anchor": "member-name",
+      "signature": "readonly name: string;",
+      "description": ""
+    },
+    {
+      "name": "status",
+      "anchor": "member-status",
+      "signature": "readonly status?: \"error\" | \"success\";",
+      "description": "LangChain ToolMessage status, when present."
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

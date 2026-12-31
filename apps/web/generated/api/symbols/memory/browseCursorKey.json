@@ -1,0 +1,42 @@
+{
+  "id": "@b4run/memory#browseCursorKey",
+  "name": "browseCursorKey",
+  "importPath": "@b4run/memory",
+  "kind": "Function",
+  "href": "/docs/api/memory/browseCursorKey",
+  "file": "symbols/memory/browseCursorKey.json",
+  "source": "packages/memory/src/browse-cursor.ts",
+  "summary": "The raw stored values of record for the ordered fields, in order.",
+  "usage": "Build a cursor comparison key.",
+  "typeOnly": false,
+  "importStatement": "import { browseCursorKey } from \"@b4run/memory\"",
+  "signatures": [
+    "export declare function browseCursorKey(record: MemoryRecord, order: readonly ResolvedBrowseSort[]): readonly BrowseCursorValue[];"
+  ],
+  "links": {
+    "MemoryRecord": "/docs/api/memory/MemoryRecord",
+    "ResolvedBrowseSort": "/docs/api/memory/ResolvedBrowseSort",
+    "BrowseCursorValue": "/docs/api/memory/BrowseCursorValue"
+  },
+  "parameters": [
+    {
+      "name": "record",
+      "optional": false,
+      "type": "MemoryRecord",
+      "description": ""
+    },
+    {
+      "name": "order",
+      "optional": false,
+      "type": "readonly ResolvedBrowseSort[]",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "readonly BrowseCursorValue[]",
+  "examples": [],
+  "throws": [],
+  "aliases": [
+    "/docs/api/memory/~/browse/browseCursorKey"
+  ]
+}

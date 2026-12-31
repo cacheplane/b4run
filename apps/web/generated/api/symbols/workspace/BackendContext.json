@@ -1,0 +1,34 @@
+{
+  "id": "@b4run/workspace#BackendContext",
+  "name": "BackendContext",
+  "importPath": "@b4run/workspace",
+  "kind": "Interface",
+  "href": "/docs/api/workspace/BackendContext",
+  "file": "symbols/workspace/BackendContext.json",
+  "source": "packages/workspace/src/types.ts",
+  "summary": "Workspace backend type interfaces. Backends are plain objects implementing these interfaces. The workspace capability calls into them to perform filesystem reads, writes, listings, and shell command execution. Defaults (localFilesystem, localExec) ship in this package; users can provide their own implementations via b4.config.ts.",
+  "usage": "Carry cancellation and the active workspace root.",
+  "typeOnly": true,
+  "importStatement": "import type { BackendContext } from \"@b4run/workspace\"",
+  "signatures": [
+    "export interface BackendContext {\n  readonly signal: AbortSignal;\n  readonly workspaceRoot: string;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "signal",
+      "anchor": "member-signal",
+      "signature": "readonly signal: AbortSignal;",
+      "description": "Aborts when the parent agent run is cancelled."
+    },
+    {
+      "name": "workspaceRoot",
+      "anchor": "member-workspaceRoot",
+      "signature": "readonly workspaceRoot: string;",
+      "description": "Absolute filesystem path of the route's workspace directory."
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

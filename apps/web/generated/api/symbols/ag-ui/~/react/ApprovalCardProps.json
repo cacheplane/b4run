@@ -1,0 +1,54 @@
+{
+  "id": "@b4run/ag-ui/react#ApprovalCardProps",
+  "name": "ApprovalCardProps",
+  "importPath": "@b4run/ag-ui/react",
+  "kind": "Interface",
+  "href": "/docs/api/ag-ui/~/react/ApprovalCardProps",
+  "file": "symbols/ag-ui/~/react/ApprovalCardProps.json",
+  "source": "packages/ag-ui/src/react/activity/ApprovalCard.tsx",
+  "summary": "Props for ApprovalCard: the approval, the agent's name, the gated step's label and the decision callback.",
+  "typeOnly": true,
+  "importStatement": "import type { ApprovalCardProps } from \"@b4run/ag-ui/react\"",
+  "signatures": [
+    "export interface ApprovalCardProps {\n  readonly agent: string;\n  readonly approval: ApprovalView;\n  readonly fields?: Readonly<Record<string, string>> | undefined;\n  readonly label: string;\n  readonly onDecide: (decision: ApprovalDecision) => Promise<void> | void;\n}"
+  ],
+  "links": {
+    "ApprovalView": "/docs/api/ag-ui/~/view/ApprovalView",
+    "ApprovalDecision": "/docs/api/ag-ui/~/react/ApprovalDecision"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "agent",
+      "anchor": "member-agent",
+      "signature": "readonly agent: string;",
+      "description": "\"The agent\" for the root run, the subagent's name otherwise (spec §3.2)."
+    },
+    {
+      "name": "approval",
+      "anchor": "member-approval",
+      "signature": "readonly approval: ApprovalView;",
+      "description": ""
+    },
+    {
+      "name": "fields",
+      "anchor": "member-fields",
+      "signature": "readonly fields?: Readonly<Record<string, string>> | undefined;",
+      "description": "The gated tool's `fields` override (`ApprovalPrompt.fields`): readable argument names."
+    },
+    {
+      "name": "label",
+      "anchor": "member-label",
+      "signature": "readonly label: string;",
+      "description": "The gated step's running label, lower-cased by the caller: \"run a command\"."
+    },
+    {
+      "name": "onDecide",
+      "anchor": "member-onDecide",
+      "signature": "readonly onDecide: (decision: ApprovalDecision) => Promise<void> | void;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

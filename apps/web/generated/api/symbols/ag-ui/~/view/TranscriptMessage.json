@@ -1,0 +1,21 @@
+{
+  "id": "@b4run/ag-ui/view#TranscriptMessage",
+  "name": "TranscriptMessage",
+  "importPath": "@b4run/ag-ui/view",
+  "kind": "TypeAlias",
+  "href": "/docs/api/ag-ui/~/view/TranscriptMessage",
+  "file": "symbols/ag-ui/~/view/TranscriptMessage.json",
+  "source": "packages/ag-ui/src/view/activity-lookup.ts",
+  "summary": "The parts of a transcript message the turn lookup reads: an id, a role and the assistant's tool calls, either as AG-UI spells them (toolCalls, as on AG-UI's Message) or as a bare id list (toolCallIds), the shape some chat hosts keep. toolCallIds is read only when toolCalls is absent.",
+  "usage": "What `turnForMessage` reads of a message: id, role and the assistant's tool calls, as `toolCalls: { id }[]` (AG-UI's `Message` fits) or as `toolCallIds: string[]`; `toolCallIds` is read only when `toolCalls` is absent.",
+  "typeOnly": true,
+  "importStatement": "import type { TranscriptMessage } from \"@b4run/ag-ui/view\"",
+  "signatures": [
+    "export type TranscriptMessage = {\n    readonly id: string;\n    readonly role: string;\n    readonly toolCalls?: ReadonlyArray<{\n        readonly id: string;\n    }> | undefined;\n} | {\n    readonly id: string;\n    readonly role: string;\n    readonly toolCallIds?: readonly string[] | undefined;\n};"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

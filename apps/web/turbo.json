@@ -3,6 +3,14 @@
   "extends": ["//"],
   "tasks": {
     "build": {
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/packages/*/src/**",
+        "$TURBO_ROOT$/packages/*/package.json",
+        "$TURBO_ROOT$/packages/*/tsconfig*.json",
+        "$TURBO_ROOT$/scripts/lib/**",
+        "$TURBO_ROOT$/pnpm-lock.yaml"
+      ],
       "env": [
         "B4_CALL_URL",
         "GROWTH_DATABASE_URL",

@@ -1,0 +1,22 @@
+{
+  "id": "@b4run/ag-ui/react#Chevron",
+  "name": "Chevron",
+  "importPath": "@b4run/ag-ui/react",
+  "kind": "Function",
+  "href": "/docs/api/ag-ui/~/react/Chevron",
+  "file": "symbols/ag-ui/~/react/Chevron.json",
+  "source": "packages/ag-ui/src/react/activity/icons.tsx",
+  "summary": "The disclosure chevron; CSS rotates it 90° when open.",
+  "usage": "The disclosure chevron.",
+  "typeOnly": false,
+  "importStatement": "import { Chevron } from \"@b4run/ag-ui/react\"",
+  "signatures": [
+    "export declare function Chevron(): ReactElement;"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "returns": "ReactElement",
+  "examples": [],
+  "throws": []
+}

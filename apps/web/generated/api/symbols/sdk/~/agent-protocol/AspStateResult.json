@@ -1,0 +1,25 @@
+{
+  "id": "@b4run/sdk/agent-protocol#AspStateResult",
+  "name": "AspStateResult",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/AspStateResult",
+  "file": "symbols/sdk/~/agent-protocol/AspStateResult.json",
+  "source": "packages/sdk/src/agent-protocol/types.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { AspStateResult } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type AspStateResult = AspStateGetResult | AspListCheckpointsResult | AspStateForkResult | AspEmptyResult;"
+  ],
+  "links": {
+    "AspStateGetResult": "/docs/api/sdk/~/agent-protocol/AspStateGetResult",
+    "AspListCheckpointsResult": "/docs/api/sdk/~/agent-protocol/AspListCheckpointsResult",
+    "AspStateForkResult": "/docs/api/sdk/~/agent-protocol/AspStateForkResult",
+    "AspEmptyResult": "/docs/api/sdk/~/agent-protocol/AspEmptyResult"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

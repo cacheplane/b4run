@@ -1,0 +1,29 @@
+{
+  "id": "@b4run/permissions#suggestedCommandPattern",
+  "name": "suggestedCommandPattern",
+  "importPath": "@b4run/permissions",
+  "kind": "Function",
+  "href": "/docs/api/permissions/suggestedCommandPattern",
+  "file": "symbols/permissions/suggestedCommandPattern.json",
+  "source": "packages/permissions/src/suggested-pattern.ts",
+  "summary": "Default suggested pattern for a shell command. Returns the first two whitespace-separated tokens.",
+  "usage": "Suggest the first two command tokens.",
+  "typeOnly": false,
+  "importStatement": "import { suggestedCommandPattern } from \"@b4run/permissions\"",
+  "signatures": [
+    "export declare function suggestedCommandPattern(command: string): string;"
+  ],
+  "links": {},
+  "parameters": [
+    {
+      "name": "command",
+      "optional": false,
+      "type": "string",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "string",
+  "examples": [],
+  "throws": []
+}

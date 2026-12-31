@@ -1,0 +1,83 @@
+{
+  "id": "@b4run/sdk/agent-protocol#RuntimeOperationAuthorityFacts",
+  "name": "RuntimeOperationAuthorityFacts",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/~/agent-protocol/RuntimeOperationAuthorityFacts",
+  "file": "symbols/sdk/~/agent-protocol/RuntimeOperationAuthorityFacts.json",
+  "source": "packages/sdk/src/agent-protocol/storage.ts",
+  "summary": "Minimal original-operation authority survives independently of Run payloads. Derived only from the canonical receipt; no resolved input/config or result.",
+  "typeOnly": true,
+  "importStatement": "import type { RuntimeOperationAuthorityFacts } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export interface RuntimeOperationAuthorityFacts {\n  readonly injectionAgent: unknown;\n  readonly method: unknown;\n  readonly namespace: unknown;\n  readonly namespaceGeneration: unknown;\n  readonly operationThreadId: unknown;\n  readonly permissionAgents: unknown;\n  readonly runAuthority: RuntimeRunAuthorityFacts | null;\n  readonly runId: string;\n  readonly targetRunId: unknown;\n  readonly turnId: string;\n}"
+  ],
+  "links": {
+    "RuntimeRunAuthorityFacts": "/docs/api/sdk/~/agent-protocol/RuntimeRunAuthorityFacts"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "injectionAgent",
+      "anchor": "member-injectionAgent",
+      "signature": "readonly injectionAgent: unknown;",
+      "description": ""
+    },
+    {
+      "name": "method",
+      "anchor": "member-method",
+      "signature": "readonly method: unknown;",
+      "description": ""
+    },
+    {
+      "name": "namespace",
+      "anchor": "member-namespace",
+      "signature": "readonly namespace: unknown;",
+      "description": ""
+    },
+    {
+      "name": "namespaceGeneration",
+      "anchor": "member-namespaceGeneration",
+      "signature": "readonly namespaceGeneration: unknown;",
+      "description": ""
+    },
+    {
+      "name": "operationThreadId",
+      "anchor": "member-operationThreadId",
+      "signature": "readonly operationThreadId: unknown;",
+      "description": ""
+    },
+    {
+      "name": "permissionAgents",
+      "anchor": "member-permissionAgents",
+      "signature": "readonly permissionAgents: unknown;",
+      "description": ""
+    },
+    {
+      "name": "runAuthority",
+      "anchor": "member-runAuthority",
+      "signature": "readonly runAuthority: RuntimeRunAuthorityFacts | null;",
+      "description": ""
+    },
+    {
+      "name": "runId",
+      "anchor": "member-runId",
+      "signature": "readonly runId: string;",
+      "description": ""
+    },
+    {
+      "name": "targetRunId",
+      "anchor": "member-targetRunId",
+      "signature": "readonly targetRunId: unknown;",
+      "description": ""
+    },
+    {
+      "name": "turnId",
+      "anchor": "member-turnId",
+      "signature": "readonly turnId: string;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

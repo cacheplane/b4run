@@ -1,0 +1,41 @@
+{
+  "id": "@b4run/ag-ui/react#useDisclosure",
+  "name": "useDisclosure",
+  "importPath": "@b4run/ag-ui/react",
+  "kind": "Function",
+  "href": "/docs/api/ag-ui/~/react/useDisclosure",
+  "file": "symbols/ag-ui/~/react/useDisclosure.json",
+  "source": "packages/ag-ui/src/react/activity/Disclosure.tsx",
+  "summary": "Open/closed per spec §3.1, the shared rule in @b4run/ag-ui/view (observeDisclosure): automation decides until the user toggles, and the user's choice holds until the item becomes live again — where \"again\" means a *different* presentation of it. Pass resetKey (a step's startedAt) so a call that goes awaiting → running under the same key never closes what the user opened. Without a key, every rise of live clears the choice.",
+  "usage": "The open/closed rule: automation decides until the user toggles; the user wins until the item is live again.",
+  "typeOnly": false,
+  "importStatement": "import { useDisclosure } from \"@b4run/ag-ui/react\"",
+  "signatures": [
+    "export declare function useDisclosure(autoOpen: boolean, live: boolean, resetKey?: unknown): {\n    open: boolean;\n    toggle: () => void;\n};"
+  ],
+  "links": {},
+  "parameters": [
+    {
+      "name": "autoOpen",
+      "optional": false,
+      "type": "boolean",
+      "description": ""
+    },
+    {
+      "name": "live",
+      "optional": false,
+      "type": "boolean",
+      "description": ""
+    },
+    {
+      "name": "resetKey",
+      "optional": true,
+      "type": "unknown",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "{\n    open: boolean;\n    toggle: () => void;\n}",
+  "examples": [],
+  "throws": []
+}

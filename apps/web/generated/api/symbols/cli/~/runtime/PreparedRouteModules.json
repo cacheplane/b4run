@@ -1,0 +1,49 @@
+{
+  "id": "@b4run/cli/runtime#PreparedRouteModules",
+  "name": "PreparedRouteModules",
+  "importPath": "@b4run/cli/runtime",
+  "kind": "Interface",
+  "href": "/docs/api/cli/~/runtime/PreparedRouteModules",
+  "file": "symbols/cli/~/runtime/PreparedRouteModules.json",
+  "source": "packages/cli/src/lib/runtime/execute-route-core.ts",
+  "summary": "The per-route module payload: everything prepareRouteExecution loads from disk that is stable for the process lifetime. Loaded lazily on a route's first request and cached per process; the dev child restart (tool/state/ reducer/route edits) is the invalidation. PR 2 (static wiring) pre-seeds this cache from a generated manifest via seedPreparedRouteModules — a fully-populated entry short-circuits every dynamic load below.",
+  "usage": "Hold prepared modules for a route.",
+  "typeOnly": true,
+  "importStatement": "import type { PreparedRouteModules } from \"@b4run/cli/runtime\"",
+  "signatures": [
+    "export interface PreparedRouteModules {\n  readonly memory: LoadedRouteMemory | null;\n  readonly module: NormalizedRouteModule;\n  readonly stateFields: readonly ResolvedStateField[] | undefined;\n  readonly tools: readonly DiscoveredToolDefinition[];\n}"
+  ],
+  "links": {
+    "NormalizedRouteModule": "/docs/api/core/NormalizedRouteModule",
+    "ResolvedStateField": "/docs/api/core/ResolvedStateField"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "memory",
+      "anchor": "member-memory",
+      "signature": "readonly memory: LoadedRouteMemory | null;",
+      "description": "The route's memory.ts descriptor, or null when none exists."
+    },
+    {
+      "name": "module",
+      "anchor": "member-module",
+      "signature": "readonly module: NormalizedRouteModule;",
+      "description": "Normalized route module (kind + entry), from `normalizeRouteModule`."
+    },
+    {
+      "name": "stateFields",
+      "anchor": "member-stateFields",
+      "signature": "readonly stateFields: readonly ResolvedStateField[] | undefined;",
+      "description": "Resolved state.ts fields (agent routes only; undefined otherwise)."
+    },
+    {
+      "name": "tools",
+      "anchor": "member-tools",
+      "signature": "readonly tools: readonly DiscoveredToolDefinition[];",
+      "description": "Discovered tool definitions with generated `tools.json` schemas already\ninjected — the exact pre-capability, pre-wrap set `prepareRouteExecution`\nderives per request today. Never mutated downstream (all later stages\nproduce new arrays)."
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

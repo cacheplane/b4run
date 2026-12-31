@@ -1,0 +1,51 @@
+{
+  "id": "@b4run/sdk#ConstraintContext",
+  "name": "ConstraintContext",
+  "importPath": "@b4run/sdk",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/ConstraintContext",
+  "file": "symbols/sdk/ConstraintContext.json",
+  "source": "packages/sdk/src/agent.ts",
+  "summary": "Describe the live context passed to a tool constraint.",
+  "typeOnly": true,
+  "importStatement": "import type { ConstraintContext } from \"@b4run/sdk\"",
+  "signatures": [
+    "export interface ConstraintContext {\n  readonly params?: Readonly<Record<string, string>>;\n  readonly routeId: string;\n  readonly signal: AbortSignal;\n  readonly threadId?: string;\n  readonly toolName: string;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "params",
+      "anchor": "member-params",
+      "signature": "readonly params?: Readonly<Record<string, string>>;",
+      "description": "Route params in scope (e.g. tenant) when the route is parameterized."
+    },
+    {
+      "name": "routeId",
+      "anchor": "member-routeId",
+      "signature": "readonly routeId: string;",
+      "description": ""
+    },
+    {
+      "name": "signal",
+      "anchor": "member-signal",
+      "signature": "readonly signal: AbortSignal;",
+      "description": ""
+    },
+    {
+      "name": "threadId",
+      "anchor": "member-threadId",
+      "signature": "readonly threadId?: string;",
+      "description": ""
+    },
+    {
+      "name": "toolName",
+      "anchor": "member-toolName",
+      "signature": "readonly toolName: string;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

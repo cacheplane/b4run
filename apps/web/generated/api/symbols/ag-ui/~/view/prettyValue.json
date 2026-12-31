@@ -1,0 +1,29 @@
+{
+  "id": "@b4run/ag-ui/view#prettyValue",
+  "name": "prettyValue",
+  "importPath": "@b4run/ag-ui/view",
+  "kind": "Function",
+  "href": "/docs/api/ag-ui/~/view/prettyValue",
+  "file": "symbols/ag-ui/~/view/prettyValue.json",
+  "source": "packages/ag-ui/src/view/activity-format.ts",
+  "summary": "JSON pretty-printed with two spaces; anything else (or invalid JSON) as-is. Never throws.",
+  "usage": "JSON pretty-printed with two spaces; any other text as-is. Never throws.",
+  "typeOnly": false,
+  "importStatement": "import { prettyValue } from \"@b4run/ag-ui/view\"",
+  "signatures": [
+    "export declare function prettyValue(text: string): string;"
+  ],
+  "links": {},
+  "parameters": [
+    {
+      "name": "text",
+      "optional": false,
+      "type": "string",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "string",
+  "examples": [],
+  "throws": []
+}

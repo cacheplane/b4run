@@ -4,8 +4,8 @@ import { tmpdir } from "node:os"
 import { dirname, join, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 import { describe, expect, it } from "vitest"
-
 import { renderB4Types } from "../../../../../packages/core/src/typegen/render-route-types"
+import { withOwnershipTables } from "../../../lib/api/markdown.mjs"
 import { STATIC_SEO_PAGES } from "../../seo/registry"
 import {
   API_BEHAVIOR_CONTRACTS,
@@ -168,7 +168,7 @@ function compatibilityRow(cells: readonly string[]): string {
 
 function foundationalContent(slug: string): string {
   const path = join(REPO_ROOT, "apps/web/content/docs/api", `${slug}.mdx`)
-  return existsSync(path) ? readFileSync(path, "utf8") : ""
+  return existsSync(path) ? withOwnershipTables(readFileSync(path, "utf8")) : ""
 }
 
 function foundationalWrapper(slug: string): string {

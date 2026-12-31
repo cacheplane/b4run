@@ -1,0 +1,21 @@
+{
+  "id": "@b4run/evals#Score",
+  "name": "Score",
+  "importPath": "@b4run/evals",
+  "kind": "TypeAlias",
+  "href": "/docs/api/evals/Score",
+  "file": "symbols/evals/Score.json",
+  "source": "packages/evals/src/types.ts",
+  "summary": "A scorer may return a 0..1 number, a boolean, or a rich verdict.",
+  "usage": "Name accepted scorer output.",
+  "typeOnly": true,
+  "importStatement": "import type { Score } from \"@b4run/evals\"",
+  "signatures": [
+    "export type Score = number | boolean | {\n    readonly score: number;\n    readonly label?: string;\n    readonly reason?: string;\n};"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

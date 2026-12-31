@@ -1,0 +1,59 @@
+{
+  "id": "@b4run/sdk/agent-protocol#RuntimeCheckpointLineage",
+  "name": "RuntimeCheckpointLineage",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/~/agent-protocol/RuntimeCheckpointLineage",
+  "file": "symbols/sdk/~/agent-protocol/RuntimeCheckpointLineage.json",
+  "source": "packages/sdk/src/agent-protocol/storage.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { RuntimeCheckpointLineage } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export interface RuntimeCheckpointLineage {\n  readonly checkpointId: string;\n  readonly generation: string;\n  readonly namespace: Namespace;\n  readonly protectedMetadata: Readonly<Record<string, unknown>>;\n  readonly runId: string | null;\n  readonly threadId: string;\n}"
+  ],
+  "links": {
+    "Namespace": "/docs/api/sdk/~/agent-protocol/Namespace"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "checkpointId",
+      "anchor": "member-checkpointId",
+      "signature": "readonly checkpointId: string;",
+      "description": ""
+    },
+    {
+      "name": "generation",
+      "anchor": "member-generation",
+      "signature": "readonly generation: string;",
+      "description": ""
+    },
+    {
+      "name": "namespace",
+      "anchor": "member-namespace",
+      "signature": "readonly namespace: Namespace;",
+      "description": ""
+    },
+    {
+      "name": "protectedMetadata",
+      "anchor": "member-protectedMetadata",
+      "signature": "readonly protectedMetadata: Readonly<Record<string, unknown>>;",
+      "description": ""
+    },
+    {
+      "name": "runId",
+      "anchor": "member-runId",
+      "signature": "readonly runId: string | null;",
+      "description": ""
+    },
+    {
+      "name": "threadId",
+      "anchor": "member-threadId",
+      "signature": "readonly threadId: string;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

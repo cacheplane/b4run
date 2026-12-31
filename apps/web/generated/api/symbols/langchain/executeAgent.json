@@ -1,0 +1,28 @@
+{
+  "id": "@b4run/langchain#executeAgent",
+  "name": "executeAgent",
+  "importPath": "@b4run/langchain",
+  "kind": "Function",
+  "href": "/docs/api/langchain/executeAgent",
+  "file": "symbols/langchain/executeAgent.json",
+  "source": "packages/langchain/src/agent-adapter.ts",
+  "summary": "Consume an agent stream and return its completed output.",
+  "typeOnly": false,
+  "importStatement": "import { executeAgent } from \"@b4run/langchain\"",
+  "signatures": [
+    "export declare function executeAgent(options: AgentOptions): Promise<unknown>;"
+  ],
+  "links": {},
+  "parameters": [
+    {
+      "name": "options",
+      "optional": false,
+      "type": "AgentOptions",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "Promise<unknown>",
+  "examples": [],
+  "throws": []
+}

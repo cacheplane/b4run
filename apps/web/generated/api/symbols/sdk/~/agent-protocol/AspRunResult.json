@@ -1,0 +1,20 @@
+{
+  "id": "@b4run/sdk/agent-protocol#AspRunResult",
+  "name": "AspRunResult",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/AspRunResult",
+  "file": "symbols/sdk/~/agent-protocol/AspRunResult.json",
+  "source": "packages/sdk/src/agent-protocol/types.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { AspRunResult } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type AspRunResult = {\n    readonly runId?: string;\n};"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

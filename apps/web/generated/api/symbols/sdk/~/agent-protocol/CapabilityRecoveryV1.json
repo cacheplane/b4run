@@ -1,0 +1,69 @@
+{
+  "id": "@b4run/sdk/agent-protocol#CapabilityRecoveryV1",
+  "name": "CapabilityRecoveryV1",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/~/agent-protocol/CapabilityRecoveryV1",
+  "file": "symbols/sdk/~/agent-protocol/CapabilityRecoveryV1.json",
+  "source": "packages/sdk/src/agent-protocol/metadata.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { CapabilityRecoveryV1 } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export interface CapabilityRecoveryV1 {\n  readonly eventEnvelope: \"b4\";\n  readonly historyMetadata: \"b4\";\n  readonly receiptSecondsAfterSettlement: number;\n  readonly replayBytes: number;\n  readonly replaySeconds: number;\n  readonly resultSecondsAfterTemporaryCleanup: number;\n  readonly threadMetadata: \"b4\";\n  readonly v: 1;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "eventEnvelope",
+      "anchor": "member-eventEnvelope",
+      "signature": "readonly eventEnvelope: \"b4\";",
+      "description": ""
+    },
+    {
+      "name": "historyMetadata",
+      "anchor": "member-historyMetadata",
+      "signature": "readonly historyMetadata: \"b4\";",
+      "description": ""
+    },
+    {
+      "name": "receiptSecondsAfterSettlement",
+      "anchor": "member-receiptSecondsAfterSettlement",
+      "signature": "readonly receiptSecondsAfterSettlement: number;",
+      "description": ""
+    },
+    {
+      "name": "replayBytes",
+      "anchor": "member-replayBytes",
+      "signature": "readonly replayBytes: number;",
+      "description": ""
+    },
+    {
+      "name": "replaySeconds",
+      "anchor": "member-replaySeconds",
+      "signature": "readonly replaySeconds: number;",
+      "description": ""
+    },
+    {
+      "name": "resultSecondsAfterTemporaryCleanup",
+      "anchor": "member-resultSecondsAfterTemporaryCleanup",
+      "signature": "readonly resultSecondsAfterTemporaryCleanup: number;",
+      "description": ""
+    },
+    {
+      "name": "threadMetadata",
+      "anchor": "member-threadMetadata",
+      "signature": "readonly threadMetadata: \"b4\";",
+      "description": ""
+    },
+    {
+      "name": "v",
+      "anchor": "member-v",
+      "signature": "readonly v: 1;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

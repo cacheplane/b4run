@@ -1,0 +1,35 @@
+{
+  "id": "@b4run/ag-ui/sse#encodeAgUiEvent",
+  "name": "encodeAgUiEvent",
+  "importPath": "@b4run/ag-ui/sse",
+  "kind": "Function",
+  "href": "/docs/api/ag-ui/~/sse/encodeAgUiEvent",
+  "file": "symbols/ag-ui/~/sse/encodeAgUiEvent.json",
+  "source": "packages/ag-ui/src/sse.ts",
+  "summary": "One AG-UI event as the bytes of the binding accept selects.",
+  "usage": "Encode one AG-UI event as the bytes of the binding `accept` selects: an SSE frame, or a length-prefixed protobuf frame.",
+  "typeOnly": false,
+  "importStatement": "import { encodeAgUiEvent } from \"@b4run/ag-ui/sse\"",
+  "signatures": [
+    "export declare function encodeAgUiEvent(event: BaseEvent, accept?: string): Uint8Array<ArrayBuffer>;"
+  ],
+  "links": {},
+  "parameters": [
+    {
+      "name": "event",
+      "optional": false,
+      "type": "BaseEvent",
+      "description": ""
+    },
+    {
+      "name": "accept",
+      "optional": true,
+      "type": "string",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "Uint8Array<ArrayBuffer>",
+  "examples": [],
+  "throws": []
+}

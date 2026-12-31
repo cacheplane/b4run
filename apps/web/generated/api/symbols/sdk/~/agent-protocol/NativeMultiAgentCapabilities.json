@@ -1,0 +1,22 @@
+{
+  "id": "@b4run/sdk/agent-protocol#NativeMultiAgentCapabilities",
+  "name": "NativeMultiAgentCapabilities",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/NativeMultiAgentCapabilities",
+  "file": "symbols/sdk/~/agent-protocol/NativeMultiAgentCapabilities.json",
+  "source": "packages/sdk/src/agent-protocol/types.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { NativeMultiAgentCapabilities } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type NativeMultiAgentCapabilities = {\n    readonly supported?: boolean;\n    readonly delegation?: boolean;\n    readonly handoffs?: boolean;\n    readonly subagents?: readonly NativeSubagentInfo[];\n};"
+  ],
+  "links": {
+    "NativeSubagentInfo": "/docs/api/sdk/~/agent-protocol/NativeSubagentInfo"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

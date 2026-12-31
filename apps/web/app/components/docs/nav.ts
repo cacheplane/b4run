@@ -261,3 +261,7 @@ export function siblingsFor(href: string): {
   if (idx < 0) return { prev: null, next: null }
   return { prev: pages[idx - 1] ?? null, next: pages[idx + 1] ?? null }
 }
+
+export function isApiPath(href: string) {
+  return href === "/docs/api" || href.startsWith("/docs/api/")
+}

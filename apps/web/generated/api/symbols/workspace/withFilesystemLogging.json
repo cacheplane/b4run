@@ -1,0 +1,31 @@
+{
+  "id": "@b4run/workspace#withFilesystemLogging",
+  "name": "withFilesystemLogging",
+  "importPath": "@b4run/workspace",
+  "kind": "Function",
+  "href": "/docs/api/workspace/withFilesystemLogging",
+  "file": "symbols/workspace/withFilesystemLogging.json",
+  "source": "packages/workspace/src/with-logging.ts",
+  "summary": "Log public filesystem calls while preserving optional capabilities.",
+  "typeOnly": false,
+  "importStatement": "import { withFilesystemLogging } from \"@b4run/workspace\"",
+  "signatures": [
+    "export declare function withFilesystemLogging(opts?: LoggingOptions): FilesystemMiddleware;"
+  ],
+  "links": {
+    "LoggingOptions": "/docs/api/workspace/LoggingOptions",
+    "FilesystemMiddleware": "/docs/api/workspace/FilesystemMiddleware"
+  },
+  "parameters": [
+    {
+      "name": "opts",
+      "optional": true,
+      "type": "LoggingOptions",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "FilesystemMiddleware",
+  "examples": [],
+  "throws": []
+}

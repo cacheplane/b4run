@@ -1,0 +1,23 @@
+{
+  "id": "@b4run/sdk#ToolDisplayIcon",
+  "name": "ToolDisplayIcon",
+  "importPath": "@b4run/sdk",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/ToolDisplayIcon",
+  "file": "symbols/sdk/ToolDisplayIcon.json",
+  "source": "packages/sdk/src/tool-display.ts",
+  "summary": "An opaque icon name; recommended names retain editor autocomplete.",
+  "usage": "Name an opaque icon string, with recommended names offered in autocomplete.",
+  "typeOnly": true,
+  "importStatement": "import type { ToolDisplayIcon } from \"@b4run/sdk\"",
+  "signatures": [
+    "export type ToolDisplayIcon = (typeof TOOL_DISPLAY_ICONS)[number] | (string & {});"
+  ],
+  "links": {
+    "TOOL_DISPLAY_ICONS": "/docs/api/sdk/TOOL_5fDISPLAY_5fICONS"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

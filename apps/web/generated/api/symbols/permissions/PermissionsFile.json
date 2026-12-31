@@ -1,0 +1,39 @@
+{
+  "id": "@b4run/permissions#PermissionsFile",
+  "name": "PermissionsFile",
+  "importPath": "@b4run/permissions",
+  "kind": "Interface",
+  "href": "/docs/api/permissions/PermissionsFile",
+  "file": "symbols/permissions/PermissionsFile.json",
+  "source": "packages/permissions/src/types.ts",
+  "summary": "Describe config and runtime permission maps.",
+  "typeOnly": true,
+  "importStatement": "import type { PermissionsFile } from \"@b4run/permissions\"",
+  "signatures": [
+    "export interface PermissionsFile {\n  readonly allow: Readonly<Record<string, readonly string[]>>;\n  readonly deny: Readonly<Record<string, readonly string[]>>;\n  readonly version: 1;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "allow",
+      "anchor": "member-allow",
+      "signature": "readonly allow: Readonly<Record<string, readonly string[]>>;",
+      "description": ""
+    },
+    {
+      "name": "deny",
+      "anchor": "member-deny",
+      "signature": "readonly deny: Readonly<Record<string, readonly string[]>>;",
+      "description": ""
+    },
+    {
+      "name": "version",
+      "anchor": "member-version",
+      "signature": "readonly version: 1;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

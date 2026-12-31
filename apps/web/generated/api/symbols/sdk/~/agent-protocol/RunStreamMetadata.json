@@ -1,0 +1,29 @@
+{
+  "id": "@b4run/sdk/agent-protocol#RunStreamMetadata",
+  "name": "RunStreamMetadata",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/~/agent-protocol/RunStreamMetadata",
+  "file": "symbols/sdk/~/agent-protocol/RunStreamMetadata.json",
+  "source": "packages/sdk/src/agent-protocol/metadata.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { RunStreamMetadata } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export interface RunStreamMetadata {\n  readonly run: B4Run;\n}"
+  ],
+  "links": {
+    "B4Run": "/docs/api/sdk/~/agent-protocol/B4Run"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "run",
+      "anchor": "member-run",
+      "signature": "readonly run: B4Run;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

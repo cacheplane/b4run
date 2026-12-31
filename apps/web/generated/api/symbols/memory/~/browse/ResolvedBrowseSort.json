@@ -1,0 +1,56 @@
+{
+  "id": "@b4run/memory/browse#ResolvedBrowseSort",
+  "name": "ResolvedBrowseSort",
+  "importPath": "@b4run/memory/browse",
+  "kind": "Interface",
+  "href": "/docs/api/memory/~/browse/ResolvedBrowseSort",
+  "file": "symbols/memory/~/browse/ResolvedBrowseSort.json",
+  "source": "packages/memory/src/browse-order.ts",
+  "summary": "Describe normalized ordering.",
+  "typeOnly": true,
+  "importStatement": "import type { ResolvedBrowseSort } from \"@b4run/memory/browse\"",
+  "signatures": [
+    "export interface ResolvedBrowseSort {\n  readonly collateC: boolean;\n  readonly column: string;\n  readonly dir: \"asc\" | \"desc\";\n  readonly field: BrowseSortField;\n  readonly numeric: boolean;\n}"
+  ],
+  "links": {
+    "BrowseSortField": "/docs/api/memory/~/browse/BrowseSortField"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "collateC",
+      "anchor": "member-collateC",
+      "signature": "readonly collateC: boolean;",
+      "description": "Postgres needs COLLATE \"C\" here to match SQLite's BINARY order. Deliberately\n FALSE for updated_at/created_at: they are uniform ASCII (so every collation\n agrees) AND the (updated_at DESC, id ASC) index is uncollated — a collated\n ORDER BY would stop matching it and turn the hot path into a sort. FALSE for\n kind/status on unrelated grounds: they are closed lowercase-ASCII enums, so no\n collation can reorder them. Nothing but TypeScript holds that — neither schema\n has a CHECK — and a member outside `[a-z]+` would need this flipped to true."
+    },
+    {
+      "name": "column",
+      "anchor": "member-column",
+      "signature": "readonly column: string;",
+      "description": "Physical column. Comes from the table below and NOWHERE else — this is the\n only place a browse sort name becomes a SQL identifier."
+    },
+    {
+      "name": "dir",
+      "anchor": "member-dir",
+      "signature": "readonly dir: \"asc\" | \"desc\";",
+      "description": ""
+    },
+    {
+      "name": "field",
+      "anchor": "member-field",
+      "signature": "readonly field: BrowseSortField;",
+      "description": ""
+    },
+    {
+      "name": "numeric",
+      "anchor": "member-numeric",
+      "signature": "readonly numeric: boolean;",
+      "description": "Postgres binds JS numbers as float8; a float4 column needs a `::real` cast on\n the parameter or equality against a stored value is false. Postgres also STORES\n confidence as float4, so two confidences that differ only below float4 precision\n are equal at rest there and still distinct on SQLite — ordering by confidence\n then falls to the id tie-break on one backend and not the other."
+    }
+  ],
+  "examples": [],
+  "throws": [],
+  "aliases": [
+    "/docs/api/memory/ResolvedBrowseSort"
+  ]
+}

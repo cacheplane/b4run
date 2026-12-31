@@ -1,0 +1,24 @@
+{
+  "id": "@b4run/testing#AgentHarnessMiddlewareContext",
+  "name": "AgentHarnessMiddlewareContext",
+  "importPath": "@b4run/testing",
+  "kind": "TypeAlias",
+  "href": "/docs/api/testing/AgentHarnessMiddlewareContext",
+  "file": "symbols/testing/AgentHarnessMiddlewareContext.json",
+  "source": "packages/testing/src/harness.ts",
+  "summary": "The context a route's middleware.ts would have produced via allow(context), either as a fixed value or as a factory evaluated once per run()/resume(). Tools read it as ctx.middleware.",
+  "usage": "Supply the middleware context as a value or per-turn factory.",
+  "typeOnly": true,
+  "importStatement": "import type { AgentHarnessMiddlewareContext } from \"@b4run/testing\"",
+  "signatures": [
+    "export type AgentHarnessMiddlewareContext = NonNullable<B4ToolContext[\"middleware\"]> | ((run: AgentHarnessRunInfo) => NonNullable<B4ToolContext[\"middleware\"]> | undefined | Promise<NonNullable<B4ToolContext[\"middleware\"]> | undefined>);"
+  ],
+  "links": {
+    "B4ToolContext": "/docs/api/sdk/B4ToolContext",
+    "AgentHarnessRunInfo": "/docs/api/testing/AgentHarnessRunInfo"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

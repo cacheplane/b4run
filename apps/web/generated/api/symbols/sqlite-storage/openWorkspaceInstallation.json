@@ -1,0 +1,31 @@
+{
+  "id": "@b4run/sqlite-storage#openWorkspaceInstallation",
+  "name": "openWorkspaceInstallation",
+  "importPath": "@b4run/sqlite-storage",
+  "kind": "Function",
+  "href": "/docs/api/sqlite-storage/openWorkspaceInstallation",
+  "file": "symbols/sqlite-storage/openWorkspaceInstallation.json",
+  "source": "packages/sqlite-storage/src/workspace/installation.ts",
+  "summary": "Local trusted-host owner. The admission writer transaction lasts until close().",
+  "usage": "Own a local installation's durable source and association storage.",
+  "typeOnly": false,
+  "importStatement": "import { openWorkspaceInstallation } from \"@b4run/sqlite-storage\"",
+  "signatures": [
+    "export declare function openWorkspaceInstallation(appRoot: string): WorkspaceInstallation;"
+  ],
+  "links": {
+    "WorkspaceInstallation": "/docs/api/sqlite-storage/WorkspaceInstallation"
+  },
+  "parameters": [
+    {
+      "name": "appRoot",
+      "optional": false,
+      "type": "string",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "WorkspaceInstallation",
+  "examples": [],
+  "throws": []
+}

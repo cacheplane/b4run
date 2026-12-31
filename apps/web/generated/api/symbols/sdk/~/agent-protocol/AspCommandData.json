@@ -1,0 +1,26 @@
+{
+  "id": "@b4run/sdk/agent-protocol#AspCommandData",
+  "name": "AspCommandData",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/AspCommandData",
+  "file": "symbols/sdk/~/agent-protocol/AspCommandData.json",
+  "source": "packages/sdk/src/agent-protocol/types.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { AspCommandData } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type AspCommandData = AspRunCommand | AspSubscriptionCommand | AspAgentCommand | AspInputCommand | AspStateCommand;"
+  ],
+  "links": {
+    "AspRunCommand": "/docs/api/sdk/~/agent-protocol/AspRunCommand",
+    "AspSubscriptionCommand": "/docs/api/sdk/~/agent-protocol/AspSubscriptionCommand",
+    "AspAgentCommand": "/docs/api/sdk/~/agent-protocol/AspAgentCommand",
+    "AspInputCommand": "/docs/api/sdk/~/agent-protocol/AspInputCommand",
+    "AspStateCommand": "/docs/api/sdk/~/agent-protocol/AspStateCommand"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

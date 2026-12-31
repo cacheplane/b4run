@@ -1,0 +1,28 @@
+{
+  "id": "@b4run/sdk#B4PrincipalShape",
+  "name": "B4PrincipalShape",
+  "importPath": "@b4run/sdk",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/B4PrincipalShape",
+  "file": "symbols/sdk/B4PrincipalShape.json",
+  "source": "packages/sdk/src/auth.ts",
+  "summary": "The smallest principal: every principal has a string id.",
+  "usage": "Describe the smallest principal: an object with a string `id`.",
+  "typeOnly": true,
+  "importStatement": "import type { B4PrincipalShape } from \"@b4run/sdk\"",
+  "signatures": [
+    "export interface B4PrincipalShape {\n  readonly id: string;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "id",
+      "anchor": "member-id",
+      "signature": "readonly id: string;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

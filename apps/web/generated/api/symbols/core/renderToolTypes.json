@@ -1,0 +1,30 @@
+{
+  "id": "@b4run/core#renderToolTypes",
+  "name": "renderToolTypes",
+  "importPath": "@b4run/core",
+  "kind": "Function",
+  "href": "/docs/api/core/renderToolTypes",
+  "file": "symbols/core/renderToolTypes.json",
+  "source": "packages/core/src/typegen/render-tool-types.ts",
+  "summary": "Render route tool types.",
+  "typeOnly": false,
+  "importStatement": "import { renderToolTypes } from \"@b4run/core\"",
+  "signatures": [
+    "export declare function renderToolTypes(routeTools: readonly RouteToolTypes[]): string;"
+  ],
+  "links": {
+    "RouteToolTypes": "/docs/api/core/RouteToolTypes"
+  },
+  "parameters": [
+    {
+      "name": "routeTools",
+      "optional": false,
+      "type": "readonly RouteToolTypes[]",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "string",
+  "examples": [],
+  "throws": []
+}

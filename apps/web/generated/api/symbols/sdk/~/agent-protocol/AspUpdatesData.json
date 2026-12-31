@@ -1,0 +1,20 @@
+{
+  "id": "@b4run/sdk/agent-protocol#AspUpdatesData",
+  "name": "AspUpdatesData",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/AspUpdatesData",
+  "file": "symbols/sdk/~/agent-protocol/AspUpdatesData.json",
+  "source": "packages/sdk/src/agent-protocol/types.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { AspUpdatesData } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type AspUpdatesData = {\n    readonly node?: string;\n    readonly values: {\n        readonly [key: string]: unknown;\n    };\n    readonly [key: string]: unknown;\n};"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

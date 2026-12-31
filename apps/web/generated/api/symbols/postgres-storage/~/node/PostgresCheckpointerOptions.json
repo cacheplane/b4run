@@ -1,0 +1,25 @@
+{
+  "id": "@b4run/postgres-storage/node#PostgresCheckpointerOptions",
+  "name": "PostgresCheckpointerOptions",
+  "importPath": "@b4run/postgres-storage/node",
+  "kind": "TypeAlias",
+  "href": "/docs/api/postgres-storage/~/node/PostgresCheckpointerOptions",
+  "file": "symbols/postgres-storage/~/node/PostgresCheckpointerOptions.json",
+  "source": "packages/postgres-storage/src/checkpointer.ts",
+  "summary": "Re-export root checkpointer options.",
+  "typeOnly": true,
+  "importStatement": "import type { PostgresCheckpointerOptions } from \"@b4run/postgres-storage/node\"",
+  "signatures": [
+    "export type PostgresCheckpointerOptions = PostgresStoreOptions;"
+  ],
+  "links": {
+    "PostgresStoreOptions": "/docs/api/postgres-storage/~/node/PostgresStoreOptions"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": [],
+  "aliases": [
+    "/docs/api/postgres-storage/PostgresCheckpointerOptions"
+  ]
+}

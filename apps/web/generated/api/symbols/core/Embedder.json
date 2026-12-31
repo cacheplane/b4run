@@ -1,0 +1,40 @@
+{
+  "id": "@b4run/core#Embedder",
+  "name": "Embedder",
+  "importPath": "@b4run/core",
+  "kind": "Interface",
+  "href": "/docs/api/core/Embedder",
+  "file": "symbols/core/Embedder.json",
+  "source": "packages/core/src/capabilities/types.ts",
+  "summary": "Pluggable text embedder for opt-in vector/semantic recall. Structural — the concrete implementations (openaiEmbedder, fakeEmbedder) live outside core.",
+  "usage": "Define the memory embedding seam.",
+  "typeOnly": true,
+  "importStatement": "import type { Embedder } from \"@b4run/core\"",
+  "signatures": [
+    "export interface Embedder {\n  readonly dims: number;\n  embed(texts: readonly string[]): Promise<Float32Array[]>;\n  readonly id: string;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "dims",
+      "anchor": "member-dims",
+      "signature": "readonly dims: number;",
+      "description": ""
+    },
+    {
+      "name": "embed",
+      "anchor": "member-embed",
+      "signature": "embed(texts: readonly string[]): Promise<Float32Array[]>;",
+      "description": ""
+    },
+    {
+      "name": "id",
+      "anchor": "member-id",
+      "signature": "readonly id: string;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

@@ -1,0 +1,41 @@
+{
+  "id": "@b4run/memory#RecallRankingOptions",
+  "name": "RecallRankingOptions",
+  "importPath": "@b4run/memory",
+  "kind": "Interface",
+  "href": "/docs/api/memory/RecallRankingOptions",
+  "file": "symbols/memory/RecallRankingOptions.json",
+  "source": "packages/memory/src/score.ts",
+  "summary": "Configure recall ranking.",
+  "typeOnly": true,
+  "importStatement": "import type { RecallRankingOptions } from \"@b4run/memory\"",
+  "signatures": [
+    "export interface RecallRankingOptions {\n  readonly candidatePool?: number;\n  readonly recencyHalfLifeMs?: number;\n  readonly weights?: RecallWeights;\n}"
+  ],
+  "links": {
+    "RecallWeights": "/docs/api/memory/RecallWeights"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "candidatePool",
+      "anchor": "member-candidatePool",
+      "signature": "readonly candidatePool?: number;",
+      "description": ""
+    },
+    {
+      "name": "recencyHalfLifeMs",
+      "anchor": "member-recencyHalfLifeMs",
+      "signature": "readonly recencyHalfLifeMs?: number;",
+      "description": ""
+    },
+    {
+      "name": "weights",
+      "anchor": "member-weights",
+      "signature": "readonly weights?: RecallWeights;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

@@ -1,0 +1,22 @@
+{
+  "id": "@b4run/testing#FixtureSet",
+  "name": "FixtureSet",
+  "importPath": "@b4run/testing",
+  "kind": "TypeAlias",
+  "href": "/docs/api/testing/FixtureSet",
+  "file": "symbols/testing/FixtureSet.json",
+  "source": "packages/testing/src/fixture-builder.ts",
+  "summary": "Collect aimock fixtures.",
+  "typeOnly": true,
+  "importStatement": "import type { FixtureSet } from \"@b4run/testing\"",
+  "signatures": [
+    "export type FixtureSet = AimockFixture[];"
+  ],
+  "links": {
+    "AimockFixture": "/docs/api/testing/AimockFixture"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

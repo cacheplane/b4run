@@ -1,0 +1,73 @@
+{
+  "id": "@b4run/sdk#MiddlewareAfterRun",
+  "name": "MiddlewareAfterRun",
+  "importPath": "@b4run/sdk",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/MiddlewareAfterRun",
+  "file": "symbols/sdk/MiddlewareAfterRun.json",
+  "source": "packages/sdk/src/middleware.ts",
+  "summary": "What after receives: the finished run, before the client sees its final message.",
+  "usage": "Describe what `after` receives: the final message and the allowed context.",
+  "typeOnly": true,
+  "importStatement": "import type { MiddlewareAfterRun } from \"@b4run/sdk\"",
+  "signatures": [
+    "export interface MiddlewareAfterRun {\n  readonly assistantId: string;\n  readonly context: Readonly<Record<string, unknown>> | undefined;\n  readonly finalMessage: string;\n  readonly messages: readonly MiddlewareAfterMessage[];\n  readonly principal: B4Principal | undefined;\n  readonly routeId: string;\n  readonly runId: string;\n  readonly threadId: string;\n}"
+  ],
+  "links": {
+    "MiddlewareAfterMessage": "/docs/api/sdk/MiddlewareAfterMessage",
+    "B4Principal": "/docs/api/sdk/B4Principal"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "assistantId",
+      "anchor": "member-assistantId",
+      "signature": "readonly assistantId: string;",
+      "description": ""
+    },
+    {
+      "name": "context",
+      "anchor": "member-context",
+      "signature": "readonly context: Readonly<Record<string, unknown>> | undefined;",
+      "description": "The context this request's `handle` returned through `allow(context)`, if any."
+    },
+    {
+      "name": "finalMessage",
+      "anchor": "member-finalMessage",
+      "signature": "readonly finalMessage: string;",
+      "description": "The final assistant message: the text of the last assistant message the\nrun produced, concatenated from its streamed deltas. Empty when the run\nended without one (for example after a tool call the model never\nfollowed up on)."
+    },
+    {
+      "name": "messages",
+      "anchor": "member-messages",
+      "signature": "readonly messages: readonly MiddlewareAfterMessage[];",
+      "description": "The client-supplied conversation the run was started with."
+    },
+    {
+      "name": "principal",
+      "anchor": "member-principal",
+      "signature": "readonly principal: B4Principal | undefined;",
+      "description": "The principal `handle` saw for this request."
+    },
+    {
+      "name": "routeId",
+      "anchor": "member-routeId",
+      "signature": "readonly routeId: string;",
+      "description": ""
+    },
+    {
+      "name": "runId",
+      "anchor": "member-runId",
+      "signature": "readonly runId: string;",
+      "description": ""
+    },
+    {
+      "name": "threadId",
+      "anchor": "member-threadId",
+      "signature": "readonly threadId: string;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

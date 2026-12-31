@@ -1,0 +1,23 @@
+{
+  "id": "@b4run/sdk/agent-protocol#AspEvent",
+  "name": "AspEvent",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/AspEvent",
+  "file": "symbols/sdk/~/agent-protocol/AspEvent.json",
+  "source": "packages/sdk/src/agent-protocol/types.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { AspEvent } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type AspEvent = {\n    readonly type: \"event\";\n    readonly eventId?: string;\n    readonly seq?: Aspjs_uint;\n    readonly [key: string]: unknown;\n} & AspEventData;"
+  ],
+  "links": {
+    "Aspjs_uint": "/docs/api/sdk/~/agent-protocol/Aspjs_5fuint",
+    "AspEventData": "/docs/api/sdk/~/agent-protocol/AspEventData"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

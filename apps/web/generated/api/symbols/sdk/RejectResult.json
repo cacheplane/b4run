@@ -1,0 +1,39 @@
+{
+  "id": "@b4run/sdk#RejectResult",
+  "name": "RejectResult",
+  "importPath": "@b4run/sdk",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/RejectResult",
+  "file": "symbols/sdk/RejectResult.json",
+  "source": "packages/sdk/src/middleware.ts",
+  "summary": "Stop middleware execution with a response.",
+  "typeOnly": true,
+  "importStatement": "import type { RejectResult } from \"@b4run/sdk\"",
+  "signatures": [
+    "export interface RejectResult {\n  readonly action: \"reject\";\n  readonly body?: unknown;\n  readonly status: number;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "action",
+      "anchor": "member-action",
+      "signature": "readonly action: \"reject\";",
+      "description": ""
+    },
+    {
+      "name": "body",
+      "anchor": "member-body",
+      "signature": "readonly body?: unknown;",
+      "description": ""
+    },
+    {
+      "name": "status",
+      "anchor": "member-status",
+      "signature": "readonly status: number;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

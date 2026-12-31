@@ -1,0 +1,23 @@
+{
+  "id": "@b4run/sdk/agent-protocol#RuntimeStoreProfile",
+  "name": "RuntimeStoreProfile",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/RuntimeStoreProfile",
+  "file": "symbols/sdk/~/agent-protocol/RuntimeStoreProfile.json",
+  "source": "packages/sdk/src/agent-protocol/storage.ts",
+  "summary": "Persistence contracts, not wire schemas or backend certification. Runtime state is one transaction domain; Store, managed memory and external effects are separate. Implementations must validate their profile at boot.",
+  "typeOnly": true,
+  "importStatement": "import type { RuntimeStoreProfile } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type RuntimeStoreProfile = RuntimeStore | ReducedRuntimeStore;"
+  ],
+  "links": {
+    "RuntimeStore": "/docs/api/sdk/~/agent-protocol/RuntimeStore",
+    "ReducedRuntimeStore": "/docs/api/sdk/~/agent-protocol/ReducedRuntimeStore"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

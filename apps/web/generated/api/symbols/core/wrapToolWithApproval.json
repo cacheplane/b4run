@@ -1,0 +1,43 @@
+{
+  "id": "@b4run/core#wrapToolWithApproval",
+  "name": "wrapToolWithApproval",
+  "importPath": "@b4run/core",
+  "kind": "Function",
+  "href": "/docs/api/core/wrapToolWithApproval",
+  "file": "symbols/core/wrapToolWithApproval.json",
+  "source": "packages/core/src/capabilities/permission-gate.ts",
+  "summary": "Wrap a tool so each call passes gateToolOp first (tools.approve). A blocked call returns the denial reason AS THE TOOL RESULT, branded with TOOL_DENIAL (toolDenial(reason)): the model reads the reason as a regular result, and the runtime can tell the denial from a successful string so a display.done label never describes it as work done — deliberately a different contract from the workspace gates (which throw from inside their own run): a returned denial flows through the normal on_tool_end path, so stream consumers and streamTransformers see a regular tool result and the model can adapt, without touching error-retry handling. Generic over the tool shape so DiscoveredToolDefinition (cli) and B4ToolDefinition (core) both survive wrapping with their extra fields (filePath, schema, scope, …) intact. The generic constraint means run's return type must accept a string (both planned call sites declare Promise<unknown> | unknown). On an \"unknown\" decision in interactive mode the gate calls LangGraph's interrupt(), which throws a raw error outside a running graph. B4.run's own call sites wrap agent-route tools (always in-graph); out-of-graph callers should pass interruptCapable: false to fail closed with actionable guidance instead (mirrors gatePathOp's option).",
+  "usage": "Wrap a tool with approval handling.",
+  "typeOnly": false,
+  "importStatement": "import { wrapToolWithApproval } from \"@b4run/core\"",
+  "signatures": [
+    "export declare function wrapToolWithApproval<C, T extends {\n    readonly name: string;\n    readonly run: (input: unknown, context: C) => Promise<unknown> | unknown;\n}>(tool: T, permissions: PermissionsStore, opts?: {\n    readonly interruptCapable?: boolean;\n    readonly allowAlways?: boolean;\n}): T;"
+  ],
+  "links": {
+    "PermissionsStore": "/docs/api/permissions/PermissionsStore"
+  },
+  "parameters": [
+    {
+      "name": "tool",
+      "optional": false,
+      "type": "T",
+      "description": ""
+    },
+    {
+      "name": "permissions",
+      "optional": false,
+      "type": "PermissionsStore",
+      "description": ""
+    },
+    {
+      "name": "opts",
+      "optional": true,
+      "type": "{\n    readonly interruptCapable?: boolean;\n    readonly allowAlways?: boolean;\n}",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "T",
+  "examples": [],
+  "throws": []
+}

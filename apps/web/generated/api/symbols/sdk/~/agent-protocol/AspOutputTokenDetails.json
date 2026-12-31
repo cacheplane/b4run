@@ -1,0 +1,20 @@
+{
+  "id": "@b4run/sdk/agent-protocol#AspOutputTokenDetails",
+  "name": "AspOutputTokenDetails",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/AspOutputTokenDetails",
+  "file": "symbols/sdk/~/agent-protocol/AspOutputTokenDetails.json",
+  "source": "packages/sdk/src/agent-protocol/types.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { AspOutputTokenDetails } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type AspOutputTokenDetails = {\n    readonly audio?: number;\n    readonly reasoning?: number;\n    readonly [key: string]: unknown;\n};"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

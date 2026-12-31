@@ -41,150 +41,37 @@ import { createRuntimeFetchHandler } from "@b4run/cli/fetch"
 
 ### `@b4run/cli`
 
-| Export | Responsibility |
-|---|---|
-| `B4Config` | Re-export the [`@b4run/core` configuration type](/docs/api/core#b4runcore), so an app that depends only on `@b4run/cli` can name it. |
-| `B4StaticModules` | Map generated route modules for runtime boot. |
-| `ServeFallback` | Handle requests the runtime does not own. |
-| `ServeGuard` | Answer or pass every request before routing. |
-| `ServeHandle` | Control a composed server. |
-| `ServeOptions` | Configure a composed server. |
-| `ServeRuntimeHandle` | Control an embedded server. |
-| `ServeRuntimeOptions` | Configure an embedded Node server. |
-| `StaticRouteModule` | Describe one generated route module. |
-| `config` | Re-export [`@b4run/core` configuration typing](/docs/api/core#b4runcore). |
-| `createProgram` | Construct the command program for custom I/O. |
-| `isExecutedAsMain` | Detect direct executable invocation. |
-| `loadStaticModules` | Load generated static route modules. |
-| `renderError` | Format a CLI-facing error. |
-| `run` | Run the command program with explicit arguments. |
-| `serve` | Serve the runtime's routes beside an application handler. |
-| `serveRuntime` | Start the production Node runtime server. |
-| `cleanupWorkspaces` | Remove managed workspaces from an inactive, dedicated app installation with exclusive ownership and retryable deletion. |
-| `withWorkspace` | Run host-authored work in a fresh managed workspace with durable cleanup. |
-| `WithWorkspaceOptions` | Select source, provider, policy, and a private durable state directory. |
+{/* api-exports: @b4run/cli */}
+
+[Browse exports](#api-exports)
 
 ### `@b4run/cli/fetch`
 
-| Export | Responsibility |
-|---|---|
-| `BootResolvedInstances` | Hold stores resolved before request handling. |
-| `B4StaticModules` | Map generated route modules. |
-| `RequestStores` | Supply request-scoped durable stores. |
-| `RuntimeBootFallbacks` | Define optional runtime boot fallbacks. |
-| `RuntimeEnv` | Re-export the [`@b4run/core` runtime environment type](/docs/api/core#b4runcore). |
-| `RuntimeFetchHandler` | Handle a web-standard runtime request. |
-| `SerializedError` | Describe one serialized error and its cause chain. |
-| `StartRuntimeServerOptions` | Share runtime assembly inputs. |
-| `StaticRouteModule` | Describe one materialized route module. |
-| `StaticRouteModuleInput` | Describe a generated route-module input. |
-| `StaticToolModuleInput` | Describe a generated tool-module input. |
-| `StreamChunk` | Represent one runtime stream chunk. |
-| `buildStaticRouteModule` | Build one route module without filesystem discovery. |
-| `createRuntimeFetchHandler` | Assemble a web-standard request handler. |
-| `describeConnectionTarget` | Reduce a connection string to its scheme, host, port and database for logging. |
-| `errorStackOf` | Find the first stack trace in a thrown value's cause chain. |
-| `formatErrorChain` | Render a thrown value and its cause chain as operator-readable log lines. |
-| `normalizeMiddlewareModule` | Normalize generated middleware exports. |
-| `normalizeThreadAccessModule` | Normalize generated thread-access policy exports. |
-| `normalizeAuthModule` | Bind a generated `src/auth.ts` export, refusing one that is not `defineAuth`. |
-| `normalizeWsProxy` | Normalize a `B4_PG_WS_PROXY` value (`host:port`, `ws://`, or `wss://`) into the address and TLS flag the neon driver needs. |
-| `PostgresDriver` | Name the Postgres driver a generated store factory opens (`neon` or `pg`). |
-| `PostgresDriverSelection` | Describe the driver decision and optional proxy target for one request. |
-| `readRuntimeEnv` | Re-export [`@b4run/core` environment lookup](/docs/api/core#b4runcore). |
-| `seedB4Config` | Re-export [`@b4run/core` static configuration seeding](/docs/api/core#b4runcore). |
-| `seedModelImporter` | Re-export the `@b4run/langchain` static importer seam; its deep reference is deferred. |
-| `seedRuntimeEnv` | Re-export [`@b4run/core` environment seeding](/docs/api/core#b4runcore). |
-| `selectPostgresDriver` | Decide per request which driver talks to `DATABASE_URL` on the `hono` or `vercel` target; see [Edge and Hono](/docs/deployment/edge#database-drivers-and-b4_pg_ws_proxy). |
-| `SelectPostgresDriverInput` | Supply `DATABASE_URL`, `B4_PG_DRIVER`, `B4_PG_WS_PROXY`, and the target to `selectPostgresDriver`. |
-| `serializeError` | Read the message, code and nested cause off any thrown value, including an `ErrorEvent`. |
-| `WsProxyTarget` | Carry a normalized proxy address and whether the WebSocket stays secure. |
+{/* api-exports: @b4run/cli/fetch */}
+
+[Browse exports](/docs/api/cli/~/fetch)
 
 ### `@b4run/cli/runtime`
 
-| Export | Responsibility |
-|---|---|
-| `B4ResumeEntry` | Describe one submitted interrupt decision. |
-| `normalizeThreadAccessResult` | Coerce a policy's return value into a decision the runtime can act on. |
-| `B4StaticModules` | Map generated route modules. |
-| `MaterializeResolvedRouteGraphOptions` | Configure route graph materialization. |
-| `PendingInterrupt` | Describe a pending human decision. |
-| `PendingInterruptSnapshot` | Snapshot pending decisions for a thread. |
-| `PermissionDecision` | Represent a human permission decision. |
-| `PreparedRouteModules` | Hold prepared modules for a route. |
-| `ReadResponseFormatResult` | Represent a parsed or rejected client response schema. |
-| `ResumeResolution` | Represent resolved resume input. |
-| `RuntimeFetchHandler` | Handle runtime fetch requests. |
-| `RuntimeRegistry` | Resolve materialized routes. |
-| `RuntimeRequestListener` | Handle Node HTTP requests. |
-| `SandboxManager` | Manage runtime sandboxes. |
-| `ServeFallback` | Handle requests the runtime does not own. |
-| `ServeGuard` | Answer or pass every request before routing. |
-| `ServeHandle` | Control a composed dev server. |
-| `ServeOptions` | Configure a composed dev server. |
-| `ServeRuntimeHandle` | Control a running server. |
-| `ServeRuntimeOptions` | Configure production server boot. |
-| `StartRuntimeServerOptions` | Configure low-level server assembly. |
-| `StaticRouteModule` | Describe a generated route module. |
-| `StaticRouteModuleInput` | Describe a route-module input. |
-| `StaticToolModuleInput` | Describe a tool-module input. |
-| `StreamChunk` | Represent one stream chunk. |
-| `__resetMaterializedAgentsForTests` | Reset LangChain materialization caches in tests. |
-| `__resetRouteLoadCachesForTests` | Reset route-loader caches in tests. |
-| `buildStaticRouteModule` | Build a static route module. |
-| `createRuntimeFetchHandler` | Assemble the Node fetch handler. |
-| `createRuntimeRegistry` | Construct a runtime route registry. |
-| `createRuntimeRequestListener` | Construct a Node request listener. |
-| `executeResolvedRoute` | Execute a resolved route. |
-| `invokeResolvedRoute` | Invoke a resolved route graph. |
-| `loadStaticModules` | Load generated route modules. |
-| `materializeResolvedRouteGraph` | Materialize a resolved graph. |
-| `createLangSmithAuth` | Build LangGraph's `Auth` for an app's `src/auth.ts` and an optional `ownedThreads` policy, given the `Auth` and `HTTPException` classes from `@langchain/langgraph-sdk/auth`. The `langsmith` build target's generated `.b4/build/auth.ts` calls it. |
-| `LANGSMITH_OWNER_KEY` | The thread metadata key (`"b4:owner"`) an `ownedThreads` policy stamps and filters on, on LangSmith. |
-| `normalizeMiddlewareModule` | Normalize middleware exports. |
-| `normalizeThreadAccessModule` | Normalize thread-access policy exports. |
-| `normalizeAuthModule` | Bind an `src/auth.ts` export, refusing one that is not `defineAuth`. |
-| `readPendingInterrupts` | Read pending human decisions. |
-| `readResponseFormat` | Parse a run body's `forwardedProps.responseSchema` into a bound response format. |
-| `resolveCheckpointer` | Resolve the configured checkpointer. |
-| `resolvePendingResume` | Resolve submitted interrupt decisions. |
-| `resolveSandboxManager` | Resolve the server sandbox manager. |
-| `resolveThreadsStore` | Resolve the configured thread store. |
-| `runMemoryCommand` | Run the low-level memory command implementation. |
-| `runTypegen` | Generate application route declarations. |
-| `seedPreparedRouteModules` | Seed prepared route modules. |
-| `serve` | Serve the runtime's routes beside an application handler. |
-| `serveRuntime` | Start the production runtime server. |
-| `startRuntimeServer` | Assemble and start the Node server. |
-| `streamResolvedRoute` | Stream a resolved route. |
+{/* api-exports: @b4run/cli/runtime */}
+
+[Browse exports](/docs/api/cli/~/runtime)
 
 These exports are for framework tooling and test harnesses. Application code should use root `serveRuntime` or the edge-safe `/fetch` entry.
 
 ### `@b4run/cli/testing`
 
-| Export | Responsibility |
-|---|---|
-| `expectError` | Deprecated alias of `@b4run/sdk/testing` `expectError`. |
-| `expectMeta` | Deprecated alias of `@b4run/sdk/testing` `expectMeta`. |
-| `expectOutput` | Deprecated alias of `@b4run/sdk/testing` `expectOutput`. |
+{/* api-exports: @b4run/cli/testing */}
+
+[Browse exports](/docs/api/cli/~/testing)
 
 New scenario files should import these aliases from [`@b4run/sdk/testing`](/docs/api/sdk#b4runsdktesting).
 
 ### `@b4run/cli/workspace`
 
-| Export | Responsibility |
-|---|---|
-| `WithWorkspaceOptions` | Select source, provider, policy, and a private durable state directory. |
-| `cleanupWorkspaces` | Remove managed workspaces from an inactive, dedicated app installation with exclusive ownership and retryable deletion. |
-| `withWorkspace` | Run host-authored work in a fresh managed workspace with durable cleanup. |
-| `ManagedWorkspaceReadOptions` | Name the worker app root, its provider, the thread to read, cancellation, and the reader identity. |
-| `openManagedWorkspaceReader` | Resolve a thread to its published managed workspace through the worker's installation store and open it read-only. |
-| `withManagedWorkspaceReader` | Open a managed workspace reader for a thread, hand it to an operation, and always close it. |
-| `readThreadWorkspace` | Read a thread's workspace over a worker's Agent Protocol port (`sandbox.workspaceRead: "http"`) and verify the answer. |
-| `ReadThreadWorkspaceOptions` | Name the root, omitted directories, required links, ignored prefixes, and limits of an HTTP workspace read. |
-| `ReadThreadWorkspaceInit` | Carry the request headers, cancellation, the expected source digest, the response-size cap, and an optional `fetch`. |
-| `ThreadWorkspaceRead` | Return the thread id, its recorded source and intent digests, the root, and the inspection. |
-| `ThreadWorkspaceReadError` | Report a refused or unverifiable read with the worker's status, code, and details. |
+{/* api-exports: @b4run/cli/workspace */}
+
+[Browse exports](/docs/api/cli/~/workspace)
 
 The package root exports the first three. This subpath lets a host process own
 the workspace lifecycle without importing the command program at the root.

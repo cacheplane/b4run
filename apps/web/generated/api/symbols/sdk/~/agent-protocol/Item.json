@@ -1,0 +1,20 @@
+{
+  "id": "@b4run/sdk/agent-protocol#Item",
+  "name": "Item",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/Item",
+  "file": "symbols/sdk/~/agent-protocol/Item.json",
+  "source": "packages/sdk/src/agent-protocol/types.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { Item } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type Item = {\n    readonly namespace: readonly string[];\n    readonly key: string;\n    readonly value: {\n        readonly [key: string]: unknown;\n    };\n    readonly created_at: string;\n    readonly updated_at: string;\n    readonly [key: string]: unknown;\n};"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

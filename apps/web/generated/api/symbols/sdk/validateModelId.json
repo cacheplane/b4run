@@ -1,0 +1,31 @@
+{
+  "id": "@b4run/sdk#validateModelId",
+  "name": "validateModelId",
+  "importPath": "@b4run/sdk",
+  "kind": "Function",
+  "href": "/docs/api/sdk/validateModelId",
+  "file": "symbols/sdk/validateModelId.json",
+  "source": "packages/sdk/src/validate-model-id.ts",
+  "summary": "Advisory check of a model id against the curated per-provider lists. Silent (ok: true) for uncurated or unresolvable providers — the lists are suggestions, not gates; consumers must warn, never hard-fail.",
+  "usage": "Check a model ID against curated suggestions.",
+  "typeOnly": false,
+  "importStatement": "import { validateModelId } from \"@b4run/sdk\"",
+  "signatures": [
+    "export declare function validateModelId(opts: {\n    readonly model: string;\n    readonly provider?: string;\n}): ModelIdValidation;"
+  ],
+  "links": {
+    "ModelIdValidation": "/docs/api/sdk/ModelIdValidation"
+  },
+  "parameters": [
+    {
+      "name": "opts",
+      "optional": false,
+      "type": "{\n    readonly model: string;\n    readonly provider?: string;\n}",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "ModelIdValidation",
+  "examples": [],
+  "throws": []
+}

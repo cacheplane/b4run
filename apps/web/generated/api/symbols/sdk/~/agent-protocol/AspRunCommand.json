@@ -1,0 +1,22 @@
+{
+  "id": "@b4run/sdk/agent-protocol#AspRunCommand",
+  "name": "AspRunCommand",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/AspRunCommand",
+  "file": "symbols/sdk/~/agent-protocol/AspRunCommand.json",
+  "source": "packages/sdk/src/agent-protocol/types.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { AspRunCommand } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type AspRunCommand = Asprun_start;"
+  ],
+  "links": {
+    "Asprun_start": "/docs/api/sdk/~/agent-protocol/Asprun_5fstart"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

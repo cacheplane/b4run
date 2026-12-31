@@ -1,0 +1,27 @@
+{
+  "id": "@b4run/sqlite-storage#SqliteStoreOptions",
+  "name": "SqliteStoreOptions",
+  "importPath": "@b4run/sqlite-storage",
+  "kind": "Interface",
+  "href": "/docs/api/sqlite-storage/SqliteStoreOptions",
+  "file": "symbols/sqlite-storage/SqliteStoreOptions.json",
+  "source": "packages/sqlite-storage/src/store/index.ts",
+  "summary": "Select a generic Store database path.",
+  "typeOnly": true,
+  "importStatement": "import type { SqliteStoreOptions } from \"@b4run/sqlite-storage\"",
+  "signatures": [
+    "export interface SqliteStoreOptions {\n  readonly path: string;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "path",
+      "anchor": "member-path",
+      "signature": "readonly path: string;",
+      "description": "Dedicated Store file, independent of the runtime installation."
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

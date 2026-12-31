@@ -1,0 +1,39 @@
+{
+  "id": "@b4run/permissions#PathDetail",
+  "name": "PathDetail",
+  "importPath": "@b4run/permissions",
+  "kind": "Interface",
+  "href": "/docs/api/permissions/PathDetail",
+  "file": "symbols/permissions/PathDetail.json",
+  "source": "packages/permissions/src/types.ts",
+  "summary": "Describe a filesystem permission request.",
+  "typeOnly": true,
+  "importStatement": "import type { PathDetail } from \"@b4run/permissions\"",
+  "signatures": [
+    "export interface PathDetail {\n  readonly operation: \"readFile\" | \"writeFile\" | \"listDir\";\n  readonly path: string;\n  readonly suggestedPattern: string;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "operation",
+      "anchor": "member-operation",
+      "signature": "readonly operation: \"readFile\" | \"writeFile\" | \"listDir\";",
+      "description": ""
+    },
+    {
+      "name": "path",
+      "anchor": "member-path",
+      "signature": "readonly path: string;",
+      "description": ""
+    },
+    {
+      "name": "suggestedPattern",
+      "anchor": "member-suggestedPattern",
+      "signature": "readonly suggestedPattern: string;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

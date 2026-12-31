@@ -1,0 +1,38 @@
+{
+  "id": "@b4run/workspace/node#verifyCreationStatus",
+  "name": "verifyCreationStatus",
+  "importPath": "@b4run/workspace/node",
+  "kind": "Function",
+  "href": "/docs/api/workspace/~/node/verifyCreationStatus",
+  "file": "symbols/workspace/~/node/verifyCreationStatus.json",
+  "source": "packages/workspace/src/managed-workspace-node.ts",
+  "summary": "Validate untrusted provider inspection output before persisting lifecycle state.",
+  "usage": "Validate every provider inspection outcome before acting on it.",
+  "typeOnly": false,
+  "importStatement": "import { verifyCreationStatus } from \"@b4run/workspace/node\"",
+  "signatures": [
+    "export declare function verifyCreationStatus(value: unknown, intent: WorkspaceCreateIntent): CreationStatus;"
+  ],
+  "links": {
+    "WorkspaceCreateIntent": "/docs/api/workspace/WorkspaceCreateIntent",
+    "CreationStatus": "/docs/api/workspace/CreationStatus"
+  },
+  "parameters": [
+    {
+      "name": "value",
+      "optional": false,
+      "type": "unknown",
+      "description": ""
+    },
+    {
+      "name": "intent",
+      "optional": false,
+      "type": "WorkspaceCreateIntent",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "CreationStatus",
+  "examples": [],
+  "throws": []
+}

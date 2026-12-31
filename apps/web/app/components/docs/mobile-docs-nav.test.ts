@@ -12,7 +12,7 @@ describe("MobileDocsNav", () => {
     ["/docs/app/install", "Install and connect agents"],
     ["/docs/getting-started", "Build your first agent"],
     ["/docs/testing", "Test and evaluate"],
-    ["/docs/api/sdk", "API packages"],
+    ["/docs/api/sdk", "@b4run/sdk"],
     ["/docs/configuration", "CLI and configuration"],
   ])("opens only the active topic on %s", (pathname, topic) => {
     const markup = render(pathname)
@@ -23,6 +23,13 @@ describe("MobileDocsNav", () => {
       new RegExp(`<a(?=[^>]*href="${pathname}")(?=[^>]*aria-current="page")`),
     )
     expect(markup.match(/aria-current=/g)).toHaveLength(1)
+  })
+
+  it("keeps the guide topics reachable while browsing API symbols", () => {
+    const markup = render("/docs/api/sdk/agent")
+    expect(markup).toContain("Install and connect agents")
+    expect(markup).toContain("Routes and tools")
+    expect(markup.match(/href="\/docs\/api\/sdk"/g)).toHaveLength(1)
   })
 
   it("offers every guide and package once without selecting a product", () => {

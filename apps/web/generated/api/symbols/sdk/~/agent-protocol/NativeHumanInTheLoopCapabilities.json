@@ -1,0 +1,20 @@
+{
+  "id": "@b4run/sdk/agent-protocol#NativeHumanInTheLoopCapabilities",
+  "name": "NativeHumanInTheLoopCapabilities",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/NativeHumanInTheLoopCapabilities",
+  "file": "symbols/sdk/~/agent-protocol/NativeHumanInTheLoopCapabilities.json",
+  "source": "packages/sdk/src/agent-protocol/types.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { NativeHumanInTheLoopCapabilities } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type NativeHumanInTheLoopCapabilities = {\n    readonly supported?: boolean;\n    readonly approvals?: boolean;\n    readonly interventions?: boolean;\n    readonly feedback?: boolean;\n    readonly interrupts?: boolean;\n    readonly approveWithEdits?: boolean;\n};"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

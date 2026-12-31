@@ -1,0 +1,108 @@
+{
+  "id": "@b4run/memory/browse#BrowseQuery",
+  "name": "BrowseQuery",
+  "importPath": "@b4run/memory/browse",
+  "kind": "Interface",
+  "href": "/docs/api/memory/~/browse/BrowseQuery",
+  "file": "symbols/memory/~/browse/BrowseQuery.json",
+  "source": "packages/memory/src/types.ts",
+  "summary": "Describe browse input.",
+  "typeOnly": true,
+  "importStatement": "import type { BrowseQuery } from \"@b4run/memory/browse\"",
+  "signatures": [
+    "export interface BrowseQuery {\n  readonly cursor?: string;\n  readonly filters?: readonly BrowseFilter[];\n  readonly kind?: MemoryKind | readonly MemoryKind[];\n  readonly limit?: number;\n  readonly namespace?: string;\n  readonly namespacePrefix?: string;\n  readonly now?: string;\n  readonly offset?: number;\n  readonly orderBy?: readonly BrowseSortEntry[];\n  readonly since?: string;\n  readonly sourceType?: MemorySource[\"type\"];\n  readonly status?: MemoryStatus | readonly MemoryStatus[];\n  readonly until?: string;\n}"
+  ],
+  "links": {
+    "MemoryStatus": "/docs/api/memory/~/browse/MemoryStatus",
+    "MemoryKind": "/docs/api/memory/~/browse/MemoryKind",
+    "MemorySource": "/docs/api/memory/~/browse/MemorySource",
+    "BrowseFilter": "/docs/api/memory/~/browse/BrowseFilter",
+    "BrowseSortEntry": "/docs/api/memory/~/browse/BrowseSortEntry"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "cursor",
+      "anchor": "member-cursor",
+      "signature": "readonly cursor?: string;",
+      "description": "Opaque continuation from a prior `BrowsePage`. It belongs to the query that\n produced it: the store recomputes the fingerprint and rejects a mismatch with a\n `BrowseQueryError` coded `continuation-invalid`. Applied as a keyset window, so\n a row inserted above the seam between pages cannot displace one out of the walk\n the way an `offset` would.\n\n`now` is part of that fingerprint — it decides which rows are expired — so a\n caller walking pages must hold ONE `now` for the whole walk. Re-stamping it per\n request (`new Date().toISOString()`) rejects every continuation it is given."
+    },
+    {
+      "name": "filters",
+      "anchor": "member-filters",
+      "signature": "readonly filters?: readonly BrowseFilter[];",
+      "description": "AND-combined normalized predicates: at most one per `field` and at most 8 in\n total, both enforced by `validateBrowseQuery`. Both in-repo stores evaluate\n every arm; a field with no clause is REJECTED as a `BrowseQueryError` rather\n than ignored."
+    },
+    {
+      "name": "kind",
+      "anchor": "member-kind",
+      "signature": "readonly kind?: MemoryKind | readonly MemoryKind[];",
+      "description": "One kind, or a set matching any of them; empty matches nothing."
+    },
+    {
+      "name": "limit",
+      "anchor": "member-limit",
+      "signature": "readonly limit?: number;",
+      "description": ""
+    },
+    {
+      "name": "namespace",
+      "anchor": "member-namespace",
+      "signature": "readonly namespace?: string;",
+      "description": "EXACT namespace. Distinct from `namespacePrefix`: byte-exact, case-sensitive,\n no prefix semantics. ANDed with everything else, `namespacePrefix` included."
+    },
+    {
+      "name": "namespacePrefix",
+      "anchor": "member-namespacePrefix",
+      "signature": "readonly namespacePrefix?: string;",
+      "description": ""
+    },
+    {
+      "name": "now",
+      "anchor": "member-now",
+      "signature": "readonly now?: string;",
+      "description": "When supplied, rows with expiresAt <= now are excluded (matches search's `now`)."
+    },
+    {
+      "name": "offset",
+      "anchor": "member-offset",
+      "signature": "readonly offset?: number;",
+      "description": ""
+    },
+    {
+      "name": "orderBy",
+      "anchor": "member-orderBy",
+      "signature": "readonly orderBy?: readonly BrowseSortEntry[];",
+      "description": "Applied in order, always terminated store-side by an `id ASC` tie-break so every\n window is deterministic. Absent or empty = `updatedAt DESC`. Both in-repo stores\n break that tie on BYTES, so they return the same sequence for tied rows whatever\n the database's default collation."
+    },
+    {
+      "name": "since",
+      "anchor": "member-since",
+      "signature": "readonly since?: string;",
+      "description": "ISO lower bound (inclusive) on COALESCE(effectiveAt, createdAt)."
+    },
+    {
+      "name": "sourceType",
+      "anchor": "member-sourceType",
+      "signature": "readonly sourceType?: MemorySource[\"type\"];",
+      "description": ""
+    },
+    {
+      "name": "status",
+      "anchor": "member-status",
+      "signature": "readonly status?: MemoryStatus | readonly MemoryStatus[];",
+      "description": "One status, or a set matching any of them. An EMPTY set matches nothing —\n \"any of none\" is false, and reading it as \"unfiltered\" would show every\n row to a caller that had just narrowed to zero."
+    },
+    {
+      "name": "until",
+      "anchor": "member-until",
+      "signature": "readonly until?: string;",
+      "description": "ISO upper bound (exclusive) on COALESCE(effectiveAt, createdAt)."
+    }
+  ],
+  "examples": [],
+  "throws": [],
+  "aliases": [
+    "/docs/api/memory/BrowseQuery"
+  ]
+}

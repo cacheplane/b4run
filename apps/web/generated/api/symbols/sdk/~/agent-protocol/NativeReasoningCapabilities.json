@@ -1,0 +1,20 @@
+{
+  "id": "@b4run/sdk/agent-protocol#NativeReasoningCapabilities",
+  "name": "NativeReasoningCapabilities",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/NativeReasoningCapabilities",
+  "file": "symbols/sdk/~/agent-protocol/NativeReasoningCapabilities.json",
+  "source": "packages/sdk/src/agent-protocol/types.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { NativeReasoningCapabilities } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type NativeReasoningCapabilities = {\n    readonly supported?: boolean;\n    readonly streaming?: boolean;\n    readonly encrypted?: boolean;\n};"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

@@ -1,0 +1,30 @@
+{
+  "id": "@b4run/core#canListNamespaces",
+  "name": "canListNamespaces",
+  "importPath": "@b4run/core",
+  "kind": "Function",
+  "href": "/docs/api/core/canListNamespaces",
+  "file": "symbols/core/canListNamespaces.json",
+  "source": "packages/core/src/checkpointer-namespaces.ts",
+  "summary": "Whether a checkpointer implements listNamespaces.",
+  "typeOnly": false,
+  "importStatement": "import { canListNamespaces } from \"@b4run/core\"",
+  "signatures": [
+    "export declare function canListNamespaces(saver: BaseCheckpointSaver): saver is NamespaceListingCheckpointer;"
+  ],
+  "links": {
+    "NamespaceListingCheckpointer": "/docs/api/core/NamespaceListingCheckpointer"
+  },
+  "parameters": [
+    {
+      "name": "saver",
+      "optional": false,
+      "type": "BaseCheckpointSaver",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "saver is NamespaceListingCheckpointer",
+  "examples": [],
+  "throws": []
+}

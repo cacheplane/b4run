@@ -1,0 +1,35 @@
+{
+  "id": "@b4run/memory/reconcile#writePolicyFor",
+  "name": "writePolicyFor",
+  "importPath": "@b4run/memory/reconcile",
+  "kind": "Function",
+  "href": "/docs/api/memory/~/reconcile/writePolicyFor",
+  "file": "symbols/memory/~/reconcile/writePolicyFor.json",
+  "source": "packages/memory/src/approval.ts",
+  "summary": "Per-kind write discipline. Semantic facts reconcile (identity match → update/supersede); episodic events append (a later episode never contradicts an earlier one); reflection insights append too — distillation ACCUMULATES insights, and a later insight never contradicts an earlier one (superseding stale insights is a future concern). Procedural alone is typed but not yet wired — throwing beats baking in accidental semantics. Mirrored inline in packages/core/src/capabilities/built-in/memory.ts remember (core can't import this package) — keep in sync.",
+  "usage": "Resolve write discipline.",
+  "typeOnly": false,
+  "importStatement": "import { writePolicyFor } from \"@b4run/memory/reconcile\"",
+  "signatures": [
+    "export declare function writePolicyFor(kind: MemoryKind): WritePolicy;"
+  ],
+  "links": {
+    "MemoryKind": "/docs/api/memory/MemoryKind",
+    "WritePolicy": "/docs/api/memory/~/reconcile/WritePolicy"
+  },
+  "parameters": [
+    {
+      "name": "kind",
+      "optional": false,
+      "type": "MemoryKind",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "WritePolicy",
+  "examples": [],
+  "throws": [],
+  "aliases": [
+    "/docs/api/memory/writePolicyFor"
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "id": "@b4run/sdk/agent-protocol#AspMetadataScalar",
+  "name": "AspMetadataScalar",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/AspMetadataScalar",
+  "file": "symbols/sdk/~/agent-protocol/AspMetadataScalar.json",
+  "source": "packages/sdk/src/agent-protocol/types.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { AspMetadataScalar } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type AspMetadataScalar = null | boolean | number | string;"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

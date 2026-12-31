@@ -1,0 +1,20 @@
+{
+  "id": "@b4run/core#MAX_MEMORY_BYTES",
+  "name": "MAX_MEMORY_BYTES",
+  "importPath": "@b4run/core",
+  "kind": "Variable",
+  "href": "/docs/api/core/MAX_5fMEMORY_5fBYTES",
+  "file": "symbols/core/MAX_5fMEMORY_5fBYTES.json",
+  "source": "packages/core/src/capabilities/built-in/memory-md.ts",
+  "summary": "Cap the size of a route memory.md.",
+  "typeOnly": false,
+  "importStatement": "import { MAX_MEMORY_BYTES } from \"@b4run/core\"",
+  "signatures": [
+    "export declare const MAX_MEMORY_BYTES: number;"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

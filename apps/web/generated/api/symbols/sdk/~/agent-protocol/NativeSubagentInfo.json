@@ -1,0 +1,20 @@
+{
+  "id": "@b4run/sdk/agent-protocol#NativeSubagentInfo",
+  "name": "NativeSubagentInfo",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/NativeSubagentInfo",
+  "file": "symbols/sdk/~/agent-protocol/NativeSubagentInfo.json",
+  "source": "packages/sdk/src/agent-protocol/types.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { NativeSubagentInfo } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type NativeSubagentInfo = {\n    readonly name: string;\n    readonly description?: string;\n};"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

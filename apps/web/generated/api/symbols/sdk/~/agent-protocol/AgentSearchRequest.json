@@ -1,0 +1,51 @@
+{
+  "id": "@b4run/sdk/agent-protocol#AgentSearchRequest",
+  "name": "AgentSearchRequest",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/~/agent-protocol/AgentSearchRequest",
+  "file": "symbols/sdk/~/agent-protocol/AgentSearchRequest.json",
+  "source": "packages/sdk/src/agent-protocol/metadata.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { AgentSearchRequest } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export interface AgentSearchRequest {\n  readonly [key: string]: unknown;\n  readonly limit?: number;\n  readonly metadata?: Readonly<Record<string, unknown>>;\n  readonly name?: string;\n  readonly offset?: number;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "IndexSignature",
+      "anchor": "member-IndexSignature",
+      "signature": "readonly [key: string]: unknown;",
+      "description": ""
+    },
+    {
+      "name": "limit",
+      "anchor": "member-limit",
+      "signature": "readonly limit?: number;",
+      "description": ""
+    },
+    {
+      "name": "metadata",
+      "anchor": "member-metadata",
+      "signature": "readonly metadata?: Readonly<Record<string, unknown>>;",
+      "description": ""
+    },
+    {
+      "name": "name",
+      "anchor": "member-name",
+      "signature": "readonly name?: string;",
+      "description": ""
+    },
+    {
+      "name": "offset",
+      "anchor": "member-offset",
+      "signature": "readonly offset?: number;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

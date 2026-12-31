@@ -1,0 +1,23 @@
+{
+  "id": "@b4run/sdk/agent-protocol#B4StateGetResult",
+  "name": "B4StateGetResult",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/B4StateGetResult",
+  "file": "symbols/sdk/~/agent-protocol/B4StateGetResult.json",
+  "source": "packages/sdk/src/agent-protocol/metadata.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { B4StateGetResult } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type B4StateGetResult = import(\"./types.js\").AspStateGetResult & {\n    readonly checkpoint?: B4CheckpointRef;\n};"
+  ],
+  "links": {
+    "AspStateGetResult": "/docs/api/sdk/~/agent-protocol/AspStateGetResult",
+    "B4CheckpointRef": "/docs/api/sdk/~/agent-protocol/B4CheckpointRef"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

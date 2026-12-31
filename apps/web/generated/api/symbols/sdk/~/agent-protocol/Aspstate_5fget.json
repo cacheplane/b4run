@@ -1,0 +1,22 @@
+{
+  "id": "@b4run/sdk/agent-protocol#Aspstate_get",
+  "name": "Aspstate_get",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/Aspstate_5fget",
+  "file": "symbols/sdk/~/agent-protocol/Aspstate_5fget.json",
+  "source": "packages/sdk/src/agent-protocol/types.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { Aspstate_get } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type Aspstate_get = {\n    readonly method: \"state.get\";\n    readonly params: AspStateGetParams;\n};"
+  ],
+  "links": {
+    "AspStateGetParams": "/docs/api/sdk/~/agent-protocol/AspStateGetParams"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

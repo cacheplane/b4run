@@ -1,0 +1,44 @@
+{
+  "id": "@b4run/workspace/node#captureWorkspaceSource",
+  "name": "captureWorkspaceSource",
+  "importPath": "@b4run/workspace/node",
+  "kind": "Function",
+  "href": "/docs/api/workspace/~/node/captureWorkspaceSource",
+  "file": "symbols/workspace/~/node/captureWorkspaceSource.json",
+  "source": "packages/workspace/src/source-capture.ts",
+  "summary": "Capture a trusted application tree; metadata checks detect changes, not an atomic snapshot. Every path inspected is re-inspected before the capture returns. Paths inside the source directory (and every file, wherever it is referenced from) must have identical metadata; directories outside it — the root, the ancestors of the source and of extra file references — need only be the same directory (sameDirectory), since their entries are not captured.",
+  "usage": "Capture the declared application source into a verified bundle.",
+  "typeOnly": false,
+  "importStatement": "import { captureWorkspaceSource } from \"@b4run/workspace/node\"",
+  "signatures": [
+    "export declare function captureWorkspaceSource(appRoot: string, definition: WorkspaceSourceDefinition, options?: {\n    readonly signal?: AbortSignal;\n}): Promise<SourceBundle>;"
+  ],
+  "links": {
+    "WorkspaceSourceDefinition": "/docs/api/workspace/~/node/WorkspaceSourceDefinition",
+    "SourceBundle": "/docs/api/workspace/~/node/SourceBundle"
+  },
+  "parameters": [
+    {
+      "name": "appRoot",
+      "optional": false,
+      "type": "string",
+      "description": ""
+    },
+    {
+      "name": "definition",
+      "optional": false,
+      "type": "WorkspaceSourceDefinition",
+      "description": ""
+    },
+    {
+      "name": "options",
+      "optional": true,
+      "type": "{\n    readonly signal?: AbortSignal;\n}",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "Promise<SourceBundle>",
+  "examples": [],
+  "throws": []
+}

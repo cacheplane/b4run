@@ -1,0 +1,27 @@
+{
+  "id": "@b4run/sdk/agent-protocol#HealthResponse",
+  "name": "HealthResponse",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/~/agent-protocol/HealthResponse",
+  "file": "symbols/sdk/~/agent-protocol/HealthResponse.json",
+  "source": "packages/sdk/src/agent-protocol/metadata.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { HealthResponse } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export interface HealthResponse {\n  readonly status: \"ready\";\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "status",
+      "anchor": "member-status",
+      "signature": "readonly status: \"ready\";",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

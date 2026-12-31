@@ -1,0 +1,41 @@
+{
+  "id": "@b4run/sdk/agent-protocol#StoreGetQuery",
+  "name": "StoreGetQuery",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/~/agent-protocol/StoreGetQuery",
+  "file": "symbols/sdk/~/agent-protocol/StoreGetQuery.json",
+  "source": "packages/sdk/src/agent-protocol/metadata.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { StoreGetQuery } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export interface StoreGetQuery {\n  readonly [key: string]: unknown;\n  readonly key: string;\n  readonly namespace?: Namespace;\n}"
+  ],
+  "links": {
+    "Namespace": "/docs/api/sdk/~/agent-protocol/Namespace"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "IndexSignature",
+      "anchor": "member-IndexSignature",
+      "signature": "readonly [key: string]: unknown;",
+      "description": ""
+    },
+    {
+      "name": "key",
+      "anchor": "member-key",
+      "signature": "readonly key: string;",
+      "description": ""
+    },
+    {
+      "name": "namespace",
+      "anchor": "member-namespace",
+      "signature": "readonly namespace?: Namespace;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

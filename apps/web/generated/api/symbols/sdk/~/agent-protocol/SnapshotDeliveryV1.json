@@ -1,0 +1,53 @@
+{
+  "id": "@b4run/sdk/agent-protocol#SnapshotDeliveryV1",
+  "name": "SnapshotDeliveryV1",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/~/agent-protocol/SnapshotDeliveryV1",
+  "file": "symbols/sdk/~/agent-protocol/SnapshotDeliveryV1.json",
+  "source": "packages/sdk/src/agent-protocol/metadata.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { SnapshotDeliveryV1 } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export interface SnapshotDeliveryV1 {\n  readonly [key: string]: unknown;\n  readonly delivery: \"snapshot\";\n  readonly generation: CanonicalId;\n  readonly throughSeq: number;\n  readonly v: 1;\n}"
+  ],
+  "links": {
+    "CanonicalId": "/docs/api/sdk/~/agent-protocol/CanonicalId"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "IndexSignature",
+      "anchor": "member-IndexSignature",
+      "signature": "readonly [key: string]: unknown;",
+      "description": ""
+    },
+    {
+      "name": "delivery",
+      "anchor": "member-delivery",
+      "signature": "readonly delivery: \"snapshot\";",
+      "description": ""
+    },
+    {
+      "name": "generation",
+      "anchor": "member-generation",
+      "signature": "readonly generation: CanonicalId;",
+      "description": ""
+    },
+    {
+      "name": "throughSeq",
+      "anchor": "member-throughSeq",
+      "signature": "readonly throughSeq: number;",
+      "description": ""
+    },
+    {
+      "name": "v",
+      "anchor": "member-v",
+      "signature": "readonly v: 1;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

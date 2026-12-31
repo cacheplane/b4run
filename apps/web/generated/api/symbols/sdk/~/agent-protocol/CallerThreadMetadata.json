@@ -1,0 +1,20 @@
+{
+  "id": "@b4run/sdk/agent-protocol#CallerThreadMetadata",
+  "name": "CallerThreadMetadata",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/CallerThreadMetadata",
+  "file": "symbols/sdk/~/agent-protocol/CallerThreadMetadata.json",
+  "source": "packages/sdk/src/agent-protocol/metadata.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { CallerThreadMetadata } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type CallerThreadMetadata = CallerAnnotations & {\n    readonly b4?: never;\n};"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

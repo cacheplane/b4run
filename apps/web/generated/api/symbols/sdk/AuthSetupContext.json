@@ -1,0 +1,28 @@
+{
+  "id": "@b4run/sdk#AuthSetupContext",
+  "name": "AuthSetupContext",
+  "importPath": "@b4run/sdk",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/AuthSetupContext",
+  "file": "symbols/sdk/AuthSetupContext.json",
+  "source": "packages/sdk/src/auth.ts",
+  "summary": "What setup receives.",
+  "usage": "Describe what an auth `setup` hook receives.",
+  "typeOnly": true,
+  "importStatement": "import type { AuthSetupContext } from \"@b4run/sdk\"",
+  "signatures": [
+    "export interface AuthSetupContext {\n  readonly appRoot: string;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "appRoot",
+      "anchor": "member-appRoot",
+      "signature": "readonly appRoot: string;",
+      "description": "Absolute path of the app root the runtime was booted for."
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

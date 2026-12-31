@@ -1,0 +1,37 @@
+{
+  "id": "@b4run/testing#PermissionsStoreInit",
+  "name": "PermissionsStoreInit",
+  "importPath": "@b4run/testing",
+  "kind": "Interface",
+  "href": "/docs/api/testing/PermissionsStoreInit",
+  "file": "symbols/testing/PermissionsStoreInit.json",
+  "source": "packages/testing/src/permissions-conformance.ts",
+  "summary": "What a backend needs in order to build a store: the config-seeded lists plus the resolved mode.",
+  "usage": "Configure permissions conformance setup.",
+  "typeOnly": true,
+  "importStatement": "import type { PermissionsStoreInit } from \"@b4run/testing\"",
+  "signatures": [
+    "export interface PermissionsStoreInit {\n  readonly config: PermissionsFile | undefined;\n  readonly mode: PermissionMode;\n}"
+  ],
+  "links": {
+    "PermissionsFile": "/docs/api/permissions/PermissionsFile",
+    "PermissionMode": "/docs/api/permissions/PermissionMode"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "config",
+      "anchor": "member-config",
+      "signature": "readonly config: PermissionsFile | undefined;",
+      "description": ""
+    },
+    {
+      "name": "mode",
+      "anchor": "member-mode",
+      "signature": "readonly mode: PermissionMode;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

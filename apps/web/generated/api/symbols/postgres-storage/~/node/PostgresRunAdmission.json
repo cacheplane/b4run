@@ -1,0 +1,46 @@
+{
+  "id": "@b4run/postgres-storage/node#PostgresRunAdmission",
+  "name": "PostgresRunAdmission",
+  "importPath": "@b4run/postgres-storage/node",
+  "kind": "Interface",
+  "href": "/docs/api/postgres-storage/~/node/PostgresRunAdmission",
+  "file": "symbols/postgres-storage/~/node/PostgresRunAdmission.json",
+  "source": "packages/postgres-storage/src/run-admission.ts",
+  "summary": "A single request's lease and the pool used by its runtime stores.",
+  "usage": "Re-export the admission contract.",
+  "typeOnly": true,
+  "importStatement": "import type { PostgresRunAdmission } from \"@b4run/postgres-storage/node\"",
+  "signatures": [
+    "export interface PostgresRunAdmission extends RequestRunAdmission {\n  close(): Promise<void>;\n  readonly pool: SqlPool;\n  ready(): Promise<void>;\n}"
+  ],
+  "links": {
+    "RequestRunAdmission": "/docs/api/sdk/RequestRunAdmission",
+    "SqlPool": "/docs/api/postgres-storage/~/node/SqlPool"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "close",
+      "anchor": "member-close",
+      "signature": "close(): Promise<void>;",
+      "description": "Release ownership and close an owned underlying pool."
+    },
+    {
+      "name": "pool",
+      "anchor": "member-pool",
+      "signature": "readonly pool: SqlPool;",
+      "description": "Pool fencing all writes after acquisition; idle initialization is permitted."
+    },
+    {
+      "name": "ready",
+      "anchor": "member-ready",
+      "signature": "ready(): Promise<void>;",
+      "description": "Migrate admission storage before accepting requests."
+    }
+  ],
+  "examples": [],
+  "throws": [],
+  "aliases": [
+    "/docs/api/postgres-storage/PostgresRunAdmission"
+  ]
+}

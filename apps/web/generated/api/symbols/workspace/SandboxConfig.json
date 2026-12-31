@@ -1,0 +1,97 @@
+{
+  "id": "@b4run/workspace#SandboxConfig",
+  "name": "SandboxConfig",
+  "importPath": "@b4run/workspace",
+  "kind": "Interface",
+  "href": "/docs/api/workspace/SandboxConfig",
+  "file": "symbols/workspace/SandboxConfig.json",
+  "source": "packages/workspace/src/sandbox-types.ts",
+  "summary": "Configure provider selection and lifecycle policy, including workspaceRead: \"http\", which serves a thread's workspace over the Agent Protocol, and stagedWorkspaces, which accepts one at thread creation.",
+  "typeOnly": true,
+  "importStatement": "import type { SandboxConfig } from \"@b4run/workspace\"",
+  "signatures": [
+    "export interface SandboxConfig {\n  readonly env?: SandboxPolicy[\"env\"];\n  readonly idleTimeoutMs?: number;\n  readonly network?: SandboxPolicy[\"network\"];\n  readonly provider: SandboxProvider;\n  readonly resources?: SandboxPolicy[\"resources\"];\n  readonly security?: SandboxSecurityPolicy;\n  readonly stagedWorkspaces?: boolean | {\n          readonly maxUploadBytes?: number;\n          readonly retentionMs?: number;\n          readonly maxStagedBytes?: number;\n          readonly uploadTimeoutMs?: number;\n      };\n  readonly thread?: ThreadSandboxResolver;\n  readonly workspace?: WorkspaceDefinition | WorkspaceResolver;\n  readonly workspaceRead?: \"http\";\n  readonly workspaceReadTimeoutMs?: number;\n}"
+  ],
+  "links": {
+    "WorkspaceDefinition": "/docs/api/workspace/WorkspaceDefinition",
+    "WorkspaceResolver": "/docs/api/workspace/WorkspaceResolver",
+    "ThreadSandboxResolver": "/docs/api/workspace/ThreadSandboxResolver",
+    "SandboxProvider": "/docs/api/workspace/SandboxProvider",
+    "SandboxPolicy": "/docs/api/workspace/SandboxPolicy",
+    "SandboxSecurityPolicy": "/docs/api/workspace/SandboxSecurityPolicy"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "env",
+      "anchor": "member-env",
+      "signature": "readonly env?: SandboxPolicy[\"env\"];",
+      "description": ""
+    },
+    {
+      "name": "idleTimeoutMs",
+      "anchor": "member-idleTimeoutMs",
+      "signature": "readonly idleTimeoutMs?: number;",
+      "description": "Manager-level idle reap window. Default 600_000 (10 min)."
+    },
+    {
+      "name": "network",
+      "anchor": "member-network",
+      "signature": "readonly network?: SandboxPolicy[\"network\"];",
+      "description": ""
+    },
+    {
+      "name": "provider",
+      "anchor": "member-provider",
+      "signature": "readonly provider: SandboxProvider;",
+      "description": ""
+    },
+    {
+      "name": "resources",
+      "anchor": "member-resources",
+      "signature": "readonly resources?: SandboxPolicy[\"resources\"];",
+      "description": ""
+    },
+    {
+      "name": "security",
+      "anchor": "member-security",
+      "signature": "readonly security?: SandboxSecurityPolicy;",
+      "description": ""
+    },
+    {
+      "name": "stagedWorkspaces",
+      "anchor": "member-stagedWorkspaces",
+      "signature": "readonly stagedWorkspaces?: boolean | {\n        readonly maxUploadBytes?: number;\n        readonly retentionMs?: number;\n        readonly maxStagedBytes?: number;\n        readonly uploadTimeoutMs?: number;\n    };",
+      "description": "Accept a thread's workspace at creation: `PUT /workspace/sources/:digest`\nstages a `SourceBundle`, and `POST /threads` with `workspace` names it; the\nresolver receives it as `thread.staged`. `true`, or limits: `maxUploadBytes`\n(default and ceiling 96 MiB), `maxStagedBytes` (every uploaded source\ntogether; default 1 GiB, at most 16 GiB), `retentionMs` (how long an\nunreferenced upload is kept; default 24 hours, 60 seconds to 30 days), and\n`uploadTimeoutMs` (how long one upload body may take to arrive; default\n120,000 ms, 1,000 to 1,800,000). Needs a resolver (`thread`, or a function\n`workspace`) and a thread-access policy: `b4 check`, `b4 build` and boot\nrefuse it without one."
+    },
+    {
+      "name": "thread",
+      "anchor": "member-thread",
+      "signature": "readonly thread?: ThreadSandboxResolver;",
+      "description": "Decide each thread's whole sandbox (workspace, image, policy) once, at its\nfirst admission. Exclusive with `workspace`. Requires a provider with\nmanaged workspaces."
+    },
+    {
+      "name": "workspace",
+      "anchor": "member-workspace",
+      "signature": "readonly workspace?: WorkspaceDefinition | WorkspaceResolver;",
+      "description": "The initial managed workspace: one definition for every thread, or a\nWorkspaceResolver that decides per thread. `b4 build` captures a\ndefinition into the build artifact; a resolver is captured at run time\nand the artifact records only that a resolver is configured."
+    },
+    {
+      "name": "workspaceRead",
+      "anchor": "member-workspaceRead",
+      "signature": "readonly workspaceRead?: \"http\";",
+      "description": "`\"http\"` serves `POST /threads/:thread_id/workspace/inspect`: a bounded,\nread-only inventory of a thread's managed workspace over the Agent Protocol,\nauthorized by the app's thread-access policy as the `thread.workspace`\noperation. Off unless set. Needs `workspace` or `thread`, a provider whose\nmanaged workspaces implement `openWorkspaceReader`, and a thread-access\npolicy: `b4 check`, `b4 build` and boot refuse it without one."
+    },
+    {
+      "name": "workspaceReadTimeoutMs",
+      "anchor": "member-workspaceReadTimeoutMs",
+      "signature": "readonly workspaceReadTimeoutMs?: number;",
+      "description": "How long one `workspaceRead` may take, open to close, before it is abandoned\nwith `504 workspace_read_timeout` and the thread's run slot is freed. An\ninteger from 1,000 to 1,800,000 ms; default 120,000. Only with `workspaceRead`."
+    }
+  ],
+  "examples": [],
+  "throws": [],
+  "aliases": [
+    "/docs/api/sandbox/SandboxConfig"
+  ]
+}

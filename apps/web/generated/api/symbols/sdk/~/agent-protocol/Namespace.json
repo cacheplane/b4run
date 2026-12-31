@@ -1,0 +1,20 @@
+{
+  "id": "@b4run/sdk/agent-protocol#Namespace",
+  "name": "Namespace",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/Namespace",
+  "file": "symbols/sdk/~/agent-protocol/Namespace.json",
+  "source": "packages/sdk/src/agent-protocol/metadata.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { Namespace } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type Namespace = readonly string[];"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

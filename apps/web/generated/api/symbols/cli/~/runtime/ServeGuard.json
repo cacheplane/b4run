@@ -1,0 +1,24 @@
+{
+  "id": "@b4run/cli/runtime#ServeGuard",
+  "name": "ServeGuard",
+  "importPath": "@b4run/cli/runtime",
+  "kind": "TypeAlias",
+  "href": "/docs/api/cli/~/runtime/ServeGuard",
+  "file": "symbols/cli/~/runtime/ServeGuard.json",
+  "source": "packages/cli/src/lib/dev/serve.ts",
+  "summary": "A handler that runs before every request, runtime-owned or not. Return true when the guard answered the request itself (a 401, a 429, a redirect) and nothing else should run. Return false to let the request continue to the runtime or the fallback. May be async. A guard that writes any part of the response must return true. A guard must not consume the request body unless it answers the request. Calling setHeader alone and returning false is fine.",
+  "usage": "Answer or pass every request before routing.",
+  "typeOnly": true,
+  "importStatement": "import type { ServeGuard } from \"@b4run/cli/runtime\"",
+  "signatures": [
+    "export type ServeGuard = (request: IncomingMessage, response: ServerResponse) => boolean | Promise<boolean>;"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": [],
+  "aliases": [
+    "/docs/api/cli/ServeGuard"
+  ]
+}

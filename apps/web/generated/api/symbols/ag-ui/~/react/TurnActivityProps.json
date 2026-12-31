@@ -1,0 +1,56 @@
+{
+  "id": "@b4run/ag-ui/react#TurnActivityProps",
+  "name": "TurnActivityProps",
+  "importPath": "@b4run/ag-ui/react",
+  "kind": "Interface",
+  "href": "/docs/api/ag-ui/~/react/TurnActivityProps",
+  "file": "symbols/ag-ui/~/react/TurnActivityProps.json",
+  "source": "packages/ag-ui/src/react/activity/TurnActivity.tsx",
+  "summary": "Props for TurnActivity: the turn, label overrides, step renderers, the clock, and whether it is a subagent's turn.",
+  "typeOnly": true,
+  "importStatement": "import type { TurnActivityProps } from \"@b4run/ag-ui/react\"",
+  "signatures": [
+    "export interface TurnActivityProps {\n  readonly labels?: StepLabelOverrides | undefined;\n  readonly nested?: NestedTurn | undefined;\n  readonly now?: (() => number) | undefined;\n  readonly renderStep?: StepRenderers | undefined;\n  readonly turn: TurnView;\n}"
+  ],
+  "links": {
+    "TurnView": "/docs/api/ag-ui/~/view/TurnView",
+    "StepLabelOverrides": "/docs/api/ag-ui/~/view/StepLabelOverrides",
+    "StepRenderers": "/docs/api/ag-ui/~/react/StepRenderers",
+    "NestedTurn": "/docs/api/ag-ui/~/view/NestedTurn"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "labels",
+      "anchor": "member-labels",
+      "signature": "readonly labels?: StepLabelOverrides | undefined;",
+      "description": ""
+    },
+    {
+      "name": "nested",
+      "anchor": "member-nested",
+      "signature": "readonly nested?: NestedTurn | undefined;",
+      "description": "Set when this is a subagent's turn: the summary names the subagent instead."
+    },
+    {
+      "name": "now",
+      "anchor": "member-now",
+      "signature": "readonly now?: (() => number) | undefined;",
+      "description": "The clock; defaults to `Date.now`. Inject in tests."
+    },
+    {
+      "name": "renderStep",
+      "anchor": "member-renderStep",
+      "signature": "readonly renderStep?: StepRenderers | undefined;",
+      "description": ""
+    },
+    {
+      "name": "turn",
+      "anchor": "member-turn",
+      "signature": "readonly turn: TurnView;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

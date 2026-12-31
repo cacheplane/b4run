@@ -1,0 +1,99 @@
+{
+  "id": "@b4run/cli/runtime#StaticRouteModuleInput",
+  "name": "StaticRouteModuleInput",
+  "importPath": "@b4run/cli/runtime",
+  "kind": "Interface",
+  "href": "/docs/api/cli/~/runtime/StaticRouteModuleInput",
+  "file": "symbols/cli/~/runtime/StaticRouteModuleInput.json",
+  "source": "packages/cli/src/lib/runtime/static-modules-core.ts",
+  "summary": "The plain inputs a generated modules.mjs hands buildStaticRouteModule per route: live module namespaces (route index, tools, memory, reducers) plus inlined build-time literals (identity, tools.json schemas, state defaults). Everything shape-dependent is normalized at RUNTIME by the same code the dynamic path uses — codegen stays dumb imports + literals.",
+  "usage": "Describe a route-module input.",
+  "typeOnly": true,
+  "importStatement": "import type { StaticRouteModuleInput } from \"@b4run/cli/runtime\"",
+  "signatures": [
+    "export interface StaticRouteModuleInput {\n  readonly kind: RouteKind;\n  readonly markerFiles?: Readonly<Record<string, string>>;\n  readonly memoryModule?: unknown;\n  readonly routeFile: string;\n  readonly routeId: string;\n  readonly routeModule: unknown;\n  readonly routePath: string;\n  readonly skills?: readonly string[];\n  readonly stateDefaults?: readonly (readonly [string, unknown])[];\n  readonly stateReducers?: readonly (readonly [\n          string,\n          (current: unknown, incoming: unknown) => unknown\n      ])[];\n  readonly tools: readonly StaticToolModuleInput[];\n  readonly toolSchemas?: Record<string, unknown>;\n}"
+  ],
+  "links": {
+    "StaticToolModuleInput": "/docs/api/cli/~/runtime/StaticToolModuleInput"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "kind",
+      "anchor": "member-kind",
+      "signature": "readonly kind: RouteKind;",
+      "description": "Route kind as discovered at build time (drift-checked at runtime)."
+    },
+    {
+      "name": "markerFiles",
+      "anchor": "member-markerFiles",
+      "signature": "readonly markerFiles?: Readonly<Record<string, string>>;",
+      "description": "Emitted by the edge manifest flavors only; omitted when the route has none."
+    },
+    {
+      "name": "memoryModule",
+      "anchor": "member-memoryModule",
+      "signature": "readonly memoryModule?: unknown;",
+      "description": "The route's `memory.ts` namespace object, when the file exists."
+    },
+    {
+      "name": "routeFile",
+      "anchor": "member-routeFile",
+      "signature": "readonly routeFile: string;",
+      "description": "Absolute route entry file path at runtime."
+    },
+    {
+      "name": "routeId",
+      "anchor": "member-routeId",
+      "signature": "readonly routeId: string;",
+      "description": ""
+    },
+    {
+      "name": "routeModule",
+      "anchor": "member-routeModule",
+      "signature": "readonly routeModule: unknown;",
+      "description": "The route index module's full namespace object (from `import * as`)."
+    },
+    {
+      "name": "routePath",
+      "anchor": "member-routePath",
+      "signature": "readonly routePath: string;",
+      "description": "Route entry file path relative to appRoot, forward-slash separated."
+    },
+    {
+      "name": "skills",
+      "anchor": "member-skills",
+      "signature": "readonly skills?: readonly string[];",
+      "description": "Skill directory names found under `<routeDir>/skills` at build time.\nOmitted by the generator when the route has none."
+    },
+    {
+      "name": "stateDefaults",
+      "anchor": "member-stateDefaults",
+      "signature": "readonly stateDefaults?: readonly (readonly [string, unknown])[];",
+      "description": "`state.ts` defaults extracted at build time (the same values\n`discoverStateDefinition` derives), as entries. Present exactly when the\ndynamic path would have found a state definition — an empty array is a\ndefined-but-empty definition, `undefined` means no `state.ts`."
+    },
+    {
+      "name": "stateReducers",
+      "anchor": "member-stateReducers",
+      "signature": "readonly stateReducers?: readonly (readonly [\n        string,\n        (current: unknown, incoming: unknown) => unknown\n    ])[];",
+      "description": "Live reducer-override functions (from `reducers/<field>.ts` defaults)."
+    },
+    {
+      "name": "tools",
+      "anchor": "member-tools",
+      "signature": "readonly tools: readonly StaticToolModuleInput[];",
+      "description": ""
+    },
+    {
+      "name": "toolSchemas",
+      "anchor": "member-toolSchemas",
+      "signature": "readonly toolSchemas?: Record<string, unknown>;",
+      "description": "Inlined `.b4/routes/<slug>/tools.json` content, when present."
+    }
+  ],
+  "examples": [],
+  "throws": [],
+  "aliases": [
+    "/docs/api/cli/~/fetch/StaticRouteModuleInput"
+  ]
+}

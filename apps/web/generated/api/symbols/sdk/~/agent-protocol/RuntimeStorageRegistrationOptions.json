@@ -1,0 +1,135 @@
+{
+  "id": "@b4run/sdk/agent-protocol#RuntimeStorageRegistrationOptions",
+  "name": "RuntimeStorageRegistrationOptions",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/~/agent-protocol/RuntimeStorageRegistrationOptions",
+  "file": "symbols/sdk/~/agent-protocol/RuntimeStorageRegistrationOptions.json",
+  "source": "packages/sdk/src/agent-protocol/storage.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { RuntimeStorageRegistrationOptions } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export interface RuntimeStorageRegistrationOptions {\n  close(): void | Promise<void>;\n  readonly engine?: \"sqlite\" | \"postgres\";\n  readonly execution?: RuntimeExecutionStorage;\n  findRun?(runId: string): Promise<{\n          readonly scope: Pick<RuntimeStorageScope, \"threadId\" | \"generation\">;\n          readonly subject: RuntimeRetainedSubject;\n          readonly agentId: string;\n          readonly location: \"live\" | \"retained\";\n          readonly expired?: boolean;\n          readonly authority: RuntimeRunAuthorityFacts;\n          readonly namespaceBindings: readonly RuntimeNamespaceBinding[];\n      } | undefined>;\n  historySigningKey?(): Promise<CryptoKey>;\n  readonly installationId: string;\n  listThreads(): Promise<readonly RuntimeThreadRecord[]>;\n  openThread(threadId: string, create: boolean, expectedGeneration?: string): Promise<RuntimeStore | undefined>;\n  probeInstallation?(): Promise<void>;\n  readThread(threadId: string): Promise<RuntimeThreadRecord | undefined>;\n  retentionCandidates?(now: string, afterThreadId: string): Promise<readonly Pick<RuntimeStorageScope, \"threadId\" | \"generation\">[]>;\n  readonly rollback?: {\n          pending(): Promise<readonly {\n              threadId: string;\n              generation: string;\n              jobId: string;\n          }[]>;\n      };\n  searchOperations(query: RuntimeOperationSearch): Promise<readonly RuntimeOperationCandidate[]>;\n  readonly supportsCopy?: true;\n  readonly teardown?: RuntimeTeardown;\n  readonly temporary?: RuntimeTemporaryStorage;\n  webhookCandidates?(now: string): Promise<readonly {\n          readonly threadId: string;\n          readonly generation: string;\n          readonly runId: string;\n          readonly entryId: string;\n      }[]>;\n}"
+  ],
+  "links": {
+    "RuntimeTeardown": "/docs/api/sdk/~/agent-protocol/RuntimeTeardown",
+    "RuntimeThreadRecord": "/docs/api/sdk/~/agent-protocol/RuntimeThreadRecord",
+    "RuntimeStorageScope": "/docs/api/sdk/~/agent-protocol/RuntimeStorageScope",
+    "RuntimeRetainedSubject": "/docs/api/sdk/~/agent-protocol/RuntimeRetainedSubject",
+    "RuntimeRunAuthorityFacts": "/docs/api/sdk/~/agent-protocol/RuntimeRunAuthorityFacts",
+    "RuntimeNamespaceBinding": "/docs/api/sdk/~/agent-protocol/RuntimeNamespaceBinding",
+    "RuntimeOperationSearch": "/docs/api/sdk/~/agent-protocol/RuntimeOperationSearch",
+    "RuntimeOperationCandidate": "/docs/api/sdk/~/agent-protocol/RuntimeOperationCandidate",
+    "RuntimeStore": "/docs/api/sdk/~/agent-protocol/RuntimeStore",
+    "RuntimeExecutionStorage": "/docs/api/sdk/~/agent-protocol/RuntimeExecutionStorage",
+    "RuntimeTemporaryStorage": "/docs/api/sdk/~/agent-protocol/RuntimeTemporaryStorage"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "close",
+      "anchor": "member-close",
+      "signature": "close(): void | Promise<void>;",
+      "description": ""
+    },
+    {
+      "name": "engine",
+      "anchor": "member-engine",
+      "signature": "readonly engine?: \"sqlite\" | \"postgres\";",
+      "description": "Trusted backend identity. A host still needs its own lifetime and transport adapters."
+    },
+    {
+      "name": "execution",
+      "anchor": "member-execution",
+      "signature": "readonly execution?: RuntimeExecutionStorage;",
+      "description": "Optional trusted boot capability. Absence must fail execution readiness."
+    },
+    {
+      "name": "findRun",
+      "anchor": "member-findRun",
+      "signature": "findRun?(runId: string): Promise<{\n        readonly scope: Pick<RuntimeStorageScope, \"threadId\" | \"generation\">;\n        readonly subject: RuntimeRetainedSubject;\n        readonly agentId: string;\n        readonly location: \"live\" | \"retained\";\n        readonly expired?: boolean;\n        readonly authority: RuntimeRunAuthorityFacts;\n        readonly namespaceBindings: readonly RuntimeNamespaceBinding[];\n    } | undefined>;",
+      "description": ""
+    },
+    {
+      "name": "historySigningKey",
+      "anchor": "member-historySigningKey",
+      "signature": "historySigningKey?(): Promise<CryptoKey>;",
+      "description": "Installation-bound, non-exportable HMAC-SHA256 key for authenticated\nhistory paging. A backend without this hook cannot issue frozen cursors."
+    },
+    {
+      "name": "installationId",
+      "anchor": "member-installationId",
+      "signature": "readonly installationId: string;",
+      "description": ""
+    },
+    {
+      "name": "listThreads",
+      "anchor": "member-listThreads",
+      "signature": "listThreads(): Promise<readonly RuntimeThreadRecord[]>;",
+      "description": ""
+    },
+    {
+      "name": "openThread",
+      "anchor": "member-openThread",
+      "signature": "openThread(threadId: string, create: boolean, expectedGeneration?: string): Promise<RuntimeStore | undefined>;",
+      "description": "Called by the trusted host only AFTER its common authorization gate.\nResolve/create the canonical generation under the backend's Thread lock.\nAn expected generation restricts binding to that existing generation before\nany renewal/write. It never creates or rebinds a replacement; create=true\nwith an expected generation must refuse without mutation."
+    },
+    {
+      "name": "probeInstallation",
+      "anchor": "member-probeInstallation",
+      "signature": "probeInstallation?(): Promise<void>;",
+      "description": "Read the installation marker without opening a Thread or acquiring a writer."
+    },
+    {
+      "name": "readThread",
+      "anchor": "member-readThread",
+      "signature": "readThread(threadId: string): Promise<RuntimeThreadRecord | undefined>;",
+      "description": ""
+    },
+    {
+      "name": "retentionCandidates",
+      "anchor": "member-retentionCandidates",
+      "signature": "retentionCandidates?(now: string, afterThreadId: string): Promise<readonly Pick<RuntimeStorageScope, \"threadId\" | \"generation\">[]>;",
+      "description": "Bounded discovery only. Bind each exact generation again before cleanup."
+    },
+    {
+      "name": "rollback",
+      "anchor": "member-rollback",
+      "signature": "readonly rollback?: {\n        pending(): Promise<readonly {\n            threadId: string;\n            generation: string;\n            jobId: string;\n        }[]>;\n    };",
+      "description": "Native coordinated cleanup, discovered again after an owner restart."
+    },
+    {
+      "name": "searchOperations",
+      "anchor": "member-searchOperations",
+      "signature": "searchOperations(query: RuntimeOperationSearch): Promise<readonly RuntimeOperationCandidate[]>;",
+      "description": ""
+    },
+    {
+      "name": "supportsCopy",
+      "anchor": "member-supportsCopy",
+      "signature": "readonly supportsCopy?: true;",
+      "description": ""
+    },
+    {
+      "name": "teardown",
+      "anchor": "member-teardown",
+      "signature": "readonly teardown?: RuntimeTeardown;",
+      "description": ""
+    },
+    {
+      "name": "temporary",
+      "anchor": "member-temporary",
+      "signature": "readonly temporary?: RuntimeTemporaryStorage;",
+      "description": ""
+    },
+    {
+      "name": "webhookCandidates",
+      "anchor": "member-webhookCandidates",
+      "signature": "webhookCandidates?(now: string): Promise<readonly {\n        readonly threadId: string;\n        readonly generation: string;\n        readonly runId: string;\n        readonly entryId: string;\n    }[]>;",
+      "description": "Bounded discovery of settled, due webhook deliveries. Recheck the\ngeneration, Run and inbox entry under the writer fence before sending."
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

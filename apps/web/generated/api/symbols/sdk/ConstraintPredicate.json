@@ -1,0 +1,23 @@
+{
+  "id": "@b4run/sdk#ConstraintPredicate",
+  "name": "ConstraintPredicate",
+  "importPath": "@b4run/sdk",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/ConstraintPredicate",
+  "file": "symbols/sdk/ConstraintPredicate.json",
+  "source": "packages/sdk/src/agent.ts",
+  "summary": "Validate one tool call before execution.",
+  "typeOnly": true,
+  "importStatement": "import type { ConstraintPredicate } from \"@b4run/sdk\"",
+  "signatures": [
+    "export type ConstraintPredicate = (args: unknown, ctx: ConstraintContext) => ConstraintVerdict | Promise<ConstraintVerdict>;"
+  ],
+  "links": {
+    "ConstraintContext": "/docs/api/sdk/ConstraintContext",
+    "ConstraintVerdict": "/docs/api/sdk/ConstraintVerdict"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

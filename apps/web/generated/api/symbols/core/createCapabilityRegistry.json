@@ -1,0 +1,31 @@
+{
+  "id": "@b4run/core#createCapabilityRegistry",
+  "name": "createCapabilityRegistry",
+  "importPath": "@b4run/core",
+  "kind": "Function",
+  "href": "/docs/api/core/createCapabilityRegistry",
+  "file": "symbols/core/createCapabilityRegistry.json",
+  "source": "packages/core/src/capabilities/registry.ts",
+  "summary": "Construct a capability registry.",
+  "typeOnly": false,
+  "importStatement": "import { createCapabilityRegistry } from \"@b4run/core\"",
+  "signatures": [
+    "export declare function createCapabilityRegistry(markers: ReadonlyArray<CapabilityMarker>): CapabilityRegistry;"
+  ],
+  "links": {
+    "CapabilityMarker": "/docs/api/core/CapabilityMarker",
+    "CapabilityRegistry": "/docs/api/core/CapabilityRegistry"
+  },
+  "parameters": [
+    {
+      "name": "markers",
+      "optional": false,
+      "type": "ReadonlyArray<CapabilityMarker>",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "CapabilityRegistry",
+  "examples": [],
+  "throws": []
+}

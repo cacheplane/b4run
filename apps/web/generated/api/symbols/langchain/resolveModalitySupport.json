@@ -1,0 +1,37 @@
+{
+  "id": "@b4run/langchain#resolveModalitySupport",
+  "name": "resolveModalitySupport",
+  "importPath": "@b4run/langchain",
+  "kind": "Function",
+  "href": "/docs/api/langchain/resolveModalitySupport",
+  "file": "symbols/langchain/resolveModalitySupport.json",
+  "source": "packages/langchain/src/chat-model-factory.ts",
+  "summary": "Read a model's LangChain profile and apply the provider's converter limits.",
+  "typeOnly": false,
+  "importStatement": "import { resolveModalitySupport } from \"@b4run/langchain\"",
+  "signatures": [
+    "export declare function resolveModalitySupport(model: unknown, provider: BuiltInModelProviderId): ModalitySupport;"
+  ],
+  "links": {
+    "BuiltInModelProviderId": "/docs/api/langchain/BuiltInModelProviderId",
+    "ModalitySupport": "/docs/api/langchain/ModalitySupport"
+  },
+  "parameters": [
+    {
+      "name": "model",
+      "optional": false,
+      "type": "unknown",
+      "description": ""
+    },
+    {
+      "name": "provider",
+      "optional": false,
+      "type": "BuiltInModelProviderId",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "ModalitySupport",
+  "examples": [],
+  "throws": []
+}

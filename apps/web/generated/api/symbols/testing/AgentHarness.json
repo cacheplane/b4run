@@ -1,0 +1,69 @@
+{
+  "id": "@b4run/testing#AgentHarness",
+  "name": "AgentHarness",
+  "importPath": "@b4run/testing",
+  "kind": "Interface",
+  "href": "/docs/api/testing/AgentHarness",
+  "file": "symbols/testing/AgentHarness.json",
+  "source": "packages/testing/src/harness.ts",
+  "summary": "Drive an agent route in-process.",
+  "typeOnly": true,
+  "importStatement": "import type { AgentHarness } from \"@b4run/testing\"",
+  "signatures": [
+    "export interface AgentHarness {\n  [Symbol.asyncDispose](): Promise<void>;\n  readonly baseUrl: string;\n  close(options?: {\n          readonly destroyWorkspaces?: boolean;\n      }): Promise<void>;\n  getRecordedFixtures(): FixtureSet;\n  reset(): void;\n  resume(opts: {\n          resume: readonly B4ResumeEntry[];\n          fixtures?: FixtureSet | ScriptBuilder;\n      }): Promise<AgentRunResult>;\n  run(opts: {\n          input: string | readonly B4ContentPart[];\n          fixtures?: FixtureSet | ScriptBuilder;\n      }): Promise<AgentRunResult>;\n}"
+  ],
+  "links": {
+    "B4ContentPart": "/docs/api/sdk/B4ContentPart",
+    "FixtureSet": "/docs/api/testing/FixtureSet",
+    "ScriptBuilder": "/docs/api/testing/ScriptBuilder",
+    "AgentRunResult": "/docs/api/testing/AgentRunResult",
+    "B4ResumeEntry": "/docs/api/cli/~/runtime/B4ResumeEntry"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "[Symbol.asyncDispose]",
+      "anchor": "member-_5bSymbol_2easyncDispose_5d",
+      "signature": "[Symbol.asyncDispose](): Promise<void>;",
+      "description": ""
+    },
+    {
+      "name": "baseUrl",
+      "anchor": "member-baseUrl",
+      "signature": "readonly baseUrl: string;",
+      "description": ""
+    },
+    {
+      "name": "close",
+      "anchor": "member-close",
+      "signature": "close(options?: {\n        readonly destroyWorkspaces?: boolean;\n    }): Promise<void>;",
+      "description": ""
+    },
+    {
+      "name": "getRecordedFixtures",
+      "anchor": "member-getRecordedFixtures",
+      "signature": "getRecordedFixtures(): FixtureSet;",
+      "description": "Fixtures captured from the most recent run() (record mode only); re-keyed for replay."
+    },
+    {
+      "name": "reset",
+      "anchor": "member-reset",
+      "signature": "reset(): void;",
+      "description": ""
+    },
+    {
+      "name": "resume",
+      "anchor": "member-resume",
+      "signature": "resume(opts: {\n        resume: readonly B4ResumeEntry[];\n        fixtures?: FixtureSet | ScriptBuilder;\n    }): Promise<AgentRunResult>;",
+      "description": ""
+    },
+    {
+      "name": "run",
+      "anchor": "member-run",
+      "signature": "run(opts: {\n        input: string | readonly B4ContentPart[];\n        fixtures?: FixtureSet | ScriptBuilder;\n    }): Promise<AgentRunResult>;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

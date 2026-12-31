@@ -2352,6 +2352,36 @@ export async function readPublicSourceInventory(rootDir) {
   }
 }
 
+/** Independent source oracle for the generated API, including catalog-only TS imports. */
+export function publicExportNames({ packages, files }, artifacts) {
+  const program = virtualProgram(files, packages, new Map())
+  const names = {}
+  for (const surface of artifacts) {
+    if (
+      surface.kind !== "import" ||
+      surface.surfaceKind !== "typescript-runtime" ||
+      surface.coverage === "internal"
+    )
+      continue
+    const { packageName, subpath } = surface
+    const entry = packages.find(({ packageJson }) => packageJson.name === packageName)
+    const path = packageName + subpath.slice(1)
+    if (!entry) throw new Error(`Missing manifest for ${path}`)
+    const target = relevantExportTarget(exportValueAtSubpath(entry.packageJson.exports, subpath))
+    const source = authoredTargetCandidates(entry.dir, target).find((file) =>
+      Object.hasOwn(files, file),
+    )
+    if (!source) throw new Error(`Missing public source for ${path} (${target})`)
+    const module = program.checker.getSymbolAtLocation(program.getSourceFile(source))
+    if (!module) throw new Error(`Unable to resolve ${path} at ${source}`)
+    names[path] = program.checker
+      .getExportsOfModule(module)
+      .map((symbol) => symbol.getName())
+      .sort()
+  }
+  return names
+}
+
 export const __test = {
   authoredTargetCandidates,
   relevantExportTarget,

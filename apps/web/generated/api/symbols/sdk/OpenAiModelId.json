@@ -1,0 +1,22 @@
+{
+  "id": "@b4run/sdk#OpenAiModelId",
+  "name": "OpenAiModelId",
+  "importPath": "@b4run/sdk",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/OpenAiModelId",
+  "file": "symbols/sdk/OpenAiModelId.json",
+  "source": "packages/sdk/src/known-model-ids.ts",
+  "summary": "Name a curated OpenAI model.",
+  "typeOnly": true,
+  "importStatement": "import type { OpenAiModelId } from \"@b4run/sdk\"",
+  "signatures": [
+    "export type OpenAiModelId = (typeof OPENAI_MODEL_IDS)[number];"
+  ],
+  "links": {
+    "OPENAI_MODEL_IDS": "/docs/api/sdk/OPENAI_5fMODEL_5fIDS"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

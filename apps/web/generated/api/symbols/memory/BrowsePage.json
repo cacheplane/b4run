@@ -1,0 +1,44 @@
+{
+  "id": "@b4run/memory#BrowsePage",
+  "name": "BrowsePage",
+  "importPath": "@b4run/memory",
+  "kind": "Interface",
+  "href": "/docs/api/memory/BrowsePage",
+  "file": "symbols/memory/BrowsePage.json",
+  "source": "packages/memory/src/types.ts",
+  "summary": "Describe a browse page.",
+  "typeOnly": true,
+  "importStatement": "import type { BrowsePage } from \"@b4run/memory\"",
+  "signatures": [
+    "export interface BrowsePage {\n  readonly continuation: string | null;\n  readonly records: readonly MemoryRecord[];\n  readonly total: number;\n}"
+  ],
+  "links": {
+    "MemoryRecord": "/docs/api/memory/MemoryRecord"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "continuation",
+      "anchor": "member-continuation",
+      "signature": "readonly continuation: string | null;",
+      "description": "Opaque keyset continuation, or null when this window did not fill `limit`.\n Issued whenever the page FILLED rather than over-fetching `limit + 1` to learn\n whether a further row exists, so a walk over an exact multiple of `limit`\n legitimately ends in one empty window rather than an error."
+    },
+    {
+      "name": "records",
+      "anchor": "member-records",
+      "signature": "readonly records: readonly MemoryRecord[];",
+      "description": ""
+    },
+    {
+      "name": "total",
+      "anchor": "member-total",
+      "signature": "readonly total: number;",
+      "description": "Exact count of the whole matching set — NOT of this window, and NOT reduced by\n a `cursor`. Rows and total are two separate statements, so a store must read them\n inside ONE transaction snapshot: both in-repo stores do, and a store that does not\n can hand back a `total` that no version of the table ever agreed with `records` on."
+    }
+  ],
+  "examples": [],
+  "throws": [],
+  "aliases": [
+    "/docs/api/memory/~/browse/BrowsePage"
+  ]
+}

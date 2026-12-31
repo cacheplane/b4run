@@ -1,0 +1,23 @@
+{
+  "id": "@b4run/sdk#InterruptGrantConsumption",
+  "name": "InterruptGrantConsumption",
+  "importPath": "@b4run/sdk",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/InterruptGrantConsumption",
+  "file": "symbols/sdk/InterruptGrantConsumption.json",
+  "source": "packages/sdk/src/interrupt-grants.ts",
+  "summary": "The outcome of a conditional consume. \"consumed\" is the single-use point: it is decided by the row count of an UPDATE … WHERE consumed_at IS NULL AND voided_at IS NULL, so it is atomic, it survives a process restart, and it spans replicas — none of which the in-process createPendingResumeClaims set does.",
+  "usage": "Express the outcome of a conditional consume.",
+  "typeOnly": true,
+  "importStatement": "import type { InterruptGrantConsumption } from \"@b4run/sdk\"",
+  "signatures": [
+    "export type InterruptGrantConsumption = {\n    readonly outcome: \"consumed\";\n    readonly record: InterruptGrantRecord;\n}\n/** Someone already answered. Carries the recorded decision so a\n *  double-submitting UI can render \"already approved\" instead of re-prompting. */\n | {\n    readonly outcome: \"already_consumed\";\n    readonly record: InterruptGrantRecord;\n} | {\n    readonly outcome: \"voided\";\n    readonly record: InterruptGrantRecord;\n} | {\n    readonly outcome: \"missing\";\n};"
+  ],
+  "links": {
+    "InterruptGrantRecord": "/docs/api/sdk/InterruptGrantRecord"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

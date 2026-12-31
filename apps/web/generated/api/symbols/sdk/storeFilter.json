@@ -1,0 +1,32 @@
+{
+  "id": "@b4run/sdk#storeFilter",
+  "name": "storeFilter",
+  "importPath": "@b4run/sdk",
+  "kind": "Function",
+  "href": "/docs/api/sdk/storeFilter",
+  "file": "symbols/sdk/storeFilter.json",
+  "source": "packages/sdk/src/store.ts",
+  "summary": "Validate once, then match top-level fields by exact JSON equality.",
+  "usage": "Create a predicate for exact equality on top-level value fields.",
+  "typeOnly": false,
+  "importStatement": "import { storeFilter } from \"@b4run/sdk\"",
+  "signatures": [
+    "export declare function storeFilter(filter: StoreSearchRequest[\"filter\"]): StoreItemPredicate;"
+  ],
+  "links": {
+    "StoreSearchRequest": "/docs/api/sdk/~/agent-protocol/StoreSearchRequest",
+    "StoreItemPredicate": "/docs/api/sdk/StoreItemPredicate"
+  },
+  "parameters": [
+    {
+      "name": "filter",
+      "optional": false,
+      "type": "StoreSearchRequest[\"filter\"]",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "StoreItemPredicate",
+  "examples": [],
+  "throws": []
+}

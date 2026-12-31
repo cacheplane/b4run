@@ -1,0 +1,55 @@
+{
+  "id": "@b4run/evals#EvalCase",
+  "name": "EvalCase",
+  "importPath": "@b4run/evals",
+  "kind": "Interface",
+  "href": "/docs/api/evals/EvalCase",
+  "file": "symbols/evals/EvalCase.json",
+  "source": "packages/evals/src/types.ts",
+  "summary": "One dataset row. input is the user message for agent routes (v1).",
+  "usage": "Describe one dataset row.",
+  "typeOnly": true,
+  "importStatement": "import type { EvalCase } from \"@b4run/evals\"",
+  "signatures": [
+    "export interface EvalCase {\n  readonly expected?: unknown;\n  readonly fixtures?: FixtureSet | ScriptBuilder;\n  readonly input: unknown;\n  readonly metadata?: Record<string, unknown>;\n  readonly name?: string;\n}"
+  ],
+  "links": {
+    "FixtureSet": "/docs/api/testing/FixtureSet",
+    "ScriptBuilder": "/docs/api/testing/ScriptBuilder"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "expected",
+      "anchor": "member-expected",
+      "signature": "readonly expected?: unknown;",
+      "description": ""
+    },
+    {
+      "name": "fixtures",
+      "anchor": "member-fixtures",
+      "signature": "readonly fixtures?: FixtureSet | ScriptBuilder;",
+      "description": "Per-case aimock fixtures for replay mode; ignored under --live."
+    },
+    {
+      "name": "input",
+      "anchor": "member-input",
+      "signature": "readonly input: unknown;",
+      "description": ""
+    },
+    {
+      "name": "metadata",
+      "anchor": "member-metadata",
+      "signature": "readonly metadata?: Record<string, unknown>;",
+      "description": ""
+    },
+    {
+      "name": "name",
+      "anchor": "member-name",
+      "signature": "readonly name?: string;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

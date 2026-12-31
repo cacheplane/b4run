@@ -1,0 +1,30 @@
+{
+  "id": "@b4run/testing#expectState",
+  "name": "expectState",
+  "importPath": "@b4run/testing",
+  "kind": "Function",
+  "href": "/docs/api/testing/expectState",
+  "file": "symbols/testing/expectState.json",
+  "source": "packages/testing/src/matchers.ts",
+  "summary": "Assert route state.",
+  "typeOnly": false,
+  "importStatement": "import { expectState } from \"@b4run/testing\"",
+  "signatures": [
+    "export declare function expectState(run: AgentRunResult): {\n    messages: {\n        toHaveLength(n: number): void;\n    };\n    field(name: string): {\n        toBeTruthy(): void;\n        toEqual(expected: unknown): void;\n    };\n};"
+  ],
+  "links": {
+    "AgentRunResult": "/docs/api/testing/AgentRunResult"
+  },
+  "parameters": [
+    {
+      "name": "run",
+      "optional": false,
+      "type": "AgentRunResult",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "{\n    messages: {\n        toHaveLength(n: number): void;\n    };\n    field(name: string): {\n        toBeTruthy(): void;\n        toEqual(expected: unknown): void;\n    };\n}",
+  "examples": [],
+  "throws": []
+}

@@ -1,0 +1,22 @@
+{
+  "id": "@b4run/sdk/agent-protocol#RunSearchRequest",
+  "name": "RunSearchRequest",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/RunSearchRequest",
+  "file": "symbols/sdk/~/agent-protocol/RunSearchRequest.json",
+  "source": "packages/sdk/src/agent-protocol/types.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { RunSearchRequest } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type RunSearchRequest = {\n    readonly metadata?: {\n        readonly [key: string]: unknown;\n    };\n    readonly status?: RunStatus;\n    readonly thread_id?: string;\n    readonly agent_id?: string;\n    readonly limit?: number;\n    readonly offset?: number;\n    readonly [key: string]: unknown;\n};"
+  ],
+  "links": {
+    "RunStatus": "/docs/api/sdk/~/agent-protocol/RunStatus"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

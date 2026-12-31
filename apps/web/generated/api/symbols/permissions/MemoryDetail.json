@@ -1,0 +1,57 @@
+{
+  "id": "@b4run/permissions#MemoryDetail",
+  "name": "MemoryDetail",
+  "importPath": "@b4run/permissions",
+  "kind": "Interface",
+  "href": "/docs/api/permissions/MemoryDetail",
+  "file": "symbols/permissions/MemoryDetail.json",
+  "source": "packages/permissions/src/types.ts",
+  "summary": "Describe a memory supersede request.",
+  "typeOnly": true,
+  "importStatement": "import type { MemoryDetail } from \"@b4run/permissions\"",
+  "signatures": [
+    "export interface MemoryDetail {\n  readonly identity: string;\n  readonly namespace: string;\n  readonly newContent: string;\n  readonly oldContent: string;\n  readonly oldId: string;\n  readonly suggestedPattern: string;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "identity",
+      "anchor": "member-identity",
+      "signature": "readonly identity: string;",
+      "description": "Rendered identity key of the contradicted fact, e.g. \"acme / payment-terms\"."
+    },
+    {
+      "name": "namespace",
+      "anchor": "member-namespace",
+      "signature": "readonly namespace: string;",
+      "description": "Full memory namespace of the write (e.g. \"workspace=app|route=/support\")."
+    },
+    {
+      "name": "newContent",
+      "anchor": "member-newContent",
+      "signature": "readonly newContent: string;",
+      "description": "Content of the replacement."
+    },
+    {
+      "name": "oldContent",
+      "anchor": "member-oldContent",
+      "signature": "readonly oldContent: string;",
+      "description": "Content of the record being overwritten."
+    },
+    {
+      "name": "oldId",
+      "anchor": "member-oldId",
+      "signature": "readonly oldId: string;",
+      "description": "Id of the active record that would be superseded."
+    },
+    {
+      "name": "suggestedPattern",
+      "anchor": "member-suggestedPattern",
+      "signature": "readonly suggestedPattern: string;",
+      "description": "Workspace+route namespace prefix (terminator included) — persisted on \"always\" under the reserved \"memory\" key."
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

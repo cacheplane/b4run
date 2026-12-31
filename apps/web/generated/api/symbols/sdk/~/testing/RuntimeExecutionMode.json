@@ -1,0 +1,21 @@
+{
+  "id": "@b4run/sdk/testing#RuntimeExecutionMode",
+  "name": "RuntimeExecutionMode",
+  "importPath": "@b4run/sdk/testing",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/testing/RuntimeExecutionMode",
+  "file": "symbols/sdk/~/testing/RuntimeExecutionMode.json",
+  "source": "packages/sdk/src/runtime-result.ts",
+  "summary": "Result envelope produced by b4 run and b4 test for a single route invocation. Test scenario authors assert against this shape via expectOutput, expectMeta, and expectError from @b4run/sdk/testing.",
+  "usage": "Name the materialized route mode.",
+  "typeOnly": true,
+  "importStatement": "import type { RuntimeExecutionMode } from \"@b4run/sdk/testing\"",
+  "signatures": [
+    "export type RuntimeExecutionMode = \"agent\" | \"chain\" | \"graph\" | \"workflow\";"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

@@ -1,0 +1,22 @@
+{
+  "id": "@b4run/sdk/agent-protocol#AspNonStandardContentBlock",
+  "name": "AspNonStandardContentBlock",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/AspNonStandardContentBlock",
+  "file": "symbols/sdk/~/agent-protocol/AspNonStandardContentBlock.json",
+  "source": "packages/sdk/src/agent-protocol/types.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { AspNonStandardContentBlock } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type AspNonStandardContentBlock = {\n    readonly type: \"non_standard\";\n    readonly value: {\n        readonly [key: string]: unknown;\n    };\n    readonly id?: string;\n    readonly index?: AspBlockIndex;\n    readonly [key: string]: unknown;\n};"
+  ],
+  "links": {
+    "AspBlockIndex": "/docs/api/sdk/~/agent-protocol/AspBlockIndex"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

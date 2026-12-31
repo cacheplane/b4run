@@ -1,0 +1,32 @@
+{
+  "id": "@b4run/testing#createAgentProtocolInjector",
+  "name": "createAgentProtocolInjector",
+  "importPath": "@b4run/testing",
+  "kind": "Function",
+  "href": "/docs/api/testing/createAgentProtocolInjector",
+  "file": "symbols/testing/createAgentProtocolInjector.json",
+  "source": "packages/testing/src/http-inject.ts",
+  "summary": "Create an Agent Protocol injector.",
+  "typeOnly": false,
+  "importStatement": "import { createAgentProtocolInjector } from \"@b4run/testing\"",
+  "signatures": [
+    "export declare function createAgentProtocolInjector(options: {\n    appRoot: string;\n    threadAccess?: ThreadAccessPolicy;\n    auth?: AuthDefinition;\n}): Promise<AgentProtocolInjector>;"
+  ],
+  "links": {
+    "ThreadAccessPolicy": "/docs/api/sdk/ThreadAccessPolicy",
+    "AuthDefinition": "/docs/api/sdk/AuthDefinition",
+    "AgentProtocolInjector": "/docs/api/testing/AgentProtocolInjector"
+  },
+  "parameters": [
+    {
+      "name": "options",
+      "optional": false,
+      "type": "{\n    appRoot: string;\n    threadAccess?: ThreadAccessPolicy;\n    auth?: AuthDefinition;\n}",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "Promise<AgentProtocolInjector>",
+  "examples": [],
+  "throws": []
+}

@@ -1,0 +1,23 @@
+{
+  "id": "@b4run/workspace#CreationStatus",
+  "name": "CreationStatus",
+  "importPath": "@b4run/workspace",
+  "kind": "TypeAlias",
+  "href": "/docs/api/workspace/CreationStatus",
+  "file": "symbols/workspace/CreationStatus.json",
+  "source": "packages/workspace/src/managed-workspace.ts",
+  "summary": "Distinguish absent, pending, ready, failed, and unknown creation outcomes.",
+  "typeOnly": true,
+  "importStatement": "import type { CreationStatus } from \"@b4run/workspace\"",
+  "signatures": [
+    "export type CreationStatus = {\n    readonly status: \"absent\" | \"pending\";\n} | {\n    readonly status: \"ready\";\n    readonly workspace: ReadyWorkspace;\n} | {\n    readonly status: \"failed\";\n    readonly reason: {\n        readonly code: WorkspaceLifecycleErrorCode;\n        readonly message: string;\n    };\n    readonly resourcesRemain: boolean;\n} | {\n    readonly status: \"unknown\";\n    readonly reason: string;\n};"
+  ],
+  "links": {
+    "ReadyWorkspace": "/docs/api/workspace/ReadyWorkspace",
+    "WorkspaceLifecycleErrorCode": "/docs/api/workspace/WorkspaceLifecycleErrorCode"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

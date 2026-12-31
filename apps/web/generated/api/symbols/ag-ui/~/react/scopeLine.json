@@ -1,0 +1,38 @@
+{
+  "id": "@b4run/ag-ui/react#scopeLine",
+  "name": "scopeLine",
+  "importPath": "@b4run/ag-ui/react",
+  "kind": "Function",
+  "href": "/docs/api/ag-ui/~/react/scopeLine",
+  "file": "symbols/ag-ui/~/react/scopeLine.json",
+  "source": "packages/ag-ui/src/view/activity-approval.ts",
+  "summary": "The sentence under the buttons that says what \"Always allow\" covers (spec §3.2).",
+  "usage": "What \"Always allow\" covers, from the interrupt's kind and pattern.",
+  "typeOnly": false,
+  "importStatement": "import { scopeLine } from \"@b4run/ag-ui/react\"",
+  "signatures": [
+    "export declare function scopeLine(kind: string, detail: Readonly<Record<string, unknown>>): string;"
+  ],
+  "links": {},
+  "parameters": [
+    {
+      "name": "kind",
+      "optional": false,
+      "type": "string",
+      "description": ""
+    },
+    {
+      "name": "detail",
+      "optional": false,
+      "type": "Readonly<Record<string, unknown>>",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "string",
+  "examples": [],
+  "throws": [],
+  "aliases": [
+    "/docs/api/ag-ui/~/view/scopeLine"
+  ]
+}

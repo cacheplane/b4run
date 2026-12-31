@@ -1,0 +1,23 @@
+{
+  "id": "@b4run/sdk/agent-protocol#Thread",
+  "name": "Thread",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/Thread",
+  "file": "symbols/sdk/~/agent-protocol/Thread.json",
+  "source": "packages/sdk/src/agent-protocol/types.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { Thread } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type Thread = {\n    readonly thread_id: string;\n    readonly created_at: string;\n    readonly updated_at: string;\n    readonly metadata: {\n        readonly [key: string]: unknown;\n    };\n    readonly status: ThreadStatus;\n    readonly values?: {\n        readonly [key: string]: unknown;\n    };\n    readonly messages?: readonly Message[];\n    readonly [key: string]: unknown;\n};"
+  ],
+  "links": {
+    "ThreadStatus": "/docs/api/sdk/~/agent-protocol/ThreadStatus",
+    "Message": "/docs/api/sdk/~/agent-protocol/Message"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

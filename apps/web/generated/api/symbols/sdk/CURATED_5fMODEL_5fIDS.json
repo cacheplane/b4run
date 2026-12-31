@@ -1,0 +1,23 @@
+{
+  "id": "@b4run/sdk#CURATED_MODEL_IDS",
+  "name": "CURATED_MODEL_IDS",
+  "importPath": "@b4run/sdk",
+  "kind": "Variable",
+  "href": "/docs/api/sdk/CURATED_5fMODEL_5fIDS",
+  "file": "symbols/sdk/CURATED_5fMODEL_5fIDS.json",
+  "source": "packages/sdk/src/known-model-ids.ts",
+  "summary": "Curated id lists keyed by provider. Providers absent from this map are uncurated — validation stays silent for them. Lists are advisory: warn-only consumers must never hard-fail on a miss.",
+  "usage": "Map curated providers to model IDs.",
+  "typeOnly": false,
+  "importStatement": "import { CURATED_MODEL_IDS } from \"@b4run/sdk\"",
+  "signatures": [
+    "export declare const CURATED_MODEL_IDS: Readonly<Partial<Record<BuiltInModelProviderId, readonly string[]>>>;"
+  ],
+  "links": {
+    "BuiltInModelProviderId": "/docs/api/sdk/BuiltInModelProviderId"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

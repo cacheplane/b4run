@@ -1,0 +1,69 @@
+{
+  "id": "@b4run/sdk/agent-protocol#AgentSchemasV1",
+  "name": "AgentSchemasV1",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/~/agent-protocol/AgentSchemasV1",
+  "file": "symbols/sdk/~/agent-protocol/AgentSchemasV1.json",
+  "source": "packages/sdk/src/agent-protocol/metadata.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { AgentSchemasV1 } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export interface AgentSchemasV1 {\n  readonly [key: string]: unknown;\n  readonly custom?: Readonly<Record<string, Readonly<Record<string, unknown>>>>;\n  readonly injectionInput?: Readonly<Record<string, unknown>>;\n  readonly recovery?: Readonly<Record<string, unknown>>;\n  readonly resumeConfig?: Readonly<Record<string, unknown>>;\n  readonly resumeGoto?: Readonly<Record<string, unknown>>;\n  readonly resumeUpdate?: Readonly<Record<string, unknown>>;\n  readonly stateEdit?: Readonly<Record<string, unknown>>;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "IndexSignature",
+      "anchor": "member-IndexSignature",
+      "signature": "readonly [key: string]: unknown;",
+      "description": ""
+    },
+    {
+      "name": "custom",
+      "anchor": "member-custom",
+      "signature": "readonly custom?: Readonly<Record<string, Readonly<Record<string, unknown>>>>;",
+      "description": ""
+    },
+    {
+      "name": "injectionInput",
+      "anchor": "member-injectionInput",
+      "signature": "readonly injectionInput?: Readonly<Record<string, unknown>>;",
+      "description": ""
+    },
+    {
+      "name": "recovery",
+      "anchor": "member-recovery",
+      "signature": "readonly recovery?: Readonly<Record<string, unknown>>;",
+      "description": ""
+    },
+    {
+      "name": "resumeConfig",
+      "anchor": "member-resumeConfig",
+      "signature": "readonly resumeConfig?: Readonly<Record<string, unknown>>;",
+      "description": ""
+    },
+    {
+      "name": "resumeGoto",
+      "anchor": "member-resumeGoto",
+      "signature": "readonly resumeGoto?: Readonly<Record<string, unknown>>;",
+      "description": ""
+    },
+    {
+      "name": "resumeUpdate",
+      "anchor": "member-resumeUpdate",
+      "signature": "readonly resumeUpdate?: Readonly<Record<string, unknown>>;",
+      "description": ""
+    },
+    {
+      "name": "stateEdit",
+      "anchor": "member-stateEdit",
+      "signature": "readonly stateEdit?: Readonly<Record<string, unknown>>;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

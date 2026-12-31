@@ -1,0 +1,41 @@
+{
+  "id": "@b4run/core#LoadedB4Config",
+  "name": "LoadedB4Config",
+  "importPath": "@b4run/core",
+  "kind": "Interface",
+  "href": "/docs/api/core/LoadedB4Config",
+  "file": "symbols/core/LoadedB4Config.json",
+  "source": "packages/core/src/types.ts",
+  "summary": "Return config, root, and config path.",
+  "typeOnly": true,
+  "importStatement": "import type { LoadedB4Config } from \"@b4run/core\"",
+  "signatures": [
+    "export interface LoadedB4Config {\n  readonly appRoot: string;\n  readonly config: B4Config;\n  readonly configPath: string;\n}"
+  ],
+  "links": {
+    "B4Config": "/docs/api/core/B4Config"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "appRoot",
+      "anchor": "member-appRoot",
+      "signature": "readonly appRoot: string;",
+      "description": ""
+    },
+    {
+      "name": "config",
+      "anchor": "member-config",
+      "signature": "readonly config: B4Config;",
+      "description": ""
+    },
+    {
+      "name": "configPath",
+      "anchor": "member-configPath",
+      "signature": "readonly configPath: string;",
+      "description": "Absolute path of the loaded `b4.config.ts` — or the `\"<seeded>\"`\nsentinel when the memo was primed via `seedB4Config` (no disk read)."
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

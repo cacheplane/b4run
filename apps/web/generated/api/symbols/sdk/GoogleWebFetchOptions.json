@@ -1,0 +1,23 @@
+{
+  "id": "@b4run/sdk#GoogleWebFetchOptions",
+  "name": "GoogleWebFetchOptions",
+  "importPath": "@b4run/sdk",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/GoogleWebFetchOptions",
+  "file": "symbols/sdk/GoogleWebFetchOptions.json",
+  "source": "packages/sdk/src/built-in-tools.ts",
+  "summary": "Google URL context configuration; URLs are supplied in the prompt.",
+  "usage": "Native Google URL context options.",
+  "typeOnly": true,
+  "importStatement": "import type { GoogleWebFetchOptions } from \"@b4run/sdk\"",
+  "signatures": [
+    "export interface GoogleWebFetchOptions extends NativeBuiltInToolOptions {\n\n}"
+  ],
+  "links": {
+    "NativeBuiltInToolOptions": "/docs/api/sdk/NativeBuiltInToolOptions"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

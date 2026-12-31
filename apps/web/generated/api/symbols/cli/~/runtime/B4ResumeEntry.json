@@ -1,0 +1,45 @@
+{
+  "id": "@b4run/cli/runtime#B4ResumeEntry",
+  "name": "B4ResumeEntry",
+  "importPath": "@b4run/cli/runtime",
+  "kind": "Interface",
+  "href": "/docs/api/cli/~/runtime/B4ResumeEntry",
+  "file": "symbols/cli/~/runtime/B4ResumeEntry.json",
+  "source": "packages/cli/src/lib/dev/pending-interrupts.ts",
+  "summary": "Describe one submitted interrupt decision.",
+  "typeOnly": true,
+  "importStatement": "import type { B4ResumeEntry } from \"@b4run/cli/runtime\"",
+  "signatures": [
+    "export interface B4ResumeEntry {\n  readonly grant?: string;\n  readonly interruptId: string;\n  readonly payload?: unknown;\n  readonly status: \"resolved\" | \"cancelled\";\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "grant",
+      "anchor": "member-grant",
+      "signature": "readonly grant?: string;",
+      "description": "The single-use approval grant the parked prompt carried, echoed back\nverbatim. Opaque: the client authors nothing about the decision beyond\n`status`/`payload`, and never constructs this value.\n\nOptional at the type level for migration only. At runtime it is required\nwhenever the interrupt HAS a grant row — which is the rule that stops\n`approvals.grants: \"optional\"` from being a bypass — and always under\n`\"required\"`. See `approval-grants.ts`."
+    },
+    {
+      "name": "interruptId",
+      "anchor": "member-interruptId",
+      "signature": "readonly interruptId: string;",
+      "description": ""
+    },
+    {
+      "name": "payload",
+      "anchor": "member-payload",
+      "signature": "readonly payload?: unknown;",
+      "description": ""
+    },
+    {
+      "name": "status",
+      "anchor": "member-status",
+      "signature": "readonly status: \"resolved\" | \"cancelled\";",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

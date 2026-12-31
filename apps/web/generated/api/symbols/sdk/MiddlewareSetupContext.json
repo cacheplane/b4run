@@ -1,0 +1,28 @@
+{
+  "id": "@b4run/sdk#MiddlewareSetupContext",
+  "name": "MiddlewareSetupContext",
+  "importPath": "@b4run/sdk",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/MiddlewareSetupContext",
+  "file": "symbols/sdk/MiddlewareSetupContext.json",
+  "source": "packages/sdk/src/middleware.ts",
+  "summary": "What setup receives. Deliberately small; see MiddlewareDefinition.setup.",
+  "usage": "Describe what `setup` receives.",
+  "typeOnly": true,
+  "importStatement": "import type { MiddlewareSetupContext } from \"@b4run/sdk\"",
+  "signatures": [
+    "export interface MiddlewareSetupContext {\n  readonly appRoot: string;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "appRoot",
+      "anchor": "member-appRoot",
+      "signature": "readonly appRoot: string;",
+      "description": "Absolute path of the app root the runtime was booted for."
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

@@ -1,0 +1,25 @@
+{
+  "id": "@b4run/sdk/agent-protocol#Activity",
+  "name": "Activity",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/Activity",
+  "file": "symbols/sdk/~/agent-protocol/Activity.json",
+  "source": "packages/sdk/src/agent-protocol/metadata.ts",
+  "summary": "Opaque payload preserves existing versioned Message/tool/plan/provider shapes. Message activity references original IDs; standard messages own their content.",
+  "typeOnly": true,
+  "importStatement": "import type { Activity } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type Activity = {\n    readonly id: string;\n    readonly namespace: Namespace;\n    readonly turnId: CanonicalId;\n    readonly type: ActivityType;\n    readonly payload: unknown;\n    readonly sourceSeq: number;\n    readonly effectsUncertain: boolean;\n    readonly [key: string]: unknown;\n} & ({\n    readonly state: \"historical\";\n    readonly runId?: CanonicalId;\n} | {\n    readonly state: Exclude<ActivityState, \"historical\">;\n    readonly runId: CanonicalId;\n});"
+  ],
+  "links": {
+    "Namespace": "/docs/api/sdk/~/agent-protocol/Namespace",
+    "CanonicalId": "/docs/api/sdk/~/agent-protocol/CanonicalId",
+    "ActivityType": "/docs/api/sdk/~/agent-protocol/ActivityType",
+    "ActivityState": "/docs/api/sdk/~/agent-protocol/ActivityState"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

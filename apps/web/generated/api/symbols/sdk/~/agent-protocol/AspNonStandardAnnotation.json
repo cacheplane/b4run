@@ -1,0 +1,20 @@
+{
+  "id": "@b4run/sdk/agent-protocol#AspNonStandardAnnotation",
+  "name": "AspNonStandardAnnotation",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/AspNonStandardAnnotation",
+  "file": "symbols/sdk/~/agent-protocol/AspNonStandardAnnotation.json",
+  "source": "packages/sdk/src/agent-protocol/types.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { AspNonStandardAnnotation } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type AspNonStandardAnnotation = {\n    readonly type: \"non_standard_annotation\";\n    readonly id?: string;\n    readonly value: {\n        readonly [key: string]: unknown;\n    };\n    readonly [key: string]: unknown;\n};"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

@@ -1,0 +1,20 @@
+{
+  "id": "@b4run/sdk/agent-protocol#ErrorResponse",
+  "name": "ErrorResponse",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/ErrorResponse",
+  "file": "symbols/sdk/~/agent-protocol/ErrorResponse.json",
+  "source": "packages/sdk/src/agent-protocol/types.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { ErrorResponse } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type ErrorResponse = {\n    readonly code?: string;\n    readonly message?: string;\n    readonly metadata?: {\n        readonly [key: string]: unknown;\n    };\n    readonly [key: string]: unknown;\n};"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

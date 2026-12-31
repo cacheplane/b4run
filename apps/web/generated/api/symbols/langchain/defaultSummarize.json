@@ -1,0 +1,28 @@
+{
+  "id": "@b4run/langchain#defaultSummarize",
+  "name": "defaultSummarize",
+  "importPath": "@b4run/langchain",
+  "kind": "Function",
+  "href": "/docs/api/langchain/defaultSummarize",
+  "file": "symbols/langchain/defaultSummarize.json",
+  "source": "packages/langchain/src/summarization/summarize.ts",
+  "summary": "Summarize messages with the selected chat model.",
+  "typeOnly": false,
+  "importStatement": "import { defaultSummarize } from \"@b4run/langchain\"",
+  "signatures": [
+    "export declare function defaultSummarize(args: {\n    readonly messages: readonly BaseMessage[];\n    readonly model: string;\n    readonly previousSummary?: string;\n    readonly signal: AbortSignal;\n    readonly maxRetries?: number;\n    readonly invokeModel?: (prompt: string) => Promise<string>;\n}): Promise<string>;"
+  ],
+  "links": {},
+  "parameters": [
+    {
+      "name": "args",
+      "optional": false,
+      "type": "{\n    readonly messages: readonly BaseMessage[];\n    readonly model: string;\n    readonly previousSummary?: string;\n    readonly signal: AbortSignal;\n    readonly maxRetries?: number;\n    readonly invokeModel?: (prompt: string) => Promise<string>;\n}",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "Promise<string>",
+  "examples": [],
+  "throws": []
+}

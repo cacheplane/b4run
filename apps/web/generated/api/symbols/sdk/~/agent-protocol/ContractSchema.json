@@ -1,0 +1,20 @@
+{
+  "id": "@b4run/sdk/agent-protocol#ContractSchema",
+  "name": "ContractSchema",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/ContractSchema",
+  "file": "symbols/sdk/~/agent-protocol/ContractSchema.json",
+  "source": "packages/sdk/src/agent-protocol/schema.ts",
+  "summary": "JSON Schema 2020-12 definitions. ASP maps follow the pinned CDDL, including its closed maps. REST definitions are read from the hash-guarded OpenAPI at build. B4 additions implement approved wire §§3–14; they are not upstream corrections. Native capability definitions are translated from AG-UI 1.0 at the separate pin. Application payloads deliberately remain unconstrained.",
+  "typeOnly": true,
+  "importStatement": "import type { ContractSchema } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type ContractSchema = Readonly<Record<string, unknown>>;"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

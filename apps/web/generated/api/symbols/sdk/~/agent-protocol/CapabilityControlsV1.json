@@ -1,0 +1,75 @@
+{
+  "id": "@b4run/sdk/agent-protocol#CapabilityControlsV1",
+  "name": "CapabilityControlsV1",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/~/agent-protocol/CapabilityControlsV1",
+  "file": "symbols/sdk/~/agent-protocol/CapabilityControlsV1.json",
+  "source": "packages/sdk/src/agent-protocol/metadata.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { CapabilityControlsV1 } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export interface CapabilityControlsV1 {\n  readonly copy: boolean;\n  readonly fork: boolean;\n  readonly forkNamespaces: \"root\" | \"declared\";\n  readonly injection: boolean;\n  readonly resume: {\n          readonly update: boolean;\n          readonly goto: boolean;\n          readonly config: boolean;\n      };\n  readonly rollback: boolean;\n  readonly stateEdit: boolean;\n  readonly systemInjection: boolean;\n  readonly v: 1;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "copy",
+      "anchor": "member-copy",
+      "signature": "readonly copy: boolean;",
+      "description": ""
+    },
+    {
+      "name": "fork",
+      "anchor": "member-fork",
+      "signature": "readonly fork: boolean;",
+      "description": ""
+    },
+    {
+      "name": "forkNamespaces",
+      "anchor": "member-forkNamespaces",
+      "signature": "readonly forkNamespaces: \"root\" | \"declared\";",
+      "description": ""
+    },
+    {
+      "name": "injection",
+      "anchor": "member-injection",
+      "signature": "readonly injection: boolean;",
+      "description": ""
+    },
+    {
+      "name": "resume",
+      "anchor": "member-resume",
+      "signature": "readonly resume: {\n        readonly update: boolean;\n        readonly goto: boolean;\n        readonly config: boolean;\n    };",
+      "description": ""
+    },
+    {
+      "name": "rollback",
+      "anchor": "member-rollback",
+      "signature": "readonly rollback: boolean;",
+      "description": ""
+    },
+    {
+      "name": "stateEdit",
+      "anchor": "member-stateEdit",
+      "signature": "readonly stateEdit: boolean;",
+      "description": ""
+    },
+    {
+      "name": "systemInjection",
+      "anchor": "member-systemInjection",
+      "signature": "readonly systemInjection: boolean;",
+      "description": ""
+    },
+    {
+      "name": "v",
+      "anchor": "member-v",
+      "signature": "readonly v: 1;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

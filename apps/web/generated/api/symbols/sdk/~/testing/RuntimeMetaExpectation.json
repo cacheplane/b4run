@@ -1,0 +1,45 @@
+{
+  "id": "@b4run/sdk/testing#RuntimeMetaExpectation",
+  "name": "RuntimeMetaExpectation",
+  "importPath": "@b4run/sdk/testing",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/~/testing/RuntimeMetaExpectation",
+  "file": "symbols/sdk/~/testing/RuntimeMetaExpectation.json",
+  "source": "packages/sdk/src/testing/index.ts",
+  "summary": "Describe expected runtime metadata.",
+  "typeOnly": true,
+  "importStatement": "import type { RuntimeMetaExpectation } from \"@b4run/sdk/testing\"",
+  "signatures": [
+    "export interface RuntimeMetaExpectation {\n  readonly executionSource?: \"in-process\" | \"server\";\n  readonly mode?: \"agent\" | \"chain\" | \"graph\" | \"workflow\" | null;\n  readonly routeId?: string | null;\n  readonly routePath?: string | null;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "executionSource",
+      "anchor": "member-executionSource",
+      "signature": "readonly executionSource?: \"in-process\" | \"server\";",
+      "description": ""
+    },
+    {
+      "name": "mode",
+      "anchor": "member-mode",
+      "signature": "readonly mode?: \"agent\" | \"chain\" | \"graph\" | \"workflow\" | null;",
+      "description": ""
+    },
+    {
+      "name": "routeId",
+      "anchor": "member-routeId",
+      "signature": "readonly routeId?: string | null;",
+      "description": ""
+    },
+    {
+      "name": "routePath",
+      "anchor": "member-routePath",
+      "signature": "readonly routePath?: string | null;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

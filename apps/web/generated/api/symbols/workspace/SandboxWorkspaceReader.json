@@ -1,0 +1,43 @@
+{
+  "id": "@b4run/workspace#SandboxWorkspaceReader",
+  "name": "SandboxWorkspaceReader",
+  "importPath": "@b4run/workspace",
+  "kind": "Interface",
+  "href": "/docs/api/workspace/SandboxWorkspaceReader",
+  "file": "symbols/workspace/SandboxWorkspaceReader.json",
+  "source": "packages/workspace/src/sandbox-types.ts",
+  "summary": "A read-only view of one thread's workspace storage, independent of that thread's live sandbox. Carries no exec backend and no write operations: there is no API here through which a caller can express a mutation. Close it. withWorkspaceReader does that for you.",
+  "usage": "Read one thread's workspace storage, with no write and no command surface.",
+  "typeOnly": true,
+  "importStatement": "import type { SandboxWorkspaceReader } from \"@b4run/workspace\"",
+  "signatures": [
+    "export interface SandboxWorkspaceReader extends WorkspaceReadSource {\n  close(): Promise<void>;\n  readonly filesystem: ReadOnlyFilesystemBackend;\n  readonly threadId: string;\n}"
+  ],
+  "links": {
+    "WorkspaceReadSource": "/docs/api/workspace/WorkspaceReadSource",
+    "ReadOnlyFilesystemBackend": "/docs/api/workspace/ReadOnlyFilesystemBackend"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "close",
+      "anchor": "member-close",
+      "signature": "close(): Promise<void>;",
+      "description": "Release reader-side resources. Idempotent. Never touches the thread's sandbox."
+    },
+    {
+      "name": "filesystem",
+      "anchor": "member-filesystem",
+      "signature": "readonly filesystem: ReadOnlyFilesystemBackend;",
+      "description": ""
+    },
+    {
+      "name": "threadId",
+      "anchor": "member-threadId",
+      "signature": "readonly threadId: string;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

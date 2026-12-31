@@ -1,0 +1,41 @@
+{
+  "id": "@b4run/memory#ConsolidationBatch",
+  "name": "ConsolidationBatch",
+  "importPath": "@b4run/memory",
+  "kind": "Interface",
+  "href": "/docs/api/memory/ConsolidationBatch",
+  "file": "symbols/memory/ConsolidationBatch.json",
+  "source": "packages/memory/src/distill.ts",
+  "summary": "Describe one consolidation batch.",
+  "typeOnly": true,
+  "importStatement": "import type { ConsolidationBatch } from \"@b4run/memory\"",
+  "signatures": [
+    "export interface ConsolidationBatch {\n  readonly namespace: string;\n  readonly period: {\n          readonly since: string;\n          readonly until: string;\n      };\n  readonly records: readonly MemoryRecord[];\n}"
+  ],
+  "links": {
+    "MemoryRecord": "/docs/api/memory/MemoryRecord"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "namespace",
+      "anchor": "member-namespace",
+      "signature": "readonly namespace: string;",
+      "description": ""
+    },
+    {
+      "name": "period",
+      "anchor": "member-period",
+      "signature": "readonly period: {\n        readonly since: string;\n        readonly until: string;\n    };",
+      "description": ""
+    },
+    {
+      "name": "records",
+      "anchor": "member-records",
+      "signature": "readonly records: readonly MemoryRecord[];",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

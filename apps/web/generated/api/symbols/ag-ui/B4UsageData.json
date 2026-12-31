@@ -1,0 +1,40 @@
+{
+  "id": "@b4run/ag-ui#B4UsageData",
+  "name": "B4UsageData",
+  "importPath": "@b4run/ag-ui",
+  "kind": "Interface",
+  "href": "/docs/api/ag-ui/B4UsageData",
+  "file": "symbols/ag-ui/B4UsageData.json",
+  "source": "packages/ag-ui/src/types.ts",
+  "summary": "One finished model call's token accounting, as the langchain adapter reports it: the provider's own LangChain usage_metadata plus optional labels. The mapper applies the protocol's rules; this package never invents a count.",
+  "usage": "Describe one model call's token usage as the `usage` chunk carries it.",
+  "typeOnly": true,
+  "importStatement": "import type { B4UsageData } from \"@b4run/ag-ui\"",
+  "signatures": [
+    "export interface B4UsageData {\n  readonly model?: string | undefined;\n  readonly provider?: string | undefined;\n  readonly usage_metadata: Readonly<Record<string, unknown>>;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "model",
+      "anchor": "member-model",
+      "signature": "readonly model?: string | undefined;",
+      "description": ""
+    },
+    {
+      "name": "provider",
+      "anchor": "member-provider",
+      "signature": "readonly provider?: string | undefined;",
+      "description": ""
+    },
+    {
+      "name": "usage_metadata",
+      "anchor": "member-usage_5fmetadata",
+      "signature": "readonly usage_metadata: Readonly<Record<string, unknown>>;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

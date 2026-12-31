@@ -1,0 +1,60 @@
+{
+  "id": "@b4run/core#RouteDefinition",
+  "name": "RouteDefinition",
+  "importPath": "@b4run/core",
+  "kind": "Interface",
+  "href": "/docs/api/core/RouteDefinition",
+  "file": "symbols/core/RouteDefinition.json",
+  "source": "packages/core/src/types.ts",
+  "summary": "Describe one discovered route.",
+  "typeOnly": true,
+  "importStatement": "import type { RouteDefinition } from \"@b4run/core\"",
+  "signatures": [
+    "export interface RouteDefinition {\n  readonly entryFile: string;\n  readonly id: string;\n  readonly kind: RouteKind;\n  readonly pathname: string;\n  readonly routeDir: string;\n  readonly segments: RouteSegment[];\n}"
+  ],
+  "links": {
+    "RouteKind": "/docs/api/core/RouteKind",
+    "RouteSegment": "/docs/api/core/RouteSegment"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "entryFile",
+      "anchor": "member-entryFile",
+      "signature": "readonly entryFile: string;",
+      "description": ""
+    },
+    {
+      "name": "id",
+      "anchor": "member-id",
+      "signature": "readonly id: string;",
+      "description": ""
+    },
+    {
+      "name": "kind",
+      "anchor": "member-kind",
+      "signature": "readonly kind: RouteKind;",
+      "description": ""
+    },
+    {
+      "name": "pathname",
+      "anchor": "member-pathname",
+      "signature": "readonly pathname: string;",
+      "description": ""
+    },
+    {
+      "name": "routeDir",
+      "anchor": "member-routeDir",
+      "signature": "readonly routeDir: string;",
+      "description": ""
+    },
+    {
+      "name": "segments",
+      "anchor": "member-segments",
+      "signature": "readonly segments: RouteSegment[];",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

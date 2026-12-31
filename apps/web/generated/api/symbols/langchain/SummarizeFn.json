@@ -1,0 +1,20 @@
+{
+  "id": "@b4run/langchain#SummarizeFn",
+  "name": "SummarizeFn",
+  "importPath": "@b4run/langchain",
+  "kind": "TypeAlias",
+  "href": "/docs/api/langchain/SummarizeFn",
+  "file": "symbols/langchain/SummarizeFn.json",
+  "source": "packages/langchain/src/summarization/hook.ts",
+  "summary": "Describe the injected summarization operation.",
+  "typeOnly": true,
+  "importStatement": "import type { SummarizeFn } from \"@b4run/langchain\"",
+  "signatures": [
+    "export type SummarizeFn = (args: {\n    readonly messages: readonly BaseMessage[];\n    readonly model: string;\n    readonly previousSummary?: string;\n    readonly signal: AbortSignal;\n    readonly maxRetries?: number;\n}) => Promise<string>;"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

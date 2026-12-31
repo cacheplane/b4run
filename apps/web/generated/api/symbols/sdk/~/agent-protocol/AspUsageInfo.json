@@ -1,0 +1,23 @@
+{
+  "id": "@b4run/sdk/agent-protocol#AspUsageInfo",
+  "name": "AspUsageInfo",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/AspUsageInfo",
+  "file": "symbols/sdk/~/agent-protocol/AspUsageInfo.json",
+  "source": "packages/sdk/src/agent-protocol/types.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { AspUsageInfo } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type AspUsageInfo = {\n    readonly inputTokens?: number;\n    readonly outputTokens?: number;\n    readonly totalTokens?: number;\n    readonly inputTokenDetails?: AspInputTokenDetails;\n    readonly outputTokenDetails?: AspOutputTokenDetails;\n    readonly [key: string]: unknown;\n};"
+  ],
+  "links": {
+    "AspInputTokenDetails": "/docs/api/sdk/~/agent-protocol/AspInputTokenDetails",
+    "AspOutputTokenDetails": "/docs/api/sdk/~/agent-protocol/AspOutputTokenDetails"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

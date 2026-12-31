@@ -1,0 +1,63 @@
+{
+  "id": "@b4run/cli/workspace#WithWorkspaceOptions",
+  "name": "WithWorkspaceOptions",
+  "importPath": "@b4run/cli/workspace",
+  "kind": "Interface",
+  "href": "/docs/api/cli/~/workspace/WithWorkspaceOptions",
+  "file": "symbols/cli/~/workspace/WithWorkspaceOptions.json",
+  "source": "packages/cli/src/lib/runtime/with-workspace.ts",
+  "summary": "Select source, provider, policy, and a private durable state directory.",
+  "typeOnly": true,
+  "importStatement": "import type { WithWorkspaceOptions } from \"@b4run/cli/workspace\"",
+  "signatures": [
+    "export interface WithWorkspaceOptions {\n  readonly appRoot: string;\n  readonly policy: SandboxPolicy;\n  readonly provider: SandboxProvider;\n  readonly signal?: AbortSignal;\n  readonly stateRoot: string;\n  readonly workspace: WorkspaceDefinition | CapturedWorkspaceDefinition;\n}"
+  ],
+  "links": {
+    "WorkspaceDefinition": "/docs/api/workspace/WorkspaceDefinition",
+    "CapturedWorkspaceDefinition": "/docs/api/workspace/CapturedWorkspaceDefinition"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "appRoot",
+      "anchor": "member-appRoot",
+      "signature": "readonly appRoot: string;",
+      "description": ""
+    },
+    {
+      "name": "policy",
+      "anchor": "member-policy",
+      "signature": "readonly policy: SandboxPolicy;",
+      "description": ""
+    },
+    {
+      "name": "provider",
+      "anchor": "member-provider",
+      "signature": "readonly provider: SandboxProvider;",
+      "description": ""
+    },
+    {
+      "name": "signal",
+      "anchor": "member-signal",
+      "signature": "readonly signal?: AbortSignal;",
+      "description": ""
+    },
+    {
+      "name": "stateRoot",
+      "anchor": "member-stateRoot",
+      "signature": "readonly stateRoot: string;",
+      "description": "Durable private directory dedicated to these disposable executions. One active invocation per directory."
+    },
+    {
+      "name": "workspace",
+      "anchor": "member-workspace",
+      "signature": "readonly workspace: WorkspaceDefinition | CapturedWorkspaceDefinition;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": [],
+  "aliases": [
+    "/docs/api/cli/WithWorkspaceOptions"
+  ]
+}

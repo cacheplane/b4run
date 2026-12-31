@@ -1,0 +1,28 @@
+{
+  "id": "@b4run/ag-ui/sse#agUiContentType",
+  "name": "agUiContentType",
+  "importPath": "@b4run/ag-ui/sse",
+  "kind": "Function",
+  "href": "/docs/api/ag-ui/~/sse/agUiContentType",
+  "file": "symbols/ag-ui/~/sse/agUiContentType.json",
+  "source": "packages/ag-ui/src/sse.ts",
+  "summary": "The content-type of the binding accept selects.",
+  "typeOnly": false,
+  "importStatement": "import { agUiContentType } from \"@b4run/ag-ui/sse\"",
+  "signatures": [
+    "export declare function agUiContentType(accept?: string): string;"
+  ],
+  "links": {},
+  "parameters": [
+    {
+      "name": "accept",
+      "optional": true,
+      "type": "string",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "string",
+  "examples": [],
+  "throws": []
+}

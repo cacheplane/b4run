@@ -1,0 +1,25 @@
+{
+  "id": "@b4run/langgraph#RouteKind",
+  "name": "RouteKind",
+  "importPath": "@b4run/langgraph",
+  "kind": "TypeAlias",
+  "href": "/docs/api/langgraph/RouteKind",
+  "file": "symbols/langgraph/RouteKind.json",
+  "source": "packages/sdk/src/route-config.ts",
+  "summary": "Re-export the SDK-owned agent, chain, graph, or workflow kind.",
+  "typeOnly": true,
+  "importStatement": "import type { RouteKind } from \"@b4run/langgraph\"",
+  "signatures": [
+    "export type RouteKind = \"agent\" | \"chain\" | \"graph\" | \"workflow\";"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": [],
+  "aliases": [
+    "/docs/api/core/RouteKind",
+    "/docs/api/langgraph/~/route-module/RouteKind",
+    "/docs/api/sdk/RouteKind"
+  ]
+}

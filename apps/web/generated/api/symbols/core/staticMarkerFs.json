@@ -1,0 +1,32 @@
+{
+  "id": "@b4run/core#staticMarkerFs",
+  "name": "staticMarkerFs",
+  "importPath": "@b4run/core",
+  "kind": "Function",
+  "href": "/docs/api/core/staticMarkerFs",
+  "file": "symbols/core/staticMarkerFs.json",
+  "source": "packages/core/src/static-marker-fs.ts",
+  "summary": "A MarkerFs over an in-memory map, for runtimes with no filesystem. Directories are implied by keys: /a/b/c.md makes /a and /a/b directories. Every method is total — a miss reads exactly as it does on disk, so the markers' own size and parse rules run unchanged. If a key is also an implied directory prefix of another key (e.g. both /a/b and /a/b/c are present), the exact key wins: existsSync is true, isDirectorySync is false, and readdirSync on it is [] — a collision a real filesystem cannot produce, since a path there is either a file or a directory, never both.",
+  "usage": "Serve bundled marker files without a filesystem.",
+  "typeOnly": false,
+  "importStatement": "import { staticMarkerFs } from \"@b4run/core\"",
+  "signatures": [
+    "export declare function staticMarkerFs(files: StaticMarkerFiles): MarkerFs;"
+  ],
+  "links": {
+    "StaticMarkerFiles": "/docs/api/core/StaticMarkerFiles",
+    "MarkerFs": "/docs/api/core/MarkerFs"
+  },
+  "parameters": [
+    {
+      "name": "files",
+      "optional": false,
+      "type": "StaticMarkerFiles",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "MarkerFs",
+  "examples": [],
+  "throws": []
+}

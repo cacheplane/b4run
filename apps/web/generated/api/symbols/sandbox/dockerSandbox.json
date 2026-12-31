@@ -1,0 +1,32 @@
+{
+  "id": "@b4run/sandbox#dockerSandbox",
+  "name": "dockerSandbox",
+  "importPath": "@b4run/sandbox",
+  "kind": "Function",
+  "href": "/docs/api/sandbox/dockerSandbox",
+  "file": "symbols/sandbox/dockerSandbox.json",
+  "source": "packages/sandbox/src/docker/docker-sandbox.ts",
+  "summary": "Docker reference SandboxProvider. Per thread: a persistent container b4-sbx-<resourceId> (sleep infinity) with a named volume mounted at /workspace. acquire() reuses only a keeper owned by this provider lifecycle with a matching persisted identity; otherwise it replaces the keeper while preserving the volume. release() removes the container but KEEPS the volume; destroy() removes both. Network: deny → --network none (exact, so an allowlist is ignored); allow → bridge with open egress (a denylist is ignored, so the cloud metadata endpoint stays reachable). Host env is never inherited; only policy.env is passed.",
+  "usage": "Create the Docker provider.",
+  "typeOnly": false,
+  "importStatement": "import { dockerSandbox } from \"@b4run/sandbox\"",
+  "signatures": [
+    "export declare function dockerSandbox(opts: DockerSandboxOptions): SandboxProvider;"
+  ],
+  "links": {
+    "DockerSandboxOptions": "/docs/api/sandbox/DockerSandboxOptions",
+    "SandboxProvider": "/docs/api/sandbox/SandboxProvider"
+  },
+  "parameters": [
+    {
+      "name": "opts",
+      "optional": false,
+      "type": "DockerSandboxOptions",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "SandboxProvider",
+  "examples": [],
+  "throws": []
+}

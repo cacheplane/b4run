@@ -1,0 +1,23 @@
+{
+  "id": "@b4run/memory/reconcile#WritePolicy",
+  "name": "WritePolicy",
+  "importPath": "@b4run/memory/reconcile",
+  "kind": "TypeAlias",
+  "href": "/docs/api/memory/~/reconcile/WritePolicy",
+  "file": "symbols/memory/~/reconcile/WritePolicy.json",
+  "source": "packages/memory/src/approval.ts",
+  "summary": "Describe write discipline.",
+  "typeOnly": true,
+  "importStatement": "import type { WritePolicy } from \"@b4run/memory/reconcile\"",
+  "signatures": [
+    "export type WritePolicy = {\n    readonly mode: \"reconcile\";\n} | {\n    readonly mode: \"append\";\n};"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": [],
+  "aliases": [
+    "/docs/api/memory/WritePolicy"
+  ]
+}

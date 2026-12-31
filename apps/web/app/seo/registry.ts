@@ -1,5 +1,7 @@
 import "server-only"
 
+import { index } from "../../lib/api/read.mjs"
+import { API_REFERENCE_PAGES } from "../components/docs/api-reference-pages"
 import { ALL_DOCS_PAGES, breadcrumbsFor, type DocsPageHref } from "../components/docs/nav"
 import { STATIC_LASTMOD } from "./lastmod"
 import type { SeoPage, TechArticleSeoPage, WebPageSeoPage } from "./types"
@@ -724,6 +726,64 @@ export function buildDocsSeoRegistry(entries: readonly DocsSeoEntry[]): DocsSeoR
 }
 
 export const DOCS_SEO_PAGES: DocsSeoRegistry = buildDocsSeoRegistry(DOCS_SEO_ENTRIES)
+
+// Only the compact listings are needed for discovery, including social cards.
+// Keep generated leaves out of the authored nav and its previous/next order.
+function normalizeApiDescription(description: string): string {
+  const sentence = /[.!?]$/.test(description) ? description : `${description}.`
+  if (sentence.length > 155) return `${sentence.slice(0, 152).trimEnd()}...`
+  if (sentence.length < 50) return `${sentence} See the TypeScript declaration and import syntax.`
+  return sentence
+}
+
+function generatedApiPages(): Record<string, TechArticleSeoPage> {
+  const pages: Record<string, TechArticleSeoPage> = {}
+  const imports = new Map(index.entries.map((entry) => [entry.importPath, entry]))
+  for (const record of [...index.entries, ...index.symbols]) {
+    const entry = imports.get(record.importPath)
+    const parent = API_REFERENCE_PAGES.find((page) => page.label === entry?.packageName)
+    if (!entry || !parent) throw new Error(`Missing API parent for ${record.href}`)
+    const path = record.href
+    const symbol = "name" in record ? record : undefined
+    if (!symbol && path === parent.href) continue
+    if (Object.hasOwn(pages, path) || Object.hasOwn(DOCS_SEO_PAGES, path)) {
+      throw new Error(`Duplicate API route: ${path}`)
+    }
+    const title = symbol ? `${symbol.name} · ${entry.importPath}` : entry.importPath
+    const summary = symbol?.summary
+      .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
+      .replaceAll("`", "")
+      .replace(/\s+/g, " ")
+      .trim()
+    const description = symbol
+      ? `${symbol.name} from ${entry.importPath}. ${summary || "View the TypeScript declaration and import syntax for this B4.run export."}`
+      : `Browse the TypeScript exports of ${entry.importPath}, with import examples, signatures and runtime information.`
+    pages[path] = {
+      path,
+      title,
+      description: normalizeApiDescription(description),
+      canonical: `https://b4.run${path}`,
+      kind: "TechArticle",
+      routeKind: "docs",
+      breadcrumbs: [
+        ...DOCS_SEO_PAGES[parent.href].breadcrumbs.slice(0, -1),
+        { label: parent.label, href: parent.href },
+        ...(symbol && entry.href !== parent.href
+          ? [{ label: entry.importPath, href: entry.href }]
+          : []),
+        { label: symbol?.name ?? entry.importPath },
+      ],
+      lastModified: requireValidLastModified(STATIC_LASTMOD, path),
+    }
+  }
+  return pages
+}
+
+export const ALL_DOCS_SEO_PAGES: Readonly<Record<string, TechArticleSeoPage>> = {
+  ...DOCS_SEO_PAGES,
+  ...generatedApiPages(),
+}
+
 export const HOME_SEO_PAGE: StaticWebSeoPage = {
   path: "/",
   canonical: "https://b4.run/",
@@ -804,5 +864,5 @@ export const STATIC_SEO_PAGES: Readonly<Record<string, SeoPage>> = {
   [DOCS_HOME_SEO_PAGE.path]: DOCS_HOME_SEO_PAGE,
   [PRIVACY_SEO_PAGE.path]: PRIVACY_SEO_PAGE,
   [UPDATES_SEO_PAGE.path]: UPDATES_SEO_PAGE,
-  ...DOCS_SEO_PAGES,
+  ...ALL_DOCS_SEO_PAGES,
 }

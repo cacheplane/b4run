@@ -1,0 +1,33 @@
+{
+  "id": "@b4run/core#StreamTransformerOutput",
+  "name": "StreamTransformerOutput",
+  "importPath": "@b4run/core",
+  "kind": "Interface",
+  "href": "/docs/api/core/StreamTransformerOutput",
+  "file": "symbols/core/StreamTransformerOutput.json",
+  "source": "packages/core/src/capabilities/types.ts",
+  "summary": "Describe a stream-transform output.",
+  "typeOnly": true,
+  "importStatement": "import type { StreamTransformerOutput } from \"@b4run/core\"",
+  "signatures": [
+    "export interface StreamTransformerOutput {\n  readonly data: unknown;\n  readonly event: string;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "data",
+      "anchor": "member-data",
+      "signature": "readonly data: unknown;",
+      "description": ""
+    },
+    {
+      "name": "event",
+      "anchor": "member-event",
+      "signature": "readonly event: string;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

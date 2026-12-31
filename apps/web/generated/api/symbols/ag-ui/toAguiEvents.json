@@ -1,0 +1,46 @@
+{
+  "id": "@b4run/ag-ui#toAguiEvents",
+  "name": "toAguiEvents",
+  "importPath": "@b4run/ag-ui",
+  "kind": "Function",
+  "href": "/docs/api/ag-ui/toAguiEvents",
+  "file": "symbols/ag-ui/toAguiEvents.json",
+  "source": "packages/ag-ui/src/outbound.ts",
+  "summary": "Map a B4.run agent stream (token | reasoning | tool_call | tool_result | plan_update | usage | subagent.* | interrupt | done) to AG-UI events. Stateful: it frames assistant text, reasoning and tool calls that B4.run emits implicitly — for the root agent and, identically, for every announced subagent, whose events carry its subagentRunId — presents a subagent's lifecycle as SUBAGENT_STARTED/FINISHED/ERROR, and it never throws into the consumer: an upstream error becomes a RUN_ERROR event and a clean return. 1.0 discipline, owned here: nothing this mapper opens — a text message, a reasoning span or message, a tool call, a subagent — survives RUN_FINISHED.",
+  "usage": "Translate a B4.run stream into AG-UI events.",
+  "typeOnly": false,
+  "importStatement": "import { toAguiEvents } from \"@b4run/ag-ui\"",
+  "signatures": [
+    "export declare function toAguiEvents(chunks: AsyncIterable<B4AgentStreamChunk>, ctx: RunContext, options?: ToAguiOptions): AsyncGenerator<AguiOutboundEvent>;"
+  ],
+  "links": {
+    "B4AgentStreamChunk": "/docs/api/ag-ui/B4AgentStreamChunk",
+    "RunContext": "/docs/api/ag-ui/RunContext",
+    "ToAguiOptions": "/docs/api/ag-ui/ToAguiOptions",
+    "AguiOutboundEvent": "/docs/api/ag-ui/AguiOutboundEvent"
+  },
+  "parameters": [
+    {
+      "name": "chunks",
+      "optional": false,
+      "type": "AsyncIterable<B4AgentStreamChunk>",
+      "description": ""
+    },
+    {
+      "name": "ctx",
+      "optional": false,
+      "type": "RunContext",
+      "description": ""
+    },
+    {
+      "name": "options",
+      "optional": true,
+      "type": "ToAguiOptions",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "AsyncGenerator<AguiOutboundEvent>",
+  "examples": [],
+  "throws": []
+}

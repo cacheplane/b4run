@@ -1,0 +1,47 @@
+{
+  "id": "@b4run/memory/reconcile#classifyWrite",
+  "name": "classifyWrite",
+  "importPath": "@b4run/memory/reconcile",
+  "kind": "Function",
+  "href": "/docs/api/memory/~/reconcile/classifyWrite",
+  "file": "symbols/memory/~/reconcile/classifyWrite.json",
+  "source": "packages/memory/src/approval.ts",
+  "summary": "Deterministic write classification (no LLM): ADD if no identity match; UPDATE if identity+data equal; SUPERSEDE if identity matches but data differs.",
+  "usage": "Classify a write.",
+  "typeOnly": false,
+  "importStatement": "import { classifyWrite } from \"@b4run/memory/reconcile\"",
+  "signatures": [
+    "export declare function classifyWrite(incoming: MemoryRecord, candidates: readonly MemoryRecord[], identityKeys: readonly string[]): WriteOp;"
+  ],
+  "links": {
+    "MemoryRecord": "/docs/api/memory/MemoryRecord",
+    "WriteOp": "/docs/api/memory/~/reconcile/WriteOp"
+  },
+  "parameters": [
+    {
+      "name": "incoming",
+      "optional": false,
+      "type": "MemoryRecord",
+      "description": ""
+    },
+    {
+      "name": "candidates",
+      "optional": false,
+      "type": "readonly MemoryRecord[]",
+      "description": ""
+    },
+    {
+      "name": "identityKeys",
+      "optional": false,
+      "type": "readonly string[]",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "WriteOp",
+  "examples": [],
+  "throws": [],
+  "aliases": [
+    "/docs/api/memory/classifyWrite"
+  ]
+}

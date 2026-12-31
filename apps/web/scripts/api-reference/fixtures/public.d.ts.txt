@@ -1,0 +1,26 @@
+/** Converts a string.
+ * @param value - The input.
+ * @returns The output.
+ * @throws When the input is empty.
+ */
+export declare function convert(value: string): number
+export declare function convert(value: number): string
+export declare namespace convert {
+  interface Options {
+    /** @defaultValue 1 */
+    limit?: number
+  }
+}
+export declare class Example {
+  private secret
+  protected auth: string
+  /** @internal */
+  debug(): void
+  constructor(name: string)
+  /** Public method. */
+  call(): void
+}
+export { Example as Alias }
+export type { Example as TypeAlias }
+export default class Other {}
+export declare enum Color { Red, Green }
