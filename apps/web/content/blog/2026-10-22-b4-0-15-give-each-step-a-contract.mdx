@@ -147,7 +147,7 @@ The repository's [software-factory example](/docs/recipes/software-factory) has 
 
 ## Conclusion
 
-A step is one call with one status, and 0.15 gives it one shape to be read in. When a run is cancelled, interrupted, or fails, the call settles by a rule you can test, and the restored thread agrees with the live one.
+A step is one call with one status, and 0.15 gives it one shape to be read in. When a run is cancelled or fails, its open calls settle by a rule you can test. A call waiting on approval stays open until someone answers. Either way, the restored thread agrees with the live one.
 
 To see the same steps in a chat UI, read [first-class CopilotKit](/blog/first-class-copilotkit). For the app that pushed on these edges, read [how we built navlog](/blog/how-we-built-navlog).
 
