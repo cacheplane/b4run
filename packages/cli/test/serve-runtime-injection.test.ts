@@ -115,16 +115,20 @@ describe("serveRuntime — injected-store pass-through", () => {
   }, 30_000)
 })
 
-it("uses the supplied coordinated backend across server restarts at different app roots", async () => {
+it("reopens an explicit SQLite installation through config at another app root", async () => {
   const backend = await fixtureApp()
-  const open = async () =>
-    serveRuntime({
-      appRoot: await fixtureApp(),
-      runtimeStorage: sqliteRuntimeStorage(backend),
-      port: 0,
-      installSignalHandlers: false,
-    })
-  const first = await open()
+  const runtimeStorage = vi.fn(sqliteRuntimeStorage(backend))
+  const first = await serveRuntime({
+    appRoot: await fixtureApp(),
+    host: "127.0.0.1",
+    port: 0,
+    runtimeStorage,
+    config: {
+      runtimeStorage: () => {
+        throw new Error("explicit option must win")
+      },
+    },
+  })
   cleanup.push(() => first.close())
   const created = await fetch(`${first.url}/threads`, {
     method: "POST",
@@ -134,10 +138,26 @@ it("uses the supplied coordinated backend across server restarts at different ap
   expect(created.status).toBe(200)
   const { thread_id } = (await created.json()) as { thread_id: string }
   await first.close()
-  const second = await open()
+  const second = await serveRuntime({
+    appRoot: await fixtureApp(),
+    host: "127.0.0.1",
+    port: 0,
+    config: { runtimeStorage },
+  })
   cleanup.push(() => second.close())
+  expect(runtimeStorage).toHaveBeenCalledTimes(2)
   expect(await (await fetch(`${second.url}/threads/${thread_id}`)).json()).toMatchObject({
     thread_id,
     status: "idle",
   })
 }, 20000)
+
+it("rejects an invalid configured runtimeStorage instead of defaulting to SQLite", async () => {
+  const appRoot = await fixtureApp()
+  await writeFile(join(appRoot, "b4.config.ts"), "export default { runtimeStorage: null }")
+  await expect(
+    serveRuntime({ appRoot, host: "127.0.0.1", port: 0 }).then((server) => {
+      cleanup.push(() => server.close())
+    }),
+  ).rejects.toThrow(/runtimeStorage/)
+})

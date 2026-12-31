@@ -11,6 +11,7 @@ import type {
   ThreadAccessPolicy,
 } from "@b4run/sdk"
 import { isAuthDefinition } from "@b4run/sdk"
+import type { RuntimeStorageFactory } from "@b4run/sdk/agent-protocol"
 import type { ThreadsStore } from "@b4run/sqlite-storage"
 import type { BaseCheckpointSaver } from "@langchain/langgraph-checkpoint"
 import {
@@ -397,6 +398,17 @@ export async function createRuntimeFetchHandler(
     readonly apAttachMaxViewers?: number
   },
 ): Promise<RuntimeFetchHandler> {
+  return bootRuntimeFetchHandler(options)
+}
+
+// Keep the Node default out of the public fetch entry point and its import graph.
+export async function bootRuntimeFetchHandler(
+  options: Parameters<typeof createRuntimeFetchHandler>[0],
+  defaultStorage?: (appRoot: string) => {
+    factory: RuntimeStorageFactory
+    defer: boolean
+  },
+): Promise<RuntimeFetchHandler> {
   // The node filesystem fallbacks, when this runtime has any. `b4 dev` /
   // `b4 start` (and every existing test) come through
   // `runtime-fetch-handler.ts`, which supplies `nodeBootFallbacks`. An edge
@@ -409,6 +421,18 @@ export async function createRuntimeFetchHandler(
   // `b4.config.ts` must never be read", and a disk-loaded value there would
   // erase the distinction route execution branches on.
   const bootConfig = options.config ?? (await fallbacks?.loadConfig(options.appRoot))
+  // A configured installation may have work to recover even on a fresh app
+  // root. Only inspect the local database when actually selecting the default.
+  const configured =
+    options.runtimeStorage !== undefined ? options.runtimeStorage : bootConfig?.runtimeStorage
+  if (configured !== undefined && typeof configured !== "function") {
+    throw new Error("runtimeStorage must be a factory function")
+  }
+  const fallback =
+    configured === undefined && !options.requestStores
+      ? defaultStorage?.(options.appRoot)
+      : undefined
+  const runtimeStorage = configured ?? fallback?.factory
   const boot: RouteBoot = {
     ...(options.config ? { config: options.config } : {}),
     ...(fallbacks ? { bootFallbacks: fallbacks } : {}),
@@ -1032,7 +1056,7 @@ export async function createRuntimeFetchHandler(
         },
       }
       if (storeBinding.ready) probes.store = storeBinding.ready
-      if (options.runtimeStorage) probes.coordinator = protocol.ready
+      if (runtimeStorage) probes.coordinator = protocol.ready
       if (recordsServerCalls)
         probes.clientToolStore = async () => {
           const store = requireStore(getClientTools(request).store, "clientToolStore")
@@ -1070,7 +1094,7 @@ export async function createRuntimeFetchHandler(
       options.nodeLifetime === true &&
       !options.requestStores &&
       options.protocolProfile !== "host-reduced"
-    const websocket = Boolean(nodeLifetime && options.websocket && options.runtimeStorage)
+    const websocket = Boolean(nodeLifetime && options.websocket && runtimeStorage)
     const protocol = createProtocolRoutes({
       storeService: storeBinding.service,
       storeCapability: storeBinding.capability,
@@ -1093,7 +1117,7 @@ export async function createRuntimeFetchHandler(
       approvalGrants,
       ...(bootConfig ? { config: bootConfig } : {}),
       boot: { ...boot, ...(options.modules ? { staticModules: options.modules } : {}) },
-      ...(options.runtimeStorage ? { factory: options.runtimeStorage } : {}),
+      ...(runtimeStorage ? { factory: runtimeStorage } : {}),
       ...(threadAccess ? { policy: threadAccess } : {}),
       ...(threadsStore ? { threadsStore } : {}),
       ...(permissionsStore ? { permissionsStore } : {}),
@@ -1106,7 +1130,7 @@ export async function createRuntimeFetchHandler(
     const routes = buildRouteTable({
       inspections,
       protocolWorkspace: protocol.workspace,
-      ...(options.runtimeStorage ? { protocol: protocol.services } : {}),
+      ...(runtimeStorage ? { protocol: protocol.services } : {}),
       ownsProtocolThread: protocol.owns,
       createNative: protocol.createNative,
       probeReadiness,
@@ -1437,7 +1461,7 @@ export async function createRuntimeFetchHandler(
 
     // A provider may already have work from a prior process or another
     // replica. Start recovery only after the rest of boot has succeeded.
-    await protocol.start(options.deferEmptyProtocolStorage ?? false)
+    await protocol.start(options.deferEmptyProtocolStorage ?? fallback?.defer ?? false)
     return {
       close,
       fetch,

@@ -68,12 +68,19 @@ it("keeps a fresh Node boot free of protocol database writes", async () => {
   expect(existsSync(join(appRoot, ".b4", "agent-protocol"))).toBe(false)
 })
 
-it.each(["default", "injected"])(
+it.each(["default", "injected", "configured"])(
   "recovers accepted %s work on restart with no new requests",
   async (target) => {
     const { appRoot, output, boot } = await fixture()
     const root = target === "default" ? appRoot : join(appRoot, "other")
     if (root !== appRoot) await mkdir(root)
+    if (target === "configured") {
+      await writeFile(
+        join(appRoot, "b4.config.ts"),
+        `import { sqliteRuntimeStorage } from "@b4run/sqlite-storage"
+         export default { runtimeStorage: sqliteRuntimeStorage(${JSON.stringify(root)}) }`,
+      )
+    }
     // Prevent claims in this process to reproduce a restart after durable acceptance.
     const first = await boot({
       runtimeStorage: instrument(root, async () => []),
@@ -94,7 +101,7 @@ it.each(["default", "injected"])(
     expect(response.status, await response.text()).toBe(200)
     await first.close()
     expect(existsSync(output)).toBe(false)
-    const options = target === "default" ? {} : { runtimeStorage: sqliteRuntimeStorage(root) }
+    const options = target === "injected" ? { runtimeStorage: sqliteRuntimeStorage(root) } : {}
     const second = await boot(options)
     await vi.waitFor(async () => expect(await readFile(output, "utf8")).toBe("once:west"), {
       timeout: 3000,

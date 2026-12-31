@@ -280,10 +280,20 @@ factories register one transaction domain for Thread, Run, checkpoint, receipt,
 journal, and dispatch records; separate `checkpointer` and `threadsStore`
 settings do not provide it.
 
-The admission service commits accepted work and retry receipts together. This
-configuration seam is staged: existing Node HTTP owners still require the
-ExecutionHost and binding cutover before they consume it. It does not activate
-standard endpoints or certify recovery, copy, rollback, deletion, or webhooks.
+**Storage selection after 0.15.19.** The runtime uses an explicit
+`runtimeStorage` option first, then the factory from the supplied config
+or `b4.config.ts`. The Node server defaults to SQLite when neither supplies
+a factory and there are no request-scoped stores. Invalid factories and
+initialization failures stop startup. A configured installation starts
+recovery at boot, even if the local app directory is new.
+
+**Before upgrading**, check where your existing threads live. In 0.15.19,
+Node could ignore a config-only factory and write to
+`.b4/agent-protocol/v1/runtime.sqlite` under each app root. Inspect every
+replica and the intended database. Stop writers and preserve both stores
+before switching if you find unexpected history. Changing the factory
+does not migrate or merge data. Check the Agent's `run.b4.protocol` profile
+and read a known Thread after restarting.
 
 ### `checkpointer`
 

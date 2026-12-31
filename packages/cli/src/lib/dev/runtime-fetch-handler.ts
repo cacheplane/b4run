@@ -15,43 +15,39 @@ import { createSqliteStore, sqliteRuntimeStorage } from "@b4run/sqlite-storage"
 import { nodeBootFallbacks, toPosixAppRoot } from "../runtime/execute-route.js"
 import { loadRouteMemory } from "../runtime/load-memory.js"
 import { createWebhookTransport } from "../runtime/webhook-transport.js"
-import {
-  createRuntimeFetchHandler as createRuntimeFetchHandlerCore,
-  type RuntimeFetchHandler,
-} from "./runtime-fetch-core.js"
+import { bootRuntimeFetchHandler, type RuntimeFetchHandler } from "./runtime-fetch-core.js"
 
 export type { RuntimeFetchHandler } from "./runtime-fetch-core.js"
 
 export async function createRuntimeFetchHandler(
-  options: Parameters<typeof createRuntimeFetchHandlerCore>[0],
+  options: Parameters<typeof bootRuntimeFetchHandler>[0],
 ): Promise<RuntimeFetchHandler> {
   const appRoot = toPosixAppRoot(options.appRoot)
-  return await createRuntimeFetchHandlerCore({
-    ...options,
-    nodeLifetime: true,
-    webhookTransport: createWebhookTransport,
-    ...(!options.requestStores && options.protocolProfile !== "host-reduced"
-      ? { defaultStore: () => createSqliteStore({ path: join(appRoot, ".b4", "store.sqlite") }) }
-      : {}),
-    loadStoreMemory: async (entry) => {
-      const file = join(dirname(entry), "memory.ts")
-      return lstatSync(file, { throwIfNoEntry: false }) ? loadRouteMemory(file) : null
+  return await bootRuntimeFetchHandler(
+    {
+      ...options,
+      nodeLifetime: true,
+      webhookTransport: createWebhookTransport,
+      ...(!options.requestStores && options.protocolProfile !== "host-reduced"
+        ? { defaultStore: () => createSqliteStore({ path: join(appRoot, ".b4", "store.sqlite") }) }
+        : {}),
+      loadStoreMemory: async (entry) => {
+        const file = join(dirname(entry), "memory.ts")
+        return lstatSync(file, { throwIfNoEntry: false }) ? loadRouteMemory(file) : null
+      },
+      // Normalized here, before anything downstream keys a cache or derives the
+      // workspace root from it: core's path jail assumes a POSIX-normalized
+      // absolute root, and this is the node lane's single conversion point.
+      appRoot,
+      bootFallbacks: options.bootFallbacks ?? nodeBootFallbacks,
     },
-    ...(!options.runtimeStorage && !options.requestStores
-      ? {
-          runtimeStorage: sqliteRuntimeStorage(appRoot),
-          // A clean install cannot have work awaiting recovery. Avoid creating
-          // an empty protocol database just to discover an empty queue.
-          deferEmptyProtocolStorage: !lstatSync(
-            join(appRoot, ".b4", "agent-protocol", "v1", "runtime.sqlite"),
-            { throwIfNoEntry: false },
-          ),
-        }
-      : {}),
-    // Normalized here, before anything downstream keys a cache or derives the
-    // workspace root from it: core's path jail assumes a POSIX-normalized
-    // absolute root, and this is the node lane's single conversion point.
-    appRoot,
-    bootFallbacks: options.bootFallbacks ?? nodeBootFallbacks,
-  })
+    (root) => ({
+      factory: sqliteRuntimeStorage(root),
+      // A new default installation has no pending work. Leave it unopened
+      // until first use, while existing installations recover during boot.
+      defer: !lstatSync(join(root, ".b4", "agent-protocol", "v1", "runtime.sqlite"), {
+        throwIfNoEntry: false,
+      }),
+    }),
+  )
 }

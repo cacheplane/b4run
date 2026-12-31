@@ -122,7 +122,7 @@ export async function serveRuntime(opts: ServeRuntimeOptions): Promise<ServeRunt
     ...(opts.config ? { config: opts.config } : {}),
     ...(opts.memoryStore ? { memoryStore: opts.memoryStore } : {}),
     ...(opts.middleware ? { middleware: opts.middleware } : {}),
-    ...(opts.runtimeStorage ? { runtimeStorage: opts.runtimeStorage } : {}),
+    ...(opts.runtimeStorage !== undefined ? { runtimeStorage: opts.runtimeStorage } : {}),
     ...(opts.modules ? { modules: opts.modules } : {}),
     ...(opts.permissionsStore ? { permissionsStore: opts.permissionsStore } : {}),
     permissionsMode: "boot",

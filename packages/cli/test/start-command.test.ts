@@ -39,6 +39,22 @@ describe("b4 start", () => {
     expect(await response.json()).toEqual({ status: "ready" })
   })
 
+  test("refuses to listen when the runtime storage factory in b4.config.ts fails", async () => {
+    const appRoot = await createFixtureApp({
+      "b4.config.ts":
+        'export default { runtimeStorage() { throw new Error("storage unavailable") } }',
+      "package.json": '{"type":"module"}',
+      "src/app/echo/index.ts": "export async function workflow(input) { return input }",
+    })
+    const { io, stdout } = createCapturingIo()
+    await expect(
+      withCwd(appRoot, async () => {
+        handles.push(await runStartCommand({ host: "127.0.0.1", port: "0" }, io))
+      }),
+    ).rejects.toThrow("storage unavailable")
+    expect(stdout.join("")).not.toContain("listening")
+  })
+
   test("registers idempotent SIGTERM/SIGINT handlers and removes them after close", async () => {
     const appRoot = await createFixtureApp({
       "b4.config.ts": "export default {};\n",
