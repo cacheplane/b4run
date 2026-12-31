@@ -171,8 +171,9 @@ about a past version must not go red because main moved, and old packages are
 not installed inside the web suite.
 
 **Versions before the rename.** `@b4run/*` exists on npm from 0.8.28;
-0.4.0 to 0.8.21 were published as `@dawn-ai/*`, and git tags stop at
-`@dawn-ai/*@0.8.21`. For the 0.4 and 0.8 posts (and code in the four
+0.4.0 to 0.8.21 were published under the project's earlier package scope, and
+git tags stop at that scope's 0.8.21. (The earlier name is not written here:
+the repository's brand check fails on it in any tracked file.) For the 0.4 and 0.8 posts (and code in the four
 pre-rename concept posts), see "Settled after the builder check".
 
 **Briefs (builder's call, following Threadplane's guide).** Each batch's briefs

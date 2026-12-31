@@ -135,7 +135,7 @@ Reading the source isn't enough. Run the feature, and show what it did.
 
 - **A post about current behaviour** replays its recording through the workspace packages in its test. When the behaviour moves, the test fails and the post gets updated.
 - **A release post** describes one version for good. Record once against that published version, installed outside the repository, as `apps/web/app/components/blog/figures/release-0-15/capture.mts` does. CI checks the scenario against the committed recording and the post, and never installs the old packages.
-- **A post about a version before the rename** is checked against `@b4run/*@0.8.28`, and the post says so. `@b4run/*` exists on npm only from 0.8.28; 0.4.0 to 0.8.21 were published as `@dawn-ai/*`. This covers the 0.4 and 0.8 posts, and the code in `why-we-built-b4`, `app-router-for-ai-agents`, `eve-validates-the-shape` and `b4-at-the-edge`.
+- **A post about a version before the rename** is checked against `@b4run/*@0.8.28`, and the post says so. `@b4run/*` exists on npm only from 0.8.28; 0.4.0 to 0.8.21 were published under the project's earlier package scope. Don't write that earlier name in a post, a figure or this guide: `test/security-dependencies/brand-migration.test.ts` fails on it in any tracked file. This covers the 0.4 and 0.8 posts, and the code in `why-we-built-b4`, `app-router-for-ai-agents`, `eve-validates-the-shape` and `b4-at-the-edge`.
 
 Label data as illustrative where a reader could take it for a measurement.
 
