@@ -190,10 +190,10 @@
   width: var(--space-8);
   height: var(--space-8);
   border-radius: var(--radius-control);
-  /* A faint ring and halo in the light of the open menu's edge; a plain rule without one. */
-  box-shadow:
-    inset 0 0 0 1px color-mix(in srgb, var(--glow, var(--color-rule)) 40%, var(--color-rule)),
-    0 0 var(--space-3) -2px color-mix(in srgb, var(--glow, transparent) 45%, transparent);
+  /* A ring in the light of the open menu's edge, and a fainter one around it for
+     the halo: the system has no shadows. Without a menu's light, a plain rule. */
+  border: 1px solid color-mix(in srgb, var(--glow, var(--color-rule)) 45%, var(--color-rule));
+  outline: 3px solid color-mix(in srgb, var(--glow, transparent) 14%, transparent);
 }
 .description {
   display: block;
