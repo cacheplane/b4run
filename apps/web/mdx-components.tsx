@@ -67,6 +67,7 @@ export function useMDXComponents(components: MDXComponents): MDXComponents {
     Tabs,
     Tab,
     RelatedCards,
+    PromptPanel: ({ children }: { children: ReactNode }) => <div data-docs-prompt>{children}</div>,
     // `promptSlug` resolves to the same registered prompt the page actions
     // menu copies, so a page never offers two different "agent prompts".
     CopyPromptButton: ({

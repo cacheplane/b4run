@@ -140,6 +140,10 @@
   --header-h: 64px; /* 63px bar + 1px rule; sticky offsets and anchor padding use it */
   --sidebar-width: 232px;
   --toc-width: 192px;
+  --text-docs-title: 46px;
+  --text-docs-intro: 20px;
+  --text-docs-section: 26px;
+  --text-docs-meta: 13px;
   --column-reading: 760px; /* article column: code, tables and cards fill it */
   --prose-max: 70ch; /* text blocks inside that column */
 
@@ -187,6 +191,9 @@
 
 @media (max-width: 47.999rem) {
   :root {
+    --text-docs-title: 36px;
+    --text-docs-intro: 18px;
+    --text-docs-section: 24px;
     --text-h1: 36px;
     --text-h2: 26px;
     --text-h3: 20px;

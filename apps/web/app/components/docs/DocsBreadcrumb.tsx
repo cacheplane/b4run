@@ -5,32 +5,30 @@ interface Props {
   readonly href: string
 }
 
-/**
- * One line at every width. Below 1024px a deep trail drops the page's own name,
- * which the h1 below repeats; a phone shows only the two levels above it. A label
- * that still does not fit ends in an ellipsis.
- */
+/** Keep the current page in the accessible trail without repeating the title visually. */
 export function DocsBreadcrumb({ href }: Props) {
-  const crumbs = breadcrumbsFor(href)
-  const deep = crumbs.length > 2
-  // The first level a phone shows.
-  const first = deep ? Math.max(1, crumbs.length - 3) : 0
+  const trail = breadcrumbsFor(href)
+  const visibleCount = trail.length > 2 ? trail.length - 1 : trail.length
   const hiddenBelow = (i: number) => {
-    if (i >= first) return ""
-    // A tablet has room for three levels beside the page actions.
-    return crumbs.length > 4 && i === 0 ? "max-lg:hidden" : "max-md:hidden"
+    if (i < visibleCount - 3) return "max-lg:hidden"
+    if (i < visibleCount - 2) return "max-md:hidden"
+    return ""
   }
   return (
     <nav aria-label="Breadcrumb" className="min-w-0 text-small text-ink-muted">
       <ol className="flex items-center gap-2">
-        {crumbs.map((c, i) => (
+        {trail.map((c, i) => (
           <li
             key={c.href ?? c.label}
-            className={`flex items-center gap-2 ${i < crumbs.length - 2 ? "shrink-0" : "min-w-0"} ${deep && i === crumbs.length - 1 ? "max-lg:hidden" : ""} ${hiddenBelow(i)}`}
+            className={
+              i === visibleCount
+                ? "sr-only"
+                : `flex items-center gap-2 ${i < visibleCount - 1 ? "shrink-0" : "min-w-0"} ${hiddenBelow(i)}`
+            }
           >
             {i > 0 && (
-              <span aria-hidden className={deep ? hiddenBelow(i - 1) : ""}>
-                /
+              <span aria-hidden className={hiddenBelow(i - 1)}>
+                ›
               </span>
             )}
             {c.href ? (
@@ -44,7 +42,7 @@ export function DocsBreadcrumb({ href }: Props) {
             ) : (
               <span
                 className="truncate"
-                {...(i === crumbs.length - 1 ? { "aria-current": "page" as const } : {})}
+                {...(i === trail.length - 1 ? { "aria-current": "page" as const } : {})}
               >
                 {c.label}
               </span>
