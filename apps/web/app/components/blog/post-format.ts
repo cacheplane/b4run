@@ -11,11 +11,11 @@ export function formatPostDate(iso: string): string {
 }
 
 /** "Release 0.15.0", "Explainer" or "Tutorial". */
-export function postKind(post: Post): string {
+export function postKind(post: Pick<Post, "kind" | "version">): string {
   if (post.kind === "release") return `Release ${post.version}`
   return post.kind === "tutorial" ? "Tutorial" : "Explainer"
 }
 
-export function postAuthor(post: Post): Author {
+export function postAuthor(post: Pick<Post, "author">): Author {
   return AUTHORS[post.author] ?? AUTHORS.brian
 }

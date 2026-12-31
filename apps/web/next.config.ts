@@ -79,6 +79,7 @@ const nextConfig: NextConfig = {
   // OG image modules read these at load; trace them in case a route renders on demand.
   outputFileTracingIncludes: {
     "/blog/*": [
+      "./public/brand/brian.jpg",
       "./public/brand/identity/fonts/HankenGrotesk-600.ttf",
       "./public/brand/identity/logos/wordmark-ink.svg",
     ],

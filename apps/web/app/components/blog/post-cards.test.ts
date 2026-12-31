@@ -3,7 +3,6 @@ import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, it } from "vitest"
 import { FeaturedPostCard } from "./FeaturedPostCard"
 import { PostCard } from "./PostCard"
-import { PostPrevNext } from "./PostPrevNext"
 import { coverFor } from "./post-covers"
 import type { Post } from "./post-index"
 
@@ -75,19 +74,5 @@ describe("blog post cards", () => {
   it("names the author on the featured card only", () => {
     expect(renderCard(FeaturedPostCard, validPost)).toContain("Brian Love")
     expect(renderCard(PostCard, validPost)).not.toContain("Brian Love")
-  })
-
-  it("titles a card with an h3 under a section heading", () => {
-    const markup = renderToStaticMarkup(createElement(PostCard, { post: validPost, heading: "h3" }))
-    expect(markup).toContain("<h3>A valid post</h3>")
-  })
-
-  it("links the older post as previous and the newer as next", () => {
-    const posts = ["new", "mid", "old"].map((slug) => ({ ...validPost, slug, title: slug }))
-    const nav = (slug: string) => renderToStaticMarkup(createElement(PostPrevNext, { slug, posts }))
-    expect(nav("mid")).toMatch(/href="\/blog\/old".*Previous.*href="\/blog\/new".*Next/)
-    expect(nav("new")).not.toContain("Next")
-    expect(nav("old")).not.toContain("Previous")
-    expect(nav("missing")).toBe("")
   })
 })

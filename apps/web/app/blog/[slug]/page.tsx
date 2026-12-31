@@ -4,11 +4,10 @@ import { notFound } from "next/navigation"
 import type { ComponentType, ImgHTMLAttributes, ReactNode } from "react"
 import { BlogCta } from "../../components/blog/BlogCta"
 import styles from "../../components/blog/blog.module.css"
-import { PostCard } from "../../components/blog/PostCard"
 import { PostContents } from "../../components/blog/PostContents"
+import { PostEnd } from "../../components/blog/PostEnd"
 import { PostHeader } from "../../components/blog/PostHeader"
 import { PostImage } from "../../components/blog/PostImage"
-import { PostPrevNext } from "../../components/blog/PostPrevNext"
 import { getAllPosts, getPost, getRelatedPosts } from "../../components/blog/post-index"
 import { MobileDocsTOC } from "../../components/docs/MobileDocsTOC"
 import { JsonLd } from "../../seo/JsonLd"
@@ -43,14 +42,6 @@ export default async function BlogPostPage({ params }: PageProps) {
   const MdxContent = mod.default
   const seoPage = resolveBlogSeoPage(post)
 
-  // The neighbours are linked under the article already.
-  const posts = getAllPosts()
-  const index = posts.findIndex((p) => p.slug === post.slug)
-  const neighbours = new Set([posts[index - 1]?.slug, posts[index + 1]?.slug])
-  const related = getRelatedPosts(post.slug, posts.length)
-    .filter((p) => !neighbours.has(p.slug))
-    .slice(0, 3)
-
   // The header shows the description. A post that opens by repeating it word
   // for word would say it twice in a row, so that paragraph is left out.
   const components = {
@@ -81,27 +72,11 @@ export default async function BlogPostPage({ params }: PageProps) {
                   {post.hasSections && <MobileDocsTOC maxLevel={2} />}
                   <MdxContent components={components} />
                 </article>
-                <PostPrevNext slug={post.slug} posts={posts} />
+                <PostEnd post={post} related={getRelatedPosts(post.slug, 3)} />
               </div>
             </div>
           </div>
         </div>
-        {related.length > 0 && (
-          <section data-ui="section" className="pt-0" aria-labelledby="related-title">
-            <div data-ui="container">
-              <h2 id="related-title" className="mb-6 text-h2">
-                Related posts
-              </h2>
-              <ul className={styles.grid}>
-                {related.map((p) => (
-                  <li key={p.slug}>
-                    <PostCard post={p} heading="h3" />
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </section>
-        )}
         <div data-ui="section" className="pt-0">
           <div data-ui="container">
             <BlogCta rank="h2" />

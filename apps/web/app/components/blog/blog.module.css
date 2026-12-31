@@ -58,7 +58,8 @@
   display: flex;
 }
 /* The cover reaches the card's edges, so the inset moves to the text. */
-a.card {
+a.card,
+a.keepCard {
   display: flex;
   flex: 1;
   flex-direction: column;
@@ -77,7 +78,7 @@ a.card {
   flex-direction: column;
   padding: var(--space-5) var(--card-inset) var(--card-inset);
 }
-.card :is(h2, h3) {
+.card h2 {
   margin: 0;
   font-size: var(--text-h3);
   line-height: var(--text-h3--line-height);
@@ -319,11 +320,150 @@ a.back {
   border-radius: var(--radius-frame);
   background: var(--color-page);
 }
-.article [data-pager] {
+
+/* ---- Post ending ----
+   Who wrote it, beside where to go next; the tags; then three more posts. */
+.end {
   margin-top: var(--space-16);
 }
-.article [data-pager] strong {
-  text-wrap: balance;
+.endRow {
+  display: grid;
+  gap: var(--card-gap);
+}
+@media (min-width: 48rem) {
+  .endRow[data-has-next] {
+    grid-template-columns: minmax(0, 1fr) 300px;
+  }
+}
+.endAuthor {
+  display: flex;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-card);
+}
+.endAuthor > img {
+  align-self: flex-start;
+  height: 56px;
+  object-fit: cover;
+  flex-shrink: 0;
+  border-radius: 50%;
+}
+.endAuthor p {
+  margin: 0;
+  font-size: var(--text-small);
+  line-height: var(--text-small--line-height);
+  color: var(--color-ink-muted);
+}
+.endAuthor p.endName {
+  font-size: var(--text-control);
+  line-height: var(--text-control--line-height);
+  font-weight: 600;
+  color: var(--color-ink);
+}
+.endAuthor p.endBio {
+  margin-top: var(--space-2);
+}
+.profiles {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--space-4);
+  margin: 0 0 calc(-1 * var(--space-3));
+  padding: 0;
+  list-style: none;
+}
+.profiles a {
+  display: inline-block;
+  padding-block: var(--space-3);
+  font-size: var(--text-small);
+  line-height: var(--text-small--line-height);
+  text-decoration: underline;
+  text-decoration-color: var(--color-rule-strong);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  transition: text-decoration-color 150ms var(--ease-out);
+}
+.next {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  background: var(--color-relay-tint);
+  color: var(--color-relay-ink);
+}
+.next > span {
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
+  line-height: var(--text-micro--line-height);
+  font-weight: 500;
+}
+.next strong {
+  font-size: var(--text-h3);
+  line-height: var(--text-h3--line-height);
+  font-weight: var(--text-h3--font-weight);
+  letter-spacing: var(--text-h3--letter-spacing);
+}
+.next strong > svg {
+  margin-left: var(--space-2);
+  vertical-align: middle;
+}
+@media (hover: hover) {
+  .profiles a:hover {
+    text-decoration-color: currentColor;
+  }
+  .next:hover {
+    background: color-mix(in srgb, var(--color-relay-tint) 94%, var(--color-ink));
+  }
+}
+.endTags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: var(--space-5) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.keep {
+  margin-top: var(--space-12);
+}
+.keep > h2 {
+  margin: 0 0 var(--space-4);
+}
+.keepGrid {
+  display: grid;
+  gap: var(--card-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+@media (min-width: 48rem) {
+  .keepGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.keepGrid > li {
+  display: flex;
+}
+.keepCard .cover {
+  height: 96px;
+}
+.keepText {
+  padding: var(--space-4) var(--space-5) var(--space-5);
+}
+.keepText time {
+  display: block;
+  margin-bottom: var(--space-2);
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
+  line-height: var(--text-micro--line-height);
+  color: var(--color-ink-muted);
+}
+.keepText h3 {
+  margin: 0;
+  font-size: var(--text-control);
+  line-height: var(--text-control--line-height);
+  font-weight: 600;
 }
 
 /* ---- Closing panel ---- */
