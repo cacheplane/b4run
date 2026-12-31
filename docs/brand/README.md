@@ -63,9 +63,9 @@ cp "$kit/kit.zip" "$zip"
 ## Repository social preview
 
 - [1280×640 PNG](./b4-repository-social.png): ready for repository and social sharing.
-- [Editable SVG](./b4-repository-social.svg): supplied wordmark geometry and the
-  framework headline, in Hanken Grotesk on the site's white page. Install the
-  checked-in Hanken Grotesk font when editing.
+  It is the home page's link-preview card at GitHub's size: "Dropbox for agents.",
+  Agent Workspace on a Mac and an iPhone, and agent folder, hub, LangSmith along
+  its foot. Both are drawn by `apps/web/app/og/flow-card.ts`.
 
 Regenerate from the repository root with installed dependencies:
 
