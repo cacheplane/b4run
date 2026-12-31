@@ -283,6 +283,7 @@ substitute for the other or optional release cleanup.
 
 - Docs site content: `apps/web/content/docs/*.mdx` (nav registered in
   `apps/web/app/components/docs/nav.ts`).
+- Blog posts: `apps/web/content/blog/*.mdx`, with the writing and figure guide in `apps/web/content/blog/AGENTS.md`.
 - Specs, plans, audits, runbooks: `docs/superpowers/`.
 - CI: `.github/workflows/ci.yml`.
 - Growth signals and PostHog dashboards: `scripts/posthog/`, operations in `docs/growth/README.md`.
