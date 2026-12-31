@@ -1,0 +1,332 @@
+{
+  "schema": {
+    "agent": {
+      "question": "Is invoice 7 paid?",
+      "status": 200,
+      "events": [
+        { "phase": "before after()", "event": { "type": "RUN_STARTED" } },
+        {
+          "phase": "before after()",
+          "event": { "type": "TOOL_CALL_START", "toolCallName": "lookupInvoice" }
+        },
+        {
+          "phase": "before after()",
+          "event": { "type": "TOOL_CALL_ARGS", "delta": "{\"id\":\"7\"}" }
+        },
+        { "phase": "before after()", "event": { "type": "TOOL_CALL_END" } },
+        {
+          "phase": "before after()",
+          "event": {
+            "type": "TOOL_CALL_RESULT",
+            "content": "{\"id\":\"7\",\"status\":\"overdue\",\"total\":420}"
+          }
+        },
+        { "phase": "after() answered", "event": { "type": "TEXT_MESSAGE_START" } },
+        {
+          "phase": "after() answered",
+          "event": { "type": "TEXT_MESSAGE_CONTENT", "delta": "{\"ui\":[\"Summ" }
+        },
+        {
+          "phase": "after() answered",
+          "event": { "type": "TEXT_MESSAGE_CONTENT", "delta": "ary\",\"Invoic" }
+        },
+        {
+          "phase": "after() answered",
+          "event": { "type": "TEXT_MESSAGE_CONTENT", "delta": "eTable\"]}" }
+        },
+        { "phase": "after() answered", "event": { "type": "TEXT_MESSAGE_END" } },
+        { "phase": "after() answered", "event": { "type": "RUN_FINISHED" } }
+      ],
+      "afterCalls": [{ "finalMessage": "{\"ui\":[\"Summary\",\"InvoiceTable\"]}" }],
+      "modelRequests": [
+        {
+          "response_format": { "type": "json_schema" },
+          "reply": { "toolCalls": [{ "name": "lookupInvoice" }] }
+        },
+        {
+          "response_format": { "type": "json_schema" },
+          "reply": { "content": "{\"ui\":[\"Summary\",\"InvoiceTable\"]}" }
+        }
+      ],
+      "savedLast": "{\"ui\":[\"Summary\",\"InvoiceTable\"]}"
+    },
+    "workflow": {
+      "question": "Is invoice 7 paid?",
+      "status": 422,
+      "body": {
+        "error": {
+          "code": "B4_E5402",
+          "message": "Route \"/report\" is a workflow route; a response schema can only be applied to an agent route's root model."
+        }
+      },
+      "afterCalls": [],
+      "modelRequests": [],
+      "savedLast": null
+    }
+  },
+  "after": {
+    "kept": {
+      "question": "Show me invoice 7",
+      "status": 200,
+      "events": [
+        { "phase": "before after()", "event": { "type": "RUN_STARTED" } },
+        { "phase": "before after()", "event": { "type": "TEXT_MESSAGE_START" } },
+        {
+          "phase": "before after()",
+          "event": { "type": "TEXT_MESSAGE_CONTENT", "delta": "Let me look " }
+        },
+        {
+          "phase": "before after()",
+          "event": { "type": "TEXT_MESSAGE_CONTENT", "delta": "up that invo" }
+        },
+        { "phase": "before after()", "event": { "type": "TEXT_MESSAGE_CONTENT", "delta": "ice." } },
+        {
+          "phase": "before after()",
+          "event": { "type": "TOOL_CALL_START", "toolCallName": "lookupInvoice" }
+        },
+        {
+          "phase": "before after()",
+          "event": { "type": "TOOL_CALL_ARGS", "delta": "{\"id\":\"7\"}" }
+        },
+        { "phase": "before after()", "event": { "type": "TEXT_MESSAGE_END" } },
+        { "phase": "before after()", "event": { "type": "TOOL_CALL_END" } },
+        {
+          "phase": "before after()",
+          "event": {
+            "type": "TOOL_CALL_RESULT",
+            "content": "{\"id\":\"7\",\"status\":\"overdue\",\"total\":420}"
+          }
+        },
+        { "phase": "after() answered", "event": { "type": "TEXT_MESSAGE_START" } },
+        {
+          "phase": "after() answered",
+          "event": { "type": "TEXT_MESSAGE_CONTENT", "delta": "{\"ui\":[\"Summ" }
+        },
+        {
+          "phase": "after() answered",
+          "event": { "type": "TEXT_MESSAGE_CONTENT", "delta": "ary\",\"Invoic" }
+        },
+        {
+          "phase": "after() answered",
+          "event": { "type": "TEXT_MESSAGE_CONTENT", "delta": "eTable\"]}" }
+        },
+        { "phase": "after() answered", "event": { "type": "TEXT_MESSAGE_END" } },
+        { "phase": "after() answered", "event": { "type": "RUN_FINISHED" } }
+      ],
+      "afterCalls": [{ "finalMessage": "{\"ui\":[\"Summary\",\"InvoiceTable\"]}" }],
+      "modelRequests": [
+        {
+          "response_format": { "type": "json_schema" },
+          "reply": {
+            "content": "Let me look up that invoice.",
+            "toolCalls": [{ "name": "lookupInvoice" }]
+          }
+        },
+        {
+          "response_format": { "type": "json_schema" },
+          "reply": { "content": "{\"ui\":[\"Summary\",\"InvoiceTable\"]}" }
+        }
+      ],
+      "savedLast": "{\"ui\":[\"Summary\",\"InvoiceTable\"]}"
+    },
+    "replaced": {
+      "question": "What can I do with invoice 7?",
+      "status": 200,
+      "events": [
+        { "phase": "before after()", "event": { "type": "RUN_STARTED" } },
+        { "phase": "before after()", "event": { "type": "TEXT_MESSAGE_START" } },
+        {
+          "phase": "before after()",
+          "event": { "type": "TEXT_MESSAGE_CONTENT", "delta": "Let me look " }
+        },
+        {
+          "phase": "before after()",
+          "event": { "type": "TEXT_MESSAGE_CONTENT", "delta": "up that invo" }
+        },
+        { "phase": "before after()", "event": { "type": "TEXT_MESSAGE_CONTENT", "delta": "ice." } },
+        {
+          "phase": "before after()",
+          "event": { "type": "TOOL_CALL_START", "toolCallName": "lookupInvoice" }
+        },
+        {
+          "phase": "before after()",
+          "event": { "type": "TOOL_CALL_ARGS", "delta": "{\"id\":\"7\"}" }
+        },
+        { "phase": "before after()", "event": { "type": "TEXT_MESSAGE_END" } },
+        { "phase": "before after()", "event": { "type": "TOOL_CALL_END" } },
+        {
+          "phase": "before after()",
+          "event": {
+            "type": "TOOL_CALL_RESULT",
+            "content": "{\"id\":\"7\",\"status\":\"overdue\",\"total\":420}"
+          }
+        },
+        { "phase": "after() answered", "event": { "type": "TEXT_MESSAGE_START" } },
+        {
+          "phase": "after() answered",
+          "event": { "type": "TEXT_MESSAGE_CONTENT", "delta": "{\"ui\":[\"Summary\"]}" }
+        },
+        { "phase": "after() answered", "event": { "type": "TEXT_MESSAGE_END" } },
+        { "phase": "after() answered", "event": { "type": "RUN_FINISHED" } }
+      ],
+      "afterCalls": [
+        {
+          "finalMessage": "{\"ui\":[\"Summary\",\"RefundForm\"]}",
+          "returned": { "finalMessage": "{\"ui\":[\"Summary\"]}" }
+        }
+      ],
+      "modelRequests": [
+        {
+          "response_format": { "type": "json_schema" },
+          "reply": {
+            "content": "Let me look up that invoice.",
+            "toolCalls": [{ "name": "lookupInvoice" }]
+          }
+        },
+        {
+          "response_format": { "type": "json_schema" },
+          "reply": { "content": "{\"ui\":[\"Summary\",\"RefundForm\"]}" }
+        }
+      ],
+      "savedLast": "{\"ui\":[\"Summary\",\"RefundForm\"]}"
+    },
+    "rejected": {
+      "question": "Refund invoice 7",
+      "status": 200,
+      "events": [
+        { "phase": "before after()", "event": { "type": "RUN_STARTED" } },
+        { "phase": "before after()", "event": { "type": "TEXT_MESSAGE_START" } },
+        {
+          "phase": "before after()",
+          "event": { "type": "TEXT_MESSAGE_CONTENT", "delta": "Let me look " }
+        },
+        {
+          "phase": "before after()",
+          "event": { "type": "TEXT_MESSAGE_CONTENT", "delta": "up that invo" }
+        },
+        { "phase": "before after()", "event": { "type": "TEXT_MESSAGE_CONTENT", "delta": "ice." } },
+        {
+          "phase": "before after()",
+          "event": { "type": "TOOL_CALL_START", "toolCallName": "lookupInvoice" }
+        },
+        {
+          "phase": "before after()",
+          "event": { "type": "TOOL_CALL_ARGS", "delta": "{\"id\":\"7\"}" }
+        },
+        { "phase": "before after()", "event": { "type": "TEXT_MESSAGE_END" } },
+        { "phase": "before after()", "event": { "type": "TOOL_CALL_END" } },
+        {
+          "phase": "before after()",
+          "event": {
+            "type": "TOOL_CALL_RESULT",
+            "content": "{\"id\":\"7\",\"status\":\"overdue\",\"total\":420}"
+          }
+        },
+        {
+          "phase": "after() answered",
+          "event": {
+            "type": "RUN_ERROR",
+            "message": "You can't issue refunds.",
+            "code": "middleware_rejected"
+          }
+        }
+      ],
+      "afterCalls": [
+        {
+          "finalMessage": "{\"ui\":[\"RefundForm\"]}",
+          "returned": {
+            "action": "reject",
+            "body": { "error": "You can't issue refunds." },
+            "status": 422
+          }
+        }
+      ],
+      "modelRequests": [
+        {
+          "response_format": { "type": "json_schema" },
+          "reply": {
+            "content": "Let me look up that invoice.",
+            "toolCalls": [{ "name": "lookupInvoice" }]
+          }
+        },
+        {
+          "response_format": { "type": "json_schema" },
+          "reply": { "content": "{\"ui\":[\"RefundForm\"]}" }
+        }
+      ],
+      "savedLast": "{\"ui\":[\"RefundForm\"]}"
+    }
+  },
+  "returnDirect": {
+    "succeeds": {
+      "question": "Chart my invoices",
+      "status": 200,
+      "events": [
+        { "phase": "before after()", "event": { "type": "RUN_STARTED" } },
+        {
+          "phase": "before after()",
+          "event": { "type": "TOOL_CALL_START", "toolCallName": "render" }
+        },
+        {
+          "phase": "before after()",
+          "event": { "type": "TOOL_CALL_ARGS", "delta": "{\"ui\":[\"Char" }
+        },
+        { "phase": "before after()", "event": { "type": "TOOL_CALL_ARGS", "delta": "t\"]}" } },
+        { "phase": "before after()", "event": { "type": "TOOL_CALL_END" } },
+        {
+          "phase": "before after()",
+          "event": { "type": "TOOL_CALL_RESULT", "content": "{\"rendered\":true}" }
+        },
+        { "phase": "after() answered", "event": { "type": "RUN_FINISHED" } }
+      ],
+      "afterCalls": [{ "finalMessage": "" }],
+      "modelRequests": [{ "reply": { "toolCalls": [{ "name": "render" }] } }],
+      "savedLast": "{\"rendered\":true}"
+    },
+    "throws": {
+      "question": "Graph my invoices",
+      "status": 200,
+      "events": [
+        { "phase": "before after()", "event": { "type": "RUN_STARTED" } },
+        {
+          "phase": "before after()",
+          "event": { "type": "TOOL_CALL_START", "toolCallName": "render" }
+        },
+        {
+          "phase": "before after()",
+          "event": { "type": "TOOL_CALL_ARGS", "delta": "{\"ui\":[\"Grap" }
+        },
+        { "phase": "before after()", "event": { "type": "TOOL_CALL_ARGS", "delta": "h\"]}" } },
+        { "phase": "before after()", "event": { "type": "TOOL_CALL_END" } },
+        {
+          "phase": "before after()",
+          "event": {
+            "type": "TOOL_CALL_RESULT",
+            "content": "Error: invalid_ui: unknown components Graph\n Please fix your mistakes."
+          }
+        },
+        {
+          "phase": "before after()",
+          "event": { "type": "TOOL_CALL_START", "toolCallName": "render" }
+        },
+        {
+          "phase": "before after()",
+          "event": { "type": "TOOL_CALL_ARGS", "delta": "{\"ui\":[\"Char" }
+        },
+        { "phase": "before after()", "event": { "type": "TOOL_CALL_ARGS", "delta": "t\"]}" } },
+        { "phase": "before after()", "event": { "type": "TOOL_CALL_END" } },
+        {
+          "phase": "before after()",
+          "event": { "type": "TOOL_CALL_RESULT", "content": "{\"rendered\":true}" }
+        },
+        { "phase": "after() answered", "event": { "type": "RUN_FINISHED" } }
+      ],
+      "afterCalls": [{ "finalMessage": "" }],
+      "modelRequests": [
+        { "reply": { "toolCalls": [{ "name": "render" }] } },
+        { "reply": { "toolCalls": [{ "name": "render" }] } }
+      ],
+      "savedLast": "{\"rendered\":true}"
+    }
+  }
+}

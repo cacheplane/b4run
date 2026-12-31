@@ -1,0 +1,80 @@
+.question {
+  margin: 0 0 var(--space-3);
+  color: var(--color-ink-muted);
+}
+.summary {
+  margin: 0 0 var(--space-3);
+  color: var(--color-ink);
+}
+
+/* Recorded events and values, in the code font. */
+.events,
+.fields,
+.stacked,
+.requests {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
+  line-height: var(--text-micro--line-height);
+}
+.events {
+  display: grid;
+  gap: var(--space-1);
+}
+/* `ol` outranks the article's own list spacing. */
+ol.events > li,
+ol.requests > li {
+  margin: 0;
+  color: var(--color-ink);
+}
+.events > li > b {
+  font-weight: 500;
+}
+.events > li > span {
+  color: var(--color-ink-muted);
+}
+
+/* Where the hook ran, across the event list. */
+.hook {
+  margin: var(--space-3) 0;
+  padding: var(--space-1) var(--space-2);
+  border-left: 2px solid var(--color-ink);
+  background: var(--color-surface-raised);
+  color: var(--color-ink);
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--space-2) var(--space-4);
+}
+.fields > dt,
+.stacked > dt {
+  color: var(--color-ink-muted);
+}
+.fields > dd,
+.stacked > dd {
+  margin: 0;
+}
+.stacked > dd {
+  margin: var(--space-1) 0 var(--space-3);
+}
+.requests {
+  display: grid;
+  gap: var(--space-2);
+}
+.requests > li > span {
+  display: block;
+}
+.message {
+  margin: var(--space-3) 0 0;
+}
+.note {
+  margin: var(--space-3) 0 0;
+  color: var(--color-ink-muted);
+}
+.ending {
+  margin-top: var(--space-3);
+}
