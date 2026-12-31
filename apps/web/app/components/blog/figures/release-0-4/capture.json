@@ -1,0 +1,243 @@
+{
+  "packages": {
+    "@b4run/cli": "0.15.19",
+    "@b4run/langchain": "0.15.19",
+    "@b4run/sdk": "0.15.19",
+    "@b4run/testing": "0.15.19"
+  },
+  "starterTest": "import { fileURLToPath } from \"node:url\"\nimport { afterAll, it } from \"vitest\"\nimport { createAgentHarness, expectFinalMessage, script } from \"@b4run/testing\"\n\nconst appRoot = fileURLToPath(new URL(\"..\", import.meta.url))\nconst h = await createAgentHarness({ appRoot, route: \"/hello#agent\" })\nafterAll(() => h.close())\n\nit(\"greets by name\", async () => {\n  const run = await h.run({\n    input: \"Say hello to Ada\",\n    fixtures: script().user(\"Say hello to Ada\").replies(\"Hello, Ada!\"),\n  })\n  expectFinalMessage(run).toContain(\"Hello\")\n}, 60_000)\n",
+  "toolTest": "it(\"greets with the tool\", async () => {\n  h.reset()\n  const run = await h.run({\n    input: \"Greet Ada\",\n    fixtures: script()\n      .user(\"Greet Ada\")\n      .callsTool(\"greet\", { name: \"Ada\" })\n      .replies(\"I said hello to Ada.\"),\n  })\n  expectToolCalled(run, \"greet\").withArgs({ name: \"Ada\" })\n  expect(run.toolResults[0]?.content).toContain(\"Hello, Ada!\")\n}, 60_000)\n",
+  "runs": {
+    "none": {
+      "tests": [
+        { "title": "greets by name", "status": "passed" },
+        { "title": "greets with the tool", "status": "passed" }
+      ],
+      "observed": {
+        "input": "Greet Ada",
+        "exchanges": [
+          {
+            "request": {
+              "model": "gpt-5.4-mini",
+              "messages": [
+                {
+                  "role": "developer",
+                  "content": "You are a friendly assistant. Use greet to greet people by name."
+                },
+                { "role": "user", "content": "Greet Ada" }
+              ],
+              "tools": ["greet"]
+            },
+            "answer": {
+              "toolCalls": [
+                { "id": "call_greet_0_0", "name": "greet", "arguments": "{\"name\":\"Ada\"}" }
+              ]
+            }
+          },
+          {
+            "request": {
+              "model": "gpt-5.4-mini",
+              "messages": [
+                {
+                  "role": "developer",
+                  "content": "You are a friendly assistant. Use greet to greet people by name."
+                },
+                { "role": "user", "content": "Greet Ada" },
+                {
+                  "role": "assistant",
+                  "content": "",
+                  "toolCalls": [{ "name": "greet", "arguments": "{\"name\":\"Ada\"}" }]
+                },
+                { "role": "tool", "content": "{\"message\":\"Hello, Ada!\"}" }
+              ],
+              "tools": ["greet"]
+            },
+            "answer": { "content": "I said hello to Ada." }
+          }
+        ],
+        "toolCalls": [{ "name": "greet", "args": { "name": "Ada" } }],
+        "toolResults": [
+          { "name": "greet", "content": "{\"message\":\"Hello, Ada!\"}", "isError": false }
+        ],
+        "finalMessage": "I said hello to Ada."
+      }
+    },
+    "tool": {
+      "change": {
+        "file": "src/app/hello/tools/greet.ts",
+        "from": "`Hello, ${input.name}!`",
+        "to": "`Hello, {input.name}!`"
+      },
+      "tests": [
+        { "title": "greets by name", "status": "passed" },
+        {
+          "title": "greets with the tool",
+          "status": "failed",
+          "error": "AssertionError: expected '{\"message\":\"Hello, {input.name}!\"}' to contain 'Hello, Ada!'"
+        }
+      ],
+      "observed": {
+        "input": "Greet Ada",
+        "exchanges": [
+          {
+            "request": {
+              "model": "gpt-5.4-mini",
+              "messages": [
+                {
+                  "role": "developer",
+                  "content": "You are a friendly assistant. Use greet to greet people by name."
+                },
+                { "role": "user", "content": "Greet Ada" }
+              ],
+              "tools": ["greet"]
+            },
+            "answer": {
+              "toolCalls": [
+                { "id": "call_greet_0_0", "name": "greet", "arguments": "{\"name\":\"Ada\"}" }
+              ]
+            }
+          },
+          {
+            "request": {
+              "model": "gpt-5.4-mini",
+              "messages": [
+                {
+                  "role": "developer",
+                  "content": "You are a friendly assistant. Use greet to greet people by name."
+                },
+                { "role": "user", "content": "Greet Ada" },
+                {
+                  "role": "assistant",
+                  "content": "",
+                  "toolCalls": [{ "name": "greet", "arguments": "{\"name\":\"Ada\"}" }]
+                },
+                { "role": "tool", "content": "{\"message\":\"Hello, {input.name}!\"}" }
+              ],
+              "tools": ["greet"]
+            },
+            "answer": { "content": "I said hello to Ada." }
+          }
+        ],
+        "toolCalls": [{ "name": "greet", "args": { "name": "Ada" } }],
+        "toolResults": [
+          { "name": "greet", "content": "{\"message\":\"Hello, {input.name}!\"}", "isError": false }
+        ],
+        "finalMessage": "I said hello to Ada."
+      }
+    },
+    "prompt": {
+      "change": {
+        "file": "src/app/hello/index.ts",
+        "from": "Use greet to greet people by name.",
+        "to": "Keep every answer short."
+      },
+      "tests": [
+        { "title": "greets by name", "status": "passed" },
+        { "title": "greets with the tool", "status": "passed" }
+      ],
+      "observed": {
+        "input": "Greet Ada",
+        "exchanges": [
+          {
+            "request": {
+              "model": "gpt-5.4-mini",
+              "messages": [
+                {
+                  "role": "developer",
+                  "content": "You are a friendly assistant. Keep every answer short."
+                },
+                { "role": "user", "content": "Greet Ada" }
+              ],
+              "tools": ["greet"]
+            },
+            "answer": {
+              "toolCalls": [
+                { "id": "call_greet_0_0", "name": "greet", "arguments": "{\"name\":\"Ada\"}" }
+              ]
+            }
+          },
+          {
+            "request": {
+              "model": "gpt-5.4-mini",
+              "messages": [
+                {
+                  "role": "developer",
+                  "content": "You are a friendly assistant. Keep every answer short."
+                },
+                { "role": "user", "content": "Greet Ada" },
+                {
+                  "role": "assistant",
+                  "content": "",
+                  "toolCalls": [{ "name": "greet", "arguments": "{\"name\":\"Ada\"}" }]
+                },
+                { "role": "tool", "content": "{\"message\":\"Hello, Ada!\"}" }
+              ],
+              "tools": ["greet"]
+            },
+            "answer": { "content": "I said hello to Ada." }
+          }
+        ],
+        "toolCalls": [{ "name": "greet", "args": { "name": "Ada" } }],
+        "toolResults": [
+          { "name": "greet", "content": "{\"message\":\"Hello, Ada!\"}", "isError": false }
+        ],
+        "finalMessage": "I said hello to Ada."
+      }
+    },
+    "model": {
+      "change": { "file": "src/app/hello/index.ts", "from": "gpt-5.4-mini", "to": "gpt-5.5" },
+      "tests": [
+        { "title": "greets by name", "status": "passed" },
+        { "title": "greets with the tool", "status": "passed" }
+      ],
+      "observed": {
+        "input": "Greet Ada",
+        "exchanges": [
+          {
+            "request": {
+              "model": "gpt-5.5",
+              "messages": [
+                {
+                  "role": "developer",
+                  "content": "You are a friendly assistant. Use greet to greet people by name."
+                },
+                { "role": "user", "content": "Greet Ada" }
+              ],
+              "tools": ["greet"]
+            },
+            "answer": {
+              "toolCalls": [
+                { "id": "call_greet_0_0", "name": "greet", "arguments": "{\"name\":\"Ada\"}" }
+              ]
+            }
+          },
+          {
+            "request": {
+              "model": "gpt-5.5",
+              "messages": [
+                {
+                  "role": "developer",
+                  "content": "You are a friendly assistant. Use greet to greet people by name."
+                },
+                { "role": "user", "content": "Greet Ada" },
+                {
+                  "role": "assistant",
+                  "content": "",
+                  "toolCalls": [{ "name": "greet", "arguments": "{\"name\":\"Ada\"}" }]
+                },
+                { "role": "tool", "content": "{\"message\":\"Hello, Ada!\"}" }
+              ],
+              "tools": ["greet"]
+            },
+            "answer": { "content": "I said hello to Ada." }
+          }
+        ],
+        "toolCalls": [{ "name": "greet", "args": { "name": "Ada" } }],
+        "toolResults": [
+          { "name": "greet", "content": "{\"message\":\"Hello, Ada!\"}", "isError": false }
+        ],
+        "finalMessage": "I said hello to Ada."
+      }
+    }
+  }
+}
