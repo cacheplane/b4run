@@ -5,22 +5,26 @@ interface Props {
   readonly href: string
 }
 
-/** Keep the ancestors only. The title below names the page. */
+/** Keep the current page in the accessible trail without repeating the title visually. */
 export function DocsBreadcrumb({ href }: Props) {
   const trail = breadcrumbsFor(href)
-  const crumbs = trail.length > 2 ? trail.slice(0, -1) : trail
+  const visibleCount = trail.length > 2 ? trail.length - 1 : trail.length
   const hiddenBelow = (i: number) => {
-    if (i < crumbs.length - 3) return "max-lg:hidden"
-    if (i < crumbs.length - 2) return "max-md:hidden"
+    if (i < visibleCount - 3) return "max-lg:hidden"
+    if (i < visibleCount - 2) return "max-md:hidden"
     return ""
   }
   return (
     <nav aria-label="Breadcrumb" className="min-w-0 text-small text-ink-muted">
       <ol className="flex items-center gap-2">
-        {crumbs.map((c, i) => (
+        {trail.map((c, i) => (
           <li
             key={c.href ?? c.label}
-            className={`flex items-center gap-2 ${i < crumbs.length - 1 ? "shrink-0" : "min-w-0"} ${hiddenBelow(i)}`}
+            className={
+              i === visibleCount
+                ? "sr-only"
+                : `flex items-center gap-2 ${i < visibleCount - 1 ? "shrink-0" : "min-w-0"} ${hiddenBelow(i)}`
+            }
           >
             {i > 0 && (
               <span aria-hidden className={hiddenBelow(i - 1)}>
