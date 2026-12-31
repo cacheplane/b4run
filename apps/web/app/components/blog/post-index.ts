@@ -99,7 +99,7 @@ interface Frontmatter {
   image?: string
   cover?: unknown
   next?: unknown
-  leadFigure?: string
+  leadFigure?: unknown
   draft?: boolean
   slug?: unknown
 }
@@ -175,6 +175,10 @@ function parsePost(filename: string, raw: string): Post {
     fm.kind === undefined ? defaultKind : parseOneOf(filename, "kind", POST_KINDS, fm.kind)
   const cover = fm.cover === undefined ? undefined : parseOneOf(filename, "cover", COVERS, fm.cover)
   const next = fm.next === undefined ? undefined : parseNext(filename, fm.next)
+  const { leadFigure } = fm
+  if (leadFigure !== undefined && (typeof leadFigure !== "string" || !leadFigure)) {
+    throw new Error(`Post ${filename} has a "leadFigure" that is not the name of a figure`)
+  }
 
   if ((type === "release" || kind === "release") && !fm.version) {
     throw new Error(`Release post ${filename} is missing required "version" frontmatter`)
@@ -208,7 +212,7 @@ function parsePost(filename: string, raw: string): Post {
     ...(image !== undefined && { image }),
     ...(cover !== undefined && { cover }),
     ...(next !== undefined && { next }),
-    ...(fm.leadFigure !== undefined && { leadFigure: fm.leadFigure }),
+    ...(leadFigure !== undefined && { leadFigure }),
     hasSections: hasSections(content),
     draft: fm.draft === true,
     readingTimeMinutes: Math.max(1, Math.round(stats.minutes)),

@@ -250,6 +250,10 @@ a.back {
     text-decoration-color: currentColor;
   }
 }
+/* The figure a post opens with, centred under the header, across both columns. */
+.lead > figure {
+  margin: 0 auto var(--space-10);
+}
 .rail {
   display: none;
 }

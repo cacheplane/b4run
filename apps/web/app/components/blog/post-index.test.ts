@@ -391,6 +391,8 @@ Body
     ["a next step with no href", 'next: { label: "x" }'],
     ["a next step with no label", 'next: { href: "/docs" }'],
     ["an empty next step", "next:"],
+    ["a lead figure that is not a string", "leadFigure: 3"],
+    ["an empty lead figure", "leadFigure:"],
   ])("rejects %s, naming the file", (_name, line) => {
     expect(() => loadOne(withFrontmatter(samplePost, line))).toThrow("2026-05-12-source-post.mdx")
   })

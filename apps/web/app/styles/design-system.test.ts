@@ -589,6 +589,7 @@ describe("contract: input and display modes", () => {
     "components/footer.module.css",
     "components/homepage/header.module.css",
     "components/blog/blog.module.css",
+    "components/blog/figures/figures.module.css",
   ])("%s styles :hover only where there is a pointer", (path) => {
     const text = stripComments(readFileSync(resolve(webRoot, "app", path), "utf8"))
     expect(outsideHoverMedia(text)).not.toContain(":hover")

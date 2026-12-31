@@ -1,0 +1,181 @@
+/* Blog figures: the numbered frame, and the parts figures are built from. A
+   post's own figures use these classes rather than drawing their own. A light
+   surface with white panes, so a figure never looks like a (dark) code block. */
+
+.figure {
+  margin: var(--space-10) 0;
+}
+.figure[data-width="text"] {
+  max-width: var(--post-text);
+}
+.figure[data-width="wide"] {
+  max-width: var(--post-wide);
+}
+.figure > figcaption {
+  max-width: var(--post-text);
+  margin-top: var(--space-3);
+  font-size: var(--text-small);
+  line-height: var(--text-small--line-height);
+  color: var(--color-ink-muted);
+}
+.figure > figcaption > b {
+  font-weight: 600;
+  color: var(--color-ink);
+}
+.frame {
+  padding: var(--space-4);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-frame);
+  background: var(--color-surface);
+  font-size: var(--text-small);
+  line-height: var(--text-small--line-height);
+}
+@media (min-width: 48rem) {
+  .frame {
+    padding: var(--space-5);
+  }
+}
+
+/* ---- Panes: white, side by side from 768px ---- */
+.panes {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+}
+@media (min-width: 48rem) {
+  .panes {
+    grid-template-columns: none;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+  }
+}
+.pane {
+  min-width: 0;
+  padding: var(--space-4);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-menu);
+  background: var(--color-page);
+  overflow-wrap: anywhere;
+}
+.pane > :last-child {
+  margin-bottom: 0;
+}
+.pane > .paneLabel {
+  margin: 0 0 var(--space-3);
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
+  line-height: var(--text-micro--line-height);
+  font-weight: 500;
+  color: var(--color-ink-muted);
+}
+
+/* ---- One status, as a row: a dot, the text, then an optional <small> note.
+   `data-tone` is `ok`, `danger`, or `highlight` for the state to notice. ---- */
+.statusRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-control);
+}
+.statusRow::before {
+  content: "";
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--color-ink-muted);
+}
+.statusRow[data-tone="ok"]::before {
+  background: var(--color-ok);
+}
+.statusRow[data-tone="danger"]::before {
+  background: var(--color-danger);
+}
+.statusRow[data-tone="highlight"] {
+  border-color: var(--color-relay);
+  background: var(--color-relay-tint);
+  color: var(--color-relay-ink);
+}
+.statusRow[data-tone="highlight"]::before {
+  background: var(--color-relay-ink);
+}
+.statusRow > small {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
+  line-height: var(--text-micro--line-height);
+}
+
+/* ---- A choice between states (use-radio-group.ts): one button per option ---- */
+.segmented {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  width: fit-content;
+  max-width: 100%;
+  margin-bottom: var(--space-4);
+  padding: var(--space-1);
+  border-radius: var(--radius-panel);
+  background: var(--color-surface-raised);
+}
+.segmented > button {
+  min-height: var(--control-lg);
+  padding: 0 var(--space-4);
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  font-size: var(--text-small);
+  line-height: var(--text-small--line-height);
+  font-weight: 500;
+  color: var(--color-ink-muted);
+  transition: color 150ms var(--ease-out);
+}
+.segmented > button[aria-checked="true"] {
+  border-color: var(--color-ink);
+  background: var(--color-page);
+  color: var(--color-ink);
+}
+@media (hover: hover) {
+  .segmented > button:hover {
+    color: var(--color-ink);
+  }
+}
+@media (min-width: 64rem) {
+  .segmented > button {
+    min-height: var(--control-md);
+  }
+}
+
+/* ---- Stepper buttons, then the line that says which step is showing ---- */
+.controls {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+}
+.controls > p {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--color-ink-muted);
+}
+
+@media (forced-colors: active) {
+  .segmented {
+    border: 1px solid CanvasText;
+  }
+  .segmented > button[aria-checked="true"] {
+    forced-color-adjust: none;
+    border-color: Highlight;
+    background: Highlight;
+    color: HighlightText;
+  }
+}
+/* Paper has no buttons (print.css), so no empty track either. */
+@media print {
+  .segmented {
+    display: none;
+  }
+}

@@ -5,6 +5,7 @@ import { renderToStaticMarkup } from "react-dom/server"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import BlogPostPage from "../../blog/[slug]/page"
 import { MobileDocsTOC } from "../docs/MobileDocsTOC"
+import { leadFigures } from "./figures/lead-figures"
 import { PostContents } from "./PostContents"
 import { PostHeader } from "./PostHeader"
 import { hasSections, type Post } from "./post-index"
@@ -16,15 +17,17 @@ vi.mock("next/navigation", () => ({
   },
 }))
 
-// Every real post has H2s: this slug is the newest one, as if it had none.
+// Every real post has H2s, and none has a lead figure yet: these slugs are the
+// newest one, as if it had no H2s, or opened with a figure.
 vi.mock("./post-index", async (importOriginal) => {
   const actual = await importOriginal<typeof import("./post-index")>()
   return {
     ...actual,
     getPost: (slug: string) => {
-      if (slug !== "no-sections") return actual.getPost(slug)
       const post = actual.getPost("b4-0-15-give-each-step-a-contract")
-      return post && { ...post, hasSections: false }
+      if (slug === "no-sections") return post && { ...post, hasSections: false }
+      if (slug === "lead-figure") return post && { ...post, leadFigure: "test-lead" }
+      return actual.getPost(slug)
     },
   }
 })
@@ -205,5 +208,21 @@ describe("post page", () => {
     expect(header.compareDocumentPosition(rail) & following).toBeTruthy()
     expect(rail.compareDocumentPosition(article) & following).toBeTruthy()
     expect(article.querySelector("[data-mobile-docs-toc]")).not.toBeNull()
+  })
+
+  it("puts a lead figure between the header and the columns", async () => {
+    leadFigures["test-lead"] = () => <figure id="lead" />
+    try {
+      const params = Promise.resolve({ slug: "lead-figure" })
+      document.body.innerHTML = renderToStaticMarkup(await BlogPostPage({ params }))
+    } finally {
+      delete leadFigures["test-lead"]
+    }
+    const lead = document.querySelector("#lead") as Element
+    const { DOCUMENT_POSITION_FOLLOWING: following } = Node
+    const header = document.querySelector("header") as Element
+    const rail = document.querySelector('[data-rail="toc"]') as Element
+    expect(header.compareDocumentPosition(lead) & following).toBeTruthy()
+    expect(lead.compareDocumentPosition(rail) & following).toBeTruthy()
   })
 })

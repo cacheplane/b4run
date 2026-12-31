@@ -4,6 +4,8 @@ import { notFound } from "next/navigation"
 import type { ComponentType, ImgHTMLAttributes, ReactNode } from "react"
 import { BlogCta } from "../../components/blog/BlogCta"
 import styles from "../../components/blog/blog.module.css"
+import { blogMdxComponents } from "../../components/blog/figures/blog-mdx-components"
+import { leadFigureFor } from "../../components/blog/figures/lead-figures"
 import { PostContents } from "../../components/blog/PostContents"
 import { PostEnd } from "../../components/blog/PostEnd"
 import { PostHeader } from "../../components/blog/PostHeader"
@@ -41,10 +43,12 @@ export default async function BlogPostPage({ params }: PageProps) {
   }
   const MdxContent = mod.default
   const seoPage = resolveBlogSeoPage(post)
+  const LeadFigure = leadFigureFor(post)
 
   // The header shows the description. A post that opens by repeating it word
   // for word would say it twice in a row, so that paragraph is left out.
-  const components = {
+  const components: MDXComponents = {
+    ...blogMdxComponents,
     p: ({ children }: { readonly children?: ReactNode }) =>
       children === post.description ? null : <p>{children}</p>,
     img: (props: ImgHTMLAttributes<HTMLImageElement>) => (
@@ -60,7 +64,11 @@ export default async function BlogPostPage({ params }: PageProps) {
         <div className={styles.post}>
           <div data-ui="container">
             <PostHeader post={post} />
-            {/* The lead figure (post.leadFigure) goes here, across both columns. */}
+            {LeadFigure && (
+              <div className={styles.lead}>
+                <LeadFigure />
+              </div>
+            )}
             <div className={styles.columns} {...(post.hasSections ? {} : { "data-rail": "none" })}>
               {post.hasSections && (
                 <div data-rail="toc" className={styles.rail}>
