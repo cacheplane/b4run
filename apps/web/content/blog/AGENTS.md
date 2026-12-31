@@ -47,15 +47,15 @@ Each idea has one home. Link to it instead of explaining it again, and don't reb
 |---|---|
 | `why-we-built-b4` | When an agent's tools and state sit beside its route, you can find what to change by opening one folder. (to be confirmed in its batch brief) |
 | `app-router-for-ai-agents` | A route folder can start as one file and gain tools, state, a plan, skills and subagents without changing its shape. (to be confirmed in its batch brief) |
-| `b4-0-4-release` | Script the model's response and the rest of the application can be tested for real, offline, from the first day. (to be confirmed in its batch brief) |
+| `b4-0-4-release` | Script the model's answers and your prompt, tools and state still run for real, offline, from the first day. |
 | `eve-validates-the-shape` | Two frameworks can share a file layout and still differ where it matters, so compare them by running one small app through both. (to be confirmed in its batch brief) |
-| `b4-0-8-framework-around-the-agent` | Whether a tool is visible, whether a call may run and where it runs are three separate decisions. (to be confirmed in its batch brief) |
+| `b4-0-8-framework-around-the-agent` | Whether a tool is visible, whether a call may run and where it runs are three separate decisions. |
 | `b4-at-the-edge` | A database connection belongs to the request that opened it, and only a second request shows you got that wrong. (to be confirmed in its batch brief) |
 | `build-a-code-fixing-agent-you-can-read` | The model proposes a fix; code checks it in a fresh copy, and a person approves those exact bytes. (to be confirmed in its batch brief) |
 | `what-is-a-software-factory` | A software factory is a system whose builders can't influence the check on their own work, with a named person accountable for what ships. (to be confirmed in its batch brief) |
-| `b4-0-12-the-answer-the-user-sees` | The final answer is something the server can shape, check and end the run on before the user sees it. (to be confirmed in its batch brief) |
-| `b4-0-13-a-sandbox-per-thread` | When each thread is a different job, its image, files and permissions belong to the thread, not the app. (to be confirmed in its batch brief) |
-| `b4-0-14-show-your-work` | The person in the chat should see what the agent did in plain language, and still see it after a reload. (to be confirmed in its batch brief) |
+| `b4-0-12-the-answer-the-user-sees` | The final answer is something the server can shape, check and end the run on before the user sees it. |
+| `b4-0-13-a-sandbox-per-thread` | When each thread is a different job, its image, files and permissions belong to the thread, not the app. |
+| `b4-0-14-show-your-work` | The person in the chat should see what the agent did in plain language, and still see it after a reload. |
 | `how-we-built-navlog` | Let the model choose what to look up, let code compute every number, and let a person approve the filing. (to be confirmed in its batch brief) |
 | `20-questions-on-ai-engineering` | The engineering around the model, not the choice of model, decides whether an agent is ready for real users. (to be confirmed in its batch brief) |
 | `first-class-copilotkit` | An agent turn is one block, not one row per tool call, and CopilotKit's slots let you draw it that way. (to be confirmed in its batch brief) |
@@ -135,7 +135,8 @@ Reading the source isn't enough. Run the feature, and show what it did.
 
 - **A post about current behaviour** replays its recording through the workspace packages in its test. When the behaviour moves, the test fails and the post gets updated.
 - **A release post** describes one version for good. Record once against that published version, installed outside the repository, as `apps/web/app/components/blog/figures/release-0-15/capture.mts` does. CI checks the scenario against the committed recording and the post, and never installs the old packages.
-- **A post about a version before the rename** is checked against `@b4run/*@0.8.28`, and the post says so. `@b4run/*` exists on npm only from 0.8.28; 0.4.0 to 0.8.21 were published under the project's earlier package scope. Don't write that earlier name in a post, a figure or this guide: `test/security-dependencies/brand-migration.test.ts` fails on it in any tracked file. This covers the 0.4 and 0.8 posts, and the code in `why-we-built-b4`, `app-router-for-ai-agents`, `eve-validates-the-shape` and `b4-at-the-edge`.
+- **The 0.4 post** shows the current starter's test, so it is checked against the current packages like a post about current behaviour.
+- **A post about a version before the rename** is checked against `@b4run/*@0.8.28`, and the post says so. `@b4run/*` exists on npm only from 0.8.28; 0.4.0 to 0.8.21 were published under the project's earlier package scope. Don't write that earlier name in a post, a figure or this guide: `test/security-dependencies/brand-migration.test.ts` fails on it in any tracked file. This covers the 0.8 post, and the code in `why-we-built-b4`, `app-router-for-ai-agents`, `eve-validates-the-shape` and `b4-at-the-edge`.
 
 Label data as illustrative where a reader could take it for a measurement.
 

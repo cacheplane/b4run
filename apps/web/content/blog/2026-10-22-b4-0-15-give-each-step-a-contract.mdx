@@ -143,7 +143,9 @@ The repository's [software-factory example](/docs/recipes/software-factory) has 
 
 **Ports and templates.** Port validation now rejects invalid `PORT` values and out-of-range `--port` arguments before the server starts. Template replacements also preserve literal dollar signs.
 
-**Upgrading.** Pin every `@b4run/*` dependency to `0.15.0`, reinstall, and run `b4 typegen`, `b4 verify`, and your tests. Read the [upgrade guide](/docs/upgrading) for the response-schema migration and the new cancelled status. The [release artifacts and verification evidence](https://github.com/cacheplane/b4run/releases/tag/v0.15.0) identify the exact published candidate.
+**Upgrading.** Pin every `@b4run/*` dependency to the same 0.15 release, `0.15.9` or later, reinstall, and run `b4 typegen`, `b4 verify`, and your tests. Read the [upgrade guide](/docs/upgrading) for the response-schema migration and the new cancelled status. The [release artifacts and verification evidence](https://github.com/cacheplane/b4run/releases/tag/v0.15.0) identify the exact published candidate.
+
+**Why 0.15.9.** Releases before it accept newer LangGraph versions than they were built with. In our check, a fresh install of 0.15.0 picked up LangGraph 1.8.2 and couldn't answer a parked approval. From 0.15.9 the version is pinned.
 
 ## Conclusion
 
