@@ -11,6 +11,7 @@ import { filmSource } from "../home/film-source"
 import { HomeFilm } from "../home/HomeFilm"
 import { AppStore } from "../phone/AppStore"
 import { Button } from "../ui/Button"
+import { Icon } from "../ui/Icon"
 import { SiteLink } from "../ui/SiteLink"
 import { AppCapabilityCard } from "./AppCapabilityCard"
 import { AppHero } from "./AppHero"
@@ -78,9 +79,7 @@ function BuildYourOwn() {
 function BothWays() {
   return (
     <span className={landing.arrow}>
-      <svg data-ui="icon" viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M4 12h16M8 8l-4 4 4 4M16 8l4 4-4 4" />
-      </svg>
+      <Icon name="bothWays" />
     </span>
   )
 }

@@ -9,8 +9,8 @@ const [compose = "", helm = ""] = HUB_SETUPS.map(
 )
 
 const AGENTS = [
-  { name: "Claude Code", src: "/integrations/claude-color.svg" },
-  { name: "Codex", src: "/integrations/codex-color.svg" },
+  { name: "Claude Code", src: "/logos/anthropic.svg" },
+  { name: "Codex", src: "/logos/openai.svg" },
   { name: "Your B4 agents", src: "/brand/b4-icon-black.svg" },
 ] as const
 
