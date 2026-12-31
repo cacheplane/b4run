@@ -27,6 +27,16 @@
 }
 
 /* ---- Index and tag pages ---- */
+/* What the post is, above its title. */
+.kind {
+  display: block;
+  margin-bottom: var(--space-2);
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
+  line-height: var(--text-micro--line-height);
+  font-weight: 500;
+  color: var(--color-ink-muted);
+}
 .grid {
   display: grid;
   gap: var(--card-gap);
@@ -47,12 +57,28 @@
 .grid > li {
   display: flex;
 }
-a.card {
+/* The cover reaches the card's edges, so the inset moves to the text. */
+a.card,
+a.keepCard {
   display: flex;
   flex: 1;
   flex-direction: column;
+  padding: 0;
+  overflow: clip;
 }
-.card :is(h2, h3) {
+.cover {
+  display: block;
+  width: 100%;
+  height: 120px;
+  flex-shrink: 0;
+}
+.cardText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: var(--space-5) var(--card-inset) var(--card-inset);
+}
+.card h2 {
   margin: 0;
   font-size: var(--text-h3);
   line-height: var(--text-h3--line-height);
@@ -74,8 +100,9 @@ a.card {
 }
 .featured {
   display: grid;
-  gap: var(--space-5) var(--space-16);
   margin-bottom: var(--card-gap);
+  padding: 0;
+  overflow: clip;
   text-decoration: none;
   transition: background-color 150ms var(--ease-out);
 }
@@ -84,9 +111,18 @@ a.card {
     background: color-mix(in srgb, var(--color-relay-tint) 94%, var(--color-ink));
   }
 }
+.featuredText {
+  padding: var(--panel-inset);
+}
+.featured .cover {
+  height: 192px;
+}
+.featured .kind {
+  color: var(--color-relay-ink);
+}
 .featured h2 {
   max-width: 24ch;
-  margin: 0;
+  margin: 0 0 var(--space-4);
   font-size: var(--text-section);
   line-height: var(--text-section--line-height);
   font-weight: var(--text-section--font-weight);
@@ -104,15 +140,17 @@ a.card {
 }
 @media (min-width: 64rem) {
   .featured {
-    grid-template-columns: minmax(0, 4fr) minmax(0, 3fr);
-    align-items: start;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 4fr);
+  }
+  .featured .cover {
+    order: 1;
+    height: 100%;
   }
 }
 
 /* ---- Post ----
-   The article starts on the container's left edge, under the logo; the outline
-   ends on its right edge, under Download. The outline shows from 1024px; below
-   that the disclosure under the title replaces it. */
+   A centred header, then the contents rail and the article. The rail shows from
+   1024px; below that the disclosure at the top of the article replaces it. */
 .post {
   padding-block: var(--space-6) var(--site-section-gap);
 }
@@ -121,82 +159,73 @@ a.card {
     padding-top: var(--space-10);
   }
 }
-@media (min-width: 64rem) {
-  .columns {
-    display: grid;
-    grid-template-columns: minmax(0, var(--column-reading)) 240px;
-    column-gap: var(--space-12);
-    justify-content: space-between;
-  }
-  .columns [data-mobile-docs-toc] {
-    display: none;
-  }
-}
-.article {
-  min-width: 0;
-}
-.article > article > :last-child {
-  margin-bottom: 0;
-}
-.outline {
-  display: none;
-}
-@media (min-width: 64rem) {
-  .outline {
-    display: block;
-    position: sticky;
-    top: var(--header-h);
-    align-self: start;
-    max-height: calc(100dvh - var(--header-h));
-    padding-block: var(--space-10);
-    margin-top: calc(-1 * var(--space-10));
-    overflow-y: auto;
-  }
-  .outline > nav {
-    display: block;
-  }
-  /* On the "All posts" row's centre line, beside it. */
-  .outline p {
-    padding-top: var(--space-2);
-  }
-}
 .postHeader {
-  max-width: none; /* the rule spans the column; the text inside keeps the measure */
   margin-bottom: var(--space-10);
-  padding-bottom: var(--space-6);
+  padding-bottom: var(--space-8);
   border-bottom: 1px solid var(--color-rule);
-}
-.postHeader :is(h1, p) {
-  max-width: var(--prose-max);
-}
-.postHeader h1 {
-  margin-block: var(--space-4);
-}
-.postHeader > p {
-  margin-bottom: var(--space-6);
-  font-size: var(--text-lede);
-  line-height: var(--text-lede--line-height);
-  color: var(--color-ink-muted);
+  text-align: center;
 }
 a.back {
   display: inline-flex;
   gap: var(--space-2);
-  margin-left: calc(-1 * var(--space-3));
 }
-.byline {
+/* What the post is, then its dates and length: one muted line, dots between. */
+.eyebrow {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3) var(--space-6);
+  justify-content: center;
+  margin: var(--space-4) 0;
+  font-size: var(--text-small);
+  line-height: var(--text-small--line-height);
+  color: var(--color-ink-muted);
+}
+.eyebrow > * {
+  white-space: nowrap;
+}
+.eyebrowKind {
+  margin-right: var(--space-2);
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--color-relay-tint);
+  color: var(--color-relay-ink);
+}
+.eyebrow > time ~ *::before {
+  content: "·" / "";
+  display: inline-block;
+  width: var(--space-5);
+  text-align: center;
+}
+.postHeader h1 {
+  max-width: 20ch;
+  margin: 0 auto var(--space-4);
+  font-size: var(--text-h1);
+  line-height: var(--text-h1--line-height);
+  font-weight: var(--text-h1--font-weight);
+  letter-spacing: var(--text-h1--letter-spacing);
+}
+.lede {
+  max-width: var(--post-text);
+  margin: 0 auto var(--space-6);
+  font-size: var(--text-lede);
+  line-height: var(--text-lede--line-height);
+  color: var(--color-ink-muted);
 }
 .author {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: var(--space-3);
+  text-align: left;
 }
 .author img {
   border-radius: 50%;
+}
+.author p {
+  margin: 0;
+  font-size: var(--text-small);
+  line-height: var(--text-small--line-height);
+  color: var(--color-ink-muted);
 }
 /* Text on the row's own line height; the pseudo-element is the 44px target. */
 .author a {
@@ -205,27 +234,83 @@ a.back {
   font-size: var(--text-control);
   line-height: var(--text-control--line-height);
   font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--color-rule-strong);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  transition: text-decoration-color 150ms var(--ease-out);
 }
 .author a::before {
   content: "";
   position: absolute;
   inset: -20px 0 -4px;
 }
-.byline .tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  margin: 0;
-  padding: 0;
-  list-style: none;
+@media (hover: hover) {
+  .author a:hover {
+    text-decoration-color: currentColor;
+  }
 }
-.tags > li {
-  margin: 0;
+/* The figure a post opens with, centred under the header, across both columns. */
+.lead > figure {
+  margin: 0 auto var(--space-10);
 }
-/* One width rule: like code and tables, a screenshot fills the column, framed.
-   A tall one stops at 720px and centres in its frame. */
+.rail {
+  display: none;
+}
+@media (min-width: 64rem) {
+  .columns:not([data-rail="none"]) {
+    display: grid;
+    grid-template-columns: var(--post-rail) minmax(0, 1fr);
+    column-gap: var(--space-14);
+  }
+  .columns [data-mobile-docs-toc] {
+    display: none;
+  }
+  /* Its entries' text starts on the container's edge, under the logo. The top
+     padding is the gap kept under the site header once the rail sticks. */
+  .rail {
+    display: block;
+    position: sticky;
+    top: var(--header-h);
+    align-self: start;
+    max-height: calc(100dvh - var(--header-h));
+    padding-block: var(--space-10);
+    margin-top: calc(-1 * var(--space-10));
+    margin-left: calc(-1 * var(--space-3));
+    overflow-y: auto;
+  }
+}
+.article {
+  min-width: 0;
+}
+.article > article > :last-child {
+  margin-bottom: 0;
+}
+/* The width tiers: text, then code, tables and media. A wide figure sets its own. */
+.article
+  > article
+  > :is(p, ul, ol, h2, h3, h4, blockquote, [data-heading-row], [data-callout-type]) {
+  max-width: var(--post-text);
+}
+.article
+  > article
+  > :is(
+    pre,
+    video,
+    [data-code-frame],
+    [data-ui="frame"],
+    [data-mobile-docs-toc],
+    p:has(> img:only-child)
+  ) {
+  max-width: var(--post-media);
+}
+/* A table's box is 1px wider than its text on each side (prose.css). */
+.article > article > [data-prose-table] {
+  max-width: calc(var(--post-media) + 2px);
+}
+/* Like code and tables, a screenshot fills the media width, framed. A tall one
+   stops at 720px and centres in its frame. */
 .article p:has(> img:only-child) {
-  max-width: none;
   margin-block: var(--space-8);
 }
 .article p > img {
@@ -239,11 +324,150 @@ a.back {
   border-radius: var(--radius-frame);
   background: var(--color-page);
 }
-.article [data-pager] {
+
+/* ---- Post ending ----
+   Who wrote it, beside where to go next; the tags; then three more posts. */
+.end {
   margin-top: var(--space-16);
 }
-.article [data-pager] strong {
-  text-wrap: balance;
+.endRow {
+  display: grid;
+  gap: var(--card-gap);
+}
+@media (min-width: 48rem) {
+  .endRow[data-has-next] {
+    grid-template-columns: minmax(0, 1fr) 300px;
+  }
+}
+.endAuthor {
+  display: flex;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-card);
+}
+.endAuthor > img {
+  align-self: flex-start;
+  height: 56px;
+  object-fit: cover;
+  flex-shrink: 0;
+  border-radius: 50%;
+}
+.endAuthor p {
+  margin: 0;
+  font-size: var(--text-small);
+  line-height: var(--text-small--line-height);
+  color: var(--color-ink-muted);
+}
+.endAuthor p.endName {
+  font-size: var(--text-control);
+  line-height: var(--text-control--line-height);
+  font-weight: 600;
+  color: var(--color-ink);
+}
+.endAuthor p.endBio {
+  margin-top: var(--space-2);
+}
+.profiles {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--space-4);
+  margin: 0 0 calc(-1 * var(--space-3));
+  padding: 0;
+  list-style: none;
+}
+.profiles a {
+  display: inline-block;
+  padding-block: var(--space-3);
+  font-size: var(--text-small);
+  line-height: var(--text-small--line-height);
+  text-decoration: underline;
+  text-decoration-color: var(--color-rule-strong);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  transition: text-decoration-color 150ms var(--ease-out);
+}
+.next {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  background: var(--color-relay-tint);
+  color: var(--color-relay-ink);
+}
+.next > span {
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
+  line-height: var(--text-micro--line-height);
+  font-weight: 500;
+}
+.next strong {
+  font-size: var(--text-h3);
+  line-height: var(--text-h3--line-height);
+  font-weight: var(--text-h3--font-weight);
+  letter-spacing: var(--text-h3--letter-spacing);
+}
+.next strong > svg {
+  margin-left: var(--space-2);
+  vertical-align: middle;
+}
+@media (hover: hover) {
+  .profiles a:hover {
+    text-decoration-color: currentColor;
+  }
+  .next:hover {
+    background: color-mix(in srgb, var(--color-relay-tint) 94%, var(--color-ink));
+  }
+}
+.endTags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: var(--space-5) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.keep {
+  margin-top: var(--space-12);
+}
+.keep > h2 {
+  margin: 0 0 var(--space-4);
+}
+.keepGrid {
+  display: grid;
+  gap: var(--card-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+@media (min-width: 48rem) {
+  .keepGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.keepGrid > li {
+  display: flex;
+}
+.keepCard .cover {
+  height: 96px;
+}
+.keepText {
+  padding: var(--space-4) var(--space-5) var(--space-5);
+}
+.keepText time {
+  display: block;
+  margin-bottom: var(--space-2);
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
+  line-height: var(--text-micro--line-height);
+  color: var(--color-ink-muted);
+}
+.keepText h3 {
+  margin: 0;
+  font-size: var(--text-control);
+  line-height: var(--text-control--line-height);
+  font-weight: 600;
 }
 
 /* ---- Closing panel ---- */

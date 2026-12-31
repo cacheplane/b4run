@@ -6,7 +6,7 @@ import styles from "./blog.module.css"
 import { formatPostDate, postAuthor, postKind } from "./post-format"
 import type { Post } from "./post-index"
 
-/** The way back, the title, the description, then who wrote it, when, and its tags. */
+/** The way back, what the post is and when it ran, the title, the description, then who wrote it. */
 export function PostHeader({ post }: { readonly post: Post }) {
   const author = postAuthor(post)
   return (
@@ -15,36 +15,24 @@ export function PostHeader({ post }: { readonly post: Post }) {
         <Icon name="arrowLeft" />
         All posts
       </Link>
-      <h1>{post.title}</h1>
-      <p>{post.description}</p>
-      <div className={styles.byline}>
-        <div className={styles.author}>
-          <Image src={author.avatar} alt="" width={44} height={44} />
-          <div>
-            <SiteLink href={author.url}>{author.name}</SiteLink>
-            <p className={styles.meta}>
-              <time dateTime={post.date}>{formatPostDate(post.date)}</time>
-              {post.updated !== undefined && (
-                <span>
-                  Updated <time dateTime={post.updated}>{formatPostDate(post.updated)}</time>
-                </span>
-              )}
-              <span>{postKind(post)}</span>
-              <span>{post.readingTimeMinutes} min read</span>
-            </p>
-          </div>
-        </div>
-        {post.tags.length > 0 && (
-          <ul aria-label="Tags" className={styles.tags}>
-            {post.tags.map((tag) => (
-              <li key={tag}>
-                <Link href={`/blog/tags/${tag}`} data-ui="chip">
-                  {tag}
-                </Link>
-              </li>
-            ))}
-          </ul>
+      <p className={styles.eyebrow}>
+        <span className={styles.eyebrowKind}>{postKind(post)}</span>
+        <time dateTime={post.date}>{formatPostDate(post.date)}</time>
+        {post.updated !== undefined && (
+          <span>
+            Updated <time dateTime={post.updated}>{formatPostDate(post.updated)}</time>
+          </span>
         )}
+        <span>{post.readingTimeMinutes} min read</span>
+      </p>
+      <h1>{post.title}</h1>
+      <p className={styles.lede}>{post.description}</p>
+      <div className={styles.author}>
+        <Image src={author.avatar} alt="" width={44} height={44} />
+        <div>
+          <SiteLink href={author.url}>{author.name}</SiteLink>
+          <p>{author.role}</p>
+        </div>
       </div>
     </header>
   )

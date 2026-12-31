@@ -1,8 +1,10 @@
 import { readdirSync, readFileSync } from "node:fs"
 import { join } from "node:path"
+import GithubSlugger from "github-slugger"
 import matter from "gray-matter"
 import readingTime from "reading-time"
 import { webContentRoot } from "../../../lib/content-root"
+import { COVERS, type Cover } from "./post-covers"
 
 export const KNOWN_TAGS = ["philosophy", "typescript", "agents", "releases", "patterns"] as const
 
@@ -12,19 +14,45 @@ export interface Author {
   readonly name: string
   readonly avatar: string
   readonly url: string
+  readonly role: string
+  readonly bio: string
+  readonly links: readonly { readonly label: string; readonly href: string }[]
 }
 
-export const AUTHORS: Readonly<Record<string, Author>> = {
+export const AUTHORS: Readonly<Record<string, Author>> & { readonly brian: Author } = {
   brian: {
     name: "Brian Love",
     avatar: "/brand/brian.jpg",
     url: "https://github.com/blove",
+    role: "Founder, B4.run",
+    bio: "Brian builds B4.run, a TypeScript framework for agents.",
+    links: [
+      { label: "GitHub", href: "https://github.com/blove" },
+      { label: "LinkedIn", href: "https://www.linkedin.com/in/blove" },
+      { label: "X", href: "https://x.com/blovedev" },
+    ],
   },
 }
 
 export type AuthorId = keyof typeof AUTHORS
 
 export type PostType = "post" | "release"
+
+const POST_KINDS = ["release", "explainer", "tutorial"] as const
+
+export type PostKind = (typeof POST_KINDS)[number]
+
+/** Where a post sends the reader when they finish it. */
+export interface NextStep {
+  readonly label: string
+  readonly href: string
+}
+
+export interface PostSection {
+  /** The id `rehype-slug` gives the heading on the page. */
+  readonly id: string
+  readonly text: string
+}
 
 export interface Post {
   readonly slug: string
@@ -35,12 +63,21 @@ export interface Post {
   readonly updated?: string
   readonly tags: readonly string[]
   readonly type: PostType
+  /** Frontmatter `kind`, else "release" for a release and "explainer" for any other post. */
+  readonly kind: PostKind
   readonly version?: string
   readonly author: AuthorId
   readonly ogImage?: string
   /** A picture of the work, for feeds and link previews that shouldn't repeat the title:
    *  frontmatter `image`, else the post's first image. */
   readonly image?: string
+  /** Frontmatter `cover`. Read it through `coverFor`, which picks one when it is unset. */
+  readonly cover?: Cover
+  readonly next?: NextStep
+  /** Key of the figure shown above the post's text. */
+  readonly leadFigure?: string
+  /** The text's H2s, in order: what its contents lists. */
+  readonly sections: readonly PostSection[]
   readonly draft: boolean
   readonly readingTimeMinutes: number
   /** Original MDX filename (e.g. "2026-05-12-why-we-built-b4.mdx").
@@ -62,10 +99,14 @@ interface Frontmatter {
   updated?: string | Date
   tags?: string[]
   type?: PostType
+  kind?: unknown
   version?: string
   author?: AuthorId
   ogImage?: string
   image?: string
+  cover?: unknown
+  next?: unknown
+  leadFigure?: unknown
   draft?: boolean
   slug?: unknown
 }
@@ -81,9 +122,62 @@ function firstImage(content: string): string | undefined {
   return tag?.[1]
 }
 
+const CODE_FENCE = /^[ \t]*(`{3,}|~{3,}).*\n[\s\S]*?^[ \t]*\1/gm
+
+const HEADING = /^(#{1,6})[ \t]+(.+?)(?:[ \t]+#+)?[ \t]*$/gm
+
+/** A heading's text as the page shows it: code, links and emphasis without their marks. */
+function headingText(markdown: string): string {
+  return markdown
+    .split(/(`[^`]+`)/)
+    .map((part) =>
+      part.startsWith("`")
+        ? part.slice(1, -1)
+        : part.replace(/\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/(\*{1,3}|\b_|_\b)/g, ""),
+    )
+    .join("")
+}
+
+/**
+ * The H2s of a post's body, with the ids the page gives them, so its contents
+ * can be rendered on the server. Every heading takes its turn with the slugger,
+ * as in `rehype-slug`: an H3 with the same words changes the id of a later H2.
+ */
+export function postSections(content: string): readonly PostSection[] {
+  const slugger = new GithubSlugger()
+  return [...content.replace(CODE_FENCE, "").matchAll(HEADING)].flatMap(
+    ([, marks = "", markdown = ""]) => {
+      const text = headingText(markdown)
+      const id = slugger.slug(text)
+      return marks.length === 2 ? [{ id, text }] : []
+    },
+  )
+}
+
 /** gray-matter parses YAML date scalars as JS Date objects; normalise to YYYY-MM-DD. */
 function toDay(date: string | Date): string {
   return date instanceof Date ? date.toISOString().slice(0, 10) : String(date).slice(0, 10)
+}
+
+function parseOneOf<T extends string>(
+  filename: string,
+  field: string,
+  allowed: readonly T[],
+  value: unknown,
+): T {
+  const match = allowed.find((option) => option === value)
+  if (match === undefined) {
+    throw new Error(`Post ${filename} has an invalid "${field}" (use ${allowed.join(", ")})`)
+  }
+  return match
+}
+
+function parseNext(filename: string, value: unknown): NextStep {
+  const { label, href } = (value ?? {}) as { label?: unknown; href?: unknown }
+  if (typeof label !== "string" || !label || typeof href !== "string" || !href) {
+    throw new Error(`Post ${filename} has a "next" without both a label and an href`)
+  }
+  return { label, href }
 }
 
 function parsePost(filename: string, raw: string): Post {
@@ -108,7 +202,17 @@ function parsePost(filename: string, raw: string): Post {
     }
   }
 
-  if (type === "release" && !fm.version) {
+  const defaultKind: PostKind = type === "release" ? "release" : "explainer"
+  const kind =
+    fm.kind === undefined ? defaultKind : parseOneOf(filename, "kind", POST_KINDS, fm.kind)
+  const cover = fm.cover === undefined ? undefined : parseOneOf(filename, "cover", COVERS, fm.cover)
+  const next = fm.next === undefined ? undefined : parseNext(filename, fm.next)
+  const { leadFigure } = fm
+  if (leadFigure !== undefined && (typeof leadFigure !== "string" || !leadFigure)) {
+    throw new Error(`Post ${filename} has a "leadFigure" that is not the name of a figure`)
+  }
+
+  if ((type === "release" || kind === "release") && !fm.version) {
     throw new Error(`Release post ${filename} is missing required "version" frontmatter`)
   }
 
@@ -133,10 +237,15 @@ function parsePost(filename: string, raw: string): Post {
     ...(updated !== undefined && { updated }),
     tags,
     type,
+    kind,
     ...(fm.version !== undefined && { version: fm.version }),
     author: fm.author,
     ...(fm.ogImage !== undefined && { ogImage: fm.ogImage }),
     ...(image !== undefined && { image }),
+    ...(cover !== undefined && { cover }),
+    ...(next !== undefined && { next }),
+    ...(leadFigure !== undefined && { leadFigure }),
+    sections: postSections(content),
     draft: fm.draft === true,
     readingTimeMinutes: Math.max(1, Math.round(stats.minutes)),
     sourceFile: filename,
@@ -214,7 +323,7 @@ export function getAllTags(): readonly { tag: string; count: number }[] {
   }))
 }
 
-export function getRelatedPosts(slug: string, limit = 2): readonly Post[] {
+export function getRelatedPosts(slug: string, limit = 3): readonly Post[] {
   const current = getPost(slug)
   if (!current) return []
   const others = loadAll().filter((p) => p.slug !== slug)

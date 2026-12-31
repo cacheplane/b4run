@@ -1,0 +1,61 @@
+.question {
+  margin: 0 0 var(--space-3);
+  color: var(--color-ink-muted);
+}
+
+.following {
+  margin: 0 0 var(--space-2);
+  color: var(--color-ink);
+}
+
+/* The event log: one event a line, the current one marked. Events of a call
+   other than the one followed are dimmed. */
+.events {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
+  line-height: var(--text-micro--line-height);
+}
+/* `ol` outranks the article's own list spacing. */
+ol.events > li {
+  margin: 0;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-control);
+  color: var(--color-ink);
+}
+ol.events > li[data-other-call] {
+  color: var(--color-ink-muted);
+}
+.events > li:not([data-other-call]) > b {
+  font-weight: 500;
+}
+.events > li[data-other-call] > b {
+  font-weight: 400;
+}
+.events > li[aria-current] {
+  background: var(--color-surface-raised);
+}
+.events > li[data-ahead] {
+  visibility: hidden;
+}
+
+/* The step's own fields, under its row. */
+.fields {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--space-1) var(--space-4);
+  margin: var(--space-3) 0 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
+  line-height: var(--text-micro--line-height);
+}
+.fields > dt {
+  color: var(--color-ink-muted);
+}
+.fields > dd {
+  margin: 0;
+}

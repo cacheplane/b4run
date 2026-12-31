@@ -19,6 +19,7 @@
    LAYOUT   --container-page (includes gutters) | --container-docs | --site-gutter 16/24/32
             --site-section-gap 64/96 | --header-h | --sidebar-width | --toc-width
             --prose-max | --column-reading
+            --post-text | --post-media | --post-wide | --post-rail (blog posts)
             --panel-inset 24/40/48 | --panel-inset-half 24/32 | --card-inset 24
             --tile-inset 20 | --card-gap 16
             --control-sm 32 | --control-md 36 | --control-lg 44
@@ -146,6 +147,10 @@
   --text-docs-meta: 13px;
   --column-reading: 760px; /* article column: code, tables and cards fill it */
   --prose-max: 70ch; /* text blocks inside that column */
+  --post-text: 600px; /* a blog post's running text */
+  --post-media: 720px; /* its code, tables, images and video */
+  --post-wide: 860px; /* its wide figures */
+  --post-rail: 200px; /* the contents beside it, from 1024px */
 
   /* Surface insets and the gap between sibling surfaces. The inset follows the
      surface's width: a full-width panel, one of two panels in a row, a card, a

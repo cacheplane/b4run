@@ -151,6 +151,16 @@ describe("geometry", () => {
     expect(desktop).toContain("--sidebar-width: 264px;")
   })
 
+  it("has one set of blog post widths: text, media, wide figure, contents rail", () => {
+    for (const line of [
+      "--post-text: 600px;",
+      "--post-media: 720px;",
+      "--post-wide: 860px;",
+      "--post-rail: 200px;",
+    ])
+      expect(rootDefaults).toContain(line)
+  })
+
   it("sizes controls 32 / 36 / 44 and draws a 2px ring 2px off them", () => {
     for (const line of [
       "--control-sm: 32px;",
@@ -525,15 +535,15 @@ describe("contract: layout rules nothing else can see break", () => {
     ],
     [
       "components/blog/blog.module.css",
-      ".outline",
+      ".rail",
       "position: sticky;",
-      "the blog outline follows the post",
+      "the blog contents follow the post",
     ],
     [
       "components/blog/blog.module.css",
-      ".outline",
+      ".rail",
       "align-self: start;",
-      "a stretched outline has no room to stick",
+      "a stretched rail has no room to stick",
     ],
     [
       "components/homepage/header.module.css",
@@ -579,6 +589,7 @@ describe("contract: input and display modes", () => {
     "components/footer.module.css",
     "components/homepage/header.module.css",
     "components/blog/blog.module.css",
+    "components/blog/figures/figures.module.css",
   ])("%s styles :hover only where there is a pointer", (path) => {
     const text = stripComments(readFileSync(resolve(webRoot, "app", path), "utf8"))
     expect(outsideHoverMedia(text)).not.toContain(":hover")
@@ -622,7 +633,7 @@ describe("contract: every referenced token is declared", () => {
     const missing = sources.flatMap(({ path, text }) =>
       [
         ...text.matchAll(
-          /var\((--(?:color|text|font|radius|space|site|control|container|ring|panel|card|tile)-[\w-]+)/g,
+          /var\((--(?:color|text|font|radius|space|site|control|container|ring|panel|card|tile|post)-[\w-]+)/g,
         ),
       ]
         .map((m) => m[1] as string)

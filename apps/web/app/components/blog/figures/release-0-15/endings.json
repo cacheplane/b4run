@@ -1,0 +1,547 @@
+{
+  "fixtures": {
+    "result-completes-running-step": [
+      {
+        "event": {
+          "type": "TOOL_CALL_START",
+          "toolCallId": "c1",
+          "toolCallName": "lookup",
+          "metadata": {
+            "b4.step": {
+              "v": 1,
+              "kind": "server",
+              "status": "running",
+              "label": "Rendering chart",
+              "sources": [{ "id": "c1:0", "kind": "record", "title": "Sales table" }],
+              "startedAt": 12000
+            }
+          }
+        },
+        "folded": {
+          "steps": {
+            "c1": {
+              "v": 1,
+              "kind": "server",
+              "status": "running",
+              "label": "Rendering chart",
+              "sources": [{ "id": "c1:0", "kind": "record", "title": "Sales table" }],
+              "startedAt": 12000
+            }
+          }
+        },
+        "rows": { "c1": "Rendering chart" }
+      },
+      {
+        "event": { "type": "TOOL_CALL_END", "toolCallId": "c1" },
+        "folded": {
+          "steps": {
+            "c1": {
+              "v": 1,
+              "kind": "server",
+              "status": "running",
+              "label": "Rendering chart",
+              "sources": [{ "id": "c1:0", "kind": "record", "title": "Sales table" }],
+              "startedAt": 12000
+            }
+          }
+        },
+        "rows": { "c1": "Rendering chart" }
+      },
+      {
+        "event": {
+          "type": "TOOL_CALL_RESULT",
+          "toolCallId": "c1",
+          "messageId": "result-c1",
+          "content": "ok"
+        },
+        "folded": {
+          "steps": {
+            "c1": {
+              "v": 1,
+              "kind": "server",
+              "status": "completed",
+              "sources": [{ "id": "c1:0", "kind": "record", "title": "Sales table" }],
+              "startedAt": 12000
+            }
+          }
+        },
+        "rows": { "c1": "Used lookup" }
+      }
+    ],
+    "run-error-settles-open": [
+      { "event": { "type": "RUN_STARTED" }, "folded": { "steps": {} }, "rows": {} },
+      {
+        "event": {
+          "type": "TOOL_CALL_START",
+          "toolCallId": "c1",
+          "toolCallName": "lookup",
+          "metadata": {
+            "b4.step": {
+              "v": 1,
+              "kind": "server",
+              "status": "completed",
+              "label": "Done early",
+              "settledAt": 8800
+            }
+          }
+        },
+        "folded": {
+          "steps": {
+            "c1": {
+              "v": 1,
+              "kind": "server",
+              "status": "completed",
+              "label": "Done early",
+              "settledAt": 8800
+            }
+          }
+        },
+        "rows": { "c1": "Done early" }
+      },
+      {
+        "event": { "type": "TOOL_CALL_END", "toolCallId": "c1" },
+        "folded": {
+          "steps": {
+            "c1": {
+              "v": 1,
+              "kind": "server",
+              "status": "completed",
+              "label": "Done early",
+              "settledAt": 8800
+            }
+          }
+        },
+        "rows": { "c1": "Done early" }
+      },
+      {
+        "event": {
+          "type": "TOOL_CALL_RESULT",
+          "toolCallId": "c1",
+          "messageId": "result-c1",
+          "content": "ok"
+        },
+        "folded": {
+          "steps": {
+            "c1": {
+              "v": 1,
+              "kind": "server",
+              "status": "completed",
+              "label": "Done early",
+              "settledAt": 8800
+            }
+          }
+        },
+        "rows": { "c1": "Done early" }
+      },
+      {
+        "event": {
+          "type": "TOOL_CALL_START",
+          "toolCallId": "c2",
+          "toolCallName": "lookup",
+          "metadata": {
+            "b4.step": {
+              "v": 1,
+              "kind": "server",
+              "status": "running",
+              "label": "Slow query",
+              "sources": [{ "id": "c2:0", "kind": "record", "title": "Ledger" }],
+              "startedAt": 8900
+            }
+          }
+        },
+        "folded": {
+          "steps": {
+            "c1": {
+              "v": 1,
+              "kind": "server",
+              "status": "completed",
+              "label": "Done early",
+              "settledAt": 8800
+            },
+            "c2": {
+              "v": 1,
+              "kind": "server",
+              "status": "running",
+              "label": "Slow query",
+              "sources": [{ "id": "c2:0", "kind": "record", "title": "Ledger" }],
+              "startedAt": 8900
+            }
+          }
+        },
+        "rows": { "c1": "Done early", "c2": "Slow query" }
+      },
+      {
+        "event": { "type": "TOOL_CALL_END", "toolCallId": "c2" },
+        "folded": {
+          "steps": {
+            "c1": {
+              "v": 1,
+              "kind": "server",
+              "status": "completed",
+              "label": "Done early",
+              "settledAt": 8800
+            },
+            "c2": {
+              "v": 1,
+              "kind": "server",
+              "status": "running",
+              "label": "Slow query",
+              "sources": [{ "id": "c2:0", "kind": "record", "title": "Ledger" }],
+              "startedAt": 8900
+            }
+          }
+        },
+        "rows": { "c1": "Done early", "c2": "Slow query" }
+      },
+      {
+        "event": { "type": "TOOL_CALL_START", "toolCallId": "c3", "toolCallName": "lookup" },
+        "folded": {
+          "steps": {
+            "c1": {
+              "v": 1,
+              "kind": "server",
+              "status": "completed",
+              "label": "Done early",
+              "settledAt": 8800
+            },
+            "c2": {
+              "v": 1,
+              "kind": "server",
+              "status": "running",
+              "label": "Slow query",
+              "sources": [{ "id": "c2:0", "kind": "record", "title": "Ledger" }],
+              "startedAt": 8900
+            },
+            "c3": { "v": 1, "kind": "server", "status": "running" }
+          }
+        },
+        "rows": { "c1": "Done early", "c2": "Slow query", "c3": "Using lookup…" }
+      },
+      {
+        "event": { "type": "RUN_ERROR", "timestamp": 9000 },
+        "folded": {
+          "steps": {
+            "c1": {
+              "v": 1,
+              "kind": "server",
+              "status": "completed",
+              "label": "Done early",
+              "settledAt": 8800
+            },
+            "c2": {
+              "v": 1,
+              "kind": "server",
+              "status": "failed",
+              "startedAt": 8900,
+              "settledAt": 9000,
+              "error": { "message": "Tool call did not finish" }
+            },
+            "c3": {
+              "v": 1,
+              "kind": "server",
+              "status": "failed",
+              "settledAt": 9000,
+              "error": { "message": "Tool call did not finish" }
+            }
+          }
+        },
+        "rows": { "c1": "Done early", "c2": "lookup failed", "c3": "lookup failed" }
+      }
+    ],
+    "interrupt-keeps-pending-open": [
+      { "event": { "type": "RUN_STARTED" }, "folded": { "steps": {} }, "rows": {} },
+      {
+        "event": {
+          "type": "TOOL_CALL_START",
+          "toolCallId": "c1",
+          "toolCallName": "lookup",
+          "metadata": {
+            "b4.step": {
+              "v": 1,
+              "kind": "server",
+              "status": "running",
+              "label": "Waiting for approval",
+              "startedAt": 9600
+            }
+          }
+        },
+        "folded": {
+          "steps": {
+            "c1": {
+              "v": 1,
+              "kind": "server",
+              "status": "running",
+              "label": "Waiting for approval",
+              "startedAt": 9600
+            }
+          }
+        },
+        "rows": { "c1": "Waiting for approval" }
+      },
+      {
+        "event": { "type": "TOOL_CALL_END", "toolCallId": "c1" },
+        "folded": {
+          "steps": {
+            "c1": {
+              "v": 1,
+              "kind": "server",
+              "status": "running",
+              "label": "Waiting for approval",
+              "startedAt": 9600
+            }
+          }
+        },
+        "rows": { "c1": "Waiting for approval" }
+      },
+      {
+        "event": {
+          "type": "TOOL_CALL_START",
+          "toolCallId": "c2",
+          "toolCallName": "lookup",
+          "metadata": {
+            "b4.step": {
+              "v": 1,
+              "kind": "server",
+              "status": "running",
+              "label": "Orphaned call",
+              "startedAt": 9650
+            }
+          }
+        },
+        "folded": {
+          "steps": {
+            "c1": {
+              "v": 1,
+              "kind": "server",
+              "status": "running",
+              "label": "Waiting for approval",
+              "startedAt": 9600
+            },
+            "c2": {
+              "v": 1,
+              "kind": "server",
+              "status": "running",
+              "label": "Orphaned call",
+              "startedAt": 9650
+            }
+          }
+        },
+        "rows": { "c1": "Waiting for approval", "c2": "Orphaned call" }
+      },
+      {
+        "event": { "type": "TOOL_CALL_END", "toolCallId": "c2" },
+        "folded": {
+          "steps": {
+            "c1": {
+              "v": 1,
+              "kind": "server",
+              "status": "running",
+              "label": "Waiting for approval",
+              "startedAt": 9600
+            },
+            "c2": {
+              "v": 1,
+              "kind": "server",
+              "status": "running",
+              "label": "Orphaned call",
+              "startedAt": 9650
+            }
+          }
+        },
+        "rows": { "c1": "Waiting for approval", "c2": "Orphaned call" }
+      },
+      {
+        "event": {
+          "type": "RUN_FINISHED",
+          "outcome": {
+            "type": "interrupt",
+            "interrupts": [{ "id": "i1", "reason": "tool_approval", "toolCallId": "c1" }]
+          },
+          "timestamp": 9700
+        },
+        "folded": {
+          "steps": {
+            "c1": {
+              "v": 1,
+              "kind": "server",
+              "status": "running",
+              "label": "Waiting for approval",
+              "startedAt": 9600
+            },
+            "c2": {
+              "v": 1,
+              "kind": "server",
+              "status": "cancelled",
+              "startedAt": 9650,
+              "settledAt": 9700
+            }
+          }
+        },
+        "rows": { "c1": "Waiting for approval", "c2": "Cancelled lookup" }
+      }
+    ],
+    "cancelled-run-settles-open": [
+      { "event": { "type": "RUN_STARTED" }, "folded": { "steps": {} }, "rows": {} },
+      {
+        "event": {
+          "type": "TOOL_CALL_START",
+          "toolCallId": "c1",
+          "toolCallName": "lookup",
+          "metadata": {
+            "b4.step": {
+              "v": 1,
+              "kind": "server",
+              "status": "running",
+              "label": "Exporting data",
+              "startedAt": 9100
+            }
+          }
+        },
+        "folded": {
+          "steps": {
+            "c1": {
+              "v": 1,
+              "kind": "server",
+              "status": "running",
+              "label": "Exporting data",
+              "startedAt": 9100
+            }
+          }
+        },
+        "rows": { "c1": "Exporting data" }
+      },
+      {
+        "event": { "type": "TOOL_CALL_END", "toolCallId": "c1" },
+        "folded": {
+          "steps": {
+            "c1": {
+              "v": 1,
+              "kind": "server",
+              "status": "running",
+              "label": "Exporting data",
+              "startedAt": 9100
+            }
+          }
+        },
+        "rows": { "c1": "Exporting data" }
+      },
+      {
+        "event": {
+          "type": "TOOL_CALL_START",
+          "toolCallId": "c2",
+          "toolCallName": "lookup",
+          "metadata": {
+            "b4.step": {
+              "v": 1,
+              "kind": "server",
+              "status": "completed",
+              "label": "Counted rows",
+              "settledAt": 9200
+            }
+          }
+        },
+        "folded": {
+          "steps": {
+            "c1": {
+              "v": 1,
+              "kind": "server",
+              "status": "running",
+              "label": "Exporting data",
+              "startedAt": 9100
+            },
+            "c2": {
+              "v": 1,
+              "kind": "server",
+              "status": "completed",
+              "label": "Counted rows",
+              "settledAt": 9200
+            }
+          }
+        },
+        "rows": { "c1": "Exporting data", "c2": "Counted rows" }
+      },
+      {
+        "event": { "type": "TOOL_CALL_END", "toolCallId": "c2" },
+        "folded": {
+          "steps": {
+            "c1": {
+              "v": 1,
+              "kind": "server",
+              "status": "running",
+              "label": "Exporting data",
+              "startedAt": 9100
+            },
+            "c2": {
+              "v": 1,
+              "kind": "server",
+              "status": "completed",
+              "label": "Counted rows",
+              "settledAt": 9200
+            }
+          }
+        },
+        "rows": { "c1": "Exporting data", "c2": "Counted rows" }
+      },
+      {
+        "event": {
+          "type": "TOOL_CALL_RESULT",
+          "toolCallId": "c2",
+          "messageId": "result-c2",
+          "content": "ok"
+        },
+        "folded": {
+          "steps": {
+            "c1": {
+              "v": 1,
+              "kind": "server",
+              "status": "running",
+              "label": "Exporting data",
+              "startedAt": 9100
+            },
+            "c2": {
+              "v": 1,
+              "kind": "server",
+              "status": "completed",
+              "label": "Counted rows",
+              "settledAt": 9200
+            }
+          }
+        },
+        "rows": { "c1": "Exporting data", "c2": "Counted rows" }
+      },
+      {
+        "event": { "type": "RUN_FINISHED", "outcome": { "type": "cancelled" }, "timestamp": 9500 },
+        "folded": {
+          "steps": {
+            "c1": {
+              "v": 1,
+              "kind": "server",
+              "status": "cancelled",
+              "startedAt": 9100,
+              "settledAt": 9500
+            },
+            "c2": {
+              "v": 1,
+              "kind": "server",
+              "status": "completed",
+              "label": "Counted rows",
+              "settledAt": 9200
+            }
+          }
+        },
+        "rows": { "c1": "Cancelled lookup", "c2": "Counted rows" }
+      }
+    ]
+  },
+  "failedLabel": {
+    "tool": "searchCorpus",
+    "input": { "query": "KXYZ" },
+    "error": "No airport matches KXYZ",
+    "withoutDisplay": { "status": "failed", "row": "searchCorpus failed" },
+    "withDisplay": {
+      "status": "failed",
+      "label": "Couldn't find KXYZ",
+      "row": "Couldn't find KXYZ"
+    }
+  }
+}

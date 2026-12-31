@@ -12,34 +12,34 @@
       "recordDigest": "db6f6423e5208263d82b6d38adf76a49bff33b29114f4675a83c95c80a1a6655"
     },
     "/blog": {
-      "lastModified": "2026-10-22T22:54:39.000Z",
-      "sourceDigest": "acfbdec56a230c419c05aa06697b96748f4584e00f036662e4e9222991b0bb5e",
-      "recordDigest": "7caf4fae127374c42f371fe1ce69941e9f8031c169808a5c2dbf055875597465"
+      "lastModified": "2026-12-31T23:01:02.000Z",
+      "sourceDigest": "f5a70aa4c9c68fd02350af4f760eb6d024c3fc15cd20a18687bea842e2cf8946",
+      "recordDigest": "27d4b160394fcaebc20d948572f244253f4d7f1823db866bae4bf0458d8ec8b2"
     },
     "/blog/tags/agents": {
-      "lastModified": "2026-10-22T22:54:39.000Z",
-      "sourceDigest": "f13b2a89c6fba047cf7d8a96d50a12f8d44e110740e1b38cc38b0d549d71e528",
-      "recordDigest": "77c5e5aebb28f03a209a85dd7702ebe0316ce08dcadaf1f36cc2f6414e11d2f3"
+      "lastModified": "2026-12-31T23:01:02.000Z",
+      "sourceDigest": "3e83582a6a28544774324db7994c49f96220c7beb5e90825b3040fe5d45018a7",
+      "recordDigest": "2659d0ac5f1a5acdf1842534c2abeb1b87cfce3ee76a027dd964726f250473cf"
     },
     "/blog/tags/patterns": {
-      "lastModified": "2026-10-20T01:48:58.000Z",
-      "sourceDigest": "66d6f4c07c815abf8309f2bee1ed1defbe038f2b5baeeea9f14225321635fc17",
-      "recordDigest": "a85e934e09b7574a535b23a3c50417d34432d304185f287ce7f1d3aa959b4a16"
+      "lastModified": "2026-12-31T22:50:25.000Z",
+      "sourceDigest": "51ee9fed172a35b2d5211b5fab0fb16e600245e67b900728333724211427629b",
+      "recordDigest": "2c4ae6aa4c81394ffdb555c493d9bffa3e6e01d63571bb8cd3ca46abfd8267b2"
     },
     "/blog/tags/philosophy": {
-      "lastModified": "2026-10-11T14:33:02.000Z",
-      "sourceDigest": "e34c8273381d7b96e6de0d69d1efaace086b4612eef469154a19eb048f8a2b7f",
-      "recordDigest": "40116f7b64fdcc13c5bac0130d5c04306e6c63f3449ab13cce61892e25bb005e"
+      "lastModified": "2026-12-31T20:38:52.000Z",
+      "sourceDigest": "d4f6f6b205e0300054f491d87ec0cbf05a303f535766f5ebd1519b7a96c92884",
+      "recordDigest": "eeb025d404bbbd26eafad1140b8d26024594a06873b4fde06b8a82e2b86df778"
     },
     "/blog/tags/releases": {
-      "lastModified": "2026-10-22T22:54:39.000Z",
-      "sourceDigest": "29038e8c98e8c4fb1c53fa4309674e1fe5bb1ae3bee4e51884e2f963b87016a3",
-      "recordDigest": "e998dc5dc06ee127c1fa4422cdc79c6cd7bb79d05a9cbe679b81ee302d31de33"
+      "lastModified": "2026-12-31T23:01:02.000Z",
+      "sourceDigest": "f2d72af2e0767a254241483f044268cdcaf66213bcaa23a5fb9e467e297cbca2",
+      "recordDigest": "20f40020d19fd7175799ad28f9ec2ff600e3e999b4b3f8187866e9b6022180b2"
     },
     "/blog/tags/typescript": {
-      "lastModified": "2026-10-22T22:54:39.000Z",
-      "sourceDigest": "518a50e0e75c99d694a546dcf655e1b846357b3bca381b556955125e2a307efe",
-      "recordDigest": "63f43f3a270cc9768eb2af668830616e4c0d098736dd17f76fcd0be08615ab56"
+      "lastModified": "2026-12-31T23:01:02.000Z",
+      "sourceDigest": "016fd24f158584d3af20c07b73d55f1335093cafea7df4ef1916e04cd13215ac",
+      "recordDigest": "32a86a47f724ec0284f0cdc143da2d2b8fc2bbde40a22a911fd101f3caff507a"
     },
     "/docs": {
       "lastModified": "2026-12-29T08:32:16.000Z",

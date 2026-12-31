@@ -1,6 +1,9 @@
 import { readFileSync } from "node:fs"
 import { fileURLToPath } from "node:url"
+import { renderToStaticMarkup } from "react-dom/server"
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest"
+import { COLOR } from "../../../lib/design-tokens"
+import { COVERS } from "../../components/blog/post-covers"
 import type { Post } from "../../components/blog/post-index"
 
 type ImageModule = typeof import("./opengraph-image")
@@ -135,7 +138,9 @@ describe("blog Open Graph images", () => {
       date: "2026-08-26",
       tags: [],
       type: "post",
+      kind: "explainer",
       author: "brian",
+      sections: [],
       draft: false,
       readingTimeMinutes: 1,
       sourceFile: "2026-08-26-tag-independent-post.mdx",
@@ -176,19 +181,45 @@ describe("blog Open Graph images", () => {
     })
   })
 
+  it.each(COVERS)("draws the post's %s cover in literal colours", async (cover) => {
+    const post = { slug: "a-post", title: "A post", date: "2026-08-26", author: "brian" } as const
+    const html = renderToStaticMarkup(
+      imageModule.blogImageCard({ ...post, kind: "tutorial", cover }),
+    )
+    expect(html).toContain(`data-cover="${cover}"`)
+    expect(html).toContain(COLOR.relay)
+    expect(html).not.toContain("var(")
+
+    const response = imageModule.renderBlogImage({ ...post, kind: "tutorial", cover })
+    expect(new Uint8Array(await response.arrayBuffer()).length).toBeGreaterThan(0)
+  })
+
+  it("names the author, the kind and the date", () => {
+    const post = { slug: "a-post", title: "A post", date: "2026-10-22", author: "brian" } as const
+    const release = renderToStaticMarkup(
+      imageModule.blogImageCard({ ...post, kind: "release", version: "0.15.0" }),
+    )
+    for (const text of ["Brian Love", "Founder, B4.run", "Release 0.15.0 · Oct 22, 2026"]) {
+      expect(release).toContain(text)
+    }
+    expect(release).toContain("data:image/jpeg;base64,")
+    const explainer = renderToStaticMarkup(
+      imageModule.blogImageCard({ ...post, kind: "explainer" }),
+    )
+    expect(explainer).toContain("Explainer · Oct 22, 2026")
+    expect(explainer).not.toContain("Essay")
+  })
+
   it("exports factual alt metadata for social-image discovery", () => {
     const { alt } = imageModule as ImageModule & { alt?: string }
-    expect(alt).toBe("B4.run blog post title, type, and publication date")
+    expect(alt).toBe("B4.run blog post title, author, type, and publication date")
   })
 
   it("bounds and fully renders a pathological long title", async () => {
     const { renderBlogImage, titleFontSize } = imageModule as ImageModule & {
-      renderBlogImage?: (post: {
-        title: string
-        date: string
-        type: "post" | "release"
-        version?: string
-      }) => Response
+      renderBlogImage?: (
+        post: Pick<Post, "slug" | "title" | "date" | "kind" | "author">,
+      ) => Response
       titleFontSize?: (title: string) => number
     }
 
@@ -201,7 +232,13 @@ describe("blog Open Graph images", () => {
     expect(titleFontSize(title)).toBeGreaterThanOrEqual(54)
     expect(titleFontSize(title)).toBeLessThan(84)
 
-    const response = renderBlogImage({ title, date: "2026-08-26", type: "post" })
+    const response = renderBlogImage({
+      slug: "a-post",
+      title,
+      date: "2026-08-26",
+      kind: "explainer",
+      author: "brian",
+    })
     const bytes = new Uint8Array(await response.arrayBuffer())
     const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
 

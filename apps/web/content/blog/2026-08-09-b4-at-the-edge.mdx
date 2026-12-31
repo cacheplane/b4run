@@ -5,6 +5,7 @@ date: 2026-08-09
 tags: [typescript, agents, patterns]
 type: post
 author: brian
+cover: orbit
 ---
 
 The first request to the edge build worked. The second request hung.
@@ -13,7 +14,7 @@ That failure showed something a successful bundle couldn't: a database connectio
 
 Let's use that bug to walk through B4.run's Hono build target. We'll look at the generated files, how a request uses storage and which parts of an agent application fit this environment.
 
-**Version note:** This post covers the edge work through 0.8.21. The configuration examples use the later `@b4run` package names, first published at 0.8.27, so use the [current edge deployment guide](/docs/deployment/edge) to install. The runtime evidence here comes from local workerd tests, not a live Cloudflare deployment.
+**Version note:** This post covers the edge work through 0.8.21. The configuration examples use the later `@b4run` package names, first published at 0.8.28, so use the [current edge deployment guide](/docs/deployment/edge) to install. The runtime evidence here comes from local workerd tests, not a live Cloudflare deployment.
 
 ## What is an edge runtime?
 
@@ -33,7 +34,7 @@ The edge target needs to:
 4. Create and clean up database resources within the request that uses them.
 5. Report unsupported framework capabilities before deployment.
 
-The [0.8 overview](/blog/b4-0-8-framework-around-the-agent) covers the wider framework. Here we focus on what changes when the runtime moves to Workers.
+The [0.8 post](/blog/b4-0-8-framework-around-the-agent) covers what an agent may call and where it runs. Here we focus on what changes when the runtime moves to Workers.
 
 ## Select the Hono target
 

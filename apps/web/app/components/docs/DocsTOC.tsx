@@ -1,30 +1,14 @@
 "use client"
 
-import { useEffect, useRef } from "react"
+import { useRef } from "react"
 import { breakable } from "./breakable"
 import { useDocsHeadings } from "./use-docs-headings"
+import { useKeepCurrentInView } from "./use-keep-current-in-view"
 
 export function DocsTOC() {
   const { headings, activeId } = useDocsHeadings()
   const navRef = useRef<HTMLElement>(null)
-
-  // A long outline scrolls in its own rail (an aside in the docs, a div beside
-  // a blog post): keep the current section in view.
-  useEffect(() => {
-    const rail = navRef.current?.closest("[data-rail]")
-    if (!rail) return
-    // Above the first section nothing is current: show the outline from its top.
-    if (!activeId) {
-      rail.scrollTop = 0
-      return
-    }
-    const current = navRef.current?.querySelector('[aria-current="location"]')
-    if (!current) return
-    const view = rail.getBoundingClientRect()
-    const box = current.getBoundingClientRect()
-    if (box.top < view.top || box.bottom > view.bottom)
-      rail.scrollTop += box.top - view.top - view.height / 3
-  }, [activeId])
+  useKeepCurrentInView(navRef, activeId)
 
   if (headings.length === 0) return null
 

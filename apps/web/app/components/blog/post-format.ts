@@ -10,17 +10,12 @@ export function formatPostDate(iso: string): string {
   })
 }
 
-/** "Release 0.15.0" or "Essay". */
-export function postKind(post: Post): string {
-  return post.type === "release" ? `Release ${post.version}` : "Essay"
+/** "Release 0.15.0", "Explainer" or "Tutorial". */
+export function postKind(post: Pick<Post, "kind" | "version">): string {
+  if (post.kind === "release") return `Release ${post.version}`
+  return post.kind === "tutorial" ? "Tutorial" : "Explainer"
 }
 
-export function postAuthor(post: Post): Author {
-  return (
-    AUTHORS[post.author] ?? {
-      name: "Brian Love",
-      avatar: "/brand/brian.jpg",
-      url: "https://github.com/blove",
-    }
-  )
+export function postAuthor(post: Pick<Post, "author">): Author {
+  return AUTHORS[post.author] ?? AUTHORS.brian
 }

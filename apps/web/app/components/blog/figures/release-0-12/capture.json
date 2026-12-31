@@ -1,0 +1,2323 @@
+{
+  "packages": {
+    "@b4run/cli": "0.12.0",
+    "@b4run/sdk": "0.12.0",
+    "@b4run/langchain": "0.12.0",
+    "@b4run/ag-ui": "0.12.0",
+    "@b4run/testing": "0.12.0"
+  },
+  "files": {
+    "src/middleware.ts": "// src/middleware.ts\nimport { allow, defineMiddleware, reject } from \"@b4run/sdk\"\nimport { loadSession } from \"./session.js\"\n\nexport default defineMiddleware({\n  async handle(req) {\n    const session = await loadSession(req.headers.authorization)\n    if (!session) return reject(401)\n    return allow({ canRefund: session.canRefund })\n  },\n  async after({ routeId, context, finalMessage }) {\n    // Only this route answers in JSON, and a run can end without a message.\n    if (routeId !== \"/assistant\" || finalMessage === \"\") return\n    if (context?.canRefund) return\n    const { ui } = JSON.parse(finalMessage) as { ui: string[] }\n    const visible = ui.filter((name) => name !== \"RefundForm\")\n    if (visible.length === ui.length) return\n    if (visible.length === 0) return reject(422, { error: \"You can't issue refunds.\" })\n    return { finalMessage: JSON.stringify({ ui: visible }) }\n  },\n})\n",
+    "src/app/dashboard/tools/render.ts": "// src/app/dashboard/tools/render.ts\nexport const returnDirect = true\n\nconst COMPONENTS = new Set([\"Table\", \"Chart\", \"Summary\"])\n\n/** Show the composed answer to the user. Call exactly once, last. */\nexport default async (input: { readonly ui: readonly string[] }) => {\n  const unknown = input.ui.filter((name) => !COMPONENTS.has(name))\n  if (unknown.length > 0) throw new Error(`invalid_ui: unknown components ${unknown.join(\", \")}`)\n  return { rendered: true }\n}\n"
+  },
+  "schema": {
+    "sent": {
+      "type": "object",
+      "properties": {
+        "ui": {
+          "type": "array",
+          "items": { "type": "string", "enum": ["Summary", "InvoiceTable", "RefundForm"] }
+        }
+      },
+      "required": ["ui"],
+      "additionalProperties": false
+    },
+    "agent": {
+      "question": "Is invoice 7 paid?",
+      "status": 200,
+      "events": [
+        {
+          "event": { "type": "RUN_STARTED", "threadId": "thread-1", "runId": "run-1" },
+          "phase": "before after()",
+          "ms": 14
+        },
+        {
+          "event": {
+            "type": "TOOL_CALL_START",
+            "toolCallId": "call_lookupInvoice_0_0",
+            "toolCallName": "lookupInvoice"
+          },
+          "phase": "before after()",
+          "ms": 505
+        },
+        {
+          "event": {
+            "type": "TOOL_CALL_ARGS",
+            "toolCallId": "call_lookupInvoice_0_0",
+            "delta": "{\"id\":\"7\"}"
+          },
+          "phase": "before after()",
+          "ms": 505
+        },
+        {
+          "event": { "type": "TOOL_CALL_END", "toolCallId": "call_lookupInvoice_0_0" },
+          "phase": "before after()",
+          "ms": 573
+        },
+        {
+          "event": {
+            "type": "TOOL_CALL_RESULT",
+            "messageId": "tr-49e717e7-b8ec-4a0c-8001-b646ab339bc1",
+            "toolCallId": "call_lookupInvoice_0_0",
+            "content": "{\"lc\":1,\"type\":\"constructor\",\"id\":[\"langchain_core\",\"messages\",\"ToolMessage\"],\"kwargs\":{\"status\":\"success\",\"content\":\"{\\\"id\\\":\\\"7\\\",\\\"status\\\":\\\"overdue\\\",\\\"total\\\":420}\",\"tool_call_id\":\"call_lookupInvoice_0_0\",\"name\":\"lookupInvoice\",\"metadata\":{\"versions\":{\"@langchain/core\":\"1.5.7\"}},\"additional_kwargs\":{},\"response_metadata\":{}}}"
+          },
+          "phase": "before after()",
+          "ms": 580
+        },
+        {
+          "event": {
+            "type": "TEXT_MESSAGE_START",
+            "messageId": "msg-82992b3f-3a53-4e20-9963-54c6d74efd70",
+            "role": "assistant"
+          },
+          "phase": "after() answered",
+          "ms": 1152
+        },
+        {
+          "event": {
+            "type": "TEXT_MESSAGE_CONTENT",
+            "messageId": "msg-82992b3f-3a53-4e20-9963-54c6d74efd70",
+            "delta": "{\"ui\":[\"Summ"
+          },
+          "phase": "after() answered",
+          "ms": 1152
+        },
+        {
+          "event": {
+            "type": "TEXT_MESSAGE_CONTENT",
+            "messageId": "msg-82992b3f-3a53-4e20-9963-54c6d74efd70",
+            "delta": "ary\",\"Invoic"
+          },
+          "phase": "after() answered",
+          "ms": 1152
+        },
+        {
+          "event": {
+            "type": "TEXT_MESSAGE_CONTENT",
+            "messageId": "msg-82992b3f-3a53-4e20-9963-54c6d74efd70",
+            "delta": "eTable\"]}"
+          },
+          "phase": "after() answered",
+          "ms": 1152
+        },
+        {
+          "event": {
+            "type": "TEXT_MESSAGE_END",
+            "messageId": "msg-82992b3f-3a53-4e20-9963-54c6d74efd70"
+          },
+          "phase": "after() answered",
+          "ms": 1152
+        },
+        {
+          "event": {
+            "type": "RUN_FINISHED",
+            "threadId": "thread-1",
+            "runId": "run-1",
+            "result": {
+              "messages": [
+                {
+                  "lc": 1,
+                  "type": "constructor",
+                  "id": ["langchain_core", "messages", "HumanMessage"],
+                  "kwargs": {
+                    "content": "Is invoice 7 paid?",
+                    "additional_kwargs": {},
+                    "response_metadata": {},
+                    "id": "ba0c1667-ce21-4fe5-8100-6d40d30c20d6"
+                  }
+                },
+                {
+                  "lc": 1,
+                  "type": "constructor",
+                  "id": ["langchain_core", "messages", "AIMessage"],
+                  "kwargs": {
+                    "id": "chatcmpl-LIwTHv7L3zhw5L48",
+                    "name": "model",
+                    "content": "",
+                    "additional_kwargs": {
+                      "tool_calls": [
+                        {
+                          "index": 0,
+                          "id": "call_lookupInvoice_0_0",
+                          "type": "function",
+                          "function": { "name": "lookupInvoice", "arguments": "{\"id\":\"7\"}" }
+                        }
+                      ]
+                    },
+                    "response_metadata": {
+                      "model_provider": "openai",
+                      "usage": { "prompt_tokens": 88, "completion_tokens": 6, "total_tokens": 94 }
+                    },
+                    "tool_calls": [
+                      {
+                        "name": "lookupInvoice",
+                        "args": { "id": "7" },
+                        "id": "call_lookupInvoice_0_0",
+                        "type": "tool_call"
+                      }
+                    ],
+                    "invalid_tool_calls": [],
+                    "usage_metadata": {
+                      "input_tokens": 88,
+                      "output_tokens": 6,
+                      "total_tokens": 94,
+                      "input_token_details": {},
+                      "output_token_details": {}
+                    }
+                  }
+                },
+                {
+                  "lc": 1,
+                  "type": "constructor",
+                  "id": ["langchain_core", "messages", "ToolMessage"],
+                  "kwargs": {
+                    "status": "success",
+                    "content": "{\"id\":\"7\",\"status\":\"overdue\",\"total\":420}",
+                    "tool_call_id": "call_lookupInvoice_0_0",
+                    "name": "lookupInvoice",
+                    "metadata": { "versions": { "@langchain/core": "1.5.7" } },
+                    "additional_kwargs": {},
+                    "response_metadata": {},
+                    "id": "f05767e6-0ab1-46bd-a4bf-5807e6818fbe"
+                  }
+                },
+                {
+                  "lc": 1,
+                  "type": "constructor",
+                  "id": ["langchain_core", "messages", "AIMessage"],
+                  "kwargs": {
+                    "id": "chatcmpl-Fxw7MB2VoY5Yq1Sr",
+                    "name": "model",
+                    "content": "{\"ui\":[\"Summary\",\"InvoiceTable\"]}",
+                    "additional_kwargs": {},
+                    "response_metadata": {
+                      "model_provider": "openai",
+                      "usage": { "prompt_tokens": 104, "completion_tokens": 9, "total_tokens": 113 }
+                    },
+                    "tool_calls": [],
+                    "invalid_tool_calls": [],
+                    "usage_metadata": {
+                      "input_tokens": 104,
+                      "output_tokens": 9,
+                      "total_tokens": 113,
+                      "input_token_details": {},
+                      "output_token_details": {}
+                    }
+                  }
+                }
+              ]
+            },
+            "outcome": { "type": "success" }
+          },
+          "phase": "after() answered",
+          "ms": 1152
+        }
+      ],
+      "afterCalls": [{ "finalMessage": "{\"ui\":[\"Summary\",\"InvoiceTable\"]}" }],
+      "modelRequests": [
+        {
+          "response_format": {
+            "type": "json_schema",
+            "json_schema": {
+              "name": "hashbrown_response",
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "ui": {
+                    "type": "array",
+                    "items": { "type": "string", "enum": ["Summary", "InvoiceTable", "RefundForm"] }
+                  }
+                },
+                "required": ["ui"],
+                "additionalProperties": false
+              },
+              "strict": true
+            }
+          },
+          "lastMessage": { "role": "user", "content": "Is invoice 7 paid?" },
+          "reply": {
+            "toolCalls": [
+              {
+                "id": "call_lookupInvoice_0_0",
+                "name": "lookupInvoice",
+                "arguments": "{\"id\":\"7\"}"
+              }
+            ]
+          }
+        },
+        {
+          "response_format": {
+            "type": "json_schema",
+            "json_schema": {
+              "name": "hashbrown_response",
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "ui": {
+                    "type": "array",
+                    "items": { "type": "string", "enum": ["Summary", "InvoiceTable", "RefundForm"] }
+                  }
+                },
+                "required": ["ui"],
+                "additionalProperties": false
+              },
+              "strict": true
+            }
+          },
+          "lastMessage": {
+            "role": "tool",
+            "content": "{\"id\":\"7\",\"status\":\"overdue\",\"total\":420}",
+            "name": "lookupInvoice",
+            "tool_call_id": "call_lookupInvoice_0_0"
+          },
+          "reply": { "content": "{\"ui\":[\"Summary\",\"InvoiceTable\"]}" }
+        }
+      ],
+      "savedLast": "{\"ui\":[\"Summary\",\"InvoiceTable\"]}"
+    },
+    "workflow": {
+      "question": "Is invoice 7 paid?",
+      "status": 422,
+      "body": {
+        "error": {
+          "details": { "code": "response_schema_not_supported" },
+          "code": "B4_E5402",
+          "docsUrl": "https://b4.run/docs/ag-ui#response-schema",
+          "kind": "request_error",
+          "message": "Route \"/report\" is a workflow route; a response schema can only be applied to an agent route's root model."
+        }
+      },
+      "afterCalls": [],
+      "modelRequests": [],
+      "savedLast": null
+    },
+    "unsupportedProvider": {
+      "question": "Is invoice 7 paid?",
+      "status": 422,
+      "body": {
+        "error": {
+          "details": { "code": "response_schema_not_supported" },
+          "code": "B4_E5402",
+          "docsUrl": "https://b4.run/docs/ag-ui#response-schema",
+          "kind": "request_error",
+          "message": "Provider \"google\" cannot constrain the model's final message to a JSON schema alongside tool calls, so a client-supplied response schema is rejected rather than ignored. Supported providers: openai, anthropic."
+        }
+      },
+      "afterCalls": [],
+      "modelRequests": [],
+      "savedLast": null
+    },
+    "notSent": {
+      "question": "Is invoice 7 paid?",
+      "status": 200,
+      "events": [
+        {
+          "event": { "type": "RUN_STARTED", "threadId": "thread-4", "runId": "run-4" },
+          "phase": "before after()",
+          "ms": 0
+        },
+        {
+          "event": {
+            "type": "TOOL_CALL_START",
+            "toolCallId": "call_lookupInvoice_0_0",
+            "toolCallName": "lookupInvoice"
+          },
+          "phase": "before after()",
+          "ms": 192
+        },
+        {
+          "event": {
+            "type": "TOOL_CALL_ARGS",
+            "toolCallId": "call_lookupInvoice_0_0",
+            "delta": "{\"id\":\"7\"}"
+          },
+          "phase": "before after()",
+          "ms": 192
+        },
+        {
+          "event": { "type": "TOOL_CALL_END", "toolCallId": "call_lookupInvoice_0_0" },
+          "phase": "before after()",
+          "ms": 254
+        },
+        {
+          "event": {
+            "type": "TOOL_CALL_RESULT",
+            "messageId": "tr-6c084187-d3b5-482e-82c0-8b607f7d2c84",
+            "toolCallId": "call_lookupInvoice_0_0",
+            "content": "{\"lc\":1,\"type\":\"constructor\",\"id\":[\"langchain_core\",\"messages\",\"ToolMessage\"],\"kwargs\":{\"status\":\"success\",\"content\":\"{\\\"id\\\":\\\"7\\\",\\\"status\\\":\\\"overdue\\\",\\\"total\\\":420}\",\"tool_call_id\":\"call_lookupInvoice_0_0\",\"name\":\"lookupInvoice\",\"metadata\":{\"versions\":{\"@langchain/core\":\"1.5.7\"}},\"additional_kwargs\":{},\"response_metadata\":{}}}"
+          },
+          "phase": "before after()",
+          "ms": 257
+        },
+        {
+          "event": {
+            "type": "TEXT_MESSAGE_START",
+            "messageId": "msg-e4b597dc-00ad-4746-aa6a-bb66629b36c9",
+            "role": "assistant"
+          },
+          "phase": "after() answered",
+          "ms": 838
+        },
+        {
+          "event": {
+            "type": "TEXT_MESSAGE_CONTENT",
+            "messageId": "msg-e4b597dc-00ad-4746-aa6a-bb66629b36c9",
+            "delta": "{\"ui\":[\"Summ"
+          },
+          "phase": "after() answered",
+          "ms": 838
+        },
+        {
+          "event": {
+            "type": "TEXT_MESSAGE_CONTENT",
+            "messageId": "msg-e4b597dc-00ad-4746-aa6a-bb66629b36c9",
+            "delta": "ary\",\"Invoic"
+          },
+          "phase": "after() answered",
+          "ms": 838
+        },
+        {
+          "event": {
+            "type": "TEXT_MESSAGE_CONTENT",
+            "messageId": "msg-e4b597dc-00ad-4746-aa6a-bb66629b36c9",
+            "delta": "eTable\"]}"
+          },
+          "phase": "after() answered",
+          "ms": 838
+        },
+        {
+          "event": {
+            "type": "TEXT_MESSAGE_END",
+            "messageId": "msg-e4b597dc-00ad-4746-aa6a-bb66629b36c9"
+          },
+          "phase": "after() answered",
+          "ms": 839
+        },
+        {
+          "event": {
+            "type": "RUN_FINISHED",
+            "threadId": "thread-4",
+            "runId": "run-4",
+            "result": {
+              "messages": [
+                {
+                  "lc": 1,
+                  "type": "constructor",
+                  "id": ["langchain_core", "messages", "HumanMessage"],
+                  "kwargs": {
+                    "content": "Is invoice 7 paid?",
+                    "additional_kwargs": {},
+                    "response_metadata": {},
+                    "id": "5925abfc-66e3-4745-a4df-2e203d632dd2"
+                  }
+                },
+                {
+                  "lc": 1,
+                  "type": "constructor",
+                  "id": ["langchain_core", "messages", "AIMessage"],
+                  "kwargs": {
+                    "id": "chatcmpl-4f7QoRWBCpz4Wzqd",
+                    "name": "model",
+                    "content": "",
+                    "additional_kwargs": {
+                      "tool_calls": [
+                        {
+                          "index": 0,
+                          "id": "call_lookupInvoice_0_0",
+                          "type": "function",
+                          "function": { "name": "lookupInvoice", "arguments": "{\"id\":\"7\"}" }
+                        }
+                      ]
+                    },
+                    "response_metadata": {
+                      "model_provider": "openai",
+                      "usage": { "prompt_tokens": 88, "completion_tokens": 6, "total_tokens": 94 }
+                    },
+                    "tool_calls": [
+                      {
+                        "name": "lookupInvoice",
+                        "args": { "id": "7" },
+                        "id": "call_lookupInvoice_0_0",
+                        "type": "tool_call"
+                      }
+                    ],
+                    "invalid_tool_calls": [],
+                    "usage_metadata": {
+                      "input_tokens": 88,
+                      "output_tokens": 6,
+                      "total_tokens": 94,
+                      "input_token_details": {},
+                      "output_token_details": {}
+                    }
+                  }
+                },
+                {
+                  "lc": 1,
+                  "type": "constructor",
+                  "id": ["langchain_core", "messages", "ToolMessage"],
+                  "kwargs": {
+                    "status": "success",
+                    "content": "{\"id\":\"7\",\"status\":\"overdue\",\"total\":420}",
+                    "tool_call_id": "call_lookupInvoice_0_0",
+                    "name": "lookupInvoice",
+                    "metadata": { "versions": { "@langchain/core": "1.5.7" } },
+                    "additional_kwargs": {},
+                    "response_metadata": {},
+                    "id": "b9134d61-61fa-4b35-939e-854f38bb0228"
+                  }
+                },
+                {
+                  "lc": 1,
+                  "type": "constructor",
+                  "id": ["langchain_core", "messages", "AIMessage"],
+                  "kwargs": {
+                    "id": "chatcmpl-X93PGaEES3qwWoYu",
+                    "name": "model",
+                    "content": "{\"ui\":[\"Summary\",\"InvoiceTable\"]}",
+                    "additional_kwargs": {},
+                    "response_metadata": {
+                      "model_provider": "openai",
+                      "usage": { "prompt_tokens": 104, "completion_tokens": 9, "total_tokens": 113 }
+                    },
+                    "tool_calls": [],
+                    "invalid_tool_calls": [],
+                    "usage_metadata": {
+                      "input_tokens": 104,
+                      "output_tokens": 9,
+                      "total_tokens": 113,
+                      "input_token_details": {},
+                      "output_token_details": {}
+                    }
+                  }
+                }
+              ]
+            },
+            "outcome": { "type": "success" }
+          },
+          "phase": "after() answered",
+          "ms": 839
+        }
+      ],
+      "afterCalls": [{ "finalMessage": "{\"ui\":[\"Summary\",\"InvoiceTable\"]}" }],
+      "modelRequests": [
+        {
+          "lastMessage": { "role": "user", "content": "Is invoice 7 paid?" },
+          "reply": {
+            "toolCalls": [
+              {
+                "id": "call_lookupInvoice_0_0",
+                "name": "lookupInvoice",
+                "arguments": "{\"id\":\"7\"}"
+              }
+            ]
+          }
+        },
+        {
+          "lastMessage": {
+            "role": "tool",
+            "content": "{\"id\":\"7\",\"status\":\"overdue\",\"total\":420}",
+            "name": "lookupInvoice",
+            "tool_call_id": "call_lookupInvoice_0_0"
+          },
+          "reply": { "content": "{\"ui\":[\"Summary\",\"InvoiceTable\"]}" }
+        }
+      ],
+      "savedLast": "{\"ui\":[\"Summary\",\"InvoiceTable\"]}"
+    }
+  },
+  "after": {
+    "kept": {
+      "question": "Show me invoice 7",
+      "status": 200,
+      "events": [
+        {
+          "event": { "type": "RUN_STARTED", "threadId": "thread-5", "runId": "run-5" },
+          "phase": "before after()",
+          "ms": 1
+        },
+        {
+          "event": {
+            "type": "TEXT_MESSAGE_START",
+            "messageId": "msg-d2b6ab37-5397-4be8-9d10-c048a031d4e0",
+            "role": "assistant"
+          },
+          "phase": "before after()",
+          "ms": 375
+        },
+        {
+          "event": {
+            "type": "TEXT_MESSAGE_CONTENT",
+            "messageId": "msg-d2b6ab37-5397-4be8-9d10-c048a031d4e0",
+            "delta": "Let me look "
+          },
+          "phase": "before after()",
+          "ms": 375
+        },
+        {
+          "event": {
+            "type": "TEXT_MESSAGE_CONTENT",
+            "messageId": "msg-d2b6ab37-5397-4be8-9d10-c048a031d4e0",
+            "delta": "up that invo"
+          },
+          "phase": "before after()",
+          "ms": 375
+        },
+        {
+          "event": {
+            "type": "TEXT_MESSAGE_CONTENT",
+            "messageId": "msg-d2b6ab37-5397-4be8-9d10-c048a031d4e0",
+            "delta": "ice."
+          },
+          "phase": "before after()",
+          "ms": 375
+        },
+        {
+          "event": {
+            "type": "TOOL_CALL_START",
+            "toolCallId": "call_lookupInvoice_0_0",
+            "toolCallName": "lookupInvoice"
+          },
+          "phase": "before after()",
+          "ms": 375
+        },
+        {
+          "event": {
+            "type": "TOOL_CALL_ARGS",
+            "toolCallId": "call_lookupInvoice_0_0",
+            "delta": "{\"id\":\"7\"}"
+          },
+          "phase": "before after()",
+          "ms": 375
+        },
+        {
+          "event": {
+            "type": "TEXT_MESSAGE_END",
+            "messageId": "msg-d2b6ab37-5397-4be8-9d10-c048a031d4e0"
+          },
+          "phase": "before after()",
+          "ms": 438
+        },
+        {
+          "event": { "type": "TOOL_CALL_END", "toolCallId": "call_lookupInvoice_0_0" },
+          "phase": "before after()",
+          "ms": 438
+        },
+        {
+          "event": {
+            "type": "TOOL_CALL_RESULT",
+            "messageId": "tr-fd1a096d-5f11-47a4-9b78-531f146698c8",
+            "toolCallId": "call_lookupInvoice_0_0",
+            "content": "{\"lc\":1,\"type\":\"constructor\",\"id\":[\"langchain_core\",\"messages\",\"ToolMessage\"],\"kwargs\":{\"status\":\"success\",\"content\":\"{\\\"id\\\":\\\"7\\\",\\\"status\\\":\\\"overdue\\\",\\\"total\\\":420}\",\"tool_call_id\":\"call_lookupInvoice_0_0\",\"name\":\"lookupInvoice\",\"metadata\":{\"versions\":{\"@langchain/core\":\"1.5.7\"}},\"additional_kwargs\":{},\"response_metadata\":{}}}"
+          },
+          "phase": "before after()",
+          "ms": 440
+        },
+        {
+          "event": {
+            "type": "TEXT_MESSAGE_START",
+            "messageId": "msg-e9b856ce-cdb4-4656-8cbf-2768d1041859",
+            "role": "assistant"
+          },
+          "phase": "after() answered",
+          "ms": 1012
+        },
+        {
+          "event": {
+            "type": "TEXT_MESSAGE_CONTENT",
+            "messageId": "msg-e9b856ce-cdb4-4656-8cbf-2768d1041859",
+            "delta": "{\"ui\":[\"Summ"
+          },
+          "phase": "after() answered",
+          "ms": 1012
+        },
+        {
+          "event": {
+            "type": "TEXT_MESSAGE_CONTENT",
+            "messageId": "msg-e9b856ce-cdb4-4656-8cbf-2768d1041859",
+            "delta": "ary\",\"Invoic"
+          },
+          "phase": "after() answered",
+          "ms": 1012
+        },
+        {
+          "event": {
+            "type": "TEXT_MESSAGE_CONTENT",
+            "messageId": "msg-e9b856ce-cdb4-4656-8cbf-2768d1041859",
+            "delta": "eTable\"]}"
+          },
+          "phase": "after() answered",
+          "ms": 1012
+        },
+        {
+          "event": {
+            "type": "TEXT_MESSAGE_END",
+            "messageId": "msg-e9b856ce-cdb4-4656-8cbf-2768d1041859"
+          },
+          "phase": "after() answered",
+          "ms": 1012
+        },
+        {
+          "event": {
+            "type": "RUN_FINISHED",
+            "threadId": "thread-5",
+            "runId": "run-5",
+            "result": {
+              "messages": [
+                {
+                  "lc": 1,
+                  "type": "constructor",
+                  "id": ["langchain_core", "messages", "HumanMessage"],
+                  "kwargs": {
+                    "content": "Show me invoice 7",
+                    "additional_kwargs": {},
+                    "response_metadata": {},
+                    "id": "4d3ad948-6511-4bc7-9896-2a5980c19898"
+                  }
+                },
+                {
+                  "lc": 1,
+                  "type": "constructor",
+                  "id": ["langchain_core", "messages", "AIMessage"],
+                  "kwargs": {
+                    "id": "chatcmpl-ckSf78Y1DH5jt2jw",
+                    "name": "model",
+                    "content": "Let me look up that invoice.",
+                    "additional_kwargs": {
+                      "tool_calls": [
+                        {
+                          "index": 0,
+                          "id": "call_lookupInvoice_0_0",
+                          "type": "function",
+                          "function": { "name": "lookupInvoice", "arguments": "{\"id\":\"7\"}" }
+                        }
+                      ]
+                    },
+                    "response_metadata": {
+                      "model_provider": "openai",
+                      "usage": { "prompt_tokens": 88, "completion_tokens": 13, "total_tokens": 101 }
+                    },
+                    "tool_calls": [
+                      {
+                        "name": "lookupInvoice",
+                        "args": { "id": "7" },
+                        "id": "call_lookupInvoice_0_0",
+                        "type": "tool_call"
+                      }
+                    ],
+                    "invalid_tool_calls": [],
+                    "usage_metadata": {
+                      "input_tokens": 88,
+                      "output_tokens": 13,
+                      "total_tokens": 101,
+                      "input_token_details": {},
+                      "output_token_details": {}
+                    }
+                  }
+                },
+                {
+                  "lc": 1,
+                  "type": "constructor",
+                  "id": ["langchain_core", "messages", "ToolMessage"],
+                  "kwargs": {
+                    "status": "success",
+                    "content": "{\"id\":\"7\",\"status\":\"overdue\",\"total\":420}",
+                    "tool_call_id": "call_lookupInvoice_0_0",
+                    "name": "lookupInvoice",
+                    "metadata": { "versions": { "@langchain/core": "1.5.7" } },
+                    "additional_kwargs": {},
+                    "response_metadata": {},
+                    "id": "0eed90f6-df36-458b-9b73-386b52e00ea0"
+                  }
+                },
+                {
+                  "lc": 1,
+                  "type": "constructor",
+                  "id": ["langchain_core", "messages", "AIMessage"],
+                  "kwargs": {
+                    "id": "chatcmpl-rFtWZSBvxXEGu2OE",
+                    "name": "model",
+                    "content": "{\"ui\":[\"Summary\",\"InvoiceTable\"]}",
+                    "additional_kwargs": {},
+                    "response_metadata": {
+                      "model_provider": "openai",
+                      "usage": { "prompt_tokens": 111, "completion_tokens": 9, "total_tokens": 120 }
+                    },
+                    "tool_calls": [],
+                    "invalid_tool_calls": [],
+                    "usage_metadata": {
+                      "input_tokens": 111,
+                      "output_tokens": 9,
+                      "total_tokens": 120,
+                      "input_token_details": {},
+                      "output_token_details": {}
+                    }
+                  }
+                }
+              ]
+            },
+            "outcome": { "type": "success" }
+          },
+          "phase": "after() answered",
+          "ms": 1012
+        }
+      ],
+      "afterCalls": [{ "finalMessage": "{\"ui\":[\"Summary\",\"InvoiceTable\"]}" }],
+      "modelRequests": [
+        {
+          "response_format": {
+            "type": "json_schema",
+            "json_schema": {
+              "name": "hashbrown_response",
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "ui": {
+                    "type": "array",
+                    "items": { "type": "string", "enum": ["Summary", "InvoiceTable", "RefundForm"] }
+                  }
+                },
+                "required": ["ui"],
+                "additionalProperties": false
+              },
+              "strict": true
+            }
+          },
+          "lastMessage": { "role": "user", "content": "Show me invoice 7" },
+          "reply": {
+            "toolCalls": [
+              {
+                "id": "call_lookupInvoice_0_0",
+                "name": "lookupInvoice",
+                "arguments": "{\"id\":\"7\"}"
+              }
+            ],
+            "content": "Let me look up that invoice."
+          }
+        },
+        {
+          "response_format": {
+            "type": "json_schema",
+            "json_schema": {
+              "name": "hashbrown_response",
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "ui": {
+                    "type": "array",
+                    "items": { "type": "string", "enum": ["Summary", "InvoiceTable", "RefundForm"] }
+                  }
+                },
+                "required": ["ui"],
+                "additionalProperties": false
+              },
+              "strict": true
+            }
+          },
+          "lastMessage": {
+            "role": "tool",
+            "content": "{\"id\":\"7\",\"status\":\"overdue\",\"total\":420}",
+            "name": "lookupInvoice",
+            "tool_call_id": "call_lookupInvoice_0_0"
+          },
+          "reply": { "content": "{\"ui\":[\"Summary\",\"InvoiceTable\"]}" }
+        }
+      ],
+      "savedLast": "{\"ui\":[\"Summary\",\"InvoiceTable\"]}"
+    },
+    "replaced": {
+      "question": "What can I do with invoice 7?",
+      "status": 200,
+      "events": [
+        {
+          "event": { "type": "RUN_STARTED", "threadId": "thread-6", "runId": "run-6" },
+          "phase": "before after()",
+          "ms": 1
+        },
+        {
+          "event": {
+            "type": "TEXT_MESSAGE_START",
+            "messageId": "msg-6e9e80c1-b30f-423f-babb-c500fa41afe2",
+            "role": "assistant"
+          },
+          "phase": "before after()",
+          "ms": 381
+        },
+        {
+          "event": {
+            "type": "TEXT_MESSAGE_CONTENT",
+            "messageId": "msg-6e9e80c1-b30f-423f-babb-c500fa41afe2",
+            "delta": "Let me look "
+          },
+          "phase": "before after()",
+          "ms": 381
+        },
+        {
+          "event": {
+            "type": "TEXT_MESSAGE_CONTENT",
+            "messageId": "msg-6e9e80c1-b30f-423f-babb-c500fa41afe2",
+            "delta": "up that invo"
+          },
+          "phase": "before after()",
+          "ms": 381
+        },
+        {
+          "event": {
+            "type": "TEXT_MESSAGE_CONTENT",
+            "messageId": "msg-6e9e80c1-b30f-423f-babb-c500fa41afe2",
+            "delta": "ice."
+          },
+          "phase": "before after()",
+          "ms": 381
+        },
+        {
+          "event": {
+            "type": "TOOL_CALL_START",
+            "toolCallId": "call_lookupInvoice_0_0",
+            "toolCallName": "lookupInvoice"
+          },
+          "phase": "before after()",
+          "ms": 381
+        },
+        {
+          "event": {
+            "type": "TOOL_CALL_ARGS",
+            "toolCallId": "call_lookupInvoice_0_0",
+            "delta": "{\"id\":\"7\"}"
+          },
+          "phase": "before after()",
+          "ms": 381
+        },
+        {
+          "event": {
+            "type": "TEXT_MESSAGE_END",
+            "messageId": "msg-6e9e80c1-b30f-423f-babb-c500fa41afe2"
+          },
+          "phase": "before after()",
+          "ms": 443
+        },
+        {
+          "event": { "type": "TOOL_CALL_END", "toolCallId": "call_lookupInvoice_0_0" },
+          "phase": "before after()",
+          "ms": 444
+        },
+        {
+          "event": {
+            "type": "TOOL_CALL_RESULT",
+            "messageId": "tr-43782625-7a75-48e2-819d-acb79ad8179e",
+            "toolCallId": "call_lookupInvoice_0_0",
+            "content": "{\"lc\":1,\"type\":\"constructor\",\"id\":[\"langchain_core\",\"messages\",\"ToolMessage\"],\"kwargs\":{\"status\":\"success\",\"content\":\"{\\\"id\\\":\\\"7\\\",\\\"status\\\":\\\"overdue\\\",\\\"total\\\":420}\",\"tool_call_id\":\"call_lookupInvoice_0_0\",\"name\":\"lookupInvoice\",\"metadata\":{\"versions\":{\"@langchain/core\":\"1.5.7\"}},\"additional_kwargs\":{},\"response_metadata\":{}}}"
+          },
+          "phase": "before after()",
+          "ms": 449
+        },
+        {
+          "event": {
+            "type": "TEXT_MESSAGE_START",
+            "messageId": "msg-bfd8f495-666f-401b-8280-81d00c906668",
+            "role": "assistant"
+          },
+          "phase": "after() answered",
+          "ms": 1016
+        },
+        {
+          "event": {
+            "type": "TEXT_MESSAGE_CONTENT",
+            "messageId": "msg-bfd8f495-666f-401b-8280-81d00c906668",
+            "delta": "{\"ui\":[\"Summary\"]}"
+          },
+          "phase": "after() answered",
+          "ms": 1016
+        },
+        {
+          "event": {
+            "type": "TEXT_MESSAGE_END",
+            "messageId": "msg-bfd8f495-666f-401b-8280-81d00c906668"
+          },
+          "phase": "after() answered",
+          "ms": 1016
+        },
+        {
+          "event": {
+            "type": "RUN_FINISHED",
+            "threadId": "thread-6",
+            "runId": "run-6",
+            "result": {
+              "messages": [
+                {
+                  "lc": 1,
+                  "type": "constructor",
+                  "id": ["langchain_core", "messages", "HumanMessage"],
+                  "kwargs": {
+                    "content": "What can I do with invoice 7?",
+                    "additional_kwargs": {},
+                    "response_metadata": {},
+                    "id": "9bedbb84-df75-4856-ab92-410f508dd80a"
+                  }
+                },
+                {
+                  "lc": 1,
+                  "type": "constructor",
+                  "id": ["langchain_core", "messages", "AIMessage"],
+                  "kwargs": {
+                    "id": "chatcmpl-pnisnL3yRoIe76w2",
+                    "name": "model",
+                    "content": "Let me look up that invoice.",
+                    "additional_kwargs": {
+                      "tool_calls": [
+                        {
+                          "index": 0,
+                          "id": "call_lookupInvoice_0_0",
+                          "type": "function",
+                          "function": { "name": "lookupInvoice", "arguments": "{\"id\":\"7\"}" }
+                        }
+                      ]
+                    },
+                    "response_metadata": {
+                      "model_provider": "openai",
+                      "usage": { "prompt_tokens": 91, "completion_tokens": 13, "total_tokens": 104 }
+                    },
+                    "tool_calls": [
+                      {
+                        "name": "lookupInvoice",
+                        "args": { "id": "7" },
+                        "id": "call_lookupInvoice_0_0",
+                        "type": "tool_call"
+                      }
+                    ],
+                    "invalid_tool_calls": [],
+                    "usage_metadata": {
+                      "input_tokens": 91,
+                      "output_tokens": 13,
+                      "total_tokens": 104,
+                      "input_token_details": {},
+                      "output_token_details": {}
+                    }
+                  }
+                },
+                {
+                  "lc": 1,
+                  "type": "constructor",
+                  "id": ["langchain_core", "messages", "ToolMessage"],
+                  "kwargs": {
+                    "status": "success",
+                    "content": "{\"id\":\"7\",\"status\":\"overdue\",\"total\":420}",
+                    "tool_call_id": "call_lookupInvoice_0_0",
+                    "name": "lookupInvoice",
+                    "metadata": { "versions": { "@langchain/core": "1.5.7" } },
+                    "additional_kwargs": {},
+                    "response_metadata": {},
+                    "id": "779bbbee-5b3b-4ddd-8182-3bc82bbb1889"
+                  }
+                },
+                {
+                  "lc": 1,
+                  "type": "constructor",
+                  "id": ["langchain_core", "messages", "AIMessage"],
+                  "kwargs": {
+                    "id": "chatcmpl-wZ2cUXUsbYYB0RyV",
+                    "name": "model",
+                    "content": "{\"ui\":[\"Summary\",\"RefundForm\"]}",
+                    "additional_kwargs": {},
+                    "response_metadata": {
+                      "model_provider": "openai",
+                      "usage": { "prompt_tokens": 114, "completion_tokens": 8, "total_tokens": 122 }
+                    },
+                    "tool_calls": [],
+                    "invalid_tool_calls": [],
+                    "usage_metadata": {
+                      "input_tokens": 114,
+                      "output_tokens": 8,
+                      "total_tokens": 122,
+                      "input_token_details": {},
+                      "output_token_details": {}
+                    }
+                  }
+                }
+              ]
+            },
+            "outcome": { "type": "success" }
+          },
+          "phase": "after() answered",
+          "ms": 1016
+        }
+      ],
+      "afterCalls": [
+        {
+          "finalMessage": "{\"ui\":[\"Summary\",\"RefundForm\"]}",
+          "returned": { "finalMessage": "{\"ui\":[\"Summary\"]}" }
+        }
+      ],
+      "modelRequests": [
+        {
+          "response_format": {
+            "type": "json_schema",
+            "json_schema": {
+              "name": "hashbrown_response",
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "ui": {
+                    "type": "array",
+                    "items": { "type": "string", "enum": ["Summary", "InvoiceTable", "RefundForm"] }
+                  }
+                },
+                "required": ["ui"],
+                "additionalProperties": false
+              },
+              "strict": true
+            }
+          },
+          "lastMessage": { "role": "user", "content": "What can I do with invoice 7?" },
+          "reply": {
+            "toolCalls": [
+              {
+                "id": "call_lookupInvoice_0_0",
+                "name": "lookupInvoice",
+                "arguments": "{\"id\":\"7\"}"
+              }
+            ],
+            "content": "Let me look up that invoice."
+          }
+        },
+        {
+          "response_format": {
+            "type": "json_schema",
+            "json_schema": {
+              "name": "hashbrown_response",
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "ui": {
+                    "type": "array",
+                    "items": { "type": "string", "enum": ["Summary", "InvoiceTable", "RefundForm"] }
+                  }
+                },
+                "required": ["ui"],
+                "additionalProperties": false
+              },
+              "strict": true
+            }
+          },
+          "lastMessage": {
+            "role": "tool",
+            "content": "{\"id\":\"7\",\"status\":\"overdue\",\"total\":420}",
+            "name": "lookupInvoice",
+            "tool_call_id": "call_lookupInvoice_0_0"
+          },
+          "reply": { "content": "{\"ui\":[\"Summary\",\"RefundForm\"]}" }
+        }
+      ],
+      "savedLast": "{\"ui\":[\"Summary\",\"RefundForm\"]}"
+    },
+    "rejected": {
+      "question": "Refund invoice 7",
+      "status": 200,
+      "events": [
+        {
+          "event": { "type": "RUN_STARTED", "threadId": "thread-7", "runId": "run-7" },
+          "phase": "before after()",
+          "ms": 1
+        },
+        {
+          "event": {
+            "type": "TEXT_MESSAGE_START",
+            "messageId": "msg-993d9c9d-1ad4-499a-94b7-a44810a14568",
+            "role": "assistant"
+          },
+          "phase": "before after()",
+          "ms": 380
+        },
+        {
+          "event": {
+            "type": "TEXT_MESSAGE_CONTENT",
+            "messageId": "msg-993d9c9d-1ad4-499a-94b7-a44810a14568",
+            "delta": "Let me look "
+          },
+          "phase": "before after()",
+          "ms": 380
+        },
+        {
+          "event": {
+            "type": "TEXT_MESSAGE_CONTENT",
+            "messageId": "msg-993d9c9d-1ad4-499a-94b7-a44810a14568",
+            "delta": "up that invo"
+          },
+          "phase": "before after()",
+          "ms": 380
+        },
+        {
+          "event": {
+            "type": "TEXT_MESSAGE_CONTENT",
+            "messageId": "msg-993d9c9d-1ad4-499a-94b7-a44810a14568",
+            "delta": "ice."
+          },
+          "phase": "before after()",
+          "ms": 380
+        },
+        {
+          "event": {
+            "type": "TOOL_CALL_START",
+            "toolCallId": "call_lookupInvoice_0_0",
+            "toolCallName": "lookupInvoice"
+          },
+          "phase": "before after()",
+          "ms": 380
+        },
+        {
+          "event": {
+            "type": "TOOL_CALL_ARGS",
+            "toolCallId": "call_lookupInvoice_0_0",
+            "delta": "{\"id\":\"7\"}"
+          },
+          "phase": "before after()",
+          "ms": 380
+        },
+        {
+          "event": {
+            "type": "TEXT_MESSAGE_END",
+            "messageId": "msg-993d9c9d-1ad4-499a-94b7-a44810a14568"
+          },
+          "phase": "before after()",
+          "ms": 441
+        },
+        {
+          "event": { "type": "TOOL_CALL_END", "toolCallId": "call_lookupInvoice_0_0" },
+          "phase": "before after()",
+          "ms": 442
+        },
+        {
+          "event": {
+            "type": "TOOL_CALL_RESULT",
+            "messageId": "tr-75576c6f-9185-430e-8649-4d6c365a945f",
+            "toolCallId": "call_lookupInvoice_0_0",
+            "content": "{\"lc\":1,\"type\":\"constructor\",\"id\":[\"langchain_core\",\"messages\",\"ToolMessage\"],\"kwargs\":{\"status\":\"success\",\"content\":\"{\\\"id\\\":\\\"7\\\",\\\"status\\\":\\\"overdue\\\",\\\"total\\\":420}\",\"tool_call_id\":\"call_lookupInvoice_0_0\",\"name\":\"lookupInvoice\",\"metadata\":{\"versions\":{\"@langchain/core\":\"1.5.7\"}},\"additional_kwargs\":{},\"response_metadata\":{}}}"
+          },
+          "phase": "before after()",
+          "ms": 443
+        },
+        {
+          "event": {
+            "type": "RUN_ERROR",
+            "message": "You can't issue refunds.",
+            "code": "middleware_rejected"
+          },
+          "phase": "after() answered",
+          "ms": 953
+        }
+      ],
+      "afterCalls": [
+        {
+          "finalMessage": "{\"ui\":[\"RefundForm\"]}",
+          "returned": {
+            "action": "reject",
+            "body": { "error": "You can't issue refunds." },
+            "status": 422
+          }
+        }
+      ],
+      "modelRequests": [
+        {
+          "response_format": {
+            "type": "json_schema",
+            "json_schema": {
+              "name": "hashbrown_response",
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "ui": {
+                    "type": "array",
+                    "items": { "type": "string", "enum": ["Summary", "InvoiceTable", "RefundForm"] }
+                  }
+                },
+                "required": ["ui"],
+                "additionalProperties": false
+              },
+              "strict": true
+            }
+          },
+          "lastMessage": { "role": "user", "content": "Refund invoice 7" },
+          "reply": {
+            "toolCalls": [
+              {
+                "id": "call_lookupInvoice_0_0",
+                "name": "lookupInvoice",
+                "arguments": "{\"id\":\"7\"}"
+              }
+            ],
+            "content": "Let me look up that invoice."
+          }
+        },
+        {
+          "response_format": {
+            "type": "json_schema",
+            "json_schema": {
+              "name": "hashbrown_response",
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "ui": {
+                    "type": "array",
+                    "items": { "type": "string", "enum": ["Summary", "InvoiceTable", "RefundForm"] }
+                  }
+                },
+                "required": ["ui"],
+                "additionalProperties": false
+              },
+              "strict": true
+            }
+          },
+          "lastMessage": {
+            "role": "tool",
+            "content": "{\"id\":\"7\",\"status\":\"overdue\",\"total\":420}",
+            "name": "lookupInvoice",
+            "tool_call_id": "call_lookupInvoice_0_0"
+          },
+          "reply": { "content": "{\"ui\":[\"RefundForm\"]}" }
+        }
+      ],
+      "savedLast": "{\"ui\":[\"RefundForm\"]}"
+    }
+  },
+  "withoutHook": {
+    "question": "Show me invoice 7",
+    "status": 200,
+    "events": [
+      {
+        "event": { "type": "RUN_STARTED", "threadId": "thread-13", "runId": "run-13" },
+        "phase": "before after()",
+        "ms": 1
+      },
+      {
+        "event": {
+          "type": "TEXT_MESSAGE_START",
+          "messageId": "msg-9cd046c8-404d-46e3-a955-167f12738aa2",
+          "role": "assistant"
+        },
+        "phase": "before after()",
+        "ms": 132
+      },
+      {
+        "event": {
+          "type": "TEXT_MESSAGE_CONTENT",
+          "messageId": "msg-9cd046c8-404d-46e3-a955-167f12738aa2",
+          "delta": "Let me look "
+        },
+        "phase": "before after()",
+        "ms": 132
+      },
+      {
+        "event": {
+          "type": "TEXT_MESSAGE_CONTENT",
+          "messageId": "msg-9cd046c8-404d-46e3-a955-167f12738aa2",
+          "delta": "up that invo"
+        },
+        "phase": "before after()",
+        "ms": 194
+      },
+      {
+        "event": {
+          "type": "TEXT_MESSAGE_CONTENT",
+          "messageId": "msg-9cd046c8-404d-46e3-a955-167f12738aa2",
+          "delta": "ice."
+        },
+        "phase": "before after()",
+        "ms": 256
+      },
+      {
+        "event": {
+          "type": "TOOL_CALL_START",
+          "toolCallId": "call_lookupInvoice_0_0",
+          "toolCallName": "lookupInvoice"
+        },
+        "phase": "before after()",
+        "ms": 380
+      },
+      {
+        "event": {
+          "type": "TOOL_CALL_ARGS",
+          "toolCallId": "call_lookupInvoice_0_0",
+          "delta": "{\"id\":\"7\"}"
+        },
+        "phase": "before after()",
+        "ms": 380
+      },
+      {
+        "event": {
+          "type": "TEXT_MESSAGE_END",
+          "messageId": "msg-9cd046c8-404d-46e3-a955-167f12738aa2"
+        },
+        "phase": "before after()",
+        "ms": 441
+      },
+      {
+        "event": { "type": "TOOL_CALL_END", "toolCallId": "call_lookupInvoice_0_0" },
+        "phase": "before after()",
+        "ms": 441
+      },
+      {
+        "event": {
+          "type": "TOOL_CALL_RESULT",
+          "messageId": "tr-cba04faa-7408-40ce-a640-3858c570fd53",
+          "toolCallId": "call_lookupInvoice_0_0",
+          "content": "{\"lc\":1,\"type\":\"constructor\",\"id\":[\"langchain_core\",\"messages\",\"ToolMessage\"],\"kwargs\":{\"status\":\"success\",\"content\":\"{\\\"id\\\":\\\"7\\\",\\\"status\\\":\\\"overdue\\\",\\\"total\\\":420}\",\"tool_call_id\":\"call_lookupInvoice_0_0\",\"name\":\"lookupInvoice\",\"metadata\":{\"versions\":{\"@langchain/core\":\"1.5.7\"}},\"additional_kwargs\":{},\"response_metadata\":{}}}"
+        },
+        "phase": "before after()",
+        "ms": 443
+      },
+      {
+        "event": {
+          "type": "TEXT_MESSAGE_START",
+          "messageId": "msg-6e630844-4a66-4f24-b828-ca0df4267f3d",
+          "role": "assistant"
+        },
+        "phase": "before after()",
+        "ms": 570
+      },
+      {
+        "event": {
+          "type": "TEXT_MESSAGE_CONTENT",
+          "messageId": "msg-6e630844-4a66-4f24-b828-ca0df4267f3d",
+          "delta": "{\"ui\":[\"Summ"
+        },
+        "phase": "before after()",
+        "ms": 570
+      },
+      {
+        "event": {
+          "type": "TEXT_MESSAGE_CONTENT",
+          "messageId": "msg-6e630844-4a66-4f24-b828-ca0df4267f3d",
+          "delta": "ary\",\"Invoic"
+        },
+        "phase": "before after()",
+        "ms": 630
+      },
+      {
+        "event": {
+          "type": "TEXT_MESSAGE_CONTENT",
+          "messageId": "msg-6e630844-4a66-4f24-b828-ca0df4267f3d",
+          "delta": "eTable\"]}"
+        },
+        "phase": "before after()",
+        "ms": 691
+      },
+      {
+        "event": {
+          "type": "TEXT_MESSAGE_END",
+          "messageId": "msg-6e630844-4a66-4f24-b828-ca0df4267f3d"
+        },
+        "phase": "before after()",
+        "ms": 753
+      },
+      {
+        "event": {
+          "type": "RUN_FINISHED",
+          "threadId": "thread-13",
+          "runId": "run-13",
+          "result": {
+            "messages": [
+              {
+                "lc": 1,
+                "type": "constructor",
+                "id": ["langchain_core", "messages", "HumanMessage"],
+                "kwargs": {
+                  "content": "Show me invoice 7",
+                  "additional_kwargs": {},
+                  "response_metadata": {},
+                  "id": "f507a9d7-5fa2-436c-9ac8-8cebbe363132"
+                }
+              },
+              {
+                "lc": 1,
+                "type": "constructor",
+                "id": ["langchain_core", "messages", "AIMessage"],
+                "kwargs": {
+                  "id": "chatcmpl-YFTd-iDmisuARIeq",
+                  "name": "model",
+                  "content": "Let me look up that invoice.",
+                  "additional_kwargs": {
+                    "tool_calls": [
+                      {
+                        "index": 0,
+                        "id": "call_lookupInvoice_0_0",
+                        "type": "function",
+                        "function": { "name": "lookupInvoice", "arguments": "{\"id\":\"7\"}" }
+                      }
+                    ]
+                  },
+                  "response_metadata": {
+                    "model_provider": "openai",
+                    "usage": { "prompt_tokens": 88, "completion_tokens": 13, "total_tokens": 101 }
+                  },
+                  "tool_calls": [
+                    {
+                      "name": "lookupInvoice",
+                      "args": { "id": "7" },
+                      "id": "call_lookupInvoice_0_0",
+                      "type": "tool_call"
+                    }
+                  ],
+                  "invalid_tool_calls": [],
+                  "usage_metadata": {
+                    "input_tokens": 88,
+                    "output_tokens": 13,
+                    "total_tokens": 101,
+                    "input_token_details": {},
+                    "output_token_details": {}
+                  }
+                }
+              },
+              {
+                "lc": 1,
+                "type": "constructor",
+                "id": ["langchain_core", "messages", "ToolMessage"],
+                "kwargs": {
+                  "status": "success",
+                  "content": "{\"id\":\"7\",\"status\":\"overdue\",\"total\":420}",
+                  "tool_call_id": "call_lookupInvoice_0_0",
+                  "name": "lookupInvoice",
+                  "metadata": { "versions": { "@langchain/core": "1.5.7" } },
+                  "additional_kwargs": {},
+                  "response_metadata": {},
+                  "id": "69fe1db3-f36c-466f-b5b5-8dcce12a7dcf"
+                }
+              },
+              {
+                "lc": 1,
+                "type": "constructor",
+                "id": ["langchain_core", "messages", "AIMessage"],
+                "kwargs": {
+                  "id": "chatcmpl-GNt6im1C6EjPlNAi",
+                  "name": "model",
+                  "content": "{\"ui\":[\"Summary\",\"InvoiceTable\"]}",
+                  "additional_kwargs": {},
+                  "response_metadata": {
+                    "model_provider": "openai",
+                    "usage": { "prompt_tokens": 111, "completion_tokens": 9, "total_tokens": 120 }
+                  },
+                  "tool_calls": [],
+                  "invalid_tool_calls": [],
+                  "usage_metadata": {
+                    "input_tokens": 111,
+                    "output_tokens": 9,
+                    "total_tokens": 120,
+                    "input_token_details": {},
+                    "output_token_details": {}
+                  }
+                }
+              }
+            ]
+          },
+          "outcome": { "type": "success" }
+        },
+        "phase": "before after()",
+        "ms": 755
+      }
+    ],
+    "afterCalls": [],
+    "modelRequests": [
+      {
+        "response_format": {
+          "type": "json_schema",
+          "json_schema": {
+            "name": "hashbrown_response",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "ui": {
+                  "type": "array",
+                  "items": { "type": "string", "enum": ["Summary", "InvoiceTable", "RefundForm"] }
+                }
+              },
+              "required": ["ui"],
+              "additionalProperties": false
+            },
+            "strict": true
+          }
+        },
+        "lastMessage": { "role": "user", "content": "Show me invoice 7" },
+        "reply": {
+          "toolCalls": [
+            {
+              "id": "call_lookupInvoice_0_0",
+              "name": "lookupInvoice",
+              "arguments": "{\"id\":\"7\"}"
+            }
+          ],
+          "content": "Let me look up that invoice."
+        }
+      },
+      {
+        "response_format": {
+          "type": "json_schema",
+          "json_schema": {
+            "name": "hashbrown_response",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "ui": {
+                  "type": "array",
+                  "items": { "type": "string", "enum": ["Summary", "InvoiceTable", "RefundForm"] }
+                }
+              },
+              "required": ["ui"],
+              "additionalProperties": false
+            },
+            "strict": true
+          }
+        },
+        "lastMessage": {
+          "role": "tool",
+          "content": "{\"id\":\"7\",\"status\":\"overdue\",\"total\":420}",
+          "name": "lookupInvoice",
+          "tool_call_id": "call_lookupInvoice_0_0"
+        },
+        "reply": { "content": "{\"ui\":[\"Summary\",\"InvoiceTable\"]}" }
+      }
+    ],
+    "savedLast": "{\"ui\":[\"Summary\",\"InvoiceTable\"]}"
+  },
+  "returnDirect": {
+    "succeeds": {
+      "question": "Chart my invoices",
+      "status": 200,
+      "events": [
+        {
+          "event": { "type": "RUN_STARTED", "threadId": "thread-8", "runId": "run-8" },
+          "phase": "before after()",
+          "ms": 1
+        },
+        {
+          "event": {
+            "type": "TOOL_CALL_START",
+            "toolCallId": "call_render_0_0",
+            "toolCallName": "render"
+          },
+          "phase": "before after()",
+          "ms": 199
+        },
+        {
+          "event": {
+            "type": "TOOL_CALL_ARGS",
+            "toolCallId": "call_render_0_0",
+            "delta": "{\"ui\":[\"Char"
+          },
+          "phase": "before after()",
+          "ms": 199
+        },
+        {
+          "event": { "type": "TOOL_CALL_ARGS", "toolCallId": "call_render_0_0", "delta": "t\"]}" },
+          "phase": "before after()",
+          "ms": 261
+        },
+        {
+          "event": { "type": "TOOL_CALL_END", "toolCallId": "call_render_0_0" },
+          "phase": "before after()",
+          "ms": 324
+        },
+        {
+          "event": {
+            "type": "TOOL_CALL_RESULT",
+            "messageId": "tr-6de77bb7-a4db-406e-86d5-f6e348b0bd19",
+            "toolCallId": "call_render_0_0",
+            "content": "{\"lc\":1,\"type\":\"constructor\",\"id\":[\"langchain_core\",\"messages\",\"ToolMessage\"],\"kwargs\":{\"status\":\"success\",\"content\":\"{\\\"rendered\\\":true}\",\"tool_call_id\":\"call_render_0_0\",\"name\":\"render\",\"metadata\":{\"versions\":{\"@langchain/core\":\"1.5.7\"}},\"additional_kwargs\":{},\"response_metadata\":{}}}"
+          },
+          "phase": "before after()",
+          "ms": 327
+        },
+        {
+          "event": {
+            "type": "RUN_FINISHED",
+            "threadId": "thread-8",
+            "runId": "run-8",
+            "result": {
+              "messages": [
+                {
+                  "lc": 1,
+                  "type": "constructor",
+                  "id": ["langchain_core", "messages", "HumanMessage"],
+                  "kwargs": {
+                    "content": "Chart my invoices",
+                    "additional_kwargs": {},
+                    "response_metadata": {},
+                    "id": "b59c7532-b101-4380-96e9-f65024c9daad"
+                  }
+                },
+                {
+                  "lc": 1,
+                  "type": "constructor",
+                  "id": ["langchain_core", "messages", "AIMessage"],
+                  "kwargs": {
+                    "id": "chatcmpl-OCPuVyczeuMmGFbI",
+                    "name": "model",
+                    "content": "",
+                    "additional_kwargs": {
+                      "tool_calls": [
+                        {
+                          "index": 0,
+                          "id": "call_render_0_0",
+                          "type": "function",
+                          "function": { "name": "render", "arguments": "{\"ui\":[\"Chart\"]}" }
+                        }
+                      ]
+                    },
+                    "response_metadata": {
+                      "model_provider": "openai",
+                      "usage": { "prompt_tokens": 93, "completion_tokens": 6, "total_tokens": 99 }
+                    },
+                    "tool_calls": [
+                      {
+                        "name": "render",
+                        "args": { "ui": ["Chart"] },
+                        "id": "call_render_0_0",
+                        "type": "tool_call"
+                      }
+                    ],
+                    "invalid_tool_calls": [],
+                    "usage_metadata": {
+                      "input_tokens": 93,
+                      "output_tokens": 6,
+                      "total_tokens": 99,
+                      "input_token_details": {},
+                      "output_token_details": {}
+                    }
+                  }
+                },
+                {
+                  "lc": 1,
+                  "type": "constructor",
+                  "id": ["langchain_core", "messages", "ToolMessage"],
+                  "kwargs": {
+                    "status": "success",
+                    "content": "{\"rendered\":true}",
+                    "tool_call_id": "call_render_0_0",
+                    "name": "render",
+                    "metadata": { "versions": { "@langchain/core": "1.5.7" } },
+                    "additional_kwargs": {},
+                    "response_metadata": {},
+                    "id": "f257f1a3-92d1-42f2-99f3-eefcd9ac3202"
+                  }
+                }
+              ],
+              "jumpTo": "end"
+            },
+            "outcome": { "type": "success" }
+          },
+          "phase": "after() answered",
+          "ms": 581
+        }
+      ],
+      "afterCalls": [{ "finalMessage": "" }],
+      "modelRequests": [
+        {
+          "lastMessage": { "role": "user", "content": "Chart my invoices" },
+          "reply": {
+            "toolCalls": [
+              { "id": "call_render_0_0", "name": "render", "arguments": "{\"ui\":[\"Chart\"]}" }
+            ]
+          }
+        }
+      ],
+      "savedLast": "{\"rendered\":true}"
+    },
+    "throws": {
+      "question": "Graph my invoices",
+      "status": 200,
+      "events": [
+        {
+          "event": { "type": "RUN_STARTED", "threadId": "thread-9", "runId": "run-9" },
+          "phase": "before after()",
+          "ms": 1
+        },
+        {
+          "event": {
+            "type": "TOOL_CALL_START",
+            "toolCallId": "call_render_0_0",
+            "toolCallName": "render"
+          },
+          "phase": "before after()",
+          "ms": 197
+        },
+        {
+          "event": {
+            "type": "TOOL_CALL_ARGS",
+            "toolCallId": "call_render_0_0",
+            "delta": "{\"ui\":[\"Grap"
+          },
+          "phase": "before after()",
+          "ms": 197
+        },
+        {
+          "event": { "type": "TOOL_CALL_ARGS", "toolCallId": "call_render_0_0", "delta": "h\"]}" },
+          "phase": "before after()",
+          "ms": 259
+        },
+        {
+          "event": { "type": "TOOL_CALL_END", "toolCallId": "call_render_0_0" },
+          "phase": "before after()",
+          "ms": 321
+        },
+        {
+          "event": {
+            "type": "TOOL_CALL_RESULT",
+            "messageId": "tr-7aaeb0c9-31e9-4ec3-88b7-8380ee5b361d",
+            "toolCallId": "call_render_0_0",
+            "content": "{\"lc\":1,\"type\":\"constructor\",\"id\":[\"langchain_core\",\"messages\",\"ToolMessage\"],\"kwargs\":{\"status\":\"error\",\"content\":\"Error: invalid_ui: unknown components Graph\\n Please fix your mistakes.\",\"name\":\"render\",\"tool_call_id\":\"call_render_0_0\",\"additional_kwargs\":{},\"response_metadata\":{},\"id\":\"95f705c3-8a30-48e8-b4bc-77431ff92bbe\"}}"
+          },
+          "phase": "before after()",
+          "ms": 326
+        },
+        {
+          "event": {
+            "type": "TOOL_CALL_START",
+            "toolCallId": "call_render_0_1",
+            "toolCallName": "render"
+          },
+          "phase": "before after()",
+          "ms": 519
+        },
+        {
+          "event": {
+            "type": "TOOL_CALL_ARGS",
+            "toolCallId": "call_render_0_1",
+            "delta": "{\"ui\":[\"Char"
+          },
+          "phase": "before after()",
+          "ms": 520
+        },
+        {
+          "event": { "type": "TOOL_CALL_ARGS", "toolCallId": "call_render_0_1", "delta": "t\"]}" },
+          "phase": "before after()",
+          "ms": 585
+        },
+        {
+          "event": { "type": "TOOL_CALL_END", "toolCallId": "call_render_0_1" },
+          "phase": "before after()",
+          "ms": 647
+        },
+        {
+          "event": {
+            "type": "TOOL_CALL_RESULT",
+            "messageId": "tr-0a906991-f930-43a0-afba-4a83593f4653",
+            "toolCallId": "call_render_0_1",
+            "content": "{\"lc\":1,\"type\":\"constructor\",\"id\":[\"langchain_core\",\"messages\",\"ToolMessage\"],\"kwargs\":{\"status\":\"success\",\"content\":\"{\\\"rendered\\\":true}\",\"tool_call_id\":\"call_render_0_1\",\"name\":\"render\",\"metadata\":{\"versions\":{\"@langchain/core\":\"1.5.7\"}},\"additional_kwargs\":{},\"response_metadata\":{}}}"
+          },
+          "phase": "before after()",
+          "ms": 650
+        },
+        {
+          "event": {
+            "type": "RUN_FINISHED",
+            "threadId": "thread-9",
+            "runId": "run-9",
+            "result": {
+              "messages": [
+                {
+                  "lc": 1,
+                  "type": "constructor",
+                  "id": ["langchain_core", "messages", "HumanMessage"],
+                  "kwargs": {
+                    "content": "Graph my invoices",
+                    "additional_kwargs": {},
+                    "response_metadata": {},
+                    "id": "889a9cfe-04a8-422f-b801-0db6334316ad"
+                  }
+                },
+                {
+                  "lc": 1,
+                  "type": "constructor",
+                  "id": ["langchain_core", "messages", "AIMessage"],
+                  "kwargs": {
+                    "id": "chatcmpl-mVTuLq4fwaExQ-GZ",
+                    "name": "model",
+                    "content": "",
+                    "additional_kwargs": {
+                      "tool_calls": [
+                        {
+                          "index": 0,
+                          "id": "call_render_0_0",
+                          "type": "function",
+                          "function": { "name": "render", "arguments": "{\"ui\":[\"Graph\"]}" }
+                        }
+                      ]
+                    },
+                    "response_metadata": {
+                      "model_provider": "openai",
+                      "usage": { "prompt_tokens": 93, "completion_tokens": 6, "total_tokens": 99 }
+                    },
+                    "tool_calls": [
+                      {
+                        "name": "render",
+                        "args": { "ui": ["Graph"] },
+                        "id": "call_render_0_0",
+                        "type": "tool_call"
+                      }
+                    ],
+                    "invalid_tool_calls": [],
+                    "usage_metadata": {
+                      "input_tokens": 93,
+                      "output_tokens": 6,
+                      "total_tokens": 99,
+                      "input_token_details": {},
+                      "output_token_details": {}
+                    }
+                  }
+                },
+                {
+                  "lc": 1,
+                  "type": "constructor",
+                  "id": ["langchain_core", "messages", "ToolMessage"],
+                  "kwargs": {
+                    "status": "error",
+                    "content": "Error: invalid_ui: unknown components Graph\n Please fix your mistakes.",
+                    "name": "render",
+                    "tool_call_id": "call_render_0_0",
+                    "additional_kwargs": {},
+                    "response_metadata": {},
+                    "id": "95f705c3-8a30-48e8-b4bc-77431ff92bbe"
+                  }
+                },
+                {
+                  "lc": 1,
+                  "type": "constructor",
+                  "id": ["langchain_core", "messages", "AIMessage"],
+                  "kwargs": {
+                    "id": "chatcmpl-uddkEDlnUqT2XjP9",
+                    "name": "model",
+                    "content": "",
+                    "additional_kwargs": {
+                      "tool_calls": [
+                        {
+                          "index": 0,
+                          "id": "call_render_0_1",
+                          "type": "function",
+                          "function": { "name": "render", "arguments": "{\"ui\":[\"Chart\"]}" }
+                        }
+                      ]
+                    },
+                    "response_metadata": {
+                      "model_provider": "openai",
+                      "usage": { "prompt_tokens": 116, "completion_tokens": 6, "total_tokens": 122 }
+                    },
+                    "tool_calls": [
+                      {
+                        "name": "render",
+                        "args": { "ui": ["Chart"] },
+                        "id": "call_render_0_1",
+                        "type": "tool_call"
+                      }
+                    ],
+                    "invalid_tool_calls": [],
+                    "usage_metadata": {
+                      "input_tokens": 116,
+                      "output_tokens": 6,
+                      "total_tokens": 122,
+                      "input_token_details": {},
+                      "output_token_details": {}
+                    }
+                  }
+                },
+                {
+                  "lc": 1,
+                  "type": "constructor",
+                  "id": ["langchain_core", "messages", "ToolMessage"],
+                  "kwargs": {
+                    "status": "success",
+                    "content": "{\"rendered\":true}",
+                    "tool_call_id": "call_render_0_1",
+                    "name": "render",
+                    "metadata": { "versions": { "@langchain/core": "1.5.7" } },
+                    "additional_kwargs": {},
+                    "response_metadata": {},
+                    "id": "adc230d4-45bd-4a05-b881-bd34ae752370"
+                  }
+                }
+              ],
+              "jumpTo": "end"
+            },
+            "outcome": { "type": "success" }
+          },
+          "phase": "after() answered",
+          "ms": 906
+        }
+      ],
+      "afterCalls": [{ "finalMessage": "" }],
+      "modelRequests": [
+        {
+          "lastMessage": { "role": "user", "content": "Graph my invoices" },
+          "reply": {
+            "toolCalls": [
+              { "id": "call_render_0_0", "name": "render", "arguments": "{\"ui\":[\"Graph\"]}" }
+            ]
+          }
+        },
+        {
+          "lastMessage": {
+            "role": "tool",
+            "content": "Error: invalid_ui: unknown components Graph\n Please fix your mistakes.",
+            "name": "render",
+            "tool_call_id": "call_render_0_0"
+          },
+          "reply": {
+            "toolCalls": [
+              { "id": "call_render_0_1", "name": "render", "arguments": "{\"ui\":[\"Chart\"]}" }
+            ]
+          }
+        }
+      ],
+      "savedLast": "{\"rendered\":true}"
+    }
+  },
+  "edges": {
+    "invalidArguments": {
+      "question": "Plot my invoices",
+      "status": 200,
+      "events": [
+        {
+          "event": { "type": "RUN_STARTED", "threadId": "thread-10", "runId": "run-10" },
+          "phase": "before after()",
+          "ms": 2
+        },
+        {
+          "event": {
+            "type": "TOOL_CALL_START",
+            "toolCallId": "call_render_0_0",
+            "toolCallName": "render"
+          },
+          "phase": "before after()",
+          "ms": 206
+        },
+        {
+          "event": {
+            "type": "TOOL_CALL_ARGS",
+            "toolCallId": "call_render_0_0",
+            "delta": "{\"ui\":5}"
+          },
+          "phase": "before after()",
+          "ms": 206
+        },
+        {
+          "event": { "type": "TOOL_CALL_END", "toolCallId": "call_render_0_0" },
+          "phase": "before after()",
+          "ms": 269
+        },
+        {
+          "event": {
+            "type": "TOOL_CALL_START",
+            "toolCallId": "call_render_0_1",
+            "toolCallName": "render"
+          },
+          "phase": "before after()",
+          "ms": 466
+        },
+        {
+          "event": {
+            "type": "TOOL_CALL_ARGS",
+            "toolCallId": "call_render_0_1",
+            "delta": "{\"ui\":[\"Char"
+          },
+          "phase": "before after()",
+          "ms": 466
+        },
+        {
+          "event": { "type": "TOOL_CALL_ARGS", "toolCallId": "call_render_0_1", "delta": "t\"]}" },
+          "phase": "before after()",
+          "ms": 528
+        },
+        {
+          "event": { "type": "TOOL_CALL_END", "toolCallId": "call_render_0_1" },
+          "phase": "before after()",
+          "ms": 590
+        },
+        {
+          "event": {
+            "type": "TOOL_CALL_RESULT",
+            "messageId": "tr-de9ed7a4-574c-4893-9576-431adc5b1c01",
+            "toolCallId": "call_render_0_1",
+            "content": "{\"lc\":1,\"type\":\"constructor\",\"id\":[\"langchain_core\",\"messages\",\"ToolMessage\"],\"kwargs\":{\"status\":\"success\",\"content\":\"{\\\"rendered\\\":true}\",\"tool_call_id\":\"call_render_0_1\",\"name\":\"render\",\"metadata\":{\"versions\":{\"@langchain/core\":\"1.5.7\"}},\"additional_kwargs\":{},\"response_metadata\":{}}}"
+          },
+          "phase": "before after()",
+          "ms": 593
+        },
+        {
+          "event": {
+            "type": "RUN_FINISHED",
+            "threadId": "thread-10",
+            "runId": "run-10",
+            "result": {
+              "messages": [
+                {
+                  "lc": 1,
+                  "type": "constructor",
+                  "id": ["langchain_core", "messages", "HumanMessage"],
+                  "kwargs": {
+                    "content": "Plot my invoices",
+                    "additional_kwargs": {},
+                    "response_metadata": {},
+                    "id": "751706e5-80cd-4c8b-8b4e-255de108694d"
+                  }
+                },
+                {
+                  "lc": 1,
+                  "type": "constructor",
+                  "id": ["langchain_core", "messages", "AIMessage"],
+                  "kwargs": {
+                    "id": "chatcmpl-sqXnelxFG91TT3E-",
+                    "name": "model",
+                    "content": "",
+                    "additional_kwargs": {
+                      "tool_calls": [
+                        {
+                          "index": 0,
+                          "id": "call_render_0_0",
+                          "type": "function",
+                          "function": { "name": "render", "arguments": "{\"ui\":5}" }
+                        }
+                      ]
+                    },
+                    "response_metadata": {
+                      "model_provider": "openai",
+                      "usage": { "prompt_tokens": 92, "completion_tokens": 4, "total_tokens": 96 }
+                    },
+                    "tool_calls": [
+                      {
+                        "name": "render",
+                        "args": { "ui": 5 },
+                        "id": "call_render_0_0",
+                        "type": "tool_call"
+                      }
+                    ],
+                    "invalid_tool_calls": [],
+                    "usage_metadata": {
+                      "input_tokens": 92,
+                      "output_tokens": 4,
+                      "total_tokens": 96,
+                      "input_token_details": {},
+                      "output_token_details": {}
+                    }
+                  }
+                },
+                {
+                  "lc": 1,
+                  "type": "constructor",
+                  "id": ["langchain_core", "messages", "ToolMessage"],
+                  "kwargs": {
+                    "status": "error",
+                    "content": "Error: Error invoking tool 'render' with kwargs {\"ui\":5} with error: Error: Received tool input did not match expected schema\n\n✖ Invalid input: expected array, received number\n  → at ui\n    at DynamicStructuredTool.call (/app/node_modules/@langchain/core/src/tools/index.ts:252:15)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async baseHandler (/app/node_modules/langchain/src/agents/nodes/ToolNode.ts:407:24)\n    at async wrappedInnerHandler (/app/node_modules/langchain/src/agents/utils.ts:590:20)\n    at async wrapToolCall (file:///app/node_modules/@b4run/langchain/dist/agent-middleware.js:63:24)\n    at async ToolNode.wrappedHandler (/app/node_modules/langchain/src/agents/utils.ts:601:26)\n    at async ToolNode.runTool (/app/node_modules/langchain/src/agents/nodes/ToolNode.ts:466:16)\n    at async ToolNode.run (/app/node_modules/langchain/src/agents/nodes/ToolNode.ts:526:18)\n    at async ToolNode.invoke (/app/node_modules/langchain/src/agents/RunnableCallable.ts:71:25)\n    at async RunnableSequence.invoke (/app/node_modules/@langchain/core/src/runnables/base.ts:2020:25)\n Please fix the error and try again.\n Please fix your mistakes.",
+                    "name": "render",
+                    "tool_call_id": "call_render_0_0",
+                    "additional_kwargs": {},
+                    "response_metadata": {},
+                    "id": "1beeb8c8-1f55-4d07-8254-5329debcd1d6"
+                  }
+                },
+                {
+                  "lc": 1,
+                  "type": "constructor",
+                  "id": ["langchain_core", "messages", "AIMessage"],
+                  "kwargs": {
+                    "id": "chatcmpl-dYi7lTblrbC4MC65",
+                    "name": "model",
+                    "content": "",
+                    "additional_kwargs": {
+                      "tool_calls": [
+                        {
+                          "index": 0,
+                          "id": "call_render_0_1",
+                          "type": "function",
+                          "function": { "name": "render", "arguments": "{\"ui\":[\"Chart\"]}" }
+                        }
+                      ]
+                    },
+                    "response_metadata": {
+                      "model_provider": "openai",
+                      "usage": { "prompt_tokens": 585, "completion_tokens": 6, "total_tokens": 591 }
+                    },
+                    "tool_calls": [
+                      {
+                        "name": "render",
+                        "args": { "ui": ["Chart"] },
+                        "id": "call_render_0_1",
+                        "type": "tool_call"
+                      }
+                    ],
+                    "invalid_tool_calls": [],
+                    "usage_metadata": {
+                      "input_tokens": 585,
+                      "output_tokens": 6,
+                      "total_tokens": 591,
+                      "input_token_details": {},
+                      "output_token_details": {}
+                    }
+                  }
+                },
+                {
+                  "lc": 1,
+                  "type": "constructor",
+                  "id": ["langchain_core", "messages", "ToolMessage"],
+                  "kwargs": {
+                    "status": "success",
+                    "content": "{\"rendered\":true}",
+                    "tool_call_id": "call_render_0_1",
+                    "name": "render",
+                    "metadata": { "versions": { "@langchain/core": "1.5.7" } },
+                    "additional_kwargs": {},
+                    "response_metadata": {},
+                    "id": "52ba6b0d-5f27-4023-b812-23360f11981f"
+                  }
+                }
+              ],
+              "jumpTo": "end"
+            },
+            "outcome": { "type": "success" }
+          },
+          "phase": "after() answered",
+          "ms": 847
+        }
+      ],
+      "afterCalls": [{ "finalMessage": "" }],
+      "modelRequests": [
+        {
+          "lastMessage": { "role": "user", "content": "Plot my invoices" },
+          "reply": {
+            "toolCalls": [{ "id": "call_render_0_0", "name": "render", "arguments": "{\"ui\":5}" }]
+          }
+        },
+        {
+          "lastMessage": {
+            "role": "tool",
+            "content": "Error: Error invoking tool 'render' with kwargs {\"ui\":5} with error: Error: Received tool input did not match expected schema\n\n✖ Invalid input: expected array, received number\n  → at ui\n    at DynamicStructuredTool.call (/app/node_modules/@langchain/core/src/tools/index.ts:252:15)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async baseHandler (/app/node_modules/langchain/src/agents/nodes/ToolNode.ts:407:24)\n    at async wrappedInnerHandler (/app/node_modules/langchain/src/agents/utils.ts:590:20)\n    at async wrapToolCall (file:///app/node_modules/@b4run/langchain/dist/agent-middleware.js:63:24)\n    at async ToolNode.wrappedHandler (/app/node_modules/langchain/src/agents/utils.ts:601:26)\n    at async ToolNode.runTool (/app/node_modules/langchain/src/agents/nodes/ToolNode.ts:466:16)\n    at async ToolNode.run (/app/node_modules/langchain/src/agents/nodes/ToolNode.ts:526:18)\n    at async ToolNode.invoke (/app/node_modules/langchain/src/agents/RunnableCallable.ts:71:25)\n    at async RunnableSequence.invoke (/app/node_modules/@langchain/core/src/runnables/base.ts:2020:25)\n Please fix the error and try again.\n Please fix your mistakes.",
+            "name": "render",
+            "tool_call_id": "call_render_0_0"
+          },
+          "reply": {
+            "toolCalls": [
+              { "id": "call_render_0_1", "name": "render", "arguments": "{\"ui\":[\"Chart\"]}" }
+            ]
+          }
+        }
+      ],
+      "savedLast": "{\"rendered\":true}"
+    },
+    "proseElsewhere": {
+      "question": "Say hello",
+      "status": 200,
+      "events": [
+        {
+          "event": { "type": "RUN_STARTED", "threadId": "thread-11", "runId": "run-11" },
+          "phase": "before after()",
+          "ms": 0
+        },
+        {
+          "event": {
+            "type": "TEXT_MESSAGE_START",
+            "messageId": "msg-97581c51-6e22-4549-9b9f-d6c56b413124",
+            "role": "assistant"
+          },
+          "phase": "after() answered",
+          "ms": 446
+        },
+        {
+          "event": {
+            "type": "TEXT_MESSAGE_CONTENT",
+            "messageId": "msg-97581c51-6e22-4549-9b9f-d6c56b413124",
+            "delta": "Hello there."
+          },
+          "phase": "after() answered",
+          "ms": 446
+        },
+        {
+          "event": {
+            "type": "TEXT_MESSAGE_END",
+            "messageId": "msg-97581c51-6e22-4549-9b9f-d6c56b413124"
+          },
+          "phase": "after() answered",
+          "ms": 446
+        },
+        {
+          "event": {
+            "type": "RUN_FINISHED",
+            "threadId": "thread-11",
+            "runId": "run-11",
+            "result": {
+              "messages": [
+                {
+                  "lc": 1,
+                  "type": "constructor",
+                  "id": ["langchain_core", "messages", "HumanMessage"],
+                  "kwargs": {
+                    "content": "Say hello",
+                    "additional_kwargs": {},
+                    "response_metadata": {},
+                    "id": "b6415b1c-a7e1-4926-91d3-c58cef25934d"
+                  }
+                },
+                {
+                  "lc": 1,
+                  "type": "constructor",
+                  "id": ["langchain_core", "messages", "AIMessage"],
+                  "kwargs": {
+                    "id": "chatcmpl-lTHUILSYc7m6lsSn",
+                    "name": "model",
+                    "content": "Hello there.",
+                    "additional_kwargs": {},
+                    "response_metadata": {
+                      "model_provider": "openai",
+                      "usage": { "prompt_tokens": 91, "completion_tokens": 3, "total_tokens": 94 }
+                    },
+                    "tool_calls": [],
+                    "invalid_tool_calls": [],
+                    "usage_metadata": {
+                      "input_tokens": 91,
+                      "output_tokens": 3,
+                      "total_tokens": 94,
+                      "input_token_details": {},
+                      "output_token_details": {}
+                    }
+                  }
+                }
+              ]
+            },
+            "outcome": { "type": "success" }
+          },
+          "phase": "after() answered",
+          "ms": 446
+        }
+      ],
+      "afterCalls": [{ "finalMessage": "Hello there." }],
+      "modelRequests": [
+        {
+          "lastMessage": { "role": "user", "content": "Say hello" },
+          "reply": { "content": "Hello there." }
+        }
+      ],
+      "savedLast": "Hello there."
+    },
+    "proseHere": {
+      "question": "Say hello",
+      "status": 200,
+      "events": [
+        {
+          "event": { "type": "RUN_STARTED", "threadId": "thread-12", "runId": "run-12" },
+          "phase": "before after()",
+          "ms": 1
+        },
+        {
+          "event": {
+            "type": "RUN_ERROR",
+            "message": "Unexpected token 'H', \"Hello there.\" is not valid JSON"
+          },
+          "phase": "after() running",
+          "ms": 443
+        }
+      ],
+      "afterCalls": [],
+      "modelRequests": [
+        {
+          "lastMessage": { "role": "user", "content": "Say hello" },
+          "reply": { "content": "Hello there." }
+        }
+      ],
+      "savedLast": "Hello there."
+    }
+  }
+}

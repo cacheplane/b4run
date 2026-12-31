@@ -1,11 +1,24 @@
-import { mkdirSync, rmSync, writeFileSync } from "node:fs"
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { fileURLToPath } from "node:url"
+import { compile } from "@mdx-js/mdx"
+import matter from "gray-matter"
+import rehypeSlug from "rehype-slug"
+import remarkGfm from "remark-gfm"
 import { describe, expect, it, vi } from "vitest"
 
-import { WEB_CONTENT_ROOT_ENV } from "../../../lib/content-root"
-import { collectPostTags, loadPostsFromDir, type Post, selectVisiblePosts } from "./post-index"
+import { WEB_CONTENT_ROOT_ENV, webContentRoot } from "../../../lib/content-root"
+import { postAuthor, postKind } from "./post-format"
+import {
+  AUTHORS,
+  collectPostTags,
+  getAuthoredPosts,
+  loadPostsFromDir,
+  type Post,
+  postSections,
+  selectVisiblePosts,
+} from "./post-index"
 
 const FIXTURE_CONTENT_ROOT = fileURLToPath(new URL("./__fixtures__/content", import.meta.url))
 
@@ -48,6 +61,19 @@ author: brian
 
 Release body.
 `
+
+function withFrontmatter(raw: string, line: string): string {
+  return raw.replace("author: brian", `author: brian\n${line}`)
+}
+
+function loadOne(raw: string, filename = "2026-05-12-source-post.mdx"): Post {
+  let post: Post | undefined
+  withFixture({ [filename]: raw }, (dir) => {
+    post = loadPostsFromDir(dir, { includeDrafts: true })[0]
+  })
+  if (!post) throw new Error(`${filename} did not load`)
+  return post
+}
 
 function withFrontmatterSlug(slug: unknown): string {
   return samplePost.replace(
@@ -143,7 +169,9 @@ Scheduled body.
       date: "2026-09-01",
       tags: ["scheduled"],
       type: "post",
+      kind: "explainer",
       author: "brian",
+      sections: [],
       draft: false,
       readingTimeMinutes: 1,
       sourceFile: "2026-09-01-scheduled-post.mdx",
@@ -350,5 +378,109 @@ Body
         }),
       ).toHaveLength(1)
     })
+  })
+
+  it.each([
+    ["kind: tutorial", withFrontmatter(samplePost, "kind: tutorial"), "tutorial", "Tutorial"],
+    ["a release with no kind", sampleRelease, "release", "Release 0.4.0"],
+    ["a plain post", samplePost, "explainer", "Explainer"],
+  ])("reads the kind of %s and labels it", (_name, raw, kind, label) => {
+    const post = loadOne(raw)
+    expect(post.kind).toBe(kind)
+    expect(postKind(post)).toBe(label)
+  })
+
+  it.each([
+    ["an unknown kind", "kind: essay"],
+    ["kind: release without a version", "kind: release"],
+    ["an unknown cover", "cover: nope"],
+    ["a next step with no href", 'next: { label: "x" }'],
+    ["a next step with no label", 'next: { href: "/docs" }'],
+    ["an empty next step", "next:"],
+    ["a lead figure that is not a string", "leadFigure: 3"],
+    ["an empty lead figure", "leadFigure:"],
+  ])("rejects %s, naming the file", (_name, line) => {
+    expect(() => loadOne(withFrontmatter(samplePost, line))).toThrow("2026-05-12-source-post.mdx")
+  })
+
+  it("round-trips cover, next and leadFigure, and omits them when unset", () => {
+    const post = loadOne(
+      withFrontmatter(
+        samplePost,
+        'cover: orbit\nnext: { label: "Read the docs", href: "/docs" }\nleadFigure: route-tree',
+      ),
+    )
+    expect(post.cover).toBe("orbit")
+    expect(post.next).toEqual({ label: "Read the docs", href: "/docs" })
+    expect(post.leadFigure).toBe("route-tree")
+
+    const plain = loadOne(samplePost)
+    for (const key of ["cover", "next", "leadFigure"]) expect(plain).not.toHaveProperty(key)
+  })
+
+  it("gives the author a role, a bio and profile links, and falls back to Brian", () => {
+    const author = postAuthor(loadOne(samplePost))
+    expect(author.role).toBe("Founder, B4.run")
+    expect(author.bio).not.toBe("")
+    expect(author.links).toEqual([
+      { label: "GitHub", href: "https://github.com/blove" },
+      { label: "LinkedIn", href: "https://www.linkedin.com/in/blove" },
+      { label: "X", href: "https://x.com/blovedev" },
+    ])
+    expect(postAuthor({ ...loadOne(samplePost), author: "unknown" })).toBe(AUTHORS.brian)
+  })
+})
+
+interface HastNode {
+  readonly tagName?: string
+  readonly value?: string
+  readonly properties?: { readonly id?: string }
+  readonly children?: readonly HastNode[]
+}
+
+/** The H2s of a body as the site's own Markdown pipeline renders them. */
+async function renderedSections(body: string) {
+  const textOf = ({ value = "", children = [] }: HastNode): string =>
+    value + children.map(textOf).join("")
+  let found: { id: string | undefined; text: string }[] = []
+  await compile(body, {
+    remarkPlugins: [remarkGfm],
+    rehypePlugins: [
+      rehypeSlug,
+      () => (tree: unknown) => {
+        found = ((tree as HastNode).children ?? [])
+          .filter(({ tagName }) => tagName === "h2")
+          .map((node) => ({ id: node.properties?.id, text: textOf(node) }))
+      },
+    ],
+  })
+  return found
+}
+
+describe("postSections", () => {
+  it.each(getAuthoredPosts().map((post) => [post.slug, post] as const))(
+    "gives %s the section ids and texts its page has",
+    async (_slug, { sections, sourceFile }) => {
+      const raw = readFileSync(join(webContentRoot(), "blog", sourceFile), "utf8")
+      expect(sections.length).toBeGreaterThan(0)
+      expect(sections).toEqual(await renderedSections(matter(raw).content))
+    },
+  )
+
+  it.each([
+    ["an H3 alone", "Intro\n\n### Detail\n", []],
+    ["a comment in a code block", "```bash\n## not a heading\n```\n\n## One\n", ["one"]],
+    ["repeated headings", "## One\n\n## One\n", ["one", "one-1"]],
+    ["an H3 before an H2 with the same words", "### One\n\n## One\n", ["one-1"]],
+    [
+      "inline Markdown",
+      "## Run `my_tool` on **every** [route](/docs)\n",
+      ["run-my_tool-on-every-route"],
+    ],
+    ["snake_case and a closing mark", "## Set max_tokens ##\n", ["set-max_tokens"]],
+  ])("matches the page for %s", async (_name, body, ids) => {
+    const sections = postSections(body)
+    expect(sections.map(({ id }) => id)).toEqual(ids)
+    expect(sections).toEqual(await renderedSections(body))
   })
 })

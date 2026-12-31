@@ -4,17 +4,40 @@ import { notFound } from "next/navigation"
 import { ImageResponse } from "next/og"
 import { webContentRoot } from "../../../lib/content-root"
 import { COLOR } from "../../../lib/design-tokens"
-import { formatPostDate } from "../../components/blog/post-format"
-import { getAuthoredPosts, selectVisiblePosts } from "../../components/blog/post-index"
+import { type CoverPalette, coverMotif } from "../../components/blog/PostCover"
+import { coverFor } from "../../components/blog/post-covers"
+import { formatPostDate, postAuthor, postKind } from "../../components/blog/post-format"
+import {
+  AUTHORS,
+  getAuthoredPosts,
+  type Post,
+  selectVisiblePosts,
+} from "../../components/blog/post-index"
 
 // Assets sit beside the content root in both the site build and test workspace.
-const assetRoot = join(webContentRoot(), "..", "public", "brand", "identity")
+const publicRoot = join(webContentRoot(), "..", "public")
+const assetRoot = join(publicRoot, "brand", "identity")
 const font = readFileSync(join(assetRoot, "fonts", "HankenGrotesk-600.ttf"))
 const wordmark = `data:image/svg+xml;base64,${readFileSync(join(assetRoot, "logos", "wordmark-ink.svg")).toString("base64")}`
+// A new author's photo also goes in next.config.ts, under outputFileTracingIncludes.
+const photos = new Map(
+  Object.values(AUTHORS).map(({ avatar }) => [
+    avatar,
+    `data:image/jpeg;base64,${readFileSync(join(publicRoot, avatar)).toString("base64")}`,
+  ]),
+)
+
+const COVER_PALETTE: CoverPalette = {
+  ink: COLOR.ink,
+  panel: COLOR.panel,
+  surface: COLOR.surface,
+  relay: COLOR.relay,
+  tint: COLOR["relay-tint"],
+}
 
 export const contentType = "image/png"
 export const size = { width: 1200, height: 630 }
-export const alt = "B4.run blog post title, type, and publication date"
+export const alt = "B4.run blog post title, author, type, and publication date"
 
 function visiblePosts(currentDate: string, posts = getAuthoredPosts()) {
   return selectVisiblePosts(posts, currentDate)
@@ -33,12 +56,10 @@ export function generateStaticParams() {
   return generateImageParams()
 }
 
-interface BlogImageContent {
-  readonly title: string
-  readonly date: string
-  readonly type: "post" | "release"
-  readonly version?: string
-}
+type BlogImageContent = Pick<
+  Post,
+  "slug" | "title" | "date" | "kind" | "version" | "author" | "cover"
+>
 
 export function titleFontSize(title: string): number {
   if (title.length <= 48) return 84
@@ -47,12 +68,12 @@ export function titleFontSize(title: string): number {
   return 54
 }
 
-export function renderBlogImage(post: BlogImageContent) {
-  const type = post.type === "release" ? `Release ${post.version}` : "Essay"
-  const meta = `${type} · ${formatPostDate(post.date)}`
-  const fontSize = titleFontSize(post.title)
+/** The cover in the top corner beside the wordmark, the title, then the author and the date. */
+export function blogImageCard(post: BlogImageContent) {
+  const author = postAuthor(post)
+  const cover = coverFor(post)
 
-  return new ImageResponse(
+  return (
     <div
       style={{
         width: "100%",
@@ -60,18 +81,40 @@ export function renderBlogImage(post: BlogImageContent) {
         display: "flex",
         flexDirection: "column",
         justifyContent: "space-between",
-        padding: "60px 72px",
+        paddingBottom: 44,
         background: COLOR.page,
         color: COLOR.ink,
         fontFamily: "Hanken Grotesk",
       }}
     >
-      {/* biome-ignore lint/performance/noImgElement: ImageResponse renders the supplied vector wordmark. */}
-      <img src={wordmark} width={190} height={42} alt="b4.run" />
+      <div style={{ display: "flex", justifyContent: "space-between" }}>
+        {/* biome-ignore lint/performance/noImgElement: ImageResponse renders the supplied vector wordmark. */}
+        <img
+          src={wordmark}
+          width={190}
+          height={42}
+          alt="b4.run"
+          style={{ margin: "60px 0 0 72px" }}
+        />
+        <div
+          style={{
+            display: "flex",
+            width: 416,
+            height: 156,
+            borderBottomLeftRadius: 28,
+            overflow: "hidden",
+          }}
+        >
+          <svg width="416" height="156" viewBox="0 0 320 120" aria-hidden="true" data-cover={cover}>
+            {coverMotif(cover, COVER_PALETTE)}
+          </svg>
+        </div>
+      </div>
       <div
         style={{
           display: "flex",
-          fontSize,
+          margin: "0 72px",
+          fontSize: titleFontSize(post.title),
           fontWeight: 600,
           lineHeight: 1.08,
           letterSpacing: "-0.035em",
@@ -88,24 +131,36 @@ export function renderBlogImage(post: BlogImageContent) {
           display: "flex",
           justifyContent: "space-between",
           alignItems: "center",
+          margin: "0 72px",
           borderTop: `1px solid ${COLOR.rule}`,
-          paddingTop: 24,
+          paddingTop: 20,
+          fontSize: 24,
+          color: COLOR["ink-muted"],
         }}
       >
-        <span style={{ fontSize: 24, color: COLOR["ink-muted"] }}>{meta}</span>
-        <div
-          style={{
-            width: 36,
-            height: 36,
-            borderRadius: "50%",
-            background: COLOR.relay,
-            display: "flex",
-          }}
-        />
+        <div style={{ display: "flex", alignItems: "center" }}>
+          {/* biome-ignore lint/performance/noImgElement: ImageResponse renders the embedded photo. */}
+          <img
+            src={photos.get(author.avatar)}
+            width={48}
+            height={48}
+            alt=""
+            style={{ borderRadius: "50%", objectFit: "cover" }}
+          />
+          <span style={{ marginLeft: 16, color: COLOR.ink }}>{author.name}</span>
+          <span style={{ marginLeft: 16 }}>{author.role}</span>
+        </div>
+        <span>{`${postKind(post)} · ${formatPostDate(post.date)}`}</span>
       </div>
-    </div>,
-    { ...size, fonts: [{ name: "Hanken Grotesk", data: font, weight: 600, style: "normal" }] },
+    </div>
   )
+}
+
+export function renderBlogImage(post: BlogImageContent) {
+  return new ImageResponse(blogImageCard(post), {
+    ...size,
+    fonts: [{ name: "Hanken Grotesk", data: font, weight: 600, style: "normal" }],
+  })
 }
 
 export default async function Image({ params }: { params: Promise<{ slug: string }> }) {

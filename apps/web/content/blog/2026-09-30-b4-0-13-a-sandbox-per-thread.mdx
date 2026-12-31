@@ -1,41 +1,35 @@
 ---
 title: "B4.run 0.13: A sandbox per thread"
-description: "Learn what 0.13 adds for threads that need their own environment: per-thread images and permissions, staged workspaces and HTTP reads."
+description: "B4.run 0.13 lets one app run many kinds of job: each thread gets its own image, limits, files and permissions, decided once."
 date: 2026-09-30
 tags: [typescript, agents]
 type: release
 version: 0.13.0
 author: brian
+cover: split
+next:
+  label: Give each thread its own sandbox
+  href: /docs/sandbox#per-thread-sandboxes
 ---
 
-Until now, a B4.run app had one sandbox configuration. Every thread got the same image, the same limits and the same allow-list. That's fine for a chat assistant. It falls apart when each thread is a different job.
+One sandbox configuration for the whole app is fine for a chat assistant. When each thread is a different job, the image, the files and the permissions belong to the thread.
 
-I ran into this building a software factory on B4.run. A controller hands a work order to a worker agent, the worker fixes a bug in its own container, and the controller checks the result. Each work order needs its own repository snapshot, and some need a different toolchain. The controller runs somewhere else, so it can't just drop files onto the worker's disk.
+I ran into this building a software factory on B4.run. A controller hands a work order to a worker agent, the worker fixes a bug in its own container, and the controller checks the result. Each work order needs its own files, and some need a different toolchain.
 
-B4.run 0.13 moves those decisions from the app to the thread. Let's walk through what that looks like.
+Let's give each thread its own sandbox, see who an **Always** answer applies to, and then hand a thread its files from another process. This post covers **B4.run 0.13.0**, on Docker.
 
-## Goals
+## What can a thread decide for itself?
 
-We want each thread to:
-
-1. Run in its own image, with its own resource limits.
-2. Have its own allow-list for the shell and filesystem.
-3. Start from a workspace that another process chose.
-4. Be readable from that other process when the work is done.
-
-If your app gives every thread the same environment, you don't need any of this. Your configuration keeps working as it is, with a few upgrade notes at the end.
-
-## Decide the sandbox per thread
-
-Since 0.10 you could make `sandbox.workspace` a function of the thread, so each thread started from different files. In 0.13, `sandbox.thread` goes further and decides the whole sandbox: workspace, image, policy and permissions.
-
-Here's a builder app where each thread names a target in its metadata:
+Its files, image, limits, network and permissions. Before 0.13, `sandbox.workspace` could already pick each thread's files. The new `sandbox.thread` returns all of them:
 
 ```ts
 // b4.config.ts
+import { config } from "@b4run/cli"
+import { dockerSandbox } from "@b4run/sandbox"
+
 const targets: Record<string, { image: string; memoryMb: number }> = {
-  small: { image: "builder-small:1a2b3c4d5e6f", memoryMb: 1024 },
-  large: { image: "builder-large:6f5e4d3c2b1a", memoryMb: 8192 },
+  small: { image: "node:24-slim", memoryMb: 1024 },
+  large: { image: "node:22-slim", memoryMb: 4096 },
 }
 
 export default config({
@@ -49,7 +43,12 @@ export default config({
       const target = targets[String(metadata.target ?? "")]
       if (!target) throw new Error(`thread ${threadId} names no known target`)
       return {
-        workspace: { source: { directory: "project", include: ["package.json", "src/index.ts"] } },
+        workspace: {
+          source: {
+            directory: "project",
+            include: ["package.json", "src/add.js", "src/add.test.js"],
+          },
+        },
         environment: { image: target.image },
         policy: { resources: { memoryMb: target.memoryMb } },
         permissions: { allow: { bash: ["npm test"] } },
@@ -59,121 +58,205 @@ export default config({
 })
 ```
 
-A few things to note:
+The client names a target when it creates the thread, as `metadata: { target: "small" }`. Metadata is client input, so the resolver looks it up in a table and never uses it as an image name.
 
-1. The resolver runs once, when the thread is first admitted. B4.run records what it returned, so later turns, restarts and readers all see the same sandbox. Changing the resolver never changes a thread that already exists.
-2. `images` on `dockerSandbox()` bounds what a resolver can name. Any other image is refused before a single Docker command runs.
-3. A thread can narrow the app's network, but it can't open a network the app denies. `security` stays the app's.
-4. `sandbox.thread` and `sandbox.workspace` are exclusive, and `b4 check` refuses both together.
+## What if the resolver changes later?
 
-One limit to be upfront about: the Kubernetes provider doesn't have managed workspaces, so it refuses `sandbox.thread`. Per-thread sandboxes are Docker-only for now. The [Sandbox guide](/docs/sandbox#per-thread-sandboxes) has the full rules.
+An existing thread keeps what it has. B4.run calls the resolver at the thread's first run and records what it returned. Later turns read the record.
 
-## Give each thread its own permissions
+<Figure
+  number={1}
+  width="wide"
+  caption="A thread's sandbox is decided once: after the table changes, an existing thread still runs the image and memory limit it was given, and only a new thread gets the new ones."
+>
+  <ThreadSandboxes />
+</Figure>
 
-Did you notice the `permissions` in that resolver? When a resolver returns them, that thread gets its own allow-list in place of the app's.
+For me, this is the part that makes it safe to edit the table while work is in progress. It also means a fix to the table doesn't reach a thread that already ran. Delete that thread and create it again.
 
-Let's quickly review how the two combine:
+The resolver runs at the first *run*, not at the create. Creating a thread with an unknown target succeeds, and its first run fails: `runs/wait` answers `500`, and `runs/stream` answers `200` and ends with the error. To refuse it earlier, check `req.requestedMetadata` in your thread-access policy's `create` handler.
 
-- The thread's `allow` replaces the app's. A thread that sets only `deny` starts with nothing allowed.
-- Denials add up. The app's denials and the thread's both apply, and a denial always wins.
-- The mode stays the app's.
-- An **Always** decision is saved to that thread's record, not to `.b4/permissions.json`. It applies to later turns and subagents of that thread, and it goes away when the thread is deleted.
+The app still controls three things:
 
-Why does this matter? Before, a reviewer clicking **Always** on `npm install` in one thread granted it to every thread in the app. Now that grant stays where it was given. See [Per-thread permissions](/docs/permissions#per-thread-permissions) for the details.
+- `images` bounds what a resolver can name. Any other image is refused before Docker is asked for it.
+- A thread can close its network, but it can't open one the app denies.
+- `security` stays the app's.
 
-## Hand a thread its workspace
+Memory and CPU aren't on that list. A thread's `resources` win over the app's, higher or lower, so keep the ceiling in your table.
 
-So far the worker's own config decides the files. In a factory, the controller should decide, and it may live on another host with no shared filesystem.
+## Who does an Always answer apply to?
 
-`sandbox.stagedWorkspaces` solves that. The creator uploads a content-addressed bundle of files, then names it when it creates the thread:
+The thread it was given in, if your resolver returns `permissions`. In 0.12 it was the whole app: a reviewer who answered **Always** to `npm install` in one thread allowed it in every thread.
+
+<Figure
+  number={2}
+  width="wide"
+  caption="The same Always answer reached every thread in 0.12; in 0.13 a thread with its own permissions keeps the grant to itself, so the next thread asks again."
+>
+  <AlwaysScope />
+</Figure>
+
+If the resolver doesn't return `permissions`, the thread uses the app's lists, and an **Always** is still saved to `.b4/permissions.json` for everyone. Returning `permissions: { allow: {} }` is enough to separate them.
+
+A thread's `allow` replaces the app's, so list everything the thread may run without asking. Denials from both apply.
+
+The grant is there on the thread's next turn, and it's deleted with the thread. See [per-thread permissions](/docs/permissions#per-thread-permissions).
+
+## How does a thread get files from another process?
+
+The creator uploads them, then names them when it creates the thread. In a factory, the controller chooses the files, and it may not share a disk with the worker. Turn on uploads and HTTP reads in the worker's config:
 
 ```ts
 // b4.config.ts
+import { config } from "@b4run/cli"
+import { dockerSandbox } from "@b4run/sandbox"
+
 export default config({
   sandbox: {
-    provider: dockerSandbox({ scope: "my-app", image: "node:24-slim" }),
+    provider: dockerSandbox({ scope: "worker", image: "node:24-slim" }),
+    network: { mode: "deny" },
     stagedWorkspaces: true,
-    thread: async (thread) => {
-      if (!thread.staged) throw new Error("create threads with a staged workspace")
-      return { workspace: thread.staged }
+    workspaceRead: "http",
+    thread: async ({ staged }) => {
+      if (!staged) throw new Error("create threads with a staged workspace")
+      if (staged.environmentLinks.length > 0) throw new Error("no environment links here")
+      return { workspace: staged, permissions: { allow: { bash: ["npm test"] } } }
     },
   },
 })
 ```
 
-```bash
-curl -X PUT "$WORKER/workspace/sources/$DIGEST" -H "authorization: Bearer $TOKEN" --data-binary @source.json
-curl -X POST "$WORKER/threads" -H "authorization: Bearer $TOKEN" \
-  -d '{"metadata":{},"workspace":{"sourceDigest":"'$DIGEST'","environmentLinks":[],"baseline":"git"}}'
-```
-
-Let's break that down:
-
-1. The upload is verified byte for byte against the digest in its path.
-2. The create names that digest. A thread can only name a source that was uploaded, never one stored for another thread.
-3. At the thread's first run, the bytes are verified again and the resolver receives them as `thread.staged`. It can accept them, check them or refuse them.
-
-Handing the staged workspace straight back, as the example does, trusts the creator with more than files. `environmentLinks` can point at any absolute path in the image. If not every creator should choose those, check them in the resolver.
-
-This option also requires a thread-access policy, and `b4 check` refuses it without one. Uploads arrive as a new `workspace.source.put` operation, so turning this on means reviewing your policy's `create` handler. A handler written before 0.13 lets both through unless it checks `req.requestedWorkspace`. The [Thread access guide](/docs/thread-access#workspace-endpoints) shows how to keep one caller from choosing another caller's upload.
-
-## Read the workspace back
-
-The last piece closes the loop. The worker is done, and the controller wants to see what it produced.
-
-Turn on `sandbox.workspaceRead: "http"` and the worker serves a bounded, read-only inventory of a thread's workspace. The client lives in `@b4run/cli/workspace`:
+The controller then needs three calls. `runThread` stands for however you start a run:
 
 ```ts
+// controller.ts
 import { readThreadWorkspace } from "@b4run/cli/workspace"
+import { captureWorkspaceDefinition } from "@b4run/workspace/node"
+import { runThread } from "./run-thread.js"
+
+const worker = "http://localhost:8000"
+const headers = {
+  authorization: `Bearer ${process.env.WORKER_TOKEN}`,
+  "content-type": "application/json",
+}
+
+const { source } = await captureWorkspaceDefinition(process.cwd(), {
+  source: { directory: "project", include: ["package.json", "src/add.js", "src/add.test.js"] },
+})
+const uploaded = await fetch(`${worker}/workspace/sources/${source.digest}`, {
+  method: "PUT",
+  headers,
+  body: JSON.stringify(source),
+})
+if (!uploaded.ok) throw new Error(await uploaded.text())
+
+const created = await fetch(`${worker}/threads`, {
+  method: "POST",
+  headers,
+  body: JSON.stringify({ workspace: { sourceDigest: source.digest } }),
+})
+if (!created.ok) throw new Error(await created.text())
+const { thread_id: threadId } = await created.json()
+await runThread(threadId)
 
 const read = await readThreadWorkspace(
-  "http://worker:4100",
+  worker,
   threadId,
-  { root: "draft", excludeRootDirectories: [".git"] },
-  { headers: { authorization: `Bearer ${token}` }, expectedSourceDigest },
+  { root: "src" },
+  { headers, expectedSourceDigest: source.digest },
 )
-
-read.inspection.files // relative to `root`
+read.inspection.files // { "add.js": "…", "add.test.js": "…" }
 ```
 
-The read happens in a separate, networkless container that mounts the workspace read-only. It holds the thread's run slot, so it never overlaps a turn. Pass `expectedSourceDigest` and the client refuses an answer about a different workspace.
+Here's that exchange, recorded, with one request added: another caller names the same digest. The project's `add` returns `a - b`, and the agent is asked to fix it.
 
-Like staged workspaces, this needs a thread-access policy, which sees the read as the new `thread.workspace` operation.
+<Figure
+  number={3}
+  width="wide"
+  caption="A digest isn't a secret, so naming one isn't enough: the app's policy refuses a caller who didn't upload those files, and the controller gets back a result tied to the digest it sent."
+>
+  <WorkspaceHandover />
+</Figure>
 
-## Smaller things
+The `403` in the second step comes from the app's own policy. B4.run keeps the owner your policy stamps on each upload and passes it back at the create, but the policy has to check it. Neither option starts without a [thread-access policy](/docs/thread-access), so here's the one behind the figure:
 
-A few more changes I think you'll notice.
+```ts
+// src/thread-access.ts
+import { defineThreadAccess, deny, permit, type ThreadAccessRequest } from "@b4run/sdk"
+import { principalOf } from "./auth.js" // yours: headers in, { id } or undefined out
 
-### `editFile` and ranged reads
+const owned = async (req: ThreadAccessRequest) => {
+  const user = await principalOf(req.headers)
+  return user && req.thread?.access?.ownerId === user.id ? permit() : deny()
+}
 
-Workspace agents get an `editFile` tool. It replaces an exact span of text in an existing file, and refuses when the text is missing or appears more than once instead of guessing. `readFile` also accepts `startLine` and `endLine`.
+export default defineThreadAccess({
+  create: async (req) => {
+    const user = await principalOf(req.headers)
+    if (!user) return deny()
+    // The stamp on an upload is kept as its uploader.
+    if (req.operation === "workspace.source.put") return permit({ ownerId: user.id })
+    const uploadedBy = req.requestedWorkspace?.uploadedBy
+    if (uploadedBy && !uploadedBy.some((uploader) => uploader.ownerId === user.id))
+      return deny({ status: 403 })
+    return permit({ ownerId: user.id })
+  },
+  fallback: owned,
+})
+```
 
-Together they steer models away from rewriting a whole large file to change one line, which is how files got truncated. A route that denies `writeFile` loses `editFile` too, so read-only routes stay read-only.
+The bytes are checked against their digest at the upload and again at the thread's first run. The read runs in a separate container with no network and the workspace mounted read-only. Under this policy, another caller who asks for the same read gets a `404`.
 
-### Recordings that match production
+## Also in this release
 
-`b4 eval --record` now refuses to write a fixture that replay would reject, such as a turn with an empty assistant message. You get `Refused to record <eval> › <case>` at record time instead of a confusing replay failure later.
+- **`editFile`.** An agent can [replace an exact span](/docs/workspace#editfile) of a file. It refuses when the text is missing or appears more than once.
+- **Ranged reads.** `readFile` takes [`startLine` and `endLine`](/docs/workspace#the-five-agent-facing-tools).
+- **Recordings.** `b4 eval --record` [refuses to write a fixture](/docs/evals#recording-fixtures-with---record) that replay would reject.
+- **Response schemas in tests.** `createAgentHarness` and `defineEval` accept a [`responseSchema`](/docs/evals), so a recording is made under the constraint production uses.
+- **Batched inspection.** [Reading a workspace](/docs/sandbox#reading-a-threads-workspace-from-another-process) takes a few `docker exec` calls instead of at least one per file.
 
-`createAgentHarness` and `defineEval` also accept a `responseSchema`, so a harness run sends the model the same structured-output constraint a Hashbrown client sends in production. A recording made without it could capture replies production never produces.
+## What still needs care
 
-### Faster workspaces
+**Per-thread sandboxes need Docker.** The Kubernetes provider has no managed workspaces in 0.13, so it can't use `sandbox.thread`.
 
-Inspecting a container workspace used to cost one `docker exec` per file. Batched walks and reads bring 1,214 entries from 143 seconds to about 1 second on Docker, and the Kubernetes backend gets the same treatment. Warm calls on a managed workspace no longer re-verify the entire source bundle each time, which took a 951-file workspace from about 340 ms per call to about 0.1 ms.
+**The image needs Node.** B4.run runs it to unpack the thread's files. It needs Git too if you ask for `baseline: "git"`, which `node:24-slim` doesn't have.
 
-## Upgrade notes
+**The app needs a `workspace/` folder.** An empty one at its root will do, but without it the server won't start.
+
+**`include` lists every file.** A file in the directory that isn't on the list is an error, not a skip.
+
+**A staged workspace can carry more than files.** `environmentLinks` can point at a directory in the image, and the creator chooses the target. The config above refuses them all. If you need some, check each target in the resolver.
+
+**Check your LangGraph version.** 0.13.0 lets npm install a newer LangGraph than it was built with. In our check, separate from the recordings above, answering an approval worked with LangGraph 1.6.1 and failed with `malformed_checkpoint` from 1.7.0.
+
+Pin the version it was built with in your `package.json`:
+
+```json
+{
+  "overrides": { "@langchain/langgraph": "1.4.17" }
+}
+```
+
+That's npm's field; pnpm has its own [`overrides` setting](https://pnpm.io/settings#overrides).
+
+### Upgrade notes
 
 Pin every direct `@b4run/*` dependency to `0.13.0` together, then check these:
 
 1. **Rebuild `node` target apps that have a thread-access policy.** This is a security fix. A built `node` app looked for `src/thread-access.ts` on disk at boot, and a missing file read as "no policy", so every thread endpoint served ungated. The policy is now part of the build, and a missing one stops the server from starting. The `hono` and `vercel` targets already worked this way.
-2. **Unknown `sandbox` keys are refused.** A misspelled key used to be ignored silently. `b4 check`, `b4 build` and startup now reject it.
+2. **Unknown `sandbox` keys are refused.** A misspelled key used to be ignored. `b4 check`, `b4 build` and startup now reject it, and they reject `sandbox.thread` beside `sandbox.workspace`.
 3. **The default sandbox network is plain `{ mode: "allow" }`.** The old default listed the cloud metadata endpoint in a `denylist` that neither provider enforced. Nothing changed at runtime, but the config no longer claims a block that never happened. On a cloud VM, set `network: { mode: "deny" }` or block that endpoint outside B4.run.
 4. **`ThreadAccessRequest.requestedWorkspace` is a new required field**, and `ThreadOperation` gains `"workspace.source.put"` and `"thread.workspace"`. An exhaustive `switch` needs the new cases, and code that builds a request by hand needs `requestedWorkspace: undefined`.
-5. **`POST /threads` refuses a `workspace` field it won't serve** with `400 workspace_not_accepted`, instead of ignoring it.
+5. **Review your policy's `create` handler before you turn on `stagedWorkspaces`.** One written before 0.13 allows uploads, and creates that name one, unless it checks `req.requestedWorkspace`.
+6. **`POST /threads` refuses a `workspace` field it won't serve** with `400 workspace_not_accepted`, instead of ignoring it.
+7. **A route that denies `writeFile` loses `editFile` too**, so read-only routes stay read-only.
 
-Then run `npx b4 verify`, your tests and your evals. The [Upgrading guide](/docs/upgrading) covers the general process.
+Then run `npx b4 verify`, your tests and your evals. The [upgrading guide](/docs/upgrading) covers the general process and what changed after 0.13, including how a policy reads the caller.
 
 ## Conclusion
 
-An app with one sandbox is a great place to start. Once each thread is a different job, the environment belongs to the thread: its image, its limits, its permissions and its files.
+An app with one sandbox is a good place to start. Once each thread is a different job, let the thread own its image, its limits, its files and its permissions. Your resolver decides them once, and B4.run keeps the answer for as long as the thread lives.
 
-0.13 gives you each of those pieces separately, so you can adopt only what you need. Start with `sandbox.thread` if your threads need different toolchains. Add staged workspaces and HTTP reads when another process is choosing the work and checking the result.
+For the system that needed this, read [what is a software factory?](/blog/what-is-a-software-factory) For where a call runs and who may approve it, read [the framework around the agent](/blog/b4-0-8-framework-around-the-agent).
+
+If a thread ends up in a sandbox you didn't expect, [open an issue](https://github.com/cacheplane/b4run/issues) and tell me what the resolver returned.

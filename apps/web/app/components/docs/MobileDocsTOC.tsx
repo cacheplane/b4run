@@ -3,14 +3,21 @@
 import { useEffect, useRef, useState } from "react"
 import { Icon } from "../ui/Icon"
 import { breakable } from "./breakable"
-import { useDocsHeadings } from "./use-docs-headings"
+import { type DocsHeading, useDocsHeadings } from "./use-docs-headings"
 
 /**
  * "On this page" for viewports below xl, where the right-rail TOC is hidden.
  * A native disclosure near the top of the article; picking a heading closes it.
+ * The docs read the outline from the page. A blog post passes its own `sections`,
+ * so the list is in the server's HTML and works without JavaScript.
  */
-export function MobileDocsTOC() {
-  const { headings } = useDocsHeadings()
+export function MobileDocsTOC({
+  sections,
+}: {
+  readonly sections?: readonly Pick<DocsHeading, "id" | "text">[]
+}) {
+  const outline = useDocsHeadings().headings
+  const headings = sections?.map((section) => ({ ...section, level: 2 })) ?? outline
   const detailsRef = useRef<HTMLDetailsElement>(null)
   // Rendered on the server so the title below does not jump when the outline
   // is read after hydration; a page with no headings drops it once known.

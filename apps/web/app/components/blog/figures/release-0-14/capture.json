@@ -1,0 +1,1393 @@
+{
+  "packages": {
+    "@b4run/sdk": "0.14.0",
+    "@b4run/core": "0.14.0",
+    "@b4run/cli": "0.14.0",
+    "@b4run/workspace": "0.14.0",
+    "@b4run/testing": "0.14.0",
+    "@b4run/ag-ui": "0.14.0",
+    "@langchain/langgraph": "1.4.21"
+  },
+  "app": {
+    "package.json": "{\"private\":true,\"type\":\"module\"}",
+    "b4.config.ts": "export default {}\n",
+    "src/app/unlabelled/index.ts": "import { agent } from \"@b4run/sdk\"\n\nexport default agent({\n  model: \"gpt-5.4-mini\",\n  systemPrompt: \"You plan VFR flights.\",\n})\n",
+    "src/app/unlabelled/tools/lookupAirport.ts": "interface Airport {\n  readonly name: string\n  readonly elevationFt: number\n}\n\nconst AIRPORTS: Readonly<Record<string, Airport>> = {\n  KPAO: { name: \"Palo Alto\", elevationFt: 7 },\n  KSBA: { name: \"Santa Barbara\", elevationFt: 14 },\n}\n\n/** Look up an airport by its ICAO identifier. */\nexport default async ({ id }: { readonly id: string }): Promise<Airport> => {\n  const airport = AIRPORTS[id.toUpperCase()]\n  if (!airport) throw new Error(`No airport record for ${id}`)\n  return airport\n}\n",
+    "src/app/planner/index.ts": "import { agent } from \"@b4run/sdk\"\n\nexport default agent({\n  model: \"gpt-5.4-mini\",\n  tools: { approve: [{ tool: \"fileFlightPlan\", allowAlways: false }] },\n  systemPrompt: \"You plan VFR flights.\",\n})\n",
+    "src/app/planner/tools/lookupAirport.ts": "import type { ToolDisplay } from \"@b4run/sdk\"\n\ninterface Airport {\n  readonly name: string\n  readonly elevationFt: number\n}\n\nconst AIRPORTS: Readonly<Record<string, Airport>> = {\n  KPAO: { name: \"Palo Alto\", elevationFt: 7 },\n  KSBA: { name: \"Santa Barbara\", elevationFt: 14 },\n}\n\n/** Look up an airport by its ICAO identifier. */\nexport default async ({ id }: { readonly id: string }): Promise<Airport> => {\n  const airport = AIRPORTS[id.toUpperCase()]\n  if (!airport) throw new Error(`No airport record for ${id}`)\n  return airport\n}\n\nexport const display = {\n  icon: \"web\",\n  running: ({ id }) => `Looking up ${id.toUpperCase()}`,\n  done: ({ id }, airport) =>\n    `Looked up ${id.toUpperCase()} (${airport.name}, field elevation ${airport.elevationFt} ft)`,\n} satisfies ToolDisplay<{ readonly id: string }, Airport>\n",
+    "src/app/planner/tools/fileFlightPlan.ts": "import type { ToolDisplay } from \"@b4run/sdk\"\n\ninterface Plan {\n  readonly aircraft: string\n  readonly from: string\n  readonly to: string\n}\n\n/** Record a flight plan. */\nexport default async (_plan: Plan) => ({ recorded: true })\n\nexport const display = {\n  icon: \"write\",\n  running: ({ aircraft, from, to }) => `File ${aircraft} from ${from} to ${to}`,\n  done: ({ aircraft, from, to }) => `Recorded ${aircraft} from ${from} to ${to}`,\n} satisfies ToolDisplay<Plan>\n"
+  },
+  "prompts": { "lookUp": "Look up KPAO and KSBA", "plan": "Plan KPAO to KSBA and file it" },
+  "labels": {
+    "withoutDisplay": [
+      {
+        "row": "Used lookupAirport 2 times",
+        "status": "done",
+        "steps": [
+          {
+            "tool": "lookupAirport",
+            "status": "done",
+            "row": "Used lookupAirport",
+            "fields": [{ "key": "id", "value": "KPAO" }]
+          },
+          {
+            "tool": "lookupAirport",
+            "status": "done",
+            "row": "Used lookupAirport",
+            "fields": [{ "key": "id", "value": "KSBA" }]
+          }
+        ]
+      }
+    ],
+    "withDisplay": [
+      {
+        "row": "Looked up KPAO and KSBA",
+        "status": "done",
+        "steps": [
+          {
+            "tool": "lookupAirport",
+            "status": "done",
+            "row": "Looked up KPAO (Palo Alto, field elevation 7 ft)",
+            "fields": [{ "key": "id", "value": "KPAO" }]
+          },
+          {
+            "tool": "lookupAirport",
+            "status": "done",
+            "row": "Looked up KSBA (Santa Barbara, field elevation 14 ft)",
+            "fields": [{ "key": "id", "value": "KSBA" }]
+          }
+        ]
+      }
+    ]
+  },
+  "reload": {
+    "serverPids": [39982, 39996],
+    "moments": [
+      {
+        "id": "looking",
+        "events": [
+          {
+            "type": "RUN_STARTED",
+            "threadId": "8c66f148-36eb-4a04-8b9b-9ce278f83e7a",
+            "runId": "bddafc2e-0859-42a0-a07e-42850a991a49",
+            "protocolVersion": "1.0"
+          },
+          {
+            "type": "TOOL_CALL_START",
+            "toolCallId": "call_lookupAirport_0_0",
+            "toolCallName": "lookupAirport",
+            "parentMessageId": "msg-0aceebaf-8d9b-4b4f-85b4-468e57230a6e"
+          },
+          {
+            "type": "TOOL_CALL_ARGS",
+            "toolCallId": "call_lookupAirport_0_0",
+            "delta": "{\"id\":\"KPAO\"}"
+          },
+          { "type": "TOOL_CALL_END", "toolCallId": "call_lookupAirport_0_0" },
+          {
+            "type": "CUSTOM",
+            "name": "b4.step",
+            "value": {
+              "toolCallId": "call_lookupAirport_0_0",
+              "status": "running",
+              "icon": "web",
+              "label": "Looking up KPAO"
+            }
+          }
+        ],
+        "chat": {
+          "items": [
+            {
+              "tool": "lookupAirport",
+              "status": "running",
+              "row": "Looking up KPAO",
+              "fields": [{ "key": "id", "value": "KPAO" }],
+              "steps": []
+            }
+          ],
+          "reply": ""
+        }
+      },
+      {
+        "id": "looked",
+        "events": [
+          {
+            "type": "CUSTOM",
+            "name": "b4.step",
+            "value": {
+              "toolCallId": "call_lookupAirport_0_0",
+              "status": "completed",
+              "icon": "web",
+              "label": "Looked up KPAO (Palo Alto, field elevation 7 ft)"
+            }
+          },
+          {
+            "type": "TOOL_CALL_RESULT",
+            "messageId": "tr-fc62ad80-2880-4972-b4b1-282da50f6ce8",
+            "toolCallId": "call_lookupAirport_0_0",
+            "content": "{\"name\":\"Palo Alto\",\"elevationFt\":7}"
+          },
+          {
+            "type": "TOOL_CALL_START",
+            "toolCallId": "call_lookupAirport_0_1",
+            "toolCallName": "lookupAirport",
+            "parentMessageId": "msg-170eddc2-4a95-40c1-8dfa-13bb32c0fb97"
+          },
+          {
+            "type": "TOOL_CALL_ARGS",
+            "toolCallId": "call_lookupAirport_0_1",
+            "delta": "{\"id\":\"KSBA\"}"
+          },
+          { "type": "TOOL_CALL_END", "toolCallId": "call_lookupAirport_0_1" },
+          {
+            "type": "CUSTOM",
+            "name": "b4.step",
+            "value": {
+              "toolCallId": "call_lookupAirport_0_1",
+              "status": "running",
+              "icon": "web",
+              "label": "Looking up KSBA"
+            }
+          },
+          {
+            "type": "CUSTOM",
+            "name": "b4.step",
+            "value": {
+              "toolCallId": "call_lookupAirport_0_1",
+              "status": "completed",
+              "icon": "web",
+              "label": "Looked up KSBA (Santa Barbara, field elevation 14 ft)"
+            }
+          }
+        ],
+        "chat": {
+          "items": [
+            {
+              "row": "Looked up KPAO and KSBA",
+              "status": "done",
+              "steps": [
+                {
+                  "tool": "lookupAirport",
+                  "status": "done",
+                  "row": "Looked up KPAO (Palo Alto, field elevation 7 ft)",
+                  "fields": [{ "key": "id", "value": "KPAO" }]
+                },
+                {
+                  "tool": "lookupAirport",
+                  "status": "done",
+                  "row": "Looked up KSBA (Santa Barbara, field elevation 14 ft)",
+                  "fields": [{ "key": "id", "value": "KSBA" }]
+                }
+              ]
+            }
+          ],
+          "reply": ""
+        }
+      },
+      {
+        "id": "asking",
+        "events": [
+          {
+            "type": "TOOL_CALL_RESULT",
+            "messageId": "tr-1e169daa-dd0c-4175-84e2-4129b98a2b9a",
+            "toolCallId": "call_lookupAirport_0_1",
+            "content": "{\"name\":\"Santa Barbara\",\"elevationFt\":14}"
+          },
+          {
+            "type": "TOOL_CALL_START",
+            "toolCallId": "call_fileFlightPlan_0_2",
+            "toolCallName": "fileFlightPlan",
+            "parentMessageId": "msg-78cac0b2-74d8-4ae5-8ca6-c46a5c2c61a0"
+          },
+          {
+            "type": "TOOL_CALL_ARGS",
+            "toolCallId": "call_fileFlightPlan_0_2",
+            "delta": "{\"aircraft\":\"N734ST\",\"from\":\"KPAO\",\"to\":\"KSBA\"}"
+          },
+          { "type": "TOOL_CALL_END", "toolCallId": "call_fileFlightPlan_0_2" },
+          {
+            "type": "CUSTOM",
+            "name": "b4.step",
+            "value": {
+              "toolCallId": "call_fileFlightPlan_0_2",
+              "status": "running",
+              "icon": "write",
+              "label": "File N734ST from KPAO to KSBA"
+            }
+          },
+          {
+            "type": "RUN_FINISHED",
+            "threadId": "8c66f148-36eb-4a04-8b9b-9ce278f83e7a",
+            "runId": "bddafc2e-0859-42a0-a07e-42850a991a49",
+            "outcome": {
+              "type": "interrupt",
+              "interrupts": [
+                {
+                  "id": "perm-1798757345086-y3z9lv",
+                  "reason": "tool",
+                  "toolCallId": "call_fileFlightPlan_0_2",
+                  "metadata": {
+                    "interruptId": "perm-1798757345086-y3z9lv",
+                    "type": "permission-request",
+                    "kind": "tool",
+                    "allowAlways": false,
+                    "toolCallId": "call_fileFlightPlan_0_2",
+                    "step": { "icon": "write", "label": "File N734ST from KPAO to KSBA" },
+                    "detail": {
+                      "toolName": "fileFlightPlan",
+                      "argsPreview": "{\"aircraft\":\"N734ST\",\"from\":\"KPAO\",\"to\":\"KSBA\"}",
+                      "suggestedPattern": "fileFlightPlan"
+                    }
+                  },
+                  "responseSchema": { "type": "string", "enum": ["once", "deny"] }
+                }
+              ]
+            },
+            "usage": [
+              {
+                "provider": "openai",
+                "model": "gpt-5.4-mini",
+                "inputTokens": 67,
+                "outputTokens": 30,
+                "totalTokens": 97
+              }
+            ]
+          }
+        ],
+        "chat": {
+          "items": [
+            {
+              "row": "Looked up KPAO and KSBA",
+              "status": "done",
+              "steps": [
+                {
+                  "tool": "lookupAirport",
+                  "status": "done",
+                  "row": "Looked up KPAO (Palo Alto, field elevation 7 ft)",
+                  "fields": [{ "key": "id", "value": "KPAO" }]
+                },
+                {
+                  "tool": "lookupAirport",
+                  "status": "done",
+                  "row": "Looked up KSBA (Santa Barbara, field elevation 14 ft)",
+                  "fields": [{ "key": "id", "value": "KSBA" }]
+                }
+              ]
+            },
+            {
+              "tool": "fileFlightPlan",
+              "status": "awaiting",
+              "row": "File N734ST from KPAO to KSBA",
+              "fields": [
+                { "key": "aircraft", "value": "N734ST" },
+                { "key": "from", "value": "KPAO" },
+                { "key": "to", "value": "KSBA" }
+              ],
+              "steps": []
+            }
+          ],
+          "approval": {
+            "title": "The agent wants to file N734ST from KPAO to KSBA",
+            "rows": [
+              { "key": "aircraft", "value": "N734ST" },
+              { "key": "from", "value": "KPAO" },
+              { "key": "to", "value": "KSBA" }
+            ],
+            "offersAlways": false
+          },
+          "reply": ""
+        }
+      },
+      { "id": "reloaded", "events": [], "chat": { "items": [], "reply": "" } },
+      {
+        "id": "restored",
+        "events": [
+          {
+            "type": "RUN_STARTED",
+            "threadId": "8c66f148-36eb-4a04-8b9b-9ce278f83e7a",
+            "runId": "b37f2b02-c355-4c40-93d5-6d85c06212fb",
+            "protocolVersion": "1.0",
+            "input": {
+              "threadId": "8c66f148-36eb-4a04-8b9b-9ce278f83e7a",
+              "runId": "b37f2b02-c355-4c40-93d5-6d85c06212fb",
+              "messages": [
+                {
+                  "id": "b37f2b02-c355-4c40-93d5-6d85c06212fb",
+                  "role": "user",
+                  "content": "Plan KPAO to KSBA and file it"
+                }
+              ],
+              "tools": [],
+              "context": [],
+              "state": {},
+              "forwardedProps": {}
+            },
+            "timestamp": 1798757345065
+          },
+          {
+            "type": "TOOL_CALL_START",
+            "toolCallId": "call_lookupAirport_0_0",
+            "toolCallName": "lookupAirport",
+            "parentMessageId": "chatcmpl-_r8UOSPTFb_4QbX0",
+            "timestamp": 1798757345071
+          },
+          {
+            "type": "TOOL_CALL_ARGS",
+            "toolCallId": "call_lookupAirport_0_0",
+            "delta": "{\"id\":\"KPAO\"}",
+            "timestamp": 1798757345071
+          },
+          {
+            "type": "TOOL_CALL_END",
+            "toolCallId": "call_lookupAirport_0_0",
+            "timestamp": 1798757345071
+          },
+          {
+            "type": "CUSTOM",
+            "name": "b4.step",
+            "value": {
+              "toolCallId": "call_lookupAirport_0_0",
+              "status": "completed",
+              "icon": "web",
+              "label": "Looked up KPAO (Palo Alto, field elevation 7 ft)"
+            },
+            "timestamp": 1798757345071
+          },
+          {
+            "type": "TOOL_CALL_RESULT",
+            "toolCallId": "call_lookupAirport_0_0",
+            "messageId": "tr:94d3332c-dad9-4fb3-b155-f9ae766163c5",
+            "content": "{\"name\":\"Palo Alto\",\"elevationFt\":7}",
+            "timestamp": 1798757345071
+          },
+          {
+            "type": "TOOL_CALL_START",
+            "toolCallId": "call_lookupAirport_0_1",
+            "toolCallName": "lookupAirport",
+            "parentMessageId": "chatcmpl-2r7cG_4LlisnJ3bS",
+            "timestamp": 1798757345078
+          },
+          {
+            "type": "TOOL_CALL_ARGS",
+            "toolCallId": "call_lookupAirport_0_1",
+            "delta": "{\"id\":\"KSBA\"}",
+            "timestamp": 1798757345078
+          },
+          {
+            "type": "TOOL_CALL_END",
+            "toolCallId": "call_lookupAirport_0_1",
+            "timestamp": 1798757345078
+          },
+          {
+            "type": "CUSTOM",
+            "name": "b4.step",
+            "value": {
+              "toolCallId": "call_lookupAirport_0_1",
+              "status": "completed",
+              "icon": "web",
+              "label": "Looked up KSBA (Santa Barbara, field elevation 14 ft)"
+            },
+            "timestamp": 1798757345079
+          },
+          {
+            "type": "TOOL_CALL_RESULT",
+            "toolCallId": "call_lookupAirport_0_1",
+            "messageId": "tr:db83ea58-2f64-49e4-b258-2e57a981f983",
+            "content": "{\"name\":\"Santa Barbara\",\"elevationFt\":14}",
+            "timestamp": 1798757345079
+          },
+          {
+            "type": "TOOL_CALL_START",
+            "toolCallId": "call_fileFlightPlan_0_2",
+            "toolCallName": "fileFlightPlan",
+            "parentMessageId": "chatcmpl-4lL2FN26LptgKKct",
+            "timestamp": 1798757345085
+          },
+          {
+            "type": "TOOL_CALL_ARGS",
+            "toolCallId": "call_fileFlightPlan_0_2",
+            "delta": "{\"aircraft\":\"N734ST\",\"from\":\"KPAO\",\"to\":\"KSBA\"}",
+            "timestamp": 1798757345085
+          },
+          {
+            "type": "TOOL_CALL_END",
+            "toolCallId": "call_fileFlightPlan_0_2",
+            "timestamp": 1798757345085
+          },
+          {
+            "type": "CUSTOM",
+            "name": "b4.step",
+            "value": {
+              "toolCallId": "call_fileFlightPlan_0_2",
+              "status": "running",
+              "icon": "write",
+              "label": "File N734ST from KPAO to KSBA"
+            },
+            "timestamp": 1798757345085
+          },
+          {
+            "type": "RUN_FINISHED",
+            "threadId": "8c66f148-36eb-4a04-8b9b-9ce278f83e7a",
+            "runId": "b37f2b02-c355-4c40-93d5-6d85c06212fb",
+            "outcome": {
+              "type": "interrupt",
+              "interrupts": [
+                {
+                  "id": "perm-1798757345086-y3z9lv",
+                  "reason": "tool",
+                  "toolCallId": "call_fileFlightPlan_0_2",
+                  "metadata": {
+                    "interruptId": "perm-1798757345086-y3z9lv",
+                    "type": "permission-request",
+                    "kind": "tool",
+                    "allowAlways": false,
+                    "toolCallId": "call_fileFlightPlan_0_2",
+                    "step": { "icon": "write", "label": "File N734ST from KPAO to KSBA" },
+                    "detail": {
+                      "toolName": "fileFlightPlan",
+                      "argsPreview": "{\"aircraft\":\"N734ST\",\"from\":\"KPAO\",\"to\":\"KSBA\"}",
+                      "suggestedPattern": "fileFlightPlan"
+                    }
+                  },
+                  "responseSchema": { "type": "string", "enum": ["once", "deny"] }
+                }
+              ]
+            },
+            "timestamp": 1798757345085
+          }
+        ],
+        "chat": {
+          "items": [
+            {
+              "row": "Looked up KPAO and KSBA",
+              "status": "done",
+              "steps": [
+                {
+                  "tool": "lookupAirport",
+                  "status": "done",
+                  "row": "Looked up KPAO (Palo Alto, field elevation 7 ft)",
+                  "fields": [{ "key": "id", "value": "KPAO" }]
+                },
+                {
+                  "tool": "lookupAirport",
+                  "status": "done",
+                  "row": "Looked up KSBA (Santa Barbara, field elevation 14 ft)",
+                  "fields": [{ "key": "id", "value": "KSBA" }]
+                }
+              ]
+            },
+            {
+              "tool": "fileFlightPlan",
+              "status": "awaiting",
+              "row": "File N734ST from KPAO to KSBA",
+              "fields": [
+                { "key": "aircraft", "value": "N734ST" },
+                { "key": "from", "value": "KPAO" },
+                { "key": "to", "value": "KSBA" }
+              ],
+              "steps": []
+            }
+          ],
+          "approval": {
+            "title": "The agent wants to file N734ST from KPAO to KSBA",
+            "rows": [
+              { "key": "aircraft", "value": "N734ST" },
+              { "key": "from", "value": "KPAO" },
+              { "key": "to", "value": "KSBA" }
+            ],
+            "offersAlways": false
+          },
+          "reply": ""
+        }
+      },
+      {
+        "id": "allowed",
+        "events": [
+          {
+            "type": "RUN_STARTED",
+            "threadId": "8c66f148-36eb-4a04-8b9b-9ce278f83e7a",
+            "runId": "f41e58e2-c33d-4ab8-bdfc-2452448f0bcc",
+            "protocolVersion": "1.0"
+          },
+          {
+            "type": "CUSTOM",
+            "name": "b4.step",
+            "value": {
+              "toolCallId": "call_fileFlightPlan_0_2",
+              "status": "running",
+              "icon": "write",
+              "label": "File N734ST from KPAO to KSBA"
+            }
+          },
+          {
+            "type": "CUSTOM",
+            "name": "b4.step",
+            "value": {
+              "toolCallId": "call_fileFlightPlan_0_2",
+              "status": "completed",
+              "icon": "write",
+              "label": "Recorded N734ST from KPAO to KSBA"
+            }
+          },
+          {
+            "type": "TOOL_CALL_START",
+            "toolCallId": "call_fileFlightPlan_0_2",
+            "toolCallName": "fileFlightPlan",
+            "parentMessageId": "msg-8aa42537-abbe-4310-a4ca-7f922f9b028c"
+          },
+          {
+            "type": "TOOL_CALL_ARGS",
+            "toolCallId": "call_fileFlightPlan_0_2",
+            "delta": "{\"aircraft\":\"N734ST\",\"from\":\"KPAO\",\"to\":\"KSBA\"}"
+          },
+          { "type": "TOOL_CALL_END", "toolCallId": "call_fileFlightPlan_0_2" },
+          {
+            "type": "TOOL_CALL_RESULT",
+            "messageId": "tr-02a6f826-153f-4751-9e08-c60c792bcb5e",
+            "toolCallId": "call_fileFlightPlan_0_2",
+            "content": "{\"recorded\":true}"
+          },
+          {
+            "type": "TEXT_MESSAGE_START",
+            "messageId": "msg-494b0098-04c6-45ac-8ad1-c88af7f388ab",
+            "role": "assistant"
+          },
+          {
+            "type": "TEXT_MESSAGE_CONTENT",
+            "messageId": "msg-494b0098-04c6-45ac-8ad1-c88af7f388ab",
+            "delta": "The flight plan is recorded."
+          },
+          { "type": "TEXT_MESSAGE_END", "messageId": "msg-494b0098-04c6-45ac-8ad1-c88af7f388ab" },
+          {
+            "type": "RUN_FINISHED",
+            "threadId": "8c66f148-36eb-4a04-8b9b-9ce278f83e7a",
+            "runId": "f41e58e2-c33d-4ab8-bdfc-2452448f0bcc",
+            "result": {
+              "messages": [
+                {
+                  "lc": 1,
+                  "type": "constructor",
+                  "id": ["langchain_core", "messages", "HumanMessage"],
+                  "kwargs": {
+                    "content": "Plan KPAO to KSBA and file it",
+                    "additional_kwargs": {},
+                    "response_metadata": {},
+                    "id": "b37f2b02-c355-4c40-93d5-6d85c06212fb"
+                  }
+                },
+                {
+                  "lc": 1,
+                  "type": "constructor",
+                  "id": ["langchain_core", "messages", "AIMessageChunk"],
+                  "kwargs": {
+                    "content": "",
+                    "additional_kwargs": {
+                      "tool_calls": [
+                        {
+                          "index": 0,
+                          "id": "call_lookupAirport_0_0",
+                          "type": "function",
+                          "function": { "name": "lookupAirport", "arguments": "{\"id\":\"KPAO\"}" }
+                        }
+                      ]
+                    },
+                    "response_metadata": {
+                      "model_provider": "openai",
+                      "usage": { "prompt_tokens": 13, "completion_tokens": 7, "total_tokens": 20 }
+                    },
+                    "tool_call_chunks": [
+                      {
+                        "name": "lookupAirport",
+                        "args": "{\"id\":\"KPAO\"}",
+                        "id": "call_lookupAirport_0_0",
+                        "index": 0,
+                        "type": "tool_call_chunk"
+                      }
+                    ],
+                    "tool_calls": [
+                      {
+                        "name": "lookupAirport",
+                        "args": { "id": "KPAO" },
+                        "id": "call_lookupAirport_0_0",
+                        "type": "tool_call"
+                      }
+                    ],
+                    "id": "chatcmpl-_r8UOSPTFb_4QbX0",
+                    "usage_metadata": {
+                      "input_tokens": 13,
+                      "output_tokens": 7,
+                      "total_tokens": 20,
+                      "input_token_details": {},
+                      "output_token_details": {}
+                    },
+                    "invalid_tool_calls": [],
+                    "name": "model"
+                  }
+                },
+                {
+                  "lc": 1,
+                  "type": "constructor",
+                  "id": ["langchain_core", "messages", "ToolMessage"],
+                  "kwargs": {
+                    "tool_call_id": "call_lookupAirport_0_0",
+                    "name": "lookupAirport",
+                    "status": "success",
+                    "additional_kwargs": {
+                      "b4_step": {
+                        "status": "completed",
+                        "icon": "web",
+                        "label": "Looked up KPAO (Palo Alto, field elevation 7 ft)",
+                        "startedAt": "2026-12-31T22:49:05.071Z",
+                        "settledAt": "2026-12-31T22:49:05.071Z"
+                      }
+                    },
+                    "content": "{\"name\":\"Palo Alto\",\"elevationFt\":7}",
+                    "response_metadata": {},
+                    "id": "94d3332c-dad9-4fb3-b155-f9ae766163c5"
+                  }
+                },
+                {
+                  "lc": 1,
+                  "type": "constructor",
+                  "id": ["langchain_core", "messages", "AIMessageChunk"],
+                  "kwargs": {
+                    "content": "",
+                    "additional_kwargs": {
+                      "tool_calls": [
+                        {
+                          "index": 0,
+                          "id": "call_lookupAirport_0_1",
+                          "type": "function",
+                          "function": { "name": "lookupAirport", "arguments": "{\"id\":\"KSBA\"}" }
+                        }
+                      ]
+                    },
+                    "response_metadata": {
+                      "model_provider": "openai",
+                      "usage": { "prompt_tokens": 22, "completion_tokens": 7, "total_tokens": 29 }
+                    },
+                    "tool_call_chunks": [
+                      {
+                        "name": "lookupAirport",
+                        "args": "{\"id\":\"KSBA\"}",
+                        "id": "call_lookupAirport_0_1",
+                        "index": 0,
+                        "type": "tool_call_chunk"
+                      }
+                    ],
+                    "tool_calls": [
+                      {
+                        "name": "lookupAirport",
+                        "args": { "id": "KSBA" },
+                        "id": "call_lookupAirport_0_1",
+                        "type": "tool_call"
+                      }
+                    ],
+                    "id": "chatcmpl-2r7cG_4LlisnJ3bS",
+                    "usage_metadata": {
+                      "input_tokens": 22,
+                      "output_tokens": 7,
+                      "total_tokens": 29,
+                      "input_token_details": {},
+                      "output_token_details": {}
+                    },
+                    "invalid_tool_calls": [],
+                    "name": "model"
+                  }
+                },
+                {
+                  "lc": 1,
+                  "type": "constructor",
+                  "id": ["langchain_core", "messages", "ToolMessage"],
+                  "kwargs": {
+                    "tool_call_id": "call_lookupAirport_0_1",
+                    "name": "lookupAirport",
+                    "status": "success",
+                    "additional_kwargs": {
+                      "b4_step": {
+                        "status": "completed",
+                        "icon": "web",
+                        "label": "Looked up KSBA (Santa Barbara, field elevation 14 ft)",
+                        "startedAt": "2026-12-31T22:49:05.079Z",
+                        "settledAt": "2026-12-31T22:49:05.079Z"
+                      }
+                    },
+                    "content": "{\"name\":\"Santa Barbara\",\"elevationFt\":14}",
+                    "response_metadata": {},
+                    "id": "db83ea58-2f64-49e4-b258-2e57a981f983"
+                  }
+                },
+                {
+                  "lc": 1,
+                  "type": "constructor",
+                  "id": ["langchain_core", "messages", "AIMessageChunk"],
+                  "kwargs": {
+                    "content": "",
+                    "additional_kwargs": {
+                      "tool_calls": [
+                        {
+                          "index": 0,
+                          "id": "call_fileFlightPlan_0_2",
+                          "type": "function",
+                          "function": {
+                            "name": "fileFlightPlan",
+                            "arguments": "{\"aircraft\":\"N734ST\",\"from\":\"KPAO\",\"to\":\"KSBA\"}"
+                          }
+                        }
+                      ]
+                    },
+                    "response_metadata": {
+                      "model_provider": "openai",
+                      "usage": { "prompt_tokens": 32, "completion_tokens": 16, "total_tokens": 48 }
+                    },
+                    "tool_call_chunks": [
+                      {
+                        "name": "fileFlightPlan",
+                        "args": "{\"aircraft\":\"N734ST\",\"from\":\"KPAO\",\"to\":\"KSBA\"}",
+                        "id": "call_fileFlightPlan_0_2",
+                        "index": 0,
+                        "type": "tool_call_chunk"
+                      }
+                    ],
+                    "tool_calls": [
+                      {
+                        "name": "fileFlightPlan",
+                        "args": { "aircraft": "N734ST", "from": "KPAO", "to": "KSBA" },
+                        "id": "call_fileFlightPlan_0_2",
+                        "type": "tool_call"
+                      }
+                    ],
+                    "id": "chatcmpl-4lL2FN26LptgKKct",
+                    "usage_metadata": {
+                      "input_tokens": 32,
+                      "output_tokens": 16,
+                      "total_tokens": 48,
+                      "input_token_details": {},
+                      "output_token_details": {}
+                    },
+                    "invalid_tool_calls": [],
+                    "name": "model"
+                  }
+                },
+                {
+                  "lc": 1,
+                  "type": "constructor",
+                  "id": ["langchain_core", "messages", "ToolMessage"],
+                  "kwargs": {
+                    "tool_call_id": "call_fileFlightPlan_0_2",
+                    "name": "fileFlightPlan",
+                    "status": "success",
+                    "additional_kwargs": {
+                      "b4_step": {
+                        "status": "completed",
+                        "icon": "write",
+                        "label": "Recorded N734ST from KPAO to KSBA",
+                        "startedAt": "2026-12-31T22:49:07.284Z",
+                        "settledAt": "2026-12-31T22:49:07.284Z",
+                        "decision": "once"
+                      }
+                    },
+                    "content": "{\"recorded\":true}",
+                    "response_metadata": {},
+                    "id": "6c690f54-1b89-47c9-a82e-fde2c8aef989"
+                  }
+                },
+                {
+                  "lc": 1,
+                  "type": "constructor",
+                  "id": ["langchain_core", "messages", "AIMessageChunk"],
+                  "kwargs": {
+                    "content": "The flight plan is recorded.",
+                    "additional_kwargs": {},
+                    "response_metadata": {
+                      "model_provider": "openai",
+                      "usage": { "prompt_tokens": 36, "completion_tokens": 7, "total_tokens": 43 }
+                    },
+                    "tool_call_chunks": [],
+                    "tool_calls": [],
+                    "id": "chatcmpl--wKbLnbfFAadksY5",
+                    "usage_metadata": {
+                      "input_tokens": 36,
+                      "output_tokens": 7,
+                      "total_tokens": 43,
+                      "input_token_details": {},
+                      "output_token_details": {}
+                    },
+                    "invalid_tool_calls": [],
+                    "name": "model"
+                  }
+                }
+              ]
+            },
+            "outcome": { "type": "success" },
+            "usage": [
+              {
+                "provider": "openai",
+                "model": "gpt-5.4-mini",
+                "inputTokens": 36,
+                "outputTokens": 7,
+                "totalTokens": 43
+              }
+            ]
+          }
+        ],
+        "chat": {
+          "items": [
+            {
+              "row": "Looked up KPAO and KSBA",
+              "status": "done",
+              "steps": [
+                {
+                  "tool": "lookupAirport",
+                  "status": "done",
+                  "row": "Looked up KPAO (Palo Alto, field elevation 7 ft)",
+                  "fields": [{ "key": "id", "value": "KPAO" }]
+                },
+                {
+                  "tool": "lookupAirport",
+                  "status": "done",
+                  "row": "Looked up KSBA (Santa Barbara, field elevation 14 ft)",
+                  "fields": [{ "key": "id", "value": "KSBA" }]
+                }
+              ]
+            },
+            {
+              "tool": "fileFlightPlan",
+              "status": "done",
+              "row": "Recorded N734ST from KPAO to KSBA",
+              "fields": [
+                { "key": "aircraft", "value": "N734ST" },
+                { "key": "from", "value": "KPAO" },
+                { "key": "to", "value": "KSBA" }
+              ],
+              "steps": []
+            }
+          ],
+          "reply": "The flight plan is recorded."
+        }
+      }
+    ],
+    "replay": {
+      "threadId": "8c66f148-36eb-4a04-8b9b-9ce278f83e7a",
+      "status": "interrupted",
+      "events": [
+        {
+          "type": "RUN_STARTED",
+          "threadId": "8c66f148-36eb-4a04-8b9b-9ce278f83e7a",
+          "runId": "b37f2b02-c355-4c40-93d5-6d85c06212fb",
+          "protocolVersion": "1.0",
+          "input": {
+            "threadId": "8c66f148-36eb-4a04-8b9b-9ce278f83e7a",
+            "runId": "b37f2b02-c355-4c40-93d5-6d85c06212fb",
+            "messages": [
+              {
+                "id": "b37f2b02-c355-4c40-93d5-6d85c06212fb",
+                "role": "user",
+                "content": "Plan KPAO to KSBA and file it"
+              }
+            ],
+            "tools": [],
+            "context": [],
+            "state": {},
+            "forwardedProps": {}
+          },
+          "timestamp": 1798757345065
+        },
+        {
+          "type": "TOOL_CALL_START",
+          "toolCallId": "call_lookupAirport_0_0",
+          "toolCallName": "lookupAirport",
+          "parentMessageId": "chatcmpl-_r8UOSPTFb_4QbX0",
+          "timestamp": 1798757345071
+        },
+        {
+          "type": "TOOL_CALL_ARGS",
+          "toolCallId": "call_lookupAirport_0_0",
+          "delta": "{\"id\":\"KPAO\"}",
+          "timestamp": 1798757345071
+        },
+        {
+          "type": "TOOL_CALL_END",
+          "toolCallId": "call_lookupAirport_0_0",
+          "timestamp": 1798757345071
+        },
+        {
+          "type": "CUSTOM",
+          "name": "b4.step",
+          "value": {
+            "toolCallId": "call_lookupAirport_0_0",
+            "status": "completed",
+            "icon": "web",
+            "label": "Looked up KPAO (Palo Alto, field elevation 7 ft)"
+          },
+          "timestamp": 1798757345071
+        },
+        {
+          "type": "TOOL_CALL_RESULT",
+          "toolCallId": "call_lookupAirport_0_0",
+          "messageId": "tr:94d3332c-dad9-4fb3-b155-f9ae766163c5",
+          "content": "{\"name\":\"Palo Alto\",\"elevationFt\":7}",
+          "timestamp": 1798757345071
+        },
+        {
+          "type": "TOOL_CALL_START",
+          "toolCallId": "call_lookupAirport_0_1",
+          "toolCallName": "lookupAirport",
+          "parentMessageId": "chatcmpl-2r7cG_4LlisnJ3bS",
+          "timestamp": 1798757345078
+        },
+        {
+          "type": "TOOL_CALL_ARGS",
+          "toolCallId": "call_lookupAirport_0_1",
+          "delta": "{\"id\":\"KSBA\"}",
+          "timestamp": 1798757345078
+        },
+        {
+          "type": "TOOL_CALL_END",
+          "toolCallId": "call_lookupAirport_0_1",
+          "timestamp": 1798757345078
+        },
+        {
+          "type": "CUSTOM",
+          "name": "b4.step",
+          "value": {
+            "toolCallId": "call_lookupAirport_0_1",
+            "status": "completed",
+            "icon": "web",
+            "label": "Looked up KSBA (Santa Barbara, field elevation 14 ft)"
+          },
+          "timestamp": 1798757345079
+        },
+        {
+          "type": "TOOL_CALL_RESULT",
+          "toolCallId": "call_lookupAirport_0_1",
+          "messageId": "tr:db83ea58-2f64-49e4-b258-2e57a981f983",
+          "content": "{\"name\":\"Santa Barbara\",\"elevationFt\":14}",
+          "timestamp": 1798757345079
+        },
+        {
+          "type": "TOOL_CALL_START",
+          "toolCallId": "call_fileFlightPlan_0_2",
+          "toolCallName": "fileFlightPlan",
+          "parentMessageId": "chatcmpl-4lL2FN26LptgKKct",
+          "timestamp": 1798757345085
+        },
+        {
+          "type": "TOOL_CALL_ARGS",
+          "toolCallId": "call_fileFlightPlan_0_2",
+          "delta": "{\"aircraft\":\"N734ST\",\"from\":\"KPAO\",\"to\":\"KSBA\"}",
+          "timestamp": 1798757345085
+        },
+        {
+          "type": "TOOL_CALL_END",
+          "toolCallId": "call_fileFlightPlan_0_2",
+          "timestamp": 1798757345085
+        },
+        {
+          "type": "CUSTOM",
+          "name": "b4.step",
+          "value": {
+            "toolCallId": "call_fileFlightPlan_0_2",
+            "status": "running",
+            "icon": "write",
+            "label": "File N734ST from KPAO to KSBA"
+          },
+          "timestamp": 1798757345085
+        },
+        {
+          "type": "RUN_FINISHED",
+          "threadId": "8c66f148-36eb-4a04-8b9b-9ce278f83e7a",
+          "runId": "b37f2b02-c355-4c40-93d5-6d85c06212fb",
+          "outcome": {
+            "type": "interrupt",
+            "interrupts": [
+              {
+                "id": "perm-1798757345086-y3z9lv",
+                "reason": "tool",
+                "toolCallId": "call_fileFlightPlan_0_2",
+                "metadata": {
+                  "interruptId": "perm-1798757345086-y3z9lv",
+                  "type": "permission-request",
+                  "kind": "tool",
+                  "allowAlways": false,
+                  "toolCallId": "call_fileFlightPlan_0_2",
+                  "step": { "icon": "write", "label": "File N734ST from KPAO to KSBA" },
+                  "detail": {
+                    "toolName": "fileFlightPlan",
+                    "argsPreview": "{\"aircraft\":\"N734ST\",\"from\":\"KPAO\",\"to\":\"KSBA\"}",
+                    "suggestedPattern": "fileFlightPlan"
+                  }
+                },
+                "responseSchema": { "type": "string", "enum": ["once", "deny"] }
+              }
+            ]
+          },
+          "timestamp": 1798757345085
+        }
+      ],
+      "warnings": [],
+      "truncated": false
+    },
+    "replayAfterRestart": {
+      "threadId": "8c66f148-36eb-4a04-8b9b-9ce278f83e7a",
+      "status": "interrupted",
+      "events": [
+        {
+          "type": "RUN_STARTED",
+          "threadId": "8c66f148-36eb-4a04-8b9b-9ce278f83e7a",
+          "runId": "b37f2b02-c355-4c40-93d5-6d85c06212fb",
+          "protocolVersion": "1.0",
+          "input": {
+            "threadId": "8c66f148-36eb-4a04-8b9b-9ce278f83e7a",
+            "runId": "b37f2b02-c355-4c40-93d5-6d85c06212fb",
+            "messages": [
+              {
+                "id": "b37f2b02-c355-4c40-93d5-6d85c06212fb",
+                "role": "user",
+                "content": "Plan KPAO to KSBA and file it"
+              }
+            ],
+            "tools": [],
+            "context": [],
+            "state": {},
+            "forwardedProps": {}
+          },
+          "timestamp": 1798757345065
+        },
+        {
+          "type": "TOOL_CALL_START",
+          "toolCallId": "call_lookupAirport_0_0",
+          "toolCallName": "lookupAirport",
+          "parentMessageId": "chatcmpl-_r8UOSPTFb_4QbX0",
+          "timestamp": 1798757345071
+        },
+        {
+          "type": "TOOL_CALL_ARGS",
+          "toolCallId": "call_lookupAirport_0_0",
+          "delta": "{\"id\":\"KPAO\"}",
+          "timestamp": 1798757345071
+        },
+        {
+          "type": "TOOL_CALL_END",
+          "toolCallId": "call_lookupAirport_0_0",
+          "timestamp": 1798757345071
+        },
+        {
+          "type": "CUSTOM",
+          "name": "b4.step",
+          "value": {
+            "toolCallId": "call_lookupAirport_0_0",
+            "status": "completed",
+            "icon": "web",
+            "label": "Looked up KPAO (Palo Alto, field elevation 7 ft)"
+          },
+          "timestamp": 1798757345071
+        },
+        {
+          "type": "TOOL_CALL_RESULT",
+          "toolCallId": "call_lookupAirport_0_0",
+          "messageId": "tr:94d3332c-dad9-4fb3-b155-f9ae766163c5",
+          "content": "{\"name\":\"Palo Alto\",\"elevationFt\":7}",
+          "timestamp": 1798757345071
+        },
+        {
+          "type": "TOOL_CALL_START",
+          "toolCallId": "call_lookupAirport_0_1",
+          "toolCallName": "lookupAirport",
+          "parentMessageId": "chatcmpl-2r7cG_4LlisnJ3bS",
+          "timestamp": 1798757345078
+        },
+        {
+          "type": "TOOL_CALL_ARGS",
+          "toolCallId": "call_lookupAirport_0_1",
+          "delta": "{\"id\":\"KSBA\"}",
+          "timestamp": 1798757345078
+        },
+        {
+          "type": "TOOL_CALL_END",
+          "toolCallId": "call_lookupAirport_0_1",
+          "timestamp": 1798757345078
+        },
+        {
+          "type": "CUSTOM",
+          "name": "b4.step",
+          "value": {
+            "toolCallId": "call_lookupAirport_0_1",
+            "status": "completed",
+            "icon": "web",
+            "label": "Looked up KSBA (Santa Barbara, field elevation 14 ft)"
+          },
+          "timestamp": 1798757345079
+        },
+        {
+          "type": "TOOL_CALL_RESULT",
+          "toolCallId": "call_lookupAirport_0_1",
+          "messageId": "tr:db83ea58-2f64-49e4-b258-2e57a981f983",
+          "content": "{\"name\":\"Santa Barbara\",\"elevationFt\":14}",
+          "timestamp": 1798757345079
+        },
+        {
+          "type": "TOOL_CALL_START",
+          "toolCallId": "call_fileFlightPlan_0_2",
+          "toolCallName": "fileFlightPlan",
+          "parentMessageId": "chatcmpl-4lL2FN26LptgKKct",
+          "timestamp": 1798757345085
+        },
+        {
+          "type": "TOOL_CALL_ARGS",
+          "toolCallId": "call_fileFlightPlan_0_2",
+          "delta": "{\"aircraft\":\"N734ST\",\"from\":\"KPAO\",\"to\":\"KSBA\"}",
+          "timestamp": 1798757345085
+        },
+        {
+          "type": "TOOL_CALL_END",
+          "toolCallId": "call_fileFlightPlan_0_2",
+          "timestamp": 1798757345085
+        },
+        {
+          "type": "CUSTOM",
+          "name": "b4.step",
+          "value": {
+            "toolCallId": "call_fileFlightPlan_0_2",
+            "status": "running",
+            "icon": "write",
+            "label": "File N734ST from KPAO to KSBA"
+          },
+          "timestamp": 1798757345085
+        },
+        {
+          "type": "RUN_FINISHED",
+          "threadId": "8c66f148-36eb-4a04-8b9b-9ce278f83e7a",
+          "runId": "b37f2b02-c355-4c40-93d5-6d85c06212fb",
+          "outcome": {
+            "type": "interrupt",
+            "interrupts": [
+              {
+                "id": "perm-1798757345086-y3z9lv",
+                "reason": "tool",
+                "toolCallId": "call_fileFlightPlan_0_2",
+                "metadata": {
+                  "interruptId": "perm-1798757345086-y3z9lv",
+                  "type": "permission-request",
+                  "kind": "tool",
+                  "allowAlways": false,
+                  "toolCallId": "call_fileFlightPlan_0_2",
+                  "step": { "icon": "write", "label": "File N734ST from KPAO to KSBA" },
+                  "detail": {
+                    "toolName": "fileFlightPlan",
+                    "argsPreview": "{\"aircraft\":\"N734ST\",\"from\":\"KPAO\",\"to\":\"KSBA\"}",
+                    "suggestedPattern": "fileFlightPlan"
+                  }
+                },
+                "responseSchema": { "type": "string", "enum": ["once", "deny"] }
+              }
+            ]
+          },
+          "timestamp": 1798757345085
+        }
+      ],
+      "warnings": [],
+      "truncated": false
+    },
+    "settled": {
+      "threadId": "8c66f148-36eb-4a04-8b9b-9ce278f83e7a",
+      "status": "idle",
+      "events": [
+        {
+          "type": "RUN_STARTED",
+          "threadId": "8c66f148-36eb-4a04-8b9b-9ce278f83e7a",
+          "runId": "b37f2b02-c355-4c40-93d5-6d85c06212fb",
+          "protocolVersion": "1.0",
+          "input": {
+            "threadId": "8c66f148-36eb-4a04-8b9b-9ce278f83e7a",
+            "runId": "b37f2b02-c355-4c40-93d5-6d85c06212fb",
+            "messages": [
+              {
+                "id": "b37f2b02-c355-4c40-93d5-6d85c06212fb",
+                "role": "user",
+                "content": "Plan KPAO to KSBA and file it"
+              }
+            ],
+            "tools": [],
+            "context": [],
+            "state": {},
+            "forwardedProps": {}
+          },
+          "timestamp": 1798757345065
+        },
+        {
+          "type": "TOOL_CALL_START",
+          "toolCallId": "call_lookupAirport_0_0",
+          "toolCallName": "lookupAirport",
+          "parentMessageId": "chatcmpl-_r8UOSPTFb_4QbX0",
+          "timestamp": 1798757345071
+        },
+        {
+          "type": "TOOL_CALL_ARGS",
+          "toolCallId": "call_lookupAirport_0_0",
+          "delta": "{\"id\":\"KPAO\"}",
+          "timestamp": 1798757345071
+        },
+        {
+          "type": "TOOL_CALL_END",
+          "toolCallId": "call_lookupAirport_0_0",
+          "timestamp": 1798757345071
+        },
+        {
+          "type": "CUSTOM",
+          "name": "b4.step",
+          "value": {
+            "toolCallId": "call_lookupAirport_0_0",
+            "status": "completed",
+            "icon": "web",
+            "label": "Looked up KPAO (Palo Alto, field elevation 7 ft)"
+          },
+          "timestamp": 1798757345071
+        },
+        {
+          "type": "TOOL_CALL_RESULT",
+          "toolCallId": "call_lookupAirport_0_0",
+          "messageId": "tr:94d3332c-dad9-4fb3-b155-f9ae766163c5",
+          "content": "{\"name\":\"Palo Alto\",\"elevationFt\":7}",
+          "timestamp": 1798757345071
+        },
+        {
+          "type": "TOOL_CALL_START",
+          "toolCallId": "call_lookupAirport_0_1",
+          "toolCallName": "lookupAirport",
+          "parentMessageId": "chatcmpl-2r7cG_4LlisnJ3bS",
+          "timestamp": 1798757345078
+        },
+        {
+          "type": "TOOL_CALL_ARGS",
+          "toolCallId": "call_lookupAirport_0_1",
+          "delta": "{\"id\":\"KSBA\"}",
+          "timestamp": 1798757345078
+        },
+        {
+          "type": "TOOL_CALL_END",
+          "toolCallId": "call_lookupAirport_0_1",
+          "timestamp": 1798757345078
+        },
+        {
+          "type": "CUSTOM",
+          "name": "b4.step",
+          "value": {
+            "toolCallId": "call_lookupAirport_0_1",
+            "status": "completed",
+            "icon": "web",
+            "label": "Looked up KSBA (Santa Barbara, field elevation 14 ft)"
+          },
+          "timestamp": 1798757345079
+        },
+        {
+          "type": "TOOL_CALL_RESULT",
+          "toolCallId": "call_lookupAirport_0_1",
+          "messageId": "tr:db83ea58-2f64-49e4-b258-2e57a981f983",
+          "content": "{\"name\":\"Santa Barbara\",\"elevationFt\":14}",
+          "timestamp": 1798757345079
+        },
+        {
+          "type": "TOOL_CALL_START",
+          "toolCallId": "call_fileFlightPlan_0_2",
+          "toolCallName": "fileFlightPlan",
+          "parentMessageId": "chatcmpl-4lL2FN26LptgKKct",
+          "timestamp": 1798757345085
+        },
+        {
+          "type": "TOOL_CALL_ARGS",
+          "toolCallId": "call_fileFlightPlan_0_2",
+          "delta": "{\"aircraft\":\"N734ST\",\"from\":\"KPAO\",\"to\":\"KSBA\"}",
+          "timestamp": 1798757345085
+        },
+        {
+          "type": "TOOL_CALL_END",
+          "toolCallId": "call_fileFlightPlan_0_2",
+          "timestamp": 1798757345085
+        },
+        {
+          "type": "CUSTOM",
+          "name": "b4.step",
+          "value": {
+            "toolCallId": "call_fileFlightPlan_0_2",
+            "status": "completed",
+            "icon": "write",
+            "label": "Recorded N734ST from KPAO to KSBA"
+          },
+          "timestamp": 1798757347284
+        },
+        {
+          "type": "TOOL_CALL_RESULT",
+          "toolCallId": "call_fileFlightPlan_0_2",
+          "messageId": "tr:6c690f54-1b89-47c9-a82e-fde2c8aef989",
+          "content": "{\"recorded\":true}",
+          "timestamp": 1798757347284
+        },
+        {
+          "type": "TEXT_MESSAGE_START",
+          "messageId": "chatcmpl--wKbLnbfFAadksY5",
+          "role": "assistant",
+          "timestamp": 1798757347321
+        },
+        {
+          "type": "TEXT_MESSAGE_CONTENT",
+          "messageId": "chatcmpl--wKbLnbfFAadksY5",
+          "delta": "The flight plan is recorded.",
+          "timestamp": 1798757347321
+        },
+        {
+          "type": "TEXT_MESSAGE_END",
+          "messageId": "chatcmpl--wKbLnbfFAadksY5",
+          "timestamp": 1798757347321
+        },
+        {
+          "type": "RUN_FINISHED",
+          "threadId": "8c66f148-36eb-4a04-8b9b-9ce278f83e7a",
+          "runId": "b37f2b02-c355-4c40-93d5-6d85c06212fb",
+          "outcome": { "type": "success" },
+          "timestamp": 1798757347324
+        }
+      ],
+      "warnings": [],
+      "truncated": false,
+      "chat": {
+        "items": [
+          {
+            "row": "Looked up KPAO and KSBA",
+            "status": "done",
+            "steps": [
+              {
+                "tool": "lookupAirport",
+                "status": "done",
+                "row": "Looked up KPAO (Palo Alto, field elevation 7 ft)",
+                "fields": [{ "key": "id", "value": "KPAO" }]
+              },
+              {
+                "tool": "lookupAirport",
+                "status": "done",
+                "row": "Looked up KSBA (Santa Barbara, field elevation 14 ft)",
+                "fields": [{ "key": "id", "value": "KSBA" }]
+              }
+            ]
+          },
+          {
+            "tool": "fileFlightPlan",
+            "status": "done",
+            "row": "Recorded N734ST from KPAO to KSBA",
+            "fields": [
+              { "key": "aircraft", "value": "N734ST" },
+              { "key": "from", "value": "KPAO" },
+              { "key": "to", "value": "KSBA" }
+            ],
+            "steps": []
+          }
+        ],
+        "reply": "The flight plan is recorded."
+      },
+      "decidingMs": 1500,
+      "startedAt": 1798757345065,
+      "endedAt": 1798757347324,
+      "summary": { "text": "Worked for 2s", "meta": "· 3 steps", "live": false }
+    }
+  }
+}

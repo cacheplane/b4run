@@ -1,0 +1,321 @@
+{
+  "packages": {
+    "before": {
+      "@b4run/cli": "0.12.0",
+      "@b4run/sdk": "0.12.0",
+      "@b4run/sandbox": "0.12.0",
+      "@b4run/testing": "0.12.0"
+    },
+    "current": {
+      "@b4run/cli": "0.13.0",
+      "@b4run/sdk": "0.13.0",
+      "@b4run/sandbox": "0.13.0",
+      "@b4run/testing": "0.13.0"
+    }
+  },
+  "threads": {
+    "targets": {
+      "small": { "image": "node:24-slim", "memoryMb": 1024 },
+      "large": { "image": "node:22-slim", "memoryMb": 4096 }
+    },
+    "changedTargets": {
+      "small": { "image": "node:22-slim", "memoryMb": 2048 },
+      "large": { "image": "node:22-slim", "memoryMb": 4096 }
+    },
+    "small": {
+      "created": 200,
+      "status": 200,
+      "container": { "image": "node:24-slim", "memoryMb": 1024, "network": "none" },
+      "record": {
+        "version": 1,
+        "image": "node:24-slim",
+        "policy": { "resources": { "memoryMb": 1024 } },
+        "permissions": { "allow": { "bash": ["npm test"] } }
+      }
+    },
+    "large": {
+      "created": 200,
+      "status": 200,
+      "container": { "image": "node:22-slim", "memoryMb": 4096, "network": "none" },
+      "record": {
+        "version": 1,
+        "image": "node:22-slim",
+        "policy": { "resources": { "memoryMb": 4096 } },
+        "permissions": { "allow": { "bash": ["npm test"] } }
+      }
+    },
+    "unknown": {
+      "created": 200,
+      "status": 500,
+      "message": "Thread sandbox resolver for thread <id>: thread <id> names no known target",
+      "stream": {
+        "status": 200,
+        "error": "Thread sandbox resolver for thread <id>: thread <id> names no known target"
+      },
+      "record": null
+    },
+    "smallLater": {
+      "status": 200,
+      "container": { "image": "node:24-slim", "memoryMb": 1024, "network": "none" },
+      "record": {
+        "version": 1,
+        "image": "node:24-slim",
+        "policy": { "resources": { "memoryMb": 1024 } },
+        "permissions": { "allow": { "bash": ["npm test"] } }
+      }
+    },
+    "newSmall": {
+      "status": 200,
+      "container": { "image": "node:22-slim", "memoryMb": 2048, "network": "none" },
+      "record": {
+        "version": 1,
+        "image": "node:22-slim",
+        "policy": { "resources": { "memoryMb": 2048 } },
+        "permissions": { "allow": { "bash": ["npm test"] } }
+      }
+    }
+  },
+  "always": {
+    "before": {
+      "resolver": "workspace: async () => workspace",
+      "command": "npm install",
+      "firstCall": {
+        "status": 200,
+        "asked": [
+          {
+            "interruptId": "perm-1798757945270-592hjs",
+            "command": "npm install",
+            "suggestedPattern": "npm install"
+          }
+        ],
+        "answers": []
+      },
+      "afterAlways": {
+        "status": 200,
+        "asked": [],
+        "answers": [
+          {
+            "tool": "runBash",
+            "status": "success",
+            "content": "{\"stdout\":\"\\nup to date, audited 1 package in 182ms\\n\\nfound 0 vulnerabilities\\n\",\"stderr\":\"\",\"exitCode\":0}"
+          }
+        ]
+      },
+      "sameThreadLater": {
+        "status": 200,
+        "asked": [],
+        "answers": [
+          {
+            "tool": "runBash",
+            "status": "success",
+            "content": "{\"stdout\":\"\\nup to date, audited 1 package in 126ms\\n\\nfound 0 vulnerabilities\\n\",\"stderr\":\"\",\"exitCode\":0}"
+          }
+        ]
+      },
+      "otherThread": {
+        "status": 200,
+        "asked": [],
+        "answers": [
+          {
+            "tool": "runBash",
+            "status": "success",
+            "content": "{\"stdout\":\"\\nup to date, audited 1 package in 186ms\\n\\nfound 0 vulnerabilities\\n\",\"stderr\":\"\",\"exitCode\":0}"
+          }
+        ]
+      },
+      "permissionsFile": { "version": 1, "allow": { "bash": ["npm install"] }, "deny": {} },
+      "threadGrants": null
+    },
+    "after": {
+      "resolver": "thread: async () => ({ workspace, permissions: { allow: {} } })",
+      "command": "npm install",
+      "firstCall": {
+        "status": 200,
+        "asked": [
+          {
+            "interruptId": "perm-1798757952886-80gn51",
+            "command": "npm install",
+            "suggestedPattern": "npm install"
+          }
+        ],
+        "answers": []
+      },
+      "afterAlways": {
+        "status": 200,
+        "asked": [],
+        "answers": [
+          {
+            "tool": "runBash",
+            "status": "success",
+            "content": "{\"stdout\":\"\\nup to date, audited 1 package in 203ms\\n\\nfound 0 vulnerabilities\\n\",\"stderr\":\"\",\"exitCode\":0}"
+          }
+        ]
+      },
+      "sameThreadLater": {
+        "status": 200,
+        "asked": [],
+        "answers": [
+          {
+            "tool": "runBash",
+            "status": "success",
+            "content": "{\"stdout\":\"\\nup to date, audited 1 package in 128ms\\n\\nfound 0 vulnerabilities\\n\",\"stderr\":\"\",\"exitCode\":0}"
+          }
+        ]
+      },
+      "otherThread": {
+        "status": 200,
+        "asked": [
+          {
+            "interruptId": "perm-1798757954698-raa7ee",
+            "command": "npm install",
+            "suggestedPattern": "npm install"
+          }
+        ],
+        "answers": []
+      },
+      "permissionsFile": null,
+      "threadGrants": { "first": { "bash": ["npm install"] }, "second": {} },
+      "grantsAfterDelete": {}
+    },
+    "withoutPermissions": {
+      "resolver": "thread: async () => ({ workspace })",
+      "command": "npm install",
+      "firstCall": {
+        "status": 200,
+        "asked": [
+          {
+            "interruptId": "perm-1798757960295-v3txhz",
+            "command": "npm install",
+            "suggestedPattern": "npm install"
+          }
+        ],
+        "answers": []
+      },
+      "afterAlways": {
+        "status": 200,
+        "asked": [],
+        "answers": [
+          {
+            "tool": "runBash",
+            "status": "success",
+            "content": "{\"stdout\":\"\\nup to date, audited 1 package in 193ms\\n\\nfound 0 vulnerabilities\\n\",\"stderr\":\"\",\"exitCode\":0}"
+          }
+        ]
+      },
+      "sameThreadLater": {
+        "status": 200,
+        "asked": [],
+        "answers": [
+          {
+            "tool": "runBash",
+            "status": "success",
+            "content": "{\"stdout\":\"\\nup to date, audited 1 package in 124ms\\n\\nfound 0 vulnerabilities\\n\",\"stderr\":\"\",\"exitCode\":0}"
+          }
+        ]
+      },
+      "otherThread": {
+        "status": 200,
+        "asked": [],
+        "answers": [
+          {
+            "tool": "runBash",
+            "status": "success",
+            "content": "{\"stdout\":\"\\nup to date, audited 1 package in 176ms\\n\\nfound 0 vulnerabilities\\n\",\"stderr\":\"\",\"exitCode\":0}"
+          }
+        ]
+      },
+      "permissionsFile": { "version": 1, "allow": { "bash": ["npm install"] }, "deny": {} },
+      "threadGrants": { "first": {}, "second": {} },
+      "grantsAfterDelete": {}
+    }
+  },
+  "handover": {
+    "source": ["package.json", "src/add.js", "src/add.test.js"],
+    "before": "export const add = (a, b) => a - b\n",
+    "digest": "8a27293d4c23aee6a02af3511179c1ea53ca0c4ed13962b50e565c9f297c7c89",
+    "upload": {
+      "status": 201,
+      "body": {
+        "digest": "8a27293d4c23aee6a02af3511179c1ea53ca0c4ed13962b50e565c9f297c7c89",
+        "status": "created"
+      }
+    },
+    "refusedCreate": {
+      "status": 403,
+      "body": {
+        "error": {
+          "details": { "code": "thread_access_denied" },
+          "kind": "request_error",
+          "message": "Forbidden"
+        }
+      }
+    },
+    "create": { "status": 200 },
+    "firstRun": {
+      "status": 200,
+      "answers": [
+        {
+          "tool": "editFile",
+          "status": "success",
+          "content": "\"replaced 1 occurrence in src/add.js at line 1\""
+        },
+        {
+          "tool": "runBash",
+          "status": "success",
+          "content": "{\"stdout\":\"\\n> test\\n> node --test\\n\\n✔ adds (0.531417ms)\\nℹ tests 1\\nℹ suites 0\\nℹ pass 1\\nℹ fail 0\\nℹ cancelled 0\\nℹ skipped 0\\nℹ todo 0\\nℹ duration_ms 39.834959\\n\",\"stderr\":\"\",\"exitCode\":0}"
+        }
+      ]
+    },
+    "read": {
+      "status": 200,
+      "sourceDigest": "8a27293d4c23aee6a02af3511179c1ea53ca0c4ed13962b50e565c9f297c7c89",
+      "files": {
+        "add.js": "export const add = (a, b) => a + b\n",
+        "add.test.js": "import assert from \"node:assert/strict\"\nimport { test } from \"node:test\"\nimport { add } from \"./add.js\"\n\ntest(\"adds\", () => assert.equal(add(2, 3), 5))\n"
+      }
+    },
+    "refusedRead": {
+      "status": 404,
+      "code": "thread_not_found",
+      "message": "Worker answered 404 (thread_not_found): Thread not found"
+    },
+    "otherSource": {
+      "status": 0,
+      "code": "source_mismatch",
+      "message": "Thread t-e90a6d2d's workspace was created from 8a27293d4c23aee6a02af3511179c1ea53ca0c4ed13962b50e565c9f297c7c89, not the expected 0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "wrongBytes": {
+      "status": 400,
+      "body": {
+        "error": {
+          "details": { "code": "digest_mismatch" },
+          "kind": "request_error",
+          "message": "The uploaded source's digest is 8a27293d4c23aee6a02af3511179c1ea53ca0c4ed13962b50e565c9f297c7c89, not 0000000000000000000000000000000000000000000000000000000000000000"
+        }
+      }
+    },
+    "unknownDigest": {
+      "status": 403,
+      "body": {
+        "error": {
+          "details": { "code": "thread_access_denied" },
+          "kind": "request_error",
+          "message": "Forbidden"
+        }
+      }
+    },
+    "baselineRun": [
+      {
+        "event": "done",
+        "data": {
+          "output": {
+            "error": "Workspace preparation requires compatible Node/Git and link targets: <ref *1> node:child_process:981\n    throw err;\n    ^\n\nError: spawnSync git ENOENT\n    at Object.spawnSync (node:internal/child_process:1160:20)\n    at spawnSync (node:child_process:928:24)\n    at Object.execFileSync (node:child_process:971:15)\n    at git ([eval]:22:24)\n    at [eval]:23:3\n    at runScriptInThisContext (node:internal/vm:219:10)\n    at node:internal/process/execution:451:12\n    at [eval]-wrapper:6:24\n    at runScriptInContext (node:internal/process/execution:449:60)\n    at evalFunction (node:internal/process/execution:283:30) {\n  errno: -2,\n  code: 'ENOENT',\n  syscall: 'spawnSync git',\n  path: 'git',\n  spawnargs: [\n    '-c',\n    'core.hooksPath=/dev/null',\n    'init',\n    '--template=',\n    '--initial-branch=main'\n  ],\n  error: [Circular *1],\n  status: null,\n  signal: null,\n  output: null,\n  pid: 0,\n  stdout: undefined,\n  stderr: undefined\n}\n\nNode.js v24.21.0\n"
+          }
+        }
+      }
+    ],
+    "tamperedRun": [
+      { "event": "done", "data": { "output": { "error": "Source bundle digest mismatch" } } }
+    ]
+  }
+}
