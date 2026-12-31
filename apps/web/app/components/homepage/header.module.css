@@ -190,6 +190,10 @@
   width: var(--space-8);
   height: var(--space-8);
   border-radius: var(--radius-control);
+  /* A ring in the light of the open menu's edge, and a fainter one around it for
+     the halo: the system has no shadows. Without a menu's light, a plain rule. */
+  border: 1px solid color-mix(in srgb, var(--glow, var(--color-rule)) 45%, var(--color-rule));
+  outline: 3px solid color-mix(in srgb, var(--glow, transparent) 14%, transparent);
 }
 .description {
   display: block;
