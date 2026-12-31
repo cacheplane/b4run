@@ -37,10 +37,9 @@ The runtime installation uses `.b4/agent-protocol/v1/runtime.sqlite` with WAL,
 foreign keys and FULL synchronous commits, and holds `runtime-owner.sqlite`
 under a kernel lock for its lifetime. Its marker and schema are validated before
 mutable open. Existing legacy runtime files and independent memory/Store data
-remain intact. This opening API does not mint request authority or replace the
-current CLI boot owners. The C5 authority bridge and coordinated cutover remain
-required; state copy, rollback/deletion and recovery projection await their
-respective service owners and are not advertised by this installation API.
+remain intact. Use [runtimeStorage](/docs/configuration#runtimestorage)
+to select the coordinated database. The host owns recovery and access checks.
+Opening an installation directly does not grant request authority.
 
 The native `WorkspaceThreadSandboxStore.prepareRuleIntent(threadId, operationId,
 rules)` and `applyRuleIntent(threadId, intent)` methods share the grant writer's

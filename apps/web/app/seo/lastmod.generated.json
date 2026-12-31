@@ -7407,9 +7407,9 @@
       "recordDigest": "bf439bbcf92cc95622975944b88ab30db52580a69f5a6482952dabc77c912a7b"
     },
     "/docs/api/sqlite-storage": {
-      "lastModified": "2026-12-30T20:02:46.000Z",
-      "sourceDigest": "958fa1d76f42bba8eb2e33e2e7deb4287f4247a24dffa50ffec8e06455a62285",
-      "recordDigest": "1ea5814c7e26aeaa5692718c226397811d74576ede943b379ba696e20b36f7a9"
+      "lastModified": "2026-12-31T17:56:34.000Z",
+      "sourceDigest": "e077d4a99ef9e01ca6d8e6f7877964b1d900aa06fb663d3757afee6a77c4817d",
+      "recordDigest": "88f66a5ab9a135f1361ce56cb59f9455f67655c2fa3ff9561bfbcb3fbbb8744f"
     },
     "/docs/api/sqlite-storage/B4SqliteSaver": {
       "lastModified": "2026-12-30T20:02:34.000Z",
@@ -8397,9 +8397,9 @@
       "recordDigest": "6feed48095bc3480338240f971ac8620bb877eafd6d0b7dced4c897b9f5dc46e"
     },
     "/docs/configuration": {
-      "lastModified": "2026-12-24T06:08:09.000Z",
-      "sourceDigest": "7f42786dd8f56db9441a038eafa5d97f1fb1fbadae5fecce0e7bd581900e033c",
-      "recordDigest": "03b354e411c70d71715c697e7887ab0637a24b52c3e33479c2943aef7b3c34c9"
+      "lastModified": "2026-12-31T17:56:34.000Z",
+      "sourceDigest": "af8fcc98b374da695faede2c289a81011dd880c97dcb1cc10ecb229c3c806f85",
+      "recordDigest": "2a623d505d57c96f7b30fd9211b27ebc0876517452f446956f863c160ef6850a"
     },
     "/docs/context-management": {
       "lastModified": "2026-10-20T19:28:17.000Z",

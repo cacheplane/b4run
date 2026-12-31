@@ -40,7 +40,7 @@ async function fixture(runtimeStorage?: RuntimeStorageFactory, middleware?: Midd
         return id && !revoked ? { id } : reject(401)
       },
     }),
-    ...(runtimeStorage ? { runtimeStorage, protocolProfile: "node-postgres" as const } : {}),
+    ...(runtimeStorage ? { config: { runtimeStorage } } : {}),
   }
   const boot = () =>
     startRuntimeServer({
@@ -449,9 +449,13 @@ it.skipIf(process.env.B4_TEST_PGSTORAGE !== "1")(
     const host = async () => {
       const pool = new Pool({ connectionString: db.getConnectionUri() })
       cleanup.push(() => pool.end())
-      return fixture(
+      const replica = await fixture(
         postgresRuntimeStorage({ pool, schema: "sockets", tablePrefix: "b4_ap_v1_socket" }),
       )
+      expect(await replica.request("/agents/%2Fecho%23agent")).toMatchObject({
+        capabilities: { "run.b4.protocol": { profile: "node-postgres" } },
+      })
+      return replica
     }
     await replay(await host(), await host())
   },
