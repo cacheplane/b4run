@@ -1,16 +1,22 @@
-import { mkdirSync, rmSync, writeFileSync } from "node:fs"
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { fileURLToPath } from "node:url"
+import { compile } from "@mdx-js/mdx"
+import matter from "gray-matter"
+import rehypeSlug from "rehype-slug"
+import remarkGfm from "remark-gfm"
 import { describe, expect, it, vi } from "vitest"
 
-import { WEB_CONTENT_ROOT_ENV } from "../../../lib/content-root"
+import { WEB_CONTENT_ROOT_ENV, webContentRoot } from "../../../lib/content-root"
 import { postAuthor, postKind } from "./post-format"
 import {
   AUTHORS,
   collectPostTags,
+  getAuthoredPosts,
   loadPostsFromDir,
   type Post,
+  postSections,
   selectVisiblePosts,
 } from "./post-index"
 
@@ -165,7 +171,7 @@ Scheduled body.
       type: "post",
       kind: "explainer",
       author: "brian",
-      hasSections: true,
+      sections: [],
       draft: false,
       readingTimeMinutes: 1,
       sourceFile: "2026-09-01-scheduled-post.mdx",
@@ -422,5 +428,59 @@ Body
       { label: "X", href: "https://x.com/blovedev" },
     ])
     expect(postAuthor({ ...loadOne(samplePost), author: "unknown" })).toBe(AUTHORS.brian)
+  })
+})
+
+interface HastNode {
+  readonly tagName?: string
+  readonly value?: string
+  readonly properties?: { readonly id?: string }
+  readonly children?: readonly HastNode[]
+}
+
+/** The H2s of a body as the site's own Markdown pipeline renders them. */
+async function renderedSections(body: string) {
+  const textOf = ({ value = "", children = [] }: HastNode): string =>
+    value + children.map(textOf).join("")
+  let found: { id: string | undefined; text: string }[] = []
+  await compile(body, {
+    remarkPlugins: [remarkGfm],
+    rehypePlugins: [
+      rehypeSlug,
+      () => (tree: unknown) => {
+        found = ((tree as HastNode).children ?? [])
+          .filter(({ tagName }) => tagName === "h2")
+          .map((node) => ({ id: node.properties?.id, text: textOf(node) }))
+      },
+    ],
+  })
+  return found
+}
+
+describe("postSections", () => {
+  it.each(getAuthoredPosts().map((post) => [post.slug, post] as const))(
+    "gives %s the section ids and texts its page has",
+    async (_slug, { sections, sourceFile }) => {
+      const raw = readFileSync(join(webContentRoot(), "blog", sourceFile), "utf8")
+      expect(sections.length).toBeGreaterThan(0)
+      expect(sections).toEqual(await renderedSections(matter(raw).content))
+    },
+  )
+
+  it.each([
+    ["an H3 alone", "Intro\n\n### Detail\n", []],
+    ["a comment in a code block", "```bash\n## not a heading\n```\n\n## One\n", ["one"]],
+    ["repeated headings", "## One\n\n## One\n", ["one", "one-1"]],
+    ["an H3 before an H2 with the same words", "### One\n\n## One\n", ["one-1"]],
+    [
+      "inline Markdown",
+      "## Run `my_tool` on **every** [route](/docs)\n",
+      ["run-my_tool-on-every-route"],
+    ],
+    ["snake_case and a closing mark", "## Set max_tokens ##\n", ["set-max_tokens"]],
+  ])("matches the page for %s", async (_name, body, ids) => {
+    const sections = postSections(body)
+    expect(sections.map(({ id }) => id)).toEqual(ids)
+    expect(sections).toEqual(await renderedSections(body))
   })
 })

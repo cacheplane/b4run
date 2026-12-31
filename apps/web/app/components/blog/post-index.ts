@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync } from "node:fs"
 import { join } from "node:path"
+import GithubSlugger from "github-slugger"
 import matter from "gray-matter"
 import readingTime from "reading-time"
 import { webContentRoot } from "../../../lib/content-root"
@@ -47,6 +48,12 @@ export interface NextStep {
   readonly href: string
 }
 
+export interface PostSection {
+  /** The id `rehype-slug` gives the heading on the page. */
+  readonly id: string
+  readonly text: string
+}
+
 export interface Post {
   readonly slug: string
   readonly title: string
@@ -69,8 +76,8 @@ export interface Post {
   readonly next?: NextStep
   /** Key of the figure shown above the post's text. */
   readonly leadFigure?: string
-  /** Whether the text has H2s, so there is something to list in its contents. */
-  readonly hasSections: boolean
+  /** The text's H2s, in order: what its contents lists. */
+  readonly sections: readonly PostSection[]
   readonly draft: boolean
   readonly readingTimeMinutes: number
   /** Original MDX filename (e.g. "2026-05-12-why-we-built-b4.mdx").
@@ -117,9 +124,34 @@ function firstImage(content: string): string | undefined {
 
 const CODE_FENCE = /^[ \t]*(`{3,}|~{3,}).*\n[\s\S]*?^[ \t]*\1/gm
 
-/** Whether a post's body has an H2 of its own, not a `##` comment in a code block. */
-export function hasSections(content: string): boolean {
-  return /^## /m.test(content.replace(CODE_FENCE, ""))
+const HEADING = /^(#{1,6})[ \t]+(.+?)(?:[ \t]+#+)?[ \t]*$/gm
+
+/** A heading's text as the page shows it: code, links and emphasis without their marks. */
+function headingText(markdown: string): string {
+  return markdown
+    .split(/(`[^`]+`)/)
+    .map((part) =>
+      part.startsWith("`")
+        ? part.slice(1, -1)
+        : part.replace(/\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/(\*{1,3}|\b_|_\b)/g, ""),
+    )
+    .join("")
+}
+
+/**
+ * The H2s of a post's body, with the ids the page gives them, so its contents
+ * can be rendered on the server. Every heading takes its turn with the slugger,
+ * as in `rehype-slug`: an H3 with the same words changes the id of a later H2.
+ */
+export function postSections(content: string): readonly PostSection[] {
+  const slugger = new GithubSlugger()
+  return [...content.replace(CODE_FENCE, "").matchAll(HEADING)].flatMap(
+    ([, marks = "", markdown = ""]) => {
+      const text = headingText(markdown)
+      const id = slugger.slug(text)
+      return marks.length === 2 ? [{ id, text }] : []
+    },
+  )
 }
 
 /** gray-matter parses YAML date scalars as JS Date objects; normalise to YYYY-MM-DD. */
@@ -213,7 +245,7 @@ function parsePost(filename: string, raw: string): Post {
     ...(cover !== undefined && { cover }),
     ...(next !== undefined && { next }),
     ...(leadFigure !== undefined && { leadFigure }),
-    hasSections: hasSections(content),
+    sections: postSections(content),
     draft: fm.draft === true,
     readingTimeMinutes: Math.max(1, Math.round(stats.minutes)),
     sourceFile: filename,
@@ -291,7 +323,7 @@ export function getAllTags(): readonly { tag: string; count: number }[] {
   }))
 }
 
-export function getRelatedPosts(slug: string, limit = 2): readonly Post[] {
+export function getRelatedPosts(slug: string, limit = 3): readonly Post[] {
   const current = getPost(slug)
   if (!current) return []
   const others = loadAll().filter((p) => p.slug !== slug)

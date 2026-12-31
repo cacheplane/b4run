@@ -140,7 +140,7 @@ describe("blog Open Graph images", () => {
       type: "post",
       kind: "explainer",
       author: "brian",
-      hasSections: true,
+      sections: [],
       draft: false,
       readingTimeMinutes: 1,
       sourceFile: "2026-08-26-tag-independent-post.mdx",
@@ -212,7 +212,7 @@ describe("blog Open Graph images", () => {
 
   it("exports factual alt metadata for social-image discovery", () => {
     const { alt } = imageModule as ImageModule & { alt?: string }
-    expect(alt).toBe("B4.run blog post title, type, and publication date")
+    expect(alt).toBe("B4.run blog post title, author, type, and publication date")
   })
 
   it("bounds and fully renders a pathological long title", async () => {

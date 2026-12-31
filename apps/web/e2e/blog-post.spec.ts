@@ -1,4 +1,4 @@
-import { expect, type Page, test } from "@playwright/test"
+import { expect, type Locator, type Page, test } from "@playwright/test"
 
 import { overflowViolations } from "./measure"
 
@@ -42,6 +42,13 @@ async function openPost(page: Page) {
   })
 }
 
+/** `links` are the post's sections: same order, same words, and each leads to its heading. */
+async function expectSectionLinks(page: Page, links: Locator) {
+  await expect(links).toHaveText(await sections(page).allTextContents())
+  const ids = await sections(page).evaluateAll((headings) => headings.map(({ id }) => `#${id}`))
+  expect(await links.evaluateAll((all) => all.map((a) => a.getAttribute("href")))).toEqual(ids)
+}
+
 /** The widest match for `selector` in the post, which must have at least one. */
 async function widest(page: Page, selector: string): Promise<number> {
   const widths = await article(page)
@@ -67,18 +74,23 @@ test.describe("post layout", () => {
   test("keeps text, code and wide figures to their widths at 1440px", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 })
     await openPost(page)
-    expect.soft(await widest(page, "> p"), "paragraph").toBeLessThanOrEqual(600)
-    expect.soft(await widest(page, "> [data-code-frame]"), "code block").toBeLessThanOrEqual(720)
-    expect
-      .soft(await widest(page, '> [data-figure][data-width="wide"]'), "wide figure")
-      .toBeLessThanOrEqual(860)
+    // The lower bounds are loose: they catch a column that collapsed.
+    for (const [name, selector, min, max] of [
+      ["paragraph", "> p", 400, 600],
+      ["code block", "> [data-code-frame]", 600, 720],
+      ["wide figure", '> [data-figure][data-width="wide"]', 700, 860],
+    ] as const) {
+      const width = await widest(page, selector)
+      expect.soft(width, name).toBeGreaterThanOrEqual(min)
+      expect.soft(width, name).toBeLessThanOrEqual(max)
+    }
   })
 
   test("lists the sections in a rail left of the article at 1440px", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 })
     await openPost(page)
     await expect(rail(page)).toBeVisible()
-    await expect(rail(page).getByRole("link")).toHaveText(await sections(page).allTextContents())
+    await expectSectionLinks(page, rail(page).getByRole("link"))
     await expect(mobileContents(page)).toBeHidden()
 
     const railBox = await rail(page).boundingBox()
@@ -97,8 +109,16 @@ test.describe("post layout", () => {
     await expect(mobileContents(page)).toBeVisible()
     await mobileContents(page).locator("summary").click()
     const links = mobileContents(page).getByRole("link")
-    await expect(links).toHaveText(await sections(page).allTextContents())
+    await expectSectionLinks(page, links)
     await expect(links.first()).toBeVisible()
+  })
+
+  test("shows the author's photo without waiting for a scroll", async ({ page }) => {
+    await openPost(page)
+    const photo = page.getByRole("region", { name: "About the author" }).locator("img")
+    expect(
+      await photo.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0),
+    ).toBe(true)
   })
 })
 
@@ -155,13 +175,21 @@ test.describe("without JavaScript", () => {
     await expect(labels.locator("figcaption")).toContainText("Without a failed label")
   })
 
-  test("every section is on the page, but the rail does not list them", async ({ page }) => {
+  test("the rail lists every section at 1440px", async ({ page }) => {
     await page.goto(POST)
     expect(await sections(page).count()).toBeGreaterThan(1)
     for (const section of await sections(page).all()) await expect(section).toBeVisible()
-    // PostContents reads the headings after hydration. Once the server renders
-    // it, replace this line with the rail assertion from the 1440px test.
-    await expect(rail(page)).toHaveCount(0)
+    await expect(rail(page)).toBeVisible()
+    await expectSectionLinks(page, rail(page).getByRole("link"))
+  })
+
+  test("the disclosure lists every section at 768px", async ({ page }) => {
+    await page.setViewportSize({ width: 768, height: 900 })
+    await page.goto(POST)
+    await mobileContents(page).locator("summary").click()
+    const links = mobileContents(page).getByRole("link")
+    await expectSectionLinks(page, links)
+    await expect(links.first()).toBeVisible()
   })
 })
 
@@ -173,7 +201,8 @@ async function scriptsOf(page: Page, path: string): Promise<Set<string>> {
     if (/^\/_next\/static\/.*\.js$/.test(pathname)) scripts.add(pathname)
   }
   page.on("request", (request) => collect(request.url()))
-  await page.goto(path, { waitUntil: "networkidle" })
+  const response = await page.goto(path, { waitUntil: "networkidle" })
+  expect(response?.status(), path).toBe(200)
   // Links prefetch as they come into view, so go past all of them.
   await page.evaluate(async () => {
     for (let y = 0; y < document.documentElement.scrollHeight; y += window.innerHeight / 2) {

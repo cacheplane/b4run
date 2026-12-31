@@ -48,6 +48,7 @@ export default async function BlogPostPage({ params }: PageProps) {
   const MdxContent = mod.default
   const seoPage = resolveBlogSeoPage(post)
   const LeadFigure = leadFigureFor(post)
+  const hasSections = post.sections.length > 0
 
   // The header shows the description. A post that opens by repeating it word
   // for word would say it twice in a row, so that paragraph is left out.
@@ -73,18 +74,18 @@ export default async function BlogPostPage({ params }: PageProps) {
                 <LeadFigure />
               </div>
             )}
-            <div className={styles.columns} {...(post.hasSections ? {} : { "data-rail": "none" })}>
-              {post.hasSections && (
+            <div className={styles.columns} {...(hasSections ? {} : { "data-rail": "none" })}>
+              {hasSections && (
                 <div data-rail="toc" className={styles.rail}>
-                  <PostContents />
+                  <PostContents sections={post.sections} />
                 </div>
               )}
               <div className={styles.article}>
                 <article className="prose-b4">
-                  {post.hasSections && <MobileDocsTOC maxLevel={2} />}
+                  {hasSections && <MobileDocsTOC sections={post.sections} />}
                   <MdxContent components={components} />
                 </article>
-                <PostEnd post={post} related={getRelatedPosts(post.slug, 3)} />
+                <PostEnd post={post} related={getRelatedPosts(post.slug)} />
               </div>
             </div>
           </div>

@@ -8,7 +8,7 @@ import { MobileDocsTOC } from "../docs/MobileDocsTOC"
 import { leadFigures } from "./figures/lead-figures"
 import { PostContents } from "./PostContents"
 import { PostHeader } from "./PostHeader"
-import { hasSections, type Post } from "./post-index"
+import type { Post } from "./post-index"
 
 vi.mock("next/navigation", () => ({
   usePathname: () => "/blog/a-post",
@@ -25,7 +25,7 @@ vi.mock("./post-index", async (importOriginal) => {
     ...actual,
     getPost: (slug: string) => {
       const post = actual.getPost("b4-0-15-give-each-step-a-contract")
-      if (slug === "no-sections") return post && { ...post, hasSections: false }
+      if (slug === "no-sections") return post && { ...post, sections: [] }
       if (slug === "lead-figure") return post && { ...post, leadFigure: "test-lead" }
       return actual.getPost(slug)
     },
@@ -42,7 +42,7 @@ const post: Post = {
   kind: "release",
   version: "0.15.0",
   author: "brian",
-  hasSections: true,
+  sections: [],
   draft: false,
   readingTimeMinutes: 6,
   sourceFile: "2026-10-22-a-post.mdx",
@@ -123,10 +123,15 @@ describe("PostHeader", () => {
   })
 })
 
+const SECTIONS = [
+  { id: "one", text: "One" },
+  { id: "two", text: "Two" },
+]
+
 describe("PostContents", () => {
-  it("lists the H2s only", async () => {
+  it("links each section", async () => {
     setArticle('<h2 id="one">One</h2><h3 id="detail">Detail</h3><h2 id="two">Two</h2>')
-    const container = await mount(<PostContents />)
+    const container = await mount(<PostContents sections={SECTIONS} />)
     const nav = container.querySelector('nav[aria-label="In this article"]')
     expect(nav?.querySelector("p")?.textContent).toBe("In this article")
     expect(linkTexts(container)).toEqual(["One", "Two"])
@@ -134,20 +139,18 @@ describe("PostContents", () => {
     expect(container.querySelector("a")?.getAttribute("href")).toBe("#one")
   })
 
-  it.each(["<p>Text</p>", '<h3 id="detail">Detail</h3>'])(
-    "renders nothing for %s",
-    async (html) => {
-      setArticle(html)
-      expect((await mount(<PostContents />)).innerHTML).toBe("")
-    },
-  )
+  it("lists the sections in the server's HTML, with none marked", () => {
+    document.body.innerHTML = renderToStaticMarkup(<PostContents sections={SECTIONS} />)
+    expect(linkTexts(document)).toEqual(["One", "Two"])
+    expect(document.querySelector("[aria-current]")).toBeNull()
+  })
 
   it("marks the section that holds the H3 being read", async () => {
     setArticle('<h2 id="one">One</h2><h3 id="detail">Detail</h3><h2 id="two">Two</h2>')
     await withBoxes(
       (element) => (element.id === "two" ? { top: 2000 } : undefined),
       async () => {
-        const container = await mount(<PostContents />)
+        const container = await mount(<PostContents sections={SECTIONS} />)
         expect(container.querySelector('[aria-current="location"]')?.textContent).toBe("One")
       },
     )
@@ -163,7 +166,7 @@ describe("PostContents", () => {
         return element.getAttribute("aria-current") ? { top: 900, bottom: 932 } : undefined
       },
       async () => {
-        await mount(<PostContents />, rail)
+        await mount(<PostContents sections={SECTIONS} />, rail)
         expect(rail.scrollTop).toBe(800)
       },
     )
@@ -171,19 +174,14 @@ describe("PostContents", () => {
 })
 
 describe("the contents disclosure on a post", () => {
-  it("lists the H2s only when asked to", async () => {
+  it("lists the post's sections from the server on, and the docs outline without them", async () => {
     setArticle('<h2 id="one">One</h2><h3 id="detail">Detail</h3>')
-    expect(linkTexts(await mount(<MobileDocsTOC maxLevel={2} />))).toEqual(["One"])
+    const element = <MobileDocsTOC sections={[{ id: "one", text: "One" }]} />
+    const server = document.createElement("div")
+    server.innerHTML = renderToStaticMarkup(element)
+    expect(linkTexts(server)).toEqual(["One"])
+    expect(linkTexts(await mount(element))).toEqual(["One"])
     expect(linkTexts(await mount(<MobileDocsTOC />))).toEqual(["One", "Detail"])
-  })
-})
-
-describe("hasSections", () => {
-  it("finds an H2, and is not fooled by an H3 or a comment in code", () => {
-    expect(hasSections("Intro\n\n## One\n")).toBe(true)
-    expect(hasSections("Intro\n\n### Detail\n")).toBe(false)
-    expect(hasSections("Intro\n\n```bash\n## not a heading\n```\n")).toBe(false)
-    expect(hasSections("```bash\nls\n```\n\n## One\n")).toBe(true)
   })
 })
 

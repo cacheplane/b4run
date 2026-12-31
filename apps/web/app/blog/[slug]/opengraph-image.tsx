@@ -37,7 +37,7 @@ const COVER_PALETTE: CoverPalette = {
 
 export const contentType = "image/png"
 export const size = { width: 1200, height: 630 }
-export const alt = "B4.run blog post title, type, and publication date"
+export const alt = "B4.run blog post title, author, type, and publication date"
 
 function visiblePosts(currentDate: string, posts = getAuthoredPosts()) {
   return selectVisiblePosts(posts, currentDate)

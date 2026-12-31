@@ -23,7 +23,8 @@ export function PostEnd({ post, related }: PostEndProps) {
           <h2 id="author-title" className="sr-only">
             About the author
           </h2>
-          <Image src={author.avatar} alt="" width={56} height={56} />
+          {/* Small, so loaded with the page: a lazy one can show an empty circle. */}
+          <Image src={author.avatar} alt="" width={56} height={56} loading="eager" />
           <div>
             <p className={styles.endName}>{author.name}</p>
             <p>{author.role}</p>

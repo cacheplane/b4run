@@ -22,7 +22,7 @@ const post: Post = {
   type: "post",
   kind: "explainer",
   author: "brian",
-  hasSections: true,
+  sections: [],
   draft: false,
   readingTimeMinutes: 6,
   sourceFile: "2026-10-22-a-post.mdx",
@@ -123,7 +123,7 @@ describe("post page ending", () => {
     ) as HTMLElement
     expect(
       [...keep.querySelectorAll('a[data-ui="card"]')].map((card) => card.getAttribute("href")),
-    ).toEqual(getRelatedPosts(slug, 3).map((related) => `/blog/${related.slug}`))
+    ).toEqual(getRelatedPosts(slug).map((related) => `/blog/${related.slug}`))
     expect(document.querySelector("[data-pager]")).toBeNull()
     expect(document.body.textContent).not.toContain("Related posts")
   })
