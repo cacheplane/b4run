@@ -1,0 +1,26 @@
+{
+  "id": "@b4run/memory/browse#DEFAULT_BROWSE_ORDER",
+  "name": "DEFAULT_BROWSE_ORDER",
+  "importPath": "@b4run/memory/browse",
+  "kind": "Variable",
+  "href": "/docs/api/memory/~/browse/DEFAULT_5fBROWSE_5fORDER",
+  "file": "symbols/memory/~/browse/DEFAULT_5fBROWSE_5fORDER.json",
+  "source": "packages/memory/src/browse-order.ts",
+  "summary": "The documented reset state: newest first. resolveBrowseOrder hands out THIS array, so it is frozen — the stores' id ASC tie-break goes into a new list, and a store that appends in place fails loudly instead of rewriting the default process-wide.",
+  "usage": "Expose default ordering.",
+  "typeOnly": false,
+  "importStatement": "import { DEFAULT_BROWSE_ORDER } from \"@b4run/memory/browse\"",
+  "signatures": [
+    "export declare const DEFAULT_BROWSE_ORDER: readonly ResolvedBrowseSort[];"
+  ],
+  "links": {
+    "ResolvedBrowseSort": "/docs/api/memory/~/browse/ResolvedBrowseSort"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": [],
+  "aliases": [
+    "/docs/api/memory/DEFAULT_5fBROWSE_5fORDER"
+  ]
+}

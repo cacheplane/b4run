@@ -1,0 +1,45 @@
+{
+  "id": "@b4run/core#ExtractedToolType",
+  "name": "ExtractedToolType",
+  "importPath": "@b4run/core",
+  "kind": "Interface",
+  "href": "/docs/api/core/ExtractedToolType",
+  "file": "symbols/core/ExtractedToolType.json",
+  "source": "packages/core/src/types.ts",
+  "summary": "Describe one extracted tool type.",
+  "typeOnly": true,
+  "importStatement": "import type { ExtractedToolType } from \"@b4run/core\"",
+  "signatures": [
+    "export interface ExtractedToolType {\n  readonly description: string;\n  readonly inputType: string;\n  readonly name: string;\n  readonly outputType: string;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "description",
+      "anchor": "member-description",
+      "signature": "readonly description: string;",
+      "description": ""
+    },
+    {
+      "name": "inputType",
+      "anchor": "member-inputType",
+      "signature": "readonly inputType: string;",
+      "description": ""
+    },
+    {
+      "name": "name",
+      "anchor": "member-name",
+      "signature": "readonly name: string;",
+      "description": ""
+    },
+    {
+      "name": "outputType",
+      "anchor": "member-outputType",
+      "signature": "readonly outputType: string;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

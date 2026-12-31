@@ -1,0 +1,20 @@
+{
+  "id": "@b4run/sdk/agent-protocol#RunReason",
+  "name": "RunReason",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/RunReason",
+  "file": "symbols/sdk/~/agent-protocol/RunReason.json",
+  "source": "packages/sdk/src/agent-protocol/metadata.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { RunReason } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type RunReason = \"completed\" | \"permission\" | \"user_stop\" | \"server_shutdown\" | \"deadline\" | \"execution_error\" | \"execution_lost\" | \"client_disconnect\";"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

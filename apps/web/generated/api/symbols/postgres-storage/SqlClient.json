@@ -1,0 +1,39 @@
+{
+  "id": "@b4run/postgres-storage#SqlClient",
+  "name": "SqlClient",
+  "importPath": "@b4run/postgres-storage",
+  "kind": "Interface",
+  "href": "/docs/api/postgres-storage/SqlClient",
+  "file": "symbols/postgres-storage/SqlClient.json",
+  "source": "packages/postgres-storage/src/sql.ts",
+  "summary": "A checked-out connection: what withTransaction holds for BEGIN/COMMIT.",
+  "usage": "Define the structural SQL client.",
+  "typeOnly": true,
+  "importStatement": "import type { SqlClient } from \"@b4run/postgres-storage\"",
+  "signatures": [
+    "export interface SqlClient {\n  query<R = unknown>(sql: string, values?: readonly unknown[]): Promise<SqlResult<R>>;\n  release(): void;\n}"
+  ],
+  "links": {
+    "SqlResult": "/docs/api/postgres-storage/SqlResult"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "query",
+      "anchor": "member-query",
+      "signature": "query<R = unknown>(sql: string, values?: readonly unknown[]): Promise<SqlResult<R>>;",
+      "description": ""
+    },
+    {
+      "name": "release",
+      "anchor": "member-release",
+      "signature": "release(): void;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": [],
+  "aliases": [
+    "/docs/api/postgres-storage/~/node/SqlClient"
+  ]
+}

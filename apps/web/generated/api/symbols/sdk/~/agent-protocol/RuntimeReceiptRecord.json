@@ -1,0 +1,54 @@
+{
+  "id": "@b4run/sdk/agent-protocol#RuntimeReceiptRecord",
+  "name": "RuntimeReceiptRecord",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/~/agent-protocol/RuntimeReceiptRecord",
+  "file": "symbols/sdk/~/agent-protocol/RuntimeReceiptRecord.json",
+  "source": "packages/sdk/src/agent-protocol/storage.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { RuntimeReceiptRecord } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export interface RuntimeReceiptRecord {\n  readonly fingerprint: string;\n  readonly operation?: RuntimeOperationContext;\n  readonly receipt: ReceiptV1;\n  readonly receiptId: string;\n  readonly state: \"accepted\" | \"spent\" | \"retired\";\n}"
+  ],
+  "links": {
+    "ReceiptV1": "/docs/api/sdk/~/agent-protocol/ReceiptV1",
+    "RuntimeOperationContext": "/docs/api/sdk/~/agent-protocol/RuntimeOperationContext"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "fingerprint",
+      "anchor": "member-fingerprint",
+      "signature": "readonly fingerprint: string;",
+      "description": ""
+    },
+    {
+      "name": "operation",
+      "anchor": "member-operation",
+      "signature": "readonly operation?: RuntimeOperationContext;",
+      "description": "Private reconciliation context; never included in a public receipt/Run.\nLegacy contextless fixture records cannot be replayed by admission."
+    },
+    {
+      "name": "receipt",
+      "anchor": "member-receipt",
+      "signature": "readonly receipt: ReceiptV1;",
+      "description": ""
+    },
+    {
+      "name": "receiptId",
+      "anchor": "member-receiptId",
+      "signature": "readonly receiptId: string;",
+      "description": "Private ledger key resolved from the validated operation scope, not a token alone."
+    },
+    {
+      "name": "state",
+      "anchor": "member-state",
+      "signature": "readonly state: \"accepted\" | \"spent\" | \"retired\";",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

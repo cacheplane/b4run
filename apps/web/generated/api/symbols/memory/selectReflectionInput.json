@@ -1,0 +1,38 @@
+{
+  "id": "@b4run/memory#selectReflectionInput",
+  "name": "selectReflectionInput",
+  "importPath": "@b4run/memory",
+  "kind": "Function",
+  "href": "/docs/api/memory/selectReflectionInput",
+  "file": "symbols/memory/selectReflectionInput.json",
+  "source": "packages/memory/src/distill.ts",
+  "summary": "Records strictly newer than the watermark, newest-capped then re-sorted ascending. Returns null below the threshold — that null is what makes b4 memory reflect a cheap no-op for cron. Callers pass records from ONE namespace.",
+  "usage": "Select deterministic reflection input.",
+  "typeOnly": false,
+  "importStatement": "import { selectReflectionInput } from \"@b4run/memory\"",
+  "signatures": [
+    "export declare function selectReflectionInput(records: readonly MemoryRecord[], opts: {\n    readonly minNewRecords: number;\n    readonly maxRecords: number;\n    readonly coveredUntil?: string;\n}): ReflectionInput | null;"
+  ],
+  "links": {
+    "MemoryRecord": "/docs/api/memory/MemoryRecord",
+    "ReflectionInput": "/docs/api/memory/ReflectionInput"
+  },
+  "parameters": [
+    {
+      "name": "records",
+      "optional": false,
+      "type": "readonly MemoryRecord[]",
+      "description": ""
+    },
+    {
+      "name": "opts",
+      "optional": false,
+      "type": "{\n    readonly minNewRecords: number;\n    readonly maxRecords: number;\n    readonly coveredUntil?: string;\n}",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "ReflectionInput | null",
+  "examples": [],
+  "throws": []
+}

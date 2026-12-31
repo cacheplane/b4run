@@ -1,0 +1,46 @@
+{
+  "id": "@b4run/ag-ui/view#CheckpointForTurns",
+  "name": "CheckpointForTurns",
+  "importPath": "@b4run/ag-ui/view",
+  "kind": "Interface",
+  "href": "/docs/api/ag-ui/~/view/CheckpointForTurns",
+  "file": "symbols/ag-ui/~/view/CheckpointForTurns.json",
+  "source": "packages/ag-ui/src/view/turns-from-state.ts",
+  "summary": "One decoded checkpoint of one namespace, oldest first in a history.",
+  "usage": "One decoded checkpoint: id, timestamp, metadata, and `values.messages`/`values.todos` as serialized LangChain envelopes.",
+  "typeOnly": true,
+  "importStatement": "import type { CheckpointForTurns } from \"@b4run/ag-ui/view\"",
+  "signatures": [
+    "export interface CheckpointForTurns {\n  readonly id: string;\n  readonly metadata: Readonly<Record<string, unknown>> | null | undefined;\n  readonly ts: string;\n  readonly values: {\n          readonly messages?: unknown;\n          readonly todos?: unknown;\n      };\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "id",
+      "anchor": "member-id",
+      "signature": "readonly id: string;",
+      "description": ""
+    },
+    {
+      "name": "metadata",
+      "anchor": "member-metadata",
+      "signature": "readonly metadata: Readonly<Record<string, unknown>> | null | undefined;",
+      "description": ""
+    },
+    {
+      "name": "ts",
+      "anchor": "member-ts",
+      "signature": "readonly ts: string;",
+      "description": "The checkpoint's own timestamp (ISO)."
+    },
+    {
+      "name": "values",
+      "anchor": "member-values",
+      "signature": "readonly values: {\n        readonly messages?: unknown;\n        readonly todos?: unknown;\n    };",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

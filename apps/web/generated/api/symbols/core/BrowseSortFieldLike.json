@@ -1,0 +1,21 @@
+{
+  "id": "@b4run/core#BrowseSortFieldLike",
+  "name": "BrowseSortFieldLike",
+  "importPath": "@b4run/core",
+  "kind": "TypeAlias",
+  "href": "/docs/api/core/BrowseSortFieldLike",
+  "file": "symbols/core/BrowseSortFieldLike.json",
+  "source": "packages/core/src/capabilities/types.ts",
+  "summary": "Mirror of @b4run/memory's BrowseSortField.",
+  "usage": "Name memory browse sort fields.",
+  "typeOnly": true,
+  "importStatement": "import type { BrowseSortFieldLike } from \"@b4run/core\"",
+  "signatures": [
+    "export type BrowseSortFieldLike = \"updatedAt\" | \"createdAt\" | \"confidence\" | \"namespace\" | \"kind\" | \"status\";"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

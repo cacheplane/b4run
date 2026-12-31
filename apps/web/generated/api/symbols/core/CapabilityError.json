@@ -1,0 +1,39 @@
+{
+  "id": "@b4run/core#CapabilityError",
+  "name": "CapabilityError",
+  "importPath": "@b4run/core",
+  "kind": "Interface",
+  "href": "/docs/api/core/CapabilityError",
+  "file": "symbols/core/CapabilityError.json",
+  "source": "packages/core/src/capabilities/registry.ts",
+  "summary": "Describe capability detection or load failure.",
+  "typeOnly": true,
+  "importStatement": "import type { CapabilityError } from \"@b4run/core\"",
+  "signatures": [
+    "export interface CapabilityError {\n  readonly markerName: string;\n  readonly message: string;\n  readonly phase: \"detect\" | \"load\";\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "markerName",
+      "anchor": "member-markerName",
+      "signature": "readonly markerName: string;",
+      "description": ""
+    },
+    {
+      "name": "message",
+      "anchor": "member-message",
+      "signature": "readonly message: string;",
+      "description": ""
+    },
+    {
+      "name": "phase",
+      "anchor": "member-phase",
+      "signature": "readonly phase: \"detect\" | \"load\";",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

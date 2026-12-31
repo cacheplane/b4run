@@ -1,0 +1,73 @@
+{
+  "id": "@b4run/memory#MemoryTransaction",
+  "name": "MemoryTransaction",
+  "importPath": "@b4run/memory",
+  "kind": "Interface",
+  "href": "/docs/api/memory/MemoryTransaction",
+  "file": "symbols/memory/MemoryTransaction.json",
+  "source": "packages/memory/src/types.ts",
+  "summary": "A synchronous decision made under the backend's namespace lock. No provider or human I/O may occur here. The backend commits all effects together.",
+  "usage": "Describe a synchronous decision over locked records.",
+  "typeOnly": true,
+  "importStatement": "import type { MemoryTransaction } from \"@b4run/memory\"",
+  "signatures": [
+    "export interface MemoryTransaction<T> {\n  decide(current: {\n          record: MemoryRecord;\n          generation: string;\n      } | null, matches: readonly MemoryRecord[], receipt: MemoryReceipt | null, \n      proposal: MemoryRecord | undefined, locked: ReadonlyMap<string, {\n          record: MemoryRecord;\n          generation: string;\n      }>): {\n          result: T;\n          transitions?: readonly MemoryRecord[];\n          remove?: string;\n          writes?: readonly {\n              record: MemoryRecord;\n              embedding?: {\n                  embedding: Float32Array;\n                  embeddingModel: string;\n              };\n          }[];\n          candidate?: MemoryRecord;\n          receipt?: MemoryReceipt;\n      };\n  readonly id: string;\n  readonly identity?: {\n          readonly keys: readonly string[];\n          readonly proposal?: MemoryRecord;\n      };\n  readonly namespace: string;\n  readonly nowMs?: number;\n  readonly receiptKey?: string;\n  readonly relatedIds?: readonly string[];\n  readonly resume?: boolean;\n}"
+  ],
+  "links": {
+    "MemoryRecord": "/docs/api/memory/MemoryRecord",
+    "MemoryReceipt": "/docs/api/memory/MemoryReceipt"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "decide",
+      "anchor": "member-decide",
+      "signature": "decide(current: {\n        record: MemoryRecord;\n        generation: string;\n    } | null, matches: readonly MemoryRecord[], receipt: MemoryReceipt | null, \n    proposal: MemoryRecord | undefined, locked: ReadonlyMap<string, {\n        record: MemoryRecord;\n        generation: string;\n    }>): {\n        result: T;\n        transitions?: readonly MemoryRecord[];\n        remove?: string;\n        writes?: readonly {\n            record: MemoryRecord;\n            embedding?: {\n                embedding: Float32Array;\n                embeddingModel: string;\n            };\n        }[];\n        candidate?: MemoryRecord;\n        receipt?: MemoryReceipt;\n    };",
+      "description": ""
+    },
+    {
+      "name": "id",
+      "anchor": "member-id",
+      "signature": "readonly id: string;",
+      "description": ""
+    },
+    {
+      "name": "identity",
+      "anchor": "member-identity",
+      "signature": "readonly identity?: {\n        readonly keys: readonly string[];\n        readonly proposal?: MemoryRecord;\n    };",
+      "description": ""
+    },
+    {
+      "name": "namespace",
+      "anchor": "member-namespace",
+      "signature": "readonly namespace: string;",
+      "description": ""
+    },
+    {
+      "name": "nowMs",
+      "anchor": "member-nowMs",
+      "signature": "readonly nowMs?: number;",
+      "description": ""
+    },
+    {
+      "name": "receiptKey",
+      "anchor": "member-receiptKey",
+      "signature": "readonly receiptKey?: string;",
+      "description": ""
+    },
+    {
+      "name": "relatedIds",
+      "anchor": "member-relatedIds",
+      "signature": "readonly relatedIds?: readonly string[];",
+      "description": ""
+    },
+    {
+      "name": "resume",
+      "anchor": "member-resume",
+      "signature": "readonly resume?: boolean;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

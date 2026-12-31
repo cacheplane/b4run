@@ -1,0 +1,63 @@
+{
+  "id": "@b4run/workspace#InspectWorkspaceOptions",
+  "name": "InspectWorkspaceOptions",
+  "importPath": "@b4run/workspace",
+  "kind": "Interface",
+  "href": "/docs/api/workspace/InspectWorkspaceOptions",
+  "file": "symbols/workspace/InspectWorkspaceOptions.json",
+  "source": "packages/workspace/src/inspect-workspace.ts",
+  "summary": "Set byte and entry limits, cancellation, omitted directories, and required root links.",
+  "typeOnly": true,
+  "importStatement": "import type { InspectWorkspaceOptions } from \"@b4run/workspace\"",
+  "signatures": [
+    "export interface InspectWorkspaceOptions {\n  readonly excludeRootDirectories?: readonly string[];\n  readonly expectedRootSymlinks?: Readonly<Record<string, string>>;\n  readonly maxEntries?: number;\n  readonly maxFileBytes?: number;\n  readonly maxTotalBytes?: number;\n  readonly root?: string;\n  readonly signal?: AbortSignal;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "excludeRootDirectories",
+      "anchor": "member-excludeRootDirectories",
+      "signature": "readonly excludeRootDirectories?: readonly string[];",
+      "description": "Root leaf names whose directory subtrees may be omitted. Files and links fail."
+    },
+    {
+      "name": "expectedRootSymlinks",
+      "anchor": "member-expectedRootSymlinks",
+      "signature": "readonly expectedRootSymlinks?: Readonly<Record<string, string>>;",
+      "description": "Required root symlinks and their exact, unnormalized readlink targets."
+    },
+    {
+      "name": "maxEntries",
+      "anchor": "member-maxEntries",
+      "signature": "readonly maxEntries?: number;",
+      "description": "Maximum entries, including directories and excluded root entries. Default: 10,000."
+    },
+    {
+      "name": "maxFileBytes",
+      "anchor": "member-maxFileBytes",
+      "signature": "readonly maxFileBytes?: number;",
+      "description": "Default: 2 MiB."
+    },
+    {
+      "name": "maxTotalBytes",
+      "anchor": "member-maxTotalBytes",
+      "signature": "readonly maxTotalBytes?: number;",
+      "description": "Default: 16 MiB."
+    },
+    {
+      "name": "root",
+      "anchor": "member-root",
+      "signature": "readonly root?: string;",
+      "description": "A relative directory (`draft`, `a/b`) under the workspace root at which the\ninspection STARTS. Nothing outside it is walked or read, every returned key\nis relative to it, and `excludeRootDirectories` and `expectedRootSymlinks`\napply at it. Every segment is lstat'ed and must be a real directory: a root\nthat names nothing, or passes through or ends at a file or a symlink, is a\n`root_missing` refusal naming the root and the segment, never a read that\nfollows a link out of the workspace. Every segment is lstat'ed again after\nthe read, and one that changed meanwhile is a `changed` refusal; a swap made\nand undone between the two checks is not detected (see `recheckRoot`). Needs a\nsandbox handle or workspace reader (an absolute root)."
+    },
+    {
+      "name": "signal",
+      "anchor": "member-signal",
+      "signature": "readonly signal?: AbortSignal;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

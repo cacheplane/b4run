@@ -1,0 +1,38 @@
+{
+  "id": "@b4run/ag-ui/react/copilotkit#useB4Turns",
+  "name": "useB4Turns",
+  "importPath": "@b4run/ag-ui/react/copilotkit",
+  "kind": "Function",
+  "href": "/docs/api/ag-ui/~/react__copilotkit/useB4Turns",
+  "file": "symbols/ag-ui/~/react__copilotkit/useB4Turns.json",
+  "source": "packages/ag-ui/src/react/copilotkit/useB4Turns.ts",
+  "summary": "The agent's thread as turns, kept current from its event stream (replayed events included — CopilotKit's connect replay reaches agent.subscribe like a live run, and each replayed event's timestamp is its clock). Options are read through a ref so a new hiddenTools array literal on every render never re-subscribes (which would reset the view).",
+  "usage": "The agent's thread as turns (`reduceTurns`), plus `markResuming()` to call before sending a resume and `clearResuming()` to forget it when the resume request failed.",
+  "typeOnly": false,
+  "importStatement": "import { useB4Turns } from \"@b4run/ag-ui/react/copilotkit\"",
+  "signatures": [
+    "export declare function useB4Turns(agent: Pick<AbstractAgent, \"subscribe\"> | undefined, options?: UseB4TurnsOptions): UseB4TurnsResult;"
+  ],
+  "links": {
+    "UseB4TurnsOptions": "/docs/api/ag-ui/~/react__copilotkit/UseB4TurnsOptions",
+    "UseB4TurnsResult": "/docs/api/ag-ui/~/react__copilotkit/UseB4TurnsResult"
+  },
+  "parameters": [
+    {
+      "name": "agent",
+      "optional": false,
+      "type": "Pick<AbstractAgent, \"subscribe\"> | undefined",
+      "description": ""
+    },
+    {
+      "name": "options",
+      "optional": true,
+      "type": "UseB4TurnsOptions",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "UseB4TurnsResult",
+  "examples": [],
+  "throws": []
+}

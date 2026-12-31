@@ -1,0 +1,30 @@
+{
+  "id": "@b4run/workspace#isWorkspaceInspectionError",
+  "name": "isWorkspaceInspectionError",
+  "importPath": "@b4run/workspace",
+  "kind": "Function",
+  "href": "/docs/api/workspace/isWorkspaceInspectionError",
+  "file": "symbols/workspace/isWorkspaceInspectionError.json",
+  "source": "packages/workspace/src/inspection-errors.ts",
+  "summary": "Recognize an inspection refusal by name and code, including one thrown by a second copy of the package.",
+  "typeOnly": false,
+  "importStatement": "import { isWorkspaceInspectionError } from \"@b4run/workspace\"",
+  "signatures": [
+    "export declare function isWorkspaceInspectionError(error: unknown): error is WorkspaceInspectionError;"
+  ],
+  "links": {
+    "WorkspaceInspectionError": "/docs/api/workspace/WorkspaceInspectionError"
+  },
+  "parameters": [
+    {
+      "name": "error",
+      "optional": false,
+      "type": "unknown",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "error is WorkspaceInspectionError",
+  "examples": [],
+  "throws": []
+}

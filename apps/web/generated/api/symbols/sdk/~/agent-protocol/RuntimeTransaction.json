@@ -1,0 +1,153 @@
+{
+  "id": "@b4run/sdk/agent-protocol#RuntimeTransaction",
+  "name": "RuntimeTransaction",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/~/agent-protocol/RuntimeTransaction",
+  "file": "symbols/sdk/~/agent-protocol/RuntimeTransaction.json",
+  "source": "packages/sdk/src/agent-protocol/storage.ts",
+  "summary": "Short-lived backend transaction. Every read/write checks current generation and fence authoritatively in this same transaction. No independent nested connection/commit is allowed. Contexts must reject reuse after completion. Service policy/preflight precedes these persistence hooks; no provider I/O or human input is allowed inside the callback.",
+  "typeOnly": true,
+  "importStatement": "import type { RuntimeTransaction } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export interface RuntimeTransaction {\n  readonly checkpoints: RuntimeRecords<RuntimeCheckpointRecord>;\n  copy(plan: RuntimeCopyPlan): Promise<void>;\n  deleteThread(maintenanceJobId: string, providerCleanup?: boolean): Promise<void>;\n  executionOwner(): Promise<string | null>;\n  readonly grants: RuntimeRecords<RuntimeGrantRecord> & {\n          consume(grantId: string, continuationRunId: string, \n          negativeDecision?: \"deny\"): Promise<boolean>;\n      };\n  readonly inbox: RuntimeRecords<RuntimeInboxRecord>;\n  readonly journal: {\n          append(input: RuntimeJournalAppendInput): Promise<RuntimeJournalRecord>;\n          read(afterSeq: number, limit?: number): Promise<readonly RuntimeJournalRecord[]>;\n          readHistory?(afterSeq: number, limit?: number): Promise<readonly RuntimeJournalRecord[]>;\n      };\n  readonly maintenance: RuntimeRecords<RuntimeMaintenanceRecord>;\n  readonly nativeNamespaces: RuntimeRecords<RuntimeNamespaceRecord>;\n  readonly pending: Omit<RuntimeRecords<RuntimePendingRecord>, \"get\"> & {\n          get(identity: Pick<RuntimeGrantRecord, \"ownerRunId\" | \"pausedGeneration\" | \"namespace\" | \"inputId\" | \"proposalHash\">): Promise<RuntimePendingRecord | undefined>;\n      };\n  readonly protectedSources: RuntimeRecords<RuntimeProtectedSourceRecord>;\n  readonly receipts: RuntimeRecords<RuntimeReceiptRecord>;\n  reserveWebhook?(record: RuntimeInboxRecord, maxPending: number): Promise<boolean>;\n  retain?(now: string): Promise<void>;\n  rollback(plan: RuntimeRollbackPlan): Promise<void>;\n  readonly runs: RuntimeRecords<RuntimeRunRecord> & {\n          delete(runId: string): Promise<void>;\n      };\n  readonly scope: RuntimeStorageScope;\n  snapshot(): Promise<RuntimeSnapshot>;\n  readonly thread: {\n          get(): Promise<RuntimeThreadRecord | undefined>;\n          put(record: RuntimeThreadRecord): Promise<void>;\n      };\n}"
+  ],
+  "links": {
+    "RuntimeStorageScope": "/docs/api/sdk/~/agent-protocol/RuntimeStorageScope",
+    "RuntimeThreadRecord": "/docs/api/sdk/~/agent-protocol/RuntimeThreadRecord",
+    "RuntimeRecords": "/docs/api/sdk/~/agent-protocol/RuntimeRecords",
+    "RuntimeRunRecord": "/docs/api/sdk/~/agent-protocol/RuntimeRunRecord",
+    "RuntimeCheckpointRecord": "/docs/api/sdk/~/agent-protocol/RuntimeCheckpointRecord",
+    "RuntimeNamespaceRecord": "/docs/api/sdk/~/agent-protocol/RuntimeNamespaceRecord",
+    "RuntimeProtectedSourceRecord": "/docs/api/sdk/~/agent-protocol/RuntimeProtectedSourceRecord",
+    "RuntimePendingRecord": "/docs/api/sdk/~/agent-protocol/RuntimePendingRecord",
+    "RuntimeGrantRecord": "/docs/api/sdk/~/agent-protocol/RuntimeGrantRecord",
+    "RuntimeReceiptRecord": "/docs/api/sdk/~/agent-protocol/RuntimeReceiptRecord",
+    "RuntimeJournalAppendInput": "/docs/api/sdk/~/agent-protocol/RuntimeJournalAppendInput",
+    "RuntimeJournalRecord": "/docs/api/sdk/~/agent-protocol/RuntimeJournalRecord",
+    "RuntimeInboxRecord": "/docs/api/sdk/~/agent-protocol/RuntimeInboxRecord",
+    "RuntimeMaintenanceRecord": "/docs/api/sdk/~/agent-protocol/RuntimeMaintenanceRecord",
+    "RuntimeSnapshot": "/docs/api/sdk/~/agent-protocol/RuntimeSnapshot",
+    "RuntimeCopyPlan": "/docs/api/sdk/~/agent-protocol/RuntimeCopyPlan",
+    "RuntimeRollbackPlan": "/docs/api/sdk/~/agent-protocol/RuntimeRollbackPlan"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "checkpoints",
+      "anchor": "member-checkpoints",
+      "signature": "readonly checkpoints: RuntimeRecords<RuntimeCheckpointRecord>;",
+      "description": ""
+    },
+    {
+      "name": "copy",
+      "anchor": "member-copy",
+      "signature": "copy(plan: RuntimeCopyPlan): Promise<void>;",
+      "description": "Lock source/destination in UUID order; atomically expose a coherent copy.\nPreserve message/activity IDs, masking and protected lineage; remap checkpoint\nIDs. Never transfer grants, receipts, rules, aliases or live provider handles."
+    },
+    {
+      "name": "deleteThread",
+      "anchor": "member-deleteThread",
+      "signature": "deleteThread(maintenanceJobId: string, providerCleanup?: boolean): Promise<void>;",
+      "description": "Logical generation revocation, resource cascade and durable teardown intent\ncommit together. Retain private spent-token facts; independent copies survive."
+    },
+    {
+      "name": "executionOwner",
+      "anchor": "member-executionOwner",
+      "signature": "executionOwner(): Promise<string | null>;",
+      "description": "Existing authoritative native column, read under the same Thread lock."
+    },
+    {
+      "name": "grants",
+      "anchor": "member-grants",
+      "signature": "readonly grants: RuntimeRecords<RuntimeGrantRecord> & {\n        consume(grantId: string, continuationRunId: string, \n        negativeDecision?: \"deny\"): Promise<boolean>;\n    };",
+      "description": ""
+    },
+    {
+      "name": "inbox",
+      "anchor": "member-inbox",
+      "signature": "readonly inbox: RuntimeRecords<RuntimeInboxRecord>;",
+      "description": ""
+    },
+    {
+      "name": "journal",
+      "anchor": "member-journal",
+      "signature": "readonly journal: {\n        append(input: RuntimeJournalAppendInput): Promise<RuntimeJournalRecord>;\n        read(afterSeq: number, limit?: number): Promise<readonly RuntimeJournalRecord[]>;\n        readHistory?(afterSeq: number, limit?: number): Promise<readonly RuntimeJournalRecord[]>;\n    };",
+      "description": ""
+    },
+    {
+      "name": "maintenance",
+      "anchor": "member-maintenance",
+      "signature": "readonly maintenance: RuntimeRecords<RuntimeMaintenanceRecord>;",
+      "description": ""
+    },
+    {
+      "name": "nativeNamespaces",
+      "anchor": "member-nativeNamespaces",
+      "signature": "readonly nativeNamespaces: RuntimeRecords<RuntimeNamespaceRecord>;",
+      "description": ""
+    },
+    {
+      "name": "pending",
+      "anchor": "member-pending",
+      "signature": "readonly pending: Omit<RuntimeRecords<RuntimePendingRecord>, \"get\"> & {\n        get(identity: Pick<RuntimeGrantRecord, \"ownerRunId\" | \"pausedGeneration\" | \"namespace\" | \"inputId\" | \"proposalHash\">): Promise<RuntimePendingRecord | undefined>;\n    };",
+      "description": ""
+    },
+    {
+      "name": "protectedSources",
+      "anchor": "member-protectedSources",
+      "signature": "readonly protectedSources: RuntimeRecords<RuntimeProtectedSourceRecord>;",
+      "description": ""
+    },
+    {
+      "name": "receipts",
+      "anchor": "member-receipts",
+      "signature": "readonly receipts: RuntimeRecords<RuntimeReceiptRecord>;",
+      "description": ""
+    },
+    {
+      "name": "reserveWebhook",
+      "anchor": "member-reserveWebhook",
+      "signature": "reserveWebhook?(record: RuntimeInboxRecord, maxPending: number): Promise<boolean>;",
+      "description": "Atomically insert an accepted webhook if installation-wide pending\ncapacity permits. A false result leaves the inbox unchanged."
+    },
+    {
+      "name": "retain",
+      "anchor": "member-retain",
+      "signature": "retain?(now: string): Promise<void>;",
+      "description": "Apply retention atomically under this generation’s writer fence."
+    },
+    {
+      "name": "rollback",
+      "anchor": "member-rollback",
+      "signature": "rollback(plan: RuntimeRollbackPlan): Promise<void>;",
+      "description": "Remove only explicitly Run-owned writes, restore the recorded head, retire\nauthority and invalidate projection/history. Reject descendant conflicts;\nnever infer ownership from timestamps or undo another transaction domain."
+    },
+    {
+      "name": "runs",
+      "anchor": "member-runs",
+      "signature": "readonly runs: RuntimeRecords<RuntimeRunRecord> & {\n        delete(runId: string): Promise<void>;\n    };",
+      "description": ""
+    },
+    {
+      "name": "scope",
+      "anchor": "member-scope",
+      "signature": "readonly scope: RuntimeStorageScope;",
+      "description": ""
+    },
+    {
+      "name": "snapshot",
+      "anchor": "member-snapshot",
+      "signature": "snapshot(): Promise<RuntimeSnapshot>;",
+      "description": ""
+    },
+    {
+      "name": "thread",
+      "anchor": "member-thread",
+      "signature": "readonly thread: {\n        get(): Promise<RuntimeThreadRecord | undefined>;\n        put(record: RuntimeThreadRecord): Promise<void>;\n    };",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

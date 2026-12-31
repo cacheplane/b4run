@@ -6,7 +6,7 @@ import GithubSlugger from "github-slugger"
 import { createElement } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, it, vi } from "vitest"
-
+import { index as reference } from "../../../lib/api/read.mjs"
 import { MDX_REHYPE_PLUGINS, MDX_REMARK_PLUGINS } from "../../../lib/mdx-plugins"
 import {
   ARTIFACT_REGISTRY,
@@ -1347,6 +1347,17 @@ describe("docs links and in-page anchors", () => {
           path === "" ? file : path && isDocsPath(path) ? hrefToFile(path, pages) : undefined
         if (target === undefined) continue
 
+        if (
+          !fragment &&
+          (reference.entries.some((e) => e.href === path) ||
+            reference.symbols.some((e) => e.href === path))
+        )
+          continue
+        if (
+          fragment === "api-exports" &&
+          reference.entries.some((e) => `${e.href.slice(6)}.mdx` === file)
+        )
+          continue
         const targetPage = pages.get(target)
         if (!targetPage) {
           broken.push(`${file}: ${href} -> no such page`)

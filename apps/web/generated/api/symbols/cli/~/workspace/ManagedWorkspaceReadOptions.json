@@ -1,0 +1,53 @@
+{
+  "id": "@b4run/cli/workspace#ManagedWorkspaceReadOptions",
+  "name": "ManagedWorkspaceReadOptions",
+  "importPath": "@b4run/cli/workspace",
+  "kind": "Interface",
+  "href": "/docs/api/cli/~/workspace/ManagedWorkspaceReadOptions",
+  "file": "symbols/cli/~/workspace/ManagedWorkspaceReadOptions.json",
+  "source": "packages/cli/src/lib/runtime/managed-workspace-reader.ts",
+  "summary": "Name the worker app root, its provider, the thread to read, cancellation, and the reader identity.",
+  "typeOnly": true,
+  "importStatement": "import type { ManagedWorkspaceReadOptions } from \"@b4run/cli/workspace\"",
+  "signatures": [
+    "export interface ManagedWorkspaceReadOptions {\n  readonly appRoot: string;\n  readonly provider: SandboxProvider;\n  readonly runAsNonRoot?: SandboxSecurityPolicy[\"runAsNonRoot\"];\n  readonly signal: AbortSignal;\n  readonly threadId: string;\n}"
+  ],
+  "links": {
+    "SandboxSecurityPolicy": "/docs/api/workspace/SandboxSecurityPolicy"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "appRoot",
+      "anchor": "member-appRoot",
+      "signature": "readonly appRoot: string;",
+      "description": "The worker app's root: where `openWorkspaceInstallation(appRoot)` keeps its state."
+    },
+    {
+      "name": "provider",
+      "anchor": "member-provider",
+      "signature": "readonly provider: SandboxProvider;",
+      "description": "The worker's own provider kind, scope and image, constructed in THIS process."
+    },
+    {
+      "name": "runAsNonRoot",
+      "anchor": "member-runAsNonRoot",
+      "signature": "readonly runAsNonRoot?: SandboxSecurityPolicy[\"runAsNonRoot\"];",
+      "description": "Mirror the worker's `sandbox.security.runAsNonRoot` when it relaxed the default."
+    },
+    {
+      "name": "signal",
+      "anchor": "member-signal",
+      "signature": "readonly signal: AbortSignal;",
+      "description": ""
+    },
+    {
+      "name": "threadId",
+      "anchor": "member-threadId",
+      "signature": "readonly threadId: string;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

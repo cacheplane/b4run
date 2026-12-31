@@ -1,0 +1,31 @@
+{
+  "id": "@b4run/core#resolveStateFields",
+  "name": "resolveStateFields",
+  "importPath": "@b4run/core",
+  "kind": "Function",
+  "href": "/docs/api/core/resolveStateFields",
+  "file": "symbols/core/resolveStateFields.json",
+  "source": "packages/core/src/state/resolve-state-fields.ts",
+  "summary": "Normalize state defaults and reducers.",
+  "typeOnly": false,
+  "importStatement": "import { resolveStateFields } from \"@b4run/core\"",
+  "signatures": [
+    "export declare function resolveStateFields(options: ResolveStateFieldsOptions): readonly ResolvedStateField[];"
+  ],
+  "links": {
+    "ResolveStateFieldsOptions": "/docs/api/core/ResolveStateFieldsOptions",
+    "ResolvedStateField": "/docs/api/core/ResolvedStateField"
+  },
+  "parameters": [
+    {
+      "name": "options",
+      "optional": false,
+      "type": "ResolveStateFieldsOptions",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "readonly ResolvedStateField[]",
+  "examples": [],
+  "throws": []
+}

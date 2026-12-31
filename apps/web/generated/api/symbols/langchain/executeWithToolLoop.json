@@ -1,0 +1,28 @@
+{
+  "id": "@b4run/langchain#executeWithToolLoop",
+  "name": "executeWithToolLoop",
+  "importPath": "@b4run/langchain",
+  "kind": "Function",
+  "href": "/docs/api/langchain/executeWithToolLoop",
+  "file": "symbols/langchain/executeWithToolLoop.json",
+  "source": "packages/langchain/src/tool-loop.ts",
+  "summary": "Invoke a chain and execute bounded tool-call rounds.",
+  "typeOnly": false,
+  "importStatement": "import { executeWithToolLoop } from \"@b4run/langchain\"",
+  "signatures": [
+    "export declare function executeWithToolLoop(options: ExecuteWithToolLoopOptions): Promise<unknown>;"
+  ],
+  "links": {},
+  "parameters": [
+    {
+      "name": "options",
+      "optional": false,
+      "type": "ExecuteWithToolLoopOptions",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "Promise<unknown>",
+  "examples": [],
+  "throws": []
+}

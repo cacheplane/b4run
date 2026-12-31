@@ -1,0 +1,89 @@
+{
+  "id": "@b4run/sandbox#KubeClient",
+  "name": "KubeClient",
+  "importPath": "@b4run/sandbox",
+  "kind": "Interface",
+  "href": "/docs/api/sandbox/KubeClient",
+  "file": "symbols/sandbox/KubeClient.json",
+  "source": "packages/sandbox/src/kubernetes/kube-client.ts",
+  "summary": "Describe the public Kubernetes client seam; helper request shapes remain implementation details.",
+  "typeOnly": true,
+  "importStatement": "import type { KubeClient } from \"@b4run/sandbox\"",
+  "signatures": [
+    "export interface KubeClient {\n  canI(namespace: string, permission: KubePermission): Promise<boolean>;\n  createNamespacedPod(ns: string, spec: KubePodSpec): Promise<void>;\n  createNamespacedPvcIfAbsent(ns: string, spec: KubePvcSpec): Promise<void>;\n  deleteNamespacedNetworkPolicy(ns: string, name: string): Promise<void>;\n  deleteNamespacedPod(ns: string, name: string, opts?: {\n          readonly gracePeriodSeconds?: number;\n      }): Promise<void>;\n  deleteNamespacedPvc(ns: string, name: string): Promise<void>;\n  exec(ns: string, pod: string, argv: readonly string[], opts?: {\n          readonly stdin?: string;\n          readonly signal?: AbortSignal;\n      }): Promise<{\n          readonly stdout: string;\n          readonly stderr: string;\n          readonly exitCode: number;\n      }>;\n  networkPolicyEnforced(ns: string): Promise<boolean | \"unknown\">;\n  pvcExists(ns: string, name: string): Promise<boolean>;\n  readNamespacedPodPhase(ns: string, name: string): Promise<PodPhase | null>;\n  upsertNamespacedNetworkPolicy(ns: string, spec: KubeNetworkPolicySpec): Promise<void>;\n}"
+  ],
+  "links": {
+    "KubePermission": "/docs/api/sandbox/KubePermission"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "canI",
+      "anchor": "member-canI",
+      "signature": "canI(namespace: string, permission: KubePermission): Promise<boolean>;",
+      "description": "SelfSubjectAccessReview probe for preflight."
+    },
+    {
+      "name": "createNamespacedPod",
+      "anchor": "member-createNamespacedPod",
+      "signature": "createNamespacedPod(ns: string, spec: KubePodSpec): Promise<void>;",
+      "description": ""
+    },
+    {
+      "name": "createNamespacedPvcIfAbsent",
+      "anchor": "member-createNamespacedPvcIfAbsent",
+      "signature": "createNamespacedPvcIfAbsent(ns: string, spec: KubePvcSpec): Promise<void>;",
+      "description": ""
+    },
+    {
+      "name": "deleteNamespacedNetworkPolicy",
+      "anchor": "member-deleteNamespacedNetworkPolicy",
+      "signature": "deleteNamespacedNetworkPolicy(ns: string, name: string): Promise<void>;",
+      "description": ""
+    },
+    {
+      "name": "deleteNamespacedPod",
+      "anchor": "member-deleteNamespacedPod",
+      "signature": "deleteNamespacedPod(ns: string, name: string, opts?: {\n        readonly gracePeriodSeconds?: number;\n    }): Promise<void>;",
+      "description": ""
+    },
+    {
+      "name": "deleteNamespacedPvc",
+      "anchor": "member-deleteNamespacedPvc",
+      "signature": "deleteNamespacedPvc(ns: string, name: string): Promise<void>;",
+      "description": ""
+    },
+    {
+      "name": "exec",
+      "anchor": "member-exec",
+      "signature": "exec(ns: string, pod: string, argv: readonly string[], opts?: {\n        readonly stdin?: string;\n        readonly signal?: AbortSignal;\n    }): Promise<{\n        readonly stdout: string;\n        readonly stderr: string;\n        readonly exitCode: number;\n    }>;",
+      "description": ""
+    },
+    {
+      "name": "networkPolicyEnforced",
+      "anchor": "member-networkPolicyEnforced",
+      "signature": "networkPolicyEnforced(ns: string): Promise<boolean | \"unknown\">;",
+      "description": "Whether a NetworkPolicy-enforcing CNI is present; \"unknown\" if undetectable."
+    },
+    {
+      "name": "pvcExists",
+      "anchor": "member-pvcExists",
+      "signature": "pvcExists(ns: string, name: string): Promise<boolean>;",
+      "description": "Existence probe: true if the PVC is still present (including Terminating)."
+    },
+    {
+      "name": "readNamespacedPodPhase",
+      "anchor": "member-readNamespacedPodPhase",
+      "signature": "readNamespacedPodPhase(ns: string, name: string): Promise<PodPhase | null>;",
+      "description": ""
+    },
+    {
+      "name": "upsertNamespacedNetworkPolicy",
+      "anchor": "member-upsertNamespacedNetworkPolicy",
+      "signature": "upsertNamespacedNetworkPolicy(ns: string, spec: KubeNetworkPolicySpec): Promise<void>;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

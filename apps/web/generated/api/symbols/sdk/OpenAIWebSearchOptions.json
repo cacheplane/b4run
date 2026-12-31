@@ -1,0 +1,48 @@
+{
+  "id": "@b4run/sdk#OpenAIWebSearchOptions",
+  "name": "OpenAIWebSearchOptions",
+  "importPath": "@b4run/sdk",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/OpenAIWebSearchOptions",
+  "file": "symbols/sdk/OpenAIWebSearchOptions.json",
+  "source": "packages/sdk/src/built-in-tools.ts",
+  "summary": "OpenAI Responses web search options, using the provider's native field names.",
+  "usage": "Native web-search type, context, domain and approximate-location options.",
+  "typeOnly": true,
+  "importStatement": "import type { OpenAIWebSearchOptions } from \"@b4run/sdk\"",
+  "signatures": [
+    "export interface OpenAIWebSearchOptions extends NativeBuiltInToolOptions {\n  readonly filters?: {\n          readonly allowed_domains?: readonly string[];\n      };\n  readonly search_context_size?: \"low\" | \"medium\" | \"high\";\n  readonly type?: \"web_search\" | \"web_search_preview\" | \"web_search_preview_2025_03_11\";\n  readonly user_location?: {\n          readonly type: \"approximate\";\n          readonly city?: string;\n          readonly country?: string;\n          readonly region?: string;\n          readonly timezone?: string;\n      };\n}"
+  ],
+  "links": {
+    "NativeBuiltInToolOptions": "/docs/api/sdk/NativeBuiltInToolOptions"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "filters",
+      "anchor": "member-filters",
+      "signature": "readonly filters?: {\n        readonly allowed_domains?: readonly string[];\n    };",
+      "description": ""
+    },
+    {
+      "name": "search_context_size",
+      "anchor": "member-search_5fcontext_5fsize",
+      "signature": "readonly search_context_size?: \"low\" | \"medium\" | \"high\";",
+      "description": ""
+    },
+    {
+      "name": "type",
+      "anchor": "member-type",
+      "signature": "readonly type?: \"web_search\" | \"web_search_preview\" | \"web_search_preview_2025_03_11\";",
+      "description": ""
+    },
+    {
+      "name": "user_location",
+      "anchor": "member-user_5flocation",
+      "signature": "readonly user_location?: {\n        readonly type: \"approximate\";\n        readonly city?: string;\n        readonly country?: string;\n        readonly region?: string;\n        readonly timezone?: string;\n    };",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

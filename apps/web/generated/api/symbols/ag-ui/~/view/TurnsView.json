@@ -1,0 +1,35 @@
+{
+  "id": "@b4run/ag-ui/view#TurnsView",
+  "name": "TurnsView",
+  "importPath": "@b4run/ag-ui/view",
+  "kind": "Interface",
+  "href": "/docs/api/ag-ui/~/view/TurnsView",
+  "file": "symbols/ag-ui/~/view/TurnsView.json",
+  "source": "packages/ag-ui/src/view/turns.ts",
+  "summary": "The thread id and its turns.",
+  "typeOnly": true,
+  "importStatement": "import type { TurnsView } from \"@b4run/ag-ui/view\"",
+  "signatures": [
+    "export interface TurnsView {\n  readonly threadId?: string;\n  readonly turns: readonly TurnView[];\n}"
+  ],
+  "links": {
+    "TurnView": "/docs/api/ag-ui/~/view/TurnView"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "threadId",
+      "anchor": "member-threadId",
+      "signature": "readonly threadId?: string;",
+      "description": ""
+    },
+    {
+      "name": "turns",
+      "anchor": "member-turns",
+      "signature": "readonly turns: readonly TurnView[];",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

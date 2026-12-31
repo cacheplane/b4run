@@ -1,0 +1,31 @@
+{
+  "id": "@b4run/ag-ui/view#reasoningLabel",
+  "name": "reasoningLabel",
+  "importPath": "@b4run/ag-ui/view",
+  "kind": "Function",
+  "href": "/docs/api/ag-ui/~/view/reasoningLabel",
+  "file": "symbols/ag-ui/~/view/reasoningLabel.json",
+  "source": "packages/ag-ui/src/view/activity-format.ts",
+  "summary": "\"Thinking…\", \"Thought for 4s\", or \"Show reasoning\" when the duration is unknown (spec §3).",
+  "usage": "\"Thinking…\", \"Thought for 4s\", or \"Show reasoning\" when the duration is unknown.",
+  "typeOnly": false,
+  "importStatement": "import { reasoningLabel } from \"@b4run/ag-ui/view\"",
+  "signatures": [
+    "export declare function reasoningLabel(step: ReasoningStep): string;"
+  ],
+  "links": {
+    "ReasoningStep": "/docs/api/ag-ui/~/view/ReasoningStep"
+  },
+  "parameters": [
+    {
+      "name": "step",
+      "optional": false,
+      "type": "ReasoningStep",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "string",
+  "examples": [],
+  "throws": []
+}

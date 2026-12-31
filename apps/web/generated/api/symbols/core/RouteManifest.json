@@ -1,0 +1,35 @@
+{
+  "id": "@b4run/core#RouteManifest",
+  "name": "RouteManifest",
+  "importPath": "@b4run/core",
+  "kind": "Interface",
+  "href": "/docs/api/core/RouteManifest",
+  "file": "symbols/core/RouteManifest.json",
+  "source": "packages/core/src/types.ts",
+  "summary": "Describe all routes in an application.",
+  "typeOnly": true,
+  "importStatement": "import type { RouteManifest } from \"@b4run/core\"",
+  "signatures": [
+    "export interface RouteManifest {\n  readonly appRoot: string;\n  readonly routes: RouteDefinition[];\n}"
+  ],
+  "links": {
+    "RouteDefinition": "/docs/api/core/RouteDefinition"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "appRoot",
+      "anchor": "member-appRoot",
+      "signature": "readonly appRoot: string;",
+      "description": ""
+    },
+    {
+      "name": "routes",
+      "anchor": "member-routes",
+      "signature": "readonly routes: RouteDefinition[];",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

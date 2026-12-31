@@ -1,0 +1,23 @@
+{
+  "id": "@b4run/memory#MemoryStatus",
+  "name": "MemoryStatus",
+  "importPath": "@b4run/memory",
+  "kind": "TypeAlias",
+  "href": "/docs/api/memory/MemoryStatus",
+  "file": "symbols/memory/MemoryStatus.json",
+  "source": "packages/memory/src/types.ts",
+  "summary": "Name a record status.",
+  "typeOnly": true,
+  "importStatement": "import type { MemoryStatus } from \"@b4run/memory\"",
+  "signatures": [
+    "export type MemoryStatus = \"candidate\" | \"active\" | \"superseded\";"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": [],
+  "aliases": [
+    "/docs/api/memory/~/browse/MemoryStatus"
+  ]
+}

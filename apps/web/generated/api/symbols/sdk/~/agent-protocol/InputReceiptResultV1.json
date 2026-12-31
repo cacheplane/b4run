@@ -1,0 +1,42 @@
+{
+  "id": "@b4run/sdk/agent-protocol#InputReceiptResultV1",
+  "name": "InputReceiptResultV1",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/~/agent-protocol/InputReceiptResultV1",
+  "file": "symbols/sdk/~/agent-protocol/InputReceiptResultV1.json",
+  "source": "packages/sdk/src/agent-protocol/metadata.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { InputReceiptResultV1 } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export interface InputReceiptResultV1 {\n  readonly [key: string]: unknown;\n  readonly b4: ReceiptResponseMetaV1;\n  readonly runId: CanonicalId;\n}"
+  ],
+  "links": {
+    "CanonicalId": "/docs/api/sdk/~/agent-protocol/CanonicalId",
+    "ReceiptResponseMetaV1": "/docs/api/sdk/~/agent-protocol/ReceiptResponseMetaV1"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "IndexSignature",
+      "anchor": "member-IndexSignature",
+      "signature": "readonly [key: string]: unknown;",
+      "description": ""
+    },
+    {
+      "name": "b4",
+      "anchor": "member-b4",
+      "signature": "readonly b4: ReceiptResponseMetaV1;",
+      "description": ""
+    },
+    {
+      "name": "runId",
+      "anchor": "member-runId",
+      "signature": "readonly runId: CanonicalId;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

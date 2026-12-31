@@ -1,0 +1,71 @@
+{
+  "id": "@b4run/sdk#MiddlewareRequest",
+  "name": "MiddlewareRequest",
+  "importPath": "@b4run/sdk",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/MiddlewareRequest",
+  "file": "symbols/sdk/MiddlewareRequest.json",
+  "source": "packages/sdk/src/middleware.ts",
+  "summary": "Describe a middleware request.",
+  "typeOnly": true,
+  "importStatement": "import type { MiddlewareRequest } from \"@b4run/sdk\"",
+  "signatures": [
+    "export interface MiddlewareRequest {\n  readonly assistantId: string;\n  readonly body?: unknown;\n  readonly headers: Readonly<Record<string, string>>;\n  readonly method: string;\n  readonly params: Readonly<Record<string, string>>;\n  readonly principal: B4Principal | undefined;\n  readonly routeId: string;\n  readonly url: string;\n}"
+  ],
+  "links": {
+    "B4Principal": "/docs/api/sdk/B4Principal"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "assistantId",
+      "anchor": "member-assistantId",
+      "signature": "readonly assistantId: string;",
+      "description": ""
+    },
+    {
+      "name": "body",
+      "anchor": "member-body",
+      "signature": "readonly body?: unknown;",
+      "description": "Detached snapshot of the original parsed JSON envelope on POST execution\nrequests. Client-supplied and untrusted, including any protocol extensions;\nvalidate values before returning them through `allow(context)`. Mutating\nthis snapshot does not rewrite execution input. Absent on GET requests."
+    },
+    {
+      "name": "headers",
+      "anchor": "member-headers",
+      "signature": "readonly headers: Readonly<Record<string, string>>;",
+      "description": ""
+    },
+    {
+      "name": "method",
+      "anchor": "member-method",
+      "signature": "readonly method: string;",
+      "description": ""
+    },
+    {
+      "name": "params",
+      "anchor": "member-params",
+      "signature": "readonly params: Readonly<Record<string, string>>;",
+      "description": ""
+    },
+    {
+      "name": "principal",
+      "anchor": "member-principal",
+      "signature": "readonly principal: B4Principal | undefined;",
+      "description": "Who is calling, as `src/auth.ts` resolved it for this request. `undefined`\nwhen the app has no auth file or the request is anonymous. Authorize\nagainst this, not `headers`."
+    },
+    {
+      "name": "routeId",
+      "anchor": "member-routeId",
+      "signature": "readonly routeId: string;",
+      "description": ""
+    },
+    {
+      "name": "url",
+      "anchor": "member-url",
+      "signature": "readonly url: string;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

@@ -1,0 +1,42 @@
+{
+  "id": "@b4run/sdk/agent-protocol#RuntimeExecutionLease",
+  "name": "RuntimeExecutionLease",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/~/agent-protocol/RuntimeExecutionLease",
+  "file": "symbols/sdk/~/agent-protocol/RuntimeExecutionLease.json",
+  "source": "packages/sdk/src/agent-protocol/storage.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { RuntimeExecutionLease } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export interface RuntimeExecutionLease {\n  heartbeat(): Promise<void>;\n  release(callback?: (tx: RuntimeTransaction) => Promise<void>): Promise<void>;\n  readonly store: RuntimeStore;\n}"
+  ],
+  "links": {
+    "RuntimeStore": "/docs/api/sdk/~/agent-protocol/RuntimeStore",
+    "RuntimeTransaction": "/docs/api/sdk/~/agent-protocol/RuntimeTransaction"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "heartbeat",
+      "anchor": "member-heartbeat",
+      "signature": "heartbeat(): Promise<void>;",
+      "description": "Backend clock/owner proof, never a per-request clock or support flag."
+    },
+    {
+      "name": "release",
+      "anchor": "member-release",
+      "signature": "release(callback?: (tx: RuntimeTransaction) => Promise<void>): Promise<void>;",
+      "description": "Revoke the bound fence before releasing durable ownership."
+    },
+    {
+      "name": "store",
+      "anchor": "member-store",
+      "signature": "readonly store: RuntimeStore;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

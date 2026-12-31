@@ -1,0 +1,58 @@
+{
+  "id": "@b4run/sdk#ThreadSubject",
+  "name": "ThreadSubject",
+  "importPath": "@b4run/sdk",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/ThreadSubject",
+  "file": "symbols/sdk/ThreadSubject.json",
+  "source": "packages/sdk/src/thread-access.ts",
+  "summary": "The persisted thread as the policy sees it: the stored row, plus the server stamp lifted out of the reserved metadata key.",
+  "usage": "Describe the thread a decision is made about.",
+  "typeOnly": true,
+  "importStatement": "import type { ThreadSubject } from \"@b4run/sdk\"",
+  "signatures": [
+    "export interface ThreadSubject {\n  readonly access: Readonly<Record<string, unknown>> | undefined;\n  readonly created_at: string;\n  readonly metadata: Readonly<Record<string, unknown>>;\n  readonly status: \"idle\" | \"busy\" | \"interrupted\" | \"error\";\n  readonly thread_id: string;\n  readonly updated_at: string;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "access",
+      "anchor": "member-access",
+      "signature": "readonly access: Readonly<Record<string, unknown>> | undefined;",
+      "description": "The stamp this thread's own `create` decision returned. Unforgeable.\n`undefined` for a thread created before the policy existed, or by a\n`permit()` with no stamp. Authorize against THIS."
+    },
+    {
+      "name": "created_at",
+      "anchor": "member-created_5fat",
+      "signature": "readonly created_at: string;",
+      "description": ""
+    },
+    {
+      "name": "metadata",
+      "anchor": "member-metadata",
+      "signature": "readonly metadata: Readonly<Record<string, unknown>>;",
+      "description": "Client-supplied metadata, verbatim and UNTRUSTED — anyone who can create a\nthread can put anything here. Never contains the reserved key — B4.run lifts\nit into `access` before building this object. Do not authorize against this\nfield."
+    },
+    {
+      "name": "status",
+      "anchor": "member-status",
+      "signature": "readonly status: \"idle\" | \"busy\" | \"interrupted\" | \"error\";",
+      "description": ""
+    },
+    {
+      "name": "thread_id",
+      "anchor": "member-thread_5fid",
+      "signature": "readonly thread_id: string;",
+      "description": ""
+    },
+    {
+      "name": "updated_at",
+      "anchor": "member-updated_5fat",
+      "signature": "readonly updated_at: string;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

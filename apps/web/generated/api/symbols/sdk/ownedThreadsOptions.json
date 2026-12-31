@@ -1,0 +1,31 @@
+{
+  "id": "@b4run/sdk#ownedThreadsOptions",
+  "name": "ownedThreadsOptions",
+  "importPath": "@b4run/sdk",
+  "kind": "Function",
+  "href": "/docs/api/sdk/ownedThreadsOptions",
+  "file": "symbols/sdk/ownedThreadsOptions.json",
+  "source": "packages/sdk/src/thread-access.ts",
+  "summary": "The options an ownedThreads policy was built from, or undefined for any other policy.",
+  "usage": "Read back the options an `ownedThreads` policy was built from, or `undefined` for any other policy.",
+  "typeOnly": false,
+  "importStatement": "import { ownedThreadsOptions } from \"@b4run/sdk\"",
+  "signatures": [
+    "export declare function ownedThreadsOptions(policy: unknown): OwnedThreadsOptions | undefined;"
+  ],
+  "links": {
+    "OwnedThreadsOptions": "/docs/api/sdk/OwnedThreadsOptions-type"
+  },
+  "parameters": [
+    {
+      "name": "policy",
+      "optional": false,
+      "type": "unknown",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "OwnedThreadsOptions | undefined",
+  "examples": [],
+  "throws": []
+}

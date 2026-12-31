@@ -1,3 +1,4 @@
+import { API_REFERENCE_PAGES } from "./api-reference-pages"
 import { DOCS_AREAS } from "./doc-sections"
 import { navFor, sidebarLabel } from "./nav"
 
@@ -30,6 +31,16 @@ export function DocsNoScriptNav() {
                 </ul>
               </div>
             ))}
+            {area.id === "framework" && (
+              <details>
+                <summary data-ui="nav-group">API packages</summary>
+                {API_REFERENCE_PAGES.map(({ href, label }) => (
+                  <a key={href} data-ui="nav-item" href={href}>
+                    {label}
+                  </a>
+                ))}
+              </details>
+            )}
           </nav>
         ))}
       </details>

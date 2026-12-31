@@ -1,0 +1,20 @@
+{
+  "id": "@b4run/sdk/agent-protocol#AspErrorCode",
+  "name": "AspErrorCode",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/AspErrorCode",
+  "file": "symbols/sdk/~/agent-protocol/AspErrorCode.json",
+  "source": "packages/sdk/src/agent-protocol/types.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { AspErrorCode } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type AspErrorCode = \"invalid_argument\" | \"unknown_command\" | \"unknown_error\" | \"no_such_run\" | \"no_such_subscription\" | \"no_such_namespace\" | \"no_such_interrupt\" | \"no_such_checkpoint\" | \"permission_denied\" | \"not_supported\";"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

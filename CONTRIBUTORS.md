@@ -67,6 +67,21 @@ Use this path only when you intentionally want the generated app wired to the lo
 - `pnpm ci:validate` runs the full repository validation sequence locally. CI runs source, controller, packaging, harness, and CopilotKit-runtime checks concurrently; the required `validate` check succeeds only when all five lanes succeed.
 - `pnpm verify:harness` runs the framework, runtime, and smoke harness reports together.
 - `node scripts/publish-smoke.mjs` runs the publish smoke check.
+- `pnpm --dir apps/web api:generate` refreshes the API snapshot after changing
+  a public declaration, source comment, entrypoint or supplemental summary.
+  Run it from the root before building. Review the files in
+  `apps/web/generated/api/` and commit them with the source. The web build
+  runs `pnpm --dir apps/web api:check` and rejects stale or orphaned records.
+  A failed extraction reports the affected import path. Check its manifest,
+  registry classification and source barrel before regenerating.
+- Keep API behavior examples, runtime boundaries and evidence in the package
+  notes under `apps/web/content/docs/api/`. Preserve the export markers and
+  legacy anchors. Edit `apps/web/content/api/supplements.json` for summaries
+  that have no source documentation. Link guides to the canonical symbol
+  URL in the generated index. The website, offline CLI topics and full LLM
+  reference consume the same snapshot. After committing content, regenerate
+  and commit `pnpm --dir apps/web seo:lastmod` output. To recover a failed
+  migration, restore the consumers, sources, snapshot and manifest together.
 - `node scripts/check-docs.mjs` checks that the website docs contain the required current-copy text.
 
 ## Brand assets
@@ -89,6 +104,25 @@ The repo uses a layered verification model:
 - `node scripts/publish-smoke.mjs` checks the publishable package surface before release.
 
 Treat these lanes as distinct: package tests prove package behavior, harness lanes prove repo-level runtime behavior, and publish smoke proves the distribution surface.
+
+### Diagnosing slow API compatibility checks on macOS
+
+The CLI compatibility tests bundle imports from a temporary app. A very large
+system temporary directory can slow package resolution enough for the LangGraph
+check to time out. To test this with the original deadlines, run validation
+with a fresh temporary directory outside that directory tree.
+
+```sh
+validation_tmp=$(mktemp -d /private/tmp/b4-validation.XXXXXXXX) &&
+  chgrp "$(id -gn)" "$validation_tmp" &&
+  TMPDIR="$validation_tmp" pnpm ci:validate
+```
+
+The group change lets release tests set the setgid bit on fixture files even
+when the new directory inherits the system group `wheel`. The `TMPDIR` setting
+applies only to the validation command and its children. If other
+suites time out while the machine is busy, use `pnpm test --maxWorkers=2`
+with the same `TMPDIR` to check for contention.
 
 ## Release Integrity Coverage
 

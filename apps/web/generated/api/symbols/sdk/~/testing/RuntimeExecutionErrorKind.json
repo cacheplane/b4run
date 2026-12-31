@@ -1,0 +1,20 @@
+{
+  "id": "@b4run/sdk/testing#RuntimeExecutionErrorKind",
+  "name": "RuntimeExecutionErrorKind",
+  "importPath": "@b4run/sdk/testing",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/testing/RuntimeExecutionErrorKind",
+  "file": "symbols/sdk/~/testing/RuntimeExecutionErrorKind.json",
+  "source": "packages/sdk/src/runtime-result.ts",
+  "summary": "Name a runtime failure kind.",
+  "typeOnly": true,
+  "importStatement": "import type { RuntimeExecutionErrorKind } from \"@b4run/sdk/testing\"",
+  "signatures": [
+    "export type RuntimeExecutionErrorKind = \"app_discovery_error\" | \"execution_error\" | \"route_resolution_error\" | \"server_transport_error\" | \"unsupported_route_boundary\";"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

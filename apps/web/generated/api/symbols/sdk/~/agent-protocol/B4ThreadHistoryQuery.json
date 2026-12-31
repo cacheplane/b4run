@@ -1,0 +1,22 @@
+{
+  "id": "@b4run/sdk/agent-protocol#B4ThreadHistoryQuery",
+  "name": "B4ThreadHistoryQuery",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/B4ThreadHistoryQuery",
+  "file": "symbols/sdk/~/agent-protocol/B4ThreadHistoryQuery.json",
+  "source": "packages/sdk/src/agent-protocol/metadata.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { B4ThreadHistoryQuery } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type B4ThreadHistoryQuery = ThreadHistoryQuery;"
+  ],
+  "links": {
+    "ThreadHistoryQuery": "/docs/api/sdk/~/agent-protocol/ThreadHistoryQuery"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

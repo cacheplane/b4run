@@ -1,0 +1,112 @@
+{
+  "id": "@b4run/memory/browse#MemoryRecord",
+  "name": "MemoryRecord",
+  "importPath": "@b4run/memory/browse",
+  "kind": "Interface",
+  "href": "/docs/api/memory/~/browse/MemoryRecord",
+  "file": "symbols/memory/~/browse/MemoryRecord.json",
+  "source": "packages/memory/src/types.ts",
+  "summary": "Describe a memory row.",
+  "typeOnly": true,
+  "importStatement": "import type { MemoryRecord } from \"@b4run/memory/browse\"",
+  "signatures": [
+    "export interface MemoryRecord {\n  readonly confidence: number;\n  readonly content: string;\n  readonly createdAt: string;\n  readonly data: Record<string, unknown>;\n  readonly effectiveAt?: string;\n  readonly expiresAt?: string;\n  readonly id: string;\n  readonly kind: MemoryKind;\n  readonly namespace: string;\n  readonly source: MemorySource;\n  readonly status: MemoryStatus;\n  readonly supersedes?: readonly string[];\n  readonly tags: readonly string[];\n  readonly updatedAt: string;\n}"
+  ],
+  "links": {
+    "MemoryKind": "/docs/api/memory/~/browse/MemoryKind",
+    "MemorySource": "/docs/api/memory/~/browse/MemorySource",
+    "MemoryStatus": "/docs/api/memory/~/browse/MemoryStatus"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "confidence",
+      "anchor": "member-confidence",
+      "signature": "readonly confidence: number;",
+      "description": ""
+    },
+    {
+      "name": "content",
+      "anchor": "member-content",
+      "signature": "readonly content: string;",
+      "description": ""
+    },
+    {
+      "name": "createdAt",
+      "anchor": "member-createdAt",
+      "signature": "readonly createdAt: string;",
+      "description": ""
+    },
+    {
+      "name": "data",
+      "anchor": "member-data",
+      "signature": "readonly data: Record<string, unknown>;",
+      "description": ""
+    },
+    {
+      "name": "effectiveAt",
+      "anchor": "member-effectiveAt",
+      "signature": "readonly effectiveAt?: string;",
+      "description": ""
+    },
+    {
+      "name": "expiresAt",
+      "anchor": "member-expiresAt",
+      "signature": "readonly expiresAt?: string;",
+      "description": ""
+    },
+    {
+      "name": "id",
+      "anchor": "member-id",
+      "signature": "readonly id: string;",
+      "description": ""
+    },
+    {
+      "name": "kind",
+      "anchor": "member-kind",
+      "signature": "readonly kind: MemoryKind;",
+      "description": ""
+    },
+    {
+      "name": "namespace",
+      "anchor": "member-namespace",
+      "signature": "readonly namespace: string;",
+      "description": ""
+    },
+    {
+      "name": "source",
+      "anchor": "member-source",
+      "signature": "readonly source: MemorySource;",
+      "description": ""
+    },
+    {
+      "name": "status",
+      "anchor": "member-status",
+      "signature": "readonly status: MemoryStatus;",
+      "description": ""
+    },
+    {
+      "name": "supersedes",
+      "anchor": "member-supersedes",
+      "signature": "readonly supersedes?: readonly string[];",
+      "description": ""
+    },
+    {
+      "name": "tags",
+      "anchor": "member-tags",
+      "signature": "readonly tags: readonly string[];",
+      "description": ""
+    },
+    {
+      "name": "updatedAt",
+      "anchor": "member-updatedAt",
+      "signature": "readonly updatedAt: string;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": [],
+  "aliases": [
+    "/docs/api/memory/MemoryRecord"
+  ]
+}

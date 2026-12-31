@@ -1,0 +1,35 @@
+{
+  "id": "@b4run/langchain#OffloadStore",
+  "name": "OffloadStore",
+  "importPath": "@b4run/langchain",
+  "kind": "Class",
+  "href": "/docs/api/langchain/OffloadStore",
+  "file": "symbols/langchain/OffloadStore.json",
+  "source": "packages/langchain/src/offload/offload-store.ts",
+  "summary": "Persist tool output and perform throttled best-effort cleanup.",
+  "typeOnly": false,
+  "importStatement": "import { OffloadStore } from \"@b4run/langchain\"",
+  "signatures": [
+    "export declare class OffloadStore {\n  constructor(opts: OffloadStoreOptions);\n  write(toolName: string, content: string, toolCallId?: string, signal?: AbortSignal): Promise<string>;\n}"
+  ],
+  "links": {
+    "OffloadStoreOptions": "/docs/api/langchain/OffloadStoreOptions"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "constructor",
+      "anchor": "member-constructor",
+      "signature": "constructor(opts: OffloadStoreOptions);",
+      "description": "Constructs a new instance of the `OffloadStore` class"
+    },
+    {
+      "name": "write",
+      "anchor": "member-write",
+      "signature": "write(toolName: string, content: string, toolCallId?: string, signal?: AbortSignal): Promise<string>;",
+      "description": "Persist full content; returns the workspace-relative path. Runs throttled GC."
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

@@ -1,0 +1,25 @@
+{
+  "id": "@b4run/postgres-storage#PostgresThreadsStoreOptions",
+  "name": "PostgresThreadsStoreOptions",
+  "importPath": "@b4run/postgres-storage",
+  "kind": "TypeAlias",
+  "href": "/docs/api/postgres-storage/PostgresThreadsStoreOptions",
+  "file": "symbols/postgres-storage/PostgresThreadsStoreOptions.json",
+  "source": "packages/postgres-storage/src/threads.ts",
+  "summary": "Configure thread storage.",
+  "typeOnly": true,
+  "importStatement": "import type { PostgresThreadsStoreOptions } from \"@b4run/postgres-storage\"",
+  "signatures": [
+    "export type PostgresThreadsStoreOptions = PostgresStoreOptions;"
+  ],
+  "links": {
+    "PostgresStoreOptions": "/docs/api/postgres-storage/PostgresStoreOptions"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": [],
+  "aliases": [
+    "/docs/api/postgres-storage/~/node/PostgresThreadsStoreOptions"
+  ]
+}

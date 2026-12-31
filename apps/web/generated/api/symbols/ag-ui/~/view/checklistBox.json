@@ -1,0 +1,31 @@
+{
+  "id": "@b4run/ag-ui/view#checklistBox",
+  "name": "checklistBox",
+  "importPath": "@b4run/ag-ui/view",
+  "kind": "Function",
+  "href": "/docs/api/ag-ui/~/view/checklistBox",
+  "file": "symbols/ag-ui/~/view/checklistBox.json",
+  "source": "packages/ag-ui/src/view/activity-glyphs.ts",
+  "summary": "A plan item's box in a 14×14 checklist glyph, filled once the item is done.",
+  "usage": "A plan item's checkbox shape, filled once done.",
+  "typeOnly": false,
+  "importStatement": "import { checklistBox } from \"@b4run/ag-ui/view\"",
+  "signatures": [
+    "export declare function checklistBox(completed: boolean): GlyphShape;"
+  ],
+  "links": {
+    "GlyphShape": "/docs/api/ag-ui/~/view/GlyphShape"
+  },
+  "parameters": [
+    {
+      "name": "completed",
+      "optional": false,
+      "type": "boolean",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "GlyphShape",
+  "examples": [],
+  "throws": []
+}

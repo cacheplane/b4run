@@ -1,0 +1,25 @@
+{
+  "id": "@b4run/postgres-storage/node#PostgresInterruptGrantStoreOptions",
+  "name": "PostgresInterruptGrantStoreOptions",
+  "importPath": "@b4run/postgres-storage/node",
+  "kind": "TypeAlias",
+  "href": "/docs/api/postgres-storage/~/node/PostgresInterruptGrantStoreOptions",
+  "file": "symbols/postgres-storage/~/node/PostgresInterruptGrantStoreOptions.json",
+  "source": "packages/postgres-storage/src/interrupt-grants.ts",
+  "summary": "Re-export approval-grant options.",
+  "typeOnly": true,
+  "importStatement": "import type { PostgresInterruptGrantStoreOptions } from \"@b4run/postgres-storage/node\"",
+  "signatures": [
+    "export type PostgresInterruptGrantStoreOptions = PostgresStoreOptions;"
+  ],
+  "links": {
+    "PostgresStoreOptions": "/docs/api/postgres-storage/~/node/PostgresStoreOptions"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": [],
+  "aliases": [
+    "/docs/api/postgres-storage/PostgresInterruptGrantStoreOptions"
+  ]
+}

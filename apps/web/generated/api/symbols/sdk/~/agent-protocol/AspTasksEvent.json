@@ -1,0 +1,23 @@
+{
+  "id": "@b4run/sdk/agent-protocol#AspTasksEvent",
+  "name": "AspTasksEvent",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/AspTasksEvent",
+  "file": "symbols/sdk/~/agent-protocol/AspTasksEvent.json",
+  "source": "packages/sdk/src/agent-protocol/types.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { AspTasksEvent } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type AspTasksEvent = {\n    readonly method: \"tasks\";\n    readonly params: {\n        readonly namespace: AspNamespace;\n        readonly timestamp: AspTimestamp;\n        readonly data: unknown;\n    };\n};"
+  ],
+  "links": {
+    "AspNamespace": "/docs/api/sdk/~/agent-protocol/AspNamespace",
+    "AspTimestamp": "/docs/api/sdk/~/agent-protocol/AspTimestamp"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

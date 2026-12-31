@@ -1,0 +1,22 @@
+{
+  "id": "@b4run/sdk/agent-protocol#AspFileContentBlock",
+  "name": "AspFileContentBlock",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/AspFileContentBlock",
+  "file": "symbols/sdk/~/agent-protocol/AspFileContentBlock.json",
+  "source": "packages/sdk/src/agent-protocol/types.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { AspFileContentBlock } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type AspFileContentBlock = {\n    readonly type: \"file\";\n    readonly id?: string;\n    readonly fileId?: string;\n    readonly url?: string;\n    readonly base64?: string;\n    readonly mimeType?: string;\n    readonly index?: AspBlockIndex;\n    readonly [key: string]: unknown;\n};"
+  ],
+  "links": {
+    "AspBlockIndex": "/docs/api/sdk/~/agent-protocol/AspBlockIndex"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

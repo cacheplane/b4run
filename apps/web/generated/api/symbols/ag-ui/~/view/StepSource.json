@@ -1,0 +1,23 @@
+{
+  "id": "@b4run/ag-ui/view#StepSource",
+  "name": "StepSource",
+  "importPath": "@b4run/ag-ui/view",
+  "kind": "TypeAlias",
+  "href": "/docs/api/ag-ui/~/view/StepSource",
+  "file": "symbols/ag-ui/~/view/StepSource.json",
+  "source": "packages/ag-ui/src/view/turns.ts",
+  "summary": "A source a step cites: the SDK's ToolDisplaySource, plus the b4.step contract's source fields (id, kind, cited, …) when the step carried them.",
+  "typeOnly": true,
+  "importStatement": "import type { StepSource } from \"@b4run/ag-ui/view\"",
+  "signatures": [
+    "export type StepSource = ToolDisplaySource & Partial<Omit<B4StepSource, \"title\" | \"href\">>;"
+  ],
+  "links": {
+    "ToolDisplaySource": "/docs/api/sdk/ToolDisplaySource",
+    "B4StepSource": "/docs/api/sdk/B4StepSource"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

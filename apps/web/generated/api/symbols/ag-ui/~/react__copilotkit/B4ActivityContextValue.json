@@ -1,0 +1,49 @@
+{
+  "id": "@b4run/ag-ui/react/copilotkit#B4ActivityContextValue",
+  "name": "B4ActivityContextValue",
+  "importPath": "@b4run/ag-ui/react/copilotkit",
+  "kind": "Interface",
+  "href": "/docs/api/ag-ui/~/react__copilotkit/B4ActivityContextValue",
+  "file": "symbols/ag-ui/~/react__copilotkit/B4ActivityContextValue.json",
+  "source": "packages/ag-ui/src/react/copilotkit/B4Activity.tsx",
+  "summary": "What useB4ActivityContext returns: the TurnsView, the labels and renderStep passed to B4Activity, and its clock.",
+  "typeOnly": true,
+  "importStatement": "import type { B4ActivityContextValue } from \"@b4run/ag-ui/react/copilotkit\"",
+  "signatures": [
+    "export interface B4ActivityContextValue {\n  readonly labels: StepLabelOverrides | undefined;\n  readonly now: () => number;\n  readonly renderStep: StepRenderers | undefined;\n  readonly turns: TurnsView;\n}"
+  ],
+  "links": {
+    "TurnsView": "/docs/api/ag-ui/~/view/TurnsView",
+    "StepLabelOverrides": "/docs/api/ag-ui/~/view/StepLabelOverrides",
+    "StepRenderers": "/docs/api/ag-ui/~/react/StepRenderers"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "labels",
+      "anchor": "member-labels",
+      "signature": "readonly labels: StepLabelOverrides | undefined;",
+      "description": ""
+    },
+    {
+      "name": "now",
+      "anchor": "member-now",
+      "signature": "readonly now: () => number;",
+      "description": ""
+    },
+    {
+      "name": "renderStep",
+      "anchor": "member-renderStep",
+      "signature": "readonly renderStep: StepRenderers | undefined;",
+      "description": ""
+    },
+    {
+      "name": "turns",
+      "anchor": "member-turns",
+      "signature": "readonly turns: TurnsView;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

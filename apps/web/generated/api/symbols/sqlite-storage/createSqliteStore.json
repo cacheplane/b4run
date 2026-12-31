@@ -1,0 +1,37 @@
+{
+  "id": "@b4run/sqlite-storage#createSqliteStore",
+  "name": "createSqliteStore",
+  "importPath": "@b4run/sqlite-storage",
+  "kind": "Function",
+  "href": "/docs/api/sqlite-storage/createSqliteStore",
+  "file": "symbols/sqlite-storage/createSqliteStore.json",
+  "source": "packages/sqlite-storage/src/store/index.ts",
+  "summary": "Open generic documents in a dedicated SQLite file.",
+  "typeOnly": false,
+  "importStatement": "import { createSqliteStore } from \"@b4run/sqlite-storage\"",
+  "signatures": [
+    "export declare function createSqliteStore(input: SqliteStoreOptions): StoreAdapter;"
+  ],
+  "links": {
+    "SqliteStoreOptions": "/docs/api/sqlite-storage/SqliteStoreOptions",
+    "StoreAdapter": "/docs/api/sdk/StoreAdapter"
+  },
+  "parameters": [
+    {
+      "name": "{ path }",
+      "optional": false,
+      "type": "",
+      "description": ""
+    },
+    {
+      "name": "input",
+      "optional": false,
+      "type": "SqliteStoreOptions",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "StoreAdapter",
+  "examples": [],
+  "throws": []
+}

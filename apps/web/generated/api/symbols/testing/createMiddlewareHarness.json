@@ -1,0 +1,31 @@
+{
+  "id": "@b4run/testing#createMiddlewareHarness",
+  "name": "createMiddlewareHarness",
+  "importPath": "@b4run/testing",
+  "kind": "Function",
+  "href": "/docs/api/testing/createMiddlewareHarness",
+  "file": "symbols/testing/createMiddlewareHarness.json",
+  "source": "packages/testing/src/middleware-harness.ts",
+  "summary": "Create a middleware harness.",
+  "typeOnly": false,
+  "importStatement": "import { createMiddlewareHarness } from \"@b4run/testing\"",
+  "signatures": [
+    "export declare function createMiddlewareHarness(middleware: FilesystemMiddleware): Promise<MiddlewareHarness>;"
+  ],
+  "links": {
+    "FilesystemMiddleware": "/docs/api/workspace/FilesystemMiddleware",
+    "MiddlewareHarness": "/docs/api/testing/MiddlewareHarness"
+  },
+  "parameters": [
+    {
+      "name": "middleware",
+      "optional": false,
+      "type": "FilesystemMiddleware",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "Promise<MiddlewareHarness>",
+  "examples": [],
+  "throws": []
+}

@@ -1,0 +1,106 @@
+{
+  "id": "@b4run/testing#AgentRunResult",
+  "name": "AgentRunResult",
+  "importPath": "@b4run/testing",
+  "kind": "Interface",
+  "href": "/docs/api/testing/AgentRunResult",
+  "file": "symbols/testing/AgentRunResult.json",
+  "source": "packages/testing/src/run-result.ts",
+  "summary": "Describe one collected agent run.",
+  "typeOnly": true,
+  "importStatement": "import type { AgentRunResult } from \"@b4run/testing\"",
+  "signatures": [
+    "export interface AgentRunResult {\n  readonly finalMessage: string;\n  readonly interrupts: ReadonlyArray<InterruptInfo>;\n  readonly messages: ReadonlyArray<Record<string, unknown>>;\n  readonly planUpdates: ReadonlyArray<{\n          todos: ReadonlyArray<Todo>;\n      }>;\n  readonly state: Record<string, unknown>;\n  readonly subagentEvents: ReadonlyArray<SubagentEvent>;\n  readonly subagents: ReadonlyArray<SubagentRun>;\n  readonly systemPrompt: string;\n  readonly threadId: string;\n  readonly todos: ReadonlyArray<Todo>;\n  readonly tokens: ReadonlyArray<string>;\n  readonly toolCalls: ReadonlyArray<ObservedToolCall>;\n  readonly toolResults: ReadonlyArray<ObservedToolResult>;\n}"
+  ],
+  "links": {
+    "ObservedToolCall": "/docs/api/testing/ObservedToolCall",
+    "ObservedToolResult": "/docs/api/testing/ObservedToolResult",
+    "InterruptInfo": "/docs/api/testing/InterruptInfo",
+    "Todo": "/docs/api/testing/Todo",
+    "SubagentRun": "/docs/api/testing/SubagentRun",
+    "SubagentEvent": "/docs/api/testing/SubagentEvent"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "finalMessage",
+      "anchor": "member-finalMessage",
+      "signature": "readonly finalMessage: string;",
+      "description": ""
+    },
+    {
+      "name": "interrupts",
+      "anchor": "member-interrupts",
+      "signature": "readonly interrupts: ReadonlyArray<InterruptInfo>;",
+      "description": ""
+    },
+    {
+      "name": "messages",
+      "anchor": "member-messages",
+      "signature": "readonly messages: ReadonlyArray<Record<string, unknown>>;",
+      "description": ""
+    },
+    {
+      "name": "planUpdates",
+      "anchor": "member-planUpdates",
+      "signature": "readonly planUpdates: ReadonlyArray<{\n        todos: ReadonlyArray<Todo>;\n    }>;",
+      "description": ""
+    },
+    {
+      "name": "state",
+      "anchor": "member-state",
+      "signature": "readonly state: Record<string, unknown>;",
+      "description": ""
+    },
+    {
+      "name": "subagentEvents",
+      "anchor": "member-subagentEvents",
+      "signature": "readonly subagentEvents: ReadonlyArray<SubagentEvent>;",
+      "description": ""
+    },
+    {
+      "name": "subagents",
+      "anchor": "member-subagents",
+      "signature": "readonly subagents: ReadonlyArray<SubagentRun>;",
+      "description": ""
+    },
+    {
+      "name": "systemPrompt",
+      "anchor": "member-systemPrompt",
+      "signature": "readonly systemPrompt: string;",
+      "description": ""
+    },
+    {
+      "name": "threadId",
+      "anchor": "member-threadId",
+      "signature": "readonly threadId: string;",
+      "description": ""
+    },
+    {
+      "name": "todos",
+      "anchor": "member-todos",
+      "signature": "readonly todos: ReadonlyArray<Todo>;",
+      "description": ""
+    },
+    {
+      "name": "tokens",
+      "anchor": "member-tokens",
+      "signature": "readonly tokens: ReadonlyArray<string>;",
+      "description": ""
+    },
+    {
+      "name": "toolCalls",
+      "anchor": "member-toolCalls",
+      "signature": "readonly toolCalls: ReadonlyArray<ObservedToolCall>;",
+      "description": ""
+    },
+    {
+      "name": "toolResults",
+      "anchor": "member-toolResults",
+      "signature": "readonly toolResults: ReadonlyArray<ObservedToolResult>;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

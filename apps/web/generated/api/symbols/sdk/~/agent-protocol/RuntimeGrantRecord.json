@@ -1,0 +1,77 @@
+{
+  "id": "@b4run/sdk/agent-protocol#RuntimeGrantRecord",
+  "name": "RuntimeGrantRecord",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/~/agent-protocol/RuntimeGrantRecord",
+  "file": "symbols/sdk/~/agent-protocol/RuntimeGrantRecord.json",
+  "source": "packages/sdk/src/agent-protocol/storage.ts",
+  "summary": "Only hashes are persisted here; grants are not public scope credentials.",
+  "typeOnly": true,
+  "importStatement": "import type { RuntimeGrantRecord } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export interface RuntimeGrantRecord {\n  readonly consumedByRunId: string | null;\n  readonly expiresAt: string | null;\n  readonly grantId: string;\n  readonly inputId: string;\n  readonly namespace: Namespace;\n  readonly ownerRunId: string;\n  readonly pausedGeneration: string;\n  readonly proposalHash: string;\n  readonly tokenHash: string;\n}"
+  ],
+  "links": {
+    "Namespace": "/docs/api/sdk/~/agent-protocol/Namespace"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "consumedByRunId",
+      "anchor": "member-consumedByRunId",
+      "signature": "readonly consumedByRunId: string | null;",
+      "description": ""
+    },
+    {
+      "name": "expiresAt",
+      "anchor": "member-expiresAt",
+      "signature": "readonly expiresAt: string | null;",
+      "description": ""
+    },
+    {
+      "name": "grantId",
+      "anchor": "member-grantId",
+      "signature": "readonly grantId: string;",
+      "description": ""
+    },
+    {
+      "name": "inputId",
+      "anchor": "member-inputId",
+      "signature": "readonly inputId: string;",
+      "description": ""
+    },
+    {
+      "name": "namespace",
+      "anchor": "member-namespace",
+      "signature": "readonly namespace: Namespace;",
+      "description": ""
+    },
+    {
+      "name": "ownerRunId",
+      "anchor": "member-ownerRunId",
+      "signature": "readonly ownerRunId: string;",
+      "description": ""
+    },
+    {
+      "name": "pausedGeneration",
+      "anchor": "member-pausedGeneration",
+      "signature": "readonly pausedGeneration: string;",
+      "description": ""
+    },
+    {
+      "name": "proposalHash",
+      "anchor": "member-proposalHash",
+      "signature": "readonly proposalHash: string;",
+      "description": ""
+    },
+    {
+      "name": "tokenHash",
+      "anchor": "member-tokenHash",
+      "signature": "readonly tokenHash: string;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

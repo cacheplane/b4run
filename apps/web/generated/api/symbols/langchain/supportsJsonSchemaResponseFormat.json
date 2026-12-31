@@ -1,0 +1,30 @@
+{
+  "id": "@b4run/langchain#supportsJsonSchemaResponseFormat",
+  "name": "supportsJsonSchemaResponseFormat",
+  "importPath": "@b4run/langchain",
+  "kind": "Function",
+  "href": "/docs/api/langchain/supportsJsonSchemaResponseFormat",
+  "file": "symbols/langchain/supportsJsonSchemaResponseFormat.json",
+  "source": "packages/langchain/src/chat-model-factory.ts",
+  "summary": "Report whether a provider can be bound to a JSON-schema response format.",
+  "typeOnly": false,
+  "importStatement": "import { supportsJsonSchemaResponseFormat } from \"@b4run/langchain\"",
+  "signatures": [
+    "export declare function supportsJsonSchemaResponseFormat(provider: BuiltInModelProviderId): boolean;"
+  ],
+  "links": {
+    "BuiltInModelProviderId": "/docs/api/langchain/BuiltInModelProviderId"
+  },
+  "parameters": [
+    {
+      "name": "provider",
+      "optional": false,
+      "type": "BuiltInModelProviderId",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "boolean",
+  "examples": [],
+  "throws": []
+}

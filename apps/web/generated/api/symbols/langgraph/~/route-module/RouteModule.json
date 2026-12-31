@@ -1,0 +1,26 @@
+{
+  "id": "@b4run/langgraph/route-module#RouteModule",
+  "name": "RouteModule",
+  "importPath": "@b4run/langgraph/route-module",
+  "kind": "TypeAlias",
+  "href": "/docs/api/langgraph/~/route-module/RouteModule",
+  "file": "symbols/langgraph/~/route-module/RouteModule.json",
+  "source": "packages/langgraph/src/route-module.ts",
+  "summary": "Unite graph and workflow module forms.",
+  "typeOnly": true,
+  "importStatement": "import type { RouteModule } from \"@b4run/langgraph/route-module\"",
+  "signatures": [
+    "export type RouteModule<TEntry = unknown> = GraphRouteModule<TEntry> | WorkflowRouteModule<TEntry>;"
+  ],
+  "links": {
+    "GraphRouteModule": "/docs/api/langgraph/~/route-module/GraphRouteModule",
+    "WorkflowRouteModule": "/docs/api/langgraph/~/route-module/WorkflowRouteModule"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": [],
+  "aliases": [
+    "/docs/api/langgraph/RouteModule"
+  ]
+}

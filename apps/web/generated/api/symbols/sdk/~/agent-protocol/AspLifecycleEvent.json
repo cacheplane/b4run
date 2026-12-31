@@ -1,0 +1,24 @@
+{
+  "id": "@b4run/sdk/agent-protocol#AspLifecycleEvent",
+  "name": "AspLifecycleEvent",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/AspLifecycleEvent",
+  "file": "symbols/sdk/~/agent-protocol/AspLifecycleEvent.json",
+  "source": "packages/sdk/src/agent-protocol/types.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { AspLifecycleEvent } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type AspLifecycleEvent = {\n    readonly method: \"lifecycle\";\n    readonly params: {\n        readonly namespace: AspNamespace;\n        readonly timestamp: AspTimestamp;\n        readonly data: AspLifecycleData;\n    };\n};"
+  ],
+  "links": {
+    "AspNamespace": "/docs/api/sdk/~/agent-protocol/AspNamespace",
+    "AspTimestamp": "/docs/api/sdk/~/agent-protocol/AspTimestamp",
+    "AspLifecycleData": "/docs/api/sdk/~/agent-protocol/AspLifecycleData"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

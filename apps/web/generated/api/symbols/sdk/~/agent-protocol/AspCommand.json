@@ -1,0 +1,23 @@
+{
+  "id": "@b4run/sdk/agent-protocol#AspCommand",
+  "name": "AspCommand",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/AspCommand",
+  "file": "symbols/sdk/~/agent-protocol/AspCommand.json",
+  "source": "packages/sdk/src/agent-protocol/types.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { AspCommand } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type AspCommand = {\n    readonly id: Aspjs_uint;\n    readonly [key: string]: unknown;\n} & AspCommandData;"
+  ],
+  "links": {
+    "Aspjs_uint": "/docs/api/sdk/~/agent-protocol/Aspjs_5fuint",
+    "AspCommandData": "/docs/api/sdk/~/agent-protocol/AspCommandData"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

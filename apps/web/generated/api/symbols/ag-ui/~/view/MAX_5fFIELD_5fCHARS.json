@@ -1,0 +1,21 @@
+{
+  "id": "@b4run/ag-ui/view#MAX_FIELD_CHARS",
+  "name": "MAX_FIELD_CHARS",
+  "importPath": "@b4run/ag-ui/view",
+  "kind": "Variable",
+  "href": "/docs/api/ag-ui/~/view/MAX_5fFIELD_5fCHARS",
+  "file": "symbols/ag-ui/~/view/MAX_5fFIELD_5fCHARS.json",
+  "source": "packages/ag-ui/src/view/activity-format.ts",
+  "summary": "A field value longer than this, or spanning lines, shows its first line cut here.",
+  "usage": "The longest field value a row shows (80 characters) before it is cut to its first line with its full length.",
+  "typeOnly": false,
+  "importStatement": "import { MAX_FIELD_CHARS } from \"@b4run/ag-ui/view\"",
+  "signatures": [
+    "export declare const MAX_FIELD_CHARS = 80;"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

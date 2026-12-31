@@ -1,0 +1,35 @@
+{
+  "id": "@b4run/sdk#DelegationConfig",
+  "name": "DelegationConfig",
+  "importPath": "@b4run/sdk",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/DelegationConfig",
+  "file": "symbols/sdk/DelegationConfig.json",
+  "source": "packages/sdk/src/agent.ts",
+  "summary": "Configure subagent delegation policy.",
+  "typeOnly": true,
+  "importStatement": "import type { DelegationConfig } from \"@b4run/sdk\"",
+  "signatures": [
+    "export interface DelegationConfig<Name extends string> {\n  readonly default?: \"allow\" | \"deny\" | \"approve\";\n  readonly rules?: DelegationRules<Name>;\n}"
+  ],
+  "links": {
+    "DelegationRules": "/docs/api/sdk/DelegationRules"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "default",
+      "anchor": "member-default",
+      "signature": "readonly default?: \"allow\" | \"deny\" | \"approve\";",
+      "description": ""
+    },
+    {
+      "name": "rules",
+      "anchor": "member-rules",
+      "signature": "readonly rules?: DelegationRules<Name>;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

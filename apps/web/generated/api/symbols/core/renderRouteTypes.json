@@ -1,0 +1,30 @@
+{
+  "id": "@b4run/core#renderRouteTypes",
+  "name": "renderRouteTypes",
+  "importPath": "@b4run/core",
+  "kind": "Function",
+  "href": "/docs/api/core/renderRouteTypes",
+  "file": "symbols/core/renderRouteTypes.json",
+  "source": "packages/core/src/typegen/render-route-types.ts",
+  "summary": "Render route path and parameter types.",
+  "typeOnly": false,
+  "importStatement": "import { renderRouteTypes } from \"@b4run/core\"",
+  "signatures": [
+    "export declare function renderRouteTypes(manifest: RouteManifest): string;"
+  ],
+  "links": {
+    "RouteManifest": "/docs/api/core/RouteManifest"
+  },
+  "parameters": [
+    {
+      "name": "manifest",
+      "optional": false,
+      "type": "RouteManifest",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "string",
+  "examples": [],
+  "throws": []
+}

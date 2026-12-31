@@ -1,0 +1,21 @@
+{
+  "id": "@b4run/ag-ui#AguiOutboundEvent",
+  "name": "AguiOutboundEvent",
+  "importPath": "@b4run/ag-ui",
+  "kind": "TypeAlias",
+  "href": "/docs/api/ag-ui/AguiOutboundEvent",
+  "file": "symbols/ag-ui/AguiOutboundEvent.json",
+  "source": "packages/ag-ui/src/outbound.ts",
+  "summary": "The AG-UI events this mapper can emit.",
+  "usage": "Name events emitted by the outbound mapper.",
+  "typeOnly": true,
+  "importStatement": "import type { AguiOutboundEvent } from \"@b4run/ag-ui\"",
+  "signatures": [
+    "export type AguiOutboundEvent = RunStartedEvent | RunFinishedEvent | RunErrorEvent | TextMessageStartEvent | TextMessageContentEvent | TextMessageEndEvent | ToolCallStartEvent | ToolCallArgsEvent | ToolCallEndEvent | ToolCallResultEvent | ActivitySnapshotEvent | CustomEvent | ReasoningStartEvent | ReasoningMessageStartEvent | ReasoningMessageContentEvent | ReasoningMessageEndEvent | ReasoningEndEvent | SubagentStartedEvent | SubagentFinishedEvent | SubagentErrorEvent;"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

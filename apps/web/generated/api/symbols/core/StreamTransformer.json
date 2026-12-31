@@ -1,0 +1,36 @@
+{
+  "id": "@b4run/core#StreamTransformer",
+  "name": "StreamTransformer",
+  "importPath": "@b4run/core",
+  "kind": "Interface",
+  "href": "/docs/api/core/StreamTransformer",
+  "file": "symbols/core/StreamTransformer.json",
+  "source": "packages/core/src/capabilities/types.ts",
+  "summary": "Transform runtime stream chunks.",
+  "typeOnly": true,
+  "importStatement": "import type { StreamTransformer } from \"@b4run/core\"",
+  "signatures": [
+    "export interface StreamTransformer {\n  readonly observes: \"tool_result\";\n  readonly transform: (input: StreamTransformerInput) => Iterable<StreamTransformerOutput> | AsyncIterable<StreamTransformerOutput>;\n}"
+  ],
+  "links": {
+    "StreamTransformerInput": "/docs/api/core/StreamTransformerInput",
+    "StreamTransformerOutput": "/docs/api/core/StreamTransformerOutput"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "observes",
+      "anchor": "member-observes",
+      "signature": "readonly observes: \"tool_result\";",
+      "description": ""
+    },
+    {
+      "name": "transform",
+      "anchor": "member-transform",
+      "signature": "readonly transform: (input: StreamTransformerInput) => Iterable<StreamTransformerOutput> | AsyncIterable<StreamTransformerOutput>;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

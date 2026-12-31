@@ -1,0 +1,30 @@
+{
+  "id": "@b4run/testing#ThreadAccessHarness",
+  "name": "ThreadAccessHarness",
+  "importPath": "@b4run/testing",
+  "kind": "Interface",
+  "href": "/docs/api/testing/ThreadAccessHarness",
+  "file": "symbols/testing/ThreadAccessHarness.json",
+  "source": "packages/testing/src/thread-access-harness.ts",
+  "summary": "Drive a thread access policy in-process.",
+  "typeOnly": true,
+  "importStatement": "import type { ThreadAccessHarness } from \"@b4run/testing\"",
+  "signatures": [
+    "export interface ThreadAccessHarness {\n  check(spec: ThreadAccessCheckSpec): Promise<ThreadAccessResult>;\n}"
+  ],
+  "links": {
+    "ThreadAccessCheckSpec": "/docs/api/testing/ThreadAccessCheckSpec",
+    "ThreadAccessResult": "/docs/api/sdk/ThreadAccessResult"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "check",
+      "anchor": "member-check",
+      "signature": "check(spec: ThreadAccessCheckSpec): Promise<ThreadAccessResult>;",
+      "description": "Run one request through the policy exactly as the runtime would: the same\n`handler ?? fallback` selection, and the same result normalization — so a\nhandler that returns nothing on some branch denies here too."
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

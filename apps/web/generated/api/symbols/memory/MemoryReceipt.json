@@ -1,0 +1,39 @@
+{
+  "id": "@b4run/memory#MemoryReceipt",
+  "name": "MemoryReceipt",
+  "importPath": "@b4run/memory",
+  "kind": "Interface",
+  "href": "/docs/api/memory/MemoryReceipt",
+  "file": "symbols/memory/MemoryReceipt.json",
+  "source": "packages/memory/src/types.ts",
+  "summary": "Persist the private fingerprint and committed result of a mutation.",
+  "typeOnly": true,
+  "importStatement": "import type { MemoryReceipt } from \"@b4run/memory\"",
+  "signatures": [
+    "export interface MemoryReceipt {\n  readonly expiresAt: number | null;\n  readonly fingerprint: string;\n  readonly snapshot: string | null;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "expiresAt",
+      "anchor": "member-expiresAt",
+      "signature": "readonly expiresAt: number | null;",
+      "description": ""
+    },
+    {
+      "name": "fingerprint",
+      "anchor": "member-fingerprint",
+      "signature": "readonly fingerprint: string;",
+      "description": ""
+    },
+    {
+      "name": "snapshot",
+      "anchor": "member-snapshot",
+      "signature": "readonly snapshot: string | null;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

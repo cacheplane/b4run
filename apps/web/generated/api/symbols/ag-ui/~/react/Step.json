@@ -1,0 +1,37 @@
+{
+  "id": "@b4run/ag-ui/react#Step",
+  "name": "Step",
+  "importPath": "@b4run/ag-ui/react",
+  "kind": "Function",
+  "href": "/docs/api/ag-ui/~/react/Step",
+  "file": "symbols/ag-ui/~/react/Step.json",
+  "source": "packages/ag-ui/src/react/activity/Step.tsx",
+  "summary": "One tool call as a sentence; opens to its inputs and output (spec §3 Step).",
+  "usage": "One tool call as a sentence with its icon and meta; opens to `StepDetail`.",
+  "typeOnly": false,
+  "importStatement": "import { Step } from \"@b4run/ag-ui/react\"",
+  "signatures": [
+    "export declare function Step(input: StepProps): ReactElement;"
+  ],
+  "links": {
+    "StepProps": "/docs/api/ag-ui/~/react/StepProps"
+  },
+  "parameters": [
+    {
+      "name": "{ step, labels, renderStep, now }",
+      "optional": false,
+      "type": "",
+      "description": ""
+    },
+    {
+      "name": "input",
+      "optional": false,
+      "type": "StepProps",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "ReactElement",
+  "examples": [],
+  "throws": []
+}

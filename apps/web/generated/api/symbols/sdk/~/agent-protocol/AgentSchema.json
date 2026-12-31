@@ -1,0 +1,20 @@
+{
+  "id": "@b4run/sdk/agent-protocol#AgentSchema",
+  "name": "AgentSchema",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/AgentSchema",
+  "file": "symbols/sdk/~/agent-protocol/AgentSchema.json",
+  "source": "packages/sdk/src/agent-protocol/types.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { AgentSchema } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type AgentSchema = {\n    readonly agent_id: string;\n    readonly input_schema: {\n        readonly [key: string]: unknown;\n    };\n    readonly output_schema: {\n        readonly [key: string]: unknown;\n    };\n    readonly state_schema?: {\n        readonly [key: string]: unknown;\n    };\n    readonly config_schema?: {\n        readonly [key: string]: unknown;\n    };\n    readonly [key: string]: unknown;\n};"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

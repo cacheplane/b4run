@@ -1,0 +1,52 @@
+{
+  "id": "@b4run/sdk#WorkspaceContext",
+  "name": "WorkspaceContext",
+  "importPath": "@b4run/sdk",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/WorkspaceContext",
+  "file": "symbols/sdk/WorkspaceContext.json",
+  "source": "packages/sdk/src/workspace-fs.ts",
+  "summary": "Trusted provenance of the managed workspace admitted for this invocation.",
+  "usage": "Supply trusted managed workspace identity, provenance, and permission-bound initial reads.",
+  "typeOnly": true,
+  "importStatement": "import type { WorkspaceContext } from \"@b4run/sdk\"",
+  "signatures": [
+    "export interface WorkspaceContext {\n  readonly baselineCommit?: string;\n  readonly environment: {\n          readonly binding: {\n              readonly provider: string;\n              readonly scope: string;\n              readonly account: string;\n          };\n          readonly identity: string;\n      };\n  readonly id: string;\n  readInitialFile(path: string): Promise<Uint8Array>;\n  readonly sourceDigest: string;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "baselineCommit",
+      "anchor": "member-baselineCommit",
+      "signature": "readonly baselineCommit?: string;",
+      "description": ""
+    },
+    {
+      "name": "environment",
+      "anchor": "member-environment",
+      "signature": "readonly environment: {\n        readonly binding: {\n            readonly provider: string;\n            readonly scope: string;\n            readonly account: string;\n        };\n        readonly identity: string;\n    };",
+      "description": ""
+    },
+    {
+      "name": "id",
+      "anchor": "member-id",
+      "signature": "readonly id: string;",
+      "description": ""
+    },
+    {
+      "name": "readInitialFile",
+      "anchor": "member-readInitialFile",
+      "signature": "readInitialFile(path: string): Promise<Uint8Array>;",
+      "description": "Read original captured bytes using the workspace read permission policy."
+    },
+    {
+      "name": "sourceDigest",
+      "anchor": "member-sourceDigest",
+      "signature": "readonly sourceDigest: string;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

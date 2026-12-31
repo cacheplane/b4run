@@ -1,0 +1,21 @@
+{
+  "id": "@b4run/sdk#B4_ANSWER_METADATA_KEY",
+  "name": "B4_ANSWER_METADATA_KEY",
+  "importPath": "@b4run/sdk",
+  "kind": "Variable",
+  "href": "/docs/api/sdk/B4_5fANSWER_5fMETADATA_5fKEY",
+  "file": "symbols/sdk/B4_5fANSWER_5fMETADATA_5fKEY.json",
+  "source": "packages/sdk/src/tool-step.ts",
+  "summary": "Message-metadata key a final answer's annotations travel under.",
+  "usage": "The message-metadata key a final answer's annotations travel under (`b4.answer`).",
+  "typeOnly": false,
+  "importStatement": "import { B4_ANSWER_METADATA_KEY } from \"@b4run/sdk\"",
+  "signatures": [
+    "export declare const B4_ANSWER_METADATA_KEY = \"b4.answer\";"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

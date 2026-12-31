@@ -1,0 +1,47 @@
+{
+  "id": "@b4run/ag-ui/view#StepDetailView",
+  "name": "StepDetailView",
+  "importPath": "@b4run/ag-ui/view",
+  "kind": "Interface",
+  "href": "/docs/api/ag-ui/~/view/StepDetailView-type",
+  "file": "symbols/ag-ui/~/view/StepDetailView-type.json",
+  "source": "packages/ag-ui/src/view/activity-format.ts",
+  "summary": "What stepDetailView returns: the input and result blocks, the raw originals, and whether both are empty.",
+  "typeOnly": true,
+  "importStatement": "import type { StepDetailView } from \"@b4run/ag-ui/view\"",
+  "signatures": [
+    "export interface StepDetailView {\n  readonly empty: boolean;\n  readonly input: DetailBlock | undefined;\n  readonly raw: {\n          readonly input: string;\n          readonly result: string;\n      } | undefined;\n  readonly result: DetailBlock | undefined;\n}"
+  ],
+  "links": {
+    "DetailBlock": "/docs/api/ag-ui/~/view/DetailBlock"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "empty",
+      "anchor": "member-empty",
+      "signature": "readonly empty: boolean;",
+      "description": ""
+    },
+    {
+      "name": "input",
+      "anchor": "member-input",
+      "signature": "readonly input: DetailBlock | undefined;",
+      "description": "The call's arguments; undefined when there are none (`{}` or empty)."
+    },
+    {
+      "name": "raw",
+      "anchor": "member-raw",
+      "signature": "readonly raw: {\n        readonly input: string;\n        readonly result: string;\n    } | undefined;",
+      "description": "The \"Show raw\" view: the pretty-printed, capped original (`stepDetailText`)\nof each side shown as rows (`fields` or `records`), \"\" for a side shown as\nit is. Undefined when neither side became rows."
+    },
+    {
+      "name": "result",
+      "anchor": "member-result",
+      "signature": "readonly result: DetailBlock | undefined;",
+      "description": "What the call returned; undefined until it settles, or when empty."
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

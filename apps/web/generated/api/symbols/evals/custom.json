@@ -1,0 +1,39 @@
+{
+  "id": "@b4run/evals#custom",
+  "name": "custom",
+  "importPath": "@b4run/evals",
+  "kind": "Function",
+  "href": "/docs/api/evals/custom",
+  "file": "symbols/evals/custom.json",
+  "source": "packages/evals/src/scorers.ts",
+  "summary": "Wrap an application scorer.",
+  "typeOnly": false,
+  "importStatement": "import { custom } from \"@b4run/evals\"",
+  "signatures": [
+    "export declare function custom(fn: (run: AgentRunResult, testCase: EvalCase) => Score | Promise<Score>, opts?: {\n    name?: string;\n    threshold?: number;\n}): Scorer;"
+  ],
+  "links": {
+    "AgentRunResult": "/docs/api/testing/AgentRunResult",
+    "EvalCase": "/docs/api/evals/EvalCase",
+    "Score": "/docs/api/evals/Score",
+    "Scorer": "/docs/api/evals/Scorer"
+  },
+  "parameters": [
+    {
+      "name": "fn",
+      "optional": false,
+      "type": "(run: AgentRunResult, testCase: EvalCase) => Score | Promise<Score>",
+      "description": ""
+    },
+    {
+      "name": "opts",
+      "optional": true,
+      "type": "{\n    name?: string;\n    threshold?: number;\n}",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "Scorer",
+  "examples": [],
+  "throws": []
+}

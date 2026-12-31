@@ -1,0 +1,31 @@
+{
+  "id": "@b4run/sdk#defineThreadAccess",
+  "name": "defineThreadAccess",
+  "importPath": "@b4run/sdk",
+  "kind": "Function",
+  "href": "/docs/api/sdk/defineThreadAccess",
+  "file": "symbols/sdk/defineThreadAccess.json",
+  "source": "packages/sdk/src/thread-access.ts",
+  "summary": "Identity helper — runtime no-op, exists for inference. Mirrors defineMiddleware.",
+  "usage": "Preserve types for a thread access policy.",
+  "typeOnly": false,
+  "importStatement": "import { defineThreadAccess } from \"@b4run/sdk\"",
+  "signatures": [
+    "export declare function defineThreadAccess(policy: ThreadAccessPolicy): ThreadAccessPolicy;"
+  ],
+  "links": {
+    "ThreadAccessPolicy": "/docs/api/sdk/ThreadAccessPolicy"
+  },
+  "parameters": [
+    {
+      "name": "policy",
+      "optional": false,
+      "type": "ThreadAccessPolicy",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "ThreadAccessPolicy",
+  "examples": [],
+  "throws": []
+}

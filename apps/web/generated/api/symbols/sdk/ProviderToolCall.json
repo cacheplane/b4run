@@ -1,0 +1,54 @@
+{
+  "id": "@b4run/sdk#ProviderToolCall",
+  "name": "ProviderToolCall",
+  "importPath": "@b4run/sdk",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/ProviderToolCall",
+  "file": "symbols/sdk/ProviderToolCall.json",
+  "source": "packages/sdk/src/provider-tool-steps.ts",
+  "summary": "A provider-owned call; its native AIMessage remains the replay unit.",
+  "usage": "One normalized provider call: stable id, name, native input, current step and an optional readable result. Its original AIMessage remains the model replay unit.",
+  "typeOnly": true,
+  "importStatement": "import type { ProviderToolCall } from \"@b4run/sdk\"",
+  "signatures": [
+    "export interface ProviderToolCall {\n  readonly id: string;\n  readonly input: unknown;\n  readonly name: string;\n  readonly result?: string;\n  readonly step: B4ToolStep;\n}"
+  ],
+  "links": {
+    "B4ToolStep": "/docs/api/sdk/B4ToolStep"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "id",
+      "anchor": "member-id",
+      "signature": "readonly id: string;",
+      "description": ""
+    },
+    {
+      "name": "input",
+      "anchor": "member-input",
+      "signature": "readonly input: unknown;",
+      "description": ""
+    },
+    {
+      "name": "name",
+      "anchor": "member-name",
+      "signature": "readonly name: string;",
+      "description": ""
+    },
+    {
+      "name": "result",
+      "anchor": "member-result",
+      "signature": "readonly result?: string;",
+      "description": ""
+    },
+    {
+      "name": "step",
+      "anchor": "member-step",
+      "signature": "readonly step: B4ToolStep;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

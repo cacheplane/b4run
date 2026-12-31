@@ -1,0 +1,53 @@
+{
+  "id": "@b4run/sdk/agent-protocol#WorkspaceInspectResponse",
+  "name": "WorkspaceInspectResponse",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/~/agent-protocol/WorkspaceInspectResponse",
+  "file": "symbols/sdk/~/agent-protocol/WorkspaceInspectResponse.json",
+  "source": "packages/sdk/src/agent-protocol/metadata.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { WorkspaceInspectResponse } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export interface WorkspaceInspectResponse {\n  readonly inspection: {\n          readonly files: Readonly<Record<string, string>>;\n          readonly symlinks: Readonly<Record<string, string>>;\n          readonly totalBytes: number;\n          readonly entries: number;\n      };\n  readonly intentDigest: string;\n  readonly root?: string;\n  readonly sourceDigest: string;\n  readonly threadId: CanonicalId;\n}"
+  ],
+  "links": {
+    "CanonicalId": "/docs/api/sdk/~/agent-protocol/CanonicalId"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "inspection",
+      "anchor": "member-inspection",
+      "signature": "readonly inspection: {\n        readonly files: Readonly<Record<string, string>>;\n        readonly symlinks: Readonly<Record<string, string>>;\n        readonly totalBytes: number;\n        readonly entries: number;\n    };",
+      "description": ""
+    },
+    {
+      "name": "intentDigest",
+      "anchor": "member-intentDigest",
+      "signature": "readonly intentDigest: string;",
+      "description": ""
+    },
+    {
+      "name": "root",
+      "anchor": "member-root",
+      "signature": "readonly root?: string;",
+      "description": ""
+    },
+    {
+      "name": "sourceDigest",
+      "anchor": "member-sourceDigest",
+      "signature": "readonly sourceDigest: string;",
+      "description": ""
+    },
+    {
+      "name": "threadId",
+      "anchor": "member-threadId",
+      "signature": "readonly threadId: CanonicalId;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

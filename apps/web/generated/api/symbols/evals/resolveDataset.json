@@ -1,0 +1,37 @@
+{
+  "id": "@b4run/evals#resolveDataset",
+  "name": "resolveDataset",
+  "importPath": "@b4run/evals",
+  "kind": "Function",
+  "href": "/docs/api/evals/resolveDataset",
+  "file": "symbols/evals/resolveDataset.json",
+  "source": "packages/evals/src/resolve-dataset.ts",
+  "summary": "Resolve inline, JSON, JSONL, or factory data.",
+  "typeOnly": false,
+  "importStatement": "import { resolveDataset } from \"@b4run/evals\"",
+  "signatures": [
+    "export declare function resolveDataset(dataset: Dataset, baseDir: string): Promise<EvalCase[]>;"
+  ],
+  "links": {
+    "Dataset": "/docs/api/evals/Dataset",
+    "EvalCase": "/docs/api/evals/EvalCase"
+  },
+  "parameters": [
+    {
+      "name": "dataset",
+      "optional": false,
+      "type": "Dataset",
+      "description": ""
+    },
+    {
+      "name": "baseDir",
+      "optional": false,
+      "type": "string",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "Promise<EvalCase[]>",
+  "examples": [],
+  "throws": []
+}

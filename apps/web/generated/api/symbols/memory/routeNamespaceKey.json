@@ -1,0 +1,32 @@
+{
+  "id": "@b4run/memory#routeNamespaceKey",
+  "name": "routeNamespaceKey",
+  "importPath": "@b4run/memory",
+  "kind": "Function",
+  "href": "/docs/api/memory/routeNamespaceKey",
+  "file": "symbols/memory/routeNamespaceKey.json",
+  "source": "packages/memory/src/namespace.ts",
+  "summary": "Normalize a route path to a clean namespace key. Converts a route FILE path like \"src/app/memory-chat/index.ts\" → \"/memory-chat\" (and \".../support/[tenant]/index.ts\" → \"/support/[tenant]\"); leaves an already-clean URL path like \"/chat\" unchanged.",
+  "usage": "Normalize a route path for namespacing.",
+  "typeOnly": false,
+  "importStatement": "import { routeNamespaceKey } from \"@b4run/memory\"",
+  "signatures": [
+    "export declare function routeNamespaceKey(routePath: string): string;"
+  ],
+  "links": {},
+  "parameters": [
+    {
+      "name": "routePath",
+      "optional": false,
+      "type": "string",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "string",
+  "examples": [],
+  "throws": [],
+  "aliases": [
+    "/docs/api/memory/~/namespace/routeNamespaceKey"
+  ]
+}

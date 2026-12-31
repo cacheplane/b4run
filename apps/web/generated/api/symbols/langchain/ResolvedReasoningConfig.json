@@ -1,0 +1,34 @@
+{
+  "id": "@b4run/langchain#ResolvedReasoningConfig",
+  "name": "ResolvedReasoningConfig",
+  "importPath": "@b4run/langchain",
+  "kind": "Interface",
+  "href": "/docs/api/langchain/ResolvedReasoningConfig",
+  "file": "symbols/langchain/ResolvedReasoningConfig.json",
+  "source": "packages/langchain/src/reasoning-config.ts",
+  "summary": "What the route's resolved provider is told, and whether reasoning text will stream.",
+  "usage": "Describe the resolved reasoning controls: constructor options and the `streams` flag `GET /agents/:agent_id` advertises.",
+  "typeOnly": true,
+  "importStatement": "import type { ResolvedReasoningConfig } from \"@b4run/langchain\"",
+  "signatures": [
+    "export interface ResolvedReasoningConfig {\n  readonly constructorOptions: Readonly<Record<string, unknown>>;\n  readonly streams: boolean;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "constructorOptions",
+      "anchor": "member-constructorOptions",
+      "signature": "readonly constructorOptions: Readonly<Record<string, unknown>>;",
+      "description": "Constructor options for the provider's chat model, possibly empty."
+    },
+    {
+      "name": "streams",
+      "anchor": "member-streams",
+      "signature": "readonly streams: boolean;",
+      "description": "Whether reasoning text reaches the stream: OpenAI only when a `summary` is\nrequested (the Responses API streams nothing otherwise), Anthropic whenever\nthinking is enabled. `GET /agents/:agent_id` advertises exactly this."
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

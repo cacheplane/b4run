@@ -1,0 +1,22 @@
+{
+  "id": "@b4run/sdk/agent-protocol#Aspstate_fork",
+  "name": "Aspstate_fork",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/Aspstate_5ffork",
+  "file": "symbols/sdk/~/agent-protocol/Aspstate_5ffork.json",
+  "source": "packages/sdk/src/agent-protocol/types.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { Aspstate_fork } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type Aspstate_fork = {\n    readonly method: \"state.fork\";\n    readonly params: AspStateForkParams;\n};"
+  ],
+  "links": {
+    "AspStateForkParams": "/docs/api/sdk/~/agent-protocol/AspStateForkParams"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

@@ -1,0 +1,31 @@
+{
+  "id": "@b4run/sdk/testing#scenarios",
+  "name": "scenarios",
+  "importPath": "@b4run/sdk/testing",
+  "kind": "Function",
+  "href": "/docs/api/sdk/~/testing/scenarios",
+  "file": "symbols/sdk/~/testing/scenarios.json",
+  "source": "packages/sdk/src/testing/index.ts",
+  "summary": "Start a typed scenario suite for a route.",
+  "typeOnly": false,
+  "importStatement": "import { scenarios } from \"@b4run/sdk/testing\"",
+  "signatures": [
+    "export declare function scenarios<TRoute extends Extract<keyof RouteScenarioMap, string>>(route: TRoute): ScenarioSuiteBuilder<RouteScenarioTools<TRoute>>;"
+  ],
+  "links": {
+    "RouteScenarioMap": "/docs/api/sdk/~/testing/RouteScenarioMap",
+    "ScenarioSuiteBuilder": "/docs/api/sdk/~/testing/ScenarioSuiteBuilder"
+  },
+  "parameters": [
+    {
+      "name": "route",
+      "optional": false,
+      "type": "TRoute",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "ScenarioSuiteBuilder<RouteScenarioTools<TRoute>>",
+  "examples": [],
+  "throws": []
+}

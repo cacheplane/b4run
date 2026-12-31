@@ -1,0 +1,29 @@
+{
+  "id": "@b4run/ag-ui/react/copilotkit#B4ChatSlots",
+  "name": "B4ChatSlots",
+  "importPath": "@b4run/ag-ui/react/copilotkit",
+  "kind": "Interface",
+  "href": "/docs/api/ag-ui/~/react__copilotkit/B4ChatSlots",
+  "file": "symbols/ag-ui/~/react__copilotkit/B4ChatSlots.json",
+  "source": "packages/ag-ui/src/react/copilotkit/useB4ChatSlots.tsx",
+  "summary": "The messageView slots useB4ChatSlots returns: transformMessages, assistantMessage and reasoningMessage.",
+  "typeOnly": true,
+  "importStatement": "import type { B4ChatSlots } from \"@b4run/ag-ui/react/copilotkit\"",
+  "signatures": [
+    "export interface B4ChatSlots {\n  readonly messageView: {\n          readonly transformMessages: typeof mergeTurnMessages;\n          readonly assistantMessage: typeof B4AssistantMessage;\n          readonly reasoningMessage: typeof B4ReasoningMessage;\n      };\n}"
+  ],
+  "links": {
+    "mergeTurnMessages": "/docs/api/ag-ui/~/react__copilotkit/mergeTurnMessages"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "messageView",
+      "anchor": "member-messageView",
+      "signature": "readonly messageView: {\n        readonly transformMessages: typeof mergeTurnMessages;\n        readonly assistantMessage: typeof B4AssistantMessage;\n        readonly reasoningMessage: typeof B4ReasoningMessage;\n    };",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

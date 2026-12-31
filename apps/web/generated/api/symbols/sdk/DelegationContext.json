@@ -1,0 +1,57 @@
+{
+  "id": "@b4run/sdk#DelegationContext",
+  "name": "DelegationContext",
+  "importPath": "@b4run/sdk",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/DelegationContext",
+  "file": "symbols/sdk/DelegationContext.json",
+  "source": "packages/sdk/src/agent.ts",
+  "summary": "Describe a delegated request's live context.",
+  "typeOnly": true,
+  "importStatement": "import type { DelegationContext } from \"@b4run/sdk\"",
+  "signatures": [
+    "export interface DelegationContext {\n  readonly params?: Readonly<Record<string, string>>;\n  readonly parentRouteId: string;\n  readonly signal: AbortSignal;\n  readonly subagentName: string;\n  readonly subagentRouteId: string;\n  readonly threadId?: string;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "params",
+      "anchor": "member-params",
+      "signature": "readonly params?: Readonly<Record<string, string>>;",
+      "description": ""
+    },
+    {
+      "name": "parentRouteId",
+      "anchor": "member-parentRouteId",
+      "signature": "readonly parentRouteId: string;",
+      "description": ""
+    },
+    {
+      "name": "signal",
+      "anchor": "member-signal",
+      "signature": "readonly signal: AbortSignal;",
+      "description": ""
+    },
+    {
+      "name": "subagentName",
+      "anchor": "member-subagentName",
+      "signature": "readonly subagentName: string;",
+      "description": ""
+    },
+    {
+      "name": "subagentRouteId",
+      "anchor": "member-subagentRouteId",
+      "signature": "readonly subagentRouteId: string;",
+      "description": ""
+    },
+    {
+      "name": "threadId",
+      "anchor": "member-threadId",
+      "signature": "readonly threadId?: string;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

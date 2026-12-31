@@ -1,0 +1,60 @@
+{
+  "id": "@b4run/sdk/agent-protocol#AgentMetadataV1",
+  "name": "AgentMetadataV1",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/~/agent-protocol/AgentMetadataV1",
+  "file": "symbols/sdk/~/agent-protocol/AgentMetadataV1.json",
+  "source": "packages/sdk/src/agent-protocol/metadata.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { AgentMetadataV1 } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export interface AgentMetadataV1 {\n  readonly [key: string]: unknown;\n  readonly isDefault: boolean;\n  readonly kind: \"agent\" | \"chain\" | \"graph\" | \"workflow\";\n  readonly limits: AgentLimitsV1;\n  readonly schemas: AgentSchemasV1;\n  readonly v: 1;\n}"
+  ],
+  "links": {
+    "AgentSchemasV1": "/docs/api/sdk/~/agent-protocol/AgentSchemasV1",
+    "AgentLimitsV1": "/docs/api/sdk/~/agent-protocol/AgentLimitsV1"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "IndexSignature",
+      "anchor": "member-IndexSignature",
+      "signature": "readonly [key: string]: unknown;",
+      "description": ""
+    },
+    {
+      "name": "isDefault",
+      "anchor": "member-isDefault",
+      "signature": "readonly isDefault: boolean;",
+      "description": ""
+    },
+    {
+      "name": "kind",
+      "anchor": "member-kind",
+      "signature": "readonly kind: \"agent\" | \"chain\" | \"graph\" | \"workflow\";",
+      "description": ""
+    },
+    {
+      "name": "limits",
+      "anchor": "member-limits",
+      "signature": "readonly limits: AgentLimitsV1;",
+      "description": ""
+    },
+    {
+      "name": "schemas",
+      "anchor": "member-schemas",
+      "signature": "readonly schemas: AgentSchemasV1;",
+      "description": ""
+    },
+    {
+      "name": "v",
+      "anchor": "member-v",
+      "signature": "readonly v: 1;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

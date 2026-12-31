@@ -1,0 +1,24 @@
+{
+  "id": "@b4run/ag-ui/react#ApprovalDecision",
+  "name": "ApprovalDecision",
+  "importPath": "@b4run/ag-ui/react",
+  "kind": "TypeAlias",
+  "href": "/docs/api/ag-ui/~/react/ApprovalDecision",
+  "file": "symbols/ag-ui/~/react/ApprovalDecision.json",
+  "source": "packages/ag-ui/src/view/activity-approval.ts",
+  "summary": "The three decisions an approval card offers.",
+  "usage": "`once`, `always` or `deny`.",
+  "typeOnly": true,
+  "importStatement": "import type { ApprovalDecision } from \"@b4run/ag-ui/react\"",
+  "signatures": [
+    "export type ApprovalDecision = \"once\" | \"always\" | \"deny\";"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": [],
+  "aliases": [
+    "/docs/api/ag-ui/~/view/ApprovalDecision"
+  ]
+}

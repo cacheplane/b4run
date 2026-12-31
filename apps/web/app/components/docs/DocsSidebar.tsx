@@ -1,10 +1,12 @@
 "use client"
 
 import { usePathname } from "next/navigation"
+import { ApiNavigation } from "./api/ApiNavigation"
 import { DocsNavGroups } from "./DocsNavGroups"
 import { DocsSearchTrigger } from "./DocsSearch"
 import { DocsSectionSwitcher } from "./DocsSectionSwitcher"
 import styles from "./docs-sidebar.module.css"
+import { isApiPath } from "./nav"
 
 export function DocsSidebar() {
   const pathname = usePathname()
@@ -15,7 +17,11 @@ export function DocsSidebar() {
         <DocsSectionSwitcher pathname={pathname} />
         <DocsSearchTrigger />
       </div>
-      <DocsNavGroups pathname={pathname} variant="sidebar" />
+      {isApiPath(pathname) ? (
+        <ApiNavigation key={pathname} pathname={pathname} />
+      ) : (
+        <DocsNavGroups pathname={pathname} variant="sidebar" />
+      )}
     </div>
   )
 }

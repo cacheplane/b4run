@@ -1,0 +1,45 @@
+{
+  "id": "@b4run/sdk#B4TextPart",
+  "name": "B4TextPart",
+  "importPath": "@b4run/sdk",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/B4TextPart",
+  "file": "symbols/sdk/B4TextPart.json",
+  "source": "packages/sdk/src/content-parts.ts",
+  "summary": "Describe a text content part.",
+  "typeOnly": true,
+  "importStatement": "import type { B4TextPart } from \"@b4run/sdk\"",
+  "signatures": [
+    "export interface B4TextPart {\n  readonly id?: string;\n  readonly metadata?: unknown;\n  readonly text: string;\n  readonly type: \"text\";\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "id",
+      "anchor": "member-id",
+      "signature": "readonly id?: string;",
+      "description": ""
+    },
+    {
+      "name": "metadata",
+      "anchor": "member-metadata",
+      "signature": "readonly metadata?: unknown;",
+      "description": "Any non-null value; the protocol rejects `null`."
+    },
+    {
+      "name": "text",
+      "anchor": "member-text",
+      "signature": "readonly text: string;",
+      "description": ""
+    },
+    {
+      "name": "type",
+      "anchor": "member-type",
+      "signature": "readonly type: \"text\";",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

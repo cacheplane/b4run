@@ -1,0 +1,22 @@
+{
+  "id": "@b4run/sdk/agent-protocol#AspResponseMeta",
+  "name": "AspResponseMeta",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/AspResponseMeta",
+  "file": "symbols/sdk/~/agent-protocol/AspResponseMeta.json",
+  "source": "packages/sdk/src/agent-protocol/types.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { AspResponseMeta } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type AspResponseMeta = {\n    readonly appliedThroughSeq?: Aspjs_uint;\n    readonly [key: string]: unknown;\n};"
+  ],
+  "links": {
+    "Aspjs_uint": "/docs/api/sdk/~/agent-protocol/Aspjs_5fuint"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

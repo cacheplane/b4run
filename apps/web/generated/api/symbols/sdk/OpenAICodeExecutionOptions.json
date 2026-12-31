@@ -1,0 +1,36 @@
+{
+  "id": "@b4run/sdk#OpenAICodeExecutionOptions",
+  "name": "OpenAICodeExecutionOptions",
+  "importPath": "@b4run/sdk",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/OpenAICodeExecutionOptions",
+  "file": "symbols/sdk/OpenAICodeExecutionOptions.json",
+  "source": "packages/sdk/src/built-in-tools.ts",
+  "summary": "OpenAI's hosted code interpreter. Defaults to an automatically created container.",
+  "usage": "Native code-interpreter container and memory configuration.",
+  "typeOnly": true,
+  "importStatement": "import type { OpenAICodeExecutionOptions } from \"@b4run/sdk\"",
+  "signatures": [
+    "export interface OpenAICodeExecutionOptions extends NativeBuiltInToolOptions {\n  readonly container?: string | {\n          readonly type: \"auto\";\n          readonly file_ids?: readonly string[];\n          readonly memory_limit?: \"1g\" | \"4g\" | \"16g\" | \"64g\";\n      };\n  readonly type?: \"code_interpreter\";\n}"
+  ],
+  "links": {
+    "NativeBuiltInToolOptions": "/docs/api/sdk/NativeBuiltInToolOptions"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "container",
+      "anchor": "member-container",
+      "signature": "readonly container?: string | {\n        readonly type: \"auto\";\n        readonly file_ids?: readonly string[];\n        readonly memory_limit?: \"1g\" | \"4g\" | \"16g\" | \"64g\";\n    };",
+      "description": ""
+    },
+    {
+      "name": "type",
+      "anchor": "member-type",
+      "signature": "readonly type?: \"code_interpreter\";",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

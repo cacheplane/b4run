@@ -1,0 +1,55 @@
+{
+  "id": "@b4run/sdk/agent-protocol#RuntimeRetainedRun",
+  "name": "RuntimeRetainedRun",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/~/agent-protocol/RuntimeRetainedRun",
+  "file": "symbols/sdk/~/agent-protocol/RuntimeRetainedRun.json",
+  "source": "packages/sdk/src/agent-protocol/storage.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { RuntimeRetainedRun } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export interface RuntimeRetainedRun {\n  readonly record: RuntimeRunRecord;\n  readonly retainedAt: string;\n  readonly retainedUntil: string;\n  readonly scope: Pick<RuntimeStorageScope, \"threadId\" | \"generation\">;\n  readonly subject: RuntimeRetainedSubject;\n}"
+  ],
+  "links": {
+    "RuntimeStorageScope": "/docs/api/sdk/~/agent-protocol/RuntimeStorageScope",
+    "RuntimeRetainedSubject": "/docs/api/sdk/~/agent-protocol/RuntimeRetainedSubject",
+    "RuntimeRunRecord": "/docs/api/sdk/~/agent-protocol/RuntimeRunRecord"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "record",
+      "anchor": "member-record",
+      "signature": "readonly record: RuntimeRunRecord;",
+      "description": ""
+    },
+    {
+      "name": "retainedAt",
+      "anchor": "member-retainedAt",
+      "signature": "readonly retainedAt: string;",
+      "description": ""
+    },
+    {
+      "name": "retainedUntil",
+      "anchor": "member-retainedUntil",
+      "signature": "readonly retainedUntil: string;",
+      "description": ""
+    },
+    {
+      "name": "scope",
+      "anchor": "member-scope",
+      "signature": "readonly scope: Pick<RuntimeStorageScope, \"threadId\" | \"generation\">;",
+      "description": ""
+    },
+    {
+      "name": "subject",
+      "anchor": "member-subject",
+      "signature": "readonly subject: RuntimeRetainedSubject;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

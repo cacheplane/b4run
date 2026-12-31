@@ -1,0 +1,51 @@
+{
+  "id": "@b4run/sdk/agent-protocol#RuntimeMaintenanceRecord",
+  "name": "RuntimeMaintenanceRecord",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/~/agent-protocol/RuntimeMaintenanceRecord",
+  "file": "symbols/sdk/~/agent-protocol/RuntimeMaintenanceRecord.json",
+  "source": "packages/sdk/src/agent-protocol/storage.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { RuntimeMaintenanceRecord } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export interface RuntimeMaintenanceRecord {\n  readonly jobId: string;\n  readonly kind: \"rollback\" | \"delete_thread\" | \"provider_teardown\" | \"retention\";\n  readonly payload: unknown;\n  readonly runId: string | null;\n  readonly status: \"pending\" | \"running\" | \"complete\";\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "jobId",
+      "anchor": "member-jobId",
+      "signature": "readonly jobId: string;",
+      "description": ""
+    },
+    {
+      "name": "kind",
+      "anchor": "member-kind",
+      "signature": "readonly kind: \"rollback\" | \"delete_thread\" | \"provider_teardown\" | \"retention\";",
+      "description": ""
+    },
+    {
+      "name": "payload",
+      "anchor": "member-payload",
+      "signature": "readonly payload: unknown;",
+      "description": ""
+    },
+    {
+      "name": "runId",
+      "anchor": "member-runId",
+      "signature": "readonly runId: string | null;",
+      "description": ""
+    },
+    {
+      "name": "status",
+      "anchor": "member-status",
+      "signature": "readonly status: \"pending\" | \"running\" | \"complete\";",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

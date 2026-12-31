@@ -1,0 +1,44 @@
+{
+  "id": "@b4run/cli/runtime#normalizeThreadAccessResult",
+  "name": "normalizeThreadAccessResult",
+  "importPath": "@b4run/cli/runtime",
+  "kind": "Function",
+  "href": "/docs/api/cli/~/runtime/normalizeThreadAccessResult",
+  "file": "symbols/cli/~/runtime/normalizeThreadAccessResult.json",
+  "source": "packages/cli/src/lib/dev/thread-access.ts",
+  "summary": "Normalize a hook's return value. NOT the same as middleware's, on purpose: runMiddleware compares === \"reject\" and falls through to CONTINUE on any other value, so a policy that returned undefined (a missing return on one branch) or a stale { action: \"continue\" } object would silently allow. Here, anything that is not a well-formed allow is a DENY. The deny it returns carries NO status, so denyResponse applies the per-action default — 404 on a read, 403 otherwise. Pinning it to 403 would make a broken read policy answer differently from a working one and hand back the enumeration oracle the 404 default closes. The cost — a broken read policy looks like an empty database — is paid by the warn, which is why the warn is per denial rather than once per process. operation and threadId exist so the warn can name what failed; the value alone is not diagnosable. threadId is optional because the policy unit harness has no request to take one from.",
+  "usage": "Coerce a policy's return value into a decision the runtime can act on.",
+  "typeOnly": false,
+  "importStatement": "import { normalizeThreadAccessResult } from \"@b4run/cli/runtime\"",
+  "signatures": [
+    "export declare function normalizeThreadAccessResult(value: unknown, operation: ThreadOperation, threadId?: string): ThreadAccessResult;"
+  ],
+  "links": {
+    "ThreadOperation": "/docs/api/sdk/ThreadOperation",
+    "ThreadAccessResult": "/docs/api/sdk/ThreadAccessResult"
+  },
+  "parameters": [
+    {
+      "name": "value",
+      "optional": false,
+      "type": "unknown",
+      "description": ""
+    },
+    {
+      "name": "operation",
+      "optional": false,
+      "type": "ThreadOperation",
+      "description": ""
+    },
+    {
+      "name": "threadId",
+      "optional": true,
+      "type": "string",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "ThreadAccessResult",
+  "examples": [],
+  "throws": []
+}

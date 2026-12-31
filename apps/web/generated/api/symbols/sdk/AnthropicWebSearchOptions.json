@@ -1,0 +1,60 @@
+{
+  "id": "@b4run/sdk#AnthropicWebSearchOptions",
+  "name": "AnthropicWebSearchOptions",
+  "importPath": "@b4run/sdk",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/AnthropicWebSearchOptions",
+  "file": "symbols/sdk/AnthropicWebSearchOptions.json",
+  "source": "packages/sdk/src/built-in-tools.ts",
+  "summary": "Anthropic server web search, including native version and usage/domain controls.",
+  "usage": "Native web-search version, domain, location and usage controls.",
+  "typeOnly": true,
+  "importStatement": "import type { AnthropicWebSearchOptions } from \"@b4run/sdk\"",
+  "signatures": [
+    "export interface AnthropicWebSearchOptions extends NativeBuiltInToolOptions {\n  readonly allowed_domains?: readonly string[];\n  readonly blocked_domains?: readonly string[];\n  readonly max_uses?: number;\n  readonly name?: \"web_search\";\n  readonly type?: \"web_search_20250305\" | \"web_search_20260209\";\n  readonly user_location?: {\n          readonly type: \"approximate\";\n          readonly city?: string;\n          readonly country?: string;\n          readonly region?: string;\n          readonly timezone?: string;\n      };\n}"
+  ],
+  "links": {
+    "NativeBuiltInToolOptions": "/docs/api/sdk/NativeBuiltInToolOptions"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "allowed_domains",
+      "anchor": "member-allowed_5fdomains",
+      "signature": "readonly allowed_domains?: readonly string[];",
+      "description": ""
+    },
+    {
+      "name": "blocked_domains",
+      "anchor": "member-blocked_5fdomains",
+      "signature": "readonly blocked_domains?: readonly string[];",
+      "description": ""
+    },
+    {
+      "name": "max_uses",
+      "anchor": "member-max_5fuses",
+      "signature": "readonly max_uses?: number;",
+      "description": ""
+    },
+    {
+      "name": "name",
+      "anchor": "member-name",
+      "signature": "readonly name?: \"web_search\";",
+      "description": ""
+    },
+    {
+      "name": "type",
+      "anchor": "member-type",
+      "signature": "readonly type?: \"web_search_20250305\" | \"web_search_20260209\";",
+      "description": ""
+    },
+    {
+      "name": "user_location",
+      "anchor": "member-user_5flocation",
+      "signature": "readonly user_location?: {\n        readonly type: \"approximate\";\n        readonly city?: string;\n        readonly country?: string;\n        readonly region?: string;\n        readonly timezone?: string;\n    };",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

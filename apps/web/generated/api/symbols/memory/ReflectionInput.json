@@ -1,0 +1,41 @@
+{
+  "id": "@b4run/memory#ReflectionInput",
+  "name": "ReflectionInput",
+  "importPath": "@b4run/memory",
+  "kind": "Interface",
+  "href": "/docs/api/memory/ReflectionInput",
+  "file": "symbols/memory/ReflectionInput.json",
+  "source": "packages/memory/src/distill.ts",
+  "summary": "Describe reflection input.",
+  "typeOnly": true,
+  "importStatement": "import type { ReflectionInput } from \"@b4run/memory\"",
+  "signatures": [
+    "export interface ReflectionInput {\n  readonly coveredUntil: string;\n  readonly namespace: string;\n  readonly records: readonly MemoryRecord[];\n}"
+  ],
+  "links": {
+    "MemoryRecord": "/docs/api/memory/MemoryRecord"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "coveredUntil",
+      "anchor": "member-coveredUntil",
+      "signature": "readonly coveredUntil: string;",
+      "description": "The newest event time covered — becomes the next pass's watermark."
+    },
+    {
+      "name": "namespace",
+      "anchor": "member-namespace",
+      "signature": "readonly namespace: string;",
+      "description": ""
+    },
+    {
+      "name": "records",
+      "anchor": "member-records",
+      "signature": "readonly records: readonly MemoryRecord[];",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

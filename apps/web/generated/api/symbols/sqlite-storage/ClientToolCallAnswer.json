@@ -1,0 +1,22 @@
+{
+  "id": "@b4run/sqlite-storage#ClientToolCallAnswer",
+  "name": "ClientToolCallAnswer",
+  "importPath": "@b4run/sqlite-storage",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sqlite-storage/ClientToolCallAnswer",
+  "file": "symbols/sqlite-storage/ClientToolCallAnswer.json",
+  "source": "packages/sqlite-storage/src/client-tool-calls/types.ts",
+  "summary": "Describe an answer attempt's outcome.",
+  "typeOnly": true,
+  "importStatement": "import type { ClientToolCallAnswer } from \"@b4run/sqlite-storage\"",
+  "signatures": [
+    "export type ClientToolCallAnswer = {\n    readonly outcome: \"answered\";\n    readonly record: ClientToolCallRecord;\n} | {\n    readonly outcome: \"already_answered\";\n    readonly record: ClientToolCallRecord;\n} | {\n    readonly outcome: \"voided\";\n    readonly record: ClientToolCallRecord;\n} | {\n    readonly outcome: \"missing\";\n};"
+  ],
+  "links": {
+    "ClientToolCallRecord": "/docs/api/sqlite-storage/ClientToolCallRecord"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

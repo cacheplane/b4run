@@ -1,0 +1,37 @@
+{
+  "id": "@b4run/cli/runtime#createRuntimeRegistry",
+  "name": "createRuntimeRegistry",
+  "importPath": "@b4run/cli/runtime",
+  "kind": "Function",
+  "href": "/docs/api/cli/~/runtime/createRuntimeRegistry",
+  "file": "symbols/cli/~/runtime/createRuntimeRegistry.json",
+  "source": "packages/cli/src/lib/dev/runtime-registry.ts",
+  "summary": "Construct a runtime route registry.",
+  "typeOnly": false,
+  "importStatement": "import { createRuntimeRegistry } from \"@b4run/cli/runtime\"",
+  "signatures": [
+    "export declare function createRuntimeRegistry(appRoot: string, modules?: B4StaticModules): Promise<RuntimeRegistry>;"
+  ],
+  "links": {
+    "B4StaticModules": "/docs/api/cli/~/runtime/B4StaticModules",
+    "RuntimeRegistry": "/docs/api/cli/~/runtime/RuntimeRegistry"
+  },
+  "parameters": [
+    {
+      "name": "appRoot",
+      "optional": false,
+      "type": "string",
+      "description": ""
+    },
+    {
+      "name": "modules",
+      "optional": true,
+      "type": "B4StaticModules",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "Promise<RuntimeRegistry>",
+  "examples": [],
+  "throws": []
+}

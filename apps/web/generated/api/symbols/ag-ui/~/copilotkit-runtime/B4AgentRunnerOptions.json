@@ -1,0 +1,45 @@
+{
+  "id": "@b4run/ag-ui/copilotkit-runtime#B4AgentRunnerOptions",
+  "name": "B4AgentRunnerOptions",
+  "importPath": "@b4run/ag-ui/copilotkit-runtime",
+  "kind": "Interface",
+  "href": "/docs/api/ag-ui/~/copilotkit-runtime/B4AgentRunnerOptions",
+  "file": "symbols/ag-ui/~/copilotkit-runtime/B4AgentRunnerOptions.json",
+  "source": "packages/ag-ui/src/copilotkit-runtime/createB4AgentRunner.ts",
+  "summary": "The B4 server's url, optional agentId to select the route for a native name, the fetch to read with, and onWarnings for replays that carried warnings. The read carries only the headers that fetch adds, never the browser request's, so it must carry the current caller's identity, derived per request (for example from an AsyncLocalStorage), never a fixed service credential, which would let any browser restore any thread whose id it knows. A read the thread gate refuses (404) restores as an empty chat, with no error.",
+  "typeOnly": true,
+  "importStatement": "import type { B4AgentRunnerOptions } from \"@b4run/ag-ui/copilotkit-runtime\"",
+  "signatures": [
+    "export interface B4AgentRunnerOptions {\n  readonly agentId?: string;\n  readonly fetch?: typeof fetch;\n  readonly onWarnings?: (threadId: string, warnings: readonly string[]) => void;\n  readonly url: string;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "agentId",
+      "anchor": "member-agentId",
+      "signature": "readonly agentId?: string;",
+      "description": "Select the route that accepted an arbitrary native thread name."
+    },
+    {
+      "name": "fetch",
+      "anchor": "member-fetch",
+      "signature": "readonly fetch?: typeof fetch;",
+      "description": "Fetch for the replay read, and the only way to authenticate it: the runner\nnever forwards the connect request's headers (CopilotKit copies the\nbrowser's `authorization` and `x-*` headers there, and forwarding them would\nlet a browser name another caller). It must carry the CURRENT caller's\nidentity, derived per request (for example from an `AsyncLocalStorage` the\nroute handler fills), never a fixed service credential: a fixed credential\nlets any browser restore any thread whose id it knows. A read the thread\ngate refuses (404) restores as an empty chat, with no error."
+    },
+    {
+      "name": "onWarnings",
+      "anchor": "member-onWarnings",
+      "signature": "readonly onWarnings?: (threadId: string, warnings: readonly string[]) => void;",
+      "description": "Called once per replay that carried warnings (stamps the server could not\nread). Defaults to `console.warn`."
+    },
+    {
+      "name": "url",
+      "anchor": "member-url",
+      "signature": "readonly url: string;",
+      "description": "The B4 server's base URL: the origin `B4HttpAgent` posts `/agui/...` to."
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

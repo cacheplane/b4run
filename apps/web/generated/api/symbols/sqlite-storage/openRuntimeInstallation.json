@@ -1,0 +1,37 @@
+{
+  "id": "@b4run/sqlite-storage#openRuntimeInstallation",
+  "name": "openRuntimeInstallation",
+  "importPath": "@b4run/sqlite-storage",
+  "kind": "Function",
+  "href": "/docs/api/sqlite-storage/openRuntimeInstallation",
+  "file": "symbols/sqlite-storage/openRuntimeInstallation.json",
+  "source": "packages/sqlite-storage/src/runtime/index.ts",
+  "summary": "Node trusted-host installation only. Does not bind a caller scope, activate HTTP handlers or advertise protocol capabilities.",
+  "usage": "Acquire a single Node execution owner and open a fresh Agent Protocol SQLite installation; does not activate existing CLI handlers.",
+  "typeOnly": false,
+  "importStatement": "import { openRuntimeInstallation } from \"@b4run/sqlite-storage\"",
+  "signatures": [
+    "export declare function openRuntimeInstallation(appRoot: string, options?: {\n    readonly replicas?: number;\n    readonly workers?: number;\n}): RuntimeInstallation;"
+  ],
+  "links": {
+    "RuntimeInstallation": "/docs/api/sqlite-storage/RuntimeInstallation"
+  },
+  "parameters": [
+    {
+      "name": "appRoot",
+      "optional": false,
+      "type": "string",
+      "description": ""
+    },
+    {
+      "name": "options",
+      "optional": true,
+      "type": "{\n    readonly replicas?: number;\n    readonly workers?: number;\n}",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "RuntimeInstallation",
+  "examples": [],
+  "throws": []
+}

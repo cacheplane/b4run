@@ -1,0 +1,31 @@
+{
+  "id": "@b4run/langchain#resolveProvider",
+  "name": "resolveProvider",
+  "importPath": "@b4run/langchain",
+  "kind": "Function",
+  "href": "/docs/api/langchain/resolveProvider",
+  "file": "symbols/langchain/resolveProvider.json",
+  "source": "packages/langchain/src/model-provider-resolver.ts",
+  "summary": "Resolve an explicit provider or infer one from a model ID.",
+  "typeOnly": false,
+  "importStatement": "import { resolveProvider } from \"@b4run/langchain\"",
+  "signatures": [
+    "export declare function resolveProvider(options: {\n    readonly model: string;\n    readonly provider?: ModelProviderId;\n}): BuiltInModelProviderId;"
+  ],
+  "links": {
+    "ModelProviderId": "/docs/api/langchain/ModelProviderId",
+    "BuiltInModelProviderId": "/docs/api/langchain/BuiltInModelProviderId"
+  },
+  "parameters": [
+    {
+      "name": "options",
+      "optional": false,
+      "type": "{\n    readonly model: string;\n    readonly provider?: ModelProviderId;\n}",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "BuiltInModelProviderId",
+  "examples": [],
+  "throws": []
+}

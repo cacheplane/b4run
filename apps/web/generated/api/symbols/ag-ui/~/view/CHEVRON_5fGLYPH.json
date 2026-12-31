@@ -1,0 +1,23 @@
+{
+  "id": "@b4run/ag-ui/view#CHEVRON_GLYPH",
+  "name": "CHEVRON_GLYPH",
+  "importPath": "@b4run/ag-ui/view",
+  "kind": "Variable",
+  "href": "/docs/api/ag-ui/~/view/CHEVRON_5fGLYPH",
+  "file": "symbols/ag-ui/~/view/CHEVRON_5fGLYPH.json",
+  "source": "packages/ag-ui/src/view/activity-glyphs.ts",
+  "summary": "The disclosure chevron, in a 12×12 box drawn at 11px; CSS rotates it 90° when open.",
+  "usage": "The disclosure chevron's shapes.",
+  "typeOnly": false,
+  "importStatement": "import { CHEVRON_GLYPH } from \"@b4run/ag-ui/view\"",
+  "signatures": [
+    "export declare const CHEVRON_GLYPH: Glyph;"
+  ],
+  "links": {
+    "Glyph": "/docs/api/ag-ui/~/view/Glyph"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

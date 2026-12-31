@@ -1,0 +1,22 @@
+{
+  "id": "@b4run/sdk/agent-protocol#AspListCheckpointsParams",
+  "name": "AspListCheckpointsParams",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/AspListCheckpointsParams",
+  "file": "symbols/sdk/~/agent-protocol/AspListCheckpointsParams.json",
+  "source": "packages/sdk/src/agent-protocol/types.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { AspListCheckpointsParams } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type AspListCheckpointsParams = {\n    readonly namespace?: AspNamespace;\n    readonly limit?: number;\n    readonly before?: string;\n};"
+  ],
+  "links": {
+    "AspNamespace": "/docs/api/sdk/~/agent-protocol/AspNamespace"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

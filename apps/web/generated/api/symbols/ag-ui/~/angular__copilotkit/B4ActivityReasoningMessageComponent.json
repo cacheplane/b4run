@@ -1,0 +1,46 @@
+{
+  "id": "@b4run/ag-ui/angular/copilotkit#B4ActivityReasoningMessageComponent",
+  "name": "B4ActivityReasoningMessageComponent",
+  "importPath": "@b4run/ag-ui/angular/copilotkit",
+  "kind": "Class",
+  "href": "/docs/api/ag-ui/~/angular__copilotkit/B4ActivityReasoningMessageComponent",
+  "file": "symbols/ag-ui/~/angular__copilotkit/B4ActivityReasoningMessageComponent.json",
+  "source": "packages/ag-ui/src/angular/copilotkit/reasoning-message.component.ts",
+  "summary": "<copilot-chat>'s reasoning message ([reasoningMessageComponent]): CopilotKit's own <copilot-chat-reasoning-message>, except for reasoning the turn's <b4-turn-activity> already shows as a reasoning step — a turn with a tool or subagent step — where it renders nothing, so the span does not read \"Thought for 40 seconds\" twice. A turn that only reasoned and answered has no activity block, so its reasoning keeps CopilotKit's row. The check is reasoningInActivity (@b4run/ag-ui/view), the one React's useB4ChatSlots uses. Its inputs are the ones <copilot-chat> binds on the slot. Needs provideB4Activity above it.",
+  "usage": "`<copilot-chat>`'s reasoning message: CopilotKit's own reasoning message, except for reasoning the turn's `<b4-turn-activity>` already shows (a turn with a tool or subagent step), where it renders nothing. Same check as React's `useB4ChatSlots` (`reasoningInActivity`).",
+  "typeOnly": false,
+  "importStatement": "import { B4ActivityReasoningMessageComponent } from \"@b4run/ag-ui/angular/copilotkit\"",
+  "signatures": [
+    "export declare class B4ActivityReasoningMessageComponent {\n  readonly inputClass: InputSignal<string | undefined>;\n  readonly isRunning: InputSignal<boolean>;\n  readonly message: InputSignal<ReasoningMessage>;\n  readonly messages: InputSignal<Message[]>;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "inputClass",
+      "anchor": "member-inputClass",
+      "signature": "readonly inputClass: InputSignal<string | undefined>;",
+      "description": ""
+    },
+    {
+      "name": "isRunning",
+      "anchor": "member-isRunning",
+      "signature": "readonly isRunning: InputSignal<boolean>;",
+      "description": ""
+    },
+    {
+      "name": "message",
+      "anchor": "member-message",
+      "signature": "readonly message: InputSignal<ReasoningMessage>;",
+      "description": ""
+    },
+    {
+      "name": "messages",
+      "anchor": "member-messages",
+      "signature": "readonly messages: InputSignal<Message[]>;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

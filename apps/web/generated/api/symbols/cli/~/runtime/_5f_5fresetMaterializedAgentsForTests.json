@@ -1,0 +1,25 @@
+{
+  "id": "@b4run/cli/runtime#__resetMaterializedAgentsForTests",
+  "name": "__resetMaterializedAgentsForTests",
+  "importPath": "@b4run/cli/runtime",
+  "kind": "Function",
+  "href": "/docs/api/cli/~/runtime/_5f_5fresetMaterializedAgentsForTests",
+  "file": "symbols/cli/~/runtime/_5f_5fresetMaterializedAgentsForTests.json",
+  "source": "packages/langchain/src/agent-adapter.ts",
+  "summary": "Test-only escape hatch: reset the materialized-agents cache so the next harness run creates a fresh LLM instance (e.g. pointing at a new aimock port). Exported (and re-exported via @b4run/cli/runtime) so the @b4run/testing harness can clear the cache on teardown. Not for production use; the __/ForTests name marks it internal-by-convention.",
+  "usage": "Reset LangChain materialization caches in tests.",
+  "typeOnly": false,
+  "importStatement": "import { __resetMaterializedAgentsForTests } from \"@b4run/cli/runtime\"",
+  "signatures": [
+    "export declare function __resetMaterializedAgentsForTests(): void;"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "returns": "void",
+  "examples": [],
+  "throws": [],
+  "aliases": [
+    "/docs/api/langchain/_5f_5fresetMaterializedAgentsForTests"
+  ]
+}

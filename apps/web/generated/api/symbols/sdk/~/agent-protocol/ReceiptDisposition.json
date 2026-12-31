@@ -1,0 +1,20 @@
+{
+  "id": "@b4run/sdk/agent-protocol#ReceiptDisposition",
+  "name": "ReceiptDisposition",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/ReceiptDisposition",
+  "file": "symbols/sdk/~/agent-protocol/ReceiptDisposition.json",
+  "source": "packages/sdk/src/agent-protocol/metadata.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { ReceiptDisposition } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type ReceiptDisposition = \"accepted\" | \"applied\" | \"not_applied\";"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

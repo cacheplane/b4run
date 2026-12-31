@@ -1,0 +1,41 @@
+{
+  "id": "@b4run/ag-ui/react/copilotkit#UseB4TurnsResult",
+  "name": "UseB4TurnsResult",
+  "importPath": "@b4run/ag-ui/react/copilotkit",
+  "kind": "Interface",
+  "href": "/docs/api/ag-ui/~/react__copilotkit/UseB4TurnsResult",
+  "file": "symbols/ag-ui/~/react__copilotkit/UseB4TurnsResult.json",
+  "source": "packages/ag-ui/src/react/copilotkit/useB4Turns.ts",
+  "summary": "What useB4Turns returns: the TurnsView, markResuming and clearResuming.",
+  "typeOnly": true,
+  "importStatement": "import type { UseB4TurnsResult } from \"@b4run/ag-ui/react/copilotkit\"",
+  "signatures": [
+    "export interface UseB4TurnsResult {\n  readonly clearResuming: () => void;\n  readonly markResuming: () => void;\n  readonly turns: TurnsView;\n}"
+  ],
+  "links": {
+    "TurnsView": "/docs/api/ag-ui/~/view/TurnsView"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "clearResuming",
+      "anchor": "member-clearResuming",
+      "signature": "readonly clearResuming: () => void;",
+      "description": "Forget a `markResuming()` whose resume never went out (the request failed)."
+    },
+    {
+      "name": "markResuming",
+      "anchor": "member-markResuming",
+      "signature": "readonly markResuming: () => void;",
+      "description": "Call right before sending a `resume`: the next `RUN_STARTED` then continues\nthe awaiting turn instead of guessing (`ReduceTurnsOptions.resuming`)."
+    },
+    {
+      "name": "turns",
+      "anchor": "member-turns",
+      "signature": "readonly turns: TurnsView;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

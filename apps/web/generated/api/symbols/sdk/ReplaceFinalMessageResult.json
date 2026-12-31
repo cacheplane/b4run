@@ -1,0 +1,28 @@
+{
+  "id": "@b4run/sdk#ReplaceFinalMessageResult",
+  "name": "ReplaceFinalMessageResult",
+  "importPath": "@b4run/sdk",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/ReplaceFinalMessageResult",
+  "file": "symbols/sdk/ReplaceFinalMessageResult.json",
+  "source": "packages/sdk/src/middleware.ts",
+  "summary": "Replace the final assistant message. An empty string suppresses it.",
+  "usage": "Replace the final assistant message from `after`.",
+  "typeOnly": true,
+  "importStatement": "import type { ReplaceFinalMessageResult } from \"@b4run/sdk\"",
+  "signatures": [
+    "export interface ReplaceFinalMessageResult {\n  readonly finalMessage: string;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "finalMessage",
+      "anchor": "member-finalMessage",
+      "signature": "readonly finalMessage: string;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

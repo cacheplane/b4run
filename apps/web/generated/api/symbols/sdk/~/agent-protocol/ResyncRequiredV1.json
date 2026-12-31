@@ -1,0 +1,59 @@
+{
+  "id": "@b4run/sdk/agent-protocol#ResyncRequiredV1",
+  "name": "ResyncRequiredV1",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/~/agent-protocol/ResyncRequiredV1",
+  "file": "symbols/sdk/~/agent-protocol/ResyncRequiredV1.json",
+  "source": "packages/sdk/src/agent-protocol/metadata.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { ResyncRequiredV1 } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export interface ResyncRequiredV1 {\n  readonly [key: string]: unknown;\n  readonly code: \"resync_required\";\n  readonly generation: CanonicalId;\n  readonly latestSeq: number;\n  readonly oldestSeq: number;\n  readonly v: 1;\n}"
+  ],
+  "links": {
+    "CanonicalId": "/docs/api/sdk/~/agent-protocol/CanonicalId"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "IndexSignature",
+      "anchor": "member-IndexSignature",
+      "signature": "readonly [key: string]: unknown;",
+      "description": ""
+    },
+    {
+      "name": "code",
+      "anchor": "member-code",
+      "signature": "readonly code: \"resync_required\";",
+      "description": ""
+    },
+    {
+      "name": "generation",
+      "anchor": "member-generation",
+      "signature": "readonly generation: CanonicalId;",
+      "description": ""
+    },
+    {
+      "name": "latestSeq",
+      "anchor": "member-latestSeq",
+      "signature": "readonly latestSeq: number;",
+      "description": ""
+    },
+    {
+      "name": "oldestSeq",
+      "anchor": "member-oldestSeq",
+      "signature": "readonly oldestSeq: number;",
+      "description": ""
+    },
+    {
+      "name": "v",
+      "anchor": "member-v",
+      "signature": "readonly v: 1;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

@@ -1,0 +1,32 @@
+{
+  "id": "@b4run/postgres-storage#createPostgresThreadsStore",
+  "name": "createPostgresThreadsStore",
+  "importPath": "@b4run/postgres-storage",
+  "kind": "Function",
+  "href": "/docs/api/postgres-storage/createPostgresThreadsStore",
+  "file": "symbols/postgres-storage/createPostgresThreadsStore.json",
+  "source": "packages/postgres-storage/src/threads.ts",
+  "summary": "A Postgres-backed threads store. Postgres is a shared, multi-writer database and an edge deployment is multi-instance by definition, so two of the sqlite store's single-writer assumptions are corrected here: createThread upserts instead of throwing on a duplicate (callers check-then-create, which races across instances), and updateMetadata merges inside one statement instead of reading, merging in JS and writing back (a lost update under concurrency).",
+  "usage": "Create a threads store.",
+  "typeOnly": false,
+  "importStatement": "import { createPostgresThreadsStore } from \"@b4run/postgres-storage\"",
+  "signatures": [
+    "export declare function createPostgresThreadsStore(options?: PostgresThreadsStoreOptions): PostgresThreadsStore;"
+  ],
+  "links": {
+    "PostgresThreadsStoreOptions": "/docs/api/postgres-storage/PostgresThreadsStoreOptions",
+    "PostgresThreadsStore": "/docs/api/postgres-storage/PostgresThreadsStore"
+  },
+  "parameters": [
+    {
+      "name": "options",
+      "optional": true,
+      "type": "PostgresThreadsStoreOptions",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "PostgresThreadsStore",
+  "examples": [],
+  "throws": []
+}

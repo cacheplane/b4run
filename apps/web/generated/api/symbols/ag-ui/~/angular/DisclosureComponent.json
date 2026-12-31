@@ -1,0 +1,48 @@
+{
+  "id": "@b4run/ag-ui/angular#DisclosureComponent",
+  "name": "DisclosureComponent",
+  "importPath": "@b4run/ag-ui/angular",
+  "kind": "Class",
+  "href": "/docs/api/ag-ui/~/angular/DisclosureComponent",
+  "file": "symbols/ag-ui/~/angular/DisclosureComponent.json",
+  "source": "packages/ag-ui/src/angular/lib/disclosure.component.ts",
+  "summary": "A controlled <button aria-expanded> with the chevron, plus its panel, rendered only while open: the building block for custom steps. The parent owns open (see disclosure()) and flips it on toggle. Project the button's content with ngProjectAs=\"b4-summary\" (or a <b4-summary> element); everything else is the panel: The kit's own rows render this markup inline instead, so the sheet's .b4-step > .b4-step__line child selectors see the button directly.",
+  "usage": "`<b4-disclosure [open] [className] (toggle)>`: a `button[aria-expanded]` and its panel, for custom steps.",
+  "typeOnly": false,
+  "importStatement": "import { DisclosureComponent } from \"@b4run/ag-ui/angular\"",
+  "signatures": [
+    "export declare class DisclosureComponent {\n  readonly className: import(\"@angular/core\").InputSignal<string>;\n  readonly open: import(\"@angular/core\").InputSignal<boolean>;\n  readonly panelClassName: import(\"@angular/core\").InputSignal<string | undefined>;\n  readonly toggle: import(\"@angular/core\").OutputEmitterRef<void>;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "className",
+      "anchor": "member-className",
+      "signature": "readonly className: import(\"@angular/core\").InputSignal<string>;",
+      "description": "Class of the toggle button (`b4-turn__summary`, `b4-step__line`)."
+    },
+    {
+      "name": "open",
+      "anchor": "member-open",
+      "signature": "readonly open: import(\"@angular/core\").InputSignal<boolean>;",
+      "description": ""
+    },
+    {
+      "name": "panelClassName",
+      "anchor": "member-panelClassName",
+      "signature": "readonly panelClassName: import(\"@angular/core\").InputSignal<string | undefined>;",
+      "description": "Wrapper around the panel (`b4-step__detail`, `b4-step__children`); none by default."
+    },
+    {
+      "name": "toggle",
+      "anchor": "member-toggle",
+      "signature": "readonly toggle: import(\"@angular/core\").OutputEmitterRef<void>;",
+      "description": ""
+    }
+  ],
+  "examples": [
+    "<b4-disclosure className=\"b4-step__line\" panelClassName=\"b4-step__detail\"\n               [open]=\"state.open()\" (toggle)=\"state.toggle()\">\n  <ng-container ngProjectAs=\"b4-summary\"><span class=\"b4-step__text\">Checked the route</span></ng-container>\n  <p>…</p>\n</b4-disclosure>"
+  ],
+  "throws": []
+}

@@ -1,0 +1,36 @@
+{
+  "id": "@b4run/sdk#reject",
+  "name": "reject",
+  "importPath": "@b4run/sdk",
+  "kind": "Function",
+  "href": "/docs/api/sdk/reject",
+  "file": "symbols/sdk/reject.json",
+  "source": "packages/sdk/src/middleware.ts",
+  "summary": "Stop middleware execution.",
+  "typeOnly": false,
+  "importStatement": "import { reject } from \"@b4run/sdk\"",
+  "signatures": [
+    "export declare function reject(status: number, body?: unknown): RejectResult;"
+  ],
+  "links": {
+    "RejectResult": "/docs/api/sdk/RejectResult"
+  },
+  "parameters": [
+    {
+      "name": "status",
+      "optional": false,
+      "type": "number",
+      "description": ""
+    },
+    {
+      "name": "body",
+      "optional": true,
+      "type": "unknown",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "RejectResult",
+  "examples": [],
+  "throws": []
+}

@@ -1,0 +1,106 @@
+{
+  "id": "@b4run/memory#MemoryStore",
+  "name": "MemoryStore",
+  "importPath": "@b4run/memory",
+  "kind": "Interface",
+  "href": "/docs/api/memory/MemoryStore",
+  "file": "symbols/memory/MemoryStore.json",
+  "source": "packages/memory/src/types.ts",
+  "summary": "Define the memory-store contract.",
+  "typeOnly": true,
+  "importStatement": "import type { MemoryStore } from \"@b4run/memory\"",
+  "signatures": [
+    "export interface MemoryStore {\n  browse(q?: BrowseQuery): Promise<BrowsePage>;\n  readonly coordinatedPrune?: true;\n  delete(id: string): Promise<void>;\n  get(id: string): Promise<MemoryRecord | null>;\n  listCandidates(namespacePrefix: string): Promise<readonly MemoryRecord[]>;\n  prune(opts: {\n          readonly now: string;\n          readonly namespace?: string;\n          readonly namespacePrefix?: string;\n          readonly cap?: number;\n      }): Promise<{\n          readonly deletedExpired: number;\n          readonly deletedOverCap: number;\n      }>;\n  put(rec: MemoryRecord, opts?: {\n          readonly embedding?: Float32Array;\n          readonly embeddingModel?: string;\n      }): Promise<void>;\n  remember?(record: MemoryRecord, options: {\n          readonly identityKeys: readonly string[];\n          readonly operationId?: string;\n          readonly embed?: () => Promise<{\n              embedding: Float32Array;\n              embeddingModel: string;\n          } | undefined>;\n          readonly authorize?: (previous: MemoryRecord, proposal: string) => Promise<{\n              allowed: true;\n          } | {\n              allowed: false;\n              reason: string;\n          }>;\n      }): Promise<{\n          action: \"stored\" | \"candidate\" | \"already_active\" | \"updated\";\n          id: string;\n      } | {\n          action: \"superseded\";\n          id: string;\n          previousId: string;\n      } | {\n          action: \"denied\";\n          id: string;\n          content: string;\n          reason: string;\n      }>;\n  search(q: MemoryQuery): Promise<readonly MemoryRecord[]>;\n  stats(opts?: {\n          readonly namespacePrefix?: string;\n      }): Promise<MemoryStats>;\n  supersede(id: string, bySupersedingId: string): Promise<void>;\n  transact?<T>(request: MemoryTransaction<T>): Promise<T>;\n  update(id: string, patch: Partial<MemoryRecord>): Promise<void>;\n}"
+  ],
+  "links": {
+    "MemoryRecord": "/docs/api/memory/MemoryRecord",
+    "MemoryTransaction": "/docs/api/memory/MemoryTransaction",
+    "MemoryQuery": "/docs/api/memory/MemoryQuery",
+    "BrowseQuery": "/docs/api/memory/BrowseQuery",
+    "BrowsePage": "/docs/api/memory/BrowsePage",
+    "MemoryStats": "/docs/api/memory/MemoryStats"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "browse",
+      "anchor": "member-browse",
+      "signature": "browse(q?: BrowseQuery): Promise<BrowsePage>;",
+      "description": "Cross-namespace/status listing for inspection UIs. Ordered updated_at DESC, id ASC."
+    },
+    {
+      "name": "coordinatedPrune",
+      "anchor": "member-coordinatedPrune",
+      "signature": "readonly coordinatedPrune?: true;",
+      "description": "Prune serializes with managed writes and supports exact namespace retention."
+    },
+    {
+      "name": "delete",
+      "anchor": "member-delete",
+      "signature": "delete(id: string): Promise<void>;",
+      "description": ""
+    },
+    {
+      "name": "get",
+      "anchor": "member-get",
+      "signature": "get(id: string): Promise<MemoryRecord | null>;",
+      "description": ""
+    },
+    {
+      "name": "listCandidates",
+      "anchor": "member-listCandidates",
+      "signature": "listCandidates(namespacePrefix: string): Promise<readonly MemoryRecord[]>;",
+      "description": ""
+    },
+    {
+      "name": "prune",
+      "anchor": "member-prune",
+      "signature": "prune(opts: {\n        readonly now: string;\n        readonly namespace?: string;\n        readonly namespacePrefix?: string;\n        readonly cap?: number;\n    }): Promise<{\n        readonly deletedExpired: number;\n        readonly deletedOverCap: number;\n    }>;",
+      "description": "Delete (a) rows of any kind with expiresAt <= now, and (b) when cap is\n set, the oldest episodic rows beyond `cap` per namespace (ordered by\n COALESCE(effectiveAt, createdAt), id tiebreak)."
+    },
+    {
+      "name": "put",
+      "anchor": "member-put",
+      "signature": "put(rec: MemoryRecord, opts?: {\n        readonly embedding?: Float32Array;\n        readonly embeddingModel?: string;\n    }): Promise<void>;",
+      "description": ""
+    },
+    {
+      "name": "remember",
+      "anchor": "member-remember",
+      "signature": "remember?(record: MemoryRecord, options: {\n        readonly identityKeys: readonly string[];\n        readonly operationId?: string;\n        readonly embed?: () => Promise<{\n            embedding: Float32Array;\n            embeddingModel: string;\n        } | undefined>;\n        readonly authorize?: (previous: MemoryRecord, proposal: string) => Promise<{\n            allowed: true;\n        } | {\n            allowed: false;\n            reason: string;\n        }>;\n    }): Promise<{\n        action: \"stored\" | \"candidate\" | \"already_active\" | \"updated\";\n        id: string;\n    } | {\n        action: \"superseded\";\n        id: string;\n        previousId: string;\n    } | {\n        action: \"denied\";\n        id: string;\n        content: string;\n        reason: string;\n    }>;",
+      "description": "Optional transactional writer. Read-only adapters can still serve recall."
+    },
+    {
+      "name": "search",
+      "anchor": "member-search",
+      "signature": "search(q: MemoryQuery): Promise<readonly MemoryRecord[]>;",
+      "description": ""
+    },
+    {
+      "name": "stats",
+      "anchor": "member-stats",
+      "signature": "stats(opts?: {\n        readonly namespacePrefix?: string;\n    }): Promise<MemoryStats>;",
+      "description": "Aggregate counts for facet UIs."
+    },
+    {
+      "name": "supersede",
+      "anchor": "member-supersede",
+      "signature": "supersede(id: string, bySupersedingId: string): Promise<void>;",
+      "description": "Marks `id` superseded and records the link on `bySupersedingId.supersedes`.\n `supersedes` is a SET: re-superseding the same pair is idempotent (no\n duplicate link, no error), which is what lets a retried consolidation pass\n re-link a batch it already partly linked. Asserted by\n `runMemoryStoreConformance`'s \"supersede links and demotes episodic records\"."
+    },
+    {
+      "name": "transact",
+      "anchor": "member-transact",
+      "signature": "transact?<T>(request: MemoryTransaction<T>): Promise<T>;",
+      "description": ""
+    },
+    {
+      "name": "update",
+      "anchor": "member-update",
+      "signature": "update(id: string, patch: Partial<MemoryRecord>): Promise<void>;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

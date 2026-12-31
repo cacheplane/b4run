@@ -1,0 +1,32 @@
+{
+  "id": "@b4run/ag-ui/angular/events#createB4Turns",
+  "name": "createB4Turns",
+  "importPath": "@b4run/ag-ui/angular/events",
+  "kind": "Function",
+  "href": "/docs/api/ag-ui/~/angular__events/createB4Turns",
+  "file": "symbols/ag-ui/~/angular__events/createB4Turns.json",
+  "source": "packages/ag-ui/src/angular/events/turns-store.ts",
+  "summary": "A B4TurnsStore that stops following its stream when the calling context is destroyed. Call it in an injection context (a component's field or constructor), or pass injector.",
+  "usage": "A store that stops following its stream when the calling injection context is destroyed (or pass `injector`).",
+  "typeOnly": false,
+  "importStatement": "import { createB4Turns } from \"@b4run/ag-ui/angular/events\"",
+  "signatures": [
+    "export declare function createB4Turns(options?: B4TurnsOptions & {\n    readonly injector?: Injector | undefined;\n}): B4TurnsStore;"
+  ],
+  "links": {
+    "B4TurnsOptions": "/docs/api/ag-ui/~/angular__events/B4TurnsOptions",
+    "B4TurnsStore": "/docs/api/ag-ui/~/angular__events/B4TurnsStore"
+  },
+  "parameters": [
+    {
+      "name": "options",
+      "optional": true,
+      "type": "B4TurnsOptions & {\n    readonly injector?: Injector | undefined;\n}",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "B4TurnsStore",
+  "examples": [],
+  "throws": []
+}

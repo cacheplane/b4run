@@ -1,0 +1,24 @@
+{
+  "id": "@b4run/sdk/agent-protocol#B4ThreadCreate",
+  "name": "B4ThreadCreate",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/B4ThreadCreate",
+  "file": "symbols/sdk/~/agent-protocol/B4ThreadCreate.json",
+  "source": "packages/sdk/src/agent-protocol/metadata.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { B4ThreadCreate } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type B4ThreadCreate = ThreadCreate & {\n    readonly metadata?: CallerThreadMetadata;\n    readonly workspace?: WorkspaceCreate;\n};"
+  ],
+  "links": {
+    "ThreadCreate": "/docs/api/sdk/~/agent-protocol/ThreadCreate",
+    "CallerThreadMetadata": "/docs/api/sdk/~/agent-protocol/CallerThreadMetadata",
+    "WorkspaceCreate": "/docs/api/sdk/~/agent-protocol/WorkspaceCreate"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

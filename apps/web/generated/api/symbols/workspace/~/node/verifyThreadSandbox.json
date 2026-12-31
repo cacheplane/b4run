@@ -1,0 +1,31 @@
+{
+  "id": "@b4run/workspace/node#verifyThreadSandbox",
+  "name": "verifyThreadSandbox",
+  "importPath": "@b4run/workspace/node",
+  "kind": "Function",
+  "href": "/docs/api/workspace/~/node/verifyThreadSandbox",
+  "file": "symbols/workspace/~/node/verifyThreadSandbox.json",
+  "source": "packages/workspace/src/thread-sandbox.ts",
+  "summary": "What a ThreadSandboxResolver returned, checked. The workspace is left as returned: the caller captures a WorkspaceDefinition or verifies a CapturedWorkspaceDefinition with the functions that own those shapes.",
+  "usage": "Validate what a thread-sandbox resolver returned, refusing unknown keys by name.",
+  "typeOnly": false,
+  "importStatement": "import { verifyThreadSandbox } from \"@b4run/workspace/node\"",
+  "signatures": [
+    "export declare function verifyThreadSandbox(value: unknown): ThreadSandbox;"
+  ],
+  "links": {
+    "ThreadSandbox": "/docs/api/workspace/ThreadSandbox"
+  },
+  "parameters": [
+    {
+      "name": "value",
+      "optional": false,
+      "type": "unknown",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "ThreadSandbox",
+  "examples": [],
+  "throws": []
+}

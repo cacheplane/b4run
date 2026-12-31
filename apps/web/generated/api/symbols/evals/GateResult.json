@@ -1,0 +1,20 @@
+{
+  "id": "@b4run/evals#GateResult",
+  "name": "GateResult",
+  "importPath": "@b4run/evals",
+  "kind": "TypeAlias",
+  "href": "/docs/api/evals/GateResult",
+  "file": "symbols/evals/GateResult.json",
+  "source": "packages/evals/src/types.ts",
+  "summary": "Describe a gate decision.",
+  "typeOnly": true,
+  "importStatement": "import type { GateResult } from \"@b4run/evals\"",
+  "signatures": [
+    "export type GateResult = {\n    readonly passed: boolean;\n    readonly reason?: string;\n};"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

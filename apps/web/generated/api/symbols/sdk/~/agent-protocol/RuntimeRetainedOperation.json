@@ -1,0 +1,69 @@
+{
+  "id": "@b4run/sdk/agent-protocol#RuntimeRetainedOperation",
+  "name": "RuntimeRetainedOperation",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/~/agent-protocol/RuntimeRetainedOperation",
+  "file": "symbols/sdk/~/agent-protocol/RuntimeRetainedOperation.json",
+  "source": "packages/sdk/src/agent-protocol/storage.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { RuntimeRetainedOperation } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export interface RuntimeRetainedOperation {\n  readonly receipt: RuntimeReceiptRecord;\n  readonly receiptExpiresAt: number | null;\n  readonly resultExpiresAt: number | null;\n  readonly run: RuntimeRunRecord | undefined;\n  readonly runAuthority: RuntimeRunAuthorityFacts | null;\n  readonly scope: Pick<RuntimeStorageScope, \"threadId\" | \"generation\">;\n  readonly subject: RuntimeRetainedSubject;\n}"
+  ],
+  "links": {
+    "RuntimeStorageScope": "/docs/api/sdk/~/agent-protocol/RuntimeStorageScope",
+    "RuntimeRetainedSubject": "/docs/api/sdk/~/agent-protocol/RuntimeRetainedSubject",
+    "RuntimeReceiptRecord": "/docs/api/sdk/~/agent-protocol/RuntimeReceiptRecord",
+    "RuntimeRunRecord": "/docs/api/sdk/~/agent-protocol/RuntimeRunRecord",
+    "RuntimeRunAuthorityFacts": "/docs/api/sdk/~/agent-protocol/RuntimeRunAuthorityFacts"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "receipt",
+      "anchor": "member-receipt",
+      "signature": "readonly receipt: RuntimeReceiptRecord;",
+      "description": ""
+    },
+    {
+      "name": "receiptExpiresAt",
+      "anchor": "member-receiptExpiresAt",
+      "signature": "readonly receiptExpiresAt: number | null;",
+      "description": ""
+    },
+    {
+      "name": "resultExpiresAt",
+      "anchor": "member-resultExpiresAt",
+      "signature": "readonly resultExpiresAt: number | null;",
+      "description": "Private UTC millisecond deadlines, rechecked after asynchronous authorization.\nNull indicates no retained result or no actionable receipt deadline."
+    },
+    {
+      "name": "run",
+      "anchor": "member-run",
+      "signature": "readonly run: RuntimeRunRecord | undefined;",
+      "description": ""
+    },
+    {
+      "name": "runAuthority",
+      "anchor": "member-runAuthority",
+      "signature": "readonly runAuthority: RuntimeRunAuthorityFacts | null;",
+      "description": ""
+    },
+    {
+      "name": "scope",
+      "anchor": "member-scope",
+      "signature": "readonly scope: Pick<RuntimeStorageScope, \"threadId\" | \"generation\">;",
+      "description": ""
+    },
+    {
+      "name": "subject",
+      "anchor": "member-subject",
+      "signature": "readonly subject: RuntimeRetainedSubject;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

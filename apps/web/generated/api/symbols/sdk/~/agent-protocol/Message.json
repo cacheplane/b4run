@@ -1,0 +1,20 @@
+{
+  "id": "@b4run/sdk/agent-protocol#Message",
+  "name": "Message",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/Message",
+  "file": "symbols/sdk/~/agent-protocol/Message.json",
+  "source": "packages/sdk/src/agent-protocol/types.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { Message } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type Message = {\n    readonly role: string;\n    readonly content: string | readonly ({\n        readonly text: string;\n        readonly type: \"text\";\n        readonly metadata?: {\n            readonly [key: string]: unknown;\n        };\n        readonly [key: string]: unknown;\n    } | {\n        readonly type: string;\n        readonly metadata?: {\n            readonly [key: string]: unknown;\n        };\n        readonly [key: string]: unknown;\n    })[];\n    readonly id?: string;\n    readonly metadata?: {\n        readonly [key: string]: unknown;\n    };\n    readonly [key: string]: unknown;\n};"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

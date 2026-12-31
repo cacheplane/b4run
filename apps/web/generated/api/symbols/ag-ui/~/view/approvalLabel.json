@@ -1,0 +1,38 @@
+{
+  "id": "@b4run/ag-ui/view#approvalLabel",
+  "name": "approvalLabel",
+  "importPath": "@b4run/ag-ui/view",
+  "kind": "Function",
+  "href": "/docs/api/ag-ui/~/view/approvalLabel",
+  "file": "symbols/ag-ui/~/view/approvalLabel.json",
+  "source": "packages/ag-ui/src/view/activity-lookup.ts",
+  "summary": "What follows \"wants to\" on an approval card: the step's running label (an app override's, else the server's display.running), lower-cased, with a built-in tool's progressive verb as its infinitive (\"Running ls\" reads \"wants to run ls\"). With neither label — a tool without display.running — stepLabel falls back on a progressive \"Using X…\", which cannot follow \"wants to\", so the card says \"use X\" instead.",
+  "usage": "A gated step's running label, lower-cased, as it follows \"wants to\"; \"use X\" when the step has none.",
+  "typeOnly": false,
+  "importStatement": "import { approvalLabel } from \"@b4run/ag-ui/view\"",
+  "signatures": [
+    "export declare function approvalLabel(step: ToolStep, labels: StepLabelOverrides | undefined): string;"
+  ],
+  "links": {
+    "ToolStep": "/docs/api/ag-ui/~/view/ToolStep",
+    "StepLabelOverrides": "/docs/api/ag-ui/~/view/StepLabelOverrides"
+  },
+  "parameters": [
+    {
+      "name": "step",
+      "optional": false,
+      "type": "ToolStep",
+      "description": ""
+    },
+    {
+      "name": "labels",
+      "optional": false,
+      "type": "StepLabelOverrides | undefined",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "string",
+  "examples": [],
+  "throws": []
+}

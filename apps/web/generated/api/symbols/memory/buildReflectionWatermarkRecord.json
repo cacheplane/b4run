@@ -1,0 +1,38 @@
+{
+  "id": "@b4run/memory#buildReflectionWatermarkRecord",
+  "name": "buildReflectionWatermarkRecord",
+  "importPath": "@b4run/memory",
+  "kind": "Function",
+  "href": "/docs/api/memory/buildReflectionWatermarkRecord",
+  "file": "symbols/memory/buildReflectionWatermarkRecord.json",
+  "source": "packages/memory/src/distill.ts",
+  "summary": "A pass that legitimately yields NO durable insight still did the work, and the watermark is the only place that fact can live. Without this record the namespace is re-selected — and re-PAID for — on every subsequent cron run, forever, because readWatermark finds nothing to advance past. It is written superseded on purpose: recall sees only active/candidate rows, so the sentinel can never surface as a fake insight, while browse (which readWatermark uses, and which does not filter by status unless asked) still finds it. The id is derived from (namespace, coveredUntil) only — an identical re-run overwrites its own sentinel instead of piling up. Covered by \"a zero-insight pass still advances the watermark\" (distill-engine).",
+  "usage": "Materialize a reflection watermark.",
+  "typeOnly": false,
+  "importStatement": "import { buildReflectionWatermarkRecord } from \"@b4run/memory\"",
+  "signatures": [
+    "export declare function buildReflectionWatermarkRecord(input: ReflectionInput, now: string): MemoryRecord;"
+  ],
+  "links": {
+    "ReflectionInput": "/docs/api/memory/ReflectionInput",
+    "MemoryRecord": "/docs/api/memory/MemoryRecord"
+  },
+  "parameters": [
+    {
+      "name": "input",
+      "optional": false,
+      "type": "ReflectionInput",
+      "description": ""
+    },
+    {
+      "name": "now",
+      "optional": false,
+      "type": "string",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "MemoryRecord",
+  "examples": [],
+  "throws": []
+}

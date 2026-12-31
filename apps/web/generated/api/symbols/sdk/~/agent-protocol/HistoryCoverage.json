@@ -1,0 +1,45 @@
+{
+  "id": "@b4run/sdk/agent-protocol#HistoryCoverage",
+  "name": "HistoryCoverage",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/~/agent-protocol/HistoryCoverage",
+  "file": "symbols/sdk/~/agent-protocol/HistoryCoverage.json",
+  "source": "packages/sdk/src/agent-protocol/metadata.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { HistoryCoverage } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export interface HistoryCoverage {\n  readonly [key: string]: unknown;\n  readonly anchor: string;\n  readonly complete: boolean;\n  readonly nextBefore: string | null;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "IndexSignature",
+      "anchor": "member-IndexSignature",
+      "signature": "readonly [key: string]: unknown;",
+      "description": ""
+    },
+    {
+      "name": "anchor",
+      "anchor": "member-anchor",
+      "signature": "readonly anchor: string;",
+      "description": "Nonempty opaque frozen-selection identity; equality only, never a request member or authority."
+    },
+    {
+      "name": "complete",
+      "anchor": "member-complete",
+      "signature": "readonly complete: boolean;",
+      "description": ""
+    },
+    {
+      "name": "nextBefore",
+      "anchor": "member-nextBefore",
+      "signature": "readonly nextBefore: string | null;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

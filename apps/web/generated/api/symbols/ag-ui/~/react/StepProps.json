@@ -1,0 +1,49 @@
+{
+  "id": "@b4run/ag-ui/react#StepProps",
+  "name": "StepProps",
+  "importPath": "@b4run/ag-ui/react",
+  "kind": "Interface",
+  "href": "/docs/api/ag-ui/~/react/StepProps",
+  "file": "symbols/ag-ui/~/react/StepProps.json",
+  "source": "packages/ag-ui/src/react/activity/Step.tsx",
+  "summary": "Props for Step: the tool step, label overrides, step renderers and the clock.",
+  "typeOnly": true,
+  "importStatement": "import type { StepProps } from \"@b4run/ag-ui/react\"",
+  "signatures": [
+    "export interface StepProps {\n  readonly labels?: StepLabelOverrides | undefined;\n  readonly now: () => number;\n  readonly renderStep?: StepRenderers | undefined;\n  readonly step: ToolStep;\n}"
+  ],
+  "links": {
+    "ToolStep": "/docs/api/ag-ui/~/view/ToolStep",
+    "StepLabelOverrides": "/docs/api/ag-ui/~/view/StepLabelOverrides",
+    "StepRenderers": "/docs/api/ag-ui/~/react/StepRenderers"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "labels",
+      "anchor": "member-labels",
+      "signature": "readonly labels?: StepLabelOverrides | undefined;",
+      "description": ""
+    },
+    {
+      "name": "now",
+      "anchor": "member-now",
+      "signature": "readonly now: () => number;",
+      "description": ""
+    },
+    {
+      "name": "renderStep",
+      "anchor": "member-renderStep",
+      "signature": "readonly renderStep?: StepRenderers | undefined;",
+      "description": ""
+    },
+    {
+      "name": "step",
+      "anchor": "member-step",
+      "signature": "readonly step: ToolStep;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

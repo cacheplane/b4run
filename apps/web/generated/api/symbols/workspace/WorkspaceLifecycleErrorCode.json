@@ -1,0 +1,20 @@
+{
+  "id": "@b4run/workspace#WorkspaceLifecycleErrorCode",
+  "name": "WorkspaceLifecycleErrorCode",
+  "importPath": "@b4run/workspace",
+  "kind": "TypeAlias",
+  "href": "/docs/api/workspace/WorkspaceLifecycleErrorCode",
+  "file": "symbols/workspace/WorkspaceLifecycleErrorCode.json",
+  "source": "packages/workspace/src/managed-workspace.ts",
+  "summary": "Classify lost, expired, conflicting, unsupported, retryable, and uncertain operations.",
+  "typeOnly": true,
+  "importStatement": "import type { WorkspaceLifecycleErrorCode } from \"@b4run/workspace\"",
+  "signatures": [
+    "export type WorkspaceLifecycleErrorCode = \"lost\" | \"expired\" | \"conflict\" | \"unsupported\" | \"retryable\" | \"uncertain\";"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

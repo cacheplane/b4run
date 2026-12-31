@@ -1,0 +1,23 @@
+{
+  "id": "@b4run/sdk/testing#TOOL_STEP_FIXTURES",
+  "name": "TOOL_STEP_FIXTURES",
+  "importPath": "@b4run/sdk/testing",
+  "kind": "Variable",
+  "href": "/docs/api/sdk/~/testing/TOOL_5fSTEP_5fFIXTURES",
+  "file": "symbols/sdk/~/testing/TOOL_5fSTEP_5fFIXTURES.json",
+  "source": "packages/sdk/src/testing/tool-step-fixtures.ts",
+  "summary": "The tool-step contract's fixture corpus. Run foldToolStepEvents (or your own reducer) over each fixture's events and expect its expected view.",
+  "usage": "List the `b4.step` fixture corpus: named event sequences with the steps and answers they must fold to.",
+  "typeOnly": false,
+  "importStatement": "import { TOOL_STEP_FIXTURES } from \"@b4run/sdk/testing\"",
+  "signatures": [
+    "export declare const TOOL_STEP_FIXTURES: readonly ToolStepFixture[];"
+  ],
+  "links": {
+    "ToolStepFixture": "/docs/api/sdk/~/testing/ToolStepFixture"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

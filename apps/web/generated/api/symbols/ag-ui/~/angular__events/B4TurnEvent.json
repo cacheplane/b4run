@@ -1,0 +1,22 @@
+{
+  "id": "@b4run/ag-ui/angular/events#B4TurnEvent",
+  "name": "B4TurnEvent",
+  "importPath": "@b4run/ag-ui/angular/events",
+  "kind": "TypeAlias",
+  "href": "/docs/api/ag-ui/~/angular__events/B4TurnEvent",
+  "file": "symbols/ag-ui/~/angular__events/B4TurnEvent.json",
+  "source": "packages/ag-ui/src/angular/events/turns-store.ts",
+  "summary": "One AG-UI event, as reduceTurns folds it.",
+  "typeOnly": true,
+  "importStatement": "import type { B4TurnEvent } from \"@b4run/ag-ui/angular/events\"",
+  "signatures": [
+    "export type B4TurnEvent = Parameters<typeof reduceTurns>[1];"
+  ],
+  "links": {
+    "reduceTurns": "/docs/api/ag-ui/~/view/reduceTurns"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

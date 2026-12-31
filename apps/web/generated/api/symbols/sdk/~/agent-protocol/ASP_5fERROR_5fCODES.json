@@ -1,0 +1,20 @@
+{
+  "id": "@b4run/sdk/agent-protocol#ASP_ERROR_CODES",
+  "name": "ASP_ERROR_CODES",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "Variable",
+  "href": "/docs/api/sdk/~/agent-protocol/ASP_5fERROR_5fCODES",
+  "file": "symbols/sdk/~/agent-protocol/ASP_5fERROR_5fCODES.json",
+  "source": "packages/sdk/src/agent-protocol/errors.ts",
+  "summary": "Closed CDDL ErrorCode. B4 diagnostics belong in meta.b4, never this enum.",
+  "typeOnly": false,
+  "importStatement": "import { ASP_ERROR_CODES } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export declare const ASP_ERROR_CODES: readonly [\"invalid_argument\", \"unknown_command\", \"unknown_error\", \"no_such_run\", \"no_such_subscription\", \"no_such_namespace\", \"no_such_interrupt\", \"no_such_checkpoint\", \"permission_denied\", \"not_supported\"];"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

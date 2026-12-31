@@ -1,0 +1,24 @@
+{
+  "id": "@b4run/sdk#MiddlewareAfterResult",
+  "name": "MiddlewareAfterResult",
+  "importPath": "@b4run/sdk",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/MiddlewareAfterResult",
+  "file": "symbols/sdk/MiddlewareAfterResult.json",
+  "source": "packages/sdk/src/middleware.ts",
+  "summary": "What after may return: nothing to leave the final message as is, a replacement, or reject to fail the run. A rejection's body (a string, or an object with a string message or error) becomes the error message the client sees; its HTTP status is recorded but cannot change the response, which is already streaming.",
+  "usage": "Express an `after` decision: keep, replace, or reject.",
+  "typeOnly": true,
+  "importStatement": "import type { MiddlewareAfterResult } from \"@b4run/sdk\"",
+  "signatures": [
+    "export type MiddlewareAfterResult = ReplaceFinalMessageResult | RejectResult | undefined;"
+  ],
+  "links": {
+    "ReplaceFinalMessageResult": "/docs/api/sdk/ReplaceFinalMessageResult",
+    "RejectResult": "/docs/api/sdk/RejectResult"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

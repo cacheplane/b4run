@@ -1,0 +1,21 @@
+{
+  "id": "@b4run/sdk#ApproveEntry",
+  "name": "ApproveEntry",
+  "importPath": "@b4run/sdk",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/ApproveEntry",
+  "file": "symbols/sdk/ApproveEntry.json",
+  "source": "packages/sdk/src/agent.ts",
+  "summary": "One tools.approve entry. A bare tool name prompts per call until someone answers \"always\" (or the permissions config allows the tool). The object form with allowAlways: false prompts on EVERY call: no standing approval can exist for the tool — an allow rule for it is ignored, the prompt offers only \"once\" and \"deny\", and an \"always\" answer is treated as \"once\" with nothing persisted. Use it for tools whose effect is per-call (filing, sending, paying), especially behind a shared permissions store.",
+  "usage": "Name one `tools.approve` tool, or `{ tool, allowAlways: false }` to approve every call.",
+  "typeOnly": true,
+  "importStatement": "import type { ApproveEntry } from \"@b4run/sdk\"",
+  "signatures": [
+    "export type ApproveEntry = string | {\n    readonly tool: string;\n    readonly allowAlways: false;\n};"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

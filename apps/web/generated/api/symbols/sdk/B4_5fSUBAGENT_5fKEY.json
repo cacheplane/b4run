@@ -1,0 +1,21 @@
+{
+  "id": "@b4run/sdk#B4_SUBAGENT_KEY",
+  "name": "B4_SUBAGENT_KEY",
+  "importPath": "@b4run/sdk",
+  "kind": "Variable",
+  "href": "/docs/api/sdk/B4_5fSUBAGENT_5fKEY",
+  "file": "symbols/sdk/B4_5fSUBAGENT_5fKEY.json",
+  "source": "packages/sdk/src/persisted-turn.ts",
+  "summary": "additional_kwargs key: the subagent a task ToolMessage launched.",
+  "usage": "The `additional_kwargs` key under which a `task` ToolMessage persists the subagent it launched (`b4_subagent`).",
+  "typeOnly": false,
+  "importStatement": "import { B4_SUBAGENT_KEY } from \"@b4run/sdk\"",
+  "signatures": [
+    "export declare const B4_SUBAGENT_KEY = \"b4_subagent\";"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

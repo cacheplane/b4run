@@ -1,0 +1,44 @@
+{
+  "id": "@b4run/ag-ui/view#reduceTurns",
+  "name": "reduceTurns",
+  "importPath": "@b4run/ag-ui/view",
+  "kind": "Function",
+  "href": "/docs/api/ag-ui/~/view/reduceTurns",
+  "file": "symbols/ag-ui/~/view/reduceTurns.json",
+  "source": "packages/ag-ui/src/view/turns.ts",
+  "summary": "Fold one AG-UI event into the turns of a thread. Pure given now: the same events in the same order yield a deep-equal view, live, replayed or restored. Root events land on the last turn; an event tagged subagentRunId lands on that subagent's nested turn, however deep. A run that answers the last turn's interrupts continues that turn; a RUN_STARTED for a run already shown (a replay from the start) resets that turn in place. Tool steps follow the b4.step contract (@b4run/sdk): a step arrives as b4.step metadata on TOOL_CALL_START, _END and _RESULT (the result's beats the call's) or as a CUSTOM b4.step event, v1 or legacy, and merges by mergeToolStep; a step for a call not yet started is held until its TOOL_CALL_START (never across runs). A result ends a call still open, dropping its running label: failed when the result carries error, else done. A TOOL_CALL_START reopens a cancelled call. A run error fails the open calls, a cancelled run cancels them, and an interrupt cancels all but the calls it parks; a successful run settles none. A call's b4.step and TOOL_CALL_RESULT may arrive in either order: a completed or failed step never reverts to running, a later result never erases a done label (unless it carries a top-level error, which fails the call even after a completed step), and re-applying a settled call's completed step and identical result changes nothing. An event that changes nothing returns state itself.",
+  "usage": "Fold one AG-UI event into the turns of a thread: steps in order, nested subagent turns, the plan, reasoning, prose, and approvals attached to the calls they gate. Pure given `now`; an event that changes nothing returns the same state.",
+  "typeOnly": false,
+  "importStatement": "import { reduceTurns } from \"@b4run/ag-ui/view\"",
+  "signatures": [
+    "export declare function reduceTurns(state: TurnsView, event: BaseEvent, options?: ReduceTurnsOptions): TurnsView;"
+  ],
+  "links": {
+    "TurnsView": "/docs/api/ag-ui/~/view/TurnsView",
+    "ReduceTurnsOptions": "/docs/api/ag-ui/~/view/ReduceTurnsOptions"
+  },
+  "parameters": [
+    {
+      "name": "state",
+      "optional": false,
+      "type": "TurnsView",
+      "description": ""
+    },
+    {
+      "name": "event",
+      "optional": false,
+      "type": "BaseEvent",
+      "description": ""
+    },
+    {
+      "name": "options",
+      "optional": true,
+      "type": "ReduceTurnsOptions",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "TurnsView",
+  "examples": [],
+  "throws": []
+}

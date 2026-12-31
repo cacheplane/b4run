@@ -22,6 +22,7 @@ export const MDX_REHYPE_PLUGINS: MdxPluginSpec[] = [
   // Gives every heading a stable, server-rendered id so in-page anchors resolve
   // at every level — including `####`, which the client-side TOC never walks.
   ["rehype-slug", {}],
+  [`${import.meta.dirname}/rehype-api-notes.mjs`, {}],
   [
     "rehype-pretty-code",
     {

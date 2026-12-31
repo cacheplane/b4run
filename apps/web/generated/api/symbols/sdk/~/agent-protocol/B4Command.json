@@ -1,0 +1,27 @@
+{
+  "id": "@b4run/sdk/agent-protocol#B4Command",
+  "name": "B4Command",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/B4Command",
+  "file": "symbols/sdk/~/agent-protocol/B4Command.json",
+  "source": "packages/sdk/src/agent-protocol/metadata.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { B4Command } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type B4Command = AspCommand & ({\n    readonly method: \"run.start\";\n    readonly params: Omit<AspRunStartParams, \"metadata\"> & {\n        readonly metadata?: CallerRunMetadata;\n    };\n    readonly b4?: never;\n} | {\n    readonly method: \"input.respond\";\n    readonly params: AspInputRespondParams & {\n        readonly metadata?: CallerRunMetadata;\n    };\n    readonly b4?: never;\n} | {\n    readonly method: \"input.inject\";\n    readonly params: AspInputInjectParams & {\n        readonly message: AspInputInjectParams[\"message\"] & {\n            readonly b4?: RequestMetadataV1;\n        };\n    };\n    readonly b4?: never;\n} | {\n    readonly method: \"state.fork\";\n    readonly b4?: RequestMetadataV1;\n} | {\n    readonly method: Exclude<AspCommand[\"method\"], \"run.start\" | \"input.respond\" | \"input.inject\" | \"state.fork\">;\n    readonly b4?: never;\n});"
+  ],
+  "links": {
+    "AspCommand": "/docs/api/sdk/~/agent-protocol/AspCommand",
+    "AspRunStartParams": "/docs/api/sdk/~/agent-protocol/AspRunStartParams",
+    "CallerRunMetadata": "/docs/api/sdk/~/agent-protocol/CallerRunMetadata",
+    "AspInputRespondParams": "/docs/api/sdk/~/agent-protocol/AspInputRespondParams",
+    "AspInputInjectParams": "/docs/api/sdk/~/agent-protocol/AspInputInjectParams",
+    "RequestMetadataV1": "/docs/api/sdk/~/agent-protocol/RequestMetadataV1"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

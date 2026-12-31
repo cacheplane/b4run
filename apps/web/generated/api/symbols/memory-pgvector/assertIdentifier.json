@@ -1,0 +1,35 @@
+{
+  "id": "@b4run/memory-pgvector#assertIdentifier",
+  "name": "assertIdentifier",
+  "importPath": "@b4run/memory-pgvector",
+  "kind": "Function",
+  "href": "/docs/api/memory-pgvector/assertIdentifier",
+  "file": "symbols/memory-pgvector/assertIdentifier.json",
+  "source": "packages/memory-pgvector/src/schema.ts",
+  "summary": "Guard SQL identifiers that are interpolated into DDL (they can't be bound as $1 placeholders in Postgres). prefix/schema come from the store's own config, not untrusted query input, but a malformed config must not produce broken/injected DDL — so reject anything that isn't a plain identifier. Lowercase only: initSchema below interpolates these UNQUOTED, and Postgres folds an unquoted identifier to lowercase. A value like MySchema therefore created myschema and never named the object the caller wrote — so the configured name and the real name are now required to be the same string.",
+  "usage": "Reject unsafe SQL identifiers.",
+  "typeOnly": false,
+  "importStatement": "import { assertIdentifier } from \"@b4run/memory-pgvector\"",
+  "signatures": [
+    "export declare function assertIdentifier(name: string, value: string): void;"
+  ],
+  "links": {},
+  "parameters": [
+    {
+      "name": "name",
+      "optional": false,
+      "type": "string",
+      "description": ""
+    },
+    {
+      "name": "value",
+      "optional": false,
+      "type": "string",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "void",
+  "examples": [],
+  "throws": []
+}

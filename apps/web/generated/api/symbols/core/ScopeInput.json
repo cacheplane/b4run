@@ -1,0 +1,35 @@
+{
+  "id": "@b4run/core#ScopeInput",
+  "name": "ScopeInput",
+  "importPath": "@b4run/core",
+  "kind": "Interface",
+  "href": "/docs/api/core/ScopeInput",
+  "file": "symbols/core/ScopeInput.json",
+  "source": "packages/core/src/tool-scope.ts",
+  "summary": "Configure route tool scoping.",
+  "typeOnly": true,
+  "importStatement": "import type { ScopeInput } from \"@b4run/core\"",
+  "signatures": [
+    "export interface ScopeInput {\n  readonly name: string;\n  readonly origin: ToolOrigin;\n}"
+  ],
+  "links": {
+    "ToolOrigin": "/docs/api/core/ToolOrigin-type"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "name",
+      "anchor": "member-name",
+      "signature": "readonly name: string;",
+      "description": ""
+    },
+    {
+      "name": "origin",
+      "anchor": "member-origin",
+      "signature": "readonly origin: ToolOrigin;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

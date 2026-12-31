@@ -1,0 +1,33 @@
+{
+  "id": "@b4run/core#UnresolvedImport",
+  "name": "UnresolvedImport",
+  "importPath": "@b4run/core",
+  "kind": "Interface",
+  "href": "/docs/api/core/UnresolvedImport",
+  "file": "symbols/core/UnresolvedImport.json",
+  "source": "packages/core/src/compiler/errors.ts",
+  "summary": "One unresolved module specifier or member from the compiler, with its diagnostic text.",
+  "typeOnly": true,
+  "importStatement": "import type { UnresolvedImport } from \"@b4run/core\"",
+  "signatures": [
+    "export interface UnresolvedImport {\n  readonly message: string;\n  readonly specifier: string;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "message",
+      "anchor": "member-message",
+      "signature": "readonly message: string;",
+      "description": "The TypeScript diagnostic text, for the operator's eyes."
+    },
+    {
+      "name": "specifier",
+      "anchor": "member-specifier",
+      "signature": "readonly specifier: string;",
+      "description": "The module specifier or member the compiler could not resolve."
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

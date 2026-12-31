@@ -1,0 +1,46 @@
+{
+  "id": "@b4run/evals#CaseScore",
+  "name": "CaseScore",
+  "importPath": "@b4run/evals",
+  "kind": "Interface",
+  "href": "/docs/api/evals/CaseScore",
+  "file": "symbols/evals/CaseScore.json",
+  "source": "packages/evals/src/types.ts",
+  "summary": "Normalized score for one (case, scorer) pair.",
+  "usage": "Describe one case-scorer result.",
+  "typeOnly": true,
+  "importStatement": "import type { CaseScore } from \"@b4run/evals\"",
+  "signatures": [
+    "export interface CaseScore {\n  readonly label?: string;\n  readonly reason?: string;\n  readonly score: number;\n  readonly scorer: string;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "label",
+      "anchor": "member-label",
+      "signature": "readonly label?: string;",
+      "description": ""
+    },
+    {
+      "name": "reason",
+      "anchor": "member-reason",
+      "signature": "readonly reason?: string;",
+      "description": ""
+    },
+    {
+      "name": "score",
+      "anchor": "member-score",
+      "signature": "readonly score: number;",
+      "description": ""
+    },
+    {
+      "name": "scorer",
+      "anchor": "member-scorer",
+      "signature": "readonly scorer: string;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

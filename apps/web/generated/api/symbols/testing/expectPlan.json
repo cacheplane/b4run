@@ -1,0 +1,30 @@
+{
+  "id": "@b4run/testing#expectPlan",
+  "name": "expectPlan",
+  "importPath": "@b4run/testing",
+  "kind": "Function",
+  "href": "/docs/api/testing/expectPlan",
+  "file": "symbols/testing/expectPlan.json",
+  "source": "packages/testing/src/matchers.ts",
+  "summary": "Assert plan state.",
+  "typeOnly": false,
+  "importStatement": "import { expectPlan } from \"@b4run/testing\"",
+  "signatures": [
+    "export declare function expectPlan(run: AgentRunResult): {\n    toHaveLength(n: number): void;\n    toHaveTodo(content: string): void;\n    toHaveStatus(content: string, status: string): void;\n};"
+  ],
+  "links": {
+    "AgentRunResult": "/docs/api/testing/AgentRunResult"
+  },
+  "parameters": [
+    {
+      "name": "run",
+      "optional": false,
+      "type": "AgentRunResult",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "{\n    toHaveLength(n: number): void;\n    toHaveTodo(content: string): void;\n    toHaveStatus(content: string, status: string): void;\n}",
+  "examples": [],
+  "throws": []
+}

@@ -1,0 +1,40 @@
+{
+  "id": "@b4run/memory#inspectMemory",
+  "name": "inspectMemory",
+  "importPath": "@b4run/memory",
+  "kind": "Function",
+  "href": "/docs/api/memory/inspectMemory",
+  "file": "symbols/memory/inspectMemory.json",
+  "source": "packages/memory/src/approval.ts",
+  "summary": "Read a record under the writer lock.",
+  "typeOnly": false,
+  "importStatement": "import { inspectMemory } from \"@b4run/memory\"",
+  "signatures": [
+    "export declare function inspectMemory(store: MemoryStore, id: string): Promise<InspectedMemory | null>;"
+  ],
+  "links": {
+    "MemoryStore": "/docs/api/memory/MemoryStore",
+    "InspectedMemory": "/docs/api/memory/InspectedMemory"
+  },
+  "parameters": [
+    {
+      "name": "store",
+      "optional": false,
+      "type": "MemoryStore",
+      "description": ""
+    },
+    {
+      "name": "id",
+      "optional": false,
+      "type": "string",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "Promise<InspectedMemory | null>",
+  "examples": [],
+  "throws": [],
+  "aliases": [
+    "/docs/api/memory/~/reconcile/inspectMemory"
+  ]
+}

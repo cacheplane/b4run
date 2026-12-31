@@ -1,0 +1,107 @@
+{
+  "id": "@b4run/sdk#B4Agent",
+  "name": "B4Agent",
+  "importPath": "@b4run/sdk",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/B4Agent",
+  "file": "symbols/sdk/B4Agent.json",
+  "source": "packages/sdk/src/agent.ts",
+  "summary": "Represent an authored agent route.",
+  "typeOnly": true,
+  "importStatement": "import type { B4Agent } from \"@b4run/sdk\"",
+  "signatures": [
+    "export interface B4Agent<Subagents extends SubagentMap = SubagentMap> {\n  readonly [brand]: \"B4Agent\";\n  readonly builtInTools?: BuiltInToolsConfig;\n  readonly delegation?: DelegationConfig<Extract<keyof Subagents, string>>;\n  readonly description?: string;\n  readonly maxOutputTokens?: number;\n  readonly model: string;\n  readonly provider?: ModelProviderId;\n  readonly reasoning?: ReasoningConfig;\n  readonly recursionLimit?: number;\n  readonly retry?: RetryConfig;\n  readonly subagents?: Subagents;\n  readonly systemPrompt: string;\n  readonly tools?: ToolScope;\n}"
+  ],
+  "links": {
+    "SubagentMap": "/docs/api/sdk/SubagentMap",
+    "DelegationConfig": "/docs/api/sdk/DelegationConfig",
+    "ModelProviderId": "/docs/api/sdk/ModelProviderId",
+    "BuiltInToolsConfig": "/docs/api/sdk/BuiltInToolsConfig",
+    "ReasoningConfig": "/docs/api/sdk/ReasoningConfig",
+    "RetryConfig": "/docs/api/sdk/RetryConfig",
+    "ToolScope": "/docs/api/sdk/ToolScope"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "[brand]",
+      "anchor": "member-_5bbrand_5d",
+      "signature": "readonly [brand]: \"B4Agent\";",
+      "description": ""
+    },
+    {
+      "name": "builtInTools",
+      "anchor": "member-builtInTools",
+      "signature": "readonly builtInTools?: BuiltInToolsConfig;",
+      "description": "Provider-managed tools, executed by the resolved provider rather than application handlers."
+    },
+    {
+      "name": "delegation",
+      "anchor": "member-delegation",
+      "signature": "readonly delegation?: DelegationConfig<Extract<keyof Subagents, string>>;",
+      "description": ""
+    },
+    {
+      "name": "description",
+      "anchor": "member-description",
+      "signature": "readonly description?: string;",
+      "description": ""
+    },
+    {
+      "name": "maxOutputTokens",
+      "anchor": "member-maxOutputTokens",
+      "signature": "readonly maxOutputTokens?: number;",
+      "description": "Maximum output tokens per model call, including provider-counted reasoning tokens."
+    },
+    {
+      "name": "model",
+      "anchor": "member-model",
+      "signature": "readonly model: string;",
+      "description": ""
+    },
+    {
+      "name": "provider",
+      "anchor": "member-provider",
+      "signature": "readonly provider?: ModelProviderId;",
+      "description": ""
+    },
+    {
+      "name": "reasoning",
+      "anchor": "member-reasoning",
+      "signature": "readonly reasoning?: ReasoningConfig;",
+      "description": ""
+    },
+    {
+      "name": "recursionLimit",
+      "anchor": "member-recursionLimit",
+      "signature": "readonly recursionLimit?: number;",
+      "description": ""
+    },
+    {
+      "name": "retry",
+      "anchor": "member-retry",
+      "signature": "readonly retry?: RetryConfig;",
+      "description": ""
+    },
+    {
+      "name": "subagents",
+      "anchor": "member-subagents",
+      "signature": "readonly subagents?: Subagents;",
+      "description": ""
+    },
+    {
+      "name": "systemPrompt",
+      "anchor": "member-systemPrompt",
+      "signature": "readonly systemPrompt: string;",
+      "description": ""
+    },
+    {
+      "name": "tools",
+      "anchor": "member-tools",
+      "signature": "readonly tools?: ToolScope;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

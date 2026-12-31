@@ -1,0 +1,40 @@
+{
+  "id": "@b4run/sdk/testing#expectMeta",
+  "name": "expectMeta",
+  "importPath": "@b4run/sdk/testing",
+  "kind": "Function",
+  "href": "/docs/api/sdk/~/testing/expectMeta",
+  "file": "symbols/sdk/~/testing/expectMeta.json",
+  "source": "packages/sdk/src/testing/index.ts",
+  "summary": "Assert selected runtime metadata.",
+  "typeOnly": false,
+  "importStatement": "import { expectMeta } from \"@b4run/sdk/testing\"",
+  "signatures": [
+    "export declare function expectMeta(result: RuntimeExecutionResult, expected: RuntimeMetaExpectation): void;"
+  ],
+  "links": {
+    "RuntimeExecutionResult": "/docs/api/sdk/~/testing/RuntimeExecutionResult",
+    "RuntimeMetaExpectation": "/docs/api/sdk/~/testing/RuntimeMetaExpectation"
+  },
+  "parameters": [
+    {
+      "name": "result",
+      "optional": false,
+      "type": "RuntimeExecutionResult",
+      "description": ""
+    },
+    {
+      "name": "expected",
+      "optional": false,
+      "type": "RuntimeMetaExpectation",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "void",
+  "examples": [],
+  "throws": [],
+  "aliases": [
+    "/docs/api/cli/~/testing/expectMeta"
+  ]
+}

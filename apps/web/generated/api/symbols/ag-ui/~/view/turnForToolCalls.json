@@ -1,0 +1,38 @@
+{
+  "id": "@b4run/ag-ui/view#turnForToolCalls",
+  "name": "turnForToolCalls",
+  "importPath": "@b4run/ag-ui/view",
+  "kind": "Function",
+  "href": "/docs/api/ag-ui/~/view/turnForToolCalls",
+  "file": "symbols/ag-ui/~/view/turnForToolCalls.json",
+  "source": "packages/ag-ui/src/view/activity-lookup.ts",
+  "summary": "The turn that owns any of these tool call ids, searching nested turns.",
+  "usage": "The turn that owns any of these tool call ids, nested subagent calls included.",
+  "typeOnly": false,
+  "importStatement": "import { turnForToolCalls } from \"@b4run/ag-ui/view\"",
+  "signatures": [
+    "export declare function turnForToolCalls(turns: TurnsView, ids: readonly string[]): TurnView | undefined;"
+  ],
+  "links": {
+    "TurnsView": "/docs/api/ag-ui/~/view/TurnsView",
+    "TurnView": "/docs/api/ag-ui/~/view/TurnView"
+  },
+  "parameters": [
+    {
+      "name": "turns",
+      "optional": false,
+      "type": "TurnsView",
+      "description": ""
+    },
+    {
+      "name": "ids",
+      "optional": false,
+      "type": "readonly string[]",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "TurnView | undefined",
+  "examples": [],
+  "throws": []
+}

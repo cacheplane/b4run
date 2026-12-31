@@ -1,0 +1,27 @@
+{
+  "id": "@b4run/sdk#DelegationRequest",
+  "name": "DelegationRequest",
+  "importPath": "@b4run/sdk",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/DelegationRequest",
+  "file": "symbols/sdk/DelegationRequest.json",
+  "source": "packages/sdk/src/agent.ts",
+  "summary": "Describe a delegated input.",
+  "typeOnly": true,
+  "importStatement": "import type { DelegationRequest } from \"@b4run/sdk\"",
+  "signatures": [
+    "export interface DelegationRequest {\n  readonly input: string;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "input",
+      "anchor": "member-input",
+      "signature": "readonly input: string;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

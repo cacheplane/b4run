@@ -28,42 +28,9 @@ The package uses Node's `node:sqlite` `DatabaseSync` and LangGraph checkpoint co
 
 ### `@b4run/sqlite-storage`
 
-| Export | Responsibility |
-|---|---|
-| `SqliteCheckpointerOptions` | Select the checkpoint database path. |
-| `B4SqliteSaver` | Implement the LangGraph checkpoint saver methods. |
-| `sqliteCheckpointer` | Open, migrate, and return a checkpoint saver. |
-| `CreateThreadInput` | Supply an optional thread ID and metadata. |
-| `Thread` | Describe persisted thread identity, timestamps, metadata, and status. |
-| `ThreadStatus` | Restrict status to `idle`, `busy`, or `interrupted`. |
-| `ThreadsStore` | Define thread create/read/delete/list/update operations. |
-| `ThreadsStoreOptions` | Select the thread database path. |
-| `createSqliteStore` | Open generic documents in a dedicated SQLite file. |
-| `SqliteStoreOptions` | Select a generic Store database path. |
-| `createThreadsStore` | Open, migrate, and return a thread store. |
-| `InterruptGrantRecord` | Describe a stored approval-grant row. |
-| `InterruptGrantStore` | Define the approval-grant store contract. |
-| `InterruptGrantConsumption` | Describe a conditional consume's outcome. |
-| `InterruptGrantStoreOptions` | Select the approval-grant database path. |
-| `createInterruptGrantStore` | Open, migrate, and return an approval-grant store. |
-| `ClientToolCallRecord` | Describe a stored client tool call row. |
-| `ClientToolCallAnswer` | Describe an answer attempt's outcome. |
-| `ClientToolCallStore` | Define the client tool call store contract. |
-| `ClientToolCallStoreOptions` | Select the client tool call database path. |
-| `createClientToolCallStore` | Open, migrate, and return a client tool call store. |
-| `sqliteRuntimeStorage` | Return a one-time shared-host runtime storage factory with private scoped binding and indexed receipts; existing handlers remain staged. |
-| `openRuntimeInstallation` | Acquire a single Node execution owner and open a fresh Agent Protocol SQLite installation; does not activate existing CLI handlers. |
-| `RuntimeInstallation` | Hold the runtime path, installation UUID, observed SQLite settings, and explicit close. |
-| `openWorkspaceInstallation` | Own a local installation's durable source and association storage. |
-| `WorkspaceInstallation` | Hold installation identity, guarded stores, per-thread sandbox records, staged workspace sources, and close. |
-| `openWorkspaceInstallationReader` | Open a read-only view of an installation another process owns, without its admission lock. |
-| `WorkspaceInstallationReader` | Hold installation identity, read-only association lookups, and close. |
-| `WorkspaceSourceStore` | Persist and retrieve verified source bundles. |
-| `WorkspaceStagedSourceStore` | Keep uploaded sources with their file paths and uploaders, and each thread's staged reference, and reclaim sources nothing references. |
-| `WorkspaceStagedSourceError` | Refuse a staging request by code: `not_held`, `already_staged`, `quota_exceeded`, or `uploader_invalid`. |
-| `WorkspaceAssociation` | Describe creating, ready, deleting, or deleted state with its revision. |
-| `WorkspaceAssociationStore` | Insert source-backed intents, with an optional thread sandbox record in the same transaction, and transition associations by revision. |
-| `WorkspaceThreadSandboxStore` | Read a thread's sandbox, retain its grants, and conditionally prepare/apply rule intents in the native grant transaction. |
+{/* api-exports: @b4run/sqlite-storage */}
+
+[Browse exports](#api-exports)
 
 
 The runtime installation uses `.b4/agent-protocol/v1/runtime.sqlite` with WAL,

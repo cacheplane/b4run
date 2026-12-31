@@ -38,6 +38,7 @@ cd "$root" || exit 1
 # builds and documents, and the root workspace/tooling config.
 paths=(
   apps/web
+  scripts/lib
   packages
   package.json
   pnpm-lock.yaml

@@ -1,0 +1,47 @@
+{
+  "id": "@b4run/workspace#CapturedWorkspaceDefinition",
+  "name": "CapturedWorkspaceDefinition",
+  "importPath": "@b4run/workspace",
+  "kind": "Interface",
+  "href": "/docs/api/workspace/CapturedWorkspaceDefinition",
+  "file": "symbols/workspace/CapturedWorkspaceDefinition.json",
+  "source": "packages/workspace/src/managed-workspace.ts",
+  "summary": "Hold a verified source bundle and canonical creation options.",
+  "typeOnly": true,
+  "importStatement": "import type { CapturedWorkspaceDefinition } from \"@b4run/workspace\"",
+  "signatures": [
+    "export interface CapturedWorkspaceDefinition {\n  readonly baseline?: \"git\";\n  readonly environmentLinks: readonly {\n          readonly path: string;\n          readonly target: string;\n      }[];\n  readonly source: SourceBundle;\n  readonly version: 1;\n}"
+  ],
+  "links": {
+    "SourceBundle": "/docs/api/workspace/SourceBundle"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "baseline",
+      "anchor": "member-baseline",
+      "signature": "readonly baseline?: \"git\";",
+      "description": ""
+    },
+    {
+      "name": "environmentLinks",
+      "anchor": "member-environmentLinks",
+      "signature": "readonly environmentLinks: readonly {\n        readonly path: string;\n        readonly target: string;\n    }[];",
+      "description": ""
+    },
+    {
+      "name": "source",
+      "anchor": "member-source",
+      "signature": "readonly source: SourceBundle;",
+      "description": ""
+    },
+    {
+      "name": "version",
+      "anchor": "member-version",
+      "signature": "readonly version: 1;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

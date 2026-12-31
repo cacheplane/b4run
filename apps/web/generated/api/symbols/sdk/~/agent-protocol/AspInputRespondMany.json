@@ -1,0 +1,23 @@
+{
+  "id": "@b4run/sdk/agent-protocol#AspInputRespondMany",
+  "name": "AspInputRespondMany",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/AspInputRespondMany",
+  "file": "symbols/sdk/~/agent-protocol/AspInputRespondMany.json",
+  "source": "packages/sdk/src/agent-protocol/types.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { AspInputRespondMany } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type AspInputRespondMany = {\n    readonly responses: readonly [AspInputRespondEntry, ...AspInputRespondEntry[]];\n    readonly update?: {\n        readonly [key: string]: unknown;\n    };\n    readonly goto?: AspGoto;\n    readonly config?: {\n        readonly [key: string]: unknown;\n    };\n    readonly metadata?: {\n        readonly [key: string]: unknown;\n    };\n};"
+  ],
+  "links": {
+    "AspInputRespondEntry": "/docs/api/sdk/~/agent-protocol/AspInputRespondEntry",
+    "AspGoto": "/docs/api/sdk/~/agent-protocol/AspGoto"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

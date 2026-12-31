@@ -1,0 +1,31 @@
+{
+  "id": "@b4run/testing#record",
+  "name": "record",
+  "importPath": "@b4run/testing",
+  "kind": "Function",
+  "href": "/docs/api/testing/record",
+  "file": "symbols/testing/record.json",
+  "source": "packages/testing/src/record.ts",
+  "summary": "Records a real provider interaction into an aimock fixture file. LOCAL ONLY — requires a real OPENAI_API_KEY in env. Never run in CI (CI replays strict read-only). Throws on a non-zero recorder exit.",
+  "usage": "Spawn the aimock recording CLI.",
+  "typeOnly": false,
+  "importStatement": "import { record } from \"@b4run/testing\"",
+  "signatures": [
+    "export declare function record(opts: RecordOptions): void;"
+  ],
+  "links": {
+    "RecordOptions": "/docs/api/testing/RecordOptions"
+  },
+  "parameters": [
+    {
+      "name": "opts",
+      "optional": false,
+      "type": "RecordOptions",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "void",
+  "examples": [],
+  "throws": []
+}

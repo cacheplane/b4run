@@ -1,0 +1,20 @@
+{
+  "id": "@b4run/sdk/agent-protocol#ActivityType",
+  "name": "ActivityType",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/ActivityType",
+  "file": "symbols/sdk/~/agent-protocol/ActivityType.json",
+  "source": "packages/sdk/src/agent-protocol/metadata.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { ActivityType } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type ActivityType = \"message\" | \"tool\" | \"plan\" | \"reasoning\" | \"subagent\" | \"provider\" | \"answer\" | \"input\" | \"outcome\" | (string & {});"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

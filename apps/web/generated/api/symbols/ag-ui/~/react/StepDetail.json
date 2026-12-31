@@ -1,0 +1,37 @@
+{
+  "id": "@b4run/ag-ui/react#StepDetail",
+  "name": "StepDetail",
+  "importPath": "@b4run/ag-ui/react",
+  "kind": "Function",
+  "href": "/docs/api/ag-ui/~/react/StepDetail",
+  "file": "symbols/ag-ui/~/react/StepDetail.json",
+  "source": "packages/ag-ui/src/react/activity/StepDetail.tsx",
+  "summary": "A step's input and result, readable first (spec §3 StepDetail): rows for an object, a group of rows per object in a short list, plain text for a string, pretty JSON for anything deeper. When rows reshaped a value, \"Show raw\" opens the originals.",
+  "usage": "A step's input and result, readable first: rows for an object, a group of rows per object in a short list, plain text for a string, pretty JSON for anything deeper, and a \"Show raw\" toggle for a side shown as rows.",
+  "typeOnly": false,
+  "importStatement": "import { StepDetail } from \"@b4run/ag-ui/react\"",
+  "signatures": [
+    "export declare function StepDetail(input: StepDetailProps): ReactElement;"
+  ],
+  "links": {
+    "StepDetailProps": "/docs/api/ag-ui/~/react/StepDetailProps"
+  },
+  "parameters": [
+    {
+      "name": "{ args, result, fields }",
+      "optional": false,
+      "type": "",
+      "description": ""
+    },
+    {
+      "name": "input",
+      "optional": false,
+      "type": "StepDetailProps",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "ReactElement",
+  "examples": [],
+  "throws": []
+}

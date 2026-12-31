@@ -1,0 +1,61 @@
+{
+  "id": "@b4run/sqlite-storage#InterruptGrantStore",
+  "name": "InterruptGrantStore",
+  "importPath": "@b4run/sqlite-storage",
+  "kind": "Interface",
+  "href": "/docs/api/sqlite-storage/InterruptGrantStore",
+  "file": "symbols/sqlite-storage/InterruptGrantStore.json",
+  "source": "packages/sqlite-storage/src/interrupt-grants/types.ts",
+  "summary": "Durable record of which parked approvals have been answered.",
+  "usage": "Define the approval-grant store contract.",
+  "typeOnly": true,
+  "importStatement": "import type { InterruptGrantStore } from \"@b4run/sqlite-storage\"",
+  "signatures": [
+    "export interface InterruptGrantStore {\n  consume(args: {\n          readonly threadId: string;\n          readonly interruptId: string;\n          readonly decision: string;\n          readonly at: string;\n          readonly by?: string;\n      }): Promise<InterruptGrantConsumption>;\n  get(threadId: string, interruptId: string): Promise<InterruptGrantRecord | undefined>;\n  issue(record: InterruptGrantRecord): Promise<void>;\n  listForThread(threadId: string): Promise<readonly InterruptGrantRecord[]>;\n  prune(options: {\n          readonly before: string;\n      }): Promise<number>;\n  voidOutstanding(args: {\n          readonly threadId: string;\n          readonly keepInterruptIds: readonly string[];\n          readonly at: string;\n      }): Promise<number>;\n}"
+  ],
+  "links": {
+    "InterruptGrantRecord": "/docs/api/sqlite-storage/InterruptGrantRecord",
+    "InterruptGrantConsumption": "/docs/api/sqlite-storage/InterruptGrantConsumption"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "consume",
+      "anchor": "member-consume",
+      "signature": "consume(args: {\n        readonly threadId: string;\n        readonly interruptId: string;\n        readonly decision: string;\n        readonly at: string;\n        readonly by?: string;\n    }): Promise<InterruptGrantConsumption>;",
+      "description": ""
+    },
+    {
+      "name": "get",
+      "anchor": "member-get",
+      "signature": "get(threadId: string, interruptId: string): Promise<InterruptGrantRecord | undefined>;",
+      "description": ""
+    },
+    {
+      "name": "issue",
+      "anchor": "member-issue",
+      "signature": "issue(record: InterruptGrantRecord): Promise<void>;",
+      "description": "Write a new row. Fails if `(threadId, interruptId)` already exists."
+    },
+    {
+      "name": "listForThread",
+      "anchor": "member-listForThread",
+      "signature": "listForThread(threadId: string): Promise<readonly InterruptGrantRecord[]>;",
+      "description": "Every row for a thread, consumed and voided ones included."
+    },
+    {
+      "name": "prune",
+      "anchor": "member-prune",
+      "signature": "prune(options: {\n        readonly before: string;\n    }): Promise<number>;",
+      "description": "Deletes voided rows whose `voidedAt` is before `before`. Nothing else is\never deleted: an outstanding row is a parked prompt, and a consumed row\nthat was never voided is a prompt whose resume did not complete — under\n`approvals.grants: \"optional\"` a parked prompt with no row would resume\nungated. Returns how many rows were deleted. `before` is an ISO-8601\nstring compared as text."
+    },
+    {
+      "name": "voidOutstanding",
+      "anchor": "member-voidOutstanding",
+      "signature": "voidOutstanding(args: {\n        readonly threadId: string;\n        readonly keepInterruptIds: readonly string[];\n        readonly at: string;\n    }): Promise<number>;",
+      "description": "Stamp `voided_at` on every unvoided grant for `threadId` — consumed ones\nincluded — whose `interruptId` is NOT in `keepInterruptIds`, i.e. every\ngrant whose parked prompt the thread has moved past. A consumed grant is\nvoided here once its resumed turn has completed, which is what later lets\n`prune` delete it; a consumed grant whose prompt is still parked (its\nresume failed) is never voided and never pruned. Returns how many were\nvoided.\n\nThis is the staleness half of #736, and it is what replaces a stored\n`checkpoint_id`: \"the thread moved on\" becomes a fact B4 asserts rather\nthan a behavior it inherits from LangGraph advancing the checkpoint."
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

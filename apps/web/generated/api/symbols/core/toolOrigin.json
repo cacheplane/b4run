@@ -1,0 +1,31 @@
+{
+  "id": "@b4run/core#toolOrigin",
+  "name": "toolOrigin",
+  "importPath": "@b4run/core",
+  "kind": "Function",
+  "href": "/docs/api/core/toolOrigin",
+  "file": "symbols/core/toolOrigin.json",
+  "source": "packages/core/src/tool-scope.ts",
+  "summary": "Capability-contributed tools are tagged with a synthetic filePath <capability:NAME> at composition (see execute-route.ts). Everything else is authored from the route's tools/*.ts.",
+  "usage": "Read a tool's origin.",
+  "typeOnly": false,
+  "importStatement": "import { toolOrigin } from \"@b4run/core\"",
+  "signatures": [
+    "export declare function toolOrigin(tool: {\n    readonly filePath: string;\n}): ToolOrigin;"
+  ],
+  "links": {
+    "ToolOrigin": "/docs/api/core/ToolOrigin-type"
+  },
+  "parameters": [
+    {
+      "name": "tool",
+      "optional": false,
+      "type": "{\n    readonly filePath: string;\n}",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "ToolOrigin",
+  "examples": [],
+  "throws": []
+}

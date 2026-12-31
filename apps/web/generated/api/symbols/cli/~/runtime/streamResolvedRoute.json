@@ -1,0 +1,30 @@
+{
+  "id": "@b4run/cli/runtime#streamResolvedRoute",
+  "name": "streamResolvedRoute",
+  "importPath": "@b4run/cli/runtime",
+  "kind": "Function",
+  "href": "/docs/api/cli/~/runtime/streamResolvedRoute",
+  "file": "symbols/cli/~/runtime/streamResolvedRoute.json",
+  "source": "packages/cli/src/lib/runtime/execute-route.ts",
+  "summary": "Stream a resolved route.",
+  "typeOnly": false,
+  "importStatement": "import { streamResolvedRoute } from \"@b4run/cli/runtime\"",
+  "signatures": [
+    "export declare function streamResolvedRoute(options: Parameters<typeof streamResolvedRouteCore>[0]): AsyncGenerator<StreamChunk>;"
+  ],
+  "links": {
+    "StreamChunk": "/docs/api/cli/~/runtime/StreamChunk"
+  },
+  "parameters": [
+    {
+      "name": "options",
+      "optional": false,
+      "type": "Parameters<typeof streamResolvedRouteCore>[0]",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "AsyncGenerator<StreamChunk>",
+  "examples": [],
+  "throws": []
+}

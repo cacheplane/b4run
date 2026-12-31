@@ -1,0 +1,65 @@
+{
+  "id": "@b4run/langchain#OffloadStoreOptions",
+  "name": "OffloadStoreOptions",
+  "importPath": "@b4run/langchain",
+  "kind": "Interface",
+  "href": "/docs/api/langchain/OffloadStoreOptions",
+  "file": "symbols/langchain/OffloadStoreOptions.json",
+  "source": "packages/langchain/src/offload/offload-store.ts",
+  "summary": "Configure an offload store and its cleanup limits.",
+  "typeOnly": true,
+  "importStatement": "import type { OffloadStoreOptions } from \"@b4run/langchain\"",
+  "signatures": [
+    "export interface OffloadStoreOptions {\n  readonly backend: FilesystemBackend;\n  readonly gcThrottleMs: number;\n  readonly maxBytes: number;\n  readonly now?: () => number;\n  readonly signal: AbortSignal;\n  readonly ttlMs: number;\n  readonly workspaceRoot: string;\n}"
+  ],
+  "links": {
+    "FilesystemBackend": "/docs/api/workspace/FilesystemBackend"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "backend",
+      "anchor": "member-backend",
+      "signature": "readonly backend: FilesystemBackend;",
+      "description": ""
+    },
+    {
+      "name": "gcThrottleMs",
+      "anchor": "member-gcThrottleMs",
+      "signature": "readonly gcThrottleMs: number;",
+      "description": ""
+    },
+    {
+      "name": "maxBytes",
+      "anchor": "member-maxBytes",
+      "signature": "readonly maxBytes: number;",
+      "description": ""
+    },
+    {
+      "name": "now",
+      "anchor": "member-now",
+      "signature": "readonly now?: () => number;",
+      "description": "Injectable clock for tests. Defaults to Date.now."
+    },
+    {
+      "name": "signal",
+      "anchor": "member-signal",
+      "signature": "readonly signal: AbortSignal;",
+      "description": ""
+    },
+    {
+      "name": "ttlMs",
+      "anchor": "member-ttlMs",
+      "signature": "readonly ttlMs: number;",
+      "description": ""
+    },
+    {
+      "name": "workspaceRoot",
+      "anchor": "member-workspaceRoot",
+      "signature": "readonly workspaceRoot: string;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

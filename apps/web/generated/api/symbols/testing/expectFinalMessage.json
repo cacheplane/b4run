@@ -1,0 +1,30 @@
+{
+  "id": "@b4run/testing#expectFinalMessage",
+  "name": "expectFinalMessage",
+  "importPath": "@b4run/testing",
+  "kind": "Function",
+  "href": "/docs/api/testing/expectFinalMessage",
+  "file": "symbols/testing/expectFinalMessage.json",
+  "source": "packages/testing/src/matchers.ts",
+  "summary": "Assert final output.",
+  "typeOnly": false,
+  "importStatement": "import { expectFinalMessage } from \"@b4run/testing\"",
+  "signatures": [
+    "export declare function expectFinalMessage(run: AgentRunResult): {\n    toContain(s: string): void;\n    toMatch(re: RegExp): void;\n    toEqual(s: string): void;\n};"
+  ],
+  "links": {
+    "AgentRunResult": "/docs/api/testing/AgentRunResult"
+  },
+  "parameters": [
+    {
+      "name": "run",
+      "optional": false,
+      "type": "AgentRunResult",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "{\n    toContain(s: string): void;\n    toMatch(re: RegExp): void;\n    toEqual(s: string): void;\n}",
+  "examples": [],
+  "throws": []
+}

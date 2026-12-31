@@ -1,0 +1,36 @@
+{
+  "id": "@b4run/sdk/testing#RuntimeExecutionFailureResult",
+  "name": "RuntimeExecutionFailureResult",
+  "importPath": "@b4run/sdk/testing",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/~/testing/RuntimeExecutionFailureResult",
+  "file": "symbols/sdk/~/testing/RuntimeExecutionFailureResult.json",
+  "source": "packages/sdk/src/runtime-result.ts",
+  "summary": "Represent a failed execution.",
+  "typeOnly": true,
+  "importStatement": "import type { RuntimeExecutionFailureResult } from \"@b4run/sdk/testing\"",
+  "signatures": [
+    "export interface RuntimeExecutionFailureResult extends RuntimeExecutionBaseResult {\n  readonly error: RuntimeExecutionError;\n  readonly status: \"failed\";\n}"
+  ],
+  "links": {
+    "RuntimeExecutionBaseResult": "/docs/api/sdk/~/testing/RuntimeExecutionBaseResult",
+    "RuntimeExecutionError": "/docs/api/sdk/~/testing/RuntimeExecutionError"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "error",
+      "anchor": "member-error",
+      "signature": "readonly error: RuntimeExecutionError;",
+      "description": ""
+    },
+    {
+      "name": "status",
+      "anchor": "member-status",
+      "signature": "readonly status: \"failed\";",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

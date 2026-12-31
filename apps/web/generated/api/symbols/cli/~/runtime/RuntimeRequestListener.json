@@ -1,0 +1,51 @@
+{
+  "id": "@b4run/cli/runtime#RuntimeRequestListener",
+  "name": "RuntimeRequestListener",
+  "importPath": "@b4run/cli/runtime",
+  "kind": "Interface",
+  "href": "/docs/api/cli/~/runtime/RuntimeRequestListener",
+  "file": "symbols/cli/~/runtime/RuntimeRequestListener.json",
+  "source": "packages/cli/src/lib/dev/runtime-server.ts",
+  "summary": "Handle Node HTTP requests.",
+  "typeOnly": true,
+  "importStatement": "import type { RuntimeRequestListener } from \"@b4run/cli/runtime\"",
+  "signatures": [
+    "export interface RuntimeRequestListener {\n  readonly close: () => Promise<void>;\n  readonly listener: (req: IncomingMessage, res: ServerResponse) => void;\n  readonly shutdownController: AbortController;\n  readonly state: {\n          acceptingRequests: boolean;\n          activeRequests: number;\n          closed: boolean;\n      };\n  readonly upgrade: ReturnType<typeof createNodeUpgrade>;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "close",
+      "anchor": "member-close",
+      "signature": "readonly close: () => Promise<void>;",
+      "description": ""
+    },
+    {
+      "name": "listener",
+      "anchor": "member-listener",
+      "signature": "readonly listener: (req: IncomingMessage, res: ServerResponse) => void;",
+      "description": ""
+    },
+    {
+      "name": "shutdownController",
+      "anchor": "member-shutdownController",
+      "signature": "readonly shutdownController: AbortController;",
+      "description": ""
+    },
+    {
+      "name": "state",
+      "anchor": "member-state",
+      "signature": "readonly state: {\n        acceptingRequests: boolean;\n        activeRequests: number;\n        closed: boolean;\n    };",
+      "description": ""
+    },
+    {
+      "name": "upgrade",
+      "anchor": "member-upgrade",
+      "signature": "readonly upgrade: ReturnType<typeof createNodeUpgrade>;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

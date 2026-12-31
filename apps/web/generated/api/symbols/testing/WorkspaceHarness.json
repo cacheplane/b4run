@@ -1,0 +1,59 @@
+{
+  "id": "@b4run/testing#WorkspaceHarness",
+  "name": "WorkspaceHarness",
+  "importPath": "@b4run/testing",
+  "kind": "Interface",
+  "href": "/docs/api/testing/WorkspaceHarness",
+  "file": "symbols/testing/WorkspaceHarness.json",
+  "source": "packages/testing/src/workspace-harness.ts",
+  "summary": "Control a test workspace.",
+  "typeOnly": true,
+  "importStatement": "import type { WorkspaceHarness } from \"@b4run/testing\"",
+  "signatures": [
+    "export interface WorkspaceHarness {\n  [Symbol.asyncDispose](): Promise<void>;\n  close(): Promise<void>;\n  readonly dir: string;\n  readonly fs: WorkspaceFs;\n  read(path: string): Promise<string>;\n  write(path: string, content: string): Promise<void>;\n}"
+  ],
+  "links": {
+    "WorkspaceFs": "/docs/api/sdk/WorkspaceFs"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "[Symbol.asyncDispose]",
+      "anchor": "member-_5bSymbol_2easyncDispose_5d",
+      "signature": "[Symbol.asyncDispose](): Promise<void>;",
+      "description": ""
+    },
+    {
+      "name": "close",
+      "anchor": "member-close",
+      "signature": "close(): Promise<void>;",
+      "description": ""
+    },
+    {
+      "name": "dir",
+      "anchor": "member-dir",
+      "signature": "readonly dir: string;",
+      "description": ""
+    },
+    {
+      "name": "fs",
+      "anchor": "member-fs",
+      "signature": "readonly fs: WorkspaceFs;",
+      "description": ""
+    },
+    {
+      "name": "read",
+      "anchor": "member-read",
+      "signature": "read(path: string): Promise<string>;",
+      "description": ""
+    },
+    {
+      "name": "write",
+      "anchor": "member-write",
+      "signature": "write(path: string, content: string): Promise<void>;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

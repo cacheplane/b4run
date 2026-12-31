@@ -1,0 +1,20 @@
+{
+  "id": "@b4run/sdk#SUPPORTED_AGENT_PROVIDERS",
+  "name": "SUPPORTED_AGENT_PROVIDERS",
+  "importPath": "@b4run/sdk",
+  "kind": "Variable",
+  "href": "/docs/api/sdk/SUPPORTED_5fAGENT_5fPROVIDERS",
+  "file": "symbols/sdk/SUPPORTED_5fAGENT_5fPROVIDERS.json",
+  "source": "packages/sdk/src/model-provider.ts",
+  "summary": "List providers built into agent materialization.",
+  "typeOnly": false,
+  "importStatement": "import { SUPPORTED_AGENT_PROVIDERS } from \"@b4run/sdk\"",
+  "signatures": [
+    "export declare const SUPPORTED_AGENT_PROVIDERS: readonly [\"openai\", \"anthropic\", \"google\", \"mistral\", \"groq\", \"ollama\", \"xai\", \"openrouter\"];"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

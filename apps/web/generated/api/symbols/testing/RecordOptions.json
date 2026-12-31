@@ -1,0 +1,33 @@
+{
+  "id": "@b4run/testing#RecordOptions",
+  "name": "RecordOptions",
+  "importPath": "@b4run/testing",
+  "kind": "Interface",
+  "href": "/docs/api/testing/RecordOptions",
+  "file": "symbols/testing/RecordOptions.json",
+  "source": "packages/testing/src/record.ts",
+  "summary": "Configure the standalone recorder.",
+  "typeOnly": true,
+  "importStatement": "import type { RecordOptions } from \"@b4run/testing\"",
+  "signatures": [
+    "export interface RecordOptions {\n  readonly out: string;\n  readonly provider?: string;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "out",
+      "anchor": "member-out",
+      "signature": "readonly out: string;",
+      "description": ""
+    },
+    {
+      "name": "provider",
+      "anchor": "member-provider",
+      "signature": "readonly provider?: string;",
+      "description": "Upstream provider base, default OpenAI."
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

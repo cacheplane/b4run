@@ -1,0 +1,24 @@
+{
+  "id": "@b4run/sdk/agent-protocol#B4ThreadPatch",
+  "name": "B4ThreadPatch",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/B4ThreadPatch",
+  "file": "symbols/sdk/~/agent-protocol/B4ThreadPatch.json",
+  "source": "packages/sdk/src/agent-protocol/metadata.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { B4ThreadPatch } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type B4ThreadPatch = ThreadPatch & {\n    readonly messages?: readonly B4Message[];\n    readonly metadata?: CallerThreadMetadata;\n};"
+  ],
+  "links": {
+    "ThreadPatch": "/docs/api/sdk/~/agent-protocol/ThreadPatch",
+    "B4Message": "/docs/api/sdk/~/agent-protocol/B4Message",
+    "CallerThreadMetadata": "/docs/api/sdk/~/agent-protocol/CallerThreadMetadata"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

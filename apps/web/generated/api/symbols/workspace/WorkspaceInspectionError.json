@@ -1,0 +1,42 @@
+{
+  "id": "@b4run/workspace#WorkspaceInspectionError",
+  "name": "WorkspaceInspectionError",
+  "importPath": "@b4run/workspace",
+  "kind": "Class",
+  "href": "/docs/api/workspace/WorkspaceInspectionError",
+  "file": "symbols/workspace/WorkspaceInspectionError.json",
+  "source": "packages/workspace/src/inspection-errors.ts",
+  "summary": "A named inspection refusal: invalid_options, root_missing, refused, changed.",
+  "typeOnly": false,
+  "importStatement": "import { WorkspaceInspectionError } from \"@b4run/workspace\"",
+  "signatures": [
+    "export declare class WorkspaceInspectionError extends Error {\n  constructor(code: WorkspaceInspectionErrorCode, message: string, detail?: WorkspaceInspectionErrorDetail, options?: ErrorOptions);\n  readonly code: WorkspaceInspectionErrorCode;\n  readonly detail: WorkspaceInspectionErrorDetail;\n}"
+  ],
+  "links": {
+    "WorkspaceInspectionErrorCode": "/docs/api/workspace/WorkspaceInspectionErrorCode",
+    "WorkspaceInspectionErrorDetail": "/docs/api/workspace/WorkspaceInspectionErrorDetail"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "constructor",
+      "anchor": "member-constructor",
+      "signature": "constructor(code: WorkspaceInspectionErrorCode, message: string, detail?: WorkspaceInspectionErrorDetail, options?: ErrorOptions);",
+      "description": "Constructs a new instance of the `WorkspaceInspectionError` class"
+    },
+    {
+      "name": "code",
+      "anchor": "member-code",
+      "signature": "readonly code: WorkspaceInspectionErrorCode;",
+      "description": ""
+    },
+    {
+      "name": "detail",
+      "anchor": "member-detail",
+      "signature": "readonly detail: WorkspaceInspectionErrorDetail;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

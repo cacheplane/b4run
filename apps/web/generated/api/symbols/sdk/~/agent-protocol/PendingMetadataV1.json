@@ -1,0 +1,71 @@
+{
+  "id": "@b4run/sdk/agent-protocol#PendingMetadataV1",
+  "name": "PendingMetadataV1",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/~/agent-protocol/PendingMetadataV1",
+  "file": "symbols/sdk/~/agent-protocol/PendingMetadataV1.json",
+  "source": "packages/sdk/src/agent-protocol/metadata.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { PendingMetadataV1 } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export interface PendingMetadataV1 {\n  readonly [key: string]: unknown;\n  readonly expiresAt?: string;\n  readonly grant?: string;\n  readonly pausedGeneration: CanonicalId;\n  readonly proposalHash: string;\n  readonly responseSchema?: Readonly<Record<string, unknown>>;\n  readonly status: \"waiting\" | \"expired\" | \"resolved\" | \"denied\" | \"abandoned\" | \"stopped\";\n  readonly v: 1;\n}"
+  ],
+  "links": {
+    "CanonicalId": "/docs/api/sdk/~/agent-protocol/CanonicalId"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "IndexSignature",
+      "anchor": "member-IndexSignature",
+      "signature": "readonly [key: string]: unknown;",
+      "description": ""
+    },
+    {
+      "name": "expiresAt",
+      "anchor": "member-expiresAt",
+      "signature": "readonly expiresAt?: string;",
+      "description": ""
+    },
+    {
+      "name": "grant",
+      "anchor": "member-grant",
+      "signature": "readonly grant?: string;",
+      "description": ""
+    },
+    {
+      "name": "pausedGeneration",
+      "anchor": "member-pausedGeneration",
+      "signature": "readonly pausedGeneration: CanonicalId;",
+      "description": ""
+    },
+    {
+      "name": "proposalHash",
+      "anchor": "member-proposalHash",
+      "signature": "readonly proposalHash: string;",
+      "description": ""
+    },
+    {
+      "name": "responseSchema",
+      "anchor": "member-responseSchema",
+      "signature": "readonly responseSchema?: Readonly<Record<string, unknown>>;",
+      "description": ""
+    },
+    {
+      "name": "status",
+      "anchor": "member-status",
+      "signature": "readonly status: \"waiting\" | \"expired\" | \"resolved\" | \"denied\" | \"abandoned\" | \"stopped\";",
+      "description": ""
+    },
+    {
+      "name": "v",
+      "anchor": "member-v",
+      "signature": "readonly v: 1;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

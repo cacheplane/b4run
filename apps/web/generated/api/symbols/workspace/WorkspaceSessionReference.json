@@ -1,0 +1,35 @@
+{
+  "id": "@b4run/workspace#WorkspaceSessionReference",
+  "name": "WorkspaceSessionReference",
+  "importPath": "@b4run/workspace",
+  "kind": "Interface",
+  "href": "/docs/api/workspace/WorkspaceSessionReference",
+  "file": "symbols/workspace/WorkspaceSessionReference.json",
+  "source": "packages/workspace/src/managed-workspace.ts",
+  "summary": "Name one compute incarnation of a durable workspace.",
+  "typeOnly": true,
+  "importStatement": "import type { WorkspaceSessionReference } from \"@b4run/workspace\"",
+  "signatures": [
+    "export interface WorkspaceSessionReference {\n  readonly incarnation: string;\n  readonly workspace: WorkspaceReference;\n}"
+  ],
+  "links": {
+    "WorkspaceReference": "/docs/api/workspace/WorkspaceReference"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "incarnation",
+      "anchor": "member-incarnation",
+      "signature": "readonly incarnation: string;",
+      "description": ""
+    },
+    {
+      "name": "workspace",
+      "anchor": "member-workspace",
+      "signature": "readonly workspace: WorkspaceReference;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

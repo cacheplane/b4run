@@ -1,0 +1,60 @@
+{
+  "id": "@b4run/sdk/agent-protocol#RuntimePendingRecord",
+  "name": "RuntimePendingRecord",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/~/agent-protocol/RuntimePendingRecord",
+  "file": "symbols/sdk/~/agent-protocol/RuntimePendingRecord.json",
+  "source": "packages/sdk/src/agent-protocol/storage.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { RuntimePendingRecord } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export interface RuntimePendingRecord {\n  readonly decision: unknown;\n  readonly disposition: \"pending\" | \"answered\" | \"retired\";\n  readonly input: PendingInput;\n  readonly namespace: Namespace;\n  readonly ownerRunId: string;\n  readonly proposal?: {\n          readonly agentId: string;\n          readonly value: unknown;\n          readonly rule: {\n              readonly tool: string;\n              readonly pattern: string;\n          };\n          readonly nativeBinding?: {\n              readonly checkpointId: string;\n              readonly taskId: string;\n              readonly interruptId: string;\n              readonly checkpointNs: string;\n              readonly namespaceGeneration: string;\n              readonly interruptIndex: number;\n          };\n      };\n}"
+  ],
+  "links": {
+    "PendingInput": "/docs/api/sdk/~/agent-protocol/PendingInput",
+    "Namespace": "/docs/api/sdk/~/agent-protocol/Namespace"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "decision",
+      "anchor": "member-decision",
+      "signature": "readonly decision: unknown;",
+      "description": ""
+    },
+    {
+      "name": "disposition",
+      "anchor": "member-disposition",
+      "signature": "readonly disposition: \"pending\" | \"answered\" | \"retired\";",
+      "description": ""
+    },
+    {
+      "name": "input",
+      "anchor": "member-input",
+      "signature": "readonly input: PendingInput;",
+      "description": ""
+    },
+    {
+      "name": "namespace",
+      "anchor": "member-namespace",
+      "signature": "readonly namespace: Namespace;",
+      "description": ""
+    },
+    {
+      "name": "ownerRunId",
+      "anchor": "member-ownerRunId",
+      "signature": "readonly ownerRunId: string;",
+      "description": ""
+    },
+    {
+      "name": "proposal",
+      "anchor": "member-proposal",
+      "signature": "readonly proposal?: {\n        readonly agentId: string;\n        readonly value: unknown;\n        readonly rule: {\n            readonly tool: string;\n            readonly pattern: string;\n        };\n        readonly nativeBinding?: {\n            readonly checkpointId: string;\n            readonly taskId: string;\n            readonly interruptId: string;\n            readonly checkpointNs: string;\n            readonly namespaceGeneration: string;\n            readonly interruptIndex: number;\n        };\n    };",
+      "description": "Server-derived protected proposal. Never projected or read from caller\nmetadata. Permission acceptance requires this for actionable rows."
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

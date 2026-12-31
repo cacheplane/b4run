@@ -1,0 +1,33 @@
+{
+  "id": "@b4run/sdk/testing#RuntimeErrorExpectation",
+  "name": "RuntimeErrorExpectation",
+  "importPath": "@b4run/sdk/testing",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/~/testing/RuntimeErrorExpectation",
+  "file": "symbols/sdk/~/testing/RuntimeErrorExpectation.json",
+  "source": "packages/sdk/src/testing/index.ts",
+  "summary": "Describe an expected scenario error.",
+  "typeOnly": true,
+  "importStatement": "import type { RuntimeErrorExpectation } from \"@b4run/sdk/testing\"",
+  "signatures": [
+    "export interface RuntimeErrorExpectation {\n  readonly kind?: string;\n  readonly message?: string | {\n          readonly includes: string;\n      };\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "kind",
+      "anchor": "member-kind",
+      "signature": "readonly kind?: string;",
+      "description": ""
+    },
+    {
+      "name": "message",
+      "anchor": "member-message",
+      "signature": "readonly message?: string | {\n        readonly includes: string;\n    };",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

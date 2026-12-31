@@ -1,0 +1,22 @@
+{
+  "id": "@b4run/sdk/agent-protocol#RuntimeStoppedSourceProof",
+  "name": "RuntimeStoppedSourceProof",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/RuntimeStoppedSourceProof",
+  "file": "symbols/sdk/~/agent-protocol/RuntimeStoppedSourceProof.json",
+  "source": "packages/sdk/src/agent-protocol/storage.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { RuntimeStoppedSourceProof } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type RuntimeStoppedSourceProof = RuntimeStoppedSourceBase & RuntimeStoppedSourceWitness;"
+  ],
+  "links": {
+    "RuntimeStoppedSourceWitness": "/docs/api/sdk/~/agent-protocol/RuntimeStoppedSourceWitness"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

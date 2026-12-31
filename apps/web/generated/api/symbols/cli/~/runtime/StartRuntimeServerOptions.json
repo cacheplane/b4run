@@ -1,0 +1,161 @@
+{
+  "id": "@b4run/cli/runtime#StartRuntimeServerOptions",
+  "name": "StartRuntimeServerOptions",
+  "importPath": "@b4run/cli/runtime",
+  "kind": "Interface",
+  "href": "/docs/api/cli/~/runtime/StartRuntimeServerOptions",
+  "file": "symbols/cli/~/runtime/StartRuntimeServerOptions.json",
+  "source": "packages/cli/src/lib/dev/runtime-server.ts",
+  "summary": "Configure low-level server assembly.",
+  "typeOnly": true,
+  "importStatement": "import type { StartRuntimeServerOptions } from \"@b4run/cli/runtime\"",
+  "signatures": [
+    "export interface StartRuntimeServerOptions {\n  readonly appRoot: string;\n  readonly auth?: AuthDefinition;\n  readonly authExpected?: boolean;\n  readonly bootFallbacks?: RuntimeBootFallbacks;\n  readonly checkpointer?: BaseCheckpointSaver;\n  readonly config?: B4Config;\n  readonly host?: string;\n  readonly memoryStore?: () => Promise<MemoryStore>;\n  readonly middleware?: B4Middleware;\n  readonly modules?: B4StaticModules;\n  readonly permissionsMode?: \"per-request\" | \"boot\";\n  readonly permissionsStore?: PermissionsStore | (() => Promise<PermissionsStore>);\n  readonly port?: number;\n  readonly protocolProfile?: \"node-sqlite\" | \"node-postgres\" | \"host-reduced\";\n  readonly requestStores?: (request: Request) => RequestStores | Promise<RequestStores>;\n  readonly runtimeStorage?: import(\"@b4run/sdk/agent-protocol\").RuntimeStorageFactory;\n  readonly sandboxManager?: SandboxManager;\n  readonly threadAccess?: ThreadAccessPolicy;\n  readonly threadAccessExpected?: boolean;\n  readonly threadsStore?: ThreadsStore;\n  readonly websocket?: boolean;\n}"
+  ],
+  "links": {
+    "RuntimeStorageFactory": "/docs/api/sdk/~/agent-protocol/RuntimeStorageFactory",
+    "B4StaticModules": "/docs/api/cli/~/runtime/B4StaticModules",
+    "PermissionsStore": "/docs/api/permissions/PermissionsStore",
+    "MemoryStore": "/docs/api/memory/MemoryStore",
+    "B4Middleware": "/docs/api/sdk/B4Middleware",
+    "ThreadAccessPolicy": "/docs/api/sdk/ThreadAccessPolicy",
+    "AuthDefinition": "/docs/api/sdk/AuthDefinition",
+    "SandboxManager": "/docs/api/cli/~/runtime/SandboxManager",
+    "RuntimeBootFallbacks": "/docs/api/cli/~/fetch/RuntimeBootFallbacks",
+    "RequestStores": "/docs/api/cli/~/fetch/RequestStores"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "appRoot",
+      "anchor": "member-appRoot",
+      "signature": "readonly appRoot: string;",
+      "description": ""
+    },
+    {
+      "name": "auth",
+      "anchor": "member-auth",
+      "signature": "readonly auth?: AuthDefinition;",
+      "description": "Pre-loaded auth (`defineAuth`). Absent: the build manifest's entry, then\nthe dynamic src/auth.ts probe."
+    },
+    {
+      "name": "authExpected",
+      "anchor": "member-authExpected",
+      "signature": "readonly authExpected?: boolean;",
+      "description": "What the BUILD saw: true when `b4 build` found a `src/auth.ts`. With it\nset, a `modules` manifest that carries no `auth` entry fails the boot\ninstead of serving every request anonymously — the same stale-manifest\nguard as `threadAccessExpected`."
+    },
+    {
+      "name": "bootFallbacks",
+      "anchor": "member-bootFallbacks",
+      "signature": "readonly bootFallbacks?: RuntimeBootFallbacks;",
+      "description": "The filesystem-backed resolutions this runtime may fall back to when a\nstore was not injected. `runtime-fetch-handler.ts` supplies\n`nodeBootFallbacks` on every node path; an edge runtime supplies none, and\nanything it did not inject then fails loudly on first use instead of\nreaching for a disk or sqlite file that is not there."
+    },
+    {
+      "name": "checkpointer",
+      "anchor": "member-checkpointer",
+      "signature": "readonly checkpointer?: BaseCheckpointSaver;",
+      "description": "Boot-resolved checkpointer. Absent: config, then default sqlite."
+    },
+    {
+      "name": "config",
+      "anchor": "member-config",
+      "signature": "readonly config?: B4Config;",
+      "description": "An already-constructed B4Config. When present, it is seeded into the\nconfig memo BEFORE any store/sandbox/memory resolution, so\n`b4.config.ts` is never read from disk (edge runtimes have none)."
+    },
+    {
+      "name": "host",
+      "anchor": "member-host",
+      "signature": "readonly host?: string;",
+      "description": ""
+    },
+    {
+      "name": "memoryStore",
+      "anchor": "member-memoryStore",
+      "signature": "readonly memoryStore?: () => Promise<MemoryStore>;",
+      "description": "Lazy memory-store thunk. Absent: sqlite-backed resolveMemoryStore."
+    },
+    {
+      "name": "middleware",
+      "anchor": "member-middleware",
+      "signature": "readonly middleware?: B4Middleware;",
+      "description": "Pre-loaded middleware. Absent: the dynamic src/middleware.ts probe."
+    },
+    {
+      "name": "modules",
+      "anchor": "member-modules",
+      "signature": "readonly modules?: B4StaticModules;",
+      "description": "A build-time-generated module manifest (PR 2's static-wiring seam). When\npresent, `createRuntimeFetchHandler` builds the runtime registry from it\n(zero `discoverRoutes` filesystem walk) and pre-seeds the per-route\nprepared-modules cache so every route's first request also skips its\ndynamic loads (route/tool/state/memory). When absent, boot and per-request\nbehavior are byte-for-byte the existing dynamic path."
+    },
+    {
+      "name": "permissionsMode",
+      "anchor": "member-permissionsMode",
+      "signature": "readonly permissionsMode?: \"per-request\" | \"boot\";",
+      "description": "How the runtime resolves the HITL permissions store.\n\n- `\"per-request\"` (default - `b4 dev` and unset callers): re-load\n `.b4/permissions.json` on every request, so \"Always\" grants written\n mid-process by the HITL resume path apply on the very next request. The\n dev loop does not watch `.b4/`, so a boot snapshot would go stale.\n- `\"boot\"` (production `serveRuntime`): load once at boot and reuse the\n instance - no per-request read."
+    },
+    {
+      "name": "permissionsStore",
+      "anchor": "member-permissionsStore",
+      "signature": "readonly permissionsStore?: PermissionsStore | (() => Promise<PermissionsStore>);",
+      "description": "Boot-resolved permissions store (instance or per-request factory - same\nsemantics as route execution's boot instances). When provided, it wins\nREGARDLESS of `permissionsMode` - the caller has taken over permissions\nresolution entirely. Absent: permissionsMode-driven construction from\n`.b4/permissions.json`."
+    },
+    {
+      "name": "port",
+      "anchor": "member-port",
+      "signature": "readonly port?: number;",
+      "description": ""
+    },
+    {
+      "name": "protocolProfile",
+      "anchor": "member-protocolProfile",
+      "signature": "readonly protocolProfile?: \"node-sqlite\" | \"node-postgres\" | \"host-reduced\";",
+      "description": ""
+    },
+    {
+      "name": "requestStores",
+      "anchor": "member-requestStores",
+      "signature": "readonly requestStores?: (request: Request) => RequestStores | Promise<RequestStores>;",
+      "description": "Stores built fresh for each request, then disposed when that request's\nresponse (including a streaming SSE body) has fully settled.\n\nExists for edge runtimes whose connections are bound to a request's I/O\ncontext: on workerd a module-scope Postgres pool hands request N+1 an idle\nWebSocket belonging to request N's dead context, which hangs for ~30s until\nthe runtime cancels - alternating, so half of all requests fail. Supplying\nthis replaces the boot-resolved stores for the matching keys, and makes the\nboot resolution of the others optional on a runtime with no filesystem\nfallback (they then fail loudly on first use, as an omitted store already\ndoes).\n\nThe factory owns cleanup of a PARTIAL allocation: `dispose` is only ever\ncalled on a `RequestStores` this returned, so a factory that opens a pool\nand then throws must close it itself — the runtime has nothing to dispose\nin that case and will answer the request with a 500 (or, for `GET /readyz`,\na 503 that names the factory as the failing dependency).\n\nNever called for `GET /healthz`: that route is process liveness and must\nanswer even when the database this factory would reach is unreachable."
+    },
+    {
+      "name": "runtimeStorage",
+      "anchor": "member-runtimeStorage",
+      "signature": "readonly runtimeStorage?: import(\"@b4run/sdk/agent-protocol\").RuntimeStorageFactory;",
+      "description": "Boot-owned durable protocol provider. Request-local legacy stores cannot substitute for it."
+    },
+    {
+      "name": "sandboxManager",
+      "anchor": "member-sandboxManager",
+      "signature": "readonly sandboxManager?: SandboxManager;",
+      "description": "Boot-resolved sandbox manager. Absent: built from `config.sandbox`."
+    },
+    {
+      "name": "threadAccess",
+      "anchor": "member-threadAccess",
+      "signature": "readonly threadAccess?: ThreadAccessPolicy;",
+      "description": "Pre-loaded thread access policy. Absent: the build manifest's entry, then\nthe dynamic src/thread-access.ts probe."
+    },
+    {
+      "name": "threadAccessExpected",
+      "anchor": "member-threadAccessExpected",
+      "signature": "readonly threadAccessExpected?: boolean;",
+      "description": "What the BUILD saw: true when `b4 build` found a thread-access policy\nfile for this app. Set by the generated entry point, which is a different\nartifact from the manifest it imports — that separation is the whole point.\n\nWith it set, a `modules` manifest that does not carry a DEFINED\n`threadAccess` policy fails the boot. A missing key means the two artifacts\ncannot have come from the same build — a manifest generated before the app\ngrew a policy, shipped beside a newer entry point. A key bound to undefined\nis no policy either (no generated manifest emits one). Either way the boot\nwould otherwise fall through to the disk probe — absent on a bundled\nruntime, and on node a probe that reads a missing file as \"no policy\" — and\ncome up with every thread endpoint open."
+    },
+    {
+      "name": "threadsStore",
+      "anchor": "member-threadsStore",
+      "signature": "readonly threadsStore?: ThreadsStore;",
+      "description": "Boot-resolved threads store. Absent: config, then default sqlite."
+    },
+    {
+      "name": "websocket",
+      "anchor": "member-websocket",
+      "signature": "readonly websocket?: boolean;",
+      "description": "Enable when the host attaches the listener's upgrade callback to its HTTP server."
+    }
+  ],
+  "examples": [],
+  "throws": [],
+  "aliases": [
+    "/docs/api/cli/~/fetch/StartRuntimeServerOptions"
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "id": "@b4run/sdk/agent-protocol#B4ErrorResponse",
+  "name": "B4ErrorResponse",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/~/agent-protocol/B4ErrorResponse",
+  "file": "symbols/sdk/~/agent-protocol/B4ErrorResponse.json",
+  "source": "packages/sdk/src/agent-protocol/errors.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { B4ErrorResponse } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export interface B4ErrorResponse {\n  readonly code: string;\n  readonly message: string;\n  readonly metadata?: Readonly<Record<string, unknown>> & {\n          readonly b4?: B4DiagnosticV1 | ReceiptResponseMetaV1 | ResyncRequiredV1;\n      };\n}"
+  ],
+  "links": {
+    "B4DiagnosticV1": "/docs/api/sdk/~/agent-protocol/B4DiagnosticV1",
+    "ReceiptResponseMetaV1": "/docs/api/sdk/~/agent-protocol/ReceiptResponseMetaV1",
+    "ResyncRequiredV1": "/docs/api/sdk/~/agent-protocol/ResyncRequiredV1"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "code",
+      "anchor": "member-code",
+      "signature": "readonly code: string;",
+      "description": ""
+    },
+    {
+      "name": "message",
+      "anchor": "member-message",
+      "signature": "readonly message: string;",
+      "description": ""
+    },
+    {
+      "name": "metadata",
+      "anchor": "member-metadata",
+      "signature": "readonly metadata?: Readonly<Record<string, unknown>> & {\n        readonly b4?: B4DiagnosticV1 | ReceiptResponseMetaV1 | ResyncRequiredV1;\n    };",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

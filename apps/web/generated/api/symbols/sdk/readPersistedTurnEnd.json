@@ -1,0 +1,31 @@
+{
+  "id": "@b4run/sdk#readPersistedTurnEnd",
+  "name": "readPersistedTurnEnd",
+  "importPath": "@b4run/sdk",
+  "kind": "Function",
+  "href": "/docs/api/sdk/readPersistedTurnEnd",
+  "file": "symbols/sdk/readPersistedTurnEnd.json",
+  "source": "packages/sdk/src/persisted-turn.ts",
+  "summary": "A b4:turn stamp, or undefined when malformed.",
+  "usage": "Validate a `b4:turn` value.",
+  "typeOnly": false,
+  "importStatement": "import { readPersistedTurnEnd } from \"@b4run/sdk\"",
+  "signatures": [
+    "export declare function readPersistedTurnEnd(value: unknown): PersistedTurnEnd | undefined;"
+  ],
+  "links": {
+    "PersistedTurnEnd": "/docs/api/sdk/PersistedTurnEnd"
+  },
+  "parameters": [
+    {
+      "name": "value",
+      "optional": false,
+      "type": "unknown",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "PersistedTurnEnd | undefined",
+  "examples": [],
+  "throws": []
+}

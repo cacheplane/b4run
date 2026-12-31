@@ -1,0 +1,47 @@
+{
+  "id": "@b4run/sdk/agent-protocol#RuntimeNamespaceRecord",
+  "name": "RuntimeNamespaceRecord",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/~/agent-protocol/RuntimeNamespaceRecord",
+  "file": "symbols/sdk/~/agent-protocol/RuntimeNamespaceRecord.json",
+  "source": "packages/sdk/src/agent-protocol/storage.ts",
+  "summary": "Tagged proof in the existing aliases identity domain; no execution data.",
+  "typeOnly": true,
+  "importStatement": "import type { RuntimeNamespaceRecord } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export interface RuntimeNamespaceRecord extends RuntimeNamespaceBinding {\n  readonly aliasId: string;\n  readonly kind: \"native_namespace\";\n  readonly runId: string;\n  readonly v: 1;\n}"
+  ],
+  "links": {
+    "RuntimeNamespaceBinding": "/docs/api/sdk/~/agent-protocol/RuntimeNamespaceBinding"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "aliasId",
+      "anchor": "member-aliasId",
+      "signature": "readonly aliasId: string;",
+      "description": ""
+    },
+    {
+      "name": "kind",
+      "anchor": "member-kind",
+      "signature": "readonly kind: \"native_namespace\";",
+      "description": ""
+    },
+    {
+      "name": "runId",
+      "anchor": "member-runId",
+      "signature": "readonly runId: string;",
+      "description": ""
+    },
+    {
+      "name": "v",
+      "anchor": "member-v",
+      "signature": "readonly v: 1;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

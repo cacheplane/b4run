@@ -1,0 +1,24 @@
+{
+  "id": "@b4run/workspace#ThreadSandboxResolver",
+  "name": "ThreadSandboxResolver",
+  "importPath": "@b4run/workspace",
+  "kind": "TypeAlias",
+  "href": "/docs/api/workspace/ThreadSandboxResolver",
+  "file": "symbols/workspace/ThreadSandboxResolver.json",
+  "source": "packages/workspace/src/sandbox-types.ts",
+  "summary": "Host code that decides one thread's whole sandbox. Called once per thread, at the thread's first admission, never again: the workspace is captured and recorded by digest in the thread's creation intent, the image's immutable identity is recorded there too, and the image reference and policy are kept in a per-thread record beside it. Every later turn, restart and reader uses the records. Exclusive with SandboxConfig.workspace.",
+  "usage": "Decide one thread's workspace, image, policy and permissions from its id and client metadata, once, at first admission.",
+  "typeOnly": true,
+  "importStatement": "import type { ThreadSandboxResolver } from \"@b4run/workspace\"",
+  "signatures": [
+    "export type ThreadSandboxResolver = (thread: WorkspaceResolverInput) => Promise<ThreadSandbox>;"
+  ],
+  "links": {
+    "WorkspaceResolverInput": "/docs/api/workspace/WorkspaceResolverInput",
+    "ThreadSandbox": "/docs/api/workspace/ThreadSandbox"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

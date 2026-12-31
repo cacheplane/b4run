@@ -1,0 +1,24 @@
+{
+  "id": "@b4run/sdk/agent-protocol#AspStateCommand",
+  "name": "AspStateCommand",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/AspStateCommand",
+  "file": "symbols/sdk/~/agent-protocol/AspStateCommand.json",
+  "source": "packages/sdk/src/agent-protocol/types.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { AspStateCommand } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type AspStateCommand = Aspstate_get | Aspstate_listCheckpoints | Aspstate_fork;"
+  ],
+  "links": {
+    "Aspstate_get": "/docs/api/sdk/~/agent-protocol/Aspstate_5fget",
+    "Aspstate_listCheckpoints": "/docs/api/sdk/~/agent-protocol/Aspstate_5flistCheckpoints",
+    "Aspstate_fork": "/docs/api/sdk/~/agent-protocol/Aspstate_5ffork"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

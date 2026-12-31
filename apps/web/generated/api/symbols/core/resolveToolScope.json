@@ -1,0 +1,43 @@
+{
+  "id": "@b4run/core#resolveToolScope",
+  "name": "resolveToolScope",
+  "importPath": "@b4run/core",
+  "kind": "Function",
+  "href": "/docs/api/core/resolveToolScope",
+  "file": "symbols/core/resolveToolScope.json",
+  "source": "packages/core/src/tool-scope.ts",
+  "summary": "Apply route tool policy.",
+  "typeOnly": false,
+  "importStatement": "import { resolveToolScope } from \"@b4run/core\"",
+  "signatures": [
+    "export declare function resolveToolScope(tools: readonly ScopeInput[], scope: ToolScope | undefined, context: {\n    readonly isSubagent: boolean;\n    readonly routeId: string;\n}): ReadonlySet<string>;"
+  ],
+  "links": {
+    "ScopeInput": "/docs/api/core/ScopeInput",
+    "ToolScope": "/docs/api/sdk/ToolScope"
+  },
+  "parameters": [
+    {
+      "name": "tools",
+      "optional": false,
+      "type": "readonly ScopeInput[]",
+      "description": ""
+    },
+    {
+      "name": "scope",
+      "optional": false,
+      "type": "ToolScope | undefined",
+      "description": ""
+    },
+    {
+      "name": "context",
+      "optional": false,
+      "type": "{\n    readonly isSubagent: boolean;\n    readonly routeId: string;\n}",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "ReadonlySet<string>",
+  "examples": [],
+  "throws": []
+}

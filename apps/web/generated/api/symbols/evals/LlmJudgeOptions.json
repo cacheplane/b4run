@@ -1,0 +1,63 @@
+{
+  "id": "@b4run/evals#LlmJudgeOptions",
+  "name": "LlmJudgeOptions",
+  "importPath": "@b4run/evals",
+  "kind": "Interface",
+  "href": "/docs/api/evals/LlmJudgeOptions",
+  "file": "symbols/evals/LlmJudgeOptions.json",
+  "source": "packages/evals/src/llm-judge.ts",
+  "summary": "Configure an LLM judge.",
+  "typeOnly": true,
+  "importStatement": "import type { LlmJudgeOptions } from \"@b4run/evals\"",
+  "signatures": [
+    "export interface LlmJudgeOptions {\n  readonly apiKey?: string;\n  readonly baseUrl?: string;\n  readonly criteria: string;\n  readonly fetchImpl?: FetchImpl;\n  readonly model?: string;\n  readonly name?: string;\n  readonly threshold?: number;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "apiKey",
+      "anchor": "member-apiKey",
+      "signature": "readonly apiKey?: string;",
+      "description": ""
+    },
+    {
+      "name": "baseUrl",
+      "anchor": "member-baseUrl",
+      "signature": "readonly baseUrl?: string;",
+      "description": "Overrides for testing; default to env + global fetch."
+    },
+    {
+      "name": "criteria",
+      "anchor": "member-criteria",
+      "signature": "readonly criteria: string;",
+      "description": "Criteria template; supports {{input}}, {{expected}}, {{output}} interpolation."
+    },
+    {
+      "name": "fetchImpl",
+      "anchor": "member-fetchImpl",
+      "signature": "readonly fetchImpl?: FetchImpl;",
+      "description": ""
+    },
+    {
+      "name": "model",
+      "anchor": "member-model",
+      "signature": "readonly model?: string;",
+      "description": ""
+    },
+    {
+      "name": "name",
+      "anchor": "member-name",
+      "signature": "readonly name?: string;",
+      "description": ""
+    },
+    {
+      "name": "threshold",
+      "anchor": "member-threshold",
+      "signature": "readonly threshold?: number;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

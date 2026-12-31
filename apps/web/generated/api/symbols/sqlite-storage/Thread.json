@@ -1,0 +1,53 @@
+{
+  "id": "@b4run/sqlite-storage#Thread",
+  "name": "Thread",
+  "importPath": "@b4run/sqlite-storage",
+  "kind": "Interface",
+  "href": "/docs/api/sqlite-storage/Thread",
+  "file": "symbols/sqlite-storage/Thread.json",
+  "source": "packages/sqlite-storage/src/threads/store.ts",
+  "summary": "Describe persisted thread identity, timestamps, metadata, and status.",
+  "typeOnly": true,
+  "importStatement": "import type { Thread } from \"@b4run/sqlite-storage\"",
+  "signatures": [
+    "export interface Thread {\n  readonly created_at: string;\n  readonly metadata: Record<string, unknown>;\n  readonly status: ThreadStatus;\n  readonly thread_id: string;\n  readonly updated_at: string;\n}"
+  ],
+  "links": {
+    "ThreadStatus": "/docs/api/sqlite-storage/ThreadStatus"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "created_at",
+      "anchor": "member-created_5fat",
+      "signature": "readonly created_at: string;",
+      "description": ""
+    },
+    {
+      "name": "metadata",
+      "anchor": "member-metadata",
+      "signature": "readonly metadata: Record<string, unknown>;",
+      "description": ""
+    },
+    {
+      "name": "status",
+      "anchor": "member-status",
+      "signature": "readonly status: ThreadStatus;",
+      "description": ""
+    },
+    {
+      "name": "thread_id",
+      "anchor": "member-thread_5fid",
+      "signature": "readonly thread_id: string;",
+      "description": ""
+    },
+    {
+      "name": "updated_at",
+      "anchor": "member-updated_5fat",
+      "signature": "readonly updated_at: string;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

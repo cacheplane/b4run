@@ -1,0 +1,31 @@
+{
+  "id": "@b4run/ag-ui/view#subagentMeta",
+  "name": "subagentMeta",
+  "importPath": "@b4run/ag-ui/view",
+  "kind": "Function",
+  "href": "/docs/api/ag-ui/~/view/subagentMeta",
+  "file": "symbols/ag-ui/~/view/subagentMeta.json",
+  "source": "packages/ag-ui/src/view/activity-format.ts",
+  "summary": "A subagent row's muted tail: \"failed\" and the error once failed, the step count once done.",
+  "usage": "A subagent row's muted tail: the error once failed, the step count once done.",
+  "typeOnly": false,
+  "importStatement": "import { subagentMeta } from \"@b4run/ag-ui/view\"",
+  "signatures": [
+    "export declare function subagentMeta(step: SubagentStep): string;"
+  ],
+  "links": {
+    "SubagentStep": "/docs/api/ag-ui/~/view/SubagentStep"
+  },
+  "parameters": [
+    {
+      "name": "step",
+      "optional": false,
+      "type": "SubagentStep",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "string",
+  "examples": [],
+  "throws": []
+}

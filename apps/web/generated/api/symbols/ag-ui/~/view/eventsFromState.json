@@ -1,0 +1,32 @@
+{
+  "id": "@b4run/ag-ui/view#eventsFromState",
+  "name": "eventsFromState",
+  "importPath": "@b4run/ag-ui/view",
+  "kind": "Function",
+  "href": "/docs/api/ag-ui/~/view/eventsFromState",
+  "file": "symbols/ag-ui/~/view/eventsFromState.json",
+  "source": "packages/ag-ui/src/view/turns-from-state.ts",
+  "summary": "The AG-UI events a live client would have received for this thread, synthesised from its checkpoints (spec §3), each stamped with timestamp from the stamped and checkpoint times — a CopilotKit connect replay: every root turn opens with RUN_STARTED carrying the user's message as input, and open subagents close before their turn ends, as live. Stamps that are missing or malformed are ignored and named in warnings; never throws.",
+  "usage": "The thread as the AG-UI events its live runs would have carried, synthesised from the same input as `turnsFromState`: each turn's `RUN_STARTED` carries the user message (as content parts when it had media), a tool result that kept parts replays them as live sends them, a parked turn ends with `RUN_FINISHED { outcome: interrupt }`. The runner reads these events from `values.agui.events` on the native Thread snapshot.",
+  "typeOnly": false,
+  "importStatement": "import { eventsFromState } from \"@b4run/ag-ui/view\"",
+  "signatures": [
+    "export declare function eventsFromState(input: ThreadStateForTurns): EventsFromStateResult;"
+  ],
+  "links": {
+    "ThreadStateForTurns": "/docs/api/ag-ui/~/view/ThreadStateForTurns",
+    "EventsFromStateResult": "/docs/api/ag-ui/~/view/EventsFromStateResult"
+  },
+  "parameters": [
+    {
+      "name": "input",
+      "optional": false,
+      "type": "ThreadStateForTurns",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "EventsFromStateResult",
+  "examples": [],
+  "throws": []
+}

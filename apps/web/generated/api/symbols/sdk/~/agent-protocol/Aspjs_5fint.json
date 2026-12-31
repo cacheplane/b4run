@@ -1,0 +1,20 @@
+{
+  "id": "@b4run/sdk/agent-protocol#Aspjs_int",
+  "name": "Aspjs_int",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/Aspjs_5fint",
+  "file": "symbols/sdk/~/agent-protocol/Aspjs_5fint.json",
+  "source": "packages/sdk/src/agent-protocol/types.ts",
+  "summary": "CDDL names are prefixed Asp to distinguish REST Message/ErrorResponse.",
+  "typeOnly": true,
+  "importStatement": "import type { Aspjs_int } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type Aspjs_int = number;"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

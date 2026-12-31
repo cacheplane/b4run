@@ -1,0 +1,23 @@
+{
+  "id": "@b4run/sdk#B4ContentPart",
+  "name": "B4ContentPart",
+  "importPath": "@b4run/sdk",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/B4ContentPart",
+  "file": "symbols/sdk/B4ContentPart.json",
+  "source": "packages/sdk/src/content-parts.ts",
+  "summary": "Describe one AG-UI 1.0 content part: a B4TextPart or a B4MediaPart.",
+  "typeOnly": true,
+  "importStatement": "import type { B4ContentPart } from \"@b4run/sdk\"",
+  "signatures": [
+    "export type B4ContentPart = B4TextPart | B4MediaPart;"
+  ],
+  "links": {
+    "B4TextPart": "/docs/api/sdk/B4TextPart",
+    "B4MediaPart": "/docs/api/sdk/B4MediaPart"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

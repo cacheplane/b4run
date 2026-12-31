@@ -1,0 +1,20 @@
+{
+  "id": "@b4run/sdk#ToolCallRecordKind",
+  "name": "ToolCallRecordKind",
+  "importPath": "@b4run/sdk",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/ToolCallRecordKind",
+  "file": "symbols/sdk/ToolCallRecordKind.json",
+  "source": "packages/sdk/src/client-tool-calls.ts",
+  "summary": "Tell a client tool call row from a server tool call row.",
+  "typeOnly": true,
+  "importStatement": "import type { ToolCallRecordKind } from \"@b4run/sdk\"",
+  "signatures": [
+    "export type ToolCallRecordKind = \"client\" | \"server\";"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

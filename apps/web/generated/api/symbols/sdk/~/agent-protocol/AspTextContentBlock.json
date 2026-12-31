@@ -1,0 +1,23 @@
+{
+  "id": "@b4run/sdk/agent-protocol#AspTextContentBlock",
+  "name": "AspTextContentBlock",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/AspTextContentBlock",
+  "file": "symbols/sdk/~/agent-protocol/AspTextContentBlock.json",
+  "source": "packages/sdk/src/agent-protocol/types.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { AspTextContentBlock } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type AspTextContentBlock = {\n    readonly type: \"text\";\n    readonly text: string;\n    readonly id?: string;\n    readonly index?: AspBlockIndex;\n    readonly annotations?: readonly AspAnnotation[];\n    readonly [key: string]: unknown;\n};"
+  ],
+  "links": {
+    "AspBlockIndex": "/docs/api/sdk/~/agent-protocol/AspBlockIndex",
+    "AspAnnotation": "/docs/api/sdk/~/agent-protocol/AspAnnotation"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

@@ -1,0 +1,23 @@
+{
+  "id": "@b4run/core#createWorkspaceMarker",
+  "name": "createWorkspaceMarker",
+  "importPath": "@b4run/core",
+  "kind": "Function",
+  "href": "/docs/api/core/createWorkspaceMarker",
+  "file": "symbols/core/createWorkspaceMarker.json",
+  "source": "packages/core/src/capabilities/built-in/workspace.ts",
+  "summary": "Create the workspace capability marker.",
+  "typeOnly": false,
+  "importStatement": "import { createWorkspaceMarker } from \"@b4run/core\"",
+  "signatures": [
+    "export declare function createWorkspaceMarker(): CapabilityMarker;"
+  ],
+  "links": {
+    "CapabilityMarker": "/docs/api/core/CapabilityMarker"
+  },
+  "parameters": [],
+  "members": [],
+  "returns": "CapabilityMarker",
+  "examples": [],
+  "throws": []
+}

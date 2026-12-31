@@ -1,0 +1,72 @@
+{
+  "id": "@b4run/sdk#StoreAdapter",
+  "name": "StoreAdapter",
+  "importPath": "@b4run/sdk",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/StoreAdapter",
+  "file": "symbols/sdk/StoreAdapter.json",
+  "source": "packages/sdk/src/store.ts",
+  "summary": "The server resolves access before dispatch. A condition is a strong ETag from get() or \"*\" for any existing item. No condition means unconditional.",
+  "usage": "Read, conditionally write, search and list generic documents.",
+  "typeOnly": true,
+  "importStatement": "import type { StoreAdapter } from \"@b4run/sdk\"",
+  "signatures": [
+    "export interface StoreAdapter {\n  close(): Promise<void>;\n  delete(request: StoreDeleteRequest, ifMatch?: string): Promise<\"ok\" | \"not_found\" | \"precondition_failed\">;\n  get(query: StoreGetQuery): Promise<{\n          readonly item: Item;\n          readonly etag: string;\n      } | undefined>;\n  listNamespaces(query: StoreListNamespacesRequest, authorize?: StoreItemPredicate): Promise<readonly (readonly string[])[]>;\n  put(request: StorePutRequest, ifMatch?: string): Promise<\"ok\" | \"precondition_failed\">;\n  ready(): Promise<void>;\n  search(query: StoreSearchRequest, authorize?: StoreItemPredicate): Promise<readonly Item[]>;\n}"
+  ],
+  "links": {
+    "StoreGetQuery": "/docs/api/sdk/~/agent-protocol/StoreGetQuery",
+    "Item": "/docs/api/sdk/~/agent-protocol/Item",
+    "StorePutRequest": "/docs/api/sdk/~/agent-protocol/StorePutRequest",
+    "StoreDeleteRequest": "/docs/api/sdk/~/agent-protocol/StoreDeleteRequest",
+    "StoreSearchRequest": "/docs/api/sdk/~/agent-protocol/StoreSearchRequest",
+    "StoreItemPredicate": "/docs/api/sdk/StoreItemPredicate",
+    "StoreListNamespacesRequest": "/docs/api/sdk/~/agent-protocol/StoreListNamespacesRequest"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "close",
+      "anchor": "member-close",
+      "signature": "close(): Promise<void>;",
+      "description": ""
+    },
+    {
+      "name": "delete",
+      "anchor": "member-delete",
+      "signature": "delete(request: StoreDeleteRequest, ifMatch?: string): Promise<\"ok\" | \"not_found\" | \"precondition_failed\">;",
+      "description": ""
+    },
+    {
+      "name": "get",
+      "anchor": "member-get",
+      "signature": "get(query: StoreGetQuery): Promise<{\n        readonly item: Item;\n        readonly etag: string;\n    } | undefined>;",
+      "description": ""
+    },
+    {
+      "name": "listNamespaces",
+      "anchor": "member-listNamespaces",
+      "signature": "listNamespaces(query: StoreListNamespacesRequest, authorize?: StoreItemPredicate): Promise<readonly (readonly string[])[]>;",
+      "description": ""
+    },
+    {
+      "name": "put",
+      "anchor": "member-put",
+      "signature": "put(request: StorePutRequest, ifMatch?: string): Promise<\"ok\" | \"precondition_failed\">;",
+      "description": ""
+    },
+    {
+      "name": "ready",
+      "anchor": "member-ready",
+      "signature": "ready(): Promise<void>;",
+      "description": ""
+    },
+    {
+      "name": "search",
+      "anchor": "member-search",
+      "signature": "search(query: StoreSearchRequest, authorize?: StoreItemPredicate): Promise<readonly Item[]>;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

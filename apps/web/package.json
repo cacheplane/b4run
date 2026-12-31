@@ -4,7 +4,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "next build",
+    "api:generate": "tsx scripts/generate-api-docs.mts",
+    "api:check": "tsx scripts/generate-api-docs.mts --check",
+    "build": "pnpm api:check && next build",
     "dev": "next dev",
     "growth:migrate": "tsx scripts/growth-migrate.mts",
     "growth:control": "tsx scripts/growth-control.mts",
@@ -55,6 +57,8 @@
     "@b4run/testing": "workspace:*",
     "@langchain/core": "1.2.18",
     "@langchain/langgraph": "1.4.17",
+    "@microsoft/api-extractor": "7.60.1",
+    "@microsoft/tsdoc": "0.16.0",
     "@testcontainers/postgresql": "^12.0.4",
     "@types/mdx": "^2.0.14",
     "@types/node": "26.1.2",
@@ -65,6 +69,7 @@
     "jsdom": "^30.0.1",
     "tsx": "^4.23.5",
     "typescript": "7.0.2",
+    "typescript6": "npm:@typescript/typescript6@6.0.2",
     "vitest": "^4.1.12",
     "zod": "4.6.6"
   }

@@ -1,0 +1,35 @@
+{
+  "id": "@b4run/memory#cosineSimilarity",
+  "name": "cosineSimilarity",
+  "importPath": "@b4run/memory",
+  "kind": "Function",
+  "href": "/docs/api/memory/cosineSimilarity",
+  "file": "symbols/memory/cosineSimilarity.json",
+  "source": "packages/memory/src/vector.ts",
+  "summary": "Raw cosine similarity in [-1, 1]. Zero-norm, length-mismatch, or non-finite result → 0 (never NaN/throw).",
+  "usage": "Compare vector direction.",
+  "typeOnly": false,
+  "importStatement": "import { cosineSimilarity } from \"@b4run/memory\"",
+  "signatures": [
+    "export declare function cosineSimilarity(a: Float32Array, b: Float32Array): number;"
+  ],
+  "links": {},
+  "parameters": [
+    {
+      "name": "a",
+      "optional": false,
+      "type": "Float32Array",
+      "description": ""
+    },
+    {
+      "name": "b",
+      "optional": false,
+      "type": "Float32Array",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "number",
+  "examples": [],
+  "throws": []
+}

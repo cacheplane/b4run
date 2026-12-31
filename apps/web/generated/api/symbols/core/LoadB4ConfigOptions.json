@@ -1,0 +1,27 @@
+{
+  "id": "@b4run/core#LoadB4ConfigOptions",
+  "name": "LoadB4ConfigOptions",
+  "importPath": "@b4run/core",
+  "kind": "Interface",
+  "href": "/docs/api/core/LoadB4ConfigOptions",
+  "file": "symbols/core/LoadB4ConfigOptions.json",
+  "source": "packages/core/src/types.ts",
+  "summary": "Select the application whose config is loaded.",
+  "typeOnly": true,
+  "importStatement": "import type { LoadB4ConfigOptions } from \"@b4run/core\"",
+  "signatures": [
+    "export interface LoadB4ConfigOptions {\n  readonly appRoot: string;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "appRoot",
+      "anchor": "member-appRoot",
+      "signature": "readonly appRoot: string;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

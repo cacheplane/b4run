@@ -1,0 +1,31 @@
+{
+  "id": "@b4run/cli/runtime#createRuntimeRequestListener",
+  "name": "createRuntimeRequestListener",
+  "importPath": "@b4run/cli/runtime",
+  "kind": "Function",
+  "href": "/docs/api/cli/~/runtime/createRuntimeRequestListener",
+  "file": "symbols/cli/~/runtime/createRuntimeRequestListener.json",
+  "source": "packages/cli/src/lib/dev/runtime-server.ts",
+  "summary": "Construct a Node request listener.",
+  "typeOnly": false,
+  "importStatement": "import { createRuntimeRequestListener } from \"@b4run/cli/runtime\"",
+  "signatures": [
+    "export declare function createRuntimeRequestListener(options: StartRuntimeServerOptions): Promise<RuntimeRequestListener>;"
+  ],
+  "links": {
+    "StartRuntimeServerOptions": "/docs/api/cli/~/runtime/StartRuntimeServerOptions",
+    "RuntimeRequestListener": "/docs/api/cli/~/runtime/RuntimeRequestListener"
+  },
+  "parameters": [
+    {
+      "name": "options",
+      "optional": false,
+      "type": "StartRuntimeServerOptions",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "Promise<RuntimeRequestListener>",
+  "examples": [],
+  "throws": []
+}

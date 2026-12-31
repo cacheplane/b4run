@@ -1,0 +1,24 @@
+{
+  "id": "@b4run/postgres-storage/node#IDENTIFIER_PATTERN",
+  "name": "IDENTIFIER_PATTERN",
+  "importPath": "@b4run/postgres-storage/node",
+  "kind": "Variable",
+  "href": "/docs/api/postgres-storage/~/node/IDENTIFIER_5fPATTERN",
+  "file": "symbols/postgres-storage/~/node/IDENTIFIER_5fPATTERN.json",
+  "source": "packages/postgres-storage/src/schema.ts",
+  "summary": "The one shape a schema or table prefix may take. Exported so generated wiring can reuse it. @b4run/memory-pgvector keeps a deliberate copy of this, for the same reason and enforcing the same rule — it interpolates unquoted too, but depends on @b4run/memory rather than on this package. Change one, change the other.",
+  "usage": "Re-export the identifier pattern.",
+  "typeOnly": false,
+  "importStatement": "import { IDENTIFIER_PATTERN } from \"@b4run/postgres-storage/node\"",
+  "signatures": [
+    "export declare const IDENTIFIER_PATTERN: RegExp;"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": [],
+  "aliases": [
+    "/docs/api/postgres-storage/IDENTIFIER_5fPATTERN"
+  ]
+}

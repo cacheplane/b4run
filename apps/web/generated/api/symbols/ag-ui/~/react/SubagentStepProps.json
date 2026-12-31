@@ -1,0 +1,49 @@
+{
+  "id": "@b4run/ag-ui/react#SubagentStepProps",
+  "name": "SubagentStepProps",
+  "importPath": "@b4run/ag-ui/react",
+  "kind": "Interface",
+  "href": "/docs/api/ag-ui/~/react/SubagentStepProps",
+  "file": "symbols/ag-ui/~/react/SubagentStepProps.json",
+  "source": "packages/ag-ui/src/react/activity/SubagentStep.tsx",
+  "summary": "Props for SubagentStep: the subagent step, label overrides, step renderers and the clock.",
+  "typeOnly": true,
+  "importStatement": "import type { SubagentStepProps } from \"@b4run/ag-ui/react\"",
+  "signatures": [
+    "export interface SubagentStepProps {\n  readonly labels?: StepLabelOverrides | undefined;\n  readonly now: () => number;\n  readonly renderStep?: StepRenderers | undefined;\n  readonly step: SubagentStepView;\n}"
+  ],
+  "links": {
+    "SubagentStepView": "/docs/api/ag-ui/~/view/SubagentStep",
+    "StepLabelOverrides": "/docs/api/ag-ui/~/view/StepLabelOverrides",
+    "StepRenderers": "/docs/api/ag-ui/~/react/StepRenderers"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "labels",
+      "anchor": "member-labels",
+      "signature": "readonly labels?: StepLabelOverrides | undefined;",
+      "description": ""
+    },
+    {
+      "name": "now",
+      "anchor": "member-now",
+      "signature": "readonly now: () => number;",
+      "description": ""
+    },
+    {
+      "name": "renderStep",
+      "anchor": "member-renderStep",
+      "signature": "readonly renderStep?: StepRenderers | undefined;",
+      "description": ""
+    },
+    {
+      "name": "step",
+      "anchor": "member-step",
+      "signature": "readonly step: SubagentStepView;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

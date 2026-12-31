@@ -433,6 +433,16 @@ describe("parseDocsPages()", () => {
 })
 
 describe("generated documentation bundle", () => {
+  it("ships the generated SDK signatures and secondary imports offline", () => {
+    const topic = readFileSync(join(repoRoot, "packages/cli/docs/api/sdk.md"), "utf8")
+    expect(topic).toContain("## @b4run/sdk declarations")
+    expect(topic).toContain("## @b4run/sdk/testing declarations")
+    expect(topic).toContain("### AgentConfig")
+    expect(topic).not.toContain("api-exports:")
+    expect(topic).not.toContain("api-contract=")
+    expect(topic).toContain("[View the agent declaration](https://b4.run/docs/api/sdk/agent)")
+  })
+
   it("contains exactly one topic file per real nav entry in registry order", () => {
     const readme = readFileSync(join(repoRoot, "packages/cli/docs/README.md"), "utf8")
     const topics = [...readme.matchAll(/^- \[([^\]]+)\]\(\.\/([^)]+)\)/gm)].flatMap((match) =>

@@ -1,0 +1,22 @@
+{
+  "id": "@b4run/core/node#registerTsxLoader",
+  "name": "registerTsxLoader",
+  "importPath": "@b4run/core/node",
+  "kind": "Function",
+  "href": "/docs/api/core/~/node/registerTsxLoader",
+  "file": "symbols/core/~/node/registerTsxLoader.json",
+  "source": "packages/core/src/config-node.ts",
+  "summary": "Register the tsx ESM loader (idempotent). Exported so callers that import user-authored TS modules directly (e.g. the inspector loading a route's memory.ts) get deterministic TS loading even when no b4.config.ts exists — loadB4Config only registers the loader when a config file is present.",
+  "usage": "Register TypeScript module loading.",
+  "typeOnly": false,
+  "importStatement": "import { registerTsxLoader } from \"@b4run/core/node\"",
+  "signatures": [
+    "export declare function registerTsxLoader(): Promise<void>;"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "returns": "Promise<void>",
+  "examples": [],
+  "throws": []
+}

@@ -1,0 +1,21 @@
+{
+  "id": "@b4run/sdk#TOOL_DISPLAY_ICONS",
+  "name": "TOOL_DISPLAY_ICONS",
+  "importPath": "@b4run/sdk",
+  "kind": "Variable",
+  "href": "/docs/api/sdk/TOOL_5fDISPLAY_5fICONS",
+  "file": "symbols/sdk/TOOL_5fDISPLAY_5fICONS.json",
+  "source": "packages/sdk/src/tool-display.ts",
+  "summary": "Recommended step icons with built-in glyphs; tool is the default when none is set.",
+  "usage": "List the ten recommended names with built-in glyphs.",
+  "typeOnly": false,
+  "importStatement": "import { TOOL_DISPLAY_ICONS } from \"@b4run/sdk\"",
+  "signatures": [
+    "export declare const TOOL_DISPLAY_ICONS: readonly [\"search\", \"read\", \"write\", \"run\", \"web\", \"memory\", \"plan\", \"agent\", \"think\", \"tool\"];"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

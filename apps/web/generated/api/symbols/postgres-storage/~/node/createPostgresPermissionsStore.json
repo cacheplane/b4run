@@ -1,0 +1,32 @@
+{
+  "id": "@b4run/postgres-storage/node#createPostgresPermissionsStore",
+  "name": "createPostgresPermissionsStore",
+  "importPath": "@b4run/postgres-storage/node",
+  "kind": "Function",
+  "href": "/docs/api/postgres-storage/~/node/createPostgresPermissionsStore",
+  "file": "symbols/postgres-storage/~/node/createPostgresPermissionsStore.json",
+  "source": "packages/postgres-storage/src/node.ts",
+  "summary": "Build a Postgres-backed permissions store, optionally from a connection string.",
+  "usage": "Create a Node permissions store.",
+  "typeOnly": false,
+  "importStatement": "import { createPostgresPermissionsStore } from \"@b4run/postgres-storage/node\"",
+  "signatures": [
+    "export declare function createPostgresPermissionsStore(options?: NodePostgresPermissionsStoreOptions): PostgresPermissionsStore;"
+  ],
+  "links": {
+    "NodePostgresPermissionsStoreOptions": "/docs/api/postgres-storage/~/node/NodePostgresPermissionsStoreOptions",
+    "PostgresPermissionsStore": "/docs/api/postgres-storage/~/node/PostgresPermissionsStore"
+  },
+  "parameters": [
+    {
+      "name": "options",
+      "optional": true,
+      "type": "NodePostgresPermissionsStoreOptions",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "PostgresPermissionsStore",
+  "examples": [],
+  "throws": []
+}

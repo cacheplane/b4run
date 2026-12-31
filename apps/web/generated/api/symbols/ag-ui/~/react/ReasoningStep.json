@@ -1,0 +1,37 @@
+{
+  "id": "@b4run/ag-ui/react#ReasoningStep",
+  "name": "ReasoningStep",
+  "importPath": "@b4run/ag-ui/react",
+  "kind": "Function",
+  "href": "/docs/api/ag-ui/~/react/ReasoningStep",
+  "file": "symbols/ag-ui/~/react/ReasoningStep.json",
+  "source": "packages/ag-ui/src/react/activity/ReasoningStep.tsx",
+  "summary": "A reasoning span (spec §3 ReasoningStep): opens to its text while streaming and on demand once done; an encrypted span (done with no text) is not openable, so its line is a plain span rather than a button.",
+  "usage": "\"Thinking…\", \"Thought for 4s\" or \"Show reasoning\"; opens to the text.",
+  "typeOnly": false,
+  "importStatement": "import { ReasoningStep } from \"@b4run/ag-ui/react\"",
+  "signatures": [
+    "export declare function ReasoningStep(input: {\n    readonly step: ReasoningStepView;\n}): ReactElement;"
+  ],
+  "links": {
+    "ReasoningStepView": "/docs/api/ag-ui/~/view/ReasoningStep"
+  },
+  "parameters": [
+    {
+      "name": "{ step }",
+      "optional": false,
+      "type": "",
+      "description": ""
+    },
+    {
+      "name": "input",
+      "optional": false,
+      "type": "{\n    readonly step: ReasoningStepView;\n}",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "ReactElement",
+  "examples": [],
+  "throws": []
+}

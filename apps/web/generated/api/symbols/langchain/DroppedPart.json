@@ -1,0 +1,47 @@
+{
+  "id": "@b4run/langchain#DroppedPart",
+  "name": "DroppedPart",
+  "importPath": "@b4run/langchain",
+  "kind": "Interface",
+  "href": "/docs/api/langchain/DroppedPart",
+  "file": "symbols/langchain/DroppedPart.json",
+  "source": "packages/langchain/src/content-parts.ts",
+  "summary": "Describe one dropped part: its index, type, source and reason.",
+  "typeOnly": true,
+  "importStatement": "import type { DroppedPart } from \"@b4run/langchain\"",
+  "signatures": [
+    "export interface DroppedPart {\n  readonly index: number;\n  readonly reason: DropReason;\n  readonly source?: \"data\" | \"url\" | \"file\";\n  readonly type: string;\n}"
+  ],
+  "links": {
+    "DropReason": "/docs/api/langchain/DropReason"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "index",
+      "anchor": "member-index",
+      "signature": "readonly index: number;",
+      "description": "Position in the message's part list."
+    },
+    {
+      "name": "reason",
+      "anchor": "member-reason",
+      "signature": "readonly reason: DropReason;",
+      "description": ""
+    },
+    {
+      "name": "source",
+      "anchor": "member-source",
+      "signature": "readonly source?: \"data\" | \"url\" | \"file\";",
+      "description": ""
+    },
+    {
+      "name": "type",
+      "anchor": "member-type",
+      "signature": "readonly type: string;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

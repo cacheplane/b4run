@@ -1,0 +1,30 @@
+{
+  "id": "@b4run/sqlite-storage#createThreadsStore",
+  "name": "createThreadsStore",
+  "importPath": "@b4run/sqlite-storage",
+  "kind": "Function",
+  "href": "/docs/api/sqlite-storage/createThreadsStore",
+  "file": "symbols/sqlite-storage/createThreadsStore.json",
+  "source": "packages/sqlite-storage/src/threads/index.ts",
+  "summary": "Open, migrate, and return a thread store.",
+  "typeOnly": false,
+  "importStatement": "import { createThreadsStore } from \"@b4run/sqlite-storage\"",
+  "signatures": [
+    "export declare function createThreadsStore(options: ThreadsStoreOptions): import(\"./store.js\").ThreadsStore;"
+  ],
+  "links": {
+    "ThreadsStoreOptions": "/docs/api/sqlite-storage/ThreadsStoreOptions"
+  },
+  "parameters": [
+    {
+      "name": "options",
+      "optional": false,
+      "type": "ThreadsStoreOptions",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "import(\"./store.js\").ThreadsStore",
+  "examples": [],
+  "throws": []
+}

@@ -1,0 +1,32 @@
+{
+  "id": "@b4run/sdk#defineAuth",
+  "name": "defineAuth",
+  "importPath": "@b4run/sdk",
+  "kind": "Function",
+  "href": "/docs/api/sdk/defineAuth",
+  "file": "symbols/sdk/defineAuth.json",
+  "source": "packages/sdk/src/auth.ts",
+  "summary": "Declare the app's authentication. src/auth.ts must default-export the result: a missing or plain-object default is a boot and build error, because an auth.ts the runtime silently ignored would leave every endpoint open.",
+  "usage": "Declare and brand the app's authentication for `src/auth.ts`.",
+  "typeOnly": false,
+  "importStatement": "import { defineAuth } from \"@b4run/sdk\"",
+  "signatures": [
+    "export declare function defineAuth<P extends B4PrincipalShape>(definition: AuthDefinition<P>): AuthDefinition<P>;"
+  ],
+  "links": {
+    "B4PrincipalShape": "/docs/api/sdk/B4PrincipalShape",
+    "AuthDefinition": "/docs/api/sdk/AuthDefinition"
+  },
+  "parameters": [
+    {
+      "name": "definition",
+      "optional": false,
+      "type": "AuthDefinition<P>",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "AuthDefinition<P>",
+  "examples": [],
+  "throws": []
+}

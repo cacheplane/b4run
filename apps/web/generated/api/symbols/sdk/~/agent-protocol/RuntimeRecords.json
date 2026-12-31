@@ -1,0 +1,39 @@
+{
+  "id": "@b4run/sdk/agent-protocol#RuntimeRecords",
+  "name": "RuntimeRecords",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/~/agent-protocol/RuntimeRecords",
+  "file": "symbols/sdk/~/agent-protocol/RuntimeRecords.json",
+  "source": "packages/sdk/src/agent-protocol/storage.ts",
+  "summary": "All keys and rows are confined to the factory-bound generation. Cross-scope IDs must reject, including IDs inside payloads/ancestry. Reads return detached records; modifying a returned object never modifies stored state.",
+  "typeOnly": true,
+  "importStatement": "import type { RuntimeRecords } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export interface RuntimeRecords<Row> {\n  get(id: string): Promise<Row | undefined>;\n  list(): Promise<readonly Row[]>;\n  put(record: Row): Promise<void>;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "get",
+      "anchor": "member-get",
+      "signature": "get(id: string): Promise<Row | undefined>;",
+      "description": ""
+    },
+    {
+      "name": "list",
+      "anchor": "member-list",
+      "signature": "list(): Promise<readonly Row[]>;",
+      "description": ""
+    },
+    {
+      "name": "put",
+      "anchor": "member-put",
+      "signature": "put(record: Row): Promise<void>;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

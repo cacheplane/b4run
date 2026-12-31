@@ -1,0 +1,69 @@
+{
+  "id": "@b4run/sdk/agent-protocol#CapabilityProtocolV1",
+  "name": "CapabilityProtocolV1",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/~/agent-protocol/CapabilityProtocolV1",
+  "file": "symbols/sdk/~/agent-protocol/CapabilityProtocolV1.json",
+  "source": "packages/sdk/src/agent-protocol/metadata.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { CapabilityProtocolV1 } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export interface CapabilityProtocolV1 {\n  readonly backgroundRuns: boolean;\n  readonly cddl: \"0.0.20\" | \"0.0.21\" | \"0.0.22\";\n  readonly continueAfterDisconnect: boolean;\n  readonly openapi: \"0.1.6\";\n  readonly profile: \"node-sqlite\" | \"node-postgres\" | \"host-reduced\";\n  readonly transports: {\n          readonly sse: boolean;\n          readonly commands: boolean;\n          readonly websocket: boolean;\n      };\n  readonly v: 1;\n  readonly webhooks: boolean;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "backgroundRuns",
+      "anchor": "member-backgroundRuns",
+      "signature": "readonly backgroundRuns: boolean;",
+      "description": ""
+    },
+    {
+      "name": "cddl",
+      "anchor": "member-cddl",
+      "signature": "readonly cddl: \"0.0.20\" | \"0.0.21\" | \"0.0.22\";",
+      "description": ""
+    },
+    {
+      "name": "continueAfterDisconnect",
+      "anchor": "member-continueAfterDisconnect",
+      "signature": "readonly continueAfterDisconnect: boolean;",
+      "description": ""
+    },
+    {
+      "name": "openapi",
+      "anchor": "member-openapi",
+      "signature": "readonly openapi: \"0.1.6\";",
+      "description": ""
+    },
+    {
+      "name": "profile",
+      "anchor": "member-profile",
+      "signature": "readonly profile: \"node-sqlite\" | \"node-postgres\" | \"host-reduced\";",
+      "description": ""
+    },
+    {
+      "name": "transports",
+      "anchor": "member-transports",
+      "signature": "readonly transports: {\n        readonly sse: boolean;\n        readonly commands: boolean;\n        readonly websocket: boolean;\n    };",
+      "description": ""
+    },
+    {
+      "name": "v",
+      "anchor": "member-v",
+      "signature": "readonly v: 1;",
+      "description": ""
+    },
+    {
+      "name": "webhooks",
+      "anchor": "member-webhooks",
+      "signature": "readonly webhooks: boolean;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

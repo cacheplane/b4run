@@ -1,0 +1,23 @@
+{
+  "id": "@b4run/sdk/agent-protocol#AspAgentStatusEntry",
+  "name": "AspAgentStatusEntry",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/AspAgentStatusEntry",
+  "file": "symbols/sdk/~/agent-protocol/AspAgentStatusEntry.json",
+  "source": "packages/sdk/src/agent-protocol/types.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { AspAgentStatusEntry } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type AspAgentStatusEntry = {\n    readonly namespace: AspNamespace;\n    readonly status: AspAgentStatus;\n    readonly [key: string]: unknown;\n};"
+  ],
+  "links": {
+    "AspNamespace": "/docs/api/sdk/~/agent-protocol/AspNamespace",
+    "AspAgentStatus": "/docs/api/sdk/~/agent-protocol/AspAgentStatus"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

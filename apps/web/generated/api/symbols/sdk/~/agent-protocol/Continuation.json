@@ -1,0 +1,20 @@
+{
+  "id": "@b4run/sdk/agent-protocol#Continuation",
+  "name": "Continuation",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/Continuation",
+  "file": "symbols/sdk/~/agent-protocol/Continuation.json",
+  "source": "packages/sdk/src/agent-protocol/metadata.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { Continuation } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type Continuation = \"none\" | \"waiting\" | \"closed\";"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

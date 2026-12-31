@@ -1,0 +1,41 @@
+{
+  "id": "@b4run/sdk/testing#RuntimeExecutionError",
+  "name": "RuntimeExecutionError",
+  "importPath": "@b4run/sdk/testing",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/~/testing/RuntimeExecutionError",
+  "file": "symbols/sdk/~/testing/RuntimeExecutionError.json",
+  "source": "packages/sdk/src/runtime-result.ts",
+  "summary": "Describe a failed execution error.",
+  "typeOnly": true,
+  "importStatement": "import type { RuntimeExecutionError } from \"@b4run/sdk/testing\"",
+  "signatures": [
+    "export interface RuntimeExecutionError {\n  readonly details?: Record<string, unknown>;\n  readonly kind: RuntimeExecutionErrorKind;\n  readonly message: string;\n}"
+  ],
+  "links": {
+    "RuntimeExecutionErrorKind": "/docs/api/sdk/~/testing/RuntimeExecutionErrorKind"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "details",
+      "anchor": "member-details",
+      "signature": "readonly details?: Record<string, unknown>;",
+      "description": ""
+    },
+    {
+      "name": "kind",
+      "anchor": "member-kind",
+      "signature": "readonly kind: RuntimeExecutionErrorKind;",
+      "description": ""
+    },
+    {
+      "name": "message",
+      "anchor": "member-message",
+      "signature": "readonly message: string;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

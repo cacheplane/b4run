@@ -1,0 +1,47 @@
+{
+  "id": "@b4run/sdk#DefinedMemory",
+  "name": "DefinedMemory",
+  "importPath": "@b4run/sdk",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/DefinedMemory",
+  "file": "symbols/sdk/DefinedMemory.json",
+  "source": "packages/sdk/src/memory.ts",
+  "summary": "Represent a typed memory declaration.",
+  "typeOnly": true,
+  "importStatement": "import type { DefinedMemory } from \"@b4run/sdk\"",
+  "signatures": [
+    "export interface DefinedMemory<S extends z.ZodTypeAny = z.ZodTypeAny> {\n  readonly identity?: readonly string[];\n  readonly kind: \"semantic\" | \"episodic\" | \"procedural\" | \"reflection\";\n  readonly schema: S;\n  readonly scope: readonly MemoryScopeDimension[];\n}"
+  ],
+  "links": {
+    "MemoryScopeDimension": "/docs/api/sdk/MemoryScopeDimension"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "identity",
+      "anchor": "member-identity",
+      "signature": "readonly identity?: readonly string[];",
+      "description": "Identity keys for write reconciliation; defaults to [\"subject\",\"predicate\"] for semantic."
+    },
+    {
+      "name": "kind",
+      "anchor": "member-kind",
+      "signature": "readonly kind: \"semantic\" | \"episodic\" | \"procedural\" | \"reflection\";",
+      "description": ""
+    },
+    {
+      "name": "schema",
+      "anchor": "member-schema",
+      "signature": "readonly schema: S;",
+      "description": ""
+    },
+    {
+      "name": "scope",
+      "anchor": "member-scope",
+      "signature": "readonly scope: readonly MemoryScopeDimension[];",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

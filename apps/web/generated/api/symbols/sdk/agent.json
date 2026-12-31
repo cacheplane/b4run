@@ -1,0 +1,37 @@
+{
+  "id": "@b4run/sdk#agent",
+  "name": "agent",
+  "importPath": "@b4run/sdk",
+  "kind": "Function",
+  "href": "/docs/api/sdk/agent",
+  "file": "symbols/sdk/agent.json",
+  "source": "packages/sdk/src/agent.ts",
+  "summary": "Define an agent route with a model and a system prompt.",
+  "usage": "Declare an agent route.",
+  "typeOnly": false,
+  "importStatement": "import { agent } from \"@b4run/sdk\"",
+  "signatures": [
+    "export declare function agent<const Subagents extends SubagentMap = {}>(config: AgentConfig<Subagents>): B4Agent<Subagents>;"
+  ],
+  "links": {
+    "SubagentMap": "/docs/api/sdk/SubagentMap",
+    "AgentConfig": "/docs/api/sdk/AgentConfig",
+    "B4Agent": "/docs/api/sdk/B4Agent"
+  },
+  "parameters": [
+    {
+      "name": "config",
+      "optional": false,
+      "type": "AgentConfig<Subagents>",
+      "description": "Set the model and system prompt, then optionally configure tools, retries or subagents."
+    }
+  ],
+  "members": [],
+  "returns": "B4Agent<Subagents> — The agent definition to export from the route's `index.ts` file.",
+  "examples": [
+    "import { agent } from \"@b4run/sdk\"\n\nexport default agent({\n  model: \"gpt-5.4-mini\",\n  systemPrompt: \"Cite your sources when answering research questions.\",\n})"
+  ],
+  "throws": [
+    "An error if `maxOutputTokens` is not a positive safe integer."
+  ]
+}

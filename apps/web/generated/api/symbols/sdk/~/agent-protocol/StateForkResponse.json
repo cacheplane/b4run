@@ -1,0 +1,54 @@
+{
+  "id": "@b4run/sdk/agent-protocol#StateForkResponse",
+  "name": "StateForkResponse",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/~/agent-protocol/StateForkResponse",
+  "file": "symbols/sdk/~/agent-protocol/StateForkResponse.json",
+  "source": "packages/sdk/src/agent-protocol/metadata.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { StateForkResponse } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export interface StateForkResponse {\n  readonly [key: string]: unknown;\n  readonly id: number;\n  readonly meta?: B4ResponseMeta;\n  readonly result: B4StateForkResult;\n  readonly type: \"success\";\n}"
+  ],
+  "links": {
+    "B4StateForkResult": "/docs/api/sdk/~/agent-protocol/B4StateForkResult",
+    "B4ResponseMeta": "/docs/api/sdk/~/agent-protocol/B4ResponseMeta"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "IndexSignature",
+      "anchor": "member-IndexSignature",
+      "signature": "readonly [key: string]: unknown;",
+      "description": ""
+    },
+    {
+      "name": "id",
+      "anchor": "member-id",
+      "signature": "readonly id: number;",
+      "description": ""
+    },
+    {
+      "name": "meta",
+      "anchor": "member-meta",
+      "signature": "readonly meta?: B4ResponseMeta;",
+      "description": ""
+    },
+    {
+      "name": "result",
+      "anchor": "member-result",
+      "signature": "readonly result: B4StateForkResult;",
+      "description": ""
+    },
+    {
+      "name": "type",
+      "anchor": "member-type",
+      "signature": "readonly type: \"success\";",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

@@ -878,9 +878,11 @@ export async function assembleNativeFixtures(
 
   const packages = await readNativeWorkspacePackages(canonicalRepoRoot)
   const closure = deriveB4PackageClosure(NATIVE_DIRECT_B4_DEPENDENCIES, packages)
+  // Match the vercel-native job. Only workspace packages supply tarballs here.
+  // Source validation builds the website and examples separately.
   await runSuccessfulLocalCommand(options.runCommand, {
     executable: "corepack",
-    args: ["pnpm", "build"],
+    args: ["pnpm", "turbo", "run", "build", "--filter=./packages/*"],
     cwd: canonicalRepoRoot,
   })
 

@@ -1,0 +1,29 @@
+{
+  "id": "@b4run/memory#isoWeekKey",
+  "name": "isoWeekKey",
+  "importPath": "@b4run/memory",
+  "kind": "Function",
+  "href": "/docs/api/memory/isoWeekKey",
+  "file": "symbols/memory/isoWeekKey.json",
+  "source": "packages/memory/src/distill.ts",
+  "summary": "ISO-week key (UTC): \"<isoYear>-W<isoWeek>\", so a batch is one namespace-week.",
+  "usage": "Group an instant by ISO week.",
+  "typeOnly": false,
+  "importStatement": "import { isoWeekKey } from \"@b4run/memory\"",
+  "signatures": [
+    "export declare function isoWeekKey(iso: string): string;"
+  ],
+  "links": {},
+  "parameters": [
+    {
+      "name": "iso",
+      "optional": false,
+      "type": "string",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "string",
+  "examples": [],
+  "throws": []
+}

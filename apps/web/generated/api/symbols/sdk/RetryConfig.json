@@ -1,0 +1,34 @@
+{
+  "id": "@b4run/sdk#RetryConfig",
+  "name": "RetryConfig",
+  "importPath": "@b4run/sdk",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/RetryConfig",
+  "file": "symbols/sdk/RetryConfig.json",
+  "source": "packages/sdk/src/agent.ts",
+  "summary": "How an agent route retries a failed model call. Each model call in the tool loop retries on its own; B4.run never restarts the run, so tools don't run twice and streamed tokens are never sent again. See docs/retry.",
+  "usage": "Configure model-call retry attempts and delay.",
+  "typeOnly": true,
+  "importStatement": "import type { RetryConfig } from \"@b4run/sdk\"",
+  "signatures": [
+    "export interface RetryConfig {\n  readonly baseDelay?: number;\n  readonly maxAttempts?: number;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "baseDelay",
+      "anchor": "member-baseDelay",
+      "signature": "readonly baseDelay?: number;",
+      "description": "Milliseconds before the first retry of a capacity rate limit (a 429 with\nno `Retry-After`); doubles each retry, plus up to 500ms of jitter, capped\nat 10 seconds. Default `1000`. A 429 whose `Retry-After` is over 60\nseconds (LangChain waits out shorter ones itself) isn't retried: the\nerror surfaces at once, keeping the wait in `retryAfterMs`. LangChain's\nown backoff for other errors is fixed and doesn't read it."
+    },
+    {
+      "name": "maxAttempts",
+      "anchor": "member-maxAttempts",
+      "signature": "readonly maxAttempts?: number;",
+      "description": "Attempts per model call, counting the first. Default `3`; `1` sends each\ncall once. Becomes the chat model's `maxRetries` (`maxAttempts - 1`),\nwhich covers server errors, network errors and rate limits with a short\n`Retry-After`, and also caps B4.run's retries of a capacity rate limit.\nThe route's summarization model gets the same `maxRetries`."
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

@@ -1,0 +1,23 @@
+{
+  "id": "@b4run/memory#BROWSE_SORT_FIELDS",
+  "name": "BROWSE_SORT_FIELDS",
+  "importPath": "@b4run/memory",
+  "kind": "Variable",
+  "href": "/docs/api/memory/BROWSE_5fSORT_5fFIELDS",
+  "file": "symbols/memory/BROWSE_5fSORT_5fFIELDS.json",
+  "source": "packages/memory/src/browse-validate.ts",
+  "summary": "List supported sort fields.",
+  "typeOnly": false,
+  "importStatement": "import { BROWSE_SORT_FIELDS } from \"@b4run/memory\"",
+  "signatures": [
+    "export declare const BROWSE_SORT_FIELDS: readonly [\"updatedAt\", \"createdAt\", \"confidence\", \"namespace\", \"kind\", \"status\"];"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": [],
+  "aliases": [
+    "/docs/api/memory/~/browse/BROWSE_5fSORT_5fFIELDS"
+  ]
+}

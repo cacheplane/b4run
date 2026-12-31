@@ -1,0 +1,27 @@
+{
+  "id": "@b4run/sdk/agent-protocol#RunSseEvent",
+  "name": "RunSseEvent",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/RunSseEvent",
+  "file": "symbols/sdk/~/agent-protocol/RunSseEvent.json",
+  "source": "packages/sdk/src/agent-protocol/metadata.ts",
+  "summary": "SSE event name selects the public data shape; optional SSE id is a journal cursor.",
+  "typeOnly": true,
+  "importStatement": "import type { RunSseEvent } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type RunSseEvent = {\n    readonly event: \"metadata\";\n    readonly data: RunStreamMetadata;\n    readonly id?: string;\n} | {\n    readonly event: \"values\";\n    readonly data: Readonly<Record<string, unknown>>;\n    readonly id?: string;\n} | {\n    readonly event: \"messages\";\n    readonly data: B4Message;\n    readonly id?: string;\n} | {\n    readonly event: \"updates\";\n    readonly data: RunStreamUpdates;\n    readonly id?: string;\n} | {\n    readonly event: \"custom\";\n    readonly data: RunStreamCustom;\n    readonly id?: string;\n} | {\n    readonly event: \"end\";\n    readonly data: B4RunWaitResponse;\n    readonly id?: string;\n} | {\n    readonly event: \"error\";\n    readonly data: import(\"./errors.js\").B4ErrorResponse;\n    readonly id?: string;\n};"
+  ],
+  "links": {
+    "RunStreamMetadata": "/docs/api/sdk/~/agent-protocol/RunStreamMetadata",
+    "B4Message": "/docs/api/sdk/~/agent-protocol/B4Message",
+    "RunStreamUpdates": "/docs/api/sdk/~/agent-protocol/RunStreamUpdates",
+    "RunStreamCustom": "/docs/api/sdk/~/agent-protocol/RunStreamCustom",
+    "B4RunWaitResponse": "/docs/api/sdk/~/agent-protocol/B4RunWaitResponse",
+    "B4ErrorResponse": "/docs/api/sdk/~/agent-protocol/B4ErrorResponse"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

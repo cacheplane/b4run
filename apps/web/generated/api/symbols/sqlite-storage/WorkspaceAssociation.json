@@ -1,0 +1,48 @@
+{
+  "id": "@b4run/sqlite-storage#WorkspaceAssociation",
+  "name": "WorkspaceAssociation",
+  "importPath": "@b4run/sqlite-storage",
+  "kind": "Interface",
+  "href": "/docs/api/sqlite-storage/WorkspaceAssociation",
+  "file": "symbols/sqlite-storage/WorkspaceAssociation.json",
+  "source": "packages/sqlite-storage/src/workspace/association-store.ts",
+  "summary": "Describe creating, ready, deleting, or deleted state with its revision.",
+  "typeOnly": true,
+  "importStatement": "import type { WorkspaceAssociation } from \"@b4run/sqlite-storage\"",
+  "signatures": [
+    "export interface WorkspaceAssociation {\n  readonly intent: WorkspaceCreateIntent;\n  readonly ready?: ReadyWorkspace;\n  readonly revision: number;\n  readonly state: \"creating\" | \"ready\" | \"deleting\" | \"deleted\";\n}"
+  ],
+  "links": {
+    "WorkspaceCreateIntent": "/docs/api/workspace/WorkspaceCreateIntent",
+    "ReadyWorkspace": "/docs/api/workspace/ReadyWorkspace"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "intent",
+      "anchor": "member-intent",
+      "signature": "readonly intent: WorkspaceCreateIntent;",
+      "description": ""
+    },
+    {
+      "name": "ready",
+      "anchor": "member-ready",
+      "signature": "readonly ready?: ReadyWorkspace;",
+      "description": ""
+    },
+    {
+      "name": "revision",
+      "anchor": "member-revision",
+      "signature": "readonly revision: number;",
+      "description": ""
+    },
+    {
+      "name": "state",
+      "anchor": "member-state",
+      "signature": "readonly state: \"creating\" | \"ready\" | \"deleting\" | \"deleted\";",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

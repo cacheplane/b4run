@@ -1,0 +1,20 @@
+{
+  "id": "@b4run/sdk/agent-protocol#StoreSearchRequest",
+  "name": "StoreSearchRequest",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/StoreSearchRequest",
+  "file": "symbols/sdk/~/agent-protocol/StoreSearchRequest.json",
+  "source": "packages/sdk/src/agent-protocol/types.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { StoreSearchRequest } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type StoreSearchRequest = {\n    readonly namespace_prefix?: readonly string[] | null;\n    readonly filter?: {\n        readonly [key: string]: unknown;\n    } | null;\n    readonly limit?: number;\n    readonly offset?: number;\n    readonly [key: string]: unknown;\n};"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

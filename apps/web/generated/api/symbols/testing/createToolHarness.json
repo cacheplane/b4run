@@ -1,0 +1,38 @@
+{
+  "id": "@b4run/testing#createToolHarness",
+  "name": "createToolHarness",
+  "importPath": "@b4run/testing",
+  "kind": "Function",
+  "href": "/docs/api/testing/createToolHarness",
+  "file": "symbols/testing/createToolHarness.json",
+  "source": "packages/testing/src/tool-harness.ts",
+  "summary": "Create a tool harness.",
+  "typeOnly": false,
+  "importStatement": "import { createToolHarness } from \"@b4run/testing\"",
+  "signatures": [
+    "export declare function createToolHarness<I, O>(tool: (input: I, ctx: B4ToolContext) => Promise<O> | O, opts?: ToolHarnessOptions): Promise<ToolHarness<I, O>>;"
+  ],
+  "links": {
+    "B4ToolContext": "/docs/api/sdk/B4ToolContext",
+    "ToolHarnessOptions": "/docs/api/testing/ToolHarnessOptions",
+    "ToolHarness": "/docs/api/testing/ToolHarness"
+  },
+  "parameters": [
+    {
+      "name": "tool",
+      "optional": false,
+      "type": "(input: I, ctx: B4ToolContext) => Promise<O> | O",
+      "description": ""
+    },
+    {
+      "name": "opts",
+      "optional": true,
+      "type": "ToolHarnessOptions",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "Promise<ToolHarness<I, O>>",
+  "examples": [],
+  "throws": []
+}

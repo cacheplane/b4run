@@ -1,0 +1,23 @@
+{
+  "id": "@b4run/sdk/agent-protocol#RunStream",
+  "name": "RunStream",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/RunStream",
+  "file": "symbols/sdk/~/agent-protocol/RunStream.json",
+  "source": "packages/sdk/src/agent-protocol/types.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { RunStream } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type RunStream = RunCreate & {\n    readonly stream_mode?: StreamMode | readonly StreamMode[];\n    readonly [key: string]: unknown;\n};"
+  ],
+  "links": {
+    "RunCreate": "/docs/api/sdk/~/agent-protocol/RunCreate",
+    "StreamMode": "/docs/api/sdk/~/agent-protocol/StreamMode"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

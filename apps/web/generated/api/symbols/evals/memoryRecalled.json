@@ -1,0 +1,37 @@
+{
+  "id": "@b4run/evals#memoryRecalled",
+  "name": "memoryRecalled",
+  "importPath": "@b4run/evals",
+  "kind": "Function",
+  "href": "/docs/api/evals/memoryRecalled",
+  "file": "symbols/evals/memoryRecalled.json",
+  "source": "packages/evals/src/scorers.ts",
+  "summary": "Score 1 if every id in expectedIds appears in at least one recall tool result string; score 0 with a reason listing missing ids.",
+  "usage": "Score expected recalled IDs.",
+  "typeOnly": false,
+  "importStatement": "import { memoryRecalled } from \"@b4run/evals\"",
+  "signatures": [
+    "export declare function memoryRecalled(expectedIds: string[], opts?: {\n    threshold?: number;\n}): Scorer;"
+  ],
+  "links": {
+    "Scorer": "/docs/api/evals/Scorer"
+  },
+  "parameters": [
+    {
+      "name": "expectedIds",
+      "optional": false,
+      "type": "string[]",
+      "description": ""
+    },
+    {
+      "name": "opts",
+      "optional": true,
+      "type": "{\n    threshold?: number;\n}",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "Scorer",
+  "examples": [],
+  "throws": []
+}

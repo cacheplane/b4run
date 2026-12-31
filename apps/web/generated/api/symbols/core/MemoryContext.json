@@ -1,0 +1,92 @@
+{
+  "id": "@b4run/core#MemoryContext",
+  "name": "MemoryContext",
+  "importPath": "@b4run/core",
+  "kind": "Interface",
+  "href": "/docs/api/core/MemoryContext",
+  "file": "symbols/core/MemoryContext.json",
+  "source": "packages/core/src/capabilities/types.ts",
+  "summary": "Provide memory tool context.",
+  "typeOnly": true,
+  "importStatement": "import type { MemoryContext } from \"@b4run/core\"",
+  "signatures": [
+    "export interface MemoryContext {\n  readonly defined: {\n          readonly kind: MemoryKindLike;\n          readonly scope: readonly string[];\n          readonly identity?: readonly string[];\n      };\n  readonly embedder?: Embedder;\n  readonly indexMaxEntries?: number;\n  readonly namespace: string;\n  readonly now: () => string;\n  readonly schema?: unknown;\n  readonly store: MemoryStoreLike;\n  readonly unavailable?: string;\n  readonly validate: (data: unknown) => {\n          readonly ok: true;\n          readonly value: Record<string, unknown>;\n      } | {\n          readonly ok: false;\n          readonly errors: string;\n      };\n  readonly vector?: {\n          readonly weights?: {\n              readonly keyword?: number;\n              readonly vector?: number;\n          };\n          readonly rrfK?: number;\n          readonly vectorK?: number;\n          readonly recencyWeight?: number;\n          readonly confidenceWeight?: number;\n      };\n  readonly writes: MemoryWritesMode;\n}"
+  ],
+  "links": {
+    "MemoryStoreLike": "/docs/api/core/MemoryStoreLike",
+    "MemoryWritesMode": "/docs/api/core/MemoryWritesMode",
+    "MemoryKindLike": "/docs/api/core/MemoryKindLike",
+    "Embedder": "/docs/api/core/Embedder"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "defined",
+      "anchor": "member-defined",
+      "signature": "readonly defined: {\n        readonly kind: MemoryKindLike;\n        readonly scope: readonly string[];\n        readonly identity?: readonly string[];\n    };",
+      "description": ""
+    },
+    {
+      "name": "embedder",
+      "anchor": "member-embedder",
+      "signature": "readonly embedder?: Embedder;",
+      "description": "The resolved embedder when vector recall is enabled; the capability embeds\n writes + queries through it. Absent → keyword-only."
+    },
+    {
+      "name": "indexMaxEntries",
+      "anchor": "member-indexMaxEntries",
+      "signature": "readonly indexMaxEntries?: number;",
+      "description": ""
+    },
+    {
+      "name": "namespace",
+      "anchor": "member-namespace",
+      "signature": "readonly namespace: string;",
+      "description": ""
+    },
+    {
+      "name": "now",
+      "anchor": "member-now",
+      "signature": "readonly now: () => string;",
+      "description": ""
+    },
+    {
+      "name": "schema",
+      "anchor": "member-schema",
+      "signature": "readonly schema?: unknown;",
+      "description": "The route's defineMemory() zod schema — exposed as the `remember` tool's `data` shape so the model knows what to pass."
+    },
+    {
+      "name": "store",
+      "anchor": "member-store",
+      "signature": "readonly store: MemoryStoreLike;",
+      "description": ""
+    },
+    {
+      "name": "unavailable",
+      "anchor": "member-unavailable",
+      "signature": "readonly unavailable?: string;",
+      "description": "Set when a dimension the route's `memory.ts` declares has no value for\nthis request (no `user` for an anonymous caller, say): the reason, as the\nmodel should read it. The memory tools answer with it and the memory index\nis empty — the request never reads or writes a namespace it was not given."
+    },
+    {
+      "name": "validate",
+      "anchor": "member-validate",
+      "signature": "readonly validate: (data: unknown) => {\n        readonly ok: true;\n        readonly value: Record<string, unknown>;\n    } | {\n        readonly ok: false;\n        readonly errors: string;\n    };",
+      "description": ""
+    },
+    {
+      "name": "vector",
+      "anchor": "member-vector",
+      "signature": "readonly vector?: {\n        readonly weights?: {\n            readonly keyword?: number;\n            readonly vector?: number;\n        };\n        readonly rrfK?: number;\n        readonly vectorK?: number;\n        readonly recencyWeight?: number;\n        readonly confidenceWeight?: number;\n    };",
+      "description": "Hybrid recall tuning threaded through to the store's search. All fields\n optional/defaulted; absent → store defaults."
+    },
+    {
+      "name": "writes",
+      "anchor": "member-writes",
+      "signature": "readonly writes: MemoryWritesMode;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

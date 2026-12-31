@@ -1,0 +1,38 @@
+{
+  "id": "@b4run/ag-ui/copilotkit-runtime#createB4AgentRunner",
+  "name": "createB4AgentRunner",
+  "importPath": "@b4run/ag-ui/copilotkit-runtime",
+  "kind": "Function",
+  "href": "/docs/api/ag-ui/~/copilotkit-runtime/createB4AgentRunner",
+  "file": "symbols/ag-ui/~/copilotkit-runtime/createB4AgentRunner.json",
+  "source": "packages/ag-ui/src/copilotkit-runtime/createB4AgentRunner.ts",
+  "summary": "A CopilotKit runtime runner: an instance of a subclass of Base (pass CopilotKit's InMemoryAgentRunner) with connect served from B4's storage. @b4run/ag-ui never imports @copilotkit/runtime: the host supplies the class, so the runner always extends the copy the host's runtime uses. Runs are the base runner's (a run forwards to the route's agent and keeps the live tail in this process). connect always reads the thread's history from GET /threads/:uuid, so a reload, a restart or another instance restores the chat, its activity and any parked approval from the checkpoint. The read carries only what the configured fetch adds, so that fetch must carry the current caller's identity; the browser's headers on the connect request are never forwarded. Coordinated hosts use authorized journal notifications for live recovery. On standalone hosts while a run is live here, the history drops its open head and the runner appends this process's current run, from its RUN_STARTED, then passes the live events through as they arrive. A resumed run is appended from the parked run it answers, so the turn keeps its start. Limitation: when the parked run ran on another instance (it is not in this process's memory), the turn restores from the resume's RUN_STARTED only, until the next reload after the run ends.",
+  "usage": "`createB4AgentRunner(Base, options)` builds a CopilotKit runtime runner (`new CopilotRuntime({ agents, runner })`) from `Base`, CopilotKit's `InMemoryAgentRunner` class: an instance of a subclass that overrides only `connect`, so runs, `stop`, `isRunning` and the local-thread endpoints are the base runner's; `connect` replays `values.agui.events` from an authorized `GET /threads/:thread_id` native snapshot. Coordinated hosts follow the authorized Thread generation through settlement. A standalone host can join a run in the same process.",
+  "typeOnly": false,
+  "importStatement": "import { createB4AgentRunner } from \"@b4run/ag-ui/copilotkit-runtime\"",
+  "signatures": [
+    "export declare function createB4AgentRunner<R extends B4AgentRunnerBase>(Base: new () => R, options: B4AgentRunnerOptions): R;"
+  ],
+  "links": {
+    "B4AgentRunnerBase": "/docs/api/ag-ui/~/copilotkit-runtime/B4AgentRunnerBase",
+    "B4AgentRunnerOptions": "/docs/api/ag-ui/~/copilotkit-runtime/B4AgentRunnerOptions"
+  },
+  "parameters": [
+    {
+      "name": "Base",
+      "optional": false,
+      "type": "new () => R",
+      "description": ""
+    },
+    {
+      "name": "options",
+      "optional": false,
+      "type": "B4AgentRunnerOptions",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "R",
+  "examples": [],
+  "throws": []
+}

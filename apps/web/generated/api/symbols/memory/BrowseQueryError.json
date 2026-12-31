@@ -1,0 +1,37 @@
+{
+  "id": "@b4run/memory#BrowseQueryError",
+  "name": "BrowseQueryError",
+  "importPath": "@b4run/memory",
+  "kind": "Class",
+  "href": "/docs/api/memory/BrowseQueryError",
+  "file": "symbols/memory/BrowseQueryError.json",
+  "source": "packages/memory/src/browse-validate.ts",
+  "summary": "Every rejection this module raises. The Inspector maps it to 400 {error}; the stores let it propagate, so a bad query fails loudly instead of silently matching zero rows.",
+  "usage": "Report invalid browse input.",
+  "typeOnly": false,
+  "importStatement": "import { BrowseQueryError } from \"@b4run/memory\"",
+  "signatures": [
+    "export declare class BrowseQueryError extends Error {\n  constructor(message: string, code?: string);\n  readonly code: string;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "constructor",
+      "anchor": "member-constructor",
+      "signature": "constructor(message: string, code?: string);",
+      "description": "Constructs a new instance of the `BrowseQueryError` class"
+    },
+    {
+      "name": "code",
+      "anchor": "member-code",
+      "signature": "readonly code: string;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": [],
+  "aliases": [
+    "/docs/api/memory/~/browse/BrowseQueryError"
+  ]
+}

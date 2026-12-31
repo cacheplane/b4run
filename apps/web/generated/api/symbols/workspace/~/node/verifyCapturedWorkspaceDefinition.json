@@ -1,0 +1,30 @@
+{
+  "id": "@b4run/workspace/node#verifyCapturedWorkspaceDefinition",
+  "name": "verifyCapturedWorkspaceDefinition",
+  "importPath": "@b4run/workspace/node",
+  "kind": "Function",
+  "href": "/docs/api/workspace/~/node/verifyCapturedWorkspaceDefinition",
+  "file": "symbols/workspace/~/node/verifyCapturedWorkspaceDefinition.json",
+  "source": "packages/workspace/src/managed-workspace-node.ts",
+  "summary": "Validate and freeze a captured definition.",
+  "typeOnly": false,
+  "importStatement": "import { verifyCapturedWorkspaceDefinition } from \"@b4run/workspace/node\"",
+  "signatures": [
+    "export declare function verifyCapturedWorkspaceDefinition(value: unknown): CapturedWorkspaceDefinition;"
+  ],
+  "links": {
+    "CapturedWorkspaceDefinition": "/docs/api/workspace/CapturedWorkspaceDefinition"
+  },
+  "parameters": [
+    {
+      "name": "value",
+      "optional": false,
+      "type": "unknown",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "CapturedWorkspaceDefinition",
+  "examples": [],
+  "throws": []
+}

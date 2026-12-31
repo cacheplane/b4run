@@ -1,0 +1,28 @@
+{
+  "id": "@b4run/workspace/node#verifyImageReference",
+  "name": "verifyImageReference",
+  "importPath": "@b4run/workspace/node",
+  "kind": "Function",
+  "href": "/docs/api/workspace/~/node/verifyImageReference",
+  "file": "symbols/workspace/~/node/verifyImageReference.json",
+  "source": "packages/workspace/src/thread-sandbox.ts",
+  "summary": "Validate an image reference a thread names; flag-like references are refused.",
+  "typeOnly": false,
+  "importStatement": "import { verifyImageReference } from \"@b4run/workspace/node\"",
+  "signatures": [
+    "export declare function verifyImageReference(value: unknown): string;"
+  ],
+  "links": {},
+  "parameters": [
+    {
+      "name": "value",
+      "optional": false,
+      "type": "unknown",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "string",
+  "examples": [],
+  "throws": []
+}

@@ -1,0 +1,21 @@
+{
+  "id": "@b4run/sdk#B4Register",
+  "name": "B4Register",
+  "importPath": "@b4run/sdk",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/B4Register",
+  "file": "symbols/sdk/B4Register.json",
+  "source": "packages/sdk/src/auth.ts",
+  "summary": "Type registry the app's generated types augment. With a src/auth.ts, b4 typegen declares principal here as the type its authenticate resolves to, so ctx.principal in a tool is the app's own principal type.",
+  "usage": "Declare app types the SDK reads; `b4 typegen` adds `principal`.",
+  "typeOnly": true,
+  "importStatement": "import type { B4Register } from \"@b4run/sdk\"",
+  "signatures": [
+    "export interface B4Register {\n\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

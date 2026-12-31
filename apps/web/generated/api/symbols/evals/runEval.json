@@ -1,0 +1,38 @@
+{
+  "id": "@b4run/evals#runEval",
+  "name": "runEval",
+  "importPath": "@b4run/evals",
+  "kind": "Function",
+  "href": "/docs/api/evals/runEval",
+  "file": "symbols/evals/runEval.json",
+  "source": "packages/evals/src/run-eval.ts",
+  "summary": "Run and score an eval definition.",
+  "typeOnly": false,
+  "importStatement": "import { runEval } from \"@b4run/evals\"",
+  "signatures": [
+    "export declare function runEval(def: EvalDefinition, options: RunEvalOptions): Promise<EvalReport>;"
+  ],
+  "links": {
+    "EvalDefinition": "/docs/api/evals/EvalDefinition",
+    "RunEvalOptions": "/docs/api/evals/RunEvalOptions",
+    "EvalReport": "/docs/api/evals/EvalReport"
+  },
+  "parameters": [
+    {
+      "name": "def",
+      "optional": false,
+      "type": "EvalDefinition",
+      "description": ""
+    },
+    {
+      "name": "options",
+      "optional": false,
+      "type": "RunEvalOptions",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "Promise<EvalReport>",
+  "examples": [],
+  "throws": []
+}

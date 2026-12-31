@@ -1,0 +1,33 @@
+{
+  "id": "@b4run/testing#SubagentEvent",
+  "name": "SubagentEvent",
+  "importPath": "@b4run/testing",
+  "kind": "Interface",
+  "href": "/docs/api/testing/SubagentEvent",
+  "file": "symbols/testing/SubagentEvent.json",
+  "source": "packages/testing/src/run-result.ts",
+  "summary": "Describe a subagent event.",
+  "typeOnly": true,
+  "importStatement": "import type { SubagentEvent } from \"@b4run/testing\"",
+  "signatures": [
+    "export interface SubagentEvent {\n  readonly data: Record<string, unknown>;\n  readonly type: string;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "data",
+      "anchor": "member-data",
+      "signature": "readonly data: Record<string, unknown>;",
+      "description": ""
+    },
+    {
+      "name": "type",
+      "anchor": "member-type",
+      "signature": "readonly type: string;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

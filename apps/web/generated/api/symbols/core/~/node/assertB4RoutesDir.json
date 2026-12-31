@@ -1,0 +1,34 @@
+{
+  "id": "@b4run/core/node#assertB4RoutesDir",
+  "name": "assertB4RoutesDir",
+  "importPath": "@b4run/core/node",
+  "kind": "Function",
+  "href": "/docs/api/core/~/node/assertB4RoutesDir",
+  "file": "symbols/core/~/node/assertB4RoutesDir.json",
+  "source": "packages/core/src/discovery/find-b4-app.ts",
+  "summary": "Validate the routes directory.",
+  "typeOnly": false,
+  "importStatement": "import { assertB4RoutesDir } from \"@b4run/core/node\"",
+  "signatures": [
+    "export declare function assertB4RoutesDir(appRoot: string, routesDir?: string): Promise<void>;"
+  ],
+  "links": {},
+  "parameters": [
+    {
+      "name": "appRoot",
+      "optional": false,
+      "type": "string",
+      "description": ""
+    },
+    {
+      "name": "routesDir",
+      "optional": true,
+      "type": "string",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "Promise<void>",
+  "examples": [],
+  "throws": []
+}

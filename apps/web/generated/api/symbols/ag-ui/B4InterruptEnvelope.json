@@ -1,0 +1,82 @@
+{
+  "id": "@b4run/ag-ui#B4InterruptEnvelope",
+  "name": "B4InterruptEnvelope",
+  "importPath": "@b4run/ag-ui",
+  "kind": "Interface",
+  "href": "/docs/api/ag-ui/B4InterruptEnvelope",
+  "file": "symbols/ag-ui/B4InterruptEnvelope.json",
+  "source": "packages/ag-ui/src/interrupts.ts",
+  "summary": "The interrupt envelope B4.run's capabilities emit inside an interrupt chunk (entry.value from LangGraph). Always carries interruptId; other keys are capability-specific and preserved verbatim.",
+  "usage": "Describe a B4.run interrupt payload.",
+  "typeOnly": true,
+  "importStatement": "import type { B4InterruptEnvelope } from \"@b4run/ag-ui\"",
+  "signatures": [
+    "export interface B4InterruptEnvelope {\n  readonly [key: string]: unknown;\n  readonly allowAlways?: boolean;\n  readonly callId?: string;\n  readonly detail?: Readonly<Record<string, unknown>>;\n  readonly interruptId: string;\n  readonly kind?: string;\n  readonly message?: string;\n  readonly step?: {\n          readonly icon?: string;\n          readonly label?: string;\n      };\n  readonly toolCallId?: string;\n  readonly type?: string;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "IndexSignature",
+      "anchor": "member-IndexSignature",
+      "signature": "readonly [key: string]: unknown;",
+      "description": ""
+    },
+    {
+      "name": "allowAlways",
+      "anchor": "member-allowAlways",
+      "signature": "readonly allowAlways?: boolean;",
+      "description": "`false` on a tool prompt that must ask every call: no \"always\" answer."
+    },
+    {
+      "name": "callId",
+      "anchor": "member-callId",
+      "signature": "readonly callId?: string;",
+      "description": ""
+    },
+    {
+      "name": "detail",
+      "anchor": "member-detail",
+      "signature": "readonly detail?: Readonly<Record<string, unknown>>;",
+      "description": ""
+    },
+    {
+      "name": "interruptId",
+      "anchor": "member-interruptId",
+      "signature": "readonly interruptId: string;",
+      "description": ""
+    },
+    {
+      "name": "kind",
+      "anchor": "member-kind",
+      "signature": "readonly kind?: string;",
+      "description": ""
+    },
+    {
+      "name": "message",
+      "anchor": "member-message",
+      "signature": "readonly message?: string;",
+      "description": ""
+    },
+    {
+      "name": "step",
+      "anchor": "member-step",
+      "signature": "readonly step?: {\n        readonly icon?: string;\n        readonly label?: string;\n    };",
+      "description": "How the gated call reads while it runs — its tool's `display.icon` and\n`display.running` label, as the runtime streamed them in the call's\n`running` `b4.step`. Present when the tool has a display; a thread restored\nfrom the checkpoint reads the parked call's label from here."
+    },
+    {
+      "name": "toolCallId",
+      "anchor": "member-toolCallId",
+      "signature": "readonly toolCallId?: string;",
+      "description": ""
+    },
+    {
+      "name": "type",
+      "anchor": "member-type",
+      "signature": "readonly type?: string;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

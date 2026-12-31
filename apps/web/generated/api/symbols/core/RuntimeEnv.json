@@ -1,0 +1,24 @@
+{
+  "id": "@b4run/core#RuntimeEnv",
+  "name": "RuntimeEnv",
+  "importPath": "@b4run/core",
+  "kind": "TypeAlias",
+  "href": "/docs/api/core/RuntimeEnv",
+  "file": "symbols/core/RuntimeEnv.json",
+  "source": "packages/core/src/runtime-env.ts",
+  "summary": "A read-only view of environment variables.",
+  "usage": "Describe seeded runtime environment values.",
+  "typeOnly": true,
+  "importStatement": "import type { RuntimeEnv } from \"@b4run/core\"",
+  "signatures": [
+    "export type RuntimeEnv = Readonly<Record<string, string | undefined>>;"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": [],
+  "aliases": [
+    "/docs/api/cli/~/fetch/RuntimeEnv"
+  ]
+}

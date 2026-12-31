@@ -1,0 +1,20 @@
+{
+  "id": "@b4run/sdk/agent-protocol#StreamingNamespace",
+  "name": "StreamingNamespace",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/StreamingNamespace",
+  "file": "symbols/sdk/~/agent-protocol/StreamingNamespace.json",
+  "source": "packages/sdk/src/agent-protocol/types.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { StreamingNamespace } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type StreamingNamespace = readonly string[];"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

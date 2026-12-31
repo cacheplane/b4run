@@ -47,52 +47,31 @@ Live permission parks still require their existing authorized resume. See
 
 ### `@b4run/langgraph`
 
-| Export | Responsibility |
-|---|---|
-| `defineEntry` | Validate and return a graph-or-workflow route module unchanged. |
-| `graphAdapter` | Execute callable graphs or objects with `invoke(input)`. |
-| `workflowAdapter` | Execute callable workflow entries. |
-| `GraphRouteModule` | Describe a module with a `graph` entry. |
-| `NormalizedRouteModule` | Describe the normalized kind, entry, and config. |
-| `normalizeRouteModule` | Validate and normalize either route-module form. |
-| `RouteConfig` | Re-export the [SDK-owned route configuration](/docs/api/sdk#routeconfig). |
-| `RouteKind` | Re-export the SDK-owned `agent`, `chain`, `graph`, or `workflow` kind. |
-| `RouteModule` | Unite graph and workflow route-module forms. |
-| `WorkflowRouteModule` | Describe a module with a `workflow` entry. |
-| `RuntimeContext` | Re-export the [SDK-owned runtime context](/docs/api/sdk). |
-| `RuntimeTool` | Re-export the SDK-owned callable tool contract. |
+{/* api-exports: @b4run/langgraph */}
+
+[Browse exports](#api-exports)
 
 `ToolRegistry` lives in a private implementation module and is not exported.
 
 ### `@b4run/langgraph/define-entry`
 
-| Export | Responsibility |
-|---|---|
-| `defineEntry` | Validate and preserve one route-module object. |
+{/* api-exports: @b4run/langgraph/define-entry */}
+
+[Browse exports](/docs/api/langgraph/~/define-entry)
 
 ### `@b4run/langgraph/route-module`
 
-| Export | Responsibility |
-|---|---|
-| `GraphRouteModule` | Describe a module with a `graph` entry. |
-| `NormalizedRouteModule` | Describe the normalized kind, entry, and config. |
-| `normalizeRouteModule` | Produce a normalized route module. |
-| `assertExactlyOneEntry` | Assert the runtime graph/workflow exclusivity rule. |
-| `RouteConfig` | Re-export the SDK-owned route configuration. |
-| `RouteKind` | Re-export the SDK-owned route kind. |
-| `RouteModule` | Unite graph and workflow module forms. |
-| `WorkflowRouteModule` | Describe a module with a `workflow` entry. |
+{/* api-exports: @b4run/langgraph/route-module */}
+
+[Browse exports](/docs/api/langgraph/~/route-module)
 
 The route-module subpath exposes only its published normalization and route-module contracts.
 
 ### `@b4run/langgraph/ui`
 
-| Export | Responsibility |
-|---|---|
-| `emitToolStep` | Dispatch a normalized v1 `b4.step` custom event. |
-| `toolStepMiddleware` | Wrap tool execution and persist its settled step. |
-| `ToolStepDisplay` | Describe optional labels, icon and sources. |
-| `ToolStepMiddlewareOptions` | Map tool names to display callbacks. |
+{/* api-exports: @b4run/langgraph/ui */}
+
+[Browse exports](/docs/api/langgraph/~/ui)
 
 ## Key contracts
 

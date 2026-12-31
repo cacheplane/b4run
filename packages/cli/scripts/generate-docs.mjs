@@ -1,9 +1,11 @@
 // Generates packages/cli/docs/ from the website MDX so the docs ship with the
 // installed CLI, version-matched. Run during the CLI build (after tsc emits
 // dist/, which this script imports). Reads only static source files.
+
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { dirname, join, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
+import { topicMarkdown } from "../../../apps/web/lib/api/markdown.mjs"
 
 import {
   buildReadme,
@@ -41,7 +43,7 @@ const topics = pages.map(({ slug, label }) => {
   }
   const outRel = sourceRel.replace(/\.mdx$/, ".md")
   const raw = readFileSync(sourcePath, "utf8")
-  const md = mdxToMarkdown(raw)
+  const md = topicMarkdown(`/docs/${slug}`, mdxToMarkdown(raw))
   const outPath = join(outDir, outRel)
   mkdirSync(dirname(outPath), { recursive: true })
   writeFileSync(outPath, md)

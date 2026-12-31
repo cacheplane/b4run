@@ -1,0 +1,37 @@
+{
+  "id": "@b4run/sdk#readToolStep",
+  "name": "readToolStep",
+  "importPath": "@b4run/sdk",
+  "kind": "Function",
+  "href": "/docs/api/sdk/readToolStep",
+  "file": "symbols/sdk/readToolStep.json",
+  "source": "packages/sdk/src/tool-step.ts",
+  "summary": "Reads a v1 step, a legacy B4StepEventValue or a legacy PersistedStep into the v1 shape. Returns undefined for a non-record, a value with no string status, or a v other than 1 (another major version is no step; a value with no v is legacy). An unknown status string yields a step without status. Unknown fields are ignored. toolCallId is the fallback id for the step.",
+  "usage": "Normalize a `b4.step` value (legacy shapes included) to a step; an unknown status is dropped, and an unusable value returns undefined.",
+  "typeOnly": false,
+  "importStatement": "import { readToolStep } from \"@b4run/sdk\"",
+  "signatures": [
+    "export declare function readToolStep(value: unknown, toolCallId?: string): B4ToolStepRead | undefined;"
+  ],
+  "links": {
+    "B4ToolStepRead": "/docs/api/sdk/B4ToolStepRead"
+  },
+  "parameters": [
+    {
+      "name": "value",
+      "optional": false,
+      "type": "unknown",
+      "description": ""
+    },
+    {
+      "name": "toolCallId",
+      "optional": true,
+      "type": "string",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "B4ToolStepRead | undefined",
+  "examples": [],
+  "throws": []
+}

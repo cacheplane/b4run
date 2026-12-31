@@ -1,0 +1,23 @@
+{
+  "id": "@b4run/sdk/agent-protocol#B4RunSearchRequest",
+  "name": "B4RunSearchRequest",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/B4RunSearchRequest",
+  "file": "symbols/sdk/~/agent-protocol/B4RunSearchRequest.json",
+  "source": "packages/sdk/src/agent-protocol/metadata.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { B4RunSearchRequest } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type B4RunSearchRequest = import(\"./types.js\").RunSearchRequest & {\n    readonly metadata?: Readonly<Record<string, unknown>> | OperationLookupSelectors;\n};"
+  ],
+  "links": {
+    "RunSearchRequest": "/docs/api/sdk/~/agent-protocol/RunSearchRequest",
+    "OperationLookupSelectors": "/docs/api/sdk/~/agent-protocol/OperationLookupSelectors"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

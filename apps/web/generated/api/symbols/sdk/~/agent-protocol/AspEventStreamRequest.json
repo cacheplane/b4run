@@ -1,0 +1,24 @@
+{
+  "id": "@b4run/sdk/agent-protocol#AspEventStreamRequest",
+  "name": "AspEventStreamRequest",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/AspEventStreamRequest",
+  "file": "symbols/sdk/~/agent-protocol/AspEventStreamRequest.json",
+  "source": "packages/sdk/src/agent-protocol/types.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { AspEventStreamRequest } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type AspEventStreamRequest = {\n    readonly channels: readonly [AspChannel, ...AspChannel[]];\n    readonly namespaces?: readonly AspNamespace[];\n    readonly depth?: number;\n    readonly since?: Aspjs_uint;\n    readonly [key: string]: unknown;\n};"
+  ],
+  "links": {
+    "AspChannel": "/docs/api/sdk/~/agent-protocol/AspChannel",
+    "AspNamespace": "/docs/api/sdk/~/agent-protocol/AspNamespace",
+    "Aspjs_uint": "/docs/api/sdk/~/agent-protocol/Aspjs_5fuint"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

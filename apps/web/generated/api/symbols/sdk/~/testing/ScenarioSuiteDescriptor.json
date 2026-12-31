@@ -1,0 +1,35 @@
+{
+  "id": "@b4run/sdk/testing#ScenarioSuiteDescriptor",
+  "name": "ScenarioSuiteDescriptor",
+  "importPath": "@b4run/sdk/testing",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/~/testing/ScenarioSuiteDescriptor",
+  "file": "symbols/sdk/~/testing/ScenarioSuiteDescriptor.json",
+  "source": "packages/sdk/src/testing/scenario-types.ts",
+  "summary": "Represent a completed scenario suite.",
+  "typeOnly": true,
+  "importStatement": "import type { ScenarioSuiteDescriptor } from \"@b4run/sdk/testing\"",
+  "signatures": [
+    "export interface ScenarioSuiteDescriptor {\n  readonly route: string;\n  readonly scenarios: readonly ScenarioDescriptor[];\n}"
+  ],
+  "links": {
+    "ScenarioDescriptor": "/docs/api/sdk/~/testing/ScenarioDescriptor"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "route",
+      "anchor": "member-route",
+      "signature": "readonly route: string;",
+      "description": ""
+    },
+    {
+      "name": "scenarios",
+      "anchor": "member-scenarios",
+      "signature": "readonly scenarios: readonly ScenarioDescriptor[];",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

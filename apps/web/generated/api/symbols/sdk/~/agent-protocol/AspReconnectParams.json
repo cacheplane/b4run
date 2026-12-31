@@ -1,0 +1,20 @@
+{
+  "id": "@b4run/sdk/agent-protocol#AspReconnectParams",
+  "name": "AspReconnectParams",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/AspReconnectParams",
+  "file": "symbols/sdk/~/agent-protocol/AspReconnectParams.json",
+  "source": "packages/sdk/src/agent-protocol/types.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { AspReconnectParams } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type AspReconnectParams = {\n    readonly runId: string;\n    readonly lastEventId?: string;\n    readonly subscriptions?: readonly string[];\n    readonly [key: string]: unknown;\n};"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

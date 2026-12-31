@@ -1,0 +1,41 @@
+{
+  "id": "@b4run/core#ExtractedToolSchema",
+  "name": "ExtractedToolSchema",
+  "importPath": "@b4run/core",
+  "kind": "Interface",
+  "href": "/docs/api/core/ExtractedToolSchema",
+  "file": "symbols/core/ExtractedToolSchema.json",
+  "source": "packages/core/src/types.ts",
+  "summary": "Describe one extracted JSON tool schema.",
+  "typeOnly": true,
+  "importStatement": "import type { ExtractedToolSchema } from \"@b4run/core\"",
+  "signatures": [
+    "export interface ExtractedToolSchema {\n  readonly description: string;\n  readonly name: string;\n  readonly parameters: {\n          readonly type: \"object\";\n          readonly properties: Record<string, JsonSchemaProperty>;\n          readonly required: readonly string[];\n          readonly additionalProperties: false;\n      };\n}"
+  ],
+  "links": {
+    "JsonSchemaProperty": "/docs/api/core/JsonSchemaProperty"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "description",
+      "anchor": "member-description",
+      "signature": "readonly description: string;",
+      "description": ""
+    },
+    {
+      "name": "name",
+      "anchor": "member-name",
+      "signature": "readonly name: string;",
+      "description": ""
+    },
+    {
+      "name": "parameters",
+      "anchor": "member-parameters",
+      "signature": "readonly parameters: {\n        readonly type: \"object\";\n        readonly properties: Record<string, JsonSchemaProperty>;\n        readonly required: readonly string[];\n        readonly additionalProperties: false;\n    };",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

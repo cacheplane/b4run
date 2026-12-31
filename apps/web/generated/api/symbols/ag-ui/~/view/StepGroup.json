@@ -1,0 +1,47 @@
+{
+  "id": "@b4run/ag-ui/view#StepGroup",
+  "name": "StepGroup",
+  "importPath": "@b4run/ag-ui/view",
+  "kind": "Interface",
+  "href": "/docs/api/ag-ui/~/view/StepGroup",
+  "file": "symbols/ag-ui/~/view/StepGroup.json",
+  "source": "packages/ag-ui/src/view/labels.ts",
+  "summary": "A run of merged tool steps and its label.",
+  "typeOnly": true,
+  "importStatement": "import type { StepGroup } from \"@b4run/ag-ui/view\"",
+  "signatures": [
+    "export interface StepGroup {\n  readonly kind: \"group\";\n  readonly label: string;\n  readonly name: string;\n  readonly steps: readonly ToolStep[];\n}"
+  ],
+  "links": {
+    "ToolStep": "/docs/api/ag-ui/~/view/ToolStep"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "kind",
+      "anchor": "member-kind",
+      "signature": "readonly kind: \"group\";",
+      "description": ""
+    },
+    {
+      "name": "label",
+      "anchor": "member-label",
+      "signature": "readonly label: string;",
+      "description": ""
+    },
+    {
+      "name": "name",
+      "anchor": "member-name",
+      "signature": "readonly name: string;",
+      "description": ""
+    },
+    {
+      "name": "steps",
+      "anchor": "member-steps",
+      "signature": "readonly steps: readonly ToolStep[];",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

@@ -1,0 +1,22 @@
+{
+  "id": "@b4run/sdk/agent-protocol#ThreadSearchRequest",
+  "name": "ThreadSearchRequest",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/ThreadSearchRequest",
+  "file": "symbols/sdk/~/agent-protocol/ThreadSearchRequest.json",
+  "source": "packages/sdk/src/agent-protocol/types.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { ThreadSearchRequest } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type ThreadSearchRequest = {\n    readonly metadata?: {\n        readonly [key: string]: unknown;\n    };\n    readonly values?: {\n        readonly [key: string]: unknown;\n    };\n    readonly status?: ThreadStatus;\n    readonly limit?: number;\n    readonly offset?: number;\n    readonly [key: string]: unknown;\n};"
+  ],
+  "links": {
+    "ThreadStatus": "/docs/api/sdk/~/agent-protocol/ThreadStatus"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

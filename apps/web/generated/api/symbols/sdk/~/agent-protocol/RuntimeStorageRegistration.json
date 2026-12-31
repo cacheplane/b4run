@@ -1,0 +1,23 @@
+{
+  "id": "@b4run/sdk/agent-protocol#RuntimeStorageRegistration",
+  "name": "RuntimeStorageRegistration",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/RuntimeStorageRegistration",
+  "file": "symbols/sdk/~/agent-protocol/RuntimeStorageRegistration.json",
+  "source": "packages/sdk/src/agent-protocol/storage.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { RuntimeStorageRegistration } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type RuntimeStorageRegistration = (options: RuntimeStorageRegistrationOptions) => RuntimeStorageInstallation;"
+  ],
+  "links": {
+    "RuntimeStorageRegistrationOptions": "/docs/api/sdk/~/agent-protocol/RuntimeStorageRegistrationOptions",
+    "RuntimeStorageInstallation": "/docs/api/sdk/~/agent-protocol/RuntimeStorageInstallation"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

@@ -1,0 +1,24 @@
+{
+  "id": "@b4run/sdk/agent-protocol#AspUpdatesEvent",
+  "name": "AspUpdatesEvent",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/AspUpdatesEvent",
+  "file": "symbols/sdk/~/agent-protocol/AspUpdatesEvent.json",
+  "source": "packages/sdk/src/agent-protocol/types.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { AspUpdatesEvent } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type AspUpdatesEvent = {\n    readonly method: \"updates\";\n    readonly params: {\n        readonly namespace: AspNamespace;\n        readonly timestamp: AspTimestamp;\n        readonly data: AspUpdatesData;\n    };\n};"
+  ],
+  "links": {
+    "AspNamespace": "/docs/api/sdk/~/agent-protocol/AspNamespace",
+    "AspTimestamp": "/docs/api/sdk/~/agent-protocol/AspTimestamp",
+    "AspUpdatesData": "/docs/api/sdk/~/agent-protocol/AspUpdatesData"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

@@ -1,0 +1,106 @@
+{
+  "id": "@b4run/core#BrowseQueryLike",
+  "name": "BrowseQueryLike",
+  "importPath": "@b4run/core",
+  "kind": "Interface",
+  "href": "/docs/api/core/BrowseQueryLike",
+  "file": "symbols/core/BrowseQueryLike.json",
+  "source": "packages/core/src/capabilities/types.ts",
+  "summary": "Structural mirror of @b4run/memory's BrowseQuery. Named (not inlined on MemoryStoreLike.browse) so drift is a one-line diff instead of an invisible parameter tweak, and so the parity tripwire can compare it directly — see packages/testing/test/memory-contract-parity.contract.ts for why comparing the STORE types is not enough. Keep in lockstep with packages/memory/src/types.ts.",
+  "usage": "Define a memory browse query boundary.",
+  "typeOnly": true,
+  "importStatement": "import type { BrowseQueryLike } from \"@b4run/core\"",
+  "signatures": [
+    "export interface BrowseQueryLike {\n  readonly cursor?: string;\n  readonly filters?: readonly BrowseFilterLike[];\n  readonly kind?: MemoryKindLike | readonly MemoryKindLike[];\n  readonly limit?: number;\n  readonly namespace?: string;\n  readonly namespacePrefix?: string;\n  readonly now?: string;\n  readonly offset?: number;\n  readonly orderBy?: readonly BrowseSortEntryLike[];\n  readonly since?: string;\n  readonly sourceType?: MemorySourceTypeLike;\n  readonly status?: MemoryStatusLike | readonly MemoryStatusLike[];\n  readonly until?: string;\n}"
+  ],
+  "links": {
+    "MemoryStatusLike": "/docs/api/core/MemoryStatusLike",
+    "MemoryKindLike": "/docs/api/core/MemoryKindLike",
+    "MemorySourceTypeLike": "/docs/api/core/MemorySourceTypeLike",
+    "BrowseFilterLike": "/docs/api/core/BrowseFilterLike",
+    "BrowseSortEntryLike": "/docs/api/core/BrowseSortEntryLike"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "cursor",
+      "anchor": "member-cursor",
+      "signature": "readonly cursor?: string;",
+      "description": "Opaque continuation from a prior `BrowsePageLike`. It belongs to the query that\n produced it: the store recomputes the fingerprint and rejects a mismatch — `now`\n included, so a caller walking pages must hold ONE `now` for the whole walk."
+    },
+    {
+      "name": "filters",
+      "anchor": "member-filters",
+      "signature": "readonly filters?: readonly BrowseFilterLike[];",
+      "description": "AND-combined normalized predicates: at most one per `field`, at most 8 in total,\n both enforced. The `status`/`kind`/`content`/`namespace` arms are evaluated;\n `confidence` and `updatedAt` are rejected rather than ignored."
+    },
+    {
+      "name": "kind",
+      "anchor": "member-kind",
+      "signature": "readonly kind?: MemoryKindLike | readonly MemoryKindLike[];",
+      "description": "One kind, or a set matching any of them; an empty set matches nothing."
+    },
+    {
+      "name": "limit",
+      "anchor": "member-limit",
+      "signature": "readonly limit?: number;",
+      "description": ""
+    },
+    {
+      "name": "namespace",
+      "anchor": "member-namespace",
+      "signature": "readonly namespace?: string;",
+      "description": "EXACT namespace. Distinct from `namespacePrefix`: byte-exact, case-sensitive, no\n prefix semantics. ANDed with everything else, `namespacePrefix` included."
+    },
+    {
+      "name": "namespacePrefix",
+      "anchor": "member-namespacePrefix",
+      "signature": "readonly namespacePrefix?: string;",
+      "description": ""
+    },
+    {
+      "name": "now",
+      "anchor": "member-now",
+      "signature": "readonly now?: string;",
+      "description": "When supplied, rows with expiresAt <= now are excluded (matches search's `now`)."
+    },
+    {
+      "name": "offset",
+      "anchor": "member-offset",
+      "signature": "readonly offset?: number;",
+      "description": ""
+    },
+    {
+      "name": "orderBy",
+      "anchor": "member-orderBy",
+      "signature": "readonly orderBy?: readonly BrowseSortEntryLike[];",
+      "description": "Applied in order, always terminated store-side by an `id ASC` tie-break so every\n window is deterministic. Absent or empty = `updatedAt DESC`."
+    },
+    {
+      "name": "since",
+      "anchor": "member-since",
+      "signature": "readonly since?: string;",
+      "description": "ISO lower bound (inclusive) on COALESCE(effectiveAt, createdAt)."
+    },
+    {
+      "name": "sourceType",
+      "anchor": "member-sourceType",
+      "signature": "readonly sourceType?: MemorySourceTypeLike;",
+      "description": ""
+    },
+    {
+      "name": "status",
+      "anchor": "member-status",
+      "signature": "readonly status?: MemoryStatusLike | readonly MemoryStatusLike[];",
+      "description": "One status, or a set matching any of them. An EMPTY set matches NOTHING —\n \"any of none\" is false; reading it as \"unfiltered\" would show every row to a\n caller that had just narrowed to zero."
+    },
+    {
+      "name": "until",
+      "anchor": "member-until",
+      "signature": "readonly until?: string;",
+      "description": "ISO upper bound (exclusive) on COALESCE(effectiveAt, createdAt)."
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

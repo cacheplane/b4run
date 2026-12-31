@@ -1,0 +1,62 @@
+{
+  "id": "@b4run/sqlite-storage#WorkspaceInstallation",
+  "name": "WorkspaceInstallation",
+  "importPath": "@b4run/sqlite-storage",
+  "kind": "Interface",
+  "href": "/docs/api/sqlite-storage/WorkspaceInstallation",
+  "file": "symbols/sqlite-storage/WorkspaceInstallation.json",
+  "source": "packages/sqlite-storage/src/workspace/installation.ts",
+  "summary": "Hold installation identity, guarded stores, per-thread sandbox records, staged workspace sources, and close.",
+  "typeOnly": true,
+  "importStatement": "import type { WorkspaceInstallation } from \"@b4run/sqlite-storage\"",
+  "signatures": [
+    "export interface WorkspaceInstallation {\n  readonly associations: WorkspaceAssociationStore;\n  close(): void;\n  readonly installationId: string;\n  readonly sources: WorkspaceSourceStore;\n  readonly staged: WorkspaceStagedSourceStore;\n  readonly threadSandboxes: WorkspaceThreadSandboxStore;\n}"
+  ],
+  "links": {
+    "WorkspaceSourceStore": "/docs/api/sqlite-storage/WorkspaceSourceStore",
+    "WorkspaceAssociationStore": "/docs/api/sqlite-storage/WorkspaceAssociationStore",
+    "WorkspaceThreadSandboxStore": "/docs/api/sqlite-storage/WorkspaceThreadSandboxStore",
+    "WorkspaceStagedSourceStore": "/docs/api/sqlite-storage/WorkspaceStagedSourceStore"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "associations",
+      "anchor": "member-associations",
+      "signature": "readonly associations: WorkspaceAssociationStore;",
+      "description": ""
+    },
+    {
+      "name": "close",
+      "anchor": "member-close",
+      "signature": "close(): void;",
+      "description": ""
+    },
+    {
+      "name": "installationId",
+      "anchor": "member-installationId",
+      "signature": "readonly installationId: string;",
+      "description": ""
+    },
+    {
+      "name": "sources",
+      "anchor": "member-sources",
+      "signature": "readonly sources: WorkspaceSourceStore;",
+      "description": ""
+    },
+    {
+      "name": "staged",
+      "anchor": "member-staged",
+      "signature": "readonly staged: WorkspaceStagedSourceStore;",
+      "description": "Uploaded sources and each thread's staged reference (`sandbox.stagedWorkspaces`)."
+    },
+    {
+      "name": "threadSandboxes",
+      "anchor": "member-threadSandboxes",
+      "signature": "readonly threadSandboxes: WorkspaceThreadSandboxStore;",
+      "description": "Per-thread sandbox records (`sandbox.thread`). Written by `associations.create`."
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

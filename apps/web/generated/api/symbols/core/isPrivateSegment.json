@@ -1,0 +1,28 @@
+{
+  "id": "@b4run/core#isPrivateSegment",
+  "name": "isPrivateSegment",
+  "importPath": "@b4run/core",
+  "kind": "Function",
+  "href": "/docs/api/core/isPrivateSegment",
+  "file": "symbols/core/isPrivateSegment.json",
+  "source": "packages/core/src/discovery/route-segments.ts",
+  "summary": "Test whether a route segment is private.",
+  "typeOnly": false,
+  "importStatement": "import { isPrivateSegment } from \"@b4run/core\"",
+  "signatures": [
+    "export declare function isPrivateSegment(segment: string): boolean;"
+  ],
+  "links": {},
+  "parameters": [
+    {
+      "name": "segment",
+      "optional": false,
+      "type": "string",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "boolean",
+  "examples": [],
+  "throws": []
+}

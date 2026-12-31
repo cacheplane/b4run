@@ -1,0 +1,31 @@
+{
+  "id": "@b4run/testing#fakeEmbedder",
+  "name": "fakeEmbedder",
+  "importPath": "@b4run/testing",
+  "kind": "Function",
+  "href": "/docs/api/testing/fakeEmbedder",
+  "file": "symbols/testing/fakeEmbedder.json",
+  "source": "packages/testing/src/fake-embedder.ts",
+  "summary": "Deterministic, network-free embedder for tests: a normalized bag-of-token-hash vector, so strings sharing tokens are nearer in cosine. NOT for production.",
+  "usage": "Create deterministic test embeddings.",
+  "typeOnly": false,
+  "importStatement": "import { fakeEmbedder } from \"@b4run/testing\"",
+  "signatures": [
+    "export declare function fakeEmbedder(opts?: {\n    readonly dims?: number;\n}): Embedder;"
+  ],
+  "links": {
+    "Embedder": "/docs/api/core/Embedder"
+  },
+  "parameters": [
+    {
+      "name": "opts",
+      "optional": true,
+      "type": "{\n    readonly dims?: number;\n}",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "Embedder",
+  "examples": [],
+  "throws": []
+}

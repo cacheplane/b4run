@@ -1,0 +1,22 @@
+{
+  "id": "@b4run/ag-ui/view#EMPTY_TURNS",
+  "name": "EMPTY_TURNS",
+  "importPath": "@b4run/ag-ui/view",
+  "kind": "Variable",
+  "href": "/docs/api/ag-ui/~/view/EMPTY_5fTURNS",
+  "file": "symbols/ag-ui/~/view/EMPTY_5fTURNS.json",
+  "source": "packages/ag-ui/src/view/turns.ts",
+  "summary": "The initial turns state.",
+  "typeOnly": false,
+  "importStatement": "import { EMPTY_TURNS } from \"@b4run/ag-ui/view\"",
+  "signatures": [
+    "export declare const EMPTY_TURNS: TurnsView;"
+  ],
+  "links": {
+    "TurnsView": "/docs/api/ag-ui/~/view/TurnsView"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

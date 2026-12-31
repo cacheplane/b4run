@@ -1,0 +1,34 @@
+{
+  "id": "@b4run/ag-ui/client#forwardIdentity",
+  "name": "forwardIdentity",
+  "importPath": "@b4run/ag-ui/client",
+  "kind": "Function",
+  "href": "/docs/api/ag-ui/~/client/forwardIdentity",
+  "file": "symbols/ag-ui/~/client/forwardIdentity.json",
+  "source": "packages/ag-ui/src/forward-identity.ts",
+  "summary": "A fetch that strips the declared identity headers and sets the current caller's.",
+  "usage": "`forwardIdentity({ headers, resolve, fetch? })` returns a `fetch` for a server-side client that talks to B4.run on a browser's behalf: on every call it strips the declared `headers` from whatever the call carried, then sets the values `resolve()` returns for the current request (none when it returns `undefined`). Pass it to both `B4HttpAgent` and `createB4AgentRunner`. See [Restoring a conversation after a reload](/docs/ag-ui#restoring-a-conversation-after-a-reload).",
+  "typeOnly": false,
+  "importStatement": "import { forwardIdentity } from \"@b4run/ag-ui/client\"",
+  "signatures": [
+    "export declare function forwardIdentity(options: ForwardIdentityOptions): typeof fetch;"
+  ],
+  "links": {
+    "ForwardIdentityOptions": "/docs/api/ag-ui/~/client/ForwardIdentityOptions"
+  },
+  "parameters": [
+    {
+      "name": "options",
+      "optional": false,
+      "type": "ForwardIdentityOptions",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "typeof fetch",
+  "examples": [],
+  "throws": [],
+  "aliases": [
+    "/docs/api/ag-ui/~/copilotkit-runtime/forwardIdentity"
+  ]
+}

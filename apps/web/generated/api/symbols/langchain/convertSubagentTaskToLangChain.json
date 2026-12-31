@@ -1,0 +1,36 @@
+{
+  "id": "@b4run/langchain#convertSubagentTaskToLangChain",
+  "name": "convertSubagentTaskToLangChain",
+  "importPath": "@b4run/langchain",
+  "kind": "Function",
+  "href": "/docs/api/langchain/convertSubagentTaskToLangChain",
+  "file": "symbols/langchain/convertSubagentTaskToLangChain.json",
+  "source": "packages/langchain/src/subagent-tool-bridge.ts",
+  "summary": "Convert B4.run's task placeholder to a resumable LangChain tool.",
+  "typeOnly": false,
+  "importStatement": "import { convertSubagentTaskToLangChain } from \"@b4run/langchain\"",
+  "signatures": [
+    "export declare function convertSubagentTaskToLangChain(tool: SubagentTaskPlaceholder, resolver: SubagentResolver): DynamicStructuredTool;"
+  ],
+  "links": {
+    "SubagentResolver": "/docs/api/langchain/SubagentResolver"
+  },
+  "parameters": [
+    {
+      "name": "tool",
+      "optional": false,
+      "type": "SubagentTaskPlaceholder",
+      "description": ""
+    },
+    {
+      "name": "resolver",
+      "optional": false,
+      "type": "SubagentResolver",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "DynamicStructuredTool",
+  "examples": [],
+  "throws": []
+}

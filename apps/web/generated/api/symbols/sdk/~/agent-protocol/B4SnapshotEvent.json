@@ -1,0 +1,23 @@
+{
+  "id": "@b4run/sdk/agent-protocol#B4SnapshotEvent",
+  "name": "B4SnapshotEvent",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/B4SnapshotEvent",
+  "file": "symbols/sdk/~/agent-protocol/B4SnapshotEvent.json",
+  "source": "packages/sdk/src/agent-protocol/metadata.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { B4SnapshotEvent } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type B4SnapshotEvent = AspEvent & {\n    readonly method: \"values\";\n    readonly eventId?: never;\n    readonly seq?: never;\n    readonly b4: SnapshotDeliveryV1;\n};"
+  ],
+  "links": {
+    "AspEvent": "/docs/api/sdk/~/agent-protocol/AspEvent",
+    "SnapshotDeliveryV1": "/docs/api/sdk/~/agent-protocol/SnapshotDeliveryV1"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

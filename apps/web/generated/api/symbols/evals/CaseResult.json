@@ -1,0 +1,47 @@
+{
+  "id": "@b4run/evals#CaseResult",
+  "name": "CaseResult",
+  "importPath": "@b4run/evals",
+  "kind": "Interface",
+  "href": "/docs/api/evals/CaseResult",
+  "file": "symbols/evals/CaseResult.json",
+  "source": "packages/evals/src/types.ts",
+  "summary": "Describe scores for one case.",
+  "typeOnly": true,
+  "importStatement": "import type { CaseResult } from \"@b4run/evals\"",
+  "signatures": [
+    "export interface CaseResult {\n  readonly mean: number;\n  readonly name: string;\n  readonly passed: boolean;\n  readonly scores: readonly CaseScore[];\n}"
+  ],
+  "links": {
+    "CaseScore": "/docs/api/evals/CaseScore"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "mean",
+      "anchor": "member-mean",
+      "signature": "readonly mean: number;",
+      "description": ""
+    },
+    {
+      "name": "name",
+      "anchor": "member-name",
+      "signature": "readonly name: string;",
+      "description": ""
+    },
+    {
+      "name": "passed",
+      "anchor": "member-passed",
+      "signature": "readonly passed: boolean;",
+      "description": "Every scorer met its bar (scorer.threshold ?? DEFAULT_CASE_BAR)."
+    },
+    {
+      "name": "scores",
+      "anchor": "member-scores",
+      "signature": "readonly scores: readonly CaseScore[];",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

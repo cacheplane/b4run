@@ -1,0 +1,20 @@
+{
+  "id": "@b4run/sdk/agent-protocol#StreamingEvent",
+  "name": "StreamingEvent",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/StreamingEvent",
+  "file": "symbols/sdk/~/agent-protocol/StreamingEvent.json",
+  "source": "packages/sdk/src/agent-protocol/types.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { StreamingEvent } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type StreamingEvent = {\n    readonly type: \"event\";\n    readonly eventId?: string;\n    readonly seq?: number;\n    readonly method: string;\n    readonly params: {\n        readonly [key: string]: unknown;\n    };\n    readonly [key: string]: unknown;\n};"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

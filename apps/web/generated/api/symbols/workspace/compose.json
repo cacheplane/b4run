@@ -1,0 +1,29 @@
+{
+  "id": "@b4run/workspace#compose",
+  "name": "compose",
+  "importPath": "@b4run/workspace",
+  "kind": "Function",
+  "href": "/docs/api/workspace/compose",
+  "file": "symbols/workspace/compose.json",
+  "source": "packages/workspace/src/compose.ts",
+  "summary": "Compose middleware functions into a single wrapper. Order: the LEFTMOST middleware is the OUTERMOST. Given compose(a, b, c)(base), the call order is a -> b -> c -> base, mirroring how function call stacks read top-down. With zero middlewares, returns the base unchanged (no wrapper object).",
+  "usage": "Compose backend middleware right-to-left.",
+  "typeOnly": false,
+  "importStatement": "import { compose } from \"@b4run/workspace\"",
+  "signatures": [
+    "export declare function compose<T>(...middlewares: ReadonlyArray<(next: T) => T>): (base: T) => T;"
+  ],
+  "links": {},
+  "parameters": [
+    {
+      "name": "middlewares",
+      "optional": false,
+      "type": "ReadonlyArray<(next: T) => T>",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "(base: T) => T",
+  "examples": [],
+  "throws": []
+}

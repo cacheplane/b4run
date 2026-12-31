@@ -1,0 +1,30 @@
+{
+  "id": "@b4run/sdk#permit",
+  "name": "permit",
+  "importPath": "@b4run/sdk",
+  "kind": "Function",
+  "href": "/docs/api/sdk/permit",
+  "file": "symbols/sdk/permit.json",
+  "source": "packages/sdk/src/thread-access.ts",
+  "summary": "Allow a thread request, optionally stamping it on create.",
+  "typeOnly": false,
+  "importStatement": "import { permit } from \"@b4run/sdk\"",
+  "signatures": [
+    "export declare function permit(stamp?: Record<string, unknown>): ThreadAccessAllow;"
+  ],
+  "links": {
+    "ThreadAccessAllow": "/docs/api/sdk/ThreadAccessAllow"
+  },
+  "parameters": [
+    {
+      "name": "stamp",
+      "optional": true,
+      "type": "Record<string, unknown>",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "ThreadAccessAllow",
+  "examples": [],
+  "throws": []
+}

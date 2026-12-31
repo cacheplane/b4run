@@ -1,0 +1,39 @@
+{
+  "id": "@b4run/testing#AimockToolCall",
+  "name": "AimockToolCall",
+  "importPath": "@b4run/testing",
+  "kind": "Interface",
+  "href": "/docs/api/testing/AimockToolCall",
+  "file": "symbols/testing/AimockToolCall.json",
+  "source": "packages/testing/src/fixture-builder.ts",
+  "summary": "Describe a fixture tool call.",
+  "typeOnly": true,
+  "importStatement": "import type { AimockToolCall } from \"@b4run/testing\"",
+  "signatures": [
+    "export interface AimockToolCall {\n  readonly arguments: Record<string, unknown>;\n  readonly id: string;\n  readonly name: string;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "arguments",
+      "anchor": "member-arguments",
+      "signature": "readonly arguments: Record<string, unknown>;",
+      "description": ""
+    },
+    {
+      "name": "id",
+      "anchor": "member-id",
+      "signature": "readonly id: string;",
+      "description": ""
+    },
+    {
+      "name": "name",
+      "anchor": "member-name",
+      "signature": "readonly name: string;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

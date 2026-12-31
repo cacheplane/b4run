@@ -1,0 +1,36 @@
+{
+  "id": "@b4run/postgres-storage#CreateThreadInput",
+  "name": "CreateThreadInput",
+  "importPath": "@b4run/postgres-storage",
+  "kind": "Interface",
+  "href": "/docs/api/postgres-storage/CreateThreadInput",
+  "file": "symbols/postgres-storage/CreateThreadInput.json",
+  "source": "packages/postgres-storage/src/threads.ts",
+  "summary": "Describe thread creation.",
+  "typeOnly": true,
+  "importStatement": "import type { CreateThreadInput } from \"@b4run/postgres-storage\"",
+  "signatures": [
+    "export interface CreateThreadInput {\n  readonly metadata?: Record<string, unknown>;\n  readonly thread_id?: string;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "metadata",
+      "anchor": "member-metadata",
+      "signature": "readonly metadata?: Record<string, unknown>;",
+      "description": ""
+    },
+    {
+      "name": "thread_id",
+      "anchor": "member-thread_5fid",
+      "signature": "readonly thread_id?: string;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": [],
+  "aliases": [
+    "/docs/api/postgres-storage/~/node/CreateThreadInput"
+  ]
+}

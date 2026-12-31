@@ -1,0 +1,23 @@
+{
+  "id": "@b4run/memory#WriteOp",
+  "name": "WriteOp",
+  "importPath": "@b4run/memory",
+  "kind": "TypeAlias",
+  "href": "/docs/api/memory/WriteOp",
+  "file": "symbols/memory/WriteOp.json",
+  "source": "packages/memory/src/approval.ts",
+  "summary": "Name a classified write operation.",
+  "typeOnly": true,
+  "importStatement": "import type { WriteOp } from \"@b4run/memory\"",
+  "signatures": [
+    "export type WriteOp = {\n    op: \"add\";\n} | {\n    op: \"update\";\n    targetId: string;\n} | {\n    op: \"supersede\";\n    targetId: string;\n};"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": [],
+  "aliases": [
+    "/docs/api/memory/~/reconcile/WriteOp"
+  ]
+}

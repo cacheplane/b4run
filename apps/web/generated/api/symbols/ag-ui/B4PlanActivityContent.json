@@ -1,0 +1,27 @@
+{
+  "id": "@b4run/ag-ui#B4PlanActivityContent",
+  "name": "B4PlanActivityContent",
+  "importPath": "@b4run/ag-ui",
+  "kind": "Interface",
+  "href": "/docs/api/ag-ui/B4PlanActivityContent",
+  "file": "symbols/ag-ui/B4PlanActivityContent.json",
+  "source": "packages/ag-ui/src/activities.ts",
+  "summary": "Describe the complete public plan snapshot.",
+  "typeOnly": true,
+  "importStatement": "import type { B4PlanActivityContent } from \"@b4run/ag-ui\"",
+  "signatures": [
+    "export interface B4PlanActivityContent {\n  readonly todos: ReadonlyArray<{\n          readonly content: string;\n          readonly status: \"pending\" | \"in_progress\" | \"completed\";\n      }>;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "todos",
+      "anchor": "member-todos",
+      "signature": "readonly todos: ReadonlyArray<{\n        readonly content: string;\n        readonly status: \"pending\" | \"in_progress\" | \"completed\";\n    }>;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

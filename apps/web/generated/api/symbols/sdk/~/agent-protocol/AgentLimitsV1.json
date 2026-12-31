@@ -1,0 +1,83 @@
+{
+  "id": "@b4run/sdk/agent-protocol#AgentLimitsV1",
+  "name": "AgentLimitsV1",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/~/agent-protocol/AgentLimitsV1",
+  "file": "symbols/sdk/~/agent-protocol/AgentLimitsV1.json",
+  "source": "packages/sdk/src/agent-protocol/metadata.ts",
+  "summary": "Effective maxima. A supported feature must advertise its complete applicable group. Omission is never unlimited capacity; every enforced output ceiling must be advertised.",
+  "typeOnly": true,
+  "importStatement": "import type { AgentLimitsV1 } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export interface AgentLimitsV1 {\n  readonly [key: string]: unknown;\n  readonly eventBytes?: number;\n  readonly inbox?: {\n          readonly entries: number;\n          readonly bytes: number;\n          readonly textBytes: number;\n          readonly [key: string]: unknown;\n      };\n  readonly inspection?: {\n          readonly requestBytes: number;\n          readonly responseBytes: number;\n          readonly defaults: AgentInspectionBounds;\n          readonly caps: AgentInspectionBounds;\n          readonly [key: string]: unknown;\n      };\n  readonly pendingPrompts: number;\n  readonly pendingWebhooks?: number;\n  readonly requestBytes: number;\n  readonly snapshotBytes?: number;\n  readonly staging?: {\n          readonly uploadBytes: number;\n          readonly quotaBytes: number;\n          readonly deadlineMs: number;\n          readonly [key: string]: unknown;\n      };\n  readonly viewer?: {\n          readonly events: number;\n          readonly bytes: number;\n          readonly [key: string]: unknown;\n      };\n}"
+  ],
+  "links": {
+    "AgentInspectionBounds": "/docs/api/sdk/~/agent-protocol/AgentInspectionBounds"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "IndexSignature",
+      "anchor": "member-IndexSignature",
+      "signature": "readonly [key: string]: unknown;",
+      "description": ""
+    },
+    {
+      "name": "eventBytes",
+      "anchor": "member-eventBytes",
+      "signature": "readonly eventBytes?: number;",
+      "description": ""
+    },
+    {
+      "name": "inbox",
+      "anchor": "member-inbox",
+      "signature": "readonly inbox?: {\n        readonly entries: number;\n        readonly bytes: number;\n        readonly textBytes: number;\n        readonly [key: string]: unknown;\n    };",
+      "description": ""
+    },
+    {
+      "name": "inspection",
+      "anchor": "member-inspection",
+      "signature": "readonly inspection?: {\n        readonly requestBytes: number;\n        readonly responseBytes: number;\n        readonly defaults: AgentInspectionBounds;\n        readonly caps: AgentInspectionBounds;\n        readonly [key: string]: unknown;\n    };",
+      "description": ""
+    },
+    {
+      "name": "pendingPrompts",
+      "anchor": "member-pendingPrompts",
+      "signature": "readonly pendingPrompts: number;",
+      "description": ""
+    },
+    {
+      "name": "pendingWebhooks",
+      "anchor": "member-pendingWebhooks",
+      "signature": "readonly pendingWebhooks?: number;",
+      "description": "Outstanding callback reservations for the installation, when supported."
+    },
+    {
+      "name": "requestBytes",
+      "anchor": "member-requestBytes",
+      "signature": "readonly requestBytes: number;",
+      "description": ""
+    },
+    {
+      "name": "snapshotBytes",
+      "anchor": "member-snapshotBytes",
+      "signature": "readonly snapshotBytes?: number;",
+      "description": ""
+    },
+    {
+      "name": "staging",
+      "anchor": "member-staging",
+      "signature": "readonly staging?: {\n        readonly uploadBytes: number;\n        readonly quotaBytes: number;\n        readonly deadlineMs: number;\n        readonly [key: string]: unknown;\n    };",
+      "description": ""
+    },
+    {
+      "name": "viewer",
+      "anchor": "member-viewer",
+      "signature": "readonly viewer?: {\n        readonly events: number;\n        readonly bytes: number;\n        readonly [key: string]: unknown;\n    };",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

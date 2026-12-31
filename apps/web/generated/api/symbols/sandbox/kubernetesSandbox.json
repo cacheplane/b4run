@@ -1,0 +1,32 @@
+{
+  "id": "@b4run/sandbox#kubernetesSandbox",
+  "name": "kubernetesSandbox",
+  "importPath": "@b4run/sandbox",
+  "kind": "Function",
+  "href": "/docs/api/sandbox/kubernetesSandbox",
+  "file": "symbols/sandbox/kubernetesSandbox.json",
+  "source": "packages/sandbox/src/kubernetes/kube-sandbox.ts",
+  "summary": "Kubernetes SandboxProvider. Per thread: a keeper Pod b4-sbx-<resourceId> (sleep infinity) + a PVC b4-sbx-vol-<resourceId> at /workspace. acquire = create-or-reattach; release deletes the Pod (keeps the PVC); destroy deletes both. Hardening maps to SecurityContext; fsGroup chowns the PVC (no chown-init); the pod mounts no SA token.",
+  "usage": "Create the Kubernetes provider.",
+  "typeOnly": false,
+  "importStatement": "import { kubernetesSandbox } from \"@b4run/sandbox\"",
+  "signatures": [
+    "export declare function kubernetesSandbox(opts: KubernetesSandboxOptions): SandboxProvider;"
+  ],
+  "links": {
+    "KubernetesSandboxOptions": "/docs/api/sandbox/KubernetesSandboxOptions",
+    "SandboxProvider": "/docs/api/sandbox/SandboxProvider"
+  },
+  "parameters": [
+    {
+      "name": "opts",
+      "optional": false,
+      "type": "KubernetesSandboxOptions",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "SandboxProvider",
+  "examples": [],
+  "throws": []
+}

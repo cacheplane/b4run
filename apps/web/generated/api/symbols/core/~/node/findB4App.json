@@ -1,0 +1,31 @@
+{
+  "id": "@b4run/core/node#findB4App",
+  "name": "findB4App",
+  "importPath": "@b4run/core/node",
+  "kind": "Function",
+  "href": "/docs/api/core/~/node/findB4App",
+  "file": "symbols/core/~/node/findB4App.json",
+  "source": "packages/core/src/discovery/find-b4-app.ts",
+  "summary": "Locate a B4.run application root.",
+  "typeOnly": false,
+  "importStatement": "import { findB4App } from \"@b4run/core/node\"",
+  "signatures": [
+    "export declare function findB4App(options?: FindB4AppOptions): Promise<DiscoveredB4App>;"
+  ],
+  "links": {
+    "FindB4AppOptions": "/docs/api/core/FindB4AppOptions",
+    "DiscoveredB4App": "/docs/api/core/DiscoveredB4App"
+  },
+  "parameters": [
+    {
+      "name": "options",
+      "optional": true,
+      "type": "FindB4AppOptions",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "Promise<DiscoveredB4App>",
+  "examples": [],
+  "throws": []
+}

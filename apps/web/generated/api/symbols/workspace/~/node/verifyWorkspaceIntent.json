@@ -1,0 +1,30 @@
+{
+  "id": "@b4run/workspace/node#verifyWorkspaceIntent",
+  "name": "verifyWorkspaceIntent",
+  "importPath": "@b4run/workspace/node",
+  "kind": "Function",
+  "href": "/docs/api/workspace/~/node/verifyWorkspaceIntent",
+  "file": "symbols/workspace/~/node/verifyWorkspaceIntent.json",
+  "source": "packages/workspace/src/managed-workspace-node.ts",
+  "summary": "Validate the persisted intent and digest.",
+  "typeOnly": false,
+  "importStatement": "import { verifyWorkspaceIntent } from \"@b4run/workspace/node\"",
+  "signatures": [
+    "export declare function verifyWorkspaceIntent(value: unknown): WorkspaceCreateIntent;"
+  ],
+  "links": {
+    "WorkspaceCreateIntent": "/docs/api/workspace/WorkspaceCreateIntent"
+  },
+  "parameters": [
+    {
+      "name": "value",
+      "optional": false,
+      "type": "unknown",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "WorkspaceCreateIntent",
+  "examples": [],
+  "throws": []
+}

@@ -1,0 +1,27 @@
+{
+  "id": "@b4run/sdk/agent-protocol#AspMessagesData",
+  "name": "AspMessagesData",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/AspMessagesData",
+  "file": "symbols/sdk/~/agent-protocol/AspMessagesData.json",
+  "source": "packages/sdk/src/agent-protocol/types.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { AspMessagesData } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type AspMessagesData = AspMessageStartData | AspContentBlockStartData | AspContentBlockDeltaData | AspContentBlockFinishData | AspMessageFinishData | AspMessageErrorData;"
+  ],
+  "links": {
+    "AspMessageStartData": "/docs/api/sdk/~/agent-protocol/AspMessageStartData",
+    "AspContentBlockStartData": "/docs/api/sdk/~/agent-protocol/AspContentBlockStartData",
+    "AspContentBlockDeltaData": "/docs/api/sdk/~/agent-protocol/AspContentBlockDeltaData",
+    "AspContentBlockFinishData": "/docs/api/sdk/~/agent-protocol/AspContentBlockFinishData",
+    "AspMessageFinishData": "/docs/api/sdk/~/agent-protocol/AspMessageFinishData",
+    "AspMessageErrorData": "/docs/api/sdk/~/agent-protocol/AspMessageErrorData"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

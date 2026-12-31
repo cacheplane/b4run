@@ -1,0 +1,38 @@
+{
+  "id": "@b4run/memory#resolveSemanticIdentity",
+  "name": "resolveSemanticIdentity",
+  "importPath": "@b4run/memory",
+  "kind": "Function",
+  "href": "/docs/api/memory/resolveSemanticIdentity",
+  "file": "symbols/memory/resolveSemanticIdentity.json",
+  "source": "packages/memory/src/namespace.ts",
+  "summary": "Resolve one policy for an inspected semantic namespace. A shared scope can have multiple declaring routes. Never let discovery order break ties.",
+  "usage": "Resolve the semantic identity keys shared by matching routes.",
+  "typeOnly": false,
+  "importStatement": "import { resolveSemanticIdentity } from \"@b4run/memory\"",
+  "signatures": [
+    "export declare function resolveSemanticIdentity(namespace: string, routes: readonly {\n    readonly routePath: string;\n    readonly routeId: string;\n    readonly memory: SemanticPolicy | null | (() => Promise<SemanticPolicy | null>);\n}[]): Promise<{\n    keys: readonly string[];\n    fallback: boolean;\n}>;"
+  ],
+  "links": {},
+  "parameters": [
+    {
+      "name": "namespace",
+      "optional": false,
+      "type": "string",
+      "description": ""
+    },
+    {
+      "name": "routes",
+      "optional": false,
+      "type": "readonly {\n    readonly routePath: string;\n    readonly routeId: string;\n    readonly memory: SemanticPolicy | null | (() => Promise<SemanticPolicy | null>);\n}[]",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "Promise<{\n    keys: readonly string[];\n    fallback: boolean;\n}>",
+  "examples": [],
+  "throws": [],
+  "aliases": [
+    "/docs/api/memory/~/namespace/resolveSemanticIdentity"
+  ]
+}

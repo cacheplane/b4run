@@ -1,0 +1,24 @@
+{
+  "id": "@b4run/core#createAgentsMdMarker",
+  "name": "createAgentsMdMarker",
+  "importPath": "@b4run/core",
+  "kind": "Function",
+  "href": "/docs/api/core/createAgentsMdMarker",
+  "file": "symbols/core/createAgentsMdMarker.json",
+  "source": "packages/core/src/capabilities/built-in/agents-md.ts",
+  "summary": "Auto-injects the contents of <appRoot>/workspace/AGENTS.md into the agent's system prompt under a \"# Memory\" heading (or \"# Project guidance\" when the app made it read-only). Always-on: the presence of the file IS the opt-in. Re-reads the file on every model turn (through the injected MarkerFs) so the agent sees its own updated memory immediately after it calls writeFile. With no MarkerFs (edge runtimes) the fragment renders empty — same as when the file does not exist. Uses context.appRoot (not process.cwd()) so in-process test harnesses that pass an explicit app root activate this capability regardless of the test runner's working directory. In production (b4 dev), appRoot === cwd. context.agentsMd.writable === false (the app's agentsMd: { writable: false }) swaps the header for a read-only one that drops the writeFile instruction. That is prompt guidance only: nothing here blocks a write.",
+  "usage": "Create the AGENTS.md capability marker.",
+  "typeOnly": false,
+  "importStatement": "import { createAgentsMdMarker } from \"@b4run/core\"",
+  "signatures": [
+    "export declare function createAgentsMdMarker(): CapabilityMarker;"
+  ],
+  "links": {
+    "CapabilityMarker": "/docs/api/core/CapabilityMarker"
+  },
+  "parameters": [],
+  "members": [],
+  "returns": "CapabilityMarker",
+  "examples": [],
+  "throws": []
+}

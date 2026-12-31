@@ -130,6 +130,7 @@ describe("website Vercel ignore-build step", () => {
   })
 
   it.each([
+    ["the API inventory", "scripts/lib/docs-api-inventory.mjs"],
     ["the site itself", "apps/web/page.tsx"],
     ["a workspace package", "packages/sdk/index.ts"],
     ["the lockfile", "pnpm-lock.yaml"],

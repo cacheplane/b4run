@@ -1,0 +1,97 @@
+{
+  "id": "@b4run/memory#MemoryQuery",
+  "name": "MemoryQuery",
+  "importPath": "@b4run/memory",
+  "kind": "Interface",
+  "href": "/docs/api/memory/MemoryQuery",
+  "file": "symbols/memory/MemoryQuery.json",
+  "source": "packages/memory/src/types.ts",
+  "summary": "Describe recall input.",
+  "typeOnly": true,
+  "importStatement": "import type { MemoryQuery } from \"@b4run/memory\"",
+  "signatures": [
+    "export interface MemoryQuery {\n  readonly embedderId?: string;\n  readonly kind?: MemoryKind;\n  readonly limit?: number;\n  readonly namespace: string;\n  readonly now?: string;\n  readonly query?: string;\n  readonly queryEmbedding?: Float32Array;\n  readonly since?: string;\n  readonly status?: MemoryStatus;\n  readonly tags?: readonly string[];\n  readonly until?: string;\n  readonly vector?: VectorRankingOptions;\n}"
+  ],
+  "links": {
+    "MemoryKind": "/docs/api/memory/MemoryKind",
+    "MemoryStatus": "/docs/api/memory/MemoryStatus",
+    "VectorRankingOptions": "/docs/api/memory/VectorRankingOptions"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "embedderId",
+      "anchor": "member-embedderId",
+      "signature": "readonly embedderId?: string;",
+      "description": "Only rows whose stored embedding_model equals this are vector-compared."
+    },
+    {
+      "name": "kind",
+      "anchor": "member-kind",
+      "signature": "readonly kind?: MemoryKind;",
+      "description": ""
+    },
+    {
+      "name": "limit",
+      "anchor": "member-limit",
+      "signature": "readonly limit?: number;",
+      "description": ""
+    },
+    {
+      "name": "namespace",
+      "anchor": "member-namespace",
+      "signature": "readonly namespace: string;",
+      "description": ""
+    },
+    {
+      "name": "now",
+      "anchor": "member-now",
+      "signature": "readonly now?: string;",
+      "description": "ISO timestamp used as the recency reference for ranked (query) searches.\n Optional; when absent, recency is measured relative to the newest\n candidate's updatedAt (data-derived — the library never reads a clock).\n Also excludes rows with expiresAt <= now."
+    },
+    {
+      "name": "query",
+      "anchor": "member-query",
+      "signature": "readonly query?: string;",
+      "description": ""
+    },
+    {
+      "name": "queryEmbedding",
+      "anchor": "member-queryEmbedding",
+      "signature": "readonly queryEmbedding?: Float32Array;",
+      "description": "When present, the store runs the hybrid path: keyword ∪ vector-nearest, RRF-fused."
+    },
+    {
+      "name": "since",
+      "anchor": "member-since",
+      "signature": "readonly since?: string;",
+      "description": "ISO lower bound (inclusive) on COALESCE(effectiveAt, createdAt)."
+    },
+    {
+      "name": "status",
+      "anchor": "member-status",
+      "signature": "readonly status?: MemoryStatus;",
+      "description": ""
+    },
+    {
+      "name": "tags",
+      "anchor": "member-tags",
+      "signature": "readonly tags?: readonly string[];",
+      "description": ""
+    },
+    {
+      "name": "until",
+      "anchor": "member-until",
+      "signature": "readonly until?: string;",
+      "description": "ISO upper bound (exclusive) on COALESCE(effectiveAt, createdAt)."
+    },
+    {
+      "name": "vector",
+      "anchor": "member-vector",
+      "signature": "readonly vector?: VectorRankingOptions;",
+      "description": "Hybrid tuning; all fields defaulted."
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

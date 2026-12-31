@@ -1,0 +1,25 @@
+{
+  "id": "@b4run/sdk/agent-protocol#AspDataContentBlock",
+  "name": "AspDataContentBlock",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/AspDataContentBlock",
+  "file": "symbols/sdk/~/agent-protocol/AspDataContentBlock.json",
+  "source": "packages/sdk/src/agent-protocol/types.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { AspDataContentBlock } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type AspDataContentBlock = AspImageContentBlock | AspVideoContentBlock | AspAudioContentBlock | AspFileContentBlock;"
+  ],
+  "links": {
+    "AspImageContentBlock": "/docs/api/sdk/~/agent-protocol/AspImageContentBlock",
+    "AspVideoContentBlock": "/docs/api/sdk/~/agent-protocol/AspVideoContentBlock",
+    "AspAudioContentBlock": "/docs/api/sdk/~/agent-protocol/AspAudioContentBlock",
+    "AspFileContentBlock": "/docs/api/sdk/~/agent-protocol/AspFileContentBlock"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

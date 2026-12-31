@@ -1,0 +1,30 @@
+{
+  "id": "@b4run/sdk#isApprovalGrantMode",
+  "name": "isApprovalGrantMode",
+  "importPath": "@b4run/sdk",
+  "kind": "Function",
+  "href": "/docs/api/sdk/isApprovalGrantMode",
+  "file": "symbols/sdk/isApprovalGrantMode.json",
+  "source": "packages/sdk/src/interrupt-grants.ts",
+  "summary": "Validate an approval-grant mode.",
+  "typeOnly": false,
+  "importStatement": "import { isApprovalGrantMode } from \"@b4run/sdk\"",
+  "signatures": [
+    "export declare function isApprovalGrantMode(value: unknown): value is ApprovalGrantMode;"
+  ],
+  "links": {
+    "ApprovalGrantMode": "/docs/api/sdk/ApprovalGrantMode"
+  },
+  "parameters": [
+    {
+      "name": "value",
+      "optional": false,
+      "type": "unknown",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "value is ApprovalGrantMode",
+  "examples": [],
+  "throws": []
+}

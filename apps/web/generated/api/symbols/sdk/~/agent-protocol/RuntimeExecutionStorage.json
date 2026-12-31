@@ -1,0 +1,43 @@
+{
+  "id": "@b4run/sdk/agent-protocol#RuntimeExecutionStorage",
+  "name": "RuntimeExecutionStorage",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/~/agent-protocol/RuntimeExecutionStorage",
+  "file": "symbols/sdk/~/agent-protocol/RuntimeExecutionStorage.json",
+  "source": "packages/sdk/src/agent-protocol/storage.ts",
+  "summary": "Private host/backend plumbing, not request authority or a wire API.",
+  "typeOnly": true,
+  "importStatement": "import type { RuntimeExecutionStorage } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export interface RuntimeExecutionStorage {\n  claim(threadId: string, ownerId: string, callback: (tx: RuntimeTransaction) => Promise<void>): Promise<RuntimeExecutionLease | undefined>;\n  controlProgress?(scope: Pick<RuntimeStorageScope, \"threadId\" | \"generation\">, entryId: string, runId: string): Promise<\"pending\" | \"completed\" | \"uncertain\" | \"execution_lost\">;\n  listCandidates(): Promise<readonly string[]>;\n}"
+  ],
+  "links": {
+    "RuntimeStorageScope": "/docs/api/sdk/~/agent-protocol/RuntimeStorageScope",
+    "RuntimeTransaction": "/docs/api/sdk/~/agent-protocol/RuntimeTransaction",
+    "RuntimeExecutionLease": "/docs/api/sdk/~/agent-protocol/RuntimeExecutionLease"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "claim",
+      "anchor": "member-claim",
+      "signature": "claim(threadId: string, ownerId: string, callback: (tx: RuntimeTransaction) => Promise<void>): Promise<RuntimeExecutionLease | undefined>;",
+      "description": "Claim only an unowned or authoritatively lost Thread. Increment the fence\nand await the started/recovery callback in the SAME transaction. A live\nowner, including this same ownerId, returns undefined without mutation."
+    },
+    {
+      "name": "controlProgress",
+      "anchor": "member-controlProgress",
+      "signature": "controlProgress?(scope: Pick<RuntimeStorageScope, \"threadId\" | \"generation\">, entryId: string, runId: string): Promise<\"pending\" | \"completed\" | \"uncertain\" | \"execution_lost\">;",
+      "description": "Committed exact control progress without opening/renewing a writer scope."
+    },
+    {
+      "name": "listCandidates",
+      "anchor": "member-listCandidates",
+      "signature": "listCandidates(): Promise<readonly string[]>;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

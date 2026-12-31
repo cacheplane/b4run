@@ -1,0 +1,51 @@
+{
+  "id": "@b4run/cli/workspace#readThreadWorkspace",
+  "name": "readThreadWorkspace",
+  "importPath": "@b4run/cli/workspace",
+  "kind": "Function",
+  "href": "/docs/api/cli/~/workspace/readThreadWorkspace",
+  "file": "symbols/cli/~/workspace/readThreadWorkspace.json",
+  "source": "packages/cli/src/lib/runtime/read-thread-workspace.ts",
+  "summary": "Read a thread's workspace from a worker that serves sandbox.workspaceRead: \"http\", authorized by whatever init.headers carry. The worker runs the read in a separate, networkless, read-only container; this only transports and verifies the answer. Nothing it returns is trusted beyond its shape: diff and verify the bytes before acting on them.",
+  "usage": "Read a thread's workspace over a worker's Agent Protocol port (`sandbox.workspaceRead: \"http\"`) and verify the answer.",
+  "typeOnly": false,
+  "importStatement": "import { readThreadWorkspace } from \"@b4run/cli/workspace\"",
+  "signatures": [
+    "export declare function readThreadWorkspace(baseUrl: string, threadId: string, options?: ReadThreadWorkspaceOptions, init?: ReadThreadWorkspaceInit): Promise<ThreadWorkspaceRead>;"
+  ],
+  "links": {
+    "ReadThreadWorkspaceOptions": "/docs/api/cli/~/workspace/ReadThreadWorkspaceOptions",
+    "ReadThreadWorkspaceInit": "/docs/api/cli/~/workspace/ReadThreadWorkspaceInit",
+    "ThreadWorkspaceRead": "/docs/api/cli/~/workspace/ThreadWorkspaceRead"
+  },
+  "parameters": [
+    {
+      "name": "baseUrl",
+      "optional": false,
+      "type": "string",
+      "description": ""
+    },
+    {
+      "name": "threadId",
+      "optional": false,
+      "type": "string",
+      "description": ""
+    },
+    {
+      "name": "options",
+      "optional": true,
+      "type": "ReadThreadWorkspaceOptions",
+      "description": ""
+    },
+    {
+      "name": "init",
+      "optional": true,
+      "type": "ReadThreadWorkspaceInit",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "Promise<ThreadWorkspaceRead>",
+  "examples": [],
+  "throws": []
+}

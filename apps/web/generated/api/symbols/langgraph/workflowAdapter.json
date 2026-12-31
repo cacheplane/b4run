@@ -1,0 +1,20 @@
+{
+  "id": "@b4run/langgraph#workflowAdapter",
+  "name": "workflowAdapter",
+  "importPath": "@b4run/langgraph",
+  "kind": "Variable",
+  "href": "/docs/api/langgraph/workflowAdapter",
+  "file": "symbols/langgraph/workflowAdapter.json",
+  "source": "packages/langgraph/src/langgraph-adapter.ts",
+  "summary": "Execute callable workflow entries.",
+  "typeOnly": false,
+  "importStatement": "import { workflowAdapter } from \"@b4run/langgraph\"",
+  "signatures": [
+    "export declare const workflowAdapter: BackendAdapter;"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

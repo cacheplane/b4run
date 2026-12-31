@@ -1,0 +1,21 @@
+{
+  "id": "@b4run/langchain#LangChainContentBlock",
+  "name": "LangChainContentBlock",
+  "importPath": "@b4run/langchain",
+  "kind": "TypeAlias",
+  "href": "/docs/api/langchain/LangChainContentBlock",
+  "file": "symbols/langchain/LangChainContentBlock.json",
+  "source": "packages/langchain/src/content-parts.ts",
+  "summary": "A LangChain standard content block (@langchain/core Multimodal.Standard or a text block).",
+  "usage": "Describe one LangChain standard content block.",
+  "typeOnly": true,
+  "importStatement": "import type { LangChainContentBlock } from \"@b4run/langchain\"",
+  "signatures": [
+    "export type LangChainContentBlock = Readonly<Record<string, unknown>> & {\n    readonly type: string;\n};"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

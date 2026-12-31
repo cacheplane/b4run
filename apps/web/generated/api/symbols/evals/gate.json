@@ -1,0 +1,22 @@
+{
+  "id": "@b4run/evals#gate",
+  "name": "gate",
+  "importPath": "@b4run/evals",
+  "kind": "Variable",
+  "href": "/docs/api/evals/gate",
+  "file": "symbols/evals/gate.json",
+  "source": "packages/evals/src/gate.ts",
+  "summary": "Build report gate policies.",
+  "typeOnly": false,
+  "importStatement": "import { gate } from \"@b4run/evals\"",
+  "signatures": [
+    "export declare const gate: {\n    mean(n: number): GatePolicy;\n    passRate(n: number): GatePolicy;\n    everyCase(n: number): GatePolicy;\n    perScorer(): GatePolicy;\n    all(...policies: GatePolicy[]): GatePolicy;\n    any(...policies: GatePolicy[]): GatePolicy;\n};"
+  ],
+  "links": {
+    "GatePolicy": "/docs/api/evals/GatePolicy"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

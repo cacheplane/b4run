@@ -1,0 +1,48 @@
+{
+  "id": "@b4run/workspace#WorkspaceResolverInput",
+  "name": "WorkspaceResolverInput",
+  "importPath": "@b4run/workspace",
+  "kind": "Interface",
+  "href": "/docs/api/workspace/WorkspaceResolverInput",
+  "file": "symbols/workspace/WorkspaceResolverInput.json",
+  "source": "packages/workspace/src/sandbox-types.ts",
+  "summary": "What a WorkspaceResolver is told about the thread it is deciding for. metadata is the client-supplied thread metadata as stored, with B4.run's reserved key stripped. It is client input: a resolver validates it and decides from it, it never trusts it.",
+  "usage": "What a resolver is told: the thread id, its stored client metadata with the reserved key stripped, the admitting run's abort signal, and `staged`, the verified workspace the thread was created with under `sandbox.stagedWorkspaces`.",
+  "typeOnly": true,
+  "importStatement": "import type { WorkspaceResolverInput } from \"@b4run/workspace\"",
+  "signatures": [
+    "export interface WorkspaceResolverInput {\n  readonly metadata: Readonly<Record<string, unknown>>;\n  readonly signal: AbortSignal;\n  readonly staged?: CapturedWorkspaceDefinition;\n  readonly threadId: string;\n}"
+  ],
+  "links": {
+    "CapturedWorkspaceDefinition": "/docs/api/workspace/CapturedWorkspaceDefinition"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "metadata",
+      "anchor": "member-metadata",
+      "signature": "readonly metadata: Readonly<Record<string, unknown>>;",
+      "description": ""
+    },
+    {
+      "name": "signal",
+      "anchor": "member-signal",
+      "signature": "readonly signal: AbortSignal;",
+      "description": "Aborted when the admitting run is cancelled. Pass it to any I/O the resolver does."
+    },
+    {
+      "name": "staged",
+      "anchor": "member-staged",
+      "signature": "readonly staged?: CapturedWorkspaceDefinition;",
+      "description": "The workspace this thread was created with, when the app sets\n`sandbox.stagedWorkspaces` and the creator named one: the held source,\nverified against its digest, with the links and baseline named at create.\nAbsent otherwise. Return it as the thread's workspace (from a\n`WorkspaceResolver`, or as `ThreadSandbox.workspace`) to serve exactly what\nthe creator staged. Like `metadata`, it is the creator's choice: a resolver\ndecides whether to accept it, and the app's thread-access policy decides who\nmay create (`requestedWorkspace`)."
+    },
+    {
+      "name": "threadId",
+      "anchor": "member-threadId",
+      "signature": "readonly threadId: string;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

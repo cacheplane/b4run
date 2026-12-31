@@ -1,0 +1,23 @@
+{
+  "id": "@b4run/sdk/agent-protocol#B4RunStream",
+  "name": "B4RunStream",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/B4RunStream",
+  "file": "symbols/sdk/~/agent-protocol/B4RunStream.json",
+  "source": "packages/sdk/src/agent-protocol/metadata.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { B4RunStream } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type B4RunStream = import(\"./types.js\").RunStream & B4RunCreate;"
+  ],
+  "links": {
+    "RunStream": "/docs/api/sdk/~/agent-protocol/RunStream",
+    "B4RunCreate": "/docs/api/sdk/~/agent-protocol/B4RunCreate"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

@@ -1,0 +1,45 @@
+{
+  "id": "@b4run/cli/fetch#SelectPostgresDriverInput",
+  "name": "SelectPostgresDriverInput",
+  "importPath": "@b4run/cli/fetch",
+  "kind": "Interface",
+  "href": "/docs/api/cli/~/fetch/SelectPostgresDriverInput",
+  "file": "symbols/cli/~/fetch/SelectPostgresDriverInput.json",
+  "source": "packages/cli/src/lib/runtime/postgres-driver.ts",
+  "summary": "Supply DATABASE_URL, B4_PG_DRIVER, B4_PG_WS_PROXY, and the target to selectPostgresDriver.",
+  "typeOnly": true,
+  "importStatement": "import type { SelectPostgresDriverInput } from \"@b4run/cli/fetch\"",
+  "signatures": [
+    "export interface SelectPostgresDriverInput {\n  readonly databaseUrl: string;\n  readonly driver?: string | undefined;\n  readonly target: \"hono\" | \"vercel\";\n  readonly wsProxy?: string | undefined;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "databaseUrl",
+      "anchor": "member-databaseUrl",
+      "signature": "readonly databaseUrl: string;",
+      "description": ""
+    },
+    {
+      "name": "driver",
+      "anchor": "member-driver",
+      "signature": "readonly driver?: string | undefined;",
+      "description": "The raw `B4_PG_DRIVER` value, if set."
+    },
+    {
+      "name": "target",
+      "anchor": "member-target",
+      "signature": "readonly target: \"hono\" | \"vercel\";",
+      "description": ""
+    },
+    {
+      "name": "wsProxy",
+      "anchor": "member-wsProxy",
+      "signature": "readonly wsProxy?: string | undefined;",
+      "description": "The raw `B4_PG_WS_PROXY` value, if set."
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

@@ -1,0 +1,32 @@
+{
+  "id": "@b4run/postgres-storage/node#postgresRuntimeStorage",
+  "name": "postgresRuntimeStorage",
+  "importPath": "@b4run/postgres-storage/node",
+  "kind": "Function",
+  "href": "/docs/api/postgres-storage/~/node/postgresRuntimeStorage",
+  "file": "symbols/postgres-storage/~/node/postgresRuntimeStorage.json",
+  "source": "packages/postgres-storage/src/runtime/host.ts",
+  "summary": "Node-only trusted boot registration; PG's root edge graph never loads it.",
+  "usage": "Return a one-time shared-host factory over the injected pool; indexed receipts and fenced admission share one transaction domain.",
+  "typeOnly": false,
+  "importStatement": "import { postgresRuntimeStorage } from \"@b4run/postgres-storage/node\"",
+  "signatures": [
+    "export declare function postgresRuntimeStorage(options: PostgresRuntimeOptions): RuntimeStorageFactory;"
+  ],
+  "links": {
+    "PostgresRuntimeOptions": "/docs/api/postgres-storage/~/node/PostgresRuntimeOptions",
+    "RuntimeStorageFactory": "/docs/api/sdk/~/agent-protocol/RuntimeStorageFactory"
+  },
+  "parameters": [
+    {
+      "name": "options",
+      "optional": false,
+      "type": "PostgresRuntimeOptions",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "RuntimeStorageFactory",
+  "examples": [],
+  "throws": []
+}

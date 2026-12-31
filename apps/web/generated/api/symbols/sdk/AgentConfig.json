@@ -1,0 +1,102 @@
+{
+  "id": "@b4run/sdk#AgentConfig",
+  "name": "AgentConfig",
+  "importPath": "@b4run/sdk",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/AgentConfig",
+  "file": "symbols/sdk/AgentConfig.json",
+  "source": "packages/sdk/src/agent.ts",
+  "summary": "Configure an agent route.",
+  "typeOnly": true,
+  "importStatement": "import type { AgentConfig } from \"@b4run/sdk\"",
+  "signatures": [
+    "export interface AgentConfig<Subagents extends SubagentMap = {}> {\n  readonly builtInTools?: BuiltInToolsConfig;\n  readonly delegation?: DelegationConfig<NoInfer<Extract<keyof Subagents, string>>>;\n  readonly description?: string;\n  readonly maxOutputTokens?: number;\n  readonly model: KnownModelId;\n  readonly provider?: ModelProviderId;\n  readonly reasoning?: ReasoningConfig;\n  readonly recursionLimit?: number;\n  readonly retry?: RetryConfig;\n  readonly subagents?: Subagents;\n  readonly systemPrompt: string;\n  readonly tools?: ToolScope;\n}"
+  ],
+  "links": {
+    "SubagentMap": "/docs/api/sdk/SubagentMap",
+    "DelegationConfig": "/docs/api/sdk/DelegationConfig",
+    "KnownModelId": "/docs/api/sdk/KnownModelId",
+    "ModelProviderId": "/docs/api/sdk/ModelProviderId",
+    "BuiltInToolsConfig": "/docs/api/sdk/BuiltInToolsConfig",
+    "ReasoningConfig": "/docs/api/sdk/ReasoningConfig",
+    "RetryConfig": "/docs/api/sdk/RetryConfig",
+    "ToolScope": "/docs/api/sdk/ToolScope"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "builtInTools",
+      "anchor": "member-builtInTools",
+      "signature": "readonly builtInTools?: BuiltInToolsConfig;",
+      "description": "Provider-managed tools, executed by the resolved provider rather than application handlers."
+    },
+    {
+      "name": "delegation",
+      "anchor": "member-delegation",
+      "signature": "readonly delegation?: DelegationConfig<NoInfer<Extract<keyof Subagents, string>>>;",
+      "description": ""
+    },
+    {
+      "name": "description",
+      "anchor": "member-description",
+      "signature": "readonly description?: string;",
+      "description": ""
+    },
+    {
+      "name": "maxOutputTokens",
+      "anchor": "member-maxOutputTokens",
+      "signature": "readonly maxOutputTokens?: number;",
+      "description": "Maximum output tokens for each model call, including provider-counted\nreasoning tokens. Must be a positive safe integer. When omitted, the\nprovider's default applies. Independent of the graph's recursion limit."
+    },
+    {
+      "name": "model",
+      "anchor": "member-model",
+      "signature": "readonly model: KnownModelId;",
+      "description": ""
+    },
+    {
+      "name": "provider",
+      "anchor": "member-provider",
+      "signature": "readonly provider?: ModelProviderId;",
+      "description": ""
+    },
+    {
+      "name": "reasoning",
+      "anchor": "member-reasoning",
+      "signature": "readonly reasoning?: ReasoningConfig;",
+      "description": ""
+    },
+    {
+      "name": "recursionLimit",
+      "anchor": "member-recursionLimit",
+      "signature": "readonly recursionLimit?: number;",
+      "description": "Maximum number of LangGraph super-steps for one run before it aborts with a\nrecursion error. Defaults to LangGraph's own limit (25). Raise it for deep\nagents — e.g. a coordinator that dispatches subagents and makes many tool\ncalls — that legitimately need more steps to reach a stop condition."
+    },
+    {
+      "name": "retry",
+      "anchor": "member-retry",
+      "signature": "readonly retry?: RetryConfig;",
+      "description": ""
+    },
+    {
+      "name": "subagents",
+      "anchor": "member-subagents",
+      "signature": "readonly subagents?: Subagents;",
+      "description": ""
+    },
+    {
+      "name": "systemPrompt",
+      "anchor": "member-systemPrompt",
+      "signature": "readonly systemPrompt: string;",
+      "description": ""
+    },
+    {
+      "name": "tools",
+      "anchor": "member-tools",
+      "signature": "readonly tools?: ToolScope;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

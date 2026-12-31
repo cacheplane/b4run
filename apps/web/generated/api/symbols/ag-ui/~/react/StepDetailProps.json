@@ -1,0 +1,39 @@
+{
+  "id": "@b4run/ag-ui/react#StepDetailProps",
+  "name": "StepDetailProps",
+  "importPath": "@b4run/ag-ui/react",
+  "kind": "Interface",
+  "href": "/docs/api/ag-ui/~/react/StepDetailProps",
+  "file": "symbols/ag-ui/~/react/StepDetailProps.json",
+  "source": "packages/ag-ui/src/react/activity/StepDetail.tsx",
+  "summary": "Props for StepDetail: the args text and the optional result text.",
+  "typeOnly": true,
+  "importStatement": "import type { StepDetailProps } from \"@b4run/ag-ui/react\"",
+  "signatures": [
+    "export interface StepDetailProps {\n  readonly args: string;\n  readonly fields?: Readonly<Record<string, string>> | undefined;\n  readonly result?: string | undefined;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "args",
+      "anchor": "member-args",
+      "signature": "readonly args: string;",
+      "description": ""
+    },
+    {
+      "name": "fields",
+      "anchor": "member-fields",
+      "signature": "readonly fields?: Readonly<Record<string, string>> | undefined;",
+      "description": "The tool's `fields` override: readable names for the input's rows."
+    },
+    {
+      "name": "result",
+      "anchor": "member-result",
+      "signature": "readonly result?: string | undefined;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

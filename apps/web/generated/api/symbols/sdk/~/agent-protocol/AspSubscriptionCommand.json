@@ -1,0 +1,24 @@
+{
+  "id": "@b4run/sdk/agent-protocol#AspSubscriptionCommand",
+  "name": "AspSubscriptionCommand",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/AspSubscriptionCommand",
+  "file": "symbols/sdk/~/agent-protocol/AspSubscriptionCommand.json",
+  "source": "packages/sdk/src/agent-protocol/types.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { AspSubscriptionCommand } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type AspSubscriptionCommand = Aspsubscription_subscribe | Aspsubscription_unsubscribe | Aspsubscription_reconnect;"
+  ],
+  "links": {
+    "Aspsubscription_subscribe": "/docs/api/sdk/~/agent-protocol/Aspsubscription_5fsubscribe",
+    "Aspsubscription_unsubscribe": "/docs/api/sdk/~/agent-protocol/Aspsubscription_5funsubscribe",
+    "Aspsubscription_reconnect": "/docs/api/sdk/~/agent-protocol/Aspsubscription_5freconnect"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

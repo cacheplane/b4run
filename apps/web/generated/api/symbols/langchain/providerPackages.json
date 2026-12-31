@@ -1,0 +1,23 @@
+{
+  "id": "@b4run/langchain#providerPackages",
+  "name": "providerPackages",
+  "importPath": "@b4run/langchain",
+  "kind": "Variable",
+  "href": "/docs/api/langchain/providerPackages",
+  "file": "symbols/langchain/providerPackages.json",
+  "source": "packages/langchain/src/chat-model-factory.ts",
+  "summary": "Provider → the package that ships its chat model class.",
+  "usage": "Map built-in provider IDs to integration packages.",
+  "typeOnly": false,
+  "importStatement": "import { providerPackages } from \"@b4run/langchain\"",
+  "signatures": [
+    "export declare const providerPackages: Readonly<Record<BuiltInModelProviderId, string>>;"
+  ],
+  "links": {
+    "BuiltInModelProviderId": "/docs/api/langchain/BuiltInModelProviderId"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

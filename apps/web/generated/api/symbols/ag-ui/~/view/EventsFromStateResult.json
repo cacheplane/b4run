@@ -1,0 +1,33 @@
+{
+  "id": "@b4run/ag-ui/view#EventsFromStateResult",
+  "name": "EventsFromStateResult",
+  "importPath": "@b4run/ag-ui/view",
+  "kind": "Interface",
+  "href": "/docs/api/ag-ui/~/view/EventsFromStateResult",
+  "file": "symbols/ag-ui/~/view/EventsFromStateResult.json",
+  "source": "packages/ag-ui/src/view/turns-from-state.ts",
+  "summary": "What eventsFromState returns: events (each with timestamp) and warnings.",
+  "typeOnly": true,
+  "importStatement": "import type { EventsFromStateResult } from \"@b4run/ag-ui/view\"",
+  "signatures": [
+    "export interface EventsFromStateResult {\n  readonly events: readonly BaseEvent[];\n  readonly warnings: readonly string[];\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "events",
+      "anchor": "member-events",
+      "signature": "readonly events: readonly BaseEvent[];",
+      "description": "The thread as the AG-UI stream its live runs would have carried, in order, each with `timestamp`."
+    },
+    {
+      "name": "warnings",
+      "anchor": "member-warnings",
+      "signature": "readonly warnings: readonly string[];",
+      "description": "The same lines `turnsFromState` reports."
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

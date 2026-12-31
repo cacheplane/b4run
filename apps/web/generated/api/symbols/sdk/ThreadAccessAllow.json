@@ -1,0 +1,33 @@
+{
+  "id": "@b4run/sdk#ThreadAccessAllow",
+  "name": "ThreadAccessAllow",
+  "importPath": "@b4run/sdk",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/ThreadAccessAllow",
+  "file": "symbols/sdk/ThreadAccessAllow.json",
+  "source": "packages/sdk/src/thread-access.ts",
+  "summary": "Express an allow decision, optionally stamping a thread on create.",
+  "typeOnly": true,
+  "importStatement": "import type { ThreadAccessAllow } from \"@b4run/sdk\"",
+  "signatures": [
+    "export interface ThreadAccessAllow {\n  readonly decision: \"allow\";\n  readonly stamp?: Record<string, unknown>;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "decision",
+      "anchor": "member-decision",
+      "signature": "readonly decision: \"allow\";",
+      "description": ""
+    },
+    {
+      "name": "stamp",
+      "anchor": "member-stamp",
+      "signature": "readonly stamp?: Record<string, unknown>;",
+      "description": "Server-side stamp, honored on `create` ONLY (ignored elsewhere; the runtime\nlogs once per process when a non-create allow carries one). Stored under a\nreserved metadata key the client cannot write, surfaced as\n`ThreadSubject.access` on every later request. Must be JSON-serializable.\n\nStandard Thread responses omit the stamp. Store identifiers here and\nkeep secrets in a dedicated secret store."
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

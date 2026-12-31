@@ -1,0 +1,37 @@
+{
+  "id": "@b4run/sdk#errorDocsUrl",
+  "name": "errorDocsUrl",
+  "importPath": "@b4run/sdk",
+  "kind": "Function",
+  "href": "/docs/api/sdk/errorDocsUrl",
+  "file": "symbols/sdk/errorDocsUrl.json",
+  "source": "packages/sdk/src/errors.ts",
+  "summary": "The canonical docs URL for a code, or undefined when the code has no docsPath (still a valid, searchable code).",
+  "usage": "Build the documentation URL for an error code.",
+  "typeOnly": false,
+  "importStatement": "import { errorDocsUrl } from \"@b4run/sdk\"",
+  "signatures": [
+    "export declare function errorDocsUrl(code: B4ErrorCode, base?: string): string | undefined;"
+  ],
+  "links": {
+    "B4ErrorCode": "/docs/api/sdk/B4ErrorCode"
+  },
+  "parameters": [
+    {
+      "name": "code",
+      "optional": false,
+      "type": "B4ErrorCode",
+      "description": ""
+    },
+    {
+      "name": "base",
+      "optional": true,
+      "type": "string",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "string | undefined",
+  "examples": [],
+  "throws": []
+}

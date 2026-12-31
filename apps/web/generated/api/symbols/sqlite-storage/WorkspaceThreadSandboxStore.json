@@ -1,0 +1,56 @@
+{
+  "id": "@b4run/sqlite-storage#WorkspaceThreadSandboxStore",
+  "name": "WorkspaceThreadSandboxStore",
+  "importPath": "@b4run/sqlite-storage",
+  "kind": "Interface",
+  "href": "/docs/api/sqlite-storage/WorkspaceThreadSandboxStore",
+  "file": "symbols/sqlite-storage/WorkspaceThreadSandboxStore.json",
+  "source": "packages/sqlite-storage/src/workspace/thread-sandbox-store.ts",
+  "summary": "A thread's sandbox record: written once, with its association, and read on every admission.",
+  "usage": "Read a thread's sandbox, retain its grants, and conditionally prepare/apply rule intents in the native grant transaction.",
+  "typeOnly": true,
+  "importStatement": "import type { WorkspaceThreadSandboxStore } from \"@b4run/sqlite-storage\"",
+  "signatures": [
+    "export interface WorkspaceThreadSandboxStore {\n  addGrant(threadId: string, tool: string, pattern: string): void;\n  applyRuleIntent(threadId: string, intent: RememberedRuleIntent): \"applied\" | \"superseded\";\n  get(threadId: string): ThreadSandboxRecord | undefined;\n  grants(threadId: string): Readonly<Record<string, readonly string[]>>;\n  prepareRuleIntent(threadId: string, operationId: string, rules: readonly PermissionRule[]): RememberedRuleIntent;\n}"
+  ],
+  "links": {
+    "ThreadSandboxRecord": "/docs/api/workspace/ThreadSandboxRecord",
+    "PermissionRule": "/docs/api/permissions/PermissionRule",
+    "RememberedRuleIntent": "/docs/api/permissions/RememberedRuleIntent"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "addGrant",
+      "anchor": "member-addGrant",
+      "signature": "addGrant(threadId: string, tool: string, pattern: string): void;",
+      "description": "Record an \"Always\" grant. Only for a thread whose record carries its own permissions."
+    },
+    {
+      "name": "applyRuleIntent",
+      "anchor": "member-applyRuleIntent",
+      "signature": "applyRuleIntent(threadId: string, intent: RememberedRuleIntent): \"applied\" | \"superseded\";",
+      "description": ""
+    },
+    {
+      "name": "get",
+      "anchor": "member-get",
+      "signature": "get(threadId: string): ThreadSandboxRecord | undefined;",
+      "description": ""
+    },
+    {
+      "name": "grants",
+      "anchor": "member-grants",
+      "signature": "grants(threadId: string): Readonly<Record<string, readonly string[]>>;",
+      "description": "The thread's recorded \"Always\" grants, by tool, in the order they were granted."
+    },
+    {
+      "name": "prepareRuleIntent",
+      "anchor": "member-prepareRuleIntent",
+      "signature": "prepareRuleIntent(threadId: string, operationId: string, rules: readonly PermissionRule[]): RememberedRuleIntent;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

@@ -1,0 +1,23 @@
+{
+  "id": "@b4run/ag-ui#B4AgentStreamChunk",
+  "name": "B4AgentStreamChunk",
+  "importPath": "@b4run/ag-ui",
+  "kind": "TypeAlias",
+  "href": "/docs/api/ag-ui/B4AgentStreamChunk",
+  "file": "symbols/ag-ui/B4AgentStreamChunk.json",
+  "source": "packages/ag-ui/src/types.ts",
+  "summary": "Structural B4.run agent stream shape consumed by the canonical AG-UI mapper. The final member permits capability-contributed chunks without coupling this package to B4.run core.",
+  "usage": "Describe accepted B4.run stream chunks.",
+  "typeOnly": true,
+  "importStatement": "import type { B4AgentStreamChunk } from \"@b4run/ag-ui\"",
+  "signatures": [
+    "export type B4AgentStreamChunk = {\n    readonly type: \"token\";\n    readonly data: string;\n    readonly messageId?: string;\n} | {\n    readonly type: \"reasoning\";\n    readonly data: string;\n    readonly messageId?: string;\n} | {\n    readonly type: \"message_annotations\";\n    readonly data: B4MessageAnnotationsData;\n} | {\n    readonly type: \"message_end\";\n    readonly data: {\n        readonly messageId: string;\n    };\n} | {\n    readonly type: \"tool_call\";\n    readonly data: B4ToolCallData;\n} | {\n    readonly type: \"tool_call_args\";\n    readonly data: B4ToolCallArgsData;\n} | {\n    readonly type: \"tool_result\";\n    readonly data: B4ToolResultData;\n} | {\n    readonly type: \"usage\";\n    readonly data: B4UsageData;\n} | {\n    readonly type: \"interrupt\";\n    readonly data: unknown;\n} | {\n    readonly type: \"done\";\n    readonly data?: unknown;\n} | {\n    readonly type: string;\n    readonly data?: unknown;\n};"
+  ],
+  "links": {
+    "B4UsageData": "/docs/api/ag-ui/B4UsageData"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

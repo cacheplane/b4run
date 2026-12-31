@@ -1,0 +1,24 @@
+{
+  "id": "@b4run/ag-ui/view#B4StepStatus",
+  "name": "B4StepStatus",
+  "importPath": "@b4run/ag-ui/view",
+  "kind": "TypeAlias",
+  "href": "/docs/api/ag-ui/~/view/B4StepStatus",
+  "file": "symbols/ag-ui/~/view/B4StepStatus.json",
+  "source": "packages/ag-ui/src/step.ts",
+  "summary": "A legacy step status: running, completed, failed or denied.",
+  "usage": "Deprecated: use `B4ToolStepStatus` from `@b4run/sdk`. `running`, `completed`, `failed` or `denied`.",
+  "deprecated": "Use `B4ToolStepStatus` from `@b4run/sdk`, which adds `cancelled`.",
+  "typeOnly": true,
+  "importStatement": "import type { B4StepStatus } from \"@b4run/ag-ui/view\"",
+  "signatures": [
+    "export type B4StepStatus = (typeof B4_STEP_STATUSES)[number];"
+  ],
+  "links": {
+    "B4_STEP_STATUSES": "/docs/api/ag-ui/~/view/B4_5fSTEP_5fSTATUSES"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

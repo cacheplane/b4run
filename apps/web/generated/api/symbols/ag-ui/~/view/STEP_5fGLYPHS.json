@@ -1,0 +1,23 @@
+{
+  "id": "@b4run/ag-ui/view#STEP_GLYPHS",
+  "name": "STEP_GLYPHS",
+  "importPath": "@b4run/ag-ui/view",
+  "kind": "Variable",
+  "href": "/docs/api/ag-ui/~/view/STEP_5fGLYPHS",
+  "file": "symbols/ag-ui/~/view/STEP_5fGLYPHS.json",
+  "source": "packages/ag-ui/src/view/activity-glyphs.ts",
+  "summary": "One glyph per ToolDisplayIcon name plus alert and check; drawn in a 16×16 box with currentColor and a 1.3 stroke.",
+  "usage": "Each step icon as SVG shapes: one per `ToolDisplayIcon` name plus `alert` and `check`.",
+  "typeOnly": false,
+  "importStatement": "import { STEP_GLYPHS } from \"@b4run/ag-ui/view\"",
+  "signatures": [
+    "export declare const STEP_GLYPHS: Readonly<Record<string, Glyph>>;"
+  ],
+  "links": {
+    "Glyph": "/docs/api/ag-ui/~/view/Glyph"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

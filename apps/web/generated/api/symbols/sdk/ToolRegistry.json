@@ -1,0 +1,22 @@
+{
+  "id": "@b4run/sdk#ToolRegistry",
+  "name": "ToolRegistry",
+  "importPath": "@b4run/sdk",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/ToolRegistry",
+  "file": "symbols/sdk/ToolRegistry.json",
+  "source": "packages/sdk/src/runtime-context.ts",
+  "summary": "Map runtime tool names to callables.",
+  "typeOnly": true,
+  "importStatement": "import type { ToolRegistry } from \"@b4run/sdk\"",
+  "signatures": [
+    "export type ToolRegistry = Record<string, RuntimeTool<never, unknown>>;"
+  ],
+  "links": {
+    "RuntimeTool": "/docs/api/sdk/RuntimeTool"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

@@ -1,0 +1,27 @@
+{
+  "id": "@b4run/sdk/agent-protocol#RuntimeStorageInstallation",
+  "name": "RuntimeStorageInstallation",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/~/agent-protocol/RuntimeStorageInstallation",
+  "file": "symbols/sdk/~/agent-protocol/RuntimeStorageInstallation.json",
+  "source": "packages/sdk/src/agent-protocol/storage.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { RuntimeStorageInstallation } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export interface RuntimeStorageInstallation {\n  readonly installationId: string;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "installationId",
+      "anchor": "member-installationId",
+      "signature": "readonly installationId: string;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

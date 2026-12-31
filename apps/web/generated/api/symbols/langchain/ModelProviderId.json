@@ -1,0 +1,25 @@
+{
+  "id": "@b4run/langchain#ModelProviderId",
+  "name": "ModelProviderId",
+  "importPath": "@b4run/langchain",
+  "kind": "TypeAlias",
+  "href": "/docs/api/langchain/ModelProviderId",
+  "file": "symbols/langchain/ModelProviderId.json",
+  "source": "packages/sdk/src/model-provider.ts",
+  "summary": "Re-export the SDK-owned provider identifier.",
+  "typeOnly": true,
+  "importStatement": "import type { ModelProviderId } from \"@b4run/langchain\"",
+  "signatures": [
+    "export type ModelProviderId = BuiltInModelProviderId | (string & {});"
+  ],
+  "links": {
+    "BuiltInModelProviderId": "/docs/api/langchain/BuiltInModelProviderId"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": [],
+  "aliases": [
+    "/docs/api/sdk/ModelProviderId"
+  ]
+}

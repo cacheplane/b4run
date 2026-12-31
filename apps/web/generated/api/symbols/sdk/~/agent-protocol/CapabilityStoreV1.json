@@ -1,0 +1,75 @@
+{
+  "id": "@b4run/sdk/agent-protocol#CapabilityStoreV1",
+  "name": "CapabilityStoreV1",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/~/agent-protocol/CapabilityStoreV1",
+  "file": "symbols/sdk/~/agent-protocol/CapabilityStoreV1.json",
+  "source": "packages/sdk/src/agent-protocol/metadata.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { CapabilityStoreV1 } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export interface CapabilityStoreV1 {\n  readonly approval: boolean;\n  readonly approvalVersion?: 1;\n  readonly conditionalWrites: true;\n  readonly filter?: \"top-level-equality\";\n  readonly generic: boolean;\n  readonly managedMemory: boolean;\n  readonly managedPrefix?: readonly [\"b4\", \"memory\"];\n  readonly receiptRetentionMs?: number;\n  readonly v: 1;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "approval",
+      "anchor": "member-approval",
+      "signature": "readonly approval: boolean;",
+      "description": ""
+    },
+    {
+      "name": "approvalVersion",
+      "anchor": "member-approvalVersion",
+      "signature": "readonly approvalVersion?: 1;",
+      "description": ""
+    },
+    {
+      "name": "conditionalWrites",
+      "anchor": "member-conditionalWrites",
+      "signature": "readonly conditionalWrites: true;",
+      "description": ""
+    },
+    {
+      "name": "filter",
+      "anchor": "member-filter",
+      "signature": "readonly filter?: \"top-level-equality\";",
+      "description": ""
+    },
+    {
+      "name": "generic",
+      "anchor": "member-generic",
+      "signature": "readonly generic: boolean;",
+      "description": ""
+    },
+    {
+      "name": "managedMemory",
+      "anchor": "member-managedMemory",
+      "signature": "readonly managedMemory: boolean;",
+      "description": ""
+    },
+    {
+      "name": "managedPrefix",
+      "anchor": "member-managedPrefix",
+      "signature": "readonly managedPrefix?: readonly [\"b4\", \"memory\"];",
+      "description": ""
+    },
+    {
+      "name": "receiptRetentionMs",
+      "anchor": "member-receiptRetentionMs",
+      "signature": "readonly receiptRetentionMs?: number;",
+      "description": ""
+    },
+    {
+      "name": "v",
+      "anchor": "member-v",
+      "signature": "readonly v: 1;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

@@ -1,0 +1,24 @@
+{
+  "id": "@b4run/sdk/agent-protocol#AspLifecycleCause",
+  "name": "AspLifecycleCause",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/AspLifecycleCause",
+  "file": "symbols/sdk/~/agent-protocol/AspLifecycleCause.json",
+  "source": "packages/sdk/src/agent-protocol/types.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { AspLifecycleCause } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type AspLifecycleCause = AspLifecycleCauseToolCall | AspLifecycleCauseSend | AspLifecycleCauseEdge;"
+  ],
+  "links": {
+    "AspLifecycleCauseToolCall": "/docs/api/sdk/~/agent-protocol/AspLifecycleCauseToolCall",
+    "AspLifecycleCauseSend": "/docs/api/sdk/~/agent-protocol/AspLifecycleCauseSend",
+    "AspLifecycleCauseEdge": "/docs/api/sdk/~/agent-protocol/AspLifecycleCauseEdge"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

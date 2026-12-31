@@ -1,0 +1,29 @@
+{
+  "id": "@b4run/sdk#isApprovalGrantShape",
+  "name": "isApprovalGrantShape",
+  "importPath": "@b4run/sdk",
+  "kind": "Function",
+  "href": "/docs/api/sdk/isApprovalGrantShape",
+  "file": "symbols/sdk/isApprovalGrantShape.json",
+  "source": "packages/sdk/src/interrupt-grants.ts",
+  "summary": "Shape check for a grant arriving on the wire, before it is hashed.",
+  "usage": "Check a grant arriving on the wire before it is hashed.",
+  "typeOnly": false,
+  "importStatement": "import { isApprovalGrantShape } from \"@b4run/sdk\"",
+  "signatures": [
+    "export declare function isApprovalGrantShape(value: unknown): value is string;"
+  ],
+  "links": {},
+  "parameters": [
+    {
+      "name": "value",
+      "optional": false,
+      "type": "unknown",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "value is string",
+  "examples": [],
+  "throws": []
+}

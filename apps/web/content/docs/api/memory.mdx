@@ -34,152 +34,27 @@ The root includes the SQLite store. Import `/browse`, `/namespace`, or `/reconci
 
 ### `@b4run/memory`
 
-| Export | Responsibility |
-|---|---|
-| `BrowseCursorPayload` | Describe decoded browse cursor metadata. |
-| `BrowseCursorValue` | Describe one cursor sort value. |
-| `BROWSE_CURSOR_VERSION` | Identify the cursor format. |
-| `browseCursorKey` | Build a cursor comparison key. |
-| `browseQueryFingerprint` | Fingerprint cursor-bound query inputs. |
-| `decodeBrowseCursor` | Decode and validate cursor structure. |
-| `encodeBrowseCursor` | Encode a browse cursor. |
-| `normalizeSetFilter` | Normalize a set-valued browse filter. |
-| `ResolvedBrowseSort` | Describe normalized browse ordering. |
-| `DEFAULT_BROWSE_ORDER` | Expose default browse ordering. |
-| `resolveBrowseOrder` | Normalize requested browse ordering. |
-| `namespacePrefixUpperBound` | Compute a half-open namespace-prefix bound. |
-| `utcDayAfter` | Compute the next UTC day. |
-| `utcDayStart` | Normalize a UTC day start. |
-| `BROWSE_DEFAULT_LIMIT` | Expose the default page size. |
-| `BROWSE_MAX_LIMIT` | Expose the recommended untrusted-boundary ceiling. |
-| `BROWSE_SORT_FIELDS` | List supported sort fields. |
-| `BrowseQueryError` | Report invalid browse input. |
-| `validateBrowseQuery` | Validate or reject browse input. |
-| `buildConsolidationPrompt` | Build a consolidation prompt. |
-| `buildReflectionPrompt` | Build a reflection prompt. |
-| `buildReflectionRecords` | Materialize reflection records. |
-| `buildReflectionWatermarkRecord` | Materialize a reflection watermark. |
-| `buildSummaryRecord` | Materialize a summary record. |
-| `ConsolidationBatch` | Describe one consolidation batch. |
-| `eventTimeOf` | Resolve a record's event time. |
-| `isoWeekKey` | Group an instant by ISO week. |
-| `parseConsolidationOutput` | Parse consolidation model output. |
-| `parseReflectionOutput` | Parse reflection model output. |
-| `ReflectionInput` | Describe reflection input. |
-| `ReflectionInsight` | Describe a parsed insight. |
-| `selectConsolidationBatches` | Select deterministic consolidation work. |
-| `selectReflectionInput` | Select deterministic reflection input. |
-| `fuseHybrid` | Fuse keyword and vector candidates. |
-| `rankKeywordCandidates` | Rank keyword candidates. |
-| `MemoryScopeTuple` | Describe ordered namespace dimensions. |
-| `resolveSemanticIdentity` | Resolve the semantic identity keys shared by matching routes. |
-| `parseNamespace` | Parse a serialized namespace. |
-| `routeNamespaceKey` | Normalize a route path for namespacing. |
-| `serializeNamespace` | Serialize namespace dimensions. |
-| `ApproveResult` | Describe reconciliation approval. |
-| `MemoryMutationError` | Report a domain error code and status. |
-| `createMemoryWriter` | Bind runtime writes to a transactional store. |
-| `prepareMemoryBatch` | Capture source versions and commit derived records after inference. |
-| `MemoryTransaction` | Describe a synchronous decision over locked records. |
-| `MemoryReceipt` | Persist the private fingerprint and committed result of a mutation. |
-| `identityOf` | Encode configured identity values for matching within a scope and kind. |
-| `memoryCoordinator` | Read revisions, propose candidates, conditionally delete and review under a resolved policy. |
-| `InspectedMemory` | Pair a record with its observed generation. |
-| `inspectMemory` | Read a record under the writer lock. |
-| `deleteInspectedMemory` | Remove a record only if its generation still matches. |
-| `approveWithReconcile` | Approve a candidate with reconciliation. |
-| `classifyWrite` | Classify an add, update, or supersede. |
-| `WriteOp` | Name a classified write operation. |
-| `WritePolicy` | Describe per-kind write discipline. |
-| `writePolicyFor` | Resolve per-kind write discipline. |
-| `DEFAULT_CANDIDATE_POOL` | Expose default ranking candidate count. |
-| `DEFAULT_RECALL_WEIGHTS` | Expose default recall weights. |
-| `DEFAULT_RECENCY_HALF_LIFE_MS` | Expose default recency decay. |
-| `idf` | Compute inverse document frequency. |
-| `RecallRankingOptions` | Configure recall ranking. |
-| `RecallWeights` | Configure ranking weights. |
-| `recencyDecay` | Compute recency contribution. |
-| `scoreMemory` | Score one memory candidate. |
-| `sqliteMemoryStore` | Create a SQLite memory store. |
-| `tokenize` | Tokenize text for keyword recall. |
-| `BrowseFilter` | Describe one browse filter. |
-| `BrowsePage` | Describe a browse page. |
-| `BrowseQuery` | Describe browse input. |
-| `BrowseSortEntry` | Describe one sort entry. |
-| `BrowseSortField` | Name a sortable field. |
-| `MemoryKind` | Name a memory kind. |
-| `MemoryQuery` | Describe recall input. |
-| `MemoryRecord` | Describe a stored memory. |
-| `MemorySource` | Describe record provenance. |
-| `MemoryStats` | Describe store statistics. |
-| `MemoryStatus` | Name a record status. |
-| `MemoryStore` | Define the memory-store contract. |
-| `VectorRankingOptions` | Configure vector recall. |
-| `cosineSimilarity` | Compare vector direction. |
-| `DEFAULT_RRF_K` | Expose the reciprocal-rank constant. |
-| `DEFAULT_VECTOR_K` | Expose the default vector candidate count. |
-| `fuseRRF` | Fuse ranked lists by reciprocal rank. |
-| `RankedList` | Describe a ranked list. |
+{/* api-exports: @b4run/memory */}
+
+[Browse exports](#api-exports)
 
 ### `@b4run/memory/browse`
 
-| Export | Responsibility |
-|---|---|
-| `BrowseCursorPayload` | Describe decoded cursor metadata. |
-| `BrowseCursorValue` | Describe one cursor sort value. |
-| `BROWSE_CURSOR_VERSION` | Identify the cursor format. |
-| `browseCursorKey` | Build a cursor comparison key. |
-| `browseQueryFingerprint` | Bind a cursor to query inputs. |
-| `decodeBrowseCursor` | Decode a cursor. |
-| `encodeBrowseCursor` | Encode a cursor. |
-| `normalizeSetFilter` | Normalize a set filter. |
-| `ResolvedBrowseSort` | Describe normalized ordering. |
-| `DEFAULT_BROWSE_ORDER` | Expose default ordering. |
-| `resolveBrowseOrder` | Normalize ordering. |
-| `namespacePrefixUpperBound` | Compute a namespace-prefix bound. |
-| `utcDayAfter` | Compute the next UTC day. |
-| `utcDayStart` | Normalize a UTC day start. |
-| `BROWSE_DEFAULT_LIMIT` | Expose the default limit. |
-| `BROWSE_MAX_LIMIT` | Expose the recommended untrusted-boundary ceiling. |
-| `BROWSE_SORT_FIELDS` | List sortable fields. |
-| `BrowseQueryError` | Report invalid input. |
-| `validateBrowseQuery` | Validate or reject browse input. |
-| `BrowseFilter` | Describe one filter. |
-| `BrowsePage` | Describe a page. |
-| `BrowseQuery` | Describe browse input. |
-| `BrowseSortEntry` | Describe one sort entry. |
-| `BrowseSortField` | Name a sortable field. |
-| `MemoryKind` | Name a memory kind. |
-| `MemoryRecord` | Describe a memory row. |
-| `MemorySource` | Describe provenance. |
-| `MemoryStatus` | Name record status. |
+{/* api-exports: @b4run/memory/browse */}
+
+[Browse exports](/docs/api/memory/~/browse)
 
 ### `@b4run/memory/namespace`
 
-| Export | Responsibility |
-|---|---|
-| `MemoryScopeTuple` | Describe ordered namespace dimensions. |
-| `resolveSemanticIdentity` | Resolve the semantic identity keys shared by matching routes. |
-| `parseNamespace` | Parse a serialized namespace. |
-| `routeNamespaceKey` | Normalize a route path. |
-| `serializeNamespace` | Serialize dimensions. |
+{/* api-exports: @b4run/memory/namespace */}
+
+[Browse exports](/docs/api/memory/~/namespace)
 
 ### `@b4run/memory/reconcile`
 
-| Export | Responsibility |
-|---|---|
-| `memoryCoordinator` | Coordinate revision-aware mutations and approval receipts under a resolved policy. |
-| `DEFAULT_RECEIPT_MS` | Default lifetime of an approval receipt in milliseconds (seven days). |
-| `MemoryMutationError` | Report a domain error code and status. |
-| `ApproveResult` | Describe approval output. |
-| `InspectedMemory` | Pair a record with its observed generation. |
-| `inspectMemory` | Read a record under the writer lock. |
-| `deleteInspectedMemory` | Remove a record only if its generation still matches. |
-| `approveWithReconcile` | Approve with deterministic reconciliation. |
-| `classifyWrite` | Classify a write. |
-| `WriteOp` | Name a write operation. |
-| `WritePolicy` | Describe write discipline. |
-| `writePolicyFor` | Resolve write discipline. |
+{/* api-exports: @b4run/memory/reconcile */}
+
+[Browse exports](/docs/api/memory/~/reconcile)
 
 ## Key contracts
 

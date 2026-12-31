@@ -1,0 +1,20 @@
+{
+  "id": "@b4run/sdk/agent-protocol#AGENT_PROTOCOL_NATIVE_NOTICE",
+  "name": "AGENT_PROTOCOL_NATIVE_NOTICE",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "Variable",
+  "href": "/docs/api/sdk/~/agent-protocol/AGENT_5fPROTOCOL_5fNATIVE_5fNOTICE",
+  "file": "symbols/sdk/~/agent-protocol/AGENT_5fPROTOCOL_5fNATIVE_5fNOTICE.json",
+  "source": "packages/sdk/src/agent-protocol/schema.ts",
+  "summary": "",
+  "typeOnly": false,
+  "importStatement": "import { AGENT_PROTOCOL_NATIVE_NOTICE } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export declare const AGENT_PROTOCOL_NATIVE_NOTICE = \"MIT License\\n\\nCopyright (c) 2025\\n\\nPermission is hereby granted, free of charge, to any person obtaining a copy\\nof this software and associated documentation files (the \\\"Software\\\"), to deal\\nin the Software without restriction, including without limitation the rights\\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\\ncopies of the Software, and to permit persons to whom the Software is\\nfurnished to do so, subject to the following conditions:\\n\\nThe above copyright notice and this permission notice shall be included in all\\ncopies or substantial portions of the Software.\\n\\nTHE SOFTWARE IS PROVIDED \\\"AS IS\\\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\\nSOFTWARE.\\n\";"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

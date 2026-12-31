@@ -1,0 +1,36 @@
+{
+  "id": "@b4run/core#BrowseSortEntryLike",
+  "name": "BrowseSortEntryLike",
+  "importPath": "@b4run/core",
+  "kind": "Interface",
+  "href": "/docs/api/core/BrowseSortEntryLike",
+  "file": "symbols/core/BrowseSortEntryLike.json",
+  "source": "packages/core/src/capabilities/types.ts",
+  "summary": "Mirror of @b4run/memory's BrowseSortEntry.",
+  "usage": "Define a memory sort entry boundary.",
+  "typeOnly": true,
+  "importStatement": "import type { BrowseSortEntryLike } from \"@b4run/core\"",
+  "signatures": [
+    "export interface BrowseSortEntryLike {\n  readonly dir: \"asc\" | \"desc\";\n  readonly field: BrowseSortFieldLike;\n}"
+  ],
+  "links": {
+    "BrowseSortFieldLike": "/docs/api/core/BrowseSortFieldLike"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "dir",
+      "anchor": "member-dir",
+      "signature": "readonly dir: \"asc\" | \"desc\";",
+      "description": ""
+    },
+    {
+      "name": "field",
+      "anchor": "member-field",
+      "signature": "readonly field: BrowseSortFieldLike;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

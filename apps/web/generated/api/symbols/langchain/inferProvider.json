@@ -1,0 +1,33 @@
+{
+  "id": "@b4run/langchain#inferProvider",
+  "name": "inferProvider",
+  "importPath": "@b4run/langchain",
+  "kind": "Function",
+  "href": "/docs/api/langchain/inferProvider",
+  "file": "symbols/langchain/inferProvider.json",
+  "source": "packages/sdk/src/model-provider.ts",
+  "summary": "Re-export SDK provider inference.",
+  "typeOnly": false,
+  "importStatement": "import { inferProvider } from \"@b4run/langchain\"",
+  "signatures": [
+    "export declare function inferProvider(model: string): BuiltInModelProviderId | undefined;"
+  ],
+  "links": {
+    "BuiltInModelProviderId": "/docs/api/langchain/BuiltInModelProviderId"
+  },
+  "parameters": [
+    {
+      "name": "model",
+      "optional": false,
+      "type": "string",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "BuiltInModelProviderId | undefined",
+  "examples": [],
+  "throws": [],
+  "aliases": [
+    "/docs/api/sdk/inferProvider"
+  ]
+}

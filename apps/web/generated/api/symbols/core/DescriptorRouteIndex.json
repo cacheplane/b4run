@@ -1,0 +1,22 @@
+{
+  "id": "@b4run/core#DescriptorRouteIndex",
+  "name": "DescriptorRouteIndex",
+  "importPath": "@b4run/core",
+  "kind": "TypeAlias",
+  "href": "/docs/api/core/DescriptorRouteIndex",
+  "file": "symbols/core/DescriptorRouteIndex.json",
+  "source": "packages/core/src/subagents/types.ts",
+  "summary": "Index route descriptors for subagents.",
+  "typeOnly": true,
+  "importStatement": "import type { DescriptorRouteIndex } from \"@b4run/core\"",
+  "signatures": [
+    "export type DescriptorRouteIndex = ReadonlyMap<B4Agent, readonly string[]>;"
+  ],
+  "links": {
+    "B4Agent": "/docs/api/sdk/B4Agent"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

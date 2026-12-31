@@ -1,0 +1,79 @@
+{
+  "id": "@b4run/testing#AgentHarnessOptions",
+  "name": "AgentHarnessOptions",
+  "importPath": "@b4run/testing",
+  "kind": "Interface",
+  "href": "/docs/api/testing/AgentHarnessOptions",
+  "file": "symbols/testing/AgentHarnessOptions.json",
+  "source": "packages/testing/src/harness.ts",
+  "summary": "Configure an agent harness.",
+  "typeOnly": true,
+  "importStatement": "import type { AgentHarnessOptions } from \"@b4run/testing\"",
+  "signatures": [
+    "export interface AgentHarnessOptions {\n  readonly appRoot: string;\n  readonly fixtures?: FixtureSet;\n  readonly live?: boolean;\n  readonly middlewareContext?: AgentHarnessMiddlewareContext;\n  readonly principal?: B4Principal;\n  readonly record?: boolean;\n  readonly recordUpstream?: string;\n  readonly responseSchema?: Readonly<Record<string, unknown>>;\n  readonly route: string;\n}"
+  ],
+  "links": {
+    "FixtureSet": "/docs/api/testing/FixtureSet",
+    "AgentHarnessMiddlewareContext": "/docs/api/testing/AgentHarnessMiddlewareContext",
+    "B4Principal": "/docs/api/sdk/B4Principal"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "appRoot",
+      "anchor": "member-appRoot",
+      "signature": "readonly appRoot: string;",
+      "description": ""
+    },
+    {
+      "name": "fixtures",
+      "anchor": "member-fixtures",
+      "signature": "readonly fixtures?: FixtureSet;",
+      "description": ""
+    },
+    {
+      "name": "live",
+      "anchor": "member-live",
+      "signature": "readonly live?: boolean;",
+      "description": "When true, proxy all LLM requests through a real upstream (OPENAI_API_KEY\nmust be set). Requires OPENAI_API_KEY to be present in the environment."
+    },
+    {
+      "name": "middlewareContext",
+      "anchor": "member-middlewareContext",
+      "signature": "readonly middlewareContext?: AgentHarnessMiddlewareContext;",
+      "description": "The harness invokes the route's agent directly, so `middleware.ts` never\nruns. Supply the context it would have returned so tools that read\n`ctx.middleware` (a session, a database handle, a per-request snapshot)\nbehave as they do behind the server. A function is evaluated per turn."
+    },
+    {
+      "name": "principal",
+      "anchor": "member-principal",
+      "signature": "readonly principal?: B4Principal;",
+      "description": "The harness invokes the agent directly, so `src/auth.ts` never runs.\nSupply the principal it would have resolved, so tools that read\n`ctx.principal` behave as they do behind the server."
+    },
+    {
+      "name": "record",
+      "anchor": "member-record",
+      "signature": "readonly record?: boolean;",
+      "description": "Capture real-model traffic for getRecordedFixtures(). Proxies to recordUpstream."
+    },
+    {
+      "name": "recordUpstream",
+      "anchor": "member-recordUpstream",
+      "signature": "readonly recordUpstream?: string;",
+      "description": "Upstream base URL for record mode (no /v1 suffix). Default https://api.openai.com."
+    },
+    {
+      "name": "responseSchema",
+      "anchor": "member-responseSchema",
+      "signature": "readonly responseSchema?: Readonly<Record<string, unknown>>;",
+      "description": "A JSON Schema the root model's final message must match — the value an\nAG-UI client sends as `forwardedProps.responseSchema` on a run.\nBound on every turn exactly as the server binds it, so a scripted, live or\nrecorded run sends the model the same request production does. Only an\n`agent` route on a provider that supports it can take one; any other\nroute fails the run rather than running unconstrained."
+    },
+    {
+      "name": "route",
+      "anchor": "member-route",
+      "signature": "readonly route: string;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

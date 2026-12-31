@@ -1,0 +1,65 @@
+{
+  "id": "@b4run/core#UnresolvedToolInputTypeDetails",
+  "name": "UnresolvedToolInputTypeDetails",
+  "importPath": "@b4run/core",
+  "kind": "Interface",
+  "href": "/docs/api/core/UnresolvedToolInputTypeDetails",
+  "file": "symbols/core/UnresolvedToolInputTypeDetails.json",
+  "source": "packages/core/src/compiler/errors.ts",
+  "summary": "The structured details on UnresolvedToolInputTypeError: tool name, file, type text, what it resolved to, unresolved imports, and the tsconfig path.",
+  "typeOnly": true,
+  "importStatement": "import type { UnresolvedToolInputTypeDetails } from \"@b4run/core\"",
+  "signatures": [
+    "export interface UnresolvedToolInputTypeDetails {\n  readonly fileName: string;\n  readonly resolvedAs: string;\n  readonly searchedFrom: string | undefined;\n  readonly toolName: string;\n  readonly tsconfigPath: string | undefined;\n  readonly typeText: string;\n  readonly unresolvedImports: readonly UnresolvedImport[];\n}"
+  ],
+  "links": {
+    "UnresolvedImport": "/docs/api/core/UnresolvedImport"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "fileName",
+      "anchor": "member-fileName",
+      "signature": "readonly fileName: string;",
+      "description": ""
+    },
+    {
+      "name": "resolvedAs",
+      "anchor": "member-resolvedAs",
+      "signature": "readonly resolvedAs: string;",
+      "description": "What the checker turned the annotation into, e.g. `any`."
+    },
+    {
+      "name": "searchedFrom",
+      "anchor": "member-searchedFrom",
+      "signature": "readonly searchedFrom: string | undefined;",
+      "description": "Where the tsconfig search started when no config was found."
+    },
+    {
+      "name": "toolName",
+      "anchor": "member-toolName",
+      "signature": "readonly toolName: string;",
+      "description": ""
+    },
+    {
+      "name": "tsconfigPath",
+      "anchor": "member-tsconfigPath",
+      "signature": "readonly tsconfigPath: string | undefined;",
+      "description": "The tsconfig the tool program was built with, or `undefined` when none was found."
+    },
+    {
+      "name": "typeText",
+      "anchor": "member-typeText",
+      "signature": "readonly typeText: string;",
+      "description": "The input type annotation as the author wrote it, e.g. `RenderInput`."
+    },
+    {
+      "name": "unresolvedImports",
+      "anchor": "member-unresolvedImports",
+      "signature": "readonly unresolvedImports: readonly UnresolvedImport[];",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

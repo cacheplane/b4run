@@ -1,0 +1,37 @@
+{
+  "id": "@b4run/workspace/node#stagedWorkspaceFits",
+  "name": "stagedWorkspaceFits",
+  "importPath": "@b4run/workspace/node",
+  "kind": "Function",
+  "href": "/docs/api/workspace/~/node/stagedWorkspaceFits",
+  "file": "symbols/workspace/~/node/stagedWorkspaceFits.json",
+  "source": "packages/workspace/src/managed-workspace-node.ts",
+  "summary": "Whether a staged reference's links and baseline fit beside a source's file paths, without the source's bytes: the same path rules stagedWorkspaceDefinition applies (no link over, under or case-colliding with a file; no .git under a git baseline), over paths recorded when the source was verified. Returns the verified reference.",
+  "usage": "Check a staged reference's links and baseline against a source's recorded file paths, without its bytes.",
+  "typeOnly": false,
+  "importStatement": "import { stagedWorkspaceFits } from \"@b4run/workspace/node\"",
+  "signatures": [
+    "export declare function stagedWorkspaceFits(reference: unknown, filePaths: readonly string[]): StagedWorkspaceReference;"
+  ],
+  "links": {
+    "StagedWorkspaceReference": "/docs/api/workspace/StagedWorkspaceReference"
+  },
+  "parameters": [
+    {
+      "name": "reference",
+      "optional": false,
+      "type": "unknown",
+      "description": ""
+    },
+    {
+      "name": "filePaths",
+      "optional": false,
+      "type": "readonly string[]",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "StagedWorkspaceReference",
+  "examples": [],
+  "throws": []
+}

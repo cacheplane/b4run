@@ -1,0 +1,30 @@
+{
+  "id": "@b4run/sdk#deny",
+  "name": "deny",
+  "importPath": "@b4run/sdk",
+  "kind": "Function",
+  "href": "/docs/api/sdk/deny",
+  "file": "symbols/sdk/deny.json",
+  "source": "packages/sdk/src/thread-access.ts",
+  "summary": "Refuse a thread request.",
+  "typeOnly": false,
+  "importStatement": "import { deny } from \"@b4run/sdk\"",
+  "signatures": [
+    "export declare function deny(options?: {\n    readonly status?: 403 | 404;\n    readonly body?: unknown;\n}): ThreadAccessDeny;"
+  ],
+  "links": {
+    "ThreadAccessDeny": "/docs/api/sdk/ThreadAccessDeny"
+  },
+  "parameters": [
+    {
+      "name": "options",
+      "optional": true,
+      "type": "{\n    readonly status?: 403 | 404;\n    readonly body?: unknown;\n}",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "ThreadAccessDeny",
+  "examples": [],
+  "throws": []
+}

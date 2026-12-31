@@ -1,0 +1,36 @@
+{
+  "id": "@b4run/evals#contains",
+  "name": "contains",
+  "importPath": "@b4run/evals",
+  "kind": "Function",
+  "href": "/docs/api/evals/contains",
+  "file": "symbols/evals/contains.json",
+  "source": "packages/evals/src/scorers.ts",
+  "summary": "Score final-message substring presence.",
+  "typeOnly": false,
+  "importStatement": "import { contains } from \"@b4run/evals\"",
+  "signatures": [
+    "export declare function contains(substring: string, opts?: {\n    threshold?: number;\n}): Scorer;"
+  ],
+  "links": {
+    "Scorer": "/docs/api/evals/Scorer"
+  },
+  "parameters": [
+    {
+      "name": "substring",
+      "optional": false,
+      "type": "string",
+      "description": ""
+    },
+    {
+      "name": "opts",
+      "optional": true,
+      "type": "{\n    threshold?: number;\n}",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "Scorer",
+  "examples": [],
+  "throws": []
+}

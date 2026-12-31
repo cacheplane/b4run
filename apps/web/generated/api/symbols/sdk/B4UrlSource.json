@@ -1,0 +1,39 @@
+{
+  "id": "@b4run/sdk#B4UrlSource",
+  "name": "B4UrlSource",
+  "importPath": "@b4run/sdk",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/B4UrlSource",
+  "file": "symbols/sdk/B4UrlSource.json",
+  "source": "packages/sdk/src/content-parts.ts",
+  "summary": "Describe a URL the provider fetches; B4.run never fetches it.",
+  "typeOnly": true,
+  "importStatement": "import type { B4UrlSource } from \"@b4run/sdk\"",
+  "signatures": [
+    "export interface B4UrlSource {\n  readonly mimeType?: string;\n  readonly type: \"url\";\n  readonly value: string;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "mimeType",
+      "anchor": "member-mimeType",
+      "signature": "readonly mimeType?: string;",
+      "description": ""
+    },
+    {
+      "name": "type",
+      "anchor": "member-type",
+      "signature": "readonly type: \"url\";",
+      "description": ""
+    },
+    {
+      "name": "value",
+      "anchor": "member-value",
+      "signature": "readonly value: string;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

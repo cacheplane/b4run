@@ -1,0 +1,20 @@
+{
+  "id": "@b4run/sdk/agent-protocol#ThreadCreate",
+  "name": "ThreadCreate",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/ThreadCreate",
+  "file": "symbols/sdk/~/agent-protocol/ThreadCreate.json",
+  "source": "packages/sdk/src/agent-protocol/types.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { ThreadCreate } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type ThreadCreate = {\n    readonly thread_id?: string;\n    readonly metadata?: {\n        readonly [key: string]: unknown;\n    };\n    readonly if_exists?: \"raise\" | \"do_nothing\";\n    readonly [key: string]: unknown;\n};"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

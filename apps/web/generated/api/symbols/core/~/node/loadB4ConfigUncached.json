@@ -1,0 +1,31 @@
+{
+  "id": "@b4run/core/node#loadB4ConfigUncached",
+  "name": "loadB4ConfigUncached",
+  "importPath": "@b4run/core/node",
+  "kind": "Function",
+  "href": "/docs/api/core/~/node/loadB4ConfigUncached",
+  "file": "symbols/core/~/node/loadB4ConfigUncached.json",
+  "source": "packages/core/src/config-node.ts",
+  "summary": "Load b4.config.ts directly from disk.",
+  "typeOnly": false,
+  "importStatement": "import { loadB4ConfigUncached } from \"@b4run/core/node\"",
+  "signatures": [
+    "export declare function loadB4ConfigUncached(options: LoadB4ConfigOptions): Promise<LoadedB4Config>;"
+  ],
+  "links": {
+    "LoadB4ConfigOptions": "/docs/api/core/LoadB4ConfigOptions",
+    "LoadedB4Config": "/docs/api/core/LoadedB4Config"
+  },
+  "parameters": [
+    {
+      "name": "options",
+      "optional": false,
+      "type": "LoadB4ConfigOptions",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "Promise<LoadedB4Config>",
+  "examples": [],
+  "throws": []
+}

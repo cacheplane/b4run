@@ -1,0 +1,34 @@
+{
+  "id": "@b4run/cli#createProgram",
+  "name": "createProgram",
+  "importPath": "@b4run/cli",
+  "kind": "Function",
+  "href": "/docs/api/cli/createProgram",
+  "file": "symbols/cli/createProgram.json",
+  "source": "packages/cli/src/index.ts",
+  "summary": "Construct the command program for custom I/O.",
+  "typeOnly": false,
+  "importStatement": "import { createProgram } from \"@b4run/cli\"",
+  "signatures": [
+    "export declare function createProgram(io: CommandIo, options?: {\n    readonly signals?: SignalsEmitter;\n}): Command;"
+  ],
+  "links": {},
+  "parameters": [
+    {
+      "name": "io",
+      "optional": false,
+      "type": "CommandIo",
+      "description": ""
+    },
+    {
+      "name": "options",
+      "optional": true,
+      "type": "{\n    readonly signals?: SignalsEmitter;\n}",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "Command",
+  "examples": [],
+  "throws": []
+}

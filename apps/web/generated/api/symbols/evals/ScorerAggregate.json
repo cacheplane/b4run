@@ -1,0 +1,39 @@
+{
+  "id": "@b4run/evals#ScorerAggregate",
+  "name": "ScorerAggregate",
+  "importPath": "@b4run/evals",
+  "kind": "Interface",
+  "href": "/docs/api/evals/ScorerAggregate",
+  "file": "symbols/evals/ScorerAggregate.json",
+  "source": "packages/evals/src/types.ts",
+  "summary": "Describe one scorer's aggregate.",
+  "typeOnly": true,
+  "importStatement": "import type { ScorerAggregate } from \"@b4run/evals\"",
+  "signatures": [
+    "export interface ScorerAggregate {\n  readonly mean: number;\n  readonly scorer: string;\n  readonly threshold?: number;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "mean",
+      "anchor": "member-mean",
+      "signature": "readonly mean: number;",
+      "description": ""
+    },
+    {
+      "name": "scorer",
+      "anchor": "member-scorer",
+      "signature": "readonly scorer: string;",
+      "description": ""
+    },
+    {
+      "name": "threshold",
+      "anchor": "member-threshold",
+      "signature": "readonly threshold?: number;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

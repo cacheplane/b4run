@@ -1,0 +1,35 @@
+{
+  "id": "@b4run/langchain#PreModelHookState",
+  "name": "PreModelHookState",
+  "importPath": "@b4run/langchain",
+  "kind": "Interface",
+  "href": "/docs/api/langchain/PreModelHookState",
+  "file": "symbols/langchain/PreModelHookState.json",
+  "source": "packages/langchain/src/summarization/hook.ts",
+  "summary": "Describe messages and the optional running summary.",
+  "typeOnly": true,
+  "importStatement": "import type { PreModelHookState } from \"@b4run/langchain\"",
+  "signatures": [
+    "export interface PreModelHookState {\n  readonly messages: BaseMessage[];\n  readonly runningSummary?: RunningSummary;\n}"
+  ],
+  "links": {
+    "RunningSummary": "/docs/api/langchain/RunningSummary"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "messages",
+      "anchor": "member-messages",
+      "signature": "readonly messages: BaseMessage[];",
+      "description": ""
+    },
+    {
+      "name": "runningSummary",
+      "anchor": "member-runningSummary",
+      "signature": "readonly runningSummary?: RunningSummary;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

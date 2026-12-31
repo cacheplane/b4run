@@ -1,0 +1,65 @@
+{
+  "id": "@b4run/sdk/agent-protocol#RuntimeInboxRecord",
+  "name": "RuntimeInboxRecord",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/~/agent-protocol/RuntimeInboxRecord",
+  "file": "symbols/sdk/~/agent-protocol/RuntimeInboxRecord.json",
+  "source": "packages/sdk/src/agent-protocol/storage.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { RuntimeInboxRecord } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export interface RuntimeInboxRecord {\n  readonly createdAt: string;\n  readonly entryId: string;\n  readonly kind: \"dispatch\" | \"inject\" | \"control\" | \"rule_intent\" | \"webhook\";\n  readonly namespace: Namespace;\n  readonly payload: unknown;\n  readonly runId: string;\n  readonly status: \"accepted\" | \"applied\" | \"not_applied\";\n}"
+  ],
+  "links": {
+    "Namespace": "/docs/api/sdk/~/agent-protocol/Namespace"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "createdAt",
+      "anchor": "member-createdAt",
+      "signature": "readonly createdAt: string;",
+      "description": ""
+    },
+    {
+      "name": "entryId",
+      "anchor": "member-entryId",
+      "signature": "readonly entryId: string;",
+      "description": ""
+    },
+    {
+      "name": "kind",
+      "anchor": "member-kind",
+      "signature": "readonly kind: \"dispatch\" | \"inject\" | \"control\" | \"rule_intent\" | \"webhook\";",
+      "description": ""
+    },
+    {
+      "name": "namespace",
+      "anchor": "member-namespace",
+      "signature": "readonly namespace: Namespace;",
+      "description": ""
+    },
+    {
+      "name": "payload",
+      "anchor": "member-payload",
+      "signature": "readonly payload: unknown;",
+      "description": ""
+    },
+    {
+      "name": "runId",
+      "anchor": "member-runId",
+      "signature": "readonly runId: string;",
+      "description": ""
+    },
+    {
+      "name": "status",
+      "anchor": "member-status",
+      "signature": "readonly status: \"accepted\" | \"applied\" | \"not_applied\";",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

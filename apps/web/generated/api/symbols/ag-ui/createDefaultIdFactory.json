@@ -1,0 +1,24 @@
+{
+  "id": "@b4run/ag-ui#createDefaultIdFactory",
+  "name": "createDefaultIdFactory",
+  "importPath": "@b4run/ag-ui",
+  "kind": "Function",
+  "href": "/docs/api/ag-ui/createDefaultIdFactory",
+  "file": "symbols/ag-ui/createDefaultIdFactory.json",
+  "source": "packages/ag-ui/src/ids.ts",
+  "summary": "Default production factory: collision-resistant, non-deterministic ids using the platform crypto UUID.",
+  "usage": "Create unique runtime event IDs.",
+  "typeOnly": false,
+  "importStatement": "import { createDefaultIdFactory } from \"@b4run/ag-ui\"",
+  "signatures": [
+    "export declare function createDefaultIdFactory(): IdFactory;"
+  ],
+  "links": {
+    "IdFactory": "/docs/api/ag-ui/IdFactory"
+  },
+  "parameters": [],
+  "members": [],
+  "returns": "IdFactory",
+  "examples": [],
+  "throws": []
+}

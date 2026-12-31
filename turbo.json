@@ -18,6 +18,9 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "$TURBO_ROOT$/apps/web/content/docs/**/*.mdx",
+        "$TURBO_ROOT$/apps/web/generated/api/**/*.json",
+        "$TURBO_ROOT$/apps/web/content/api/*.json",
+        "$TURBO_ROOT$/apps/web/lib/api/*.mjs",
         "$TURBO_ROOT$/apps/web/app/components/docs/nav.ts"
       ],
       "outputs": ["dist/**", "docs/**"]

@@ -1,0 +1,35 @@
+{
+  "id": "@b4run/cli/runtime#PendingInterruptSnapshot",
+  "name": "PendingInterruptSnapshot",
+  "importPath": "@b4run/cli/runtime",
+  "kind": "Interface",
+  "href": "/docs/api/cli/~/runtime/PendingInterruptSnapshot",
+  "file": "symbols/cli/~/runtime/PendingInterruptSnapshot.json",
+  "source": "packages/cli/src/lib/dev/pending-interrupts.ts",
+  "summary": "Snapshot pending decisions for a thread.",
+  "typeOnly": true,
+  "importStatement": "import type { PendingInterruptSnapshot } from \"@b4run/cli/runtime\"",
+  "signatures": [
+    "export interface PendingInterruptSnapshot {\n  readonly interrupts: readonly PendingInterrupt[];\n  readonly malformed: boolean;\n}"
+  ],
+  "links": {
+    "PendingInterrupt": "/docs/api/cli/~/runtime/PendingInterrupt"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "interrupts",
+      "anchor": "member-interrupts",
+      "signature": "readonly interrupts: readonly PendingInterrupt[];",
+      "description": ""
+    },
+    {
+      "name": "malformed",
+      "anchor": "member-malformed",
+      "signature": "readonly malformed: boolean;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

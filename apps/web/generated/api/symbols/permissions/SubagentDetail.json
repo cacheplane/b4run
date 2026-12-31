@@ -1,0 +1,57 @@
+{
+  "id": "@b4run/permissions#SubagentDetail",
+  "name": "SubagentDetail",
+  "importPath": "@b4run/permissions",
+  "kind": "Interface",
+  "href": "/docs/api/permissions/SubagentDetail",
+  "file": "symbols/permissions/SubagentDetail.json",
+  "source": "packages/permissions/src/types.ts",
+  "summary": "Describe a subagent dispatch request.",
+  "typeOnly": true,
+  "importStatement": "import type { SubagentDetail } from \"@b4run/permissions\"",
+  "signatures": [
+    "export interface SubagentDetail {\n  readonly inputPreview: string;\n  readonly parentRouteId: string;\n  readonly reason?: string;\n  readonly subagentName: string;\n  readonly subagentRouteId: string;\n  readonly suggestedPattern: string;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "inputPreview",
+      "anchor": "member-inputPreview",
+      "signature": "readonly inputPreview: string;",
+      "description": ""
+    },
+    {
+      "name": "parentRouteId",
+      "anchor": "member-parentRouteId",
+      "signature": "readonly parentRouteId: string;",
+      "description": ""
+    },
+    {
+      "name": "reason",
+      "anchor": "member-reason",
+      "signature": "readonly reason?: string;",
+      "description": ""
+    },
+    {
+      "name": "subagentName",
+      "anchor": "member-subagentName",
+      "signature": "readonly subagentName: string;",
+      "description": ""
+    },
+    {
+      "name": "subagentRouteId",
+      "anchor": "member-subagentRouteId",
+      "signature": "readonly subagentRouteId: string;",
+      "description": ""
+    },
+    {
+      "name": "suggestedPattern",
+      "anchor": "member-suggestedPattern",
+      "signature": "readonly suggestedPattern: string;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

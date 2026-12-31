@@ -1,0 +1,65 @@
+{
+  "id": "@b4run/sdk/agent-protocol#PermissionPayloadV1",
+  "name": "PermissionPayloadV1",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/~/agent-protocol/PermissionPayloadV1",
+  "file": "symbols/sdk/~/agent-protocol/PermissionPayloadV1.json",
+  "source": "packages/sdk/src/agent-protocol/metadata.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { PermissionPayloadV1 } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export interface PermissionPayloadV1 {\n  readonly [key: string]: unknown;\n  readonly allowAlways: boolean;\n  readonly allowedDecisions: readonly PermissionResponseV1[\"decision\"][];\n  readonly request: Readonly<Record<string, unknown>>;\n  readonly responseSchema: Readonly<Record<string, unknown>>;\n  readonly type: \"b4.permission\";\n  readonly v: 1;\n}"
+  ],
+  "links": {
+    "PermissionResponseV1": "/docs/api/sdk/~/agent-protocol/PermissionResponseV1"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "IndexSignature",
+      "anchor": "member-IndexSignature",
+      "signature": "readonly [key: string]: unknown;",
+      "description": ""
+    },
+    {
+      "name": "allowAlways",
+      "anchor": "member-allowAlways",
+      "signature": "readonly allowAlways: boolean;",
+      "description": ""
+    },
+    {
+      "name": "allowedDecisions",
+      "anchor": "member-allowedDecisions",
+      "signature": "readonly allowedDecisions: readonly PermissionResponseV1[\"decision\"][];",
+      "description": ""
+    },
+    {
+      "name": "request",
+      "anchor": "member-request",
+      "signature": "readonly request: Readonly<Record<string, unknown>>;",
+      "description": ""
+    },
+    {
+      "name": "responseSchema",
+      "anchor": "member-responseSchema",
+      "signature": "readonly responseSchema: Readonly<Record<string, unknown>>;",
+      "description": ""
+    },
+    {
+      "name": "type",
+      "anchor": "member-type",
+      "signature": "readonly type: \"b4.permission\";",
+      "description": ""
+    },
+    {
+      "name": "v",
+      "anchor": "member-v",
+      "signature": "readonly v: 1;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

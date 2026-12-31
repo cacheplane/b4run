@@ -6,9 +6,9 @@ import {
   type Post,
   selectVisiblePosts,
 } from "../components/blog/post-index"
-import type { DocsPageHref } from "../components/docs/nav"
+import { type DocsPageHref, isApiPath } from "../components/docs/nav"
 import { STATIC_LASTMOD } from "./lastmod"
-import { DOCS_SEO_PAGES, requireValidLastModified, STATIC_SEO_PAGES } from "./registry"
+import { ALL_DOCS_SEO_PAGES, requireValidLastModified, STATIC_SEO_PAGES } from "./registry"
 import {
   docsSocialImage,
   SOCIAL_CARD,
@@ -31,6 +31,10 @@ export function resolveStaticSeoPage(path: DocsPageHref): TechArticleSeoPage
 export function resolveStaticSeoPage(path: string): SeoPage | undefined
 export function resolveStaticSeoPage(path: string): SeoPage | undefined {
   return STATIC_SEO_PAGES[path]
+}
+
+export function resolveApiSeoPage(path: string): TechArticleSeoPage | undefined {
+  return isApiPath(path) ? ALL_DOCS_SEO_PAGES[path] : undefined
 }
 
 export function resolveBlogIndexSeoPage(): CollectionPageSeoPage {
@@ -125,7 +129,7 @@ export function buildSeoPageInventory(
     resolveBlogIndexSeoPage(),
     privacy,
     updates,
-    ...Object.values(DOCS_SEO_PAGES),
+    ...Object.values(ALL_DOCS_SEO_PAGES),
     ...visiblePosts.map(resolveBlogSeoPage),
     ...collectPostTags(visiblePosts).map((tag) =>
       resolveBlogTagSeoPage(

@@ -1,0 +1,48 @@
+{
+  "id": "@b4run/ag-ui/react#summaryLine",
+  "name": "summaryLine",
+  "importPath": "@b4run/ag-ui/react",
+  "kind": "Function",
+  "href": "/docs/api/ag-ui/~/react/summaryLine",
+  "file": "symbols/ag-ui/~/react/summaryLine.json",
+  "source": "packages/ag-ui/src/view/activity-format.ts",
+  "summary": "The summary line for a turn at time now (spec §3.1).",
+  "usage": "The summary sentence and meta for a turn at a given time.",
+  "typeOnly": false,
+  "importStatement": "import { summaryLine } from \"@b4run/ag-ui/react\"",
+  "signatures": [
+    "export declare function summaryLine(turn: TurnView, now: number, labels?: StepLabelOverrides | undefined): SummaryLine;"
+  ],
+  "links": {
+    "TurnView": "/docs/api/ag-ui/~/view/TurnView",
+    "StepLabelOverrides": "/docs/api/ag-ui/~/view/StepLabelOverrides",
+    "SummaryLine": "/docs/api/ag-ui/~/react/SummaryLine-type"
+  },
+  "parameters": [
+    {
+      "name": "turn",
+      "optional": false,
+      "type": "TurnView",
+      "description": ""
+    },
+    {
+      "name": "now",
+      "optional": false,
+      "type": "number",
+      "description": ""
+    },
+    {
+      "name": "labels",
+      "optional": true,
+      "type": "StepLabelOverrides | undefined",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "SummaryLine",
+  "examples": [],
+  "throws": [],
+  "aliases": [
+    "/docs/api/ag-ui/~/view/summaryLine"
+  ]
+}

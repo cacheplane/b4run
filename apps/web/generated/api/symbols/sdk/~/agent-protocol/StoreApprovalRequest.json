@@ -1,0 +1,41 @@
+{
+  "id": "@b4run/sdk/agent-protocol#StoreApprovalRequest",
+  "name": "StoreApprovalRequest",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/~/agent-protocol/StoreApprovalRequest",
+  "file": "symbols/sdk/~/agent-protocol/StoreApprovalRequest.json",
+  "source": "packages/sdk/src/agent-protocol/metadata.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { StoreApprovalRequest } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export interface StoreApprovalRequest {\n  readonly if_revision: string;\n  readonly key: string;\n  readonly namespace: Namespace;\n}"
+  ],
+  "links": {
+    "Namespace": "/docs/api/sdk/~/agent-protocol/Namespace"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "if_revision",
+      "anchor": "member-if_5frevision",
+      "signature": "readonly if_revision: string;",
+      "description": ""
+    },
+    {
+      "name": "key",
+      "anchor": "member-key",
+      "signature": "readonly key: string;",
+      "description": ""
+    },
+    {
+      "name": "namespace",
+      "anchor": "member-namespace",
+      "signature": "readonly namespace: Namespace;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

@@ -1,0 +1,54 @@
+{
+  "id": "@b4run/cli/runtime#RuntimeFetchHandler",
+  "name": "RuntimeFetchHandler",
+  "importPath": "@b4run/cli/runtime",
+  "kind": "Interface",
+  "href": "/docs/api/cli/~/runtime/RuntimeFetchHandler",
+  "file": "symbols/cli/~/runtime/RuntimeFetchHandler.json",
+  "source": "packages/cli/src/lib/dev/runtime-fetch-core.ts",
+  "summary": "Handle runtime fetch requests.",
+  "typeOnly": true,
+  "importStatement": "import type { RuntimeFetchHandler } from \"@b4run/cli/runtime\"",
+  "signatures": [
+    "export interface RuntimeFetchHandler {\n  readonly close: () => Promise<void>;\n  readonly fetch: (request: Request) => Promise<Response>;\n  readonly shutdownController: AbortController;\n  readonly state: {\n          acceptingRequests: boolean;\n          activeRequests: number;\n          closed: boolean;\n      };\n  readonly websocket?: {\n          readonly resolve: import(\"./auth.js\").BoundAuth[\"resolve\"];\n          readonly cors: import(\"./cors.js\").CorsPolicy | undefined;\n          readonly requestBytes: number;\n          readonly services: ReturnType<typeof createProtocolRoutes>[\"services\"];\n      };\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "close",
+      "anchor": "member-close",
+      "signature": "readonly close: () => Promise<void>;",
+      "description": ""
+    },
+    {
+      "name": "fetch",
+      "anchor": "member-fetch",
+      "signature": "readonly fetch: (request: Request) => Promise<Response>;",
+      "description": ""
+    },
+    {
+      "name": "shutdownController",
+      "anchor": "member-shutdownController",
+      "signature": "readonly shutdownController: AbortController;",
+      "description": "Vestigial, and kept only because this interface is published\nAPI. Nothing in the request path reads it: shutdown is tested through the\nplain `shutdownReason` value, and the abortable signal every run listens to\nis minted PER REQUEST by `getShutdownSignal` (a single handler-scoped\nAbortController cannot work on workerd — it is an I/O object bound to\nwhichever request constructed it). `close()` still aborts this one, but no\nlistener is ever attached, so subscribing to it observes nothing.\n\nTo be notified of shutdown, await `close()`. Slated for removal in the next\nmajor; removing it now would be a breaking change for a published package."
+    },
+    {
+      "name": "state",
+      "anchor": "member-state",
+      "signature": "readonly state: {\n        acceptingRequests: boolean;\n        activeRequests: number;\n        closed: boolean;\n    };",
+      "description": ""
+    },
+    {
+      "name": "websocket",
+      "anchor": "member-websocket",
+      "signature": "readonly websocket?: {\n        readonly resolve: import(\"./auth.js\").BoundAuth[\"resolve\"];\n        readonly cors: import(\"./cors.js\").CorsPolicy | undefined;\n        readonly requestBytes: number;\n        readonly services: ReturnType<typeof createProtocolRoutes>[\"services\"];\n    };",
+      "description": "Internal Node upgrade binding. Ordinary Fetch handlers never advertise an upgrade."
+    }
+  ],
+  "examples": [],
+  "throws": [],
+  "aliases": [
+    "/docs/api/cli/~/fetch/RuntimeFetchHandler"
+  ]
+}

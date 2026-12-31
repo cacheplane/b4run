@@ -1,13 +1,14 @@
 import Link from "next/link"
-import { breadcrumbsFor } from "./nav"
+import { breadcrumbsFor, type DocsCrumb } from "./nav"
 
 interface Props {
   readonly href: string
+  readonly crumbs?: readonly DocsCrumb[]
 }
 
 /** Keep the current page in the accessible trail without repeating the title visually. */
-export function DocsBreadcrumb({ href }: Props) {
-  const trail = breadcrumbsFor(href)
+export function DocsBreadcrumb({ href, crumbs }: Props) {
+  const trail = crumbs ?? breadcrumbsFor(href)
   const visibleCount = trail.length > 2 ? trail.length - 1 : trail.length
   const hiddenBelow = (i: number) => {
     if (i < visibleCount - 3) return "max-lg:hidden"
@@ -23,7 +24,7 @@ export function DocsBreadcrumb({ href }: Props) {
             className={
               i === visibleCount
                 ? "sr-only"
-                : `flex items-center gap-2 ${i < visibleCount - 1 ? "shrink-0" : "min-w-0"} ${hiddenBelow(i)}`
+                : `flex items-center gap-2 ${i < visibleCount - 1 && !c.label.startsWith("@") ? "shrink-0" : "min-w-0"} ${hiddenBelow(i)}`
             }
           >
             {i > 0 && (

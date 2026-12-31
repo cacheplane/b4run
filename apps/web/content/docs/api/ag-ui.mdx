@@ -88,196 +88,37 @@ The adapter only translates protocol data, so it neither authenticates a caller 
 
 ### `@b4run/ag-ui`
 
-| Export | Responsibility |
-|---|---|
-| `createCounterIdFactory` | Create deterministic IDs for tests and reproducible adapters. |
-| `createDefaultIdFactory` | Create unique runtime event IDs. |
-| `B4_PLAN_ACTIVITY_TYPE` | Identify B4.run plan activity snapshots as `b4.plan`. |
-| `B4PlanActivityContent` | Describe the complete public plan snapshot. |
-| `IdFactory` | Define event-ID generation. |
-| `B4Message` | Describe a normalized inbound message; `content` is text or AG-UI content parts. |
-| `B4RunInput` | Describe normalized B4.run run input. |
-| `fromRunAgentInput` | Translate AG-UI run input to B4.run input. |
-| `B4InterruptEnvelope` | Describe a B4.run interrupt payload. |
-| `B4AguiInterrupt` | AG-UI's interrupt as B4.run emits it: the gated `toolCallId`, `subagentRunId` for a child's gate, a permission prompt's `responseSchema`, and the approval grant at `metadata.grant`. |
-| `B4ResumeRequest` | Describe one resume decision. |
-| `AguiOutboundEvent` | Name events emitted by the outbound mapper. |
-| `ToAguiOptions` | Configure outbound event IDs, the cancelled outcome, and pending client tool calls. |
-| `toAguiEvents` | Translate a B4.run stream into AG-UI events. |
-| `B4_CONTENT_PARTS_DROPPED_EVENT` | The `CUSTOM` event name (`b4.content_parts_dropped`) that announces parts the model could not use. |
-| `B4AgentStreamChunk` | Describe accepted B4.run stream chunks. |
-| `B4UsageData` | Describe one model call's token usage as the `usage` chunk carries it. |
-| `RunContext` | Supply thread and run IDs for outbound events. |
+{/* api-exports: @b4run/ag-ui */}
+
+[Browse exports](#api-exports)
 
 ### `@b4run/ag-ui/sse`
 
-| Export | Responsibility |
-|---|---|
-| `encodeAgUiEvent` | Encode one AG-UI event as the bytes of the binding `accept` selects: an SSE frame, or a length-prefixed protobuf frame. |
-| `agUiContentType` | The `content-type` of the binding `accept` selects. |
+{/* api-exports: @b4run/ag-ui/sse */}
+
+[Browse exports](/docs/api/ag-ui/~/sse)
 
 ### `@b4run/ag-ui/client`
 
-| Export | Responsibility |
-|---|---|
-| `B4HttpAgent` | An `@ag-ui/client` `HttpAgent` whose `getCapabilities()` reads the route's [capabilities](/docs/ag-ui#capabilities) from `GET /agents/:agent_id`. The client validates the native path and uses `capabilities["run.b4.agui"].capabilities`. With a `responseSchema`, every run's `forwardedProps` carries `responseSchema` (see [Response schema](/docs/ag-ui#response-schema)); `clone()` keeps it. |
-| `B4SubmissionAcceptedError` | A verified duplicate submission. Use `threadId` and `runId` to reconcile the receipt on the same server. |
-| `B4HttpAgentConfig` | `HttpAgentConfig` plus an optional `responseSchema`, the JSON Schema the route's final assistant message must match. |
-| `forwardIdentity` | `forwardIdentity({ headers, resolve, fetch? })` returns a `fetch` for a server-side client that talks to B4.run on a browser's behalf: on every call it strips the declared `headers` from whatever the call carried, then sets the values `resolve()` returns for the current request (none when it returns `undefined`). Pass it to both `B4HttpAgent` and `createB4AgentRunner`. See [Restoring a conversation after a reload](/docs/ag-ui#restoring-a-conversation-after-a-reload). |
-| `ForwardIdentityOptions` | `headers`, the names the wrapper owns and always strips; `resolve`, the current caller's values (each key one of `headers`, or it throws); and an optional `fetch` to wrap. |
+{/* api-exports: @b4run/ag-ui/client */}
+
+[Browse exports](/docs/api/ag-ui/~/client)
 
 ### `@b4run/ag-ui/view`
 
 The framework-free half of the client: pure reducers and selectors over AG-UI events, with no React and no CopilotKit. `./react` builds on it; so can any other framework. The runtime uses this entry to rebuild AG-UI events from checkpoints. Apply the same reducers to a native snapshot and live events. It also holds the activity kit's framework-free rules (wording, durations, the open/closed rule, the clocks, the glyphs), so every kit words, times and draws a turn the same way.
 
-| Export | Responsibility |
-|---|---|
-| `reduceTurns` | Fold one AG-UI event into the turns of a thread: steps in order, nested subagent turns, the plan, reasoning, prose, and approvals attached to the calls they gate. Pure given `now`; an event that changes nothing returns the same state. |
-| `EMPTY_TURNS` | The initial turns state. |
-| `turnsFromState` | Rebuild a thread's turns from its checkpoint history and parked interrupts: the AG-UI events the stream would have carried are synthesised and folded through `reduceTurns`, so a restored view matches a live one. Never throws; ignored or missing stamps are named in `warnings`. |
-| `eventsFromState` | The thread as the AG-UI events its live runs would have carried, synthesised from the same input as `turnsFromState`: each turn's `RUN_STARTED` carries the user message (as content parts when it had media), a tool result that kept parts replays them as live sends them, a parked turn ends with `RUN_FINISHED { outcome: interrupt }`. The runner reads these events from `values.agui.events` on the native Thread snapshot. |
-| `nativeThreadUUID` | Return a promise for a native thread's canonical UUID address. A lowercase UUID passes through unchanged. Other IDs map to UUIDv8 using SHA-256. Send the original ID in `B4-Native-Thread-Id` using `encodeURIComponent` (4096 encoded bytes maximum). |
-| `blocksToParts` | A checkpointed message's LangChain content blocks mapped back to AG-UI content parts (text, image, audio, video, document; the legacy `image_url` block too), the reverse of what the runtime hands the model. `eventsFromState` uses it so a restored user attachment replays as parts. Never throws. |
-| `EventsFromStateResult` | What `eventsFromState` returns: `events` (each with `timestamp`) and `warnings`. |
-| `ThreadStateForTurns` | The input to `turnsFromState` and `eventsFromState`. It includes thread ID and status, root history, child namespaces and parked interrupts. |
-| `CheckpointForTurns` | One decoded checkpoint: id, timestamp, metadata, and `values.messages`/`values.todos` as serialized LangChain envelopes. |
-| `PendingInterruptForTurns` | A parked interrupt as `/pending_interrupts` returns it, with its grant. |
-| `TurnsFromStateResult` | The rebuilt `TurnsView` plus warnings. |
-| `TurnsView` | The thread id and its turns. |
-| `TurnView` | One turn: its run id, status, timing, steps, prose, unattached approvals, error and failure count (nested subagents included). |
-| `StepView` | A tool, plan, reasoning or subagent step. |
-| `ToolStep` | One tool call with its streamed args, result text, non-text result `parts` (an image a tool rendered, live or restored), `b4.step` icon, label, sources and contract fields (`toolKind`, `builtin`, `provider`, `queries`, `error`, `decision`), timing and approval. |
-| `PlanStep` | The plan as its latest snapshot of todos. |
-| `ReasoningStep` | One reasoning span and its text, streaming or done. |
-| `SubagentStep` | A subagent invocation holding its nested turn. |
-| `ApprovalView` | A parked interrupt as a chat shows it: kind, detail, message, the grant to echo on resume, and whether "Always allow" is offered. |
-| `StepSource` | A source a step cites: the SDK's `ToolDisplaySource`, plus the `b4.step` contract's source fields (`id`, `kind`, `cited`, …) when the step carried them. |
-| `StepStatus` | `pending`, `running`, `done`, `failed`, `denied`, `cancelled` or `awaiting`. |
-| `TurnStatus` | `working`, `awaiting`, `done`, `failed` or `stopped`. |
-| `ReduceTurnsOptions` | Inject the clock, name tools whose frames the view drops, and say whether a same-thread run resumes the awaiting turn (`resuming`). |
-| `stepLabel` | The sentence for a tool step: the app's override for that tool, else the server's `b4.step` label, else "Using X…"/"Used X"/"X failed"; never throws, never echoes raw arguments, at most 120 characters. |
-| `groupSteps` | Fold two or more consecutive done calls of one tool into a group with a summary label: the app's `group` override, else the built-in wording, else one phrased from the steps' own labels (`phraseGroupLabel`), else "Used X n times"; pending, running, failed, denied, cancelled and awaiting steps never join, nor do `task` and `writeTodos`. |
-| `phraseGroupLabel` | A group label phrased from its steps' labels when they share leading words and differ in a short trailing name: "Looked up KSTP" and "Looked up KRST" read "Looked up KSTP and KRST", three name all three, more name two and count the rest ("and 2 more"). A trailing parenthetical is dropped; a subject over four words or 32 characters, or holding `,`, `;` or `:`, is not a name, and the result is undefined. |
-| `StepLabelOverride` | Client-side wording for one tool: reword, localize, label a group, or name its argument keys (`fields`) for the approval card and step detail rows. |
-| `StepLabelOverrides` | Overrides keyed by tool name. |
-| `StepGroup` | A run of merged tool steps and its label. |
-| `GroupedStep` | A step or a group. |
-| `BUILT_IN_GROUP_LABELS` | Group wording for B4.run's built-in tools; apps extend it through overrides. |
-| `B4_STEP_EVENT_NAME` | The AG-UI `CUSTOM` event name a tool call's human-readable step travels as (`b4.step`). |
-| `B4_STEP_STATUSES` | Deprecated: use `B4_TOOL_STEP_STATUSES` from `@b4run/sdk`. The legacy statuses a step can carry. |
-| `B4StepEventValue` | Deprecated: use `B4ToolStep` from `@b4run/sdk`. A legacy `b4.step` event's value: `toolCallId`, `status`, `icon`, `label`, `sources`. |
-| `B4StepStatus` | Deprecated: use `B4ToolStepStatus` from `@b4run/sdk`. `running`, `completed`, `failed` or `denied`. |
-| `readStepEvent` | Deprecated: use `readToolStep` from `@b4run/sdk`. The `b4.step` value an event carries in the legacy shape, or undefined for any other event or a malformed one; nonempty icon strings are preserved and invalid optional fields are dropped. |
-| `toContractSteps` | Every tool step of a `TurnsView` as a `b4.step` contract `B4ToolStep`, keyed by tool call id, nested subagent turns included. |
-| `isSubagentMessage` | Narrow a transcript message to one a subagent produced. |
-| `turnForToolCalls` | The turn that owns any of these tool call ids, nested subagent calls included. |
-| `reasoningInActivity` | Whether a reasoning message or span already shows as a reasoning step in its turn's activity: the turn has a tool or subagent step, nested subagent reasoning included. A chat's reasoning-message slot renders nothing when it is true. |
-| `turnForMessage` | The turn an assistant message belongs to, by the tool calls of its run of messages, else by position from the end of the thread; `first` marks the run's first assistant message, where a chat with one slot per message renders the turn's activity. |
-| `TranscriptMessage` | What `turnForMessage` reads of a message: id, role and the assistant's tool calls, as `toolCalls: { id }[]` (AG-UI's `Message` fits) or as `toolCallIds: string[]`; `toolCallIds` is read only when `toolCalls` is absent. |
-| `toolCallIdsOf` | A transcript message's tool call ids: `toolCalls`' ids, else `toolCallIds`, else none. |
-| `MessageTurn` | A message's turn and whether the message is the turn's first assistant message. |
-| `approvalFromInterrupt` | A parked AG-UI interrupt as an `ApprovalView`: kind, detail, message, grant, and whether "Always allow" is offered. |
-| `approvalPrompt` | The card's title, `{agent} wants to {label}`, for a parked interrupt: the gated step's running label and the subagent it sits in, else "The agent" and "continue". |
-| `approvalLabel` | A gated step's running label, lower-cased, as it follows "wants to"; "use X" when the step has none. |
-| `ApprovalPrompt` | An approval card's agent and label, and the gated tool's `fields` override when it has one. |
-| `pendingApprovals` | The approval cards an awaiting thread shows, read from its turns alone: every awaiting step's approval in the last turn and its paused subagents, then the interrupts that named no step. |
-| `PendingApproval` | One card to show: the `ApprovalView` and its prompt. |
-| `toResumeEntries` | The AG-UI `resume` entries for approval decisions: `once`/`always` resolve with that payload, `deny` cancels, each interrupt's grant rides at `metadata.grant`, in the parked interrupts' order. Every parked interrupt must be decided first: until then it returns `{ ok: false, reason: "undecided" }` naming the rest (`unknown_interrupt` for a decision on an interrupt that is not parked, `no_interrupts` when nothing is). Pure. |
-| `InterruptDecision` | A decision on one parked interrupt: its id and `once`, `always` or `deny`. |
-| `ResumableInterrupt` | A parked interrupt `toResumeEntries` answers: an AG-UI `Interrupt` (grant at `metadata.grant`) or an `ApprovalView` (grant at `grant`). |
-| `ResumeEntriesResult` | What `toResumeEntries` returns: `{ ok: true, entries }`, or `{ ok: false, reason, interruptIds }`. |
-| `summaryLine` | The summary sentence and meta for a turn at a given time. |
-| `nestedSummaryLine` | The summary of a subagent's own turn: like any turn while it runs, then "researcher · paused", "Asked researcher · 5 steps" or "Asked researcher · failed · boom". |
-| `NestedTurn` | A subagent's name and status, as its nested turn's summary needs them. |
-| `SummaryLine` | A summary line: its text, its muted meta, and whether it shows the running treatment. |
-| `formatDuration` | `<1s`, `Ns`, `Nm Ms`; undefined for an unknown duration. |
-| `countSteps` | Steps in a turn and its nested subagent turns; a subagent counts as one step too. |
-| `countSources` | Sources cited by a turn's tool steps and its nested subagent turns. |
-| `stepMeta` | A tool step's muted tail: awaiting approval, denied, or failed with no error text, unless its sentence is already the "X failed" fallback; pass the same `labels` the sentence uses. |
-| `groupMeta` | A merged group's muted tail: how many sources its calls cite. |
-| `ownEntry` | An own-key lookup in a per-tool table, so a wire name like `toString` never finds `Object.prototype`. |
-| `planProgress` | How many plan items are done, of how many. |
-| `todoStatusLabel` | A plan item's status as the visually hidden text after it. |
-| `reasoningLabel` | "Thinking…", "Thought for 4s", or "Show reasoning" when the duration is unknown. |
-| `subagentRowState` | A subagent row's `data-state`; a paused subagent reads as awaiting. |
-| `isSubagentLive` | Whether a subagent is running or paused on an approval. |
-| `subagentSettledText` | A subagent row's sentence, live or settled: "Asked researcher"; how it ended is in `subagentMeta` ("· 5 steps", "· failed · boom"). |
-| `subagentMeta` | A subagent row's muted tail: the error once failed, the step count once done. |
-| `stepDetailText` | A step's input and result pretty-printed and capped, the text "Show raw" opens, and whether both are empty. |
-| `stepDetailView` | A step's input and result as the detail panel shows them: rows for an object (one nested level as dotted keys), a group of rows per object in a short list, plain text for a string or scalar, pretty JSON for anything deeper, plus the raw original of each side shown as rows; an optional `fields` names the input's rows. |
-| `StepDetailView` | What `stepDetailView` returns: the input and result blocks, the raw originals, and whether both are empty. |
-| `DetailBlock` | One side of a step's detail: `fields`, `records`, `text` or `code`. |
-| `DetailField` | One key/value row of a `fields` block. |
-| `MAX_FIELD_CHARS` | The longest field value a row shows (80 characters) before it is cut to its first line with its full length. |
-| `prettyValue` | JSON pretty-printed with two spaces; any other text as-is. Never throws. |
-| `capDetail` | A detail text cut at `MAX_DETAIL_CHARS` with a "… (truncated)" line. |
-| `MAX_DETAIL_CHARS` | The longest inputs or output a detail panel shows, 20,000 characters. |
-| `isSafeHref` | Whether a source's link may render as a link: web, mail and same-origin paths only. |
-| `approvalPayload` | The payload an approval card shows: args preview, command, a subagent gate's name, input and reason, or detail JSON. |
-| `approvalArgsRows` | A tool call's arguments as the approval card's rows, when the args preview is a JSON object: one row per key, a nested object's keys as `parent.key` (or, when the preview holds a single object-valued key, that object's keys with no prefix), anything deeper as compact JSON, and a value past 80 characters cut with the whole of it in `full`; an optional `fields` gives each row it lists a `label`. Undefined otherwise; the card then prints `approvalPayload`. |
-| `ApprovalArgRow` | One row: `key`, the one-line `value`, and `full` when the value was cut. |
-| `MAX_APPROVAL_ARG_CHARS` | The longest argument value a row shows (80 characters) before it is cut. |
-| `scopeLine` | What "Always allow" covers, from the interrupt's kind and pattern. |
-| `approvalErrorLine` | The line an approval card shows when its decision could not be sent. |
-| `dispatchDecision` | Run an approval decision on the click itself and report a throw or a rejection as a message. |
-| `ApprovalDecision` | `once`, `always` or `deny`. |
-| `DisclosureMemory` | What the open/closed rule remembers: the user's choice, whether the item was live, and the key it was last live under. |
-| `initialDisclosure` | The memory of a disclosure when it first renders. |
-| `observeDisclosure` | The open/closed rule: automation decides until the user toggles; the user wins until the item is live again under a new key. |
-| `toggleDisclosure` | The memory after the user toggles. |
-| `isDisclosureOpen` | Whether a disclosure is open: the user's choice, else automation's. |
-| `NO_FLASH_MS` | A step that settles within this many milliseconds (300) never shows its running treatment. |
-| `noFlashRemaining` | Milliseconds until a running step may show its running treatment. |
-| `ELAPSED_TICK_MS` | How often a live turn's elapsed time is re-sampled (1000 ms). |
-| `sampleElapsed` | Sample a clock now and once a second until stopped. |
-| `STEP_GLYPHS` | Each step icon as SVG shapes: one per `ToolDisplayIcon` name plus `alert` and `check`. |
-| `stepGlyph` | A step's glyph by icon name; unknown names draw the generic `tool` glyph. |
-| `CHEVRON_GLYPH` | The disclosure chevron's shapes. |
-| `checklistBox` | A plan item's checkbox shape, filled once done. |
-| `CHECKLIST_TICK` | The tick drawn over a done plan item's box. |
-| `Glyph` | A glyph: a list of shapes. |
-| `GlyphShape` | One SVG shape: its element name and DOM attributes. |
+{/* api-exports: @b4run/ag-ui/view */}
+
+[Browse exports](/docs/api/ag-ui/~/view)
 
 ### `@b4run/ag-ui/react`
 
 The React activity kit. Components are pure functions of the `TurnView`/`StepView` props `@b4run/ag-ui/view` builds; interaction state (open/closed, elapsed time, the 300 ms no-flash rule) lives in the hooks next to them.
 
-| Export | Responsibility |
-|---|---|
-| `TurnActivity` | The summary line plus the step list for one turn, nested for subagents: working, awaiting, done, failed or stopped. |
-| `TurnActivityProps` | Props for `TurnActivity`: the turn, label overrides, step renderers, the clock, and whether it is a subagent's turn. |
-| `Step` | One tool call as a sentence with its icon and meta; opens to `StepDetail`. |
-| `StepProps` | Props for `Step`: the tool step, label overrides, step renderers and the clock. |
-| `StepRenderer` | A per-tool replacement for a step's detail panel (the `StepDetail` it opens to), given the `ToolStep`; the sentence line stays. |
-| `StepRenderers` | Step renderers keyed by tool name. |
-| `StepGroup` | Consecutive done calls of one tool, merged; opens to the individual steps. |
-| `StepGroupProps` | Props for `StepGroup`: the group, label overrides, step renderers and the clock. |
-| `StepDetail` | A step's input and result, readable first: rows for an object, a group of rows per object in a short list, plain text for a string, pretty JSON for anything deeper, and a "Show raw" toggle for a side shown as rows. |
-| `StepDetailProps` | Props for `StepDetail`: the args text and the optional result text. |
-| `PlanStep` | "Made a plan · 2 of 4 done" with the checklist; updates in place. |
-| `PlanStepProps` | Props for `PlanStep`: the plan step and whether the owning turn is live. |
-| `ReasoningStep` | "Thinking…", "Thought for 4s" or "Show reasoning"; opens to the text. |
-| `SubagentStep` | "Asked researcher", its description as a muted line beneath while it runs, with the child's own activity nested; folds to "Asked researcher · N steps" or "· failed". |
-| `SubagentStepProps` | Props for `SubagentStep`: the subagent step, label overrides, step renderers and the clock. |
-| `ApprovalCard` | A parked interrupt: who wants what, why, the payload, Allow once / Always allow / Deny on one row, and the scope line. `fields` (from `approvalPrompt`) names the argument rows. |
-| `ApprovalCardProps` | Props for `ApprovalCard`: the approval, the agent's name, the gated step's label and the decision callback. |
-| `ApprovalDecision` | `once`, `always` or `deny`. |
-| `SourceChips` | File or URL chips from a step's sources, with "+N" overflow. |
-| `SourceChipsProps` | Props for `SourceChips`: the sources and the chip limit before overflow. |
-| `Disclosure` | A `button[aria-expanded]` and its panel, following the open/closed rule. |
-| `DisclosureProps` | Props for `Disclosure`: open state, toggle, the button class, the summary and the panel. |
-| `useDisclosure` | The open/closed rule: automation decides until the user toggles; the user wins until the item is live again. |
-| `StepIcon` | The glyph for a `ToolDisplayIcon` name (16px, `currentColor`). |
-| `Chevron` | The disclosure chevron. |
-| `StatusText` | The muted "· meta" fragment after a sentence. |
-| `Checklist` | The plan's SVG checklist. |
-| `summaryLine` | The summary sentence and meta for a turn at a given time. |
-| `SummaryLine` | A summary line: its text, its muted meta, and whether it shows the running treatment. |
-| `formatDuration` | `<1s`, `Ns`, `Nm Ms`; undefined for an unknown duration. |
-| `approvalPayload` | The payload an approval card shows: args preview, command, a subagent gate's name, input and reason, or detail JSON. |
-| `scopeLine` | What "Always allow" covers, from the interrupt's kind and pattern. |
-| `useLive` | Whether a running step shows its running treatment (after 300 ms). |
-| `useElapsed` | A clock re-sampled once a second while active. |
+{/* api-exports: @b4run/ag-ui/react */}
+
+[Browse exports](/docs/api/ag-ui/~/react)
 
 `TurnActivity` is the drop-in: give it a `TurnView` from `reduceTurns` and it renders the turn. The kit components are plain React and don't need CopilotKit; the CopilotKit connector is `@b4run/ag-ui/react/copilotkit`.
 
@@ -285,85 +126,41 @@ The React activity kit. Components are pure functions of the `TurnView`/`StepVie
 
 The CopilotKit (React) connector: it drives a stock `<CopilotChat>` with the activity kit.
 
-| Export | Responsibility |
-|---|---|
-| `B4Activity` | Provider around your chat: hides CopilotKit's generic tool rows, renders one `ApprovalCard` per parked interrupt (in the chat by default; `renderInChat={false}` renders them after its children for a host with its own transcript), and keeps the thread's turns current from the agent's events. Supports `approvals.grants: "off"` today. |
-| `B4ActivityProps` | Props for `B4Activity`: the agent id, per-tool `labels`, `hiddenTools`, per-tool `renderStep`, `renderInChat`, the clock and children. |
-| `useB4ActivityContext` | The turns, labels and `renderStep` `B4Activity` provides, for host UI outside the chat (a map, a sheet); throws outside `B4Activity`. |
-| `B4ActivityContextValue` | What `useB4ActivityContext` returns: the `TurnsView`, the `labels` and `renderStep` passed to `B4Activity`, and its clock. |
-| `useB4ChatSlots` | Props to spread onto `<CopilotChat>`: one tool row per turn rendered as `TurnActivity`, no toolbar under tool-only rows, and no separate reasoning row for a turn whose `TurnActivity` already shows that reasoning (a turn with a tool or subagent step). A turn that only reasoned and answered keeps CopilotKit's reasoning row. |
-| `B4ChatSlots` | The `messageView` slots `useB4ChatSlots` returns: `transformMessages`, `assistantMessage` and `reasoningMessage`. |
-| `useB4Turns` | The agent's thread as turns (`reduceTurns`), plus `markResuming()` to call before sending a resume and `clearResuming()` to forget it when the resume request failed. |
-| `UseB4TurnsOptions` | Options for `useB4Turns`: the clock and the tools whose frames the view drops. |
-| `UseB4TurnsResult` | What `useB4Turns` returns: the `TurnsView`, `markResuming` and `clearResuming`. |
-| `mergeTurnMessages` | The `transformMessages` function `useB4ChatSlots` installs: one activity row per turn, the turn's first assistant message that carries tool calls (text or not), holding the union of the turn's tool calls in order. A later calling message keeps its text without its calls, a later tool-only message is dropped, and subagent messages are dropped. |
+{/* api-exports: @b4run/ag-ui/react/copilotkit */}
+
+[Browse exports](/docs/api/ag-ui/~/react__copilotkit)
 
 ### `@b4run/ag-ui/angular`
 
 The Angular activity kit: standalone, `OnPush` components with signal inputs that render the same DOM contract (classes, `data-*` and `aria-*` attributes, text) as the React kit, from the `TurnView`/`StepView` values `@b4run/ag-ui/view` builds. Element hosts are `display: contents`; the step rows attach to the list item itself (`<li b4-step>`).
 
-| Export | Responsibility |
-|---|---|
-| `TurnActivityComponent` | `<b4-turn-activity [turn]>`: the summary line plus the step list for one turn, nested for subagents. Inputs: `turn`, `labels`, `renderStep`, `now`, `nested`. |
-| `ApprovalCardComponent` | `<b4-approval-card [approval] [agent] [label] [onDecide]>`: a parked interrupt with Allow once / Always allow / Deny and the scope line; a throw or rejection from `onDecide` shows inline and re-enables the buttons. |
-| `StepComponent` | `<li b4-step [step]>`: one tool call as a sentence; opens to its inputs and output. |
-| `StepRenderers` | Per-tool components keyed by tool name that replace a step's detail panel; each receives the step as its `step` input. |
-| `StepGroupComponent` | `<li b4-step-group [group]>`: consecutive done calls of one tool, merged. |
-| `PlanStepComponent` | `<li b4-plan-step [step] [live]>`: "Made a plan · 2 of 4 done" with the checklist. |
-| `ReasoningStepComponent` | `<li b4-reasoning-step [step]>`: "Thinking…", "Thought for 4s" or "Show reasoning". |
-| `SubagentStepComponent` | `<li b4-subagent-step [step]>`: "Asked researcher" with the child's activity nested. |
-| `StepDetailComponent` | `<b4-step-detail [args] [result]>`: a step's input and result: rows, a group of rows per object, plain text or pretty JSON, with "Show raw" for a side shown as rows. |
-| `SourceChipsComponent` | `<b4-source-chips [sources] [limit]>`: file or URL chips with "+N" overflow. |
-| `DisclosureComponent` | `<b4-disclosure [open] [className] (toggle)>`: a `button[aria-expanded]` and its panel, for custom steps. |
-| `StepIconComponent` | `<b4-step-icon [name]>`: the glyph for a `ToolDisplayIcon` name. |
-| `ChecklistComponent` | `<b4-checklist [todos]>`: the plan's SVG checklist. |
-| `SvgAttrsDirective` | `[b4SvgAttrs]`: sets an SVG shape's attributes from a shared glyph. |
-| `disclosure` | The open/closed rule over signals: automation decides until the user toggles; the user's choice holds until the item is live again. |
-| `DisclosureState` | What `disclosure` returns: the open state and its toggle. |
-| `elapsedSignal` | A clock re-sampled once a second while active; call in an injection context. |
-| `liveSignal` | Whether a running step shows its running treatment (after 300 ms); call in an injection context. |
+{/* api-exports: @b4run/ag-ui/angular */}
+
+[Browse exports](/docs/api/ag-ui/~/angular)
 
 ### `@b4run/ag-ui/angular/events`
 
 The Angular kit's connector for any chat, with no chat framework: give it the thread's AG-UI events.
 
-| Export | Responsibility |
-|---|---|
-| `B4TurnsStore` | The thread as a `turns` signal, folded by `reduceTurns`: `connect(events$)`, `apply(event)`, `reset(turns?)` for a restored view, `markResuming()`/`clearResuming()`, `destroy()`. An event with a numeric `timestamp` (a replay) is folded at that time. |
-| `createB4Turns` | A store that stops following its stream when the calling injection context is destroyed (or pass `injector`). |
-| `provideB4Turns` | Provides a store to a subtree, from options or a function run in the injection context. |
-| `B4TurnsOptions` | The store's options: `events$`, `hiddenTools`, `labels`, `renderStep` and the clock. |
-| `B4EventStream` | A stream of AG-UI events: an RxJS `Observable<BaseEvent>`, or anything with the same `subscribe`. |
-| `B4TurnEvent` | One AG-UI event, as `reduceTurns` folds it. |
-| `MessageActivityComponent` | `<b4-message-activity [messageId] [messages]>`: the turn's `<b4-turn-activity>` on its first assistant message, nothing on the others. `[messages]` takes AG-UI `Message`s or any `TranscriptMessage`, tool calls as `toolCalls` or `toolCallIds`. |
-| `ApprovalsComponent` | `<b4-approvals [resume]? (decide)>`: one approval card per parked interrupt; a click marks the resume, then emits and awaits the decision. |
-| `B4ApprovalDecision` | A decision on one parked interrupt: its id and `once`, `always` or `deny` (the view's `InterruptDecision`); `toResumeEntries` turns the decisions on every parked interrupt into the run's `resume`. |
+{/* api-exports: @b4run/ag-ui/angular/events */}
+
+[Browse exports](/docs/api/ag-ui/~/angular__events)
 
 ### `@b4run/ag-ui/angular/copilotkit`
 
 The CopilotKit (Angular) connector, on `@copilotkit/angular`: it drives a stock `<copilot-chat>` with the activity kit.
 
-| Export | Responsibility |
-|---|---|
-| `provideB4Activity` | Provides a `B4ActivityStore` to the subtree, also as `B4TurnsStore`; inject it in the providing component so it sees every event. |
-| `B4ActivityOptions` | Options for `provideB4Activity`: the agent id, per-tool `labels`, `hiddenTools`, per-tool `renderStep` and the clock. |
-| `B4ActivityStore` | Follows the chat's agent into `turns` and CopilotKit's parked interrupts into `interrupts`; `decide(interruptId, decision)` marks the resume, then resolves or cancels through CopilotKit. Supports `approvals.grants: "off"` today. |
-| `B4Interrupt` | A parked interrupt, as CopilotKit's interrupt controller holds it. |
-| `B4ActivityAssistantMessageComponent` | `<copilot-chat>`'s assistant message: the message's text through CopilotKit's own assistant message, then the turn's `<b4-turn-activity>` on the turn's first assistant message. |
-| `B4ActivityReasoningMessageComponent` | `<copilot-chat>`'s reasoning message: CopilotKit's own reasoning message, except for reasoning the turn's `<b4-turn-activity>` already shows (a turn with a tool or subagent step), where it renders nothing. Same check as React's `useB4ChatSlots` (`reasoningInActivity`). |
-| `B4ActivityApprovalsComponent` | One approval card per interrupt CopilotKit holds open, as `<copilot-chat>`'s `[messageViewChildrenComponent]` or anywhere under `provideB4Activity`. |
+{/* api-exports: @b4run/ag-ui/angular/copilotkit */}
+
+[Browse exports](/docs/api/ag-ui/~/angular__copilotkit)
 
 ### `@b4run/ag-ui/copilotkit-runtime`
 
 The server half of the CopilotKit connector, for the CopilotKit runtime route in your app. It uses only `fetch` and `rxjs`, so it runs in a Node or an edge runtime route.
 
-| Export | Responsibility |
-|---|---|
-| `createB4AgentRunner` | `createB4AgentRunner(Base, options)` builds a CopilotKit runtime runner (`new CopilotRuntime({ agents, runner })`) from `Base`, CopilotKit's `InMemoryAgentRunner` class: an instance of a subclass that overrides only `connect`, so runs, `stop`, `isRunning` and the local-thread endpoints are the base runner's; `connect` replays `values.agui.events` from an authorized `GET /threads/:thread_id` native snapshot. Coordinated hosts follow the authorized Thread generation through settlement. A standalone host can join a run in the same process. |
-| `forwardIdentity` | The same helper as on `./client`, re-exported so a runtime route can import it beside `createB4AgentRunner`. |
-| `ForwardIdentityOptions` | The same type as on `./client`. |
-| `B4AgentRunnerBase` | The shape `createB4AgentRunner` extends: a class whose instances have `connect` (returning an observable of events) and `isRunning`. CopilotKit's `InMemoryAgentRunner` fits it; the returned runner has the base class's type. |
-| `B4AgentRunnerOptions` | The B4 server's `url`, optional `agentId` to select the route for a native name, the `fetch` to read with, and `onWarnings` for replays that carried warnings. The read carries only the headers that `fetch` adds, never the browser request's, so it must carry the current caller's identity, derived per request (for example from an `AsyncLocalStorage`), never a fixed service credential, which would let any browser restore any thread whose id it knows. A read the thread gate refuses (404) restores as an empty chat, with no error. |
+{/* api-exports: @b4run/ag-ui/copilotkit-runtime */}
+
+[Browse exports](/docs/api/ag-ui/~/copilotkit-runtime)
 
 ### `@b4run/ag-ui/styles.css`
 

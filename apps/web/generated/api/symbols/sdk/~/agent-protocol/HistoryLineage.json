@@ -1,0 +1,72 @@
+{
+  "id": "@b4run/sdk/agent-protocol#HistoryLineage",
+  "name": "HistoryLineage",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/~/agent-protocol/HistoryLineage",
+  "file": "symbols/sdk/~/agent-protocol/HistoryLineage.json",
+  "source": "packages/sdk/src/agent-protocol/metadata.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { HistoryLineage } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export interface HistoryLineage {\n  readonly [key: string]: unknown;\n  readonly checkpointId: CanonicalId;\n  readonly fragmentIndex: number;\n  readonly namespace: Namespace;\n  readonly originRunId?: CanonicalId;\n  readonly parentCheckpointId?: CanonicalId;\n  readonly sourceCheckpointId?: CanonicalId;\n  readonly sourceThreadId?: CanonicalId;\n}"
+  ],
+  "links": {
+    "CanonicalId": "/docs/api/sdk/~/agent-protocol/CanonicalId",
+    "Namespace": "/docs/api/sdk/~/agent-protocol/Namespace"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "IndexSignature",
+      "anchor": "member-IndexSignature",
+      "signature": "readonly [key: string]: unknown;",
+      "description": ""
+    },
+    {
+      "name": "checkpointId",
+      "anchor": "member-checkpointId",
+      "signature": "readonly checkpointId: CanonicalId;",
+      "description": ""
+    },
+    {
+      "name": "fragmentIndex",
+      "anchor": "member-fragmentIndex",
+      "signature": "readonly fragmentIndex: number;",
+      "description": ""
+    },
+    {
+      "name": "namespace",
+      "anchor": "member-namespace",
+      "signature": "readonly namespace: Namespace;",
+      "description": ""
+    },
+    {
+      "name": "originRunId",
+      "anchor": "member-originRunId",
+      "signature": "readonly originRunId?: CanonicalId;",
+      "description": ""
+    },
+    {
+      "name": "parentCheckpointId",
+      "anchor": "member-parentCheckpointId",
+      "signature": "readonly parentCheckpointId?: CanonicalId;",
+      "description": ""
+    },
+    {
+      "name": "sourceCheckpointId",
+      "anchor": "member-sourceCheckpointId",
+      "signature": "readonly sourceCheckpointId?: CanonicalId;",
+      "description": ""
+    },
+    {
+      "name": "sourceThreadId",
+      "anchor": "member-sourceThreadId",
+      "signature": "readonly sourceThreadId?: CanonicalId;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

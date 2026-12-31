@@ -1,0 +1,44 @@
+{
+  "id": "@b4run/langgraph/route-module#GraphRouteModule",
+  "name": "GraphRouteModule",
+  "importPath": "@b4run/langgraph/route-module",
+  "kind": "Interface",
+  "href": "/docs/api/langgraph/~/route-module/GraphRouteModule",
+  "file": "symbols/langgraph/~/route-module/GraphRouteModule.json",
+  "source": "packages/langgraph/src/route-module.ts",
+  "summary": "Describe a module with a graph entry.",
+  "typeOnly": true,
+  "importStatement": "import type { GraphRouteModule } from \"@b4run/langgraph/route-module\"",
+  "signatures": [
+    "export interface GraphRouteModule<TEntry = unknown> {\n  readonly config?: RouteConfig;\n  readonly graph: TEntry;\n  readonly workflow?: never;\n}"
+  ],
+  "links": {
+    "RouteConfig": "/docs/api/langgraph/~/route-module/RouteConfig"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "config",
+      "anchor": "member-config",
+      "signature": "readonly config?: RouteConfig;",
+      "description": ""
+    },
+    {
+      "name": "graph",
+      "anchor": "member-graph",
+      "signature": "readonly graph: TEntry;",
+      "description": ""
+    },
+    {
+      "name": "workflow",
+      "anchor": "member-workflow",
+      "signature": "readonly workflow?: never;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": [],
+  "aliases": [
+    "/docs/api/langgraph/GraphRouteModule"
+  ]
+}

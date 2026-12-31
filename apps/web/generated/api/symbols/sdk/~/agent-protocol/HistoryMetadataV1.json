@@ -1,0 +1,81 @@
+{
+  "id": "@b4run/sdk/agent-protocol#HistoryMetadataV1",
+  "name": "HistoryMetadataV1",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/~/agent-protocol/HistoryMetadataV1",
+  "file": "symbols/sdk/~/agent-protocol/HistoryMetadataV1.json",
+  "source": "packages/sdk/src/agent-protocol/metadata.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { HistoryMetadataV1 } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export interface HistoryMetadataV1 {\n  readonly [key: string]: unknown;\n  readonly activity: readonly Activity[];\n  readonly generation: CanonicalId;\n  readonly history: HistoryCoverage;\n  readonly lineage: HistoryLineage;\n  readonly namespace: Namespace;\n  readonly revision: string;\n  readonly throughSeq: number;\n  readonly v: 1;\n}"
+  ],
+  "links": {
+    "CanonicalId": "/docs/api/sdk/~/agent-protocol/CanonicalId",
+    "Namespace": "/docs/api/sdk/~/agent-protocol/Namespace",
+    "HistoryLineage": "/docs/api/sdk/~/agent-protocol/HistoryLineage",
+    "HistoryCoverage": "/docs/api/sdk/~/agent-protocol/HistoryCoverage",
+    "Activity": "/docs/api/sdk/~/agent-protocol/Activity"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "IndexSignature",
+      "anchor": "member-IndexSignature",
+      "signature": "readonly [key: string]: unknown;",
+      "description": ""
+    },
+    {
+      "name": "activity",
+      "anchor": "member-activity",
+      "signature": "readonly activity: readonly Activity[];",
+      "description": ""
+    },
+    {
+      "name": "generation",
+      "anchor": "member-generation",
+      "signature": "readonly generation: CanonicalId;",
+      "description": ""
+    },
+    {
+      "name": "history",
+      "anchor": "member-history",
+      "signature": "readonly history: HistoryCoverage;",
+      "description": ""
+    },
+    {
+      "name": "lineage",
+      "anchor": "member-lineage",
+      "signature": "readonly lineage: HistoryLineage;",
+      "description": ""
+    },
+    {
+      "name": "namespace",
+      "anchor": "member-namespace",
+      "signature": "readonly namespace: Namespace;",
+      "description": ""
+    },
+    {
+      "name": "revision",
+      "anchor": "member-revision",
+      "signature": "readonly revision: string;",
+      "description": ""
+    },
+    {
+      "name": "throughSeq",
+      "anchor": "member-throughSeq",
+      "signature": "readonly throughSeq: number;",
+      "description": ""
+    },
+    {
+      "name": "v",
+      "anchor": "member-v",
+      "signature": "readonly v: 1;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

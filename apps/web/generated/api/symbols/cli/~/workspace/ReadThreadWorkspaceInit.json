@@ -1,0 +1,51 @@
+{
+  "id": "@b4run/cli/workspace#ReadThreadWorkspaceInit",
+  "name": "ReadThreadWorkspaceInit",
+  "importPath": "@b4run/cli/workspace",
+  "kind": "Interface",
+  "href": "/docs/api/cli/~/workspace/ReadThreadWorkspaceInit",
+  "file": "symbols/cli/~/workspace/ReadThreadWorkspaceInit.json",
+  "source": "packages/cli/src/lib/runtime/read-thread-workspace.ts",
+  "summary": "Carry the request headers, cancellation, the expected source digest, the response-size cap, and an optional fetch.",
+  "typeOnly": true,
+  "importStatement": "import type { ReadThreadWorkspaceInit } from \"@b4run/cli/workspace\"",
+  "signatures": [
+    "export interface ReadThreadWorkspaceInit {\n  readonly expectedSourceDigest?: string;\n  readonly fetch?: typeof fetch;\n  readonly headers?: ConstructorParameters<typeof Headers>[0];\n  readonly maxResponseBytes?: number;\n  readonly signal?: AbortSignal;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "expectedSourceDigest",
+      "anchor": "member-expectedSourceDigest",
+      "signature": "readonly expectedSourceDigest?: string;",
+      "description": "Refuse an answer whose recorded source is not this digest (`source_mismatch`)."
+    },
+    {
+      "name": "fetch",
+      "anchor": "member-fetch",
+      "signature": "readonly fetch?: typeof fetch;",
+      "description": ""
+    },
+    {
+      "name": "headers",
+      "anchor": "member-headers",
+      "signature": "readonly headers?: ConstructorParameters<typeof Headers>[0];",
+      "description": "Sent with the request: the worker's thread-access policy reads them."
+    },
+    {
+      "name": "maxResponseBytes",
+      "anchor": "member-maxResponseBytes",
+      "signature": "readonly maxResponseBytes?: number;",
+      "description": "Refuse an answer larger than this (`response_too_large`). Default 64 MiB, the\nworker's own ceiling on a serialized answer (`workspace_response_too_large`)."
+    },
+    {
+      "name": "signal",
+      "anchor": "member-signal",
+      "signature": "readonly signal?: AbortSignal;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

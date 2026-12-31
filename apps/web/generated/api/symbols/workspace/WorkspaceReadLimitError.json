@@ -1,0 +1,40 @@
+{
+  "id": "@b4run/workspace#WorkspaceReadLimitError",
+  "name": "WorkspaceReadLimitError",
+  "importPath": "@b4run/workspace",
+  "kind": "Class",
+  "href": "/docs/api/workspace/WorkspaceReadLimitError",
+  "file": "symbols/workspace/WorkspaceReadLimitError.json",
+  "source": "packages/workspace/src/inspection-errors.ts",
+  "summary": "A bounded read found more bytes than it was allowed. Thrown by B4.run's own backends (localFilesystem, the sandbox providers' bounded reads) with their historic messages, so a caller can tell \"this file is over the cap\" from an I/O failure without matching text. Recognized by NAME as well as by class (isWorkspaceReadLimitError): a provider package can resolve its own copy of @b4run/workspace, and instanceof across two copies is false.",
+  "usage": "A bounded read found more bytes than its limit; thrown by B4.run's backends.",
+  "typeOnly": false,
+  "importStatement": "import { WorkspaceReadLimitError } from \"@b4run/workspace\"",
+  "signatures": [
+    "export declare class WorkspaceReadLimitError extends Error {\n  constructor(message: string, path: string, maxBytes: number);\n  readonly maxBytes: number;\n  readonly path: string;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "constructor",
+      "anchor": "member-constructor",
+      "signature": "constructor(message: string, path: string, maxBytes: number);",
+      "description": "Constructs a new instance of the `WorkspaceReadLimitError` class"
+    },
+    {
+      "name": "maxBytes",
+      "anchor": "member-maxBytes",
+      "signature": "readonly maxBytes: number;",
+      "description": ""
+    },
+    {
+      "name": "path",
+      "anchor": "member-path",
+      "signature": "readonly path: string;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

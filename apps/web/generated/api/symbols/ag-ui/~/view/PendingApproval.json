@@ -1,0 +1,31 @@
+{
+  "id": "@b4run/ag-ui/view#PendingApproval",
+  "name": "PendingApproval",
+  "importPath": "@b4run/ag-ui/view",
+  "kind": "Interface",
+  "href": "/docs/api/ag-ui/~/view/PendingApproval",
+  "file": "symbols/ag-ui/~/view/PendingApproval.json",
+  "source": "packages/ag-ui/src/view/activity-lookup.ts",
+  "summary": "One approval card to show: the parked interrupt and its prompt.",
+  "usage": "One card to show: the `ApprovalView` and its prompt.",
+  "typeOnly": true,
+  "importStatement": "import type { PendingApproval } from \"@b4run/ag-ui/view\"",
+  "signatures": [
+    "export interface PendingApproval extends ApprovalPrompt {\n  readonly approval: ApprovalView;\n}"
+  ],
+  "links": {
+    "ApprovalPrompt": "/docs/api/ag-ui/~/view/ApprovalPrompt-type",
+    "ApprovalView": "/docs/api/ag-ui/~/view/ApprovalView"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "approval",
+      "anchor": "member-approval",
+      "signature": "readonly approval: ApprovalView;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

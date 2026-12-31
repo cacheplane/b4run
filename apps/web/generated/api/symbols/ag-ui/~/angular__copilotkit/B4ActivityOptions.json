@@ -1,0 +1,54 @@
+{
+  "id": "@b4run/ag-ui/angular/copilotkit#B4ActivityOptions",
+  "name": "B4ActivityOptions",
+  "importPath": "@b4run/ag-ui/angular/copilotkit",
+  "kind": "Interface",
+  "href": "/docs/api/ag-ui/~/angular__copilotkit/B4ActivityOptions",
+  "file": "symbols/ag-ui/~/angular__copilotkit/B4ActivityOptions.json",
+  "source": "packages/ag-ui/src/angular/copilotkit/activity-store.ts",
+  "summary": "Options for provideB4Activity: the agent id, per-tool labels, hiddenTools, per-tool renderStep and the clock.",
+  "typeOnly": true,
+  "importStatement": "import type { B4ActivityOptions } from \"@b4run/ag-ui/angular/copilotkit\"",
+  "signatures": [
+    "export interface B4ActivityOptions {\n  readonly agentId?: string | undefined;\n  readonly hiddenTools?: readonly string[] | undefined;\n  readonly labels?: StepLabelOverrides | undefined;\n  readonly now?: (() => number) | undefined;\n  readonly renderStep?: StepRenderers | undefined;\n}"
+  ],
+  "links": {
+    "StepLabelOverrides": "/docs/api/ag-ui/~/view/StepLabelOverrides",
+    "StepRenderers": "/docs/api/ag-ui/~/angular/StepRenderers"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "agentId",
+      "anchor": "member-agentId",
+      "signature": "readonly agentId?: string | undefined;",
+      "description": "The CopilotKit agent to follow; defaults to the ambient chat\nconfiguration's agent, else CopilotKit's default agent. Give it the same\nid as `<copilot-chat [agentId]>`."
+    },
+    {
+      "name": "hiddenTools",
+      "anchor": "member-hiddenTools",
+      "signature": "readonly hiddenTools?: readonly string[] | undefined;",
+      "description": "Tools whose frames the view drops entirely."
+    },
+    {
+      "name": "labels",
+      "anchor": "member-labels",
+      "signature": "readonly labels?: StepLabelOverrides | undefined;",
+      "description": "Per-tool label overrides (`stepLabel`); client wording wins over the server's."
+    },
+    {
+      "name": "now",
+      "anchor": "member-now",
+      "signature": "readonly now?: (() => number) | undefined;",
+      "description": "The clock for live events; defaults to `Date.now`. Inject in tests."
+    },
+    {
+      "name": "renderStep",
+      "anchor": "member-renderStep",
+      "signature": "readonly renderStep?: StepRenderers | undefined;",
+      "description": "Per-tool step components (tool name → component given the step as its `step` input)."
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

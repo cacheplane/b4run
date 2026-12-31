@@ -1,0 +1,22 @@
+{
+  "id": "@b4run/sdk/agent-protocol#AspRunStartParams",
+  "name": "AspRunStartParams",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/AspRunStartParams",
+  "file": "symbols/sdk/~/agent-protocol/AspRunStartParams.json",
+  "source": "packages/sdk/src/agent-protocol/types.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { AspRunStartParams } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type AspRunStartParams = {\n    readonly assistantId: string;\n    readonly input: unknown;\n    readonly config?: {\n        readonly [key: string]: unknown;\n    };\n    readonly metadata?: {\n        readonly [key: string]: unknown;\n    };\n    readonly langsmithTracer?: AspLangSmithTracer;\n};"
+  ],
+  "links": {
+    "AspLangSmithTracer": "/docs/api/sdk/~/agent-protocol/AspLangSmithTracer"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

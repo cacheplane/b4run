@@ -1,0 +1,84 @@
+{
+  "id": "@b4run/sdk/agent-protocol#RuntimeAcceptedPermissionBinding",
+  "name": "RuntimeAcceptedPermissionBinding",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/~/agent-protocol/RuntimeAcceptedPermissionBinding",
+  "file": "symbols/sdk/~/agent-protocol/RuntimeAcceptedPermissionBinding.json",
+  "source": "packages/sdk/src/agent-protocol/storage.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { RuntimeAcceptedPermissionBinding } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export interface RuntimeAcceptedPermissionBinding {\n  readonly decision: \"once\" | \"always\" | \"deny\";\n  readonly grantId: string | null;\n  readonly grantMode: \"off\" | \"optional\" | \"required\";\n  readonly inputId: string;\n  readonly namespace: Namespace;\n  readonly nativeBinding: NonNullable<NonNullable<RuntimePendingRecord[\"proposal\"]>[\"nativeBinding\"]>;\n  readonly ownerRunId: string;\n  readonly pausedGeneration: string;\n  readonly proposalHash: string;\n  readonly v: 1;\n}"
+  ],
+  "links": {
+    "Namespace": "/docs/api/sdk/~/agent-protocol/Namespace",
+    "RuntimePendingRecord": "/docs/api/sdk/~/agent-protocol/RuntimePendingRecord"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "decision",
+      "anchor": "member-decision",
+      "signature": "readonly decision: \"once\" | \"always\" | \"deny\";",
+      "description": ""
+    },
+    {
+      "name": "grantId",
+      "anchor": "member-grantId",
+      "signature": "readonly grantId: string | null;",
+      "description": ""
+    },
+    {
+      "name": "grantMode",
+      "anchor": "member-grantMode",
+      "signature": "readonly grantMode: \"off\" | \"optional\" | \"required\";",
+      "description": ""
+    },
+    {
+      "name": "inputId",
+      "anchor": "member-inputId",
+      "signature": "readonly inputId: string;",
+      "description": ""
+    },
+    {
+      "name": "namespace",
+      "anchor": "member-namespace",
+      "signature": "readonly namespace: Namespace;",
+      "description": ""
+    },
+    {
+      "name": "nativeBinding",
+      "anchor": "member-nativeBinding",
+      "signature": "readonly nativeBinding: NonNullable<NonNullable<RuntimePendingRecord[\"proposal\"]>[\"nativeBinding\"]>;",
+      "description": ""
+    },
+    {
+      "name": "ownerRunId",
+      "anchor": "member-ownerRunId",
+      "signature": "readonly ownerRunId: string;",
+      "description": ""
+    },
+    {
+      "name": "pausedGeneration",
+      "anchor": "member-pausedGeneration",
+      "signature": "readonly pausedGeneration: string;",
+      "description": ""
+    },
+    {
+      "name": "proposalHash",
+      "anchor": "member-proposalHash",
+      "signature": "readonly proposalHash: string;",
+      "description": ""
+    },
+    {
+      "name": "v",
+      "anchor": "member-v",
+      "signature": "readonly v: 1;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

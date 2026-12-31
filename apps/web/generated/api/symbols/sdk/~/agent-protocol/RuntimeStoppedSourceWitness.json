@@ -1,0 +1,22 @@
+{
+  "id": "@b4run/sdk/agent-protocol#RuntimeStoppedSourceWitness",
+  "name": "RuntimeStoppedSourceWitness",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/RuntimeStoppedSourceWitness",
+  "file": "symbols/sdk/~/agent-protocol/RuntimeStoppedSourceWitness.json",
+  "source": "packages/sdk/src/agent-protocol/storage.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { RuntimeStoppedSourceWitness } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type RuntimeStoppedSourceWitness = {\n    readonly kind: \"accepted_not_started\";\n} | {\n    readonly kind: \"started_unwound\";\n    readonly execution: {\n        readonly ownerId: string;\n        readonly fence: number;\n    };\n    readonly startedAt: string;\n    readonly unwoundAt: string;\n} | {\n    readonly kind: \"ownership_lost\";\n    readonly execution: {\n        readonly ownerId: string;\n        readonly fence: number;\n    };\n    readonly startedAt: string;\n    readonly ownershipLoss: NonNullable<RuntimeRunRecord[\"ownershipLoss\"]>;\n};"
+  ],
+  "links": {
+    "RuntimeRunRecord": "/docs/api/sdk/~/agent-protocol/RuntimeRunRecord"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

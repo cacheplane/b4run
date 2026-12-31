@@ -1,0 +1,20 @@
+{
+  "id": "@b4run/sdk/agent-protocol#NativeMultimodalOutputCapabilities",
+  "name": "NativeMultimodalOutputCapabilities",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/NativeMultimodalOutputCapabilities",
+  "file": "symbols/sdk/~/agent-protocol/NativeMultimodalOutputCapabilities.json",
+  "source": "packages/sdk/src/agent-protocol/types.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { NativeMultimodalOutputCapabilities } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type NativeMultimodalOutputCapabilities = {\n    readonly image?: boolean;\n    readonly audio?: boolean;\n};"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

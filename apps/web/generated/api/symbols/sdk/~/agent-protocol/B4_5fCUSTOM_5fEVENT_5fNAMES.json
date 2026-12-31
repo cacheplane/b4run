@@ -1,0 +1,20 @@
+{
+  "id": "@b4run/sdk/agent-protocol#B4_CUSTOM_EVENT_NAMES",
+  "name": "B4_CUSTOM_EVENT_NAMES",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "Variable",
+  "href": "/docs/api/sdk/~/agent-protocol/B4_5fCUSTOM_5fEVENT_5fNAMES",
+  "file": "symbols/sdk/~/agent-protocol/B4_5fCUSTOM_5fEVENT_5fNAMES.json",
+  "source": "packages/sdk/src/agent-protocol/metadata.ts",
+  "summary": "",
+  "typeOnly": false,
+  "importStatement": "import { B4_CUSTOM_EVENT_NAMES } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export declare const B4_CUSTOM_EVENT_NAMES: readonly [\"b4.run\", \"b4.turn\", \"b4.input\", \"b4.activity\", \"b4.history\"];"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

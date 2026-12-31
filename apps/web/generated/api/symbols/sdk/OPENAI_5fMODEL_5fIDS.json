@@ -1,0 +1,20 @@
+{
+  "id": "@b4run/sdk#OPENAI_MODEL_IDS",
+  "name": "OPENAI_MODEL_IDS",
+  "importPath": "@b4run/sdk",
+  "kind": "Variable",
+  "href": "/docs/api/sdk/OPENAI_5fMODEL_5fIDS",
+  "file": "symbols/sdk/OPENAI_5fMODEL_5fIDS.json",
+  "source": "packages/sdk/src/known-model-ids.ts",
+  "summary": "List curated OpenAI model IDs.",
+  "typeOnly": false,
+  "importStatement": "import { OPENAI_MODEL_IDS } from \"@b4run/sdk\"",
+  "signatures": [
+    "export declare const OPENAI_MODEL_IDS: readonly [\"gpt-6.3-astra\", \"gpt-6.2-sol\", \"gpt-6.1-terra\", \"gpt-6-luna\", \"gpt-5.4-mini\", \"gpt-5.5\", \"gpt-5.5-pro\", \"gpt-5.4\", \"gpt-5.4-pro\", \"gpt-5-mini\", \"gpt-4.1\", \"gpt-4.1-mini\", \"gpt-4.1-nano\", \"gpt-4o\", \"gpt-4o-mini\", \"o3\", \"o3-mini\", \"o4-mini\"];"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

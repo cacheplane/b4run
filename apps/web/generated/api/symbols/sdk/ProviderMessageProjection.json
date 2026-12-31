@@ -1,0 +1,37 @@
+{
+  "id": "@b4run/sdk#ProviderMessageProjection",
+  "name": "ProviderMessageProjection",
+  "importPath": "@b4run/sdk",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/ProviderMessageProjection",
+  "file": "symbols/sdk/ProviderMessageProjection.json",
+  "source": "packages/sdk/src/provider-tool-steps.ts",
+  "summary": "Provider activity and answer annotations projected from one assistant message.",
+  "usage": "Provider calls and optional answer annotations normalized from one native or serialized assistant message.",
+  "typeOnly": true,
+  "importStatement": "import type { ProviderMessageProjection } from \"@b4run/sdk\"",
+  "signatures": [
+    "export interface ProviderMessageProjection {\n  readonly answer?: B4AnswerAnnotations;\n  readonly calls: readonly ProviderToolCall[];\n}"
+  ],
+  "links": {
+    "ProviderToolCall": "/docs/api/sdk/ProviderToolCall",
+    "B4AnswerAnnotations": "/docs/api/sdk/B4AnswerAnnotations"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "answer",
+      "anchor": "member-answer",
+      "signature": "readonly answer?: B4AnswerAnnotations;",
+      "description": ""
+    },
+    {
+      "name": "calls",
+      "anchor": "member-calls",
+      "signature": "readonly calls: readonly ProviderToolCall[];",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

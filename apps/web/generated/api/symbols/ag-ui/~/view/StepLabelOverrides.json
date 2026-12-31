@@ -1,0 +1,22 @@
+{
+  "id": "@b4run/ag-ui/view#StepLabelOverrides",
+  "name": "StepLabelOverrides",
+  "importPath": "@b4run/ag-ui/view",
+  "kind": "TypeAlias",
+  "href": "/docs/api/ag-ui/~/view/StepLabelOverrides",
+  "file": "symbols/ag-ui/~/view/StepLabelOverrides.json",
+  "source": "packages/ag-ui/src/view/labels.ts",
+  "summary": "Overrides keyed by tool name.",
+  "typeOnly": true,
+  "importStatement": "import type { StepLabelOverrides } from \"@b4run/ag-ui/view\"",
+  "signatures": [
+    "export type StepLabelOverrides = Readonly<Record<string, StepLabelOverride>>;"
+  ],
+  "links": {
+    "StepLabelOverride": "/docs/api/ag-ui/~/view/StepLabelOverride"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

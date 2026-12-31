@@ -1,0 +1,74 @@
+{
+  "id": "@b4run/evals#EvalDefinition",
+  "name": "EvalDefinition",
+  "importPath": "@b4run/evals",
+  "kind": "Interface",
+  "href": "/docs/api/evals/EvalDefinition",
+  "file": "symbols/evals/EvalDefinition.json",
+  "source": "packages/evals/src/types.ts",
+  "summary": "Configure an evaluation.",
+  "typeOnly": true,
+  "importStatement": "import type { EvalDefinition } from \"@b4run/evals\"",
+  "signatures": [
+    "export interface EvalDefinition {\n  readonly dataset: Dataset;\n  readonly gate?: GatePolicy;\n  readonly middlewareContext?: AgentHarnessMiddlewareContext;\n  readonly name: string;\n  readonly responseSchema?: Readonly<Record<string, unknown>>;\n  readonly route?: string;\n  readonly scorers: readonly Scorer[];\n  readonly threshold?: number;\n}"
+  ],
+  "links": {
+    "Dataset": "/docs/api/evals/Dataset",
+    "Scorer": "/docs/api/evals/Scorer",
+    "AgentHarnessMiddlewareContext": "/docs/api/testing/AgentHarnessMiddlewareContext",
+    "GatePolicy": "/docs/api/evals/GatePolicy"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "dataset",
+      "anchor": "member-dataset",
+      "signature": "readonly dataset: Dataset;",
+      "description": ""
+    },
+    {
+      "name": "gate",
+      "anchor": "member-gate",
+      "signature": "readonly gate?: GatePolicy;",
+      "description": ""
+    },
+    {
+      "name": "middlewareContext",
+      "anchor": "member-middlewareContext",
+      "signature": "readonly middlewareContext?: AgentHarnessMiddlewareContext;",
+      "description": "The context the route's `middleware.ts` would have produced, forwarded to\n`createAgentHarness({ middlewareContext })` by `b4 eval`. A function is\nevaluated once per case."
+    },
+    {
+      "name": "name",
+      "anchor": "member-name",
+      "signature": "readonly name: string;",
+      "description": ""
+    },
+    {
+      "name": "responseSchema",
+      "anchor": "member-responseSchema",
+      "signature": "readonly responseSchema?: Readonly<Record<string, unknown>>;",
+      "description": "The JSON Schema an AG-UI client sends as `forwardedProps.responseSchema`,\nforwarded to `createAgentHarness({ responseSchema })` by `b4 eval` so the\nroot model's final message is constrained as it is in production."
+    },
+    {
+      "name": "route",
+      "anchor": "member-route",
+      "signature": "readonly route?: string;",
+      "description": "Route key like \"/chat#agent\"; defaults to the co-located route at load time."
+    },
+    {
+      "name": "scorers",
+      "anchor": "member-scorers",
+      "signature": "readonly scorers: readonly Scorer[];",
+      "description": ""
+    },
+    {
+      "name": "threshold",
+      "anchor": "member-threshold",
+      "signature": "readonly threshold?: number;",
+      "description": "Sugar for gate.mean(threshold). Ignored if `gate` is set."
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

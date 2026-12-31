@@ -1,0 +1,37 @@
+{
+  "id": "@b4run/ag-ui/react#PlanStep",
+  "name": "PlanStep",
+  "importPath": "@b4run/ag-ui/react",
+  "kind": "Function",
+  "href": "/docs/api/ag-ui/~/react/PlanStep",
+  "file": "symbols/ag-ui/~/react/PlanStep.json",
+  "source": "packages/ag-ui/src/react/activity/PlanStep.tsx",
+  "summary": "\"Made a plan · 2 of 4 done\" with the checklist (spec §3 PlanStep). Updates in place.",
+  "usage": "\"Made a plan · 2 of 4 done\" with the checklist; updates in place.",
+  "typeOnly": false,
+  "importStatement": "import { PlanStep } from \"@b4run/ag-ui/react\"",
+  "signatures": [
+    "export declare function PlanStep(input: PlanStepProps): ReactElement;"
+  ],
+  "links": {
+    "PlanStepProps": "/docs/api/ag-ui/~/react/PlanStepProps"
+  },
+  "parameters": [
+    {
+      "name": "{ step, live }",
+      "optional": false,
+      "type": "",
+      "description": ""
+    },
+    {
+      "name": "input",
+      "optional": false,
+      "type": "PlanStepProps",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "ReactElement",
+  "examples": [],
+  "throws": []
+}

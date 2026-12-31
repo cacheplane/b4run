@@ -1,0 +1,20 @@
+{
+  "id": "@b4run/sdk#ClientToolCallSettle",
+  "name": "ClientToolCallSettle",
+  "importPath": "@b4run/sdk",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/ClientToolCallSettle",
+  "file": "symbols/sdk/ClientToolCallSettle.json",
+  "source": "packages/sdk/src/client-tool-calls.ts",
+  "summary": "Express the outcome of settling a server tool call row.",
+  "typeOnly": true,
+  "importStatement": "import type { ClientToolCallSettle } from \"@b4run/sdk\"",
+  "signatures": [
+    "export type ClientToolCallSettle = \"settled\" | \"already_settled\" | \"missing\";"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

@@ -1,0 +1,47 @@
+{
+  "id": "@b4run/sdk#BackendAdapter",
+  "name": "BackendAdapter",
+  "importPath": "@b4run/sdk",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/BackendAdapter",
+  "file": "symbols/sdk/BackendAdapter.json",
+  "source": "packages/sdk/src/backend-adapter.ts",
+  "summary": "Define a route backend contract with hard signal and optional cooperative stopSignal.",
+  "typeOnly": true,
+  "importStatement": "import type { BackendAdapter } from \"@b4run/sdk\"",
+  "signatures": [
+    "export interface BackendAdapter {\n  execute(entry: unknown, input: unknown, context: {\n          readonly signal: AbortSignal;\n          readonly stopSignal?: AbortSignal;\n      }): Promise<unknown>;\n  readonly kind: RouteKind;\n  readonly protocol?: {\n          readonly injection: \"before_model\" | false;\n          readonly rebindCheckpoint?: (entry: unknown, config: Readonly<Record<string, unknown>>) => Promise<Readonly<Record<string, unknown>>>;\n      };\n  stream(entry: unknown, input: unknown, context: {\n          readonly signal: AbortSignal;\n          readonly stopSignal?: AbortSignal;\n      }): AsyncIterable<unknown>;\n}"
+  ],
+  "links": {
+    "RouteKind": "/docs/api/sdk/RouteKind"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "execute",
+      "anchor": "member-execute",
+      "signature": "execute(entry: unknown, input: unknown, context: {\n        readonly signal: AbortSignal;\n        readonly stopSignal?: AbortSignal;\n    }): Promise<unknown>;",
+      "description": "Managed Stop settles the current native superstep and required writes.\nOpaque calls settle at their invocation boundary. Detached work and remote\neffects are outside this guarantee; hard abort remains a distinct signal."
+    },
+    {
+      "name": "kind",
+      "anchor": "member-kind",
+      "signature": "readonly kind: RouteKind;",
+      "description": ""
+    },
+    {
+      "name": "protocol",
+      "anchor": "member-protocol",
+      "signature": "readonly protocol?: {\n        readonly injection: \"before_model\" | false;\n        readonly rebindCheckpoint?: (entry: unknown, config: Readonly<Record<string, unknown>>) => Promise<Readonly<Record<string, unknown>>>;\n    };",
+      "description": ""
+    },
+    {
+      "name": "stream",
+      "anchor": "member-stream",
+      "signature": "stream(entry: unknown, input: unknown, context: {\n        readonly signal: AbortSignal;\n        readonly stopSignal?: AbortSignal;\n    }): AsyncIterable<unknown>;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

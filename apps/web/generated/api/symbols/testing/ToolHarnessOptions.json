@@ -1,0 +1,49 @@
+{
+  "id": "@b4run/testing#ToolHarnessOptions",
+  "name": "ToolHarnessOptions",
+  "importPath": "@b4run/testing",
+  "kind": "Interface",
+  "href": "/docs/api/testing/ToolHarnessOptions",
+  "file": "symbols/testing/ToolHarnessOptions.json",
+  "source": "packages/testing/src/tool-harness.ts",
+  "summary": "Configure a tool harness.",
+  "typeOnly": true,
+  "importStatement": "import type { ToolHarnessOptions } from \"@b4run/testing\"",
+  "signatures": [
+    "export interface ToolHarnessOptions {\n  readonly middleware?: Readonly<Record<string, unknown>>;\n  readonly permissions?: PermissionsStore;\n  readonly principal?: import(\"@b4run/sdk\").B4Principal;\n  readonly workspace?: WorkspaceHarness;\n}"
+  ],
+  "links": {
+    "B4Principal": "/docs/api/sdk/B4Principal",
+    "WorkspaceHarness": "/docs/api/testing/WorkspaceHarness",
+    "PermissionsStore": "/docs/api/permissions/PermissionsStore"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "middleware",
+      "anchor": "member-middleware",
+      "signature": "readonly middleware?: Readonly<Record<string, unknown>>;",
+      "description": ""
+    },
+    {
+      "name": "permissions",
+      "anchor": "member-permissions",
+      "signature": "readonly permissions?: PermissionsStore;",
+      "description": ""
+    },
+    {
+      "name": "principal",
+      "anchor": "member-principal",
+      "signature": "readonly principal?: import(\"@b4run/sdk\").B4Principal;",
+      "description": ""
+    },
+    {
+      "name": "workspace",
+      "anchor": "member-workspace",
+      "signature": "readonly workspace?: WorkspaceHarness;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

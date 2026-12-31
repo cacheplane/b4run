@@ -1,0 +1,35 @@
+{
+  "id": "@b4run/ag-ui/view#ownEntry",
+  "name": "ownEntry",
+  "importPath": "@b4run/ag-ui/view",
+  "kind": "Function",
+  "href": "/docs/api/ag-ui/~/view/ownEntry",
+  "file": "symbols/ag-ui/~/view/ownEntry.json",
+  "source": "packages/ag-ui/src/view/activity-format.ts",
+  "summary": "An own-key lookup: tool names come off the wire, so a per-tool table must not find toString on Object.prototype.",
+  "usage": "An own-key lookup in a per-tool table, so a wire name like `toString` never finds `Object.prototype`.",
+  "typeOnly": false,
+  "importStatement": "import { ownEntry } from \"@b4run/ag-ui/view\"",
+  "signatures": [
+    "export declare function ownEntry<T>(table: Readonly<Record<string, T>> | undefined, key: string | undefined): T | undefined;"
+  ],
+  "links": {},
+  "parameters": [
+    {
+      "name": "table",
+      "optional": false,
+      "type": "Readonly<Record<string, T>> | undefined",
+      "description": ""
+    },
+    {
+      "name": "key",
+      "optional": false,
+      "type": "string | undefined",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "T | undefined",
+  "examples": [],
+  "throws": []
+}

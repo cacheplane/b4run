@@ -1,0 +1,39 @@
+{
+  "id": "@b4run/memory#InspectedMemory",
+  "name": "InspectedMemory",
+  "importPath": "@b4run/memory",
+  "kind": "Interface",
+  "href": "/docs/api/memory/InspectedMemory",
+  "file": "symbols/memory/InspectedMemory.json",
+  "source": "packages/memory/src/approval.ts",
+  "summary": "A private snapshot used only between trusted inspection and mutation.",
+  "usage": "Pair a record with its observed generation.",
+  "typeOnly": true,
+  "importStatement": "import type { InspectedMemory } from \"@b4run/memory\"",
+  "signatures": [
+    "export interface InspectedMemory {\n  readonly generation: string;\n  readonly record: MemoryRecord;\n}"
+  ],
+  "links": {
+    "MemoryRecord": "/docs/api/memory/MemoryRecord"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "generation",
+      "anchor": "member-generation",
+      "signature": "readonly generation: string;",
+      "description": ""
+    },
+    {
+      "name": "record",
+      "anchor": "member-record",
+      "signature": "readonly record: MemoryRecord;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": [],
+  "aliases": [
+    "/docs/api/memory/~/reconcile/InspectedMemory"
+  ]
+}

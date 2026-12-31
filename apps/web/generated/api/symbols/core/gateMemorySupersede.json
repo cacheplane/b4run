@@ -1,0 +1,44 @@
+{
+  "id": "@b4run/core#gateMemorySupersede",
+  "name": "gateMemorySupersede",
+  "importPath": "@b4run/core",
+  "kind": "Function",
+  "href": "/docs/api/core/gateMemorySupersede",
+  "file": "symbols/core/gateMemorySupersede.json",
+  "source": "packages/core/src/capabilities/permission-gate.ts",
+  "summary": "Memory supersede gate (memory.writes: \"ask\"). Prompts ONLY when the agent contradicts an existing active memory — ADDs and idempotent UPDATEs never reach this gate. Persisted decisions live under the reserved \"memory\" key as workspace+route namespace prefixes; candidates are matched with a \"|\" terminator so sibling routes cannot prefix-collide. DELIBERATE DIVERGENCE from gateToolOp: on \"unknown\" with no interactive human (non-interactive mode), this gate ALLOWS the supersede — ask is a supervision affordance, not a security boundary; headless it behaves exactly as writes:\"auto\". Explicit deny rules are still honored headless. Only called from inside the memory capability's remember tool, which only exists on agent routes (in-graph), so interrupt() is safe here.",
+  "usage": "Gate a memory supersede operation.",
+  "typeOnly": false,
+  "importStatement": "import { gateMemorySupersede } from \"@b4run/core\"",
+  "signatures": [
+    "export declare function gateMemorySupersede(permissions: PermissionsStore | undefined, detail: MemorySupersedeDetail, opts?: GateCallOptions): Promise<GateResult>;"
+  ],
+  "links": {
+    "PermissionsStore": "/docs/api/permissions/PermissionsStore",
+    "MemorySupersedeDetail": "/docs/api/core/MemorySupersedeDetail"
+  },
+  "parameters": [
+    {
+      "name": "permissions",
+      "optional": false,
+      "type": "PermissionsStore | undefined",
+      "description": ""
+    },
+    {
+      "name": "detail",
+      "optional": false,
+      "type": "MemorySupersedeDetail",
+      "description": ""
+    },
+    {
+      "name": "opts",
+      "optional": true,
+      "type": "GateCallOptions",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "Promise<GateResult>",
+  "examples": [],
+  "throws": []
+}

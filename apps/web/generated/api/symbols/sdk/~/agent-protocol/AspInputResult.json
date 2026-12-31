@@ -1,0 +1,22 @@
+{
+  "id": "@b4run/sdk/agent-protocol#AspInputResult",
+  "name": "AspInputResult",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/AspInputResult",
+  "file": "symbols/sdk/~/agent-protocol/AspInputResult.json",
+  "source": "packages/sdk/src/agent-protocol/types.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { AspInputResult } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type AspInputResult = AspEmptyResult;"
+  ],
+  "links": {
+    "AspEmptyResult": "/docs/api/sdk/~/agent-protocol/AspEmptyResult"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

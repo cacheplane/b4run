@@ -1,0 +1,33 @@
+{
+  "id": "@b4run/sdk/agent-protocol#PermissionResponseV1",
+  "name": "PermissionResponseV1",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/~/agent-protocol/PermissionResponseV1",
+  "file": "symbols/sdk/~/agent-protocol/PermissionResponseV1.json",
+  "source": "packages/sdk/src/agent-protocol/metadata.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { PermissionResponseV1 } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export interface PermissionResponseV1 {\n  readonly decision: \"once\" | \"always\" | \"deny\";\n  readonly grant?: string;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "decision",
+      "anchor": "member-decision",
+      "signature": "readonly decision: \"once\" | \"always\" | \"deny\";",
+      "description": ""
+    },
+    {
+      "name": "grant",
+      "anchor": "member-grant",
+      "signature": "readonly grant?: string;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

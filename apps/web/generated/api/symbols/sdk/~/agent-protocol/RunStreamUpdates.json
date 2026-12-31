@@ -1,0 +1,41 @@
+{
+  "id": "@b4run/sdk/agent-protocol#RunStreamUpdates",
+  "name": "RunStreamUpdates",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/~/agent-protocol/RunStreamUpdates",
+  "file": "symbols/sdk/~/agent-protocol/RunStreamUpdates.json",
+  "source": "packages/sdk/src/agent-protocol/metadata.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { RunStreamUpdates } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export interface RunStreamUpdates {\n  readonly namespace: Namespace;\n  readonly node?: string;\n  readonly values: Readonly<Record<string, unknown>>;\n}"
+  ],
+  "links": {
+    "Namespace": "/docs/api/sdk/~/agent-protocol/Namespace"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "namespace",
+      "anchor": "member-namespace",
+      "signature": "readonly namespace: Namespace;",
+      "description": ""
+    },
+    {
+      "name": "node",
+      "anchor": "member-node",
+      "signature": "readonly node?: string;",
+      "description": ""
+    },
+    {
+      "name": "values",
+      "anchor": "member-values",
+      "signature": "readonly values: Readonly<Record<string, unknown>>;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

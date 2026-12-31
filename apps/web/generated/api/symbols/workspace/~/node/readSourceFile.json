@@ -1,0 +1,36 @@
+{
+  "id": "@b4run/workspace/node#readSourceFile",
+  "name": "readSourceFile",
+  "importPath": "@b4run/workspace/node",
+  "kind": "Function",
+  "href": "/docs/api/workspace/~/node/readSourceFile",
+  "file": "symbols/workspace/~/node/readSourceFile.json",
+  "source": "packages/workspace/src/source-bundle.ts",
+  "summary": "Read initial bytes into independently owned memory.",
+  "typeOnly": false,
+  "importStatement": "import { readSourceFile } from \"@b4run/workspace/node\"",
+  "signatures": [
+    "export declare function readSourceFile(bundle: SourceBundle, path: string): Uint8Array;"
+  ],
+  "links": {
+    "SourceBundle": "/docs/api/workspace/~/node/SourceBundle"
+  },
+  "parameters": [
+    {
+      "name": "bundle",
+      "optional": false,
+      "type": "SourceBundle",
+      "description": ""
+    },
+    {
+      "name": "path",
+      "optional": false,
+      "type": "string",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "Uint8Array",
+  "examples": [],
+  "throws": []
+}

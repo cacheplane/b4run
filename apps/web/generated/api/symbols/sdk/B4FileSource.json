@@ -1,0 +1,45 @@
+{
+  "id": "@b4run/sdk#B4FileSource",
+  "name": "B4FileSource",
+  "importPath": "@b4run/sdk",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/B4FileSource",
+  "file": "symbols/sdk/B4FileSource.json",
+  "source": "packages/sdk/src/content-parts.ts",
+  "summary": "Describe a file handle issued by a model provider, optionally naming that provider.",
+  "typeOnly": true,
+  "importStatement": "import type { B4FileSource } from \"@b4run/sdk\"",
+  "signatures": [
+    "export interface B4FileSource {\n  readonly mimeType?: string;\n  readonly provider?: string;\n  readonly type: \"file\";\n  readonly value: string;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "mimeType",
+      "anchor": "member-mimeType",
+      "signature": "readonly mimeType?: string;",
+      "description": ""
+    },
+    {
+      "name": "provider",
+      "anchor": "member-provider",
+      "signature": "readonly provider?: string;",
+      "description": "Lowercase vendor id (`openai`, `anthropic`, `google`) when the producer knows it."
+    },
+    {
+      "name": "type",
+      "anchor": "member-type",
+      "signature": "readonly type: \"file\";",
+      "description": ""
+    },
+    {
+      "name": "value",
+      "anchor": "member-value",
+      "signature": "readonly value: string;",
+      "description": "The provider's handle, opaque: never fetched, parsed or inspected."
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

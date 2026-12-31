@@ -1,0 +1,24 @@
+{
+  "id": "@b4run/sdk#AuthResult",
+  "name": "AuthResult",
+  "importPath": "@b4run/sdk",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/AuthResult",
+  "file": "symbols/sdk/AuthResult.json",
+  "source": "packages/sdk/src/auth.ts",
+  "summary": "What authenticate may return: the principal, undefined for an anonymous request, or reject(...) to answer the request before any endpoint runs.",
+  "usage": "Express what `authenticate` returns: a principal, `undefined` for anonymous, or a rejection.",
+  "typeOnly": true,
+  "importStatement": "import type { AuthResult } from \"@b4run/sdk\"",
+  "signatures": [
+    "export type AuthResult<P extends B4PrincipalShape = B4PrincipalShape> = P | undefined | RejectResult;"
+  ],
+  "links": {
+    "B4PrincipalShape": "/docs/api/sdk/B4PrincipalShape",
+    "RejectResult": "/docs/api/sdk/RejectResult"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

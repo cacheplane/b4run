@@ -1,0 +1,22 @@
+{
+  "id": "@b4run/sdk#XaiModelId",
+  "name": "XaiModelId",
+  "importPath": "@b4run/sdk",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/XaiModelId",
+  "file": "symbols/sdk/XaiModelId.json",
+  "source": "packages/sdk/src/known-model-ids.ts",
+  "summary": "Name a curated xAI model.",
+  "typeOnly": true,
+  "importStatement": "import type { XaiModelId } from \"@b4run/sdk\"",
+  "signatures": [
+    "export type XaiModelId = (typeof XAI_MODEL_IDS)[number];"
+  ],
+  "links": {
+    "XAI_MODEL_IDS": "/docs/api/sdk/XAI_5fMODEL_5fIDS"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

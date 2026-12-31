@@ -1,0 +1,20 @@
+{
+  "id": "@b4run/memory#DEFAULT_RECALL_WEIGHTS",
+  "name": "DEFAULT_RECALL_WEIGHTS",
+  "importPath": "@b4run/memory",
+  "kind": "Variable",
+  "href": "/docs/api/memory/DEFAULT_5fRECALL_5fWEIGHTS",
+  "file": "symbols/memory/DEFAULT_5fRECALL_5fWEIGHTS.json",
+  "source": "packages/memory/src/score.ts",
+  "summary": "Expose default recall weights.",
+  "typeOnly": false,
+  "importStatement": "import { DEFAULT_RECALL_WEIGHTS } from \"@b4run/memory\"",
+  "signatures": [
+    "export declare const DEFAULT_RECALL_WEIGHTS: {\n    readonly relevance: 0.6;\n    readonly recency: 0.3;\n    readonly confidence: 0.1;\n};"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

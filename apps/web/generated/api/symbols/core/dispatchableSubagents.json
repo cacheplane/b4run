@@ -1,0 +1,30 @@
+{
+  "id": "@b4run/core#dispatchableSubagents",
+  "name": "dispatchableSubagents",
+  "importPath": "@b4run/core",
+  "kind": "Function",
+  "href": "/docs/api/core/dispatchableSubagents",
+  "file": "symbols/core/dispatchableSubagents.json",
+  "source": "packages/core/src/subagents/registry.ts",
+  "summary": "List subagents eligible for dispatch.",
+  "typeOnly": false,
+  "importStatement": "import { dispatchableSubagents } from \"@b4run/core\"",
+  "signatures": [
+    "export declare function dispatchableSubagents(registry: readonly ResolvedSubagent[]): readonly ResolvedSubagent[];"
+  ],
+  "links": {
+    "ResolvedSubagent": "/docs/api/core/ResolvedSubagent"
+  },
+  "parameters": [
+    {
+      "name": "registry",
+      "optional": false,
+      "type": "readonly ResolvedSubagent[]",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "readonly ResolvedSubagent[]",
+  "examples": [],
+  "throws": []
+}

@@ -1,0 +1,57 @@
+{
+  "id": "@b4run/workspace#WorkspaceReference",
+  "name": "WorkspaceReference",
+  "importPath": "@b4run/workspace",
+  "kind": "Interface",
+  "href": "/docs/api/workspace/WorkspaceReference",
+  "file": "symbols/workspace/WorkspaceReference.json",
+  "source": "packages/workspace/src/managed-workspace.ts",
+  "summary": "Identify provider resources without credentials or executable configuration.",
+  "typeOnly": true,
+  "importStatement": "import type { WorkspaceReference } from \"@b4run/workspace\"",
+  "signatures": [
+    "export interface WorkspaceReference {\n  readonly installationId: string;\n  readonly intentDigest: string;\n  readonly operationId: string;\n  readonly resource: Readonly<Record<string, string>>;\n  readonly threadId: string;\n  readonly version: 1;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "installationId",
+      "anchor": "member-installationId",
+      "signature": "readonly installationId: string;",
+      "description": ""
+    },
+    {
+      "name": "intentDigest",
+      "anchor": "member-intentDigest",
+      "signature": "readonly intentDigest: string;",
+      "description": ""
+    },
+    {
+      "name": "operationId",
+      "anchor": "member-operationId",
+      "signature": "readonly operationId: string;",
+      "description": ""
+    },
+    {
+      "name": "resource",
+      "anchor": "member-resource",
+      "signature": "readonly resource: Readonly<Record<string, string>>;",
+      "description": "Credential-free provider resource coordinates, never executable configuration."
+    },
+    {
+      "name": "threadId",
+      "anchor": "member-threadId",
+      "signature": "readonly threadId: string;",
+      "description": ""
+    },
+    {
+      "name": "version",
+      "anchor": "member-version",
+      "signature": "readonly version: 1;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

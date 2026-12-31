@@ -1,0 +1,20 @@
+{
+  "id": "@b4run/core#ToolOrigin",
+  "name": "ToolOrigin",
+  "importPath": "@b4run/core",
+  "kind": "TypeAlias",
+  "href": "/docs/api/core/ToolOrigin-type",
+  "file": "symbols/core/ToolOrigin-type.json",
+  "source": "packages/core/src/tool-scope.ts",
+  "summary": "Identify where a tool came from.",
+  "typeOnly": true,
+  "importStatement": "import type { ToolOrigin } from \"@b4run/core\"",
+  "signatures": [
+    "export type ToolOrigin = \"authored\" | \"capability\";"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

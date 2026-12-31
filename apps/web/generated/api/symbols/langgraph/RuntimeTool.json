@@ -1,0 +1,23 @@
+{
+  "id": "@b4run/langgraph#RuntimeTool",
+  "name": "RuntimeTool",
+  "importPath": "@b4run/langgraph",
+  "kind": "TypeAlias",
+  "href": "/docs/api/langgraph/RuntimeTool",
+  "file": "symbols/langgraph/RuntimeTool.json",
+  "source": "packages/sdk/src/runtime-context.ts",
+  "summary": "Re-export the SDK-owned callable tool contract.",
+  "typeOnly": true,
+  "importStatement": "import type { RuntimeTool } from \"@b4run/langgraph\"",
+  "signatures": [
+    "export type RuntimeTool<TInput = unknown, TOutput = unknown> = (input: TInput) => Promise<TOutput> | TOutput;"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": [],
+  "aliases": [
+    "/docs/api/sdk/RuntimeTool"
+  ]
+}

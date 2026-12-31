@@ -1,0 +1,41 @@
+{
+  "id": "@b4run/testing#AgentProtocolInjector",
+  "name": "AgentProtocolInjector",
+  "importPath": "@b4run/testing",
+  "kind": "Interface",
+  "href": "/docs/api/testing/AgentProtocolInjector",
+  "file": "symbols/testing/AgentProtocolInjector.json",
+  "source": "packages/testing/src/http-inject.ts",
+  "summary": "Drive Agent Protocol requests in-process.",
+  "typeOnly": true,
+  "importStatement": "import type { AgentProtocolInjector } from \"@b4run/testing\"",
+  "signatures": [
+    "export interface AgentProtocolInjector {\n  [Symbol.asyncDispose](): Promise<void>;\n  close(): Promise<void>;\n  inject(opts: {\n          method: string;\n          url: string;\n          payload?: unknown;\n          headers?: Record<string, string>;\n      }): Promise<InjectResult>;\n}"
+  ],
+  "links": {
+    "InjectResult": "/docs/api/testing/InjectResult"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "[Symbol.asyncDispose]",
+      "anchor": "member-_5bSymbol_2easyncDispose_5d",
+      "signature": "[Symbol.asyncDispose](): Promise<void>;",
+      "description": ""
+    },
+    {
+      "name": "close",
+      "anchor": "member-close",
+      "signature": "close(): Promise<void>;",
+      "description": ""
+    },
+    {
+      "name": "inject",
+      "anchor": "member-inject",
+      "signature": "inject(opts: {\n        method: string;\n        url: string;\n        payload?: unknown;\n        headers?: Record<string, string>;\n    }): Promise<InjectResult>;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

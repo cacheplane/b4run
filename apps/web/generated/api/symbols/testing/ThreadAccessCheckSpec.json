@@ -1,0 +1,88 @@
+{
+  "id": "@b4run/testing#ThreadAccessCheckSpec",
+  "name": "ThreadAccessCheckSpec",
+  "importPath": "@b4run/testing",
+  "kind": "Interface",
+  "href": "/docs/api/testing/ThreadAccessCheckSpec",
+  "file": "symbols/testing/ThreadAccessCheckSpec.json",
+  "source": "packages/testing/src/thread-access-harness.ts",
+  "summary": "A partial ThreadAccessRequest: only action is required.",
+  "usage": "Describe one thread-access case to exercise.",
+  "typeOnly": true,
+  "importStatement": "import type { ThreadAccessCheckSpec } from \"@b4run/testing\"",
+  "signatures": [
+    "export interface ThreadAccessCheckSpec {\n  readonly action: ThreadAction;\n  readonly method?: string;\n  readonly operation?: ThreadOperation;\n  readonly principal?: B4Principal;\n  readonly requestedMetadata?: Readonly<Record<string, unknown>>;\n  readonly requestedWorkspace?: ThreadAccessRequestedWorkspace;\n  readonly resuming?: boolean;\n  readonly thread?: ThreadSubject;\n  readonly threadId?: string;\n  readonly url?: string;\n}"
+  ],
+  "links": {
+    "ThreadAction": "/docs/api/sdk/ThreadAction",
+    "ThreadOperation": "/docs/api/sdk/ThreadOperation",
+    "ThreadSubject": "/docs/api/sdk/ThreadSubject",
+    "B4Principal": "/docs/api/sdk/B4Principal",
+    "ThreadAccessRequestedWorkspace": "/docs/api/sdk/ThreadAccessRequestedWorkspace"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "action",
+      "anchor": "member-action",
+      "signature": "readonly action: ThreadAction;",
+      "description": ""
+    },
+    {
+      "name": "method",
+      "anchor": "member-method",
+      "signature": "readonly method?: string;",
+      "description": ""
+    },
+    {
+      "name": "operation",
+      "anchor": "member-operation",
+      "signature": "readonly operation?: ThreadOperation;",
+      "description": "Defaults to the canonical operation for the action."
+    },
+    {
+      "name": "principal",
+      "anchor": "member-principal",
+      "signature": "readonly principal?: B4Principal;",
+      "description": "Who is calling — what `src/auth.ts` would have resolved. Defaults to anonymous (`undefined`)."
+    },
+    {
+      "name": "requestedMetadata",
+      "anchor": "member-requestedMetadata",
+      "signature": "readonly requestedMetadata?: Readonly<Record<string, unknown>>;",
+      "description": ""
+    },
+    {
+      "name": "requestedWorkspace",
+      "anchor": "member-requestedWorkspace",
+      "signature": "readonly requestedWorkspace?: ThreadAccessRequestedWorkspace;",
+      "description": "The workspace the request stages or chooses — see\n`ThreadAccessRequest.requestedWorkspace`: `{ sourceDigest }` for a\n`workspace.source.put`, the whole reference for a `thread.create` that\nnames one."
+    },
+    {
+      "name": "resuming",
+      "anchor": "member-resuming",
+      "signature": "readonly resuming?: boolean;",
+      "description": "Whether this request continues a parked turn — see\n`ThreadAccessRequest.resuming`. Defaults to `false`, the value every\nendpoint but `input.respond` and a resume-carrying\n`POST /agui/:routeId` reports."
+    },
+    {
+      "name": "thread",
+      "anchor": "member-thread",
+      "signature": "readonly thread?: ThreadSubject;",
+      "description": ""
+    },
+    {
+      "name": "threadId",
+      "anchor": "member-threadId",
+      "signature": "readonly threadId?: string;",
+      "description": ""
+    },
+    {
+      "name": "url",
+      "anchor": "member-url",
+      "signature": "readonly url?: string;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

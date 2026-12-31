@@ -1,0 +1,36 @@
+{
+  "id": "@b4run/cli/runtime#readPendingInterrupts",
+  "name": "readPendingInterrupts",
+  "importPath": "@b4run/cli/runtime",
+  "kind": "Function",
+  "href": "/docs/api/cli/~/runtime/readPendingInterrupts",
+  "file": "symbols/cli/~/runtime/readPendingInterrupts.json",
+  "source": "packages/cli/src/lib/dev/pending-interrupts.ts",
+  "summary": "Read pending human decisions.",
+  "typeOnly": false,
+  "importStatement": "import { readPendingInterrupts } from \"@b4run/cli/runtime\"",
+  "signatures": [
+    "export declare function readPendingInterrupts(checkpointer: BaseCheckpointSaver, threadId: string): Promise<PendingInterruptSnapshot | null>;"
+  ],
+  "links": {
+    "PendingInterruptSnapshot": "/docs/api/cli/~/runtime/PendingInterruptSnapshot"
+  },
+  "parameters": [
+    {
+      "name": "checkpointer",
+      "optional": false,
+      "type": "BaseCheckpointSaver",
+      "description": ""
+    },
+    {
+      "name": "threadId",
+      "optional": false,
+      "type": "string",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "Promise<PendingInterruptSnapshot | null>",
+  "examples": [],
+  "throws": []
+}

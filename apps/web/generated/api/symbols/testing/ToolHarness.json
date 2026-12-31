@@ -1,0 +1,47 @@
+{
+  "id": "@b4run/testing#ToolHarness",
+  "name": "ToolHarness",
+  "importPath": "@b4run/testing",
+  "kind": "Interface",
+  "href": "/docs/api/testing/ToolHarness",
+  "file": "symbols/testing/ToolHarness.json",
+  "source": "packages/testing/src/tool-harness.ts",
+  "summary": "Invoke a tool with B4.run context.",
+  "typeOnly": true,
+  "importStatement": "import type { ToolHarness } from \"@b4run/testing\"",
+  "signatures": [
+    "export interface ToolHarness<I, O> {\n  [Symbol.asyncDispose](): Promise<void>;\n  close(): Promise<void>;\n  invoke(input: I): Promise<O>;\n  readonly workspace: WorkspaceHarness;\n}"
+  ],
+  "links": {
+    "WorkspaceHarness": "/docs/api/testing/WorkspaceHarness"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "[Symbol.asyncDispose]",
+      "anchor": "member-_5bSymbol_2easyncDispose_5d",
+      "signature": "[Symbol.asyncDispose](): Promise<void>;",
+      "description": ""
+    },
+    {
+      "name": "close",
+      "anchor": "member-close",
+      "signature": "close(): Promise<void>;",
+      "description": ""
+    },
+    {
+      "name": "invoke",
+      "anchor": "member-invoke",
+      "signature": "invoke(input: I): Promise<O>;",
+      "description": ""
+    },
+    {
+      "name": "workspace",
+      "anchor": "member-workspace",
+      "signature": "readonly workspace: WorkspaceHarness;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

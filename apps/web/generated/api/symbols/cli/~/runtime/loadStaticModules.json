@@ -1,0 +1,34 @@
+{
+  "id": "@b4run/cli/runtime#loadStaticModules",
+  "name": "loadStaticModules",
+  "importPath": "@b4run/cli/runtime",
+  "kind": "Function",
+  "href": "/docs/api/cli/~/runtime/loadStaticModules",
+  "file": "symbols/cli/~/runtime/loadStaticModules.json",
+  "source": "packages/cli/src/lib/runtime/static-modules.ts",
+  "summary": "Boot-time loader for a generated modules.mjs — what the node target's server.mjs calls. The manifest statically imports the app's TypeScript sources, so the TS loader must be registered BEFORE the manifest is linked; a bare static import in server.mjs would fail to resolve them under plain Node. Registers the loader, imports the manifest, and validates its shape.",
+  "usage": "Load generated route modules.",
+  "typeOnly": false,
+  "importStatement": "import { loadStaticModules } from \"@b4run/cli/runtime\"",
+  "signatures": [
+    "export declare function loadStaticModules(manifestUrl: URL | string): Promise<B4StaticModules>;"
+  ],
+  "links": {
+    "B4StaticModules": "/docs/api/cli/~/runtime/B4StaticModules"
+  },
+  "parameters": [
+    {
+      "name": "manifestUrl",
+      "optional": false,
+      "type": "URL | string",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "Promise<B4StaticModules>",
+  "examples": [],
+  "throws": [],
+  "aliases": [
+    "/docs/api/cli/loadStaticModules"
+  ]
+}

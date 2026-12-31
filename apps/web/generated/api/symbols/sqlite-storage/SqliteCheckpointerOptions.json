@@ -1,0 +1,27 @@
+{
+  "id": "@b4run/sqlite-storage#SqliteCheckpointerOptions",
+  "name": "SqliteCheckpointerOptions",
+  "importPath": "@b4run/sqlite-storage",
+  "kind": "Interface",
+  "href": "/docs/api/sqlite-storage/SqliteCheckpointerOptions",
+  "file": "symbols/sqlite-storage/SqliteCheckpointerOptions.json",
+  "source": "packages/sqlite-storage/src/checkpointer/index.ts",
+  "summary": "Select the checkpoint database path.",
+  "typeOnly": true,
+  "importStatement": "import type { SqliteCheckpointerOptions } from \"@b4run/sqlite-storage\"",
+  "signatures": [
+    "export interface SqliteCheckpointerOptions {\n  readonly path: string;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "path",
+      "anchor": "member-path",
+      "signature": "readonly path: string;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

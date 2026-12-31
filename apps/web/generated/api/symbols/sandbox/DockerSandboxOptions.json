@@ -1,0 +1,45 @@
+{
+  "id": "@b4run/sandbox#DockerSandboxOptions",
+  "name": "DockerSandboxOptions",
+  "importPath": "@b4run/sandbox",
+  "kind": "Interface",
+  "href": "/docs/api/sandbox/DockerSandboxOptions",
+  "file": "symbols/sandbox/DockerSandboxOptions.json",
+  "source": "packages/sandbox/src/docker/docker-sandbox.ts",
+  "summary": "Configure the default Docker image, the images a per-thread sandbox may name, and the optional injected Docker seam.",
+  "typeOnly": true,
+  "importStatement": "import type { DockerSandboxOptions } from \"@b4run/sandbox\"",
+  "signatures": [
+    "export interface DockerSandboxOptions {\n  readonly docker?: Docker;\n  readonly image?: string;\n  readonly images?: (reference: string) => boolean;\n  readonly scope: string;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "docker",
+      "anchor": "member-docker",
+      "signature": "readonly docker?: Docker;",
+      "description": "Injected for tests; defaults to the real docker CLI."
+    },
+    {
+      "name": "image",
+      "anchor": "member-image",
+      "signature": "readonly image?: string;",
+      "description": "Container image for the sandbox (must include a POSIX shell). Optional only\nwith `images`, for an app whose every thread names its own image\n(`sandbox.thread`); the per-app lifecycle then refuses to start."
+    },
+    {
+      "name": "images",
+      "anchor": "member-images",
+      "signature": "readonly images?: (reference: string) => boolean;",
+      "description": "Managed workspaces: which image references a per-thread sandbox may name.\nCalled before any Docker call; anything but `true` refuses the thread."
+    },
+    {
+      "name": "scope",
+      "anchor": "member-scope",
+      "signature": "readonly scope: string;",
+      "description": "Stable application/environment identity. Changing it selects different storage."
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

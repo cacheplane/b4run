@@ -1,0 +1,36 @@
+{
+  "id": "@b4run/cli/runtime#ServeHandle",
+  "name": "ServeHandle",
+  "importPath": "@b4run/cli/runtime",
+  "kind": "Interface",
+  "href": "/docs/api/cli/~/runtime/ServeHandle",
+  "file": "symbols/cli/~/runtime/ServeHandle.json",
+  "source": "packages/cli/src/lib/dev/serve.ts",
+  "summary": "Control a composed dev server.",
+  "typeOnly": true,
+  "importStatement": "import type { ServeHandle } from \"@b4run/cli/runtime\"",
+  "signatures": [
+    "export interface ServeHandle {\n  readonly close: () => Promise<void>;\n  readonly url: string;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "close",
+      "anchor": "member-close",
+      "signature": "readonly close: () => Promise<void>;",
+      "description": ""
+    },
+    {
+      "name": "url",
+      "anchor": "member-url",
+      "signature": "readonly url: string;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": [],
+  "aliases": [
+    "/docs/api/cli/ServeHandle"
+  ]
+}

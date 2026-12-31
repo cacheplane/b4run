@@ -1,0 +1,51 @@
+{
+  "id": "@b4run/workspace#ThreadSandbox",
+  "name": "ThreadSandbox",
+  "importPath": "@b4run/workspace",
+  "kind": "Interface",
+  "href": "/docs/api/workspace/ThreadSandbox",
+  "file": "symbols/workspace/ThreadSandbox.json",
+  "source": "packages/workspace/src/sandbox-types.ts",
+  "summary": "One thread's whole sandbox, as a ThreadSandboxResolver decides it.",
+  "usage": "Declare one thread's workspace, an optional provider-interpreted image, optional policy overrides, and optional permission lists.",
+  "typeOnly": true,
+  "importStatement": "import type { ThreadSandbox } from \"@b4run/workspace\"",
+  "signatures": [
+    "export interface ThreadSandbox {\n  readonly environment?: {\n          readonly image: string;\n      };\n  readonly permissions?: ThreadSandboxPermissions;\n  readonly policy?: ThreadSandboxPolicy;\n  readonly workspace: WorkspaceDefinition | CapturedWorkspaceDefinition;\n}"
+  ],
+  "links": {
+    "WorkspaceDefinition": "/docs/api/workspace/WorkspaceDefinition",
+    "CapturedWorkspaceDefinition": "/docs/api/workspace/CapturedWorkspaceDefinition",
+    "ThreadSandboxPolicy": "/docs/api/workspace/ThreadSandboxPolicy",
+    "ThreadSandboxPermissions": "/docs/api/workspace/ThreadSandboxPermissions"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "environment",
+      "anchor": "member-environment",
+      "signature": "readonly environment?: {\n        readonly image: string;\n    };",
+      "description": "Provider-interpreted. The Docker provider reads `image`, and runs it only if\nit is the provider's own image or its `images` predicate allows it."
+    },
+    {
+      "name": "permissions",
+      "anchor": "member-permissions",
+      "signature": "readonly permissions?: ThreadSandboxPermissions;",
+      "description": "Replaces the app's allow-list for this thread; the app's mode and denials\nstill apply. Grants are kept in the thread's record."
+    },
+    {
+      "name": "policy",
+      "anchor": "member-policy",
+      "signature": "readonly policy?: ThreadSandboxPolicy;",
+      "description": ""
+    },
+    {
+      "name": "workspace",
+      "anchor": "member-workspace",
+      "signature": "readonly workspace: WorkspaceDefinition | CapturedWorkspaceDefinition;",
+      "description": "The thread's initial workspace, exactly as a WorkspaceResolver returns one."
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

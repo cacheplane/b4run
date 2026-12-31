@@ -1,0 +1,28 @@
+{
+  "id": "@b4run/cli#renderError",
+  "name": "renderError",
+  "importPath": "@b4run/cli",
+  "kind": "Function",
+  "href": "/docs/api/cli/renderError",
+  "file": "symbols/cli/renderError.json",
+  "source": "packages/cli/src/index.ts",
+  "summary": "Format a CLI-facing error.",
+  "typeOnly": false,
+  "importStatement": "import { renderError } from \"@b4run/cli\"",
+  "signatures": [
+    "export declare function renderError(error: unknown): string;"
+  ],
+  "links": {},
+  "parameters": [
+    {
+      "name": "error",
+      "optional": false,
+      "type": "unknown",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "string",
+  "examples": [],
+  "throws": []
+}

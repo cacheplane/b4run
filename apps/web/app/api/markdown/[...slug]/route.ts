@@ -1,6 +1,7 @@
 import { promises as fs } from "node:fs"
 import path from "node:path"
 import { NextResponse } from "next/server"
+import { pageMarkdown, topicMarkdown } from "../../../../lib/api/markdown.mjs"
 import { webContentRoot } from "../../../../lib/content-root"
 
 const DOCS_ROOT = path.join(webContentRoot(), "docs")
@@ -19,6 +20,23 @@ async function markdownResponse(
 ): Promise<Response> {
   if (!slug || slug.length === 0) {
     return NextResponse.json({ error: "missing slug" }, { status: 400 })
+  }
+
+  const href = `/docs/${slug.join("/")}`
+  if (
+    slug[0] === "api" &&
+    slug.length > 2 &&
+    slug.every((part) => part === "~" || /^[a-zA-Z0-9_-]+$/.test(part))
+  ) {
+    const text = pageMarkdown(href)
+    return text === undefined
+      ? NextResponse.json({ error: "not found" }, { status: 404 })
+      : new NextResponse(text, {
+          headers: {
+            "content-type": "text/markdown; charset=utf-8",
+            "cache-control": "public, max-age=60, must-revalidate",
+          },
+        })
   }
 
   // Reject traversal: each segment must be a plain identifier-ish string.
@@ -43,7 +61,7 @@ async function markdownResponse(
     try {
       // The reader asked for the page, not its YAML metadata.
       const body = (await readFile(filePath)).replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n+/, "")
-      return new NextResponse(body, {
+      return new NextResponse(topicMarkdown(href, body), {
         status: 200,
         headers: {
           "content-type": "text/markdown; charset=utf-8",

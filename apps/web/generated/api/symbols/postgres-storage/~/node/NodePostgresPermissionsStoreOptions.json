@@ -1,0 +1,30 @@
+{
+  "id": "@b4run/postgres-storage/node#NodePostgresPermissionsStoreOptions",
+  "name": "NodePostgresPermissionsStoreOptions",
+  "importPath": "@b4run/postgres-storage/node",
+  "kind": "Interface",
+  "href": "/docs/api/postgres-storage/~/node/NodePostgresPermissionsStoreOptions",
+  "file": "symbols/postgres-storage/~/node/NodePostgresPermissionsStoreOptions.json",
+  "source": "packages/postgres-storage/src/node.ts",
+  "summary": "Permissions-store options plus the connection string this entry can act on.",
+  "usage": "Add connection-string convenience for permissions.",
+  "typeOnly": true,
+  "importStatement": "import type { NodePostgresPermissionsStoreOptions } from \"@b4run/postgres-storage/node\"",
+  "signatures": [
+    "export interface NodePostgresPermissionsStoreOptions extends PostgresPermissionsStoreOptions {\n  readonly connectionString?: string;\n}"
+  ],
+  "links": {
+    "PostgresPermissionsStoreOptions": "/docs/api/postgres-storage/~/node/PostgresPermissionsStoreOptions"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "connectionString",
+      "anchor": "member-connectionString",
+      "signature": "readonly connectionString?: string;",
+      "description": "Postgres connection string; used to build an owned pool when `pool` is absent."
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

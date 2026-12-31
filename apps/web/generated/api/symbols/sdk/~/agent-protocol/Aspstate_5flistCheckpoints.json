@@ -1,0 +1,22 @@
+{
+  "id": "@b4run/sdk/agent-protocol#Aspstate_listCheckpoints",
+  "name": "Aspstate_listCheckpoints",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/Aspstate_5flistCheckpoints",
+  "file": "symbols/sdk/~/agent-protocol/Aspstate_5flistCheckpoints.json",
+  "source": "packages/sdk/src/agent-protocol/types.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { Aspstate_listCheckpoints } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type Aspstate_listCheckpoints = {\n    readonly method: \"state.listCheckpoints\";\n    readonly params: AspListCheckpointsParams;\n};"
+  ],
+  "links": {
+    "AspListCheckpointsParams": "/docs/api/sdk/~/agent-protocol/AspListCheckpointsParams"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

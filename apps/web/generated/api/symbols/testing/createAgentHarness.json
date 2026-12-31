@@ -1,0 +1,31 @@
+{
+  "id": "@b4run/testing#createAgentHarness",
+  "name": "createAgentHarness",
+  "importPath": "@b4run/testing",
+  "kind": "Function",
+  "href": "/docs/api/testing/createAgentHarness",
+  "file": "symbols/testing/createAgentHarness.json",
+  "source": "packages/testing/src/harness.ts",
+  "summary": "Create an agent harness.",
+  "typeOnly": false,
+  "importStatement": "import { createAgentHarness } from \"@b4run/testing\"",
+  "signatures": [
+    "export declare function createAgentHarness(options: AgentHarnessOptions): Promise<AgentHarness>;"
+  ],
+  "links": {
+    "AgentHarnessOptions": "/docs/api/testing/AgentHarnessOptions",
+    "AgentHarness": "/docs/api/testing/AgentHarness"
+  },
+  "parameters": [
+    {
+      "name": "options",
+      "optional": false,
+      "type": "AgentHarnessOptions",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "Promise<AgentHarness>",
+  "examples": [],
+  "throws": []
+}

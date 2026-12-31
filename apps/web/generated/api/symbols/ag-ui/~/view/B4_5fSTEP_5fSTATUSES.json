@@ -1,0 +1,22 @@
+{
+  "id": "@b4run/ag-ui/view#B4_STEP_STATUSES",
+  "name": "B4_STEP_STATUSES",
+  "importPath": "@b4run/ag-ui/view",
+  "kind": "Variable",
+  "href": "/docs/api/ag-ui/~/view/B4_5fSTEP_5fSTATUSES",
+  "file": "symbols/ag-ui/~/view/B4_5fSTEP_5fSTATUSES.json",
+  "source": "packages/ag-ui/src/step.ts",
+  "summary": "The statuses a step can carry.",
+  "usage": "Deprecated: use `B4_TOOL_STEP_STATUSES` from `@b4run/sdk`. The legacy statuses a step can carry.",
+  "deprecated": "Use `B4_TOOL_STEP_STATUSES` from `@b4run/sdk`.",
+  "typeOnly": false,
+  "importStatement": "import { B4_STEP_STATUSES } from \"@b4run/ag-ui/view\"",
+  "signatures": [
+    "export declare const B4_STEP_STATUSES: readonly [\"running\", \"completed\", \"failed\", \"denied\"];"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

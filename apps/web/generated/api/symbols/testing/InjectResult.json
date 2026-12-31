@@ -1,0 +1,39 @@
+{
+  "id": "@b4run/testing#InjectResult",
+  "name": "InjectResult",
+  "importPath": "@b4run/testing",
+  "kind": "Interface",
+  "href": "/docs/api/testing/InjectResult",
+  "file": "symbols/testing/InjectResult.json",
+  "source": "packages/testing/src/http-inject.ts",
+  "summary": "Describe an injected response.",
+  "typeOnly": true,
+  "importStatement": "import type { InjectResult } from \"@b4run/testing\"",
+  "signatures": [
+    "export interface InjectResult {\n  readonly body: string;\n  readonly headers: Record<string, unknown>;\n  readonly statusCode: number;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "body",
+      "anchor": "member-body",
+      "signature": "readonly body: string;",
+      "description": ""
+    },
+    {
+      "name": "headers",
+      "anchor": "member-headers",
+      "signature": "readonly headers: Record<string, unknown>;",
+      "description": ""
+    },
+    {
+      "name": "statusCode",
+      "anchor": "member-statusCode",
+      "signature": "readonly statusCode: number;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

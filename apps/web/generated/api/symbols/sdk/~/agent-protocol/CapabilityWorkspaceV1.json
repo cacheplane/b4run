@@ -1,0 +1,39 @@
+{
+  "id": "@b4run/sdk/agent-protocol#CapabilityWorkspaceV1",
+  "name": "CapabilityWorkspaceV1",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/~/agent-protocol/CapabilityWorkspaceV1",
+  "file": "symbols/sdk/~/agent-protocol/CapabilityWorkspaceV1.json",
+  "source": "packages/sdk/src/agent-protocol/metadata.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { CapabilityWorkspaceV1 } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export interface CapabilityWorkspaceV1 {\n  readonly inspect: boolean;\n  readonly staging: boolean;\n  readonly v: 1;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "inspect",
+      "anchor": "member-inspect",
+      "signature": "readonly inspect: boolean;",
+      "description": ""
+    },
+    {
+      "name": "staging",
+      "anchor": "member-staging",
+      "signature": "readonly staging: boolean;",
+      "description": ""
+    },
+    {
+      "name": "v",
+      "anchor": "member-v",
+      "signature": "readonly v: 1;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

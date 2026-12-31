@@ -83,7 +83,10 @@ const nextConfig: NextConfig = {
       "./public/brand/identity/logos/wordmark-ink.svg",
     ],
     "/opengraph-image": ["./public/brand/identity/fonts/HankenGrotesk-600.ttf"],
-    "/og/docs/*": [
+    "/api/markdown/**": ["./generated/api/**/*.json", "./content/docs/**/*.mdx"],
+    "/llms-full.txt": ["./generated/api/**/*.json", "./content/docs/**/*.mdx"],
+    "/og/docs/**": [
+      "./generated/api/index.json",
       "./public/brand/identity/fonts/HankenGrotesk-600.ttf",
       "./public/brand/identity/fonts/HankenGrotesk-400.ttf",
       "./public/brand/identity/logos/wordmark-ink.svg",
@@ -143,11 +146,21 @@ const nextConfig: NextConfig = {
   },
 }
 
+// A plugin path alone stays constant across edits. Include its inputs in
+// the loader options so a warm Turbopack build refreshes compiled API links.
+const apiNotesRevision = createHash("sha256")
+  .update(readFileSync(join(import.meta.dirname, "lib/rehype-api-notes.mjs")))
+  .update(readFileSync(join(import.meta.dirname, "lib/api/contracts.mjs")))
+  .update(readFileSync(join(import.meta.dirname, "generated/api/index.json")))
+  .digest("hex")
+
 const withMDX = createMDX({
   options: {
     // Turbopack requires serializable plugin references — see lib/mdx-plugins.ts
     remarkPlugins: MDX_REMARK_PLUGINS,
-    rehypePlugins: MDX_REHYPE_PLUGINS,
+    rehypePlugins: MDX_REHYPE_PLUGINS.map(([name, options]) =>
+      name.endsWith("/rehype-api-notes.mjs") ? [name, { apiNotesRevision }] : [name, options],
+    ),
   },
 })
 

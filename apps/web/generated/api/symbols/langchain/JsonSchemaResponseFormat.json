@@ -1,0 +1,40 @@
+{
+  "id": "@b4run/langchain#JsonSchemaResponseFormat",
+  "name": "JsonSchemaResponseFormat",
+  "importPath": "@b4run/langchain",
+  "kind": "Interface",
+  "href": "/docs/api/langchain/JsonSchemaResponseFormat",
+  "file": "symbols/langchain/JsonSchemaResponseFormat.json",
+  "source": "packages/langchain/src/chat-model-factory.ts",
+  "summary": "A JSON Schema the model's final text message must conform to, applied as the provider's native schema-constrained output mode. Sent by AG-UI clients that render the assistant's reply, as forwardedProps.responseSchema, and bound on the ROOT model only: subagents, summarization and the memory extractor construct their own models and never see it.",
+  "usage": "Describe a JSON schema the root model's final message must match.",
+  "typeOnly": true,
+  "importStatement": "import type { JsonSchemaResponseFormat } from \"@b4run/langchain\"",
+  "signatures": [
+    "export interface JsonSchemaResponseFormat {\n  readonly name: string;\n  readonly schema: Readonly<Record<string, unknown>>;\n  readonly type: \"json_schema\";\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "name",
+      "anchor": "member-name",
+      "signature": "readonly name: string;",
+      "description": "Provider-facing schema name (OpenAI requires one; `^[a-zA-Z0-9_-]{1,64}$`)."
+    },
+    {
+      "name": "schema",
+      "anchor": "member-schema",
+      "signature": "readonly schema: Readonly<Record<string, unknown>>;",
+      "description": ""
+    },
+    {
+      "name": "type",
+      "anchor": "member-type",
+      "signature": "readonly type: \"json_schema\";",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

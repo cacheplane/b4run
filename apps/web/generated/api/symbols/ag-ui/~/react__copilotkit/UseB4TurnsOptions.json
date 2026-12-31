@@ -1,0 +1,33 @@
+{
+  "id": "@b4run/ag-ui/react/copilotkit#UseB4TurnsOptions",
+  "name": "UseB4TurnsOptions",
+  "importPath": "@b4run/ag-ui/react/copilotkit",
+  "kind": "Interface",
+  "href": "/docs/api/ag-ui/~/react__copilotkit/UseB4TurnsOptions",
+  "file": "symbols/ag-ui/~/react__copilotkit/UseB4TurnsOptions.json",
+  "source": "packages/ag-ui/src/react/copilotkit/useB4Turns.ts",
+  "summary": "Options for useB4Turns: the clock and the tools whose frames the view drops.",
+  "typeOnly": true,
+  "importStatement": "import type { UseB4TurnsOptions } from \"@b4run/ag-ui/react/copilotkit\"",
+  "signatures": [
+    "export interface UseB4TurnsOptions {\n  readonly hiddenTools?: readonly string[] | undefined;\n  readonly now?: (() => number) | undefined;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "hiddenTools",
+      "anchor": "member-hiddenTools",
+      "signature": "readonly hiddenTools?: readonly string[] | undefined;",
+      "description": "Tools whose frames the view drops entirely (`ReduceTurnsOptions.hiddenTools`)."
+    },
+    {
+      "name": "now",
+      "anchor": "member-now",
+      "signature": "readonly now?: (() => number) | undefined;",
+      "description": "The clock for events that carry no `timestamp` (live events); defaults to\n`Date.now`. An event with a numeric `timestamp` (a restored thread's\nreplay) is folded at that time instead. Inject in tests."
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

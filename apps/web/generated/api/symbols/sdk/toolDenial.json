@@ -1,0 +1,31 @@
+{
+  "id": "@b4run/sdk#toolDenial",
+  "name": "toolDenial",
+  "importPath": "@b4run/sdk",
+  "kind": "Function",
+  "href": "/docs/api/sdk/toolDenial",
+  "file": "symbols/sdk/toolDenial.json",
+  "source": "packages/sdk/src/tool-denial.ts",
+  "summary": "Brand a denial reason as a tool result.",
+  "usage": "Brand a denial reason as a tool result; the model still reads the reason as plain text.",
+  "typeOnly": false,
+  "importStatement": "import { toolDenial } from \"@b4run/sdk\"",
+  "signatures": [
+    "export declare function toolDenial(reason: string): ToolDenial;"
+  ],
+  "links": {
+    "ToolDenial": "/docs/api/sdk/ToolDenial-type"
+  },
+  "parameters": [
+    {
+      "name": "reason",
+      "optional": false,
+      "type": "string",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "ToolDenial",
+  "examples": [],
+  "throws": []
+}

@@ -1,0 +1,37 @@
+{
+  "id": "@b4run/core#renderScenarioTypes",
+  "name": "renderScenarioTypes",
+  "importPath": "@b4run/core",
+  "kind": "Function",
+  "href": "/docs/api/core/renderScenarioTypes",
+  "file": "symbols/core/renderScenarioTypes.json",
+  "source": "packages/core/src/typegen/render-scenario-types.ts",
+  "summary": "Render scenario map augmentation.",
+  "typeOnly": false,
+  "importStatement": "import { renderScenarioTypes } from \"@b4run/core\"",
+  "signatures": [
+    "export declare function renderScenarioTypes(manifest: RouteManifest, routeTools: readonly RouteToolTypes[]): string;"
+  ],
+  "links": {
+    "RouteManifest": "/docs/api/core/RouteManifest",
+    "RouteToolTypes": "/docs/api/core/RouteToolTypes"
+  },
+  "parameters": [
+    {
+      "name": "manifest",
+      "optional": false,
+      "type": "RouteManifest",
+      "description": ""
+    },
+    {
+      "name": "routeTools",
+      "optional": false,
+      "type": "readonly RouteToolTypes[]",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "string",
+  "examples": [],
+  "throws": []
+}

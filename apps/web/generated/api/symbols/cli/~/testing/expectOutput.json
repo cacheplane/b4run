@@ -1,0 +1,39 @@
+{
+  "id": "@b4run/cli/testing#expectOutput",
+  "name": "expectOutput",
+  "importPath": "@b4run/cli/testing",
+  "kind": "Function",
+  "href": "/docs/api/cli/~/testing/expectOutput",
+  "file": "symbols/cli/~/testing/expectOutput.json",
+  "source": "packages/sdk/src/testing/index.ts",
+  "summary": "Deprecated alias of @b4run/sdk/testing expectOutput.",
+  "typeOnly": false,
+  "importStatement": "import { expectOutput } from \"@b4run/cli/testing\"",
+  "signatures": [
+    "export declare function expectOutput(result: RuntimeExecutionResult, expected: unknown): void;"
+  ],
+  "links": {
+    "RuntimeExecutionResult": "/docs/api/sdk/~/testing/RuntimeExecutionResult"
+  },
+  "parameters": [
+    {
+      "name": "result",
+      "optional": false,
+      "type": "RuntimeExecutionResult",
+      "description": ""
+    },
+    {
+      "name": "expected",
+      "optional": false,
+      "type": "unknown",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "void",
+  "examples": [],
+  "throws": [],
+  "aliases": [
+    "/docs/api/sdk/~/testing/expectOutput"
+  ]
+}

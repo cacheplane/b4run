@@ -1,0 +1,31 @@
+{
+  "id": "@b4run/ag-ui/view#isSubagentLive",
+  "name": "isSubagentLive",
+  "importPath": "@b4run/ag-ui/view",
+  "kind": "Function",
+  "href": "/docs/api/ag-ui/~/view/isSubagentLive",
+  "file": "symbols/ag-ui/~/view/isSubagentLive.json",
+  "source": "packages/ag-ui/src/view/activity-format.ts",
+  "summary": "Whether a subagent is still running or paused on an approval.",
+  "usage": "Whether a subagent is running or paused on an approval.",
+  "typeOnly": false,
+  "importStatement": "import { isSubagentLive } from \"@b4run/ag-ui/view\"",
+  "signatures": [
+    "isSubagentLive: (step: Pick<SubagentStep, \"status\">) => boolean"
+  ],
+  "links": {
+    "SubagentStep": "/docs/api/ag-ui/~/view/SubagentStep"
+  },
+  "parameters": [
+    {
+      "name": "step",
+      "optional": false,
+      "type": "Pick<SubagentStep, \"status\">",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "boolean",
+  "examples": [],
+  "throws": []
+}

@@ -13,7 +13,6 @@ export function renderApiTable(children: ReactNode): ReactNode | null {
   switch (table.head.join("|")) {
     case CATALOG_COLUMNS:
       return <ApiCatalog rows={table.rows} />
-    case "Export|Responsibility":
     case "Generated export|Responsibility":
       return <ExportRows rows={table.rows} />
     case "Code|Meaning|Docs":

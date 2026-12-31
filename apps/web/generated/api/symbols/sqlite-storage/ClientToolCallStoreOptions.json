@@ -1,0 +1,27 @@
+{
+  "id": "@b4run/sqlite-storage#ClientToolCallStoreOptions",
+  "name": "ClientToolCallStoreOptions",
+  "importPath": "@b4run/sqlite-storage",
+  "kind": "Interface",
+  "href": "/docs/api/sqlite-storage/ClientToolCallStoreOptions",
+  "file": "symbols/sqlite-storage/ClientToolCallStoreOptions.json",
+  "source": "packages/sqlite-storage/src/client-tool-calls/index.ts",
+  "summary": "Select the client tool call database path.",
+  "typeOnly": true,
+  "importStatement": "import type { ClientToolCallStoreOptions } from \"@b4run/sqlite-storage\"",
+  "signatures": [
+    "export interface ClientToolCallStoreOptions {\n  readonly path: string;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "path",
+      "anchor": "member-path",
+      "signature": "readonly path: string;",
+      "description": "Path to the SQLite file. Own file, own `schema_version`."
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

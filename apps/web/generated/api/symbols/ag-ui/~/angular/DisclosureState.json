@@ -1,0 +1,34 @@
+{
+  "id": "@b4run/ag-ui/angular#DisclosureState",
+  "name": "DisclosureState",
+  "importPath": "@b4run/ag-ui/angular",
+  "kind": "Interface",
+  "href": "/docs/api/ag-ui/~/angular/DisclosureState",
+  "file": "symbols/ag-ui/~/angular/DisclosureState.json",
+  "source": "packages/ag-ui/src/angular/lib/state.ts",
+  "summary": "A disclosure's open state and its toggle.",
+  "usage": "What `disclosure` returns: the open state and its toggle.",
+  "typeOnly": true,
+  "importStatement": "import type { DisclosureState } from \"@b4run/ag-ui/angular\"",
+  "signatures": [
+    "export interface DisclosureState {\n  readonly open: Signal<boolean>;\n  readonly toggle: () => void;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "open",
+      "anchor": "member-open",
+      "signature": "readonly open: Signal<boolean>;",
+      "description": ""
+    },
+    {
+      "name": "toggle",
+      "anchor": "member-toggle",
+      "signature": "readonly toggle: () => void;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

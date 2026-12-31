@@ -1,0 +1,23 @@
+{
+  "id": "@b4run/sdk/agent-protocol#AspSubscribeParams",
+  "name": "AspSubscribeParams",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/AspSubscribeParams",
+  "file": "symbols/sdk/~/agent-protocol/AspSubscribeParams.json",
+  "source": "packages/sdk/src/agent-protocol/types.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { AspSubscribeParams } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type AspSubscribeParams = {\n    readonly channels: readonly [AspChannel, ...AspChannel[]];\n    readonly namespaces?: readonly AspNamespace[];\n    readonly depth?: number;\n    readonly [key: string]: unknown;\n};"
+  ],
+  "links": {
+    "AspChannel": "/docs/api/sdk/~/agent-protocol/AspChannel",
+    "AspNamespace": "/docs/api/sdk/~/agent-protocol/AspNamespace"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

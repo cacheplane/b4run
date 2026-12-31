@@ -1,0 +1,23 @@
+{
+  "id": "@b4run/sdk/agent-protocol#AspInputRespondParams",
+  "name": "AspInputRespondParams",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/AspInputRespondParams",
+  "file": "symbols/sdk/~/agent-protocol/AspInputRespondParams.json",
+  "source": "packages/sdk/src/agent-protocol/types.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { AspInputRespondParams } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type AspInputRespondParams = AspInputRespondOne | AspInputRespondMany;"
+  ],
+  "links": {
+    "AspInputRespondOne": "/docs/api/sdk/~/agent-protocol/AspInputRespondOne",
+    "AspInputRespondMany": "/docs/api/sdk/~/agent-protocol/AspInputRespondMany"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

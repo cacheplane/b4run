@@ -1,0 +1,21 @@
+{
+  "id": "@b4run/core#CLIENT_TOOL_CALL_TYPE",
+  "name": "CLIENT_TOOL_CALL_TYPE",
+  "importPath": "@b4run/core",
+  "kind": "Variable",
+  "href": "/docs/api/core/CLIENT_5fTOOL_5fCALL_5fTYPE",
+  "file": "symbols/core/CLIENT_5fTOOL_5fCALL_5fTYPE.json",
+  "source": "packages/core/src/capabilities/client-tools.ts",
+  "summary": "Interrupt envelope type for a parked client tool call — never projected to the client.",
+  "usage": "The interrupt envelope `type` of a parked client tool call.",
+  "typeOnly": false,
+  "importStatement": "import { CLIENT_TOOL_CALL_TYPE } from \"@b4run/core\"",
+  "signatures": [
+    "export declare const CLIENT_TOOL_CALL_TYPE = \"client-tool-call\";"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

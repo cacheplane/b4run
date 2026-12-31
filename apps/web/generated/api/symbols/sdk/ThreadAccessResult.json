@@ -1,0 +1,23 @@
+{
+  "id": "@b4run/sdk#ThreadAccessResult",
+  "name": "ThreadAccessResult",
+  "importPath": "@b4run/sdk",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/ThreadAccessResult",
+  "file": "symbols/sdk/ThreadAccessResult.json",
+  "source": "packages/sdk/src/thread-access.ts",
+  "summary": "Express a thread authorization decision.",
+  "typeOnly": true,
+  "importStatement": "import type { ThreadAccessResult } from \"@b4run/sdk\"",
+  "signatures": [
+    "export type ThreadAccessResult = ThreadAccessAllow | ThreadAccessDeny;"
+  ],
+  "links": {
+    "ThreadAccessAllow": "/docs/api/sdk/ThreadAccessAllow",
+    "ThreadAccessDeny": "/docs/api/sdk/ThreadAccessDeny"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

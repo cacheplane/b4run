@@ -1,0 +1,21 @@
+{
+  "id": "@b4run/cli/fetch#PostgresDriver",
+  "name": "PostgresDriver",
+  "importPath": "@b4run/cli/fetch",
+  "kind": "TypeAlias",
+  "href": "/docs/api/cli/~/fetch/PostgresDriver",
+  "file": "symbols/cli/~/fetch/PostgresDriver.json",
+  "source": "packages/cli/src/lib/runtime/postgres-driver.ts",
+  "summary": "The driver a generated store factory opens its pool with.",
+  "usage": "Name the Postgres driver a generated store factory opens (`neon` or `pg`).",
+  "typeOnly": true,
+  "importStatement": "import type { PostgresDriver } from \"@b4run/cli/fetch\"",
+  "signatures": [
+    "export type PostgresDriver = \"neon\" | \"pg\";"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

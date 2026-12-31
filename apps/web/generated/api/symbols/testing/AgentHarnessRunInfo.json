@@ -1,0 +1,43 @@
+{
+  "id": "@b4run/testing#AgentHarnessRunInfo",
+  "name": "AgentHarnessRunInfo",
+  "importPath": "@b4run/testing",
+  "kind": "Interface",
+  "href": "/docs/api/testing/AgentHarnessRunInfo",
+  "file": "symbols/testing/AgentHarnessRunInfo.json",
+  "source": "packages/testing/src/harness.ts",
+  "summary": "The turn a harness is about to drive; passed to a middlewareContext factory.",
+  "usage": "Describe the turn a middleware context factory is evaluated for.",
+  "typeOnly": true,
+  "importStatement": "import type { AgentHarnessRunInfo } from \"@b4run/testing\"",
+  "signatures": [
+    "export interface AgentHarnessRunInfo {\n  readonly input?: string | readonly B4ContentPart[];\n  readonly resume?: readonly B4ResumeEntry[];\n  readonly threadId: string;\n}"
+  ],
+  "links": {
+    "B4ContentPart": "/docs/api/sdk/B4ContentPart",
+    "B4ResumeEntry": "/docs/api/cli/~/runtime/B4ResumeEntry"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "input",
+      "anchor": "member-input",
+      "signature": "readonly input?: string | readonly B4ContentPart[];",
+      "description": "The user message for `run()`; absent for `resume()`."
+    },
+    {
+      "name": "resume",
+      "anchor": "member-resume",
+      "signature": "readonly resume?: readonly B4ResumeEntry[];",
+      "description": "The interrupt resolutions for `resume()`; absent for `run()`."
+    },
+    {
+      "name": "threadId",
+      "anchor": "member-threadId",
+      "signature": "readonly threadId: string;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

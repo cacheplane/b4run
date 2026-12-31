@@ -1,0 +1,31 @@
+{
+  "id": "@b4run/ag-ui/view#stepGlyph",
+  "name": "stepGlyph",
+  "importPath": "@b4run/ag-ui/view",
+  "kind": "Function",
+  "href": "/docs/api/ag-ui/~/view/stepGlyph",
+  "file": "symbols/ag-ui/~/view/stepGlyph.json",
+  "source": "packages/ag-ui/src/view/activity-glyphs.ts",
+  "summary": "A step's glyph. Unknown names draw the generic tool glyph; the own-key lookup keeps a wire name like constructor off Object.prototype.",
+  "usage": "A step's glyph by icon name; unknown names draw the generic `tool` glyph.",
+  "typeOnly": false,
+  "importStatement": "import { stepGlyph } from \"@b4run/ag-ui/view\"",
+  "signatures": [
+    "export declare function stepGlyph(name: string | undefined): Glyph;"
+  ],
+  "links": {
+    "Glyph": "/docs/api/ag-ui/~/view/Glyph"
+  },
+  "parameters": [
+    {
+      "name": "name",
+      "optional": false,
+      "type": "string | undefined",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "Glyph",
+  "examples": [],
+  "throws": []
+}

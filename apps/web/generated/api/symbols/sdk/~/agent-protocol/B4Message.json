@@ -1,0 +1,22 @@
+{
+  "id": "@b4run/sdk/agent-protocol#B4Message",
+  "name": "B4Message",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/B4Message",
+  "file": "symbols/sdk/~/agent-protocol/B4Message.json",
+  "source": "packages/sdk/src/agent-protocol/metadata.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { B4Message } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type B4Message = import(\"./types.js\").Message & {\n    readonly role: \"user\" | \"assistant\" | \"system\" | \"tool\";\n};"
+  ],
+  "links": {
+    "Message": "/docs/api/sdk/~/agent-protocol/Message"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

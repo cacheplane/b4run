@@ -1,8 +1,10 @@
 "use client"
 
+import { ApiNavigation } from "./api/ApiNavigation"
+
 import { API_REFERENCE_PAGES } from "./api-reference-pages"
 import { DocsNavGroups, type DocsNavSectionGroup } from "./DocsNavGroups"
-import { APP_DOCS_NAV, DOCS_NAV } from "./nav"
+import { APP_DOCS_NAV, DOCS_NAV, isApiPath } from "./nav"
 
 // Reuse the registered pages and their order within each topic. These tuples
 // mirror the two sidebar inventories. The coverage test checks every href.
@@ -52,6 +54,16 @@ const topics: readonly DocsNavSectionGroup[] = [
   },
 ]
 
+// Preserve guide browsing from reference pages. The API tree already lists
+// every package and the index, so omit those duplicate links here.
+const guides = topics.map((topic) => ({
+  ...topic,
+  sections: topic.sections.flatMap((section) => {
+    const items = section.items.filter(({ href }) => !isApiPath(href))
+    return items.length ? [{ ...section, items }] : []
+  }),
+}))
+
 export function MobileDocsNav({
   pathname,
   onNavigate,
@@ -59,6 +71,13 @@ export function MobileDocsNav({
   readonly pathname: string
   readonly onNavigate: () => void
 }) {
+  if (isApiPath(pathname))
+    return (
+      <>
+        <ApiNavigation key={pathname} pathname={pathname} onNavigate={onNavigate} />
+        <DocsNavGroups variant="menu" pathname={pathname} onNavigate={onNavigate} groups={guides} />
+      </>
+    )
   return (
     <DocsNavGroups variant="menu" pathname={pathname} onNavigate={onNavigate} groups={topics} />
   )

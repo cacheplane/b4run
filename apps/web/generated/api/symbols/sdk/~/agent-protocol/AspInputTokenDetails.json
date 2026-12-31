@@ -1,0 +1,20 @@
+{
+  "id": "@b4run/sdk/agent-protocol#AspInputTokenDetails",
+  "name": "AspInputTokenDetails",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/AspInputTokenDetails",
+  "file": "symbols/sdk/~/agent-protocol/AspInputTokenDetails.json",
+  "source": "packages/sdk/src/agent-protocol/types.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { AspInputTokenDetails } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type AspInputTokenDetails = {\n    readonly audio?: number;\n    readonly cacheCreation?: number;\n    readonly cacheRead?: number;\n    readonly [key: string]: unknown;\n};"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

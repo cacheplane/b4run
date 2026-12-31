@@ -1,0 +1,40 @@
+{
+  "id": "@b4run/memory/reconcile#memoryCoordinator",
+  "name": "memoryCoordinator",
+  "importPath": "@b4run/memory/reconcile",
+  "kind": "Function",
+  "href": "/docs/api/memory/~/reconcile/memoryCoordinator",
+  "file": "symbols/memory/~/reconcile/memoryCoordinator.json",
+  "source": "packages/memory/src/mutation-coordinator.ts",
+  "summary": "Trusted domain port. Callers must authorize each operation (including retries) and supply server-resolved policy, time and reviewer scope.",
+  "usage": "Coordinate revision-aware mutations and approval receipts under a resolved policy.",
+  "typeOnly": false,
+  "importStatement": "import { memoryCoordinator } from \"@b4run/memory/reconcile\"",
+  "signatures": [
+    "export declare function memoryCoordinator(store: MemoryStore, options: {\n    readonly identityKeys: readonly string[];\n    readonly policyVersion: string;\n    readonly receiptRetentionMs?: number;\n}): {\n    get(namespace: string, id: string): Promise<{\n        item: {\n            value: MemoryRecord;\n            created_at: string;\n            updated_at: string;\n            namespace: string[];\n            key: string;\n        };\n        etag: string;\n    }>;\n    delete(namespace: string, id: string, ifMatch?: string): Promise<void>;\n    approve(request: ReviewRequest): Promise<Approval>;\n    propose(input: MemoryRecord, operationId: string, ifMatch?: string): Promise<Proposal>;\n};"
+  ],
+  "links": {
+    "MemoryStore": "/docs/api/memory/MemoryStore"
+  },
+  "parameters": [
+    {
+      "name": "store",
+      "optional": false,
+      "type": "MemoryStore",
+      "description": ""
+    },
+    {
+      "name": "options",
+      "optional": false,
+      "type": "{\n    readonly identityKeys: readonly string[];\n    readonly policyVersion: string;\n    readonly receiptRetentionMs?: number;\n}",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "{\n    get(namespace: string, id: string): Promise<{\n        item: {\n            value: MemoryRecord;\n            created_at: string;\n            updated_at: string;\n            namespace: string[];\n            key: string;\n        };\n        etag: string;\n    }>;\n    delete(namespace: string, id: string, ifMatch?: string): Promise<void>;\n    approve(request: ReviewRequest): Promise<Approval>;\n    propose(input: MemoryRecord, operationId: string, ifMatch?: string): Promise<Proposal>;\n}",
+  "examples": [],
+  "throws": [],
+  "aliases": [
+    "/docs/api/memory/memoryCoordinator"
+  ]
+}

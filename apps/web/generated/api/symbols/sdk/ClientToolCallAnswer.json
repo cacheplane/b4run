@@ -1,0 +1,22 @@
+{
+  "id": "@b4run/sdk#ClientToolCallAnswer",
+  "name": "ClientToolCallAnswer",
+  "importPath": "@b4run/sdk",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/ClientToolCallAnswer",
+  "file": "symbols/sdk/ClientToolCallAnswer.json",
+  "source": "packages/sdk/src/client-tool-calls.ts",
+  "summary": "Express the outcome of answering a client tool call.",
+  "typeOnly": true,
+  "importStatement": "import type { ClientToolCallAnswer } from \"@b4run/sdk\"",
+  "signatures": [
+    "export type ClientToolCallAnswer = {\n    readonly outcome: \"answered\";\n    readonly record: ClientToolCallRecord;\n} | {\n    readonly outcome: \"already_answered\";\n    readonly record: ClientToolCallRecord;\n} | {\n    readonly outcome: \"voided\";\n    readonly record: ClientToolCallRecord;\n} | {\n    readonly outcome: \"missing\";\n};"
+  ],
+  "links": {
+    "ClientToolCallRecord": "/docs/api/sdk/ClientToolCallRecord"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

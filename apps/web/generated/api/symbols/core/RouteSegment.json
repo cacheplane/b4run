@@ -1,0 +1,20 @@
+{
+  "id": "@b4run/core#RouteSegment",
+  "name": "RouteSegment",
+  "importPath": "@b4run/core",
+  "kind": "TypeAlias",
+  "href": "/docs/api/core/RouteSegment",
+  "file": "symbols/core/RouteSegment.json",
+  "source": "packages/core/src/types.ts",
+  "summary": "Describe a static or dynamic route segment.",
+  "typeOnly": true,
+  "importStatement": "import type { RouteSegment } from \"@b4run/core\"",
+  "signatures": [
+    "export type RouteSegment = {\n    readonly kind: \"static\";\n    readonly raw: string;\n} | {\n    readonly kind: \"dynamic\" | \"catchall\" | \"optional-catchall\";\n    readonly name: string;\n    readonly raw: string;\n};"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

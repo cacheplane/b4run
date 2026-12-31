@@ -1,0 +1,21 @@
+{
+  "id": "@b4run/sdk#B4_ANSWER_JSON_SCHEMA",
+  "name": "B4_ANSWER_JSON_SCHEMA",
+  "importPath": "@b4run/sdk",
+  "kind": "Variable",
+  "href": "/docs/api/sdk/B4_5fANSWER_5fJSON_5fSCHEMA",
+  "file": "symbols/sdk/B4_5fANSWER_5fJSON_5fSCHEMA.json",
+  "source": "packages/sdk/src/tool-step.ts",
+  "summary": "JSON Schema (draft 2020-12) for B4AnswerAnnotations. Unknown fields are allowed.",
+  "usage": "The JSON Schema for `b4.answer` annotations.",
+  "typeOnly": false,
+  "importStatement": "import { B4_ANSWER_JSON_SCHEMA } from \"@b4run/sdk\"",
+  "signatures": [
+    "export declare const B4_ANSWER_JSON_SCHEMA: {\n    readonly $schema: \"https://json-schema.org/draft/2020-12/schema\";\n    readonly title: \"B4AnswerAnnotations\";\n    readonly type: \"object\";\n    readonly required: readonly [\"v\"];\n    readonly properties: {\n        readonly v: {\n            readonly const: 1;\n        };\n        readonly citations: {\n            readonly type: \"array\";\n            readonly items: {\n                readonly type: \"object\";\n                readonly required: readonly [\"sourceId\"];\n                readonly properties: {\n                    readonly sourceId: {\n                        readonly type: \"string\";\n                    };\n                    readonly quote: {\n                        readonly type: \"string\";\n                    };\n                    readonly block: {\n                        readonly type: \"number\";\n                    };\n                    readonly start: {\n                        readonly type: \"number\";\n                    };\n                    readonly end: {\n                        readonly type: \"number\";\n                    };\n                };\n            };\n        };\n        readonly sources: {\n            readonly type: \"array\";\n            readonly items: {\n                readonly type: \"object\";\n                readonly required: readonly [\"id\", \"kind\", \"title\"];\n                readonly properties: {\n                    readonly id: {\n                        readonly type: \"string\";\n                    };\n                    readonly kind: {\n                        readonly enum: readonly [\"url\", \"file\", \"document\", \"record\"];\n                    };\n                    readonly title: {\n                        readonly type: \"string\";\n                    };\n                    readonly href: {\n                        readonly type: \"string\";\n                    };\n                    readonly snippet: {\n                        readonly type: \"string\";\n                    };\n                    readonly fileId: {\n                        readonly type: \"string\";\n                    };\n                    readonly containerId: {\n                        readonly type: \"string\";\n                    };\n                    readonly cited: {\n                        readonly type: \"boolean\";\n                    };\n                };\n                readonly additionalProperties: true;\n            };\n        };\n        readonly attribution: {\n            readonly type: \"array\";\n            readonly items: {\n                readonly type: \"object\";\n                readonly required: readonly [\"provider\", \"kind\", \"mustRender\"];\n                readonly properties: {\n                    readonly provider: {\n                        readonly const: \"google\";\n                    };\n                    readonly kind: {\n                        readonly enum: readonly [\"search-suggestions\", \"maps\"];\n                    };\n                    readonly html: {\n                        readonly type: \"string\";\n                    };\n                    readonly widgetToken: {\n                        readonly type: \"string\";\n                    };\n                    readonly mustRender: {\n                        readonly const: true;\n                    };\n                };\n            };\n        };\n    };\n    readonly additionalProperties: true;\n};"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

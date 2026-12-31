@@ -1,0 +1,54 @@
+{
+  "id": "@b4run/sdk/agent-protocol#RunStartResponse",
+  "name": "RunStartResponse",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/~/agent-protocol/RunStartResponse",
+  "file": "symbols/sdk/~/agent-protocol/RunStartResponse.json",
+  "source": "packages/sdk/src/agent-protocol/metadata.ts",
+  "summary": "The command method determines these closed results; correlation is in meta.",
+  "typeOnly": true,
+  "importStatement": "import type { RunStartResponse } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export interface RunStartResponse {\n  readonly [key: string]: unknown;\n  readonly id: number;\n  readonly meta?: B4ResponseMeta;\n  readonly result: B4RunResult;\n  readonly type: \"success\";\n}"
+  ],
+  "links": {
+    "B4RunResult": "/docs/api/sdk/~/agent-protocol/B4RunResult",
+    "B4ResponseMeta": "/docs/api/sdk/~/agent-protocol/B4ResponseMeta"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "IndexSignature",
+      "anchor": "member-IndexSignature",
+      "signature": "readonly [key: string]: unknown;",
+      "description": ""
+    },
+    {
+      "name": "id",
+      "anchor": "member-id",
+      "signature": "readonly id: number;",
+      "description": ""
+    },
+    {
+      "name": "meta",
+      "anchor": "member-meta",
+      "signature": "readonly meta?: B4ResponseMeta;",
+      "description": ""
+    },
+    {
+      "name": "result",
+      "anchor": "member-result",
+      "signature": "readonly result: B4RunResult;",
+      "description": ""
+    },
+    {
+      "name": "type",
+      "anchor": "member-type",
+      "signature": "readonly type: \"success\";",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

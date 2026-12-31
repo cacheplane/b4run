@@ -1,0 +1,31 @@
+{
+  "id": "@b4run/core/node#extractToolTypesForRoute",
+  "name": "extractToolTypesForRoute",
+  "importPath": "@b4run/core/node",
+  "kind": "Function",
+  "href": "/docs/api/core/~/node/extractToolTypesForRoute",
+  "file": "symbols/core/~/node/extractToolTypesForRoute.json",
+  "source": "packages/core/src/typegen/extract-tool-types.ts",
+  "summary": "Extract tool types for a route.",
+  "typeOnly": false,
+  "importStatement": "import { extractToolTypesForRoute } from \"@b4run/core/node\"",
+  "signatures": [
+    "export declare function extractToolTypesForRoute(options: ExtractToolTypesOptions): Promise<readonly ExtractedToolType[]>;"
+  ],
+  "links": {
+    "ExtractToolTypesOptions": "/docs/api/core/~/node/ExtractToolTypesOptions",
+    "ExtractedToolType": "/docs/api/core/ExtractedToolType"
+  },
+  "parameters": [
+    {
+      "name": "options",
+      "optional": false,
+      "type": "ExtractToolTypesOptions",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "Promise<readonly ExtractedToolType[]>",
+  "examples": [],
+  "throws": []
+}

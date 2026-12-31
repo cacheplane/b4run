@@ -1,0 +1,33 @@
+{
+  "id": "@b4run/permissions#CommandDetail",
+  "name": "CommandDetail",
+  "importPath": "@b4run/permissions",
+  "kind": "Interface",
+  "href": "/docs/api/permissions/CommandDetail",
+  "file": "symbols/permissions/CommandDetail.json",
+  "source": "packages/permissions/src/types.ts",
+  "summary": "Describe a command permission request.",
+  "typeOnly": true,
+  "importStatement": "import type { CommandDetail } from \"@b4run/permissions\"",
+  "signatures": [
+    "export interface CommandDetail {\n  readonly command: string;\n  readonly suggestedPattern: string;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "command",
+      "anchor": "member-command",
+      "signature": "readonly command: string;",
+      "description": ""
+    },
+    {
+      "name": "suggestedPattern",
+      "anchor": "member-suggestedPattern",
+      "signature": "readonly suggestedPattern: string;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

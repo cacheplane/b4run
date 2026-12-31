@@ -1,0 +1,44 @@
+{
+  "id": "@b4run/core#applyCapabilities",
+  "name": "applyCapabilities",
+  "importPath": "@b4run/core",
+  "kind": "Function",
+  "href": "/docs/api/core/applyCapabilities",
+  "file": "symbols/core/applyCapabilities.json",
+  "source": "packages/core/src/capabilities/registry.ts",
+  "summary": "Detect and load registered capabilities.",
+  "typeOnly": false,
+  "importStatement": "import { applyCapabilities } from \"@b4run/core\"",
+  "signatures": [
+    "export declare function applyCapabilities(registry: CapabilityRegistry, routeDir: string, context: CapabilityMarkerContext): Promise<ApplyResult>;"
+  ],
+  "links": {
+    "CapabilityRegistry": "/docs/api/core/CapabilityRegistry",
+    "CapabilityMarkerContext": "/docs/api/core/CapabilityMarkerContext",
+    "ApplyResult": "/docs/api/core/ApplyResult"
+  },
+  "parameters": [
+    {
+      "name": "registry",
+      "optional": false,
+      "type": "CapabilityRegistry",
+      "description": ""
+    },
+    {
+      "name": "routeDir",
+      "optional": false,
+      "type": "string",
+      "description": ""
+    },
+    {
+      "name": "context",
+      "optional": false,
+      "type": "CapabilityMarkerContext",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "Promise<ApplyResult>",
+  "examples": [],
+  "throws": []
+}

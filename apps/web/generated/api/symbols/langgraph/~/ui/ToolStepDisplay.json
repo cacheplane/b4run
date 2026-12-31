@@ -1,0 +1,54 @@
+{
+  "id": "@b4run/langgraph/ui#ToolStepDisplay",
+  "name": "ToolStepDisplay",
+  "importPath": "@b4run/langgraph/ui",
+  "kind": "Interface",
+  "href": "/docs/api/langgraph/~/ui/ToolStepDisplay",
+  "file": "symbols/langgraph/~/ui/ToolStepDisplay.json",
+  "source": "packages/langgraph/src/tool-step-middleware.ts",
+  "summary": "Display callbacks receive tool arguments and the actual matching result message.",
+  "usage": "Describe optional labels, icon and sources.",
+  "typeOnly": true,
+  "importStatement": "import type { ToolStepDisplay } from \"@b4run/langgraph/ui\"",
+  "signatures": [
+    "export interface ToolStepDisplay {\n  readonly done?: (args: Readonly<Record<string, unknown>>, message: ToolMessage) => string;\n  readonly failed?: (args: Readonly<Record<string, unknown>>, errorText: string) => string;\n  readonly icon?: string;\n  readonly running?: (args: Readonly<Record<string, unknown>>) => string;\n  readonly sources?: (message: ToolMessage) => readonly B4StepSource[];\n}"
+  ],
+  "links": {
+    "B4StepSource": "/docs/api/sdk/B4StepSource"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "done",
+      "anchor": "member-done",
+      "signature": "readonly done?: (args: Readonly<Record<string, unknown>>, message: ToolMessage) => string;",
+      "description": "Label after a successful execution; message is the actual ToolMessage, including artifacts."
+    },
+    {
+      "name": "failed",
+      "anchor": "member-failed",
+      "signature": "readonly failed?: (args: Readonly<Record<string, unknown>>, errorText: string) => string;",
+      "description": "Label after a failure, with readable error text."
+    },
+    {
+      "name": "icon",
+      "anchor": "member-icon",
+      "signature": "readonly icon?: string;",
+      "description": "Open icon name interpreted by the consuming UI."
+    },
+    {
+      "name": "running",
+      "anchor": "member-running",
+      "signature": "readonly running?: (args: Readonly<Record<string, unknown>>) => string;",
+      "description": "Label immediately before execution starts."
+    },
+    {
+      "name": "sources",
+      "anchor": "member-sources",
+      "signature": "readonly sources?: (message: ToolMessage) => readonly B4StepSource[];",
+      "description": "Sources extracted from the actual matching ToolMessage."
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

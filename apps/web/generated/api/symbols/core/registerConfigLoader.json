@@ -1,0 +1,31 @@
+{
+  "id": "@b4run/core#registerConfigLoader",
+  "name": "registerConfigLoader",
+  "importPath": "@b4run/core",
+  "kind": "Function",
+  "href": "/docs/api/core/registerConfigLoader",
+  "file": "symbols/core/registerConfigLoader.json",
+  "source": "packages/core/src/config.ts",
+  "summary": "Opt this process into loading configs. The node lane registers the disk loader (registerNodeConfigLoader in @b4run/core/node); an embedder on a runtime with no filesystem either registers its own or seeds the memo with seedB4Config and never reaches this path at all.",
+  "usage": "Register a runtime-specific config loader.",
+  "typeOnly": false,
+  "importStatement": "import { registerConfigLoader } from \"@b4run/core\"",
+  "signatures": [
+    "export declare function registerConfigLoader(loader: B4ConfigLoader): void;"
+  ],
+  "links": {
+    "B4ConfigLoader": "/docs/api/core/B4ConfigLoader"
+  },
+  "parameters": [
+    {
+      "name": "loader",
+      "optional": false,
+      "type": "B4ConfigLoader",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "void",
+  "examples": [],
+  "throws": []
+}

@@ -1,0 +1,29 @@
+{
+  "id": "@b4run/memory-pgvector#PgvectorMemoryStore",
+  "name": "PgvectorMemoryStore",
+  "importPath": "@b4run/memory-pgvector",
+  "kind": "Interface",
+  "href": "/docs/api/memory-pgvector/PgvectorMemoryStore-type",
+  "file": "symbols/memory-pgvector/PgvectorMemoryStore-type.json",
+  "source": "packages/memory-pgvector/src/pgvector-store.ts",
+  "summary": "Extend MemoryStore with pool lifecycle.",
+  "typeOnly": true,
+  "importStatement": "import type { PgvectorMemoryStore } from \"@b4run/memory-pgvector\"",
+  "signatures": [
+    "export interface PgvectorMemoryStore extends MemoryStore {\n  close(): Promise<void>;\n}"
+  ],
+  "links": {
+    "MemoryStore": "/docs/api/memory/MemoryStore"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "close",
+      "anchor": "member-close",
+      "signature": "close(): Promise<void>;",
+      "description": "Close the underlying pool. No-op if an external pool was injected."
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

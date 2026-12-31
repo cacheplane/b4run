@@ -1,0 +1,35 @@
+{
+  "id": "@b4run/workspace#WorkspaceLifecycleError",
+  "name": "WorkspaceLifecycleError",
+  "importPath": "@b4run/workspace",
+  "kind": "Class",
+  "href": "/docs/api/workspace/WorkspaceLifecycleError",
+  "file": "symbols/workspace/WorkspaceLifecycleError.json",
+  "source": "packages/workspace/src/managed-workspace.ts",
+  "summary": "Report a typed workspace lifecycle failure.",
+  "typeOnly": false,
+  "importStatement": "import { WorkspaceLifecycleError } from \"@b4run/workspace\"",
+  "signatures": [
+    "export declare class WorkspaceLifecycleError extends Error {\n  constructor(code: WorkspaceLifecycleErrorCode, message: string, options?: ErrorOptions);\n  readonly code: WorkspaceLifecycleErrorCode;\n}"
+  ],
+  "links": {
+    "WorkspaceLifecycleErrorCode": "/docs/api/workspace/WorkspaceLifecycleErrorCode"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "constructor",
+      "anchor": "member-constructor",
+      "signature": "constructor(code: WorkspaceLifecycleErrorCode, message: string, options?: ErrorOptions);",
+      "description": "Constructs a new instance of the `WorkspaceLifecycleError` class"
+    },
+    {
+      "name": "code",
+      "anchor": "member-code",
+      "signature": "readonly code: WorkspaceLifecycleErrorCode;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

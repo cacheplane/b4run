@@ -1214,7 +1214,7 @@ describe("fixture package closure", () => {
     expect(() => validateNativeFixtureLockfile(parsed, artifacts)).not.toThrow()
   })
 
-  test("builds the workspace once, packs only the closure, and leaves prebuilt compilation to orchestration", async () => {
+  test("builds only packages, packs the closure, and leaves prebuilt compilation to orchestration", async () => {
     const workspace = await makeAssemblyWorkspace()
     const commands: NativeLocalCommandRequest[] = []
     const packed: NativePackedArtifact[] = []
@@ -1265,7 +1265,7 @@ describe("fixture package closure", () => {
     expect(packCalls).not.toContain("@b4run/unrelated")
     expect(commands[0]).toMatchObject({
       executable: "corepack",
-      args: ["pnpm", "build"],
+      args: ["pnpm", "turbo", "run", "build", "--filter=./packages/*"],
       cwd: workspace.repoRoot,
       timeoutMs: 120_000,
     })

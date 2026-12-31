@@ -1,0 +1,23 @@
+{
+  "id": "@b4run/sdk/agent-protocol#StreamingCommandResponse",
+  "name": "StreamingCommandResponse",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/StreamingCommandResponse",
+  "file": "symbols/sdk/~/agent-protocol/StreamingCommandResponse.json",
+  "source": "packages/sdk/src/agent-protocol/types.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { StreamingCommandResponse } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type StreamingCommandResponse = StreamingSuccessResponse | StreamingErrorResponse;"
+  ],
+  "links": {
+    "StreamingSuccessResponse": "/docs/api/sdk/~/agent-protocol/StreamingSuccessResponse",
+    "StreamingErrorResponse": "/docs/api/sdk/~/agent-protocol/StreamingErrorResponse"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

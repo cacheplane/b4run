@@ -1,0 +1,95 @@
+{
+  "id": "@b4run/cli/runtime#StaticRouteModule",
+  "name": "StaticRouteModule",
+  "importPath": "@b4run/cli/runtime",
+  "kind": "Interface",
+  "href": "/docs/api/cli/~/runtime/StaticRouteModule",
+  "file": "symbols/cli/~/runtime/StaticRouteModule.json",
+  "source": "packages/cli/src/lib/runtime/static-modules-core.ts",
+  "summary": "A single route's build-time-resolved payload — everything prepareRouteExecution would otherwise load from disk on that route's first request (see PreparedRouteModules in execute-route.ts), plus the identity fields the runtime registry derives from a discovered RouteDefinition. Deliberately mirrors PreparedRouteModules's { module, tools, stateFields, memory } shape exactly (same field names, same optionality) so consuming a StaticRouteModule is a straight pick into the per-route prepared-modules cache — no shape translation, no second code path in prepareRouteExecution. No toolSchemas field: PreparedRouteModules.tools already carries DiscoveredToolDefinitions with generated tools.json schemas injected (injectGeneratedSchemas runs before the value is cached — see loadPreparedRouteModules). A build-time generator inlines schemas onto each tool's schema field the same way; a separate toolSchemas map would duplicate data already present on tools[].schema and nothing would ever read it.",
+  "usage": "Describe a generated route module.",
+  "typeOnly": true,
+  "importStatement": "import type { StaticRouteModule } from \"@b4run/cli/runtime\"",
+  "signatures": [
+    "export interface StaticRouteModule {\n  readonly assistantId: string;\n  readonly kind: RouteKind;\n  readonly markerFiles?: Readonly<Record<string, string>>;\n  readonly memory: LoadedRouteMemory | null;\n  readonly module: NormalizedRouteModule;\n  readonly routeFile: string;\n  readonly routeId: string;\n  readonly routePath: string;\n  readonly skills?: readonly string[];\n  readonly stateFields: readonly ResolvedStateField[] | undefined;\n  readonly tools: readonly DiscoveredToolDefinition[];\n}"
+  ],
+  "links": {
+    "NormalizedRouteModule": "/docs/api/core/NormalizedRouteModule",
+    "ResolvedStateField": "/docs/api/core/ResolvedStateField"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "assistantId",
+      "anchor": "member-assistantId",
+      "signature": "readonly assistantId: string;",
+      "description": "`${routeId}#${kind}` — the same value `createRouteAssistantId` derives."
+    },
+    {
+      "name": "kind",
+      "anchor": "member-kind",
+      "signature": "readonly kind: RouteKind;",
+      "description": ""
+    },
+    {
+      "name": "markerFiles",
+      "anchor": "member-markerFiles",
+      "signature": "readonly markerFiles?: Readonly<Record<string, string>>;",
+      "description": "Marker file contents this route had at BUILD time, keyed by the absolute\nnamespace path the capability markers compute (`pureJoin(routeDir, …)`\nwith `routeDir = pureDirname(routeFile)`). Emitted only by the edge\nmanifest flavors, which have no filesystem to read `skills/`, `plan.md`,\nor `memory.md` from at request time; the node manifest never carries it.\nAbsent when the route has no marker files."
+    },
+    {
+      "name": "memory",
+      "anchor": "member-memory",
+      "signature": "readonly memory: LoadedRouteMemory | null;",
+      "description": "The route's memory.ts descriptor, or null when none exists."
+    },
+    {
+      "name": "module",
+      "anchor": "member-module",
+      "signature": "readonly module: NormalizedRouteModule;",
+      "description": "Normalized route module (kind + entry), from `normalizeRouteModule`."
+    },
+    {
+      "name": "routeFile",
+      "anchor": "member-routeFile",
+      "signature": "readonly routeFile: string;",
+      "description": "Absolute path to the route's `index.ts` (mirrors `RouteDefinition.entryFile`)."
+    },
+    {
+      "name": "routeId",
+      "anchor": "member-routeId",
+      "signature": "readonly routeId: string;",
+      "description": ""
+    },
+    {
+      "name": "routePath",
+      "anchor": "member-routePath",
+      "signature": "readonly routePath: string;",
+      "description": "Route entry file path, relative to `appRoot`, forward-slash separated."
+    },
+    {
+      "name": "skills",
+      "anchor": "member-skills",
+      "signature": "readonly skills?: readonly string[];",
+      "description": "Skill directory names this route had at BUILD time; absent when it had\nnone.\n\nThe names are still used by one consumer — `collectRuntimeCapabilityGaps`,\nwhich uses them to raise B4_E1005 on a runtime with no filesystem. Skill\nbodies come off disk through the skills capability's MarkerFs on node; on\nan edge/filesystem-less runtime where this route's `markerFiles` is\npresent, bodies are served from it through `staticMarkerFs` instead (see\n`staticModulesMarkerFiles`). Deliberately NOT part of\n`PreparedRouteModules` — the per-route execution cache has no use for it."
+    },
+    {
+      "name": "stateFields",
+      "anchor": "member-stateFields",
+      "signature": "readonly stateFields: readonly ResolvedStateField[] | undefined;",
+      "description": "Resolved state.ts fields (agent routes only; undefined otherwise)."
+    },
+    {
+      "name": "tools",
+      "anchor": "member-tools",
+      "signature": "readonly tools: readonly DiscoveredToolDefinition[];",
+      "description": "Discovered tool definitions with generated `tools.json` schemas already\ninjected — the exact pre-capability, pre-wrap set `prepareRouteExecution`\nderives per request today."
+    }
+  ],
+  "examples": [],
+  "throws": [],
+  "aliases": [
+    "/docs/api/cli/StaticRouteModule",
+    "/docs/api/cli/~/fetch/StaticRouteModule"
+  ]
+}

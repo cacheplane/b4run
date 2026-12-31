@@ -1,0 +1,45 @@
+{
+  "id": "@b4run/langchain#ResolvedSubagentGraph",
+  "name": "ResolvedSubagentGraph",
+  "importPath": "@b4run/langchain",
+  "kind": "Interface",
+  "href": "/docs/api/langchain/ResolvedSubagentGraph",
+  "file": "symbols/langchain/ResolvedSubagentGraph.json",
+  "source": "packages/langchain/src/subagent-tool-bridge.ts",
+  "summary": "Describe a resolved child route graph.",
+  "typeOnly": true,
+  "importStatement": "import type { ResolvedSubagentGraph } from \"@b4run/langchain\"",
+  "signatures": [
+    "export interface ResolvedSubagentGraph {\n  readonly description?: string;\n  readonly graph: {\n          invoke(input: unknown, config: RunnableConfig): Promise<unknown>;\n      };\n  readonly routeId: string;\n  readonly routeKey: string;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "description",
+      "anchor": "member-description",
+      "signature": "readonly description?: string;",
+      "description": "The child's declared description, surfaced on `subagent.start` for clients."
+    },
+    {
+      "name": "graph",
+      "anchor": "member-graph",
+      "signature": "readonly graph: {\n        invoke(input: unknown, config: RunnableConfig): Promise<unknown>;\n    };",
+      "description": ""
+    },
+    {
+      "name": "routeId",
+      "anchor": "member-routeId",
+      "signature": "readonly routeId: string;",
+      "description": ""
+    },
+    {
+      "name": "routeKey",
+      "anchor": "member-routeKey",
+      "signature": "readonly routeKey: string;",
+      "description": "The child route's key (`<routeId>#<mode>`), as the tool-call record names routes."
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

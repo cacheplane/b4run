@@ -1,0 +1,22 @@
+{
+  "id": "@b4run/testing#AimockResponse",
+  "name": "AimockResponse",
+  "importPath": "@b4run/testing",
+  "kind": "TypeAlias",
+  "href": "/docs/api/testing/AimockResponse",
+  "file": "symbols/testing/AimockResponse.json",
+  "source": "packages/testing/src/fixture-builder.ts",
+  "summary": "Describe a fixture response.",
+  "typeOnly": true,
+  "importStatement": "import type { AimockResponse } from \"@b4run/testing\"",
+  "signatures": [
+    "export type AimockResponse = {\n    content: string;\n} | {\n    toolCalls: AimockToolCall[];\n};"
+  ],
+  "links": {
+    "AimockToolCall": "/docs/api/testing/AimockToolCall"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

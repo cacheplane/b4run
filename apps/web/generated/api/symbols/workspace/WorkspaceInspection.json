@@ -1,0 +1,45 @@
+{
+  "id": "@b4run/workspace#WorkspaceInspection",
+  "name": "WorkspaceInspection",
+  "importPath": "@b4run/workspace",
+  "kind": "Interface",
+  "href": "/docs/api/workspace/WorkspaceInspection",
+  "file": "symbols/workspace/WorkspaceInspection.json",
+  "source": "packages/workspace/src/inspect-workspace.ts",
+  "summary": "Return relative-path text files, validated links, byte count, and entry count.",
+  "typeOnly": true,
+  "importStatement": "import type { WorkspaceInspection } from \"@b4run/workspace\"",
+  "signatures": [
+    "export interface WorkspaceInspection {\n  readonly entries: number;\n  readonly files: Readonly<Record<string, string>>;\n  readonly symlinks: Readonly<Record<string, string>>;\n  readonly totalBytes: number;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "entries",
+      "anchor": "member-entries",
+      "signature": "readonly entries: number;",
+      "description": "Inspected entries, excluding the root itself."
+    },
+    {
+      "name": "files",
+      "anchor": "member-files",
+      "signature": "readonly files: Readonly<Record<string, string>>;",
+      "description": "Complete relative-path text inventory outside explicitly omitted roots."
+    },
+    {
+      "name": "symlinks",
+      "anchor": "member-symlinks",
+      "signature": "readonly symlinks: Readonly<Record<string, string>>;",
+      "description": "Validated root symlinks, recorded separately from files."
+    },
+    {
+      "name": "totalBytes",
+      "anchor": "member-totalBytes",
+      "signature": "readonly totalBytes: number;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

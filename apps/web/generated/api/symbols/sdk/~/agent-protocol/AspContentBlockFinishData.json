@@ -1,0 +1,22 @@
+{
+  "id": "@b4run/sdk/agent-protocol#AspContentBlockFinishData",
+  "name": "AspContentBlockFinishData",
+  "importPath": "@b4run/sdk/agent-protocol",
+  "kind": "TypeAlias",
+  "href": "/docs/api/sdk/~/agent-protocol/AspContentBlockFinishData",
+  "file": "symbols/sdk/~/agent-protocol/AspContentBlockFinishData.json",
+  "source": "packages/sdk/src/agent-protocol/types.ts",
+  "summary": "",
+  "typeOnly": true,
+  "importStatement": "import type { AspContentBlockFinishData } from \"@b4run/sdk/agent-protocol\"",
+  "signatures": [
+    "export type AspContentBlockFinishData = {\n    readonly event: \"content-block-finish\";\n    readonly index: number;\n    readonly content: AspFinalizedContentBlock;\n    readonly [key: string]: unknown;\n};"
+  ],
+  "links": {
+    "AspFinalizedContentBlock": "/docs/api/sdk/~/agent-protocol/AspFinalizedContentBlock"
+  },
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

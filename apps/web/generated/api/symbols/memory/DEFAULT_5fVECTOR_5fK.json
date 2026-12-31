@@ -1,0 +1,20 @@
+{
+  "id": "@b4run/memory#DEFAULT_VECTOR_K",
+  "name": "DEFAULT_VECTOR_K",
+  "importPath": "@b4run/memory",
+  "kind": "Variable",
+  "href": "/docs/api/memory/DEFAULT_5fVECTOR_5fK",
+  "file": "symbols/memory/DEFAULT_5fVECTOR_5fK.json",
+  "source": "packages/memory/src/vector.ts",
+  "summary": "Expose the default vector candidate count.",
+  "typeOnly": false,
+  "importStatement": "import { DEFAULT_VECTOR_K } from \"@b4run/memory\"",
+  "signatures": [
+    "export declare const DEFAULT_VECTOR_K = 64;"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

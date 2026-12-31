@@ -1,0 +1,20 @@
+{
+  "id": "@b4run/memory#DEFAULT_CANDIDATE_POOL",
+  "name": "DEFAULT_CANDIDATE_POOL",
+  "importPath": "@b4run/memory",
+  "kind": "Variable",
+  "href": "/docs/api/memory/DEFAULT_5fCANDIDATE_5fPOOL",
+  "file": "symbols/memory/DEFAULT_5fCANDIDATE_5fPOOL.json",
+  "source": "packages/memory/src/score.ts",
+  "summary": "Expose default ranking candidate count.",
+  "typeOnly": false,
+  "importStatement": "import { DEFAULT_CANDIDATE_POOL } from \"@b4run/memory\"",
+  "signatures": [
+    "export declare const DEFAULT_CANDIDATE_POOL = 256;"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [],
+  "examples": [],
+  "throws": []
+}

@@ -1,0 +1,30 @@
+{
+  "id": "@b4run/testing#expectStreamedTokens",
+  "name": "expectStreamedTokens",
+  "importPath": "@b4run/testing",
+  "kind": "Function",
+  "href": "/docs/api/testing/expectStreamedTokens",
+  "file": "symbols/testing/expectStreamedTokens.json",
+  "source": "packages/testing/src/matchers.ts",
+  "summary": "Assert token streaming.",
+  "typeOnly": false,
+  "importStatement": "import { expectStreamedTokens } from \"@b4run/testing\"",
+  "signatures": [
+    "export declare function expectStreamedTokens(run: AgentRunResult): void;"
+  ],
+  "links": {
+    "AgentRunResult": "/docs/api/testing/AgentRunResult"
+  },
+  "parameters": [
+    {
+      "name": "run",
+      "optional": false,
+      "type": "AgentRunResult",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "void",
+  "examples": [],
+  "throws": []
+}

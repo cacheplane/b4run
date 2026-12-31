@@ -3,7 +3,10 @@ import { dirname, join, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 import matter from "gray-matter"
 import { afterEach, describe, expect, it, vi } from "vitest"
+import { index } from "../lib/api/read.mjs"
 import { ALL_DOCS_PAGES } from "./components/docs/nav"
+
+const generated = [...index.entries.filter((entry) => entry.href.includes("/~/")), ...index.symbols]
 
 const appDirectory = dirname(fileURLToPath(import.meta.url))
 const blogContentDirectory = resolve(appDirectory, "../content/blog")
@@ -150,7 +153,7 @@ describe("sitemap documentation entries", () => {
 
     expect(docsUrls).toEqual([
       "https://b4.run/docs",
-      ...ALL_DOCS_PAGES.map((page) => `https://b4.run${page.href}`),
+      ...[...ALL_DOCS_PAGES, ...generated].map((page) => `https://b4.run${page.href}`),
     ])
     expect(docsUrls).toContain("https://b4.run/docs/thread-access")
     expect(docsUrls).toContain("https://b4.run/docs")
@@ -169,7 +172,7 @@ describe("sitemap documentation entries", () => {
       "/blog",
       "/privacy",
       "/updates",
-      ...ALL_DOCS_PAGES.map((page) => page.href),
+      ...[...ALL_DOCS_PAGES, ...generated].map((page) => page.href),
       ...posts.map((post) => `/blog/${post.slug}`),
       ...tags.map((tag) => `/blog/tags/${tag}`),
     ]
@@ -186,7 +189,9 @@ describe("sitemap documentation entries", () => {
     // Both posts are dated after the frozen as-of date.
     expect(resolvedPaths).not.toContain("/blog/build-a-code-fixing-agent-you-can-read")
     expect(resolvedPaths).not.toContain("/blog/what-is-a-software-factory")
-    expect(entries).toHaveLength(7 + ALL_DOCS_PAGES.length + posts.length + tags.length)
+    expect(entries).toHaveLength(
+      7 + ALL_DOCS_PAGES.length + generated.length + posts.length + tags.length,
+    )
   })
 
   it("keeps production post and tag static params aligned with the frozen sitemap inventory", async () => {
