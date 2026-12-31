@@ -16,6 +16,19 @@ vi.mock("next/navigation", () => ({
   },
 }))
 
+// Every real post has H2s: this slug is the newest one, as if it had none.
+vi.mock("./post-index", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("./post-index")>()
+  return {
+    ...actual,
+    getPost: (slug: string) => {
+      if (slug !== "no-sections") return actual.getPost(slug)
+      const post = actual.getPost("b4-0-15-give-each-step-a-contract")
+      return post && { ...post, hasSections: false }
+    },
+  }
+})
+
 const post: Post = {
   slug: "a-post",
   title: "Give each step a contract",
@@ -172,6 +185,15 @@ describe("hasSections", () => {
 })
 
 describe("post page", () => {
+  it("is one column, with no contents, for a post without sections", async () => {
+    const params = Promise.resolve({ slug: "no-sections" })
+    document.body.innerHTML = renderToStaticMarkup(await BlogPostPage({ params }))
+    const rails = [...document.querySelectorAll<HTMLElement>("[data-rail]")]
+    expect(rails.map((rail) => rail.dataset.rail)).toEqual(["none"])
+    expect(rails[0]?.querySelector("article.prose-b4")).not.toBeNull()
+    expect(document.querySelector("[data-mobile-docs-toc]")).toBeNull()
+  })
+
   it("puts the header above the columns, and the contents before the article", async () => {
     const params = Promise.resolve({ slug: "b4-0-15-give-each-step-a-contract" })
     document.body.innerHTML = renderToStaticMarkup(await BlogPostPage({ params }))
@@ -182,5 +204,6 @@ describe("post page", () => {
     const { DOCUMENT_POSITION_FOLLOWING: following } = Node
     expect(header.compareDocumentPosition(rail) & following).toBeTruthy()
     expect(rail.compareDocumentPosition(article) & following).toBeTruthy()
+    expect(article.querySelector("[data-mobile-docs-toc]")).not.toBeNull()
   })
 })
