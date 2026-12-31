@@ -190,6 +190,10 @@
   width: var(--space-8);
   height: var(--space-8);
   border-radius: var(--radius-control);
+  /* A faint ring and halo in the light of the open menu's edge; a plain rule without one. */
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--glow, var(--color-rule)) 40%, var(--color-rule)),
+    0 0 var(--space-3) -2px color-mix(in srgb, var(--glow, transparent) 45%, transparent);
 }
 .description {
   display: block;

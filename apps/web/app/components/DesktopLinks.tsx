@@ -1,4 +1,12 @@
-import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react"
+import {
+  type CSSProperties,
+  useCallback,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react"
 import styles from "./homepage/header.module.css"
 import { NavPanel } from "./NavPanel"
 import { BorderGlow, type GlowFrame, localSky } from "./SurfaceGlow"
@@ -147,6 +155,8 @@ function DesktopPanel({
       className={styles.shell}
       data-columns={panel.columns.length}
       onPointerEnter={onEnter}
+      // The icon tiles pick up the same light as the panel's edge.
+      {...(frame ? { style: { "--glow": `var(--menu-${frame.tone})` } as CSSProperties } : {})}
     >
       <NavPanel panel={panel} onNavigate={onNavigate} />
       {frame && <BorderGlow {...frame} />}
