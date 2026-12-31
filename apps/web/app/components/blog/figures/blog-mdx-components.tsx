@@ -1,6 +1,8 @@
 import type { MDXComponents } from "mdx/types"
 import { BeforeAfter } from "./BeforeAfter"
 import { Figure } from "./Figure"
+import { ToolStepEndings } from "./lazy-figures"
+import { FailedLabel } from "./release-0-15/FailedLabel"
 import { SideBySide, SideBySidePane } from "./SideBySide"
 
 /**
@@ -13,4 +15,6 @@ export const blogMdxComponents: MDXComponents = {
   BeforeAfter,
   SideBySide,
   SideBySidePane,
+  ToolStepEndings,
+  FailedLabel,
 }

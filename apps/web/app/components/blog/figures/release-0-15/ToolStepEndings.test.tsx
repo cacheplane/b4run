@@ -1,0 +1,99 @@
+// @vitest-environment jsdom
+import { act } from "react"
+import { createRoot, type Root } from "react-dom/client"
+import { renderToStaticMarkup } from "react-dom/server"
+import { afterEach, describe, expect, it } from "vitest"
+import { ToolStepEndings } from "./ToolStepEndings"
+
+;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
+
+let root: Root | undefined
+let container: HTMLElement
+afterEach(async () => {
+  await act(async () => root?.unmount())
+  root = undefined
+})
+
+async function mount() {
+  container = document.createElement("div")
+  document.body.replaceChildren(container)
+  root = createRoot(container)
+  await act(async () => root?.render(<ToolStepEndings />))
+}
+
+const press = (name: string) =>
+  act(async () => {
+    const button = [...container.querySelectorAll("button")].find((b) => b.textContent === name)
+    if (!button) throw new Error(`no ${name} button`)
+    button.click()
+  })
+const pane = (name: string) => container.querySelector(`[role="group"][aria-label="${name}"]`)
+const events = () =>
+  [...(pane("Events")?.querySelectorAll("li:not([data-ahead])") ?? [])].map(
+    (item) => item.querySelector("b")?.textContent,
+  )
+const status = () => pane("The step")?.querySelector('[data-field="status"]')?.textContent
+const row = () => pane("The step")?.querySelector("[data-row]")
+
+const CANCELLED_RUN = [
+  "RUN_STARTED",
+  "TOOL_CALL_START",
+  "TOOL_CALL_END",
+  "TOOL_CALL_START",
+  "TOOL_CALL_END",
+  "TOOL_CALL_RESULT",
+  "RUN_FINISHED",
+]
+
+describe("ToolStepEndings", () => {
+  it("renders the cancelled ending, at its last event, without JavaScript", () => {
+    container = document.createElement("div")
+    container.innerHTML = renderToStaticMarkup(<ToolStepEndings />)
+    expect(container.querySelector('[role="radio"][aria-checked="true"]')?.textContent).toBe(
+      "Cancelled",
+    )
+    expect(events()).toEqual(CANCELLED_RUN)
+    expect(status()).toBe("cancelled")
+    expect(row()?.textContent).toContain("Cancelled lookup")
+    expect(row()?.getAttribute("data-tone")).toBe("highlight")
+  })
+
+  it("names the choice by its question", async () => {
+    await mount()
+    const group = container.querySelector('[role="radiogroup"]')
+    const name = document.getElementById(group?.getAttribute("aria-labelledby") ?? "")
+    expect(name?.textContent).toBe("How did the run end?")
+  })
+
+  it("shows another ending, from its own last event, when one is chosen", async () => {
+    await mount()
+    await press("Back")
+    await press("Completed")
+    expect(status()).toBe("completed")
+    expect(events()).toEqual(["TOOL_CALL_START", "TOOL_CALL_END", "TOOL_CALL_RESULT"])
+    await press("Failed")
+    expect(status()).toBe("failed")
+  })
+
+  it("keeps the call that waits for approval open, and does not mark it settled", async () => {
+    await mount()
+    await press("Waiting for approval")
+    expect(status()).toBe("running")
+    expect(row()?.textContent).toContain("Waiting for approval")
+    expect(row()?.hasAttribute("data-tone")).toBe(false)
+  })
+
+  it("Back and Next move through the events and the step with them", async () => {
+    await mount()
+    await press("Back")
+    expect(events()).toEqual(CANCELLED_RUN.slice(0, -1))
+    expect(status()).toBe("running")
+    expect(row()?.textContent).toContain("Exporting data")
+    await press("Next")
+    expect(events()).toEqual(CANCELLED_RUN)
+    expect(status()).toBe("cancelled")
+    await press("Start over")
+    expect(events()).toEqual(["RUN_STARTED"])
+    expect(row()?.textContent).toContain("Not called yet")
+  })
+})

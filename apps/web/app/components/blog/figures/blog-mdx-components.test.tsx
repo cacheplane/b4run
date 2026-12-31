@@ -2,9 +2,17 @@
 import { evaluate } from "@mdx-js/mdx"
 import * as runtime from "react/jsx-runtime"
 import { renderToStaticMarkup } from "react-dom/server"
-import { describe, expect, it } from "vitest"
+import { prerender } from "react-dom/static"
+import { describe, expect, it, vi } from "vitest"
 import { useMDXComponents as siteMdxComponents } from "../../../../mdx-components"
 import { blogMdxComponents } from "./blog-mdx-components"
+
+// The `next/dynamic` that Next's bundler gives the app router; Vitest finds the
+// pages one, which renders nothing here.
+vi.mock("next/dynamic", async () => {
+  const { default: dynamic } = await import("next/dist/shared/lib/app-dynamic")
+  return { default: dynamic }
+})
 
 const SOURCE = `
 Some text.
@@ -38,6 +46,21 @@ describe("blogMdxComponents", () => {
       pane.getAttribute("aria-label"),
     )
     expect(labels).toEqual(["Before", "After", "Live chat", "Restored tomorrow"])
+  })
+
+  it("renders the 0.15 post's figures inside a frame", async () => {
+    const { default: Content } = await evaluate(
+      [
+        '<Figure number={1} width="wide" caption="One."><ToolStepEndings /></Figure>',
+        '<Figure number={2} caption="Two."><FailedLabel /></Figure>',
+      ].join("\n\n"),
+      runtime,
+    )
+    const html = await new Response(
+      (await prerender(<Content components={siteMdxComponents(blogMdxComponents)} />)).prelude,
+    ).text()
+    expect(html).toContain("Cancelled lookup")
+    expect(html).toContain("searchCorpus failed")
   })
 
   it("stays out of the map docs pages use", () => {
