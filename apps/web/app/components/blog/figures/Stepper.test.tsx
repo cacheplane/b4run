@@ -23,12 +23,23 @@ let container: HTMLElement
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] })
   media = stubMatchMedia({ [REDUCE]: false })
+  // Browsers drop focus from a button the moment it is disabled; jsdom does not.
+  const setAttribute = HTMLButtonElement.prototype.setAttribute
+  vi.spyOn(HTMLButtonElement.prototype, "setAttribute").mockImplementation(function (
+    this: HTMLButtonElement,
+    name,
+    value,
+  ) {
+    setAttribute.call(this, name, value)
+    if (name === "disabled" && document.activeElement === this) this.blur()
+  })
 })
 afterEach(async () => {
   await act(async () => root?.unmount())
   root = undefined
   media.restore()
   vi.useRealTimers()
+  vi.restoreAllMocks()
 })
 
 async function mount(element: React.ReactNode) {
@@ -42,9 +53,11 @@ const button = (name: string) => {
   if (!match) throw new Error(`no ${name} button`)
   return match
 }
-// Without focusing first: a browser has already dropped focus from a button by the
-// time its disabling reaches an effect, and jsdom does not.
-const press = (name: string) => act(async () => button(name).click())
+const press = (name: string) =>
+  act(async () => {
+    button(name).focus()
+    button(name).click()
+  })
 const announced = () => container.querySelector('[role="status"]')?.textContent
 const shown = () => container.querySelector('[aria-hidden="true"]')?.textContent
 const tick = () => act(async () => void vi.runOnlyPendingTimers())
@@ -111,7 +124,7 @@ describe("StepperControls", () => {
     expect(renderToStaticMarkup(<Steps initial={1} />)).toContain("Step 2 of 4: running")
   })
 
-  it("disables Back at the start and Next at the end", async () => {
+  it("disables Back at the start, and Next and Play at the end", async () => {
     await mount(<Steps initial={0} />)
     const disabled = () => ["Start over", "Back", "Next", "Play"].map((n) => button(n).disabled)
     expect(disabled()).toEqual([true, true, false, false])
@@ -119,7 +132,7 @@ describe("StepperControls", () => {
     expect(disabled()).toEqual([false, false, false, false])
     await press("Next")
     await press("Next")
-    expect(disabled()).toEqual([false, false, true, false])
+    expect(disabled()).toEqual([false, false, true, true])
   })
 
   it("starts over from the first step, even when it opened on the last", async () => {
@@ -137,8 +150,7 @@ describe("StepperControls", () => {
   })
 
   it("shows each step while playing but announces only the last", async () => {
-    await mount(<Steps />)
-    button("Play").focus()
+    await mount(<Steps initial={0} />)
     await press("Play")
     expect([shown(), announced()]).toEqual(["Step 1 of 4: called", ""])
     expect(document.activeElement).toBe(button("Stop"))
@@ -147,6 +159,39 @@ describe("StepperControls", () => {
     await tick()
     await tick()
     expect(announced()).toBe("Step 4 of 4: settled")
-    expect(document.activeElement).toBe(button("Play"))
+  })
+
+  it.each(["Next", "Stop"])("keeps focus when play ends on %s", async (name) => {
+    await mount(<Steps initial={0} />)
+    await press("Play")
+    button(name).focus()
+    for (let i = 0; i < 3; i++) await tick()
+    expect(document.activeElement).toBe(button("Back"))
+  })
+
+  it("leaves focus alone when play ends and the reader is elsewhere", async () => {
+    await mount(<Steps initial={0} />)
+    await press("Play")
+    button("Stop").blur()
+    for (let i = 0; i < 3; i++) await tick()
+    expect(document.activeElement).toBe(document.body)
+  })
+
+  it.each([false, true])("disables Play at the end (reduced motion: %s)", async (reduce) => {
+    media.restore()
+    media = stubMatchMedia({ [REDUCE]: reduce })
+    await mount(<Steps />)
+    expect(button("Play").disabled).toBe(true)
+    await press("Back")
+    expect(button("Play").disabled).toBe(false)
+  })
+
+  it("announces the jump Play makes under reduced motion, and keeps focus", async () => {
+    media.restore()
+    media = stubMatchMedia({ [REDUCE]: true })
+    await mount(<Steps initial={0} />)
+    await press("Play")
+    expect(announced()).toBe("Step 4 of 4: settled")
+    expect(document.activeElement).toBe(button("Back"))
   })
 })

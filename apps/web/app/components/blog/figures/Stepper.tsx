@@ -71,47 +71,46 @@ export function StepperControls({ stepper, label }: StepperControlsProps) {
   const { index, length, atStart, atEnd, playing } = stepper
   const backRef = useRef<HTMLButtonElement>(null)
   const nextRef = useRef<HTMLButtonElement>(null)
-  const pressed = useRef(false)
-  const press = (move: () => void) => () => {
-    pressed.current = true
-    move()
-  }
+  const focused = useRef<HTMLButtonElement>(null)
 
-  // A button that disables itself at an end drops the keyboard's place, so focus
-  // goes to the one that leads back from there. The press is remembered because
-  // the browser has already moved focus off the button by now.
+  // A button that disables itself at an end, by a press or as Play finishes, drops
+  // the keyboard's place, so focus goes to the one that leads back from there. The
+  // browser has already taken focus off it by now, so the last one is remembered.
   useLayoutEffect(() => {
-    if (!pressed.current) return
-    pressed.current = false
+    if (!focused.current?.disabled) return
+    focused.current = null
     if (atEnd) backRef.current?.focus()
     else if (atStart) nextRef.current?.focus()
   })
 
   const step = `Step ${index + 1} of ${length}: ${label}`
   return (
-    <div className={styles.controls}>
-      <Button variant="secondary" size="sm" disabled={atStart} onClick={press(stepper.restart)}>
+    // biome-ignore lint/a11y/noStaticElementInteractions: it only notes which button has focus.
+    <div
+      className={styles.controls}
+      onFocus={({ target }) => {
+        focused.current = target instanceof HTMLButtonElement ? target : null
+      }}
+      onBlur={({ target }) => {
+        // Losing focus by being disabled is not the reader leaving.
+        if (!(target instanceof HTMLButtonElement && target.disabled)) focused.current = null
+      }}
+    >
+      <Button variant="secondary" size="sm" disabled={atStart} onClick={stepper.restart}>
         Start over
       </Button>
-      <Button
-        ref={backRef}
-        variant="secondary"
-        size="sm"
-        disabled={atStart}
-        onClick={press(stepper.back)}
-      >
+      <Button ref={backRef} variant="secondary" size="sm" disabled={atStart} onClick={stepper.back}>
         Back
       </Button>
+      <Button ref={nextRef} variant="secondary" size="sm" disabled={atEnd} onClick={stepper.next}>
+        Next
+      </Button>
       <Button
-        ref={nextRef}
         variant="secondary"
         size="sm"
         disabled={atEnd}
-        onClick={press(stepper.next)}
+        onClick={playing ? stepper.stop : stepper.play}
       >
-        Next
-      </Button>
-      <Button variant="secondary" size="sm" onClick={playing ? stepper.stop : stepper.play}>
         {playing ? "Stop" : "Play"}
       </Button>
       {/* Two copies: the visible one follows every step, the announced one stays
