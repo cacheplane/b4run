@@ -17,6 +17,15 @@ describe("site Open Graph image", () => {
     expect(source).not.toMatch(/Inter-|uppercase/)
   })
 
+  it("draws the path an agent's folder takes, from the shared card", () => {
+    const card = readFileSync(resolve(__dirname, "og/flow-card.ts"), "utf8")
+    for (const stop of ["Agent folder", "Your hub", "LangSmith"]) expect(card).toContain(stop)
+    // The repository card script loads this module in plain Node.
+    expect(card.match(/^import .*$/gm)).toEqual([
+      'import { createElement as h, type ReactElement } from "react"',
+    ])
+  })
+
   it("renders a 1200 by 630 PNG from local assets", async () => {
     const response = siteImage.default()
     const bytes = new Uint8Array(await response.arrayBuffer())

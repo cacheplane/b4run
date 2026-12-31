@@ -30,9 +30,10 @@ b4.run is one brand with two products:
 and it explains why an app that syncs a folder can sync an agent. Use it as a
 section heading or a supporting line under either product.
 
-Lead with Agent Workspace on the home page. Lead with the framework line on
-`/framework`, in the README, in the demo video and on the repository social card.
-Do not put both lead lines on one surface.
+Lead with Agent Workspace on the home page and on the repository social card,
+which is the home page's link-preview card at GitHub's size. Lead with the
+framework line on `/framework`, in the README and in the demo video. Do not put
+both lead lines on one surface.
 
 Dropbox is a trademark of Dropbox, Inc. The tagline is a comparison, in words
 only. Never use their logo, colors or product names beside it, and never
@@ -448,7 +449,9 @@ Show the real product before anything drawn.
 - **Screenshots and recordings** are unretouched. Crop them, do not edit what they
   show.
 - **Social images** are 1200 by 630: white, the ink wordmark, one headline in
-  Hanken Grotesk at weight 600.
+  Hanken Grotesk at weight 600. The home card also shows Agent Workspace on a
+  Mac and an iPhone, and the path an agent's folder takes along its foot: agent
+  folder, hub, LangSmith.
 
 ## Files
 
