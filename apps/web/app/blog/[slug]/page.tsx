@@ -5,11 +5,11 @@ import type { ComponentType, ImgHTMLAttributes, ReactNode } from "react"
 import { BlogCta } from "../../components/blog/BlogCta"
 import styles from "../../components/blog/blog.module.css"
 import { PostCard } from "../../components/blog/PostCard"
+import { PostContents } from "../../components/blog/PostContents"
 import { PostHeader } from "../../components/blog/PostHeader"
 import { PostImage } from "../../components/blog/PostImage"
 import { PostPrevNext } from "../../components/blog/PostPrevNext"
 import { getAllPosts, getPost, getRelatedPosts } from "../../components/blog/post-index"
-import { DocsTOC } from "../../components/docs/DocsTOC"
 import { MobileDocsTOC } from "../../components/docs/MobileDocsTOC"
 import { JsonLd } from "../../seo/JsonLd"
 import { resolveBlogSeoPage, toMetadata } from "../../seo/resolve"
@@ -68,17 +68,20 @@ export default async function BlogPostPage({ params }: PageProps) {
       <main id="content" tabIndex={-1}>
         <div className={styles.post}>
           <div data-ui="container">
-            <div className={styles.columns}>
+            <PostHeader post={post} />
+            {/* The lead figure (post.leadFigure) goes here, across both columns. */}
+            <div className={styles.columns} {...(post.hasSections ? {} : { "data-rail": "none" })}>
+              {post.hasSections && (
+                <div data-rail="toc" className={styles.rail}>
+                  <PostContents />
+                </div>
+              )}
               <div className={styles.article}>
                 <article className="prose-b4">
-                  <PostHeader post={post} />
-                  <MobileDocsTOC />
+                  {post.hasSections && <MobileDocsTOC maxLevel={2} />}
                   <MdxContent components={components} />
                 </article>
                 <PostPrevNext slug={post.slug} posts={posts} />
-              </div>
-              <div data-rail="toc" className={styles.outline}>
-                <DocsTOC />
               </div>
             </div>
           </div>

@@ -11,6 +11,7 @@ const samplePost: Post = {
   type: "post",
   kind: "explainer",
   author: "brian",
+  hasSections: true,
   draft: false,
   readingTimeMinutes: 8,
   sourceFile: "2026-05-12-why-we-built-b4.mdx",

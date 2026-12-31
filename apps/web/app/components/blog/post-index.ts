@@ -69,6 +69,8 @@ export interface Post {
   readonly next?: NextStep
   /** Key of the figure shown above the post's text. */
   readonly leadFigure?: string
+  /** Whether the text has H2s, so there is something to list in its contents. */
+  readonly hasSections: boolean
   readonly draft: boolean
   readonly readingTimeMinutes: number
   /** Original MDX filename (e.g. "2026-05-12-why-we-built-b4.mdx").
@@ -111,6 +113,13 @@ function firstImage(content: string): string | undefined {
   const tag = IMG_TAG_SRC.exec(content)
   if (md && (!tag || md.index < tag.index)) return md[1]
   return tag?.[1]
+}
+
+const CODE_FENCE = /^[ \t]*(`{3,}|~{3,}).*\n[\s\S]*?^[ \t]*\1/gm
+
+/** Whether a post's body has an H2 of its own, not a `##` comment in a code block. */
+export function hasSections(content: string): boolean {
+  return /^## /m.test(content.replace(CODE_FENCE, ""))
 }
 
 /** gray-matter parses YAML date scalars as JS Date objects; normalise to YYYY-MM-DD. */
@@ -200,6 +209,7 @@ function parsePost(filename: string, raw: string): Post {
     ...(cover !== undefined && { cover }),
     ...(next !== undefined && { next }),
     ...(fm.leadFigure !== undefined && { leadFigure: fm.leadFigure }),
+    hasSections: hasSections(content),
     draft: fm.draft === true,
     readingTimeMinutes: Math.max(1, Math.round(stats.minutes)),
     sourceFile: filename,

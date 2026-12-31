@@ -137,6 +137,7 @@ describe("blog Open Graph images", () => {
       type: "post",
       kind: "explainer",
       author: "brian",
+      hasSections: true,
       draft: false,
       readingTimeMinutes: 1,
       sourceFile: "2026-08-26-tag-independent-post.mdx",

@@ -16,6 +16,7 @@ const validPost: Post = {
   type: "post",
   kind: "explainer",
   author: "brian",
+  hasSections: true,
   draft: false,
   readingTimeMinutes: 2,
   sourceFile: "2026-08-24-valid-slug.mdx",

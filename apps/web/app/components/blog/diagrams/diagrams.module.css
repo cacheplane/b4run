@@ -1,9 +1,10 @@
 /* Blog architecture diagrams: inline SVG drawn on an 8px grid, 664 units wide,
-   scaled to fill the 760px reading column. On a narrow screen the figure scrolls
+   scaled to fill the article up to the wide figure width. On a narrow screen the figure scrolls
    sideways instead of shrinking its text. Font sizes are
    in the drawing's units. */
 
 .figure {
+  max-width: var(--post-wide);
   margin: var(--space-8) 0 var(--space-10);
 }
 .scroll {

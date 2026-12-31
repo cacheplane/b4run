@@ -165,6 +165,7 @@ Scheduled body.
       type: "post",
       kind: "explainer",
       author: "brian",
+      hasSections: true,
       draft: false,
       readingTimeMinutes: 1,
       sourceFile: "2026-09-01-scheduled-post.mdx",

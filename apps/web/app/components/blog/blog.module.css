@@ -148,9 +148,8 @@ a.card {
 }
 
 /* ---- Post ----
-   The article starts on the container's left edge, under the logo; the outline
-   ends on its right edge, under Download. The outline shows from 1024px; below
-   that the disclosure under the title replaces it. */
+   A centred header, then the contents rail and the article. The rail shows from
+   1024px; below that the disclosure at the top of the article replaces it. */
 .post {
   padding-block: var(--space-6) var(--site-section-gap);
 }
@@ -159,82 +158,73 @@ a.card {
     padding-top: var(--space-10);
   }
 }
-@media (min-width: 64rem) {
-  .columns {
-    display: grid;
-    grid-template-columns: minmax(0, var(--column-reading)) 240px;
-    column-gap: var(--space-12);
-    justify-content: space-between;
-  }
-  .columns [data-mobile-docs-toc] {
-    display: none;
-  }
-}
-.article {
-  min-width: 0;
-}
-.article > article > :last-child {
-  margin-bottom: 0;
-}
-.outline {
-  display: none;
-}
-@media (min-width: 64rem) {
-  .outline {
-    display: block;
-    position: sticky;
-    top: var(--header-h);
-    align-self: start;
-    max-height: calc(100dvh - var(--header-h));
-    padding-block: var(--space-10);
-    margin-top: calc(-1 * var(--space-10));
-    overflow-y: auto;
-  }
-  .outline > nav {
-    display: block;
-  }
-  /* On the "All posts" row's centre line, beside it. */
-  .outline p {
-    padding-top: var(--space-2);
-  }
-}
 .postHeader {
-  max-width: none; /* the rule spans the column; the text inside keeps the measure */
   margin-bottom: var(--space-10);
-  padding-bottom: var(--space-6);
+  padding-bottom: var(--space-8);
   border-bottom: 1px solid var(--color-rule);
-}
-.postHeader :is(h1, p) {
-  max-width: var(--prose-max);
-}
-.postHeader h1 {
-  margin-block: var(--space-4);
-}
-.postHeader > p {
-  margin-bottom: var(--space-6);
-  font-size: var(--text-lede);
-  line-height: var(--text-lede--line-height);
-  color: var(--color-ink-muted);
+  text-align: center;
 }
 a.back {
   display: inline-flex;
   gap: var(--space-2);
-  margin-left: calc(-1 * var(--space-3));
 }
-.byline {
+/* What the post is, then its dates and length: one muted line, dots between. */
+.eyebrow {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3) var(--space-6);
+  justify-content: center;
+  margin: var(--space-4) 0;
+  font-size: var(--text-small);
+  line-height: var(--text-small--line-height);
+  color: var(--color-ink-muted);
+}
+.eyebrow > * {
+  white-space: nowrap;
+}
+.eyebrowKind {
+  margin-right: var(--space-2);
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--color-relay-tint);
+  color: var(--color-relay-ink);
+}
+.eyebrow > time ~ *::before {
+  content: "·" / "";
+  display: inline-block;
+  width: var(--space-5);
+  text-align: center;
+}
+.postHeader h1 {
+  max-width: 20ch;
+  margin: 0 auto var(--space-4);
+  font-size: var(--text-h1);
+  line-height: var(--text-h1--line-height);
+  font-weight: var(--text-h1--font-weight);
+  letter-spacing: var(--text-h1--letter-spacing);
+}
+.lede {
+  max-width: var(--post-text);
+  margin: 0 auto var(--space-6);
+  font-size: var(--text-lede);
+  line-height: var(--text-lede--line-height);
+  color: var(--color-ink-muted);
 }
 .author {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: var(--space-3);
+  text-align: left;
 }
 .author img {
   border-radius: 50%;
+}
+.author p {
+  margin: 0;
+  font-size: var(--text-small);
+  line-height: var(--text-small--line-height);
+  color: var(--color-ink-muted);
 }
 /* Text on the row's own line height; the pseudo-element is the 44px target. */
 .author a {
@@ -243,27 +233,79 @@ a.back {
   font-size: var(--text-control);
   line-height: var(--text-control--line-height);
   font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--color-rule-strong);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  transition: text-decoration-color 150ms var(--ease-out);
 }
 .author a::before {
   content: "";
   position: absolute;
   inset: -20px 0 -4px;
 }
-.byline .tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  margin: 0;
-  padding: 0;
-  list-style: none;
+@media (hover: hover) {
+  .author a:hover {
+    text-decoration-color: currentColor;
+  }
 }
-.tags > li {
-  margin: 0;
+.rail {
+  display: none;
 }
-/* One width rule: like code and tables, a screenshot fills the column, framed.
-   A tall one stops at 720px and centres in its frame. */
+@media (min-width: 64rem) {
+  .columns:not([data-rail="none"]) {
+    display: grid;
+    grid-template-columns: var(--post-rail) minmax(0, 1fr);
+    column-gap: var(--space-14);
+  }
+  .columns [data-mobile-docs-toc] {
+    display: none;
+  }
+  /* Its entries' text starts on the container's edge, under the logo. The top
+     padding is the gap kept under the site header once the rail sticks. */
+  .rail {
+    display: block;
+    position: sticky;
+    top: var(--header-h);
+    align-self: start;
+    max-height: calc(100dvh - var(--header-h));
+    padding-block: var(--space-10);
+    margin-top: calc(-1 * var(--space-10));
+    margin-left: calc(-1 * var(--space-3));
+    overflow-y: auto;
+  }
+}
+.article {
+  min-width: 0;
+}
+.article > article > :last-child {
+  margin-bottom: 0;
+}
+/* The width tiers: text, then code, tables and media. A wide figure sets its own. */
+.article
+  > article
+  > :is(p, ul, ol, h2, h3, h4, blockquote, [data-heading-row], [data-callout-type]) {
+  max-width: var(--post-text);
+}
+.article
+  > article
+  > :is(
+    pre,
+    video,
+    [data-code-frame],
+    [data-ui="frame"],
+    [data-mobile-docs-toc],
+    p:has(> img:only-child)
+  ) {
+  max-width: var(--post-media);
+}
+/* A table's box is 1px wider than its text on each side (prose.css). */
+.article > article > [data-prose-table] {
+  max-width: calc(var(--post-media) + 2px);
+}
+/* Like code and tables, a screenshot fills the media width, framed. A tall one
+   stops at 720px and centres in its frame. */
 .article p:has(> img:only-child) {
-  max-width: none;
   margin-block: var(--space-8);
 }
 .article p > img {

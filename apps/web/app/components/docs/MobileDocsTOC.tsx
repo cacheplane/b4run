@@ -8,9 +8,10 @@ import { useDocsHeadings } from "./use-docs-headings"
 /**
  * "On this page" for viewports below xl, where the right-rail TOC is hidden.
  * A native disclosure near the top of the article; picking a heading closes it.
+ * A blog post passes `maxLevel={2}`, to list its sections only.
  */
-export function MobileDocsTOC() {
-  const { headings } = useDocsHeadings()
+export function MobileDocsTOC({ maxLevel = 3 }: { readonly maxLevel?: 2 | 3 }) {
+  const headings = useDocsHeadings().headings.filter((h) => h.level <= maxLevel)
   const detailsRef = useRef<HTMLDetailsElement>(null)
   // Rendered on the server so the title below does not jump when the outline
   // is read after hydration; a page with no headings drops it once known.
