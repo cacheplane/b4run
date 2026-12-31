@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest"
 import { FeaturedPostCard } from "./FeaturedPostCard"
 import { PostCard } from "./PostCard"
 import { PostPrevNext } from "./PostPrevNext"
+import { coverFor } from "./post-covers"
 import type { Post } from "./post-index"
 
 const validPost: Post = {
@@ -53,6 +54,26 @@ describe("blog post cards", () => {
     expect(markup).toContain("<h2>A valid post</h2>")
     expect(markup.indexOf("Aug 24, 2026")).toBeGreaterThan(markup.indexOf("</h2>"))
     expect(markup).not.toContain("eyebrow")
+  })
+
+  it.each(cardCases)("puts the cover, then the kind, above the %s card's title", (_name, Card) => {
+    const markup = renderCard(Card, validPost)
+    const order = [
+      `data-cover="${coverFor(validPost)}"`,
+      "Explainer",
+      validPost.title,
+      validPost.description,
+      "Aug 24, 2026",
+      "2 min read",
+    ].map((text) => markup.indexOf(text))
+    expect(order).not.toContain(-1)
+    expect(order).toEqual([...order].sort((a, b) => a - b))
+    expect(markup.match(/Explainer/g)).toHaveLength(1)
+  })
+
+  it("names the author on the featured card only", () => {
+    expect(renderCard(FeaturedPostCard, validPost)).toContain("Brian Love")
+    expect(renderCard(PostCard, validPost)).not.toContain("Brian Love")
   })
 
   it("titles a card with an h3 under a section heading", () => {

@@ -27,6 +27,16 @@
 }
 
 /* ---- Index and tag pages ---- */
+/* What the post is, above its title. */
+.kind {
+  display: block;
+  margin-bottom: var(--space-2);
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
+  line-height: var(--text-micro--line-height);
+  font-weight: 500;
+  color: var(--color-ink-muted);
+}
 .grid {
   display: grid;
   gap: var(--card-gap);
@@ -47,10 +57,25 @@
 .grid > li {
   display: flex;
 }
+/* The cover reaches the card's edges, so the inset moves to the text. */
 a.card {
   display: flex;
   flex: 1;
   flex-direction: column;
+  padding: 0;
+  overflow: clip;
+}
+.cover {
+  display: block;
+  width: 100%;
+  height: 120px;
+  flex-shrink: 0;
+}
+.cardText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: var(--space-5) var(--card-inset) var(--card-inset);
 }
 .card :is(h2, h3) {
   margin: 0;
@@ -74,8 +99,9 @@ a.card {
 }
 .featured {
   display: grid;
-  gap: var(--space-5) var(--space-16);
   margin-bottom: var(--card-gap);
+  padding: 0;
+  overflow: clip;
   text-decoration: none;
   transition: background-color 150ms var(--ease-out);
 }
@@ -84,9 +110,18 @@ a.card {
     background: color-mix(in srgb, var(--color-relay-tint) 94%, var(--color-ink));
   }
 }
+.featuredText {
+  padding: var(--panel-inset);
+}
+.featured .cover {
+  height: 192px;
+}
+.featured .kind {
+  color: var(--color-relay-ink);
+}
 .featured h2 {
   max-width: 24ch;
-  margin: 0;
+  margin: 0 0 var(--space-4);
   font-size: var(--text-section);
   line-height: var(--text-section--line-height);
   font-weight: var(--text-section--font-weight);
@@ -104,8 +139,11 @@ a.card {
 }
 @media (min-width: 64rem) {
   .featured {
-    grid-template-columns: minmax(0, 4fr) minmax(0, 3fr);
-    align-items: start;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 4fr);
+  }
+  .featured .cover {
+    order: 1;
+    height: 100%;
   }
 }
 
