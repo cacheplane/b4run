@@ -5,7 +5,14 @@ import { fileURLToPath } from "node:url"
 import { describe, expect, it, vi } from "vitest"
 
 import { WEB_CONTENT_ROOT_ENV } from "../../../lib/content-root"
-import { collectPostTags, loadPostsFromDir, type Post, selectVisiblePosts } from "./post-index"
+import { postAuthor, postKind } from "./post-format"
+import {
+  AUTHORS,
+  collectPostTags,
+  loadPostsFromDir,
+  type Post,
+  selectVisiblePosts,
+} from "./post-index"
 
 const FIXTURE_CONTENT_ROOT = fileURLToPath(new URL("./__fixtures__/content", import.meta.url))
 
@@ -48,6 +55,19 @@ author: brian
 
 Release body.
 `
+
+function withFrontmatter(raw: string, line: string): string {
+  return raw.replace("author: brian", `author: brian\n${line}`)
+}
+
+function loadOne(raw: string, filename = "2026-05-12-source-post.mdx"): Post {
+  let post: Post | undefined
+  withFixture({ [filename]: raw }, (dir) => {
+    post = loadPostsFromDir(dir, { includeDrafts: true })[0]
+  })
+  if (!post) throw new Error(`${filename} did not load`)
+  return post
+}
 
 function withFrontmatterSlug(slug: unknown): string {
   return samplePost.replace(
@@ -143,6 +163,7 @@ Scheduled body.
       date: "2026-09-01",
       tags: ["scheduled"],
       type: "post",
+      kind: "explainer",
       author: "brian",
       draft: false,
       readingTimeMinutes: 1,
@@ -350,5 +371,53 @@ Body
         }),
       ).toHaveLength(1)
     })
+  })
+
+  it.each([
+    ["kind: tutorial", withFrontmatter(samplePost, "kind: tutorial"), "tutorial", "Tutorial"],
+    ["a release with no kind", sampleRelease, "release", "Release 0.4.0"],
+    ["a plain post", samplePost, "explainer", "Explainer"],
+  ])("reads the kind of %s and labels it", (_name, raw, kind, label) => {
+    const post = loadOne(raw)
+    expect(post.kind).toBe(kind)
+    expect(postKind(post)).toBe(label)
+  })
+
+  it.each([
+    ["an unknown kind", "kind: essay"],
+    ["kind: release without a version", "kind: release"],
+    ["an unknown cover", "cover: nope"],
+    ["a next step with no href", 'next: { label: "x" }'],
+    ["a next step with no label", 'next: { href: "/docs" }'],
+    ["an empty next step", "next:"],
+  ])("rejects %s, naming the file", (_name, line) => {
+    expect(() => loadOne(withFrontmatter(samplePost, line))).toThrow("2026-05-12-source-post.mdx")
+  })
+
+  it("round-trips cover, next and leadFigure, and omits them when unset", () => {
+    const post = loadOne(
+      withFrontmatter(
+        samplePost,
+        'cover: orbit\nnext: { label: "Read the docs", href: "/docs" }\nleadFigure: route-tree',
+      ),
+    )
+    expect(post.cover).toBe("orbit")
+    expect(post.next).toEqual({ label: "Read the docs", href: "/docs" })
+    expect(post.leadFigure).toBe("route-tree")
+
+    const plain = loadOne(samplePost)
+    for (const key of ["cover", "next", "leadFigure"]) expect(plain).not.toHaveProperty(key)
+  })
+
+  it("gives the author a role, a bio and profile links, and falls back to Brian", () => {
+    const author = postAuthor(loadOne(samplePost))
+    expect(author.role).toBe("Founder, B4.run")
+    expect(author.bio).not.toBe("")
+    expect(author.links).toEqual([
+      { label: "GitHub", href: "https://github.com/blove" },
+      { label: "LinkedIn", href: "https://www.linkedin.com/in/blove" },
+      { label: "X", href: "https://x.com/blovedev" },
+    ])
+    expect(postAuthor({ ...loadOne(samplePost), author: "unknown" })).toBe(AUTHORS.brian)
   })
 })

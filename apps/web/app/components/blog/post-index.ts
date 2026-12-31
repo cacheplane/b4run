@@ -3,6 +3,7 @@ import { join } from "node:path"
 import matter from "gray-matter"
 import readingTime from "reading-time"
 import { webContentRoot } from "../../../lib/content-root"
+import { COVERS, type Cover } from "./post-covers"
 
 export const KNOWN_TAGS = ["philosophy", "typescript", "agents", "releases", "patterns"] as const
 
@@ -12,19 +13,39 @@ export interface Author {
   readonly name: string
   readonly avatar: string
   readonly url: string
+  readonly role: string
+  readonly bio: string
+  readonly links: readonly { readonly label: string; readonly href: string }[]
 }
 
-export const AUTHORS: Readonly<Record<string, Author>> = {
+export const AUTHORS: Readonly<Record<string, Author>> & { readonly brian: Author } = {
   brian: {
     name: "Brian Love",
     avatar: "/brand/brian.jpg",
     url: "https://github.com/blove",
+    role: "Founder, B4.run",
+    bio: "Brian builds B4.run, a TypeScript framework for agents.",
+    links: [
+      { label: "GitHub", href: "https://github.com/blove" },
+      { label: "LinkedIn", href: "https://www.linkedin.com/in/blove" },
+      { label: "X", href: "https://x.com/blovedev" },
+    ],
   },
 }
 
 export type AuthorId = keyof typeof AUTHORS
 
 export type PostType = "post" | "release"
+
+const POST_KINDS = ["release", "explainer", "tutorial"] as const
+
+export type PostKind = (typeof POST_KINDS)[number]
+
+/** Where a post sends the reader when they finish it. */
+export interface NextStep {
+  readonly label: string
+  readonly href: string
+}
 
 export interface Post {
   readonly slug: string
@@ -35,12 +56,19 @@ export interface Post {
   readonly updated?: string
   readonly tags: readonly string[]
   readonly type: PostType
+  /** Frontmatter `kind`, else "release" for a release and "explainer" for any other post. */
+  readonly kind: PostKind
   readonly version?: string
   readonly author: AuthorId
   readonly ogImage?: string
   /** A picture of the work, for feeds and link previews that shouldn't repeat the title:
    *  frontmatter `image`, else the post's first image. */
   readonly image?: string
+  /** Frontmatter `cover`. Read it through `coverFor`, which picks one when it is unset. */
+  readonly cover?: Cover
+  readonly next?: NextStep
+  /** Key of the figure shown above the post's text. */
+  readonly leadFigure?: string
   readonly draft: boolean
   readonly readingTimeMinutes: number
   /** Original MDX filename (e.g. "2026-05-12-why-we-built-b4.mdx").
@@ -62,10 +90,14 @@ interface Frontmatter {
   updated?: string | Date
   tags?: string[]
   type?: PostType
+  kind?: unknown
   version?: string
   author?: AuthorId
   ogImage?: string
   image?: string
+  cover?: unknown
+  next?: unknown
+  leadFigure?: string
   draft?: boolean
   slug?: unknown
 }
@@ -84,6 +116,27 @@ function firstImage(content: string): string | undefined {
 /** gray-matter parses YAML date scalars as JS Date objects; normalise to YYYY-MM-DD. */
 function toDay(date: string | Date): string {
   return date instanceof Date ? date.toISOString().slice(0, 10) : String(date).slice(0, 10)
+}
+
+function parseOneOf<T extends string>(
+  filename: string,
+  field: string,
+  allowed: readonly T[],
+  value: unknown,
+): T {
+  const match = allowed.find((option) => option === value)
+  if (match === undefined) {
+    throw new Error(`Post ${filename} has an invalid "${field}" (use ${allowed.join(", ")})`)
+  }
+  return match
+}
+
+function parseNext(filename: string, value: unknown): NextStep {
+  const { label, href } = (value ?? {}) as { label?: unknown; href?: unknown }
+  if (typeof label !== "string" || !label || typeof href !== "string" || !href) {
+    throw new Error(`Post ${filename} has a "next" without both a label and an href`)
+  }
+  return { label, href }
 }
 
 function parsePost(filename: string, raw: string): Post {
@@ -108,7 +161,13 @@ function parsePost(filename: string, raw: string): Post {
     }
   }
 
-  if (type === "release" && !fm.version) {
+  const defaultKind: PostKind = type === "release" ? "release" : "explainer"
+  const kind =
+    fm.kind === undefined ? defaultKind : parseOneOf(filename, "kind", POST_KINDS, fm.kind)
+  const cover = fm.cover === undefined ? undefined : parseOneOf(filename, "cover", COVERS, fm.cover)
+  const next = fm.next === undefined ? undefined : parseNext(filename, fm.next)
+
+  if ((type === "release" || kind === "release") && !fm.version) {
     throw new Error(`Release post ${filename} is missing required "version" frontmatter`)
   }
 
@@ -133,10 +192,14 @@ function parsePost(filename: string, raw: string): Post {
     ...(updated !== undefined && { updated }),
     tags,
     type,
+    kind,
     ...(fm.version !== undefined && { version: fm.version }),
     author: fm.author,
     ...(fm.ogImage !== undefined && { ogImage: fm.ogImage }),
     ...(image !== undefined && { image }),
+    ...(cover !== undefined && { cover }),
+    ...(next !== undefined && { next }),
+    ...(fm.leadFigure !== undefined && { leadFigure: fm.leadFigure }),
     draft: fm.draft === true,
     readingTimeMinutes: Math.max(1, Math.round(stats.minutes)),
     sourceFile: filename,

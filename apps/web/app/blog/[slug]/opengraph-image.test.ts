@@ -135,6 +135,7 @@ describe("blog Open Graph images", () => {
       date: "2026-08-26",
       tags: [],
       type: "post",
+      kind: "explainer",
       author: "brian",
       draft: false,
       readingTimeMinutes: 1,

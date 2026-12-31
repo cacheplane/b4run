@@ -9,6 +9,7 @@ const samplePost: Post = {
   date: "2026-05-12",
   tags: ["philosophy"],
   type: "post",
+  kind: "explainer",
   author: "brian",
   draft: false,
   readingTimeMinutes: 8,

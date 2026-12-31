@@ -13,6 +13,7 @@ const validPost: Post = {
   date: "2026-08-24",
   tags: ["patterns"],
   type: "post",
+  kind: "explainer",
   author: "brian",
   draft: false,
   readingTimeMinutes: 2,
