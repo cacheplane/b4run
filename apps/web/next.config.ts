@@ -118,6 +118,12 @@ const nextConfig: NextConfig = {
         destination: "/:path",
         permanent: true,
       },
+      // The app page now selects the appropriate download for the current host.
+      {
+        source: "/app/download",
+        destination: "/app",
+        permanent: true,
+      },
       // Next removes trailing slashes. An explicit file URL keeps the portable
       // identity page's relative assets working on the site and in the ZIP.
       {

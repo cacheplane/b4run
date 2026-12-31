@@ -69,6 +69,16 @@ describe("production response policy", () => {
     expect(String(redirects[0]?.source)).toContain("ingest")
   })
 
+  it("keeps old Mac download links on the same host's app page", async () => {
+    const redirects = (await nextConfig.redirects?.()) ?? []
+
+    expect(redirects).toContainEqual({
+      source: "/app/download",
+      destination: "/app",
+      permanent: true,
+    })
+  })
+
   it("serves the docs audience entrance without a redirect", async () => {
     const redirects = (await nextConfig.redirects?.()) ?? []
 
