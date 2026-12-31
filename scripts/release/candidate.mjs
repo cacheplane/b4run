@@ -1377,9 +1377,27 @@ async function normalizeManagedTags(records, git, github) {
   if (records.length > 10_000) throw new Error("Managed tag ref inventory exceeds its bound")
   const seen = new Set()
   const tags = []
-  for (const record of records) {
-    const version = managedVersionFromRef(record?.ref)
-    if (version === null) continue
+  // Keep each ref, annotated object and local peel in sequence. Drain both
+  // chains before surfacing the first inventory-order error or starting more.
+  let index = 0
+  while (index < records.length) {
+    const pair = []
+    while (index < records.length && pair.length < 2) {
+      const record = records[index++]
+      const version = managedVersionFromRef(record?.ref)
+      if (version !== null) pair.push({ record, version })
+    }
+    const results = await Promise.allSettled(pair.map(resolveOne))
+    for (const result of results) {
+      if (result.status === "rejected") throw result.reason
+      tags.push(result.value)
+    }
+  }
+  tags.sort((left, right) => compareSemver(left.version, right.version))
+  return tags
+
+  async function resolveOne({ record, version }) {
+    // Reserve the name before the first await, including within this pair.
     const tag = `v${version}`
     if (seen.has(tag)) throw new Error(`Managed tag ref ${tag} is duplicated`)
     seen.add(tag)
@@ -1423,10 +1441,8 @@ async function normalizeManagedTags(records, git, github) {
     if (tagObject.object.sha !== commitSha) {
       throw new Error(`Managed tag ref ${tag} conflicts with local tag identity`)
     }
-    tags.push({ tag, version, commitSha, tagObjectSha: record.object.sha })
+    return { tag, version, commitSha, tagObjectSha: record.object.sha }
   }
-  tags.sort((left, right) => compareSemver(left.version, right.version))
-  return tags
 }
 
 function classifyRequiredCi({ sha, checkResult, workflowResult }) {

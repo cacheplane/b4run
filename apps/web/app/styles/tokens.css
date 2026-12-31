@@ -140,6 +140,10 @@
   --header-h: 64px; /* 63px bar + 1px rule; sticky offsets and anchor padding use it */
   --sidebar-width: 232px;
   --toc-width: 192px;
+  --text-docs-title: 46px;
+  --text-docs-intro: 20px;
+  --text-docs-section: 26px;
+  --text-docs-meta: 13px;
   --column-reading: 760px; /* article column: code, tables and cards fill it */
   --prose-max: 70ch; /* text blocks inside that column */
 
@@ -155,6 +159,15 @@
   --control-sm: 32px;
   --control-md: 36px;
   --control-lg: 44px; /* also the minimum touch target below 1024px */
+
+  /* Desktop menu light, from the Workspace horizon with the blue daytime trace. */
+  --menu-night: #5a55b8;
+  --menu-early-morning: #8a5bb0;
+  --menu-sunrise: #e88a4a;
+  --menu-gold: #d9b26a;
+  --menu-day: #3869ff;
+  --menu-sunset: #d9628f;
+  --menu-dusk: #7e54b8;
 
   /* Agent Workspace's own colours, for the redrawn app on the home page only
      (components/home). The site never uses them for itself. */
@@ -178,6 +191,9 @@
 
 @media (max-width: 47.999rem) {
   :root {
+    --text-docs-title: 36px;
+    --text-docs-intro: 18px;
+    --text-docs-section: 24px;
     --text-h1: 36px;
     --text-h2: 26px;
     --text-h3: 20px;

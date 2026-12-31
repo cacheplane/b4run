@@ -46,6 +46,14 @@ const COLUMNS: readonly Column[] = [
     ],
   },
   {
+    heading: "Open source family",
+    items: [
+      { label: "Threadplane", href: "https://threadplane.ai", ctaId: "footer_threadplane" },
+      { label: "Hashbrown", href: "https://hashbrown.dev", ctaId: "footer_hashbrown" },
+      { label: "Pretable", href: "https://pretable.ai", ctaId: "footer_pretable" },
+    ],
+  },
+  {
     heading: "Legal",
     items: [
       { label: "Privacy", href: "/privacy" },
@@ -58,6 +66,20 @@ const COLUMNS: readonly Column[] = [
     ],
   },
 ]
+
+/* Whose the marks on the site are: B4.run's own first, then the others'. The Dropbox
+   sentence stands as it was when it stood alone. */
+const TRADEMARKS = [
+  "B4.run is a trademark of LiveLoveApp, LLC.",
+  "Dropbox is a trademark of Dropbox, Inc. B4.run is not affiliated with Dropbox.",
+  "Claude and Claude Code are trademarks of Anthropic, PBC.",
+  "OpenAI, ChatGPT and Codex are trademarks of OpenAI.",
+  "LangChain, LangGraph and LangSmith are trademarks of LangChain, Inc.",
+  "Mac, macOS, iPhone and App Store are trademarks of Apple Inc.",
+  "Docker is a trademark of Docker, Inc.",
+  "Kubernetes and Helm are trademarks of The Linux Foundation.",
+  "Rust is a trademark of the Rust Foundation.",
+] as const
 
 function FooterLink({ label, href, target, download, ctaId }: LinkItem) {
   return (
@@ -97,14 +119,17 @@ export function Footer() {
         </div>
         <div className={styles.base}>
           <p>{`© ${new Date().getFullYear()} B4.run`}</p>
-          {/* The tagline above names another company's product. */}
-          <p className={styles.notice}>
-            Dropbox is a trademark of Dropbox, Inc. B4.run is not affiliated with Dropbox.
-          </p>
           <p>
-            Built by <SiteLink href="https://liveloveapp.com">LiveLoveApp</SiteLink>
+            <SiteLink href="https://github.com/cacheplane/b4run/blob/main/LICENSE">
+              MIT license
+            </SiteLink>
           </p>
         </div>
+        {/* The tagline names another company's product, and the pages show other owners' marks. */}
+        <p className={styles.legal}>
+          {TRADEMARKS.join(" ")} All other names and logos belong to their owners. B4.run is not
+          affiliated with, or endorsed by, any of them.
+        </p>
       </div>
     </footer>
   )

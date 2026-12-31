@@ -34,7 +34,7 @@ export function DocsPage({ href, Content, promptSlug }: Props) {
           <JsonLd data={breadcrumbJsonLd(seoPage)} />
         </>
       ) : null}
-      <div className="mb-4 flex items-center justify-between gap-4">
+      <div data-docs-toolbar className="flex items-center justify-between gap-2 md:gap-4">
         <DocsBreadcrumb
           href={href}
           {...(api && seoPage ? { crumbs: seoPage.breadcrumbs.slice(1) } : {})}

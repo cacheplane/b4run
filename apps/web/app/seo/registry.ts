@@ -55,7 +55,7 @@ export const DOCS_SEO_ENTRIES = [
     path: "/docs/mental-model",
     title: "Mental Model",
     description:
-      "Understand B4.run's LangGraph meta-framework model: file-system routes, typed tools and state, runtime flow, persistence, and build boundaries.",
+      "Understand how a B4.run app is put together on LangGraph.js: file-system routes, typed tools and state, runtime flow, persistence, and build boundaries.",
     sourcePath: "apps/web/content/docs/mental-model.mdx",
   },
   {
@@ -806,6 +806,7 @@ export const APP_SEO_PAGE: StaticWebSeoPage = {
   routeKind: "page",
   breadcrumbs: [{ label: "Home", href: "/" }, { label: "Agent Workspace" }],
   lastModified: requireValidLastModified(STATIC_LASTMOD, "/app"),
+  socialImage: "/app/opengraph-image",
   sourcePath: "apps/web/app/app/page.tsx",
 }
 export const FRAMEWORK_SEO_PAGE: StaticWebSeoPage = {

@@ -1,3 +1,8 @@
+/* Search supplies its own top inset and covers links scrolling beneath it. */
+.layout > [data-ui="reading-layout"] > aside[data-rail="nav"] {
+  padding-top: 0;
+}
+
 /* Between 768 and 1023px the sidebar would leave the article under 500px, too
    narrow for code and tables, so it waits for 1024px. Below that width the global menu holds the guide. */
 @media (min-width: 48rem) and (max-width: 63.999rem) {
@@ -6,5 +11,132 @@
   }
   .layout > [data-ui="reading-layout"] > aside[data-rail="nav"] {
     display: none;
+  }
+}
+
+/* Align the article tools and outline, leaving the shared blog layout alone. */
+.layout > [data-ui="reading-layout"] > main {
+  padding-top: var(--space-6);
+}
+.layout [data-docs-toolbar] {
+  min-height: var(--control-md);
+  margin-bottom: var(--space-5);
+}
+.layout [data-docs-toolbar] nav,
+.layout :where([data-rail="toc"]) :is(p, a) {
+  font-size: var(--text-docs-meta);
+}
+@media (min-width: 48rem) {
+  .layout [data-page-actions] {
+    gap: 0;
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius-menu);
+  }
+  .layout [data-page-actions] > button {
+    font-size: var(--text-docs-meta);
+    border-radius: var(--radius-menu);
+  }
+  .layout [data-page-actions] > button:last-of-type {
+    border-left: 1px solid var(--color-rule);
+    border-radius: 0 var(--radius-menu) var(--radius-menu) 0;
+  }
+}
+@media (min-width: 80rem) {
+  .layout > [data-ui="reading-layout"] {
+    grid-template-columns: var(--sidebar-width) minmax(0, 1fr) calc(
+        var(--toc-width) +
+        var(--space-14)
+      );
+  }
+  .layout > [data-ui="reading-layout"] > main {
+    max-width: 900px;
+    padding-inline: calc(var(--space-12) + var(--space-1));
+  }
+  .layout > [data-ui="reading-layout"] > aside[data-rail="toc"] {
+    padding-top: var(--space-6);
+  }
+}
+.layout article > h1 {
+  font-size: var(--text-docs-title);
+  line-height: 1.1;
+  letter-spacing: -0.042em;
+  margin-bottom: var(--space-3);
+}
+.layout :where(article) > h1 + p {
+  font-size: var(--text-docs-intro);
+  line-height: 1.52;
+  letter-spacing: -0.012em;
+  color: var(--color-ink-muted);
+  max-width: 100%;
+  margin-bottom: var(--space-6);
+  padding-bottom: var(--space-6);
+  border-bottom: 1px solid var(--color-rule);
+}
+.layout article > :is(h2, [data-heading-row="2"]) {
+  font-size: var(--text-docs-section);
+  letter-spacing: -0.035em;
+  margin-block: var(--space-9) var(--space-4);
+}
+.layout :where([data-rail="toc"]) nav > p {
+  min-height: var(--control-md);
+  padding-inline: 0;
+  margin-bottom: var(--space-2);
+}
+.layout [data-rail="toc"] ul {
+  border-left: 1px solid var(--color-rule);
+}
+.layout [data-rail="toc"] a {
+  border-radius: 0;
+  padding-left: var(--space-4);
+  line-height: 1.35;
+}
+.layout [data-rail="toc"] a[data-level="3"] {
+  padding-left: calc(var(--space-6) + var(--space-1));
+}
+/* Mark the opening section until scrolling activates a heading. */
+.layout [data-rail="toc"] :is(a[aria-current], ul:not(:has([aria-current])) > li:first-child > a) {
+  background: transparent;
+  color: var(--color-ink);
+  border-left: 2px solid var(--color-relay);
+  margin-left: -2px;
+}
+.layout [data-docs-prompt] button:not(:hover) {
+  background: var(--color-page);
+}
+.layout [data-docs-prompt] {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  background: var(--color-surface);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-frame);
+  padding: var(--space-4);
+  margin-block: var(--space-6);
+}
+.layout [data-docs-prompt] > p {
+  font-size: var(--text-small);
+  line-height: 1.55;
+  margin: 0;
+}
+.layout [data-docs-prompt] > span {
+  flex: none;
+}
+.layout [data-docs-prompt] > span > * {
+  margin-bottom: 0;
+}
+@media (max-width: 47.999rem) {
+  .layout > [data-ui="reading-layout"] > main {
+    padding: var(--space-3) var(--space-5) var(--space-8);
+  }
+  .layout [data-docs-toolbar] {
+    margin-bottom: var(--space-4);
+  }
+  .layout [data-docs-prompt] {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-3);
+  }
+  .layout article > :is(h2, [data-heading-row="2"]) {
+    margin-top: calc(var(--space-6) + var(--space-1));
   }
 }

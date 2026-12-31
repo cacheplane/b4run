@@ -30,6 +30,18 @@ describe("desktop docs sidebar groups", () => {
     expect(markup.match(/data-docs-nav-item/g)).toHaveLength(DOCS_PAGES.length)
   })
 
+  it("lists all App pages directly without Framework disclosures", () => {
+    const markup = renderToStaticMarkup(
+      createElement(DocsNavGroups, { pathname: "/docs/app", variant: "sidebar" }),
+    )
+    expect(markup).not.toContain("<details")
+    expect(markup.match(/data-docs-nav-item/g)).toHaveLength(APP_DOCS_PAGES.length)
+    for (const { href } of APP_DOCS_PAGES) expect(markup).toContain(`href="${href}"`)
+    expect(markup).toContain(">Overview<")
+    expect(markup).toContain(">iPhone<")
+    expect(markup).toContain(">B4 agents<")
+  })
+
   it("opens Reference and marks the API index on a package page", () => {
     const markup = renderToStaticMarkup(
       createElement(DocsNavGroups, { pathname: "/docs/api/sdk", variant: "sidebar" }),

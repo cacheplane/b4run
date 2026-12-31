@@ -4,6 +4,7 @@ import { API_REFERENCE_PAGES } from "./api-reference-pages"
 import {
   filterDocsSearchResults,
   flattenDocsSearchIndex,
+  groupedDocsSearch,
   queryVariants,
   queryWords,
 } from "./docs-search-results"
@@ -35,6 +36,21 @@ describe("documentation search index", () => {
       ),
     ).toBe(true)
     expect(all.some((item) => item.href.includes("/~/internal"))).toBe(false)
+  })
+
+  it("gives each area its own five slots without changing its rank order", () => {
+    const results = flattenDocsSearchIndex(DOCS_INDEX)
+    const groups = groupedDocsSearch("agent", results)
+    expect(groups.map((group) => group.label)).toEqual(["Workspace", "Framework"])
+    for (const group of groups) {
+      expect(group.hits).toHaveLength(5)
+      expect(group.hits).toEqual(
+        filterDocsSearchResults(
+          "agent",
+          results.filter((row) => row.area === group.area),
+        ).slice(0, 5),
+      )
+    }
   })
 
   it("contains every registered page in exhaustive registry order", () => {

@@ -6,21 +6,23 @@ import { CodePanel } from "../homepage/CodePanel"
 import { scaffoldTree } from "../homepage/scaffold-tree"
 import { prepareTourCode } from "../homepage/tour/tour-sources"
 import { TOUR_ROOT, tourStops } from "../homepage/tour/tour-stops"
-import { AppStore } from "../phone/AppStore"
+import { PhoneFrame } from "../phone/PhoneFrame"
 import { Button } from "../ui/Button"
 import { CopyCommand } from "../ui/CopyCommand"
 import { SiteLink } from "../ui/SiteLink"
 import { AppDisplay } from "./AppDisplay"
 import { HistoryVisual, PreviewVisual } from "./CapabilityVisuals"
 import { Chapter, ChapterCard, ChapterCards } from "./Chapter"
-import { ARTICLE_COUNT, capabilities, folders, questions, runtimes } from "./copy"
+import { ARTICLE_COUNT, capabilities, folders, questions, reasons, runtimes, why } from "./copy"
 import { filmSource } from "./film-source"
 import { HomebrewInstall } from "./HomebrewInstall"
 import { HomeFilm } from "./HomeFilm"
+import { HubChapter } from "./HubChapter"
 import styles from "./home.module.css"
 import { IphoneChapter } from "./IphoneChapter"
 import { MacChapter } from "./MacChapter"
 import { SyncDemo } from "./SyncDemo"
+import { WHY_SCENES } from "./WhyScenes"
 
 const visuals: Record<(typeof capabilities)[number]["id"], ReactNode> = {
   synced: <SyncDemo />,
@@ -91,6 +93,56 @@ function Hero() {
           <HomebrewInstall />
         </div>
         <p className={styles.requirement}>{REQUIREMENT}</p>
+      </div>
+    </section>
+  )
+}
+
+/** Why, as a grid of claims: the two the owner leads with drawn large over the real app. */
+function Why() {
+  return (
+    <section data-ui="section" aria-labelledby="why-title">
+      <div data-ui="container">
+        <div data-ui="section-heading" data-align="center" className={styles.centred}>
+          <h2 id="why-title">{why.title}</h2>
+        </div>
+        <ul className={styles.why}>
+          {reasons.map(({ id, title, copy, href }) => (
+            <li key={id} data-tile={id}>
+              <a href={href}>
+                {id === "local" || id === "hub" || id === "folders" ? WHY_SCENES[id] : null}
+                <div className={styles.whyCopy}>
+                  <h3>{title}</h3>
+                  <p>{copy}</p>
+                </div>
+                {id === "together" ? (
+                  <span className={styles.whyWindow} aria-hidden="true">
+                    <Image
+                      src="/media/app/mac-clip-together.png"
+                      width={1600}
+                      height={1000}
+                      sizes="(min-width: 48rem) 720px, 100vw"
+                      alt=""
+                    />
+                  </span>
+                ) : null}
+                {id === "anywhere" ? (
+                  <span className={styles.whyPhone} aria-hidden="true">
+                    <PhoneFrame>
+                      <Image
+                        src="/media/app/iphone-clip-answer.png"
+                        width={600}
+                        height={1304}
+                        sizes="180px"
+                        alt=""
+                      />
+                    </PhoneFrame>
+                  </span>
+                ) : null}
+              </a>
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   )
@@ -181,63 +233,6 @@ async function BuildYourOwn() {
   )
 }
 
-function HowItWorks() {
-  return (
-    <section data-ui="section" aria-labelledby="how-title">
-      <div data-ui="container">
-        <div data-ui="section-heading" data-align="center" className={styles.centred}>
-          <h2 id="how-title">Your Mac does the work.</h2>
-          <p>Keep it awake and your agents keep running, even with the window closed.</p>
-        </div>
-        <ol className={styles.how}>
-          <li>
-            <div className={styles.art}>
-              <svg viewBox="0 0 128 88" aria-hidden="true">
-                <rect x="12" y="8" width="104" height="68" rx="8" />
-                <path d="M44 8v68M4 84h120" />
-                <path d="M20 24h16M20 34h12M20 44h14M54 24h34M54 34h50M54 44h42" data-soft="" />
-                <rect x="54" y="56" width="50" height="10" rx="5" data-fill="" />
-              </svg>
-            </div>
-            <h3>Your Mac runs the agents</h3>
-            <p>Codex, Claude Code and your B4 agents work in your folders.</p>
-          </li>
-          <li>
-            <div className={styles.art}>
-              <svg viewBox="0 0 128 88" aria-hidden="true">
-                <rect x="20" y="10" width="88" height="20" rx="6" />
-                <rect x="20" y="34" width="88" height="20" rx="6" />
-                <rect x="20" y="58" width="88" height="20" rx="6" />
-                <path d="M46 20h40M46 44h50M46 68h34" data-soft="" />
-                <circle cx="33" cy="20" r="4" data-fill="" />
-                <circle cx="33" cy="44" r="4" data-fill="" />
-                <circle cx="33" cy="68" r="4" data-fill="" />
-              </svg>
-            </div>
-            <h3>The hub stores and relays</h3>
-            <p>It keeps conversations and project snapshots. It never runs an agent.</p>
-          </li>
-          <li>
-            <div className={styles.art}>
-              <svg viewBox="0 0 128 88" aria-hidden="true">
-                <rect x="42" y="4" width="44" height="80" rx="10" />
-                <path d="M52 20h24M52 30h18" data-soft="" />
-                <rect x="50" y="40" width="28" height="22" rx="5" />
-                <rect x="54" y="52" width="14" height="6" rx="3" data-fill="" />
-                <path d="M58 76h12" data-soft="" />
-              </svg>
-            </div>
-            <h3>Your phone shows and answers</h3>
-            <p>
-              An iPhone app, on the <AppStore />, to read threads and send your answers.
-            </p>
-          </li>
-        </ol>
-      </div>
-    </section>
-  )
-}
-
 function Questions() {
   return (
     <section data-ui="section" aria-labelledby="questions-title">
@@ -263,26 +258,42 @@ function Questions() {
   )
 }
 
+/** The newest post large and dark, the two before it beside it. A release's version is its picture. */
 function RecentArticles() {
   return (
     <section data-ui="section" aria-labelledby="articles-title">
-      <div data-ui="container" className={styles.split}>
-        <div data-ui="section-heading">
+      <div data-ui="container">
+        <div data-ui="section-heading" className={styles.postsHeading}>
           <h2 id="articles-title">Notes from building it.</h2>
           <SiteLink href="/blog" data-ui="text-link">
             All articles
           </SiteLink>
         </div>
-        <ul data-ui="rows" className={styles.articles}>
+        <ul className={styles.posts}>
           {getAllPosts()
             .slice(0, ARTICLE_COUNT)
-            .map((post) => (
+            .map((post, index) => (
               <li key={post.slug}>
-                <h3>
-                  <SiteLink href={`/blog/${encodeURIComponent(post.slug)}`}>{post.title}</SiteLink>
-                </h3>
-                <p>{post.description}</p>
-                <time dateTime={post.date}>{formatPostDate(post.date)}</time>
+                <SiteLink href={`/blog/${encodeURIComponent(post.slug)}`}>
+                  <div className={styles.postTop}>
+                    {post.type === "release" ? (
+                      <span className={styles.postKind}>Release</span>
+                    ) : null}
+                    {index === 0 && post.version ? (
+                      <span className={styles.postVersion} aria-hidden="true">
+                        {post.version.split(".").slice(0, 2).join(".")}
+                      </span>
+                    ) : null}
+                  </div>
+                  <div>
+                    <h3>{post.title}</h3>
+                    {index === 0 ? <p>{post.description}</p> : null}
+                    <p className={styles.postMeta}>
+                      <time dateTime={post.date}>{formatPostDate(post.date)}</time>
+                      {` · ${post.readingTimeMinutes} min read`}
+                    </p>
+                  </div>
+                </SiteLink>
               </li>
             ))}
         </ul>
@@ -330,12 +341,13 @@ export async function Home() {
           <p className={styles.hubNote}>Self-host your hub · MIT-licensed framework</p>
         </div>
       </section>
-      <FolderChapter />
-      <IphoneChapter />
+      <Why />
       <MacChapter />
+      <IphoneChapter />
+      <HubChapter />
+      <FolderChapter />
       <BringYourAgents />
       {await BuildYourOwn()}
-      <HowItWorks />
       <Questions />
       <RecentArticles />
       <Closing />

@@ -2,9 +2,10 @@
 
 import { useEffect, useRef } from "react"
 import { Icon } from "../ui/Icon"
-import { DOCS_AREAS, docsArea } from "./doc-sections"
+import { docsArea } from "./doc-sections"
+import styles from "./docs-sidebar.module.css"
 import { IntentLink } from "./IntentLink"
-import { type DocsNavSection, navFor, sidebarLabel } from "./nav"
+import { APP_DOCS_PAGES, DOCS_NAV, type DocsNavSection, sidebarLabel } from "./nav"
 
 /** The nav row for this page: its own, or the API index for a package page. */
 function currentFor(href: string, pathname: string): "page" | "true" | undefined {
@@ -17,12 +18,16 @@ export interface DocsNavSectionGroup {
   readonly sections: readonly DocsNavSection[]
 }
 
-interface Props {
-  readonly groups?: readonly DocsNavSectionGroup[]
-  readonly pathname: string
-  /** `sidebar`: the sticky rail; `menu`: the mobile menu sheet. Rows are sized in ui.css. */
-  readonly variant: "sidebar" | "menu"
-  readonly onNavigate?: () => void
+type Props = { readonly pathname: string } & (
+  | { variant: "sidebar"; groups?: never; onNavigate?: never }
+  | { variant: "menu"; groups: readonly DocsNavSectionGroup[]; onNavigate: () => void }
+)
+
+const workspaceLabels: Record<string, string> = {
+  "/docs/app": "Overview",
+  "/docs/app/iphone": "iPhone",
+  "/docs/app/accounts-and-data": "Accounts, privacy & sync",
+  "/docs/app/b4-agents": "B4 agents",
 }
 
 /** Scroll `item` into the middle third of its scrolling ancestor, if it is out of view. */
@@ -31,13 +36,15 @@ function revealInScroller(item: HTMLElement) {
   if (!scroller) return
   const view = scroller.getBoundingClientRect()
   const box = item.getBoundingClientRect()
-  if (box.top >= view.top && box.bottom <= view.bottom) return
-  scroller.scrollTop += box.top - view.top - view.height / 3
+  const search = scroller.querySelector("[data-sidebar-search]")
+  const top = search?.getBoundingClientRect().bottom ?? view.top
+  if (box.top >= top && box.bottom <= view.bottom) return
+  scroller.scrollTop += box.top - Math.max(top, view.top + view.height / 3)
 }
 
 /**
- * The documentation nav as native disclosures, one per section, with only the
- * current page's section open. Native `<details>` works without JavaScript.
+ * Workspace pages are direct sidebar links. Native disclosures open the
+ * current page's section and remain usable without JavaScript.
  */
 export function DocsNavGroups({ pathname, variant, onNavigate, groups }: Props) {
   const navRef = useRef<HTMLElement>(null)
@@ -57,19 +64,51 @@ export function DocsNavGroups({ pathname, variant, onNavigate, groups }: Props) 
   }, [pathname, variant])
 
   const area = docsArea(pathname)
-  const areas =
-    groups ??
-    DOCS_AREAS.filter(({ id }) => area === null || id === area).map(({ id, label }) => ({
-      label,
-      sections: navFor(id),
-    }))
+  const areas = groups ?? (area === "app" ? [] : [{ label: "Framework", sections: DOCS_NAV }])
   const currentForPage = (href: string) =>
     variant === "menu" ? (href === pathname ? "page" : undefined) : currentFor(href, pathname)
   return (
-    <nav ref={navRef} aria-label="Documentation" className="mt-4 space-y-1">
+    <nav
+      ref={navRef}
+      aria-label="Documentation"
+      className={variant === "menu" ? "mt-4 space-y-1" : styles.navigation}
+    >
+      {variant === "sidebar" && area !== "framework" && (
+        <div>
+          {!area && (
+            <p className={styles.heading}>
+              <Icon name="window" />
+              Workspace
+            </p>
+          )}
+          <ul>
+            {APP_DOCS_PAGES.map(({ href, label }) => (
+              <li key={href}>
+                <IntentLink
+                  href={href}
+                  aria-current={currentForPage(href)}
+                  data-docs-nav-item=""
+                  data-ui="nav-item"
+                >
+                  {workspaceLabels[href] ?? label}
+                </IntentLink>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
       {areas.map(({ label, sections }) => (
-        <div key={label} className="space-y-1">
-          {area && !groups ? null : <p className="px-3 pt-4 text-small text-ink-muted">{label}</p>}
+        <div key={label} className={variant === "menu" ? "space-y-1" : styles.framework}>
+          {variant === "menu" ? (
+            <p className="px-3 pt-4 text-small text-ink-muted">{label}</p>
+          ) : (
+            !area && (
+              <p className={styles.heading}>
+                <Icon name="code" />
+                {label}
+              </p>
+            )
+          )}
           {sections.map((section) => {
             const activeSection = section.items.some((item) => currentForPage(item.href))
             return (

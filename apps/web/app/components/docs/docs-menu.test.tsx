@@ -24,6 +24,7 @@ afterEach(async () => {
 describe("docs layout", () => {
   it("leaves mobile navigation to the global menu and retains the no-script fallback", () => {
     const html = renderToStaticMarkup(<DocsLayout>page</DocsLayout>)
+    expect(html).toContain("Documentation audience")
     expect(html).not.toContain("data-docs-menu")
     expect(html).toContain("data-docs-noscript-nav")
     expect(html.match(/data-docs-search-trigger/g)).toHaveLength(1)

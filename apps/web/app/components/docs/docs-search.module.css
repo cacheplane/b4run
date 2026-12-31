@@ -11,25 +11,100 @@
     calc(var(--visible-bottom, 0px) + var(--inset));
 }
 .panel {
+  position: relative;
   display: flex;
   flex-direction: column;
   width: 100%;
   max-height: min(100%, 720px);
+}
+.content {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-radius: var(--radius-card);
   overflow: hidden;
 }
-.panel > * {
+.content > * {
   flex-shrink: 0;
 }
 /* The results give way, never the field above them. */
 .results {
   flex: 0 1 auto;
   min-height: 0;
+  max-height: min(440px, 52dvh);
   padding-block: var(--space-2);
+  scroll-padding-block-start: var(--space-10);
   overflow-y: auto;
   overscroll-behavior: contain;
 }
 .results:empty {
   display: none;
+}
+.group {
+  position: sticky;
+  top: calc(-1 * var(--space-2));
+  background: var(--color-page);
+  padding: var(--space-2) var(--space-5);
+  color: var(--color-ink-muted);
+  font-size: var(--text-micro);
+  font-weight: 600;
+}
+.option,
+.line,
+.footer {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.option {
+  min-height: var(--control-lg);
+  padding: var(--space-2) var(--space-3);
+  cursor: pointer;
+}
+.line {
+  justify-content: space-between;
+}
+.context,
+.footer {
+  color: var(--color-ink-muted);
+  font-size: var(--text-micro);
+}
+.context {
+  max-width: 40%;
+  flex-shrink: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.match {
+  background: transparent;
+  color: inherit;
+  text-decoration: underline var(--color-relay) 2px;
+  text-underline-offset: 3px;
+}
+.footer {
+  border-top: 1px solid var(--color-rule);
+  padding: var(--space-3) var(--space-5);
+  gap: var(--space-4);
+}
+.footer > :last-child {
+  margin-left: auto;
+}
+@media (max-width: 47.999rem), (max-height: 32rem) {
+  .footer,
+  .enter {
+    display: none;
+  }
+  .results {
+    max-height: none;
+  }
+  .line {
+    display: grid;
+    gap: 0;
+  }
+  .context {
+    max-width: 100%;
+  }
 }
 /* From a tablet up the panel hangs lower, unless the window is short. */
 @media (min-width: 48rem) {
@@ -37,12 +112,10 @@
     --top: clamp(var(--space-4), 100dvh - 480px, 12vh);
   }
 }
-/* iOS zooms the page into a field set below 16px, and an iPad is wide. */
+
 @media (pointer: coarse) {
-  .dialog select {
-    font-size: var(--text-body-docs);
-  }
   /* No keyboard to press the shortcut or Escape on. */
+  .footer,
   .hint,
   .escape {
     display: none;
@@ -60,4 +133,7 @@
     outline: 2px solid Highlight;
     outline-offset: -2px;
   }
+}
+.option[aria-selected="false"] .enter {
+  visibility: hidden;
 }

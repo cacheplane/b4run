@@ -13,9 +13,10 @@ import {
 } from "react"
 import { track } from "../../lib/analytics/client"
 import { SIGNAL_EVENTS } from "../../lib/analytics/events"
+import { SurfaceGlow } from "../SurfaceGlow"
 import { Icon } from "../ui/Icon"
 import { useDialogViewport } from "../use-dialog-viewport"
-import { DOCS_AREAS, type DocsArea, docsArea } from "./doc-sections"
+
 import styles from "./docs-search.module.css"
 import {
   isTypingTarget,
@@ -23,12 +24,7 @@ import {
   OPEN_DOCS_SEARCH_EVENT,
   openDocsSearch,
 } from "./docs-search-events"
-import {
-  type DocsSearchHit,
-  type DocsSearchResult,
-  filterDocsSearchResults,
-  resultsForArea,
-} from "./docs-search-results"
+import { type DocsSearchHit, type DocsSearchResult, groupedDocsSearch } from "./docs-search-results"
 
 type IndexState =
   | { readonly status: "idle" | "loading" | "error" }
@@ -115,8 +111,16 @@ function ResultBody({ hit }: { readonly hit: DocsSearchHit }) {
   return null
 }
 
-function areaLabel(scope: DocsArea | "all"): string {
-  return DOCS_AREAS.find(({ id }) => id === scope)?.label ?? "all docs"
+function SearchTitle({ title, query }: { title: string; query: string }) {
+  const at = title.toLowerCase().indexOf(query.toLowerCase())
+  if (!query || at < 0) return title
+  return (
+    <>
+      {title.slice(0, at)}
+      <mark className={styles.match}>{title.slice(at, at + query.length)}</mark>
+      {title.slice(at + query.length)}
+    </>
+  )
 }
 
 function resultCount(count: number): string {
@@ -133,7 +137,6 @@ export function DocsSearch() {
   const router = useRouter()
   const pathname = usePathname()
   const [open, setOpen] = useState(false)
-  const [scope, setScope] = useState<DocsArea | "all">(docsArea(pathname) ?? "all")
   const [query, setQuery] = useState("")
   const [active, setActive] = useState(0)
   const [index, setIndex] = useState<IndexState>({ status: "idle" })
@@ -147,25 +150,11 @@ export function DocsSearch() {
   const listId = `${baseId}-results`
   const optionId = (i: number) => `${baseId}-option-${i}`
 
-  const results = useMemo<readonly DocsSearchHit[]>(
-    () =>
-      index.status === "ready"
-        ? filterDocsSearchResults(query, resultsForArea(index.results, scope))
-        : [],
-    [index, query, scope],
+  const groups = useMemo(
+    () => (index.status === "ready" ? groupedDocsSearch(query, index.results) : []),
+    [index, query],
   )
-
-  // A search kept to one audience that finds nothing, or only some of the words,
-  // offers the other audience's full matches.
-  const elsewhere = useMemo(() => {
-    if (index.status !== "ready" || scope === "all" || !query.trim()) return null
-    if (results.length > 0 && !results[0]?.partial) return null
-    const other = DOCS_AREAS.find(({ id }) => id !== scope)
-    if (!other) return null
-    const hits = filterDocsSearchResults(query, resultsForArea(index.results, other.id))
-    if (hits.length === 0 || (results.length > 0 && hits[0]?.partial)) return null
-    return { ...other, count: hits.length }
-  }, [index, query, results, scope])
+  const results = groups.flatMap((group) => group.hits)
 
   const load = useCallback(() => {
     setIndex((current) =>
@@ -251,8 +240,9 @@ export function DocsSearch() {
 
   // A completed navigation (including browser back) closes the dialog.
   useEffect(() => {
+    if (!pathname) return
+    setQuery("")
     setOpen(false)
-    setScope(docsArea(pathname) ?? "all")
     setActive(0)
   }, [pathname])
 
@@ -288,11 +278,8 @@ export function DocsSearch() {
         : !trimmed
           ? ""
           : results.length === 0
-            ? `No results for “${trimmed}”${elsewhere ? ` in ${areaLabel(scope)}` : ""}`
+            ? `No results for “${trimmed}”`
             : resultCount(results.length)
-  const elsewhereLabel = elsewhere
-    ? `Show ${resultCount(elsewhere.count)} in ${elsewhere.label}`
-    : ""
 
   const activeHit = results[active]
 
@@ -322,150 +309,142 @@ export function DocsSearch() {
     >
       {/* The scrim and the panel are styled by ui.css ([data-docs-search-dialog]). */}
       <div className={styles.panel}>
-        <div className="flex items-center gap-3 border-b border-rule px-5 py-1">
-          <Icon name="search" className="text-ink-muted" />
-          <input
-            ref={inputRef}
-            type="text"
-            role="combobox"
-            aria-label="Search docs"
-            aria-expanded={results.length > 0}
-            aria-controls={listId}
-            aria-autocomplete="list"
-            {...(activeHit ? { "aria-activedescendant": optionId(active) } : {})}
-            autoComplete="off"
-            spellCheck={false}
-            enterKeyHint="go"
-            value={query}
-            onChange={(event) => {
-              setQuery(event.target.value)
-              setActive(0)
-            }}
-            onKeyDown={onInputKey}
-            placeholder="Search docs"
-            className="min-h-11 min-w-0 flex-1 bg-transparent text-ink placeholder:text-ink-muted text-body-docs"
-          />
-          <button
-            type="button"
-            onClick={close}
-            aria-label="Close search"
-            data-ui="kbd"
-            className={`${styles.escape} max-md:hidden`}
-          >
-            ESC
-          </button>
-          {/* A phone or tablet has no Escape key to name. */}
-          <button
-            type="button"
-            onClick={close}
-            aria-label="Close search"
-            data-ui="icon-button"
-            className={`${styles.close} -mr-3 md:hidden`}
-          >
-            <Icon name="close" />
-          </button>
-        </div>
-
-        <label className="flex items-center gap-3 px-5 pt-3 pb-1 text-small text-ink-muted">
-          Search in
-          <span data-ui="select">
-            <select
-              aria-label="Search audience"
-              value={scope}
+        <div className={styles.content}>
+          <div className="flex items-center gap-3 border-b border-rule px-5 py-2">
+            <Icon name="search" className="text-ink-muted" />
+            <input
+              ref={inputRef}
+              type="text"
+              role="combobox"
+              aria-label="Search docs"
+              aria-expanded={results.length > 0}
+              aria-controls={listId}
+              aria-autocomplete="list"
+              {...(activeHit ? { "aria-activedescendant": optionId(active) } : {})}
+              autoComplete="off"
+              spellCheck={false}
+              enterKeyHint="go"
+              value={query}
               onChange={(event) => {
-                setScope(event.target.value as DocsArea | "all")
+                setQuery(event.target.value)
                 setActive(0)
               }}
-            >
-              <option value="app">App</option>
-              <option value="framework">Framework</option>
-              <option value="all">All docs</option>
-            </select>
-            <Icon name="chevronRight" />
-          </span>
-        </label>
-        <p role="status" aria-live="polite" className="sr-only" data-docs-search-status>
-          {elsewhereLabel ? `${status}. ${elsewhereLabel}.` : status}
-        </p>
-        {index.status === "ready" ? null : (
-          <p aria-hidden className="px-4 py-6 text-small text-ink-muted text-center">
-            {index.status === "error" ? status : "Loading search…"}
-          </p>
-        )}
-        {index.status === "error" ? (
-          <div className="pb-4 text-center">
+              onKeyDown={onInputKey}
+              placeholder="Search docs"
+              className="min-h-11 min-w-0 flex-1 bg-transparent text-ink placeholder:text-ink-muted text-body"
+            />
             <button
               type="button"
-              onClick={load}
-              className="text-small text-ink underline underline-offset-2"
+              onClick={close}
+              aria-label="Close search"
+              data-ui="kbd"
+              className={`${styles.escape} max-md:hidden`}
             >
-              Try again
+              Esc
+            </button>
+            {/* A phone or tablet has no Escape key to name. */}
+            <button
+              type="button"
+              onClick={close}
+              aria-label="Close search"
+              data-ui="icon-button"
+              className={`${styles.close} -mr-3 md:hidden`}
+            >
+              <Icon name="close" />
             </button>
           </div>
-        ) : null}
-        {index.status === "ready" && trimmed && results.length === 0 ? (
-          <p
-            aria-hidden
-            className={`px-4 pt-6 text-small text-ink-muted text-center ${elsewhere ? "pb-1" : "pb-6"}`}
-          >
+
+          <p role="status" aria-live="polite" className="sr-only" data-docs-search-status>
             {status}
           </p>
-        ) : null}
-        {elsewhere ? (
-          <button
-            type="button"
-            data-search-elsewhere
-            onClick={() => {
-              setScope(elsewhere.id)
-              setActive(0)
-              inputRef.current?.focus()
-            }}
-            className={`flex min-h-11 items-center px-5 text-left text-small font-semibold text-ink underline underline-offset-4 decoration-rule-strong hover:decoration-ink ${results.length === 0 ? "mb-4 justify-center" : ""}`}
-          >
-            {elsewhereLabel}
-          </button>
-        ) : null}
-
-        <div
-          ref={listRef}
-          id={listId}
-          role="listbox"
-          aria-label="Search results"
-          className={styles.results}
-        >
-          {results.map((hit, i) => {
-            const selected = i === active
-            return (
-              // Options are never focused: the combobox input keeps focus and
-              // points at the active option with aria-activedescendant.
-              // biome-ignore lint/a11y/useFocusableInteractive: activedescendant pattern
-              // biome-ignore lint/a11y/useKeyWithClickEvents: chosen with arrow keys and Enter in the input
-              <div
-                key={hit.key}
-                id={optionId(i)}
-                role="option"
-                aria-selected={selected}
-                data-active={selected}
-                onMouseMove={() => {
-                  if (!selected) setActive(i)
-                }}
-                onClick={() => navigate(hit.href)}
-                className="cursor-pointer px-3 py-2"
+          {index.status === "ready" ? null : (
+            <p aria-hidden className="px-4 py-6 text-small text-ink-muted text-center">
+              {index.status === "error" ? status : "Loading search…"}
+            </p>
+          )}
+          {index.status === "error" ? (
+            <div className="pb-4 text-center">
+              <button
+                type="button"
+                onClick={load}
+                className="text-small text-ink underline underline-offset-2"
               >
-                <span className="block whitespace-nowrap text-micro text-ink-muted">
-                  {(hit.area ?? docsArea(hit.href)) === "app" ? "App" : "Framework"} · {hit.section}
-                </span>
-                <span className="block text-small font-semibold text-ink">
-                  {hit.heading ? hit.heading.text : hit.title}
-                </span>
-                {hit.heading ? (
-                  <span className="block text-micro text-ink-muted truncate">in {hit.title}</span>
-                ) : null}
-                <ResultBody hit={hit} />
+                Try again
+              </button>
+            </div>
+          ) : null}
+          {index.status === "ready" && trimmed && results.length === 0 ? (
+            <p aria-hidden className="px-4 py-6 text-small text-ink-muted text-center">
+              {status}
+            </p>
+          ) : null}
+          <div
+            ref={listRef}
+            id={listId}
+            role="listbox"
+            aria-label="Search results"
+            className={styles.results}
+          >
+            {groups.map(({ area, label, hits }) => (
+              // biome-ignore lint/a11y/useSemanticElements: ARIA listbox option group, not a set of form fields.
+              <div key={area} role="group" aria-labelledby={`${baseId}-${area}`}>
+                <div className={styles.group} id={`${baseId}-${area}`}>
+                  {label}
+                </div>
+                {hits.map((hit) => {
+                  const i = results.indexOf(hit)
+                  const selected = i === active
+                  return (
+                    // Options are never focused: the combobox input keeps focus and
+                    // points at the active option with aria-activedescendant.
+                    // biome-ignore lint/a11y/useFocusableInteractive: activedescendant pattern
+                    // biome-ignore lint/a11y/useKeyWithClickEvents: chosen with arrow keys and Enter in the input
+                    <div
+                      key={hit.key}
+                      id={optionId(i)}
+                      role="option"
+                      aria-selected={selected}
+                      data-active={selected}
+                      onMouseMove={() => {
+                        if (!selected) setActive(i)
+                      }}
+                      onClick={() => navigate(hit.href)}
+                      className={styles.option}
+                    >
+                      <Icon name={hit.heading ? "hash" : area === "app" ? "window" : "code"} />
+                      <div className="min-w-0 flex-1">
+                        <div className={styles.line}>
+                          <span className="text-small font-semibold text-ink truncate">
+                            <SearchTitle title={hit.heading?.text ?? hit.title} query={trimmed} />
+                          </span>
+                          <span className={styles.context}>
+                            {hit.heading ? hit.title : hit.section}
+                          </span>
+                        </div>
+                        <ResultBody hit={hit} />
+                      </div>
+                      <span aria-hidden="true" className={styles.enter}>
+                        ↵
+                      </span>
+                    </div>
+                  )
+                })}
               </div>
-            )
-          })}
+            ))}
+          </div>
+          {results.length > 0 && (
+            <div className={styles.footer} aria-hidden="true">
+              <span>
+                <kbd data-ui="kbd">↑</kbd> <kbd data-ui="kbd">↓</kbd> Navigate
+              </span>
+              <span>
+                <kbd data-ui="kbd">↵</kbd> Open
+              </span>
+              <span>{results.length} shown</span>
+            </div>
+          )}
         </div>
+        {open && <SurfaceGlow surface="search" />}
       </div>
     </dialog>
   )

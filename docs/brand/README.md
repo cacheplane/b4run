@@ -64,8 +64,8 @@ cp "$kit/kit.zip" "$zip"
 
 - [1280×640 PNG](./b4-repository-social.png): ready for repository and social sharing.
 - [Editable SVG](./b4-repository-social.svg): supplied wordmark geometry and the
-  framework headline. It still uses the Paper Relay colors and Inter. Install the
-  checked-in Inter font when editing.
+  framework headline, in Hanken Grotesk on the site's white page. Install the
+  checked-in Hanken Grotesk font when editing.
 
 Regenerate from the repository root with installed dependencies:
 
@@ -73,7 +73,8 @@ Regenerate from the repository root with installed dependencies:
 node apps/web/scripts/export-repository-social.mjs
 ```
 
-The renderer uses the checked-in Inter fonts through an isolated font configuration.
+The PNG is drawn by the renderer the site's social cards use, with the checked-in
+Hanken Grotesk font embedded, so it does not depend on installed fonts.
 The assets are committed here; GitHub's repository social-preview setting is a
 separate upload in repository settings. This script does not change that setting.
 

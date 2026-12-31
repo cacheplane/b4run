@@ -410,8 +410,9 @@ export function openImageRegistryReader(
 export function openImageRegistry(options: ImageRegistryOptions): ImageRegistry {
   mkdirSync(dirname(options.path), { recursive: true })
   const db = new DatabaseSync(options.path)
-  db.exec("PRAGMA journal_mode = WAL")
+  // Opening the WAL can itself contend with another worker recovering the registry.
   db.exec("PRAGMA busy_timeout = 5000")
+  db.exec("PRAGMA journal_mode = WAL")
   // The version first: a registry a newer factory wrote is refused before this one creates
   // its own tables or indexes in it.
   const found = checkedSchemaVersion(db)

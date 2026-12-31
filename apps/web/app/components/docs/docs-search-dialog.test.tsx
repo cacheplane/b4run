@@ -135,70 +135,41 @@ async function key(target: EventTarget, init: KeyboardEventInit) {
 
 describe("docs search dialog", () => {
   it.each(["/docs/app/install", "/docs/retry", "/docs"])(
-    "defaults search scope from %s and lets readers search both audiences",
+    "shows both groups from %s and navigates across them without switching scope",
     async (path) => {
       pathname = path
       const container = await render()
       await openFromTrigger(container)
-      const select = dialog()?.querySelector<HTMLSelectElement>(
-        'select[aria-label="Search audience"]',
-      )
-      expect(select?.value).toBe(
-        path === "/docs" ? "all" : path.startsWith("/docs/app/") ? "app" : "framework",
-      )
       await type("retry")
-      const before = options()
-        .map((option) => option.textContent)
-        .join(" ")
-      if (path !== "/docs")
-        expect(before.includes("Retry an app connection")).toBe(path.startsWith("/docs/app/"))
-      await act(async () => {
-        if (!select) throw new Error("missing audience control")
-        select.value = "all"
-        select.dispatchEvent(new Event("change", { bubbles: true }))
-      })
+      expect(dialog()?.querySelector("select")).toBeNull()
+      const groups = [...(dialog()?.querySelectorAll('[role="group"]') ?? [])]
       expect(
-        options()
-          .map((option) => option.textContent)
-          .join(" "),
-      ).toContain("Retry an app connection")
-      expect(
-        options()
-          .map((option) => option.textContent)
-          .join(" "),
-      ).toContain("Framework")
+        groups.map(
+          (group) =>
+            document.getElementById(group.getAttribute("aria-labelledby") ?? "")?.textContent,
+        ),
+      ).toEqual(["Workspace", "Framework"])
+      expect(options()[0]?.textContent).toContain("Retry an app connection")
+      const field = input() as HTMLInputElement
+      await key(field, { key: "ArrowDown" })
+      expect(field.getAttribute("aria-activedescendant")).toBe(
+        groups[1]?.querySelector('[role="option"]')?.id,
+      )
+      await key(field, { key: "Enter" })
+      expect(push).toHaveBeenCalledWith("/docs/retry")
     },
   )
 
-  it("offers the other audience's matches when a scoped search finds nothing", async () => {
+  it("omits empty groups and presents full matches before falling back to partial ones", async () => {
     const container = await render()
     await openFromTrigger(container)
-    const elsewhere = () =>
-      dialog()?.querySelector<HTMLButtonElement>("[data-search-elsewhere]") ?? null
     await type("backoff")
-    expect(elsewhere()).toBeNull()
-
-    await type("connection")
-    expect(options()).toHaveLength(0)
-    expect(status()).toBe("No results for “connection” in Framework. Show 1 result in App.")
-    expect(elsewhere()?.textContent).toBe("Show 1 result in App")
-    await act(async () => elsewhere()?.click())
-    expect(dialog()?.querySelector("select")?.value).toBe("app")
-    expect(options().map((option) => option.textContent)).toEqual([
-      expect.stringContaining("Retry an app connection"),
-    ])
-    expect(elsewhere()).toBeNull()
-    expect(document.activeElement).toBe(input())
-  })
-
-  it("prefers the other audience's full match over a partial one here", async () => {
-    const container = await render()
-    await openFromTrigger(container)
+    expect(dialog()?.querySelectorAll('[role="group"]')).toHaveLength(1)
+    expect(dialog()?.querySelector('[role="group"]')?.textContent).toContain("Framework")
     await type("retry connection")
-    expect(options().length).toBeGreaterThan(0)
-    expect(dialog()?.querySelector("[data-search-elsewhere]")?.textContent).toBe(
-      "Show 1 result in App",
-    )
+    expect(options()).toHaveLength(1)
+    expect(options()[0]?.textContent).toContain("Retry an app connection")
+    expect(status()).toBe("1 result")
   })
 
   it("keeps to the part of the screen a phone keyboard leaves visible", async () => {

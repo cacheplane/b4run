@@ -21,6 +21,7 @@ import {
   classifyProductionEvent,
   createProductionInventoryReader,
   NON_RELEASE_CONTENT_PATHS,
+  observeDurableSmokeReceipts,
   observeProductionCandidate,
   resolveProductionCandidate,
   validateProductionAuditRun,
@@ -6835,9 +6836,8 @@ test("direct observation cannot prepare the held incident without its committed 
   assert.ok(diagnostics.some((entry) => entry.code === "TAGGED_0153_RECOVERY_PENDING"))
 })
 
-// Record groups without wall-clock assertions. Let the first read in each pair
-// finish last so a premature third read or completion-order output is visible.
-function trackRegistryReads(read) {
+// Finish the first read last to expose early starts and completion-order output.
+function trackReadGroups(read) {
   const groups = []
   let active = 0
   return {
@@ -6857,6 +6857,87 @@ function trackRegistryReads(read) {
     },
   }
 }
+
+test("smoke receipt reads pair only for verified immutable publications and drain before failure", async () => {
+  for (const mode of ["published", "corrupt", "rejected", "drift", "draft", "direct", "unbound"]) {
+    const fixture =
+      mode === "draft"
+        ? smokeCompletedReleaseFixture()
+        : mode === "unbound"
+          ? npmCompletedReleaseFixture({ smokeReceiptCount: 5 })
+          : auditedReleaseFixture()
+    if (mode === "unbound") Object.assign(fixture.release, { draft: false, immutable: true })
+    if (mode === "drift")
+      fixture.assets.find((a) => a.id === 3_004).digest = `sha256:${"f".repeat(64)}`
+    const base = releaseFixtureReader(fixture)
+    const completed = []
+    const reads = trackReadGroups(async (input) => {
+      const id = Number(input.assetId)
+      completed.push(id)
+      const bytes = fixture.bytesById.get(id)
+      assert.equal(input.maximumBytes, bytes.length)
+      if (id === 3_001 && mode === "rejected") throw new Error("receipt unavailable")
+      if (id === 3_000 && mode === "corrupt")
+        return binary("release-asset-download", Buffer.alloc(bytes.length))
+      return base.downloadReleaseAsset(input)
+    })
+    const github = {
+      ...base,
+      downloadReleaseAsset: (input) =>
+        Number(input.assetId) >= 3_000 ? reads.run(input) : base.downloadReleaseAsset(input),
+      getActionsRunAttempt(input) {
+        if (Number(input.runId) === 400) assert.equal(completed.length, 5)
+        return input.runId === fixture.run?.id
+          ? present("actions-run-attempt", fixture.run)
+          : base.getActionsRunAttempt(input)
+      },
+      listActionsRunJobs: (input) =>
+        input.runId === fixture.run?.id
+          ? present("actions-run-jobs", fixture.jobs)
+          : base.listActionsRunJobs(input),
+    }
+    if (mode === "direct") {
+      const result = await observeDurableSmokeReceipts({
+        marker: fixture.marker,
+        candidate: candidate(),
+        github,
+        rawAssets: fixture.assets,
+      })
+      assert.equal(result.smokes.length, 5)
+      assert.deepEqual(reads.groups, [1, 1, 1, 1, 1])
+      continue
+    }
+    const { observation, diagnostics } = await observeProductionCandidate({
+      terminalRecordRef: "HEAD",
+      candidate: candidate(),
+      inventory: inventory(),
+      marker: MARKER,
+      git: gitReader(),
+      github,
+      ...publishedNpmFixture(fixture.manifest),
+      attestations: attestationVerifier([]),
+    })
+    if (mode === "corrupt" || mode === "rejected" || mode === "drift") {
+      assert.deepEqual(completed, mode === "drift" ? [] : [3_001, 3_000], mode)
+      assert.equal(observation.release.status, "ambiguous")
+      const code = mode === "drift" ? "SMOKE_RECEIPT_SET_MISMATCH" : "SMOKE_RECEIPT_UNREADABLE"
+      assert.ok(
+        diagnostics.some((d) => d.code === code),
+        mode,
+      )
+    } else {
+      assert.deepEqual(diagnostics, [], mode)
+      assert.deepEqual(reads.groups, mode === "published" ? [2, 2, 1] : [1, 1, 1, 1, 1], mode)
+      if (mode === "published") {
+        assert.deepEqual(completed, [3_001, 3_000, 3_003, 3_002, 3_004])
+        assert.deepEqual(
+          observation.smokes.map((s) => s.name),
+          REQUIRED_RELEASE_SMOKE_LANES,
+        )
+      }
+    }
+  }
+})
 
 test("immutable publication requires one fresh, exact audit batch and every tarball", async () => {
   const fixture = auditedReleaseFixture()
@@ -6899,8 +6980,8 @@ test("immutable publication requires one fresh, exact audit batch and every tarb
   let singles = 0
   let disposed = 0
   let tarballs = 0
-  const versions = trackRegistryReads(npm.observePackageVersion)
-  const downloads = trackRegistryReads(npm.downloadRegistryTarball)
+  const versions = trackReadGroups(npm.observePackageVersion)
+  const downloads = trackReadGroups(npm.downloadRegistryTarball)
   npm.observePackageVersion = versions.run
   const download = downloads.run
   npm.downloadRegistryTarball = async (input) => {
@@ -6951,7 +7032,7 @@ test("immutable publication requires one fresh, exact audit batch and every tarb
     assert.equal(batches, i)
     assert.equal(tarballs, i * fixture.manifest.packages.length)
     assert.deepEqual(versions.groups, [...Array(10).fill(2), 1])
-    assert.deepEqual(downloads.groups, [...Array(10).fill(2), 1])
+    assert.deepEqual(downloads.groups, [...Array(5).fill(4), 1])
   }
   for (const corrupt of [
     (rows) => rows.slice(1),
@@ -7022,10 +7103,10 @@ test("immutable publication requires one fresh, exact audit batch and every tarb
 test("draft registry reads stay serial and keep individual npm audits", async () => {
   const fixture = npmCompletedReleaseFixture()
   const { npm, npmAuditFactory } = publishedNpmFixture(fixture.manifest)
-  const versions = trackRegistryReads(npm.observePackageVersion)
-  const downloads = trackRegistryReads(npm.downloadRegistryTarball)
+  const versions = trackReadGroups(npm.observePackageVersion)
+  const downloads = trackReadGroups(npm.downloadRegistryTarball)
   const verifier = await npmAuditFactory.create()
-  const singles = trackRegistryReads(verifier.verifyPackage)
+  const singles = trackReadGroups(verifier.verifyPackage)
   let batches = 0
   await observeProductionCandidate({
     candidate: candidate(),
@@ -7135,8 +7216,28 @@ test("ordinary observer retains the exact audit result shape when recovery repor
 })
 
 test("immutable base assets use public bytes with exact size and digest checks, drafts stay authenticated", async () => {
-  for (const variant of ["published", "tampered", "truncated", "unavailable", "draft", "drift"]) {
+  for (const variant of [
+    "published",
+    "large",
+    "at-limit",
+    "over-limit",
+    "tampered",
+    "fourth-tampered",
+    "truncated",
+    "unavailable",
+    "draft",
+    "drift",
+  ]) {
     const fixture = variant === "draft" ? attestedReleaseFixture() : auditedReleaseFixture()
+    // A large third tarball prevents widening both groups that could include
+    // it. Its short response must still fail the exact byte check.
+    if (variant === "large")
+      fixture.assets.filter((a) => a.name.endsWith(".tgz"))[2].size = 4 * 1024 * 1024
+    if (variant === "at-limit" || variant === "over-limit") {
+      const [first, ...others] = fixture.assets.filter((a) => a.name.endsWith(".tgz")).slice(0, 4)
+      first.size = 4 * 1024 * 1024 - others.reduce((sum, asset) => sum + asset.size, 0)
+      if (variant === "over-limit") first.size++
+    }
     if (variant === "drift") {
       fixture.assets.findLast((asset) =>
         asset.name.endsWith(".intoto.jsonl"),
@@ -7156,15 +7257,18 @@ test("immutable base assets use public bytes with exact size and digest checks, 
         const asset = fixture.assets.find((a) => a.name === name)
         assert.equal(maximumBytes, asset.size)
         publicNames.add(name)
-        if (active === 0) waves.push(0)
+        const first = active === 0
+        if (first) waves.push(0)
         active++
         waves[waves.length - 1]++
         await new Promise((resolve) => setImmediate(resolve))
-        // Let the second request finish first, even when it returns corrupt data.
-        if (name === "release-record.json") await new Promise((resolve) => setImmediate(resolve))
+        // Drain the full group even when a faster member returns corrupt data.
+        if (first) await new Promise((resolve) => setImmediate(resolve))
         active--
         const bytes = Buffer.from(fixture.bytesById.get(asset.id))
         if (variant === "tampered" && name.endsWith(".tgz")) bytes[0] ^= 1
+        if (variant === "fourth-tampered" && name === fixture.manifest.packages[3].filename)
+          bytes[0] ^= 1
         if (variant === "truncated" && name === "manifest.json")
           return binary("release-asset-download", bytes.subarray(1))
         if (variant === "unavailable" && name === "release-record.json")
@@ -7185,7 +7289,7 @@ test("immutable base assets use public bytes with exact size and digest checks, 
     assert.equal(active, 0)
     if (variant === "published") {
       assert.equal(publicNames.size, 45, JSON.stringify(diagnostics))
-      assert.deepEqual(waves, [...Array(22).fill(2), 1])
+      assert.deepEqual(waves, [2, ...Array(10).fill(4), 3])
     } else if (variant === "draft") {
       assert.equal(publicNames.size, 0)
       assert.ok(authenticated.some((name) => name.endsWith(".tgz")))
@@ -7194,7 +7298,16 @@ test("immutable base assets use public bytes with exact size and digest checks, 
       assert.equal(observation.release.status, "ambiguous")
       assert.ok(diagnostics.some((d) => d.code === "RELEASE_VERIFIABLE_BASE_INCOMPLETE"))
     } else {
-      assert.deepEqual(waves, variant === "tampered" ? [2, 2] : [2])
+      const expected = {
+        "at-limit": [2, 4],
+        "over-limit": [2, 2],
+        large: [2, 2, 2],
+        tampered: [2, 4],
+        "fourth-tampered": [2, 4],
+        truncated: [2],
+        unavailable: [2],
+      }
+      assert.deepEqual(waves, expected[variant], variant)
       assert.deepEqual(authenticated.sort(), ["manifest.json", "release-record.json"])
       assert.equal(observation.release.status, "ambiguous")
       assert.ok(

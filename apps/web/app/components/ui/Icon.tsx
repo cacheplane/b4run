@@ -1,6 +1,7 @@
 import type { ReactNode, SVGProps } from "react"
 
 const GLYPHS = {
+  hash: <path d="M6 9h14M4 15h14M10 4L7 20M17 4l-3 16" />,
   window: <path d="M3 4h18v16H3zM3 9h18M9 9v11" />,
   agents: (
     <>
