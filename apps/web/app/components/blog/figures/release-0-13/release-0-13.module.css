@@ -1,0 +1,74 @@
+.question {
+  margin: 0 0 var(--space-3);
+  color: var(--color-ink-muted);
+}
+
+.note {
+  margin: 0 0 var(--space-3);
+  color: var(--color-ink);
+}
+
+/* Recorded names and values, under a row or on their own. */
+.facts {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--space-1) var(--space-4);
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
+  line-height: var(--text-micro--line-height);
+}
+* + .facts {
+  margin-top: var(--space-3);
+}
+.facts > dt {
+  color: var(--color-ink-muted);
+}
+.facts > dd {
+  margin: 0;
+}
+
+/* One caller's action, named above its row. */
+.saved {
+  margin: 0;
+  color: var(--color-ink-muted);
+}
+.call > p {
+  margin: 0 0 var(--space-1);
+  color: var(--color-ink-muted);
+}
+.call + .call,
+.call + .saved {
+  margin-top: var(--space-3);
+}
+
+/* The requests, one a line, the current one marked. The type selector outweighs
+   the page's list spacing. */
+ol.requests {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+ol.requests > li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 var(--space-3);
+  margin: 0;
+  padding: var(--space-2);
+  border-radius: var(--radius-control);
+}
+ol.requests > li[aria-current] {
+  background: var(--color-surface-raised);
+}
+.requests code,
+.requests small {
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
+  line-height: var(--text-micro--line-height);
+}
+.requests code {
+  grid-column: 1 / -1;
+  color: var(--color-ink-muted);
+}
