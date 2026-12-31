@@ -118,9 +118,11 @@ describe("post page ending", () => {
     document.body.innerHTML = renderToStaticMarkup(
       await BlogPostPage({ params: Promise.resolve({ slug }) }),
     )
-    const end = document.querySelector("article.prose-b4 + footer") as HTMLElement
+    const keep = document.querySelector(
+      'article.prose-b4 + footer section[aria-labelledby="keep-reading-title"]',
+    ) as HTMLElement
     expect(
-      [...end.querySelectorAll('a[data-ui="card"]')].map((card) => card.getAttribute("href")),
+      [...keep.querySelectorAll('a[data-ui="card"]')].map((card) => card.getAttribute("href")),
     ).toEqual(getRelatedPosts(slug, 3).map((related) => `/blog/${related.slug}`))
     expect(document.querySelector("[data-pager]")).toBeNull()
     expect(document.body.textContent).not.toContain("Related posts")

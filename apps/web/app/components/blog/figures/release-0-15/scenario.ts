@@ -1,9 +1,10 @@
-import capture from "./capture.json"
+import recording from "./endings.json"
 
 /*
  * Everything the 0.15 post's figures say. The figures' own words are written
- * here; events, statuses and labels are read from capture.json, which
- * capture.mts records from the published packages. Do not retype one here.
+ * here; events, statuses and labels are read from endings.json, the part
+ * of capture.json these figures show, so readers do not download the rest.
+ * capture.mts records both from the published packages. Do not retype one here.
  */
 
 /** The parts of a recorded event the figure reads. */
@@ -57,10 +58,10 @@ function detailOf({ toolCallId, metadata, outcome }: RecordedEvent): readonly st
   ].filter((part) => part !== undefined)
 }
 
-const recorded = capture.fixtures as unknown as Readonly<Record<string, readonly RecordedFrame[]>>
+const recorded = recording.fixtures as unknown as Readonly<Record<string, readonly RecordedFrame[]>>
 
 /** A fixture's events, with what `call` was after each. */
-function stepsOf(fixture: keyof typeof capture.fixtures, call: string): readonly EndingStep[] {
+function stepsOf(fixture: keyof typeof recording.fixtures, call: string): readonly EndingStep[] {
   return (recorded[fixture] ?? []).map(({ event, folded, rows }) => {
     const step = folded.steps[call]
     return {
@@ -79,7 +80,7 @@ function stepsOf(fixture: keyof typeof capture.fixtures, call: string): readonly
   })
 }
 
-/** The four ways a run can end: the shared fixture that shows each, and the call to watch in it. */
+/** The four things that can happen to a call: the shared fixture that shows each, and the call to watch in it. */
 export const ENDINGS = [
   {
     id: "completed",
@@ -116,7 +117,7 @@ export type EndingId = (typeof ENDINGS)[number]["id"]
 export const OPENING_ENDING: EndingId = "cancelled"
 
 export const ENDINGS_COPY = {
-  question: "How did the run end?",
+  question: "What happened to the call?",
   events: "Events",
   step: "The step",
   call: "Call",
@@ -126,7 +127,7 @@ export const ENDINGS_COPY = {
   notCalled: "Not called yet",
 } as const
 
-const { withoutDisplay, withDisplay } = capture.failedLabel
+const { withoutDisplay, withDisplay } = recording.failedLabel
 
 export const FAILED_LABEL = {
   beforeLabel: "Without display.failed",

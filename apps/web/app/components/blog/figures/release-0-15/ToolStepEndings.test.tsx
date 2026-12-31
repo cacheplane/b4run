@@ -2,16 +2,22 @@
 import { act } from "react"
 import { createRoot, type Root } from "react-dom/client"
 import { renderToStaticMarkup } from "react-dom/server"
-import { afterEach, describe, expect, it } from "vitest"
+import { afterEach, beforeEach, describe, expect, it } from "vitest"
+import { type MediaStub, stubMatchMedia } from "../../../homepage/motion/media-stub"
 import { ToolStepEndings } from "./ToolStepEndings"
 
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
 
 let root: Root | undefined
+let media: MediaStub
 let container: HTMLElement
+beforeEach(() => {
+  media = stubMatchMedia({})
+})
 afterEach(async () => {
   await act(async () => root?.unmount())
   root = undefined
+  media.restore()
 })
 
 async function mount() {
@@ -62,7 +68,7 @@ describe("ToolStepEndings", () => {
     await mount()
     const group = container.querySelector('[role="radiogroup"]')
     const name = document.getElementById(group?.getAttribute("aria-labelledby") ?? "")
-    expect(name?.textContent).toBe("How did the run end?")
+    expect(name?.textContent).toBe("What happened to the call?")
   })
 
   it("shows another ending, from its own last event, when one is chosen", async () => {
@@ -73,6 +79,16 @@ describe("ToolStepEndings", () => {
     expect(events()).toEqual(["TOOL_CALL_START", "TOOL_CALL_END", "TOOL_CALL_RESULT"])
     await press("Failed")
     expect(status()).toBe("failed")
+  })
+
+  it("announces another ending in the same live region", async () => {
+    await mount()
+    const live = container.querySelector('[role="status"]')
+    expect(live?.textContent).toBe("Step 7 of 7: RUN_FINISHED, status cancelled")
+    await press("Back")
+    await press("Failed")
+    expect(container.querySelector('[role="status"]')).toBe(live)
+    expect(live?.textContent).toBe("Step 8 of 8: RUN_ERROR, status failed")
   })
 
   it("keeps the call that waits for approval open, and does not mark it settled", async () => {

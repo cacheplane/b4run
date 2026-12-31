@@ -124,7 +124,7 @@ describe("StepperControls", () => {
     expect(renderToStaticMarkup(<Steps initial={1} />)).toContain("Step 2 of 4: running")
   })
 
-  it("disables Back at the start, and Next and Play at the end", async () => {
+  it("disables Back at the start and Next at the end", async () => {
     await mount(<Steps initial={0} />)
     const disabled = () => ["Start over", "Back", "Next", "Play"].map((n) => button(n).disabled)
     expect(disabled()).toEqual([true, true, false, false])
@@ -132,7 +132,7 @@ describe("StepperControls", () => {
     expect(disabled()).toEqual([false, false, false, false])
     await press("Next")
     await press("Next")
-    expect(disabled()).toEqual([false, false, true, true])
+    expect(disabled()).toEqual([false, false, true, false])
   })
 
   it("starts over from the first step, even when it opened on the last", async () => {
@@ -161,12 +161,15 @@ describe("StepperControls", () => {
     expect(announced()).toBe("Step 4 of 4: settled")
   })
 
-  it.each(["Next", "Stop"])("keeps focus when play ends on %s", async (name) => {
+  it.each([
+    ["Next", "Back"],
+    ["Stop", "Play"],
+  ])("keeps focus when play ends on %s, on %s", async (name, expected) => {
     await mount(<Steps initial={0} />)
     await press("Play")
     button(name).focus()
     for (let i = 0; i < 3; i++) await tick()
-    expect(document.activeElement).toBe(button("Back"))
+    expect(document.activeElement).toBe(button(expected))
   })
 
   it("leaves focus alone when play ends and the reader is elsewhere", async () => {
@@ -177,12 +180,27 @@ describe("StepperControls", () => {
     expect(document.activeElement).toBe(document.body)
   })
 
-  it.each([false, true])("disables Play at the end (reduced motion: %s)", async (reduce) => {
+  it("replays from the first step when Play is pressed at the end", async () => {
+    await mount(<Steps />)
+    await press("Play")
+    expect([shown(), announced()]).toEqual(["Step 1 of 4: called", ""])
+    expect(document.activeElement).toBe(button("Stop"))
+    for (let i = 0; i < 3; i++) await tick()
+    expect(announced()).toBe("Step 4 of 4: settled")
+    expect(button("Play").disabled).toBe(false)
+  })
+
+  it("disables Play only where it would change nothing", async () => {
+    await mount(<Steps length={1} />)
+    expect(button("Play").disabled).toBe(true)
     media.restore()
-    media = stubMatchMedia({ [REDUCE]: reduce })
+    media = stubMatchMedia({ [REDUCE]: true })
     await mount(<Steps />)
     expect(button("Play").disabled).toBe(true)
     await press("Back")
+    expect(button("Play").disabled).toBe(false)
+    await press("Next")
+    await act(async () => media.change({ [REDUCE]: false }))
     expect(button("Play").disabled).toBe(false)
   })
 

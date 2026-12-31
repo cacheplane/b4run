@@ -14,7 +14,9 @@
   font-size: var(--text-micro);
   line-height: var(--text-micro--line-height);
 }
-.events > li {
+/* `ol` outranks the article's own list spacing. */
+ol.events > li {
+  margin: 0;
   padding: var(--space-1) var(--space-2);
   border-radius: var(--radius-control);
   color: var(--color-ink-muted);

@@ -4,7 +4,8 @@
  *   pnpm --dir apps/web exec tsx app/components/blog/figures/release-0-15/capture.mts
  *
  * Installs the pinned versions from npm into a temporary folder and imports only
- * from there, never from this workspace, then writes capture.json beside itself.
+ * from there, never from this workspace, then writes two files beside itself: capture.json, the
+ * whole record, and endings.json, the part of it the figures show.
  */
 import { execFileSync } from "node:child_process"
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
@@ -15,7 +16,14 @@ import { fileURLToPath, pathToFileURL } from "node:url"
 
 const VERSION = "0.15.0"
 const PACKAGES = ["@b4run/sdk", "@b4run/langchain", "@b4run/ag-ui"]
-const OUTPUT = fileURLToPath(new URL("./capture.json", import.meta.url))
+const SHOWN_FIXTURES = [
+  "result-completes-running-step",
+  "run-error-settles-open",
+  "interrupt-keeps-pending-open",
+  "cancelled-run-settles-open",
+]
+const CAPTURE = fileURLToPath(new URL("./capture.json", import.meta.url))
+const ENDINGS = fileURLToPath(new URL("./endings.json", import.meta.url))
 const REPO_ROOT = fileURLToPath(new URL("../../../../../../../", import.meta.url))
 
 const folder = mkdtempSync(join(tmpdir(), "b4-blog-capture-"))
@@ -117,7 +125,14 @@ try {
     }),
   }
 
-  writeFileSync(OUTPUT, JSON.stringify({ packages, fixtures, failedLabel }))
+  const shown = Object.fromEntries(
+    SHOWN_FIXTURES.map((name) => {
+      if (!fixtures[name]) throw new Error(`${VERSION} has no fixture named ${name}`)
+      return [name, fixtures[name]]
+    }),
+  )
+  writeFileSync(CAPTURE, JSON.stringify({ packages, fixtures, failedLabel }))
+  writeFileSync(ENDINGS, JSON.stringify({ fixtures: shown, failedLabel }))
   execFileSync(
     "pnpm",
     [
@@ -127,7 +142,8 @@ try {
       "--write",
       "--config-path",
       "packages/config-biome/biome.json",
-      OUTPUT,
+      CAPTURE,
+      ENDINGS,
     ],
     { cwd: REPO_ROOT, stdio: "inherit" },
   )

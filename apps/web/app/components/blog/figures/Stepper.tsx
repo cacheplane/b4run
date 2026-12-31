@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useLayoutEffect, useRef, useState } from "react"
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react"
 import { REDUCE } from "../../homepage/motion/media"
 import { Button } from "../../ui/Button"
 import styles from "./figures.module.css"
@@ -8,11 +8,19 @@ import styles from "./figures.module.css"
 /** How long each step stays up while playing. */
 const STEP_MS = 900
 
+const prefersReduced = () => window.matchMedia(REDUCE).matches
+const watchReduced = (onChange: () => void) => {
+  const query = window.matchMedia(REDUCE)
+  query.addEventListener("change", onChange)
+  return () => query.removeEventListener("change", onChange)
+}
+
 /**
  * Where a figure is in a fixed sequence of `length` steps. It opens on `initial`,
  * the last step by default, which is also what shows without JavaScript; `reset`
  * goes back there and `restart` goes to the first step. `play` walks the steps
- * from the first; under reduced motion it goes straight to the last.
+ * from the first, wherever it was; under reduced motion it goes straight to the
+ * last. `canPlay` is false where that would change nothing.
  */
 export function useStepper(length: number, initial?: number) {
   const last = Math.max(0, length - 1)
@@ -22,6 +30,7 @@ export function useStepper(length: number, initial?: number) {
   const [position, setPosition] = useState<number>()
   const [playing, setPlaying] = useState(false)
   const index = clamp(position ?? opening)
+  const reduced = useSyncExternalStore(watchReduced, prefersReduced, () => false)
 
   useEffect(() => {
     if (!playing) return
@@ -51,8 +60,9 @@ export function useStepper(length: number, initial?: number) {
     reset: () => jumpTo(undefined),
     restart: () => jumpTo(0),
     playing,
+    canPlay: last > 0 && !(reduced && index === last),
     play: () => {
-      if (last === 0 || window.matchMedia(REDUCE).matches) return jumpTo(last)
+      if (last === 0 || reduced) return jumpTo(last)
       setPosition(0)
       setPlaying(true)
     },
@@ -68,7 +78,7 @@ interface StepperControlsProps {
 
 /** The buttons for `useStepper`, and a line that says which step is showing. */
 export function StepperControls({ stepper, label }: StepperControlsProps) {
-  const { index, length, atStart, atEnd, playing } = stepper
+  const { index, length, atStart, atEnd, playing, canPlay } = stepper
   const backRef = useRef<HTMLButtonElement>(null)
   const nextRef = useRef<HTMLButtonElement>(null)
   const focused = useRef<HTMLButtonElement>(null)
@@ -108,7 +118,7 @@ export function StepperControls({ stepper, label }: StepperControlsProps) {
       <Button
         variant="secondary"
         size="sm"
-        disabled={atEnd}
+        disabled={!canPlay}
         onClick={playing ? stepper.stop : stepper.play}
       >
         {playing ? "Stop" : "Play"}

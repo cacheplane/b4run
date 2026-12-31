@@ -6,15 +6,19 @@ tags: [typescript, agents]
 type: release
 version: 0.15.0
 author: brian
+cover: records
+next:
+  label: Read the step events contract
+  href: /docs/ag-ui#step-events
 ---
 
-A tool call can succeed, fail, wait for approval, or stop because the person cancelled the run. If your chat treats all of those as a label and a spinner, you eventually have to decide what that spinner means after the run ends.
+A tool call has one status, and it ends one way. It completes, it fails, it waits for approval, or it's cancelled with the run. B4.run 0.15 writes that down as a versioned contract, so the chat you watch and the thread you restore tomorrow show the same step.
 
-I ran into these details building navlog, our flight-planning example. The live chat needs to agree with the thread you restore tomorrow. The tool's result, the permission decision, and the sentence the pilot sees all belong to the same call.
+I ran into these details building navlog, our flight-planning example. The tool's result, the permission decision, and the sentence the pilot sees all belong to the same call.
 
-B4.run 0.15 gives that step a versioned contract. It also makes structured replies easier to request, improves the navlog template, and fixes tool-output offloading inside a sandbox.
+Let's look at the contract first, and then at the rest of the release: structured replies, readable failures, tool output in a sandbox, and the navlog template. This post covers **B4.run 0.15.0**.
 
-## One shape for a tool step
+## What does a tool step look like now?
 
 The contract lives in `@b4run/sdk`. `B4ToolStep` describes a call's status, label, sources, timing, and optional permission decision. A producer writing the new shape includes `v: 1`:
 
@@ -32,20 +36,33 @@ const value = {
 const step = readToolStep(value)
 ```
 
-The reader also understands the older shapes. B4.run's runtime still emits and persists those shapes in this release; moving the emitters is separate work. Your existing tools do not need to start writing v1 to keep working.
+The reader also understands the older shapes. B4.run's runtime still emits and persists those shapes in this release; moving the emitters is separate work. Your existing tools don't need to start writing v1 to keep working.
 
-For a custom producer or client, there are JSON Schemas at `@b4run/sdk/tool-step.schema.json` and `@b4run/sdk/answer.schema.json`. `@b4run/sdk/testing` includes shared tool-step fixtures and a helper that combines their events into a final step state. The goal is to test the meaning of a sequence of events, including its awkward endings, in one place.
+The reader returns `undefined` for a version other than 1. A value without a version still reads as legacy.
 
-A few details matter when you upgrade:
+For a custom producer or client, there are JSON Schemas at `@b4run/sdk/tool-step.schema.json` and `@b4run/sdk/answer.schema.json`. `@b4run/sdk/testing` includes shared tool-step fixtures and a helper that combines their events into a final step state. You can test what a sequence of events means, awkward endings included, in one place.
+
+## What happens to a call when the run ends?
+
+It depends on how the run ends, and this is where a label and a spinner stop being enough. The figure steps through four of the shared fixtures, one call at a time.
+
+<Figure
+  number={1}
+  width="wide"
+  caption="A run can stop before a call returns, and the call still settles: when the run is cancelled, its open call becomes cancelled."
+>
+  <ToolStepEndings />
+</Figure>
+
+Here are the rules behind it:
 
 - A cancelled run settles its open calls as `cancelled`. If you switch exhaustively over the activity kit's `StepStatus`, add that case.
-- An interrupt keeps the calls it parks open and cancels the other open calls.
+- An interrupt keeps the calls it parks open and cancels the other open calls. A parked call stays `running`, because it hasn't settled yet.
 - A successful run leaves an open call as it is. A restored turn that ended without that call's result shows it as failed.
-- The reader returns `undefined` for a version other than 1. A value without a version still reads as legacy.
 
 The React and Angular activity kits use the same framework-free view code, so these rules apply to both. See [step events](/docs/ag-ui#step-events) for the full contract.
 
-## Request the answer your UI needs
+## How do I ask for the answer my UI needs?
 
 Some apps render the final answer as a card, a table, or a planning brief. Those apps need a predictable answer shape.
 
@@ -79,27 +96,36 @@ This also replaces the old `hashbrown.responseSchema` request field. If you send
 
 See [client-driven structured output](/docs/ag-ui#response-schema) for provider support and the error responses.
 
-## Make failures readable
+## What does a failed call say?
 
-A tool's `display` can now define `failed(input, error)` as well as its running and completed labels. That lets the chat say "Couldn't find KXYZ" when an airport lookup throws. Without a custom label, it says "searchCorpus failed".
+Whatever you tell it to. A tool's `display` can now define `failed(input, error)` as well as its running and completed labels.
+
+<Figure
+  number={2}
+  caption="Without a failed label the row can only name the tool; with one, it says what went wrong in the reader's words."
+>
+  <FailedLabel />
+</Figure>
+
+That lets the chat say "Couldn't find KXYZ" when an airport lookup throws. Without a custom label, it says "searchCorpus failed".
 
 The activity kit also accepts readable argument-field labels. In navlog, the flight-plan approval can say "7 Aircraft ID" instead of `item7`. A settled subagent keeps the sentence it started with, such as "Asked researcher · 5 steps".
 
 Angular gains `B4ActivityReasoningMessageComponent` for CopilotKit's reasoning slot. Like the React connector, it hides reasoning already shown in the turn's activity. See [the CopilotKit integration](/blog/first-class-copilotkit).
 
-## Keep large output in the workspace
+## Where does large tool output go in a sandbox?
 
-Tool-output offloading had a boundary wrong for sandboxed routes: it tried to write through the host workspace path. The sandbox rejected the write, and the oversized result ended up back in the model context.
+Into the sandbox's own workspace. Tool-output offloading had a boundary wrong for sandboxed routes: it tried to write through the host workspace path. The sandbox rejected the write, and the oversized result ended up back in the model context.
 
-Offloaded output now goes through the sandbox's filesystem into its own workspace. The agent can read the `tool-outputs/…` path with `readFile`. If the write fails, the runtime returns a bounded preview and a sanitized error. It no longer puts the full oversized result inline as the fallback.
+Offloaded output now goes through the sandbox's filesystem. The agent can read the `tool-outputs/…` path with `readFile`. If the write fails, the runtime returns a bounded preview and a sanitized error. It no longer puts the full oversized result inline as the fallback.
 
 The Docker provider also recognizes a runc-init thread-creation crash in a full PID cgroup as a PID-exhaustion admission failure.
 
-## Navlog computes the weather facts
+## What changed in the navlog template?
 
-The navlog template now computes forecast coverage, airport categories, advisory relevance, and the minimum warning level for the briefing in code. `computeNavlog` times each leg and selects the winds-aloft forecast for when that leg is flown. The coordinator narrates those computed facts, and the Workbench renders them.
+The template now computes the weather facts in code: forecast coverage, airport categories, advisory relevance, and the minimum warning level for the briefing. `computeNavlog` times each leg and selects the winds-aloft forecast for when that leg is flown. The coordinator narrates those computed facts, and the Workbench renders them.
 
-The weather subagent is retired. The performance subagent remains. This is a useful boundary for this app: tested functions own the weather rules, and the agent explains the result and asks for the information it still needs.
+The weather subagent is retired. The performance subagent remains. I like this boundary for this app: tested functions own the weather rules, and the agent explains the result and asks for the information it still needs.
 
 The template also gains waypoint autocomplete and reordering, clearer weather grouping, map-label placement, and cleanup of threads the visitor can no longer open. Try it with:
 
@@ -109,14 +135,20 @@ npx create-b4-app@0.15.0 my-planner --template navlog
 
 The repository's [software-factory example](/docs/recipes/software-factory) has also grown: retries, an adoption command for delivered draft PRs, and a model-usage journal with a cost ledger. It remains an example you can inspect and run.
 
-## Patched dependencies in apps and scaffolds
+## What still needs care
 
-The Inspector, documentation site, web examples, and navlog scaffold now use Next.js 16.4.1. The CLI's test dependencies move to patched Hono and Node-adapter versions, and Vite tooling moves to 6.4.4. These include upstream security fixes. The site, examples, and private development tooling also receive patched transitive dependencies. Updating a running app still means reinstalling and rebuilding it; a new scaffold version does not update an app you already created. Refresh your app's lockfile and audit it after upgrading, since an existing lockfile can retain older transitive versions.
+**Dependencies.** The Inspector, documentation site, web examples, and navlog scaffold now use Next.js 16.4.1. The CLI's test dependencies move to patched Hono and Node-adapter versions, and Vite tooling moves to 6.4.4. These include upstream security fixes. The site, examples, and private development tooling also receive patched transitive dependencies. Updating a running app still means reinstalling and rebuilding it; a new scaffold version doesn't update an app you already created. Refresh your app's lockfile and audit it after upgrading, since an existing lockfile can retain older transitive versions.
 
-## CLI usage reporting and upgrading
+**CLI usage reporting.** The development CLI now shows a one-time notice before reporting anonymous usage signals for `dev`, `build`, `add`, `check`, `typegen`, `verify`, and `eval`. Set `B4_TELEMETRY_DISABLED=1` or `DO_NOT_TRACK=1` in your shell to disable it. CI is silent automatically, and `b4 start`, the runtime packages, and `create-b4-app` never report. The [privacy page](/privacy) explains the details.
 
-The development CLI now shows a one-time notice before reporting anonymous usage signals for `dev`, `build`, `add`, `check`, `typegen`, `verify`, and `eval`. Set `B4_TELEMETRY_DISABLED=1` or `DO_NOT_TRACK=1` in your shell to disable it. CI is silent automatically, and `b4 start`, the runtime packages, and `create-b4-app` never report. The [privacy page](/privacy) explains the details.
+**Ports and templates.** Port validation now rejects invalid `PORT` values and out-of-range `--port` arguments before the server starts. Template replacements also preserve literal dollar signs.
 
-Port validation now rejects invalid `PORT` values and out-of-range `--port` arguments before the server starts. Template replacements also preserve literal dollar signs.
+**Upgrading.** Pin every `@b4run/*` dependency to `0.15.0`, reinstall, and run `b4 typegen`, `b4 verify`, and your tests. Read the [upgrade guide](/docs/upgrading) for the response-schema migration and the new cancelled status. The [release artifacts and verification evidence](https://github.com/cacheplane/b4run/releases/tag/v0.15.0) identify the exact published candidate.
 
-To upgrade, pin every `@b4run/*` dependency to `0.15.0`, reinstall, and run `b4 typegen`, `b4 verify`, and your tests. Read the [upgrade guide](/docs/upgrading) for the response-schema migration and the new cancelled status. The [release artifacts and verification evidence](https://github.com/cacheplane/b4run/releases/tag/v0.15.0) identify the exact published candidate.
+## Conclusion
+
+A step is one call with one status, and 0.15 gives it one shape to be read in. When a run is cancelled, interrupted, or fails, the call settles by a rule you can test, and the restored thread agrees with the live one.
+
+To see the same steps in a chat UI, read [first-class CopilotKit](/blog/first-class-copilotkit). For the app that pushed on these edges, read [how we built navlog](/blog/how-we-built-navlog).
+
+If a step ends in a way your UI can't explain, [open an issue](https://github.com/cacheplane/b4run/issues) and tell me what it showed.
