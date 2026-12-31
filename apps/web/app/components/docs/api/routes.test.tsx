@@ -9,6 +9,12 @@ describe("API page content before hydration", () => {
   it("preserves package notes alongside longer source documentation", () => {
     expect(render("/ag-ui/~/view/approvalArgsRows")).toContain("80 characters")
   })
+  it("uses plain labels in linked rows and keeps links on the symbol page", () => {
+    const cli = render("/cli")
+    expect(cli).toContain("Re-export the @b4run/core configuration type")
+    expect(cli).not.toContain("](/docs/api/core#b4runcore)")
+    expect(render("/cli/B4Config")).toContain('href="/docs/api/core#b4runcore"')
+  })
   it("links packages, entrypoints and exports without scripts", () => {
     expect(render()).toContain('href="/docs/api/sdk"')
     const sdk = render("/sdk")

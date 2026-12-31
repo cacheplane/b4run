@@ -24,6 +24,13 @@ const packages = ORDERED_API_PAGES.flatMap(({ href, surfaceName }) => {
     : []
 })
 
+// The entire row links to the symbol. Keep just the label of inline links
+// before shortening the summary so a URL never gets cut in half.
+function rowSummary(summary: string) {
+  const text = summary.replace(/\[([^\]\n]+)\]\((?:https:\/\/|\/docs\/)[^\s)]+\)/g, "$1")
+  return text.length > 145 ? `${text.slice(0, 142)}…` : text
+}
+
 const groups = index.entries.map((entry) => ({
   href: entry.href,
   importPath: entry.importPath,
@@ -38,7 +45,7 @@ const groups = index.entries.map((entry) => ({
       name,
       href,
       kind,
-      summary: summary.length > 145 ? `${summary.slice(0, 142)}…` : summary,
+      summary: rowSummary(summary),
     })),
 }))
 
