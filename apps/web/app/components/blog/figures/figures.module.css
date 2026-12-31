@@ -105,6 +105,7 @@
   background: var(--color-relay-ink);
 }
 .statusRow > small {
+  flex: none;
   margin-left: auto;
   font-family: var(--font-mono);
   font-size: var(--text-micro);

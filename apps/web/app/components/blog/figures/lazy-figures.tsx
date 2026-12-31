@@ -20,3 +20,27 @@ import dynamic from "next/dynamic"
 export const ToolStepEndings = dynamic(() =>
   import("./release-0-15").then((m) => m.ToolStepEndings),
 )
+
+export const ScriptedRun = dynamic(() => import("./release-0-4").then((m) => m.ScriptedRun))
+
+export const WouldTestNotice = dynamic(() => import("./release-0-4").then((m) => m.WouldTestNotice))
+
+export const CallGates = dynamic(() => import("./release-0-8").then((m) => m.CallGates))
+
+export const SchemaApplied = dynamic(() => import("./release-0-12").then((m) => m.SchemaApplied))
+
+export const AfterHook = dynamic(() => import("./release-0-12").then((m) => m.AfterHook))
+
+export const ReturnDirect = dynamic(() => import("./release-0-12").then((m) => m.ReturnDirect))
+
+export const ReloadMidApproval = dynamic(() =>
+  import("./release-0-14").then((m) => m.ReloadMidApproval),
+)
+
+export const ThreadSandboxes = dynamic(() =>
+  import("./release-0-13").then((m) => m.ThreadSandboxes),
+)
+
+export const WorkspaceHandover = dynamic(() =>
+  import("./release-0-13").then((m) => m.WorkspaceHandover),
+)
