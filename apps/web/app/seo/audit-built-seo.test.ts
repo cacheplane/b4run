@@ -450,5 +450,7 @@ it("requires exactly one rendered target per legacy anchor", () => {
   const ids = ["agent-and-agentconfig"]
   expect(assertLegacyAnchors(`${anchor}<script>${anchor}</script>`, ids)).toBe(1)
   expect(() => assertLegacyAnchors(`<!--${anchor}-->`, ids)).toThrow("found 0")
+  expect(() => assertLegacyAnchors(`<template>${anchor}</template>`, ids)).toThrow("found 0")
+  expect(() => assertLegacyAnchors(`<textarea>${anchor}</textarea>`, ids)).toThrow("found 0")
   expect(() => assertLegacyAnchors(anchor + anchor, ids)).toThrow("found 2")
 })

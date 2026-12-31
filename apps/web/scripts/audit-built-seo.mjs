@@ -4,6 +4,7 @@ import { dirname, join, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 import { isDeepStrictEqual } from "node:util"
 import matter from "gray-matter"
+import { JSDOM } from "jsdom"
 import legacy from "../content/api/legacy.json" with { type: "json" }
 import { topicMarkdown } from "../lib/api/markdown.mjs"
 import { llmsDocSection } from "../lib/llms-markdown.mjs"
@@ -524,10 +525,9 @@ function assertSiteEntities(entities) {
 
 export function assertLegacyAnchors(html, expected) {
   const ids = new Map()
-  const markup = html.replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1\s*>|<!--[\s\S]*?-->/gi, "")
-  for (const match of markup.matchAll(/<[a-z][\w-]*\b([^>]*)>/gi)) {
-    const id = attributesFor(match[1]).get("id")
-    if (id !== undefined) ids.set(id, (ids.get(id) ?? 0) + 1)
+  const document = JSDOM.fragment(html)
+  for (const { id } of document.querySelectorAll("[id]:not(script, style, template)")) {
+    ids.set(id, (ids.get(id) ?? 0) + 1)
   }
   for (const id of expected) {
     const count = ids.get(id) ?? 0

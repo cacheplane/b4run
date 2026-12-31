@@ -1,3 +1,5 @@
+// @vitest-environment jsdom
+
 import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, it } from "vitest"
 import { readDetail } from "../../../../lib/api/read.mjs"
@@ -31,7 +33,8 @@ describe("API page content before hydration", () => {
     expect(agent).toContain("github.com/cacheplane/b4run/blob/main/packages/sdk/")
     expect(agent).toContain('id="parameters"')
     const config = render("/sdk/AgentConfig")
-    expect(config.replace(/<[^>]+>/g, "")).toContain("import type")
+    const page = new DOMParser().parseFromString(config, "text/html")
+    expect(page.querySelector("pre code")?.textContent).toContain("import type")
     expect(config).toContain('id="members"')
     expect(config).not.toContain('id="parameters"')
   })
