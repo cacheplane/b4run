@@ -3,15 +3,20 @@ import { randomUUID } from "node:crypto"
 import { once } from "node:events"
 import { readFileSync } from "node:fs"
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises"
+import { createServer, type RequestListener } from "node:http"
 import { join } from "node:path"
 import { fileURLToPath } from "node:url"
+import { PostgreSqlContainer } from "@testcontainers/postgresql"
 import { Ajv2020 } from "ajv/dist/2020.js"
 import { fullFormats } from "ajv-formats/dist/formats.js"
+import { Pool } from "pg"
 import { afterAll, beforeAll, expect, it } from "vitest"
 import WebSocket from "ws"
 import { z } from "zod"
+import { createPostgresStore, postgresRuntimeStorage } from "../../postgres-storage/dist/node.js"
 import { frameEncoder } from "../src/lib/dev/protocol/rest-frame.ts"
-import { startRuntimeServer } from "../src/lib/dev/runtime-server.ts"
+import { createRuntimeRequestListener } from "../src/lib/dev/runtime-server.ts"
+import { exerciseActiveClient } from "./helpers/active-protocol-client.ts"
 
 // Use upstream schemas directly. The SDK's generated validators are also
 // used by the server and would miss regressions shared by both sides.
@@ -38,17 +43,51 @@ function validate(schema: object, value: unknown, components = upstream.componen
   return check(value) ? [] : check.errors
 }
 
+const postgres = process.env.B4_TEST_PGSTORAGE === "1"
+const engine = postgres ? "PostgreSQL" : "SQLite"
 let root: string
-let server: Awaited<ReturnType<typeof startRuntimeServer>>
-beforeAll(async () => {
-  root = await mkdtemp(join(import.meta.dirname, "../.protocol-conformance-"))
-  const dir = join(root, "src/app/echo")
-  await mkdir(dir, { recursive: true })
-  await writeFile(join(root, "package.json"), '{"type":"module"}')
-  await writeFile(join(root, "b4.config.ts"), "export default {}")
-  await writeFile(
-    join(dir, "index.ts"),
-    `
+const resources = new AsyncDisposableStack()
+let store: ReturnType<typeof createPostgresStore> | undefined
+let runtime: Awaited<ReturnType<typeof createRuntimeRequestListener>>
+let base: string
+
+async function postgresConfig() {
+  const db = await new PostgreSqlContainer("postgres:16").withStartupTimeout(180000).start()
+  resources.defer(async () => {
+    await db.stop()
+  })
+  const pool = new Pool({ connectionString: db.getConnectionUri() })
+  resources.defer(() => pool.end())
+  const adapter = createPostgresStore({ pool })
+  resources.defer(() => adapter.close())
+  store = adapter
+  return {
+    runtimeStorage: postgresRuntimeStorage({ pool, schema: "rest", tablePrefix: "b4_ap_v1" }),
+    server: { agentProtocol: { store: { adapter } } },
+  }
+}
+
+async function listen(listener: RequestListener, upgrade?: typeof runtime.upgrade) {
+  const http = resources.use(createServer(listener))
+  resources.defer(() => http.closeAllConnections())
+  if (upgrade) http.on("upgrade", upgrade)
+  await once(http.listen(0, "127.0.0.1"), "listening")
+  const address = http.address()
+  if (!address || typeof address === "string") throw new Error("No conformance port")
+  return `http://127.0.0.1:${address.port}`
+}
+
+beforeAll(
+  async () => {
+    root = await mkdtemp(join(import.meta.dirname, "../.protocol-conformance-"))
+    resources.defer(() => rm(root, { recursive: true, force: true, maxRetries: 5 }))
+    const dir = join(root, "src/app/echo")
+    await mkdir(dir, { recursive: true })
+    await writeFile(join(root, "package.json"), '{"type":"module"}')
+    await writeFile(join(root, "b4.config.ts"), "export default {}")
+    await writeFile(
+      join(dir, "index.ts"),
+      `
     import { existsSync } from "node:fs"
     import { setTimeout as sleep } from "node:timers/promises"
     export async function workflow(input) {
@@ -56,13 +95,18 @@ beforeAll(async () => {
       return input
     }
   `,
-  )
-  server = await startRuntimeServer({ appRoot: root, host: "127.0.0.1", port: 0 })
-}, 30000)
-afterAll(async () => {
-  await server?.close()
-  if (root) await rm(root, { recursive: true, force: true, maxRetries: 5 })
-})
+    )
+    runtime = await createRuntimeRequestListener({
+      appRoot: root,
+      websocket: true,
+      ...(postgres ? { config: await postgresConfig() } : {}),
+    })
+    resources.defer(runtime.close)
+    base = await listen(runtime.listener, runtime.upgrade)
+  },
+  postgres ? 240000 : 30000,
+)
+afterAll(() => resources.disposeAsync(), 30000)
 
 const runIdentity = z.object({ run_id: z.uuid() })
 const threadIdentity = z.object({ thread_id: z.uuid() })
@@ -86,7 +130,7 @@ async function send(
   const { body, status = 200, id, query = "", accept } = options
   const label = `${method} ${path}`
   const operation = upstream.paths[path][method.toLowerCase()]
-  const target = server.url + path.replace(/\{\w+\}/, () => encodeURIComponent(id ?? "")) + query
+  const target = base + path.replace(/\{\w+\}/, () => encodeURIComponent(id ?? "")) + query
   const response = operation.responses[status]
   expect(response, label).toBeDefined()
   if (body && status < 400) {
@@ -149,12 +193,14 @@ async function send(
   }
 }
 
-it("exercises every pinned operation against a live SQLite host", async () => {
+it(`exercises every pinned operation against a live ${engine} host`, async () => {
   const agent_id = "/echo#workflow"
   const id = randomUUID()
   const start = { thread_id: id, agent_id, input: { ok: true } }
   await send("POST", "/agents/search", { body: {} })
-  await send("GET", "/agents/{agent_id}", { id: agent_id })
+  expect(await send("GET", "/agents/{agent_id}", { id: agent_id })).toMatchObject({
+    capabilities: { "run.b4.protocol": { profile: postgres ? "node-postgres" : "node-sqlite" } },
+  })
   await send("GET", "/agents/{agent_id}/schemas", { id: agent_id })
   expect(await send("POST", "/threads", { body: { thread_id: id } })).toMatchObject({
     thread_id: id,
@@ -199,6 +245,7 @@ it("exercises every pinned operation against a live SQLite host", async () => {
   await send("DELETE", thread, { id: threadIdentity.parse(copy).thread_id, status: 204 })
   const addr = { namespace: ["audit"], key: "color" }
   await send("PUT", "/store/items", { status: 204, body: { ...addr, value: { name: "green" } } })
+  if (postgres) expect(await store?.get(addr)).toMatchObject({ item: { value: { name: "green" } } })
   await send("GET", "/store/items", { query: "?key=color&namespace=audit" })
   await send("POST", "/store/items/search", { body: { namespace_prefix: ["audit"] } })
   await send("POST", "/store/namespaces", { body: {} })
@@ -206,6 +253,7 @@ it("exercises every pinned operation against a live SQLite host", async () => {
   const expected = Object.entries(upstream.paths).flatMap(([path, ops]) =>
     Object.keys(ops as object).map((verb) => `${verb.toUpperCase()} ${path}`),
   )
+  expect(expected).toHaveLength(27)
   expect(visited).toEqual(new Set(expected))
 }, 30000)
 
@@ -252,7 +300,7 @@ it("streams a JSON observer incrementally while preserving default SSE and the c
     input: { hold },
   }
   const { run_id } = runIdentity.parse(await send("POST", "/runs", { body }))
-  const url = `${server.url}/runs/${run_id}/stream`
+  const url = `${base}/runs/${run_id}/stream`
   const observe = (accept: string) =>
     fetch(url, {
       headers: { accept },
@@ -334,3 +382,30 @@ it("closes a JSON observer on errors before or after metadata", () => {
     { event: "error", data: error },
   ])
 })
+
+it(`serves an independent client on ${engine} without deprecated Thread operations`, async () => {
+  // Mount the same runtime on a separate port without the upgrade handler.
+  // Probe the boundary before counting any attempts by the generated client.
+  const blocked: string[] = []
+  const url = await listen((req, res) => {
+    if (/^\/threads\/[^/]+\/(stream|commands)(?:\?|$)/.test(req.url ?? "")) {
+      blocked.push(`${req.method} ${req.url}`)
+      res.writeHead(404).end()
+      return
+    }
+    runtime.listener(req, res)
+  })
+  const path = `/threads/${randomUUID()}`
+  for (const suffix of ["stream", "commands"]) {
+    const response = await fetch(`${url}${path}/${suffix}`, { method: "POST" })
+    expect(response.status).toBe(404)
+  }
+  const socket = new WebSocket(`${url.replace(/^http:/, "ws:")}${path}/stream`, {
+    handshakeTimeout: 5000,
+  })
+  await expect(once(socket, "open")).rejects.toThrow(/404/)
+  expect(blocked).toEqual([`POST ${path}/stream`, `POST ${path}/commands`, `GET ${path}/stream`])
+  blocked.length = 0
+  await exerciseActiveClient(url, join(root, "client-release"))
+  expect(blocked).toEqual([])
+}, 30000)

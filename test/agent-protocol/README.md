@@ -97,8 +97,15 @@ pnpm --filter @b4run/cli test protocol-conformance
 node scripts/test-protocol-postgres.mjs
 ```
 
-The first command exercises the pinned OpenAPI operations on loopback with
-SQLite. It uses the upstream schemas independently of the server validators.
+The first command uses SQLite. The Docker command repeats the same suite
+on PostgreSQL 16 with a PostgreSQL runtime and a PostgreSQL Store. The suite
+checks the advertised runtime profile and reads a Store write back through
+the PostgreSQL adapter. To run just that file against PostgreSQL, use
+`B4_TEST_PGSTORAGE=1 pnpm --filter @b4run/cli test protocol-conformance`.
+
+Both hosts exercise all 27 pinned operations over loopback and validate a
+rejection for each of the 24 active operations. The tests use upstream
+schemas independently of the server validators.
 The two RunStream requests must fail raw validation on exactly the five
 response fields in `fixtures/corrections.json` and pass the corrected schema.
 Responses retain the original requirements. The Run observer test requests
@@ -113,7 +120,26 @@ observer formats and HTTP 406, and marks the three thread operations
 [deprecated upstream](https://github.com/langchain-ai/agent-protocol/pull/114).
 The pinned upstream contract stays unchanged.
 
-The second command requires Docker. It runs nine files with both storage and
+### Independent client
+
+On each backend, `openapi-client-axios` builds methods from a separate copy
+of the upstream document with the Thread stream and command paths removed.
+A second listener rejects both Thread stream methods and Thread commands.
+The test first verifies three 404 responses, then checks that the client
+calls all 24 active operations with no attempt to use the removed paths.
+It covers Run streaming, interruption, a follow-up on the same Thread, and
+Store reads and writes. Set Axios `paramsSerializer: { indexes: null }` so
+namespace arrays use repeated `namespace` parameters per OpenAPI form
+serialization. The Axios default adds brackets to the parameter name.
+
+This client builds requests at runtime without validating required body fields.
+Generators that enforce them need the RunStream correction above. These tests
+cover server interoperability. They do not exercise the signed app's
+permission and recovery flows, which still use Thread operations.
+
+### PostgreSQL qualification
+
+The second command requires Docker. It runs ten files with both storage and
 admission enabled. GitHub Actions runners with at least three available CPUs
 run up to two files at once. Local runs and smaller runners keep one file at
 a time to avoid competing for Docker during startup. Each file retains its own
