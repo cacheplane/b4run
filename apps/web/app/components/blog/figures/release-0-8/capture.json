@@ -1,0 +1,417 @@
+{
+  "packages": {
+    "@b4run/sdk": "0.8.28",
+    "@b4run/core": "0.8.28",
+    "@b4run/cli": "0.8.28",
+    "@b4run/testing": "0.8.28",
+    "@b4run/sandbox": "0.8.28"
+  },
+  "resolvedBefore": "2026-09-09T12:00:00Z",
+  "sources": {
+    "route": "import { agent } from \"@b4run/sdk\"\n\nexport default agent({\n  model: \"gpt-5.4-mini\",\n  systemPrompt: \"Help customers with their orders and refund requests.\",\n  tools: {\n    deny: [\"deleteAccount\"],\n    constrain: {\n      issueRefund: (args) => {\n        const { amount } = args as { amount: number }\n        if (amount > 200) return \"Refunds over $200 go to a supervisor. Not issued.\"\n        return { approve: true }\n      },\n    },\n  },\n})\n",
+    "approve": "import { agent } from \"@b4run/sdk\"\n\nexport default agent({\n  model: \"gpt-5.4-mini\",\n  systemPrompt: \"Help customers with their orders and refund requests.\",\n  tools: { approve: [\"issueRefund\"] },\n})\n",
+    "both": "import { agent } from \"@b4run/sdk\"\n\nexport default agent({\n  model: \"gpt-5.4-mini\",\n  systemPrompt: \"Help customers with their orders and refund requests.\",\n  tools: { approve: [\"issueRefund\"], constrain: { issueRefund: () => true } },\n})\n",
+    "sandbox": "import { config } from \"@b4run/cli\"\nimport { dockerSandbox } from \"@b4run/sandbox\"\n\nexport default config({\n  sandbox: {\n    provider: dockerSandbox({ image: \"node:24-slim\" }),\n    network: { mode: \"deny\" },\n  },\n})\n"
+  },
+  "calls": [
+    {
+      "id": "lookup",
+      "tool": "lookupOrder",
+      "args": { "orderId": "1042" },
+      "offered": [["issueRefund", "lookupOrder"], ["issueRefund", "lookupOrder"]],
+      "ran": [{ "tool": "lookupOrder", "inAppProcess": true }],
+      "interrupts": [],
+      "toolResults": [
+        {
+          "name": "lookupOrder",
+          "content": "\"Order 1042: delivered, $40\"",
+          "isError": false,
+          "status": "success"
+        }
+      ],
+      "finalMessage": "Done."
+    },
+    {
+      "id": "delete",
+      "tool": "deleteAccount",
+      "args": { "customerId": "c-7" },
+      "offered": [["issueRefund", "lookupOrder"], ["issueRefund", "lookupOrder"]],
+      "ran": [],
+      "interrupts": [],
+      "toolResults": [
+        {
+          "name": "deleteAccount",
+          "content": "Error: Tool \"deleteAccount\" not found.\n Please fix your mistakes.",
+          "isError": true,
+          "status": "error"
+        }
+      ],
+      "finalMessage": "Done."
+    },
+    {
+      "id": "refund",
+      "tool": "issueRefund",
+      "args": { "orderId": "1042", "amount": 40 },
+      "offered": [["issueRefund", "lookupOrder"]],
+      "ran": [],
+      "interrupts": [
+        {
+          "kind": "tool",
+          "detail": {
+            "toolName": "issueRefund",
+            "argsPreview": "{\"orderId\":\"1042\",\"amount\":40}",
+            "suggestedPattern": "issueRefund"
+          }
+        }
+      ],
+      "toolResults": [],
+      "finalMessage": "",
+      "approved": {
+        "offered": [["issueRefund", "lookupOrder"]],
+        "ran": [{ "tool": "issueRefund", "inAppProcess": true }],
+        "interrupts": [],
+        "toolResults": [
+          {
+            "name": "issueRefund",
+            "content": "\"Refunded $40 for order 1042\"",
+            "isError": false,
+            "status": "success"
+          }
+        ],
+        "finalMessage": "Done."
+      }
+    },
+    {
+      "id": "large-refund",
+      "tool": "issueRefund",
+      "args": { "orderId": "1042", "amount": 900 },
+      "offered": [["issueRefund", "lookupOrder"], ["issueRefund", "lookupOrder"]],
+      "ran": [],
+      "interrupts": [],
+      "toolResults": [
+        {
+          "name": "issueRefund",
+          "content": "\"Refunds over $200 go to a supervisor. Not issued.\"",
+          "isError": false,
+          "status": "success"
+        }
+      ],
+      "finalMessage": "Done."
+    }
+  ],
+  "approveOnly": {
+    "offered": [["deleteAccount", "issueRefund", "lookupOrder"]],
+    "ran": [],
+    "interrupts": [
+      {
+        "kind": "tool",
+        "detail": {
+          "toolName": "issueRefund",
+          "argsPreview": "{\"orderId\":\"1042\",\"amount\":40}",
+          "suggestedPattern": "issueRefund"
+        }
+      }
+    ],
+    "toolResults": [],
+    "finalMessage": ""
+  },
+  "both": {
+    "offered": [
+      ["deleteAccount", "issueRefund", "lookupOrder"],
+      ["deleteAccount", "issueRefund", "lookupOrder"]
+    ],
+    "ran": [{ "tool": "issueRefund", "inAppProcess": true }],
+    "interrupts": [],
+    "toolResults": [
+      {
+        "name": "issueRefund",
+        "content": "\"Refunded $40 for order 1042\"",
+        "isError": false,
+        "status": "success"
+      }
+    ],
+    "finalMessage": "Done."
+  },
+  "probe": {
+    "command": "id -u; touch ../notes.txt 2>&1 && echo written; node -e \"fetch('https://example.com').then((r) => console.log(r.status), (e) => console.log(e.cause.code))\"",
+    "app": { "uid": 501, "platform": "darwin" },
+    "host": {
+      "paused": {
+        "offered": [
+          [
+            "deleteAccount",
+            "issueRefund",
+            "listDir",
+            "lookupOrder",
+            "readFile",
+            "runBash",
+            "writeFile"
+          ]
+        ],
+        "ran": [],
+        "interrupts": [
+          {
+            "kind": "command",
+            "detail": {
+              "command": "id -u; touch ../notes.txt 2>&1 && echo written; node -e \"fetch('https://example.com').then((r) => console.log(r.status), (e) => console.log(e.cause.code))\"",
+              "suggestedPattern": "id -u;"
+            }
+          }
+        ],
+        "toolResults": [],
+        "finalMessage": ""
+      },
+      "approved": {
+        "offered": [
+          [
+            "deleteAccount",
+            "issueRefund",
+            "listDir",
+            "lookupOrder",
+            "readFile",
+            "runBash",
+            "writeFile"
+          ],
+          [
+            "deleteAccount",
+            "issueRefund",
+            "listDir",
+            "lookupOrder",
+            "readFile",
+            "runBash",
+            "writeFile"
+          ]
+        ],
+        "ran": [{ "tool": "lookupOrder", "inAppProcess": true }],
+        "interrupts": [],
+        "toolResults": [
+          {
+            "name": "runBash",
+            "content": "{\"stdout\":\"501\\nwritten\\n200\\n\",\"stderr\":\"\",\"exitCode\":0}",
+            "isError": false,
+            "status": "success"
+          },
+          {
+            "name": "lookupOrder",
+            "content": "\"Order 1042: delivered, $40\"",
+            "isError": false,
+            "status": "success"
+          }
+        ],
+        "finalMessage": "Done."
+      },
+      "fileBesideWorkspace": true
+    },
+    "sandbox": {
+      "paused": {
+        "offered": [
+          [
+            "deleteAccount",
+            "issueRefund",
+            "listDir",
+            "lookupOrder",
+            "readFile",
+            "runBash",
+            "writeFile"
+          ]
+        ],
+        "ran": [],
+        "interrupts": [
+          {
+            "kind": "command",
+            "detail": {
+              "command": "id -u; touch ../notes.txt 2>&1 && echo written; node -e \"fetch('https://example.com').then((r) => console.log(r.status), (e) => console.log(e.cause.code))\"",
+              "suggestedPattern": "id -u;"
+            }
+          }
+        ],
+        "toolResults": [],
+        "finalMessage": ""
+      },
+      "approved": {
+        "offered": [
+          [
+            "deleteAccount",
+            "issueRefund",
+            "listDir",
+            "lookupOrder",
+            "readFile",
+            "runBash",
+            "writeFile"
+          ],
+          [
+            "deleteAccount",
+            "issueRefund",
+            "listDir",
+            "lookupOrder",
+            "readFile",
+            "runBash",
+            "writeFile"
+          ]
+        ],
+        "ran": [{ "tool": "lookupOrder", "inAppProcess": true }],
+        "interrupts": [],
+        "toolResults": [
+          {
+            "name": "runBash",
+            "content": "{\"stdout\":\"1000\\ntouch: cannot touch '../notes.txt': Read-only file system\\nEAI_AGAIN\\n\",\"stderr\":\"\",\"exitCode\":0}",
+            "isError": false,
+            "status": "success"
+          },
+          {
+            "name": "lookupOrder",
+            "content": "\"Order 1042: delivered, $40\"",
+            "isError": false,
+            "status": "success"
+          }
+        ],
+        "finalMessage": "Done."
+      },
+      "fileBesideWorkspace": false,
+      "container": {
+        "user": "1000:1000",
+        "network": "none",
+        "readOnlyRoot": true,
+        "tmpfs": { "/run": "", "/tmp": "" },
+        "capDrop": ["ALL"]
+      }
+    },
+    "sandboxDefaultNetwork": {
+      "paused": {
+        "offered": [
+          [
+            "deleteAccount",
+            "issueRefund",
+            "listDir",
+            "lookupOrder",
+            "readFile",
+            "runBash",
+            "writeFile"
+          ]
+        ],
+        "ran": [],
+        "interrupts": [
+          {
+            "kind": "command",
+            "detail": {
+              "command": "id -u; touch ../notes.txt 2>&1 && echo written; node -e \"fetch('https://example.com').then((r) => console.log(r.status), (e) => console.log(e.cause.code))\"",
+              "suggestedPattern": "id -u;"
+            }
+          }
+        ],
+        "toolResults": [],
+        "finalMessage": ""
+      },
+      "approved": {
+        "offered": [
+          [
+            "deleteAccount",
+            "issueRefund",
+            "listDir",
+            "lookupOrder",
+            "readFile",
+            "runBash",
+            "writeFile"
+          ],
+          [
+            "deleteAccount",
+            "issueRefund",
+            "listDir",
+            "lookupOrder",
+            "readFile",
+            "runBash",
+            "writeFile"
+          ]
+        ],
+        "ran": [{ "tool": "lookupOrder", "inAppProcess": true }],
+        "interrupts": [],
+        "toolResults": [
+          {
+            "name": "runBash",
+            "content": "{\"stdout\":\"1000\\ntouch: cannot touch '../notes.txt': Read-only file system\\n200\\n\",\"stderr\":\"\",\"exitCode\":0}",
+            "isError": false,
+            "status": "success"
+          },
+          {
+            "name": "lookupOrder",
+            "content": "\"Order 1042: delivered, $40\"",
+            "isError": false,
+            "status": "success"
+          }
+        ],
+        "finalMessage": "Done."
+      },
+      "fileBesideWorkspace": false,
+      "container": {
+        "user": "1000:1000",
+        "network": "bridge",
+        "readOnlyRoot": true,
+        "tmpfs": { "/run": "", "/tmp": "" },
+        "capDrop": ["ALL"]
+      }
+    }
+  },
+  "always": {
+    "asked": {
+      "offered": [
+        [
+          "deleteAccount",
+          "issueRefund",
+          "listDir",
+          "lookupOrder",
+          "readFile",
+          "runBash",
+          "writeFile"
+        ]
+      ],
+      "ran": [],
+      "interrupts": [
+        {
+          "kind": "command",
+          "detail": { "command": "id -u; echo first", "suggestedPattern": "id -u;" }
+        }
+      ],
+      "toolResults": [],
+      "finalMessage": ""
+    },
+    "answered": {
+      "offered": [
+        [
+          "deleteAccount",
+          "issueRefund",
+          "listDir",
+          "lookupOrder",
+          "readFile",
+          "runBash",
+          "writeFile"
+        ],
+        [
+          "deleteAccount",
+          "issueRefund",
+          "listDir",
+          "lookupOrder",
+          "readFile",
+          "runBash",
+          "writeFile"
+        ]
+      ],
+      "ran": [],
+      "interrupts": [],
+      "toolResults": [
+        {
+          "name": "runBash",
+          "content": "{\"stdout\":\"501\\nfirst\\n\",\"stderr\":\"\",\"exitCode\":0}",
+          "isError": false,
+          "status": "success"
+        },
+        {
+          "name": "runBash",
+          "content": "{\"stdout\":\"501\\nsecond\\n\",\"stderr\":\"\",\"exitCode\":0}",
+          "isError": false,
+          "status": "success"
+        }
+      ],
+      "finalMessage": "Done."
+    }
+  }
+}

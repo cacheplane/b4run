@@ -1,248 +1,148 @@
 ---
 title: "B4.run 0.8: The framework around the agent"
-description: "Learn what 0.5 through 0.8 added around the agent: evals, tool permissions, sandboxes, delegation, typed memory, AG-UI clients and production builds."
+description: "Whether an agent sees a tool, whether a call may run and where it runs are three separate decisions. Follow four calls and one command through them."
 date: 2026-08-09
 tags: [typescript, agents]
 type: release
 version: 0.8.21
 author: brian
 cover: grid
+next:
+  label: Choose your access controls
+  href: /docs/access-control
 ---
 
-An agent starts with a model and a few tools. Then the application around it raises more questions. How do we test its behavior? Which actions require approval? What should it remember? How does a browser display its progress?
+Your agent has a tool that must not run unasked. A line in the system prompt won't hold it back, because a prompt is a request and the model can ignore it. The framework around the agent has three separate decisions to make instead: whether the model sees the tool, whether a call may run, and where it runs.
 
-B4.run's route conventions give those pieces a place to live. The releases from 0.5 through 0.8.21 added evaluations, tool permissions, long-term memory and production runtime options.
+Let's send four calls to a support agent and see what each decision does to them. Then we'll approve a shell command and look at what it can touch. This post covers **B4.run 0.5 through 0.8.21**.
 
-Let's walk through them with a support assistant that looks up an order, researches a policy and prepares a reply.
+**Version note:** The code and recordings here were checked against 0.8.28, the first release under the current `@b4run` package names.
 
-**Version note:** This post rounds up everything through 0.8.21. The examples use the current `@b4run` package names, which arrived in 0.8.27, so follow the linked upgrade guide for a current installation. Those names don't exist at 0.8.21.
+## How do I keep a tool from running unasked?
 
-## Goals
-
-We want our support application to:
-
-1. Check its behavior against repeatable scenarios.
-2. Limit tool access and request approval where needed.
-3. Delegate a specific task to a specialist agent.
-4. Retain useful information across conversations.
-5. Connect to a browser and run outside the development server.
-
-You can add each of these when you need it. A small agent doesn't need them all on day one.
-
-## Evaluate agent behavior
-
-A unit test can tell us that `lookupOrder()` returns the expected order. It can't tell us whether a model will choose that tool when a customer asks about a delivery.
-
-An **evaluation**, or **eval**, runs a set of scenarios and scores their results. The scenarios form a **dataset**. A **scorer** checks one aspect of the result, such as required text, a tool call or a budget. A **gate** decides whether the collected scores meet our chosen threshold.
-
-### Start with a small eval
-
-An eval lives beside its route under `evals/*.eval.ts`. Here is a small example for a `/support` route:
+Say what may happen in the route, beside the agent. This one can look up orders and issue refunds. Its folder also has a `deleteAccount` tool that this agent should never use:
 
 ```ts
-// src/app/support/evals/greeting.eval.ts
-import { contains, defineEval } from "@b4run/evals"
-import { script } from "@b4run/testing"
-
-export default defineEval({
-  name: "support greeting",
-  dataset: [
-    {
-      name: "offers help",
-      input: "hello",
-      fixtures: script().user("hello").replies("Hi! How can I help?"),
-    },
-  ],
-  scorers: [contains("help", { threshold: 1 })],
-  threshold: 1,
-})
-```
-
-A few things to note:
-
-1. The file's location associates it with the support route.
-2. `dataset` contains one scenario with a user input and a scripted model response.
-3. `contains()` checks whether the final text contains `help`.
-4. The outer `threshold` sets the mean score required for the eval to pass.
-
-A greeting alone isn't much of a quality bar for a support application. Add scenarios for the work the agent should do, including missing orders, ambiguous requests and service failures.
-
-### Replay and live runs
-
-By default, `b4 eval` replays model fixtures. Our tools, prompts, capabilities and state run, while the model response comes from the fixture. This makes the scenario repeatable in CI.
-
-Of course, a passing replay can't show that a live model will make the same decision, because we supplied its response. Use `b4 eval --live` to measure real model behavior, and `--record` to capture responses for later replay. Both make provider calls and cost money.
-
-Scorers run after the agent finishes. If a scorer uses another model to judge the answer, that model call also needs a fixture or mock for an offline CI run.
-
-For smaller checks, `@b4run/testing` includes harnesses for agents, tools, middleware, workspaces and protocol behavior. See [Evals](/docs/evals) and [Testing agents](/docs/testing-agents) for complete examples.
-
-## Control tool execution
-
-Our support agent might look up orders on its own, while a refund needs a person's approval. There are three separate decisions here:
-
-| Question | Framework mechanism |
-| --- | --- |
-| Should the model have access to this tool? | Tool scoping with allow and deny rules |
-| Should this particular call execute? | Argument constraints and approval rules |
-| Where will the approved operation run? | The host environment or a configured sandbox |
-
-Let's look at the first two using a route configuration:
-
-```ts
+// src/app/support/index.ts
 import { agent } from "@b4run/sdk"
 
 export default agent({
-  model: "gpt-5-mini",
+  model: "gpt-5.4-mini",
   systemPrompt: "Help customers with their orders and refund requests.",
   tools: {
     deny: ["deleteAccount"],
-    approve: ["issueRefund"],
-  },
-})
-```
-
-The `deny` rule removes `deleteAccount` from the tools available to this agent. The `approve` rule pauses an `issueRefund` call for a decision before it runs. Both names refer to tools the application implements. The rules only govern them.
-
-Argument constraints can inspect the proposed input too. For example, a refund above a certain amount could need extra review. The constraint can allow the call, reject it with a reason or request approval.
-
-The tool still needs to verify the authenticated customer's access to the order. Model instructions and route parameters can't stand in for authorization in application code.
-
-### Isolate filesystem and shell work
-
-A workspace gives file operations a configured root directory. Permission checks govern shell commands and access outside that workspace. Still, an approved operation that runs on the application host runs with the host's access.
-
-A **sandbox** provides a separate execution environment for filesystem and shell work. B4.run has Docker and Kubernetes providers.
-
-The Docker provider uses a non-root user, drops Linux capabilities, prevents privilege escalation and makes the root filesystem read-only by default. Network restrictions depend on the selected mode. Deny-network blocks egress, while allow mode leaves egress open and does not enforce a host denylist. Kubernetes network enforcement depends on a policy-capable network plugin.
-
-Sandbox lifecycle matters too. `release()` drops warm compute but keeps the thread's volume and workspace. `destroy()` removes both the compute and the persisted workspace data, so a conversation that continues later loses its files.
-
-The [Access Control](/docs/access-control) and [Sandbox](/docs/sandbox) guides show how to configure each layer.
-
-## Delegate a task
-
-A **subagent** is an agent that handles a bounded task for another agent. Our support assistant could delegate policy research, then use the findings to prepare its response.
-
-The parent can register children by name and declare when each may run:
-
-```ts
-import { agent } from "@b4run/sdk"
-import researcher from "./subagents/researcher/index.js"
-import writer from "./subagents/writer/index.js"
-
-export default agent({
-  model: "gpt-5-mini",
-  systemPrompt: "Coordinate research and writing for support requests.",
-  subagents: { researcher, writer },
-  delegation: {
-    default: "deny",
-    rules: {
-      researcher: { action: "allow" },
-      writer: { action: "approve", reason: "Approve draft generation." },
+    constrain: {
+      issueRefund: (args) => {
+        const { amount } = args as { amount: number }
+        if (amount > 200) return "Refunds over $200 go to a supervisor. Not issued."
+        return { approve: true }
+      },
     },
   },
 })
 ```
 
-Let's quickly review:
+There are two rules in `tools`:
 
-- First, we import two child descriptors. Each file exports its own `agent()` declaration with the instructions and tools for its task.
-- Next, the keys in `subagents` name the children the parent can request. The delegation rules use the same names.
-- Finally, `researcher` is allowed to run, while dispatching `writer` requires approval. That approval covers starting the writer. Publishing or sending its output needs its own application controls.
+- `deny` takes `deleteAccount` away from this agent. Its file can stay where it is.
+- `constrain` runs a function on the arguments of every `issueRefund` call. It returns `true` to allow the call, a string to refuse it, or `{ approve: true }` to ask a person.
 
-The policy applies to this parent only. Allowing its research child doesn't authorize every child the researcher might call. Delegated runs keep separate saved state, and an approval requested by a child returns through the root conversation so the client can resume it there.
+`lookupOrder` has no rule, so it runs without asking. If every refund needs a person, whatever the amount, `approve: ["issueRefund"]` is all you need.
 
-The current API requires a keyed `subagents` object. Array registration and old scalar resume bodies need migration. The [Subagents guide](/docs/subagents) covers the full configuration and resume behavior.
+## What happens to each call?
 
-## Remember information across conversations
+Pick a call. The model here is [scripted](/blog/b4-0-4-release), so it makes exactly the call we want to test. The rules, the pause and the tools are real.
 
-Conversation state continues the current thread. Long-term memory keeps records for a later thread.
+<Figure
+  number={1}
+  width="wide"
+  caption="Offering a tool and running it are separate decisions: a $40 refund is offered and then waits for a person, while deleteAccount is never offered at all."
+>
+  <CallGates />
+</Figure>
 
-For example, a support assistant may need to remember a reviewed preference about how an organization receives reports. A route declares the shape of those records in `memory.ts`:
+I'd use `deny` and `constrain` for different refusals.
+
+A denied tool is missing from the request, so the model has nothing to choose. Use `deny` when no arguments would make the call acceptable.
+
+A constraint leaves the tool in place and answers one call. The model reads your string as the tool's result, so write something it can truthfully tell the customer.
+
+## What can an approved command touch?
+
+On the host, anything the app's user can touch. Approval decides *whether* a command runs. It doesn't make the command any safer.
+
+`runBash` is the clearest case. It's one of the tools an agent gets when its app has a `workspace/` folder.
+
+In the default interactive mode, a command that matches neither your allow list nor your deny list pauses for a person. See [Permissions](/docs/permissions) for the other modes.
+
+The figure takes one command, approves it once on the host and once with a sandbox configured, and shows what it printed.
+
+<Figure
+  number={2}
+  width="wide"
+  caption="Approval decides whether a command runs, and the sandbox decides what it can touch: the same approved command writes beside the app's config on the host and can't in the container."
+>
+  <ApprovedCommand />
+</Figure>
+
+The host here is a Mac, and the sandbox is a Docker container. This is the whole configuration:
 
 ```ts
-// src/app/support/memory.ts
-import { defineMemory } from "@b4run/sdk"
-import { z } from "zod"
+// b4.config.ts
+import { config } from "@b4run/cli"
+import { dockerSandbox } from "@b4run/sandbox"
 
-export default defineMemory({
-  kind: "semantic",
-  scope: ["workspace", "route"],
-  identity: ["subject", "attribute"],
-  schema: z.object({
-    subject: z.string(),
-    attribute: z.string(),
-    value: z.string(),
-  }),
+export default config({
+  sandbox: {
+    provider: dockerSandbox({ image: "node:24-slim" }),
+    network: { mode: "deny" },
+  },
 })
 ```
 
-Let's quickly review:
+From 0.8.32, `dockerSandbox` also needs a `scope`, such as `scope: "support-production"`.
 
-- `kind: "semantic"` describes factual records.
-- `scope` places the collection in the workspace and route namespace. It keeps records apart but doesn't authenticate tenants.
-- `identity` names the fields that describe the same fact, such as an organization and its preferred report format.
-- `schema` declares the data written with each record. Type generation carries this shape into the agent's `remember` tool, and runtime validation checks writes again.
+By default, the Docker provider runs commands as a non-root user, drops Linux capabilities and makes the root filesystem read-only. The agent can still write to its own `/workspace`, and to `/tmp`. With `mode: "deny"` the container has no network, which is why the request ends in `EAI_AGAIN`: it couldn't even look up the name.
 
-### Review before recall
+Keep the approval even with a sandbox: a sandboxed command can still delete everything in its workspace.
 
-Agent-authored writes become candidates by default. A candidate is stored for review but left out of normal recall until approved. You can inspect and approve candidates through the CLI or the local Memory Inspector.
+## Also in this release
 
-Why? An agent can misunderstand a conversation, and its interpretation shouldn't become trusted context for later answers until someone checks it.
+- **Evals:** score a route against a set of scenarios, replayed or with a live model. See [Evals](/docs/evals).
+- **Subagents:** a parent agent decides which of its children may run, and which need approval. See [Delegation policy](/docs/subagents#delegation-policy).
+- **Long-term memory:** typed records that can wait for review before the agent recalls them. See [Long-term memory](/docs/memory/long-term).
+- **Browser clients:** the runtime speaks AG-UI, so a client such as CopilotKit can show the run. See [AG-UI and web clients](/docs/ag-ui).
+- **Kubernetes sandboxes:** a second provider behind the same config key. See [Kubernetes sandbox](/docs/sandbox/kubernetes).
+- **Production builds:** `b4 build` writes a Node server and a Dockerfile, and `b4 start` serves the app. See [Deployment](/docs/deployment).
+- **Shared state:** checkpoints, threads and permission decisions can live in Postgres. See [Persistence](/docs/persistence).
+- **Edge builds:** an optional Hono target, with a smaller set of features. See [B4.run at the edge](/blog/b4-at-the-edge).
 
-The default SQLite store ranks recall by keywords, recency and confidence. Hybrid recall can also use vectors, which find related meaning when the wording differs. `@b4run/memory-pgvector` provides a shared Postgres option for the long-term collection.
+## What still needs care
 
-### Record events separately
+**A constraint replaces `approve`.** Name `issueRefund` in both, return `true` from the constraint, and the refund runs with nobody asked. `b4 check` warns about the overlap.
 
-Episodic memory records what happened during a run. The runtime recorder is optional and has retention limits. Two commands process older records:
+Return `{ approve: true }` from the constraint when you want the question.
 
-- `b4 memory consolidate` compacts older episodes.
-- `b4 memory reflect` derives insights for review.
+**"Always" covers more than the call you saw.** For a tool, it answers every later question about that tool, whatever the arguments. A constraint still runs first, so a $900 refund is still refused.
 
-Nothing runs these commands for you, so schedule them based on your application's needs and model cost. The [Memory guide](/docs/memory) explains record types, review and recall. The [Inspector guide](/docs/inspector) covers the local development interface.
+For a command, it allows a prefix, usually the first two words. The command in Figure 2 suggested `id -u;`, so answering "Always" would let through any command that starts that way, unless your deny list matches it. Answer "Once" for a command that chains several.
 
-## Connect a browser client
+**The sandbox moves four tools.** `readFile`, `writeFile`, `listDir` and `runBash` go to the container. Your own tools, `issueRefund` included, still run in the app's process with the app's access.
 
-A browser needs more than the agent's final answer. It may need to show text as it arrives, display tool activity and ask the user to approve an operation.
+**The sandbox's network is open by default.** Without `network: { mode: "deny" }`, the same container reached the network. A Docker `denylist` isn't enforced, so don't rely on one.
 
-**AG-UI** is an event protocol for that interaction. B4.run maps runtime activity into AG-UI events, preserving tool-call ids so the browser can associate a result with the call that produced it. The reference web client uses CopilotKit.
+**None of this is authorization.** A constraint sees the arguments the model chose. Your tool still has to check that this customer owns that order.
 
-The thread-scoped Agent Protocol API remains available for direct clients. A typical interaction is:
+[Security architecture](/docs/security-architecture) covers the checks that come before the agent runs.
 
-1. Create a thread for the conversation.
-2. Start a run under that thread and read its result or stream.
-3. If execution pauses for approval, display the pending requests.
-4. Resume the root thread with decisions addressed to every pending interrupt id.
+**Upgrading.** Start from the current release rather than 0.8.28. That version accepts newer dependencies than it was built with. In our check, resuming an approval failed on a fresh install, so the recordings use the packages from its release day.
 
-The ids matter when more than one operation is waiting. A single "yes" can't safely say which requests it answers.
-
-Both client paths reach the same route code and configured runtime stores. See [AG-UI and Web Clients](/docs/ag-ui) and [Dev Server](/docs/dev-server) for the request formats.
-
-## Deploy the application
-
-`b4 build` can generate a Node server and Dockerfile. `b4 start` runs the B4.run production runtime directly. Both support the HTTP APIs, middleware, tool rules, permissions and configured sandbox.
-
-If the host has an ephemeral filesystem, or several instances need the same saved records, `@b4run/postgres-storage` stores checkpoints, threads and permission grants in Postgres. These are runtime records. Typed long-term memory uses its own store.
-
-Note, cancellation and the one-run-per-thread guard stay process-local, so an application running several replicas needs to account for that.
-
-The optional Hono target supports a narrower edge environment. It leaves out features that need a local filesystem or shell, and it is tested on local workerd, not a live Cloudflare deployment. [B4.run at the edge](/blog/b4-at-the-edge) explains that design and its limits.
-
-## Upgrade an existing application
-
-Use Node.js 24 or later, and pin every direct `@b4run/*` dependency to the same release. The framework is pre-1.0, and 0.8 patch releases have included breaking API changes. To upgrade:
-
-1. Read the [Upgrading guide](/docs/upgrading) and the intervening release notes.
-2. Update all direct B4.run dependencies together to the chosen published version.
-3. Run `npx b4 verify` to check the application.
-4. Run the route tests and evals.
-5. Exercise the deployment target and approval flows the application actually uses.
-
-For a new project, follow [Getting Started](/docs/getting-started). The starter gives you a working application with matching package versions.
+Pin every `@b4run/*` dependency to one version, run `b4 verify` and your tests, and read the [upgrade guide](/docs/upgrading).
 
 ## Conclusion
 
-An agent becomes useful inside an application when we can test its behavior, control its actions, keep the right context and connect it to users. These releases add more of those pieces around the route.
+Three questions, asked in order: does the model see the tool, may this call run, and where does it run? Answer the first with `deny`, the second with `approve` or `constrain`, and the third with a sandbox.
 
-Start with the part your application needs next: a repeatable eval, an approval before a tool call or a memory collection you can review. Then test the whole interaction so you know what the framework handles and what's still up to your application code.
+To test rules like these without a live model, read [start with an agent test](/blog/b4-0-4-release). When each conversation needs its own sandbox, read [a sandbox per thread](/blog/b4-0-13-a-sandbox-per-thread).
+
+If a call gets past a rule you expected to stop it, [open an issue](https://github.com/cacheplane/b4run/issues) and tell me which one.

@@ -1,0 +1,68 @@
+.question {
+  margin: 0 0 var(--space-3);
+  color: var(--color-ink-muted);
+}
+
+.summary {
+  margin: 0 0 var(--space-3);
+  font-weight: 500;
+  color: var(--color-ink);
+}
+
+.note {
+  margin: var(--space-2) 0 0;
+  color: var(--color-ink-muted);
+}
+
+/* What the model was given back, as recorded. */
+.fields {
+  display: grid;
+  gap: var(--space-1);
+  margin: var(--space-4) 0 0;
+  overflow-wrap: anywhere;
+}
+.fields > dt {
+  color: var(--color-ink-muted);
+}
+.fields > dd {
+  margin: 0;
+  font-family: var(--font-mono);
+}
+.command,
+.probe samp {
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
+  line-height: var(--text-micro--line-height);
+}
+.fields > dd + dt {
+  margin-top: var(--space-2);
+}
+
+/* The one command both panes ran. */
+.command {
+  margin: 0 0 var(--space-4);
+  padding: var(--space-3);
+  border-radius: var(--radius-control);
+  background: var(--color-surface-raised);
+  color: var(--color-ink);
+  overflow-wrap: anywhere;
+}
+
+.probe {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+}
+.probe > dt {
+  color: var(--color-ink-muted);
+}
+.probe > dd {
+  margin: 0 0 var(--space-2);
+}
+.probe > dd:last-child {
+  margin-bottom: 0;
+}
+.probe > dd > p {
+  margin: var(--space-1) 0 0;
+  color: var(--color-ink-muted);
+}
