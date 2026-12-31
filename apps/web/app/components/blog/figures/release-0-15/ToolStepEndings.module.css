@@ -3,7 +3,13 @@
   color: var(--color-ink-muted);
 }
 
-/* The event log: one event a line, the current one marked. */
+.following {
+  margin: 0 0 var(--space-2);
+  color: var(--color-ink);
+}
+
+/* The event log: one event a line, the current one marked. Events of a call
+   other than the one followed are dimmed. */
 .events {
   display: grid;
   gap: var(--space-1);
@@ -19,11 +25,16 @@ ol.events > li {
   margin: 0;
   padding: var(--space-1) var(--space-2);
   border-radius: var(--radius-control);
+  color: var(--color-ink);
+}
+ol.events > li[data-other-call] {
   color: var(--color-ink-muted);
 }
-.events > li > b {
+.events > li:not([data-other-call]) > b {
   font-weight: 500;
-  color: var(--color-ink);
+}
+.events > li[data-other-call] > b {
+  font-weight: 400;
 }
 .events > li[aria-current] {
   background: var(--color-surface-raised);

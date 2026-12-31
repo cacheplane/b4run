@@ -76,7 +76,12 @@ try {
   // Every shared fixture: each event, the state folded up to it, and each call's row.
   const fixtures = Object.fromEntries(
     (TOOL_STEP_FIXTURES as readonly Fixture[]).map(({ name, events }) => {
-      const names = new Map(events.map((e) => [e.toolCallId, e.toolCallName ?? "lookup"]))
+      // A later event may leave the call's name out, so the first one seen stands.
+      const names = new Map<string, string>()
+      for (const { toolCallId, toolCallName } of events) {
+        if (toolCallId && toolCallName && !names.has(toolCallId))
+          names.set(toolCallId, toolCallName)
+      }
       const frames = events.map((event, index) => {
         const folded = foldToolStepEvents(events.slice(0, index + 1)) as {
           readonly steps: Readonly<Record<string, Step>>

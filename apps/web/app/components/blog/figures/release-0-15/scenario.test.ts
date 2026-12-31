@@ -46,7 +46,7 @@ describe("the recording", () => {
 })
 
 describe("how a run can end", () => {
-  it("offers the four endings, each from its fixture, and opens on the cancelled one", () => {
+  it("offers four recorded runs, each from its fixture, and opens on the cancelled one", () => {
     expect(ENDINGS.map(({ id, label, fixture, call }) => [id, label, fixture, call])).toEqual([
       ["completed", "Completed", "result-completes-running-step", "c1"],
       ["failed", "Failed", "run-error-settles-open", "c2"],
@@ -69,9 +69,6 @@ describe("how a run can end", () => {
         rows[call],
       ]),
     )
-    for (const { step } of steps) {
-      if (step) expect(step.settled).toBe(step.status !== "running")
-    }
     // Each word of an event's detail is a value in that recorded event.
     steps.forEach(({ event }, index) => {
       const recorded = JSON.stringify(frames[index]?.event)
@@ -133,6 +130,18 @@ describe("how a run can end", () => {
   ])("%s gives each event its whole detail", (id, details) => {
     const ending = ENDINGS.find((candidate) => candidate.id === id)
     expect(ending?.steps.map(({ event }) => event.detail)).toEqual(details)
+  })
+})
+
+describe("the call each run follows", () => {
+  it.each([
+    ["completed", []],
+    ["failed", [1, 2, 3, 6]],
+    ["waiting", [3, 4]],
+    ["cancelled", [3, 4, 5]],
+  ])("%s marks the events that belong to other calls", (id, others) => {
+    const steps = ENDINGS.find((candidate) => candidate.id === id)?.steps ?? []
+    expect(steps.flatMap(({ event }, index) => (event.otherCall ? [index] : []))).toEqual(others)
   })
 })
 

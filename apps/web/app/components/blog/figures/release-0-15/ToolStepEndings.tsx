@@ -10,7 +10,14 @@ import styles from "./ToolStepEndings.module.css"
 
 const ENDING_IDS: readonly EndingId[] = ENDINGS.map(({ id }) => id)
 
-/** One tool call followed event by event, to each of the ways it can go. */
+/** How a settled call's row looks. A running one, waiting or not, has no tone. */
+const TONES: Readonly<Record<string, string>> = {
+  completed: "ok",
+  failed: "danger",
+  cancelled: "highlight",
+}
+
+/** One tool call followed event by event, in four of the recorded runs. */
 export function ToolStepEndings() {
   const questionId = useId()
   const { value, groupProps, optionProps } = useRadioGroup(ENDING_IDS, OPENING_ENDING)
@@ -26,6 +33,7 @@ export function ToolStepEndings() {
   }
   const current = steps[stepper.index]
   const step = current?.step
+  const tone = step && TONES[step.status]
   return (
     <>
       <p id={questionId} className={styles.question}>
@@ -43,6 +51,7 @@ export function ToolStepEndings() {
           </button>
         ))}
       </div>
+      <p className={styles.following}>{COPY.following(call)}</p>
       <SideBySide>
         <SideBySidePane label={COPY.events}>
           <ol className={styles.events}>
@@ -53,6 +62,7 @@ export function ToolStepEndings() {
                 key={index}
                 aria-current={index === stepper.index ? "step" : undefined}
                 {...(index > stepper.index ? { "data-ahead": "" } : {})}
+                {...(event.otherCall ? { "data-other-call": "" } : {})}
               >
                 <b>{event.type}</b> <span>{event.detail.join(" · ")}</span>
               </li>
@@ -60,11 +70,7 @@ export function ToolStepEndings() {
           </ol>
         </SideBySidePane>
         <SideBySidePane label={COPY.step}>
-          <div
-            data-row
-            className={figures.statusRow}
-            {...(step?.settled ? { "data-tone": "highlight" } : {})}
-          >
+          <div data-row className={figures.statusRow} {...(tone ? { "data-tone": tone } : {})}>
             <span>{step?.row ?? COPY.notCalled}</span>
           </div>
           <dl className={styles.fields}>

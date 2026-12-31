@@ -35,6 +35,8 @@ export interface EndingStep {
     readonly type: string
     /** What matters in it, as recorded values: the call, its step, or the run's outcome. */
     readonly detail: readonly string[]
+    /** Whether it is about a call other than the one being watched. */
+    readonly otherCall: boolean
   }
   /** The call after this event, or nothing before it starts. */
   readonly step?: {
@@ -42,7 +44,6 @@ export interface EndingStep {
     readonly label?: string
     /** The sentence the activity kit shows for it. */
     readonly row: string
-    readonly settled: boolean
   }
 }
 
@@ -65,14 +66,17 @@ function stepsOf(fixture: keyof typeof recording.fixtures, call: string): readon
   return (recorded[fixture] ?? []).map(({ event, folded, rows }) => {
     const step = folded.steps[call]
     return {
-      event: { type: event.type, detail: detailOf(event) },
+      event: {
+        type: event.type,
+        detail: detailOf(event),
+        otherCall: event.toolCallId !== undefined && event.toolCallId !== call,
+      },
       ...(step
         ? {
             step: {
               status: step.status,
               ...(step.label !== undefined ? { label: step.label } : {}),
               row: rows[call] ?? "",
-              settled: step.status !== "running",
             },
           }
         : {}),
@@ -80,7 +84,10 @@ function stepsOf(fixture: keyof typeof recording.fixtures, call: string): readon
   })
 }
 
-/** The four things that can happen to a call: the shared fixture that shows each, and the call to watch in it. */
+/**
+ * Four of the recorded fixtures, and the call to watch in each. Not every outcome:
+ * a call can also be denied, for one, and a waiting call is still running.
+ */
 export const ENDINGS = [
   {
     id: "completed",
@@ -118,6 +125,7 @@ export const OPENING_ENDING: EndingId = "cancelled"
 
 export const ENDINGS_COPY = {
   question: "What happened to the call?",
+  following: (call: string) => `Following call ${call}`,
   events: "Events",
   step: "The step",
   call: "Call",

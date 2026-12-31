@@ -90,6 +90,9 @@
 .statusRow[data-tone="ok"]::before {
   background: var(--color-ok);
 }
+.statusRow[data-tone="danger"] {
+  background: var(--color-danger-tint);
+}
 .statusRow[data-tone="danger"]::before {
   background: var(--color-danger);
 }

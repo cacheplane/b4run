@@ -64,6 +64,39 @@ describe("ToolStepEndings", () => {
     expect(row()?.getAttribute("data-tone")).toBe("highlight")
   })
 
+  it.each([
+    ["Completed", "ok"],
+    ["Failed", "danger"],
+    ["Waiting for approval", undefined],
+    ["Cancelled", "highlight"],
+  ])("%s shows its row in the tone %s", async (name, tone) => {
+    await mount()
+    await press(name)
+    expect(row()?.getAttribute("data-tone") ?? undefined).toBe(tone)
+  })
+
+  it("names the call it follows, and dims the events of other calls without hiding them", async () => {
+    await mount()
+    const following = () => container.querySelector('[role="radiogroup"] + p')?.textContent
+    const dimmed = () =>
+      [...(pane("Events")?.querySelectorAll("li[data-other-call]:not([data-ahead])") ?? [])].map(
+        (item) => item.textContent,
+      )
+    expect(following()).toBe("Following call c1")
+    expect(dimmed()).toEqual([
+      "TOOL_CALL_START c2 · completed · Counted rows",
+      "TOOL_CALL_END c2",
+      "TOOL_CALL_RESULT c2",
+    ])
+    await press("Failed")
+    expect(following()).toBe("Following call c2")
+    expect(dimmed()).toHaveLength(4)
+    expect(dimmed().join()).not.toContain("c2")
+    await press("Completed")
+    expect(following()).toBe("Following call c1")
+    expect(dimmed()).toEqual([])
+  })
+
   it("names the choice by its question", async () => {
     await mount()
     const group = container.querySelector('[role="radiogroup"]')
