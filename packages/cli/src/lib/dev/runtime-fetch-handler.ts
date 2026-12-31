@@ -15,12 +15,16 @@ import { createSqliteStore, sqliteRuntimeStorage } from "@b4run/sqlite-storage"
 import { nodeBootFallbacks, toPosixAppRoot } from "../runtime/execute-route.js"
 import { loadRouteMemory } from "../runtime/load-memory.js"
 import { createWebhookTransport } from "../runtime/webhook-transport.js"
-import { bootRuntimeFetchHandler, type RuntimeFetchHandler } from "./runtime-fetch-core.js"
+import {
+  bootRuntimeFetchHandler,
+  type createRuntimeFetchHandler as createRuntimeFetchHandlerCore,
+  type RuntimeFetchHandler,
+} from "./runtime-fetch-core.js"
 
 export type { RuntimeFetchHandler } from "./runtime-fetch-core.js"
 
 export async function createRuntimeFetchHandler(
-  options: Parameters<typeof bootRuntimeFetchHandler>[0],
+  options: Parameters<typeof createRuntimeFetchHandlerCore>[0],
 ): Promise<RuntimeFetchHandler> {
   const appRoot = toPosixAppRoot(options.appRoot)
   return await bootRuntimeFetchHandler(
