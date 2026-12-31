@@ -52,11 +52,11 @@ function Hero() {
             <div className={styles.agents}>
               <dt>Run in parallel</dt>
               <dd>
-                <Image src="/logos/anthropic.svg" width={30} height={30} alt="" />
+                <Image src="/integrations/claude-color.svg" width={30} height={30} alt="" />
                 Claude Code
               </dd>
               <dd>
-                <Image src="/logos/openai.svg" width={30} height={30} alt="" />
+                <Image src="/integrations/codex-color.svg" width={30} height={30} alt="" />
                 Codex
               </dd>
               <dd>
