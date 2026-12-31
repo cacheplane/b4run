@@ -1,6 +1,6 @@
 ---
 title: "B4.run 0.15: Give each step a contract"
-description: "Learn what B4.run 0.15 changes for tool steps, structured replies, and sandboxed output, with the upgrade details for your agent app."
+description: "B4.run 0.15 gives each tool call one versioned status, so the live chat and the restored thread show the same step. With upgrade details."
 date: 2026-10-22
 tags: [typescript, agents]
 type: release
@@ -12,7 +12,7 @@ next:
   href: /docs/ag-ui#step-events
 ---
 
-A tool call has one status, and it ends one way. It completes, it fails, it waits for approval, or it's cancelled with the run. B4.run 0.15 writes that down as a versioned contract, so the chat you watch and the thread you restore tomorrow show the same step.
+A tool call has one status. It's `running`, which includes waiting for approval, until it settles as `completed`, `failed`, `denied`, or `cancelled`. B4.run 0.15 writes that down as a versioned contract, so the chat you watch and the thread you restore tomorrow show the same step.
 
 I ran into these details building navlog, our flight-planning example. The tool's result, the permission decision, and the sentence the pilot sees all belong to the same call.
 

@@ -59,7 +59,7 @@ Each idea has one home. Link to it instead of explaining it again, and don't reb
 | `how-we-built-navlog` | Let the model choose what to look up, let code compute every number, and let a person approve the filing. (to be confirmed in its batch brief) |
 | `20-questions-on-ai-engineering` | The engineering around the model, not the choice of model, decides whether an agent is ready for real users. (to be confirmed in its batch brief) |
 | `first-class-copilotkit` | An agent turn is one block, not one row per tool call, and CopilotKit's slots let you draw it that way. (to be confirmed in its batch brief) |
-| `b4-0-15-give-each-step-a-contract` | A tool call has one status and one ending, so the live chat and the restored thread agree. |
+| `b4-0-15-give-each-step-a-contract` | A tool call has one status, so the live chat and the restored thread show the same step. |
 
 The rewrites come in three batches, one PR each:
 
@@ -89,7 +89,7 @@ Posts are in Brian's name, so write the way he talks. He is a working engineer t
 - **Never put a first-person event in Brian's mouth that didn't happen.** "I built it three ways and counted" is a claim about Brian. Opinions are fine ("I'd rather", "I like this boundary"), and so are facts he gave you. If you need a story, ask him for one.
 - Never invent a customer, a quote or a measurement.
 - Pair a recommendation with its cost or its limit.
-- Name another project only to credit it or to compare facts, from its own documentation, with the date you checked. Never disparage a competitor's product.
+- Ask Brian before you name another project, every time, even if an earlier post names it. Name one only to credit it or to compare facts, from its own documentation, with the date you checked. Never disparage a competitor's product.
 - Say a thing once. If the figure shows it, the prose adds what the figure can't: why it happens, or what to do about it.
 - No hype: no "blazing fast", "game-changing" or "revolutionary".
 - No stagey fragments or announcements such as "Now the honest part." Don't narrate the post's structure, and don't end a section with a line that sums it up. If a line sounds like a caption for a slide, cut it.
@@ -112,7 +112,7 @@ Order code by what the reader needs to believe next, not by file.
 - Name the file `YYYY-MM-DD-<slug>.mdx` in this folder. The date matches the `date` field, and the slug is the URL (`/blog/<slug>`). The loader (`apps/web/app/components/blog/post-index.ts`) reads only `.mdx` files, so this guide is never a post.
 - The page (`apps/web/app/blog/[slug]/page.tsx`) gives you the header, the contents rail built from your H2s, the author card, the tags and the "Keep reading" cards. Don't rebuild any of them in a post.
 - Running text is 600px wide. Code, tables, images and video get 720px. Figures are `text` (600px), `wide` (860px) or `full` (the whole article column). The widths are tokens in `apps/web/app/styles/tokens.css`.
-- Figures replace screenshots. A screenshot goes stale, is hard to read at 320px and can't be operated. Keep one only when the reader needs to see the real app, give it alt text that says what it shows, and put it in `apps/web/public/blog/<file name without .mdx>/`.
+- Figures replace screenshots. A screenshot goes stale, is hard to read at 320px and can't be operated. Keep one only when the reader needs to see the real app, give it alt text that says what it shows, and put it in `apps/web/public/blog/<file name without .mdx>/`. Add its path and pixel size to `POST_IMAGE_SIZES` in `apps/web/app/components/blog/PostImage.tsx`. `post-image.test.tsx` fails if an entry is missing, wrong or left over.
 - End with something the reader can do: `next` in the frontmatter, pointing at a docs page or a runnable example.
 - `@next/mdx` compiles the posts, so JSX expressions work in props: `<Figure number={1}>`.
 - Labels are sentence case. The design-system test (`apps/web/app/styles/design-system.test.ts`) rejects uppercase and letter-spaced labels.
@@ -182,14 +182,14 @@ When a figure is a picture of an interface, draw its buttons as text. A button t
 
 ### How a figure looks
 
-Figures are light, so they never look like a code block. The frame is `--color-surface`, and panes are `--color-page`. The settled or surprising state is `--color-relay-tint` with `--color-relay-ink` text. Use color for that one state. All spacing uses the `--space-*` tokens, and `:hover` styles go inside `@media (hover: hover)`. The site is light-only, so there is no dark variant.
+Figures are light, so they never look like a code block. The frame is `--color-surface`, and panes are `--color-page`. The selected or surprising state is `--color-relay-tint` with `--color-relay-ink` text. Use that color for that one state. A failure is `--color-danger` on `--color-danger-tint`, so it never looks like a success, and an ordinary success is a `--color-ok` dot on the white pane. The `data-tone` values of `.statusRow` do this. All spacing uses the `--space-*` tokens, and `:hover` styles go inside `@media (hover: hover)`. The site is light-only, so there is no dark variant.
 
 ### Adding a post's own figure
 
 1. Make a folder for the post, such as `figures/release-0-15/`, for its figures, recording, scenario and tests.
 2. Write the figure as a component that reads only from the scenario. Add `"use client"` only if it needs state.
-3. Register it by name in `blog-mdx-components.tsx`. Import a server figure straight from the post's folder. Export a client figure from the folder's `index.ts`, then from `lazy-figures.tsx` through `dynamic()`, so only that post loads its code. A static import of a client figure ships it to every post.
-4. Put its styles in a CSS module in the post's folder.
+3. Register it by name in `blog-mdx-components.tsx`. Import a server figure straight from the post's folder. Export a client figure from the folder's `index.ts`, then from `lazy-figures.tsx` through `dynamic()`, so only that post loads its script. A static import of a client figure ships its script to every post.
+4. Put its styles in a CSS module in the post's folder. Scripts are kept apart by post, but styles aren't: the module joins the shared blog stylesheet that `/blog` and every post load. Keep it small, and use the kit's classes first.
 
 A figure can also open the post, above the contents rail and the text. Register it in `lead-figures.tsx` and name its key in `leadFigure`. The page renders it outside the MDX, so this component includes its own `Figure`, and you check by hand that its number isn't used again in the post.
 
@@ -213,7 +213,7 @@ A figure can also open the post, above the contents rail and the text. Register 
 - `kind`: `release`, `explainer` or `tutorial`. The default is `explainer`, or `release` when `type` is `release`.
 - `type: release` marks a release post, adds the `releases` tag and keeps it out of the featured card. A release needs `version`.
 - `next`: `{ label, href }` for the "Next step" card.
-- `cover`: `records`, `stack`, `flow`, `grid`, `orbit` or `split`, from `post-covers.ts`. Without it the post gets a stable pick from its slug. Set it when neighbouring cards on `/blog` would otherwise share a motif.
+- `cover`: `records`, `stack`, `flow`, `grid`, `orbit` or `split`, from `post-covers.ts`. Set it on every post, to one the posts next to it by date don't use. `post-covers.test.ts` checks that. Without it the post gets a stable pick from its slug.
 - `leadFigure`: the key of a registered lead figure.
 - `image`: the picture the RSS feed carries. The default is the post's first image.
 - `ogImage`: a hand-made share card. Most posts don't need one, because `apps/web/app/blog/[slug]/opengraph-image.tsx` draws one with the title, the cover and the author.
@@ -225,7 +225,7 @@ A figure can also open the post, above the contents rail and the text. Register 
 - The slug, `title` and `date` stay, because people link to them and search results show them. Don't add an `updated` date. The body can change completely, and so can the `description`.
 - Reread the whole post first and test its claims against a real run. List what was wrong in the PR.
 - Find the idea the post was really about. Cut the rest, or link to the post or docs page that covers it.
-- Delete the screenshots your figures replace, along with any component that only they used. Search first, because something else may use them.
+- Delete the screenshots your figures replace, their entries in `POST_IMAGE_SIZES` (section 4), and any component that only they used. Search first, because something else may use them.
 - The diagrams in `apps/web/app/components/blog/diagrams/` move into the figure system when `how-we-built-navlog` is rewritten.
 - Check who depends on the post: `git grep <slug>` across the repository. Tests, docs pages and other posts name some of them.
 - Keep links from other posts true. If one points here for something you cut, change it. Check heading links too: a new heading has a new anchor.
@@ -235,7 +235,7 @@ A figure can also open the post, above the contents rail and the text. Register 
 - One batch is one PR, on the lists in section 2.
 - Write all the briefs first and read them side by side. Overlap is easy to fix there and expensive to fix in finished figures.
 - Add to the shared files (`blog-mdx-components.tsx`, `lazy-figures.tsx`, `lead-figures.tsx`) one post at a time, and keep each post's styles in its own folder, so parallel branches merge cleanly.
-- Extend `apps/web/e2e/blog-post.spec.ts` for the batch: the figures at 320, 768 and 1440, each interaction, only the post's own figure code loaded, and the reading without JavaScript.
+- Extend `apps/web/e2e/blog-post.spec.ts` for the batch: the figures at 320, 768 and 1440, each interaction, only the post's own figure scripts loaded, and the reading without JavaScript.
 - If agents work in parallel, each gets its own worktree, its own port and its own posts. Run one production build at a time.
 
 ## 11. Verify before you say it's done
@@ -247,7 +247,7 @@ Run these, read the output, and report what you ran.
 3. `node scripts/check-docs.mjs`. It scans this folder for banned phrases, listed as `forbiddenContent` in the script, and for links to docs pages that don't exist.
 4. A production build: `pnpm --filter @b4run/web build`.
 5. The browser tests against that build: `pnpm --dir apps/web test:browser`. The blog's spec is `apps/web/e2e/blog-post.spec.ts`. No CI workflow runs these, so your run is the only one.
-6. Page weight. Serve the build with `pnpm --dir apps/web exec next start -p 3100`, then run `node apps/web/scripts/measure-blog-weight.mjs http://localhost:3100 /blog/<slug> /blog /docs/getting-started`. Measure "before" on a build of the commit your branch started from. It's a regression if `/blog` or a docs page loads figure code, or if a post loads another post's.
+6. Page weight. Serve the build with `pnpm --dir apps/web exec next start -p 3100`, then run `node apps/web/scripts/measure-blog-weight.mjs http://localhost:3100 /blog/<slug> /blog /docs/getting-started`. Measure "before" on a build of the commit your branch started from. Report the CSS change as well as the JavaScript change for the batch, because every figure's styles add to the stylesheet all blog pages share. It's a regression if `/blog` or a docs page loads a figure's script, or if a post loads another post's.
 7. Look at the post at 320, 768, 1024 and 1440 wide, and at its share card at `/blog/<slug>/opengraph-image`. Operate every control once.
 8. Commit the content, then run `pnpm --dir apps/web seo:lastmod` and commit the changed manifest in the same PR. The order matters, because the script dates a route from its newest commit. The root `AGENTS.md` explains why.
 9. Have someone who didn't write it review it: another agent with this guide, the post and the recording, asked to find false claims, invented events and lines Brian wouldn't write.
@@ -263,7 +263,7 @@ The PR description has:
 - The idea, the reader and the figures of each post, in two or three lines.
 - For a rewrite: what was cut and what was wrong.
 - The calls you made on Brian's behalf, and any open question.
-- Page weight before and after, and what you ran with its result.
+- Page weight before and after, with the change in JavaScript and in CSS from `apps/web/scripts/measure-blog-weight.mjs`, and what you ran with its result.
 
 Then:
 
