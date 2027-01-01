@@ -187,11 +187,44 @@ export default async function submitCandidate(input: {
       expect(await fieldDescriptions(source)).toEqual(expected)
     })
 
+    test.each<[string, string, string]>([
+      [
+        "indented asterisk lines",
+        "/** First\n                *   - nested bullet\n                *       code\n                */",
+        "First\n - nested bullet\n     code",
+      ],
+      [
+        "indented lines without asterisks",
+        "/** First\n                  - nested bullet\n                      code\n                */",
+        "First\n- nested bullet\n   code",
+      ],
+      [
+        "a labelled link",
+        "/** See {@link Foo | bar} and {@link Baz|qux}. */",
+        "See {@link Foo bar} and {@link Baz qux}.",
+      ],
+      [
+        "a labelled URL",
+        "/** See {@link https://b4.run/docs | the docs}. */",
+        "See {@link https://b4.run/docs the docs}.",
+      ],
+    ])("reads %s the same on the field's line as above it", async (_case, comment, expected) => {
+      // Both comments start at column 15, so their continuation lines are equally indented.
+      const sameLine = `type Input = {\n  x: string;${" ".repeat(3)}${comment} a: string }\n${inline("Input")}`
+      const ownLine = `type Input = {\n  x: string\n${" ".repeat(15)}${comment}\n  a: string }\n${inline("Input")}`
+      expect(await fieldDescriptions(ownLine)).toEqual({ a: expected })
+      expect(await fieldDescriptions(sameLine)).toEqual({ a: expected })
+    })
+
     test.each<[string, string]>([
       ["a line comment above the field", "{\n  // A\n  a: string\n}"],
       ["a line comment on the brace's line", "{ // A\n  a: string\n}"],
       ["a plain block comment above the field", "{\n  /* A */\n  a: string\n}"],
       ["a plain block comment on the field's line", "{ /* A */ a: string; /**/ b: string }"],
+      [
+        "a comment on the brace's line, apart from the first field",
+        "{ /** All */\n\n  a: string }",
+      ],
       [
         "a comment that ends the line of the field before",
         "{\n  a: string /** A */\n  b: string; /** B */\n  c: string\n}",

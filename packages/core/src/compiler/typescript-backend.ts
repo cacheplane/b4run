@@ -633,30 +633,33 @@ function sameLineJsDocText(declaration: ts.Declaration): string {
   const source = sourceFile.text
   const comment = ts
     .getTrailingCommentRanges(source, declaration.pos)
-    ?.map((range) => ({
-      end: range.end,
-      text: source.slice(range.pos, range.end),
-    }))
+    ?.map(({ pos, end }) => ({ pos, end, text: source.slice(pos, end) }))
     .filter(({ text }) => /^\/\*\*[^/]/.test(text))
     .at(-1)
   if (!comment) return ""
 
   // After another field, a comment that ends its line is about that field, not this one.
+  // After the `{`, the first field may also start on the next line.
+  const lineOf = (position: number) => ts.getLineAndCharacterOfPosition(sourceFile, position).line
+  const lineGap = lineOf(declaration.getStart(sourceFile)) - lineOf(comment.end)
   const isFirstMember = source[declaration.pos - 1] === "{"
-  const gap = source.slice(comment.end, declaration.getStart(sourceFile))
-  if (!isFirstMember && /[\r\n]/.test(gap)) return ""
+  if (lineGap > (isFirstMember ? 1 : 0)) return ""
 
-  // Let TypeScript parse the comment, by putting it where it does attach.
+  // Let TypeScript parse the comment, by putting it where it does attach. Keep its
+  // column: continuation lines lose only the indentation up to where it starts.
+  const column = ts.getLineAndCharacterOfPosition(sourceFile, comment.pos).character
   const parsed = ts.createSourceFile(
     "field.ts",
-    `interface Parsed {\n${comment.text}\nfield: unknown\n}`,
+    `interface Parsed {\n${" ".repeat(column)}${comment.text}\nfield: unknown\n}`,
     ts.ScriptTarget.Latest,
     true,
   )
   const [statement] = parsed.statements
   const field = statement && ts.isInterfaceDeclaration(statement) ? statement.members[0] : undefined
   const jsDoc = field && ts.getJSDocCommentsAndTags(field).find(ts.isJSDoc)
-  return ts.getTextOfJSDocComment(jsDoc?.comment)?.trim() ?? ""
+  const text = ts.getTextOfJSDocComment(jsDoc?.comment)?.trim() ?? ""
+  // `getDocumentationComment` renders `{@link Foo | bar}` without the bar.
+  return text.replace(/(\{@link(?:code|plain)? [^{}|]*?) *\| */g, "$1 ")
 }
 
 function resolvePropertyType(
