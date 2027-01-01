@@ -417,6 +417,7 @@ import {
   supportsJsonSchemaResponseFormat,
   unsupportedResponseFormatMessage,
 } from "@b4run/langchain"
+import type { FinalizeAnswer } from "@b4run/langchain/internal/runtime"
 import { routeNamespaceKey } from "@b4run/memory/namespace"
 import {
   createThreadPermissionsStore,
@@ -975,6 +976,8 @@ export async function invokeProtocolCompiledAgent(
 }
 
 export type MaterializeResolvedRouteGraphOptions = Omit<BootResolvedInstances, "checkpointer"> & {
+  /** The run's middleware `after` decision, applied before the answer is saved. */
+  readonly finalizeAnswer?: FinalizeAnswer
   readonly responseFormat?: JsonSchemaResponseFormat
   readonly appRoot: string
   readonly checkpointer?: BaseCheckpointSaver
@@ -1021,6 +1024,7 @@ export async function materializeResolvedRouteGraph(
     options.principal,
     options.activeInput,
     options.responseFormat,
+    options.finalizeAnswer,
   )
 }
 
@@ -1084,6 +1088,8 @@ export async function* streamResolvedRoute(
      * is the request-time gate, and this path throws if it was skipped.
      */
     readonly responseFormat?: JsonSchemaResponseFormat
+    /** The run's middleware `after` decision, applied before the answer is saved. */
+    readonly finalizeAnswer?: FinalizeAnswer
     readonly resume?: RouteResumePayload
     readonly routeFile: string
     readonly routeId: string
@@ -1213,6 +1219,7 @@ export async function* streamResolvedRoute(
       for await (const chunk of streamAgent({
         checkpointer,
         ...(options.activeInput ? { activeInput: options.activeInput } : {}),
+        ...(options.finalizeAnswer ? { finalizeAnswer: options.finalizeAnswer } : {}),
         entry: runtimeCheckpointOwner(checkpointer)
           ? normalized.entry
           : routeNativeAgent(normalized.entry, `${options.routeId}#agent`),
@@ -3169,6 +3176,7 @@ async function materializePreparedAgentGraph(
   principal?: B4Principal,
   activeInput?: BackendActiveInput,
   responseFormat?: JsonSchemaResponseFormat,
+  finalizeAnswer?: FinalizeAnswer,
 ): Promise<unknown> {
   if (prepared.normalized.kind !== "agent" || !isB4Agent(prepared.normalized.entry)) {
     throw new Error(
@@ -3178,6 +3186,7 @@ async function materializePreparedAgentGraph(
   return materializeAgentGraph({
     ...(responseFormat ? { responseFormat } : {}),
     ...(activeInput ? { activeInput } : {}),
+    ...(finalizeAnswer ? { finalizeAnswer } : {}),
     ...(prepared.bypassCache ? { bypassCache: true } : {}),
     ...(prepared.checkpointer ? { checkpointer: prepared.checkpointer } : {}),
     descriptor: prepared.normalized.entry,

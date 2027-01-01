@@ -4,4 +4,5 @@ export {
   bindMaterializedAgentRuntime,
   prepareNativeAgentInput,
 } from "./agent-adapter.js"
+export type { FinalizeAnswer } from "./agent-middleware.js"
 export { bindRuntimeChildReplayReader } from "./replay-checkpoint-reader.js"

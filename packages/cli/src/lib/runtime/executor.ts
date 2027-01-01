@@ -10,6 +10,7 @@ import type {
   RuntimeTransaction,
   RunWaitResponse,
 } from "@b4run/sdk/agent-protocol"
+import { AnsweredRunError } from "../dev/middleware-after.js"
 import { ProtocolError } from "../dev/protocol/errors.js"
 import { canonicalProtocolId } from "../dev/protocol/metadata.js"
 import { parseProtocolRequest } from "../dev/protocol/validate.js"
@@ -761,7 +762,9 @@ export function createExecutionHost(options: ExecutionHostOptions): ExecutionHos
                       }
                     : {
                         status: "error",
-                        reason: "execution_error",
+                        // The graph finished, so its checkpoint can start the
+                        // next turn like any completed one.
+                        reason: error instanceof AnsweredRunError ? "completed" : "execution_error",
                         ...(error === serializationFailure
                           ? {
                               result: {

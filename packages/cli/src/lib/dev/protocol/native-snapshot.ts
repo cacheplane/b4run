@@ -14,7 +14,13 @@ import { loadThreadStateForTurns } from "../thread-turns.js"
 import { authorizeProtocolAgent } from "./catalog.js"
 import { ProtocolError } from "./errors.js"
 import { requireEmptyBody, requireNoQuery } from "./http.js"
-import { nativeAddress, nativeChunks, nativeEnd, nativeEvents } from "./native-post.js"
+import {
+  nativeAddress,
+  nativeChunks,
+  nativeEnd,
+  nativeEvents,
+  throwIfRejected,
+} from "./native-post.js"
 import type { ProtocolBoot } from "./routes.js"
 import type { ProtocolServices } from "./services.js"
 
@@ -257,7 +263,10 @@ async function protocolSnapshot(
       const chunks = standard ? standardChunks(group, row) : nativeChunks(group, runId)
       const settled = row.metadata.phase === "settled"
       const source = async function* () {
-        yield* chunks
+        for (const chunk of chunks) {
+          throwIfRejected(chunk)
+          yield chunk
+        }
         if (settled) yield* nativeEnd(row, cut.pending)
       }
       for await (const event of nativeEvents(source(), id, wireId, runId)) {

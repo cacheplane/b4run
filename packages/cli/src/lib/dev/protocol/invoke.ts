@@ -33,7 +33,12 @@ import {
 import type { StreamChunk } from "../../runtime/stream-types.js"
 import { stoppedResponses } from "../../runtime/thread-projection.js"
 import { notifyDevRunFinished } from "../../signals/dev-run-notifier.js"
-import { applyMiddlewareAfter, MiddlewareAfterError } from "../middleware-after.js"
+import {
+  AnsweredRunError,
+  createMiddlewareAfterGuard,
+  MiddlewareAfterError,
+  type MiddlewareAfterGuard,
+} from "../middleware-after.js"
 import type { RuntimeRegistryEntry } from "../runtime-registry-core.js"
 import { ProtocolError } from "./errors.js"
 import { normalizeProtocolOutput } from "./input.js"
@@ -96,15 +101,18 @@ function publicToolOutput(output: unknown, id: string) {
   return "getType" in output ? toPublicMessage(output).content : output
 }
 
+/** The client's rejection text, whether or not the graph finished behind it. */
+function rejectionMessage(error: unknown): string | undefined {
+  const cause = error instanceof AnsweredRunError ? error.cause : error
+  return cause instanceof MiddlewareAfterError ? cause.message : undefined
+}
+
 // Apply the native final-message hook once upstream of both projections.
 async function* guardedChunks(
   source: AsyncIterable<unknown>,
-  native: NativeSubmission | undefined,
-  options: ProtocolBoot,
-  row: Invocation["run"],
-  routeId: string,
+  guard: MiddlewareAfterGuard | undefined,
 ) {
-  if (!native || !options.middlewareAfter) {
+  if (!guard) {
     yield* source
     return
   }
@@ -118,15 +126,7 @@ async function* guardedChunks(
       yield chunk.type === "token" ? { ...chunk, type: "chunk" } : chunk
     }
   }
-  for await (const chunk of applyMiddlewareAfter(raw(), options.middlewareAfter, {
-    assistantId: native.agentId,
-    routeId,
-    threadId: native.input.threadId,
-    runId: native.input.runId,
-    principal: row.principal,
-    context: row.middlewareContext,
-    messages: fromRunAgentInput(native.input).messages,
-  }))
+  for await (const chunk of guard.apply(raw()))
     yield chunk.type === "chunk" ? { ...chunk, type: "token" } : chunk
 }
 
@@ -231,6 +231,18 @@ export async function invokeProtocolRoute(
         })
       : undefined
   const native = accepted?.value
+  const guard =
+    native && options.middlewareAfter
+      ? createMiddlewareAfterGuard(options.middlewareAfter, {
+          assistantId: native.agentId,
+          routeId: route.routeId,
+          threadId: native.input.threadId,
+          runId: native.input.runId,
+          principal: row.principal,
+          context: row.middlewareContext,
+          messages: fromRunAgentInput(native.input).messages,
+        })
+      : undefined
   const client =
     native && accepted ? nativeClientTools(native, threadId, runId, accepted.scopeKey) : undefined
   const clientNames = new Set(native?.clientTools.map((t) => t.name))
@@ -372,18 +384,7 @@ export async function invokeProtocolRoute(
       invocationConfig,
       input: run.input,
     })
-    const source =
-      native && options.middlewareAfter
-        ? applyMiddlewareAfter(raw, options.middlewareAfter, {
-            assistantId: route.assistantId,
-            routeId: route.routeId,
-            threadId: native.input.threadId,
-            runId: native.input.runId,
-            principal: row.principal,
-            context: row.middlewareContext,
-            messages: fromRunAgentInput(native.input).messages,
-          })
-        : raw
+    const source = guard ? guard.apply(raw) : raw
     try {
       for await (const chunk of source) {
         if (chunk.type === "done" && "output" in chunk) output = chunk.output
@@ -395,11 +396,9 @@ export async function invokeProtocolRoute(
           })
       }
     } catch (error) {
-      if (error instanceof MiddlewareAfterError)
-        await publishNative({
-          type: "middleware_rejected",
-          data: error.message,
-        })
+      const rejected = rejectionMessage(error)
+      if (rejected !== undefined)
+        await publishNative({ type: "middleware_rejected", data: rejected })
       throw error
     }
     if (native) notifyDevRunFinished({ routeKind: route.mode })
@@ -407,6 +406,7 @@ export async function invokeProtocolRoute(
   }
   const entry = await materializeResolvedRouteGraph({
     ...prepared,
+    ...(guard ? { finalizeAnswer: guard.finalizeAnswer } : {}),
     activeInput: {
       ...boundary.activeInput,
       stoppedResponses: await store.transaction(stoppedResponses),
@@ -503,7 +503,7 @@ export async function invokeProtocolRoute(
     stopSignal,
   })
   try {
-    for await (const value of guardedChunks(source, native, options, row, route.routeId)) {
+    for await (const value of guardedChunks(source, guard)) {
       const chunk = value as {
         type: string
         data: unknown
@@ -594,8 +594,8 @@ export async function invokeProtocolRoute(
       }
     }
   } catch (error) {
-    if (error instanceof MiddlewareAfterError)
-      await publishNative({ type: "middleware_rejected", data: error.message })
+    const rejected = rejectionMessage(error)
+    if (rejected !== undefined) await publishNative({ type: "middleware_rejected", data: rejected })
     throw error
   }
   await finishMessage()

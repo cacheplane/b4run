@@ -71,7 +71,7 @@ import {
 import { type ClientToolTurn, resolveClientToolTurn } from "./client-tool-turn.js"
 import type { LiveTurnHub, LiveTurnProducer } from "./live-turn-hub.js"
 import { headersToRecord, runMiddleware } from "./middleware.js"
-import { applyMiddlewareAfter } from "./middleware-after.js"
+import { AnsweredRunError, createMiddlewareAfterGuard } from "./middleware-after.js"
 import { toWebRequest, writeNodeResponse } from "./node-web-adapter.js"
 import { readParkedRoute, settleParkedRoute } from "./parked-route.js"
 import {
@@ -1326,6 +1326,17 @@ export async function handleAgUiFetchRequest(options: AgUiFetchRequestOptions): 
       async start(controller) {
         try {
           try {
+            const afterGuard = middlewareAfter
+              ? createMiddlewareAfterGuard(middlewareAfter, {
+                  assistantId: route.assistantId,
+                  context: middlewareResult.context,
+                  messages: b4Input.messages.map(toAfterMessage),
+                  principal: requestPrincipal(request),
+                  routeId: route.routeId,
+                  runId: input.runId,
+                  threadId,
+                })
+              : undefined
             const routeStream = streamRoute({
               appRoot,
               ...routeInstances,
@@ -1337,6 +1348,7 @@ export async function handleAgUiFetchRequest(options: AgUiFetchRequestOptions): 
               },
               ...(routeResume ? { resume: routeResume } : {}),
               ...(responseFormat ? { responseFormat } : {}),
+              ...(afterGuard ? { finalizeAnswer: afterGuard.finalizeAnswer } : {}),
               ...(runClientTools.length > 0 ? { clientTools: runClientTools } : {}),
               ...(clientToolRecorder ? { clientToolRecorder } : {}),
               // Injected into config.configurable by the agent-adapter, for the
@@ -1365,16 +1377,8 @@ export async function handleAgUiFetchRequest(options: AgUiFetchRequestOptions): 
             // Upstream of the live-turn tap and of AG-UI translation, so an
             // attacher and the primary client see the same final message, and
             // a rejection reaches both as the terminal error.
-            const guardedRouteStream = middlewareAfter
-              ? applyMiddlewareAfter(observedRouteStream, middlewareAfter, {
-                  assistantId: route.assistantId,
-                  context: middlewareResult.context,
-                  messages: b4Input.messages.map(toAfterMessage),
-                  principal: requestPrincipal(request),
-                  routeId: route.routeId,
-                  runId: input.runId,
-                  threadId,
-                })
+            const guardedRouteStream = afterGuard
+              ? unwrapAnswered(afterGuard.apply(observedRouteStream))
               : observedRouteStream
             const liveTappedStream = tapLiveTurn(
               guardedRouteStream,
@@ -1906,6 +1910,15 @@ async function clientToolPartialResponse(
     },
     status: 200,
   })
+}
+
+/** This path reads a run's ending off its checkpoint, so only the client's error matters here. */
+async function* unwrapAnswered(chunks: AsyncIterable<StreamChunk>): AsyncGenerator<StreamChunk> {
+  try {
+    yield* chunks
+  } catch (error) {
+    throw error instanceof AnsweredRunError ? error.cause : error
+  }
 }
 
 /** The SDK-facing view of one inbound message: role, text, and the client's id when it sent one. */

@@ -1,3 +1,4 @@
+import type { FinalizeAnswer } from "@b4run/langchain/internal/runtime"
 import type { MiddlewareAfterHook, MiddlewareAfterRun, RejectResult } from "@b4run/sdk"
 import type { StreamChunk } from "../runtime/stream-types.js"
 
@@ -32,14 +33,121 @@ function rejectMessage(body: unknown): string {
   return DEFAULT_REJECT_MESSAGE
 }
 
+/**
+ * The run failed on its `after` hook once its graph had finished: every task
+ * is settled, and the thread does not hold the answer. So a later turn can
+ * start from that checkpoint, which it cannot after a failure that cut the
+ * graph short. `cause` is the rejection, or the generic failure for a throw.
+ */
+export class AnsweredRunError extends Error {
+  constructor(override readonly cause: unknown) {
+    super("The run finished, and its answer was refused")
+    this.name = "AnsweredRunError"
+  }
+}
+
+/** What a client is told when a hook throws: never the hook's own words, which can quote the answer. */
+const HOOK_FAILED_MESSAGE = "Run execution failed"
+
+type AfterDecision =
+  | { readonly kind: "keep" }
+  /** `id` is the saved message's, absent when no graph asked and so nothing was saved. */
+  | { readonly kind: "replace"; readonly text: string; readonly id?: string }
+  | { readonly kind: "fail"; readonly error: Error }
+
+/** Long enough to be a quote of the answer, short enough to catch what `JSON.parse` quotes. */
+const QUOTE_LENGTH = 8
+
+/** A hook's error often quotes what it choked on, and the answer must not reach the log. */
+function quotes(message: string, answer: string): boolean {
+  const size = Math.min(QUOTE_LENGTH, answer.length)
+  if (size === 0) return false
+  for (let at = 0; at + size <= answer.length; at++)
+    if (message.includes(answer.slice(at, at + size))) return true
+  return false
+}
+
+function logHookFailure(error: unknown, routeId: string, answer: string): void {
+  const name = error instanceof Error ? error.name : typeof error
+  const message = error instanceof Error ? error.message : String(error)
+  const shown = quotes(message, answer) ? "(message withheld: it quotes the answer)" : message
+  console.error(`B4.run middleware after hook failed on ${routeId}: ${name}: ${shown}`)
+}
+
+async function decide(
+  hook: MiddlewareAfterHook,
+  run: Omit<MiddlewareAfterRun, "finalMessage">,
+  finalMessage: string,
+): Promise<AfterDecision> {
+  try {
+    const result = await hook({ ...run, finalMessage })
+    if (result && "action" in result && result.action === "reject")
+      return { kind: "fail", error: new MiddlewareAfterError(result) }
+    if (result && "finalMessage" in result && typeof result.finalMessage === "string")
+      return { kind: "replace", text: result.finalMessage }
+    return { kind: "keep" }
+  } catch (error) {
+    logHookFailure(error, run.routeId, finalMessage)
+    return { kind: "fail", error: new Error(HOOK_FAILED_MESSAGE) }
+  }
+}
+
+/** One run's `after` hook, asked once, for both what is saved and what is streamed. */
+export interface MiddlewareAfterGuard {
+  /**
+   * Given to the agent's graph, which calls it before the answer reaches any
+   * checkpoint: the message to save instead, or `undefined` to save the answer
+   * as written. A rejected answer is saved as the error the client is shown.
+   * After a throw the text is empty: the model must not read a runtime error
+   * as something it said.
+   */
+  readonly finalizeAnswer: FinalizeAnswer
+  /** Apply the same decision to the run's chunks; see {@link guardChunks}. */
+  apply(chunks: AsyncIterable<StreamChunk>): AsyncGenerator<StreamChunk>
+}
+
+export function createMiddlewareAfterGuard(
+  hook: MiddlewareAfterHook,
+  run: Omit<MiddlewareAfterRun, "finalMessage">,
+): MiddlewareAfterGuard {
+  let decision: AfterDecision | undefined
+  return {
+    async finalizeAnswer(text) {
+      const id = crypto.randomUUID()
+      decision = await decide(hook, run, text)
+      if (decision.kind === "keep") return undefined
+      if (decision.kind === "replace") {
+        decision = { ...decision, id }
+        return { id, text: decision.text }
+      }
+      const { error } = decision
+      return { id, text: error instanceof MiddlewareAfterError ? error.message : "" }
+    },
+    apply: (chunks) =>
+      guardChunks(chunks, async (text) => {
+        // A route with no agent graph never asked, so its streamed text is
+        // all there is to check.
+        if (!decision) return decide(hook, run, text)
+        return decision.kind === "fail"
+          ? { kind: "fail", error: new AnsweredRunError(decision.error) }
+          : decision
+      }),
+  }
+}
+
 type TextChunk = Extract<StreamChunk, { readonly type: "chunk" }>
 
 function isTextChunk(chunk: StreamChunk): chunk is TextChunk {
   return chunk.type === "chunk" && typeof (chunk as { readonly data?: unknown }).data === "string"
 }
 
-function messageEndId(chunk: StreamChunk): string | undefined {
-  if (chunk.type !== "message_end") return undefined
+const messageEndId = (chunk: StreamChunk) => chunkMessageId(chunk, "message_end")
+const annotatedMessageId = (chunk: StreamChunk) =>
+  // `null` never equals a held message's id, which may be undefined.
+  chunkMessageId(chunk, "message_annotations") ?? null
+
+function chunkMessageId(chunk: StreamChunk, type: string): string | undefined {
+  if (chunk.type !== type) return undefined
   const data = (chunk as { readonly data?: unknown }).data
   return data &&
     typeof data === "object" &&
@@ -49,7 +157,7 @@ function messageEndId(chunk: StreamChunk): string | undefined {
 }
 
 /**
- * Apply a middleware `after` hook to a route's chunk stream.
+ * Apply a middleware `after` decision to a route's chunk stream.
  *
  * The final assistant message is only known once the run is over, and the
  * runtime streams it token by token — so with a hook defined, the text of the
@@ -60,18 +168,18 @@ function messageEndId(chunk: StreamChunk): string | undefined {
  * which means it can reach the client ahead of text the model produced
  * before it. Without a hook the handler does not wrap the stream at all.
  *
- * On `done` (or on a stream that ends without one) the hook runs with the
- * buffered text. Nothing → the buffer is released as is. `{ finalMessage }` →
- * one replacement token under the same model message identity (empty means
- * no message). `reject(...)` → a {@link MiddlewareAfterError} is thrown before
+ * On `done` (or on a stream that ends without one) the decision is read, or,
+ * when no agent graph asked for it, the hook runs with the buffered text.
+ * Nothing → the buffer is released as is. `{ finalMessage }` → one replacement
+ * token under the saved message's id, or the model's when nothing was saved
+ * (empty means no message), without the original's citations. A refusal is thrown before
  * `done`, so the run ends with `RUN_ERROR` and the client never sees the
  * rejected text. A parked turn (an `interrupt` chunk) skips the hook: its
  * final message belongs to the resume that completes it.
  */
-export async function* applyMiddlewareAfter(
+async function* guardChunks(
   chunks: AsyncIterable<StreamChunk>,
-  hook: MiddlewareAfterHook,
-  run: Omit<MiddlewareAfterRun, "finalMessage">,
+  decideFor: (finalMessage: string) => Promise<AfterDecision>,
 ): AsyncGenerator<StreamChunk> {
   /** The model message currently held back: its text, and its trailing end marker if seen. */
   let held: {
@@ -95,18 +203,17 @@ export async function* applyMiddlewareAfter(
       if (done) yield done
       return
     }
-    const finalMessage = held?.text ?? ""
-    const result = await hook({ ...run, finalMessage })
-    if (result && "action" in result && result.action === "reject") {
-      throw new MiddlewareAfterError(result)
-    }
-    if (result && "finalMessage" in result && typeof result.finalMessage === "string") {
-      const messageId = held?.messageId
+    const decision = await decideFor(held?.text ?? "")
+    if (decision.kind === "fail") throw decision.error
+    if (decision.kind === "replace") {
+      const messageId = decision.id ?? held?.messageId
       const ended = held?.ended
       held = null
-      if (result.finalMessage.length > 0) {
-        yield { type: "chunk", data: result.finalMessage, ...(messageId ? { messageId } : {}) }
-        if (ended) yield ended
+      // Closes the model's own turn, whose reasoning may have streamed.
+      if (ended && decision.id) yield ended
+      if (decision.text.length > 0) {
+        yield { type: "chunk", data: decision.text, ...(messageId ? { messageId } : {}) }
+        if (ended && messageId) yield { type: "message_end", data: { messageId } }
       }
     } else {
       yield* release()
@@ -128,6 +235,11 @@ export async function* applyMiddlewareAfter(
       held ??= { chunks: [], ended: undefined, messageId, text: "" }
       held.chunks.push(chunk)
       held.text += chunk.data as string
+      continue
+    }
+    // Citations quote and locate the text they came with, so they share its fate.
+    if (held && !held.ended && annotatedMessageId(chunk) === held.messageId) {
+      held.chunks.push(chunk)
       continue
     }
     const endedId = messageEndId(chunk)
