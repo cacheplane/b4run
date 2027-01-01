@@ -43,9 +43,11 @@ const LLM_INPUT_MESSAGES = "_b4LlmInputMessages"
  * Decides what the run's answer becomes before anything saves it. Called once
  * when the model answers without calling a tool, and with `""` when a
  * `returnDirect` tool ended the run. `undefined` keeps the answer as written;
- * a string is saved in its place, and `""` saves no text.
+ * otherwise `text` is saved in its place as message `id`, and `""` saves no text.
  */
-export type FinalizeAnswer = (text: string) => Promise<string | undefined>
+export type FinalizeAnswer = (
+  text: string,
+) => Promise<{ readonly id: string; readonly text: string } | undefined>
 
 /** Marks an answer that was replaced by nothing, so the model is not sent an empty turn. */
 const SUPPRESSED_ANSWER = "b4_suppressed"
@@ -240,10 +242,11 @@ function modelAndToolMiddleware(options: B4AgentMiddlewareOptions): AgentMiddlew
  * names the item the provider generated, which this no longer is.
  */
 async function finalizeMessage(message: AIMessage, finalize: FinalizeAnswer): Promise<AIMessage> {
-  const text = await finalize(messageText(message.content))
-  if (text === undefined) return message
+  const answer = await finalize(messageText(message.content))
+  if (!answer) return message
+  const { id, text } = answer
   return new AIMessage({
-    id: crypto.randomUUID(),
+    id,
     content: text,
     ...(message.usage_metadata ? { usage_metadata: message.usage_metadata } : {}),
     ...(text === "" ? { additional_kwargs: { [SUPPRESSED_ANSWER]: true } } : {}),
@@ -252,10 +255,10 @@ async function finalizeMessage(message: AIMessage, finalize: FinalizeAnswer): Pr
 
 /** The end of a run a `returnDirect` tool finished: no answer, unless the finalizer adds one. */
 async function endWithoutAnswer(finalize: FinalizeAnswer | undefined) {
-  const text = await finalize?.("")
+  const answer = await finalize?.("")
   return {
     jumpTo: "end" as const,
-    ...(text ? { messages: [new AIMessage({ id: crypto.randomUUID(), content: text })] } : {}),
+    ...(answer?.text ? { messages: [new AIMessage({ id: answer.id, content: answer.text })] } : {}),
   }
 }
 

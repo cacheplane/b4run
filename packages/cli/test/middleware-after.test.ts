@@ -1,8 +1,7 @@
 import type { MiddlewareAfterHook, MiddlewareAfterRun } from "@b4run/sdk"
 import { reject } from "@b4run/sdk"
-import { describe, expect, test } from "vitest"
+import { describe, expect, test, vi } from "vitest"
 import {
-  AnsweredRunError,
   createMiddlewareAfterGuard,
   MiddlewareAfterError,
 } from "../src/lib/dev/middleware-after.ts"
@@ -150,12 +149,29 @@ describe("a guarded stream", () => {
     expect(await message(undefined)).toBe("The final assistant message was rejected by middleware")
   })
 
-  test("a hook that throws fails the run with its own error", async () => {
-    const boom = new Error("boom")
+  test("a hook that throws fails the run with a generic error, and logs its own once", async () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => {})
     const { error } = await collect(TOOL_TURN, () => {
-      throw boom
+      throw new TypeError("boom")
     })
-    expect(error).toBe(boom)
+    expect(error).toEqual(new Error("Run execution failed"))
+    expect(log.mock.calls).toEqual([
+      [`B4.run middleware after hook failed on ${RUN.routeId}: TypeError: boom`],
+    ])
+    log.mockRestore()
+  })
+
+  test("the log withholds an error that quotes the answer", async () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => {})
+    await collect([{ type: "chunk", data: "sk-4242 is the key" }, { type: "done" }], (run) => {
+      JSON.parse(run.finalMessage)
+    })
+    expect(log.mock.calls).toEqual([
+      [
+        `B4.run middleware after hook failed on ${RUN.routeId}: SyntaxError: (message withheld: it quotes the answer)`,
+      ],
+    ])
+    log.mockRestore()
   })
 
   test("a new model message flushes the previous one live", async () => {
@@ -261,10 +277,13 @@ describe("createMiddlewareAfterGuard", () => {
       asked.push(run.finalMessage)
       return { finalMessage: "clean" }
     }, RUN)
-    expect(await guard.finalizeAnswer("a secret")).toBe("clean")
+    const saved = await guard.finalizeAnswer("a secret")
+    expect(saved?.text).toBe("clean")
+    // The model's turn is closed, then the replacement streams as the message that was saved.
     expect(await drain(guard.apply(toAsync(TURN)))).toEqual([
-      { type: "chunk", data: "clean", messageId: "m1" },
       TURN[2],
+      { type: "chunk", data: "clean", messageId: saved?.id },
+      { type: "message_end", data: { messageId: saved?.id } },
       TURN[3],
     ])
     expect(asked).toEqual(["a secret"])
@@ -276,9 +295,10 @@ describe("createMiddlewareAfterGuard", () => {
     expect(await drain(guard.apply(toAsync(TURN)))).toEqual(TURN)
   })
 
-  test("saves the client's words for a refusal, and never a thrown error's own", async () => {
+  test("saves the client's words for a rejection, and no words for a throw", async () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => {})
     const refused = createMiddlewareAfterGuard(() => reject(422, { error: "Not allowed." }), RUN)
-    expect(await refused.finalizeAnswer("a secret")).toBe("Not allowed.")
+    expect((await refused.finalizeAnswer("a secret"))?.text).toBe("Not allowed.")
     await expect(drain(refused.apply(toAsync(TURN)))).rejects.toMatchObject({
       name: "AnsweredRunError",
       cause: expect.any(MiddlewareAfterError),
@@ -286,7 +306,11 @@ describe("createMiddlewareAfterGuard", () => {
     const broken = createMiddlewareAfterGuard(() => {
       throw new Error("parse failed near: a secret")
     }, RUN)
-    expect(await broken.finalizeAnswer("a secret")).toBe("Run execution failed")
-    await expect(drain(broken.apply(toAsync(TURN)))).rejects.toBeInstanceOf(AnsweredRunError)
+    expect((await broken.finalizeAnswer("a secret"))?.text).toBe("")
+    await expect(drain(broken.apply(toAsync(TURN)))).rejects.toMatchObject({
+      name: "AnsweredRunError",
+      cause: new Error("Run execution failed"),
+    })
+    log.mockRestore()
   })
 })

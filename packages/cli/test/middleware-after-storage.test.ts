@@ -2,7 +2,7 @@ import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promis
 import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
 import { MemorySaver } from "@langchain/langgraph"
-import { afterEach, beforeEach, describe, expect, it } from "vitest"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { type Aimock, createAimock } from "../../testing/dist/aimock-runner.js"
 import { script } from "../../testing/dist/fixture-builder.js"
 import { createRuntimeFetchHandler } from "../src/lib/dev/runtime-fetch-handler.ts"
@@ -30,6 +30,29 @@ const files: Record<string, string> = {
   "src/app/chat/index.ts": `import { agent } from "@b4run/sdk"
 export default agent({ model: "gpt-5.4-mini", systemPrompt: "Answer." })
 `,
+  "src/app/think/index.ts": `import { agent } from "@b4run/sdk"
+export default agent({
+  model: "gpt-5.4-mini",
+  reasoning: { openai: { effort: "low", summary: "auto" } },
+  systemPrompt: "Answer.",
+})
+`,
+  // The author's own graph, with a reducer that appends: B4.run can't rewrite its state.
+  "src/app/raw/index.ts": `import { AIMessage } from "@langchain/core/messages"
+import { Annotation, StateGraph } from "@langchain/langgraph"
+const state = Annotation.Root({
+  messages: Annotation({ reducer: (a, b) => [...a, ...b], default: () => [] }),
+})
+export const agent = new StateGraph(state)
+  .addNode("answer", () => ({ messages: [new AIMessage(${JSON.stringify(UNSAFE)})] }))
+  .addEdge("__start__", "answer")
+  .addEdge("answer", "__end__")
+  .compile()
+`,
+  "src/app/plain/index.ts": `export const agent = {
+  invoke: async () => ({ messages: [{ role: "assistant", content: ${JSON.stringify(UNSAFE)} }] }),
+}
+`,
   "src/app/chat/tools/lookup.ts": `/** Look something up. */
 export default async function lookup(input: { q: string }): Promise<string> {
   return "found " + input.q
@@ -51,7 +74,7 @@ export default defineMiddleware({
     if (finalMessage.includes("UNSAFE")) return reject(422, { error: ${JSON.stringify(BLOCKED)} })
     if (finalMessage.includes("THROWS")) throw new Error("hook failed on " + finalMessage)
     if (finalMessage === "" && asked === "show and add") return { finalMessage: "Added by the hook." }
-    if (finalMessage === "" && asked === "show and refuse") return reject(422, { error: ${JSON.stringify(BLOCKED)} })
+    if (finalMessage === "" && ["show and refuse", "refuse"].includes(asked)) return reject(422, { error: ${JSON.stringify(BLOCKED)} })
   },
 })
 `,
@@ -154,10 +177,10 @@ async function boot() {
     appRoot,
     threadId,
     /** One AG-UI turn. */
-    async agui(content: string) {
+    async agui(content: string, route = "chat") {
       const message = { id: crypto.randomUUID(), role: "user", content }
       sent.push(message)
-      const response = await send("/agui/%2Fchat%23agent", {
+      const response = await send(`/agui/%2F${route}%23agent`, {
         threadId,
         runId: crypto.randomUUID(),
         messages: sent,
@@ -188,6 +211,8 @@ async function boot() {
         messages?: readonly Message[]
       }
     },
+    /** Add what the client holds after a turn, as a client that sends its whole history does. */
+    echo: (message: Message) => sent.push(message),
     async messages() {
       const state = (await (await send(thread)).json()) as {
         messages: readonly Message[]
@@ -321,18 +346,31 @@ describe.each(["agui", "protocol"] as const)("the next turn over %s", (next) => 
   it("keeps nothing the hook failed to check", async () => {
     aimock.addFixtures([
       ...script().user("break?").replies(`Oops ${THROWS}.`).build(),
-      secondTurn(1),
+      secondTurn(0),
     ])
+    const log = vi.spyOn(console, "error").mockImplementation(() => {})
+    cleanup.push(() => log.mockRestore())
     const app = await boot()
     const first = await app.agui("break?")
     expect(first.last).toMatchObject({
       type: "RUN_ERROR",
       message: "Run execution failed",
     })
+    // The thread records that an answer was withheld, not a failure the model would read as its own words.
+    expect(await app.messages()).toEqual([
+      { role: "user", content: "break?" },
+      { role: "assistant", content: "" },
+    ])
+    expect(log.mock.calls.filter(([line]) => String(line).includes("after hook"))).toEqual([
+      [
+        "B4.run middleware after hook failed on /chat: Error: (message withheld: it quotes the answer)",
+      ],
+    ])
     for (const [read, body] of Object.entries(await app.reads()))
       expect(body, read).not.toContain(THROWS)
     expect(JSON.stringify(await app[next]("and now?"))).toContain("Second answer.")
     expect(modelRead()).not.toContain(THROWS)
+    expect(modelRead()).not.toContain("Run execution failed")
     expect(await onDisk(app.appRoot, THROWS)).toEqual([])
   }, 120_000)
 })
@@ -417,8 +455,11 @@ it("keeps the same outcomes on a host that opens its own stores per request", as
   aimock.addFixtures([
     ...script().user("key?").replies(`The key is ${SECRET}.`).build(),
     { match: { userMessage: "risky?", turnIndex: 1 }, response: { content: UNSAFE } },
+    { match: { userMessage: "break?", turnIndex: 2 }, response: { content: `Oops ${THROWS}.` } },
     { match: { userMessage: "and now?", turnIndex: 2 }, response: { content: "Second answer." } },
   ])
+  const log = vi.spyOn(console, "error").mockImplementation(() => {})
+  cleanup.push(() => log.mockRestore())
   const checkpointer = new MemorySaver()
   const threadsStore = memoryThreadsStore().store
   const handler = await createRuntimeFetchHandler({
@@ -453,6 +494,9 @@ it("keeps the same outcomes on a host that opens its own stores per request", as
   expect(replaced).toContain("RUN_FINISHED")
   expect(replaced).not.toContain(SECRET)
   expect(await turn("risky?")).toContain(BLOCKED)
+  const threw = await turn("break?")
+  expect(threw).toContain('"message":"Run execution failed"')
+  expect(threw).not.toContain(THROWS)
   expect(await turn("and now?")).toContain("Second answer.")
   expect(modelRead()).toContain(REDACTED)
   expect(modelRead()).toContain(BLOCKED)
@@ -462,4 +506,71 @@ it("keeps the same outcomes on a host that opens its own stores per request", as
   expect(saved).toContain(REDACTED)
   expect(saved).not.toContain(SECRET)
   expect(saved).not.toContain(UNSAFE)
+  // Includes the turn's own record of how it ended.
+  expect(saved).toContain("Run execution failed")
+  expect(saved).not.toContain(THROWS)
+}, 120_000)
+
+it("keeps one copy when a client sends the streamed answer back", async () => {
+  aimock.addFixtures([
+    ...script().user("key?").replies(`The key is ${SECRET}.`).build(),
+    secondTurn(1),
+  ])
+  const app = await boot()
+  const { events, last } = await app.agui("key?")
+  const streamed = events.find(({ type }) => type === "TEXT_MESSAGE_START")?.messageId as string
+  const [, saved] = (last.result as { messages: Message[] }).messages
+  // AG-UI numbers every streamed message itself, and a reload repeats those numbers.
+  expect(streamed).not.toBe(saved?.id)
+  const reads = await app.reads()
+  expect(reads.snapshot).toContain(streamed)
+  // The run's own record names the message the thread saved.
+  expect(reads.replay).toMatch(new RegExp(`"message-start","id":"${saved?.id}"`))
+
+  app.echo({ id: streamed, role: "assistant", content: REDACTED })
+  await app.agui("and now?")
+  expect((await app.messages()).map(({ content }) => content)).toEqual([
+    "key?",
+    REDACTED,
+    "and now?",
+    "Second answer.",
+  ])
+}, 120_000)
+
+it("leaves reasoning out of the saved message, but not out of the run's events", async () => {
+  aimock.addFixtures([
+    {
+      match: { userMessage: "key?" },
+      response: { content: `The key is ${SECRET}.`, reasoning: "Thinking about it." },
+    },
+  ])
+  const app = await boot()
+  const { events, wire } = await app.agui("key?", "think")
+  expect(shown(events)).toBe(REDACTED)
+  expect(wire).toContain("Thinking about it.")
+  const { thread, snapshot, replay } = await app.reads()
+  expect(JSON.stringify(JSON.parse(thread ?? "").messages)).not.toContain("Thinking")
+  expect(snapshot).toContain("Thinking about it.")
+  expect(replay).toContain("Thinking about it.")
+}, 120_000)
+
+it("does not cover an agent route that exports its own graph or function", async () => {
+  const graph = await boot()
+  // The hook never runs for a compiled graph, so nothing is refused and nothing blocks the thread.
+  for (const asked of ["refuse", "refuse"]) {
+    const { last } = await graph.agui(asked, "raw")
+    expect(last.type).toBe("RUN_FINISHED")
+    expect(JSON.stringify(last.result)).toContain(UNSAFE)
+  }
+  expect((await graph.messages()).at(-1)?.content).toBe(UNSAFE)
+
+  const plain = await boot()
+  // A plain function streams no text: the hook runs with an empty message and can still refuse.
+  expect((await plain.agui("refuse", "plain")).last).toMatchObject({
+    type: "RUN_ERROR",
+    message: BLOCKED,
+  })
+  const { last } = await plain.agui("go on", "plain")
+  expect(last.type).toBe("RUN_FINISHED")
+  expect(JSON.stringify(last.result)).toContain(UNSAFE)
 }, 120_000)

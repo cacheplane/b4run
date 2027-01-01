@@ -98,12 +98,12 @@ test("saves only the new text, under a new id", async () => {
   const asked: string[] = []
   const messages = await turn(saver, async (text) => {
     asked.push(text)
-    return "clean"
+    return { id: "msg_saved", text: "clean" }
   })
   expect(asked).toEqual(["the SECRET"])
   const answer = messages.at(-1) as AIMessage
   expect(answer.content).toBe("clean")
-  expect(answer.id).not.toBe("msg_provider")
+  expect(answer.id).toBe("msg_saved")
   expect(answer.usage_metadata).toMatchObject({ total_tokens: 3 })
   expect(saved(saver)).toContain("clean")
   expect(saved(saver)).not.toContain("SECRET")
@@ -124,7 +124,7 @@ test("leaves the message alone when there is nothing to change", async () => {
 test("leaves a suppressed answer out of later model calls", async () => {
   script = [new AIMessage("SECRET"), new AIMessage("second")]
   const saver = new MemorySaver()
-  expect((await turn(saver, async () => "")).at(-1)?.content).toBe("")
+  expect((await turn(saver, async () => ({ id: "msg_saved", text: "" }))).at(-1)?.content).toBe("")
   await turn(saver)
   expect(seenByModel[1]?.some(isAIMessage)).toBe(false)
 })
@@ -134,7 +134,7 @@ test("asks once after a returnDirect tool, and saves what it adds", async () => 
   const asked: string[] = []
   const messages = await turn(new MemorySaver(), async (text) => {
     asked.push(text)
-    return "added"
+    return { id: "msg_saved", text: "added" }
   })
   expect(asked).toEqual([""])
   expect(messages.map((message) => message.getType())).toEqual(["human", "ai", "tool", "ai"])

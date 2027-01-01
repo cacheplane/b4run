@@ -1912,7 +1912,7 @@ async function clientToolPartialResponse(
   })
 }
 
-/** This path reads a run's ending off its checkpoint, so only the hook's own error matters here. */
+/** This path reads a run's ending off its checkpoint, so only the client's error matters here. */
 async function* unwrapAnswered(chunks: AsyncIterable<StreamChunk>): AsyncGenerator<StreamChunk> {
   try {
     yield* chunks
