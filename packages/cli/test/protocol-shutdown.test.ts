@@ -3,7 +3,7 @@ import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { createPermissionsStore } from "@b4run/permissions/node"
 import { sqliteRuntimeStorage } from "@b4run/sqlite-storage"
-import { afterEach, expect, it } from "vitest"
+import { afterEach, expect, it, vi } from "vitest"
 import {
   protocolAspError,
   protocolErrorResponse,
@@ -837,6 +837,113 @@ it(
       reason: "user_stop",
     })
     expect(snapshot.inbox.filter((e) => e.kind === "control")).toHaveLength(1)
+  },
+  budget,
+)
+it(
+  "abandons only the invocation that outlives the unwind budget, and ignores its late writes",
+  async () => {
+    const f = await fixture()
+    cleanups.push(() => f.close())
+    const stuck = await f.admit(body({ on_completion: "keep" })),
+      slow = await f.admit(
+        body({
+          thread_id: crypto.randomUUID(),
+          if_not_exists: "create",
+          on_completion: "keep",
+          metadata: { b4: { v: 1, submissionId: crypto.randomUUID() } },
+        }),
+      )
+    const entered = barrier(),
+      unwind = barrier(),
+      abandoned: string[] = []
+    let invoked = 0
+    let late: Promise<unknown> | undefined
+    const host = createExecutionHost({
+      ...f.authority,
+      async invoke({ run, store, signal, abandoned: gaveUp }) {
+        gaveUp.addEventListener("abort", () => abandoned.push(run.run.run_id))
+        if (++invoked === 2) entered.release()
+        if (run.run.run_id === slow.runId) {
+          // Cleans up after the abort, within the budget.
+          await new Promise((resolve) => signal.addEventListener("abort", resolve, { once: true }))
+          await new Promise((resolve) => setTimeout(resolve, 20))
+          return {}
+        }
+        await unwind.promise
+        late = store.transaction((tx) =>
+          settleExecution(tx, run.run.run_id, { status: "success", reason: "completed" }),
+        )
+        await late
+        return { values: { tooLate: true } }
+      },
+    })
+    const errors = vi.spyOn(console, "error").mockImplementation(() => {})
+    cleanups.push(async () => errors.mockRestore())
+    await host.tick()
+    await entered.promise
+    await host.close({ drainMs: 0, unwindMs: 1_000 })
+    expect(abandoned).toEqual([stuck.runId])
+    expect(errors.mock.calls.flat()).toEqual([
+      expect.stringContaining(`within the shutdown limit — thread=${stuck.threadId}`),
+    ])
+    const settled = await f.snapshot(stuck.threadId)
+    for (const snapshot of [settled, await f.snapshot(slow.threadId)])
+      expect(snapshot.runs[0]).toMatchObject({
+        run: { status: "interrupted" },
+        metadata: { reason: "server_shutdown", effectsUncertain: true },
+        unwoundAt: expect.any(String),
+      })
+    unwind.release()
+    await vi.waitFor(() => expect(late).toBeDefined())
+    await expect(late).rejects.toMatchObject({ code: "stale_fence" })
+    expect(await f.snapshot(stuck.threadId)).toEqual(settled)
+  },
+  budget,
+)
+it(
+  "settles a Run as failed whatever its route threw",
+  async () => {
+    const f = await fixture()
+    cleanups.push(() => f.close())
+    const errors = vi.spyOn(console, "error").mockImplementation(() => {})
+    cleanups.push(async () => errors.mockRestore())
+    const { proxy, revoke } = Proxy.revocable({}, {})
+    revoke()
+    const hostile = Object.defineProperty(new Error("hostile"), "code", {
+      get() {
+        throw new Error("no code")
+      },
+    })
+    for (const [thrown, line] of [
+      [proxy, "error=unprintable"],
+      [hostile, "error=Error message=hostile"],
+    ] as const) {
+      errors.mockClear()
+      const accepted = await f.admit(
+        body({
+          thread_id: crypto.randomUUID(),
+          if_not_exists: "create",
+          on_completion: "keep",
+          metadata: { b4: { v: 1, submissionId: crypto.randomUUID() } },
+        }),
+      )
+      const host = createExecutionHost({
+        ...f.authority,
+        async invoke() {
+          throw thrown
+        },
+      })
+      await host.tick()
+      await host.idle()
+      expect((await f.snapshot(accepted.threadId)).runs[0]).toMatchObject({
+        run: { status: "error" },
+        metadata: { reason: "execution_error" },
+        unwoundAt: expect.any(String),
+      })
+      expect(errors.mock.calls.flat()).toEqual([expect.stringContaining(`run=${accepted.runId} `)])
+      expect(String(errors.mock.calls[0]?.[0]).replaceAll('"', "")).toContain(line)
+    }
   },
   budget,
 )

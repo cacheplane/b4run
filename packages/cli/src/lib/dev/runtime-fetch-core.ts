@@ -372,6 +372,8 @@ export interface RuntimeFetchHandler {
 let uploadInFlight = false
 
 const CLOSE_DRAIN_DEADLINE_MS = 30_000
+/** The most a route then has to return once its signal has aborted. */
+const CLOSE_UNWIND_DEADLINE_MS = 5_000
 const AP_SSE_HEARTBEAT_INTERVAL_MS = 15_000
 const _AP_SSE_HEARTBEAT = new TextEncoder().encode(": ping\n\n")
 const AP_ATTACH_DIGEST_MAX_BYTES = 2 * 1024 * 1024
@@ -1424,7 +1426,13 @@ export async function bootRuntimeFetchHandler(
       await runShutdownSteps(
         // One deadline covers both waits. An AG-UI response stays open until its
         // Run settles, so a second full wait would double the documented bound.
-        () => protocol.close(Math.max(0, drainDeadlineMs - (Date.now() - startedAt))),
+        // A short deadline shortens the unwind too: `b4 dev` kills this process
+        // soon after its own, and a Run killed before it is settled is lost.
+        () =>
+          protocol.close(
+            Math.max(0, drainDeadlineMs - (Date.now() - startedAt)),
+            Math.min(CLOSE_UNWIND_DEADLINE_MS, Math.floor(drainDeadlineMs / 2)),
+          ),
         storeBinding.close,
         () => sandboxManager?.releaseAll(),
         disposeMiddleware,

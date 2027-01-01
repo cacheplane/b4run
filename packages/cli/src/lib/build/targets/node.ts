@@ -52,7 +52,20 @@ if ((await stat(workspaceUrl)).size > 100 * 1024 * 1024) throw new Error("Worksp
 const modules = { ...loadedModules, workspace: JSON.parse(await readFile(workspaceUrl, "utf8")) }
 
 // This process owns the server. Drain requests and executors on SIGTERM or SIGINT.
-await serveRuntime({ appRoot, modules, installSignalHandlers: true${threadAccessExpected ? ", threadAccessExpected: true" : ""}${authExpected ? ", authExpected: true" : ""} })
+const server = await serveRuntime({ appRoot, modules, installSignalHandlers: true${threadAccessExpected ? ", threadAccessExpected: true" : ""}${authExpected ? ", authExpected: true" : ""} })
+
+// A route or tool that ignored its abort signal can still hold the event loop
+// once shutdown is complete. Leave it a second to end by itself, then exit.
+const exit = () => {
+  server
+    .close()
+    .catch(() => {
+      process.exitCode = 1
+    })
+    .finally(() => setTimeout(() => process.exit(), 1_000).unref())
+}
+process.once("SIGTERM", exit)
+process.once("SIGINT", exit)
 `
 
 /**

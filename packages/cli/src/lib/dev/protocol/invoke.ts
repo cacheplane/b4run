@@ -266,7 +266,7 @@ export async function invokeProtocolRoute(
   stateFields: NonNullable<ProtocolServices["stateFields"]>,
   historyKey?: CryptoKey,
 ): Promise<RunWaitResponse> {
-  const { store, run: row, signal, stopSignal } = context
+  const { store, run: row, signal, stopSignal, abandoned } = context
   const { run } = row
   const route = run.agent_id && options.registry.lookup(run.agent_id)
   if (!route) throw new ProtocolError("not_found")
@@ -457,6 +457,7 @@ export async function invokeProtocolRoute(
   if (route.mode !== "agent" || compiled) {
     const raw = streamResolvedRoute({
       ...prepared,
+      abandoned,
       invocationConfig,
       input: run.input,
     })
