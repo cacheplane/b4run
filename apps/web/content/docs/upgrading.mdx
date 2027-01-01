@@ -2,6 +2,21 @@
 
 B4.run is pre-1.0 and the API is still moving. So pin a version, read what changed, and upgrade on purpose. This page covers the upgrade workflow and the changes that need action, labeled with the version each one landed in. The full list of changes lives on GitHub.
 
+## Failed and parallel tool calls (unreleased)
+
+No action is needed unless a client or test relied on the old behavior.
+
+- The model reads the comment on a tool's input field.
+- A call whose input fails the tool's schema now gets a live result, the same as
+  a tool that throws. Through 0.15.19 that call stayed open on the stream.
+- After an Agent Protocol Run, a call that failed either way is marked failed in
+  the thread's activity and in the AG-UI snapshot. Its `custom` frame has
+  `status: "error"`, and the journal records `tool-error` where it used to record
+  `tool-finished`. Runs stored by earlier versions still load, with their failed
+  calls shown as completed.
+- When one call waits for approval, a standalone AG-UI host sends the results of
+  the calls beside it before the run pauses.
+
 ## Store and memory review (unreleased)
 
 Update review clients and proxy allowlists together. The previous candidate
@@ -345,8 +360,6 @@ Landed in **0.9.0**. Action required only if a client sends `hashbrown.responseS
 Landed in **0.9.0**. No action required unless an AG-UI client relied on a failed call having no result.
 
 A thrown tool used to produce `TOOL_CALL_START`, `TOOL_CALL_ARGS` and `TOOL_CALL_END` with no `TOOL_CALL_RESULT`. It now gets a result keyed by the same tool-call id, carrying the error the model received. `@b4run/testing`'s `run.toolResults` marks it `isError`.
-
-Through 0.15.19, a call whose input failed the tool's schema still had no live result. Later versions send one the same way.
 
 ### The app root must declare `"type": "module"`
 
