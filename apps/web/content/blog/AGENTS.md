@@ -51,14 +51,14 @@ Each idea has one home. Link to it instead of explaining it again, and don't reb
 | `eve-validates-the-shape` | A file layout tells you where things are, not how they behave, so judge a framework by a conversation that survives a restart and an approval that waits. |
 | `b4-0-8-framework-around-the-agent` | Whether a tool is visible, whether a call may run and where it runs are three separate decisions. |
 | `b4-at-the-edge` | A database connection belongs to the request that opened it, and only a second request shows you got that wrong. |
-| `build-a-code-fixing-agent-you-can-read` | The model proposes a fix; code checks it in a fresh copy, and a person approves those exact bytes. (to be confirmed in its batch brief) |
-| `what-is-a-software-factory` | A software factory is a system whose builders can't influence the check on their own work, with a named person accountable for what ships. (to be confirmed in its batch brief) |
+| `build-a-code-fixing-agent-you-can-read` | The model proposes a fix, code checks it in a fresh copy, and a person's approval covers only the bytes in the call they approved. |
+| `what-is-a-software-factory` | A software factory is a system whose builders can't influence the check on their own work, with a named person accountable for what ships. |
 | `b4-0-12-the-answer-the-user-sees` | The final answer is something the server can shape, check and end the run on before the user sees it. |
 | `b4-0-13-a-sandbox-per-thread` | When each thread is a different job, its image, files and permissions belong to the thread, not the app. |
 | `b4-0-14-show-your-work` | The person in the chat should see what the agent did in plain language, and still see it after a reload. |
-| `how-we-built-navlog` | Let the model choose what to look up, let code compute every number, and let a person approve the filing. (to be confirmed in its batch brief) |
-| `20-questions-on-ai-engineering` | The engineering around the model, not the choice of model, decides whether an agent is ready for real users. (to be confirmed in its batch brief) |
-| `first-class-copilotkit` | An agent turn is one block, not one row per tool call, and CopilotKit's slots let you draw it that way. (to be confirmed in its batch brief) |
+| `how-we-built-navlog` | Let the model choose what to look up, let code compute the navlog's numbers, and let a person approve the filing. |
+| `20-questions-on-ai-engineering` | The engineering around the model, more than the model you pick, decides whether an agent is ready for real users. |
+| `first-class-copilotkit` | An agent turn is one block, not one row per tool call, and CopilotKit's chat lets you draw it that way. |
 | `b4-0-15-give-each-step-a-contract` | A tool call has one status, so the live chat and the restored thread show the same step. |
 
 The rewrites come in three batches, one PR each:
@@ -139,6 +139,7 @@ Reading the source isn't enough. Run the feature, and show what it did.
 - **A post about a version before the rename** is checked against `@b4run/*@0.8.28`, and the post says so. `@b4run/*` exists on npm only from 0.8.28; 0.4.0 to 0.8.21 were published under the project's earlier package scope. Don't write that earlier name in a post, a figure or this guide: `test/security-dependencies/brand-migration.test.ts` fails on it in any tracked file. This covers the 0.8 post.
 - **The five concept posts** (`why-we-built-b4`, `app-router-for-ai-agents`, `eve-validates-the-shape`, `b4-at-the-edge` and `what-is-a-software-factory`) are posts about current behaviour.
 - **A recording that needs a real server process, workerd or Docker** can't be replayed in CI. Its test checks the scenario and the post against the committed recording, so a change in behaviour won't fail it. Run its `capture.mts` again at each release, and say in the PR which posts this covers. Today that is `eve-validates-the-shape` and `b4-at-the-edge`.
+- **A recording that would need Docker** and was made on the host instead says so in the figure and in the prose, as `build-a-code-fixing-agent-you-can-read` does.
 
 Label data as illustrative where a reader could take it for a measurement.
 
@@ -229,7 +230,6 @@ A figure can also open the post, above the contents rail and the text. Register 
 - Reread the whole post first and test its claims against a real run. List what was wrong in the PR.
 - Find the idea the post was really about. Cut the rest, or link to the post or docs page that covers it.
 - Delete the screenshots your figures replace, their entries in `POST_IMAGE_SIZES` (section 4), and any component that only they used. Search first, because something else may use them.
-- The diagrams in `apps/web/app/components/blog/diagrams/` move into the figure system when `how-we-built-navlog` is rewritten.
 - Check who depends on the post: `git grep <slug>` across the repository. Tests, docs pages and other posts name some of them.
 - Keep links from other posts true. If one points here for something you cut, change it. Check heading links too: a new heading has a new anchor.
 

@@ -1,23 +1,31 @@
 import type { MDXComponents } from "mdx/types"
 import { RequestPair } from "./app-router/RequestPair"
 import { BeforeAfter } from "./BeforeAfter"
+import { TurnRows } from "./copilotkit-turn/TurnRows"
 import { Figure } from "./Figure"
 import {
   AfterHook,
   ApprovalRestart,
   CallGates,
   ConversationRestart,
+  ExactBytes,
   FactoryTests,
   FolderGrows,
+  ModelSwitch,
   PoolLifetime,
   PoolScope,
+  ProviderOutage,
   ReloadMidApproval,
   RenameInput,
   ReturnDirect,
   SchemaApplied,
   ScriptedRun,
+  SlotSwitch,
   ThreadSandboxes,
   ToolStepEndings,
+  VerdictFloor,
+  WhichFix,
+  WhoDecided,
   WorkspaceHandover,
   WouldTestNotice,
 } from "./lazy-figures"
@@ -27,6 +35,7 @@ import { MergedLabels } from "./release-0-14/MergedLabels"
 import { FailedLabel } from "./release-0-15/FailedLabel"
 import { SideBySide, SideBySidePane } from "./SideBySide"
 import { VerdictSwap } from "./software-factory/VerdictSwap"
+import { LongResult } from "./twenty-questions/LongResult"
 import { OneTool } from "./why-we-built-b4/OneTool"
 
 /**
@@ -63,4 +72,13 @@ export const blogMdxComponents: MDXComponents = {
   PoolLifetime,
   FactoryTests,
   VerdictSwap,
+  WhichFix,
+  ExactBytes,
+  ModelSwitch,
+  ProviderOutage,
+  SlotSwitch,
+  WhoDecided,
+  VerdictFloor,
+  TurnRows,
+  LongResult,
 }
