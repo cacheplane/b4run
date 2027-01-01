@@ -418,6 +418,8 @@ export async function createChatModel(options: {
    * left unset, the provider package's own default applies (6).
    */
   readonly maxRetries?: number
+  /** Replaces LangChain's handler for each failed request; see `createModelRequestCounter`. */
+  readonly onFailedAttempt?: (error: unknown) => unknown
 }): Promise<unknown> {
   if (
     options.maxOutputTokens !== undefined &&
@@ -464,6 +466,7 @@ export async function createChatModel(options: {
     constructorOptions[key] = options.maxOutputTokens
   }
   if (options.maxRetries !== undefined) constructorOptions.maxRetries = options.maxRetries
+  if (options.onFailedAttempt) constructorOptions.onFailedAttempt = options.onFailedAttempt
   // ChatOpenAI's constructor reads `reasoning` (`reasoningEffort` is only a
   // per-call option) and streams a summary only on the Responses API;
   // ChatAnthropic reads `thinking`. `resolveReasoningConfig` spells both.

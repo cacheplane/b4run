@@ -250,8 +250,8 @@ It returns one of three things:
 
 A hook that throws also ends the run with a `RUN_ERROR`. Its message is always
 `Run execution failed`, not the error's own. To send the client a message, return
-`reject()`. The server logs the error's class and message, and leaves the message
-out when it quotes the answer.
+`reject()`. The server's log has the error's class and message, and leaves the
+message out when it quotes the answer.
 
 Use `after` to decide what the answer is, not how it looks. What it returns is
 what the model reads on later turns, so do display-only reshaping in the client.

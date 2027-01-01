@@ -15,6 +15,7 @@ import { isGraphBubbleUp } from "@langchain/langgraph"
 import { type AgentMiddleware, createMiddleware, ToolInvocationError } from "langchain"
 import { z } from "zod"
 import { ModelStreamStop } from "./cooperative-stop.js"
+import { type ModelRequestCounter, recordModelCallFailure } from "./model-call-failure.js"
 import {
   type ModelRetryPolicy,
   providerMaxRetries,
@@ -55,6 +56,8 @@ const SUPPRESSED_ANSWER = "b4_suppressed"
 export interface B4AgentMiddlewareOptions {
   /** Resolved provider, used to enrich standardized server-tool blocks. */
   readonly provider?: string
+  /** The route's model, recorded beside an error its calls raise. */
+  readonly model?: { readonly id: string; readonly requests?: ModelRequestCounter }
   readonly systemPrompt: string
   readonly promptFragments: readonly PromptFragment[]
   /** The route's own state fields, which prompt fragments may read. */
@@ -192,14 +195,17 @@ function modelAndToolMiddleware(options: B4AgentMiddlewareOptions): AgentMiddlew
           : new RunnableBinding({ bound: request.model, config: { signal: stop } })
         next = { ...next, model }
       }
+      const count = options.model?.requests?.begin()
+      const send = () =>
+        retryCapacityErrors(
+          () => handler(next),
+          retry,
+          request.runtime.signal ? { signal: request.runtime.signal } : {},
+        )
       try {
         // Only retry this model call on a capacity 429 before the first token.
         const answer = persistProviderMessage(
-          await retryCapacityErrors(
-            () => handler(next),
-            retry,
-            request.runtime.signal ? { signal: request.runtime.signal } : {},
-          ),
+          await (count ? count.run(send) : send()),
           options.provider,
         )
         // Here, because what this returns is the first thing a checkpoint,
@@ -219,6 +225,13 @@ function modelAndToolMiddleware(options: B4AgentMiddlewareOptions): AgentMiddlew
             error.message === "AbortError")
         )
           throw new ModelStreamStop()
+        if (options.model) {
+          const attempts = count?.attempts(error)
+          recordModelCallFailure(error, {
+            model: options.model.id,
+            ...(attempts !== undefined ? { attempts } : {}),
+          })
+        }
         throw error
       }
     },
