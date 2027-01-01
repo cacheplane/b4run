@@ -211,7 +211,8 @@ next request if it rejects. `dispose` runs from the Node runtimes' shutdown
 path. See [Lifecycle hooks](/docs/middleware#lifecycle-hooks). The definition
 may also carry `after(run)`, which receives an AG-UI run's final assistant
 message with the allowed context and may keep, replace, or `reject(...)` it
-before the client sees it. See
+before the client sees it. To apply it to some routes only, pass
+`after: { routes, run }`. See
 [Validating the final assistant message](/docs/middleware#validating-the-final-assistant-message).
 
 ```ts api-contract="@b4run/sdk#.:defineMiddleware"

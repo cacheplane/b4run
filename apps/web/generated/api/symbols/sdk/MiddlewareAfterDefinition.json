@@ -1,0 +1,36 @@
+{
+  "id": "@b4run/sdk#MiddlewareAfterDefinition",
+  "name": "MiddlewareAfterDefinition",
+  "importPath": "@b4run/sdk",
+  "kind": "Interface",
+  "href": "/docs/api/sdk/MiddlewareAfterDefinition",
+  "file": "symbols/sdk/MiddlewareAfterDefinition.json",
+  "source": "packages/sdk/src/middleware.ts",
+  "summary": "An after hook that applies to some routes only: see MiddlewareDefinition.after.",
+  "usage": "Apply an `after` hook to some routes only.",
+  "typeOnly": true,
+  "importStatement": "import type { MiddlewareAfterDefinition } from \"@b4run/sdk\"",
+  "signatures": [
+    "export interface MiddlewareAfterDefinition {\n  readonly routes: readonly string[];\n  readonly run: MiddlewareAfterHook;\n}"
+  ],
+  "links": {
+    "MiddlewareAfterHook": "/docs/api/sdk/MiddlewareAfterHook"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "routes",
+      "anchor": "member-routes",
+      "signature": "readonly routes: readonly string[];",
+      "description": "The routes the hook applies to, by registered id: the path under the app\ndirectory with dynamic segments left in brackets, such as\n`/support/[tenant]`. Matched exactly. An empty list, or an entry that names\nno route, stops the server from starting and fails `b4 check`\n(`B4_E1012`).\n\nEvery other route runs as if the app had no `after` hook: `run` is never\ncalled, its text streams as the model writes it, and its graph's steps are\nsaved as they happen."
+    },
+    {
+      "name": "run",
+      "anchor": "member-run",
+      "signature": "readonly run: MiddlewareAfterHook;",
+      "description": "The final-message decision for those routes."
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

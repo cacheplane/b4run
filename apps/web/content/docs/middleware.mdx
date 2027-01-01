@@ -39,7 +39,9 @@ interface MiddlewareDefinition {
   setup?: (ctx: { readonly appRoot: string }) => Promise<void> | void
   dispose?: () => Promise<void> | void
   handle: MiddlewareHandler
-  after?: MiddlewareAfterHook
+  after?:
+    | MiddlewareAfterHook
+    | { readonly routes: readonly string[]; readonly run: MiddlewareAfterHook }
 }
 
 type B4Middleware = MiddlewareHandler | MiddlewareDefinition
@@ -267,13 +269,50 @@ message out when it quotes the answer.
 Use `after` to decide what the answer is, not how it looks. What it returns is
 what the model reads on later turns, so do display-only reshaping in the client.
 
+### Choosing the routes
+
+Written as a function, `after` applies to every route. To apply it to some routes
+only, pass an object with `routes` and `run`:
+
+```ts title="src/middleware.ts"
+import { allow, defineMiddleware, reject } from "@b4run/sdk"
+import { containsSecret } from "../checks"
+
+export default defineMiddleware({
+  handle: () => allow(),
+  after: {
+    routes: ["/chat", "/support/[tenant]"],
+    run: async ({ finalMessage }) => {
+      if (containsSecret(finalMessage)) return reject(422, "That answer was blocked.")
+    },
+  },
+})
+```
+
+Every other route runs as if the app had no `after` hook. `run` is never called
+for it, its text streams as the model writes it, and a graph's steps are saved as
+they happen. That also means nothing checks its answers. `handle` still runs on
+every route.
+
+Each entry is a route id as `b4 check` prints it, with dynamic segments in
+brackets, and matches exactly. So `/support/[tenant]` covers every tenant, and
+there are no wildcards. A `routeId` check inside the hook isn't the same: B4.run
+only learns the answer when the run ends, so it has to hold that route's text and
+steps until then.
+
+An entry that matches no route, an empty list or a missing `run` stops the server
+from starting and fails `b4 check`, both with `B4_E1012`. A typo can't quietly
+turn the hook off. When you rename a route, update the list. `b4 check` has to
+import the middleware file to read it. If the import fails, for example because a
+secret isn't set in CI, `b4 check` says so and skips this check.
+
 ### What the client sees
 
 The runtime streams assistant text token by token, and B4 only knows which
 message is final once the run is over. AG-UI has no retraction event, so B4.run
 keeps the AG-UI event stream as it is and accepts some latency:
 
-- With `after` defined, text that may turn out to be the final message is
+- On a route the hook applies to, text that may turn out to be the final message is
   **buffered on the server** and delivered whole, immediately before
   `RUN_FINISHED`. The client still receives the usual
   `TEXT_MESSAGE_START` / `TEXT_MESSAGE_CONTENT` / `TEXT_MESSAGE_END` frames for
@@ -291,8 +330,8 @@ keeps the AG-UI event stream as it is and accepts some latency:
 - A run that parks on a human-in-the-loop interrupt does **not** run the hook.
   Its final message belongs to the resume that completes it, and the hook runs
   there if the client resumes over AG-UI.
-- Without `after`, B4.run leaves the run stream unwrapped, so an app that only
-  defines `handle` emits the same events as before.
+- Without `after`, or on a route [outside its `routes`](#choosing-the-routes),
+  B4.run leaves the run stream unwrapped.
 
 ### What the thread keeps
 
@@ -363,8 +402,10 @@ With a graph on the default storage:
   memory and saves them once the hook has answered. Until then thread reads and
   `POST /threads/:thread_id/stream` show nothing new. A process that dies loses
   those steps, including the record of tools that already ran, so make a tool with
-  side effects safe to repeat. This applies to every such route once the app has an
-  `after` hook. Checking `routeId` in the hook changes its decision, not this.
+  side effects safe to repeat. This applies to every such route the hook applies to.
+  To exempt a long-running graph, [leave it out of
+  `after.routes`](#choosing-the-routes). Checking `routeId` in the hook changes its
+  decision, not this.
 - **Held steps use memory.** Each one is a full copy of the graph's state, kept
   until the run ends. A long run with a large state can need a lot.
 - **A changed message keeps its `id`**, if your graph gave it one. Your reducer
@@ -387,6 +428,8 @@ The hook decides one message. An earlier assistant message, or a copy of the
 answer your graph keeps as a string in another field, stays as your graph wrote it.
 
 ### Where the hook doesn't run
+
+**A route outside `after.routes`.** See [Choosing the routes](#choosing-the-routes).
 
 **Agent Protocol.** Its Run and command endpoints never call `after`. They return
 and save the model's answer as written. That includes an approval answered through
