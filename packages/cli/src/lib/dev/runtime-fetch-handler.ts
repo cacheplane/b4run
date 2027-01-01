@@ -14,6 +14,10 @@ import { dirname, join } from "node:path"
 import { createSqliteStore, sqliteRuntimeStorage } from "@b4run/sqlite-storage"
 import { nodeBootFallbacks, toPosixAppRoot } from "../runtime/execute-route.js"
 import { loadRouteMemory } from "../runtime/load-memory.js"
+import {
+  defaultRuntimeStoragePath,
+  localServerStorageWarning,
+} from "../runtime/warn-local-server-storage.js"
 import { createWebhookTransport } from "../runtime/webhook-transport.js"
 import {
   bootRuntimeFetchHandler,
@@ -45,13 +49,23 @@ export async function createRuntimeFetchHandler(
       appRoot,
       bootFallbacks: options.bootFallbacks ?? nodeBootFallbacks,
     },
-    (root) => ({
-      factory: sqliteRuntimeStorage(root),
-      // A new default installation has no pending work. Leave it unopened
-      // until first use, while existing installations recover during boot.
-      defer: !lstatSync(join(root, ".b4", "agent-protocol", "v1", "runtime.sqlite"), {
-        throwIfNoEntry: false,
-      }),
-    }),
+    // Called only when this server falls back to the local database.
+    (root, config) => {
+      const checkpointer = options.checkpointer ?? config?.checkpointer
+      const threadsStore = options.threadsStore ?? config?.threadsStore
+      const warning = localServerStorageWarning(root, {
+        ...(checkpointer ? { checkpointer } : {}),
+        ...(threadsStore ? { threadsStore } : {}),
+      })
+      // stdout, like the other boot lines: `b4 dev` does not forward its
+      // child's stderr, so a console.warn here would never be seen there.
+      if (warning) console.log(warning)
+      return {
+        factory: sqliteRuntimeStorage(root),
+        // A new default installation has no pending work. Leave it unopened
+        // until first use, while existing installations recover during boot.
+        defer: !lstatSync(defaultRuntimeStoragePath(root), { throwIfNoEntry: false }),
+      }
+    },
   )
 }

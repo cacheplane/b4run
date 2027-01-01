@@ -266,6 +266,23 @@ describe("b4 dev lifecycle", () => {
     expect(dev.stdout).toContain("B4.run: thread access policy bound from src/thread-access.ts")
   })
 
+  test("shows the operator that a configured threadsStore does not hold server threads", {
+    timeout: 30_000,
+  }, async () => {
+    const appRoot = await createFixtureApp({
+      "b4.config.ts": "export default { threadsStore: {} };\n",
+      "package.json": '{"type":"module"}\n',
+      "src/app/echo/index.ts": "export const workflow = async () => ({ ok: true });\n",
+    })
+
+    const dev = await startDevProcess({ cwd: appRoot })
+    devProcesses.push(dev)
+
+    await dev.waitForReady()
+    // The child's stderr never reaches the operator, so this must be stdout.
+    expect(dev.stdout).toContain("`threadsStore` is set, but `runtimeStorage` is not.")
+  })
+
   test("discovers the app from cwd and prints the listening URL", {
     timeout: 30_000,
   }, async () => {
