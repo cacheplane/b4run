@@ -27,6 +27,7 @@ import {
 } from "@langchain/core/messages"
 import { Command, isGraphDrained } from "@langchain/langgraph"
 import type { BaseCheckpointSaver } from "@langchain/langgraph-checkpoint"
+import type { FinalizeAnswer } from "./agent-middleware.js"
 import { resolveBuiltInTools } from "./built-in-tools-config.js"
 import { type CanonicalJsonStream, createCanonicalJsonStream } from "./canonical-json-stream.js"
 import {
@@ -348,6 +349,8 @@ async function materializeAgent(
     readonly subagentResolver?: SubagentResolver
     readonly responseFormat?: JsonSchemaResponseFormat
     readonly activeInput?: BackendActiveInput
+    /** Closes over one run, so it bypasses the graph cache. */
+    readonly finalizeAnswer?: FinalizeAnswer
   } = {},
 ): Promise<AgentLike> {
   // Converted tools capture middleware context and the request principal —
@@ -359,6 +362,7 @@ async function materializeAgent(
   // hand a format-bound request the unbound graph.
   const bypassCache =
     opts.activeInput !== undefined ||
+    opts.finalizeAnswer !== undefined ||
     opts.middlewareContext !== undefined ||
     opts.principal !== undefined ||
     opts.subagentResolver !== undefined ||
@@ -432,6 +436,7 @@ async function materializeAgent(
     : (opts.stateFields ?? [])
   const middleware = createB4AgentMiddleware({
     ...(opts.activeInput ? { activeInput: opts.activeInput } : {}),
+    ...(opts.finalizeAnswer ? { finalizeAnswer: opts.finalizeAnswer } : {}),
     provider,
     systemPrompt: descriptor.systemPrompt,
     // Fragments re-render on every model turn so they can reflect live state
@@ -491,6 +496,8 @@ async function materializeAgent(
 
 export async function materializeAgentGraph(options: {
   readonly activeInput?: BackendActiveInput
+  /** See {@link FinalizeAnswer}. Root graphs only; a subagent's answer is its caller's tool result. */
+  readonly finalizeAnswer?: FinalizeAnswer
   /** Bypass the compiled-graph cache when tools close over invocation-local state. */
   readonly bypassCache?: boolean
   readonly checkpointer?: BaseCheckpointSaver
@@ -517,6 +524,7 @@ export async function materializeAgentGraph(options: {
 }): Promise<unknown> {
   return materializeAgent(options.descriptor, options.tools ?? [], options.checkpointer, {
     ...(options.activeInput ? { activeInput: options.activeInput } : {}),
+    ...(options.finalizeAnswer ? { finalizeAnswer: options.finalizeAnswer } : {}),
     ...(options.stateFields ? { stateFields: options.stateFields } : {}),
     ...(options.middlewareContext ? { middlewareContext: options.middlewareContext } : {}),
     ...(options.principal ? { principal: options.principal } : {}),
@@ -1538,6 +1546,8 @@ function parseInterruptStringMessage(text: string): readonly RawInterruptEntry[]
 
 export interface AgentOptions {
   readonly activeInput?: BackendActiveInput
+  /** See {@link FinalizeAnswer}. Read on a B4Agent descriptor route; a raw runnable owns its model. */
+  readonly finalizeAnswer?: FinalizeAnswer
   /** Bypass the compiled-graph cache when tools close over invocation-local state. */
   readonly bypassCache?: boolean
   /**
@@ -1705,6 +1715,7 @@ export async function* streamAgent(options: AgentOptions): AsyncGenerator<AgentS
         options.checkpointer,
         {
           ...(options.activeInput ? { activeInput: options.activeInput } : {}),
+          ...(options.finalizeAnswer ? { finalizeAnswer: options.finalizeAnswer } : {}),
           ...(options.stateFields ? { stateFields: options.stateFields } : {}),
           ...(options.middlewareContext ? { middlewareContext: options.middlewareContext } : {}),
           ...(options.principal ? { principal: options.principal } : {}),
