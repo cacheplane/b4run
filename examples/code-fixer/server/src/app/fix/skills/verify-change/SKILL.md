@@ -12,5 +12,5 @@ Run the documented tests again and check the task's preservation requirements.
 For validation changes, consider both accepted and rejected inputs with the
 documented diagnostics. Report the commands, actual results, and remaining failures.
 After verification, call prepareReview({}) and inspect its diff and checks.
-Pass the complete returned candidate to exportForReview({candidate}) for approval. The
-runtime pauses before exporting; a prose approval question does not raise that gate.
+Pass the returned digest to exportForReview({digest}) for approval. A later edit
+needs a new prepareReview and a new approval. The runtime pauses before exporting; a prose approval question does not raise that gate.

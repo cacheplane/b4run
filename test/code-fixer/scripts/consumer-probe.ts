@@ -39,7 +39,7 @@ export async function exerciseConsumer(appRoot: string, run: Run) {
             {
               id: "export_candidate",
               name: "exportForReview",
-              arguments: JSON.stringify({ candidate: expectedCandidate }),
+              arguments: JSON.stringify({ digest: prepared.digest }),
             },
           ],
         }
