@@ -39,7 +39,7 @@ const DEFAULT_HOLD_DURATIONS = Object.freeze({
   memoryMs: 1_200,
 })
 /** The AWC products the scripted run reaches; the capture asserts the stub served each. */
-const AWC_ENDPOINTS = Object.freeze(["airport", "metar", "taf", "windtemp", "gairmet", "airsigmet"])
+const AWC_ENDPOINTS = Object.freeze(["airport", "metar", "taf", "winds", "gairmet", "airsigmet"])
 const DIRECTOR_PATH = "/__b4_demo_director/"
 const DEFAULT_TIMING = Object.freeze({
   now: () => performance.now(),
@@ -207,7 +207,8 @@ function assertLoopbackHttpUrl(value, label) {
 /**
  * The B4.run server's environment: the operational allowlist, the model at
  * aimock, and, when given, its weather calls at the loopback AWC stub
- * (`B4_AWC_BASE_URL`, read by the template's `lib/awc.ts`).
+ * (`B4_AWC_BASE_URL`, read by the template's `lib/awc.ts`, and
+ * `B4_GFS_BASE_URL`, read by its `lib/gfs.ts`).
  */
 export function buildChildEnvironment(parentEnvironment, modelBaseUrl, { awcBaseUrl } = {}) {
   const url = assertLoopbackModelBaseUrl(modelBaseUrl)
@@ -219,7 +220,12 @@ export function buildChildEnvironment(parentEnvironment, modelBaseUrl, { awcBase
     npm_config_package: "@b4run/cli",
     OPENAI_BASE_URL: url.href,
     OPENAI_API_KEY: "test-not-used",
-    ...(awc !== undefined ? { B4_AWC_BASE_URL: awc.href.replace(/\/$/, "") } : {}),
+    ...(awc !== undefined
+      ? {
+          B4_AWC_BASE_URL: awc.href.replace(/\/$/, ""),
+          B4_GFS_BASE_URL: awc.href.replace(/\/$/, ""),
+        }
+      : {}),
     COPILOTKIT_TELEMETRY_DISABLED: "true",
     DO_NOT_TRACK: "1",
   }

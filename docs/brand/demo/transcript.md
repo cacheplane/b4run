@@ -10,7 +10,7 @@ Two parts of the run are made deterministic so the video can be rebuilt
 offline and without a provider key. aimock scripts every model turn, so the
 agent's tool calls and replies are fixed in advance
 (`docs/brand/demo/scenario.mjs`). A loopback stub of the aviationweather.gov
-API answers the weather tools with fixed data: KSTP and KRST VFR, clear, 10
+API and of NOAA's winds server answers the weather tools with fixed data: KSTP and KRST VFR, clear, 10
 statute miles, wind 320 at 8, winds aloft 320 at 20, and no AIRMET or SIGMET.
 Every tool runs for real against those inputs; the navlog numbers and the
 forecast (each leg's winds, each airport's flight category and the verdict
@@ -50,7 +50,7 @@ the checklist into view; the camera then eases to the plan's to-dos.
 
 Two code panes side by side. Left, the tool
 `server/src/tools/computeNavlog.ts`, marked at
-`const choice = chooseProduct(products, midMs, now)`, where each leg takes the
+`const { grid, use } = await fetchWinds(waypoints, midMs, now, ctx.signal)`, where each leg takes the
 winds-aloft forecast for the time it is flown. Right, the verdict rules,
 `server/src/lib/forecast/verdict.ts`, marked at the floor's NO-GO rule for an
 airport that is IFR or LIFR when the flight is there.
@@ -69,7 +69,7 @@ data, not a live observation.
 ### 5. Tools do the math.
 
 Two code panes: `server/src/tools/computeNavlog.ts`, marked at
-`let navlog = navlogOf({ ...base, winds: first }, clock)`, where the legs are
+`let navlog = navlogOf({ ...base, winds: flying.winds }, clock)`, where the legs are
 timed again on the forecast winds, beside `server/src/lib/navlog.ts`, marked at
 `const tri = solveWindTriangle({`.
 

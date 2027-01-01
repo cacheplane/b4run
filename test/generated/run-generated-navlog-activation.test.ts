@@ -1685,7 +1685,10 @@ test("activates the navlog scaffold (--template navlog) through the complete npm
     await runGeneratedAppNpmCommand({
       args: ["run", "eval"],
       cwd: appRoot,
-      env: { B4_AWC_BASE_URL: activeAwcStub.baseUrl },
+      env: {
+        B4_AWC_BASE_URL: activeAwcStub.baseUrl,
+        B4_GFS_BASE_URL: activeAwcStub.baseUrl,
+      },
       signal: lifecycleSignal,
       transcriptPath: commandsTranscriptPath,
     })
@@ -1783,8 +1786,10 @@ test("activates the navlog scaffold (--template navlog) through the complete npm
         env: {
           OPENAI_BASE_URL: activeAimock.baseUrl,
           OPENAI_API_KEY: "test-not-used",
-          // computeNavlog's weather, on loopback (template `server/src/lib/awc.ts`).
+          // computeNavlog's weather, on loopback (template `server/src/lib/awc.ts`
+          // and `gfs.ts`).
           B4_AWC_BASE_URL: activeAwcStub.baseUrl,
+          B4_GFS_BASE_URL: activeAwcStub.baseUrl,
         },
         transcriptPath: commandsTranscriptPath,
       },
@@ -2091,12 +2096,10 @@ test("activates the navlog scaffold (--template navlog) through the complete npm
     )
     if (devServerUrl === undefined) throw new Error("Generated dev server did not start")
     if (webClientUrl === undefined) throw new Error("Generated web client did not start")
-    // computeNavlog's weather came from the loopback stub: the winds-aloft
-    // products (06, 12 and 24 h, cached in-process after the first run), the
+    // computeNavlog's weather came from the loopback stub: the winds aloft, the
     // METARs and TAFs at both ends, both advisory feeds, and the airport records
     // computeNavlog looks up for itself.
-    expect(activeAwcStub.hits.windtemp).toBeGreaterThanOrEqual(3)
-    for (const product of ["airport", "metar", "taf", "gairmet", "airsigmet"] as const) {
+    for (const product of ["airport", "metar", "taf", "winds", "gairmet", "airsigmet"] as const) {
       expect(activeAwcStub.hits[product], product).toBeGreaterThanOrEqual(1)
     }
 
@@ -2122,7 +2125,11 @@ test("activates the navlog scaffold (--template navlog) through the complete npm
         appRoot,
         script: "start",
         signal: lifecycleSignal,
-        env: { HOST: "127.0.0.1", B4_AWC_BASE_URL: activeAwcStub.baseUrl },
+        env: {
+          HOST: "127.0.0.1",
+          B4_AWC_BASE_URL: activeAwcStub.baseUrl,
+          B4_GFS_BASE_URL: activeAwcStub.baseUrl,
+        },
         unsetEnv: ["OPENAI_BASE_URL", "OPENAI_API_KEY"],
         transcriptPath: commandsTranscriptPath,
       },

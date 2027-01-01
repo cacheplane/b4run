@@ -50,9 +50,11 @@ The run is deterministic, offline and keyless:
   and the answer. Turn 2 (“File the flight plan.”) calls `fileFlightPlan` with the
   id of the navlog `computeNavlog` produced, and replies.
 - **The AWC stub.** `docs/brand/demo/awc-stub.mjs` is a loopback HTTP server
-  that answers the weather tools with fixed data in AWC's shapes: KSTP and KRST
-  VFR, clear, 10 SM, wind 320 at 8, FB winds 320/20 at MSP, no AIRMET, SIGMET or
-  G-AIRMET. Only the B4.run server is pointed at it (`B4_AWC_BASE_URL`), and the
+  that answers the weather tools with fixed data in the shapes of AWC and of
+  NOAA's GRIB filter: KSTP and KRST
+  VFR, clear, 10 SM, wind 320 at 8, winds aloft 320/20, no AIRMET, SIGMET or
+  G-AIRMET. Only the B4.run server is pointed at it (`B4_AWC_BASE_URL`
+  and `B4_GFS_BASE_URL`), and the
   capture fails if any endpoint the run reaches was never served.
 
 Aimock is the only model endpoint. Provider credentials are excluded from child

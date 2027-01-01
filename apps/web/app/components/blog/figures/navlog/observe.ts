@@ -138,12 +138,14 @@ export async function observe(testing: TestingPackage, webRoot: string) {
   const weather = await serveWeather()
   const before = {
     B4_AWC_BASE_URL: process.env.B4_AWC_BASE_URL,
+    B4_GFS_BASE_URL: process.env.B4_GFS_BASE_URL,
     DATABASE_URL: process.env.DATABASE_URL,
   }
   const app = mkdtempSync(join(tmpdir(), "b4-blog-navlog-"))
   // Before anything loads: the example works out some of its dates on import.
   const clock = startClock(NOW)
   process.env.B4_AWC_BASE_URL = weather.url
+  process.env.B4_GFS_BASE_URL = weather.url
   delete process.env.DATABASE_URL
   try {
     for (const name of ["src", "data", "package.json", "tsconfig.json", "b4.config.ts"])
