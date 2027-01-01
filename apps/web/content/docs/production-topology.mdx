@@ -66,7 +66,7 @@ An HPA adds or removes replicas. A PodDisruptionBudget limits how many pods volu
 On Kubernetes, combine:
 
 - an application-level readiness probe
-- a termination grace period longer than the 30-second drain (Docker's default is 10 seconds, and Kubernetes' is 30)
+- a termination grace period of at least 45 seconds, because the 30-second drain is followed by some cleanup (Docker's default is 10 seconds, and Kubernetes' is 30)
 - a signal-aware entry point
 - verified thread affinity or coordination
 

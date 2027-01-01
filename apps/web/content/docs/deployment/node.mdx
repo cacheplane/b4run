@@ -121,7 +121,7 @@ The generated `.b4/build/server.mjs` enables ordered shutdown on SIGINT and SIGT
 4. Inject secrets at runtime, and authenticate and restrict the whole service.
 5. Configure durable stores, backups and retention for every kind of state you rely on.
 6. Keep one replica unless thread-aware routing or distributed serialization and cancel routing are guaranteed.
-7. Account for the generated server's missing signal handlers during rollout.
+7. Allow at least 45 seconds between `SIGTERM` and a forced kill, so the server can finish or record running work.
 
 ## Troubleshooting
 
