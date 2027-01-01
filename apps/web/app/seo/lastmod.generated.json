@@ -52,9 +52,9 @@
       "recordDigest": "865d1dd8d9c678e300f09cda92651d802decae6dbd007bb7d8649fddee6a69d2"
     },
     "/docs/ag-ui": {
-      "lastModified": "2027-01-01T22:26:17.000Z",
-      "sourceDigest": "0034d53aba0b3f902d0565c2ac638fa79a7941a68ed8461181c82b3b526375ac",
-      "recordDigest": "5c6c4aecfc386d52c5cc6b3052c72d08a4fba4e75e4352e77ba4c38445fa1aa2"
+      "lastModified": "2027-01-01T23:59:20.000Z",
+      "sourceDigest": "15c14b770ed785e0cc08baabdf4eee760bf17cd9517e34c32075590ea52b3dca",
+      "recordDigest": "a1739bd1ddbf2ea5c755a6e3d90d0c707a1e1e111da394195931129b4af37987"
     },
     "/docs/agents": {
       "lastModified": "2027-01-01T05:54:37.000Z",
@@ -8597,9 +8597,9 @@
       "recordDigest": "08000e9290567cef16436de5cd2a4ae2a06543fbac597db00bf454cf47998fd0"
     },
     "/docs/recipes/flight-planner-web-ui": {
-      "lastModified": "2027-01-01T22:26:17.000Z",
-      "sourceDigest": "453d434136c6b6e31553982d973771a5da97167c8c3e192fbb524594c050420f",
-      "recordDigest": "8d8639c306ae6c878c26b60f24ac97a59c88de08446a2a6e02b124a7c180afc0"
+      "lastModified": "2027-01-01T23:59:20.000Z",
+      "sourceDigest": "02998e0cc669aa6ff74b986ff5963aafff5dc0f387fb3d7a57d4890225d29a48",
+      "recordDigest": "54c395d3bb502fba9468d5f7e8fe5767a683b325b20ed632604602f73db080e3"
     },
     "/docs/recipes/navlog": {
       "lastModified": "2027-01-01T08:23:59.000Z",
@@ -8702,9 +8702,9 @@
       "recordDigest": "512b9ee9cc8608d847f6f57c4a5b3e4abec007e1f73cb52f9ac84a729d8c92b1"
     },
     "/docs/upgrading": {
-      "lastModified": "2027-01-01T22:26:17.000Z",
-      "sourceDigest": "04211e33101ee709d089c6e03930322475fa1f5f9d09e0a9b622877145d77cf5",
-      "recordDigest": "0ddf70bfd0e20089f4cd58845bfba05a4300f24b55aaf99706b5d66d96b1e46f"
+      "lastModified": "2027-01-01T23:59:20.000Z",
+      "sourceDigest": "8bd05c4a8188d47868f6974dbdcf01ce1688894a68a40b312243b6aceb84e36f",
+      "recordDigest": "9f59a32b5fe1c7a90e474fd3b6b05bb9233c48defa18b748d82de4275001a480"
     },
     "/docs/workspace": {
       "lastModified": "2026-10-08T23:13:19.000Z",
