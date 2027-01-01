@@ -1,0 +1,65 @@
+{
+  "version": "0.15.19",
+  "models": {
+    "base": {
+      "model": "gpt-5.4-mini",
+      "requests": 2,
+      "prompt": "You help the support team with customer orders. Keep your answers short.",
+      "message": "Refund order 1042",
+      "tools": "listOrders, lookupOrder, refundOrder",
+      "returned": ["lookupOrder"],
+      "waiting": ["refundOrder"]
+    },
+    "bigger": {
+      "model": "gpt-5.4",
+      "requests": 2,
+      "prompt": "You help the support team with customer orders. Keep your answers short.",
+      "message": "Refund order 1042",
+      "tools": "listOrders, lookupOrder, refundOrder",
+      "returned": ["lookupOrder"],
+      "waiting": ["refundOrder"]
+    },
+    "fields": ["model", "stream", "tools", "stream_options", "messages"],
+    "changed": ["model"]
+  },
+  "list": {
+    "inline": {
+      "sizes": [4331, 55554, 55860],
+      "chars": 42586,
+      "excerpt": "[{\"orderId\":\"1001\",\"customer\":\"Ada\",\"status\":\"returned\",\"totalUsd\":20},{\"orderId\":\"1002\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":27},{\"orderId\":\"1003\",\"customer\":\"Ada\",\"st"
+    },
+    "offloaded": {
+      "sizes": [4331, 4969, 5275],
+      "chars": 366,
+      "excerpt": "[Tool output offloaded — 42,586 chars exceeded the 40,000-char limit.\nFull output saved to: tool-outputs/listOrders-list.txt\nPreview (first 10 lines):\n[\n  {\n    \"orderId\": \"1001\",\n    \"customer\": \"Ada\",\n    \"status\": \"returned\",\n    \"totalUsd\": 20\n  },\n  {\n    \"orderId\": \"1002\",\n    \"customer\": \"Ada\",\nRead the full output with the readFile tool at the path above.]"
+    }
+  },
+  "outages": {
+    "once": {
+      "statuses": [200, 500],
+      "waits": [52],
+      "tools": ["lookupOrder"],
+      "results": 1,
+      "text": "",
+      "end": "RUN_ERROR",
+      "error": "Run execution failed"
+    },
+    "recovered": {
+      "statuses": [200, 500, 200],
+      "waits": [47, 1151],
+      "tools": ["lookupOrder"],
+      "results": 1,
+      "text": "Order 1042 was delivered.",
+      "end": "RUN_FINISHED"
+    },
+    "down": {
+      "statuses": [200, 500, 500, 500],
+      "waits": [49, 1114, 3931],
+      "tools": ["lookupOrder"],
+      "results": 1,
+      "text": "",
+      "end": "RUN_ERROR",
+      "error": "Run execution failed"
+    }
+  }
+}

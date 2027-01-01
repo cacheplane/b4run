@@ -60,3 +60,19 @@ export const PoolScope = dynamic(() => import("./edge-pool").then((m) => m.PoolS
 export const PoolLifetime = dynamic(() => import("./edge-pool").then((m) => m.PoolLifetime))
 
 export const FactoryTests = dynamic(() => import("./software-factory").then((m) => m.FactoryTests))
+
+export const WhichFix = dynamic(() => import("./code-fixer").then((m) => m.WhichFix))
+
+export const ExactBytes = dynamic(() => import("./code-fixer").then((m) => m.ExactBytes))
+
+export const ModelSwitch = dynamic(() => import("./twenty-questions").then((m) => m.ModelSwitch))
+
+export const ProviderOutage = dynamic(() =>
+  import("./twenty-questions").then((m) => m.ProviderOutage),
+)
+
+export const SlotSwitch = dynamic(() => import("./copilotkit-turn").then((m) => m.SlotSwitch))
+
+export const WhoDecided = dynamic(() => import("./navlog").then((m) => m.WhoDecided))
+
+export const VerdictFloor = dynamic(() => import("./navlog").then((m) => m.VerdictFloor))

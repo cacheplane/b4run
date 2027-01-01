@@ -1,66 +1,58 @@
 ---
 title: "First-class CopilotKit: how B4.run fills the chat slots"
-description: "Learn how B4.run fills CopilotKit v2's chat slots so every agent turn renders as one readable block, in React and in Angular."
+description: "An agent turn is one block, not one row per tool call. Here's how B4.run draws it inside CopilotKit's chat, and what each part does."
 date: 2026-10-19
 tags: [typescript, agents, patterns]
 type: post
+kind: explainer
 author: brian
 cover: stack
+next:
+  label: Connect a CopilotKit chat
+  href: /docs/ag-ui#consuming-it-from-a-web-ui
 ---
 
-Learn how B4.run fills CopilotKit v2's chat slots so every agent turn renders as one readable block, in React and in Angular.
+Ask an agent one question and it might call four tools before it answers. The person asked once and wants one answer, so draw that turn as one block.
 
-B4.run is a server framework. It doesn't care what draws the chat, as long as the chat speaks AG-UI, and every B4.run route serves AG-UI out of the box. If your app already uses CopilotKit, you should get B4.run's whole picture of a turn without throwing away the chat you have. That's what this post is about.
+Styling each tool row better won't get you there, because the rows are the problem. CopilotKit's chat lets you replace its parts, so you can draw the block inside it.
 
-But here's the thing. An agent turn isn't a chat message. One question to navlog, our flight planner, can look up weather at four airports, read a performance table, run two subagents, think for forty seconds, and then stop to ask permission before it files a flight plan. A chat that renders each of those as its own row isn't showing you what the agent did. It's showing you a log.
+Let's count the rows in one recorded turn and merge them. Then we'll take our parts away one at a time to see what each one does.
 
-So in B4.run 0.14 we stopped rendering *beside* CopilotKit and started rendering *inside* it. B4.run's activity components plug straight into the slots on CopilotKit's own `<CopilotChat>`. You keep CopilotKit's chat. The agent's turn reads like a person wrote it.
+This post covers **B4.run 0.15.19** with `@copilotkit/react-core` 1.77.1, the version this repository pins. Newer versions of CopilotKit group tool calls themselves, and I come back to that [below](#what-still-needs-care). The model is scripted, so ignore how fast it is.
 
-![navlog's chat during a run: plain-language steps, the weather and performance subagents each collapsed to one line, and an approval card asking to file N734ST from KPAO to KSBA, beside the route map and navlog.](/blog/2026-10-09-b4-0-14-show-your-work/navlog-activity.webp)
+## How many rows is one turn?
 
-## Goals
+One for each reasoning or assistant message, and an agent sends a message for every call it makes one at a time. Here's a trip planner that thinks, calls four tools, and answers.
 
-This post is for TypeScript developers who use CopilotKit, or are thinking about it, with an agent backend. We'll:
+<Figure
+  number={1}
+  width="wide"
+  caption="One question makes six rows when every reasoning and assistant message gets its own, and two when the turn is merged, with every call still there as a step."
+>
+  <TurnRows />
+</Figure>
 
-1. See what a stock `<CopilotChat>` does with a busy agent turn.
-2. Learn what a CopilotKit slot is.
-3. Wire B4.run's slots into a chat with two lines of code.
-4. Walk through what fills each slot, and why.
-5. Compose our own slots on top, the way navlog does.
-6. Do the same thing in Angular.
-7. Look at how this compares to the other agent frameworks.
-8. Look ahead to threadplane, where we own both ends.
+This is a drawing of the rows, not CopilotKit's own screen. Both sides were recorded from CopilotKit's real `<CopilotChat>`, replaying the same events. The block is opened here. In the chat it folds to its first line when the turn ends.
 
-## The Problem
+The left side adds CopilotKit's default tool card with `useDefaultRenderTool()`. That's 1.77.1. In 1.93.2 the same four calls share one card. With no tool renderer, either version hides the calls.
 
-Before we built any of this, we ran a spike. We pointed a stock CopilotKit 1.76 `<CopilotChat>` at our research example and asked it a question. The agent made 19 tool calls. The chat drew 19 assistant rows for them, one call per row, for a single answer.
+Six rows is a small turn. On October 4, 2026, we tried CopilotKit 1.76.0 with a research agent, and one question left 19 messages that held only a tool call.
 
-A few other things showed up:
+None of this is a CopilotKit bug. Version 1.77.1 draws each message it's given. Newer versions group the calls, and I cover that [below](#what-still-needs-care). What the messages don't carry is the server's words for each step.
 
-1. Each subagent's answer rendered as a top-level assistant message, as if the main agent had said it.
-2. Every one of those rows was a full assistant message, toolbar and all, even with no text in it.
-3. Reasoning renders on its own row, so once we added a turn summary that shows the reasoning, a turn would read "Thought for 40 seconds" twice.
-4. When the agent parked on an approval, the stock chat showed no approval UI at all. The run just ended.
+Here's the block in navlog, our flight planner, captured in October 2026:
 
-None of this is a CopilotKit bug. CopilotKit renders the messages it's given, and it has no idea what a B4.run turn is. That's our job.
+![A finished navlog turn, opened: "Worked for 2m 16s, 21 steps, 2 sources" above a list of plain-language steps. One of them is a subagent folded to "Asked performance, 8 steps", and the step that computed the navlog cites two figures from the aircraft handbook. The picture stops partway down the list.](/blog/2026-10-19-first-class-copilotkit/turn-expanded.webp)
 
-## What Is a Slot?
+That turn has 21 steps, and it folds to its first line. The subagent's eight steps sit inside their own row.
 
-Every region of a CopilotKit v2 chat component is a slot. That includes `CopilotChat`, `CopilotSidebar` and `CopilotPopup`. According to the [CopilotKit docs](https://docs.copilotkit.ai/custom-look-and-feel/slots), a slot takes one of three things:
+## How do I get the block?
 
-1. A class string, merged with the default classes.
-2. An object of props, which override the default component's props.
-3. A component of your own, which receives the default's props.
+Wrap the chat in `B4Activity`, and spread `useB4ChatSlots()` onto it:
 
-Slots nest. `messageView` is a slot on the chat, `assistantMessage` is a slot on `messageView`, and `toolCallsView` is a slot on `assistantMessage`. `messageView` also takes a `transformMessages` function, which reshapes the message list before any row renders.
+```tsx title="app/page.tsx"
+"use client"
 
-This is the right seam for an agent framework. We don't fork CopilotKit's chat, wrap it, or ask you to build your own. We hand CopilotKit the parts it asks for.
-
-## Two Lines of Code
-
-Here's a CopilotKit chat with B4.run's activity:
-
-```tsx
 import "@b4run/ag-ui/styles.css"
 import { B4Activity, useB4ChatSlots } from "@b4run/ag-ui/react/copilotkit"
 import { CopilotChat, CopilotKit } from "@copilotkit/react-core/v2"
@@ -80,222 +72,92 @@ export default function Page() {
 }
 ```
 
-A few things to note:
+`B4Activity` listens to the agent's AG-UI events and folds them into turns. The hook returns three entries for the chat's `messageView`, and they draw from those turns.
 
-1. `B4Activity` is a provider. It follows the CopilotKit agent, folds its AG-UI events into turns, and owns the approval cards.
-2. `useB4ChatSlots()` returns the props you spread onto `<CopilotChat>`. That's the whole integration.
-3. `CopilotSidebar` and `CopilotPopup` take the same `messageView` slot, so the same hook skins them unchanged. Our chat example uses the sidebar.
-4. It requires `@copilotkit/react-core` 1.76 or later, the AG-UI 1.0 line.
+You also need a runtime route that points at your agent. The [AG-UI docs](/docs/ag-ui#consuming-it-from-a-web-ui) have the setup.
 
-That's it. Super easy.
+## What does each entry do?
 
-## What Fills Each Slot
+Take one away and look. This is the same turn in the same chat, with one entry missing.
 
-Let's break down what `useB4ChatSlots()` and `B4Activity` actually hand CopilotKit.
-
-### `transformMessages`: One Row per Turn
-
-The spike taught us that you can't just merge adjacent tool rows. The message list CopilotKit receives interleaves tool results between the calls: assistant, tool, assistant, tool. Two tool-only messages are never next to each other.
-
-So we merge by turn instead. `mergeTurnMessages` is the `transformMessages` function. A turn is the run of messages after each user message. Here is what it does:
-
-1. First, it picks the turn's first assistant message that carries tool calls. That message becomes the turn's activity row.
-2. Next, it moves every later tool call in the turn onto that row, in order.
-3. Then, a later message with text keeps its text and loses its calls. A later tool-only message is dropped.
-4. Finally, subagent messages are dropped from the top level. Their text lives inside the subagent's nested turn, where it belongs.
-
-Tool results stay in the list, so CopilotKit's tool-call lookups still work. And when nothing changes, it returns the same array, so CopilotKit's memoization holds.
-
-Here's what that looks like in navlog. This turn made 18 tool calls. With `mergeTurnMessages()`, they fold into one "Worked for 1m 48s" line, and the answer follows it:
-
-![A finished navlog turn in CopilotKit's chat: the user's route request, one collapsed line reading "Worked for 1m 48s, 18 steps, 2 sources", then the go/no-go brief and the agent's closing question with a single Copy button under it.](/blog/2026-10-19-first-class-copilotkit/turn-answer.webp)
-
-### `assistantMessage`: The Turn's Activity
-
-The assistant message slot wraps CopilotKit's own `CopilotChatAssistantMessage`. We don't replace it. Here's the shape of it:
-
-```tsx
-const B4AssistantMessage = Object.assign(function B4AssistantMessage(
-  props: CopilotChatAssistantMessageProps,
-) {
-  return (
-    <CopilotChatAssistantMessage
-      {...props}
-      toolbarVisible={hasText(props.message.content)}
-      toolCallsView={B4ToolCallsView}
-    />
-  )
-}, CopilotChatAssistantMessage)
-```
-
-Let's review:
-
-1. CopilotKit still renders the markdown, the toolbar and everything else it renders today.
-2. `toolbarVisible` is on only when the message has text. No more Copy button under a row with nothing to copy.
-3. `toolCallsView` is the slot inside the slot. `B4ToolCallsView` finds the turn that owns the message's tool calls and renders one `TurnActivity` for it: a summary line, the plain-language steps, the plan, the reasoning, and each subagent with its own steps nested inside.
-
-Here's the same turn while it ran. The plan checks itself off, each tool call reads as a plain-language step, and the performance subagent runs with its own steps nested inside:
-
-![navlog's turn activity mid-run, inside CopilotKit's chat: "Working, 58s", a four-item plan with one item done, steps such as "Looked up KPAO (Palo Alto/Palo Alto, field elevation 7 ft)" and "Found 6 weather stations along the route", and an "Asked performance" subagent that is still working, with its own steps "Looked up KPAO and KSBA" and "Read 5 documents".](/blog/2026-10-19-first-class-copilotkit/turn-live.webp)
-
-Click the summary line after a turn finishes and the whole turn opens back up. The subagent collapses to "Asked performance · 8 steps", and the step that computed the navlog cites the POH figures it used:
-
-![A finished turn expanded: "Worked for 2m 16s, 21 steps, 2 sources" above every step, the performance subagent collapsed to "Asked performance, 8 steps", and "Computed the navlog and forecast: 214 nm, 135 min, 17.3 gal, reserve 285 min, GO floor" with chips for Figure 5-6 and Figure 5-7.](/blog/2026-10-19-first-class-copilotkit/turn-expanded.webp)
-
-Notice the toolbar, too. In the first screenshot there's exactly one Copy button, and it's under the answer.
-
-What's with the `Object.assign()`? This took me awhile to figure out, so I hope it saves you some time. The `assistantMessage` slot is typed as `SlotValue<typeof CopilotChatAssistantMessage>`. The `typeof` includes the component's namespace statics, like `MarkdownRenderer`, `Toolbar` and `CopyButton`. A plain function component doesn't have them, so TypeScript rejects it:
-
-```
-Type '(props: CopilotChatAssistantMessageProps) => Element' is not assignable to type
-'SlotValue<typeof CopilotChatAssistantMessage> | undefined'.
-  Type '(props: CopilotChatAssistantMessageProps) => Element' is missing the following
-  properties from type 'typeof CopilotChatAssistantMessage': MarkdownRenderer, Toolbar,
-  ToolbarButton, CopyButton, and 5 more.
-```
-
-`Object.assign()` copies the statics onto our wrapper. It typechecks with no cast, and anyone who reaches for `B4AssistantMessage.MarkdownRenderer` still gets CopilotKit's.
-
-### `reasoningMessage`: Say It Once
-
-CopilotKit renders each reasoning message on its own row. `TurnActivity` shows the same reasoning as a step inside the turn. So for a turn with an activity row, our reasoning slot renders nothing. For a turn that only thought and answered, there's no activity row, so the reasoning stays CopilotKit's.
-
-### `B4Activity`: Tool Rows and Approvals
-
-Two more pieces live in the provider, not the slots:
-
-1. It registers a wildcard `useRenderTool({ name: "*" })` that renders `null`. That hides CopilotKit's generic per-tool rows, since the turn already shows every step.
-2. It owns CopilotKit's `useInterrupt()`. Each parked approval renders as an `ApprovalCard` in the chat, titled from the tool's own label, so it reads "The agent wants to file N734ST KPAO to KSBA" instead of "wants to use fileFlightPlan". Allowing resolves the interrupt and **Deny** cancels it, both through CopilotKit.
-
-![An approval card in navlog's chat, titled "The agent wants to file N734ST KPAO to KSBA", listing the flight plan's ICAO items by name, from "7 Aircraft ID" to "19 Endurance / POB", with Allow once and Deny buttons.](/blog/2026-10-19-first-class-copilotkit/turn-approval.webp)
-
-Filing a flight plan is never a standing approval in navlog, so the card offers only **Allow once** and **Deny**.
-
-The rows read "7 Aircraft ID" rather than `item7` because navlog names the tool's argument keys. That's a `fields` entry in the same `labels` prop that rewords steps:
-
-```tsx
-<B4Activity
-  labels={{
-    fileFlightPlan: { fields: { item7: "7 Aircraft ID", item13: "13 Departure" /* … */ } },
-  }}
+<Figure
+  number={2}
+  width="wide"
+  caption="Each entry has one job: without the merge the block repeats, without the message entry it's gone, and without the reasoning entry the thinking shows twice."
 >
-```
+  <SlotSwitch />
+</Figure>
 
-The step's detail panel uses the same names, so a pilot reads the same words before and after approving.
+As of December 31, 2026, CopilotKit's [slots page](https://docs.copilotkit.ai/custom-look-and-feel/slots) describes a slot as a part of the chat you can override, with a class name, with props, or with your own component. Two of our entries are slots. The third, `transformMessages`, is a function `messageView` takes beside them, and that page doesn't cover it.
 
-CopilotKit has one interrupt slot, so don't register another `useInterrupt()` with `renderInChat` in the same app. For the same reason, don't also call `useDefaultRenderTool()`. Wildcard renderers are last-wins.
+Here's what we put in each entry:
 
-## Bring Your Own Slots
+- **`transformMessages`** is a function that changes the message list before anything is drawn. Ours is `mergeTurnMessages`. It moves every call onto the turn's first message that has one. Later messages keep their text, and a message left with nothing is dropped.
+- **`assistantMessage`** wraps CopilotKit's own message. CopilotKit still draws the markdown and the Copy button. We replace the part that lists tool calls, and hide the toolbar when there's no text.
+- **`reasoningMessage`** draws nothing when the block already holds that reasoning. If the agent thinks and answers without calling a tool, there's no block, so CopilotKit's row stays.
 
-The slots are plain objects, so you can keep ours and swap any one of them. navlog renders its go/no-go brief through its own assistant message and strips a few echo messages before ours merge the turn:
+The merge has to work by turn. Tool results are messages too, so a result sits between any two messages with calls. Our first try joined neighbors, and it never joined anything.
 
-```tsx
-const slots = useB4ChatSlots()
-const merge = slots.messageView.transformMessages
-// CopilotChat memoizes the message list on this function: keep it stable.
-const transformMessages = useCallback((m: Message[]) => stripEchoMessages(merge(m)), [merge])
-const messageView = useMemo(
-  () => ({ ...slots.messageView, assistantMessage: NavlogAssistantMessage, transformMessages }),
-  [slots.messageView, transformMessages],
-)
+The results stay in the list, in their own messages. Nothing is thrown away to draw the block. A subagent's messages do leave the top level, because its steps and its text are already nested inside the block.
 
-return <CopilotChat messageView={messageView} />
-```
+`B4Activity` also registers a tool renderer that draws nothing, which is why the cards stay hidden when `assistantMessage` is missing. With all three entries in place, you could put CopilotKit's cards back and the chat wouldn't change.
 
-A few things to note:
+## Can I keep my own components?
 
-1. We spread `slots.messageView`, so the reasoning slot is still B4.run's.
-2. `transformMessages` composes. navlog's filter runs on the merged list.
-3. Wrap it in `useCallback()`. CopilotKit's docs say to pass a stable function, or it reruns on every render.
-4. `NavlogAssistantMessage` still renders `TurnActivity`. navlog passes our assistant slot down through a React context rather than calling `useB4ChatSlots()` in every message, so a message doesn't re-render every time the activity updates.
+Yes. The hook returns a plain object, so replace the entry you want and keep the others. This one hides an app's own notes before the merge:
 
-The turns aren't stuck in the chat, either. `useB4ActivityContext()` returns the same turns to any component under `B4Activity`. navlog draws its route map and its navlog sheet from them.
+```tsx title="app/Chat.tsx"
+"use client"
 
-## Angular, Too
+import { mergeTurnMessages, useB4ChatSlots } from "@b4run/ag-ui/react/copilotkit"
+import { CopilotChat, type Message } from "@copilotkit/react-core/v2"
+import { useMemo } from "react"
 
-CopilotKit has an official Angular package, `@copilotkit/angular`, and B4.run ships the same activity kit for it at `@b4run/ag-ui/angular/copilotkit`. Here's the chat:
+const transformMessages = (messages: Message[]) =>
+  mergeTurnMessages(messages.filter(({ id }) => !id.startsWith("note-")))
 
-```ts
-import { Component, inject } from "@angular/core"
-import { CopilotChat } from "@copilotkit/angular"
-import {
-  B4ActivityApprovalsComponent,
-  B4ActivityAssistantMessageComponent,
-  B4ActivityReasoningMessageComponent,
-  B4ActivityStore,
-  provideB4Activity,
-} from "@b4run/ag-ui/angular/copilotkit"
-
-@Component({
-  selector: "app-chat",
-  imports: [CopilotChat],
-  providers: [provideB4Activity({ agentId: "default" })],
-  template: `<copilot-chat agentId="default"
-    [assistantMessageComponent]="assistant"
-    [reasoningMessageComponent]="reasoning"
-    [messageViewChildrenComponent]="approvals" />`,
-})
-export class ChatComponent {
-  readonly activity = inject(B4ActivityStore)
-  readonly assistant = B4ActivityAssistantMessageComponent
-  readonly reasoning = B4ActivityReasoningMessageComponent
-  readonly approvals = B4ActivityApprovalsComponent
+export function Chat() {
+  const slots = useB4ChatSlots()
+  const messageView = useMemo(
+    () => ({ ...slots.messageView, transformMessages }),
+    [slots.messageView],
+  )
+  return <CopilotChat messageView={messageView} />
 }
 ```
 
-The important things to understand are:
+Keep `transformMessages` outside the component, or wrap it in `useCallback()`. CopilotKit runs it again whenever the function changes.
 
-1. `provideB4Activity()` is the Angular `B4Activity`. The store holds the turns as signals.
-2. `B4ActivityAssistantMessageComponent` renders the text through CopilotKit's own `<copilot-chat-assistant-message>`, then one `<b4-turn-activity>` on the turn's first assistant message.
-3. CopilotKit's Angular chat has no `transformMessages` yet, so the merge happens at render time instead. The component asks `turnForMessage()` whether it's the turn's first message. A tool-only message renders nothing, and so does a subagent's.
-4. `B4ActivityReasoningMessageComponent` is the Angular reasoning slot. Like React's, it renders nothing when the turn's activity already shows that reasoning.
-5. Both kits render the same DOM and share one stylesheet. The rules live in `@b4run/ag-ui/view`, which has no framework dependency, so React and Angular can't drift apart on what a turn is.
+The turns aren't stuck in the chat, either. `useB4ActivityContext()` gives them to any component under `B4Activity`. navlog draws its map from the same turns.
 
-I've been writing Angular for a long time, so this one makes me especially happy. 😆
+## Does it work in Angular?
 
-## Both Ends of the Wire
+It does, with one difference. CopilotKit's Angular chat takes a component for each message, but it has no `transformMessages`. That's true of 0.5.3, which we test against, and of 0.7.0, the latest as of December 31, 2026.
 
-The slots are the part you see. They only work because B4.run owns the other end too:
+So the Angular message component asks whether it's the first in its turn. If it is, it draws the block. If it isn't, it draws only its own text.
 
-1. Every route serves AG-UI 1.0 at `POST /agui/:routeId`, and `GET` on the same path answers with what the route supports.
-2. `B4HttpAgent` is the agent you register in CopilotKit's runtime route.
-3. `createB4AgentRunner()` wraps CopilotKit's own `InMemoryAgentRunner`, so a reload, a restart or a different instance restores the chat, every turn's activity, and any parked approval from B4.run's storage.
-4. `forwardIdentity()` sets the caller's identity headers on the server, so a browser can't claim to be someone else.
+You can [copy the component from the docs](/docs/ag-ui#an-angular-client).
 
-The 0.14 release post walks through the server half in detail. See [Survive a reload](/blog/b4-0-14-show-your-work#survive-a-reload).
+React and Angular share the code that decides what a turn is, in `@b4run/ag-ui/view`. They also have to produce the same markup. One [recorded snapshot](https://github.com/cacheplane/b4run/blob/main/packages/ag-ui/test/fixtures/activity-contract.snap.json) is checked by both test suites.
 
-## How Does This Compare?
+## What still needs care
 
-I wanted to know if we were the first agent framework to do this. So we went looking. Here's what we found, as of October 18, 2026.
+**CopilotKit now groups calls too.** In 1.93.2, the latest as of December 31, 2026, calls made in a row and drawn by its default card share one card. Its [`toolCallDisplay` setting](https://docs.copilotkit.ai/generative-ui/tool-rendering) can also fold a turn's work into a summary.
 
-The [AG-UI README](https://github.com/ag-ui-protocol/ag-ui) lists over a dozen frameworks with AG-UI support: LangGraph, CrewAI, Mastra, Microsoft Agent Framework, Google ADK, AWS Strands, Pydantic AI, Agno, LlamaIndex, AG2 and more. Every one of them we checked integrates on the backend. They emit AG-UI events, and CopilotKit's default chat renders them. Several of those adapters are maintained by the CopilotKit team, not the framework team. That's a good thing for the ecosystem. But none of them ships a frontend that plugs into CopilotKit's chat slots.
+Try that first. I'd use our block when you want the server's labels and nested subagents without writing a renderer.
 
-| | Backend (AG-UI) | React slot components | Angular CopilotKit components |
-|---|---|---|---|
-| LangGraph, Mastra, CrewAI, Microsoft, Google ADK, AWS Strands, Pydantic AI, LlamaIndex, Agno, AG2 | ✓ | | |
-| kaboo | ✓ | ✓ | |
-| B4.run | ✓ | ✓ | ✓ |
+**Newer versions.** B4.run accepts `@copilotkit/react-core` 1.76.0 or later, and tests against 1.77.1. The script that recorded Figure 2 drew its four chats with 1.93.2 as well, and they came out the same.
 
-So, are we first? No. Credit where it's due: [kaboo](https://github.com/gl-pgege/kaboo-react), a small framework built on Strands, shipped a drop-in `messageView` for CopilotKit v2 in July 2026, about three months before we did. Nice work.
+That's one turn, so check your own chat when you upgrade.
 
-What I *can* say is this: to our knowledge, B4.run is the only agent framework that ships CopilotKit slot components for both React and Angular, backed by one framework-free view model, with restore and identity on the server side. If you know of another one, let me know. I'd love to see it.
+**CopilotKit's chat has one place for interrupts.** `B4Activity` uses that place for the [approval card](/blog/b4-0-14-show-your-work). Another `useInterrupt()` that renders in the chat takes its place. Leave [approval grants](/docs/approval-grants) off as well, which is the default, because the card can't send a grant back.
 
-## What's Next: threadplane
-
-Slots are a good seam. But a seam is still a boundary, and inside someone else's chat we work with what that chat exposes. A few examples from this integration:
-
-1. CopilotKit has one interrupt slot per app. If B4.run owns it, you can't register your own.
-2. CopilotKit's `resolve()` sends only the decision on resume. B4.run's approval grants can't ride along, so the connector supports `approvals.grants: "off"` today.
-3. CopilotKit's Angular chat has no `transformMessages`, so the Angular kit works around it at render time.
-
-None of these are dealbreakers, and our CopilotKit support stays first-class. But each one is a place where the client and the server could do better if they were designed together.
-
-That's [threadplane](https://threadplane.ai). We're building it too: an open-source Angular library for agent UIs, with chat, durable threads, human approvals, tool progress, subagents and generative UI, built on Signals. It already speaks AG-UI, the same protocol every B4.run route serves.
-
-Because we build both the server and the client, we can fix a limit like the ones above on both sides of the wire in one change, with no upstream PR to wait on. Approvals that carry their grant. Nested subagent turns that restore after a reload. One turn model, `@b4run/ag-ui/view`, from the server's stream to the component that draws it. That's where first-class threadplane support is headed, and I'll write more about it as it lands.
+**The block needs labels.** Without them a step can only say "Used findRoute". [Describe your tools](/docs/tools#describing-a-call-to-people) before you style anything.
 
 ## Conclusion
 
-If your app uses CopilotKit, B4.run fills its chat slots, so each agent turn renders as one block you can read, in React and in Angular, and it survives a reload. If you're starting fresh in Angular, keep an eye on threadplane. Try it with `npm create b4-app -- --template navlog`, or read the [AG-UI docs](/docs/ag-ui#consuming-it-from-a-web-ui).
+A turn is one question and the work it took to answer it, so draw it as one block. With `B4Activity` listening to the events, two slots and `transformMessages` are enough to do that without forking CopilotKit's chat. One merges the messages, one draws the block, and one stops the reasoning from showing twice.
 
-Have questions? Need help? Let me know! 🚀
+For what each step in the block can say when a run fails or is cancelled, read [give each step a contract](/blog/b4-0-15-give-each-step-a-contract). For labels and bringing a chat back after a reload, read [show your work](/blog/b4-0-14-show-your-work).
+
+If your agent makes a turn that still draws as more than one block, [open an issue](https://github.com/cacheplane/b4run/issues) and tell me which messages it sent.
