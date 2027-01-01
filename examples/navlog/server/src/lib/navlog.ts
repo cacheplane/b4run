@@ -1,3 +1,4 @@
+import type { Aircraft } from "./aircraft.js"
 import { buildFlightPlan, type FlightPlan, parseUtcInstant } from "./fpl.js"
 import { distanceNm, initialTrueCourse, type LatLon, magneticFromTrue } from "./geo.js"
 import { climbFromSeaLevel, cruiseAt } from "./poh-tables.js"
@@ -22,11 +23,7 @@ export interface NavlogWind {
 }
 
 export interface NavlogInput {
-  readonly aircraft: {
-    readonly tailNumber: string
-    readonly cruiseRpm: number
-    readonly usableFuelGal: number
-  }
+  readonly aircraft: Aircraft
   readonly altitudeFt: number
   readonly departureTimeUtc: string
   readonly waypoints: readonly NavlogWaypoint[]

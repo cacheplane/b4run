@@ -1,9 +1,11 @@
 import type { B4ToolContext } from "@b4run/sdk"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import { BASELINE_AIRCRAFT } from "../src/lib/aircraft.ts"
 import { awc } from "../src/lib/awc.ts"
 import { legIntervals } from "../src/lib/forecast/build.ts"
 import { computeNavlog as navlogOf } from "../src/lib/navlog.ts"
 import computeNavlog, { type ComputeNavlogInput } from "../src/tools/computeNavlog.ts"
+import resolveDeparture from "../src/tools/resolveDeparture.ts"
 
 const json = (body: unknown): Response => new Response(JSON.stringify(body), { status: 200 })
 
@@ -31,7 +33,16 @@ const PRODUCTS = {
   "24": fb("131200", "0600-1800"),
 }
 
-const ctx = { signal: undefined } as unknown as B4ToolContext
+const written = new Map<string, string>()
+const ctx = {
+  signal: undefined,
+  threadId: "thread-compute",
+  fs: {
+    writeFile: async (path: string, content: string) => {
+      written.set(path, content)
+    },
+  },
+} as unknown as B4ToolContext
 const KPDX = {
   id: "KPDX",
   kind: "airport" as const,
@@ -48,21 +59,24 @@ const KBDN = {
   elevationFt: 3458,
   magneticVariationDeg: 14,
 }
-// Salem, on the way from Portland to Bend.
-const KSLE = {
-  id: "KSLE",
-  kind: "airport" as const,
-  lat: 44.9095,
-  lon: -123.0026,
-  elevationFt: 214,
-  magneticVariationDeg: 16,
-}
 const input: ComputeNavlogInput = {
   aircraft: { tailNumber: "N734ST", cruiseRpm: 2400, usableFuelGal: 50 },
   altitudeFt: 9500,
   departureTimeUtc: "2026-10-12T20:00:00Z",
-  waypoints: [KPDX, KBDN],
-  stations: [{ id: "KS33", alongNm: 80 }],
+  waypoints: [{ id: "KPDX" }, { id: "KBDN", kind: "airport" }],
+  stations: ["KS33"],
+}
+
+/** The FAA records aviationweather.gov serves (`elev` in meters). */
+const AIRPORTS = [
+  { icaoId: "KPDX", lat: 45.5887, lon: -122.5969, elev: 9.4, magdec: "16E" },
+  { icaoId: "KBDN", lat: 44.0946, lon: -121.2002, elev: 1054, magdec: "14E" },
+  { icaoId: "KSLE", lat: 44.9095, lon: -123.0026, elev: 65.2, magdec: "16E" },
+]
+/** Where the METAR stations are: Madras is beside the course, Seattle is not. */
+const STATIONS: Record<string, { lat: number; lon: number }> = {
+  KS33: { lat: 44.67, lon: -121.155 },
+  KSEA: { lat: 47.449, lon: -122.309 },
 }
 
 const DEPART_NEAR_2100 = "2026-10-12T20:15:00Z"
@@ -85,6 +99,9 @@ function stub(windtemp: Record<string, string>, weather: StubWeather = {}) {
   const fetchMock = vi.fn(async (url: string) => {
     const u = new URL(url)
     const p = u.pathname.split("/").at(-1)
+    if (p === "airport") {
+      return json(AIRPORTS.filter((airport) => airport.icaoId === u.searchParams.get("ids")))
+    }
     if (p === "windtemp") {
       const fcst = u.searchParams.get("fcst") ?? ""
       const status = weather.failing?.[fcst]
@@ -101,6 +118,7 @@ function stub(windtemp: Record<string, string>, weather: StubWeather = {}) {
       return json(
         Object.entries(cats).map(([id, fltCat]) => ({
           icaoId: id,
+          ...STATIONS[id],
           rawOb: `METAR ${id} 121815Z 33006KT 10SM CLR`,
           fltCat,
           reportTime: "2026-10-12T18:15:00.000Z",
@@ -199,8 +217,15 @@ describe("computeNavlog tool", () => {
     })
     // Pass 1 (calm) picks the 6-hour product; pass 2 (its headwind) the 12-hour.
     const midOn = (wind: { dirDegTrue: number; speedKt: number }) =>
-      legIntervals(navlogOf({ ...input, departureTimeUtc: DEPART_NEAR_2100, winds: [wind] }))[0]
-        ?.midMs ?? Number.NaN
+      legIntervals(
+        navlogOf({
+          aircraft: BASELINE_AIRCRAFT,
+          altitudeFt: 9500,
+          departureTimeUtc: DEPART_NEAR_2100,
+          waypoints: [KPDX, KBDN],
+          winds: [wind],
+        }),
+      )[0]?.midMs ?? Number.NaN
     expect(midOn({ dirDegTrue: 0, speedKt: 0 })).toBeLessThan(Date.parse("2026-10-12T21:00:00Z"))
     expect(midOn({ dirDegTrue: 140, speedKt: 60 })).toBeGreaterThan(
       Date.parse("2026-10-12T21:00:00Z"),
@@ -242,9 +267,9 @@ describe("computeNavlog tool", () => {
     const out = await computeNavlog(
       {
         ...input,
-        waypoints: [KPDX, KSLE, KBDN],
+        waypoints: [{ id: "KPDX" }, { id: "KSLE" }, { id: "KBDN" }],
         // findRouteStations drops route ids, so the via airport is not among them.
-        stations: [{ id: "KS33", alongNm: 80 }],
+        stations: ["KS33"],
       },
       ctx,
     )
@@ -278,11 +303,8 @@ describe("computeNavlog tool", () => {
     const out = await computeNavlog(
       {
         ...input,
-        waypoints: [KPDX, KSLE, KBDN],
-        stations: [
-          { id: "KSLE", alongNm: 40 },
-          { id: "KS33", alongNm: 80 },
-        ],
+        waypoints: [{ id: "KPDX" }, { id: "KSLE" }, { id: "KBDN" }],
+        stations: ["KSLE", "KS33"],
       },
       ctx,
     )
@@ -357,5 +379,65 @@ describe("computeNavlog tool", () => {
   it("throws a named error when no winds product is published", async () => {
     stub({ "06": "", "12": "", "24": "" })
     await expect(computeNavlog(input, ctx)).rejects.toThrow(/no winds-aloft station/i)
+  })
+
+  it("looks up every position, elevation and variation itself", async () => {
+    stub(PRODUCTS)
+    const out = await computeNavlog(input, ctx)
+    expect(out.waypoints).toEqual([KPDX, KBDN])
+  })
+
+  it("names an airport, navaid or station it has no record of", async () => {
+    stub(PRODUCTS)
+    const to = (id: string, kind?: "airport" | "navaid") =>
+      computeNavlog({ ...input, waypoints: [{ id: "KPDX" }, { id, ...(kind && { kind }) }] }, ctx)
+    await expect(to("KZZZ")).rejects.toThrow("no airport or navaid record for KZZZ")
+    await expect(to("KZZZ", "airport")).rejects.toThrow("no airport record for KZZZ")
+    await expect(computeNavlog({ ...input, stations: ["KXXX"] }, ctx)).rejects.toThrow(
+      "no weather station reports as KXXX",
+    )
+  })
+
+  it("refuses a station that is not en route", async () => {
+    stub(PRODUCTS, { metars: { KSEA: "VFR" } })
+    await expect(computeNavlog({ ...input, stations: ["KSEA"] }, ctx)).rejects.toThrow(
+      /KSEA is \d+ nm off the course, not en route/,
+    )
+  })
+
+  it("fills in the demo aircraft for what the pilot did not say", async () => {
+    stub(PRODUCTS)
+    const aircraft = { tailNumber: "N738ZU", usableFuelGal: 40 }
+    const out = await computeNavlog({ ...input, aircraft }, ctx)
+    expect(out.aircraft).toMatchObject({ ...aircraft, cruiseRpm: 2400 })
+    const { aircraft: _none, ...unsaid } = input
+    expect((await computeNavlog(unsaid, ctx)).aircraft).toMatchObject(BASELINE_AIRCRAFT)
+  })
+
+  it("flies the day resolveDeparture gave the pilot's words, however long the conversation runs", async () => {
+    stub(PRODUCTS)
+    vi.setSystemTime(new Date("2026-10-12T01:00:00Z"))
+    const resolved = await resolveDeparture({ departure: "tomorrow 1400Z" }, ctx)
+    expect(resolved.departureUtc).toBe("2026-10-12T14:00:00.000Z")
+    // Read again two hours later, "tomorrow 1400Z" would be the 13th.
+    vi.setSystemTime(new Date("2026-10-12T03:00:00Z"))
+    const words = { ...input, departureTimeUtc: "Tomorrow 1400Z" }
+    expect((await computeNavlog(words, ctx)).departureTimeUtc).toBe(resolved.departureUtc)
+    const elsewhere = { ...ctx, threadId: "another-thread" } as B4ToolContext
+    expect((await computeNavlog(words, elsewhere)).departureTimeUtc).toBe(
+      "2026-10-13T14:00:00.000Z",
+    )
+  })
+
+  it("saves the computed navlog as a table in the workspace", async () => {
+    stub(PRODUCTS)
+    const out = await computeNavlog(input, ctx)
+    const report = written.get("reports/KPDX-KBDN.md")
+    for (const leg of out.legs) {
+      expect(report).toContain(
+        `| ${leg.from} | ${leg.to} | ${leg.segment} | ${leg.magneticHeading} | ${leg.groundspeedKt} | ${leg.distanceNm} | ${leg.eteMin} | ${leg.fuelGal} | ${leg.fuelRemainingGal} |`,
+      )
+    }
+    expect(report).toContain(`Totals: ${out.totals.distanceNm} nm, ${out.totals.eteMin} min`)
   })
 })

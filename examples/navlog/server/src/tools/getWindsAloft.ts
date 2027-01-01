@@ -12,7 +12,7 @@ export interface WindsAloft {
   readonly region: string
   readonly station: string
   readonly altitudeFt: number
-  /** The time the leg is flown, as asked. */
+  /** The time asked about. */
   readonly validAtUtc: string
   /**
    * True when the product's FOR USE window contains validAtUtc. When false the
@@ -41,8 +41,9 @@ interface WindsAloftInput {
  * Forecast wind and temperature at an altitude, from the FB winds-aloft
  * product for a region and one of its stations. Pick the station nearest the
  * leg; when the station is not in the product, the error lists the ones that are.
- * validAtUtc is when the leg is flown, as an ISO 8601 UTC instant: pass
- * departureUtc, or the leg's ETA. The tool reads the 6-, 12- and 24-hour
+ * For a time or altitude the pilot asks about: computeNavlog already takes the
+ * forecast for every leg of a plan. validAtUtc is that time as an ISO 8601 UTC
+ * instant. The tool reads the 6-, 12- and 24-hour
  * products and uses the one whose FOR USE window contains that time; never
  * work out forecast hours yourself. covered false means no published forecast
  * covers the time yet, so the winds are preliminary.
@@ -55,7 +56,7 @@ export default async (input: WindsAloftInput, ctx: B4ToolContext): Promise<Winds
   const at = Date.parse(validAtUtc)
   if (!UTC_INSTANT.test(validAtUtc) || Number.isNaN(at)) {
     throw new Error(
-      `validAtUtc must be an ISO 8601 UTC instant such as 2026-10-06T14:00:00Z (departureUtc or the leg's ETA), got "${input.validAtUtc}"`,
+      `validAtUtc must be an ISO 8601 UTC instant such as 2026-10-06T14:00:00Z, got "${input.validAtUtc}"`,
     )
   }
   const now = Date.now()

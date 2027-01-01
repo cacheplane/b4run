@@ -3,11 +3,9 @@ import { fileURLToPath } from "node:url"
 import { custom, defineEval, gate, llmJudge, toolCalled } from "@b4run/evals"
 import { z } from "zod"
 import {
-  BASELINE_AIRCRAFT,
   DEPARTURE_1400,
   DEPARTURE_1500Z,
   DIRECT,
-  DIRECT_TABLE,
   KOWA,
   KRST,
   KSTP,
@@ -16,7 +14,6 @@ import {
   ONE_ON_BOARD,
   planBrief,
   planFixtures,
-  VIA_OWA_TABLE,
 } from "./navlog-quality.fixtures.js"
 
 const JUDGE_CRITERIA =
@@ -140,7 +137,6 @@ export default defineEval({
           input: DIRECT_INPUT,
           departure: "1400Z",
           waypoints: [KSTP, KRST],
-          navlogTable: DIRECT_TABLE,
           brief: planBrief({
             ...DIRECT,
             assumptions: [DEPARTURE_1400, ONE_ON_BOARD],
@@ -158,7 +154,6 @@ export default defineEval({
           input: VIA_OWA_INPUT,
           departure: "1500Z",
           waypoints: [KSTP, KOWA, KRST],
-          navlogTable: VIA_OWA_TABLE,
           brief: planBrief({
             via: ["KOWA"],
             departureUtc: DEPARTURE_1500Z.brief,
@@ -190,7 +185,6 @@ export default defineEval({
           input: NO_FILING_INPUT,
           departure: "1400Z",
           waypoints: [KSTP, KRST],
-          navlogTable: DIRECT_TABLE,
           brief: planBrief({
             ...DIRECT,
             assumptions: [DEPARTURE_1400, ONE_ON_BOARD],
@@ -207,10 +201,9 @@ export default defineEval({
       fixtures: planFixtures(
         {
           input: BASELINE_INPUT,
-          aircraft: BASELINE_AIRCRAFT,
+          aircraft: {},
           departure: "1400Z",
           waypoints: [KSTP, KRST],
-          navlogTable: DIRECT_TABLE,
           brief: planBrief({
             ...DIRECT,
             assumptions: [

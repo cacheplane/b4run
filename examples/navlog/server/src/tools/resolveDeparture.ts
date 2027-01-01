@@ -1,5 +1,6 @@
 import type { B4ToolContext, ToolDisplay } from "@b4run/sdk"
 import { parseUtcInstant } from "../lib/fpl.js"
+import { rememberDeparture } from "../lib/thread-navlogs.js"
 
 export interface ResolvedDeparture {
   /** The departure as an ISO 8601 UTC instant. */
@@ -11,17 +12,19 @@ export interface ResolvedDeparture {
 /**
  * Resolve the pilot's departure time once, before anything uses it: an ISO
  * 8601 UTC instant, a UTC clock time such as 1500Z (its next occurrence), or
- * "tomorrow 1500Z" / "today 1500Z". Pass departureUtc, never the pilot's words,
- * to computeNavlog, which times the legs and their forecast from that one
- * instant. Never work out a date or an hours-ahead figure yourself.
+ * "tomorrow 1500Z" / "today 1500Z". Pass the same words to computeNavlog, which
+ * times the flight from the instant resolved here. Never work out a date or an
+ * hours-ahead figure yourself.
  */
 export default async (
   input: { readonly departure: string },
-  _ctx: B4ToolContext,
+  ctx: B4ToolContext,
 ): Promise<ResolvedDeparture> => {
   const departure = parseUtcInstant(input.departure)
+  const departureUtc = departure.toISOString()
+  rememberDeparture(ctx.threadId, input.departure, departureUtc)
   const hoursAhead = Math.round(((departure.getTime() - Date.now()) / 3_600_000) * 10) / 10
-  return { departureUtc: departure.toISOString(), hoursAhead }
+  return { departureUtc, hoursAhead }
 }
 
 export const display = {

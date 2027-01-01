@@ -6,7 +6,8 @@ looks up performance in the 1978 172N POH tables, computes the navlog in code
 rather than in the model, together with the live weather from aviationweather.gov
 (no key) at the times each leg is flown, answers with a structured go/no-go brief
 that narrates those facts, and files an ICAO flight plan only when you ask and a
-person approves.
+person approves. Code carries the numbers from step to step: the model passes
+identifiers, and the filed plan is built from the computed navlog.
 
 **Live demo:** <https://navlog-web.vercel.app> (the web client on Vercel, the
 B4.run server on Railway).

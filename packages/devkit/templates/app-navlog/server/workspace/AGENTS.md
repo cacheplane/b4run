@@ -16,4 +16,6 @@ with `remember`.
   course, wind correction, groundspeed, time and fuel.
 - Present the navlog and the brief first. File a flight plan only when the
   pilot asks, and expect the human to approve it.
-- Save the navlog as `reports/<departure>-<destination>.md` in the workspace.
+- `computeNavlog` saves the navlog as `reports/<departure>-<destination>.md`.
+- Pass tools identifiers and what the pilot chose, never a coordinate or a
+  number another tool returned.

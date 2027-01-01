@@ -401,10 +401,18 @@ describe("getAdvisories", () => {
       },
     ]
     const fetchMock = vi.fn(async (url: string) =>
-      json(url.includes("/gairmet?") ? gairmet : url.includes("/airsigmet?") ? airsigmet : []),
+      json(
+        url.includes("/gairmet?")
+          ? gairmet
+          : url.includes("/airsigmet?")
+            ? airsigmet
+            : url.includes("/airport?")
+              ? [{ icaoId: "KSTP", lat: 44.9346, lon: -93.0603 }]
+              : [],
+      ),
     )
     vi.stubGlobal("fetch", fetchMock)
-    const out = await getAdvisories({ lat: 44.9346, lon: -93.0603 }, ctx)
+    const out = await getAdvisories({ waypoints: [{ id: "KSTP" }] }, ctx)
     expect(out).toEqual([
       {
         product: "G-AIRMET",
@@ -422,6 +430,7 @@ describe("getAdvisories", () => {
       },
     ])
     expect(fetchMock.mock.calls.map(([url]) => String(url).split("?")[0])).toEqual([
+      "https://aviationweather.gov/api/data/airport",
       "https://aviationweather.gov/api/data/gairmet",
       "https://aviationweather.gov/api/data/airsigmet",
     ])
@@ -493,10 +502,18 @@ describe("getAdvisories", () => {
     vi.stubGlobal(
       "fetch",
       vi.fn(async (url: string) =>
-        json(url.includes("/gairmet?") ? gairmet : url.includes("/airsigmet?") ? airsigmet : []),
+        json(
+          url.includes("/gairmet?")
+            ? gairmet
+            : url.includes("/airsigmet?")
+              ? airsigmet
+              : url.includes("/airport?")
+                ? [{ icaoId: "KSTP", lat: 44.9346, lon: -93.0603 }]
+                : [],
+        ),
       ),
     )
-    const out = await getAdvisories({ lat: 45, lon: -93 }, ctx)
+    const out = await getAdvisories({ waypoints: [{ id: "KSTP" }] }, ctx)
     expect(out).toEqual([
       {
         product: "G-AIRMET",
@@ -537,5 +554,15 @@ describe("getAdvisories", () => {
       expect(Object.values(advisory)).not.toContain("null")
       expect(Object.values(advisory)).not.toContain("")
     }
+  })
+
+  it("names an identifier it cannot place, rather than checking nowhere", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => json([])),
+    )
+    await expect(getAdvisories({ waypoints: [{ id: "KZZZ" }] }, ctx)).rejects.toThrow(
+      "no airport or navaid record for KZZZ",
+    )
   })
 })

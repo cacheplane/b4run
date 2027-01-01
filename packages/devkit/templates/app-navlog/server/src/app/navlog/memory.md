@@ -8,4 +8,5 @@
   facts the pilot states.
 - Performance numbers come from POH tables the performance subagent read; cite
   the figure. Weather comes from the live tools; quote the raw observation.
-- `computeNavlog` owns every number on the navlog.
+- `computeNavlog` owns every number on the navlog. Later steps name it by its
+  `navlogId`; never copy its numbers into another call.

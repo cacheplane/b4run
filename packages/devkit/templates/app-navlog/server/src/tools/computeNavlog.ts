@@ -1,4 +1,5 @@
 import type { B4ToolContext, ToolDisplay } from "@b4run/sdk"
+import { BASELINE_AIRCRAFT } from "../lib/aircraft.js"
 import { fetchAdvisoriesNear } from "../lib/forecast/advisories.js"
 import { buildForecast, legIntervals } from "../lib/forecast/build.js"
 import { hhmmZ, intervalCovered } from "../lib/forecast/coverage.js"
@@ -13,25 +14,50 @@ import {
   fetchWindsProducts,
   windWindows,
 } from "../lib/forecast/winds.js"
-import { parseUtcInstant } from "../lib/fpl.js"
 import {
   type Navlog,
   type NavlogInput,
   type NavlogWaypoint,
   computeNavlog as navlogOf,
 } from "../lib/navlog.js"
-import { routeSamplePoints } from "../lib/route-corridor.js"
+import { navlogReport, reportPath } from "../lib/report.js"
+import {
+  ADVISORY_SAMPLE_NM,
+  MAX_CORRIDOR_NM,
+  placeOnRoute,
+  routeSamplePoints,
+} from "../lib/route-corridor.js"
+import { departureInThread, navlogIdOf, rememberNavlog } from "../lib/thread-navlogs.js"
+import { findWaypoint, type WaypointRef } from "../lib/waypoints.js"
 import { forUseWindow } from "../lib/winds-aloft.js"
 
-export type ComputeNavlogInput = Omit<NavlogInput, "winds"> & {
-  /** The en-route stations findRouteStations returned, with their alongNm. */
-  readonly stations?: readonly { readonly id: string; readonly alongNm: number }[]
+/**
+ * What the pilot chose, and identifiers. There is no field for a coordinate, an
+ * elevation, a distance or a wind: the tool looks those up and computes them.
+ */
+export interface ComputeNavlogInput {
+  /** The route in order, origin first: airports and navaids, by identifier. */
+  readonly waypoints: readonly WaypointRef[]
+  readonly altitudeFt: number
+  /** The departure in the pilot's words, as given to resolveDeparture: 1400Z, or tomorrow 1400Z. */
+  readonly departureTimeUtc: string
+  /** Only what the pilot said, now or in a recalled fact. The demo aircraft fills in the rest. */
+  readonly aircraft?: {
+    readonly tailNumber?: string
+    readonly cruiseRpm?: number
+    readonly usableFuelGal?: number
+  }
+  /** The identifiers of the en-route stations findRouteStations returned. */
+  readonly stations?: readonly string[]
+  /** Default 1. */
+  readonly personsOnBoard?: number
 }
 
-export type ComputeNavlogOutput = Navlog & { readonly forecast: Forecast }
-
-/** How far apart the points along the route that advisories are matched against are. */
-const ADVISORY_SAMPLE_NM = 25
+export type ComputeNavlogOutput = Navlog & {
+  /** Names this navlog to fileFlightPlan and renderChart, in this conversation. */
+  readonly navlogId: string
+  readonly forecast: Forecast
+}
 
 const midpoint = (a: NavlogWaypoint, b: NavlogWaypoint) => ({
   lat: (a.lat + b.lat) / 2,
@@ -39,13 +65,15 @@ const midpoint = (a: NavlogWaypoint, b: NavlogWaypoint) => ({
 })
 
 /**
- * Compute the navlog and its weather in code. Pass the waypoints from
- * lookupAirport and lookupNavaid, the cruise altitude, the departure and the
- * en-route stations from findRouteStations; never pass winds. The tool times
- * every leg, takes the winds aloft forecast for the time each leg is flown,
- * and returns the legs with a forecast block: categories, advisories, whether
- * the forecasts reach the flight (coverage) and the verdict floor. The
- * forecast block is authoritative; narrate it, never recompute it.
+ * Compute the navlog and its weather in code. Pass the route's identifiers, the
+ * cruise altitude, the departure and the identifiers of the en-route stations
+ * from findRouteStations. The tool looks up every position, elevation and
+ * variation, times every leg, takes the winds aloft forecast for the time each
+ * leg is flown, saves the navlog to reports/, and returns the legs with a
+ * forecast block: categories, advisories, whether the forecasts reach the
+ * flight (coverage) and the verdict floor. The forecast block is authoritative;
+ * narrate it, never recompute it. The navlogId is how later tools refer to
+ * this navlog.
  */
 export default async (
   input: ComputeNavlogInput,
@@ -53,11 +81,16 @@ export default async (
 ): Promise<ComputeNavlogOutput> => {
   const now = Date.now()
   const clock = () => now
-  // Resolve a clock-time departure once, so every pass times the same flight.
-  const departureTimeUtc = parseUtcInstant(input.departureTimeUtc, clock).toISOString()
-  const { stations: _stations, ...navlogInput } = input
-  const calm = input.waypoints.slice(1).map(() => ({ dirDegTrue: 0, speedKt: 0 }))
-  const base: NavlogInput = { ...navlogInput, departureTimeUtc, winds: calm }
+  const waypoints = await Promise.all(input.waypoints.map((ref) => findWaypoint(ref, ctx.signal)))
+  const base: NavlogInput = {
+    aircraft: { ...BASELINE_AIRCRAFT, ...input.aircraft },
+    altitudeFt: input.altitudeFt,
+    // Resolve a clock-time departure once, so every pass times the same flight.
+    departureTimeUtc: departureInThread(ctx.threadId, input.departureTimeUtc, clock),
+    waypoints,
+    winds: waypoints.slice(1).map(() => ({ dirDegTrue: 0, speedKt: 0 })),
+    ...(input.personsOnBoard !== undefined ? { personsOnBoard: input.personsOnBoard } : {}),
+  }
   const products = await fetchWindsProducts("all", ctx.signal)
   const windows = windWindows(products, now)
 
@@ -66,8 +99,8 @@ export default async (
   const levelNotes = new Map<number, string>()
   const windsFor = (navlog: Navlog): LegWind[] =>
     legIntervals(navlog).map(({ leg, startMs, endMs, midMs }) => {
-      const from = input.waypoints[leg - 1] as NavlogWaypoint
-      const to = input.waypoints[leg] as NavlogWaypoint
+      const from = waypoints[leg - 1] as NavlogWaypoint
+      const to = waypoints[leg] as NavlogWaypoint
       const choice = chooseProduct(products, midMs, now)
       const product = choice ? products.get(choice.forecastHours) : undefined
       const at = product ? cruiseWind(product, midpoint(from, to), input.altitudeFt) : null
@@ -135,31 +168,38 @@ export default async (
 
   // En route: each intermediate airport waypoint, at the end of the leg
   // arriving there, then the corridor stations it does not repeat.
-  const origin = input.waypoints[0]
-  const destination = input.waypoints.at(-1)
-  const endIds = new Set([origin?.id.toUpperCase(), destination?.id.toUpperCase()])
-  const vias = input.waypoints.slice(1, -1).flatMap((w, i) => {
+  const origin = waypoints[0]
+  const destination = waypoints.at(-1)
+  const endIds = new Set([origin?.id, destination?.id])
+  const vias = waypoints.slice(1, -1).flatMap((w, i) => {
     const arriving = flown[i]
-    if (w.kind !== "airport" || !arriving || endIds.has(w.id.toUpperCase())) return []
+    if (w.kind !== "airport" || !arriving || endIds.has(w.id)) return []
     return [{ id: w.id, alongNm: arriving.endNm, atMs: arriving.endMs }]
   })
-  const seen = new Set(endIds)
-  const stations = [...vias, ...(input.stations ?? [])].filter((s) => {
-    const key = s.id.toUpperCase()
-    if (seen.has(key)) return false
-    seen.add(key)
-    return true
-  })
+  const routeIds = new Set([...endIds, ...vias.map((via) => via.id)])
+  const stationIds = [
+    ...new Set((input.stations ?? []).map((id) => id.trim().toUpperCase())),
+  ].filter((id) => !routeIds.has(id))
   const ends = [origin, destination]
     .filter((w): w is NavlogWaypoint => w?.kind === "airport")
     .map((w) => w.id)
-  const ids = [...new Set([...ends, ...stations.map((s) => s.id)])]
+  const ids = [...new Set([...ends, ...vias.map((via) => via.id), ...stationIds])]
   const [metars, tafs, advisories] = await Promise.all([
     fetchMetars(ids, ctx.signal),
     fetchTafs(ids, ctx.signal),
     // Along each leg too, so an advisory across the middle of a long leg is found.
-    fetchAdvisoriesNear(routeSamplePoints(input.waypoints, ADVISORY_SAMPLE_NM), ctx.signal),
+    fetchAdvisoriesNear(routeSamplePoints(waypoints, ADVISORY_SAMPLE_NM), ctx.signal),
   ])
+  const corridor = stationIds.map((id) => {
+    const { lat, lon } = metars.find((metar) => metar.id === id) ?? {}
+    if (lat == null || lon == null) throw new Error(`no weather station reports as ${id}`)
+    const { alongNm, offsetNm } = placeOnRoute({ lat, lon }, waypoints)
+    if (offsetNm > MAX_CORRIDOR_NM) {
+      throw new Error(`${id} is ${Math.round(offsetNm)} nm off the course, not en route`)
+    }
+    return { id, alongNm: Math.round(alongNm) }
+  })
+  const stations = [...vias, ...corridor]
   const forecast = buildForecast({
     navlog,
     winds,
@@ -170,7 +210,9 @@ export default async (
     stations,
     ...(notes.length > 0 ? { notes } : {}),
   })
-  return { ...navlog, forecast }
+  await ctx.fs.writeFile(reportPath(navlog), navlogReport(navlog))
+  rememberNavlog(ctx.threadId, { navlog, floor: forecast.verdictFloor, computedAtMs: now })
+  return { navlogId: navlogIdOf(navlog), ...navlog, forecast }
 }
 
 export const display = {

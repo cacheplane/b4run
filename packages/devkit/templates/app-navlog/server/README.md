@@ -95,7 +95,7 @@ Run these in order: `build` writes the configured deployment artifacts, then
 | Capability | File | What it shows |
 |---|---|---|
 | Agent route | `src/app/navlog/index.ts` | the flight-planning coordinator; it narrates the weather facts `computeNavlog` returns and never recomputes them |
-| Tools + typegen | `src/tools/` | `resolveDeparture`, `lookupAirport`, `lookupNavaid`, `findRouteStations`, `getMetar`, `getTaf`, `getWindsAloft`, `getAdvisories`, `computeNavlog`, `fileFlightPlan`, `readDoc`, `renderChart`; `computeNavlog` returns the navlog with a `forecast` block (categories now and at each airport's time, winds per leg at the time it is flown, advisories, coverage and the verdict floor); `b4 typegen` writes their generated types |
+| Tools + typegen | `src/tools/` | `resolveDeparture`, `lookupAirport`, `lookupNavaid`, `findRouteStations`, `getMetar`, `getTaf`, `getWindsAloft`, `getAdvisories`, `computeNavlog`, `fileFlightPlan`, `readDoc`, `renderChart`; `computeNavlog` returns the navlog with a `forecast` block (categories now and at each airport's time, winds per leg at the time it is flown, advisories, coverage and the verdict floor); the tools take identifiers and the pilot's choices, never a number another tool returned (see below); `b4 typegen` writes their generated types |
 | Pure logic | `src/lib/` | great-circle and wind math, POH tables, the navlog core, the forecast rules in `forecast/`, the ICAO flight plan, the winds-aloft parser, the route corridor `findRouteStations` filters on |
 | Waypoint snapshot | `data/navaids.json`, `scripts/build-waypoints.mjs` | navaids for `lookupNavaid` and the web route bar's waypoints, built from OurAirports; see below |
 | Winds-aloft stations | `data/winds-stations.json`, `scripts/build-winds-stations.mjs` | where each FB station is, so `computeNavlog` takes each leg's winds from the nearest one |
@@ -103,7 +103,7 @@ Run these in order: `build` writes the configured deployment artifacts, then
 | Planning | `src/app/navlog/plan.md` | seeded checklist becomes the thread's todos |
 | Memory | `workspace/AGENTS.md`, `memory.md`, `memory.ts` | prompt memory plus typed `recall`/`remember` for the pilot's own aircraft facts and preferences, which override the `aircraft/c172n.md` baseline |
 | Skills | `src/app/navlog/skills/` | `brief-weather` (narrating the computed forecast), `poh-lookup` |
-| HITL approval | `src/app/navlog/index.ts` (`tools.approve`) | `fileFlightPlan` asks a person before every call (`allowAlways: false`: no "Always allow") |
+| HITL approval | `src/app/navlog/index.ts` (`tools.approve`) | `fileFlightPlan` asks a person before every call (`allowAlways: false`: no "Always allow"), showing the plan the server built from the computed navlog |
 | Workspace | `workspace/` | POH and regulation excerpts, saved navlogs, recorded flight plans, behind a path-jail; `AGENTS.md`, `aircraft/`, `poh/` and `regs/` are read-only via `b4.config.ts` |
 | Persistence | (default) | threads survive a restart (SQLite) |
 | Tests | `test/` | keyless unit tests of `computeNavlog`, the tables, the parsers and the tools |
@@ -112,6 +112,36 @@ Run these in order: `build` writes the configured deployment artifacts, then
 Tests sit in `test/` rather than next to the code, because B4.run loads every
 `.ts` file in `src/tools/` as a tool: a test placed there would load as one.
 The web client, which has no such rule, keeps each test beside its module.
+
+## Code carries the values, not the model
+
+A model that copies a number from one result into the next call can change a
+digit, and nothing after it can tell. So no tool here takes a number another
+tool returned:
+
+- `computeNavlog` takes the route's identifiers, the altitude, the departure in
+  the pilot's words and any aircraft facts the pilot gave. It looks up every
+  coordinate, elevation and variation itself (`src/lib/waypoints.ts`), fills in
+  the demo aircraft for the rest, and saves the table to `reports/`. An
+  identifier with no record is an error.
+- It returns a `navlogId` and remembers the navlog for that conversation
+  (`src/lib/thread-navlogs.ts`). `fileFlightPlan` and `renderChart` take that id.
+- `fileFlightPlan` builds every ICAO item from the remembered navlog. The pilot
+  can change only people on board and remarks. It refuses a NO-GO verdict floor,
+  an id from another conversation, and a navlog computed an hour ago or more:
+  METARs are issued hourly, so by then its weather is out of date.
+
+These checks run when the approved call runs, so the approval card can still
+appear for a plan that is then refused. The route tells the model not to ask in
+the first place when the floor is NO-GO.
+
+Remembered navlogs are in the process's memory. After a restart, or on another
+instance, the tools ask for the navlog to be computed again; keep them in your
+database if you run several instances. The floor knows only its own rules (flight
+category, reserve, icing, convection, gusts, wind shear, turbulence and freezing
+level): it
+does not check runway length, crosswind or terrain. The model still writes the
+brief, so its prose can misstate a number that the navlog has right.
 
 ## The waypoint snapshot
 
@@ -156,12 +186,13 @@ you want to promote a candidate into active recall.
 This is a starter — extend the parts you want and delete the rest:
 
 - **Swap the aircraft:** replace `workspace/poh/*.md` and `src/lib/poh-tables.ts`
-  together; `test/corpus-sync.test.ts` keeps the two equal.
+  together, and `workspace/aircraft/c172n.md` with the baseline in
+  `src/lib/aircraft.ts`; `test/corpus-sync.test.ts` keeps each pair equal.
 - **Add tools:** drop a file in `src/tools/` for shared tools or
   `<route>/tools/` for route-local tools, then run `npm run typegen` followed by
   `npm run check`.
 - **File for real:** `fileFlightPlan` records the FPL message in the workspace;
-  replace its body with a call to your filing service, and keep its
+  send that message to your filing service instead, and keep its
   `tools.approve` entry (`allowAlways: false`, so every filing asks a person).
 - **Enable summarization:** uncomment the `summarization` block in
   `b4.config.ts` once your threads get long.

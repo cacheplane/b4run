@@ -1,33 +1,56 @@
 import type { B4ToolContext } from "@b4run/sdk"
-import { describe, expect, it, vi } from "vitest"
-import fileFlightPlan from "../src/tools/fileFlightPlan.ts"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import { BASELINE_AIRCRAFT } from "../src/lib/aircraft.ts"
+import type { VerdictFloor } from "../src/lib/forecast/types.ts"
+import { computeNavlog } from "../src/lib/navlog.ts"
+import { navlogIdOf, rememberNavlog } from "../src/lib/thread-navlogs.ts"
+import fileFlightPlan, { display, type FileFlightPlanInput } from "../src/tools/fileFlightPlan.ts"
+
+const GO: VerdictFloor = { level: "GO", reasons: [] }
+const writeFile = vi.fn(async (_path: string, _content: string) => ({ bytesWritten: 1 }))
+const inThread = (threadId?: string) =>
+  ({
+    signal: new AbortController().signal,
+    fs: { writeFile },
+    ...(threadId !== undefined ? { threadId } : {}),
+  }) as unknown as B4ToolContext
+
+const KSTP = { kind: "airport", lat: 44.9346, lon: -93.0603, magneticVariationDeg: 0 } as const
+const KRST = { kind: "airport", lat: 43.9083, lon: -92.49, magneticVariationDeg: 0 } as const
+
+/** What computeNavlog does at the end of a run: remember the navlog in its thread. */
+function computed(
+  threadId: string,
+  options: { floor?: VerdictFloor; tailNumber?: string; destination?: string } = {},
+): string {
+  const navlog = computeNavlog({
+    aircraft: { ...BASELINE_AIRCRAFT, tailNumber: options.tailNumber ?? "N738ZU" },
+    altitudeFt: 4500,
+    departureTimeUtc: "2026-10-05T14:00:00Z",
+    waypoints: [
+      { id: "KSTP", elevationFt: 705, ...KSTP },
+      { id: options.destination ?? "KRST", ...KRST },
+    ],
+    winds: [{ dirDegTrue: 320, speedKt: 20 }],
+  })
+  rememberNavlog(threadId, { navlog, floor: options.floor ?? GO, computedAtMs: Date.now() })
+  return navlogIdOf(navlog)
+}
+
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["Date"] })
+  vi.setSystemTime(new Date("2026-10-05T12:00:00Z"))
+  writeFile.mockClear()
+})
+afterEach(() => vi.useRealTimers())
 
 describe("fileFlightPlan", () => {
-  it("writes the FPL message to the workspace and says it was recorded, not transmitted", async () => {
-    const writeFile = vi.fn(async () => ({ bytesWritten: 1 }))
-    const ctx = {
-      signal: new AbortController().signal,
-      fs: { writeFile },
-    } as unknown as B4ToolContext
-    const out = await fileFlightPlan(
-      {
-        flightPlan: {
-          item7: "N738ZU",
-          item8: "VG",
-          item9: "C172/L",
-          item10: "SG/C",
-          item13: "KSTP1400",
-          item15: "N0110VFR DCT",
-          item16: "KRST0048",
-          item18: "DOF/261005",
-          item19: "E/0640 P/2",
-        },
-      },
-      ctx,
-    )
+  it("records the computed plan and says it was recorded, not transmitted", async () => {
+    const navlogId = computed("file")
+    const out = await fileFlightPlan({ navlogId }, inThread("file"))
     expect(writeFile).toHaveBeenCalledWith(
       "flight-plans/261005-KSTP-KRST.txt",
-      "(FPL-N738ZU-VG\n-C172/L-SG/C\n-KSTP1400\n-N0110VFR DCT\n-KRST0048\n-DOF/261005\n-E/0640 P/2)\n",
+      "(FPL-N738ZU-VG\n-C172/L-SG/C\n-KSTP1400\n-N0110VFR DCT\n-KRST0033\n-DOF/261005\n-E/0707 P/1)\n",
     )
     expect(out).toEqual({
       status: "recorded",
@@ -35,30 +58,90 @@ describe("fileFlightPlan", () => {
       transmitted: false,
     })
   })
-  it("refuses a location id that is not four letters or digits, before writing anything", async () => {
-    const writeFile = vi.fn(async () => ({ bytesWritten: 1 }))
-    const ctx = {
-      signal: new AbortController().signal,
-      fs: { writeFile },
-    } as unknown as B4ToolContext
-    await expect(
-      fileFlightPlan(
-        {
-          flightPlan: {
-            item7: "N738ZU",
-            item8: "VG",
-            item9: "C172/L",
-            item10: "SG/C",
-            item13: "../x1400",
-            item15: "N0110VFR DCT",
-            item16: "KRST0048",
-            item18: "DOF/261005",
-            item19: "E/0640 P/2",
-          },
-        },
-        ctx,
-      ),
-    ).rejects.toThrow(/item 13 must start with a four-character location id/)
+
+  it("adds the pilot's own items and nothing else", async () => {
+    const navlogId = computed("pilot")
+    await fileFlightPlan(
+      { navlogId, personsOnBoard: 3, remarks: "Student solo, first leg." },
+      inThread("pilot"),
+    )
+    const message = writeFile.mock.calls[0]?.[1]
+    expect(message).toContain("-DOF/261005 RMK/STUDENT SOLO, FIRST LEG.\n-E/0707 P/3)")
+    expect(message).toContain("-N0110VFR DCT\n")
+  })
+
+  it("has no way to take a changed item 15: a plan the model sends is not read", async () => {
+    const navlogId = computed("altered")
+    const altered = { navlogId, item15: "N0999VFR DCT", flightPlan: { item15: "N0999VFR DCT" } }
+    await fileFlightPlan(altered as FileFlightPlanInput, inThread("altered"))
+    expect(writeFile.mock.calls[0]?.[1]).toContain("-N0110VFR DCT\n")
+  })
+
+  it("refuses a NO-GO floor with its reasons", async () => {
+    const floor: VerdictFloor = {
+      level: "NO-GO",
+      reasons: ["KRST IFR at ETA", "reserve 20 min, under 45"],
+    }
+    const navlogId = computed("no-go", { floor })
+    await expect(fileFlightPlan({ navlogId }, inThread("no-go"))).rejects.toThrow(
+      "the verdict floor is NO-GO, so this plan cannot be filed: KRST IFR at ETA; reserve 20 min, under 45",
+    )
     expect(writeFile).not.toHaveBeenCalled()
+  })
+
+  it("files a CAUTION floor: the pilot decides", async () => {
+    const floor: VerdictFloor = { level: "CAUTION", reasons: ["forecast preliminary"] }
+    const navlogId = computed("caution", { floor })
+    await expect(fileFlightPlan({ navlogId }, inThread("caution"))).resolves.toMatchObject({
+      status: "recorded",
+    })
+  })
+
+  it("refuses an id from another conversation, an unknown id, and a call outside one", async () => {
+    const navlogId = computed("owner")
+    computed("other", { destination: "KMSP" })
+    const refused = `no navlog ${navlogId} was computed in this conversation`
+    await expect(fileFlightPlan({ navlogId }, inThread("other"))).rejects.toThrow(refused)
+    await expect(fileFlightPlan({ navlogId }, inThread("new"))).rejects.toThrow(refused)
+    await expect(fileFlightPlan({ navlogId }, inThread())).rejects.toThrow(refused)
+    await expect(
+      fileFlightPlan({ navlogId: "KSTP-KRST-00000000" }, inThread("owner")),
+    ).rejects.toThrow("no navlog KSTP-KRST-00000000 was computed in this conversation")
+    expect(writeFile).not.toHaveBeenCalled()
+  })
+
+  it("refuses a navlog an hour old, and files it once it is computed again", async () => {
+    const navlogId = computed("stale")
+    vi.setSystemTime(new Date("2026-10-05T12:59:00Z"))
+    await expect(fileFlightPlan({ navlogId }, inThread("stale"))).resolves.toBeDefined()
+    vi.setSystemTime(new Date("2026-10-05T13:00:00Z"))
+    await expect(fileFlightPlan({ navlogId }, inThread("stale"))).rejects.toThrow(
+      /weather was fetched 60 minutes ago.*compute the navlog again/,
+    )
+    computed("stale")
+    await expect(fileFlightPlan({ navlogId }, inThread("stale"))).resolves.toBeDefined()
+  })
+
+  it("refuses an item the form cannot take, before writing anything", async () => {
+    const bad = async (threadId: string, input: Partial<FileFlightPlanInput>, navlogId: string) =>
+      fileFlightPlan({ navlogId, ...input }, inThread(threadId))
+    const plain = computed("bad")
+    await expect(bad("bad", { personsOnBoard: 9 }, plain)).rejects.toThrow(/item 19 must be/)
+    await expect(bad("bad", { remarks: "X)\n(FPL-N1" }, plain)).rejects.toThrow(/item 18 must be/)
+    const tail = computed("bad", { tailNumber: "N738-ZU" })
+    await expect(bad("bad", {}, tail)).rejects.toThrow(/item 7 must be/)
+    const destination = computed("bad", { destination: "../x" })
+    await expect(bad("bad", {}, destination)).rejects.toThrow(/item 16 must be/)
+    expect(writeFile).not.toHaveBeenCalled()
+  })
+
+  it("names the code-built plan on the approval card, the pilot's items included", () => {
+    const navlogId = computed("card")
+    expect(display.running({ navlogId, personsOnBoard: 2, remarks: "Solo" })).toBe(
+      "File N738ZU KSTP1400 KRST0033 DOF/261005 E/0707 P/2 N0110VFR DCT",
+    )
+    expect(display.running({ navlogId: "KSTP-KRST-00000000" })).toBe(
+      "File KSTP-KRST-00000000, which names no computed navlog",
+    )
   })
 })
