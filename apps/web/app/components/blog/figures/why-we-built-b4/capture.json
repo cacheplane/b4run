@@ -172,7 +172,7 @@
             }
           }
         ],
-        "result": "Error: Error invoking tool 'greet' with kwargs {\"name\":\"Ada\"} with error: Error: Received tool input did not match expected schema\n\n✖ Invalid input: expected string, received undefined\n  → at fullName",
+        "result": "Error: Received tool input did not match expected schema\n\n✖ Invalid input: expected string, received undefined\n  → at fullName\n Please fix your mistakes.",
         "isError": true
       }
     },
