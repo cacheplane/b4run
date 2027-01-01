@@ -34,6 +34,7 @@ import { createRouteAssistantId, routeParamNames } from "../../runtime/route-ide
 import type { StreamChunk } from "../../runtime/stream-types.js"
 import { stoppedResponses } from "../../runtime/thread-projection.js"
 import { notifyDevRunFinished } from "../../signals/dev-run-notifier.js"
+import { warnBracketedCall } from "../bracketed-call.js"
 import { applyMiddlewareAfter, MiddlewareAfterError } from "../middleware-after.js"
 import type { RuntimeRegistryEntry } from "../runtime-registry-core.js"
 import { ProtocolError } from "./errors.js"
@@ -226,6 +227,7 @@ export async function invokeProtocolRoute(
   const { run } = row
   const route = run.agent_id && options.registry.lookup(run.agent_id)
   if (!route) throw new ProtocolError("not_found")
+  warnBracketedCall(route)
   const threadId = await store.transaction(async (tx) => tx.scope.threadId),
     runId = run.run_id
   const accepted =

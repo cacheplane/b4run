@@ -3,8 +3,9 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
 import { nativeThreadUUID } from "@b4run/ag-ui/view"
+import type { B4ToolContext } from "@b4run/sdk"
 import type { RecoveryV1 } from "@b4run/sdk/agent-protocol"
-import { afterEach, beforeEach, describe, expect, it } from "vitest"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { createAimock } from "../../testing/dist/aimock-runner.js"
 import { createRuntimeFetchHandler } from "../src/lib/dev/runtime-fetch-handler.js"
 
@@ -51,11 +52,17 @@ afterEach(async () => {
   for (const fn of cleanup.splice(0).reverse()) await fn()
 })
 
+// The fixture tools run this source. Written here, it is typechecked against
+// the context type an author's tool declares.
+const readParams = (ctx: B4ToolContext) => ctx.params ?? null
+
 const logging = (log: string, name: string) => `
 import { appendFile } from "node:fs/promises"
+import type { B4ToolContext } from "@b4run/sdk"
+const readParams = ${readParams}
 /** ${name} */
-export default async function ${name}(input: { query: string }, ctx: any): Promise<string> {
-  await appendFile(${JSON.stringify(log)}, JSON.stringify({ at: "${name}", params: ctx.params ?? null }) + "\\n")
+export default async function ${name}(input: { query: string }, ctx: B4ToolContext): Promise<string> {
+  await appendFile(${JSON.stringify(log)}, JSON.stringify({ at: "${name}", params: readParams(ctx) }) + "\\n")
   return "ok"
 }
 `
@@ -74,7 +81,8 @@ async function app() {
         handle: (req) => {
           if (req.method === "POST" && req.routeId === "/support/[tenant]")
             ${write}{ at: "before", params: req.params, assistantId: req.assistantId }) + "\\n")
-          return req.params.tenant === "blocked"
+          const caller = req.headers["x-tenant"]
+          return req.params.tenant === "blocked" || (caller && caller !== req.params.tenant)
             ? { action: "reject", status: 403 }
             : { action: "continue" }
         },
@@ -121,11 +129,20 @@ async function app() {
     const owned = handler
     cleanup.push(() => owned.close())
   }
-  const post = async (path: string, body: unknown, status = 200) => {
+  const post = async (
+    path: string,
+    body: unknown,
+    status = 200,
+    headers: Record<string, string> = {},
+  ) => {
     const response = await handler.fetch(
       new Request(new URL(path, "http://localhost"), {
         method: "POST",
-        headers: { "content-type": "application/json", accept: "text/event-stream" },
+        headers: {
+          "content-type": "application/json",
+          accept: "text/event-stream",
+          ...headers,
+        },
         body: JSON.stringify(body),
       }),
     )
@@ -181,6 +198,7 @@ async function app() {
 
 const TEMPLATE = "/support/[tenant]#agent"
 const ACME = "/support/acme#agent"
+const GLOBEX = "/support/globex#agent"
 const acme = { tenant: "acme" }
 const at = (seen: readonly { at: string; params: unknown }[], name: string) =>
   seen.filter((entry) => entry.at === name).map((entry) => entry.params)
@@ -193,7 +211,10 @@ describe("route params over the Agent Protocol", () => {
       await a.boot()
       expect((await a.wait(ACME, "look it up")).status).toBe("success")
       const seen = await a.seen()
-      expect(at(seen, "before")).toContainEqual(acme)
+      // Never the bracketed entry too: a fail-closed check would refuse it on every call.
+      expect(new Set(at(seen, "before").map((params) => JSON.stringify(params)))).toEqual(
+        new Set([JSON.stringify(acme)]),
+      )
       expect(at(seen, "constrain")).toEqual([acme])
       expect(at(seen, "lookup")).toEqual([acme])
       // A rule written against the route's registered id still applies.
@@ -298,10 +319,74 @@ it(
   TIMEOUT,
 )
 
+it(
+  "warns once per route about a call by the bracketed id",
+  async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {})
+    cleanup.push(() => warn.mockRestore())
+    const a = await app()
+    await a.boot()
+    const warnings = () =>
+      warn.mock.calls.map(String).filter((line) => line.includes("bracketed id"))
+    await a.wait("/jobs/acme#workflow", "go")
+    expect(warnings()).toEqual([])
+    await a.wait("/jobs/[tenant]#workflow", "go")
+    await a.wait("/jobs/[tenant]#workflow", "go")
+    expect(warnings()).toHaveLength(1)
+    expect(warnings()[0]).toContain("/jobs/<tenant>#workflow")
+  },
+  TIMEOUT,
+)
+
 describe.each([
   ["the durable runtime", {}],
   ["a host without one", { requestStores: () => ({}) }],
-] as const)("route params over AG-UI on %s", (_name, extra) => {
+] as const)("route params over AG-UI on %s", (name, extra) => {
+  const body = (threadId: string, content = "look it up") => ({
+    threadId,
+    runId: crypto.randomUUID(),
+    messages: [{ id: crypto.randomUUID(), role: "user", content }],
+    tools: [],
+    state: {},
+    context: [],
+    forwardedProps: {},
+  })
+  const url = (agentId: string) => `/agui/${encodeURIComponent(agentId)}`
+
+  it(
+    "keep one tenant off another's thread",
+    async () => {
+      const a = await app()
+      await a.boot(extra)
+      const threadId = crypto.randomUUID()
+      await a.post(url(ACME), body(threadId), 200, { "x-tenant": "acme" })
+      await a.seen()
+      const refused = await a.post(url(GLOBEX), body(threadId), 404, { "x-tenant": "globex" })
+      expect(refused).not.toContain("Done.")
+      const seen = await a.seen()
+      expect(at(seen, "before")).toEqual([{ tenant: "globex" }, acme])
+      expect(at(seen, "lookup")).toEqual([])
+      // The thread's own tenant carries on.
+      await a.post(url(ACME), body(threadId), 200, { "x-tenant": "acme" })
+    },
+    TIMEOUT,
+  )
+
+  it(
+    "keep one tenant off another's thread with a guessable id",
+    async () => {
+      const a = await app()
+      await a.boot(extra)
+      await a.post(url(ACME), body("support-1"), 200, { "x-tenant": "acme" })
+      await a.seen()
+      // The durable runtime derives a separate thread from the id and the address.
+      const durable = name === "the durable runtime"
+      await a.post(url(GLOBEX), body("support-1"), durable ? 200 : 404, { "x-tenant": "globex" })
+      expect(at(await a.seen(), "lookup")).toEqual(durable ? [{ tenant: "globex" }] : [])
+    },
+    TIMEOUT,
+  )
+
   it(
     "reach the middleware, its after hook, the constraint and the tool",
     async () => {

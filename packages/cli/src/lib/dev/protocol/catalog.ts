@@ -67,7 +67,10 @@ export interface AgentCatalog {
   middlewareContext?(agentId: string): Readonly<Record<string, unknown>> | undefined
 }
 
-type AgentAuthorizationOptions = Pick<AgentCatalogOptions, "request" | "registry" | "middleware">
+export type AgentAuthorizationOptions = Pick<
+  AgentCatalogOptions,
+  "request" | "registry" | "middleware"
+>
 // Snapshot each result before middleware for another Agent can mutate it.
 // Discovery and receipt reads need no execution payload. Unsupported context
 // rejects only a fresh execution of the selected Agent.
@@ -108,12 +111,14 @@ async function authorizedProtocolAgents(
   // Complete the authorization pass before any protected description import or
   // pagination. A denied default stays denied; it never becomes a fallback.
   const native = nativeAuthorizations.get(options.request)
-  // A filled-in address is no registry entry of its own. It gets its own
-  // middleware decision, with its params.
+  // A filled-in address is no registry entry of its own. It stands in for the
+  // bracketed one, so its route gets one middleware decision, with its params.
   const addressed = selected ?? native?.agentId
   const filledIn = addressed === undefined ? null : options.registry.lookup(addressed)
   const routes = filledIn?.params
-    ? [...options.registry.entries, filledIn]
+    ? options.registry.entries.map((entry) =>
+        entry.routeId === filledIn.routeId && entry.mode === filledIn.mode ? filledIn : entry,
+      )
     : options.registry.entries
   for (const route of routes.filter(isPublicRunnableRoute)) {
     if (native && route.assistantId !== (selected ?? native.agentId)) continue

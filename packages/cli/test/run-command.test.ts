@@ -794,7 +794,7 @@ export const graph = async () => ({ ok: true })
       input: {
         tenant: "assistant-id",
       },
-      agent_id: "/support/[tenant]#workflow",
+      agent_id: "/support/assistant-id#workflow",
       metadata: { b4: { v: 1, submissionId: expect.any(String) } },
     })
   })
@@ -849,6 +849,41 @@ export const graph = async () => ({ ok: true })
       routePath: "src/app/support/[tenant]/index.ts",
       status: "passed",
     })
+  })
+
+  test.each([
+    ["a server that knows filled-in addresses", false, ["/support/acme%20co#graph"]],
+    ["an older one", true, ["/support/acme%20co#graph", "/support/[tenant]#graph"]],
+  ])("--url calls the filled-in address on %s", async (_name, older, expected) => {
+    const appRoot = await createFixtureApp({
+      "package.json": '{"type":"module"}\n',
+      "b4.config.ts": "export default {};\n",
+      "src/app/support/[tenant]/index.ts": "export const graph = async () => ({});\n",
+      "src/app/support/admin/index.ts": "export const graph = async () => ({});\n",
+    })
+    const called: unknown[] = []
+    const server = await startFakeAgentServer(async ({ jsonBody }) => {
+      called.push(jsonBody.agent_id)
+      return older && jsonBody.agent_id !== "/support/[tenant]#graph"
+        ? { body: { code: "not_found" }, statusCode: 404 }
+        : { body: {}, statusCode: 200 }
+    })
+    const run = (input: unknown) =>
+      invoke(["run", "/support/[tenant]", "--cwd", appRoot, "--url", server.url], {
+        stdin: JSON.stringify(input),
+      })
+
+    const result = await run({ tenant: "acme co" })
+    expect(result.exitCode).toBe(0)
+    expect(called).toEqual(expected)
+    expect(result.stderr.includes("ctx.params unset")).toBe(older)
+
+    // No value to fill in, or one that is another route's address.
+    for (const input of [{}, { tenant: 7 }, { tenant: "admin" }, { tenant: "\ud800" }]) {
+      called.length = 0
+      await run(input)
+      expect(called).toEqual(["/support/[tenant]#graph"])
+    }
   })
 
   test("times out stalled server transport with a bounded failure", async () => {

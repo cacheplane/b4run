@@ -4,7 +4,7 @@ import {
   formatErrorMessage,
   type RuntimeExecutionResult,
 } from "./result.js"
-import { createRouteAssistantId } from "./route-identity.js"
+import { createRouteAssistantId, routeAddress, routeParamNames } from "./route-identity.js"
 
 const DEFAULT_SERVER_REQUEST_TIMEOUT_MS = 30_000
 
@@ -15,6 +15,10 @@ export interface ExecuteRouteServerOptions {
   readonly mode: "agent" | "chain" | "graph" | "workflow"
   readonly routeId: string
   readonly routePath: string
+  /** The app's routes. Given them, call the address `input` fills in, when it does. */
+  readonly routes?: Parameters<typeof routeAddress>[2]
+  /** The filled-in address got a 404, and the bracketed id is called instead. */
+  readonly onBracketedFallback?: (address: string) => void
   readonly timeoutMs?: number
 }
 
@@ -33,18 +37,28 @@ export async function executeRouteServer(
 
   try {
     const assistantId = createRouteAssistantId(options.routeId, options.mode)
-    const response = await fetch(createRunsWaitUrl(options.baseUrl), {
-      body: JSON.stringify({
-        input: options.input,
-        agent_id: assistantId,
-        metadata: { b4: { v: 1, submissionId: globalThis.crypto.randomUUID() } },
-      }),
-      headers: {
-        "content-type": "application/json",
-      },
-      method: "POST",
-      signal: controller.signal,
-    })
+    const post = (agentId: string) =>
+      fetch(createRunsWaitUrl(options.baseUrl), {
+        body: JSON.stringify({
+          input: options.input,
+          agent_id: agentId,
+          metadata: { b4: { v: 1, submissionId: globalThis.crypto.randomUUID() } },
+        }),
+        headers: {
+          "content-type": "application/json",
+        },
+        method: "POST",
+        signal: controller.signal,
+      })
+    const address = filledInAddress(options) ?? assistantId
+    let response = await post(address)
+    // A server older than filled-in addresses knows only the bracketed id. An
+    // unknown agent is refused before anything runs, so this is no retry of work.
+    if (response.status === 404 && address !== assistantId) {
+      await response.body?.cancel()
+      options.onBracketedFallback?.(address)
+      response = await post(assistantId)
+    }
     const responseBodyText = await response.text()
     const finishedAt = Date.now()
 
@@ -78,6 +92,25 @@ export async function executeRouteServer(
     })
   } finally {
     clearTimeout(timeoutHandle)
+  }
+}
+
+/** The route's address with every dynamic segment taken from `input`, if it has them all. */
+function filledInAddress(options: ExecuteRouteServerOptions): string | undefined {
+  const { input, routes } = options
+  const names = routeParamNames(options.routeId)
+  if (!routes || names.length === 0 || typeof input !== "object" || input === null) return undefined
+  const params: Record<string, string> = {}
+  for (const name of names) {
+    const value: unknown = Object.hasOwn(input, name) ? Reflect.get(input, name) : undefined
+    if (typeof value !== "string") return undefined
+    params[name] = value
+  }
+  try {
+    return routeAddress({ id: options.routeId, kind: options.mode }, params, routes)
+  } catch {
+    // A lone surrogate has no URL encoding, so no address can carry it.
+    return undefined
   }
 }
 

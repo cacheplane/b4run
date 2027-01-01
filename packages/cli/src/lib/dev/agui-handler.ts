@@ -50,6 +50,7 @@ import {
 } from "./approval-grants.js"
 import { consumedByOf, requestPrincipal, withPrincipal } from "./auth.js"
 import { payloadTooLarge, RequestBodyTooLargeError, readBoundedText } from "./bounded-body.js"
+import { warnBracketedCall } from "./bracketed-call.js"
 import {
   ClientToolAbandonError,
   type ClosableAgentGraph,
@@ -86,6 +87,8 @@ import {
   resolvePendingResume,
   withoutClientToolParks,
 } from "./pending-interrupts.js"
+import { bindNativeAuthorization } from "./protocol/catalog.js"
+import { bindProtocolBody } from "./protocol/http.js"
 import { nativePost } from "./protocol/native-post.js"
 import type { ProtocolServices } from "./protocol/services.js"
 import { claimRequestRun, releaseRequestRun } from "./request-run-admission.js"
@@ -99,6 +102,7 @@ import { terminalStatus } from "./terminal-status.js"
 import type { Gate, GateSpec } from "./thread-gate.js"
 import { createGatedThreadForRun, isThenable, makeThreadGate } from "./thread-gate.js"
 import { assertNoReservedKey } from "./thread-metadata.js"
+import { mayContinueThread } from "./thread-owners.js"
 import { readTerminalError, stampTurnEnd, turnEndFor } from "./turn-end-stamp.js"
 
 export interface AgUiFetchRequestOptions {
@@ -697,6 +701,28 @@ export async function handleAgUiFetchRequest(options: AgUiFetchRequestOptions): 
     const sharedConflict = await claimRequestRun(request, input.threadId)
     if (sharedConflict) return sharedConflict
 
+    // Middleware admitted the caller to THIS address. The thread may hold
+    // another's conversation, so every recorded owner must admit them too.
+    // Checked before anything below reads the thread's state for a response,
+    // and again under the run slot, once no other turn can change the answer.
+    const readHead = () =>
+      checkpointer.getTuple({ configurable: { checkpoint_ns: "", thread_id: input.threadId } })
+    bindNativeAuthorization(request, route.assistantId, middlewareResult.context)
+    if (middleware) bindProtocolBody(request, parsedJson)
+    const refuseForeignThread = async (head: Awaited<ReturnType<typeof readHead>>) =>
+      (await mayContinueThread({
+        request,
+        registry,
+        middleware,
+        route,
+        head,
+        thread: await threadsStore.getThread(input.threadId),
+      }))
+        ? undefined
+        : Response.json(createRequestErrorBody("Thread not found"), { status: 404 })
+    const foreign = await refuseForeignThread(await readHead())
+    if (foreign) return foreign
+
     // ── Serialization ────────────────────────────────────────────────────
     //
     // A resume — an approval resume, or a trailing tool message on a
@@ -1154,10 +1180,11 @@ export async function handleAgUiFetchRequest(options: AgUiFetchRequestOptions): 
     // that — the parking run never took the claim — so the recheck follows
     // the decision, not the claim. Re-read under the run slot and refuse;
     // the outer finally releases the slot.
-    const readHead = () =>
-      checkpointer.getTuple({ configurable: { checkpoint_ns: "", thread_id: threadId } })
     const needsRecheck = clientParks.length === 0
-    const recheck = needsRecheck ? await readHead() : undefined
+    const head = await readHead()
+    const foreignHead = await refuseForeignThread(head)
+    if (foreignHead) return foreignHead
+    const recheck = needsRecheck ? head : undefined
     if (
       recheck &&
       parsePendingInterrupts(recheck).interrupts.some((park) => isClientToolPark(park.value))
@@ -1243,6 +1270,7 @@ export async function handleAgUiFetchRequest(options: AgUiFetchRequestOptions): 
 
     // Any new run can overwrite the last-run route. Native replay authorizes
     // a parked prompt against the route captured at the park (PARKED_ROUTE_KEY).
+    warnBracketedCall(route)
     const routePatch = { route: routeKey }
     // See the same guard in runtime-fetch-core.ts: the metadata merge is
     // shallow, so nothing the runtime writes may carry the access stamp's key.

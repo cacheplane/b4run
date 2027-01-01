@@ -65,6 +65,12 @@ export async function runRunCommand(
           mode: await loadRouteKind(target.routeFile),
           routeId: target.routeId,
           routePath: target.routePath,
+          routes: target.routes,
+          onBracketedFallback: (address) =>
+            writeLine(
+              io.stderr,
+              `The server answered 404 for ${address}. Calling the bracketed id instead, which leaves ctx.params unset.`,
+            ),
         })
       : await executeRoute({
           appRoot: target.appRoot,

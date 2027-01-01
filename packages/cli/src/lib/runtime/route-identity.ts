@@ -24,6 +24,22 @@ export function routeParamNames(routeId: string): string[] {
 }
 
 const DYNAMIC_SEGMENT = /^\[(\w+)\]$/
+const MAX_PARAM_LENGTH = 256
+// Control characters, line and paragraph separators, and bidirectional
+// formatting: none can name a tenant, and all can disguise one in a log.
+const UNSAFE_PARAM = /[\p{Cc}\u061c\u200e\u200f\u2028-\u202e\u2066-\u2069]/u
+
+/** Whether `segment` spells a param `value` the one accepted way. */
+function isParamSpelling(value: string, segment: string): boolean {
+  return (
+    value !== "" &&
+    value !== "." &&
+    value !== ".." &&
+    value.length <= MAX_PARAM_LENGTH &&
+    !UNSAFE_PARAM.test(value) &&
+    encodeURIComponent(value) === segment
+  )
+}
 
 function matchRoutePath(
   routeId: string,
@@ -49,8 +65,7 @@ function matchRoutePath(
     }
     // One spelling per value, so one tenant never has two agent ids (and two
     // sets of threads). This also refuses a bracketed segment as a value.
-    if (value === "" || value === "." || value === ".." || encodeURIComponent(value) !== actual)
-      return undefined
+    if (!isParamSpelling(value, actual)) return undefined
     if (params.has(name) && params.get(name) !== value) return undefined
     params.set(name, value)
     rank += "0"

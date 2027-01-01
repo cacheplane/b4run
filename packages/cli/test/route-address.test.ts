@@ -49,8 +49,20 @@ describe("resolveRouteAddress", () => {
     "/support/acme#workflow",
     "/support/acme",
     "/files/a#agent",
+    "/support/a%0Ab#agent",
+    "/support/a%00#agent",
+    "/support/%E2%80%AEacme#agent",
+    `/support/${"a".repeat(257)}#agent`,
   ])("refuses %s", (id) => {
     expect(resolveRouteAddress(routes, id)).toBeNull()
+  })
+
+  it("keeps case, and the two spellings of an accent, apart", () => {
+    expect(params("/support/Acme#agent")).toEqual({ tenant: "Acme" })
+    expect(params(`/support/${encodeURIComponent("caf\u00e9")}#agent`)).not.toEqual(
+      params(`/support/${encodeURIComponent("cafe\u0301")}#agent`),
+    )
+    expect(params(`/support/${"a".repeat(256)}#agent`)?.tenant).toHaveLength(256)
   })
 
   it("refuses an address two routes match equally", () => {
