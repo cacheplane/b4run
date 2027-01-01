@@ -81,7 +81,7 @@ describe("the four reviews", () => {
       ],
       [
         "candidate",
-        "Approved bundle c566b9bb7264 was replaced by c001d759219e, verified later. Request a new approval for the latest bundle.",
+        "Approved bundle c566b9bb7264 is not the latest verified for this workspace; c001d759219e is. Run prepareReview again and request a new approval.",
       ],
       ["test", "Immutable file changed: test/cli.test.ts"],
     ])
@@ -148,6 +148,10 @@ describe("the post", () => {
     expect(reference.untested.status).toBe(1)
     expect(post.content).toContain(`\`${reference.untested.output.replace("Error: ", "")}\``)
     expect(post.content).toContain(`\`${capture.review.request}\``)
+    expect(post.content).toContain("names a digest that was never recorded, the request says so")
+    expect(capture.review.workspace.unrecordedRequest).toBe(
+      "Export a fix that has no verification record (decline this)",
+    )
     expect(capture.review.workspace.unrecordedError).toContain("No verified bundle has digest")
     expect(post.content).toContain(`**B4.run ${capture.version}**`)
   })

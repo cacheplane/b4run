@@ -220,8 +220,14 @@ function workspace(server: string) {
   return { ctx, current }
 }
 
+interface Fix {
+  readonly source: string
+  /** Whether every test in both recorded suites passed. */
+  readonly passed: boolean
+}
+
 /** Records a verified fix, changes one thing, and then calls the export tool. */
-async function review(example: Example, server: string, reviewed: string, other: string) {
+async function review(example: Example, server: string, reviewed: Fix, other: Fix) {
   const refusal = async (ctx: B4ToolContext, digest: string) => {
     // No container tool can be found from here, even if the example stops refusing.
     const path = process.env.PATH
@@ -238,7 +244,7 @@ async function review(example: Example, server: string, reviewed: string, other:
   const start = async () => {
     const { ctx, current } = workspace(server)
     // What prepareReview records after its verifier passes.
-    const verify = async (source: string) => {
+    const verify = async ({ source, passed }: Fix) => {
       current[SOURCE] = source
       const { candidate, baseline } = await example.inspectCandidate(ctx)
       await example.recordVerified({
@@ -246,7 +252,7 @@ async function review(example: Example, server: string, reviewed: string, other:
         candidate,
         files: example.summarizeChanges(baseline, candidate.changes),
         diff: example.renderReviewDiff(baseline, candidate.changes),
-        verification: { passed: true },
+        verification: { passed },
       })
       return candidate
     }
@@ -261,13 +267,16 @@ async function review(example: Example, server: string, reviewed: string, other:
     same.candidate.receiptDigest,
     (await example.inspectCandidate(same.ctx)).candidate,
   )
+  // Read now, as the request would be: a later case replaces this fix.
+  const request = example.describeBundle(same.candidate.receiptDigest)
   const edited = await start()
-  edited.current[SOURCE] = other
+  edited.current[SOURCE] = other.source
   const unrecorded = await found(edited.ctx)
   const workspaceCase = {
     found: unrecorded,
     error: await refusal(edited.ctx, edited.candidate.receiptDigest),
     // The model names the new code's digest, which no verifier recorded.
+    unrecordedRequest: example.describeBundle(unrecorded),
     unrecordedError: await refusal(edited.ctx, unrecorded),
   }
   const tested = await start()
@@ -279,7 +288,7 @@ async function review(example: Example, server: string, reviewed: string, other:
 
   return {
     reviewed: same.candidate.receiptDigest,
-    request: example.describeBundle(same.candidate.receiptDigest),
+    request,
     nothing: { found: candidate.receiptDigest },
     workspace: workspaceCase,
     candidate: {
@@ -292,7 +301,7 @@ async function review(example: Example, server: string, reviewed: string, other:
 }
 
 /** A copy of the example, so its verification records stay out of the checkout. */
-async function reviewInCopy(server: string, reviewed: string, other: string) {
+async function reviewInCopy(server: string, reviewed: Fix, other: Fix) {
   const copy = mkdtempSync(join(tmpdir(), "b4-blog-fixer-review-"))
   try {
     for (const path of ["package.json", "Dockerfile", ".dockerignore", "src", "sample"])
@@ -314,13 +323,18 @@ export async function observe(server: string, nodeModules: string) {
         : example.renderReviewDiff({ [SOURCE]: sources.unchanged }, { [SOURCE]: source }),
     ...check(server, nodeModules, source),
   })
+  const recorded = {
+    unchanged: record(sources.unchanged),
+    declared: record(sources.declared),
+    allowed: record(sources.allowed),
+    reference: record(sources.reference),
+  }
+  const fix = (id: "allowed" | "reference"): Fix => ({
+    source: sources[id],
+    passed: [...recorded[id].visible, ...recorded[id].independent].every(({ passed }) => passed),
+  })
   return {
-    fixes: {
-      unchanged: record(sources.unchanged),
-      declared: record(sources.declared),
-      allowed: record(sources.allowed),
-      reference: record(sources.reference),
-    },
-    review: await reviewInCopy(server, sources.reference, sources.allowed),
+    fixes: recorded,
+    review: await reviewInCopy(server, fix("reference"), fix("allowed")),
   }
 }

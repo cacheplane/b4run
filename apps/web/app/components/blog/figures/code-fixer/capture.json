@@ -83,11 +83,12 @@
     "workspace": {
       "found": "c001d759219ef90d14544b3be90509092d59e240da43211296496a51e076cba0",
       "error": "Workspace changed after bundle c566b9bb7264 was verified: src/cli.ts differs. Run prepareReview again and request a new approval.",
+      "unrecordedRequest": "Export a fix that has no verification record (decline this)",
       "unrecordedError": "No verified bundle has digest c001d759219e. Run prepareReview again and request a new approval."
     },
     "candidate": {
       "found": "c001d759219ef90d14544b3be90509092d59e240da43211296496a51e076cba0",
-      "error": "Approved bundle c566b9bb7264 was replaced by c001d759219e, verified later. Request a new approval for the latest bundle.",
+      "error": "Approved bundle c566b9bb7264 is not the latest verified for this workspace; c001d759219e is. Run prepareReview again and request a new approval.",
       "request": "Export verified fix c001d759219e, 1 file: src/cli.ts (+1 -0)"
     },
     "test": {
