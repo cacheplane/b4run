@@ -114,7 +114,7 @@ Route parameters, request bodies, thread ids and memory scope strings are addres
 
 ## When the server dies during a run
 
-If the server process is killed while a run is executing, B4.run doesn't run it again. On the next start it ends the run with status `error`, reason `execution_lost` and `effectsUncertain: true`. You can read all three in `metadata.b4.run` on `GET /threads/:thread_id`. The interrupted tool call stays in the thread with no result.
+If the server process is killed while a run is executing, B4.run doesn't run it again. On the next start it ends the run with status `error`, reason `execution_lost` and `effectsUncertain: true`. You can read all three in `metadata.b4.run` on `GET /threads/:thread_id`. The server's log gets one line for it, `B4.run run failed` with the thread, run and route and `reason=execution_lost`. The interrupted tool call stays in the thread with no result.
 
 B4.run can't tell whether the tool finished its work before the process died. It may have sent the email or charged the card. So it never re-executes that call. It also won't build a new turn on the thread: the process died without recording how the run ended, so the saved state may stop partway through a step. Every new message on the thread returns HTTP `422` with the code `not_supported`. A rollback of that run is refused too. Other threads keep working.
 
