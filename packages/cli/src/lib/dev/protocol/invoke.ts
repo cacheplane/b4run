@@ -2,7 +2,13 @@ import { type B4AgentStreamChunk, fromRunAgentInput } from "@b4run/ag-ui"
 import { CLIENT_TOOL_PREFIX } from "@b4run/core"
 import { formatDroppedPartsWarning, pickDroppedPartsReport } from "@b4run/langchain"
 import { agentBackendAdapter, prepareNativeAgentInput } from "@b4run/langchain/internal/runtime"
-import { APPROVAL_GRANT_MINTER_KEY, CLIENT_TOOL_RECORDER_KEY } from "@b4run/sdk"
+import {
+  APPROVAL_GRANT_MINTER_KEY,
+  B4_STEP_KEY,
+  type B4ToolStep,
+  CLIENT_TOOL_RECORDER_KEY,
+  readToolStep,
+} from "@b4run/sdk"
 import type { AspMessagesData, RunWaitResponse } from "@b4run/sdk/agent-protocol"
 import { Command } from "@langchain/langgraph"
 import type { AdmissionServiceOptions } from "../../runtime/admission.js"
@@ -90,15 +96,51 @@ type NativeGraph = {
 
 // A stateful tool can return a LangGraph Command. Only its matching tool
 // message is public. Private state updates must never enter the journal.
+function toolMessage(output: object, id: string): object | undefined {
+  if (!("update" in output)) return "getType" in output ? output : undefined
+  const messages = (output.update as { messages?: unknown })?.messages
+  if (!Array.isArray(messages)) return undefined
+  return [...messages].reverse().find((m) => m?.tool_call_id === id)
+}
+
 function publicToolOutput(output: unknown, id: string) {
   if (!output || typeof output !== "object") return output ?? null
-  if ("update" in output) {
-    const messages = (output.update as { messages?: unknown })?.messages
-    if (!Array.isArray(messages)) return null
-    const match = [...messages].reverse().find((m) => m?.tool_call_id === id)
-    return match ? toPublicMessage(match).content : null
+  const message = toolMessage(output, id)
+  if (message) return toPublicMessage(message).content
+  return "update" in output ? null : output
+}
+
+const NO_REASON = "Tool call did not finish"
+
+/** A failed call's step, or `undefined` for any other result. The journal keeps
+ * a result's content, not its message, so the failure is read off here. A tool
+ * that threw stamped its step on the message. A call refused before its tool
+ * started has no stamp, and its text is the reason. */
+function failedToolStep(output: unknown, id: string): B4ToolStep | undefined {
+  const message = output && typeof output === "object" ? toolMessage(output, id) : undefined
+  if (!message) return undefined
+  const { status, content, additional_kwargs } = message as {
+    readonly status?: unknown
+    readonly content?: unknown
+    readonly additional_kwargs?: Readonly<Record<string, unknown>>
   }
-  return "getType" in output ? toPublicMessage(output).content : output
+  const stamped = readToolStep(additional_kwargs?.[B4_STEP_KEY], id)
+  if (stamped?.status === "failed") {
+    const { toolCallId: _, ...step } = stamped
+    return { ...step, status: "failed" }
+  }
+  if (status !== "error") return undefined
+  const text = typeof content === "string" ? content : ""
+  return { v: 1, kind: "server", status: "failed", error: { message: text || NO_REASON } }
+}
+
+/** The tools-channel fact for a result: an error for a call that failed. */
+function toolSettled(result: unknown, toolCallId: string, toolName: string) {
+  const output = publicToolOutput(result, toolCallId)
+  if (!failedToolStep(result, toolCallId))
+    return { event: "tool-finished" as const, toolCallId, toolName, output }
+  const message = typeof output === "string" ? output : JSON.stringify(output)
+  return { event: "tool-error" as const, toolCallId, toolName, message: message || NO_REASON }
 }
 
 /** The client's rejection text, whether or not the graph finished behind it. */
@@ -265,6 +307,7 @@ export async function invokeProtocolRoute(
       typeof data?.name === "string" &&
       data.name.startsWith(CLIENT_TOOL_PREFIX) &&
       clientNames.has(data.name.slice(CLIENT_TOOL_PREFIX.length))
+    const failed = kind === "tool_result" ? failedToolStep(data?.output, data?.id ?? "") : undefined
     const safe =
       data && ["tool_call", "tool_call_args", "tool_result"].includes(kind)
         ? {
@@ -273,7 +316,10 @@ export async function invokeProtocolRoute(
               ...data,
               ...(named ? { name: data.name!.slice(CLIENT_TOOL_PREFIX.length) } : {}),
               ...(kind === "tool_result"
-                ? { output: publicToolOutput(data.output, data.id ?? "") }
+                ? {
+                    output: publicToolOutput(data.output, data.id ?? ""),
+                    ...(failed ? { step: failed } : {}),
+                  }
                 : {}),
             },
           }
@@ -282,6 +328,17 @@ export async function invokeProtocolRoute(
             data: chunk.data,
             ...("messageId" in chunk ? { messageId: chunk.messageId } : {}),
           }
+    const published: unknown[] = [safe]
+    if (failed && data?.id) {
+      // The result's text alone cannot tell an error from an answer, so the
+      // failed step follows it, as it does on a host without a journal. What is
+      // left of a child's result is the child's identity.
+      const { id: toolCallId, name: _name, output: _output, ...child } = data
+      published.push({
+        type: chunk.type.replace("tool_result", "step"),
+        data: { ...child, ...failed, toolCallId },
+      })
+    }
     await store.transaction(async (tx) => {
       const owner = await tx.runs.get(runId)
       if (
@@ -290,22 +347,23 @@ export async function invokeProtocolRoute(
         owner.execution.ownerId !== (await tx.executionOwner())
       )
         throw new ProtocolError("stale_generation")
-      await tx.journal.append({
-        ownerRunId: runId,
-        namespace: [],
-        event: {
-          type: "event",
-          method: "custom",
-          params: {
-            namespace: [],
-            timestamp: Date.now(),
-            data: {
-              name: "b4.agui",
-              payload: JSON.parse(JSON.stringify(safe)),
+      for (const payload of published)
+        await tx.journal.append({
+          ownerRunId: runId,
+          namespace: [],
+          event: {
+            type: "event",
+            method: "custom",
+            params: {
+              namespace: [],
+              timestamp: Date.now(),
+              data: {
+                name: "b4.agui",
+                payload: JSON.parse(JSON.stringify(payload)),
+              },
             },
           },
-        },
-      })
+        })
     })
   }
   const invocationConfig = {
@@ -574,12 +632,7 @@ export async function invokeProtocolRoute(
                 toolName: tool.name,
                 input: tool.input ?? null,
               }
-            : {
-                event: "tool-finished" as const,
-                toolCallId,
-                toolName: tool.name,
-                output: publicToolOutput(tool.output, toolCallId),
-              }
+            : toolSettled(tool.output, toolCallId, tool.name)
         await store.transaction(async (tx) => {
           await tx.journal.append({
             namespace: [],

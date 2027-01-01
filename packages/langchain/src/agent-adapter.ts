@@ -603,6 +603,8 @@ interface ToolProjectionState {
   readonly providerRuns: Map<string, ProviderStreamState>
   /** Logical/fallback ids whose tool_call chunk was already emitted this stream. */
   readonly announcedToolCallIds: Set<string>
+  /** Ids whose tool_result chunk was already emitted this stream. */
+  readonly resolvedToolCallIds: Set<string>
   /** on_tool_start data awaiting resolution at on_tool_end, keyed by execution run id. */
   readonly heldToolStarts: Map<string, { readonly name: string; readonly input: unknown }>
   /**
@@ -639,6 +641,7 @@ function newToolProjectionState(): ToolProjectionState {
     textModelRunIds: new Set(),
     providerRuns: new Map(),
     announcedToolCallIds: new Set(),
+    resolvedToolCallIds: new Set(),
     heldToolStarts: new Map(),
     pendingToolErrors: [],
     streamingArgs: new Map(),
@@ -860,7 +863,7 @@ function checkpointedToolCallIds(snapshot: unknown): Set<string> {
 }
 
 /**
- * Resolves pending root tool errors against a chain output's messages.
+ * Resolves failed tool calls against a chain output's messages.
  *
  * `on_tool_error` never carries the model/provider tool-call id — only the
  * raw (usually stringified) error — so a thrown tool cannot be resolved at
@@ -872,7 +875,14 @@ function checkpointedToolCallIds(snapshot: unknown): Set<string> {
  * serialized exactly like a successful one, instead of leaving the client
  * with a call that never resolves.
  *
- * Matching is by tool name, FIFO, and each pending error resolves at most
+ * A call whose input fails the tool's schema (or that names no known tool) is
+ * refused before LangChain reports `on_tool_start`, so it leaves no pending
+ * error at all: that same message is the only trace of it. It resolves by its
+ * id, which must be one this stream announced. In the tools node's own output,
+ * which holds only the calls it just ran, a call announced before a resume
+ * (`replayedIds`) counts too.
+ *
+ * A pending error matches by tool name, FIFO, and every call resolves at most
  * once. `fromEnd` scans newest-first so a multi-turn final output resolves
  * this turn's error rather than an older message with the same tool name.
  */
@@ -880,23 +890,30 @@ function resolveToolErrors(
   tools: ToolProjectionState,
   output: unknown,
   fromEnd: boolean,
+  replayedIds?: ReadonlySet<string>,
 ): AgentStreamChunk[] {
-  if (tools.pendingToolErrors.length === 0) return []
   const messages = readOutputMessages(output)
   const chunks: AgentStreamChunk[] = []
   const ordered = fromEnd ? [...messages].reverse() : messages
   for (const candidate of ordered) {
-    if (tools.pendingToolErrors.length === 0) break
     const view = readErrorToolMessage(candidate)
-    if (!view) continue
+    if (!view || tools.resolvedToolCallIds.has(view.id)) continue
     const index = tools.pendingToolErrors.findIndex((p) => p.name === view.name)
-    if (index === -1) continue
-    const [pending] = tools.pendingToolErrors.splice(index, 1)
-    if (!tools.announcedToolCallIds.has(view.id)) {
+    const announced = tools.announcedToolCallIds.has(view.id)
+    const replayed = replayedIds?.has(view.id) === true
+    if (index === -1 && !announced && !replayed) continue
+    const pending = index === -1 ? undefined : tools.pendingToolErrors.splice(index, 1)[0]
+    tools.resolvedToolCallIds.add(view.id)
+    if (!announced) {
       tools.announcedToolCallIds.add(view.id)
       chunks.push({
         type: "tool_call",
-        data: { id: view.id, name: view.name, input: pending?.input },
+        data: {
+          id: view.id,
+          name: view.name,
+          input: pending?.input,
+          ...(pending === undefined ? { replayed: true } : {}),
+        },
       })
     }
     chunks.push({
@@ -1302,6 +1319,7 @@ function classifyStreamEvent(
           },
         })
       }
+      tools.resolvedToolCallIds.add(id)
       chunks.push({
         type: "tool_result",
         data: { id, name: event.name, output: event.data.output },
@@ -1379,7 +1397,8 @@ function classifyStreamEvent(
         interrupts: interrupts ?? [],
       }
     }
-    case "on_chain_end":
+    case "on_chain_end": {
+      const replayedIds = event.name === "tools" ? owners.checkpointedToolCalls : undefined
       if (!child && event.name === "LangGraph") {
         return {
           capturesFinalOutput: true,
@@ -1395,7 +1414,9 @@ function classifyStreamEvent(
           child,
           // The child's own tools node (and its graph end) resolve the child's
           // thrown tools, exactly as root's do.
-          chunks: wrap(resolveToolErrors(tools, event.data.output, event.name === "LangGraph")),
+          chunks: wrap(
+            resolveToolErrors(tools, event.data.output, event.name === "LangGraph", replayedIds),
+          ),
           finalOutput: undefined,
           interrupts: extractInterrupts(event.data.output) ?? [],
         }
@@ -1403,10 +1424,11 @@ function classifyStreamEvent(
       return {
         capturesFinalOutput: false,
         child,
-        chunks: resolveToolErrors(tools, event.data.output, false),
+        chunks: resolveToolErrors(tools, event.data.output, false, replayedIds),
         finalOutput: undefined,
         interrupts: [],
       }
+    }
   }
 
   return {

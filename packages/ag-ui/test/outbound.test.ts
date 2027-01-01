@@ -504,6 +504,55 @@ describe("toAguiEvents", () => {
     })
   })
 
+  test("the results of the calls beside a parked one still go out", async () => {
+    const error = {
+      tool_call_id: "call_bad",
+      status: "error",
+      content: "Received tool input did not match expected schema",
+    }
+    const events = await collect([
+      { type: "tool_call", data: { id: "call_gated", name: "deploy", input: {} } },
+      { type: "tool_call", data: { id: "call_bad", name: "greet", input: {} } },
+      { type: "subagent.start", data: { call_id: "call_task", subagent: "scout", depth: 1 } },
+      { type: "interrupt", data: { interruptId: "perm-1", toolCallId: "call_gated" } },
+      { type: "token", data: "must not be emitted" },
+      { type: "tool_result", data: { id: "call_unknown", name: "x", output: "dropped" } },
+      { type: "tool_result", data: { id: "call_bad", name: "greet", output: error } },
+      { type: "subagent.end", data: { call_id: "call_task", final_message: "found" } },
+      { type: "tool_call", data: { id: "call_old", name: "wave", input: {}, replayed: true } },
+      { type: "tool_result", data: { id: "call_old", name: "wave", output: "waved" } },
+      { type: "done" },
+    ])
+    const after = events.slice(events.findIndex((e) => e.type === EventType.SUBAGENT_STARTED) + 1)
+    expect(after).toMatchObject([
+      { type: EventType.TOOL_CALL_RESULT, toolCallId: "call_bad", error: error.content },
+      { type: EventType.CUSTOM, name: "b4.step", value: { status: "failed" } },
+      { type: EventType.SUBAGENT_FINISHED, result: "found", outcome: { type: "success" } },
+      { type: EventType.TOOL_CALL_START, toolCallId: "call_old" },
+      { type: EventType.TOOL_CALL_END, toolCallId: "call_old" },
+      { type: EventType.TOOL_CALL_RESULT, toolCallId: "call_old", content: "waved" },
+      { type: EventType.RUN_FINISHED, outcome: { interrupts: [{ id: "perm-1" }] } },
+    ])
+  })
+
+  test("a result after an interrupt stays hidden when its plan replaced the call", async () => {
+    const events = await collect([
+      { type: "tool_call", data: { id: "call_plan", name: "writeTodos", input: {} } },
+      {
+        type: "plan_update",
+        data: { todos: [{ content: "a", status: "pending" }], tool_call_id: "call_plan" },
+      },
+      { type: "interrupt", data: { interruptId: "perm-1", toolCallId: "call_gated" } },
+      { type: "tool_result", data: { id: "call_plan", name: "writeTodos", output: "ok" } },
+      { type: "done" },
+    ])
+    expect(events.map(({ type }) => type)).toEqual([
+      EventType.RUN_STARTED,
+      EventType.ACTIVITY_SNAPSHOT,
+      EventType.RUN_FINISHED,
+    ])
+  })
+
   test("an interrupt without a non-empty interruptId terminates with RUN_ERROR", async () => {
     const events = await collect([
       { type: "token", data: "waiting" },

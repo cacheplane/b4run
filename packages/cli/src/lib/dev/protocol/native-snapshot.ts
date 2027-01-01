@@ -1,6 +1,7 @@
 import { RunAgentInputSchema } from "@ag-ui/core/schemas"
 import type { B4AgentStreamChunk } from "@b4run/ag-ui"
 import { eventsFromState, nativeThreadUUID } from "@b4run/ag-ui/view"
+import { CLIENT_TOOL_PREFIX } from "@b4run/core"
 import type { RecoveryV1, RuntimeJournalRecord, RuntimeRunRecord } from "@b4run/sdk/agent-protocol"
 import { checkpointRoutes } from "../../runtime/checkpoint-route-provenance.js"
 import { historyPage } from "../../runtime/journal-history.js"
@@ -28,6 +29,15 @@ function snapshotResponse(options: ProtocolBoot, snapshot: unknown) {
   // The native projection can add a replay log to the standard snapshot.
   checkProtocolOutput(snapshot, options.protocolLimits.snapshotBytes)
   return Response.json(snapshot, { headers: { "cache-control": "no-store" } })
+}
+
+/** The checkpoint holds a client tool under its reserved `client_` name, which
+ * no server tool can take. The live stream gave the client its own name. */
+function clientFacingEvent<E extends { readonly type: string }>(event: E): E {
+  const { toolCallName: name } = event as { readonly toolCallName?: unknown }
+  return typeof name === "string" && name.startsWith(CLIENT_TOOL_PREFIX)
+    ? { ...event, toolCallName: name.slice(CLIENT_TOOL_PREFIX.length) }
+    : event
 }
 
 /** The original native ID is a selector only. Both the thread policy and
@@ -93,7 +103,8 @@ export async function readNativeSnapshot(
   )
   if (headId !== state.root.at(-1)?.id) throw new ProtocolError("thread_busy")
   for (const owner of contributors) await authorizeProtocolAgent({ ...options, request }, owner)
-  const { events, warnings } = eventsFromState(state)
+  const { events: stored, warnings } = eventsFromState(state)
+  const events = stored.map(clientFacingEvent)
   const current = await threads?.getThread(id)
   if (
     !current ||
@@ -159,6 +170,20 @@ function* standardChunks(
             output: data.output,
           },
         }
+      else if (data.event === "tool-error") {
+        const step = {
+          v: 1,
+          kind: "server",
+          status: "failed",
+          error: { message: data.message },
+        } as const
+        const name = typeof data.toolName === "string" ? data.toolName : data.toolCallId
+        yield {
+          type: "tool_result",
+          data: { id: data.toolCallId, name, output: data.message, step },
+        }
+        yield { type: "step", data: { ...step, toolCallId: data.toolCallId } }
+      }
     }
   }
   if (!entries.some((e) => e.event.method === "messages") && row.result?.messages) {

@@ -16,6 +16,21 @@ the hook if you need it for an audit. Threads saved by earlier versions aren't
 rewritten. Agent Protocol runs still [don't call the
 hook](/docs/middleware#where-the-hook-doesnt-run).
 
+## Failed and parallel tool calls (unreleased)
+
+No action is needed unless a client or test relied on the old behavior.
+
+- The model reads the comment on a tool's input field.
+- A call whose input fails the tool's schema now gets a live result, the same as
+  a tool that throws. Through 0.15.19 that call stayed open on the stream.
+- After an Agent Protocol Run, a call that failed either way is marked failed in
+  the thread's activity and in the AG-UI snapshot. Its `custom` frame has
+  `status: "error"`, and the journal records `tool-error` where it used to record
+  `tool-finished`. Runs stored by earlier versions still load, with their failed
+  calls shown as completed.
+- When one call waits for approval, a standalone AG-UI host sends the results of
+  the calls beside it before the run pauses.
+
 ## Store and memory review (unreleased)
 
 Update review clients and proxy allowlists together. The previous candidate

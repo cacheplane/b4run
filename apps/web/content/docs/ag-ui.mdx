@@ -684,7 +684,7 @@ response.write(encodeAgUiEvent(event, request.headers.accept))
 | `token` | `TEXT_MESSAGE_START` once, then `TEXT_MESSAGE_CONTENT` per delta |
 | `tool_call` | close open text, then `TOOL_CALL_START`, `TOOL_CALL_ARGS`, `TOOL_CALL_END`; `TOOL_CALL_START` carries `parentMessageId`, the id of the model message that announced the call (see [Tool calls and their message](#tool-calls-and-their-message)) |
 | `tool_result` | close open text, then `TOOL_CALL_RESULT` |
-| `tool_result` for a tool that threw | `TOOL_CALL_RESULT` under the same `toolCallId`, with readable error `content`, failure `metadata["b4.step"]`, and an error string; a v1 failed CUSTOM step also carries the failure (see [Step events](#step-events)) |
+| `tool_result` for a tool that threw, or a call whose input failed the tool's schema | `TOOL_CALL_RESULT` under the same `toolCallId`, with readable error `content`, failure `metadata["b4.step"]`, and an error string; a v1 failed CUSTOM step also carries the failure (see [Step events](#step-events)) |
 | `step` (server tool execution) | `CUSTOM { name: "b4.step", value: B4ToolStep }`, with `toolCallId` and `v: 1`; actual execution starts after approval/constraint gates allow it; a child's step is tagged `subagentRunId` |
 | `tool_call` and `tool_result` for a `writeTodos` call whose plan activity was emitted | none (the activity is the whole presentation) |
 | `plan_update` | replacement `ACTIVITY_SNAPSHOT` with activity type `b4.plan` — `b4:plan:${runId}` for the root agent, `b4:plan:${call_id}` tagged `subagentRunId` for a subagent's plan |
@@ -694,7 +694,7 @@ response.write(encodeAgUiEvent(event, request.headers.accept))
 | a subagent still open at an interrupt, a cancel, or a stream that ended | `SUBAGENT_FINISHED { outcome: suspended, interruptIds? }` / `SUBAGENT_ERROR { code: "cancelled" }` / `SUBAGENT_ERROR { code: "unterminated" }`, before the terminal event |
 | `reasoning` (per model invocation, alongside its `token`s) | `REASONING_START` and `REASONING_MESSAGE_START { role: "reasoning" }` once, then `REASONING_MESSAGE_CONTENT` per delta; both closed at the invocation's `message_end` or the next tool or terminal boundary |
 | `usage` (one per model call, root or subagent) | none on its own; aggregated into `usage` on the terminal event |
-| `interrupt` | terminal `RUN_FINISHED` with `outcome.type: "interrupt"`; each interrupt's approval grant is at `metadata.grant` |
+| `interrupt` | terminal `RUN_FINISHED` with `outcome.type: "interrupt"`, after the results of the other calls in the same step; each interrupt's approval grant is at `metadata.grant` |
 | `done` | terminal `RUN_FINISHED` with `outcome.type: "success"`; when this run left client-provided tool calls parked, `outcome.pendingToolCallIds` names them; a null route result is omitted, never `null` |
 | an observed cooperative Stop, or a server shutdown during the run | terminal `RUN_FINISHED` with `outcome.type: "cancelled"` |
 | upstream error | terminal `RUN_ERROR` |
