@@ -187,7 +187,7 @@ Route keys and thread ids still need URL encoding where the protocol requires it
 
 The handler tracks response lifetime and run lifetime separately. For server-sent events, stream the response body through the host without buffering it. An Agent Protocol run can keep going after its viewer disconnects, but an AG-UI run aborts on disconnect.
 
-Await `close()` before ending pools your application owns. `close()` stops accepting requests, aborts shutdown-aware work, drains with a time bound, waits for request-store disposal, and releases sandboxes. Injected boot stores and pools stay open for you to close.
+Await `close()` before ending pools your application owns. `close()` stops accepting requests, aborts shutdown-aware work, drains with a [time bound](/docs/production-topology#shutdown-and-rollouts), waits for request-store disposal, and releases sandboxes. It resolves even if a route never returns, but it doesn't exit the process. Code that ignored its abort signal can keep the process alive, so call `process.exit()` after `close()` if you need it gone. Injected boot stores and pools stay open for you to close.
 
 If a request-store factory throws before returning, it must clean up whatever it already opened:
 
