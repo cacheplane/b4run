@@ -78,18 +78,17 @@
   },
   "review": {
     "reviewed": "c566b9bb726410d0f58b887f34cec047e7e27f1f44228515d41957514604074d",
-    "nothing": {
-      "sent": "c566b9bb726410d0f58b887f34cec047e7e27f1f44228515d41957514604074d",
-      "found": "c566b9bb726410d0f58b887f34cec047e7e27f1f44228515d41957514604074d"
-    },
+    "request": "Export verified fix c566b9bb7264, 1 file: src/cli.ts (+2 -1)",
+    "nothing": { "found": "c566b9bb726410d0f58b887f34cec047e7e27f1f44228515d41957514604074d" },
     "workspace": {
       "found": "c001d759219ef90d14544b3be90509092d59e240da43211296496a51e076cba0",
-      "error": "Workspace changed since review; prepare and approve a new candidate"
+      "error": "Workspace changed after bundle c566b9bb7264 was verified: src/cli.ts differs. Run prepareReview again and request a new approval.",
+      "unrecordedError": "No verified bundle has digest c001d759219e. Run prepareReview again and request a new approval."
     },
     "candidate": {
-      "sent": "c001d759219ef90d14544b3be90509092d59e240da43211296496a51e076cba0",
-      "error": "Candidate digest mismatch",
-      "resealedError": "Workspace changed since review; prepare and approve a new candidate"
+      "found": "c001d759219ef90d14544b3be90509092d59e240da43211296496a51e076cba0",
+      "error": "Approved bundle c566b9bb7264 was replaced by c001d759219e, verified later. Request a new approval for the latest bundle.",
+      "request": "Export verified fix c001d759219e, 1 file: src/cli.ts (+1 -0)"
     },
     "test": {
       "removed": "assert.equal(result.status, 0, result.stderr)",

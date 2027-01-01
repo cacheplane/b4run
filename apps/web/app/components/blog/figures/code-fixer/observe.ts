@@ -9,7 +9,8 @@ import type { B4ToolContext } from "@b4run/sdk"
  * Runs the code-fixer example's own sample, checks and review code. capture.mts
  * records the result and scenario.test.ts runs it again, so the post fails when
  * the example moves. Nothing here starts a container: the checks run on this
- * machine, and no case lets the export tool get as far as its verifier.
+ * machine, those results are recorded as the verifier's, and no case lets the
+ * export tool get as far as its own verification.
  */
 
 const SOURCE = "src/cli.ts"
@@ -21,13 +22,18 @@ interface Example {
     before: Record<string, string>,
     changes: Record<string, string>,
   ) => string
-  readonly validateCandidate: (value: unknown) => Candidate
   readonly candidateDigest: (candidate: Omit<Candidate, "receiptDigest">) => string
-  readonly inspectCandidate: (ctx: B4ToolContext) => Promise<{ candidate: Candidate }>
-  readonly exportForReview: (
-    input: { candidate: Candidate },
+  readonly inspectCandidate: (
     ctx: B4ToolContext,
-  ) => Promise<unknown>
+  ) => Promise<{ candidate: Candidate; baseline: Record<string, string> }>
+  readonly summarizeChanges: (
+    before: Record<string, string>,
+    changes: Record<string, string>,
+  ) => unknown[]
+  readonly recordVerified: (bundle: object) => Promise<void>
+  readonly describeBundle: (digest: string) => string
+  readonly approvedBundle: (digest: string, current: Candidate) => Promise<{ candidate: Candidate }>
+  readonly exportForReview: (input: { digest: string }, ctx: B4ToolContext) => Promise<unknown>
 }
 interface Candidate {
   readonly version: 1
@@ -45,13 +51,14 @@ interface Suite {
 async function loadExample(server: string): Promise<Example> {
   const load = (path: string) =>
     import(/* @vite-ignore */ pathToFileURL(join(server, "src", path)).href)
-  const [patch, candidate, inspect, tool] = await Promise.all([
+  const [patch, candidate, inspect, bundle, tool] = await Promise.all([
     load("review/patch.ts"),
     load("review/candidate.ts"),
     load("review/inspect.ts"),
+    load("review/bundle.ts"),
     load("app/fix/tools/exportForReview.ts"),
   ])
-  return { ...patch, ...candidate, ...inspect, exportForReview: tool.default }
+  return { ...patch, ...candidate, ...inspect, ...bundle, exportForReview: tool.default }
 }
 
 /** Replaces `from`, which has to be there exactly once. */
@@ -213,20 +220,14 @@ function workspace(server: string) {
   return { ctx, current }
 }
 
-/** Reviews the reference fix, changes one thing, and then calls the export tool. */
-async function review(server: string, example: Example, reviewed: string, other: string) {
-  const start = async () => {
-    const { ctx, current } = workspace(server)
-    current[SOURCE] = reviewed
-    const { candidate } = await example.inspectCandidate(ctx)
-    return { ctx, current, candidate }
-  }
-  const refusal = async (ctx: B4ToolContext, candidate: Candidate) => {
+/** Records a verified fix, changes one thing, and then calls the export tool. */
+async function review(example: Example, server: string, reviewed: string, other: string) {
+  const refusal = async (ctx: B4ToolContext, digest: string) => {
     // No container tool can be found from here, even if the example stops refusing.
     const path = process.env.PATH
     process.env.PATH = ""
     try {
-      await example.exportForReview({ candidate }, ctx)
+      await example.exportForReview({ digest }, ctx)
     } catch (error) {
       return (error as Error).message
     } finally {
@@ -234,33 +235,72 @@ async function review(server: string, example: Example, reviewed: string, other:
     }
     throw new Error("The export was not refused")
   }
+  const start = async () => {
+    const { ctx, current } = workspace(server)
+    // What prepareReview records after its verifier passes.
+    const verify = async (source: string) => {
+      current[SOURCE] = source
+      const { candidate, baseline } = await example.inspectCandidate(ctx)
+      await example.recordVerified({
+        task: "cli-flags",
+        candidate,
+        files: example.summarizeChanges(baseline, candidate.changes),
+        diff: example.renderReviewDiff(baseline, candidate.changes),
+        verification: { passed: true },
+      })
+      return candidate
+    }
+    return { ctx, current, verify, candidate: await verify(reviewed) }
+  }
+  const found = async (ctx: B4ToolContext) =>
+    (await example.inspectCandidate(ctx)).candidate.receiptDigest
 
+  // One workspace id throughout, so the cases run one after another.
   const same = await start()
+  const { candidate } = await example.approvedBundle(
+    same.candidate.receiptDigest,
+    (await example.inspectCandidate(same.ctx)).candidate,
+  )
   const edited = await start()
   edited.current[SOURCE] = other
-  const swapped = await start()
-  const swappedCandidate = { ...swapped.candidate, changes: { [SOURCE]: other } }
-  const resealed = { ...swappedCandidate, receiptDigest: example.candidateDigest(swappedCandidate) }
+  const unrecorded = await found(edited.ctx)
+  const workspaceCase = {
+    found: unrecorded,
+    error: await refusal(edited.ctx, edited.candidate.receiptDigest),
+    // The model names the new code's digest, which no verifier recorded.
+    unrecordedError: await refusal(edited.ctx, unrecorded),
+  }
   const tested = await start()
   const assertion = "  assert.equal(result.status, 0, result.stderr)\n"
   tested.current[TEST] = edit(tested.current[TEST] ?? "", assertion, "")
+  const testError = await refusal(tested.ctx, tested.candidate.receiptDigest)
+  const replaced = await start()
+  const later = await replaced.verify(other)
 
   return {
     reviewed: same.candidate.receiptDigest,
-    nothing: {
-      sent: example.validateCandidate(same.candidate).receiptDigest,
-      found: (await example.inspectCandidate(same.ctx)).candidate.receiptDigest,
-    },
-    workspace: {
-      found: (await example.inspectCandidate(edited.ctx)).candidate.receiptDigest,
-      error: await refusal(edited.ctx, edited.candidate),
-    },
+    request: example.describeBundle(same.candidate.receiptDigest),
+    nothing: { found: candidate.receiptDigest },
+    workspace: workspaceCase,
     candidate: {
-      sent: example.candidateDigest(swappedCandidate),
-      error: await refusal(swapped.ctx, swappedCandidate),
-      resealedError: await refusal(swapped.ctx, resealed),
+      found: later.receiptDigest,
+      error: await refusal(replaced.ctx, replaced.candidate.receiptDigest),
+      request: example.describeBundle(later.receiptDigest),
     },
-    test: { removed: assertion.trim(), error: await refusal(tested.ctx, tested.candidate) },
+    test: { removed: assertion.trim(), error: testError },
+  }
+}
+
+/** A copy of the example, so its verification records stay out of the checkout. */
+async function reviewInCopy(server: string, reviewed: string, other: string) {
+  const copy = mkdtempSync(join(tmpdir(), "b4-blog-fixer-review-"))
+  try {
+    for (const path of ["package.json", "Dockerfile", ".dockerignore", "src", "sample"])
+      cpSync(join(server, path), join(copy, path), { recursive: true })
+    symlinkSync(join(server, "node_modules"), join(copy, "node_modules"), "dir")
+    return await review(await loadExample(copy), copy, reviewed, other)
+  } finally {
+    rmSync(copy, { recursive: true, force: true })
   }
 }
 
@@ -281,6 +321,6 @@ export async function observe(server: string, nodeModules: string) {
       allowed: record(sources.allowed),
       reference: record(sources.reference),
     },
-    review: await review(server, example, sources.reference, sources.allowed),
+    review: await reviewInCopy(server, sources.reference, sources.allowed),
   }
 }

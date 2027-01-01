@@ -75,12 +75,17 @@ describe("the four reviews", () => {
     expect(OPENING_REVIEW).toBe("workspace")
     expect(REVIEW_CASES.map(({ id, error }) => [id, error])).toEqual([
       ["nothing", undefined],
-      ["workspace", "Workspace changed since review; prepare and approve a new candidate"],
-      ["candidate", "Candidate digest mismatch"],
+      [
+        "workspace",
+        "Workspace changed after bundle c566b9bb7264 was verified: src/cli.ts differs. Run prepareReview again and request a new approval.",
+      ],
+      [
+        "candidate",
+        "Approved bundle c566b9bb7264 was replaced by c001d759219e, verified later. Request a new approval for the latest bundle.",
+      ],
       ["test", "Immutable file changed: test/cli.test.ts"],
     ])
     expect(capture.review.nothing).toEqual({
-      sent: capture.review.reviewed,
       found: capture.review.reviewed,
     })
     expect(REVIEW_CASES.map(({ digest }) => digest === REVIEWED.digest)).toEqual([
@@ -126,7 +131,7 @@ describe("the post", () => {
     const excerpt = fence(exporting).trimEnd()
     expect(excerpt).not.toBe("")
     expect(inExample(exporting)).toContain(excerpt.replace(/^/gm, "  "))
-    const approval = `tools: { approve: ["exportForReview"] },`
+    const approval = `tools: { approve: [{ tool: "exportForReview", allowAlways: false }] },`
     expect(post.content).toContain(`\n${approval}\n`)
     expect(inExample("src/app/fix/index.ts")).toContain(approval)
   })
@@ -142,7 +147,8 @@ describe("the post", () => {
     })
     expect(reference.untested.status).toBe(1)
     expect(post.content).toContain(`\`${reference.untested.output.replace("Error: ", "")}\``)
-    expect(capture.review.candidate.resealedError).toBe(capture.review.workspace.error)
+    expect(post.content).toContain(`\`${capture.review.request}\``)
+    expect(capture.review.workspace.unrecordedError).toContain("No verified bundle has digest")
     expect(post.content).toContain(`**B4.run ${capture.version}**`)
   })
 
@@ -177,7 +183,8 @@ describe("the post", () => {
       // biome-ignore lint/suspicious/noTemplateCurlyInString: source code, as text.
       "value.length > 500 ? `${value.slice(0, 500)}…` : value",
     )
-    expect(post.content).toContain("only about the first 500 characters")
+    const call = JSON.stringify({ digest: capture.review.reviewed })
+    expect(call.length).toBeLessThan(500)
     const entry = { tool: "exportForReview", allowAlways: false } as const satisfies ApproveEntry
     expect(post.content).toContain(
       `tools: { approve: [{ tool: "${entry.tool}", allowAlways: ${entry.allowAlways} }] },`,
