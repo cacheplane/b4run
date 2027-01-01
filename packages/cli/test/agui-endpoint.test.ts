@@ -1489,6 +1489,7 @@ it("after hook: receives the final message with the middleware context, before R
       context: { tenant: "acme" },
       finalMessage: "The answer is 42.",
       messages: [{ id: "1", role: "user", content: "what is the answer?" }],
+      params: {},
       routeId: "/chat",
       runId: "after-run",
       threadId: "after-thread",
