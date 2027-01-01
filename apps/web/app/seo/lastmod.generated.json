@@ -8477,9 +8477,9 @@
       "recordDigest": "8dc110528b2ebf8c21a12b657e4f67b8ad3da130b10b110efcdfa13419a7e865"
     },
     "/docs/memory": {
-      "lastModified": "2026-10-08T23:13:19.000Z",
-      "sourceDigest": "53a1c0fb09eeb2bac75c62b6271336e0344df7056e8deb752ff0bf0a6ce2ea62",
-      "recordDigest": "14df57c47301f144c7a66920f89f726f374ca59b43791f564b48089aed2c5ca8"
+      "lastModified": "2027-01-01T07:06:44.000Z",
+      "sourceDigest": "936cfdb6884070d05a41770fd6c5f39741f77fb8edea432ab948d2131d367991",
+      "recordDigest": "5d33541fa8c08a8c20bfc3252d622b2ee65ea14dc1510832785bdf9ccdc0aa6f"
     },
     "/docs/memory/browse": {
       "lastModified": "2026-12-14T23:40:25.000Z",
@@ -8507,9 +8507,9 @@
       "recordDigest": "7695d966b9d7f333aa1264bb856e1f478bf6c992c2b289d1a12878fac1a47b17"
     },
     "/docs/mental-model": {
-      "lastModified": "2027-01-01T05:54:37.000Z",
-      "sourceDigest": "77c9b2c73092504810215d25f395bbb5053abd75d3e962ca491d643a896ca427",
-      "recordDigest": "c24306b7d11b086677a3c7451e726a9ebb4fbb93095cf117afb94e30fdddc90d"
+      "lastModified": "2027-01-01T07:06:44.000Z",
+      "sourceDigest": "3f0ef005c675eb79eb7233f32fbddc38b44c3b0c7061cc458b5c378c5782c8b2",
+      "recordDigest": "da427fe87424b79333fe45b0d95e7412919701a9640abf9215efa26883e52b4c"
     },
     "/docs/middleware": {
       "lastModified": "2027-01-01T05:56:42.000Z",
@@ -8572,19 +8572,19 @@
       "recordDigest": "43f805eaa1297bc0b6450203cf0f3a1d05ba9888530761e11950c6e9538c04b5"
     },
     "/docs/recipes/flight-planner": {
-      "lastModified": "2027-01-01T05:54:37.000Z",
-      "sourceDigest": "87971690f12ed6889d8f5e13c2fc0abc7498663bc3c1aa3cdb4aadea42e25e41",
-      "recordDigest": "ed6e2c5b62f329601484d0fa4084c50c15fea23421d06808d871b1452c795ee8"
+      "lastModified": "2027-01-01T07:06:44.000Z",
+      "sourceDigest": "8ba6ad58c7490a5af748e469cd11f8147f6a3d5b5d87250b5f3791abf22f851e",
+      "recordDigest": "a416b2aaf9088601838930584ffda07f71f0fc6689ab58bae7b2054e970e533d"
     },
     "/docs/recipes/flight-planner-web-ui": {
-      "lastModified": "2026-12-24T06:08:09.000Z",
-      "sourceDigest": "67fd092373d27b2f546a758e564e15e03f647ffc1dae8f11c8e7154fad7acc5a",
-      "recordDigest": "0270f3348f77e58ae47b2ca731bccebbb13f2eb69b93c74da68a5a9a5f0c75cf"
+      "lastModified": "2027-01-01T07:06:44.000Z",
+      "sourceDigest": "a9e4d8373008e61bbf97a22fe09951aa38260d01f284c059c91aa93eeea0651d",
+      "recordDigest": "640837dfbe890b6fdee4a3a52808a8adc67358f2ba6074f9e6b9b344a69e62c4"
     },
     "/docs/recipes/navlog": {
-      "lastModified": "2026-11-06T16:46:36.000Z",
-      "sourceDigest": "121c1a6ec852fe5669a77ff4eac88db830f711d899630f7a67a1ca232d15c3b8",
-      "recordDigest": "49ea36dc3779cf493288dee58673efc273d09859ed737096ba919ae3c0f89525"
+      "lastModified": "2027-01-01T07:06:44.000Z",
+      "sourceDigest": "35177c57c4e18bebe9789342b947950bc73a7e5c502e7884757b1e60f93db4a7",
+      "recordDigest": "c2d5cf1213ed4f2dba9de457f8f42f7f914d6612d57a244f10de0165965d3cde"
     },
     "/docs/recipes/retry-flaky-tools": {
       "lastModified": "2027-01-01T05:54:37.000Z",
@@ -8652,9 +8652,9 @@
       "recordDigest": "c4f573584627baa3ebfcb7d59d1a260a1e063950ece4cdecc18cacc1058b72c4"
     },
     "/docs/testing-agents": {
-      "lastModified": "2026-10-15T21:27:49.000Z",
-      "sourceDigest": "3a6bd5ef082ab68e30ec6ee4475c8ffe0c193118e7bf3743ed624840153fb6b9",
-      "recordDigest": "bc60e39b235bce794482f9d15f21cea49ec8a7f8aa0c4a9efa4ee01b88af5500"
+      "lastModified": "2027-01-01T07:06:44.000Z",
+      "sourceDigest": "e5df16ccdb967484ee8b8e6f962b0f1139c6f0fa392d59497eedec515e57cd3e",
+      "recordDigest": "452936f3821101e34685834337ab3ab04741a27a086cdc50dd5b3d930bf6d390"
     },
     "/docs/testing-agents/fixtures": {
       "lastModified": "2026-10-08T04:29:11.000Z",
@@ -8672,9 +8672,9 @@
       "recordDigest": "dbf9cf90ff3d362f0bd418fe73c7207391b3432b7a5c28eaa822e12f090588a3"
     },
     "/docs/tools": {
-      "lastModified": "2027-01-01T05:54:37.000Z",
-      "sourceDigest": "d1ae4432d0070303d192426c80d8b30efbae200cdf7cfb4aa065c158e815930f",
-      "recordDigest": "3a2217ecfce8e424166a1efaaaea7807a8f1b278c816c04b11d169e9f995a0e2"
+      "lastModified": "2027-01-01T07:06:44.000Z",
+      "sourceDigest": "e9716971c198aacbb7a13719a49faa13d45ad3834448be122ebbb091a2583565",
+      "recordDigest": "30a4947037b5995d6775142e4c54179ce621343736447bb96c3e3f0993100408"
     },
     "/docs/troubleshooting": {
       "lastModified": "2026-12-13T23:12:10.039Z",
