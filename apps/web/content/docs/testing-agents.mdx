@@ -263,7 +263,7 @@ The default `basic` template generates `test/agent.test.ts`, which imports `@b4r
 npm test
 ```
 
-To test the route itself, add a harness test that scripts the model and lets the tools run. `computeNavlog` fetches its airport records and forecast from aviationweather.gov, which needs no key; set `B4_AWC_BASE_URL` to a local stub to run it offline. For example:
+To test the route itself, add a harness test that scripts the model and lets the tools run. `computeNavlog` fetches its airport records and weather from aviationweather.gov and its winds from NOAA's GFS model. Neither needs a key; set `B4_AWC_BASE_URL` and `B4_GFS_BASE_URL` to local stubs to run it offline. For example:
 
 ```ts title="server/test/plan.test.ts"
 import { fileURLToPath } from "node:url"

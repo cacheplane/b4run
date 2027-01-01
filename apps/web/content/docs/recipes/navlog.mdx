@@ -15,7 +15,7 @@ A planning run uses most of B4.run's agent features in one route. The table maps
 | What you see | B4.run feature | Where |
 | --- | --- | --- |
 | A planning answer with a bottom line, hazards and key numbers | Structured output from a client-supplied response schema | `web/app/brief/`, `server/b4.config.ts` |
-| Live METARs, TAFs, winds aloft and advisories, at the times each leg is flown | `computeNavlog` computes the weather facts in code from aviationweather.gov (no key) | `server/src/tools/computeNavlog.ts`, `server/src/lib/forecast/` |
+| Live METARs, TAFs, winds aloft and advisories, at the times each leg is flown | `computeNavlog` computes the weather facts in code from aviationweather.gov and NOAA's GFS model (no key) | `server/src/tools/computeNavlog.ts`, `server/src/lib/forecast/` |
 | POH performance worked out by a specialist | A [subagent](/docs/subagents) with its own tool list | `server/src/app/navlog/subagents/performance/` |
 | A to-do list as the plan runs | [Planning](/docs/planning) | `server/src/app/navlog/plan.md` |
 | Headings, wind correction and fuel, never guessed by the model | A tool that does the math in code from the POH tables | `server/src/tools/computeNavlog.ts`, `server/src/lib/` |
@@ -99,7 +99,7 @@ The client's other calls go through small, guarded routes: `/api/b4` for memory 
 | `src/tools/` | One file per tool. `lookupAirport` and `lookupNavaid` resolve waypoints. `findRouteStations` finds reporting stations within 25 nm of the course. `computeNavlog` takes identifiers, looks up the positions, does all the navigation arithmetic and returns a `forecast` block: each airport's category now and when you are there, the winds per leg at the time it is flown, the advisories and their relevance, whether the forecasts reach the flight, and the GO, CAUTION or NO-GO verdict floor. `fileFlightPlan` takes the navlog's id, builds the ICAO plan from it, and records it behind an approval; it refuses a NO-GO floor and a navlog an hour old. |
 | `src/lib/` | Pure code the tools call: great-circle geometry, the wind triangle, POH table interpolation, the forecast rules (`forecast/`) and the ICAO flight-plan format, each with unit tests. |
 | `data/navaids.json` | The US navaid snapshot from OurAirports (public domain), rebuilt by `scripts/build-waypoints.mjs`. |
-| `data/winds-stations.json` | The winds-aloft station positions `computeNavlog` picks each leg's winds from, rebuilt by `scripts/build-winds-stations.mjs`. |
+| `scripts/stub-winds.mjs` | A stand-in for NOAA's winds server, for tests and offline runs. Point `B4_GFS_BASE_URL` at a server that answers with it. |
 | `workspace/` | The read-only reference corpus the agent reads: the aircraft baseline, the 172N POH and the regulations. |
 | `b4.config.ts` | Read-only paths for the corpus, memory writes as reviewed candidates, and `server.agui.clientForwardedProps`, which lets the navlog route accept the client's `responseSchema`. |
 

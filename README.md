@@ -131,7 +131,7 @@ covers that incremental path.
 
 Start with the [flight planner](https://b4.run/docs/recipes/flight-planner), a
 VFR flight planner for a Cessna 172N: a navlog and its live weather facts
-computed in code from the POH and aviationweather.gov, a performance subagent,
+computed in code from the POH and live NOAA weather, a performance subagent,
 memory, planning, and flight-plan filing behind approval. Scaffold it with
 `npm create b4-app@latest my-navlog -- --template navlog`.
 

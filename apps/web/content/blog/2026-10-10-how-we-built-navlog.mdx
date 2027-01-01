@@ -169,7 +169,7 @@ In two layers. The math gets ordinary unit tests, with no model and no network.
 
 The route gets [evals](/docs/evals). They script the model's turns, run the real tools, and check the result in code. One scorer fails any brief whose call is below the computed floor. The scripted brief always says NO-GO, so that scorer only tests a model's call when you run `b4 eval --live`. Another adds up the fuel for each leg and compares it with the total.
 
-Scripting the model doesn't script the weather. By default those evals still ask aviationweather.gov for the day's forecast, so the numbers change from run to run. Point `B4_AWC_BASE_URL` at your own stand-in and fix the clock, as the figures here do, and they stop moving.
+Scripting the model doesn't script the weather. By default those evals still ask aviationweather.gov and NOAA's forecast model for the day's weather, so the numbers change from run to run. Point `B4_AWC_BASE_URL` and `B4_GFS_BASE_URL` at your own stand-ins and fix the clock, as the figures here do, and they stop moving.
 
 ## What still needs care
 
@@ -197,7 +197,7 @@ You can [try navlog](https://navlog-web.vercel.app) in the browser or read [its 
 npm create b4-app@latest my-navlog -- --template navlog
 ```
 
-It stands on other people's work: weather from NOAA's [Aviation Weather Center](https://aviationweather.gov/data/api/), airport data from [OurAirports](https://ourairports.com/data/), a map from [Leaflet](https://leafletjs.com) and [OpenStreetMap](https://www.openstreetmap.org/copyright), chat from [CopilotKit](https://www.copilotkit.ai) and a brief drawn with [Hashbrown](https://hashbrown.dev). Thank you! 💙
+It stands on other people's work: weather from NOAA's [Aviation Weather Center](https://aviationweather.gov/data/api/), winds aloft from its [Global Forecast System](https://nomads.ncep.noaa.gov/), airport data from [OurAirports](https://ourairports.com/data/), a map from [Leaflet](https://leafletjs.com) and [OpenStreetMap](https://www.openstreetmap.org/copyright), chat from [CopilotKit](https://www.copilotkit.ai) and a brief drawn with [Hashbrown](https://hashbrown.dev). Thank you! 💙
 
 To see how a run like this is drawn in the chat, read [first-class CopilotKit](/blog/first-class-copilotkit).
 
