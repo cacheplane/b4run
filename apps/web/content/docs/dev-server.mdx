@@ -53,7 +53,8 @@ runtime configuration. Configuration edits take effect on that restart.
 The default SQLite runtime storage keeps your threads and checkpoints across
 restarts. Other durable stores preserve data too, once the
 new child reconnects. An in-memory store starts empty after each restart.
-Running work gets half a second to finish. A run that is still going is then ended
+Running work gets half a second to finish. A run that is still going is then cut off
+and, even if its route ignores the abort signal, recorded
 as `server_shutdown`, and its thread
 [takes your next message](/docs/persistence#when-the-server-dies-during-a-run)
 after the restart. Ctrl-C works the same way. A child that hasn't stopped after one

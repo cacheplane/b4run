@@ -3,6 +3,7 @@ import type {
   RuntimeExecutionStorage,
   RuntimeTransaction,
 } from "@b4run/sdk/agent-protocol"
+import type { FailedRun } from "./run-failure-log.js"
 import { type RuntimeStorageHost, runtimeStorageRegistration } from "./storage-host.js"
 
 export const EXECUTION_HEARTBEAT_MS = 15_000
@@ -25,8 +26,19 @@ export function executionStorage(storage: RuntimeStorageHost): RuntimeExecutionS
   if (!execution) throw new Error("Runtime storage does not support durable execution ownership")
   return execution
 }
+/** A test on something thrown, which may be a hostile getter or a dead Proxy.
+ * A test that throws is a no, so that settling a Run never depends on it. */
+export function thrownMatches(test: () => boolean): boolean {
+  try {
+    return test()
+  } catch {
+    return false
+  }
+}
 export function staleOwnership(error: unknown): boolean {
-  return error instanceof Error && "code" in error && error.code === "stale_fence"
+  return thrownMatches(
+    () => error instanceof Error && "code" in error && error.code === "stale_fence",
+  )
 }
 /** Complete only an exact, actually unwound predecessor's accepted controls.
  * Current-target delete cleanup still owns its logical handoff, even when its
@@ -66,4 +78,7 @@ export interface LiveExecution {
   readonly stopController: AbortController
   hardReason?: "server_shutdown" | "deadline"
   readonly work: Promise<void>
+  /** Stop waiting for the route and settle its Run. False once it has returned. */
+  abandon(): boolean
+  readonly identity: FailedRun
 }

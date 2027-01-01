@@ -100,6 +100,10 @@ sends it on every run as `forwardedProps.responseSchema`, and B4.run binds it on
 the route's model as the provider's structured output. Tool-calling turns are
 unaffected. The route must allow the key in `server.agui.clientForwardedProps`.
 
+CopilotKit 1.82.0 and later add their own `__copilotkitRequestId` to every run's
+`forwardedProps`. `B4HttpAgent` leaves it out, because a route refuses a key it
+does not allow.
+
 `forwardIdentity({ headers, resolve, fetch? })` returns a `fetch` for a
 server-side client that talks to B4.run on a browser's behalf, such as a
 CopilotKit runtime route. On every call it deletes the declared `headers` from
@@ -190,7 +194,7 @@ export default function Page() {
   const result = toResumeEntries(decisions, parked)
   if (result.ok) await agent.runAgent({ resume: result.entries })
   ```
-- `@b4run/ag-ui/angular/copilotkit` drives CopilotKit's `<copilot-chat>` (`@copilotkit/angular` `>=0.5.3`, the only Angular entry that imports it): `provideB4Activity` follows the chat's agent into turns, and `B4ActivityAssistantMessageComponent`, `B4ActivityReasoningMessageComponent` and `B4ActivityApprovalsComponent` go in the chat's `[assistantMessageComponent]`, `[reasoningMessageComponent]` and `[messageViewChildrenComponent]`. The reasoning message renders CopilotKit's own row except for reasoning the turn's activity already shows, as React's `useB4ChatSlots` does.
+- `@b4run/ag-ui/angular/copilotkit` drives CopilotKit's `<copilot-chat>` (`@copilotkit/angular` `>=0.5.3`, tested with 0.6.0, the only Angular entry that imports it): `provideB4Activity` follows the chat's agent into turns, and `B4ActivityAssistantMessageComponent`, `B4ActivityReasoningMessageComponent` and `B4ActivityApprovalsComponent` go in the chat's `[assistantMessageComponent]`, `[reasoningMessageComponent]` and `[messageViewChildrenComponent]`. The reasoning message renders CopilotKit's own row except for reasoning the turn's activity already shows, as React's `useB4ChatSlots` does.
 
 ```ts
 import { Component, inject } from "@angular/core"

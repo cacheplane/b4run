@@ -6,10 +6,11 @@ The command prints instructions for a coding agent to apply; it does not install
 packages or run the application itself.
 
 The guide installs ordinary B4 application files from source commit
-`89b95af3eb660fda8a45b2b5527da6bf8a29ea8d` with published B4 **0.11.0** packages.
-See the [0.11.0 qualification record](../../docs/superpowers/runbooks/2026-09-23-code-fixer-0.11.0-qualification.md)
+`f18a394f0a95431d4e0d60563fd177f7c6c5f8c2` with published B4 **0.15.19** packages.
+See the [0.15.19 qualification record](../../docs/superpowers/runbooks/2027-01-01-code-fixer-0.15.19-qualification.md)
 for the source, release, and acceptance evidence. Qualification uses scripted model
-responses and real Docker workspaces. It does not claim live-model repair quality.
+responses. The record says which checks used real Docker workspaces and which
+packages they ran on. It does not claim live-model repair quality.
 
 For development in this monorepo, use the [server README](./server/README.md).
 The example remains a normal app; the blueprint is its installation guide.

@@ -148,8 +148,13 @@ function toolSettled(result: unknown, toolCallId: string, toolName: string) {
 
 /** The client's rejection text, whether or not the graph finished behind it. */
 function rejectionMessage(error: unknown): string | undefined {
-  const cause = error instanceof AnsweredRunError ? error.cause : error
-  return cause instanceof MiddlewareAfterError ? cause.message : undefined
+  try {
+    const cause = error instanceof AnsweredRunError ? error.cause : error
+    return cause instanceof MiddlewareAfterError ? cause.message : undefined
+  } catch {
+    // Not something this runtime threw: `instanceof` throws for a revoked Proxy.
+    return undefined
+  }
 }
 
 // Apply the native final-message hook once upstream of both projections.
@@ -266,7 +271,7 @@ export async function invokeProtocolRoute(
   stateFields: NonNullable<ProtocolServices["stateFields"]>,
   historyKey?: CryptoKey,
 ): Promise<RunWaitResponse> {
-  const { store, run: row, signal, stopSignal } = context
+  const { store, run: row, signal, stopSignal, abandoned } = context
   const { run } = row
   const route = run.agent_id && options.registry.lookup(run.agent_id)
   if (!route) throw new ProtocolError("not_found")
@@ -384,6 +389,10 @@ export async function invokeProtocolRoute(
         })
     })
   }
+  const publishRejection = async (error: unknown) => {
+    const rejected = rejectionMessage(error)
+    if (rejected !== undefined) await publishNative({ type: "middleware_rejected", data: rejected })
+  }
   const invocationConfig = {
     ...(run.config?.tags ? { tags: run.config.tags } : {}),
     ...(run.config?.recursion_limit !== undefined
@@ -409,7 +418,14 @@ export async function invokeProtocolRoute(
       stopSignal,
       invocationConfig,
       input: run.input,
+      ...(guard ? { finalizeAnswer: guard.finalizeAnswer } : {}),
     })
+    try {
+      guard?.throwIfRefused()
+    } catch (error) {
+      await publishRejection(error)
+      throw error
+    }
     // Read only the committed, owner-bound public projection. Never send the
     // graph's internal channels or native serialization to the caller.
     return store.transaction(async (tx) => {
@@ -457,6 +473,8 @@ export async function invokeProtocolRoute(
   if (route.mode !== "agent" || compiled) {
     const raw = streamResolvedRoute({
       ...prepared,
+      abandoned,
+      ...(guard ? { finalizeAnswer: guard.finalizeAnswer } : {}),
       invocationConfig,
       input: run.input,
     })
@@ -472,9 +490,7 @@ export async function invokeProtocolRoute(
           })
       }
     } catch (error) {
-      const rejected = rejectionMessage(error)
-      if (rejected !== undefined)
-        await publishNative({ type: "middleware_rejected", data: rejected })
+      await publishRejection(error)
       throw error
     }
     if (native) notifyDevRunFinished({ routeKind: route.mode })
@@ -668,8 +684,7 @@ export async function invokeProtocolRoute(
       }
     }
   } catch (error) {
-    const rejected = rejectionMessage(error)
-    if (rejected !== undefined) await publishNative({ type: "middleware_rejected", data: rejected })
+    await publishRejection(error)
     throw error
   }
   await finishMessage()

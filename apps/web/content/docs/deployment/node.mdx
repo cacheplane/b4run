@@ -111,7 +111,7 @@ Choose those stores in [Persistence and Tenancy](/docs/persistence), and coordin
 
 `GET /healthz` checks process liveness without building request stores. `GET /readyz` checks required stores, including coordinated runtime storage when configured. It returns `503` on failure or timeout. Neither check invokes a model.
 
-The generated `.b4/build/server.mjs` enables ordered shutdown on SIGINT and SIGTERM. When embedding `serveRuntime()`, pass `installSignalHandlers: true` or call `await runtime.close()` from your host's shutdown handler. Allow time for active requests and owned executions to drain.
+The generated `.b4/build/server.mjs` enables ordered shutdown on SIGINT and SIGTERM. When embedding `serveRuntime()`, pass `installSignalHandlers: true` or call `await runtime.close()` from your host's shutdown handler. Shutdown waits up to 30 seconds for running work, then gives a route it cut off up to 5 more to return. `server.mjs` then exits, even if a route or tool that ignored its abort signal is still running. An embedded runtime leaves the exit to you. See [Shutdown and rollouts](/docs/production-topology#shutdown-and-rollouts).
 
 ## Production checklist
 

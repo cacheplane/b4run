@@ -140,10 +140,11 @@ export interface MiddlewareDefinition {
    * `RUN_ERROR` (code `middleware_rejected`). A thrown error also ends the run
    * with a `RUN_ERROR`.
    *
-   * On an `agent()` route the thread keeps the same outcome: the replacement,
-   * the words of a rejection, or an empty message after a throw. What the model
-   * wrote is not saved, so what this returns is what the model reads on later
-   * turns. Agent Protocol runs never call this hook.
+   * On an `agent()` route, and one that exports its own graph without a
+   * checkpointer, the thread keeps the same outcome: the replacement, the words
+   * of a rejection, or an empty message after a throw. What the model wrote is
+   * not saved, so what this returns is what the model reads on later turns.
+   * Agent Protocol runs never call this hook.
    *
    * The trade-off: with this hook defined, the final assistant message is
    * buffered on the server and delivered whole rather than token by token.

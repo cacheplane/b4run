@@ -172,7 +172,8 @@ export interface StartRuntimeServerOptions {
 // Server factory - listener-only (no port binding)
 // ---------------------------------------------------------------------------
 
-/** Internal: how long close() waits for running work (default 30s). */
+/** Internal: how long close() waits for running work (default 30s). A route cut
+ * off when it passes then has half as long again to return, at most 5s. */
 interface DrainOptions {
   readonly drainDeadlineMs?: number
 }

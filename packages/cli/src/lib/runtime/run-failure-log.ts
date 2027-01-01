@@ -53,6 +53,11 @@ export function logLostRun(run: FailedRun): void {
   console.error(render([...identity(run), ["reason", "execution_lost"]]))
 }
 
+/** The line for a route that was still running when shutdown stopped waiting for it. */
+export function logStuckRoute(run: FailedRun): void {
+  console.error(render(identity(run), "route did not stop within the shutdown limit"))
+}
+
 /**
  * `undefined` for an `after` hook's `reject()`, which is an outcome the app
  * chose and not a failure; its text may quote the answer it refused.
@@ -96,8 +101,8 @@ function identity(run: FailedRun): Field[] {
   ]
 }
 
-function render(fields: readonly Field[]): string {
-  return `B4.run run failed — ${fields
+function render(fields: readonly Field[], event = "run failed"): string {
+  return `B4.run ${event} — ${fields
     .filter(([, value]) => value !== undefined)
     .map(([name, value]) => `${name}=${name === "message" ? quote(value) : bare(value)}`)
     .join(" ")}`

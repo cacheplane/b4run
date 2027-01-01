@@ -319,7 +319,7 @@ export declare class B4HttpAgent extends HttpAgent {
 
 `getCapabilities()` reads `GET /agents/:agent_id` with its `headers` and `fetch`, and parses the answer with AG-UI's `AgentCapabilitiesSchema`. It throws on a non-2xx answer.
 
-With a `responseSchema`, every run's `forwardedProps` also carries `responseSchema`, merged with any keys the run already sends, which B4.run binds on the route's root model as the provider's structured output or rejects with `422` (see [Response schema](/docs/ag-ui#response-schema)). `clone()` copies the schema, so the per-request clones CopilotKit's runtime makes send it too.
+With a `responseSchema`, every run's `forwardedProps` also carries `responseSchema`, merged with any keys the run already sends, which B4.run binds on the route's root model as the provider's structured output or rejects with `422` (see [Response schema](/docs/ag-ui#response-schema)). `clone()` copies the schema, so the per-request clones CopilotKit's runtime makes send it too. Every run leaves out `__copilotkitRequestId`, the key CopilotKit adds for its own runtime.
 
 #### Behavior contract `ag-ui.outbound.errors-as-events`
 {/* api-behavior-authorities: [{"kind":"test-assertion","file":"packages/ag-ui/test/outbound.test.ts","testNames":["upstream throw is emitted as RUN_ERROR, not thrown to the consumer"]}] */}

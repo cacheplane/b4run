@@ -51,9 +51,11 @@ Readiness probes configured memory by key without requesting an embedding. Test 
 
 ## Shutdown and rollouts
 
-The runtime handler's `close()` stops accepting requests and aborts shutdown-aware work. Then it waits up to 30 seconds for response bodies, active runs and request-store disposal. After that it releases active sandboxes, keeping provider volumes as the provider defines. The 30 seconds cover the whole wait. An agent run that is still going when they are up is cut off and recorded as `server_shutdown`, and its thread [takes new messages](/docs/persistence#when-the-server-dies-during-a-run) after the restart.
+The runtime handler's `close()` stops accepting requests and aborts shutdown-aware work. Then it waits up to 30 seconds for response bodies, active runs and request-store disposal. After that it releases active sandboxes, keeping provider volumes as the provider defines. The 30 seconds cover the whole drain. A run that is still going when they are up is cut off and recorded as `server_shutdown`. Its thread [can be used again](/docs/persistence#when-the-server-dies-during-a-run) after the restart.
 
-Work that ignores cancellation can outlive this bounded drain. `b4 start` exits once the shutdown is complete, even if a tool that ignored its abort signal is still running. With `server.mjs` or an embedded runtime, such a tool keeps the process alive until it returns or the platform kills it. A workflow route that ignores its abort signal delays the shutdown itself until it returns, under `b4 start` as well.
+Cutting a run off aborts its `signal`. The route then has up to 5 more seconds to clean up and return. If it still hasn't returned, the runtime stops waiting for it and records the run as `server_shutdown` all the same. It logs `B4.run route did not stop within the shutdown limit` with the thread, run and route. Whatever the route returns or throws later is ignored, and what it tries to save is refused. Code that is still running keeps running, though: a middleware `after` hook that was still deciding finishes, and any side effect it has still happens.
+
+Code that ignores its abort signal can still be running when `close()` resolves. `b4 start` and the generated `server.mjs` exit anyway. `serveRuntime()` and `serve()` never exit the process for you, so in an embedded runtime such code keeps the process alive. Call `process.exit()` after `await close()` if you need it gone.
 
 Injected stores and pools stay yours to close. Await `close()` first, so in-flight routes don't write through a pool that has already ended.
 

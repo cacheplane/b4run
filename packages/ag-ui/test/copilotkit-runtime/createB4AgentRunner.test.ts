@@ -1,7 +1,8 @@
-import type { BaseEvent } from "@ag-ui/core"
+import { AbstractAgent } from "@ag-ui/client"
+import type { BaseEvent, RunAgentInput } from "@ag-ui/core"
 import { EventType } from "@ag-ui/core"
 import { InMemoryAgentRunner } from "@copilotkit/runtime/v2"
-import { lastValueFrom, Observable, Subject, toArray } from "rxjs"
+import { lastValueFrom, Observable, ReplaySubject, Subject, toArray } from "rxjs"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { createB4AgentRunner } from "../../src/copilotkit-runtime/index.ts"
 
@@ -491,6 +492,100 @@ describe("createB4AgentRunner(...).connect", () => {
     await vi.waitFor(() => expect(fetch).toHaveBeenCalled())
     subscription.unsubscribe()
     expect(signal?.aborted).toBe(true)
+  })
+})
+
+// The suites above stub the base runner's `connect`. These run CopilotKit's own,
+// with the owner its HTTP handlers pass to both `run` and `connect`.
+describe("over CopilotKit's own InMemoryAgentRunner", () => {
+  const ownerId = ""
+
+  class ScriptedAgent extends AbstractAgent {
+    constructor(private readonly events: Observable<BaseEvent>) {
+      super()
+    }
+    run() {
+      return this.events
+    }
+    override clone() {
+      return this
+    }
+  }
+
+  const runInput = (threadId: string, runId: string, extra: Partial<RunAgentInput> = {}) =>
+    ({
+      threadId,
+      runId,
+      state: {},
+      messages: [{ id: "c-1", role: "user", content: "one" }],
+      tools: [],
+      context: [],
+      forwardedProps: {},
+      ...extra,
+    }) as RunAgentInput
+
+  function serve(events: readonly BaseEvent[]) {
+    return createB4AgentRunner(InMemoryAgentRunner, {
+      url: "http://b4.test",
+      fetch: vi.fn(async (input: RequestInfo | URL) =>
+        Response.json({
+          thread_id: String(input).split("/").at(-1),
+          values: { agui: { events, warnings: [], truncated: false } },
+        }),
+      ),
+    })
+  }
+
+  it("joins a live run owned by the caller the connect request names", async () => {
+    const threadId = "own-live"
+    const live = new ReplaySubject<BaseEvent>()
+    const runner = serve([])
+    runner.run({
+      threadId,
+      ownerId,
+      agent: new ScriptedAgent(live),
+      input: runInput(threadId, "r-1"),
+    })
+    live.next({ type: EventType.RUN_STARTED, threadId, runId: "r-1" } as BaseEvent)
+    const seen: BaseEvent[] = []
+    let done = false
+    runner.connect({ threadId, ownerId }).subscribe({
+      next: (event) => seen.push(event),
+      complete: () => {
+        done = true
+      },
+    })
+    await vi.waitFor(() => expect(seen.map(({ type }) => type)).toEqual([EventType.RUN_STARTED]))
+    live.next({
+      type: EventType.RUN_FINISHED,
+      threadId,
+      runId: "r-1",
+      outcome: { type: "success" },
+    } as BaseEvent)
+    live.complete()
+    await vi.waitFor(() => expect(done).toBe(true))
+    expect(seen.map(({ type }) => type)).toEqual([EventType.RUN_STARTED, EventType.RUN_FINISHED])
+  })
+
+  it("keeps another owner's live run out of a connect", async () => {
+    const threadId = "own-other"
+    const live = new ReplaySubject<BaseEvent>()
+    const runner = serve(EVENTS)
+    const isRunning = vi.spyOn(runner, "isRunning")
+    runner.run({
+      threadId,
+      ownerId: "someone-else",
+      agent: new ScriptedAgent(live),
+      input: runInput(threadId, "r-1"),
+    })
+    live.next({ type: EventType.RUN_STARTED, threadId, runId: "r-1" } as BaseEvent)
+    expect(await lastValueFrom(runner.connect({ threadId, ownerId }).pipe(toArray()))).toEqual(
+      EVENTS,
+    )
+    // Without the owner the check says "not running" for every caller, which
+    // would replay the same events here for the wrong reason.
+    expect(isRunning.mock.calls).toEqual([[{ threadId, ownerId }]])
+    live.complete()
   })
 })
 

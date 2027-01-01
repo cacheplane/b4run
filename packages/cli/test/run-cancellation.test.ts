@@ -2,7 +2,7 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises"
 import { createRequire } from "node:module"
 import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
-import { afterEach, describe, expect, it } from "vitest"
+import { afterEach, describe, expect, it, vi } from "vitest"
 import { createRuntimeFetchHandler } from "../src/lib/dev/runtime-fetch-handler.ts"
 import { createStandaloneNativeHandler } from "./helpers/standalone-native.ts"
 
@@ -419,19 +419,20 @@ describe("Exact Run cancellation", () => {
     },
     30_000,
   )
-  it("close releases the wait while draining hard-abort-ignoring work", async () => {
+  it("close releases the wait, then stops waiting for hard-abort-ignoring work", async () => {
+    const errors = vi.spyOn(console, "error").mockImplementation(() => {})
+    cleanup.push(() => errors.mockRestore())
+    // `setupBlockingRoute` releases the route in cleanup, never before.
     const f = await setupBlockingRoute()
     const { response } = await start(f, "wait", "/opaque#graph")
-    let closed = false
-    const closing = f.handler.close().then(() => {
-      closed = true
-    })
+    const closing = f.handler.close()
     expect((await response).status).toBe(503)
-    await new Promise((resolve) => setTimeout(resolve, 400))
-    expect(closed).toBe(false)
-    await f.releaseRoute()
     await closing
-    expect(closed).toBe(true)
+    expect(errors.mock.calls.flat()).toEqual([
+      expect.stringMatching(
+        /^B4\.run route did not stop within the shutdown limit .* route=\/opaque#graph$/,
+      ),
+    ])
   }, 30_000)
 })
 describe("Native AG-UI", () => {

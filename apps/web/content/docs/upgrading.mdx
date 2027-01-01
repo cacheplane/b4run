@@ -16,13 +16,23 @@ the hook if you need it for an audit. Threads saved by earlier versions aren't
 rewritten. Agent Protocol runs still [don't call the
 hook](/docs/middleware#where-the-hook-doesnt-run).
 
+This includes `agent` routes that export [their own compiled graph or plain
+function](/docs/middleware#your-own-graph-or-function). On the default storage, a
+compiled graph's run never called the hook before. It does now, so check that your
+hook handles those routes, for example by looking at `routeId`. Whatever the hook
+decides, an app with an `after` hook now holds these graphs' steps in memory from
+the first assistant text that calls no tools until the run ends: thread reads and
+`/threads/:thread_id/stream` show nothing new until then, and a killed process
+loses those steps, including the record of tools that already ran. A graph with its
+own checkpointer still keeps its own answer.
+
 ## Failed and parallel tool calls (unreleased)
 
 No action is needed unless a client or test relied on the old behavior.
 
 - The model reads the comment on a tool's input field.
 - A call whose input fails the tool's schema now gets a live result, the same as
-  a tool that throws. Through 0.15.19 that call stayed open on the stream.
+  a tool that throws. Through 0.15.20 that call stayed open on the stream.
 - After an Agent Protocol Run, a call that failed either way is marked failed in
   the thread's activity and in the AG-UI snapshot. Its `custom` frame has
   `status: "error"`, and the journal records `tool-error` where it used to record

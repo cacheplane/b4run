@@ -183,6 +183,25 @@ describe("B4HttpAgent responseSchema", () => {
   })
 })
 
+describe("B4HttpAgent under CopilotKit", () => {
+  // CopilotKit 1.82.0+ adds this key to every run, and a B4 route refuses a key it doesn't allow.
+  const forwardedProps = { __copilotkitRequestId: "request-1" }
+
+  it("leaves CopilotKit's own request id out of the run", () => {
+    const body = new RunBodyProbe({ url: URL }).body({ ...runInput, forwardedProps })
+    expect(body).toEqual({ ...runInput, forwardedProps: {} })
+  })
+
+  it("keeps every other key, on a clone with a responseSchema too", () => {
+    const agent = new RunBodyProbe({ responseSchema, url: URL }).clone() as RunBodyProbe
+    const body = agent.body({
+      ...runInput,
+      forwardedProps: { ...forwardedProps, toolChoice: "auto" },
+    })
+    expect(body.forwardedProps).toEqual({ responseSchema, toolChoice: "auto" })
+  })
+})
+
 it("recognizes an accepted native submission on a cloned agent without posting again", async () => {
   const threadId = "8845b2ef-c491-4b45-97ca-7a9086241f61"
   const runId = "2155e41a-571e-430f-8e67-ea65e21b5094"

@@ -41,6 +41,7 @@ import {
   type LiveExecution,
   retireSupersededControls,
   staleOwnership,
+  thrownMatches,
 } from "./ownership.js"
 import {
   isPermissionService,
@@ -49,7 +50,13 @@ import {
   retirePermissionPause,
 } from "./permissions.js"
 import { finishRollback, prepareRollback } from "./rollback.js"
-import { type FailedRun, failedRun, logLostRun, logRunFailure } from "./run-failure-log.js"
+import {
+  type FailedRun,
+  failedRun,
+  logLostRun,
+  logRunFailure,
+  logStuckRoute,
+} from "./run-failure-log.js"
 import { authorizeInheritedAgents } from "./state.js"
 import {
   closeRuntimeAdmission,
@@ -59,6 +66,9 @@ import {
 } from "./storage-host.js"
 
 import { createWebhookWorker, putSettledRun } from "./webhooks.js"
+
+/** How long a route has to return once shutdown has aborted its signal. */
+const DEFAULT_UNWIND_MS = 5_000
 
 type StopReason = "user_stop" | "client_disconnect" | "server_shutdown" | "deadline"
 
@@ -285,6 +295,9 @@ export interface ExecutionHostOptions {
     readonly store: RuntimeStore
     readonly signal: AbortSignal
     readonly stopSignal: AbortSignal
+    /** Aborts when shutdown stops waiting for this call. Its Run is settled
+     * without it, so whatever it still holds for the Run must be let go. */
+    readonly abandoned: AbortSignal
   }) => Promise<RunWaitResponse>
   readonly clock?: ExecutionClock
 }
@@ -302,7 +315,9 @@ export interface ExecutionHost {
     result: AdmissionResult,
     signal: AbortSignal,
   ): Promise<{ readonly closed: Promise<void>; dispose(): void }>
-  close(options?: { readonly drainMs: number }): Promise<void>
+  /** Wait `drainMs` for running work, abort it, then wait `unwindMs` more for
+   * routes to return. A route that still has not is abandoned. */
+  close(options?: { readonly drainMs: number; readonly unwindMs?: number }): Promise<void>
 }
 /** Staged shared execution service. It does not activate HTTP/AG-UI bindings or
  * infer execution ownership from transports, registries or an empty live map. */
@@ -666,8 +681,31 @@ export function createExecutionHost(options: ExecutionHostOptions): ExecutionHos
       }
       const run = selected,
         controller = new AbortController(),
-        stopController = new AbortController()
+        stopController = new AbortController(),
+        abandonment = new AbortController()
       const key = run.run.run_id
+      let invoking = true
+      // Rejecting with the abort reason settles the Run as any cut Run is.
+      const abandoned = new Promise<never>((_, reject) => {
+        abandonment.signal.addEventListener("abort", () => reject(controller.signal.reason), {
+          once: true,
+        })
+      })
+      abandoned.catch(() => {})
+      // The lease outlives the settlement by the steps in between. An abandoned
+      // route still running then must not append after the terminal event. The
+      // callback holds the Thread lock, so a write is either before both or refused.
+      const routeStore: RuntimeStore = {
+        ...lease.store,
+        transaction: (callback) =>
+          lease.store.transaction((tx) => {
+            if (abandonment.signal.aborted)
+              throw Object.assign(new Error("Route was abandoned at shutdown"), {
+                code: "stale_fence",
+              })
+            return callback(tx)
+          }),
+      }
       let heartbeating: Promise<void> | undefined
       const heartbeat = clock.setInterval(() => {
         if (heartbeating) return
@@ -707,11 +745,18 @@ export function createExecutionHost(options: ExecutionHostOptions): ExecutionHos
       const work = Promise.resolve()
         .then(async () => {
           try {
-            const rawResult = await options.invoke({
-              run,
-              store: lease.store,
-              signal: controller.signal,
-              stopSignal: stopController.signal,
+            // Once abandoned, the route's own late outcome has no reader.
+            const rawResult = await Promise.race([
+              options.invoke({
+                run,
+                store: routeStore,
+                signal: controller.signal,
+                stopSignal: stopController.signal,
+                abandoned: abandonment.signal,
+              }),
+              abandoned,
+            ]).finally(() => {
+              invoking = false
             })
             // Validate route output before writing any terminal facts. Keep
             // arbitrary exceptions, object contents and stack traces private.
@@ -749,7 +794,7 @@ export function createExecutionHost(options: ExecutionHostOptions): ExecutionHos
                 const observedHardAbort =
                   controller.signal.aborted &&
                   (error === controller.signal.reason ||
-                    (error instanceof Error && error.name === "AbortError"))
+                    thrownMatches(() => error instanceof Error && error.name === "AbortError"))
                 const reason =
                   isCooperativeStop(error) && stopController.signal.aborted
                     ? (hardReason ?? stopped.get(key))
@@ -770,7 +815,9 @@ export function createExecutionHost(options: ExecutionHostOptions): ExecutionHos
                         status: "error",
                         // The graph finished, so its checkpoint can start the
                         // next turn like any completed one.
-                        reason: error instanceof AnsweredRunError ? "completed" : "execution_error",
+                        reason: thrownMatches(() => error instanceof AnsweredRunError)
+                          ? "completed"
+                          : "execution_error",
                         ...(error === serializationFailure
                           ? {
                               result: {
@@ -831,7 +878,18 @@ export function createExecutionHost(options: ExecutionHostOptions): ExecutionHos
           live.delete(key)
           stopped.delete(key)
         })
-      live.set(key, { lease, controller, stopController, work })
+      live.set(key, {
+        lease,
+        controller,
+        stopController,
+        work,
+        identity: failedRun(threadId, run),
+        abandon() {
+          if (!invoking) return false
+          abandonment.abort()
+          return true
+        },
+      })
     }
     if (target) return
     await callbacks?.poll()
@@ -1118,8 +1176,10 @@ export function createExecutionHost(options: ExecutionHostOptions): ExecutionHos
     close(configuration) {
       if (closing) return closing
       const drainMs = configuration?.drainMs ?? 0
-      if (!Number.isSafeInteger(drainMs) || drainMs < 0)
-        return Promise.reject(new Error("Shutdown drain budget must be a nonnegative integer"))
+      const unwindMs = configuration?.unwindMs ?? DEFAULT_UNWIND_MS
+      for (const budget of [drainMs, unwindMs])
+        if (!Number.isSafeInteger(budget) || budget < 0)
+          return Promise.reject(new Error("Shutdown drain budget must be a nonnegative integer"))
       closed = true
       callbacks?.close()
       closeRuntimeAdmission(options.storage)
@@ -1172,8 +1232,21 @@ export function createExecutionHost(options: ExecutionHostOptions): ExecutionHos
             }
           }),
         )
-        for (const result of await Promise.allSettled(owned.map(([, entry]) => entry.work)))
-          if (result.status === "rejected") save(result.reason)
+        const unwound = Promise.allSettled(owned.map(([, entry]) => entry.work))
+        if (owned.length) {
+          let timer: unknown
+          await Promise.race([
+            unwound,
+            new Promise<void>((resolve) => {
+              timer = clock.setInterval(resolve, unwindMs)
+            }),
+          ])
+          clock.clearInterval(timer)
+          // A route that ignores its signal may never return. Its Run is settled
+          // now, while this process still owns it and can record how it ended.
+          for (const [, entry] of owned) if (entry.abandon()) logStuckRoute(entry.identity)
+        }
+        for (const result of await unwound) if (result.status === "rejected") save(result.reason)
         for (const result of await Promise.allSettled([...finalizing.values()]))
           if (result.status === "rejected") save(result.reason)
         for (const error of failures.splice(0)) save(error)

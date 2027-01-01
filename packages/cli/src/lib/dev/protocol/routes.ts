@@ -558,7 +558,7 @@ export function createProtocolRoutes(boot: Omit<ProtocolBoot, "protocolLimits">)
         )
       }
     },
-    async close(drainMs: number) {
+    async close(drainMs: number, unwindMs: number) {
       closed = true
       const active = await ready?.catch(() => undefined)
       ready = undefined
@@ -568,7 +568,7 @@ export function createProtocolRoutes(boot: Omit<ProtocolBoot, "protocolLimits">)
       pendingStorage = active.services.storage
       await runShutdownSteps(
         () => active.services.admission.close(),
-        () => active.services.execution.close({ drainMs }),
+        () => active.services.execution.close({ drainMs, unwindMs }),
         () => active.teardown?.close(),
         () => drainNativeResponses(active.services.storage),
         () => drainProtocolStreams(active.services.storage),
