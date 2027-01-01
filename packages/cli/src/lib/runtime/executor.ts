@@ -692,6 +692,20 @@ export function createExecutionHost(options: ExecutionHostOptions): ExecutionHos
         })
       })
       abandoned.catch(() => {})
+      // The lease outlives the settlement by the steps in between. An abandoned
+      // route still running then must not append after the terminal event. The
+      // callback holds the Thread lock, so a write is either before both or refused.
+      const routeStore: RuntimeStore = {
+        ...lease.store,
+        transaction: (callback) =>
+          lease.store.transaction((tx) => {
+            if (abandonment.signal.aborted)
+              throw Object.assign(new Error("Route was abandoned at shutdown"), {
+                code: "stale_fence",
+              })
+            return callback(tx)
+          }),
+      }
       let heartbeating: Promise<void> | undefined
       const heartbeat = clock.setInterval(() => {
         if (heartbeating) return
@@ -731,12 +745,11 @@ export function createExecutionHost(options: ExecutionHostOptions): ExecutionHos
       const work = Promise.resolve()
         .then(async () => {
           try {
-            // Once abandoned, the route's own late outcome has no reader, and
-            // the released lease below refuses its late writes.
+            // Once abandoned, the route's own late outcome has no reader.
             const rawResult = await Promise.race([
               options.invoke({
                 run,
-                store: lease.store,
+                store: routeStore,
                 signal: controller.signal,
                 stopSignal: stopController.signal,
                 abandoned: abandonment.signal,
@@ -783,7 +796,7 @@ export function createExecutionHost(options: ExecutionHostOptions): ExecutionHos
                   (error === controller.signal.reason ||
                     thrownMatches(() => error instanceof Error && error.name === "AbortError"))
                 const reason =
-                  stopController.signal.aborted && thrownMatches(() => isCooperativeStop(error))
+                  isCooperativeStop(error) && stopController.signal.aborted
                     ? (hardReason ?? stopped.get(key))
                     : observedHardAbort
                       ? hardReason

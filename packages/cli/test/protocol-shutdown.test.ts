@@ -947,3 +947,51 @@ it(
   },
   budget,
 )
+it(
+  "refuses a route's writes from the moment it is abandoned, before its lease is released",
+  async () => {
+    const f = await fixture()
+    cleanups.push(() => f.close())
+    const accepted = await f.admit(body({ on_completion: "keep" }))
+    const errors = vi.spyOn(console, "error").mockImplementation(() => {})
+    cleanups.push(async () => errors.mockRestore())
+    const entered = barrier()
+    let late: Promise<unknown> | undefined
+    const host = createExecutionHost({
+      ...f.authority,
+      async invoke({ run, store, abandoned }) {
+        // Queued ahead of the settlement, so the lease is certainly still held.
+        abandoned.addEventListener("abort", () => {
+          late = store
+            .transaction((tx) =>
+              tx.journal.append({
+                namespace: [],
+                ownerRunId: run.run.run_id,
+                event: {
+                  type: "event",
+                  method: "custom",
+                  params: {
+                    namespace: [],
+                    timestamp: Date.now(),
+                    data: { name: "late", payload: null },
+                  },
+                },
+              }),
+            )
+            .then(
+              () => "written",
+              (error) => error,
+            )
+        })
+        entered.release()
+        return await new Promise<never>(() => {})
+      },
+    })
+    await host.tick()
+    await entered.promise
+    await host.close({ drainMs: 0, unwindMs: 0 })
+    expect(await late).toMatchObject({ code: "stale_fence" })
+    expect((await f.snapshot(accepted.threadId)).runs[0]?.metadata.reason).toBe("server_shutdown")
+  },
+  budget,
+)

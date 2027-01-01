@@ -381,7 +381,9 @@ const AP_ATTACH_MAX_VIEWERS = 16
 
 export async function createRuntimeFetchHandler(
   options: StartRuntimeServerOptions & {
-    /** Internal/test hook: override the close() drain deadline (default 30s). */
+    /** Internal/test hook: override the close() drain deadline (default 30s).
+     * A route cut off when it passes then has half as long again to return, at
+     * most 5s. */
     readonly drainDeadlineMs?: number
     /** Set by the Node adapter, never inferred from the storage provider. */
     readonly nodeLifetime?: boolean
