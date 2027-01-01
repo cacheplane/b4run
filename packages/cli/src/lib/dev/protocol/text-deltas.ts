@@ -1,4 +1,7 @@
 import type { B4AgentStreamChunk } from "@b4run/ag-ui"
+import { isCooperativeStop } from "@b4run/sdk"
+
+const batchSize = 32
 
 type Token = { type: "token"; data: string; messageId?: string }
 
@@ -12,6 +15,8 @@ function isText(chunk: B4AgentStreamChunk): chunk is Token {
 // producer to send another token before making the buffered prefix visible.
 export async function* groupRunText(source: AsyncIterable<B4AgentStreamChunk>) {
   const reader = source[Symbol.asyncIterator]()
+  let opening = batchSize
+  let messageId: string | undefined
   let pending: ReturnType<typeof reader.next> | undefined
   try {
     for (;;) {
@@ -20,6 +25,17 @@ export async function* groupRunText(source: AsyncIterable<B4AgentStreamChunk>) {
       if (item.done) return
       const first = item.value
       if (!isText(first)) {
+        if (first.type === "message_end") opening = batchSize
+        yield first
+        continue
+      }
+      // Let a subscriber see and interrupt the opening before reading ahead.
+      if (messageId !== first.messageId) {
+        messageId = first.messageId
+        opening = batchSize
+      }
+      if (opening > 0) {
+        opening--
         yield first
         continue
       }
@@ -29,7 +45,7 @@ export async function* groupRunText(source: AsyncIterable<B4AgentStreamChunk>) {
         timer = setTimeout(() => resolve(null), 16)
       })
       try {
-        for (let count = 1; count < 32 && text.length < 4096; count++) {
+        for (let count = 1; count < batchSize && text.length < 4096; count++) {
           pending = reader.next()
           const next = await Promise.race([pending, deadline])
           // Keep the single outstanding read across a flush or a message boundary.
@@ -40,7 +56,8 @@ export async function* groupRunText(source: AsyncIterable<B4AgentStreamChunk>) {
           pending = undefined
         }
       } catch (error) {
-        yield { ...first, data: text }
+        // Stop retains only text the journal has already exposed.
+        if (!isCooperativeStop(error)) yield { ...first, data: text }
         throw error
       } finally {
         clearTimeout(timer)

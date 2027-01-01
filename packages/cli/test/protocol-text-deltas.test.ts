@@ -1,3 +1,4 @@
+import { CooperativeStopError } from "@b4run/sdk"
 import { expect, it } from "vitest"
 import { groupRunText } from "../src/lib/dev/protocol/text-deltas.ts"
 
@@ -20,7 +21,7 @@ it("limits durable writes for an already buffered reply and preserves message bo
   }
   const chunks = []
   for await (const chunk of groupRunText(source())) {
-    if (chunks.length === 0) expect(read).toBeLessThanOrEqual(32)
+    if (chunks.length < 32) expect(read).toBe(chunks.length + 1)
     chunks.push(chunk)
   }
   expect(chunks.slice(-3)).toEqual([
@@ -30,7 +31,7 @@ it("limits durable writes for an already buffered reply and preserves message bo
   ])
   const deltas = chunks.slice(0, -3)
   expect(deltas.map((c) => c.data).join("")).toBe("0123456789".repeat(51) + "01")
-  expect(deltas.length).toBeLessThan(40)
+  expect(deltas.length).toBeLessThan(64)
 })
 
 it("publishes before the next token arrives and flushes the prefix before a producer error", async () => {
@@ -39,6 +40,7 @@ it("publishes before the next token arrives and flushes the prefix before a prod
     release = resolve
   })
   async function* source() {
+    for (let i = 0; i < 32; i++) yield token(".")
     yield token("first")
     yield token(" gap")
     await gate
@@ -46,6 +48,7 @@ it("publishes before the next token arrives and flushes the prefix before a prod
     throw new Error("interrupted")
   }
   const chunks = groupRunText(source())
+  for (let i = 0; i < 32; i++) expect((await chunks.next()).value).toEqual(token("."))
   let text = ""
   try {
     while (text !== "first gap") {
@@ -58,4 +61,15 @@ it("publishes before the next token arrives and flushes the prefix before a prod
   }
   expect(await chunks.next()).toEqual({ done: false, value: token(" last") })
   await expect(chunks.next()).rejects.toThrow("interrupted")
+})
+
+it("keeps the already published prefix on cooperative Stop without flushing the pending tail", async () => {
+  async function* source() {
+    for (let i = 0; i < 32; i++) yield token("x")
+    yield token("pending")
+    throw new CooperativeStopError()
+  }
+  const chunks = groupRunText(source())
+  for (let i = 0; i < 32; i++) expect((await chunks.next()).value).toEqual(token("x"))
+  await expect(chunks.next()).rejects.toThrow(CooperativeStopError)
 })
