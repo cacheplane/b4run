@@ -716,12 +716,27 @@ importers:
       '@copilotkit/angular':
         specifier: 0.6.0
         version: 0.6.0(652789fb88714c09d53f7d4b4f59b69f)
+      '@copilotkit/core':
+        specifier: 1.84.1
+        version: 1.84.1(@ag-ui/core@1.0.2(zod@4.6.6))(zod@4.6.6)
+      '@copilotkit/mcp-apps-renderer':
+        specifier: 1.84.1
+        version: 1.84.1(@ag-ui/client@1.0.2)(@ag-ui/core@1.0.2(zod@4.6.6))(@cfworker/json-schema@4.1.1)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(zod@4.6.6)
       '@copilotkit/react-core':
         specifier: 1.84.1
         version: 1.84.1(@cfworker/json-schema@4.1.1)(@types/mdast@4.0.4)(@types/react-dom@19.2.4(@types/react@19.2.18))(@types/react@19.2.18)(micromark-util-types@2.0.2)(micromark@4.0.2)(react-dom@19.2.8(react@19.2.8))(react-is@18.3.1)(react@19.2.8)(redux@5.0.1)(zod@4.6.6)
       '@copilotkit/runtime':
         specifier: 1.84.1
         version: 1.84.1(2a9116b972cab35a96bff9eb85f90969)
+      '@copilotkit/shared':
+        specifier: 1.84.1
+        version: 1.84.1(@ag-ui/core@1.0.2(zod@4.6.6))
+      '@copilotkit/web-components':
+        specifier: 1.84.1
+        version: 1.84.1(lit@3.3.3)
+      '@copilotkit/web-inspector':
+        specifier: 1.84.1
+        version: 1.84.1(@ag-ui/core@1.0.2(zod@4.6.6))(zod@4.6.6)
       '@testing-library/dom':
         specifier: 10.4.1
         version: 10.4.1
@@ -13063,7 +13078,7 @@ snapshots:
     dependencies:
       '@ag-ui/client': 1.0.2
       '@copilotkit/shared': 1.84.1(@ag-ui/core@1.0.2(zod@4.6.6))
-      '@modelcontextprotocol/ext-apps': 1.7.5(@modelcontextprotocol/sdk@1.32.0(@cfworker/json-schema@4.1.1)(zod@4.6.6))(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(zod@4.6.6)
+      '@modelcontextprotocol/ext-apps': 1.7.5(@modelcontextprotocol/sdk@1.32.0(zod@4.6.6))(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(zod@4.6.6)
       '@modelcontextprotocol/sdk': 1.32.0(@cfworker/json-schema@4.1.1)(zod@4.6.6)
       zod: 4.6.6
     transitivePeerDependencies:
@@ -14313,7 +14328,7 @@ snapshots:
       - bufferutil
       - utf-8-validate
 
-  '@modelcontextprotocol/ext-apps@1.7.5(@modelcontextprotocol/sdk@1.32.0(@cfworker/json-schema@4.1.1)(zod@4.6.6))(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(zod@4.6.6)':
+  '@modelcontextprotocol/ext-apps@1.7.5(@modelcontextprotocol/sdk@1.32.0(zod@4.6.6))(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(zod@4.6.6)':
     dependencies:
       '@modelcontextprotocol/sdk': 1.32.0(@cfworker/json-schema@4.1.1)(zod@4.6.6)
       '@standard-schema/spec': 1.1.0

@@ -865,11 +865,35 @@ describe("dependency security graph invariants", () => {
     ).toBe("1.0.2")
   })
 
+  // CopilotKit 1.85.0 and later bring in `@a2ui/web_core` 0.15.0, which calls a
+  // Zod 3 internal as it loads and throws on the Zod 4 our override resolves.
+  // `@copilotkit/angular` and the channels packages take CopilotKit's own
+  // packages by caret range, so a fresh resolution can add that second tree next
+  // to the pinned one. The exact pins in packages/ag-ui keep the ranges on 1.84.1.
   it("contains only CopilotKit 1.84.1 package identities", () => {
     const workspace = readWorkspace()
-    for (const name of ["@copilotkit/react-core", "@copilotkit/runtime"] as const) {
-      expect(packageVersions(workspace, name)).toEqual(["1.84.1"])
+    const agUiManifestPath = "packages/ag-ui/package.json"
+    const agUiManifest = parseJsonRecord(
+      readFileSync(resolve(repositoryRoot, agUiManifestPath), "utf8"),
+      agUiManifestPath,
+    )
+    const pins = requireStringMap(
+      agUiManifest.devDependencies,
+      `${agUiManifestPath}.devDependencies`,
+    )
+    for (const name of [
+      "@copilotkit/core",
+      "@copilotkit/mcp-apps-renderer",
+      "@copilotkit/react-core",
+      "@copilotkit/runtime",
+      "@copilotkit/shared",
+      "@copilotkit/web-components",
+      "@copilotkit/web-inspector",
+    ] as const) {
+      expect(pins[name], name).toBe("1.84.1")
+      expect(packageVersions(workspace, name), name).toEqual(["1.84.1"])
     }
+    expect(packageVersions(workspace, "@a2ui/web_core")).toEqual(["0.10.4"])
   })
 
   it("keeps direct AG-UI on 1.0.2 and confines the legacy 0.0.59 to CopilotKit channels", () => {
