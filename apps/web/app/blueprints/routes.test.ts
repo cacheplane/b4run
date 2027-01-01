@@ -47,6 +47,7 @@ describe("/blueprints/[name].md", () => {
     )
     expect(text).toContain("src/app/hello/")
     expect(text).not.toContain("(public)")
+    expect(text).not.toContain("0.10.0")
     expect(text).not.toContain("0.11.0")
     expect(text).not.toContain("89b95af3eb660fda8a45b2b5527da6bf8a29ea8d")
     expect(text).not.toContain("bfaf0c2b3030eebb572703c8f70f0e063593b1fa")

@@ -154,5 +154,5 @@ publication checks belong to the repository's
 The published blueprint installs this app from source commit
 `f18a394f0a95431d4e0d60563fd177f7c6c5f8c2` with published B4 0.15.19 packages.
 Use this checkout's built packages while contributing. Do not combine this source
-with older published B4 packages. Maintainers verify a copied app against packed
+with published B4 packages older than the blueprint's pin. Maintainers verify a copied app against packed
 packages with `pnpm code-fixer:consumer --packed`.

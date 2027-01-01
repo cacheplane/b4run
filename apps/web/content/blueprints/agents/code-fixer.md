@@ -8,7 +8,7 @@ source: official
 
 # Code-fixer agent
 
-You are a coding agent installing the qualified code-fixer example as ordinary
+You are a coding agent installing the pinned code-fixer example as ordinary
 B4.run application files. `b4 add code-fixer` prints this guide; it does not
 install dependencies or run the application. Apply it within the user's requested
 installation scope.
@@ -29,8 +29,9 @@ and package versions. Read the destination's contributor instructions. Look for
 `// b4-blueprint: code-fixer@1` in `src/app/fix/index.ts` and previous installation
 notes. Compare files against recorded hashes before changing a previous install;
 preserve user edits and do not silently reinstall. If the notes name an earlier
-source commit, tell the user that its approval is not tied to a recorded fix, and
-offer this version as an update.
+source commit, or if `src/review/bundle.ts` is absent, tell the user that the
+installed approval is not tied to a recorded fix, and offer this version as an
+update.
 
 Prefer a separate sibling app for an existing project. Sandbox providers,
 permissions, and durable storage are app-global. Reuse an existing app only when
@@ -131,7 +132,7 @@ allowlist; if an existing app's Docker context conflicts, use a sibling app.
    non-B4 dependency versions where dependencies are added. Skip `@biomejs/biome`,
    which serves only the omitted `lint` command. Resolve incompatible existing
    requirements through a sibling app, never by silently deleting overrides or
-   mixing unqualified B4 versions. Do not copy `workspace:*` specifiers.
+   mixing B4 versions. Do not copy `workspace:*` specifiers.
 2. Use the example's `tsconfig.json` as the app's compiler configuration. It does
    not extend a shared package. Preserve its include list,
    `allowImportingTsExtensions`, `exactOptionalPropertyTypes`, NodeNext imports,
