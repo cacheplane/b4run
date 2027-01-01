@@ -1,3 +1,4 @@
+import { BUILT_IN_TOOL_NAMES } from "@b4run/core"
 import { describe, expect, it } from "vitest"
 import { buildStub, STUB_PREVIEW_MAX_CHARS } from "../src/offload/stub.js"
 
@@ -17,6 +18,22 @@ describe("buildStub", () => {
     expect(stub).toContain("line 10")
     expect(stub).not.toContain("line 11")
     expect(stub).toContain("readFile")
+  })
+
+  it("names readFile only for an agent that has it", () => {
+    const args = {
+      content: "x".repeat(50),
+      relPath: "tool-outputs/x.txt",
+      previewLines: 10,
+      thresholdChars: 10,
+    }
+    const unchanged = buildStub(args)
+    expect(unchanged).toMatch(/Read the full output with the readFile tool at the path above\.\]$/)
+    expect(buildStub({ ...args, toolNames: new Set(["search", "readFile"]) })).toBe(unchanged)
+
+    const without = buildStub({ ...args, toolNames: new Set(["search"]) })
+    expect(without).toContain("The rest of this output is not available to you.")
+    for (const name of BUILT_IN_TOOL_NAMES) expect(without).not.toContain(name)
   })
 
   it("shows all lines when content has fewer than previewLines", () => {

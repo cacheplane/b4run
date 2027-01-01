@@ -7,7 +7,13 @@ const MEMORY_HEADER = `# Memory
 The block below is the live contents of \`workspace/AGENTS.md\`, re-read on every turn. This IS your persistent memory — do NOT re-read this file with any tool; the content here is always current. Update it by calling \`writeFile({ path: "AGENTS.md", content: "..." })\` when you learn something worth remembering.
 
 ---`
-/** For an agent without `writeFile`: the same content, with no way to update it named. */
+/** For an agent that can edit files but not write them whole. */
+const MEMORY_HEADER_WITH_EDIT = `# Memory
+
+The block below is the live contents of \`workspace/AGENTS.md\`, re-read on every turn. This IS your persistent memory — do NOT re-read this file with any tool; the content here is always current. Update it by calling \`editFile({ path: "AGENTS.md", oldText: "...", newText: "..." })\` when you learn something worth remembering.
+
+---`
+/** For an agent with neither: the same content, with no way to update it named. */
 const MEMORY_HEADER_WITHOUT_WRITE = `# Memory
 
 The block below is the live contents of \`workspace/AGENTS.md\`, re-read on every turn. Do NOT re-read this file with any tool; the content here is always current.
@@ -54,7 +60,11 @@ export function createAgentsMdMarker(): CapabilityMarker {
         promptFragment: {
           ...fragment(MEMORY_HEADER),
           namesTools: ["writeFile"],
-          withoutTools: fragment(MEMORY_HEADER_WITHOUT_WRITE),
+          withoutTools: {
+            ...fragment(MEMORY_HEADER_WITH_EDIT),
+            namesTools: ["editFile"],
+            withoutTools: fragment(MEMORY_HEADER_WITHOUT_WRITE),
+          },
         },
       }
     },

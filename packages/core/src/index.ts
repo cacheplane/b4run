@@ -34,6 +34,8 @@ export {
   isClientToolCallEnvelope,
   MissingClientToolRecorderError,
 } from "./capabilities/client-tools.js"
+export type { ToolAware, ToolAwareText } from "./capabilities/fit-to-tools.js"
+export { fitToTools, textForTools } from "./capabilities/fit-to-tools.js"
 export type {
   MemorySupersedeDetail,
   SubagentGateRequest,
@@ -45,7 +47,6 @@ export {
   wrapToolWithApproval,
   wrapToolWithConstraint,
 } from "./capabilities/permission-gate.js"
-export { promptFragmentForTools } from "./capabilities/prompt-fragment-tools.js"
 export type {
   AppliedContribution,
   ApplyResult,

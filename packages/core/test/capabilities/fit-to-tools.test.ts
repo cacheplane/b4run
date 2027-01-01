@@ -2,6 +2,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
 import { afterEach, beforeEach, describe, expect, it } from "vitest"
+import { z } from "zod"
 import type {
   CapabilityMarker,
   CapabilityMarkerContext,
@@ -11,7 +12,7 @@ import type {
 import * as core from "../../src/index.ts"
 import { nodeMarkerFs } from "../../src/node-marker-fs.ts"
 
-const { BUILT_IN_TOOL_NAMES, promptFragmentForTools } = core
+const { BUILT_IN_TOOL_NAMES, fitToTools, textForTools } = core
 
 /** Every built-in capability: the package exports each as `create<Name>Marker`. */
 const MARKERS = Object.entries(core)
@@ -76,7 +77,7 @@ const todos = [{ content: "Find the source", status: "pending" }]
 
 /** The text an agent with these tools gets, from both renderers. */
 async function textFor(fragment: PromptFragment | undefined, tools: Iterable<string>) {
-  const fitted = fragment && promptFragmentForTools(fragment, new Set(tools))
+  const fitted = fragment && fitToTools(fragment, new Set(tools))
   if (!fitted) return ""
   return [fitted.render({ todos }), await fitted.renderAsync?.({ todos })]
     .filter(Boolean)
@@ -86,14 +87,23 @@ async function textFor(fragment: PromptFragment | undefined, tools: Iterable<str
 /** Known tool names in the text, plus anything written as a call, `name(`. */
 function toolsNamedIn(text: string, known: Iterable<string>): string[] {
   const calls = [...text.matchAll(/\b([A-Za-z_]\w*)\(/g)].map((match) => match[1] as string)
-  // "task" is also an ordinary word, so it only counts when written as code.
+  // These are also ordinary words, so they only count when written as code.
+  const words = ["task", "recall", "remember"]
   const names = [...known].filter((name) =>
-    new RegExp(name === "task" ? "`task\\b" : `\\b${name}\\b`).test(text),
+    new RegExp(words.includes(name) ? `\`${name}\\b` : `\\b${name}\\b`).test(text),
   )
   return [...new Set([...calls, ...names])].sort()
 }
 
-describe("every built-in capability's prompt text", () => {
+/** All the tools, none, each one alone, and all but each one. */
+const toolSetsOver = (all: ReadonlySet<string>) => [
+  all,
+  new Set<string>(),
+  ...[...all].map((name) => new Set([name])),
+  ...[...all].map((name) => new Set([...all].filter((other) => other !== name))),
+]
+
+describe("every built-in capability's text", () => {
   it("covers the capabilities the package exports", () => {
     expect(MARKERS.map(({ name }) => name).sort()).toEqual([
       "agents-md",
@@ -111,19 +121,35 @@ describe("every built-in capability's prompt text", () => {
     async (_name, marker) => {
       const { promptFragment, tools = [] } = await load(marker)
       const all = new Set([...BUILT_IN_TOOL_NAMES, ...tools.map(({ name }) => name)])
-      const toolSets = [
-        all,
-        new Set<string>(),
-        ...[...all].map((name) => new Set([name])),
-        ...[...all].map((name) => new Set([...all].filter((other) => other !== name))),
-      ]
-      for (const has of toolSets) {
+      for (const has of toolSetsOver(all)) {
         const named = toolsNamedIn(await textFor(promptFragment, has), all)
         expect(named.filter((name) => !has.has(name))).toEqual([])
       }
       // The full text says it names exactly the tools it names.
       const full = toolsNamedIn(await textFor(promptFragment, all), all)
       expect([...(promptFragment?.namesTools ?? [])].sort()).toEqual(full)
+    },
+  )
+
+  it.each(MARKERS.map((marker) => [marker.name, marker] as const))(
+    "%s describes each tool without naming one the agent lacks",
+    async (_name, marker) => {
+      const { tools = [] } = await load(marker)
+      const all = new Set([...BUILT_IN_TOOL_NAMES, ...tools.map(({ name }) => name)])
+      for (const tool of tools) {
+        const described = (has: ReadonlySet<string>) =>
+          tool.descriptionParts
+            ? textForTools(tool.descriptionParts, has)
+            : (tool.description ?? "")
+        // An agent with every tool gets the description the tool carries.
+        expect(described(all)).toBe(tool.description)
+        const schema = JSON.stringify(z.toJSONSchema(tool.schema as z.ZodType))
+        for (const others of toolSetsOver(all)) {
+          const has = new Set([...others, tool.name])
+          const named = toolsNamedIn(`${described(has)}\n${schema}`, all)
+          expect(named.filter((name) => !has.has(name))).toEqual([])
+        }
+      }
     },
   )
 })
@@ -143,7 +169,7 @@ describe("without the tool", () => {
 
   it("an empty plan adds nothing", async () => {
     const { promptFragment } = await load(core.createPlanningMarker())
-    const fitted = promptFragment && promptFragmentForTools(promptFragment, new Set())
+    const fitted = promptFragment && fitToTools(promptFragment, new Set())
     expect(fitted?.render({ todos: [] })).toBe("")
   })
 
@@ -158,6 +184,13 @@ describe("without the tool", () => {
     expect(text).not.toContain("Update it")
   })
 
+  it("workspace/AGENTS.md says how to update it with editFile alone", async () => {
+    const { promptFragment } = await load(core.createAgentsMdMarker())
+    const text = await textFor(promptFragment, ["editFile"])
+    expect(text).toContain('editFile({ path: "AGENTS.md"')
+    expect(text).toContain("House rule.")
+  })
+
   it("read-only AGENTS.md guidance is the same with and without tools", async () => {
     const text = await withNone(core.createAgentsMdMarker, { agentsMd: { writable: false } })
     expect(text).toContain("# Project guidance")
@@ -169,14 +202,14 @@ describe("without the tool", () => {
     const store = { search: async () => [{ id: "memory_1", content, updatedAt: "now" }] }
     context = { ...context, memory: { ...memory, store } as unknown as MemoryContext }
     const { promptFragment } = await load(core.createMemoryMarker())
-    const fitted = promptFragment && promptFragmentForTools(promptFragment, new Set())
+    const fitted = promptFragment && fitToTools(promptFragment, new Set())
     expect(fitted?.render({})).toContain("- memory_1: first")
     content = "second"
     expect(await fitted?.renderAsync?.({})).toContain("- memory_1: second")
   })
 })
 
-describe("promptFragmentForTools", () => {
+describe("fitToTools", () => {
   const fragment = (text: string, rest: Partial<PromptFragment> = {}): PromptFragment => ({
     placement: "after_user_prompt",
     render: () => text,
@@ -185,15 +218,15 @@ describe("promptFragmentForTools", () => {
 
   it("keeps a fragment that names no tools", () => {
     const plain = fragment("plain")
-    expect(promptFragmentForTools(plain, new Set())).toBe(plain)
+    expect(fitToTools(plain, new Set())).toBe(plain)
   })
 
   it("needs every named tool, and checks the replacement the same way", () => {
     const last = fragment("neither")
     const middle = fragment("b", { namesTools: ["b"], withoutTools: last })
     const first = fragment("a and b", { namesTools: ["a", "b"], withoutTools: middle })
-    expect(promptFragmentForTools(first, new Set(["a", "b"]))).toBe(first)
-    expect(promptFragmentForTools(first, new Set(["b"]))).toBe(middle)
-    expect(promptFragmentForTools(first, new Set(["a"]))).toBe(last)
+    expect(fitToTools(first, new Set(["a", "b"]))).toBe(first)
+    expect(fitToTools(first, new Set(["b"]))).toBe(middle)
+    expect(fitToTools(first, new Set(["a"]))).toBe(last)
   })
 })
