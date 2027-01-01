@@ -37,11 +37,13 @@ export default config({
   // Tool-output offloading. Results above the threshold are spilled to
   // workspace/tool-outputs/ and replaced in-context with a short stub. The
   // Workbench reads computeNavlog's and findRouteStations' results off the
-  // wire, so those two are never offloaded, however long the route.
+  // wire, so those two are never offloaded, however long the route. readDoc is
+  // how an agent reads a spilled result back, and the performance subagent,
+  // which has no readFile, uses only readDoc and lookupAirport.
   toolOutput: {
     offloadThresholdChars: 12000,
     previewLines: 10,
-    noOffloadTools: ["computeNavlog", "findRouteStations"],
+    noOffloadTools: ["computeNavlog", "findRouteStations", "readDoc", "lookupAirport"],
   },
 
   memory: {
