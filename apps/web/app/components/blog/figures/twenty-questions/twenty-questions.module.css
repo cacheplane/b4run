@@ -1,0 +1,79 @@
+.question {
+  margin: 0 0 var(--space-3);
+  color: var(--color-ink-muted);
+}
+
+.rows {
+  display: grid;
+  gap: var(--space-2);
+}
+.rows > * > span {
+  min-width: 0;
+}
+/* The note wraps under the text before it can push a phone's pane wide. */
+.rows > * {
+  flex-wrap: wrap;
+}
+
+/* Recorded values, each under its label. */
+.fields {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
+  line-height: var(--text-micro--line-height);
+}
+.fields dt {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  color: var(--color-ink-muted);
+}
+.fields dd {
+  margin: 0;
+}
+.fields > [data-changed] {
+  padding: var(--space-2);
+  border-radius: var(--radius-control);
+  background: var(--color-relay-tint);
+}
+.fields > [data-changed] * {
+  color: var(--color-relay-ink);
+}
+
+/* A request's size, as text and then as a bar on the scale both panes share. */
+.bar {
+  height: var(--space-2);
+  margin-top: var(--space-1);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-raised);
+}
+.bar > span {
+  display: block;
+  height: 100%;
+  border-radius: var(--radius-pill);
+  background: var(--color-ink-muted);
+}
+.label {
+  margin: 0 0 var(--space-2);
+  color: var(--color-ink-muted);
+}
+.fields + .label {
+  margin-top: var(--space-4);
+}
+.result {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
+  line-height: var(--text-micro--line-height);
+  white-space: pre-wrap;
+}
+.rest {
+  margin: var(--space-2) 0 0;
+}
+
+.verdict {
+  margin: var(--space-4) 0 0;
+  color: var(--color-ink);
+}

@@ -1,0 +1,182 @@
+{
+  "question": "Can I cycle to the lighthouse on Saturday?",
+  "messages": [
+    { "role": "user", "calls": [] },
+    { "role": "reasoning", "calls": [] },
+    { "role": "assistant", "calls": ["findRoute"] },
+    { "role": "tool", "calls": [] },
+    { "role": "assistant", "calls": ["getForecast"] },
+    { "role": "tool", "calls": [] },
+    { "role": "assistant", "calls": ["checkClosures"] },
+    { "role": "tool", "calls": [] },
+    { "role": "assistant", "calls": ["findTrain"] },
+    { "role": "tool", "calls": [] },
+    { "role": "assistant", "calls": [] }
+  ],
+  "merged": [
+    { "role": "user", "calls": [] },
+    { "role": "reasoning", "calls": [] },
+    { "role": "assistant", "calls": ["findRoute", "getForecast", "checkClosures", "findTrain"] },
+    { "role": "tool", "calls": [] },
+    { "role": "tool", "calls": [] },
+    { "role": "tool", "calls": [] },
+    { "role": "tool", "calls": [] },
+    { "role": "assistant", "calls": [] }
+  ],
+  "stock": [
+    { "kind": "question", "text": "Can I cycle to the lighthouse on Saturday?" },
+    { "kind": "reasoning", "text": "Thought for a few seconds" },
+    { "kind": "assistant", "text": "", "cards": ["findRoute"], "copyButton": false },
+    { "kind": "assistant", "text": "", "cards": ["getForecast"], "copyButton": false },
+    { "kind": "assistant", "text": "", "cards": ["checkClosures"], "copyButton": false },
+    { "kind": "assistant", "text": "", "cards": ["findTrain"], "copyButton": false },
+    {
+      "kind": "assistant",
+      "text": "Yes. It's 24 miles and dry. The river path is closed, so take the road, and catch the 18:40 train back.",
+      "cards": [],
+      "copyButton": true
+    }
+  ],
+  "without": {
+    "none": [
+      { "kind": "question", "text": "Can I cycle to the lighthouse on Saturday?" },
+      {
+        "kind": "assistant",
+        "text": "",
+        "cards": [],
+        "block": {
+          "summary": "Worked for <1s",
+          "meta": "· 5 steps",
+          "steps": [
+            "Show reasoning",
+            "Found a 24 mile route to the lighthouse",
+            "Checked the forecast for Saturday: dry, 11 mph wind",
+            "Found 1 closure: the river path",
+            "Found the last train back at 18:40"
+          ]
+        },
+        "copyButton": false
+      },
+      {
+        "kind": "assistant",
+        "text": "Yes. It's 24 miles and dry. The river path is closed, so take the road, and catch the 18:40 train back.",
+        "cards": [],
+        "copyButton": true
+      }
+    ],
+    "transformMessages": [
+      { "kind": "question", "text": "Can I cycle to the lighthouse on Saturday?" },
+      {
+        "kind": "assistant",
+        "text": "",
+        "cards": [],
+        "block": {
+          "summary": "Worked for <1s",
+          "meta": "· 5 steps",
+          "steps": [
+            "Show reasoning",
+            "Found a 24 mile route to the lighthouse",
+            "Checked the forecast for Saturday: dry, 11 mph wind",
+            "Found 1 closure: the river path",
+            "Found the last train back at 18:40"
+          ]
+        },
+        "copyButton": false
+      },
+      {
+        "kind": "assistant",
+        "text": "",
+        "cards": [],
+        "block": {
+          "summary": "Worked for <1s",
+          "meta": "· 5 steps",
+          "steps": [
+            "Show reasoning",
+            "Found a 24 mile route to the lighthouse",
+            "Checked the forecast for Saturday: dry, 11 mph wind",
+            "Found 1 closure: the river path",
+            "Found the last train back at 18:40"
+          ]
+        },
+        "copyButton": false
+      },
+      {
+        "kind": "assistant",
+        "text": "",
+        "cards": [],
+        "block": {
+          "summary": "Worked for <1s",
+          "meta": "· 5 steps",
+          "steps": [
+            "Show reasoning",
+            "Found a 24 mile route to the lighthouse",
+            "Checked the forecast for Saturday: dry, 11 mph wind",
+            "Found 1 closure: the river path",
+            "Found the last train back at 18:40"
+          ]
+        },
+        "copyButton": false
+      },
+      {
+        "kind": "assistant",
+        "text": "",
+        "cards": [],
+        "block": {
+          "summary": "Worked for <1s",
+          "meta": "· 5 steps",
+          "steps": [
+            "Show reasoning",
+            "Found a 24 mile route to the lighthouse",
+            "Checked the forecast for Saturday: dry, 11 mph wind",
+            "Found 1 closure: the river path",
+            "Found the last train back at 18:40"
+          ]
+        },
+        "copyButton": false
+      },
+      {
+        "kind": "assistant",
+        "text": "Yes. It's 24 miles and dry. The river path is closed, so take the road, and catch the 18:40 train back.",
+        "cards": [],
+        "copyButton": true
+      }
+    ],
+    "assistantMessage": [
+      { "kind": "question", "text": "Can I cycle to the lighthouse on Saturday?" },
+      { "kind": "assistant", "text": "", "cards": [], "copyButton": false },
+      {
+        "kind": "assistant",
+        "text": "Yes. It's 24 miles and dry. The river path is closed, so take the road, and catch the 18:40 train back.",
+        "cards": [],
+        "copyButton": true
+      }
+    ],
+    "reasoningMessage": [
+      { "kind": "question", "text": "Can I cycle to the lighthouse on Saturday?" },
+      { "kind": "reasoning", "text": "Thought for a few seconds" },
+      {
+        "kind": "assistant",
+        "text": "",
+        "cards": [],
+        "block": {
+          "summary": "Worked for <1s",
+          "meta": "· 5 steps",
+          "steps": [
+            "Show reasoning",
+            "Found a 24 mile route to the lighthouse",
+            "Checked the forecast for Saturday: dry, 11 mph wind",
+            "Found 1 closure: the river path",
+            "Found the last train back at 18:40"
+          ]
+        },
+        "copyButton": false
+      },
+      {
+        "kind": "assistant",
+        "text": "Yes. It's 24 miles and dry. The river path is closed, so take the road, and catch the 18:40 train back.",
+        "cards": [],
+        "copyButton": true
+      }
+    ]
+  }
+}

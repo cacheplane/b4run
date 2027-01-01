@@ -1,0 +1,45 @@
+/* The question above the panes, and the count or result below. */
+.line {
+  margin: 0 0 var(--space-4);
+}
+.label {
+  margin: 0 0 var(--space-2);
+  color: var(--color-ink-muted);
+}
+.result {
+  margin: var(--space-4) 0 0;
+}
+
+/* One chat: its rows in order, and the steps inside a block. */
+.rows,
+.steps {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rows {
+  gap: var(--space-2);
+}
+.steps {
+  gap: var(--space-1);
+  margin: var(--space-2) 0 0 var(--space-3);
+  padding-left: var(--space-3);
+  border-left: 1px solid var(--color-rule);
+}
+/* `ul` and `ol` outrank the article's own list spacing. */
+ol.rows > li,
+ul.steps > li {
+  margin: 0;
+}
+.kind,
+.count {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
+  line-height: var(--text-micro--line-height);
+}
+.count {
+  margin: var(--space-4) 0 0;
+  color: var(--color-ink-muted);
+}

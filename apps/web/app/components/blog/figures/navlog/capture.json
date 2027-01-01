@@ -1,0 +1,307 @@
+{
+  "packages": {
+    "@b4run/cli": "0.15.19",
+    "@b4run/core": "0.15.19",
+    "@b4run/langchain": "0.15.19",
+    "@b4run/sdk": "0.15.19",
+    "@b4run/testing": "0.15.19"
+  },
+  "now": "2026-10-10T12:30:00.000Z",
+  "turn": {
+    "input": "Plan KSTP to KRST at 4500 departing 1400Z in N738ZU (172N, 2400 RPM, 50 gal usable). Do not file it.",
+    "toolCalls": [
+      { "name": "readDoc", "args": { "path": "aircraft/c172n.md" } },
+      { "name": "recall", "args": { "query": "pilot aircraft overrides and preferences" } },
+      { "name": "resolveDeparture", "args": { "departure": "1400Z" } },
+      {
+        "name": "writeTodos",
+        "args": {
+          "todos": [
+            {
+              "content": "Read the aircraft baseline, recall the pilot's overrides, and parse the route, altitude and departure time",
+              "status": "completed"
+            },
+            {
+              "content": "Find the weather stations along the route and look up POH performance",
+              "status": "in_progress"
+            },
+            {
+              "content": "Compute the navlog and its forecast and save it to the workspace",
+              "status": "pending"
+            },
+            { "content": "Brief the pilot and file only on request", "status": "pending" }
+          ]
+        }
+      },
+      { "name": "lookupAirport", "args": { "id": "KSTP" } },
+      { "name": "lookupAirport", "args": { "id": "KRST" } },
+      {
+        "name": "findRouteStations",
+        "args": {
+          "waypoints": [{ "id": "KSTP", "kind": "airport" }, { "id": "KRST", "kind": "airport" }]
+        }
+      },
+      {
+        "name": "task",
+        "args": {
+          "subagent": "performance",
+          "input": "Performance for KSTP, KRST at 4500 ft, cruise 2400 RPM."
+        }
+      },
+      {
+        "name": "computeNavlog",
+        "args": {
+          "aircraft": { "tailNumber": "N738ZU", "cruiseRpm": 2400, "usableFuelGal": 50 },
+          "altitudeFt": 4500,
+          "departureTimeUtc": "2026-10-10T14:00:00.000Z",
+          "waypoints": [
+            {
+              "id": "KSTP",
+              "kind": "airport",
+              "lat": 44.9346,
+              "lon": -93.0603,
+              "elevationFt": 705,
+              "magneticVariationDeg": 0
+            },
+            {
+              "id": "KRST",
+              "kind": "airport",
+              "lat": 43.9083,
+              "lon": -92.49,
+              "elevationFt": 1317,
+              "magneticVariationDeg": 0
+            }
+          ],
+          "stations": [],
+          "personsOnBoard": 1
+        }
+      },
+      {
+        "name": "writeFile",
+        "args": {
+          "path": "reports/KSTP-KRST.md",
+          "content": "| From | To | Dist |\n|---|---|---|\n| KSTP | KRST | 66 |\n\nTotal distance: 66 nm. Times, fuel and reserve are the computed navlog's, on the forecast winds.\n"
+        }
+      }
+    ],
+    "toolResults": [
+      { "name": "recall", "content": "(no memories found)" },
+      {
+        "name": "resolveDeparture",
+        "content": "{\"departureUtc\":\"2026-10-10T14:00:00.000Z\",\"hoursAhead\":1.5}"
+      },
+      {
+        "name": "writeTodos",
+        "content": "{\"todos\":[{\"content\":\"Read the aircraft baseline, recall the pilot's overrides, and parse the route, altitude and departure time\",\"status\":\"completed\"},{\"content\":\"Find the weather stations along the route and look up POH performance\",\"status\":\"in_progress\"},{\"content\":\"Compute the navlog and its forecast and save it to the workspace\",\"status\":\"pending\"},{\"content\":\"Brief the pilot and file only on request\",\"status\":\"pending\"}]}"
+      },
+      {
+        "name": "lookupAirport",
+        "content": "{\"id\":\"KSTP\",\"name\":\"St Paul/St Paul Downtown Holman Fld\",\"state\":\"MN\",\"lat\":44.9346,\"lon\":-93.0603,\"elevationFt\":705,\"magneticVariationDeg\":0,\"frequencies\":[],\"runways\":[]}"
+      },
+      {
+        "name": "lookupAirport",
+        "content": "{\"id\":\"KRST\",\"name\":\"Rochester Intl\",\"state\":\"MN\",\"lat\":43.9083,\"lon\":-92.49,\"elevationFt\":1317,\"magneticVariationDeg\":0,\"frequencies\":[],\"runways\":[]}"
+      },
+      { "name": "findRouteStations", "content": "{\"stations\":[]}" },
+      {
+        "name": "task",
+        "content": "Cruise at 4500 ft, 2400 RPM, standard temperature: 64% BHP at 4000 ft and 60% at 6000 ft, about 110 KTAS and 7.0 GPH interpolated [poh/cruise-performance.md, Figure 5-7]."
+      },
+      {
+        "name": "computeNavlog",
+        "content": "{\"aircraft\":{\"tailNumber\":\"N738ZU\",\"type\":\"C172\",\"cruiseRpm\":2400,\"tasKt\":109.75,\"gph\":7.0249999999999995,\"usableFuelGal\":50},\"altitudeFt\":4500,\"departureTimeUtc\":\"2026-10-10T14:00:00.000Z\",\"waypoints\":[{\"id\":\"KSTP\",\"kind\":\"airport\",\"elevationFt\":705,\"magneticVariationDeg\":0,\"lat\":44.9346,\"lon\":-93.0603},{\"id\":\"KRST\",\"kind\":\"airport\",\"elevationFt\":1317,\"magneticVariationDeg\":0,\"lat\":43.9083,\"lon\":-92.49}],\"legs\":[{\"from\":\"KSTP\",\"to\":\"KRST\",\"trueCourse\":158,\"variation\":0,\"magneticCourse\":158,\"wind\":{\"dir\":320,\"kt\":20},\"segment\":\"climb\",\"wca\":0,\"trueHeading\":158,\"magneticHeading\":158,\"tasKt\":72,\"groundspeedKt\":80,\"distanceNm\":8,\"eteMin\":6,\"fuelGal\":2.3,\"etaUtc\":\"2026-10-10T14:06:00.000Z\",\"fuelRemainingGal\":47.7,\"remainingNm\":58},{\"from\":\"KSTP\",\"to\":\"KRST\",\"trueCourse\":158,\"variation\":0,\"magneticCourse\":158,\"wind\":{\"dir\":320,\"kt\":20},\"segment\":\"cruise\",\"wca\":3,\"trueHeading\":161,\"magneticHeading\":161,\"tasKt\":109.75,\"groundspeedKt\":129,\"distanceNm\":58,\"eteMin\":27,\"fuelGal\":3.2,\"etaUtc\":\"2026-10-10T14:33:00.000Z\",\"fuelRemainingGal\":44.5,\"remainingNm\":0}],\"totals\":{\"distanceNm\":66,\"eteMin\":33,\"fuelGal\":5.5,\"fuelRemainingGal\":44.5,\"reserveMin\":380,\"reserveOk\":true},\"flightPlan\":{\"item7\":\"N738ZU\",\"item8\":\"VG\",\"item9\":\"C172/L\",\"item10\":\"SG/C\",\"item13\":\"KSTP1400\",\"item15\":\"N0110VFR DCT\",\"item16\":\"KRST0033\",\"item18\":\"DOF/261010\",\"item19\":\"E/0707 P/1\"},\"sources\":[{\"figure\":\"Figure 5-6\",\"path\":\"poh/time-fuel-distance-to-climb.md\"},{\"figure\":\"Figure 5-7\",\"path\":\"poh/cruise-performance.md\"}],\"forecast\":{\"winds\":[{\"leg\":1,\"station\":\"MSP\",\"altitudeFt\":4500,\"dirDegTrue\":320,\"speedKt\":20,\"tempC\":null,\"forUseFromUtc\":\"2026-10-10T08:00:00.000Z\",\"forUseToUtc\":\"2026-10-10T15:00:00.000Z\",\"covered\":true}],\"airports\":[{\"id\":\"KSTP\",\"role\":\"origin\",\"alongNm\":0,\"atUtc\":\"2026-10-10T14:00:00.000Z\",\"metar\":{\"raw\":\"METAR KSTP 101153Z 32008KT 10SM CLR 08/02 A3012\",\"category\":\"VFR\",\"observedAt\":\"2026-10-10T12:00:00.000Z\"},\"taf\":{\"raw\":\"TAF KSTP 101120Z 1012/1112 32008KT P6SM SKC\",\"validToUtc\":\"2026-10-11T12:00:00.000Z\"},\"categoryNow\":\"VFR\",\"categoryAtTime\":\"VFR\",\"gustKt\":null},{\"id\":\"KRST\",\"role\":\"destination\",\"alongNm\":66,\"atUtc\":\"2026-10-10T14:33:00.000Z\",\"metar\":{\"raw\":\"METAR KRST 101153Z 32008KT 10SM CLR 08/02 A3012\",\"category\":\"VFR\",\"observedAt\":\"2026-10-10T12:00:00.000Z\"},\"taf\":{\"raw\":\"TAF KRST 101120Z 1012/1112 32008KT P6SM SKC\",\"validToUtc\":\"2026-10-11T12:00:00.000Z\"},\"categoryNow\":\"VFR\",\"categoryAtTime\":\"VFR\",\"gustKt\":null}],\"advisories\":[],\"coverage\":{\"preliminary\":false,\"reasons\":[]},\"verdictFloor\":{\"level\":\"GO\",\"reasons\":[]},\"notes\":[]}}"
+      },
+      { "name": "writeFile", "content": "\"wrote 154 bytes to reports/KSTP-KRST.md\"" }
+    ],
+    "subagents": [
+      {
+        "name": "performance",
+        "toolCalls": [{ "name": "readDoc", "args": { "path": "poh/cruise-performance.md" } }],
+        "finalMessage": "Cruise at 4500 ft, 2400 RPM, standard temperature: 64% BHP at 4000 ft and 60% at 6000 ft, about 110 KTAS and 7.0 GPH interpolated [poh/cruise-performance.md, Figure 5-7]."
+      }
+    ],
+    "finalMessage": "{\"ui\":[{\"BottomLine\":{\"props\":{\"level\":\"GO\",\"reason\":\"KSTP and KRST are both VFR right now.\",\"cite\":[]}}},{\"RouteSummary\":{\"props\":{\"from\":\"KSTP\",\"to\":\"KRST\",\"via\":[],\"altitudeFt\":4500,\"departureUtc\":\"2026-10-10 1400Z\"}}},{\"WatchFor\":{\"props\":{\"items\":[]}}},{\"KeyNumbers\":{\"props\":{\"items\":[{\"label\":\"Distance\",\"value\":\"66\",\"unit\":\"nm\",\"cite\":[]},{\"label\":\"ETE (takeoff to landing)\",\"value\":\"0:33\",\"unit\":null,\"cite\":[]},{\"label\":\"Fuel burned (includes 1.1 gal for start, taxi and takeoff)\",\"value\":\"5.5\",\"unit\":\"gal\",\"cite\":[\"c1\"]},{\"label\":\"Fuel at landing\",\"value\":\"44.5\",\"unit\":\"gal\",\"cite\":[]},{\"label\":\"Reserve\",\"value\":\"6:20\",\"unit\":null,\"cite\":[]}]}}},{\"Assumptions\":{\"props\":{\"items\":[]}}},{\"Citations\":{\"props\":{\"items\":[{\"id\":\"c1\",\"source\":\"poh/cruise-performance.md\",\"locator\":\"Figure 5-7\"}]}}},{\"Prose\":{\"props\":{\"markdown\":\"Want me to file the plan, try another altitude, or re-brief closer to departure?\"}}}]}"
+  },
+  "filing": {
+    "input": "File the flight plan.",
+    "flightPlan": {
+      "item7": "N738ZU",
+      "item8": "VG",
+      "item9": "C172/L",
+      "item10": "SG/C",
+      "item13": "KSTP1400",
+      "item15": "N0110VFR DCT",
+      "item16": "KRST0033",
+      "item18": "DOF/261010",
+      "item19": "E/0707 P/1"
+    },
+    "waitsOn": "fileFlightPlan",
+    "filedWhileWaiting": [],
+    "toolResults": [
+      {
+        "name": "fileFlightPlan",
+        "content": "{\"status\":\"recorded\",\"path\":\"flight-plans/261010-KSTP-KRST.txt\",\"transmitted\":false}",
+        "isError": false
+      }
+    ],
+    "filed": [
+      {
+        "name": "261010-KSTP-KRST.txt",
+        "content": "(FPL-N738ZU-VG\n-C172/L-SG/C\n-KSTP1400\n-N0110VFR DCT\n-KRST0033\n-DOF/261010\n-E/0707 P/1)\n"
+      }
+    ]
+  },
+  "miscopied": {
+    "latitude": [44.9346, 44.9083],
+    "distanceNm": 24,
+    "floor": { "level": "GO", "reasons": [] },
+    "item15": "N0999VFR DCT",
+    "filing": "recorded"
+  },
+  "cases": {
+    "clear": {
+      "model": { "level": "GO", "reason": "KSTP and KRST are both VFR right now." },
+      "floor": { "level": "GO", "reasons": [] },
+      "airports": [
+        {
+          "id": "KSTP",
+          "atUtc": "2026-10-10T14:00:00.000Z",
+          "categoryNow": "VFR",
+          "categoryAtTime": "VFR",
+          "gustKt": null,
+          "taf": "TAF KSTP 101120Z 1012/1112 32008KT P6SM SKC"
+        },
+        {
+          "id": "KRST",
+          "atUtc": "2026-10-10T14:33:00.000Z",
+          "categoryNow": "VFR",
+          "categoryAtTime": "VFR",
+          "gustKt": null,
+          "taf": "TAF KRST 101120Z 1012/1112 32008KT P6SM SKC"
+        }
+      ],
+      "totals": {
+        "distanceNm": 66,
+        "eteMin": 33,
+        "fuelGal": 5.5,
+        "fuelRemainingGal": 44.5,
+        "reserveMin": 380,
+        "reserveOk": true
+      },
+      "shown": {
+        "level": "GO",
+        "reason": "KSTP and KRST are both VFR right now.",
+        "raisedFrom": null,
+        "note": null
+      }
+    },
+    "gusts": {
+      "model": { "level": "GO", "reason": "KSTP and KRST are both VFR right now." },
+      "floor": { "level": "CAUTION", "reasons": ["gusts 25 kt at KRST"] },
+      "airports": [
+        {
+          "id": "KSTP",
+          "atUtc": "2026-10-10T14:00:00.000Z",
+          "categoryNow": "VFR",
+          "categoryAtTime": "VFR",
+          "gustKt": null,
+          "taf": "TAF KSTP 101120Z 1012/1112 32008KT P6SM SKC"
+        },
+        {
+          "id": "KRST",
+          "atUtc": "2026-10-10T14:33:00.000Z",
+          "categoryNow": "VFR",
+          "categoryAtTime": "VFR",
+          "gustKt": 25,
+          "taf": "TAF KRST 101120Z 1012/1112 32015G25KT P6SM SKC"
+        }
+      ],
+      "totals": {
+        "distanceNm": 66,
+        "eteMin": 33,
+        "fuelGal": 5.5,
+        "fuelRemainingGal": 44.5,
+        "reserveMin": 380,
+        "reserveOk": true
+      },
+      "shown": {
+        "level": "CAUTION",
+        "reason": "KSTP and KRST are both VFR right now.",
+        "raisedFrom": "GO",
+        "note": "Raised from GO: gusts 25 kt at KRST."
+      }
+    },
+    "stratus": {
+      "model": { "level": "GO", "reason": "KSTP and KRST are both VFR right now." },
+      "floor": { "level": "NO-GO", "reasons": ["KRST IFR at ETA"] },
+      "airports": [
+        {
+          "id": "KSTP",
+          "atUtc": "2026-10-10T14:00:00.000Z",
+          "categoryNow": "VFR",
+          "categoryAtTime": "VFR",
+          "gustKt": null,
+          "taf": "TAF KSTP 101120Z 1012/1112 32008KT P6SM SKC"
+        },
+        {
+          "id": "KRST",
+          "atUtc": "2026-10-10T14:33:00.000Z",
+          "categoryNow": "VFR",
+          "categoryAtTime": "IFR",
+          "gustKt": null,
+          "taf": "TAF KRST 101120Z 1012/1112 32008KT P6SM SKC FM101400 33008KT 2SM BR OVC008"
+        }
+      ],
+      "totals": {
+        "distanceNm": 66,
+        "eteMin": 33,
+        "fuelGal": 5.5,
+        "fuelRemainingGal": 44.5,
+        "reserveMin": 380,
+        "reserveOk": true
+      },
+      "shown": {
+        "level": "NO-GO",
+        "reason": "KSTP and KRST are both VFR right now.",
+        "raisedFrom": "GO",
+        "note": "Raised from GO: KRST IFR at ETA."
+      }
+    },
+    "careful": {
+      "model": { "level": "NO-GO", "reason": "I'd wait for the next KRST report before leaving." },
+      "floor": { "level": "GO", "reasons": [] },
+      "airports": [
+        {
+          "id": "KSTP",
+          "atUtc": "2026-10-10T14:00:00.000Z",
+          "categoryNow": "VFR",
+          "categoryAtTime": "VFR",
+          "gustKt": null,
+          "taf": "TAF KSTP 101120Z 1012/1112 32008KT P6SM SKC"
+        },
+        {
+          "id": "KRST",
+          "atUtc": "2026-10-10T14:33:00.000Z",
+          "categoryNow": "VFR",
+          "categoryAtTime": "VFR",
+          "gustKt": null,
+          "taf": "TAF KRST 101120Z 1012/1112 32008KT P6SM SKC"
+        }
+      ],
+      "totals": {
+        "distanceNm": 66,
+        "eteMin": 33,
+        "fuelGal": 5.5,
+        "fuelRemainingGal": 44.5,
+        "reserveMin": 380,
+        "reserveOk": true
+      },
+      "shown": {
+        "level": "NO-GO",
+        "reason": "I'd wait for the next KRST report before leaving.",
+        "raisedFrom": null,
+        "note": null
+      }
+    }
+  }
+}
