@@ -389,6 +389,10 @@ export async function invokeProtocolRoute(
         })
     })
   }
+  const publishRejection = async (error: unknown) => {
+    const rejected = rejectionMessage(error)
+    if (rejected !== undefined) await publishNative({ type: "middleware_rejected", data: rejected })
+  }
   const invocationConfig = {
     ...(run.config?.tags ? { tags: run.config.tags } : {}),
     ...(run.config?.recursion_limit !== undefined
@@ -414,7 +418,14 @@ export async function invokeProtocolRoute(
       stopSignal,
       invocationConfig,
       input: run.input,
+      ...(guard ? { finalizeAnswer: guard.finalizeAnswer } : {}),
     })
+    try {
+      guard?.throwIfRefused()
+    } catch (error) {
+      await publishRejection(error)
+      throw error
+    }
     // Read only the committed, owner-bound public projection. Never send the
     // graph's internal channels or native serialization to the caller.
     return store.transaction(async (tx) => {
@@ -463,6 +474,7 @@ export async function invokeProtocolRoute(
     const raw = streamResolvedRoute({
       ...prepared,
       abandoned,
+      ...(guard ? { finalizeAnswer: guard.finalizeAnswer } : {}),
       invocationConfig,
       input: run.input,
     })
@@ -478,9 +490,7 @@ export async function invokeProtocolRoute(
           })
       }
     } catch (error) {
-      const rejected = rejectionMessage(error)
-      if (rejected !== undefined)
-        await publishNative({ type: "middleware_rejected", data: rejected })
+      await publishRejection(error)
       throw error
     }
     if (native) notifyDevRunFinished({ routeKind: route.mode })
@@ -674,8 +684,7 @@ export async function invokeProtocolRoute(
       }
     }
   } catch (error) {
-    const rejected = rejectionMessage(error)
-    if (rejected !== undefined) await publishNative({ type: "middleware_rejected", data: rejected })
+    await publishRejection(error)
     throw error
   }
   await finishMessage()

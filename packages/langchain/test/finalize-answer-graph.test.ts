@@ -11,7 +11,7 @@ import type { ChatResult } from "@langchain/core/outputs"
 import { MemorySaver } from "@langchain/langgraph"
 import { afterEach, beforeEach, expect, test, vi } from "vitest"
 import { __resetMaterializedAgentsForTests, executeAgent } from "../src/agent-adapter.ts"
-import type { FinalizeAnswer } from "../src/agent-middleware.ts"
+import type { FinalizeAnswer } from "../src/final-answer.ts"
 
 let script: AIMessage[] = []
 let seenByModel: BaseMessage[][] = []
