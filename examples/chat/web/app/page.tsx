@@ -4,7 +4,7 @@ import { CopilotKit, CopilotSidebar } from "@copilotkit/react-core/v2"
 import { useEffect, useState } from "react"
 import { DemoSuggestions } from "./components/DemoSuggestions"
 
-// Notes (verified against installed @copilotkit/react-core@1.77.1 types):
+// Notes (verified against installed @copilotkit/react-core@1.84.1 types):
 // - Use the `CopilotKit` wrapper (not bare `CopilotKitProvider`) per CopilotKit's own v2
 //   guidance: it adds the error boundary, toasts, and threads provider around the context.
 // - The wrapper leaves `useSingleEndpoint` unset, so the core probes `GET /info` and falls

@@ -11,7 +11,7 @@
   "typeOnly": true,
   "importStatement": "import type { B4AgentRunnerBase } from \"@b4run/ag-ui/copilotkit-runtime\"",
   "signatures": [
-    "export interface B4AgentRunnerBase {\n  connect(request: B4RunnerConnectRequest): {\n          subscribe(observer: B4RunnerObserver): B4RunnerSubscription;\n      };\n  isRunning(request: {\n          readonly threadId: string;\n      }): Promise<boolean>;\n}"
+    "export interface B4AgentRunnerBase {\n  connect(request: B4RunnerConnectRequest): {\n          subscribe(observer: B4RunnerObserver): B4RunnerSubscription;\n      };\n  isRunning(request: {\n          readonly threadId: string;\n          readonly ownerId?: string;\n      }): Promise<boolean>;\n}"
   ],
   "links": {},
   "parameters": [],
@@ -25,7 +25,7 @@
     {
       "name": "isRunning",
       "anchor": "member-isRunning",
-      "signature": "isRunning(request: {\n        readonly threadId: string;\n    }): Promise<boolean>;",
+      "signature": "isRunning(request: {\n        readonly threadId: string;\n        readonly ownerId?: string;\n    }): Promise<boolean>;",
       "description": ""
     }
   ],
