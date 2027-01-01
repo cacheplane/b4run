@@ -149,7 +149,7 @@ test("a returnDirect tool that throws goes back to the model, and the successful
 test("arguments that fail a returnDirect tool's schema go back to the model", async () => {
   script = [callsRender("call_1", "Tabel"), callsRender("call_2", "Table")]
 
-  const { messages, toolStatuses } = await runTurn([renderTool({ returnDirect: true })])
+  const { chunks, messages, toolStatuses } = await runTurn([renderTool({ returnDirect: true })])
 
   expect(modelCalls).toBe(2)
   expect(toolStatuses).toEqual(["error", "success"])
@@ -158,6 +158,14 @@ test("arguments that fail a returnDirect tool's schema go back to the model", as
   expect(failed?.content).toMatch(
     /^Error: Received tool input did not match expected schema\n\n✖ [^\n]+\n {2}→ at ui\n Please fix your mistakes\.$/,
   )
+  // The rejected call never starts the tool, and the client still sees it
+  // resolve, with that same message.
+  const results = chunks.filter((c) => c.type === "tool_result").map((c) => c.data)
+  expect(results).toEqual([
+    { id: "call_1", name: "render", output: expect.objectContaining({ status: "error" }) },
+    { id: "call_2", name: "render", output: expect.objectContaining({ status: "success" }) },
+  ])
+  expect((results[0] as { output: { content: unknown } }).output.content).toBe(failed?.content)
   expect(String(messages.at(-1)?.content)).toBe(JSON.stringify({ rendered: "Table" }))
 })
 

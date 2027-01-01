@@ -1629,6 +1629,92 @@ describe("logical-identity root tool projection", () => {
     ])
   })
 
+  const rejection = (id: string, name: string) => ({
+    type: "tool",
+    status: "error",
+    content: "Error: Received tool input did not match expected schema\n Please fix your mistakes.",
+    name,
+    tool_call_id: id,
+  })
+  const announces = (...calls: readonly { readonly id: string; readonly name: string }[]) => ({
+    event: "on_chat_model_end",
+    run_id: "model-1",
+    name: "model",
+    data: {
+      output: { content: "", tool_calls: calls.map((call) => ({ ...call, args: {} })) },
+    },
+  })
+
+  test("a call rejected before its tool starts resolves once, and an earlier turn's error never does", async () => {
+    // LangChain parses the input before it reports `on_tool_start`, so the only
+    // trace of a rejected call is the error ToolMessage in the node's output.
+    const older = rejection("call_old", "greet")
+    const rejected = rejection("call_1", "greet")
+    const output = { messages: [older, rejected] }
+    const chunks = await collect(
+      streamOf([
+        announces({ id: "call_1", name: "greet" }),
+        {
+          event: "on_chain_end",
+          run_id: "tools-1",
+          name: "tools",
+          data: { output: { messages: [rejected] } },
+        },
+        { event: "on_chain_end", run_id: "root", name: "LangGraph", data: { output } },
+      ]),
+    )
+    expect(chunks.filter((c) => c.type === "tool_result")).toEqual([
+      { type: "tool_result", data: { id: "call_1", name: "greet", output: rejected } },
+    ])
+  })
+
+  test("a rejected call and a thrown call of the same tool each resolve once, under their own ids", async () => {
+    const rejected = rejection("call_rejected", "greet")
+    const thrown = { ...rejection("call_thrown", "greet"), content: "Error: kaboom" }
+    const chunks = await collect(
+      streamOf([
+        announces({ id: "call_rejected", name: "greet" }, { id: "call_thrown", name: "greet" }),
+        { event: "on_tool_start", run_id: "run-1", name: "greet", data: { input: {} } },
+        { event: "on_tool_error", run_id: "run-1", name: "greet", data: { error: "kaboom" } },
+        {
+          event: "on_chain_end",
+          run_id: "tools-1",
+          name: "tools",
+          data: { output: { messages: [rejected, thrown] } },
+        },
+        { event: "on_chain_end", run_id: "root", name: "LangGraph", data: { output: {} } },
+      ]),
+    )
+    expect(chunks.filter((c) => c.type === "tool_result")).toEqual([
+      { type: "tool_result", data: { id: "call_rejected", name: "greet", output: rejected } },
+      { type: "tool_result", data: { id: "call_thrown", name: "greet", output: thrown } },
+    ])
+  })
+
+  test("a failure its own on_tool_end already reported is not reported again", async () => {
+    const failed = rejection("call_1", "greet")
+    const chunks = await collect(
+      streamOf([
+        announces({ id: "call_1", name: "greet" }),
+        { event: "on_tool_start", run_id: "run-1", name: "greet", data: { input: {} } },
+        { event: "on_tool_end", run_id: "run-1", name: "greet", data: { output: failed } },
+        {
+          event: "on_chain_end",
+          run_id: "tools-1",
+          name: "tools",
+          data: { output: { messages: [failed] } },
+        },
+        {
+          event: "on_chain_end",
+          run_id: "root",
+          name: "LangGraph",
+          data: { output: { messages: [failed] } },
+        },
+      ]),
+    )
+    expect(chunks.filter((c) => c.type === "tool_result")).toHaveLength(1)
+  })
+
   test("a duplicate on_tool_end for the same run id never re-announces or swallows output", async () => {
     const entry = streamOf([
       {
