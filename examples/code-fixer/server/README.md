@@ -152,7 +152,7 @@ publication checks belong to the repository's
 
 `b4 add code-fixer` provides the installation instructions for your coding agent.
 The published blueprint installs this app from source commit
-`89b95af3eb660fda8a45b2b5527da6bf8a29ea8d` with published B4 0.11.0 packages.
+`f18a394f0a95431d4e0d60563fd177f7c6c5f8c2` with published B4 0.15.19 packages.
 Use this checkout's built packages while contributing. Do not combine this source
 with older published B4 packages. Maintainers verify a copied app against packed
 packages with `pnpm code-fixer:consumer --packed`.

@@ -1,6 +1,6 @@
 ---
 description: Install a code-fixing agent with isolated Docker workspaces, independent verification, and approval-gated local export.
-website: https://github.com/cacheplane/b4run/tree/89b95af3eb660fda8a45b2b5527da6bf8a29ea8d/examples/code-fixer
+website: https://github.com/cacheplane/b4run/tree/f18a394f0a95431d4e0d60563fd177f7c6c5f8c2/examples/code-fixer
 version: 1
 tags: [agents, code-fixer, docker, evaluation, approval]
 source: official
@@ -13,10 +13,10 @@ B4.run application files. `b4 add code-fixer` prints this guide; it does not
 install dependencies or run the application. Apply it within the user's requested
 installation scope.
 
-Use source commit **`89b95af3eb660fda8a45b2b5527da6bf8a29ea8d`** from
-`cacheplane/b4run` and published B4 package release **`0.11.0`** throughout.
+Use source commit **`f18a394f0a95431d4e0d60563fd177f7c6c5f8c2`** from
+`cacheplane/b4run` and published B4 package release **`0.15.19`** throughout.
 Do not substitute a branch, `latest`, workspace links, or another package release.
-The [pinned example](https://github.com/cacheplane/b4run/tree/89b95af3eb660fda8a45b2b5527da6bf8a29ea8d/examples/code-fixer)
+The [pinned example](https://github.com/cacheplane/b4run/tree/f18a394f0a95431d4e0d60563fd177f7c6c5f8c2/examples/code-fixer)
 is the implementation authority. Copy its files; do not handwrite a second agent.
 The example repairs one historical CLI defect. Its tests use scripted model
 responses. They do not measure live-model repair quality.
@@ -28,7 +28,9 @@ routes, environment conventions, TypeScript settings, client/Workbench integrati
 and package versions. Read the destination's contributor instructions. Look for
 `// b4-blueprint: code-fixer@1` in `src/app/fix/index.ts` and previous installation
 notes. Compare files against recorded hashes before changing a previous install;
-preserve user edits and do not silently reinstall.
+preserve user edits and do not silently reinstall. If the notes name an earlier
+source commit, tell the user that its approval is not tied to a recorded fix, and
+offer this version as an update.
 
 Prefer a separate sibling app for an existing project. Sandbox providers,
 permissions, and durable storage are app-global. Reuse an existing app only when
@@ -51,11 +53,11 @@ that workspace's dependency policy can preserve the exact release. Replace
 `<new-target>` with that path and use the supported public scaffold:
 
 ```sh
-npm exec --yes --package=create-b4-app@0.11.0 -- create-b4-app <new-target> --template basic --dist-tag 0.11.0
+npm exec --yes --package=create-b4-app@0.15.19 -- create-b4-app <new-target> --template basic --dist-tag 0.15.19
 ```
 
-`basic` is the 0.11.0 default template; the flag keeps the choice explicit. Here
-`--dist-tag 0.11.0` writes literal `0.11.0` B4 dependency specifiers. Do not
+`basic` is the 0.15.19 default template; the flag keeps the choice explicit. Here
+`--dist-tag 0.15.19` writes literal `0.15.19` B4 dependency specifiers. Do not
 use internal scaffold mode. Follow the detected package manager for the app's
 subsequent commands and retain its lockfile; npm launches the scaffold regardless
 of which package manager you choose for the app.
@@ -75,7 +77,7 @@ Fetch into a new temporary directory, separate from the destination. These
 commands acquire source only; they do not execute any fetched script:
 
 ```sh
-B4_CODE_FIXER_REV=89b95af3eb660fda8a45b2b5527da6bf8a29ea8d
+B4_CODE_FIXER_REV=f18a394f0a95431d4e0d60563fd177f7c6c5f8c2
 B4_CODE_FIXER_SOURCE=$(mktemp -d)
 git -C "$B4_CODE_FIXER_SOURCE" init --quiet
 git -C "$B4_CODE_FIXER_SOURCE" remote add origin https://github.com/cacheplane/b4run.git
@@ -96,7 +98,7 @@ recursively, including hidden files such as `.gitkeep`.
 |---|---|
 | `examples/code-fixer/server/src/app/fix/**` | `src/app/fix/`: route, tools, skill, plan, and eval |
 | `examples/code-fixer/server/src/project/**` | `src/project/`: sample source declaration and workspace policy |
-| `examples/code-fixer/server/src/review/**` | `src/review/`: candidate validation, verification, export |
+| `examples/code-fixer/server/src/review/**` | `src/review/`: candidate validation, verification, and the verified-fix records approvals use |
 | `examples/code-fixer/server/sample/**` | `sample/`: exact historical project, manifest, task, reference repair, host-only checks |
 | `examples/code-fixer/server/workspace/.gitkeep` | `workspace/.gitkeep`: workspace capability discovery |
 | `examples/code-fixer/server/scripts/prepare.ts` | `scripts/prepare.ts`: prepared dependency image build |
@@ -123,8 +125,8 @@ allowlist; if an existing app's Docker context conflicts, use a sibling app.
 
 1. Merge `package.json`, preserving the app's name, metadata, compatible extra
    dependencies, and overrides. Pin runtime packages `@b4run/cli`, `@b4run/sdk`,
-   `@b4run/sandbox`, and `@b4run/workspace` to literal `0.11.0`. Pin development
-   packages `@b4run/testing` and `@b4run/evals` to literal `0.11.0` too. Keep any
+   `@b4run/sandbox`, and `@b4run/workspace` to literal `0.15.19`. Pin development
+   packages `@b4run/testing` and `@b4run/evals` to literal `0.15.19` too. Keep any
    scaffold B4 packages at that same exact release. Use the pinned source's exact
    non-B4 dependency versions where dependencies are added. Skip `@biomejs/biome`,
    which serves only the omitted `lint` command. Resolve incompatible existing
@@ -194,7 +196,8 @@ that the `Dockerfile` pins by digest. It pulls that base only if the host does n
 already hold it. If a prepared image for identical inputs exists, it reuses that
 image and does not build. If a required pull or build cannot complete, record the
 failure. Do not edit the script or the `Dockerfile`.
-`npm test` runs the focused unit tests. `npm run test:sandbox` runs the Docker
+`npm test` runs the focused unit tests, including the approval checks with the
+verifier replaced by a stand-in. `npm run test:sandbox` runs the Docker
 acceptance tests. They drive the agent through the checked-in reference repair
 with scripted model responses. They require all six repair criteria and exercise
 both an approved export and a denied export. They make no paid model calls.
@@ -251,22 +254,23 @@ check. Keep the helper outside `src/app` and out of normal runtime imports.
    startup/request timeouts.
 3. Wait for a successful `GET /healthz` on that loopback server. Create a thread
    with `POST /threads`, JSON body `{}`, and retain its returned `thread_id`.
-4. Send `POST /threads/<thread-id>/runs/wait` with `Content-Type: application/json`
-   and this body:
+4. Send `POST /runs/wait` with `Content-Type: application/json` and this body, using
+   the retained thread ID:
 
    ```json
    {
-     "route": "/fix#agent",
+     "thread_id": "<thread-id>",
+     "agent_id": "/fix#agent",
      "input": {
        "messages": [{ "role": "user", "content": "read the qualification task" }]
      }
    }
    ```
 
-   Require a successful run containing the `readFile` tool result with the task
-   text from `sample/task.md` and the final response
-   `Qualification task read through the managed workspace.`. A successful build
-   or health response alone does not prove tool execution.
+   Require HTTP 200, a `run.status` of `success`, and `messages` containing the
+   `readFile` tool result with the task text from `sample/task.md` and the final
+   response `Qualification task read through the managed workspace.`. A successful
+   build or health response alone does not prove tool execution.
 5. In cleanup, including on failure, delete the created thread with
    `DELETE /threads/<thread-id>` while the server is running, stop and await the
    server process, and call `await mock.close()`. Verify the thread's managed
@@ -284,11 +288,28 @@ For a user-authorized first live run, provide `OPENAI_API_KEY` through the exist
 host environment convention, run `npm run dev`, and connect the existing
 compatible B4 client to `/fix`. Preserve Workbench configuration; add route
 selection only where the client supports it. Ask the agent to read `TASK.md`,
-reproduce the defect, and prepare a source repair. Inspect `prepareReview`'s diff
-and checks, then use the client's ordinary runtime approval control for
-`exportForReview`. Approval exports the exact re-verified candidate to
-`.b4/code-fixer/review-outbox/`; denial exports nothing. No remote pull request or
-push is performed.
+reproduce the defect, and prepare a source repair. When a fix passes independent
+verification, `prepareReview` records it on the host as
+`.b4/code-fixer/verified/<digest>.json`. The runtime then asks the user to approve
+`exportForReview`.
+
+Tell the user what that answer covers:
+
+- The request's label gives the short digest, the changed files, and their line
+  counts, read from the record. It does not show the diff. Read `diff` and
+  `verification` in the record before answering.
+- Decline if the label says the fix has no verification record or is not the
+  latest verified fix.
+- An approval covers that one fix. Every export asks; there is no "Always" answer.
+- The export is refused if the workspace changed after the fix was verified, or if
+  a later fix was verified for the same workspace. The agent must run
+  `prepareReview` again and make a new request.
+
+After approval, the recorded fix is verified again in a fresh workspace and written
+to `.b4/code-fixer/review-outbox/<digest>.json`. Denial exports nothing. No commit,
+push, or remote pull request is made. The records under `.b4/code-fixer/verified/`
+hold changed file contents and stay after the thread is deleted; the user can
+remove them by hand.
 
 ## Record provenance and preserve repeat installs
 
