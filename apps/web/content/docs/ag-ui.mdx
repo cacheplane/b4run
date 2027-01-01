@@ -944,6 +944,15 @@ Route middleware can reject execution or pass context into tools. It also gates 
   and persistence to settle before it can start a fresh turn.
 </Callout>
 
+The fresh turn never runs an interrupted tool again. After a disconnect or a
+Stop, the running tool is allowed to finish, so the model sees its result. After a
+server shutdown that cut the tool off, the model is told that the call returned no
+result and that its effects are unknown. Two cases still refuse the next message
+with `422` and the code `not_supported`: a server process that was
+[killed during the run](/docs/persistence#when-the-server-dies-during-a-run), and
+an interrupted turn on a route that exports its own compiled graph instead of
+`agent()`.
+
 Stopping the run keeps any park it already reached. A permission prompt raised before the disconnect is durable, so the thread stays `interrupted` and the next request can resume it.
 
 Agent Protocol viewer disconnects continue the run on passive subscriptions. A Run creation stream follows its own `on_disconnect` policy. AG-UI viewer disconnects request cooperative Stop

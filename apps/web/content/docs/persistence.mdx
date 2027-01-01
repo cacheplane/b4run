@@ -118,7 +118,7 @@ If the server process is killed while a run is executing, B4.run doesn't run it 
 
 B4.run can't tell whether the tool finished its work before the process died. It may have sent the email or charged the card. So it never calls the tool again on its own, and it won't build a new turn on that half-finished step. Every new message on the thread returns HTTP `422` with the code `not_supported`. A rollback of that run is refused too. Other threads keep working.
 
-A stop signal can end the same way. If a tool is still running when the shutdown cuts it off, the reason is `server_shutdown`, and the thread refuses new messages as well.
+A stop signal is different, as long as the process gets time to finish. `b4 start` waits up to [30 seconds](/docs/production-topology#shutdown-and-rollouts) for running work. If a tool is still going after that, the run ends with status `interrupted` and the reason `server_shutdown`. Here too `effectsUncertain` is `true` and the tool isn't called again. But the thread stays usable: your next message starts a fresh turn, and the model is told that the tool call returned no result and that its effects are unknown. If the platform kills the process before the wait is over, you get `execution_lost` instead, so give it a grace period longer than 30 seconds.
 
 Two kinds of run come through a restart. A run that was accepted but hadn't started runs after the restart. A run paused for [approval](/docs/permissions) wasn't executing, so its prompt is still there and you can answer it.
 
@@ -150,7 +150,7 @@ Thread deletion commits logical revocation, the resource cascade and a durable p
 Provider reconciliation uses an idempotent retry with backoff. Inspect pending maintenance records by job ID. After seven days of failures, operator intervention is requested and retries continue. Keep an audit trail for application-owned data and external effects.
 
 <Callout type="warn" title="Quiesce before delete">
-  Wait for a Run to settle before deletion. `DELETE /threads/:thread_id` refuses active owners, workspace inspections and conflicting maintenance.
+  Wait for a Run to settle before deletion. A Run that ended as `execution_lost` counts as settled. `DELETE /threads/:thread_id` refuses active owners, workspace inspections and conflicting maintenance.
 
   Request `POST /runs/:run_id/cancel?wait=true` for the exact Run. A Thread deletion response of 204 confirms that its generation is inaccessible. Provider cleanup is a separate durable job with retries. See [Production Topology](/docs/production-topology#add-replicas-safely).
 </Callout>
