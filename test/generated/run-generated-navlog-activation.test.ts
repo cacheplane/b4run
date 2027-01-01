@@ -2162,9 +2162,12 @@ test("activates the navlog scaffold (--template navlog) through the complete npm
     assertRecordedServerExit(transcriptAfterStart, { appRoot, script: "start" })
     const reportPath = join(appRoot, "server/workspace/reports/KSTP-KRST.md")
     await expect(access(reportPath, constants.F_OK)).resolves.toBeUndefined()
-    await expect(readFile(reportPath, "utf8")).resolves.toContain(
-      "[poh/cruise-performance.md, Figure 5-7]",
-    )
+    // computeNavlog writes the report from the values it computed; the
+    // model's own writeFile to reports/ does not replace it.
+    const savedReport = await readFile(reportPath, "utf8")
+    expect(savedReport).toContain("N738ZU, 4500 ft, departing")
+    expect(savedReport).toContain("| KSTP | KRST | cruise |")
+    expect(savedReport).toMatch(/^Totals: \d+ nm, \d+ min, /m)
     // The approved fileFlightPlan wrote its FPL message into the workspace.
     await expect(
       readFile(join(appRoot, "server/workspace", FLIGHT_PLAN_PATH), "utf8"),
