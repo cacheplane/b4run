@@ -1370,7 +1370,7 @@ it.each(["failure", "cancellation", "shutdown"])(
         output:
           mode === "shutdown"
             ? { error: "Server shutting down" }
-            : { error: "route failed during live attach" },
+            : { error: "Run execution failed" },
       })
       expect(await attachment.next()).toBeNull()
     } finally {

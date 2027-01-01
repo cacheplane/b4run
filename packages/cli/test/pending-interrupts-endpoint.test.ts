@@ -575,7 +575,7 @@ describe("Thread recovery for pending approvals", () => {
   }, 30000)
 })
 describe("turn end stamp on the head checkpoint", () => {
-  it("stamps a turn that failed after its first checkpoint as failed, with the error", async () => {
+  it("stamps a turn that failed after its first checkpoint as failed, with what the client was told", async () => {
     // The fixture never matches this message, so the model call 404s AFTER
     // the agent's input checkpoint exists: a real failed turn with a real head.
     await withAimock(script().user("something else").replies("Sure.").build())
@@ -588,11 +588,11 @@ describe("turn end stamp on the head checkpoint", () => {
     )
     // Pins the premise: the turn FAILED, and the failure reached the terminal.
     expect(text).toContain("RUN_ERROR")
-    expect(text).toContain("No fixture matched")
+    expect(text).not.toContain("No fixture matched")
 
     const turnEnd = await readHeadTurnEnd(saver, threadId)
     expect(turnEnd?.status).toBe("failed")
-    expect(turnEnd?.error).toContain("No fixture matched")
+    expect(turnEnd?.error).toBe("Run execution failed")
   }, 60_000)
 
   it("leaves an earlier turn's stamp alone when a later turn fails before its first checkpoint", async () => {
