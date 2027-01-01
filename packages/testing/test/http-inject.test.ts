@@ -1,5 +1,8 @@
+import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises"
+import { tmpdir } from "node:os"
+import { join } from "node:path"
 import { fileURLToPath } from "node:url"
-import { expect, it } from "vitest"
+import { expect, it, vi } from "vitest"
 import { createAimock } from "../src/aimock-runner.js"
 import { script } from "../src/fixture-builder.js"
 import { createAgentProtocolInjector } from "../src/http-inject.js"
@@ -55,4 +58,25 @@ it("disposes the injector via `await using` (no-throw, idempotent close)", async
   }
   // Dispose delegated to close(); a second explicit close must be a safe no-op.
   await expect(ap.close()).resolves.toBeUndefined()
+}, 60_000)
+
+it("keeps the server storage warning out of test output", async () => {
+  // A config with a thread store and no runtimeStorage warns on a real server.
+  const quietRoot = await mkdtemp(join(tmpdir(), "b4-inject-quiet-"))
+  await mkdir(join(quietRoot, "src/app/echo"), { recursive: true })
+  await writeFile(join(quietRoot, "package.json"), '{"type":"module"}\n')
+  await writeFile(join(quietRoot, "b4.config.ts"), "export default { threadsStore: {} }\n")
+  await writeFile(
+    join(quietRoot, "src/app/echo/index.ts"),
+    "export const workflow = async () => ({ ok: true })\n",
+  )
+  const log = vi.spyOn(console, "log").mockImplementation(() => undefined)
+  try {
+    const ap = await createAgentProtocolInjector({ appRoot: quietRoot })
+    await ap.close()
+    expect(log.mock.calls.flat().join("\n")).not.toContain("runtimeStorage")
+  } finally {
+    log.mockRestore()
+    await rm(quietRoot, { force: true, recursive: true })
+  }
 }, 60_000)

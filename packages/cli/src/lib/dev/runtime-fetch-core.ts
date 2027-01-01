@@ -404,7 +404,10 @@ export async function createRuntimeFetchHandler(
 // Keep the Node default out of the public fetch entry point and its import graph.
 export async function bootRuntimeFetchHandler(
   options: Parameters<typeof createRuntimeFetchHandler>[0],
-  defaultStorage?: (appRoot: string) => {
+  defaultStorage?: (
+    appRoot: string,
+    config: B4Config | undefined,
+  ) => {
     factory: RuntimeStorageFactory
     defer: boolean
   },
@@ -430,7 +433,7 @@ export async function bootRuntimeFetchHandler(
   }
   const fallback =
     configured === undefined && !options.requestStores
-      ? defaultStorage?.(options.appRoot)
+      ? defaultStorage?.(options.appRoot, bootConfig)
       : undefined
   const runtimeStorage = configured ?? fallback?.factory
   const boot: RouteBoot = {

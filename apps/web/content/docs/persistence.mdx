@@ -25,7 +25,7 @@ LangGraph checkpoints and pending writes.
 - **Responsibility:** your app authorizes threads. The runtime maintains status and route metadata.
 
 <Callout type="info" title="checkpoints.sqlite and threads.sqlite">
-  The Node server also creates `.b4/checkpoints.sqlite` and `.b4/threads.sqlite`, and `/readyz` checks them. It doesn't save threads there, so don't back up only those two. `b4 run` without `--url` does write its checkpoints to `.b4/checkpoints.sqlite`. Setting [`checkpointer`](/docs/configuration#checkpointer) or [`threadsStore`](/docs/configuration#threadsstore) replaces these files and leaves the server's threads where they are. The generated Hono and Vercel targets differ: they use the Postgres checkpointer and thread store directly.
+  The Node server also creates `.b4/checkpoints.sqlite` and `.b4/threads.sqlite`, and `/readyz` checks them. It doesn't save threads there, so don't back up only those two. `b4 run` without `--url` does write its checkpoints to `.b4/checkpoints.sqlite`. Setting [`checkpointer`](/docs/configuration#checkpointer) or [`threadsStore`](/docs/configuration#threadsstore) replaces these files and leaves the server's threads where they are, so the server and `b4 check` [warn](/docs/configuration#runtimestorage) when you set either without `runtimeStorage`. The generated Hono and Vercel targets differ: they use the Postgres checkpointer and thread store directly.
 </Callout>
 
 ### Permission decisions

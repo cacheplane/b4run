@@ -28,6 +28,8 @@ export async function createAgentProtocolInjector(options: {
 }): Promise<AgentProtocolInjector> {
   const core = await createRuntimeFetchHandler({
     appRoot: options.appRoot,
+    // Advice for someone starting a server, and noise in a test run.
+    suppressStorageWarning: true,
     ...(options.threadAccess ? { threadAccess: options.threadAccess } : {}),
     ...(options.auth ? { auth: options.auth } : {}),
   })
