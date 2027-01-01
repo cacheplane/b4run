@@ -78,7 +78,9 @@ const todos = [{ content: "Find the source", status: "pending" }]
 async function textFor(fragment: PromptFragment | undefined, tools: Iterable<string>) {
   const fitted = fragment && promptFragmentForTools(fragment, new Set(tools))
   if (!fitted) return ""
-  return [fitted.render({ todos }), await fitted.renderAsync?.({ todos })].filter(Boolean).join("\n")
+  return [fitted.render({ todos }), await fitted.renderAsync?.({ todos })]
+    .filter(Boolean)
+    .join("\n")
 }
 
 /** Known tool names in the text, plus anything written as a call, `name(`. */
