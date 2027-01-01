@@ -12,19 +12,19 @@
       "recordDigest": "db6f6423e5208263d82b6d38adf76a49bff33b29114f4675a83c95c80a1a6655"
     },
     "/blog": {
-      "lastModified": "2027-01-01T08:47:31.000Z",
-      "sourceDigest": "402c0180b1871930a548080477c289aae7572efb3d5106230727f831f1b841c6",
-      "recordDigest": "475addd43fe5dea229a5b3fd56c6d6795af84a51eb9b26a6ce0fdd41e4fb3ba9"
+      "lastModified": "2027-01-01T19:01:54.000Z",
+      "sourceDigest": "0da8cb654495f2bf726fdc02baf3e8831a1e44f021fba168e36adf18ef5a406a",
+      "recordDigest": "ab9e943fe41883c46c5ada68edb0140e690571ae21bfa1caaa9ca2442308d05e"
     },
     "/blog/tags/agents": {
-      "lastModified": "2027-01-01T08:47:31.000Z",
-      "sourceDigest": "1d168308f37931c574ea39a1259fb1c205ecea61c3a74e9f7480a38741743f6d",
-      "recordDigest": "7a1070141bceffb79af2931da315e840f5d7ee6afdef181e4827f7ba3241d5d1"
+      "lastModified": "2027-01-01T19:01:54.000Z",
+      "sourceDigest": "db55d57da151fb27f7a757b7a0bcc638dbb25aeafb814be73e6ab70eb79e91da",
+      "recordDigest": "d4a35f24679be2e6b836ab47d2c1f83d454fb50e764afeeef798589483f95101"
     },
     "/blog/tags/patterns": {
-      "lastModified": "2027-01-01T08:47:31.000Z",
-      "sourceDigest": "c46b2a639766b53318bfd5deba2d6eb3c828400142598026001d3f98ce1f2e3b",
-      "recordDigest": "5e25661041c3787856c67fb5b1bad6c7349fee636bd76b58b1e6efd531064db2"
+      "lastModified": "2027-01-01T19:01:54.000Z",
+      "sourceDigest": "6b14d2d0d2cfd49a60cc49a6132506a5483e6cd16d35b2dee21d3275541bfabc",
+      "recordDigest": "0469d02b4a17dd5c73dadcd6fcf2407306b0b8bbbf087567bb643cd1baf2209d"
     },
     "/blog/tags/philosophy": {
       "lastModified": "2027-01-01T08:46:45.000Z",
@@ -37,9 +37,9 @@
       "recordDigest": "448cb81582743474d7151c81feb8055c91516b59375ea19cd99c68ec0065a7a8"
     },
     "/blog/tags/typescript": {
-      "lastModified": "2027-01-01T08:47:31.000Z",
-      "sourceDigest": "bc865bc8563469e9778b3fd8c9b91bd1474a0bfef993644e011bc229667ceb3c",
-      "recordDigest": "f2eebdafa2e00865a6dbce97a78d378ee03f2ec324ea2de4ac414619ca85ba55"
+      "lastModified": "2027-01-01T19:01:54.000Z",
+      "sourceDigest": "1c78ed6cdac94cbb22ed9ee5fe0076e858aa143c969f5502000eb870f8f24d3a",
+      "recordDigest": "bf80f4ea900d9f3ae50e8a21a56deb87219c5b8a2350b86aecf0ea5c21e884ac"
     },
     "/docs": {
       "lastModified": "2026-12-29T08:32:16.000Z",
@@ -382,9 +382,9 @@
       "recordDigest": "c8c6b31731343805313cdad11b26d9615036afd5a1b20a52eb6baa39eb1b7140"
     },
     "/docs/api/ag-ui/~/copilotkit-runtime/B4AgentRunnerBase": {
-      "lastModified": "2026-12-30T20:05:08.000Z",
-      "sourceDigest": "be3990c62b0d160f420b1852b01330be025b9e89c5f850b186fcd5137126847e",
-      "recordDigest": "98a7188dedf74efb83b0e4a890c666a0ea96f8c905734e5324f974b5f4ad8cc7"
+      "lastModified": "2027-01-01T19:01:54.000Z",
+      "sourceDigest": "0b9c839b955846f90c10edcbc6c562efe098b72550b494dc5d5197a539222db7",
+      "recordDigest": "d94c97cdcc8ec6039c6592a10276bf18fcff7b70ad6e31e0634316c41fa040f9"
     },
     "/docs/api/ag-ui/~/copilotkit-runtime/B4AgentRunnerOptions": {
       "lastModified": "2026-12-30T20:02:34.000Z",
