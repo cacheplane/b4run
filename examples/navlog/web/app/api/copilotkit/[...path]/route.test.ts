@@ -13,6 +13,8 @@ import { briefJsonSchema } from "../../../brief/kit"
 const seen: { method: string; url: string; headers: IncomingHttpHeaders; body: string }[] = []
 let server: Server
 let route: typeof import("./route")
+/** Ends the run on `t-live`, which the fake server otherwise holds open. */
+let finishLiveRun = () => {}
 
 function connectRequest(threadId: string, headers: Record<string, string> = {}): Request {
   return new Request("http://navlog.test/api/copilotkit/agent/default/connect", {
@@ -101,8 +103,14 @@ beforeAll(async () => {
       { type: "RUN_STARTED", threadId: "t-1", runId: "r-1" },
       { type: "RUN_FINISHED", threadId: "t-1", runId: "r-1" },
     ]
+    const frames = events.map((event) => `data: ${JSON.stringify(event)}\n\n`)
     response.writeHead(200, { "content-type": "text/event-stream" })
-    response.end(events.map((event) => `data: ${JSON.stringify(event)}\n\n`).join(""))
+    if (seen.at(-1)?.body.includes('"threadId":"t-live"')) {
+      response.write(frames[0])
+      finishLiveRun = () => response.end(frames[1])
+      return
+    }
+    response.end(frames.join(""))
   })
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve))
   vi.stubEnv("B4_SERVER_URL", `http://127.0.0.1:${(server.address() as AddressInfo).port}`)
@@ -138,13 +146,13 @@ describe("copilotkit proxy route", () => {
   })
 
   test("a run asks for the brief kit's schema", async () => {
-    const response = await route.POST(runRequest({ cookie: "b4_visitor=v-returning01" }))
+    const response = await route.POST(runRequest({ cookie: "b4_visitor=v-returning01" }, "t-brief"))
     await response.text()
 
     const body = JSON.parse(seen[0]?.body ?? "{}") as Record<string, unknown>
     expect(body.forwardedProps).toEqual({ responseSchema: briefJsonSchema })
     expect(body).not.toHaveProperty("hashbrown")
-    expect(body.threadId).toBe("t-1")
+    expect(body.threadId).toBe("t-brief")
   })
 
   test("a first visit mints the cookie and forwards that same id, with no token in development", async () => {
@@ -238,28 +246,77 @@ describe("copilotkit proxy route", () => {
 
   // CopilotKit's runner keeps its own copy of each run, apart from B4's storage.
   // `identifyUser` is what ties that copy to the visitor who made it.
-  test("another visitor can't read, stop or add to a visitor's thread", async () => {
+  test("another visitor can't read or add to a visitor's thread", async () => {
     const owner = { cookie: "b4_visitor=v-returning01" }
     const other = { cookie: "b4_visitor=v-somebody02" }
-    await (await route.POST(runRequest(owner))).text()
+    await (await route.POST(runRequest(owner, "t-owned"))).text()
     const messages = (headers: Record<string, string>) =>
-      route.GET(new Request("http://navlog.test/api/copilotkit/threads/t-1/messages", { headers }))
+      route.GET(
+        new Request("http://navlog.test/api/copilotkit/threads/t-owned/messages", { headers }),
+      )
 
     expect(await (await messages(owner)).text()).toContain("hello")
     expect(await (await messages(other)).text()).not.toContain("hello")
 
-    const stop = await route.POST(
-      new Request("http://navlog.test/api/copilotkit/agent/default/stop/t-1", {
-        method: "POST",
-        headers: other,
-      }),
-    )
-    expect(await stop.json()).toMatchObject({ stopped: false })
-
     seen.length = 0
-    const run = await route.POST(runRequest(other))
+    const run = await route.POST(runRequest(other, "t-owned"))
     await run.text()
     expect(run.status).toBe(404)
     expect(seen).toHaveLength(0)
+  })
+
+  test("only the visitor who started a run can stop it", async () => {
+    const stop = async (cookie: string) => {
+      const response = await route.POST(
+        new Request("http://navlog.test/api/copilotkit/agent/default/stop/t-live", {
+          method: "POST",
+          headers: { cookie },
+        }),
+      )
+      return (await response.json()) as { stopped?: boolean }
+    }
+    const run = await route.POST(runRequest({ cookie: "b4_visitor=v-returning01" }, "t-live"))
+    const body = run.text()
+    await vi.waitFor(() => expect(seen).toHaveLength(1))
+
+    expect((await stop("b4_visitor=v-somebody02")).stopped).toBe(false)
+    expect((await stop("b4_visitor=v-returning01")).stopped).toBe(true)
+    finishLiveRun()
+    await body
+  })
+
+  // The cookie is HTTP-only and unsigned: whoever holds the id is that visitor.
+  // CopilotKit's thread list sends the owner's id to the page as `createdById`.
+  test.each([
+    ["in development", "", "b4_visitor"],
+    ["when deployed", "server-secret", "__Host-b4_visitor"],
+  ])("no CopilotKit route shows the page its visitor id, %s", async (_, token, cookieName) => {
+    vi.stubEnv("B4_INTERNAL_TOKEN", token)
+    const visitorId = "v-keepsecret03"
+    const threadId = `t-secret-${cookieName}`
+    const headers = { cookie: `${cookieName}=${visitorId}` }
+    const url = (path: string) => `http://navlog.test/api/copilotkit/${path}`
+    const get = (path: string) => route.GET(new Request(url(path), { headers }))
+    const post = (path: string) => route.POST(new Request(url(path), { method: "POST", headers }))
+    const shown = async (response: Response) =>
+      JSON.stringify([...response.headers]) + (await response.text())
+
+    expect(await shown(await route.POST(runRequest(headers, threadId)))).not.toContain(visitorId)
+    const list = await shown(await get("threads"))
+    expect(list).toContain(threadId)
+    expect(list).toContain("createdById")
+    expect(list).not.toContain(visitorId)
+    for (const response of [
+      await get("info"),
+      await get(`threads/${threadId}/messages`),
+      await get(`threads/${threadId}/events`),
+      await get(`threads/${threadId}/state`),
+      await route.POST(connectRequest(threadId, headers)),
+      await post(`agent/default/stop/${threadId}`),
+      await post("threads/clear"),
+    ]) {
+      expect(response.ok).toBe(true)
+      expect(await shown(response)).not.toContain(visitorId)
+    }
   })
 })

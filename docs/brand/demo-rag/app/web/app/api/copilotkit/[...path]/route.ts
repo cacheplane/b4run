@@ -6,7 +6,7 @@ import {
   InMemoryAgentRunner,
 } from "@copilotkit/runtime/v2"
 import { guardRequest } from "../../../lib/guarded-request"
-import { guardConfigFromEnv, upstreamHeaders } from "../../../lib/proxy-guard"
+import { copilotKitUserId, guardConfigFromEnv, upstreamHeaders } from "../../../lib/proxy-guard"
 import { visitorContext } from "../../../lib/visitor-context"
 
 export const runtime = "nodejs"
@@ -36,11 +36,15 @@ const guardedFetch = forwardIdentity({
   },
 })
 
-/** Ties CopilotKit's in-memory copy of each run to the visitor who made it. */
+/**
+ * Ties CopilotKit's in-memory copy of each run to the visitor who made it.
+ * CopilotKit's thread list shows this id to the page, so it is never the cookie's.
+ */
 function identifyVisitor() {
   const visitorId = visitorContext.getStore()?.visitorId
   if (visitorId === undefined) throw new Error("No visitor for this CopilotKit request")
-  return { id: visitorId, name: visitorId }
+  const id = copilotKitUserId({ internalToken: guardConfigFromEnv().internalToken, visitorId })
+  return { id, name: id }
 }
 
 /** The compliance route answers in markdown, so no response schema is sent. */

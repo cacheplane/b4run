@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vitest"
 import {
   clientIp,
+  copilotKitUserId,
   decideRequest,
   guardConfigFromEnv,
   isOwnerCookie,
@@ -191,6 +192,21 @@ describe("cookie names", () => {
     expect(ownerCookieName(deployed)).toBe("__Host-b4_demo_owner")
     expect(visitorCookieName(local)).toBe("b4_visitor")
     expect(ownerCookieName(local)).toBe("b4_demo_owner")
+  })
+})
+
+describe("copilotKitUserId", () => {
+  test("is stable per visitor and key, differs between them, and never holds the visitor id", () => {
+    const visitorId = "v-returning01"
+    for (const internalToken of ["secret", undefined]) {
+      const id = copilotKitUserId({ internalToken, visitorId })
+      expect(copilotKitUserId({ internalToken, visitorId })).toBe(id)
+      expect(copilotKitUserId({ internalToken, visitorId: "v-somebody02" })).not.toBe(id)
+      expect(id).not.toContain(visitorId)
+    }
+    expect(copilotKitUserId({ internalToken: "secret", visitorId })).not.toBe(
+      copilotKitUserId({ internalToken: "other", visitorId }),
+    )
   })
 })
 

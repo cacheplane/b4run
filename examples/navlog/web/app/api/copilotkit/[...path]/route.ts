@@ -7,7 +7,7 @@ import {
 } from "@copilotkit/runtime/v2"
 import { briefJsonSchema } from "../../../brief/kit"
 import { guardRequest } from "../../../lib/guarded-request"
-import { guardConfigFromEnv, upstreamHeaders } from "../../../lib/proxy-guard"
+import { copilotKitUserId, guardConfigFromEnv, upstreamHeaders } from "../../../lib/proxy-guard"
 import { visitorContext } from "../../../lib/visitor-context"
 
 export const runtime = "nodejs"
@@ -46,11 +46,13 @@ const guardedFetch = forwardIdentity({
  * thread, run and stop routes serve that copy without asking B4.run. This ties
  * each copy to the visitor who made it. Without it every visitor is the same
  * anonymous caller, and anyone who knows a thread id can read or stop it.
+ * CopilotKit's thread list shows this id to the page, so it is never the cookie's.
  */
 function identifyVisitor() {
   const visitorId = visitorContext.getStore()?.visitorId
   if (visitorId === undefined) throw new Error("No visitor for this CopilotKit request")
-  return { id: visitorId, name: visitorId }
+  const id = copilotKitUserId({ internalToken: guardConfigFromEnv().internalToken, visitorId })
+  return { id, name: id }
 }
 
 /**

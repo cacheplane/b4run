@@ -139,6 +139,29 @@ export function upstreamHeaders(input: {
   }
 }
 
+/**
+ * The key for `copilotKitUserId` with no internal token set: random, so new each
+ * time this process starts. CopilotKit's copies live in the same process's memory
+ * and go with it, so a restart loses nothing more. Several instances without a
+ * token would each name a visitor differently.
+ */
+const developmentKey = randomBytes(32)
+
+/**
+ * The id CopilotKit knows a visitor by: an HMAC of the visitor id, never the id
+ * itself. The visitor cookie is HTTP-only and unsigned, so whoever holds the id
+ * is that visitor, and CopilotKit's thread list shows its user id to the page.
+ * Keyed with the internal token, so every deployed instance derives the same one.
+ */
+export function copilotKitUserId(input: {
+  readonly internalToken: string | undefined
+  readonly visitorId: string
+}): string {
+  return createHmac("sha256", input.internalToken ?? developmentKey)
+    .update(`b4-copilotkit-user:${input.visitorId}`)
+    .digest("base64url")
+}
+
 /** The guard's config from `B4_DEMO_ORIGINS` (comma-separated) and `B4_INTERNAL_TOKEN`. */
 export function guardConfigFromEnv(
   env: Readonly<Record<string, string | undefined>> = process.env,
