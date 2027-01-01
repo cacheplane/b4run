@@ -257,6 +257,37 @@ export default defineMiddleware({
   expect(String(hookLines[0])).toContain("RangeError: after hook exploded")
 }, 60_000)
 
+it("masks a throwing after hook's message and honours the message opt-out", async () => {
+  const hook = (key: string) => ({
+    "src/middleware.ts": `
+import { allow, defineMiddleware } from "@b4run/sdk"
+export default defineMiddleware({
+  handle: () => allow(),
+  after: () => { throw new Error("upstream said no: Bearer ${key}") },
+})
+`,
+    "src/app/job/index.ts": "export const workflow = async () => ({ ok: true })",
+  })
+  const hookLines = () =>
+    errors.mock.calls
+      .flat()
+      .map(String)
+      .filter((line: string) => line.includes("middleware after hook failed"))
+  await (await app(hook("sk-secret-token-0123456789abcdef"))).agui("/job#workflow")
+  expect(hookLines()).toHaveLength(1)
+  expect(hookLines()[0]).toContain("upstream said no")
+  expect(hookLines()[0]).not.toContain("sk-secret-token-0123456789abcdef")
+  errors.mockClear()
+  vi.stubEnv("B4_LOG_ERROR_MESSAGE_DISABLED", "1")
+  try {
+    await (await app(hook("sk-secret-token-0123456789abcdef"))).agui("/job#workflow")
+    expect(hookLines()).toHaveLength(1)
+    expect(hookLines()[0]).not.toContain("upstream said no")
+  } finally {
+    vi.unstubAllEnvs()
+  }
+}, 120_000)
+
 it("writes no run-failed line for a hook outcome an agent route wraps", async () => {
   const { AnsweredRunError, HookFailedError, MiddlewareAfterError } = await import(
     "../src/lib/dev/middleware-after.ts"

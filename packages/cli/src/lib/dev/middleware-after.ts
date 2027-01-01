@@ -1,5 +1,6 @@
 import type { FinalizeAnswer } from "@b4run/langchain/internal/runtime"
 import type { MiddlewareAfterHook, MiddlewareAfterRun, RejectResult } from "@b4run/sdk"
+import { loggedClass, loggedMessage } from "../runtime/run-failure-log.js"
 import type { StreamChunk } from "../runtime/stream-types.js"
 
 /**
@@ -78,10 +79,15 @@ function quotes(message: string, answer: string): boolean {
 }
 
 function logHookFailure(error: unknown, routeId: string, answer: string): void {
-  const name = error instanceof Error ? error.name : typeof error
-  const message = error instanceof Error ? error.message : String(error)
-  const shown = quotes(message, answer) ? "(message withheld: it quotes the answer)" : message
-  console.error(`B4.run middleware after hook failed on ${routeId}: ${name}: ${shown}`)
+  const raw = error instanceof Error ? error.message : String(error)
+  // The same masking and opt-out as the run-failed line, which this replaces.
+  const message = loggedMessage(error)
+  const shown = quotes(raw, answer)
+    ? "(message withheld: it quotes the answer)"
+    : (message ?? "(message off)")
+  console.error(
+    `B4.run middleware after hook failed on ${routeId}: ${loggedClass(error)}: ${shown}`,
+  )
 }
 
 async function decide(

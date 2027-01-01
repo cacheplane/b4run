@@ -95,6 +95,17 @@ const AIRPORT_RECORDS = Object.freeze({
       { id: "13/31", dimension: "7301x150", surface: "C", alignment: 136 },
     ],
   }),
+  // Not on the scripted route: the scaffold's eval plans a flight through it.
+  KOWA: Object.freeze({
+    icaoId: "KOWA",
+    name: "OWATONNA DEGNER RGNL",
+    state: "MN",
+    lat: 44.1234,
+    lon: -93.2606,
+    elev: 350,
+    magdec: "00E",
+    runways: [{ id: "12/30", dimension: "5500x100", surface: "C", alignment: 124 }],
+  }),
 })
 const ROUTE = ["KSTP", "KRST"]
 
@@ -253,9 +264,10 @@ export function demoAwcData(now) {
   const tafIssued = tafFrom - 40 * 60_000
   const surface = { KSTP: { temp: 12, dewp: 3, altim: 1020, a: "A3012" } }
   surface.KRST = { temp: 11, dewp: 2, altim: 1020.3, a: "A3013" }
+  surface.KOWA = { temp: 11, dewp: 2, altim: 1020.3, a: "A3013" }
   const metars = {}
   const tafs = {}
-  for (const id of ROUTE) {
+  for (const id of Object.keys(surface)) {
     const s = surface[id]
     metars[id] = {
       icaoId: id,

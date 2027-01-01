@@ -144,6 +144,19 @@ function errorClass(error: unknown): string {
   return maskCredentials(found).slice(0, MAX_ID_LENGTH)
 }
 
+/**
+ * An error's message as a log line may carry it: credentials masked, cut to
+ * length, and absent when the operator turned messages off.
+ */
+export function loggedMessage(error: unknown): string | undefined {
+  return messageOf(error)
+}
+
+/** An error's class as a log line may carry it. */
+export function loggedClass(error: unknown): string {
+  return errorClass(error)
+}
+
 function messageOf(error: unknown): string | undefined {
   if (isEnvFlagSet(readRuntimeEnv(NO_MESSAGE_ENV))) return undefined
   const text =
