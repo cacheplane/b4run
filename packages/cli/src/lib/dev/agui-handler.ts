@@ -1934,7 +1934,13 @@ async function* unwrapAnswered(chunks: AsyncIterable<StreamChunk>): AsyncGenerat
   try {
     yield* chunks
   } catch (error) {
-    throw error instanceof AnsweredRunError ? error.cause : error
+    let answered: AnsweredRunError | undefined
+    try {
+      if (error instanceof AnsweredRunError) answered = error
+    } catch {
+      // Not one: `instanceof` throws for a revoked Proxy, which goes on as it is.
+    }
+    throw answered ? answered.cause : error
   }
 }
 

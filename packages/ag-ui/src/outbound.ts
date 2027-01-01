@@ -415,6 +415,25 @@ function stepEvent(owner: Owner, value: B4ToolStep & { readonly toolCallId: stri
 }
 
 /**
+ * What `RUN_ERROR` says about an upstream throw. An error that names a
+ * machine-readable `code` (the runtime's middleware `after` rejection does)
+ * keeps it on the wire; anything else is message-only. A thrown value that
+ * cannot be read, such as a revoked Proxy, must still end the run.
+ */
+function describeError(err: unknown): { readonly message: string; readonly code?: string } {
+  try {
+    const code =
+      err instanceof Error && "code" in err && typeof err.code === "string" ? err.code : undefined
+    return {
+      message: err instanceof Error ? err.message : String(err),
+      ...(code !== undefined ? { code } : {}),
+    }
+  } catch {
+    return { message: "Run execution failed" }
+  }
+}
+
+/**
  * Map a B4.run agent stream (`token | reasoning | tool_call | tool_result |
  * plan_update | usage | subagent.* | interrupt | done`) to AG-UI events.
  * Stateful: it frames assistant text, reasoning and tool calls that B4.run
@@ -1154,15 +1173,9 @@ export async function* toAguiEvents(
     }
     // `RUN_ERROR` ends everything: open subagents are abandoned, not closed.
     yield* ledger.settle()
-    // An upstream error that names a machine-readable `code` (the runtime's
-    // middleware `after` rejection does) keeps it on the wire; anything else
-    // stays message-only, exactly as before.
-    const code =
-      err instanceof Error && "code" in err && typeof err.code === "string" ? err.code : undefined
     yield {
       type: EventType.RUN_ERROR,
-      message: err instanceof Error ? err.message : String(err),
-      ...(code !== undefined ? { code } : {}),
+      ...describeError(err),
       ...usage.terminal(),
     }
   }

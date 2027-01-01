@@ -10,3 +10,9 @@ it("distinguishes an owned cooperative outcome from an independent error", () =>
   ordinary.name = "CooperativeStopError"
   expect(isCooperativeStop(ordinary)).toBe(false)
 })
+
+it("answers for a thrown value that cannot be inspected", () => {
+  const { proxy, revoke } = Proxy.revocable({}, {})
+  revoke()
+  expect(isCooperativeStop(proxy)).toBe(false)
+})

@@ -7,5 +7,10 @@ export class CooperativeStopError extends Error {
 }
 
 export function isCooperativeStop(error: unknown): error is CooperativeStopError {
-  return error instanceof CooperativeStopError
+  try {
+    return error instanceof CooperativeStopError
+  } catch {
+    // `instanceof` throws for a revoked Proxy, and anything can be thrown.
+    return false
+  }
 }

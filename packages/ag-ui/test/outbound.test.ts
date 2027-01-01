@@ -656,6 +656,28 @@ describe("toAguiEvents", () => {
     })
   })
 
+  test("an upstream throw that cannot be read ends the run with a generic RUN_ERROR", async () => {
+    const { proxy, revoke } = Proxy.revocable({}, {})
+    revoke()
+    const hostile = (key: string) =>
+      Object.defineProperty(new Error("kept message"), key, {
+        get() {
+          throw new Error("hostile getter")
+        },
+      })
+    for (const thrown of [hostile("code"), hostile("message"), proxy]) {
+      async function* boom(): AsyncGenerator<B4AgentStreamChunk> {
+        yield { type: "token", data: "hi" }
+        throw thrown
+      }
+      const out = []
+      for await (const ev of toAguiEvents(boom(), CTX, { idFactory: createCounterIdFactory() })) {
+        out.push(ev)
+      }
+      expect(out.at(-1)).toEqual({ type: EventType.RUN_ERROR, message: "Run execution failed" })
+    }
+  })
+
   test("a non-string `code` on an upstream error is not forwarded", async () => {
     async function* boom(): AsyncGenerator<B4AgentStreamChunk> {
       yield { type: "token", data: "hi" }

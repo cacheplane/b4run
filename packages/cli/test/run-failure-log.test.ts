@@ -252,7 +252,7 @@ it.each([
   [
     "a revoked Proxy",
     `(() => { const { proxy, revoke } = Proxy.revocable({}, {}); revoke(); return proxy })()`,
-    /error=TypeError/,
+    /error=unprintable/,
   ],
 ])(
   "settles and logs a Run whose route throws %s",

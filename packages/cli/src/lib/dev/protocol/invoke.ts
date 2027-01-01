@@ -148,8 +148,13 @@ function toolSettled(result: unknown, toolCallId: string, toolName: string) {
 
 /** The client's rejection text, whether or not the graph finished behind it. */
 function rejectionMessage(error: unknown): string | undefined {
-  const cause = error instanceof AnsweredRunError ? error.cause : error
-  return cause instanceof MiddlewareAfterError ? cause.message : undefined
+  try {
+    const cause = error instanceof AnsweredRunError ? error.cause : error
+    return cause instanceof MiddlewareAfterError ? cause.message : undefined
+  } catch {
+    // Not something this runtime threw: `instanceof` throws for a revoked Proxy.
+    return undefined
+  }
 }
 
 // Apply the native final-message hook once upstream of both projections.
