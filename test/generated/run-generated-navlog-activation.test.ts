@@ -184,6 +184,10 @@ const COPILOTKIT_RUN_PATH = "/api/copilotkit/agent/default/run"
 // Where `CopilotChat` restores a thread: the runtime route's runner
 // (`createB4AgentRunner`) replays it from B4.run's storage (`GET /threads/:uuid with the native selector`) as AG-UI events.
 const COPILOTKIT_CONNECT_PATH = "/api/copilotkit/agent/default/connect"
+// The web app mints a visitor for a request without this cookie, and a visitor
+// can't continue another visitor's thread. A browser keeps the cookie, so the
+// web hop sends one too.
+const WEB_VISITOR_COOKIE = "b4_visitor=v-generated-app"
 // The allowlisted read the generated app itself treats as "the B4.run server
 // answered" (`lib/use-server-status.ts`'s SERVER_PROBE_PATH). A 2xx means the route's whole
 // module graph compiled AND the proxy reached a B4.run server.
@@ -684,6 +688,7 @@ async function postAgui(options: {
       headers: {
         accept: "text/event-stream",
         "content-type": "application/json",
+        ...(options.endpointPath !== undefined ? { cookie: WEB_VISITOR_COOKIE } : {}),
       },
       body: JSON.stringify(body),
       signal: requestSignal,
