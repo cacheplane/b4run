@@ -8467,9 +8467,9 @@
       "recordDigest": "db13595a5f6f475516a048fc0ea3fd95dde5acb08938ba29d278bb337d53c91c"
     },
     "/docs/embedding": {
-      "lastModified": "2027-01-01T18:37:58.000Z",
-      "sourceDigest": "72058a36eb0cd34d4c206c7f5548fdda986be0ce5995bf26ba1ae326e66d9b77",
-      "recordDigest": "fec3de6a3d8e0b7f71c0ef42d3abe3ddbb93d4413fcc30e31b03df000a4cc0c9"
+      "lastModified": "2027-01-01T20:04:04.000Z",
+      "sourceDigest": "30dd0fde656a9373a729d846b21fd77654de29672911b55e0407f7bed6499132",
+      "recordDigest": "bd30935df942e9fe81b9a73b8762365527c9e51bfb2e5678243ccea8f9425255"
     },
     "/docs/errors": {
       "lastModified": "2027-01-01T08:47:31.000Z",
@@ -8562,9 +8562,9 @@
       "recordDigest": "01345d36b064c66a3e09d7c670b563c9b2b908db1540b36517f6b4a6ae05cb82"
     },
     "/docs/production-topology": {
-      "lastModified": "2027-01-01T18:37:58.000Z",
-      "sourceDigest": "6e71b1e8f81cd3d9010d6829b0bb781198e59587859869fa126711ac70343bd4",
-      "recordDigest": "b783832d18b078b35e0a20715efd46454272cb97776da7e1b7b80dfd4d0bcde7"
+      "lastModified": "2027-01-01T20:04:04.000Z",
+      "sourceDigest": "615eadfcc2cc782df2426dc8f21831fa30c5bcaee4c3cb3e53670f22d5ddafb7",
+      "recordDigest": "e79c5190d3656e5e55acad82c89f964809feccb60cd78e0445064dc1daa77e7a"
     },
     "/docs/reasoning-effort": {
       "lastModified": "2026-12-24T06:08:09.000Z",
