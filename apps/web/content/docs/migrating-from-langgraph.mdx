@@ -108,7 +108,7 @@ The B4.run local HTTP runtime does not translate its Agent Protocol thread id in
 
 Keep the graph's TypeScript state type, channels, reducers and defaults with the compiled graph. Callers send the same JSON the graph already expects.
 
-A dynamic folder names a route id with a parameter. It doesn't fill in the value. For `/support/[tenant]`, the caller includes `{ "tenant": "acme", ... }` in the JSON input, with the field named after the segment.
+A dynamic folder names a route id with a parameter. It doesn't fill in the graph's input. For `/support/[tenant]`, the caller includes `{ "tenant": "acme", ... }` in the JSON input, with the field named after the segment.
 
 B4.run applies a sibling `state.ts` (its defaults and `reducers/`) automatically only in agent routes. A workflow route can import the same schema and call `state.parse(input)`. A raw graph ignores it. See [State](/docs/state) when you convert a graph to an agent or workflow.
 

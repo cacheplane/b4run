@@ -32,7 +32,7 @@ This project uses **B4.run**, a TypeScript-first meta-framework for building gra
 
 - Directory segments become URL pathname segments.
 - Segments in parentheses `(public)` are route groups, excluded from the pathname.
-- Segments in brackets `[tenant]` are dynamic. Callers pass the matching values in JSON input when invoking the parameterized route id.
+- Segments in brackets `[tenant]` are dynamic. On a server, callers fill them in the agent id (`/hello/acme#agent`) and tools read `ctx.params.tenant`. In-process `b4 run` uses the bracketed id and takes the values from JSON input.
 
 Examples:
 
@@ -209,7 +209,8 @@ Copy `namespace` from the pending prompt. `decision` is `once`, `deny`, or `alwa
 - Do NOT edit `.b4/b4.generated.d.ts` or files under `.b4/`.
 - Do NOT add Zod schemas for tool input/output. Types are inferred from TypeScript source.
 - Do NOT export more than one of `agent`/`workflow`/`graph`/`chain` from a single `index.ts`.
-- Do NOT rely on concrete paths like `/hello/acme` for dynamic segments. Invoke the parameterized route id, such as `/hello/[tenant]` in the optional basic template, and pass values in JSON input.
+- Do NOT pass a filled-in path like `/hello/acme` to `b4 run`. It takes the bracketed route id, such as `/hello/[tenant]`, with values in JSON input. Only a server's agent id can be filled in.
+- Do NOT treat `ctx.params` as proof of who is calling. Check it against the principal in middleware.
 - Do NOT edit `.b4/build/langgraph.json` by hand. To deploy, run `b4 build` and hand `.b4/build/` to LangSmith.
 
 ## Reference

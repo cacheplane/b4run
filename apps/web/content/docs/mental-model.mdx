@@ -25,7 +25,7 @@ Export an `agent` when the model should decide what to do. It picks tools as it 
 
 *Tools* are default-exported async functions in the shared `src/tools/` or a route's own `tools/` directory. B4.run reads each tool's parameter type at build time and turns it into a JSON schema. Every route can use the shared tools, and a route-local tool with the same name replaces the shared one for that route. In an agent, the model decides when to call each tool.
 
-*State* is an optional typed shape in a `state.ts` file next to the route. Dynamic segments (`[tenant]`, `[...rest]`) stay in the route id and the generated route metadata. Callers pass their values in the JSON input. See [State](/docs/state#dynamic-segments-are-route-params) for where a value ends up.
+*State* is an optional typed shape in a `state.ts` file next to the route. Dynamic segments (`[tenant]`, `[...rest]`) stay in the route id and the generated route metadata. On a server, callers fill them in the agent id, such as `/hello/acme#agent`, and your code reads `ctx.params.tenant`. See [State](/docs/state#dynamic-segments-are-route-params).
 
 Agent features turn on when B4.run finds their files:
 
