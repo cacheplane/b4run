@@ -51,7 +51,7 @@ Readiness probes configured memory by key without requesting an embedding. Test 
 
 ## Shutdown and rollouts
 
-The runtime handler's `close()` stops accepting requests and aborts shutdown-aware work. Then it waits up to 30 seconds for response bodies, active runs and request-store disposal. After that it releases active sandboxes, keeping provider volumes as the provider defines. The 30 seconds cover the whole wait. A run that is still going when they are up is cut off and recorded as `server_shutdown`. Its thread [can be used again](/docs/persistence#when-the-server-dies-during-a-run) after the restart.
+The runtime handler's `close()` stops accepting requests and aborts shutdown-aware work. Then it waits up to 30 seconds for response bodies, active runs and request-store disposal. After that it releases active sandboxes, keeping provider volumes as the provider defines. The 30 seconds cover the whole drain. A run that is still going when they are up is cut off and recorded as `server_shutdown`. Its thread [can be used again](/docs/persistence#when-the-server-dies-during-a-run) after the restart.
 
 Cutting a run off aborts its `signal`. The route then has up to 5 more seconds to clean up and return. If it still hasn't returned, the runtime stops waiting for it and records the run as `server_shutdown` all the same. It logs `B4.run route did not stop within the shutdown limit` with the thread, run and route. Whatever the route returns or throws later is ignored.
 
