@@ -68,9 +68,13 @@ it.each([
     `Object.setPrototypeOf(new Error("kept message"), ${revoked("new Error()")})`,
     "Run execution failed",
   ],
-])("ends the stream with RUN_ERROR when a route throws %s", async (_, thrown, message) => {
-  const last = await run(thrown)
-  expect(last).toMatchObject({ type: "RUN_ERROR", message })
-  // This lane writes no run-failure line, for an ordinary error either.
-  expect(errors.mock.calls).toEqual([])
-}, 60_000)
+])(
+  "ends the stream with RUN_ERROR when a route throws %s",
+  async (_, thrown, message) => {
+    const last = await run(thrown)
+    expect(last).toMatchObject({ type: "RUN_ERROR", message })
+    // This lane writes no run-failure line, for an ordinary error either.
+    expect(errors.mock.calls).toEqual([])
+  },
+  60_000,
+)
