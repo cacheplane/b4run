@@ -221,11 +221,13 @@ export default defineMiddleware({
 ### `after(run)`
 
 Runs once per AG-UI run (`POST /agui/:routeId`) after the agent's final
-assistant message is known and before the client is shown it. It receives:
+assistant message is known and before the client is shown it. Agent Protocol runs
+never call it; see [where the hook doesn't run](#where-the-hook-doesnt-run). It
+receives:
 
 | Field | Shape | Notes |
 |---|---|---|
-| `finalMessage` | `string` | The last assistant message the run produced, concatenated from its streamed deltas. `""` when the run ended without one, for example after a tool call the model never followed up on. |
+| `finalMessage` | `string` | The text blocks of the last assistant message the run produced, joined. Reasoning and other content aren't included. `""` when the run ended without one, for example after a tool call the model never followed up on. |
 | `context` | `Readonly<Record<string, unknown>> \| undefined` | Whatever this request's `handle` returned through `allow(context)`. |
 | `messages` | `readonly { role, content, id? }[]` | The conversation the client sent with the run. |
 | `threadId`, `runId` | `string` | The AG-UI run identity. |
@@ -236,9 +238,9 @@ It returns one of three things:
 - **Nothing** (`undefined`): the final message is delivered as the model
   produced it.
 - **`{ finalMessage: string }`**: the final message is replaced, for the client
-  and [in the thread](#what-the-thread-keeps). The replacement is delivered as a single `TEXT_MESSAGE_CONTENT` delta under the
-  same message id the model's text would have had. An empty string suppresses
-  the message entirely.
+  and [in the thread](#what-the-thread-keeps). The replacement is delivered as a
+  single `TEXT_MESSAGE_CONTENT` delta. An empty string suppresses the message
+  entirely.
 - **`reject(status, body?)`**: the run ends with a `RUN_ERROR` event instead
   of the final message and `RUN_FINISHED`. The event's `message` is the body
   when it is a string, or its `message` / `error` field when it is an object.
@@ -248,7 +250,11 @@ It returns one of three things:
 
 A hook that throws also ends the run with a `RUN_ERROR`. Its message is always
 `Run execution failed`, not the error's own. To send the client a message, return
-`reject()`.
+`reject()`. The server logs the error's class and message, and leaves the message
+out when it quotes the answer.
+
+Use `after` to decide what the answer is, not how it looks. What it returns is
+what the model reads on later turns, so do display-only reshaping in the client.
 
 ### What the client sees
 
@@ -273,7 +279,7 @@ keeps the AG-UI event stream as it is and accepts some latency:
   hook returns here is added to the thread as an assistant message.
 - A run that parks on a human-in-the-loop interrupt does **not** run the hook.
   Its final message belongs to the resume that completes it, and the hook runs
-  there.
+  there if the client resumes over AG-UI.
 - Without `after`, B4.run leaves the run stream unwrapped, so an app that only
   defines `handle` emits the same events as before.
 
@@ -286,27 +292,31 @@ never written to the thread:
 | The hook | Saved as the assistant's message |
 |---|---|
 | returns nothing | The model's message, unchanged. |
-| returns `{ finalMessage }` | Your text, as a new message with its own id. An empty string saves an empty message, and later model calls leave it out. |
+| returns `{ finalMessage }` | Your text, as a new message. An empty string saves an empty message, and later model calls leave it out. |
 | returns `reject()` | The same words the client gets in `RUN_ERROR`. |
-| throws | `Run execution failed`. |
+| throws | An empty message, which records that an answer was withheld. Later model calls leave it out. |
 
 That message is what the model reads on the next turn, and what
 `GET /threads/:thread_id`, the thread's history, a replayed event stream and
 `RUN_FINISHED.result` all return. After a rejection or a throw the run's status
 is `error`, and the thread accepts another turn over AG-UI or the Agent Protocol.
 
-On a `chain`, `graph` or `workflow` route the hook gets an empty `finalMessage`,
-and the output the route returned is kept as it is.
+The saved message's `id` isn't the one the AG-UI stream used. That's true of every
+answer, with or without a hook: AG-UI numbers the messages it streams, and a
+reload repeats the same numbers. A client that sends its history back doesn't
+create a second copy.
 
-A replaced message holds only your text. The reasoning, citations and provider
-metadata that came with the original aren't saved.
+A replaced message holds only your text, without the original's reasoning,
+citations or provider metadata. Reasoning that already streamed stays in the
+run's events, so a replay or a reloaded conversation still shows it.
 
 The hook still isn't a complete way to redact a secret, because it only sees the
 final message. These can hold the same text:
 
 - Text the model wrote before a tool call, tool arguments and tool results. They
   stream and are saved unchecked.
-- Reasoning, which streams to the client as the model produces it.
+- Reasoning, which streams to the client as the model produces it and stays in the
+  run's events.
 - Your model provider's logs and any tracing you've turned on. They record the
   model call itself.
 
@@ -314,9 +324,29 @@ Keep a secret out of the model's reach where you can, for example by removing it
 from the tool result.
 
 `after` runs behind the same lazy `setup` as `handle`, and only after `handle`
-has allowed the request, so it can use a resource `setup` opened. Only the
-AG-UI endpoint calls it. Agent Protocol Run and command endpoints skip this hook,
-so a run started there saves the model's answer as written.
+has allowed the request, so it can use a resource `setup` opened.
+
+### Where the hook doesn't run
+
+**Agent Protocol.** Its Run and command endpoints never call `after`. They return
+and save the model's answer as written. That includes an approval answered through
+the Agent Protocol on a run that started over AG-UI. If every answer has to pass
+the hook, don't expose those endpoints to the client.
+
+**An `agent` route that exports its own compiled LangGraph or function.** What the
+thread keeps and `RUN_FINISHED.result` hold the route's own answer:
+
+- On the default storage, a compiled graph's run doesn't call the hook.
+- A plain function, or a compiled graph on a host that opens its stores per
+  request, does call it, with only the text that streamed. That's often empty. The
+  hook's answer changes the stream, and a rejection ends the run.
+
+Your graph saves each step as it runs, and its own reducer decides whether a
+changed message replaces the old one or is added next to it. So B4.run can't swap
+the answer safely. Check it in a node of your graph instead.
+
+**A `chain`, `graph` or `workflow` route.** The hook gets an empty `finalMessage`,
+and the output the route returned is kept as it is.
 
 ## Single-function model
 

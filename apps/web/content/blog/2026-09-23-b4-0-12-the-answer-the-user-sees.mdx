@@ -16,7 +16,7 @@ If your client renders an agent's answer as UI, a reply that doesn't parse is a 
 
 B4.run shipped four minor releases in four days, 0.9 through 0.12, and the three changes in this post are about that last step. Let's follow an invoice assistant that answers with UI components, and look at what the client receives each time. This post covers **B4.run 0.12.0**.
 
-**Version note:** These releases are superseded. Install the current release, and read the [upgrading guide](/docs/upgrading) for what changed since. Three things in this post have changed since, and they're listed under [what still needs care](#what-still-needs-care).
+**Version note:** These releases are superseded. Install the current release, and read the [upgrading guide](/docs/upgrading) for what changed since. Two things in this post have changed since, and a third changes in the release after 0.15.19. They're listed under [what still needs care](#what-still-needs-care).
 
 ## Will the reply have the shape my client needs?
 
@@ -138,7 +138,7 @@ So which one should you use? In my opinion, start with the schema and the hook i
 
 ## What still needs care
 
-**In 0.12, the hook changes what's shown, not what's stored.** When `after` replaces or rejects a message, 0.12 keeps the one the model wrote in the thread. After a replacement, so does the message history inside the `RUN_FINISHED` event. That's what the figure above shows. On the current release, [the thread keeps what the hook decided](/docs/middleware#what-the-thread-keeps).
+**In 0.12, the hook changes what's shown, not what's stored.** When `after` replaces or rejects a message, 0.12 keeps the one the model wrote in the thread. After a replacement, so does the message history inside the `RUN_FINISHED` event. That's what the figure above shows. B4.run 0.15.19 does the same. From the release after 0.15.19, [the thread keeps what the hook decided](/docs/middleware#what-the-thread-keeps).
 
 On any version, the hook sees only the final message. Keep a secret out of the model's reach instead of relying on the hook to remove it.
 
@@ -146,7 +146,7 @@ On any version, the hook sees only the final message. Keep a secret out of the m
 
 **`after` has edges.** The [middleware guide](/docs/middleware#validating-the-final-assistant-message) has the full list. These are the ones to plan for:
 
-- It runs only on AG-UI runs, and it's skipped when a run stops for approval. The run that resumes it calls the hook.
+- It runs only on AG-UI runs, and it's skipped when a run stops for approval. An AG-UI run that resumes it calls the hook.
 - It runs for every route in the app, which is why the one above looks at `routeId`.
 - It gets an empty `finalMessage` when a `returnDirect` tool ended the run.
 - If it throws, the run ends with an error. The hook above throws on `/assistant` when the reply isn't JSON, so send the schema on every run there.

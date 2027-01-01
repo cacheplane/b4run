@@ -6,14 +6,15 @@ B4.run is pre-1.0 and the API is still moving. So pin a version, read what chang
 
 A middleware `after` hook that replaced or rejected an agent's answer used to
 change only the live stream. Now [the thread keeps the same
-outcome](/docs/middleware#what-the-thread-keeps): the replacement, or the error
-text the client was shown. `RUN_FINISHED.result`, thread reads and the model's
+outcome](/docs/middleware#what-the-thread-keeps): the replacement, or the words of
+a rejection. If the hook throws, the thread keeps an empty message. `RUN_FINISHED.result`, thread reads and the model's
 next turn all follow it, and a thread accepts another turn after a rejection.
 
-If your hook only reshapes an answer for display, the model now reads that
-reshaped text on later turns. The original isn't saved, so keep your own copy in
+If your hook only reshapes an answer for display, move that to the client: the
+model now reads the reshaped text on later turns. The original isn't saved, so keep your own copy in
 the hook if you need it for an audit. Threads saved by earlier versions aren't
-rewritten.
+rewritten. Agent Protocol runs still [don't call the
+hook](/docs/middleware#where-the-hook-doesnt-run).
 
 ## Store and memory review (unreleased)
 
