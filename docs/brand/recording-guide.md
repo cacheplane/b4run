@@ -46,9 +46,9 @@ The run is deterministic, offline and keyless:
   aimock script for two parent turns and both subagents, and the stub's weather,
   all from one clock reading. Turn 1 plans the flight: recall, the 1400Z
   departure, a four-item plan, both airports, the weather and performance
-  subagents, `computeNavlog`, a `remember` call, the saved navlog, and the
-  answer. Turn 2 (“File the flight plan.”) calls `fileFlightPlan` with the
-  flight plan `computeNavlog` produced, and replies.
+  subagents, `computeNavlog` (which also saves the navlog), a `remember` call,
+  and the answer. Turn 2 (“File the flight plan.”) calls `fileFlightPlan` with the
+  id of the navlog `computeNavlog` produced, and replies.
 - **The AWC stub.** `docs/brand/demo/awc-stub.mjs` is a loopback HTTP server
   that answers the weather tools with fixed data in AWC's shapes: KSTP and KRST
   VFR, clear, 10 SM, wind 320 at 8, FB winds 320/20 at MSP, no AIRMET, SIGMET or

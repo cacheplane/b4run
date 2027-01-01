@@ -18,7 +18,7 @@ import { tmpdir } from "node:os"
 import { join } from "node:path"
 import test from "node:test"
 import { fileURLToPath, pathToFileURL } from "node:url"
-import { tsImport } from "tsx/esm/api"
+import { register, tsImport } from "tsx/esm/api"
 
 import {
   assertAwcStubServed,
@@ -2248,7 +2248,7 @@ test("capture drives each app beat's action with the scenario's evidence", async
     turns: [
       {
         prompt: DEMO_PROMPT,
-        tools: ["readDoc", "recall", "resolveDeparture", "computeNavlog", "remember", "writeFile"],
+        tools: ["readDoc", "recall", "resolveDeparture", "computeNavlog", "remember"],
         answer: scenario.planAnswerText,
       },
       { prompt: DEMO_FILE_PROMPT, tools: ["fileFlightPlan"], answer: scenario.filedAnswerText },
@@ -3572,7 +3572,6 @@ test("expected root tool steps drop the plan, subagent and grouped repeat steps"
     "resolveDeparture",
     "computeNavlog",
     "remember",
-    "writeFile",
   ])
   assert.deepEqual(expectedRootToolSteps(["fileFlightPlan"]), ["fileFlightPlan"])
   // A lone call is its own step; back-to-back repeats fold into one group.
@@ -6541,7 +6540,6 @@ test("the parent's turn 1 follows the route's order and hands the performance ch
       "task",
       "computeNavlog",
       "remember",
-      "writeFile",
     ])
     assert.deepEqual(scenario.planTools, calls.map((call) => call.name))
     assert.equal(reply, scenario.planAnswer)
@@ -6560,14 +6558,19 @@ test("the parent's turn 1 follows the route's order and hands the performance ch
     assert.deepEqual(args[5], { id: "KRST" })
     // aimock matches a child's turns by its first user message, which is the task input verbatim.
     assert.deepEqual(args[6], { subagent: "performance", input: scenario.performanceInput })
-    // computeNavlog takes the route, the departure and the en-route stations,
-    // never winds: it takes the forecast for the time each leg is flown.
-    assert.deepEqual(args[7], scenario.navlogInput)
-    assert.equal(args[7].departureTimeUtc, scenario.departureUtc)
-    assert.equal(Object.hasOwn(args[7], "winds"), false)
-    assert.deepEqual(args[7].stations, [])
+    // computeNavlog takes identifiers and the pilot's choices, never a number
+    // another tool returned: no coordinates, no elevations, no winds.
+    assert.deepEqual(args[7], {
+      aircraft: { tailNumber: "N738ZU", cruiseRpm: 2400, usableFuelGal: 50 },
+      altitudeFt: 4500,
+      departureTimeUtc: "1400Z",
+      waypoints: [
+        { id: "KSTP", kind: "airport" },
+        { id: "KRST", kind: "airport" },
+      ],
+      stations: [],
+    })
     assert.deepEqual(args[8], scenario.memory)
-    assert.deepEqual(args[9], { path: "reports/KSTP-KRST.md", content: scenario.navlogTable })
   }
 })
 
@@ -6612,7 +6615,7 @@ test("the performance child briefs from its own tool and turn 2 files the comput
     assert.equal(performance.reply, scenario.performanceBrief)
 
     const filing = assertScriptedThread(groups.get(DEMO_FILE_PROMPT), ["fileFlightPlan"])
-    assert.deepEqual(filing.calls[0].arguments, { flightPlan: scenario.flightPlan })
+    assert.deepEqual(filing.calls[0].arguments, { navlogId: scenario.navlogId })
     assert.equal(filing.reply, scenario.filedAnswer)
     assert.deepEqual(scenario.fileTools, ["fileFlightPlan"])
   }
@@ -6621,14 +6624,19 @@ test("the performance child briefs from its own tool and turn 2 files the comput
 test("the navlog numbers and flight plan are what the template's computeNavlog returns", async () => {
   const { computeNavlog } = await importTemplate("server/src/lib/navlog.ts")
   const { formatFplMessage } = await importTemplate("server/src/lib/fpl.ts")
+  const { navlogIdOf } = await importTemplate("server/src/lib/thread-navlogs.ts")
   for (const now of SCENARIO_NOWS) {
     const scenario = demoScenario({ now })
     // The navlog core on the forecast's winds, as the tool's last pass flies
     // it (the real tool against the stub is checked below).
     const { stations: _stations, ...route } = scenario.navlogInput
     const legWinds = scenario.forecast.winds.map(({ dirDegTrue, speedKt }) => ({ dirDegTrue, speedKt }))
-    const navlog = computeNavlog({ ...route, winds: legWinds }, () => now)
+    const navlog = computeNavlog(
+      { ...route, waypoints: scenario.waypoints, winds: legWinds },
+      () => now,
+    )
     assert.deepEqual(scenario.flightPlan, navlog.flightPlan)
+    assert.equal(scenario.navlogId, navlogIdOf(navlog))
     assert.equal(navlog.departureTimeUtc, scenario.departureUtc)
     assert.deepEqual(scenario.navlog.totals, navlog.totals)
     assert.deepEqual(
@@ -6648,7 +6656,7 @@ test("the navlog numbers and flight plan are what the template's computeNavlog r
     // The performance subagent quotes the same cruise row the code computes with.
     assert.match(scenario.performanceBrief, new RegExp(`about ${Math.round(navlog.aircraft.tasKt)} KTAS`))
     assert.match(scenario.performanceBrief, new RegExp(`${navlog.aircraft.gph.toFixed(1)} GPH`))
-    // The brief and the report quote the code's numbers, never their own.
+    // The brief quotes the code's numbers, never their own.
     const answer = scenario.planAnswer
     const hMm = (min) => `${Math.floor(min / 60)}:${String(min % 60).padStart(2, "0")}`
     const numbers = briefProps(answer, "KeyNumbers").items.map((item) => [
@@ -6669,13 +6677,6 @@ test("the navlog numbers and flight plan are what the template's computeNavlog r
     ])
     const eta = navlog.legs.at(-1).etaUtc.slice(11, 16).replace(":", "")
     assert.match(briefProps(answer, "BottomLine").reason, new RegExp(`${eta}Z ETA`))
-    for (const leg of navlog.legs) {
-      assert.ok(
-        scenario.navlogTable.includes(
-          `| ${leg.from} | ${leg.to} | ${leg.segment} | ${leg.magneticHeading} | ${leg.groundspeedKt} | ${leg.distanceNm} | ${leg.eteMin} | ${leg.fuelGal} |`,
-        ),
-      )
-    }
     // The filed reply reads the items the tool records.
     assert.ok(formatFplMessage(navlog.flightPlan).includes(`-${navlog.flightPlan.item15}`))
     assert.ok(scenario.filedAnswerText.includes(navlog.flightPlan.item15))
@@ -6893,12 +6894,23 @@ test("the template's real tools parse the stub and agree with every scripted cal
   // set only for this test's imports, so no turbo task depends on it.
   const awcBaseUrlVariable = "B4_AWC_BASE_URL"
   const previous = process.env[awcBaseUrlVariable]
+  let tools
   process.env[awcBaseUrlVariable] = stub.baseUrl
   try {
-    const tool = async (name) => (await importTemplate(`server/src/tools/${name}.ts`)).default
+    // One module namespace for every tool, as in the server: computeNavlog keeps
+    // each thread's navlogs in a module, and fileFlightPlan reads them there.
+    tools = register({ namespace: "template-tools" })
+    const tool = async (name) =>
+      (
+        await tools.import(
+          pathToFileURL(join(TEMPLATE_ROOT, `server/src/tools/${name}.ts`)).href,
+          import.meta.url,
+        )
+      ).default
     const written = new Map()
     const ctx = {
       signal: new AbortController().signal,
+      threadId: "demo-thread",
       fs: {
         async readFile(path) {
           return readFile(join(TEMPLATE_ROOT, "server/workspace", path), "utf8")
@@ -6933,7 +6945,7 @@ test("the template's real tools parse the stub and agree with every scripted cal
         elevationFt,
         magneticVariationDeg,
       })),
-      scenario.navlogInput.waypoints.map(({ id, kind, lat, lon, elevationFt, magneticVariationDeg }) => ({
+      scenario.waypoints.map(({ id, kind, lat, lon, elevationFt, magneticVariationDeg }) => ({
         id,
         kind,
         lat,
@@ -6946,6 +6958,8 @@ test("the template's real tools parse the stub and agree with every scripted cal
     // the scenario's numbers, and the forecast the scripted brief narrates.
     const navlog = await run(byName("computeNavlog")[0])
     assert.deepEqual(navlog.flightPlan, scenario.flightPlan)
+    assert.equal(navlog.navlogId, scenario.navlogId)
+    assert.match(written.get("reports/KSTP-KRST.md"), /^# KSTP to KRST\n/)
     assert.deepEqual(navlog.totals, scenario.navlog.totals)
     assert.deepEqual(forecastFacts(navlog.forecast), scenario.forecast)
     const data = demoAwcData(now)
@@ -6978,6 +6992,7 @@ test("the template's real tools parse the stub and agree with every scripted cal
       assert.ok(stub.hits[endpoint] >= 1, `the scripted flow reaches ${endpoint}`)
     }
   } finally {
+    await tools?.unregister()
     if (previous === undefined) delete process.env[awcBaseUrlVariable]
     else process.env[awcBaseUrlVariable] = previous
     await stub.close()
@@ -7090,7 +7105,10 @@ test("the real computeNavlog picks the scenario's FB product and computes its fo
         Date.now = () => now
         let navlog
         try {
-          navlog = await computeNavlog(navlogCall.arguments, { signal: new AbortController().signal })
+          navlog = await computeNavlog(navlogCall.arguments, {
+            signal: new AbortController().signal,
+            fs: { async writeFile() {} },
+          })
         } finally {
           Date.now = realNow
         }
@@ -7193,7 +7211,6 @@ test("the scripted order and tools agree with the template's route and subagent 
     lookupAirport: /`lookupAirport`/,
     task: /`task\(/,
     computeNavlog: /`computeNavlog`/,
-    writeFile: /`writeFile\(/,
   }
   const stepOf = (tool) => steps.find((step) => callIn[tool].test(step.text))?.number
   const order = Object.keys(callIn)

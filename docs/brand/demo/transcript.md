@@ -39,8 +39,8 @@ runs and settles: it checks memory, resolves the 1400Z departure, makes a
 four-item plan, looks up both airports, hands the performance to the
 performance subagent, computes the navlog and its forecast (the step reads
 “Computed the navlog and forecast: 66 nm, 33 min, 5.5 gal, reserve 380 min, GO
-floor”), suggests a memory, saves the navlog to
-`reports/KSTP-KRST.md`, and answers with a structured brief: a GO bottom line,
+floor”), saves it to
+`reports/KSTP-KRST.md`, suggests a memory, and answers with a structured brief: a GO bottom line,
 the route, the key numbers, its assumptions and sources, and an offer to file
 the plan. The scripted run finishes in well under a second, and a settled turn
 folds its activity, so the capture opens the turn and its plan step and scrolls
@@ -89,8 +89,9 @@ The route file again, `server/src/app/navlog/index.ts`, now marked at
 
 The camera holds the bottom of the chat dock. The capture fills the composer
 with “File the flight plan.” in one step (it is not typed out) and sends it. The agent calls
-`fileFlightPlan`, and the runtime parks the call for approval: the card offers
-Allow once and Deny, and no Always allow. After a short hold the capture clicks
+`fileFlightPlan` with the navlog's id, and the runtime parks the call for
+approval: the card's title is the plan the server built from that navlog, and it
+offers Allow once and Deny, and no Always allow. After a short hold the capture clicks
 Allow once; the card closes, the call runs, and the reply reads that the flight
 plan for N738ZU KSTP→KRST, departing 1400Z, was recorded in the workspace and
 not transmitted to Flight Service.

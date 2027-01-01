@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto"
 import { script } from "../../../packages/testing/dist/index.js"
 
 /**
@@ -394,8 +395,10 @@ export function demoScenario({ now = Date.now() } = {}) {
   const navlogInput = {
     aircraft: { ...AIRCRAFT },
     altitudeFt: ALTITUDE_FT,
-    departureTimeUtc: departureUtc,
-    waypoints: WAYPOINTS.map((waypoint) => ({ ...waypoint })),
+    // The pilot's own words: resolveDeparture settled the instant they mean.
+    departureTimeUtc: "1400Z",
+    // Identifiers only. computeNavlog looks up the positions and elevations.
+    waypoints: WAYPOINTS.map(({ id, kind }) => ({ id, kind })),
     // The route has no en-route reporting station: the demo skips
     // findRouteStations, and computeNavlog briefs the two airports.
     stations: [],
@@ -411,6 +414,19 @@ export function demoScenario({ now = Date.now() } = {}) {
     item18: `DOF/${dof}`,
     item19: FLIGHT_PLAN_ITEMS.item19,
   }
+  // The id computeNavlog returns for this navlog: its route and a digest of its
+  // altitude and FPL message (`lib/thread-navlogs.ts`), so a script can name it.
+  const fplMessage = [
+    `(FPL-${flightPlan.item7}-${flightPlan.item8}`,
+    `-${flightPlan.item9}-${flightPlan.item10}`,
+    `-${flightPlan.item13}`,
+    `-${flightPlan.item15}`,
+    `-${flightPlan.item16}`,
+    `-${flightPlan.item18}`,
+    `-${flightPlan.item19})`,
+  ].join("\n")
+  const navlogDigest = createHash("sha256").update(`${ALTITUDE_FT}\n${fplMessage}`).digest("hex")
+  const navlogId = `${ROUTE.join("-")}-${navlogDigest.slice(0, 8)}`
 
   const performanceInput = `Performance for ${ROUTE.join(", ")} at ${ALTITUDE_FT} ft, cruise ${AIRCRAFT.cruiseRpm} RPM.`
 
@@ -538,18 +554,6 @@ export function demoScenario({ now = Date.now() } = {}) {
     ],
   })
 
-  const navlogTable = [
-    "| From | To | Segment | MH | GS | Dist | ETE | Fuel |",
-    "|---|---|---|---|---|---|---|---|",
-    ...NAVLOG.legs.map(
-      (leg) =>
-        `| KSTP | KRST | ${leg.segment} | ${leg.magneticHeading} | ${leg.groundspeedKt} | ${leg.distanceNm} | ${leg.eteMin} | ${leg.fuelGal} |`,
-    ),
-    "",
-    `Totals: ${t.distanceNm} nm, ${t.eteMin} min, ${t.fuelGal.toFixed(1)} gal, reserve ${reserve}.`,
-    "",
-  ].join("\n")
-
   // The filing confirmation: any reply that is not a planning brief is a
   // single Prose, so the chat shows its markdown and nothing else.
   const filedText = [
@@ -573,11 +577,10 @@ export function demoScenario({ now = Date.now() } = {}) {
     .callsTool("task", { subagent: "performance", input: performanceInput })
     .callsTool("computeNavlog", navlogInput)
     .callsTool("remember", memory)
-    .callsTool("writeFile", { path: "reports/KSTP-KRST.md", content: navlogTable })
     .replies(planAnswer)
     // The parent, turn 2: the runtime asks the pilot to approve this call.
     .user(DEMO_FILE_PROMPT)
-    .callsTool("fileFlightPlan", { flightPlan })
+    .callsTool("fileFlightPlan", { navlogId })
     .replies(filedAnswer)
     // The performance subagent, in its own thread.
     .user(performanceInput)
@@ -602,7 +605,9 @@ export function demoScenario({ now = Date.now() } = {}) {
       legs: NAVLOG.legs.map((leg) => ({ ...leg })),
       totals: { ...NAVLOG.totals },
     },
-    navlogTable,
+    // The route as computeNavlog looks it up: what the core flies.
+    waypoints: WAYPOINTS.map((waypoint) => ({ ...waypoint })),
+    navlogId,
     flightPlan,
     todos,
     memory,
@@ -624,7 +629,6 @@ export function demoScenario({ now = Date.now() } = {}) {
       "task",
       "computeNavlog",
       "remember",
-      "writeFile",
     ],
     fileTools: ["fileFlightPlan"],
     fixtures,
