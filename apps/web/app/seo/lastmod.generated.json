@@ -12,19 +12,19 @@
       "recordDigest": "db6f6423e5208263d82b6d38adf76a49bff33b29114f4675a83c95c80a1a6655"
     },
     "/blog": {
-      "lastModified": "2027-01-01T19:01:54.000Z",
-      "sourceDigest": "0da8cb654495f2bf726fdc02baf3e8831a1e44f021fba168e36adf18ef5a406a",
-      "recordDigest": "ab9e943fe41883c46c5ada68edb0140e690571ae21bfa1caaa9ca2442308d05e"
+      "lastModified": "2027-01-01T20:33:45.000Z",
+      "sourceDigest": "ea54d2bc22e013fb3a171e7f51e0f641e1d94970250e286c44cf5f1efe7e0e62",
+      "recordDigest": "c20f41ebeef7fbc319622b022f5a1734692575a5342edcd08b2582f76b05ad84"
     },
     "/blog/tags/agents": {
-      "lastModified": "2027-01-01T19:01:54.000Z",
-      "sourceDigest": "db55d57da151fb27f7a757b7a0bcc638dbb25aeafb814be73e6ab70eb79e91da",
-      "recordDigest": "d4a35f24679be2e6b836ab47d2c1f83d454fb50e764afeeef798589483f95101"
+      "lastModified": "2027-01-01T20:33:45.000Z",
+      "sourceDigest": "4b50d6d11f7a7450046040d48cf61b2e292960770d2a2304d2c498c3a0926c9f",
+      "recordDigest": "723bed4136adab3006fef0097e087f7e8622e6acce23ce085b3f1521cb3d400f"
     },
     "/blog/tags/patterns": {
-      "lastModified": "2027-01-01T19:01:54.000Z",
-      "sourceDigest": "6b14d2d0d2cfd49a60cc49a6132506a5483e6cd16d35b2dee21d3275541bfabc",
-      "recordDigest": "0469d02b4a17dd5c73dadcd6fcf2407306b0b8bbbf087567bb643cd1baf2209d"
+      "lastModified": "2027-01-01T20:33:45.000Z",
+      "sourceDigest": "4fcaba266da14b65523784da268e5daeb83cc772853f6f9db8df15d31fd87b24",
+      "recordDigest": "6d148d18c8b6bb455bb23c917f5b7064db2a9a4d8503f8ec9f160e5710e3778f"
     },
     "/blog/tags/philosophy": {
       "lastModified": "2027-01-01T08:46:45.000Z",
@@ -37,9 +37,9 @@
       "recordDigest": "448cb81582743474d7151c81feb8055c91516b59375ea19cd99c68ec0065a7a8"
     },
     "/blog/tags/typescript": {
-      "lastModified": "2027-01-01T19:01:54.000Z",
-      "sourceDigest": "1c78ed6cdac94cbb22ed9ee5fe0076e858aa143c969f5502000eb870f8f24d3a",
-      "recordDigest": "bf80f4ea900d9f3ae50e8a21a56deb87219c5b8a2350b86aecf0ea5c21e884ac"
+      "lastModified": "2027-01-01T20:33:45.000Z",
+      "sourceDigest": "cd687fa78df29a5cc13b84f6d5e02e4be3cbe7d97823ab923063b217af7bbdbc",
+      "recordDigest": "bd414c6934735aff933e16acd5eb42ed0fe8c9466f79e2070eab405e06a4193e"
     },
     "/docs": {
       "lastModified": "2026-12-29T08:32:16.000Z",
@@ -52,9 +52,9 @@
       "recordDigest": "865d1dd8d9c678e300f09cda92651d802decae6dbd007bb7d8649fddee6a69d2"
     },
     "/docs/ag-ui": {
-      "lastModified": "2027-01-01T19:43:00.000Z",
-      "sourceDigest": "a18280eede7085986e4bdef625c1f9e16ac25c27bc86d7a6aa68f5ffdf1c5e86",
-      "recordDigest": "cf5e7c7490a5cd2c26f4ae9ff2d934ba794658948e6edadf1da6cfb0fee92c7d"
+      "lastModified": "2027-01-01T20:33:45.000Z",
+      "sourceDigest": "c450cfdcaef653638c7c66c4b454b277a7c4c1e71369e304641d8ec40781b38d",
+      "recordDigest": "0f5efe94479bc54e11a3061d3610667cc7073fe7442e9bcf8ea04f05b0cea702"
     },
     "/docs/agents": {
       "lastModified": "2027-01-01T05:54:37.000Z",
