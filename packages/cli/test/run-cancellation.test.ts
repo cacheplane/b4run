@@ -419,19 +419,13 @@ describe("Exact Run cancellation", () => {
     },
     30_000,
   )
-  it("close releases the wait while draining hard-abort-ignoring work", async () => {
+  it("close releases the wait, then stops waiting for hard-abort-ignoring work", async () => {
     const f = await setupBlockingRoute()
     const { response } = await start(f, "wait", "/opaque#graph")
-    let closed = false
-    const closing = f.handler.close().then(() => {
-      closed = true
-    })
+    const closing = f.handler.close()
     expect((await response).status).toBe(503)
-    await new Promise((resolve) => setTimeout(resolve, 400))
-    expect(closed).toBe(false)
-    await f.releaseRoute()
+    // The route is never released: only the bound can end this.
     await closing
-    expect(closed).toBe(true)
   }, 30_000)
 })
 describe("Native AG-UI", () => {
