@@ -153,6 +153,11 @@ test("arguments that fail a returnDirect tool's schema go back to the model", as
 
   expect(modelCalls).toBe(2)
   expect(toolStatuses).toEqual(["error", "success"])
+  // The whole message: which argument failed and why, with no stack trace.
+  const failed = messages.filter(isToolMessage)[0]
+  expect(failed?.content).toMatch(
+    /^Error: Received tool input did not match expected schema\n\n✖ [^\n]+\n {2}→ at ui\n Please fix your mistakes\.$/,
+  )
   expect(String(messages.at(-1)?.content)).toBe(JSON.stringify({ rendered: "Table" }))
 })
 

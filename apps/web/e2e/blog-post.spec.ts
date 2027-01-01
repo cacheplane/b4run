@@ -12,8 +12,6 @@ import { overflowViolations } from "./measure"
  */
 
 const POST = "/blog/b4-0-15-give-each-step-a-contract"
-/** A post without client figures. Its "Keep reading" links prefetch other posts. */
-const OTHER_POST = "/blog/how-we-built-navlog"
 
 /** Figure 1's question: only its own code contains this sentence. */
 const QUESTION = "What happened to the call?"
@@ -175,6 +173,83 @@ const RELEASE_POSTS: readonly {
         choice: { question: "Is it a factory?", options: 5, opening: "SDC, 1970s" },
       },
       { number: 2, panes: 2 },
+    ],
+  },
+  {
+    path: "/blog/build-a-code-fixing-agent-you-can-read",
+    code: ["kept out of its workspace", "What the export tool found"],
+    figures: [
+      {
+        number: 1,
+        panes: 2,
+        choice: {
+          question: "Which fix would you accept?",
+          options: 4,
+          opening: "Declare --dry-run",
+        },
+      },
+      {
+        number: 2,
+        panes: 2,
+        choice: {
+          question: "What changed after you reviewed it?",
+          options: 4,
+          opening: "The workspace",
+        },
+      },
+    ],
+  },
+  {
+    path: "/blog/how-we-built-navlog",
+    code: ["Ask the performance subagent", "The floor code computed"],
+    figures: [
+      { number: 1, panes: 2, stepper: { steps: 6, opening: 3 } },
+      {
+        number: 2,
+        panes: 3,
+        choice: {
+          question: "Which case? The weather is made up.",
+          options: 4,
+          opening: "IFR at arrival",
+        },
+      },
+    ],
+  },
+  {
+    path: "/blog/20-questions-on-ai-engineering",
+    code: ["What the app did with its calls", "What the provider was asked"],
+    figures: [
+      {
+        number: 1,
+        panes: 2,
+        choice: {
+          question: "Which model does the app use?",
+          options: 2,
+          opening: "Switch to gpt-5.4",
+        },
+      },
+      { number: 2, panes: 2 },
+      {
+        number: 3,
+        panes: 2,
+        choice: {
+          question: "What happens when the provider returns a 500?",
+          options: 3,
+          opening: "1 attempt, one 500",
+        },
+      },
+    ],
+  },
+  {
+    path: "/blog/first-class-copilotkit",
+    code: ["leave an empty message"],
+    figures: [
+      { number: 1, panes: 2 },
+      {
+        number: 2,
+        panes: 1,
+        choice: { question: "Entry left out", options: 4, opening: "transformMessages" },
+      },
     ],
   },
 ]
@@ -403,7 +478,7 @@ test("a figure's script loads only with the post that shows it", async ({ contex
   }
 
   // Each post finds its own words, which is what makes their absence elsewhere mean something.
-  for (const path of [...code.keys(), OTHER_POST, "/blog", "/docs/getting-started"]) {
+  for (const path of [...code.keys(), "/blog", "/docs/getting-started"]) {
     expect.soft(await figureCodeOf(path), `figure code ${path} loads`).toEqual(code.get(path) ?? [])
   }
 })
