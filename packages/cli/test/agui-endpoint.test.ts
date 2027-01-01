@@ -195,6 +195,13 @@ async function setupControlledServer(controlled: ControlledServerOptions): Promi
   readonly port: number
 }> {
   const appRoot = await fixtureApp()
+  const entries = ["chat", "prior", "other"].map((name) => ({
+    assistantId: `/${name}#agent`,
+    mode: "agent" as const,
+    routeFile: join(appRoot, `src/app/${name}/index.ts`),
+    routeId: `/${name}`,
+    routePath: `src/app/${name}/index.ts`,
+  }))
   const threads = new Map<string, { metadata: Record<string, unknown>; status: string }>()
   const resumeClaims = createPendingResumeClaims()
   const runRegistry = controlled.runRegistry ?? createRunRegistry()
@@ -209,14 +216,8 @@ async function setupControlledServer(controlled: ControlledServerOptions): Promi
       ...(controlled.middlewareAfter ? { middlewareAfter: controlled.middlewareAfter } : {}),
       registry: {
         appRoot,
-        entries: [],
-        lookup: () => ({
-          assistantId: "/chat#agent",
-          mode: "agent" as const,
-          routeFile: join(appRoot, "src/app/chat/index.ts"),
-          routeId: "/chat",
-          routePath: "src/app/chat/index.ts",
-        }),
+        entries,
+        lookup: () => entries[0] ?? null,
       },
       resumeClaims,
       runRegistry,

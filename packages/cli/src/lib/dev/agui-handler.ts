@@ -703,8 +703,9 @@ export async function handleAgUiFetchRequest(options: AgUiFetchRequestOptions): 
 
     // Middleware admitted the caller to THIS address. The thread may hold
     // another's conversation, so every recorded owner must admit them too.
-    // Checked before anything below reads the thread's state for a response,
-    // and again under the run slot, once no other turn can change the answer.
+    // Checked before a response can depend on the thread's state or a claim is
+    // taken on it, and again under the run slot, once no other turn can change
+    // the answer.
     const readHead = () =>
       checkpointer.getTuple({ configurable: { checkpoint_ns: "", thread_id: input.threadId } })
     bindNativeAuthorization(request, route.assistantId, middlewareResult.context)
@@ -720,7 +721,8 @@ export async function handleAgUiFetchRequest(options: AgUiFetchRequestOptions): 
       }))
         ? undefined
         : Response.json(createRequestErrorBody("Thread not found"), { status: 404 })
-    const foreign = await refuseForeignThread(await readHead())
+    const peek = await readHead()
+    const foreign = await refuseForeignThread(peek)
     if (foreign) return foreign
 
     // ── Serialization ────────────────────────────────────────────────────
@@ -748,20 +750,17 @@ export async function handleAgUiFetchRequest(options: AgUiFetchRequestOptions): 
         { status: 409 },
       )
     }
-    const readSnapshot = async (): Promise<PendingInterruptSnapshot> =>
-      (await readPendingInterrupts(checkpointer, input.threadId)) ?? {
-        interrupts: [],
-        malformed: false,
-      }
+    const pendingIn = (tuple: Awaited<ReturnType<typeof readHead>>): PendingInterruptSnapshot =>
+      tuple ? parsePendingInterrupts(tuple) : { interrupts: [], malformed: false }
     if (resuming) {
       const refused = takeResumeClaim()
       if (refused) return refused
     }
-    let snapshot = await readSnapshot()
+    let snapshot = pendingIn(releaseResumeClaim ? await readHead() : peek)
     if (!releaseResumeClaim && snapshot.interrupts.some((park) => isClientToolPark(park.value))) {
       const refused = takeResumeClaim()
       if (refused) return refused
-      snapshot = await readSnapshot()
+      snapshot = pendingIn(await readHead())
     }
 
     const newestUserMessage = [...b4Input.messages]
