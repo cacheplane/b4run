@@ -349,6 +349,20 @@ it("continues after a turn that had consumed a client tool answer is interrupted
   expect(app.calls()).toBe("x")
 }, 30_000)
 
+it("spends one drain deadline on a shutdown, not one per wait", async () => {
+  const app = await makeApp()
+  const { send, close } = await app.start(4_000)
+  agui(send, crypto.randomUUID(), "before")
+    .then((r) => r.text())
+    .catch(() => {})
+  await vi.waitFor(() => expect(app.calls()).toBe("x"), { timeout: 10_000 })
+  const startedAt = Date.now()
+  await close()
+  const elapsed = Date.now() - startedAt
+  expect(elapsed).toBeGreaterThanOrEqual(3_900)
+  expect(elapsed).toBeLessThan(7_900)
+}, 30_000)
+
 it("checks a fresh AG-UI turn against the thread policy as the AG-UI run it is", async () => {
   const app = await makeApp({
     files: {
