@@ -281,7 +281,7 @@ keeps the AG-UI event stream as it is and accepts some latency:
 `after` changes the streamed final message, not the saved conversation. When it
 replaces or rejects a message, the thread keeps the one the model wrote:
 
-- The model reads the original on later turns.
+- After a replacement, the model reads the original on later turns.
 - `GET /threads/:thread_id` returns the original in `messages`. After a
   replacement, it returns the replacement too, as a separate message.
 - The `result` of a successful `RUN_FINISHED` event carries the thread's message
