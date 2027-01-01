@@ -53,6 +53,7 @@ import {
   retirePendingActions,
 } from "./cooperative-stop.js"
 import { readLogicalToolCallId } from "./logical-tool-call-id.js"
+import { createModelRequestCounter } from "./model-call-failure.js"
 import { providerMaxRetries, resolveModelRetryPolicy } from "./model-call-retry.js"
 import { resolveProvider } from "./model-provider-resolver.js"
 import {
@@ -385,10 +386,12 @@ async function materializeAgent(
     ...(descriptor.provider !== undefined ? { provider: descriptor.provider } : {}),
   })
   const retry = resolveModelRetryPolicy(descriptor.retry)
+  const requests = createModelRequestCounter(provider)
   const llm = await createChatModel({
     model: descriptor.model,
     provider,
     maxRetries: providerMaxRetries(retry),
+    ...(requests ? { onFailedAttempt: requests.onFailedAttempt } : {}),
     ...(descriptor.maxOutputTokens !== undefined
       ? { maxOutputTokens: descriptor.maxOutputTokens }
       : {}),
@@ -433,6 +436,7 @@ async function materializeAgent(
   const middleware = createB4AgentMiddleware({
     ...(opts.activeInput ? { activeInput: opts.activeInput } : {}),
     provider,
+    model: { id: descriptor.model, ...(requests ? { requests } : {}) },
     systemPrompt: descriptor.systemPrompt,
     // Fragments re-render on every model turn so they can reflect live state
     // (e.g., the current todos list).

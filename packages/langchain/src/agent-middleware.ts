@@ -15,6 +15,7 @@ import { isGraphBubbleUp } from "@langchain/langgraph"
 import { type AgentMiddleware, createMiddleware } from "langchain"
 import { z } from "zod"
 import { ModelStreamStop } from "./cooperative-stop.js"
+import { type ModelRequestCounter, recordModelCallFailure } from "./model-call-failure.js"
 import {
   type ModelRetryPolicy,
   providerMaxRetries,
@@ -42,6 +43,8 @@ const LLM_INPUT_MESSAGES = "_b4LlmInputMessages"
 export interface B4AgentMiddlewareOptions {
   /** Resolved provider, used to enrich standardized server-tool blocks. */
   readonly provider?: string
+  /** The route's model, recorded beside an error its calls raise. */
+  readonly model?: { readonly id: string; readonly requests?: ModelRequestCounter }
   readonly systemPrompt: string
   readonly promptFragments: readonly PromptFragment[]
   /** The route's own state fields, which prompt fragments may read. */
@@ -175,6 +178,7 @@ function modelAndToolMiddleware(options: B4AgentMiddlewareOptions): AgentMiddlew
           : new RunnableBinding({ bound: request.model, config: { signal: stop } })
         next = { ...next, model }
       }
+      const attempts = options.model?.requests?.start()
       try {
         // Only retry this model call on a capacity 429 before the first token.
         return persistProviderMessage(
@@ -197,6 +201,11 @@ function modelAndToolMiddleware(options: B4AgentMiddlewareOptions): AgentMiddlew
             error.message === "AbortError")
         )
           throw new ModelStreamStop()
+        if (options.model)
+          recordModelCallFailure(error, {
+            model: options.model.id,
+            ...(attempts ? { attempts: attempts(error) } : {}),
+          })
         throw error
       }
     },

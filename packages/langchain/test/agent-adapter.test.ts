@@ -942,6 +942,7 @@ describe("executeAgent with B4Agent descriptors", () => {
       outputVersion: "v0",
       // No `retry` on the descriptor: 3 attempts per model call.
       maxRetries: 2,
+      onFailedAttempt: expect.any(Function),
     })
   })
 
@@ -999,6 +1000,7 @@ describe("executeAgent with B4Agent descriptors", () => {
       outputVersion: "v0",
       // No `retry` on the descriptor: 3 attempts per model call.
       maxRetries: 2,
+      onFailedAttempt: expect.any(Function),
     })
   })
 
@@ -1088,6 +1090,7 @@ describe("executeAgent with B4Agent descriptors", () => {
       outputVersion: "v0",
       // No `retry` on the descriptor: 3 attempts per model call.
       maxRetries: 2,
+      onFailedAttempt: expect.any(Function),
     })
   })
 

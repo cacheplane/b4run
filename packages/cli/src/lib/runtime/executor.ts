@@ -48,6 +48,7 @@ import {
   retirePermissionPause,
 } from "./permissions.js"
 import { finishRollback, prepareRollback } from "./rollback.js"
+import { formatRunFailure } from "./run-failure-log.js"
 import { authorizeInheritedAgents } from "./state.js"
 import {
   closeRuntimeAdmission,
@@ -737,7 +738,8 @@ export function createExecutionHost(options: ExecutionHostOptions): ExecutionHos
               )
             })
           } catch (error) {
-            if (!staleOwnership(error))
+            if (!staleOwnership(error)) {
+              let failed = false
               await lease.store.transaction(async (tx) => {
                 const hardReason = live.get(key)?.hardReason
                 const observedHardAbort =
@@ -750,6 +752,7 @@ export function createExecutionHost(options: ExecutionHostOptions): ExecutionHos
                     : observedHardAbort
                       ? hardReason
                       : undefined
+                failed = reason === undefined
                 await settleExecution(
                   tx,
                   run.run.run_id,
@@ -777,6 +780,12 @@ export function createExecutionHost(options: ExecutionHostOptions): ExecutionHos
                   clock.now(),
                 )
               })
+              // Clients learn only that the Run failed; the operator gets the cause.
+              if (failed)
+                console.error(
+                  formatRunFailure({ threadId, runId: key, route: run.run.agent_id }, error),
+                )
+            }
           } finally {
             clock.clearInterval(heartbeat)
             if (deadline !== undefined) clock.clearInterval(deadline)
