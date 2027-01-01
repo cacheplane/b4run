@@ -296,15 +296,23 @@ every route.
 
 Each entry is a route id as `b4 check` prints it, with dynamic segments in
 brackets, and matches exactly. So `/support/[tenant]` covers every tenant, and
-there are no wildcards. A `routeId` check inside the hook isn't the same: B4.run
+there are no wildcards. The list is matched against the route the run was sent to.
+A listed route that runs as a subagent of an unlisted one isn't checked, and listing
+a route that's only ever a subagent has no effect.
+
+A `routeId` check inside the hook isn't the same: B4.run
 only learns the answer when the run ends, so it has to hold that route's text and
 steps until then.
 
 An entry that matches no route, an empty list or a missing `run` stops the server
-from starting and fails `b4 check`, both with `B4_E1012`. A typo can't quietly
-turn the hook off. When you rename a route, update the list. `b4 check` has to
-import the middleware file to read it. If the import fails, for example because a
-secret isn't set in CI, `b4 check` says so and skips this check.
+from starting, and fails `b4 check` and `b4 build`, all with `B4_E1012`. A typo
+can't quietly turn the hook off. When you rename a route, update the list.
+
+`b4 check` and `b4 build` have to import the middleware file to read the list, and
+they don't read `.env`. If the file needs a secret at import that isn't set there,
+they say on stderr that the list wasn't checked, and carry on. The server still
+refuses to start with a wrong list. To keep the check, read the secret in `setup`
+instead of at import.
 
 ### What the client sees
 
@@ -524,6 +532,9 @@ A few things to note:
 - **A file that exports no middleware function is not fatal.** It's ignored,
   with a warning on stderr naming the file, because the built manifest binds the
   same way and dev must not diverge from it.
+
+`b4 check` fails with the same code when the file doesn't parse. `b4 build`
+doesn't need to import the file, so on most targets it only warns.
 
 In `b4 dev` the failure is printed and the watcher restarts the child once you
 fix the file. In `b4 start`, a container, or a built `server.mjs`, the process

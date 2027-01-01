@@ -22,7 +22,7 @@
       "name": "routes",
       "anchor": "member-routes",
       "signature": "readonly routes: readonly string[];",
-      "description": "The routes the hook applies to, by registered id: the path under the app\ndirectory with dynamic segments left in brackets, such as\n`/support/[tenant]`. Matched exactly. An empty list, or an entry that names\nno route, stops the server from starting and fails `b4 check`\n(`B4_E1012`).\n\nEvery other route runs as if the app had no `after` hook: `run` is never\ncalled, its text streams as the model writes it, and its graph's steps are\nsaved as they happen."
+      "description": "The routes the hook applies to. Each entry is a route id as `b4 check`\nprints it, with dynamic segments in brackets and route groups left out,\nsuch as `/support/[tenant]`, and matches exactly the route a run was sent\nto. An empty list, or an entry that names no route, stops the server from\nstarting and fails `b4 check` and `b4 build` (`B4_E1012`).\n\nEvery other route runs as if the app had no `after` hook: `run` is never\ncalled, its text streams as the model writes it, and its graph's steps are\nsaved as they happen."
     },
     {
       "name": "run",

@@ -31,8 +31,9 @@ the hook is for: `after: { routes: ["/chat"], run }`. [Every other
 route](/docs/middleware#choosing-the-routes) runs as if the app had no `after`
 hook. A plain `after` function still applies to every route.
 
-`b4 check` now imports `src/middleware.ts` to check that list. If the file can't be
-imported there, the check says so and still passes.
+`b4 check` and `b4 build` now import `src/middleware.ts` to check that list, and
+neither reads `.env`. If the file fails to run there, they say the list wasn't
+checked and carry on. A file that doesn't parse now fails `b4 check`.
 
 ## Failed and parallel tool calls (unreleased)
 
