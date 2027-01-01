@@ -1,0 +1,34 @@
+{
+  "id": "@b4run/core#ToolAware",
+  "name": "ToolAware",
+  "importPath": "@b4run/core",
+  "kind": "Interface",
+  "href": "/docs/api/core/ToolAware",
+  "file": "symbols/core/ToolAware.json",
+  "source": "packages/core/src/capabilities/fit-to-tools.ts",
+  "summary": "Something written for a model, and the tools its text names.",
+  "usage": "Declare the tools a text names and its replacement without them.",
+  "typeOnly": true,
+  "importStatement": "import type { ToolAware } from \"@b4run/core\"",
+  "signatures": [
+    "export interface ToolAware<T> {\n  readonly namesTools?: readonly string[];\n  readonly withoutTools?: T;\n}"
+  ],
+  "links": {},
+  "parameters": [],
+  "members": [
+    {
+      "name": "namesTools",
+      "anchor": "member-namesTools",
+      "signature": "readonly namesTools?: readonly string[];",
+      "description": "Every tool the text names. Used only for an agent that has all of them."
+    },
+    {
+      "name": "withoutTools",
+      "anchor": "member-withoutTools",
+      "signature": "readonly withoutTools?: T;",
+      "description": "What to use instead for an agent that lacks one of `namesTools`. Omit it\nwhen the text is no use without the tools: it is then left out."
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

@@ -10,9 +10,11 @@
   "typeOnly": true,
   "importStatement": "import type { PromptFragment } from \"@b4run/core\"",
   "signatures": [
-    "export interface PromptFragment {\n  readonly cacheKey?: string;\n  readonly namesTools?: readonly string[];\n  readonly placement: \"after_user_prompt\";\n  readonly render: (state: Readonly<Record<string, unknown>>) => string;\n  readonly renderAsync?: (state: Readonly<Record<string, unknown>>) => Promise<string>;\n  readonly withoutTools?: PromptFragment;\n}"
+    "export interface PromptFragment extends ToolAware<PromptFragment> {\n  readonly cacheKey?: string;\n  readonly placement: \"after_user_prompt\";\n  readonly render: (state: Readonly<Record<string, unknown>>) => string;\n  readonly renderAsync?: (state: Readonly<Record<string, unknown>>) => Promise<string>;\n}"
   ],
-  "links": {},
+  "links": {
+    "ToolAware": "/docs/api/core/ToolAware"
+  },
   "parameters": [],
   "members": [
     {
@@ -20,12 +22,6 @@
       "anchor": "member-cacheKey",
       "signature": "readonly cacheKey?: string;",
       "description": "Fingerprint of load-time data captured by the render closure."
-    },
-    {
-      "name": "namesTools",
-      "anchor": "member-namesTools",
-      "signature": "readonly namesTools?: readonly string[];",
-      "description": "Every tool this fragment's text names. The runtime uses the fragment only\nfor an agent that has all of them; see `promptFragmentForTools`."
     },
     {
       "name": "placement",
@@ -44,12 +40,6 @@
       "anchor": "member-renderAsync",
       "signature": "readonly renderAsync?: (state: Readonly<Record<string, unknown>>) => Promise<string>;",
       "description": "Optional live renderer used by async agent prompt composition."
-    },
-    {
-      "name": "withoutTools",
-      "anchor": "member-withoutTools",
-      "signature": "readonly withoutTools?: PromptFragment;",
-      "description": "What to use instead for an agent that lacks one of `namesTools`. Omit it\nwhen the text is no use without the tools: the fragment is then dropped."
     }
   ],
   "examples": [],

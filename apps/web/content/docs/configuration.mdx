@@ -166,7 +166,8 @@ Default: `writable: true`. B4.run injects `workspace/AGENTS.md` into every
 agent route's system prompt on each turn. By default it's the agent's
 [memory](/docs/memory#workspace-profile-agentsmd): the prompt tells the model
 to update the file with `writeFile` when it learns something worth keeping.
-An agent without `writeFile` gets the content without that instruction.
+An agent with only `editFile` is told to use that, and an agent with neither gets
+the content without the instruction.
 
 Set `agentsMd: { writable: false }` when the file is shared, reviewed house
 style that one thread mustn't change for every other. The prompt then presents
