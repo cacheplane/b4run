@@ -346,6 +346,8 @@ Landed in **0.9.0**. No action required unless an AG-UI client relied on a faile
 
 A thrown tool used to produce `TOOL_CALL_START`, `TOOL_CALL_ARGS` and `TOOL_CALL_END` with no `TOOL_CALL_RESULT`. It now gets a result keyed by the same tool-call id, carrying the error the model received. `@b4run/testing`'s `run.toolResults` marks it `isError`.
 
+Through 0.15.19, a call whose input failed the tool's schema still had no live result. Later versions send one the same way.
+
 ### The app root must declare `"type": "module"`
 
 Landed in **0.8.35**.

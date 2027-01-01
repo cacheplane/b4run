@@ -192,6 +192,18 @@ export default async (input: { readonly tenant: string }) => {
 
 A tool without a description still works, but the model only sees its name. I recommend writing the one-liner.
 
+A comment on an input field goes to the model too, as that field's description. It works the same inside nested objects and arrays of objects:
+
+```ts title="src/tools/bookTable.ts"
+/** Book a table. */
+export default async (input: {
+  /** Local time, as HH:mm. */
+  readonly time: string
+}) => {
+  return { booked: input.time }
+}
+```
+
 ## Describing a call to people
 
 The model reads `description`; a person reads the step a call becomes in the chat. Export `display` to say how a call reads while it runs and once it returns:

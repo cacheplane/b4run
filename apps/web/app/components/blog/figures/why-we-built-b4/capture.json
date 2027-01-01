@@ -76,7 +76,7 @@
           "parameters": {
             "$schema": "https://json-schema.org/draft/2020-12/schema",
             "type": "object",
-            "properties": { "name": { "type": "string" } },
+            "properties": { "name": { "type": "string", "description": "The name to greet." } },
             "required": ["name"],
             "additionalProperties": false
           }

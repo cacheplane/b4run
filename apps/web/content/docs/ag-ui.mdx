@@ -684,7 +684,7 @@ response.write(encodeAgUiEvent(event, request.headers.accept))
 | `token` | `TEXT_MESSAGE_START` once, then `TEXT_MESSAGE_CONTENT` per delta |
 | `tool_call` | close open text, then `TOOL_CALL_START`, `TOOL_CALL_ARGS`, `TOOL_CALL_END`; `TOOL_CALL_START` carries `parentMessageId`, the id of the model message that announced the call (see [Tool calls and their message](#tool-calls-and-their-message)) |
 | `tool_result` | close open text, then `TOOL_CALL_RESULT` |
-| `tool_result` for a tool that threw | `TOOL_CALL_RESULT` under the same `toolCallId`, with readable error `content`, failure `metadata["b4.step"]`, and an error string; a v1 failed CUSTOM step also carries the failure (see [Step events](#step-events)) |
+| `tool_result` for a tool that threw, or a call whose input failed the tool's schema | `TOOL_CALL_RESULT` under the same `toolCallId`, with readable error `content`, failure `metadata["b4.step"]`, and an error string; a v1 failed CUSTOM step also carries the failure (see [Step events](#step-events)) |
 | `step` (server tool execution) | `CUSTOM { name: "b4.step", value: B4ToolStep }`, with `toolCallId` and `v: 1`; actual execution starts after approval/constraint gates allow it; a child's step is tagged `subagentRunId` |
 | `tool_call` and `tool_result` for a `writeTodos` call whose plan activity was emitted | none (the activity is the whole presentation) |
 | `plan_update` | replacement `ACTIVITY_SNAPSHOT` with activity type `b4.plan` — `b4:plan:${runId}` for the root agent, `b4:plan:${call_id}` tagged `subagentRunId` for a subagent's plan |

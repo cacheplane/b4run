@@ -108,7 +108,7 @@ Run `npm install` in the new folder, add the test, and rename the input. `npm ru
 
 **A type can't hold every rule.** "At least two characters" isn't part of `string`, so it isn't in the schema. The simplest place for it is the function: check there, and throw an error the model can act on.
 
-**Field comments don't reach the model.** That's a gap in 0.15.19. In LangChain, `.describe()` on a Zod field does that job. For now, I'd explain the field in the tool's own comment, which the model does read.
+**Comment the fields that need it.** A comment on an input field goes to the model with the schema, in versions after 0.15.19. On 0.15.19, explain the field in the tool's own comment.
 
 **A raw graph keeps its own tools.** Tool files work in agent and workflow routes. If you bring a compiled LangGraph.js graph, it runs as it is, schemas and registrations included. The [migration guide](/docs/migrating-from-langgraph) covers moving tools over.
 
