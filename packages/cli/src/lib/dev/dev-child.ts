@@ -32,6 +32,12 @@ export interface SpawnDevChildOptions {
    * stdio fills its buffer and then blocks the child on its next write.
    */
   readonly onStdout?: (chunk: string) => void
+  /**
+   * The child's stderr once it is ready, and on becoming ready whatever it
+   * wrote while starting. A child that fails to start is not forwarded: its
+   * stderr is the startup error, reported once by the session.
+   */
+  readonly onStderr?: (chunk: string) => void
   /** Called with the route kind each time the child reports a finished AG-UI run. */
   readonly onRunFinished?: (routeKind: RouteKind) => void
 }
@@ -273,7 +279,9 @@ export function spawnDevChild(options: SpawnDevChildOptions): SpawnedDevChild {
   })
 
   child.stderr?.on("data", (chunk) => {
-    stderr += String(chunk)
+    const text = String(chunk)
+    if (resolvedReady) options.onStderr?.(text)
+    else stderr += text
   })
 
   // Attached unconditionally — the listener is what puts the stream in flowing
@@ -307,6 +315,7 @@ export function spawnDevChild(options: SpawnDevChildOptions): SpawnedDevChild {
     }
 
     resolvedReady = true
+    if (stderr) options.onStderr?.(stderr)
     resolveReady(message.url)
   })
 

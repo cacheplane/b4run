@@ -49,6 +49,16 @@ export class AnsweredRunError extends Error {
 /** What a client is told when a hook throws: never the hook's own words, which can quote the answer. */
 const HOOK_FAILED_MESSAGE = "Run execution failed"
 
+/**
+ * A hook threw, and {@link logHookFailure} has already written its line. The
+ * name stays `Error`, so nothing a client can see tells it apart.
+ */
+export class HookFailedError extends Error {
+  constructor() {
+    super(HOOK_FAILED_MESSAGE)
+  }
+}
+
 type AfterDecision =
   | { readonly kind: "keep" }
   /** `id` is the saved message's, absent when no graph asked and so nothing was saved. */
@@ -88,7 +98,7 @@ async function decide(
     return { kind: "keep" }
   } catch (error) {
     logHookFailure(error, run.routeId, finalMessage)
-    return { kind: "fail", error: new Error(HOOK_FAILED_MESSAGE) }
+    return { kind: "fail", error: new HookFailedError() }
   }
 }
 

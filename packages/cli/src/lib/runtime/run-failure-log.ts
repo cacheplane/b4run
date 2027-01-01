@@ -1,7 +1,11 @@
 import { readRuntimeEnv } from "@b4run/core"
 import { modelCallFailure } from "@b4run/langchain/internal/runtime"
 import type { RuntimeRunRecord } from "@b4run/sdk/agent-protocol"
-import { MiddlewareAfterError } from "../dev/middleware-after.js"
+import {
+  AnsweredRunError,
+  HookFailedError,
+  MiddlewareAfterError,
+} from "../dev/middleware-after.js"
 import { isEnvFlagSet } from "../signals/env.js"
 
 const MAX_MESSAGE_LENGTH = 500
@@ -64,7 +68,11 @@ export function logLostRun(run: FailedRun): void {
  */
 export function formatRunFailure(run: FailedRun, error: unknown): string | undefined {
   try {
-    if (error instanceof MiddlewareAfterError) return undefined
+    // An agent route hands over the hook's outcome wrapped.
+    const outcome = error instanceof AnsweredRunError ? error.cause : error
+    if (outcome instanceof MiddlewareAfterError) return undefined
+    // A hook that threw has its own line, which knows to withhold the answer.
+    if (outcome instanceof HookFailedError) return undefined
     const call = modelCallFailure(error)
     const source = call ? call.error : error
     return render([

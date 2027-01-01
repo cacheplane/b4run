@@ -283,6 +283,10 @@ class InternalDevSession {
       onStdout: (chunk) => {
         this.io.stdout(chunk)
       },
+      // Warnings and failed-run lines are written to stderr by the runtime.
+      onStderr: (chunk) => {
+        this.io.stderr(chunk)
+      },
       ...(this.onRunFinished !== undefined ? { onRunFinished: this.onRunFinished } : {}),
       port: this.port,
       restart: this.hasBeenReady,

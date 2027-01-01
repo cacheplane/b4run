@@ -579,7 +579,10 @@ export async function invokeProtocolRoute(
     stopSignal,
   })
   try {
-    for await (const value of guardedChunks(source, guard)) {
+    // A Run with no native turn has no hook to hold its text for, so its tokens
+    // are grouped before they reach the journal.
+    const chunks = native ? source : groupRunText(source as AsyncIterable<B4AgentStreamChunk>)
+    for await (const value of guardedChunks(chunks, guard)) {
       const chunk = value as {
         type: string
         data: unknown

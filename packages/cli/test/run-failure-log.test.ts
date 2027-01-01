@@ -247,10 +247,30 @@ export default defineMiddleware({
   const streamed = await send.agui("/job#workflow")
   expect(streamed.text).toContain("Run execution failed")
   expect(streamed.text).not.toContain("after hook exploded")
-  const [line, ...rest] = failureLines()
-  expect(rest).toEqual([])
-  expect(line).toContain("error=RangeError")
-  expect(line).toContain("after hook exploded")
+  // The hook's own line is the one record: it knows to withhold a message
+  // that quotes the answer, which the run-failed line does not.
+  expect(failureLines()).toEqual([])
+  const hookLines = errors.mock.calls
+    .flat()
+    .filter((line) => String(line).includes("middleware after hook failed"))
+  expect(hookLines).toHaveLength(1)
+  expect(String(hookLines[0])).toContain("RangeError: after hook exploded")
+}, 60_000)
+
+it("writes no run-failed line for a hook outcome an agent route wraps", async () => {
+  const { AnsweredRunError, HookFailedError, MiddlewareAfterError } = await import(
+    "../src/lib/dev/middleware-after.ts"
+  )
+  const { formatRunFailure } = await import("../src/lib/runtime/run-failure-log.ts")
+  const run = { threadId: "t", runId: "r", agentId: "/chat#agent" } as never
+  const rejected = new MiddlewareAfterError({
+    action: "reject",
+    status: 422,
+    body: { error: "refused: the answer said X" },
+  } as never)
+  expect(formatRunFailure(run, new AnsweredRunError(rejected))).toBeUndefined()
+  expect(formatRunFailure(run, new AnsweredRunError(new HookFailedError()))).toBeUndefined()
+  expect(formatRunFailure(run, new HookFailedError())).toBeUndefined()
 }, 60_000)
 
 it("does not log an after hook's reject as a failure", async () => {

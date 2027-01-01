@@ -68,7 +68,7 @@ B4.run run failed — thread=3f0c… run=91ab… route=/research#agent
 | `attempts` | A model call failed, and its requests could be counted. Left out on Ollama and Mistral, when the call failed before sending a request, and when the first request was answered and then dropped mid-stream. |
 | `reason=execution_lost` | The server running the run died or lost it. The next server to pick up the thread writes the line, with no error fields. See [Persistence](/docs/persistence). |
 
-A run logs this once, however many times a call was retried. A run that was cancelled or timed out, one that an [`after` hook](/docs/middleware) rejected, and one refused because its remembered approval no longer holds write no line.
+A run logs this once, however many times a call was retried. A run that was cancelled or timed out, one that an [`after` hook](/docs/middleware) rejected, and one refused because its remembered approval no longer holds write no line. A run whose `after` hook threw has a different line, `B4.run middleware after hook failed`, which leaves the error's message out when it quotes the answer.
 
 B4.run doesn't log the request or its headers, and the cause's message isn't logged. The `message` is cut at 500 characters and some credential formats in it are masked, such as API keys, bearer tokens and passwords in URLs. Treat it as unfiltered text all the same: a provider that rejects a request can quote the prompt, and your own errors say whatever your code put in them. If your logs can't hold user text, set `B4_LOG_ERROR_MESSAGE_DISABLED=1` on the server. The line then has no `message`; the other fields stay.
 

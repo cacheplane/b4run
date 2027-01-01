@@ -63,10 +63,7 @@ export async function createRuntimeFetchHandler(
             ...(checkpointer ? { checkpointer } : {}),
             ...(threadsStore ? { threadsStore } : {}),
           })
-      // stdout, like the other boot lines: `b4 dev` does not forward its
-      // child's stderr, so a console.warn here would never be seen there.
-      // Follow-up: forward that stderr (dev-child.ts, dev-session.ts), then
-      // make this a console.warn.
+      // stdout, like the other boot lines.
       if (warning) {
         // A `b4 dev` restart repeats only the headline; the first start said the rest.
         const restarted = process.env[DEV_CHILD_RESTART_ENV] === "1"
