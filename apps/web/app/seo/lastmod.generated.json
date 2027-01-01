@@ -8392,14 +8392,14 @@
       "recordDigest": "fbd8a797655a538b9b346d8599f16e88a7764828f45b2628a910f2df1f1e2a53"
     },
     "/docs/cli": {
-      "lastModified": "2027-01-01T05:54:37.000Z",
-      "sourceDigest": "88de590950b5f68db9e06fc8de7b42a936206fb2221adff6d4cb075cd9421f76",
-      "recordDigest": "e21ea81c5bc4bee00aba07756053113951624131225cd3ec18c43a47dcbc0ca1"
+      "lastModified": "2027-01-01T08:38:52.000Z",
+      "sourceDigest": "1318903eff59e68c966fd221a93d00768c30acab3ece3b49a32b7708a1d8c365",
+      "recordDigest": "43915c7ebc6f3a17c73009e5206f2adf93c14fb0d1256fad7a0dc9b31e8e6d42"
     },
     "/docs/configuration": {
-      "lastModified": "2027-01-01T05:54:37.000Z",
-      "sourceDigest": "8521c9c1ccfe46cc1ec9cdff9692058d1a229035a47d2046e78a818f7dbc3362",
-      "recordDigest": "6d75d266444ab6845635bf213568e63bc48016e72ab51a2702d56257079307c2"
+      "lastModified": "2027-01-01T08:38:52.000Z",
+      "sourceDigest": "b8c43459bb2613688b50c8f8267e077b20c1b1ebfaee39302f1ee968cd7c0845",
+      "recordDigest": "fa70215fcc46655090afdd416d06f11b7311a2479d135ea25366867b7558b016"
     },
     "/docs/context-management": {
       "lastModified": "2026-10-20T19:28:17.000Z",
@@ -8532,9 +8532,9 @@
       "recordDigest": "03ca0c7b90df33da7609d0bc4ac2ec1510ffb5eec71f138f2b41f732070625b5"
     },
     "/docs/persistence": {
-      "lastModified": "2027-01-01T05:54:37.000Z",
-      "sourceDigest": "c50e1488c990e5808e830cd0fb91bd08f328162d0644cf309efef42f066724e9",
-      "recordDigest": "aa95af08339d6656e0298fb39f9e482cb4d7c53055732a7b1ea57d0c7c3c4fca"
+      "lastModified": "2027-01-01T06:57:49.000Z",
+      "sourceDigest": "2e881395490e3d03a162244638ede88beb683afbec40fd6788d3fe2131925d8e",
+      "recordDigest": "aa0930af316a5cbe03d13f0d53b23c2b5cdccb8a54ad3bd2a079bb675244f1bf"
     },
     "/docs/planning": {
       "lastModified": "2026-12-13T23:12:10.039Z",
