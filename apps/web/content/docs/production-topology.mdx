@@ -53,7 +53,7 @@ Readiness probes configured memory by key without requesting an embedding. Test 
 
 The runtime handler's `close()` stops accepting requests and aborts shutdown-aware work. Then it waits up to 30 seconds for response bodies, active runs and request-store disposal. After that it releases active sandboxes, keeping provider volumes as the provider defines. The 30 seconds cover the whole wait. An agent run that is still going when they are up is cut off and recorded as `server_shutdown`, and its thread [takes new messages](/docs/persistence#when-the-server-dies-during-a-run) after the restart.
 
-Work that ignores cancellation can outlive this bounded drain. `b4 start` exits once the shutdown is complete, even if a tool that ignored its abort signal is still running. With `server.mjs` or an embedded runtime, such a tool keeps the process alive until it returns or the platform kills it.
+Work that ignores cancellation can outlive this bounded drain. `b4 start` exits once the shutdown is complete, even if a tool that ignored its abort signal is still running. With `server.mjs` or an embedded runtime, such a tool keeps the process alive until it returns or the platform kills it. A workflow route that ignores its abort signal delays the shutdown itself until it returns, under `b4 start` as well.
 
 Injected stores and pools stay yours to close. Await `close()` first, so in-flight routes don't write through a pool that has already ended.
 
