@@ -20,10 +20,14 @@ function parseAndApply(absPath: string): number {
       continue
     }
     const key = trimmed.slice(0, eqIndex).trim()
+    if (key.length === 0) {
+      continue
+    }
     let value = trimmed.slice(eqIndex + 1).trim()
     if (
-      (value.startsWith('"') && value.endsWith('"')) ||
-      (value.startsWith("'") && value.endsWith("'"))
+      value.length >= 2 &&
+      ((value.startsWith('"') && value.endsWith('"')) ||
+        (value.startsWith("'") && value.endsWith("'")))
     ) {
       value = value.slice(1, -1)
     }
