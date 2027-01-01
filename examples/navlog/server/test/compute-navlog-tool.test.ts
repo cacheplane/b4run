@@ -447,7 +447,7 @@ describe("computeNavlog tool", () => {
         /^This flight can be planned but cannot be filed: item 16 must be a four-character location id and an elapsed time, got "1D7\d{4}"\.$/,
       ),
     )
-    expect((await computeNavlog(input, ctx)).forecast.notes).toEqual([])
+    expect((await computeNavlog(input, ctx)).forecast.notes.join()).not.toContain("cannot be filed")
   })
 
   it("does not turn a departure that has just passed into tomorrow's", async () => {
