@@ -1,0 +1,37 @@
+{
+  "id": "@b4run/core#promptFragmentForTools",
+  "name": "promptFragmentForTools",
+  "importPath": "@b4run/core",
+  "kind": "Function",
+  "href": "/docs/api/core/promptFragmentForTools",
+  "file": "symbols/core/promptFragmentForTools.json",
+  "source": "packages/core/src/capabilities/prompt-fragment-tools.ts",
+  "summary": "The form of a capability's prompt fragment that fits an agent's tools, or undefined when the capability has nothing to say without them. A capability contributes its tools and its prompt text together, but the agent may not keep the tools: a subagent's are withheld by default, and any route can deny them. Text that still names one tells the model to call a tool it does not have. The runtime runs every capability's fragment through this once the agent's tool set is final.",
+  "usage": "Fit capability prompt text to an agent's tools.",
+  "typeOnly": false,
+  "importStatement": "import { promptFragmentForTools } from \"@b4run/core\"",
+  "signatures": [
+    "export declare function promptFragmentForTools(fragment: PromptFragment, toolNames: ReadonlySet<string>): PromptFragment | undefined;"
+  ],
+  "links": {
+    "PromptFragment": "/docs/api/core/PromptFragment"
+  },
+  "parameters": [
+    {
+      "name": "fragment",
+      "optional": false,
+      "type": "PromptFragment",
+      "description": ""
+    },
+    {
+      "name": "toolNames",
+      "optional": false,
+      "type": "ReadonlySet<string>",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "PromptFragment | undefined",
+  "examples": [],
+  "throws": []
+}

@@ -423,6 +423,7 @@
     "MemoryStoreLike": "Define the runtime memory-store boundary.",
     "MemoryWritesMode": "Configure runtime memory writes.",
     "PromptFragment": "Describe capability prompt text.",
+    "promptFragmentForTools": "Fit capability prompt text to an agent's tools.",
     "StreamTransformer": "Transform runtime stream chunks.",
     "StreamTransformerInput": "Describe a stream-transform input.",
     "StreamTransformerOutput": "Describe a stream-transform output.",

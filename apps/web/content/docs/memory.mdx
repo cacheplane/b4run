@@ -51,6 +51,8 @@ If the file is house style your team maintains rather than agent memory, set [`a
 
 ### Updating it
 
+The prompt tells the model to update the file with `writeFile`, unless the agent doesn't have that tool. A subagent doesn't by default, so it gets the content without the instruction.
+
 See [Workspace Filesystem](/docs/workspace) for controlled `writeFile` access and backend behavior.
 
 ## Route memory (`memory.md`)

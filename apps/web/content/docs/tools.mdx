@@ -71,6 +71,15 @@ B4.run applies the scope when it composes the route. A withheld tool never makes
 
 A subagent gets the shared `src/tools/*` plus its own route-local `tools/*.ts`. The parent's local tools stay with the parent. Capability tools such as `writeFile`, `runBash`, `writeTodos`, and `remember`/`recall` are withheld unless you name them in `allow`.
 
+The prompt follows the tools. The text a built-in capability adds to an agent's prompt never names a tool that agent doesn't have, whether the tool was withheld from a subagent or denied on any route:
+
+| Without | The prompt |
+|---|---|
+| `writeTodos` | Shows the [plan](/docs/planning#state-and-prompts) as read-only |
+| `readSkill` | Leaves out the [skills list](/docs/skills#what-the-model-sees) |
+| `recall` | Lists the stored memories, without the instruction to load them |
+| `writeFile` | Shows `workspace/AGENTS.md`, without the instruction to update it |
+
 Since shared tools reach children by default, deny any sensitive one a child shouldn't have:
 
 ```ts title="src/app/navlog/subagents/performance/index.ts"

@@ -144,7 +144,7 @@ No live model is involved, so you can do this each time you add a file.
 
 ## What still needs care
 
-**A subagent's built-in tools need a line in its entry.** Here, adding a file isn't enough. A `plan.md` or a skill in the child's folder adds its prompt section. The tool it talks about is held back until you allow it in the child's `index.ts`:
+**A subagent's built-in tools need a line in its entry.** Here, adding a file isn't enough. The child can see a `plan.md` in its own folder but can't update it, and it isn't told about its skills at all. Both tools are held back until you allow them in the child's `index.ts`:
 
 ```ts
 tools: { allow: ["writeTodos", "readSkill"] },

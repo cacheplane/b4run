@@ -84,6 +84,8 @@ For a known skill, it returns the markdown body after the frontmatter. For an un
 
 B4.run reads the skill files once, when it prepares the route. `readSkill` serves them from memory.
 
+An agent without `readSkill` can't load a skill, so B4.run leaves the whole section out of its prompt. That's the default for a [subagent](/docs/tools#subagents-and-capability-tools) with its own `skills/`. Add `tools: { allow: ["readSkill"] }` to let it use them.
+
 ## Frontmatter requirements
 
 `description` is required, because it's all the model sees when it decides whether to load the skill.
