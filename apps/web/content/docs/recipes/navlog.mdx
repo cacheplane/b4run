@@ -20,7 +20,7 @@ A planning run uses most of B4.run's agent features in one route. The table maps
 | A to-do list as the plan runs | [Planning](/docs/planning) | `server/src/app/navlog/plan.md` |
 | Headings, wind correction and fuel, never guessed by the model | A tool that does the math in code from the POH tables | `server/src/tools/computeNavlog.ts`, `server/src/lib/` |
 | Your tail number and fuel remembered next time | [Memory](/docs/memory) with reviewed candidates | `server/src/app/navlog/memory.ts` |
-| "File the plan" asks before it acts | [Permissions](/docs/permissions) with an approval gate | `server/src/app/navlog/index.ts` (`tools.approve`) |
+| "File the plan" asks before it acts, and shows the plan the server built | [Permissions](/docs/permissions) with an approval gate | `server/src/app/navlog/index.ts` (`tools.approve`) |
 | Threads you can come back to | Durable threads, owned by each visitor | `server/src/auth.ts`, `server/src/thread-access.ts` |
 | The chat, the steps and the approval card | The [AG-UI](/docs/ag-ui) endpoint with CopilotKit and the B4 activity kit | `web/app/components/NavlogChat.tsx` |
 
@@ -96,7 +96,7 @@ The client's other calls go through small, guarded routes: `/api/b4` for memory 
 | --- | --- |
 | `src/app/navlog/index.ts` | The coordinator route. Its prompt is the procedure: read the aircraft baseline and recall the pilot's overrides, resolve the departure time, look up the waypoints, send out the performance subagent, compute the navlog and its weather facts, and answer as a brief that narrates them. |
 | `src/app/navlog/subagents/performance` | Reads the POH tables for takeoff, climb, cruise and landing figures. |
-| `src/tools/` | One file per tool. `lookupAirport` and `lookupNavaid` resolve waypoints. `findRouteStations` finds reporting stations within 25 nm of the course. `computeNavlog` does all the navigation arithmetic and returns a `forecast` block: each airport's category now and when you are there, the winds per leg at the time it is flown, the advisories and their relevance, whether the forecasts reach the flight, and the GO, CAUTION or NO-GO verdict floor. `fileFlightPlan` writes the ICAO plan behind an approval. |
+| `src/tools/` | One file per tool. `lookupAirport` and `lookupNavaid` resolve waypoints. `findRouteStations` finds reporting stations within 25 nm of the course. `computeNavlog` takes identifiers, looks up the positions, does all the navigation arithmetic and returns a `forecast` block: each airport's category now and when you are there, the winds per leg at the time it is flown, the advisories and their relevance, whether the forecasts reach the flight, and the GO, CAUTION or NO-GO verdict floor. `fileFlightPlan` takes the navlog's id, builds the ICAO plan from it, and records it behind an approval; it refuses a NO-GO floor and a navlog an hour old. |
 | `src/lib/` | Pure code the tools call: great-circle geometry, the wind triangle, POH table interpolation, the forecast rules (`forecast/`) and the ICAO flight-plan format, each with unit tests. |
 | `data/navaids.json` | The US navaid snapshot from OurAirports (public domain), rebuilt by `scripts/build-waypoints.mjs`. |
 | `data/winds-stations.json` | The winds-aloft station positions `computeNavlog` picks each leg's winds from, rebuilt by `scripts/build-winds-stations.mjs`. |

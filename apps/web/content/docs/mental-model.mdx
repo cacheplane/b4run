@@ -74,8 +74,8 @@ POST /runs/wait  { "thread_id": "<id>", "agent_id": "/navlog#agent", "input": { 
         ▼
    tool calls       →   readDoc({ path: "poh/cruise-performance.md" })
                          → { content: "..." }
-                         computeNavlog({ waypoints: [...], altitudeFt: 4500, ... })
-                         → { legs: [...], totals: { distanceNm: 66, fuelGal: 5.5, ... } }
+                         computeNavlog({ waypoints: [{ id: "KSTP" }, { id: "KRST" }], altitudeFt: 4500, ... })
+                         → { navlogId, legs: [...], totals: { distanceNm: 66, fuelGal: 5.5, ... } }
         │
         ▼
    typed output     →   "66 nm, 33 minutes, 5.5 gal burned. [poh/cruise-performance.md, Figure 5-7]"

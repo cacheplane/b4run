@@ -63,15 +63,16 @@ export default agent({
 ## Tool Authoring
 
 ```ts
-// src/tools/computeNavlog.ts (shared; the navlog scaffold uses this location)
+// src/tools/lookupNavaid.ts (shared; the navlog scaffold uses this location)
 import type { B4ToolContext } from "@b4run/sdk"
-import { computeNavlog, type Navlog, type NavlogInput } from "../lib/navlog.js"
+import { findNavaid, type Navaid } from "../lib/navaids.js"
 
-// NavlogInput: { aircraft, altitudeFt, departureTimeUtc, waypoints, winds }
-// KSTP → KRST at 4500 ft returns totals of 66 nm, 33 min and 5.5 gal.
-export default async (input: NavlogInput, ctx: B4ToolContext): Promise<Navlog> => {
+// SNS returns Salinas, a VORTAC, with its coordinates and magnetic variation.
+export default async (input: { readonly id: string }, ctx: B4ToolContext): Promise<Navaid> => {
   ctx.signal.throwIfAborted()
-  return computeNavlog(input)
+  const navaid = findNavaid(input.id)
+  if (!navaid) throw new Error(`no navaid record for ${input.id}`)
+  return navaid
 }
 ```
 
@@ -80,6 +81,7 @@ export default async (input: NavlogInput, ctx: B4ToolContext): Promise<Navlog> =
   - `ctx.signal`: `AbortSignal` for cooperative cancellation. Pass it to `fetch()` and any awaited operations.
   - `ctx.middleware`: readonly bag populated by `allow({ ... })` in `src/middleware.ts`. Request-scoped context (auth, tenancy, etc.) flows through here.
 - Use `readonly` on input fields; B4.run preserves it.
+- Take identifiers and the user's own choices, and look the rest up in the tool. Never ask the model to copy a number another tool returned: it can change a digit, and nothing after it can tell.
 - Input and output must be JSON-serializable (no `Date`, `Map`, classes, functions).
 - Tools may live in either route-local `tools/` (preferred default) OR shared `src/tools/`. Route-local names override shared names.
 
@@ -119,16 +121,11 @@ export async function workflow(
 ) {
   // ctx.signal is the request-scoped AbortSignal.
   // ctx.tools.computeNavlog is fully typed from the shared src/tools/ directory.
-  const waypoints = [
-    await ctx.tools.lookupAirport({ id: "KSTP" }),
-    await ctx.tools.lookupAirport({ id: "KRST" }),
-  ]
+  // It takes identifiers and looks up the coordinates, elevations and winds itself.
   const navlog = await ctx.tools.computeNavlog({
-    aircraft: { tailNumber: "N738ZU", cruiseRpm: 2400, usableFuelGal: 50 },
+    waypoints: [{ id: "KSTP" }, { id: "KRST" }],
     altitudeFt: 4500,
     departureTimeUtc: "1400Z",
-    waypoints,
-    winds: [{ dirDegTrue: 270, speedKt: 15 }], // one entry per leg
   })
   const { distanceNm, eteMin, fuelGal } = navlog.totals // 66 nm, 33 min, 5.5 gal
   return {
