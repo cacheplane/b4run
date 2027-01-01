@@ -255,7 +255,7 @@ export async function observe(testing: TestingPackage, webRoot: string) {
           .script()
           .user(ASK)
           .callsTool("computeNavlog", {
-            ...run.toolCalls.find(({ name }) => name === "computeNavlog")?.args,
+            ...(run.toolCalls.find(({ name }) => name === "computeNavlog")?.args as object),
             waypoints: [scripts.KSTP, { ...scripts.KRST, lat: 44.9083 }],
           })
           .replies("Planned."),

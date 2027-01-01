@@ -157,9 +157,9 @@ tools: { deny: ["runBash"], approve: [{ tool: "fileFlightPlan", allowAlways: fal
 
 `allowAlways: false` means there's no standing yes. Each filing gets its own answer, and in figure 1 the folder is still empty while the call waits.
 
-The model doesn't write the plan it asks about. Look at step 5 in figure 1: it sends the id of a navlog the server computed. Code builds the plan from that navlog, and the approval card's title shows the main items. All the model can add is the number of people on board and remarks. So the person is approving *this* plan and not the idea of filing. Send a flight plan with a speed of 999 knots along with the id, and it's ignored.
+The model doesn't write the plan it asks about. Look at step 5 in figure 1: it sends the id of a navlog the server computed. Code builds the plan from that navlog, and the approval card's title shows all of it. All the model can add is the number of people on board, which is in the title too, and remarks, which get their own row. So the person is approving *this* plan and not the idea of filing. Send a flight plan with a speed of 999 knots along with the id, and it's ignored.
 
-`fileFlightPlan` also refuses a navlog whose floor is NO-GO, one from another conversation, and one computed an hour or more ago. Airport reports come out hourly, so by then its weather is old.
+`fileFlightPlan` also refuses a navlog whose floor is NO-GO, one from another conversation, one whose departure has passed, and one computed 60 minutes ago or more. Airport reports come out hourly, so by then there's likely a newer one.
 
 For how to choose between allowing, asking and refusing, read [the 0.8 post](/blog/b4-0-8-framework-around-the-agent).
 
