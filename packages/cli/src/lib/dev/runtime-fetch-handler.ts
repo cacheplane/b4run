@@ -19,6 +19,7 @@ import {
   localServerStorageWarning,
 } from "../runtime/warn-local-server-storage.js"
 import { createWebhookTransport } from "../runtime/webhook-transport.js"
+import { DEV_CHILD_RESTART_ENV } from "./dev-child-env.js"
 import {
   bootRuntimeFetchHandler,
   type createRuntimeFetchHandler as createRuntimeFetchHandlerCore,
@@ -28,7 +29,10 @@ import {
 export type { RuntimeFetchHandler } from "./runtime-fetch-core.js"
 
 export async function createRuntimeFetchHandler(
-  options: Parameters<typeof createRuntimeFetchHandlerCore>[0],
+  options: Parameters<typeof createRuntimeFetchHandlerCore>[0] & {
+    /** Internal: set by @b4run/testing, whose output belongs to the user's tests. */
+    readonly suppressStorageWarning?: boolean
+  },
 ): Promise<RuntimeFetchHandler> {
   const appRoot = toPosixAppRoot(options.appRoot)
   return await bootRuntimeFetchHandler(
@@ -53,13 +57,21 @@ export async function createRuntimeFetchHandler(
     (root, config) => {
       const checkpointer = options.checkpointer ?? config?.checkpointer
       const threadsStore = options.threadsStore ?? config?.threadsStore
-      const warning = localServerStorageWarning(root, {
-        ...(checkpointer ? { checkpointer } : {}),
-        ...(threadsStore ? { threadsStore } : {}),
-      })
+      const warning = options.suppressStorageWarning
+        ? undefined
+        : localServerStorageWarning(root, {
+            ...(checkpointer ? { checkpointer } : {}),
+            ...(threadsStore ? { threadsStore } : {}),
+          })
       // stdout, like the other boot lines: `b4 dev` does not forward its
       // child's stderr, so a console.warn here would never be seen there.
-      if (warning) console.log(warning)
+      // Follow-up: forward that stderr (dev-child.ts, dev-session.ts), then
+      // make this a console.warn.
+      if (warning) {
+        // A `b4 dev` restart repeats only the headline; the first start said the rest.
+        const restarted = process.env[DEV_CHILD_RESTART_ENV] === "1"
+        console.log(restarted ? warning.split("\n", 1)[0] : warning)
+      }
       return {
         factory: sqliteRuntimeStorage(root),
         // A new default installation has no pending work. Leave it unopened

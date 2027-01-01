@@ -8,6 +8,7 @@ import type { Command } from "commander"
 import { CliError, formatErrorMessage } from "../output.js"
 import { setDevRunListener } from "../signals/dev-run-notifier.js"
 import type { RouteKind } from "../signals/events.js"
+import { DEV_CHILD_RESTART_ENV } from "./dev-child-env.js"
 import { startRuntimeServer } from "./runtime-server.js"
 
 interface DevChildCommandOptions {
@@ -18,6 +19,8 @@ interface DevChildCommandOptions {
 export interface SpawnDevChildOptions {
   readonly appRoot: string
   readonly port: number
+  /** This child replaces one that was already serving, so boot notices may be brief. */
+  readonly restart?: boolean
   /**
    * Sink for the child's stdout, verbatim (chunks carry their own newlines).
    *
@@ -232,7 +235,7 @@ export function spawnDevChild(options: SpawnDevChildOptions): SpawnedDevChild {
       String(options.port),
     ],
     {
-      env: process.env,
+      env: { ...process.env, [DEV_CHILD_RESTART_ENV]: options.restart ? "1" : "0" },
       stdio: ["ignore", "pipe", "pipe", "ipc"],
     },
   )

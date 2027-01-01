@@ -137,6 +137,28 @@ describe("server boot", () => {
   }, 30_000)
 })
 
+it("keeps a deliberate local setup quiet with an explicit sqliteRuntimeStorage(appRoot)", async () => {
+  const threadsStore = createThreadsStore({ path: ":memory:" })
+  const appRoot = await fixtureApp({ threadsStore })
+  const before = await start({ appRoot })
+  // The default database opens on first use.
+  expect(existsSync(localDatabase(appRoot))).toBe(false)
+  const threadId = await createThread(before.url)
+  await before.close()
+  log.mockClear()
+
+  const config = { runtimeStorage: sqliteRuntimeStorage(appRoot), threadsStore }
+  const after = await start({ appRoot, config })
+  expect(storageWarnings()).toEqual([])
+  const found = await fetch(`${after.url}/threads/${threadId}`)
+  expect(await found.json()).toMatchObject({ thread_id: threadId })
+
+  // Set explicitly, it opens at boot.
+  const fresh = await fixtureApp()
+  await start({ appRoot: fresh, config: { runtimeStorage: sqliteRuntimeStorage(fresh) } })
+  expect(existsSync(localDatabase(fresh))).toBe(true)
+}, 30_000)
+
 describe("commands", () => {
   async function invoke(argv: readonly string[], stdin = "") {
     let output = ""

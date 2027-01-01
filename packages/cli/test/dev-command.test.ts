@@ -267,7 +267,7 @@ describe("b4 dev lifecycle", () => {
   })
 
   test("shows the operator that a configured threadsStore does not hold server threads", {
-    timeout: 30_000,
+    timeout: 60_000,
   }, async () => {
     const appRoot = await createFixtureApp({
       "b4.config.ts": "export default { threadsStore: {} };\n",
@@ -280,7 +280,20 @@ describe("b4 dev lifecycle", () => {
 
     await dev.waitForReady()
     // The child's stderr never reaches the operator, so this must be stdout.
-    expect(dev.stdout).toContain("`threadsStore` is set, but `runtimeStorage` is not.")
+    const headline = "`threadsStore` is set, but `runtimeStorage` is not."
+    const detail = "docs/configuration#runtimestorage"
+    expect(countOccurrences(dev.stdout, headline)).toBe(1)
+    expect(countOccurrences(dev.stdout, detail)).toBe(1)
+
+    // A restart repeats the headline only.
+    const readyCount = dev.readyCount()
+    await writeFile(
+      join(appRoot, "src/app/echo/index.ts"),
+      "export const workflow = async () => ({ ok: false });\n",
+    )
+    await dev.waitForNextReady(readyCount)
+    expect(countOccurrences(dev.stdout, headline)).toBeGreaterThan(1)
+    expect(countOccurrences(dev.stdout, detail)).toBe(1)
   })
 
   test("discovers the app from cwd and prints the listening URL", {

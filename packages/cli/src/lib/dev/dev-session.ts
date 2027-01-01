@@ -271,6 +271,7 @@ class InternalDevSession {
       },
       ...(this.onRunFinished !== undefined ? { onRunFinished: this.onRunFinished } : {}),
       port: this.port,
+      restart: this.hasBeenReady,
     })
 
     try {
