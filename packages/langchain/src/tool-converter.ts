@@ -432,7 +432,10 @@ function objectToZod(prop: JsonSchemaProperty, depth: number): z.ZodTypeAny {
 /** A field's schema with its description, which the model reads in the request. */
 function jsonSchemaFieldToZod(prop: JsonSchemaProperty, depth: number): z.ZodTypeAny {
   const field = jsonSchemaTypeToZod(prop, depth)
-  return prop.description ? field.describe(prop.description) : field
+  // A client's tool schema is its own JSON, so the description may be anything.
+  return typeof prop.description === "string" && prop.description !== ""
+    ? field.describe(prop.description)
+    : field
 }
 
 function jsonSchemaTypeToZod(prop: JsonSchemaProperty, depth: number): z.ZodTypeAny {

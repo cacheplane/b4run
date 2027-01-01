@@ -134,4 +134,32 @@ describe("tool field descriptions in the provider request", () => {
       ].sort(),
     )
   })
+
+  // A client's tool schema arrives as plain JSON, so nothing typed its fields.
+  it("leaves out a description that is not text", { timeout: 60_000 }, async () => {
+    const model = (await createChatModel({
+      model: MODELS.openai,
+      provider: "openai",
+      maxRetries: 0,
+    })) as BaseChatModel
+    const tool = convertToolToLangChain({
+      name: "pick",
+      schema: {
+        type: "object",
+        properties: {
+          size: { type: "string", description: 123 },
+          box: { type: "object", properties: { lid: { type: "string", description: {} } } },
+          color: { type: "string", description: "" },
+        },
+      },
+      run: () => "ok",
+    })
+
+    await expect(model.bindTools?.([tool]).invoke("Pick one")).rejects.toThrow()
+
+    const [{ tools }] = bodies as [{ tools: { function: { parameters: unknown } }[] }]
+    const sent = JSON.stringify(tools[0]?.function.parameters)
+    expect(sent).toContain('"lid"')
+    expect(sent).not.toContain("description")
+  })
 })
