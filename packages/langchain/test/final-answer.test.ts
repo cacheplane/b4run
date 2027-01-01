@@ -83,8 +83,6 @@ test("asks about an authored graph's answer only when it saves no state of its o
   const own = graph.compile({ checkpointer: saver }) as unknown as Runnable
   expect(await run(own.withRetry())).toBe("original")
   expect(await run(own.withFallbacks([own]))).toBe("original")
-  expect(await run(RunnableLambda.from((input) => input).pipe(own))).toBe(
-    "original",
-  )
+  expect(await run(RunnableLambda.from((input) => input).pipe(own))).toBe("original")
   expect(await run(graph.compile().withRetry())).toBe("changed")
 })
