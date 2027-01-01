@@ -1175,6 +1175,7 @@ export async function* streamResolvedRoute(
     })
 
     if (!prepared.ok) {
+      if (prepared.unsupportedRequest) throw new UnsupportedRequestError(prepared.message)
       throw new Error(prepared.message)
     }
 
@@ -1195,7 +1196,7 @@ export async function* streamResolvedRoute(
 
     if (options.responseFormat) {
       const unsupported = responseFormatSupport(options.routeId, normalized)
-      if (unsupported) throw new Error(unsupported.message)
+      if (unsupported) throw new UnsupportedRequestError(unsupported.message)
     }
 
     if (normalized.kind !== "agent") {
@@ -1824,6 +1825,17 @@ export interface PreparedRoute {
 export interface PreparedRouteError {
   readonly message: string
   readonly ok: false
+  /** The caller asked for something this route cannot do; nothing broke. */
+  readonly unsupportedRequest?: true
+}
+
+/**
+ * The run asked for something its route cannot do. A runtime with boot
+ * fallbacks refuses it with a `422` before the run; without them only the run
+ * finds out, and the caller is told the same words.
+ */
+export class UnsupportedRequestError extends Error {
+  override readonly name = "UnsupportedRequestError"
 }
 
 /**
@@ -1930,7 +1942,7 @@ async function prepareRouteExecutionForInvocation(
   const clientTools = options.clientTools ?? []
   if (clientTools.length > 0) {
     const unsupported = clientToolsSupport(options.routeId, normalized)
-    if (unsupported) return unsupported
+    if (unsupported) return { ...unsupported, unsupportedRequest: true }
   }
   let tools = prepared.tools
   let bypassCache = false

@@ -1280,7 +1280,8 @@ export async function bootRuntimeFetchHandler(
         if (shutdownReason) {
           return Response.json(
             createRequestErrorBody("Request canceled during server shutdown", {
-              error: error instanceof Error ? error.message : String(error),
+              // Never the error's own words: a store torn down here may quote its address.
+              error: shutdownReason.message,
             }),
             { status: 503 },
           )

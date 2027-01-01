@@ -6,7 +6,7 @@ import { AIMessage } from "@langchain/core/messages"
 import { tool } from "@langchain/core/tools"
 import { END, MemorySaver, MessagesAnnotation, START, StateGraph } from "@langchain/langgraph"
 import { ToolNode } from "@langchain/langgraph/prebuilt"
-import { afterEach, expect, it } from "vitest"
+import { afterEach, expect, it, vi } from "vitest"
 import { z } from "zod"
 import { createRuntimeFetchHandler } from "../src/lib/dev/runtime-fetch-core.ts"
 import { routeCheckpointer } from "../src/lib/runtime/checkpoint-route-provenance.ts"
@@ -369,6 +369,8 @@ it.each(["agui-sse", "agui-proto"])(
 it.each(["agui-sse", "agui-proto"])(
   "%s reports a rejected final status write instead of a clean Stop",
   async (mode) => {
+    const errors = vi.spyOn(console, "error").mockImplementation(() => {})
+    cleanup.push(() => errors.mockRestore())
     const f = await fixture(undefined, true)
     let settled = false
     const controller = new AbortController()
@@ -402,8 +404,9 @@ it.each(["agui-sse", "agui-proto"])(
     expect(terminal).toHaveLength(1)
     expect(terminal[0]).toMatchObject({
       type: "RUN_ERROR",
-      message: "independent status persistence failed",
+      message: "Run execution failed",
     })
+    expect(errors.mock.calls.flat().join("\n")).toContain("independent status persistence failed")
     await expect.poll(() => f.ownerDisposed).toBe(1)
     expect(f.ownerReleased).toBe(1)
     expect(f.next).toBe(0)
@@ -412,7 +415,7 @@ it.each(["agui-sse", "agui-proto"])(
       readPersistedTurnEnd(
         ((head?.metadata ?? {}) as Record<string, unknown>)[B4_TURN_METADATA_KEY],
       ),
-    ).toMatchObject({ status: "failed", error: "independent status persistence failed" })
+    ).toMatchObject({ status: "failed", error: "Run execution failed" })
   },
   30_000,
 )
@@ -420,6 +423,8 @@ it.each(["agui-sse", "agui-proto"])(
 it.each(["agui-sse", "agui-proto"])(
   "%s preserves a primary source error when its final status write also fails",
   async (mode) => {
+    const errors = vi.spyOn(console, "error").mockImplementation(() => {})
+    cleanup.push(() => errors.mockRestore())
     const f = await fixture("failure", true)
     const controller = new AbortController()
     const consumption = f.handler
@@ -435,8 +440,11 @@ it.each(["agui-sse", "agui-proto"])(
     f.statusHeld.release()
     const response = await consumption
     const body = JSON.stringify(events(response.bytes, mode === "agui-proto"))
-    expect(body).toContain("independent opaque error")
-    expect(body).not.toContain("independent status persistence failed")
+    expect(body).toContain("Run execution failed")
+    expect(body).not.toContain("independent")
+    const logged = errors.mock.calls.flat().join("\n")
+    expect(logged).toContain("independent opaque error")
+    expect(logged).not.toContain("independent status persistence failed")
     await expect.poll(() => f.ownerDisposed).toBe(1)
   },
   30_000,

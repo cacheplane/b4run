@@ -47,8 +47,12 @@ export class AnsweredRunError extends Error {
   }
 }
 
-/** What a client is told when a hook throws: never the hook's own words, which can quote the answer. */
-const HOOK_FAILED_MESSAGE = "Run execution failed"
+/**
+ * What a client is told when a run fails for a reason the app did not choose:
+ * never the error's own words, which can quote a prompt, an answer or a
+ * connection string.
+ */
+export const RUN_FAILED_MESSAGE = "Run execution failed"
 
 /**
  * A hook threw, and {@link logHookFailure} has already written its line. The
@@ -56,7 +60,7 @@ const HOOK_FAILED_MESSAGE = "Run execution failed"
  */
 export class HookFailedError extends Error {
   constructor() {
-    super(HOOK_FAILED_MESSAGE)
+    super(RUN_FAILED_MESSAGE)
   }
 }
 

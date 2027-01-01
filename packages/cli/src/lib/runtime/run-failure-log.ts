@@ -15,7 +15,8 @@ const NO_MESSAGE_ENV = "B4_LOG_ERROR_MESSAGE_DISABLED"
 
 export interface FailedRun {
   readonly threadId: string
-  readonly runId: string
+  /** Absent where no Run is stored, on a runtime with request-scoped stores. */
+  readonly runId?: string
   readonly route: string | undefined
   /** The AG-UI client's own `runId`, when it is not the server's. */
   readonly clientRunId?: string
@@ -94,7 +95,7 @@ export function formatRunFailure(run: FailedRun, error: unknown): string | undef
 
 function identity(run: FailedRun): Field[] {
   return [
-    ["thread", run.threadId],
+    ["thread", run.threadId.slice(0, MAX_ID_LENGTH)],
     ["run", run.runId],
     ["client_run", run.clientRunId?.slice(0, MAX_ID_LENGTH)],
     ["route", run.route],

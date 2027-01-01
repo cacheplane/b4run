@@ -58,23 +58,24 @@ const revoked = (target: string) =>
   `(() => { const { proxy, revoke } = Proxy.revocable(${target}, {}); revoke(); return proxy })()`
 
 it.each([
-  ["an ordinary error", `new Error("kept message")`, "kept message"],
-  ["an error with a throwing code getter", getter("code"), "Run execution failed"],
-  ["an error with a throwing name getter", getter("name"), "kept message"],
-  ["an error with a throwing message getter", getter("message"), "Run execution failed"],
-  ["a revoked Proxy", revoked("{}"), "Run execution failed"],
+  ["an ordinary error", `new Error("kept message")`, 'error=Error message="kept message"'],
+  ["an error with a throwing code getter", getter("code"), 'error=Error message="kept message"'],
+  ["an error with a throwing name getter", getter("name"), 'error=Error message="kept message"'],
+  ["an error with a throwing message getter", getter("message"), "error=Error"],
+  ["a revoked Proxy", revoked("{}"), "error=unprintable"],
   [
     "an error whose prototype is a revoked Proxy",
     `Object.setPrototypeOf(new Error("kept message"), ${revoked("new Error()")})`,
-    "Run execution failed",
+    "error=unprintable",
   ],
 ])(
   "ends the stream with RUN_ERROR when a route throws %s",
-  async (_, thrown, message) => {
+  async (_, thrown, cause) => {
     const last = await run(thrown)
-    expect(last).toMatchObject({ type: "RUN_ERROR", message })
-    // This lane writes no run-failure line, for an ordinary error either.
-    expect(errors.mock.calls).toEqual([])
+    expect(last).toEqual({ type: "RUN_ERROR", message: "Run execution failed" })
+    expect(errors.mock.calls).toHaveLength(1)
+    expect(String(errors.mock.calls[0]?.[0])).toMatch(/^B4\.run run failed — /)
+    expect(String(errors.mock.calls[0]?.[0])).toContain(cause)
   },
   60_000,
 )
