@@ -15,6 +15,12 @@ import { isGraphBubbleUp } from "@langchain/langgraph"
 import { type AgentMiddleware, createMiddleware, ToolInvocationError } from "langchain"
 import { z } from "zod"
 import { ModelStreamStop } from "./cooperative-stop.js"
+import {
+  answerMessage,
+  type FinalizeAnswer,
+  isSuppressedAnswer,
+  messageText,
+} from "./final-answer.js"
 import { type ModelRequestCounter, recordModelCallFailure } from "./model-call-failure.js"
 import {
   type ModelRetryPolicy,
@@ -39,19 +45,6 @@ import { composeSystemPrompt } from "./system-prompt.js"
  * underscore keeps it out of the graph's input and output.
  */
 const LLM_INPUT_MESSAGES = "_b4LlmInputMessages"
-
-/**
- * Decides what the run's answer becomes before anything saves it. Called once
- * when the model answers without calling a tool, and with `""` when a
- * `returnDirect` tool ended the run. `undefined` keeps the answer as written;
- * otherwise `text` is saved in its place as message `id`, and `""` saves no text.
- */
-export type FinalizeAnswer = (
-  text: string,
-) => Promise<{ readonly id: string; readonly text: string } | undefined>
-
-/** Marks an answer that was replaced by nothing, so the model is not sent an empty turn. */
-const SUPPRESSED_ANSWER = "b4_suppressed"
 
 export interface B4AgentMiddlewareOptions {
   /** Resolved provider, used to enrich standardized server-tool blocks. */
@@ -257,13 +250,7 @@ function modelAndToolMiddleware(options: B4AgentMiddlewareOptions): AgentMiddlew
 async function finalizeMessage(message: AIMessage, finalize: FinalizeAnswer): Promise<AIMessage> {
   const answer = await finalize(messageText(message.content))
   if (!answer) return message
-  const { id, text } = answer
-  return new AIMessage({
-    id,
-    content: text,
-    ...(message.usage_metadata ? { usage_metadata: message.usage_metadata } : {}),
-    ...(text === "" ? { additional_kwargs: { [SUPPRESSED_ANSWER]: true } } : {}),
-  })
+  return answerMessage(answer.id, answer.text, message)
 }
 
 /** The end of a run a `returnDirect` tool finished: no answer, unless the finalizer adds one. */
@@ -271,23 +258,15 @@ async function endWithoutAnswer(finalize: FinalizeAnswer | undefined) {
   const answer = await finalize?.("")
   return {
     jumpTo: "end" as const,
-    ...(answer?.text ? { messages: [new AIMessage({ id: answer.id, content: answer.text })] } : {}),
+    ...(answer?.text ? { messages: [answerMessage(answer.id, answer.text)] } : {}),
   }
-}
-
-/** The same prose the stream carries: text blocks only, whatever the provider's content shape. */
-function messageText(content: AIMessage["content"]): string {
-  if (typeof content === "string") return content
-  return content
-    .map((block) => (block.type === "text" && typeof block.text === "string" ? block.text : ""))
-    .join("")
 }
 
 /** Some providers refuse a history with an empty assistant message in it. */
 function withoutSuppressedAnswers(messages: BaseMessage[]): BaseMessage[] {
-  const suppressed = (message: BaseMessage) =>
-    isAIMessage(message) && message.additional_kwargs[SUPPRESSED_ANSWER] === true
-  return messages.some(suppressed) ? messages.filter((message) => !suppressed(message)) : messages
+  return messages.some(isSuppressedAnswer)
+    ? messages.filter((message) => !isSuppressedAnswer(message))
+    : messages
 }
 
 /** Apply after prompt composition and tool repair. Summarized-away anchors

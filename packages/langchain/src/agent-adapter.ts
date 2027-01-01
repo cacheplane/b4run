@@ -27,7 +27,6 @@ import {
 } from "@langchain/core/messages"
 import { Command, isGraphDrained } from "@langchain/langgraph"
 import type { BaseCheckpointSaver } from "@langchain/langgraph-checkpoint"
-import type { FinalizeAnswer } from "./agent-middleware.js"
 import { resolveBuiltInTools } from "./built-in-tools-config.js"
 import { type CanonicalJsonStream, createCanonicalJsonStream } from "./canonical-json-stream.js"
 import {
@@ -53,6 +52,7 @@ import {
   registerCooperativeGraph,
   retirePendingActions,
 } from "./cooperative-stop.js"
+import { type FinalizeAnswer, finalizeAuthoredOutput } from "./final-answer.js"
 import { readLogicalToolCallId } from "./logical-tool-call-id.js"
 import { createModelRequestCounter } from "./model-call-failure.js"
 import { providerMaxRetries, resolveModelRetryPolicy } from "./model-call-retry.js"
@@ -1572,7 +1572,11 @@ function parseInterruptStringMessage(text: string): readonly RawInterruptEntry[]
 
 export interface AgentOptions {
   readonly activeInput?: BackendActiveInput
-  /** See {@link FinalizeAnswer}. Read on a B4Agent descriptor route; a raw runnable owns its model. */
+  /**
+   * See {@link FinalizeAnswer}. A raw runnable is asked about the last message
+   * of its output, unless it has a checkpointer of its own: that one already
+   * holds the answer, and the output must not disagree with it.
+   */
   readonly finalizeAnswer?: FinalizeAnswer
   /** Bypass the compiled-graph cache when tools close over invocation-local state. */
   readonly bypassCache?: boolean
@@ -1823,14 +1827,21 @@ export async function* streamAgent(options: AgentOptions): AsyncGenerator<AgentS
     }
     const runnableInput = isCommandInput ? options.input : { messages: extracted.messages }
     await retirePendingActions(options.entry, config, options.input)
-    yield* streamFromRunnable(
+    const finalize = savesOwnState(options.entry) ? undefined : options.finalizeAnswer
+    let parked = false
+    for await (const chunk of streamFromRunnable(
       options.entry,
       runnableInput,
       config,
       options.retry,
       () => trackCheckpointWrites(options.checkpointer).settled(options.threadId),
       options.checkpointer,
-    )
+    )) {
+      if (chunk.type === "interrupt") parked = true
+      yield finalize && !parked && chunk.type === "done"
+        ? { type: "done", data: await finalizeAuthoredOutput(chunk.data, finalize) }
+        : chunk
+    }
   } catch (error) {
     // Checkpoint persistence failures outrank a native GraphDrained bubble.
     await trackCheckpointWrites(options.checkpointer).settled(options.threadId)
@@ -1839,6 +1850,14 @@ export async function* streamAgent(options: AgentOptions): AsyncGenerator<AgentS
   } finally {
     run?.release()
   }
+}
+
+function savesOwnState(entry: unknown): boolean {
+  const graph = entry as {
+    readonly checkpointer?: unknown
+    readonly config?: { readonly configurable?: Readonly<Record<string, unknown>> }
+  }
+  return !!(graph.checkpointer || graph.config?.configurable?.__pregel_checkpointer)
 }
 
 function prepareAgentCall(options: AgentOptions): {
