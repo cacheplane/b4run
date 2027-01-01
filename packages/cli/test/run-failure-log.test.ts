@@ -252,7 +252,7 @@ export default defineMiddleware({
   expect(failureLines()).toEqual([])
   const hookLines = errors.mock.calls
     .flat()
-    .filter((line) => String(line).includes("middleware after hook failed"))
+    .filter((line: unknown) => String(line).includes("middleware after hook failed"))
   expect(hookLines).toHaveLength(1)
   expect(String(hookLines[0])).toContain("RangeError: after hook exploded")
 }, 60_000)
