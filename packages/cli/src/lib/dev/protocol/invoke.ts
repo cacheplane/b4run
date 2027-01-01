@@ -36,9 +36,11 @@ import {
   type PermissionService,
   parkPermissions,
 } from "../../runtime/permissions.js"
+import { createRouteAssistantId, routeParamNames } from "../../runtime/route-identity.js"
 import type { StreamChunk } from "../../runtime/stream-types.js"
 import { stoppedResponses } from "../../runtime/thread-projection.js"
 import { notifyDevRunFinished } from "../../signals/dev-run-notifier.js"
+import { warnBracketedCall } from "../bracketed-call.js"
 import {
   AnsweredRunError,
   createMiddlewareAfterGuard,
@@ -51,6 +53,7 @@ import { normalizeProtocolOutput } from "./input.js"
 import { mergePublicMessages, parsePublicMessages, toPublicMessage } from "./messages.js"
 import type { ProtocolBoot } from "./routes.js"
 import type { ProtocolServices } from "./services.js"
+import { groupRunText } from "./text-deltas.js"
 
 export async function resolvedProtocolGraph(options: ProtocolBoot, agentId: string) {
   const route = options.registry.lookup(agentId)
@@ -172,6 +175,18 @@ async function* guardedChunks(
     yield chunk.type === "chunk" ? { ...chunk, type: "token" } : chunk
 }
 
+// Route params reach tools through `configurable`. Only the address the Run
+// recorded fills them, whatever config the caller sent.
+function routeConfigurable(route: RuntimeRegistryEntry, row: Invocation["run"]) {
+  const names = new Set(routeParamNames(route.routeId))
+  return {
+    ...Object.fromEntries(
+      Object.entries(row.run.config?.configurable ?? {}).filter(([key]) => !names.has(key)),
+    ),
+    ...route.params,
+  }
+}
+
 function routeContext(
   options: ProtocolBoot,
   route: RuntimeRegistryEntry,
@@ -181,6 +196,7 @@ function routeContext(
   return {
     appRoot: options.appRoot,
     ...route,
+    routeParams: route.params ?? {},
     sandboxThreadId: "protocol-" + row.metadata.generation,
     threadId,
     ...(row.principal ? { principal: row.principal } : {}),
@@ -236,7 +252,7 @@ export function stoppedTurnPreparation(
       adapter: agentBackendAdapter,
       entry,
       config: {
-        configurable: { ...row.run.config?.configurable, thread_id: threadId, checkpoint_ns: "" },
+        configurable: { ...routeConfigurable(route, row), thread_id: threadId, checkpoint_ns: "" },
         durability: "sync",
       },
     })
@@ -254,6 +270,7 @@ export async function invokeProtocolRoute(
   const { run } = row
   const route = run.agent_id && options.registry.lookup(run.agent_id)
   if (!route) throw new ProtocolError("not_found")
+  warnBracketedCall(route)
   const threadId = await store.transaction(async (tx) => tx.scope.threadId),
     runId = run.run_id
   const accepted =
@@ -276,8 +293,9 @@ export async function invokeProtocolRoute(
   const guard =
     native && options.middlewareAfter
       ? createMiddlewareAfterGuard(options.middlewareAfter, {
-          assistantId: native.agentId,
+          assistantId: createRouteAssistantId(route.routeId, route.mode),
           routeId: route.routeId,
+          params: route.params ?? {},
           threadId: native.input.threadId,
           runId: native.input.runId,
           principal: row.principal,
@@ -479,7 +497,7 @@ export async function invokeProtocolRoute(
   const config = {
     ...invocationConfig,
     configurable: {
-      ...run.config?.configurable,
+      ...routeConfigurable(route, row),
       thread_id: threadId,
       checkpoint_ns: "",
       ...continuation?.configurable,

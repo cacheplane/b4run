@@ -65,7 +65,7 @@ export function isApprovalGrantMode(value: unknown): value is ApprovalGrantMode 
  *
  * Double-underscored and non-enumerable-looking on purpose: it shares a
  * namespace with route params, which come from the URL. A route param cannot
- * be named this (`extractRouteParamNames` only yields identifier-shaped
+ * be named this (`routeParamNames` only yields identifier-shaped
  * names), and the park site type-checks what it finds before calling it.
  */
 export const APPROVAL_GRANT_MINTER_KEY = "__b4ApprovalGrantMinter"

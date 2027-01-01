@@ -54,11 +54,21 @@ Every middleware receives this argument. All values are pre-parsed:
 | `body` | `unknown` (optional) | Detached copy of the original parsed JSON envelope on POST execution requests. Absent on GET requests. Client-supplied values must be validated before use. |
 | `headers` | `Readonly<Record<string, string>>` | Lowercase keys (Node convention). Multi-value headers joined with `, `. |
 | `principal` | `B4Principal \| undefined` | The caller [`src/auth.ts`](/docs/access-control#authentication) resolved for this request; `undefined` without an auth file or for an anonymous request. Authorize against this, not `headers`. |
-| `params` | `Readonly<Record<string, string>>` | Empty (`{}`) on both Agent Protocol and AG-UI, even for a route like `/hello/[tenant]`. Derive the tenant from `principal`, or read it from `body` and validate it. |
+| `params` | `Readonly<Record<string, string>>` | The dynamic segments of the agent id the caller used, on both Agent Protocol and AG-UI: `{ tenant: "acme" }` for `/hello/acme#agent`. Empty (`{}`) for the bracketed id. Never read from `body`. The caller chose it, so check it against `principal`. See [State](/docs/state#dynamic-segments-are-route-params). |
 | `routeId` | `string` | E.g. `"/hello/[tenant]"`. |
-| `assistantId` | `string` | E.g. `"/hello/[tenant]#agent"`. |
+| `assistantId` | `string` | E.g. `"/hello/[tenant]#agent"`. Always the bracketed id, so a rule on it covers every tenant. |
 | `method` | `string` | HTTP verb of the incoming request, including reads and deletes. |
 | `url` | `string` | Path and query, for example `"/runs/wait"`. |
+
+If a route depends on a param, reject the call when it is missing, then compare it with the principal:
+
+```ts
+if (!req.params.tenant) return reject(400, { error: "Missing tenant" })
+if (req.params.tenant !== req.principal?.tenant) return reject(403)
+return allow()
+```
+
+Apply this to the routes that have the segment; `params` is `{}` on every other route. It also hides the bracketed id from `GET /agents`, which asks middleware about each registered route. Middleware also runs for an earlier address when a caller continues a thread that address wrote to, so a caller allowed only on `/hello/globex#agent` can't pick up a `/hello/acme#agent` thread.
 
 The body keeps the protocol envelope. Standard Run requests may contain
 `agent_id`, `thread_id` and `input`. Commands carry `id`, `method` and
@@ -232,6 +242,7 @@ receives:
 | `messages` | `readonly { role, content, id? }[]` | The conversation the client sent with the run. |
 | `threadId`, `runId` | `string` | The AG-UI run identity. |
 | `routeId`, `assistantId` | `string` | Same values `handle` saw. |
+| `params` | `Readonly<Record<string, string>>` | Same value `handle` saw. |
 
 It returns one of three things:
 
@@ -376,7 +387,7 @@ Keep the handler safe to repeat and use `req.principal` for identity.
 | `GET /threads/:thread_id`, history and `POST /threads/:thread_id/stream` | Checks contributing Agents before disclosing state, parked approvals or events. |
 | `POST /threads/:thread_id/commands` | Checks authority for the requested operation, including `input.respond`. |
 | Run lookup, deletion and `POST /runs/:run_id/cancel` | Checks the Agent for the exact Run and protected contributors. |
-| `POST /agui/:routeId` | Checks the selected route with dynamic parameters from AG-UI input. |
+| `POST /agui/:routeId` | Checks the selected route with the dynamic parameters in the requested agent id. |
 
 A [thread-access policy](/docs/thread-access) separately governs who can
 read or change each Thread. An empty Thread can have no Agent to check.

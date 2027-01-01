@@ -9,9 +9,17 @@ export interface MiddlewareRequest {
    * this snapshot does not rewrite execution input. Absent on GET requests.
    */
   readonly body?: unknown
+  /** The route's registered id, whichever address the caller used. */
   readonly assistantId: string
   readonly headers: Readonly<Record<string, string>>
   readonly method: string
+  /**
+   * The route's dynamic segment values, from the address the caller used:
+   * `/support/acme#agent` gives `{ tenant: "acme" }` for `/support/[tenant]`.
+   * Empty when the caller used the registered id with its brackets. Never read
+   * from the body. The caller still chose the address, so check the value
+   * against `principal` before you trust it.
+   */
   readonly params: Readonly<Record<string, string>>
   /**
    * Who is calling, as `src/auth.ts` resolved it for this request. `undefined`
@@ -62,6 +70,8 @@ export interface MiddlewareAfterRun {
   readonly finalMessage: string
   /** The client-supplied conversation the run was started with. */
   readonly messages: readonly MiddlewareAfterMessage[]
+  /** The route params `handle` saw for this request. */
+  readonly params: Readonly<Record<string, string>>
   /** The principal `handle` saw for this request. */
   readonly principal: B4Principal | undefined
   readonly routeId: string

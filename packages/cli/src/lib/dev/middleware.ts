@@ -183,22 +183,3 @@ export function parseHeaders(request: IncomingMessage): Record<string, string> {
   }
   return headers
 }
-
-/** Pull `[param]` route-param values out of the run input, for MiddlewareRequest.params. */
-export function extractRouteParams(routeId: string, input: unknown): Record<string, string> {
-  const params: Record<string, string> = {}
-  const matches = routeId.matchAll(/\[(\w+)\]/g)
-  const inputRecord = (typeof input === "object" && input !== null ? input : {}) as Record<
-    string,
-    unknown
-  >
-
-  for (const match of matches) {
-    const name = match[1]
-    if (name && name in inputRecord) {
-      params[name] = String(inputRecord[name])
-    }
-  }
-
-  return params
-}

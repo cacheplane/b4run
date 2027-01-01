@@ -88,6 +88,12 @@ it("runs a plain agent with the authored message and route parameters, without s
     run: { status: "success" },
     values: { name: "Ada", tenant: "example", ownsSaver: false },
   })
+  // A filled-in address decides the value, whatever the input says.
+  const addressed = await send("/runs/wait", {
+    agent_id: "/hello/acme#agent",
+    input: { name: "Ada", tenant: "example" },
+  })
+  expect(await addressed.json()).toMatchObject({ values: { name: "Ada", tenant: "acme" } })
 }, 30000)
 
 it("publishes controls and schemas only for the materialized descriptor", async () => {

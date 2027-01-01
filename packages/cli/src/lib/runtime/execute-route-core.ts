@@ -470,7 +470,7 @@ import {
   type RuntimeExecutionMode,
   type RuntimeExecutionResult,
 } from "./result.js"
-import { createRouteAssistantId } from "./route-identity.js"
+import { createRouteAssistantId, routeAddress, routeParamNames } from "./route-identity.js"
 import type { LoadedRouteMemory } from "./route-memory-shape.js"
 import type { NormalizedRouteModule } from "./route-module-shape.js"
 import type { SandboxManager } from "./sandbox-manager.js"
@@ -789,6 +789,11 @@ export type PrepareRouteExecutionOptions = Omit<BootResolvedInstances, "checkpoi
   readonly principal?: B4Principal
   readonly routeFile: string
   readonly routeId: string
+  /**
+   * The route params a server resolved from the address of the request. When
+   * set (even empty) they are the only ones author code sees. Absent for an
+   * in-process run, whose params come from its input.
+   */
   readonly routeParams?: Readonly<Record<string, string>>
   readonly routePath: string
   readonly signal?: AbortSignal
@@ -988,6 +993,8 @@ export type MaterializeResolvedRouteGraphOptions = Omit<BootResolvedInstances, "
   readonly principal?: B4Principal
   readonly routeFile: string
   readonly routeId: string
+  /** See {@link PrepareRouteExecutionOptions.routeParams}. */
+  readonly routeParams?: Readonly<Record<string, string>>
   readonly routePath: string
   readonly sandboxManager?: SandboxManager
   readonly sandboxThreadId?: string
@@ -1095,6 +1102,8 @@ export async function* streamResolvedRoute(
     readonly resume?: RouteResumePayload
     readonly routeFile: string
     readonly routeId: string
+    /** See {@link PrepareRouteExecutionOptions.routeParams}. */
+    readonly routeParams?: Readonly<Record<string, string>>
     readonly routePath: string
     readonly sandboxManager?: SandboxManager
     /** Sandbox scoping key override — see `executeResolvedRoute`. */
@@ -1171,6 +1180,7 @@ export async function* streamResolvedRoute(
         ...(options.middlewareContext ? { middleware: options.middlewareContext } : {}),
         ...(options.principal ? { principal: options.principal } : {}),
         fs: workspaceFs,
+        ...(options.routeParams ? { params: options.routeParams } : {}),
         ...(options.threadId ? { threadId: options.threadId } : {}),
         tools,
         ...(options.signal ? { signal: options.signal } : {}),
@@ -1196,8 +1206,6 @@ export async function* streamResolvedRoute(
         "[b4] streamResolvedRoute called for an agent route without a checkpointer. This is an internal bug — please report it.",
       )
     }
-
-    const routeParamNames = extractRouteParamNames(options.routeId)
 
     const agentInput = toAgentInput(routeInput, options.resume)
 
@@ -1231,7 +1239,8 @@ export async function* streamResolvedRoute(
         ...(runtimeCheckpointOwner(checkpointer) ? { retry: { maxAttempts: 1 } } : {}),
         ...(options.middlewareContext ? { middlewareContext: options.middlewareContext } : {}),
         ...(options.principal ? { principal: options.principal } : {}),
-        routeParamNames,
+        routeParamNames: routeParamNames(options.routeId),
+        ...(options.routeParams ? { routeParams: options.routeParams } : {}),
         signal: options.signal ?? new AbortController().signal,
         ...(options.stopSignal ? { stopSignal: options.stopSignal } : {}),
         ...(stateFields ? { stateFields } : {}),
@@ -1765,6 +1774,8 @@ export interface PreparedRoute {
     NonNullable<CapabilityContribution["streamTransformers"]>[number]
   >
   readonly subagentResolver?: SubagentResolver
+  /** The route params tools may see; see {@link PrepareRouteExecutionOptions.routeParams}. */
+  readonly routeParamNames: readonly string[]
   readonly workspaceFs: WorkspaceFs
   /** Bypass compiled-agent caches when tools close over invocation-local state. */
   readonly bypassCache?: boolean
@@ -2047,11 +2058,22 @@ async function prepareRouteExecutionForInvocation(
 
   let summarization: ResolvedSummarizationConfig | undefined
 
+  const visibleParamNames = options.routeParams
+    ? Object.keys(options.routeParams)
+    : routeParamNames(options.routeId)
+
   const checkpointer =
     normalized.kind === "agent" &&
     resolvedCheckpointer &&
     !runtimeCheckpointOwner(resolvedCheckpointer)
-      ? routeCheckpointer(resolvedCheckpointer, `${options.routeId}#${normalized.kind}`)
+      ? routeCheckpointer(
+          resolvedCheckpointer,
+          routeAddress(
+            { id: options.routeId, kind: normalized.kind },
+            options.routeParams ?? {},
+            options.routeManifest?.routes ?? [{ id: options.routeId, kind: normalized.kind }],
+          ),
+        )
       : resolvedCheckpointer
 
   // Deliberately outside the agent-only branch below: every route kind needs
@@ -2538,7 +2560,7 @@ async function prepareRouteExecutionForInvocation(
           if (!route) throw new Error(`Validated subagent route "${entry.routeId}" is unavailable.`)
           const childExecution = await childInputExecution(
             resolvedCheckpointer,
-            createRouteAssistantId(route.id, route.kind),
+            routeAddress(route, context.params, routeManifest.routes),
             context.nativeConfig,
           )
           const childPrepared = await prepareRouteExecution({
@@ -2583,7 +2605,7 @@ async function prepareRouteExecutionForInvocation(
           }
         },
         registry: subagentRegistry,
-        routeParamNames: extractRouteParamNames(options.routeId),
+        routeParamNames: visibleParamNames,
       })
     }
   }
@@ -2618,6 +2640,7 @@ async function prepareRouteExecutionForInvocation(
     normalized,
     ok: true,
     routeId: options.routeId,
+    routeParamNames: visibleParamNames,
     checkpointer,
     permissionsStore,
     threadsStore,
@@ -2952,7 +2975,6 @@ async function invokeEntry(
         "[b4] invokeEntry called for an agent route without a checkpointer. This is an internal bug — please report it.",
       )
     }
-    const routeParamNames = extractRouteParamNames(agentContext?.routeId ?? "")
     // executeAgentTurn, not executeAgent: the adapter emits `done` for a
     // PARKED turn too, so the final state alone cannot tell a park from a
     // completion — the interrupt surfaces only as a chunk on this path.
@@ -2965,7 +2987,7 @@ async function invokeEntry(
         ? { middlewareContext: agentContext.middlewareContext }
         : {}),
       ...(agentContext?.principal ? { principal: agentContext.principal } : {}),
-      routeParamNames,
+      routeParamNames: routeParamNames(agentContext.routeId),
       signal: agentContext?.signal ?? new AbortController().signal,
       ...(agentContext?.stopSignal ? { stopSignal: agentContext.stopSignal } : {}),
       ...(agentContext?.stateFields ? { stateFields: agentContext.stateFields } : {}),
@@ -2995,11 +3017,6 @@ async function invokeEntry(
     context as import("./b4-context.js").B4RouteContext,
   )
   return { output, parked: false }
-}
-
-function extractRouteParamNames(routeId: string): string[] {
-  const matches = routeId.matchAll(/\[(\w+)\]/g)
-  return [...matches].map((match) => match[1]).filter((s): s is string => s !== undefined)
 }
 
 export interface StaticDescriptorMaps {
@@ -3210,7 +3227,7 @@ async function materializePreparedAgentGraph(
     ...(principal ? { principal } : {}),
     ...(prepared.offload ? { offload: prepared.offload } : {}),
     ...(prepared.promptFragments ? { promptFragments: prepared.promptFragments } : {}),
-    routeParamNames: extractRouteParamNames(prepared.routeId),
+    routeParamNames: prepared.routeParamNames,
     ...(prepared.sandboxed ? { sandboxed: true } : {}),
     ...(prepared.stateFields ? { stateFields: prepared.stateFields } : {}),
     ...(prepared.streamTransformers ? { streamTransformers: prepared.streamTransformers } : {}),

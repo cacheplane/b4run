@@ -26,6 +26,7 @@ It loads `b4.config.ts`, resolves the app root, runs `discoverRoutes`, and parse
 - An app root `package.json` without `"type": "module"` (`B4_E1006`). B4.run loads `b4.config.ts` and every route `index.ts` as ES modules. Without the field, Node compiles them as CommonJS, and B4.run won't recognise a route exported with `export default agent(...)`.
 - A route directory whose `index.ts` has no recognisable export (`B4_E1007`), with the file path and the exports it did find. If a nested `package.json` without `"type": "module"` made Node load the module as CommonJS, the message names that file. To keep a directory that isn't a route out of discovery, prefix it with `_`.
 - A route whose `index.ts` exports more than one of `agent`, `workflow`, `graph`, `chain` (`B4_E1008`), with the file path and the kinds it exported. For both codes, `b4 check` lists every offending route at once. When an app has both, it lists the unrecognised ones first, with a count of the multi-kind ones.
+- A dynamic route folder with a reserved param name, such as `[thread_id]`, `[checkpoint_id]` or any name starting with `__` or `langgraph_` (`B4_E1011`). A param reaches the agent's run config, where those names already have a meaning. Rename the folder, for example to `[conversation]`.
 - A tool file that fails to parse.
 - An agent route tool whose name starts with `client_` (`B4_E1001`). That prefix is reserved for [client-provided tools](/docs/ag-ui#client-provided-tools), and route preparation refuses it at run time too.
 - A stale build manifest (see below).
@@ -253,7 +254,7 @@ Flags:
 - `--cwd <path>`: operate on a different app root.
 - `--url <url>`: run against a live dev server rather than the in-process runtime.
 
-The route argument can be the route id (`/navlog`) or its entry file (`src/app/navlog/index.ts`). Dynamic segment values come from the JSON input. An agent's tools see them as `ctx.params` only without `--url` (see [State](/docs/state#dynamic-segments-are-route-params)). With `--url`, `b4 run` sends `POST /runs/wait` with `agent_id` (for example `/navlog#agent`), `input` and a fresh submission UUID in `metadata.b4.submissionId`. The server creates a temporary Thread for the invocation.
+The route argument can be the route id (`/navlog`) or its entry file (`src/app/navlog/index.ts`). Dynamic segment values come from the JSON input. An agent's tools see them as `ctx.params`. With `--url`, `b4 run` fills them into the agent id it calls, such as `/support/acme#agent` for `{"tenant":"acme"}`. If a segment is missing from the input, or the server answers `404`, it calls the bracketed id, and `ctx.params` is unset (see [State](/docs/state#dynamic-segments-are-route-params)). It sends `POST /runs/wait` with `agent_id` (for example `/navlog#agent`), `input` and a fresh submission UUID in `metadata.b4.submissionId`. The server creates a temporary Thread for the invocation.
 
 Without `--url`, `b4 run` regenerates the `.b4/` typegen output first, so a tool you just added or changed is bound with its current input schema. You don't need to run `b4 typegen` yourself. If regeneration fails, for example because a tool's input type can't be resolved, `b4 run` prints a warning on stderr and runs the route with the schemas already on disk.
 

@@ -38,7 +38,7 @@ export async function workflow(
 ## Notes
 
 - **Include route values in the schema.** `[tenant]` is part of the route id. The workflow validates `tenant` from the input by calling `state.parse(input)`.
-- **Route ids stay parameterized.** Run this route as `/hello/[tenant]` with input for `tenant`:
+- **The workflow reads `tenant` from its input.** Run this route as `/hello/[tenant]` with input for `tenant`:
 
   ```bash
   echo '{"tenant":"acme"}' | b4 run '/hello/[tenant]'
@@ -50,7 +50,7 @@ export async function workflow(
   { "agent_id": "/hello/[tenant]#workflow", "input": { "tenant": "acme" } }
   ```
 
-  B4.run fills route state from the input, never from a concrete path like `/hello/acme`.
+  Calling `/hello/acme#workflow` sets `ctx.params.tenant` in the tools the workflow calls, but not its input. Send `tenant` in the input either way.
 - **Parse workflow input yourself.** A workflow route receives its input as is. Calling `state.parse(input)` validates it and fills in fields declared with `.default(...)` when the caller leaves them out.
 - **This workflow imports and parses the schema directly,** so it can keep `tenant` required. For agent-state discovery, B4.run validates `{}` to extract defaults. If you reuse this schema for an agent route, make every top-level field accept missing input, or discovery skips the schema.
 - **State is JSON-serializable.** It's serialized on every `runs/wait` and `runs/stream` call, so use primitives, plain objects, and arrays.

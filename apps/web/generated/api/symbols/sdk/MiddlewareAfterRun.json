@@ -11,7 +11,7 @@
   "typeOnly": true,
   "importStatement": "import type { MiddlewareAfterRun } from \"@b4run/sdk\"",
   "signatures": [
-    "export interface MiddlewareAfterRun {\n  readonly assistantId: string;\n  readonly context: Readonly<Record<string, unknown>> | undefined;\n  readonly finalMessage: string;\n  readonly messages: readonly MiddlewareAfterMessage[];\n  readonly principal: B4Principal | undefined;\n  readonly routeId: string;\n  readonly runId: string;\n  readonly threadId: string;\n}"
+    "export interface MiddlewareAfterRun {\n  readonly assistantId: string;\n  readonly context: Readonly<Record<string, unknown>> | undefined;\n  readonly finalMessage: string;\n  readonly messages: readonly MiddlewareAfterMessage[];\n  readonly params: Readonly<Record<string, string>>;\n  readonly principal: B4Principal | undefined;\n  readonly routeId: string;\n  readonly runId: string;\n  readonly threadId: string;\n}"
   ],
   "links": {
     "MiddlewareAfterMessage": "/docs/api/sdk/MiddlewareAfterMessage",
@@ -35,13 +35,19 @@
       "name": "finalMessage",
       "anchor": "member-finalMessage",
       "signature": "readonly finalMessage: string;",
-      "description": "The final assistant message: the text of the last assistant message the\nrun produced, concatenated from its streamed deltas. Empty when the run\nended without one (for example after a tool call the model never\nfollowed up on)."
+      "description": "The final assistant message: the text blocks of the last assistant message\nthe run produced, joined. Empty when the run ended without one (for\nexample after a tool call the model never followed up on)."
     },
     {
       "name": "messages",
       "anchor": "member-messages",
       "signature": "readonly messages: readonly MiddlewareAfterMessage[];",
       "description": "The client-supplied conversation the run was started with."
+    },
+    {
+      "name": "params",
+      "anchor": "member-params",
+      "signature": "readonly params: Readonly<Record<string, string>>;",
+      "description": "The route params `handle` saw for this request."
     },
     {
       "name": "principal",

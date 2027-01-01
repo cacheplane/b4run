@@ -81,7 +81,7 @@
  *
  * Gated as `POST` is: an unknown route is 404 before middleware, and route
  * middleware runs before anything about the route is disclosed. Middleware
- * sees `method: "GET"`, no body and no route params.
+ * sees `method: "GET"`, no body, and the route params of a filled-in address.
  *
  * Pure: no `node:` imports, so the module is reachable from the edge bundle.
  */
@@ -99,6 +99,7 @@ import {
   checkRouteSubagents,
   type RouteSubagentInfo,
 } from "../runtime/execute-route-core.js"
+import { createRouteAssistantId } from "../runtime/route-identity.js"
 import { type ApprovalGrantRuntime, grantsRefuseEveryResume } from "./approval-grants.js"
 import { requestPrincipal } from "./auth.js"
 import type { ClientToolRuntime } from "./client-tool-runtime.js"
@@ -164,11 +165,11 @@ export async function handleAgUiCapabilitiesRequest(
 
   const requestUrl = new URL(request.url)
   const middlewareRequest: MiddlewareRequest = {
-    assistantId: route.assistantId,
+    assistantId: createRouteAssistantId(route.routeId, route.mode),
     headers: headersToRecord(request.headers),
     principal: requestPrincipal(request),
     method: "GET",
-    params: {},
+    params: route.params ?? {},
     routeId: route.routeId,
     url: `${requestUrl.pathname}${requestUrl.search}`,
   }

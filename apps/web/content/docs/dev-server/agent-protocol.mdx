@@ -252,7 +252,11 @@ again. On success use the returned `result.runId` for the continuation.
 
 ## Hosts and access
 
-Require outer authentication and tenant authorization. Route middleware
+Require outer authentication and tenant authorization. `POST /runs/search`
+returns each Run's `agent_id`, which is the filled-in address the caller used
+(`/support/acme#agent`). With no [authentication](/docs/access-control#authentication)
+or middleware configured, anyone who can reach the server can list your tenants
+that way. Route middleware
 is not blanket server authentication. Scope Thread access and check Agent
 visibility on every request. Health probes and memory review need their
 own protections. See [Middleware](/docs/middleware).

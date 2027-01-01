@@ -151,13 +151,13 @@ export default agent({
 })
 ```
 
-The function receives the parsed `args` and a read-only `ctx` (`{ toolName, routeId, threadId?, signal, params? }`), and it can be async. `params` is not set for requests to a server, so don't base a rule on it there (see [State](/docs/state#dynamic-segments-are-route-params)). If it throws or returns anything else, the call **fails closed** and is denied. `b4 check` validates the tool names but not the function bodies.
+The function receives the parsed `args` and a read-only `ctx` (`{ toolName, routeId, threadId?, signal, params? }`), and it can be async. On a server, `params` holds the dynamic segments of the agent id the caller used, such as `{ tenant: "acme" }` for `/hello/acme#agent`. It is unset when the caller used the bracketed id, so deny when a value you need is missing (see [State](/docs/state#dynamic-segments-are-route-params)). If it throws or returns anything else, the call **fails closed** and is denied. `b4 check` validates the tool names but not the function bodies.
 
 Don't list a tool in both `approve` and `constrain`. `constrain` wins (it can escalate with `{ approve }`), and `b4 check` warns.
 
 ## The runtime signature
 
-A tool's full signature is `(input, ctx) => ...`, where `ctx` is a `B4ToolContext` from `@b4run/sdk`. It carries `signal`, `threadId?`, `middleware?` and `fs`:
+A tool's full signature is `(input, ctx) => ...`, where `ctx` is a `B4ToolContext` from `@b4run/sdk`. It carries `signal`, `threadId?`, `params?`, `principal?`, `workspace?`, `middleware?` and `fs`:
 
 ```ts title="src/app/(public)/hello/[tenant]/tools/greet.ts"
 import type { B4ToolContext } from "@b4run/sdk"
@@ -178,6 +178,8 @@ export default async (
 ```
 
 The second parameter is optional. Add it when a tool calls the network, runs a long time, needs middleware context, or reads and writes workspace files. See [Middleware](/docs/middleware) for how `defineMiddleware` and `allow(context)` fill in `ctx.middleware`, and [Workspace Filesystem](/docs/workspace) for `ctx.fs`.
+
+`ctx.params` holds the route's dynamic segments, such as `ctx.params?.tenant`. On a server it is unset when the caller used the bracketed agent id, so handle that case (see [State](/docs/state#dynamic-segments-are-route-params)).
 
 `ctx.threadId` is the current thread's ID. The runtime sets it (the model can't), and it's absent outside a thread, so handle that case. Of course, a thread ID only identifies a thread. It says nothing about who the user is or what they may access, so keep your own access checks and sandbox isolation.
 

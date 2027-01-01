@@ -150,7 +150,7 @@ export interface AdmissionServiceOptions {
   readonly storage: RuntimeStorageHost
   readonly deploymentId: string
   readonly policy?: ThreadAccessPolicy
-  readonly catalog: (request: Request) => Promise<AgentCatalog>
+  readonly catalog: (request: Request, agentId?: string) => Promise<AgentCatalog>
   readonly authorizeAgent: (request: Request, originalAgentId: string) => Promise<void>
   readonly supportsStateTransfer?: (agentId: string) => Promise<boolean>
   readonly resolveAgent: (route: RuntimeRegistryEntry) => Promise<{
@@ -538,7 +538,7 @@ export function createAdmissionService(options: AdmissionServiceOptions): Admiss
           throw new ProtocolError("stale_generation")
       }
       const webhook = await prepareWebhook(options.webhooks, request, normalized.webhook)
-      const catalog = await options.catalog(request)
+      const catalog = await options.catalog(request, normalized.agent_id)
       const route = catalog.select(normalized.agent_id)
       const middlewareContext = catalog.middlewareContext?.(route.assistantId)
       if (fork && route.mode !== "agent")

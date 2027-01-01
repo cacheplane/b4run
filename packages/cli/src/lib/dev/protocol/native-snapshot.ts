@@ -218,6 +218,19 @@ function userMessages(input: unknown, runId: string) {
   })
 }
 
+// The named Agent, which can be a filled-in address, or every registered one.
+function snapshotAgents(registry: ProtocolBoot["registry"], encodedAgent: string | null) {
+  if (!encodedAgent) return registry.entries
+  let agentId: string
+  try {
+    agentId = decodeURIComponent(encodedAgent)
+  } catch {
+    return []
+  }
+  const route = encodeURIComponent(agentId) === encodedAgent && registry.lookup(agentId)
+  return route ? [route] : []
+}
+
 // Non-UUID selectors are resolved only within this principal and deployment.
 // The header is optional for single-Agent names. Ambiguity never chooses the
 // first matching Agent. All resource and contributor checks run under the lock.
@@ -230,8 +243,7 @@ async function protocolSnapshot(
 ) {
   const encodedAgent = request.headers.get("B4-Native-Agent-Id")
   const candidates = new Map<string, string | undefined>()
-  for (const route of options.registry.entries) {
-    if (encodedAgent && encodeURIComponent(route.assistantId) !== encodedAgent) continue
+  for (const route of snapshotAgents(options.registry, encodedAgent)) {
     const address = await nativeAddress(services, request, route.assistantId, id)
     if (address.alias) {
       const record = await runtimeStorageRegistration(services.storage).readThread(address.threadId)

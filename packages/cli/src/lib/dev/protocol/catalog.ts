@@ -13,7 +13,7 @@ import {
   getPreparedRouteModules,
 } from "../../runtime/execute-route-core.js"
 import { pureDirname } from "../../runtime/pure-path.js"
-import { isPublicRunnableRoute } from "../../runtime/route-identity.js"
+import { createRouteAssistantId, isPublicRunnableRoute } from "../../runtime/route-identity.js"
 import { checkAgentProtocolDefault } from "../../verify/check-runtime.js"
 import {
   type AgUiCapabilitiesRequestOptions,
@@ -67,7 +67,10 @@ export interface AgentCatalog {
   middlewareContext?(agentId: string): Readonly<Record<string, unknown>> | undefined
 }
 
-type AgentAuthorizationOptions = Pick<AgentCatalogOptions, "request" | "registry" | "middleware">
+export type AgentAuthorizationOptions = Pick<
+  AgentCatalogOptions,
+  "request" | "registry" | "middleware"
+>
 // Snapshot each result before middleware for another Agent can mutate it.
 // Discovery and receipt reads need no execution payload. Unsupported context
 // rejects only a fresh execution of the selected Agent.
@@ -107,19 +110,29 @@ async function authorizedProtocolAgents(
   const url = new URL(options.request.url)
   // Complete the authorization pass before any protected description import or
   // pagination. A denied default stays denied; it never becomes a fallback.
-  for (const route of options.registry.entries.filter(isPublicRunnableRoute)) {
-    const native = nativeAuthorizations.get(options.request)
+  const native = nativeAuthorizations.get(options.request)
+  // A filled-in address is no registry entry of its own. It stands in for the
+  // bracketed one, so its route gets one middleware decision, with its params.
+  const addressed = selected ?? native?.agentId
+  const filledIn = addressed === undefined ? null : options.registry.lookup(addressed)
+  const routes = filledIn?.params
+    ? options.registry.entries.map((entry) =>
+        entry.routeId === filledIn.routeId && entry.mode === filledIn.mode ? filledIn : entry,
+      )
+    : options.registry.entries
+  for (const route of routes.filter(isPublicRunnableRoute)) {
     if (native && route.assistantId !== (selected ?? native.agentId)) continue
     const decision =
       native?.agentId === route.assistantId
         ? { action: "allow" as const, context: native.context }
         : await runMiddleware(options.middleware, {
             ...protocolMiddlewareBody(options.request),
-            assistantId: route.assistantId,
+            // The registered id, so a rule written against it covers every address.
+            assistantId: createRouteAssistantId(route.routeId, route.mode),
             headers: headersToRecord(options.request.headers),
             principal: requestPrincipal(options.request),
             method: options.request.method,
-            params: {},
+            params: route.params ?? {},
             routeId: route.routeId,
             url: `${url.pathname}${url.search}`,
           })
@@ -161,21 +174,24 @@ export async function authorizeProtocolExecution(
   return selectedContext(contexts, agentId)
 }
 
-export async function createAgentCatalog(options: AgentCatalogOptions): Promise<AgentCatalog> {
+export async function createAgentCatalog(
+  options: AgentCatalogOptions,
+  /** The requested Agent ID. A filled-in address can be selected only when named here. */
+  agentId?: string,
+): Promise<AgentCatalog> {
   validateLimits(options.limits)
   const defaultId = checkAgentProtocolDefault(
     options.config ?? options.boot?.config,
     options.registry.entries,
   )
   const contexts: Contexts = new Map()
-  const entries = await authorizedProtocolAgents(options, contexts)
-  const ids = new Set(entries.map((entry) => entry.assistantId))
+  const entries = await authorizedProtocolAgents(options, contexts, agentId)
   const routeIds = new Set(entries.map((entry) => entry.routeId))
   // Native subagent preflights scan a descriptor index. Limit that incidental
   // scan to authorized routes, without changing the runtime's actual registry.
   const registry: RuntimeRegistry = {
     appRoot: options.registry.appRoot,
-    entries,
+    entries: entries.filter((entry) => !entry.params),
     lookup: (id) => entries.find((entry) => entry.assistantId === id) ?? null,
     // Even hand-built registries get a frozen authorized manifest; leaving it
     // absent would let native preflights rediscover the full protected tree.
@@ -203,7 +219,7 @@ export async function createAgentCatalog(options: AgentCatalogOptions): Promise<
                 staticModules: {
                   ...options.boot.staticModules,
                   routes: options.boot.staticModules.routes.filter((route) =>
-                    ids.has(route.assistantId),
+                    routeIds.has(route.routeId),
                   ),
                 },
               }
@@ -289,7 +305,7 @@ export async function createAgentCatalog(options: AgentCatalogOptions): Promise<
       const messageSchema =
         agent.capabilities["ap.io.messages"] === true ? options.messageSchema : undefined
       return {
-        ...(options.routeSchemas?.get(route.assistantId) ??
+        ...(options.routeSchemas?.get(createRouteAssistantId(route.routeId, route.mode)) ??
           messageSchema ?? {
             input_schema: {},
             output_schema: {},
@@ -302,7 +318,7 @@ export async function createAgentCatalog(options: AgentCatalogOptions): Promise<
       uint(offset, "offset")
       if (query.limit !== undefined) uint(query.limit, "limit")
       return Promise.all(
-        entries
+        registry.entries
           .slice(offset, query.limit === undefined ? undefined : offset + query.limit)
           .map(describe),
       )

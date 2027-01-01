@@ -56,6 +56,13 @@ export interface B4ToolContext {
    * sandbox resource identifier. May be absent outside a threaded invocation.
    */
   readonly threadId?: string
+  /**
+   * The route's dynamic segments, such as `{ tenant: "acme" }`. On a server
+   * they come from the agent id the caller used (`/support/acme#agent`), and
+   * are unset for the bracketed id. The caller chose them: they say which
+   * tenant was asked for, not who is asking.
+   */
+  readonly params?: Readonly<Record<string, string>>
   readonly workspace?: WorkspaceContext
   readonly middleware?: Readonly<Record<string, unknown>>
   /**

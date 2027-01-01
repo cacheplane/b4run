@@ -956,9 +956,17 @@ describe("AG-UI approval resume route binding", () => {
     expect(pending?.interruptId).toMatch(/^perm-/)
 
     // A caller /park's middleware would refuse, answering /park's approval
-    // through /other, which admits anyone.
-    const crossRoute = await handler.fetch(
+    // through /other, which admits anyone. They may not use the thread at all.
+    const refused = await handler.fetch(
       aguiResumeRequest(threadId, "/other#agent", pending?.interruptId as string),
+    )
+    expect(refused.status).toBe(404)
+    expect(await refused.text()).not.toContain("/park")
+    // A caller both routes admit still has to answer on the route that parked.
+    const crossRoute = await handler.fetch(
+      aguiResumeRequest(threadId, "/other#agent", pending?.interruptId as string, {
+        "x-admin": "1",
+      }),
     )
     expect(crossRoute.status).toBe(409)
     const body = (await crossRoute.json()) as ErrorBody
@@ -1006,7 +1014,9 @@ describe("AG-UI approval resume route binding", () => {
     const [pending] = (await readPendingInterruptsBody(handler, threadId)).interrupts
     // Native admission rejects the second turn. An external store can
     // still carry stale display metadata, which must not confer authority.
-    const swap = await handler.fetch(runStreamRequest(threadId, "/broken#agent"))
+    const swapRequest = runStreamRequest(threadId, "/broken#agent")
+    swapRequest.headers.set("x-admin", "1")
+    const swap = await handler.fetch(swapRequest)
     expect(swap.status).toBe(409)
     await handler.threadsStore.updateMetadata(threadId, { route: "/broken#agent" })
     expect((await handler.threadsStore.getThread(threadId))?.metadata).toMatchObject({
@@ -1023,7 +1033,7 @@ describe("AG-UI approval resume route binding", () => {
     const { handler, interruptId } = await parkThenRepoint(threadId)
 
     const viaRepointed = await handler.fetch(
-      aguiResumeRequest(threadId, "/broken#agent", interruptId),
+      aguiResumeRequest(threadId, "/broken#agent", interruptId, { "x-admin": "1" }),
     )
     expect(viaRepointed.status).toBe(409)
     expect(((await viaRepointed.json()) as ErrorBody).error.details?.code).toBe(

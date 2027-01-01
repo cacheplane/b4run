@@ -3,6 +3,9 @@ import type { BaseCheckpointSaver, CheckpointTuple } from "@langchain/langgraph-
 // Checkpoint metadata is written by the saver, unlike client-writable thread
 // metadata. Never accept this field from upstream: put() replaces it below.
 const ROUTES_KEY = "b4:checkpoint-routes"
+// A route key can be a filled-in address, so a caller can make new ones. Drop
+// the least recently used: that only costs a wrapper and its compiled graph.
+const MAX_ROUTE_KEYS = 256
 const wrappers = new WeakMap<BaseCheckpointSaver, Map<string, BaseCheckpointSaver>>()
 
 /** Verified owners of the state in this exact checkpoint, including ancestors. */
@@ -44,7 +47,11 @@ export function routeCheckpointer(
     wrappers.set(saver, routes)
   }
   const cached = routes.get(routeKey)
-  if (cached) return cached
+  if (cached) {
+    routes.delete(routeKey)
+    routes.set(routeKey, cached)
+    return cached
+  }
   const put: BaseCheckpointSaver["put"] = async (config, checkpoint, metadata, versions) => {
     const parentId: unknown = config.configurable?.checkpoint_id
     let owners: readonly string[] | undefined
@@ -70,6 +77,8 @@ export function routeCheckpointer(
       return Reflect.set(target, key, value, target)
     },
   })
+  const oldest = routes.size >= MAX_ROUTE_KEYS ? routes.keys().next().value : undefined
+  if (oldest !== undefined) routes.delete(oldest)
   routes.set(routeKey, wrapped)
   return wrapped
 }

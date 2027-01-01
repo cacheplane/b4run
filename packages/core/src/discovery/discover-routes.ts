@@ -49,7 +49,36 @@ async function collectRouteDefinitions(routesDir: string): Promise<RouteDefiniti
     throw new B4AppError(explainMultiKindRouteEntries(multiKind), "B4_E1008")
   }
 
+  const reserved = discovered.flatMap((route) =>
+    reservedParamNames(route.id).map((name) => `- [${name}] in ${route.routeDir}`),
+  )
+  if (reserved.length > 0) {
+    throw new B4AppError(
+      `Route folders use reserved param names:\n${reserved.join("\n")}\nA route param reaches the agent's run config, where LangGraph and B4.run already use these names. Rename the folder, for example [thread_id] to [conversation].`,
+      "B4_E1011",
+    )
+  }
+
   return discovered
+}
+
+/** Keys of the LangGraph run config that LangGraph, its server or B4.run owns. */
+const RESERVED_PARAM_NAMES = new Set([
+  "assistant_id",
+  "checkpoint_id",
+  "checkpoint_map",
+  "checkpoint_ns",
+  "graph_id",
+  "run_id",
+  "thread_id",
+  "toolCallId",
+  "writer",
+])
+
+function reservedParamNames(routeId: string): string[] {
+  return [...routeId.matchAll(/\[(\w+)\]/g)]
+    .flatMap((match) => match[1] ?? [])
+    .filter((name) => RESERVED_PARAM_NAMES.has(name) || /^(__|langgraph_)/.test(name))
 }
 
 async function walkRouteTree(

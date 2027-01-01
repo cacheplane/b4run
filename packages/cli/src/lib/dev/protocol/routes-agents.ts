@@ -8,7 +8,7 @@ import { parseProtocolRequest } from "./validate.js"
 export async function handleAgentRoutes(
   request: Request,
   url: URL,
-  catalog: () => Promise<AgentCatalog>,
+  catalog: (agentId?: string) => Promise<AgentCatalog>,
 ): Promise<Response | undefined> {
   if (request.method === "POST" && url.pathname === "/agents/search") {
     requireNoQuery(url)
@@ -31,6 +31,6 @@ export async function handleAgentRoutes(
   } catch {
     invalid()
   }
-  const authorized = await catalog()
+  const authorized = await catalog(id)
   return Response.json(match[2] ? await authorized.schema(id) : await authorized.get(id))
 }

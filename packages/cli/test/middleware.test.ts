@@ -123,6 +123,7 @@ describe("bindMiddleware", () => {
       context: undefined,
       finalMessage: "hi",
       messages: [],
+      params: {},
       principal: undefined,
       routeId: "/chat",
       runId: "rn-1",

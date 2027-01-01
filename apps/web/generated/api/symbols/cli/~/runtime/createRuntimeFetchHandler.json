@@ -10,7 +10,7 @@
   "typeOnly": false,
   "importStatement": "import { createRuntimeFetchHandler } from \"@b4run/cli/runtime\"",
   "signatures": [
-    "export declare function createRuntimeFetchHandler(options: Parameters<typeof createRuntimeFetchHandlerCore>[0]): Promise<RuntimeFetchHandler>;"
+    "export declare function createRuntimeFetchHandler(options: Parameters<typeof createRuntimeFetchHandlerCore>[0] & {\n    readonly suppressStorageWarning?: boolean;\n}): Promise<RuntimeFetchHandler>;"
   ],
   "links": {
     "createRuntimeFetchHandlerCore": "/docs/api/cli/~/fetch/createRuntimeFetchHandler",
@@ -20,7 +20,7 @@
     {
       "name": "options",
       "optional": false,
-      "type": "Parameters<typeof createRuntimeFetchHandlerCore>[0]",
+      "type": "Parameters<typeof createRuntimeFetchHandlerCore>[0] & {\n    readonly suppressStorageWarning?: boolean;\n}",
       "description": ""
     }
   ],
