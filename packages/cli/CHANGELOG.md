@@ -1,5 +1,25 @@
 # @b4run/cli
 
+## 0.15.20
+
+### Patch Changes
+
+- ba6c566: Group adjacent model text into small Run stream updates so long replies can settle promptly when Stop arrives behind buffered output.
+- 582cc54: Document the `agent()` configuration, return value and example. Include public TypeScript declarations and secondary imports in the offline API reference shipped with `b4 docs`.
+- 864f9ac: Honor the configured `runtimeStorage` factory at startup and recover pending work from the selected database. An explicit runtime option takes precedence. Invalid or failing factories stop startup. Before upgrading from 0.15.19, check each app root for threads in the default SQLite database. Switching providers does not migrate existing data.
+- cd41ee2: Keep Run streaming responsive during long conversations. Reconnects rebuild partial messages in bounded batches and yield to cancellation and other requests while catching up.
+- Updated dependencies [582cc54]
+- Updated dependencies [1e89a1c]
+  - @b4run/sdk@0.15.20
+  - @b4run/langchain@0.15.20
+  - @b4run/ag-ui@0.15.20
+  - @b4run/core@0.15.20
+  - @b4run/langgraph@0.15.20
+  - @b4run/memory@0.15.20
+  - @b4run/permissions@0.15.20
+  - @b4run/sqlite-storage@0.15.20
+  - @b4run/workspace@0.15.20
+
 ## 0.15.19
 
 ### Patch Changes

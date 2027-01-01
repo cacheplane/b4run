@@ -1,5 +1,12 @@
 # @b4run/inspector
 
+## 0.15.20
+
+### Patch Changes
+
+- @b4run/core@0.15.20
+- @b4run/memory@0.15.20
+
 ## 0.15.19
 
 ### Patch Changes
