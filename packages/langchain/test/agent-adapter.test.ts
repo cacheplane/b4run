@@ -1691,6 +1691,32 @@ describe("logical-identity root tool projection", () => {
     ])
   })
 
+  test("a subagent's rejected call resolves as the subagent's own", async () => {
+    const rejected = rejection("call_child", "greet")
+    const metadata = {
+      b4: { subagent_stack: [{ callId: "call_task", name: "helper", routeId: "/helper#agent" }] },
+    }
+    const chunks = await collect(
+      streamOf([
+        { ...announces({ id: "call_child", name: "greet" }), metadata },
+        {
+          event: "on_chain_end",
+          run_id: "tools-1",
+          name: "tools",
+          metadata,
+          data: { output: { messages: [rejected] } },
+        },
+        { event: "on_chain_end", run_id: "root", name: "LangGraph", data: { output: {} } },
+      ]),
+    )
+    expect(chunks.filter((c) => c.type.endsWith("tool_result"))).toEqual([
+      {
+        type: "subagent.tool_result",
+        data: expect.objectContaining({ id: "call_child", output: rejected, call_id: "call_task" }),
+      },
+    ])
+  })
+
   test("a failure its own on_tool_end already reported is not reported again", async () => {
     const failed = rejection("call_1", "greet")
     const chunks = await collect(
