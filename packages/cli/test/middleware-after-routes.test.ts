@@ -53,6 +53,12 @@ const files: Record<string, string> = {
   "src/app/jobs/[tenant]/index.ts": plainRoute,
   "src/app/graph/index.ts": graphRoute,
   "src/app/long/index.ts": graphRoute,
+  // Calls its subagent, which answers; then it answers itself.
+  "src/app/lead/index.ts": agentRoute,
+  "src/app/lead/subagents/helper/index.ts": agentRoute.replace(
+    "model:",
+    'description: "Helps.", model:',
+  ),
   "src/app/flow/index.ts": `export async function workflow() { return { done: true } }\n`,
 }
 
@@ -77,7 +83,8 @@ beforeEach(async () => {
   shared.b4Asked = []
   modelPause = undefined
   const model = createServer(async (request, response) => {
-    for await (const _ of request);
+    let asked = ""
+    for await (const chunk of request) asked += chunk
     response.writeHead(200, { "content-type": "text/event-stream" })
     const send = (delta: object, finish: string | null = null) =>
       response.write(
@@ -89,6 +96,15 @@ beforeEach(async () => {
           choices: [{ index: 0, delta, finish_reason: finish }],
         })}\n\n`,
       )
+    if (asked.includes('"name":"task"') && !asked.includes('"role":"tool"')) {
+      const call = { name: "task", arguments: '{"subagent":"helper","input":"help"}' }
+      send({
+        role: "assistant",
+        tool_calls: [{ index: 0, id: "t1", type: "function", function: call }],
+      })
+      send({}, "tool_calls")
+      return response.end("data: [DONE]\n\n")
+    }
     send({ role: "assistant", content: "Hello " })
     await modelPause
     send({ content: "there." })
@@ -220,6 +236,19 @@ describe.each(lanes)("after: { routes, run } on $lane", ({ boot }) => {
     expect(shared.b4Asked).toEqual(["/chat", "/open", "/long", "/jobs/[tenant]"])
   }, 120_000)
 
+  it("goes by the route the run was sent to, not by the subagents it calls", async () => {
+    const list = (route: string) => `{ routes: ["${route}"], run: ${HOOK} }`
+    const child = await (
+      await run(await boot(list("/lead/subagents/helper")), "/lead#agent")
+    ).text()
+    expect(child).toContain('"toolCallName":"task"')
+    expect(child).toContain("RUN_FINISHED")
+    expect(shared.b4Asked).toEqual([])
+    const parent = await (await run(await boot(list("/lead")), "/lead#agent")).text()
+    expect(parent).toContain(CHECKED)
+    expect(shared.b4Asked).toEqual(["/lead"])
+  }, 120_000)
+
   it("streams an unlisted agent's text while the model is still writing", async () => {
     const send = await boot(LISTED)
     const pause = gate()
@@ -306,7 +335,7 @@ describe("a routes list that is wrong", () => {
 
   it("names the routes that exist", async () => {
     await expect(durable(`{ routes: ["/nope"], run: ${HOOK} }`)).rejects.toThrow(
-      "Registered routes: /chat, /flow, /graph, /jobs/[tenant], /long, /open, /support/[tenant]",
+      "Registered routes: /chat, /flow, /graph, /jobs/[tenant], /lead, /lead/subagents/helper, /long, /open, /support/[tenant]",
     )
   })
 })

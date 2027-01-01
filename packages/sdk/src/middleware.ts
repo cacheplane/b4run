@@ -101,11 +101,11 @@ export type MiddlewareAfterHook = (
 /** An `after` hook that applies to some routes only: see `MiddlewareDefinition.after`. */
 export interface MiddlewareAfterDefinition {
   /**
-   * The routes the hook applies to, by registered id: the path under the app
-   * directory with dynamic segments left in brackets, such as
-   * `/support/[tenant]`. Matched exactly. An empty list, or an entry that names
-   * no route, stops the server from starting and fails `b4 check`
-   * (`B4_E1012`).
+   * The routes the hook applies to. Each entry is a route id as `b4 check`
+   * prints it, with dynamic segments in brackets and route groups left out,
+   * such as `/support/[tenant]`, and matches exactly the route a run was sent
+   * to. An empty list, or an entry that names no route, stops the server from
+   * starting and fails `b4 check` and `b4 build` (`B4_E1012`).
    *
    * Every other route runs as if the app had no `after` hook: `run` is never
    * called, its text streams as the model writes it, and its graph's steps are

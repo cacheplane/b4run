@@ -13,8 +13,6 @@ import {
 import { knownTargetNames } from "../lib/build/targets/index.js"
 import { assertRouteMarkerFileLimits } from "../lib/build/targets/marker-files.js"
 import { assertVercelBuildConfig } from "../lib/build/targets/vercel-config.js"
-import { validateMiddlewareAfter } from "../lib/dev/middleware.js"
-import { loadMiddleware } from "../lib/dev/middleware-node.js"
 import { createRuntimeRegistryFromManifest } from "../lib/dev/runtime-registry-core.js"
 import { resolveDistillRetry } from "../lib/memory/distill-retry-config.js"
 import { loadOptionalB4Config } from "../lib/node-config.js"
@@ -29,6 +27,7 @@ import { loadStaticModules } from "../lib/runtime/static-modules.js"
 import { discoverToolDefinitions } from "../lib/runtime/tool-discovery.js"
 import { localServerStorageWarning } from "../lib/runtime/warn-local-server-storage.js"
 import { collectUnknownModelIdWarnings } from "../lib/runtime/warn-unknown-model-ids.js"
+import { checkMiddlewareAfter } from "../lib/verify/check-middleware-after.js"
 import { checkAgentProtocolDefault } from "../lib/verify/check-runtime.js"
 
 interface CheckOptions {
@@ -114,7 +113,10 @@ export async function runCheckCommand(options: CheckOptions, io: CommandIo): Pro
     // opt-out fails check instead of leaving AGENTS.md writable.
     resolveAgentsMdConfig(loadedConfig)
 
-    await checkMiddlewareAfter(manifest, io)
+    // A file that does not parse fails the check; one that only fails to run
+    // here is reported and does not.
+    const { syntaxError } = await checkMiddlewareAfter(manifest, io)
+    if (syntaxError) throw syntaxError
 
     // Typed as known names, but a JS config arrives untyped — keep validating.
     const buildTargets: readonly string[] | undefined = loadedConfig.build?.targets
@@ -188,29 +190,6 @@ export async function runCheckCommand(options: CheckOptions, io: CommandIo): Pro
       error instanceof B4AppError ? { code: error.code } : {},
     )
   }
-}
-
-/**
- * The same check of the middleware's `after` a server makes at startup. It
- * needs the middleware module, which may read secrets a CI job does not have,
- * so a file that fails to import is reported without failing the check: that
- * failure is the server's to raise (`B4_E3004`).
- */
-async function checkMiddlewareAfter(manifest: RouteManifest, io: CommandIo): Promise<void> {
-  let middleware: Awaited<ReturnType<typeof loadMiddleware>>
-  try {
-    middleware = await loadMiddleware(manifest.appRoot)
-  } catch (error) {
-    writeLine(
-      io.stdout,
-      `\nmiddleware: not checked, because it could not be loaded here. ${formatErrorMessage(error)}`,
-    )
-    return
-  }
-  validateMiddlewareAfter(
-    middleware,
-    manifest.routes.map((route) => route.id),
-  )
 }
 
 /**
