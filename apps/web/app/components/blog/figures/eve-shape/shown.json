@@ -1,0 +1,202 @@
+{
+  "conversation": {
+    "first": {
+      "pid": 7779,
+      "endpoint": "POST /runs/wait",
+      "asked": "Where is order 1042?",
+      "run": "success",
+      "reply": "Order 1042 has shipped. It arrives on Thursday.",
+      "sentToModel": 1,
+      "store": {
+        "thread": "idle",
+        "messages": [
+          { "role": "user", "content": "Where is order 1042?" },
+          {
+            "role": "assistant",
+            "content": "",
+            "calls": [{ "name": "lookupOrder", "args": { "orderId": "1042" } }]
+          },
+          {
+            "role": "tool",
+            "content": "{\"orderId\":\"1042\",\"status\":\"shipped\",\"arrives\":\"Thursday\"}"
+          },
+          { "role": "assistant", "content": "Order 1042 has shipped. It arrives on Thursday." }
+        ],
+        "pending": []
+      }
+    },
+    "stopped": {
+      "sent": "SIGTERM",
+      "store": {
+        "thread": "idle",
+        "messages": [
+          { "role": "user", "content": "Where is order 1042?" },
+          {
+            "role": "assistant",
+            "content": "",
+            "calls": [{ "name": "lookupOrder", "args": { "orderId": "1042" } }]
+          },
+          {
+            "role": "tool",
+            "content": "{\"orderId\":\"1042\",\"status\":\"shipped\",\"arrives\":\"Thursday\"}"
+          },
+          { "role": "assistant", "content": "Order 1042 has shipped. It arrives on Thursday." }
+        ],
+        "pending": []
+      }
+    },
+    "restored": {
+      "pid": 7872,
+      "store": {
+        "thread": "idle",
+        "messages": [
+          { "role": "user", "content": "Where is order 1042?" },
+          {
+            "role": "assistant",
+            "content": "",
+            "calls": [{ "name": "lookupOrder", "args": { "orderId": "1042" } }]
+          },
+          {
+            "role": "tool",
+            "content": "{\"orderId\":\"1042\",\"status\":\"shipped\",\"arrives\":\"Thursday\"}"
+          },
+          { "role": "assistant", "content": "Order 1042 has shipped. It arrives on Thursday." }
+        ],
+        "pending": []
+      }
+    },
+    "second": {
+      "pid": 7872,
+      "endpoint": "POST /runs/wait",
+      "asked": "Will it be here by Friday?",
+      "run": "success",
+      "reply": "Yes, it arrives on Thursday.",
+      "sentToModel": 5,
+      "store": {
+        "thread": "idle",
+        "messages": [
+          { "role": "user", "content": "Where is order 1042?" },
+          {
+            "role": "assistant",
+            "content": "",
+            "calls": [{ "name": "lookupOrder", "args": { "orderId": "1042" } }]
+          },
+          {
+            "role": "tool",
+            "content": "{\"orderId\":\"1042\",\"status\":\"shipped\",\"arrives\":\"Thursday\"}"
+          },
+          { "role": "assistant", "content": "Order 1042 has shipped. It arrives on Thursday." },
+          { "role": "user", "content": "Will it be here by Friday?" },
+          { "role": "assistant", "content": "Yes, it arrives on Thursday." }
+        ],
+        "pending": []
+      }
+    }
+  },
+  "approval": {
+    "asked": {
+      "pid": 8341,
+      "endpoint": "POST /runs/wait",
+      "asked": "Refund order 1042",
+      "run": "interrupted",
+      "sentToModel": 1,
+      "store": {
+        "thread": "interrupted",
+        "messages": [
+          { "role": "user", "content": "Refund order 1042" },
+          {
+            "role": "assistant",
+            "content": "",
+            "calls": [{ "name": "refundOrder", "args": { "orderId": "1042" } }]
+          }
+        ],
+        "pending": [
+          { "status": "pending", "tool": "refundOrder", "args": "{\"orderId\":\"1042\"}" }
+        ]
+      },
+      "refunds": []
+    },
+    "killed": {
+      "sent": "SIGKILL",
+      "store": {
+        "thread": "interrupted",
+        "messages": [
+          { "role": "user", "content": "Refund order 1042" },
+          {
+            "role": "assistant",
+            "content": "",
+            "calls": [{ "name": "refundOrder", "args": { "orderId": "1042" } }]
+          }
+        ],
+        "pending": [
+          { "status": "pending", "tool": "refundOrder", "args": "{\"orderId\":\"1042\"}" }
+        ]
+      },
+      "refunds": []
+    },
+    "restored": {
+      "pid": 8444,
+      "thread": "interrupted",
+      "store": {
+        "thread": "interrupted",
+        "messages": [
+          { "role": "user", "content": "Refund order 1042" },
+          {
+            "role": "assistant",
+            "content": "",
+            "calls": [{ "name": "refundOrder", "args": { "orderId": "1042" } }]
+          }
+        ],
+        "pending": [
+          { "status": "pending", "tool": "refundOrder", "args": "{\"orderId\":\"1042\"}" }
+        ]
+      },
+      "refunds": []
+    },
+    "answered": {
+      "pid": 8444,
+      "decision": "once",
+      "run": "success",
+      "reply": "Order 1042 is refunded.",
+      "store": {
+        "thread": "idle",
+        "messages": [
+          { "role": "user", "content": "Refund order 1042" },
+          {
+            "role": "assistant",
+            "content": "",
+            "calls": [{ "name": "refundOrder", "args": { "orderId": "1042" } }]
+          },
+          { "role": "tool", "content": "{\"orderId\":\"1042\",\"refunded\":true}" },
+          { "role": "assistant", "content": "Order 1042 is refunded." }
+        ],
+        "pending": [
+          { "status": "answered", "tool": "refundOrder", "args": "{\"orderId\":\"1042\"}" }
+        ]
+      },
+      "refunds": ["1042 by process 8444"]
+    },
+    "again": {
+      "pid": 8444,
+      "decision": "once",
+      "error": "no_such_interrupt",
+      "store": {
+        "thread": "idle",
+        "messages": [
+          { "role": "user", "content": "Refund order 1042" },
+          {
+            "role": "assistant",
+            "content": "",
+            "calls": [{ "name": "refundOrder", "args": { "orderId": "1042" } }]
+          },
+          { "role": "tool", "content": "{\"orderId\":\"1042\",\"refunded\":true}" },
+          { "role": "assistant", "content": "Order 1042 is refunded." }
+        ],
+        "pending": [
+          { "status": "answered", "tool": "refundOrder", "args": "{\"orderId\":\"1042\"}" }
+        ]
+      },
+      "refunds": ["1042 by process 8444"]
+    }
+  }
+}

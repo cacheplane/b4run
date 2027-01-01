@@ -1,0 +1,184 @@
+{
+  "packages": {
+    "@b4run/cli": "0.15.19",
+    "@b4run/sdk": "0.15.19",
+    "langchain": "1.5.12",
+    "@langchain/langgraph": "1.4.17",
+    "typescript": "7.0.2"
+  },
+  "asOneFile": {
+    "files": {
+      "src/app/hello/tools/greet.ts": "/** Greet someone by name. */\nexport default async (input: { readonly name: string }) => {\n  return { message: `Hello, ${input.name}!` }\n}\n"
+    },
+    "systemPrompt": "You are a friendly assistant. Use greet to greet people by name.",
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "greet",
+          "description": "Greet someone by name.",
+          "parameters": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "type": "object",
+            "properties": { "name": { "type": "string" } },
+            "required": ["name"],
+            "additionalProperties": false
+          }
+        }
+      }
+    ],
+    "result": "{\"message\":\"Hello, Ada!\"}",
+    "isError": false,
+    "typecheck": { "exitCode": 0, "output": "" }
+  },
+  "byHand": {
+    "files": {
+      "src/tools/greet.ts": "export async function greet(input: { readonly name: string }) {\n  return { message: `Hello, ${input.name}!` }\n}\n",
+      "src/schemas/greet.ts": "import { z } from \"zod\"\n\nexport const greetSchema = z.object({ name: z.string() })\n",
+      "src/tools/index.ts": "import { tool } from \"langchain\"\nimport { greetSchema } from \"../schemas/greet.js\"\nimport { greet } from \"./greet.js\"\n\nexport const tools = [\n  tool(greet, {\n    name: \"greet\",\n    description: \"Greet someone by name.\",\n    schema: greetSchema,\n  }),\n]\n"
+    },
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "greet",
+          "description": "Greet someone by name.",
+          "parameters": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "type": "object",
+            "properties": { "name": { "type": "string" } },
+            "required": ["name"],
+            "additionalProperties": false
+          }
+        }
+      }
+    ],
+    "result": "{\"message\":\"Hello, Ada!\"}",
+    "typecheck": { "exitCode": 0, "output": "" }
+  },
+  "drift": {
+    "file": "export async function greet(input: { readonly fullName: string }) {\n  return { message: `Hello, ${input.fullName}!` }\n}\n",
+    "typecheck": { "exitCode": 0, "output": "" },
+    "result": "{\"message\":\"Hello, undefined!\"}",
+    "inlineTypecheck": {
+      "exitCode": 1,
+      "output": "src/tools/index.ts(5,53): error TS2339: Property 'fullName' does not exist on type '{ name: string; }'."
+    }
+  },
+  "commented": {
+    "extracted": { "name": { "type": "string", "description": "The name to greet." } },
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "greet",
+          "description": "Greet someone by name.",
+          "parameters": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "type": "object",
+            "properties": { "name": { "type": "string" } },
+            "required": ["name"],
+            "additionalProperties": false
+          }
+        }
+      }
+    ],
+    "result": "{\"message\":\"Hello, A!\"}",
+    "isError": false
+  },
+  "rename": {
+    "toolFile": "src/app/hello/tools/greet.ts",
+    "testFile": "src/app/hello/greet.test.ts",
+    "entry": "import { agent } from \"@b4run/sdk\"\n\nexport default agent({\n  model: \"gpt-5.4-mini\",\n  systemPrompt: \"You are a friendly assistant. To greet someone, call greet with their name in `name`.\",\n})\n",
+    "test": "import { expect, it } from \"vitest\"\nimport greet from \"./tools/greet.js\"\n\nit(\"greets by name\", async () => {\n  expect(await greet({ name: \"Ada\" })).toEqual({ message: \"Hello, Ada!\" })\n})\n",
+    "from": "/** Greet someone by name. */\nexport default async (input: { readonly name: string }) => {\n  return { message: `Hello, ${input.name}!` }\n}\n",
+    "to": "/** Greet someone by name. */\nexport default async (input: { readonly fullName: string }) => {\n  return { message: `Hello, ${input.fullName}!` }\n}\n",
+    "before": {
+      "systemPrompt": "You are a friendly assistant. To greet someone, call greet with their name in `name`.",
+      "tools": [
+        {
+          "type": "function",
+          "function": {
+            "name": "greet",
+            "description": "Greet someone by name.",
+            "parameters": {
+              "$schema": "https://json-schema.org/draft/2020-12/schema",
+              "type": "object",
+              "properties": { "name": { "type": "string" } },
+              "required": ["name"],
+              "additionalProperties": false
+            }
+          }
+        }
+      ],
+      "result": "{\"message\":\"Hello, Ada!\"}",
+      "isError": false,
+      "typecheck": { "exitCode": 0, "output": "" },
+      "tests": [{ "title": "greets by name", "status": "passed" }]
+    },
+    "after": {
+      "systemPrompt": "You are a friendly assistant. To greet someone, call greet with their name in `name`.",
+      "tools": [
+        {
+          "type": "function",
+          "function": {
+            "name": "greet",
+            "description": "Greet someone by name.",
+            "parameters": {
+              "$schema": "https://json-schema.org/draft/2020-12/schema",
+              "type": "object",
+              "properties": { "fullName": { "type": "string" } },
+              "required": ["fullName"],
+              "additionalProperties": false
+            }
+          }
+        }
+      ],
+      "result": "{\"message\":\"Hello, Ada!\"}",
+      "isError": false
+    },
+    "staleTest": {
+      "exitCode": 1,
+      "output": "src/app/hello/greet.test.ts(5,24): error TS2353: Object literal may only specify known properties, and 'name' does not exist in type '{ readonly fullName: string; }'.",
+      "tests": [
+        {
+          "title": "greets by name",
+          "status": "failed",
+          "error": "AssertionError: expected { message: 'Hello, undefined!' } to deeply equal { message: 'Hello, Ada!' }"
+        }
+      ]
+    },
+    "stalePrompt": {
+      "typecheck": { "exitCode": 0, "output": "" },
+      "check": {
+        "exitCode": 0,
+        "output": "B4.run app is valid: 1 routes discovered.\n- /hello (agent)"
+      },
+      "followed": {
+        "systemPrompt": "You are a friendly assistant. To greet someone, call greet with their name in `name`.",
+        "tools": [
+          {
+            "type": "function",
+            "function": {
+              "name": "greet",
+              "description": "Greet someone by name.",
+              "parameters": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "properties": { "fullName": { "type": "string" } },
+                "required": ["fullName"],
+                "additionalProperties": false
+              }
+            }
+          }
+        ],
+        "result": "Error: Error invoking tool 'greet' with kwargs {\"name\":\"Ada\"} with error: Error: Received tool input did not match expected schema\n\n✖ Invalid input: expected string, received undefined\n  → at fullName",
+        "isError": true
+      }
+    },
+    "staleScenario": {
+      "exitCode": 1,
+      "output": "src/app/hello/run.test.ts(8,52): error TS2353: Object literal may only specify known properties, and 'name' does not exist in type '{ readonly fullName?: string; }'."
+    }
+  }
+}

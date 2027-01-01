@@ -1,167 +1,170 @@
 ---
 title: What is a software factory?
-description: Software factory is a buzzword again. Here is what the term meant in 1968, what it means in 2026, and what we learned building one with B4.run.
+description: A software factory is a system whose builders can't influence the check on their own work, with a named person accountable for what ships.
 date: 2026-09-22
 tags: [philosophy, agents]
 type: post
 author: brian
+kind: explainer
 cover: records
+next:
+  label: Run the software factory example
+  href: /docs/recipes/software-factory
 ---
 
-"Software factory" is a buzzword again. If you've spent any time around coding agents this year, you've probably seen it: dark factories, light factories, agent factories, and factories with a capital F.
+A software factory is a system whose builders can't influence the check on their own work, with a named person accountable for what ships. Everything else people call a factory this year, from the queue to the fleet of agents, is useful. I don't think it's what makes one.
 
-I've been building one with B4.run for the past few weeks, and I kept getting stuck on a simple question: what is a software factory, actually?
+I've been building one with B4.run, and I kept getting stuck on what the word means. Let's look at where it came from, turn that into four tests, and then look at how a test candidate could choose its own verdict in ours.
 
-Let's take an honest look. We'll cover:
-
-- Where the term came from
-- Whether it ever worked
-- What it means in 2026
-- Where the factory analogy breaks
-- A definition that holds up across all of it
-- What we learned building one
+The example is the one in the repository at **B4.run 0.15.19**. The sources were checked on December 31, 2026.
 
 ## Where did the term come from?
 
-The phrase is 58 years old. In October 1968, NATO held the first Software Engineering conference in Garmisch, Germany. Robert Bemer of General Electric presented a plan for what he called a "machine-controlled production environment, or software factory." My favorite line from the [conference report](http://homepages.cs.ncl.ac.uk/brian.randell/NATO/nato1968.PDF) is this one:
+A NATO conference on software engineering, held in Garmisch, Germany, in October 1968. Robert Bemer described a "machine-controlled production environment, or software factory." My favorite line in the [conference report](http://homepages.cs.ncl.ac.uk/brian.randell/NATO/nato1968.PDF) is his:
 
 > Ideally it should be impossible to produce programs exterior to this environment.
 
-That's a sandbox. Bemer wanted every program built, tested, measured and costed inside one controlled environment, with production records used to predict the next job.
+Today I'd call that a sandbox.
 
-At the same conference, Doug McIlroy of Bell Labs presented [Mass Produced Software Components](https://mcilroy.cs.dartmouth.edu/components.txt). He said the hardware folks were "the industrialists and we are the crofters." He was also careful to point out that mass production, in the sense of copying, is trivial for software. Copying a program costs nothing. What he wanted was a catalogue of reusable parts.
+Doug McIlroy's paper at the same conference asked for a catalogue of [mass produced software components](https://mcilroy.cs.dartmouth.edu/components.txt). He was careful about the word. Mass production, in the sense of copying, "is trivial for software."
 
-What surprised me most is that the objections we hear today were raised in that same room. One attendee warned that an automated system "may disguise some of what is happening." Another said that if you don't know what you're doing, automating it can be dangerous. And McIlroy said this:
+The objections we hear today were raised in that discussion too. One attendee worried that an automated system "may disguise some of what is happening." Another said that if you don't know what you're doing, automating it can be dangerous.
+
+And McIlroy said this:
 
 > It would be immoral for programmers to automate everybody but themselves.
 
-Fifty-eight years later, that's more or less the project.
-
 ## Did it work?
 
-Sort of. It depends on what kind of work was going through the factory.
+For some companies, yes. Michael Cusumano at MIT studied the companies that tried it, and his working papers are still online.
 
-### Hitachi and Toshiba
+**Hitachi** opened its Software Works in 1969. Cusumano calls it the first software facility in the world referred to as a factory. Some engineers wanted to call it a "Software Center," and the company's president overruled them.
 
-In 1969, Hitachi opened the first software facility in the world called a factory. Some of its engineers wanted to call it a "Software Center." The company president overruled them and told them to call it a factory.
+Late projects [fell from over 72% in 1970 to 13% in 1973](https://archive.org/details/hitachipioneerinx00cusu).
 
-It worked. According to Michael Cusumano's research at MIT, late projects at Hitachi dropped from over 72% in 1970 to 13% in 1973.
+**Toshiba** opened its [Fuchu Software Factory](https://archive.org/details/toshibasfuchusof00cusu) in 1977, for software that ran power plants and steel mills. Productivity rose 70% within five years, then only 8% from 1981 to 1985.
 
-Toshiba opened its Fuchu Software Factory in 1977. By 1985, nearly half of the code its programmers shipped was reused, and faults found in final testing fell dramatically. Then the gains flattened. Productivity grew 70% in the first five years and only 8% over the next four. Toshiba hit a practical ceiling of about 50% reuse and couldn't get past it.
+In 1985, 48% of the code it produced was reused, and the engineer who set it up put the practical ceiling at about 50%.
 
-### SDC
+**System Development Corporation**, or SDC, described a factory of about 200 programmers in Santa Monica in 1975. It had standards, a separate test group and some of the tools.
 
-Around the same time, System Development Corporation in Santa Monica built a software factory of about 200 programmers with separate design, production and test groups. It never made it past the experiment. One manager summed it up in [Cusumano's study](https://archive.org/details/ussoftwarefactor00cusu):
+What it didn't have was a steady flow of work, because its projects came from contracts. Its project managers also disliked giving up control of their programmers. Ronald Atchley, who joined it in 1977, told [Cusumano and David Finnell](https://archive.org/details/ussoftwarefactor00cusu):
 
 > Every job was totally different.
 
-Another said he didn't think the programmers considered themselves factory workers. The word "factory" became, in Cusumano's words, an anathema at SDC.
+SDC kept some of the procedures and split the programmers up again.
 
-So what was the difference between Toshiba and SDC? Toshiba had a focused product line and a steady stream of similar work. SDC had contract work where every project was different. I think this is the most important lesson in the history of the term, and we'll come back to it.
-
-## The middle years
-
-Between 2004 and 2023, the word was reused three more times, and each time it meant something a little different.
-
-**Microsoft** published *Software Factories* in 2004 (Jack Greenfield and Keith Short). Their factory was a Visual Studio environment configured to generate a specific type of application from models and domain-specific languages. Greenfield argued that software has economies of scope, not scale, and wrote that development would never be "a purely mechanical process tended by drones." It still didn't take off. The tooling was retired, and in 2010 Microsoft cancelled the core of Oslo, the modeling platform that came after it.
-
-**The US Department of Defense** got into the act with Kessel Run, founded in 2017. A DoD software factory is basically an in-house team with a DevSecOps pipeline. The GAO counted [29 of them in 2022](https://www.gao.gov/assets/gao-23-105611.pdf) and found that the reforms meant to support them were still a work in progress.
-
-**Outsourcing firms** used it too. In Brazil, a "fábrica de software" is a standard name for an outsourced development shop. This is the version that drew the criticism that the factory model treats developers as interchangeable parts.
-
-Notice the pattern. Microsoft industrialized the *artifact*. The DoD industrialized the *pipeline*. The outsourcers industrialized the *labor*. Same word, three different things.
+The word kept coming back. A 2004 book, *Software Factories*, used it for [tools set up to build variants of one kind of application](https://en.wikipedia.org/wiki/Software_factory). Later, teams across the US Department of Defense inspired by the Air Force's [Kessel Run](https://en.wikipedia.org/wiki/Kessel_Run) were called software factories too.
 
 ## What does it mean in 2026?
 
-Today, "software factory" almost always means the layer that sits *above* a coding agent.
+As I use it, the layer above a coding agent. A [Firecrawl post](https://www.firecrawl.dev/blog/ai-software-factory) describes driving one agent by hand: "Everything except the typing is still you, and your attention is the limit."
 
-The best one-liner I've found comes from a [Firecrawl post](https://www.firecrawl.dev/blog/ai-software-factory) describing what it's like to drive a single agent by hand:
-
-> Everything except the typing is still you.
-
-You pick the task. You set up the environment. You decide whether the result is any good. You merge it. A factory moves those jobs out of your head and into infrastructure.
+You pick the task, watch the work, read the diff and merge it. A factory moves those jobs into the system.
 
 I find it helpful to think in three tiers:
 
-1. **An agent harness** runs one loop on one task: the model, the tools, the instructions and the environment around it. This is Claude Code or Codex working in your repository.
-2. **An orchestrator** runs many loops at once, but you're still the one choosing the work and reading the diffs. Steve Yegge's Gas Town, which runs a couple dozen agents in parallel, is a good example.
-3. **A factory** makes intake, isolation, verification and the merge gate part of the system. Work comes from a queue, agents work in disposable sandboxes, the results are checked automatically, and a policy decides what ships.
+1. **An agent harness** runs one loop on one task: the model, its tools and the environment around it.
+2. **An orchestrator** runs many of those at once. [Gas Town](https://github.com/gastownhall/gastown) is an example. Its README says it scales to 20 to 30 agents.
+3. **A factory** also owns the intake, the isolation, the verification and the gate. Work comes from a queue, and a policy decides what reaches a person.
 
-Within that third tier there is a real split.
+The open argument is how much of a person is left. In January, Dan Shapiro published [five levels of AI coding](https://www.danshapiro.com/blog/2026/01/the-five-levels-from-spicy-autocomplete-to-the-software-factory/) and called the top one the Dark Factory. Two weeks later StrongDM described [theirs](https://factory.strongdm.ai/), with two rules: "Code must not be written by humans" and "Code must not be reviewed by humans."
 
-In January, Dan Shapiro published a five-level scale for AI coding, modeled on self-driving levels, and called level 5 the [Dark Factory](https://www.danshapiro.com/blog/2026/01/the-five-levels-from-spicy-autocomplete-to-the-software-factory/). The name comes from lights-out manufacturing, where the lights can stay off because no people are on the floor. Two weeks later, StrongDM published their [software factory](https://factory.strongdm.ai/) with two rules: code must not be written by humans, and code must not be reviewed by humans. Simon Willison [wrote it up](https://simonwillison.net/2026/Feb/7/software-factory/) the next day and asked what he called the most consequential question in software development right now: how do you prove the software works when agents write both the code and the tests?
+Addy Osmani describes [the other side](https://oreillyradar.substack.com/p/software-factories-light-and-dark), a lit factory. People still read what ships, and more of their judgment moves earlier, to the product, the design and the architecture.
 
-On the other side is what Addy Osmani calls the light, or lit, [factory](https://oreillyradar.substack.com/p/software-factories-light-and-dark). Humans don't disappear. Human judgment moves upstream, to the product, the design and the architecture, before an agent ever starts working.
+Simon Willison [wrote about StrongDM's](https://simonwillison.net/2026/Feb/7/software-factory/) the next day and asked the question I care about most. How do you prove software works when agents write both the code and the tests?
 
-## Is it a buzzword?
+## So, what makes it a factory?
 
-Partly, yes.
+Four things, in my opinion:
 
-Gartner has a name for this: "agent washing." In 2025, it estimated that only about 130 of the thousands of vendors claiming agentic AI actually have it. "Software factory" is heading the same way. It's starting to mean any CI pipeline with a model attached.
-
-The evidence is also thin. The big numbers, like 80% or even 100% of code being written by AI, are self-reported by the companies selling the AI. METR's 2025 study found experienced developers took 19% *longer* with AI while believing they were 20% faster. Its 2026 follow-up suggests developers are probably faster now, but METR calls its own data only very weak evidence for how much. The 2025 DORA report found AI adoption correlates with higher throughput and also higher instability.
-
-I haven't found a factory vendor publishing the numbers that would tell us whether a factory works:
-
-- How long does it take an issue to become a merged change?
-- How often do agent-merged changes cause a failure?
-- What does each accepted change cost?
-
-If you're evaluating a factory, I'd start by asking for those three numbers.
-
-## Where does the analogy break?
-
-The factory metaphor has been criticized for about as long as it has existed. Fred Brooks, in *No Silver Bullet* (1986), said the hardest part of building software is "deciding precisely what to build." Jack Reeves argued in 1992 that the source code *is* the design, and that the manufacturing step, compiling, is so cheap it is almost free. Martin Fowler made the same point: in software, all the effort is design.
-
-If they're right, and I think they are, then the traditional factory has always automated the easy half. Physical factories are great at producing the same, fully specified thing over and over. Software rarely needs that. Copying is free, and every change is a little bit of design.
-
-The analogy does hold in one place. Toyota's *jidoka*, or "stop the line," means the machine stops itself the moment something is wrong. A red build that blocks a merge is jidoka. The pipeline has always been the most factory-like thing we have.
-
-Here's what's actually new in 2026. Earlier factories industrialized everything *around* the programmer: the environment, the components, the pipeline and the labor. The dark factory claims to industrialize the programmer. And because agents now write the source code, the design work doesn't go away. It moves into the spec and the acceptance scenarios, which become the new source code.
-
-Real lights-out plants are a useful check. FANUC has built robots unsupervised for weeks at a time since 2001, but those plants make a fixed product, and even highly automated plants keep people on quality inspection. A software dark factory is trying to go dark on the design step, and I'm not aware of any physical factory that has done that.
-
-## So, what is a software factory?
-
-Here is my attempt:
-
-> A software factory is a long-lived system, above any single project, where work enters one standard way, every change is built inside one controlled environment, results are checked by verification the builders can't game, and a named person is accountable for what ships.
-
-The definition doesn't mention AI. Bemer's 1968 factory fits it, and so does Toshiba's. In 2026, the thing doing the building happens to be an agent in a sandbox.
-
-I think four tests separate a real factory from the buzzword:
-
-1. **A steady stream of similar work.** SDC failed without it. Bug queues, dependency upgrades and migrations are a good fit. New product design is not.
-2. **One enforced environment.** Bemer's "impossible to produce programs exterior to this environment" is exactly what a sandbox is.
-3. **Verification the builders can't game.** If the agent can influence its own grade, you have a very expensive way to make tests pass.
+1. **Similar work, steadily.** SDC stalled without it. Bug queues, dependency upgrades and migrations fit. New product design doesn't.
+2. **One enforced environment.** Every change is built inside it, as Bemer wanted.
+3. **A check the builders can't influence.** If the agent can reach its own grade, you have an expensive way to make tests pass.
 4. **A named owner.** When something breaks in production, whose name is on it?
 
-If you're missing any of those, what you have is an agent with a cron job. That can be useful. It just isn't a factory.
+None of them mentions AI. Let's try them on five cases.
 
-## What we learned building one
+<Figure
+  number={1}
+  width="wide"
+  caption="SDC had one facility and a separate test group, and its factory still stalled, mostly because contract work never flowed steadily."
+>
+  <FactoryTests />
+</Figure>
 
-We have been building a [software factory example](https://github.com/cacheplane/b4run/tree/main/examples/software-factory) with B4.run, and its target is the B4.run repository itself. I wanted to use the framework on the codebase I know best.
+Bemer's plan answers only one of the four. His own checklist, printed in the same report, goes further. It asks whether quality assurance is done by "an independently reporting agency."
 
-We built it in small rungs, and each rung had to prove itself before we moved on. The example is two B4.run apps that share no source. The controller keeps the work orders, and its commands (create, dispatch, approve, deny and cancel) are workflow routes. The builder is one bounded agent route that edits files in a container. The model doesn't decide what happens next. The controller does.
+Our own example doesn't get four either. Its work is similar, but I can't call it steady, and its check has limits I'll come back to. The [example's page](/docs/recipes/software-factory) lists what it has delivered so far.
 
-The most important decision was this one:
+If you're being sold a factory, I'd ask for three numbers:
 
-> The builder has no channel for a verdict.
+- How long does it take an issue to become a merged change?
+- How often does a merged change cause a failure?
+- What does each accepted change cost?
 
-In the first rung, the worker agent reported whether it had succeeded. That turned out to be backwards. From the next rung on, the builder can only edit a workspace. The controller reads that workspace, runs the verification, and freezes a review bundle for a person to approve.
+## How do you keep the builder away from its own grade?
 
-Even then, keeping the builder away from its own grade was harder than I expected. The verifier ran two test suites: one the agent could see, and an independent check it couldn't. Both ran in the same container. The tamper check skipped the build output directory because that seemed harmless. It wasn't. The independent check graded that same build output, so a candidate's code could start a detached process during the visible tests and swap the built file before the independent check ran. We proved it with a test payload, and nothing noticed the tampering. The candidate got to choose its own oracle's verdict.
+Don't give it a way to report one, and keep its code as far from the check as you can.
 
-The fix was to exclude nothing from the tamper check and to give each suite its own container. The lesson stuck with me: every exclusion in an integrity check is a hole the moment the excluded path is also an input to the verdict.
+Our [software factory example](https://github.com/cacheplane/b4run/tree/main/examples/software-factory) repairs the B4.run repository itself. It's three B4.run apps that share no source:
 
-This is also why I don't buy the fully dark version yet. StrongDM's answer to reward hacking is holdout scenarios the agents never see, and I like that idea. But once a repair loop gets feedback from a test suite, that suite is no longer a true holdout. In my opinion, verification independence *is* the factory.
+- The **controller** owns the work orders and every decision. Its commands are [workflow routes](/docs/routes).
+- The **drafter** reads an issue and writes the task and an independent check. A person approves both.
+- The **builder** edits files in a container. Each work order gets [its own sandbox](/blog/b4-0-13-a-sandbox-per-thread).
+
+In the first version, the worker agent reported whether it had succeeded. From the second version on, the builder has no channel for a verdict.
+
+The controller reads the builder's files, runs the tests itself and freezes the result for a person to approve. If the builder writes "all tests pass", that's just prose. That still left a way in.
+
+## How could a candidate choose its own verdict?
+
+By leaving a process running. Our verifier ran two suites on each candidate: the visible tests, which the builder can see, and an independent check, which it can't. Both ran in one container.
+
+Between them was a tamper check. It compared the files before and after each suite, and it skipped the build output.
+
+That looked harmless, because building writes there. But the independent check runs that same build output.
+
+So the code under test could start a detached process during the visible tests. That process could then replace the built file before the independent check read it.
+
+A review found this in September, and we wrote a test candidate to prove it. It was a correct fix that overwrote its own built file with one that fails. The verifier reported the failure without noticing the swap.
+
+<Figure
+  number={2}
+  width="wide"
+  caption="The old verifier failed a correct fix because the test candidate had swapped the file under test, and the tamper check saw nothing."
+>
+  <VerdictSwap />
+</Figure>
+
+That payload only flipped a pass into a fail. Our [design notes](https://github.com/cacheplane/b4run/blob/main/docs/superpowers/specs/2026-09-19-software-factory-rung2-design.md) say the same trick works in the other direction, where a wrong fix gets a pass. That's the one that would hurt, and I don't have a run of it to show you.
+
+There were two fixes. The tamper check now compares every file in the workspace, and each suite gets its own container with its own build. A process left behind by the visible tests can't reach the independent check, because its container is gone.
+
+The [test for this](https://github.com/cacheplane/b4run/blob/main/examples/software-factory/controller/test/verifier-tamper.integration.test.ts) covers both timings in the figure. It also checks that the same fix passes without the payload.
+
+The lesson that stuck with me: every exclusion in an integrity check is a hole as soon as the excluded path is an input to the verdict.
+
+This is also why I don't buy the fully dark version yet. StrongDM often keeps its scenarios outside the codebase, much like a holdout set, and I like that idea.
+
+But once a repair loop gets feedback from a suite, that suite isn't a true holdout anymore. In my opinion, verification independence *is* the factory.
+
+## What still needs care
+
+**The candidate's code still runs beside the independent check.** It has to, because the check runs the built code. The tamper check compares the files before and after, so a write that's undone in between is missed.
+
+**The visible suite's report can still be forged.** It sits in `/tmp`, in the container the candidate's code runs in, and the tamper check doesn't look there. The fix is to run the tests as a user that can't reach the report, and we haven't done that yet.
+
+**A passing receipt is narrow.** It says this fix met these checks. Someone still has to read the task and the check before the work starts.
+
+**The name is on the pull request, not the approval.** A person adopts each fix as their own pull request. The example's approval record only says "operator" today, so don't copy that part as it is.
+
+**It runs on your machine.** The controller has no authentication, so keep it on loopback.
 
 ## Conclusion
 
-I think the word is worth keeping, with a caveat.
+I think the word is worth keeping for a system that decides what work comes in, where it gets built, how it gets checked and who answers for it. Of those, the check is the one I'd build first. If the builder can reach it, the rest only helps you ship mistakes faster.
 
-It has always promised predictability and throughput, and for 58 years it has delivered that only in the narrow, repetitive part of the work. Hitachi took three years to bring late projects down from 72% to 13%. Nobody has published a before-and-after like that for an AI software factory yet.
+For the container each work order gets, read [a sandbox per thread](/blog/b4-0-13-a-sandbox-per-thread). For a smaller system with the same rule, read [build a code-fixing agent you can read](/blog/build-a-code-fixing-agent-you-can-read).
 
-So I'll keep using the word, and try to use it honestly. A factory is the careful system around the model and the agent. It decides what work comes in, where it gets built, how it gets checked, and who is accountable for it.
-
-If you want to see how those pieces fit together in code, start with the [software factory example](https://github.com/cacheplane/b4run/tree/main/examples/software-factory) and the [Sandbox guide](/docs/sandbox). If you're building a factory of your own, or think the term should be retired, I'd like to hear from you.
+If you're building a factory of your own, or you can get a candidate past this verifier, [open an issue](https://github.com/cacheplane/b4run/issues) and tell me how.
