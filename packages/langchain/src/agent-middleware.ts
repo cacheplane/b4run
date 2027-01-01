@@ -178,17 +178,16 @@ function modelAndToolMiddleware(options: B4AgentMiddlewareOptions): AgentMiddlew
           : new RunnableBinding({ bound: request.model, config: { signal: stop } })
         next = { ...next, model }
       }
-      const attempts = options.model?.requests?.start()
+      const count = options.model?.requests?.begin()
+      const send = () =>
+        retryCapacityErrors(
+          () => handler(next),
+          retry,
+          request.runtime.signal ? { signal: request.runtime.signal } : {},
+        )
       try {
         // Only retry this model call on a capacity 429 before the first token.
-        return persistProviderMessage(
-          await retryCapacityErrors(
-            () => handler(next),
-            retry,
-            request.runtime.signal ? { signal: request.runtime.signal } : {},
-          ),
-          options.provider,
-        )
+        return persistProviderMessage(await (count ? count.run(send) : send()), options.provider)
       } catch (error) {
         if (
           stop instanceof AbortSignal &&
@@ -201,11 +200,13 @@ function modelAndToolMiddleware(options: B4AgentMiddlewareOptions): AgentMiddlew
             error.message === "AbortError")
         )
           throw new ModelStreamStop()
-        if (options.model)
+        if (options.model) {
+          const attempts = count?.attempts(error)
           recordModelCallFailure(error, {
             model: options.model.id,
-            ...(attempts ? { attempts: attempts(error) } : {}),
+            ...(attempts !== undefined ? { attempts } : {}),
           })
+        }
         throw error
       }
     },

@@ -1,3 +1,4 @@
+import { AsyncLocalStorageProviderSingleton } from "@langchain/core/singletons"
 import { AsyncCaller } from "@langchain/core/utils/async_caller"
 
 /**
@@ -34,17 +35,29 @@ export function modelCallFailure(error: unknown): ModelCallFailure | undefined {
     if (typeof current !== "object" || current === null) return undefined
     const failure = failures.get(current)
     if (failure) return failure
-    current = (current as { cause?: unknown }).cause
+    current = causeOf(current)
   }
   return undefined
 }
 
-/** Counts the requests one chat model sends, from the failures LangChain reports. */
+/** Counts the requests each model call sends, from the failures LangChain reports. */
 export interface ModelRequestCounter {
   /** The chat model's `onFailedAttempt`: called once per failed request. */
   readonly onFailedAttempt: (error: unknown) => unknown
-  /** Start counting one model call; the result says how many requests it took to fail. */
-  readonly start: () => (error: unknown) => number
+  /** Start counting one model call. */
+  readonly begin: () => ModelCallCount
+}
+
+export interface ModelCallCount {
+  /** Count the requests `call` sends, and no other call's. */
+  readonly run: <T>(call: () => Promise<T>) => Promise<T>
+  /** How many requests it took to fail with `error`, when that is known. */
+  readonly attempts: (error: unknown) => number | undefined
+}
+
+interface CallState {
+  failed: number
+  last?: unknown
 }
 
 /**
@@ -60,6 +73,11 @@ const UNCOUNTED_PROVIDERS: ReadonlySet<string> = new Set(["mistral", "ollama"])
  * Setting `onFailedAttempt` replaces LangChain's handler, the one that decides
  * what fails fast, so that handler still runs and its verdict stands. Without
  * it there is nothing safe to install, and the attempts go uncounted.
+ *
+ * LangChain passes that handler only the error, so the call it belongs to
+ * comes from async context. The storage is a second instance of the class
+ * LangGraph installed, because importing `node:async_hooks` here would put it
+ * in the edge bundle. Where none is installed, attempts go uncounted.
  */
 export function createModelRequestCounter(provider: string): ModelRequestCounter | undefined {
   if (UNCOUNTED_PROVIDERS.has(provider)) return undefined
@@ -67,21 +85,33 @@ export function createModelRequestCounter(provider: string): ModelRequestCounter
     onFailedAttempt?: (error: unknown) => unknown
   }
   if (typeof decide !== "function") return undefined
-  let failed = 0
-  let last: unknown
+  const Storage = AsyncLocalStorageProviderSingleton.getInstance().constructor as new () => {
+    getStore(): CallState | undefined
+    run<T>(state: CallState, callback: () => T): T
+  }
+  const calls = new Storage()
+  const probe: CallState = { failed: 0 }
+  if (calls.run(probe, () => calls.getStore()) !== probe) return undefined
   return {
     onFailedAttempt: (error) => {
-      failed++
-      last = error
+      const state = calls.getStore()
+      if (state) {
+        state.failed++
+        state.last = error
+      }
       return decide(error)
     },
-    start: () => {
-      const before = failed
-      return (error) => {
-        const during = failed - before
-        // A request that was answered and then dropped mid-stream failed
-        // outside LangChain's retry, so it is one more than it reported.
-        return during > 0 && wraps(error, last) ? during : during + 1
+    begin: () => {
+      const state: CallState = { failed: 0 }
+      return {
+        run: (call) => calls.run(state, call),
+        attempts: (error) => {
+          // Either nothing was sent, or the first request was answered and then
+          // dropped mid-stream. LangChain reports neither, so neither is counted.
+          if (state.failed === 0) return undefined
+          // A later request that was answered and then dropped is one more.
+          return wraps(error, state.last) ? state.failed : state.failed + 1
+        },
       }
     },
   }
@@ -92,7 +122,16 @@ function wraps(error: unknown, inner: unknown): boolean {
   for (let depth = 0; depth < MAX_CAUSE_DEPTH; depth++) {
     if (current === inner) return true
     if (typeof current !== "object" || current === null) return false
-    current = (current as { cause?: unknown }).cause
+    current = causeOf(current)
   }
   return false
+}
+
+/** Never throws: this reads errors on their way to being rethrown. */
+function causeOf(error: object): unknown {
+  try {
+    return (error as { cause?: unknown }).cause
+  } catch {
+    return undefined
+  }
 }

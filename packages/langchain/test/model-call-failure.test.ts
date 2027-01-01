@@ -1,3 +1,4 @@
+import "@langchain/langgraph"
 import { AsyncCaller } from "@langchain/core/utils/async_caller"
 import { describe, expect, test } from "vitest"
 import {
@@ -49,31 +50,51 @@ describe("createModelRequestCounter", () => {
   const failWith = (shape: object) => async () => {
     throw Object.assign(new Error("failed"), shape)
   }
+  const caught = (promise: Promise<unknown>) => promise.catch((error: unknown) => error)
 
-  test("counts every request of a call that runs out of retries, per call", async () => {
+  test("counts each call's own requests, also when calls overlap", async () => {
     const { requests, caller } = counted(1)
-    for (let call = 0; call < 2; call++) {
-      const attempts = requests.start()
-      const error = await caller.call(failWith({ status: 503 })).catch((e: unknown) => e)
-      expect(attempts(new Error("wrapped", { cause: error }))).toBe(2)
+    const call = async (shape: object) => {
+      const count = requests.begin()
+      const error = await caught(count.run(() => caller.call(failWith(shape))))
+      return count.attempts(new Error("wrapped", { cause: error }))
     }
+    expect(
+      await Promise.all([call({ status: 503 }), call({ status: 401 }), call({ status: 503 })]),
+    ).toEqual([2, 1, 2])
+    expect(await call({ status: 503 })).toBe(2)
   })
 
-  test("keeps LangChain's fail-fast verdict", async () => {
-    const { requests, caller } = counted(3)
-    const attempts = requests.start()
-    const error = await caller.call(failWith({ status: 401 })).catch((e: unknown) => e)
-    expect(attempts(error)).toBe(1)
-  })
-
-  test("counts an answered request that then failed mid-stream", async () => {
+  test("counts a retried request that was answered and then failed mid-stream", async () => {
     const { requests, caller } = counted(1)
-    const attempts = requests.start()
+    const count = requests.begin()
     let sent = 0
-    await caller.call(async () => {
-      if (++sent === 1) throw Object.assign(new Error("failed"), { status: 503 })
+    await count.run(() =>
+      caller.call(async () => {
+        if (++sent === 1) throw Object.assign(new Error("failed"), { status: 503 })
+      }),
+    )
+    expect(count.attempts(new TypeError("terminated"))).toBe(2)
+  })
+
+  test("reports no count for an error raised before a request", async () => {
+    const { requests } = counted(1)
+    const count = requests.begin()
+    const error = await caught(count.run(failWith({})))
+    expect(count.attempts(error)).toBeUndefined()
+  })
+
+  test("survives an error whose cause cannot be read", async () => {
+    const { requests, caller } = counted(0)
+    const count = requests.begin()
+    await caught(count.run(() => caller.call(failWith({ status: 503 }))))
+    const hostile = Object.defineProperty(new Error("x"), "cause", {
+      get() {
+        throw new Error("no")
+      },
     })
-    expect(attempts(new TypeError("terminated"))).toBe(2)
+    expect(count.attempts(hostile)).toBe(2)
+    expect(modelCallFailure(hostile)).toBeUndefined()
   })
 
   test.each(["mistral", "ollama"])("does not count %s, which bypasses it", (provider) => {
