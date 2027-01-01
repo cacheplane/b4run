@@ -688,7 +688,7 @@ describe("b4 dev lifecycle", () => {
     }
   })
 
-  test.each(["file change", "SIGINT"])(
+  test.each(["file change", "SIGINT", "SIGINT during a restart"])(
     "keeps a thread usable when a %s stops the server during a tool",
     {
       timeout: 90_000,
@@ -769,6 +769,10 @@ describe("b4 dev lifecycle", () => {
         url = await dev.waitForNextReady(readyCount)
         expect(dev.stderr).not.toContain("Force-killed")
       } else {
+        if (cause === "SIGINT during a restart") {
+          await writeFile(routePath, agentRoute("Two."))
+          await dev.waitForLog(/Restarting B4.run dev server/)
+        }
         dev.child.kill("SIGINT")
         await dev.exitPromise
         url = await (await start()).waitForReady()

@@ -64,6 +64,9 @@ export async function startDevSession(options: {
 
 class InternalDevSession {
   private currentChild: SpawnedDevChild | null = null
+  // The child a restart is stopping. It is no longer current, but closing must
+  // wait for it: exiting first would cut off the record of how its Run ended.
+  private stopping: Promise<unknown> | undefined
   private readonly io: CommandIo
   private readonly onRunFinished: ((routeKind: RouteKind) => void) | undefined
   private readonly appRoot: string
@@ -140,6 +143,7 @@ class InternalDevSession {
       this.currentChild = null
       await child.stop(readDevShutdownTimeoutMs())
     }
+    await this.stopping
 
     this.resolveClosed()
   }
@@ -195,6 +199,7 @@ class InternalDevSession {
           continue
         }
 
+        if (this.closed) return
         if (this.pendingRestart) {
           currentReason = this.pendingRestartReason ?? currentReason
           continue
@@ -250,11 +255,15 @@ class InternalDevSession {
     if (this.currentChild) {
       const child = this.currentChild
       this.currentChild = null
-      const stopResult = await child.stop(readDevShutdownTimeoutMs())
+      const stopping = child.stop(readDevShutdownTimeoutMs())
+      this.stopping = stopping
+      const stopResult = await stopping
+      this.stopping = undefined
 
       if (stopResult.forced) {
         writeLine(this.io.stderr, "Force-killed stuck dev child")
       }
+      if (this.closed) return
     }
 
     const app = await validateWatchedAppRoot(this.appRoot)
