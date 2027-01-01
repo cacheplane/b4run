@@ -430,6 +430,8 @@ Discovery runs route middleware with `method: "GET"` and no body. `params` holds
 
 The stock `HttpAgent` does not read the Agent resource. `B4HttpAgent` from `@b4run/ag-ui/client` uses the configured AG-UI URL to find the corresponding Agent. Its `getCapabilities()` requests JSON with the same caller credentials and validates the Agent ID, version and native path. CopilotKit calls this method on each registered agent when it answers `/info`.
 
+From 1.82.0, CopilotKit adds its own `__copilotkitRequestId` to every run's `forwardedProps`, a key only its runtime reads. `B4HttpAgent` leaves it out. A stock `HttpAgent` sends it on, and the route refuses the run with `forwarded_props_not_allowed` unless `clientForwardedProps` allows that key.
+
 ```ts
 import { B4HttpAgent } from "@b4run/ag-ui/client"
 

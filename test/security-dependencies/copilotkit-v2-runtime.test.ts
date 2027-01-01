@@ -368,8 +368,11 @@ describe.each(routeCases)(
         context: [],
         forwardedProps: {},
       }
+      // CopilotKit's browser core adds this key to every run. A B4.run route
+      // refuses a key it does not allow, so it must not reach the server.
+      const sent = { ...input, forwardedProps: { __copilotkitRequestId: `${label}-request` } }
       const run = await routeModule(label).POST(
-        jsonRequest("http://b4.test/api/copilotkit/agent/default/run", input),
+        jsonRequest("http://b4.test/api/copilotkit/agent/default/run", sent),
       )
 
       expect(run.status).toBe(200)
@@ -411,6 +414,8 @@ describe.each(routeCases)(
           forwardedProps: {},
         },
       })
+      // `toMatchObject` above accepts extra keys.
+      expect(recordedRequests[0]).not.toHaveProperty("body.forwardedProps.__copilotkitRequestId")
     })
   },
 )

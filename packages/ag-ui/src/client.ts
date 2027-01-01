@@ -10,6 +10,13 @@ import { AgentCapabilitiesSchema } from "@ag-ui/core/schemas"
 const CAPABILITIES_TIMEOUT_MS = 10_000
 
 /**
+ * The `forwardedProps` key CopilotKit's browser core adds to every run from
+ * 1.82.0. Only CopilotKit's own runtime reads it, and B4.run refuses a key the
+ * route does not allow, so sending it on would fail every run.
+ */
+const COPILOTKIT_REQUEST_ID = "__copilotkitRequestId"
+
+/**
  * An AG-UI `HttpAgent` for a B4.run route that can also report what the route
  * honors. `getCapabilities()` reads the standard Agent resource for the native route, with the same headers and `fetch`, so a caller
  * that is allowed to run the route is the caller that sees its capabilities.
@@ -29,6 +36,9 @@ const CAPABILITIES_TIMEOUT_MS = 10_000
  * `responseSchema`, which B4.run binds on the route's root model as the
  * provider's structured output. The route must allow that key in
  * `server.agui.clientForwardedProps`.
+ *
+ * CopilotKit's own `__copilotkitRequestId` is left out of `forwardedProps`:
+ * a route refuses a key it does not allow. Every other key is sent as given.
  */
 export class B4HttpAgent extends HttpAgent {
   /** The JSON Schema every run asks the route's final answer to match, if any. */
@@ -72,14 +82,18 @@ export class B4HttpAgent extends HttpAgent {
 
   protected override requestInit(input: RunAgentInput): RequestInit {
     const init = super.requestInit(input)
-    if (this.responseSchema === undefined) return init
     const body = JSON.parse(String(init.body)) as Record<string, unknown>
-    const forwardedProps = isRecord(body.forwardedProps) ? body.forwardedProps : {}
+    const sent = isRecord(body.forwardedProps) ? body.forwardedProps : {}
+    if (this.responseSchema === undefined && !(COPILOTKIT_REQUEST_ID in sent)) return init
+    const { [COPILOTKIT_REQUEST_ID]: _requestId, ...forwardedProps } = sent
     return {
       ...init,
       body: JSON.stringify({
         ...body,
-        forwardedProps: { ...forwardedProps, responseSchema: this.responseSchema },
+        forwardedProps: {
+          ...forwardedProps,
+          ...(this.responseSchema !== undefined ? { responseSchema: this.responseSchema } : {}),
+        },
       }),
     }
   }
