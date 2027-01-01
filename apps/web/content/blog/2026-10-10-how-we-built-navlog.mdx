@@ -14,7 +14,7 @@ next:
 
 An agent can give you a good answer with one wrong number in it, and a better prompt won't rule that out. So in navlog, our flight planner, the model chooses what to look up, code computes the navlog's numbers, and a person approves the filing.
 
-Let's follow one flight from the request to the filed plan, and then see what happens when the model is too optimistic about the weather. The figures come from real runs of the example on **B4.run 0.15.19**. The model in them is a script, the weather is made up, and the clock is set to October 10. They don't show how well a live model plans.
+Let's follow one flight from the request to the filed plan, and then see what happens when the model is too optimistic about the weather. The figures come from real runs of the example as it is in the repository today, on the **B4.run 0.15.19** packages. The `navlog` template picks this up in the next release. The model in them is a script, the weather is made up, and the clock is set to October 10. They don't show how well a live model plans.
 
 You don't need to know how to fly. This works for any agent that looks things up, computes something that has to be right, and asks before it acts.
 
@@ -177,6 +177,12 @@ Scripting the model doesn't script the weather. By default those evals still ask
 
 **Navlogs are kept in memory.** They're gone when the server restarts, and a second server doesn't have them. The tool then asks for the navlog to be computed again. If you run more than one server, I'd keep them in your database.
 
+**The winds are a model's forecast.** They come from NOAA's Global Forecast System, at the nearest quarter-degree grid point and the nearest three-hour step. It isn't an aviation product, and it can be wrong when the wind is light and turning.
+
+A check made while building this compared it with the weather balloon launched at Minneapolis at 0000Z on January 1, 2027. At 3,000 feet the balloon measured 150° at 14 knots, and the model said 144° at 6. At 6,000 feet the balloon measured 75° at 6 knots, and the model said 291° at 9.
+
+**A route takes up to four points between its ends.** The approval card has to show the whole plan, and its title holds no more than that. A route with more points has to be planned as two flights.
+
 **The floor only knows its own rules.** It doesn't check runway length, crosswind or terrain, so a GO floor means none of its rules objected, not that the flight is safe.
 
 **The model still writes the prose.** A number in a sentence can differ from the sheet. When they disagree, the sheet is the one code computed.
@@ -191,7 +197,9 @@ The performance subagent also interpolates handbook figures itself. `computeNavl
 
 Let the model choose what to look up. Let code compute the navlog's numbers and raise a call that breaks its rules. Let a person approve the thing you can't take back.
 
-You can [try navlog](https://navlog-web.vercel.app) in the browser or read [its source](https://github.com/cacheplane/b4run/tree/main/examples/navlog). To start from your own copy:
+You can [try navlog](https://navlog-web.vercel.app) in the browser. To plan on live weather with your own copy, run [the example from the repository](https://github.com/cacheplane/b4run/tree/main/examples/navlog).
+
+The `navlog` template published with 0.15.19 can't do that. It reads the wind tables NOAA retired in November 2026, so it can't plan a flight on live weather until the next release. From that release on, this starts your own copy:
 
 ```bash
 npm create b4-app@latest my-navlog -- --template navlog
