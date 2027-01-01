@@ -56,8 +56,8 @@ The first run's five work orders were the point: each failure was a defect in th
 
 ## What it does not do yet
 
-- **No cost figures.** Model usage per work order is not yet collected into a ledger, so cost per accepted change, the program's own metric, is not measured. That is the next piece of work.
-- **One file in one package.** Every run so far allowed a single source file. Wider task classes are deliberately not claimed until measured.
+- **No cost per accepted change.** `pnpm factory ledger` reports the time, tokens and estimated cost of each work order, from a list-price table. The three runs above finished before it existed, so their tokens and cost read `n/a`, and the program's own metric isn't measured yet.
+- **Small fixes in one package.** Each merged fix changed one or two source files. Wider task classes are deliberately not claimed until measured.
 - **Issues written for it.** The three issues were written by someone who knew the shape the drafter expects. Intake on issues as users write them is untested.
 - **No authentication on the controller.** It is an HTTP app meant for loopback. Its workers, by contrast, admit only the controller's token.
 - **No merge.** The factory never marks a PR ready, merges, or pushes to its branch again. Merging is a person's act, by design.

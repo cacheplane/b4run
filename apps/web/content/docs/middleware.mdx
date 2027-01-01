@@ -54,7 +54,7 @@ Every middleware receives this argument. All values are pre-parsed:
 | `body` | `unknown` (optional) | Detached copy of the original parsed JSON envelope on POST execution requests. Absent on GET requests. Client-supplied values must be validated before use. |
 | `headers` | `Readonly<Record<string, string>>` | Lowercase keys (Node convention). Multi-value headers joined with `, `. |
 | `principal` | `B4Principal \| undefined` | The caller [`src/auth.ts`](/docs/access-control#authentication) resolved for this request; `undefined` without an auth file or for an anonymous request. Authorize against this, not `headers`. |
-| `params` | `Readonly<Record<string, string>>` | Dynamic segments from AG-UI input, for example `{ tenant: "acme" }` for `/hello/[tenant]`. Agent Protocol authorization passes `{}`. |
+| `params` | `Readonly<Record<string, string>>` | Empty (`{}`) on both Agent Protocol and AG-UI, even for a route like `/hello/[tenant]`. Derive the tenant from `principal`, or read it from `body` and validate it. |
 | `routeId` | `string` | E.g. `"/hello/[tenant]"`. |
 | `assistantId` | `string` | E.g. `"/hello/[tenant]#agent"`. |
 | `method` | `string` | HTTP verb of the incoming request, including reads and deletes. |
@@ -246,8 +246,9 @@ It returns one of three things:
   response, because it's already streaming with a `200`. The status is only
   useful in your own logs.
 
-A hook that throws also ends the run with a `RUN_ERROR` carrying the error's
-message.
+A hook that throws also ends the run with a `RUN_ERROR`. Its message is always
+`Run execution failed`, not the error's own. To send the client a message, return
+`reject()`.
 
 ### What the client sees
 
@@ -264,12 +265,31 @@ keeps the AG-UI event stream as it is and accepts some latency:
   call proves it wasn't the final message, so B4 releases it as soon as the
   tool call arrives. Tool frames and capability events (plans, subagent
   activity) are never held, so they can reach the client ahead of text the
-  model produced just before them.
+  model produced just before them. The hook never receives this earlier text,
+  so it isn't checked.
+- When a [`returnDirect`](/docs/tools#ending-the-run-from-a-tool)
+  tool ends the run, its result has already reached the client and the hook runs
+  with an empty `finalMessage`. Validate that answer inside the tool.
 - A run that parks on a human-in-the-loop interrupt does **not** run the hook.
   Its final message belongs to the resume that completes it, and the hook runs
   there.
 - Without `after`, B4.run leaves the run stream unwrapped, so an app that only
   defines `handle` emits the same events as before.
+
+### What the thread keeps
+
+`after` changes the streamed final message, not the saved conversation. When it
+replaces or rejects a message, the thread keeps the one the model wrote:
+
+- After a replacement, the model reads the original on later turns.
+- `GET /threads/:thread_id` returns the original in `messages`. After a
+  replacement, it returns the replacement too, as a separate message.
+- The `result` of a successful `RUN_FINISHED` event carries the thread's message
+  history, so it includes the original, both on the run that replaced it and on
+  later runs.
+
+Don't use `after` to redact a secret. Keep the secret out of the model's reach,
+for example by removing it from the tool result.
 
 `after` runs behind the same lazy `setup` as `handle`, and only after `handle`
 has allowed the request, so it can use a resource `setup` opened. Only the

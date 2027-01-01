@@ -47,7 +47,7 @@ export async function workflow(
   For an Agent Protocol run, send the same input in the body:
 
   ```json
-  { "route": "/hello/[tenant]#workflow", "input": { "tenant": "acme" } }
+  { "agent_id": "/hello/[tenant]#workflow", "input": { "tenant": "acme" } }
   ```
 
   B4.run fills route state from the input, never from a concrete path like `/hello/acme`.

@@ -302,8 +302,10 @@ checkpointer?: BaseCheckpointSaver
 ```
 
 Default: SQLite at `.b4/checkpoints.sqlite`. A checkpointer passed at boot wins,
-then this field, then the default. Checkpoints hold graph state. Thread
-metadata lives in `threadsStore`. Read [Persistence and
+then this field, then the default. `b4 run` without `--url` saves graph state
+here. The Node server opens it and checks it in `/readyz`, but saves the
+checkpoints of the threads it serves in [`runtimeStorage`](#runtimestorage).
+To move those, set `runtimeStorage`. Read [Persistence and
 Tenancy](/docs/persistence) before you share or delete state across replicas.
 
 ### `threadsStore`
@@ -313,9 +315,10 @@ threadsStore?: ThreadsStore
 ```
 
 Default: SQLite at `.b4/threads.sqlite`. A thread store passed at boot wins,
-then this field, then the default. It holds Agent Protocol thread metadata.
-Graph state lives in `checkpointer`, so configure both when replicas share
-threads. See [Persistence and Tenancy](/docs/persistence) for what each store
+then this field, then the default. The Node server opens it and checks it in
+`/readyz`, but the threads it serves live in [`runtimeStorage`](#runtimestorage),
+so set that field when replicas share threads. See [Persistence and
+Tenancy](/docs/persistence) for what each store
 holds and the order to delete in.
 
 ### `env`
@@ -866,15 +869,18 @@ pass by hand, and a store you supply must implement `prune` as well.
 
 ## Postgres backend
 
-Shared Postgres persistence takes three explicit entries: the checkpointer, the
-thread store and the permission store. Each holds different data with its own
-lifecycle. Install the package and the driver:
+Shared Postgres persistence on the Node server takes `runtimeStorage`, which
+holds threads, Runs and checkpoints, plus three explicit entries: the
+checkpointer, the thread store and the permission store. The server keeps no
+threads in the checkpointer or the thread store, but it opens both, and without
+these entries it creates local SQLite files for them. Install the package and
+the driver:
 
 ```bash
 npm install @b4run/postgres-storage pg
 ```
 
-Then wire all three to one pool:
+Then wire them to one pool:
 
 ```ts title="b4.config.ts"
 import { config } from "@b4run/cli"
@@ -882,7 +888,8 @@ import {
   createPostgresPermissionsStore,
   createPostgresThreadsStore,
   postgresCheckpointer,
-} from "@b4run/postgres-storage"
+  postgresRuntimeStorage,
+} from "@b4run/postgres-storage/node"
 import { Pool } from "pg"
 
 export const pool = new Pool({ connectionString: process.env.DATABASE_URL })
@@ -891,6 +898,7 @@ pool.on("error", (error) => {
 })
 
 export default config({
+  runtimeStorage: postgresRuntimeStorage({ pool }),
   checkpointer: postgresCheckpointer({ pool }),
   threadsStore: createPostgresThreadsStore({ pool }),
   permissions: {
@@ -901,9 +909,9 @@ export default config({
 
 Always attach an `error` listener to the pool. Your application owns the pool,
 so end it yourself once B4.run has stopped accepting and draining requests.
-The stores leave it open. Postgres shares durable rows between replicas, but it
-does not distribute active-run or cancel coordination between processes. Use
-sticky or thread-aware routing, or add your own distributed coordination.
+The stores leave it open. `postgresRuntimeStorage` also gives each Run one owner
+across replicas. Sharing rows through the checkpointer and thread store alone
+does not distribute active-run or cancel coordination between processes.
 
 See [Persistence and Tenancy](/docs/persistence) for migrations, lifecycle,
 retention and deletion, then [Production

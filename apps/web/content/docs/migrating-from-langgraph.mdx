@@ -190,7 +190,8 @@ import { allow, defineMiddleware, reject } from "@b4run/sdk"
 
 export default defineMiddleware(async (req) => {
   if (!req.headers["x-api-key"]) return reject(401, { error: "Missing x-api-key" })
-  return allow({ tenant: req.params.tenant ?? "public" })
+  const body = req.body as { input?: { tenant?: string } } | undefined
+  return allow({ tenant: body?.input?.tenant ?? "public" })
 })
 ```
 

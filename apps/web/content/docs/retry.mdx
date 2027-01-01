@@ -37,11 +37,20 @@ Two layers retry a model call, and both read `maxAttempts`.
 **These fail right away:**
 
 - A quota `429` (for example OpenAI's `insufficient_quota`). Waiting doesn't bring a quota back.
-- A `429` whose `Retry-After` is longer than 60 seconds. LangChain waits out a `Retry-After` of up to 60 seconds itself and hands back a longer one; B4.run won't wait more than 10 seconds, or send the call sooner than the provider asked, so the run fails at once. The provider's error keeps the wait in `retryAfterMs` (milliseconds), on the `cause` of the error the run ends with, for code that runs the agent in process. Over HTTP the client gets the error's message.
+- A `429` whose `Retry-After` is longer than 60 seconds. LangChain waits out a `Retry-After` of up to 60 seconds itself and hands back a longer one; B4.run won't wait more than 10 seconds, or send the call sooner than the provider asked, so the run fails at once. The provider's error keeps the wait in `retryAfterMs` (milliseconds), on the `cause` of the error the run ends with, for code that runs the agent in process. An HTTP client gets neither (see [What the client sees](#what-the-client-sees)).
 - An invalid API key, a model that doesn't exist, or a malformed request. LangChain doesn't retry `400` to `407`, `409` or `413`.
 - An aborted run.
 
 When a model call runs out of attempts, the run fails with that call's error.
+
+### What the client sees
+
+An HTTP client learns that the run failed, but not why. The provider's message stays out of the response:
+
+- **AG-UI:** the stream ends with `RUN_ERROR` and the message `Run execution failed`.
+- **Agent Protocol:** `runs/wait` and `runs/stream` return the run with status `error` and `metadata.b4.reason` set to `execution_error`. The HTTP status is still `200`, so check the run's status.
+
+To read the provider's message, run the route in process with `b4 run`, without `--url`. It prints the message in `error.message`.
 
 ## Backoff
 
@@ -68,7 +77,7 @@ With the defaults (3 attempts, 1s base), a model call that keeps hitting capacit
 
 Every retry happens before the model's response starts. A failed request never produced a token, so sending it again can't repeat anything the client has seen.
 
-A response that fails partway through, after some of it has streamed, isn't retried. The client already has the first part, and resending the call would show it twice. The error comes through the stream. If partial output is no use to you, retry the run from your client.
+A response that fails partway through, after some of it has streamed, isn't retried. The client already has the first part, and resending the call would show it twice. The run ends with an error, as [above](#what-the-client-sees). If partial output is no use to you, retry the run from your client.
 
 Each model call in a tool loop is retried on its own. If the third model call of a run hits a rate limit, only that call is sent again: the earlier model calls and the tools they called don't run again.
 
@@ -108,7 +117,7 @@ export default agent({
 ## Limits
 
 - **Only the model call is retried, never the run.** An error outside a model call fails the turn, even a temporary one: for example, a checkpointer connection reset before the first event. Nothing sends the turn again; retry it from your client.
-- **A response that drops mid-stream isn't retried.** Once part of a response has streamed, the error comes through the stream (see [Streaming behavior](#streaming-behavior)).
+- **A response that drops mid-stream isn't retried.** Once part of a response has streamed, the run ends with an error (see [Streaming behavior](#streaming-behavior)).
 - **The attempt budget is per layer.** Each of B4.run's attempts is one LangChain request with its own `maxRetries`. A call whose failures mix server errors and capacity rate limits can make up to `maxAttempts²` requests before it fails.
 - **Ollama isn't retried by LangChain.** `ChatOllama` sends its chat requests without LangChain's retry layer, so its `maxRetries` has no effect and server and network errors on the `ollama` provider fail the call at once.
 - **Your own model instance keeps its own settings.** `retry` applies to the chat model B4.run builds from `agent()`. A route that exports a LangChain runnable you built, with a model you constructed yourself, uses that model's `maxRetries` (LangChain's default is 6); B4.run's capacity rate-limit retry doesn't apply to it. A runnable that streams is never re-run. One with only `invoke` (no `streamEvents`) is still re-run whole by a legacy fallback, up to 3 times, when its error message looks transient (a `429`, a `5xx`, a timeout or a network error).

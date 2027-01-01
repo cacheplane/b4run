@@ -103,7 +103,7 @@ The Node runtime can use local `.b4` stores and filesystem-backed capabilities, 
 
 - `.b4` inside a container stays local to that container, unless the deployment mounts durable storage there or swaps in shared stores.
 - Sandbox workspaces follow the selected sandbox provider's volume lifecycle.
-- Shared Postgres checkpoints, threads and permissions leave long-term memory and workspace files local. Those need their own shared stores.
+- Shared Postgres threads, checkpoints and permissions ([`runtimeStorage`](/docs/configuration#runtimestorage) and `permissions.store`) leave long-term memory and workspace files local. Those need their own shared stores.
 
 Choose those stores in [Persistence and Tenancy](/docs/persistence), and coordinate replicas as described in [Production Topology](/docs/production-topology).
 

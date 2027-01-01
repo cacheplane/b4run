@@ -142,9 +142,9 @@ No orchestrator RoleBinding is needed in this mode, because the app never calls 
 
 ## Replicas and run coordination
 
-Postgres can provide shared durable stores for checkpoints, thread metadata and permission decisions. Long-term memory is configured separately. Even with all of those shared, the one-run-per-thread gate and the cancellation registry stay process-local.
+Postgres can provide shared durable stores for threads, checkpoints and permission decisions. On the Node image, set [`runtimeStorage`](/docs/configuration#runtimestorage) to `postgresRuntimeStorage` for threads, Runs and checkpoints. It also gives each Run one owner across replicas. Long-term memory is configured separately.
 
-So more than one replica requires guaranteed thread-aware routing to one owning process, or distributed per-thread serialization plus cancel routing. An HPA changes the replica count and a PodDisruptionBudget limits disruption. Neither one coordinates B4.run runs or sends a cancel request to the right process. Keep the one-replica default until you have that coordination.
+Without shared runtime storage, more than one replica requires guaranteed thread-aware routing to one owning process, or distributed per-thread serialization plus cancel routing. An HPA changes the replica count and a PodDisruptionBudget limits disruption. Neither one coordinates B4.run runs or sends a cancel request to the right process. Keep the one-replica default until you have that coordination.
 
 See [Production Topology](/docs/production-topology) for request routing, cancellation and failure-mode design.
 

@@ -52,14 +52,14 @@
       "recordDigest": "865d1dd8d9c678e300f09cda92651d802decae6dbd007bb7d8649fddee6a69d2"
     },
     "/docs/ag-ui": {
-      "lastModified": "2026-12-29T16:12:51.000Z",
-      "sourceDigest": "af6ce428299455fed75d2bc23ff7d7097e7f08cf360b28a0ef1e6d844b5085d1",
-      "recordDigest": "2197124ae86d593c44fc51f82f571c574b3f5c942fea9f6fc6243b4ea45db80a"
+      "lastModified": "2027-01-01T05:54:37.000Z",
+      "sourceDigest": "97e25c716f42965d6971b1564aa2e34df7e51f361870e6e12dcc0c5a9eeab25a",
+      "recordDigest": "8225c29a9af3fee187c6a4d42192760f5f2a1d0bb7a2c0f8a8e361c942b7fb57"
     },
     "/docs/agents": {
-      "lastModified": "2026-12-30T20:02:46.000Z",
-      "sourceDigest": "617bb488b7d811e7684a90af4dfbf92f6e13143e1587acada7eb29a8286eee42",
-      "recordDigest": "c1c4cc6dfe5746e47e72cda3391a4169f05fbddfdb316d78e395aaca877b8b5a"
+      "lastModified": "2027-01-01T05:54:37.000Z",
+      "sourceDigest": "1742e758963265de6a03a381f3aa3e10810dcf924652e481ea13d0236f680b13",
+      "recordDigest": "0c73abe840f07c62e3ea139b12a561f2c2be8d09615ce8a7234ae6bd4f082b1c"
     },
     "/docs/api": {
       "lastModified": "2026-12-30T20:05:08.000Z",
@@ -8392,14 +8392,14 @@
       "recordDigest": "fbd8a797655a538b9b346d8599f16e88a7764828f45b2628a910f2df1f1e2a53"
     },
     "/docs/cli": {
-      "lastModified": "2026-12-27T17:21:52.000Z",
-      "sourceDigest": "32a82a6ee1d19fb43da9afc6b7b1a91ac7ac3488588c1a52c64f26766db6c7c0",
-      "recordDigest": "6feed48095bc3480338240f971ac8620bb877eafd6d0b7dced4c897b9f5dc46e"
+      "lastModified": "2027-01-01T05:54:37.000Z",
+      "sourceDigest": "88de590950b5f68db9e06fc8de7b42a936206fb2221adff6d4cb075cd9421f76",
+      "recordDigest": "e21ea81c5bc4bee00aba07756053113951624131225cd3ec18c43a47dcbc0ca1"
     },
     "/docs/configuration": {
-      "lastModified": "2026-12-31T17:56:34.000Z",
-      "sourceDigest": "af8fcc98b374da695faede2c289a81011dd880c97dcb1cc10ecb229c3c806f85",
-      "recordDigest": "2a623d505d57c96f7b30fd9211b27ebc0876517452f446956f863c160ef6850a"
+      "lastModified": "2027-01-01T05:54:37.000Z",
+      "sourceDigest": "8521c9c1ccfe46cc1ec9cdff9692058d1a229035a47d2046e78a818f7dbc3362",
+      "recordDigest": "6d75d266444ab6845635bf213568e63bc48016e72ab51a2702d56257079307c2"
     },
     "/docs/context-management": {
       "lastModified": "2026-10-20T19:28:17.000Z",
@@ -8417,9 +8417,9 @@
       "recordDigest": "9ea11f99422da4dd18d3574c738a6a4caf48bc7672c1c75d3a920ba85717d9d2"
     },
     "/docs/deployment/kubernetes": {
-      "lastModified": "2026-12-14T04:28:02.561Z",
-      "sourceDigest": "7e60912d9f66ad16a582d3c5203a329439764721bd2c5cfccf34b3c7b2527b0a",
-      "recordDigest": "2fc9d0628ba2c6db0da10d7b2e6bd375d40142a4c7a4faac6de596f9ba8d01c5"
+      "lastModified": "2027-01-01T05:54:37.000Z",
+      "sourceDigest": "03d62eeeacec280442255ac409cf42879270401e666cc7f258a2cb15eefdb2e0",
+      "recordDigest": "10527e28a0db123488c2078dc226314a6e52e7637297ce85f8ba2654df3d6c8f"
     },
     "/docs/deployment/langsmith": {
       "lastModified": "2026-10-08T20:51:05.000Z",
@@ -8427,9 +8427,9 @@
       "recordDigest": "b9b51161c8b999cf462657ee6146df8d0c98aa959dea2e2fc2e3ec6551be81e6"
     },
     "/docs/deployment/node": {
-      "lastModified": "2026-12-14T23:40:25.000Z",
-      "sourceDigest": "2661fd5be4d4c69fca40d5b599d11ee7a861900757e98ce9d6a0f0df32573fc2",
-      "recordDigest": "c6d50aaf28e173aa005058c46ce331bb32a3b35de885d08e1e28fb14c5bbd7f2"
+      "lastModified": "2027-01-01T05:54:37.000Z",
+      "sourceDigest": "24e9a2f178b4783b9f684e7d1678480735946e0e5f92ee52f544791767967ee2",
+      "recordDigest": "f331c2844a52761f2ab5a8fed1751b689127f149e0c1b45f4de4c3e24a8d1ce2"
     },
     "/docs/deployment/vercel": {
       "lastModified": "2026-12-13T23:12:10.039Z",
@@ -8437,14 +8437,14 @@
       "recordDigest": "26d40315e2fdeef2f34a5f5e356391b1d4ded44c1262b79f452c412e9e3ed3e6"
     },
     "/docs/dev-server": {
-      "lastModified": "2026-09-23T06:30:00.000Z",
-      "sourceDigest": "8fc45af91af1e1b79e8d48f8cc214247fe054af581d80985983000f80a69da93",
-      "recordDigest": "80c35fa2ed1ac036a6f052d0349a5bb13570467c95423908aff1f3e1b7871126"
+      "lastModified": "2027-01-01T05:54:37.000Z",
+      "sourceDigest": "14624cb225348ed1ea106af72257c1b04bf4ff365592728d21066a62f73152c4",
+      "recordDigest": "c587a52dd4e2091f53084a41cdf6b5dc8cf6811564a37dc71b9bc0c42ef0c022"
     },
     "/docs/dev-server/agent-protocol": {
-      "lastModified": "2026-12-24T21:25:52.000Z",
-      "sourceDigest": "bda9dc050bab978668c909f4f0e2c76b2f1b71060a0a0b5f37ea6e4001cea994",
-      "recordDigest": "bc2338a678499c72f73cc71e0057eeacfceb838a4eea062a51e3e3ce5d25699b"
+      "lastModified": "2027-01-01T05:54:37.000Z",
+      "sourceDigest": "4eb775d922e7169886f8146be44fa04e907664ede92bad349f2889f323122634",
+      "recordDigest": "4f729475566b66e81a49460f7a95467db7743fc118283e88f89311328358eaec"
     },
     "/docs/embedding": {
       "lastModified": "2026-12-14T23:40:25.000Z",
@@ -8507,19 +8507,19 @@
       "recordDigest": "7695d966b9d7f333aa1264bb856e1f478bf6c992c2b289d1a12878fac1a47b17"
     },
     "/docs/mental-model": {
-      "lastModified": "2026-12-13T23:12:10.039Z",
-      "sourceDigest": "7872673342030c28551122cfc44c1c9c9e67f4f86a1fc6ccf2c4bc8b5e7ef010",
-      "recordDigest": "0d79f3b9695ee203e5a4afe6922b87b8cd4f8a3900b0ae6253a03f5d66980bcb"
+      "lastModified": "2027-01-01T05:54:37.000Z",
+      "sourceDigest": "77c9b2c73092504810215d25f395bbb5053abd75d3e962ca491d643a896ca427",
+      "recordDigest": "c24306b7d11b086677a3c7451e726a9ebb4fbb93095cf117afb94e30fdddc90d"
     },
     "/docs/middleware": {
-      "lastModified": "2026-12-14T23:40:25.000Z",
-      "sourceDigest": "c1f8caaa6c9eaa3e483030d351c9e54ac93ae569da8e8551a45f823a42bf3281",
-      "recordDigest": "204b74a2c6a1d16f84bdb65a749bbf1fc7c9af50bae9ecc827b05686088d350f"
+      "lastModified": "2027-01-01T05:56:42.000Z",
+      "sourceDigest": "43e4f056112ec31ddad9b10177c6206d7f49d8996d8adedbda37b33e754c9769",
+      "recordDigest": "c78bed7eae36f2d19002c9a194ab5278fec52492a89c30997205dd55b31b577a"
     },
     "/docs/migrating-from-langgraph": {
-      "lastModified": "2026-09-23T17:27:43.000Z",
-      "sourceDigest": "2432bc463e71df6851a6f2b3a44ffa9b099c62f946c9f0b68c3ad9a437236722",
-      "recordDigest": "d9cabecffe800835a812af2abeac61a9d8ff2d63da3b08052e5108f3e9e6129c"
+      "lastModified": "2027-01-01T05:54:37.000Z",
+      "sourceDigest": "93b40149d39c44f23625191815b358e69e1bdb73b3ade0c8d2926d403deec977",
+      "recordDigest": "6b5304dda3ae9944862529b94e882e07fa89a5a929ab63bacae5dab99993eac1"
     },
     "/docs/observability": {
       "lastModified": "2026-09-23T06:30:00.000Z",
@@ -8532,9 +8532,9 @@
       "recordDigest": "03ca0c7b90df33da7609d0bc4ac2ec1510ffb5eec71f138f2b41f732070625b5"
     },
     "/docs/persistence": {
-      "lastModified": "2026-12-14T23:40:25.000Z",
-      "sourceDigest": "be253715af65e8f7dbedc20e0912ee912accae08209e67b146deb09d9cd9aa2d",
-      "recordDigest": "9530f7d7c6787064f6ab53a3c8a57b50a7bb0bf7c302fe423122f64c313d7557"
+      "lastModified": "2027-01-01T05:54:37.000Z",
+      "sourceDigest": "c50e1488c990e5808e830cd0fb91bd08f328162d0644cf309efef42f066724e9",
+      "recordDigest": "aa95af08339d6656e0298fb39f9e482cb4d7c53055732a7b1ea57d0c7c3c4fca"
     },
     "/docs/planning": {
       "lastModified": "2026-12-13T23:12:10.039Z",
@@ -8542,9 +8542,9 @@
       "recordDigest": "6317550cdb690a758aa9fbe33b6185273090a842caa3716a1880dc9d0c7086a9"
     },
     "/docs/production-topology": {
-      "lastModified": "2026-12-14T04:30:01.864Z",
-      "sourceDigest": "bbfb4e34d1fcbee5a87f8343c9eb224e808da2db9a637498d0232d2a8898f017",
-      "recordDigest": "d9116550218bda19a910551fee2e46e078570f12abf17dd4cc9bf1d78382c352"
+      "lastModified": "2027-01-01T05:54:37.000Z",
+      "sourceDigest": "7fa08df915582f9ac652ac51f4c9c01518ab8e29ba33b8317990a88c7a0cf6ff",
+      "recordDigest": "09e1a9f8f4d3779a11bfddb6d08eabd3d42d98c121a0285a0429fa9fa079980b"
     },
     "/docs/reasoning-effort": {
       "lastModified": "2026-12-24T06:08:09.000Z",
@@ -8572,9 +8572,9 @@
       "recordDigest": "43f805eaa1297bc0b6450203cf0f3a1d05ba9888530761e11950c6e9538c04b5"
     },
     "/docs/recipes/flight-planner": {
-      "lastModified": "2026-12-24T06:08:09.000Z",
-      "sourceDigest": "2d6f72490af3778f1bf472020aa7f981228f98367190d509e9287083f515d989",
-      "recordDigest": "3d40849f1f56fde8e399478fd876ec4d705cc403b0e10b82ce51f8490ea3988d"
+      "lastModified": "2027-01-01T05:54:37.000Z",
+      "sourceDigest": "87971690f12ed6889d8f5e13c2fc0abc7498663bc3c1aa3cdb4aadea42e25e41",
+      "recordDigest": "ed6e2c5b62f329601484d0fa4084c50c15fea23421d06808d871b1452c795ee8"
     },
     "/docs/recipes/flight-planner-web-ui": {
       "lastModified": "2026-12-24T06:08:09.000Z",
@@ -8587,14 +8587,14 @@
       "recordDigest": "49ea36dc3779cf493288dee58673efc273d09859ed737096ba919ae3c0f89525"
     },
     "/docs/recipes/retry-flaky-tools": {
-      "lastModified": "2026-12-24T06:08:09.000Z",
-      "sourceDigest": "8efad0fbf332818414b54ddab5ed7ce28cb72c88ecc798e2f516271197c08d25",
-      "recordDigest": "07c0ef973e22a03ba6db95f55b74bc447387ede37a1f0dfbf326b8368455bb82"
+      "lastModified": "2027-01-01T05:54:37.000Z",
+      "sourceDigest": "34e2d07e763b1f37da2d7f8f9421645f1c6adaaa5209d78ef95c7abaeb4911e8",
+      "recordDigest": "c1aeecf31aaf9a53e906d8243745f6dc415c8c8b57f6143bcf4c95bae32b5757"
     },
     "/docs/recipes/software-factory": {
-      "lastModified": "2026-10-21T23:29:31.000Z",
-      "sourceDigest": "3aa1ac7cbfeb2a5a8d5280471353fedac0e8e670d490e2057726334e0297a998",
-      "recordDigest": "80f8430b0541ebd5be4129a55661b8ae676da90f8a93953b06b776b0eb44df6a"
+      "lastModified": "2027-01-01T05:54:37.000Z",
+      "sourceDigest": "f7b15b7611ffbee12576d6c87d6ede80450c75f881379430276f0504cc185951",
+      "recordDigest": "76ff46275f05d60888cf793fe75691eb04200c43fecfccf69f07b56344572870"
     },
     "/docs/recipes/stream-output": {
       "lastModified": "2026-12-13T23:12:10.039Z",
@@ -8602,14 +8602,14 @@
       "recordDigest": "c9424275e0b7f2e21dba7f7883aa04395cfd0ebe22de6112adbd2b03930bde54"
     },
     "/docs/recipes/typed-state": {
-      "lastModified": "2026-09-23T06:30:00.000Z",
-      "sourceDigest": "5605eedec1b74b9d584a0c5f58b3f1214b3e5379de6529d170e8d376fde93fd2",
-      "recordDigest": "7213f8193a7ff62fdf1a1af9c52fc9a29e359a27457d4a90991573392aad4d2d"
+      "lastModified": "2027-01-01T05:54:37.000Z",
+      "sourceDigest": "3de6f1efacc13c28d4feb33069fedbd78c3d5afaf45719eba9dafec154f805b5",
+      "recordDigest": "df590e754cebfab2f7cfaa3bd610430f824449e293044116ca724152cbab7bd7"
     },
     "/docs/retry": {
-      "lastModified": "2026-12-24T06:08:09.000Z",
-      "sourceDigest": "85a67e94058ea5d45f8986cd252ac2c1fbf7d0c242ee7291fb6ecd2384ca72f3",
-      "recordDigest": "92f66eb49d73bc9921b6edfa8420b8899e989ef41c0b9ff990e7ac684b68023c"
+      "lastModified": "2027-01-01T05:54:37.000Z",
+      "sourceDigest": "3e64d3f627b9b3f4bd0e2cee89a272a759bf022edfa45fe32d5eec2cc789a118",
+      "recordDigest": "74360cc7a580e6ae89ad508299aee91078b58d6f4354322621101c5a4caa361b"
     },
     "/docs/routes": {
       "lastModified": "2026-09-23T06:30:00.000Z",
@@ -8637,9 +8637,9 @@
       "recordDigest": "85376ce6b1cf33c842cc5e7aa8a134e73c3d34e364952901650eaf259a748ecb"
     },
     "/docs/state": {
-      "lastModified": "2026-09-23T06:30:00.000Z",
-      "sourceDigest": "df6e3030d98bf9e0f127188b7e8e146895d1a5b040923ad1836fd4343c89bd93",
-      "recordDigest": "8f087ea6d2a76f23b1fee97692728607f005300d5f61a43395611bb4865fd27b"
+      "lastModified": "2027-01-01T05:54:37.000Z",
+      "sourceDigest": "7e8fc2db51dc825d60e4a33f1a5e1a103b63ab3ef5aab989842dcc3c8918af7f",
+      "recordDigest": "6f60e92a43e692d88517ba4466395d61d65140954d25aabd3161543bc7f25617"
     },
     "/docs/subagents": {
       "lastModified": "2026-12-24T06:08:09.000Z",
@@ -8672,9 +8672,9 @@
       "recordDigest": "dbf9cf90ff3d362f0bd418fe73c7207391b3432b7a5c28eaa822e12f090588a3"
     },
     "/docs/tools": {
-      "lastModified": "2026-12-24T06:08:09.000Z",
-      "sourceDigest": "85709b8a82e520df4e76851a3740ffcac55ec1ad468f3cb6a2353c9bc048a013",
-      "recordDigest": "cedaf559b72953a746d6394110438d48f22535e38e03904f91edfdd81f61913f"
+      "lastModified": "2027-01-01T05:54:37.000Z",
+      "sourceDigest": "d1ae4432d0070303d192426c80d8b30efbae200cdf7cfb4aa065c158e815930f",
+      "recordDigest": "3a2217ecfce8e424166a1efaaaea7807a8f1b278c816c04b11d169e9f995a0e2"
     },
     "/docs/troubleshooting": {
       "lastModified": "2026-12-13T23:12:10.039Z",
@@ -8682,9 +8682,9 @@
       "recordDigest": "512b9ee9cc8608d847f6f57c4a5b3e4abec007e1f73cb52f9ac84a729d8c92b1"
     },
     "/docs/upgrading": {
-      "lastModified": "2026-12-14T23:40:25.000Z",
-      "sourceDigest": "2623e534415d82971af63a6dc0c261435000f20730cff0e781735e7849b4f76a",
-      "recordDigest": "04149cf389213b0302129dee2c64fde4010d163b41cbae0c8752217352c9c342"
+      "lastModified": "2027-01-01T05:54:37.000Z",
+      "sourceDigest": "1f0659294ab40087a24864f72af3af3c8d5f81d5ce9560ae489ea189c9bb3a8e",
+      "recordDigest": "a065a82ca6f28c56eae4fd58fefaa136ec41efba987f0618b44804293aa6acb4"
     },
     "/docs/workspace": {
       "lastModified": "2026-10-08T23:13:19.000Z",
