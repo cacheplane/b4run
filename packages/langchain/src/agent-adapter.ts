@@ -1852,12 +1852,19 @@ export async function* streamAgent(options: AgentOptions): AsyncGenerator<AgentS
   }
 }
 
+/** A graph with a checkpointer, also inside `withRetry`, `withFallbacks` or `pipe`. */
 function savesOwnState(entry: unknown): boolean {
+  if (typeof entry !== "object" || entry === null) return false
   const graph = entry as {
     readonly checkpointer?: unknown
     readonly config?: { readonly configurable?: Readonly<Record<string, unknown>> }
+    readonly bound?: unknown
+    readonly runnable?: unknown
+    readonly fallbacks?: unknown
+    readonly steps?: unknown
   }
-  return !!(graph.checkpointer || graph.config?.configurable?.__pregel_checkpointer)
+  if (graph.checkpointer || graph.config?.configurable?.__pregel_checkpointer) return true
+  return [graph.bound, graph.runnable, graph.fallbacks, graph.steps].flat().some(savesOwnState)
 }
 
 function prepareAgentCall(options: AgentOptions): {

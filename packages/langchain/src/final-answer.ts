@@ -6,12 +6,14 @@ import { AIMessage, type BaseMessage, isAIMessage } from "@langchain/core/messag
  * `returnDirect` tool ended the run. `undefined` keeps the answer as written;
  * otherwise `text` is saved in its place as message `id`, and `""` saves no text.
  *
- * `authored` is passed for an answer the route's own graph or function wrote.
- * Its id is the author's, so a changed answer keeps it.
+ * `source` is passed for a route's own graph or function. For an answer it
+ * wrote, that is the message's id, which a changed answer keeps. `unanswered`
+ * says its messages ended on someone else's, so what it streamed, if anything,
+ * is the answer.
  */
 export type FinalizeAnswer = (
   text: string,
-  authored?: { readonly id?: string },
+  source?: { readonly id?: string } | { readonly unanswered: true },
 ) => Promise<{ readonly id: string; readonly text: string } | undefined>
 
 /** Marks an answer that was replaced by nothing, so the model is not sent an empty turn. */
@@ -97,15 +99,21 @@ export interface AnswerChange {
 
 /**
  * Ask about the answer an authored graph or function ended on: its last
- * message, when that is the assistant's. `undefined` leaves the messages as
- * they are.
+ * message, when that is the assistant's. One that calls tools is a step, as on
+ * an `agent()` route: it is kept whole, and an answer is added after it.
+ * `undefined` leaves the messages as they are.
  */
 export async function decideAuthoredAnswer(
   messages: readonly unknown[],
   finalize: FinalizeAnswer,
 ): Promise<AnswerChange | undefined> {
-  const original = readAssistantMessage(messages.at(-1))
-  const answer = await finalize(original?.text ?? "", original?.id ? { id: original.id } : {})
+  const last = readAssistantMessage(messages.at(-1))
+  const original = last?.callsTools ? undefined : last
+  const answer = await (original
+    ? finalize(original.text, original.id ? { id: original.id } : {})
+    : last
+      ? finalize("")
+      : finalize("", { unanswered: true }))
   if (!answer || (!original && answer.text === "")) return undefined
   return original
     ? { original, message: original.withText(answer.id, answer.text) }

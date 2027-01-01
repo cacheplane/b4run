@@ -1,4 +1,5 @@
 import { AIMessage, HumanMessage } from "@langchain/core/messages"
+import { type Runnable, RunnableLambda } from "@langchain/core/runnables"
 import { MemorySaver, MessagesAnnotation, StateGraph } from "@langchain/langgraph"
 import { expect, test, vi } from "vitest"
 import { executeAgent } from "../src/agent-adapter.ts"
@@ -8,8 +9,8 @@ import {
   readAssistantMessage,
 } from "../src/final-answer.ts"
 
-const replace: FinalizeAnswer = async (_text, authored) => ({
-  id: authored?.id ?? "new",
+const replace: FinalizeAnswer = async (_text, source) => ({
+  id: (source && "id" in source && source.id) || "new",
   text: "changed",
 })
 
@@ -41,6 +42,20 @@ test("adds an answer after another message, and leaves output without messages a
   expect(ask).not.toHaveBeenCalled()
 })
 
+test("asks with no text, and adds after, when the last message calls tools", async () => {
+  const call = new AIMessage({
+    content: "calling",
+    tool_calls: [{ name: "x", args: {}, id: "c1" }],
+  })
+  const ask = vi.fn(replace)
+  const { messages } = (await finalizeAuthoredOutput({ messages: [call] }, ask)) as {
+    messages: unknown[]
+  }
+  expect(ask.mock.calls).toEqual([[""]])
+  expect(messages[0]).toBe(call)
+  expect(readAssistantMessage(messages[1])?.text).toBe("changed")
+})
+
 test("asks about an authored graph's answer only when it saves no state of its own", async () => {
   const graph = new StateGraph(MessagesAnnotation)
     .addNode("answer", () => ({ messages: [new AIMessage("original")] }))
@@ -64,4 +79,12 @@ test("asks about an authored graph's answer only when it saves no state of its o
   expect(await run(graph.compile({ checkpointer: saver }))).toBe("original")
   const bound = graph.compile().withConfig({ configurable: { __pregel_checkpointer: saver } })
   expect(await run(bound)).toBe("original")
+  // Wrapped, its storage still keeps the original, so the output has to as well.
+  const own = graph.compile({ checkpointer: saver }) as unknown as Runnable
+  expect(await run(own.withRetry())).toBe("original")
+  expect(await run(own.withFallbacks([own]))).toBe("original")
+  expect(await run(RunnableLambda.from((input) => input).pipe(own))).toBe(
+    "original",
+  )
+  expect(await run(graph.compile().withRetry())).toBe("changed")
 })
