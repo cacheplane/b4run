@@ -1,7 +1,24 @@
-import type { MemoryWritesMode, RouteManifest } from "@b4run/core"
-import { BUILT_IN_TOOL_NAMES, CLIENT_TOOL_PREFIX, impliedToolDenials } from "@b4run/core"
+import { existsSync } from "node:fs"
+import { join } from "node:path"
+import type {
+  B4Config,
+  CapabilityMarkerContext,
+  MemoryWritesMode,
+  RouteDefinition,
+  RouteManifest,
+} from "@b4run/core"
+import {
+  BUILT_IN_TOOL_NAMES,
+  CLIENT_TOOL_PREFIX,
+  createPlanningMarker,
+  createSkillsMarker,
+  impliedToolDenials,
+  resolveToolScope,
+} from "@b4run/core"
+import { nodeMarkerFs } from "@b4run/core/node"
 import { type ApproveEntry, isB4Agent, normalizeApproveEntries } from "@b4run/sdk"
 
+import { exemptToolSet } from "./execute-route-core.js"
 import { type NormalizedRouteModule, normalizeRouteModule } from "./load-route-kind.js"
 import { discoverToolDefinitions } from "./tool-discovery.js"
 
@@ -34,6 +51,7 @@ function isSubagentRoute(routeDir: string): boolean {
 }
 
 interface Deps {
+  /** The agent's `tools`, `{}` when it sets none, undefined when the route is not an `agent()`. */
   loadScope: (entryFile: string, appRoot: string) => Promise<ToolScopeShape | undefined>
   routeLocalToolNames: (appRoot: string, routeDir: string) => Promise<readonly string[]>
 }
@@ -48,7 +66,7 @@ const defaultDeps: Deps = {
     }
     if (!isB4Agent(normalized.entry)) return undefined
     const entry = normalized.entry as { tools?: ToolScopeShape }
-    return entry.tools
+    return entry.tools ?? {}
   },
   routeLocalToolNames: async (appRoot, routeDir) => {
     const defs = await discoverToolDefinitions({ appRoot, routeDir })
@@ -56,10 +74,80 @@ const defaultDeps: Deps = {
   },
 }
 
+/**
+ * Warn when a route's files or results need a built-in tool its scope
+ * withholds. Nothing fails at run time: the agent just never hears about its
+ * skills, sees its plan as read-only, or gets only the preview of a long result.
+ */
+async function collectWithheldToolWarnings(args: {
+  readonly appRoot: string
+  readonly localToolNames: readonly string[]
+  readonly manifest: RouteManifest
+  readonly route: RouteDefinition
+  readonly scope: ToolScopeShape
+  readonly toolOutput: B4Config["toolOutput"]
+}): Promise<readonly string[]> {
+  const { appRoot, localToolNames, manifest, route, scope, toolOutput } = args
+  const local = new Set(localToolNames)
+  const builtIns = BUILT_IN_TOOL_NAMES.filter((name) => !local.has(name))
+  const known = (name: string) => local.has(name) || builtIns.includes(name)
+  // The runtime's own rule. Unknown names are reported as errors separately.
+  const kept = resolveToolScope(
+    [
+      ...localToolNames.map((name) => ({ name, origin: "authored" as const })),
+      ...builtIns.map((name) => ({ name, origin: "capability" as const })),
+    ],
+    { allow: (scope.allow ?? []).filter(known), deny: (scope.deny ?? []).filter(known) },
+    { isSubagent: isSubagentRoute(route.routeDir), routeId: route.id },
+  )
+  const howToKeep = (name: string) =>
+    scope.deny?.includes(name) ? `Remove "${name}" from tools.deny` : `Add "${name}" to tools.allow`
+
+  const context: CapabilityMarkerContext = {
+    appRoot,
+    descriptor: undefined,
+    markerFs: nodeMarkerFs,
+    routeManifest: manifest,
+  }
+  const warnings: string[] = []
+  if (!kept.has("readSkill") && (await createSkillsMarker().detect(route.routeDir, context))) {
+    warnings.push(
+      `⚠ ${route.pathname}: has skills/, but this agent doesn't have the "readSkill" tool, ` +
+        `so it is never told about its skills. ${howToKeep("readSkill")} to let it use them.`,
+    )
+  }
+  if (!kept.has("writeTodos") && (await createPlanningMarker().detect(route.routeDir, context))) {
+    warnings.push(
+      `ℹ ${route.pathname}: the plan is read-only for this agent, because it doesn't have the ` +
+        `"writeTodos" tool. ${howToKeep("writeTodos")} to let it update plan.md's list.`,
+    )
+  }
+  // Offloading is on whenever the app has a workspace/ directory. Of the
+  // built-in tools, only runBash returns output of any length.
+  if (!kept.has("readFile") && existsSync(join(appRoot, "workspace"))) {
+    const exempt = exemptToolSet(toolOutput?.noOffloadTools)
+    const offloaded = [...localToolNames, "runBash"].filter(
+      (name, index, all) => kept.has(name) && !exempt.has(name) && all.indexOf(name) === index,
+    )
+    if (offloaded.length > 0 && toolOutput?.offloadThresholdChars !== Number.POSITIVE_INFINITY) {
+      warnings.push(
+        `⚠ ${route.pathname}: a long result from ${offloaded.map((name) => `"${name}"`).join(", ")} ` +
+          `is saved to workspace/tool-outputs/, but this agent doesn't have the "readFile" tool, so it only gets ` +
+          `the preview. ${howToKeep("readFile")}, or in b4.config.ts raise toolOutput.offloadThresholdChars ` +
+          `or list the tool in toolOutput.noOffloadTools.`,
+      )
+    }
+  }
+  return warnings
+}
+
 export async function collectToolScopeIssues(
   manifest: RouteManifest,
   deps: Deps = defaultDeps,
-  opts?: { readonly memoryWrites?: MemoryWritesMode },
+  opts?: {
+    readonly memoryWrites?: MemoryWritesMode
+    readonly toolOutput?: B4Config["toolOutput"]
+  },
 ): Promise<ToolScopeIssues> {
   const errors: string[] = []
   const warnings: string[] = []
@@ -76,6 +164,18 @@ export async function collectToolScopeIssues(
       )
     }
     const scope = await deps.loadScope(route.entryFile, manifest.appRoot)
+    if (scope) {
+      warnings.push(
+        ...(await collectWithheldToolWarnings({
+          appRoot: manifest.appRoot,
+          localToolNames,
+          manifest,
+          route,
+          scope,
+          toolOutput: opts?.toolOutput,
+        })),
+      )
+    }
     if (!scope || (!scope.allow && !scope.deny && !scope.approve && !scope.constrain)) continue
     const available = new Set([...localToolNames, ...BUILT_IN_TOOL_NAMES])
     const constrainNames = Object.keys(scope.constrain ?? {})

@@ -1,0 +1,37 @@
+{
+  "id": "@b4run/core#textForTools",
+  "name": "textForTools",
+  "importPath": "@b4run/core",
+  "kind": "Function",
+  "href": "/docs/api/core/textForTools",
+  "file": "symbols/core/textForTools.json",
+  "source": "packages/core/src/capabilities/fit-to-tools.ts",
+  "summary": "The parts that fit an agent's tools, joined as written.",
+  "usage": "Join the parts of a text that fit an agent's tools.",
+  "typeOnly": false,
+  "importStatement": "import { textForTools } from \"@b4run/core\"",
+  "signatures": [
+    "export declare function textForTools(parts: readonly ToolAwareText[], toolNames: ReadonlySet<string>): string;"
+  ],
+  "links": {
+    "ToolAwareText": "/docs/api/core/ToolAwareText"
+  },
+  "parameters": [
+    {
+      "name": "parts",
+      "optional": false,
+      "type": "readonly ToolAwareText[]",
+      "description": ""
+    },
+    {
+      "name": "toolNames",
+      "optional": false,
+      "type": "ReadonlySet<string>",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "string",
+  "examples": [],
+  "throws": []
+}

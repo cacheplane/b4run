@@ -71,6 +71,18 @@ B4.run applies the scope when it composes the route. A withheld tool never makes
 
 A subagent gets the shared `src/tools/*` plus its own route-local `tools/*.ts`. The parent's local tools stay with the parent. Capability tools such as `writeFile`, `runBash`, `writeTodos`, and `remember`/`recall` are withheld unless you name them in `allow`.
 
+What B4.run tells the model follows the tools. Its built-in prompt text, tool descriptions and [offloaded-result previews](/docs/context-management#what-the-model-sees) never name a tool the agent doesn't have, whether it was withheld from a subagent or denied on any route:
+
+| Without | What changes |
+|---|---|
+| `writeTodos` | Shows the [plan](/docs/planning#state-and-prompts) as read-only |
+| `readSkill` | Leaves out the [skills list](/docs/skills#what-the-model-sees) |
+| `recall` | Lists the stored memories, without the instruction to load them |
+| `writeFile` | Shows `workspace/AGENTS.md`, and says to update it with `editFile`, or not at all without that either |
+| `readFile` | Says the rest of an offloaded result isn't available |
+
+So a file in a subagent's folder isn't always enough: `skills/` needs `readSkill`, and a `plan.md` the agent can update needs `writeTodos`. `b4 check` tells you when an agent has one of those files without the tool, or when its long results are offloaded and it has no `readFile` to read them back.
+
 Since shared tools reach children by default, deny any sensitive one a child shouldn't have:
 
 ```ts title="src/app/navlog/subagents/performance/index.ts"

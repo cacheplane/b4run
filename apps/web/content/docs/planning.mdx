@@ -104,6 +104,8 @@ Current plan:
 
 That prompt keeps the plan in front of the model between tool calls.
 
+An agent without `writeTodos` can't update the plan, so its prompt shows the current list and says it's read-only. If the list is empty, B4.run adds nothing. That's the default for a [subagent](/docs/tools#subagents-and-capability-tools) with its own `plan.md`. Add `tools: { allow: ["writeTodos"] }` to let it keep the plan up to date.
+
 ## Streaming
 
 When `runs/stream` sees a `writeTodos` tool result, B4.run emits:

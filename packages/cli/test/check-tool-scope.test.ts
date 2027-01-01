@@ -1,4 +1,7 @@
-import { expect, test } from "vitest"
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs"
+import { tmpdir } from "node:os"
+import { dirname, join } from "node:path"
+import { afterEach, expect, test } from "vitest"
 
 import { collectToolScopeIssues } from "../src/lib/runtime/collect-tool-scope-errors.js"
 
@@ -302,4 +305,101 @@ test("warns that an every-call approve entry has no effect when constrain also n
   expect(result.warnings.join("\n")).toMatch(
     /\/research.*"deployProd".*allowAlways: false.*constrain wins.*still offers "always"/s,
   )
+})
+
+// Files or results that need a built-in tool the route's scope withholds.
+const apps: string[] = []
+afterEach(() => {
+  for (const app of apps.splice(0)) rmSync(app, { force: true, recursive: true })
+})
+
+/** The warnings for one agent whose folder (and app) holds `files`. */
+async function warningsFor(options: {
+  readonly routeDir: "desk" | "desk/subagents/helper"
+  readonly files: readonly string[]
+  readonly scope?: object
+  readonly tools?: readonly string[]
+  readonly toolOutput?: object
+}) {
+  const appRoot = mkdtempSync(join(tmpdir(), "b4-check-withheld-"))
+  apps.push(appRoot)
+  const routeDir = join(appRoot, "src/app", options.routeDir)
+  mkdirSync(routeDir, { recursive: true })
+  for (const file of options.files) {
+    const path = join(file.startsWith("workspace/") ? appRoot : routeDir, file)
+    mkdirSync(dirname(path), { recursive: true })
+    writeFileSync(path, "x")
+  }
+  const pathname = `/${options.routeDir}`
+  const route = { id: pathname, kind: "agent", pathname, entryFile: "index.ts", routeDir }
+  const { errors, warnings } = await collectToolScopeIssues(
+    { appRoot, routes: [route] } as never,
+    {
+      loadScope: async () => options.scope ?? {},
+      routeLocalToolNames: async () => options.tools ?? [],
+    },
+    { ...(options.toolOutput ? { toolOutput: options.toolOutput } : {}) },
+  )
+  expect(errors).toEqual([])
+  return warnings
+}
+const SUBAGENT = "desk/subagents/helper"
+const SKILL = "skills/cite/SKILL.md"
+
+test("warns about a subagent's skills/ when readSkill is withheld", async () => {
+  const warnings = await warningsFor({ routeDir: SUBAGENT, files: [SKILL] })
+  expect(warnings).toHaveLength(1)
+  expect(warnings[0]).toMatch(
+    /^⚠ \/desk\/subagents\/helper: has skills\/.*never told about its skills.*Add "readSkill" to tools\.allow/s,
+  )
+  const allowed = { routeDir: SUBAGENT, files: [SKILL], scope: { allow: ["readSkill"] } } as const
+  expect(await warningsFor(allowed)).toEqual([])
+})
+
+test("notes that a subagent's plan.md is read-only without writeTodos", async () => {
+  const warnings = await warningsFor({ routeDir: SUBAGENT, files: ["plan.md"] })
+  expect(warnings).toHaveLength(1)
+  expect(warnings[0]).toMatch(
+    /^ℹ .*the plan is read-only for this agent.*Add "writeTodos" to tools\.allow/s,
+  )
+})
+
+test("warns a main agent only when it denies the tool", async () => {
+  const files = [SKILL, "plan.md"]
+  expect(await warningsFor({ routeDir: "desk", files })).toEqual([])
+  const denied = await warningsFor({
+    routeDir: "desk",
+    files,
+    scope: { deny: ["readSkill", "writeTodos"] },
+  })
+  expect(denied).toHaveLength(2)
+  expect(denied[0]).toContain('Remove "readSkill" from tools.deny')
+  expect(denied[1]).toContain('Remove "writeTodos" from tools.deny')
+})
+
+test("warns when long results are offloaded and readFile is withheld", async () => {
+  const app = { routeDir: SUBAGENT, files: ["workspace/notes.md"], tools: ["search"] } as const
+  const warnings = await warningsFor(app)
+  expect(warnings).toHaveLength(1)
+  expect(warnings[0]).toMatch(/a long result from "search".*only gets the preview/s)
+  expect(warnings[0]).toContain('Add "readFile" to tools.allow')
+  expect(warnings[0]).toContain("toolOutput.offloadThresholdChars")
+
+  // Nothing is offloaded, or the agent can read it back.
+  expect(await warningsFor({ ...app, files: [] })).toEqual([])
+  expect(await warningsFor({ ...app, tools: [] })).toEqual([])
+  expect(await warningsFor({ ...app, scope: { allow: ["readFile"] } })).toEqual([])
+  expect(await warningsFor({ ...app, toolOutput: { noOffloadTools: ["search"] } })).toEqual([])
+  const never = { offloadThresholdChars: Number.POSITIVE_INFINITY }
+  expect(await warningsFor({ ...app, toolOutput: never })).toEqual([])
+})
+
+test("warns about long runBash output for a main agent that denies readFile", async () => {
+  const warnings = await warningsFor({
+    routeDir: "desk",
+    files: ["workspace/notes.md"],
+    scope: { deny: ["readFile"] },
+  })
+  expect(warnings).toHaveLength(1)
+  expect(warnings[0]).toMatch(/"runBash".*Remove "readFile" from tools\.deny/s)
 })

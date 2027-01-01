@@ -378,6 +378,7 @@ import {
   createWorkspaceMarker,
   type DescriptorRouteIndex,
   dispatchableSubagents,
+  fitToTools,
   type MarkerFs,
   type MemoryStoreLike,
   type MemoryWritesMode,
@@ -389,6 +390,7 @@ import {
   resolveSubagentRegistry,
   resolveToolScope,
   staticMarkerFs,
+  textForTools,
   toolOrigin,
   wrapToolWithApproval,
   wrapToolWithConstraint,
@@ -2031,6 +2033,8 @@ async function prepareRouteExecutionForInvocation(
   // managed sandbox's root (`/workspace`) when one is admitted, else the app's
   // `workspace/`. Using the host path under a sandbox backend made every spill
   // throw at the sandbox's path jail.
+  // Set once the agent's tools are final, before any of them can run.
+  let agentToolNames: ReadonlySet<string> | undefined
   const offload = buildOffload(
     loadedB4Config,
     sandboxBackends?.filesystem ?? configBackends?.filesystem,
@@ -2038,6 +2042,7 @@ async function prepareRouteExecutionForInvocation(
     options.appRoot,
     fallbacks,
     sandboxWorkspaceRoot,
+    () => agentToolNames,
   )
 
   let summarization: ResolvedSummarizationConfig | undefined
@@ -2346,9 +2351,10 @@ async function prepareRouteExecutionForInvocation(
           // Adapt capability-contributed tools (which lack filePath/scope)
           // into the DiscoveredToolDefinition shape used by the runtime.
           const overridable = (t as unknown as { overridable?: boolean }).overridable
-          // Capability tools skip normalizeToolModule, so every B4ToolDefinition field a runtime reads must be copied here by hand (description, schema, display, overridable).
+          // Capability tools skip normalizeToolModule, so every B4ToolDefinition field a runtime reads must be copied here by hand (description, descriptionParts, schema, display, overridable).
           capTools.push({
             ...(t.description !== undefined ? { description: t.description } : {}),
+            ...(t.descriptionParts ? { descriptionParts: t.descriptionParts } : {}),
             filePath: `<capability:${t.name}>`,
             name: t.name,
             ...(overridable ? { overridable: true } : {}),
@@ -2496,7 +2502,17 @@ async function prepareRouteExecutionForInvocation(
       bypassCache = true
     }
     stateFields = stateFields ? [...stateFields, ...capStateFields] : capStateFields
-    promptFragments = capPromptFragments
+    // Read from the final tool list, so nothing B4.run writes for the model
+    // (prompt text, tool descriptions, offload stubs) names a tool that the
+    // scope above withheld from this agent.
+    const toolNames = new Set(tools.map((t) => t.name))
+    agentToolNames = toolNames
+    promptFragments = capPromptFragments.flatMap(
+      (fragment) => fitToTools(fragment, toolNames) ?? [],
+    )
+    tools = tools.map((t) =>
+      t.descriptionParts ? { ...t, description: textForTools(t.descriptionParts, toolNames) } : t,
+    )
     streamTransformers = capStreamTransformers
 
     // Resolve and prepare children only after the guarded policy boundary has
@@ -3377,7 +3393,8 @@ function buildOffload(
   signal: AbortSignal,
   appRoot: string,
   fallbacks: RuntimeBootFallbacks | undefined,
-  sandboxWorkspaceRoot?: string,
+  sandboxWorkspaceRoot: string | undefined,
+  agentToolNames: () => ReadonlySet<string> | undefined,
 ): OffloadFn | undefined {
   const root = appRoot
   // No filesystem fallback and no explicit backend means there is nowhere to
@@ -3415,6 +3432,7 @@ function buildOffload(
     // re-offloading it would replace it with another pointer and make the
     // offloaded data permanently unreadable.
     if (exempt.has(toolName)) return Promise.resolve(content)
+    const toolNames = agentToolNames()
     return offloadToolOutput(content, {
       toolName,
       thresholdChars,
@@ -3422,6 +3440,7 @@ function buildOffload(
       ...(liveSignal ? { signal: liveSignal } : {}),
       store,
       ...(toolCallId ? { toolCallId } : {}),
+      ...(toolNames ? { toolNames } : {}),
       onError: warnOffloadFailure,
     })
   }

@@ -1,10 +1,22 @@
 import { pureResolve } from "@b4run/sdk/pure"
-import type { CapabilityMarker, MarkerFs } from "../types.js"
+import type { CapabilityMarker, MarkerFs, PromptFragment } from "../types.js"
 
 const MAX_MEMORY_BYTES = 64 * 1024
 const MEMORY_HEADER = `# Memory
 
 The block below is the live contents of \`workspace/AGENTS.md\`, re-read on every turn. This IS your persistent memory — do NOT re-read this file with any tool; the content here is always current. Update it by calling \`writeFile({ path: "AGENTS.md", content: "..." })\` when you learn something worth remembering.
+
+---`
+/** For an agent that can edit files but not write them whole. */
+const MEMORY_HEADER_WITH_EDIT = `# Memory
+
+The block below is the live contents of \`workspace/AGENTS.md\`, re-read on every turn. This IS your persistent memory — do NOT re-read this file with any tool; the content here is always current. Update it by calling \`editFile({ path: "AGENTS.md", oldText: "...", newText: "..." })\` when you learn something worth remembering.
+
+---`
+/** For an agent with neither: the same content, with no way to update it named. */
+const MEMORY_HEADER_WITHOUT_WRITE = `# Memory
+
+The block below is the live contents of \`workspace/AGENTS.md\`, re-read on every turn. Do NOT re-read this file with any tool; the content here is always current.
 
 ---`
 const READ_ONLY_HEADER = `# Project guidance
@@ -37,11 +49,22 @@ export function createAgentsMdMarker(): CapabilityMarker {
     load: async (_routeDir, context) => {
       const agentsMdPath = workspaceAgentsMdPath(context.appRoot)
       const markerFs = context.markerFs
-      const header = context.agentsMd?.writable === false ? READ_ONLY_HEADER : MEMORY_HEADER
+      const fragment = (header: string): PromptFragment => ({
+        placement: "after_user_prompt",
+        render: () => (markerFs ? renderMemoryFragment(agentsMdPath, markerFs, header) : ""),
+      })
+      if (context.agentsMd?.writable === false) {
+        return { promptFragment: fragment(READ_ONLY_HEADER) }
+      }
       return {
         promptFragment: {
-          placement: "after_user_prompt",
-          render: () => (markerFs ? renderMemoryFragment(agentsMdPath, markerFs, header) : ""),
+          ...fragment(MEMORY_HEADER),
+          namesTools: ["writeFile"],
+          withoutTools: {
+            ...fragment(MEMORY_HEADER_WITH_EDIT),
+            namesTools: ["editFile"],
+            withoutTools: fragment(MEMORY_HEADER_WITHOUT_WRITE),
+          },
         },
       }
     },

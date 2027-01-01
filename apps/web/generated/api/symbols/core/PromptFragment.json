@@ -10,9 +10,11 @@
   "typeOnly": true,
   "importStatement": "import type { PromptFragment } from \"@b4run/core\"",
   "signatures": [
-    "export interface PromptFragment {\n  readonly cacheKey?: string;\n  readonly placement: \"after_user_prompt\";\n  readonly render: (state: Readonly<Record<string, unknown>>) => string;\n  readonly renderAsync?: (state: Readonly<Record<string, unknown>>) => Promise<string>;\n}"
+    "export interface PromptFragment extends ToolAware<PromptFragment> {\n  readonly cacheKey?: string;\n  readonly placement: \"after_user_prompt\";\n  readonly render: (state: Readonly<Record<string, unknown>>) => string;\n  readonly renderAsync?: (state: Readonly<Record<string, unknown>>) => Promise<string>;\n}"
   ],
-  "links": {},
+  "links": {
+    "ToolAware": "/docs/api/core/ToolAware"
+  },
   "parameters": [],
   "members": [
     {

@@ -1,8 +1,21 @@
+import { textForTools } from "@b4run/core"
+
 export interface BuildStubArgs {
   readonly content: string
   readonly relPath: string
   readonly previewLines: number
   readonly thresholdChars: number
+  /** The tools of the agent that reads the stub. Omitted: it has `readFile`. */
+  readonly toolNames?: ReadonlySet<string>
+}
+
+/** How the agent gets the rest: with `readFile`, or not at all. */
+const HOW_TO_READ_THE_REST = {
+  text: "Read the full output with the readFile tool at the path above.]",
+  namesTools: ["readFile"],
+  withoutTools: {
+    text: "The rest of this output is not available to you. Work from the preview, or call the tool again with a narrower request if it accepts one.]",
+  },
 }
 
 /**
@@ -65,6 +78,6 @@ export function buildStub(args: BuildStubArgs): string {
     `Full output saved to: ${args.relPath}`,
     `Preview (first ${preview.lines} lines${preview.clipped ? `, clipped to ${STUB_PREVIEW_MAX_CHARS.toLocaleString("en-US")} chars` : ""}):`,
     preview.text,
-    `Read the full output with the readFile tool at the path above.]`,
+    textForTools([HOW_TO_READ_THE_REST], args.toolNames ?? new Set(["readFile"])),
   ].join("\n")
 }

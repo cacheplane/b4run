@@ -1,0 +1,30 @@
+{
+  "id": "@b4run/core#ToolAwareText",
+  "name": "ToolAwareText",
+  "importPath": "@b4run/core",
+  "kind": "Interface",
+  "href": "/docs/api/core/ToolAwareText",
+  "file": "symbols/core/ToolAwareText.json",
+  "source": "packages/core/src/capabilities/fit-to-tools.ts",
+  "summary": "A piece of text for a model that may depend on which tools the agent has.",
+  "usage": "Describe model-facing text that depends on an agent's tools.",
+  "typeOnly": true,
+  "importStatement": "import type { ToolAwareText } from \"@b4run/core\"",
+  "signatures": [
+    "export interface ToolAwareText extends ToolAware<ToolAwareText> {\n  readonly text: string;\n}"
+  ],
+  "links": {
+    "ToolAware": "/docs/api/core/ToolAware"
+  },
+  "parameters": [],
+  "members": [
+    {
+      "name": "text",
+      "anchor": "member-text",
+      "signature": "readonly text: string;",
+      "description": ""
+    }
+  ],
+  "examples": [],
+  "throws": []
+}

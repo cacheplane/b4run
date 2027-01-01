@@ -60,6 +60,7 @@ export function createSubagentsMarker(): CapabilityMarker {
             .join("\n")
           return `${SUBAGENTS_PROMPT_HEADER}\n\n${lines}`
         },
+        namesTools: ["task"],
       }
 
       return { tools: [task], promptFragment, subagentRegistry }

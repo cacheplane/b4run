@@ -4,6 +4,7 @@ import { POSIX_SEP, pureJoin, pureRelative, pureResolve } from "@b4run/sdk/pure"
 import type { BackendContext, ExecBackend, FilesystemBackend } from "@b4run/workspace"
 import { z } from "zod"
 
+import { type ToolAwareText, textForTools } from "../fit-to-tools.js"
 import { gateBashOp, gateCallOptions } from "../permission-gate.js"
 import type { B4ToolDefinition, CapabilityMarker } from "../types.js"
 import { createWorkspaceFs, WorkspaceGateDenied } from "../workspace-fs.js"
@@ -212,6 +213,53 @@ function describeEdit(path: string, lines: readonly number[]): string {
   return `replaced ${count} ${noun} in ${path} at ${where}`
 }
 
+// These descriptions point at the other file tools, which the agent may not have.
+const READ_FILE_DESCRIPTION: readonly ToolAwareText[] = [
+  {
+    text:
+      "Read a UTF-8 file from the workspace. Pass startLine/endLine (1-based, inclusive) to read part of a file; " +
+      "the result then begins with a `[<path> lines a-b of N]` header. Read large files (thousands of lines) in ranges",
+  },
+  {
+    text: ", and change them with editFile instead of rewriting them with writeFile",
+    namesTools: ["editFile", "writeFile"],
+    withoutTools: { text: ", and change them with editFile", namesTools: ["editFile"] },
+  },
+  {
+    text: ". The read size cap (256 KiB by default) applies to the whole file even when a range is requested.",
+  },
+]
+const WRITE_FILE_DESCRIPTION: readonly ToolAwareText[] = [
+  { text: "Write a UTF-8 file inside the workspace, replacing its whole content. " },
+  {
+    text: "To change an existing file, prefer editFile: rewriting a large file in full risks truncating it.",
+    namesTools: ["editFile"],
+    withoutTools: { text: "Rewriting a large existing file in full risks truncating it." },
+  },
+]
+const EDIT_FILE_DESCRIPTION: readonly ToolAwareText[] = [
+  {
+    text:
+      "Edit a UTF-8 file in the workspace by replacing oldText with newText. oldText must match the file exactly " +
+      "(whitespace and line endings included) and occur exactly once unless replaceAll is true; include enough " +
+      "surrounding lines to make it unique (overlapping matches count). With replaceAll, occurrences are replaced " +
+      "non-overlapping, left to right. ",
+  },
+  {
+    text: "Prefer this to writeFile for changing an existing file. ",
+    namesTools: ["writeFile"],
+  },
+  {
+    text: "Files over the read size cap (256 KiB by default) cannot be edited, and non-UTF-8 files are refused.",
+  },
+]
+
+/** The parts, and the full description an agent with every file tool gets. */
+function describedBy(descriptionParts: readonly ToolAwareText[]) {
+  const allTools = new Set(Object.keys(WORKSPACE_DISPLAY))
+  return { description: textForTools(descriptionParts, allTools), descriptionParts }
+}
+
 interface OverridableTool extends B4ToolDefinition {
   readonly overridable: true
 }
@@ -287,11 +335,7 @@ function buildWorkspaceTools(
   }
   const readFile: OverridableTool = {
     name: "readFile",
-    description:
-      "Read a UTF-8 file from the workspace. Pass startLine/endLine (1-based, inclusive) to read part of a file; " +
-      "the result then begins with a `[<path> lines a-b of N]` header. Read large files (thousands of lines) in ranges, " +
-      "and change them with editFile instead of rewriting them with writeFile. The read size cap (256 KiB by default) " +
-      "applies to the whole file even when a range is requested.",
+    ...describedBy(READ_FILE_DESCRIPTION),
     schema: READ_FILE_INPUT,
     overridable: true,
     display: WORKSPACE_DISPLAY.readFile,
@@ -327,9 +371,7 @@ function buildWorkspaceTools(
   }
   const writeFile: OverridableTool = {
     name: "writeFile",
-    description:
-      "Write a UTF-8 file inside the workspace, replacing its whole content. To change an existing file, " +
-      "prefer editFile: rewriting a large file in full risks truncating it.",
+    ...describedBy(WRITE_FILE_DESCRIPTION),
     schema: WRITE_FILE_INPUT,
     overridable: true,
     display: WORKSPACE_DISPLAY.writeFile,
@@ -341,12 +383,7 @@ function buildWorkspaceTools(
   }
   const editFile: OverridableTool = {
     name: "editFile",
-    description:
-      "Edit a UTF-8 file in the workspace by replacing oldText with newText. oldText must match the file exactly " +
-      "(whitespace and line endings included) and occur exactly once unless replaceAll is true; include enough " +
-      "surrounding lines to make it unique (overlapping matches count). With replaceAll, occurrences are replaced " +
-      "non-overlapping, left to right. Prefer this to writeFile for changing an existing file. Files over the read " +
-      "size cap (256 KiB by default) cannot be edited, and non-UTF-8 files are refused.",
+    ...describedBy(EDIT_FILE_DESCRIPTION),
     schema: EDIT_FILE_INPUT,
     overridable: true,
     display: WORKSPACE_DISPLAY.editFile,

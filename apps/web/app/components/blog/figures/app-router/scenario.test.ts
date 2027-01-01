@@ -217,11 +217,15 @@ describe("the post", () => {
 
   it("is right about what a subagent's folder adds", () => {
     const { planAndSkill, planAndSkillAllowed, sharedTool } = capture.child
-    expect(promptOf(planAndSkill)).toContain("# Planning")
-    expect(promptOf(planAndSkill)).toContain("# Skills")
     expect(toolsOf(planAndSkill)).toEqual(["searchDocs"])
+    // It sees the plan, read-only, and nothing about the skill.
+    expect(promptOf(planAndSkill)).toContain("- [pending] Look up the order")
+    expect(promptOf(planAndSkill)).not.toContain("writeTodos")
+    expect(promptOf(planAndSkill)).not.toContain("refund-policy")
     expect(post).toContain(CHILD_ALLOWS)
     expect(toolsOf(planAndSkillAllowed)).toEqual(["searchDocs", "writeTodos", "readSkill"])
+    expect(promptOf(planAndSkillAllowed)).toContain("# Planning")
+    expect(promptOf(planAndSkillAllowed)).toContain("# Skills")
     expect(toolsOf(sharedTool)).toContain("today")
   })
 })

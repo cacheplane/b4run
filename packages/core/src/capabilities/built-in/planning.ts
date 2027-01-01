@@ -34,6 +34,11 @@ For tasks with multiple steps, maintain a plan using \`writeTodos({ todos: [...]
 Mark items \`in_progress\` immediately before working on them and \`completed\` when
 finished. Always include the full list — \`writeTodos\` is full-replace, not incremental.`
 
+/** For an agent that has the plan but not `writeTodos`. */
+const READ_ONLY_PLAN_HEADER = `# Planning
+
+This is the plan for the work. Follow it. You cannot update it.`
+
 export function createPlanningMarker(): CapabilityMarker {
   return {
     name: "planning",
@@ -64,8 +69,16 @@ export function createPlanningMarker(): CapabilityMarker {
           if (todos.length === 0) {
             return `${PLANNING_PROMPT_HEADER}\n\nCurrent plan: (empty)`
           }
-          const lines = todos.map((t) => `- [${t.status}] ${t.content}`).join("\n")
-          return `${PLANNING_PROMPT_HEADER}\n\nCurrent plan:\n${lines}`
+          return `${PLANNING_PROMPT_HEADER}\n\n${renderCurrentPlan(todos)}`
+        },
+        namesTools: ["writeTodos"],
+        withoutTools: {
+          placement: "after_user_prompt",
+          render: (state) => {
+            const todos = (state.todos as ReadonlyArray<RuntimeTodo> | undefined) ?? []
+            if (todos.length === 0) return ""
+            return `${READ_ONLY_PLAN_HEADER}\n\n${renderCurrentPlan(todos)}`
+          },
         },
       }
 
@@ -120,6 +133,10 @@ export function createPlanningMarker(): CapabilityMarker {
       }
     },
   }
+}
+
+function renderCurrentPlan(todos: ReadonlyArray<RuntimeTodo>): string {
+  return `Current plan:\n${todos.map((t) => `- [${t.status}] ${t.content}`).join("\n")}`
 }
 
 function readSeedTodos(routeDir: string, markerFs: MarkerFs): RuntimeTodo[] {

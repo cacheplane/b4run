@@ -75,6 +75,7 @@ export async function runCheckCommand(options: CheckOptions, io: CommandIo): Pro
 
     const scopeIssues = await collectToolScopeIssues(manifest, undefined, {
       memoryWrites,
+      toolOutput: (await loadOptionalB4Config(manifest.appRoot))?.toolOutput,
     })
     for (const warning of scopeIssues.warnings) {
       writeLine(io.stdout, `\n${warning}`)
