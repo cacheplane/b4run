@@ -118,7 +118,7 @@ export const SAMPLE_FORECAST: Forecast = {
   winds: [
     {
       leg: 1,
-      station: "PDX",
+      station: "44.75N 122.00W",
       altitudeFt: 9500,
       dirDegTrue: 28,
       speedKt: 17,

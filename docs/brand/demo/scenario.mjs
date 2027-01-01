@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto"
 import { script } from "../../../packages/testing/dist/index.js"
 
 /**
@@ -114,12 +115,11 @@ const WAYPOINTS = Object.freeze(
 )
 
 /**
- * The FB winds at MSP, the station computeNavlog picks for the leg (the
- * nearest to its midpoint in data/winds-stations.json that the product
- * carries): 320/20 at 3,000 and 6,000 ft.
+ * The winds aloft: 320/20 everywhere. The leg's wind is named for the forecast
+ * model's grid point nearest its midpoint.
  */
-const WINDS_STATION = "MSP"
-const WINDS = Object.freeze([Object.freeze({ dirDegTrue: 320, speedKt: 20 })])
+const WINDS_STATION = "44.50N 92.75W"
+const WIND = Object.freeze({ dirDegTrue: 320, speedKt: 20 })
 
 /**
  * computeNavlog's output for `navlogInput`, whatever the date (pinned by
@@ -233,60 +233,15 @@ export function assertScenarioCurrent(scenario, now = Date.now()) {
   }
 }
 
-/** FB data is published about two hours after its six-hourly data time. */
-const WINDS_PUBLISH_DELAY_MS = 2 * HOUR_MS
-
-/** The latest FB data time (00, 06, 12, 18Z) whose products are out by `now`. */
-const windsCycle = (now) => floorTo(now - WINDS_PUBLISH_DELAY_MS, 6 * HOUR_MS)
-
-/**
- * Each FB product's FOR USE window, in hours after its data time, as AWC
- * publishes them (data 0000Z: 06 h for 0200-0900Z, 12 h for 0900-1800Z,
- * 24 h for 1800-0600Z). Together they run from 2 to 30 hours after the data time.
- */
-const FB_FOR_USE = Object.freeze({ 6: [2, 9], 12: [9, 18], 24: [18, 30] })
-
-/** The FB header for one product of the cycle `basedOn`, with its absolute FOR USE window. */
-function windsHeader(basedOn, fcst) {
-  const [from, to] = FB_FOR_USE[fcst]
-  const forUseFrom = basedOn + from * HOUR_MS
-  const forUseTo = basedOn + to * HOUR_MS
-  return {
-    basedOn: `${ddhhmm(basedOn)}Z`,
-    validAt: `${ddhhmm(basedOn + fcst * HOUR_MS)}Z`,
-    forUse: `${hhmm(forUseFrom)}-${hhmm(forUseTo)}Z`,
-    forUseFrom,
-    forUseTo,
-  }
-}
-
-/**
- * The FB product (6, 12 or 24) of the cycle published by `now` whose FOR USE
- * window holds the departure (`from <= departure < to`), or null when none
- * does or its window ends before the ETA. When it reaches the ETA it also
- * holds the leg's mid-time, so it is the product computeNavlog picks for the
- * leg, and the forecast calls the leg covered for the whole flight. For a 1400Z departure one always qualifies (the cycle is at most 26
- * hours before the departure, its products cover 2 to 30 hours after it with
- * no gaps, and every window edge is on the hour); demo.test.mjs sweeps a full
- * day to hold that.
- */
-export function demoWindsProduct(now, departure, eta) {
-  const basedOn = windsCycle(now)
-  for (const fcst of [6, 12, 24]) {
-    const header = windsHeader(basedOn, fcst)
-    if (header.forUseFrom <= departure && departure < header.forUseTo) {
-      return eta <= header.forUseTo ? { fcst, ...header } : null
-    }
-  }
-  return null
-}
+/** The winds forecast has a step every three hours, each used an hour and a half either side. */
+const WINDS_STEP_MS = 3 * HOUR_MS
 
 /**
  * The weather the AWC stub serves for a clock reading, in the shapes AWC sends
  * and the template's computeNavlog parses (see the template's forecast and
  * winds-aloft tests): both fields VFR, clear, 10 SM, wind 320 at 8; a TAF that
- * covers the next 30 hours, so it always reaches the 1400Z flight; FB winds
- * 320/20 at 3,000 and 6,000 ft at MSP; no AIRMET, SIGMET or G-AIRMET.
+ * covers the next 30 hours, so it always reaches the 1400Z flight; winds aloft
+ * 320/20 at every level; no AIRMET, SIGMET or G-AIRMET.
  */
 export function demoAwcData(now) {
   // The routine observation at :53 past the hour, the latest one before now.
@@ -337,31 +292,11 @@ export function demoAwcData(now) {
       ],
     }
   }
-  const windtemp = (fcst) => {
-    const header = windsHeader(windsCycle(now), Number(fcst))
-    // An excerpt of the low-level FB product computeNavlog asks for with
-    // region "all" (the template test's FBUS31 rows), with MSP's 3000 and
-    // 6000 ft groups set to 320/20 (FB omits the temperature at 3000 ft).
-    return [
-      `(Extracted from FBUS31 KWNO ${ddhhmm(windsCycle(now) + WINDS_PUBLISH_DELAY_MS)})`,
-      "FD1US1",
-      `DATA BASED ON ${header.basedOn}    `,
-      `VALID ${header.validAt}   FOR USE ${header.forUse}. TEMPS NEG ABV 24000`,
-      "",
-      "FT  3000    6000    9000   12000   18000   24000  30000  34000  39000",
-      "MSP 3220 3220+05 3125+01 3030-04 3145-16 3255-27 337443 326952 305554",
-      "SPI 9900 2712+14 2514+09 2616+02 2736-10 2845-23 275839 266847 258854",
-      "GCK      3409+14 0411+10 0312+05 0408-08 3609-22 331738 302146 273551",
-      "BRL 2610 2918+13 2719+08 2621+01 2841-12 2960-23 276840 277648 269054",
-      "",
-    ].join("\n")
-  }
   return {
     airports: AIRPORT_RECORDS,
     metars,
     tafs,
-    windtemp,
-    windsRegion: "all",
+    wind: WIND,
     gairmet: [],
     airsigmet: [],
   }
@@ -374,17 +309,8 @@ export function demoScenario({ now = Date.now() } = {}) {
   // resolveDeparture: hours ahead to one decimal.
   const hoursAhead = Math.round(((departure - now) / HOUR_MS) * 10) / 10
   const eta = departure + NAVLOG.totals.eteMin * 60_000
-  // The FB product computeNavlog picks for the leg, whose FOR USE window holds
-  // the whole flight, so the forecast's winds are covered.
-  const winds = demoWindsProduct(now, departure, eta)
-  if (winds === null) {
-    // Unreachable for a 1400Z departure (see demoWindsProduct); refuse rather
-    // than script a GO brief the computed forecast would not support.
-    throw new Error(
-      `No FB product published by ${new Date(now).toISOString()} covers the ${new Date(departure).toISOString()} flight`,
-    )
-  }
-  const windsForecastHours = winds.fcst
+  // The step computeNavlog takes the leg's winds from: the nearest to its mid-time.
+  const windsStep = Math.round((departure + eta) / 2 / WINDS_STEP_MS) * WINDS_STEP_MS
   const etaUtc = new Date(eta).toISOString()
   const day = new Date(departure)
   const departureLabel = `1400Z ${day.getUTCDate()} ${MONTHS[day.getUTCMonth()]} ${day.getUTCFullYear()}`
@@ -394,8 +320,10 @@ export function demoScenario({ now = Date.now() } = {}) {
   const navlogInput = {
     aircraft: { ...AIRCRAFT },
     altitudeFt: ALTITUDE_FT,
-    departureTimeUtc: departureUtc,
-    waypoints: WAYPOINTS.map((waypoint) => ({ ...waypoint })),
+    // The pilot's own words: resolveDeparture settled the instant they mean.
+    departureTimeUtc: "1400Z",
+    // Identifiers only. computeNavlog looks up the positions and elevations.
+    waypoints: WAYPOINTS.map(({ id, kind }) => ({ id, kind })),
     // The route has no en-route reporting station: the demo skips
     // findRouteStations, and computeNavlog briefs the two airports.
     stations: [],
@@ -411,12 +339,25 @@ export function demoScenario({ now = Date.now() } = {}) {
     item18: `DOF/${dof}`,
     item19: FLIGHT_PLAN_ITEMS.item19,
   }
+  // The id computeNavlog returns for this navlog: its route and a digest of its
+  // altitude and FPL message (`lib/thread-navlogs.ts`), so a script can name it.
+  const fplMessage = [
+    `(FPL-${flightPlan.item7}-${flightPlan.item8}`,
+    `-${flightPlan.item9}-${flightPlan.item10}`,
+    `-${flightPlan.item13}`,
+    `-${flightPlan.item15}`,
+    `-${flightPlan.item16}`,
+    `-${flightPlan.item18}`,
+    `-${flightPlan.item19})`,
+  ].join("\n")
+  const navlogDigest = createHash("sha256").update(`${ALTITUDE_FT}\n${fplMessage}`).digest("hex")
+  const navlogId = `${ROUTE.join("-")}-${navlogDigest.slice(0, 8)}`
 
   const performanceInput = `Performance for ${ROUTE.join(", ")} at ${ALTITUDE_FT} ft, cruise ${AIRCRAFT.cruiseRpm} RPM.`
 
   // What computeNavlog's forecast block says for this flight (the fields the
   // capture and the tests read): each airport VFR now and at its time from
-  // the stub's METAR and TAF, the one leg's winds from MSP and covered, no
+  // the stub's METAR and TAF, the one leg's winds covered, no
   // advisory, nothing preliminary, and a GO floor with no reason.
   const forecast = {
     winds: [
@@ -424,10 +365,10 @@ export function demoScenario({ now = Date.now() } = {}) {
         leg: 1,
         station: WINDS_STATION,
         altitudeFt: ALTITUDE_FT,
-        dirDegTrue: WINDS[0].dirDegTrue,
-        speedKt: WINDS[0].speedKt,
-        forUseFromUtc: new Date(winds.forUseFrom).toISOString(),
-        forUseToUtc: new Date(winds.forUseTo).toISOString(),
+        dirDegTrue: WIND.dirDegTrue,
+        speedKt: WIND.speedKt,
+        forUseFromUtc: new Date(windsStep - WINDS_STEP_MS / 2).toISOString(),
+        forUseToUtc: new Date(windsStep + WINDS_STEP_MS / 2).toISOString(),
         covered: true,
       },
     ],
@@ -538,18 +479,6 @@ export function demoScenario({ now = Date.now() } = {}) {
     ],
   })
 
-  const navlogTable = [
-    "| From | To | Segment | MH | GS | Dist | ETE | Fuel |",
-    "|---|---|---|---|---|---|---|---|",
-    ...NAVLOG.legs.map(
-      (leg) =>
-        `| KSTP | KRST | ${leg.segment} | ${leg.magneticHeading} | ${leg.groundspeedKt} | ${leg.distanceNm} | ${leg.eteMin} | ${leg.fuelGal} |`,
-    ),
-    "",
-    `Totals: ${t.distanceNm} nm, ${t.eteMin} min, ${t.fuelGal.toFixed(1)} gal, reserve ${reserve}.`,
-    "",
-  ].join("\n")
-
   // The filing confirmation: any reply that is not a planning brief is a
   // single Prose, so the chat shows its markdown and nothing else.
   const filedText = [
@@ -573,11 +502,10 @@ export function demoScenario({ now = Date.now() } = {}) {
     .callsTool("task", { subagent: "performance", input: performanceInput })
     .callsTool("computeNavlog", navlogInput)
     .callsTool("remember", memory)
-    .callsTool("writeFile", { path: "reports/KSTP-KRST.md", content: navlogTable })
     .replies(planAnswer)
     // The parent, turn 2: the runtime asks the pilot to approve this call.
     .user(DEMO_FILE_PROMPT)
-    .callsTool("fileFlightPlan", { flightPlan })
+    .callsTool("fileFlightPlan", { navlogId })
     .replies(filedAnswer)
     // The performance subagent, in its own thread.
     .user(performanceInput)
@@ -593,7 +521,6 @@ export function demoScenario({ now = Date.now() } = {}) {
     departureLabel,
     hoursAhead,
     etaUtc,
-    windsForecastHours,
     navlogInput,
     forecast,
     navlog: {
@@ -602,7 +529,9 @@ export function demoScenario({ now = Date.now() } = {}) {
       legs: NAVLOG.legs.map((leg) => ({ ...leg })),
       totals: { ...NAVLOG.totals },
     },
-    navlogTable,
+    // The route as computeNavlog looks it up: what the core flies.
+    waypoints: WAYPOINTS.map((waypoint) => ({ ...waypoint })),
+    navlogId,
     flightPlan,
     todos,
     memory,
@@ -624,7 +553,6 @@ export function demoScenario({ now = Date.now() } = {}) {
       "task",
       "computeNavlog",
       "remember",
-      "writeFile",
     ],
     fileTools: ["fileFlightPlan"],
     fixtures,

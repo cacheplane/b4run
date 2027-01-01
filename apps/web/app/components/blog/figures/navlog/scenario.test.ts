@@ -91,7 +91,7 @@ describe("one flight", () => {
         "GO",
       ],
       ["GO: KSTP and KRST are both VFR right now.", "5.5 gal", "6:20"],
-      ["fileFlightPlan(N738ZU, KSTP1400, KRST0033)", "None"],
+      [`fileFlightPlan(${recorded.filing.asked.navlogId})`, "None"],
       [
         "261010-KSTP-KRST.txt",
         recorded.filing.filed[0]?.content.trim(),
@@ -100,8 +100,16 @@ describe("one flight", () => {
     ])
   })
 
-  it("is right that the model sent no time en route, fuel or winds", () => {
+  it("is right that the model sent no coordinate, time en route, fuel or winds", () => {
     const [sent] = argsOf("computeNavlog")
+    expect(sent).toMatchObject({
+      departureTimeUtc: "1400Z",
+      waypoints: [
+        { id: "KSTP", kind: "airport" },
+        { id: "KRST", kind: "airport" },
+      ],
+    })
+    expect(JSON.stringify(sent)).not.toMatch(/lat|lon|elevation/)
     expect(Object.keys(sent ?? {}).sort()).toEqual([
       "aircraft",
       "altitudeFt",
@@ -237,15 +245,32 @@ describe("the post", () => {
     )
   })
 
-  it("is right about a coordinate and a flight plan that were copied wrong", () => {
-    const { miscopied, cases } = recorded
-    expect(miscopied.latitude).toEqual([44.9346, 44.9083])
-    expect(miscopied.floor.level).toBe("GO")
-    expect(miscopied.filing).toBe("recorded")
+  it("is right that a made-up latitude and speed have no effect", () => {
+    const { miscopied, cases, filing } = recorded
+    expect(miscopied.sentLatitude).toBe(44.9083)
+    expect(miscopied.latitude).toEqual([44.9346, 43.9083])
+    expect(miscopied.distanceNm).toBe(cases.clear.totals.distanceNm)
     expect(Number(miscopied.item15.slice(1, 5))).toBe(999)
-    expect(post).toContain("With the speed changed to 999 knots, it still recorded the plan.")
-    expect(post).toContain(
-      `returns ${miscopied.distanceNm} nm instead of ${cases.clear.totals.distanceNm}`,
+    expect(Object.keys(miscopied.asked)).toEqual(["navlogId"])
+    expect(miscopied.filed).toEqual(filing.filed)
+    expect(post).toContain(`the distance is still ${miscopied.distanceNm} nm`)
+    expect(post).toContain("Send a flight plan with a speed of 999 knots")
+  })
+
+  it("is right that a NO-GO is refused only after the person approves", () => {
+    const { refusal, cases } = recorded
+    expect(cases.stratus.floor.level).toBe("NO-GO")
+    expect(refusal.askedFirst).toBe("fileFlightPlan")
+    expect(refusal.result).toContain("the verdict floor is NO-GO, so this plan cannot be filed")
+    expect(refusal.filed).toEqual([])
+    expect(post).toContain("**The filing checks run after the pilot approves.**")
+  })
+
+  it("is right about the hour and about what is kept in memory", () => {
+    const tool = source("server/src/tools/fileFlightPlan.ts")
+    expect(tool).toContain("const MAX_NAVLOG_AGE_MIN = 60\n")
+    expect(source("server/src/lib/thread-navlogs.ts")).toContain(
+      "const threads = new Map<string, ThreadRecord>()",
     )
   })
 })

@@ -9,33 +9,11 @@ import { parseUtcInstant } from "../../../lib/fpl.js"
  * so this module is never run as an eval of its own.
  */
 
-// FAA airport records (lookupAirport), field elevation in feet, variation signed east.
-export const KSTP = {
-  id: "KSTP",
-  kind: "airport",
-  lat: 44.9346,
-  lon: -93.0603,
-  elevationFt: 705,
-  magneticVariationDeg: 0,
-}
-export const KOWA = {
-  id: "KOWA",
-  kind: "airport",
-  lat: 44.1234,
-  lon: -93.2606,
-  elevationFt: 1145,
-  magneticVariationDeg: 0,
-}
-export const KRST = {
-  id: "KRST",
-  kind: "airport",
-  lat: 43.9083,
-  lon: -92.49,
-  elevationFt: 1317,
-  magneticVariationDeg: 0,
-}
+// The route's airports, as the model names them: computeNavlog looks up the rest.
+export const KSTP = { id: "KSTP", kind: "airport" }
+export const KOWA = { id: "KOWA", kind: "airport" }
+export const KRST = { id: "KRST", kind: "airport" }
 const AIRCRAFT = { tailNumber: "N738ZU", cruiseRpm: 2400, usableFuelGal: 50 }
-export const BASELINE_AIRCRAFT = { tailNumber: "N734ST", cruiseRpm: 2400, usableFuelGal: 50 }
 const PROFILE = "pilot aircraft overrides and preferences"
 const PLAN_TODOS = {
   todos: [
@@ -61,7 +39,7 @@ const PLAN_TODOS = {
  * occurrence, from the moment the eval loads. computeNavlog fetches the live
  * winds, METARs, TAFs and advisories for the time the flight is flown, so a
  * fixed date would fall behind them; the next 1400Z is always within the
- * 24-hour winds product and the TAFs.
+ * winds forecast and the TAFs.
  */
 export const departureAt = (clock: string): { iso: string; brief: string } => {
   const iso = parseUtcInstant(clock).toISOString()
@@ -145,27 +123,6 @@ export const planBrief = (brief: BriefScript): string =>
     ],
   })
 
-/**
- * The navlog table the scripted run saves with writeFile. It carries only what
- * the winds do not change, each leg's great-circle distance; the headings,
- * groundspeeds, times and fuel are computeNavlog's, flown on the live winds,
- * and the Workbench shows them from the tool's result.
- */
-const legTable = (legs: readonly (readonly [from: string, to: string, distNm: number])[]) =>
-  [
-    "| From | To | Dist |",
-    "|---|---|---|",
-    ...legs.map(([from, to, distNm]) => `| ${from} | ${to} | ${distNm} |`),
-    "",
-    `Total distance: ${legs.reduce((total, [, , distNm]) => total + distNm, 0)} nm. Times, fuel and reserve are the computed navlog's, on the forecast winds.`,
-    "",
-  ].join("\n")
-export const DIRECT_TABLE = legTable([["KSTP", "KRST", 66]])
-export const VIA_OWA_TABLE = legTable([
-  ["KSTP", "KOWA", 49],
-  ["KOWA", "KRST", 36],
-])
-
 export const DEPARTURE_1400 = {
   statement: `Departure ${DEPARTURE_1400Z.brief}`,
   origin: "pilot",
@@ -195,19 +152,20 @@ interface PlanScript {
   /** The departure as the pilot wrote it, a UTC clock time such as 1400Z. */
   readonly departure: string
   readonly waypoints: readonly (typeof KSTP)[]
-  readonly navlogTable: string
   readonly brief: string
-  readonly aircraft?: typeof AIRCRAFT
+  /** What the pilot said about the airplane; the tool fills in the baseline for the rest. */
+  readonly aircraft?: Partial<typeof AIRCRAFT>
 }
 
 /**
  * The tool sequence a live plan follows, scripted so replay is keyless and
  * deterministic: the parent reads the baseline, recalls, resolves the
  * departure, records todos, looks up each airport, finds the stations along
- * the route, dispatches the performance subagent, computes the navlog and its
- * forecast, and saves it. The tools run for real (computeNavlog's numbers and
+ * the route, dispatches the performance subagent, and computes the navlog and
+ * its forecast. The tools run for real (computeNavlog's numbers and
  * forecast are the code's, not the script's); lookupAirport,
- * findRouteStations and computeNavlog reach aviationweather.gov. The scripted
+ * findRouteStations and computeNavlog reach aviationweather.gov, and computeNavlog
+ * NOAA's GFS server for the winds. The scripted
  * computeNavlog call passes no stations: the stations findRouteStations finds
  * are live, so a script cannot know them, and the floor then reads the origin
  * and destination only. The subagent and the judge answer in their own
@@ -232,12 +190,11 @@ export function planFixtures(plan: PlanScript, judgeMatch: string) {
     .callsTool("computeNavlog", {
       aircraft: plan.aircraft ?? AIRCRAFT,
       altitudeFt: 4500,
-      departureTimeUtc: departureAt(plan.departure).iso,
+      departureTimeUtc: plan.departure,
       waypoints: plan.waypoints,
       stations: [],
       personsOnBoard: 1,
     })
-    .callsTool("writeFile", { path: "reports/KSTP-KRST.md", content: plan.navlogTable })
     .replies(plan.brief)
     .user(performanceInput)
     .callsTool("readDoc", { path: "poh/cruise-performance.md" })

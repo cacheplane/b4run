@@ -3,7 +3,7 @@ import { coverage, intervalCovered } from "../src/lib/forecast/coverage.ts"
 
 const ms = (iso: string): number => Date.parse(iso)
 const taf = (from: string, to: string) => ({ validFromUtc: from, validToUtc: to })
-// The FB products' FOR USE windows on 2026-10-12: 6-hour 1400–2100Z, 12-hour 2100–0600Z, 24-hour 0600–1800Z.
+// Three windows that touch, from 1400Z on 2026-10-12 to 1800Z the day after.
 const WINDS = [
   { fromMs: ms("2026-10-12T14:00:00Z"), toMs: ms("2026-10-12T21:00:00Z") },
   { fromMs: ms("2026-10-12T21:00:00Z"), toMs: ms("2026-10-13T06:00:00Z") },

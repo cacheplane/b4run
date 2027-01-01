@@ -56,7 +56,7 @@ export const STORYBOARD = Object.freeze(
       panes: [
         {
           path: "server/src/tools/computeNavlog.ts",
-          focal: /const choice = chooseProduct\(products, midMs, now\)/u,
+          focal: /const \{ grid, use \} = await fetchWinds\(waypoints, midMs, now, ctx\.signal\)/u,
         },
         {
           path: "server/src/lib/forecast/verdict.ts",
@@ -80,7 +80,7 @@ export const STORYBOARD = Object.freeze(
       panes: [
         {
           path: "server/src/tools/computeNavlog.ts",
-          focal: /let navlog = navlogOf\(\{ \.\.\.base, winds: first \}, clock\)/u,
+          focal: /let navlog = navlogOf\(\{ \.\.\.base, winds: flying\.winds \}, clock\)/u,
         },
         { path: "server/src/lib/navlog.ts", focal: /const tri = solveWindTriangle\(\{/u },
       ],

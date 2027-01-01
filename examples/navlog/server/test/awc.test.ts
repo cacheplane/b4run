@@ -59,8 +59,8 @@ describe("AwcClient", () => {
       vi.fn(async () => new Response("nope", { status: 503 })),
     )
     const client = new AwcClient({ baseUrl: "https://awc.test/api/data", now: () => 0 })
-    await expect(client.getText("windtemp", { region: "chi" })).rejects.toThrow(
-      /aviationweather.gov windtemp returned 503/,
+    await expect(client.getText("metar", { region: "chi" })).rejects.toThrow(
+      /aviationweather.gov metar returned 503/,
     )
   })
   it("abandons a request that never answers once its timeout passes", async () => {

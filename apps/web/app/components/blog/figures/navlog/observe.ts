@@ -42,6 +42,9 @@ export type CaseId = keyof typeof CASES
 
 /** What the post reads from computeNavlog's result. */
 interface Computed {
+  readonly navlogId: string
+  readonly departureTimeUtc: string
+  readonly waypoints: readonly { readonly id: string; readonly lat: number }[]
   readonly totals: {
     readonly distanceNm: number
     readonly eteMin: number
@@ -67,16 +70,11 @@ interface Computed {
 interface Waypoint {
   readonly id: string
   readonly kind: string
-  readonly lat: number
-  readonly lon: number
-  readonly elevationFt: number
-  readonly magneticVariationDeg: number
 }
 interface ExampleScripts {
   readonly KSTP: Waypoint
   readonly KRST: Waypoint
   readonly DIRECT: Record<string, unknown>
-  readonly DIRECT_TABLE: string
   readonly planBrief: (brief: Record<string, unknown>) => string
   readonly planFixtures: (
     plan: Record<string, unknown>,
@@ -91,8 +89,6 @@ interface ExampleVerdict {
   } | null
   readonly raiseNote: (verdict: unknown) => string | null
 }
-
-type Tool<Out> = (input: unknown, context: unknown) => Promise<Out>
 
 const load = <T>(file: string) => import(/* @vite-ignore */ pathToFileURL(file).href) as Promise<T>
 
@@ -142,12 +138,14 @@ export async function observe(testing: TestingPackage, webRoot: string) {
   const weather = await serveWeather()
   const before = {
     B4_AWC_BASE_URL: process.env.B4_AWC_BASE_URL,
+    B4_GFS_BASE_URL: process.env.B4_GFS_BASE_URL,
     DATABASE_URL: process.env.DATABASE_URL,
   }
   const app = mkdtempSync(join(tmpdir(), "b4-blog-navlog-"))
   // Before anything loads: the example works out some of its dates on import.
   const clock = startClock(NOW)
   process.env.B4_AWC_BASE_URL = weather.url
+  process.env.B4_GFS_BASE_URL = weather.url
   delete process.env.DATABASE_URL
   try {
     for (const name of ["src", "data", "package.json", "tsconfig.json", "b4.config.ts"])
@@ -182,7 +180,6 @@ export async function observe(testing: TestingPackage, webRoot: string) {
               input: PLAN,
               departure: "1400Z",
               waypoints: [scripts.KSTP, scripts.KRST],
-              navlogTable: scripts.DIRECT_TABLE,
               brief: briefFor(scripts, { level, reason }),
             },
             "no judge runs here",
@@ -230,36 +227,94 @@ export async function observe(testing: TestingPackage, webRoot: string) {
         fixtures: testing
           .script()
           .user(FILE)
-          .callsTool("fileFlightPlan", { flightPlan: computed.flightPlan })
+          .callsTool("fileFlightPlan", { navlogId: computed.navlogId })
           .replies("Recorded the flight plan. It was not transmitted."),
       })
       const filedWhileWaiting = filed()
       const interrupt = waiting.interrupts[0]
       if (interrupt?.kind !== "tool") throw new Error("the filing did not wait for a person")
-      const asked = JSON.parse(interrupt.detail.argsPreview) as Pick<Computed, "flightPlan">
+      const asked = JSON.parse(interrupt.detail.argsPreview) as Record<string, string>
       const approved = await harness.resume({
         resume: [{ interruptId: interrupt.interruptId, status: "resolved", payload: "once" }],
       })
+      const readPlans = () =>
+        filed().map((name) => ({
+          name,
+          content: readFileSync(join(app, "workspace/flight-plans", name), "utf8"),
+        }))
+      const recordedPlans = readPlans()
+      // Every plan for this flight has one file name, so each filing starts clean.
+      const clearPlans = () =>
+        rmSync(join(app, "workspace/flight-plans"), { recursive: true, force: true })
 
-      // What the two tools do with a value the model copied wrong: one digit of
-      // KRST's latitude, and the speed in the flight plan.
-      const tools = join(app, "src/tools")
-      const compute = await load<{ default: Tool<Computed> }>(join(tools, "computeNavlog.ts"))
-      const file = await load<{ default: Tool<{ status: string }> }>(
-        join(tools, "fileFlightPlan.ts"),
-      )
-      const sent = run.toolCalls.find(({ name }) => name === "computeNavlog")?.args as {
-        readonly waypoints: readonly Waypoint[]
-      }
-      const waypoints = sent.waypoints.map((waypoint) =>
-        waypoint.id === "KRST" ? { ...waypoint, lat: waypoint.lat + 1 } : waypoint,
-      )
-      const moved = await compute.default({ ...sent, waypoints }, {})
+      // What the two calls do with a value the model makes up: a wrong digit
+      // in KRST's latitude, and another speed in the flight plan. Same weather.
+      harness.reset()
+      const ASK = "Plan it again."
+      const made = await harness.run({
+        input: ASK,
+        fixtures: testing
+          .script()
+          .user(ASK)
+          .callsTool("computeNavlog", {
+            ...(run.toolCalls.find(({ name }) => name === "computeNavlog")?.args as object),
+            waypoints: [scripts.KSTP, { ...scripts.KRST, lat: 44.9083 }],
+          })
+          .replies("Planned."),
+      })
+      const moved = JSON.parse(
+        String(made.toolResults.find(({ name }) => name === "computeNavlog")?.content),
+      ) as Computed
       const item15 = "N0999VFR DCT"
-      const edited = await file.default(
-        { flightPlan: { ...computed.flightPlan, item15 } },
-        { fs: { writeFile: async () => {} } },
-      )
+      const edited = await harness.run({
+        input: FILE,
+        fixtures: testing
+          .script()
+          .user(FILE)
+          .callsTool("fileFlightPlan", {
+            navlogId: moved.navlogId,
+            flightPlan: { ...moved.flightPlan, item15 },
+          })
+          .replies("Done."),
+      })
+      const second = edited.interrupts[0]
+      if (second?.kind !== "tool") throw new Error("the edited filing did not wait for a person")
+      clearPlans()
+      await harness.resume({
+        resume: [{ interruptId: second.interruptId, status: "resolved", payload: "once" }],
+      })
+      const miscopied = {
+        sentLatitude: 44.9083,
+        latitude: moved.waypoints.map(({ lat }) => lat),
+        distanceNm: moved.totals.distanceNm,
+        item15,
+        asked: JSON.parse(second.detail.argsPreview) as Record<string, string>,
+        filed: readPlans(),
+      }
+
+      const gusts = await plan("gusts", 10)
+
+      // A person approves a plan whose floor is NO-GO.
+      const stratus = await plan("stratus", 20)
+      const unsafe = await harness.run({
+        input: FILE,
+        fixtures: testing
+          .script()
+          .user(FILE)
+          .callsTool("fileFlightPlan", { navlogId: stratus.computed.navlogId })
+          .replies("The plan was not recorded."),
+      })
+      const unsafeAsk = unsafe.interrupts[0]
+      if (unsafeAsk?.kind !== "tool") throw new Error("the NO-GO filing did not wait for a person")
+      clearPlans()
+      const refused = await harness.resume({
+        resume: [{ interruptId: unsafeAsk.interruptId, status: "resolved", payload: "once" }],
+      })
+      const refusal = {
+        askedFirst: unsafeAsk.detail.toolName,
+        result: String(refused.toolResults[0]?.content),
+        filed: filed(),
+      }
 
       return {
         now: NOW,
@@ -278,7 +333,7 @@ export async function observe(testing: TestingPackage, webRoot: string) {
         },
         filing: {
           input: FILE,
-          flightPlan: asked.flightPlan,
+          asked,
           waitsOn: interrupt.detail.toolName,
           filedWhileWaiting,
           toolResults: approved.toolResults.map(({ name, content, isError }) => ({
@@ -286,22 +341,14 @@ export async function observe(testing: TestingPackage, webRoot: string) {
             content,
             isError,
           })),
-          filed: filed().map((name) => ({
-            name,
-            content: readFileSync(join(app, "workspace/flight-plans", name), "utf8"),
-          })),
+          filed: recordedPlans,
         },
-        miscopied: {
-          latitude: waypoints.map(({ lat }) => lat),
-          distanceNm: moved.totals.distanceNm,
-          floor: moved.forecast.verdictFloor,
-          item15,
-          filing: edited.status,
-        },
+        refusal,
+        miscopied,
         cases: {
           clear,
-          gusts: (await plan("gusts", 10)).planned,
-          stratus: (await plan("stratus", 20)).planned,
+          gusts: gusts.planned,
+          stratus: stratus.planned,
           careful: (await plan("careful", 30)).planned,
         },
       }

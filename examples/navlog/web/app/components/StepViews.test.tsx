@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { ApprovalCard } from "@b4run/ag-ui/react"
 import type { ToolStep } from "@b4run/ag-ui/view"
 import { act } from "react"
 import { createRoot } from "react-dom/client"
@@ -6,7 +7,12 @@ import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, test, vi } from "vitest"
 import { SheetControlContext } from "../lib/sheet-control"
 import { SAMPLE_NAVLOG } from "../lib/test-fixtures"
-import { ChartStepView, NAVLOG_STEP_RENDERERS, NavlogStepView } from "./StepViews"
+import {
+  ChartStepView,
+  NAVLOG_STEP_LABELS,
+  NAVLOG_STEP_RENDERERS,
+  NavlogStepView,
+} from "./StepViews"
 
 function step(extra: Partial<ToolStep> & Pick<ToolStep, "name">): ToolStep {
   return { kind: "tool", id: "call_1", status: "done", args: "{}", startedAt: 0, ...extra }
@@ -87,6 +93,31 @@ describe("ChartStepView", () => {
     )
     expect(html).not.toContain("<img")
     expect(html).toContain("Chart rendered.")
+  })
+})
+
+describe("the filing approval card", () => {
+  test("shows the server's plan line as its title, and names the pilot's rows", () => {
+    const html = renderToStaticMarkup(
+      <ApprovalCard
+        approval={{
+          interruptId: "i1",
+          kind: "tool",
+          detail: {
+            toolName: "fileFlightPlan",
+            argsPreview: JSON.stringify({ navlogId: "KSTP-KRST-1a2b3c4d", personsOnBoard: 2 }),
+          },
+          offersAlways: false,
+        }}
+        agent="The agent"
+        label="file N738ZU VG C172/L SG/C KSTP1400 N0110VFR DCT KRST0033 DOF/261006 E/0707 P/2"
+        fields={NAVLOG_STEP_LABELS.fileFlightPlan?.fields}
+        onDecide={() => {}}
+      />,
+    )
+    expect(html).toContain("N0110VFR DCT")
+    expect(html).toContain("People on board")
+    expect(html).toContain("KSTP-KRST-1a2b3c4d")
   })
 })
 

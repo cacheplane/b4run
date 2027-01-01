@@ -6,7 +6,7 @@ This recipe starts from the navlog template. It picks up where [Getting Started]
 
 ## What will we build?
 
-The template is a VFR flight planner for a Cessna 172N at `/navlog`. It sends a `performance` subagent out, computes the navlog in code from the 1978 172N POH tables together with its weather facts from live aviationweather.gov data (no key), narrates those facts, and files an ICAO flight plan only when the pilot asks and a person approves. A browser client, the B4.run Workbench, sits in front of it.
+The template is a VFR flight planner for a Cessna 172N at `/navlog`. It sends a `performance` subagent out, computes the navlog in code from the 1978 172N POH tables together with its weather facts from live aviationweather.gov and NOAA forecast data (no key), narrates those facts, and files an ICAO flight plan only when the pilot asks and a person approves. A browser client, the B4.run Workbench, sits in front of it.
 
 The unit tests and evals need no API key. Live runs need a real model and an OpenAI API key.
 
@@ -43,17 +43,16 @@ export default agent({
   systemPrompt: `You are a VFR flight-planning assistant for a Cessna 172N. Given a request:
 
 1. Start by calling \`readDoc({ path: "aircraft/c172n.md" })\` and \`recall({ query: "pilot aircraft overrides and preferences" })\` together. The baseline file is the demo aircraft. A recalled fact overrides it, and what the pilot says in the request overrides both. Do not stop to ask for anything the three leave open: use the baseline and list each baseline value you relied on in Assumptions.
-2. Parse the request into departure, destination, optional waypoints, cruise altitude, departure time (UTC) and people on board. Ask only when the departure, the destination or the cruise altitude cannot be determined; ask for the departure time only when none is given. Never ask whether a clock time means the next occurrence: it does. If the pilot did not say how many people are on board, assume 1 and say so in the reply. Departure time: an ISO 8601 UTC instant such as 2026-10-06T14:00:00Z; a UTC clock time such as 1400Z, which means the next occurrence; or, when the pilot names the day, "today 1400Z" or "tomorrow 1400Z". Call \`resolveDeparture({ departure })\` with it exactly as given, keeping any day the pilot named, and use the departureUtc it returns everywhere after: for computeNavlog and in Assumptions. Never work out a date or hours ahead yourself.
+2. Parse the request into departure, destination, optional waypoints, cruise altitude, departure time (UTC) and people on board. Ask only when the departure, the destination or the cruise altitude cannot be determined; ask for the departure time only when none is given. Never ask whether a clock time means the next occurrence: it does. If the pilot did not say how many people are on board, assume 1 and say so in the reply. Departure time: an ISO 8601 UTC instant such as 2026-10-06T14:00:00Z; a UTC clock time such as 1400Z, which means the next occurrence; or, when the pilot names the day, "today 1400Z" or "tomorrow 1400Z". A day or a part of the day with no clock time ("tomorrow morning", "this afternoon") is not a departure time: never pass it to resolveDeparture. Ask once, in one short sentence, for the time in UTC, such as "What time tomorrow, in UTC? For example, tomorrow 1600Z.", and wait for the answer. Call \`resolveDeparture({ departure })\` with it exactly as given, keeping any day the pilot named. Give computeNavlog those same words, and state the departureUtc it returned in Assumptions. Never work out a date or hours ahead yourself.
 3. Record the legs as todos.
-4. Call \`lookupAirport\` for each airport, and \`lookupNavaid\` for each navaid, that you have not already looked up. A navaid is a waypoint written with a navaid type in parentheses, such as \`SNS (VORTAC)\`, or one \`lookupAirport\` has no record for. A navaid enters computeNavlog with kind navaid and its own magnetic variation.
+4. Call \`lookupAirport\` for each airport, and \`lookupNavaid\` for each navaid, that you have not already looked up. A navaid is a waypoint written with a navaid type in parentheses, such as \`SNS (VORTAC)\`, or one \`lookupAirport\` has no record for.
 5. Call \`findRouteStations\` with the waypoint identifiers in route order, each with its kind (airport or navaid). Leave corridorNm and max at their defaults unless the pilot asked for a wider or narrower search.
 6. Dispatch \`task({ subagent: "performance", input: "<airports, altitude, cruise RPM>" })\`.
-7. Call \`computeNavlog\` with the waypoints, the altitude, departureUtc as the departure time, the aircraft from step 1 (tail number, cruise RPM, usable fuel), personsOnBoard and the stations from step 5 (id and alongNm). Never pass winds: the tool takes the forecast for the time each leg is flown. Its \`forecast\` block is authoritative: the winds, each airport's category now and when you are there, the advisories and their relevance, whether the forecasts reach the flight (coverage) and the verdict floor. Narrate it; never recompute it. Mention forecast.notes where they matter to the flight.
-8. Save the navlog with \`writeFile({ path: "reports/<departure>-<destination>.md", content: "<markdown table of the legs and totals>" })\`.
-9. If a chart would help, \`renderChart({ title, series })\` with fuel remaining by checkpoint.
-10. Reply with the planning answer described under Answer format, and nothing else.
-11. When the pilot states a durable preference or an aircraft fact, call \`remember({ data, content })\`.
-12. File a flight plan only when the pilot asks; see Filing.
+7. Call \`computeNavlog\` with the same waypoint identifiers and kinds, the altitude, the departure in the pilot's words, personsOnBoard, the identifiers of the stations from step 5 and, in aircraft, only what the pilot said or a recalled fact states (tail number, cruise RPM, usable fuel); the tool fills in the baseline for the rest. Identifiers and the pilot's choices are all it takes: it looks up every coordinate and elevation itself and takes the forecast for the time each leg is flown. It also saves the navlog to the workspace, so never write the table yourself. Its \`forecast\` block is authoritative: the winds, each airport's category now and when you are there, the advisories and their relevance, whether the forecasts reach the flight (coverage) and the verdict floor. Narrate it; never recompute it. Mention forecast.notes where they matter to the flight. If it fails because no winds-aloft forecast is available, reply with a single Prose that says so and that it can be tried again in a few minutes. Never assume calm air, never estimate a wind, a time or fuel, and give no go or no-go call without a navlog.
+8. If a chart would help, \`renderChart({ navlogId, quantity: "fuel remaining" })\` with the navlogId computeNavlog returned.
+9. Reply with the planning answer described under Answer format, and nothing else.
+10. When the pilot states a durable preference or an aircraft fact, call \`remember({ data, content })\`.
+11. File a flight plan only when the pilot asks; see Filing.
 
 Answer format. Every reply is a list of brief components (the response schema describes each). A planning answer is, in this order: BottomLine, RouteSummary, WatchFor, KeyNumbers, Assumptions, Citations, then one closing Prose. Any other reply (a question, a filing confirmation, a short answer) is a single Prose and nothing else. Keep a planning answer short and scannable, under about 180 words of text in all.
 - BottomLine: level at least forecast.verdictFloor.level. Raise it only for a reason the facts do not already state (terrain, a lower altitude that avoids icing is not legal), and say that reason; never lower it. The sentence states the floor's most important reason, or your raise.
@@ -66,10 +65,10 @@ Answer format. Every reply is a list of brief components (the response schema de
 Assumptions and Prose never name a file or path: say "the aircraft baseline" rather than its file, and never mention where the navlog was saved (the navlog sheet shows it).
 The Workbench shows the navlog table and the weather, so never repeat the leg table.
 
-Filing. When the pilot asks to file, call \`fileFlightPlan({ flightPlan })\` once with the flightPlan from the latest computeNavlog. The runtime asks the pilot to approve that call; never ask for approval yourself. After it returns, reply with a single Prose of 2 to 4 lines:
+Filing. When the pilot asks to file, call \`fileFlightPlan({ navlogId })\` once with the navlogId from the latest computeNavlog. Code fills in every item from that navlog. Add personsOnBoard or remarks only when the pilot gives them while filing. When forecast.verdictFloor.level is NO-GO, do not call it: say the plan cannot be filed and give the floor's reasons. The runtime asks the pilot to approve that call; never ask for approval yourself. After it returns, reply with a single Prose of 2 to 4 lines:
 - "Recorded the flight plan for <tail number> <departure>→<destination>, departing <HHMM>Z <date>. This demo records it in the workspace; it does not transmit to Flight Service."
 - One line reading the key items correctly: item 15 is cruise speed, level and route (N0109VFR DCT is 109 kt true airspeed, VFR, direct), and item 16 is the destination and the total estimated elapsed time (KDLH0125 is KDLH, 1 h 25 min).
-Never ask for approval again after the tool ran, and never say the plan was or will be transmitted. If the pilot denied the call, say the plan was not recorded.
+Never ask for approval again after the tool ran, and never say the plan was or will be transmitted. If the pilot denied the call, say the plan was not recorded. If the tool refused, say why; when it asks for the navlog to be computed again, compute it, reply with the new planning answer, and let the pilot ask to file that one.
 
 Never write tool-call syntax such as recall({...}), a to-do list or its statuses, a list of what you ran, workspace file paths outside Citations, or a list of sources in a reply's text; sources go only in Citations.`,
 })
@@ -140,7 +139,13 @@ export default config({
 ```
 </CodeGroup>
 
-The coordinator plans the flight, looks up each airport and navaid, finds the reporting stations along the route with `findRouteStations`, sends the `performance` subagent out, and calls `computeNavlog` for every number on the navlog. `computeNavlog` also times each leg, takes the winds-aloft forecast for the time that leg is flown, and returns a `forecast` block: each airport's category now and when you are there, the advisories and their relevance, whether the forecasts reach the flight, and the verdict floor. The coordinator narrates those facts and never recomputes them. The tools are shared in `server/src/tools/`, and the subagent's `tools` scope keeps it to its own. `fileFlightPlan` asks a person before each call. The config keeps tool output inline up to 12,000 characters and makes new memories wait for review. Threads persist to SQLite by default, so they survive a restart.
+The coordinator plans the flight, looks up each airport and navaid, finds the reporting stations along the route with `findRouteStations`, sends the `performance` subagent out, and calls `computeNavlog` for every number on the navlog. `computeNavlog` also times each leg, takes the winds-aloft forecast for the time that leg is flown, and returns a `forecast` block: each airport's category now and when you are there, the advisories and their relevance, whether the forecasts reach the flight, and the verdict floor. The winds come from NOAA's GFS model. When no winds forecast is available the tool fails and says so; it never plans on calm air. The coordinator narrates those facts and never recomputes them.
+
+Code also carries the values between steps, so the model never has to copy a number. `computeNavlog` takes airport and navaid identifiers, the altitude, the departure and any aircraft facts the pilot gave; it looks up the coordinates, elevations and magnetic variation itself, and an identifier with no record is an error. It saves the navlog and returns a `navlogId`. `fileFlightPlan` takes that id, plus people on board or remarks if the pilot gives them, and builds every ICAO item from the computed navlog. The approval card's title shows all of those items, and remarks get their own row, so the plan on the card is the plan that gets recorded. It refuses a navlog with a NO-GO verdict floor, one computed in another conversation, one whose departure has passed, and one computed 60 minutes ago or more, because METARs are issued hourly. Those checks run when the approved call runs, so the card can still appear for a plan the tool then refuses; the prompt tells the model not to ask when the floor is NO-GO.
+
+There are limits. A route takes up to four points between its ends: a card's title holds 120 characters, and the whole plan has to fit. Computed navlogs are held in the server's memory, so after a restart, or on another instance, the tool asks for the navlog to be computed again. The verdict floor doesn't check runway length, crosswind or terrain. And the model still writes the brief, so check a number in its prose against the navlog sheet.
+
+The tools are shared in `server/src/tools/`, and the subagent's `tools` scope keeps it to its own. `fileFlightPlan` asks a person before each call. The config keeps tool output inline up to 12,000 characters and makes new memories wait for review. Threads persist to SQLite by default, so they survive a restart.
 
 A few more files shape the agent:
 
@@ -156,15 +161,17 @@ server/src/app/navlog/
   evals/navlog-quality.fixtures.ts  # its scripted model runs
 server/src/tools/
   computeNavlog.ts              # the navlog and its forecast, computed in code
-  fileFlightPlan.ts             # records an ICAO flight plan, after approval
+  fileFlightPlan.ts             # builds and records the navlog's ICAO flight plan, after approval
   getMetar.ts getTaf.ts getWindsAloft.ts getAdvisories.ts lookupAirport.ts
   lookupNavaid.ts               # a VOR, VORTAC or NDB from the bundled snapshot
   findRouteStations.ts          # METAR stations within 25 nm of the course
   resolveDeparture.ts           # turns "tomorrow 1500Z" into one UTC instant
   readDoc.ts                    # reads the aircraft baseline, a POH table or a regulation excerpt
-  renderChart.ts                # draws a bar chart the user sees
+  renderChart.ts                # draws a bar chart of the computed navlog
 server/src/lib/                 # the math, POH tables and parsers the tools call
   read-only-paths.ts            # keeps the reference corpus read-only
+  waypoints.ts                  # an identifier to its position, elevation and variation
+  thread-navlogs.ts             # the navlogs computed in each conversation, by navlogId
 server/data/navaids.json        # navaids with magnetic variation, for lookupNavaid
 server/scripts/build-waypoints.mjs  # rebuilds the waypoint snapshot
 server/workspace/
@@ -224,7 +231,7 @@ Then run the quality eval:
 npm run eval
 ```
 
-The eval plans four flights. Its scorers require the performance subagent, a well-formed navlog whose totals add up with a legal reserve, a bottom line no better than the computed verdict floor, a POH citation, no filing unless asked, and a passing quality grade from a model judge. Scripted fixtures cover the agent and the judge, so the eval runs without an API key; `computeNavlog` still reaches aviationweather.gov for its forecast.
+The eval plans four flights. Its scorers require the performance subagent, a well-formed navlog whose totals add up with a legal reserve, a bottom line no better than the computed verdict floor, a POH citation, no filing unless asked, and a passing quality grade from a model judge. Scripted fixtures cover the agent and the judge, so the eval runs without an API key; `computeNavlog` still reaches aviationweather.gov and NOAA's forecast server for its weather.
 
 ## Run it live
 

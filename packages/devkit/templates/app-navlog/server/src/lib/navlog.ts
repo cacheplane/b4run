@@ -1,3 +1,4 @@
+import type { Aircraft } from "./aircraft.js"
 import { buildFlightPlan, type FlightPlan, parseUtcInstant } from "./fpl.js"
 import { distanceNm, initialTrueCourse, type LatLon, magneticFromTrue } from "./geo.js"
 import { climbFromSeaLevel, cruiseAt } from "./poh-tables.js"
@@ -14,19 +15,12 @@ export interface NavlogWaypoint extends LatLon {
 export interface NavlogWind {
   readonly dirDegTrue: number
   readonly speedKt: number
-  /**
-   * Not used in the computation. Null when the forecast gives none: the FB
-   * winds omit the temperature at 3,000 ft and getWindsAloft returns null.
-   */
+  /** Not used in the computation. */
   readonly tempC?: number | null
 }
 
 export interface NavlogInput {
-  readonly aircraft: {
-    readonly tailNumber: string
-    readonly cruiseRpm: number
-    readonly usableFuelGal: number
-  }
+  readonly aircraft: Aircraft
   readonly altitudeFt: number
   readonly departureTimeUtc: string
   readonly waypoints: readonly NavlogWaypoint[]

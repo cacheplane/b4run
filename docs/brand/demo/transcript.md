@@ -10,7 +10,7 @@ Two parts of the run are made deterministic so the video can be rebuilt
 offline and without a provider key. aimock scripts every model turn, so the
 agent's tool calls and replies are fixed in advance
 (`docs/brand/demo/scenario.mjs`). A loopback stub of the aviationweather.gov
-API answers the weather tools with fixed data: KSTP and KRST VFR, clear, 10
+API and of NOAA's winds server answers the weather tools with fixed data: KSTP and KRST VFR, clear, 10
 statute miles, wind 320 at 8, winds aloft 320 at 20, and no AIRMET or SIGMET.
 Every tool runs for real against those inputs; the navlog numbers and the
 forecast (each leg's winds, each airport's flight category and the verdict
@@ -39,8 +39,8 @@ runs and settles: it checks memory, resolves the 1400Z departure, makes a
 four-item plan, looks up both airports, hands the performance to the
 performance subagent, computes the navlog and its forecast (the step reads
 “Computed the navlog and forecast: 66 nm, 33 min, 5.5 gal, reserve 380 min, GO
-floor”), suggests a memory, saves the navlog to
-`reports/KSTP-KRST.md`, and answers with a structured brief: a GO bottom line,
+floor”), saves it to
+`reports/KSTP-KRST.md`, suggests a memory, and answers with a structured brief: a GO bottom line,
 the route, the key numbers, its assumptions and sources, and an offer to file
 the plan. The scripted run finishes in well under a second, and a settled turn
 folds its activity, so the capture opens the turn and its plan step and scrolls
@@ -50,7 +50,7 @@ the checklist into view; the camera then eases to the plan's to-dos.
 
 Two code panes side by side. Left, the tool
 `server/src/tools/computeNavlog.ts`, marked at
-`const choice = chooseProduct(products, midMs, now)`, where each leg takes the
+`const { grid, use } = await fetchWinds(waypoints, midMs, now, ctx.signal)`, where each leg takes the
 winds-aloft forecast for the time it is flown. Right, the verdict rules,
 `server/src/lib/forecast/verdict.ts`, marked at the floor's NO-GO rule for an
 airport that is IFR or LIFR when the flight is there.
@@ -69,7 +69,7 @@ data, not a live observation.
 ### 5. Tools do the math.
 
 Two code panes: `server/src/tools/computeNavlog.ts`, marked at
-`let navlog = navlogOf({ ...base, winds: first }, clock)`, where the legs are
+`let navlog = navlogOf({ ...base, winds: flying.winds }, clock)`, where the legs are
 timed again on the forecast winds, beside `server/src/lib/navlog.ts`, marked at
 `const tri = solveWindTriangle({`.
 
@@ -89,8 +89,9 @@ The route file again, `server/src/app/navlog/index.ts`, now marked at
 
 The camera holds the bottom of the chat dock. The capture fills the composer
 with “File the flight plan.” in one step (it is not typed out) and sends it. The agent calls
-`fileFlightPlan`, and the runtime parks the call for approval: the card offers
-Allow once and Deny, and no Always allow. After a short hold the capture clicks
+`fileFlightPlan` with the navlog's id, and the runtime parks the call for
+approval: the card's title is the plan the server built from that navlog, and it
+offers Allow once and Deny, and no Always allow. After a short hold the capture clicks
 Allow once; the card closes, the call runs, and the reply reads that the flight
 plan for N738ZU KSTP→KRST, departing 1400Z, was recorded in the workspace and
 not transmitted to Flight Service.

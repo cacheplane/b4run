@@ -79,48 +79,27 @@ const DEPARTURE = new Date(SCENARIO.departureUtc)
 const pad2 = (n: number): string => String(n).padStart(2, "0")
 // `YYMMDD`, item 18's DOF and the recorded flight plan's file name.
 const DOF = `${String(DEPARTURE.getUTCFullYear()).slice(-2)}${pad2(DEPARTURE.getUTCMonth() + 1)}${pad2(DEPARTURE.getUTCDate())}`
-// Hermetic: the waypoints are inline and computeNavlog's weather comes from
-// the loopback AWC stub (`B4_AWC_BASE_URL` on every server child), so no
-// journey reaches aviationweather.gov; the stub's hits are asserted after the
-// dev session. Elevations are feet (the FAA records give meters).
+// Hermetic: computeNavlog's airport records and weather come from the loopback
+// AWC stub (`B4_AWC_BASE_URL` on every server child), so no journey reaches
+// aviationweather.gov; the stub's hits are asserted after the dev session.
 const NAVLOG_INPUT = {
   aircraft: { tailNumber: "N738ZU", cruiseRpm: 2400, usableFuelGal: 50 },
   altitudeFt: 4500,
   departureTimeUtc: SCENARIO.departureUtc,
   waypoints: [
-    {
-      id: "KSTP",
-      lat: 44.9346,
-      lon: -93.0603,
-      elevationFt: 705,
-      magneticVariationDeg: 0,
-      kind: "airport",
-    },
-    {
-      id: "KRST",
-      lat: 43.9083,
-      lon: -92.49,
-      elevationFt: 1317,
-      magneticVariationDeg: 0,
-      kind: "airport",
-    },
+    { id: "KSTP", kind: "airport" },
+    { id: "KRST", kind: "airport" },
   ],
   // No en-route stations: the forecast briefs the two airports.
   stations: [],
 } as const
-// computeNavlog's own flight plan for NAVLOG_INPUT on the stub's MSP 320/20
-// winds (33 min en route, 50 gal at 7.025 GPH is 7 h 07 min of endurance).
-const FLIGHT_PLAN = {
-  item7: "N738ZU",
-  item8: "VG",
-  item9: "C172/L",
-  item10: "SG/C",
-  item13: `KSTP${pad2(DEPARTURE.getUTCHours())}${pad2(DEPARTURE.getUTCMinutes())}`,
-  item15: "N0110VFR DCT",
-  item16: "KRST0033",
-  item18: `DOF/${DOF}`,
-  item19: "E/0707 P/1",
-} as const
+// The id computeNavlog returns for NAVLOG_INPUT on the stub's MSP 320/20 winds.
+// The demo scenario scripts the same flight, and demo.test.mjs pins its id to
+// the template's own.
+const NAVLOG_ID = SCENARIO.navlogId
+// fileFlightPlan's running label: the plan the server built (33 min en route;
+// 50 gal at 7.025 GPH is 7 h 07 min of endurance), route last.
+const FILING_LABEL = `file N738ZU VG C172/L SG/C KSTP1400 N0110VFR DCT KRST0033 DOF/${DOF} E/0707 P/1`
 const FLIGHT_PLAN_PATH = `flight-plans/${DOF}-KSTP-KRST.txt`
 const BUILT_PROMPT = "Built artifact environment smoke."
 const BUILT_REPLY = "built-env-smoke-ok"
@@ -270,10 +249,12 @@ function createPlanFixtures() {
 
 function createGatedAndBuiltFixtures() {
   return [
-    // A live run plans before filing; a scripted one need not, so the gate is the first turn.
+    // A plan is filed from a navlog computed in the same conversation, so each
+    // gated journey computes one first.
     ...script()
       .user(FILE_PROMPT)
-      .callsTool("fileFlightPlan", { flightPlan: FLIGHT_PLAN })
+      .callsTool("computeNavlog", NAVLOG_INPUT)
+      .callsTool("fileFlightPlan", { navlogId: NAVLOG_ID })
       .replies(FILE_REPLY)
       .build(),
     ...script().user(BUILT_PROMPT).replies(BUILT_REPLY).build(),
@@ -289,7 +270,8 @@ function createWebHopFixtures() {
       .build(),
     ...script()
       .user(WEB_GATED_PROMPT)
-      .callsTool("fileFlightPlan", { flightPlan: FLIGHT_PLAN })
+      .callsTool("computeNavlog", NAVLOG_INPUT)
+      .callsTool("fileFlightPlan", { navlogId: NAVLOG_ID })
       .replies(WEB_GATED_REPLY)
       .build(),
   ]
@@ -1090,12 +1072,12 @@ function assertGatedResearchInterrupt(
   })
 
   const starts = events.filter((event) => event.type === "TOOL_CALL_START")
-  expect(starts.map((event) => event.toolCallName)).toEqual(["fileFlightPlan"])
-  const toolCallId = starts[0]?.toolCallId
+  expect(starts.map((event) => event.toolCallName)).toEqual(["computeNavlog", "fileFlightPlan"])
+  const toolCallId = starts[1]?.toolCallId
   if (typeof toolCallId !== "string") {
     throw new Error("Gated fileFlightPlan start omitted its tool-call id")
   }
-  expect(toolCallId).toBe("call_fileFlightPlan_0_0")
+  expect(toolCallId).toBe("call_fileFlightPlan_0_1")
   const correlated = events.filter((event) => event.toolCallId === toolCallId)
   const argEvents = correlated.filter((event) => event.type === "TOOL_CALL_ARGS")
   expect(argEvents.length).toBeGreaterThan(0)
@@ -1114,8 +1096,11 @@ function assertGatedResearchInterrupt(
     .join("")
   // The re-keyed projection announces root tool calls from the model turn,
   // so ARGS carry the model's parsed args directly (no ToolNode {input} wrapper).
-  expect(JSON.parse(encodedArgs)).toEqual({ flightPlan: FLIGHT_PLAN })
-  expect(events.filter((event) => event.type === "TOOL_CALL_RESULT")).toEqual([])
+  expect(JSON.parse(encodedArgs)).toEqual({ navlogId: NAVLOG_ID })
+  // The navlog was computed; the gated call has not run.
+  expect(
+    events.filter((event) => event.type === "TOOL_CALL_RESULT" && event.toolCallId === toolCallId),
+  ).toEqual([])
   expect(
     events.filter(
       (event) => event.type === "TOOL_CALL_START" && event.toolCallName === "writeFile",
@@ -1251,12 +1236,15 @@ function assertWebGatedInterrupt(events: readonly AgUiEvent[]): {
   })
 
   const starts = events.filter((event) => event.type === "TOOL_CALL_START")
-  expect(starts.map((event) => event.toolCallName)).toEqual(["fileFlightPlan"])
-  const toolCallId = starts[0]?.toolCallId
+  expect(starts.map((event) => event.toolCallName)).toEqual(["computeNavlog", "fileFlightPlan"])
+  const toolCallId = starts[1]?.toolCallId
   if (typeof toolCallId !== "string") {
     throw new Error("Web gated fileFlightPlan start omitted its tool-call id")
   }
-  expect(events.filter((event) => event.type === "TOOL_CALL_RESULT")).toEqual([])
+  // The navlog was computed; the gated call has not run.
+  expect(
+    events.filter((event) => event.type === "TOOL_CALL_RESULT" && event.toolCallId === toolCallId),
+  ).toEqual([])
   expect(events.filter((event) => event.type === "TEXT_MESSAGE_CONTENT")).toEqual([])
   expectNoActivitySnapshots(events)
 
@@ -1697,7 +1685,10 @@ test("activates the navlog scaffold (--template navlog) through the complete npm
     await runGeneratedAppNpmCommand({
       args: ["run", "eval"],
       cwd: appRoot,
-      env: { B4_AWC_BASE_URL: activeAwcStub.baseUrl },
+      env: {
+        B4_AWC_BASE_URL: activeAwcStub.baseUrl,
+        B4_GFS_BASE_URL: activeAwcStub.baseUrl,
+      },
       signal: lifecycleSignal,
       transcriptPath: commandsTranscriptPath,
     })
@@ -1795,8 +1786,10 @@ test("activates the navlog scaffold (--template navlog) through the complete npm
         env: {
           OPENAI_BASE_URL: activeAimock.baseUrl,
           OPENAI_API_KEY: "test-not-used",
-          // computeNavlog's weather, on loopback (template `server/src/lib/awc.ts`).
+          // computeNavlog's weather, on loopback (template `server/src/lib/awc.ts`
+          // and `gfs.ts`).
           B4_AWC_BASE_URL: activeAwcStub.baseUrl,
+          B4_GFS_BASE_URL: activeAwcStub.baseUrl,
         },
         transcriptPath: commandsTranscriptPath,
       },
@@ -1827,7 +1820,7 @@ test("activates the navlog scaffold (--template navlog) through the complete npm
           threadId: gatedThreadId,
         })
         expect(gatedJourney.status).toBe(200)
-        expect(activeAimock.getRequests()).toHaveLength(gatedJournalStart + 1)
+        expect(activeAimock.getRequests()).toHaveLength(gatedJournalStart + 2)
         const { gatedToolCallId, interruptId } = assertGatedResearchInterrupt(gatedJourney.events, {
           runId: gatedRunId,
           threadId: gatedThreadId,
@@ -2019,7 +2012,7 @@ test("activates the navlog scaffold (--template navlog) through the complete npm
               threadId: webGatedThreadId,
             })
             expect(webGated.status).toBe(200)
-            expect(activeAimock.getRequests()).toHaveLength(webGatedJournalStart + 1)
+            expect(activeAimock.getRequests()).toHaveLength(webGatedJournalStart + 2)
             const webInterrupt = assertWebGatedInterrupt(webGated.events)
 
             const webResumeJournalStart = activeAimock.getRequests().length
@@ -2073,8 +2066,8 @@ test("activates the navlog scaffold (--template navlog) through the complete npm
             // W8 — the three empty-state suggestions, in the same browser. Each
             // starts a new conversation, so each is its own thread and its own
             // exact journal delta: Plan = 8 (the root fixture's 6 turns plus the
-            // performance subagent's 2), File = 2 (the fileFlightPlan turn, then
-            // the resumed reply after Allow once), Teach = 2 (remember + reply).
+            // performance subagent's 2), File = 3 (computeNavlog, fileFlightPlan,
+            // then the resumed reply after Allow once), Teach = 2 (remember + reply).
             // The activity cards, the permission gate and the memory panel are
             // the surfaces a template or CopilotKit bump breaks first.
             const suggestionsJournalStart = activeAimock.getRequests().length
@@ -2083,7 +2076,7 @@ test("activates the navlog scaffold (--template navlog) through the complete npm
                 webUrl,
                 screenshotDir: dirname(browserScreenshotPath),
                 // fileFlightPlan's running label, as the card's infinitive title.
-                approvalTitle: "The agent wants to file N738ZU KSTP to KRST",
+                approvalTitle: `The agent wants to ${FILING_LABEL}`,
                 // What the single-Prose filing reply shows on screen.
                 gatedReply: FILE_TEXT,
                 // What the structured reply shows on screen: its Prose.
@@ -2093,7 +2086,7 @@ test("activates the navlog scaffold (--template navlog) through the complete npm
               },
               { chromium },
             )
-            expect(activeAimock.getRequests()).toHaveLength(suggestionsJournalStart + 12)
+            expect(activeAimock.getRequests()).toHaveLength(suggestionsJournalStart + 13)
 
             return { webInterruptId: webInterrupt.interruptId }
           },
@@ -2103,12 +2096,10 @@ test("activates the navlog scaffold (--template navlog) through the complete npm
     )
     if (devServerUrl === undefined) throw new Error("Generated dev server did not start")
     if (webClientUrl === undefined) throw new Error("Generated web client did not start")
-    // computeNavlog's weather came from the loopback stub: the winds-aloft
-    // products (06, 12 and 24 h, cached in-process after the first run), the
-    // METARs and TAFs at both ends, and both advisory feeds. Its `airport`
-    // product goes unasked: the scripted runs call no lookupAirport.
-    expect(activeAwcStub.hits.windtemp).toBeGreaterThanOrEqual(3)
-    for (const product of ["metar", "taf", "gairmet", "airsigmet"] as const) {
+    // computeNavlog's weather came from the loopback stub: the winds aloft, the
+    // METARs and TAFs at both ends, both advisory feeds, and the airport records
+    // computeNavlog looks up for itself.
+    for (const product of ["airport", "metar", "taf", "winds", "gairmet", "airsigmet"] as const) {
       expect(activeAwcStub.hits[product], product).toBeGreaterThanOrEqual(1)
     }
 
@@ -2134,7 +2125,11 @@ test("activates the navlog scaffold (--template navlog) through the complete npm
         appRoot,
         script: "start",
         signal: lifecycleSignal,
-        env: { HOST: "127.0.0.1", B4_AWC_BASE_URL: activeAwcStub.baseUrl },
+        env: {
+          HOST: "127.0.0.1",
+          B4_AWC_BASE_URL: activeAwcStub.baseUrl,
+          B4_GFS_BASE_URL: activeAwcStub.baseUrl,
+        },
         unsetEnv: ["OPENAI_BASE_URL", "OPENAI_API_KEY"],
         transcriptPath: commandsTranscriptPath,
       },

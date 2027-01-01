@@ -16,7 +16,8 @@ import {
  */
 const PLAN_REPLY =
   "KSTP and KRST are VFR. Want me to file the plan, try another altitude, or re-brief closer to departure?"
-const APPROVAL_TITLE = "The agent wants to file N738ZU KSTP to KRST"
+const APPROVAL_TITLE =
+  "The agent wants to file N738ZU VG C172/L SG/C KSTP1400 N0110VFR DCT KRST0033 DOF/261006 E/0707 P/1"
 const GATED_REPLY =
   "Recorded the flight plan for N738ZU KSTP→KRST, departing 1400Z 2026-10-06. This demo records it in the workspace; it does not transmit to Flight Service."
 const TEACH_CONTENT = "N738ZU is a Cessna 172N, cruise 2400 RPM, 50 gal usable"

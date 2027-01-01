@@ -28,6 +28,8 @@ export const REMOVED = Object.freeze([
     "fpl",
     "geo-filter",
     "geo",
+    "gfs",
+    "grib2",
     "navaids",
     "navlog",
     "poh-tables",
@@ -36,11 +38,11 @@ export const REMOVED = Object.freeze([
     "winds-aloft",
   ].map((name) => `server/src/lib/${name}.ts`),
   // The forecast rules computeNavlog builds its weather facts with, and the
-  // winds-aloft station table and its build script.
+  // stand-in winds server and captured forecasts its tests use.
   "server/src/lib/forecast",
-  "server/data/winds-stations.json",
-  "server/scripts/build-winds-stations.mjs",
-  "server/scripts/build-winds-stations.d.mts",
+  "server/scripts/stub-winds.mjs",
+  "server/scripts/stub-winds.d.mts",
+  "server/test/fixtures/winds",
   "server/workspace",
   ...[
     "awc",
@@ -60,6 +62,8 @@ export const REMOVED = Object.freeze([
     "fpl",
     "geo-filter",
     "geo",
+    "gfs",
+    "grib2",
     "navlog",
     "poh-tables",
     "quality-eval",
@@ -69,7 +73,6 @@ export const REMOVED = Object.freeze([
     "route-tools",
     "weather-tools",
     "wind",
-    "winds-aloft",
     "workspace-guard",
   ].map((name) => `server/test/${name}.test.ts`),
   // Generated route and scenario types; `b4 dev` writes them again for this app.
