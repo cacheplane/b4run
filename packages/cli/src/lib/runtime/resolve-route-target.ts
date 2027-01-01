@@ -18,6 +18,7 @@ export interface ResolvedRouteTarget {
   readonly routeId: string
   readonly routeFile: string
   readonly routePath: string
+  readonly routes: RouteManifest["routes"]
 }
 
 export async function resolveRouteTarget(
@@ -70,6 +71,7 @@ export async function resolveRouteTarget(
     routeId: route.id,
     routeFile: route.entryFile,
     routePath: relative(manifest.appRoot, route.entryFile).split(sep).join("/"),
+    routes: manifest.routes,
   }
 }
 

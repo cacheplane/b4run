@@ -11,7 +11,7 @@
   "typeOnly": true,
   "importStatement": "import type { B4ToolContext } from \"@b4run/sdk\"",
   "signatures": [
-    "export interface B4ToolContext {\n  readonly fs: WorkspaceFs;\n  readonly middleware?: Readonly<Record<string, unknown>>;\n  readonly principal?: B4Principal;\n  readonly signal: AbortSignal;\n  readonly threadId?: string;\n  readonly workspace?: WorkspaceContext;\n}"
+    "export interface B4ToolContext {\n  readonly fs: WorkspaceFs;\n  readonly middleware?: Readonly<Record<string, unknown>>;\n  readonly params?: Readonly<Record<string, string>>;\n  readonly principal?: B4Principal;\n  readonly signal: AbortSignal;\n  readonly threadId?: string;\n  readonly workspace?: WorkspaceContext;\n}"
   ],
   "links": {
     "WorkspaceContext": "/docs/api/sdk/WorkspaceContext",
@@ -31,6 +31,12 @@
       "anchor": "member-middleware",
       "signature": "readonly middleware?: Readonly<Record<string, unknown>>;",
       "description": ""
+    },
+    {
+      "name": "params",
+      "anchor": "member-params",
+      "signature": "readonly params?: Readonly<Record<string, string>>;",
+      "description": "The route's dynamic segments, such as `{ tenant: \"acme\" }`. On a server\nthey come from the agent id the caller used (`/support/acme#agent`), and\nare unset for the bracketed id. The caller chose them: they say which\ntenant was asked for, not who is asking."
     },
     {
       "name": "principal",

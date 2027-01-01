@@ -18,6 +18,7 @@ import { withTransaction } from "../internal/tx.js"
 import type { PostgresRuntimeOptions } from "../options.js"
 import { installationContext } from "./index.js"
 import { openPostgresRuntimeInstallation } from "./node.js"
+import { runHasEnded } from "./run-ended.js"
 import { runtimeFields } from "./runtime-fields.js"
 import { table } from "./schema.js"
 import { expireTemporary, unresolvedTemporary } from "./temporary-retention.js"
@@ -271,8 +272,7 @@ export function postgresRuntimeStorage(options: PostgresRuntimeOptions): Runtime
                   r = JSON.parse(row.run)
                 return t.cleanupIntent?.onCompletion === "delete" &&
                   !t.pausedGeneration &&
-                  r.unwoundAt &&
-                  r.metadata.phase === "settled" &&
+                  runHasEnded(r) &&
                   r.metadata.continuation === "closed"
                   ? [
                       {

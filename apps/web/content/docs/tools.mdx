@@ -71,6 +71,18 @@ B4.run applies the scope when it composes the route. A withheld tool never makes
 
 A subagent gets the shared `src/tools/*` plus its own route-local `tools/*.ts`. The parent's local tools stay with the parent. Capability tools such as `writeFile`, `runBash`, `writeTodos`, and `remember`/`recall` are withheld unless you name them in `allow`.
 
+What B4.run tells the model follows the tools. Its built-in prompt text, tool descriptions and [offloaded-result previews](/docs/context-management#what-the-model-sees) never name a tool the agent doesn't have, whether it was withheld from a subagent or denied on any route:
+
+| Without | What changes |
+|---|---|
+| `writeTodos` | Shows the [plan](/docs/planning#state-and-prompts) as read-only |
+| `readSkill` | Leaves out the [skills list](/docs/skills#what-the-model-sees) |
+| `recall` | Lists the stored memories, without the instruction to load them |
+| `writeFile` | Shows `workspace/AGENTS.md`, and says to update it with `editFile`, or not at all without that either |
+| `readFile` | Says the rest of an offloaded result isn't available |
+
+So a file in a subagent's folder isn't always enough: `skills/` needs `readSkill`, and a `plan.md` the agent can update needs `writeTodos`. `b4 check` tells you when an agent has one of those files without the tool, or when its long results are offloaded and it has no `readFile` to read them back.
+
 Since shared tools reach children by default, deny any sensitive one a child shouldn't have:
 
 ```ts title="src/app/navlog/subagents/performance/index.ts"
@@ -139,13 +151,13 @@ export default agent({
 })
 ```
 
-The function receives the parsed `args` and a read-only `ctx` (`{ toolName, routeId, threadId?, signal, params? }`), and it can be async. `params` is not set for requests to a server, so don't base a rule on it there (see [State](/docs/state#dynamic-segments-are-route-params)). If it throws or returns anything else, the call **fails closed** and is denied. `b4 check` validates the tool names but not the function bodies.
+The function receives the parsed `args` and a read-only `ctx` (`{ toolName, routeId, threadId?, signal, params? }`), and it can be async. On a server, `params` holds the dynamic segments of the agent id the caller used, such as `{ tenant: "acme" }` for `/hello/acme#agent`. It is unset when the caller used the bracketed id, so deny when a value you need is missing (see [State](/docs/state#dynamic-segments-are-route-params)). If it throws or returns anything else, the call **fails closed** and is denied. `b4 check` validates the tool names but not the function bodies.
 
 Don't list a tool in both `approve` and `constrain`. `constrain` wins (it can escalate with `{ approve }`), and `b4 check` warns.
 
 ## The runtime signature
 
-A tool's full signature is `(input, ctx) => ...`, where `ctx` is a `B4ToolContext` from `@b4run/sdk`. It carries `signal`, `threadId?`, `middleware?` and `fs`:
+A tool's full signature is `(input, ctx) => ...`, where `ctx` is a `B4ToolContext` from `@b4run/sdk`. It carries `signal`, `threadId?`, `params?`, `principal?`, `workspace?`, `middleware?` and `fs`:
 
 ```ts title="src/app/(public)/hello/[tenant]/tools/greet.ts"
 import type { B4ToolContext } from "@b4run/sdk"
@@ -166,6 +178,8 @@ export default async (
 ```
 
 The second parameter is optional. Add it when a tool calls the network, runs a long time, needs middleware context, or reads and writes workspace files. See [Middleware](/docs/middleware) for how `defineMiddleware` and `allow(context)` fill in `ctx.middleware`, and [Workspace Filesystem](/docs/workspace) for `ctx.fs`.
+
+`ctx.params` holds the route's dynamic segments, such as `ctx.params?.tenant`. On a server it is unset when the caller used the bracketed agent id, so handle that case (see [State](/docs/state#dynamic-segments-are-route-params)).
 
 `ctx.threadId` is the current thread's ID. The runtime sets it (the model can't), and it's absent outside a thread, so handle that case. Of course, a thread ID only identifies a thread. It says nothing about who the user is or what they may access, so keep your own access checks and sandbox isolation.
 
@@ -192,6 +206,18 @@ export default async (input: { readonly tenant: string }) => {
 
 A tool without a description still works, but the model only sees its name. I recommend writing the one-liner.
 
+A comment on an input field goes to the model too, as that field's description. It works the same inside nested objects and arrays of objects. The comment has to start its own line; one that shares a line with `{` or with the previous field isn't read.
+
+```ts title="src/tools/bookTable.ts"
+/** Book a table. */
+export default async (input: {
+  /** Local time, as HH:mm. */
+  readonly time: string
+}) => {
+  return { booked: input.time }
+}
+```
+
 ## Describing a call to people
 
 The model reads `description`; a person reads the step a call becomes in the chat. Export `display` to say how a call reads while it runs and once it returns:
@@ -212,7 +238,7 @@ export default async (input: { readonly query: string }) => { /* … */ }
 
 Every field is optional. `icon` accepts any nonempty string, such as `weather-radar`. The recommended names `search`, `read`, `write`, `run`, `web`, `memory`, `plan`, `agent`, `think` and `tool` have built-in glyphs; names without a bundled glyph use the generic tool glyph. Names are opaque display hints, preserved without trimming through live events, persistence and permission prompts. They do not load markup, URLs or executable assets. `output` in `done` and `sources` is the value the tool returned, exactly as returned; `error` in `failed` is the thrown error's message. The runtime evaluates `running` as the call starts, `done` and `sources` as it returns, and `failed` when it throws, truncates labels at 120 characters, and streams the result to AG-UI clients as a `b4.step` event (see [AG-UI](/docs/ag-ui#step-events)). A label that throws, or returns something other than a string, number or boolean, falls back to the default and is logged once. A call blocked by [`tools.approve`](#requiring-approval-per-call), [`tools.constrain`](#constraining-arguments) or a workspace permission (a denied `runBash` command or a path outside the workspace) never reaches `done` or `sources`: the model gets the denial reason as the result, and the step settles as `denied` with the icon alone. Without `display`, B4.run still emits a bare versioned step; its chat components then fall back to "Using searchCorpus…", "Used searchCorpus" and, for a call that threw, "searchCorpus failed". The built-in workspace, memory, skill, plan and subagent tools ship their own labels.
 
-A call parked for [approval](#requiring-approval-per-call) keeps its `running` label on the interrupt, so a reloaded chat shows it and titles the approval card with it ("The agent wants to …"), as the live run did; phrase `running` as an infinitive ("File the flight plan") when the tool needs approval. The built-in tools' progressive labels read as infinitives on the card, so "Running ls" becomes "The agent wants to run ls". B4.run's chat components merge two or more consecutive finished calls of one tool into one row. When the `done` labels share their leading words and end in a short name, the row lists the names: "Looked up KSTP" and "Looked up KRST" merge as "Looked up KSTP and KRST". A trailing parenthetical is left out, so "Looked up KSTP (St Paul Downtown)" still merges. Otherwise the row reads "Used searchCorpus 2 times", unless the app words it with a `group` label in the `labels` prop (see [AG-UI](/docs/ag-ui#consuming-it-from-a-web-ui)). The same prop's `fields` names a tool's argument keys where the approval card and the step's detail list them as rows: navlog passes `{ fileFlightPlan: { fields: { item7: "7 Aircraft ID", … } } }`, so the card reads "7 Aircraft ID" instead of `item7`.
+A call parked for [approval](#requiring-approval-per-call) keeps its `running` label on the interrupt, so a reloaded chat shows it and titles the approval card with it ("The agent wants to …"), as the live run did; phrase `running` as an infinitive ("File the flight plan") when the tool needs approval. The built-in tools' progressive labels read as infinitives on the card, so "Running ls" becomes "The agent wants to run ls". B4.run's chat components merge two or more consecutive finished calls of one tool into one row. When the `done` labels share their leading words and end in a short name, the row lists the names: "Looked up KSTP" and "Looked up KRST" merge as "Looked up KSTP and KRST". A trailing parenthetical is left out, so "Looked up KSTP (St Paul Downtown)" still merges. Otherwise the row reads "Used searchCorpus 2 times", unless the app words it with a `group` label in the `labels` prop (see [AG-UI](/docs/ag-ui#consuming-it-from-a-web-ui)). The same prop's `fields` names a tool's argument keys where the approval card and the step's detail list them as rows: navlog passes `{ fileFlightPlan: { fields: { personsOnBoard: "People on board", … } } }`, so the card reads "People on board" instead of `personsOnBoard`.
 
 `b4 check` rejects a `display` with an empty or non-string icon, a non-function label or an unknown key (`B4_E5002`).
 

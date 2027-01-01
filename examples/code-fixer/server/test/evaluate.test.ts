@@ -67,13 +67,10 @@ const candidateContent = {
   changes: { "src/cli.ts": "repaired" },
 }
 const candidate = { ...candidateContent, receiptDigest: candidateDigest(candidateContent) }
-function preparedRun(preparedCandidate: unknown, exportCandidate: unknown) {
+function preparedRun(preparedCandidate: unknown, exportDigest: unknown) {
   return {
     ...run,
-    toolCalls: [
-      ...run.toolCalls,
-      { name: "exportForReview", args: { candidate: exportCandidate } },
-    ],
+    toolCalls: [...run.toolCalls, { name: "exportForReview", args: { digest: exportDigest } }],
     toolResults: [
       ...run.toolResults,
       {
@@ -95,7 +92,7 @@ it("requires verified nonempty source and approval of the exact prepared candida
     scope: false,
     approval: false,
   })
-  expect(repairCriteria(preparedRun(candidate, candidate))).toEqual({
+  expect(repairCriteria(preparedRun(candidate, candidate.receiptDigest))).toEqual({
     reproduced: true,
     verified: true,
     approval: true,
@@ -104,15 +101,10 @@ it("requires verified nonempty source and approval of the exact prepared candida
     scope: true,
   })
 })
-it("rejects a different, malformed, or tampered approval candidate", async () => {
+it("rejects an approval for a different or malformed digest", async () => {
   const { repairCriteria } = await import("../src/app/fix/evals/scoring.ts")
   const otherContent = { ...candidateContent, changes: { "src/cli.ts": "different repair" } }
-  for (const pending of [
-    { ...otherContent, receiptDigest: candidateDigest(otherContent) },
-    { ...otherContent, receiptDigest: candidate.receiptDigest },
-    {},
-    undefined,
-  ])
+  for (const pending of [candidateDigest(otherContent), candidate, "", undefined])
     expect(repairCriteria(preparedRun(candidate, pending)).approval).toBe(false)
-  expect(repairCriteria(preparedRun({}, candidate)).approval).toBe(false)
+  expect(repairCriteria(preparedRun({}, candidate.receiptDigest)).approval).toBe(false)
 })

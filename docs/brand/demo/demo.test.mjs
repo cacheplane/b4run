@@ -18,7 +18,7 @@ import { tmpdir } from "node:os"
 import { join } from "node:path"
 import test from "node:test"
 import { fileURLToPath, pathToFileURL } from "node:url"
-import { tsImport } from "tsx/esm/api"
+import { register, tsImport } from "tsx/esm/api"
 
 import {
   assertAwcStubServed,
@@ -1222,7 +1222,7 @@ function syntheticFiles() {
         "server/src/app/navlog/index.ts":
           '  tools: { deny: ["runBash"], approve: [{ tool: "fileFlightPlan", allowAlways: false }] },',
         "server/src/tools/computeNavlog.ts":
-          "      const choice = chooseProduct(products, midMs, now)\n  let navlog = navlogOf({ ...base, winds: first }, clock)",
+          "      const { grid, use } = await fetchWinds(waypoints, midMs, now, ctx.signal)\n  let navlog = navlogOf({ ...base, winds: flying.winds }, clock)",
         "server/src/lib/forecast/verdict.ts":
           '    if (atTime === "IFR" || atTime === "LIFR") noGo.push(`${a.id} ${atTime} ${when}`)',
         "server/src/lib/navlog.ts": "      const tri = solveWindTriangle({",
@@ -1327,11 +1327,11 @@ test("every storyboard focal pattern matches exactly its intended line of the re
       '  tools: { deny: ["runBash"], approve: [{ tool: "fileFlightPlan", allowAlways: false }] },',
     ],
     forecast: [
-      "      const choice = chooseProduct(products, midMs, now)",
+      "      const { grid, use } = await fetchWinds(waypoints, midMs, now, ctx.signal)",
       '    if (atTime === "IFR" || atTime === "LIFR") noGo.push(`${a.id} ${atTime} ${when}`)',
     ],
     tools: [
-      "  let navlog = navlogOf({ ...base, winds: first }, clock)",
+      "  let navlog = navlogOf({ ...base, winds: flying.winds }, clock)",
       "      const tri = solveWindTriangle({",
     ],
     gate: [
@@ -1429,8 +1429,8 @@ test("director renders a layer per code beat from the real template, escaped and
     codeBeats.reduce((sum, beat) => sum + beat.panes.length, 0),
   )
   // Escaped, never raw: computeNavlog.ts has arrow types, the route has template literals.
-  assert.ok(html.includes("(navlog: Navlog): LegWind[] =&gt;"))
-  assert.equal(html.includes("LegWind[] =>"), false)
+  assert.ok(html.includes("(navlog: Navlog): Promise&lt;LegWinds&gt; =&gt;"))
+  assert.equal(html.includes("Promise<LegWinds> =>"), false)
   assert.ok(html.includes('<span class="hit part">approve: [{ tool: &quot;fileFlightPlan&quot;, allowAlways: false }]</span>'))
   assert.ok(html.includes('<span class="hit">const tri = solveWindTriangle({</span>'))
   // A long file shows a window: navlog.ts is far longer than one pane.
@@ -1576,9 +1576,9 @@ test("director refuses a missing file, a missing focal line and an ambiguous one
         files: {
           ...files,
           "server/src/tools/computeNavlog.ts": [
-            "      const choice = chooseProduct(products, midMs, now)",
-            "  let navlog = navlogOf({ ...base, winds: first }, clock)",
-            "  let navlog = navlogOf({ ...base, winds: first }, clock)",
+            "      const { grid, use } = await fetchWinds(waypoints, midMs, now, ctx.signal)",
+            "  let navlog = navlogOf({ ...base, winds: flying.winds }, clock)",
+            "  let navlog = navlogOf({ ...base, winds: flying.winds }, clock)",
           ].join("\n"),
         },
         wordmark: DIRECTOR_WORDMARK,
@@ -1910,7 +1910,7 @@ function orchestrationFixture({ failAt, awcHits, firstFrameEpochMs } = {}) {
     hits:
       awcHits ??
       Object.fromEntries(
-        ["airport", "metar", "taf", "windtemp", "gairmet", "airsigmet"].map((name) => [name, 1]),
+        ["airport", "metar", "taf", "winds", "gairmet", "airsigmet"].map((name) => [name, 1]),
       ),
     async close() {
       operations.push("close AWC stub")
@@ -2031,7 +2031,7 @@ function orchestrationFixture({ failAt, awcHits, firstFrameEpochMs } = {}) {
             }
             assert.match(
               html,
-              /<span class="hit">let navlog = navlogOf\(\{ \.\.\.base, winds: first \}, clock\)<\/span>/,
+              /<span class="hit">let navlog = navlogOf\(\{ \.\.\.base, winds: flying\.winds \}, clock\)<\/span>/,
             )
             assert.doesNotMatch(html, /b4-demo-unit-abc123/)
             assert.equal(html.includes("\u001B"), false)
@@ -2248,7 +2248,7 @@ test("capture drives each app beat's action with the scenario's evidence", async
     turns: [
       {
         prompt: DEMO_PROMPT,
-        tools: ["readDoc", "recall", "resolveDeparture", "computeNavlog", "remember", "writeFile"],
+        tools: ["readDoc", "recall", "resolveDeparture", "computeNavlog", "remember"],
         answer: scenario.planAnswerText,
       },
       { prompt: DEMO_FILE_PROMPT, tools: ["fileFlightPlan"], answer: scenario.filedAnswerText },
@@ -2279,6 +2279,7 @@ test("capture starts the AWC stub on the scenario's clock, points only the serve
   const env = (service) =>
     fixture.childEnvironments.find((entry) => entry.service === service)?.env
   assert.equal(env("server").B4_AWC_BASE_URL, AWC_STUB_URL)
+  assert.equal(env("server").B4_GFS_BASE_URL, AWC_STUB_URL)
   // The parent's real AWC base never reaches either service.
   assert.equal(env("workbench").B4_AWC_BASE_URL, undefined)
   assert.deepEqual(summary.evidence.awcHits, fixture.awcStub.hits)
@@ -2310,7 +2311,7 @@ test("capture stops the AWC stub when a beat fails", async () => {
 
 test("capture fails the weather beat when the AWC stub missed an endpoint", async () => {
   const fixture = orchestrationFixture({
-    awcHits: { airport: 2, metar: 1, taf: 1, windtemp: 0, gairmet: 1, airsigmet: 1 },
+    awcHits: { airport: 2, metar: 1, taf: 1, winds: 0, gairmet: 1, airsigmet: 1 },
   })
   await assert.rejects(
     captureDemo({
@@ -2319,7 +2320,7 @@ test("capture fails the weather beat when the AWC stub missed an endpoint", asyn
       recordOnly: true,
       wallClock: () => CAPTURE_NOW,
     }),
-    /^Error: Beat 4 \(weather\): The AWC stub never served \/windtemp/,
+    /^Error: Beat 4 \(weather\): The AWC stub never served \/winds/,
   )
   assert.equal(fixture.operations.includes("show navlog"), false)
   assert.equal(fixture.operations.includes("close AWC stub"), true)
@@ -2565,6 +2566,7 @@ test("child environment points the weather tools at a loopback AWC base only whe
     awcBaseUrl: "http://127.0.0.1:4050",
   })
   assert.equal(withStub.B4_AWC_BASE_URL, "http://127.0.0.1:4050")
+  assert.equal(withStub.B4_GFS_BASE_URL, "http://127.0.0.1:4050")
   // The parent's own AWC base is never inherited.
   assert.equal(buildChildEnvironment(parent, "http://127.0.0.1:4040/v1").B4_AWC_BASE_URL, undefined)
   for (const unsafe of [
@@ -3572,7 +3574,6 @@ test("expected root tool steps drop the plan, subagent and grouped repeat steps"
     "resolveDeparture",
     "computeNavlog",
     "remember",
-    "writeFile",
   ])
   assert.deepEqual(expectedRootToolSteps(["fileFlightPlan"]), ["fileFlightPlan"])
   // A lone call is its own step; back-to-back repeats fold into one group.
@@ -3586,10 +3587,10 @@ test("expected root tool steps drop the plan, subagent and grouped repeat steps"
 
 test("the AWC stub check names every endpoint the run never reached", () => {
   assert.doesNotThrow(() =>
-    assertAwcStubServed({ airport: 2, metar: 1, taf: 1, windtemp: 1, gairmet: 1, airsigmet: 1 }),
+    assertAwcStubServed({ airport: 2, metar: 1, taf: 1, winds: 1, gairmet: 1, airsigmet: 1 }),
   )
   assert.throws(
-    () => assertAwcStubServed({ airport: 2, metar: 1, taf: 0, windtemp: 1, gairmet: 1 }),
+    () => assertAwcStubServed({ airport: 2, metar: 1, taf: 0, winds: 1, gairmet: 1 }),
     /never served \/taf, \/airsigmet/,
   )
 })
@@ -4820,7 +4821,7 @@ test("capture publishes a versioned run-specific manifest with deterministic sce
     fileTools: ["fileFlightPlan"],
     planAnswer: CAPTURE_SCENARIO.planAnswer,
     filedAnswer: CAPTURE_SCENARIO.filedAnswer,
-    awcHits: { airport: 1, metar: 1, taf: 1, windtemp: 1, gairmet: 1, airsigmet: 1 },
+    awcHits: { airport: 1, metar: 1, taf: 1, winds: 1, gairmet: 1, airsigmet: 1 },
     threadId: "thread-unit-1",
     connectUrl: "http://127.0.0.1:4101/api/copilotkit/agent/default/connect",
   })
@@ -6541,7 +6542,6 @@ test("the parent's turn 1 follows the route's order and hands the performance ch
       "task",
       "computeNavlog",
       "remember",
-      "writeFile",
     ])
     assert.deepEqual(scenario.planTools, calls.map((call) => call.name))
     assert.equal(reply, scenario.planAnswer)
@@ -6560,14 +6560,19 @@ test("the parent's turn 1 follows the route's order and hands the performance ch
     assert.deepEqual(args[5], { id: "KRST" })
     // aimock matches a child's turns by its first user message, which is the task input verbatim.
     assert.deepEqual(args[6], { subagent: "performance", input: scenario.performanceInput })
-    // computeNavlog takes the route, the departure and the en-route stations,
-    // never winds: it takes the forecast for the time each leg is flown.
-    assert.deepEqual(args[7], scenario.navlogInput)
-    assert.equal(args[7].departureTimeUtc, scenario.departureUtc)
-    assert.equal(Object.hasOwn(args[7], "winds"), false)
-    assert.deepEqual(args[7].stations, [])
+    // computeNavlog takes identifiers and the pilot's choices, never a number
+    // another tool returned: no coordinates, no elevations, no winds.
+    assert.deepEqual(args[7], {
+      aircraft: { tailNumber: "N738ZU", cruiseRpm: 2400, usableFuelGal: 50 },
+      altitudeFt: 4500,
+      departureTimeUtc: "1400Z",
+      waypoints: [
+        { id: "KSTP", kind: "airport" },
+        { id: "KRST", kind: "airport" },
+      ],
+      stations: [],
+    })
     assert.deepEqual(args[8], scenario.memory)
-    assert.deepEqual(args[9], { path: "reports/KSTP-KRST.md", content: scenario.navlogTable })
   }
 })
 
@@ -6605,14 +6610,13 @@ test("the performance child briefs from its own tool and turn 2 files the comput
   for (const now of SCENARIO_NOWS) {
     const scenario = demoScenario({ now })
     const groups = fixtureGroups(scenario.fixtures)
-    assert.ok(scenario.windsForecastHours >= 6 && scenario.windsForecastHours <= 24)
 
     const performance = assertScriptedThread(groups.get(scenario.performanceInput), ["readDoc"])
     assert.deepEqual(performance.calls[0].arguments, { path: "poh/cruise-performance.md" })
     assert.equal(performance.reply, scenario.performanceBrief)
 
     const filing = assertScriptedThread(groups.get(DEMO_FILE_PROMPT), ["fileFlightPlan"])
-    assert.deepEqual(filing.calls[0].arguments, { flightPlan: scenario.flightPlan })
+    assert.deepEqual(filing.calls[0].arguments, { navlogId: scenario.navlogId })
     assert.equal(filing.reply, scenario.filedAnswer)
     assert.deepEqual(scenario.fileTools, ["fileFlightPlan"])
   }
@@ -6621,14 +6625,19 @@ test("the performance child briefs from its own tool and turn 2 files the comput
 test("the navlog numbers and flight plan are what the template's computeNavlog returns", async () => {
   const { computeNavlog } = await importTemplate("server/src/lib/navlog.ts")
   const { formatFplMessage } = await importTemplate("server/src/lib/fpl.ts")
+  const { navlogIdOf } = await importTemplate("server/src/lib/thread-navlogs.ts")
   for (const now of SCENARIO_NOWS) {
     const scenario = demoScenario({ now })
     // The navlog core on the forecast's winds, as the tool's last pass flies
     // it (the real tool against the stub is checked below).
     const { stations: _stations, ...route } = scenario.navlogInput
     const legWinds = scenario.forecast.winds.map(({ dirDegTrue, speedKt }) => ({ dirDegTrue, speedKt }))
-    const navlog = computeNavlog({ ...route, winds: legWinds }, () => now)
+    const navlog = computeNavlog(
+      { ...route, waypoints: scenario.waypoints, winds: legWinds },
+      () => now,
+    )
     assert.deepEqual(scenario.flightPlan, navlog.flightPlan)
+    assert.equal(scenario.navlogId, navlogIdOf(navlog))
     assert.equal(navlog.departureTimeUtc, scenario.departureUtc)
     assert.deepEqual(scenario.navlog.totals, navlog.totals)
     assert.deepEqual(
@@ -6648,7 +6657,7 @@ test("the navlog numbers and flight plan are what the template's computeNavlog r
     // The performance subagent quotes the same cruise row the code computes with.
     assert.match(scenario.performanceBrief, new RegExp(`about ${Math.round(navlog.aircraft.tasKt)} KTAS`))
     assert.match(scenario.performanceBrief, new RegExp(`${navlog.aircraft.gph.toFixed(1)} GPH`))
-    // The brief and the report quote the code's numbers, never their own.
+    // The brief quotes the code's numbers, never their own.
     const answer = scenario.planAnswer
     const hMm = (min) => `${Math.floor(min / 60)}:${String(min % 60).padStart(2, "0")}`
     const numbers = briefProps(answer, "KeyNumbers").items.map((item) => [
@@ -6669,13 +6678,6 @@ test("the navlog numbers and flight plan are what the template's computeNavlog r
     ])
     const eta = navlog.legs.at(-1).etaUtc.slice(11, 16).replace(":", "")
     assert.match(briefProps(answer, "BottomLine").reason, new RegExp(`${eta}Z ETA`))
-    for (const leg of navlog.legs) {
-      assert.ok(
-        scenario.navlogTable.includes(
-          `| ${leg.from} | ${leg.to} | ${leg.segment} | ${leg.magneticHeading} | ${leg.groundspeedKt} | ${leg.distanceNm} | ${leg.eteMin} | ${leg.fuelGal} |`,
-        ),
-      )
-    }
     // The filed reply reads the items the tool records.
     assert.ok(formatFplMessage(navlog.flightPlan).includes(`-${navlog.flightPlan.item15}`))
     assert.ok(scenario.filedAnswerText.includes(navlog.flightPlan.item15))
@@ -6804,6 +6806,7 @@ async function portIsFree(port) {
 }
 
 test("the AWC stub answers every endpoint over loopback, counts hits and frees its port", async () => {
+  const { windsPath } = await importTemplate("server/src/lib/forecast/winds.ts")
   const now = Date.parse("2026-10-07T15:20:00Z")
   let asked = 0
   const stub = await startAwcStub({
@@ -6817,7 +6820,7 @@ test("the AWC stub answers every endpoint over loopback, counts hits and frees i
   try {
     assert.equal(asked, 1)
     assert.match(stub.baseUrl, /^http:\/\/127\.0\.0\.1:\d+$/)
-    assert.deepEqual(stub.hits, { airport: 0, metar: 0, taf: 0, windtemp: 0, gairmet: 0, airsigmet: 0 })
+    assert.deepEqual(stub.hits, { airport: 0, metar: 0, taf: 0, winds: 0, gairmet: 0, airsigmet: 0 })
 
     const airport = await getStub(stub.baseUrl, "airport?ids=KSTP&format=json")
     assert.equal(airport.status, 200)
@@ -6841,11 +6844,13 @@ test("the AWC stub answers every endpoint over loopback, counts hits and frees i
     assert.equal(taf.status, 200)
     assert.deepEqual(JSON.parse(taf.body).map((record) => record.icaoId), ["KRST"])
 
-    const windtemp = await getStub(stub.baseUrl, "windtemp?region=all&level=low&fcst=06")
-    assert.equal(windtemp.status, 200)
-    assert.match(windtemp.type, /^text\/plain/)
-    assert.match(windtemp.body, /^FT {2}3000 {4}6000/m)
-    assert.match(windtemp.body, /^MSP 3220 3220\+05 /m)
+    const winds = await getStub(
+      stub.baseUrl,
+      windsPath(Date.UTC(2026, 9, 8, 6), 9, [{ lat: 44.9, lon: -93.1 }]).slice(1),
+    )
+    assert.equal(winds.status, 200)
+    assert.match(winds.type, /^application\/octet-stream/)
+    assert.match(winds.body, /^GRIB/)
 
     for (const product of ["gairmet", "airsigmet"]) {
       const advisories = await getStub(stub.baseUrl, `${product}?format=json`)
@@ -6863,12 +6868,12 @@ test("the AWC stub answers every endpoint over loopback, counts hits and frees i
     const noFormat = await getStub(stub.baseUrl, "metar?ids=KSTP")
     assert.equal(noFormat.status, 400)
     assert.match(noFormat.body, /format=json/)
-    const badRegion = await getStub(stub.baseUrl, "windtemp?region=bos&level=low&fcst=06")
-    assert.equal(badRegion.status, 400)
-    assert.match(badRegion.body, /region/)
+    const badWinds = await getStub(stub.baseUrl, `${windsPath(0, 9, [{ lat: 44.9, lon: -93.1 }]).slice(1).split("?")[0]}?file=x`)
+    assert.equal(badWinds.status, 400)
+    assert.match(badWinds.body, /not a winds request/)
 
     // A request the stub refuses (400) is not a hit: hits count what it served.
-    assert.deepEqual(stub.hits, { airport: 1, metar: 2, taf: 1, windtemp: 1, gairmet: 1, airsigmet: 1 })
+    assert.deepEqual(stub.hits, { airport: 1, metar: 2, taf: 1, winds: 1, gairmet: 1, airsigmet: 1 })
   } finally {
     await stub.close()
   }
@@ -6885,20 +6890,47 @@ test("the AWC stub answers every endpoint over loopback, counts hits and frees i
   }
 })
 
+const WEATHER_VARIABLES = ["B4_AWC_BASE_URL", "B4_GFS_BASE_URL"]
+
+/** Point the template's weather clients at a stub. */
+function useWeather(baseUrl) {
+  for (const name of WEATHER_VARIABLES) process.env[name] = baseUrl
+}
+
+/** Returns what puts the two variables back as they were. */
+function weatherEnvironment() {
+  const before = WEATHER_VARIABLES.map((name) => [name, process.env[name]])
+  return () => {
+    for (const [name, value] of before) {
+      if (value === undefined) delete process.env[name]
+      else process.env[name] = value
+    }
+  }
+}
+
 test("the template's real tools parse the stub and agree with every scripted call and brief", async () => {
   const now = Date.now()
   const scenario = demoScenario({ now })
   const stub = await startAwcStub({ now })
-  // The tools' shared AWC client reads B4_AWC_BASE_URL when its module loads;
-  // set only for this test's imports, so no turbo task depends on it.
-  const awcBaseUrlVariable = "B4_AWC_BASE_URL"
-  const previous = process.env[awcBaseUrlVariable]
-  process.env[awcBaseUrlVariable] = stub.baseUrl
+  // Set only for this test, so no turbo task depends on them.
+  const restoreWeather = weatherEnvironment()
+  let tools
+  useWeather(stub.baseUrl)
   try {
-    const tool = async (name) => (await importTemplate(`server/src/tools/${name}.ts`)).default
+    // One module namespace for every tool, as in the server: computeNavlog keeps
+    // each thread's navlogs in a module, and fileFlightPlan reads them there.
+    tools = register({ namespace: "template-tools" })
+    const tool = async (name) =>
+      (
+        await tools.import(
+          pathToFileURL(join(TEMPLATE_ROOT, `server/src/tools/${name}.ts`)).href,
+          import.meta.url,
+        )
+      ).default
     const written = new Map()
     const ctx = {
       signal: new AbortController().signal,
+      threadId: "demo-thread",
       fs: {
         async readFile(path) {
           return readFile(join(TEMPLATE_ROOT, "server/workspace", path), "utf8")
@@ -6933,7 +6965,7 @@ test("the template's real tools parse the stub and agree with every scripted cal
         elevationFt,
         magneticVariationDeg,
       })),
-      scenario.navlogInput.waypoints.map(({ id, kind, lat, lon, elevationFt, magneticVariationDeg }) => ({
+      scenario.waypoints.map(({ id, kind, lat, lon, elevationFt, magneticVariationDeg }) => ({
         id,
         kind,
         lat,
@@ -6946,6 +6978,8 @@ test("the template's real tools parse the stub and agree with every scripted cal
     // the scenario's numbers, and the forecast the scripted brief narrates.
     const navlog = await run(byName("computeNavlog")[0])
     assert.deepEqual(navlog.flightPlan, scenario.flightPlan)
+    assert.equal(navlog.navlogId, scenario.navlogId)
+    assert.match(written.get("reports/KSTP-KRST.md"), /^# KSTP to KRST\n/)
     assert.deepEqual(navlog.totals, scenario.navlog.totals)
     assert.deepEqual(forecastFacts(navlog.forecast), scenario.forecast)
     const data = demoAwcData(now)
@@ -6978,8 +7012,8 @@ test("the template's real tools parse the stub and agree with every scripted cal
       assert.ok(stub.hits[endpoint] >= 1, `the scripted flow reaches ${endpoint}`)
     }
   } finally {
-    if (previous === undefined) delete process.env[awcBaseUrlVariable]
-    else process.env[awcBaseUrlVariable] = previous
+    await tools?.unregister()
+    restoreWeather()
     await stub.close()
   }
 })
@@ -6993,51 +7027,10 @@ test("demoAwcData serves the weather the scenario's forecast expects for any clo
       assert.match(data.tafs[id].rawTAF, / P6SM SKC$/)
       assert.ok(Date.parse(data.metars[id].reportTime) <= now + 60 * 60_000)
     }
-    assert.equal(data.windsRegion, "all")
-    const product = data.windtemp(String(scenario.windsForecastHours).padStart(2, "0"))
-    assert.match(product, /^MSP 3220 3220\+05 /m)
     const [wind] = scenario.forecast.winds
-    const forUse = /FOR USE (\d{4}-\d{4}Z)/.exec(product)[1]
-    const validAt = resolveDayGroup(/VALID (\d{6}Z)/.exec(product)[1], Date.parse(scenario.departureUtc))
-    const window = forUseWindow(forUse, validAt)
-    assert.deepEqual(
-      [wind.forUseFromUtc, wind.forUseToUtc],
-      [new Date(window.from).toISOString(), new Date(window.to).toISOString()],
-    )
+    assert.deepEqual(data.wind, { dirDegTrue: wind.dirDegTrue, speedKt: wind.speedKt })
   }
 })
-
-/** A `DDHHMMZ` group as the instant nearest `near` whose day of the month matches. */
-function resolveDayGroup(group, near) {
-  const match = /^(\d{2})(\d{2})(\d{2})Z$/.exec(group)
-  assert.ok(match, `${group} is a DDHHMMZ group`)
-  const [, day, hour, minute] = match.map(Number)
-  const candidates = []
-  for (let offset = -3; offset <= 3; offset += 1) {
-    const date = new Date(near + offset * 86_400_000)
-    if (date.getUTCDate() !== day) continue
-    candidates.push(
-      Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), day, hour, minute),
-    )
-  }
-  assert.ok(candidates.length > 0, `${group} falls within three days of the flight`)
-  return candidates.sort((a, b) => Math.abs(a - near) - Math.abs(b - near))[0]
-}
-
-/** The absolute FOR USE window around `validAt`: the HHMM at or before it to the HHMM at or after it. */
-function forUseWindow(forUse, validAt) {
-  const match = /^(\d{2})(\d{2})-(\d{2})(\d{2})Z$/.exec(forUse)
-  assert.ok(match, `${forUse} is an HHMM-HHMMZ window`)
-  const [, fromH, fromM, toH, toM] = match.map(Number)
-  const valid = new Date(validAt)
-  const sameDay = (h, m) =>
-    Date.UTC(valid.getUTCFullYear(), valid.getUTCMonth(), valid.getUTCDate(), h, m)
-  let from = sameDay(fromH, fromM)
-  if (from > validAt) from -= 86_400_000
-  let to = sameDay(toH, toM)
-  if (to < validAt) to += 86_400_000
-  return { from, to }
-}
 
 /** The forecast fields the scenario scripts: what the capture and the brief rely on. */
 function forecastFacts(forecast) {
@@ -7069,8 +7062,7 @@ function forecastFacts(forecast) {
 test("the real computeNavlog picks the scenario's FB product and computes its forecast at every capture hour", async () => {
   const { readForecast } = await importTemplate("web/app/lib/forecast.ts")
   const { resolveVerdict } = await importTemplate("web/app/lib/verdict.ts")
-  const awcBaseUrlVariable = "B4_AWC_BASE_URL"
-  const previous = process.env[awcBaseUrlVariable]
+  const restoreWeather = weatherEnvironment()
   try {
     for (const now of SCENARIO_NOWS) {
       const scenario = demoScenario({ now })
@@ -7080,17 +7072,20 @@ test("the real computeNavlog picks the scenario's FB product and computes its fo
         .find((call) => call?.name === "computeNavlog")
       const stub = await startAwcStub({ now })
       try {
-        process.env[awcBaseUrlVariable] = stub.baseUrl
+        useWeather(stub.baseUrl)
         // Each tsImport is a fresh module namespace, so the tool's shared AWC
         // client is rebuilt and reads this stub's base URL.
         const { default: computeNavlog } = await importTemplate("server/src/tools/computeNavlog.ts")
-        // The tool places the FB headers' day groups around its own clock,
-        // which in a capture is the clock the scenario was built from.
+        // The tool picks the forecast run by its own clock, which in a capture
+        // is the clock the scenario was built from.
         const realNow = Date.now
         Date.now = () => now
         let navlog
         try {
-          navlog = await computeNavlog(navlogCall.arguments, { signal: new AbortController().signal })
+          navlog = await computeNavlog(navlogCall.arguments, {
+            signal: new AbortController().signal,
+            fs: { async writeFile() {} },
+          })
         } finally {
           Date.now = realNow
         }
@@ -7100,8 +7095,7 @@ test("the real computeNavlog picks the scenario's FB product and computes its fo
         assert.equal(navlog.departureTimeUtc, scenario.departureUtc, label)
         assert.equal(navlog.legs.at(-1).etaUtc, scenario.etaUtc, label)
         assert.deepEqual(navlog.totals, scenario.navlog.totals, label)
-        // The one leg's winds: MSP's 320/20 from the product whose FOR USE
-        // window spans the whole flight, so the forecast is not preliminary.
+        // The one leg's winds: 320/20 from the forecast whose window spans the whole flight, so the forecast is not preliminary.
         const [wind] = navlog.forecast.winds
         assert.ok(
           Date.parse(wind.forUseFromUtc) <= departure && eta <= Date.parse(wind.forUseToUtc),
@@ -7135,24 +7129,20 @@ test("the real computeNavlog picks the scenario's FB product and computes its fo
       }
     }
   } finally {
-    if (previous === undefined) delete process.env[awcBaseUrlVariable]
-    else process.env[awcBaseUrlVariable] = previous
+    restoreWeather()
   }
 })
 
-test("every capture minute of a day gets a covering FB product and a covering TAF", async () => {
-  const { parseWindsAloft } = await importTemplate("server/src/lib/winds-aloft.ts")
+test("every capture minute of a day gets a covering winds forecast and a covering TAF", async () => {
+  const { windsWindow } = await importTemplate("server/src/lib/forecast/winds.ts")
   const start = Date.parse("2026-10-08T00:00:00.000Z")
   for (let now = start; now < start + 86_400_000; now += 10 * 60_000) {
-    // demoScenario refuses to script a brief whose coverage the stub would not serve.
     const scenario = demoScenario({ now })
     const data = demoAwcData(now)
-    const product = parseWindsAloft(data.windtemp(String(scenario.windsForecastHours).padStart(2, "0")))
     const departure = Date.parse(scenario.departureUtc)
     const eta = Date.parse(scenario.etaUtc)
-    const window = forUseWindow(product.forUse, resolveDayGroup(product.validAt, departure))
-    assert.ok(window.from <= departure && eta <= window.to, new Date(now).toISOString())
-    assert.ok(resolveDayGroup(product.basedOn, now) <= now)
+    const window = windsWindow(now)
+    assert.ok(window.fromMs <= departure && eta <= window.toMs, new Date(now).toISOString())
     for (const id of ["KSTP", "KRST"]) {
       const taf = data.tafs[id]
       assert.ok(taf.validTimeFrom * 1000 <= departure && eta <= taf.validTimeTo * 1000)
@@ -7193,7 +7183,6 @@ test("the scripted order and tools agree with the template's route and subagent 
     lookupAirport: /`lookupAirport`/,
     task: /`task\(/,
     computeNavlog: /`computeNavlog`/,
-    writeFile: /`writeFile\(/,
   }
   const stepOf = (tool) => steps.find((step) => callIn[tool].test(step.text))?.number
   const order = Object.keys(callIn)

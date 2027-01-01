@@ -27,6 +27,7 @@ import {
 } from "@langchain/core/messages"
 import { Command, isGraphDrained } from "@langchain/langgraph"
 import type { BaseCheckpointSaver } from "@langchain/langgraph-checkpoint"
+import type { FinalizeAnswer } from "./agent-middleware.js"
 import { resolveBuiltInTools } from "./built-in-tools-config.js"
 import { type CanonicalJsonStream, createCanonicalJsonStream } from "./canonical-json-stream.js"
 import {
@@ -53,6 +54,7 @@ import {
   retirePendingActions,
 } from "./cooperative-stop.js"
 import { readLogicalToolCallId } from "./logical-tool-call-id.js"
+import { createModelRequestCounter } from "./model-call-failure.js"
 import { providerMaxRetries, resolveModelRetryPolicy } from "./model-call-retry.js"
 import { resolveProvider } from "./model-provider-resolver.js"
 import {
@@ -348,6 +350,8 @@ async function materializeAgent(
     readonly subagentResolver?: SubagentResolver
     readonly responseFormat?: JsonSchemaResponseFormat
     readonly activeInput?: BackendActiveInput
+    /** Closes over one run, so it bypasses the graph cache. */
+    readonly finalizeAnswer?: FinalizeAnswer
   } = {},
 ): Promise<AgentLike> {
   // Converted tools capture middleware context and the request principal —
@@ -359,6 +363,7 @@ async function materializeAgent(
   // hand a format-bound request the unbound graph.
   const bypassCache =
     opts.activeInput !== undefined ||
+    opts.finalizeAnswer !== undefined ||
     opts.middlewareContext !== undefined ||
     opts.principal !== undefined ||
     opts.subagentResolver !== undefined ||
@@ -385,10 +390,12 @@ async function materializeAgent(
     ...(descriptor.provider !== undefined ? { provider: descriptor.provider } : {}),
   })
   const retry = resolveModelRetryPolicy(descriptor.retry)
+  const requests = createModelRequestCounter(provider)
   const llm = await createChatModel({
     model: descriptor.model,
     provider,
     maxRetries: providerMaxRetries(retry),
+    ...(requests ? { onFailedAttempt: requests.onFailedAttempt } : {}),
     ...(descriptor.maxOutputTokens !== undefined
       ? { maxOutputTokens: descriptor.maxOutputTokens }
       : {}),
@@ -432,7 +439,9 @@ async function materializeAgent(
     : (opts.stateFields ?? [])
   const middleware = createB4AgentMiddleware({
     ...(opts.activeInput ? { activeInput: opts.activeInput } : {}),
+    ...(opts.finalizeAnswer ? { finalizeAnswer: opts.finalizeAnswer } : {}),
     provider,
+    model: { id: descriptor.model, ...(requests ? { requests } : {}) },
     systemPrompt: descriptor.systemPrompt,
     // Fragments re-render on every model turn so they can reflect live state
     // (e.g., the current todos list).
@@ -491,6 +500,8 @@ async function materializeAgent(
 
 export async function materializeAgentGraph(options: {
   readonly activeInput?: BackendActiveInput
+  /** See {@link FinalizeAnswer}. Root graphs only; a subagent's answer is its caller's tool result. */
+  readonly finalizeAnswer?: FinalizeAnswer
   /** Bypass the compiled-graph cache when tools close over invocation-local state. */
   readonly bypassCache?: boolean
   readonly checkpointer?: BaseCheckpointSaver
@@ -517,6 +528,7 @@ export async function materializeAgentGraph(options: {
 }): Promise<unknown> {
   return materializeAgent(options.descriptor, options.tools ?? [], options.checkpointer, {
     ...(options.activeInput ? { activeInput: options.activeInput } : {}),
+    ...(options.finalizeAnswer ? { finalizeAnswer: options.finalizeAnswer } : {}),
     ...(options.stateFields ? { stateFields: options.stateFields } : {}),
     ...(options.middlewareContext ? { middlewareContext: options.middlewareContext } : {}),
     ...(options.principal ? { principal: options.principal } : {}),
@@ -591,6 +603,8 @@ interface ToolProjectionState {
   readonly providerRuns: Map<string, ProviderStreamState>
   /** Logical/fallback ids whose tool_call chunk was already emitted this stream. */
   readonly announcedToolCallIds: Set<string>
+  /** Ids whose tool_result chunk was already emitted this stream. */
+  readonly resolvedToolCallIds: Set<string>
   /** on_tool_start data awaiting resolution at on_tool_end, keyed by execution run id. */
   readonly heldToolStarts: Map<string, { readonly name: string; readonly input: unknown }>
   /**
@@ -627,6 +641,7 @@ function newToolProjectionState(): ToolProjectionState {
     textModelRunIds: new Set(),
     providerRuns: new Map(),
     announcedToolCallIds: new Set(),
+    resolvedToolCallIds: new Set(),
     heldToolStarts: new Map(),
     pendingToolErrors: [],
     streamingArgs: new Map(),
@@ -848,7 +863,7 @@ function checkpointedToolCallIds(snapshot: unknown): Set<string> {
 }
 
 /**
- * Resolves pending root tool errors against a chain output's messages.
+ * Resolves failed tool calls against a chain output's messages.
  *
  * `on_tool_error` never carries the model/provider tool-call id — only the
  * raw (usually stringified) error — so a thrown tool cannot be resolved at
@@ -860,7 +875,14 @@ function checkpointedToolCallIds(snapshot: unknown): Set<string> {
  * serialized exactly like a successful one, instead of leaving the client
  * with a call that never resolves.
  *
- * Matching is by tool name, FIFO, and each pending error resolves at most
+ * A call whose input fails the tool's schema (or that names no known tool) is
+ * refused before LangChain reports `on_tool_start`, so it leaves no pending
+ * error at all: that same message is the only trace of it. It resolves by its
+ * id, which must be one this stream announced. In the tools node's own output,
+ * which holds only the calls it just ran, a call announced before a resume
+ * (`replayedIds`) counts too.
+ *
+ * A pending error matches by tool name, FIFO, and every call resolves at most
  * once. `fromEnd` scans newest-first so a multi-turn final output resolves
  * this turn's error rather than an older message with the same tool name.
  */
@@ -868,23 +890,30 @@ function resolveToolErrors(
   tools: ToolProjectionState,
   output: unknown,
   fromEnd: boolean,
+  replayedIds?: ReadonlySet<string>,
 ): AgentStreamChunk[] {
-  if (tools.pendingToolErrors.length === 0) return []
   const messages = readOutputMessages(output)
   const chunks: AgentStreamChunk[] = []
   const ordered = fromEnd ? [...messages].reverse() : messages
   for (const candidate of ordered) {
-    if (tools.pendingToolErrors.length === 0) break
     const view = readErrorToolMessage(candidate)
-    if (!view) continue
+    if (!view || tools.resolvedToolCallIds.has(view.id)) continue
     const index = tools.pendingToolErrors.findIndex((p) => p.name === view.name)
-    if (index === -1) continue
-    const [pending] = tools.pendingToolErrors.splice(index, 1)
-    if (!tools.announcedToolCallIds.has(view.id)) {
+    const announced = tools.announcedToolCallIds.has(view.id)
+    const replayed = replayedIds?.has(view.id) === true
+    if (index === -1 && !announced && !replayed) continue
+    const pending = index === -1 ? undefined : tools.pendingToolErrors.splice(index, 1)[0]
+    tools.resolvedToolCallIds.add(view.id)
+    if (!announced) {
       tools.announcedToolCallIds.add(view.id)
       chunks.push({
         type: "tool_call",
-        data: { id: view.id, name: view.name, input: pending?.input },
+        data: {
+          id: view.id,
+          name: view.name,
+          input: pending?.input,
+          ...(pending === undefined ? { replayed: true } : {}),
+        },
       })
     }
     chunks.push({
@@ -1290,6 +1319,7 @@ function classifyStreamEvent(
           },
         })
       }
+      tools.resolvedToolCallIds.add(id)
       chunks.push({
         type: "tool_result",
         data: { id, name: event.name, output: event.data.output },
@@ -1367,7 +1397,8 @@ function classifyStreamEvent(
         interrupts: interrupts ?? [],
       }
     }
-    case "on_chain_end":
+    case "on_chain_end": {
+      const replayedIds = event.name === "tools" ? owners.checkpointedToolCalls : undefined
       if (!child && event.name === "LangGraph") {
         return {
           capturesFinalOutput: true,
@@ -1383,7 +1414,9 @@ function classifyStreamEvent(
           child,
           // The child's own tools node (and its graph end) resolve the child's
           // thrown tools, exactly as root's do.
-          chunks: wrap(resolveToolErrors(tools, event.data.output, event.name === "LangGraph")),
+          chunks: wrap(
+            resolveToolErrors(tools, event.data.output, event.name === "LangGraph", replayedIds),
+          ),
           finalOutput: undefined,
           interrupts: extractInterrupts(event.data.output) ?? [],
         }
@@ -1391,10 +1424,11 @@ function classifyStreamEvent(
       return {
         capturesFinalOutput: false,
         child,
-        chunks: resolveToolErrors(tools, event.data.output, false),
+        chunks: resolveToolErrors(tools, event.data.output, false, replayedIds),
         finalOutput: undefined,
         interrupts: [],
       }
+    }
   }
 
   return {
@@ -1538,6 +1572,8 @@ function parseInterruptStringMessage(text: string): readonly RawInterruptEntry[]
 
 export interface AgentOptions {
   readonly activeInput?: BackendActiveInput
+  /** See {@link FinalizeAnswer}. Read on a B4Agent descriptor route; a raw runnable owns its model. */
+  readonly finalizeAnswer?: FinalizeAnswer
   /** Bypass the compiled-graph cache when tools close over invocation-local state. */
   readonly bypassCache?: boolean
   /**
@@ -1568,6 +1604,14 @@ export interface AgentOptions {
    */
   readonly retry?: RetryConfig
   readonly routeParamNames: readonly string[]
+  /**
+   * Route params a server resolved from the address of the request. When set,
+   * tools see these as `ctx.params` and no others: an input field with a
+   * param's name reaches a raw runnable's `configurable`, as before, and never
+   * a tool. When absent, the input fields named in `routeParamNames` are the
+   * params.
+   */
+  readonly routeParams?: Readonly<Record<string, string>>
   readonly signal: AbortSignal
   readonly stopSignal?: AbortSignal
   readonly stateFields?: readonly ResolvedStateField[]
@@ -1692,6 +1736,9 @@ export async function* streamAgent(options: AgentOptions): AsyncGenerator<AgentS
     if (options.stopSignal) config.durability = "sync"
     if (options.stopSignal) config.stopSignal = options.stopSignal
 
+    const toolParamNames = options.routeParams
+      ? Object.keys(options.routeParams)
+      : options.routeParamNames
     const resolver = options.subagentResolver
     const hasTaskTool = options.tools.some((t) => t.name === "task")
 
@@ -1705,6 +1752,7 @@ export async function* streamAgent(options: AgentOptions): AsyncGenerator<AgentS
         options.checkpointer,
         {
           ...(options.activeInput ? { activeInput: options.activeInput } : {}),
+          ...(options.finalizeAnswer ? { finalizeAnswer: options.finalizeAnswer } : {}),
           ...(options.stateFields ? { stateFields: options.stateFields } : {}),
           ...(options.middlewareContext ? { middlewareContext: options.middlewareContext } : {}),
           ...(options.principal ? { principal: options.principal } : {}),
@@ -1714,7 +1762,7 @@ export async function* streamAgent(options: AgentOptions): AsyncGenerator<AgentS
             : {}),
           ...(options.offload ? { offload: options.offload } : {}),
           ...(options.summarization ? { summarization: options.summarization } : {}),
-          routeParamNames: options.routeParamNames,
+          routeParamNames: toolParamNames,
           ...(options.streamTransformers ? { streamTransformers: options.streamTransformers } : {}),
           ...(resolver ? { subagentResolver: resolver } : {}),
           ...(options.responseFormat ? { responseFormat: options.responseFormat } : {}),
@@ -1757,7 +1805,7 @@ export async function* streamAgent(options: AgentOptions): AsyncGenerator<AgentS
             tool,
             options.middlewareContext,
             options.offload,
-            options.routeParamNames,
+            toolParamNames,
             options.streamTransformers ?? [],
             RAW_RUNNABLE_MODALITY,
             options.principal,
@@ -1820,7 +1868,7 @@ function prepareAgentCall(options: AgentOptions): {
     config.recursionLimit = options.entry.recursionLimit
   }
 
-  const configurable: Record<string, unknown> = { ...params }
+  const configurable: Record<string, unknown> = { ...params, ...options.routeParams }
   if (options.threadId !== undefined && options.threadId.length > 0) {
     configurable.thread_id = options.threadId
   }

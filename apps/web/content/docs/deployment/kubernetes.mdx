@@ -150,7 +150,7 @@ See [Production Topology](/docs/production-topology) for request routing, cancel
 
 ## Rollouts and shutdown
 
-The generated Node `server.mjs` leaves `serveRuntime` signal handlers off. The runtime has a drainable `close()` path, but the generated entry doesn't currently call it on `SIGTERM`. Set realistic termination grace periods, test streaming requests through a rollout, and write your own Node entry when you need coordinated signal handling.
+The generated Node `server.mjs` turns on `serveRuntime`'s signal handlers. On `SIGTERM` or `SIGINT` it calls `close()`, which [waits up to 30 seconds](/docs/production-topology#shutdown-and-rollouts) for running work. Allow at least 45 seconds before Kubernetes kills the pod. The `b4-app` chart sets `terminationGracePeriodSeconds` to 75, while Kubernetes' own default is 30. Test streaming requests through a rollout, and write your own Node entry if the process has to shut down other things in a set order.
 
 ## Chart reference
 

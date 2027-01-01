@@ -14,7 +14,7 @@
 import { BaseChatModel } from "@langchain/core/language_models/chat_models"
 import { AIMessage, type BaseMessage } from "@langchain/core/messages"
 import type { ChatResult } from "@langchain/core/outputs"
-import { MemorySaver } from "@langchain/langgraph"
+import { Command, interrupt, MemorySaver } from "@langchain/langgraph"
 import { createReactAgent } from "@langchain/langgraph/prebuilt"
 import { describe, expect, it } from "vitest"
 import { streamAgent } from "../src/agent-adapter.js"
@@ -239,6 +239,69 @@ describe("real-graph pins for logical tool identity", () => {
       id: ["langchain_core", "messages", "ToolMessage"],
       kwargs: { status: "error", tool_call_id: "call_boom_1", name: "boom" },
     })
+  })
+
+  it("streamAgent resolves a rejected call when a parked sibling makes its node run again", async () => {
+    // One tools node runs both calls, so the interrupt discards the rejection
+    // and the resume repeats it, with no model turn to announce the call.
+    const greet = convertToolToLangChain({
+      name: "greet",
+      schema: {
+        type: "object",
+        properties: { fullName: { type: "string" } },
+        required: ["fullName"],
+      },
+      run: async () => "hi",
+    })
+    const gated = convertToolToLangChain({
+      name: "gated",
+      run: async () => String(interrupt({ interruptId: "int-1" })),
+    })
+    const checkpointer = new MemorySaver()
+    const graph = createReactAgent({
+      llm: new SequencedChatModel([
+        new AIMessage({
+          content: "",
+          tool_calls: [
+            { id: "call_greet", name: "greet", args: { name: "Ada" }, type: "tool_call" },
+            { id: "call_gated", name: "gated", args: {}, type: "tool_call" },
+          ],
+        }),
+        new AIMessage({ content: "final answer" }),
+      ]),
+      tools: [greet, gated],
+      checkpointer,
+      version: "v1",
+      // biome-ignore lint/suspicious/noExplicitAny: dynamically-built options
+    } as any)
+    const turn = async (input: unknown) => {
+      const chunks = []
+      for await (const chunk of streamAgent({
+        checkpointer,
+        entry: graph as never,
+        input,
+        routeParamNames: [],
+        signal: new AbortController().signal,
+        threadId: "rejected-sibling",
+        tools: [],
+      }))
+        chunks.push(chunk)
+      return chunks
+    }
+
+    await turn({ messages: [{ role: "user", content: "go" }] })
+    const resumed = await turn(new Command({ resume: "approved" }))
+
+    const about = (type: string) =>
+      resumed
+        .filter((c) => c.type === type)
+        .map((c) => c.data as { id: string; replayed?: boolean; output?: { content: string } })
+        .filter((data) => data.id === "call_greet")
+    expect(about("tool_call")).toEqual([
+      { id: "call_greet", name: "greet", input: undefined, replayed: true },
+    ])
+    expect(about("tool_result")).toHaveLength(1)
+    expect(about("tool_result")[0]?.output?.content).toContain("did not match expected schema")
   })
 
   it("streamAgent keys root tool chunks by the model's tool-call id (Command tool)", async () => {

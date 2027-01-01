@@ -4,9 +4,10 @@ The flagship B4.run example: a flight-planning agent for a Cessna 172N and the
 web workbench that drives it. Type a route such as `KPAO SNS KSBA`, and the agent
 looks up performance in the 1978 172N POH tables, computes the navlog in code
 rather than in the model, together with the live weather from aviationweather.gov
-(no key) at the times each leg is flown, answers with a structured go/no-go brief
+and NOAA's GFS model (no key) at the times each leg is flown, answers with a structured go/no-go brief
 that narrates those facts, and files an ICAO flight plan only when you ask and a
-person approves.
+person approves. Code carries the numbers from step to step: the model passes
+identifiers, and the filed plan is built from the computed navlog.
 
 **Live demo:** <https://navlog-web.vercel.app> (the web client on Vercel, the
 B4.run server on Railway).
@@ -48,7 +49,7 @@ start one process each, and `pnpm test` runs both packages' Vitest suites.
 | `src/tools/` | the app's tools, one per file: `computeNavlog` (the navlog and its `forecast` block), the weather tools, `fileFlightPlan` and the rest |
 | `src/lib/` | pure logic: wind and great-circle math, the POH tables, the navlog core, the forecast rules (`forecast/`), the ICAO flight plan |
 | `src/auth.ts`, `src/thread-access.ts` | who the caller is, and which threads they may reach |
-| `data/`, `scripts/` | the navaid and winds-aloft station snapshots and the scripts that rebuild them |
+| `data/`, `scripts/` | the waypoint snapshot, the script that rebuilds it and a stand-in winds server for tests |
 | `workspace/` | the agent's read-only corpus (POH and regulation excerpts, the aircraft baseline, `AGENTS.md`) plus its writable reports and flight plans |
 | `test/` | keyless unit tests |
 

@@ -39,17 +39,7 @@
   },
   "filing": {
     "waitsOn": "fileFlightPlan",
-    "flightPlan": {
-      "item7": "N738ZU",
-      "item8": "VG",
-      "item9": "C172/L",
-      "item10": "SG/C",
-      "item13": "KSTP1400",
-      "item15": "N0110VFR DCT",
-      "item16": "KRST0033",
-      "item18": "DOF/261010",
-      "item19": "E/0707 P/1"
-    },
+    "asked": { "navlogId": "KSTP-KRST-a1276bd7" },
     "filedWhileWaiting": [],
     "result": "{\"status\":\"recorded\",\"path\":\"flight-plans/261010-KSTP-KRST.txt\",\"transmitted\":false}",
     "filed": [

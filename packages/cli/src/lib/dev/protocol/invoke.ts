@@ -2,7 +2,13 @@ import { type B4AgentStreamChunk, fromRunAgentInput } from "@b4run/ag-ui"
 import { CLIENT_TOOL_PREFIX } from "@b4run/core"
 import { formatDroppedPartsWarning, pickDroppedPartsReport } from "@b4run/langchain"
 import { agentBackendAdapter, prepareNativeAgentInput } from "@b4run/langchain/internal/runtime"
-import { APPROVAL_GRANT_MINTER_KEY, CLIENT_TOOL_RECORDER_KEY } from "@b4run/sdk"
+import {
+  APPROVAL_GRANT_MINTER_KEY,
+  B4_STEP_KEY,
+  type B4ToolStep,
+  CLIENT_TOOL_RECORDER_KEY,
+  readToolStep,
+} from "@b4run/sdk"
 import type { AspMessagesData, RunWaitResponse } from "@b4run/sdk/agent-protocol"
 import { Command } from "@langchain/langgraph"
 import type { AdmissionServiceOptions } from "../../runtime/admission.js"
@@ -30,10 +36,17 @@ import {
   type PermissionService,
   parkPermissions,
 } from "../../runtime/permissions.js"
+import { createRouteAssistantId, routeParamNames } from "../../runtime/route-identity.js"
 import type { StreamChunk } from "../../runtime/stream-types.js"
 import { stoppedResponses } from "../../runtime/thread-projection.js"
 import { notifyDevRunFinished } from "../../signals/dev-run-notifier.js"
-import { applyMiddlewareAfter, MiddlewareAfterError } from "../middleware-after.js"
+import { warnBracketedCall } from "../bracketed-call.js"
+import {
+  AnsweredRunError,
+  createMiddlewareAfterGuard,
+  MiddlewareAfterError,
+  type MiddlewareAfterGuard,
+} from "../middleware-after.js"
 import type { RuntimeRegistryEntry } from "../runtime-registry-core.js"
 import { ProtocolError } from "./errors.js"
 import { normalizeProtocolOutput } from "./input.js"
@@ -86,31 +99,65 @@ type NativeGraph = {
 
 // A stateful tool can return a LangGraph Command. Only its matching tool
 // message is public. Private state updates must never enter the journal.
+function toolMessage(output: object, id: string): object | undefined {
+  if (!("update" in output)) return "getType" in output ? output : undefined
+  const messages = (output.update as { messages?: unknown })?.messages
+  if (!Array.isArray(messages)) return undefined
+  return [...messages].reverse().find((m) => m?.tool_call_id === id)
+}
+
 function publicToolOutput(output: unknown, id: string) {
   if (!output || typeof output !== "object") return output ?? null
-  if ("update" in output) {
-    const messages = (output.update as { messages?: unknown })?.messages
-    if (!Array.isArray(messages)) return null
-    const match = [...messages].reverse().find((m) => m?.tool_call_id === id)
-    return match ? toPublicMessage(match).content : null
+  const message = toolMessage(output, id)
+  if (message) return toPublicMessage(message).content
+  return "update" in output ? null : output
+}
+
+const NO_REASON = "Tool call did not finish"
+
+/** A failed call's step, or `undefined` for any other result. The journal keeps
+ * a result's content, not its message, so the failure is read off here. A tool
+ * that threw stamped its step on the message. A call refused before its tool
+ * started has no stamp, and its text is the reason. */
+function failedToolStep(output: unknown, id: string): B4ToolStep | undefined {
+  const message = output && typeof output === "object" ? toolMessage(output, id) : undefined
+  if (!message) return undefined
+  const { status, content, additional_kwargs } = message as {
+    readonly status?: unknown
+    readonly content?: unknown
+    readonly additional_kwargs?: Readonly<Record<string, unknown>>
   }
-  return "getType" in output ? toPublicMessage(output).content : output
+  const stamped = readToolStep(additional_kwargs?.[B4_STEP_KEY], id)
+  if (stamped?.status === "failed") {
+    const { toolCallId: _, ...step } = stamped
+    return { ...step, status: "failed" }
+  }
+  if (status !== "error") return undefined
+  const text = typeof content === "string" ? content : ""
+  return { v: 1, kind: "server", status: "failed", error: { message: text || NO_REASON } }
+}
+
+/** The tools-channel fact for a result: an error for a call that failed. */
+function toolSettled(result: unknown, toolCallId: string, toolName: string) {
+  const output = publicToolOutput(result, toolCallId)
+  if (!failedToolStep(result, toolCallId))
+    return { event: "tool-finished" as const, toolCallId, toolName, output }
+  const message = typeof output === "string" ? output : JSON.stringify(output)
+  return { event: "tool-error" as const, toolCallId, toolName, message: message || NO_REASON }
+}
+
+/** The client's rejection text, whether or not the graph finished behind it. */
+function rejectionMessage(error: unknown): string | undefined {
+  const cause = error instanceof AnsweredRunError ? error.cause : error
+  return cause instanceof MiddlewareAfterError ? cause.message : undefined
 }
 
 // Apply the native final-message hook once upstream of both projections.
 async function* guardedChunks(
   source: AsyncIterable<unknown>,
-  native: NativeSubmission | undefined,
-  options: ProtocolBoot,
-  row: Invocation["run"],
-  routeId: string,
+  guard: MiddlewareAfterGuard | undefined,
 ) {
-  // The AG-UI path retains its exact per-chunk middleware and native events.
-  if (!native) {
-    yield* groupRunText(source as AsyncIterable<B4AgentStreamChunk>)
-    return
-  }
-  if (!options.middlewareAfter) {
+  if (!guard) {
     yield* source
     return
   }
@@ -124,16 +171,20 @@ async function* guardedChunks(
       yield chunk.type === "token" ? { ...chunk, type: "chunk" } : chunk
     }
   }
-  for await (const chunk of applyMiddlewareAfter(raw(), options.middlewareAfter, {
-    assistantId: native.agentId,
-    routeId,
-    threadId: native.input.threadId,
-    runId: native.input.runId,
-    principal: row.principal,
-    context: row.middlewareContext,
-    messages: fromRunAgentInput(native.input).messages,
-  }))
+  for await (const chunk of guard.apply(raw()))
     yield chunk.type === "chunk" ? { ...chunk, type: "token" } : chunk
+}
+
+// Route params reach tools through `configurable`. Only the address the Run
+// recorded fills them, whatever config the caller sent.
+function routeConfigurable(route: RuntimeRegistryEntry, row: Invocation["run"]) {
+  const names = new Set(routeParamNames(route.routeId))
+  return {
+    ...Object.fromEntries(
+      Object.entries(row.run.config?.configurable ?? {}).filter(([key]) => !names.has(key)),
+    ),
+    ...route.params,
+  }
 }
 
 function routeContext(
@@ -145,6 +196,7 @@ function routeContext(
   return {
     appRoot: options.appRoot,
     ...route,
+    routeParams: route.params ?? {},
     sandboxThreadId: "protocol-" + row.metadata.generation,
     threadId,
     ...(row.principal ? { principal: row.principal } : {}),
@@ -163,7 +215,7 @@ export function stoppedTurnPreparation(
   authority: Omit<AdmissionServiceOptions, "failpoint">,
   stateFields: NonNullable<ProtocolServices["stateFields"]>,
 ): NonNullable<AdmissionServiceOptions["prepareStoppedTurn"]> {
-  return async (request, store, threadId, row) => {
+  return async (request, store, threadId, row, admission) => {
     const route = row.run.agent_id && options.registry.lookup(row.run.agent_id)
     if (
       !route ||
@@ -192,6 +244,7 @@ export function stoppedTurnPreparation(
     })
     return prepareStoppedCheckpointRebind({
       ...authority,
+      admission,
       request,
       store,
       runId,
@@ -199,7 +252,7 @@ export function stoppedTurnPreparation(
       adapter: agentBackendAdapter,
       entry,
       config: {
-        configurable: { ...row.run.config?.configurable, thread_id: threadId, checkpoint_ns: "" },
+        configurable: { ...routeConfigurable(route, row), thread_id: threadId, checkpoint_ns: "" },
         durability: "sync",
       },
     })
@@ -217,6 +270,7 @@ export async function invokeProtocolRoute(
   const { run } = row
   const route = run.agent_id && options.registry.lookup(run.agent_id)
   if (!route) throw new ProtocolError("not_found")
+  warnBracketedCall(route)
   const threadId = await store.transaction(async (tx) => tx.scope.threadId),
     runId = run.run_id
   const accepted =
@@ -236,6 +290,19 @@ export async function invokeProtocolRoute(
         })
       : undefined
   const native = accepted?.value
+  const guard =
+    native && options.middlewareAfter
+      ? createMiddlewareAfterGuard(options.middlewareAfter, {
+          assistantId: createRouteAssistantId(route.routeId, route.mode),
+          routeId: route.routeId,
+          params: route.params ?? {},
+          threadId: native.input.threadId,
+          runId: native.input.runId,
+          principal: row.principal,
+          context: row.middlewareContext,
+          messages: fromRunAgentInput(native.input).messages,
+        })
+      : undefined
   const client =
     native && accepted ? nativeClientTools(native, threadId, runId, accepted.scopeKey) : undefined
   const clientNames = new Set(native?.clientTools.map((t) => t.name))
@@ -258,6 +325,7 @@ export async function invokeProtocolRoute(
       typeof data?.name === "string" &&
       data.name.startsWith(CLIENT_TOOL_PREFIX) &&
       clientNames.has(data.name.slice(CLIENT_TOOL_PREFIX.length))
+    const failed = kind === "tool_result" ? failedToolStep(data?.output, data?.id ?? "") : undefined
     const safe =
       data && ["tool_call", "tool_call_args", "tool_result"].includes(kind)
         ? {
@@ -266,7 +334,10 @@ export async function invokeProtocolRoute(
               ...data,
               ...(named ? { name: data.name!.slice(CLIENT_TOOL_PREFIX.length) } : {}),
               ...(kind === "tool_result"
-                ? { output: publicToolOutput(data.output, data.id ?? "") }
+                ? {
+                    output: publicToolOutput(data.output, data.id ?? ""),
+                    ...(failed ? { step: failed } : {}),
+                  }
                 : {}),
             },
           }
@@ -275,6 +346,17 @@ export async function invokeProtocolRoute(
             data: chunk.data,
             ...("messageId" in chunk ? { messageId: chunk.messageId } : {}),
           }
+    const published: unknown[] = [safe]
+    if (failed && data?.id) {
+      // The result's text alone cannot tell an error from an answer, so the
+      // failed step follows it, as it does on a host without a journal. What is
+      // left of a child's result is the child's identity.
+      const { id: toolCallId, name: _name, output: _output, ...child } = data
+      published.push({
+        type: chunk.type.replace("tool_result", "step"),
+        data: { ...child, ...failed, toolCallId },
+      })
+    }
     await store.transaction(async (tx) => {
       const owner = await tx.runs.get(runId)
       if (
@@ -283,22 +365,23 @@ export async function invokeProtocolRoute(
         owner.execution.ownerId !== (await tx.executionOwner())
       )
         throw new ProtocolError("stale_generation")
-      await tx.journal.append({
-        ownerRunId: runId,
-        namespace: [],
-        event: {
-          type: "event",
-          method: "custom",
-          params: {
-            namespace: [],
-            timestamp: Date.now(),
-            data: {
-              name: "b4.agui",
-              payload: JSON.parse(JSON.stringify(safe)),
+      for (const payload of published)
+        await tx.journal.append({
+          ownerRunId: runId,
+          namespace: [],
+          event: {
+            type: "event",
+            method: "custom",
+            params: {
+              namespace: [],
+              timestamp: Date.now(),
+              data: {
+                name: "b4.agui",
+                payload: JSON.parse(JSON.stringify(payload)),
+              },
             },
           },
-        },
-      })
+        })
     })
   }
   const invocationConfig = {
@@ -377,18 +460,7 @@ export async function invokeProtocolRoute(
       invocationConfig,
       input: run.input,
     })
-    const source =
-      native && options.middlewareAfter
-        ? applyMiddlewareAfter(raw, options.middlewareAfter, {
-            assistantId: route.assistantId,
-            routeId: route.routeId,
-            threadId: native.input.threadId,
-            runId: native.input.runId,
-            principal: row.principal,
-            context: row.middlewareContext,
-            messages: fromRunAgentInput(native.input).messages,
-          })
-        : raw
+    const source = guard ? guard.apply(raw) : raw
     try {
       for await (const chunk of source) {
         if (chunk.type === "done" && "output" in chunk) output = chunk.output
@@ -400,11 +472,9 @@ export async function invokeProtocolRoute(
           })
       }
     } catch (error) {
-      if (error instanceof MiddlewareAfterError)
-        await publishNative({
-          type: "middleware_rejected",
-          data: error.message,
-        })
+      const rejected = rejectionMessage(error)
+      if (rejected !== undefined)
+        await publishNative({ type: "middleware_rejected", data: rejected })
       throw error
     }
     if (native) notifyDevRunFinished({ routeKind: route.mode })
@@ -412,6 +482,7 @@ export async function invokeProtocolRoute(
   }
   const entry = await materializeResolvedRouteGraph({
     ...prepared,
+    ...(guard ? { finalizeAnswer: guard.finalizeAnswer } : {}),
     activeInput: {
       ...boundary.activeInput,
       stoppedResponses: await store.transaction(stoppedResponses),
@@ -426,7 +497,7 @@ export async function invokeProtocolRoute(
   const config = {
     ...invocationConfig,
     configurable: {
-      ...run.config?.configurable,
+      ...routeConfigurable(route, row),
       thread_id: threadId,
       checkpoint_ns: "",
       ...continuation?.configurable,
@@ -508,7 +579,10 @@ export async function invokeProtocolRoute(
     stopSignal,
   })
   try {
-    for await (const value of guardedChunks(source, native, options, row, route.routeId)) {
+    // A Run with no native turn has no hook to hold its text for, so its tokens
+    // are grouped before they reach the journal.
+    const chunks = native ? source : groupRunText(source as AsyncIterable<B4AgentStreamChunk>)
+    for await (const value of guardedChunks(chunks, guard)) {
       const chunk = value as {
         type: string
         data: unknown
@@ -579,12 +653,7 @@ export async function invokeProtocolRoute(
                 toolName: tool.name,
                 input: tool.input ?? null,
               }
-            : {
-                event: "tool-finished" as const,
-                toolCallId,
-                toolName: tool.name,
-                output: publicToolOutput(tool.output, toolCallId),
-              }
+            : toolSettled(tool.output, toolCallId, tool.name)
         await store.transaction(async (tx) => {
           await tx.journal.append({
             namespace: [],
@@ -599,8 +668,8 @@ export async function invokeProtocolRoute(
       }
     }
   } catch (error) {
-    if (error instanceof MiddlewareAfterError)
-      await publishNative({ type: "middleware_rejected", data: error.message })
+    const rejected = rejectionMessage(error)
+    if (rejected !== undefined) await publishNative({ type: "middleware_rejected", data: rejected })
     throw error
   }
   await finishMessage()

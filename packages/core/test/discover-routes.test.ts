@@ -87,6 +87,24 @@ describe("discoverRoutes", () => {
     expect(message).toContain("found: workflow, graph")
   })
 
+  it("throws B4_E1011 naming every folder with a reserved param name", async () => {
+    const index = `export async function workflow() { return {} }\n`
+    const appRoot = await writeApp({
+      "src/app/chat/[thread_id]/index.ts": index,
+      "src/app/old/[checkpoint_id]/index.ts": index,
+      "src/app/raw/[__pregel_read]/index.ts": index,
+      "src/app/support/[tenant]/index.ts": index,
+    })
+
+    const error = await discoverRoutes({ appRoot }).catch((cause: unknown) => cause)
+
+    expect((error as B4AppError).code).toBe("B4_E1011")
+    const message = (error as Error).message
+    for (const name of ["thread_id", "checkpoint_id", "__pregel_read"])
+      expect(message).toContain(`[${name}]`)
+    expect(message).not.toContain("[tenant]")
+  })
+
   it("names every multi-kind route entry in one error", async () => {
     const appRoot = await writeApp({
       "src/app/first/index.ts": `export async function workflow() { return {} }\nexport const graph = { invoke: async () => ({}) }\n`,

@@ -5,7 +5,7 @@ import {
 import type { RuntimeStore, RuntimeTransaction } from "@b4run/sdk/agent-protocol"
 import { ProtocolError } from "../dev/protocol/errors.js"
 import { makeProtocolThreadGate } from "../dev/thread-gate.js"
-import type { AdmissionServiceOptions } from "./admission.js"
+import type { AdmissionServiceOptions, StoppedTurnAdmission } from "./admission.js"
 import {
   enlistRuntimeAdministrativeSource,
   runtimeCheckpointOwner,
@@ -102,6 +102,8 @@ type RebindOptions = {
   readonly entry: unknown
   readonly config: Readonly<Record<string, unknown>>
   readonly failpoint?: () => void | Promise<void>
+  /** How the thread policy sees the new turn. Defaults to a plain `run.create`. */
+  readonly admission?: StoppedTurnAdmission
 } & Pick<AdmissionServiceOptions, "storage" | "deploymentId" | "policy" | "authorizeAgent">
 
 export async function rebindStoppedCheckpoint(options: RebindOptions) {
@@ -115,6 +117,7 @@ export async function prepareStoppedCheckpointRebind(options: RebindOptions) {
   const candidate = await runtimeStorageRegistration(options.storage).findRun?.(options.runId)
   if (!candidate || candidate.location !== "live") throw new ProtocolError("not_found")
   const authorize = (id: string) => options.authorizeAgent(options.request, id)
+  const admission = options.admission ?? { operation: "run.create" as const }
   const gate = makeProtocolThreadGate(options.policy, options.request, {
     deploymentId: options.deploymentId,
   })
@@ -124,7 +127,7 @@ export async function prepareStoppedCheckpointRebind(options: RebindOptions) {
     !(
       await gate({
         action: "update",
-        operation: "run.create",
+        ...admission,
         threadId: candidate.scope.threadId,
         ...subject(candidate.subject),
       })
@@ -150,7 +153,7 @@ export async function prepareStoppedCheckpointRebind(options: RebindOptions) {
       !(
         await gate({
           action: "update",
-          operation: "run.create",
+          ...admission,
           threadId: source.scope.threadId,
           ...subject(source.subject),
         })
@@ -193,7 +196,7 @@ export async function prepareStoppedCheckpointRebind(options: RebindOptions) {
       !(
         await gate({
           action: "update",
-          operation: "run.create",
+          ...admission,
           threadId: tx.scope.threadId,
           ...subject(thread),
         })
@@ -375,6 +378,7 @@ import {
   createWorkspaceMarker,
   type DescriptorRouteIndex,
   dispatchableSubagents,
+  fitToTools,
   type MarkerFs,
   type MemoryStoreLike,
   type MemoryWritesMode,
@@ -386,6 +390,7 @@ import {
   resolveSubagentRegistry,
   resolveToolScope,
   staticMarkerFs,
+  textForTools,
   toolOrigin,
   wrapToolWithApproval,
   wrapToolWithConstraint,
@@ -414,6 +419,7 @@ import {
   supportsJsonSchemaResponseFormat,
   unsupportedResponseFormatMessage,
 } from "@b4run/langchain"
+import type { FinalizeAnswer } from "@b4run/langchain/internal/runtime"
 import { routeNamespaceKey } from "@b4run/memory/namespace"
 import {
   createThreadPermissionsStore,
@@ -464,7 +470,7 @@ import {
   type RuntimeExecutionMode,
   type RuntimeExecutionResult,
 } from "./result.js"
-import { createRouteAssistantId } from "./route-identity.js"
+import { createRouteAssistantId, routeAddress, routeParamNames } from "./route-identity.js"
 import type { LoadedRouteMemory } from "./route-memory-shape.js"
 import type { NormalizedRouteModule } from "./route-module-shape.js"
 import type { SandboxManager } from "./sandbox-manager.js"
@@ -783,6 +789,11 @@ export type PrepareRouteExecutionOptions = Omit<BootResolvedInstances, "checkpoi
   readonly principal?: B4Principal
   readonly routeFile: string
   readonly routeId: string
+  /**
+   * The route params a server resolved from the address of the request. When
+   * set (even empty) they are the only ones author code sees. Absent for an
+   * in-process run, whose params come from its input.
+   */
   readonly routeParams?: Readonly<Record<string, string>>
   readonly routePath: string
   readonly signal?: AbortSignal
@@ -972,6 +983,8 @@ export async function invokeProtocolCompiledAgent(
 }
 
 export type MaterializeResolvedRouteGraphOptions = Omit<BootResolvedInstances, "checkpointer"> & {
+  /** The run's middleware `after` decision, applied before the answer is saved. */
+  readonly finalizeAnswer?: FinalizeAnswer
   readonly responseFormat?: JsonSchemaResponseFormat
   readonly appRoot: string
   readonly checkpointer?: BaseCheckpointSaver
@@ -980,6 +993,8 @@ export type MaterializeResolvedRouteGraphOptions = Omit<BootResolvedInstances, "
   readonly principal?: B4Principal
   readonly routeFile: string
   readonly routeId: string
+  /** See {@link PrepareRouteExecutionOptions.routeParams}. */
+  readonly routeParams?: Readonly<Record<string, string>>
   readonly routePath: string
   readonly sandboxManager?: SandboxManager
   readonly sandboxThreadId?: string
@@ -1018,6 +1033,7 @@ export async function materializeResolvedRouteGraph(
     options.principal,
     options.activeInput,
     options.responseFormat,
+    options.finalizeAnswer,
   )
 }
 
@@ -1081,9 +1097,13 @@ export async function* streamResolvedRoute(
      * is the request-time gate, and this path throws if it was skipped.
      */
     readonly responseFormat?: JsonSchemaResponseFormat
+    /** The run's middleware `after` decision, applied before the answer is saved. */
+    readonly finalizeAnswer?: FinalizeAnswer
     readonly resume?: RouteResumePayload
     readonly routeFile: string
     readonly routeId: string
+    /** See {@link PrepareRouteExecutionOptions.routeParams}. */
+    readonly routeParams?: Readonly<Record<string, string>>
     readonly routePath: string
     readonly sandboxManager?: SandboxManager
     /** Sandbox scoping key override — see `executeResolvedRoute`. */
@@ -1160,6 +1180,7 @@ export async function* streamResolvedRoute(
         ...(options.middlewareContext ? { middleware: options.middlewareContext } : {}),
         ...(options.principal ? { principal: options.principal } : {}),
         fs: workspaceFs,
+        ...(options.routeParams ? { params: options.routeParams } : {}),
         ...(options.threadId ? { threadId: options.threadId } : {}),
         tools,
         ...(options.signal ? { signal: options.signal } : {}),
@@ -1186,8 +1207,6 @@ export async function* streamResolvedRoute(
       )
     }
 
-    const routeParamNames = extractRouteParamNames(options.routeId)
-
     const agentInput = toAgentInput(routeInput, options.resume)
 
     // Episode recorder (streaming path): a COMPLETED turn records an "ok"
@@ -1210,6 +1229,7 @@ export async function* streamResolvedRoute(
       for await (const chunk of streamAgent({
         checkpointer,
         ...(options.activeInput ? { activeInput: options.activeInput } : {}),
+        ...(options.finalizeAnswer ? { finalizeAnswer: options.finalizeAnswer } : {}),
         entry: runtimeCheckpointOwner(checkpointer)
           ? normalized.entry
           : routeNativeAgent(normalized.entry, `${options.routeId}#agent`),
@@ -1219,7 +1239,8 @@ export async function* streamResolvedRoute(
         ...(runtimeCheckpointOwner(checkpointer) ? { retry: { maxAttempts: 1 } } : {}),
         ...(options.middlewareContext ? { middlewareContext: options.middlewareContext } : {}),
         ...(options.principal ? { principal: options.principal } : {}),
-        routeParamNames,
+        routeParamNames: routeParamNames(options.routeId),
+        ...(options.routeParams ? { routeParams: options.routeParams } : {}),
         signal: options.signal ?? new AbortController().signal,
         ...(options.stopSignal ? { stopSignal: options.stopSignal } : {}),
         ...(stateFields ? { stateFields } : {}),
@@ -1753,6 +1774,8 @@ export interface PreparedRoute {
     NonNullable<CapabilityContribution["streamTransformers"]>[number]
   >
   readonly subagentResolver?: SubagentResolver
+  /** The route params tools may see; see {@link PrepareRouteExecutionOptions.routeParams}. */
+  readonly routeParamNames: readonly string[]
   readonly workspaceFs: WorkspaceFs
   /** Bypass compiled-agent caches when tools close over invocation-local state. */
   readonly bypassCache?: boolean
@@ -2021,6 +2044,8 @@ async function prepareRouteExecutionForInvocation(
   // managed sandbox's root (`/workspace`) when one is admitted, else the app's
   // `workspace/`. Using the host path under a sandbox backend made every spill
   // throw at the sandbox's path jail.
+  // Set once the agent's tools are final, before any of them can run.
+  let agentToolNames: ReadonlySet<string> | undefined
   const offload = buildOffload(
     loadedB4Config,
     sandboxBackends?.filesystem ?? configBackends?.filesystem,
@@ -2028,15 +2053,27 @@ async function prepareRouteExecutionForInvocation(
     options.appRoot,
     fallbacks,
     sandboxWorkspaceRoot,
+    () => agentToolNames,
   )
 
   let summarization: ResolvedSummarizationConfig | undefined
+
+  const visibleParamNames = options.routeParams
+    ? Object.keys(options.routeParams)
+    : routeParamNames(options.routeId)
 
   const checkpointer =
     normalized.kind === "agent" &&
     resolvedCheckpointer &&
     !runtimeCheckpointOwner(resolvedCheckpointer)
-      ? routeCheckpointer(resolvedCheckpointer, `${options.routeId}#${normalized.kind}`)
+      ? routeCheckpointer(
+          resolvedCheckpointer,
+          routeAddress(
+            { id: options.routeId, kind: normalized.kind },
+            options.routeParams ?? {},
+            options.routeManifest?.routes ?? [{ id: options.routeId, kind: normalized.kind }],
+          ),
+        )
       : resolvedCheckpointer
 
   // Deliberately outside the agent-only branch below: every route kind needs
@@ -2336,9 +2373,10 @@ async function prepareRouteExecutionForInvocation(
           // Adapt capability-contributed tools (which lack filePath/scope)
           // into the DiscoveredToolDefinition shape used by the runtime.
           const overridable = (t as unknown as { overridable?: boolean }).overridable
-          // Capability tools skip normalizeToolModule, so every B4ToolDefinition field a runtime reads must be copied here by hand (description, schema, display, overridable).
+          // Capability tools skip normalizeToolModule, so every B4ToolDefinition field a runtime reads must be copied here by hand (description, descriptionParts, schema, display, overridable).
           capTools.push({
             ...(t.description !== undefined ? { description: t.description } : {}),
+            ...(t.descriptionParts ? { descriptionParts: t.descriptionParts } : {}),
             filePath: `<capability:${t.name}>`,
             name: t.name,
             ...(overridable ? { overridable: true } : {}),
@@ -2486,7 +2524,17 @@ async function prepareRouteExecutionForInvocation(
       bypassCache = true
     }
     stateFields = stateFields ? [...stateFields, ...capStateFields] : capStateFields
-    promptFragments = capPromptFragments
+    // Read from the final tool list, so nothing B4.run writes for the model
+    // (prompt text, tool descriptions, offload stubs) names a tool that the
+    // scope above withheld from this agent.
+    const toolNames = new Set(tools.map((t) => t.name))
+    agentToolNames = toolNames
+    promptFragments = capPromptFragments.flatMap(
+      (fragment) => fitToTools(fragment, toolNames) ?? [],
+    )
+    tools = tools.map((t) =>
+      t.descriptionParts ? { ...t, description: textForTools(t.descriptionParts, toolNames) } : t,
+    )
     streamTransformers = capStreamTransformers
 
     // Resolve and prepare children only after the guarded policy boundary has
@@ -2512,7 +2560,7 @@ async function prepareRouteExecutionForInvocation(
           if (!route) throw new Error(`Validated subagent route "${entry.routeId}" is unavailable.`)
           const childExecution = await childInputExecution(
             resolvedCheckpointer,
-            createRouteAssistantId(route.id, route.kind),
+            routeAddress(route, context.params, routeManifest.routes),
             context.nativeConfig,
           )
           const childPrepared = await prepareRouteExecution({
@@ -2557,7 +2605,7 @@ async function prepareRouteExecutionForInvocation(
           }
         },
         registry: subagentRegistry,
-        routeParamNames: extractRouteParamNames(options.routeId),
+        routeParamNames: visibleParamNames,
       })
     }
   }
@@ -2592,6 +2640,7 @@ async function prepareRouteExecutionForInvocation(
     normalized,
     ok: true,
     routeId: options.routeId,
+    routeParamNames: visibleParamNames,
     checkpointer,
     permissionsStore,
     threadsStore,
@@ -2926,7 +2975,6 @@ async function invokeEntry(
         "[b4] invokeEntry called for an agent route without a checkpointer. This is an internal bug — please report it.",
       )
     }
-    const routeParamNames = extractRouteParamNames(agentContext?.routeId ?? "")
     // executeAgentTurn, not executeAgent: the adapter emits `done` for a
     // PARKED turn too, so the final state alone cannot tell a park from a
     // completion — the interrupt surfaces only as a chunk on this path.
@@ -2939,7 +2987,7 @@ async function invokeEntry(
         ? { middlewareContext: agentContext.middlewareContext }
         : {}),
       ...(agentContext?.principal ? { principal: agentContext.principal } : {}),
-      routeParamNames,
+      routeParamNames: routeParamNames(agentContext.routeId),
       signal: agentContext?.signal ?? new AbortController().signal,
       ...(agentContext?.stopSignal ? { stopSignal: agentContext.stopSignal } : {}),
       ...(agentContext?.stateFields ? { stateFields: agentContext.stateFields } : {}),
@@ -2969,11 +3017,6 @@ async function invokeEntry(
     context as import("./b4-context.js").B4RouteContext,
   )
   return { output, parked: false }
-}
-
-function extractRouteParamNames(routeId: string): string[] {
-  const matches = routeId.matchAll(/\[(\w+)\]/g)
-  return [...matches].map((match) => match[1]).filter((s): s is string => s !== undefined)
 }
 
 export interface StaticDescriptorMaps {
@@ -3166,6 +3209,7 @@ async function materializePreparedAgentGraph(
   principal?: B4Principal,
   activeInput?: BackendActiveInput,
   responseFormat?: JsonSchemaResponseFormat,
+  finalizeAnswer?: FinalizeAnswer,
 ): Promise<unknown> {
   if (prepared.normalized.kind !== "agent" || !isB4Agent(prepared.normalized.entry)) {
     throw new Error(
@@ -3175,6 +3219,7 @@ async function materializePreparedAgentGraph(
   return materializeAgentGraph({
     ...(responseFormat ? { responseFormat } : {}),
     ...(activeInput ? { activeInput } : {}),
+    ...(finalizeAnswer ? { finalizeAnswer } : {}),
     ...(prepared.bypassCache ? { bypassCache: true } : {}),
     ...(prepared.checkpointer ? { checkpointer: prepared.checkpointer } : {}),
     descriptor: prepared.normalized.entry,
@@ -3182,7 +3227,7 @@ async function materializePreparedAgentGraph(
     ...(principal ? { principal } : {}),
     ...(prepared.offload ? { offload: prepared.offload } : {}),
     ...(prepared.promptFragments ? { promptFragments: prepared.promptFragments } : {}),
-    routeParamNames: extractRouteParamNames(prepared.routeId),
+    routeParamNames: prepared.routeParamNames,
     ...(prepared.sandboxed ? { sandboxed: true } : {}),
     ...(prepared.stateFields ? { stateFields: prepared.stateFields } : {}),
     ...(prepared.streamTransformers ? { streamTransformers: prepared.streamTransformers } : {}),
@@ -3365,7 +3410,8 @@ function buildOffload(
   signal: AbortSignal,
   appRoot: string,
   fallbacks: RuntimeBootFallbacks | undefined,
-  sandboxWorkspaceRoot?: string,
+  sandboxWorkspaceRoot: string | undefined,
+  agentToolNames: () => ReadonlySet<string> | undefined,
 ): OffloadFn | undefined {
   const root = appRoot
   // No filesystem fallback and no explicit backend means there is nowhere to
@@ -3403,6 +3449,7 @@ function buildOffload(
     // re-offloading it would replace it with another pointer and make the
     // offloaded data permanently unreadable.
     if (exempt.has(toolName)) return Promise.resolve(content)
+    const toolNames = agentToolNames()
     return offloadToolOutput(content, {
       toolName,
       thresholdChars,
@@ -3410,6 +3457,7 @@ function buildOffload(
       ...(liveSignal ? { signal: liveSignal } : {}),
       store,
       ...(toolCallId ? { toolCallId } : {}),
+      ...(toolNames ? { toolNames } : {}),
       onError: warnOffloadFailure,
     })
   }

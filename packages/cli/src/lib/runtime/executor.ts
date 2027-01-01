@@ -10,6 +10,7 @@ import type {
   RuntimeTransaction,
   RunWaitResponse,
 } from "@b4run/sdk/agent-protocol"
+import { AnsweredRunError } from "../dev/middleware-after.js"
 import { ProtocolError } from "../dev/protocol/errors.js"
 import { canonicalProtocolId } from "../dev/protocol/metadata.js"
 import { parseProtocolRequest } from "../dev/protocol/validate.js"
@@ -48,6 +49,7 @@ import {
   retirePermissionPause,
 } from "./permissions.js"
 import { finishRollback, prepareRollback } from "./rollback.js"
+import { type FailedRun, failedRun, logLostRun, logRunFailure } from "./run-failure-log.js"
 import { authorizeInheritedAgents } from "./state.js"
 import {
   closeRuntimeAdmission,
@@ -488,6 +490,7 @@ export function createExecutionHost(options: ExecutionHostOptions): ExecutionHos
       if (closed) return
       let selected: RuntimeRunRecord | undefined
       let retiredBeforeStart: { runId: string; generation: string } | undefined
+      let lost: FailedRun | undefined
       let preparation: PermissionExecutionPreparation | undefined, preparationError: unknown
       if (options.permissions) {
         try {
@@ -552,6 +555,7 @@ export function createExecutionHost(options: ExecutionHostOptions): ExecutionHos
             },
             clock.now(),
           )
+          lost = failedRun(threadId, run)
           for (const entry of await tx.inbox.list())
             if (
               entry.kind === "control" &&
@@ -626,6 +630,7 @@ export function createExecutionHost(options: ExecutionHostOptions): ExecutionHos
         for (const entry of dispatches) await tx.inbox.put({ ...entry, status: "applied" })
       })
       if (!lease) continue
+      if (lost) logLostRun(lost)
       if (!selected) {
         if (retiredBeforeStart) {
           const retired = retiredBeforeStart
@@ -737,7 +742,8 @@ export function createExecutionHost(options: ExecutionHostOptions): ExecutionHos
               )
             })
           } catch (error) {
-            if (!staleOwnership(error))
+            if (!staleOwnership(error)) {
+              let failed = false
               await lease.store.transaction(async (tx) => {
                 const hardReason = live.get(key)?.hardReason
                 const observedHardAbort =
@@ -750,6 +756,7 @@ export function createExecutionHost(options: ExecutionHostOptions): ExecutionHos
                     : observedHardAbort
                       ? hardReason
                       : undefined
+                failed = reason === undefined
                 await settleExecution(
                   tx,
                   run.run.run_id,
@@ -761,7 +768,9 @@ export function createExecutionHost(options: ExecutionHostOptions): ExecutionHos
                       }
                     : {
                         status: "error",
-                        reason: "execution_error",
+                        // The graph finished, so its checkpoint can start the
+                        // next turn like any completed one.
+                        reason: error instanceof AnsweredRunError ? "completed" : "execution_error",
                         ...(error === serializationFailure
                           ? {
                               result: {
@@ -777,6 +786,9 @@ export function createExecutionHost(options: ExecutionHostOptions): ExecutionHos
                   clock.now(),
                 )
               })
+              // Clients learn only that the Run failed; the operator gets the cause.
+              if (failed) logRunFailure(failedRun(threadId, run), error)
+            }
           } finally {
             clock.clearInterval(heartbeat)
             if (deadline !== undefined) clock.clearInterval(deadline)

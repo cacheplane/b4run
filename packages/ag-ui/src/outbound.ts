@@ -697,6 +697,23 @@ export async function* toAguiEvents(
     }
   }
 
+  /**
+   * Once a call has parked, only what settles work the client already has open
+   * still goes out. The calls beside it in the same step keep running, and the
+   * resumed run does not run them again, so this run is the only one that can
+   * report their results. A replayed call is announced just before its result.
+   */
+  function settlesOpenWork(chunk: B4AgentStreamChunk): boolean {
+    if (chunk.type === "subagent.end") return true
+    const unwrapped = unwrapSubagentChunk(chunk)
+    const inner = unwrapped?.chunk ?? chunk
+    if (inner.type === "step") return true
+    if (inner.type === "tool_call") return asToolCallData(inner.data)?.replayed === true
+    if (inner.type !== "tool_result") return false
+    const id = asToolResultData(inner.data)?.id
+    return id !== undefined && stateFor(unwrapped?.owner).announcedToolCallIds.has(id)
+  }
+
   /** One owner's chunk, in the root chunk vocabulary. */
   function* handle(owner: Owner, chunk: B4AgentStreamChunk): Generator<AguiOutboundEvent> {
     const state = stateFor(owner)
@@ -1019,7 +1036,7 @@ export async function* toAguiEvents(
           yield* finishInterrupted()
           return
         }
-        continue
+        if (!settlesOpenWork(chunk)) continue
       }
 
       switch (chunk.type) {

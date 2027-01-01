@@ -1,13 +1,17 @@
 import type { MiddlewareAfterHook, MiddlewareAfterRun } from "@b4run/sdk"
 import { reject } from "@b4run/sdk"
-import { describe, expect, test } from "vitest"
-import { applyMiddlewareAfter, MiddlewareAfterError } from "../src/lib/dev/middleware-after.ts"
+import { describe, expect, test, vi } from "vitest"
+import {
+  createMiddlewareAfterGuard,
+  MiddlewareAfterError,
+} from "../src/lib/dev/middleware-after.ts"
 import type { StreamChunk } from "../src/lib/runtime/stream-types.ts"
 
 const RUN: Omit<MiddlewareAfterRun, "finalMessage"> = {
   assistantId: "/chat#agent",
   context: { tenant: "acme" },
   messages: [{ role: "user", content: "hello" }],
+  params: {},
   principal: undefined,
   routeId: "/chat",
   runId: "rn-1",
@@ -24,7 +28,8 @@ async function collect(
 ): Promise<{ readonly out: StreamChunk[]; readonly error: unknown }> {
   const out: StreamChunk[] = []
   try {
-    for await (const chunk of applyMiddlewareAfter(toAsync(chunks), hook, RUN)) out.push(chunk)
+    for await (const chunk of createMiddlewareAfterGuard(hook, RUN).apply(toAsync(chunks)))
+      out.push(chunk)
     return { error: undefined, out }
   } catch (error) {
     return { error, out }
@@ -43,7 +48,7 @@ const TOOL_TURN: StreamChunk[] = [
   { type: "done", output: { ok: true } },
 ]
 
-describe("applyMiddlewareAfter", () => {
+describe("a guarded stream", () => {
   test("receives the final assistant message and the middleware run context", async () => {
     const seen: MiddlewareAfterRun[] = []
     const { error, out } = await collect(TOOL_TURN, (run) => {
@@ -58,16 +63,12 @@ describe("applyMiddlewareAfter", () => {
     const yielded: StreamChunk[] = []
     let finalMessage: string | undefined
     const source = toAsync(TOOL_TURN)
-    const wrapped = applyMiddlewareAfter(
-      source,
-      (run) => {
-        finalMessage = run.finalMessage
-        // Everything up to and including the tool result has already been
-        // handed downstream by the time the hook runs.
-        expect(yielded).toEqual(TOOL_TURN.slice(0, 5))
-      },
-      RUN,
-    )
+    const wrapped = createMiddlewareAfterGuard((run) => {
+      finalMessage = run.finalMessage
+      // Everything up to and including the tool result has already been
+      // handed downstream by the time the hook runs.
+      expect(yielded).toEqual(TOOL_TURN.slice(0, 5))
+    }, RUN).apply(source)
     for await (const chunk of wrapped) yielded.push(chunk)
     expect(finalMessage).toBe("The answer is 42.")
   })
@@ -85,7 +86,7 @@ describe("applyMiddlewareAfter", () => {
       { type: "done", output: null },
     ]
     const yielded: StreamChunk[] = []
-    const wrapped = applyMiddlewareAfter(toAsync(turn), () => undefined, RUN)
+    const wrapped = createMiddlewareAfterGuard(() => undefined, RUN).apply(toAsync(turn))
     for await (const chunk of wrapped) yielded.push(chunk)
     // The first fragment proves the message was not final, so the text goes
     // out ahead of the fragment rather than after the whole tool call.
@@ -149,12 +150,35 @@ describe("applyMiddlewareAfter", () => {
     expect(await message(undefined)).toBe("The final assistant message was rejected by middleware")
   })
 
-  test("a hook that throws fails the run with its own error", async () => {
-    const boom = new Error("boom")
+  test("a hook that throws fails the run with a generic error, and logs its own once", async () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => {})
     const { error } = await collect(TOOL_TURN, () => {
-      throw boom
+      throw new TypeError("boom")
     })
-    expect(error).toBe(boom)
+    expect(error).toEqual(new Error("Run execution failed"))
+    expect(log.mock.calls).toEqual([
+      [`B4.run middleware after hook failed on ${RUN.routeId}: TypeError: boom`],
+    ])
+    log.mockRestore()
+  })
+
+  test("the log withholds an error that quotes the answer", async () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => {})
+    await collect(
+      [
+        { type: "chunk", data: "sk-4242 is the key" },
+        { type: "done", output: null },
+      ],
+      (run) => {
+        JSON.parse(run.finalMessage)
+      },
+    )
+    expect(log.mock.calls).toEqual([
+      [
+        `B4.run middleware after hook failed on ${RUN.routeId}: SyntaxError: (message withheld: it quotes the answer)`,
+      ],
+    ])
+    log.mockRestore()
   })
 
   test("a new model message flushes the previous one live", async () => {
@@ -202,14 +226,10 @@ describe("applyMiddlewareAfter", () => {
       { type: "done", output: null },
     ]
     const yielded: StreamChunk[] = []
-    const wrapped = applyMiddlewareAfter(
-      toAsync(chunks),
-      (run) => {
-        expect(yielded).toEqual([chunks[1]])
-        expect(run.finalMessage).toBe("answer")
-      },
-      RUN,
-    )
+    const wrapped = createMiddlewareAfterGuard((run) => {
+      expect(yielded).toEqual([chunks[1]])
+      expect(run.finalMessage).toBe("answer")
+    }, RUN).apply(toAsync(chunks))
     for await (const chunk of wrapped) yielded.push(chunk)
     expect(yielded).toEqual([chunks[1], chunks[0], chunks[2]])
   })
@@ -237,5 +257,67 @@ describe("applyMiddlewareAfter", () => {
     })
     expect(seen).toEqual(["tail"])
     expect(out).toEqual(chunks)
+  })
+})
+
+describe("createMiddlewareAfterGuard", () => {
+  const ANNOTATIONS: StreamChunk = {
+    type: "message_annotations",
+    data: { messageId: "m1", answer: { v: 1, citations: [{ sourceId: "s", quote: "secret" }] } },
+  }
+  const TURN: StreamChunk[] = [
+    { type: "chunk", data: "a secret", messageId: "m1" },
+    ANNOTATIONS,
+    { type: "message_end", data: { messageId: "m1" } },
+    { type: "done", output: null },
+  ]
+
+  async function drain(chunks: AsyncIterable<StreamChunk>) {
+    const out: StreamChunk[] = []
+    for await (const chunk of chunks) out.push(chunk)
+    return out
+  }
+
+  test("asks the hook once, for the graph, and streams that decision", async () => {
+    const asked: string[] = []
+    const guard = createMiddlewareAfterGuard((run) => {
+      asked.push(run.finalMessage)
+      return { finalMessage: "clean" }
+    }, RUN)
+    const saved = await guard.finalizeAnswer("a secret")
+    expect(saved?.text).toBe("clean")
+    // The model's turn is closed, then the replacement streams as the message that was saved.
+    expect(await drain(guard.apply(toAsync(TURN)))).toEqual([
+      TURN[2],
+      { type: "chunk", data: "clean", messageId: saved?.id },
+      { type: "message_end", data: { messageId: saved?.id } },
+      TURN[3],
+    ])
+    expect(asked).toEqual(["a secret"])
+  })
+
+  test("keeps the citations of an answer it leaves alone", async () => {
+    const guard = createMiddlewareAfterGuard(() => undefined, RUN)
+    expect(await guard.finalizeAnswer("a secret")).toBeUndefined()
+    expect(await drain(guard.apply(toAsync(TURN)))).toEqual(TURN)
+  })
+
+  test("saves the client's words for a rejection, and no words for a throw", async () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => {})
+    const refused = createMiddlewareAfterGuard(() => reject(422, { error: "Not allowed." }), RUN)
+    expect((await refused.finalizeAnswer("a secret"))?.text).toBe("Not allowed.")
+    await expect(drain(refused.apply(toAsync(TURN)))).rejects.toMatchObject({
+      name: "AnsweredRunError",
+      cause: expect.any(MiddlewareAfterError),
+    })
+    const broken = createMiddlewareAfterGuard(() => {
+      throw new Error("parse failed near: a secret")
+    }, RUN)
+    expect((await broken.finalizeAnswer("a secret"))?.text).toBe("")
+    await expect(drain(broken.apply(toAsync(TURN)))).rejects.toMatchObject({
+      name: "AnsweredRunError",
+      cause: new Error("Run execution failed"),
+    })
+    log.mockRestore()
   })
 })

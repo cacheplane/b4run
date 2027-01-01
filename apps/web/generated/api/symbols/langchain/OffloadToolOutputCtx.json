@@ -10,7 +10,7 @@
   "typeOnly": true,
   "importStatement": "import type { OffloadToolOutputCtx } from \"@b4run/langchain\"",
   "signatures": [
-    "export interface OffloadToolOutputCtx {\n  readonly onError?: (message: string) => void;\n  readonly previewLines: number;\n  readonly signal?: AbortSignal;\n  readonly store: Pick<OffloadStore, \"write\">;\n  readonly thresholdChars: number;\n  readonly toolCallId?: string;\n  readonly toolName: string;\n}"
+    "export interface OffloadToolOutputCtx {\n  readonly onError?: (message: string) => void;\n  readonly previewLines: number;\n  readonly signal?: AbortSignal;\n  readonly store: Pick<OffloadStore, \"write\">;\n  readonly thresholdChars: number;\n  readonly toolCallId?: string;\n  readonly toolName: string;\n  readonly toolNames?: ReadonlySet<string>;\n}"
   ],
   "links": {
     "OffloadStore": "/docs/api/langchain/OffloadStore"
@@ -58,6 +58,12 @@
       "anchor": "member-toolName",
       "signature": "readonly toolName: string;",
       "description": ""
+    },
+    {
+      "name": "toolNames",
+      "anchor": "member-toolNames",
+      "signature": "readonly toolNames?: ReadonlySet<string>;",
+      "description": "The tools of the agent that made the call, so the stub points at `readFile`\nonly when the agent has it. Omitted: it has `readFile`."
     }
   ],
   "examples": [],

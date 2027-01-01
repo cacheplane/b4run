@@ -51,6 +51,8 @@ If the file is house style your team maintains rather than agent memory, set [`a
 
 ### Updating it
 
+The prompt tells the model to update the file with `writeFile`, or with `editFile` if that's the only one of the two the agent has. A subagent has neither by default, so it gets the content without the instruction.
+
 See [Workspace Filesystem](/docs/workspace) for controlled `writeFile` access and backend behavior.
 
 ## Route memory (`memory.md`)
@@ -74,7 +76,8 @@ src/app/navlog/
   facts the pilot states.
 - Performance numbers come from POH tables the performance subagent read; cite
   the figure. Weather comes from the live tools; quote the raw observation.
-- `computeNavlog` owns every number on the navlog.
+- `computeNavlog` owns every number on the navlog. Later steps name it by its
+  `navlogId`; never copy its numbers into another call.
 ```
 
 B4.run trims the file and injects it under `# Route Memory`, after `workspace/AGENTS.md`, on every model turn. Creating the file is the whole opt-in. You don't import or register anything.

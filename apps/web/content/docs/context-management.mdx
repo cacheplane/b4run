@@ -31,6 +31,14 @@ Read the full output with the readFile tool at the path above.]
 
 The model can work from the preview or call `readFile` for the rest. The full content stays on disk, so it's there on later turns without using context tokens.
 
+An agent without `readFile` can't do that, and a [subagent](/docs/tools#subagents-and-capability-tools) doesn't have it by default. The result is still offloaded, but the last line then reads:
+
+```text
+The rest of this output is not available to you. Work from the preview, or call the tool again with a narrower request if it accepts one.]
+```
+
+`b4 check` warns about it. Add `readFile` to the agent's `tools.allow`, raise `offloadThresholdChars`, or list the tool in `noOffloadTools`.
+
 ### Configuration
 
 Here are the `toolOutput` options with their defaults:

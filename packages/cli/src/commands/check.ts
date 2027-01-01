@@ -25,6 +25,7 @@ import { resolveMemoryWrites } from "../lib/runtime/resolve-memory.js"
 import { createRouteAssistantId } from "../lib/runtime/route-identity.js"
 import { loadStaticModules } from "../lib/runtime/static-modules.js"
 import { discoverToolDefinitions } from "../lib/runtime/tool-discovery.js"
+import { localServerStorageWarning } from "../lib/runtime/warn-local-server-storage.js"
 import { collectUnknownModelIdWarnings } from "../lib/runtime/warn-unknown-model-ids.js"
 import { checkAgentProtocolDefault } from "../lib/verify/check-runtime.js"
 
@@ -74,6 +75,7 @@ export async function runCheckCommand(options: CheckOptions, io: CommandIo): Pro
 
     const scopeIssues = await collectToolScopeIssues(manifest, undefined, {
       memoryWrites,
+      toolOutput: (await loadOptionalB4Config(manifest.appRoot))?.toolOutput,
     })
     for (const warning of scopeIssues.warnings) {
       writeLine(io.stdout, `\n${warning}`)
@@ -92,9 +94,14 @@ export async function runCheckCommand(options: CheckOptions, io: CommandIo): Pro
     // without them still satisfies `assertEdgeCapabilities`. The tests below the
     // gate are what actually catch a narrowed argument; this is what stops the
     // TYPE from claiming the command loads less than the gate inspects.
-    const loadedConfig: EdgeCapabilityInput["config"] & Pick<B4Config, "agentsMd" | "build"> =
+    const loadedConfig: EdgeCapabilityInput["config"] &
+      Pick<B4Config, "agentsMd" | "build" | "runtimeStorage"> =
       (await loadOptionalB4Config(manifest.appRoot)) ?? {}
     checkAgentProtocolDefault(loadedConfig, createRuntimeRegistryFromManifest(manifest).entries)
+
+    // The same advisory a server prints at boot.
+    const storageWarning = localServerStorageWarning(manifest.appRoot, loadedConfig)
+    if (storageWarning) writeLine(io.stdout, `\n${storageWarning}`)
 
     // Rejected target list or not: a mistyped opt-out must not pass check.
     assertVercelBuildConfig(loadedConfig.build)

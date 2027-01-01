@@ -426,7 +426,7 @@ Fetch the Agent at `GET /agents/:agent_id` with the complete ID encoded as one p
 
 A chain, graph or workflow route reports `false` for client tools, tool calls, structured output, interrupts, approvals and persistent state. AG-UI treats an omitted field as unknown, so a claim B4.run cannot settle is left out rather than guessed. An agent route that exports a raw runnable omits approvals, parallel calls and `state.persistentState`, because its own code decides them. `multimodal` is omitted for a raw runnable, a chain, graph or workflow route, and a route whose provider package is missing or cannot be read; the rest of the document stands, and a run on that route still reports the real error. A runtime that cannot load route modules at all (no node fallbacks and no static manifest) answers only `transport`, `reasoning`, `state.snapshots` and `state.deltas` for an agent route — the claims that hold for every route. A route whose module fails to load is an error, as it is for a run. `state.memory` is omitted, because whether an app wires long-term memory is tool wiring the endpoint cannot see; `transport.websocket`, `transport.resumable` and `transport.pushNotifications` are omitted because nothing in the runtime serves them.
 
-Discovery runs route middleware with `method: "GET"`, no body and no route params. Unknown and inaccessible Agents return `404`. Keep the response private to the authenticated caller.
+Discovery runs route middleware with `method: "GET"` and no body. `params` holds the dynamic segments of a filled-in agent id. Unknown and inaccessible Agents return `404`. Keep the response private to the authenticated caller.
 
 The stock `HttpAgent` does not read the Agent resource. `B4HttpAgent` from `@b4run/ag-ui/client` uses the configured AG-UI URL to find the corresponding Agent. Its `getCapabilities()` requests JSON with the same caller credentials and validates the Agent ID, version and native path. CopilotKit calls this method on each registered agent when it answers `/info`.
 
@@ -684,7 +684,7 @@ response.write(encodeAgUiEvent(event, request.headers.accept))
 | `token` | `TEXT_MESSAGE_START` once, then `TEXT_MESSAGE_CONTENT` per delta |
 | `tool_call` | close open text, then `TOOL_CALL_START`, `TOOL_CALL_ARGS`, `TOOL_CALL_END`; `TOOL_CALL_START` carries `parentMessageId`, the id of the model message that announced the call (see [Tool calls and their message](#tool-calls-and-their-message)) |
 | `tool_result` | close open text, then `TOOL_CALL_RESULT` |
-| `tool_result` for a tool that threw | `TOOL_CALL_RESULT` under the same `toolCallId`, with readable error `content`, failure `metadata["b4.step"]`, and an error string; a v1 failed CUSTOM step also carries the failure (see [Step events](#step-events)) |
+| `tool_result` for a tool that threw, or a call whose input failed the tool's schema | `TOOL_CALL_RESULT` under the same `toolCallId`, with readable error `content`, failure `metadata["b4.step"]`, and an error string; a v1 failed CUSTOM step also carries the failure (see [Step events](#step-events)) |
 | `step` (server tool execution) | `CUSTOM { name: "b4.step", value: B4ToolStep }`, with `toolCallId` and `v: 1`; actual execution starts after approval/constraint gates allow it; a child's step is tagged `subagentRunId` |
 | `tool_call` and `tool_result` for a `writeTodos` call whose plan activity was emitted | none (the activity is the whole presentation) |
 | `plan_update` | replacement `ACTIVITY_SNAPSHOT` with activity type `b4.plan` — `b4:plan:${runId}` for the root agent, `b4:plan:${call_id}` tagged `subagentRunId` for a subagent's plan |
@@ -694,7 +694,7 @@ response.write(encodeAgUiEvent(event, request.headers.accept))
 | a subagent still open at an interrupt, a cancel, or a stream that ended | `SUBAGENT_FINISHED { outcome: suspended, interruptIds? }` / `SUBAGENT_ERROR { code: "cancelled" }` / `SUBAGENT_ERROR { code: "unterminated" }`, before the terminal event |
 | `reasoning` (per model invocation, alongside its `token`s) | `REASONING_START` and `REASONING_MESSAGE_START { role: "reasoning" }` once, then `REASONING_MESSAGE_CONTENT` per delta; both closed at the invocation's `message_end` or the next tool or terminal boundary |
 | `usage` (one per model call, root or subagent) | none on its own; aggregated into `usage` on the terminal event |
-| `interrupt` | terminal `RUN_FINISHED` with `outcome.type: "interrupt"`; each interrupt's approval grant is at `metadata.grant` |
+| `interrupt` | terminal `RUN_FINISHED` with `outcome.type: "interrupt"`, after the results of the other calls in the same step; each interrupt's approval grant is at `metadata.grant` |
 | `done` | terminal `RUN_FINISHED` with `outcome.type: "success"`; when this run left client-provided tool calls parked, `outcome.pendingToolCallIds` names them; a null route result is omitted, never `null` |
 | an observed cooperative Stop, or a server shutdown during the run | terminal `RUN_FINISHED` with `outcome.type: "cancelled"` |
 | upstream error | terminal `RUN_ERROR` |
@@ -943,6 +943,18 @@ Route middleware can reject execution or pass context into tools. It also gates 
   to its event stream. A later request on the same thread waits for execution
   and persistence to settle before it can start a fresh turn.
 </Callout>
+
+B4.run never re-executes the interrupted call. The model may still decide to call
+the tool again in a later turn. After a disconnect or a Stop, the running tool is allowed to finish, so the model sees its result. After a
+server shutdown that cut the tool off, the model is told that the call returned no
+result and that its effects are unknown. Only the model gets that message: the
+stored thread keeps the tool call without a tool message.
+
+Three cases still refuse the next message with `422` and the code `not_supported`:
+
+- The server process was [killed during the run](/docs/persistence#when-the-server-dies-during-a-run).
+- The interrupted route exports its own compiled graph instead of `agent()`.
+- The next message goes to a different agent than the interrupted one.
 
 Stopping the run keeps any park it already reached. A permission prompt raised before the disconnect is durable, so the thread stays `interrupted` and the next request can resume it.
 

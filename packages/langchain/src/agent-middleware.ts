@@ -15,6 +15,7 @@ import { isGraphBubbleUp } from "@langchain/langgraph"
 import { type AgentMiddleware, createMiddleware, ToolInvocationError } from "langchain"
 import { z } from "zod"
 import { ModelStreamStop } from "./cooperative-stop.js"
+import { type ModelRequestCounter, recordModelCallFailure } from "./model-call-failure.js"
 import {
   type ModelRetryPolicy,
   providerMaxRetries,
@@ -39,9 +40,24 @@ import { composeSystemPrompt } from "./system-prompt.js"
  */
 const LLM_INPUT_MESSAGES = "_b4LlmInputMessages"
 
+/**
+ * Decides what the run's answer becomes before anything saves it. Called once
+ * when the model answers without calling a tool, and with `""` when a
+ * `returnDirect` tool ended the run. `undefined` keeps the answer as written;
+ * otherwise `text` is saved in its place as message `id`, and `""` saves no text.
+ */
+export type FinalizeAnswer = (
+  text: string,
+) => Promise<{ readonly id: string; readonly text: string } | undefined>
+
+/** Marks an answer that was replaced by nothing, so the model is not sent an empty turn. */
+const SUPPRESSED_ANSWER = "b4_suppressed"
+
 export interface B4AgentMiddlewareOptions {
   /** Resolved provider, used to enrich standardized server-tool blocks. */
   readonly provider?: string
+  /** The route's model, recorded beside an error its calls raise. */
+  readonly model?: { readonly id: string; readonly requests?: ModelRequestCounter }
   readonly systemPrompt: string
   readonly promptFragments: readonly PromptFragment[]
   /** The route's own state fields, which prompt fragments may read. */
@@ -52,6 +68,7 @@ export interface B4AgentMiddlewareOptions {
   /** The route's `retry`, resolved; defaults to 3 attempts and a 1s base delay. */
   readonly retry?: ModelRetryPolicy
   readonly activeInput?: BackendActiveInput
+  readonly finalizeAnswer?: FinalizeAnswer
 }
 
 /**
@@ -86,12 +103,12 @@ export function createB4AgentMiddleware(options: B4AgentMiddlewareOptions): Agen
         stateSchema: z.object({ _b4InputEligible: z.boolean().optional() }),
         beforeModel: {
           canJumpTo: ["end"],
-          hook: (state) =>
+          hook: async (state) =>
             endsOnReturnDirect(
               (state as { messages: BaseMessage[] }).messages,
               options.returnDirectToolNames,
             )
-              ? { jumpTo: "end" }
+              ? endWithoutAnswer(options.finalizeAnswer)
               : undefined,
         },
       }) as AgentMiddleware,
@@ -164,7 +181,10 @@ function modelAndToolMiddleware(options: B4AgentMiddlewareOptions): AgentMiddlew
         !composesPrompt && messages === request.messages
           ? request
           : { ...request, messages, systemMessage }
-      const history = restoreStoppedResponses(messages, options.activeInput?.stoppedResponses)
+      const history = restoreStoppedResponses(
+        withoutSuppressedAnswers(messages),
+        options.activeInput?.stoppedResponses,
+      )
       if (history !== messages) next = { ...next, messages: history }
       const stop = request.runtime.configurable?.__b4ModelStop
       if (stop instanceof AbortSignal && Runnable.isRunnable(request.model)) {
@@ -175,16 +195,24 @@ function modelAndToolMiddleware(options: B4AgentMiddlewareOptions): AgentMiddlew
           : new RunnableBinding({ bound: request.model, config: { signal: stop } })
         next = { ...next, model }
       }
+      const count = options.model?.requests?.begin()
+      const send = () =>
+        retryCapacityErrors(
+          () => handler(next),
+          retry,
+          request.runtime.signal ? { signal: request.runtime.signal } : {},
+        )
       try {
         // Only retry this model call on a capacity 429 before the first token.
-        return persistProviderMessage(
-          await retryCapacityErrors(
-            () => handler(next),
-            retry,
-            request.runtime.signal ? { signal: request.runtime.signal } : {},
-          ),
+        const answer = persistProviderMessage(
+          await (count ? count.run(send) : send()),
           options.provider,
         )
+        // Here, because what this returns is the first thing a checkpoint,
+        // its pending writes or a state event can hold.
+        return options.finalizeAnswer && !answer.tool_calls?.length
+          ? await finalizeMessage(answer, options.finalizeAnswer)
+          : answer
       } catch (error) {
         if (
           stop instanceof AbortSignal &&
@@ -197,6 +225,13 @@ function modelAndToolMiddleware(options: B4AgentMiddlewareOptions): AgentMiddlew
             error.message === "AbortError")
         )
           throw new ModelStreamStop()
+        if (options.model) {
+          const attempts = count?.attempts(error)
+          recordModelCallFailure(error, {
+            model: options.model.id,
+            ...(attempts !== undefined ? { attempts } : {}),
+          })
+        }
         throw error
       }
     },
@@ -211,6 +246,48 @@ function modelAndToolMiddleware(options: B4AgentMiddlewareOptions): AgentMiddlew
       }
     },
   }) as AgentMiddleware
+}
+
+/**
+ * The answer after the finalizer. A changed one is a new message with only the
+ * new text: the original's blocks, citations, reasoning and provider metadata
+ * can all repeat what was removed. It gets its own id because a provider's id
+ * names the item the provider generated, which this no longer is.
+ */
+async function finalizeMessage(message: AIMessage, finalize: FinalizeAnswer): Promise<AIMessage> {
+  const answer = await finalize(messageText(message.content))
+  if (!answer) return message
+  const { id, text } = answer
+  return new AIMessage({
+    id,
+    content: text,
+    ...(message.usage_metadata ? { usage_metadata: message.usage_metadata } : {}),
+    ...(text === "" ? { additional_kwargs: { [SUPPRESSED_ANSWER]: true } } : {}),
+  })
+}
+
+/** The end of a run a `returnDirect` tool finished: no answer, unless the finalizer adds one. */
+async function endWithoutAnswer(finalize: FinalizeAnswer | undefined) {
+  const answer = await finalize?.("")
+  return {
+    jumpTo: "end" as const,
+    ...(answer?.text ? { messages: [new AIMessage({ id: answer.id, content: answer.text })] } : {}),
+  }
+}
+
+/** The same prose the stream carries: text blocks only, whatever the provider's content shape. */
+function messageText(content: AIMessage["content"]): string {
+  if (typeof content === "string") return content
+  return content
+    .map((block) => (block.type === "text" && typeof block.text === "string" ? block.text : ""))
+    .join("")
+}
+
+/** Some providers refuse a history with an empty assistant message in it. */
+function withoutSuppressedAnswers(messages: BaseMessage[]): BaseMessage[] {
+  const suppressed = (message: BaseMessage) =>
+    isAIMessage(message) && message.additional_kwargs[SUPPRESSED_ANSWER] === true
+  return messages.some(suppressed) ? messages.filter((message) => !suppressed(message)) : messages
 }
 
 /** Apply after prompt composition and tool repair. Summarized-away anchors
@@ -339,7 +416,8 @@ function loopEntryMiddleware(options: B4AgentMiddlewareOptions): AgentMiddleware
       canJumpTo: ["end"],
       hook: async (state, runtime) => {
         const messages = (state as { messages: BaseMessage[] }).messages
-        if (endsOnReturnDirect(messages, returnDirectToolNames)) return { jumpTo: "end" }
+        if (endsOnReturnDirect(messages, returnDirectToolNames))
+          return endWithoutAnswer(options.finalizeAnswer)
         if (!summarize) return undefined
         const result = await summarize(
           {

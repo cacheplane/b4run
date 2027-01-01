@@ -76,7 +76,7 @@ describe("ExactBytes", () => {
     expect(question()).toBe("What changed after you reviewed it?")
     expect(checked()).toBe("The workspace")
     expect(container.querySelector("[data-row]")?.getAttribute("data-tone")).toBe("danger")
-    expect(pane("What the export tool found")).toContain("Workspace changed since review")
+    expect(pane("What the export tool found")).toContain("Workspace changed after bundle")
     expect(pane("What you reviewed")).toContain(REVIEWED.digest)
   })
 

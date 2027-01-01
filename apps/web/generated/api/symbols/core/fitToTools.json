@@ -1,0 +1,37 @@
+{
+  "id": "@b4run/core#fitToTools",
+  "name": "fitToTools",
+  "importPath": "@b4run/core",
+  "kind": "Function",
+  "href": "/docs/api/core/fitToTools",
+  "file": "symbols/core/fitToTools.json",
+  "source": "packages/core/src/capabilities/fit-to-tools.ts",
+  "summary": "The form of value that fits an agent's tools, or undefined when nothing is left to say without them. An agent may not keep the tools a capability contributes: a subagent's are withheld by default, and any route can deny them. Text that still names one tells the model to call a tool it does not have. Capability prompt text, capability tool descriptions and the offloaded-output stub all go through this once the agent's tool set is final.",
+  "usage": "Choose the form of a text that fits an agent's tools.",
+  "typeOnly": false,
+  "importStatement": "import { fitToTools } from \"@b4run/core\"",
+  "signatures": [
+    "export declare function fitToTools<T extends ToolAware<T>>(value: T, toolNames: ReadonlySet<string>): T | undefined;"
+  ],
+  "links": {
+    "ToolAware": "/docs/api/core/ToolAware"
+  },
+  "parameters": [
+    {
+      "name": "value",
+      "optional": false,
+      "type": "T",
+      "description": ""
+    },
+    {
+      "name": "toolNames",
+      "optional": false,
+      "type": "ReadonlySet<string>",
+      "description": ""
+    }
+  ],
+  "members": [],
+  "returns": "T | undefined",
+  "examples": [],
+  "throws": []
+}

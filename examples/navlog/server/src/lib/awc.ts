@@ -8,7 +8,6 @@ export type AwcProduct =
   | "airport"
   | "metar"
   | "taf"
-  | "windtemp"
   | "gairmet"
   | "airsigmet"
   | "stationinfo"

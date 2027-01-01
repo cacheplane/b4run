@@ -153,11 +153,11 @@ describe("the post", () => {
     expect(post).toContain(message)
   })
 
-  it("is right about what the schema leaves out", () => {
-    // Typegen read the field's comment into tools.json.
+  it("is right about what the schema carries and leaves out", () => {
+    // The field's comment is sent as typegen read it into tools.json.
     expect(commented.extracted.name.description).toContain("The name to greet.")
-    // The field's comment and its rule were not sent, and a one-letter name was accepted.
-    expect(commented.tools[0]?.function.parameters.properties).toEqual({ name: { type: "string" } })
+    expect(commented.tools[0]?.function.parameters.properties).toEqual(commented.extracted)
+    // Its rule is not, and a one-letter name was accepted.
     expect(commented.isError).toBe(false)
   })
 })

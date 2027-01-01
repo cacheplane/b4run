@@ -7,7 +7,12 @@ import type { RouteKind } from "../signals/events.js"
 import { allocateFreePort } from "./allocate-port.js"
 import { buildRuntimeServerOptions } from "./boot-runtime.js"
 import { classifyChange, describeChangeReason } from "./classify-change.js"
-import { DevChildStartupError, type SpawnedDevChild, spawnDevChild } from "./dev-child.js"
+import {
+  DevChildStartupError,
+  readDevShutdownTimeoutMs,
+  type SpawnedDevChild,
+  spawnDevChild,
+} from "./dev-child.js"
 import { waitForDevServerReady } from "./health.js"
 import { loadAppEnv } from "./load-app-env.js"
 import { type AppWatcher, watchApp } from "./watch-app.js"
@@ -59,6 +64,9 @@ export async function startDevSession(options: {
 
 class InternalDevSession {
   private currentChild: SpawnedDevChild | null = null
+  // The child a restart is stopping. It is no longer current, but closing must
+  // wait for it: exiting first would cut off the record of how its Run ended.
+  private stopping: Promise<unknown> | undefined
   private readonly io: CommandIo
   private readonly onRunFinished: ((routeKind: RouteKind) => void) | undefined
   private readonly appRoot: string
@@ -133,8 +141,9 @@ class InternalDevSession {
     if (this.currentChild) {
       const child = this.currentChild
       this.currentChild = null
-      await child.stop(readShutdownTimeoutMs())
+      await child.stop(readDevShutdownTimeoutMs())
     }
+    await this.stopping
 
     this.resolveClosed()
   }
@@ -190,6 +199,7 @@ class InternalDevSession {
           continue
         }
 
+        if (this.closed) return
         if (this.pendingRestart) {
           currentReason = this.pendingRestartReason ?? currentReason
           continue
@@ -245,11 +255,15 @@ class InternalDevSession {
     if (this.currentChild) {
       const child = this.currentChild
       this.currentChild = null
-      const stopResult = await child.stop(readShutdownTimeoutMs())
+      const stopping = child.stop(readDevShutdownTimeoutMs())
+      this.stopping = stopping
+      const stopResult = await stopping
+      this.stopping = undefined
 
       if (stopResult.forced) {
         writeLine(this.io.stderr, "Force-killed stuck dev child")
       }
+      if (this.closed) return
     }
 
     const app = await validateWatchedAppRoot(this.appRoot)
@@ -269,15 +283,20 @@ class InternalDevSession {
       onStdout: (chunk) => {
         this.io.stdout(chunk)
       },
+      // Warnings and failed-run lines are written to stderr by the runtime.
+      onStderr: (chunk) => {
+        this.io.stderr(chunk)
+      },
       ...(this.onRunFinished !== undefined ? { onRunFinished: this.onRunFinished } : {}),
       port: this.port,
+      restart: this.hasBeenReady,
     })
 
     try {
       await child.waitForReady()
       await waitForDevServerReady(this.url, { timeoutMs: readReadyTimeoutMs() })
     } catch (error) {
-      await child.stop(readShutdownTimeoutMs())
+      await child.stop(readDevShutdownTimeoutMs())
 
       if (error instanceof DevChildStartupError && error.code === "EADDRINUSE") {
         throw new FatalDevSessionError(`Port ${this.port} is unavailable`)
@@ -314,7 +333,7 @@ class InternalDevSession {
     this.currentChild = null
 
     if (child) {
-      await child.stop(readShutdownTimeoutMs())
+      await child.stop(readDevShutdownTimeoutMs())
     }
 
     writeLine(this.io.stderr, error.message)
@@ -375,17 +394,6 @@ function assertRoutesDirWithinAppRoot(appRoot: string, routesDir: string): void 
   ) {
     throw new FatalDevSessionError("configured appDir must stay within the discovered app root")
   }
-}
-
-function readShutdownTimeoutMs(): number {
-  const rawValue = process.env.B4_DEV_SHUTDOWN_TIMEOUT_MS
-
-  if (!rawValue) {
-    return 1_000
-  }
-
-  const parsedValue = Number(rawValue)
-  return Number.isFinite(parsedValue) ? parsedValue : 1_000
 }
 
 function readReadyTimeoutMs(): number {

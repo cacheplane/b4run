@@ -404,7 +404,10 @@ export async function createRuntimeFetchHandler(
 // Keep the Node default out of the public fetch entry point and its import graph.
 export async function bootRuntimeFetchHandler(
   options: Parameters<typeof createRuntimeFetchHandler>[0],
-  defaultStorage?: (appRoot: string) => {
+  defaultStorage?: (
+    appRoot: string,
+    config: B4Config | undefined,
+  ) => {
     factory: RuntimeStorageFactory
     defer: boolean
   },
@@ -430,7 +433,7 @@ export async function bootRuntimeFetchHandler(
   }
   const fallback =
     configured === undefined && !options.requestStores
-      ? defaultStorage?.(options.appRoot)
+      ? defaultStorage?.(options.appRoot, bootConfig)
       : undefined
   const runtimeStorage = configured ?? fallback?.factory
   const boot: RouteBoot = {
@@ -1387,8 +1390,8 @@ export async function bootRuntimeFetchHandler(
       // above have finished for their request, and a caller that awaits close()
       // is entitled to assume the pools are actually shut.
       const drainDeadlineMs = options.drainDeadlineMs ?? CLOSE_DRAIN_DEADLINE_MS
+      const startedAt = Date.now()
       await new Promise<void>((resolve) => {
-        const startedAt = Date.now()
         const check = () => {
           const activeRuns = runRegistry.activeCount()
           if (
@@ -1419,7 +1422,9 @@ export async function bootRuntimeFetchHandler(
       // Keep close() retryable if a provider remains live after a failure.
       // Each stage is idempotent and can release resources independently.
       await runShutdownSteps(
-        () => protocol.close(drainDeadlineMs),
+        // One deadline covers both waits. An AG-UI response stays open until its
+        // Run settles, so a second full wait would double the documented bound.
+        () => protocol.close(Math.max(0, drainDeadlineMs - (Date.now() - startedAt))),
         storeBinding.close,
         () => sandboxManager?.releaseAll(),
         disposeMiddleware,

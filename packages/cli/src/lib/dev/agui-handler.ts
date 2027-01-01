@@ -35,6 +35,7 @@ import {
   type RouteResumePayload,
   streamResolvedRoute,
 } from "../runtime/execute-route-core.js"
+import { createRouteAssistantId } from "../runtime/route-identity.js"
 import type { SandboxManager } from "../runtime/sandbox-manager.js"
 import type { B4StaticModules } from "../runtime/static-modules-core.js"
 import type { StreamChunk } from "../runtime/stream-types.js"
@@ -49,6 +50,7 @@ import {
 } from "./approval-grants.js"
 import { consumedByOf, requestPrincipal, withPrincipal } from "./auth.js"
 import { payloadTooLarge, RequestBodyTooLargeError, readBoundedText } from "./bounded-body.js"
+import { warnBracketedCall } from "./bracketed-call.js"
 import {
   ClientToolAbandonError,
   type ClosableAgentGraph,
@@ -71,7 +73,7 @@ import {
 import { type ClientToolTurn, resolveClientToolTurn } from "./client-tool-turn.js"
 import type { LiveTurnHub, LiveTurnProducer } from "./live-turn-hub.js"
 import { headersToRecord, runMiddleware } from "./middleware.js"
-import { applyMiddlewareAfter } from "./middleware-after.js"
+import { AnsweredRunError, createMiddlewareAfterGuard } from "./middleware-after.js"
 import { toWebRequest, writeNodeResponse } from "./node-web-adapter.js"
 import { readParkedRoute, settleParkedRoute } from "./parked-route.js"
 import {
@@ -85,9 +87,10 @@ import {
   resolvePendingResume,
   withoutClientToolParks,
 } from "./pending-interrupts.js"
+import { bindNativeAuthorization } from "./protocol/catalog.js"
+import { bindProtocolBody } from "./protocol/http.js"
 import { nativePost } from "./protocol/native-post.js"
 import type { ProtocolServices } from "./protocol/services.js"
-import { extractRouteParams } from "./request-context.js"
 import { claimRequestRun, releaseRequestRun } from "./request-run-admission.js"
 import { readResponseFormat, rejectResponseSchema } from "./response-schema.js"
 import { resolveRunEnvelopePolicy, validateRunEnvelope } from "./run-envelope.js"
@@ -99,6 +102,7 @@ import { terminalStatus } from "./terminal-status.js"
 import type { Gate, GateSpec } from "./thread-gate.js"
 import { createGatedThreadForRun, isThenable, makeThreadGate } from "./thread-gate.js"
 import { assertNoReservedKey } from "./thread-metadata.js"
+import { mayContinueThread } from "./thread-owners.js"
 import { readTerminalError, stampTurnEnd, turnEndFor } from "./turn-end-stamp.js"
 
 export interface AgUiFetchRequestOptions {
@@ -359,25 +363,6 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value)
 }
 
-/**
- * The 1.0 schema is loose: unknown top-level keys survive the parse. Route
- * params are read off the KNOWN `RunAgentInput` fields only, as they were
- * when 0.0.59 stripped the rest — an AG-UI body key must not name a route
- * param it was never meant to fill. Taken from the schema's own shape, so a
- * field AG-UI adds later is known here without a hand-maintained list.
- */
-const RUN_AGENT_INPUT_KEYS: ReadonlyArray<keyof RunAgentInput> = Object.keys(
-  RunAgentInputSchema.shape,
-) as Array<keyof RunAgentInput>
-
-function knownRunAgentInput(input: RunAgentInput): Record<string, unknown> {
-  const known: Record<string, unknown> = {}
-  for (const key of RUN_AGENT_INPUT_KEYS) {
-    if (Object.hasOwn(input, key)) known[key] = input[key]
-  }
-  return known
-}
-
 /** Test seam: the stream normalizer, exported only for unit tests. */
 export const __normalizeB4StreamForTests = normalizeB4Stream
 
@@ -564,11 +549,12 @@ export async function handleAgUiFetchRequest(options: AgUiFetchRequestOptions): 
     const resuming = b4Input.resume !== undefined || trailingToolMessage
     const middlewareRequest: MiddlewareRequest = {
       ...(middleware ? { body: structuredClone(parsedJson) } : {}),
-      assistantId: route.assistantId,
+      // The registered id, so a rule written against it covers every address.
+      assistantId: createRouteAssistantId(route.routeId, route.mode),
       headers: headersToRecord(request.headers),
       principal: requestPrincipal(request),
       method: request.method,
-      params: extractRouteParams(route.routeId, knownRunAgentInput(b4Input.raw)),
+      params: route.params ?? {},
       routeId: route.routeId,
       url: `${requestUrl.pathname}${requestUrl.search}`,
     }
@@ -715,6 +701,32 @@ export async function handleAgUiFetchRequest(options: AgUiFetchRequestOptions): 
     const sharedConflict = await claimRequestRun(request, input.threadId)
     if (sharedConflict) return sharedConflict
 
+    // Middleware admitted the caller to THIS address. The thread may hold
+    // another's conversation, so every recorded owner must admit them too.
+    // Checked before a response can depend on the thread's state, and again
+    // under the run slot, once no other turn can change the answer. A resume
+    // reads the checkpoint only under its claim, so the routes on the thread's
+    // row are checked first: a refused caller then takes no claim.
+    const readHead = () =>
+      checkpointer.getTuple({ configurable: { checkpoint_ns: "", thread_id: input.threadId } })
+    bindNativeAuthorization(request, route.assistantId, middlewareResult.context)
+    if (middleware) bindProtocolBody(request, parsedJson)
+    const refuseForeignThread = async (head: Awaited<ReturnType<typeof readHead>>) =>
+      (await mayContinueThread({
+        request,
+        registry,
+        middleware,
+        route,
+        head,
+        thread: await threadsStore.getThread(input.threadId),
+      }))
+        ? undefined
+        : Response.json(createRequestErrorBody("Thread not found"), { status: 404 })
+    if (resuming) {
+      const foreign = await refuseForeignThread(undefined)
+      if (foreign) return foreign
+    }
+
     // ── Serialization ────────────────────────────────────────────────────
     //
     // A resume — an approval resume, or a trailing tool message on a
@@ -740,20 +752,20 @@ export async function handleAgUiFetchRequest(options: AgUiFetchRequestOptions): 
         { status: 409 },
       )
     }
-    const readSnapshot = async (): Promise<PendingInterruptSnapshot> =>
-      (await readPendingInterrupts(checkpointer, input.threadId)) ?? {
-        interrupts: [],
-        malformed: false,
-      }
+    const pendingIn = (tuple: Awaited<ReturnType<typeof readHead>>): PendingInterruptSnapshot =>
+      tuple ? parsePendingInterrupts(tuple) : { interrupts: [], malformed: false }
     if (resuming) {
       const refused = takeResumeClaim()
       if (refused) return refused
     }
-    let snapshot = await readSnapshot()
+    const peek = await readHead()
+    const foreign = await refuseForeignThread(peek)
+    if (foreign) return foreign
+    let snapshot = pendingIn(peek)
     if (!releaseResumeClaim && snapshot.interrupts.some((park) => isClientToolPark(park.value))) {
       const refused = takeResumeClaim()
       if (refused) return refused
-      snapshot = await readSnapshot()
+      snapshot = pendingIn(await readHead())
     }
 
     const newestUserMessage = [...b4Input.messages]
@@ -1172,10 +1184,11 @@ export async function handleAgUiFetchRequest(options: AgUiFetchRequestOptions): 
     // that — the parking run never took the claim — so the recheck follows
     // the decision, not the claim. Re-read under the run slot and refuse;
     // the outer finally releases the slot.
-    const readHead = () =>
-      checkpointer.getTuple({ configurable: { checkpoint_ns: "", thread_id: threadId } })
     const needsRecheck = clientParks.length === 0
-    const recheck = needsRecheck ? await readHead() : undefined
+    const head = await readHead()
+    const foreignHead = await refuseForeignThread(head)
+    if (foreignHead) return foreignHead
+    const recheck = needsRecheck ? head : undefined
     if (
       recheck &&
       parsePendingInterrupts(recheck).interrupts.some((park) => isClientToolPark(park.value))
@@ -1261,6 +1274,7 @@ export async function handleAgUiFetchRequest(options: AgUiFetchRequestOptions): 
 
     // Any new run can overwrite the last-run route. Native replay authorizes
     // a parked prompt against the route captured at the park (PARKED_ROUTE_KEY).
+    warnBracketedCall(route)
     const routePatch = { route: routeKey }
     // See the same guard in runtime-fetch-core.ts: the metadata merge is
     // shallow, so nothing the runtime writes may carry the access stamp's key.
@@ -1326,6 +1340,18 @@ export async function handleAgUiFetchRequest(options: AgUiFetchRequestOptions): 
       async start(controller) {
         try {
           try {
+            const afterGuard = middlewareAfter
+              ? createMiddlewareAfterGuard(middlewareAfter, {
+                  assistantId: createRouteAssistantId(route.routeId, route.mode),
+                  context: middlewareResult.context,
+                  messages: b4Input.messages.map(toAfterMessage),
+                  principal: requestPrincipal(request),
+                  params: route.params ?? {},
+                  routeId: route.routeId,
+                  runId: input.runId,
+                  threadId,
+                })
+              : undefined
             const routeStream = streamRoute({
               appRoot,
               ...routeInstances,
@@ -1337,6 +1363,7 @@ export async function handleAgUiFetchRequest(options: AgUiFetchRequestOptions): 
               },
               ...(routeResume ? { resume: routeResume } : {}),
               ...(responseFormat ? { responseFormat } : {}),
+              ...(afterGuard ? { finalizeAnswer: afterGuard.finalizeAnswer } : {}),
               ...(runClientTools.length > 0 ? { clientTools: runClientTools } : {}),
               ...(clientToolRecorder ? { clientToolRecorder } : {}),
               // Injected into config.configurable by the agent-adapter, for the
@@ -1348,6 +1375,7 @@ export async function handleAgUiFetchRequest(options: AgUiFetchRequestOptions): 
               ...withPrincipal(request),
               routeFile: route.routeFile,
               routeId: route.routeId,
+              routeParams: route.params ?? {},
               routePath: route.routePath,
               signal: run.signal,
               stopSignal: run.stopSignal,
@@ -1365,16 +1393,8 @@ export async function handleAgUiFetchRequest(options: AgUiFetchRequestOptions): 
             // Upstream of the live-turn tap and of AG-UI translation, so an
             // attacher and the primary client see the same final message, and
             // a rejection reaches both as the terminal error.
-            const guardedRouteStream = middlewareAfter
-              ? applyMiddlewareAfter(observedRouteStream, middlewareAfter, {
-                  assistantId: route.assistantId,
-                  context: middlewareResult.context,
-                  messages: b4Input.messages.map(toAfterMessage),
-                  principal: requestPrincipal(request),
-                  routeId: route.routeId,
-                  runId: input.runId,
-                  threadId,
-                })
+            const guardedRouteStream = afterGuard
+              ? unwrapAnswered(afterGuard.apply(observedRouteStream))
               : observedRouteStream
             const liveTappedStream = tapLiveTurn(
               guardedRouteStream,
@@ -1751,6 +1771,7 @@ async function closeAbandonedClientParks(options: {
       ...(options.principal ? { principal: options.principal } : {}),
       routeFile: parkedRoute.routeFile,
       routeId: parkedRoute.routeId,
+      routeParams: parkedRoute.params ?? {},
       routePath: parkedRoute.routePath,
       signal: options.signal,
     })) as ClosableAgentGraph
@@ -1906,6 +1927,15 @@ async function clientToolPartialResponse(
     },
     status: 200,
   })
+}
+
+/** This path reads a run's ending off its checkpoint, so only the client's error matters here. */
+async function* unwrapAnswered(chunks: AsyncIterable<StreamChunk>): AsyncGenerator<StreamChunk> {
+  try {
+    yield* chunks
+  } catch (error) {
+    throw error instanceof AnsweredRunError ? error.cause : error
+  }
 }
 
 /** The SDK-facing view of one inbound message: role, text, and the client's id when it sent one. */

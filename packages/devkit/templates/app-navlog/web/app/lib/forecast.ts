@@ -13,7 +13,7 @@ export type VerdictLevel = "GO" | "CAUTION" | "NO-GO"
 export interface LegWind {
   /** 1-based, in route order. */
   readonly leg: number
-  /** The FB winds-aloft station id, e.g. "PDX". */
+  /** The forecast model's grid point nearest the leg's middle, e.g. "44.75N 122.00W". */
   readonly station: string
   readonly altitudeFt: number
   readonly dirDegTrue: number
@@ -21,7 +21,7 @@ export interface LegWind {
   readonly tempC: number | null
   readonly forUseFromUtc: string
   readonly forUseToUtc: string
-  /** The leg's whole flying interval lies inside the published FOR USE windows. */
+  /** The leg's whole flying interval lies inside the time the winds forecast is used for. */
   readonly covered: boolean
 }
 
@@ -149,7 +149,7 @@ const ft = (n: number): string => `${n.toLocaleString("en-US")} ft`
 const hhmm = (iso: string | null): string =>
   iso === null ? "…" : `${iso.slice(11, 13)}${iso.slice(14, 16)}Z`
 
-/** "leg 1: 028° at 17 kt, −4 °C, 9,500 ft (PDX), for use 1400Z–2100Z" */
+/** "leg 1: 028° at 17 kt, −4 °C, 9,500 ft (44.75N 122.00W), for use 1400Z–2100Z" */
 export function windsLine(w: LegWind): string {
   // Whole degrees, also for threads saved before the server rounded it.
   const tempC = w.tempC === null ? null : Math.round(w.tempC)

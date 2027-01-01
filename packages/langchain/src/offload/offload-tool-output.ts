@@ -18,6 +18,11 @@ export interface OffloadToolOutputCtx {
   readonly signal?: AbortSignal
   readonly toolCallId?: string
   /**
+   * The tools of the agent that made the call, so the stub points at `readFile`
+   * only when the agent has it. Omitted: it has `readFile`.
+   */
+  readonly toolNames?: ReadonlySet<string>
+  /**
    * Told when the offload write fails, with the sanitized error message (the
    * same text the stub carries). The caller decides how to surface it.
    */
@@ -73,5 +78,6 @@ export async function offloadToolOutput(
     relPath,
     previewLines: ctx.previewLines,
     thresholdChars: ctx.thresholdChars,
+    ...(ctx.toolNames ? { toolNames: ctx.toolNames } : {}),
   })
 }

@@ -90,6 +90,7 @@ function worker(boot: Record<string, unknown>) {
   })
   return {
     child,
+    stderr: () => stderr,
     async wait(status: string) {
       for (;;) {
         const index = messages.findIndex(
@@ -142,6 +143,9 @@ it.each(["accepted", "marker", "effect"] as const)(
     recovery.child.send("close")
     await recovery.wait("closed")
     await stopped(recovery.child)
+    const lost = `B4.run run failed — thread=${accepted?.threadId} run=${accepted?.runId} `
+    expect(recovery.stderr().split(lost)).toHaveLength(boundary === "accepted" ? 1 : 2)
+    if (boundary !== "accepted") expect(recovery.stderr()).toContain(" reason=execution_lost")
     const f = await fixture(sqliteRuntimeStorage(paths.root))
     try {
       const snapshot = await f.snapshot(String(accepted?.threadId))

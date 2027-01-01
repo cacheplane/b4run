@@ -274,10 +274,10 @@ export function createOrchestrationLedger(): OrchestrationLedger {
       }
       // Emptying the map resolves every remaining candidate; see `failOpen`
       // for why this is a single drain and not a loop.
+      // `suppressed` survives: after an interrupt the result of a suppressed
+      // call can still arrive, and it must be dropped like its frames were.
       unresolved.clear()
-      const out = drainHead()
-      suppressed.clear()
-      return out
+      return drainHead()
     },
   }
 }

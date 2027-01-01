@@ -78,6 +78,11 @@ export const B4_ERRORS = {
     title: "Invalid agentsMd config",
     docsPath: "/docs/configuration#agentsmd",
   },
+  B4_E1011: {
+    code: "B4_E1011",
+    title: "Route folder uses a reserved param name",
+    docsPath: "/docs/cli#b4-check",
+  },
   B4_E2001: {
     code: "B4_E2001",
     title: "Sandbox unavailable",

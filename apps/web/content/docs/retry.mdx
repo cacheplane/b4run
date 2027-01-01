@@ -50,7 +50,29 @@ An HTTP client learns that the run failed, but not why. The provider's message s
 - **AG-UI:** the stream ends with `RUN_ERROR` and the message `Run execution failed`.
 - **Agent Protocol:** `runs/wait` and `runs/stream` return the run with status `error` and `metadata.b4.reason` set to `execution_error`. The HTTP status is still `200`, so check the run's status.
 
-To read the provider's message, run the route in process with `b4 run`, without `--url`. It prints the message in `error.message`.
+The cause is in the server's log. When a run fails with an error, `b4 dev`, `b4 start` and your own deployment write one line to stderr (wrapped here):
+
+```text
+B4.run run failed — thread=3f0c… run=91ab… route=/research#agent
+  error=InternalServerError message="500 upstream unavailable"
+  status=500 type=server_error request_id=req_7c… model=gpt-5.4-mini attempts=3
+```
+
+| Field | When it appears |
+|---|---|
+| `thread`, `run`, `route` | Always. These are the server's ids. |
+| `client_run` | The run came over AG-UI with a `runId` of its own, which is the one your client knows. |
+| `error`, `message` | The class and message of the error. |
+| `status`, `code`, `type`, `request_id` | The error carries them: the provider's HTTP status, its error code and type, and the id its support team asks for. |
+| `model` | A model call failed. |
+| `attempts` | A model call failed, and its requests could be counted. Left out on Ollama and Mistral, when the call failed before sending a request, and when the first request was answered and then dropped mid-stream. |
+| `reason=execution_lost` | The server running the run died or lost it. The next server to pick up the thread writes the line, with no error fields. See [Persistence](/docs/persistence). |
+
+A run logs this once, however many times a call was retried. A run that was cancelled or timed out, one that an [`after` hook](/docs/middleware) rejected, and one refused because its remembered approval no longer holds write no line. A run whose `after` hook threw has a different line, `B4.run middleware after hook failed`, which leaves the error's message out when it quotes the answer.
+
+B4.run doesn't log the request or its headers, and the cause's message isn't logged. The `message` is cut at 500 characters and some credential formats in it are masked, such as API keys, bearer tokens and passwords in URLs. Treat it as unfiltered text all the same: a provider that rejects a request can quote the prompt, and your own errors say whatever your code put in them. If your logs can't hold user text, set `B4_LOG_ERROR_MESSAGE_DISABLED=1` on the server. The line then has no `message`; the other fields stay.
+
+To see the provider's message without a server, run the route in process with `b4 run`, without `--url`. It prints the message in `error.message`.
 
 ## Backoff
 

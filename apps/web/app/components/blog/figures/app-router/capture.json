@@ -640,7 +640,7 @@
       "messages": [
         {
           "role": "developer",
-          "content": "Search the policy documents. Reply with the rule and its source.\n\n# Planning\n\nFor tasks with multiple steps, maintain a plan using `writeTodos({ todos: [...] })`.\nMark items `in_progress` immediately before working on them and `completed` when\nfinished. Always include the full list — `writeTodos` is full-replace, not incremental.\n\nCurrent plan:\n- [pending] Look up the order\n- [pending] Check which policy applies\n- [pending] Write the reply\n\n# Skills\n\nThe following skills are available. To use one, call `readSkill({ name: \"<name>\" })` to load its full instructions before acting.\n\n- **refund-policy** — Use for refunds, exchanges and damaged items."
+          "content": "Search the policy documents. Reply with the rule and its source.\n\n# Planning\n\nThis is the plan for the work. Follow it. You cannot update it.\n\nCurrent plan:\n- [pending] Look up the order\n- [pending] Check which policy applies\n- [pending] Write the reply"
         },
         { "role": "user", "content": "Find how long a customer has to return a damaged item." }
       ],

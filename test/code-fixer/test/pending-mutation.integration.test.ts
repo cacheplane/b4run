@@ -28,7 +28,7 @@ it("rejects export when source changes while the exact candidate awaits approval
       input,
       fixtures: script()
         .user(input)
-        .callsTool("exportForReview", { candidate })
+        .callsTool("exportForReview", { digest: candidate.receiptDigest })
         .replies("Review request handled."),
     })
     expect(pending.interrupts).toHaveLength(1)
@@ -85,7 +85,7 @@ it("rejects export when source changes while the exact candidate awaits approval
     })
     const exported = resumed.toolResults.find((result) => result.name === "exportForReview")
     expect(exported?.isError).toBe(true)
-    expect(JSON.stringify(exported?.content)).toContain("Workspace changed since review")
+    expect(JSON.stringify(exported?.content)).toContain("Workspace changed after bundle")
     expect(await readdir(outbox).catch(() => [])).toEqual([])
   } finally {
     try {

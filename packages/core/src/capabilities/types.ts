@@ -3,6 +3,7 @@ import type { B4Agent, GateDecision, WorkspaceFs } from "@b4run/sdk"
 import type { ExecBackend, FilesystemBackend } from "@b4run/workspace"
 import type { ResolvedSubagent } from "../subagents/types.js"
 import type { ResolvedStateField, RouteManifest } from "../types.js"
+import type { ToolAware, ToolAwareText } from "./fit-to-tools.js"
 
 // Literal unions mirroring @b4run/memory's MemoryKind/MemoryStatus/
 // MemorySource["type"]. Declared locally (NOT imported) because core must not
@@ -370,6 +371,12 @@ export interface B4ToolDefinition {
   /** Internal: permission wrappers defer execution-start reporting until their checks pass. */
   readonly b4ExecutionGated?: true
   readonly description?: string
+  /**
+   * Set by a capability tool whose `description` names other tools: the same
+   * description in parts, so the runtime can leave out a part that names a tool
+   * the agent does not have.
+   */
+  readonly descriptionParts?: readonly ToolAwareText[]
   readonly name: string
   readonly run: (
     input: unknown,
@@ -434,7 +441,7 @@ export interface B4ToolDefinition {
   readonly clientTool?: true
 }
 
-export interface PromptFragment {
+export interface PromptFragment extends ToolAware<PromptFragment> {
   readonly placement: "after_user_prompt"
   /**
    * Render this fragment given the current state of the agent's channels.

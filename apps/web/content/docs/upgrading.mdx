@@ -2,6 +2,35 @@
 
 B4.run is pre-1.0 and the API is still moving. So pin a version, read what changed, and upgrade on purpose. This page covers the upgrade workflow and the changes that need action, labeled with the version each one landed in. The full list of changes lives on GitHub.
 
+## The thread keeps what the `after` hook decided (unreleased)
+
+A middleware `after` hook that replaced or rejected an agent's answer used to
+change only the live stream. Now [the thread keeps the same
+outcome](/docs/middleware#what-the-thread-keeps): the replacement, or the words of
+a rejection. If the hook throws, the thread keeps an empty message. `RUN_FINISHED.result`, thread reads and the model's
+next turn all follow it, and a thread accepts another turn after a rejection.
+
+If your hook only reshapes an answer for display, move that to the client: the
+model now reads the reshaped text on later turns. The original isn't saved, so keep your own copy in
+the hook if you need it for an audit. Threads saved by earlier versions aren't
+rewritten. Agent Protocol runs still [don't call the
+hook](/docs/middleware#where-the-hook-doesnt-run).
+
+## Failed and parallel tool calls (unreleased)
+
+No action is needed unless a client or test relied on the old behavior.
+
+- The model reads the comment on a tool's input field.
+- A call whose input fails the tool's schema now gets a live result, the same as
+  a tool that throws. Through 0.15.19 that call stayed open on the stream.
+- After an Agent Protocol Run, a call that failed either way is marked failed in
+  the thread's activity and in the AG-UI snapshot. Its `custom` frame has
+  `status: "error"`, and the journal records `tool-error` where it used to record
+  `tool-finished`. Runs stored by earlier versions still load, with their failed
+  calls shown as completed.
+- When one call waits for approval, a standalone AG-UI host sends the results of
+  the calls beside it before the run pauses.
+
 ## Store and memory review (unreleased)
 
 Update review clients and proxy allowlists together. The previous candidate

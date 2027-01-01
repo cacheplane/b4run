@@ -21,7 +21,7 @@
       "name": "assistantId",
       "anchor": "member-assistantId",
       "signature": "readonly assistantId: string;",
-      "description": ""
+      "description": "The route's registered id, whichever address the caller used."
     },
     {
       "name": "body",
@@ -45,7 +45,7 @@
       "name": "params",
       "anchor": "member-params",
       "signature": "readonly params: Readonly<Record<string, string>>;",
-      "description": ""
+      "description": "The route's dynamic segment values, from the address the caller used:\n`/support/acme#agent` gives `{ tenant: \"acme\" }` for `/support/[tenant]`.\nEmpty when the caller used the registered id with its brackets. Never read\nfrom the body. The caller still chose the address, so check the value\nagainst `principal` before you trust it."
     },
     {
       "name": "principal",

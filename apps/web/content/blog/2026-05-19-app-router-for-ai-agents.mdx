@@ -144,11 +144,13 @@ No live model is involved, so you can do this each time you add a file.
 
 ## What still needs care
 
-**A subagent's built-in tools need a line in its entry.** Here, adding a file isn't enough. A `plan.md` or a skill in the child's folder adds its prompt section. The tool it talks about is held back until you allow it in the child's `index.ts`:
+**A subagent's built-in tools need a line in its entry.** Here, adding a file isn't enough. The tools for the child's own `plan.md` and skills are held back until you allow them in its `index.ts`:
 
 ```ts
 tools: { allow: ["writeTodos", "readSkill"] },
 ```
+
+On 0.15.19, leaving that line out still puts both sections in the child's prompt, so it's told to call tools it doesn't have. From the next release after 0.15.19, it sees the plan as read-only, and the skills list is left out.
 
 **Shared tools reach everyone.** A tool in `src/tools/` goes to the parent *and* the child. The [tools guide](/docs/tools#scoping-a-routes-tools) shows how to deny one.
 

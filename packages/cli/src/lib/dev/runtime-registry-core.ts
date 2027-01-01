@@ -13,7 +13,11 @@
 import { type RouteDefinition, type RouteManifest, toRouteSegments } from "@b4run/core"
 
 import { pureDirname } from "../runtime/pure-path.js"
-import { createRouteAssistantId } from "../runtime/route-identity.js"
+import {
+  createRouteAssistantId,
+  type RouteParams,
+  resolveRouteAddress,
+} from "../runtime/route-identity.js"
 import type { B4StaticModules } from "../runtime/static-modules-core.js"
 
 export interface RuntimeRegistryEntry {
@@ -22,6 +26,12 @@ export interface RuntimeRegistryEntry {
   readonly routeId: string
   readonly routePath: string
   readonly routeFile: string
+  /**
+   * The dynamic segment values, on an entry `lookup` resolved from a filled-in
+   * address (`/support/acme#agent`). Its `assistantId` is then that address.
+   * Absent on a registered entry.
+   */
+  readonly params?: RouteParams
 }
 
 export interface RuntimeRegistry {
@@ -60,8 +70,7 @@ export function createRuntimeRegistryFromManifest(manifest: RouteManifest): Runt
   return {
     appRoot: manifest.appRoot,
     entries,
-    lookup: (assistantId: string) =>
-      entries.find((entry) => entry.assistantId === assistantId) ?? null,
+    lookup: (assistantId: string) => resolveRouteAddress(entries, assistantId),
     manifest,
   }
 }
@@ -113,8 +122,7 @@ export function createStaticRuntimeRegistry(
   return {
     appRoot,
     entries,
-    lookup: (assistantId: string) =>
-      entries.find((entry) => entry.assistantId === assistantId) ?? null,
+    lookup: (assistantId: string) => resolveRouteAddress(entries, assistantId),
     manifest,
   }
 }

@@ -8,10 +8,13 @@ export function toShown({ turn, filing, cases }: Recorded) {
   const results = (name: string) => turn.toolResults.filter((result) => result.name === name)
   const navlog = args<{
     altitudeFt: number
-    departureTimeUtc: string
     aircraft: { tailNumber: string; cruiseRpm: number; usableFuelGal: number }
     waypoints: { id: string }[]
   }>("computeNavlog")
+  // The model sent the pilot's words; the tool's result has the exact time.
+  const computed = JSON.parse(String(results("computeNavlog")[0]?.content)) as {
+    departureTimeUtc: string
+  }
   const answer = JSON.parse(turn.finalMessage) as {
     ui: {
       KeyNumbers?: { props: { items: { label: string; value: string; unit: string | null }[] } }
@@ -33,7 +36,7 @@ export function toShown({ turn, filing, cases }: Recorded) {
     navlog: {
       route: navlog.waypoints.map(({ id }) => id),
       altitudeFt: navlog.altitudeFt,
-      departureTimeUtc: navlog.departureTimeUtc,
+      departureTimeUtc: computed.departureTimeUtc,
       aircraft: navlog.aircraft,
       ...cases.clear.totals,
       floor: cases.clear.floor.level,
@@ -44,7 +47,7 @@ export function toShown({ turn, filing, cases }: Recorded) {
     },
     filing: {
       waitsOn: filing.waitsOn,
-      flightPlan: filing.flightPlan,
+      asked: filing.asked,
       filedWhileWaiting: filing.filedWhileWaiting,
       result: String(filing.toolResults[0]?.content),
       filed: filing.filed,

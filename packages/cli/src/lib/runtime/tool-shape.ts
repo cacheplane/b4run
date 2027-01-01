@@ -5,6 +5,7 @@
  * the `@b4run/cli/fetch` graph (which the discoverer is not).
  */
 
+import type { ToolAwareText } from "@b4run/core"
 import type { ToolDisplay, WorkspaceFs } from "@b4run/sdk"
 import { describeError, describeToolDisplayProblem, errorDocsUrl } from "@b4run/sdk"
 
@@ -14,6 +15,8 @@ export type ToolScope = "route-local" | "shared"
 
 export interface DiscoveredToolDefinition {
   readonly description?: string
+  /** A capability tool's description in parts; see `B4ToolDefinition.descriptionParts`. */
+  readonly descriptionParts?: readonly ToolAwareText[]
   readonly filePath: string
   readonly name: string
   readonly run: (

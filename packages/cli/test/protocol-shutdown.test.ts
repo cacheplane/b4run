@@ -469,7 +469,8 @@ it.each(["park-gap", "park-released"] as const)(
     const pg = process.env.B4_ADMISSION_POSTGRES === "1"
     const f = await fixture(pg ? undefined : sqliteRuntimeStorage(root))
     cleanups.push(() => f.close())
-    const accepted = await f.admit()
+    // Kept: recovery removes a temporary Thread whose Run was lost.
+    const accepted = await f.admit(body({ on_completion: "keep" }))
     if (!pg) await f.close()
     const processOwner = runtimeWorker({
       root,

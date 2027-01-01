@@ -91,7 +91,7 @@ export const PLAN_STEPS: readonly PlanStep[] = [
     fields: [
       {
         label: "The model called",
-        value: `${filing.waitsOn}(${filing.flightPlan.item7}, ${filing.flightPlan.item13}, ${filing.flightPlan.item16})`,
+        value: `${filing.waitsOn}(${filing.asked.navlogId})`,
       },
       {
         label: "Files in flight-plans/",

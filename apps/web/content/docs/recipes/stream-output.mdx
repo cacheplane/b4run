@@ -76,7 +76,7 @@ Choose the intermediate events with `stream_mode`. A single string or an array w
 | `values` | Public state values. This is the default. |
 | `messages` | A message with a stable ID, role and current content. Appending every frame would repeat text. |
 | `updates` | A node's update with its namespace, node name and values. |
-| `custom` | A named payload and namespace, such as a completed `tool_result`. |
+| `custom` | A named payload and namespace, such as a `tool_result`. One from a failed call has `status: "error"`. |
 
 The example reads B4.run's single-line JSON frames. Network chunks can split a UTF-8 character or an SSE frame. The decoder and buffer keep both intact. An SSE parser such as `eventsource-parser` also handles multiline data.
 

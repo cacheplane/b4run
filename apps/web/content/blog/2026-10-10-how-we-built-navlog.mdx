@@ -14,7 +14,7 @@ next:
 
 An agent can give you a good answer with one wrong number in it, and a better prompt won't rule that out. So in navlog, our flight planner, the model chooses what to look up, code computes the navlog's numbers, and a person approves the filing.
 
-Let's follow one flight from the request to the filed plan, and then see what happens when the model is too optimistic about the weather. The figures come from real runs of the example on **B4.run 0.15.19**. The model in them is a script, the weather is made up, and the clock is set to October 10. They don't show how well a live model plans.
+Let's follow one flight from the request to the filed plan, and then see what happens when the model is too optimistic about the weather. The figures come from real runs of the example as it is in the repository today, on the **B4.run 0.15.19** packages. The `navlog` template picks this up in the next release. The model in them is a script, the weather is made up, and the clock is set to October 10. They don't show how well a live model plans.
 
 You don't need to know how to fly. This works for any agent that looks things up, computes something that has to be right, and asks before it acts.
 
@@ -64,11 +64,13 @@ The pilot's tomorrow was already today in UTC. We fixed it with a tool that turn
 ```ts title="server/src/tools/resolveDeparture.ts"
 export default async (
   input: { readonly departure: string },
-  _ctx: B4ToolContext,
+  ctx: B4ToolContext,
 ): Promise<ResolvedDeparture> => {
   const departure = parseUtcInstant(input.departure)
+  const departureUtc = departure.toISOString()
+  rememberDeparture(ctx.threadId, input.departure, departureUtc)
   const hoursAhead = Math.round(((departure.getTime() - Date.now()) / 3_600_000) * 10) / 10
-  return { departureUtc: departure.toISOString(), hoursAhead }
+  return { departureUtc, hoursAhead }
 }
 ```
 
@@ -77,13 +79,28 @@ That midnight is now a unit test. The prompt still has a job: it tells the model
 `computeNavlog` is the same idea with more in it. Its input is everything the model gets to say about the math:
 
 ```ts title="server/src/tools/computeNavlog.ts"
-export type ComputeNavlogInput = Omit<NavlogInput, "winds"> & {
-  /** The en-route stations findRouteStations returned, with their alongNm. */
-  readonly stations?: readonly { readonly id: string; readonly alongNm: number }[]
+export interface ComputeNavlogInput {
+  /** The route in order, origin first: airports and navaids, by identifier. */
+  readonly waypoints: readonly WaypointRef[]
+  readonly altitudeFt: number
+  /** The departure in the pilot's words, as given to resolveDeparture: 1400Z, or tomorrow 1400Z. */
+  readonly departureTimeUtc: string
+  /** Only what the pilot said, now or in a recalled fact. The demo aircraft fills in the rest. */
+  readonly aircraft?: {
+    readonly tailNumber?: string
+    readonly cruiseRpm?: number
+    readonly usableFuelGal?: number
+  }
+  /** The identifiers of the en-route stations findRouteStations returned. */
+  readonly stations?: readonly string[]
+  /** Default 1. */
+  readonly personsOnBoard?: number
 }
 ```
 
-`Omit<NavlogInput, "winds">` is my favorite part. The function underneath needs winds, and the model isn't allowed to supply them. The tool fetches the forecast for the time each leg is flown, along with the airport reports and the advisories.
+My favorite part is what's missing. The math needs coordinates, elevations and winds, and there's no field for any of them. The model names the airports and the tool looks up where they are. It then fetches the forecast for the time each leg is flown, along with the airport reports and the advisories.
+
+What if the model sends a latitude anyway? It's dropped before the tool sees it. Get a digit of Rochester's wrong, and the distance is still 66 nm.
 
 The math itself lives in `src/lib/navlog.ts`, which takes no model and no network. In the web app, the map, the navlog sheet and the weather tab all read that tool's result, not the model's retelling of it.
 
@@ -140,7 +157,11 @@ tools: { deny: ["runBash"], approve: [{ tool: "fileFlightPlan", allowAlways: fal
 
 `allowAlways: false` means there's no standing yes. Each filing gets its own answer, and in figure 1 the folder is still empty while the call waits.
 
-The approval card shows the flight plan's fields as the model passed them, so the person is approving *this* plan and not the idea of filing. For how to choose between allowing, asking and refusing, read [the 0.8 post](/blog/b4-0-8-framework-around-the-agent).
+The model doesn't write the plan it asks about. Look at step 5 in figure 1: it sends the id of a navlog the server computed. Code builds the plan from that navlog, and the approval card's title shows all of it. All the model can add is the number of people on board, which is in the title too, and remarks, which get their own row. So the person is approving *this* plan and not the idea of filing. Send a flight plan with a speed of 999 knots along with the id, and it's ignored.
+
+`fileFlightPlan` also refuses a navlog whose floor is NO-GO, one from another conversation, one whose departure has passed, and one computed 60 minutes ago or more. Airport reports come out hourly, so by then there's likely a newer one.
+
+For how to choose between allowing, asking and refusing, read [the 0.8 post](/blog/b4-0-8-framework-around-the-agent).
 
 ## How do I test a split like this?
 
@@ -148,17 +169,19 @@ In two layers. The math gets ordinary unit tests, with no model and no network.
 
 The route gets [evals](/docs/evals). They script the model's turns, run the real tools, and check the result in code. One scorer fails any brief whose call is below the computed floor. The scripted brief always says NO-GO, so that scorer only tests a model's call when you run `b4 eval --live`. Another adds up the fuel for each leg and compares it with the total.
 
-Scripting the model doesn't script the weather. By default those evals still ask aviationweather.gov for the day's forecast, so the numbers change from run to run. Point `B4_AWC_BASE_URL` at your own stand-in and fix the clock, as the figures here do, and they stop moving.
+Scripting the model doesn't script the weather. By default those evals still ask aviationweather.gov and NOAA's forecast model for the day's weather, so the numbers change from run to run. Point `B4_AWC_BASE_URL` and `B4_GFS_BASE_URL` at your own stand-ins and fix the clock, as the figures here do, and they stop moving.
 
 ## What still needs care
 
-**The model still carries numbers between tools.** It copies each airport's coordinates from one result into the next call. Change one digit of Rochester's latitude in the recorded call, and `computeNavlog` returns 24 nm instead of 66, with no error and a GO floor.
+**The filing checks run after the pilot approves.** B4.run asks the person before it runs the tool's code, and the checks are in that code. So the card can ask about a NO-GO plan, and the tool refuses it after the yes. Nothing is written. The prompt tells the model not to ask in that case, but a prompt is only a request.
 
-The tool that finds weather stations along the route takes identifiers and looks the coordinates up itself. I'd reach for that shape first in a new tool.
+**Navlogs are kept in memory.** They're gone when the server restarts, and a second server doesn't have them. The tool then asks for the navlog to be computed again. If you run more than one server, I'd keep them in your database.
 
-**Filing trusts the same copy.** The model passes the computed flight plan to `fileFlightPlan`, which checks the fields it builds a file name from and doesn't compare the rest with the navlog. With the speed changed to 999 knots, it still recorded the plan. It doesn't check the floor either.
+**The winds are a model's forecast.** They come from NOAA's Global Forecast System, at the nearest quarter-degree grid point and the nearest three-hour step. It isn't an aviation product, and it can be wrong when the wind is light and turning.
 
-The card shows the model's copy, so compare it with the navlog sheet before you approve.
+A check made while building this compared it with the weather balloon launched at Minneapolis at 0000Z on January 1, 2027. At 3,000 feet the balloon measured 150° at 14 knots, and the model said 144° at 6. At 6,000 feet the balloon measured 75° at 6 knots, and the model said 291° at 9.
+
+**A route takes up to four points between its ends.** The approval card has to show the whole plan, and its title holds no more than that. A route with more points has to be planned as two flights.
 
 **The floor only knows its own rules.** It doesn't check runway length, crosswind or terrain, so a GO floor means none of its rules objected, not that the flight is safe.
 
@@ -166,7 +189,7 @@ The card shows the model's copy, so compare it with the navlog sheet before you 
 
 The performance subagent also interpolates handbook figures itself. `computeNavlog` doesn't use them, but they can reach the brief.
 
-**The floor is raised in the web app.** The stored answer still says what the model said. A client that reads only the final message needs the same rule, or an [`after` hook](/docs/middleware#validating-the-final-assistant-message) on the server.
+**The floor is raised in the web app.** The stored answer still says what the model said. Filing checks the floor on the server, but a client that reads only the final message still needs the same rule, or an [`after` hook](/docs/middleware#validating-the-final-assistant-message) on the server.
 
 **It's a demo.** `fileFlightPlan` writes a file in the workspace and sends nothing to a filing service.
 
@@ -174,13 +197,15 @@ The performance subagent also interpolates handbook figures itself. `computeNavl
 
 Let the model choose what to look up. Let code compute the navlog's numbers and raise a call that breaks its rules. Let a person approve the thing you can't take back.
 
-You can [try navlog](https://navlog-web.vercel.app) in the browser or read [its source](https://github.com/cacheplane/b4run/tree/main/examples/navlog). To start from your own copy:
+You can [try navlog](https://navlog-web.vercel.app) in the browser. To plan on live weather with your own copy, run [the example from the repository](https://github.com/cacheplane/b4run/tree/main/examples/navlog).
+
+The `navlog` template published with 0.15.19 can't do that. It reads the wind tables NOAA retired in November 2026, so it can't plan a flight on live weather until the next release. From that release on, this starts your own copy:
 
 ```bash
 npm create b4-app@latest my-navlog -- --template navlog
 ```
 
-It stands on other people's work: weather from NOAA's [Aviation Weather Center](https://aviationweather.gov/data/api/), airport data from [OurAirports](https://ourairports.com/data/), a map from [Leaflet](https://leafletjs.com) and [OpenStreetMap](https://www.openstreetmap.org/copyright), chat from [CopilotKit](https://www.copilotkit.ai) and a brief drawn with [Hashbrown](https://hashbrown.dev). Thank you! 💙
+It stands on other people's work: weather from NOAA's [Aviation Weather Center](https://aviationweather.gov/data/api/), winds aloft from its [Global Forecast System](https://nomads.ncep.noaa.gov/), airport data from [OurAirports](https://ourairports.com/data/), a map from [Leaflet](https://leafletjs.com) and [OpenStreetMap](https://www.openstreetmap.org/copyright), chat from [CopilotKit](https://www.copilotkit.ai) and a brief drawn with [Hashbrown](https://hashbrown.dev). Thank you! 💙
 
 To see how a run like this is drawn in the chat, read [first-class CopilotKit](/blog/first-class-copilotkit).
 

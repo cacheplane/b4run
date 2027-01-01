@@ -8,6 +8,7 @@ import type { Command } from "commander"
 import { CliError, formatErrorMessage } from "../output.js"
 import { setDevRunListener } from "../signals/dev-run-notifier.js"
 import type { RouteKind } from "../signals/events.js"
+import { DEV_CHILD_RESTART_ENV } from "./dev-child-env.js"
 import { startRuntimeServer } from "./runtime-server.js"
 
 interface DevChildCommandOptions {
@@ -18,6 +19,8 @@ interface DevChildCommandOptions {
 export interface SpawnDevChildOptions {
   readonly appRoot: string
   readonly port: number
+  /** This child replaces one that was already serving, so boot notices may be brief. */
+  readonly restart?: boolean
   /**
    * Sink for the child's stdout, verbatim (chunks carry their own newlines).
    *
@@ -29,6 +32,12 @@ export interface SpawnDevChildOptions {
    * stdio fills its buffer and then blocks the child on its next write.
    */
   readonly onStdout?: (chunk: string) => void
+  /**
+   * The child's stderr once it is ready, and on becoming ready whatever it
+   * wrote while starting. A child that fails to start is not forwarded: its
+   * stderr is the startup error, reported once by the session.
+   */
+  readonly onStderr?: (chunk: string) => void
   /** Called with the route kind each time the child reports a finished AG-UI run. */
   readonly onRunFinished?: (routeKind: RouteKind) => void
 }
@@ -84,6 +93,12 @@ export interface SpawnedDevChild {
   readonly stop: (timeoutMs: number) => Promise<{ readonly forced: boolean }>
   readonly waitForReady: () => Promise<string>
   readonly waitForUnexpectedExit: () => Promise<number | null>
+}
+
+/** How long the dev parent waits after SIGTERM before it kills the child. The
+ * child inherits the same environment and sizes its own drain from it. */
+export function readDevShutdownTimeoutMs(): number {
+  return readIntFromEnv("B4_DEV_SHUTDOWN_TIMEOUT_MS", 1_000)
 }
 
 export function registerDevChildCommand(program: Command): void {
@@ -158,6 +173,11 @@ export async function runDevChildCommand(options: DevChildCommandOptions): Promi
   try {
     runtimeServer = await startRuntimeServer({
       appRoot: options.appRoot,
+      // The parent kills this process once its own timeout is up. Stop waiting
+      // for running work halfway there, so the rest of that time is left to
+      // record how the Run ended. A Run killed first is lost (`execution_lost`),
+      // and its thread would refuse every later message.
+      drainDeadlineMs: Math.max(0, Math.floor(readDevShutdownTimeoutMs() / 2)),
       port,
     })
   } catch (error) {
@@ -232,7 +252,7 @@ export function spawnDevChild(options: SpawnDevChildOptions): SpawnedDevChild {
       String(options.port),
     ],
     {
-      env: process.env,
+      env: { ...process.env, [DEV_CHILD_RESTART_ENV]: options.restart ? "1" : "0" },
       stdio: ["ignore", "pipe", "pipe", "ipc"],
     },
   )
@@ -259,7 +279,9 @@ export function spawnDevChild(options: SpawnDevChildOptions): SpawnedDevChild {
   })
 
   child.stderr?.on("data", (chunk) => {
-    stderr += String(chunk)
+    const text = String(chunk)
+    if (resolvedReady) options.onStderr?.(text)
+    else stderr += text
   })
 
   // Attached unconditionally — the listener is what puts the stream in flowing
@@ -293,6 +315,7 @@ export function spawnDevChild(options: SpawnDevChildOptions): SpawnedDevChild {
     }
 
     resolvedReady = true
+    if (stderr) options.onStderr?.(stderr)
     resolveReady(message.url)
   })
 

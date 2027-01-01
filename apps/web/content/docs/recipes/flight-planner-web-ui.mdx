@@ -161,7 +161,7 @@ const slots = useB4ChatSlots()
 <CopilotChat threadId={threadId} messageView={slots.messageView} input={input} attachments={attachments} />
 ```
 
-`useB4ChatSlots` renders each turn as a `TurnActivity`; `B4Activity` renders each parked interrupt as an `ApprovalCard` inside the chat. The example's `NavlogChat` adds echo-free prose, named input controls, and the image attachment below. `renderStep` on `B4Activity` (`app/components/StepViews.tsx`) gives `computeNavlog` a one-line totals view with a link to the sheet, and `renderChart` its image.
+`useB4ChatSlots` renders each turn as a `TurnActivity`; `B4Activity` renders each parked interrupt as an `ApprovalCard` inside the chat. The example's `NavlogChat` adds echo-free prose, named input controls, and the image attachment below. `renderStep` on `B4Activity` (`app/components/StepViews.tsx`) gives `computeNavlog` a one-line totals view with a link to the sheet, and `renderChart` its image. The `fileFlightPlan` call carries only the navlog's id and the pilot's own items, so the card's title is the plan itself, written by the tool's `display.running` from the navlog the server computed.
 
 Run failures still need a subscription. `copilotkit.runAgent` does not reject when a run fails. It catches, emits an error, and resolves normally. Failures surface through `copilotkit.subscribe({ onError })`, which the shell turns into a banner above the chat.
 
@@ -257,7 +257,7 @@ A user image the adapter dropped is a different case. It never reached the model
 
 ### A chart the model doesn't see
 
-The navlog server ships `renderChart` (`server/src/tools/renderChart.ts`). Given a title and up to 12 `{ label, value }` pairs, it returns two parts: a one-line text summary and an inline SVG bar chart.
+The navlog server ships `renderChart` (`server/src/tools/renderChart.ts`). Given a `navlogId` and a quantity (fuel remaining, leg time or leg fuel), it reads the values from the computed navlog and returns two parts: a one-line text summary and an inline SVG bar chart.
 
 ```ts title="examples/navlog/server/src/tools/renderChart.ts"
 return [

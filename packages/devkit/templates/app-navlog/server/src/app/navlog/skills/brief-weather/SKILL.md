@@ -11,4 +11,5 @@ The facts are computed: computeNavlog's `forecast` gives each airport's category
 - A freezing level below the cruise means cruising in below-freezing air. Say so plainly: a 172N has no ice protection.
 - Raise the level above the floor only for something the facts do not state, and say what it is. Never lower it.
 - When `forecast.coverage.preliminary` is true, close by suggesting a re-brief nearer the departure; do not list it as an assumption.
+- With no winds aloft there is no navlog and no go/no-go call. Say the winds are unavailable; never stand in calm air or a guess.
 - A note that should give the pilot pause is better than a cheerful brief.

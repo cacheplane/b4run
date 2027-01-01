@@ -166,6 +166,8 @@ Default: `writable: true`. B4.run injects `workspace/AGENTS.md` into every
 agent route's system prompt on each turn. By default it's the agent's
 [memory](/docs/memory#workspace-profile-agentsmd): the prompt tells the model
 to update the file with `writeFile` when it learns something worth keeping.
+An agent with only `editFile` is told to use that, and an agent with neither gets
+the content without the instruction.
 
 Set `agentsMd: { writable: false }` when the file is shared, reviewed house
 style that one thread mustn't change for every other. The prompt then presents
@@ -294,6 +296,16 @@ replica and the intended database. Stop writers and preserve both stores
 before switching if you find unexpected history. Changing the factory
 does not migrate or merge data. Check the Agent's `run.b4.protocol` profile
 and read a known Thread after restarting.
+
+**A warning at startup.** If `checkpointer` or `threadsStore` is set and
+`runtimeStorage` isn't, `b4 dev`, `b4 start` and the built `server.mjs` print a
+warning with the path of the local SQLite file that holds new threads, and
+still start. [`b4 check`](/docs/cli#b4-check) reports the same thing from
+`b4.config.ts`. `b4 run` without `--url` uses `checkpointer`, so it prints
+nothing. To clear the warning, set `runtimeStorage`. If you mean to keep
+threads on local disk, set it to `sqliteRuntimeStorage(import.meta.dirname)`
+from `@b4run/sqlite-storage`. That's the same file as the default, and it opens
+at boot instead of on first use.
 
 ### `checkpointer`
 

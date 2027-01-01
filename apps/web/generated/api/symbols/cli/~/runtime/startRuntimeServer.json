@@ -10,7 +10,7 @@
   "typeOnly": false,
   "importStatement": "import { startRuntimeServer } from \"@b4run/cli/runtime\"",
   "signatures": [
-    "export declare function startRuntimeServer(options: StartRuntimeServerOptions): Promise<RuntimeServer>;"
+    "export declare function startRuntimeServer(options: StartRuntimeServerOptions & DrainOptions): Promise<RuntimeServer>;"
   ],
   "links": {
     "StartRuntimeServerOptions": "/docs/api/cli/~/runtime/StartRuntimeServerOptions"
@@ -19,7 +19,7 @@
     {
       "name": "options",
       "optional": false,
-      "type": "StartRuntimeServerOptions",
+      "type": "StartRuntimeServerOptions & DrainOptions",
       "description": ""
     }
   ],

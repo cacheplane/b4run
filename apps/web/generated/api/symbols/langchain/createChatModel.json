@@ -11,7 +11,7 @@
   "typeOnly": false,
   "importStatement": "import { createChatModel } from \"@b4run/langchain\"",
   "signatures": [
-    "export declare function createChatModel(options: {\n    readonly model: string;\n    readonly provider: BuiltInModelProviderId;\n    readonly maxOutputTokens?: number;\n    readonly builtInTools?: BuiltInToolsConfig;\n    readonly reasoning?: ReasoningConfig;\n    readonly importer?: Importer;\n    readonly responseFormat?: JsonSchemaResponseFormat;\n    readonly maxRetries?: number;\n}): Promise<unknown>;"
+    "export declare function createChatModel(options: {\n    readonly model: string;\n    readonly provider: BuiltInModelProviderId;\n    readonly maxOutputTokens?: number;\n    readonly builtInTools?: BuiltInToolsConfig;\n    readonly reasoning?: ReasoningConfig;\n    readonly importer?: Importer;\n    readonly responseFormat?: JsonSchemaResponseFormat;\n    readonly maxRetries?: number;\n    readonly onFailedAttempt?: (error: unknown) => unknown;\n}): Promise<unknown>;"
   ],
   "links": {
     "BuiltInModelProviderId": "/docs/api/langchain/BuiltInModelProviderId",
@@ -23,7 +23,7 @@
     {
       "name": "options",
       "optional": false,
-      "type": "{\n    readonly model: string;\n    readonly provider: BuiltInModelProviderId;\n    readonly maxOutputTokens?: number;\n    readonly builtInTools?: BuiltInToolsConfig;\n    readonly reasoning?: ReasoningConfig;\n    readonly importer?: Importer;\n    readonly responseFormat?: JsonSchemaResponseFormat;\n    readonly maxRetries?: number;\n}",
+      "type": "{\n    readonly model: string;\n    readonly provider: BuiltInModelProviderId;\n    readonly maxOutputTokens?: number;\n    readonly builtInTools?: BuiltInToolsConfig;\n    readonly reasoning?: ReasoningConfig;\n    readonly importer?: Importer;\n    readonly responseFormat?: JsonSchemaResponseFormat;\n    readonly maxRetries?: number;\n    readonly onFailedAttempt?: (error: unknown) => unknown;\n}",
       "description": ""
     }
   ],

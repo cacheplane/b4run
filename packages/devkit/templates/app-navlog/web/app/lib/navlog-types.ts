@@ -4,7 +4,7 @@ import type { Forecast } from "./forecast"
  * The navlog as the server's `computeNavlog` tool returns it. Kept as a plain
  * type (not imported from the server package) because the Workbench reads
  * the tool result off the wire and must not depend on the server's build.
- * Mirrors the server's `Navlog` in `server/src/lib/navlog.ts` field for field.
+ * Mirrors the server's `ComputeNavlogOutput` (`server/src/tools/computeNavlog.ts`).
  */
 export interface NavlogWaypoint {
   readonly id: string
@@ -50,6 +50,8 @@ export interface FlightPlan {
 }
 
 export interface Navlog {
+  /** What `fileFlightPlan` takes. Absent from a navlog restored from before it existed. */
+  readonly navlogId?: string
   readonly forecast?: Forecast
   readonly aircraft: {
     readonly tailNumber: string

@@ -71,6 +71,8 @@ export function createSkillsMarker(): CapabilityMarker {
             .join("\n")
           return `${SKILLS_PROMPT_HEADER}\n\n${lines}`
         },
+        // No `withoutTools`: a list of skills the agent cannot load is no use to it.
+        namesTools: ["readSkill"],
       }
 
       return {

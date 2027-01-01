@@ -1,11 +1,15 @@
 import { createServer } from "node:http"
 import type { AddressInfo } from "node:net"
+import {
+  WINDS_PATH,
+  windsGrib,
+} from "../../../../../../../examples/navlog/server/scripts/stub-winds.mjs"
 
 /*
- * A stand-in for the aviationweather.gov Data API, on this machine, in the
- * shapes the example's tools read. Every observation and forecast here is made
- * up for the post: no live weather is fetched. The winds aloft are an excerpt in
- * the real product's fixed columns.
+ * A stand-in for the two services the example's weather comes from, the
+ * aviationweather.gov Data API and NOAA's forecast model, on this machine and in
+ * the shapes the example's tools read. Every observation and forecast here is
+ * made up for the post: no live weather is fetched.
  */
 
 /** The moment every recorded run happens at, a Saturday morning. */
@@ -84,20 +88,8 @@ const taf = (id: string, arrival: Arrival) => {
   }
 }
 
-/** One winds aloft product: 320 degrees at 20 knots over Minneapolis, both levels. */
-const winds = (valid: string, forUse: string) =>
-  [
-    "DATA BASED ON 100600Z",
-    `VALID ${valid}Z   FOR USE ${forUse}Z. TEMPS NEG ABV 24000`,
-    "",
-    "FT  3000    6000    9000   12000",
-    "MSP 3220 3220+05 3125+01 3030-04",
-  ].join("\n")
-const WINDS: Readonly<Record<string, string>> = {
-  "06": winds("101200", "0800-1500"),
-  "12": winds("101800", "1500-0000"),
-  "24": winds("110600", "0000-1200"),
-}
+/** The winds aloft: 320 degrees at 20 knots, everywhere and at every altitude. */
+const WIND = { dirDegTrue: 320, speedKt: 20 }
 
 /** Starts the stand-in. `unexpected` collects any request it doesn't know how to answer. */
 export async function serveWeather() {
@@ -116,8 +108,8 @@ export async function serveWeather() {
       case "/gairmet":
       case "/airsigmet":
         return []
-      case "/windtemp":
-        return WINDS[url.searchParams.get("fcst") ?? ""]
+      case WINDS_PATH:
+        return windsGrib(url, WIND)
       default:
         return undefined
     }
@@ -129,7 +121,7 @@ export async function serveWeather() {
       response.writeHead(404).end()
       return
     }
-    response.end(typeof body === "string" ? body : JSON.stringify(body))
+    response.end(body instanceof Uint8Array ? body : JSON.stringify(body))
   })
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve))
   return {

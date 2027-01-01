@@ -429,7 +429,16 @@ function objectToZod(prop: JsonSchemaProperty, depth: number): z.ZodTypeAny {
   return z.object(shape)
 }
 
-function jsonSchemaFieldToZod(prop: JsonSchemaProperty, depth = 0): z.ZodTypeAny {
+/** A field's schema with its description, which the model reads in the request. */
+function jsonSchemaFieldToZod(prop: JsonSchemaProperty, depth: number): z.ZodTypeAny {
+  const field = jsonSchemaTypeToZod(prop, depth)
+  // A client's tool schema is its own JSON, so the description may be anything.
+  return typeof prop.description === "string" && prop.description !== ""
+    ? field.describe(prop.description)
+    : field
+}
+
+function jsonSchemaTypeToZod(prop: JsonSchemaProperty, depth: number): z.ZodTypeAny {
   if (depth > MAX_ZOD_DEPTH) return z.string()
 
   // Unions are emitted as anyOf (no `type`); map to z.union.

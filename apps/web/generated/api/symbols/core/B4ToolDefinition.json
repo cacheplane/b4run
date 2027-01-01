@@ -10,9 +10,10 @@
   "typeOnly": true,
   "importStatement": "import type { B4ToolDefinition } from \"@b4run/core\"",
   "signatures": [
-    "export interface B4ToolDefinition {\n  readonly b4ExecutionGated?: true;\n  readonly clientTool?: true;\n  readonly description?: string;\n  readonly display?: import(\"@b4run/sdk\").ToolDisplay;\n  readonly name: string;\n  readonly returnDirect?: boolean;\n  readonly run: (input: unknown, context: {\n          readonly middleware?: Readonly<Record<string, unknown>>;\n          readonly principal?: import(\"@b4run/sdk\").B4Principal;\n          readonly signal: AbortSignal;\n          readonly fs?: WorkspaceFs;\n          readonly workspace?: import(\"@b4run/sdk\").WorkspaceContext;\n          readonly threadId?: string;\n          readonly params?: Readonly<Record<string, string>>;\n          readonly toolCallId?: string;\n          readonly step?: {\n              readonly icon?: import(\"@b4run/sdk\").ToolDisplayIcon;\n              readonly label?: string;\n          };\n          readonly onGateDecision?: (decision: GateDecision) => void;\n          readonly onExecutionStart?: () => Promise<void>;\n      }) => Promise<unknown> | unknown;\n  readonly schema?: unknown;\n}"
+    "export interface B4ToolDefinition {\n  readonly b4ExecutionGated?: true;\n  readonly clientTool?: true;\n  readonly description?: string;\n  readonly descriptionParts?: readonly ToolAwareText[];\n  readonly display?: import(\"@b4run/sdk\").ToolDisplay;\n  readonly name: string;\n  readonly returnDirect?: boolean;\n  readonly run: (input: unknown, context: {\n          readonly middleware?: Readonly<Record<string, unknown>>;\n          readonly principal?: import(\"@b4run/sdk\").B4Principal;\n          readonly signal: AbortSignal;\n          readonly fs?: WorkspaceFs;\n          readonly workspace?: import(\"@b4run/sdk\").WorkspaceContext;\n          readonly threadId?: string;\n          readonly params?: Readonly<Record<string, string>>;\n          readonly toolCallId?: string;\n          readonly step?: {\n              readonly icon?: import(\"@b4run/sdk\").ToolDisplayIcon;\n              readonly label?: string;\n          };\n          readonly onGateDecision?: (decision: GateDecision) => void;\n          readonly onExecutionStart?: () => Promise<void>;\n      }) => Promise<unknown> | unknown;\n  readonly schema?: unknown;\n}"
   ],
   "links": {
+    "ToolAwareText": "/docs/api/core/ToolAwareText",
     "B4Principal": "/docs/api/sdk/B4Principal",
     "WorkspaceFs": "/docs/api/sdk/WorkspaceFs",
     "WorkspaceContext": "/docs/api/sdk/WorkspaceContext",
@@ -39,6 +40,12 @@
       "anchor": "member-description",
       "signature": "readonly description?: string;",
       "description": ""
+    },
+    {
+      "name": "descriptionParts",
+      "anchor": "member-descriptionParts",
+      "signature": "readonly descriptionParts?: readonly ToolAwareText[];",
+      "description": "Set by a capability tool whose `description` names other tools: the same\ndescription in parts, so the runtime can leave out a part that names a tool\nthe agent does not have."
     },
     {
       "name": "display",

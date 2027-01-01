@@ -21,7 +21,7 @@ export interface CoverageInput {
     readonly startMs: number
     readonly endMs: number
   }[]
-  /** Every published winds-aloft FOR USE window. The products abut, so their union is what covers a leg. */
+  /** The times the winds forecast is used for. Windows that touch count as one. */
   readonly windWindows: readonly TimeWindow[]
 }
 
@@ -52,7 +52,7 @@ export function intervalCovered(
 /**
  * Whether the forecasts reach the flight, by the one definition the navlog
  * uses: the origin TAF covers the departure, the destination TAF covers the
- * ETA, and every leg's flying interval lies inside the published winds-aloft
+ * ETA, and every leg's flying interval lies inside the winds-aloft
  * windows. An airport with no TAF at all is not a gap here (it never will
  * have one); the caller notes it.
  */

@@ -162,13 +162,22 @@ function project(
   }
   if (event.method === "tools" && modes.has("custom")) {
     const tool = event.params.data
-    if (tool.event === "tool-finished" && typeof tool.toolName === "string")
+    if (
+      (tool.event === "tool-finished" || tool.event === "tool-error") &&
+      typeof tool.toolName === "string"
+    )
       return frame(
         "custom",
         {
           namespace,
           name: "tool_result",
-          payload: { id: tool.toolCallId, name: tool.toolName, output: tool.output },
+          payload: {
+            id: tool.toolCallId,
+            name: tool.toolName,
+            ...(tool.event === "tool-error"
+              ? { output: tool.message, status: "error" }
+              : { output: tool.output }),
+          },
         },
         eventId,
       )

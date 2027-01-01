@@ -43,7 +43,7 @@ The module has no runtime or purity classification because TypeScript erases eve
 
 ### Route paths and parameters
 
-With no routes, `B4RoutePath` is `never` and the parameter map is empty. A dynamic segment becomes `string`, a catch-all becomes `string[]`, and an optional catch-all becomes an optional `string[]` property. `B4RouteParams` tells callers which dynamic-segment fields to include in invocation input. B4.run derives the names, not the values, from the route path. For ordinary `[param]` agent routes, B4.run separates those fields from message input and exposes them to middleware and tool context instead of merging them into `B4RouteState`.
+With no routes, `B4RoutePath` is `never` and the parameter map is empty. A dynamic segment becomes `string`, a catch-all becomes `string[]`, and an optional catch-all becomes an optional `string[]` property. `B4RouteParams` names the dynamic segments of each route. On a server, `[param]` values come from the agent id the caller used and reach middleware and tool context. In process, they come from the invocation input. See [State](/docs/state#dynamic-segments-are-route-params).
 
 ### Tools
 

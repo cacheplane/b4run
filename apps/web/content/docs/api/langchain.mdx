@@ -115,6 +115,7 @@ export interface OffloadToolOutputCtx {
   readonly store: Pick<OffloadStore, "write">
   readonly signal?: AbortSignal
   readonly toolCallId?: string
+  readonly toolNames?: ReadonlySet<string>
   readonly onError?: (message: string) => void
 }
 ```
@@ -128,6 +129,7 @@ export interface OffloadToolOutputCtx {
 | `readonly store` | `Pick<OffloadStore, "write">` | yes | Persist full output. |
 | `readonly signal` | `AbortSignal` | no | Cancel the write. |
 | `readonly toolCallId` | `string` | no | Key the filename; content hashing is the fallback. |
+| `readonly toolNames` | `ReadonlySet<string>` | no | List the calling agent's tools, so the stub names `readFile` only when the agent has it. Omitted means it does. |
 | `readonly onError` | `(message: string) => void` | no | Receive the sanitized message when the write fails; the output is then truncated to a bounded preview instead of inlined. |
 
 ```ts api-contract="@b4run/langchain#.:UnwrappedToolResult"

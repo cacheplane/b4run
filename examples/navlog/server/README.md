@@ -3,7 +3,7 @@
 The flagship [B4.run](https://github.com/cacheplane/b4run) example: a VFR flight
 planner for a Cessna 172N. It looks up performance in the 1978 172N POH tables,
 computes the navlog in code together with its weather facts from live
-aviationweather.gov data (no key), narrates those facts, and files an ICAO
+aviationweather.gov and NOAA forecast data (no key), narrates those facts, and files an ICAO
 flight plan only when the pilot asks and a person approves. Live planning uses a real model and API key; the unit tests
 and evals are keyless.
 
@@ -23,11 +23,26 @@ To run against a real model, set `OPENAI_API_KEY` and add `--live`
 (e.g. `pnpm --filter @b4-example/navlog-server eval -- --live`). The keyless
 path replays scripted model turns, so evals are deterministic and need no API
 key; the tools still run, so `computeNavlog` and the weather tools reach
-aviationweather.gov.
+aviationweather.gov and NOAA's forecast server.
 
 `computeNavlog` and the weather tools call the aviationweather.gov Data API,
 which needs no key and is cached in-process for five minutes. Set `B4_AWC_BASE_URL` to point them at a
 local stub instead.
+
+The winds aloft come from NOAA's Global Forecast System (GFS) through the NOMADS
+GRIB filter: a small GRIB2 file for the area of the route, read by
+`src/lib/grib2.ts`, with the wind interpolated to the cruise altitude at the
+nearest grid point, every quarter of a degree, from the nearest three-hour step,
+so a leg can use a forecast up to 90 minutes off. (The text winds tables that
+aviationweather.gov served were discontinued in November 2026.) The filter needs
+no key either. NOAA asks for ten seconds between requests, so the client waits
+that long and keeps each answer for an hour; a flight usually needs one or two.
+The wait is per process, so several instances do not share it. When the line is
+longer than about 45 seconds the tool says so instead of waiting.
+GFS is a forecast model, not an aviation product: get a standard briefing before
+a real flight. When no winds forecast is available `computeNavlog` fails and says
+so, and never assumes calm air. Set `B4_GFS_BASE_URL` to use a local stub, such
+as one that answers with `scripts/stub-winds.mjs`.
 
 ## Run the live web client
 
@@ -48,15 +63,15 @@ Open `http://localhost:3010`. The key stays on the B4.run server; see
 | Capability | File | What it shows |
 |---|---|---|
 | Agent route | `src/app/navlog/index.ts` | the flight-planning coordinator, which narrates the computed weather facts |
-| Tools + typegen | `src/tools/` | `resolveDeparture`, `lookupAirport`, `lookupNavaid`, `findRouteStations`, `getMetar`, `getTaf`, `getWindsAloft`, `getAdvisories`, `computeNavlog`, `fileFlightPlan`, `readDoc`, `renderChart`; `computeNavlog` times each leg, takes the winds-aloft forecast for the time it is flown and returns a `forecast` block (each airport's category now and when you are there, the advisories and their relevance, coverage and the verdict floor); `b4 typegen` writes their generated types |
-| Pure logic | `src/lib/` | great-circle and wind math, POH tables, the navlog core, the forecast rules (`src/lib/forecast/`: flight category, TAF at a time, advisory relevance, coverage, winds per leg, the verdict floor), the ICAO flight plan, the winds-aloft parser, the route corridor `findRouteStations` filters on |
+| Tools + typegen | `src/tools/` | `resolveDeparture`, `lookupAirport`, `lookupNavaid`, `findRouteStations`, `getMetar`, `getTaf`, `getWindsAloft`, `getAdvisories`, `computeNavlog`, `fileFlightPlan`, `readDoc`, `renderChart`; `computeNavlog` times each leg, takes the winds-aloft forecast for the time it is flown and returns a `forecast` block (each airport's category now and when you are there, the advisories and their relevance, coverage and the verdict floor); the tools take identifiers and the pilot's choices, never a coordinate or a navlog figure another tool returned (see below); `b4 typegen` writes their generated types |
+| Pure logic | `src/lib/` | great-circle and wind math, POH tables, the navlog core, the forecast rules (`src/lib/forecast/`: flight category, TAF at a time, advisory relevance, coverage, winds per leg, the verdict floor), the ICAO flight plan, the GRIB2 reader and winds-aloft grid, the route corridor `findRouteStations` filters on |
 | Waypoint snapshot | `data/navaids.json`, `scripts/build-waypoints.mjs` | navaids for `lookupNavaid` and the web route bar's waypoints, built from OurAirports; see below |
-| Winds-aloft stations | `data/winds-stations.json`, `scripts/build-winds-stations.mjs` | the FB station positions `computeNavlog` picks each leg's winds from |
+| Winds-aloft stand-in | `scripts/stub-winds.mjs` | answers the winds request with a GRIB2 file of any wind you like, for tests and offline runs; `test/fixtures/winds/` holds captured responses |
 | Subagents | `src/app/navlog/subagents/` | `performance`, scoped to its own tools, dispatched via `task({ subagent, input })` |
 | Planning | `src/app/navlog/plan.md` | seeded checklist becomes the thread's todos |
 | Memory | `workspace/AGENTS.md`, `memory.md`, `memory.ts` | prompt memory plus typed `recall`/`remember` for the pilot's own aircraft facts and preferences, which override the `aircraft/c172n.md` baseline |
 | Skills | `src/app/navlog/skills/` | `brief-weather` (how to narrate the computed forecast), `poh-lookup` |
-| HITL approval | `src/app/navlog/index.ts` (`tools.approve`) | `fileFlightPlan` asks a person before every call (`allowAlways: false`: no "Always allow") |
+| HITL approval | `src/app/navlog/index.ts` (`tools.approve`) | `fileFlightPlan` asks a person before every call (`allowAlways: false`: no "Always allow"), showing the plan the server built from the computed navlog |
 | Workspace | `workspace/` | POH and regulation excerpts, the aircraft baseline, saved navlogs, recorded flight plans; `AGENTS.md`, `aircraft/`, `poh/` and `regs/` are read-only via `b4.config.ts` |
 | Persistence | (default) | threads survive a restart (SQLite) |
 | Tests | `test/` | keyless unit tests of `computeNavlog`, the forecast rules, the tables, the parsers and the tools |
@@ -67,6 +82,44 @@ The tests live in `test/`, named for what they cover (`src/lib/wind.ts` is teste
 `src/tools/` as a tool, so a test file there would be loaded as one, and a
 single `test/` folder keeps the rule the same for `src/lib/`. The web client
 keeps its tests next to its modules instead; see its README.
+
+## Code carries the values, not the model
+
+A model that copies a number from one result into the next call can change a
+digit, and nothing after it can tell. So no tool here takes a coordinate, a wind
+or a navlog figure another tool returned:
+
+- `computeNavlog` takes the route's identifiers, the altitude, the departure in
+  the pilot's words and any aircraft facts the pilot gave. It looks up every
+  coordinate, elevation and variation itself (`src/lib/waypoints.ts`), fills in
+  the demo aircraft for the rest, and saves the table to `reports/`. An
+  identifier with no record is an error. It refuses more fuel than a 172N's
+  tanks hold, and more than four seats' worth of people.
+- A route takes up to four points between its ends. The approval card's title
+  holds 120 characters, and every item of the plan has to fit in it.
+- It returns a `navlogId` and remembers the navlog for that conversation
+  (`src/lib/thread-navlogs.ts`). `fileFlightPlan` and `renderChart` take that id.
+- `fileFlightPlan` builds every ICAO item from the remembered navlog. The pilot
+  can change only people on board and remarks. The card's title shows every item
+  code built, and its Remarks row shows the remarks as they will be filed. The
+  tool refuses a NO-GO verdict floor, an id from another conversation, a
+  departure that has passed, and a navlog computed 60 minutes ago or more:
+  METARs are issued hourly, so by then there is likely a newer one.
+- A three-character airport such as `1D7`, or a tail number the form does not
+  take, can be planned but not filed. A note in the `forecast` block says so.
+
+These checks run when the approved call runs, so the approval card can still
+appear for a plan that is then refused. The route tells the model not to ask in
+the first place when the floor is NO-GO.
+
+Remembered navlogs are in the process's memory. After a restart, or on another
+instance, the tools ask for the navlog to be computed again; keep them in your
+database if you run several instances. Deleting a conversation does not remove
+its navlogs; they are forgotten after the conversation has been idle for a day. The floor knows only its own rules (flight
+category, reserve, icing, convection, gusts, wind shear, turbulence and freezing
+level): it
+does not check runway length, crosswind or terrain. The model still writes the
+brief, so its prose can misstate a number that the navlog has right.
 
 ## The waypoint snapshot
 

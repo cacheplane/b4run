@@ -94,7 +94,7 @@ the canonical media for them and the website. There is no README animation.
   the app beats.
 - `demo/scenario.mjs` — the two prompts and the deterministic aimock script for
   both turns and both subagents, built from one clock reading.
-- `demo/awc-stub.mjs` — the loopback stub of the aviationweather.gov API that
+- `demo/awc-stub.mjs` — the loopback stub of aviationweather.gov and NOAA's winds server that
   the weather tools read during a capture.
 - `demo/director.mjs` — the director page: headlines, camera, crossfades, the
   code layers, and the frame that holds the real Workbench.

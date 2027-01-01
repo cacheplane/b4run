@@ -1,4 +1,4 @@
-import { createTwoFilesPatch, FILE_HEADERS_ONLY } from "diff"
+import { createTwoFilesPatch, diffLines, FILE_HEADERS_ONLY } from "diff"
 
 export class PatchRejectedError extends Error {
   override name = "PatchRejectedError"
@@ -27,6 +27,28 @@ export function collectChanges(
     changes[path] = value
   }
   return changes
+}
+
+export interface FileChange {
+  path: string
+  added: number
+  removed: number
+}
+
+/** Each changed file, with the number of lines added and removed. */
+export function summarizeChanges(
+  baseline: Record<string, string>,
+  changes: Record<string, string>,
+): FileChange[] {
+  return Object.keys(changes)
+    .sort()
+    .map((path) => {
+      const parts = diffLines(baseline[path] ?? "", changes[path] ?? "", { timeout: 1000 })
+      if (parts === undefined) throw new PatchRejectedError("Review diff exceeded its time limit")
+      const count = (kind: "added" | "removed") =>
+        parts.reduce((total, part) => total + (part[kind] ? part.count : 0), 0)
+      return { path, added: count("added"), removed: count("removed") }
+    })
 }
 
 /** Contextual unified diff built from validated source bytes. */

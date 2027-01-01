@@ -233,8 +233,12 @@ separate seven-day window starting at Thread cleanup. An authorized request
 for an expired result returns HTTP 410.
 
 If the server died while a Run was executing, the Run ends with the reason
-`execution_lost` and the Thread takes no new messages. See [When the server dies
-during a run](/docs/persistence#when-the-server-dies-during-a-run).
+`execution_lost` and the Thread takes no new messages. You can still delete it. See
+[When the server dies during a run](/docs/persistence#when-the-server-dies-during-a-run).
+After a cancel, a client disconnect or an orderly shutdown, the next message to the
+same `agent()` starts a fresh turn. If a shutdown cut a tool off, the stored messages
+keep its tool call without a tool message. Only the model is told that the call's
+effects are unknown.
 
 ## Approve a tool
 
@@ -248,7 +252,11 @@ again. On success use the returned `result.runId` for the continuation.
 
 ## Hosts and access
 
-Require outer authentication and tenant authorization. Route middleware
+Require outer authentication and tenant authorization. `POST /runs/search`
+returns each Run's `agent_id`, which is the filled-in address the caller used
+(`/support/acme#agent`). With no [authentication](/docs/access-control#authentication)
+or middleware configured, anyone who can reach the server can list your tenants
+that way. Route middleware
 is not blanket server authentication. Scope Thread access and check Agent
 visibility on every request. Health probes and memory review need their
 own protections. See [Middleware](/docs/middleware).

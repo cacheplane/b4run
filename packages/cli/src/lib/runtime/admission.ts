@@ -39,7 +39,11 @@ import { createThreadAccessContext } from "../dev/thread-access.js"
 import { makeProtocolThreadGate } from "../dev/thread-gate.js"
 import { settleExecution } from "./executor.js"
 import { appendLifecycle } from "./lifecycle.js"
-import { acceptClientTools } from "./native-client-tools.js"
+import {
+  acceptClientTools,
+  awaitsClientTools,
+  dropConsumedClientTools,
+} from "./native-client-tools.js"
 import { type NativeSubmission, nativeReceiptId } from "./native-submission.js"
 import {
   type AdmissionResult,
@@ -106,10 +110,20 @@ function isReboundHead(head: RuntimeCheckpointRecord | null | undefined, runId: 
   )
 }
 
-// A Stop and a failed route both leave a settled, unwound Run whose unfinished tasks can be
-// retired, so the next message starts fresh from what was saved. A lost owner proves neither.
-function isResumableEnd(reason: RunReason | undefined) {
-  return reason === "user_stop" || reason === "execution_error"
+// Each of these ends was recorded by the process that ran the turn, after it stopped running
+// it. The unfinished tasks can be retired, so the next message starts fresh from what was
+// saved and no interrupted tool runs again. A lost owner (`execution_lost`) recorded nothing.
+const resumableEnds: ReadonlySet<RunReason | undefined> = new Set<RunReason>([
+  "user_stop",
+  "client_disconnect",
+  "server_shutdown",
+  "execution_error",
+])
+
+/** The thread-policy operation a new turn is checked as, here and while preparing its source. */
+export interface StoppedTurnAdmission {
+  readonly operation: "run.create" | "run.agui"
+  readonly resuming?: boolean
 }
 
 // Leave the transaction before loading an adapter. The second pass repeats every fence
@@ -126,6 +140,7 @@ export interface AdmissionServiceOptions {
     store: RuntimeStore,
     threadId: string,
     run: RuntimeRunRecord,
+    admission: StoppedTurnAdmission,
   ) => Promise<(tx: RuntimeTransaction) => Promise<unknown>>
   readonly webhooks?: WebhookService
   readonly historyKey?: CryptoKey
@@ -135,7 +150,7 @@ export interface AdmissionServiceOptions {
   readonly storage: RuntimeStorageHost
   readonly deploymentId: string
   readonly policy?: ThreadAccessPolicy
-  readonly catalog: (request: Request) => Promise<AgentCatalog>
+  readonly catalog: (request: Request, agentId?: string) => Promise<AgentCatalog>
   readonly authorizeAgent: (request: Request, originalAgentId: string) => Promise<void>
   readonly supportsStateTransfer?: (agentId: string) => Promise<boolean>
   readonly resolveAgent: (route: RuntimeRegistryEntry) => Promise<{
@@ -523,7 +538,7 @@ export function createAdmissionService(options: AdmissionServiceOptions): Admiss
           throw new ProtocolError("stale_generation")
       }
       const webhook = await prepareWebhook(options.webhooks, request, normalized.webhook)
-      const catalog = await options.catalog(request)
+      const catalog = await options.catalog(request, normalized.agent_id)
       const route = catalog.select(normalized.agent_id)
       const middlewareContext = catalog.middlewareContext?.(route.assistantId)
       if (fork && route.mode !== "agent")
@@ -653,12 +668,14 @@ export function createAdmissionService(options: AdmissionServiceOptions): Admiss
           ) {
             const head = await tx.checkpoints.get(row.headCheckpointId)
             const payload = head?.payload as { kind?: unknown } | null
-            if (payload?.kind === "langgraph" && !isReboundHead(head, active.run.run_id)) {
+            if (
+              payload?.kind === "langgraph" &&
+              !isReboundHead(head, active.run.run_id) &&
+              !awaitsClientTools(row, active.run.run_id)
+            ) {
               if (
                 !options.prepareStoppedTurn ||
-                native ||
-                active.metadata.submissionKind === "agui" ||
-                !isResumableEnd(active.metadata.reason) ||
+                !resumableEnds.has(active.metadata.reason) ||
                 active.metadata.continuation !== "closed" ||
                 active.run.agent_id !== route.assistantId ||
                 active.deleted
@@ -666,6 +683,7 @@ export function createAdmissionService(options: AdmissionServiceOptions): Admiss
                 throw new ProtocolError("not_supported")
               if (!rebind) throw new NeedsStoppedCheckpoint(active)
               await rebind(tx)
+              await dropConsumedClientTools(tx)
               row = await tx.thread.get()
               if (
                 !row?.headCheckpointId ||
@@ -986,7 +1004,18 @@ export function createAdmissionService(options: AdmissionServiceOptions): Admiss
           result = await store.transaction(accept)
         } catch (error) {
           if (!(error instanceof NeedsStoppedCheckpoint) || !options.prepareStoppedTurn) throw error
-          rebind = await options.prepareStoppedTurn(request, store, threadId, error.run)
+          rebind = await options.prepareStoppedTurn(
+            request,
+            store,
+            threadId,
+            error.run,
+            native
+              ? {
+                  operation: "run.agui",
+                  resuming: native.input.messages.at(-1)?.role === "tool",
+                }
+              : { operation: "run.create" },
+          )
           result = await store.transaction(accept)
         }
       }

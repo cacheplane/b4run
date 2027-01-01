@@ -9,6 +9,8 @@ export interface DemoScenario {
   /** The next 1400Z at or after `now`, as an ISO 8601 instant. */
   readonly departureUtc: string
   readonly etaUtc: string
+  /** The id computeNavlog returns for the scripted flight. */
+  readonly navlogId: string
   readonly navlog: {
     readonly totals: {
       readonly distanceNm: number

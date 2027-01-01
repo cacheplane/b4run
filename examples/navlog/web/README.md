@@ -217,7 +217,10 @@ events), and a user image the adapter dropped (it never reached the checkpoint).
 
 The `fileFlightPlan` call is approval-gated. `B4Activity` handles the interrupt and
 renders it as the kit's `ApprovalCard` in the chat; the input stays disabled until it is
-answered. A run parked on a gate survives a reload, because the replay carries the
+answered. The call carries only the navlog's id and the pilot's own items, so the card's
+title is the plan itself, which the server's `fileFlightPlan` tool writes from the navlog it
+computed: aircraft, departure, destination, date, endurance, people on board, speed and
+route. A run parked on a gate survives a reload, because the replay carries the
 parked interrupt and the card comes back with it.
 
 ## The proxy

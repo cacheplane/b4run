@@ -10,7 +10,7 @@
   "typeOnly": false,
   "importStatement": "import { createRuntimeRequestListener } from \"@b4run/cli/runtime\"",
   "signatures": [
-    "export declare function createRuntimeRequestListener(options: StartRuntimeServerOptions): Promise<RuntimeRequestListener>;"
+    "export declare function createRuntimeRequestListener(options: StartRuntimeServerOptions & DrainOptions): Promise<RuntimeRequestListener>;"
   ],
   "links": {
     "StartRuntimeServerOptions": "/docs/api/cli/~/runtime/StartRuntimeServerOptions",
@@ -20,7 +20,7 @@
     {
       "name": "options",
       "optional": false,
-      "type": "StartRuntimeServerOptions",
+      "type": "StartRuntimeServerOptions & DrainOptions",
       "description": ""
     }
   ],

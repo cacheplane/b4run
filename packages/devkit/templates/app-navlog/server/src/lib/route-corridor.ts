@@ -16,6 +16,18 @@ export interface RoutePlacement {
   readonly offsetNm: number
 }
 
+/**
+ * The furthest from the course a weather station may be and still be called en
+ * route. A model asked for "stations along the route" has been seen to pass a
+ * 100 nm corridor, which brings in airports two valleys over (Tillamook and
+ * John Day for Portland to Bend). Past 40 nm a station's weather says little
+ * about the course, so a wider ask is held to that.
+ */
+export const MAX_CORRIDOR_NM = 40
+
+/** How far apart the points along the route that advisories are matched against are. */
+export const ADVISORY_SAMPLE_NM = 25
+
 const toRad = (deg: number): number => (deg * Math.PI) / 180
 
 /**

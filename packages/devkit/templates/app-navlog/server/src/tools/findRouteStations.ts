@@ -1,13 +1,7 @@
 import type { B4ToolContext, ToolDisplay } from "@b4run/sdk"
 import { awc } from "../lib/awc.js"
-import type { LatLon } from "../lib/geo.js"
-import { findNavaid } from "../lib/navaids.js"
-import { legBoxes, placeOnRoute, thin } from "../lib/route-corridor.js"
-
-interface AwcAirportRecord {
-  readonly lat?: number
-  readonly lon?: number
-}
+import { legBoxes, MAX_CORRIDOR_NM, placeOnRoute, thin } from "../lib/route-corridor.js"
+import { findWaypoint, type WaypointRef } from "../lib/waypoints.js"
 
 interface AwcMetarStation {
   readonly icaoId?: string
@@ -22,7 +16,7 @@ export interface FindRouteStationsInput {
    * known, whether it is an airport or a navaid. The tool looks the
    * coordinates up itself, so none are passed in.
    */
-  readonly waypoints: readonly { readonly id: string; readonly kind?: "airport" | "navaid" }[]
+  readonly waypoints: readonly WaypointRef[]
   /** How far either side of the course a station may be. Default 25 nm, at most 40 nm. */
   readonly corridorNm?: number
   /** The most stations to return, spread evenly along the route. Default 6, at most 8. */
@@ -42,44 +36,13 @@ export interface RouteStation {
 
 const DEFAULT_CORRIDOR_NM = 25
 const DEFAULT_MAX = 6
-/**
- * The widest corridor and the most stations a caller may ask for. A model
- * asked for "stations along the route" has been seen to pass a 100 nm
- * corridor, which brings in airports two valleys over (Tillamook and John Day
- * for Portland to Bend) and calls them en route. Past 40 nm a station's
- * weather says little about the course, so a wider ask is held to that.
- */
-const MAX_CORRIDOR_NM = 40
+/** The most stations a caller may ask for. */
 const MAX_STATIONS = 8
 
 const clamp = (value: number, low: number, high: number): number =>
   Math.min(high, Math.max(low, value))
 
 const coord = (deg: number): string => String(Number(deg.toFixed(3)))
-
-/**
- * A waypoint's position, from the same sources lookupAirport and lookupNavaid
- * read: aviationweather.gov for an airport, the bundled snapshot for a navaid.
- * Looked up here rather than taken from the caller, because a model copying
- * coordinates between tool calls can shift a whole route and, with it, the
- * corridor. An identifier with no kind is tried as an airport first.
- */
-async function positionOf(
-  waypoint: FindRouteStationsInput["waypoints"][number],
-  signal: AbortSignal | undefined,
-): Promise<LatLon> {
-  const id = waypoint.id.trim().toUpperCase()
-  if (waypoint.kind !== "navaid") {
-    const [record] = await awc.getJson<AwcAirportRecord[]>("airport", { ids: id }, signal)
-    if (record?.lat !== undefined && record.lon !== undefined) {
-      return { lat: record.lat, lon: record.lon }
-    }
-    if (waypoint.kind === "airport") throw new Error(`no airport record for ${id}`)
-  }
-  const navaid = findNavaid(id)
-  if (!navaid) throw new Error(`no airport or navaid record for ${id}`)
-  return { lat: navaid.lat, lon: navaid.lon }
-}
 
 /**
  * Find the METAR-reporting stations along a route, for the en-route weather:
@@ -93,10 +56,10 @@ export default async (
   ctx: B4ToolContext,
 ): Promise<{ stations: RouteStation[] }> => {
   if (input.waypoints.length < 2) return { stations: [] }
-  const waypoints = await Promise.all(input.waypoints.map((wp) => positionOf(wp, ctx.signal)))
+  const waypoints = await Promise.all(input.waypoints.map((wp) => findWaypoint(wp, ctx.signal)))
   const corridorNm = clamp(input.corridorNm ?? DEFAULT_CORRIDOR_NM, 1, MAX_CORRIDOR_NM)
   const max = clamp(Math.round(input.max ?? DEFAULT_MAX), 1, MAX_STATIONS)
-  const routeIds = new Set(input.waypoints.map((wp) => wp.id.trim().toUpperCase()))
+  const routeIds = new Set(waypoints.map((wp) => wp.id))
   const answers = await Promise.all(
     legBoxes(waypoints, corridorNm).map((box) =>
       awc.getJson<AwcMetarStation[]>(
