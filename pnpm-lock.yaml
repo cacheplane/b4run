@@ -16398,7 +16398,7 @@ snapshots:
 
   '@typescript/typescript6@6.0.2':
     dependencies:
-      '@typescript/old': typescript@6.0.3
+      '@typescript/old': typescript@6.0.2
 
   '@typespec/ts-http-runtime@0.3.8':
     dependencies:
