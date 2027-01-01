@@ -4992,9 +4992,9 @@
       "recordDigest": "df9f9ca31e151e680cd30f4c7dd20d4bd7fd747660761816e85a3b02f28e31f4"
     },
     "/docs/api/sdk/MiddlewareAfterDefinition": {
-      "lastModified": "2027-01-01T22:14:20.000Z",
-      "sourceDigest": "4427c3d21ba8259ac8f56cf0a485f22f65d44ceaf531609ae68186da0a142273",
-      "recordDigest": "31ac47104098250ee3fdba2332db743f7f1611d8dcb9e6836078a521bf6f96a9"
+      "lastModified": "2027-01-01T23:49:29.000Z",
+      "sourceDigest": "ff9cbde2ed719eb9caa16e45abf10ccb2d96c5682f7cce358328c62d78654f1f",
+      "recordDigest": "c4a8b86cf5ba38ff20fb3c5ba09d14121ee058b5471b4785121eab22a7b6efbb"
     },
     "/docs/api/sdk/MiddlewareAfterHook": {
       "lastModified": "2026-12-30T20:05:08.000Z",
@@ -8417,9 +8417,9 @@
       "recordDigest": "f5c14d6357b4016db1047db209e0df9799c7ee71bb766fbe38ff3047380848f6"
     },
     "/docs/cli": {
-      "lastModified": "2027-01-01T22:14:20.000Z",
-      "sourceDigest": "3423dda66c76ebb83b0845c7a7b6c2097c0e647b69801b3148ad6a348ce43b4c",
-      "recordDigest": "e72a81c608b5eb31ff1130b62387056eab5ab4a5268ea64729466b604d72e02f"
+      "lastModified": "2027-01-01T23:49:29.000Z",
+      "sourceDigest": "0626d55023ae68f29cb5eb4b53ada956c0f2a6824aa36a0a718071bd2d4e9295",
+      "recordDigest": "aff51d85f1bda3c3fcda2b6123d438e0cfa791eb866ce064909a301e78e22013"
     },
     "/docs/configuration": {
       "lastModified": "2027-01-01T08:38:52.000Z",
@@ -8537,9 +8537,9 @@
       "recordDigest": "2e30d06fb02763d64d5283dc1c330c4d0f1deac40fc9ae14028d4c4267551fb7"
     },
     "/docs/middleware": {
-      "lastModified": "2027-01-01T22:14:20.000Z",
-      "sourceDigest": "cd56f1440d09f742f6b55f8346bda90bf1824db89a55ef79be16b17c28bb4970",
-      "recordDigest": "ec4cde6328e5aad189f6e69d5e86d9eba8aeab3a183a3d57e2399a0a0a65a6fb"
+      "lastModified": "2027-01-01T23:49:29.000Z",
+      "sourceDigest": "0c2a346e1ae2717dc243a214b06f223240c8aa6a6a5ff6ea8453c286718d175b",
+      "recordDigest": "a46a252969675183aff8178d4abdd7e25752d5ad0e29e1f223c79c681cd006c3"
     },
     "/docs/migrating-from-langgraph": {
       "lastModified": "2027-01-01T06:59:08.000Z",
@@ -8707,9 +8707,9 @@
       "recordDigest": "512b9ee9cc8608d847f6f57c4a5b3e4abec007e1f73cb52f9ac84a729d8c92b1"
     },
     "/docs/upgrading": {
-      "lastModified": "2027-01-01T22:14:20.000Z",
-      "sourceDigest": "6d4d3e2b17f158746c2c5c3adb68f73e579b873930a061f8e60065c940026f04",
-      "recordDigest": "597b85b3d49324fde564bf51565272ba2411cbbc8ed145a94d3693d2d85984b0"
+      "lastModified": "2027-01-01T23:49:29.000Z",
+      "sourceDigest": "4c42c272f68870e5f7f6578fa4abc47f45a9c154c08921ca8f3210875fc5d57d",
+      "recordDigest": "861e034ffd9665abf2d0a9d087a367d4a51d2765a531896dac090e3844ba81f8"
     },
     "/docs/workspace": {
       "lastModified": "2026-10-08T23:13:19.000Z",
