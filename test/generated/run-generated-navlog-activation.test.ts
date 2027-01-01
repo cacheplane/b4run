@@ -99,7 +99,7 @@ const NAVLOG_INPUT = {
 const NAVLOG_ID = SCENARIO.navlogId
 // fileFlightPlan's running label: the plan the server built (33 min en route;
 // 50 gal at 7.025 GPH is 7 h 07 min of endurance), route last.
-const FILING_LABEL = `file N738ZU KSTP1400 KRST0033 DOF/${DOF} E/0707 P/1 N0110VFR DCT`
+const FILING_LABEL = `file N738ZU VG C172/L SG/C KSTP1400 N0110VFR DCT KRST0033 DOF/${DOF} E/0707 P/1`
 const FLIGHT_PLAN_PATH = `flight-plans/${DOF}-KSTP-KRST.txt`
 const BUILT_PROMPT = "Built artifact environment smoke."
 const BUILT_REPLY = "built-env-smoke-ok"

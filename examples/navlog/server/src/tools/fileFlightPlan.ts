@@ -1,6 +1,6 @@
 import type { B4ToolContext, ToolDisplay } from "@b4run/sdk"
-import { assertFlightPlan, formatFplMessage, withPilotItems } from "../lib/fpl.js"
-import { flightPlanNamed, navlogInThread } from "../lib/thread-navlogs.js"
+import { assertFlightPlan, flightPlanLine, formatFplMessage, withPilotItems } from "../lib/fpl.js"
+import { flightPlanNamed, navlogInThread, shownNavlogId } from "../lib/thread-navlogs.js"
 
 /** A reference to the computed navlog, and the items only the pilot can give. */
 export interface FileFlightPlanInput {
@@ -8,7 +8,7 @@ export interface FileFlightPlanInput {
   readonly navlogId: string
   /** Only when the pilot gives a number other than the navlog's. */
   readonly personsOnBoard?: number
-  /** Only when the pilot asks for remarks. */
+  /** Only when the pilot asks for remarks, in capitals: they are filed exactly as given. */
   readonly remarks?: string
 }
 
@@ -26,8 +26,8 @@ const MAX_NAVLOG_AGE_MIN = 60
 
 /**
  * Record the ICAO flight plan of a computed navlog in the workspace. Code fills
- * in every item from that navlog, and refuses one with a NO-GO verdict floor or
- * weather over an hour old. This writes the FPL message to flight-plans/; it
+ * in every item from that navlog, and refuses one with a NO-GO verdict floor,
+ * one computed 60 minutes ago or more, or a departure that has passed. This writes the FPL message to flight-plans/; it
  * does not transmit to a filing service. The route approves every call
  * (tools.approve with allowAlways: false), so a person confirms each filing
  * before anything is written; no standing "Always allow" can skip it.
@@ -42,7 +42,12 @@ export default async (input: FileFlightPlanInput, ctx: B4ToolContext): Promise<F
   const ageMin = Math.floor((Date.now() - computedAtMs) / 60_000)
   if (ageMin >= MAX_NAVLOG_AGE_MIN) {
     throw new Error(
-      `this navlog's weather was fetched ${ageMin} minutes ago, and a plan is filed on weather under ${MAX_NAVLOG_AGE_MIN} minutes old; compute the navlog again, brief the pilot on it, and file that one`,
+      `this navlog was computed ${ageMin} minutes ago, and only one computed under ${MAX_NAVLOG_AGE_MIN} minutes ago can be filed; compute the navlog again, brief the pilot on it, and file that one`,
+    )
+  }
+  if (Date.parse(navlog.departureTimeUtc) < Date.now()) {
+    throw new Error(
+      `this navlog's departure, ${navlog.departureTimeUtc}, has passed; ask the pilot for a new time and compute the navlog again`,
     )
   }
   const plan = withPilotItems(navlog.flightPlan, input)
@@ -54,22 +59,31 @@ export default async (input: FileFlightPlanInput, ctx: B4ToolContext): Promise<F
 }
 
 /**
- * The plan in one line, for the approval card's title. The route comes last:
- * the runtime cuts a long label at 120 characters.
+ * What the approval card says will be filed: every item code built, in full
+ * (computeNavlog keeps a route short enough to fit). When the call can only
+ * fail, the card says that first. It cannot say so for the floor, the age or
+ * another conversation's navlog: a label is not told its conversation, so those
+ * are checked when the call runs.
  */
-function planLine(input: FileFlightPlanInput): string | undefined {
+function filingLine(input: FileFlightPlanInput): string {
   const computed = flightPlanNamed(input.navlogId)
-  if (computed === undefined) return undefined
-  const { item7, item13, item15, item16, item18, item19 } = withPilotItems(computed, input)
-  return [item7, item13, item16, item18.split(" ")[0], item19, item15].join(" ")
+  if (computed === undefined) {
+    return `File nothing: no computed navlog ${shownNavlogId(input.navlogId)}`
+  }
+  const plan = withPilotItems(computed, input)
+  try {
+    assertFlightPlan(plan)
+  } catch (error) {
+    return `File nothing: ${error instanceof Error ? error.message : String(error)}`
+  }
+  return `File ${flightPlanLine(plan)}`
 }
 
 export const display = {
   icon: "write",
   // An infinitive: the approval card reads "The agent wants to <running>". The
   // values come from the computed navlog, so the card shows what will be filed.
-  running: (input) =>
-    `File ${planLine(input) ?? `${input.navlogId}, which names no computed navlog`}`,
+  running: filingLine,
   done: (_input, out) => `Recorded the flight plan at ${out.path} (not transmitted)`,
   failed: (_input, error) => `Didn't record the flight plan: ${error}`,
 } satisfies ToolDisplay<FileFlightPlanInput, FiledFlightPlan>

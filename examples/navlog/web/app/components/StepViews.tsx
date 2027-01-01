@@ -61,7 +61,8 @@ export const NAVLOG_STEP_LABELS: StepLabelOverrides = {
   getAdvisories: { group: (n) => `Checked advisories ${n} times` },
   readDoc: { group: (n) => `Read ${n} documents` },
   // The approval card's rows: the call names a navlog and the pilot's own items.
-  // The plan itself is the card's title, which the server builds from that navlog.
+  // The plan itself is the card's title, which the server builds from that navlog
+  // and keeps short enough to show in full.
   fileFlightPlan: {
     fields: { navlogId: "Navlog", personsOnBoard: "People on board", remarks: "Remarks" },
   },

@@ -64,12 +64,23 @@ export function rememberNavlog(threadId: string | undefined, computed: ComputedN
   recordFor(threadId).navlogs.set(navlogIdOf(computed.navlog), computed)
 }
 
+const NAVLOG_ID = /^[A-Z0-9]{2,5}-[A-Z0-9]{2,5}-[0-9a-f]{8}$/
+
+/**
+ * An id as it may be shown to a person. The model supplies it, so one that does
+ * not look like an id is never repeated: it could be made to read like a flight
+ * plan, on the card the pilot approves.
+ */
+export function shownNavlogId(navlogId: string): string {
+  return NAVLOG_ID.test(navlogId) ? navlogId : "with that id"
+}
+
 /** The navlog computed in this conversation under this id. Another conversation's id is refused. */
 export function navlogInThread(threadId: string | undefined, navlogId: string): ComputedNavlog {
   const computed = threadId === undefined ? undefined : threads.get(threadId)?.navlogs.get(navlogId)
   if (computed === undefined) {
     throw new Error(
-      `no navlog ${navlogId} was computed in this conversation; call computeNavlog and use the navlogId it returns`,
+      `no navlog ${shownNavlogId(navlogId)} was computed in this conversation; call computeNavlog and use the navlogId it returns`,
     )
   }
   return computed
@@ -101,8 +112,10 @@ export function rememberDeparture(
 
 /**
  * The instant the pilot's words mean in this conversation: the one
- * resolveDeparture gave them while it is still ahead, so "tomorrow 1400Z" stays
- * the same day however long the conversation runs; otherwise read them now.
+ * resolveDeparture gave them, so "tomorrow 1400Z" stays the same day however
+ * long the conversation runs. Once that instant has passed the words are not
+ * read again here, because "1400Z" would quietly become tomorrow's. Words
+ * resolveDeparture has not seen are read now.
  */
 export function departureInThread(
   threadId: string | undefined,
@@ -111,6 +124,11 @@ export function departureInThread(
 ): string {
   const resolved =
     threadId === undefined ? undefined : threads.get(threadId)?.departures.get(wordsKey(departure))
-  if (resolved !== undefined && Date.parse(resolved) >= now()) return resolved
+  if (resolved !== undefined) {
+    if (Date.parse(resolved) >= now()) return resolved
+    throw new Error(
+      `that departure, ${resolved}, has passed; call resolveDeparture with the pilot's words again and tell the pilot the new time`,
+    )
+  }
   return parseUtcInstant(departure, now).toISOString()
 }

@@ -1,5 +1,5 @@
 import type { B4ToolContext, ToolDisplay } from "@b4run/sdk"
-import { BASELINE_AIRCRAFT } from "../lib/aircraft.js"
+import { BASELINE_AIRCRAFT, MAX_USABLE_FUEL_GAL, SEATS } from "../lib/aircraft.js"
 import { fetchAdvisoriesNear } from "../lib/forecast/advisories.js"
 import { buildForecast, legIntervals } from "../lib/forecast/build.js"
 import { hhmmZ, intervalCovered } from "../lib/forecast/coverage.js"
@@ -14,6 +14,7 @@ import {
   fetchWindsProducts,
   windWindows,
 } from "../lib/forecast/winds.js"
+import { assertFlightPlan, MAX_POINTS_BETWEEN } from "../lib/fpl.js"
 import {
   type Navlog,
   type NavlogInput,
@@ -64,6 +65,42 @@ const midpoint = (a: NavlogWaypoint, b: NavlogWaypoint) => ({
   lon: (a.lon + b.lon) / 2,
 })
 
+/** Refuse what no 172N can do, or what the approval card could not show, before any request. */
+function assertChoices({ waypoints, aircraft, personsOnBoard }: ComputeNavlogInput): void {
+  const between = waypoints.length - 2
+  if (between > MAX_POINTS_BETWEEN) {
+    throw new Error(
+      `a route takes up to ${MAX_POINTS_BETWEEN} points between its ends, so that the pilot can read all of it before filing, and this one has ${between}; leave some out, or plan it as two flights`,
+    )
+  }
+  const fuel = aircraft?.usableFuelGal
+  if (fuel !== undefined && !(fuel > 0 && fuel <= MAX_USABLE_FUEL_GAL)) {
+    throw new Error(
+      `usable fuel must be more than 0 and at most ${MAX_USABLE_FUEL_GAL} gal, the most a 172N carries (poh/weights-and-fuel.md), got ${fuel}`,
+    )
+  }
+  if (
+    personsOnBoard !== undefined &&
+    !(Number.isInteger(personsOnBoard) && personsOnBoard >= 1 && personsOnBoard <= SEATS)
+  ) {
+    throw new Error(
+      `people on board must be a whole number from 1 to ${SEATS}, got ${personsOnBoard}`,
+    )
+  }
+}
+
+/** Why the form would not take this navlog's flight plan, as a note; none when it would. */
+function filingNotes(navlog: Navlog): string[] {
+  try {
+    assertFlightPlan(navlog.flightPlan)
+    return []
+  } catch (error) {
+    return [
+      `This flight can be planned but cannot be filed: ${error instanceof Error ? error.message : String(error)}.`,
+    ]
+  }
+}
+
 /**
  * Compute the navlog and its weather in code. Pass the route's identifiers, the
  * cruise altitude, the departure and the identifiers of the en-route stations
@@ -79,6 +116,7 @@ export default async (
   input: ComputeNavlogInput,
   ctx: B4ToolContext,
 ): Promise<ComputeNavlogOutput> => {
+  assertChoices(input)
   const now = Date.now()
   const clock = () => now
   const waypoints = await Promise.all(input.waypoints.map((ref) => findWaypoint(ref, ctx.signal)))
@@ -190,16 +228,28 @@ export default async (
     // Along each leg too, so an advisory across the middle of a long leg is found.
     fetchAdvisoriesNear(routeSamplePoints(waypoints, ADVISORY_SAMPLE_NM), ctx.signal),
   ])
-  const corridor = stationIds.map((id) => {
+  const corridor = stationIds.flatMap((id) => {
     const { lat, lon } = metars.find((metar) => metar.id === id) ?? {}
-    if (lat == null || lon == null) throw new Error(`no weather station reports as ${id}`)
+    // A station can stop reporting between findRouteStations and here.
+    if (lat == null || lon == null) {
+      notes.push(`${id} has no METAR now, so it is left out of the route's weather.`)
+      return []
+    }
     const { alongNm, offsetNm } = placeOnRoute({ lat, lon }, waypoints)
     if (offsetNm > MAX_CORRIDOR_NM) {
       throw new Error(`${id} is ${Math.round(offsetNm)} nm off the course, not en route`)
     }
-    return { id, alongNm: Math.round(alongNm) }
+    return [{ id, alongNm: Math.round(alongNm) }]
   })
   const stations = [...vias, ...corridor]
+  notes.push(...filingNotes(navlog))
+  try {
+    await ctx.fs.writeFile(reportPath(navlog), navlogReport(navlog))
+  } catch (error) {
+    // The table is a copy; a read-only workspace must not cost the pilot the navlog.
+    if (ctx.signal?.aborted) throw error
+    notes.push("The navlog table could not be saved to the workspace.")
+  }
   const forecast = buildForecast({
     navlog,
     winds,
@@ -210,7 +260,6 @@ export default async (
     stations,
     ...(notes.length > 0 ? { notes } : {}),
   })
-  await ctx.fs.writeFile(reportPath(navlog), navlogReport(navlog))
   rememberNavlog(ctx.threadId, { navlog, floor: forecast.verdictFloor, computedAtMs: now })
   return { navlogId: navlogIdOf(navlog), ...navlog, forecast }
 }

@@ -71,6 +71,7 @@ const input: ComputeNavlogInput = {
 const AIRPORTS = [
   { icaoId: "KPDX", lat: 45.5887, lon: -122.5969, elev: 9.4, magdec: "16E" },
   { icaoId: "KBDN", lat: 44.0946, lon: -121.2002, elev: 1054, magdec: "14E" },
+  { icaoId: "1D7", lat: 44.3, lon: -121.3, elev: 900, magdec: "14E" },
   { icaoId: "KSLE", lat: 44.9095, lon: -123.0026, elev: 65.2, magdec: "16E" },
 ]
 /** Where the METAR stations are: Madras is beside the course, Seattle is not. */
@@ -387,15 +388,80 @@ describe("computeNavlog tool", () => {
     expect(out.waypoints).toEqual([KPDX, KBDN])
   })
 
-  it("names an airport, navaid or station it has no record of", async () => {
+  it("names an airport or navaid it has no record of", async () => {
     stub(PRODUCTS)
     const to = (id: string, kind?: "airport" | "navaid") =>
       computeNavlog({ ...input, waypoints: [{ id: "KPDX" }, { id, ...(kind && { kind }) }] }, ctx)
     await expect(to("KZZZ")).rejects.toThrow("no airport or navaid record for KZZZ")
     await expect(to("KZZZ", "airport")).rejects.toThrow("no airport record for KZZZ")
-    await expect(computeNavlog({ ...input, stations: ["KXXX"] }, ctx)).rejects.toThrow(
-      "no weather station reports as KXXX",
+  })
+
+  it("leaves out a station with no METAR, and notes it", async () => {
+    stub(PRODUCTS)
+    const out = await computeNavlog({ ...input, stations: ["KXXX", "KS33"] }, ctx)
+    expect(out.forecast.airports.map(({ id }) => id)).toEqual(["KPDX", "KS33", "KBDN"])
+    expect(out.forecast.notes).toContain(
+      "KXXX has no METAR now, so it is left out of the route's weather.",
     )
+  })
+
+  it("returns the navlog when the workspace cannot be written, and notes it", async () => {
+    stub(PRODUCTS)
+    const readOnly = {
+      ...ctx,
+      fs: { writeFile: async () => Promise.reject(new Error("EROFS")) },
+    } as unknown as B4ToolContext
+    const out = await computeNavlog(input, readOnly)
+    expect(out.navlogId).toMatch(/^KPDX-KBDN-/)
+    expect(out.forecast.notes).toContain("The navlog table could not be saved to the workspace.")
+  })
+
+  it("refuses a route too long for the approval card, before any request", async () => {
+    const fetchMock = stub(PRODUCTS)
+    const waypoints = ["KPDX", "AAA", "BBB", "CCC", "DDD", "EEE", "KBDN"].map((id) => ({ id }))
+    await expect(computeNavlog({ ...input, waypoints }, ctx)).rejects.toThrow(
+      /up to 4 points between its ends.*this one has 5/,
+    )
+    expect(fetchMock).not.toHaveBeenCalled()
+  })
+
+  it("refuses fuel and people a 172N cannot carry", async () => {
+    stub(PRODUCTS)
+    for (const usableFuelGal of [0, 51, Number.NaN]) {
+      await expect(computeNavlog({ ...input, aircraft: { usableFuelGal } }, ctx)).rejects.toThrow(
+        /usable fuel must be more than 0 and at most 50 gal/,
+      )
+    }
+    for (const personsOnBoard of [0, 5, 1.5]) {
+      await expect(computeNavlog({ ...input, personsOnBoard }, ctx)).rejects.toThrow(
+        /whole number from 1 to 4/,
+      )
+    }
+  })
+
+  it("notes a flight that can be planned but not filed", async () => {
+    stub(PRODUCTS)
+    const out = await computeNavlog({ ...input, waypoints: [{ id: "KPDX" }, { id: "1D7" }] }, ctx)
+    expect(out.forecast.notes).toContainEqual(
+      expect.stringMatching(
+        /^This flight can be planned but cannot be filed: item 16 must be a four-character location id and an elapsed time, got "1D7\d{4}"\.$/,
+      ),
+    )
+    expect((await computeNavlog(input, ctx)).forecast.notes).toEqual([])
+  })
+
+  it("does not turn a departure that has just passed into tomorrow's", async () => {
+    stub(PRODUCTS)
+    vi.setSystemTime(new Date("2026-10-12T19:59:00Z"))
+    const sameHour = { ...ctx, threadId: "just-passed" } as B4ToolContext
+    await resolveDeparture({ departure: "2000Z" }, sameHour)
+    vi.setSystemTime(new Date("2026-10-12T20:01:00Z"))
+    const late = { ...input, departureTimeUtc: "2000Z" }
+    await expect(computeNavlog(late, sameHour)).rejects.toThrow(
+      /2026-10-12T20:00:00.000Z, has passed; call resolveDeparture/,
+    )
+    await resolveDeparture({ departure: "2000Z" }, sameHour)
+    expect((await computeNavlog(late, sameHour)).departureTimeUtc).toBe("2026-10-13T20:00:00.000Z")
   })
 
   it("refuses a station that is not en route", async () => {

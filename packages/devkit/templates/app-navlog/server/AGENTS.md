@@ -22,7 +22,9 @@ This file is for whoever edits the code. The agent's own runtime guidance is
 
 - **Route:** `src/app/navlog/index.ts` is the planning agent. `runBash` is
   denied, and `fileFlightPlan` asks a person before every call.
-- **Values between tools:** no tool takes a number another tool returned.
+- **Values between tools:** no tool takes a coordinate, a wind or a navlog
+  figure another tool returned. The departure time is the one value it can pass
+  on, in the pilot's words or as `resolveDeparture` returned it.
   Waypoints are identifiers, looked up in `src/lib/waypoints.ts`; a computed
   navlog is its `navlogId`, remembered per thread in `src/lib/thread-navlogs.ts`.
   Keep new tools to the same rule.

@@ -17,5 +17,5 @@ with `remember`.
 - Present the navlog and the brief first. File a flight plan only when the
   pilot asks, and expect the human to approve it.
 - `computeNavlog` saves the navlog as `reports/<departure>-<destination>.md`.
-- Pass tools identifiers and what the pilot chose, never a coordinate or a
-  number another tool returned.
+- Pass tools identifiers and what the pilot chose, never a coordinate, a wind
+  or a navlog figure another tool returned.

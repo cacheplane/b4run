@@ -122,6 +122,7 @@ export function formatFplMessage(plan: FlightPlan): string {
 /** What the pilot may add to a computed flight plan when filing it. */
 export interface PilotItems {
   readonly personsOnBoard?: number
+  /** In capitals, as the form takes them: they are filed exactly as given. */
   readonly remarks?: string
 }
 
@@ -130,10 +131,9 @@ export interface PilotItems {
  * remarks in item 18. Everything else is as computeNavlog built it.
  */
 export function withPilotItems(plan: FlightPlan, pilot: PilotItems): FlightPlan {
-  const remarks = pilot.remarks?.trim().toUpperCase()
   return {
     ...plan,
-    ...(remarks ? { item18: `${plan.item18} RMK/${remarks}` } : {}),
+    ...(pilot.remarks ? { item18: `${plan.item18} RMK/${pilot.remarks}` } : {}),
     ...(pilot.personsOnBoard !== undefined
       ? { item19: plan.item19.replace(/P\/.*$/, `P/${pilot.personsOnBoard}`) }
       : {}),
@@ -152,11 +152,32 @@ const ITEM_FORMATS: readonly (readonly [keyof FlightPlan, RegExp, string])[] = [
   [
     "item18",
     /^DOF\/\d{6}( RMK\/[A-Z0-9 .,]{1,80})?$/,
-    "DOF/YYMMDD, then any remarks: up to 80 letters, digits, spaces, periods and commas",
+    "DOF/YYMMDD, then any remarks: up to 80 capitals, digits, spaces, periods and commas",
   ],
-  // A 172N has four seats.
-  ["item19", /^E\/\d{2}[0-5]\d P\/[1-4]$/, "an endurance and 1 to 4 people on board"],
+  [
+    "item19",
+    /^E\/\d{2}[0-5]\d P\/[1-4]$/,
+    "an endurance and 1 to 4 people on board (a 172N has four seats)",
+  ],
 ]
+
+/**
+ * The most points a route may have between its ends. With more, the plan would
+ * not fit in the approval card's title, which the runtime cuts at 120
+ * characters, and the pilot would approve a route they cannot read to the end.
+ */
+export const MAX_POINTS_BETWEEN = 4
+
+/**
+ * Every item code built, in the order of the message, for the approval card's
+ * title. Remarks are left out: they are the pilot's words, filed exactly as the
+ * card's own Remarks row shows them, and with a long route they would not fit.
+ */
+export function flightPlanLine(plan: FlightPlan): string {
+  const { item7, item8, item9, item10, item13, item15, item16, item18, item19 } = plan
+  const date = item18.split(" ")[0]
+  return [item7, item8, item9, item10, item13, item15, item16, date, item19].join(" ")
+}
 
 /**
  * Refuse a plan with an item that is not what the form takes. Items also name

@@ -6,7 +6,9 @@ import type { NavlogWaypoint } from "./navlog.js"
  * How a tool is given a waypoint: its identifier and, when known, whether it is
  * an airport or a navaid. Never its coordinates. A model copying a latitude
  * from one result into the next call can change a digit, and nothing downstream
- * can tell; an identifier is either on record or it is not.
+ * can tell. An identifier is looked up, and the answer names what was found. A
+ * navaid identifier can be used more than once: the snapshot keeps one record
+ * for it, a VOR before an NDB (`navaids.ts`).
  */
 export interface WaypointRef {
   readonly id: string

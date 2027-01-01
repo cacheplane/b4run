@@ -110,7 +110,7 @@ describe("the filing approval card", () => {
           offersAlways: false,
         }}
         agent="The agent"
-        label="file N738ZU KSTP1400 KRST0033 DOF/261006 E/0707 P/2 N0110VFR DCT"
+        label="file N738ZU VG C172/L SG/C KSTP1400 N0110VFR DCT KRST0033 DOF/261006 E/0707 P/2"
         fields={NAVLOG_STEP_LABELS.fileFlightPlan?.fields}
         onDecide={() => {}}
       />,
