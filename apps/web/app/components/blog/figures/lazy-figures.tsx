@@ -44,3 +44,19 @@ export const ThreadSandboxes = dynamic(() =>
 export const WorkspaceHandover = dynamic(() =>
   import("./release-0-13").then((m) => m.WorkspaceHandover),
 )
+
+export const RenameInput = dynamic(() => import("./why-we-built-b4").then((m) => m.RenameInput))
+
+export const FolderGrows = dynamic(() => import("./app-router").then((m) => m.FolderGrows))
+
+export const ConversationRestart = dynamic(() =>
+  import("./eve-shape").then((m) => m.ConversationRestart),
+)
+
+export const ApprovalRestart = dynamic(() => import("./eve-shape").then((m) => m.ApprovalRestart))
+
+export const PoolScope = dynamic(() => import("./edge-pool").then((m) => m.PoolScope))
+
+export const PoolLifetime = dynamic(() => import("./edge-pool").then((m) => m.PoolLifetime))
+
+export const FactoryTests = dynamic(() => import("./software-factory").then((m) => m.FactoryTests))

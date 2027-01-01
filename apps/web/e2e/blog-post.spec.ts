@@ -7,8 +7,8 @@ import { overflowViolations } from "./measure"
  * layout.spec.ts): its column widths, its contents list, figures that work by
  * keyboard and read without JavaScript, and figure scripts only their own post loads.
  * The 0.15 post stands for every post on the page's layout: it has an interactive
- * figure (1) and a static one (2). RELEASE_POSTS lists the posts whose figures are
- * checked one by one.
+ * figure (1) and a static one (2). RELEASE_POSTS lists the rewritten posts, releases and
+ * others, whose figures are checked one by one.
  */
 
 const POST = "/blog/b4-0-15-give-each-step-a-contract"
@@ -32,7 +32,7 @@ interface FigureCase {
   readonly stepper?: { readonly steps: number; readonly opening: number }
 }
 
-/** The rewritten release posts, and what their figures are. One with neither control is static. */
+/** The rewritten posts, and what their figures are. One with neither control is static. */
 const RELEASE_POSTS: readonly {
   readonly path: string
   /** Words only this post's client figures contain, one per figure. */
@@ -119,6 +119,50 @@ const RELEASE_POSTS: readonly {
     figures: [
       { number: 1, panes: 2 },
       { number: 2, panes: 2, stepper: { steps: 6, opening: 5 } },
+    ],
+  },
+  {
+    path: "/blog/why-we-built-b4",
+    code: ["What notices?"],
+    figures: [
+      { number: 1, panes: 3 },
+      {
+        number: 2,
+        panes: 2,
+        choice: {
+          question: "You renamed the tool's input. What notices?",
+          options: 3,
+          opening: "Your test",
+        },
+      },
+    ],
+  },
+  {
+    path: "/blog/app-router-for-ai-agents",
+    code: ["Adds one tool and one prompt section"],
+    figures: [
+      { number: 1, panes: 2, stepper: { steps: 5, opening: 5 } },
+      { number: 2, panes: 2 },
+    ],
+  },
+  {
+    path: "/blog/eve-validates-the-shape",
+    code: ["the new process continues the conversation", "the decision arrives and the tool runs"],
+    figures: [
+      { number: 1, panes: 2, stepper: { steps: 4, opening: 4 } },
+      { number: 2, panes: 2, stepper: { steps: 5, opening: 4 } },
+    ],
+  },
+  {
+    path: "/blog/b4-at-the-edge",
+    code: ["Where is the pool created?", "The handler returns a Response"],
+    figures: [
+      {
+        number: 1,
+        panes: 2,
+        choice: { question: "Where is the pool created?", options: 2, opening: "At module scope" },
+      },
+      { number: 2, panes: 2, stepper: { steps: 7, opening: 2 } },
     ],
   },
 ]
