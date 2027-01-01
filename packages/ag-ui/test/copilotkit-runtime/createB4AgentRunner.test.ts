@@ -2,7 +2,7 @@ import { AbstractAgent } from "@ag-ui/client"
 import type { BaseEvent, RunAgentInput } from "@ag-ui/core"
 import { EventType } from "@ag-ui/core"
 import { InMemoryAgentRunner } from "@copilotkit/runtime/v2"
-import { lastValueFrom, Observable, ReplaySubject, Subject, toArray } from "rxjs"
+import { from, lastValueFrom, Observable, ReplaySubject, Subject, tap, toArray } from "rxjs"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { createB4AgentRunner } from "../../src/copilotkit-runtime/index.ts"
 
@@ -565,6 +565,88 @@ describe("over CopilotKit's own InMemoryAgentRunner", () => {
     live.complete()
     await vi.waitFor(() => expect(done).toBe(true))
     expect(seen.map(({ type }) => type)).toEqual([EventType.RUN_STARTED, EventType.RUN_FINISHED])
+  })
+
+  // From 1.90.1 CopilotKit's runner replays an empty MESSAGES_SNAPSHOT, then its
+  // own stored messages, just before the last finished run's end. A resumed run is
+  // rejoined from that parked run, so the pair lands after the B4 history.
+  it("keeps the B4 history when it rejoins a live resumed run", async () => {
+    const threadId = "own-resume"
+    const text = (messageId: string, delta: string): BaseEvent[] => [
+      { type: EventType.TEXT_MESSAGE_START, messageId, role: "assistant" } as BaseEvent,
+      { type: EventType.TEXT_MESSAGE_CONTENT, messageId, delta } as BaseEvent,
+      { type: EventType.TEXT_MESSAGE_END, messageId } as BaseEvent,
+    ]
+    const started = (runId: string) =>
+      ({ type: EventType.RUN_STARTED, threadId, runId }) as BaseEvent
+    const history: BaseEvent[] = [
+      started("h-1"),
+      ...text("history-a", "from the checkpoint"),
+      {
+        type: EventType.RUN_FINISHED,
+        threadId,
+        runId: "h-1",
+        outcome: { type: "success" },
+      } as BaseEvent,
+    ]
+    const runner = serve(history)
+    await lastValueFrom(
+      runner.run({
+        threadId,
+        ownerId,
+        agent: new ScriptedAgent(
+          from([
+            started("park"),
+            ...text("park-a", "before the approval"),
+            {
+              type: EventType.RUN_FINISHED,
+              threadId,
+              runId: "park",
+              outcome: { type: "interrupt", interrupts: [{ id: "i-1", reason: "tool_call" }] },
+            } as unknown as BaseEvent,
+          ]),
+        ),
+        input: runInput(threadId, "park"),
+      }),
+    )
+    const live = new ReplaySubject<BaseEvent>()
+    runner.run({
+      threadId,
+      ownerId,
+      agent: new ScriptedAgent(live),
+      input: runInput(threadId, "resume", {
+        resume: [{ interruptId: "i-1", status: "resolved", payload: { approved: true } }],
+      }),
+    })
+    live.next(started("resume"))
+    const seen: BaseEvent[] = []
+    const reloaded = lastValueFrom(
+      runner.connect({ threadId, ownerId }).pipe(
+        tap((event) => seen.push(event)),
+        toArray(),
+      ),
+    )
+    await vi.waitFor(() =>
+      expect(seen.at(-1)).toMatchObject({ type: EventType.RUN_STARTED, runId: "resume" }),
+    )
+    for (const event of text("resume-a", "after the approval")) live.next(event)
+    live.next({
+      type: EventType.RUN_FINISHED,
+      threadId,
+      runId: "resume",
+      outcome: { type: "success" },
+    } as BaseEvent)
+    live.complete()
+
+    const client = new ScriptedAgent(from(await reloaded))
+    client.threadId = threadId
+    await client.runAgent({ runId: "reload" })
+    expect(client.messages.map(({ content }) => content)).toEqual([
+      "from the checkpoint",
+      "one",
+      "before the approval",
+      "after the approval",
+    ])
   })
 
   it("keeps another owner's live run out of a connect", async () => {

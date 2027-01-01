@@ -407,7 +407,10 @@ export function createB4AgentRunner<R extends B4AgentRunnerBase>(
               else subscriber.complete()
             },
           })
-          const replayed = buffer
+          // CopilotKit 1.90.1 and later add their stored copy of the messages to
+          // this batch: an empty MESSAGES_SNAPSHOT, then a full one. Either would
+          // make the client drop the B4 history sent above. B4 emits none itself.
+          const replayed = buffer.filter((event) => event.type !== EventType.MESSAGES_SNAPSHOT)
           buffer = undefined
           const currentStart = lastIndexOf(replayed, isRunStart)
           const lastRunClosed =
