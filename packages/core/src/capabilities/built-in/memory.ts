@@ -376,15 +376,20 @@ export function createMemoryMarker(): CapabilityMarker {
               16,
             )}`
 
-      const promptFragment: PromptFragment = {
+      const indexFragment = (header: string): PromptFragment => ({
         placement: "after_user_prompt",
         cacheKey: indexCacheKey,
-        render: () => renderIndexEntries(indexEntries),
+        render: () => renderIndexEntries(indexEntries, header),
         renderAsync: async () => {
           const refreshed = await loadIndexEntries(mem)
           indexEntries = refreshed
-          return renderIndexEntries(refreshed)
+          return renderIndexEntries(refreshed, header)
         },
+      })
+      const promptFragment: PromptFragment = {
+        ...indexFragment(MEMORY_INDEX_HEADER),
+        namesTools: ["recall"],
+        withoutTools: indexFragment(MEMORY_INDEX_HEADER_WITHOUT_RECALL),
       }
 
       const tools = mem.writes === "off" ? [recall] : [recall, remember]
@@ -413,8 +418,17 @@ function loadIndexEntries(mem: MemoryContext) {
   })
 }
 
-function renderIndexEntries(entries: Awaited<ReturnType<typeof loadIndexEntries>>): string {
+const MEMORY_INDEX_HEADER =
+  "# Long-Term Memory\n\nThese memories are available — call `recall({ query })` to load full details before relying on them."
+/** For an agent without `recall`: each line is all it can see of the memory. */
+const MEMORY_INDEX_HEADER_WITHOUT_RECALL =
+  "# Long-Term Memory\n\nThese memories are available. Long ones are cut short here, so do not guess at the missing text."
+
+function renderIndexEntries(
+  entries: Awaited<ReturnType<typeof loadIndexEntries>>,
+  header: string,
+): string {
   if (entries.length === 0) return ""
   const lines = entries.map((r) => `- ${r.id}: ${r.content.slice(0, 80)}`).join("\n")
-  return `# Long-Term Memory\n\nThese memories are available — call \`recall({ query })\` to load full details before relying on them.\n\n${lines}`
+  return `${header}\n\n${lines}`
 }

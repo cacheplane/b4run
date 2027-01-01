@@ -446,6 +446,16 @@ export interface PromptFragment {
   readonly cacheKey?: string
   /** Optional live renderer used by async agent prompt composition. */
   readonly renderAsync?: (state: Readonly<Record<string, unknown>>) => Promise<string>
+  /**
+   * Every tool this fragment's text names. The runtime uses the fragment only
+   * for an agent that has all of them; see `promptFragmentForTools`.
+   */
+  readonly namesTools?: readonly string[]
+  /**
+   * What to use instead for an agent that lacks one of `namesTools`. Omit it
+   * when the text is no use without the tools: the fragment is then dropped.
+   */
+  readonly withoutTools?: PromptFragment
 }
 
 export interface StreamTransformerInput {

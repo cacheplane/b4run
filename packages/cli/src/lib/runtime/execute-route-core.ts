@@ -378,6 +378,7 @@ import {
   type MarkerFs,
   type MemoryStoreLike,
   type MemoryWritesMode,
+  promptFragmentForTools,
   type ResolvedStateField,
   type ResolvedSubagent,
   type RouteDefinition,
@@ -2486,7 +2487,12 @@ async function prepareRouteExecutionForInvocation(
       bypassCache = true
     }
     stateFields = stateFields ? [...stateFields, ...capStateFields] : capStateFields
-    promptFragments = capPromptFragments
+    // Read from the final tool list, so the prompt never names a tool that the
+    // scope above withheld from this agent.
+    const toolNames = new Set(tools.map((t) => t.name))
+    promptFragments = capPromptFragments.flatMap(
+      (fragment) => promptFragmentForTools(fragment, toolNames) ?? [],
+    )
     streamTransformers = capStreamTransformers
 
     // Resolve and prepare children only after the guarded policy boundary has

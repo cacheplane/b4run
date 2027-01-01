@@ -45,6 +45,7 @@ export {
   wrapToolWithApproval,
   wrapToolWithConstraint,
 } from "./capabilities/permission-gate.js"
+export { promptFragmentForTools } from "./capabilities/prompt-fragment-tools.js"
 export type {
   AppliedContribution,
   ApplyResult,
