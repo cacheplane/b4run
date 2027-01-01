@@ -8,7 +8,8 @@ This project uses **B4.run**, a TypeScript-first meta-framework for building gra
   - `appDir`: route directory root; defaults to `src/app`.
   - `backends`: custom filesystem and exec backends for workspace tools.
   - `permissions`: mode plus allow/deny maps for tool and workspace gates.
-  - `checkpointer` and `threadsStore`: durable thread/checkpoint overrides.
+  - `runtimeStorage`: where a server saves threads, Runs and checkpoints; defaults to a local SQLite file.
+  - `checkpointer` and `threadsStore`: separate stores that do not move a server's threads. In-process `b4 run` saves to `checkpointer`.
   - `env`: local env file for `b4 dev` and `b4 verify`; defaults to `./.env`.
   - `toolOutput`: offload large tool results into `workspace/tool-outputs/`.
   - `summarization`: opt-in conversation summary hook for long threads.

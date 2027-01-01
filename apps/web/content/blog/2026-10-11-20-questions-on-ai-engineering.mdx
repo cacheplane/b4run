@@ -309,7 +309,7 @@ with PostgresSaver.from_conn_string(DATABASE_URL) as checkpointer:
 
 Forget the `thread_id` and every call is a brand-new conversation. I've lost an afternoon to that one.
 
-In B4.run, persistence is on by default. Local development uses SQLite files in `.b4/`, and `@b4run/postgres-storage` moves the checkpointer, the threads store and the permissions store onto one Postgres pool when you run more than one instance. Threads are created and resumed over the Agent Protocol, so the client holds a thread id and the server does the rest.
+In B4.run, persistence is on by default. Local development uses SQLite files in `.b4/`, and `@b4run/postgres-storage` moves them onto one Postgres pool when you run more than one instance. On the Node server, set [`runtimeStorage`](/docs/configuration#runtimestorage) for threads and checkpoints, and `permissions.store` for approvals. Threads are created and resumed over the Agent Protocol, so the client holds a thread id and the server does the rest.
 
 ### 6. How do you pause for a human?
 

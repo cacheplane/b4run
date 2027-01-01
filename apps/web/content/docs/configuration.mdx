@@ -295,6 +295,14 @@ before switching if you find unexpected history. Changing the factory
 does not migrate or merge data. Check the Agent's `run.b4.protocol` profile
 and read a known Thread after restarting.
 
+**A warning at startup.** If `checkpointer` or `threadsStore` is set and
+`runtimeStorage` isn't, `b4 dev`, `b4 start` and the built `server.mjs` print a
+warning with the path of the local SQLite file that holds new threads, and
+still start. [`b4 check`](/docs/cli#b4-check) reports the same thing from
+`b4.config.ts`. `b4 run` without `--url` uses `checkpointer`, so it prints
+nothing. To clear the warning, set `runtimeStorage`, or remove the setting if
+you meant to stay on local files.
+
 ### `checkpointer`
 
 ```ts
