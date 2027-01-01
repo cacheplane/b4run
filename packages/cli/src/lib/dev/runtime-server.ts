@@ -172,6 +172,11 @@ export interface StartRuntimeServerOptions {
 // Server factory - listener-only (no port binding)
 // ---------------------------------------------------------------------------
 
+/** Internal: how long close() waits for running work (default 30s). */
+interface DrainOptions {
+  readonly drainDeadlineMs?: number
+}
+
 export interface RuntimeRequestListener {
   readonly upgrade: ReturnType<typeof createNodeUpgrade>
   readonly listener: (req: IncomingMessage, res: ServerResponse) => void
@@ -185,7 +190,7 @@ export interface RuntimeRequestListener {
 }
 
 export async function createRuntimeRequestListener(
-  options: StartRuntimeServerOptions,
+  options: StartRuntimeServerOptions & DrainOptions,
 ): Promise<RuntimeRequestListener> {
   const core = await createRuntimeFetchHandler(options)
 
@@ -226,7 +231,7 @@ export async function createRuntimeRequestListener(
 // ---------------------------------------------------------------------------
 
 export async function startRuntimeServer(
-  options: StartRuntimeServerOptions,
+  options: StartRuntimeServerOptions & DrainOptions,
 ): Promise<RuntimeServer> {
   const {
     close: listenerClose,
@@ -269,7 +274,15 @@ export async function startRuntimeServer(
       // Abort + drain in-flight requests + clear the sandbox reaper + release
       // sandboxes - the single shutdown path shared with the in-process
       // listener. This is the only place that flips state.closed.
-      await Promise.all([listenerClose(), serverClosed])
+      // server.close() drops only the connections idle right now. One whose
+      // response ends during the drain would otherwise stay open for its whole
+      // keep-alive timeout and hold the shutdown up.
+      const sweep = setInterval(() => server.closeIdleConnections(), 25)
+      try {
+        await Promise.all([listenerClose(), serverClosed])
+      } finally {
+        clearInterval(sweep)
+      }
     },
     url: `http://${urlHost}:${(address as AddressInfo).port}`,
   }

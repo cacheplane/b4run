@@ -35,6 +35,26 @@ export class NativeToolError extends Error {
   }
 }
 
+/** True while the selected head is this Run's own park on client tool calls.
+ * That head waits for its answer and must not be retired as a stopped turn. */
+export function awaitsClientTools(row: RuntimeThreadRecord, runId: string): boolean {
+  const calls = row.protectedMetadata.nativeClientCalls as ParkedCalls | undefined
+  return calls?.sourceRunId === runId && calls.checkpointId === row.headCheckpointId
+}
+
+/** A Run that was resuming client tool calls when it stopped has consumed their
+ * answers. Its retired turn must not leave those calls waiting for another one. */
+export async function dropConsumedClientTools(tx: RuntimeTransaction): Promise<void> {
+  const row = await tx.thread.get()
+  if (!row?.protectedMetadata.nativeClientCalls) return
+  const { nativeClientCalls: _consumed, ...protectedMetadata } = row.protectedMetadata
+  await tx.thread.put({
+    ...row,
+    revision: row.revision + 1,
+    protectedMetadata,
+  })
+}
+
 // Resolve only server-issued, scope-bound calls. The scratch store is a
 // transactional projection of protected records, never an authority itself.
 export async function acceptClientTools(

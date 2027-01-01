@@ -157,7 +157,7 @@ export function stoppedTurnPreparation(
   authority: Omit<AdmissionServiceOptions, "failpoint">,
   stateFields: NonNullable<ProtocolServices["stateFields"]>,
 ): NonNullable<AdmissionServiceOptions["prepareStoppedTurn"]> {
-  return async (request, store, threadId, row) => {
+  return async (request, store, threadId, row, admission) => {
     const route = row.run.agent_id && options.registry.lookup(row.run.agent_id)
     if (
       !route ||
@@ -186,6 +186,7 @@ export function stoppedTurnPreparation(
     })
     return prepareStoppedCheckpointRebind({
       ...authority,
+      admission,
       request,
       store,
       runId,

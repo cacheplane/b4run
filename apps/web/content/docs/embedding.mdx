@@ -34,7 +34,7 @@ const runtime = await serveRuntime({
 console.log(`B4.run listening on ${runtime.url}`)
 ```
 
-`serveRuntime` defaults `installSignalHandlers` to `false`. If your host already coordinates several servers, keep signal handling there and call `await runtime.close()` in your own shutdown sequence. `b4 start` opts in. The generated Node `server.mjs` currently leaves it off.
+`serveRuntime` defaults `installSignalHandlers` to `false`. If your host already coordinates several servers, keep signal handling there and call `await runtime.close()` in your own shutdown sequence. `b4 start` and the generated Node `server.mjs` both opt in.
 
 ## Serve application routes beside the runtime
 

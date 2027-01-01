@@ -111,7 +111,7 @@ the exact Run is independently retained after a successor cleans its Thread.
 
 REST creation replaces completion intent; permission continuation preserves it.
 Automatic cleanup requires a trusted boot resource preparation capability,
-actual unwind, and native generation/head/intent/lease checks. It retains
+actual unwind or a recorded owner loss, and native generation/head/intent/lease checks. It retains
 independent protected Run/results for seven days and commits a durable owned
 provider teardown obligation. R8 must wire the real workspace association bridge;
 R11 still owns physical teardown retries and explicit deletion, and R12 owns
