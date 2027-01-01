@@ -87,7 +87,7 @@ describe("tool field descriptions in the provider request", () => {
     for (const name of ["OPENAI", "ANTHROPIC", "GOOGLE", "XAI", "GROQ", "MISTRAL", "OPENROUTER"])
       vi.stubEnv(`${name}_API_KEY`, "test-not-used")
     vi.stubEnv("OPENAI_BASE_URL", undefined)
-    vi.stubGlobal("fetch", async (input: RequestInfo | URL, init?: RequestInit) => {
+    vi.stubGlobal("fetch", async (input: string | URL | Request, init?: RequestInit) => {
       const request = new Request(input, init)
       const text = await request.text()
       if (text) bodies.push(JSON.parse(text))
