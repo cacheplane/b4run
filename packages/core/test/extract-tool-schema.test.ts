@@ -93,6 +93,114 @@ export default async function submitCandidate(input: {
     expect(result[0]?.parameters.properties.missing).toEqual({ type: "null" })
   })
 
+  describe("field comments", () => {
+    type Schema = {
+      description?: string
+      properties?: Record<string, Schema>
+      items?: Schema
+    }
+
+    /** Every described field, by dotted path. */
+    async function fieldDescriptions(source: string): Promise<Record<string, string>> {
+      const result = await extractSchemasFromSource(source)
+      const found: Record<string, string> = {}
+      const visit = (schema: Schema, path: string): void => {
+        if (schema.description !== undefined && path) found[path] = schema.description
+        for (const [name, field] of Object.entries(schema.properties ?? {})) {
+          visit(field, path ? `${path}.${name}` : name)
+        }
+        if (schema.items) visit(schema.items, `${path}[]`)
+      }
+      visit(result[0]?.parameters as Schema, "")
+      return found
+    }
+
+    const inline = (type: string) => `export default async (input: ${type}) => input`
+
+    test.each<[string, string, Record<string, string>]>([
+      [
+        "on the line of the opening brace, with the field",
+        `export default async function greet({ fullName }: { /** The person's full name */ fullName: string }) { return fullName }`,
+        { fullName: "The person's full name" },
+      ],
+      [
+        "on the line of the opening brace, above the field",
+        inline("{ /** A */\n  a: string\n}"),
+        { a: "A" },
+      ],
+      [
+        "before each field of a one-line type",
+        inline("{ /** A */ a: string; /** B */ readonly b?: number, /** C */ 'c': boolean }"),
+        { a: "A", b: "B", c: "C" },
+      ],
+      [
+        "before a second field on a later line",
+        inline("{\n  a: string; /** B */ b: number\n}"),
+        { b: "B" },
+      ],
+      [
+        "in nested objects and arrays",
+        inline("{ /** O */ o: { /** A */ a: string }; list: { /** B */ b: string }[] }"),
+        { o: "O", "o.a": "A", "list[].b": "B" },
+      ],
+      [
+        "in a one-line interface",
+        `interface Input { /** A */ a: string; /** B */ b: number }\n${inline("Input")}`,
+        { a: "A", b: "B" },
+      ],
+      [
+        "in a one-line type alias",
+        `type Input = { /** A */ a: string; /** B */ b: number }\n${inline("Input")}`,
+        { a: "A", b: "B" },
+      ],
+      [
+        "through a mapped type",
+        `type Input = { /** A */ a: string; /** B */ b: number }\n${inline('Partial<Pick<Input, "b">>')}`,
+        { b: "B" },
+      ],
+      [
+        "in an intersection",
+        inline("{ /** A */ a: string } & { /** B */ b: number }"),
+        { a: "A", b: "B" },
+      ],
+      [
+        "on both declarations of an intersected field",
+        inline("{\n  /** Own line */\n  a: string\n} & { /** Same line */ a: string }"),
+        { a: "Own line\nSame line" },
+      ],
+      [
+        "overriding an inherited comment",
+        `interface Base {\n  /** Base */\n  a: string\n}\ninterface Input extends Base { /** Own */ a: string }\n${inline("Input")}`,
+        { a: "Own" },
+      ],
+      [
+        "spanning lines, with tags left out",
+        inline("{ /**\n * First,\n * second.\n * @example x\n */ a: string }"),
+        { a: "First,\nsecond." },
+      ],
+      [
+        "closest to the field when there are several",
+        inline("{ /** Far */ /** Near */ a: string; /** Far */\n  /** Near */\n  b: string }"),
+        { a: "Near", b: "Near" },
+      ],
+    ])("reads a comment %s", async (_case, source, expected) => {
+      expect(await fieldDescriptions(source)).toEqual(expected)
+    })
+
+    test.each<[string, string]>([
+      ["a line comment above the field", "{\n  // A\n  a: string\n}"],
+      ["a line comment on the brace's line", "{ // A\n  a: string\n}"],
+      ["a plain block comment above the field", "{\n  /* A */\n  a: string\n}"],
+      ["a plain block comment on the field's line", "{ /* A */ a: string; /**/ b: string }"],
+      [
+        "a comment that ends the line of the field before",
+        "{\n  a: string /** A */\n  b: string; /** B */\n  c: string\n}",
+      ],
+    ])("ignores %s", async (_case, type) => {
+      expect(await fieldDescriptions(inline(type))).toEqual({})
+    })
+  })
+
   test("extracts full JSON Schema with JSDoc descriptions", async () => {
     const routeDir = join(tempDir, "route")
     writeToolFile(

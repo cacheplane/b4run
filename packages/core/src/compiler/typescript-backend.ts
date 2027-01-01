@@ -577,7 +577,7 @@ function resolveProperty(
   const declaration = property.valueDeclaration ?? property.declarations?.[0]
   const propertyType = checker.getTypeOfSymbolAtLocation(property, declaration ?? ({} as ts.Node))
   const optional = !!(property.flags & ts.SymbolFlags.Optional)
-  const description = ts.displayPartsToString(property.getDocumentationComment(checker)).trim()
+  const description = propertyDescription(property, checker)
 
   return {
     name: property.getName(),
@@ -595,7 +595,7 @@ function resolveRootParameterProperty(
 ): PropertyInfo {
   const propertyType = checker.getTypeOfSymbolAtLocation(property, sourceFile)
   const optional = !!(property.flags & ts.SymbolFlags.Optional)
-  const description = ts.displayPartsToString(property.getDocumentationComment(checker)).trim()
+  const description = propertyDescription(property, checker)
 
   return {
     name: property.getName(),
@@ -603,6 +603,60 @@ function resolveRootParameterProperty(
     optional,
     ...(description ? { description } : {}),
   }
+}
+
+/**
+ * TypeScript attaches a JSDoc comment to a field only when the comment starts its
+ * own line. One that shares a line with the `{` or the field before it counts as
+ * trailing that token, so `getDocumentationComment` never returns it.
+ */
+function propertyDescription(property: ts.Symbol, checker: ts.TypeChecker): string {
+  const attached = ts.displayPartsToString(property.getDocumentationComment(checker)).trim()
+  const declarations = property.declarations ?? []
+  const sameLine = declarations.map(sameLineJsDocText).filter((text) => text.length > 0)
+  if (sameLine.length === 0) return attached
+
+  // Without a comment of its own, `attached` is inherited from a base interface,
+  // and the field's same-line comment overrides it.
+  const hasOwnAttached = declarations.some(hasAttachedJsDoc)
+  return [...new Set([...(hasOwnAttached && attached ? [attached] : []), ...sameLine])].join("\n")
+}
+
+function hasAttachedJsDoc(declaration: ts.Declaration): boolean {
+  return ts.getJSDocCommentsAndTags(declaration).length > 0
+}
+
+function sameLineJsDocText(declaration: ts.Declaration): string {
+  if (hasAttachedJsDoc(declaration)) return ""
+
+  const sourceFile = declaration.getSourceFile()
+  const source = sourceFile.text
+  const comment = ts
+    .getTrailingCommentRanges(source, declaration.pos)
+    ?.map((range) => ({
+      end: range.end,
+      text: source.slice(range.pos, range.end),
+    }))
+    .filter(({ text }) => /^\/\*\*[^/]/.test(text))
+    .at(-1)
+  if (!comment) return ""
+
+  // After another field, a comment that ends its line is about that field, not this one.
+  const isFirstMember = source[declaration.pos - 1] === "{"
+  const gap = source.slice(comment.end, declaration.getStart(sourceFile))
+  if (!isFirstMember && /[\r\n]/.test(gap)) return ""
+
+  // Let TypeScript parse the comment, by putting it where it does attach.
+  const parsed = ts.createSourceFile(
+    "field.ts",
+    `interface Parsed {\n${comment.text}\nfield: unknown\n}`,
+    ts.ScriptTarget.Latest,
+    true,
+  )
+  const [statement] = parsed.statements
+  const field = statement && ts.isInterfaceDeclaration(statement) ? statement.members[0] : undefined
+  const jsDoc = field && ts.getJSDocCommentsAndTags(field).find(ts.isJSDoc)
+  return ts.getTextOfJSDocComment(jsDoc?.comment)?.trim() ?? ""
 }
 
 function resolvePropertyType(
