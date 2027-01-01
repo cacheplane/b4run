@@ -1,0 +1,453 @@
+{
+  "version": "0.15.19",
+  "observed": {
+    "models": {
+      "gpt-5.4-mini": {
+        "requests": [
+          {
+            "model": "gpt-5.4-mini",
+            "stream": true,
+            "tools": [
+              {
+                "type": "function",
+                "function": {
+                  "name": "listOrders",
+                  "description": "List every order a customer has placed.",
+                  "parameters": {
+                    "$schema": "https://json-schema.org/draft/2020-12/schema",
+                    "type": "object",
+                    "properties": { "customer": { "type": "string" } },
+                    "required": ["customer"],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              {
+                "type": "function",
+                "function": {
+                  "name": "lookupOrder",
+                  "description": "Look up one order by its id.",
+                  "parameters": {
+                    "$schema": "https://json-schema.org/draft/2020-12/schema",
+                    "type": "object",
+                    "properties": { "orderId": { "type": "string" } },
+                    "required": ["orderId"],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              {
+                "type": "function",
+                "function": {
+                  "name": "refundOrder",
+                  "description": "Refund an order in full.",
+                  "parameters": {
+                    "$schema": "https://json-schema.org/draft/2020-12/schema",
+                    "type": "object",
+                    "properties": { "orderId": { "type": "string" } },
+                    "required": ["orderId"],
+                    "additionalProperties": false
+                  }
+                }
+              }
+            ],
+            "stream_options": { "include_usage": true },
+            "messages": [
+              {
+                "role": "developer",
+                "content": "You help the support team with customer orders. Keep your answers short."
+              },
+              { "role": "user", "content": "Refund order 1042" }
+            ]
+          },
+          {
+            "model": "gpt-5.4-mini",
+            "stream": true,
+            "tools": [
+              {
+                "type": "function",
+                "function": {
+                  "name": "listOrders",
+                  "description": "List every order a customer has placed.",
+                  "parameters": {
+                    "$schema": "https://json-schema.org/draft/2020-12/schema",
+                    "type": "object",
+                    "properties": { "customer": { "type": "string" } },
+                    "required": ["customer"],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              {
+                "type": "function",
+                "function": {
+                  "name": "lookupOrder",
+                  "description": "Look up one order by its id.",
+                  "parameters": {
+                    "$schema": "https://json-schema.org/draft/2020-12/schema",
+                    "type": "object",
+                    "properties": { "orderId": { "type": "string" } },
+                    "required": ["orderId"],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              {
+                "type": "function",
+                "function": {
+                  "name": "refundOrder",
+                  "description": "Refund an order in full.",
+                  "parameters": {
+                    "$schema": "https://json-schema.org/draft/2020-12/schema",
+                    "type": "object",
+                    "properties": { "orderId": { "type": "string" } },
+                    "required": ["orderId"],
+                    "additionalProperties": false
+                  }
+                }
+              }
+            ],
+            "stream_options": { "include_usage": true },
+            "messages": [
+              {
+                "role": "developer",
+                "content": "You help the support team with customer orders. Keep your answers short."
+              },
+              { "role": "user", "content": "Refund order 1042" },
+              {
+                "role": "assistant",
+                "content": "",
+                "name": "model",
+                "tool_calls": [
+                  {
+                    "id": "call_lookupOrder_0_0",
+                    "type": "function",
+                    "function": { "name": "lookupOrder", "arguments": "{\"orderId\":\"1042\"}" }
+                  }
+                ]
+              },
+              {
+                "role": "tool",
+                "content": "{\"orderId\":\"1042\",\"status\":\"delivered\",\"totalUsd\":48}",
+                "name": "lookupOrder",
+                "tool_call_id": "call_lookupOrder_0_0"
+              }
+            ]
+          }
+        ],
+        "returned": ["lookupOrder"],
+        "waiting": [
+          {
+            "kind": "tool",
+            "detail": {
+              "toolName": "refundOrder",
+              "argsPreview": "{\"orderId\":\"1042\"}",
+              "suggestedPattern": "refundOrder"
+            }
+          }
+        ],
+        "finalMessage": ""
+      },
+      "gpt-5.4": {
+        "requests": [
+          {
+            "model": "gpt-5.4",
+            "stream": true,
+            "tools": [
+              {
+                "type": "function",
+                "function": {
+                  "name": "listOrders",
+                  "description": "List every order a customer has placed.",
+                  "parameters": {
+                    "$schema": "https://json-schema.org/draft/2020-12/schema",
+                    "type": "object",
+                    "properties": { "customer": { "type": "string" } },
+                    "required": ["customer"],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              {
+                "type": "function",
+                "function": {
+                  "name": "lookupOrder",
+                  "description": "Look up one order by its id.",
+                  "parameters": {
+                    "$schema": "https://json-schema.org/draft/2020-12/schema",
+                    "type": "object",
+                    "properties": { "orderId": { "type": "string" } },
+                    "required": ["orderId"],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              {
+                "type": "function",
+                "function": {
+                  "name": "refundOrder",
+                  "description": "Refund an order in full.",
+                  "parameters": {
+                    "$schema": "https://json-schema.org/draft/2020-12/schema",
+                    "type": "object",
+                    "properties": { "orderId": { "type": "string" } },
+                    "required": ["orderId"],
+                    "additionalProperties": false
+                  }
+                }
+              }
+            ],
+            "stream_options": { "include_usage": true },
+            "messages": [
+              {
+                "role": "developer",
+                "content": "You help the support team with customer orders. Keep your answers short."
+              },
+              { "role": "user", "content": "Refund order 1042" }
+            ]
+          },
+          {
+            "model": "gpt-5.4",
+            "stream": true,
+            "tools": [
+              {
+                "type": "function",
+                "function": {
+                  "name": "listOrders",
+                  "description": "List every order a customer has placed.",
+                  "parameters": {
+                    "$schema": "https://json-schema.org/draft/2020-12/schema",
+                    "type": "object",
+                    "properties": { "customer": { "type": "string" } },
+                    "required": ["customer"],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              {
+                "type": "function",
+                "function": {
+                  "name": "lookupOrder",
+                  "description": "Look up one order by its id.",
+                  "parameters": {
+                    "$schema": "https://json-schema.org/draft/2020-12/schema",
+                    "type": "object",
+                    "properties": { "orderId": { "type": "string" } },
+                    "required": ["orderId"],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              {
+                "type": "function",
+                "function": {
+                  "name": "refundOrder",
+                  "description": "Refund an order in full.",
+                  "parameters": {
+                    "$schema": "https://json-schema.org/draft/2020-12/schema",
+                    "type": "object",
+                    "properties": { "orderId": { "type": "string" } },
+                    "required": ["orderId"],
+                    "additionalProperties": false
+                  }
+                }
+              }
+            ],
+            "stream_options": { "include_usage": true },
+            "messages": [
+              {
+                "role": "developer",
+                "content": "You help the support team with customer orders. Keep your answers short."
+              },
+              { "role": "user", "content": "Refund order 1042" },
+              {
+                "role": "assistant",
+                "content": "",
+                "name": "model",
+                "tool_calls": [
+                  {
+                    "id": "call_lookupOrder_0_0",
+                    "type": "function",
+                    "function": { "name": "lookupOrder", "arguments": "{\"orderId\":\"1042\"}" }
+                  }
+                ]
+              },
+              {
+                "role": "tool",
+                "content": "{\"orderId\":\"1042\",\"status\":\"delivered\",\"totalUsd\":48}",
+                "name": "lookupOrder",
+                "tool_call_id": "call_lookupOrder_0_0"
+              }
+            ]
+          }
+        ],
+        "returned": ["lookupOrder"],
+        "waiting": [
+          {
+            "kind": "tool",
+            "detail": {
+              "toolName": "refundOrder",
+              "argsPreview": "{\"orderId\":\"1042\"}",
+              "suggestedPattern": "refundOrder"
+            }
+          }
+        ],
+        "finalMessage": ""
+      }
+    },
+    "list": {
+      "inline": {
+        "finalMessage": "Order 1042 was delivered.",
+        "requests": [
+          {
+            "chars": 4331,
+            "messages": [{ "role": "developer", "chars": 72 }, { "role": "user", "chars": 41 }]
+          },
+          {
+            "chars": 55554,
+            "messages": [
+              { "role": "developer", "chars": 72 },
+              { "role": "user", "chars": 41 },
+              { "role": "assistant", "chars": 0 },
+              { "role": "tool", "chars": 42586 }
+            ]
+          },
+          {
+            "chars": 55860,
+            "messages": [
+              { "role": "developer", "chars": 72 },
+              { "role": "user", "chars": 41 },
+              { "role": "assistant", "chars": 0 },
+              { "role": "tool", "chars": 42586 },
+              { "role": "assistant", "chars": 0 },
+              { "role": "tool", "chars": 53 }
+            ]
+          }
+        ],
+        "result": "[{\"orderId\":\"1001\",\"customer\":\"Ada\",\"status\":\"returned\",\"totalUsd\":20},{\"orderId\":\"1002\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":27},{\"orderId\":\"1003\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":34},{\"orderId\":\"1004\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":41},{\"orderId\":\"1005\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":48},{\"orderId\":\"1006\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":55},{\"orderId\":\"1007\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":62},{\"orderId\":\"1008\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":69},{\"orderId\":\"1009\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":76},{\"orderId\":\"1010\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":20},{\"orderId\":\"1011\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":27},{\"orderId\":\"1012\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":34},{\"orderId\":\"1013\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":41},{\"orderId\":\"1014\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":48},{\"orderId\":\"1015\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":55},{\"orderId\":\"1016\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":62},{\"orderId\":\"1017\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":69},{\"orderId\":\"1018\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":76},{\"orderId\":\"1019\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":20},{\"orderId\":\"1020\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":27},{\"orderId\":\"1021\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":34},{\"orderId\":\"1022\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":41},{\"orderId\":\"1023\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":48},{\"orderId\":\"1024\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":55},{\"orderId\":\"1025\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":62},{\"orderId\":\"1026\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":69},{\"orderId\":\"1027\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":76},{\"orderId\":\"1028\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":20},{\"orderId\":\"1029\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":27},{\"orderId\":\"1030\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":34},{\"orderId\":\"1031\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":41},{\"orderId\":\"1032\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":48},{\"orderId\":\"1033\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":55},{\"orderId\":\"1034\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":62},{\"orderId\":\"1035\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":69},{\"orderId\":\"1036\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":76},{\"orderId\":\"1037\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":20},{\"orderId\":\"1038\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":27},{\"orderId\":\"1039\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":34},{\"orderId\":\"1040\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":41},{\"orderId\":\"1041\",\"customer\":\"Ada\",\"status\":\"returned\",\"totalUsd\":48},{\"orderId\":\"1042\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":55},{\"orderId\":\"1043\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":62},{\"orderId\":\"1044\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":69},{\"orderId\":\"1045\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":76},{\"orderId\":\"1046\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":20},{\"orderId\":\"1047\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":27},{\"orderId\":\"1048\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":34},{\"orderId\":\"1049\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":41},{\"orderId\":\"1050\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":48},{\"orderId\":\"1051\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":55},{\"orderId\":\"1052\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":62},{\"orderId\":\"1053\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":69},{\"orderId\":\"1054\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":76},{\"orderId\":\"1055\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":20},{\"orderId\":\"1056\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":27},{\"orderId\":\"1057\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":34},{\"orderId\":\"1058\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":41},{\"orderId\":\"1059\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":48},{\"orderId\":\"1060\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":55},{\"orderId\":\"1061\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":62},{\"orderId\":\"1062\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":69},{\"orderId\":\"1063\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":76},{\"orderId\":\"1064\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":20},{\"orderId\":\"1065\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":27},{\"orderId\":\"1066\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":34},{\"orderId\":\"1067\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":41},{\"orderId\":\"1068\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":48},{\"orderId\":\"1069\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":55},{\"orderId\":\"1070\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":62},{\"orderId\":\"1071\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":69},{\"orderId\":\"1072\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":76},{\"orderId\":\"1073\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":20},{\"orderId\":\"1074\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":27},{\"orderId\":\"1075\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":34},{\"orderId\":\"1076\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":41},{\"orderId\":\"1077\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":48},{\"orderId\":\"1078\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":55},{\"orderId\":\"1079\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":62},{\"orderId\":\"1080\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":69},{\"orderId\":\"1081\",\"customer\":\"Ada\",\"status\":\"returned\",\"totalUsd\":76},{\"orderId\":\"1082\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":20},{\"orderId\":\"1083\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":27},{\"orderId\":\"1084\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":34},{\"orderId\":\"1085\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":41},{\"orderId\":\"1086\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":48},{\"orderId\":\"1087\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":55},{\"orderId\":\"1088\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":62},{\"orderId\":\"1089\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":69},{\"orderId\":\"1090\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":76},{\"orderId\":\"1091\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":20},{\"orderId\":\"1092\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":27},{\"orderId\":\"1093\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":34},{\"orderId\":\"1094\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":41},{\"orderId\":\"1095\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":48},{\"orderId\":\"1096\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":55},{\"orderId\":\"1097\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":62},{\"orderId\":\"1098\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":69},{\"orderId\":\"1099\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":76},{\"orderId\":\"1100\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":20},{\"orderId\":\"1101\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":27},{\"orderId\":\"1102\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":34},{\"orderId\":\"1103\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":41},{\"orderId\":\"1104\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":48},{\"orderId\":\"1105\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":55},{\"orderId\":\"1106\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":62},{\"orderId\":\"1107\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":69},{\"orderId\":\"1108\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":76},{\"orderId\":\"1109\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":20},{\"orderId\":\"1110\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":27},{\"orderId\":\"1111\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":34},{\"orderId\":\"1112\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":41},{\"orderId\":\"1113\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":48},{\"orderId\":\"1114\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":55},{\"orderId\":\"1115\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":62},{\"orderId\":\"1116\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":69},{\"orderId\":\"1117\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":76},{\"orderId\":\"1118\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":20},{\"orderId\":\"1119\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":27},{\"orderId\":\"1120\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":34},{\"orderId\":\"1121\",\"customer\":\"Ada\",\"status\":\"returned\",\"totalUsd\":41},{\"orderId\":\"1122\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":48},{\"orderId\":\"1123\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":55},{\"orderId\":\"1124\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":62},{\"orderId\":\"1125\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":69},{\"orderId\":\"1126\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":76},{\"orderId\":\"1127\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":20},{\"orderId\":\"1128\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":27},{\"orderId\":\"1129\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":34},{\"orderId\":\"1130\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":41},{\"orderId\":\"1131\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":48},{\"orderId\":\"1132\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":55},{\"orderId\":\"1133\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":62},{\"orderId\":\"1134\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":69},{\"orderId\":\"1135\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":76},{\"orderId\":\"1136\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":20},{\"orderId\":\"1137\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":27},{\"orderId\":\"1138\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":34},{\"orderId\":\"1139\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":41},{\"orderId\":\"1140\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":48},{\"orderId\":\"1141\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":55},{\"orderId\":\"1142\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":62},{\"orderId\":\"1143\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":69},{\"orderId\":\"1144\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":76},{\"orderId\":\"1145\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":20},{\"orderId\":\"1146\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":27},{\"orderId\":\"1147\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":34},{\"orderId\":\"1148\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":41},{\"orderId\":\"1149\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":48},{\"orderId\":\"1150\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":55},{\"orderId\":\"1151\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":62},{\"orderId\":\"1152\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":69},{\"orderId\":\"1153\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":76},{\"orderId\":\"1154\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":20},{\"orderId\":\"1155\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":27},{\"orderId\":\"1156\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":34},{\"orderId\":\"1157\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":41},{\"orderId\":\"1158\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":48},{\"orderId\":\"1159\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":55},{\"orderId\":\"1160\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":62},{\"orderId\":\"1161\",\"customer\":\"Ada\",\"status\":\"returned\",\"totalUsd\":69},{\"orderId\":\"1162\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":76},{\"orderId\":\"1163\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":20},{\"orderId\":\"1164\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":27},{\"orderId\":\"1165\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":34},{\"orderId\":\"1166\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":41},{\"orderId\":\"1167\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":48},{\"orderId\":\"1168\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":55},{\"orderId\":\"1169\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":62},{\"orderId\":\"1170\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":69},{\"orderId\":\"1171\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":76},{\"orderId\":\"1172\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":20},{\"orderId\":\"1173\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":27},{\"orderId\":\"1174\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":34},{\"orderId\":\"1175\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":41},{\"orderId\":\"1176\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":48},{\"orderId\":\"1177\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":55},{\"orderId\":\"1178\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":62},{\"orderId\":\"1179\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":69},{\"orderId\":\"1180\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":76},{\"orderId\":\"1181\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":20},{\"orderId\":\"1182\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":27},{\"orderId\":\"1183\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":34},{\"orderId\":\"1184\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":41},{\"orderId\":\"1185\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":48},{\"orderId\":\"1186\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":55},{\"orderId\":\"1187\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":62},{\"orderId\":\"1188\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":69},{\"orderId\":\"1189\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":76},{\"orderId\":\"1190\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":20},{\"orderId\":\"1191\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":27},{\"orderId\":\"1192\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":34},{\"orderId\":\"1193\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":41},{\"orderId\":\"1194\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":48},{\"orderId\":\"1195\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":55},{\"orderId\":\"1196\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":62},{\"orderId\":\"1197\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":69},{\"orderId\":\"1198\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":76},{\"orderId\":\"1199\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":20},{\"orderId\":\"1200\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":27},{\"orderId\":\"1201\",\"customer\":\"Ada\",\"status\":\"returned\",\"totalUsd\":34},{\"orderId\":\"1202\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":41},{\"orderId\":\"1203\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":48},{\"orderId\":\"1204\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":55},{\"orderId\":\"1205\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":62},{\"orderId\":\"1206\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":69},{\"orderId\":\"1207\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":76},{\"orderId\":\"1208\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":20},{\"orderId\":\"1209\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":27},{\"orderId\":\"1210\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":34},{\"orderId\":\"1211\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":41},{\"orderId\":\"1212\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":48},{\"orderId\":\"1213\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":55},{\"orderId\":\"1214\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":62},{\"orderId\":\"1215\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":69},{\"orderId\":\"1216\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":76},{\"orderId\":\"1217\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":20},{\"orderId\":\"1218\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":27},{\"orderId\":\"1219\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":34},{\"orderId\":\"1220\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":41},{\"orderId\":\"1221\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":48},{\"orderId\":\"1222\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":55},{\"orderId\":\"1223\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":62},{\"orderId\":\"1224\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":69},{\"orderId\":\"1225\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":76},{\"orderId\":\"1226\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":20},{\"orderId\":\"1227\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":27},{\"orderId\":\"1228\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":34},{\"orderId\":\"1229\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":41},{\"orderId\":\"1230\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":48},{\"orderId\":\"1231\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":55},{\"orderId\":\"1232\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":62},{\"orderId\":\"1233\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":69},{\"orderId\":\"1234\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":76},{\"orderId\":\"1235\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":20},{\"orderId\":\"1236\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":27},{\"orderId\":\"1237\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":34},{\"orderId\":\"1238\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":41},{\"orderId\":\"1239\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":48},{\"orderId\":\"1240\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":55},{\"orderId\":\"1241\",\"customer\":\"Ada\",\"status\":\"returned\",\"totalUsd\":62},{\"orderId\":\"1242\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":69},{\"orderId\":\"1243\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":76},{\"orderId\":\"1244\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":20},{\"orderId\":\"1245\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":27},{\"orderId\":\"1246\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":34},{\"orderId\":\"1247\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":41},{\"orderId\":\"1248\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":48},{\"orderId\":\"1249\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":55},{\"orderId\":\"1250\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":62},{\"orderId\":\"1251\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":69},{\"orderId\":\"1252\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":76},{\"orderId\":\"1253\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":20},{\"orderId\":\"1254\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":27},{\"orderId\":\"1255\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":34},{\"orderId\":\"1256\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":41},{\"orderId\":\"1257\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":48},{\"orderId\":\"1258\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":55},{\"orderId\":\"1259\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":62},{\"orderId\":\"1260\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":69},{\"orderId\":\"1261\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":76},{\"orderId\":\"1262\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":20},{\"orderId\":\"1263\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":27},{\"orderId\":\"1264\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":34},{\"orderId\":\"1265\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":41},{\"orderId\":\"1266\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":48},{\"orderId\":\"1267\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":55},{\"orderId\":\"1268\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":62},{\"orderId\":\"1269\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":69},{\"orderId\":\"1270\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":76},{\"orderId\":\"1271\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":20},{\"orderId\":\"1272\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":27},{\"orderId\":\"1273\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":34},{\"orderId\":\"1274\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":41},{\"orderId\":\"1275\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":48},{\"orderId\":\"1276\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":55},{\"orderId\":\"1277\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":62},{\"orderId\":\"1278\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":69},{\"orderId\":\"1279\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":76},{\"orderId\":\"1280\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":20},{\"orderId\":\"1281\",\"customer\":\"Ada\",\"status\":\"returned\",\"totalUsd\":27},{\"orderId\":\"1282\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":34},{\"orderId\":\"1283\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":41},{\"orderId\":\"1284\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":48},{\"orderId\":\"1285\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":55},{\"orderId\":\"1286\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":62},{\"orderId\":\"1287\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":69},{\"orderId\":\"1288\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":76},{\"orderId\":\"1289\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":20},{\"orderId\":\"1290\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":27},{\"orderId\":\"1291\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":34},{\"orderId\":\"1292\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":41},{\"orderId\":\"1293\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":48},{\"orderId\":\"1294\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":55},{\"orderId\":\"1295\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":62},{\"orderId\":\"1296\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":69},{\"orderId\":\"1297\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":76},{\"orderId\":\"1298\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":20},{\"orderId\":\"1299\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":27},{\"orderId\":\"1300\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":34},{\"orderId\":\"1301\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":41},{\"orderId\":\"1302\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":48},{\"orderId\":\"1303\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":55},{\"orderId\":\"1304\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":62},{\"orderId\":\"1305\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":69},{\"orderId\":\"1306\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":76},{\"orderId\":\"1307\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":20},{\"orderId\":\"1308\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":27},{\"orderId\":\"1309\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":34},{\"orderId\":\"1310\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":41},{\"orderId\":\"1311\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":48},{\"orderId\":\"1312\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":55},{\"orderId\":\"1313\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":62},{\"orderId\":\"1314\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":69},{\"orderId\":\"1315\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":76},{\"orderId\":\"1316\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":20},{\"orderId\":\"1317\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":27},{\"orderId\":\"1318\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":34},{\"orderId\":\"1319\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":41},{\"orderId\":\"1320\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":48},{\"orderId\":\"1321\",\"customer\":\"Ada\",\"status\":\"returned\",\"totalUsd\":55},{\"orderId\":\"1322\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":62},{\"orderId\":\"1323\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":69},{\"orderId\":\"1324\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":76},{\"orderId\":\"1325\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":20},{\"orderId\":\"1326\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":27},{\"orderId\":\"1327\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":34},{\"orderId\":\"1328\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":41},{\"orderId\":\"1329\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":48},{\"orderId\":\"1330\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":55},{\"orderId\":\"1331\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":62},{\"orderId\":\"1332\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":69},{\"orderId\":\"1333\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":76},{\"orderId\":\"1334\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":20},{\"orderId\":\"1335\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":27},{\"orderId\":\"1336\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":34},{\"orderId\":\"1337\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":41},{\"orderId\":\"1338\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":48},{\"orderId\":\"1339\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":55},{\"orderId\":\"1340\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":62},{\"orderId\":\"1341\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":69},{\"orderId\":\"1342\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":76},{\"orderId\":\"1343\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":20},{\"orderId\":\"1344\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":27},{\"orderId\":\"1345\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":34},{\"orderId\":\"1346\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":41},{\"orderId\":\"1347\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":48},{\"orderId\":\"1348\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":55},{\"orderId\":\"1349\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":62},{\"orderId\":\"1350\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":69},{\"orderId\":\"1351\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":76},{\"orderId\":\"1352\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":20},{\"orderId\":\"1353\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":27},{\"orderId\":\"1354\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":34},{\"orderId\":\"1355\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":41},{\"orderId\":\"1356\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":48},{\"orderId\":\"1357\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":55},{\"orderId\":\"1358\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":62},{\"orderId\":\"1359\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":69},{\"orderId\":\"1360\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":76},{\"orderId\":\"1361\",\"customer\":\"Ada\",\"status\":\"returned\",\"totalUsd\":20},{\"orderId\":\"1362\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":27},{\"orderId\":\"1363\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":34},{\"orderId\":\"1364\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":41},{\"orderId\":\"1365\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":48},{\"orderId\":\"1366\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":55},{\"orderId\":\"1367\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":62},{\"orderId\":\"1368\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":69},{\"orderId\":\"1369\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":76},{\"orderId\":\"1370\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":20},{\"orderId\":\"1371\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":27},{\"orderId\":\"1372\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":34},{\"orderId\":\"1373\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":41},{\"orderId\":\"1374\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":48},{\"orderId\":\"1375\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":55},{\"orderId\":\"1376\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":62},{\"orderId\":\"1377\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":69},{\"orderId\":\"1378\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":76},{\"orderId\":\"1379\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":20},{\"orderId\":\"1380\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":27},{\"orderId\":\"1381\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":34},{\"orderId\":\"1382\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":41},{\"orderId\":\"1383\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":48},{\"orderId\":\"1384\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":55},{\"orderId\":\"1385\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":62},{\"orderId\":\"1386\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":69},{\"orderId\":\"1387\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":76},{\"orderId\":\"1388\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":20},{\"orderId\":\"1389\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":27},{\"orderId\":\"1390\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":34},{\"orderId\":\"1391\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":41},{\"orderId\":\"1392\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":48},{\"orderId\":\"1393\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":55},{\"orderId\":\"1394\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":62},{\"orderId\":\"1395\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":69},{\"orderId\":\"1396\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":76},{\"orderId\":\"1397\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":20},{\"orderId\":\"1398\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":27},{\"orderId\":\"1399\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":34},{\"orderId\":\"1400\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":41},{\"orderId\":\"1401\",\"customer\":\"Ada\",\"status\":\"returned\",\"totalUsd\":48},{\"orderId\":\"1402\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":55},{\"orderId\":\"1403\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":62},{\"orderId\":\"1404\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":69},{\"orderId\":\"1405\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":76},{\"orderId\":\"1406\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":20},{\"orderId\":\"1407\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":27},{\"orderId\":\"1408\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":34},{\"orderId\":\"1409\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":41},{\"orderId\":\"1410\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":48},{\"orderId\":\"1411\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":55},{\"orderId\":\"1412\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":62},{\"orderId\":\"1413\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":69},{\"orderId\":\"1414\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":76},{\"orderId\":\"1415\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":20},{\"orderId\":\"1416\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":27},{\"orderId\":\"1417\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":34},{\"orderId\":\"1418\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":41},{\"orderId\":\"1419\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":48},{\"orderId\":\"1420\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":55},{\"orderId\":\"1421\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":62},{\"orderId\":\"1422\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":69},{\"orderId\":\"1423\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":76},{\"orderId\":\"1424\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":20},{\"orderId\":\"1425\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":27},{\"orderId\":\"1426\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":34},{\"orderId\":\"1427\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":41},{\"orderId\":\"1428\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":48},{\"orderId\":\"1429\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":55},{\"orderId\":\"1430\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":62},{\"orderId\":\"1431\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":69},{\"orderId\":\"1432\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":76},{\"orderId\":\"1433\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":20},{\"orderId\":\"1434\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":27},{\"orderId\":\"1435\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":34},{\"orderId\":\"1436\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":41},{\"orderId\":\"1437\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":48},{\"orderId\":\"1438\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":55},{\"orderId\":\"1439\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":62},{\"orderId\":\"1440\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":69},{\"orderId\":\"1441\",\"customer\":\"Ada\",\"status\":\"returned\",\"totalUsd\":76},{\"orderId\":\"1442\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":20},{\"orderId\":\"1443\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":27},{\"orderId\":\"1444\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":34},{\"orderId\":\"1445\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":41},{\"orderId\":\"1446\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":48},{\"orderId\":\"1447\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":55},{\"orderId\":\"1448\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":62},{\"orderId\":\"1449\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":69},{\"orderId\":\"1450\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":76},{\"orderId\":\"1451\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":20},{\"orderId\":\"1452\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":27},{\"orderId\":\"1453\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":34},{\"orderId\":\"1454\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":41},{\"orderId\":\"1455\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":48},{\"orderId\":\"1456\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":55},{\"orderId\":\"1457\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":62},{\"orderId\":\"1458\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":69},{\"orderId\":\"1459\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":76},{\"orderId\":\"1460\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":20},{\"orderId\":\"1461\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":27},{\"orderId\":\"1462\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":34},{\"orderId\":\"1463\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":41},{\"orderId\":\"1464\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":48},{\"orderId\":\"1465\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":55},{\"orderId\":\"1466\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":62},{\"orderId\":\"1467\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":69},{\"orderId\":\"1468\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":76},{\"orderId\":\"1469\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":20},{\"orderId\":\"1470\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":27},{\"orderId\":\"1471\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":34},{\"orderId\":\"1472\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":41},{\"orderId\":\"1473\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":48},{\"orderId\":\"1474\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":55},{\"orderId\":\"1475\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":62},{\"orderId\":\"1476\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":69},{\"orderId\":\"1477\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":76},{\"orderId\":\"1478\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":20},{\"orderId\":\"1479\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":27},{\"orderId\":\"1480\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":34},{\"orderId\":\"1481\",\"customer\":\"Ada\",\"status\":\"returned\",\"totalUsd\":41},{\"orderId\":\"1482\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":48},{\"orderId\":\"1483\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":55},{\"orderId\":\"1484\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":62},{\"orderId\":\"1485\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":69},{\"orderId\":\"1486\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":76},{\"orderId\":\"1487\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":20},{\"orderId\":\"1488\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":27},{\"orderId\":\"1489\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":34},{\"orderId\":\"1490\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":41},{\"orderId\":\"1491\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":48},{\"orderId\":\"1492\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":55},{\"orderId\":\"1493\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":62},{\"orderId\":\"1494\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":69},{\"orderId\":\"1495\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":76},{\"orderId\":\"1496\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":20},{\"orderId\":\"1497\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":27},{\"orderId\":\"1498\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":34},{\"orderId\":\"1499\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":41},{\"orderId\":\"1500\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":48},{\"orderId\":\"1501\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":55},{\"orderId\":\"1502\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":62},{\"orderId\":\"1503\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":69},{\"orderId\":\"1504\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":76},{\"orderId\":\"1505\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":20},{\"orderId\":\"1506\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":27},{\"orderId\":\"1507\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":34},{\"orderId\":\"1508\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":41},{\"orderId\":\"1509\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":48},{\"orderId\":\"1510\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":55},{\"orderId\":\"1511\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":62},{\"orderId\":\"1512\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":69},{\"orderId\":\"1513\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":76},{\"orderId\":\"1514\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":20},{\"orderId\":\"1515\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":27},{\"orderId\":\"1516\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":34},{\"orderId\":\"1517\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":41},{\"orderId\":\"1518\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":48},{\"orderId\":\"1519\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":55},{\"orderId\":\"1520\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":62},{\"orderId\":\"1521\",\"customer\":\"Ada\",\"status\":\"returned\",\"totalUsd\":69},{\"orderId\":\"1522\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":76},{\"orderId\":\"1523\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":20},{\"orderId\":\"1524\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":27},{\"orderId\":\"1525\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":34},{\"orderId\":\"1526\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":41},{\"orderId\":\"1527\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":48},{\"orderId\":\"1528\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":55},{\"orderId\":\"1529\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":62},{\"orderId\":\"1530\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":69},{\"orderId\":\"1531\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":76},{\"orderId\":\"1532\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":20},{\"orderId\":\"1533\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":27},{\"orderId\":\"1534\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":34},{\"orderId\":\"1535\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":41},{\"orderId\":\"1536\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":48},{\"orderId\":\"1537\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":55},{\"orderId\":\"1538\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":62},{\"orderId\":\"1539\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":69},{\"orderId\":\"1540\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":76},{\"orderId\":\"1541\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":20},{\"orderId\":\"1542\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":27},{\"orderId\":\"1543\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":34},{\"orderId\":\"1544\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":41},{\"orderId\":\"1545\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":48},{\"orderId\":\"1546\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":55},{\"orderId\":\"1547\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":62},{\"orderId\":\"1548\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":69},{\"orderId\":\"1549\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":76},{\"orderId\":\"1550\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":20},{\"orderId\":\"1551\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":27},{\"orderId\":\"1552\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":34},{\"orderId\":\"1553\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":41},{\"orderId\":\"1554\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":48},{\"orderId\":\"1555\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":55},{\"orderId\":\"1556\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":62},{\"orderId\":\"1557\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":69},{\"orderId\":\"1558\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":76},{\"orderId\":\"1559\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":20},{\"orderId\":\"1560\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":27},{\"orderId\":\"1561\",\"customer\":\"Ada\",\"status\":\"returned\",\"totalUsd\":34},{\"orderId\":\"1562\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":41},{\"orderId\":\"1563\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":48},{\"orderId\":\"1564\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":55},{\"orderId\":\"1565\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":62},{\"orderId\":\"1566\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":69},{\"orderId\":\"1567\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":76},{\"orderId\":\"1568\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":20},{\"orderId\":\"1569\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":27},{\"orderId\":\"1570\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":34},{\"orderId\":\"1571\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":41},{\"orderId\":\"1572\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":48},{\"orderId\":\"1573\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":55},{\"orderId\":\"1574\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":62},{\"orderId\":\"1575\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":69},{\"orderId\":\"1576\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":76},{\"orderId\":\"1577\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":20},{\"orderId\":\"1578\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":27},{\"orderId\":\"1579\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":34},{\"orderId\":\"1580\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":41},{\"orderId\":\"1581\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":48},{\"orderId\":\"1582\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":55},{\"orderId\":\"1583\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":62},{\"orderId\":\"1584\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":69},{\"orderId\":\"1585\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":76},{\"orderId\":\"1586\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":20},{\"orderId\":\"1587\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":27},{\"orderId\":\"1588\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":34},{\"orderId\":\"1589\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":41},{\"orderId\":\"1590\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":48},{\"orderId\":\"1591\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":55},{\"orderId\":\"1592\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":62},{\"orderId\":\"1593\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":69},{\"orderId\":\"1594\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":76},{\"orderId\":\"1595\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":20},{\"orderId\":\"1596\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":27},{\"orderId\":\"1597\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":34},{\"orderId\":\"1598\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":41},{\"orderId\":\"1599\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":48},{\"orderId\":\"1600\",\"customer\":\"Ada\",\"status\":\"delivered\",\"totalUsd\":55}]"
+      },
+      "offloaded": {
+        "finalMessage": "Order 1042 was delivered.",
+        "requests": [
+          {
+            "chars": 4331,
+            "messages": [{ "role": "developer", "chars": 72 }, { "role": "user", "chars": 41 }]
+          },
+          {
+            "chars": 4969,
+            "messages": [
+              { "role": "developer", "chars": 72 },
+              { "role": "user", "chars": 41 },
+              { "role": "assistant", "chars": 0 },
+              { "role": "tool", "chars": 366 }
+            ]
+          },
+          {
+            "chars": 5275,
+            "messages": [
+              { "role": "developer", "chars": 72 },
+              { "role": "user", "chars": 41 },
+              { "role": "assistant", "chars": 0 },
+              { "role": "tool", "chars": 366 },
+              { "role": "assistant", "chars": 0 },
+              { "role": "tool", "chars": 53 }
+            ]
+          }
+        ],
+        "result": "[Tool output offloaded — 42,586 chars exceeded the 40,000-char limit.\nFull output saved to: tool-outputs/listOrders-list.txt\nPreview (first 10 lines):\n[\n  {\n    \"orderId\": \"1001\",\n    \"customer\": \"Ada\",\n    \"status\": \"returned\",\n    \"totalUsd\": 20\n  },\n  {\n    \"orderId\": \"1002\",\n    \"customer\": \"Ada\",\nRead the full output with the readFile tool at the path above.]"
+      },
+      "readBack": {
+        "finalMessage": "Order 1042 was delivered.",
+        "requests": [
+          {
+            "chars": 4331,
+            "messages": [{ "role": "developer", "chars": 72 }, { "role": "user", "chars": 41 }]
+          },
+          {
+            "chars": 4969,
+            "messages": [
+              { "role": "developer", "chars": 72 },
+              { "role": "user", "chars": 41 },
+              { "role": "assistant", "chars": 0 },
+              { "role": "tool", "chars": 366 }
+            ]
+          },
+          {
+            "chars": 73021,
+            "messages": [
+              { "role": "developer", "chars": 72 },
+              { "role": "user", "chars": 41 },
+              { "role": "assistant", "chars": 0 },
+              { "role": "tool", "chars": 366 },
+              { "role": "assistant", "chars": 0 },
+              { "role": "tool", "chars": 50988 }
+            ]
+          }
+        ],
+        "result": "[Tool output offloaded — 42,586 chars exceeded the 40,000-char limit.\nFull output saved to: tool-outputs/listOrders-list.txt\nPreview (first 10 lines):\n[\n  {\n    \"orderId\": \"1001\",\n    \"customer\": \"Ada\",\n    \"status\": \"returned\",\n    \"totalUsd\": 20\n  },\n  {\n    \"orderId\": \"1002\",\n    \"customer\": \"Ada\",\nRead the full output with the readFile tool at the path above.]"
+      }
+    },
+    "outages": {
+      "once": {
+        "statuses": [200, 500],
+        "http": 200,
+        "events": [
+          { "type": "RUN_STARTED" },
+          { "type": "TOOL_CALL_START", "toolCallName": "lookupOrder" },
+          { "type": "TOOL_CALL_ARGS", "delta": "{\"orderId\":\"1042\"}" },
+          { "type": "TOOL_CALL_END" },
+          { "type": "CUSTOM" },
+          { "type": "CUSTOM" },
+          { "type": "TOOL_CALL_RESULT" },
+          { "type": "RUN_ERROR", "message": "Run execution failed" }
+        ]
+      },
+      "recovered": {
+        "statuses": [200, 500, 200],
+        "http": 200,
+        "events": [
+          { "type": "RUN_STARTED" },
+          { "type": "TOOL_CALL_START", "toolCallName": "lookupOrder" },
+          { "type": "TOOL_CALL_ARGS", "delta": "{\"orderId\":\"1042\"}" },
+          { "type": "TOOL_CALL_END" },
+          { "type": "CUSTOM" },
+          { "type": "CUSTOM" },
+          { "type": "TOOL_CALL_RESULT" },
+          { "type": "TEXT_MESSAGE_START" },
+          { "type": "TEXT_MESSAGE_CONTENT", "delta": "Order 1042 was delivered." },
+          { "type": "TEXT_MESSAGE_END" },
+          { "type": "RUN_FINISHED", "outcome": "success" }
+        ]
+      },
+      "down": {
+        "statuses": [200, 500, 500, 500],
+        "http": 200,
+        "events": [
+          { "type": "RUN_STARTED" },
+          { "type": "TOOL_CALL_START", "toolCallName": "lookupOrder" },
+          { "type": "TOOL_CALL_ARGS", "delta": "{\"orderId\":\"1042\"}" },
+          { "type": "TOOL_CALL_END" },
+          { "type": "CUSTOM" },
+          { "type": "CUSTOM" },
+          { "type": "TOOL_CALL_RESULT" },
+          { "type": "RUN_ERROR", "message": "Run execution failed" }
+        ]
+      },
+      "unset": {
+        "statuses": [200, 500, 500, 500],
+        "http": 200,
+        "events": [
+          { "type": "RUN_STARTED" },
+          { "type": "TOOL_CALL_START", "toolCallName": "lookupOrder" },
+          { "type": "TOOL_CALL_ARGS", "delta": "{\"orderId\":\"1042\"}" },
+          { "type": "TOOL_CALL_END" },
+          { "type": "CUSTOM" },
+          { "type": "CUSTOM" },
+          { "type": "TOOL_CALL_RESULT" },
+          { "type": "RUN_ERROR", "message": "Run execution failed" }
+        ]
+      }
+    }
+  },
+  "waits": { "once": [52], "recovered": [47, 1151], "down": [49, 1114, 3931] }
+}
