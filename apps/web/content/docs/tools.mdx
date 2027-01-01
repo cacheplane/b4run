@@ -206,7 +206,7 @@ export default async (input: { readonly tenant: string }) => {
 
 A tool without a description still works, but the model only sees its name. I recommend writing the one-liner.
 
-A comment on an input field goes to the model too, as that field's description. It works the same inside nested objects and arrays of objects. The comment has to start its own line; one that shares a line with `{` or with the previous field isn't read.
+A comment on an input field goes to the model too, as that field's description. It works the same inside nested objects and arrays of objects. Write it as a JSDoc comment (`/** … */`) before the field, either on the line above or on the same line. In `a: string; /** about b */ b: number` the comment belongs to `b`. One on the same line as the `{` belongs to the first field, even when that field starts on the next line. A plain `//` or `/* … */` comment isn't read, and neither is a comment after the field.
 
 ```ts title="src/tools/bookTable.ts"
 /** Book a table. */
