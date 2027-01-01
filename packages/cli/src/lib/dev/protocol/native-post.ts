@@ -46,6 +46,12 @@ export function nativeChunks(entries: readonly RuntimeJournalRecord[], runId: st
   )
 }
 
+/** A hook's rejection is saved as a fact of the run, and ends its events with that error. */
+export function throwIfRejected(chunk: B4AgentStreamChunk): void {
+  if (chunk.type === "middleware_rejected")
+    throw Object.assign(new Error(String(chunk.data)), { code: "middleware_rejected" })
+}
+
 export function* nativeEnd(
   row: RuntimeRunRecord,
   pending: readonly RuntimePendingRecord[],
@@ -129,10 +135,7 @@ async function* observe(
         throw new ProtocolError("resync_required")
       after = page.entries.at(-1)!.seq
       for (const chunk of nativeChunks(page.entries, runId)) {
-        if (chunk.type === "middleware_rejected")
-          throw Object.assign(new Error(String(chunk.data)), {
-            code: "middleware_rejected",
-          })
+        throwIfRejected(chunk)
         yield chunk
       }
     }

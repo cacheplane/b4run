@@ -129,7 +129,11 @@ export interface MiddlewareDefinition {
    * actual final message instead. Return nothing to keep the message, a
    * `{ finalMessage }` to replace it, or `reject(...)` to end the run with a
    * `RUN_ERROR` (code `middleware_rejected`). A thrown error also ends the run
-   * with a `RUN_ERROR` carrying its message.
+   * with a `RUN_ERROR`.
+   *
+   * On an `agent()` route the thread keeps the same outcome: the replacement,
+   * or the words the client was shown in place of a refused message. What the
+   * model wrote is not saved.
    *
    * The trade-off: with this hook defined, the final assistant message is
    * buffered on the server and delivered whole rather than token by token.
