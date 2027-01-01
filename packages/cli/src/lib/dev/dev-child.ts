@@ -86,6 +86,12 @@ export interface SpawnedDevChild {
   readonly waitForUnexpectedExit: () => Promise<number | null>
 }
 
+/** How long the dev parent waits after SIGTERM before it kills the child. The
+ * child inherits the same environment and sizes its own drain from it. */
+export function readDevShutdownTimeoutMs(): number {
+  return readIntFromEnv("B4_DEV_SHUTDOWN_TIMEOUT_MS", 1_000)
+}
+
 export function registerDevChildCommand(program: Command): void {
   program
     .command("__dev-child")
@@ -158,6 +164,11 @@ export async function runDevChildCommand(options: DevChildCommandOptions): Promi
   try {
     runtimeServer = await startRuntimeServer({
       appRoot: options.appRoot,
+      // The parent kills this process once its own timeout is up. Stop waiting
+      // for running work halfway there, so the rest of that time is left to
+      // record how the Run ended. A Run killed first is lost (`execution_lost`),
+      // and its thread would refuse every later message.
+      drainDeadlineMs: Math.max(0, Math.floor(readDevShutdownTimeoutMs() / 2)),
       port,
     })
   } catch (error) {

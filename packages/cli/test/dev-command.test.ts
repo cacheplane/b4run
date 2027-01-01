@@ -6,6 +6,7 @@ import { join } from "node:path"
 
 import { afterEach, describe, expect, test } from "vitest"
 
+import { createAimock } from "../../testing/dist/aimock-runner.js"
 import { startRuntimeServer } from "../src/lib/dev/runtime-server.js"
 
 const tempDirs: string[] = []
@@ -686,6 +687,104 @@ describe("b4 dev lifecycle", () => {
       await rm(bindGatePath, { force: true })
     }
   })
+
+  test.each(["file change", "SIGINT"])(
+    "keeps a thread usable when a %s stops the server during a tool",
+    {
+      timeout: 90_000,
+    },
+    async (cause) => {
+      const aimock = await createAimock({
+        fixtures: [
+          {
+            match: { userMessage: "before" },
+            response: { toolCalls: [{ name: "hold", arguments: {} }] },
+          },
+          { match: { userMessage: "after" }, response: { content: "Fresh reply." } },
+        ] as never,
+      })
+      servers.push(aimock)
+      // Inside the package, so that the app resolves the built workspace packages.
+      const appRoot = await mkdtemp(join(import.meta.dirname, "../.dev-interrupted-"))
+      tempDirs.push(appRoot)
+      const callsPath = join(appRoot, ".b4", "calls.txt")
+      const routePath = join(appRoot, "src/app/chat/index.ts")
+      const agentRoute = (prompt: string) =>
+        `import { agent } from "@b4run/sdk"\nexport default agent({ model: "gpt-5.4-mini", systemPrompt: ${JSON.stringify(prompt)}, tools: { allow: ["hold"] } })\n`
+      await mkdir(join(appRoot, "src/app/chat/tools"), { recursive: true })
+      await mkdir(join(appRoot, ".b4"), { recursive: true })
+      await writeFile(join(appRoot, "b4.config.ts"), "export default {};\n")
+      await writeFile(join(appRoot, "package.json"), '{"type":"module"}\n')
+      await writeFile(routePath, agentRoute("One."))
+      // Ignores its abort signal and far outlasts the parent's kill timeout.
+      await writeFile(
+        join(appRoot, "src/app/chat/tools/hold.ts"),
+        `import { appendFile } from "node:fs/promises"
+      export const description = "Hold"
+      export default async function hold(input: {}) {
+        await appendFile(${JSON.stringify(callsPath)}, "x")
+        await new Promise((resolve) => setTimeout(resolve, 60_000))
+        return "finished"
+      }`,
+      )
+      const start = async () => {
+        const dev = await startDevProcess({
+          cwd: appRoot,
+          env: {
+            OPENAI_API_KEY: "test-not-used",
+            OPENAI_BASE_URL: aimock.baseUrl,
+            B4_DEV_READY_TIMEOUT_MS: "20000",
+            // Room for a loaded test machine. The child drains for half of it.
+            B4_DEV_SHUTDOWN_TIMEOUT_MS: "6000",
+          },
+        })
+        devProcesses.push(dev)
+        return dev
+      }
+      const threadId = crypto.randomUUID()
+      const say = (url: string, content: string) =>
+        fetch(new URL("/agui/" + encodeURIComponent("/chat#agent"), url), {
+          method: "POST",
+          headers: { accept: "text/event-stream", "content-type": "application/json" },
+          body: JSON.stringify({
+            threadId,
+            runId: crypto.randomUUID(),
+            state: {},
+            messages: [{ id: crypto.randomUUID(), role: "user", content }],
+            tools: [],
+            context: [],
+            forwardedProps: {},
+          }),
+        }).then(async (response) => ({ status: response.status, body: await response.text() }))
+
+      const dev = await start()
+      let url = await dev.waitForReady()
+      const readyCount = dev.readyCount()
+      const interrupted = say(url, "before")
+      interrupted.catch(() => {})
+      await waitForPath(callsPath)
+
+      if (cause === "file change") {
+        await writeFile(routePath, agentRoute("Two."))
+        url = await dev.waitForNextReady(readyCount)
+        expect(dev.stderr).not.toContain("Force-killed")
+      } else {
+        dev.child.kill("SIGINT")
+        await dev.exitPromise
+        url = await (await start()).waitForReady()
+      }
+
+      expect((await interrupted).body).toContain('"type":"cancelled"')
+      const thread = await (await fetch(new URL(`/threads/${threadId}`, url))).json()
+      expect(thread).toMatchObject({
+        metadata: { b4: { run: { status: "interrupted", reason: "server_shutdown" } } },
+      })
+      const next = await say(url, "after")
+      expect(next.status, next.body).toBe(200)
+      expect(next.body).toContain("Fresh reply.")
+      expect(await readFile(callsPath, "utf8")).toBe("x")
+    },
+  )
 
   test("force-kills a stuck child after the shutdown timeout and replaces it", {
     timeout: 30_000,

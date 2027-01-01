@@ -82,7 +82,7 @@ describe("b4 start", () => {
     await handle.close()
   })
 
-  test("finishes on SIGTERM even when an abandoned tool keeps the event loop alive", async () => {
+  test("the start action resolves after SIGTERM while a timer still holds the event loop", async () => {
     const appRoot = await createFixtureApp({
       "b4.config.ts": "export default {};\n",
       "package.json": '{"type":"module"}\n',

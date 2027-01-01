@@ -7,7 +7,12 @@ import type { RouteKind } from "../signals/events.js"
 import { allocateFreePort } from "./allocate-port.js"
 import { buildRuntimeServerOptions } from "./boot-runtime.js"
 import { classifyChange, describeChangeReason } from "./classify-change.js"
-import { DevChildStartupError, type SpawnedDevChild, spawnDevChild } from "./dev-child.js"
+import {
+  DevChildStartupError,
+  readDevShutdownTimeoutMs,
+  type SpawnedDevChild,
+  spawnDevChild,
+} from "./dev-child.js"
 import { waitForDevServerReady } from "./health.js"
 import { loadAppEnv } from "./load-app-env.js"
 import { type AppWatcher, watchApp } from "./watch-app.js"
@@ -133,7 +138,7 @@ class InternalDevSession {
     if (this.currentChild) {
       const child = this.currentChild
       this.currentChild = null
-      await child.stop(readShutdownTimeoutMs())
+      await child.stop(readDevShutdownTimeoutMs())
     }
 
     this.resolveClosed()
@@ -245,7 +250,7 @@ class InternalDevSession {
     if (this.currentChild) {
       const child = this.currentChild
       this.currentChild = null
-      const stopResult = await child.stop(readShutdownTimeoutMs())
+      const stopResult = await child.stop(readDevShutdownTimeoutMs())
 
       if (stopResult.forced) {
         writeLine(this.io.stderr, "Force-killed stuck dev child")
@@ -277,7 +282,7 @@ class InternalDevSession {
       await child.waitForReady()
       await waitForDevServerReady(this.url, { timeoutMs: readReadyTimeoutMs() })
     } catch (error) {
-      await child.stop(readShutdownTimeoutMs())
+      await child.stop(readDevShutdownTimeoutMs())
 
       if (error instanceof DevChildStartupError && error.code === "EADDRINUSE") {
         throw new FatalDevSessionError(`Port ${this.port} is unavailable`)
@@ -314,7 +319,7 @@ class InternalDevSession {
     this.currentChild = null
 
     if (child) {
-      await child.stop(readShutdownTimeoutMs())
+      await child.stop(readDevShutdownTimeoutMs())
     }
 
     writeLine(this.io.stderr, error.message)
@@ -375,17 +380,6 @@ function assertRoutesDirWithinAppRoot(appRoot: string, routesDir: string): void 
   ) {
     throw new FatalDevSessionError("configured appDir must stay within the discovered app root")
   }
-}
-
-function readShutdownTimeoutMs(): number {
-  const rawValue = process.env.B4_DEV_SHUTDOWN_TIMEOUT_MS
-
-  if (!rawValue) {
-    return 1_000
-  }
-
-  const parsedValue = Number(rawValue)
-  return Number.isFinite(parsedValue) ? parsedValue : 1_000
 }
 
 function readReadyTimeoutMs(): number {

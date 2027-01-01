@@ -398,6 +398,44 @@ async function setup(
 }
 
 it(
+  "removes a temporary Thread whose Run was lost with its process, and keeps the Run's outcome",
+  async () => {
+    const f = await setup(),
+      accepted = await f.admit(),
+      backend = runtimeStorageRegistration(f.storage),
+      store = await f.store(accepted.threadId)
+    // What a killed process leaves: a started Run, its dead owner, no outcome.
+    await store.transaction(async (tx) => {
+      const run = await tx.runs.get(accepted.runId)
+      if (!run) throw new Error("Missing accepted Run")
+      await tx.runs.put({
+        ...run,
+        run: { ...run.run, status: "running" },
+        metadata: { ...run.metadata, phase: "executing", startedAt: new Date().toISOString() },
+        execution: { ownerId: "dead", fence: tx.scope.fence },
+      })
+    })
+    let invocations = 0
+    const host = createExecutionHost({
+      ...f.authority,
+      invoke: async () => {
+        invocations++
+        return {}
+      },
+    })
+    cleanups.push(() => host.close())
+    await host.tick()
+    await host.idle()
+    expect(invocations).toBe(0)
+    expect(await backend.readThread(accepted.threadId)).toBeUndefined()
+    expect((await backend.temporary?.readRun(accepted.runId))?.record).toMatchObject({
+      run: { status: "error" },
+      metadata: { reason: "execution_lost", effectsUncertain: true },
+    })
+  },
+  budget,
+)
+it(
   "removes an omitted-thread default delete and independently retains authorized result and original receipt",
   async () => {
     const f = await setup(),

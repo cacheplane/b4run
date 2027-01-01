@@ -111,7 +111,7 @@ async function makeApp(options: { approve?: boolean; files?: Record<string, stri
           ...(body === undefined
             ? {}
             : {
-                headers: { "content-type": "application/json" },
+                headers: { accept: "text/event-stream", "content-type": "application/json" },
                 body: JSON.stringify(body),
               }),
         })
@@ -347,6 +347,21 @@ it("continues after a turn that had consumed a client tool answer is interrupted
   expect(next.status, body).toBe(200)
   expect(body).toContain("Reply to after")
   expect(app.calls()).toBe("x")
+}, 30_000)
+
+it("ends the live AG-UI stream of a run cut off by a shutdown as cancelled", async () => {
+  const app = await makeApp()
+  const before = await app.start(300)
+  const id = crypto.randomUUID()
+  const body = agui(before.send, id, "before").then((r) => r.text())
+  await vi.waitFor(() => expect(app.calls()).toBe("x"), { timeout: 10_000 })
+  await before.close()
+  const events = (await body)
+    .split("\n\n")
+    .filter((frame) => frame.startsWith("data: "))
+    .map((frame) => JSON.parse(frame.slice("data: ".length)))
+  expect(events.at(-1)).toMatchObject({ type: "RUN_FINISHED", outcome: { type: "cancelled" } })
+  expect(events.filter(({ type }) => type === "RUN_ERROR")).toEqual([])
 }, 30_000)
 
 it("spends one drain deadline on a shutdown, not one per wait", async () => {
