@@ -805,6 +805,14 @@ it.each([false, true])("joins midway through a message (compacted=%s)", async (c
       content: { type: "text", text: "A" },
     },
   )
+  const prefix = "x".repeat(256)
+  await append(
+    ...Array.from(prefix, (text) => ({
+      event: "content-block-delta" as const,
+      index: 0,
+      delta: { type: "text-delta" as const, text },
+    })),
+  )
   if (compacted)
     await store.transaction((tx) => tx.retain!(new Date(Date.now() + 25 * 3600_000).toISOString()))
   const joined = await s.call(`/runs/${run.run_id}/stream`)
@@ -815,14 +823,57 @@ it.each([false, true])("joins midway through a message (compacted=%s)", async (c
   })
   await s.execution.tick()
   await s.execution.idle()
-  const text = await joined.text()
+  // A slow join must yield to cancellation and avoid rediscovering the Run per old token.
+  const lookup = vi.spyOn(runtimeStorageRegistration(s.f.storage), "findRun")
+  let yielded = false
+  const timer = setTimeout(() => {
+    yielded = true
+  }, 0)
+  let text: string
+  try {
+    text = await joined.text()
+    expect(lookup.mock.calls.length).toBeLessThan(32)
+    expect(yielded).toBe(true)
+  } finally {
+    clearTimeout(timer)
+    lookup.mockRestore()
+  }
   expect(text.match(/^event: .+$/gm)).toEqual(["event: metadata", "event: messages", "event: end"])
   const replacement = text.split("event: messages\ndata: ")[1]?.split("\n")[0]
   expect(JSON.parse(replacement ?? "null")).toEqual({
     id: "answer",
     role: "assistant",
-    content: [{ type: "text", text: "A雪" }],
+    content: [{ type: "text", text: `A${prefix}雪` }],
   })
+})
+
+it("lets a revocation run while draining a backlog of filtered frames", async () => {
+  const s = await setup()
+  const run = (await (await s.call("/runs", keep())).json()) as Run
+  const joined = await s.call(`/runs/${run.run_id}/stream`)
+  const store = await s.f.store(threadId)
+  await store.transaction(async (tx) => {
+    for (let n = 0; n < 64; n++)
+      await tx.journal.append({
+        ownerRunId: run.run_id,
+        namespace: [],
+        event: {
+          type: "event",
+          method: "custom",
+          params: { timestamp: 1, namespace: [], data: { name: "progress", payload: n } },
+        },
+      })
+  })
+  await s.execution.tick()
+  await s.execution.idle()
+  const timer = setTimeout(() => s.f.deny(), 0)
+  try {
+    const text = await joined.text()
+    expect(text.match(/^event: .+$/gm)).toEqual(["event: metadata", "event: error"])
+    expect(text).toContain('"code":"not_found"')
+  } finally {
+    clearTimeout(timer)
+  }
 })
 
 it("uses safe SSE error framing if observation authority is withdrawn", async () => {

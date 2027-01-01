@@ -206,6 +206,9 @@ export async function restRunStream(
   // A page stays live across a yield. Never retain a second unbounded event
   // while the receiver is stalled, even when it advertises many event slots.
   const pageSize = 1
+  // History is consumed privately, before we yield another frame. Amortize
+  // discovery, authorization and the full snapshot over a bounded slice.
+  const historySize = 32
   const cancelled = new AbortController()
   const signal = AbortSignal.any([
     request.signal,
@@ -258,7 +261,7 @@ export async function restRunStream(
           live.tx,
           { ...snapshot, throughSeq: warmThrough },
           after,
-          pageSize,
+          historySize,
         )
         return { row, events, through, more: false }
       }
@@ -309,16 +312,21 @@ export async function restRunStream(
         const last = events.at(-1)
         if (!last) break
         for (const entry of events) {
+          signal.throwIfAborted()
           if (entry.seq > through) break
           if (entry.ownerRunId === runId && entry.event.method === "messages")
             project(entry, modes, messages, frame)
         }
         cursor = last.seq
+        // Synchronous storage can otherwise starve the execution lease,
+        // heartbeats and Stop while a late subscriber catches up.
+        if (cursor < through) await nextPoll(signal, 0)
       }
     }
     let after = start === undefined ? through : start - 1
     if (warm) cut = await read(after)
     let lastSent = Date.now()
+    let backlog = 0
     const heartbeat = service.apSseHeartbeatIntervalMs ?? 15_000
     let valuesSeen = false
     while (!signal.aborted) {
@@ -345,8 +353,13 @@ export async function restRunStream(
           yield encoder.encode(media === json ? " " : ": ping\n\n")
           lastSent = Date.now()
         }
+        backlog = 0
         await nextPoll(signal, Math.min(heartbeat, 100))
       } else if (!cut.events.length) throw new ProtocolError("resync_required")
+      else if (++backlog >= 16) {
+        await nextPoll(signal, 0)
+        backlog = 0
+      }
       signal.throwIfAborted()
       cut = await read(after)
     }
