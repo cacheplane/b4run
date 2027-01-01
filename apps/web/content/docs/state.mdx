@@ -70,12 +70,26 @@ curl http://127.0.0.1:3001/runs/wait -H 'content-type: application/json' \
 Tools, [constraints](/docs/tools#constraining-arguments) and [delegation rules](/docs/subagents) then read it as `ctx.params.tenant`, and [middleware](/docs/middleware) reads it as `req.params.tenant`. It works the same under `b4 dev`, `b4 start` and the built server. A Run records the agent id it was called with, so it sees the same params when it resumes after an approval or a restart.
 
 - **The body never sets a param.** A `tenant` in the input doesn't change `ctx.params.tenant`.
-- **The bracketed id has no params.** Calling `/hello/[tenant]#agent` still works, and leaves `ctx.params` unset.
+- **The bracketed id has no params.** Calling `/hello/[tenant]#agent` still works, and leaves `ctx.params` unset. The server logs a warning the first time it happens on a route. If your app depends on the param, reject the call when it is missing.
 - **The caller chooses the address.** A param says which tenant was asked for, not who is asking. Compare `req.params.tenant` with `req.principal` in middleware before you trust it.
-- **Encode each value** with `encodeURIComponent`. Other spellings of the same value return `404`, so one tenant has one agent id. A static folder wins over a dynamic one: if `src/app/hello/admin/` exists, `/hello/admin` is never a tenant.
+- **Encode each value** with `encodeURIComponent`. Other spellings of the same value return `404`, and so do values over 256 characters or with control or text-direction characters.
+- **Values are compared exactly.** They are case-sensitive and not Unicode-normalized, so `Acme` and `acme` are different tenants, and so are the two ways to write `café`.
+- **A static folder wins over a dynamic one.** If `src/app/hello/admin/` exists, `/hello/admin` is never a tenant. If you add `src/app/hello/acme/` later, a stored `/hello/acme#agent` address runs that static route from then on.
+- **Some names are reserved.** `b4 check` rejects a folder such as `[thread_id]` or `[checkpoint_id]`, because the agent's run config already uses those names (`B4_E1011`).
 - **Catch-all segments** (`[...rest]`) can't be filled in. Call those routes by their bracketed id.
 
-`ctx.params` doesn't fill in state or input. A workflow, graph or chain route gets its input as you sent it, and an agent route gets `tenant` in its state only if the input carries it over the Agent Protocol and `state.ts` declares it. Pass it in the input as well when the route needs it there.
+This middleware rejects a call with no tenant, then one for a tenant the caller doesn't belong to:
+
+```ts title="src/middleware.ts"
+export default defineMiddleware((req) => {
+  if (!req.routeId.startsWith("/hello/[tenant]")) return allow()
+  if (!req.params.tenant) return reject(400, { error: "Call /hello/<tenant>, not /hello/[tenant]" })
+  if (req.params.tenant !== req.principal?.tenant) return reject(403)
+  return allow()
+})
+```
+
+`ctx.params` doesn't fill in state or input. A workflow, graph or chain route gets its input as you sent it, and an agent route gets `tenant` in its state only if the input carries it over the Agent Protocol and `state.ts` declares it. Pass it in the input as well when the route needs it there. An agent route that exports its own runnable (an object with `invoke`) gets the address's value in `config.configurable.tenant`.
 
 ### In process
 
@@ -85,7 +99,7 @@ Tools, [constraints](/docs/tools#constraining-arguments) and [delegation rules](
 echo '{"tenant":"acme"}' | b4 run '/hello/[tenant]'
 ```
 
-An agent's tools and constraints get it as `ctx.params.tenant`, and it stays out of the state. Other route kinds read it from the input. `b4 run` doesn't accept `/hello/acme`, and with `--url` it calls the bracketed id, so `ctx.params` is unset there.
+An agent's tools and constraints get it as `ctx.params.tenant`, and it stays out of the state. Other route kinds read it from the input. `b4 run` doesn't accept `/hello/acme`. With `--url` it builds the filled-in agent id from the input for you.
 
 <Callout type="info" title="Naming matters">
   When you pass a dynamic segment value in the input, name the field after the segment. The generated route parameter types use the segment names.

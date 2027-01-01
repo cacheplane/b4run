@@ -60,6 +60,16 @@ Every middleware receives this argument. All values are pre-parsed:
 | `method` | `string` | HTTP verb of the incoming request, including reads and deletes. |
 | `url` | `string` | Path and query, for example `"/runs/wait"`. |
 
+If a route depends on a param, reject the call when it is missing, then compare it with the principal:
+
+```ts
+if (!req.params.tenant) return reject(400, { error: "Missing tenant" })
+if (req.params.tenant !== req.principal?.tenant) return reject(403)
+return allow()
+```
+
+Apply this to the routes that have the segment; `params` is `{}` on every other route. It also hides the bracketed id from `GET /agents`, which asks middleware about each registered route. Middleware also runs for an earlier address when a caller continues a thread that address wrote to, so a caller allowed only on `/hello/globex#agent` can't pick up a `/hello/acme#agent` thread.
+
 The body keeps the protocol envelope. Standard Run requests may contain
 `agent_id`, `thread_id` and `input`. Commands carry `id`, `method` and
 `params`. AG-UI requests include fields such as `state` and `context`.
