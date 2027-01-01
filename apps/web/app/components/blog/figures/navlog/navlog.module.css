@@ -1,0 +1,71 @@
+/* The run's steps: one a line, with who decided it. The current one is marked. */
+.steps {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* `ol` outranks the article's own list spacing. */
+ol.steps > li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin: 0;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-control);
+  color: var(--color-ink-muted);
+}
+ol.steps > li[aria-current] {
+  background: var(--color-surface-raised);
+  color: var(--color-ink);
+}
+.steps small {
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
+  line-height: var(--text-micro--line-height);
+}
+
+/* The step's row and values. The space keeps the buttons below from moving. */
+.recorded {
+  display: grid;
+  align-content: start;
+  gap: var(--space-3);
+  min-height: calc(var(--space-24) * 3 + var(--space-16));
+}
+
+/* Recorded values, each under its label. */
+.fields {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
+  line-height: var(--text-micro--line-height);
+}
+.fields dt {
+  color: var(--color-ink-muted);
+}
+/* The flight plan keeps its own lines. */
+.fields dd {
+  margin: 0;
+  white-space: pre-line;
+}
+
+.question {
+  margin: 0 0 var(--space-3);
+  color: var(--color-ink-muted);
+}
+.summary {
+  margin: 0 0 var(--space-3);
+  color: var(--color-ink);
+}
+.verdict {
+  display: grid;
+  gap: var(--space-3);
+}
+.verdict > p {
+  margin: 0;
+}
