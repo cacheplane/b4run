@@ -1,0 +1,59 @@
+/* Every moment shares one cell, which is as tall as the tallest. */
+.moments {
+  display: grid;
+}
+/* A grid too, so a shorter moment's panes fill it. */
+.moments > div {
+  display: grid;
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+.moments > [data-hidden] {
+  visibility: hidden;
+}
+
+/* What a pane recorded: a small label over its value. */
+.lines {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+}
+* + .lines {
+  margin-top: var(--space-3);
+}
+.lines dt {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 var(--space-3);
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
+  line-height: var(--text-micro--line-height);
+  font-weight: 400;
+  color: var(--color-ink-muted);
+}
+.lines dt > small {
+  font-size: inherit;
+}
+.lines dd {
+  margin: 0;
+}
+.lines > [data-tone] {
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-control);
+}
+.lines > [data-tone="danger"] {
+  background: var(--color-danger-tint);
+}
+.lines > [data-tone="danger"] > dt {
+  color: var(--color-danger);
+}
+.lines > [data-tone="highlight"] {
+  border-color: var(--color-relay);
+  background: var(--color-relay-tint);
+  color: var(--color-relay-ink);
+}
+.lines > [data-tone="highlight"] > dt {
+  color: inherit;
+}
