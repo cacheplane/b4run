@@ -1,0 +1,132 @@
+{
+  "lookups": [
+    { "id": "KSTP", "name": "St Paul/St Paul Downtown Holman Fld", "elevationFt": 705 },
+    { "id": "KRST", "name": "Rochester Intl", "elevationFt": 1317 }
+  ],
+  "task": {
+    "subagent": "performance",
+    "input": "Performance for KSTP, KRST at 4500 ft, cruise 2400 RPM.",
+    "result": "Cruise at 4500 ft, 2400 RPM, standard temperature: 64% BHP at 4000 ft and 60% at 6000 ft, about 110 KTAS and 7.0 GPH interpolated [poh/cruise-performance.md, Figure 5-7]."
+  },
+  "navlog": {
+    "route": ["KSTP", "KRST"],
+    "altitudeFt": 4500,
+    "departureTimeUtc": "2026-10-10T14:00:00.000Z",
+    "aircraft": { "tailNumber": "N738ZU", "cruiseRpm": 2400, "usableFuelGal": 50 },
+    "distanceNm": 66,
+    "eteMin": 33,
+    "fuelGal": 5.5,
+    "fuelRemainingGal": 44.5,
+    "reserveMin": 380,
+    "reserveOk": true,
+    "floor": "GO"
+  },
+  "brief": {
+    "level": "GO",
+    "reason": "KSTP and KRST are both VFR right now.",
+    "numbers": [
+      { "label": "Distance", "value": "66", "unit": "nm", "cite": [] },
+      { "label": "ETE (takeoff to landing)", "value": "0:33", "unit": null, "cite": [] },
+      {
+        "label": "Fuel burned (includes 1.1 gal for start, taxi and takeoff)",
+        "value": "5.5",
+        "unit": "gal",
+        "cite": ["c1"]
+      },
+      { "label": "Fuel at landing", "value": "44.5", "unit": "gal", "cite": [] },
+      { "label": "Reserve", "value": "6:20", "unit": null, "cite": [] }
+    ]
+  },
+  "filing": {
+    "waitsOn": "fileFlightPlan",
+    "flightPlan": {
+      "item7": "N738ZU",
+      "item8": "VG",
+      "item9": "C172/L",
+      "item10": "SG/C",
+      "item13": "KSTP1400",
+      "item15": "N0110VFR DCT",
+      "item16": "KRST0033",
+      "item18": "DOF/261010",
+      "item19": "E/0707 P/1"
+    },
+    "filedWhileWaiting": [],
+    "result": "{\"status\":\"recorded\",\"path\":\"flight-plans/261010-KSTP-KRST.txt\",\"transmitted\":false}",
+    "filed": [
+      {
+        "name": "261010-KSTP-KRST.txt",
+        "content": "(FPL-N738ZU-VG\n-C172/L-SG/C\n-KSTP1400\n-N0110VFR DCT\n-KRST0033\n-DOF/261010\n-E/0707 P/1)\n"
+      }
+    ]
+  },
+  "cases": {
+    "clear": {
+      "model": { "level": "GO", "reason": "KSTP and KRST are both VFR right now." },
+      "floor": { "level": "GO", "reasons": [] },
+      "arrival": {
+        "airport": "KRST",
+        "atUtc": "2026-10-10T14:33:00.000Z",
+        "categoryNow": "VFR",
+        "categoryAtTime": "VFR",
+        "gustKt": null
+      },
+      "shown": {
+        "level": "GO",
+        "reason": "KSTP and KRST are both VFR right now.",
+        "raisedFrom": null,
+        "note": null
+      }
+    },
+    "gusts": {
+      "model": { "level": "GO", "reason": "KSTP and KRST are both VFR right now." },
+      "floor": { "level": "CAUTION", "reasons": ["gusts 25 kt at KRST"] },
+      "arrival": {
+        "airport": "KRST",
+        "atUtc": "2026-10-10T14:33:00.000Z",
+        "categoryNow": "VFR",
+        "categoryAtTime": "VFR",
+        "gustKt": 25
+      },
+      "shown": {
+        "level": "CAUTION",
+        "reason": "KSTP and KRST are both VFR right now.",
+        "raisedFrom": "GO",
+        "note": "Raised from GO: gusts 25 kt at KRST."
+      }
+    },
+    "stratus": {
+      "model": { "level": "GO", "reason": "KSTP and KRST are both VFR right now." },
+      "floor": { "level": "NO-GO", "reasons": ["KRST IFR at ETA"] },
+      "arrival": {
+        "airport": "KRST",
+        "atUtc": "2026-10-10T14:33:00.000Z",
+        "categoryNow": "VFR",
+        "categoryAtTime": "IFR",
+        "gustKt": null
+      },
+      "shown": {
+        "level": "NO-GO",
+        "reason": "KSTP and KRST are both VFR right now.",
+        "raisedFrom": "GO",
+        "note": "Raised from GO: KRST IFR at ETA."
+      }
+    },
+    "careful": {
+      "model": { "level": "NO-GO", "reason": "I'd wait for the next KRST report before leaving." },
+      "floor": { "level": "GO", "reasons": [] },
+      "arrival": {
+        "airport": "KRST",
+        "atUtc": "2026-10-10T14:33:00.000Z",
+        "categoryNow": "VFR",
+        "categoryAtTime": "VFR",
+        "gustKt": null
+      },
+      "shown": {
+        "level": "NO-GO",
+        "reason": "I'd wait for the next KRST report before leaving.",
+        "raisedFrom": null,
+        "note": null
+      }
+    }
+  }
+}

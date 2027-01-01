@@ -12,7 +12,7 @@ import {
 } from "@langchain/core/messages"
 import { Runnable, RunnableBinding } from "@langchain/core/runnables"
 import { isGraphBubbleUp } from "@langchain/langgraph"
-import { type AgentMiddleware, createMiddleware } from "langchain"
+import { type AgentMiddleware, createMiddleware, ToolInvocationError } from "langchain"
 import { z } from "zod"
 import { ModelStreamStop } from "./cooperative-stop.js"
 import {
@@ -299,13 +299,18 @@ export function answerDanglingToolCalls(messages: BaseMessage[]): BaseMessage[] 
  * builds itself carry no `status`, so nothing downstream (the returnDirect
  * check here, the adapter's root-tool-error projection) could tell a failed
  * call from a successful one.
+ *
+ * Arguments that fail the tool's schema arrive as LangChain's
+ * `ToolInvocationError`, whose message embeds the original error's stack, and
+ * with it paths on the server's disk. Only the original error's message is used.
  */
 export function toolErrorMessage(
   error: unknown,
   name: string,
   id: string | undefined,
 ): ToolMessage {
-  const message = error instanceof Error ? error.message : String(error)
+  const cause = ToolInvocationError.isInstance(error) ? error.toolError : error
+  const message = cause instanceof Error ? cause.message : String(cause)
   return new ToolMessage({
     status: "error",
     content: `Error: ${message}\n Please fix your mistakes.`,
