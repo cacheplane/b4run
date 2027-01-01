@@ -701,7 +701,8 @@ response.write(encodeAgUiEvent(event, request.headers.accept))
 | `interrupt` | terminal `RUN_FINISHED` with `outcome.type: "interrupt"`, after the results of the other calls in the same step; each interrupt's approval grant is at `metadata.grant` |
 | `done` | terminal `RUN_FINISHED` with `outcome.type: "success"`; when this run left client-provided tool calls parked, `outcome.pendingToolCallIds` names them; a null route result is omitted, never `null` |
 | an observed cooperative Stop, or a server shutdown during the run | terminal `RUN_FINISHED` with `outcome.type: "cancelled"` |
-| upstream error | terminal `RUN_ERROR` |
+| upstream error | terminal `RUN_ERROR` with the message `Run execution failed`; [the cause is in the server's log](/docs/retry#what-the-client-sees) |
+| an `after` hook's `reject()` | terminal `RUN_ERROR` with the message you chose and `code: "middleware_rejected"` |
 
 ### Tool calls and their message
 

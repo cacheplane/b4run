@@ -171,6 +171,10 @@ Without that flag, Vercel's Node launcher buffers the whole body. A deployed UI 
 
 Per-request stores support native AG-UI. Durable Agent Protocol operations return 503 without a compatible runtime provider. See [Client disconnect](/docs/dev-server/agent-protocol#reconnect-and-reconcile).
 
+## When a run fails
+
+A route, tool or model call that throws ends the AG-UI stream with `RUN_ERROR` and the message `Run execution failed`. The cause is in the function's logs, as one [`B4.run run failed` line](/docs/retry#what-the-client-sees). To tell the client something specific, return [`reject()`](/docs/middleware#afterrun) from middleware.
+
 ## Compose with a frontend
 
 A bare build emits one function behind a catch-all route. That's all a standalone agent service needs. An app that also ships a SPA or its own API routes needs more, and `build.vercel` describes the rest of the tree so `b4 build` alone produces the whole deployable:

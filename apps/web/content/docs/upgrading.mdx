@@ -26,6 +26,20 @@ the first assistant text that calls no tools until the run ends: thread reads an
 loses those steps, including the record of tools that already ran. A graph with its
 own checkpointer still keeps its own answer.
 
+## Run errors on Hono and Vercel no longer show the cause (unreleased)
+
+This affects apps built for the `hono` and `vercel` targets, and hosts that pass
+`requestStores`. When a route, tool or model call threw, the AG-UI client used to
+get the error's own message and `code` in `RUN_ERROR`, and the server logged
+nothing. In the release after 0.15.20 the client gets `Run execution failed` with
+no `code`, as it already does from `b4 dev` and `b4 start`, and the server writes
+one [`B4.run run failed` line](/docs/retry#what-the-client-sees) with the cause.
+
+If your UI showed or matched on those messages, return
+[`reject()`](/docs/middleware#afterrun) from a middleware `handle` or `after` hook
+with the text the user should see. Those messages still reach the client. If your
+logs can't hold user text, set `B4_LOG_ERROR_MESSAGE_DISABLED=1`.
+
 ## Failed and parallel tool calls (unreleased)
 
 No action is needed unless a client or test relied on the old behavior.

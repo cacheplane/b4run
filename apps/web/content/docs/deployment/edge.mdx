@@ -113,6 +113,10 @@ Keep `app.route("/", b4App)` as written. The generated environment lookup is key
 
 The runtime serves the rooted `/healthz`, `/readyz`, `/agents`, `/runs`, `/threads`, `/agui` and `/memory` surfaces.
 
+## When a run fails
+
+A route, tool or model call that throws ends the AG-UI stream with `RUN_ERROR` and the message `Run execution failed`. The cause goes to the log as one [`B4.run run failed` line](/docs/retry#what-the-client-sees): read it with `wrangler tail` on Workers, or in the function's logs on Vercel. To tell the client something specific, return [`reject()`](/docs/middleware#afterrun) from middleware.
+
 ## Why the stores are per-request
 
 On workerd, a WebSocket connection belongs to the request I/O context that opened it. If a later request reuses an idle module-scope pool, it can hang until the runtime cancels it. So the generated `stores.mjs` creates one `@neondatabase/serverless` pool and three Postgres stores per request. It disposes the pool only after the response body, and any run that request started, have settled.
