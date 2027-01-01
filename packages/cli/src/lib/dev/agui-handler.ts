@@ -703,9 +703,10 @@ export async function handleAgUiFetchRequest(options: AgUiFetchRequestOptions): 
 
     // Middleware admitted the caller to THIS address. The thread may hold
     // another's conversation, so every recorded owner must admit them too.
-    // Checked before a response can depend on the thread's state or a claim is
-    // taken on it, and again under the run slot, once no other turn can change
-    // the answer.
+    // Checked before a response can depend on the thread's state, and again
+    // under the run slot, once no other turn can change the answer. A resume
+    // reads the checkpoint only under its claim, so the routes on the thread's
+    // row are checked first: a refused caller then takes no claim.
     const readHead = () =>
       checkpointer.getTuple({ configurable: { checkpoint_ns: "", thread_id: input.threadId } })
     bindNativeAuthorization(request, route.assistantId, middlewareResult.context)
@@ -721,9 +722,10 @@ export async function handleAgUiFetchRequest(options: AgUiFetchRequestOptions): 
       }))
         ? undefined
         : Response.json(createRequestErrorBody("Thread not found"), { status: 404 })
-    const peek = await readHead()
-    const foreign = await refuseForeignThread(peek)
-    if (foreign) return foreign
+    if (resuming) {
+      const foreign = await refuseForeignThread(undefined)
+      if (foreign) return foreign
+    }
 
     // ── Serialization ────────────────────────────────────────────────────
     //
@@ -756,7 +758,10 @@ export async function handleAgUiFetchRequest(options: AgUiFetchRequestOptions): 
       const refused = takeResumeClaim()
       if (refused) return refused
     }
-    let snapshot = pendingIn(releaseResumeClaim ? await readHead() : peek)
+    const peek = await readHead()
+    const foreign = await refuseForeignThread(peek)
+    if (foreign) return foreign
+    let snapshot = pendingIn(peek)
     if (!releaseResumeClaim && snapshot.interrupts.some((park) => isClientToolPark(park.value))) {
       const refused = takeResumeClaim()
       if (refused) return refused
