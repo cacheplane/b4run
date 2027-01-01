@@ -42,6 +42,7 @@ import { normalizeProtocolOutput } from "./input.js"
 import { mergePublicMessages, parsePublicMessages, toPublicMessage } from "./messages.js"
 import type { ProtocolBoot } from "./routes.js"
 import type { ProtocolServices } from "./services.js"
+import { groupRunText } from "./text-deltas.js"
 
 export async function resolvedProtocolGraph(options: ProtocolBoot, agentId: string) {
   const route = options.registry.lookup(agentId)
@@ -106,7 +107,12 @@ async function* guardedChunks(
   row: Invocation["run"],
   route: RuntimeRegistryEntry,
 ) {
-  if (!native || !options.middlewareAfter) {
+  // The AG-UI path retains its exact per-chunk middleware and native events.
+  if (!native) {
+    yield* groupRunText(source as AsyncIterable<B4AgentStreamChunk>)
+    return
+  }
+  if (!options.middlewareAfter) {
     yield* source
     return
   }
