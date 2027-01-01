@@ -52,9 +52,9 @@
       "recordDigest": "865d1dd8d9c678e300f09cda92651d802decae6dbd007bb7d8649fddee6a69d2"
     },
     "/docs/ag-ui": {
-      "lastModified": "2027-01-01T05:54:37.000Z",
-      "sourceDigest": "97e25c716f42965d6971b1564aa2e34df7e51f361870e6e12dcc0c5a9eeab25a",
-      "recordDigest": "8225c29a9af3fee187c6a4d42192760f5f2a1d0bb7a2c0f8a8e361c942b7fb57"
+      "lastModified": "2027-01-01T06:59:59.000Z",
+      "sourceDigest": "596854db3ab8dde918c03b74136345df1bc8576d30d0befb6831c17559e7ce88",
+      "recordDigest": "463c036f078809bcf2fbdc6c43ccd7f0fcc22c30bec4e618b54e9f1473558dad"
     },
     "/docs/agents": {
       "lastModified": "2027-01-01T05:54:37.000Z",
@@ -8442,9 +8442,9 @@
       "recordDigest": "c587a52dd4e2091f53084a41cdf6b5dc8cf6811564a37dc71b9bc0c42ef0c022"
     },
     "/docs/dev-server/agent-protocol": {
-      "lastModified": "2027-01-01T05:54:37.000Z",
-      "sourceDigest": "4eb775d922e7169886f8146be44fa04e907664ede92bad349f2889f323122634",
-      "recordDigest": "4f729475566b66e81a49460f7a95467db7743fc118283e88f89311328358eaec"
+      "lastModified": "2027-01-01T06:59:59.000Z",
+      "sourceDigest": "8e0ac45614d995653cdb483c62fda9b89c17a0328b546c0425641e1d4034ee0c",
+      "recordDigest": "130731bf9cead9beb691198bdf09444e214fd790529bd480aa322446680e70c8"
     },
     "/docs/embedding": {
       "lastModified": "2026-12-14T23:40:25.000Z",
@@ -8532,9 +8532,9 @@
       "recordDigest": "03ca0c7b90df33da7609d0bc4ac2ec1510ffb5eec71f138f2b41f732070625b5"
     },
     "/docs/persistence": {
-      "lastModified": "2027-01-01T05:54:37.000Z",
-      "sourceDigest": "c50e1488c990e5808e830cd0fb91bd08f328162d0644cf309efef42f066724e9",
-      "recordDigest": "aa95af08339d6656e0298fb39f9e482cb4d7c53055732a7b1ea57d0c7c3c4fca"
+      "lastModified": "2027-01-01T06:59:59.000Z",
+      "sourceDigest": "c909e4b74acf6e82d9dea7bf837912e2c29c86a347820a9452f03eed144f7cfa",
+      "recordDigest": "db15dda7173d025d0d56428eb163e444dd72f351aff47ee5b2a1ca910a43457c"
     },
     "/docs/planning": {
       "lastModified": "2026-12-13T23:12:10.039Z",
@@ -8542,9 +8542,9 @@
       "recordDigest": "6317550cdb690a758aa9fbe33b6185273090a842caa3716a1880dc9d0c7086a9"
     },
     "/docs/production-topology": {
-      "lastModified": "2027-01-01T05:54:37.000Z",
-      "sourceDigest": "7fa08df915582f9ac652ac51f4c9c01518ab8e29ba33b8317990a88c7a0cf6ff",
-      "recordDigest": "09e1a9f8f4d3779a11bfddb6d08eabd3d42d98c121a0285a0429fa9fa079980b"
+      "lastModified": "2027-01-01T06:59:59.000Z",
+      "sourceDigest": "92eeeef2cad7f8fc1a0bd5110de9dee094c86119c6449d7e95900248165b8af5",
+      "recordDigest": "81ced78cbb7e33de7397005cc1600523cfe828406de9557d83467f3372fe7cc0"
     },
     "/docs/reasoning-effort": {
       "lastModified": "2026-12-24T06:08:09.000Z",
