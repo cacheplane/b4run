@@ -120,7 +120,9 @@ it("needs a new approval for a later verified fix, and never honors the old dige
 
   const stale = result(await answer(await request(first.digest), "once"), "exportForReview")
   expect(stale.isError).toBe(true)
-  expect(stale.text).toContain(`was replaced by ${second.digest.slice(0, 12)}`)
+  expect(stale.text).toContain(
+    `is not the latest verified for this workspace; ${second.digest.slice(0, 12)} is`,
+  )
   expect(await exported()).toEqual([])
 
   await answer(await request(second.digest, "Ask about the edited fix"), "once")

@@ -1,4 +1,4 @@
-import { appendFile, readdir } from "node:fs/promises"
+import { appendFile, readdir, writeFile } from "node:fs/promises"
 import { join } from "node:path"
 import { createSubprocessApp, type SubprocessApp } from "@b4run/testing"
 import { type FixtureResponse, LLMock } from "@copilotkit/aimock"
@@ -74,9 +74,9 @@ async function json<T>(path: string, body?: unknown): Promise<T> {
   return (await response.json()) as T
 }
 
-it.each([false, true])(
-  "shows the verifier's record over HTTP and binds the answer to it (workspace edited: %s)",
-  async (edited) => {
+it.each(["nothing", "the workspace", "the latest bundle"])(
+  "shows the verifier's record over HTTP and binds the answer to it (changed: %s)",
+  async (changed) => {
     const { thread_id: thread } = await json<{ thread_id: string }>("/threads", {})
     await json("/runs/wait", {
       thread_id: thread,
@@ -93,10 +93,16 @@ it.each([false, true])(
     // The README reads the record through this path.
     expect(JSON.parse(data.payload.request.detail.argsPreview)).toEqual({ digest: prepared.digest })
 
-    if (edited)
+    if (changed === "the workspace")
       await appendFile(
         join(hostWorkspace(appRoot, prepared.candidate.workspaceId), "src/cli.ts"),
         "// changed while awaiting approval\n",
+      )
+    // As if another call in the same turn had verified a later fix. The label changes too.
+    if (changed === "the latest bundle")
+      await writeFile(
+        join(appRoot, ".b4/code-fixer/verified", `latest-${prepared.candidate.workspaceId}`),
+        "0".repeat(64),
       )
     const accepted = await json<{ result: { runId: string } }>(`/threads/${thread}/commands`, {
       id: 1,
@@ -112,8 +118,13 @@ it.each([false, true])(
     })
     const resumed = await json(`/runs/${accepted.result.runId}/wait`)
     const outbox = join(appRoot, ".b4/code-fixer/review-outbox")
-    expect(await readdir(outbox).catch(() => [])).toEqual(edited ? [] : [`${prepared.digest}.json`])
-    if (edited) expect(JSON.stringify(resumed)).toContain("src/cli.ts differs")
+    expect(await readdir(outbox).catch(() => [])).toEqual(
+      changed === "nothing" ? [`${prepared.digest}.json`] : [],
+    )
+    // B4 refuses this answer before the tool runs: the request's label is no longer the same.
+    if (changed === "the latest bundle")
+      expect(JSON.stringify(resumed)).toContain("Invalid permission continuation")
+    if (changed === "the workspace") expect(JSON.stringify(resumed)).toContain("src/cli.ts differs")
   },
   180_000,
 )

@@ -1,5 +1,5 @@
 import { mkdtempSync } from "node:fs"
-import { mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises"
+import { mkdir, readdir, readFile, rename, rm, writeFile } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { afterAll, beforeEach, expect, it, vi } from "vitest"
@@ -11,6 +11,10 @@ import { fixtureContext } from "./fixture-context.ts"
 
 // The verifier needs Docker. Here it passes, so each refusal comes from the binding.
 vi.mock("../src/review/verifier.ts", () => ({ verifyChanges: vi.fn() }))
+vi.mock("node:fs/promises", async (original) => {
+  const real = await original<typeof import("node:fs/promises")>()
+  return { ...real, rename: vi.fn(real.rename) }
+})
 const host = vi.hoisted(() => ({ root: "" }))
 vi.mock("../src/project/workspace.ts", async (original) => {
   host.root = mkdtempSync(join(tmpdir(), "b4-code-fixer-approval-"))
@@ -70,12 +74,16 @@ it("never uses an approval for one fix on a later verified fix", async () => {
   const later = await prepareReview({}, ctx)
   expect(later.digest).not.toBe(bundle.digest)
   await expect(exportForReview({ digest: bundle.digest }, ctx)).rejects.toThrow(
-    `Approved bundle ${bundle.digest.slice(0, 12)} was replaced by ${later.digest.slice(0, 12)}`,
+    `Approved bundle ${bundle.digest.slice(0, 12)} is not the latest verified for this workspace; ${later.digest.slice(0, 12)} is`,
   )
   // Putting the old bytes back doesn't revive the old approval either.
   current["src/cli.ts"] = original
-  await expect(exportForReview({ digest: bundle.digest }, ctx)).rejects.toThrow("was replaced by")
+  await expect(exportForReview({ digest: bundle.digest }, ctx)).rejects.toThrow("is not the latest")
   expect(await exported()).toEqual([])
+  expect(display.running({ digest: bundle.digest })).toBe(
+    `Export fix ${bundle.digest.slice(0, 12)}, which is not the latest verified fix (decline this)`,
+  )
+  expect(display.running({ digest: later.digest })).toContain("Export verified fix")
 })
 
 it("refuses a digest the verifier never recorded, even for the code in the workspace", async () => {
@@ -107,6 +115,41 @@ it("refuses an approval from another thread's workspace", async () => {
   await expect(exportForReview({ digest: first.bundle.digest }, second.ctx)).rejects.toThrow(
     "was verified for another workspace",
   )
+})
+
+it("refuses without a host path when the latest marker is missing", async () => {
+  const { ctx, bundle } = await reviewed()
+  await rm(join(state(), "verified/latest-operation"))
+  await expect(exportForReview({ digest: bundle.digest }, ctx)).rejects.toThrow(
+    `No verified bundle has digest ${bundle.digest.slice(0, 12)}. Run prepareReview again and request a new approval.`,
+  )
+  expect(display.running({ digest: bundle.digest })).toContain("no verification record")
+})
+
+it("stays refused, and recovers, if recording stops between its two writes", async () => {
+  const { ctx, current, bundle } = await reviewed()
+  current["src/cli.ts"] += "// later edit\n"
+  // The first rename stores the record; the second, which moves the marker, never happens.
+  const real = await vi.importActual<typeof import("node:fs/promises")>("node:fs/promises")
+  vi.mocked(rename).mockImplementationOnce(real.rename).mockRejectedValueOnce(new Error("killed"))
+  await expect(prepareReview({}, ctx)).rejects.toThrow("killed")
+  const records = await readdir(join(state(), "verified"))
+  const digest = records
+    .filter((name) => /^[a-f0-9]{64}\.json$/.test(name))
+    .map((name) => name.slice(0, 64))
+    .find((name) => name !== bundle.digest) as string
+  expect(digest).toMatch(/^[a-f0-9]{64}$/)
+
+  // The marker still names the older bundle, and neither message claims it came later.
+  await expect(exportForReview({ digest }, ctx)).rejects.toThrow(
+    `Approved bundle ${digest.slice(0, 12)} is not the latest verified for this workspace; ${bundle.digest.slice(0, 12)} is. Run prepareReview again`,
+  )
+  await expect(exportForReview({ digest: bundle.digest }, ctx)).rejects.toThrow(
+    "Workspace changed after bundle",
+  )
+  expect(await exported()).toEqual([])
+  expect((await prepareReview({}, ctx)).digest).toBe(digest)
+  await expect(exportForReview({ digest }, ctx)).resolves.toMatchObject({ exported: true })
 })
 
 it("describes the approval from the record, and refuses an altered record", async () => {

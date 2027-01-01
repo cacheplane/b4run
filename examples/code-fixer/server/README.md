@@ -60,7 +60,8 @@ jq -r .diff "$bundle"
 jq .verification "$bundle"
 ```
 
-If the label says the fix has no verification record, decline it.
+If the label says the fix has no verification record or is not the latest verified
+fix, decline it.
 
 For a single permission prompt, set `decision` to `once` to approve or `deny`
 to decline. Respond using the same prompt you inspected. If another request
@@ -88,7 +89,14 @@ An approval covers one bundle. The export is refused, with a message that says w
 differs, if the workspace changed after that bundle was verified, if a later bundle
 was verified for the same workspace, or if the digest belongs to another thread or
 was never verified. The agent must then run `prepareReview` again and make a new
-request. Every export asks: there is no "Always" answer.
+request. If a later bundle
+is verified while a request is waiting, its label no longer matches and B4 refuses
+the answer itself, with `Invalid permission continuation`. Every export asks: there
+is no "Always" answer.
+
+The records in `examples/code-fixer/server/.b4/code-fixer/verified/` keep the changed
+file contents and diffs after the thread is deleted; remove that directory by hand
+when you no longer need them.
 
 When finished, delete the thread and its managed workspace:
 
