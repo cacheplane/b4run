@@ -165,6 +165,18 @@ const RELEASE_POSTS: readonly {
       { number: 2, panes: 2, stepper: { steps: 7, opening: 2 } },
     ],
   },
+  {
+    path: "/blog/what-is-a-software-factory",
+    code: ["Is it a factory?"],
+    figures: [
+      {
+        number: 1,
+        panes: 1,
+        choice: { question: "Is it a factory?", options: 5, opening: "SDC, 1970s" },
+      },
+      { number: 2, panes: 2 },
+    ],
+  },
 ]
 
 /** The regions of these posts that scroll sideways on purpose. */
