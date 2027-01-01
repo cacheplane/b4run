@@ -148,8 +148,13 @@ function toolSettled(result: unknown, toolCallId: string, toolName: string) {
 
 /** The client's rejection text, whether or not the graph finished behind it. */
 function rejectionMessage(error: unknown): string | undefined {
-  const cause = error instanceof AnsweredRunError ? error.cause : error
-  return cause instanceof MiddlewareAfterError ? cause.message : undefined
+  try {
+    const cause = error instanceof AnsweredRunError ? error.cause : error
+    return cause instanceof MiddlewareAfterError ? cause.message : undefined
+  } catch {
+    // Not something this runtime threw: `instanceof` throws for a revoked Proxy.
+    return undefined
+  }
 }
 
 // Apply the native final-message hook once upstream of both projections.
@@ -266,7 +271,7 @@ export async function invokeProtocolRoute(
   stateFields: NonNullable<ProtocolServices["stateFields"]>,
   historyKey?: CryptoKey,
 ): Promise<RunWaitResponse> {
-  const { store, run: row, signal, stopSignal } = context
+  const { store, run: row, signal, stopSignal, abandoned } = context
   const { run } = row
   const route = run.agent_id && options.registry.lookup(run.agent_id)
   if (!route) throw new ProtocolError("not_found")
@@ -457,6 +462,7 @@ export async function invokeProtocolRoute(
   if (route.mode !== "agent" || compiled) {
     const raw = streamResolvedRoute({
       ...prepared,
+      abandoned,
       invocationConfig,
       input: run.input,
     })

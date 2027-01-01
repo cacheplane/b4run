@@ -103,8 +103,10 @@ B1 must validate a compatible configured rule domain on every worker.
 The staged executor accepts exact-Run durable controls, distinguishes owning
 creation stream closure from passive observation, and waits for actual provider
 unwind before releasing ownership. Deadlines and configured shutdown drain use
-the same control path. Shutdown closes new Run and permission acceptance on its
-local boot host; authorized accepted receipts remain reconcilable.
+the same control path, but shutdown stops waiting for a route that has not
+returned 5 seconds after its abort and settles its Run. Shutdown closes new Run
+and permission acceptance on its local boot host; authorized accepted receipts
+remain reconcilable.
 Proved execution loss uses the existing `storage_unavailable` error with bounded
 `reason: execution_lost` and `effectsUncertain: true` diagnostics, including when
 the exact Run is independently retained after a successor cleans its Thread.

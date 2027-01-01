@@ -1136,10 +1136,14 @@ export async function* streamResolvedRoute(
      * parks through. A stub that parks without one throws.
      */
     readonly clientToolRecorder?: ClientToolRecorder
+    /** Aborts when shutdown stops waiting for this route, to free its sandbox. */
+    readonly abandoned?: AbortSignal
   },
 ): AsyncGenerator<StreamChunk> {
   const sandboxRunKey = options.sandboxThreadId ?? options.threadId
   const releaseSandbox = sandboxRunKey ? options.sandboxManager?.retain(sandboxRunKey) : undefined
+  // Shutdown refuses to release sandboxes in use, which this one would stay.
+  if (releaseSandbox) options.abandoned?.addEventListener("abort", releaseSandbox, { once: true })
   try {
     const startedAt = Date.now()
     const routeInput = options.protocol

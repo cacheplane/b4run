@@ -233,6 +233,46 @@ export default async (input: { prompt: string }) => {
   expect(logged).not.toContain(API_KEY)
 }, 60_000)
 
+it.each([
+  [
+    "an error whose code getter throws",
+    `Object.defineProperty(new Error("kept message"), "code", { get() { throw new Error("no code") } })`,
+    /error=Error message="kept message"/,
+  ],
+  [
+    "an error whose name getter throws",
+    `Object.defineProperty(new Error("kept message"), "name", { get() { throw new Error("no name") } })`,
+    /error=Error message="kept message"/,
+  ],
+  [
+    "an object whose code getter throws",
+    `({ get code() { throw new Error("no code") } })`,
+    /error=Object/,
+  ],
+  [
+    "a revoked Proxy",
+    `(() => { const { proxy, revoke } = Proxy.revocable({}, {}); revoke(); return proxy })()`,
+    /error=unprintable/,
+  ],
+])(
+  "settles and logs a Run whose route throws %s",
+  async (_, thrown, expected) => {
+    const send = await app({
+      "src/app/job/index.ts": `export const workflow = async () => { throw ${thrown} }`,
+    })
+    const waited = await send.wait("/job#workflow", {})
+    expect(JSON.parse(waited.text)).toMatchObject({
+      run: { status: "error", metadata: { b4: { reason: "execution_error" } } },
+    })
+    expect(waited.text).not.toContain("kept message")
+    const [line, ...rest] = failureLines()
+    expect(rest).toEqual([])
+    expect(line).toMatch(expected)
+    expect((await send.agui("/job#workflow")).text).toContain("RUN_ERROR")
+  },
+  60_000,
+)
+
 it("logs a throwing after hook, and tells no client", async () => {
   const send = await app({
     "src/middleware.ts": `
