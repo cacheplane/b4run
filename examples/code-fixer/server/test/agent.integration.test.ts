@@ -23,7 +23,7 @@ it.each(["once", "deny"])(
         input,
         fixtures: script()
           .user(input)
-          .callsTool("exportForReview", { candidate: payload.candidate })
+          .callsTool("exportForReview", { digest: payload.digest })
           .replies("Review request handled."),
       })
       expect(

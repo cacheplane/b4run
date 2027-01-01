@@ -606,6 +606,63 @@ async function registeredRuntime() {
   if (!store || !registration.execution) throw new Error("Missing registered SQLite runtime")
   return { registration, store, execution: registration.execution }
 }
+it("deletes a thread whose last Run was lost with its process", async () => {
+  const { run, thread } = await import("./fixtures/runtime-data.ts")
+  const { registration } = await registeredRuntime()
+  const threadId = crypto.randomUUID(),
+    runId = crypto.randomUUID()
+  const settledAt = new Date().toISOString()
+  const store = await registration.openThread(threadId, true)
+  if (!store) throw new Error("Missing writer")
+  // What recovery leaves after a killed process: settled, lost, never unwound.
+  await store.transaction(async (tx) => {
+    const { generation, fence } = tx.scope
+    const base = {
+      ...run,
+      run: {
+        ...run.run,
+        run_id: runId,
+        thread_id: threadId,
+        status: "error" as const,
+      },
+      metadata: {
+        ...run.metadata,
+        generation,
+        turnId: runId,
+        phase: "settled" as const,
+        continuation: "closed" as const,
+        reason: "execution_lost" as const,
+        startedAt: settledAt,
+        settledAt,
+        effectsUncertain: true,
+      },
+      execution: { ownerId: "recovery", fence },
+    }
+    await tx.runs.put(base)
+    await tx.thread.put({
+      ...thread,
+      generation,
+      headCheckpointId: null,
+      currentRunId: runId,
+      thread: { ...thread.thread, thread_id: threadId, status: "error" },
+    })
+    // Without a recorded loss, the same row may still have a live owner.
+    await expect(tx.deleteThread("too-early")).rejects.toMatchObject({
+      code: "unsupported_operation",
+    })
+    await tx.runs.put({
+      ...base,
+      ownershipLoss: {
+        detectedAt: settledAt,
+        ownerId: "dead",
+        fence,
+        effectsUncertain: true,
+      },
+    })
+  })
+  await store.transaction((tx) => tx.deleteThread("delete-lost"))
+  expect(await registration.readThread(threadId)).toBeUndefined()
+})
 it.each(["claim", "open existing", "open missing"] as const)(
   "rejects registered host %s before waiting on its active outer transaction",
   async (operation) => {

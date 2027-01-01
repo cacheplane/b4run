@@ -35,6 +35,7 @@ import { bindProtocolRequestLimit, readProtocolBody, requireNoQuery } from "./ht
 import { invokeProtocolRoute, resolvedProtocolGraph, stoppedTurnPreparation } from "./invoke.js"
 import { mergePublicMessages } from "./messages.js"
 import { protocolRecord } from "./metadata.js"
+import { drainNativeResponses } from "./native-post.js"
 import { readNativeSnapshot } from "./native-snapshot.js"
 import { handleAgentRoutes } from "./routes-agents.js"
 import { handleCommandRoutes } from "./routes-commands.js"
@@ -567,6 +568,7 @@ export function createProtocolRoutes(boot: Omit<ProtocolBoot, "protocolLimits">)
         () => active.services.admission.close(),
         () => active.services.execution.close({ drainMs }),
         () => active.teardown?.close(),
+        () => drainNativeResponses(active.services.storage),
         () => drainProtocolStreams(active.services.storage),
         closeStorage,
       )

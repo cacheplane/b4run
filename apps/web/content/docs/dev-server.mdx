@@ -53,13 +53,18 @@ runtime configuration. Configuration edits take effect on that restart.
 The default SQLite runtime storage keeps your threads and checkpoints across
 restarts. Other durable stores preserve data too, once the
 new child reconnects. An in-memory store starts empty after each restart.
-Running work gets a short grace period before the old child is killed.
+Running work gets half a second to finish. A run that is still going is then ended
+as `server_shutdown`, and its thread
+[takes your next message](/docs/persistence#when-the-server-dies-during-a-run)
+after the restart. Ctrl-C works the same way. A child that hasn't stopped after one
+second is killed. If that happens before the run's end is recorded, the thread
+refuses new messages.
 
 ## Logging
 
 The ready line shows the current URL, and each restart line shows what kind of
-file changed. Set `B4_DEV_SHUTDOWN_TIMEOUT_MS` to change the grace period for
-stopping the old child.
+file changed. Set `B4_DEV_SHUTDOWN_TIMEOUT_MS` to change how long the old
+child has before it is killed. The default is `1000`, and running work gets half of it.
 
 ## AG-UI endpoint
 

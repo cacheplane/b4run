@@ -94,7 +94,7 @@ export const REVIEW_CASES: readonly ReviewCase[] = [
   {
     id: "nothing",
     label: "Nothing",
-    summary: "The digests match, so the tool goes on to verify the fix again.",
+    summary: "The workspace still holds the recorded fix, so the tool goes on to verify it again.",
     change: "Nothing",
     digest: short(nothing.found),
   },
@@ -102,17 +102,17 @@ export const REVIEW_CASES: readonly ReviewCase[] = [
     id: "workspace",
     label: "The workspace",
     summary:
-      "Refused. The new code passes every test on the host too, but it isn't the code in the call.",
+      "Refused. The new code passes every test on the host too, but it isn't the code you approved.",
     change: "src/cli.ts now allows unknown options instead",
     digest: short(workspace.found),
     error: workspace.error,
   },
   {
     id: "candidate",
-    label: "The candidate",
-    summary: "Refused. The code the model sent doesn't match the digest it sent with it.",
-    change: "The model sent different code under the digest you reviewed",
-    digest: short(candidate.sent),
+    label: "The proposed fix",
+    summary: "Refused. The newer fix passed verification too, but it needs its own approval.",
+    change: "The agent had a different fix verified",
+    digest: short(candidate.found),
     error: candidate.error,
   },
   {
@@ -136,5 +136,5 @@ export const REVIEW_COPY = {
   digest: "Digest",
   match: "The digests match",
   refused: "Refused",
-  note: "Recorded with the example's own review code and a workspace in memory. Every case stops before the container: with nothing changed, the real tool verifies the fix there again before it exports.",
+  note: "Recorded with the example's own review code, a workspace in memory, and the host's test results as the verification record. Every case stops before the container: with nothing changed, the real tool verifies the fix there again before it exports.",
 } as const

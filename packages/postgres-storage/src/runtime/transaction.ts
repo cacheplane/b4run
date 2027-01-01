@@ -35,6 +35,7 @@ import {
   retireRunReceipts,
 } from "./receipts.js"
 import { rollbackRun } from "./rollback.js"
+import { runHasEnded } from "./run-ended.js"
 import { runSpec } from "./runs.js"
 import { runtimeFields } from "./runtime-fields.js"
 import { table } from "./schema.js"
@@ -407,7 +408,7 @@ function makeTransaction(
         !(await tx.thread.get()) ||
         (await tx.executionOwner()) ||
         (await tx.maintenance.list()).some((job) => job.status !== "complete") ||
-        (await tx.runs.list()).some((row) => row.metadata.phase !== "settled" || !row.unwoundAt)
+        (await tx.runs.list()).some((row) => !runHasEnded(row))
       )
         throw diagnostic("unsupported_operation", "Deletion requires a settled, unowned thread")
       // Generation revocation and the provider obligation commit together.
@@ -824,8 +825,8 @@ export function makeRuntimeStore(
               (row) => row.kind === "webhook" && row.status === "accepted",
             ) ||
             thread.pausedGeneration ||
-            !run?.unwoundAt ||
-            run.metadata.phase !== "settled" ||
+            !run ||
+            !runHasEnded(run) ||
             run.metadata.continuation !== "closed" ||
             (await tx.executionOwner()) !== null
           )

@@ -5,7 +5,7 @@ import {
 import type { RuntimeStore, RuntimeTransaction } from "@b4run/sdk/agent-protocol"
 import { ProtocolError } from "../dev/protocol/errors.js"
 import { makeProtocolThreadGate } from "../dev/thread-gate.js"
-import type { AdmissionServiceOptions } from "./admission.js"
+import type { AdmissionServiceOptions, StoppedTurnAdmission } from "./admission.js"
 import {
   enlistRuntimeAdministrativeSource,
   runtimeCheckpointOwner,
@@ -102,6 +102,8 @@ type RebindOptions = {
   readonly entry: unknown
   readonly config: Readonly<Record<string, unknown>>
   readonly failpoint?: () => void | Promise<void>
+  /** How the thread policy sees the new turn. Defaults to a plain `run.create`. */
+  readonly admission?: StoppedTurnAdmission
 } & Pick<AdmissionServiceOptions, "storage" | "deploymentId" | "policy" | "authorizeAgent">
 
 export async function rebindStoppedCheckpoint(options: RebindOptions) {
@@ -115,6 +117,7 @@ export async function prepareStoppedCheckpointRebind(options: RebindOptions) {
   const candidate = await runtimeStorageRegistration(options.storage).findRun?.(options.runId)
   if (!candidate || candidate.location !== "live") throw new ProtocolError("not_found")
   const authorize = (id: string) => options.authorizeAgent(options.request, id)
+  const admission = options.admission ?? { operation: "run.create" as const }
   const gate = makeProtocolThreadGate(options.policy, options.request, {
     deploymentId: options.deploymentId,
   })
@@ -124,7 +127,7 @@ export async function prepareStoppedCheckpointRebind(options: RebindOptions) {
     !(
       await gate({
         action: "update",
-        operation: "run.create",
+        ...admission,
         threadId: candidate.scope.threadId,
         ...subject(candidate.subject),
       })
@@ -150,7 +153,7 @@ export async function prepareStoppedCheckpointRebind(options: RebindOptions) {
       !(
         await gate({
           action: "update",
-          operation: "run.create",
+          ...admission,
           threadId: source.scope.threadId,
           ...subject(source.subject),
         })
@@ -193,7 +196,7 @@ export async function prepareStoppedCheckpointRebind(options: RebindOptions) {
       !(
         await gate({
           action: "update",
-          operation: "run.create",
+          ...admission,
           threadId: tx.scope.threadId,
           ...subject(thread),
         })

@@ -15,7 +15,7 @@ import type {
 import { NativeToolError } from "../../runtime/native-client-tools.js"
 import { type NativeSubmission, nativeReceiptId } from "../../runtime/native-submission.js"
 import { hash, subject } from "../../runtime/operation-ledger.js"
-import { runtimeStorageRegistration } from "../../runtime/storage-host.js"
+import { type RuntimeStorageHost, runtimeStorageRegistration } from "../../runtime/storage-host.js"
 import { requestPrincipal } from "../auth.js"
 import { createRequestErrorBody } from "../server-errors.js"
 import { createThreadAccessContext } from "../thread-access.js"
@@ -143,6 +143,42 @@ async function* observe(
     if (page.entries.length < 64) await new Promise((resolve) => setTimeout(resolve, 40))
   }
   signal.throwIfAborted()
+}
+
+// Responses still reading their Run from this process's storage.
+const responses = new WeakMap<RuntimeStorageHost, Set<Promise<void>>>()
+
+/** Let every open response read how its Run ended before storage closes. The
+ * Runs have settled by now, so only a client that stopped reading reaches the
+ * limit. */
+export async function drainNativeResponses(
+  storage: RuntimeStorageHost,
+  limitMs = 1_000,
+): Promise<void> {
+  const open = responses.get(storage)
+  if (!open?.size) return
+  let timer: ReturnType<typeof setTimeout> | undefined
+  await Promise.race([
+    Promise.all(open),
+    new Promise<void>((resolve) => {
+      timer = setTimeout(resolve, limitMs)
+    }),
+  ])
+  clearTimeout(timer)
+}
+
+function trackResponse(storage: RuntimeStorageHost): () => void {
+  const open = responses.get(storage) ?? new Set<Promise<void>>()
+  responses.set(storage, open)
+  let finish!: () => void
+  const finished = new Promise<void>((resolve) => {
+    finish = resolve
+  })
+  open.add(finished)
+  return () => {
+    open.delete(finished)
+    finish()
+  }
 }
 
 export async function nativePost(
@@ -281,6 +317,7 @@ export async function nativePost(
       input.runId,
       runId,
     )
+    const finished = trackResponse(service.storage)
     const stream = new ReadableStream<Uint8Array>({
       async pull(output) {
         try {
@@ -288,6 +325,7 @@ export async function nativePost(
           if (event.done || signal.aborted) {
             binding.dispose()
             output.close()
+            finished()
             return
           }
           if (event.value.type === "RUN_ERROR" || event.value.type === "RUN_FINISHED")
@@ -296,10 +334,12 @@ export async function nativePost(
         } catch (error) {
           controller.abort()
           output.error(error)
+          finished()
         }
       },
       async cancel() {
         controller.abort()
+        finished()
         await events.return(undefined)
         await binding.closed
       },
