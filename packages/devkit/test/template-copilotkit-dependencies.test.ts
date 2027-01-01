@@ -16,8 +16,8 @@ describe("navlog web template dependency alignment", () => {
 
     expect(manifest.dependencies).toMatchObject({
       "@ag-ui/client": "1.0.2",
-      "@copilotkit/react-core": "1.77.1",
-      "@copilotkit/runtime": "1.77.1",
+      "@copilotkit/react-core": "1.84.1",
+      "@copilotkit/runtime": "1.84.1",
     })
   })
 })

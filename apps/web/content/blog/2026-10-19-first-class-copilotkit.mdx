@@ -18,7 +18,7 @@ Styling each tool row better won't get you there, because the rows are the probl
 
 Let's count the rows in one recorded turn and merge them. Then we'll take our parts away one at a time to see what each one does.
 
-This post covers **B4.run 0.15.19** with `@copilotkit/react-core` 1.77.1, the version this repository pins. Newer versions of CopilotKit group tool calls themselves, and I come back to that [below](#what-still-needs-care). The model is scripted, so ignore how fast it is.
+This post covers **B4.run 0.15.19** with `@copilotkit/react-core` 1.77.1, the version that drew its figures. Newer versions of CopilotKit group tool calls themselves, and I come back to that [below](#what-still-needs-care). The model is scripted, so ignore how fast it is.
 
 ## How many rows is one turn?
 
@@ -132,7 +132,7 @@ The turns aren't stuck in the chat, either. `useB4ActivityContext()` gives them 
 
 ## Does it work in Angular?
 
-It does, with one difference. CopilotKit's Angular chat takes a component for each message, but it has no `transformMessages`. That's true of 0.5.3, which we test against, and of 0.7.0, the latest as of December 31, 2026.
+It does, with one difference. CopilotKit's Angular chat takes a component for each message, but it has no `transformMessages`. That's true of 0.5.3, which 0.15.19 was tested against, and of 0.7.0, the latest as of December 31, 2026.
 
 So the Angular message component asks whether it's the first in its turn. If it is, it draws the block. If it isn't, it draws only its own text.
 
@@ -146,9 +146,11 @@ React and Angular share the code that decides what a turn is, in `@b4run/ag-ui/v
 
 Try that first. I'd use our block when you want the server's labels and nested subagents without writing a renderer.
 
-**Newer versions.** B4.run accepts `@copilotkit/react-core` 1.76.0 or later, and tests against 1.77.1. The script that recorded Figure 2 drew its four chats with 1.93.2 as well, and they came out the same.
+**Newer versions.** B4.run 0.15.19 accepts `@copilotkit/react-core` 1.76.0 or later, and was tested against 1.77.1. CopilotKit 1.82.0 or later needs the B4.run release after 0.15.19, which tests against 1.84.1. We don't support 1.85.0 or later yet.
 
-That's one turn, so check your own chat when you upgrade.
+The script that recorded Figure 2 drew its four chats with 1.93.2 as well, and they came out the same.
+
+That replays one recorded turn without a server, so check your own chat when you upgrade.
 
 **CopilotKit's chat has one place for interrupts.** `B4Activity` uses that place for the [approval card](/blog/b4-0-14-show-your-work). Another `useInterrupt()` that renders in the chat takes its place. Leave [approval grants](/docs/approval-grants) off as well, which is the default, because the card can't send a grant back.
 

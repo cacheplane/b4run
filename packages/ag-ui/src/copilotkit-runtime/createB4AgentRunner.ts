@@ -9,6 +9,11 @@ import { nativeThreadUUID } from "../view/native-thread.js"
  */
 export interface B4RunnerConnectRequest {
   readonly threadId: string
+  /**
+   * The identity CopilotKit resolved for the caller. Its runner reports another
+   * owner's live run as not running, so the owner goes along with that check.
+   */
+  readonly ownerId?: string
 }
 
 /** The subscription a base runner's `connect` hands back (rxjs's `Subscription` by shape). */
@@ -33,7 +38,7 @@ export interface B4AgentRunnerBase {
   connect(request: B4RunnerConnectRequest): {
     subscribe(observer: B4RunnerObserver): B4RunnerSubscription
   }
-  isRunning(request: { readonly threadId: string }): Promise<boolean>
+  isRunning(request: { readonly threadId: string; readonly ownerId?: string }): Promise<boolean>
 }
 
 export interface B4AgentRunnerOptions {
@@ -344,10 +349,14 @@ export function createB4AgentRunner<R extends B4AgentRunnerBase>(
       return new Observable<BaseEvent>((subscriber) => {
         const controller = new AbortController()
         let live: B4RunnerSubscription | undefined
+        const running = {
+          threadId: request.threadId,
+          ...(request.ownerId !== undefined ? { ownerId: request.ownerId } : {}),
+        }
         const restore = async (): Promise<void> => {
           // Narrow race: a run that starts in this process during the history read
           // is replayed as an open head with no live tail until the next reload.
-          const wasRunning = await this.isRunning({ threadId: request.threadId })
+          const wasRunning = await this.isRunning(running)
           const initial = await readHistory(request, controller.signal)
           if (controller.signal.aborted) return
           if (!initial) return subscriber.complete()
@@ -361,7 +370,7 @@ export function createB4AgentRunner<R extends B4AgentRunnerBase>(
             subscriber.complete()
             return
           }
-          if (!(await this.isRunning({ threadId: request.threadId }))) {
+          if (!(await this.isRunning(running))) {
             // The run ended while the history was read busy; its open head is stale.
             const settled = await readHistory(request, controller.signal)
             if (controller.signal.aborted) return

@@ -19,7 +19,7 @@ const webRoot = resolve(webContentRoot(), "..")
 const { events, drawn, drawnNewer } = capture
 
 describe("this workspace", () => {
-  it("still streams the recorded turn, and CopilotKit still draws it the same", async () => {
+  it("still streams the recorded turn, and its CopilotKit still draws Figure 2 the same", async () => {
     // Inside the web app's node_modules, so the route's imports find the workspace packages.
     const app = mkdtempSync(join(webRoot, "node_modules/.b4-blog-copilotkit-turn-"))
     try {
@@ -27,7 +27,15 @@ describe("this workspace", () => {
       expect(withoutIdsAndTimes(replayed)).toEqual(
         withoutIdsAndTimes(events as readonly RecordedEvent[]),
       )
-      expect(drawChats(replayed)).toEqual(drawn)
+      const now = drawChats(replayed)
+      expect(now.messages).toEqual(drawn.messages)
+      expect(now.merged).toEqual(drawn.merged)
+      // Figure 1's left side stays as 1.77.1 drew it, the version the post names:
+      // from 1.80.0, CopilotKit's default cards for calls in a row share one.
+      const { stockWithToolCards, ...others } = drawn.chats
+      const { stockWithToolCards: grouped, ...othersNow } = now.chats
+      expect(othersNow).toEqual(others)
+      expect(grouped).toEqual(drawnNewer.chats.stockWithToolCards)
     } finally {
       rmSync(app, { recursive: true, force: true })
     }
