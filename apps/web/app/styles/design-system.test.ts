@@ -399,10 +399,10 @@ describe("guard: earlier palettes and banned effects stay gone", () => {
 })
 
 describe("guard: sizes come from the scales", () => {
-  // Drawings, not text on the page: the redrawn Mac app on the home page, the
-  // blog's SVG diagrams (sizes are viewBox units), and Satori's Open Graph images.
+  // Drawings, not text on the page: the redrawn Mac app on the home page and
+  // Satori's Open Graph images.
   const drawing =
-    /components\/home\/(?:app-ui|app-window|visuals)\.module\.css$|blog\/diagrams\/|opengraph-image\.tsx$|^app\/og\//
+    /components\/home\/(?:app-ui|app-window|visuals)\.module\.css$|opengraph-image\.tsx$|^app\/og\//
   const styled = sources
     .filter(({ path }) => /\.(css|tsx)$/.test(path) && !drawing.test(path))
     .map(({ path, text }) => ({

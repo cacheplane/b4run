@@ -8,10 +8,7 @@ import type { ImgHTMLAttributes } from "react"
 export const POST_IMAGE_SIZES: Readonly<Record<string, readonly [number, number]>> = {
   "/blog/2026-09-23-b4-0-12-the-answer-the-user-sees/navlog-brief.webp": [1600, 1000],
   "/blog/2026-10-09-b4-0-14-show-your-work/navlog-activity.webp": [1600, 1000],
-  "/blog/2026-10-19-first-class-copilotkit/turn-answer.webp": [962, 1500],
-  "/blog/2026-10-19-first-class-copilotkit/turn-approval.webp": [896, 606],
   "/blog/2026-10-19-first-class-copilotkit/turn-expanded.webp": [896, 1136],
-  "/blog/2026-10-19-first-class-copilotkit/turn-live.webp": [962, 1760],
 }
 
 interface PostImageProps extends ImgHTMLAttributes<HTMLImageElement> {
