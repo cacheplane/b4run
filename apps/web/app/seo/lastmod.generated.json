@@ -12,9 +12,9 @@
       "recordDigest": "db6f6423e5208263d82b6d38adf76a49bff33b29114f4675a83c95c80a1a6655"
     },
     "/blog": {
-      "lastModified": "2027-01-01T07:04:50.000Z",
-      "sourceDigest": "318b7fd9d802aea714e0418be86111140c4a0a1661b1aaa417a57e669fc43908",
-      "recordDigest": "f8100942771ea2e06aff4ffebdb8af4d11ffb3d87b4e7e4f3a4ada63cd350d35"
+      "lastModified": "2027-01-01T08:46:45.000Z",
+      "sourceDigest": "04148a3c44a9c6e93e0fd811bb624d27133fee5bcc9014a67bad4a891b820afd",
+      "recordDigest": "b609668927fdc21645d7560f12aa3b32e7876530c407e6df3ca2e9385f4a4c81"
     },
     "/blog/tags/agents": {
       "lastModified": "2027-01-01T06:03:46.000Z",
@@ -27,9 +27,9 @@
       "recordDigest": "623e5b976781fb59a524fd015a6a7a306aadf577dfc7fa183cdc7019626d25ee"
     },
     "/blog/tags/philosophy": {
-      "lastModified": "2027-01-01T07:04:50.000Z",
-      "sourceDigest": "2c4cb18e3d1a95bf68014ef844000146b729c0701629901187ca258bba9c0e17",
-      "recordDigest": "467fd0ab81c4bf22260cb4dee822a137102881de61866cfebaaf2830300b1e0d"
+      "lastModified": "2027-01-01T08:46:45.000Z",
+      "sourceDigest": "0b054adaecc3dfe2217629f1884a47f4841ce73b18fde898d61ae889c3b87720",
+      "recordDigest": "3d238356b08e804679e1b598324384c08eb9f9a12fb3a607155a29b4fa0fa1a7"
     },
     "/blog/tags/releases": {
       "lastModified": "2026-12-31T23:01:02.000Z",
@@ -52,9 +52,9 @@
       "recordDigest": "865d1dd8d9c678e300f09cda92651d802decae6dbd007bb7d8649fddee6a69d2"
     },
     "/docs/ag-ui": {
-      "lastModified": "2027-01-01T07:04:50.000Z",
-      "sourceDigest": "135c0415ee44f014ccd87ffa14872a7d1209b33bc6fefd839b79f07d06c64548",
-      "recordDigest": "fd64947e79aca875165146b3aab7d47a492be65dd473614e6bc4a90220f77eba"
+      "lastModified": "2027-01-01T08:46:45.000Z",
+      "sourceDigest": "db9b5e0923cdd95a6ef8478d49a2bbedfb8c324fe62fcb71f3fb59c84aecd6e8",
+      "recordDigest": "125935d83c0dd0e94ccf77ab627505e2911fe0d8e881df704fbc9462b811b32a"
     },
     "/docs/agents": {
       "lastModified": "2027-01-01T05:54:37.000Z",
@@ -8597,9 +8597,9 @@
       "recordDigest": "76ff46275f05d60888cf793fe75691eb04200c43fecfccf69f07b56344572870"
     },
     "/docs/recipes/stream-output": {
-      "lastModified": "2026-12-13T23:12:10.039Z",
-      "sourceDigest": "df7bc6e41d2d8f45b2c81f1e3a72c2eca632f727455220b4e26f5af449463898",
-      "recordDigest": "c9424275e0b7f2e21dba7f7883aa04395cfd0ebe22de6112adbd2b03930bde54"
+      "lastModified": "2027-01-01T08:46:45.000Z",
+      "sourceDigest": "45e87b53b876972e056b8b8e7d90be80d00938c41af114c852f24c58864a388a",
+      "recordDigest": "f4b4fdf0d5534ee129c06c1e4d0cc398450973dfbc7bcfa429bd54e5e9ff967d"
     },
     "/docs/recipes/typed-state": {
       "lastModified": "2027-01-01T05:54:37.000Z",
@@ -8672,9 +8672,9 @@
       "recordDigest": "dbf9cf90ff3d362f0bd418fe73c7207391b3432b7a5c28eaa822e12f090588a3"
     },
     "/docs/tools": {
-      "lastModified": "2027-01-01T07:08:37.000Z",
-      "sourceDigest": "5fbc2c1abb7839d2330419d30d88b6c8bb5b557759b4dd0cb62be2deb29ea4e5",
-      "recordDigest": "8947f1507164c9a3a01981dced1efcbd3d43e4dfb8c53e0d759b399e50d3d3ab"
+      "lastModified": "2027-01-01T08:46:45.000Z",
+      "sourceDigest": "97a4387f939c244c80443c59f25fb785b8e85020e2483c8e36b1f70ba9343df0",
+      "recordDigest": "be161b17bbeb63a548a0e05ccafe88d137944dbe6ef92784ccaef579ad96a89a"
     },
     "/docs/troubleshooting": {
       "lastModified": "2026-12-13T23:12:10.039Z",
@@ -8682,9 +8682,9 @@
       "recordDigest": "512b9ee9cc8608d847f6f57c4a5b3e4abec007e1f73cb52f9ac84a729d8c92b1"
     },
     "/docs/upgrading": {
-      "lastModified": "2027-01-01T07:04:50.000Z",
-      "sourceDigest": "ef054de14421f11b4fd33ce15847a9924519177995c2f9170167b89f68f78264",
-      "recordDigest": "c8af55b7a48e5c82c03e2ff3dc6874edab1de52c3ef8483013131799cf84b4d1"
+      "lastModified": "2027-01-01T08:46:45.000Z",
+      "sourceDigest": "736374dd5b7244d2a63ef07b0175a4e3224ec7af32293bc5b739cb8ecf265d12",
+      "recordDigest": "d8f3ce0a74efcb2b90329d7359fc7e773ebf9cd4b57375965a8e572215e247cb"
     },
     "/docs/workspace": {
       "lastModified": "2026-10-08T23:13:19.000Z",
