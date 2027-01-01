@@ -2,7 +2,12 @@ import { type B4AgentStreamChunk, fromRunAgentInput } from "@b4run/ag-ui"
 import { CLIENT_TOOL_PREFIX } from "@b4run/core"
 import { formatDroppedPartsWarning, pickDroppedPartsReport } from "@b4run/langchain"
 import { agentBackendAdapter, prepareNativeAgentInput } from "@b4run/langchain/internal/runtime"
-import { APPROVAL_GRANT_MINTER_KEY, CLIENT_TOOL_RECORDER_KEY } from "@b4run/sdk"
+import {
+  APPROVAL_GRANT_MINTER_KEY,
+  B4_STEP_KEY,
+  type B4ToolStep,
+  CLIENT_TOOL_RECORDER_KEY,
+} from "@b4run/sdk"
 import type { AspMessagesData, RunWaitResponse } from "@b4run/sdk/agent-protocol"
 import { Command } from "@langchain/langgraph"
 import type { AdmissionServiceOptions } from "../../runtime/admission.js"
@@ -94,6 +99,28 @@ function publicToolOutput(output: unknown, id: string) {
     return match ? toPublicMessage(match).content : null
   }
   return "getType" in output ? toPublicMessage(output).content : output
+}
+
+// The journal keeps a result's content, not its message, so the status is lost.
+// A tool that ran and failed already published its step. A call refused before
+// its tool started has none, so its result carries the failure.
+function refusedCallStep(output: unknown): { readonly step?: B4ToolStep } {
+  if (!output || typeof output !== "object" || !("getType" in output)) return {}
+  const message = output as {
+    readonly status?: unknown
+    readonly content?: unknown
+    readonly additional_kwargs?: Readonly<Record<string, unknown>>
+  }
+  if (message.status !== "error" || message.additional_kwargs?.[B4_STEP_KEY]) return {}
+  const text = typeof message.content === "string" ? message.content : ""
+  return {
+    step: {
+      v: 1,
+      kind: "server",
+      status: "failed",
+      error: { message: text || "Tool call did not finish" },
+    },
+  }
 }
 
 // Apply the native final-message hook once upstream of both projections.
@@ -260,7 +287,10 @@ export async function invokeProtocolRoute(
               ...data,
               ...(named ? { name: data.name!.slice(CLIENT_TOOL_PREFIX.length) } : {}),
               ...(kind === "tool_result"
-                ? { output: publicToolOutput(data.output, data.id ?? "") }
+                ? {
+                    output: publicToolOutput(data.output, data.id ?? ""),
+                    ...refusedCallStep(data.output),
+                  }
                 : {}),
             },
           }
