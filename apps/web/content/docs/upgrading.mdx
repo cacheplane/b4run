@@ -32,7 +32,7 @@ No action is needed unless a client or test relied on the old behavior.
 
 - The model reads the comment on a tool's input field.
 - A call whose input fails the tool's schema now gets a live result, the same as
-  a tool that throws. Through 0.15.19 that call stayed open on the stream.
+  a tool that throws. Through 0.15.20 that call stayed open on the stream.
 - After an Agent Protocol Run, a call that failed either way is marked failed in
   the thread's activity and in the AG-UI snapshot. Its `custom` frame has
   `status: "error"`, and the journal records `tool-error` where it used to record

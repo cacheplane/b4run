@@ -372,7 +372,8 @@ With a graph on the default storage:
 - **Nothing streams.** The client reads the answer from `RUN_FINISHED.result` or
   the thread, with or without a hook.
 - **A run that fails or is stopped** saves its steps, with the text of each new
-  assistant message that calls no tools removed. Nobody checked it.
+  assistant message that calls no tools removed. Nobody checked it. A route that shutdown
+  abandons before it returns loses the held steps, as a killed process does.
 - **Your graph sees empty messages.** After a throw or an empty replacement, skip
   assistant messages with no content before you call a model, because some
   providers refuse them.
