@@ -56,6 +56,7 @@ export default agent({
 - **`baseDelay` paces capacity rate limits.** A `429` with no `Retry-After` waits `min(baseDelay * 2^n + jitter, 10s)` before the next attempt. A `429` whose `Retry-After` is 60 seconds or less is waited out by LangChain; one over 60 seconds isn't retried, and the run fails at once. LangChain paces the other retries with its own backoff, starting at 1 to 2 seconds.
 - **`maxAttempts: 1` disables retry.** If you omit `retry`, the default is `3`.
 - **A response that fails partway isn't retried.** Retries happen before the model's response starts, so no token is ever sent twice. Once part of a response has streamed, a failure ends the run with an error.
+- **The cause is in the server's log.** When a run fails, the client only learns that it did. The server writes one line with the error, the provider's HTTP status, the model and the number of attempts. See [What the client sees](/docs/retry#what-the-client-sees).
 - **Tool retry lives in the tool.** Agent retry covers model and provider calls. For a tool, write the loop yourself, as `fetch-doc.ts` does above.
 
 ## Related
