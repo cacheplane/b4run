@@ -37,7 +37,7 @@ When `.b4/build/modules.mjs` exists (the `node` target writes it), `b4 check` co
 
 When `"hono"` is a configured target, `b4 check` compares `.b4/build/modules.edge.mjs` the same way. It's a separate artifact with its own copy of every route's static imports, and an app that builds for `hono` **alone** has no `modules.mjs`. A missing manifest is fine, and so is a leftover edge manifest when `hono` isn't a target.
 
-`b4 check` also warns, without failing, when `b4.config.ts` sets `checkpointer` or `threadsStore` but not [`runtimeStorage`](/docs/configuration#runtimestorage). Servers keep new threads in a local SQLite file in that case. If your own entry file passes `runtimeStorage` to the server, you can ignore it.
+`b4 check` also warns, without failing, when `b4.config.ts` sets `checkpointer` or `threadsStore` but not [`runtimeStorage`](/docs/configuration#runtimestorage). Servers keep new threads in a local SQLite file in that case. If that's what you want, set `runtimeStorage: sqliteRuntimeStorage(import.meta.dirname)` from `@b4run/sqlite-storage` to keep the check quiet. It's the same file, opened at boot instead of on first use. If your own entry file passes a `runtimeStorage` factory to the server, set that factory in `b4.config.ts` too.
 
 The output is a `B4.run app is valid: N routes discovered.` line followed by a per-route `- <pathname> (<kind>)` summary. On any violation, it exits non-zero with a detailed message.
 
