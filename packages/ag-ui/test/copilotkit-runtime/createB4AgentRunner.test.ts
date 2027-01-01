@@ -570,7 +570,8 @@ describe("over CopilotKit's own InMemoryAgentRunner", () => {
   it("keeps another owner's live run out of a connect", async () => {
     const threadId = "own-other"
     const live = new ReplaySubject<BaseEvent>()
-    const runner = serve([])
+    const runner = serve(EVENTS)
+    const isRunning = vi.spyOn(runner, "isRunning")
     runner.run({
       threadId,
       ownerId: "someone-else",
@@ -578,7 +579,12 @@ describe("over CopilotKit's own InMemoryAgentRunner", () => {
       input: runInput(threadId, "r-1"),
     })
     live.next({ type: EventType.RUN_STARTED, threadId, runId: "r-1" } as BaseEvent)
-    expect(await lastValueFrom(runner.connect({ threadId, ownerId }).pipe(toArray()))).toEqual([])
+    expect(await lastValueFrom(runner.connect({ threadId, ownerId }).pipe(toArray()))).toEqual(
+      EVENTS,
+    )
+    // Without the owner the check says "not running" for every caller, which
+    // would replay the same events here for the wrong reason.
+    expect(isRunning.mock.calls).toEqual([[{ threadId, ownerId }]])
     live.complete()
   })
 })
