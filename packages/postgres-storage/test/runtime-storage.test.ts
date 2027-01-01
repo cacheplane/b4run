@@ -103,6 +103,75 @@ describe.skipIf(process.env.B4_TEST_PGSTORAGE !== "1")("real Postgres runtime co
       await Promise.all(hosts.map((host) => host.close()))
     }
   })
+  it("deletes a thread whose last Run was lost with its process", async () => {
+    const { run, thread } = await import("./fixtures/runtime-data.ts")
+    const { postgresRuntimeStorage } = await import("../src/runtime/host.ts")
+    let registration!: import("@b4run/sdk/agent-protocol").RuntimeStorageRegistrationOptions
+    await postgresRuntimeStorage({
+      pool: backend.first,
+      ...backend.naming(),
+    })((host) => {
+      registration = host
+      return { installationId: host.installationId }
+    })
+    try {
+      const threadId = crypto.randomUUID(),
+        runId = crypto.randomUUID()
+      const settledAt = new Date().toISOString()
+      const store = await registration.openThread(threadId, true)
+      if (!store) throw new Error("Missing writer")
+      // What recovery leaves after a killed process: settled, lost, never unwound.
+      await store.transaction(async (tx) => {
+        const { generation, fence } = tx.scope
+        const base = {
+          ...run,
+          run: {
+            ...run.run,
+            run_id: runId,
+            thread_id: threadId,
+            status: "error" as const,
+          },
+          metadata: {
+            ...run.metadata,
+            generation,
+            turnId: runId,
+            phase: "settled" as const,
+            continuation: "closed" as const,
+            reason: "execution_lost" as const,
+            startedAt: settledAt,
+            settledAt,
+            effectsUncertain: true,
+          },
+          execution: { ownerId: "recovery", fence },
+        }
+        await tx.runs.put(base)
+        await tx.thread.put({
+          ...thread,
+          generation,
+          headCheckpointId: null,
+          currentRunId: runId,
+          thread: { ...thread.thread, thread_id: threadId, status: "error" },
+        })
+        // Without a recorded loss, the same row may still have a live owner.
+        await expect(tx.deleteThread("too-early")).rejects.toMatchObject({
+          code: "unsupported_operation",
+        })
+        await tx.runs.put({
+          ...base,
+          ownershipLoss: {
+            detectedAt: settledAt,
+            ownerId: "dead",
+            fence,
+            effectsUncertain: true,
+          },
+        })
+      })
+      await store.transaction((tx) => tx.deleteThread("delete-lost"))
+      expect(await registration.readThread(threadId)).toBeUndefined()
+    } finally {
+      await registration.close()
+    }
+  })
   it("serializes real concurrent cold boots and preserves legacy tables", async () => {
     const { openPostgresRuntimeInstallation } = await runtime()
     await backend.first.query("CREATE TABLE public.b4_threads (payload text)")

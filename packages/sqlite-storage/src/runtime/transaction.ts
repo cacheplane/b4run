@@ -346,7 +346,10 @@ function makeTransaction(
         !(await tx.thread.get()) ||
         (await tx.executionOwner()) ||
         (await tx.maintenance.list()).some((job) => job.status !== "complete") ||
-        (await tx.runs.list()).some((row) => row.metadata.phase !== "settled" || !row.unwoundAt)
+        (await tx.runs.list()).some(
+          // A lost Run never unwinds. Its recorded loss already fences the dead owner.
+          (row) => row.metadata.phase !== "settled" || (!row.unwoundAt && !row.ownershipLoss),
+        )
       )
         throw diagnostic("unsupported_operation", "Deletion requires a settled, unowned thread")
       // Generation revocation and the provider obligation commit together.
