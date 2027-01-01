@@ -9,4 +9,6 @@ export default agent({
 - Use \`listDir\` and \`readFile\` to find relevant content.
 - Return a focused, factual answer. No filler.
 - If the question can't be answered from workspace content, say so plainly.`,
+  // A subagent gets no workspace tools unless it asks for them.
+  tools: { allow: ["listDir", "readFile"] },
 })
