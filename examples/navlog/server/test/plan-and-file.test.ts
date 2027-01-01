@@ -1,4 +1,4 @@
-import { readFile, rm } from "node:fs/promises"
+import { cp, mkdir, mkdtemp, readFile, rm } from "node:fs/promises"
 import { join } from "node:path"
 import { fileURLToPath } from "node:url"
 import { type AgentRunResult, createAgentHarness, script } from "@b4run/testing"
@@ -10,7 +10,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest"
  * computed. No provider key; aviationweather.gov is stubbed.
  */
 
-const appRoot = fileURLToPath(new URL("..", import.meta.url))
+const exampleRoot = fileURLToPath(new URL("..", import.meta.url))
 const HOUR_MS = 3_600_000
 const pad = (n: number) => String(n).padStart(2, "0")
 const ddhhmm = (ms: number) => {
@@ -77,6 +77,30 @@ function weather(url: URL): Response {
   return json([])
 }
 
+/**
+ * A copy of the app for this file alone. It records plans and keeps its own
+ * databases, so it must not share .b4/ with another test or with your own runs.
+ * It sits under the example so that its imports still resolve.
+ */
+async function copyOfTheApp(): Promise<string> {
+  await mkdir(join(exampleRoot, ".b4"), { recursive: true })
+  const copy = await mkdtemp(join(exampleRoot, ".b4", "plan-and-file-"))
+  for (const path of [
+    "src",
+    "data",
+    "package.json",
+    "tsconfig.json",
+    "b4.config.ts",
+    "workspace/AGENTS.md",
+    "workspace/aircraft",
+    "workspace/poh",
+    "workspace/regs",
+  ]) {
+    await cp(join(exampleRoot, path), join(copy, path), { recursive: true })
+  }
+  return copy
+}
+
 interface Schema {
   readonly properties?: Record<string, Schema>
   readonly items?: Schema
@@ -87,7 +111,7 @@ const resultOf = (run: AgentRunResult, name: string): string =>
 
 describe("planning and filing against a model that copies wrongly", () => {
   let h: Awaited<ReturnType<typeof createAgentHarness>>
-  const recorded: string[] = []
+  let appRoot: string
 
   beforeAll(async () => {
     const realFetch = globalThis.fetch
@@ -95,15 +119,14 @@ describe("planning and filing against a model that copies wrongly", () => {
       const url = new URL(input instanceof Request ? input.url : String(input))
       return url.hostname === "aviationweather.gov" ? weather(url) : realFetch(input, init)
     })
+    appRoot = await copyOfTheApp()
     h = await createAgentHarness({ appRoot, route: "/navlog#agent" })
   }, 120_000)
 
   afterAll(async () => {
     await h?.close()
     vi.unstubAllGlobals()
-    for (const path of [...recorded, "reports/KSTP-KRST.md", "reports/KSTP-KDLH.md"]) {
-      await rm(join(appRoot, "workspace", path), { force: true })
-    }
+    await rm(appRoot, { recursive: true, force: true })
   })
 
   const plan = async (waypoints: readonly Record<string, unknown>[]) => {
@@ -153,7 +176,6 @@ describe("planning and filing against a model that copies wrongly", () => {
       navlogId: navlog.navlogId,
     })
     const { path } = JSON.parse(result)
-    recorded.push(path)
     await expect(readFile(join(appRoot, "workspace", path), "utf8")).resolves.toContain(
       "-N0110VFR DCT\n",
     )
