@@ -29,16 +29,26 @@ own checkpointer still keeps its own answer.
 ## Run errors on Hono and Vercel no longer show the cause (unreleased)
 
 This affects apps built for the `hono` and `vercel` targets, and hosts that pass
-`requestStores`. When a route, tool or model call threw, the AG-UI client used to
-get the error's own message and `code` in `RUN_ERROR`, and the server logged
-nothing. In the release after 0.15.20 the client gets `Run execution failed` with
-no `code`, as it already does from `b4 dev` and `b4 start`, and the server writes
-one [`B4.run run failed` line](/docs/retry#what-the-client-sees) with the cause.
+`requestStores`. When an error ended a run, the AG-UI client used to get the
+error's own message and `code` in `RUN_ERROR`, and the server logged nothing. That
+covers a route that throws, a tool called from a workflow, and a model call that
+still fails after any retries. In the release after 0.15.20 the client gets
+`Run execution failed` with no `code`, as it already does from `b4 dev` and
+`b4 start`, and the server writes one
+[`B4.run run failed` line](/docs/retry#what-the-client-sees) with the cause.
 
-If your UI showed or matched on those messages, return
-[`reject()`](/docs/middleware#afterrun) from a middleware `handle` or `after` hook
-with the text the user should see. Those messages still reach the client. If your
-logs can't hold user text, set `B4_LOG_ERROR_MESSAGE_DISABLED=1`.
+If your UI showed or matched on those messages, catch the error in the route, or in
+the tool it calls, and return the text the user should see as the answer.
+[`reject()`](/docs/middleware#afterrun) can't replace it: `handle` runs before the
+run, and `after` isn't called when the run throws. If your logs can't hold user
+text, set `B4_LOG_ERROR_MESSAGE_DISABLED=1`.
+
+Tools on an `agent()` route haven't changed. One that throws doesn't end the run, and
+the model and the client both read its message as the tool result.
+
+On every target, the `503` for a request cut short by a server shutdown no longer
+carries the underlying error's message. `error.details.error` is now always
+`Runtime server shutting down`.
 
 ## Failed and parallel tool calls (unreleased)
 

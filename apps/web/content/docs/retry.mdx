@@ -50,7 +50,9 @@ An HTTP client learns that the run failed, but not why. The provider's message s
 - **AG-UI:** the stream ends with `RUN_ERROR` and the message `Run execution failed`.
 - **Agent Protocol:** `runs/wait` and `runs/stream` return the run with status `error` and `metadata.b4.reason` set to `execution_error`. The HTTP status is still `200`, so check the run's status.
 
-The same holds on every build target for anything a route, tool or model call throws. To send the client a message of your own, return [`reject()`](/docs/middleware#afterrun) from middleware.
+The same holds on every build target for any error that ends a run: a route that throws, a tool called from a workflow, or a model call that still fails after any retries. On an `agent()` route, a tool that throws or a subagent that fails doesn't end the run. Its message becomes the tool result, which the model and the client both read.
+
+To show your own message, catch the error in the route, or in the tool it calls, and return the text as the answer. [`reject()`](/docs/middleware#afterrun) can't do this: `handle` runs before the run, and `after` isn't called when the run throws. You can't catch a model call that B4.run makes for an `agent()` route, so show your own text in the UI when `RUN_ERROR` arrives.
 
 The cause is in the server's log. When a run fails with an error, `b4 dev`, `b4 start` and your own deployment write one line to stderr (wrapped here). On the [Hono and Vercel targets](/docs/deployment/edge) that is the Worker's or function's log.
 

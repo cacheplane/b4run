@@ -262,8 +262,9 @@ It returns one of three things:
 A hook that throws also ends the run with a `RUN_ERROR`. Its message is always
 `Run execution failed`, not the error's own. To send the client a message, return
 `reject()`. The server's log has the error's class and message, and leaves the
-message out when it quotes the answer. An error thrown by a route, tool or model
-call is [hidden from the client the same way](/docs/retry#what-the-client-sees).
+message out when it quotes the answer. An error that ends the run before
+there is an answer never reaches the hook. It is
+[hidden from the client the same way](/docs/retry#what-the-client-sees).
 
 Use `after` to decide what the answer is, not how it looks. What it returns is
 what the model reads on later turns, so do display-only reshaping in the client.

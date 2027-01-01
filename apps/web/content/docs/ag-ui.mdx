@@ -377,6 +377,8 @@ plain text and read back unchanged, so no migration is needed.
 
 The `422` refusals carry [`B4_E5401`](/docs/errors).
 
+On the [Hono and Vercel targets](/docs/deployment/edge#when-a-run-fails), an `agent` route that can't take client tools (`client_tools_not_supported`) isn't refused up front: the response is `200` and the stream ends with a `RUN_ERROR` that gives the reason.
+
 ## Multimodal content
 
 A 1.0 message's `content` may be a list of parts: `text`, and `image`, `audio`, `video` or `document` parts whose `source` is inline bytes (`data`, base64 with a `mimeType`), a URL (`url`), or a handle the model provider issued (`file`). B4.run carries them to the route's model as LangChain content blocks: inline bytes as bytes, a URL as a URL — B4.run never fetches it; the provider does — and a provider handle as that provider's file id, when the route runs on the provider that minted it. A `document` is a PDF: a part whose `mimeType` is not `application/pdf` is not guessed at.
@@ -701,8 +703,9 @@ response.write(encodeAgUiEvent(event, request.headers.accept))
 | `interrupt` | terminal `RUN_FINISHED` with `outcome.type: "interrupt"`, after the results of the other calls in the same step; each interrupt's approval grant is at `metadata.grant` |
 | `done` | terminal `RUN_FINISHED` with `outcome.type: "success"`; when this run left client-provided tool calls parked, `outcome.pendingToolCallIds` names them; a null route result is omitted, never `null` |
 | an observed cooperative Stop, or a server shutdown during the run | terminal `RUN_FINISHED` with `outcome.type: "cancelled"` |
-| upstream error | terminal `RUN_ERROR` with the message `Run execution failed`; [the cause is in the server's log](/docs/retry#what-the-client-sees) |
-| an `after` hook's `reject()` | terminal `RUN_ERROR` with the message you chose and `code: "middleware_rejected"` |
+| upstream error | terminal `RUN_ERROR` with the error's own message, and its `code` when that is a string |
+
+B4.run's own `/agui` endpoint doesn't send that last row's message: it sends `Run execution failed` with no `code`, and [logs the cause](/docs/retry#what-the-client-sees). If you call `toAguiEvents` yourself, do the same before you send the event to a client.
 
 ### Tool calls and their message
 
@@ -922,6 +925,8 @@ Strict OpenAI structured outputs need a schema OpenAI accepts in strict mode: ev
 | --- | --- |
 | `invalid_response_schema` | `forwardedProps.responseSchema` is present but not a JSON Schema object. Judged from the body alone, before middleware runs. |
 | `response_schema_not_supported` | The route is not an `agent` route, or its provider (`google`, `mistral`, `groq`, `ollama`, `xai`, `openrouter`) has no schema-constrained output mode that coexists with tool calls. Judged after middleware has admitted the caller. |
+
+On the [Hono and Vercel targets](/docs/deployment/edge#when-a-run-fails), an `agent` route that can't take a schema isn't refused up front: the response is `200` and the stream ends with a `RUN_ERROR` that gives the reason.
 
 A run without `forwardedProps.responseSchema` is unchanged. B4.run reads no library-specific key, such as `hashbrown`, from the body.
 

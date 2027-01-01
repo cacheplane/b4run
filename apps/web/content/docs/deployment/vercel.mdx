@@ -173,7 +173,11 @@ Per-request stores support native AG-UI. Durable Agent Protocol operations retur
 
 ## When a run fails
 
-A route, tool or model call that throws ends the AG-UI stream with `RUN_ERROR` and the message `Run execution failed`. The cause is in the function's logs, as one [`B4.run run failed` line](/docs/retry#what-the-client-sees). To tell the client something specific, return [`reject()`](/docs/middleware#afterrun) from middleware.
+A route that throws, a tool called from a workflow that throws, or a model call that still fails after any retries ends the AG-UI stream with `RUN_ERROR` and the message `Run execution failed`. The cause is in the function's logs, as one [`B4.run run failed` line](/docs/retry#what-the-client-sees).
+
+On an `agent()` route, a tool that throws or a subagent that fails doesn't end the run. Its message becomes the tool result, which the model and the client both read. To show your own message for an error that ends the run, [catch it and return the text](/docs/retry#what-the-client-sees).
+
+An `agent` route that can't take the client's response schema or client tools also ends with `RUN_ERROR` on these targets, but with the reason as its message. `b4 dev` and the Node server answer `422` instead.
 
 ## Compose with a frontend
 
@@ -269,7 +273,7 @@ A Git-connected project is the alternative. Push a branch, and Vercel runs the c
 Hit `/readyz` after a deploy, and check it when a deployment serves traffic but every run fails. Two caveats carry over from [Production Topology](/docs/production-topology#health-and-readiness):
 
 - It skips the model provider and the memory store.
-- Unlike every other endpoint, it reports the real cause. Hostnames, ports, database names and driver error codes appear in the body (connection-string credentials are redacted).
+- It names the failing check, not the cause. Each check has a status and sometimes a short code, never a hostname or a driver's message.
 
 Middleware and thread access gate neither probe, so keep both behind the same outer access controls as the rest of the service.
 
