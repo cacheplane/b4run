@@ -1,5 +1,11 @@
 # @b4run/vite-plugin
 
+## 0.15.20
+
+### Patch Changes
+
+- @b4run/core@0.15.20
+
 ## 0.15.19
 
 ### Patch Changes

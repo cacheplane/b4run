@@ -1,5 +1,11 @@
 # @b4run/memory-pgvector
 
+## 0.15.20
+
+### Patch Changes
+
+- @b4run/memory@0.15.20
+
 ## 0.15.19
 
 ### Patch Changes

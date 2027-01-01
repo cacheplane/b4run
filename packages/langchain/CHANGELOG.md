@@ -1,5 +1,15 @@
 # @b4run/langchain
 
+## 0.15.20
+
+### Patch Changes
+
+- 1e89a1c: When a model calls a tool with arguments that fail its input schema, the error sent to the model and the client now says which argument was wrong and no longer includes a stack trace with file paths from your server.
+- Updated dependencies [582cc54]
+  - @b4run/sdk@0.15.20
+  - @b4run/core@0.15.20
+  - @b4run/workspace@0.15.20
+
 ## 0.15.19
 
 ### Patch Changes

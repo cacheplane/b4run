@@ -1,5 +1,13 @@
 # @b4run/sandbox
 
+## 0.15.20
+
+### Patch Changes
+
+- Updated dependencies [582cc54]
+  - @b4run/sdk@0.15.20
+  - @b4run/workspace@0.15.20
+
 ## 0.15.19
 
 ### Patch Changes
