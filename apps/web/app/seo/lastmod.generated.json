@@ -12,19 +12,19 @@
       "recordDigest": "db6f6423e5208263d82b6d38adf76a49bff33b29114f4675a83c95c80a1a6655"
     },
     "/blog": {
-      "lastModified": "2027-01-01T08:47:31.000Z",
-      "sourceDigest": "402c0180b1871930a548080477c289aae7572efb3d5106230727f831f1b841c6",
-      "recordDigest": "475addd43fe5dea229a5b3fd56c6d6795af84a51eb9b26a6ce0fdd41e4fb3ba9"
+      "lastModified": "2027-01-01T20:33:45.000Z",
+      "sourceDigest": "ea54d2bc22e013fb3a171e7f51e0f641e1d94970250e286c44cf5f1efe7e0e62",
+      "recordDigest": "c20f41ebeef7fbc319622b022f5a1734692575a5342edcd08b2582f76b05ad84"
     },
     "/blog/tags/agents": {
-      "lastModified": "2027-01-01T08:47:31.000Z",
-      "sourceDigest": "1d168308f37931c574ea39a1259fb1c205ecea61c3a74e9f7480a38741743f6d",
-      "recordDigest": "7a1070141bceffb79af2931da315e840f5d7ee6afdef181e4827f7ba3241d5d1"
+      "lastModified": "2027-01-01T20:33:45.000Z",
+      "sourceDigest": "4b50d6d11f7a7450046040d48cf61b2e292960770d2a2304d2c498c3a0926c9f",
+      "recordDigest": "723bed4136adab3006fef0097e087f7e8622e6acce23ce085b3f1521cb3d400f"
     },
     "/blog/tags/patterns": {
-      "lastModified": "2027-01-01T08:47:31.000Z",
-      "sourceDigest": "c46b2a639766b53318bfd5deba2d6eb3c828400142598026001d3f98ce1f2e3b",
-      "recordDigest": "5e25661041c3787856c67fb5b1bad6c7349fee636bd76b58b1e6efd531064db2"
+      "lastModified": "2027-01-01T20:33:45.000Z",
+      "sourceDigest": "4fcaba266da14b65523784da268e5daeb83cc772853f6f9db8df15d31fd87b24",
+      "recordDigest": "6d148d18c8b6bb455bb23c917f5b7064db2a9a4d8503f8ec9f160e5710e3778f"
     },
     "/blog/tags/philosophy": {
       "lastModified": "2027-01-01T08:46:45.000Z",
@@ -37,9 +37,9 @@
       "recordDigest": "448cb81582743474d7151c81feb8055c91516b59375ea19cd99c68ec0065a7a8"
     },
     "/blog/tags/typescript": {
-      "lastModified": "2027-01-01T08:47:31.000Z",
-      "sourceDigest": "bc865bc8563469e9778b3fd8c9b91bd1474a0bfef993644e011bc229667ceb3c",
-      "recordDigest": "f2eebdafa2e00865a6dbce97a78d378ee03f2ec324ea2de4ac414619ca85ba55"
+      "lastModified": "2027-01-01T20:33:45.000Z",
+      "sourceDigest": "cd687fa78df29a5cc13b84f6d5e02e4be3cbe7d97823ab923063b217af7bbdbc",
+      "recordDigest": "bd414c6934735aff933e16acd5eb42ed0fe8c9466f79e2070eab405e06a4193e"
     },
     "/docs": {
       "lastModified": "2026-12-29T08:32:16.000Z",
@@ -52,9 +52,9 @@
       "recordDigest": "865d1dd8d9c678e300f09cda92651d802decae6dbd007bb7d8649fddee6a69d2"
     },
     "/docs/ag-ui": {
-      "lastModified": "2027-01-01T08:46:45.000Z",
-      "sourceDigest": "22f602a5dbadf11e4d1c98c2ebadcfe0157286d84214a7f51c4287204da6021e",
-      "recordDigest": "ac9314da2d1001ed02096d07c6bf45fc8367a507bc27be580cca0a8397b17944"
+      "lastModified": "2027-01-01T20:33:45.000Z",
+      "sourceDigest": "c450cfdcaef653638c7c66c4b454b277a7c4c1e71369e304641d8ec40781b38d",
+      "recordDigest": "0f5efe94479bc54e11a3061d3610667cc7073fe7442e9bcf8ea04f05b0cea702"
     },
     "/docs/agents": {
       "lastModified": "2027-01-01T05:54:37.000Z",
@@ -62,14 +62,14 @@
       "recordDigest": "0c73abe840f07c62e3ea139b12a561f2c2be8d09615ce8a7234ae6bd4f082b1c"
     },
     "/docs/api": {
-      "lastModified": "2027-01-01T08:34:53.000Z",
-      "sourceDigest": "ec2c58429ce0291eff8a2e623848e105d7d2bbe98494f7ab3e9eff1c0c7ca163",
-      "recordDigest": "bf71a0758e3efcd5a7a19cd19d52a290cef2d2230a9772af525ffbb5835fc839"
+      "lastModified": "2027-01-01T19:43:00.000Z",
+      "sourceDigest": "744cb5532b791ea2e50edd0d0ee75d21d7437b3513bcc7616d8fa7c783c1c4cd",
+      "recordDigest": "c80075a6af8a16ac046409003dde0d5f0c22b851827398854f260609299c4581"
     },
     "/docs/api/ag-ui": {
-      "lastModified": "2026-12-30T20:05:08.000Z",
-      "sourceDigest": "d52b3861a3306bdfed65ca0d63466979a0e9ae88d4b1647ec8cc14fd088946df",
-      "recordDigest": "fb26b3d07db964e9c0b19204652ca3addae4aa68f6453750c46ab308e07923a4"
+      "lastModified": "2027-01-01T19:43:00.000Z",
+      "sourceDigest": "157cd301b2f11bb92164ed55bea61dcfe0fac0467f1cd3fdd2afb6730976fa3e",
+      "recordDigest": "19b27787186d79eccf9896a8125b5adc20812482e105dfc6fabdf974f5c31ae4"
     },
     "/docs/api/ag-ui/AguiOutboundEvent": {
       "lastModified": "2026-12-30T20:05:08.000Z",
@@ -347,14 +347,14 @@
       "recordDigest": "6f49df01207140961f6306d8acf996a37faeea3eeaffa2bb8ed8b9c4786cb8b9"
     },
     "/docs/api/ag-ui/~/client": {
-      "lastModified": "2026-12-30T20:02:34.000Z",
-      "sourceDigest": "e62b9e6cfb34fce8db83689861fb60d131e7cc78ac2192617a0c513effbd130e",
-      "recordDigest": "d6ea6c76cf2a94cb1ebc90de1cc6eca3a6e4d197c02abf8b9dd25835939684cf"
+      "lastModified": "2027-01-01T19:43:00.000Z",
+      "sourceDigest": "857b4451f59beaff522901af2d464aa8785035f6596f6ff84f12cb92594bc215",
+      "recordDigest": "2a85e1a3e6c9cb9e33a2b930a9431d5f7bd5ea93826e6f26dffa12ca32bf9d42"
     },
     "/docs/api/ag-ui/~/client/B4HttpAgent": {
-      "lastModified": "2026-12-30T20:05:08.000Z",
-      "sourceDigest": "3fb3a220de50f03061a251a187a69d8a917a6f991b08c8e9db4a01bac0b0f17d",
-      "recordDigest": "ce4c7667799000280e28dd873d9802c35efc9844bf5e93b051f1a16261bcb9fc"
+      "lastModified": "2027-01-01T19:43:00.000Z",
+      "sourceDigest": "3b90f05c01ca90ba0fb8de3ffda206692eddf03e6f04cbf93a8746a6be930416",
+      "recordDigest": "4f2df8fa50c3278aecfbe683aae06f21d796126e4b4c3eb41196c5615452dc7d"
     },
     "/docs/api/ag-ui/~/client/B4HttpAgentConfig": {
       "lastModified": "2026-12-30T20:05:08.000Z",
@@ -382,9 +382,9 @@
       "recordDigest": "c8c6b31731343805313cdad11b26d9615036afd5a1b20a52eb6baa39eb1b7140"
     },
     "/docs/api/ag-ui/~/copilotkit-runtime/B4AgentRunnerBase": {
-      "lastModified": "2026-12-30T20:05:08.000Z",
-      "sourceDigest": "be3990c62b0d160f420b1852b01330be025b9e89c5f850b186fcd5137126847e",
-      "recordDigest": "98a7188dedf74efb83b0e4a890c666a0ea96f8c905734e5324f974b5f4ad8cc7"
+      "lastModified": "2027-01-01T19:43:00.000Z",
+      "sourceDigest": "0b9c839b955846f90c10edcbc6c562efe098b72550b494dc5d5197a539222db7",
+      "recordDigest": "da3f7aa23bfc85355428192d53314b1f9b5440f2ef134f18389bf7cc66b0eea8"
     },
     "/docs/api/ag-ui/~/copilotkit-runtime/B4AgentRunnerOptions": {
       "lastModified": "2026-12-30T20:02:34.000Z",
