@@ -11,7 +11,7 @@ project identity, and dependency link come from the checked-in sample. B4 captur
 those bytes, initializes the workspace, and owns recovery and deletion.
 
 [`prepareReview`](./src/app/fix/tools/prepareReview.ts) shows the review sequence directly:
-inspect the candidate, verify it independently, and return its diff and verification.
+inspect the candidate, verify it independently, and record the result.
 
 Its shared [`inspectCandidate`](./src/review/inspect.ts) helper reads the original source through
 `ctx.workspace.readInitialFile` and the current source through B4's
@@ -27,16 +27,24 @@ host-owned check policy requires exact named assertions. Inspection before and
 after each test suite detects persistent source or test changes. These checks
 are a focused repair policy, not a proof of arbitrary code correctness.
 
-[`prepareReview`](./src/app/fix/tools/prepareReview.ts) returns the verification,
-a contextual diff, and a candidate. Its digest binds source identity, workspace
-identity, and changed bytes. The agent passes that candidate to
-[`exportForReview`](./src/app/fix/tools/exportForReview.ts). B4 pauses before
-executing the tool and presents the approval request.
+[`recordVerified`](./src/review/bundle.ts) then writes the bundle a person reviews:
+the candidate, its changed files, a contextual diff, and the verification. The
+candidate's digest binds source identity, workspace identity, and changed bytes.
+The record lives under `.b4/code-fixer/verified` on the host, where the agent's
+container has no path to it. A second small file names the latest bundle for the
+workspace.
 
-After approval, export re-inspects the workspace, checks that the candidate still
-matches, independently verifies it again, and writes an idempotent local receipt.
-It never turns approval into permission to export a later edit. B4 owns the
-pause/resume lifecycle; this code supplies the review policy and content.
+The agent passes only the digest to
+[`exportForReview`](./src/app/fix/tools/exportForReview.ts). B4 pauses before
+executing the tool and presents the approval request. The tool's `display.running`
+label is that request's sentence, and `describeBundle` writes it from the record.
+The route sets `allowAlways: false`, so one answer can't cover a later export.
+
+After approval, `approvedBundle` loads the record and refuses unless it is the
+latest bundle verified for this workspace and the workspace still holds exactly its
+bytes. Export verifies the recorded changes again and writes an idempotent local
+receipt from the record. A later edit needs a new verification and a new approval.
+B4 owns the pause/resume lifecycle; this code supplies the review policy and content.
 
 [`repair.eval.ts`](./src/app/fix/evals/repair.eval.ts) uses the same scoring
 functions as the [Docker replay test](./test/agent.integration.test.ts). The live

@@ -75,11 +75,12 @@ Your code does, in a tool the model can call but can't pass any arguments to. Th
 
 ```ts title="src/app/fix/tools/prepareReview.ts"
 import type { B4ToolContext } from "@b4run/sdk"
+import { recordVerified } from "../../../review/bundle.js"
 import { inspectCandidate } from "../../../review/inspect.js"
-import { renderReviewDiff } from "../../../review/patch.js"
+import { renderReviewDiff, summarizeChanges } from "../../../review/patch.js"
 import { verifyChanges } from "../../../review/verifier.js"
 
-/** Verify the source repair independently and return the exact candidate for review. */
+/** Verify the source repair independently and record the exact bundle for review. */
 export default async function prepareReview(_input: Record<string, never>, ctx: B4ToolContext) {
   // Compare the workspace with its captured source and reject edits outside the allowed files.
   const { manifest, candidate, baseline, initial } = await inspectCandidate(ctx)
@@ -88,13 +89,17 @@ export default async function prepareReview(_input: Record<string, never>, ctx: 
   const verification = await verifyChanges(manifest.id, candidate.changes, ctx.signal, initial)
   if (!verification.passed) throw new Error("Independent verification failed")
 
-  // Give the agent a readable diff and the exact candidate it must submit for approval.
-  return {
+  // Keep the record on the host, where the agent can't edit it. The export tool
+  // and the approval request read it back by digest.
+  const bundle = {
     task: manifest.id,
     candidate,
+    files: summarizeChanges(baseline, candidate.changes),
     diff: renderReviewDiff(baseline, candidate.changes),
     verification,
   }
+  await recordVerified(bundle)
+  return { digest: candidate.receiptDigest, ...bundle }
 }
 ```
 
@@ -102,7 +107,7 @@ Here's what each call does:
 
 1. `inspectCandidate` reads the workspace and compares it with the files B4.run captured at the start. A changed test, a new file or a deleted one is an error.
 2. `verifyChanges` starts a new Docker container from that original source and adds only the changed file. It runs the visible test, copies in the independent checks, and runs those.
-3. `renderReviewDiff` draws the diff a person will read. It's returned with the **candidate**: the new contents of `src/cli.ts`, where they came from, and a SHA-256 **digest** of both.
+3. `recordVerified` writes the diff a person will read to a file on the host, with the **candidate**: the new contents of `src/cli.ts`, where they came from, and a SHA-256 **digest** of both. The agent's container can't reach that file.
 
 Nothing else in the agent's workspace reaches the tests. If the agent leaves something behind that makes a test pass, the fresh copy doesn't have it.
 
@@ -126,48 +131,44 @@ It isn't a made-up alternative, either. In another run in that log, `gpt-5` pick
 
 ## What does the approval cover?
 
-The bytes in the call you approved. The route asks for approval on the tool that exports:
+One recorded fix, and nothing after it. The route asks for approval on the tool that exports, every time:
 
 ```ts
-tools: { approve: ["exportForReview"] },
+tools: { approve: [{ tool: "exportForReview", allowAlways: false }] },
 ```
 
 B4.run stops before that tool runs and waits for an answer. [Permissions](/docs/permissions) covers the rules, and [the 0.8 post](/blog/b4-0-8-framework-around-the-agent) shows one at work.
 
-But a paused agent isn't a frozen workspace. Hours can pass between your review and your answer. So before it does anything else, the tool checks that the code in the call is still what's in the workspace:
+The model passes only a digest, and the digest only says which record to open. The sentence you're asked about is written from that record, not from the model's words:
+
+`Export verified fix c566b9bb7264, 1 file: src/cli.ts (+2 -1)`
+
+But a paused agent isn't a frozen workspace. Hours can pass between your review and your answer. So before it does anything else, the tool compares the record you approved with what's there now:
 
 ```ts title="src/app/fix/tools/exportForReview.ts"
-const candidate = validateCandidate(input.candidate)
 const inspected = await inspectCandidate(ctx)
-if (candidate.receiptDigest !== inspected.candidate.receiptDigest)
-  throw new Error("Workspace changed since review; prepare and approve a new candidate")
+const { task, candidate, diff } = await approvedBundle(input.digest, inspected.candidate)
 ```
+
+`approvedBundle` refuses unless that record is the last one verified for this workspace, and the workspace still holds exactly its bytes.
 
 Here's the repository's fix after you've reviewed it. Change one thing and see what the export tool does.
 
 <Figure
   number={2}
   width="wide"
-  caption="An approval covers the bytes in the call you approved: put another passing fix in the workspace, and the export is still refused."
+  caption="An approval covers one verified fix: put another passing fix in the workspace, even a verified one, and the export is still refused."
 >
   <ExactBytes />
 </Figure>
 
-The candidate case matters because the model has to copy the code into its call, and a model can copy badly. That happens before you're asked, so the approval itself won't catch it. Giving the altered code a fresh digest doesn't help. It no longer matches the workspace, so the tool refuses that too.
+The newer fix in the third case passed every check. It's still refused, because your yes was for the one before it. The agent has to ask again, and the new request names the new record. If the model names a digest that was never recorded, the request says so and the tool refuses that too.
 
-When the digests do match, the tool verifies the fix once more in a new container. Then it writes the candidate and the diff to a local file. It doesn't commit, push or open a pull request.
+When nothing changed, the tool verifies the recorded fix once more in a new container. Then it writes the candidate and the diff to a local file. It doesn't commit, push or open a pull request.
 
 ## What still needs care
 
-**Read the diff, not the prompt.** The approval request shows only about the first 500 characters of the call. For this fix, that cuts off before the end of the file and the digest. Show your reviewer the `diff` and the test results that `prepareReview` returned.
-
-**Compare the digests.** Check that the full call's digest matches the one on the `prepareReview` result you read. The tool compares the call with the workspace, not with your review. If the agent edits and prepares again after you read the diff, a yes exports the newer code.
-
-**"Always" gives away the review.** It approves the tool by name, so every later export runs without asking. The example still offers it. In your own app, take it away:
-
-```ts
-tools: { approve: [{ tool: "exportForReview", allowAlways: false }] },
-```
+**Read the record the request names.** The request shows the files and line counts, not the diff. Open the file with that digest and read the diff there. The README has the command. A diff you read earlier in the conversation may belong to an older fix.
 
 **Both suites share a container.** A process started during the visible test can still be running when the independent checks start. Our software factory example gives each suite its own container, and this one doesn't yet. [That post](/blog/what-is-a-software-factory#how-could-a-candidate-choose-its-own-verdict) shows what can go wrong.
 
@@ -177,7 +178,7 @@ tools: { approve: [{ tool: "exportForReview", allowAlways: false }] },
 
 ## Conclusion
 
-The model proposes a fix, and it can be as inventive as it likes. Code decides whether the fix holds up in a copy the model never touched. A person decides whether it's the fix you want, and the yes covers only the bytes in the call they approved.
+The model proposes a fix, and it can be as inventive as it likes. Code decides whether the fix holds up in a copy the model never touched. A person decides whether it's the fix you want, and the yes covers only the verified fix that the request named.
 
 For the same rule in a larger system, read [what is a software factory?](/blog/what-is-a-software-factory). To choose which calls need a person in the first place, read [the framework around the agent](/blog/b4-0-8-framework-around-the-agent).
 

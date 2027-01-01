@@ -3,4 +3,4 @@
 - [ ] Make a focused source repair
 - [ ] Run the test, check preservation requirements, and explain the verified result
 - [ ] Call prepareReview and inspect the independently verified candidate
-- [ ] Pass that exact candidate to exportForReview for runtime approval
+- [ ] Pass its digest to exportForReview for runtime approval

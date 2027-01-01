@@ -39,14 +39,29 @@ curl --fail-with-body "$base/runs/wait" --json "$(jq -n --arg id "$THREAD" '{
 
 ## Review and approve
 
-When `run.status` is `interrupted`, inspect the proposed operation. Before
-approving `exportForReview`, review the diff, independent test results and
-exact candidate from `prepareReview`. Keep the permission grant private.
+When `run.status` is `interrupted`, inspect the proposed operation. Keep the
+permission grant private.
 
 ```sh
 pending=$(curl -fsS "$base/threads/$THREAD" | jq -ec '.metadata.b4.pending')
 printf '%s\n' "$pending" | jq 'map(del(.data.b4.grant))'
 ```
+
+An `exportForReview` request names one **bundle**: a fix that passed independent
+verification. Its `request.step.label` gives the short digest, the changed files, and their
+line counts, read from the record `prepareReview` wrote on the host. The model
+supplies only the digest that looks the record up. Read that record, not the
+agent's summary:
+
+```sh
+digest=$(printf '%s\n' "$pending" | jq -er '.[0].data.payload.request.detail.argsPreview | fromjson | .digest')
+bundle="examples/code-fixer/server/.b4/code-fixer/verified/$digest.json"
+jq -r .diff "$bundle"
+jq .verification "$bundle"
+```
+
+If the label says the fix has no verification record or is not the latest verified
+fix, decline it.
 
 For a single permission prompt, set `decision` to `once` to approve or `deny`
 to decline. Respond using the same prompt you inspected. If another request
@@ -65,11 +80,23 @@ command=$(printf '%s\n' "$pending" | jq -ec --arg decision "$decision" '
   curl -fsS "$base/runs/$run/wait" | jq .
 ```
 
-Approved source changes are verified again in a fresh workspace, then written to
+After approval, the recorded fix is verified again in a fresh workspace, then written to
 `examples/code-fixer/server/.b4/code-fixer/review-outbox/<digest>.json`.
 The receipt contains the candidate and diff. Export does not
-commit, push, or modify another checkout. Editing the workspace while approval
-is pending invalidates the candidate; the agent must prepare it again.
+commit, push, or modify another checkout.
+
+An approval covers one bundle. The export is refused, with a message that says what
+differs, if the workspace changed after that bundle was verified, if a later bundle
+was verified for the same workspace, or if the digest belongs to another thread or
+was never verified. The agent must then run `prepareReview` again and make a new
+request. If a later bundle
+is verified while a request is waiting, its label no longer matches and B4 refuses
+the answer itself, with `Invalid permission continuation`. Every export asks: there
+is no "Always" answer.
+
+The records in `examples/code-fixer/server/.b4/code-fixer/verified/` keep the changed
+file contents and diffs after the thread is deleted; remove that directory by hand
+when you no longer need them.
 
 When finished, delete the thread and its managed workspace:
 
@@ -84,7 +111,8 @@ then `PORT=3001 pnpm --filter @b4-example/code-fixer-server start`. The API is t
 
 - `src/app/fix/`: the agent, tools, skill, planning, and eval definition.
 - `src/project/`: declares the sample's source and workspace policy.
-- `src/review/`: restricts changes, creates the review candidate, and verifies it.
+- `src/review/`: restricts changes, creates the review candidate, verifies
+  it, and keeps the verification record (`bundle.ts`) that an approval is bound to.
 - `sample/`: the broken project, task, reference repair, and independent checks.
 - `scripts/prepare.ts`: the single Docker preparation step. `src/project/image.ts`
   derives the image tag it builds and the app runs.
@@ -98,7 +126,7 @@ See [WALKTHROUGH.md](./WALKTHROUGH.md) for the execution path.
 
 To adapt it, replace the sample project, task, source inventory, reference repair,
 and check policy; update the Docker dependency location to match its ID. Preserve
-independent verification and exact-candidate approval. Use a distinct Docker scope
+independent verification and approval bound to the verification record. Use a distinct Docker scope
 for each installation. The example's policy denies network access during execution
 and limits commands to 1 CPU, 1024 MB, and 120 seconds.
 
@@ -113,7 +141,7 @@ pnpm --filter @b4-example/code-fixer-server eval --live
 The Docker tests replay the checked-in repair through real tools, independent
 verification, and approval/denial. They make no paid model calls. `eval --live`
 uses your model key and scores reproduction, post-edit tests, independent checks,
-source scope, and approval. Offline `b4 eval` requires recorded fixtures; the
+source scope, and approval. `test` covers the approval binding without Docker. Offline `b4 eval` requires recorded fixtures; the
 Docker tests cover the replay because candidate identities change each run.
 
 The second historical defect, batch attempts, qualification, recordings, and

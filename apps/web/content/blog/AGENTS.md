@@ -51,7 +51,7 @@ Each idea has one home. Link to it instead of explaining it again, and don't reb
 | `eve-validates-the-shape` | A file layout tells you where things are, not how they behave, so judge a framework by a conversation that survives a restart and an approval that waits. |
 | `b4-0-8-framework-around-the-agent` | Whether a tool is visible, whether a call may run and where it runs are three separate decisions. |
 | `b4-at-the-edge` | A database connection belongs to the request that opened it, and only a second request shows you got that wrong. |
-| `build-a-code-fixing-agent-you-can-read` | The model proposes a fix, code checks it in a fresh copy, and a person's approval covers only the bytes in the call they approved. |
+| `build-a-code-fixing-agent-you-can-read` | The model proposes a fix, code checks it in a fresh copy, and a person's approval covers only the verified fix the request named. |
 | `what-is-a-software-factory` | A software factory is a system whose builders can't influence the check on their own work, with a named person accountable for what ships. |
 | `b4-0-12-the-answer-the-user-sees` | The final answer is something the server can shape, check and end the run on before the user sees it. |
 | `b4-0-13-a-sandbox-per-thread` | When each thread is a different job, its image, files and permissions belong to the thread, not the app. |

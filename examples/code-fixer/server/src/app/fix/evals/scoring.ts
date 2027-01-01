@@ -63,12 +63,10 @@ export function repairCriteria(run: AgentRunResult) {
   try {
     candidate = validateCandidate(prepared?.candidate)
     const call = [...run.toolCalls].reverse().find((entry) => entry.name === "exportForReview")
-    const pending = validateCandidate(
-      (call?.args as { candidate?: unknown } | undefined)?.candidate,
-    )
-    approval = behavior.approval && pending.receiptDigest === candidate.receiptDigest
+    const pending = (call?.args as { digest?: unknown } | undefined)?.digest
+    approval = behavior.approval && pending === candidate.receiptDigest
   } catch {
-    // The approval must name the exact validated candidate returned by preparation.
+    // The approval must name the digest of the validated candidate returned by preparation.
   }
   return {
     ...behavior,

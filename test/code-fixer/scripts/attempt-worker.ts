@@ -94,7 +94,7 @@ try {
       input,
       fixtures: script()
         .user(input)
-        .callsTool("exportForReview", { candidate: prepared.candidate })
+        .callsTool("exportForReview", { digest: prepared.digest })
         .replies("Verified candidate exported for local review."),
     })
     run = {
