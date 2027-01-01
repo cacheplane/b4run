@@ -1,5 +1,4 @@
 import type { IncomingMessage } from "node:http"
-import { B4AppError } from "@b4run/core"
 import type {
   B4Middleware,
   MiddlewareAfterHook,
@@ -9,6 +8,8 @@ import type {
   MiddlewareResult,
   MiddlewareSetupContext,
 } from "@b4run/sdk"
+
+import { CliError } from "../output.js"
 
 /**
  * Select the middleware function from a module namespace: the `default`
@@ -140,8 +141,8 @@ export function bindMiddleware(
   }
 }
 
-function invalidAfter(detail: string): B4AppError {
-  return new B4AppError(`Invalid middleware after:\n${detail}`, "B4_E1012")
+function invalidAfter(detail: string): CliError {
+  return new CliError(`Invalid middleware after:\n${detail}`, 1, { code: "B4_E1012" })
 }
 
 /**
