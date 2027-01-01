@@ -450,6 +450,7 @@ import {
 } from "../dev/protocol/input.js"
 import { stripReservedThreadMetadata } from "../dev/thread-metadata.js"
 import { type ResolvedAgentsMdConfig, resolveAgentsMdConfig } from "./agents-md-config.js"
+import { AnswerWithholdingSaver } from "./answer-withholding-saver.js"
 import { createB4Context } from "./b4-context.js"
 import { checkToolNameUniqueness } from "./check-tool-name-uniqueness.js"
 import { routeCheckpointer, routeNativeAgent } from "./checkpoint-route-provenance.js"
@@ -929,6 +930,8 @@ export async function invokeProtocolCompiledAgent(
     stopSignal: AbortSignal
     invocationConfig: { tags?: readonly string[]; recursionLimit?: number }
     input: unknown
+    /** The run's middleware `after` decision, applied before the answer is saved. */
+    finalizeAnswer?: FinalizeAnswer
   },
 ): Promise<void> {
   const owner = runtimeCheckpointOwner(options.checkpointer)
@@ -964,6 +967,9 @@ export async function invokeProtocolCompiledAgent(
       principal: run.principal,
     }
   })
+  const withheld = options.finalizeAnswer
+    ? new AnswerWithholdingSaver(options.checkpointer, threadId)
+    : undefined
   const invocation = {
     ...options.invocationConfig,
     ...(middleware ? { middleware } : {}),
@@ -974,12 +980,20 @@ export async function invokeProtocolCompiledAgent(
     configurable: {
       thread_id: threadId,
       checkpoint_ns: "",
-      __pregel_checkpointer: options.checkpointer,
+      __pregel_checkpointer: withheld ?? options.checkpointer,
     },
   }
-  const result = await graphAdapter.execute(compiled.graph, options.input, invocation)
-  if (result && typeof result === "object" && "__interrupt__" in result)
-    throw new ProtocolError("not_supported")
+  try {
+    const result = await graphAdapter.execute(compiled.graph, options.input, invocation)
+    if (result && typeof result === "object" && "__interrupt__" in result)
+      throw new ProtocolError("not_supported")
+  } catch (error) {
+    // The run's own failure is what gets reported. What could not be saved is
+    // only missing from the thread, never there unchecked.
+    await withheld?.abandon().catch(() => {})
+    throw error
+  }
+  if (options.finalizeAnswer) await withheld?.settle(options.finalizeAnswer)
 }
 
 export type MaterializeResolvedRouteGraphOptions = Omit<BootResolvedInstances, "checkpointer"> & {

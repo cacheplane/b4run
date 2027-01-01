@@ -116,8 +116,13 @@ export interface MiddlewareAfterGuard {
    * as written. A rejected answer is saved as the error the client is shown.
    * After a throw the text is empty: the model must not read a runtime error
    * as something it said.
+   *
+   * A route's own graph or function passes the message it ended on, whose id
+   * the changed answer keeps.
    */
   readonly finalizeAnswer: FinalizeAnswer
+  /** Throws the refusal {@link finalizeAnswer} decided on, for a route that streams nothing. */
+  throwIfRefused(): void
   /** Apply the same decision to the run's chunks; see {@link guardChunks}. */
   apply(chunks: AsyncIterable<StreamChunk>): AsyncGenerator<StreamChunk>
 }
@@ -127,10 +132,13 @@ export function createMiddlewareAfterGuard(
   run: Omit<MiddlewareAfterRun, "finalMessage">,
 ): MiddlewareAfterGuard {
   let decision: AfterDecision | undefined
+  /** The answer a route's own graph or function ended on, which its stream need not repeat. */
+  let authored: { readonly id: string; readonly text: string } | undefined
   return {
-    async finalizeAnswer(text) {
-      const id = crypto.randomUUID()
+    async finalizeAnswer(text, message) {
+      const id = message?.id ?? crypto.randomUUID()
       decision = await decide(hook, run, text)
+      if (message) authored = { id, text }
       if (decision.kind === "keep") return undefined
       if (decision.kind === "replace") {
         decision = { ...decision, id }
@@ -139,11 +147,18 @@ export function createMiddlewareAfterGuard(
       const { error } = decision
       return { id, text: error instanceof MiddlewareAfterError ? error.message : "" }
     },
+    throwIfRefused() {
+      if (decision?.kind === "fail") throw new AnsweredRunError(decision.error)
+    },
     apply: (chunks) =>
       guardChunks(chunks, async (text) => {
-        // A route with no agent graph never asked, so its streamed text is
-        // all there is to check.
+        // Nothing asked: a route that isn't an agent, returns no messages or
+        // saves its own. Its streamed text is all there is to check.
         if (!decision) return decide(hook, run, text)
+        // Held text the hook was not asked about: an authored graph streamed
+        // one thing and answered with another. The client gets the answer.
+        if (decision.kind === "keep" && authored && text !== "" && text !== authored.text)
+          return { kind: "replace", ...authored }
         return decision.kind === "fail"
           ? { kind: "fail", error: new AnsweredRunError(decision.error) }
           : decision

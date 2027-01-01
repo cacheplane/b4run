@@ -24,6 +24,22 @@ const THROWS = "THROWS-ANSWER-99"
 const REDACTED = "The key is [redacted]."
 const BLOCKED = "That answer was blocked."
 
+/** A scripted answer. To any other question it is what the graph was given to read. */
+const authored = `import { AIMessage } from "@langchain/core/messages"
+const script = ${JSON.stringify({
+  "key?": `The key is ${SECRET}.`,
+  "risky?": `Do this: ${UNSAFE}.`,
+  "break?": `Oops ${THROWS}.`,
+  "fail later": `Half ${UNSAFE}.`,
+  hush: "SILENCE please",
+  edit: "DRAFT",
+})}
+const read = (m) => m.text ?? m.content
+const answerTo = (messages) =>
+  script[read(messages.at(-1))] ?? script[read(messages.at(-2) ?? {})] ??
+  "I read: " + messages.map(read).join(" | ")
+`
+
 const files: Record<string, string> = {
   "b4.config.ts": "export default {}\n",
   "package.json": '{ "name": "after-storage-fixture", "type": "module" }\n',
@@ -37,20 +53,73 @@ export default agent({
   systemPrompt: "Answer.",
 })
 `,
-  // The author's own graph, with a reducer that appends: B4.run can't rewrite its state.
-  "src/app/raw/index.ts": `import { AIMessage } from "@langchain/core/messages"
+  // The author's own graph. Its reducer appends, whatever id a message has.
+  "src/app/raw/index.ts": `${authored}
 import { Annotation, StateGraph } from "@langchain/langgraph"
 const state = Annotation.Root({
   messages: Annotation({ reducer: (a, b) => [...a, ...b], default: () => [] }),
 })
 export const agent = new StateGraph(state)
-  .addNode("answer", () => ({ messages: [new AIMessage(${JSON.stringify(UNSAFE)})] }))
+  .addNode("answer", (s) => ({ messages: [new AIMessage(answerTo(s.messages))] }))
   .addEdge("__start__", "answer")
   .addEdge("answer", "__end__")
   .compile()
 `,
-  "src/app/plain/index.ts": `export const agent = {
-  invoke: async () => ({ messages: [{ role: "assistant", content: ${JSON.stringify(UNSAFE)} }] }),
+  // LangGraph's own message state, whose reducer gives each message an id after
+  // the node's output was saved without one. Another node runs after the answer.
+  "src/app/steps/index.ts": `${authored}
+import { MessagesAnnotation, StateGraph } from "@langchain/langgraph"
+export const agent = new StateGraph(MessagesAnnotation)
+  .addNode("note", () => ({ messages: [new AIMessage("Looking.")] }))
+  .addNode("answer", (s) => ({ messages: [new AIMessage(answerTo(s.messages))] }))
+  .addNode("end", (s) => {
+    if (s.messages.some((m) => m.text === "fail later")) throw new Error("node failed")
+    return {}
+  })
+  .addEdge("__start__", "note")
+  .addEdge("note", "answer")
+  .addEdge("answer", "end")
+  .addEdge("end", "__end__")
+  .compile()
+`,
+  // Ends on the user's message, so there is no answer.
+  "src/app/quiet/index.ts": `import { MessagesAnnotation, StateGraph } from "@langchain/langgraph"
+export const agent = new StateGraph(MessagesAnnotation)
+  .addNode("noop", () => ({}))
+  .addEdge("__start__", "noop")
+  .addEdge("noop", "__end__")
+  .compile()
+`,
+  "src/app/own/index.ts": `${authored}
+import { MemorySaver, MessagesAnnotation, StateGraph } from "@langchain/langgraph"
+export const agent = new StateGraph(MessagesAnnotation)
+  .addNode("answer", (s) => ({ messages: [new AIMessage(answerTo(s.messages))] }))
+  .addEdge("__start__", "answer")
+  .addEdge("answer", "__end__")
+  .compile({ checkpointer: new MemorySaver() })
+`,
+  // Streams from a model, then answers with something else.
+  "src/app/model/index.ts": `${authored}
+import { FakeListChatModel } from "@langchain/core/utils/testing"
+import { MessagesAnnotation, StateGraph } from "@langchain/langgraph"
+export const agent = new StateGraph(MessagesAnnotation)
+  .addNode("draft", async (s) => {
+    const model = new FakeListChatModel({ responses: [answerTo(s.messages)] })
+    return { messages: [await model.invoke(s.messages)] }
+  })
+  .addNode("edit", (s) =>
+    s.messages.at(-1).text.startsWith("DRAFT") ? { messages: [new AIMessage("edited")] } : {})
+  .addEdge("__start__", "draft")
+  .addEdge("draft", "edit")
+  .addEdge("edit", "__end__")
+  .compile()
+`,
+  "src/app/plain/index.ts": `${authored}
+export const agent = {
+  invoke: async ({ messages }) => ({
+    messages: [...messages, { role: "assistant", content: answerTo(messages) }],
+    other: "kept",
+  }),
 }
 `,
   "src/app/chat/tools/lookup.ts": `/** Look something up. */
@@ -67,7 +136,8 @@ export default async function show(input: { text: string }): Promise<string> {
   "src/middleware.ts": `import { allow, defineMiddleware, reject } from "@b4run/sdk"
 export default defineMiddleware({
   handle: () => allow({}),
-  after({ finalMessage, messages }) {
+  async after({ finalMessage, messages }) {
+    await globalThis.b4AfterGate?.()
     const asked = String(messages.at(-1)?.content)
     if (finalMessage.includes("SECRET")) return { finalMessage: ${JSON.stringify(REDACTED)} }
     if (finalMessage.includes("SILENCE")) return { finalMessage: "" }
@@ -220,7 +290,7 @@ async function boot() {
       return state.messages.map(({ role, content }) => ({ role, content }))
     },
     /** Every read a client has, as the bytes it gets. */
-    async reads(): Promise<Record<string, string>> {
+    async reads({ settled = true } = {}): Promise<Record<string, string>> {
       const text = async (path: string, headers?: Record<string, string>) => {
         const response = await send(path, undefined, headers)
         const body = await response.text()
@@ -237,7 +307,9 @@ async function boot() {
           "B4-Native-Thread-Id": encodeURIComponent(threadId),
         }),
         runs: JSON.stringify(runs),
-        waits: (await Promise.all(runs.map(({ run_id }) => text(`/runs/${run_id}/wait`)))).join(),
+        ...(settled && {
+          waits: (await Promise.all(runs.map(({ run_id }) => text(`/runs/${run_id}/wait`)))).join(),
+        }),
         replay: await replay(),
       }
     },
@@ -558,23 +630,217 @@ it("leaves reasoning out of the saved message, but not out of the run's events",
   expect(replay).toContain("Thinking about it.")
 }, 120_000)
 
-it("does not cover an agent route that exports its own graph or function", async () => {
-  const graph = await boot()
-  // The hook never runs for a compiled graph, so nothing is refused and nothing blocks the thread.
-  for (const asked of ["refuse", "refuse"]) {
-    const { last } = await graph.agui(asked, "raw")
-    expect(last.type).toBe("RUN_FINISHED")
-    expect(JSON.stringify(last.result)).toContain(UNSAFE)
-  }
-  expect((await graph.messages()).at(-1)?.content).toBe(UNSAFE)
-
-  const plain = await boot()
-  // A plain function streams no text: the hook runs with an empty message and can still refuse.
-  expect((await plain.agui("refuse", "plain")).last).toMatchObject({
-    type: "RUN_ERROR",
-    message: BLOCKED,
+/** A turn against a host that opens its own stores per request. */
+async function ownStores() {
+  const checkpointer = new MemorySaver()
+  const threadsStore = memoryThreadsStore().store
+  const handler = await createRuntimeFetchHandler({
+    appRoot: await writeApp(),
+    requestStores: () => ({
+      checkpointer,
+      threadsStore,
+      permissionsStore: fakePermissionsStore(),
+      memoryStore: fakeMemoryStore(),
+    }),
   })
-  const { last } = await plain.agui("go on", "plain")
+  cleanup.push(() => handler.close())
+  return async (route: string, content: string) => {
+    const response = await handler.fetch(
+      new Request(`http://localhost/agui/%2F${route}%23agent`, {
+        method: "POST",
+        headers: { "content-type": "application/json", accept: "text/event-stream" },
+        body: JSON.stringify({
+          threadId: `own-${route}`,
+          runId: crypto.randomUUID(),
+          messages: [{ id: crypto.randomUUID(), role: "user", content }],
+          context: [],
+          tools: [],
+          forwardedProps: {},
+          state: {},
+        }),
+      }),
+    )
+    const wire = await response.text()
+    const events = wire
+      .split("\n")
+      .filter((line) => line.startsWith("data: "))
+      .map((line) => JSON.parse(line.slice(6)) as Event)
+    return { wire, events, last: events.at(-1)! }
+  }
+}
+
+describe.each([
+  { route: "raw", before: [] },
+  { route: "steps", before: [{ role: "assistant", content: "Looking." }] },
+])("an agent route that exports its own graph: $route", ({ route, before }) => {
+  it.each([
+    { asked: "key?", original: SECRET, kept: REDACTED, error: undefined },
+    { asked: "risky?", original: UNSAFE, kept: BLOCKED, error: BLOCKED },
+    { asked: "break?", original: THROWS, kept: "", error: "Run execution failed" },
+    { asked: "hush", original: "SILENCE", kept: "", error: undefined },
+  ])(
+    "keeps what the hook decided on $asked",
+    async ({ asked, original, kept, error }) => {
+      const log = vi.spyOn(console, "error").mockImplementation(() => {})
+      cleanup.push(() => log.mockRestore())
+      const app = await boot()
+      const first = await app.agui(asked, route)
+      expect(first.wire).not.toContain(original)
+      if (error === undefined) {
+        expect(first.last.type).toBe("RUN_FINISHED")
+        const { messages } = first.last.result as { messages: Message[] }
+        expect(messages.at(-1)).toMatchObject({ role: "assistant", content: kept })
+      } else expect(first.last).toMatchObject({ type: "RUN_ERROR", message: error })
+      const turn = [
+        { role: "user", content: asked },
+        ...before,
+        { role: "assistant", content: kept },
+      ]
+      expect(await app.messages()).toEqual(turn)
+      for (const [read, body] of Object.entries(await app.reads()))
+        expect(body, read).not.toContain(original)
+      expect(await onDisk(app.appRoot, original)).toEqual([])
+      if (kept) expect(await onDisk(app.appRoot, kept)).not.toEqual([])
+
+      // The graph reads the decision on the next turn, and the thread takes one.
+      const second = await app.agui("and now?", route)
+      expect(second.last.type).toBe("RUN_FINISHED")
+      const seen = [...turn, { role: "user", content: "and now?" }, ...before]
+      expect(await app.messages()).toEqual([
+        ...seen,
+        { role: "assistant", content: `I read: ${seen.map(({ content }) => content).join(" | ")}` },
+      ])
+    },
+    120_000,
+  )
+})
+
+it("gives a changed answer the id the graph gave the original", async () => {
+  const app = await boot()
+  const { last } = await app.agui("key?", "steps")
+  const { messages } = last.result as { messages: Message[] }
+  expect(messages.map(({ content }) => content)).toEqual(["key?", "Looking.", REDACTED])
+  const { replay, thread } = await app.reads()
+  const id = messages.at(-1)?.id as string
+  expect(id).toBeTruthy()
+  expect((JSON.parse(thread ?? "") as { messages: Message[] }).messages.at(-1)?.id).toBe(id)
+  expect(replay).toContain(id)
+}, 120_000)
+
+it("never shows the original while the hook is deciding", async () => {
+  const app = await boot()
+  // The hook waits here until the thread has been read.
+  let read: () => void = () => {}
+  const deciding = new Promise<void>((resolve) => {
+    Object.assign(globalThis, {
+      b4AfterGate: () => {
+        resolve()
+        return new Promise<void>((done) => {
+          read = done
+        })
+      },
+    })
+  })
+  cleanup.push(() => Reflect.deleteProperty(globalThis, "b4AfterGate"))
+  const turn = app.agui("key?", "steps")
+  await deciding
+  const during = await app.reads({ settled: false })
+  const saved = await onDisk(app.appRoot, SECRET)
+  read()
+  await turn
+  // The turn is visible, and the answer isn't.
+  expect(during.thread).toContain("key?")
+  for (const [name, body] of Object.entries(during)) expect(body, name).not.toContain(SECRET)
+  expect(saved).toEqual([])
+}, 120_000)
+
+it("saves no undecided answer when a graph fails after writing it", async () => {
+  const log = vi.spyOn(console, "error").mockImplementation(() => {})
+  cleanup.push(() => log.mockRestore())
+  const app = await boot()
+  const { last, wire } = await app.agui("fail later", "steps")
+  expect(last).toMatchObject({ type: "RUN_ERROR", message: "Run execution failed" })
+  expect(wire).not.toContain(UNSAFE)
+  expect((await app.messages()).at(-1)).toEqual({ role: "assistant", content: "" })
+  for (const [read, body] of Object.entries(await app.reads()))
+    expect(body, read).not.toContain(UNSAFE)
+  expect(await onDisk(app.appRoot, UNSAFE)).toEqual([])
+}, 120_000)
+
+it("asks about a graph that ended without an answer, and can add or refuse one", async () => {
+  const added = await boot()
+  const { last } = await added.agui("show and add", "quiet")
+  const turn = [
+    { role: "user", content: "show and add" },
+    { role: "assistant", content: "Added by the hook." },
+  ]
+  expect((last.result as { messages: Message[] }).messages).toMatchObject(turn)
+  expect(await added.messages()).toEqual(turn)
+  expect((await added.agui("go on", "quiet")).last.type).toBe("RUN_FINISHED")
+  expect(await added.messages()).toEqual([...turn, { role: "user", content: "go on" }])
+
+  const refused = await boot()
+  expect((await refused.agui("refuse", "quiet")).last).toMatchObject({ message: BLOCKED })
+  expect((await refused.messages()).at(-1)).toEqual({ role: "assistant", content: BLOCKED })
+  expect((await refused.agui("go on", "quiet")).last.type).toBe("RUN_FINISHED")
+}, 120_000)
+
+it("decides the result of a plain function, whose messages no thread keeps", async () => {
+  const log = vi.spyOn(console, "error").mockImplementation(() => {})
+  cleanup.push(() => log.mockRestore())
+  const app = await boot()
+  const own = await ownStores()
+  for (const turn of [
+    (content: string) => app.agui(content, "plain"),
+    (content: string) => own("plain", content),
+  ]) {
+    const replaced = await turn("key?")
+    expect(replaced.wire).not.toContain(SECRET)
+    expect(shown(replaced.events)).toBe(REDACTED)
+    expect(replaced.last).toMatchObject({ type: "RUN_FINISHED" })
+    expect(JSON.stringify(replaced.last.result)).toContain(REDACTED)
+    expect(JSON.stringify(replaced.last.result)).toContain('"other":"kept"')
+    const refused = await turn("risky?")
+    expect(refused.last).toMatchObject({ type: "RUN_ERROR", message: BLOCKED })
+    expect(refused.wire).not.toContain(UNSAFE)
+    const threw = await turn("break?")
+    expect(threw.last).toMatchObject({ type: "RUN_ERROR", message: "Run execution failed" })
+    expect(threw.wire).not.toContain(THROWS)
+    const kept = await turn("go on")
+    expect(kept.last.type).toBe("RUN_FINISHED")
+    expect(JSON.stringify(kept.last.result)).toContain("I read: go on")
+  }
+  const reads = await app.reads()
+  expect((JSON.parse(reads.thread ?? "") as { messages?: Message[] }).messages ?? []).toEqual([])
+  for (const [read, body] of Object.entries(reads))
+    for (const original of [SECRET, UNSAFE, THROWS]) expect(body, read).not.toContain(original)
+  for (const original of [SECRET, UNSAFE, THROWS])
+    expect(await onDisk(app.appRoot, original)).toEqual([])
+}, 120_000)
+
+it("streams and returns one answer for a graph on a host that opens its own stores", async () => {
+  const turn = await ownStores()
+  const answer = async (content: string) => {
+    const { events, last } = await turn("model", content)
+    const { messages } = last.result as { messages: { kwargs?: Message; content?: unknown }[] }
+    const final = messages.at(-1)
+    return { shown: shown(events), saved: final?.kwargs?.content ?? final?.content }
+  }
+  expect(await answer("key?")).toEqual({ shown: REDACTED, saved: REDACTED })
+  expect(await answer("fine")).toEqual({ shown: "I read: fine", saved: "I read: fine" })
+  // What streamed was a draft. The client gets the message the run ended on.
+  expect(await answer("edit")).toEqual({ shown: "edited", saved: "edited" })
+  const refused = await turn("model", "risky?")
+  expect(refused.last).toMatchObject({ type: "RUN_ERROR", message: BLOCKED })
+  expect(refused.wire).not.toContain(UNSAFE)
+}, 120_000)
+
+it("does not write into a graph's own checkpointer, or change only half of what it returns", async () => {
+  // The default storage refuses the route before it runs.
+  const app = await boot()
+  await expect(app.agui("key?", "own")).rejects.toThrow("not_supported")
+  const turn = await ownStores()
+  const { last } = await turn("own", "key?")
   expect(last.type).toBe("RUN_FINISHED")
-  expect(JSON.stringify(last.result)).toContain(UNSAFE)
+  expect(JSON.stringify(last.result)).toContain(SECRET)
 }, 120_000)
