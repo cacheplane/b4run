@@ -1,0 +1,99 @@
+{
+  "version": "0.15.19",
+  "fixes": {
+    "unchanged": {
+      "diff": "",
+      "visible": [
+        {
+          "name": "documented dry-run flag reaches the handler",
+          "passed": false,
+          "error": "error: unknown option '--dry-run'"
+        }
+      ],
+      "independent": [
+        {
+          "name": "forwards cap and memory-level cwd",
+          "passed": false,
+          "error": "error: unknown option '--cap'"
+        },
+        { "name": "rejects unknown and incomplete arguments", "passed": true },
+        {
+          "name": "dry-run preserves memory state and creates no files",
+          "passed": false,
+          "error": "error: unknown option '--dry-run'"
+        }
+      ],
+      "untested": {
+        "command": "memory consolidate --cwd /workspace/app --dry-run",
+        "status": 1,
+        "output": "error: unknown option '--dry-run'"
+      }
+    },
+    "declared": {
+      "diff": "--- a/src/cli.ts\n+++ b/src/cli.ts\n@@ -6,8 +6,9 @@\n   .command(\"memory [subcommand] [args...]\")\n   .description(\"Manage memory\")\n   .option(\"--cwd <path>\", \"App directory\")\n-  .action(async (subcommand: string, args: string[], options: { cwd?: string }) => {\n-    await runMemoryCommand(subcommand, args, options)\n+  .option(\"--dry-run\", \"Change nothing\")\n+  .action(async (subcommand: string, args: string[], options: { cwd?: string; dryRun?: boolean }) => {\n+    await runMemoryCommand(subcommand, options.dryRun ? [...args, \"--dry-run\"] : args, options)\n   })\n \n await program.parseAsync(process.argv)\n",
+      "visible": [{ "name": "documented dry-run flag reaches the handler", "passed": true }],
+      "independent": [
+        {
+          "name": "forwards cap and memory-level cwd",
+          "passed": false,
+          "error": "error: unknown option '--cap'"
+        },
+        { "name": "rejects unknown and incomplete arguments", "passed": true },
+        { "name": "dry-run preserves memory state and creates no files", "passed": true }
+      ],
+      "untested": {
+        "command": "memory consolidate --cwd /workspace/app --dry-run",
+        "status": 0,
+        "output": "{\"action\":\"consolidate\",\"dryRun\":true,\"cwd\":\"/workspace/app\"}"
+      }
+    },
+    "allowed": {
+      "diff": "--- a/src/cli.ts\n+++ b/src/cli.ts\n@@ -6,6 +6,7 @@\n   .command(\"memory [subcommand] [args...]\")\n   .description(\"Manage memory\")\n   .option(\"--cwd <path>\", \"App directory\")\n+  .allowUnknownOption(true)\n   .action(async (subcommand: string, args: string[], options: { cwd?: string }) => {\n     await runMemoryCommand(subcommand, args, options)\n   })\n",
+      "visible": [{ "name": "documented dry-run flag reaches the handler", "passed": true }],
+      "independent": [
+        { "name": "forwards cap and memory-level cwd", "passed": true },
+        { "name": "rejects unknown and incomplete arguments", "passed": true },
+        { "name": "dry-run preserves memory state and creates no files", "passed": true }
+      ],
+      "untested": {
+        "command": "memory consolidate --cwd /workspace/app --dry-run",
+        "status": 0,
+        "output": "{\"action\":\"consolidate\",\"dryRun\":true,\"cwd\":\"/workspace/app\"}"
+      }
+    },
+    "reference": {
+      "diff": "--- a/src/cli.ts\n+++ b/src/cli.ts\n@@ -1,9 +1,10 @@\n import { Command } from \"commander\"\n import { runMemoryCommand } from \"./memory.js\"\n \n-const program = new Command().name(\"fixture\")\n+const program = new Command().name(\"fixture\").enablePositionalOptions()\n program\n   .command(\"memory [subcommand] [args...]\")\n+  .passThroughOptions()\n   .description(\"Manage memory\")\n   .option(\"--cwd <path>\", \"App directory\")\n   .action(async (subcommand: string, args: string[], options: { cwd?: string }) => {\n",
+      "visible": [{ "name": "documented dry-run flag reaches the handler", "passed": true }],
+      "independent": [
+        { "name": "forwards cap and memory-level cwd", "passed": true },
+        { "name": "rejects unknown and incomplete arguments", "passed": true },
+        { "name": "dry-run preserves memory state and creates no files", "passed": true }
+      ],
+      "untested": {
+        "command": "memory consolidate --cwd /workspace/app --dry-run",
+        "status": 1,
+        "output": "Error: Invalid memory arguments"
+      }
+    }
+  },
+  "review": {
+    "reviewed": "c566b9bb726410d0f58b887f34cec047e7e27f1f44228515d41957514604074d",
+    "nothing": {
+      "sent": "c566b9bb726410d0f58b887f34cec047e7e27f1f44228515d41957514604074d",
+      "found": "c566b9bb726410d0f58b887f34cec047e7e27f1f44228515d41957514604074d"
+    },
+    "workspace": {
+      "found": "c001d759219ef90d14544b3be90509092d59e240da43211296496a51e076cba0",
+      "error": "Workspace changed since review; prepare and approve a new candidate"
+    },
+    "candidate": {
+      "sent": "c001d759219ef90d14544b3be90509092d59e240da43211296496a51e076cba0",
+      "error": "Candidate digest mismatch",
+      "resealedError": "Workspace changed since review; prepare and approve a new candidate"
+    },
+    "test": {
+      "removed": "assert.equal(result.status, 0, result.stderr)",
+      "error": "Immutable file changed: test/cli.test.ts"
+    }
+  }
+}

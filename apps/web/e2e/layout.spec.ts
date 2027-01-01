@@ -30,8 +30,8 @@ const ROUTES: readonly Route[] = [
   { path: "/app/help/iphone" },
   { path: "/framework" },
   { path: "/blog" },
-  { path: "/blog/first-class-copilotkit" }, // screenshots, code and a table
-  { path: "/blog/how-we-built-navlog" }, // wide diagrams
+  { path: "/blog/first-class-copilotkit" }, // a screenshot, code and wide figures
+  { path: "/blog/how-we-built-navlog" }, // wide figures
   { path: "/updates" },
   { path: "/privacy" },
   { path: "/this-page-does-not-exist", status: 404 },
@@ -55,7 +55,6 @@ const SCROLL_REGIONS = [
   'section[aria-label="iPhone app screenshots"]', // three phones in a row, on a phone
   "[data-code-tabs]", // a code group's file tabs
   '[data-ui="copy-command"] > button > span', // a command stays on one line
-  'figure > section[aria-label$=", diagram"]', // blog architecture diagrams
 ] as const
 
 /** Elements that may cross the viewport's edge outside a scroll region. */

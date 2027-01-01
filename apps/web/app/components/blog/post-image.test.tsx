@@ -25,7 +25,7 @@ function webpSize(path: string): [number, number] {
 
 describe("post images", () => {
   it("records the real size of every image a post embeds, and no others", () => {
-    expect(embedded.length).toBeGreaterThan(5)
+    expect(embedded.length).toBeGreaterThan(2)
     expect(Object.keys(POST_IMAGE_SIZES).sort()).toEqual([...new Set(embedded)].sort())
     for (const [src, size] of Object.entries(POST_IMAGE_SIZES))
       expect(webpSize(join(webRoot, "public", src)), src).toEqual(size)
