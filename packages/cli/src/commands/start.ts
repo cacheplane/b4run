@@ -16,16 +16,24 @@ export function registerStartCommand(program: Command, io: CommandIo): void {
     .option("--host <host>", "Host to bind (default: 0.0.0.0)")
     .option("--port <number>", "Port to bind (default: 8000)")
     .action(async (options: StartOptions) => {
-      await runStartCommand(options, io)
+      const { close } = await runStartCommand(options, io)
 
-      // serveRuntime (installSignalHandlers: true) owns SIGTERM/SIGINT and
-      // closes the listening server itself. Once that happens there is
-      // nothing left keeping the event loop alive, so the process exits
-      // naturally — we don't need to detect the close ourselves, and we must
-      // not resolve early, since an early resolve would let the CLI's
-      // top-level `process.exit()` tear the server down immediately after it
-      // starts.
-      await new Promise<void>(() => {})
+      // serveRuntime (installSignalHandlers: true) also closes on these
+      // signals, and concurrent closes share one shutdown. Waiting for it here
+      // is what ends the process: a tool that ignored its abort signal can
+      // still hold the event loop open after its Run was settled, and nothing
+      // it returns can be recorded any more. Resolving any earlier would let
+      // the CLI's top-level `process.exit()` tear down a running server.
+      await new Promise<void>((resolve) => {
+        const stop = () => {
+          process.off("SIGTERM", stop)
+          process.off("SIGINT", stop)
+          resolve()
+        }
+        process.on("SIGTERM", stop)
+        process.on("SIGINT", stop)
+      })
+      await close()
     })
 }
 

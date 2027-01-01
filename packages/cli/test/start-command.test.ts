@@ -3,7 +3,7 @@ import { tmpdir } from "node:os"
 import { join } from "node:path"
 
 import { Command } from "commander"
-import { afterEach, describe, expect, test } from "vitest"
+import { afterEach, describe, expect, test, vi } from "vitest"
 
 import { registerStartCommand, runStartCommand } from "../src/commands/start.js"
 import { CliError, type CommandIo } from "../src/lib/output.js"
@@ -81,6 +81,36 @@ describe("b4 start", () => {
     // close() must be safe to call again (idempotent) — nothing left to tear down.
     await handle.close()
   })
+
+  test("finishes on SIGTERM even when an abandoned tool keeps the event loop alive", async () => {
+    const appRoot = await createFixtureApp({
+      "b4.config.ts": "export default {};\n",
+      "package.json": '{"type":"module"}\n',
+      "src/app/echo/index.ts": "export async function workflow(input) { return input }\n",
+    })
+    const inherited = process.listeners("SIGTERM")
+    const { io, stdout } = createCapturingIo()
+    const program = new Command()
+    registerStartCommand(program, io)
+    const command = withCwd(appRoot, async () => {
+      const running = program.parseAsync(["start", "--host", "127.0.0.1", "--port", "0"], {
+        from: "user",
+      })
+      await vi.waitFor(() => expect(stdout.join("")).toContain("listening"), { timeout: 30_000 })
+      return { running }
+    })
+    const { running } = await command
+    const abandoned = setInterval(() => {}, 1_000)
+    try {
+      // Call only the command's own handlers, never the test runner's.
+      for (const listener of process.listeners("SIGTERM"))
+        if (!inherited.includes(listener)) listener("SIGTERM")
+      await running
+    } finally {
+      clearInterval(abandoned)
+    }
+    expect(process.listeners("SIGTERM")).toEqual(inherited)
+  }, 60_000)
 
   test("rejects an invalid --port before touching the filesystem", async () => {
     const { io } = createCapturingIo()
