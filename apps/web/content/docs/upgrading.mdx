@@ -28,13 +28,19 @@ own checkpointer still keeps its own answer.
 
 ## Identify users in a CopilotKit route (unreleased)
 
-Action required if your app has users and its runtime route uses
-`createB4AgentRunner`. CopilotKit's runner keeps its own copy of recent runs, and
-its routes serve that copy without asking B4.run. Upgrade to CopilotKit 1.83.0 or
-later and [pass `identifyUser` to
+Action required if your app has users and a CopilotKit runtime route. CopilotKit's
+runner keeps its own copy of recent runs, and its routes serve that copy without
+asking B4.run. Until your app makes this change, anyone who knows a thread id can
+read that copy. Upgrading the packages alone doesn't change that.
+
+Upgrade to CopilotKit 1.83.0 or later and [pass `identifyUser` to
 `CopilotRuntime`](/docs/ag-ui#restoring-a-conversation-after-a-reload), returning
-the same user your `forwardIdentity` fetch sends. An app created from the navlog
-template needs the same change in `web/app/api/copilotkit/[...path]/route.ts`.
+an id for the signed-in user. CopilotKit's thread list shows that id to the page,
+so never return a session token or cookie value.
+
+An app created from the navlog template needs the same change in
+`web/app/api/copilotkit/[...path]/route.ts`. Its visitor id is a cookie value, so
+also copy `copilotKitUserId` from the template's `web/app/lib/proxy-guard.ts`.
 
 B4.run now tests against CopilotKit 1.93.2 and AG-UI 1.0.5.
 

@@ -563,6 +563,8 @@ An app with more than one user needs both halves of this identity. They protect 
 - **B4.run's history.** B4.run decides who can read a thread, from the identity your `forwardIdentity` fetch sends and the server's own auth and middleware. `identifyUser` plays no part in it.
 - **CopilotKit's copy.** CopilotKit's runner also keeps recent runs in memory. Its own routes read a thread's messages, stop a run or start one without asking B4.run. Return the signed-in user's id from `identifyUser`, and each user reaches only their own copies. Leave it out, and every caller counts as the same anonymous user, so anyone who knows a thread id can read that copy.
 
+CopilotKit's thread list returns that id to the page as `createdById`. Return an id that is safe to show, never a session token or cookie value. If a secret is all you have, return an HMAC of it, as the Navlog example does.
+
 CopilotKit uses `identifyUser` this way from 1.83.0. Use that version or later for an app with users. With it set, a thread id belongs to the first user who runs it, and another user's run on the same id gets a `404`.
 
 React and `@copilotkit/react-core` `>=1.76.0` are optional peer dependencies, so a server-only consumer of the root or `/sse` entry installs nothing extra; only the `/react/copilotkit` entry imports CopilotKit. The server-side `/copilotkit-runtime` entry, which only a CopilotKit runtime route imports, never imports `@copilotkit/runtime`: the route passes CopilotKit's `InMemoryAgentRunner` class to `createB4AgentRunner`, so the runner extends the copy the route resolves. Its `rxjs` is a regular dependency of the package. 1.76.0 is the first `@copilotkit/react-core` whose bundled AG-UI client speaks 1.0, the protocol B4.run serves; earlier releases resolve a pre-1.0 `@ag-ui/*` (0.0.59 on 1.70–1.75), and npm 7+ rejects the unmet peer with `ERESOLVE` where pnpm only warns. B4.run tests against 1.93.2. CopilotKit 1.85.0 and later bring in `@a2ui/web_core` 0.15.0, which needs Zod 3. A normal install gives it its own copy. If you force Zod 4 on every package with an override, CopilotKit fails to load with `Cannot read properties of undefined (reading 'call')`: leave `@a2ui/web_core` out of that override. The `/react` subpath also exports the kit's building blocks (`Step`, `StepGroup`, `PlanStep`, `ReasoningStep`, `SubagentStep`, `Disclosure`, `StepIcon`) for a client that presents the activities its own way. The reducers live in `@b4run/ag-ui/view`, which has no React dependency: `reduceTurns` folds a whole thread into turns, steps and approvals, for any framework.
@@ -584,7 +586,7 @@ Load the stylesheet once, in `angular.json`'s `styles` or a global stylesheet:
 "styles": ["@b4run/ag-ui/styles.css", "src/styles.css"]
 ```
 
-With CopilotKit's Angular chat (`@copilotkit/angular`, tested with 0.6.0), provide the activity store next to the chat and hand `<copilot-chat>` the kit's assistant message, reasoning message and approvals:
+With CopilotKit's Angular chat (`@copilotkit/angular`, tested with 0.7.0), provide the activity store next to the chat and hand `<copilot-chat>` the kit's assistant message, reasoning message and approvals:
 
 ```ts
 import { Component, inject } from "@angular/core"

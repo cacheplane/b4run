@@ -143,8 +143,9 @@ joining a live run.
 CopilotKit's runner also keeps recent runs in memory, and CopilotKit's own
 thread, run and stop routes serve them without asking B4.run. In an app with
 users, pass `identifyUser` to `CopilotRuntime` (1.83.0 or later) and return the
-same caller `forwardIdentity` sends. Without it, anyone who knows a thread id
-can read that copy.
+caller's id. Without it, anyone who knows a thread id can read that copy.
+CopilotKit's thread list shows the id to the page, so never return a session
+token or cookie value.
 
 ## Activity components
 
@@ -200,7 +201,7 @@ export default function Page() {
   const result = toResumeEntries(decisions, parked)
   if (result.ok) await agent.runAgent({ resume: result.entries })
   ```
-- `@b4run/ag-ui/angular/copilotkit` drives CopilotKit's `<copilot-chat>` (`@copilotkit/angular` `>=0.5.3`, tested with 0.6.0, the only Angular entry that imports it): `provideB4Activity` follows the chat's agent into turns, and `B4ActivityAssistantMessageComponent`, `B4ActivityReasoningMessageComponent` and `B4ActivityApprovalsComponent` go in the chat's `[assistantMessageComponent]`, `[reasoningMessageComponent]` and `[messageViewChildrenComponent]`. The reasoning message renders CopilotKit's own row except for reasoning the turn's activity already shows, as React's `useB4ChatSlots` does.
+- `@b4run/ag-ui/angular/copilotkit` drives CopilotKit's `<copilot-chat>` (`@copilotkit/angular` `>=0.5.3`, tested with 0.7.0, the only Angular entry that imports it): `provideB4Activity` follows the chat's agent into turns, and `B4ActivityAssistantMessageComponent`, `B4ActivityReasoningMessageComponent` and `B4ActivityApprovalsComponent` go in the chat's `[assistantMessageComponent]`, `[reasoningMessageComponent]` and `[messageViewChildrenComponent]`. The reasoning message renders CopilotKit's own row except for reasoning the turn's activity already shows, as React's `useB4ChatSlots` does.
 
 ```ts
 import { Component, inject } from "@angular/core"

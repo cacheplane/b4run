@@ -10,6 +10,6 @@ Support CopilotKit 1.82.0 to 1.93.2, which includes the upstream security fixes 
 - From 1.83.0, a chat reloaded in the middle of a run could restore its history and then stop updating, because the runner from `createB4AgentRunner` did not pass the run's owner when it checked for a live run. It does now.
 - From 1.90.1, a chat reloaded while a resumed run was still going could lose its earlier messages. The runner now leaves out CopilotKit's own copy of the messages, so the history B4.run restored stays.
 
-**If your app has users, pass `identifyUser` to `CopilotRuntime`** and return the same user your `forwardIdentity` fetch sends. CopilotKit's runner keeps its own copy of recent runs, and without `identifyUser` anyone who knows a thread id can read that copy. This needs CopilotKit 1.83.0 or later. The navlog app from `create-b4-app` now does this; add it to an app you already created.
+**If your app has users, pass `identifyUser` to `CopilotRuntime`** and return an id for the signed-in user. CopilotKit's thread list shows that id to the page, so never return a session token or cookie value. CopilotKit's runner keeps its own copy of recent runs, and without `identifyUser` anyone who knows a thread id can read that copy. This needs CopilotKit 1.83.0 or later. The navlog app from `create-b4-app` now does this; add it to an app you already created.
 
 The navlog app pins `@copilotkit/react-core` and `@copilotkit/runtime` 1.93.2. `@b4run/ag-ui` and `@b4run/cli` move to AG-UI 1.0.5. The optional peer ranges are unchanged.

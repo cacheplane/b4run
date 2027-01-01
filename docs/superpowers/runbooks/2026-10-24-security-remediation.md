@@ -32,7 +32,8 @@ templates and executable consumer fixtures to at least 4.6.6. Refresh compatible
 body-parser resolutions to 1.20.9 and 2.4.0. Keep the existing TypeScript wrapper's
 reviewed implementation at 6.0.2 and preserve unrelated package versions.
 
-Six bounded root policies prevent affected resolutions from returning:
+Six bounded root policies prevent affected resolutions from returning. The last row,
+added later with CopilotKit 1.93.2, is there for compatibility:
 
 | Selector | Replacement | Reason and removal condition |
 | --- | --- | --- |
@@ -42,6 +43,7 @@ Six bounded root policies prevent affected resolutions from returning:
 | `undici@>=6 <6.29.1` | `6.29.1` | Prevent affected 6.x resolutions, including development paths; remove when every owner excludes affected versions. |
 | `undici@>=7 <7.30.1` | `7.30.1` | Prevent the exact vulnerable 7.29.0 owner pin from returning; same removal condition. |
 | `undici@>=8 <8.12.2` | `8.12.2` | Prevent affected runtime and test 8.x resolutions; same removal condition. |
+| `@a2ui/web_core@0.15.0` | `0.16.1` | Not a security floor. CopilotKit 1.85.0 and later (checked to 1.93.2) pins 0.15.0, which fails to import on the Zod 4 that the `zod` row forces. 0.16.1 loads, but its data bindings still need Zod 3; nothing in this repository uses them. Remove when CopilotKit pins a version that loads on Zod 4. |
 
 The Zod 3 and MSAL substitutions cross the owners' declared major-version
 contracts. They are deliberate compatibility changes, not ordinary compatible
