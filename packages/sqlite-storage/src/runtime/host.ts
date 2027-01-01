@@ -16,6 +16,7 @@ import {
 import { deriveHistorySigningKey } from "@b4run/sdk/internal/runtime-schema"
 import { bindRuntimeStore, createRuntimeBinding } from "./binding.js"
 import { installationContext, openRuntimeInstallation } from "./index.js"
+import { runHasEnded } from "./run-ended.js"
 import { expireTemporary, unresolvedTemporary } from "./temporary-retention.js"
 import { assertRuntimeQueueEntry, makeRuntimeStore, runtimeBindingTurn } from "./transaction.js"
 
@@ -280,8 +281,7 @@ export function sqliteRuntimeStorage(
                     r = JSON.parse(String(row.run))
                   return t.cleanupIntent?.onCompletion === "delete" &&
                     !t.pausedGeneration &&
-                    r.unwoundAt &&
-                    r.metadata.phase === "settled" &&
+                    runHasEnded(r) &&
                     r.metadata.continuation === "closed"
                     ? [
                         {
