@@ -1,0 +1,257 @@
+{
+  "pools": {
+    "module": [
+      {
+        "status": 200,
+        "ms": 242,
+        "reply": "Hello, request one.",
+        "modelCalls": 1,
+        "handedConnectionsOf": [1]
+      },
+      {
+        "status": 500,
+        "ms": 11,
+        "error": "Error: The Workers runtime canceled this request because it detected that your Worker's code had hung and would never generate a response. Refer to: https://developers.cloudflare.com/workers/observability/errors/",
+        "modelCalls": 0,
+        "handedConnectionsOf": [1]
+      },
+      {
+        "status": 500,
+        "ms": 11,
+        "error": "Error: The Workers runtime canceled this request because it detected that your Worker's code had hung and would never generate a response. Refer to: https://developers.cloudflare.com/workers/observability/errors/",
+        "modelCalls": 0,
+        "handedConnectionsOf": [1]
+      },
+      {
+        "status": 500,
+        "ms": 11,
+        "error": "Error: The Workers runtime canceled this request because it detected that your Worker's code had hung and would never generate a response. Refer to: https://developers.cloudflare.com/workers/observability/errors/",
+        "modelCalls": 0,
+        "handedConnectionsOf": [1]
+      }
+    ],
+    "request": [
+      {
+        "status": 200,
+        "ms": 232,
+        "reply": "Hello, request one.",
+        "modelCalls": 1,
+        "handedConnectionsOf": [1]
+      },
+      {
+        "status": 200,
+        "ms": 129,
+        "reply": "Hello, request two.",
+        "modelCalls": 1,
+        "handedConnectionsOf": [2]
+      },
+      {
+        "status": 200,
+        "ms": 174,
+        "reply": "Hello, request three.",
+        "modelCalls": 1,
+        "handedConnectionsOf": [3]
+      },
+      {
+        "status": 200,
+        "ms": 145,
+        "reply": "Hello, request four.",
+        "modelCalls": 1,
+        "handedConnectionsOf": [4]
+      }
+    ]
+  },
+  "stream": [
+    {
+      "ms": 0,
+      "event": "pool used"
+    },
+    {
+      "ms": 2,
+      "event": "pool used"
+    },
+    {
+      "ms": 15,
+      "event": "pool used"
+    },
+    {
+      "ms": 16,
+      "event": "pool used"
+    },
+    {
+      "ms": 16,
+      "event": "pool used"
+    },
+    {
+      "ms": 17,
+      "event": "pool used"
+    },
+    {
+      "ms": 19,
+      "event": "pool used"
+    },
+    {
+      "ms": 19,
+      "event": "pool used"
+    },
+    {
+      "ms": 20,
+      "event": "pool used"
+    },
+    {
+      "ms": 22,
+      "event": "pool used"
+    },
+    {
+      "ms": 33,
+      "event": "pool used"
+    },
+    {
+      "ms": 35,
+      "event": "pool used"
+    },
+    {
+      "ms": 39,
+      "event": "pool used"
+    },
+    {
+      "ms": 42,
+      "event": "pool used"
+    },
+    {
+      "ms": 45,
+      "event": "run started"
+    },
+    {
+      "ms": 46,
+      "event": "pool used"
+    },
+    {
+      "ms": 48,
+      "event": "pool used"
+    },
+    {
+      "ms": 51,
+      "event": "pool used"
+    },
+    {
+      "ms": 57,
+      "event": "handler returned"
+    },
+    {
+      "ms": 57,
+      "event": "chunk sent"
+    },
+    {
+      "ms": 71,
+      "event": "pool used"
+    },
+    {
+      "ms": 81,
+      "event": "pool used"
+    },
+    {
+      "ms": 88,
+      "event": "pool used"
+    },
+    {
+      "ms": 92,
+      "event": "pool used"
+    },
+    {
+      "ms": 96,
+      "event": "pool used"
+    },
+    {
+      "ms": 100,
+      "event": "pool used"
+    },
+    {
+      "ms": 104,
+      "event": "pool used"
+    },
+    {
+      "ms": 725,
+      "event": "chunk sent"
+    },
+    {
+      "ms": 725,
+      "event": "chunk sent",
+      "text": "A pool has to outliv"
+    },
+    {
+      "ms": 1023,
+      "event": "chunk sent",
+      "text": "e the answer that is"
+    },
+    {
+      "ms": 1324,
+      "event": "chunk sent",
+      "text": " still using it."
+    },
+    {
+      "ms": 1630,
+      "event": "chunk sent"
+    },
+    {
+      "ms": 1633,
+      "event": "pool used"
+    },
+    {
+      "ms": 1634,
+      "event": "pool used"
+    },
+    {
+      "ms": 1640,
+      "event": "pool used"
+    },
+    {
+      "ms": 1644,
+      "event": "pool used"
+    },
+    {
+      "ms": 1650,
+      "event": "pool used"
+    },
+    {
+      "ms": 1654,
+      "event": "pool used"
+    },
+    {
+      "ms": 1658,
+      "event": "pool used"
+    },
+    {
+      "ms": 1662,
+      "event": "pool used"
+    },
+    {
+      "ms": 1665,
+      "event": "pool used"
+    },
+    {
+      "ms": 1668,
+      "event": "pool used"
+    },
+    {
+      "ms": 1672,
+      "event": "pool used"
+    },
+    {
+      "ms": 1673,
+      "event": "chunk sent"
+    },
+    {
+      "ms": 1673,
+      "event": "run settled"
+    },
+    {
+      "ms": 1673,
+      "event": "body finished"
+    },
+    {
+      "ms": 1673,
+      "event": "pool closed"
+    }
+  ]
+}

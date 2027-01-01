@@ -45,12 +45,12 @@ Each idea has one home. Link to it instead of explaining it again, and don't reb
 
 | Post | Its idea |
 |---|---|
-| `why-we-built-b4` | When an agent's tools and state sit beside its route, you can find what to change by opening one folder. (to be confirmed in its batch brief) |
-| `app-router-for-ai-agents` | A route folder can start as one file and gain tools, state, a plan, skills and subagents without changing its shape. (to be confirmed in its batch brief) |
+| `why-we-built-b4` | Keep an agent's tool in one file beside its route, and the types and the model's schema follow every change you make to it. |
+| `app-router-for-ai-agents` | A route folder can start as one file. Add a tool, a plan, a skill or a subagent beside it, and the model gets it without a change to the entry file. |
 | `b4-0-4-release` | Script the model's answers and your prompt, tools and state still run for real, offline, from the first day. |
-| `eve-validates-the-shape` | Two frameworks can share a file layout and still differ where it matters, so compare them by running one small app through both. (to be confirmed in its batch brief) |
+| `eve-validates-the-shape` | A file layout tells you where things are, not how they behave, so judge a framework by a conversation that survives a restart and an approval that waits. |
 | `b4-0-8-framework-around-the-agent` | Whether a tool is visible, whether a call may run and where it runs are three separate decisions. |
-| `b4-at-the-edge` | A database connection belongs to the request that opened it, and only a second request shows you got that wrong. (to be confirmed in its batch brief) |
+| `b4-at-the-edge` | A database connection belongs to the request that opened it, and only a second request shows you got that wrong. |
 | `build-a-code-fixing-agent-you-can-read` | The model proposes a fix; code checks it in a fresh copy, and a person approves those exact bytes. (to be confirmed in its batch brief) |
 | `what-is-a-software-factory` | A software factory is a system whose builders can't influence the check on their own work, with a named person accountable for what ships. (to be confirmed in its batch brief) |
 | `b4-0-12-the-answer-the-user-sees` | The final answer is something the server can shape, check and end the run on before the user sees it. |
@@ -136,7 +136,9 @@ Reading the source isn't enough. Run the feature, and show what it did.
 - **A post about current behaviour** replays its recording through the workspace packages in its test. When the behaviour moves, the test fails and the post gets updated.
 - **A release post** describes one version for good. Record once against that published version, installed outside the repository, as `apps/web/app/components/blog/figures/release-0-15/capture.mts` does. CI checks the scenario against the committed recording and the post, and never installs the old packages.
 - **The 0.4 post** shows the current starter's test, so it is checked against the current packages like a post about current behaviour.
-- **A post about a version before the rename** is checked against `@b4run/*@0.8.28`, and the post says so. `@b4run/*` exists on npm only from 0.8.28; 0.4.0 to 0.8.21 were published under the project's earlier package scope. Don't write that earlier name in a post, a figure or this guide: `test/security-dependencies/brand-migration.test.ts` fails on it in any tracked file. This covers the 0.8 post, and the code in `why-we-built-b4`, `app-router-for-ai-agents`, `eve-validates-the-shape` and `b4-at-the-edge`.
+- **A post about a version before the rename** is checked against `@b4run/*@0.8.28`, and the post says so. `@b4run/*` exists on npm only from 0.8.28; 0.4.0 to 0.8.21 were published under the project's earlier package scope. Don't write that earlier name in a post, a figure or this guide: `test/security-dependencies/brand-migration.test.ts` fails on it in any tracked file. This covers the 0.8 post.
+- **The five concept posts** (`why-we-built-b4`, `app-router-for-ai-agents`, `eve-validates-the-shape`, `b4-at-the-edge` and `what-is-a-software-factory`) are posts about current behaviour.
+- **A recording that needs a real server process, workerd or Docker** can't be replayed in CI. Its test checks the scenario and the post against the committed recording, so a change in behaviour won't fail it. Run its `capture.mts` again at each release, and say in the PR which posts this covers. Today that is `eve-validates-the-shape` and `b4-at-the-edge`.
 
 Label data as illustrative where a reader could take it for a measurement.
 
@@ -244,7 +246,7 @@ A figure can also open the post, above the contents rail and the text. Register 
 Run these, read the output, and report what you ran.
 
 1. The tests for what you touched: `pnpm --dir apps/web exec vitest run <path>`. The path is relative to `apps/web`. Then the whole web suite: `pnpm --dir apps/web test --maxWorkers=2`.
-2. `pnpm lint` and `pnpm --dir apps/web typecheck`. If typecheck can't find a workspace package's `dist/`, run `pnpm build` first.
+2. `pnpm lint` and `pnpm --dir apps/web typecheck`. If typecheck can't find a workspace package's `dist/`, run `pnpm build` first. Its cache can miss a changed `capture.json`, so after a new recording run `node_modules/.bin/tsc --noEmit --incremental false` from `apps/web`.
 3. `node scripts/check-docs.mjs`. It scans this folder for banned phrases, listed as `forbiddenContent` in the script, and for links to docs pages that don't exist.
 4. A production build: `pnpm --filter @b4run/web build`.
 5. The browser tests against that build: `pnpm --dir apps/web test:browser`. The blog's spec is `apps/web/e2e/blog-post.spec.ts`. No CI workflow runs these, so your run is the only one.

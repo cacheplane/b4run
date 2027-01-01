@@ -1,0 +1,57 @@
+{
+  "version": "0.15.19",
+  "stages": [
+    {
+      "id": "index",
+      "files": ["index.ts"],
+      "prompt": "You help customers with their orders. Keep your answers short.",
+      "tools": []
+    },
+    {
+      "id": "tool",
+      "files": ["tools/lookupOrder.ts"],
+      "prompt": "",
+      "tools": [{ "name": "lookupOrder", "description": "Look up an order's status by its id." }]
+    },
+    {
+      "id": "plan",
+      "files": ["plan.md"],
+      "prompt": "# Planning\n\nFor tasks with multiple steps, maintain a plan using `writeTodos({ todos: [...] })`.\nMark items `in_progress` immediately before working on them and `completed` when\nfinished. Always include the full list — `writeTodos` is full-replace, not incremental.\n\nCurrent plan:\n- [pending] Look up the order\n- [pending] Check which policy applies\n- [pending] Write the reply",
+      "tools": [
+        {
+          "name": "writeTodos",
+          "description": "Replace the agent's plan with the given list of todos. Pass the full list every time; this tool is not incremental."
+        }
+      ]
+    },
+    {
+      "id": "skill",
+      "files": ["skills/refund-policy/SKILL.md"],
+      "prompt": "# Skills\n\nThe following skills are available. To use one, call `readSkill({ name: \"<name>\" })` to load its full instructions before acting.\n\n- **refund-policy** — Use for refunds, exchanges and damaged items.",
+      "tools": [
+        { "name": "readSkill", "description": "Load the full instructions for a named skill." }
+      ]
+    },
+    {
+      "id": "subagent",
+      "files": ["subagents/research/index.ts", "subagents/research/tools/searchDocs.ts"],
+      "prompt": "# Subagents\n\nThe following subagents are available. Call `task({ subagent, input })` to dispatch a sub-task. Use the description to choose the right subagent for each piece of work.\n\n- **research** — Finds the policy text that applies to a question.",
+      "tools": [
+        {
+          "name": "task",
+          "description": "Dispatch a sub-task to a specialized subagent. See the # Subagents section of your system prompt for available agents and when to use each."
+        }
+      ]
+    }
+  ],
+  "parent": {
+    "message": "Order 1042 arrived damaged. Can I still return it?",
+    "tools": ["lookupOrder", "writeTodos", "readSkill", "task"]
+  },
+  "child": {
+    "prompt": "Search the policy documents. Reply with the rule and its source.",
+    "message": "Find how long a customer has to return a damaged item.",
+    "tools": ["searchDocs"]
+  },
+  "returned": "Damaged items can be returned within 60 days of delivery (returns.md)."
+}

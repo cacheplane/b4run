@@ -1,0 +1,62 @@
+.note {
+  margin: 0 0 var(--space-3);
+  color: var(--color-ink-muted);
+}
+
+.verdict {
+  margin: 0 0 var(--space-3);
+  font-weight: 500;
+  color: var(--color-ink);
+}
+
+/* The four tests: one column on phones, two by two from 768px. */
+.tests {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  margin: 0;
+}
+@media (min-width: 48rem) {
+  .tests {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.tests dt {
+  margin-bottom: var(--space-2);
+  font-weight: 500;
+  color: var(--color-ink);
+}
+.tests dd {
+  margin: 0;
+}
+.tests dd > .note {
+  margin: var(--space-2) 0 0;
+}
+
+.source {
+  margin: var(--space-4) 0 0;
+  color: var(--color-ink-muted);
+  overflow-wrap: anywhere;
+}
+.source > a {
+  color: var(--color-ink);
+  text-decoration: underline;
+}
+
+.candidate {
+  margin: 0 0 var(--space-4);
+  color: var(--color-ink-muted);
+}
+
+.rows {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+}
+.rows dt {
+  margin-bottom: var(--space-1);
+  color: var(--color-ink-muted);
+}
+.rows dd {
+  margin: 0;
+}

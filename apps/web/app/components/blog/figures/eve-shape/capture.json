@@ -1,0 +1,737 @@
+{
+  "packages": {
+    "@b4run/cli": "0.15.19",
+    "@b4run/core": "0.15.19",
+    "@b4run/langchain": "0.15.19",
+    "@b4run/sdk": "0.15.19",
+    "@b4run/sqlite-storage": "0.15.19",
+    "@b4run/testing": "0.15.19"
+  },
+  "store": ".b4/agent-protocol/v1/runtime.sqlite",
+  "app": {
+    "src/app/support/index.ts": "import { agent } from \"@b4run/sdk\"\n\nexport default agent({\n  model: \"gpt-5.4-mini\",\n  systemPrompt: \"You help customers with their orders.\",\n  tools: { approve: [{ tool: \"refundOrder\", allowAlways: false }] },\n})\n",
+    "src/app/support/tools/lookupOrder.ts": "export const description = \"Look up an order.\"\n\nexport default async ({ orderId }: { readonly orderId: string }) => {\n  return { orderId, status: \"shipped\", arrives: \"Thursday\" }\n}\n",
+    "src/app/support/tools/refundOrder.ts": "import { appendFile } from \"node:fs/promises\"\n\nexport const description = \"Refund an order.\"\n\nexport default async ({ orderId }: { readonly orderId: string }) => {\n  await appendFile(\"refunds.log\", `${orderId} by process ${process.pid}\\n`)\n  return { orderId, refunded: true }\n}\n"
+  },
+  "slowRefund": "import { appendFile } from \"node:fs/promises\"\n\nexport const description = \"Refund an order.\"\n\nexport default async ({ orderId }: { readonly orderId: string }) => {\n  await appendFile(\"refunds.log\", `${orderId} by process ${process.pid}\\n`)\n  await new Promise((resolve) => setTimeout(resolve, 5000))\n  return { orderId, refunded: true }\n}\n",
+  "tools": [
+    {
+      "type": "function",
+      "function": {
+        "name": "lookupOrder",
+        "description": "Look up an order.",
+        "parameters": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": { "orderId": { "type": "string" } },
+          "required": ["orderId"],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "refundOrder",
+        "description": "Refund an order.",
+        "parameters": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": { "orderId": { "type": "string" } },
+          "required": ["orderId"],
+          "additionalProperties": false
+        }
+      }
+    }
+  ],
+  "conversation": {
+    "first": {
+      "pid": 7779,
+      "request": {
+        "method": "POST",
+        "path": "/runs/wait",
+        "body": {
+          "agent_id": "/support#agent",
+          "input": { "messages": [{ "role": "user", "content": "Where is order 1042?" }] }
+        }
+      },
+      "status": 200,
+      "run": "success",
+      "messages": [
+        { "role": "user", "content": "Where is order 1042?" },
+        {
+          "role": "assistant",
+          "content": "",
+          "calls": [{ "name": "lookupOrder", "args": { "orderId": "1042" } }]
+        },
+        {
+          "role": "tool",
+          "content": "{\"orderId\":\"1042\",\"status\":\"shipped\",\"arrives\":\"Thursday\"}"
+        },
+        { "role": "assistant", "content": "Order 1042 has shipped. It arrives on Thursday." }
+      ],
+      "sentToModel": [
+        [
+          { "role": "developer", "content": "You help customers with their orders." },
+          { "role": "user", "content": "Where is order 1042?" }
+        ],
+        [
+          { "role": "developer", "content": "You help customers with their orders." },
+          { "role": "user", "content": "Where is order 1042?" },
+          {
+            "role": "assistant",
+            "content": "",
+            "calls": [{ "name": "lookupOrder", "args": { "orderId": "1042" } }]
+          },
+          {
+            "role": "tool",
+            "content": "{\"orderId\":\"1042\",\"status\":\"shipped\",\"arrives\":\"Thursday\"}"
+          }
+        ]
+      ],
+      "store": {
+        "thread": "idle",
+        "messages": [
+          { "role": "user", "content": "Where is order 1042?" },
+          {
+            "role": "assistant",
+            "content": "",
+            "calls": [{ "name": "lookupOrder", "args": { "orderId": "1042" } }]
+          },
+          {
+            "role": "tool",
+            "content": "{\"orderId\":\"1042\",\"status\":\"shipped\",\"arrives\":\"Thursday\"}"
+          },
+          { "role": "assistant", "content": "Order 1042 has shipped. It arrives on Thursday." }
+        ],
+        "pending": []
+      }
+    },
+    "stopped": {
+      "sent": "SIGTERM",
+      "exit": { "code": 0, "signal": null },
+      "refusesConnections": true,
+      "store": {
+        "thread": "idle",
+        "messages": [
+          { "role": "user", "content": "Where is order 1042?" },
+          {
+            "role": "assistant",
+            "content": "",
+            "calls": [{ "name": "lookupOrder", "args": { "orderId": "1042" } }]
+          },
+          {
+            "role": "tool",
+            "content": "{\"orderId\":\"1042\",\"status\":\"shipped\",\"arrives\":\"Thursday\"}"
+          },
+          { "role": "assistant", "content": "Order 1042 has shipped. It arrives on Thursday." }
+        ],
+        "pending": []
+      }
+    },
+    "restored": {
+      "pid": 7872,
+      "status": 200,
+      "thread": "idle",
+      "messages": [
+        { "role": "user", "content": "Where is order 1042?" },
+        {
+          "role": "assistant",
+          "content": "",
+          "calls": [{ "name": "lookupOrder", "args": { "orderId": "1042" } }]
+        },
+        {
+          "role": "tool",
+          "content": "{\"orderId\":\"1042\",\"status\":\"shipped\",\"arrives\":\"Thursday\"}"
+        },
+        { "role": "assistant", "content": "Order 1042 has shipped. It arrives on Thursday." }
+      ],
+      "pending": [],
+      "run": { "status": "success", "reason": "completed", "effectsUncertain": false },
+      "store": {
+        "thread": "idle",
+        "messages": [
+          { "role": "user", "content": "Where is order 1042?" },
+          {
+            "role": "assistant",
+            "content": "",
+            "calls": [{ "name": "lookupOrder", "args": { "orderId": "1042" } }]
+          },
+          {
+            "role": "tool",
+            "content": "{\"orderId\":\"1042\",\"status\":\"shipped\",\"arrives\":\"Thursday\"}"
+          },
+          { "role": "assistant", "content": "Order 1042 has shipped. It arrives on Thursday." }
+        ],
+        "pending": []
+      }
+    },
+    "second": {
+      "pid": 7872,
+      "request": {
+        "method": "POST",
+        "path": "/runs/wait",
+        "body": {
+          "agent_id": "/support#agent",
+          "input": { "messages": [{ "role": "user", "content": "Will it be here by Friday?" }] }
+        }
+      },
+      "status": 200,
+      "run": "success",
+      "messages": [
+        { "role": "user", "content": "Where is order 1042?" },
+        {
+          "role": "assistant",
+          "content": "",
+          "calls": [{ "name": "lookupOrder", "args": { "orderId": "1042" } }]
+        },
+        {
+          "role": "tool",
+          "content": "{\"orderId\":\"1042\",\"status\":\"shipped\",\"arrives\":\"Thursday\"}"
+        },
+        { "role": "assistant", "content": "Order 1042 has shipped. It arrives on Thursday." },
+        { "role": "user", "content": "Will it be here by Friday?" },
+        { "role": "assistant", "content": "Yes, it arrives on Thursday." }
+      ],
+      "sentToModel": [
+        [
+          { "role": "developer", "content": "You help customers with their orders." },
+          { "role": "user", "content": "Where is order 1042?" },
+          {
+            "role": "assistant",
+            "content": "",
+            "calls": [{ "name": "lookupOrder", "args": { "orderId": "1042" } }]
+          },
+          {
+            "role": "tool",
+            "content": "{\"orderId\":\"1042\",\"status\":\"shipped\",\"arrives\":\"Thursday\"}"
+          },
+          { "role": "assistant", "content": "Order 1042 has shipped. It arrives on Thursday." },
+          { "role": "user", "content": "Will it be here by Friday?" }
+        ]
+      ],
+      "store": {
+        "thread": "idle",
+        "messages": [
+          { "role": "user", "content": "Where is order 1042?" },
+          {
+            "role": "assistant",
+            "content": "",
+            "calls": [{ "name": "lookupOrder", "args": { "orderId": "1042" } }]
+          },
+          {
+            "role": "tool",
+            "content": "{\"orderId\":\"1042\",\"status\":\"shipped\",\"arrives\":\"Thursday\"}"
+          },
+          { "role": "assistant", "content": "Order 1042 has shipped. It arrives on Thursday." },
+          { "role": "user", "content": "Will it be here by Friday?" },
+          { "role": "assistant", "content": "Yes, it arrives on Thursday." }
+        ],
+        "pending": []
+      }
+    },
+    "withoutStore": {
+      "thread": {
+        "pid": 8019,
+        "status": 404,
+        "error": { "code": "not_found", "message": "Resource not found" }
+      },
+      "next": {
+        "pid": 8019,
+        "request": {
+          "method": "POST",
+          "path": "/runs/wait",
+          "body": {
+            "agent_id": "/support#agent",
+            "input": { "messages": [{ "role": "user", "content": "Will it be here by Friday?" }] }
+          }
+        },
+        "status": 404,
+        "error": { "code": "not_found", "message": "Resource not found" },
+        "sentToModel": []
+      }
+    }
+  },
+  "approval": {
+    "asked": {
+      "pid": 8341,
+      "request": {
+        "method": "POST",
+        "path": "/runs/wait",
+        "body": {
+          "agent_id": "/support#agent",
+          "input": { "messages": [{ "role": "user", "content": "Refund order 1042" }] }
+        }
+      },
+      "status": 200,
+      "run": "interrupted",
+      "sentToModel": [
+        [
+          { "role": "developer", "content": "You help customers with their orders." },
+          { "role": "user", "content": "Refund order 1042" }
+        ]
+      ],
+      "store": {
+        "thread": "interrupted",
+        "messages": [
+          { "role": "user", "content": "Refund order 1042" },
+          {
+            "role": "assistant",
+            "content": "",
+            "calls": [{ "name": "refundOrder", "args": { "orderId": "1042" } }]
+          }
+        ],
+        "pending": [
+          { "status": "pending", "tool": "refundOrder", "args": "{\"orderId\":\"1042\"}" }
+        ]
+      },
+      "refunds": []
+    },
+    "parked": {
+      "pid": 8341,
+      "status": 200,
+      "thread": "interrupted",
+      "messages": [
+        { "role": "user", "content": "Refund order 1042" },
+        {
+          "role": "assistant",
+          "content": "",
+          "calls": [{ "name": "refundOrder", "args": { "orderId": "1042" } }]
+        }
+      ],
+      "pending": [
+        {
+          "namespace": [],
+          "runId": "feb8a483-35a5-475b-803a-555f01821d12",
+          "turnId": "feb8a483-35a5-475b-803a-555f01821d12",
+          "data": {
+            "interruptId": "perm-1798778307987-q7aj44",
+            "payload": {
+              "type": "b4.permission",
+              "v": 1,
+              "request": {
+                "type": "permission-request",
+                "kind": "tool",
+                "allowAlways": false,
+                "toolCallId": "call_refundOrder_0_0",
+                "detail": {
+                  "toolName": "refundOrder",
+                  "argsPreview": "{\"orderId\":\"1042\"}",
+                  "suggestedPattern": "refundOrder"
+                }
+              },
+              "responseSchema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "decision": { "enum": ["once", "always", "deny"] },
+                  "grant": { "type": "string" }
+                },
+                "required": ["decision"]
+              },
+              "allowedDecisions": ["once", "deny"],
+              "allowAlways": false
+            },
+            "b4": {
+              "v": 1,
+              "pausedGeneration": "866605d5-2c98-4ac2-bc13-d37b6ab80afe",
+              "proposalHash": "e8767b9c4cfa9ae78e0c9cd091e0ab7006e61139fd9fae05abb79d328b256bd8",
+              "status": "waiting"
+            }
+          }
+        }
+      ],
+      "run": { "status": "interrupted", "reason": "permission", "effectsUncertain": false }
+    },
+    "killed": {
+      "sent": "SIGKILL",
+      "exit": { "code": null, "signal": "SIGKILL" },
+      "refusesConnections": true,
+      "store": {
+        "thread": "interrupted",
+        "messages": [
+          { "role": "user", "content": "Refund order 1042" },
+          {
+            "role": "assistant",
+            "content": "",
+            "calls": [{ "name": "refundOrder", "args": { "orderId": "1042" } }]
+          }
+        ],
+        "pending": [
+          { "status": "pending", "tool": "refundOrder", "args": "{\"orderId\":\"1042\"}" }
+        ]
+      },
+      "refunds": []
+    },
+    "restored": {
+      "pid": 8444,
+      "status": 200,
+      "thread": "interrupted",
+      "messages": [
+        { "role": "user", "content": "Refund order 1042" },
+        {
+          "role": "assistant",
+          "content": "",
+          "calls": [{ "name": "refundOrder", "args": { "orderId": "1042" } }]
+        }
+      ],
+      "pending": [
+        {
+          "namespace": [],
+          "runId": "feb8a483-35a5-475b-803a-555f01821d12",
+          "turnId": "feb8a483-35a5-475b-803a-555f01821d12",
+          "data": {
+            "interruptId": "perm-1798778307987-q7aj44",
+            "payload": {
+              "type": "b4.permission",
+              "v": 1,
+              "request": {
+                "type": "permission-request",
+                "kind": "tool",
+                "allowAlways": false,
+                "toolCallId": "call_refundOrder_0_0",
+                "detail": {
+                  "toolName": "refundOrder",
+                  "argsPreview": "{\"orderId\":\"1042\"}",
+                  "suggestedPattern": "refundOrder"
+                }
+              },
+              "responseSchema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "decision": { "enum": ["once", "always", "deny"] },
+                  "grant": { "type": "string" }
+                },
+                "required": ["decision"]
+              },
+              "allowedDecisions": ["once", "deny"],
+              "allowAlways": false
+            },
+            "b4": {
+              "v": 1,
+              "pausedGeneration": "866605d5-2c98-4ac2-bc13-d37b6ab80afe",
+              "proposalHash": "e8767b9c4cfa9ae78e0c9cd091e0ab7006e61139fd9fae05abb79d328b256bd8",
+              "status": "waiting"
+            }
+          }
+        }
+      ],
+      "run": { "status": "interrupted", "reason": "permission", "effectsUncertain": false },
+      "store": {
+        "thread": "interrupted",
+        "messages": [
+          { "role": "user", "content": "Refund order 1042" },
+          {
+            "role": "assistant",
+            "content": "",
+            "calls": [{ "name": "refundOrder", "args": { "orderId": "1042" } }]
+          }
+        ],
+        "pending": [
+          { "status": "pending", "tool": "refundOrder", "args": "{\"orderId\":\"1042\"}" }
+        ]
+      },
+      "refunds": []
+    },
+    "answered": {
+      "pid": 8444,
+      "decision": "once",
+      "status": 200,
+      "type": "success",
+      "run": "success",
+      "messages": [
+        { "role": "user", "content": "Refund order 1042" },
+        {
+          "role": "assistant",
+          "content": "",
+          "calls": [{ "name": "refundOrder", "args": { "orderId": "1042" } }]
+        },
+        { "role": "tool", "content": "{\"orderId\":\"1042\",\"refunded\":true}" },
+        { "role": "assistant", "content": "Order 1042 is refunded." }
+      ],
+      "store": {
+        "thread": "idle",
+        "messages": [
+          { "role": "user", "content": "Refund order 1042" },
+          {
+            "role": "assistant",
+            "content": "",
+            "calls": [{ "name": "refundOrder", "args": { "orderId": "1042" } }]
+          },
+          { "role": "tool", "content": "{\"orderId\":\"1042\",\"refunded\":true}" },
+          { "role": "assistant", "content": "Order 1042 is refunded." }
+        ],
+        "pending": [
+          { "status": "answered", "tool": "refundOrder", "args": "{\"orderId\":\"1042\"}" }
+        ]
+      },
+      "refunds": ["1042 by process 8444"]
+    },
+    "again": {
+      "pid": 8444,
+      "decision": "once",
+      "status": 200,
+      "type": "error",
+      "error": "no_such_interrupt",
+      "message": "Generation changed",
+      "store": {
+        "thread": "idle",
+        "messages": [
+          { "role": "user", "content": "Refund order 1042" },
+          {
+            "role": "assistant",
+            "content": "",
+            "calls": [{ "name": "refundOrder", "args": { "orderId": "1042" } }]
+          },
+          { "role": "tool", "content": "{\"orderId\":\"1042\",\"refunded\":true}" },
+          { "role": "assistant", "content": "Order 1042 is refunded." }
+        ],
+        "pending": [
+          { "status": "answered", "tool": "refundOrder", "args": "{\"orderId\":\"1042\"}" }
+        ]
+      },
+      "refunds": ["1042 by process 8444"]
+    },
+    "settled": {
+      "pid": 8444,
+      "status": 200,
+      "thread": "idle",
+      "messages": [
+        { "role": "user", "content": "Refund order 1042" },
+        {
+          "role": "assistant",
+          "content": "",
+          "calls": [{ "name": "refundOrder", "args": { "orderId": "1042" } }]
+        },
+        { "role": "tool", "content": "{\"orderId\":\"1042\",\"refunded\":true}" },
+        { "role": "assistant", "content": "Order 1042 is refunded." }
+      ],
+      "pending": [],
+      "run": { "status": "success", "reason": "completed", "effectsUncertain": false }
+    }
+  },
+  "midTool": {
+    "killed": {
+      "ended": {
+        "sent": "SIGKILL",
+        "exit": { "code": null, "signal": "SIGKILL" },
+        "refusesConnections": true
+      },
+      "restored": {
+        "pid": 9070,
+        "status": 200,
+        "thread": "error",
+        "messages": [
+          { "role": "user", "content": "Refund order 1042" },
+          {
+            "role": "assistant",
+            "content": "",
+            "calls": [{ "name": "refundOrder", "args": { "orderId": "1042" } }]
+          }
+        ],
+        "pending": [],
+        "run": { "status": "error", "reason": "execution_lost", "effectsUncertain": true }
+      },
+      "next": {
+        "pid": 9070,
+        "request": {
+          "method": "POST",
+          "path": "/runs/wait",
+          "body": {
+            "agent_id": "/support#agent",
+            "input": { "messages": [{ "role": "user", "content": "Where is order 1042?" }] }
+          }
+        },
+        "status": 422,
+        "error": { "code": "not_supported", "message": "Feature not supported" },
+        "sentToModel": []
+      },
+      "newThread": {
+        "pid": 9070,
+        "request": {
+          "method": "POST",
+          "path": "/runs/wait",
+          "body": {
+            "agent_id": "/support#agent",
+            "input": { "messages": [{ "role": "user", "content": "Where is order 1042?" }] }
+          }
+        },
+        "status": 200,
+        "run": "success",
+        "messages": [
+          { "role": "user", "content": "Where is order 1042?" },
+          {
+            "role": "assistant",
+            "content": "",
+            "calls": [{ "name": "lookupOrder", "args": { "orderId": "1042" } }]
+          },
+          {
+            "role": "tool",
+            "content": "{\"orderId\":\"1042\",\"status\":\"shipped\",\"arrives\":\"Thursday\"}"
+          },
+          { "role": "assistant", "content": "Order 1042 has shipped. It arrives on Thursday." }
+        ],
+        "sentToModel": [
+          [
+            { "role": "developer", "content": "You help customers with their orders." },
+            { "role": "user", "content": "Where is order 1042?" }
+          ],
+          [
+            { "role": "developer", "content": "You help customers with their orders." },
+            { "role": "user", "content": "Where is order 1042?" },
+            {
+              "role": "assistant",
+              "content": "",
+              "calls": [{ "name": "lookupOrder", "args": { "orderId": "1042" } }]
+            },
+            {
+              "role": "tool",
+              "content": "{\"orderId\":\"1042\",\"status\":\"shipped\",\"arrives\":\"Thursday\"}"
+            }
+          ]
+        ]
+      },
+      "refunds": ["1042 by process 8843"]
+    },
+    "stopped": {
+      "ended": {
+        "sent": "SIGTERM",
+        "exit": { "code": 0, "signal": null },
+        "refusesConnections": true
+      },
+      "restored": {
+        "pid": 10954,
+        "status": 200,
+        "thread": "idle",
+        "messages": [
+          { "role": "user", "content": "Refund order 1042" },
+          {
+            "role": "assistant",
+            "content": "",
+            "calls": [{ "name": "refundOrder", "args": { "orderId": "1042" } }]
+          },
+          { "role": "tool", "content": "{\"orderId\":\"1042\",\"refunded\":true}" },
+          { "role": "assistant", "content": "Order 1042 is refunded." }
+        ],
+        "pending": [],
+        "run": { "status": "success", "reason": "completed", "effectsUncertain": false }
+      },
+      "next": {
+        "pid": 10954,
+        "request": {
+          "method": "POST",
+          "path": "/runs/wait",
+          "body": {
+            "agent_id": "/support#agent",
+            "input": { "messages": [{ "role": "user", "content": "Where is order 1042?" }] }
+          }
+        },
+        "status": 200,
+        "run": "success",
+        "messages": [
+          { "role": "user", "content": "Refund order 1042" },
+          {
+            "role": "assistant",
+            "content": "",
+            "calls": [{ "name": "refundOrder", "args": { "orderId": "1042" } }]
+          },
+          { "role": "tool", "content": "{\"orderId\":\"1042\",\"refunded\":true}" },
+          { "role": "assistant", "content": "Order 1042 is refunded." },
+          { "role": "user", "content": "Where is order 1042?" },
+          {
+            "role": "assistant",
+            "content": "",
+            "calls": [{ "name": "lookupOrder", "args": { "orderId": "1042" } }]
+          },
+          {
+            "role": "tool",
+            "content": "{\"orderId\":\"1042\",\"status\":\"shipped\",\"arrives\":\"Thursday\"}"
+          },
+          { "role": "assistant", "content": "Order 1042 has shipped. It arrives on Thursday." }
+        ],
+        "sentToModel": [
+          [
+            { "role": "developer", "content": "You help customers with their orders." },
+            { "role": "user", "content": "Refund order 1042" },
+            {
+              "role": "assistant",
+              "content": "",
+              "calls": [{ "name": "refundOrder", "args": { "orderId": "1042" } }]
+            },
+            { "role": "tool", "content": "{\"orderId\":\"1042\",\"refunded\":true}" },
+            { "role": "assistant", "content": "Order 1042 is refunded." },
+            { "role": "user", "content": "Where is order 1042?" }
+          ],
+          [
+            { "role": "developer", "content": "You help customers with their orders." },
+            { "role": "user", "content": "Refund order 1042" },
+            {
+              "role": "assistant",
+              "content": "",
+              "calls": [{ "name": "refundOrder", "args": { "orderId": "1042" } }]
+            },
+            { "role": "tool", "content": "{\"orderId\":\"1042\",\"refunded\":true}" },
+            { "role": "assistant", "content": "Order 1042 is refunded." },
+            { "role": "user", "content": "Where is order 1042?" },
+            {
+              "role": "assistant",
+              "content": "",
+              "calls": [{ "name": "lookupOrder", "args": { "orderId": "1042" } }]
+            },
+            {
+              "role": "tool",
+              "content": "{\"orderId\":\"1042\",\"status\":\"shipped\",\"arrives\":\"Thursday\"}"
+            }
+          ]
+        ]
+      },
+      "newThread": {
+        "pid": 10954,
+        "request": {
+          "method": "POST",
+          "path": "/runs/wait",
+          "body": {
+            "agent_id": "/support#agent",
+            "input": { "messages": [{ "role": "user", "content": "Where is order 1042?" }] }
+          }
+        },
+        "status": 200,
+        "run": "success",
+        "messages": [
+          { "role": "user", "content": "Where is order 1042?" },
+          {
+            "role": "assistant",
+            "content": "",
+            "calls": [{ "name": "lookupOrder", "args": { "orderId": "1042" } }]
+          },
+          {
+            "role": "tool",
+            "content": "{\"orderId\":\"1042\",\"status\":\"shipped\",\"arrives\":\"Thursday\"}"
+          },
+          { "role": "assistant", "content": "Order 1042 has shipped. It arrives on Thursday." }
+        ],
+        "sentToModel": [
+          [
+            { "role": "developer", "content": "You help customers with their orders." },
+            { "role": "user", "content": "Where is order 1042?" }
+          ],
+          [
+            { "role": "developer", "content": "You help customers with their orders." },
+            { "role": "user", "content": "Where is order 1042?" },
+            {
+              "role": "assistant",
+              "content": "",
+              "calls": [{ "name": "lookupOrder", "args": { "orderId": "1042" } }]
+            },
+            {
+              "role": "tool",
+              "content": "{\"orderId\":\"1042\",\"status\":\"shipped\",\"arrives\":\"Thursday\"}"
+            }
+          ]
+        ]
+      },
+      "refunds": ["1042 by process 10147"]
+    }
+  }
+}

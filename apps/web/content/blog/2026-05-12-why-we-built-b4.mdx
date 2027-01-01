@@ -1,189 +1,123 @@
 ---
 title: Why we built B4.run
-description: "B4.run is a TypeScript framework for LangGraph.js agents. Here is the problem it solves and its conventions: file-system routes, local tools and typegen."
+description: "Keep an agent's tool in one file beside its route, and the types and the model's schema follow every change you make to it."
 date: 2026-05-12
 tags: [philosophy]
 type: post
+kind: explainer
 author: brian
 cover: stack
+next:
+  label: Move a LangGraph.js agent over
+  href: /docs/migrating-from-langgraph
 ---
 
-I built B4.run to make TypeScript agent applications easier to understand and maintain. I wanted to open a project, find the agent I needed to change, and see its tools and state right beside it.
+When a tool is one file beside its route, there's one place to change it, and the schema the model sees comes from that file. That's one of the reasons I built B4.run, a TypeScript framework for agents that runs on LangGraph.js.
 
-If you've built an Express or Angular application, you've probably asked your team: where should this code live? A consistent answer makes the next feature easier to build and the next pull request easier to review.
+Let's wire one small tool by hand and then as a B4.run file, and look at what each version sends the model. Then we'll rename its input and see what notices. Everything here ran on **B4.run 0.15.19**, with a local mock in place of the model.
 
-Agent applications need that consistency too. Let's look at the problem, then walk through the approach I took with B4.run.
+## Where does one tool live?
 
-## What is an agent application?
+It can end up in three files. The function does the work. A schema tells the model which arguments to send. A registration gives the tool a name and a description, and hands it to the agent.
 
-For this discussion, an agent is a model that can request actions through tools. A tool is application code that performs an operation, such as looking up an order or reading a document.
+LangChain lets you write all of this in one `tool()` call. The left side is the split version, as it can end up once the function is shared. Its agent is LangChain's `createAgent`, which is [built on LangGraph](https://docs.langchain.com/oss/javascript/langchain/overview). The right side is the tool from the B4.run starter.
 
-Here is roughly how it works:
+What this post says about LangChain was checked on December 31, 2026, with `langchain` 1.5.12.
 
-1. A user sends a request to the application.
-2. The runtime sends the request, instructions, and available tool definitions to the model.
-3. The model responds with text or requests a tool call.
-4. If it requests a tool, the runtime executes the function and returns its result to the model.
-5. The model uses that result to continue working or answer the user.
+<Figure
+  number={1}
+  width="wide"
+  caption="One file or three, the model gets the same tool definition: the folder removes the copies and keeps the behavior."
+>
+  <OneTool />
+</Figure>
 
-LangGraph.js provides the runtime for this loop. B4.run adds conventions and tooling for the TypeScript application around it.
+Given the same call, both tools also return the same result. For this tool, nothing on the right is missing. B4.run reads each part from the file:
 
-## The problem
+- **The name** is the file name, `greet`.
+- **The description** is the comment above the function.
+- **The schema** is the type of the function's input.
 
-Calling a model is only part of building an agent application. We also need to decide where tools live, how to validate their inputs, how to test the application, and how to run it in production.
+The agent that uses the tool is the route's `index.ts`, one folder up:
 
-Without shared conventions, those decisions pile up. A tool has a function in one file, a schema in another and an entry in a registry somewhere else. Adding a feature means remembering which files describe the same thing.
-
-The problem gets worse as the application grows. If a support agent has ten tools, I want to find those tools by opening the support route. If I change a tool's input, I want TypeScript to help me find the code affected by that change.
-
-This is the work I wanted the framework to handle.
-
-## Goals
-
-My goals for B4.run are to:
-
-1. Give each agent or workflow a predictable location in the project.
-2. Keep route-specific tools and state beside the route that uses them.
-3. Derive tool input schemas from TypeScript function signatures.
-4. Provide a local development server and generated deployment output.
-5. Add planning, memory, and delegation as the application needs them.
-
-Let's start with the files a developer writes.
-
-## A route is a folder
-
-A route lives under `src/app/`. Here is a small example:
-
-```text
-src/
-  app/
-    (public)/
-      hello/
-        [tenant]/
-          index.ts
-          state.ts
-          tools/
-            greet.ts
-```
-
-A few things to note:
-
-- `index.ts` is the entry point for the route.
-- `[tenant]` declares a dynamic route parameter, such as the organization using the application.
-- `(public)` groups files without becoming part of the route id. The folder name grants no access by itself. Authentication is still up to your application code.
-- `tools/` contains tools specific to this route.
-- `state.ts` can declare the data the route accepts and maintains.
-
-The route id is `/hello/[tenant]`. If you have used a filesystem router in a web framework, this should look familiar.
-
-## Define the agent
-
-Next, let's define the route entry:
-
-```ts
-// src/app/(public)/hello/[tenant]/index.ts
+```ts title="src/app/hello/index.ts"
 import { agent } from "@b4run/sdk"
 
 export default agent({
-  model: "gpt-5-mini",
-  systemPrompt: "You are a helpful assistant for the {tenant} organization.",
+  model: "gpt-5.4-mini",
+  systemPrompt: "You are a friendly assistant. To greet someone, call greet with their name in `name`.",
 })
 ```
 
-Let's quickly review:
+It doesn't import the tool or list it. The `tools/` folder beside it is the list, plus anything you share from `src/tools/`.
 
-- First, we import the `agent()` function from the SDK. It describes the agent, and the runtime uses that description when it executes the route.
-- Then, `model` selects the model.
-- Finally, `systemPrompt` gives the agent its instructions, with `{tenant}` filled in from the route context.
+That's the starter's route with one change: the prompt names the tool's input, because that's what we'll break.
 
-To let the agent do something in our application, we need a tool.
+## Why do the copies matter?
 
-## Add a tool
+They can disagree, and you may not hear about it. Rename `name` to `fullName` in the hand-wired function, leave the schema alone, and it still compiles. When the model sends `name`, as the schema asks, the tool answers "Hello, undefined!".
 
-A tool can be an ordinary TypeScript function:
+LangChain's own docs avoid that one: the function goes inline in `tool()`, and TypeScript infers its input from the schema. The same rename is then a compile error.
 
-```ts
-// src/app/(public)/hello/[tenant]/tools/greet.ts
-export const description = "Greet a user by name."
+That works, and for a couple of tools I'd do exactly that. But it's a habit the whole team has to keep. I'd rather have a layout where the second copy doesn't exist.
 
-export default async ({ name }: { readonly name: string }) => {
-  return `Hello, ${name}!`
-}
+## What notices when I rename the input?
+
+Your types do, and the model's schema does. Your prompt doesn't.
+
+First, let's add a test that calls the tool, next to the route:
+
+```ts title="src/app/hello/greet.test.ts"
+import { expect, it } from "vitest"
+import greet from "./tools/greet.js"
+
+it("greets by name", async () => {
+  expect(await greet({ name: "Ada" })).toEqual({ message: "Hello, Ada!" })
+})
 ```
 
-Let's break this down:
+Now rename `name` to `fullName` in `tools/greet.ts`, and touch nothing else.
 
-1. The `description` tells the model what the tool is for, so it can decide when to request it.
-2. The default export is the function that the runtime will execute.
-3. The input type declares a required `name` string. B4.run uses this signature to generate the schema provided to the model.
-4. The returned string becomes the tool result, which the model can use in its response.
+<Figure
+  number={2}
+  width="wide"
+  caption="The types and the schema follow the tool file, and a prompt that names the old input is left behind without a warning."
+>
+  <RenameInput />
+</Figure>
 
-The model requests the call and your TypeScript function does the work. In a real application, the same pattern could call a service, query a database or create a draft for review.
+The compile error is plain TypeScript: the test imports the function, so it sees the new input. B4.run's generated types under `.b4/` point at the same function. A [scenario test](/docs/testing) that expects a call with `name` stops compiling too.
 
-During type generation, B4.run also writes `.b4/b4.generated.d.ts`. This gives us route and tool types without maintaining another copy of the input shape.
+The prompt is a string, so no compiler reads it. If the model does what the old prompt says and sends `name`, the call is rejected: "Received tool input did not match expected schema". Your function never runs. The model gets that error back and can try again, but you've spent a model call on a stale sentence.
 
-## From source files to a running application
+So I'd keep input names out of prompts. Say *when* to use the tool in its comment, and let the schema say how.
 
-The CLI uses the route tree in both development and build workflows.
+## How do I try it?
 
-`b4 dev` starts the local runtime and reloads application code as it changes. HTTP clients create a thread, then start a run under that thread. A **thread** holds the conversation and its saved state. A **run** is one execution of the agent within that conversation.
-
-For the LangSmith deployment target, `b4 build`:
-
-1. Discovers the routes under `src/app/`.
-2. Generates types for route state and tools.
-3. Writes `.b4/build/langgraph.json` and the route entry modules it references.
-
-The generated agent entry imports our descriptor and connects the discovered tools to a LangGraph graph. A route such as `/hello/[tenant]` is addressed as `/hello/[tenant]#agent` in that deployment configuration.
-
-We keep editing TypeScript source files, and the build produces what the deployment target needs. The [Deployment guide](/docs/deployment) covers the available targets and their differences.
-
-## Add capabilities as you need them
-
-A larger application may need the agent to plan work, consult instructions, or ask another agent for help. B4.run gives each of these a place in the project.
-
-### Memory
-
-An app's `workspace/AGENTS.md` provides persistent instructions. B4.run reads the file into the agent's prompt under a `# Memory` heading on each model turn, subject to its size limit.
-
-For example, the file might describe how the application organizes its documents. Updating the file changes what the agent sees on its next turn. This is file-based prompt memory. Typed long-term records are a separate feature, described in the [Memory guide](/docs/memory).
-
-### Planning
-
-A route's `plan.md` can seed a checklist for the agent. B4.run adds a `writeTodos` tool and stores the current todos in state. It also emits `plan_update` events so a client can display progress.
-
-### Skills
-
-A skill is a longer set of instructions stored at `skills/<name>/SKILL.md` under the route. B4.run lists the available skills and provides `readSkill({ name })` so the agent can load the full instructions when needed.
-
-A support application could use a skill to spell out the steps for investigating a billing question. The instructions stay readable in a Markdown file.
-
-### Subagents
-
-A subagent handles a bounded task for a parent agent. For example, a support agent could ask a research agent to find relevant policy documents before drafting an answer.
-
-Children can live under the route's `subagents/` directory or be registered in the descriptor's keyed `subagents` object. Each child has its own instructions and tool configuration. The [Subagents guide](/docs/subagents) explains registration and delegation permissions.
-
-## Getting started
-
-For a small example, pick the basic template, which is now the default. The larger research application needs `--template research`:
+Node.js 24 or later and one command:
 
 ```bash
 npm create b4-app@latest my-agents -- --template basic
-cd my-agents
-npm install
 ```
 
-Use Node.js 24 or later. Follow the generated project's environment instructions to configure your model provider key, then start the development server:
+Run `npm install` in the new folder, add the test, and rename the input. `npm run typecheck` shows the error from the figure. None of that needs an API key. [Getting started](/docs/getting-started) covers the first run with a real model.
 
-```bash
-npm run dev
-```
+## What still needs care
 
-The [Getting Started guide](/docs/getting-started) walks through the starter and its first run. If you already have a LangGraph.js application, the [migration guide](/docs/migrating-from-langgraph) maps its existing pieces to B4.run's conventions.
+**Run the type check.** Vitest doesn't check types. In this example the renamed tool also fails its test, because the message comes out wrong, but don't count on that. Put `npm run typecheck` in CI next to your tests.
+
+**A type can't hold every rule.** "At least two characters" isn't part of `string`, so it isn't in the schema. The simplest place for it is the function: check there, and throw an error the model can act on.
+
+**Field comments don't reach the model.** That's a gap in 0.15.19. In LangChain, `.describe()` on a Zod field does that job. For now, I'd explain the field in the tool's own comment, which the model does read.
+
+**A raw graph keeps its own tools.** Tool files work in agent and workflow routes. If you bring a compiled LangGraph.js graph, it runs as it is, schemas and registrations included. The [migration guide](/docs/migrating-from-langgraph) covers moving tools over.
+
+**Small agents may not need this.** One agent with two tools is fine on LangGraph.js alone. For me the layout starts to pay when someone else has to find the tool.
 
 ## Conclusion
 
-I like frameworks that make the next change easier to understand. With B4.run, a route has a folder, its tools are typed functions, and the build derives the wiring from those files.
+A tool is a function, and the rest of what the model needs can be read from it. Keep that function in one file beside its route, and a change to it reaches the schema and your tests. Prose is still yours to keep up to date.
 
-A small application may be well served by LangGraph.js on its own. As you add routes, tools and capabilities, shared conventions cut down the setup a team has to maintain. That's why I built B4.run: so we spend more time on what an agent should do, in a structure that shows how it does it.
+A route folder holds more than tools. [The App Router for AI agents](/blog/app-router-for-ai-agents) shows what each new file adds. For testing the whole agent without a live model, read [start with an agent test](/blog/b4-0-4-release).
+
+If you have a tool whose type doesn't turn into the schema you expected, [open an issue](https://github.com/cacheplane/b4run/issues) and show me the signature.

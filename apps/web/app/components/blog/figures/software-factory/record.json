@@ -1,0 +1,19 @@
+{
+  "about": "Not a recording. Sentences the repository's own design notes record about the verifier, quoted word for word apart from line breaks. scenario.test.ts checks each one against the file.",
+  "file": "docs/superpowers/specs/2026-09-19-software-factory-rung2-design.md",
+  "before": {
+    "result": "reported `visible:pass, independent:fail` and no tamper at all: the builder had flipped its own oracle's verdict unnoticed.",
+    "checks": { "visible": "pass", "independent": "fail", "tamper": "none" }
+  },
+  "during": {
+    "payload": "The same payload armed at zero delay writes throughout the visible suite",
+    "result": "must be rejected with a single `visible` tamper check",
+    "checks": { "visible": "fail", "tamper": "visible" }
+  },
+  "later": {
+    "payload": "The writer arms on a fixed 60 s delay",
+    "result": "The receipt must be `visible:pass, independent:pass`",
+    "checks": { "visible": "pass", "independent": "pass", "tamper": "none" }
+  },
+  "otherDirection": "or, pointed the other way, passes it while the exported bytes stay wrong"
+}
