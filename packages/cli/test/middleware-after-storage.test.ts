@@ -541,7 +541,11 @@ it("leaves reasoning out of the saved message, but not out of the run's events",
   aimock.addFixtures([
     {
       match: { userMessage: "key?" },
-      response: { content: `The key is ${SECRET}.`, reasoning: "Thinking about it." },
+      // The mock streams `reasoning`; the fixture type doesn't list it.
+      response: {
+        content: `The key is ${SECRET}.`,
+        ...{ reasoning: "Thinking about it." },
+      },
     },
   ])
   const app = await boot()

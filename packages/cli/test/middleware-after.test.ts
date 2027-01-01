@@ -163,9 +163,15 @@ describe("a guarded stream", () => {
 
   test("the log withholds an error that quotes the answer", async () => {
     const log = vi.spyOn(console, "error").mockImplementation(() => {})
-    await collect([{ type: "chunk", data: "sk-4242 is the key" }, { type: "done" }], (run) => {
-      JSON.parse(run.finalMessage)
-    })
+    await collect(
+      [
+        { type: "chunk", data: "sk-4242 is the key" },
+        { type: "done", output: null },
+      ],
+      (run) => {
+        JSON.parse(run.finalMessage)
+      },
+    )
     expect(log.mock.calls).toEqual([
       [
         `B4.run middleware after hook failed on ${RUN.routeId}: SyntaxError: (message withheld: it quotes the answer)`,
