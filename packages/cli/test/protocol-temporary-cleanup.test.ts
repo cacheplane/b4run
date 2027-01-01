@@ -410,8 +410,7 @@ it(
       if (!run) throw new Error("Missing accepted Run")
       await tx.runs.put({
         ...run,
-        run: { ...run.run, status: "running" },
-        metadata: { ...run.metadata, phase: "executing", startedAt: new Date().toISOString() },
+        metadata: { ...run.metadata, phase: "running", startedAt: new Date().toISOString() },
         execution: { ownerId: "dead", fence: tx.scope.fence },
       })
     })
