@@ -85,6 +85,13 @@ const guardedFetch = forwardIdentity({
   },
 })
 
+// Ties CopilotKit's in-memory copy of each run to the visitor who made it.
+function identifyVisitor() {
+  const visitorId = visitorContext.getStore()?.visitorId
+  if (visitorId === undefined) throw new Error("No visitor for this CopilotKit request")
+  return { id: visitorId, name: visitorId }
+}
+
 const agent = new B4HttpAgent({
   url: agUiUrl,
   fetch: guardedFetch,
@@ -94,6 +101,7 @@ const agent = new B4HttpAgent({
 const handler = createCopilotRuntimeHandler({
   runtime: new CopilotRuntime({
     agents: { default: agent },
+    identifyUser: identifyVisitor,
     // Restores a thread on `connect` by replaying the server's stored events.
     runner: createB4AgentRunner(InMemoryAgentRunner, { url: b4Url, fetch: guardedFetch }),
   }),

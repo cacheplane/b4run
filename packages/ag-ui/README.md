@@ -14,7 +14,7 @@ Supported AG-UI protocol translation for B4.run runtime streams, client inputs, 
 pnpm add @b4run/ag-ui
 ```
 
-Requires `@ag-ui/core` 1.0.2 and `@b4run/sdk` (the matching B4.run release, for the shared content-part types), both dependencies. `@ag-ui/client` `>=1.0.1 <2.0.0` is an optional peer.
+Requires `@ag-ui/core` 1.0.5 and `@b4run/sdk` (the matching B4.run release, for the shared content-part types), both dependencies. `@ag-ui/client` `>=1.0.1 <2.0.0` is an optional peer.
 
 ## Example
 
@@ -139,6 +139,12 @@ names to the caller and Agent. Without that selector an ambiguous name
 restores as an empty chat. The server checks the thread policy and contributing route
 middleware. A missing or denied thread restores as an empty chat without
 joining a live run.
+
+CopilotKit's runner also keeps recent runs in memory, and CopilotKit's own
+thread, run and stop routes serve them without asking B4.run. In an app with
+users, pass `identifyUser` to `CopilotRuntime` (1.83.0 or later) and return the
+same caller `forwardIdentity` sends. Without it, anyone who knows a thread id
+can read that copy.
 
 ## Activity components
 

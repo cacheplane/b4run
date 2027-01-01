@@ -26,6 +26,18 @@ the first assistant text that calls no tools until the run ends: thread reads an
 loses those steps, including the record of tools that already ran. A graph with its
 own checkpointer still keeps its own answer.
 
+## Identify users in a CopilotKit route (unreleased)
+
+Action required if your app has users and its runtime route uses
+`createB4AgentRunner`. CopilotKit's runner keeps its own copy of recent runs, and
+its routes serve that copy without asking B4.run. Upgrade to CopilotKit 1.83.0 or
+later and [pass `identifyUser` to
+`CopilotRuntime`](/docs/ag-ui#restoring-a-conversation-after-a-reload), returning
+the same user your `forwardIdentity` fetch sends. An app created from the navlog
+template needs the same change in `web/app/api/copilotkit/[...path]/route.ts`.
+
+B4.run now tests against CopilotKit 1.93.2 and AG-UI 1.0.5.
+
 ## Failed and parallel tool calls (unreleased)
 
 No action is needed unless a client or test relied on the old behavior.
