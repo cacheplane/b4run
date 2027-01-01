@@ -7,6 +7,7 @@ import { type Aimock, createAimock } from "../../testing/dist/aimock-runner.js"
 import { script } from "../../testing/dist/fixture-builder.js"
 import { createRuntimeFetchHandler } from "../src/lib/dev/runtime-fetch-handler.ts"
 import { startRuntimeServer } from "../src/lib/dev/runtime-server.ts"
+import { AnswerWithholdingSaver } from "../src/lib/runtime/answer-withholding-saver.ts"
 import {
   fakeMemoryStore,
   fakePermissionsStore,
@@ -112,6 +113,20 @@ export const agent = new StateGraph(MessagesAnnotation)
   .addEdge("__start__", "draft")
   .addEdge("draft", "edit")
   .addEdge("edit", "__end__")
+  .compile()
+`,
+  // Streams its answer, but returns it outside `messages`.
+  "src/app/aside/index.ts": `${authored}
+import { FakeListChatModel } from "@langchain/core/utils/testing"
+import { Annotation, MessagesAnnotation, StateGraph } from "@langchain/langgraph"
+const state = Annotation.Root({ ...MessagesAnnotation.spec, answer: Annotation() })
+export const agent = new StateGraph(state)
+  .addNode("draft", async (s) => {
+    const model = new FakeListChatModel({ responses: [answerTo(s.messages)] })
+    return { answer: (await model.invoke(s.messages)).text }
+  })
+  .addEdge("__start__", "draft")
+  .addEdge("draft", "__end__")
   .compile()
 `,
   "src/app/plain/index.ts": `${authored}
@@ -833,6 +848,36 @@ it("streams and returns one answer for a graph on a host that opens its own stor
   const refused = await turn("model", "risky?")
   expect(refused.last).toMatchObject({ type: "RUN_ERROR", message: BLOCKED })
   expect(refused.wire).not.toContain(UNSAFE)
+}, 120_000)
+
+it("checks and delivers the text a graph streamed when its messages end without an answer", async () => {
+  const turn = await ownStores()
+  const kept = await turn("aside", "fine")
+  expect(shown(kept.events)).toBe("I read: fine")
+  expect(kept.last.type).toBe("RUN_FINISHED")
+  const replaced = await turn("aside", "key?")
+  expect(shown(replaced.events)).toBe(REDACTED)
+  expect(JSON.stringify((replaced.last.result as { messages: unknown }).messages)).toContain(
+    REDACTED,
+  )
+  const refused = await turn("aside", "risky?")
+  expect(refused.last).toMatchObject({ type: "RUN_ERROR", message: BLOCKED })
+  expect(refused.wire).not.toContain(UNSAFE)
+}, 120_000)
+
+it("logs when a failed graph's steps can't be saved", async () => {
+  const log = vi.spyOn(console, "error").mockImplementation(() => {})
+  cleanup.push(() => log.mockRestore())
+  const abandon = vi
+    .spyOn(AnswerWithholdingSaver.prototype, "abandon")
+    .mockRejectedValue(new TypeError("no room"))
+  cleanup.push(() => abandon.mockRestore())
+  const app = await boot()
+  const { last } = await app.agui("fail later", "steps")
+  expect(last).toMatchObject({ type: "RUN_ERROR", message: "Run execution failed" })
+  expect(log.mock.calls.map(([line]) => line)).toContain(
+    "B4.run could not save the steps of a failed run on /steps#agent: TypeError: no room",
+  )
 }, 120_000)
 
 it("does not write into a graph's own checkpointer, or change only half of what it returns", async () => {

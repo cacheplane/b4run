@@ -1,6 +1,7 @@
+import type { FinalizeAnswer } from "@b4run/langchain/internal/runtime"
 import { graphAdapter } from "@b4run/langgraph"
 import { AIMessage, type BaseMessage, HumanMessage } from "@langchain/core/messages"
-import { MemorySaver, MessagesAnnotation, Send, StateGraph } from "@langchain/langgraph"
+import { Annotation, MemorySaver, MessagesAnnotation, Send, StateGraph } from "@langchain/langgraph"
 import { expect, it } from "vitest"
 import { AnswerWithholdingSaver } from "../src/lib/runtime/answer-withholding-saver.ts"
 
@@ -15,6 +16,10 @@ const saved = (saver: MemorySaver) =>
     value instanceof Uint8Array ? new TextDecoder().decode(value) : value,
   )
 const texts = (messages: readonly BaseMessage[]) => messages.map(({ text }) => text)
+
+/** The id the saver asked to keep, if the answer had one. */
+const idOf = (source: Parameters<FinalizeAnswer>[1]) =>
+  (source && "id" in source && source.id) || "new"
 
 /** Two parallel branches get the draft through `Send`, then one node answers. */
 const fanOut = new StateGraph(MessagesAnnotation)
@@ -70,11 +75,11 @@ it("changes the answer in every save that carries it, and no other message", asy
   const saver = new AnswerWithholdingSaver(inner, "t")
   await fanOut.invoke({ messages: [new HumanMessage("hi")] }, config(saver))
   const asked: unknown[] = []
-  await saver.settle(async (text, authored) => {
-    asked.push([text, typeof authored?.id])
-    return { id: authored?.id ?? "new", text: "ok" }
+  await saver.settle(async (text, source) => {
+    asked.push([text, idOf(source) !== "new"])
+    return { id: idOf(source), text: "ok" }
   })
-  expect(asked).toEqual([["SECRET", "string"]])
+  expect(asked).toEqual([["SECRET", true]])
   const { messages } = (await fanOut.getState(config(inner))).values
   // The draft is an earlier message with an id of its own, so it stays.
   expect(texts(messages)).toEqual(["hi", "SECRET", "ok"])
@@ -100,7 +105,7 @@ it("leaves no copy in a node's output, a Send or a Map", async () => {
   const saver = new AnswerWithholdingSaver(inner, "t")
   const graph = single(false)
   await graph.invoke({ messages: [new HumanMessage("hi")] }, config(saver))
-  await saver.settle(async (_text, authored) => ({ id: authored?.id ?? "new", text: "replaced" }))
+  await saver.settle(async (_text, source) => ({ id: idOf(source), text: "replaced" }))
   expect(saved(inner)).toContain("replaced")
   expect(saved(inner)).not.toContain("SECRET")
 })
@@ -150,4 +155,107 @@ it("empties an undecided answer when the run is stopped", async () => {
   const state = await graph.getState(config(inner))
   expect(texts(state.values.messages)).toEqual(["hi", ""])
   expect(saved(inner)).not.toContain("SECRET")
+})
+
+/** Fields that look like a `[role, text]` message pair, beside the real message. */
+const lookalikes = (fail: boolean) =>
+  new StateGraph(
+    Annotation.Root({
+      ...MessagesAnnotation.spec,
+      assistant: Annotation<string>(),
+      labels: Annotation<string[]>(),
+      type: Annotation<string>(),
+      content: Annotation<string>(),
+    }),
+  )
+    .addNode("answer", () => ({
+      assistant: "SECRET",
+      labels: ["ai", "SECRET"],
+      type: "ai",
+      content: "SECRET",
+      messages: [new AIMessage("SECRET")],
+    }))
+    .addNode("after", () => {
+      if (fail) throw new Error("node failed")
+      return {}
+    })
+    .addEdge("__start__", "answer")
+    .addEdge("answer", "after")
+    .addEdge("after", "__end__")
+    .compile()
+
+it.each([false, true])(
+  "leaves state fields that look like a message alone (failed: %s)",
+  async (fail) => {
+    const inner = new MemorySaver()
+    const saver = new AnswerWithholdingSaver(inner, "t")
+    const graph = lookalikes(fail)
+    await graph.invoke({ messages: [new HumanMessage("hi")] }, config(saver)).catch(() => {})
+    if (fail) await saver.abandon()
+    else await saver.settle(async (_text, source) => ({ id: idOf(source), text: "replaced" }))
+    const { values } = await graph.getState(config(inner))
+    expect(texts(values.messages)).toEqual(["hi", fail ? "" : "replaced"])
+    expect(values).toMatchObject({
+      assistant: "SECRET",
+      labels: ["ai", "SECRET"],
+      type: "ai",
+      content: "SECRET",
+    })
+  },
+)
+
+const toolCall = { name: "x", args: {}, id: "c1" }
+
+it("never removes tool calls, and saves the steps around them as they happen", async () => {
+  const inner = new MemorySaver()
+  const saver = new AnswerWithholdingSaver(inner, "t")
+  let during = ""
+  const graph = new StateGraph(MessagesAnnotation)
+    .addNode("call", () => ({
+      messages: [new AIMessage({ content: "calling", tool_calls: [toolCall] })],
+    }))
+    .addNode("end", () => {
+      during = saved(inner)
+      return {}
+    })
+    .addEdge("__start__", "call")
+    .addEdge("call", "end")
+    .addEdge("end", "__end__")
+    .compile()
+  await graph.invoke({ messages: [new HumanMessage("hi")] }, config(saver))
+  expect(during).toContain("calling")
+  const asked: string[] = []
+  await saver.settle(async (text) => {
+    asked.push(text)
+    return { id: "new", text: "added" }
+  })
+  expect(asked).toEqual([""])
+  const { messages } = (await graph.getState(config(inner))).values
+  expect(texts(messages)).toEqual(["hi", "calling", "added"])
+  expect(messages[1].tool_calls).toMatchObject([{ id: "c1" }])
+})
+
+it("holds an answer that repeats an earlier one", async () => {
+  const graph = new StateGraph(MessagesAnnotation)
+    .addNode("answer", () => ({ messages: [new AIMessage("No.")] }))
+    .addEdge("__start__", "answer")
+    .addEdge("answer", "__end__")
+    .compile()
+  const inner = new MemorySaver()
+  const writes = () =>
+    Object.values(inner.writes)
+      .flatMap((entry) => Object.values(entry))
+      .filter(([, channel, value]) => {
+        const text = new TextDecoder().decode(value as unknown as Uint8Array)
+        return channel === "messages" && text.includes("No.")
+      }).length
+  await graph.invoke({ messages: [new HumanMessage("one")] }, config(inner))
+  expect(writes()).toBe(1)
+  const saver = new AnswerWithholdingSaver(inner, "t")
+  await graph.invoke({ messages: [new HumanMessage("two")] }, config(saver))
+  expect(writes()).toBe(1)
+  await saver.settle(async (_text, source) => ({ id: idOf(source), text: "replaced" }))
+  expect(writes()).toBe(1)
+  const { messages } = (await graph.getState(config(inner))).values
+  expect(texts(messages)).toEqual(["one", "No.", "two", "replaced"])
 })

@@ -34,6 +34,7 @@ interface HeldWrites {
   readonly taskId: string
   readonly taskPath: string
 }
+type Field = readonly [name: string, value: unknown]
 type Edit = (message: AssistantMessage) => unknown
 
 /**
@@ -42,7 +43,8 @@ type Edit = (message: AssistantMessage) => unknown
  *
  * LangGraph saves a node's output, and then the state it led to, before anyone
  * knows which message is the last. So from the first save that carries a new
- * assistant message on, this saver keeps every save in memory, in order.
+ * assistant message on, this saver keeps every save in memory, in order. One
+ * that calls tools is a step, not an answer, and holds nothing back.
  * {@link settle} writes them once the answer is decided, with the decision in
  * place of the answer everywhere it appears. Until then a reader sees the
  * thread as it was before that message. Editing the saves, not the graph's
@@ -111,7 +113,7 @@ export class AnswerWithholdingSaver extends BaseCheckpointSaver {
     const snapshot = this.snapshot(checkpoint)
     return this.enqueue(async () => {
       const saved = await snapshot
-      if (!(await this.holds(saved.channel_values)))
+      if (!(await this.holds(Object.entries(saved.channel_values))))
         return this.inner.put(config, saved, metadata, versions)
       this.held.push({ kind: "put", config, checkpoint: saved, metadata, versions })
       return this.at(saved.id)
@@ -128,7 +130,9 @@ export class AnswerWithholdingSaver extends BaseCheckpointSaver {
     const snapshot = this.snapshot(writes)
     return this.enqueue(async () => {
       const saved = await snapshot
-      if (!(await this.holds(saved))) return this.saveWrites(config, saved, taskId, taskPath)
+      // A node's message has no id yet, so an answer that repeats an earlier
+      // one can't be told from it by its text. Hold either.
+      if (!(await this.holds(saved, true))) return this.saveWrites(config, saved, taskId, taskPath)
       this.held.push({ kind: "writes", config, writes: saved, taskId, taskPath })
     })
   }
@@ -148,7 +152,7 @@ export class AnswerWithholdingSaver extends BaseCheckpointSaver {
       const last = this.puts().at(-1)
       if (change?.original && last) {
         const { original, message } = change
-        this.edit((found) => (same(found, original) ? message : undefined))
+        this.edit((found) => (!found.callsTools && same(found, original) ? message : undefined))
       } else if (change) {
         const kept = change.original ? messages.slice(0, -1) : messages
         this.replaceMessages(head, last, [...kept, change.message])
@@ -225,20 +229,23 @@ export class AnswerWithholdingSaver extends BaseCheckpointSaver {
     return inner.putWrites(config, writes, taskId, taskPath)
   }
 
-  private async holds(value: unknown): Promise<boolean> {
+  private async holds(fields: readonly Field[], needsId = false): Promise<boolean> {
     if (this.held.length) return true
     if (!this.earlier) {
       const before: AssistantMessage[] = []
       const tuple = await this.inner.getTuple(this.root())
-      rewrite(tuple?.checkpoint.channel_values, (found) => {
+      rewrite(Object.entries(tuple?.checkpoint.channel_values ?? {}), (found) => {
         before.push(found)
         return undefined
       })
       this.earlier = before
     }
     let isNew = false
-    rewrite(value, (found) => {
-      isNew ||= found.text !== "" && !this.isEarlier(found)
+    rewrite(fields, (found) => {
+      isNew ||=
+        found.text !== "" &&
+        !found.callsTools &&
+        ((needsId && found.id === undefined) || !this.isEarlier(found))
       return undefined
     })
     return isNew
@@ -293,7 +300,9 @@ export class AnswerWithholdingSaver extends BaseCheckpointSaver {
       if (entry.kind === "put")
         entry.checkpoint = {
           ...entry.checkpoint,
-          channel_values: rewrite(entry.checkpoint.channel_values, edit),
+          channel_values: Object.fromEntries(
+            rewrite(Object.entries(entry.checkpoint.channel_values), edit),
+          ),
         }
       else entry.writes = rewrite(entry.writes, edit)
     }
@@ -348,17 +357,22 @@ function same(left: AssistantMessage, right: AssistantMessage): boolean {
     : left.text === right.text
 }
 
-/** Replace assistant messages wherever state carries them, copying only what changed. */
-function rewrite<T>(value: T, edit: Edit): T {
-  return visit(value, edit) as T
+/**
+ * Replace assistant messages in the values of state fields, copying only what
+ * changed. Each field is read by itself: a `[name, value]` pair, or a state with
+ * fields called `role` and `content`, can look like a message and isn't one.
+ */
+function rewrite(fields: readonly Field[], edit: Edit): [string, unknown][] {
+  return fields.map(([name, value]) => [name, visit(value, edit, name)])
 }
 
-function visit(value: unknown, edit: Edit): unknown {
+/** `pairs`: the value is an item of a `messages` list, the one place `[role, text]` is a message. */
+function visit(value: unknown, edit: Edit, field?: string, pairs = false): unknown {
   if (typeof value !== "object" || value === null || ArrayBuffer.isView(value)) return value
-  const message = readAssistantMessage(value)
+  const message = Array.isArray(value) && !pairs ? undefined : readAssistantMessage(value)
   if (message) return edit(message) ?? value
   if (Array.isArray(value)) {
-    const items = value.map((item) => visit(item, edit))
+    const items = value.map((item) => visit(item, edit, undefined, field === "messages"))
     return items.some((item, index) => item !== value[index]) ? items : value
   }
   if (value instanceof Map)
@@ -367,7 +381,7 @@ function visit(value: unknown, edit: Edit): unknown {
   // Another message, or an object that owns its own state.
   if (typeof (value as { getType?: unknown }).getType === "function") return value
   const changed = Object.entries(value).flatMap(([key, item]) => {
-    const next = visit(item, edit)
+    const next = visit(item, edit, key)
     return next === item ? [] : [[key, next] as const]
   })
   if (!changed.length) return value

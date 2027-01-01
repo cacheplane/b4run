@@ -474,6 +474,7 @@ import {
 import { createRouteAssistantId, routeAddress, routeParamNames } from "./route-identity.js"
 import type { LoadedRouteMemory } from "./route-memory-shape.js"
 import type { NormalizedRouteModule } from "./route-module-shape.js"
+import { loggedClass, loggedMessage } from "./run-failure-log.js"
 import type { SandboxManager } from "./sandbox-manager.js"
 import {
   applyScenarioToolOverrides,
@@ -988,9 +989,14 @@ export async function invokeProtocolCompiledAgent(
     if (result && typeof result === "object" && "__interrupt__" in result)
       throw new ProtocolError("not_supported")
   } catch (error) {
-    // The run's own failure is what gets reported. What could not be saved is
+    // The run's own failure is what the caller gets. What could not be saved is
     // only missing from the thread, never there unchecked.
-    await withheld?.abandon().catch(() => {})
+    await withheld?.abandon().catch((lost: unknown) => {
+      const message = loggedMessage(lost)
+      console.error(
+        `B4.run could not save the steps of a failed run on ${options.agentId}: ${loggedClass(lost)}${message ? `: ${message}` : ""}`,
+      )
+    })
     throw error
   }
   if (options.finalizeAnswer) await withheld?.settle(options.finalizeAnswer)

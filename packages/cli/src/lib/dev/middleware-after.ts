@@ -118,7 +118,8 @@ export interface MiddlewareAfterGuard {
    * as something it said.
    *
    * A route's own graph or function passes the message it ended on, whose id
-   * the changed answer keeps.
+   * the changed answer keeps. When it ended on none, the text it streamed and
+   * {@link apply} still holds is what the hook is asked about.
    */
   readonly finalizeAnswer: FinalizeAnswer
   /** Throws the refusal {@link finalizeAnswer} decided on, for a route that streams nothing. */
@@ -134,11 +135,13 @@ export function createMiddlewareAfterGuard(
   let decision: AfterDecision | undefined
   /** The answer a route's own graph or function ended on, which its stream need not repeat. */
   let authored: { readonly id: string; readonly text: string } | undefined
+  let heldText = () => ""
   return {
-    async finalizeAnswer(text, message) {
-      const id = message?.id ?? crypto.randomUUID()
-      decision = await decide(hook, run, text)
-      if (message) authored = { id, text }
+    async finalizeAnswer(text, source) {
+      const unanswered = source !== undefined && "unanswered" in source
+      const id = (!unanswered && source?.id) || crypto.randomUUID()
+      decision = await decide(hook, run, unanswered ? heldText() : text)
+      if (source && !unanswered) authored = { id, text }
       if (decision.kind === "keep") return undefined
       if (decision.kind === "replace") {
         decision = { ...decision, id }
@@ -151,18 +154,24 @@ export function createMiddlewareAfterGuard(
       if (decision?.kind === "fail") throw new AnsweredRunError(decision.error)
     },
     apply: (chunks) =>
-      guardChunks(chunks, async (text) => {
-        // Nothing asked: a route that isn't an agent, returns no messages or
-        // saves its own. Its streamed text is all there is to check.
-        if (!decision) return decide(hook, run, text)
-        // Held text the hook was not asked about: an authored graph streamed
-        // one thing and answered with another. The client gets the answer.
-        if (decision.kind === "keep" && authored && text !== "" && text !== authored.text)
-          return { kind: "replace", ...authored }
-        return decision.kind === "fail"
-          ? { kind: "fail", error: new AnsweredRunError(decision.error) }
-          : decision
-      }),
+      guardChunks(
+        chunks,
+        async (text) => {
+          // Nothing asked: a route that isn't an agent, returns no messages or
+          // saves its own. Its streamed text is all there is to check.
+          if (!decision) return decide(hook, run, text)
+          // Held text the hook was not asked about: an authored graph streamed
+          // one thing and answered with another. The client gets the answer.
+          if (decision.kind === "keep" && authored && text !== "" && text !== authored.text)
+            return { kind: "replace", ...authored }
+          return decision.kind === "fail"
+            ? { kind: "fail", error: new AnsweredRunError(decision.error) }
+            : decision
+        },
+        (read) => {
+          heldText = read
+        },
+      ),
   }
 }
 
@@ -211,6 +220,8 @@ function chunkMessageId(chunk: StreamChunk, type: string): string | undefined {
 async function* guardChunks(
   chunks: AsyncIterable<StreamChunk>,
   decideFor: (finalMessage: string) => Promise<AfterDecision>,
+  /** Receives a reader for the text held back so far. */
+  exposeHeld: (read: () => string) => void,
 ): AsyncGenerator<StreamChunk> {
   /** The model message currently held back: its text, and its trailing end marker if seen. */
   let held: {
@@ -220,6 +231,7 @@ async function* guardChunks(
     ended: StreamChunk | undefined
   } | null = null
   let parked = false
+  exposeHeld(() => held?.text ?? "")
 
   const release = (): StreamChunk[] => {
     if (!held) return []
