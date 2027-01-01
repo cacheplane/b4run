@@ -1,0 +1,45 @@
+/* Two rows of panes: the files, then what they sent. */
+.stack {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+}
+
+/* Files, or recorded values, each under its name. */
+.fields {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+}
+.fields dt {
+  margin-bottom: var(--space-1);
+  color: var(--color-ink-muted);
+}
+.fields dd {
+  margin: 0;
+}
+.code {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
+  line-height: var(--text-micro--line-height);
+  color: var(--color-ink);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* Under a status row. */
+div + .fields,
+div + .code {
+  margin-top: var(--space-3);
+}
+
+.question {
+  margin: 0 0 var(--space-3);
+  color: var(--color-ink-muted);
+}
+.summary {
+  margin: 0 0 var(--space-3);
+  font-weight: 500;
+  color: var(--color-ink);
+}
